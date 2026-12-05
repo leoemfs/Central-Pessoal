@@ -2,6 +2,27 @@
 
 > **Status: ESPECIFICADO, com preparo conferido em 10/11/2026** (ver "Preparo" abaixo). Sem desenvolvimento no app.
 
+## Revisão de 05/12/2026 (análise das integrações, N12)
+O preparo abaixo é de 10/11, **antes da conta Google** (N9, v0.40). Mudou:
+- O app **faz chamadas de rede**: entra na conta Google (Drive, Google Agenda, Google Tarefas) pelo login do navegador (`cloud.ts`).
+- **No Capacitor esse login é bloqueado** pelo Google (ele não aceita login dentro de WebView). Sem trocar por um login nativo, a sincronização PC × celular **para**.
+- Pedido do Leonardo (05/12): APK no celular **e** site no PC, sincronizados.
+
+**Dois caminhos:**
+| | **TWA** (site empacotado pelo Chrome; PWABuilder ou Bubblewrap) | **Capacitor** (plano original) |
+|---|---|---|
+| Código | O mesmo do site | O mesmo, mais um projeto `android/` |
+| Atualização | **Sozinha**, ao publicar o site | Só com APK novo (A10) |
+| Login do Google e sincronização | **Funciona como hoje** | Precisa de login nativo (plugin) e ajustes no `cloud.ts` (M) |
+| Dados | Os do Chrome no celular (o app instalado hoje já usa) | Banco separado: começa vazio (A2) |
+| Avisos | Pelo Google Agenda (como hoje) | Avisos exatos no aparelho, sem internet |
+| Health Connect, GPS com tela apagada, ler notificação do banco (N4.1) | **Não** | Sim |
+| Tamanho da mudança | P a M | G |
+
+**Recomendação (05/12): começar por TWA.** Entrega o APK logo, sem quebrar a sincronização. Capacitor fica para quando Health Connect, GPS ou o N4.1 valerem o esforço. Pontos do preparo que **somem** com TWA: A2, A5, A8, A10. Continuam: A1 (exportar backup), A3 (voltar), A4 (barra sob o relógio), A6, A7, A11.
+**Antes do APK** (de `futuro/integracoes.md`): I1 → C7 → I5.
+**Decisão pendente do Leonardo:** TWA ou Capacitor.
+
 ## Objetivo
 Transformar a Central Pessoal num app Android instalável (APK e, se quiser, Play Store), **sem reescrever o app**. O mesmo código continua servindo o site.
 
@@ -59,7 +80,7 @@ Conferi o código atual contra o que muda quando o app roda dentro do Android (C
 
 ### O que já está pronto (conferido)
 - Endereços relativos (`base: './'`) e rotas por `#`: funcionam sem servidor.
-- Nenhuma chamada de rede: o app não precisa da permissão de internet.
+- ~~Nenhuma chamada de rede~~ (desatualizado: desde a v0.40 o app usa a conta Google; ver "Revisão de 05/12").
 - Banco local (IndexedDB) funciona igual; no app ele **não é apagado** pelo sistema como pode acontecer no navegador.
 - Bordas de baixo e laterais já respeitam a área segura.
 - Importar backup por arquivo funciona no app.
