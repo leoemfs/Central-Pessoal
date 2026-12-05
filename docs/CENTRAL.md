@@ -250,6 +250,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.154.1 | E45 (ajuste, 05/12): o deslize do mês fica **só na região do mês** (linha do mês e calendário da Agenda e da Revisão). O resumo de Finanças saiu: deslizar ali volta a **trocar de aba** | — |
 | v0.154.0 | E45 (05/12): **deslizar para trocar o mês**: arrastar para a esquerda vai ao próximo mês, para a direita volta, com o conteúdo acompanhando o dedo. Vale **em cima do calendário** (Agenda e Revisão), **na linha do mês** de todas as telas com mês (Finanças, Orçamento, Relatórios, Agenda, Diário, Revisão) (só nessas áreas: o resto da tela continua trocando de **aba** ao deslizar, pedido de 05/12). Rolar a tela não troca o mês. Novos `src/swipe.ts` (com testes) e `src/useSwipeMonth.ts` | — |
 | v0.153.0 | E46 (05/12): **caminho do topo tocável no celular**: em "Estudos / Ciclos", "Finanças / Orçamento", "Configurações / Aparência", "Meus notebooks / Curso…", tocar no nome cinza leva ao nível de cima (acende na cor de destaque ao tocar); a seta ‹ continua voltando pela trilha | — |
 | v0.152.0 | E43 parte 6 (24/11): **Como usar Núcleo**: guia de 6 passos (abas, botão +, marcar o dia, Mente e Corpo, Progresso, Práticas), cartão da 1ª vez com arquivar, "Como usar Núcleo" no ⋮ antes da busca e Núcleo na central (`src/modules/NucleoGuia.tsx`) | — |
