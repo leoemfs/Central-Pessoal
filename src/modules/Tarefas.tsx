@@ -6,7 +6,7 @@ import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
 import { go, useSubAction } from '../router';
 import type { ViewProps } from '../App';
-import { Chips, Empty, Field, Icon, IconButton, PageHeader, Pill, RemindToggle, Segmented, Sheet } from '../ui';
+import { Chips, Empty, Field, Icon, IconButton, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 
 const PRIORITY_LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 const PRIORITY_ORDER: Record<Priority, number> = { alta: 0, media: 1, baixa: 2 };
@@ -172,21 +172,26 @@ export function TarefasPage({ route }: ViewProps) {
   const [form, setForm] = useState<Task | 'new' | null>(null);
   const [filter, setFilter] = useState<TodoFilter>('pendentes');
   useSubAction(route, 'tarefas', { nova: () => setForm('new') });
+  const { data } = useStore();
+  const today = todayISO();
+  const counts = useMemo(() => {
+    const all = allTodos(data);
+    return { pendentes: filterTodos(all, 'pendentes', today).length, hoje: filterTodos(all, 'hoje', today).length, concluidas: filterTodos(all, 'concluidas', today).length };
+  }, [data, today]);
   return (
     <>
-      {/* Abas presas no topo com a barra de cima e deslizando entre elas (regra do app). */}
+      {/* E47: os três são filtros da mesma lista, então são fichas (com quantas tarefas há em cada). */}
       <PageHeader
         title="Tarefas"
         tabs={
-          <Segmented
+          <Chips<TodoFilter>
             label="Filtro"
-            swipe
             value={filter}
             onChange={setFilter}
             options={[
-              { value: 'pendentes', label: 'Pendentes' },
-              { value: 'hoje', label: 'Hoje e atrasadas' },
-              { value: 'concluidas', label: 'Concluídas' },
+              { value: 'pendentes', label: 'Pendentes', count: counts.pendentes },
+              { value: 'hoje', label: 'Hoje e atrasadas', count: counts.hoje },
+              { value: 'concluidas', label: 'Concluídas', count: counts.concluidas },
             ]}
           />
         }

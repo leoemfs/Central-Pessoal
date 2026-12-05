@@ -20,7 +20,10 @@ export function normalizeMed(raw: Rec): Medicine {
   const times = Array.isArray(raw.times) ? [...new Set(raw.times.filter((t): t is string => typeof t === 'string' && HHMM.test(t)))].sort() : [];
   const days = Array.isArray(raw.days) ? [...new Set(raw.days.filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 6))].sort() : [];
   const start = DAY.test(str(raw.start)) ? str(raw.start) : str(raw.createdAt).slice(0, 10) || '2000-01-01';
-  return {
+  const every = EVERY.includes(raw.every as number) ? (raw.every as number) : null;
+  const first = HHMM.test(str(raw.first)) ? str(raw.first) : (times[0] ?? '08:00');
+  const forDays = Number.isInteger(raw.forDays) && (raw.forDays as number) >= 1 && (raw.forDays as number) <= 365 ? (raw.forDays as number) : null;
+  const base: Medicine = {
     id: str(raw.id),
     name: str(raw.name) || 'Remédio',
     dose: str(raw.dose),
@@ -30,8 +33,68 @@ export function normalizeMed(raw: Rec): Medicine {
     end: DAY.test(str(raw.end)) ? str(raw.end) : null,
     notes: str(raw.notes),
     remind: raw.remind !== false,
+    every,
+    first,
+    forDays,
     createdAt: str(raw.createdAt),
   };
+  // A cada X horas: horários calculados e todo dia. Por quantos dias: o fim é calculado.
+  if (every) {
+    base.times = intervalTimes(first, every);
+    base.days = [...ALL_DAYS];
+  }
+  if (forDays) base.end = endFor(base);
+  return base;
+}
+
+// ---------- A cada X horas e por quantos dias ----------
+
+/** Intervalos aceitos (dividem o dia, então os horários se repetem iguais todo dia). */
+export const EVERY = [4, 6, 8, 12, 24];
+
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toHHMM = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/** Horários do dia a partir da primeira dose: 08:00 de 8 em 8 h → 00:00, 08:00 e 16:00 (em ordem do dia). */
+export function intervalTimes(first: string, every: number): string[] {
+  const f = toMin(first);
+  return Array.from({ length: 24 / every }, (_, i) => toHHMM((f + i * every * 60) % 1440)).sort();
+}
+
+/**
+ * Último dia do tratamento "por N dias".
+ * Horários fixos: N dias inteiros (do começo até começo + N − 1).
+ * A cada X horas: conta 24 h × N a partir da primeira dose; se a primeira não é à meia-noite, o último dia é começo + N (com as doses que faltam).
+ */
+export function endFor(m: Pick<Medicine, 'start' | 'every' | 'first' | 'forDays'>): string | null {
+  if (!m.forDays) return null;
+  if (m.every && toMin(m.first) > 0) return addDays(m.start, m.forDays);
+  return addDays(m.start, m.forDays - 1);
+}
+
+/** Horários que valem num dia (no primeiro e no último dia de "a cada X horas", só os do tratamento). */
+export function timesOn(m: Medicine, day: string): string[] {
+  if (!isActiveOn(m, day)) return [];
+  if (!m.every) return m.times;
+  const f = toMin(m.first);
+  return m.times.filter((t) => {
+    if (day === m.start && toMin(t) < f) return false;
+    if (m.forDays && f > 0 && day === m.end && toMin(t) >= f) return false;
+    return true;
+  });
+}
+
+/** Total de doses do tratamento "por N dias" (null = contínuo ou sem fim calculado). */
+export function totalDoses(m: Medicine): number | null {
+  if (!m.end) return null;
+  let n = 0;
+  for (let day = m.start; day <= m.end; day = addDays(day, 1)) n += timesOn(m, day).length;
+  return n;
+}
+
+/** "de 8 em 8 h a partir das 08:00" / "08:00 e 20:00". */
+export function scheduleText(m: Medicine): string {
+  return m.every ? `de ${m.every} em ${m.every} h a partir das ${m.first}` : timesText(m.times);
 }
 
 export function normalizeMeds(raw: unknown): Medicine[] {
@@ -50,7 +113,7 @@ export function normalizeTaken(raw: unknown): Record<string, Record<string, stri
 }
 
 export function newMed(id: string, today: string, createdAt: string): Medicine {
-  return { id, name: '', dose: '', times: ['08:00'], days: [...ALL_DAYS], start: today, end: null, notes: '', remind: true, createdAt };
+  return { id, name: '', dose: '', times: ['08:00'], days: [...ALL_DAYS], start: today, end: null, notes: '', remind: true, every: null, first: '08:00', forDays: null, createdAt };
 }
 
 // ---------- Editar ----------
@@ -70,7 +133,7 @@ export function removeMed(id: string) {
 
 /** Encerrar o tratamento hoje: deixa de aparecer a partir de amanhã. */
 export function endMed(id: string, today: string) {
-  return (d: AppData): AppData => ({ ...d, health: { ...d.health, meds: d.health.meds.map((m) => (m.id === id ? { ...m, end: today } : m)) } });
+  return (d: AppData): AppData => ({ ...d, health: { ...d.health, meds: d.health.meds.map((m) => (m.id === id ? { ...m, end: today, forDays: null } : m)) } });
 }
 
 // ---------- O dia ----------
@@ -91,12 +154,12 @@ export interface Dose {
   taken: string | null;
 }
 
-/** Doses do dia em ordem de horário. */
+/** Doses do dia em ordem de horário (com "a cada X horas", só as do tratamento no primeiro e no último dia). */
 export function dosesOn(d: Pick<AppData, 'health'>, day: string): Dose[] {
   const taken = d.health.taken[day] ?? {};
   return d.health.meds
     .filter((m) => isActiveOn(m, day))
-    .flatMap((m) => m.times.map((time) => ({ med: m, time, key: doseKey(m.id, time), taken: taken[doseKey(m.id, time)] ?? null })))
+    .flatMap((m) => timesOn(m, day).map((time) => ({ med: m, time, key: doseKey(m.id, time), taken: taken[doseKey(m.id, time)] ?? null })))
     .sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name, 'pt-BR'));
 }
 

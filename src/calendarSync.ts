@@ -5,7 +5,7 @@
 import type { AppData } from './types.ts';
 import { upcoming } from './upcoming.ts';
 import { addDays, formatMoney, todayISO } from './utils.ts';
-import { isActiveOn } from './remedios.ts';
+import { timesOn } from './remedios.ts';
 
 /** Até quantos dias à frente vão para o Google. */
 export const CALENDAR_DAYS = 60;
@@ -73,8 +73,8 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
   for (let i = 0; i < MED_DAYS; i++) {
     const day = addDays(today, i);
     for (const m of d.health?.meds ?? []) {
-      if (!m.remind || !isActiveOn(m, day)) continue;
-      for (const time of m.times) {
+      if (!m.remind) continue;
+      for (const time of timesOn(m, day)) {
         const summary = `💊 ${m.name}${m.dose ? ` · ${m.dose}` : ''}`;
         const description = [m.notes, FOOTER].filter(Boolean).join('\n\n');
         const start = plusMinutes(day, time, 0);

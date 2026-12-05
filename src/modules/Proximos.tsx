@@ -56,7 +56,7 @@ export function ProximosPage() {
   const u = upcoming(data, todayISO());
   return (
     <>
-      <PageHeader title="Próximos" subtitle="Próximos 30 dias. Toque no 🔔 para ligar ou desligar o aviso." />
+      <PageHeader title="Próximos" />
       {u.overdue.length > 0 && (
         <section className="card">
           <div className="card-head">

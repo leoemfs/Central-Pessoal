@@ -33,7 +33,7 @@ export function ProgressoPage() {
 
   return (
     <>
-      <PageHeader title="Progresso" subtitle="Constância, sequências e atributos" />
+      <PageHeader title="Progresso" />
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -153,7 +153,7 @@ export function HistoricoPage() {
   for (const s of sessions.slice(0, 80)) days.set(s.date, [...(days.get(s.date) ?? []), s]);
   return (
     <>
-      <PageHeader title="Práticas" subtitle="Mente e corpo, por semana" />
+      <PageHeader title="Práticas" />
       <section className="card">
         <div className="summary">
           <div className="summary-box">

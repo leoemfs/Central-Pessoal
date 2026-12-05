@@ -276,7 +276,7 @@ export function MapasPage() {
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Mapas mentais' }]} />
-      <PageHeader title="Mapas mentais" subtitle="Veja como as ideias se ligam: uma ideia no centro, ramos em volta e sub-ramos dentro de cada um." />
+      <PageHeader title="Mapas mentais" />
       {study.maps.length > 0 ? (
         <div className="st-map-grid">
           {study.maps.map((m) => {

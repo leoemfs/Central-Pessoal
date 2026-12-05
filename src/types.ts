@@ -909,6 +909,12 @@ export interface Medicine {
   notes: string;
   /** Aviso no Google Agenda em cada horário (se a conta Google estiver ligada). */
   remind: boolean;
+  /** "A cada X horas" (4, 6, 8, 12 ou 24): os horários são calculados a partir de `first`. null = horários fixos. */
+  every: number | null;
+  /** Hora da primeira dose (com `every`). No primeiro dia, só entram as doses a partir dela. */
+  first: string;
+  /** "Por quantos dias": o fim é calculado (com `every`, o último dia completa as doses). null = usa `end`. */
+  forDays: number | null;
   createdAt: string;
 }
 
