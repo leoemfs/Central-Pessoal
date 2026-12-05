@@ -23,6 +23,7 @@
 - [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.
 - [ ] **Regra (E47, 05/12): abas = partes diferentes da tela** (barra única, a escolhida na cor de destaque); **fichas = filtros da mesma lista** (botões separados). Filtro da tela inteira fica no topo; filtro de um cartão só fica dentro do cartão.
 - [ ] **Ordem fixa do bloco do topo:** abas → mês/semana → fichas, tudo num bloco preso no topo, que some e volta com a barra de cima (`PageHeader` com `tabs`/`actions`).
+- [ ] **Exemplos (E47):** Tarefas (Pendentes · Hoje e atrasadas · Concluídas), Jornada › Codex (categorias, "3/16") e Jornada › Arsenal (espaços) são **fichas**; Jornada › Ficha (Ficha · Títulos · Forja · Classes) e Ciclos (Semana · Ciclos) são **abas**.
 - [ ] **Fichas sempre com contagem**, inclusive "Todas". **Ícone na ficha só quando a categoria tem ícone próprio** (Listas, Preços).
 - [ ] **Sem frase de descrição entre o topo e o conteúdo**: a explicação vai para o guia "Como usar" e só aparece na tela quando ela está vazia.
 - [ ] **Semana** (ex.: Revisão): linha "‹ 30 nov – 6 dez ›" igual à do mês, no mesmo lugar (tocar escolhe a semana, deslizar troca).

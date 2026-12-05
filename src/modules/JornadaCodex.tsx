@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
-import { Sheet, Toggle } from '../ui';
+import { Chips, Sheet, Toggle } from '../ui';
 import { chestIcon, homeIcon, itemById, itemIcon, medalIcon, petIcon, PETS, RARITY, trophyIcon } from '../jornada/catalog';
 import { TITLES } from '../jornada/rules';
 import { CODEX_CATS, codexEntries, codexSummary, type CodexCat, type CodexEntry } from '../jornada/codex';
@@ -54,22 +54,19 @@ export function CodexView() {
         </div>
         <p className="muted small">Tudo o que existe na Jornada. O que falta aparece em silhueta, com a dica de como conquistar. Ao descobrir 25%, 50% e 75% você ganha baús; com 100%, o título Lenda do Codex.</p>
       </section>
+      {/* E47 parte 3: categorias filtram a mesma coleção, então são fichas (com o que já é seu / o total). */}
       <HudTabs>
-      <div className="jn-chipset jn-codex-cats" role="group" aria-label="Categoria do Codex">
-        {CODEX_CATS.map((c) => {
-          const l = all.filter((e) => e.cat === c.id);
-          return (
-            <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-              {c.label} {l.filter((e) => e.owned).length}/{l.length}
-            </button>
-          );
-        })}
-      </div>
+        <Chips<CodexCat>
+          label="Categoria do Codex"
+          value={cat}
+          onChange={setCat}
+          options={CODEX_CATS.map((c) => {
+            const l = all.filter((e) => e.cat === c.id);
+            return { value: c.id, label: c.label, count: `${l.filter((e) => e.owned).length}/${l.length}` };
+          })}
+        />
       </HudTabs>
       <div className="jn-codex-filter">
-        <span className="muted small">
-          {CODEX_CATS.find((c) => c.id === cat)?.label} · {all.filter((e) => e.cat === cat && e.owned).length} de {all.filter((e) => e.cat === cat).length}
-        </span>
         <span className="jn-codex-tog">
           Só o que falta <Toggle label="Só o que falta" checked={missing} onChange={setMissing} />
         </span>

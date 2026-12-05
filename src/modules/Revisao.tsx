@@ -1,6 +1,6 @@
 import { MoodWeek } from './Humor';
 import { go } from '../router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import { useStore } from '../store';
 import { upsert } from '../actions';
@@ -8,7 +8,7 @@ import { defaultReviewWeek, weekReview, weekStart } from '../review';
 import { studyWeek } from '../estudos';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
-import { CategoryBadge, Empty, Field, Icon, MonthNav, PageHeader, Pill, Progress } from '../ui';
+import { CategoryBadge, Empty, Field, Icon, MonthNav, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
@@ -75,13 +75,13 @@ export function Revisao() {
 
   return (
     <>
-      <PageHeader title="Revisão semanal" />
+      {/* E47 parte 2: a semana tem linha própria no topo, igual à do mês (tocar escolhe, deslizar troca). */}
+      <PageHeader title="Revisão semanal" actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === `Revisão da semana ${short(w)} – ${short(addDays(w, 6))}`) ? 'revisada' : null)} />} />
       <ReviewCalendar week={start} today={today} onPick={changeWeek} />
       <div className="review-week-head">
-        <h2>Semana {label}</h2>
         {start > today ? <Pill>Ainda não começou</Pill> : inProgress ? <Pill tone="green">Em andamento</Pill> : <Pill>Fechada</Pill>}
+        {inProgress && <span className="muted small">Os números vão até hoje.</span>}
       </div>
-      {inProgress && <p className="muted small">Os números vão até hoje.</p>}
 
       <section className="card">
         <div className="summary">
@@ -376,6 +376,11 @@ function ReviewCalendar({ week, today, onPick }: { week: string; today: string; 
     const end = addDays(week, 6);
     return (today >= week && today <= end ? today : week).slice(0, 7);
   });
+  // A semana mudou pela linha do topo: o calendário vai para o mês dela.
+  useEffect(() => {
+    if (!monthWeeks(month).includes(week)) setMonth((today >= week && today <= addDays(week, 6) ? today : week).slice(0, 7));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [week]);
   const days = useMemo(() => writtenDays(data.journal), [data.journal]);
   const inMonth = [...days].filter((d) => d.startsWith(month)).length;
   function changeMonth(n: number) {

@@ -9,7 +9,7 @@ import { useStore } from '../store';
 import { journeyStats, unlockProgress, UNLOCK_DAYS, UNLOCK_WINDOW } from '../journey';
 import { ATTRIBUTES } from '../habits';
 import { todayISO } from '../utils';
-import { notify, Segmented, Sheet, Toggle } from '../ui';
+import { Chips, notify, Segmented, Sheet, Toggle } from '../ui';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, itemById, itemIcon, petIcon, PETS, RARITY, treeIcon, skyPalette, sunIcon, MOON_ICON, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
 import { HAIRS, SKINS } from '../jornada/artData';
 import { acquire, availability, equip, shopContext, wardrobeItems, type Availability, type EquipSlot } from '../jornada/rules';
@@ -578,7 +578,8 @@ export function JornadaHome() {
             <img alt="" src={COIN_ICON} className="jn-inline-icon" /> {fmt(w.gold)}
           </span>
         </div>
-        <HudTabs><Segmented<Slot> label="Espaço" value={slot} onChange={setSlot} options={SLOTS.map((x) => ({ value: x, label: SLOT_NAMES[x] }))} /></HudTabs>
+        {/* E47 parte 3: os espaços filtram a mesma lista de itens, então são fichas (com quantos itens seus há em cada). */}
+        <HudTabs><Chips<Slot> label="Espaço" value={slot} onChange={setSlot} options={SLOTS.map((x) => ({ value: x, label: SLOT_NAMES[x], count: wardrobeItems(x, state, shopContext(data, state, today)).length }))} /></HudTabs>
         <div className="jn-arsenal">
           {wardrobeItems(slot, state, shopContext(data, state, today)).map(({ item: it, isNew }) => {
             const on = Object.values(state.equipped).includes(it.id);

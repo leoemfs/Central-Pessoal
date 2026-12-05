@@ -601,7 +601,7 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
 
 /** Lista de opções em "chips" (escolha única). */
 /** Fichas (filtros). E47: `count` mostra quantos itens há em cada ficha (padrão do app para filtros de lista). */
-export function Chips<T extends string>({ options, value, onChange, label }: { options: { value: T; label: ReactNode; count?: number }[]; value: T | null; onChange: (v: T) => void; label: string }) {
+export function Chips<T extends string>({ options, value, onChange, label }: { options: { value: T; label: ReactNode; count?: number | string }[]; value: T | null; onChange: (v: T) => void; label: string }) {
   return (
     <div className="chips" role="radiogroup" aria-label={label}>
       {options.map((o) => (

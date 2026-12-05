@@ -10135,14 +10135,6 @@ body.bar-labels.jn-tall {
 .jn-codex-track span.hit img {
   filter: none;
 }
-.jn-codex-cats {
-  gap: 6px;
-}
-.jn-codex-cats button {
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: 13px;
-}
 .jn-codex-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -12194,7 +12186,7 @@ body.bar-labels.jn-tall {
 }
 .jn-codex-filter {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
 }
@@ -12950,6 +12942,7 @@ body.bar-labels.jn-tall {
   display: none;
 }
 .jn-subtabs > .segmented,
+.jn-subtabs > .chips,
 .jn-subtabs > .jn-chipset {
   margin: 0;
 }
