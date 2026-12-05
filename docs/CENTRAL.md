@@ -48,6 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 05/12: Remédios com **ciclo com pausa** (ex.: toma 21 dias, para 7, como anticoncepcional; inspirado nos "alarmes de turno" do celular). Fica para depois (M). O "a cada X horas" e "por N dias" entraram na v0.157.0.
 - 05/12: **Integrações entre módulos** (análise com testes) e preparo para o **APK** sincronizado com o site no PC (Leonardo). Anotado como **N12**, ver `futuro/integracoes.md`.
 - 05/12: **Conta paga antes do vencimento continua avisando** (Leonardo). Anotado como **C19**.
 - 05/12: **Ideias tiradas de outros apps** (prints do Google Keep, do Nubank e de um temporizador de foco), para Notas, Diário e notebooks, e "deixar o app mais inteligente, com sugestões" (Leonardo). Separado em 5 itens (renumerados em 05/12: o M48 já era o Cronograma): **M51** (Notas no jeito do Keep), **M52** (lembrar mais tarde), **M16** ganhou detalhes (Foco), **N4.1** (gasto pela notificação do banco) e **M53** (sugestões inteligentes).
@@ -268,6 +269,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.157.0 | M-Remédios (05/12): **a cada X horas** (primeira dose + 4, 6, 8, 12 ou 24 h, horários calculados) e **por N dias** (fim e total de doses calculados; no 1º e no último dia só as doses do tratamento: 8/8 h por 7 dias a partir das 20:00 = 21 doses). Avisos do Google Agenda seguem as mesmas doses | — |
 | v0.156.0 | E47 parte 1 (05/12): **padrão do topo**. Tarefas (Pendentes · Hoje e atrasadas · Concluídas) e Roadmaps (áreas) viram **fichas com contagem**, presas no topo; Fontes também; **Preços** ganha ícone e contagem nas fichas, presas no topo como em Listas; **Objetivos** ganha contagem; no **Diário** o mês vem antes das etiquetas (ordem fixa abas → mês/semana → fichas); saem as frases de descrição do topo em Carreira, Vagas, Humor, Compras, Fontes, Roadmaps, Estudos, Biblioteca, Meus notebooks, Mapas mentais, Progresso, Práticas e Próximos (ficam as que mostram conteúdo, como a descrição de uma área ou trilha, e a data da Rotina). `Chips` ganha `count` | — |
 | v0.155.0 | M48 (05/12): **cronograma de estudos**. Estudos › Ciclos ganhou as abas **Semana · Ciclos**. Semana de segunda a domingo com resumo (horas x meta, bolinhas dos dias) e um cartão por dia; cada horário: marcar estudado (conclui o tópico no ciclo), mudar dia ou horário, pular (o tópico volta para a fila), abrir anotações; "ficou para trás → passar para hoje"; **rotina** (dias, horário, duração, meta) monta a semana com os próximos tópicos dos ciclos; + marca um estudo num dia; **Mostrar na Agenda** (compromissos "de Estudos"). A linha da semana desliza para trocar e tocar nela abre "Escolher semana". Novos `src/cronograma.ts` (com testes) e `WeekNav` em `src/ui.tsx` | #281 |
 | v0.154.1 | E45 (ajuste, 05/12): o deslize do mês fica **só na região do mês** (linha do mês e calendário da Agenda e da Revisão). O resumo de Finanças saiu: deslizar ali volta a **trocar de aba** | — |

@@ -5,7 +5,7 @@ import { attributes } from './jornada/rules.ts';
 import { wantedEvents } from './calendarSync.ts';
 import { healthWeeks } from './saude.ts';
 import {
-  allTaken, daysText, dosesOn, endMed, isActiveOn, linkMedsHabit, medCount, medFullDays, medHabitCandidate, newMed, normalizeMeds, removeMed, saveMed,
+  allTaken, daysText, dosesOn, endFor, intervalTimes, scheduleText, timesOn, totalDoses, endMed, isActiveOn, linkMedsHabit, medCount, medFullDays, medHabitCandidate, newMed, normalizeMeds, removeMed, saveMed,
   timesText, toggleTaken,
 } from './remedios.ts';
 import type { AppData, Medicine } from './types.ts';
@@ -98,4 +98,42 @@ test('textos de dias e horários', () => {
   assert.equal(daysText([0, 1, 2, 3, 4, 5, 6]), 'todo dia');
   assert.equal(daysText([1, 3, 5]), 'seg, qua e sex');
   assert.equal(timesText(['08:00', '14:00', '20:00']), '08:00, 14:00 e 20:00');
+});
+
+test('a cada X horas: horários calculados, todo dia; primeiro e último dia só com as doses do tratamento', () => {
+  // antibiótico de 8 em 8 h por 7 dias, começando às 20:00 de domingo
+  const m = saveMed(med({ every: 8, first: '20:00', forDays: 7, start: SUN, times: ['09:00'], days: [1] }))(normalize({})).health.meds[0];
+  assert.deepEqual(m.times, ['04:00', '12:00', '20:00']);
+  assert.deepEqual(m.days, [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(m.end, '2026-11-22'); // o 8º dia completa as doses
+  assert.deepEqual(timesOn(m, SUN), ['20:00']);
+  assert.deepEqual(timesOn(m, MON), ['04:00', '12:00', '20:00']);
+  assert.deepEqual(timesOn(m, '2026-11-22'), ['04:00', '12:00']);
+  assert.deepEqual(timesOn(m, '2026-11-23'), []);
+  assert.equal(totalDoses(m), 21);
+  assert.equal(scheduleText(m), 'de 8 em 8 h a partir das 20:00');
+  const d = withMeds(m);
+  assert.deepEqual(dosesOn(d, SUN).map((x) => x.time), ['20:00']);
+  // primeira dose à meia-noite: 7 dias inteiros
+  const zero = saveMed(med({ every: 6, first: '00:00', forDays: 2, start: SUN }))(normalize({})).health.meds[0];
+  assert.deepEqual([zero.times, zero.end, totalDoses(zero)], [['00:00', '06:00', '12:00', '18:00'], '2026-11-16', 8]);
+  assert.deepEqual(intervalTimes('07:30', 12), ['07:30', '19:30']);
+});
+
+test('por quantos dias com horários fixos; intervalo inválido volta a horários fixos', () => {
+  const m = saveMed(med({ times: ['08:00', '20:00'], forDays: 5, start: SUN }))(normalize({})).health.meds[0];
+  assert.deepEqual([m.end, totalDoses(m), timesOn(m, SUN)], ['2026-11-19', 10, ['08:00', '20:00']]);
+  assert.equal(endFor({ start: SUN, every: null, first: '08:00', forDays: null }), null);
+  const bad = normalizeMeds([{ id: 'x', every: 5, first: '25:00', forDays: 0, times: ['10:00'] }])[0];
+  assert.deepEqual([bad.every, bad.first, bad.forDays, bad.times], [null, '10:00', null, ['10:00']]);
+  // remédios antigos (sem os campos novos) continuam iguais
+  const old = normalizeMeds([{ id: 'o', times: ['08:00'], start: SUN }])[0];
+  assert.deepEqual([old.every, old.forDays, old.end, totalDoses(old)], [null, null, null, null]);
+});
+
+test('Google Agenda: com "a cada X horas", os avisos seguem as doses do tratamento', () => {
+  const d = withMeds(med({ every: 12, first: '20:00', forDays: 1, start: SUN }));
+  const on = { ...d, settings: { ...d.settings, googleCalendar: { ...d.settings.googleCalendar, on: true } } };
+  const evs = wantedEvents(on, SUN).filter((e) => e.summary.startsWith('💊')).map((e) => e.start);
+  assert.deepEqual(evs, [`${SUN}T20:00:00`, `${MON}T08:00:00`]);
 });
