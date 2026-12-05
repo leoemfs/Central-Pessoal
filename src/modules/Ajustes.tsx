@@ -191,8 +191,10 @@ export function Ajustes({ route }: ViewProps) {
             </OptRow>
           ))}
         </div>
+        {/* E49 (05/12): o tamanho dos ícones só aparece no computador; no celular fica sempre o Médio. */}
+        <div className="desk-only">
         <h3 className="pz-title">Tamanho dos ícones</h3>
-        <p className="muted small">Muda o menu e a barra juntos. O menu fica sempre um pouco maior que a barra.</p>
+        <p className="muted small">Só no computador. No celular fica sempre o Médio.</p>
         <div className="opt-rows" role="radiogroup" aria-label="Tamanho dos ícones">
           {([
             ['p', 'Pequeno', 'Cabe mais na tela.', 26],
@@ -204,7 +206,8 @@ export function Ajustes({ route }: ViewProps) {
             </OptRow>
           ))}
         </div>
-        <p className="muted small" style={{ marginTop: 8 }}>Vale para o app todo: menu, módulos, categorias, listas, Configurações e a barra.</p>
+        <p className="muted small" style={{ marginTop: 8 }}>Vale para o app todo: menu, módulos, categorias, listas e Configurações.</p>
+        </div>
         <div className="field" style={{ marginTop: 14 }}>
           <span className="field-label">Cor de destaque</span>
           <div className="swatches" role="radiogroup" aria-label="Cor de destaque">

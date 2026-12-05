@@ -376,6 +376,7 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  const deskIcons = useDesktop();
   useEffect(() => {
     document.body.classList.toggle('bar-labels', !data.settings.hideBarLabels);
   }, [data.settings.hideBarLabels]);
@@ -388,10 +389,10 @@ export function App() {
     document.body.classList.toggle('icons-flat', data.settings.iconStyle === 'flat');
     // E30: o Flat vale também para a barra de baixo.
     document.body.classList.toggle('bar-flat', data.settings.iconStyle === 'flat');
-    // E31: tamanho dos ícones (menu e barra juntos).
-    document.body.classList.toggle('icons-p', data.settings.iconSize === 'p');
-    document.body.classList.toggle('icons-g', data.settings.iconSize === 'g');
-  }, [data.settings.iconColors, data.settings.iconStyle, data.settings.iconSize, data.settings.frostedGlass]);
+    // E31: tamanho dos ícones. Desde o E49 (05/12), só no computador; no celular fica sempre o Médio.
+    document.body.classList.toggle('icons-p', deskIcons && data.settings.iconSize === 'p');
+    document.body.classList.toggle('icons-g', deskIcons && data.settings.iconSize === 'g');
+  }, [data.settings.iconColors, data.settings.iconStyle, data.settings.iconSize, data.settings.frostedGlass, deskIcons]);
   const editor = useCardEditor();
   const where = bar ? crumb(bar, barIndex) : null;
   const settingsSub = section.path === 'ajustes' ? settingsPage(route.sub) : null;
@@ -476,6 +477,10 @@ export function App() {
    * senão, abre o + universal do Início (despesa, receita, tarefa…).
    */
   function barPlus() {
+    // E49: marca que a próxima janela veio do + (menu compacto em cima dele) e onde a barra começa.
+    const top = tabbarRef.current?.getBoundingClientRect().top;
+    if (top) document.documentElement.style.setProperty('--pop-bottom', `${Math.round(window.innerHeight - top + 14)}px`);
+    document.body.dataset.plusPop = String(performance.now());
     const own = document.querySelector<HTMLButtonElement>('.main .fab');
     if (own) own.click();
     else if (section.fab) fab();

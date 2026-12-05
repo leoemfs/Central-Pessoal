@@ -455,7 +455,14 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
   const close = useRef(onClose);
   close.current = onClose;
   const [me] = useState(() => Symbol('sheet'));
+  // E49: aberta pelo + da barra (até 1 s antes): o menu sobe compacto, colado em cima do + (estilo no CSS).
+  const [pop] = useState(() => {
+    const at = Number(document.body.dataset.plusPop || 0);
+    delete document.body.dataset.plusPop;
+    return at > 0 && performance.now() - at < 1000;
+  });
   useBackToClose(onClose);
+  const born = useRef(performance.now());
 
   useEffect(() => {
     openSheets.push(me);
@@ -472,7 +479,11 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
   }, [me]);
 
   return createPortal(
-    <div className="sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close.current()}>
+    <div
+      className={`sheet-backdrop${pop ? ' pop' : ''}`}
+      // O menu compacto do + deixa o fundo embaixo do dedo: o "encostar" que vem logo depois do toque não fecha.
+      onMouseDown={(e) => e.target === e.currentTarget && !(pop && performance.now() - born.current < 500) && close.current()}
+    >
       <div className={`sheet${size === 'wide' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <header className="sheet-head">
           <h2>{title}</h2>
