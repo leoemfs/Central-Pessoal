@@ -47,6 +47,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 05/12: **Conta paga antes do vencimento continua avisando** (Leonardo). Anotado como **C19**.
 - 05/12: **Ideias tiradas de outros apps** (prints do Google Keep, do Nubank e de um temporizador de foco), para Notas, Diário e notebooks, e "deixar o app mais inteligente, com sugestões" (Leonardo). Separado em 5 itens: **M48** (Notas no jeito do Keep), **M49** (lembrar mais tarde), **M16** ganhou detalhes (Foco), **N4.1** (gasto pela notificação do banco) e **M50** (sugestões inteligentes).
 - 05/12: **Renovação da pixel art** (Leonardo, com prompts para IA de imagem e referências). Anotado como **N2.19**, com prévia.
 - 05/12: **Padrão definitivo do topo** (abas, mês/semana, fichas) e varredura de telas irregulares (Leonardo). Anotado como **E47**, com prévia.
@@ -138,6 +139,7 @@
 | C5 | Rodar os testes em todo PR e antes de publicar (hoje só compila) | COR | P | média | pronto (v0.29.1) | `auditoria-2026-11.md` |
 | C6 | Sequência de hábitos lenta para quem nunca falha (86 ms com 5 anos e 25 hábitos) | COR | P | média | ideia | `auditoria-2026-11.md` |
 | C7 | Gravar por coleção, só o que mudou (hoje regrava o banco inteiro a cada toque) | COR | M | média | ideia | `auditoria-2026-11.md` |
+| C19 | **Conta paga antes do vencimento continua avisando** (05/12, Leonardo): pagou adiantado e a conta ainda notifica. Pelo código, conta marcada como paga já sai do Próximos e do Google Agenda na sincronização seguinte (`openBills` em `finance.ts`, `calendarSync.ts`). Suspeitas: a sincronização ainda não rodou depois de pagar; o aviso já estava agendado no celular; ou a conta foi paga fora do app (não marcada como paga). Falta saber onde chega o aviso e se a conta foi marcada como paga no app | COR | P | alta | ideia (aguardando resposta) | `futuro/google-agenda.md` |
 | C8 | Faturas agrupadas numa passada só (Início, Agenda, Próximos) | COR | P | baixa | ideia | `auditoria-2026-11.md` |
 | C9 | Segurança: política de conteúdo (CSP), conferir links, bloqueio do app (PIN/digital) e backup com senha | COR | M | média | ideia | `auditoria-2026-11.md` |
 | M18 | Início mais leve: cada cartão só recalcula quando o seu dado muda | MOD | M | baixa | ideia | `auditoria-2026-11.md` |
