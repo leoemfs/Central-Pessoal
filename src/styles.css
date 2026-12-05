@@ -14525,3 +14525,286 @@ button.set-row + button.set-row {
     color: var(--text);
   }
 }
+
+/* ===== M48: cronograma de estudos (Estudos › Ciclos › Semana) ===== */
+.week-nav .month-label {
+  min-width: 128px;
+  text-align: center;
+}
+.wp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wp-week {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.wp-week small {
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.wp-week em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.wp-week.now {
+  border-color: var(--accent);
+}
+.wp-week.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.st-week-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-week-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-week-top b {
+  font-size: 1.6rem;
+}
+.st-week-goal {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.st-week-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--raised-2);
+}
+.st-week-bar i {
+  display: block;
+  height: 100%;
+}
+.st-week-bar .d {
+  background: var(--accent);
+}
+.st-week-bar .p {
+  background: var(--accent-soft);
+}
+.st-week-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.st-week-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.st-week-dot i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.st-week-dot.planejado i {
+  border-color: var(--accent);
+}
+.st-week-dot.feito i {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.st-week-dot.atrasado i {
+  border-color: var(--orange);
+  color: var(--orange-text);
+}
+.st-week-dot.today {
+  color: var(--text);
+  font-weight: 700;
+}
+.st-week-late {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--orange-soft);
+  color: var(--orange-text);
+  font-size: 0.88rem;
+}
+.st-week-late span {
+  flex: 1;
+}
+.st-week-late button {
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.st-day {
+  scroll-margin-top: 140px;
+}
+.st-day.today {
+  border: 1px solid var(--accent);
+}
+.st-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.st-today {
+  color: var(--accent);
+}
+.st-day-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-day-free {
+  margin: 0;
+}
+.st-day-add {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.st-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+}
+.st-slot-time {
+  flex: none;
+  width: 44px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.st-slot-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+.st-slot-body b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-slot-body small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.st-slot-tag {
+  margin-left: 6px;
+}
+.st-slot.done .st-slot-body b {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.st-slot.late {
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+.st-menu-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.st-menu-row.st-danger {
+  color: var(--red-text);
+}
+.st-days-pick {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.st-days-pick button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.st-days-pick button small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.st-days-pick button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.st-week-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
