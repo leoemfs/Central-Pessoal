@@ -484,6 +484,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| E49 Barra com tamanhos iguais (casa = meio = +, casa sem nome, + cresce ao rolar), com estilo, nome, P/M/G, forma e tela estreita (05/12) | https://claude.ai/artifact/Rn2JP5Mmb6pZ83WZwYNTrq |
 | E49 Menu do + compacto, no estilo do ⋮, Início e Finanças (05/12) | https://claude.ai/artifact/SDBFAWVJ17q6xZNLyk9T7F |
 | E49 Barra separada, tela inteira: redondo × quase redondo, Clássico × Flat, com/sem nomes (05/12) | https://claude.ai/artifact/HBkSp6AcXKZvWLQaoHxgYP |
 | E49 Barra: versão 1 (barra única) × versão 2 (botões separados flutuando), redondo/quadrado, com/sem nomes, navegável (05/12) | https://claude.ai/artifact/FvTvJYTtyYeJ6czxsGvVvD |
