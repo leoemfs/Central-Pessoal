@@ -13064,6 +13064,10 @@ body.bar-labels.jn-tall {
     order: 2;
   }
 }
+/* E47: ordem fixa do bloco do topo = abas → mês/semana → fichas (as fichas filtram a lista, ficam coladas nela). */
+.sticky-head > .chips {
+  order: 3;
+}
 
 /* M36: importar curso */
 .st-course-cta {

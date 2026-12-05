@@ -154,7 +154,6 @@ export function CarreiraPage({ route }: ViewProps) {
     <>
       <PageHeader
         title="Carreira"
-        subtitle="Onde você está, para onde quer ir e as vagas no caminho."
         tabs={
           <Segmented
             label="Seção"
@@ -841,7 +840,7 @@ export function VagasPage({ route }: ViewProps) {
   const closed = closedJobs(jobs);
   return (
     <>
-      <PageHeader title="Vagas" subtitle="Suas candidaturas, etapa por etapa." />
+      <PageHeader title="Vagas" />
       <Funnel counts={stageCounts(jobs)} value={filter} onPick={(s) => setFilter(filter === s ? null : s)} />
       <div className="job-filter-line">
         <span className="muted small">{filter ? `${stageLabel(filter)}: ${open.length}` : `${open.length} em andamento`}</span>

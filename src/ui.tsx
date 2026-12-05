@@ -600,12 +600,14 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
 }
 
 /** Lista de opções em "chips" (escolha única). */
-export function Chips<T extends string>({ options, value, onChange, label }: { options: { value: T; label: ReactNode }[]; value: T | null; onChange: (v: T) => void; label: string }) {
+/** Fichas (filtros). E47: `count` mostra quantos itens há em cada ficha (padrão do app para filtros de lista). */
+export function Chips<T extends string>({ options, value, onChange, label }: { options: { value: T; label: ReactNode; count?: number }[]; value: T | null; onChange: (v: T) => void; label: string }) {
   return (
     <div className="chips" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={`chip-btn${value === o.value ? ' on' : ''}`} onClick={() => onChange(o.value)}>
           {o.label}
+          {o.count !== undefined && <span className="chip-count">{o.count}</span>}
         </button>
       ))}
     </div>

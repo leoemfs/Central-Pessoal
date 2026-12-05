@@ -140,7 +140,7 @@ export function ComprasPage() {
   }
   return (
     <>
-      <PageHeader title="Compras" subtitle="O que você comprou pelas listas" />
+      <PageHeader title="Compras" />
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -1789,7 +1789,28 @@ function Prices() {
   const products = data.products.filter((p) => p.categoryId === cat).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      {cats.length > 1 && <Chips label="Categoria de preços" value={cat} onChange={setCat} options={cats.map((c) => ({ value: c.id, label: c.name }))} />}
+      {/* E47: fichas iguais às de Listas (ícone da categoria e quantos produtos há em cada), presas no topo. */}
+      {cats.length > 1 && (
+        <StickyHead>
+          <Chips
+            label="Categoria de preços"
+            value={cat}
+            onChange={setCat}
+            options={cats.map((c) => ({
+              value: c.id,
+              label: (
+                <>
+                  <span style={{ color: c.color, display: 'inline-flex' }}>
+                    <Icon name={c.icon as IconName} size={15} />
+                  </span>
+                  {c.name}
+                </>
+              ),
+              count: data.products.filter((p) => p.categoryId === c.id).length,
+            }))}
+          />
+        </StickyHead>
+      )}
       <section className="card raised">
         <div className="card-head">
           <h2>{isMarket ? 'Mercado de hoje' : 'Loja de hoje'}</h2>

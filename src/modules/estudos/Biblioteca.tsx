@@ -169,7 +169,7 @@ export function BibliotecaPage() {
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Biblioteca' }]} />
-      <PageHeader title="Biblioteca" subtitle="Roteiros de referência para explorar. Escolher algo daqui não muda o catálogo." />
+      <PageHeader title="Biblioteca" />
 
       <div className="st-sec">
         <h2 className="section-title">Coleções</h2>
