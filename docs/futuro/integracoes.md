@@ -6,7 +6,7 @@
 ## Como as ligações funcionam hoje
 - **Tudo mora num arquivo só** (`src/data.ts`). Um módulo "entrega" para outro de dois jeitos:
   1. **Leitura na hora** (sem copiar): Próximos (`upcoming.ts`), Tarefas num lugar só (`afazeres.ts`), Revisão (`review.ts`), Busca, Início. Sempre atualizados.
-  2. **Cópia automática** na Agenda: Carreira (`syncCareerEvents`) e Saúde (`syncHealthEvents`) criam compromissos com `origin` (tocar abre a ficha de origem).
+  2. **Cópia automática** na Agenda: Carreira (`syncCareerEvents`), Saúde (`syncHealthEvents`) e, desde o M48, o cronograma de Estudos (`syncStudyEvents`) criam compromissos com `origin` (tocar abre a ficha de origem).
 - **Hábito ligado**: Saúde (água, remédios), Mente e Corpo marcam o hábito do Núcleo; Jornada marca hábito, tarefa ou conta.
 - **Google**: Agenda (contas, compromissos, tarefas com 🔔, remédios) e Google Tarefas (ida e volta), pela sincronização do Drive.
 
@@ -29,7 +29,7 @@
 ## Gargalos encontrados
 | # | Problema | Teste | Recomendação | Tamanho |
 |---|---|---|---|---|
-| I1 | **Entrega marcada em Tarefas continua na Agenda** até reabrir o app. A cópia da Carreira na Agenda só se atualiza dentro da Carreira ou ao abrir o app. Vale para tudo que muda a Carreira ou a Saúde por fora (Tarefas, Jornada, sincronização de outro aparelho já está coberta). | Confirmado (entrega feita: ainda na Agenda) | Rodar as cópias da Carreira e da Saúde em toda alteração, num lugar só (a loja). Custo medido: 0,04 ms. | P |
+| I1 | **Entrega marcada em Tarefas continua na Agenda** até reabrir o app. As cópias na Agenda só se atualizam dentro do módulo de origem ou ao abrir o app. Vale para tudo que muda Carreira, Saúde ou o cronograma de Estudos por fora (Tarefas, Jornada, sincronização de outro aparelho já está coberta). | Confirmado (entrega feita: ainda na Agenda) | Rodar as três cópias (Carreira, Saúde, Estudos) em toda alteração, num lugar só (a loja). Custo medido: 0,04 ms. | P |
 | I2 | **Grava e sobe o arquivo inteiro a cada toque** (C7). Hoje 1,4 MB por ano; com celular e PC sincronizando, cada toque sobe tudo para o Drive. | Medido | Fazer o **C7** (gravar por parte) e subir para o Drive só as partes que mudaram, **antes do APK**. | M |
 | I3 | **Doc do Android desatualizado:** diz "nenhuma chamada de rede", mas desde a v0.40 o app entra na conta Google. Dentro de um app Capacitor (WebView) o **login do Google é bloqueado** pelo próprio Google: a sincronização PC × celular pararia. | Conferido no código (`cloud.ts` usa o login do navegador) | Ver "Recomendação para o APK". | — |
 | I4 | **Revisão da semana não mostra Saúde** (sono, água, remédios) nem Carreira (reuniões, entregas). | Conferido em `review.ts` | Somar Saúde e Carreira na Revisão. | P |
@@ -46,7 +46,7 @@
 | # | Ligação | Para quê | Tamanho |
 |---|---|---|---|
 | I5 | **Abrir pelo aviso**: todo item com data (tarefa, conta, consulta, dose) com endereço de origem, como já têm Carreira e Saúde | No APK, tocar na notificação abre a ficha certa | P |
-| I6 | **Estudos → Agenda**: sessões de estudo planejadas (cronograma, anotado em 08/11) | Estudos é o único módulo grande isolado da Agenda | M |
+| I6 | ~~Estudos → Agenda~~: **feito no M48** (cronograma de estudos, aba Semana) | — | — |
 | I7 | **"Virar tarefa / compromisso"** a partir de nota, ideia, registro do Diário e combinado de reunião | Menos digitação; tudo nasce de onde se pensou | P |
 | I8 | **Resumo do dia no Diário** (humor, hábitos, tarefas, gastos do dia), já na caixa de entrada | Diário como "visão do dia" de todos os módulos | M |
 | I9 | **Receber do celular** (compartilhar link ou texto de outro app para Notas ou Estudos) | Imersão no APK: o app aparece no "Compartilhar" do Android | P |
@@ -58,5 +58,5 @@
   - **login do Google funciona** (no Capacitor é bloqueado), então a sincronização pelo Drive continua igual entre PC e celular;
   - aparece como app de verdade (ícone, tela cheia, voltar do celular, "Compartilhar" do I9).
   - Perde: avisos exatos sem internet e Health Connect. Os avisos já vão pelo Google Agenda; Health Connect fica para um Capacitor no futuro, se valer.
-- **Antes do APK, nesta ordem:** I1 (P) → I2/C7 (M) → I5 (P). Depois do APK: I9 e I6.
+- **Antes do APK, nesta ordem:** I1 (P) → I2/C7 (M) → I5 (P). Depois do APK: I9 e I7.
 - Atualizar `futuro/app-android.md` quando o Leonardo decidir entre TWA e Capacitor.

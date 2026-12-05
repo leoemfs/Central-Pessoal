@@ -3,15 +3,47 @@ import type { ViewProps } from '../../App';
 import { go } from '../../router';
 import { addTopicsAsPages, cycleCounts, newNotebook, nextStatus, remainingTopics, setTopicStatus, touch, trackPath } from '../../estudos';
 import type { StudyCycle } from '../../types';
-import { Field, Icon, notify, PageHeader, Sheet } from '../../ui';
-import { formatDMY, todayISO } from '../../utils';
+import { Field, Icon, notify, PageHeader, Segmented, Sheet, WeekNav } from '../../ui';
+import { formatDMY, mondayOf, todayISO } from '../../utils';
+import { WeekTab } from './Semana';
 import { Missing } from './Biblioteca';
 import { DualProgress, nowISO, Path, StatusPill, useStudy } from './shared';
 
 /** Estudos › Ciclos (barra de baixo): os planos de estudo da pessoa. #/ciclos e #/ciclos/:id */
 export function CiclosPage({ route }: ViewProps) {
-  if (route.sub) return <CicloPage key={route.sub} id={route.sub} />;
-  return <CiclosList />;
+  const week = route.sub.startsWith('semana');
+  if (route.sub && !week) return <CicloPage key={route.sub} id={route.sub} />;
+  const m = route.sub.split('/')[1];
+  return <CiclosTabs key={route.sub} monday={m && /^\d{4}-\d{2}-\d{2}$/.test(m) ? mondayOf(m) : mondayOf(todayISO())} />;
+}
+
+/** Abas Semana (cronograma, M48) · Ciclos. #/ciclos/semana/<segunda> abre a semana pedida (vindo da Agenda). */
+function CiclosTabs({ monday: m0 }: { monday: string }) {
+  const [tab, setTab] = useState<'semana' | 'ciclos'>('semana');
+  const [monday, setMonday] = useState(m0);
+  const { study } = useStudy();
+  const lateCount = (d: string) => study.schedule.slots.filter((x) => mondayOf(x.date) === d && !x.done).length;
+  return (
+    <>
+      <PageHeader
+        title="Ciclos"
+        tabs={
+          <Segmented
+            label="Seção"
+            swipe
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'semana', label: 'Semana' },
+              { value: 'ciclos', label: 'Ciclos' },
+            ]}
+          />
+        }
+        actions={tab === 'semana' ? <WeekNav monday={monday} onChange={setMonday} badge={(d) => (lateCount(d) ? `${lateCount(d)} a fazer` : '')} /> : undefined}
+      />
+      {tab === 'semana' ? <WeekTab key={monday} monday={monday} /> : <CiclosList />}
+    </>
+  );
 }
 
 function CiclosList() {
@@ -44,7 +76,6 @@ function CiclosList() {
   };
   return (
     <>
-      <PageHeader title="Ciclos" subtitle="Seus planos de estudo: os tópicos que você escolheu, na sua ordem e no seu ritmo." />
       <section className="card">
         <div className="card-head">
           <h2>Em andamento</h2>
