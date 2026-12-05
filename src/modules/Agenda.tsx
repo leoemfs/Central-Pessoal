@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSwipeMonth } from '../useSwipeMonth';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { go, useSubAction } from '../router';
@@ -68,6 +69,8 @@ export function Agenda({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   const guideOff = data.settings.guidesOff.includes('agenda');
   const [month, setMonth] = useState(monthKey(today));
+  // E45: deslizar o calendário para o lado troca o mês.
+  const calRef = useSwipeMonth(() => setMonth((x) => addMonths(x, -1)), () => setMonth((x) => addMonths(x, 1)));
   const [selected, setSelected] = useState(today);
   const [dayOpen, setDayOpen] = useState(false);
   const [eventForm, setEventForm] = useState<CalendarEvent | 'new' | null>(null);
@@ -128,7 +131,7 @@ export function Agenda({ route }: ViewProps) {
       <AgendaGuideCard />
 
         <div className="grid-2">
-          <section className="card">
+          <section className="card" ref={calRef}>
             <div className="calendar" role="grid" aria-label={formatMonth(month)}>
               {WEEKDAYS.map((w) => (
                 <div key={w} className="cal-weekday" role="columnheader">
