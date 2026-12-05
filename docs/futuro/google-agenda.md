@@ -78,3 +78,7 @@ A permissão `calendar.app.created` só deixa o app mexer na agenda que **ele me
 1. Abrir **console.cloud.google.com/apis/library/tasks.googleapis.com** (projeto *My First Project*) e tocar em **Ativar**.
 2. Abrir **console.cloud.google.com/auth/scopes** › **Adicionar ou remover escopos** › filtro `auth/tasks` › marcar a linha `.../auth/tasks` › **Atualizar** › **Salvar**.
 3. No app: Configurações › Conta Google › tocar em **"Dar acesso ao Google Agenda e Tarefas neste aparelho"** (ou desligar e ligar "Google Agenda e Tarefas") e aceitar a permissão nova.
+
+## C19: conta paga com o acesso vencido (v0.158.1)
+
+O acesso ao Google dura 1 hora e só volta com um toque. Se a conta for paga nesse intervalo, o aviso dela continua no Google Agenda até a próxima sincronização com acesso. Agora, ao marcar conta ou fatura como paga sem acesso válido, o app avisa "O aviso dela ainda está no Google Agenda" com o botão **Atualizar** (`afterBillPaid` em `cloud.ts`; regra pura `billNeedsTap` em `calendarSync.ts`, com teste).

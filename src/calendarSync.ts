@@ -86,6 +86,14 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
   return out;
 }
 
+/**
+ * C19: conta paga com o acesso ao Google vencido (dura 1 hora): o aviso fica no Google Agenda
+ * até alguém tocar para sincronizar. true = mostrar o aviso com o botão "Atualizar".
+ */
+export function billNeedsTap(g: AppData['settings']['googleCalendar'], connected: boolean, hasToken: boolean): boolean {
+  return connected && g.on && g.bills && !hasToken;
+}
+
 export interface ExistingEvent {
   id: string;
   /** Excluído no Google (o id não pode ser criado de novo; tem que ser restaurado). */

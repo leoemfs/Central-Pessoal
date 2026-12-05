@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { toggleCheck } from '../habits';
 import { toggleTask } from '../actions';
 import { payExpense, unpayExpense } from '../finance';
+import { afterBillPaid } from '../cloud';
 import { go } from '../router';
 import { ATTRIBUTES } from '../habits';
 import { formatDMY, todayISO } from '../utils';
@@ -59,12 +60,14 @@ export function MissionsCard() {
     }
     if (a.type === 'habit') update(toggleCheck(a.id, today));
     else if (a.type === 'task') update(toggleTask(a.id));
-    else if (a.type === 'bill')
+    else if (a.type === 'bill') {
+      if (!m.done) afterBillPaid();
       update((d) => {
         const e = d.expenses.find((x) => x.id === a.id);
         if (!e) return d;
         return e.paidAt ? unpayExpense(d, a.id) : payExpense(d, a.id, today, e.amount);
       });
+    }
     else if (a.type === 'go') go(a.to);
   };
   return (

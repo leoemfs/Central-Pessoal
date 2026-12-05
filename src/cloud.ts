@@ -10,7 +10,8 @@ import { useSyncExternalStore } from 'react';
 import type { AppData } from './types';
 import { deleteAttachment, downloadAttachment, DRIVE_SCOPE, downloadData, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI, type CloudFile } from './drive';
 import { planFiles, referencedFiles } from './attachments';
-import { CALENDAR_DAYS, diffEvents, wantedEvents } from './calendarSync';
+import { billNeedsTap, CALENDAR_DAYS, diffEvents, wantedEvents } from './calendarSync';
+import { notify } from './ui';
 import { createTask, deleteList, deleteTask, ensureList, listTasks, TASKS_SCOPE, updateTask } from './gtasks';
 import { applyToApp, planTasks } from './tasksSync';
 import { CALENDAR_SCOPE, calendarExists, createCalendar, deleteCalendar, deleteEvent, insertEvent, listEvents, updateEvent } from './gcal';
@@ -383,6 +384,13 @@ export async function disableCalendar(removeCalendar: boolean): Promise<void> {
   }
   mergeSink(withCalendar(d, { on: false, calendarId: removeCalendar ? null : calId, tasksList: removeCalendar ? null : listId }));
   patch({ calendar: undefined, calendarAt: null });
+}
+
+/** C19: pagou uma conta sem acesso válido ao Google: avisa, com um botão para tirar o aviso de lá já. */
+export function afterBillPaid() {
+  const g = getData()?.settings.googleCalendar;
+  if (!g || !billNeedsTap(g, !!state, !!storedToken())) return;
+  notify('Conta paga', 'O aviso dela ainda está no Google Agenda. Toque em Atualizar para tirar.', { action: { label: 'Atualizar', fn: () => void syncNow(true) } });
 }
 
 /** Mudou algo: sincroniza daqui a pouco (se estiver conectado). */
