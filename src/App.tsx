@@ -476,6 +476,10 @@ export function App() {
    * senão, abre o + universal do Início (despesa, receita, tarefa…).
    */
   function barPlus() {
+    // E49: marca que a próxima janela veio do + (menu compacto em cima dele) e onde a barra começa.
+    const top = tabbarRef.current?.getBoundingClientRect().top;
+    if (top) document.documentElement.style.setProperty('--pop-bottom', `${Math.round(window.innerHeight - top + 14)}px`);
+    document.body.dataset.plusPop = String(performance.now());
     const own = document.querySelector<HTMLButtonElement>('.main .fab');
     if (own) own.click();
     else if (section.fab) fab();

@@ -16,8 +16,8 @@
 - [ ] **Deslizar para trocar o mês** (E45): é um atalho **exclusivo da região do mês**. A linha do mês (`MonthNav`) já desliza sozinha. Um **calendário grande** também pode ganhar `ref={useSwipeMonth(anterior, próximo)}` (`src/useSwipeMonth.ts`), **só em tela sem abas**. Nunca na tela toda nem em cartões grandes: o deslize no resto da tela continua **trocando de aba** (Segmented), e não pode brigar com o voltar do celular nem com fileiras que rolam para o lado.
 
 ### Barra de baixo e menu
-- [ ] Módulo novo: barra **casa (Início) · casa do módulo + 2 ferramentas · +** (E49; as 2 ferramentas em `items` de `src/moduleBar.ts`); o + da barra abre o + da tela (ou o do Início, se a tela não tiver); tocar de novo na casa do módulo mostra os favoritos. Também entra na gaveta e na barra lateral do computador.
-- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**.
+- [ ] Módulo novo: barra **casa (Início) · ferramenta, casa do módulo no meio, ferramenta · +** (E49; as 2 ferramentas em `items` de `src/moduleBar.ts`); o + da barra abre o + da tela (ou o do Início, se a tela não tiver); tocar de novo na casa do módulo mostra os favoritos. Também entra na gaveta e na barra lateral do computador.
+- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**. O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra.
 
 ### Abas, filtros e seletores
 - [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.

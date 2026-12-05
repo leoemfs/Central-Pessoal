@@ -14941,7 +14941,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     padding-top: 0;
   }
   body.bar-labels .tabbar.split .tb-mid .tb-pill {
-    height: 32px;
+    height: calc(var(--ic-bar-svg) + 8px);
   }
   .tabbar.split .tb-hint {
     position: absolute;
@@ -14952,8 +14952,8 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   }
   /* + : sempre na cor de destaque (não muda no Flat); cresce parado e encolhe ao rolar. */
   .tabbar.split .tb-plus {
-    flex: 0 0 calc(var(--piece) + 8px);
-    height: calc(var(--piece) + 8px);
+    flex: 0 0 var(--piece);
+    height: var(--piece);
     display: grid;
     place-items: center;
     padding: 0;
@@ -14961,24 +14961,178 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     background: none;
     cursor: pointer;
   }
+  /* E49 (revisto): o + tem a altura das outras peças; parado fica maior (cresce para fora, sem empurrar nada)
+     e encolhe enquanto a tela rola, voltando a crescer meio segundo depois de parar. */
   .tabbar.split .tb-plus .icon {
-    box-sizing: content-box;
-    width: 28px;
-    height: 28px;
-    padding: calc((var(--piece) + 4px - 28px) / 2);
+    box-sizing: border-box;
+    width: var(--piece);
+    height: var(--piece);
+    padding: calc((var(--piece) - 28px) / 2);
     border-radius: var(--round);
     background: var(--accent);
     color: var(--on-accent);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
-    transition: padding 0.25s ease 0.3s;
+    transform: scale(1.16);
+    transform-origin: 70% 50%; /* cresce mais para o lado de dentro, sem encostar na borda da tela */
+    transition: transform 0.25s ease 0.5s;
   }
   body.scrolling .tabbar.split .tb-plus .icon {
-    padding: calc((var(--piece) - 10px - 28px) / 2);
+    transform: none;
     transition-delay: 0s;
   }
   .tabbar.split .tb-plus:focus-visible .icon {
     outline: 2px solid var(--text);
     outline-offset: 2px;
+  }
+}
+/* E49 (revisto): as 3 peças com a mesma altura, que acompanha o tamanho dos ícones (P, M, G) e o nome. */
+@media (max-width: 899px) {
+  body .tabbar.split {
+    --piece: 56px;
+  }
+  body.icons-p .tabbar.split {
+    --piece: 50px;
+  }
+  body.icons-g .tabbar.split {
+    --piece: 62px;
+  }
+  body.bar-labels .tabbar.split {
+    --piece: 68px;
+  }
+  body.bar-labels.icons-p .tabbar.split {
+    --piece: 62px;
+  }
+  body.bar-labels.icons-g .tabbar.split {
+    --piece: 76px;
+  }
+  /* A casa nunca mostra o nome; o desenho dela tem o tamanho dos outros. */
+  body .tabbar.split > a.tb.tb-home .tb-label {
+    display: none;
+  }
+  body .tabbar.split > a.tb.tb-home .tb-pill > svg,
+  body.bar-flat .tabbar.split > a.tb.tb-home .tb-pill > svg {
+    width: var(--ic-bar-svg);
+    height: var(--ic-bar-svg);
+  }
+  body.bar-flat .tabbar.split > a.tb.tb-home .tb-pill {
+    background: none;
+    opacity: 1;
+    color: var(--accent-text);
+  }
+  body.bar-flat .tabbar.split > a.tb.tb-home .tb-pill::after {
+    display: none;
+  }
+  /* Ícone e nome sempre com folga dentro do retângulo. */
+  body .tabbar.split .tb-mid a.tb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  body.bar-labels .tabbar.split .tb-mid a.tb {
+    gap: 2px;
+  }
+  body.bar-labels .tabbar.split .tb-mid .tb-label {
+    margin: 0;
+    transform: none;
+    line-height: 1.2;
+  }
+  /* No Flat com nome, o nome em destaque já marca o aberto: sem o pontinho. */
+  body.bar-labels.bar-flat .tabbar.split .tb.active .tb-pill::after {
+    display: none;
+  }
+  body.bar-labels.bar-flat .tabbar.split .tb-mid .tb-pill {
+    height: var(--ic-flat-bar);
+  }
+
+  /* Menu do + compacto (E49): sobe colado em cima do +, no estilo do ⋮. Só para menus (lista de opções);
+     formulários abertos pelo + continuam na janela de baixo. */
+  .sheet-backdrop.pop:has(.quick-list) {
+    background: rgb(0 0 0 / 0.35);
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 12px var(--pop-bottom, 96px);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .sheet {
+    width: min(270px, 100%);
+    max-height: min(70vh, 520px);
+    border-radius: 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-2, var(--surface));
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+    transform-origin: bottom right;
+    animation: pop-in 0.15s ease-out;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .sheet-head {
+    display: none;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .sheet-body {
+    padding: 0;
+    gap: 0;
+  }
+  .sheet-backdrop.pop .quick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile {
+    min-height: 48px;
+    padding: 0 16px;
+    gap: 14px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile + .tile,
+  .sheet-backdrop.pop .quick-list + .tile {
+    border-top: 1px solid var(--border);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile:active {
+    background: var(--raised);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile-icon {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--muted);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile-icon > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile-text strong {
+    font-weight: 500;
+  }
+  .sheet-backdrop.pop:has(.quick-list) .tile-text .muted,
+  .sheet-backdrop.pop:has(.quick-list) .tile > .icon:last-child {
+    display: none;
+  }
+  /* Categorias (e o que vem depois da separação) fica por último, numa faixa, na cor de destaque. */
+  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep,
+  .sheet-backdrop.pop:has(.quick-list) .st-sep {
+    height: 6px;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: rgb(0 0 0 / 0.35);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
+  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile,
+  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile .tile-icon,
+  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile .tile-icon {
+    color: var(--accent-text);
+  }
+  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
+  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile {
+    border-top: 1px solid var(--border);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
   }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: reduce) {

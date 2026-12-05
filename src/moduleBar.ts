@@ -209,8 +209,9 @@ export type BarLayout = 'fixo' | 'lado' | 'centro';
  * depois as ferramentas e o atalho extra.
  */
 export function barItems(bar: ModuleBar, _favorites?: string[], _layout?: BarLayout): { items: BarItem[]; home: number } {
-  // E49: o + entrou na barra, então ficam 3 espaços: a casa do módulo e as 2 ferramentas (o `extra` fica para o futuro).
-  return { items: [bar.items[1], bar.items[0], bar.items[2]], home: 0 };
+  // E49: o + entrou na barra, então ficam 3 espaços: ferramenta · casa do módulo (no meio) · ferramenta
+  // (o `extra` fica para o futuro).
+  return { items: [bar.items[0], bar.items[1], bar.items[2]], home: 1 };
 }
 
 /** Texto do topo: "Finanças" na casa do módulo; "Finanças / Orçamento" nas outras abas. */
