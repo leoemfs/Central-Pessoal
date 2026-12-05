@@ -14812,3 +14812,11 @@ button.set-row + button.set-row {
   align-items: center;
   justify-content: space-between;
 }
+.med-days {
+  grid-template-columns: 44px auto 44px;
+  justify-content: start;
+  text-align: center;
+}
+.med-days > span {
+  min-width: 5.5rem;
+}

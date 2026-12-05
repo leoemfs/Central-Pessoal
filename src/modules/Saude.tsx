@@ -15,7 +15,7 @@ import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
   saveAppt, saveBodyEntry, saveRoutine, setBodyShow, splitAppts, suggestRoutine,
 } from '../consultas';
-import { daysText, dosesOn, endMed, linkMedsHabit, medHabitCandidate, medsHabit, newMed, removeMed, saveMed, timesText, toggleTaken } from '../remedios';
+import { daysText, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, removeMed, saveMed, scheduleText, timesText, toggleTaken, totalDoses } from '../remedios';
 import {
   activePlan, allRecipes, dayLine, MARKS, marketLists, recipesOf, sendShopping, shoppingLines, toggleRecipe, weekRecipes, markMeal, mealsOf, newMeal, newPlan, pickOption, removePlan, savePlan, setDayVariant, setExtra, setSplit, toggleVariantDay, choosePlan,
 } from '../dieta';
@@ -931,8 +931,8 @@ function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate
         <span className="tile-icon small"><Icon name="pill" size={18} /></span>
         <span className="row-body">
           <span className="row-title">{m.name}{m.dose ? <span className="muted small"> · {m.dose}</span> : null}</span>
-          <span className="row-meta tabular">{timesText(m.times)} · {daysText(m.days)}</span>
-          <span className="muted small">{m.end ? `até ${formatDate(m.end)}` : 'uso contínuo'}{m.remind ? ' · aviso no Google Agenda' : ''}</span>
+          <span className="row-meta tabular">{scheduleText(m)}{m.every ? '' : ` · ${daysText(m.days)}`}</span>
+          <span className="muted small">{m.end ? `${m.forDays ? `${m.forDays} ${m.forDays === 1 ? 'dia' : 'dias'}, ` : ''}até ${formatDate(m.end)}` : 'uso contínuo'}{m.remind ? ' · aviso no Google Agenda' : ''}</span>
         </span>
         <Icon name="edit" size={16} />
       </button>
@@ -981,10 +981,14 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
   const save = () => {
     if (!m.name.trim()) return notify('Falta o nome', 'Escreva o nome do remédio.');
     update(saveMed({ ...m, name: m.name.trim(), dose: m.dose.trim() }));
-    notify(isNew ? 'Remédio cadastrado' : 'Remédio salvo', `${m.name.trim()} · ${timesText([...m.times].sort())}`);
+    notify(isNew ? 'Remédio cadastrado' : 'Remédio salvo', `${m.name.trim()} · ${scheduleText(preview)}`);
     onClose();
   };
   const everyDay = m.days.length === 7;
+  // Prévia calculada (horários de "a cada X horas", fim de "por N dias" e total de doses).
+  const preview = normalizeMed({ ...m } as unknown as Record<string, unknown>);
+  const total = totalDoses(preview);
+  const duration: 'continuo' | 'dias' | 'data' = m.forDays ? 'dias' : m.end ? 'data' : 'continuo';
   return (
     <Sheet title={isNew ? 'Novo remédio' : 'Editar remédio'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <Field label="Nome">
@@ -995,19 +999,40 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
       </Field>
       <div className="field">
         <span className="field-label">Horários</span>
-        <div className="med-times">
-          {m.times.map((t, i) => (
-            <span key={i} className="med-time">
-              <input className="input" type="time" aria-label={`Horário ${i + 1}`} value={t} onChange={(e) => e.target.value && setM({ ...m, times: m.times.map((x, j) => (j === i ? e.target.value : x)) })} />
-              {m.times.length > 1 && (
-                <button type="button" className="icon-btn" aria-label={`Tirar o horário ${t}`} onClick={() => setM({ ...m, times: m.times.filter((_, j) => j !== i) })}>×</button>
-              )}
-            </span>
-          ))}
-          <button type="button" className="btn soft small" onClick={() => setM({ ...m, times: [...m.times, '20:00'] })}>+ Horário</button>
-        </div>
+        <Chips<string>
+          label="Como são os horários"
+          value={m.every ? 'intervalo' : 'fixos'}
+          onChange={(v) => setM(v === 'intervalo' ? { ...m, every: m.every ?? 8, first: m.times[0] ?? m.first } : { ...m, every: null, times: preview.times })}
+          options={[{ value: 'fixos', label: 'Horários fixos' }, { value: 'intervalo', label: 'A cada X horas' }]}
+        />
+        {m.every ? (
+          <>
+            <div className="grid-2">
+              <Field label="Primeira dose">
+                <input className="input" type="time" value={m.first} onChange={(e) => e.target.value && setM({ ...m, first: e.target.value })} />
+              </Field>
+              <div className="field">
+                <span className="field-label">De quanto em quanto</span>
+                <Chips<string> label="Intervalo em horas" value={String(m.every)} onChange={(v) => setM({ ...m, every: Number(v) })} options={EVERY.map((h) => ({ value: String(h), label: `${h} h` }))} />
+              </div>
+            </div>
+            <p className="muted small tabular">Horários de cada dia: {timesText(preview.times)}.</p>
+          </>
+        ) : (
+          <div className="med-times">
+            {m.times.map((t, i) => (
+              <span key={i} className="med-time">
+                <input className="input" type="time" aria-label={`Horário ${i + 1}`} value={t} onChange={(e) => e.target.value && setM({ ...m, times: m.times.map((x, j) => (j === i ? e.target.value : x)) })} />
+                {m.times.length > 1 && (
+                  <button type="button" className="icon-btn" aria-label={`Tirar o horário ${t}`} onClick={() => setM({ ...m, times: m.times.filter((_, j) => j !== i) })}>×</button>
+                )}
+              </span>
+            ))}
+            <button type="button" className="btn soft small" onClick={() => setM({ ...m, times: [...m.times, '20:00'] })}>+ Horário</button>
+          </div>
+        )}
       </div>
-      <div className="field">
+      {!m.every && <div className="field">
         <span className="field-label">Dias</span>
         <Chips<string> label="Dias" value={everyDay ? 'todos' : 'alguns'} onChange={(v) => setM({ ...m, days: v === 'todos' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5] })} options={[{ value: 'todos', label: 'Todo dia' }, { value: 'alguns', label: 'Alguns dias' }]} />
         {!everyDay && (
@@ -1019,14 +1044,34 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
             ))}
           </div>
         )}
-      </div>
-      <div className="grid-2">
-        <Field label="Começa em">
-          <input className="input" type="date" value={m.start} onChange={(e) => e.target.value && setM({ ...m, start: e.target.value })} />
-        </Field>
-        <Field label="Até (vazio = contínuo)">
-          <input className="input" type="date" value={m.end ?? ''} onChange={(e) => setM({ ...m, end: e.target.value || null })} />
-        </Field>
+      </div>}
+      <Field label="Começa em">
+        <input className="input" type="date" value={m.start} onChange={(e) => e.target.value && setM({ ...m, start: e.target.value })} />
+      </Field>
+      <div className="field">
+        <span className="field-label">Por quanto tempo</span>
+        <Chips<string>
+          label="Por quanto tempo"
+          value={duration}
+          onChange={(v) => setM({ ...m, forDays: v === 'dias' ? (m.forDays ?? 7) : null, end: v === 'data' ? (m.end ?? preview.end ?? m.start) : null })}
+          options={[{ value: 'continuo', label: 'Uso contínuo' }, { value: 'dias', label: 'Por dias' }, { value: 'data', label: 'Até uma data' }]}
+        />
+        {duration === 'dias' && (
+          <div className="qty-adjust med-days">
+            <button type="button" aria-label="Menos um dia" disabled={(m.forDays ?? 1) <= 1} onClick={() => setM({ ...m, forDays: Math.max(1, (m.forDays ?? 1) - 1) })}>−</button>
+            <span className="tabular" aria-label={`${m.forDays} dias`}>{m.forDays} {m.forDays === 1 ? 'dia' : 'dias'}</span>
+            <button type="button" aria-label="Mais um dia" onClick={() => setM({ ...m, forDays: Math.min(365, (m.forDays ?? 0) + 1) })}>+</button>
+          </div>
+        )}
+        {duration === 'data' && (
+          <input className="input" type="date" aria-label="Até" value={m.end ?? ''} onChange={(e) => e.target.value && setM({ ...m, end: e.target.value })} />
+        )}
+        {duration !== 'continuo' && preview.end && (
+          <p className="muted small tabular">
+            Termina em {formatDate(preview.end, { weekday: 'short', day: 'numeric', month: 'short' })}
+            {total !== null ? ` · ${total} ${total === 1 ? 'dose' : 'doses'} no total` : ''}.
+          </p>
+        )}
       </div>
       <Field label="Observações (opcional)">
         <textarea className="input" rows={2} value={m.notes} onChange={(e) => setM({ ...m, notes: e.target.value })} placeholder="Ex.: tomar depois do almoço" />
