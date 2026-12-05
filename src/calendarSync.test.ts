@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diffEvents, eventId, wantedEvents, type ExistingEvent } from './calendarSync.ts';
+import { billNeedsTap, diffEvents, eventId, wantedEvents, type ExistingEvent } from './calendarSync.ts';
 import { emptyData } from './data.ts';
 import type { AppData } from './types.ts';
 
@@ -81,4 +81,13 @@ test('N3 🔔: compromisso com o sino desligado vai sem aviso; tarefa com sino g
   assert.equal(t.reminder, 0);
   assert.match(t.description, /Levar foto/);
   assert.ok(!w.some((x) => x.id === eventId('t', 't2')));
+});
+
+test('C19: conta paga sem acesso ao Google pede um toque para tirar o aviso', () => {
+  const g = { ...emptyData().settings.googleCalendar, on: true, bills: true };
+  assert.equal(billNeedsTap(g, true, false), true);
+  assert.equal(billNeedsTap(g, true, true), false, 'com acesso, a sincronização tira sozinha');
+  assert.equal(billNeedsTap(g, false, false), false, 'sem conta Google, não há aviso lá');
+  assert.equal(billNeedsTap({ ...g, bills: false }, true, false), false, 'contas desligadas no Google Agenda');
+  assert.equal(billNeedsTap({ ...g, on: false }, true, false), false);
 });

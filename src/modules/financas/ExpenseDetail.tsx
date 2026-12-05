@@ -3,6 +3,7 @@ import { useStore } from '../../store';
 import { deleteExpense, KIND_LABEL, paidDate, payExpense, PAYMENT_LABEL, unpayExpense, type Scope } from '../../finance';
 import { formatDMY, formatMoney, formatMonth, pad } from '../../utils';
 import { Icon, Pill, Sheet } from '../../ui';
+import { afterBillPaid } from '../../cloud';
 import { ExpenseForm } from './ExpenseForm';
 import { PaySheet } from './PaySheet';
 import { ScopeSheet } from './ScopeSheet';
@@ -139,6 +140,7 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
           onClose={() => setPaying(false)}
           onConfirm={(date, cents) => {
             update((d) => payExpense(d, id, date, cents / 100));
+            afterBillPaid();
             setPaying(false);
           }}
         />

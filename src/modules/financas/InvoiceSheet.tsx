@@ -3,6 +3,7 @@ import { useStore } from '../../store';
 import { cardUsed, getInvoice, installmentLabel, payInvoice, unpayInvoice } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth } from '../../utils';
 import { CategoryBadge, Empty, Icon, IconButton, Progress, Sheet } from '../../ui';
+import { afterBillPaid } from '../../cloud';
 import { CardForm } from './CardForm';
 import { ExpenseDetail } from './ExpenseDetail';
 import { PaySheet } from './PaySheet';
@@ -138,6 +139,7 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
           onClose={() => setPaying(false)}
           onConfirm={(date) => {
             update((d) => payInvoice(d, card.id, month, date));
+            afterBillPaid();
             setPaying(false);
           }}
         />
