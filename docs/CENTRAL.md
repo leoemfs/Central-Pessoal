@@ -47,6 +47,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 05/12: **Padrão do app** para toda tela e módulo novo (Leonardo): lista de conferência em `docs/padrao-do-app.md`, citada no `CLAUDE.md`.
 - 05/12: **Caminho do topo tocável no celular** ("Estudos / Ciclos": tocar em Estudos leva até lá) (Leonardo). Anotado como **E46**, com prévia.
 - 05/12: **Deslizar para trocar o mês** no calendário (Leonardo). Anotado como **E45**, com prévia.
 - 24/11: **Comandos por voz** (Leonardo). Anotado como **M47** (junto com o M27).
