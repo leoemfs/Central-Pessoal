@@ -47,6 +47,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 05/12: **Integrações entre módulos** (análise com testes) e preparo para o **APK** sincronizado com o site no PC (Leonardo). Anotado como **N12**, ver `futuro/integracoes.md`.
 - 05/12: **Padrão definitivo do topo** (abas, mês/semana, fichas) e varredura de telas irregulares (Leonardo). Anotado como **E47**, com prévia.
 - 05/12: **Padrão do app** para toda tela e módulo novo (Leonardo): lista de conferência em `docs/padrao-do-app.md`, citada no `CLAUDE.md`.
 - 05/12: **Caminho do topo tocável no celular** ("Estudos / Ciclos": tocar em Estudos leva até lá) (Leonardo). Anotado como **E46**, com prévia.
@@ -197,6 +198,7 @@
 | N3.1 | Notificações já no app (sem servidor): **"Lembrar no celular"** (a parte da agenda passa a ser o **N9.5**, pelo Google Agenda) (compromisso, conta, revisão → agenda do celular, hora certa, Android e iPhone) e **bolinha no ícone** do app com o que está pendente hoje | NOVO | P | média | ideia | `futuro/notificacoes.md` |
 | N3.2 | **Resumo do dia** no Android (Chrome, app instalado): o celular acorda o app ~1 vez por dia e avisa "2 contas vencem amanhã" (sem hora certa) | NOVO | M | baixa | ideia | `futuro/notificacoes.md` |
 | N4 | App Android (preparo conferido em 10/11: 10 pontos de adaptação; 12/11: + A11, ícone na cor de destaque e em pixel art com a Jornada, com prévia; 13/11: + A12, peso do app e tempo de abertura; passo a passo da mudança e lista de testes) | NOVO | G | baixa | especificado | `futuro/app-android.md` |
+| N12 | **Integrações entre módulos** (05/12): análise com testes. Gargalos: entrega feita em Tarefas fica na Agenda até reabrir (I1, P), grava e sobe o arquivo inteiro a cada toque (I2 = C7, M), login do Google bloqueado no Capacitor (I3: recomendação **APK tipo TWA**), Revisão sem Saúde e Carreira (I4, P). Faltam: abrir pelo aviso (I5), Estudos → Agenda (I6), "virar tarefa" (I7), resumo do dia (I8), receber do "Compartilhar" (I9), sono no Humor (I10). Antes do APK: I1 → C7 → I5 | NOVO | G | alta | especificado | `futuro/integracoes.md` |
 | N5 | Código de barras, base de produtos e nota fiscal | NOVO | G | baixa | ideia | `futuro/precos-v2.md` ("Mais adiante") |
 | N6 | Módulo Estudos e Carreira: Biblioteca (áreas, trilhas, tópicos de referência), Ciclos pessoais, Meus notebooks, Fontes, Mapas mentais e Roadmaps | NOVO | G | média | pronto (v0.21), em teste por 3 dias | `futuro/modulo-estudos.md` |
 | N8.5 | Carreira × Agenda automática: tudo que tem data em Carreira (reuniões, passos das vagas e, depois, projetos) aparece sozinho na Agenda do app e se atualiza quando muda; some se for excluído. Sem botão "Pôr na Agenda" | NOVO | P | alta | pronto (v0.24) | `futuro/modulo-carreira.md` |
