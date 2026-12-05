@@ -15,11 +15,11 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Geral',
     items: [
       { label: 'Página inicial', icon: 'home', to: 'inicio', section: 'inicio' },
-      // E21: o Mais saiu da barra de baixo (lá ficou o 4º favorito); aqui ele fica sempre à mão.
-      { label: 'Mais (todos os módulos)', icon: 'grid', to: 'mais', section: 'mais' },
+      // E2: a tela Mais saiu. Guardados aparece aqui (computador) só quando há módulo desligado; no celular fica nos atalhos da gaveta.
+      { label: 'Guardados', icon: 'archive', to: 'guardados', section: 'guardados' },
       { label: 'Você', icon: 'user', to: 'voce', section: 'voce' },
       { label: 'Calendário', icon: 'calendar', to: 'agenda', section: 'agenda' },
-      { label: 'Tarefas', icon: 'tasks', to: 'agenda/tarefas' },
+      { label: 'Tarefas', icon: 'tasks', to: 'tarefas', section: 'tarefas' },
       { label: 'Próximos', icon: 'list', to: 'proximos', section: 'proximos' },
     ],
   },
@@ -28,12 +28,12 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Diário', icon: 'journal', to: 'diario', section: 'diario' },
       { label: 'Humor', icon: 'smile', to: 'humor', section: 'humor' },
+      { label: 'Revisão semanal', icon: 'calendarCheck', to: 'revisao', section: 'revisao' },
       { label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
+      { label: 'Banco de ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
       { label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
       { label: 'Compras', icon: 'receipt', to: 'compras', section: 'compras' },
       { label: 'Preços', icon: 'store', to: 'precos', section: 'precos' },
-      { label: 'Lembretes', icon: 'bell' },
-      { label: 'Metas e objetivos', icon: 'target' },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Meditar e respirar', icon: 'heart', to: 'nucleo/mente' },
       { label: 'Treinos e alongamentos', icon: 'dumbbell', to: 'nucleo/corpo' },
       { label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
-      { label: 'Histórico de práticas', icon: 'clock', to: 'historico', section: 'historico' },
+      { label: 'Práticas', icon: 'clock', to: 'historico', section: 'historico' },
       { label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
     ],
   },
@@ -73,17 +73,14 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Carreira', icon: 'briefcase', to: 'carreira', section: 'carreira' },
       { label: 'Vagas', icon: 'send', to: 'vagas', section: 'vagas' },
-      { label: 'Metas de carreira', icon: 'target', to: 'metas', section: 'metas' },
+      { label: 'Metas de carreira', icon: 'target', to: 'objetivos/area-carreira' },
     ],
   },
   {
     title: 'Planejamento',
     items: [
       { label: 'Objetivos', icon: 'flag', to: 'objetivos', section: 'objetivos' },
-      { label: 'Revisão semanal', icon: 'calendarCheck', to: 'revisao', section: 'revisao' },
       { label: 'Jornada', icon: 'sword', to: 'jornada', section: 'jornada' },
-      { label: 'Foco', icon: 'timer' },
-      { label: 'Banco de ideias', icon: 'bulb' },
     ],
   },
 ];

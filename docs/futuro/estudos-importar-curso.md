@@ -261,7 +261,7 @@ Pedido: exportar um notebook (ou o curso inteiro) em PDF ou Word, mantendo a for
 
 - **v0.127.1 (C18):** a impressão do celular descartava a folha deitada (página nomeada `paisagem`), e o mapa sumia do PDF. Agora todas as folhas são em pé: o mapa largo vai girado 90° dentro da folha (`.pr-turn`, unidades `cqw`/`cqh`), com "gire a folha para ler" no título. A medida de "cabe deitado" usa a área da folha em pé girada (900 × 670 px).
 
-## Cronograma de estudos (M41, prévia de 05/12)
+## Cronograma de estudos (M48, prévia de 05/12; antes anotado como M41, número que já existia)
 Pedido: um cronograma com uma agenda simples, semanal. Prévia: https://claude.ai/artifact/KjYwYvbZqcQ37M29LEF6Pn
 
 - **Onde:** Estudos › Ciclos ganha as abas **Semana · Ciclos** (o cronograma é o "quando" dos ciclos; a barra de baixo não muda).

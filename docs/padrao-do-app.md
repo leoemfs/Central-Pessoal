@@ -1,0 +1,48 @@
+# Padrão do app (vale para toda tela e todo módulo novo)
+
+> Combinado com o Leonardo em 05/12/2026: **qualquer tela ou módulo novo segue esta lista**, sem precisar pedir de novo.
+> Quando uma regra mudar, atualize aqui **e** no `CLAUDE.md` (seção "Regra de navegação").
+
+## Lista de conferência (antes de abrir o PR de uma tela ou módulo novo)
+
+### Barra de cima
+- [ ] **Seta ‹** à esquerda (fora do Início), voltando pela trilha (`router.ts`/`navStack.ts`).
+- [ ] **Caminho com até dois níveis**: "Nível de cima / Tela". A tela informa o nome com `usePageTitle`, `usePagePath` ou, em Estudos, `Path` (com o `to` de cada nível).
+- [ ] **Nível de cima tocável** (E46): o nome cinza leva até ele. É automático na barra de cima quando a tela informa o nível de cima (ferramenta do módulo, tela de dentro, Configurações, `Path` com `to`). Tela nova de dentro: confira que tocar no nome cinza leva ao lugar certo.
+- [ ] **⋮ no canto direito só se houver ações extras** (`usePageMenu` em `src/PageMenu.tsx`): Personalizar cartões primeiro, ações da tela, **busca sempre por último**. Nada de lupa ou lápis soltos no topo. Ação que ocupa espaço e não é essencial vai para o ⋮.
+
+### Mês e calendário
+- [ ] Toda tela com mês usa **`MonthNav`** (`src/ui.tsx`) **com `pick`**: tocar no nome do mês abre **"Escolher mês"** (ano, 12 meses, "Hoje"; `badge` para um número por mês quando fizer sentido) (E44).
+- [ ] **Deslizar para trocar o mês** (E45): é um atalho **exclusivo da região do mês**. A linha do mês (`MonthNav`) já desliza sozinha. Um **calendário grande** também pode ganhar `ref={useSwipeMonth(anterior, próximo)}` (`src/useSwipeMonth.ts`), **só em tela sem abas**. Nunca na tela toda nem em cartões grandes: o deslize no resto da tela continua **trocando de aba** (Segmented), e não pode brigar com o voltar do celular nem com fileiras que rolam para o lado.
+
+### Barra de baixo e menu
+- [ ] Módulo novo: barra **Início · ferramenta · casa (centro) · ferramenta · ⭐ Favoritos** (`src/moduleBar.ts`) e lugar na gaveta e na barra lateral do computador.
+- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**.
+
+### Abas, filtros e seletores
+- [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.
+- [ ] **Regra (E47, 05/12): abas = partes diferentes da tela** (barra única, a escolhida na cor de destaque); **fichas = filtros da mesma lista** (botões separados). Filtro da tela inteira fica no topo; filtro de um cartão só fica dentro do cartão.
+- [ ] **Ordem fixa do bloco do topo:** abas → mês/semana → fichas, tudo num bloco preso no topo, que some e volta com a barra de cima (`PageHeader` com `tabs`/`actions`).
+- [ ] **Fichas sempre com contagem**, inclusive "Todas". **Ícone na ficha só quando a categoria tem ícone próprio** (Listas, Preços).
+- [ ] **Sem frase de descrição entre o topo e o conteúdo**: a explicação vai para o guia "Como usar" e só aparece na tela quando ela está vazia.
+- [ ] **Semana** (ex.: Revisão): linha "‹ 30 nov – 6 dez ›" igual à do mês, no mesmo lugar (tocar escolhe a semana, deslizar troca).
+- [ ] Resumo que também filtra (ex.: contadores por etapa de Vagas) pode ficar como está.
+- [ ] Muitas opções: **uma linha só com rolagem para o lado** (`src/hscroll.ts`, já com roda e arrastar do mouse no computador); filtro de liga/desliga fica fora da fileira, como botão fixo.
+
+### Texto
+- [ ] Campo curto (título, valor): campo simples. Texto longo: caixa de texto simples (Notas, Diário). O **editor completo** (`estudos/Editor.tsx`) fica só no notebook, por enquanto.
+- [ ] Digitando no celular, a barra de baixo e o + somem sozinhos (`src/keyboard.ts`).
+
+### Visual
+- [ ] Preto, verde (cor de destaque) e cartões; componentes de `src/ui.tsx` (Sheet, Fullscreen, MoneyInput, Segmented, Toggle, Progress, notify…).
+- [ ] **Ícones seguem o tema** (Clássico ou Flat, Colorido ou Monocromático): ícone de módulo com `data-mod="<módulo>"`; item que veio de outro módulo usa a cor desse módulo (ex.: Próximos).
+- [ ] Lista de opções no formato das Configurações (`set-group`/`set-row`) quando for uma lista de itens para abrir.
+- [ ] Funciona no **celular** (Pixel 7) e no **computador** (faixa do meio; ⋮ na linha do caminho).
+
+### Ajuda
+- [ ] Módulo novo: **guia "Como usar <módulo>"** (E43, `docs/futuro/como-usar-o-app.md`): passos em `src/modules/<módulo>/Guia.tsx`, cartão da 1ª vez com arquivar, "Como usar <módulo>" no ⋮ e a linha em `GUIDES`.
+
+### Dados e testes
+- [ ] Campo novo tem padrão em `normalize()` (`src/data.ts`), com teste.
+- [ ] Regra nova em `src/*.ts` com teste `node:test`.
+- [ ] `npm test`, `npm run build` e Playwright no Pixel 7 (pt-BR) antes do PR.

@@ -14,6 +14,8 @@ export interface Task {
   done: boolean;
   createdAt: string;
   doneAt: string | null;
+  /** 🔔 Me lembrar (N3): aviso no Google Agenda às 9h do prazo. Ausente = desligado. */
+  remind?: boolean;
 }
 
 export interface CalendarEvent {
@@ -24,6 +26,8 @@ export interface CalendarEvent {
   time: string;
   location: string;
   description: string;
+  /** 🔔 Me lembrar (N3): com aviso no Google Agenda (30 min antes; sem hora, às 9h). Ausente = ligado. */
+  remind?: boolean;
   /** Criado por outro módulo e mantido por ele (ex.: "carreira/abrir-m-<id>"): tocar abre a origem. */
   origin?: string;
 }
@@ -74,12 +78,27 @@ export interface Habit {
   archivedAt: string | null;
 }
 
+export type NoteKind = 'nota' | 'ideia';
+export type IdeaStatus = 'nova' | 'pensando' | 'guardada';
+/** M17 parte 2: no que a nota ou ideia se transformou. */
+export type BecomeKind = 'tarefa' | 'compromisso' | 'notebook' | 'lista' | 'meta';
+
 export interface Note {
   id: string;
   title: string;
   content: string;
   pinned: boolean;
   updatedAt: string;
+  /** M17: nota comum ou ideia (Banco de ideias). */
+  kind: NoteKind;
+  /** Categoria da nota (de settings.noteCategories) ou etiqueta da ideia (settings.ideaTags); '' = sem. */
+  category: string;
+  /** Situação da ideia (nas notas fica 'nova' e não aparece). */
+  status: IdeaStatus;
+  /** Está em Arquivados. */
+  archived: boolean;
+  /** No que virou ("Transformar em"); null = nada. */
+  became: { kind: BecomeKind; id: string } | null;
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */
@@ -103,6 +122,8 @@ export interface JournalEntry {
   tag: string;
   /** Fotos do registro (N9.3). */
   photos: Photo[];
+  /** M44: pergunta do dia respondida ('' = escrito livre). */
+  prompt?: string;
   updatedAt: string;
 }
 
@@ -172,6 +193,8 @@ export interface Expense {
   updatedAt: string;
   /** Pago com vale (VR/VA): id do cartão de benefício. */
   voucherId?: string | null;
+  /** E6: lista de compras de onde a despesa veio (Listas › Compras). */
+  listId?: string | null;
 }
 
 /** Modelo de uma conta fixa ou compra parcelada; as ocorrências são `Expense`. */
@@ -247,10 +270,6 @@ export interface Settings {
   tapToFavorites: boolean;
   /** As barras de cima e de baixo somem ao rolar a tela para baixo. */
   hideOnScroll: boolean;
-  /** Tela Mais em lista (com a descrição de cada módulo) ou em grade (ícones, 3 por linha). */
-  moreLayout: 'lista' | 'grade';
-  /** E21.2: Mais de volta na ponta da barra do Início (3 favoritos). Desligado = 4 favoritos e puxar a barra abre o Mais. */
-  moreButton: boolean;
   /** E26: esconder o nome pequeno embaixo de cada ícone da barra de baixo (o padrão é mostrar). */
   hideBarLabels: boolean;
   /** E25: jeito do menu na gaveta: Misto (grade em cima, lista por módulo embaixo), Grade ou Lista. */
@@ -265,6 +284,12 @@ export interface Settings {
   sideShortcuts: string[];
   /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
   frostedGlass: boolean;
+  /** E41: o balão "Mais opções aqui" do menu ⋮ já apareceu uma vez. */
+  menuTipSeen: boolean;
+  /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */
+  guidesSeen: string[];
+  /** E43: módulos com o cartão "Como usar" da 1ª vez arquivado. */
+  guidesOff: string[];
   /** E31: tamanho dos ícones dos módulos e da barra (o menu sempre um pouco maior que a barra). */
   iconSize: 'p' | 'm' | 'g';
   seededCategories: boolean;
@@ -292,6 +317,18 @@ export interface Settings {
   journeyWanted: boolean | null;
   /** Com que frequência quer escrever no Diário (o Início só convida nesse ritmo). */
   journalRhythm: JournalRhythm;
+  /** M44: ordem do feed do Diário (no menu ⋮). */
+  journalOrder: 'recentes' | 'antigos';
+  /** M44: dia (AAAA-MM-DD) em que "Neste dia" foi fechado; volta no dia seguinte. */
+  journalMemoHiddenOn: string;
+  /** M17: categorias das notas (fichas em Notas). */
+  noteCategories: string[];
+  /** M17: etiquetas das ideias (fichas em Ideias). */
+  ideaTags: string[];
+  /** M46: opções do humor criadas pela pessoa ("+ Nova"). */
+  moodTags: string[];
+  /** M46: opções do humor fixadas (★) na fileira do cartão. */
+  moodPinned: string[];
   /** N9.5: lembretes pelo Google Agenda (vale para todos os aparelhos). */
   googleCalendar: GoogleCalendarSettings;
 }
@@ -348,6 +385,8 @@ export interface Purchase {
   items: number;
   /** M3: itens com o preço pago ("Quanto custou aqui?"). */
   lines: { productId: string | null; text: string; price: number }[];
+  /** E6: despesas que a compra criou em Finanças. */
+  expenseIds: string[];
 }
 
 export interface ListCategory {
@@ -373,6 +412,8 @@ export interface ListItem {
   store: string;
   /** M3: quanto pagou pelo item nesta compra (mercado). */
   paid: number | null;
+  /** M41: embalagem escolhida (arroz 5 kg); null = a que sai mais barata por kg/L/un. */
+  pack: { size: number; sizeUnit: 'g' | 'kg' | 'ml' | 'L' | 'un' } | null;
   done: boolean;
   /** Já virou despesa em Finanças. */
   launched: boolean;
@@ -399,6 +440,8 @@ export interface Product {
   name: string;
   aisle: string;
   unit: 'kg' | 'L' | 'un';
+  /** M4: categoria de Preços (a mesma das Listas: Mercado, Roupas, Casa, Viagem…). */
+  categoryId: string;
 }
 
 /** Marca + tamanho (Camil 5 kg). */
@@ -413,6 +456,8 @@ export interface ProductVariant {
 export interface Store {
   id: string;
   name: string;
+  /** M4: categoria de Preços da loja. */
+  categoryId: string;
 }
 
 export interface PriceEntry {
@@ -489,6 +534,7 @@ export interface Profile {
   likes: string[];
   /** Áreas a melhorar, em ordem de prioridade. */
   areas: string[];
+  /** E5: só leitura de dados antigos. As metas moram em Objetivos (área Você); `normalize` as move uma vez. */
   shortGoals: Goal[];
   longGoals: Goal[];
   quits: string[];
@@ -975,6 +1021,8 @@ export interface Meeting {
   /** Adiada: a data em que estava marcada (o dia fixo da série). null = não adiada. */
   originalDate: string | null;
   eventId: string | null;
+  /** 🔔 Me lembrar (N3): aviso da reunião no Google Agenda. */
+  remind: boolean;
 }
 
 export type ProjectStatus = 'andando' | 'parado' | 'concluido';
@@ -1023,9 +1071,12 @@ export interface CareerData {
   goals: CareerGoal[];
 }
 
-/** Meta de carreira: onde quer chegar, com prazo opcional e passos. */
+/** Meta própria de Objetivos: onde quer chegar, com prazo opcional e passos.
+ * E5: mora em Objetivos, na área Carreira ou Você (as metas curtas e longas do Você vieram para cá). */
 export interface CareerGoal {
   id: string;
+  /** Área em Objetivos. Padrão: carreira. */
+  area: 'carreira' | 'voce';
   title: string;
   note: string;
   /** AAAA-MM-DD */

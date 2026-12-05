@@ -50,6 +50,7 @@ export function fixExpense(r: Rec, now: string): Expense | null {
     createdAt: stamp(r.createdAt, now),
     updatedAt: stamp(r.updatedAt, now),
     voucherId: method === 'vale' ? voucherId : null,
+    ...(r.listId !== undefined ? { listId: strOrNull(r.listId) } : {}),
   } as Expense;
 }
 
@@ -126,8 +127,28 @@ export function fixIncomeSeries(r: Rec, now: string): IncomeSeries | null {
   } as IncomeSeries;
 }
 
+const BECOME_KINDS = ['tarefa', 'compromisso', 'notebook', 'lista', 'meta'];
+function fixBecame(x: unknown): Note['became'] {
+  const b = x as { kind?: unknown; id?: unknown } | null;
+  return b && typeof b === 'object' && typeof b.kind === 'string' && BECOME_KINDS.includes(b.kind) && typeof b.id === 'string' && b.id
+    ? { kind: b.kind as NonNullable<Note['became']>['kind'], id: b.id }
+    : null;
+}
+
 export function fixNote(r: Rec, now: string): Note {
-  return { ...(r as object), id: r.id as string, title: str(r.title), content: str(r.content), pinned: r.pinned === true, updatedAt: stamp(r.updatedAt, now) } as Note;
+  return {
+    ...(r as object),
+    id: r.id as string,
+    title: str(r.title),
+    content: str(r.content),
+    pinned: r.pinned === true,
+    updatedAt: stamp(r.updatedAt, now),
+    kind: r.kind === 'ideia' ? 'ideia' : 'nota',
+    category: str(r.category).slice(0, 30),
+    status: r.status === 'pensando' || r.status === 'guardada' ? r.status : 'nova',
+    archived: r.archived === true,
+    became: fixBecame(r.became),
+  } as Note;
 }
 
 export function fixJournal(r: Rec, now: string): JournalEntry {
@@ -140,6 +161,7 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
     summary: str(r.summary),
     content: str(r.content),
     tag: str(r.tag),
+    prompt: str(r.prompt),
     photos: Array.isArray(r.photos)
       ? r.photos
           .filter((p): p is Rec => typeof p === 'object' && p !== null && typeof (p as Rec).id === 'string' && (p as Rec).id !== '')
@@ -161,6 +183,7 @@ export function fixTask(r: Rec, now: string): Task {
     done: r.done === true,
     createdAt: stamp(r.createdAt, now),
     doneAt: strOrNull(r.doneAt),
+    remind: r.remind === true,
   } as Task;
 }
 
@@ -174,6 +197,7 @@ export function fixEvent(r: Rec): CalendarEvent | null {
     time: typeof r.time === 'string' && /^\d{2}:\d{2}$/.test(r.time) ? r.time : '',
     location: str(r.location),
     description: str(r.description),
+    remind: r.remind !== false,
   } as CalendarEvent;
 }
 

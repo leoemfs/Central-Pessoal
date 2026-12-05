@@ -4,6 +4,9 @@ import { useStore } from './store';
 import type { Theme } from './types';
 import { canGoBack, getTrail, go, goReplace, navigate, useRoute, type Route } from './router';
 import { buildCrumbs } from './crumbs';
+import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
+import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
+import { useDesktop } from './wide';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
 import { Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
@@ -13,9 +16,10 @@ import { Dashboard } from './modules/Dashboard';
 import { Financas } from './modules/financas/Financas';
 import { Diario } from './modules/Diario';
 import { Agenda } from './modules/Agenda';
-import { Guardados, Mais } from './modules/Mais';
+import { Guardados, keptCount } from './modules/Mais';
+import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
-import { Notas } from './modules/Notas';
+import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
 import { Ajustes } from './modules/Ajustes';
 import { Revisao } from './modules/Revisao';
 import { Jornada } from './modules/Jornada';
@@ -27,15 +31,16 @@ import { Orcamento, Relatorios } from './modules/financas/Orcamento';
 import { ComprasPage, Listas, PrecosPage } from './modules/Listas';
 import { HistoricoPage, ProgressoPage } from './modules/Progresso';
 import { ProximosPage } from './modules/Proximos';
+import { TarefasPage } from './modules/Tarefas';
 import { HumorPage } from './modules/Humor';
 import { Estudos } from './modules/estudos/Estudos';
 import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
 import { SaudeHistorico, SaudeHoje, SaudePage } from './modules/Saude';
-import { CareerGoalsList, ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
+import { ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
 import { useCardEditor } from './Cards';
-import { barDrag, PullToMais } from './BarPull';
+import { barDrag, openMenu, PullToMais } from './BarPull';
 import { settingsPage } from './settingsPages';
 import { activeIndex, barFor, barItems, crumb, favoriteItems, type BarItem } from './moduleBar';
 import { GameBarItems } from './modules/JornadaBar';
@@ -65,10 +70,12 @@ export const SECTIONS: Section[] = [
   { path: 'financas', label: 'Finanças', icon: 'wallet', view: Financas, fab: 'financas/menu' },
   { path: 'diario', label: 'Diário', icon: 'journal', view: Diario, fab: 'diario/nova', title: 'Meu diário', search: 'diario/buscar' },
   { path: 'agenda', label: 'Agenda', icon: 'calendar', view: Agenda, fab: 'agenda/novo' },
-  { path: 'mais', label: 'Mais', icon: 'grid', view: Mais },
   { path: 'guardados', label: 'Guardados', icon: 'archive', view: Guardados },
+  { path: 'ajuda', label: 'Como usar o app', icon: 'info', view: AjudaPage },
   { path: 'nucleo', label: 'Núcleo pessoal', icon: 'sprout', view: Habitos, fab: 'nucleo/novo' },
-  { path: 'arquivo', label: 'Notas', icon: 'note', view: Notas, fab: 'arquivo/nova' },
+  { path: 'arquivo', label: 'Notas', icon: 'note', view: NotasPage, fab: 'arquivo/menu' },
+  { path: 'ideias', label: 'Ideias', icon: 'bulb', view: IdeiasPage, fab: 'ideias/menu' },
+  { path: 'notasarq', label: 'Arquivados', icon: 'archive', view: ArquivadosPage, fab: 'notasarq/menu' },
   { path: 'ajustes', label: 'Configurações', icon: 'settings', view: Ajustes },
   { path: 'revisao', label: 'Revisão semanal', icon: 'calendarCheck', view: Revisao },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
@@ -79,7 +86,8 @@ export const SECTIONS: Section[] = [
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage },
   { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage },
-  { path: 'historico', label: 'Histórico', icon: 'clock', view: HistoricoPage },
+  { path: 'historico', label: 'Práticas', icon: 'clock', view: HistoricoPage },
+  { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
   { path: 'proximos', label: 'Próximos', icon: 'list', view: ProximosPage },
   { path: 'humor', label: 'Humor', icon: 'smile', view: HumorPage },
   // O + de Estudos fica dentro do próprio módulo (muda conforme a tela: notebook, mapa…).
@@ -88,26 +96,20 @@ export const SECTIONS: Section[] = [
   { path: 'roadmaps', label: 'Roadmaps', icon: 'route', view: RoadmapsPage },
   { path: 'carreira', label: 'Carreira', icon: 'briefcase', view: CarreiraPage, fab: 'carreira/menu' },
   { path: 'vagas', label: 'Vagas', icon: 'send', view: VagasPage, fab: 'vagas/nova' },
-  { path: 'metas', label: 'Metas', icon: 'target', view: CareerGoalsList, fab: 'objetivos/carreira' },
   { path: 'objetivos', label: 'Objetivos', icon: 'flag', view: ObjetivosPage, fab: 'objetivos/menu' },
   { path: 'grandes', label: 'Grandes', icon: 'target', view: GrandesPage, fab: 'objetivos/menu' },
   { path: 'concluidos', label: 'Concluídos', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
   // Saúde: o + cria (sono ou plano de dieta); água e refeições marcam com um toque nos cartões.
   { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
-  { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
+  { path: 'saudehoje', label: 'Rotina', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
   { path: 'saudehist', label: 'Histórico', icon: 'clock', view: SaudeHistorico, fab: 'saudehist/menu' },
-];
-
-export const COMING_SOON: { label: string; icon: IconName; hint: string }[] = [
-  { label: 'Foco', icon: 'timer', hint: 'Temporizador e sessões' },
-  { label: 'Banco de ideias', icon: 'bulb', hint: 'Guarde ideias para depois' },
 ];
 
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
   { to: 'financas/nova', label: 'Despesa', icon: 'wallet', hint: 'Conta, compra ou parcela' },
   { to: 'financas/nova-receita', label: 'Receita', icon: 'coins', hint: 'Salário, freelance, bônus…' },
   { to: 'diario/nova', label: 'Atualização no diário', icon: 'journal', hint: 'Acontecimento ou pensamento' },
-  { to: 'agenda/nova-tarefa', label: 'Tarefa', icon: 'tasks', hint: 'Algo para fazer' },
+  { to: 'tarefas/nova', label: 'Tarefa', icon: 'tasks', hint: 'Algo para fazer' },
   { to: 'agenda/novo-compromisso', label: 'Compromisso', icon: 'calendar', hint: 'Evento com data e hora' },
   { to: 'arquivo/nova', label: 'Nota', icon: 'note', hint: 'Guardar uma informação' },
 ];
@@ -167,8 +169,9 @@ function TabLink({ to, label, icon, active, center, onTap, mod }: { to: string; 
 /** Menu agrupado: barra lateral do computador. No celular, o mesmo conteúdo fica na gaveta (puxar a barra). */
 function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
   const { data } = useStore();
-  // Módulos guardados (desligados na montagem) não aparecem no menu; continuam no Mais.
-  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => !it.to || !isHidden(data, it.to)) })).filter((g) => g.items.some((it) => it.to));
+  // Módulos guardados (desligados na montagem) não aparecem no menu; ficam em Guardados.
+  const kept = keptCount(data);
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => !it.to || (it.to === 'guardados' ? kept > 0 : !isHidden(data, it.to))) })).filter((g) => g.items.some((it) => it.to));
   const item = (it: NavItem) =>
     it.to ? (
       <a
@@ -338,10 +341,17 @@ function useTheme(theme: Theme, accent: string | null) {
 }
 
 export function App() {
-  const { data, saveError } = useStore();
+  const { data, saveError, update } = useStore();
   useTheme(data.settings.theme, data.settings.accent);
   const route = useRoute();
   const section = SECTIONS.find((s) => s.path === route.path) ?? SECTIONS[0];
+  // E2: a tela Mais saiu. O endereço antigo #/mais abre o Início com a gaveta do menu aberta.
+  useEffect(() => {
+    if (route.path === 'metas') return goReplace('objetivos/area-carreira'); // E5: Carreira › Metas mora em Objetivos
+    if (route.path !== 'mais') return;
+    goReplace('inicio');
+    window.setTimeout(openMenu, 60);
+  }, [route.path, route.n]);
   const View = section.view;
   const [quickOpen, setQuickOpen] = useState(false);
   const [search, setSearch] = useState(false);
@@ -391,14 +401,42 @@ export function App() {
   const nearLevel = where?.page ?? where?.module ?? section.title ?? section.label;
   const innerTitle = route.sub && pageTitle && pageTitle !== nearLevel && pageTitle !== section.label ? pageTitle : null;
   const innerParent = settingsSub ? section.label : (pageParent ?? nearLevel);
+  // E46: no celular, tocar no nível de cima do caminho ("Estudos / Ciclos") leva até ele.
+  const pageCrumbs = useCurrentPageCrumbs();
+  const innerParentTo = settingsSub ? 'ajustes' : pageParent ? (pageCrumbs?.[pageCrumbs.length - 2]?.to ?? null) : section.path;
+  const moduleHomeTo = bar?.items[1]?.to ?? null;
+  const up = (label: string, to: string | null) => (
+    <span className="crumb">
+      {to ? (
+        <a className="crumb-up" href={`#/${to}`} aria-label={`Ir para ${label}`}>
+          {label}
+        </a>
+      ) : (
+        label
+      )}{' '}
+      /
+    </span>
+  );
+  // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
+  const pageActions = useCurrentPageMenu();
+  const wide = useDesktop();
+  const searchLabel = section.search ? 'Buscar no diário' : moduleOf(section.path) ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
+  const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
+  const pickMenu = (id: string) => {
+    if (id === MENU_EDIT) editor.toggle();
+    else if (id === MENU_SEARCH) {
+      if (section.search) goReplace(section.search);
+      else setSearch(true);
+    } else pageActions.find((a) => a.id === id)?.run();
+  };
+  const menuTip = !data.settings.menuTipSeen;
+  const tipSeen = () => update((d) => ({ ...d, settings: { ...d.settings, menuTipSeen: true } }));
   // E22: dentro de um tema das Configurações, o título mostra "Configurações / Aparência".
   // Tocar de novo no módulo em que você já está mostra os favoritos, para trocar de módulo sem passar pelo Início.
   const [showFavs, setShowFavs] = useState(false);
   useEffect(() => setShowFavs(false), [route.path, route.n]);
   const placed = bar && !showFavs ? barItems(bar, data.settings.favorites, data.settings.barLayout) : null;
-  // E21.2: com o "Botão Mais na barra" ligado, o Início mostra 3 favoritos e o Mais na ponta.
-  const moreButton = data.settings.moreButton && !placed;
-  const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, moreButton && !showFavs ? 3 : 4);
+  const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, 4);
   const tabbarRef = useRef<HTMLElement>(null);
   // N2.11: dentro da Jornada (em uso), a barra de baixo vira a barra do jogo.
   // N2.15: a barra do jogo tem duas fileiras; o conteúdo da tela abre espaço para ela.
@@ -453,28 +491,22 @@ export function App() {
             formatLongDate(todayISO())
           ) : innerTitle ? (
             <>
-              <span className="crumb">{innerParent} /</span> {innerTitle}
+              {up(innerParent, innerParentTo)} {innerTitle}
             </>
           ) : where?.page ? (
             <>
-              <span className="crumb">{where.module} /</span> {where.page}
+              {up(where.module, moduleHomeTo)} {where.page}
             </>
           ) : settingsSub ? (
             <>
-              <span className="crumb">{section.label} /</span> {settingsSub.label}
+              {up(section.label, 'ajustes')} {settingsSub.label}
             </>
           ) : (
             (section.title ?? section.label)
           )}
         </h1>
-        <button type="button" className="icon-btn" onClick={() => (section.search ? goReplace(section.search) : setSearch(true))} aria-label={section.search ? 'Buscar no diário' : moduleOf(section.path) ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo'}>
-          <Icon name="search" />
-        </button>
-        {editor.screen && (
-          <button type="button" className={`icon-btn${editor.editing ? ' on' : ''}`} onClick={editor.toggle} aria-label={editor.editing ? 'Terminar de personalizar' : 'Personalizar cartões'} aria-pressed={editor.editing}>
-            <Icon name="edit" />
-          </button>
-        )}
+        {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ quando há ações. */}
+        {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />}
       </header>
 
       <nav className="sidebar" aria-label="Seções">
@@ -504,7 +536,11 @@ export function App() {
               : 'Não foi possível salvar neste aparelho. Exporte um backup em Configurações agora.'}
           </div>
         )}
-        <Crumbs />
+        <div className="desk-head desk-only">
+          <Crumbs />
+          {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho. */}
+          {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
+        </div>
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <View key={section.path} route={route} />
         </ErrorBoundary>
@@ -518,7 +554,7 @@ export function App() {
         </button>
       )}
 
-      <nav ref={tabbarRef} className={`tabbar${barHidden && !gameBar ? ' hidden' : ''}${gameBar ? ` jn-gamebar${barHidden ? ' jn-compact' : ''}` : ''}`} aria-label={gameBar ? 'Barra da Jornada (puxe para cima para abrir o menu)' : 'Atalhos (puxe para cima para abrir o Mais)'}>
+      <nav ref={tabbarRef} className={`tabbar${barHidden && !gameBar ? ' hidden' : ''}${gameBar ? ` jn-gamebar${barHidden ? ' jn-compact' : ''}` : ''}`} aria-label={gameBar ? 'Barra da Jornada (puxe para cima para abrir o menu)' : 'Atalhos (puxe para cima para abrir o menu)'}>
         {gameBar ? (
           <GameBarItems current={journeyTab(route.sub)} />
         ) : (
@@ -536,7 +572,6 @@ export function App() {
             onTap={tapFor(it, i)}
           />
         ))}
-        {moreButton && !showFavs && <TabLink to="mais" label="Mais" icon="grid" active={section.path === 'mais'} />}
         {placed && (
           // E21: dentro de um módulo, a ponta é o atalho para trocar de módulo (mostra os favoritos).
           <button type="button" className="tb tb-favs" aria-label="Favoritos: trocar de módulo" onClick={() => setShowFavs(true)}>

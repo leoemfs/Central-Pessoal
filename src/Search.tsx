@@ -1,3 +1,4 @@
+import { noteSection } from './notas';
 import { useMemo, useState } from 'react';
 import { useStore } from './store';
 import { go } from './router';
@@ -52,7 +53,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     };
     add('diario', 'Diário', () =>
       data.journal
-        .filter((e) => has(e.title, e.summary, e.content, e.tag))
+        .filter((e) => has(e.title, e.summary, e.content, e.tag, e.prompt ?? ''))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((e) => ({ key: e.id, icon: 'journal', title: e.title || e.summary || e.content.slice(0, 60), meta: formatDateTime(e.createdAt), to: 'diario' })),
     );
@@ -73,7 +74,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     ]);
     add('agenda', 'Agenda', () => [
       ...data.events.filter((e) => has(e.title, e.location, e.description)).map((e) => ({ key: e.id, icon: 'calendar' as IconName, title: e.title, meta: formatDMY(e.date), to: e.origin ?? 'agenda' })),
-      ...data.tasks.filter((t) => has(t.title, t.notes, t.tag)).map((t) => ({ key: t.id, icon: 'tasks' as IconName, title: t.title, meta: t.done ? 'Concluída' : t.due ? `Prazo ${formatDMY(t.due)}` : 'Tarefa', to: 'agenda/tarefas' })),
+      ...data.tasks.filter((t) => has(t.title, t.notes, t.tag)).map((t) => ({ key: t.id, icon: 'tasks' as IconName, title: t.title, meta: t.done ? 'Concluída' : t.due ? `Prazo ${formatDMY(t.due)}` : 'Tarefa', to: 'tarefas' })),
     ]);
     add('nucleo', 'Núcleo', () =>
       data.habits.filter((h) => has(h.name, h.cue)).map((h) => ({ key: h.id, icon: 'sprout' as IconName, title: h.name, meta: h.archivedAt ? 'Arquivado' : h.kind === 'abandonar' ? 'Hábito a abandonar' : h.kind === 'ritual' ? 'Ritual' : 'Hábito', to: 'nucleo' })),
@@ -104,7 +105,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.career.projects.filter((p) => has(p.name, p.area)).map((p) => ({ key: p.id, icon: 'briefcase' as IconName, title: p.name, meta: 'Projeto', to: `carreira/abrir-p-${p.id}` })),
     ]);
     add('arquivo', 'Notas', () =>
-      data.notes.filter((n) => has(n.title, n.content)).map((n) => ({ key: n.id, icon: 'note', title: n.title || 'Sem título', meta: n.content.slice(0, 60), to: 'arquivo' })),
+      data.notes.filter((n) => has(n.title, n.content, n.category)).map((n) => ({ key: n.id, icon: (n.kind === 'ideia' ? 'bulb' : 'note') as IconName, title: n.title || 'Sem título', meta: `${n.archived ? 'Arquivada · ' : n.kind === 'ideia' ? 'Ideia · ' : ''}${n.content.slice(0, 60)}`, to: `${noteSection(n)}/abrir-${n.id}` })),
     );
     return out.filter((g) => g.hits.length).map((g) => ({ ...g, hits: g.hits.slice(0, 8) }));
   }, [data, q, only]);

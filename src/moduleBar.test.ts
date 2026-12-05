@@ -28,7 +28,10 @@ test('cada tela cai na barra do seu módulo', () => {
   assert.equal(barFor('humor')?.id, 'diario');
   assert.equal(barFor('inicio'), null);
   assert.equal(barFor('mais'), null);
-  assert.equal(barFor('arquivo'), null);
+  assert.equal(barFor('arquivo')?.id, 'arquivo');
+  assert.equal(barFor('ideias')?.id, 'arquivo');
+  assert.equal(barFor('notasarq')?.id, 'arquivo');
+  assert.equal(barFor('voce'), null);
   // Nenhuma tela em dois módulos, e cada barra tem 3 itens com a casa no centro.
   const all = MODULE_BARS.flatMap((b) => b.sections);
   assert.equal(new Set(all).size, all.length);
@@ -47,7 +50,7 @@ test('item ativo e texto do topo', () => {
   assert.equal(activeIndex(ag, 'proximos'), 2);
   const nu = barFor('progresso')!;
   assert.equal(nu.id, 'nucleo');
-  assert.deepEqual(crumb(nu, activeIndex(nu, 'historico')), { module: 'Núcleo', page: 'Histórico' });
+  assert.deepEqual(crumb(nu, activeIndex(nu, 'historico')), { module: 'Núcleo', page: 'Práticas' });
   const li = barFor('precos')!;
   assert.equal(li.id, 'listas');
   assert.equal(activeIndex(li, 'compras'), 0);
@@ -67,7 +70,7 @@ test('E21: dentro do módulo, a casa fica sempre no centro (o jeito antigo da ba
   const ids = (x: { items: { id: string }[]; home: number }) => [x.items.map((i) => i.id), x.home];
   assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['orcamento', 'financas', 'relatorios'], 1]);
   assert.deepEqual(ids(barItems(barFor('relatorios')!, favs, 'fixo')), [['orcamento', 'financas', 'relatorios'], 1]);
-  assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['hoje', 'agenda', 'proximos'], 1]);
+  assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['tarefas', 'agenda', 'proximos'], 1]);
   assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['compras', 'listas', 'precos'], 1]);
 });
 
@@ -75,4 +78,11 @@ test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
   assert.deepEqual(normalizeShortcuts(undefined), DEFAULT_SIDE_SHORTCUTS);
   assert.deepEqual(normalizeShortcuts(['agenda', 'agenda', 'xyz', 3]), ['agenda']);
   assert.deepEqual(normalizeShortcuts([]), []);
+});
+
+test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
+  assert.equal(MODULE_BARS.find((b) => b.id === 'saude')!.items[0].label, 'Rotina');
+  assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Práticas');
+  assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
+  assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));
 });

@@ -3,9 +3,9 @@ import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
 import { stableId, toISO, uid } from './utils.ts';
 import { suggestAttributes } from './habits.ts';
-import { emptyProfile, normalizeProfile } from './profile.ts';
+import { emptyProfile, moveProfileGoals, normalizeProfile } from './profile.ts';
 import { normalizeBox } from './boxes.ts';
-import { normalizeMoods } from './mood.ts';
+import { MOOD_TAGS, normalizeMoods } from './mood.ts';
 import { normalizeVoucher } from './vouchers.ts';
 import { normalizeAccent } from './theme.ts';
 import { DEFAULT_FAVORITES, normalizeFavorites } from './moduleBar.ts';
@@ -16,6 +16,7 @@ import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 import { emptyCareer, normalizeCareer } from './carreira.ts';
 import { emptyHealth, normalizeHealth } from './saude.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
+import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
 export const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#94a3b8', '#eab308', '#ec4899', '#06b6d4'];
@@ -59,7 +60,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, hideOnScroll: true, moreLayout: 'lista', moreButton: false, hideBarLabels: false, drawerView: 'misto', iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, googleCalendar: { on: false, events: true, bills: true, tasks: true, calendarId: null, tasksList: null } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, calendarId: null, tasksList: null } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -167,8 +168,6 @@ export function normalize(raw: unknown): AppData {
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
       hideOnScroll: settings.hideOnScroll !== false,
-      moreLayout: settings.moreLayout === 'grade' ? 'grade' : 'lista',
-      moreButton: settings.moreButton === true,
       // O antigo "barLabels" (v0.60.1, desligado por padrão) é ignorado: agora o nome aparece para todos.
       hideBarLabels: settings.hideBarLabels === true,
       drawerView: settings.drawerView === 'grade' || settings.drawerView === 'lista' ? settings.drawerView : 'misto',
@@ -178,6 +177,9 @@ export function normalize(raw: unknown): AppData {
       sideCards: normalizeSideCards(settings.sideCards),
       sideShortcuts: normalizeShortcuts(settings.sideShortcuts),
       frostedGlass: settings.frostedGlass === true,
+      menuTipSeen: settings.menuTipSeen === true,
+      guidesSeen: Array.isArray(settings.guidesSeen) ? settings.guidesSeen.filter((x: unknown): x is string => typeof x === 'string') : [],
+      guidesOff: Array.isArray(settings.guidesOff) ? settings.guidesOff.filter((x: unknown): x is string => typeof x === 'string') : [],
       iconSize: settings.iconSize === 'p' || settings.iconSize === 'g' ? settings.iconSize : 'm',
       seededCategories: settings.seededCategories === true,
       seededIncomeSources: settings.seededIncomeSources === true,
@@ -194,6 +196,12 @@ export function normalize(raw: unknown): AppData {
       setupAreas: strings(settings.setupAreas).filter((id) => SETUP_AREAS.some((a) => a.id === id)),
       journeyWanted: typeof settings.journeyWanted === 'boolean' ? settings.journeyWanted : null,
       journalRhythm: normalizeRhythm(settings.journalRhythm),
+      journalOrder: settings.journalOrder === 'antigos' ? 'antigos' : 'recentes',
+      journalMemoHiddenOn: typeof settings.journalMemoHiddenOn === 'string' ? settings.journalMemoHiddenOn : '',
+      noteCategories: cleanNames(settings.noteCategories, DEFAULT_NOTE_CATEGORIES),
+      ideaTags: cleanNames(settings.ideaTags, DEFAULT_IDEA_TAGS),
+      moodTags: cleanNames(settings.moodTags, []),
+      moodPinned: cleanNames(settings.moodPinned, MOOD_TAGS),
       googleCalendar: normalizeGoogleCalendar(settings.googleCalendar),
     },
     // Quem já tinha dados (atualização ou backup) não vê a entrevista de surpresa.
@@ -206,7 +214,8 @@ export function normalize(raw: unknown): AppData {
     purchases: list<Record<string, unknown>>(r.purchases)
       .filter((p) => typeof p.id === 'string' && typeof p.date === 'string' && typeof p.total === 'number')
       .map((p) => ({ id: p.id as string, date: p.date as string, listId: String(p.listId ?? ''), listName: String(p.listName ?? ''), store: String(p.store ?? ''), total: p.total as number, items: typeof p.items === 'number' ? p.items : 0,
-        lines: Array.isArray(p.lines) ? (p.lines as Record<string, unknown>[]).filter((x) => isRec(x) && typeof x.price === 'number').map((x) => ({ productId: typeof x.productId === 'string' ? x.productId : null, text: String(x.text ?? ''), price: x.price as number })) : [] })),
+        lines: Array.isArray(p.lines) ? (p.lines as Record<string, unknown>[]).filter((x) => isRec(x) && typeof x.price === 'number').map((x) => ({ productId: typeof x.productId === 'string' ? x.productId : null, text: String(x.text ?? ''), price: x.price as number })) : [],
+        expenseIds: Array.isArray(p.expenseIds) ? p.expenseIds.filter((x): x is string => typeof x === 'string') : [] })),
     study: normalizeStudy(r.study),
     career: normalizeCareer(r.career),
     journey: normalizeJourney(r.journey),
@@ -218,7 +227,7 @@ export function normalize(raw: unknown): AppData {
     stamps: strMap(r.stamps),
     legacy: Object.keys(discarded).length ? { ...legacy, descartados: mergeDiscarded(legacy.descartados, discarded) } : legacy,
   };
-  d = linkMarketItems(seedCategories(d));
+  d = moveProfileGoals(linkMarketItems(seedCategories(d)));
   if (r.version !== 2 && Array.isArray(r.transactions)) d = migrateV1Transactions(d, r.transactions);
   return migrateLegacyIncomes(d);
 }

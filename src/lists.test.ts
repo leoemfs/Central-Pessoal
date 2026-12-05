@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { emptyData, normalize, seedCategories } from './data.ts';
 import { addExpense } from './finance.ts';
 import {
-  catalogByAisle, createListWithItems,
+  mergeProducts, addShopItem, cheapest, ensureCategoryProduct,
+  catalogByAisle, createListWithItems, deletePriceEntry, deleteProduct, itemCost, packLabel, priceCategories, updatePriceEntry, updateProduct,
   lastPurchase, packCount, paidTotal, payItem,
   ensureProduct, linkMarketItems, marketEstimate, matchKey, priceRange, productSuggestions, productsWithoutPrice, sizeOptions,
   addItemFromText, addListCategory, addPrice, bestPrice, deleteListCategory, finishShopping, kindOf, launchBought, listEstimate, newItem, newList, purchaseHistory,
-  parseItemText, priceCheck, qtyText, scaledQty, sendIngredients, toggleItem, uncheckAll, updateListCategory,
+  normalizeListData, parseItemText, priceCheck, qtyText, scaledQty, sendIngredients, toggleItem, uncheckAll, updateListCategory,
 } from './lists.ts';
 import type { AppData, UserList } from './types.ts';
 
@@ -147,7 +148,7 @@ test('compras: as de antes do histórico vêm das despesas de mercado; backup gu
   const food = d.categories.find((c) => c.name === 'Alimentação')!.id;
   d = addExpense(d, { kind: 'avulsa', description: 'Mercado · Atacadão', categoryId: food, method: 'pix', cardId: null, date: '2026-10-02', amounts: [210], paidAt: '2026-10-02' }, '2026-10-02');
   d = addExpense(d, { kind: 'avulsa', description: 'Padaria', categoryId: food, method: 'pix', cardId: null, date: '2026-10-03', amounts: [12], paidAt: '2026-10-03' }, '2026-10-03');
-  d = { ...d, purchases: [{ id: 'p1', date: '2026-11-10', listId: 'x', listName: 'Mercado do mês', store: 'Assaí', total: 380, items: 22, lines: [] }] };
+  d = { ...d, purchases: [{ id: 'p1', date: '2026-11-10', listId: 'x', listName: 'Mercado do mês', store: 'Assaí', total: 380, items: 22, lines: [], expenseIds: [] }] };
   const h = purchaseHistory(d);
   assert.deepEqual(h.map((r) => [r.date, r.title, r.store, r.items]), [['2026-11-10', 'Mercado do mês', 'Assaí', 22], ['2026-10-02', 'Compra de mercado', 'Atacadão', null]]);
   const back = normalize(JSON.parse(JSON.stringify(d)));
@@ -219,7 +220,7 @@ test('M23: nome genérico aproveita o parecido do catálogo, com o nome da pesso
   const d = withPrices();
   const { product } = ensureProduct(d, 'Café');
   assert.deepEqual([product.name, product.aisle, product.unit], ['Café', 'Mercearia', 'kg']);
-  assert.deepEqual(sizeOptions(d, product), [{ size: 250, sizeUnit: 'g' }, { size: 500, sizeUnit: 'g' }]);
+  assert.deepEqual(sizeOptions(d, product), [{ size: 250, sizeUnit: 'g' }, { size: 500, sizeUnit: 'g' }, { size: 1, sizeUnit: 'kg' }]);
   assert.equal(ensureProduct(d, 'Xampu artesanal').product.aisle, 'Outros');
 });
 
@@ -257,4 +258,165 @@ test('M24: catálogo por corredor com busca e lista criada já com os itens esco
   const items = d.lists.find((x) => x.id === l.id)!.items;
   assert.deepEqual(items.map((i) => [i.text, i.aisle, i.qty]), [['Banana', 'Hortifrúti', null], ['Arroz branco', 'Mercearia', null], ['Tomate', 'Hortifrúti', 2]]);
   assert.ok(items.every((i) => i.productId));
+});
+
+test('M4: categorias de Preços, dados antigos em Mercado, editar e apagar', () => {
+  const old = normalize({ version: 2, stores: [{ id: 's', name: 'Muffato' }], products: [{ id: 'p', name: 'Arroz', unit: 'kg' }] });
+  assert.equal(old.stores[0].categoryId, 'lc-mercado');
+  assert.equal(old.products[0].categoryId, 'lc-mercado');
+  let d = withPrices();
+  assert.deepEqual(priceCategories(d).map((c) => c.name), ['Mercado', 'Roupas', 'Casa', 'Viagem']);
+  const roupas = d.listCategories.find((c) => c.name === 'Roupas')!.id;
+  d = addPrice({ storeName: 'Renner', productName: 'Calça jeans', unit: 'un', size: 1, sizeUnit: 'un', price: 129, categoryId: roupas })(d);
+  assert.equal(d.stores.find((s) => s.name === 'Renner')!.categoryId, roupas);
+  assert.equal(d.products.find((p) => p.name === 'Calça jeans')!.categoryId, roupas);
+  const arroz = d.products.find((p) => p.name === 'Arroz branco')!;
+  d = updateProduct(arroz.id, { name: '  Arroz tipo 1 ', aisle: 'Mercearia' })(d);
+  assert.equal(d.products.find((p) => p.id === arroz.id)!.name, 'Arroz tipo 1');
+  // Corrigir o preço: Camil 5 kg vira Camil 2 kg, R$ 11,00.
+  const camil = d.variants.find((v) => v.brand === 'Camil')!;
+  const e = d.prices.find((p) => p.variantId === camil.id)!;
+  d = updatePriceEntry(e.id, { brand: 'Camil', size: 2, sizeUnit: 'kg', storeId: e.storeId, price: 11 })(d);
+  const fixed = d.prices.find((p) => p.id === e.id)!;
+  assert.equal(fixed.price, 11);
+  assert.equal(d.variants.find((v) => v.id === fixed.variantId)!.size, 2);
+  assert.equal(d.variants.some((v) => v.id === camil.id), false);
+  d = deletePriceEntry(e.id)(d);
+  assert.equal(d.prices.some((p) => p.id === e.id), false);
+  const l = { ...newList('M', 'lc-mercado'), items: [newItem({ text: 'Arroz', productId: arroz.id })] };
+  d = { ...d, lists: [l] };
+  d = deleteProduct(arroz.id)(d);
+  assert.equal(d.products.some((p) => p.id === arroz.id), false);
+  assert.equal(d.variants.some((v) => v.productId === arroz.id), false);
+  assert.equal(d.lists[0].items[0].productId, null);
+});
+
+test('M41: embalagem escolhida no item e preço do quilo', () => {
+  let d = withPrices();
+  const ata = d.stores.find((s) => s.name === 'Atacadão')!.id;
+  d = addPrice({ storeId: ata, productName: 'Arroz branco', brand: 'Prato Fino', size: 1, sizeUnit: 'kg', price: 6.5 })(d);
+  const arroz = d.products.find((p) => p.name === 'Arroz branco')!;
+  // Sem embalagem: o mais barato por kg (Camil 5 kg, 24,90).
+  assert.equal(bestPrice(d, arroz.id, ata)!.price, 24.9);
+  const pack1 = { size: 1, sizeUnit: 'kg' as const };
+  const b1 = bestPrice(d, arroz.id, ata, undefined, pack1)!;
+  assert.equal(b1.price, 6.5);
+  // "2 kg arroz" em pacote de 1 kg = 2 pacotes; sem quantidade = 1 pacote.
+  assert.equal(itemCost({ qty: 2, unit: 'kg', pack: pack1 }, b1, arroz), 13);
+  assert.equal(itemCost({ qty: null, unit: '', pack: pack1 }, b1, arroz), 6.5);
+  const b5 = bestPrice(d, arroz.id, ata, undefined, { size: 5, sizeUnit: 'kg' })!;
+  assert.equal(itemCost({ qty: 2, unit: 'kg', pack: { size: 5, sizeUnit: 'kg' } }, b5, arroz), 24.9);
+  // Carne: bandeja de 230 g ou preço do quilo comparam pelo R$/kg.
+  d = addPrice({ storeId: ata, productName: 'Carne moída', unit: 'kg', size: 230, sizeUnit: 'g', price: 9.2 })(d);
+  const carne = d.products.find((p) => p.name === 'Carne moída')!;
+  assert.equal(Math.round(bestPrice(d, carne.id)!.perUnit * 100) / 100, 40);
+  assert.equal(Math.round(itemCost({ qty: 500, unit: 'g' }, bestPrice(d, carne.id)!, carne) * 100) / 100, 20);
+  assert.equal(packLabel({ size: 1, sizeUnit: 'kg' }), 'Preço do quilo');
+  assert.ok(sizeOptions(d, carne).some((x) => x.size === 1 && x.sizeUnit === 'kg'));
+  // Item antigo sem embalagem passa pelo normalize.
+  assert.equal(normalize({ lists: [{ id: 'l', name: 'M', categoryId: 'lc-mercado', items: [{ id: 'i', text: 'Arroz' }] }] }).lists[0].items[0].pack, null);
+});
+
+test('M42: juntar produtos duplicados', () => {
+  let d = withPrices();
+  const ata = d.stores.find((s) => s.name === 'Atacadão')!.id;
+  d = addPrice({ storeId: ata, productName: 'Arroz', unit: 'kg', brand: 'Camil', size: 5, sizeUnit: 'kg', price: 23.9 })(d);
+  d = addPrice({ storeId: ata, productName: 'Arroz', brand: 'Urbano', size: 1, sizeUnit: 'kg', price: 5.5 })(d);
+  const keep = d.products.find((p) => p.name === 'Arroz branco')!;
+  const drop = d.products.find((p) => p.name === 'Arroz')!;
+  d = { ...d, lists: [{ ...newList('M', 'lc-mercado'), items: [newItem({ text: 'Arroz', productId: drop.id })] }] };
+  const nPrices = d.prices.length;
+  d = mergeProducts(keep.id, drop.id)(d);
+  assert.equal(d.products.some((p) => p.id === drop.id), false);
+  assert.equal(d.prices.length, nPrices);
+  const vs = d.variants.filter((v) => v.productId === keep.id);
+  assert.deepEqual(vs.map((v) => v.brand).sort(), ['Camil', 'Tio João', 'Urbano']);
+  assert.equal(d.lists[0].items[0].productId, keep.id);
+  assert.equal(bestPrice(d, keep.id, ata)!.price, 23.9);
+  assert.equal(mergeProducts(keep.id, keep.id)(d), d);
+});
+
+test('E1: a categoria Receitas de Listas vira Cozinha (nome trocado só se era o padrão)', () => {
+  const old = normalizeListData({ listCategories: [{ id: 'lc-receitas', name: 'Receitas', icon: 'pot', color: '#8b5cf6', kind: 'receita' }, { id: 'x', name: 'Receitas', kind: 'receita' }] });
+  assert.equal(old.listCategories[0].name, 'Cozinha');
+  assert.equal(old.listCategories[0].kind, 'receita');
+  assert.equal(old.listCategories[1].name, 'Receitas');
+  const renamed = normalizeListData({ listCategories: [{ id: 'lc-receitas', name: 'Minhas receitas', kind: 'receita' }] });
+  assert.equal(renamed.listCategories[0].name, 'Minhas receitas');
+});
+
+// ---------- E6: Listas e Preços integrados (M43) ----------
+
+test('E6: item de lista de compras vira produto na categoria da lista e usa o menor preço', () => {
+  let d = seedCategories(emptyData());
+  const l = newList('Roupas do verão', 'lc-roupas');
+  d = { ...d, lists: [l] };
+  d = addShopItem(l.id, 'camiseta', null)(d);
+  const p = d.products.find((x) => x.name === 'Camiseta');
+  assert.equal(p?.categoryId, 'lc-roupas');
+  assert.equal(d.lists[0].items[0].productId, p!.id);
+  assert.equal(d.lists[0].items[0].price, null);
+  d = addPrice({ storeName: 'Renner', productId: p!.id, price: 49.9, categoryId: 'lc-roupas' })(d);
+  d = addPrice({ storeName: 'C&A', productId: p!.id, price: 39.9, categoryId: 'lc-roupas' })(d);
+  assert.deepEqual(cheapest(d, p!.id), { price: 39.9, store: 'C&A' });
+  d = addShopItem(l.id, 'Camiseta', null)(d);
+  assert.equal(d.products.filter((x) => x.categoryId === 'lc-roupas').length, 1);
+  assert.equal(d.lists[0].items[1].price, 39.9);
+  assert.equal(d.lists[0].items[1].store, 'C&A');
+  // valor digitado vale mais que o anotado
+  d = addShopItem(l.id, 'Camiseta', 55)(d);
+  assert.equal(d.lists[0].items[2].price, 55);
+  // mesmo nome em outra categoria é outro produto
+  const r = ensureCategoryProduct(d, 'Camiseta', 'lc-casa');
+  assert.notEqual(r.product.id, p!.id);
+  assert.equal(r.product.categoryId, 'lc-casa');
+});
+
+test('E6: itens antigos de listas de compras ganham produto na primeira abertura', () => {
+  const l: UserList = { ...newList('Casa nova', 'lc-casa'), items: [newItem({ text: 'Toalha', price: 30 })] };
+  const d = normalize({ version: 2, lists: [l] });
+  const it = d.lists[0].items[0];
+  const p = d.products.find((x) => x.id === it.productId);
+  assert.equal(p?.name, 'Toalha');
+  assert.equal(p?.categoryId, 'lc-casa');
+});
+
+test('E6: lançar compras liga despesa e compra, e anota o preço da loja', () => {
+  let d = seedCategories(emptyData());
+  const l = newList('Roupas', 'lc-roupas');
+  d = { ...d, lists: [l] };
+  d = addShopItem(l.id, 'Tênis', 300)(d);
+  d = addShopItem(l.id, 'Meia', 20)(d);
+  d = { ...d, lists: d.lists.map((x) => ({ ...x, items: x.items.map((i, n) => ({ ...i, done: true, store: n === 0 ? 'Centauro' : '' })) })) };
+  const cat = d.categories[0].id;
+  d = launchBought(l.id, cat, TODAY)(d);
+  assert.equal(d.expenses.length, 2);
+  assert.ok(d.expenses.every((e) => e.listId === l.id));
+  const pur = d.purchases[0];
+  assert.deepEqual([...pur.expenseIds].sort(), d.expenses.map((e) => e.id).sort());
+  assert.equal(pur.store, 'Centauro');
+  const tenis = d.products.find((p) => p.name === 'Tênis')!;
+  assert.equal(cheapest(d, tenis.id)?.store, 'Centauro');
+  assert.equal(d.stores.find((s) => s.name === 'Centauro')?.categoryId, 'lc-roupas');
+  const row = purchaseHistory(d)[0];
+  assert.equal(row.expenseIds.length, 2);
+  // despesa excluída some do atalho
+  d = { ...d, expenses: d.expenses.slice(1) };
+  assert.equal(purchaseHistory(d)[0].expenseIds.length, 1);
+});
+
+test('E6: concluir o mercado liga a despesa; compra antiga acha a despesa pela data e valor', () => {
+  let d = seedCategories(emptyData());
+  const l = newList('Mercado', 'lc-mercado');
+  d = { ...d, lists: [l] };
+  d = addItemFromText(l.id, 'arroz')(d);
+  d = toggleItem(l.id, d.lists[0].items[0].id)(d);
+  d = finishShopping(l.id, { total: 50, storeName: 'Assaí', categoryId: d.categories[0].id, reset: false }, TODAY)(d);
+  assert.equal(d.expenses[0].listId, l.id);
+  assert.deepEqual(d.purchases[0].expenseIds, [d.expenses[0].id]);
+  // compra salva antes do E6 (sem expenseIds)
+  const old = normalize({ ...d, purchases: d.purchases.map(({ expenseIds: _x, ...p }) => p) });
+  assert.deepEqual(old.purchases[0].expenseIds, []);
+  assert.deepEqual(purchaseHistory(old)[0].expenseIds, [d.expenses[0].id]);
+  assert.equal(normalize({ ...d }).expenses[0].listId, l.id);
 });

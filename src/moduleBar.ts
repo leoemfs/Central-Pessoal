@@ -56,9 +56,9 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'agenda',
     name: 'Agenda',
-    sections: ['agenda', 'proximos'],
+    sections: ['agenda', 'tarefas', 'proximos'],
     items: [
-      { id: 'hoje', label: 'Hoje', icon: 'sun', to: 'agenda/hoje' },
+      { id: 'tarefas', label: 'Tarefas', icon: 'tasks', to: 'tarefas', section: 'tarefas' },
       { id: 'agenda', label: 'Agenda', icon: 'calendar', to: 'agenda', section: 'agenda' },
       { id: 'proximos', label: 'Próximos', icon: 'list', to: 'proximos', section: 'proximos' },
     ],
@@ -70,7 +70,7 @@ export const MODULE_BARS: ModuleBar[] = [
     items: [
       { id: 'progresso', label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
       { id: 'nucleo', label: 'Núcleo', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
-      { id: 'historico', label: 'Histórico', icon: 'clock', to: 'historico', section: 'historico' },
+      { id: 'historico', label: 'Práticas', icon: 'clock', to: 'historico', section: 'historico' },
     ],
   },
   {
@@ -96,9 +96,10 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'carreira',
     name: 'Carreira',
-    sections: ['carreira', 'vagas', 'metas'],
+    sections: ['carreira', 'vagas'],
     items: [
-      { id: 'metas', label: 'Metas', icon: 'target', to: 'metas', section: 'metas' },
+      // E5: as metas moram em Objetivos; a ferramenta abre Objetivos já filtrado em Carreira.
+      { id: 'metas', label: 'Metas', icon: 'target', to: 'objetivos/area-carreira' },
       { id: 'carreira', label: 'Carreira', icon: 'briefcase', to: 'carreira', section: 'carreira' },
       { id: 'vagas', label: 'Vagas', icon: 'send', to: 'vagas', section: 'vagas' },
     ],
@@ -114,11 +115,21 @@ export const MODULE_BARS: ModuleBar[] = [
     ],
   },
   {
+    id: 'arquivo',
+    name: 'Notas',
+    sections: ['arquivo', 'ideias', 'notasarq'],
+    items: [
+      { id: 'ideias', label: 'Ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
+      { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
+      { id: 'notasarq', label: 'Arquivados', icon: 'archive', to: 'notasarq', section: 'notasarq' },
+    ],
+  },
+  {
     id: 'saude',
     name: 'Saúde',
     sections: ['saude', 'saudehoje', 'saudehist'],
     items: [
-      { id: 'saudehoje', label: 'Hoje', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
+      { id: 'saudehoje', label: 'Rotina', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
       { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
       { id: 'saudehist', label: 'Histórico', icon: 'clock', to: 'saudehist', section: 'saudehist' },
     ],
@@ -138,7 +149,6 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'voce', label: 'Você', icon: 'user', to: 'voce' },
-  { id: 'revisao', label: 'Revisão', icon: 'calendarCheck', to: 'revisao' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 

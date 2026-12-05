@@ -3,8 +3,8 @@ import { go } from '../router';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import {
-  acceptSuggestion, AREAS, completeness, DAY, dismissSuggestion, EX_LONG, EX_SHORT, FREE, INTERVIEW_STEPS, LIKES, LIMITS, MONEY, QUITS, SAVE,
-  setProfile, showAsk, snoozeAsk, suggestions, type Suggestion,
+  acceptSuggestion, AREAS, completeness, DAY, dismissSuggestion, EX_LONG, EX_SHORT, FREE, interviewQuestions, LIKES, questionsLeft, LIMITS, MONEY, QUITS, SAVE,
+  setProfile, showAsk, snoozeAsk, suggestions, voceGoals, type Suggestion,
 } from '../profile';
 import type { AppData, Goal, Profile } from '../types';
 import { formatMoney, uid } from '../utils';
@@ -96,22 +96,23 @@ export function ForYou() {
   );
 }
 
-/** Início: "Conte um pouco sobre você", para quem pulou a entrevista. */
+/** Início: "Complete seu perfil", para quem ainda não respondeu (E4: só o que a montagem não perguntou). */
 export function AskCard({ onAnswer }: { onAnswer: () => void }) {
   const { data, update } = useStore();
   const p = data.profile;
-  if (!showAsk(p)) return null;
-  const pc = completeness(p);
-  const left = INTERVIEW_STEPS - p.onboarding.step;
+  const nGoals = voceGoals(data).length;
+  if (!showAsk(p, undefined, nGoals)) return null;
+  const pc = completeness(p, nGoals);
+  const left = questionsLeft(p);
   const resume = p.onboarding.step > 0;
   return (
     <section className="card raised ask-card">
       <div className="profile-head">
         <Ring pct={pc} />
         <div>
-          <strong>Conte um pouco sobre você</strong>
+          <strong>Complete seu perfil</strong>
           <span className="muted small">
-            {resume ? `Faltam ${left} ${left === 1 ? 'pergunta' : 'perguntas'}. Continue de onde parou.` : `${INTERVIEW_STEPS} perguntas, uns 2 minutos. Com elas, o app sugere hábitos, práticas e metas do seu jeito.`}
+            {resume ? `Faltam ${left} ${left === 1 ? 'pergunta' : 'perguntas'}. Continue de onde parou.` : `Faltam ${left} perguntas rápidas: horários, metas, dinheiro e o que levar em conta. Com elas, o app sugere hábitos e práticas do seu jeito.`}
           </span>
         </div>
       </div>
@@ -136,7 +137,7 @@ export function AskCard({ onAnswer }: { onAnswer: () => void }) {
 
 // ---------- Entrevista ----------
 
-function GoalTags({ goals }: { goals: Goal[] }) {
+function GoalTags({ goals }: { goals: { id: string; text: string }[] }) {
   if (!goals.length) return null;
   return (
     <div className="chips">
@@ -160,13 +161,19 @@ const parseAmount = (s: string) => {
 };
 
 /**
- * Entrevista "Vamos nos conhecer?": na primeira abertura (com boas-vindas) ou pela página Você.
- * Cada resposta é salva na hora; "Terminar depois" guarda até onde foi.
+ * "Completar o perfil" (E4): complementa a montagem do app, sem repetir o que ela já perguntou
+ * (o nome, se já veio, e as áreas). Cada resposta é salva na hora; "Terminar depois" guarda até onde foi.
+ * `i` é o número da pergunta (ver `interviewQuestions`); -1 = boas-vindas; além da última = pronto.
  */
 export function Interview({ start, onClose }: { start: number; onClose: () => void }) {
   const { data, update } = useStore();
   const p = data.profile;
-  const [i, setI] = useState(start);
+  // A lista fica fixa enquanto a entrevista está aberta (mexer nas respostas não muda as perguntas).
+  const [plan] = useState(() => interviewQuestions(p));
+  const total = plan.length;
+  const [i, setI] = useState(() => (start < 0 ? start : (plan.find((q) => q >= start) ?? plan[0])));
+  const pos = plan.indexOf(i);
+  const [askName] = useState(() => !p.name.trim());
   const [name, setName] = useState(p.name);
   const [shortText, setShortText] = useState('');
   const [longText, setLongText] = useState('');
@@ -176,13 +183,15 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
   /** Guarda os campos de texto da pergunta atual. */
   function keep(q: Profile): Profile {
-    if (i === 0) return { ...q, name: name.trim() };
+    if (i === 0) return askName ? { ...q, name: name.trim() } : q;
     if (i === 3) return { ...q, shortGoals: addGoal(q.shortGoals, shortText), longGoals: addGoal(q.longGoals, longText) };
     if (i === 4) return { ...q, money: { ...q.money, amount: q.money.saveFor && q.money.saveFor !== 'nada' ? parseAmount(amount) : null } };
     if (i === 5) return { ...q, noQuit: q.quits.length === 0 };
     if (i === 6) return { ...q, noLimit: q.limits.length === 0 };
     return q;
   }
+  /** Anda pela lista de perguntas: +1 próxima, -1 anterior. */
+  const step = (dir: 1 | -1) => (pos + dir >= total ? 99 : pos + dir < 0 ? -1 : plan[pos + dir]);
   function goTo(n: number, save: boolean) {
     if (i === 3) {
       setShortText('');
@@ -190,7 +199,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
     }
     set((q) => {
       const next = save ? keep(q) : q;
-      if (n >= INTERVIEW_STEPS) return { ...next, onboarding: { ...next.onboarding, state: 'feito', step: 0 } };
+      if (n > plan[total - 1]) return { ...next, onboarding: { ...next.onboarding, state: 'feito', step: 0 } };
       return { ...next, onboarding: { ...next.onboarding, step: Math.max(0, n) } };
     });
     setI(n);
@@ -204,10 +213,10 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   let body: ReactNode;
   const foot: ReactNode = (
     <>
-      <button type="button" className="btn ghost" onClick={() => goTo(i + 1, false)}>
+      <button type="button" className="btn ghost" onClick={() => goTo(step(1), false)}>
         Pular
       </button>
-      <button type="button" className="btn primary" onClick={() => goTo(i + 1, true)}>
+      <button type="button" className="btn primary" onClick={() => goTo(step(1), true)}>
         Continuar
       </button>
     </>
@@ -215,7 +224,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   const q = (title: string, sub: string, content: ReactNode) => (
     <>
       <span className="iv-step">
-        {i + 1} de {INTERVIEW_STEPS}
+        {pos + 1} de {total}
       </span>
       <h2>{title}</h2>
       <p className="muted">{sub}</p>
@@ -225,13 +234,13 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
 
   if (i < 0) {
     return (
-      <Fullscreen onClose={later} label="Vamos nos conhecer?" className="iv">
+      <Fullscreen onClose={later} label="Complete seu perfil" className="iv">
         <div className="iv-center">
           <span className="iv-logo">
             <Icon name="user" size={32} />
           </span>
-          <h2>Vamos nos conhecer?</h2>
-          <p className="muted">São {INTERVIEW_STEPS} perguntas rápidas, uns 2 minutos. Com elas, o app sugere hábitos, práticas e metas do seu jeito.</p>
+          <h2>Complete seu perfil</h2>
+          <p className="muted">São {total} perguntas rápidas, uns 2 minutos. O que você já contou na montagem do app não é perguntado de novo.</p>
           <ul className="iv-points">
             <li>
               <Icon name="lock" size={18} /> Tudo fica só neste aparelho.
@@ -245,7 +254,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
           </ul>
         </div>
         <div className="iv-foot col">
-          <button type="button" className="btn primary" onClick={() => setI(0)}>
+          <button type="button" className="btn primary" onClick={() => setI(plan[0])}>
             Começar
           </button>
           <button type="button" className="btn ghost" onClick={later}>
@@ -256,7 +265,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
     );
   }
 
-  if (i >= INTERVIEW_STEPS) {
+  if (i > plan[total - 1]) {
     const list = suggestions(data);
     return (
       <Fullscreen onClose={onClose} label="Pronto" className="iv">
@@ -307,10 +316,10 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
 
   if (i === 0)
     body = q(
-      'Como quer ser chamado(a)?',
-      'E em que horário costuma acordar e dormir.',
+      askName ? 'Como quer ser chamado(a)?' : 'Que horas você acorda e dorme?',
+      askName ? 'E em que horário costuma acordar e dormir.' : 'Ajuda o app a sugerir os horários certos para hábitos e práticas.',
       <>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" maxLength={30} autoComplete="given-name" aria-label="Seu nome" />
+        {askName && <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" maxLength={30} autoComplete="given-name" aria-label="Seu nome" />}
         <div className="form-row">
           <label className="field">
             <span className="field-label">Acordo</span>
@@ -340,11 +349,11 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   else if (i === 3)
     body = q(
       'Tem alguma meta?',
-      'Uma para os próximos meses e outra maior, para daqui a um ano ou mais. Pode tocar num exemplo.',
+      'Uma para os próximos meses e outra maior, para daqui a um ano ou mais. Pode tocar num exemplo. Elas ficam em Objetivos.',
       <>
+        <GoalTags goals={voceGoals(data).map((g) => ({ id: g.id, text: g.title }))} />
         <div className="field">
           <span className="field-label">Nos próximos meses</span>
-          <GoalTags goals={p.shortGoals} />
           <input className="input" value={shortText} onChange={(e) => setShortText(e.target.value)} placeholder="Ex.: correr 5 km" aria-label="Meta para os próximos meses" />
           <div className="chips ex">
             {EX_SHORT.map((t) => (
@@ -356,7 +365,6 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
         </div>
         <div className="field">
           <span className="field-label">Daqui a um ano ou mais</span>
-          <GoalTags goals={p.longGoals} />
           <input className="input" value={longText} onChange={(e) => setLongText(e.target.value)} placeholder="Ex.: juntar R$ 10 mil" aria-label="Meta para daqui a um ano ou mais" />
           <div className="chips ex">
             {EX_LONG.map((t) => (
@@ -403,11 +411,11 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   return (
     <Fullscreen onClose={later} label="Conhecer você" className="iv">
       <div className="iv-top">
-        <button type="button" className="icon-btn" aria-label="Voltar" onClick={() => (i === 0 && !firstTime ? later() : goTo(i - 1, true))}>
+        <button type="button" className="icon-btn" aria-label="Voltar" onClick={() => (pos === 0 && !firstTime ? later() : goTo(step(-1), true))}>
           <Icon name="left" />
         </button>
-        <div className="progress" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={INTERVIEW_STEPS}>
-          <div className="green" style={{ width: `${((i + 1) / INTERVIEW_STEPS) * 100}%` }} />
+        <div className="progress" role="progressbar" aria-valuenow={pos + 1} aria-valuemin={1} aria-valuemax={total}>
+          <div className="green" style={{ width: `${((pos + 1) / total) * 100}%` }} />
         </div>
         <button type="button" className="btn ghost small" onClick={later}>
           Terminar depois
@@ -423,42 +431,19 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
 
 // ---------- Página Você ----------
 
-function GoalList({ kind, placeholder }: { kind: 'shortGoals' | 'longGoals'; placeholder: string }) {
-  const { data, update } = useStore();
-  const [text, setText] = useState('');
-  const goals = data.profile[kind];
-  const add = () => {
-    if (!text.trim()) return;
-    update(setProfile((p) => ({ ...p, [kind]: addGoal(p[kind], text) })));
-    setText('');
-  };
+/** E5: as metas do Você moram em Objetivos (área Você). Aqui só um atalho, sem repetir a lista. */
+function GoalsLink() {
+  const { data } = useStore();
+  const n = voceGoals(data).filter((g) => !g.doneAt).length;
   return (
-    <>
-      {goals.length > 0 && (
-        <ul className="list">
-          {goals.map((g) => (
-            <li key={g.id} className="row">
-              <span className="sug-icon" style={{ color: kind === 'longGoals' ? 'var(--blue-text)' : 'var(--accent-text)' }}>
-                <Icon name="target" size={16} />
-              </span>
-              <div className="row-body">
-                <span className="row-title">{g.text}</span>
-                {g.when && <span className="row-meta">{g.when}</span>}
-              </div>
-              <button type="button" className="icon-btn" aria-label={`Remover "${g.text}"`} onClick={() => update(setProfile((p) => ({ ...p, [kind]: p[kind].filter((x) => x.id !== g.id) })))}>
-                <Icon name="x" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="add-row">
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label={placeholder} />
-        <button type="button" className="btn" onClick={add} aria-label="Adicionar meta">
-          <Icon name="plus" size={18} />
-        </button>
-      </div>
-    </>
+    <a className="row" href="#/objetivos/area-voce">
+      <span className="sug-icon" style={{ color: 'var(--accent-text)' }}><Icon name="target" size={16} /></span>
+      <span className="row-body">
+        <span className="row-title">{n ? `${n} ${n === 1 ? 'meta andando' : 'metas andando'}` : 'Criar uma meta'}</span>
+        <span className="row-meta">Suas metas ficam em Objetivos, com prazo e passos</span>
+      </span>
+      <Icon name="right" size={18} />
+    </a>
   );
 }
 
@@ -467,7 +452,7 @@ export function Voce({ route }: ViewProps) {
   const p = data.profile;
   const [iv, setIv] = useState<number | null>(null);
   const list = suggestions(data);
-  const pc = completeness(p);
+  const pc = completeness(p, voceGoals(data).length);
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
   const [notes, setNotes] = useState(p.notes);
   const [amount, setAmount] = useState(p.money.amount ? String(p.money.amount) : '');
@@ -476,7 +461,7 @@ export function Voce({ route }: ViewProps) {
   useEffect(() => {
     if (route.sub === 'sugestoes') requestAnimationFrame(() => sugRef.current?.scrollIntoView({ block: 'start' }));
   }, [route.n, route.sub]);
-  const ivLabel = st.state === 'feito' ? 'Refazer a entrevista' : st.step > 0 ? `Continuar a entrevista (faltam ${INTERVIEW_STEPS - st.step})` : 'Responder a entrevista (2 min)';
+  const ivLabel = st.state === 'feito' ? 'Rever o perfil' : st.step > 0 ? `Completar o perfil (faltam ${questionsLeft(p)})` : 'Completar o perfil (2 min)';
 
   return (
     <>
@@ -541,18 +526,10 @@ export function Voce({ route }: ViewProps) {
 
       <section className="card">
         <div className="card-head">
-          <h2>Metas de curto prazo</h2>
-          <span className="muted small">até 3 meses</span>
+          <h2>Metas</h2>
+          <span className="muted small">em Objetivos</span>
         </div>
-        <GoalList kind="shortGoals" placeholder="Ex.: correr 5 km sem parar" />
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Metas de longo prazo</h2>
-          <span className="muted small">1 ano ou mais</span>
-        </div>
-        <GoalList kind="longGoals" placeholder="Ex.: juntar R$ 10 mil" />
+        <GoalsLink />
       </section>
 
       <section className="card">

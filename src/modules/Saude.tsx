@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, useSubAction } from '../router';
 import { useStore } from '../store';
+import { usePageMenu } from '../PageMenu';
 import type { SleepEntry, SleepFeel } from '../types';
 import { addDays as addDaysISO, formatDate, relativeDay, todayISO, uid } from '../utils';
 import { go } from '../router';
@@ -25,7 +26,7 @@ import {
 
 /**
  * Saúde (N1.1): Água e Sono. Endereços:
- * #/saudehoje (Hoje: registrar o dia) · #/saude (casa: abas Água · Sono) · #/saudehist (Histórico por semana)
+ * #/saudehoje (Rotina: registrar o dia) · #/saude (casa: abas Água · Sono) · #/saudehist (Histórico por semana)
  * #/<tela>/menu (botão +: sono ou plano de dieta) · #/<tela>/sono.
  * Dieta (N1.2): plano em uso na aba Dieta; refeições do dia no Hoje (segui · em parte · fugi).
  * Água com hábito ligado: o número mora no hábito do Núcleo (o mesmo anel).
@@ -204,7 +205,7 @@ export function SaudeHoje({ route }: ViewProps) {
   const { open, sheet, newPlan: createPlan, newMed: createMed, editAppt } = useSaudeActions(route, 'saudehoje');
   return (
     <>
-      <PageHeader title="Hoje" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
+      <PageHeader title="Rotina" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
       <LinkAsk />
       <WaterCard day={today} />
       <SleepCard day={today} onOpen={open} />
@@ -1347,6 +1348,9 @@ function BodyTab({ onEdit, onCreate }: { onEdit: (e: BodyEntry) => void; onCreat
   const [field, setField] = useState(b.fields[0]?.name ?? 'Peso');
   const [newField, setNewField] = useState('');
   const [newUnit, setNewUnit] = useState('cm');
+  // E41: esconder ou mostrar fica no menu ⋮ da barra de cima.
+  // Escondido, o próprio cartão da aba tem o botão "Mostrar" (não repete no menu).
+  usePageMenu([b.show && { id: 'medidas', label: 'Esconder peso e medidas', icon: 'eyeOff', run: () => update(setBodyShow(false)) }]);
   if (!b.show) {
     return (
       <section className="card" aria-label="Peso e medidas">
@@ -1363,7 +1367,6 @@ function BodyTab({ onEdit, onCreate }: { onEdit: (e: BodyEntry) => void; onCreat
       <section className="card" aria-label="Últimas medidas">
         <div className="card-head">
           <h2><Icon name="scale" size={18} /> Medidas</h2>
-          <button type="button" className="btn soft small" onClick={() => update(setBodyShow(false))}><Icon name="eyeOff" size={14} /> Esconder</button>
         </div>
         <div className="summary three">
           {b.fields.map((x) => {

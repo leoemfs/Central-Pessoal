@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { formatMoney } from './utils';
+import { formatMoney, formatMonth, monthsOfYear, shortMonth, todayISO } from './utils';
 import { usePageTitle } from './pageTitle';
+import { useSwipeMonth } from './useSwipeMonth';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -108,6 +109,7 @@ const P: Record<string, ReactNode> = {
   notebook: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 3v18M12.5 8H16M12.5 12H16" /></>,
   library: <><path d="M4 4h4v16H4zM10 4h4v16h-4z" /><path d="m15.5 5 3.8-1 3.2 15.5-3.8 1z" /></>,
   more: <><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>,
+  moreV: <><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></>,
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></>,
   ext: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
@@ -203,19 +205,84 @@ export function Card({ title, action, children, className = '' }: { title?: Reac
   );
 }
 
-export function MonthNav({ label, onPrev, onNext, onLabel }: { label: string; onPrev: () => void; onNext: () => void; onLabel?: () => void }) {
+/**
+ * Mês com ‹ ›. E44 (padrão): com `pick`, tocar no nome do mês abre "Escolher mês" (ano, 12 meses e "Hoje").
+ * `badge` mostra um número embaixo de cada mês (ex.: registros do Diário).
+ */
+export function MonthNav({ label, onPrev, onNext, onLabel, pick }: { label: string; onPrev: () => void; onNext: () => void; onLabel?: () => void; pick?: MonthPick }) {
+  const [open, setOpen] = useState(false);
+  const tap = pick ? () => setOpen(true) : onLabel;
+  // E45: deslizar a linha do mês para o lado também troca o mês.
+  const line = useSwipeMonth(onPrev, onNext);
   return (
-    <div className="month-nav">
+    <div className="month-nav" ref={line}>
       <IconButton icon="left" label="Mês anterior" onClick={onPrev} />
-      {onLabel ? (
-        <button type="button" className="month-label link-like" onClick={onLabel}>
+      {tap ? (
+        <button type="button" className="month-label link-like" onClick={tap} aria-haspopup={pick ? 'dialog' : undefined}>
           {label}
         </button>
       ) : (
         <span className="month-label">{label}</span>
       )}
       <IconButton icon="right" label="Próximo mês" onClick={onNext} />
+      {open && pick && <MonthPickSheet {...pick} onClose={() => setOpen(false)} />}
     </div>
+  );
+}
+
+export interface MonthPick {
+  /** Mês mostrado ("AAAA-MM"). */
+  month: string;
+  onPick: (month: string) => void;
+  /** "Hoje" (padrão: vai para o mês atual). */
+  onToday?: () => void;
+  /** Texto curto embaixo de cada mês (ou null). */
+  badge?: (month: string) => string | null;
+  title?: string;
+}
+
+function MonthPickSheet({ month, onPick, onToday, badge, title = 'Escolher mês', onClose }: MonthPick & { onClose: () => void }) {
+  const [year, setYear] = useState(Number(month.slice(0, 4)));
+  const now = todayISO().slice(0, 7);
+  const choose = (m: string) => {
+    onClose();
+    onPick(m);
+  };
+  return (
+    <Sheet
+      title={title}
+      onClose={onClose}
+      footer={
+        <button
+          type="button"
+          className="btn soft block"
+          onClick={() => {
+            onClose();
+            if (onToday) onToday();
+            else onPick(now);
+          }}
+        >
+          Hoje
+        </button>
+      }
+    >
+      <div className="mp-year">
+        <IconButton icon="left" label="Ano anterior" onClick={() => setYear(year - 1)} />
+        <b className="tabular">{year}</b>
+        <IconButton icon="right" label="Próximo ano" onClick={() => setYear(year + 1)} />
+      </div>
+      <div className="mp-grid">
+        {monthsOfYear(year).map((m) => {
+          const b = badge?.(m) ?? null;
+          return (
+            <button key={m} type="button" className={`mp-month${m === month ? ' on' : ''}${m === now ? ' now' : ''}`} aria-pressed={m === month} aria-label={formatMonth(m) + (b ? ` (${b})` : '')} onClick={() => choose(m)}>
+              <span>{shortMonth(m)}</span>
+              {b && <small>{b}</small>}
+            </button>
+          );
+        })}
+      </div>
+    </Sheet>
   );
 }
 
@@ -237,6 +304,19 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
     <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`switch${checked ? ' on' : ''}`} onClick={() => onChange(!checked)}>
       <span />
     </button>
+  );
+}
+
+/** 🔔 Me lembrar (N3): o aviso vai para o Google Agenda; `hint` diz quando. */
+export function RemindToggle({ checked, onChange, google, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; google: boolean; hint: string; disabled?: string }) {
+  return (
+    <div className="toggle-row">
+      <span>
+        <strong>🔔 Me lembrar</strong>
+        <span className="muted small"> {disabled ?? (google ? `(${hint}, pelo Google Agenda)` : '(ligue a conta Google em Configurações para receber o aviso)')}</span>
+      </span>
+      <Toggle label="Me lembrar" checked={checked && !disabled} onChange={(v) => !disabled && onChange(v)} />
+    </div>
   );
 }
 

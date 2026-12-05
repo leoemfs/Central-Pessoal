@@ -17,7 +17,9 @@ test('desligar módulo nunca deixa menos de 3 à vista', () => {
 });
 
 test('favoritos só entre módulos à vista, na ordem dos toques', () => {
-  assert.deepEqual(fitFavorites(['listas', 'nucleo', 'diario'], ['financas', 'diario', 'listas']), ['listas', 'diario', 'financas', 'revisao']);
+  assert.deepEqual(fitFavorites(['listas', 'nucleo', 'diario'], ['financas', 'diario', 'listas']), ['listas', 'diario', 'financas', 'agenda']);
+  // E1: Revisão não é mais favorito (mora no Diário).
+  assert.ok(!fitFavorites(['revisao'], ['financas', 'diario', 'listas']).includes('revisao'));
   assert.deepEqual(fitFavorites(['agenda'], ['financas', 'diario', 'agenda', 'listas', 'estudos']), ['agenda', 'financas', 'diario', 'listas']);
   assert.deepEqual(tapFavorite(['a', 'b', 'c', 'd'], 'e'), ['b', 'c', 'd', 'e']);
   assert.deepEqual(tapFavorite(['a', 'b'], 'a'), ['b']);
@@ -62,19 +64,6 @@ test('convite do Diário segue o ritmo e nunca cobra', () => {
   assert.match(hit.text, /Meta da semana feita/);
 });
 
-test('Mais em lista ou grade: dados antigos e valores estranhos ficam em lista', () => {
-  assert.equal(normalize(undefined).settings.moreLayout, 'lista');
-  assert.equal(normalize({ version: 2, settings: {} }).settings.moreLayout, 'lista');
-  assert.equal(normalize({ version: 2, settings: { moreLayout: 'mosaico' } }).settings.moreLayout, 'lista');
-  assert.equal(normalize({ version: 2, settings: { moreLayout: 'grade' } }).settings.moreLayout, 'grade');
-});
-
-test('E21.2: botão Mais na barra vem desligado (dados antigos também)', () => {
-  assert.equal(normalize(undefined).settings.moreButton, false);
-  assert.equal(normalize({ version: 2, settings: {} }).settings.moreButton, false);
-  assert.equal(normalize({ version: 2, settings: { moreButton: true } }).settings.moreButton, true);
-});
-
 test('E26: o nome embaixo dos ícones aparece por padrão (inclusive para quem tinha o antigo barLabels desligado)', () => {
   assert.equal(normalize(undefined).settings.hideBarLabels, false);
   assert.equal(normalize({ version: 2, settings: { barLabels: false } }).settings.hideBarLabels, false);
@@ -96,6 +85,12 @@ test('E29: ícones começam monocromáticos (valores estranhos também)', () => 
   assert.equal(normalize(undefined).settings.iconStyle, 'classico');
   assert.equal(normalize(undefined).settings.frostedGlass, false);
   assert.equal(normalize({ version: 2, settings: { frostedGlass: true } }).settings.frostedGlass, true);
+  assert.equal(normalize(undefined).settings.menuTipSeen, false);
+  assert.deepEqual(normalize(undefined).settings.guidesSeen, []);
+  assert.deepEqual(normalize(undefined).settings.guidesOff, []);
+  assert.deepEqual(normalize({ version: 2, settings: { guidesOff: ['financas', 1] } }).settings.guidesOff, ['financas']);
+  assert.deepEqual(normalize({ version: 2, settings: { guidesSeen: ['estudos', 3] } }).settings.guidesSeen, ['estudos']);
+  assert.equal(normalize({ version: 2, settings: { menuTipSeen: true } }).settings.menuTipSeen, true);
   assert.equal(normalize({ version: 2, settings: { iconStyle: 'flat', iconColors: 'mono' } }).settings.iconColors, 'mono');
   assert.equal(normalize(undefined).settings.iconSize, 'm');
   assert.equal(normalize({ version: 2, settings: { iconSize: 'g' } }).settings.iconSize, 'g');

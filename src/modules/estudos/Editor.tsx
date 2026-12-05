@@ -140,8 +140,30 @@ function Btn({ icon, label, on, onClick, disabled, children, className = '' }: {
   );
 }
 
+/**
+ * E42: no celular, a faixa de formatação fica colada em cima do teclado. Se a linha do cursor ficar
+ * atrás dela (ou do teclado), a página rola o suficiente para o cursor aparecer logo acima da faixa.
+ */
+function keepCaretVisible(e: Editor) {
+  requestAnimationFrame(() => {
+    const bar = e.view.dom.closest('.ed')?.querySelector('.ed-bar') as HTMLElement | null;
+    if (!bar || getComputedStyle(bar).position !== 'fixed') return;
+    let caret: { top: number; bottom: number };
+    try {
+      caret = e.view.coordsAtPos(e.state.selection.head);
+    } catch {
+      return;
+    }
+    const limit = bar.getBoundingClientRect().top - 16;
+    if (caret.bottom > limit) window.scrollBy({ top: caret.bottom - limit, behavior: 'auto' });
+    else if (caret.top < 70) window.scrollBy({ top: caret.top - 70, behavior: 'auto' });
+  });
+}
+
 export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui o que aprendeu…' }: { doc: RichNode; onChange: (doc: RichNode) => void; placeholder?: string }) {
   const [more, setMore] = useState(false);
+  // E42: no celular, a barra de formatação só aparece editando, colada em cima do teclado.
+  const [focused, setFocused] = useState(false);
   const [colors, setColors] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -177,7 +199,16 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(flush, 500);
     },
-    onBlur: flush,
+    onFocus: ({ editor: e }) => {
+      setFocused(true);
+      // O teclado leva um instante para abrir: confere de novo depois.
+      window.setTimeout(() => keepCaretVisible(e), 350);
+    },
+    onSelectionUpdate: ({ editor: e }) => keepCaretVisible(e),
+    onBlur: () => {
+      flush();
+      setFocused(false);
+    },
   });
 
   // Ao sair da página (ou fechar o app), salva o que ainda estava esperando.
@@ -210,7 +241,7 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
   }
 
   return (
-    <div className={`ed${more ? ' more' : ''}`}>
+    <div className={`ed${more ? ' more' : ''}${focused || colors || link !== null ? ' editing' : ''}`}>
       {/* Barra e cores juntas num bloco preso no topo: as cores acompanham a barra ao rolar. */}
       <div className="ed-bar">
       <div className="ed-toolbar" role="toolbar" aria-label="Formatação">
@@ -259,6 +290,14 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
         </span>
         <Btn label={more ? 'Menos ferramentas' : 'Mais ferramentas'} className="ed-more" on={more} onClick={() => setMore((v) => !v)}>
           <span className="ed-txt">{more ? 'Menos' : 'Mais'}</span>
+        </Btn>
+        {/* Só no celular, com a barra colada no teclado: fecha o teclado. */}
+        <Btn label="Pronto" className="ed-done" onClick={() => {
+          setColors(false);
+          e.commands.blur();
+          (document.activeElement as HTMLElement | null)?.blur();
+        }}>
+          <span className="ed-txt">Pronto</span>
         </Btn>
       </div>
       {colors && (

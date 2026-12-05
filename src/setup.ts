@@ -46,7 +46,7 @@ export const SETUP_AREAS: { id: string; label: string; icon: string; modules: st
 ];
 
 /** Áreas da entrevista do Você que correspondem às escolhas daqui (para não perguntar duas vezes). */
-export const PROFILE_AREA: Record<string, string> = { dinheiro: 'dinheiro', rotina: 'rotina', mente: 'corpo', estudos: 'mente' };
+export const PROFILE_AREA: Record<string, string> = { dinheiro: 'dinheiro', rotina: 'rotina', mente: 'corpo', estudos: 'mente', saude: 'corpo' };
 
 /** Módulos marcados pelas áreas, sempre com Notas e Você (leves). Completa até 3 com os padrões. */
 export function modulesFromAreas(areas: string[]): string[] {
@@ -67,9 +67,8 @@ export function toggleModule(visible: string[], id: string): string[] {
 
 /** Favoritos possíveis: só módulos à vista (Jornada também pode). Mantém a ordem dos toques. */
 export function fitFavorites(favs: string[], visible: string[]): string[] {
-  const out = favs.filter((f) => visible.includes(f) || (f === 'revisao' && visible.includes('diario')));
+  const out = favs.filter((f) => visible.includes(f));
   for (const id of [...DEFAULT_FAVORITES, ...visible]) if (out.length < FAV_COUNT && !out.includes(id) && visible.includes(id)) out.push(id);
-  if (out.length < FAV_COUNT && visible.includes('diario') && !out.includes('revisao')) out.push('revisao');
   for (const m of MODULES) if (out.length < FAV_COUNT && !out.includes(m.id)) out.push(m.id);
   return out.slice(0, FAV_COUNT);
 }
@@ -94,7 +93,7 @@ const SECTION_MODULE: Record<string, string> = {
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'saude', saudehoje: 'saude', saudehist: 'saude',
-  arquivo: 'arquivo', voce: 'voce', jornada: 'jornada',
+  arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'voce', jornada: 'jornada',
 };
 export function moduleOf(path: string): string | null {
   return SECTION_MODULE[path.split('/')[0]] ?? null;
