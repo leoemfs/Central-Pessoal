@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSwipeMonth } from '../../useSwipeMonth';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
 import { useSubAction } from '../../router';
@@ -97,9 +96,6 @@ export function Financas({ route }: ViewProps) {
   const cats = useMemo(() => categoryTotals(data, month), [data, month]);
   const catTotal = cats.reduce((s, c) => s + c.amount, 0);
 
-  // E45: deslizar o resumo do mês para o lado troca o mês.
-  const sumRef = useSwipeMonth(() => setMonth((x) => addMonths(x, -1)), () => setMonth((x) => addMonths(x, 1)));
-
   function openBill(b: Bill) {
     if (b.invoice) setInvoice({ cardId: b.invoice.card.id, month: b.invoice.month });
     else if (b.expense) setDetailId(b.expense.id);
@@ -122,7 +118,7 @@ export function Financas({ route }: ViewProps) {
             screen="financas"
             cards={[
               { id: 'resumo', label: 'Resumo do mês', lock: 'top', node: (
-                <section className="card" aria-label="Resumo do mês" ref={sumRef}>
+                <section className="card" aria-label="Resumo do mês">
                   <div className="summary">
                     <div className="summary-box">
                       <span className="label">Total do mês</span>
