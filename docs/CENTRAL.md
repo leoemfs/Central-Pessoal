@@ -48,6 +48,9 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 05/12: **Editor de Estudos: barra de baixo e + reaparecem por cima da barra de formatação** quando o teclado é fechado sem tocar em Pronto (Leonardo). Anotado como **C20**.
+- 05/12: **Computador: "‹ Configurações" repetido** dentro da tela, sendo que o caminho do topo já leva de volta (Leonardo). Anotado como **C21**.
+- 05/12: **Menu do + compacto**, no estilo do ⋮ (Leonardo). Prévia feita; junto com o ajuste do tamanho da barra do **E49**.
 - 05/12: **Botão + dentro da barra**, maior e em destaque, e o que ele faz em telas sem + próprio (Leonardo). Anotado como **E49**, com prévia.
 - 05/12: **Barra do módulo: casa + 4 atalhos, sem ⭐** (tocar de novo na casa mostra os favoritos) (Leonardo). Anotado como **E48**.
 - 05/12: **Jornada: revisar o topo** (Leonardo mudou algo lá e achou ruim depois de usar). Anotado como parte 3 do **E47**; perguntar o que incomodou antes de mexer. Sem % hoje: construir depois.
@@ -149,6 +152,8 @@
 | C6 | Sequência de hábitos lenta para quem nunca falha (86 ms com 5 anos e 25 hábitos) | COR | P | média | ideia | `auditoria-2026-11.md` |
 | C7 | Gravar por coleção, só o que mudou (hoje regrava o banco inteiro a cada toque) | COR | M | média | ideia | `auditoria-2026-11.md` |
 | C19 | **Conta paga antes do vencimento continua avisando** (05/12, Leonardo): no app, conta paga já saía do Próximos e do Google Agenda, mas o acesso ao Google dura 1 hora; depois disso o app para de atualizar o Google Agenda até alguém tocar em "Continuar sincronizando", e o aviso da conta paga ficava lá. Correção: ao marcar conta ou fatura como paga (também pela missão da Jornada) sem acesso válido, aparece "Conta paga · O aviso dela ainda está no Google Agenda" com o botão **Atualizar**, que tira o aviso na hora. Afeta: `cloud.ts`, `calendarSync.ts` (`billNeedsTap`), Finanças, Jornada | COR | P | alta | pronto (v0.158.1) | `futuro/google-agenda.md` |
+| C20 | **Editor de Estudos: teclado fechado sem "Pronto"** (05/12, Leonardo): no celular, editando uma página de Estudos, se o teclado é fechado pela seta do celular (sem tocar em Pronto), o texto continua em edição e a barra de formatação desce para o rodapé, mas a **barra de baixo e o + voltam e ficam por cima dela**. Correção: enquanto o editor estiver em modo de edição, a barra de baixo e o + continuam escondidos mesmo com o teclado fechado (ou: fechar o teclado encerra a edição, como o Pronto). Recomendado: **manter escondidos enquanto editar**, a barra de formatação fica no rodapé. Afeta: `src/keyboard.ts`, `src/modules/estudos/Editor.tsx` | BUG | P | alta | anotado | — |
+| C21 | **Computador: voltar repetido dentro da tela** (05/12, Leonardo): em telas de dentro (ex.: Estudos › Configurações › Contas e sincronização), aparece o link **"‹ Configurações"** em destaque abaixo do caminho, mas o caminho do topo ("Início › Estudos › Configurações › …") já leva de volta. Correção: esconder esse voltar no computador (`desk-only` ao contrário: só no celular, onde a barra de cima já tem a ‹, então sair dos dois). Conferir todas as telas com esse voltar dentro da tela. Regra do `CLAUDE.md`: nada de voltar repetido dentro da tela | BUG | P | média | anotado | — |
 | C8 | Faturas agrupadas numa passada só (Início, Agenda, Próximos) | COR | P | baixa | ideia | `auditoria-2026-11.md` |
 | C9 | Segurança: política de conteúdo (CSP), conferir links, bloqueio do app (PIN/digital) e backup com senha | COR | M | média | ideia | `auditoria-2026-11.md` |
 | M18 | Início mais leve: cada cartão só recalcula quando o seu dado muda | MOD | M | baixa | ideia | `auditoria-2026-11.md` |
