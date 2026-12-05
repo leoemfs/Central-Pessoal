@@ -14820,3 +14820,39 @@ button.set-row + button.set-row {
 .med-days > span {
   min-width: 5.5rem;
 }
+
+/* ---------- E48: casa (Início) fixa e em destaque na barra de baixo ---------- */
+.tabbar .tb-sep {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 34px;
+  margin: 0 2px;
+  background: var(--border);
+}
+.tabbar a.tb.tb-home {
+  flex: 0 0 auto;
+  padding: 0 6px;
+}
+body .tabbar a.tb.tb-home .tb-pill {
+  width: 54px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transition: transform 0.2s ease, background 0.15s ease;
+}
+body .tabbar a.tb.tb-home.active .tb-pill {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* Enquanto a tela rola, a casa fica do tamanho dos outros; parada, volta a se destacar. */
+body.scrolling .tabbar a.tb.tb-home .tb-pill {
+  transform: scale(0.86);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tabbar a.tb.tb-home .tb-pill {
+    transition: none;
+  }
+}

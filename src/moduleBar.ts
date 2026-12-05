@@ -1,8 +1,9 @@
 /**
  * Barra de baixo (navegação 2.0, item A1 da Central).
- * - Início e Mais ficam sempre nas pontas.
- * - No Início (e em telas sem barra própria), os 4 depois do Início são os módulos favoritos (E21).
- * - Dentro de um módulo, os 3 do meio são do próprio módulo, com a "casa" dele no centro; a ponta é o botão Favoritos.
+ * - E48 (05/12): o Início é a "casa" fixa na ponta esquerda, em destaque. Ao lado, 4 espaços.
+ * - No Início (e em telas sem barra própria), os 4 espaços são os módulos favoritos.
+ * - Dentro de um módulo: a casa do módulo primeiro + 3 atalhos dele (as 2 ferramentas e um atalho extra).
+ *   Tocar de novo na casa do módulo mostra os favoritos, para trocar de módulo (o ⭐ saiu).
  *
  * Regra de navegação (vale para o app todo):
  * - Abas no topo: partes do mesmo conteúdo (Despesas · Receitas · Cartões · Caixinhas).
@@ -28,8 +29,10 @@ export interface ModuleBar {
   name: string;
   /** Telas que pertencem a este módulo. */
   sections: string[];
-  /** Esquerda, centro (casa do módulo) e direita. */
+  /** Ferramenta, casa do módulo (índice 1) e ferramenta. */
   items: [BarItem, BarItem, BarItem];
+  /** E48: 3º atalho do módulo (uma parte de dentro, como Caixinhas); sem ele, a barra fica com 3 espaços. */
+  extra?: BarItem;
 }
 
 export const MODULE_BARS: ModuleBar[] = [
@@ -42,6 +45,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'financas', label: 'Finanças', icon: 'wallet', to: 'financas', section: 'financas' },
       { id: 'relatorios', label: 'Relatórios', icon: 'pie', to: 'relatorios', section: 'relatorios' },
     ],
+    extra: { id: 'caixinhas', label: 'Caixinhas', icon: 'piggy', to: 'financas/caixinhas' },
   },
   {
     id: 'diario',
@@ -52,6 +56,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'diario', label: 'Diário', icon: 'journal', to: 'diario', section: 'diario' },
       { id: 'revisao', label: 'Revisão', icon: 'calendarCheck', to: 'revisao', section: 'revisao' },
     ],
+    extra: { id: 'buscar', label: 'Buscar', icon: 'search', to: 'diario/buscar' },
   },
   {
     id: 'agenda',
@@ -62,6 +67,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'agenda', label: 'Agenda', icon: 'calendar', to: 'agenda', section: 'agenda' },
       { id: 'proximos', label: 'Próximos', icon: 'list', to: 'proximos', section: 'proximos' },
     ],
+    extra: { id: 'hoje', label: 'Hoje', icon: 'sun', to: 'agenda/hoje' },
   },
   {
     id: 'nucleo',
@@ -72,6 +78,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'nucleo', label: 'Núcleo', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
       { id: 'historico', label: 'Práticas', icon: 'clock', to: 'historico', section: 'historico' },
     ],
+    extra: { id: 'mente', label: 'Mente', icon: 'spark', to: 'nucleo/mente' },
   },
   {
     id: 'listas',
@@ -82,6 +89,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
       { id: 'precos', label: 'Preços', icon: 'store', to: 'precos', section: 'precos' },
     ],
+    extra: { id: 'receitas', label: 'Receitas', icon: 'pot', to: 'listas/receitas' },
   },
   {
     id: 'estudos',
@@ -92,6 +100,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos', section: 'estudos' },
       { id: 'roadmaps', label: 'Roadmaps', icon: 'route', to: 'roadmaps', section: 'roadmaps' },
     ],
+    extra: { id: 'biblioteca', label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
   },
   {
     id: 'carreira',
@@ -103,6 +112,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'carreira', label: 'Carreira', icon: 'briefcase', to: 'carreira', section: 'carreira' },
       { id: 'vagas', label: 'Vagas', icon: 'send', to: 'vagas', section: 'vagas' },
     ],
+    extra: { id: 'curriculo', label: 'Currículo', icon: 'book', to: 'carreira/curriculo' },
   },
   {
     id: 'objetivos',
@@ -133,6 +143,7 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
       { id: 'saudehist', label: 'Histórico', icon: 'clock', to: 'saudehist', section: 'saudehist' },
     ],
+    extra: { id: 'consultas', label: 'Consultas', icon: 'stethoscope', to: 'saude/consultas' },
   },
 ];
 
@@ -190,16 +201,15 @@ export function activeIndex(bar: ModuleBar, section: string): number | null {
   return i < 0 ? null : i;
 }
 
-/**
- * Os 3 do meio dentro de um módulo. Por padrão ('fixo'), o módulo fica na mesma posição que tem nos favoritos
- * (Finanças 1º, Diário 2º, Agenda 3º), e as ferramentas dele ocupam os outros dois espaços, na ordem.
- * Módulo que não é favorito fica no centro. `home` = posição da casa do módulo.
- */
+/** Jeito antigo de arrumar a barra (ficou só por compatibilidade com dados salvos). */
 export type BarLayout = 'fixo' | 'lado' | 'centro';
 
-/** E21: o módulo fica sempre no centro (Início · ferramenta · módulo · ferramenta · Favoritos). `layout` ficou só por compatibilidade. */
+/**
+ * E48: os espaços ao lado da casa (Início) dentro de um módulo: a casa do módulo primeiro (`home` = 0),
+ * depois as ferramentas e o atalho extra.
+ */
 export function barItems(bar: ModuleBar, _favorites?: string[], _layout?: BarLayout): { items: BarItem[]; home: number } {
-  return { items: bar.items, home: 1 };
+  return { items: [bar.items[1], bar.items[0], bar.items[2], ...(bar.extra ? [bar.extra] : [])], home: 0 };
 }
 
 /** Texto do topo: "Finanças" na casa do módulo; "Finanças / Orçamento" nas outras abas. */

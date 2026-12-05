@@ -337,13 +337,6 @@ export function Ajustes({ route }: ViewProps) {
         </div>
         <div className="toggle-row">
           <div>
-            <strong>Tocar de novo no módulo mostra os favoritos</strong>
-            <span className="muted small">Para trocar de módulo sem passar pelo Início.</span>
-          </div>
-          <Toggle checked={data.settings.tapToFavorites} onChange={(v) => setSetting({ tapToFavorites: v })} label="Tocar de novo mostra os favoritos" />
-        </div>
-        <div className="toggle-row">
-          <div>
             <strong>Esconder as barras ao rolar</strong>
             <span className="muted small">A barra de cima, o mês e as abas e a barra de baixo somem ao rolar para baixo e voltam ao subir.</span>
           </div>
