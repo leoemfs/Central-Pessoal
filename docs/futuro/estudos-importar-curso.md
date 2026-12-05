@@ -260,3 +260,15 @@ Pedido: exportar um notebook (ou o curso inteiro) em PDF ou Word, mantendo a for
 - **Testado:** PDF gerado no Chromium a partir de um curso importado, com 7 folhas: capa, sumário, 2 trilhas, mapa em pé, mapa resumido e referências. No iPhone o PDF sai pelo Compartilhar; falta conferir num aparelho de verdade.
 
 - **v0.127.1 (C18):** a impressão do celular descartava a folha deitada (página nomeada `paisagem`), e o mapa sumia do PDF. Agora todas as folhas são em pé: o mapa largo vai girado 90° dentro da folha (`.pr-turn`, unidades `cqw`/`cqh`), com "gire a folha para ler" no título. A medida de "cabe deitado" usa a área da folha em pé girada (900 × 670 px).
+
+## Cronograma de estudos (M41, prévia de 05/12)
+Pedido: um cronograma com uma agenda simples, semanal. Prévia: https://claude.ai/artifact/KjYwYvbZqcQ37M29LEF6Pn
+
+- **Onde:** Estudos › Ciclos ganha as abas **Semana · Ciclos** (o cronograma é o "quando" dos ciclos; a barra de baixo não muda).
+- **Semana:** ‹ semana ›, resumo no topo (horas estudadas × meta, bolinhas de seg a dom), um cartão por dia com os horários. Cada horário mostra o tópico do ciclo (ou "estudo livre"), a duração, se está na Agenda e o quadrado de "estudado".
+- **Marcar estudado** conclui o tópico no ciclo. **Mudar dia ou horário.** **Pular:** o tópico volta para a fila e entra no próximo horário livre. **Abrir as anotações** do tópico no notebook.
+- **Ficou para trás:** horários de dias passados não feitos aparecem num aviso, com "Passar para hoje".
+- **Rotina de estudos:** dias, horário, duração e meta semanal. O app **monta cada semana sozinho** com os próximos tópicos dos ciclos em andamento, na ordem; dá para ajustar depois.
+- **+**: estudar num dia (tópico da fila ou estudo livre), com "Mostrar na Agenda".
+- **Agenda:** os horários de estudo podem aparecer na Agenda do app como compromissos "de Estudos" (como Carreira faz) e se atualizam sozinhos.
+- A decidir na aprovação: aviso (notificação) na hora de estudar fica para o N3; a semana passada só mostra o resumo.
