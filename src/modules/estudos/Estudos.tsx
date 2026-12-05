@@ -244,7 +244,7 @@ function Home() {
   ];
   return (
     <>
-      <PageHeader title="Estudos" subtitle="Seu espaço para explorar, planejar e guardar o que aprende." />
+      <PageHeader title="Estudos" />
       <CardScreen screen="estudos" cards={cards} />
       {tutorial && <TutorialSheet onClose={() => setTutorial(false)} />}
     </>

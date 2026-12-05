@@ -22,7 +22,7 @@ export function NotebooksPage() {
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Meus notebooks' }]} />
-      <PageHeader title="Meus notebooks" subtitle="Seus cadernos de estudo. Podem nascer de tópicos da Biblioteca ou do zero." />
+      <PageHeader title="Meus notebooks" />
       {list.length ? (
         <section className="card">
           <ul className="list">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isHidden, trackPath, trackProgress } from '../../estudos';
-import { Icon, PageHeader, Progress, type IconName } from '../../ui';
+import { Chips, Icon, PageHeader, Progress, type IconName } from '../../ui';
 import { useStudy } from './shared';
 
 /** Estudos › Roadmaps (barra de baixo): todos os roteiros de referência, por área. O plano da pessoa fica em Ciclos. */
@@ -9,27 +9,21 @@ export function RoadmapsPage() {
   const areas = lib.areas.filter((a) => !study.archived.includes(a.id) && lib.tracks.some((t) => t.areaId === a.id));
   const [area, setArea] = useState<string>('todas');
   const shown = areas.filter((a) => area === 'todas' || a.id === area);
+  const countOf = (id: string) => lib.tracks.filter((t) => t.areaId === id && !isHidden(study.archived, id, t.id)).length;
   return (
     <>
+      {/* E47: as áreas filtram a mesma lista, então são fichas (com quantos roteiros há em cada), presas no topo. */}
       <PageHeader
         title="Roadmaps"
-        subtitle={
-          <>
-            Todos os roteiros de referência, por área. Aqui é o mapa do caminho; o seu plano fica em{' '}
-            <a className="link" href="#/ciclos">
-              Ciclos
-            </a>
-            .
-          </>
+        tabs={
+          <Chips<string>
+            label="Área"
+            value={area}
+            onChange={setArea}
+            options={[{ value: 'todas', label: 'Todas', count: areas.reduce((n, a) => n + countOf(a.id), 0) }, ...areas.map((a) => ({ value: a.id, label: a.name, count: countOf(a.id) }))]}
+          />
         }
       />
-      <div className="chips st-scroll-chips" role="radiogroup" aria-label="Área">
-        {[{ id: 'todas', name: 'Todas' }, ...areas].map((a) => (
-          <button key={a.id} type="button" role="radio" aria-checked={area === a.id} className={`chip-btn${area === a.id ? ' on' : ''}`} onClick={() => setArea(a.id)}>
-            {a.name}
-          </button>
-        ))}
-      </div>
       {shown.map((a) => (
         <section key={a.id} className="card">
           <div className="card-head">

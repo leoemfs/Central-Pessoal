@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CATALOG } from '../../estudosCatalogo';
 import { findSource, SOURCE_KINDS } from '../../estudos';
 import type { SourceKind, StudySource } from '../../types';
-import { PageHeader } from '../../ui';
+import { Chips, PageHeader } from '../../ui';
 import { Path, SourceCard, SourceSheet, useStudy } from './shared';
 
 /** Fontes sugeridas pelo catálogo (todas as trilhas), para quem ainda não guardou nenhuma. */
@@ -19,18 +19,22 @@ export function FontesPage() {
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Fontes' }]} />
-      <PageHeader title="Fontes" subtitle="Sites, vídeos, livros, PDFs e cursos que você usa. Uma fonte pode servir a vários estudos." />
+      {/* E47: sem frase no topo; o tipo filtra a lista, então são fichas com contagem, presas no topo. */}
+      <PageHeader
+        title="Fontes"
+        tabs={
+          study.sources.length > 0 && kinds.length > 1 ? (
+            <Chips<string>
+              label="Tipo"
+              value={filter}
+              onChange={(v) => setFilter(v as typeof filter)}
+              options={[{ value: 'todas', label: 'Todas', count: study.sources.length }, ...kinds.map((k) => ({ value: k.value, label: k.label, count: study.sources.filter((s) => s.kind === k.value).length }))]}
+            />
+          ) : undefined
+        }
+      />
       {study.sources.length > 0 && (
         <>
-          {kinds.length > 1 && (
-            <div className="chips st-scroll-chips" role="radiogroup" aria-label="Tipo">
-              {[{ value: 'todas' as const, label: 'Todas' }, ...kinds].map((k) => (
-                <button key={k.value} type="button" role="radio" aria-checked={filter === k.value} className={`chip-btn${filter === k.value ? ' on' : ''}`} onClick={() => setFilter(k.value)}>
-                  {k.label}
-                </button>
-              ))}
-            </div>
-          )}
           <section className="card">
             <div className="st-res-list">
               {list.map((s) => (

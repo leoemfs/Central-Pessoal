@@ -89,7 +89,7 @@ export function ObjetivosPage({ route }: ViewProps) {
             label="Área"
             value={area}
             onChange={setArea}
-            options={[{ value: 'todas', label: 'Todas' }, ...areas.map((a) => ({ value: a.id as Filter, label: a.label }))]}
+            options={[{ value: 'todas', label: 'Todas', count: current.length }, ...areas.map((a) => ({ value: a.id as Filter, label: a.label, count: current.filter((g) => g.area === a.id).length }))]}
           />
         }
       />

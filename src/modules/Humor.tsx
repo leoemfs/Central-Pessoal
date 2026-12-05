@@ -282,7 +282,7 @@ export function HumorPage() {
     .slice(0, 30);
   return (
     <>
-      <PageHeader title="Humor" subtitle="Como você tem se sentido" />
+      <PageHeader title="Humor" />
       <MoodCard />
       <MoodWeek start={weekStart(today)} />
       <section className="card">
