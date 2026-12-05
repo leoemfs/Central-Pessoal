@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createPortal } from 'react-dom';
 import { formatMoney, formatMonth, monthsOfYear, shortMonth, todayISO } from './utils';
 import { usePageTitle } from './pageTitle';
+import { useSwipeMonth } from './useSwipeMonth';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -211,8 +212,10 @@ export function Card({ title, action, children, className = '' }: { title?: Reac
 export function MonthNav({ label, onPrev, onNext, onLabel, pick }: { label: string; onPrev: () => void; onNext: () => void; onLabel?: () => void; pick?: MonthPick }) {
   const [open, setOpen] = useState(false);
   const tap = pick ? () => setOpen(true) : onLabel;
+  // E45: deslizar a linha do mês para o lado também troca o mês.
+  const line = useSwipeMonth(onPrev, onNext);
   return (
-    <div className="month-nav">
+    <div className="month-nav" ref={line}>
       <IconButton icon="left" label="Mês anterior" onClick={onPrev} />
       {tap ? (
         <button type="button" className="month-label link-like" onClick={tap} aria-haspopup={pick ? 'dialog' : undefined}>

@@ -1,6 +1,7 @@
 import { MoodWeek } from './Humor';
 import { go } from '../router';
 import { useMemo, useState } from 'react';
+import { useSwipeMonth } from '../useSwipeMonth';
 import { useStore } from '../store';
 import { upsert } from '../actions';
 import { defaultReviewWeek, weekReview, weekStart } from '../review';
@@ -385,8 +386,10 @@ function ReviewCalendar({ week, today, onPick }: { week: string; today: string; 
     const weeks = monthWeeks(m);
     onPick(m === today.slice(0, 7) ? weekStart(today) : weeks.find((w) => w.slice(0, 7) === m) ?? weeks[0]);
   }
+  // E45: deslizar o calendário para o lado troca o mês.
+  const calRef = useSwipeMonth(() => changeMonth(-1), () => changeMonth(1));
   return (
-    <section className="card raised review-cal">
+    <section className="card raised review-cal" ref={calRef}>
       <MonthNav label={formatMonth(month)} onPrev={() => changeMonth(-1)} onNext={() => changeMonth(1)} pick={{ month, onPick: goMonth, badge: (m) => { const n = [...days].filter((d) => d.startsWith(m)).length; return n ? `${n} ${n === 1 ? 'dia' : 'dias'}` : null; } }} />
       <div className="rc-row rc-head" aria-hidden="true">
         {'STQQSSD'.split('').map((l, i) => (

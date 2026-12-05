@@ -401,6 +401,22 @@ export function App() {
   const nearLevel = where?.page ?? where?.module ?? section.title ?? section.label;
   const innerTitle = route.sub && pageTitle && pageTitle !== nearLevel && pageTitle !== section.label ? pageTitle : null;
   const innerParent = settingsSub ? section.label : (pageParent ?? nearLevel);
+  // E46: no celular, tocar no nível de cima do caminho ("Estudos / Ciclos") leva até ele.
+  const pageCrumbs = useCurrentPageCrumbs();
+  const innerParentTo = settingsSub ? 'ajustes' : pageParent ? (pageCrumbs?.[pageCrumbs.length - 2]?.to ?? null) : section.path;
+  const moduleHomeTo = bar?.items[1]?.to ?? null;
+  const up = (label: string, to: string | null) => (
+    <span className="crumb">
+      {to ? (
+        <a className="crumb-up" href={`#/${to}`} aria-label={`Ir para ${label}`}>
+          {label}
+        </a>
+      ) : (
+        label
+      )}{' '}
+      /
+    </span>
+  );
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
   const pageActions = useCurrentPageMenu();
   const wide = useDesktop();
@@ -475,15 +491,15 @@ export function App() {
             formatLongDate(todayISO())
           ) : innerTitle ? (
             <>
-              <span className="crumb">{innerParent} /</span> {innerTitle}
+              {up(innerParent, innerParentTo)} {innerTitle}
             </>
           ) : where?.page ? (
             <>
-              <span className="crumb">{where.module} /</span> {where.page}
+              {up(where.module, moduleHomeTo)} {where.page}
             </>
           ) : settingsSub ? (
             <>
-              <span className="crumb">{section.label} /</span> {settingsSub.label}
+              {up(section.label, 'ajustes')} {settingsSub.label}
             </>
           ) : (
             (section.title ?? section.label)
