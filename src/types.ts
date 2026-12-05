@@ -712,6 +712,43 @@ export interface StudyData {
   tutorialOff: boolean;
   /** Coleções da Biblioteca (M40): grupos que recolhem e expandem. */
   collections: StudyCollection[];
+  /** Cronograma de estudos (M48). */
+  schedule: StudySchedule;
+}
+
+/** Rotina de estudos: o app monta cada semana com ela. Dias: 0 = segunda … 6 = domingo. */
+export interface StudyRoutine {
+  days: number[];
+  time: string;
+  minutes: number;
+  goalHours: number;
+  /** Os horários aparecem na Agenda do app. */
+  agenda: boolean;
+}
+
+/** Um horário de estudo no cronograma. */
+export interface StudySlot {
+  id: string;
+  date: string;
+  time: string;
+  minutes: number;
+  /** Tópico de um ciclo; null = estudo livre (usa `title`). */
+  topicId: string | null;
+  cycleId: string | null;
+  title: string;
+  done: boolean;
+  /** Situação do tópico antes de marcar estudado (para desmarcar voltar como estava). */
+  prevStatus: StudyStatus | null;
+  agenda: boolean;
+  /** Montado pela rotina (refeito quando a rotina muda). */
+  fromRoutine: boolean;
+}
+
+export interface StudySchedule {
+  routine: StudyRoutine | null;
+  slots: StudySlot[];
+  /** Semanas (segundas) que a rotina já montou: não monta de novo o que a pessoa pulou. */
+  filled: string[];
 }
 
 export interface StudyCollection {

@@ -152,3 +152,18 @@ export function shortMonth(key: string): string {
   const [y, m] = key.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
 }
+
+// ---------- Semana (segunda a domingo) ----------
+
+/** Segunda-feira da semana do dia. */
+export function mondayOf(day: string): string {
+  const wd = fromISO(day).getDay(); // 0 = domingo
+  return addDays(day, wd === 0 ? -6 : 1 - wd);
+}
+
+const SHORT_MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+/** "30 nov – 6 dez" (semana de segunda a domingo). */
+export function weekLabel(monday: string): string {
+  const f = (d: string) => `${Number(d.slice(8, 10))} ${SHORT_MONTHS[Number(d.slice(5, 7)) - 1]}`;
+  return `${f(monday)} – ${f(addDays(monday, 6))}`;
+}

@@ -272,3 +272,13 @@ Pedido: um cronograma com uma agenda simples, semanal. Prévia: https://claude.a
 - **+**: estudar num dia (tópico da fila ou estudo livre), com "Mostrar na Agenda".
 - **Agenda:** os horários de estudo podem aparecer na Agenda do app como compromissos "de Estudos" (como Carreira faz) e se atualizam sozinhos.
 - A decidir na aprovação: aviso (notificação) na hora de estudar fica para o N3; a semana passada só mostra o resumo.
+
+### O que foi construído (M48, v0.155.0, 05/12)
+- Estudos › Ciclos com abas **Semana · Ciclos** (Semana primeiro). Endereço `#/ciclos/semana/<segunda>` abre a semana pedida (usado pela Agenda).
+- Linha da semana (`WeekNav` em `src/ui.tsx`): ‹ › trocam, tocar abre "Escolher semana" (4 para trás, 8 para frente, com quantos estudos faltam), deslizar troca (mesmo gesto do mês, E45).
+- Resumo: horas estudadas x meta, barra (feito + planejado), bolinhas dos dias (tocar leva ao dia), semanas seguidas estudando.
+- Cartão por dia; cada horário abre: marcar/desmarcar estudado (conclui o tópico no ciclo e desfaz voltando ao estado anterior), abrir anotações (página do notebook ligada ao tópico, ou o ciclo), mudar dia ou horário, mostrar/tirar da Agenda, pular (o tópico volta para a fila).
+- Aviso "ficou para trás" com **Passar para hoje**.
+- **Rotina** (dias, horário, duração, meta, Agenda): ao salvar, refaz esta semana e a próxima; depois, cada semana nova é montada uma vez ao ser aberta. Sem tópicos na fila, entra "Estudo livre".
+- **+** e "+ Estudar" no dia: tópico da fila ou estudo livre, horário, duração e Agenda.
+- Agenda: compromissos "Estudar: <tópico>" com o selo **Estudos**; tocar abre a semana. Regras em `src/cronograma.ts` (testes em `src/cronograma.test.ts`).
