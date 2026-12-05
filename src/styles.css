@@ -14875,6 +14875,10 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   .tabbar.split.shape-quase {
     --round: 34%;
   }
+  /* No Quase redondo, o retângulo do meio acompanha o formato da casa e do +. */
+  .tabbar.split.shape-quase .tb-mid {
+    border-radius: calc(var(--piece) * 0.34);
+  }
   body.bar-labels .tabbar.split {
     --piece: 66px;
   }
