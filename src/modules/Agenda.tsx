@@ -27,6 +27,7 @@ export function EventItem({ ev, showDate, onClick }: { ev: CalendarEvent; showDa
           {showDate && <Pill>{relativeDay(ev.date)}</Pill>}
           {ev.origin?.startsWith('carreira/') && <Pill tone="blue">Carreira</Pill>}
           {ev.origin?.startsWith('saude/') && <Pill tone="green">Saúde</Pill>}
+          {ev.origin?.startsWith('ciclos/semana/') && <Pill tone="blue">Estudos</Pill>}
           {ev.location && (
             <span>
               <Icon name="mapPin" size={13} /> {ev.location}

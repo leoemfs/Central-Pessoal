@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { formatMoney, formatMonth, monthsOfYear, shortMonth, todayISO } from './utils';
+import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { useSwipeMonth } from './useSwipeMonth';
 
@@ -226,6 +226,49 @@ export function MonthNav({ label, onPrev, onNext, onLabel, pick }: { label: stri
       )}
       <IconButton icon="right" label="Próximo mês" onClick={onNext} />
       {open && pick && <MonthPickSheet {...pick} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/**
+ * Linha da semana "‹ 30 nov – 6 dez ›" (padrão do app, igual à do mês): setas trocam a semana,
+ * deslizar a linha para o lado também troca (E45), e tocar no nome abre "Escolher semana".
+ */
+export function WeekNav({ monday, onChange, badge }: { monday: string; onChange: (monday: string) => void; badge?: (monday: string) => string | null }) {
+  const [open, setOpen] = useState(false);
+  const line = useSwipeMonth(() => onChange(addDays(monday, -7)), () => onChange(addDays(monday, 7)));
+  const now = mondayOf(todayISO());
+  return (
+    <div className="month-nav week-nav" ref={line}>
+      <IconButton icon="left" label="Semana anterior" onClick={() => onChange(addDays(monday, -7))} />
+      <button type="button" className="month-label link-like" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        {monday === now ? 'Esta semana' : weekLabel(monday)}
+      </button>
+      <IconButton icon="right" label="Próxima semana" onClick={() => onChange(addDays(monday, 7))} />
+      {open && (
+        <Sheet
+          title="Escolher semana"
+          onClose={() => setOpen(false)}
+          footer={
+            <button type="button" className="btn soft block" onClick={() => (setOpen(false), onChange(now))}>
+              Esta semana
+            </button>
+          }
+        >
+          <div className="wp-list">
+            {Array.from({ length: 13 }, (_, i) => addDays(now, (i - 4) * 7)).map((w) => {
+              const b = badge?.(w) ?? null;
+              return (
+                <button key={w} type="button" className={`wp-week${w === monday ? ' on' : ''}${w === now ? ' now' : ''}`} aria-pressed={w === monday} onClick={() => (setOpen(false), onChange(w))}>
+                  <span>{weekLabel(w)}</span>
+                  <small>{w === now ? 'esta semana' : w === addDays(now, 7) ? 'próxima' : w === addDays(now, -7) ? 'passada' : ''}</small>
+                  {b && <em>{b}</em>}
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
