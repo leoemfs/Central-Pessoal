@@ -14849,3 +14849,147 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     transition: none;
   }
 }
+
+/* ---------- E49: barra de baixo em botões separados, flutuando (celular) ---------- */
+@media (max-width: 899px) {
+  /* O + da barra substitui o + que flutuava sobre a tela. */
+  .fab {
+    display: none !important;
+  }
+  .tabbar.split {
+    --piece: 58px;
+    --round: 50%;
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+    height: auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 0;
+    background: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .tabbar.split.shape-quase {
+    --round: 34%;
+  }
+  body.bar-labels .tabbar.split {
+    --piece: 66px;
+  }
+  /* A alça de puxar o menu fica em cima do retângulo do meio. */
+  .tabbar.split::before {
+    top: -8px;
+  }
+  /* Peças com o mesmo desfoque e transparência da barra de cima. */
+  .tabbar.split > a.tb.tb-home,
+  .tabbar.split .tb-mid {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  }
+  /* Casa: fixa, destaque só no contorno, não muda no Flat nem ao rolar. */
+  .tabbar.split > a.tb.tb-home {
+    flex: none;
+    width: var(--piece);
+    height: var(--piece);
+    padding: 0;
+    border-radius: var(--round);
+    border: 2px solid var(--accent);
+    color: var(--accent-text);
+    justify-content: center;
+  }
+  body .tabbar.split > a.tb.tb-home .tb-pill,
+  body .tabbar.split > a.tb.tb-home.active .tb-pill,
+  body.scrolling .tabbar.split > a.tb.tb-home .tb-pill {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--accent-text);
+    box-shadow: none;
+    transform: none;
+  }
+  body.bar-labels .tabbar.split > a.tb.tb-home {
+    justify-content: center;
+    padding: 0;
+  }
+  body.bar-labels .tabbar.split > a.tb.tb-home .tb-label {
+    color: var(--accent-text);
+    font-size: 0.62rem;
+    margin-top: 0;
+  }
+  /* Retângulo do meio com os 3 espaços. */
+  .tabbar.split .tb-mid {
+    flex: 1;
+    min-width: 0;
+    height: var(--piece);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    border-radius: calc(var(--piece) / 2);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    position: relative;
+  }
+  .tabbar.split .tb-mid a.tb {
+    flex: 1;
+    height: 100%;
+  }
+  body.bar-labels .tabbar.split .tb-mid a.tb {
+    justify-content: center;
+    padding-top: 0;
+  }
+  body.bar-labels .tabbar.split .tb-mid .tb-pill {
+    height: 32px;
+  }
+  .tabbar.split .tb-hint {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  /* + : sempre na cor de destaque (não muda no Flat); cresce parado e encolhe ao rolar. */
+  .tabbar.split .tb-plus {
+    flex: 0 0 calc(var(--piece) + 8px);
+    height: calc(var(--piece) + 8px);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .tabbar.split .tb-plus .icon {
+    box-sizing: content-box;
+    width: 28px;
+    height: 28px;
+    padding: calc((var(--piece) + 4px - 28px) / 2);
+    border-radius: var(--round);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    transition: padding 0.25s ease 0.3s;
+  }
+  body.scrolling .tabbar.split .tb-plus .icon {
+    padding: calc((var(--piece) - 10px - 28px) / 2);
+    transition-delay: 0s;
+  }
+  .tabbar.split .tb-plus:focus-visible .icon {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .tabbar.split .tb-plus .icon {
+    transition: none;
+  }
+}
+/* Tutorial da barra: os favoritos e as ferramentas agora ficam no retângulo do meio. */
+body[data-coach='favs'] .tabbar .tb-mid a .tb-pill,
+body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}

@@ -208,13 +208,15 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
-    el.addEventListener('click', click, true);
+    // E49: no documento todo. O + abre um menu por cima do dedo, e o clique do navegador que vem depois
+    // cairia num item desse menu (ex.: abria "Nota" sozinho).
+    document.addEventListener('click', click, true);
     return () => {
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
-      el.removeEventListener('click', click, true);
+      document.removeEventListener('click', click, true);
     };
   }, [bar]); // eslint-disable-line react-hooks/exhaustive-deps
 
