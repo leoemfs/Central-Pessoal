@@ -532,9 +532,9 @@ export function JournalRhythmCard() {
 
 const TUTORIAL: { title: string; text: string; focus: string }[] = [
   { title: 'Estes são seus 4 favoritos', text: 'Os ícones ao lado do Início levam aos módulos que você mais usa. Toque em um.', focus: 'favs' },
-  { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, a barra mostra as ferramentas dele. O ícone com contorno é a casa do módulo. Toque numa ferramenta ao lado.', focus: 'tools' },
-  { title: 'Voltar leva ao módulo', text: 'Use o voltar do celular (ou toque na casa, com contorno). Você volta para a casa do módulo, não para o começo.', focus: 'home' },
-  { title: 'Trocar de módulo direto', text: 'Toque na estrela, na ponta da barra: aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início.', focus: 'favbtn' },
+  { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, a barra mostra a casa do módulo (o 1º, com contorno) e os atalhos dele. Toque num atalho ao lado.', focus: 'tools' },
+  { title: 'Voltar leva ao módulo', text: 'Use o voltar do celular (ou toque na casa do módulo, com contorno). Você volta para a casa do módulo; dali, voltar de novo leva ao Início.', focus: 'home' },
+  { title: 'Trocar de módulo direto', text: 'Já na casa do módulo, toque nela de novo: aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início. A casa verde, na ponta esquerda, leva sempre ao Início.', focus: 'home' },
   { title: 'Segure para ver o nome', text: 'Não lembra o que é um ícone? Segure o dedo em cima dele por um instante.', focus: 'all' },
   { title: 'Puxe a barra para cima', text: 'Arraste a barra de baixo para cima: abre o menu, com todos os módulos, as telas de cada um e os Guardados, as Configurações e este tutorial. Fora do Início, a seta ‹ no canto de cima volta um nível.', focus: 'all' },
 ];

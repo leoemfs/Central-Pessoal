@@ -68,10 +68,11 @@ test('regra: cada item da barra é uma tela diferente, e nenhuma tela se repete 
 test('E21: dentro do módulo, a casa fica sempre no centro (o jeito antigo da barra é ignorado)', () => {
   const favs = ['financas', 'diario', 'agenda', 'listas'];
   const ids = (x: { items: { id: string }[]; home: number }) => [x.items.map((i) => i.id), x.home];
-  assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['orcamento', 'financas', 'relatorios'], 1]);
-  assert.deepEqual(ids(barItems(barFor('relatorios')!, favs, 'fixo')), [['orcamento', 'financas', 'relatorios'], 1]);
-  assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['tarefas', 'agenda', 'proximos'], 1]);
-  assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['compras', 'listas', 'precos'], 1]);
+  assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['financas', 'orcamento', 'relatorios', 'caixinhas'], 0]);
+  assert.deepEqual(ids(barItems(barFor('relatorios')!, favs, 'fixo')), [['financas', 'orcamento', 'relatorios', 'caixinhas'], 0]);
+  assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['agenda', 'tarefas', 'proximos', 'hoje'], 0]);
+  assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['listas', 'compras', 'precos', 'receitas'], 0]);
+  assert.deepEqual(ids(barItems(barFor('arquivo')!, favs)), [['arquivo', 'ideias', 'notasarq'], 0]);
 });
 
 test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
