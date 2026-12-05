@@ -59,4 +59,32 @@
   - aparece como app de verdade (ícone, tela cheia, voltar do celular, "Compartilhar" do I9).
   - Perde: avisos exatos sem internet e Health Connect. Os avisos já vão pelo Google Agenda; Health Connect fica para um Capacitor no futuro, se valer.
 - **Antes do APK, nesta ordem:** I1 (P) → I2/C7 (M) → I5 (P). Depois do APK: I9 e I7.
-- Atualizar `futuro/app-android.md` quando o Leonardo decidir entre TWA e Capacitor.
+- Comparação completa em `futuro/app-android.md` ("Revisão de 05/12"). **Decisão pendente:** TWA ou Capacitor.
+
+## Especificação dos itens (prontos para aprovar)
+
+### I1 Cópias na Agenda sempre em dia (P)
+- **O que muda para você:** marcou uma entrega em Tarefas, concluiu uma missão na Jornada ou mexeu no cronograma por outra tela: a Agenda e o Próximos mudam na hora, sem reabrir o app.
+- **Como:** a loja (`src/store.tsx`, função `update`) passa a rodar as três cópias (`syncCareerEvents`, `syncHealthEvents`, `syncStudyEvents`) depois de toda alteração; os módulos deixam de chamar cada um a sua. Custo medido: 0,04 ms por toque.
+- **Junto (S1):** entrega de projeto **sai da Agenda como compromisso**; aparece no dia como tarefa (Tarefas e Próximos já mostram). O prazo do projeto continua na Agenda.
+- **Testes:** regra pura com `node:test` (entrega marcada fora da Carreira some da Agenda; consulta feita fora da Saúde some); no celular: marcar entrega em Tarefas e abrir a Agenda.
+- **Afeta:** Agenda, Tarefas, Carreira, Saúde, Estudos, Jornada.
+
+### I2 Gravar e sincronizar só o que mudou (= C7, M)
+- **O que muda para você:** nada visível; o app fica leve com anos de dados e o celular gasta menos internet sincronizando com o PC.
+- **Como:** no aparelho, cada parte (despesas, diário, notas…) é gravada separada, só a que mudou (a loja já sabe quais mudaram pelas datas de alteração de `sync.ts`). No Drive, o arquivo é dividido por partes e só as alteradas sobem. Backups antigos continuam abrindo (`normalize()`).
+- **Cuidados:** migração na primeira abertura (o arquivo único vira partes, com reserva); teste de ida e volta PC × celular sem perder nada.
+- **Afeta:** todos os módulos (só a gravação), sincronização (N9).
+
+### I4 Revisão com Saúde e Carreira (P)
+- Na Revisão da semana, um bloco **Saúde** (sono médio, dias na meta de água, dias com todos os remédios, consultas feitas) e um **Carreira** (reuniões, entregas feitas e atrasadas). Só aparece o que você usa.
+- **Afeta:** Revisão, Saúde, Carreira.
+
+### I5 Abrir pelo aviso (P)
+- Todo aviso no Google Agenda (conta, tarefa, compromisso, dose) leva no texto um **link que abre a ficha certa** no app (ex.: `…/#/financas/abrir-…`), como os itens de Carreira, Saúde e Estudos já fazem dentro do app.
+- No APK (TWA), tocar no link do aviso abre o app direto na ficha.
+- **Afeta:** Agenda, Finanças, Saúde, Google Agenda (`calendarSync.ts`).
+
+### I7 "Virar tarefa ou compromisso" (P)
+- No ⋮ de uma nota, ideia, registro do Diário e combinado de reunião: **Virar tarefa** e **Pôr na Agenda**, com o título já preenchido e um link de volta para a origem.
+- **Afeta:** Notas, Diário, Carreira, Agenda.
