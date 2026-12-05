@@ -13,7 +13,7 @@
 
 ### Mês e calendário
 - [ ] Toda tela com mês usa **`MonthNav`** (`src/ui.tsx`) **com `pick`**: tocar no nome do mês abre **"Escolher mês"** (ano, 12 meses, "Hoje"; `badge` para um número por mês quando fizer sentido) (E44).
-- [ ] **Deslizar para trocar o mês** (E45): a linha do mês (`MonthNav`) já desliza sozinha. Calendário grande e o cartão de resumo do mês ganham `ref={useSwipeMonth(anterior, próximo)}` (`src/useSwipeMonth.ts`). **Só nessas áreas**, nunca na tela toda (não briga com o voltar do celular nem com fileiras que rolam para o lado).
+- [ ] **Deslizar para trocar o mês** (E45): é um atalho **exclusivo da região do mês**. A linha do mês (`MonthNav`) já desliza sozinha. Um **calendário grande** também pode ganhar `ref={useSwipeMonth(anterior, próximo)}` (`src/useSwipeMonth.ts`), **só em tela sem abas**. Nunca na tela toda nem em cartões grandes: o deslize no resto da tela continua **trocando de aba** (Segmented), e não pode brigar com o voltar do celular nem com fileiras que rolam para o lado.
 
 ### Barra de baixo e menu
 - [ ] Módulo novo: barra **Início · ferramenta · casa (centro) · ferramenta · ⭐ Favoritos** (`src/moduleBar.ts`) e lugar na gaveta e na barra lateral do computador.
