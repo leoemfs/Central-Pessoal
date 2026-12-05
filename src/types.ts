@@ -268,6 +268,8 @@ export interface Settings {
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */
   tapToFavorites: boolean;
+  /** E49: forma da casa e do + na barra de baixo (botões separados): redondo ou quase redondo. */
+  barShape: 'redondo' | 'quase';
   /** As barras de cima e de baixo somem ao rolar a tela para baixo. */
   hideOnScroll: boolean;
   /** E26: esconder o nome pequeno embaixo de cada ícone da barra de baixo (o padrão é mostrar). */

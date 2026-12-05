@@ -1,8 +1,8 @@
 /**
  * Barra de baixo (navegação 2.0, item A1 da Central).
- * - E48 (05/12): o Início é a "casa" fixa na ponta esquerda, em destaque. Ao lado, 4 espaços.
- * - No Início (e em telas sem barra própria), os 4 espaços são os módulos favoritos.
- * - Dentro de um módulo: a casa do módulo primeiro + 3 atalhos dele (as 2 ferramentas e um atalho extra).
+ * - E49 (05/12): botões separados flutuando: casa (Início) à esquerda, um retângulo com 3 espaços e o + à direita.
+ * - No Início (e em telas sem barra própria), os 3 espaços são os 3 primeiros favoritos.
+ * - Dentro de um módulo: a casa do módulo + as 2 ferramentas.
  *   Tocar de novo na casa do módulo mostra os favoritos, para trocar de módulo (o ⭐ saiu).
  *
  * Regra de navegação (vale para o app todo):
@@ -209,7 +209,8 @@ export type BarLayout = 'fixo' | 'lado' | 'centro';
  * depois as ferramentas e o atalho extra.
  */
 export function barItems(bar: ModuleBar, _favorites?: string[], _layout?: BarLayout): { items: BarItem[]; home: number } {
-  return { items: [bar.items[1], bar.items[0], bar.items[2], ...(bar.extra ? [bar.extra] : [])], home: 0 };
+  // E49: o + entrou na barra, então ficam 3 espaços: a casa do módulo e as 2 ferramentas (o `extra` fica para o futuro).
+  return { items: [bar.items[1], bar.items[0], bar.items[2]], home: 0 };
 }
 
 /** Texto do topo: "Finanças" na casa do módulo; "Finanças / Orçamento" nas outras abas. */

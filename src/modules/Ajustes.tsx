@@ -330,6 +330,21 @@ export function Ajustes({ route }: ViewProps) {
       <section className="card">
         <div className="toggle-row first">
           <div>
+            <strong>Forma da casa e do +</strong>
+            <span className="muted small">Os dois botões das pontas da barra de baixo.</span>
+          </div>
+        </div>
+        <Segmented<'redondo' | 'quase'>
+          label="Forma da casa e do +"
+          value={data.settings.barShape}
+          onChange={(v) => setSetting({ barShape: v })}
+          options={[
+            { value: 'redondo', label: 'Redondo' },
+            { value: 'quase', label: 'Quase redondo' },
+          ]}
+        />
+        <div className="toggle-row">
+          <div>
             <strong>Esconder o nome embaixo dos ícones</strong>
             <span className="muted small">Para quem já conhece os ícones: a barra fica mais baixa, só com os desenhos. Segurar o ícone continua mostrando o nome.</span>
           </div>

@@ -436,7 +436,8 @@ export function App() {
   const [showFavs, setShowFavs] = useState(false);
   useEffect(() => setShowFavs(false), [route.path, route.n]);
   const placed = bar && !showFavs ? barItems(bar, data.settings.favorites, data.settings.barLayout) : null;
-  const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, 4);
+  // E49: 3 espaços no retângulo do meio (o + entrou na barra).
+  const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, 3);
   const tabbarRef = useRef<HTMLElement>(null);
   // N2.11: dentro da Jornada (em uso), a barra de baixo vira a barra do jogo.
   // N2.15: a barra do jogo tem duas fileiras; o conteúdo da tela abre espaço para ela.
@@ -469,6 +470,17 @@ export function App() {
   useEffect(() => {
     document.title = section.path === 'inicio' ? 'CP Hub' : `${section.title ?? section.label} · CP Hub`;
   }, [section]);
+
+  /**
+   * E49: o + da barra. Se a tela tem um + próprio (Estudos, Semana…), usa o dela; se o módulo tem ação, usa a do módulo;
+   * senão, abre o + universal do Início (despesa, receita, tarefa…).
+   */
+  function barPlus() {
+    const own = document.querySelector<HTMLButtonElement>('.main .fab');
+    if (own) own.click();
+    else if (section.fab) fab();
+    else setQuickOpen(true);
+  }
 
   function fab() {
     if (section.fab === 'rapido') setQuickOpen(true);
@@ -554,27 +566,31 @@ export function App() {
         </button>
       )}
 
-      <nav ref={tabbarRef} className={`tabbar${barHidden && !gameBar ? ' hidden' : ''}${gameBar ? ` jn-gamebar${barHidden ? ' jn-compact' : ''}` : ''}`} aria-label={gameBar ? 'Barra da Jornada (puxe para cima para abrir o menu)' : 'Atalhos (puxe para cima para abrir o menu)'}>
+      <nav ref={tabbarRef} className={`tabbar${gameBar ? '' : ` split shape-${data.settings.barShape}`}${barHidden && !gameBar ? ' hidden' : ''}${gameBar ? ` jn-gamebar${barHidden ? ' jn-compact' : ''}` : ''}`} aria-label={gameBar ? 'Barra da Jornada (puxe para cima para abrir o menu)' : 'Atalhos (puxe para cima para abrir o menu)'}>
         {gameBar ? (
           <GameBarItems current={journeyTab(route.sub)} />
         ) : (
         <>
-        {/* E48: o Início é a casa fixa, em destaque e separada dos 4 espaços. */}
+        {/* E49: botões separados flutuando: casa (Início) · retângulo com 3 espaços · +. */}
         <TabLink to="inicio" label="Início" icon="home" active={section.path === 'inicio'} home />
-        <span className="tb-sep" aria-hidden="true" />
-        {middle.map((it, i) => (
-          <TabLink
-            key={`${placed ? bar!.id : 'fav'}-${it.id}`}
-            to={it.to}
-            label={it.label}
-            icon={it.icon}
-            mod={placed ? bar!.id : it.id}
-            center={!!placed && i === placed.home}
-            active={placed ? it.section === section.path : section.path === it.id || (!!bar && bar.id === it.id)}
-            onTap={tapFor(it, i)}
-          />
-        ))}
-        {showFavs && <span className="tb-hint">Escolha o módulo</span>}
+        <div className="tb-mid">
+          {middle.map((it, i) => (
+            <TabLink
+              key={`${placed ? bar!.id : 'fav'}-${it.id}`}
+              to={it.to}
+              label={it.label}
+              icon={it.icon}
+              mod={placed ? bar!.id : it.id}
+              center={!!placed && i === placed.home}
+              active={placed ? it.section === section.path : section.path === it.id || (!!bar && bar.id === it.id)}
+              onTap={tapFor(it, i)}
+            />
+          ))}
+          {showFavs && <span className="tb-hint">Escolha o módulo</span>}
+        </div>
+        <button type="button" className="tb-plus" onClick={barPlus} aria-label="Adicionar">
+          <Icon name="plus" size={28} />
+        </button>
         </>
         )}
       </nav>

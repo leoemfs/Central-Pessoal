@@ -86,6 +86,9 @@ test('E29: ícones começam monocromáticos (valores estranhos também)', () => 
   assert.equal(normalize(undefined).settings.frostedGlass, false);
   assert.equal(normalize({ version: 2, settings: { frostedGlass: true } }).settings.frostedGlass, true);
   assert.equal(normalize(undefined).settings.menuTipSeen, false);
+  assert.equal(normalize(undefined).settings.barShape, 'redondo');
+  assert.equal(normalize({ version: 2, settings: { barShape: 'quase' } }).settings.barShape, 'quase');
+  assert.equal(normalize({ version: 2, settings: { barShape: 'x' } }).settings.barShape, 'redondo');
   assert.deepEqual(normalize(undefined).settings.guidesSeen, []);
   assert.deepEqual(normalize(undefined).settings.guidesOff, []);
   assert.deepEqual(normalize({ version: 2, settings: { guidesOff: ['financas', 1] } }).settings.guidesOff, ['financas']);
