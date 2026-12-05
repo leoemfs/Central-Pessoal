@@ -115,7 +115,7 @@ const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
 ];
 
 /** Um ícone da barra de baixo. Só o ícone; segurar o dedo mostra o nome. */
-function TabLink({ to, label, icon, active, center, onTap, mod }: { to: string; label: string; icon: string; active: boolean; center?: boolean; onTap?: () => void; mod?: string }) {
+function TabLink({ to, label, icon, active, center, onTap, mod, home }: { to: string; label: string; icon: string; active: boolean; center?: boolean; onTap?: () => void; mod?: string; home?: boolean }) {
   const [tip, setTip] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const held = useRef(false);
@@ -136,7 +136,7 @@ function TabLink({ to, label, icon, active, center, onTap, mod }: { to: string; 
     <a
       href={`#/${to}`}
       data-nav="switch"
-      className={`tb${active ? ' active' : ''}${center ? ' center' : ''}`}
+      className={`tb${active ? ' active' : ''}${center ? ' center' : ''}${home ? ' tb-home' : ''}`}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       onPointerDown={start}
@@ -453,7 +453,7 @@ export function App() {
     if (placed && bar) {
       const atHome = section.path === bar.items[1].section;
       if (i === placed.home) {
-        if (atHome) return data.settings.tapToFavorites ? () => setShowFavs(true) : undefined;
+        if (atHome) return () => setShowFavs(true); // E48: sem o ⭐, é assim que se troca de módulo
         return () => navigate(it.to, 'switch'); // volta para a casa do módulo (sai da ferramenta)
       }
       if (!it.section) return () => goReplace(it.to); // atalho (ex.: Hoje)
@@ -559,7 +559,9 @@ export function App() {
           <GameBarItems current={journeyTab(route.sub)} />
         ) : (
         <>
-        <TabLink to="inicio" label="Início" icon="home" active={section.path === 'inicio'} />
+        {/* E48: o Início é a casa fixa, em destaque e separada dos 4 espaços. */}
+        <TabLink to="inicio" label="Início" icon="home" active={section.path === 'inicio'} home />
+        <span className="tb-sep" aria-hidden="true" />
         {middle.map((it, i) => (
           <TabLink
             key={`${placed ? bar!.id : 'fav'}-${it.id}`}
@@ -572,15 +574,6 @@ export function App() {
             onTap={tapFor(it, i)}
           />
         ))}
-        {placed && (
-          // E21: dentro de um módulo, a ponta é o atalho para trocar de módulo (mostra os favoritos).
-          <button type="button" className="tb tb-favs" aria-label="Favoritos: trocar de módulo" onClick={() => setShowFavs(true)}>
-            <span className="tb-pill">
-              <Icon name="star" size={26} />
-            </span>
-            <span className="tb-label" aria-hidden="true">Favoritos</span>
-          </button>
-        )}
         {showFavs && <span className="tb-hint">Escolha o módulo</span>}
         </>
         )}
