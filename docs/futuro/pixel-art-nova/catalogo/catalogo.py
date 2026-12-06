@@ -55,7 +55,8 @@ bj=J('barra/barra.json')
 S.append(('barra','Barra da Jornada',3,[('Botões (recortados da imagem da barra do Leonardo)',[(n,bj.get(n),'','') for n in bar]),('Carinha do pet (muda conforme o pet escolhido)',[('Gatinho',J('gatinho-carinha.json'),'',''),('Raposa',bj['Pet'],'',''),('Cãozinho',J('barra/cao_carinha.json'),'','')]+[(n,None,'','depois') for n in ('Lobo','Coelho','Coruja','Tartaruga','Sapinho','Beija-flor','Esquilo','Dragãozinho','Golem','Fênix','Grifo','Cavalinho','Unicórnio')])]))
 # 9 Ícones pequenos
 ic=['Moeda de ouro','Ficha','Cristal','Chama','Estrela','Coração','Bandeira (mapa)','Pote de moedas','Medalha de título','Troféu','Bigorna','Martelo']
-S.append(('icones','Ícones pequenos',3,[('Recompensas e marcas',[(n,None,'','') for n in ic])]))
+ij=J('icones/icones.json')
+S.append(('icones','Ícones pequenos',4,[('Recompensas e marcas',[(n,ij.get(n),'','') for n in ic])]))
 # 10 Bichinho
 ob=['Caminha','Caminha real','Janela','Bolinha','Pote de comida','Bandeira (castelo)','Tocha','Petisco','Banheira','Toalha','Sabonete','Escova de dente','Patinho de borracha','Flores','Ratinho de brinquedo','Novelo','Tapete','Quadro','Lacinho','Chapéu','Cachecol','Casinha do pet','Escova']
 S.append(('bichinho','Bichinho virtual',3,[('Objetos do quarto',[(n,None,'','') for n in ob])]))
