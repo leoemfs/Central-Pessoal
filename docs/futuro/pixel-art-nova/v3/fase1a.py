@@ -39,8 +39,18 @@ def cat():
   c.P([(11,13),(12,13),(22,13),(23,13)],G_PINK[2],'bl')
   c.finish(); return c
 
-def tree():
-  c=Cv(44,56)
+class Sc(Cv):
+  # desenha a mesma forma numa grade maior (sem pixel dobrado)
+  def __init__(s,w,h,k): Cv.__init__(s,round(w*k),round(h*k)); s.k=k
+  def L(s,f,*a,**kw): return Cv.L(s,lambda x,y: f(x/s.k,y/s.k),*a,**kw)
+  def P(s,pts,*a,**kw):
+    out=set()
+    for x,y in pts:
+      for i in range(int(x*s.k),int((x+1)*s.k)):
+        for j in range(int(y*s.k),int((y+1)*s.k)): out.add((i,j))
+    return Cv.P(s,sorted(out),*a,**kw)
+def tree(k=1.35):
+  c=Sc(44,56,k)
   T=G_BRWN
   c.L(U(rect(19,34,25,52),poly([(14,54),(30,54),(26,48),(18,48)]),thick((22,40),(13,32),2.6),thick((23,38),(31,31),2.4)),T,'tr',gain=.8)
   c.P([(21,y) for y in range(37,47)]+[(23,y) for y in range(42,51)],T[0],'tr'); c.P([(20,y) for y in range(36,44)],T[3],'tr')
@@ -49,10 +59,10 @@ def tree():
     f=lambda x,y,cx=cx,cy=cy,r=r: abs(x-cx)/r+abs(y-cy)/(r*.9)<=1.25 and ((x-cx)/r)**2+((y-cy)/(r*.9))**2<=1
     c.L(f,G_GREN,'lf%d'%i,gain=1.1)
   # tufos de folha em blocos (menos redondo)
-  for i in range(70):
-    x,y=random.randrange(2,42),random.randrange(1,38)
+  for i in range(int(70*k*k)):
+    x,y=random.randrange(2,c.w-2),random.randrange(1,int(38*k))
     if c.m[y][x] and c.m[y][x].startswith('lf') and c.g[y][x]!=G_GREN[0]:
-      k=G_GREN.index(c.g[y][x]); c.P([(x,y),(x+1,y)] if i%2 else [(x,y)],G_GREN[min(3,k+1)] if (x+y)%3 else G_GREN[max(0,k-1)],c.m[y][x])
+      t=G_GREN.index(c.g[y][x]); Cv.P(c,[(x,y),(x+1,y)] if i%2 else [(x,y)],G_GREN[min(3,t+1)] if (x+y)%3 else G_GREN[max(0,t-1)],c.m[y][x])
   c.finish(); return c
 
 def scene():
