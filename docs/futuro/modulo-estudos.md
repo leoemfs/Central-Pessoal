@@ -62,6 +62,16 @@ Decidido:
 - **Mapas mentais:** desenho radial; editar a ideia central, os ramos e os detalhes; ligar a um notebook.
 - Dados em `AppData.study` (com padrão em `normalize()`; entra no backup). Catálogo em `src/estudosCatalogo.ts`, regras em `src/estudos.ts` (7 testes), telas em `src/modules/estudos/`.
 
+## Foco (M16, construído na v0.164.0)
+
+- Tela `#/estudos/foco`, com atalho em Estudos (largura toda, acima de Fontes e Mapas). Abas **Pomodoro · Cronômetro** (trocar só com a sessão parada).
+- **No que vou focar**: horários de hoje do cronograma, tópicos "Estudando", tópicos "A estudar" dos ciclos e "Estudo livre". Dá para trocar no meio da sessão.
+- **Parar · Pausa/Retomar**; o registro da sessão mostra iniciou, pausou, retomou e as trocas de fase do Pomodoro, com horário.
+- A sessão em andamento fica só no aparelho (`localStorage`, `cp-foco-run`) e é calculada pelos horários: continua com o app fechado ou recarregado. As trocas de fase avisam (aviso na tela e vibração).
+- **Relógio flutuante** (`FocusPill`, montado no app todo): arrasta para qualquer canto (posição guardada) e, tocado, volta ao Foco.
+- Ao parar: guarda só o tempo de foco em `study.focus` (menos de 1 min é descartado); "A estudar" vira "Estudando". Conta em "Hoje em Estudos", no Histórico (⋮, com apagar), na Revisão (Tempo de foco) e na Jornada (+3 INT por dia com 10 min ou mais).
+- Tempos no ⋮ (padrão 25 · 5 · 15, a cada 4), em `study.focusPrefs`. Regras em `src/foco.ts`, testes em `src/foco.test.ts`.
+
 ## Fica para depois (já anotado na Central: M11 a M15)
 - Editor gráfico de mapas (arrastar e ligar ideias). → **M15**
 - Anexar PDF ou imagem dentro do app (hoje, só o link). → **M14**

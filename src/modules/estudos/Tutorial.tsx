@@ -35,6 +35,18 @@ export const STUDY_STEPS: GuideStep[] = [
     go: 'ciclos',
   },
   {
+    icon: 'timer',
+    title: 'Estude com foco',
+    text: [
+      'Em **Foco**, escolha o tópico e toque em **Começar**: **Pomodoro** (25 min de foco e 5 de pausa; a cada 4, uma pausa longa) ou **Cronômetro**, livre.',
+      '**Pausa** e **Parar** ficam embaixo do relógio. Ao parar, a sessão fica guardada com o registro de quando começou, pausou e retomou.',
+      'Fora da tela, o relógio continua num botão flutuante: arraste para qualquer canto e toque para voltar. O tempo conta no tópico, na Revisão e dá Inteligência na Jornada.',
+      'Os tempos do Pomodoro e o histórico ficam no **⋮**.',
+    ],
+    to: 'Abrir o Foco',
+    go: 'estudos/foco',
+  },
+  {
     icon: 'notebook',
     title: 'Anote num notebook',
     text: [
@@ -78,7 +90,7 @@ export function TutorialCard() {
     <GuideCard
       id="estudos"
       label="Estudos"
-      summary="Seis passos rápidos: Biblioteca, ciclo, tópicos, notebook, fontes e mapas, e cursos prontos."
+      summary="Sete passos rápidos: Biblioteca, ciclo, tópicos, foco, notebook, fontes e mapas, e cursos prontos."
       steps={STUDY_STEPS}
       off={study.tutorialOff}
       onArchive={() => set((s) => ({ ...s, tutorialOff: true }))}

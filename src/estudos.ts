@@ -5,6 +5,7 @@
  * - Recomendações ("estude X antes") são só avisos.
  */
 import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyStatus } from './types.ts';
+import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } from './foco.ts';
 import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './estudosCatalogo.ts';
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
 import { normalizeCollections } from './colecoes.ts';
@@ -28,7 +29,7 @@ export const STATUS_LABEL: Record<StudyStatus, string> = { afazer: 'A estudar', 
 export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'andando' : s === 'andando' ? 'feito' : 'afazer');
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], schedule: emptySchedule() };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs() };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -446,6 +447,8 @@ export function normalizeStudy(raw: unknown): StudyData {
     tutorialOff: r.tutorialOff === true,
     collections: normalizeCollections(r.collections),
     schedule: normalizeSchedule(r.schedule),
+    focus: normalizeFocus(r.focus),
+    focusPrefs: normalizeFocusPrefs(r.focusPrefs),
   };
 }
 
@@ -469,7 +472,7 @@ export function studyWeek(study: StudyData, start: string, last: string) {
     for (const l of nb.log) if (inWeek(l.at)) noteDays.add(l.at.slice(0, 10));
   }
   const cycles = activeCycles(study).map((c) => ({ id: c.id, name: c.name, ...cycleCounts(c) }));
-  return { topicsDone, noteDays: noteDays.size, cycles };
+  return { topicsDone, noteDays: noteDays.size, cycles, focusMinutes: focusMinutes(study.focus, start, last) };
 }
 
 /**
