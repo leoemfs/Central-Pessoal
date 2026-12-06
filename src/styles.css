@@ -2243,15 +2243,14 @@ button.row {
 .ck { min-height: 40vh; }
 .color-row {
   display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding: 6px 4px 14px;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 2px 8px;
 }
 .color-dot {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 2px solid var(--border-strong);
   background: var(--nc-bg);
@@ -2260,8 +2259,10 @@ button.row {
   place-items: center;
   padding: 0;
 }
+.color-dot svg { width: 16px; height: 16px; }
 .color-dot.none { background: var(--surface); color: var(--muted); }
-.color-dot.on { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.color-dot.on { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.note-item[class*='nc-'] { background: var(--nc-bg); margin-bottom: 6px; }
 .entry[class*='nc-'] { background: var(--nc-bg); border-color: var(--nc-bg); }
 
 /* ---------- Início ---------- */
