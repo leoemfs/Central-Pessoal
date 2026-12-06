@@ -52,7 +52,7 @@ S.append(('baus','Baús',3,[('Fechado e aberto',[(k,d,rb[k.split()[0]],'') for k
 # 8 Barra
 bar=['Jornada','Campanha','Arsenal','Baús','Ficha','Pet','Casa','Codex','Mini games','Loja']
 bj=J('barra/barra.json')
-S.append(('barra','Barra da Jornada',3,[('Botões (recortados da imagem da barra do Leonardo)',[(n,bj.get(n),'','') for n in bar])]))
+S.append(('barra','Barra da Jornada',3,[('Botões (recortados da imagem da barra do Leonardo)',[(n,bj.get(n),'','') for n in bar]),('Carinha do pet (muda conforme o pet escolhido)',[('Gatinho',J('gatinho-carinha.json'),'',''),('Raposa',bj['Pet'],'',''),('Cãozinho',J('barra/cao_carinha.json'),'','')]+[(n,None,'','depois') for n in ('Lobo','Coelho','Coruja','Tartaruga','Sapinho','Beija-flor','Esquilo','Dragãozinho','Golem','Fênix','Grifo','Cavalinho','Unicórnio')])]))
 # 9 Ícones pequenos
 ic=['Moeda de ouro','Ficha','Cristal','Chama','Estrela','Coração','Bandeira (mapa)','Pote de moedas','Medalha de título','Troféu','Bigorna','Martelo']
 S.append(('icones','Ícones pequenos',3,[('Recompensas e marcas',[(n,None,'','') for n in ic])]))
