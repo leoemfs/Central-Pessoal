@@ -87,7 +87,7 @@ const SECTION_MODULE: Record<string, string> = {
   financas: 'financas', orcamento: 'financas', relatorios: 'financas',
   diario: 'diario', humor: 'diario', revisao: 'diario',
   agenda: 'agenda', proximos: 'agenda',
-  nucleo: 'nucleo', progresso: 'nucleo', historico: 'nucleo',
+  nucleo: 'nucleo', progresso: 'nucleo', historico: 'nucleo', rotinas: 'nucleo',
   listas: 'listas', compras: 'listas', precos: 'listas',
   estudos: 'estudos', ciclos: 'estudos', roadmaps: 'estudos',
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',

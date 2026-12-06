@@ -4,9 +4,9 @@ import { GuideCard, GuideSheet, type GuideStep } from './Guia';
 export const NUCLEO_STEPS: GuideStep[] = [
   {
     icon: 'sprout',
-    title: 'As quatro abas',
+    title: 'As três abas',
     text: [
-      '**Rituais** (rotinas fixas), **Hábitos** (a construir ou abandonar), **Mente** e **Corpo**.',
+      '**Hábitos** (rituais, a construir ou abandonar), **Mente** e **Corpo**.',
       'Deslize para o lado ou toque na aba para trocar.',
     ],
   },
@@ -42,21 +42,22 @@ export const NUCLEO_STEPS: GuideStep[] = [
     icon: 'bars',
     title: 'Progresso',
     text: [
-      'Na barra de baixo, à esquerda da casa do Núcleo.',
-      'Mostra constância, sequências e os atributos que você está treinando.',
+      'Na barra de baixo, à direita da casa do Núcleo.',
+      'Mostra constância, sequências, os atributos e o histórico das práticas (meditações, treinos, km).',
     ],
     to: 'Abrir o Progresso',
     go: 'progresso',
   },
   {
     icon: 'clock',
-    title: 'Práticas',
+    title: 'Rotinas',
     text: [
-      'Na barra de baixo, à direita da casa do Núcleo.',
-      'O histórico de meditações, respirações e treinos, por semana.',
+      'Na barra de baixo, à esquerda da casa do Núcleo.',
+      '**Modelos de dia** (estudos, relaxar…) com **blocos de horário**; na aba **Semana**, o modelo de cada dia. Dá para **trocar o de hoje** ou **pular hoje** sem adiar nada.',
+      'O cartão da rotina na casa do Núcleo começa oculto: ligue em ⋮ › Personalizar cartões.',
     ],
-    to: 'Abrir as Práticas',
-    go: 'historico',
+    to: 'Abrir as Rotinas',
+    go: 'rotinas',
   },
 ];
 
@@ -66,5 +67,5 @@ export function NucleoGuideSheet({ onClose }: { onClose: () => void }) {
 
 /** Cartão da 1ª vez no Núcleo (arquivado em `settings.guidesOff`). */
 export function NucleoGuideCard() {
-  return <GuideCard id="nucleo" label="Núcleo" summary="Seis passos rápidos: abas, botão +, marcar o dia, Mente e Corpo, Progresso e Práticas." steps={NUCLEO_STEPS} />;
+  return <GuideCard id="nucleo" label="Núcleo" summary="Seis passos rápidos: abas, botão +, marcar o dia, Mente e Corpo, Progresso e Rotinas." steps={NUCLEO_STEPS} />;
 }

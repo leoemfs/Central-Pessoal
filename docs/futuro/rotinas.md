@@ -1,6 +1,6 @@
 # Rotinas: o dia montado em blocos (M54)
 
-> Situação: **ideia especificada (06/12)**, aguardando a aprovação. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
+> Situação: **aprovado (06/12); M54.1 pronto (v0.169.0)**. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
 > **Afeta:** Núcleo (Rituais viram Rotinas; hábitos e práticas ligados), Início (cartão "Agora"), Estudos (cronograma M48), Listas (Filmes e séries M34, Cozinha), Saúde (sono, água), Agenda (blocos aparecem no dia), Jornada (missões e XP), Revisão semanal, backup.
 
 ## O problema (palavras do Leonardo)
@@ -107,8 +107,13 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | Parte | O que entra | Tam. |
 |---|---|---|
 | M54.0 | Prévia visual: modelos de dia, linha do dia, cartão "Agora" e a escolha da noite | M |
-| M54.1 | Barra do Núcleo (Rotinas · Núcleo · Progresso), Progresso com Práticas, casa com cartão da rotina e abas Hábitos · Mente · Corpo; modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
+| M54.1 ✅ v0.169.0 | Barra do Núcleo (Rotinas · Núcleo · Progresso), Progresso com Práticas, casa com cartão da rotina e abas Hábitos · Mente · Corpo; modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
 | M54.2 | Cartão "Agora" no Início, Começar abre a ferramenta, marcar feito/pulei, linha do dia | M |
 | M54.3 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
 | M54.5 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
+
+## M54.1 feito (v0.169.0)
+- Dados em `rotinas` (`src/rotinas.ts`, testes em `src/rotinas.test.ts`): modelos (`blocks`, `hideHabits`, `base` = "Todos os dias"), `week` (0 = domingo), `overrides` (trocar só um dia) e `skipped` (pular hoje).
+- Primeira vez (no `normalize`): Dia de estudos (seg e qua) e Dia livre; rituais com horário viram blocos de 15 min do "Todos os dias", ligados ao hábito (o hábito continua igual).
+- Ainda **não** tem: botões Começar/feito/pulei nos blocos, cartão no Início (M54.2), escolha da noite (M54.3), empurrar tudo, blocos flexíveis, começo leve e blocos de fora (M54.5).

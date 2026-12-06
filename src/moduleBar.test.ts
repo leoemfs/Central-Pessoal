@@ -50,7 +50,7 @@ test('item ativo e texto do topo', () => {
   assert.equal(activeIndex(ag, 'proximos'), 2);
   const nu = barFor('progresso')!;
   assert.equal(nu.id, 'nucleo');
-  assert.deepEqual(crumb(nu, activeIndex(nu, 'historico')), { module: 'Núcleo', page: 'Práticas' });
+  assert.deepEqual(crumb(nu, activeIndex(nu, 'rotinas')), { module: 'Núcleo', page: 'Rotinas' });
   const li = barFor('precos')!;
   assert.equal(li.id, 'listas');
   assert.equal(activeIndex(li, 'compras'), 0);
@@ -82,8 +82,8 @@ test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
 });
 
 test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
-  assert.equal(MODULE_BARS.find((b) => b.id === 'saude')!.items[0].label, 'Rotina');
-  assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Práticas');
+  assert.equal(MODULE_BARS.find((b) => b.id === 'saude')!.items[0].label, 'Hoje');
+  assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Progresso');
   assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
   assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));
 });

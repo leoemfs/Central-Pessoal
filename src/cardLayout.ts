@@ -10,6 +10,8 @@ export interface CardInfo {
   id: string;
   label: string;
   lock?: CardLock;
+  /** M54: começa oculto (só aparece depois de ligar em Personalizar cartões). */
+  off?: boolean;
 }
 
 export interface CardLayout {
@@ -31,6 +33,8 @@ export function arrange<T extends CardInfo>(cards: T[], layout: CardLayout | und
   };
   const sorted = [...rest].sort((a, b) => pos(a) - pos(b) || rest.indexOf(a) - rest.indexOf(b));
   const hiddenIds = new Set((layout?.hidden ?? []).filter((id) => rest.some((c) => c.id === id && !c.lock)));
+  // Cartão que começa oculto: some até entrar na ordem salva (ao ser ligado).
+  for (const c of rest) if (c.off && !c.lock && !order.includes(c.id)) hiddenIds.add(c.id);
   return { shown: [...top, ...sorted.filter((c) => !hiddenIds.has(c.id))], hidden: sorted.filter((c) => hiddenIds.has(c.id)), order: sorted };
 }
 

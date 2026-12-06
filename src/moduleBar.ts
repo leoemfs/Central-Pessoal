@@ -72,11 +72,12 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'nucleo',
     name: 'Núcleo',
-    sections: ['nucleo', 'progresso', 'historico'],
+    // M54.1: Rotinas · Núcleo · Progresso (Progresso junta Progresso e Práticas; #/historico abre o Progresso).
+    sections: ['nucleo', 'progresso', 'rotinas'],
     items: [
-      { id: 'progresso', label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
+      { id: 'rotinas', label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
       { id: 'nucleo', label: 'Núcleo', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
-      { id: 'historico', label: 'Práticas', icon: 'clock', to: 'historico', section: 'historico' },
+      { id: 'progresso', label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
     ],
     extra: { id: 'mente', label: 'Mente', icon: 'spark', to: 'nucleo/mente' },
   },
@@ -139,7 +140,7 @@ export const MODULE_BARS: ModuleBar[] = [
     name: 'Saúde',
     sections: ['saude', 'saudehoje', 'saudehist'],
     items: [
-      { id: 'saudehoje', label: 'Rotina', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
+      { id: 'saudehoje', label: 'Hoje', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
       { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
       { id: 'saudehist', label: 'Histórico', icon: 'clock', to: 'saudehist', section: 'saudehist' },
     ],
