@@ -15593,3 +15593,270 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
     --tabbar-h: 96px;
   }
 }
+
+/* M54.1: linha do dia das Rotinas */
+.routine-block {
+  border-left: 4px solid var(--border);
+  padding-left: 10px;
+}
+.routine-block.now {
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+.routine-block.past {
+  opacity: 0.55;
+}
+.routine-time {
+  display: flex;
+  flex-direction: column;
+  min-width: 46px;
+  font-weight: 600;
+}
+
+/* M54.2: cartão especial da rotina no Início e linha do dia */
+.routine-hero {
+  border-left: 4px solid var(--block);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--block) 16%, transparent), transparent 70%);
+}
+.routine-hero .card-head h2 {
+  color: var(--block);
+}
+.routine-hero-time {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.routine-hero-name {
+  margin: 2px 0 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.routine-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--block) 18%, transparent);
+  overflow: hidden;
+}
+.routine-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--block);
+  transition: width 0.4s ease;
+}
+.routine-next {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+.routine-next .dot {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.routine-open {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.routine-now-tag {
+  display: block;
+  margin-top: 4px;
+}
+.routine-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+.routine-check.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #000;
+}
+.routine-block.is-feito .row-title {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.routine-block.is-pulei {
+  opacity: 0.55;
+}
+/* Ajustes do M54: começo leve (blocos opcionais mais apagados, borda pontilhada) */
+.routine-block.optional:not(.is-feito):not(.now) {
+  border-left-style: dotted;
+}
+.routine-block.optional:not(.is-feito) .row-title {
+  color: var(--muted);
+}
+
+/* M54.3: escolha da noite e resumo do dia */
+.routine-nights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.routine-night {
+  display: flex;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--block) 45%, var(--border));
+  background: color-mix(in srgb, var(--block) 12%, transparent);
+  cursor: pointer;
+}
+.routine-night .row-title {
+  font-weight: 700;
+}
+.routine-night-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+}
+.routine-night-row.pending {
+  border-color: #a78bfa;
+  background: color-mix(in srgb, #a78bfa 10%, transparent);
+}
+.routine-night-row > svg {
+  color: #a78bfa;
+  flex: none;
+}
+.routine-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 10px;
+  --block: var(--green, #22c55e);
+}
+.routine-hero .routine-summary {
+  --block: inherit;
+  margin: 0;
+}
+
+/* M16 (ajuste): estudo livre em destaque e trilhas recolhíveis em "No que vou focar" */
+.fo-free {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--green-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+  text-align: left;
+}
+.fo-free > .icon {
+  flex: none;
+  color: var(--accent-text);
+}
+.fo-free.on {
+  border-color: var(--accent);
+}
+.fo-fold {
+  border-top: 1px solid var(--border);
+}
+.fo-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+}
+.fo-fold-head > .icon:first-child {
+  flex: none;
+  color: var(--accent-text);
+}
+.fo-fold .list {
+  padding-left: 30px;
+}
+
+/* M54.5: blocos de fora (Agenda, Saúde, Carreira) e aviso de conflito */
+.routine-ext {
+  border: 1px dashed var(--border);
+  border-left: 4px solid var(--muted);
+  border-radius: 10px;
+  margin: 4px 0;
+}
+.routine-src {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.routine-warn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #f59e0b 50%, var(--border));
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+}
+.routine-warn > svg {
+  flex: none;
+  color: #f59e0b;
+}
+.routine-warn .row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+.routine-warn .btn {
+  flex: none;
+}
+
+/* Ajustes do M54: blocos "quando der" */
+.routine-sub {
+  margin: 14px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted, #9ca3af);
+}
+.routine-flex {
+  border-left-style: dotted;
+}
+
+/* M54 (aprender com o uso): sugestão de horário no cartão Rotinas da Revisão. */
+.routine-tip {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 4px solid var(--accent, #22c55e);
+  background: rgba(255, 255, 255, 0.04);
+}
+.routine-tip-text {
+  margin: 2px 0 4px;
+  font-weight: 600;
+}
+.routine-tip .btn-row {
+  margin-top: 8px;
+}

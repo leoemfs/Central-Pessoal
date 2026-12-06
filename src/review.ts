@@ -7,6 +7,7 @@ import { attributeTotals, isScheduled } from './habits.ts';
 import { addDays, fromISO, sum, toISO, todayISO } from './utils.ts';
 import { weekPractice } from './practices.ts';
 import { voucherBalance } from './vouchers.ts';
+import { routineTips, routineWeek, type RoutineTip, type RoutineWeek } from './rotinas.ts';
 
 /** Segunda-feira da semana de `day`. */
 export function weekStart(day: string): string {
@@ -51,6 +52,9 @@ export interface WeekReview {
   care: { mindMinutes: number; workouts: number; moves: number; total: number };
   saved: { deposited: number; withdrawn: number; boxes: { name: string; amount: number }[] };
   vouchers: { name: string; spent: number; balance: number }[];
+  /** M54.3: blocos da rotina na semana (feitos, o que nunca pula e o mais pulado). */
+  routines: RoutineWeek;
+  routineTips: RoutineTip[];
 }
 
 const inRange = (d: string | null | undefined, a: string, b: string) => !!d && d >= a && d <= b;
@@ -112,6 +116,9 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
     vouchers: d.vouchers
       .map((v) => ({ name: v.name, spent: sum(d.expenses.filter((e) => e.voucherId === v.id && inRange(e.paidAt ?? e.dueDate, start, end)).map((e) => e.amount)), balance: voucherBalance(d, v, last) }))
       .filter((v) => v.spent > 0),
+    routines: routineWeek(d.rotinas, start, last, today),
+    /** Aprender com o uso (M54): blocos pulados várias vezes no mesmo horário, com um novo horário sugerido. */
+    routineTips: routineTips(d.rotinas, start, last, today),
   };
 }
 

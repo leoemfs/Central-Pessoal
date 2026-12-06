@@ -29,7 +29,8 @@ import { isHidden, moduleOf } from './setup';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
 import { Orcamento, Relatorios } from './modules/financas/Orcamento';
 import { ComprasPage, Listas, PrecosPage } from './modules/Listas';
-import { HistoricoPage, ProgressoPage } from './modules/Progresso';
+import { ProgressoPage } from './modules/Progresso';
+import { RotinasPage } from './modules/Rotinas';
 import { ProximosPage } from './modules/Proximos';
 import { TarefasPage } from './modules/Tarefas';
 import { HumorPage } from './modules/Humor';
@@ -38,7 +39,7 @@ import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
-import { SaudeHistorico, SaudeHoje, SaudePage } from './modules/Saude';
+import { SaudeDia, SaudeHistorico, SaudeHoje, SaudePage } from './modules/Saude';
 import { ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
 import { useCardEditor } from './Cards';
 import { barDrag, openMenu, PullToMais } from './BarPull';
@@ -87,7 +88,7 @@ export const SECTIONS: Section[] = [
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage },
   { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage },
-  { path: 'historico', label: 'Práticas', icon: 'clock', view: HistoricoPage },
+  { path: 'rotinas', label: 'Rotinas', icon: 'clock', view: RotinasPage, fab: 'rotinas/novo' },
   { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
   { path: 'proximos', label: 'Próximos', icon: 'list', view: ProximosPage },
   { path: 'humor', label: 'Humor', icon: 'smile', view: HumorPage },
@@ -102,8 +103,10 @@ export const SECTIONS: Section[] = [
   { path: 'concluidos', label: 'Concluídos', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
   // Saúde: o + cria (sono ou plano de dieta); água e refeições marcam com um toque nos cartões.
   { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
-  { path: 'saudehoje', label: 'Rotina', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
-  { path: 'saudehist', label: 'Histórico', icon: 'clock', view: SaudeHistorico, fab: 'saudehist/menu' },
+  { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
+  { path: 'saudedia', label: 'Dia', icon: 'drop', view: SaudeDia, fab: 'saudedia/menu' },
+  // Endereço antigo: o Histórico entrou no fim do Hoje.
+  { path: 'saudehist', label: 'Histórico', icon: 'clock', view: SaudeHistorico },
 ];
 
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
@@ -349,6 +352,7 @@ export function App() {
   // E2: a tela Mais saiu. O endereço antigo #/mais abre o Início com a gaveta do menu aberta.
   useEffect(() => {
     if (route.path === 'metas') return goReplace('objetivos/area-carreira'); // E5: Carreira › Metas mora em Objetivos
+    if (route.path === 'historico') return goReplace('progresso'); // M54.1: Práticas agora mora no Progresso
     if (route.path !== 'mais') return;
     goReplace('inicio');
     window.setTimeout(openMenu, 60);

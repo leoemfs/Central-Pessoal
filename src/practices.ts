@@ -6,6 +6,7 @@ import type { AppData, Habit, PracticeSession, PracticeType, Profile } from './t
 import { isArchived, isPaused, isQuantity } from './habits.ts';
 import { addDays, todayISO, uid } from './utils.ts';
 import { weekStart } from './review.ts';
+import { markPracticeBlocks } from './rotinas.ts';
 
 export interface Guided { title: string; minutes: number; steps: string[] }
 export const GUIDED: Record<string, Guided> = {
@@ -99,7 +100,7 @@ export function recordSession(s: NewSession, day: string = todayISO()) {
       km: s.km ?? null, sets: s.sets ?? null, volume: s.volume ?? null, feel: null, createdAt: new Date().toISOString(),
     };
     const next: AppData = { ...d, sessions: [...d.sessions, session].slice(-2000), lastLoads: s.loads ? { ...d.lastLoads, ...s.loads } : d.lastLoads };
-    return markLinked(s.type, s.sub, day)(next);
+    return markPracticeBlocks(s.type, s.sub, day)(markLinked(s.type, s.sub, day)(next));
   };
 }
 

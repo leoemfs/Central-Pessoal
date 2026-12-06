@@ -18,6 +18,7 @@ import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
 import { SuggestionCard } from './Voce';
+import { RoutineNowCard } from './Rotinas';
 
 export const HABIT_COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#ec4899', '#eab308', '#06b6d4'];
 const KIND_ICON: Record<HabitKind, IconName> = { ritual: 'repeat', construir: 'flag', abandonar: 'x' };
@@ -125,7 +126,7 @@ function QuantityAdjust({ h, day }: { h: Habit; day: string }) {
   );
 }
 
-type Tab = 'rituais' | 'habitos' | 'mente' | 'corpo';
+type Tab = 'habitos' | 'mente' | 'corpo';
 
 /** Botão "Iniciar" de um hábito ligado a uma prática. */
 export function StartButton({ h, onStart }: { h: Habit; onStart: (link: string) => void }) {
@@ -140,7 +141,7 @@ export function StartButton({ h, onStart }: { h: Habit; onStart: (link: string) 
 export function Habitos({ route }: ViewProps) {
   const { data, update } = useStore();
   const today = todayISO();
-  const [tab, setTab] = useState<Tab>('rituais');
+  const [tab, setTab] = useState<Tab>('habitos');
   const [form, setForm] = useState<{ kind: HabitKind; habit?: Habit } | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [practice, setPractice] = useState<Practice | null>(null);
@@ -154,8 +155,8 @@ export function Habitos({ route }: ViewProps) {
   ]);
 
   useSubAction(route, 'nucleo', {
-    rituais: () => setTab('rituais'),
-    novo: () => setForm({ kind: tab === 'rituais' ? 'ritual' : 'construir' }),
+    rituais: () => setTab('habitos'),
+    novo: () => setForm({ kind: 'construir' }),
     mente: () => setTab('mente'),
     corpo: () => setTab('corpo'),
   });
@@ -189,6 +190,7 @@ export function Habitos({ route }: ViewProps) {
   const notToday = rituals.filter((h) => !isScheduled(h, today));
   const doneToday = day.rituals.filter((h) => h.checks.includes(today)).length;
   const atRisk = [...day.rituals, ...day.building].filter((h) => atRiskToday(h, today));
+  const hasRituals = rituals.length > 0;
 
   return (
     <>
@@ -201,7 +203,6 @@ export function Habitos({ route }: ViewProps) {
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'rituais', label: 'Rituais' },
               { value: 'habitos', label: 'Hábitos' },
               { value: 'mente', label: 'Mente' },
               { value: 'corpo', label: 'Corpo' },
@@ -215,21 +216,18 @@ export function Habitos({ route }: ViewProps) {
         <MindTab open={setPractice} gratRef={gratRef} />
       ) : tab === 'corpo' ? (
         <BodyTab open={setPractice} />
-      ) : tab === 'rituais' ? (
-        rituals.length === 0 && !data.habits.some((h) => h.kind === 'ritual') ? (
-          <section className="card">
-            <Empty>Rituais são as rotinas que já fazem parte do seu dia — usar fio dental, dormir às 23h. Toque em + para criar o primeiro.</Empty>
-          </section>
-        ) : (
-          <>
+      ) : (
+        <>
+            {/* M54.1: a aba Rituais saiu; os rituais ficam aqui (os com horário também viraram blocos das Rotinas). */}
             <CardScreen
               screen="nucleo"
               cards={[
-                { id: 'hoje', label: 'Hoje', lock: 'top', node: (
+                { id: 'rotina', label: 'Rotina de hoje', off: true, node: <RoutineNowCard /> },
+                { id: 'hoje', label: 'Rituais de hoje', node: hasRituals && (
             <section className="card raised">
               <div className="toggle-row">
                 <div>
-                  <strong>Hoje</strong>
+                  <strong>Rituais de hoje</strong>
                   <span className="muted small">{day.rituals.length ? `${doneToday} de ${day.rituals.length} rituais feitos` : 'Nenhum ritual programado para hoje'}</span>
                 </div>
                 {day.rituals.length > 0 && <Pill tone={doneToday === day.rituals.length ? 'green' : 'gray'}>{Math.round((doneToday / day.rituals.length) * 100)}%</Pill>}
@@ -300,13 +298,8 @@ export function Habitos({ route }: ViewProps) {
                 </ul>
               </section>
             ) },
-                { id: 'guardados', label: 'Pausados e arquivados', node: <KeptHabits kinds={['ritual']} onOpen={setDetailId} /> },
               ]}
             />
-          </>
-        )
-      ) : (
-        <>
           {habitSugs.length > 0 && (
             <section className="card">
               <div className="card-head">
@@ -357,7 +350,7 @@ export function Habitos({ route }: ViewProps) {
               ))}
             </div>
           )}
-          <KeptHabits kinds={['construir', 'abandonar']} onOpen={setDetailId} />
+          <KeptHabits kinds={['ritual', 'construir', 'abandonar']} onOpen={setDetailId} />
         </>
       )}
 

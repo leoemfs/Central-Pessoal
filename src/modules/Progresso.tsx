@@ -3,10 +3,11 @@ import { activeHabits, ATTRIBUTES, attributeTotals, bestClean, cleanDays, consis
 import type { Habit, HabitKind, PracticeSession, PracticeType } from '../types';
 import { addDays, formatDMY, todayISO } from '../utils';
 import { Empty, Icon, PageHeader, Pill, Progress, type IconName } from '../ui';
+import { lightOn, routineWeek } from '../rotinas';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
-/** Núcleo › Progresso (barra de baixo): como os rituais e hábitos estão indo. */
+/** Núcleo › Progresso (barra de baixo): rituais, hábitos e, desde o M54.1, as práticas feitas (antes "Práticas"). */
 export function ProgressoPage() {
   const { data } = useStore();
   const today = todayISO();
@@ -27,6 +28,8 @@ export function ProgressoPage() {
         <section className="card">
           <Empty>Crie um ritual ou hábito no Núcleo. O progresso deles aparece aqui: constância, sequências e os atributos que você está treinando.</Empty>
         </section>
+        <RoutinesProgress />
+        <PracticesHistory />
       </>
     );
   }
@@ -46,6 +49,8 @@ export function ProgressoPage() {
           </div>
         </div>
       </section>
+
+      <RoutinesProgress />
 
       {groups.map((kind) => {
         const list = habits.filter((h) => h.kind === kind);
@@ -90,7 +95,83 @@ export function ProgressoPage() {
           </ul>
         )}
       </section>
+      <PracticesHistory />
     </>
+  );
+}
+
+const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/** Ajustes do M54: Rotinas no Progresso. Blocos feitos nas últimas 4 semanas (de 7 em 7 dias), o que nunca pula e o mais pulado. */
+function RoutinesProgress() {
+  const { data } = useStore();
+  const r = data.rotinas;
+  const today = todayISO();
+  if (!r.models.some((m) => m.blocks.length || m.nights.some((n) => n.blocks.length))) return null;
+  // Só desde que as Rotinas começaram (começo leve ou a 1ª marca): dia antes disso não vira "0 de Y".
+  const from = [r.light.since, ...Object.keys(r.marks)].filter(Boolean).sort()[0] ?? today;
+  const clamp = (d: string) => (d < from ? from : d);
+  const weeks = [0, 1, 2, 3]
+    .map((i) => {
+      const last = addDays(today, -7 * i);
+      const start = clamp(addDays(last, -6));
+      return { start, last, w: routineWeek(r, start, last, today) };
+    })
+    .filter((x) => x.last >= from);
+  const all = routineWeek(r, clamp(addDays(today, -27)), today, today);
+  return (
+    <section className="card" aria-label="Rotinas">
+      <div className="card-head">
+        <h2>Rotinas (4 semanas)</h2>
+        <a className="link" href="#/rotinas">
+          Abrir
+        </a>
+      </div>
+      {all.total === 0 ? (
+        <p className="muted small">Marque feito nos blocos em Rotinas › Hoje. Os blocos feitos de cada semana aparecem aqui (a conta começa quando as Rotinas começaram).</p>
+      ) : (
+        <>
+          <div className="toggle-row">
+            <span>Blocos feitos</span>
+            <strong className="tabular">
+              {all.done} de {all.total}
+            </strong>
+          </div>
+          <ul className="list">
+            {weeks.map(({ start, last, w }, i) => (
+              <li key={start} className="row">
+                <div className="row-body">
+                  <span className="row-meta">{i === 0 ? 'Últimos 7 dias' : `${dm(start)} a ${dm(last)}`}</span>
+                  <Progress pct={w.total ? (w.done / w.total) * 100 : 0} />
+                </div>
+                <span className="muted small tabular">{w.total ? `${w.done} de ${w.total}` : '—'}</span>
+              </li>
+            ))}
+            {all.never.length > 0 && (
+              <li className="row">
+                <div className="row-body">
+                  <span className="row-meta">Nunca pula</span>
+                  <span className="row-title">{all.never.map((x) => x.name).join(' · ')}</span>
+                </div>
+                <Pill tone="green">Funciona</Pill>
+              </li>
+            )}
+            {all.mostSkipped && (
+              <li className="row">
+                <div className="row-body">
+                  <span className="row-meta">Mais pulado</span>
+                  <span className="row-title">{all.mostSkipped.name}</span>
+                </div>
+                <span className="muted small tabular">
+                  {all.mostSkipped.skipped} de {all.mostSkipped.total}
+                </span>
+              </li>
+            )}
+          </ul>
+        </>
+      )}
+      {lightOn(r, today) && r.light.anchors.length > 0 && <p className="muted small">Começo leve: só as âncoras contam; os opcionais entram quando feitos.</p>}
+    </section>
   );
 }
 
@@ -140,8 +221,8 @@ function sessionMeta(s: PracticeSession): string {
   return bits.join(' · ');
 }
 
-/** Núcleo › Práticas (barra de baixo): meditações, respirações, alongamentos, treinos e caminhadas feitos. */
-export function HistoricoPage() {
+/** Práticas feitas (meditações, respirações, alongamentos, treinos e caminhadas), no fim do Progresso. */
+function PracticesHistory() {
   const { data } = useStore();
   const month = todayISO().slice(0, 7);
   const sessions = [...data.sessions].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
@@ -153,7 +234,9 @@ export function HistoricoPage() {
   for (const s of sessions.slice(0, 80)) days.set(s.date, [...(days.get(s.date) ?? []), s]);
   return (
     <>
-      <PageHeader title="Práticas" />
+      <div className="section-head">
+        <h2 className="section-title">Práticas</h2>
+      </div>
       <section className="card">
         <div className="summary">
           <div className="summary-box">

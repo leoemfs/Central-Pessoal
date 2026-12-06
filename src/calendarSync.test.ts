@@ -91,3 +91,26 @@ test('C19: conta paga sem acesso ao Google pede um toque para tirar o aviso', ()
   assert.equal(billNeedsTap({ ...g, bills: false }, true, false), false, 'contas desligadas no Google Agenda');
   assert.equal(billNeedsTap({ ...g, on: false }, true, false), false);
 });
+
+test('M54.4: bloco da rotina com 🔔 avisa na hora em que começa; sem sino, feito ou pulado não', async () => {
+  const { normalize } = await import('./data.ts');
+  const { markBlock, skipDay } = await import('./rotinas.ts');
+  const r = normalize({}).rotinas;
+  const withBell = { ...r, models: r.models.map((m) => ({ ...m, blocks: m.blocks.map((b) => (b.id === 'rot-e4' || b.id === 'rot-e1' ? { ...b, remind: true } : b)) })) };
+  let d: AppData = { ...base(), rotinas: withBell };
+  // Quarta (hoje): Alongamento já feito sai; Estudos avisa às 18:30.
+  d = markBlock(TODAY, withBell.models.find((m) => m.blocks.some((b) => b.id === 'rot-e1'))!.blocks.find((b) => b.id === 'rot-e1')!, 'feito')(d);
+  // Segunda que vem: dia pulado, nada.
+  d = skipDay('2026-11-16', true)(d);
+  const blocks = wantedEvents(d, TODAY).filter((e) => e.summary.startsWith('🕒'));
+  const today = blocks.filter((e) => e.start.startsWith(TODAY));
+  assert.deepEqual(today.map((e) => [e.summary, e.start, e.end, e.reminder]), [['🕒 Estudos, pesquisas, sem pressão', `${TODAY}T18:30:00`, `${TODAY}T20:00:00`, 0]]);
+  assert.equal(blocks.some((e) => e.start.startsWith('2026-11-16')), false);
+  // Seg e qua das 2 semanas: hoje (1) + 18 (2) + 23 (2) − 16 pulado = 5 avisos de bloco.
+  assert.equal(blocks.length, 5);
+  assert.match(blocks[0].id, /^[a-v0-9]+$/);
+  // Sem sino em nenhum: nenhum aviso de bloco.
+  assert.equal(wantedEvents({ ...base(), rotinas: r }, TODAY).some((e) => e.summary.startsWith('🕒')), false);
+  // O sino sobrevive ao backup.
+  assert.equal(normalize(JSON.parse(JSON.stringify(d))).rotinas.models.flatMap((m) => m.blocks).filter((b) => b.remind).length, 2);
+});

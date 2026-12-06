@@ -8,6 +8,7 @@ import { toggleTask } from '../actions';
 import { cleanDays, habitsOfDay, habitStreak } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { HabitCheck, qtyText, RiskPill } from './Habitos';
+import { RoutineHomeCard } from './Rotinas';
 import { monthBills, openBills, summarize } from '../finance';
 import { monthBalance } from '../incomes';
 import { addDays, formatDateTime, formatLongDate, formatMoney, formatMonth, greeting, monthKey, relativeDay, toISO, todayISO } from '../utils';
@@ -146,6 +147,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   const cards: CardDef[] = [
     { id: 'humor', label: 'Humor do dia', lock: 'top', node: (
       <MoodCard />
+    ) },
+    // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
+    { id: 'rotina', label: 'Rotina de agora', lock: 'top', node: (
+      <RoutineHomeCard />
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />

@@ -15,6 +15,7 @@ import { emptyStudy, normalizeStudy } from './estudos.ts';
 import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 import { emptyCareer, normalizeCareer } from './carreira.ts';
 import { emptyHealth, normalizeHealth } from './saude.ts';
+import { defaultRotinas, normalizeRotinas } from './rotinas.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
@@ -78,6 +79,7 @@ export function emptyData(): AppData {
     lastLoads: {},
     journey: defaultJourneyState(),
     health: emptyHealth(),
+    rotinas: defaultRotinas([]),
     workoutGoal: 3,
     exerciseVideos: {},
     deleted: {},
@@ -222,6 +224,7 @@ export function normalize(raw: unknown): AppData {
     career: normalizeCareer(r.career),
     journey: normalizeJourney(r.journey),
     health: normalizeHealth(r.health),
+    rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [] },
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},
@@ -229,6 +232,8 @@ export function normalize(raw: unknown): AppData {
     stamps: strMap(r.stamps),
     legacy: Object.keys(discarded).length ? { ...legacy, descartados: mergeDiscarded(legacy.descartados, discarded) } : legacy,
   };
+  // M54: rituais com horário viram blocos de "Todos os dias" na primeira vez (precisa dos hábitos já conferidos).
+  d = { ...d, rotinas: normalizeRotinas(r.rotinas, d.habits) };
   d = moveProfileGoals(linkMarketItems(seedCategories(d)));
   if (r.version !== 2 && Array.isArray(r.transactions)) d = migrateV1Transactions(d, r.transactions);
   return migrateLegacyIncomes(d);

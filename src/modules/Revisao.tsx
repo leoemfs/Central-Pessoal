@@ -9,11 +9,12 @@ import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
-import { CategoryBadge, Empty, Field, Icon, MonthNav, PageHeader, Pill, Progress, WeekNav } from '../ui';
+import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
 import { entryTitle } from './Diario';
+import { applyTip, dismissTip } from '../rotinas';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -163,6 +164,69 @@ export function Revisao() {
             </ul>
           )}
         </section>
+
+        {r.routines.total > 0 && (
+          <section className="card">
+            <div className="card-head">
+              <h2>Rotinas</h2>
+              <a className="link" href="#/rotinas">Abrir</a>
+            </div>
+            <div className="toggle-row">
+              <span>Blocos feitos</span>
+              <strong className="tabular">
+                {r.routines.done} de {r.routines.total}
+              </strong>
+            </div>
+            <Progress pct={(r.routines.done / r.routines.total) * 100} />
+            <ul className="list">
+              {r.routines.never.length > 0 && (
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-meta">Nunca pula</span>
+                    <span className="row-title">{r.routines.never.map((x) => x.name).join(', ')}</span>
+                  </div>
+                  <Pill tone="green">Funciona</Pill>
+                </li>
+              )}
+              {r.routines.mostSkipped && (
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-meta">Mais pulado</span>
+                    <span className="row-title">{r.routines.mostSkipped.name}</span>
+                  </div>
+                  <span className="muted small tabular">
+                    {r.routines.mostSkipped.skipped} de {r.routines.mostSkipped.total}
+                  </span>
+                </li>
+              )}
+            </ul>
+            {r.routineTips.map((t) => (
+              <div key={t.key} className="routine-tip" style={{ borderLeftColor: t.color }}>
+                <span className="row-meta">Sugestão</span>
+                <p className="routine-tip-text">{t.text}</p>
+                <p className="muted small">
+                  Fica {t.newStart} a {t.newEnd} no modelo, de hoje em diante.
+                </p>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => {
+                      update(applyTip(t, today));
+                      notify('Horário mudado', `${t.name} agora é ${t.newStart} a ${t.newEnd}.`);
+                    }}
+                  >
+                    Mudar para {t.newStart}
+                  </button>
+                  <button type="button" className="btn ghost" onClick={() => update(dismissTip(t.key))}>
+                    Agora não
+                  </button>
+                </div>
+              </div>
+            ))}
+            <p className="muted small">Sem culpa: tempo livre não entra na conta. Se um bloco vive sendo pulado, talvez o horário é que não serve.</p>
+          </section>
+        )}
 
         <section className="card">
           <div className="card-head">

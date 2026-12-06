@@ -104,26 +104,28 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: 
 interface TopicOption {
   topicId: string | null;
   label: string;
+  /** Grupo: 'hoje', 'agora' ou o id da trilha (roadmap) do ciclo. */
   group: string;
 }
 
-/** Do cronograma de hoje, Estudando agora, o resto dos ciclos e o estudo livre. */
+const FREE: TopicOption = { topicId: null, label: 'Estudo livre', group: 'livre' };
+
+/** Do cronograma de hoje, Estudando agora e o resto dos ciclos, por trilha. O estudo livre fica à parte, em cima. */
 function topicOptions(study: StudyData, lib: Library, today: string): TopicOption[] {
   const out: TopicOption[] = [];
   const seen = new Set<string>();
   const add = (topicId: string | null, label: string, group: string) => {
     const k = topicId ?? `livre:${label}`;
-    if (seen.has(k)) return;
+    if (seen.has(k) || k === 'livre:Estudo livre') return;
     seen.add(k);
     out.push({ topicId, label, group });
   };
   const name = (id: string) => lib.topic(id)?.name ?? 'Tópico';
   for (const s of study.schedule.slots.filter((x) => x.date === today && !x.done).sort((a, b) => a.time.localeCompare(b.time)))
-    add(s.topicId, s.topicId ? name(s.topicId) : s.title || 'Estudo livre', 'No cronograma de hoje');
+    add(s.topicId, s.topicId ? name(s.topicId) : s.title || 'Estudo livre', 'hoje');
   const cycles = study.cycles.filter((c) => !c.finishedAt);
-  for (const c of cycles) for (const t of c.topics) if (t.status === 'andando') add(t.id, name(t.id), 'Estudando agora');
-  for (const c of cycles) for (const t of c.topics) if (t.status === 'afazer') add(t.id, name(t.id), `Ciclo: ${c.name}`);
-  add(null, 'Estudo livre', 'Sem tópico');
+  for (const c of cycles) for (const t of c.topics) if (t.status === 'andando') add(t.id, name(t.id), 'agora');
+  for (const c of cycles) for (const t of c.topics) if (t.status === 'afazer') add(t.id, name(t.id), c.trackId || 'sem-trilha');
   return out;
 }
 
@@ -137,7 +139,7 @@ export function FocoPage() {
   const today = todayISO();
   const options = topicOptions(study, lib, today);
   const [mode, setMode] = useState<FocusMode>(run?.mode ?? 'pomo');
-  const [pick, setPick] = useState<TopicOption>(() => (run ? { topicId: run.topicId, label: run.label, group: '' } : options[0]));
+  const [pick, setPick] = useState<TopicOption>(() => (run ? { topicId: run.topicId, label: run.label, group: '' } : (options[0] ?? FREE)));
   const [sheet, setSheet] = useState<'topico' | 'tempos' | 'historico' | null>(null);
   const prefs = study.focusPrefs ?? defaultFocusPrefs();
   const activeMode = run?.mode ?? mode;
@@ -259,42 +261,94 @@ export function FocoPage() {
         )}
       </section>
 
-      {sheet === 'topico' && (
-        <Sheet title="No que vou focar" onClose={() => setSheet(null)}>
-          {groupBy(options).map(([g, list]) => (
-            <div key={g} className="fo-group">
-              <span className="muted small">{g}</span>
-              <ul className="list">
-                {list.map((o) => {
-                  const on = o.topicId === current.topicId && (o.topicId !== null || o.label === current.label);
-                  return (
-                    <li key={o.topicId ?? o.label}>
-                      <button type="button" className="row" onClick={() => choose(o)} aria-pressed={on}>
-                        <Icon name={o.topicId ? 'cap' : 'timer'} size={18} />
-                        <span className="row-body">
-                          <span className="row-title">{o.label}</span>
-                        </span>
-                        {on && <Icon name="check" size={18} />}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          {options.length === 1 && <p className="muted small">Monte um ciclo em Ciclos para escolher um tópico aqui.</p>}
-        </Sheet>
-      )}
+      {sheet === 'topico' && <TopicSheet options={options} current={current} lib={lib} onPick={choose} onClose={() => setSheet(null)} />}
       {sheet === 'tempos' && <PrefsSheet prefs={prefs} running={!!run} onClose={() => setSheet(null)} onSave={(p) => set((s) => ({ ...s, focusPrefs: p }))} />}
       {sheet === 'historico' && <HistorySheet sessions={study.focus} lib={lib} onClose={() => setSheet(null)} onDelete={(id) => set((s) => ({ ...s, focus: s.focus.filter((x) => x.id !== id) }))} />}
     </>
   );
 }
 
-function groupBy(list: TopicOption[]): [string, TopicOption[]][] {
-  const m = new Map<string, TopicOption[]>();
-  for (const o of list) m.set(o.group, [...(m.get(o.group) ?? []), o]);
-  return [...m];
+/** "No que vou focar": estudo livre em destaque no topo; depois hoje, Estudando agora e cada trilha (roadmap) recolhível. */
+function TopicSheet({ options, current, lib, onPick, onClose }: { options: TopicOption[]; current: { topicId: string | null; label: string }; lib: Library; onPick: (o: TopicOption) => void; onClose: () => void }) {
+  const isOn = (o: TopicOption) => o.topicId === current.topicId && (o.topicId !== null || o.label === current.label);
+  const groups = new Map<string, TopicOption[]>();
+  for (const o of options) groups.set(o.group, [...(groups.get(o.group) ?? []), o]);
+  const tracks = [...groups.keys()].filter((g) => g !== 'hoje' && g !== 'agora');
+  // Começa aberta só a trilha do tópico escolhido.
+  const [open, setOpen] = useState<Set<string>>(() => new Set(tracks.filter((g) => groups.get(g)!.some(isOn))));
+  const rows = (list: TopicOption[]) => (
+    <ul className="list">
+      {list.map((o) => (
+        <li key={o.topicId ?? o.label}>
+          <button type="button" className="row" onClick={() => onPick(o)} aria-pressed={isOn(o)}>
+            <Icon name={o.topicId ? 'cap' : 'timer'} size={18} />
+            <span className="row-body">
+              <span className="row-title">{o.label}</span>
+            </span>
+            {isOn(o) && <Icon name="check" size={18} />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  const freeOn = isOn(FREE);
+  return (
+    <Sheet title="No que vou focar" onClose={onClose}>
+      <button type="button" className={`fo-free${freeOn ? ' on' : ''}`} onClick={() => onPick(FREE)} aria-pressed={freeOn}>
+        <Icon name="timer" size={20} />
+        <span className="row-body">
+          <span className="row-title">Estudo livre</span>
+          <span className="row-meta">Sem tópico, só o tempo</span>
+        </span>
+        {freeOn && <Icon name="check" size={18} />}
+      </button>
+      {groups.has('hoje') && (
+        <div className="fo-group">
+          <span className="muted small">No cronograma de hoje</span>
+          {rows(groups.get('hoje')!)}
+        </div>
+      )}
+      {groups.has('agora') && (
+        <div className="fo-group">
+          <span className="muted small">Estudando agora</span>
+          {rows(groups.get('agora')!)}
+        </div>
+      )}
+      {tracks.map((g) => {
+        const tr = lib.track(g);
+        const area = tr ? lib.area(tr.areaId)?.name : null;
+        const list = groups.get(g)!;
+        const on = open.has(g);
+        return (
+          <div key={g} className="fo-fold">
+            <button
+              type="button"
+              className="fo-fold-head"
+              aria-expanded={on}
+              onClick={() =>
+                setOpen((s) => {
+                  const n = new Set(s);
+                  if (n.has(g)) n.delete(g);
+                  else n.add(g);
+                  return n;
+                })
+              }
+            >
+              <Icon name="route" size={18} />
+              <span className="row-body">
+                <span className="row-title">{tr?.name ?? 'Outros tópicos'}</span>
+                {area && <span className="row-meta">{area}</span>}
+              </span>
+              <span className="muted small tabular">{list.length}</span>
+              <Icon name={on ? 'up' : 'down'} size={18} />
+            </button>
+            {on && rows(list)}
+          </div>
+        );
+      })}
+      {options.length === 0 && <p className="muted small">Monte um ciclo em Ciclos para escolher um tópico aqui.</p>}
+    </Sheet>
+  );
 }
 
 function EventLog({ log }: { log: FocusSession['log'] }) {
@@ -412,6 +466,7 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
   const now = useNow(!!run?.running);
   const ref = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(() => {
     try {
       const p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null');
@@ -470,18 +525,20 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
       onPointerUp={() => {
         const d = drag.current;
         drag.current = null;
-        if (d?.moved) {
-          if (pos) localStorage.setItem(POS_KEY, JSON.stringify(pos));
-          return;
-        }
-        navigate('estudos/foco');
+        dragged.current = !!d?.moved;
+        if (d?.moved && pos) localStorage.setItem(POS_KEY, JSON.stringify(pos));
       }}
       onPointerCancel={() => {
         drag.current = null;
       }}
-      onClick={(e) => {
-        // Teclado (Enter/Espaço): o clique sem ponteiro também volta ao Foco.
-        if (e.detail === 0) navigate('estudos/foco');
+      onClick={() => {
+        // Navega no clique (e não ao soltar o dedo): senão o clique caía na tela de Foco, embaixo do relógio,
+        // e abria a lista "No que vou focar".
+        if (dragged.current) {
+          dragged.current = false;
+          return;
+        }
+        navigate('estudos/foco');
       }}
     >
       <span aria-hidden="true">{v.phase === 'foco' ? '🍅' : '☕'}</span>

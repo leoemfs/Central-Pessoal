@@ -4,6 +4,7 @@ import { go } from '../router';
 import { toggleTask } from '../actions';
 import { billStatus, getInvoice, installmentLabel, invoiceMonths, type Invoice } from '../finance';
 import { habitsOfDay, toggleSlip } from '../habits';
+import { blocksFor, isAnytime, isFreeBlock, markOf, modelFor } from '../rotinas';
 import type { CalendarEvent, Expense, Task } from '../types';
 import { formatLongDate, formatMoney, relativeDay, sum, todayISO, toISO } from '../utils';
 import { CategoryBadge, Icon, Pill, Sheet, type IconName } from '../ui';
@@ -81,10 +82,14 @@ export function DaySheet({
   const past = day <= today;
   const routineDone = routine.filter((h) => h.checks.includes(day)).length;
 
+  // Rotinas (M54.5): os blocos do dia aparecem aqui, como os horários do cronograma, sem virar compromissos.
+  const rotBlocks = day >= today ? blocksFor(data.rotinas, day) : [];
+  const rotModel = rotBlocks.length ? modelFor(data.rotinas, day) : undefined;
+
   // Diário
   const entries = data.journal.filter((e) => localDay(e.createdAt) === day).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-  const empty = events.length + tasks.length + routine.length + nucleo.quitting.length + entries.length === 0 && !hasMoney;
+  const empty = events.length + tasks.length + rotBlocks.length + routine.length + nucleo.quitting.length + entries.length === 0 && !hasMoney;
   const rel = relativeDay(day);
 
   const summary = [
@@ -157,6 +162,31 @@ export function DaySheet({
               {events.map((e) => (
                 <EventItem key={e.id} ev={e} onClick={() => onEditEvent(e)} />
               ))}
+            </ul>
+          </Section>
+        )}
+
+        {rotBlocks.length > 0 && (
+          <Section icon="clock" title="Rotina" extra={<span className="muted small">{rotModel?.name ?? 'Todos os dias'}</span>}>
+            <ul className="list">
+              {rotBlocks.map((b) => {
+                const mark = day === today ? markOf(data.rotinas, day, b.id) : undefined;
+                return (
+                  <li key={`${b.from}-${b.id}`}>
+                    <button type="button" className="row" onClick={() => go('rotinas')}>
+                      <span className="event-time">{isAnytime(b) ? '—' : b.start}</span>
+                      <div className="row-body">
+                        <span className="row-title">{b.name}</span>
+                        <span className="row-meta">
+                          <Pill tone="gray">Rotinas</Pill> {b.flex === 'quando' ? 'quando der' : b.flex === 'janela' ? `entre ${b.start} e ${b.end}` : `até ${b.end}`}
+                          {isFreeBlock(b) ? ' · livre' : ''}
+                          {mark === 'feito' ? ' · ✓ feito' : mark === 'pulei' ? ' · pulei' : ''}
+                        </span>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </Section>
         )}

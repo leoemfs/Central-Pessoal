@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
-import { cleanAddress, useSubAction } from '../router';
+import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { SleepEntry, SleepFeel } from '../types';
@@ -26,7 +26,7 @@ import {
 
 /**
  * Saúde (N1.1): Água e Sono. Endereços:
- * #/saudehoje (Rotina: registrar o dia) · #/saude (casa: abas Água · Sono) · #/saudehist (Histórico por semana)
+ * #/saudedia (Dia: água e sono) · #/saude (casa: abas Dieta · Remédios · Consultas · Medidas) · #/saudehoje (Hoje: o dia e, no fim, as semanas); #/saudehist (antigo) abre o Hoje nas semanas
  * #/<tela>/menu (botão +: sono ou plano de dieta) · #/<tela>/sono.
  * Dieta (N1.2): plano em uso na aba Dieta; refeições do dia no Hoje (segui · em parte · fugi).
  * Água com hábito ligado: o número mora no hábito do Núcleo (o mesmo anel).
@@ -203,27 +203,48 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
 export function SaudeHoje({ route }: ViewProps) {
   const today = todayISO();
   const { open, sheet, newPlan: createPlan, newMed: createMed, editAppt } = useSaudeActions(route, 'saudehoje');
+  // Endereço antigo do Histórico (#/saudehist) chega aqui como #/saudehoje/semanas: rola até as semanas.
+  useEffect(() => {
+    if (route.sub !== 'semanas') return;
+    window.setTimeout(() => document.getElementById('saude-semanas')?.scrollIntoView({ block: 'start' }), 50);
+    cleanAddress('saudehoje');
+  }, [route.n, route.sub]);
   return (
     <>
-      <PageHeader title="Rotina" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
+      <PageHeader title="Hoje" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
       <LinkAsk />
       <WaterCard day={today} />
       <SleepCard day={today} onOpen={open} />
       <MedsToday day={today} onCreate={createMed} />
       <DietToday day={today} onCreate={createPlan} />
       <NextAppts onOpen={editAppt} />
+      <HealthWeeks />
       {sheet}
     </>
   );
 }
 
-type Tab = 'dia' | 'dieta' | 'remedios' | 'consultas' | 'medidas';
+/** Dia (atalho da esquerda): água e sono, com metas, hábito ligado e últimos dias. */
+export function SaudeDia({ route }: ViewProps) {
+  const { open, sheet } = useSaudeActions(route, 'saudedia');
+  return (
+    <>
+      <PageHeader title="Dia" />
+      <LinkAsk />
+      <WaterTab />
+      <SleepTab onOpen={open} />
+      {sheet}
+    </>
+  );
+}
+
+type Tab = 'dieta' | 'remedios' | 'consultas' | 'medidas';
 
 /** Casa do módulo: abas Dia (água e sono) · Dieta · Remédios · Consultas · Medidas. */
 export function SaudePage({ route }: ViewProps) {
-  const [tab, setTab] = useState<Tab>('dia');
+  const [tab, setTab] = useState<Tab>('dieta');
   const acts = useSaudeActions(route, 'saude');
-  const { open, sheet, editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
+  const { sheet, editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
   const { data } = useStore();
   // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete).
   useEffect(() => {
@@ -249,15 +270,10 @@ export function SaudePage({ route }: ViewProps) {
     <>
       <PageHeader
         title="Saúde"
-        tabs={<Segmented<Tab> label="Parte da Saúde" value={tab} onChange={setTab} swipe options={[{ value: 'dia', label: 'Dia' }, { value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />}
+        tabs={<Segmented<Tab> label="Parte da Saúde" value={tab} onChange={setTab} swipe options={[{ value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />}
       />
       <LinkAsk />
-      {tab === 'dia' ? (
-        <>
-          <WaterTab />
-          <SleepTab onOpen={open} />
-        </>
-      ) : tab === 'dieta' ? (
+      {tab === 'dieta' ? (
         <DietTab onEdit={editPlan} onCreate={createPlan} />
       ) : tab === 'remedios' ? (
         <MedsTab onEdit={editMed} onCreate={createMed} />
@@ -365,16 +381,16 @@ function SleepTab({ onOpen }: { onOpen: (d: string) => void }) {
 }
 
 /** Histórico: as últimas semanas de água e sono. */
-export function SaudeHistorico({ route }: ViewProps) {
+/** Semanas de água, sono, dieta e remédios (no fim do Hoje; antes era a tela Histórico). */
+function HealthWeeks() {
   const { data } = useStore();
   const today = todayISO();
-  const { sheet } = useSaudeActions(route, 'saudehist');
   const weeks = healthWeeks(data, today, 6);
   const { unit } = waterSetup(data);
   const any = weeks.some((w) => w.waterDays || w.nights || w.diet.segui + w.diet.parte + w.diet.fugi || w.meds.taken);
   return (
     <>
-      <PageHeader title="Histórico" />
+      <h2 className="section-title" id="saude-semanas">Semanas</h2>
       {any ? (
         weeks.map((w, i) => (
           <section key={w.start} className="card" aria-label={`Semana de ${formatDate(w.start)}`}>
@@ -435,9 +451,14 @@ export function SaudeHistorico({ route }: ViewProps) {
           <Empty>Aqui aparecem as suas semanas de água, sono, dieta e remédios. Registre em Hoje ou no botão +.</Empty>
         </section>
       )}
-      {sheet}
     </>
   );
+}
+
+/** Endereço antigo do Histórico: abre o Hoje já nas semanas. */
+export function SaudeHistorico() {
+  useEffect(() => goReplace('saudehoje/semanas'), []);
+  return null;
 }
 
 // ---------- Dieta (N1.2) ----------

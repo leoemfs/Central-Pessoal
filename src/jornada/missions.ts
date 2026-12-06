@@ -10,12 +10,13 @@ import { isArchived, isScheduled } from '../habits.ts';
 import { REWARDS } from '../journey.ts';
 import { planStatus } from '../boxes.ts';
 import type { AttrCode } from './catalog.ts';
+import { missionBlocks } from '../rotinas.ts';
 
-export type MissionAction = { type: 'box'; id: string; amount: number } | { type: 'habit'; id: string } | { type: 'task'; id: string } | { type: 'bill'; id: string } | { type: 'go'; to: string } | { type: 'none' };
+export type MissionAction = { type: 'box'; id: string; amount: number } | { type: 'habit'; id: string } | { type: 'task'; id: string } | { type: 'bill'; id: string } | { type: 'go'; to: string } | { type: 'block'; id: string } | { type: 'none' };
 
 export interface Mission {
   id: string;
-  kind: 'ritual' | 'construir' | 'abandonar' | 'tarefa' | 'conta' | 'diario' | 'caixinha';
+  kind: 'ritual' | 'construir' | 'abandonar' | 'tarefa' | 'conta' | 'diario' | 'caixinha' | 'rotina';
   title: string;
   meta: string;
   xp: number;
@@ -91,6 +92,21 @@ export function missionsToday(d: AppData, today: string): Mission[] {
       attrs: habitAttrs(h),
       done: h.checks.includes(today),
       action: { type: 'habit', id: h.id },
+    });
+  }
+  // M54.3: blocos da rotina de hoje (os que pedem algo; os de hábito já estão acima).
+  const marks = d.rotinas.marks[today] ?? {};
+  for (const b of missionBlocks(d.rotinas, today)) {
+    out.push({
+      id: `r:${b.id}`,
+      kind: 'rotina',
+      title: b.name,
+      meta: `Rotinas · ${b.start} a ${b.end}${marks[b.id] === 'pulei' ? ' · pulei, sem culpa' : ''}`,
+      xp: REWARDS.rotina.xp,
+      gold: REWARDS.rotina.gold,
+      attrs: { DIS: 1 },
+      done: marks[b.id] === 'feito',
+      action: { type: 'block', id: b.id },
     });
   }
   for (const t of d.tasks) {

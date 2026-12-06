@@ -860,6 +860,8 @@ export interface AppData {
   journey: JourneyState;
   /** Saúde (N1): água e sono (as outras partes vêm depois). */
   health: HealthData;
+  /** Rotinas (M54): modelos de dia com blocos de horário. */
+  rotinas: Rotinas;
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
@@ -1174,3 +1176,84 @@ export interface CareerGoal {
   doneAt: string | null;
   createdAt: string;
 }
+
+/** M54: um bloco de horário de um modelo de dia. */
+export interface RoutineBlock {
+  id: string;
+  /** HH:MM */
+  start: string;
+  /** HH:MM (pode passar da meia-noite). */
+  end: string;
+  name: string;
+  /** '' livre · 'pratica:<link>' · 'habito:<id>' · 'estudos' · 'lista:<id>' · 'sono'. */
+  link: string;
+  color: string;
+  /**
+   * Ajustes do M54: bloco flexível. Sem valor = hora marcada.
+   * 'janela' = "fazer entre start e end" (sem hora certa dentro dela); 'quando' = "quando der" (sem horário).
+   */
+  flex?: BlockFlex;
+  /** M54.4: 🔔 Me lembrar: aviso no Google Agenda na hora em que o bloco começa (desligado por padrão). */
+  remind?: boolean;
+}
+
+export type BlockFlex = 'janela' | 'quando';
+
+/** M54: modelo de dia ("Dia de estudos", "Dia livre"…). */
+export interface DayModel {
+  id: string;
+  name: string;
+  color: string;
+  /** "Todos os dias": os blocos dele entram em qualquer dia (rituais com horário). */
+  base: boolean;
+  blocks: RoutineBlock[];
+  /** Hábitos que este modelo não mostra na faixa "Durante o dia". */
+  hideHabits: string[];
+  /** M54.3: fechamento com opções (noite longa, noite curta…). Com 2 ou mais, você escolhe na hora. */
+  nights: NightOption[];
+  /** M54.3: a partir de quando o Início pergunta "Como vai ser a noite?" (HH:MM). */
+  nightAt: string;
+}
+
+/** M54.3: uma opção de noite do modelo ("Noite longa"), com os blocos dela. */
+export interface NightOption {
+  id: string;
+  name: string;
+  blocks: RoutineBlock[];
+}
+
+export interface Rotinas {
+  models: DayModel[];
+  /** Modelo de cada dia da semana (0 = domingo); '' = sem modelo. */
+  week: string[];
+  /** Troca só de um dia (AAAA-MM-DD → id do modelo). */
+  overrides: Record<string, string>;
+  /** Dias pulados (sem adiar nada). */
+  skipped: string[];
+  /** M54.2: feito ✓ ou pulei de cada bloco, por dia (AAAA-MM-DD → id do bloco → situação). */
+  marks: Record<string, Record<string, BlockMark>>;
+  /** M54.3: noite escolhida em cada dia (AAAA-MM-DD → id da opção de noite). */
+  nights: Record<string, string>;
+  /** M54.5: blocos ajustados só num dia (AAAA-MM-DD → id do bloco → pedaços com horário). 1 pedaço = empurrado; 2 = dividido. */
+  moves: Record<string, Record<string, BlockPiece[]>>;
+  /** Ajustes do M54: começo leve (2 primeiras semanas, só os blocos âncora cobram). */
+  light: RoutineLight;
+  /** Ajustes do M54 (aprender com o uso): sugestões da Revisão já respondidas ("<id do bloco>@<HH:MM>"), para não voltar. */
+  tips: string[];
+}
+
+/** Começo leve: desde quando, os nomes dos blocos âncora (minúsculos) e se foi encerrado antes. */
+export interface RoutineLight {
+  since: string;
+  anchors: string[];
+  off: boolean;
+}
+
+/** M54.5: um pedaço de bloco ajustado (Ajustar: divide ou empurra). */
+export interface BlockPiece {
+  start: string;
+  end: string;
+}
+
+/** M54.2: situação de um bloco no dia (sem marca = ainda não). Pulei não é falha. */
+export type BlockMark = 'feito' | 'pulei';
