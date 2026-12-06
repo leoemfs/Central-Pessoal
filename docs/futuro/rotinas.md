@@ -1,6 +1,6 @@
 # Rotinas: o dia montado em blocos (M54)
 
-> Situação: **ideia especificada (06/12)**, aguardando as respostas do Leonardo e a aprovação. Tamanho **G**, dividido em partes.
+> Situação: **ideia especificada (06/12)**, aguardando a aprovação. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
 > **Afeta:** Núcleo (Rituais viram Rotinas; hábitos e práticas ligados), Início (cartão "Agora"), Estudos (cronograma M48), Listas (Filmes e séries M34, Cozinha), Saúde (sono, água), Agenda (blocos aparecem no dia), Jornada (missões e XP), Revisão semanal, backup.
 
 ## O problema (palavras do Leonardo)
