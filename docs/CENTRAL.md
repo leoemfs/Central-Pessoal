@@ -488,7 +488,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
-| N2.19 Pixel art 2.0: refeita com as regras do Leonardo (matiz nas sombras, contorno #141020, sel-out), cena 160×90 com rei arqueiro 64 px e gato, 6 ícones 32 px (06/12) | https://claude.ai/artifact/Bf7T7Ugt6USNHqGhoNb6Mr |
+| N2.19 Pixel art 2.0: refeita com as regras do Leonardo (matiz nas sombras, contorno #141020, sel-out), cena 160×90 com rei arqueiro 64 px e gato, 6 ícones 32 px (06/12) | https://claude.ai/artifact/WJ4q31ZnTtfzh71zddxRdh |
 | N2.19 Prévias 1 e 2: personagem 64 px com 5 conjuntos de roupa, 6 pets 48 px (gato, cão e raposa de 4 patas, a pedido), fundo dia/noite e **personagem em 96 px** (rei arqueiro, guerreiro, mago, corpo-base; ajustado a pedido: contorno escuro forte, formas mais retas e rosto masculino) (06/12) | https://claude.ai/artifact/M2NcfV3aaKq1yw3oQnWYBJ |
 | E49 Barra com tamanhos iguais (casa = meio = +, casa sem nome, + cresce ao rolar), com estilo, nome, P/M/G, forma e tela estreita (05/12) | https://claude.ai/artifact/Rn2JP5Mmb6pZ83WZwYNTrq |
 | E49 Menu do + compacto, no estilo do ⋮, Início e Finanças (05/12) | https://claude.ai/artifact/SDBFAWVJ17q6xZNLyk9T7F |
