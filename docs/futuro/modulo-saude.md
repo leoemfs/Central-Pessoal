@@ -120,3 +120,6 @@ Saúde é um **módulo próprio**, não uma aba do Núcleo nem da Agenda:
 - Tomar o remédio na hora e beber a meta de água contam como missões do dia (+**Resistência**).
 - Seguir as refeições do plano pode contar como missão, mas **"fugi" nunca tira pontos**.
 - Peso e medidas **não dão recompensa**, para não incentivar metas pouco saudáveis.
+
+## Barra da Saúde (06/12, v0.171.0)
+Dia (água e sono) · **Saúde** (abas Dieta · Remédios · Consultas · Medidas) · Hoje (registro do dia + semanas). O Histórico virou o fim do Hoje, porque os dois mostravam quase o mesmo (pedido do Leonardo).
