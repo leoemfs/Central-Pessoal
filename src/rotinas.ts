@@ -112,6 +112,7 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       name: str(b.name, 'Bloco'),
       link: str(b.link),
       color: str(b.color, '#94a3b8'),
+      ...(b.flex === 'janela' || b.flex === 'quando' ? { flex: b.flex } : {}),
     }));
   const models: DayModel[] = (Array.isArray(raw.models) ? raw.models : []).filter(isRec).filter((m) => typeof m.id === 'string').map((m) => {
     let blocks = blocksOf(m.blocks);
@@ -201,13 +202,24 @@ export function blocksFor(r: Rotinas, day: string): DayBlock[] {
 
 /** Bloco em andamento agora (minutos desde 0h). */
 export function currentBlock<T extends RoutineBlock>(blocks: T[], nowMin: number): T | undefined {
-  return blocks.find((b) => {
+  const inside = (b: T) => {
     const s = toMin(b.start);
     let e = toMin(b.end);
     if (e <= s) e += 1440; // passa da meia-noite
     return nowMin >= s && nowMin < e;
-  });
+  };
+  // Hora marcada primeiro; bloco "entre X e Y" só quando não há outro; "quando der" nunca é o de agora.
+  return blocks.find((b) => !b.flex && inside(b)) ?? blocks.find((b) => b.flex === 'janela' && inside(b));
 }
+
+// ── Ajustes do M54: blocos flexíveis ────────────────────────────────────────
+
+/** Bloco "quando der": sem horário (fica fora da linha do dia, numa faixa própria). */
+export const isAnytime = (b: RoutineBlock): boolean => b.flex === 'quando';
+/** Blocos com lugar na linha do dia (hora marcada ou "entre X e Y"). */
+export const timedBlocks = <T extends RoutineBlock>(blocks: T[]): T[] => blocks.filter((b) => !isAnytime(b));
+/** "entre 18:00 e 20:00", "quando der" ou "18:00 a 20:00". */
+export const blockWhen = (b: RoutineBlock): string => (b.flex === 'quando' ? 'quando der' : b.flex === 'janela' ? `entre ${b.start} e ${b.end}` : `${b.start} a ${b.end}`);
 
 /**
  * Faixa "Durante o dia": hábitos programados para hoje sem horário (e os a abandonar, só "dia sem").
@@ -385,7 +397,7 @@ export function askNight(r: Rotinas, day: string, nowMin: number): boolean {
   if (!nightPending(r, day)) return false;
   const m = modelFor(r, day)!;
   if (nowMin >= toMin(m.nightAt)) return true;
-  const blocks = blocksFor(r, day);
+  const blocks = timedBlocks(blocksFor(r, day));
   return !currentBlock(blocks, nowMin) && !blocks.some((b) => toMin(b.start) > nowMin);
 }
 
@@ -407,7 +419,7 @@ export const nightSummary = (n: NightOption): string => sortBlocks(n.blocks).map
 export function dayOver(r: Rotinas, day: string, nowMin: number): boolean {
   const blocks = blocksFor(r, day);
   if (!blocks.length || nightPending(r, day)) return false;
-  return !blocks.some((b) => toMin(b.start) > nowMin);
+  return !timedBlocks(blocks).some((b) => toMin(b.start) > nowMin);
 }
 
 /** "Hoje: 5 de 7 blocos" (livres não entram: tempo livre nunca é falha). */
@@ -550,7 +562,7 @@ export function conflictsFor(blocks: DayBlock[], outside: OutsideBlock[], marks:
     if (o.kind !== 'evento') continue;
     const [os, oe] = span(o.start, o.end);
     for (const b of blocks) {
-      if (isFreeBlock(b) || marks[markKey(b.id)]) continue;
+      if (isFreeBlock(b) || b.flex || marks[markKey(b.id)]) continue;
       const [bs, be] = span(b.start, b.end);
       if (os < be && oe > bs) out.push({ block: b, outside: o });
     }
@@ -609,7 +621,54 @@ export function unadjustBlock(day: string, blockId: string): Up {
 /** Linha do dia com os blocos de fora no meio, por horário (blocos da rotina primeiro no empate). */
 export type LineItem = { kind: 'bloco'; b: DayBlock } | { kind: 'fora'; o: OutsideBlock };
 export function dayLine(blocks: DayBlock[], outside: OutsideBlock[]): LineItem[] {
-  const items: LineItem[] = [...blocks.map((b) => ({ kind: 'bloco' as const, b })), ...outside.map((o) => ({ kind: 'fora' as const, o }))];
+  const items: LineItem[] = [...timedBlocks(blocks).map((b) => ({ kind: 'bloco' as const, b })), ...outside.map((o) => ({ kind: 'fora' as const, o }))];
   const st = (x: LineItem) => toMin(x.kind === 'bloco' ? x.b.start : x.o.start);
   return items.sort((a, b) => st(a) - st(b) || (a.kind === b.kind ? 0 : a.kind === 'bloco' ? -1 : 1));
 }
+
+// ── Ajustes do M54: Empurrar tudo ("cheguei atrasado") ──────────────────────
+
+/** Minutos desde 0h do fim do bloco (passando da meia-noite, soma 24 h). */
+const endOf = (b: Pick<RoutineBlock, 'start' | 'end'>): number => span(b.start, b.end)[1];
+
+/**
+ * Blocos que o "Empurrar tudo" move: os de hora marcada que ainda não acabaram e não foram marcados.
+ * Blocos flexíveis ("entre X e Y", "quando der") e os de fora (reunião, remédio) ficam onde estão.
+ */
+export function pushTargets(r: Rotinas, day: string, nowMin: number): DayBlock[] {
+  const marks = r.marks[day] ?? {};
+  return blocksFor(r, day).filter((b) => !b.flex && !marks[markKey(b.id)] && endOf(b) > nowMin);
+}
+
+/** Empurrar tudo: os blocos que faltam vão `minutes` para frente, só neste dia. */
+export function pushRest(day: string, minutes: number, nowMin: number): Up {
+  return set((r) => {
+    const targets = new Set(pushTargets(r, day, nowMin).map((b) => b.id));
+    if (!targets.size) return r;
+    const byKey = new Map<string, DayBlock[]>();
+    for (const b of blocksFor(r, day)) {
+      const k = markKey(b.id);
+      if (![...targets].some((t) => markKey(t) === k)) continue;
+      byKey.set(k, [...(byKey.get(k) ?? []), b]);
+    }
+    const dm = { ...(r.moves[day] ?? {}) };
+    for (const [k, list] of byKey) {
+      const idx = (id: string) => (isExtraPiece(id) ? Number(id.split('~')[1]) : 1);
+      dm[k] = [...list]
+        .sort((a, b) => idx(a.id) - idx(b.id))
+        .map((b) => (targets.has(b.id) ? { start: fromMin(toMin(b.start) + minutes), end: fromMin(toMin(b.end) + minutes) } : { start: b.start, end: b.end }));
+    }
+    return { ...r, moves: { ...r.moves, [day]: dm } };
+  });
+}
+
+/** Algum bloco de hoje está fora do horário do modelo (empurrado ou ajustado)? */
+export const dayMoved = (r: Rotinas, day: string): boolean => Object.keys(r.moves[day] ?? {}).length > 0;
+
+/** Voltar todos os blocos do dia ao horário do modelo (desfaz Empurrar tudo e Ajustar). */
+export const resetDay = (day: string): Up =>
+  set((r) => {
+    const moves = { ...r.moves };
+    delete moves[day];
+    return { ...r, moves };
+  });

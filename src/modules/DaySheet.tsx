@@ -4,7 +4,7 @@ import { go } from '../router';
 import { toggleTask } from '../actions';
 import { billStatus, getInvoice, installmentLabel, invoiceMonths, type Invoice } from '../finance';
 import { habitsOfDay, toggleSlip } from '../habits';
-import { blocksFor, isFreeBlock, markOf, modelFor } from '../rotinas';
+import { blocksFor, isAnytime, isFreeBlock, markOf, modelFor } from '../rotinas';
 import type { CalendarEvent, Expense, Task } from '../types';
 import { formatLongDate, formatMoney, relativeDay, sum, todayISO, toISO } from '../utils';
 import { CategoryBadge, Icon, Pill, Sheet, type IconName } from '../ui';
@@ -174,11 +174,11 @@ export function DaySheet({
                 return (
                   <li key={`${b.from}-${b.id}`}>
                     <button type="button" className="row" onClick={() => go('rotinas')}>
-                      <span className="event-time">{b.start}</span>
+                      <span className="event-time">{isAnytime(b) ? '—' : b.start}</span>
                       <div className="row-body">
                         <span className="row-title">{b.name}</span>
                         <span className="row-meta">
-                          <Pill tone="gray">Rotinas</Pill> até {b.end}
+                          <Pill tone="gray">Rotinas</Pill> {b.flex === 'quando' ? 'quando der' : b.flex === 'janela' ? `entre ${b.start} e ${b.end}` : `até ${b.end}`}
                           {isFreeBlock(b) ? ' · livre' : ''}
                           {mark === 'feito' ? ' · ✓ feito' : mark === 'pulei' ? ' · pulei' : ''}
                         </span>

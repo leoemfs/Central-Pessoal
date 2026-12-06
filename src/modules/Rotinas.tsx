@@ -14,7 +14,9 @@ import {
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
   askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
   adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, piecesText, unadjustBlock, type DayBlock,
+  blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay,
 } from '../rotinas';
+import type { BlockFlex } from '../types';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
 const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
@@ -108,6 +110,11 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const night = nightFor(r, today);
   const pending = nightPending(r, today);
   const over = dayOver(r, today, now);
+  // Ajustes do M54: Empurrar tudo e blocos "quando der".
+  const [pushing, setPushing] = useState(false);
+  const toPush = pushTargets(r, today, now);
+  const moved = dayMoved(r, today);
+  const anytime = blocks.filter(isAnytime);
 
   return (
     <>
@@ -252,6 +259,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                       <span className="row-title">{b.name}</span>
                       <span className="row-meta">
                         {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
+                        {b.flex === 'janela' ? `${blockWhen(b)} · ` : ''}
                         {blockLinkLabel(b.link, data)}
                         {b.moved ? ' · ajustado hoje' : ''}
                       </span>
@@ -278,6 +286,58 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                 );
               })}
             </ul>
+            {anytime.length > 0 && (
+              <>
+                <h3 className="routine-sub">Quando der</h3>
+                <ul className="list routine-line">
+                  {anytime.map((b) => {
+                    const mark = markOf(r, today, b.id);
+                    return (
+                      <li key={`${b.from}-${b.id}`} className={`row routine-block routine-flex${mark ? ` is-${mark}` : ''}`} style={{ borderLeftColor: b.color }}>
+                        <span className="tabular routine-time muted small">sem hora</span>
+                        <button type="button" className="row-body routine-open" onClick={() => setOpen(b)} aria-label={`${b.name}: opções`}>
+                          <span className="row-title">{b.name}</span>
+                          <span className="row-meta">
+                            {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
+                            {blockLinkLabel(b.link, data)}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`routine-check${mark === 'feito' ? ' on' : ''}`}
+                          aria-pressed={mark === 'feito'}
+                          aria-label={mark === 'feito' ? `Desfazer feito: ${b.name}` : `Feito: ${b.name}`}
+                          onClick={() => update(markBlock(today, b, mark === 'feito' ? undefined : 'feito'))}
+                        >
+                          <Icon name="check" size={16} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+            {(toPush.length > 0 || moved) && (
+              <div className="btn-row">
+                {toPush.length > 0 && (
+                  <button type="button" className="btn small" onClick={() => setPushing(true)}>
+                    <Icon name="clock" size={14} /> Empurrar tudo
+                  </button>
+                )}
+                {moved && (
+                  <button
+                    type="button"
+                    className="btn small ghost"
+                    onClick={() => {
+                      update(resetDay(today));
+                      notify('Horário do modelo', 'Os blocos de hoje voltaram ao horário de sempre.');
+                    }}
+                  >
+                    Voltar ao horário do modelo
+                  </button>
+                )}
+              </div>
+            )}
             {model && model.nights.length > 1 && (
               <div className={`routine-night-row${pending ? ' pending' : ''}`}>
                 <Icon name="moon" size={18} />
@@ -293,6 +353,41 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
           </section>
         ))}
 
+      {pushing && (
+        <Sheet title="Empurrar tudo" onClose={() => setPushing(false)}>
+          <p className="muted small">
+            Cheguei atrasado: {toPush.length === 1 ? 'o bloco que falta vai' : `os ${toPush.length} blocos que faltam vão`} para frente, só hoje. Compromissos, remédios e blocos sem hora certa ficam no lugar.
+          </p>
+          <ul className="list">
+            {toPush.slice(0, 4).map((b) => (
+              <li key={`${b.from}-${b.id}`} className="row">
+                <span className="tabular muted small">{b.start}</span>
+                <span className="row-body">
+                  <span className="row-title">{b.name}</span>
+                </span>
+              </li>
+            ))}
+            {toPush.length > 4 && <li className="muted small">e mais {toPush.length - 4}</li>}
+          </ul>
+          <div className="btn-row">
+            {[15, 30].map((m) => (
+              <button
+                key={m}
+                type="button"
+                className="btn primary"
+                onClick={() => {
+                  update(pushRest(today, m, now));
+                  setPushing(false);
+                  notify(`Empurrado +${m} min`, 'Vale só hoje. Dá para voltar ao horário do modelo.');
+                }}
+              >
+                +{m} min
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+
       {nightPick && model && (
         <Sheet title="Como vai ser a noite?" onClose={() => setNightPick(false)}>
           <NightChoices nights={model.nights} day={today} chosen={night?.id} onDone={() => setNightPick(false)} />
@@ -302,10 +397,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
       {open && (
         <Sheet title={open.name} onClose={() => setOpen(null)}>
           <p className="muted small">
-            <span className="tabular">
-              {open.start} a {open.end}
-            </span>{' '}
-            · {blockLinkLabel(open.link, data)}
+            <span className="tabular">{blockWhen(open)}</span> · {blockLinkLabel(open.link, data)}
             {isFreeBlock(open) ? ' · tempo livre nunca é falha' : ''}
             {open.moved ? ` · no modelo: ${open.moved.start} a ${open.moved.end}` : ''}
           </p>
@@ -495,8 +587,9 @@ export function RoutineHomeCard() {
     );
   if (!blocks.length) return null;
   const cur = currentBlock(blocks, now);
-  const next = blocks.find((b) => toMin(b.start) > now && b !== cur);
+  const next = blocks.find((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur);
   const over = dayOver(r, today, now);
+  const anytime = blocks.filter((b) => isAnytime(b) && !markOf(r, today, b.id));
   const mark = cur && markOf(r, today, cur.id);
   const t = cur && blockTime(cur, now);
   const color = cur?.color ?? next?.color ?? model?.color ?? '#94a3b8';
@@ -510,9 +603,7 @@ export function RoutineHomeCard() {
       </div>
       {cur && t ? (
         <>
-          <p className="routine-hero-time tabular">
-            {cur.start} a {cur.end}
-          </p>
+          <p className="routine-hero-time tabular">{blockWhen(cur)}</p>
           <p className="routine-hero-name">{cur.name}</p>
           <div className="routine-bar" role="progressbar" aria-label="Tempo do bloco" aria-valuenow={Math.round(t.pct)} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${t.pct}%` }} />
@@ -525,9 +616,7 @@ export function RoutineHomeCard() {
         </>
       ) : next ? (
         <>
-          <p className="routine-hero-time tabular">
-            {next.start} a {next.end}
-          </p>
+          <p className="routine-hero-time tabular">{blockWhen(next)}</p>
           <p className="routine-hero-name">{next.name}</p>
           <p className="muted small">Começa em {minText(toMin(next.start) - now)}. Até lá, tempo livre.</p>
         </>
@@ -538,6 +627,11 @@ export function RoutineHomeCard() {
         <div className="routine-next">
           <DaySummary day={today} />
         </div>
+      )}
+      {!cur && anytime.length > 0 && (
+        <p className="routine-next small">
+          <span className="dot" style={{ background: anytime[0].color }} /> Quando der: {anytime.map((b) => b.name).join(', ')}
+        </p>
       )}
       {cur && next && (
         <p className="routine-next small">
@@ -556,7 +650,7 @@ export function RoutineNowCard() {
   const blocks = blocksFor(data.rotinas, today);
   if (!blocks.length) return null;
   const cur = currentBlock(blocks, now);
-  const next = blocks.find((b) => toMin(b.start) > now && b !== cur);
+  const next = blocks.find((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur);
   const model = modelFor(data.rotinas, today);
   const mark = cur && markOf(data.rotinas, today, cur.id);
   return (
@@ -570,10 +664,7 @@ export function RoutineNowCard() {
       {cur ? (
         <div className="toggle-row">
           <p>
-            <span className="tabular">
-              {cur.start} a {cur.end}
-            </span>{' '}
-            · <strong>{cur.name}</strong>
+            <span className="tabular">{blockWhen(cur)}</span> · <strong>{cur.name}</strong>
           </p>
           {mark ? <Pill tone={mark === 'feito' ? 'green' : 'gray'}>{mark === 'feito' ? '✓ Feito' : 'Pulei'}</Pill> : <BlockButton b={cur} day={today} primary={false} />}
         </div>
@@ -765,13 +856,10 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
               {sortBlocks(draft.blocks).map((b) => (
                 <li key={b.id}>
                   <button type="button" className="row routine-block" style={{ borderLeftColor: b.color }} onClick={() => setBlock(b)}>
-                    <span className="tabular routine-time">
-                      {b.start}
-                      <span className="muted small">{b.end}</span>
-                    </span>
+                    <BlockTime b={b} />
                     <div className="row-body">
                       <span className="row-title">{b.name}</span>
-                      <span className="row-meta">{blockLinkLabel(b.link, data)}</span>
+                      <span className="row-meta">{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
                     </div>
                   </button>
                 </li>
@@ -912,13 +1000,10 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
           {sortBlocks(n.blocks).map((b) => (
             <li key={b.id}>
               <button type="button" className="row routine-block" style={{ borderLeftColor: b.color }} onClick={() => setBlock(b)}>
-                <span className="tabular routine-time">
-                  {b.start}
-                  <span className="muted small">{b.end}</span>
-                </span>
+                <BlockTime b={b} />
                 <div className="row-body">
                   <span className="row-title">{b.name}</span>
-                  <span className="row-meta">{blockLinkLabel(b.link, data)}</span>
+                  <span className="row-meta">{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
                 </div>
               </button>
             </li>
@@ -950,6 +1035,20 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
   );
 }
 
+/** Coluna do horário nos modelos ("quando der" não tem hora). */
+function BlockTime({ b }: { b: RoutineBlock }) {
+  if (isAnytime(b)) return <span className="tabular routine-time muted small">sem hora</span>;
+  return (
+    <span className="tabular routine-time">
+      {b.start}
+      <span className="muted small">{b.end}</span>
+    </span>
+  );
+}
+const flexLabel = (b: RoutineBlock) => (b.flex === 'janela' ? 'Entre esses horários · ' : b.flex === 'quando' ? 'Quando der · ' : '');
+
+type When = 'hora' | BlockFlex;
+
 function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock; onClose: () => void; onSave: (b: RoutineBlock) => void; onDelete: () => void }) {
   const { data } = useStore();
   const [b, setB] = useState(block);
@@ -965,7 +1064,7 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
   }
   function save() {
     if (!b.name.trim()) return setError('Dê um nome ao bloco.');
-    if (b.start === b.end) return setError('O fim precisa ser diferente do começo.');
+    if (b.flex !== 'quando' && b.start === b.end) return setError('O fim precisa ser diferente do começo.');
     if (b.link.endsWith(':')) return setError('Escolha a ligação ou deixe como Livre.');
     onSave({ ...b, name: b.name.trim() });
     onClose();
@@ -986,14 +1085,37 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
       <Field label="Nome">
         <input className="input" value={b.name} placeholder="Ex.: Alongamento" onChange={(e) => setB({ ...b, name: e.target.value })} />
       </Field>
-      <div className="grid-2">
-        <Field label="Começa">
-          <input type="time" className="input" value={b.start} onChange={(e) => setB({ ...b, start: e.target.value || b.start })} />
-        </Field>
-        <Field label="Termina">
-          <input type="time" className="input" value={b.end} onChange={(e) => setB({ ...b, end: e.target.value || b.end })} />
-        </Field>
+      <div className="field">
+        <span className="field-label">Horário</span>
+        <Segmented<When>
+          label="Horário"
+          value={b.flex ?? 'hora'}
+          onChange={(v) => {
+            const { flex: _old, ...rest } = b;
+            setB(v === 'hora' ? rest : { ...rest, flex: v });
+          }}
+          options={[
+            { value: 'hora', label: 'Hora marcada' },
+            { value: 'janela', label: 'Entre' },
+            { value: 'quando', label: 'Quando der' },
+          ]}
+        />
       </div>
+      {b.flex === 'quando' ? (
+        <p className="muted small">Sem hora certa: fica numa lista à parte no dia, sem cobrar horário.</p>
+      ) : (
+        <>
+          <div className="grid-2">
+            <Field label={b.flex === 'janela' ? 'Entre' : 'Começa'}>
+              <input type="time" className="input" value={b.start} onChange={(e) => setB({ ...b, start: e.target.value || b.start })} />
+            </Field>
+            <Field label={b.flex === 'janela' ? 'E' : 'Termina'}>
+              <input type="time" className="input" value={b.end} onChange={(e) => setB({ ...b, end: e.target.value || b.end })} />
+            </Field>
+          </div>
+          {b.flex === 'janela' && <p className="muted small">Faz quando quiser dentro desse horário (ex.: cozinhar). Não é empurrado e não avisa conflito.</p>}
+        </>
+      )}
       <Field label="Ligação">
         <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
           {LINK_KINDS.map((k) => (
