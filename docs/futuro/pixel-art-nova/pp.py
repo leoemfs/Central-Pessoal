@@ -19,7 +19,7 @@ def thick(p0,p1,w):
   return f
 class Cv:
   def __init__(s,w,h,oy=0): s.oy=oy; s.w,s.h=w,h; s.g=[[None]*w for _ in range(h)]; s.m=[[None]*w for _ in range(h)]
-  def layer(s,f,ramp,mat,cx=None,cy=None,r=10,bias=0.0,rim=True,clip=None):
+  def layer(s,f,ramp,mat,cx=None,cy=None,r=10,bias=0.0,rim=True,clip=None,gain=0.8):
     ins=lambda X,Y: f(X+.5,Y+.5-s.oy)
     pts=[(x,y) for y in range(s.h) for x in range(s.w) if ins(x,y) and (clip is None or clip(x+.5,y+.5-s.oy))]
     if not pts: return
@@ -28,7 +28,7 @@ class Cv:
     mid=(len(ramp)-1)/2
     for x,y in pts:
       l=((cx-x-.5)*0.55+(cy-y-.5)*0.85)/(r*1.6)+bias
-      k=mid+0.3+l*0.8
+      k=mid+0.3+l*gain
       if rim:
         if not ins(x+1,y+1) or not ins(x+2,y+2): k-=1
         if not ins(x-1,y-1): k+=.8
