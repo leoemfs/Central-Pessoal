@@ -113,6 +113,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | M54.5 ✅ v0.173.0 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | Ajustes ✅ v0.174.0 | Empurrar tudo (+15/+30) e blocos flexíveis (entre X e Y, quando der) | M |
 | Começo leve e Progresso ✅ v0.175.0 | Começo leve (âncoras e opcionais) e cartão Rotinas no Progresso | M |
+| Sugestões na Revisão ✅ v0.176.0 | Aprender com o uso: blocos pulados várias vezes viram sugestão de novo horário | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
 
 ## M54.1 feito (v0.169.0)
@@ -155,3 +156,9 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Rotinas › Hoje:** cartão **Começo leve** ("faltam N dias", Escolher/Trocar âncoras, Encerrar); na linha, "Âncora ·" ou "Opcional ·" (opcional mais apagado e com borda pontilhada). **Início:** "· opcional" no horário do bloco de agora.
 - **Progresso:** cartão **Rotinas (4 semanas)** depois do resumo: total, uma barra para cada 7 dias, nunca pula e mais pulado. A conta começa em `light.since` ou na 1ª marca (o que vier antes).
 - Ainda **não** tem: lembretes (M54.4, com o N3), sugestões na Revisão e blocos de fora no cartão do Início.
+
+## Sugestões na Revisão feitas (v0.176.0)
+- Dados: `rotinas.tips` (lista de textos), com valor padrão no `normalize`. "Agora não" guarda `<id do bloco>@<HH:MM>` (a sugestão não volta naquele horário); "Mudar" guarda `<id do bloco>><dia>` (os "pulei" de antes da mudança deixam de contar).
+- Regras em `src/rotinas.ts`: `routineTips` (bloco com horário, não livre, não "quando der", não opcional do começo leve, marcado "pulei" **2 ou mais vezes** no período e em pelo menos metade das vezes; no máximo 2, o mais pulado primeiro), `tipTime` (começa **30 min depois**; o fim anda junto se não bater no bloco seguinte do modelo; se bater, o fim fica e o bloco encurta, desde que sobrem 15 min; sem espaço, sem sugestão), `applyTip` e `dismissTip`. Bloco "entre X e Y" ganha a frase "entre … e …".
+- **Revisão semanal:** no cartão Rotinas, embaixo do "Mais pulado", a caixa **Sugestão** com a frase ("Estudos foi pulado 2 vezes às 18:30. Quer mudar para 19:00?"), o novo horário ("Fica 19:00 a 20:00 no modelo, de hoje em diante") e os botões **Mudar para 19:00** e **Agora não**. A semana usada é a escolhida na linha da semana.
+- Ainda **não** tem: lembretes (M54.4, com o N3) e blocos de fora no cartão do Início.

@@ -15844,3 +15844,19 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .routine-flex {
   border-left-style: dotted;
 }
+
+/* M54 (aprender com o uso): sugestão de horário no cartão Rotinas da Revisão. */
+.routine-tip {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 4px solid var(--accent, #22c55e);
+  background: rgba(255, 255, 255, 0.04);
+}
+.routine-tip-text {
+  margin: 2px 0 4px;
+  font-weight: 600;
+}
+.routine-tip .btn-row {
+  margin-top: 8px;
+}

@@ -399,3 +399,47 @@ test('começo leve: âncoras cobram, os outros blocos são opcionais (só contam
   assert.deepEqual(back, d.rotinas.light);
   assert.equal(normalizeRotinas({ models: [] }, []).light.off, false);
 });
+
+// ── Aprender com o uso (sugestões na Revisão) ──
+import { applyTip, dismissTip, routineTips, tipTime } from './rotinas.ts';
+
+const E4 = normalize({}).rotinas.models.find((m) => m.id === STUDY_ID)!.blocks.find((b) => b.id === 'rot-e4')!;
+
+test('bloco pulado 2 vezes no mesmo horário vira sugestão de +30 min; Mudar muda o modelo e Agora não esconde', () => {
+  const WED2 = '2026-12-09';
+  let d = normalize({});
+  d = markBlock(MON, E4, 'pulei')(d);
+  d = markBlock(WED2, E4, 'pulei')(d);
+  const tips = routineTips(d.rotinas, MON, '2026-12-13', '2026-12-14');
+  assert.equal(tips.length, 1);
+  const t = tips[0];
+  // Estudos 18:30–20:00: o Descanso começa às 20:00, então o fim fica e o bloco encurta.
+  assert.deepEqual([t.start, t.newStart, t.newEnd], ['18:30', '19:00', '20:00']);
+  assert.equal(t.text, 'Estudos, pesquisas, sem pressão foi pulado 2 vezes às 18:30. Quer mudar para 19:00?');
+  // Mudar: o modelo passa a 19:00 e a sugestão não volta.
+  const after = applyTip(t, '2026-12-13')(d);
+  const b = after.rotinas.models.find((m) => m.id === STUDY_ID)!.blocks.find((x) => x.id === 'rot-e4')!;
+  assert.deepEqual([b.start, b.end], ['19:00', '20:00']);
+  assert.equal(routineTips(after.rotinas, MON, '2026-12-13', '2026-12-14').length, 0);
+  // Agora não: some também.
+  assert.equal(routineTips(dismissTip(t.key)(d).rotinas, MON, '2026-12-13', '2026-12-14').length, 0);
+  // Volta normalizado (backup).
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(after))).rotinas.tips, ['rot-e4>2026-12-13']);
+  // Pulado de novo depois da mudança: volta a contar (a partir de 19:00).
+  let later = markBlock('2026-12-14', E4, 'pulei')(after);
+  later = markBlock('2026-12-16', E4, 'pulei')(later);
+  assert.equal(routineTips(later.rotinas, '2026-12-14', '2026-12-20', '2026-12-21')[0]?.start, '19:00');
+});
+
+test('uma vez só, feito na maioria ou bloco livre não viram sugestão', () => {
+  let d = normalize({});
+  d = markBlock(MON, E4, 'pulei')(d);
+  assert.equal(routineTips(d.rotinas, MON, '2026-12-13', '2026-12-14').length, 0);
+  assert.equal(normalize({}).rotinas.tips.length, 0);
+});
+
+test('tipTime: anda junto se houver espaço; sem espaço, nada', () => {
+  const b = { id: 'x', start: '07:00', end: '07:30', name: 'x', link: 'sono', color: '#fff' };
+  assert.deepEqual(tipTime(b, undefined), { start: '07:30', end: '08:00' });
+  assert.equal(tipTime({ ...b, end: '07:15' }, { ...b, id: 'y', start: '07:15', end: '08:00' }), undefined);
+});

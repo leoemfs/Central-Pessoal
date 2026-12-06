@@ -1236,6 +1236,8 @@ export interface Rotinas {
   moves: Record<string, Record<string, BlockPiece[]>>;
   /** Ajustes do M54: começo leve (2 primeiras semanas, só os blocos âncora cobram). */
   light: RoutineLight;
+  /** Ajustes do M54 (aprender com o uso): sugestões da Revisão já respondidas ("<id do bloco>@<HH:MM>"), para não voltar. */
+  tips: string[];
 }
 
 /** Começo leve: desde quando, os nomes dos blocos âncora (minúsculos) e se foi encerrado antes. */
