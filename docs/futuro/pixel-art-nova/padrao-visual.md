@@ -11,12 +11,23 @@ Imagem de referência do estilo: `referencia.jpg` (rei arqueiro, gato gordinho, 
 | Barra de navegação da Jornada | 32 × 32 | desenhos próprios para os 10 botões |
 | Personagem principal (vestido) | 64 × 64 | detalhe de roupa e elmo como o rei da referência |
 | Rostos dos NPCs (falas) | 48 × 48 | retratos ao lado do texto |
-| Pets e criaturas | 48 × 48 | todos na mesma grade |
+| Pets | por porte (ver abaixo) | escala natural: gato < dragão < cavalo |
 | Chefões da campanha | 64 × 64 | porte de chefe, também em silhueta |
 | Casas (moradias) | 64 × 64 | todas na mesma grade |
 | Regiões do mapa | 48 × 48 | pontos do mapa |
 | Cenário de fundo (16:9) | 160 × 90 | imagem única de pixel art (sai o céu e o chão de CSS) |
 | Objetos do Bichinho | 16 × 16 a 32 × 16 | itens pequenos |
+
+### Pets por porte (decisão do Leonardo, 06/12)
+
+| Porte | Grade | Pets |
+|---|---|---|
+| Pequeno | 24×24 ou 28×24 | Gatinho, Cãozinho, Coelho, Coruja, Raposa, Lobo filhote, Sapinho, Fênix; sugestão do Claude: também Beija-flor, Esquilo e Tartaruga |
+| Médio | 32×32 | Dragãozinho, Grifo; sugestão do Claude: também Golem de pedra |
+| Grande (montaria) | 48×42 | Cavalinho, Unicórnio |
+
+**Regra de ouro:** nunca forçar um pet grande numa grade pequena, nem o contrário. Corpo compacto e cabeça expressiva nos pequenos; asas e caudas maiores nos médios.
+A proporção pode mudar conforme a cena (cena principal, Bichinho, Codex), mas a escala entre eles se mantém.
 
 Na cena 160×90: personagem e pet com os pés no chão, na frente da casa; a casa um pouco maior e ao fundo.
 
@@ -54,7 +65,7 @@ Base de todas: moldura escura arredondada `#231b38`, cantos sombreados `#1c152a`
 
 ## 5. Ordem de redesenho
 
-1. **Fase 1, a cena:** cenário 160×90, personagem vestido 64×64, as 6 casas 64×64, gatinho 48×48 e árvore.
+1. **Fase 1, a cena:** cenário 160×90, personagem vestido 64×64, as 6 casas 64×64, gatinho 28×24 e árvore.
 2. **Fase 2, navegação e riquezas:** 10 botões da barra 32×32, 4 baús (fechado e aberto) 32×32, moedas, cristais e recompensas.
 3. **Fase 3, arsenal:** os 49 itens 32×32 e as molduras.
 4. **Fase 4, falas e mundo:** 3 rostos 48×48, mapa da campanha e 8 chefões 64×64.
@@ -62,7 +73,7 @@ Base de todas: moldura escura arredondada `#231b38`, cantos sombreados `#1c152a`
 
 ## Observações do Claude (para decidir antes de construir)
 
-1. **Pet do tamanho certo na cena:** pet 48 e personagem 64 deixam o pet com 3/4 da altura do herói; na referência o gato tem menos da metade. Proposta: a grade do pet é 48×48, mas o corpo ocupa **~36 px de altura** dentro dela (o resto é margem e cauda).
-2. **Objetos do Bichinho:** com o pet em 48, a caminha, a banheira e o tapete precisam crescer junto (cerca de 40×14), senão ficam pequenos demais perto dele. Proposta: objetos de **16×16 a 48×16**.
+1. ~~Pet do tamanho certo na cena~~: resolvido com os pets por porte (acima).
+2. **Objetos do Bichinho:** com o gatinho em 24–28, os 16×16 a 32×16 do Gemini servem.
 3. **Cores que faltam na paleta:** pele (3 tons de pessoa), cabelos, vermelho (telhado, rubi), azul (pedras, água, céu), creme/branco (barriga dos pets, paredes) e cinza de pedra. Proposta: completar seguindo a mesma regra de 4 tons.
 4. **Fase 1 é grande (G):** o personagem vestido envolve **35 peças que vão no corpo** (4 elmos, 9 roupas, 5 botas, 13 armas, 4 colares). Proposta: Fase 1 em partes: a) cenário + árvore + gatinho; b) corpo-base + roupas iniciais; c) as 6 casas; d) o resto das peças do corpo.
