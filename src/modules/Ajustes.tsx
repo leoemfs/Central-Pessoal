@@ -136,9 +136,7 @@ export function Ajustes({ route }: ViewProps) {
     <>
       {page ? (
         <>
-          <a className="set-back desk-only" href="#/ajustes">
-            <Icon name="left" size={18} /> Configurações
-          </a>
+          {/* C21: sem "‹ Configurações" aqui: no computador o caminho do topo já leva de volta. */}
           <PageHeader title={page.label} />
         </>
       ) : (

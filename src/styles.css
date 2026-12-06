@@ -14297,6 +14297,15 @@ body.kb-open .fab,
 body.kb-open .bar-pull {
   display: none !important;
 }
+/* C20: no editor, fechar o teclado sem tocar em "Pronto" deixa o texto em edição e a barra de formatação no rodapé:
+   a barra de baixo e o + continuam escondidos até sair da edição. */
+@media (max-width: 899px) {
+  body:has(.ed.editing) .tabbar:not(.jn-gamebar),
+  body:has(.ed.editing) .fab,
+  body:has(.ed.editing) .bar-pull {
+    display: none !important;
+  }
+}
 .ed-done {
   display: none;
 }
@@ -14987,6 +14996,16 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   .tabbar.split .tb-plus:focus-visible .icon {
     outline: 2px solid var(--text);
     outline-offset: 2px;
+  }
+}
+/* E49: sem o + flutuando, o fim da tela não precisa mais da folga dele: o conteúdo desce até logo
+   acima da alça de puxar o menu (barra de 3 peças + margem + alça). */
+@media (max-width: 899px) {
+  body:has(.tabbar.split) .main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  body.bar-labels:has(.tabbar.split) .main {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 }
 /* E49 (revisto): as 3 peças com a mesma altura, que acompanha o tamanho dos ícones (P, M, G) e o nome. */

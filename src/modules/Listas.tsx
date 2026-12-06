@@ -545,9 +545,7 @@ function ListPage({ list: l }: { list: UserList }) {
   return (
     <>
       <div className="list-head">
-        <button type="button" className="icon-btn desk-only" aria-label="Voltar para as listas" onClick={() => (history.length > 1 ? history.back() : goReplace('listas'))}>
-          <Icon name="left" />
-        </button>
+        {/* C21: o voltar daqui saiu; no computador o caminho do topo já leva às listas. */}
         <div className="list-head-title">
           <h2>{l.name}</h2>
           {c && (
