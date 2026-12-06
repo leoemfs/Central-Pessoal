@@ -74,7 +74,7 @@ Os outros modelos (cozinhar, relaxar, caminhada, noite de trabalho) nascem copia
 - **Barra do Núcleo:** **Rotinas · Núcleo · Progresso**. Antes era Progresso · Núcleo · Práticas, e as duas pontas mostravam quase a mesma coisa.
 - **Progresso** (à direita) junta Progresso e Práticas numa tela só: período (7 dias, 30 dias, mês, ano), constância, sequência e recorde, práticas (Mente, treinos, km), histórico das práticas, rotinas (blocos feitos, o que nunca pula e o mais pulado) e atributos. O endereço antigo `#/historico` abre o Progresso.
 - **Rotinas** (à esquerda): abas Hoje · Semana · Modelos.
-- **Casa do Núcleo:** cartão compacto da rotina em cima (bloco de agora, Começar e o próximo) e as abas **Hábitos · Mente · Corpo**. A aba Rituais sai: rituais com horário viram blocos (migração no `normalize`).
+- **Casa do Núcleo:** abas **Hábitos · Mente · Corpo**. O cartão compacto da rotina (bloco de agora, Começar e o próximo) é **opcional**: começa **oculto**, porque o Início já tem o cartão especial (cada coisa num lugar só), e liga ou desliga em **⋮ › Personalizar cartões** (06/12, Leonardo: "deve ser possível ocultar pelo menu de 3 pontinhos; não sei se gostei muito"). A aba Rituais sai: rituais com horário viram blocos (migração no `normalize`).
 
 ## Sincronia com os outros módulos
 | Módulo | O que entra na rotina | O que a rotina devolve |
