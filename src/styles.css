@@ -15742,3 +15742,46 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   --block: inherit;
   margin: 0;
 }
+
+/* M16 (ajuste): estudo livre em destaque e trilhas recolhíveis em "No que vou focar" */
+.fo-free {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--green-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+  text-align: left;
+}
+.fo-free > .icon {
+  flex: none;
+  color: var(--accent-text);
+}
+.fo-free.on {
+  border-color: var(--accent);
+}
+.fo-fold {
+  border-top: 1px solid var(--border);
+}
+.fo-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+}
+.fo-fold-head > .icon:first-child {
+  flex: none;
+  color: var(--accent-text);
+}
+.fo-fold .list {
+  padding-left: 30px;
+}

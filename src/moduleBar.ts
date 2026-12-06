@@ -138,11 +138,11 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'saude',
     name: 'Saúde',
-    sections: ['saude', 'saudehoje', 'saudehist'],
+    sections: ['saude', 'saudedia', 'saudehoje', 'saudehist'],
     items: [
-      { id: 'saudehoje', label: 'Hoje', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
+      { id: 'saudedia', label: 'Dia', icon: 'drop', to: 'saudedia', section: 'saudedia' },
       { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
-      { id: 'saudehist', label: 'Histórico', icon: 'clock', to: 'saudehist', section: 'saudehist' },
+      { id: 'saudehoje', label: 'Hoje', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
     ],
     extra: { id: 'consultas', label: 'Consultas', icon: 'stethoscope', to: 'saude/consultas' },
   },

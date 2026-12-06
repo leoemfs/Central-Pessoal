@@ -39,7 +39,7 @@ import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
-import { SaudeHistorico, SaudeHoje, SaudePage } from './modules/Saude';
+import { SaudeDia, SaudeHistorico, SaudeHoje, SaudePage } from './modules/Saude';
 import { ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
 import { useCardEditor } from './Cards';
 import { barDrag, openMenu, PullToMais } from './BarPull';
@@ -104,7 +104,9 @@ export const SECTIONS: Section[] = [
   // Saúde: o + cria (sono ou plano de dieta); água e refeições marcam com um toque nos cartões.
   { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
   { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
-  { path: 'saudehist', label: 'Histórico', icon: 'clock', view: SaudeHistorico, fab: 'saudehist/menu' },
+  { path: 'saudedia', label: 'Dia', icon: 'drop', view: SaudeDia, fab: 'saudedia/menu' },
+  // Endereço antigo: o Histórico entrou no fim do Hoje.
+  { path: 'saudehist', label: 'Histórico', icon: 'clock', view: SaudeHistorico },
 ];
 
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [

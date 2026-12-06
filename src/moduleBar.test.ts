@@ -82,7 +82,7 @@ test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
 });
 
 test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
-  assert.equal(MODULE_BARS.find((b) => b.id === 'saude')!.items[0].label, 'Hoje');
+  assert.deepEqual(MODULE_BARS.find((b) => b.id === 'saude')!.items.map((i) => i.label), ['Dia', 'Saúde', 'Hoje']);
   assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Progresso');
   assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
   assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));

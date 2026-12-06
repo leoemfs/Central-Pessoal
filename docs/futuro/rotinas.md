@@ -1,6 +1,6 @@
 # Rotinas: o dia montado em blocos (M54)
 
-> Situação: **aprovado (06/12); M54.1 pronto (v0.169.0); M54.2 pronto (v0.170.0); M54.3 pronto (v0.171.0)**. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
+> Situação: **aprovado (06/12); M54.1 pronto (v0.169.0); M54.2 pronto (v0.170.0); M54.3 pronto (v0.172.0)**. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
 > **Afeta:** Núcleo (Rituais viram Rotinas; hábitos e práticas ligados), Início (cartão "Agora"), Estudos (cronograma M48), Listas (Filmes e séries M34, Cozinha), Saúde (sono, água), Agenda (blocos aparecem no dia), Jornada (missões e XP), Revisão semanal, backup.
 
 ## O problema (palavras do Leonardo)
@@ -109,7 +109,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | M54.0 | Prévia visual: modelos de dia, linha do dia, cartão "Agora" e a escolha da noite | M |
 | M54.1 ✅ v0.169.0 | Barra do Núcleo (Rotinas · Núcleo · Progresso), Progresso com Práticas, casa com cartão da rotina e abas Hábitos · Mente · Corpo; modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
 | M54.2 ✅ v0.170.0 | Cartão "Agora" no Início, Começar abre a ferramenta, marcar feito/pulei, linha do dia | M |
-| M54.3 ✅ v0.171.0 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
+| M54.3 ✅ v0.172.0 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
 | M54.5 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
 
@@ -125,7 +125,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Rotinas › Hoje:** linha do dia com o círculo ✓ em cada bloco, o de agora com o botão da ferramenta, feito riscado, pulei apagado; tocar no bloco abre Começar, Feito, Pulei ou Desfazer. Conta "X de Y feitos" (livres não contam).
 - Ainda **não** tem: escolha da noite e resumo do dia (M54.3), empurrar tudo, blocos flexíveis, começo leve, blocos de fora (M54.5).
 
-## M54.3 feito (v0.171.0)
+## M54.3 feito (v0.172.0)
 - Dados: cada modelo tem `nights` (opções de noite: nome e blocos) e `nightAt` (padrão 21:30); `rotinas.nights` guarda a noite escolhida por dia. Tudo com valor padrão no `normalize`; o "Dia de estudos" de antes troca o bloco "Preparar para dormir" das 22:00 (`rot-e7`) pelas duas noites.
 - Regras em `src/rotinas.ts`: `nightFor` (uma noite só entra sozinha; com 2 ou mais, só a escolhida), `nightPending`, `askNight` (depois de `nightAt`, ou antes se os blocos do dia acabaram), `chooseNight`, `dayOver` e `daySummary` ("Hoje: 5 de 7 blocos", livres fora), `routineWeek` (Revisão), `missionBlocks` e `doneBlocksForXp` (Jornada).
 - **Início:** na hora, o cartão vira "Como vai ser a noite?" com as opções lado a lado (horários de cada uma); escolhida, os blocos dela entram na linha. Quando o último bloco começa, o resumo "Hoje: X de Y blocos", sem culpa.
