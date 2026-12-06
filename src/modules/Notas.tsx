@@ -46,9 +46,9 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
   const hist = useRef<{ id: string; at: number; stack: Partial<Note>[] }>({ id: '', at: 0, stack: [] });
   const [, setHistN] = useState(0);
-  const grid = mode === 'notas' && data.settings.notesView !== 'lista';
+  const grid = mode !== 'ideias' && data.settings.notesView !== 'lista';
   usePageMenu([
-    mode === 'notas' && {
+    mode !== 'ideias' && {
       id: 'notes-view',
       label: grid ? 'Ver em lista' : 'Ver em grade',
       icon: grid ? 'list' : 'grid',
@@ -247,9 +247,8 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 <ul className="list">
                   {s.items.map((n) => (
                     <li key={n.id}>
-                      <button type="button" className={`note-item${n.id === selectedId ? ' on' : ''}`} onClick={() => select(n.id)}>
+                      <button type="button" className={`note-item${n.id === selectedId ? ' on' : ''}${n.color ? ` nc-${n.color}` : ''}`} onClick={() => select(n.id)}>
                         <span className="row-title">
-                          {n.color && <span className={`note-dot nc-${n.color}`} aria-hidden />}
                           {n.kind === 'ideia' && <Icon name="bulb" size={14} />}
                           {n.pinned && <Icon name="pin" size={13} />} {n.title.trim() || 'Sem título'}
                         </span>
@@ -680,7 +679,6 @@ export function ColorSheet({ value, onPick, onClose }: { value: string; onPick: 
           </button>
         ))}
       </div>
-      <p className="muted small">Cores escuras, para o texto continuar fácil de ler.</p>
     </Sheet>
   );
 }
