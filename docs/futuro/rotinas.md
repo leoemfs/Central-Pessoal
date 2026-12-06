@@ -60,7 +60,12 @@ Os outros modelos (cozinhar, relaxar, caminhada, noite de trabalho) nascem copia
 - **Agenda:** os blocos de hoje aparecem no dia da Agenda (como os horários do cronograma de estudos), sem virar compromissos.
 - **Jornada:** blocos feitos entram nas Missões de hoje.
 
-## Perguntas antes de construir
+## Decidido (06/12, Leonardo: "rotinas com cartão especial em início")
+- O nome é **Rotinas**, no Núcleo (no lugar de Rituais). A ferramenta "Rotina" da Saúde volta a se chamar **"Hoje"**.
+- No Início, um **cartão especial** da rotina (não um cartão comum): o bloco de agora em destaque, com a cor do bloco, o tempo que falta numa barra, o botão da ferramenta (Começar, Abrir lista, Marcar) e o próximo bloco. À noite, vira a escolha "Como vai ser a noite?". Sem rotina no dia, o cartão some.
+- Lembretes no começo de cada bloco ficam para depois, com as Notificações (N3).
+
+## Perguntas antes de construir (respondidas acima)
 1. **Nome:** "Rotinas" no Núcleo (no lugar de Rituais)? A Saúde já tem uma ferramenta chamada "Rotina" (água, sono e remédios do dia); a proposta é ela voltar a se chamar **"Hoje"**, para não ter duas "Rotina".
 2. **Lembretes:** avisar no começo de cada bloco depende das Notificações (N3). No começo, só o cartão "Agora" no Início. Ok?
 
