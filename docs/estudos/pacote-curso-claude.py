@@ -1,5 +1,5 @@
 """Gera public/estudos/curso-claude.json: "Curso de Claude para desenvolvimento" (pacote pessoal).
-Conferido com a documentação oficial do Claude Code em 15/11/2026. Rode: python3 docs/estudos/pacote-curso-claude.py public/estudos/curso-claude.json"""
+Conferido com a documentação oficial do Claude Code em 15/11/2026 (trilha 1) e 06/12/2026 (trilha 2). Rode: python3 docs/estudos/pacote-curso-claude.py public/estudos/curso-claude.json"""
 import json, sys
 
 D = 'https://code.claude.com/docs/en/'
@@ -19,6 +19,9 @@ F = {
  'settings': ('Claude Code: configurações', D + 'settings', 'doc', ''),
  'mcpsite': ('Model Context Protocol (site oficial)', 'https://modelcontextprotocol.io', 'site', ''),
  'skillsrepo': ('Exemplos de skills da Anthropic', 'https://github.com/anthropics/skills', 'site', 'Skills prontas para estudar o formato.'),
+ 'interactive': ('Claude Code: atalhos do teclado e modo interativo', D + 'interactive-mode', 'doc', ''),
+ 'model': ('Claude Code: modelo e esforço', D + 'model-config', 'doc', ''),
+ 'cloudenv': ('Claude Code: ambientes na nuvem', D + 'cloud-environments', 'doc', 'Rede, variáveis, segredos de rede e script de preparo.'),
 }
 
 def page(serve, como, exemplo, cuidados, exercicio, prompt):
@@ -161,6 +164,116 @@ topic("Configurações: settings.json", ['settings', 'permissions'],
  "Desenhe (no mapa mental) os 3 arquivos de configuração e o que você colocaria em cada um.",
  "Explique os níveis de configuração do Claude Code (usuário, projeto, local, empresa) com um exemplo de conflito entre eles e qual valor vence.")
 
+# ---------- Trilha 2: Usar o Claude gastando menos (pedida em 05/12, conferida em 06/12/2026) ----------
+T1 = T
+T = []
+
+topic("O que gasta uso: tokens e contexto", ['costs'],
+ "Entender de onde vem o gasto, para saber onde economizar.",
+ "- O Claude lê e escreve em **tokens** (pedaços de palavras). O seu limite é contado em tokens.\n- **Contexto** é tudo o que ele está vendo: instruções (CLAUDE.md, descrições de skills e ferramentas), a conversa, os arquivos lidos e as saídas dos comandos.\n- A cada mensagem sua, e a cada vez que ele usa uma ferramenta, **o contexto inteiro é reenviado**. Por isso uma pergunta pequena numa conversa enorme custa caro.\n- O **cache** (uma memória de curto prazo) deixa mais barato o que se repete. Depois de uma pausa longa, a primeira mensagem relê tudo sem esse desconto.\n- O que ele **pensa** e **escreve** também conta.\n- Também gastam: subagentes, tarefas agendadas e o próprio resumo do `/compact`.",
+ 'Uma sessão aberta desde cedo, com 40 arquivos lidos: a pergunta "o teste passou?" reenvia tudo isso. A mesma pergunta numa conversa nova custa quase nada.',
+ ["O gasto cresce com o tamanho da conversa, não com o tamanho da sua pergunta.", "Ler arquivos grandes inteiros enche o contexto rápido: peça o trecho exato.", "Saídas longas de comandos (testes, logs) também ficam no contexto."],
+ "Pense na última conversa longa que você teve com o Claude no Central Pessoal. Liste o que ficou no contexto sem precisar (arquivos, testes, prévias).",
+ "Me explique, com uma analogia do dia a dia, o que são tokens, contexto e cache no Claude Code, e por que uma conversa longa gasta mais mesmo com perguntas curtas.")
+
+topic("Ver o gasto: /usage e /context", ['costs', 'commands'],
+ "Medir antes de cortar: você vê o que pesa e muda o hábito certo.",
+ "- `/usage`: nas assinaturas, mostra as barras de uso do plano e uma **divisão do que consumiu** (skills, subagentes, servidores MCP), com **recomendações**. As teclas `d` e `w` trocam entre o último dia e a última semana.\n- Se aparecer `f to fix`, a tecla `f` aplica as recomendações que ele consegue.\n- `/context`: mostra o que está ocupando o contexto agora.\n- Enquanto ele trabalha, ao lado do indicador aparece quantos tokens a resposta atual já produziu.\n- `/insights`: um relatório de como você trabalha (pedidos mal entendidos, sugestões).\n- Na web e no celular, o uso do plano aparece em claude.ai, em Configurações › Uso.",
+ 'Você roda `/usage` e vê "25% Trim CLAUDE.md · 49k tokens per request": um quarto do seu uso recente carregava um CLAUDE.md enorme. Encurtar resolve.',
+ ["Os números do `/usage` são estimativas feitas no seu aparelho: o uso de outros aparelhos não entra.", "A porcentagem de cada recomendação mostra a parte do uso a que ela se aplica, não quanto você vai economizar.", "No Central Pessoal, o número do dia vem de você: eu não vejo o medidor."],
+ "Se tiver o Claude Code no computador, rode `/context` no começo de uma sessão e de novo depois de ele ler 3 arquivos. Anote o que cresceu.",
+ "Vou colar a saída do meu /usage (ou do /context). Me diga o que mais pesa e quais 3 mudanças de hábito trariam mais economia: [cole aqui]")
+
+topic("/clear, /compact e uma conversa por assunto", ['costs', 'commands'],
+ "Manter a conversa curta. É o hábito que mais economiza.",
+ "- `/clear`: começa do zero e **não custa nada**. Use ao trocar de assunto.\n- Antes de limpar, `/rename nome` dá um nome à sessão; depois, `/resume` volta nela.\n- `/compact`: resume a conversa para liberar espaço. Dá para dizer o que guardar: `/compact foque nos testes e no que mudou`.\n- O `/compact` lê a conversa toda para resumir, então é um pedido grande. Se você não precisa continuar o assunto, `/clear` é melhor.\n- Quando o contexto chega perto do limite, ele resume sozinho.\n- No CLAUDE.md dá para dizer o que guardar nos resumos (um bloco \"Compact instructions\").\n- Na web e no celular: **uma sessão nova por item**, como nos pacotes do Central Pessoal.",
+ 'Terminou o curso de Excel e vai mexer nas Finanças? Sessão nova. A conversa da Agenda ficou longa, mas falta pouco? `/compact guarde o plano e os arquivos mudados`.',
+ ["Depois do `/clear` ele esquece tudo: o que importa precisa estar num arquivo (a Central, o documento do item).", "Resumir várias vezes seguidas perde detalhes: é melhor começar de novo com um bom resumo.", "Na nuvem a conversa também é resumida sozinha quando enche; você percebe porque ele passa a lembrar menos detalhes."],
+ "Escreva em 5 linhas o resumo que você daria para começar uma conversa nova sobre um item em andamento: o que é, o que já foi feito, o que falta e onde está anotado.",
+ "Resuma esta conversa em até 10 linhas para eu começar uma sessão nova sem perder nada importante: objetivo, decisões, arquivos mudados, o que falta e onde está anotado.")
+
+topic("Pedidos que economizam", ['costs', 'workflows'],
+ "Pedido vago faz o Claude procurar no projeto todo. Pedido certeiro vai direto ao ponto.",
+ "- Diga **onde**: o arquivo, a tela ou o módulo (`@src/modules/estudos/Biblioteca.tsx`).\n- Diga **o que é pronto**: \"pronto quando o teste X passar\". Ele confere sozinho e erra menos.\n- **Um assunto por pedido.**\n- **Mande um print** do problema: vale mais que um parágrafo.\n- Corrija cedo: **Esc** interrompe; `/rewind` (ou Esc duas vezes) volta a um ponto anterior.\n- Junte perguntas pequenas numa mensagem só: cada mensagem reenvia o contexto.\n- Peça respostas curtas quando não precisa de explicação.",
+ 'Caro: "melhora o Estudos". Barato: "na Biblioteca, o curso de Excel não aparece na lista (print). Ache o motivo em Biblioteca.tsx e corrija. Pronto quando o curso aparecer e o npm test passar".',
+ ["Pedido curto demais também sai caro: ele adivinha, erra e você pede de novo.", '"Faça uma análise geral do código" é um dos pedidos mais caros que existem.', "Se ele começou pelo caminho errado, pare logo: cada passo errado é uso jogado fora."],
+ "Pegue 3 pedidos seus recentes e reescreva cada um com: onde, o que fazer e pronto quando.",
+ "Reescreva este pedido para gastar menos uso: deixe claro onde mexer, o que fazer, o critério de pronto e o que não fazer. Explique o que mudou: [cole o pedido]")
+
+topic("CLAUDE.md enxuto e documentos lidos só quando precisa", ['memory', 'costs'],
+ "O CLAUDE.md é carregado no começo de **toda** sessão e fica no contexto o tempo todo. Cada linha a mais é paga em todas as mensagens.",
+ "- Mantenha abaixo de umas **200 linhas**, só com o essencial.\n- Regras de uma tarefa específica (revisar PR, criar curso) vão para **skills**: só carregam quando usadas.\n- Os detalhes ficam em documentos que ele abre **só quando precisa**. No Central Pessoal: \"leia `docs/CENTRAL.md`\" e \"abra só o documento do item\" em `docs/futuro/`.\n- Cuidado com `@arquivo` dentro do CLAUDE.md: ele importa o arquivo inteiro em todas as sessões. Para \"leia quando precisar\", escreva só o caminho, sem `@`.\n- O `/usage` avisa quando o CLAUDE.md está pesando.",
+ "O CLAUDE.md do Central Pessoal manda ler a Central primeiro e abrir só o documento do item. Assim a história de todos os itens não entra em toda conversa.",
+ ["Regra repetida em dois lugares gasta em dobro e pode se contradizer.", "O que deve acontecer sempre (ex.: rodar testes) fica melhor num hook do que num texto longo.", "Releia de tempos em tempos: regra velha que ninguém usa só ocupa espaço."],
+ "Conte as linhas do CLAUDE.md do Central Pessoal. Marque 3 trechos que poderiam virar skill ou ir para um documento lido só quando precisa.",
+ "Aqui está meu CLAUDE.md. Separe o que precisa estar sempre carregado do que pode virar skill ou documento lido só quando necessário, e proponha uma versão com menos da metade do tamanho: [cole]")
+
+topic("Skills sob demanda: por que economizam", ['skills', 'costs'],
+ "Ter receitas prontas sem pagar por elas o tempo todo.",
+ "- No começo da sessão, só o **nome e a descrição** de cada skill entram no contexto.\n- O conteúdo inteiro só carrega quando a skill é usada: por você, com `/nome`, ou pelo Claude, quando o pedido combina com a descrição.\n- Depois de carregada, ela fica na conversa até o fim (ou até o `/clear`).\n- A descrição tem limite: na lista, o texto de `description` (mais `when_to_use`) é cortado em 1.536 caracteres.\n- Arquivos de apoio na pasta da skill (exemplos, referências) só são lidos quando ela manda.\n- `disable-model-invocation: true` faz só você chamar a skill, e a descrição sai da lista que o Claude vê.\n- Uma skill de \"visão geral do projeto\" evita que ele leia vários arquivos para se localizar.",
+ 'A skill que cria cursos para o app ocupa só uma linha de descrição até você pedir um curso. Aí ela carrega as regras completas.',
+ ["Skill grande demais (mais de 500 linhas) pesa quando carrega: divida em arquivos de apoio.", "Muitas skills com descrições longas também somam: escreva descrições curtas e certeiras.", "Uma skill usada no começo de uma conversa longa continua ocupando espaço: `/clear` quando terminar."],
+ "Escolha uma regra do CLAUDE.md que só vale para uma tarefa e escreva a descrição (1 ou 2 frases) da skill que a substituiria.",
+ "Me explique como as skills do Claude Code entram no contexto (descrição, conteúdo, arquivos de apoio) e me ajude a decidir o que do meu projeto deveria virar skill: [descreva as tarefas que você repete]")
+
+topic("Criar e organizar suas skills", ['skills', 'skillsrepo', 'web'],
+ "Montar sua caixa de receitas no lugar certo, para funcionar no computador e na nuvem.",
+ "- **Do projeto:** `.claude/skills/<nome>/SKILL.md`. Vai para o Git e funciona também na web e no celular.\n- **Suas:** `~/.claude/skills/<nome>/SKILL.md`. Valem em todos os projetos **do seu computador**; a nuvem não vê.\n- Na nuvem também carregam as skills que você **ativa no claude.ai**.\n- Mesmo nome nos dois lugares: a sua vence a do projeto.\n- Estrutura: um `SKILL.md` curto, com o roteiro, mais arquivos de apoio (`exemplos.md`, `scripts/`) citados no texto.\n- Campos úteis: `description` (quando usar), `argument-hint`, `disable-model-invocation`, `allowed-tools`, `model` e `effort` (modelo e esforço só para aquela tarefa) e `context: fork` (roda num subagente separado).\n- `$ARGUMENTS` (ou `$0`, `$1`...) recebe o que você escreve depois do comando.\n- Os comandos antigos em `.claude/commands/` continuam funcionando; para coisa nova, prefira skill.",
+ "```\n.claude/skills/\n  fechar-item/\n    SKILL.md      (passos para mover o item para Feito)\n  curso/\n    SKILL.md      (como montar um curso)\n    modelo.md     (exemplo de curso, lido só quando precisa)\n```",
+ ["Campo com nome errado é ignorado sem aviso.", "Uma skill, uma tarefa: skill que faz tudo nunca dispara na hora certa.", "Teste com `/nome` antes de confiar que ele vai usar sozinho."],
+ "Desenhe (no mapa mental ou no notebook) as 3 skills que mais ajudariam no Central Pessoal e onde cada uma ficaria: no projeto ou só suas.",
+ "Quero organizar minhas skills do Claude Code. Para cada tarefa abaixo, diga se vira skill do projeto ou pessoal, o nome, a descrição e se precisa de arquivos de apoio: [liste as tarefas]")
+
+topic("Comandos que mais ajudam a economizar", ['commands', 'costs'],
+ "Os comandos certos na hora certa, sem gastar texto explicando.",
+ "- `/clear`: conversa nova (troca de assunto).\n- `/compact [o que guardar]`: resume a conversa.\n- `/rename` e `/resume`: dão nome e voltam a uma sessão.\n- `/rewind`: volta a conversa e o código a um ponto anterior.\n- `/context`: o que está ocupando espaço.\n- `/usage`: uso do plano e recomendações.\n- `/model` troca o modelo; `/effort` troca o esforço.\n- `/plan`: planeja antes de mexer (evita retrabalho).\n- `/mcp`: desliga servidores de ferramentas que você não está usando.\n- `/skills`, `/agents` e `/hooks`: mostram o que está ligado.",
+ "Rotina de uma tarefa: `/plan` → aprovar → construir → testar → `/clear`.",
+ ["O comando só funciona no começo da mensagem.", "Na web e no celular alguns comandos não aparecem ou funcionam diferente; para trocar de assunto, abra uma sessão nova.", "Uma skill com o mesmo nome de um comando toma o lugar dele."],
+ "Monte a sua \"cola\" com 5 comandos e a situação de uso de cada um, e guarde no notebook.",
+ "Monte uma cola de bolso com os comandos com / do Claude Code que mais ajudam a gastar menos, com uma linha de quando usar cada um, para eu consultar no dia a dia.")
+
+topic("Atalhos do teclado no terminal", ['interactive'],
+ "Controlar o Claude sem digitar: interromper, voltar e mudar de modo.",
+ "- **Esc**: interrompe a resposta na hora (ele guarda o que já fez). Use assim que ele for pelo caminho errado.\n- **Esc Esc**: com o campo vazio, abre o menu para voltar a um ponto anterior; com texto, limpa o rascunho.\n- **Shift+Tab**: troca o modo (Manual, Aceitar edições, Plano...).\n- **Ctrl+C**: interrompe; com o campo vazio, apertar duas vezes sai.\n- **Ctrl+R**: procura pedidos antigos.\n- **Ctrl+O**: mostra os detalhes do que ele fez.\n- **Ctrl+B**: manda um comando demorado para o segundo plano.\n- **Ctrl+T**: mostra ou esconde a lista de tarefas dele.\n- **Ctrl+G**: abre o pedido no seu editor de texto (bom para pedidos longos).\n- **Ctrl+V**: cola uma imagem (print).\n- No começo da mensagem: `/` chama comando ou skill; `!` roda um comando do terminal direto; `@` cita um arquivo.",
+ 'Ele começou a reescrever o arquivo inteiro e você queria só uma linha: **Esc** e escreva "só a linha 42". Errou feio? **Esc Esc** e volte ao ponto antes do erro.',
+ ["Os atalhos variam conforme o terminal (no Mac, os que usam Alt precisam de um ajuste no terminal).", "Na web e no celular não há esses atalhos: lá você usa os botões da tela.", "`!` roda o comando de verdade no seu computador: confira antes de apertar Enter."],
+ "Numa sessão de teste, use Esc para interromper uma resposta e Esc Esc para voltar. Anote o que aconteceu com os arquivos.",
+ "Me ensine os 8 atalhos de teclado mais úteis do Claude Code no terminal, em ordem de importância, com uma situação real para cada um.")
+
+topic("Modelo e esforço certos para cada tarefa", ['model', 'costs'],
+ "Não usar um caminhão para levar um envelope.",
+ "- `/model` troca o modelo:\n- `haiku`: rápido e econômico, para tarefas simples;\n- `sonnet`: o dia a dia de programação;\n- `opus`: problemas difíceis e decisões grandes (é o padrão nas assinaturas);\n- `opusplan`: usa o opus para planejar e o sonnet para executar.\n- `/effort` muda o quanto ele pensa: `low`, `medium`, `high`, `xhigh` ou `max`. Pensar também gasta, então esforço menor gasta menos.\n- `/effort auto` volta ao padrão do modelo.\n- Subagentes e skills podem ter modelo próprio (ex.: `model: haiku` para tarefas simples).\n- Troque de modelo no começo de uma tarefa, não no meio: a troca faz perder o desconto do cache.",
+ "Trocar um texto na tela: `sonnet` com `/effort low`. Planejar a Carreira inteira: `opus` com esforço alto, no modo plano.",
+ ["Modelo fraco demais para a tarefa sai mais caro: erra e precisa refazer.", "O limite da sessão e o da semana valem para todos os modelos juntos: trocar de modelo não devolve o limite.", "Na nuvem, use o nome direto (`/model sonnet`)."],
+ "Para 5 tarefas do Central Pessoal (corrigir um texto, módulo novo, curso, erro nas contas, ajuste de cor), escolha o modelo e o esforço e explique por quê.",
+ "Vou listar tarefas do meu projeto. Para cada uma, recomende o modelo (haiku, sonnet ou opus) e o esforço (low a max) no Claude Code, pensando em gastar menos sem perder qualidade: [liste]")
+
+topic("Subagentes: quando economizam e quando gastam", ['agents', 'costs'],
+ "Saber quando vale a pena mandar um ajudante.",
+ "- O subagente trabalha com **contexto próprio** e devolve só o resumo. A conversa principal fica limpa.\n- **Economiza** quando a tarefa gera muita saída: rodar testes, ler logs, procurar em muitos arquivos, ler documentação.\n- **Gasta mais** quando a tarefa é pequena: ele começa do zero, relê o que precisa e tem custo próprio.\n- Dá para escolher um modelo menor para ele (`model: haiku`).\n- Equipes de agentes (vários Claude trabalhando juntos) gastam muito mais: só para trabalhos grandes e bem separados.\n- No Central Pessoal, a regra é: subagente só quando você pedir.",
+ 'Bom uso: "use um subagente para rodar todos os testes e me diga só o que falhou". Mau uso: um subagente para trocar uma palavra num arquivo que já está aberto.',
+ ["Ele não vê a sua conversa: o pedido precisa ser completo.", "Vários subagentes ao mesmo tempo multiplicam o gasto.", "O `/usage` mostra quanto os subagentes consumiram."],
+ "Liste 3 tarefas do Central Pessoal em que um subagente economizaria e 3 em que ele gastaria mais.",
+ "Explique quando um subagente do Claude Code economiza uso e quando gasta mais, e me ajude a escrever um subagente econômico (modelo pequeno, poucas ferramentas) para [tarefa].")
+
+topic("Ambientes na nuvem: rede, segredos e preparo", ['cloudenv', 'web'],
+ "Entender a \"máquina\" onde o Claude trabalha quando você usa a web ou o celular, e configurar só o necessário.",
+ "- Toda sessão na nuvem roda num **ambiente**. Se você não criou nenhum, ela usa o **Default**.\n- O ambiente guarda:\n- **Acesso à rede** (Network access): `None` (nada), `Limited` (o padrão: npm, GitHub e outros endereços já liberados, mais os domínios que você listar) ou `Full` (qualquer site).\n- **Variáveis de ambiente**: configurações no formato `NOME=valor`. Quem usa o ambiente consegue ler.\n- **Segredos de rede** (Network secrets): chaves de API que o Claude usa **sem ver**. A chave é colocada só nos pedidos para o endereço que você indicar.\n- **Script de preparo** (Setup script): instala ferramentas antes de o Claude começar. Ele não enxerga as variáveis nem os segredos.\n- O script roda na primeira sessão. Se terminar em até uns 5 minutos, a máquina pronta fica guardada e as próximas sessões já começam com tudo instalado. Ele roda de novo quando você muda o script ou a rede, e a cada uns 7 dias.\n- Onde mexer: em claude.ai/code, no seletor de ambiente embaixo da caixa de mensagem; numa sessão aberta, na setinha depois do título, em **Edit cloud environment**.\n- Vai junto o que está no repositório (`CLAUDE.md`, `.claude/skills`, `.claude/settings.json`). O que está só no seu computador não vai.",
+ "O Central Pessoal usa o ambiente Default, com rede `Limited` e sem script de preparo: o npm e o GitHub já vêm liberados, e o navegador de testes já vem instalado.",
+ ["**Nunca cole chave ou senha no chat** nem numa variável de ambiente: use os Segredos de rede.", "Libere só os domínios de que a tarefa precisa; `Full` só se for mesmo necessário.", "Script de preparo com erro impede a sessão de começar: use `|| true` no que não for essencial."],
+ "Abra o seletor de ambiente em claude.ai/code e confira qual ambiente o Central Pessoal usa e qual nível de rede ele tem.",
+ "Me explique, como para um iniciante, o que é um ambiente na nuvem do Claude Code (rede, variáveis, segredos, script de preparo) e quando eu precisaria mudar cada um num projeto pessoal.")
+
+topic("A rotina econômica do Central Pessoal", ['costs', 'memory'],
+ "Juntar tudo numa rotina que você já usa, entendendo por que cada parte economiza.",
+ "- **Orçamento por dia** (até 10% do limite semanal): o combinado do CLAUDE.md.\n- **A Central é a memória:** ideias e decisões ficam em `docs/CENTRAL.md`, não na conversa. Assim dá para limpar a conversa sem perder nada.\n- **Um documento por item** em `docs/futuro/`: o Claude abre só o do item.\n- **Anotar → especificar → aprovar → construir → testar:** aprovar antes evita construir errado.\n- **Uma sessão por pacote** e PRs pequenos: conversas curtas e fáceis de revisar.\n- **Tamanho P, M ou G** antes de construir: avisa o que é caro.\n- **Prévia visual só quando a tela muda bastante:** é das partes mais caras.\n- **Mensagem pronta** para a próxima sessão: começa sem reexplicar.",
+ "Fim de um pacote: o Claude manda o link do PR e a mensagem pronta do próximo. Você mescla, abre uma sessão nova e cola a mensagem. A conversa nova começa leve e já sabe o que fazer.",
+ ["Conversa que mistura vários assuntos fica cara: separe em itens na Central.", "Se a sessão ficou longa, peça um resumo e comece outra.", "Teste no celular você mesmo quando puder: os testes no navegador feitos pelo Claude gastam bastante."],
+ "Escreva a mensagem que você colaria para começar uma sessão nova sobre o próximo item da sua fila.",
+ "Revise a minha rotina de trabalho com o Claude (vou descrever) e aponte onde ainda estou gastando uso sem necessidade, com uma sugestão prática para cada ponto: [descreva]")
+
+T2 = T
+
 pack = {
  "formato": "central-pessoal/pacote-de-estudo", "versao": 1,
  "id": "curso-claude", "nome": "Curso de Claude para desenvolvimento",
@@ -169,7 +282,12 @@ pack = {
    "nome": "Claude Code na prática",
    "descricao": "Usar o Claude Code de verdade: pedir bem, CLAUDE.md, permissões, modo plano, skills, subagentes, hooks, MCP, GitHub, nuvem e economia de uso.",
    "pagina": "## Sobre esta trilha\nO curso foi escrito como eu, o Claude, ensinaria uma pessoa a trabalhar comigo em projetos de software. Conferido com a documentação oficial em 15/11/2026.\n\nCada página tem: **para que serve**, **como funciona**, exemplo, **cuidados**, um **exercício** e um **prompt para praticar**.\n\n> As próximas trilhas (Fundamentos, Conversar bem, Construir com a API e Fluxo profissional) chegam pelo mesmo link. Importe de novo: só o que é novo entra.",
-   "topicos": T}]}],
+   "topicos": T1},
+  {
+   "nome": "Usar o Claude gastando menos",
+   "descricao": "Fazer mais com o mesmo limite: contexto, /usage, /clear e /compact, pedidos certeiros, CLAUDE.md enxuto, skills, comandos, atalhos, modelo e esforço, subagentes e ambientes na nuvem.",
+   "pagina": "## Sobre esta trilha\nPedida em 05/12 para usar o Claude no Central Pessoal gastando menos do limite semanal. Conferida com a documentação oficial em 06/12/2026.\n\nA ideia central: **o Claude relê a conversa inteira a cada mensagem**. Quase toda economia vem de manter essa conversa curta e focada, e de carregar instruções só quando precisa.\n\nCada página tem: **para que serve**, **como funciona**, exemplo, **cuidados**, um **exercício** e um **prompt para praticar**.",
+   "topicos": T2}]}],
  "notebook": {"nome": "Curso de Claude", "descricao": "Como trabalhar com o Claude em desenvolvimento de software."},
  "fontes": [{"titulo": v[0], "url": v[1], "tipo": v[2], "nota": v[3]} for v in F.values()],
  "mapas": [{"nome": "Claude Code: as peças", "raiz": {"texto": "Claude Code", "filhos": [
@@ -178,7 +296,16 @@ pack = {
    {"texto": "Controle", "filhos": [{"texto": "Permissões"}, {"texto": "Modos: Manual, Edições, Plano, Auto"}, {"texto": "settings.json"}]},
    {"texto": "Extensões", "filhos": [{"texto": "Skills (receitas)"}, {"texto": "Subagentes (ajudantes)"}, {"texto": "Hooks (sempre acontece)"}, {"texto": "MCP (outras ferramentas)"}]},
    {"texto": "Trabalho", "filhos": [{"texto": "Explorar → planejar → fazer → conferir"}, {"texto": "Git, branch e PR"}, {"texto": "/clear, /compact, /usage"}]},
- ]}}],
- "ciclos": [{"nome": "Ciclo 1: Claude Code na prática", "trilha": "Claude Code na prática"}],
+ ]}},
+  {"nome": "Gastar menos: o que fazer", "raiz": {"texto": "Gastar menos", "filhos": [
+   {"texto": "Conversa curta", "filhos": [{"texto": "/clear ao trocar de assunto"}, {"texto": "/compact dizendo o que guardar"}, {"texto": "Uma sessão por item"}]},
+   {"texto": "Pedir bem", "filhos": [{"texto": "Onde + o quê + pronto quando"}, {"texto": "Print do problema"}, {"texto": "Esc cedo, /rewind"}]},
+   {"texto": "Instruções leves", "filhos": [{"texto": "CLAUDE.md com menos de 200 linhas"}, {"texto": "Skills só quando precisa"}, {"texto": "Documentos lidos sob demanda"}]},
+   {"texto": "Ferramenta certa", "filhos": [{"texto": "haiku · sonnet · opus"}, {"texto": "/effort menor no simples"}, {"texto": "Subagente para saída longa"}]},
+   {"texto": "Medir", "filhos": [{"texto": "/usage (recomendações)"}, {"texto": "/context"}]},
+   {"texto": "Nuvem", "filhos": [{"texto": "Rede Limited"}, {"texto": "Segredos de rede, nunca no chat"}, {"texto": "Script de preparo"}]},
+  ]}}],
+ "ciclos": [{"nome": "Ciclo 1: Claude Code na prática", "trilha": "Claude Code na prática"},
+  {"nome": "Ciclo 2: usar o Claude gastando menos", "trilha": "Usar o Claude gastando menos"}],
 }
 json.dump(pack, open(sys.argv[1], 'w'), ensure_ascii=False, indent=1)
