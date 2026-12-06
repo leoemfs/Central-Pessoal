@@ -7,22 +7,22 @@ def key(c):
   if c not in inv:
     k=[chr(i) for i in range(97,123) if chr(i) not in pal][0]; pal[k]=c; inv[c]=k
   return inv[c]
-C={'Y':'#141020','h':'#231d3a','j':'#3e3a62','l':'#e69c6a','s':'#f2b383','d':'#c67451','D':'#a85e41','e':'#24121a','b':'#6a3a1e','w':'#ffffff','m':'#8a3a2a','n':'#c67451'}
+C={'Y':'#141020','h':'#231d3a','j':'#302a4c','l':'#e69c6a','s':'#f2b383','d':'#c67451','D':'#a85e41','e':'#24121a','b':'#3a1e14','B':'#7a4a2a','W':'#ffffff','w':'#f4ece8','m':'#8a3a2a','n':'#c67451'}
 head=[
 ".YhhhhhhhhhhhhhhhhhhhhhY.",
 ".YhhhjhhhhjhhhhhjhhhhjhY.",
-".YhhhhhhhhhhhhhhhhhhhhhY.",
-".Yhhh"+"ssss"+"lllllll"+"sssss"+"hhh"+"Y",
-".Yhhseeeee"+"lllll"+"eeeees"+"hhY.",
-".Yhhs"+"lllll"+"lllll"+"lllll"+"lhhY.",
-"YdYhss"+"eeee"+"lllll"+"eeee"+"sshhY.",
-"YddYs"+"s"+"ewbe"+"lllll"+"ewbe"+"ldhhY.",
-"YdDYsl"+"ebbe"+"lllll"+"ebbe"+"lddhY.",
-"YddYsl"+"leel"+"llnll"+"leel"+"lddhY.",
-".YYdsl"+"llll"+"lldll"+"llll"+"lddY..",
-"..Ydsl"+"llll"+"lllll"+"llld"+"ddY...",
-"...Ydl"+"llll"+"lmmml"+"llld"+"dY....",
-"....Yd"+"llll"+"lllll"+"lldd"+"Y.....",
+".YhhhhhhjhhhhhjhhhhhhhhY.",
+".Yhhh"+"sl"+"hh"+"sll"+"h"+"lll"+"h"+"lls"+"hh"+"hY.",
+".Yhhs"+"eeee"+"lllllll"+"eeee"+"shhY"+".",
+".Yhss"+"llll"+"ee"+"lll"+"ee"+"llll"+"ddhY.",
+"YdYhs"+"eeeee"+"lllll"+"eeeee"+"dhhY.",
+"YsdYs"+"wbbWe"+"lllll"+"ebbWw"+"ddhY.",
+"YsdYs"+"wbBbe"+"lllnl"+"ebBbw"+"ddhY.",
+"YddYs"+"leeel"+"llnnl"+"leeel"+"ddhY.",
+".YYds"+"sllll"+"lllll"+"lllld"+"ddY..",
+"..Yds"+"lllll"+"mlllm"+"llldd"+"dY...",
+"...Yd"+"lllll"+"lmmml"+"lldd"+"dY....",
+"....Y"+"dllll"+"lllll"+"lddd"+"Y.....",
 ".....Y"+"dddd"+"ddddd"+"dddY"+"......",
 ]
 for j,row in enumerate(head):
