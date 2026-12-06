@@ -125,3 +125,69 @@ test('became estranho volta a null', () => {
   const d = normalize({ notes: [{ id: 'a', became: { kind: 'foguete', id: 'x' } }, { id: 'b', became: { kind: 'lista', id: 'l1' } }] });
   assert.deepEqual(d.notes.map((n) => n.became), [null, { kind: 'lista', id: 'l1' }]);
 });
+
+// ---------- M51 / M52 ----------
+import { addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem } from './notas.ts';
+import { wantedEvents } from './calendarSync.ts';
+
+test('M51: nota antiga ganha cor, caixinhas e lembrete com padrão; registro do Diário ganha cor', () => {
+  const d = normalize({ notes: [{ id: 'a', title: 'x', content: 'y', color: 'roxo-neon', remindAt: 'amanhã' }], journal: [{ id: 'j', createdAt: T, color: 'musgo' }] });
+  assert.deepEqual({ color: d.notes[0].color, checklist: d.notes[0].checklist, remindAt: d.notes[0].remindAt }, { color: '', checklist: false, remindAt: '' });
+  assert.equal(d.journal[0].color, 'musgo');
+});
+
+test('M51: caixinhas marcam, editam, somam e tiram itens', () => {
+  let c = toChecklist('- leite\n\n1. pão\n[x] café');
+  assert.equal(c, 'leite\npão\n[x] café');
+  assert.deepEqual(checkItems(c).map((x) => [x.text, x.done]), [['leite', false], ['pão', false], ['café', true]]);
+  c = toggleItem(c, 0);
+  assert.equal(c, '[x] leite\npão\n[x] café');
+  c = setItemText(c, 0, 'leite integral');
+  assert.equal(c.split('\n')[0], '[x] leite integral');
+  const add = addItem(c, 1, 'ovos');
+  assert.equal(add.line, 2);
+  assert.equal(add.content, '[x] leite integral\npão\novos\n[x] café');
+  assert.equal(removeItem(add.content, 2), c);
+  assert.equal(fromChecklist(c), 'leite integral\npão\ncafé');
+  assert.deepEqual(addItem('', -1, 'x'), { content: 'x', line: 0 });
+});
+
+test('M51: cartão mostra os itens que faltam e quantos foram marcados', () => {
+  const p = notePreview(n('a', { checklist: true, content: 'a\n[x] b\nc\n[x] d' }));
+  assert.deepEqual(p, { text: '', open: ['a', 'c'], done: 2 });
+  assert.equal(notePreview(n('b', { content: ' oi ' })).text, 'oi');
+});
+
+test('M52: atalhos do sino', () => {
+  // Quinta, 10 dez 2026, 10h.
+  const thu = remindPresets(new Date(2026, 11, 10, 10, 0));
+  assert.deepEqual(thu.map((x) => x.at), ['2026-12-10T18:00', '2026-12-11T08:00', '2026-12-12T08:00']);
+  // Sexta à noite: sem "ainda hoje" e sábado é amanhã (não repete).
+  const fri = remindPresets(new Date(2026, 11, 11, 20, 0));
+  assert.deepEqual(fri.map((x) => x.label), ['Amanhã de manhã']);
+  // Sábado: o próximo sábado é daqui a 7 dias.
+  assert.equal(remindPresets(new Date(2026, 11, 12, 9, 0)).at(-1)!.at, '2026-12-19T08:00');
+  assert.equal(formatRemind('2026-12-10T18:00', '2026-12-10'), 'Hoje, 18:00');
+  assert.equal(formatRemind('2026-12-11T08:00', '2026-12-10'), 'Amanhã, 08:00');
+  assert.equal(formatRemind('2026-12-12T08:00', '2026-12-10'), 'Sáb, 12 dez, 08:00');
+});
+
+test('M52: lembrete vira compromisso com 🔔 que abre a nota, avisa na hora e sai junto', () => {
+  let d = normalize({ notes: [n('a', { title: 'Lavar a moto' })], settings: { googleCalendar: { on: true, events: true } } });
+  d = setNoteReminder(d, 'a', '2026-12-10T18:00');
+  const ev = d.events.find((e) => e.id === 'nr-a')!;
+  assert.deepEqual([ev.title, ev.date, ev.time, ev.origin, ev.remind], ['🔔 Lavar a moto', '2026-12-10', '18:00', 'arquivo/abrir-a', true]);
+  assert.equal(d.notes[0].remindAt, '2026-12-10T18:00');
+  const g = wantedEvents(d, '2026-12-09').find((x) => x.summary === '🔔 Lavar a moto')!;
+  assert.deepEqual([g.start, g.end, g.reminder], ['2026-12-10T18:00:00', '2026-12-10T18:15:00', 0]);
+  // Trocar a hora não duplica.
+  d = setNoteReminder(d, 'a', '2026-12-11T08:00');
+  assert.equal(d.events.filter((e) => e.id === 'nr-a').length, 1);
+  // Arquivou e renomeou: o compromisso acompanha.
+  d = { ...d, notes: d.notes.map((x) => ({ ...x, title: 'Moto', archived: true })) };
+  d = syncNoteReminder(d, 'a');
+  assert.deepEqual([d.events[0].title, d.events[0].origin], ['🔔 Moto', 'notasarq/abrir-a']);
+  // Nota apagada: o lembrete sai.
+  assert.equal(syncNoteReminder({ ...d, notes: [] }, 'a').events.length, 0);
+  assert.equal(setNoteReminder(d, 'a', null).events.length, 0);
+});
