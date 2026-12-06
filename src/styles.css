@@ -15860,3 +15860,16 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .routine-tip .btn-row {
   margin-top: 8px;
 }
+
+/* Tutorial da barra: o + também ganha destaque no passo dele. */
+body[data-coach='plus'] .tabbar .tb-plus .icon {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}
+/* E53: no Início, a casa ganha o mesmo preenchimento fraquinho do módulo aberto (contorno continua). */
+@media (max-width: 899px) {
+  .tabbar.split > a.tb.tb-home.active {
+    background: color-mix(in srgb, var(--accent) 22%, var(--glass));
+  }
+}
