@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backStack, historyMoves, nextStack, replaceTop } from './navStack.ts';
+import { asksBeforeHome, backStack, historyMoves, nextStack, replaceTop } from './navStack.ts';
 
 const HOMES: Record<string, string> = { financas: 'financas', orcamento: 'financas', relatorios: 'financas', diario: 'diario', humor: 'diario' };
 const homeOf = (p: string) => HOMES[p] ?? null;
@@ -65,4 +65,14 @@ test('E39: entradas do histórico a voltar e a criar ao trocar de trilha', () =>
   assert.deepEqual(historyMoves(3, 3), { back: 0, push: 0 });
   assert.deepEqual(historyMoves(3, 1, 2), { back: 4, push: 0 });
   assert.deepEqual(historyMoves(2, 3, 1), { back: 1, push: 1 });
+});
+
+test('E50: voltar da casa do módulo para o Início pede confirmação; das ferramentas e outras telas, não', () => {
+  const homeOf = (p: string) => (p === 'financas' || p === 'orcamento' ? 'financas' : p === 'ajustes' ? null : p);
+  assert.equal(asksBeforeHome(['inicio', 'financas'], 0, homeOf), true);
+  assert.equal(asksBeforeHome(['inicio', 'financas', 'orcamento'], 1, homeOf), false); // Orçamento → Finanças
+  assert.equal(asksBeforeHome(['inicio', 'orcamento'], 0, homeOf), false); // ferramenta não é casa
+  assert.equal(asksBeforeHome(['inicio', 'ajustes'], 0, homeOf), false); // tela fora de módulo
+  assert.equal(asksBeforeHome(['inicio', 'financas/nova'], 0, homeOf), false);
+  assert.equal(asksBeforeHome(['inicio'], 0, homeOf), false);
 });

@@ -1,5 +1,5 @@
 import { barFor } from './moduleBar';
-import { clean, historyMoves, nextStack, replaceTop, ROOT, type NavKind } from './navStack';
+import { asksBeforeHome, clean, historyMoves, nextStack, replaceTop, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
 import { useEffect, useState } from 'react';
 
@@ -21,6 +21,12 @@ export function useRoute(): Route {
   const [route, setRoute] = useState(() => parse(0));
   useEffect(() => {
     const onHash = () => {
+      // E50: o voltar foi segurado na casa do módulo; o endereço já voltou ao que era: nada muda na tela.
+      if (heldHash && window.location.hash === heldHash) {
+        heldHash = '';
+        return;
+      }
+      heldHash = '';
       setRoute((r) => parse(r.n + 1));
       window.scrollTo(0, 0);
     };
@@ -43,6 +49,11 @@ let trail: string[] = [ROOT];
 let pending: (() => void) | null = null;
 let armed = false; // a entrada de guarda está embaixo do Início?
 let exitTimer = 0;
+// E50: voltar da casa do módulo para o Início pede um segundo voltar.
+let homeOk = false;
+let homeTimer = 0;
+let direct = false; // a seta ‹ do topo volta direto, sem aviso
+let heldHash = '';
 const KEY = 'cp-trilha';
 const EXIT_MS = 3000;
 
@@ -92,6 +103,12 @@ function apply(next: string[]) {
     pending = write;
     history.go(-back);
   } else write();
+}
+
+/** E50: a seta ‹ do topo volta direto (o aviso é só para o voltar do celular). */
+export function backDirect() {
+  direct = true;
+  history.back();
 }
 
 /** E25: há para onde voltar (a seta ‹ do topo aparece)? */
@@ -170,6 +187,21 @@ export function startNavigation() {
       askToLeave();
       return;
     }
+    const wasDirect = direct;
+    direct = false;
+    if (st?.nav === 'cp' && !wasDirect && !homeOk && asksBeforeHome(trail, st.d, homeOf)) {
+      // E50: primeiro voltar na casa do módulo: fica nela e avisa; um segundo voltar em 3 s vai ao Início.
+      const top = trail[1];
+      heldHash = `#/${top}`;
+      history.pushState({ nav: 'cp', d: 1 }, '', heldHash);
+      window.setTimeout(() => (heldHash = ''), 400); // se o navegador não avisar a troca, esquece logo
+      homeOk = true;
+      notify('Volte novamente para ir ao Início');
+      window.clearTimeout(homeTimer);
+      homeTimer = window.setTimeout(() => (homeOk = false), EXIT_MS);
+      return;
+    }
+    homeOk = false;
     if (st?.nav === 'cp' && st.d < trail.length) {
       // Voltar (ou avançar) de verdade: a trilha fica com os níveis até esta entrada.
       if (st.d < trail.length - 1) trail = trail.slice(0, st.d + 1);
@@ -190,6 +222,7 @@ export function startNavigation() {
 
   // Tocar na tela enquanto o aviso de sair aparece: fica no app (a guarda volta na hora).
   const stay = () => {
+    homeOk = false; // tocar na tela cancela também o aviso de ir ao Início
     if (!armed && onExitEntry()) rearm();
   };
   window.addEventListener('pointerdown', stay, true);

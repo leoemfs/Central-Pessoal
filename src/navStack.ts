@@ -61,3 +61,13 @@ export function historyMoves(fromLen: number, toLen: number, overlays = 0): { ba
   const to = Math.max(1, toLen);
   return { back: overlays + Math.max(0, from - to), push: Math.max(0, to - from) };
 }
+
+/**
+ * E50: o voltar do celular na casa de um módulo (trilha Início › módulo) pede confirmação antes de ir ao Início.
+ * `d` = nível da entrada para onde o navegador voltou.
+ */
+export function asksBeforeHome(stack: string[], d: number, homeOf: (path: string) => string | null): boolean {
+  if (d !== 0 || stack.length !== 2) return false;
+  const t = stack[1];
+  return pathOf(t) === t && homeOf(t) === t;
+}

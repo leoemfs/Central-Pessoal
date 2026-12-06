@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
-import { canGoBack, getTrail, go, goReplace, navigate, useRoute, type Route } from './router';
+import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, type Route } from './router';
 import { buildCrumbs } from './crumbs';
 import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
@@ -498,7 +498,7 @@ export function App() {
       <header className={`topbar${barHidden ? ' hidden' : ''}`}>
         {/* E25: sem menu ☰ (o menu inteiro fica na gaveta, puxando a barra). Fora do Início, a seta ‹ sobe um nível. */}
         {canGoBack() && section.path !== 'inicio' ? (
-          <button type="button" className="icon-btn topbar-back" onClick={() => history.back()} aria-label="Voltar">
+          <button type="button" className="icon-btn topbar-back" onClick={backDirect} aria-label="Voltar">
             <Icon name="left" />
           </button>
         ) : (
