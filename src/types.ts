@@ -1210,4 +1210,9 @@ export interface Rotinas {
   overrides: Record<string, string>;
   /** Dias pulados (sem adiar nada). */
   skipped: string[];
+  /** M54.2: feito ✓ ou pulei de cada bloco, por dia (AAAA-MM-DD → id do bloco → situação). */
+  marks: Record<string, Record<string, BlockMark>>;
 }
+
+/** M54.2: situação de um bloco no dia (sem marca = ainda não). Pulei não é falha. */
+export type BlockMark = 'feito' | 'pulei';

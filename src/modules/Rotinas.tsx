@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
-import { useSubAction } from '../router';
-import type { AppData, DayModel, Habit, RoutineBlock } from '../types';
+import { go, useSubAction } from '../router';
+import type { AppData, BlockMark, DayModel, Habit, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
 import { Empty, Field, Icon, notify, PageHeader, Pill, Segmented, Sheet } from '../ui';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HabitCheck, qtyText } from './Habitos';
 import {
+  blockAction, blockTime, dayCount, isFreeBlock, markBlock, markOf,
   BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
 } from '../rotinas';
@@ -17,6 +18,8 @@ type Tab = 'hoje' | 'semana' | 'modelos';
 const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // segunda primeiro
 const FULL_DAY = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+const minText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 const nowMinutes = () => {
   const d = new Date();
@@ -93,6 +96,8 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const cur = currentBlock(blocks, now);
   const during = habitsDuringDay(data.habits, r, today);
   const changed = today in r.overrides;
+  const count = dayCount(r, today);
+  const [open, setOpen] = useState<RoutineBlock | null>(null);
 
   return (
     <>
@@ -173,29 +178,66 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
           <section className="card">
             <div className="card-head">
               <h2>Blocos de hoje</h2>
-              <span className="muted small">{blocks.length}</span>
+              <span className="muted small">{count.total ? `${count.done} de ${count.total} feitos` : nBlocks(blocks.length)}</span>
             </div>
             <ul className="list routine-line">
               {blocks.map((b) => {
                 const isNow = cur?.id === b.id && cur.from === b.from;
+                const mark = markOf(r, today, b.id);
                 const past = !isNow && toMin(b.end) <= now && toMin(b.end) > toMin(b.start);
                 return (
-                  <li key={`${b.from}-${b.id}`} className={`row routine-block${isNow ? ' now' : ''}${past ? ' past' : ''}`} style={{ borderLeftColor: b.color }}>
+                  <li key={`${b.from}-${b.id}`} className={`row routine-block${isNow ? ' now' : ''}${past && !mark ? ' past' : ''}${mark ? ` is-${mark}` : ''}`} style={{ borderLeftColor: b.color }}>
                     <span className="tabular routine-time">
                       {b.start}
                       <span className="muted small">{b.end}</span>
                     </span>
-                    <div className="row-body">
+                    <button type="button" className="row-body routine-open" onClick={() => setOpen(b)} aria-label={`${b.name}: opções`}>
                       <span className="row-title">{b.name}</span>
-                      <span className="row-meta">{blockLinkLabel(b.link, data)}</span>
-                    </div>
-                    {isNow && <Pill tone="green">Agora</Pill>}
+                      <span className="row-meta">
+                        {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
+                        {blockLinkLabel(b.link, data)}
+                      </span>
+                      {isNow && !mark && (
+                        <span className="routine-now-tag">
+                          <Pill tone="green">Agora</Pill>
+                        </span>
+                      )}
+                    </button>
+                    {isNow && !mark && blockAction(b).to ? (
+                      <BlockButton b={b} day={today} />
+                    ) : (
+                      <button
+                        type="button"
+                        className={`routine-check${mark === 'feito' ? ' on' : ''}`}
+                        aria-pressed={mark === 'feito'}
+                        aria-label={mark === 'feito' ? `Desfazer feito: ${b.name}` : `Feito: ${b.name}`}
+                        onClick={() => update(markBlock(today, b, mark === 'feito' ? undefined : 'feito'))}
+                      >
+                        <Icon name="check" size={16} />
+                      </button>
+                    )}
                   </li>
                 );
               })}
             </ul>
           </section>
         ))}
+
+      {open && (
+        <Sheet title={open.name} onClose={() => setOpen(null)}>
+          <p className="muted small">
+            <span className="tabular">
+              {open.start} a {open.end}
+            </span>{' '}
+            · {blockLinkLabel(open.link, data)}
+            {isFreeBlock(open) ? ' · tempo livre nunca é falha' : ''}
+          </p>
+          <div className="btn-row" onClick={() => setOpen(null)}>
+            {!markOf(r, today, open.id) && <BlockButton b={open} day={today} />}
+            <MarkButtons b={open} day={today} mark={markOf(r, today, open.id)} />
+          </div>
+        </Sheet>
+      )}
 
       {pick && (
         <Sheet title="Trocar o modelo de hoje" onClose={() => setPick(false)}>
@@ -256,7 +298,114 @@ function DuringRow({ h, today }: { h: Habit; today: string }) {
   );
 }
 
-/** M54.1: cartão compacto da rotina na casa do Núcleo (começa oculto; liga em ⋮ › Personalizar cartões). */
+/** M54.2: o botão da ferramenta do bloco (Começar, Abrir lista ou Marcar). Marcar = feito ✓. */
+export function BlockButton({ b, day, primary = true }: { b: RoutineBlock; day: string; primary?: boolean }) {
+  const { update } = useStore();
+  const a = blockAction(b);
+  const cls = `btn small${primary ? ' primary' : ''}`;
+  if (a.to)
+    return (
+      <button type="button" className={cls} onClick={() => go(a.to)} aria-label={`${a.label}: ${b.name}`}>
+        <Icon name="right" size={14} /> {a.label}
+      </button>
+    );
+  return (
+    <button type="button" className={cls} onClick={() => update(markBlock(day, b, 'feito'))} aria-label={`Marcar feito: ${b.name}`}>
+      <Icon name="check" size={14} /> {a.label}
+    </button>
+  );
+}
+
+/** Feito ✓ e Pulei (Pulei não aparece em bloco livre: tempo livre nunca é falha). Marcado: mostra a situação e Desfazer. */
+function MarkButtons({ b, day, mark }: { b: RoutineBlock; day: string; mark: BlockMark | undefined }) {
+  const { update } = useStore();
+  if (mark)
+    return (
+      <>
+        <Pill tone={mark === 'feito' ? 'green' : 'gray'}>{mark === 'feito' ? '✓ Feito' : 'Pulei'}</Pill>
+        <button type="button" className="btn small ghost" onClick={() => update(markBlock(day, b, undefined))}>
+          Desfazer
+        </button>
+      </>
+    );
+  return (
+    <>
+      {blockAction(b).to && (
+        <button type="button" className="btn small" onClick={() => update(markBlock(day, b, 'feito'))} aria-label={`Feito: ${b.name}`}>
+          <Icon name="check" size={14} /> Feito
+        </button>
+      )}
+      {!isFreeBlock(b) && (
+        <button type="button" className="btn small ghost" onClick={() => update(markBlock(day, b, 'pulei'))} aria-label={`Pulei: ${b.name}`}>
+          Pulei
+        </button>
+      )}
+    </>
+  );
+}
+
+/** M54.2: cartão especial do Início. Sem rotina no dia (sem modelo, dia livre ou pulado), some. */
+export function RoutineHomeCard() {
+  const { data } = useStore();
+  const today = todayISO();
+  const now = useNow();
+  const r = data.rotinas;
+  const blocks = blocksFor(r, today);
+  if (!blocks.length) return null;
+  const cur = currentBlock(blocks, now);
+  const next = blocks.find((b) => toMin(b.start) > now && b !== cur);
+  const model = modelFor(r, today);
+  const count = dayCount(r, today);
+  const mark = cur && markOf(r, today, cur.id);
+  const t = cur && blockTime(cur, now);
+  const color = cur?.color ?? next?.color ?? model?.color ?? '#94a3b8';
+  return (
+    <section className="card raised routine-hero" style={{ ['--block' as string]: color }} aria-label="Rotina de agora">
+      <div className="card-head">
+        <h2>{cur ? 'Agora' : next ? 'Próximo bloco' : 'Rotina de hoje'}</h2>
+        <a className="link" href="#/rotinas">
+          {model ? model.name : 'Ver o dia'}
+        </a>
+      </div>
+      {cur && t ? (
+        <>
+          <p className="routine-hero-time tabular">
+            {cur.start} a {cur.end}
+          </p>
+          <p className="routine-hero-name">{cur.name}</p>
+          <div className="routine-bar" role="progressbar" aria-label="Tempo do bloco" aria-valuenow={Math.round(t.pct)} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${t.pct}%` }} />
+          </div>
+          <p className="muted small">Faltam {minText(t.left)}</p>
+          <div className="btn-row">
+            {!mark && <BlockButton b={cur} day={today} />}
+            <MarkButtons b={cur} day={today} mark={mark} />
+          </div>
+        </>
+      ) : next ? (
+        <>
+          <p className="routine-hero-time tabular">
+            {next.start} a {next.end}
+          </p>
+          <p className="routine-hero-name">{next.name}</p>
+          <p className="muted small">Começa em {minText(toMin(next.start) - now)}. Até lá, tempo livre.</p>
+        </>
+      ) : (
+        <p className="muted small">
+          Blocos de hoje encerrados
+          {count.total ? ` · ${count.done} de ${count.total} feitos, sem culpa` : ''}.
+        </p>
+      )}
+      {cur && next && (
+        <p className="routine-next small">
+          <span className="dot" style={{ background: next.color }} /> Depois: <span className="tabular">{next.start}</span> · {next.name}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** M54.1: cartão compacto da rotina na casa do Núcleo (começa oculto; liga em ⋮ › Personalizar cartões). M54.2: mesmo botão do Início. */
 export function RoutineNowCard() {
   const { data } = useStore();
   const today = todayISO();
@@ -266,6 +415,7 @@ export function RoutineNowCard() {
   const cur = currentBlock(blocks, now);
   const next = blocks.find((b) => toMin(b.start) > now && b !== cur);
   const model = modelFor(data.rotinas, today);
+  const mark = cur && markOf(data.rotinas, today, cur.id);
   return (
     <section className="card">
       <div className="card-head">
@@ -275,12 +425,15 @@ export function RoutineNowCard() {
         </a>
       </div>
       {cur ? (
-        <p>
-          <span className="tabular">
-            {cur.start} a {cur.end}
-          </span>{' '}
-          · <strong>{cur.name}</strong>
-        </p>
+        <div className="toggle-row">
+          <p>
+            <span className="tabular">
+              {cur.start} a {cur.end}
+            </span>{' '}
+            · <strong>{cur.name}</strong>
+          </p>
+          {mark ? <Pill tone={mark === 'feito' ? 'green' : 'gray'}>{mark === 'feito' ? '✓ Feito' : 'Pulei'}</Pill> : <BlockButton b={cur} day={today} primary={false} />}
+        </div>
       ) : (
         <p className="muted small">Nenhum bloco agora.</p>
       )}

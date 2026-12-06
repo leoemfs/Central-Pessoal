@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { arrange, hideCard, showCard } from './cardLayout.ts';
 import { normalize } from './data.ts';
-import { BASE_ID, blocksFor, currentBlock, defaultRotinas, FREE_ID, habitsDuringDay, modelFor, normalizeRotinas, setToday, skipDay, STUDY_ID, deleteModel } from './rotinas.ts';
+import { BASE_ID, blocksFor, currentBlock, defaultRotinas, FREE_ID, habitsDuringDay, modelFor, normalizeRotinas, setToday, skipDay, STUDY_ID, deleteModel, blockAction, blockTime, dayCount, markBlock, markOf } from './rotinas.ts';
+import { recordSession } from './practices.ts';
 
 const MON = '2026-12-07';
 const TUE = '2026-12-08';
@@ -66,4 +67,42 @@ test('cartão que começa oculto: aparece ao ligar e continua ligado depois de m
   assert.deepEqual(arrange(cards, on).shown.map((c) => c.id), ['rotina', 'hoje']);
   const other = hideCard(cards, undefined, 'hoje');
   assert.deepEqual(arrange(cards, other).shown.map((c) => c.id), []);
+});
+
+// ── M54.2: feito ✓ e pulei ──
+
+test('feito e pulei por dia; bloco de hábito marca e desmarca o hábito; livre não conta', () => {
+  let d = normalize({ habits: [habit('fio', { time: '22:30' })] });
+  const blocks = blocksFor(d.rotinas, MON);
+  const fio = blocks.find((b) => b.link === 'habito:fio')!;
+  const livre = blocks.find((b) => !b.link)!;
+  d = markBlock(MON, fio, 'feito')(d);
+  assert.equal(markOf(d.rotinas, MON, fio.id), 'feito');
+  assert.ok(d.habits[0].checks.includes(MON));
+  d = markBlock(MON, livre, 'pulei')(d);
+  // Livres não entram na conta: 8 blocos, 3 livres → 5.
+  assert.deepEqual(dayCount(d.rotinas, MON), { done: 1, skipped: 0, total: 5 });
+  d = markBlock(MON, fio, undefined)(d);
+  assert.equal(d.habits[0].checks.includes(MON), false);
+  assert.equal(markOf(d.rotinas, TUE, fio.id), undefined); // guardado por dia
+  // Sobrevive ao normalize (backup); lixo some.
+  const n = normalize({ ...d, rotinas: { ...d.rotinas, marks: { ...d.rotinas.marks, x: { a: 'feito' }, [TUE]: { b: 'talvez' } } } });
+  assert.deepEqual(n.rotinas.marks, { [MON]: { [livre.id]: 'pulei' } });
+});
+
+test('concluir a prática marca o bloco ligado; botão abre a ferramenta', () => {
+  let d = normalize({});
+  const along = blocksFor(d.rotinas, MON).find((b) => b.link === 'pratica:alongamento')!;
+  d = recordSession({ type: 'alongamento', sub: 'lombar', title: 'Lombar', minutes: 10 }, MON)(d);
+  assert.equal(markOf(d.rotinas, MON, along.id), 'feito');
+  assert.deepEqual(blockAction(along), { label: 'Começar', to: 'nucleo/pratica/alongamento' });
+  assert.equal(blockAction({ ...along, link: 'lista:l1' }).label, 'Abrir lista');
+  assert.equal(blockAction({ ...along, link: 'sono' }).to, 'saude/sono');
+  assert.equal(blockAction({ ...along, link: '' }).label, 'Marcar');
+});
+
+test('tempo que falta no bloco, inclusive passando da meia-noite', () => {
+  const b = { id: 'x', start: '23:30', end: '00:30', name: 'x', link: '', color: '' };
+  assert.deepEqual(blockTime(b, 0), { left: 30, pct: 50 });
+  assert.deepEqual(blockTime({ ...b, start: '17:45', end: '18:00' }, 17 * 60 + 48), { left: 12, pct: 20 });
 });
