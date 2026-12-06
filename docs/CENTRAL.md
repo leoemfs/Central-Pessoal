@@ -488,7 +488,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
-| N2.19 Prévias 1 e 2: personagem 64 px com 5 conjuntos de roupa, 6 pets 48 px e fundo dia/noite, com troca na cena (06/12) | https://claude.ai/artifact/M2NcfV3aaKq1yw3oQnWYBJ |
+| N2.19 Prévias 1 e 2: personagem 64 px com 5 conjuntos de roupa, 6 pets 48 px (gato, cão e raposa de 4 patas, a pedido) e fundo dia/noite, com troca na cena (06/12) | https://claude.ai/artifact/M2NcfV3aaKq1yw3oQnWYBJ |
 | E49 Barra com tamanhos iguais (casa = meio = +, casa sem nome, + cresce ao rolar), com estilo, nome, P/M/G, forma e tela estreita (05/12) | https://claude.ai/artifact/Rn2JP5Mmb6pZ83WZwYNTrq |
 | E49 Menu do + compacto, no estilo do ⋮, Início e Finanças (05/12) | https://claude.ai/artifact/SDBFAWVJ17q6xZNLyk9T7F |
 | E49 Barra separada, tela inteira: redondo × quase redondo, Clássico × Flat, com/sem nomes (05/12) | https://claude.ai/artifact/HBkSp6AcXKZvWLQaoHxgYP |
