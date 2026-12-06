@@ -1188,7 +1188,14 @@ export interface RoutineBlock {
   /** '' livre · 'pratica:<link>' · 'habito:<id>' · 'estudos' · 'lista:<id>' · 'sono'. */
   link: string;
   color: string;
+  /**
+   * Ajustes do M54: bloco flexível. Sem valor = hora marcada.
+   * 'janela' = "fazer entre start e end" (sem hora certa dentro dela); 'quando' = "quando der" (sem horário).
+   */
+  flex?: BlockFlex;
 }
+
+export type BlockFlex = 'janela' | 'quando';
 
 /** M54: modelo de dia ("Dia de estudos", "Dia livre"…). */
 export interface DayModel {

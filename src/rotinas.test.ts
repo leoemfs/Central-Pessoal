@@ -297,3 +297,74 @@ test('normalize: moves com valor padrão e lixo descartado', () => {
   const r = normalizeRotinas({ models: [], moves: { '2026-12-07': { a: [{ start: '10:00', end: '11:00' }, { start: 'x' }] }, ruim: { a: [] } } }, []);
   assert.deepEqual(r.moves, { '2026-12-07': { a: [{ start: '10:00', end: '11:00' }] } });
 });
+
+// ── Ajustes do M54: Empurrar tudo e blocos flexíveis ────────────────────────
+import { blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay, saveModel, timedBlocks } from './rotinas.ts';
+
+test('Empurrar tudo: move só os que faltam; marcados, já acabados e blocos de fora ficam', () => {
+  let d = syncData();
+  // 18:10: alongamento e meditação acabaram; tempo livre (18:00–18:30) está em andamento.
+  d = markBlock(MON, blocksFor(d.rotinas, MON).find((b) => b.id === 'rot-e6')!, 'feito')(d);
+  const ids = pushTargets(d.rotinas, MON, 18 * 60 + 10).map((b) => b.id);
+  assert.deepEqual(ids, ['rot-e3', 'rot-e4', 'rot-e5']);
+  const outsideBefore = outsideFor(d, MON);
+  d = pushRest(MON, 30, 18 * 60 + 10)(d);
+  const at = (id: string) => blocksFor(d.rotinas, MON).find((b) => b.id === id)!;
+  assert.deepEqual([at('rot-e1').start, at('rot-e3').start, at('rot-e4').start, at('rot-e4').end, at('rot-e6').start], ['17:30', '18:30', '19:00', '20:30', '21:30']);
+  assert.deepEqual(at('rot-e4').moved, { start: '18:30', end: '20:00' });
+  assert.deepEqual(outsideFor(d, MON), outsideBefore);
+  assert.equal(dayMoved(d.rotinas, MON), true);
+  // Só neste dia; e dá para voltar tudo ao horário do modelo.
+  assert.equal(blocksFor(d.rotinas, '2026-12-09').find((b) => b.id === 'rot-e4')!.start, '18:30');
+  d = resetDay(MON)(d);
+  assert.equal(dayMoved(d.rotinas, MON), false);
+  assert.equal(at('rot-e4').start, '18:30');
+});
+
+test('Empurrar tudo num bloco dividido move só o pedaço que falta', () => {
+  let d = syncData();
+  const study = blocksFor(d.rotinas, MON).find((b) => b.link === 'estudos')!;
+  d = adjustBlock(MON, study, { start: '19:00', end: '19:30' })(d);
+  d = pushRest(MON, 15, 19 * 60 + 10)(d);
+  assert.deepEqual(d.rotinas.moves[MON]['rot-e4'], [{ start: '18:30', end: '19:00' }, { start: '19:45', end: '20:15' }]);
+});
+
+test('blocos flexíveis: "entre X e Y" e "quando der" não empurram, não conflitam e não seguram o fim do dia', () => {
+  let d = syncData();
+  const m = modelFor(d.rotinas, MON)!;
+  d = saveModel({
+    ...m,
+    blocks: [
+      ...m.blocks,
+      { id: 'f1', start: '18:45', end: '20:00', name: 'Cozinhar', link: 'lista:x', color: '#f59e0b', flex: 'janela' },
+      { id: 'f2', start: '23:00', end: '23:30', name: 'Ligar para a mãe', link: 'lista:y', color: '#f472b6', flex: 'quando' },
+    ],
+  })(d);
+  const blocks = blocksFor(d.rotinas, MON);
+  const f1 = blocks.find((b) => b.id === 'f1')!;
+  const f2 = blocks.find((b) => b.id === 'f2')!;
+  assert.equal(blockWhen(f1), 'entre 18:45 e 20:00');
+  assert.equal(blockWhen(f2), 'quando der');
+  assert.equal(isAnytime(f2), true);
+  // Hora marcada primeiro; "entre" só quando não há outro; "quando der" nunca é o de agora.
+  assert.equal(currentBlock(blocks, 19 * 60)?.id, 'rot-e4');
+  assert.equal(currentBlock(blocks.filter((b) => b.id !== 'rot-e4'), 19 * 60)?.id, 'f1');
+  assert.equal(currentBlock(blocks, 23 * 60 + 10)?.id === 'f2', false);
+  // Linha do dia sem "quando der"; conflito (reunião 19:00) só no bloco de hora marcada.
+  assert.equal(dayLine(blocks, []).some((x) => x.kind === 'bloco' && x.b.id === 'f2'), false);
+  assert.equal(timedBlocks(blocks).length, blocks.length - 1);
+  assert.deepEqual(conflictsFor(blocks, outsideFor(d, MON)).map((c) => c.block.id).includes('f1'), false);
+  // Empurrar não mexe neles; e contam no "X de Y".
+  assert.equal(pushTargets(d.rotinas, MON, 18 * 60).some((b) => b.flex), false);
+  assert.equal(dayCount(d.rotinas, MON).total, 5); // alongamento, meditação, estudos + os dois flexíveis
+  // "Quando der" às 23:00 não impede o fim do dia (o modelo tem noite pendente: escolhe a curta).
+  d = chooseNight(MON, m.nights[1].id)(d);
+  const lastTimed = Math.max(...timedBlocks(blocksFor(d.rotinas, MON)).map((b) => toMinT(b.start)));
+  assert.equal(dayOver(d.rotinas, MON, lastTimed), true);
+  // Guardado no backup.
+  const back = normalize(JSON.parse(JSON.stringify(d))).rotinas.models.find((x) => x.id === m.id)!;
+  assert.deepEqual(back.blocks.filter((b) => b.flex).map((b) => b.flex), ['janela', 'quando']);
+  assert.equal(normalizeRotinas({ models: [{ id: 'a', blocks: [{ id: 'b', flex: 'outro' }] }] }, []).models[0].blocks[0].flex, undefined);
+});
+
+const toMinT = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));

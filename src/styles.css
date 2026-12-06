@@ -15826,3 +15826,14 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .routine-warn .btn {
   flex: none;
 }
+
+/* Ajustes do M54: blocos "quando der" */
+.routine-sub {
+  margin: 14px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted, #9ca3af);
+}
+.routine-flex {
+  border-left-style: dotted;
+}

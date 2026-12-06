@@ -1,6 +1,6 @@
 # Rotinas: o dia montado em blocos (M54)
 
-> Situação: **aprovado (06/12); M54.1 pronto (v0.169.0); M54.2 pronto (v0.170.0); M54.3 pronto (v0.172.0)**. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
+> Situação: **aprovado (06/12); M54.1 pronto (v0.169.0); M54.2 pronto (v0.170.0); M54.3 pronto (v0.172.0); M54.5 pronto (v0.173.0); empurrar tudo e blocos flexíveis prontos (v0.174.0)**. **Prévia (06/12):** https://claude.ai/artifact/Dn1TDGtV6NWvNEEsEEBW4R Tamanho **G**, dividido em partes.
 > **Afeta:** Núcleo (Rituais viram Rotinas; hábitos e práticas ligados), Início (cartão "Agora"), Estudos (cronograma M48), Listas (Filmes e séries M34, Cozinha), Saúde (sono, água), Agenda (blocos aparecem no dia), Jornada (missões e XP), Revisão semanal, backup.
 
 ## O problema (palavras do Leonardo)
@@ -111,6 +111,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | M54.2 ✅ v0.170.0 | Cartão "Agora" no Início, Começar abre a ferramenta, marcar feito/pulei, linha do dia | M |
 | M54.3 ✅ v0.172.0 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
 | M54.5 ✅ v0.173.0 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
+| Ajustes ✅ v0.174.0 | Empurrar tudo (+15/+30) e blocos flexíveis (entre X e Y, quando der) | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
 
 ## M54.1 feito (v0.169.0)
@@ -140,3 +141,9 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Rotinas › Hoje:** blocos de fora com borda tracejada e etiqueta "de Agenda" (tocar abre a origem); aviso amarelo com o que o Ajustar vai fazer e o botão **Ajustar**; bloco ajustado mostra "ajustado hoje" e, ao tocar, o horário do modelo e **Voltar ao horário do modelo**.
 - **Agenda:** o dia (DaySheet) ganhou a seção **Rotina** com os blocos (de hoje em diante), sem virar compromissos.
 - Ainda **não** tem: lembretes (M54.4, com o N3), empurrar tudo, blocos flexíveis, começo leve, Rotinas no Progresso, sugestões na Revisão e blocos de fora no cartão do Início.
+
+## Empurrar tudo e blocos flexíveis feitos (v0.174.0)
+- Dados: `RoutineBlock.flex` opcional (`'janela'` = "entre start e end"; `'quando'` = "quando der"; sem valor = hora marcada), limpo no `normalize`. O Empurrar tudo usa `rotinas.moves` (o mesmo do Ajustar), então vale só no dia e aparece "ajustado hoje".
+- Regras em `src/rotinas.ts`: `pushTargets` (hora marcada, não marcado, ainda não acabou), `pushRest` (move os pedaços que faltam; num bloco dividido, só o pedaço que falta), `dayMoved`, `resetDay` (volta tudo do dia ao modelo), `isAnytime`, `timedBlocks`, `blockWhen`. `currentBlock` prefere hora marcada; "entre" só sem outro; "quando der" nunca. Flexíveis não entram em conflito, não seguram o fim do dia nem a pergunta da noite; "quando der" fica fora da linha do dia.
+- **Rotinas › Hoje:** botões **Empurrar tudo** (janela com os blocos que vão mudar e +15 min / +30 min) e **Voltar ao horário do modelo**; lista **Quando der** com o ✓. **Modelos:** no bloco, Horário (Hora marcada · Entre · Quando der). **Início:** "entre 18:00 e 20:00" no horário e "Quando der: …" quando não há bloco agora. **Agenda:** a seção Rotina mostra "entre…" ou "quando der".
+- Ainda **não** tem: lembretes (M54.4, com o N3), começo leve, Rotinas no Progresso, sugestões na Revisão e blocos de fora no cartão do Início.
