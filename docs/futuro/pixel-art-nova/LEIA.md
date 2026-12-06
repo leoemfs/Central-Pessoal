@@ -1,0 +1,12 @@
+# Pixel art nova (N2.19): desenhos das prévias
+
+Scripts em Python (Pillow) que desenham as artes das prévias, guardados para a construção reaproveitar.
+Cada um gera PNGs e um JSON com `rows` (grade de letras) e `pal` (cor de cada letra), o mesmo jeito das grades da Jornada.
+
+- `pp.py`: pincel comum (formas, luz de cima-esquerda, borda de volume, contorno).
+- `char.py`: personagem 56×72 (corpo-base + 5 conjuntos: aprendiz, caçador, guerreiro, mago, lendário).
+- `pets.py`: 6 pets 48×48 (gato, cão, raposa, coruja, dragão, sapinho).
+- `scene.py`: fundo 192×108, dia e noite.
+- `faces.py`: rostos 48×48 da Mestra Lume, Nina e Tork.
+
+Rodar: `python3 char.py` (dentro desta pasta).
