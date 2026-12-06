@@ -95,12 +95,13 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Hábito sem horário** (ex.: beber 2 L de água, ler 10 páginas, "sem refrigerante") aparece numa faixa **"Durante o dia"** no topo da linha do dia, com o "+" ou o ✓ ali mesmo. Hábitos a abandonar mostram só "dia sem", sem cobrança.
 - O modelo de dia escolhe quais hábitos mostrar (ex.: "Caminhar 3x na semana" só no Dia de caminhada).
 
-## Ajustes recomendados (06/12)
+## Ajustes recomendados (06/12, Leonardo: "sim para tudo")
 1. **Cheguei atrasado:** botão **"Empurrar tudo"** (+15 ou +30 min) move os blocos que faltam. Blocos com hora fixa de fora (reunião, remédio) não se movem.
 2. **Blocos flexíveis:** além de hora marcada, "fazer entre 18:00 e 20:00" ou "quando der", para coisas sem hora certa (ex.: cozinhar).
-3. **Dia livre:** modelo sem blocos e sem cobrança, para folga, feriado ou dia ruim. Trocar o de hoje para "Dia livre" pausa a rotina sem quebrar nada.
-4. **Começo leve:** nas 2 primeiras semanas, o app sugere marcar só 2 ou 3 blocos "âncora" e mostra os outros como opcionais.
-5. **Aprender com o uso:** na Revisão semanal, "Estudos foi pulado 3 vezes às 18:30; quer mudar para 19:00?".
+3. **Pular hoje (06/12):** "Pular o dia de hoje" encerra a rotina do dia **sem adiar nada para amanhã**: amanhã começa limpo, do modelo normal. Não conta como falha nem quebra sequência de rotina; fica só registrado.
+4. **Dia livre:** modelo sem blocos e sem cobrança, para folga, feriado ou dia ruim. Trocar o de hoje para "Dia livre" pausa a rotina sem quebrar nada.
+5. **Começo leve:** nas 2 primeiras semanas, o app sugere marcar só 2 ou 3 blocos "âncora" e mostra os outros como opcionais.
+6. **Aprender com o uso:** na Revisão semanal, "Estudos foi pulado 3 vezes às 18:30; quer mudar para 19:00?".
 
 ## Divisão
 | Parte | O que entra | Tam. |
