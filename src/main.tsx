@@ -32,3 +32,14 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 initHScroll();
 initKeyboard();
+
+// Rotação: no celular, o app instalado fica sempre em pé; em tablet (tela com o lado menor de 600 px ou mais)
+// a rotação fica livre. Só funciona no app instalado (Android); na aba do navegador, vale a configuração do celular.
+try {
+  const small = Math.min(window.screen.width, window.screen.height) < 600;
+  const installed = window.matchMedia?.('(display-mode: standalone)').matches;
+  const o = window.screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+  if (small && installed && o?.lock) o.lock('portrait').catch(() => undefined);
+} catch {
+  /* aparelho sem suporte: segue a configuração do celular */
+}
