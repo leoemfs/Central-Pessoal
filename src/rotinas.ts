@@ -550,6 +550,23 @@ export function outsideFor(d: Pick<AppData, 'events' | 'health'>, day: string): 
   return out.sort((a, b) => toMin(a.start) - toMin(b.start) || a.name.localeCompare(b.name));
 }
 
+/** Antecedência para mostrar um compromisso de fora no cartão do Início (minutos). */
+export const SOON_MIN = 30;
+
+/**
+ * Compromissos de fora para o cartão do Início: os que estão acontecendo agora ou começam em menos de
+ * 30 minutos. Remédio não entra (já tem o próprio aviso).
+ */
+export function outsideSoon(outside: OutsideBlock[], now: number, soon = SOON_MIN): OutsideBlock[] {
+  return outside.filter((o) => {
+    if (o.kind !== 'evento') return false;
+    const s = toMin(o.start);
+    let e = toMin(o.end);
+    if (e <= s) e += 1440;
+    return (s <= now && now < e) || (s > now && s - now < soon);
+  });
+}
+
 const span = (start: string, end: string): [number, number] => {
   const s = toMin(start);
   let e = toMin(end);
