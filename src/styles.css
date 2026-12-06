@@ -15692,6 +15692,13 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .routine-block.is-pulei {
   opacity: 0.55;
 }
+/* Ajustes do M54: começo leve (blocos opcionais mais apagados, borda pontilhada) */
+.routine-block.optional:not(.is-feito):not(.now) {
+  border-left-style: dotted;
+}
+.routine-block.optional:not(.is-feito) .row-title {
+  color: var(--muted);
+}
 
 /* M54.3: escolha da noite e resumo do dia */
 .routine-nights {

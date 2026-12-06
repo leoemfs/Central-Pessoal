@@ -368,3 +368,34 @@ test('blocos flexíveis: "entre X e Y" e "quando der" não empurram, não confli
 });
 
 const toMinT = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+
+test('começo leve: âncoras cobram, os outros blocos são opcionais (só contam quando feitos) e acaba em 2 semanas', async () => {
+  const { anchorChoices, endLight, isOptional, lightDaysLeft, lightOn, restartLight, setAnchors } = await import('./rotinas.ts');
+  let d = normalize({});
+  d = restartLight(MON)(d);
+  assert.equal(lightOn(d.rotinas, MON), true);
+  assert.equal(lightDaysLeft(d.rotinas, MON), 14);
+  assert.equal(lightOn(d.rotinas, '2026-12-21'), false); // 14 dias depois
+  const before = dayCount(d.rotinas, MON);
+  // Sem âncoras: nada muda.
+  assert.equal(blocksFor(d.rotinas, MON).some((b) => isOptional(d.rotinas, MON, b)), false);
+  const choices = anchorChoices(d.rotinas);
+  assert.ok(choices.length >= 3);
+  d = setAnchors([choices[0].name, ` ${choices[1].name.toUpperCase()} `])(d);
+  assert.deepEqual(d.rotinas.light.anchors, [choices[0].key, choices[1].key]);
+  const c = dayCount(d.rotinas, MON);
+  assert.ok(c.total < before.total);
+  // Opcional feito entra na conta; pulei num opcional não cobra.
+  const opt = blocksFor(d.rotinas, MON).find((b) => isOptional(d.rotinas, MON, b))!;
+  assert.equal(dayCount(markBlock(MON, opt, 'pulei')(d).rotinas, MON).total, c.total);
+  const done = markBlock(MON, opt, 'feito')(d);
+  assert.deepEqual([dayCount(done.rotinas, MON).done, dayCount(done.rotinas, MON).total], [c.done + 1, c.total + 1]);
+  assert.equal(routineWeek(markBlock(MON, opt, 'pulei')(d).rotinas, MON, MON, TUE).mostSkipped, undefined);
+  // Depois das 2 semanas (ou encerrado), tudo conta.
+  assert.equal(blocksFor(d.rotinas, '2026-12-21').some((b) => isOptional(d.rotinas, '2026-12-21', b)), false);
+  assert.equal(dayCount(endLight()(d).rotinas, MON).total, before.total);
+  // Guardado no backup; sem dado, começa hoje.
+  const back = normalize(JSON.parse(JSON.stringify(d))).rotinas.light;
+  assert.deepEqual(back, d.rotinas.light);
+  assert.equal(normalizeRotinas({ models: [] }, []).light.off, false);
+});

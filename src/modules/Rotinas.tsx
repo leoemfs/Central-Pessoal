@@ -15,6 +15,7 @@ import {
   askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
   adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, piecesText, unadjustBlock, type DayBlock,
   blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay,
+  anchorChoices, endLight, isAnchor, isOptional, lightDaysLeft, lightOn, setAnchors,
 } from '../rotinas';
 import type { BlockFlex } from '../types';
 
@@ -115,6 +116,10 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const toPush = pushTargets(r, today, now);
   const moved = dayMoved(r, today);
   const anytime = blocks.filter(isAnytime);
+  // Ajustes do M54: começo leve (2 primeiras semanas).
+  const [anchoring, setAnchoring] = useState(false);
+  const light = !skipped && model?.id !== FREE_ID && lightOn(r, today) && anchorChoices(r).length > 0;
+  const tag = (b: RoutineBlock) => (isOptional(r, today, b) ? 'Opcional · ' : light && isAnchor(r, b) ? 'Âncora · ' : '');
 
   return (
     <>
@@ -158,6 +163,37 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
           </div>
         )}
       </section>
+
+      {light && (
+        <section className="card routine-light" aria-label="Começo leve">
+          <div className="card-head">
+            <h2>Começo leve</h2>
+            <span className="muted small">{lightDaysLeft(r, today) === 1 ? 'último dia' : `faltam ${lightDaysLeft(r, today)} dias`}</span>
+          </div>
+          {r.light.anchors.length ? (
+            <p className="muted small">
+              Âncoras: <strong>{anchorChoices(r).filter((c) => r.light.anchors.includes(c.key)).map((c) => c.name).join(' · ') || r.light.anchors.join(' · ')}</strong>. Os outros blocos são opcionais: só contam quando você faz.
+            </p>
+          ) : (
+            <p className="muted small">Nas 2 primeiras semanas, escolha só 2 ou 3 blocos âncora. Os outros ficam opcionais e não cobram nada.</p>
+          )}
+          <div className="btn-row">
+            <button type="button" className={`btn small${r.light.anchors.length ? '' : ' primary'}`} onClick={() => setAnchoring(true)}>
+              {r.light.anchors.length ? 'Trocar âncoras' : 'Escolher âncoras'}
+            </button>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => {
+                update(endLight());
+                notify('Começo leve encerrado', 'Agora todos os blocos contam no "X de Y".');
+              }}
+            >
+              Encerrar
+            </button>
+          </div>
+        </section>
+      )}
 
       {during.length > 0 && (
         <section className="card">
@@ -250,7 +286,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                 const mark = markOf(r, today, b.id);
                 const past = !isNow && toMin(b.end) <= now && toMin(b.end) > toMin(b.start);
                 return (
-                  <li key={`${b.from}-${b.id}`} className={`row routine-block${isNow ? ' now' : ''}${past && !mark ? ' past' : ''}${mark ? ` is-${mark}` : ''}`} style={{ borderLeftColor: b.color }}>
+                  <li key={`${b.from}-${b.id}`} className={`row routine-block${isNow ? ' now' : ''}${past && !mark ? ' past' : ''}${mark ? ` is-${mark}` : ''}${isOptional(r, today, b) ? ' optional' : ''}`} style={{ borderLeftColor: b.color }}>
                     <span className="tabular routine-time">
                       {b.start}
                       <span className="muted small">{b.end}</span>
@@ -259,6 +295,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                       <span className="row-title">{b.name}</span>
                       <span className="row-meta">
                         {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
+                        {tag(b)}
                         {b.flex === 'janela' ? `${blockWhen(b)} · ` : ''}
                         {blockLinkLabel(b.link, data)}
                         {b.moved ? ' · ajustado hoje' : ''}
@@ -293,12 +330,13 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                   {anytime.map((b) => {
                     const mark = markOf(r, today, b.id);
                     return (
-                      <li key={`${b.from}-${b.id}`} className={`row routine-block routine-flex${mark ? ` is-${mark}` : ''}`} style={{ borderLeftColor: b.color }}>
+                      <li key={`${b.from}-${b.id}`} className={`row routine-block routine-flex${mark ? ` is-${mark}` : ''}${isOptional(r, today, b) ? ' optional' : ''}`} style={{ borderLeftColor: b.color }}>
                         <span className="tabular routine-time muted small">sem hora</span>
                         <button type="button" className="row-body routine-open" onClick={() => setOpen(b)} aria-label={`${b.name}: opções`}>
                           <span className="row-title">{b.name}</span>
                           <span className="row-meta">
                             {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
+                            {tag(b)}
                             {blockLinkLabel(b.link, data)}
                           </span>
                         </button>
@@ -388,6 +426,8 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
         </Sheet>
       )}
 
+      {anchoring && <AnchorSheet onClose={() => setAnchoring(false)} />}
+
       {nightPick && model && (
         <Sheet title="Como vai ser a noite?" onClose={() => setNightPick(false)}>
           <NightChoices nights={model.nights} day={today} chosen={night?.id} onDone={() => setNightPick(false)} />
@@ -399,6 +439,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
           <p className="muted small">
             <span className="tabular">{blockWhen(open)}</span> · {blockLinkLabel(open.link, data)}
             {isFreeBlock(open) ? ' · tempo livre nunca é falha' : ''}
+            {isOptional(r, today, open) ? ' · opcional no começo leve' : ''}
             {open.moved ? ` · no modelo: ${open.moved.start} a ${open.moved.end}` : ''}
           </p>
           <div className="btn-row" onClick={() => setOpen(null)}>
@@ -445,6 +486,62 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Começo leve: escolher 2 ou 3 blocos âncora (vale para todos os modelos, pelo nome). */
+function AnchorSheet({ onClose }: { onClose: () => void }) {
+  const { data, update } = useStore();
+  const choices = anchorChoices(data.rotinas);
+  const [sel, setSel] = useState<string[]>(data.rotinas.light.anchors.filter((k) => choices.some((c) => c.key === k)));
+  const toggle = (k: string) => setSel((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
+  return (
+    <Sheet title="Blocos âncora" onClose={onClose}>
+      <p className="muted small">Escolha 2 ou 3 blocos que você quer garantir. Os outros continuam na linha do dia como opcionais: fazer conta, não fazer não cobra.</p>
+      <ul className="list">
+        {choices.map((c) => {
+          const on = sel.includes(c.key);
+          return (
+            <li key={c.key}>
+              <button type="button" className="row" aria-pressed={on} onClick={() => toggle(c.key)}>
+                <span className="dot" style={{ background: c.color }} />
+                <div className="row-body">
+                  <span className="row-title">{c.name}</span>
+                </div>
+                {on && <Icon name="check" size={18} />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {sel.length > 3 && <p className="muted small">Mais de 3 âncoras deixa de ser leve. Que tal ficar com 2 ou 3?</p>}
+      <div className="btn-row">
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!sel.length}
+          onClick={() => {
+            update(setAnchors(sel));
+            onClose();
+            notify('Âncoras escolhidas', 'Só elas cobram nestas 2 semanas.');
+          }}
+        >
+          Salvar
+        </button>
+        {data.rotinas.light.anchors.length > 0 && (
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => {
+              update(setAnchors([]));
+              onClose();
+            }}
+          >
+            Sem âncoras
+          </button>
+        )}
+      </div>
+    </Sheet>
   );
 }
 
@@ -603,7 +700,10 @@ export function RoutineHomeCard() {
       </div>
       {cur && t ? (
         <>
-          <p className="routine-hero-time tabular">{blockWhen(cur)}</p>
+          <p className="routine-hero-time tabular">
+            {blockWhen(cur)}
+            {isOptional(r, today, cur) ? <span className="muted small"> · opcional</span> : ''}
+          </p>
           <p className="routine-hero-name">{cur.name}</p>
           <div className="routine-bar" role="progressbar" aria-label="Tempo do bloco" aria-valuenow={Math.round(t.pct)} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${t.pct}%` }} />

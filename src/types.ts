@@ -1234,6 +1234,15 @@ export interface Rotinas {
   nights: Record<string, string>;
   /** M54.5: blocos ajustados só num dia (AAAA-MM-DD → id do bloco → pedaços com horário). 1 pedaço = empurrado; 2 = dividido. */
   moves: Record<string, Record<string, BlockPiece[]>>;
+  /** Ajustes do M54: começo leve (2 primeiras semanas, só os blocos âncora cobram). */
+  light: RoutineLight;
+}
+
+/** Começo leve: desde quando, os nomes dos blocos âncora (minúsculos) e se foi encerrado antes. */
+export interface RoutineLight {
+  since: string;
+  anchors: string[];
+  off: boolean;
 }
 
 /** M54.5: um pedaço de bloco ajustado (Ajustar: divide ou empurra). */
