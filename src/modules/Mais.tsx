@@ -6,6 +6,20 @@ import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { hiddenFrom, isHidden, moduleOf, toggleModule, visibleFrom } from '../setup';
 import { NAV_GROUPS } from '../nav';
 import { arrange, moveCard } from '../cardLayout';
+import { cloudStatus, hasUnsaved, syncNow, useCloud, type CloudState } from '../cloud';
+import { go } from '../router';
+
+/** E51: um toque sincroniza com o Google (sem conta ligada, abre a tela da conta). */
+async function syncShortcut(connected: boolean) {
+  if (!connected) return go('ajustes/conta');
+  notify('Sincronizando…');
+  await syncNow(true);
+  const st = cloudStatus();
+  if (st === 'ok') notify('Tudo salvo no Google');
+  else if (st === 'offline') notify('Sem internet', 'A cópia é salva quando a conexão voltar.');
+  else if (st === 'reconectar') notify('Falta continuar sincronizando', 'Toque de novo em Sincronizar para entrar no Google.');
+  else if (st === 'erro') notify('Não deu para sincronizar', 'Tente de novo em instantes.');
+}
 
 /** Todos os módulos. Orçamento e Relatórios ficam dentro de Finanças (na barra de baixo). */
 const LINKS: { path: string; hint: string }[] = [
@@ -46,7 +60,7 @@ function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boo
   const icon = (
     <span className={grid ? 'mg-icon' : 'tile-icon ic-sz'} data-mod={it.id}>
       <Icon name={it.icon} size={grid ? 24 : undefined} />
-      {grid && it.badge ? <span className="mg-badge">{it.badge}</span> : null}
+      {grid && it.badge ? <span className={`mg-badge${it.badge < 0 ? ' dot' : ''}`}>{it.badge > 0 ? it.badge : ''}</span> : null}
     </span>
   );
   const body = grid ? (
@@ -95,15 +109,18 @@ function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boo
 }
 
 /** Módulos e atalhos da gaveta (menu), na ordem escolhida no lápis. E2: a tela Mais saiu; tudo mora aqui. */
-function maisItems(data: AppData, grid: boolean) {
+function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null) {
   const kept = LINKS.filter((l) => isHidden(data, l.path));
-  const modules: Item[] = LINKS.filter((l) => l.path !== 'ajustes' && !isHidden(data, l.path)).map((l) => {
+  const modules: Item[] = LINKS.filter((l) => l.path !== 'ajustes' && l.path !== 'voce' && !isHidden(data, l.path)).map((l) => {
     const s = SECTIONS.find((x) => x.path === l.path)!;
     return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}` };
   });
   const shortcuts: Item[] = [
     { id: 'ajustes', label: 'Configurações', short: 'Ajustes', icon: 'settings', hint: 'Aparência, módulos, barras, conta Google, backup e dados', href: '#/ajustes' },
     { id: 'barra', label: 'Como usar o app', short: 'Como usar', icon: 'info', hint: 'Tutorial da barra e um guia rápido de cada módulo', href: '#/ajuda' },
+    // E51: sincronizar com um toque; E52: Você virou atalho (sai da lista de módulos).
+    { id: 'sincronizar', label: 'Sincronizar', short: 'Sincronizar', icon: 'cloud', hint: cloud ? `Salvar e trazer as mudanças (${cloud.email})` : 'Ligar a conta Google para guardar uma cópia', onClick: () => void syncShortcut(!!cloud), badge: hasUnsaved(data, cloud) ? -1 : undefined },
+    { id: 'voce', label: 'Você', short: 'Você', icon: 'user', hint: 'Perfil, metas e sugestões para você', href: '#/voce' },
     ...(kept.length > 0
       ? [{ id: 'guardados', label: grid ? 'Guardados' : `Guardados · ${kept.length}`, short: 'Guardados', icon: 'archive' as IconName, hint: `${keptNames(kept.map((l) => l.path))}: desligados, com tudo o que você já registrou`, href: '#/guardados', badge: kept.length }]
       : []),
@@ -124,7 +141,7 @@ const modOf = (to?: string) => (to ? (moduleOf(to) ?? to.split('/')[0]) : undefi
 function menuGroups(data: AppData): { title: string; items: { to?: string; label: string; icon: IconName }[] }[] {
   return NAV_GROUPS.map((g) => ({
     title: g.title,
-    items: g.items.filter((it) => it.to !== 'inicio' && it.to !== 'guardados' && !(it.to && isHidden(data, it.to))),
+    items: g.items.filter((it) => it.to !== 'inicio' && it.to !== 'guardados' && it.to !== 'voce' && !(it.to && isHidden(data, it.to))),
   })).filter((g) => g.items.some((it) => it.to));
 }
 
@@ -132,7 +149,8 @@ function menuGroups(data: AppData): { title: string; items: { to?: string; label
 export function MaisPanel({ editing = false }: { editing?: boolean }) {
   const { data, update } = useStore();
   const view = data.settings.drawerView;
-  const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista');
+  const cloud = useCloud();
+  const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista', cloud);
   const layouts = data.settings.cards;
   const move = (key: string, all: Item[], id: string, dir: -1 | 1) =>
     update((d) => ({ ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [key]: moveCard(all, layouts[key], id, dir) } } }));

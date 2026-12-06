@@ -85,6 +85,9 @@ function set(next: CloudState | null) {
 }
 const patch = (p: Partial<CloudState>) => state && set({ ...state, ...p });
 
+/** E51: situação da sincronização agora (para o atalho da gaveta avisar o resultado). */
+export const cloudStatus = (): CloudStatus | null => state?.status ?? null;
+
 export function useCloud(): CloudState | null {
   return useSyncExternalStore(
     (fn) => {

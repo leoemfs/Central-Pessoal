@@ -21,12 +21,8 @@ export function useRoute(): Route {
   const [route, setRoute] = useState(() => parse(0));
   useEffect(() => {
     const onHash = () => {
-      // E50: o voltar foi segurado na casa do módulo; o endereço já voltou ao que era: nada muda na tela.
-      if (heldHash && window.location.hash === heldHash) {
-        heldHash = '';
-        return;
-      }
-      heldHash = '';
+      // E50: o voltar foi segurado na casa do módulo (o app avança de volta para ela): nada muda na tela.
+      if (holding) return;
       setRoute((r) => parse(r.n + 1));
       window.scrollTo(0, 0);
     };
@@ -53,7 +49,7 @@ let exitTimer = 0;
 let homeOk = false;
 let homeTimer = 0;
 let direct = false; // a seta ‹ do topo volta direto, sem aviso
-let heldHash = '';
+let holding = false; // E50: voltando para a casa do módulo depois do 1º voltar
 const KEY = 'cp-trilha';
 const EXIT_MS = 3000;
 
@@ -181,6 +177,11 @@ export function startNavigation() {
     }
     if (overlay) return;
     const st = e.state as (NavEntry & { overlay?: string }) | null;
+    if (holding && st?.nav === 'cp' && st.d === 1) {
+      // E50: voltou à casa do módulo (o avanço acima). A troca de endereço que ainda vem não muda a tela.
+      window.setTimeout(() => (holding = false), 150);
+      return;
+    }
     if (st?.nav === 'exit') {
       trail = [ROOT];
       remember();
@@ -191,10 +192,11 @@ export function startNavigation() {
     direct = false;
     if (st?.nav === 'cp' && !wasDirect && !homeOk && asksBeforeHome(trail, st.d, homeOf)) {
       // E50: primeiro voltar na casa do módulo: fica nela e avisa; um segundo voltar em 3 s vai ao Início.
-      const top = trail[1];
-      heldHash = `#/${top}`;
-      history.pushState({ nav: 'cp', d: 1 }, '', heldHash);
-      window.setTimeout(() => (heldHash = ''), 400); // se o navegador não avisar a troca, esquece logo
+      // Avança para a entrada que já existe (sem criar entrada nova: o Chrome pula entradas criadas sem toque
+      // na tela, e o 2º voltar fechava o app).
+      holding = true;
+      history.forward();
+      window.setTimeout(() => (holding = false), 1000); // garantia, se o navegador não avançar
       homeOk = true;
       notify('Volte novamente para ir ao Início');
       window.clearTimeout(homeTimer);
