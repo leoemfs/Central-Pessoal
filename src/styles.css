@@ -14297,6 +14297,15 @@ body.kb-open .fab,
 body.kb-open .bar-pull {
   display: none !important;
 }
+/* C20: no editor, fechar o teclado sem tocar em "Pronto" deixa o texto em edição e a barra de formatação no rodapé:
+   a barra de baixo e o + continuam escondidos até sair da edição. */
+@media (max-width: 899px) {
+  body:has(.ed.editing) .tabbar:not(.jn-gamebar),
+  body:has(.ed.editing) .fab,
+  body:has(.ed.editing) .bar-pull {
+    display: none !important;
+  }
+}
 .ed-done {
   display: none;
 }
