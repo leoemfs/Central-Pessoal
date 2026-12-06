@@ -42,6 +42,12 @@ Nota com lista de compras → "Levar para Listas?"; nota com data → "Criar com
 ## Você ampliado: mais formas de o app conhecer você (M53.0, 06/12)
 Pedido do Leonardo: "expandir o Você e dar mais opções para o app aprender sobre o usuário". Regra: **nada de entrevista longa** e **nenhuma pergunta repetida** (o Você já tem nome, horário de acordar e dormir, como é o dia, tempo livre, gostos, áreas, metas, o que quer largar, limitações, dinheiro e anotações).
 
+### 0. Duas entrevistas, cada uma no seu lugar (06/12, Leonardo)
+- **Entrevista inicial (ao abrir o app pela primeira vez): só o mais necessário.** Nome, o que quer organizar (módulos), horário de acordar e dormir e o tempo livre. Em torno de 1 minuto, tudo pulável. O resto o app aprende com o uso.
+- **Entrevista completa, no Você (quando a pessoa quiser):** botão **"Fazer a entrevista completa"** que passa por todas as seções abaixo, uma de cada vez, com "Parar aqui" a qualquer momento (o que foi respondido fica salvo). Também dá para abrir **só uma seção** pelo cartão dela.
+- O que já foi respondido na inicial **não é perguntado de novo**; aparece preenchido para conferir.
+- Mudança na entrevista inicial de hoje (E4, Projeto Enxuto): ver o que sai dela e passa para o Você antes de construir.
+
 ### 1. Novas seções no Você (todas opcionais, cada uma com 3 a 5 perguntas rápidas)
 | Seção | O que pergunta | Para que o app usa |
 |---|---|---|
