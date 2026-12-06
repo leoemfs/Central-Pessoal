@@ -6,7 +6,7 @@ test('favoritos: sempre 4, válidos e sem repetir (quem tinha 3 ganha o 4º)', (
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
   assert.deepEqual(normalizeFavorites(['listas', 'listas', 'xyz']), ['listas', 'financas', 'diario', 'agenda']);
   assert.deepEqual(normalizeFavorites(['financas', 'diario', 'agenda']), ['financas', 'diario', 'agenda', 'listas']);
-  assert.deepEqual(normalizeFavorites(['nucleo', 'listas', 'voce', 'jornada', 'diario']), ['nucleo', 'listas', 'voce', 'jornada']);
+  assert.deepEqual(normalizeFavorites(['nucleo', 'listas', 'voce', 'jornada', 'diario']), ['nucleo', 'listas', 'jornada', 'diario']); // E52: Você é atalho, não favorito
   assert.deepEqual(normalizeFavorites('lixo'), DEFAULT_FAVORITES);
 });
 
@@ -18,7 +18,7 @@ test('marcar favorito: entra no fim e o mais antigo sai', () => {
   assert.equal(same.removed, null);
   assert.deepEqual(same.favorites, ['financas', 'diario', 'agenda']);
   assert.equal(addFavorite(['financas', 'diario', 'agenda'], 'nao-existe').removed, null);
-  assert.deepEqual(favoriteItems(['financas', 'listas', 'voce']).map((f) => f.label), ['Finanças', 'Listas', 'Você']);
+  assert.deepEqual(favoriteItems(['financas', 'listas', 'jornada']).map((f) => f.label), ['Finanças', 'Listas', 'Jornada']);
 });
 
 test('cada tela cai na barra do seu módulo', () => {
