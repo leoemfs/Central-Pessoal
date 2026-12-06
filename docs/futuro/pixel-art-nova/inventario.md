@@ -102,6 +102,19 @@ Total: **49 itens**. Ícone de cada um no Arsenal, na loja, nos baús e no Codex
 | Colar de pérola | Raro | 32×28 | 16×14 | Dobrado (original 16 px) | — |
 | Colar de dente de lobo | Épico | 32×28 | 16×14 | Dobrado (original 16 px) | — |
 
+### Artefatos (itens mágicos) (9)
+| Item | Raridade | Tamanho | Na tela | Origem | Observação |
+|---|---|---|---|---|---|
+| Pena do vento | Raro | 32×32 | 16×16 | Dobrado (original 16 px) | — |
+| Grimório | Raro | 32×28 | 16×14 | Dobrado (original 16 px) | — |
+| Lanterna da sabedoria | Raro | 32×28 | 16×14 | Dobrado (original 16 px) | — |
+| Ampulheta | Raro | 32×30 | 16×15 | Dobrado (original 16 px) | — |
+| Olho do oráculo | Místico | 32×32 | 16×16 | Dobrado (original 16 px) | — |
+| Pena da fênix | Místico | 32×32 | 16×16 | Dobrado (original 16 px) | — |
+| Estrela polar | Místico | 32×30 | 16×15 | Dobrado (original 16 px) | — |
+| Lanterna da calma | Épico | 32×28 | 16×14 | Dobrado (original 16 px) | só na campanha: Jardim da Calma |
+| Grimório das estrelas | Místico | 32×28 | 16×14 | Dobrado (original 16 px) | — |
+
 ## 3. Pets
 Total: **16 pets**, cada um com várias pelagens (cores). Aparecem na cena, no Bichinho virtual, no Codex e nos mini games.
 
