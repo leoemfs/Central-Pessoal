@@ -4,6 +4,10 @@ import { arrange, hideCard, showCard } from './cardLayout.ts';
 import { normalize } from './data.ts';
 import { BASE_ID, blocksFor, currentBlock, defaultRotinas, FREE_ID, habitsDuringDay, modelFor, normalizeRotinas, setToday, skipDay, STUDY_ID, deleteModel, blockAction, blockTime, dayCount, markBlock, markOf } from './rotinas.ts';
 import { recordSession } from './practices.ts';
+import { askNight, chooseNight, dayOver, daySummary, doneBlocksForXp, missionBlocks, nightFor, nightPending, routineWeek } from './rotinas.ts';
+import { missionsToday } from './jornada/missions.ts';
+import { baseStats } from './journey.ts';
+import { weekReview } from './review.ts';
 
 const MON = '2026-12-07';
 const TUE = '2026-12-08';
@@ -19,7 +23,7 @@ test('rituais com horário viram blocos de "Todos os dias" no normalize, sem per
   assert.deepEqual(base.blocks.map((b) => [b.start, b.end, b.link]), [['22:30', '22:45', 'habito:fio']]);
   // Dia de estudos pronto, nas segundas e quartas.
   assert.equal(modelFor(d.rotinas, MON)?.id, STUDY_ID);
-  assert.equal(blocksFor(d.rotinas, MON).length, 8);
+  assert.equal(blocksFor(d.rotinas, MON).length, 7); // a noite entra quando você escolhe (M54.3)
   assert.equal(blocksFor(d.rotinas, TUE).length, 1);
   // Uma vez salvo, não recria.
   const again = normalize({ ...d, habits: [...d.habits, habit('novo', { time: '07:00' })] });
@@ -38,7 +42,7 @@ test('trocar o de hoje, dia livre e pular hoje (sem adiar)', () => {
   assert.deepEqual(r.overrides, {}); // voltou ao da semana
   r = skipDay(MON, true)({ ...d, rotinas: r }).rotinas;
   assert.equal(blocksFor(r, MON).length, 0);
-  assert.equal(blocksFor(r, '2026-12-09').length, 7); // quarta seguinte normal
+  assert.equal(blocksFor(r, '2026-12-09').length, 6); // quarta seguinte normal
 });
 
 test('bloco de agora, inclusive passando da meia-noite', () => {
@@ -80,8 +84,8 @@ test('feito e pulei por dia; bloco de hábito marca e desmarca o hábito; livre 
   assert.equal(markOf(d.rotinas, MON, fio.id), 'feito');
   assert.ok(d.habits[0].checks.includes(MON));
   d = markBlock(MON, livre, 'pulei')(d);
-  // Livres não entram na conta: 8 blocos, 3 livres → 5.
-  assert.deepEqual(dayCount(d.rotinas, MON), { done: 1, skipped: 0, total: 5 });
+  // Livres não entram na conta: 7 blocos, 3 livres → 4 (a noite ainda não foi escolhida).
+  assert.deepEqual(dayCount(d.rotinas, MON), { done: 1, skipped: 0, total: 4 });
   d = markBlock(MON, fio, undefined)(d);
   assert.equal(d.habits[0].checks.includes(MON), false);
   assert.equal(markOf(d.rotinas, TUE, fio.id), undefined); // guardado por dia
@@ -105,4 +109,94 @@ test('tempo que falta no bloco, inclusive passando da meia-noite', () => {
   const b = { id: 'x', start: '23:30', end: '00:30', name: 'x', link: '', color: '' };
   assert.deepEqual(blockTime(b, 0), { left: 30, pct: 50 });
   assert.deepEqual(blockTime({ ...b, start: '17:45', end: '18:00' }, 17 * 60 + 48), { left: 12, pct: 20 });
+});
+
+// ── M54.3: noites, resumo, Revisão e Missões ──
+
+const hm = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+
+test('fechamento com opções: pergunta às 21:30 e a escolha monta os blocos da noite', () => {
+  let d = normalize({});
+  assert.equal(nightPending(d.rotinas, MON), true);
+  assert.equal(askNight(d.rotinas, MON, hm('20:00')), false);
+  assert.equal(askNight(d.rotinas, MON, hm('21:30')), true);
+  assert.equal(askNight(d.rotinas, TUE, hm('22:00')), false); // sem modelo na terça
+  d = chooseNight(MON, 'rot-noite-curta')(d);
+  assert.equal(nightFor(d.rotinas, MON)?.name, 'Noite curta');
+  assert.equal(askNight(d.rotinas, MON, hm('21:40')), false);
+  assert.deepEqual(blocksFor(d.rotinas, MON).slice(-2).map((b) => b.start), ['22:00', '22:30']);
+  d = chooseNight(MON, 'rot-noite-longa')(d);
+  assert.deepEqual(blocksFor(d.rotinas, MON).slice(-3).map((b) => b.name), ['Série, filme ou celular', 'Preparar para dormir', 'Sem celular']);
+  // A escolha vale só para aquele dia e sobrevive ao backup.
+  assert.equal(nightPending(d.rotinas, '2026-12-09'), true);
+  assert.deepEqual(normalize(d).rotinas.nights, { [MON]: 'rot-noite-longa' });
+});
+
+test('blocos acabaram antes das 21:30: já pergunta a noite; uma noite só entra sozinha', () => {
+  const d = normalize({});
+  const m = d.rotinas.models.find((x) => x.id === STUDY_ID)!;
+  const short = { ...d, rotinas: { ...d.rotinas, models: d.rotinas.models.map((x) => (x.id === STUDY_ID ? { ...m, blocks: m.blocks.slice(0, 2) } : x)) } };
+  assert.equal(askNight(short.rotinas, MON, hm('19:00')), true);
+  const one = { ...d.rotinas, models: d.rotinas.models.map((x) => (x.id === STUDY_ID ? { ...m, nights: m.nights.slice(1) } : x)) };
+  assert.equal(nightPending(one, MON), false);
+  assert.equal(blocksFor(one, MON).at(-1)?.name, 'Sem celular');
+});
+
+test('Dia de estudos antigo (de antes das noites) troca o bloco das 22:00 pelas duas noites', () => {
+  const old = normalizeRotinas(
+    { models: [{ id: STUDY_ID, name: 'Dia de estudos', blocks: [{ id: 'rot-e6', start: '21:30', end: '22:00', name: 'Banho' }, { id: 'rot-e7', start: '22:00', end: '23:00', name: 'Preparar para dormir', link: 'sono' }] }], week: ['', STUDY_ID] },
+    [],
+  );
+  assert.deepEqual(old.models[0].blocks.map((b) => b.id), ['rot-e6']);
+  assert.deepEqual(old.models[0].nights.map((n) => n.name), ['Noite longa', 'Noite curta']);
+  assert.equal(old.models[0].nightAt, '21:30');
+  // Modelo que já tem noites (mesmo vazias) não muda.
+  const kept = normalizeRotinas({ models: [{ id: STUDY_ID, blocks: [], nights: [] }] }, []);
+  assert.deepEqual(kept.models[0].nights, []);
+});
+
+test('resumo do dia, sem culpa: "Hoje: X de Y blocos" depois que o último bloco começa', () => {
+  let d = chooseNight(MON, 'rot-noite-curta')(normalize({}));
+  const bs = blocksFor(d.rotinas, MON);
+  d = markBlock(MON, bs[0], 'feito')(d);
+  d = markBlock(MON, bs[1], 'pulei')(d);
+  assert.equal(dayOver(d.rotinas, MON, hm('22:10')), false);
+  assert.equal(dayOver(d.rotinas, MON, hm('22:30')), true);
+  // Não livres: alongamento, meditação, estudos e preparar para dormir.
+  assert.equal(daySummary(d.rotinas, MON), 'Hoje: 1 de 4 blocos');
+  // Noite ainda não escolhida: não é fim do dia.
+  assert.equal(dayOver(normalize({}).rotinas, MON, hm('23:00')), false);
+});
+
+test('Revisão semanal: blocos feitos, o que nunca pula e o mais pulado', () => {
+  let d = normalize({});
+  const WED = '2026-12-09';
+  for (const day of [MON, WED]) {
+    const bs = blocksFor(d.rotinas, day);
+    d = markBlock(day, bs.find((b) => b.name === 'Alongamento')!, 'feito')(d);
+    d = markBlock(day, bs.find((b) => b.link === 'estudos')!, 'pulei')(d);
+  }
+  const w = routineWeek(d.rotinas, MON, '2026-12-13', '2026-12-14');
+  assert.equal(w.total, 6); // 3 por dia (alongamento, meditação, estudos)
+  assert.equal(w.done, 2);
+  assert.deepEqual(w.never.map((x) => x.name), ['Alongamento']);
+  assert.equal(w.mostSkipped?.name, 'Estudos, pesquisas, sem pressão');
+  // Hoje só conta o que já foi marcado.
+  assert.equal(routineWeek(d.rotinas, MON, WED, WED).total, 3 + 2);
+  assert.equal(weekReview(d, MON, '2026-12-14').routines.done, 2);
+});
+
+test('Missões: blocos que pedem algo viram missão; marcar dá XP; livres e de hábito não duplicam', () => {
+  let d = normalize({ habits: [habit('fio', { time: '22:30' })] });
+  const ids = missionsToday(d, MON).filter((m) => m.kind === 'rotina').map((m) => m.id);
+  assert.deepEqual(ids, ['r:rot-e1', 'r:rot-e2', 'r:rot-e4']);
+  assert.ok(missionsToday(d, MON).some((m) => m.id === 'h:fio')); // o hábito segue como missão dele
+  assert.equal(missionBlocks(d.rotinas, TUE).length, 0);
+  const before = baseStats(d, MON).xp;
+  const bs = blocksFor(d.rotinas, MON);
+  d = markBlock(MON, bs.find((b) => b.id === 'rot-e4')!, 'feito')(d);
+  d = markBlock(MON, bs.find((b) => b.id === 'rot-e3')!, 'feito')(d); // livre: sem XP
+  assert.equal(doneBlocksForXp(d.rotinas, MON), 1);
+  assert.equal(baseStats(d, MON).xp - before, 5);
+  assert.equal(missionsToday(d, MON).find((m) => m.id === 'r:rot-e4')?.done, true);
 });

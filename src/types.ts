@@ -1200,6 +1200,17 @@ export interface DayModel {
   blocks: RoutineBlock[];
   /** Hábitos que este modelo não mostra na faixa "Durante o dia". */
   hideHabits: string[];
+  /** M54.3: fechamento com opções (noite longa, noite curta…). Com 2 ou mais, você escolhe na hora. */
+  nights: NightOption[];
+  /** M54.3: a partir de quando o Início pergunta "Como vai ser a noite?" (HH:MM). */
+  nightAt: string;
+}
+
+/** M54.3: uma opção de noite do modelo ("Noite longa"), com os blocos dela. */
+export interface NightOption {
+  id: string;
+  name: string;
+  blocks: RoutineBlock[];
 }
 
 export interface Rotinas {
@@ -1212,6 +1223,8 @@ export interface Rotinas {
   skipped: string[];
   /** M54.2: feito ✓ ou pulei de cada bloco, por dia (AAAA-MM-DD → id do bloco → situação). */
   marks: Record<string, Record<string, BlockMark>>;
+  /** M54.3: noite escolhida em cada dia (AAAA-MM-DD → id da opção de noite). */
+  nights: Record<string, string>;
 }
 
 /** M54.2: situação de um bloco no dia (sem marca = ainda não). Pulei não é falha. */

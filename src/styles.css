@@ -15692,6 +15692,57 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .routine-block.is-pulei {
   opacity: 0.55;
 }
+
+/* M54.3: escolha da noite e resumo do dia */
+.routine-nights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.routine-night {
+  display: flex;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--block) 45%, var(--border));
+  background: color-mix(in srgb, var(--block) 12%, transparent);
+  cursor: pointer;
+}
+.routine-night .row-title {
+  font-weight: 700;
+}
+.routine-night-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+}
+.routine-night-row.pending {
+  border-color: #a78bfa;
+  background: color-mix(in srgb, #a78bfa 10%, transparent);
+}
+.routine-night-row > svg {
+  color: #a78bfa;
+  flex: none;
+}
+.routine-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 10px;
+  --block: var(--green, #22c55e);
+}
+.routine-hero .routine-summary {
+  --block: inherit;
+  margin: 0;
+}
+
 /* M16 (ajuste): estudo livre em destaque e trilhas recolhíveis em "No que vou focar" */
 .fo-free {
   display: flex;

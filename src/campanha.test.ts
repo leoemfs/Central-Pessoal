@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyData, normalizeHabit } from './data.ts';
+import { emptyData as emptyData0, normalizeHabit } from './data.ts';
 import type { AppData } from './types.ts';
 import { campaign, campaignIds, chapters, clearChapter } from './jornada/campaign.ts';
 import { defaultJourneyState, earnedChests, equip, normalizeJourney, titleProgress, attributes, type JourneyState } from './jornada/rules.ts';
 import { defaultProfile } from './jornada/interview.ts';
+
+// Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
+const emptyData = () => { const d = emptyData0(); return { ...d, rotinas: { ...d.rotinas, week: ['', '', '', '', '', '', ''] } }; };
 
 const DAY = '2026-11-16';
 const arrived = (): JourneyState => ({ ...defaultJourneyState(), chests: [{ key: 'boas-vindas', kind: 'dourado' as const, openedAt: '2026-11-10', gold: 50, crystals: 1, item: 'couro' }] });

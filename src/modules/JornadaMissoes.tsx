@@ -17,8 +17,9 @@ import { floatTexts, flyCoins } from './jornadaFx';
 import { campaign } from '../jornada/campaign';
 import { COIN_ICON, jarIcon } from '../jornada/catalog';
 import { missionsToday, missionsWeek, type Mission } from '../jornada/missions';
+import { blocksFor, markBlock } from '../rotinas';
 
-const ICONS: Record<Mission['kind'], IconName> = { ritual: 'sun', construir: 'sprout', abandonar: 'shield', tarefa: 'tasks', conta: 'bolt', diario: 'notePen', caixinha: 'piggy' };
+const ICONS: Record<Mission['kind'], IconName> = { ritual: 'sun', construir: 'sprout', abandonar: 'shield', tarefa: 'tasks', conta: 'bolt', diario: 'notePen', caixinha: 'piggy', rotina: 'clock' };
 const color = (code: string) => ATTRIBUTES.find((a) => a.code === code)?.color ?? 'var(--green-text)';
 
 export function MissionsCard() {
@@ -59,6 +60,10 @@ export function MissionsCard() {
       else fx(m, btn);
     }
     if (a.type === 'habit') update(toggleCheck(a.id, today));
+    else if (a.type === 'block') {
+      const b = blocksFor(data.rotinas, today).find((x) => x.id === a.id);
+      if (b) update(markBlock(today, b, m.done ? undefined : 'feito'));
+    }
     else if (a.type === 'task') update(toggleTask(a.id));
     else if (a.type === 'bill') {
       if (!m.done) afterBillPaid();
@@ -82,7 +87,7 @@ export function MissionsCard() {
       </div>
       <span className="muted small">{formatDMY(today)}</span>
       {ms.length === 0 ? (
-        <p className="empty">Nenhuma missão hoje. Rituais e hábitos do Núcleo, tarefas da Agenda e contas que vencem hoje aparecem aqui.</p>
+        <p className="empty">Nenhuma missão hoje. Rituais e hábitos do Núcleo, blocos da rotina, tarefas da Agenda e contas que vencem hoje aparecem aqui.</p>
       ) : (
         <ul className="jn-missions">
           {ms.map((m) => {
@@ -132,7 +137,7 @@ export function MissionsCard() {
       )}
       {ms.length > 0 && done === ms.length && <div className="jn-daydone">Dia completo! Hoje à noite aparece uma estrela nova no céu.</div>}
       <p className="muted small" style={{ marginTop: 10 }}>
-        Estas missões são os seus próprios hábitos, tarefas, contas e diário. Marcar aqui é o mesmo que marcar no Núcleo, na Agenda ou em Finanças. O que ficar para trás só some à meia-noite, sem perder nada.
+        Estas missões são os seus próprios hábitos, blocos da rotina, tarefas, contas e diário. Marcar aqui é o mesmo que marcar no Núcleo, nas Rotinas, na Agenda ou em Finanças. O que ficar para trás só some à meia-noite, sem perder nada.
       </p>
       {saving && saving.m.action.type === 'box' && (
         <SaveSheet

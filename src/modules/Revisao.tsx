@@ -164,6 +164,45 @@ export function Revisao() {
           )}
         </section>
 
+        {r.routines.total > 0 && (
+          <section className="card">
+            <div className="card-head">
+              <h2>Rotinas</h2>
+              <a className="link" href="#/rotinas">Abrir</a>
+            </div>
+            <div className="toggle-row">
+              <span>Blocos feitos</span>
+              <strong className="tabular">
+                {r.routines.done} de {r.routines.total}
+              </strong>
+            </div>
+            <Progress pct={(r.routines.done / r.routines.total) * 100} />
+            <ul className="list">
+              {r.routines.never.length > 0 && (
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-meta">Nunca pula</span>
+                    <span className="row-title">{r.routines.never.map((x) => x.name).join(', ')}</span>
+                  </div>
+                  <Pill tone="green">Funciona</Pill>
+                </li>
+              )}
+              {r.routines.mostSkipped && (
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-meta">Mais pulado</span>
+                    <span className="row-title">{r.routines.mostSkipped.name}</span>
+                  </div>
+                  <span className="muted small tabular">
+                    {r.routines.mostSkipped.skipped} de {r.routines.mostSkipped.total}
+                  </span>
+                </li>
+              )}
+            </ul>
+            <p className="muted small">Sem culpa: tempo livre não entra na conta. Se um bloco vive sendo pulado, talvez o horário é que não serve.</p>
+          </section>
+        )}
+
         <section className="card">
           <div className="card-head">
             <h2>Finanças</h2>
