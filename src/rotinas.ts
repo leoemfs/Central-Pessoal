@@ -4,9 +4,9 @@
  * - Cada dia da semana recebe um modelo; dá para trocar o de hoje e "Pular hoje" (sem adiar nada).
  * - O modelo "Todos os dias" (base) soma os blocos dele aos de qualquer dia (é para onde vão os rituais com horário).
  */
-import type { AppData, BlockMark, BlockPiece, Habit, NightOption, Rotinas, RoutineBlock, DayModel } from './types.ts';
+import type { AppData, BlockMark, BlockPiece, Habit, NightOption, Rotinas, RoutineBlock, RoutineLight, DayModel } from './types.ts';
 import { dosesOn } from './remedios.ts';
-import { addDays, fromISO } from './utils.ts';
+import { addDays, fromISO, todayISO } from './utils.ts';
 import { isPaused, isQuantity, isScheduled } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
@@ -96,7 +96,7 @@ export function defaultRotinas(habits: Habit[]): Rotinas {
   const models = [studyDayModel(), freeModel()];
   if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals, nights: [], nightAt: NIGHT_AT });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {} };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false } };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -159,7 +159,13 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       if (Object.keys(ok).length) moves[day] = ok;
     }
   }
-  return { models, week, overrides, skipped, marks, nights, moves };
+  const lt = isRec(raw.light) ? raw.light : {};
+  const light: RoutineLight = {
+    since: /^\d{4}-\d{2}-\d{2}$/.test(str(lt.since)) ? (lt.since as string) : todayISO(),
+    anchors: Array.isArray(lt.anchors) ? [...new Set(lt.anchors.filter((x): x is string => typeof x === 'string').map(anchorKey).filter(Boolean))] : [],
+    off: lt.off === true,
+  };
+  return { models, week, overrides, skipped, marks, nights, moves, light };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -303,8 +309,9 @@ export function blockTime(b: RoutineBlock, nowMin: number): { left: number; pct:
 
 /** "Hoje: 3 de 5 blocos" — blocos livres não entram na conta (não cobram nada). */
 export function dayCount(r: Rotinas, day: string): { done: number; skipped: number; total: number } {
-  const blocks = blocksFor(r, day).filter((b) => !isFreeBlock(b) && !isExtraPiece(b.id));
   const m = r.marks[day] ?? {};
+  // Começo leve: bloco opcional só entra na conta quando é feito (nunca cobra).
+  const blocks = blocksFor(r, day).filter((b) => !isFreeBlock(b) && !isExtraPiece(b.id) && !(isOptional(r, day, b) && m[b.id] !== 'feito'));
   return { done: blocks.filter((b) => m[b.id] === 'feito').length, skipped: blocks.filter((b) => m[b.id] === 'pulei').length, total: blocks.length };
 }
 
@@ -450,18 +457,17 @@ export interface RoutineWeek {
 }
 
 /**
- * Blocos da semana (de `start` a `last`), agrupados pelo nome. Livres não entram.
+ * Blocos da semana (de `start` a `last`; o Progresso usa 4 semanas), agrupados pelo nome. Livres não entram.
  * Hoje só conta o que já foi marcado (o resto do dia ainda pode acontecer). Dia pulado ou livre não conta.
  */
 export function routineWeek(r: Rotinas, start: string, last: string, today: string): RoutineWeek {
   const by = new Map<string, RoutineWeekItem>();
-  for (let i = 0; i < 7; i++) {
-    const day = addDays(start, i);
-    if (day > last) break;
+  for (let day = start; day <= last; day = addDays(day, 1)) {
     const marks = r.marks[day] ?? {};
     for (const b of blocksFor(r, day)) {
       if (isFreeBlock(b) || isExtraPiece(b.id)) continue;
       const m = marks[b.id];
+      if (isOptional(r, day, b) && m !== 'feito') continue; // começo leve: opcional não cobra
       if (day >= today && !m) continue;
       const key = b.name.trim().toLowerCase();
       const it = by.get(key) ?? { name: b.name, color: b.color, done: 0, skipped: 0, total: 0 };
@@ -672,3 +678,45 @@ export const resetDay = (day: string): Up =>
     delete moves[day];
     return { ...r, moves };
   });
+
+// ── Ajustes do M54: começo leve ─────────────────────────────────────────────
+
+/** Duração do começo leve: as 2 primeiras semanas. */
+export const LIGHT_DAYS = 14;
+
+/** Âncoras guardam o nome do bloco (minúsculo), para valer em todos os modelos. */
+export const anchorKey = (name: string): string => name.trim().toLowerCase();
+
+/** O começo leve vale neste dia? (das 2 primeiras semanas e não encerrado) */
+export const lightOn = (r: Rotinas, day: string): boolean => !r.light.off && day >= r.light.since && day < addDays(r.light.since, LIGHT_DAYS);
+
+/** Dias que faltam do começo leve (contando hoje). */
+export const lightDaysLeft = (r: Rotinas, today: string): number =>
+  Math.max(0, Math.round((fromISO(addDays(r.light.since, LIGHT_DAYS)).getTime() - fromISO(today).getTime()) / 86400000));
+
+/** Bloco âncora (um dos 2 ou 3 escolhidos). */
+export const isAnchor = (r: Rotinas, b: Pick<RoutineBlock, 'name'>): boolean => r.light.anchors.includes(anchorKey(b.name));
+
+/** No começo leve, com âncoras escolhidas, os outros blocos (não livres) são opcionais: aparecem, mas não cobram. */
+export const isOptional = (r: Rotinas, day: string, b: RoutineBlock): boolean =>
+  !isFreeBlock(b) && r.light.anchors.length > 0 && lightOn(r, day) && !isAnchor(r, b);
+
+/** Blocos que podem virar âncora: os nomes dos blocos com ligação de todos os modelos (sem repetir), na ordem do dia. */
+export function anchorChoices(r: Rotinas): { key: string; name: string; color: string; start: string }[] {
+  const seen = new Map<string, { key: string; name: string; color: string; start: string }>();
+  for (const m of r.models) {
+    if (m.id === FREE_ID) continue;
+    for (const b of [...m.blocks, ...m.nights.flatMap((n) => n.blocks)]) {
+      const key = anchorKey(b.name);
+      if (isFreeBlock(b) || !key || seen.has(key)) continue;
+      seen.set(key, { key, name: b.name.trim(), color: b.color, start: b.flex === 'quando' ? '99:99' : b.start });
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+}
+
+export const setAnchors = (keys: string[]): Up => set((r) => ({ ...r, light: { ...r.light, anchors: [...new Set(keys.map(anchorKey).filter(Boolean))] } }));
+/** Encerra o começo leve antes do tempo (todos os blocos passam a contar). */
+export const endLight = (): Up => set((r) => ({ ...r, light: { ...r.light, off: true } }));
+/** Recomeça o começo leve hoje (mais 2 semanas). */
+export const restartLight = (today: string): Up => set((r) => ({ ...r, light: { ...r.light, since: today, off: false } }));

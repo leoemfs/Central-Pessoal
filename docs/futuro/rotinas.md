@@ -112,6 +112,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | M54.3 ✅ v0.172.0 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
 | M54.5 ✅ v0.173.0 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | Ajustes ✅ v0.174.0 | Empurrar tudo (+15/+30) e blocos flexíveis (entre X e Y, quando der) | M |
+| Começo leve e Progresso ✅ v0.175.0 | Começo leve (âncoras e opcionais) e cartão Rotinas no Progresso | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
 
 ## M54.1 feito (v0.169.0)
@@ -147,3 +148,10 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - Regras em `src/rotinas.ts`: `pushTargets` (hora marcada, não marcado, ainda não acabou), `pushRest` (move os pedaços que faltam; num bloco dividido, só o pedaço que falta), `dayMoved`, `resetDay` (volta tudo do dia ao modelo), `isAnytime`, `timedBlocks`, `blockWhen`. `currentBlock` prefere hora marcada; "entre" só sem outro; "quando der" nunca. Flexíveis não entram em conflito, não seguram o fim do dia nem a pergunta da noite; "quando der" fica fora da linha do dia.
 - **Rotinas › Hoje:** botões **Empurrar tudo** (janela com os blocos que vão mudar e +15 min / +30 min) e **Voltar ao horário do modelo**; lista **Quando der** com o ✓. **Modelos:** no bloco, Horário (Hora marcada · Entre · Quando der). **Início:** "entre 18:00 e 20:00" no horário e "Quando der: …" quando não há bloco agora. **Agenda:** a seção Rotina mostra "entre…" ou "quando der".
 - Ainda **não** tem: lembretes (M54.4, com o N3), começo leve, Rotinas no Progresso, sugestões na Revisão e blocos de fora no cartão do Início.
+
+## Começo leve e Rotinas no Progresso feitos (v0.175.0)
+- Dados: `rotinas.light` (`since`, `anchors`, `off`), com valor padrão no `normalize` (sem dado, começa no dia em que abriu). Âncoras guardam o **nome** do bloco (minúsculo), para valer em todos os modelos e noites.
+- Regras em `src/rotinas.ts`: `LIGHT_DAYS` (14), `lightOn`, `lightDaysLeft`, `isAnchor`, `isOptional` (com âncoras escolhidas, os outros blocos não livres), `anchorChoices`, `setAnchors`, `endLight`, `restartLight`. `dayCount` e `routineWeek` só contam o opcional quando ele foi feito (pulei num opcional não cobra), então valem para o "X de Y", o Início, a Revisão e o Progresso. `routineWeek` aceita qualquer período (não só 7 dias).
+- **Rotinas › Hoje:** cartão **Começo leve** ("faltam N dias", Escolher/Trocar âncoras, Encerrar); na linha, "Âncora ·" ou "Opcional ·" (opcional mais apagado e com borda pontilhada). **Início:** "· opcional" no horário do bloco de agora.
+- **Progresso:** cartão **Rotinas (4 semanas)** depois do resumo: total, uma barra para cada 7 dias, nunca pula e mais pulado. A conta começa em `light.since` ou na 1ª marca (o que vier antes).
+- Ainda **não** tem: lembretes (M54.4, com o N3), sugestões na Revisão e blocos de fora no cartão do Início.
