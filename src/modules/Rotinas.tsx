@@ -13,6 +13,7 @@ import {
   BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
   askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
+  adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, piecesText, unadjustBlock, type DayBlock,
 } from '../rotinas';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
@@ -98,7 +99,11 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const during = habitsDuringDay(data.habits, r, today);
   const changed = today in r.overrides;
   const count = dayCount(r, today);
-  const [open, setOpen] = useState<RoutineBlock | null>(null);
+  const [open, setOpen] = useState<DayBlock | null>(null);
+  // M54.5: blocos de fora (Agenda, Saúde, Carreira) e conflitos com Ajustar.
+  const outside = skipped || model?.id === FREE_ID ? [] : outsideFor(data, today);
+  const conflicts = conflictsFor(blocks, outside, r.marks[today]);
+  const line = dayLine(blocks, outside);
   const [nightPick, setNightPick] = useState(false);
   const night = nightFor(r, today);
   const pending = nightPending(r, today);
@@ -186,8 +191,54 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
               <span className="muted small">{count.total ? `${count.done} de ${count.total} feitos` : nBlocks(blocks.length)}</span>
             </div>
             {over && count.total > 0 && <DaySummary day={today} />}
+            {conflicts.map((c) => {
+              const ps = adjustPieces(c.block, c.outside);
+              return (
+                <div key={`${c.outside.id}-${c.block.id}`} className="routine-warn" role="status">
+                  <Icon name="calendar" size={18} />
+                  <span className="row-body">
+                    <span>
+                      {c.outside.name} às {c.outside.start} cai {toMin(c.outside.start) > toMin(c.block.start) ? 'no meio de' : 'em cima de'} <strong>{c.block.name}</strong>.
+                    </span>
+                    <span className="muted small">Ajustar: {ps.length > 1 ? `divide em ${piecesText(ps)}` : `empurra para ${piecesText(ps)}`}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => {
+                      update(adjustBlock(today, c.block, c.outside));
+                      notify(ps.length > 1 ? 'Bloco dividido' : 'Bloco empurrado', `${c.block.name}: ${piecesText(ps)}. Vale só hoje.`);
+                    }}
+                  >
+                    Ajustar
+                  </button>
+                </div>
+              );
+            })}
             <ul className="list routine-line">
-              {blocks.map((b) => {
+              {line.map((it) => {
+                if (it.kind === 'fora') {
+                  const o = it.o;
+                  const pastO = toMin(o.end) <= now && o.kind === 'evento';
+                  return (
+                    <li key={o.id} className={`row routine-block routine-ext${pastO ? ' past' : ''}`}>
+                      <span className="tabular routine-time">
+                        {o.start}
+                        {o.kind === 'evento' && <span className="muted small">{o.end}</span>}
+                      </span>
+                      <button type="button" className="row-body routine-open" onClick={() => go(o.to)} aria-label={`${o.name}, de ${o.source}: abrir`}>
+                        <span className="row-title">
+                          {o.kind === 'remedio' ? '💊 ' : ''}
+                          {o.name}
+                        </span>
+                        <span className="row-meta">
+                          {o.meta} <span className="routine-src">de {o.source}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                }
+                const b = it.b;
                 const isNow = cur?.id === b.id && cur.from === b.from;
                 const mark = markOf(r, today, b.id);
                 const past = !isNow && toMin(b.end) <= now && toMin(b.end) > toMin(b.start);
@@ -202,6 +253,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                       <span className="row-meta">
                         {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
                         {blockLinkLabel(b.link, data)}
+                        {b.moved ? ' · ajustado hoje' : ''}
                       </span>
                       {isNow && !mark && (
                         <span className="routine-now-tag">
@@ -255,10 +307,16 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
             </span>{' '}
             · {blockLinkLabel(open.link, data)}
             {isFreeBlock(open) ? ' · tempo livre nunca é falha' : ''}
+            {open.moved ? ` · no modelo: ${open.moved.start} a ${open.moved.end}` : ''}
           </p>
           <div className="btn-row" onClick={() => setOpen(null)}>
             {!markOf(r, today, open.id) && <BlockButton b={open} day={today} />}
             <MarkButtons b={open} day={today} mark={markOf(r, today, open.id)} />
+            {open.moved && (
+              <button type="button" className="btn small ghost" onClick={() => update(unadjustBlock(today, open.id))}>
+                Voltar ao horário do modelo
+              </button>
+            )}
           </div>
         </Sheet>
       )}

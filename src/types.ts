@@ -1225,6 +1225,14 @@ export interface Rotinas {
   marks: Record<string, Record<string, BlockMark>>;
   /** M54.3: noite escolhida em cada dia (AAAA-MM-DD → id da opção de noite). */
   nights: Record<string, string>;
+  /** M54.5: blocos ajustados só num dia (AAAA-MM-DD → id do bloco → pedaços com horário). 1 pedaço = empurrado; 2 = dividido. */
+  moves: Record<string, Record<string, BlockPiece[]>>;
+}
+
+/** M54.5: um pedaço de bloco ajustado (Ajustar: divide ou empurra). */
+export interface BlockPiece {
+  start: string;
+  end: string;
 }
 
 /** M54.2: situação de um bloco no dia (sem marca = ainda não). Pulei não é falha. */

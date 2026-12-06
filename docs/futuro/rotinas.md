@@ -110,7 +110,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | M54.1 ✅ v0.169.0 | Barra do Núcleo (Rotinas · Núcleo · Progresso), Progresso com Práticas, casa com cartão da rotina e abas Hábitos · Mente · Corpo; modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
 | M54.2 ✅ v0.170.0 | Cartão "Agora" no Início, Começar abre a ferramenta, marcar feito/pulei, linha do dia | M |
 | M54.3 ✅ v0.172.0 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
-| M54.5 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
+| M54.5 ✅ v0.173.0 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
 
 ## M54.1 feito (v0.169.0)
@@ -133,3 +133,10 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Revisão semanal:** cartão Rotinas com blocos feitos, **nunca pula** (feito em todos os dias, 2 ou mais) e **mais pulado** (só "pulei"; dia sem marca não vira culpa). Hoje só conta o que já foi marcado.
 - **Jornada:** blocos que pedem algo (não livres, não de hábito) viram Missões de hoje; feito = 5 XP e 3 ouro, +1 DIS. Marcar a missão marca o bloco.
 - Ainda **não** tem: empurrar tudo, blocos flexíveis, começo leve, rotinas no Progresso e blocos de fora (M54.5).
+
+## M54.5 feito (v0.173.0)
+- Regras em `src/rotinas.ts`: `outsideFor` (blocos de fora: eventos com horário de Agenda, Saúde e Carreira, 30 min, e doses de remédio; cronograma de Estudos e lembretes de notas ficam de fora), `conflictsFor` (compromisso em cima de bloco não livre e não marcado; remédio não conflita), `adjustPieces`/`adjustBlock`/`unadjustBlock` (Ajustar: divide no meio, divide e empurra o resto no fim, empurra tudo no começo), `dayLine` (linha do dia com tudo por horário).
+- Dados: `rotinas.moves` (dia → id do bloco → pedaços), com valor padrão no `normalize`. O 2º pedaço tem id `<id>~2`; `markKey` faz os pedaços dividirem a marca, e só o 1º conta (resumo, Revisão, Missões).
+- **Rotinas › Hoje:** blocos de fora com borda tracejada e etiqueta "de Agenda" (tocar abre a origem); aviso amarelo com o que o Ajustar vai fazer e o botão **Ajustar**; bloco ajustado mostra "ajustado hoje" e, ao tocar, o horário do modelo e **Voltar ao horário do modelo**.
+- **Agenda:** o dia (DaySheet) ganhou a seção **Rotina** com os blocos (de hoje em diante), sem virar compromissos.
+- Ainda **não** tem: lembretes (M54.4, com o N3), empurrar tudo, blocos flexíveis, começo leve, Rotinas no Progresso, sugestões na Revisão e blocos de fora no cartão do Início.

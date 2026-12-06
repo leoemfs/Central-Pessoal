@@ -15785,3 +15785,44 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .fo-fold .list {
   padding-left: 30px;
 }
+
+/* M54.5: blocos de fora (Agenda, Saúde, Carreira) e aviso de conflito */
+.routine-ext {
+  border: 1px dashed var(--border);
+  border-left: 4px solid var(--muted);
+  border-radius: 10px;
+  margin: 4px 0;
+}
+.routine-src {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.routine-warn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #f59e0b 50%, var(--border));
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+}
+.routine-warn > svg {
+  flex: none;
+  color: #f59e0b;
+}
+.routine-warn .row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+.routine-warn .btn {
+  flex: none;
+}
