@@ -69,11 +69,32 @@ Os outros modelos (cozinhar, relaxar, caminhada, noite de trabalho) nascem copia
 1. **Nome:** "Rotinas" no Núcleo (no lugar de Rituais)? A Saúde já tem uma ferramenta chamada "Rotina" (água, sono e remédios do dia); a proposta é ela voltar a se chamar **"Hoje"**, para não ter duas "Rotina".
 2. **Lembretes:** avisar no começo de cada bloco depende das Notificações (N3). No começo, só o cartão "Agora" no Início. Ok?
 
+## Núcleo reorganizado (06/12, Leonardo)
+**Prévia:** https://claude.ai/artifact/9U1jresj9sMXxmNxzf32gn
+- **Barra do Núcleo:** **Rotinas · Núcleo · Progresso**. Antes era Progresso · Núcleo · Práticas, e as duas pontas mostravam quase a mesma coisa.
+- **Progresso** (à direita) junta Progresso e Práticas numa tela só: período (7 dias, 30 dias, mês, ano), constância, sequência e recorde, práticas (Mente, treinos, km), histórico das práticas, rotinas (blocos feitos, o que nunca pula e o mais pulado) e atributos. O endereço antigo `#/historico` abre o Progresso.
+- **Rotinas** (à esquerda): abas Hoje · Semana · Modelos.
+- **Casa do Núcleo:** cartão compacto da rotina em cima (bloco de agora, Começar e o próximo) e as abas **Hábitos · Mente · Corpo**. A aba Rituais sai: rituais com horário viram blocos (migração no `normalize`).
+
+## Sincronia com os outros módulos
+| Módulo | O que entra na rotina | O que a rotina devolve |
+|---|---|---|
+| Agenda | Compromissos do dia como blocos "de fora"; aviso quando um compromisso cai em cima de um bloco, com **Ajustar** (divide ou empurra o bloco) | Os blocos aparecem no dia da Agenda (como os horários do cronograma) |
+| Estudos | O bloco de estudo usa o cronograma da semana (M48) | Tempo estudado conta no cronograma |
+| Saúde | Remédios com horário; meta de água; bloco de dormir | O bloco de dormir conta para o Sono |
+| Listas | "Série ou filme" abre Filmes e séries (M34); dia de cozinhar abre a Cozinha | — |
+| Carreira | Reuniões e entregas do dia como blocos de fora | — |
+| Núcleo | Práticas (alongamento, meditação, caminhada) pelo botão Começar | Marca o hábito ligado |
+| Jornada e Revisão | — | Blocos feitos viram missões; resumo da semana |
+
+Blocos de fora têm borda tracejada e a etiqueta da origem ("de Agenda"). Eles não são copiados: mudar na Agenda muda na rotina.
+
 ## Divisão
 | Parte | O que entra | Tam. |
 |---|---|---|
 | M54.0 | Prévia visual: modelos de dia, linha do dia, cartão "Agora" e a escolha da noite | M |
-| M54.1 | Modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
+| M54.1 | Barra do Núcleo (Rotinas · Núcleo · Progresso), Progresso com Práticas, casa com cartão da rotina e abas Hábitos · Mente · Corpo; modelos de dia, blocos com horário e ligações, semana (qual modelo em cada dia), trocar o de hoje, migração dos Rituais | M |
 | M54.2 | Cartão "Agora" no Início, Começar abre a ferramenta, marcar feito/pulei, linha do dia | M |
 | M54.3 | Fechamento com opções, resumo do dia, Revisão semanal e Missões da Jornada | M |
+| M54.5 | Sincronia: blocos de fora (Agenda, Saúde, Carreira), aviso de conflito com Ajustar, blocos no dia da Agenda | M |
 | M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
