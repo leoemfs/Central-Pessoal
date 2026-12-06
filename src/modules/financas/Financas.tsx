@@ -92,7 +92,8 @@ export function Financas({ route }: ViewProps) {
     return { total: xs.reduce((n, e) => n + e.amount, 0), cardId: first?.cardId ?? '', month: first?.invoiceMonth ?? month };
   }, [data.expenses, month]);
   const paidCount = bills.filter((b) => b.paidAt).length;
-  const shownBills = filter === 'pagas' ? bills.filter((b) => b.paidAt) : filter === 'abertas' ? bills.filter((b) => !b.paidAt) : bills;
+  // Em "Todas": as em aberto primeiro (por vencimento), depois as pagas (também por vencimento).
+  const shownBills = filter === 'pagas' ? bills.filter((b) => b.paidAt) : filter === 'abertas' ? bills.filter((b) => !b.paidAt) : [...bills.filter((b) => !b.paidAt), ...bills.filter((b) => b.paidAt)];
   const cats = useMemo(() => categoryTotals(data, month), [data, month]);
   const catTotal = cats.reduce((s, c) => s + c.amount, 0);
 
@@ -358,7 +359,7 @@ export function BillRow({ bill, today, onClick, categoryOf }: { bill: Bill; toda
   const parcel = e ? installmentLabel(e) : null;
   const meta = bill.invoice
     ? `${bill.invoice.items.length} compra(s) · vence ${formatDMY(bill.dueDate)}`
-    : `${parcel ? `Parcela ${parcel} · ` : e?.kind === 'fixa' ? 'Mensal · ' : ''}${status === 'pago' && bill.paidAt ? `pago em ${formatDMY(bill.paidAt)}` : `vence ${formatDMY(bill.dueDate)}`}`;
+    : `${parcel ? `Parcela ${parcel} · ` : e?.kind === 'fixa' ? 'Mensal · ' : ''}${status === 'pago' && bill.paidAt ? `vence ${formatDMY(bill.dueDate).slice(0, 5)} · pago ${formatDMY(bill.paidAt).slice(0, 5)}` : `vence ${formatDMY(bill.dueDate)}`}`;
   return (
     <button type="button" className="row" onClick={onClick}>
       {bill.invoice ? <CreditCardVisual name={bill.invoice.card.name} color={bill.invoice.card.color} mini /> : cat && <CategoryBadge icon={cat.icon} color={cat.color} />}
