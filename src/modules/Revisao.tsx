@@ -9,11 +9,12 @@ import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
-import { CategoryBadge, Empty, Field, Icon, MonthNav, PageHeader, Pill, Progress, WeekNav } from '../ui';
+import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
 import { entryTitle } from './Diario';
+import { applyTip, dismissTip } from '../rotinas';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -199,6 +200,30 @@ export function Revisao() {
                 </li>
               )}
             </ul>
+            {r.routineTips.map((t) => (
+              <div key={t.key} className="routine-tip" style={{ borderLeftColor: t.color }}>
+                <span className="row-meta">Sugestão</span>
+                <p className="routine-tip-text">{t.text}</p>
+                <p className="muted small">
+                  Fica {t.newStart} a {t.newEnd} no modelo, de hoje em diante.
+                </p>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => {
+                      update(applyTip(t, today));
+                      notify('Horário mudado', `${t.name} agora é ${t.newStart} a ${t.newEnd}.`);
+                    }}
+                  >
+                    Mudar para {t.newStart}
+                  </button>
+                  <button type="button" className="btn ghost" onClick={() => update(dismissTip(t.key))}>
+                    Agora não
+                  </button>
+                </div>
+              </div>
+            ))}
             <p className="muted small">Sem culpa: tempo livre não entra na conta. Se um bloco vive sendo pulado, talvez o horário é que não serve.</p>
           </section>
         )}

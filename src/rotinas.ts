@@ -96,7 +96,7 @@ export function defaultRotinas(habits: Habit[]): Rotinas {
   const models = [studyDayModel(), freeModel()];
   if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals, nights: [], nightAt: NIGHT_AT });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false } };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false }, tips: [] };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -165,7 +165,8 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
     anchors: Array.isArray(lt.anchors) ? [...new Set(lt.anchors.filter((x): x is string => typeof x === 'string').map(anchorKey).filter(Boolean))] : [],
     off: lt.off === true,
   };
-  return { models, week, overrides, skipped, marks, nights, moves, light };
+  const tips = Array.isArray(raw.tips) ? [...new Set(raw.tips.filter((x): x is string => typeof x === 'string'))] : [];
+  return { models, week, overrides, skipped, marks, nights, moves, light, tips };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -720,3 +721,125 @@ export const setAnchors = (keys: string[]): Up => set((r) => ({ ...r, light: { .
 export const endLight = (): Up => set((r) => ({ ...r, light: { ...r.light, off: true } }));
 /** Recomeça o começo leve hoje (mais 2 semanas). */
 export const restartLight = (today: string): Up => set((r) => ({ ...r, light: { ...r.light, since: today, off: false } }));
+
+// ── Ajustes do M54: aprender com o uso (sugestões na Revisão) ────────────────
+
+/** Quantas vezes um bloco precisa ser marcado "pulei" na semana para virar sugestão. */
+export const TIP_SKIPS = 2;
+/** A sugestão empurra o começo do bloco em 30 min. */
+export const TIP_SHIFT = 30;
+
+export interface RoutineTip {
+  /** "<id do bloco>@<HH:MM>": "Agora não" guarda isto e a sugestão não volta nesse horário. */
+  key: string;
+  blockId: string;
+  name: string;
+  color: string;
+  /** Horário de agora no modelo e o sugerido. */
+  start: string;
+  end: string;
+  newStart: string;
+  newEnd: string;
+  skipped: number;
+  total: number;
+  /** "Estudos foi pulado 3 vezes às 18:30. Quer mudar para 19:00?" */
+  text: string;
+}
+
+const lenMin = (start: string, end: string): number => {
+  const d = toMin(end) - toMin(start);
+  return d <= 0 ? d + 1440 : d;
+};
+
+/** Onde o bloco mora (modelo ou noite) e o bloco que vem logo depois dele ali. */
+function findBlock(r: Rotinas, id: string): { b: RoutineBlock; next?: RoutineBlock } | undefined {
+  for (const m of r.models) {
+    for (const list of [m.blocks, ...m.nights.map((n) => n.blocks)]) {
+      const b = list.find((x) => x.id === id);
+      if (!b) continue;
+      // O seguinte: no mesmo modelo, contando as noites (a noite segue o dia).
+      const all = [...m.blocks, ...m.nights.flatMap((n) => n.blocks)].filter((x) => x.id !== id && !isAnytime(x));
+      const next = all.filter((x) => toMin(x.start) >= toMin(b.start)).sort((a, c) => toMin(a.start) - toMin(c.start))[0];
+      return { b, next };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Novo horário sugerido: começa 30 min depois. Se o fim também andar sem bater no bloco seguinte, anda junto;
+ * se bater, o fim fica (o bloco encurta), desde que sobrem 15 min. Sem espaço: sem sugestão.
+ */
+export function tipTime(b: RoutineBlock, next: RoutineBlock | undefined): { start: string; end: string } | undefined {
+  const len = lenMin(b.start, b.end);
+  const s = toMin(b.start) + TIP_SHIFT;
+  if (s + len >= 1440 + toMin(b.start)) return undefined;
+  const limit = next ? toMin(next.start) + (toMin(next.start) < toMin(b.start) ? 1440 : 0) : Infinity;
+  if (s + len <= limit) return { start: fromMin(s), end: fromMin(s + len) };
+  const e = toMin(b.start) + len;
+  if (e - s >= 15) return { start: fromMin(s), end: fromMin(e) };
+  return undefined;
+}
+
+/**
+ * Aprender com o uso: blocos com hora (não "quando der", não livres, não opcionais) marcados "pulei"
+ * 2 ou mais vezes no período, no horário do modelo, e em pelo menos metade das vezes. No máximo 2 sugestões.
+ */
+export function routineTips(r: Rotinas, start: string, last: string, today: string): RoutineTip[] {
+  const by = new Map<string, { skipped: number; total: number }>();
+  // Bloco mudado por uma sugestão ("<id>><dia>"): só conta o que veio depois da mudança.
+  const changed = new Map(r.tips.filter((x) => x.includes('>')).map((x) => x.split('>') as [string, string]));
+  for (let day = start; day <= last; day = addDays(day, 1)) {
+    const marks = r.marks[day] ?? {};
+    for (const b of blocksFor(r, day)) {
+      if (isFreeBlock(b) || isExtraPiece(b.id) || isAnytime(b) || isOptional(r, day, b)) continue;
+      if (day <= (changed.get(b.id) ?? '')) continue;
+      const m = marks[b.id];
+      if (day >= today && !m) continue;
+      const it = by.get(b.id) ?? { skipped: 0, total: 0 };
+      it.total++;
+      if (m === 'pulei') it.skipped++;
+      by.set(b.id, it);
+    }
+  }
+  const out: RoutineTip[] = [];
+  for (const [id, c] of by) {
+    if (c.skipped < TIP_SKIPS || c.skipped * 2 < c.total) continue;
+    const f = findBlock(r, id);
+    if (!f) continue;
+    const key = `${id}@${f.b.start}`;
+    if (r.tips.includes(key)) continue;
+    const t = tipTime(f.b, f.next);
+    if (!t) continue;
+    const at = f.b.flex === 'janela' ? `entre ${f.b.start} e ${f.b.end}` : `às ${f.b.start}`;
+    const to = f.b.flex === 'janela' ? `entre ${t.start} e ${t.end}` : `para ${t.start}`;
+    out.push({
+      key,
+      blockId: id,
+      name: f.b.name,
+      color: f.b.color,
+      start: f.b.start,
+      end: f.b.end,
+      newStart: t.start,
+      newEnd: t.end,
+      skipped: c.skipped,
+      total: c.total,
+      text: `${f.b.name} foi pulado ${c.skipped} vezes ${at}. Quer mudar ${to}?`,
+    });
+  }
+  return out.sort((a, b) => b.skipped - a.skipped || toMin(a.start) - toMin(b.start)).slice(0, 2);
+}
+
+/** Mudar: o bloco passa a ter o novo horário no modelo (vale de hoje em diante); os "pulei" de antes deixam de contar. */
+export const applyTip = (t: Pick<RoutineTip, 'blockId' | 'newStart' | 'newEnd'>, today: string): Up =>
+  set((r) => {
+    const fix = (list: RoutineBlock[]) => list.map((b) => (b.id === t.blockId ? { ...b, start: t.newStart, end: t.newEnd } : b));
+    return {
+      ...r,
+      models: r.models.map((m) => ({ ...m, blocks: fix(m.blocks), nights: m.nights.map((n) => ({ ...n, blocks: fix(n.blocks) })) })),
+      tips: [...r.tips.filter((x) => !x.startsWith(`${t.blockId}>`)), `${t.blockId}>${today}`],
+    };
+  });
+
+/** Agora não: a sugestão some (volta só se o horário do bloco mudar). */
+export const dismissTip = (key: string): Up => set((r) => ({ ...r, tips: [...new Set([...r.tips, key])] }));
