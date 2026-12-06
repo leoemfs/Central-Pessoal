@@ -26,6 +26,8 @@ Imagem de referência do estilo: `referencia.jpg` (rei arqueiro, gato gordinho, 
 | Médio | 32×32 | Dragãozinho, Grifo; sugestão do Claude: também Golem de pedra |
 | Grande (montaria) | 48×42 | Cavalinho, Unicórnio |
 
+**Atualização (06/12, a pedido):** o gatinho foi refeito a partir da imagem do Leonardo (`v3/gatinho-referencia.png`) e ficou em **38×34**, cerca de metade da altura do personagem, como na referência. Ele é a **base da escala**: os pequenos ficam perto de 38×34, e a proposta é médios ~48×48 e montarias ~72×64 (a decidir quando chegar neles). Pedido: "ajustamos o restante com base nele".
+
 **Regra de ouro:** nunca forçar um pet grande numa grade pequena, nem o contrário. Corpo compacto e cabeça expressiva nos pequenos; asas e caudas maiores nos médios.
 A proporção pode mudar conforme a cena (cena principal, Bichinho, Codex), mas a escala entre eles se mantém.
 
