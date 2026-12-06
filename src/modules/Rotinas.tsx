@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { go, useSubAction } from '../router';
 import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
-import { Empty, Field, Icon, notify, PageHeader, Pill, Segmented, Sheet } from '../ui';
+import { Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet } from '../ui';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HabitCheck, qtyText } from './Habitos';
@@ -959,7 +959,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
                     <BlockTime b={b} />
                     <div className="row-body">
                       <span className="row-title">{b.name}</span>
-                      <span className="row-meta">{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
+                      <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
                     </div>
                   </button>
                 </li>
@@ -1103,7 +1103,7 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
                 <BlockTime b={b} />
                 <div className="row-body">
                   <span className="row-title">{b.name}</span>
-                  <span className="row-meta">{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
+                  <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
                 </div>
               </button>
             </li>
@@ -1214,6 +1214,15 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
             </Field>
           </div>
           {b.flex === 'janela' && <p className="muted small">Faz quando quiser dentro desse horário (ex.: cozinhar). Não é empurrado e não avisa conflito.</p>}
+          <RemindToggle
+            checked={!!b.remind}
+            onChange={(on) => {
+              const { remind: _old, ...rest } = b;
+              setB(on ? { ...rest, remind: true } : rest);
+            }}
+            google={data.settings.googleCalendar.on}
+            hint={b.flex === 'janela' ? `às ${b.start}` : 'na hora em que começa'}
+          />
         </>
       )}
       <Field label="Ligação">

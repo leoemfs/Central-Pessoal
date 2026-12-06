@@ -113,6 +113,7 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       link: str(b.link),
       color: str(b.color, '#94a3b8'),
       ...(b.flex === 'janela' || b.flex === 'quando' ? { flex: b.flex } : {}),
+      ...(b.remind === true ? { remind: true } : {}),
     }));
   const models: DayModel[] = (Array.isArray(raw.models) ? raw.models : []).filter(isRec).filter((m) => typeof m.id === 'string').map((m) => {
     let blocks = blocksOf(m.blocks);
