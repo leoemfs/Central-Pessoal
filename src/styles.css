@@ -14998,6 +14998,16 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     outline-offset: 2px;
   }
 }
+/* E49: sem o + flutuando, o fim da tela não precisa mais da folga dele: o conteúdo desce até logo
+   acima da alça de puxar o menu (barra de 3 peças + margem + alça). */
+@media (max-width: 899px) {
+  body:has(.tabbar.split) .main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  body.bar-labels:has(.tabbar.split) .main {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+}
 /* E49 (revisto): as 3 peças com a mesma altura, que acompanha o tamanho dos ícones (P, M, G) e o nome. */
 @media (max-width: 899px) {
   body .tabbar.split {
