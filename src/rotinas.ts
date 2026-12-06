@@ -4,8 +4,8 @@
  * - Cada dia da semana recebe um modelo; dá para trocar o de hoje e "Pular hoje" (sem adiar nada).
  * - O modelo "Todos os dias" (base) soma os blocos dele aos de qualquer dia (é para onde vão os rituais com horário).
  */
-import type { AppData, BlockMark, Habit, Rotinas, RoutineBlock, DayModel } from './types.ts';
-import { fromISO } from './utils.ts';
+import type { AppData, BlockMark, Habit, NightOption, Rotinas, RoutineBlock, DayModel } from './types.ts';
+import { addDays, fromISO } from './utils.ts';
 import { isPaused, isQuantity, isScheduled } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
@@ -48,12 +48,38 @@ export function studyDayModel(): DayModel {
       block('rot-e4', '18:30', '20:00', 'Estudos, pesquisas, sem pressão', 'estudos', '#38bdf8'),
       block('rot-e5', '20:00', '21:30', 'Descanso: comer, mexer no celular', '', '#94a3b8'),
       block('rot-e6', '21:30', '22:00', 'Tomar banho', '', '#94a3b8'),
-      block('rot-e7', '22:00', '23:00', 'Preparar para dormir', 'sono', '#f59e0b'),
     ],
+    nights: studyNights(),
+    nightAt: NIGHT_AT,
   };
 }
 
-const freeModel = (): DayModel => ({ id: FREE_ID, name: 'Dia livre', color: '#94a3b8', base: false, hideHabits: [], blocks: [] });
+export const NIGHT_AT = '21:30';
+
+/** M54.3: as duas noites do documento (noite longa e noite curta). */
+export function studyNights(): NightOption[] {
+  return [
+    {
+      id: 'rot-noite-longa',
+      name: 'Noite longa',
+      blocks: [
+        block('rot-nl1', '22:00', '23:00', 'Série, filme ou celular', '', '#f472b6'),
+        block('rot-nl2', '23:00', '23:30', 'Preparar para dormir', 'sono', '#f59e0b'),
+        block('rot-nl3', '23:30', '00:00', 'Sem celular', '', '#94a3b8'),
+      ],
+    },
+    {
+      id: 'rot-noite-curta',
+      name: 'Noite curta',
+      blocks: [
+        block('rot-nc1', '22:00', '22:30', 'Preparar para dormir', 'sono', '#f59e0b'),
+        block('rot-nc2', '22:30', '23:00', 'Sem celular', '', '#94a3b8'),
+      ],
+    },
+  ];
+}
+
+const freeModel = (): DayModel => ({ id: FREE_ID, name: 'Dia livre', color: '#94a3b8', base: false, hideHabits: [], blocks: [], nights: [], nightAt: NIGHT_AT });
 
 /** Rituais com horário viram blocos do modelo "Todos os dias" (nada se perde: o hábito continua o mesmo). */
 export function ritualBlocks(habits: Habit[]): RoutineBlock[] {
@@ -67,9 +93,9 @@ export function ritualBlocks(habits: Habit[]): RoutineBlock[] {
 export function defaultRotinas(habits: Habit[]): Rotinas {
   const rituals = ritualBlocks(habits);
   const models = [studyDayModel(), freeModel()];
-  if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals });
+  if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals, nights: [], nightAt: NIGHT_AT });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {} };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {} };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -77,21 +103,34 @@ const str = (v: unknown, d = ''): string => (typeof v === 'string' ? v : d);
 
 export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
   if (!isRec(raw)) return defaultRotinas(habits);
-  const models: DayModel[] = (Array.isArray(raw.models) ? raw.models : []).filter(isRec).filter((m) => typeof m.id === 'string').map((m) => ({
-    id: m.id as string,
-    name: str(m.name, 'Sem nome'),
-    color: str(m.color, '#22c55e'),
-    base: m.base === true,
-    hideHabits: Array.isArray(m.hideHabits) ? m.hideHabits.filter((x): x is string => typeof x === 'string') : [],
-    blocks: (Array.isArray(m.blocks) ? m.blocks : []).filter(isRec).filter((b) => typeof b.id === 'string').map((b) => ({
+  const blocksOf = (v: unknown): RoutineBlock[] =>
+    (Array.isArray(v) ? v : []).filter(isRec).filter((b) => typeof b.id === 'string').map((b) => ({
       id: b.id as string,
       start: HHMM.test(str(b.start)) ? (b.start as string) : '08:00',
       end: HHMM.test(str(b.end)) ? (b.end as string) : '08:30',
       name: str(b.name, 'Bloco'),
       link: str(b.link),
       color: str(b.color, '#94a3b8'),
-    })),
-  }));
+    }));
+  const models: DayModel[] = (Array.isArray(raw.models) ? raw.models : []).filter(isRec).filter((m) => typeof m.id === 'string').map((m) => {
+    let blocks = blocksOf(m.blocks);
+    let nights: NightOption[] = (Array.isArray(m.nights) ? m.nights : []).filter(isRec).filter((n) => typeof n.id === 'string').map((n) => ({ id: n.id as string, name: str(n.name, 'Noite'), blocks: blocksOf(n.blocks) }));
+    // M54.3: o "Dia de estudos" pronto (de antes das noites) troca o bloco "Preparar para dormir" das 22:00 pelas duas noites.
+    if (m.id === STUDY_ID && !Array.isArray(m.nights)) {
+      blocks = blocks.filter((b) => b.id !== 'rot-e7');
+      nights = studyNights();
+    }
+    return {
+      id: m.id as string,
+      name: str(m.name, 'Sem nome'),
+      color: str(m.color, '#22c55e'),
+      base: m.base === true,
+      hideHabits: Array.isArray(m.hideHabits) ? m.hideHabits.filter((x): x is string => typeof x === 'string') : [],
+      blocks,
+      nights,
+      nightAt: HHMM.test(str(m.nightAt)) ? (m.nightAt as string) : NIGHT_AT,
+    };
+  });
   const ids = new Set(models.map((m) => m.id));
   const wk = Array.isArray(raw.week) ? raw.week : [];
   const week = Array.from({ length: 7 }, (_, i) => (typeof wk[i] === 'string' && ids.has(wk[i] as string) ? (wk[i] as string) : ''));
@@ -105,7 +144,8 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       if (ok.length) marks[day] = Object.fromEntries(ok);
     }
   }
-  return { models, week, overrides, skipped, marks };
+  const nights = isRec(raw.nights) ? Object.fromEntries(Object.entries(raw.nights).filter((e): e is [string, string] => /^\d{4}-\d{2}-\d{2}$/.test(e[0]) && typeof e[1] === 'string')) : {};
+  return { models, week, overrides, skipped, marks, nights };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -130,7 +170,9 @@ export function blocksFor(r: Rotinas, day: string): (RoutineBlock & { from: stri
   const m = modelFor(r, day);
   if (m?.id === FREE_ID) return [];
   const base = baseModel(r);
-  const list = [...(m?.blocks ?? []).map((b) => ({ ...b, from: m!.id })), ...(base?.blocks ?? []).map((b) => ({ ...b, from: base!.id }))];
+  const night = m ? nightFor(r, day, m) : undefined;
+  const list = [...(m?.blocks ?? []), ...(night?.blocks ?? [])].map((b) => ({ ...b, from: m!.id }));
+  list.push(...(base?.blocks ?? []).map((b) => ({ ...b, from: base!.id })));
   return list.sort((a, b) => toMin(a.start) - toMin(b.start) || a.name.localeCompare(b.name));
 }
 
@@ -287,3 +329,134 @@ export const sortBlocks = (blocks: RoutineBlock[]): RoutineBlock[] => [...blocks
 
 /** Dias da semana (0 = domingo) que usam o modelo. */
 export const daysOf = (r: Rotinas, id: string): number[] => r.week.map((x, i) => (x === id ? i : -1)).filter((i) => i >= 0);
+
+// ── M54.3: fechamento com opções (noite longa ou curta) ─────────────────────
+
+/**
+ * A noite do dia: com uma opção só, ela entra sozinha; com 2 ou mais, só a escolhida.
+ * Sem escolha ainda: nenhuma (os blocos da noite aparecem quando você escolhe).
+ */
+export function nightFor(r: Rotinas, day: string, m: DayModel | undefined = modelFor(r, day)): NightOption | undefined {
+  const ns = m?.nights ?? [];
+  if (ns.length === 1) return ns[0];
+  const id = r.nights[day];
+  return ns.find((n) => n.id === id);
+}
+
+/** O modelo de hoje tem 2 ou mais noites e ainda não foi escolhida nenhuma? */
+export function nightPending(r: Rotinas, day: string): boolean {
+  if (isSkipped(r, day)) return false;
+  const m = modelFor(r, day);
+  if (!m || m.id === FREE_ID || m.nights.length < 2) return false;
+  return !m.nights.some((n) => n.id === r.nights[day]);
+}
+
+/** Hora de perguntar "Como vai ser a noite?": depois do horário do modelo, ou antes se os blocos do dia já acabaram. */
+export function askNight(r: Rotinas, day: string, nowMin: number): boolean {
+  if (!nightPending(r, day)) return false;
+  const m = modelFor(r, day)!;
+  if (nowMin >= toMin(m.nightAt)) return true;
+  const blocks = blocksFor(r, day);
+  return !currentBlock(blocks, nowMin) && !blocks.some((b) => toMin(b.start) > nowMin);
+}
+
+/** Escolher a noite de hoje ('' desfaz a escolha). */
+export const chooseNight = (day: string, nightId: string): Up =>
+  set((r) => {
+    const nights = { ...r.nights };
+    if (nightId) nights[day] = nightId;
+    else delete nights[day];
+    return { ...r, nights };
+  });
+
+/** "22:00 Série, filme ou celular · 23:00 Preparar para dormir…" */
+export const nightSummary = (n: NightOption): string => sortBlocks(n.blocks).map((b) => `${b.start} ${b.name}`).join(' · ');
+
+// ── M54.3: resumo do dia, sem culpa ─────────────────────────────────────────
+
+/** Fim do dia: o último bloco já começou (ou acabou) e a noite já foi escolhida. */
+export function dayOver(r: Rotinas, day: string, nowMin: number): boolean {
+  const blocks = blocksFor(r, day);
+  if (!blocks.length || nightPending(r, day)) return false;
+  return !blocks.some((b) => toMin(b.start) > nowMin);
+}
+
+/** "Hoje: 5 de 7 blocos" (livres não entram: tempo livre nunca é falha). */
+export function daySummary(r: Rotinas, day: string): string {
+  const c = dayCount(r, day);
+  return `Hoje: ${c.done} de ${c.total} ${c.total === 1 ? 'bloco' : 'blocos'}`;
+}
+
+// ── M54.3: Revisão semanal ───────────────────────────────────────────────────
+
+export interface RoutineWeekItem {
+  name: string;
+  color: string;
+  done: number;
+  /** Marcados como "pulei". */
+  skipped: number;
+  total: number;
+}
+
+export interface RoutineWeek {
+  done: number;
+  total: number;
+  /** Blocos com mais de um dia na semana e feitos em todos. */
+  never: RoutineWeekItem[];
+  /** O mais pulado (mais "pulei"; empate, o que mais ficou sem fazer), se algum foi marcado "pulei". */
+  mostSkipped: RoutineWeekItem | undefined;
+  items: RoutineWeekItem[];
+}
+
+/**
+ * Blocos da semana (de `start` a `last`), agrupados pelo nome. Livres não entram.
+ * Hoje só conta o que já foi marcado (o resto do dia ainda pode acontecer). Dia pulado ou livre não conta.
+ */
+export function routineWeek(r: Rotinas, start: string, last: string, today: string): RoutineWeek {
+  const by = new Map<string, RoutineWeekItem>();
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(start, i);
+    if (day > last) break;
+    const marks = r.marks[day] ?? {};
+    for (const b of blocksFor(r, day)) {
+      if (isFreeBlock(b)) continue;
+      const m = marks[b.id];
+      if (day >= today && !m) continue;
+      const key = b.name.trim().toLowerCase();
+      const it = by.get(key) ?? { name: b.name, color: b.color, done: 0, skipped: 0, total: 0 };
+      it.total++;
+      if (m === 'feito') it.done++;
+      if (m === 'pulei') it.skipped++;
+      by.set(key, it);
+    }
+  }
+  const items = [...by.values()].sort((a, b) => b.done / b.total - a.done / a.total || b.total - a.total);
+  // Mais pulado: só o que foi marcado "pulei" (dia sem marca não vira culpa); empate, o que mais ficou sem fazer.
+  const missed = items.filter((x) => x.skipped > 0).sort((a, b) => b.skipped - a.skipped || b.total - b.done - (a.total - a.done) || b.total - a.total);
+  return {
+    done: items.reduce((s, x) => s + x.done, 0),
+    total: items.reduce((s, x) => s + x.total, 0),
+    never: items.filter((x) => x.total >= 2 && x.done === x.total),
+    mostSkipped: missed[0],
+    items,
+  };
+}
+
+// ── M54.3: Missões da Jornada ────────────────────────────────────────────────
+
+/**
+ * Blocos que viram missão: os que pedem algo (não livres) e não são de hábito
+ * (o hábito já é missão por si; cada coisa num lugar só).
+ */
+export const missionBlocks = (r: Rotinas, day: string) => blocksFor(r, day).filter((b) => !isFreeBlock(b) && !b.link.startsWith('habito:'));
+
+/** Blocos feitos até `today` que dão XP na Jornada (livres não; os de hábito já contam pelo hábito). */
+export function doneBlocksForXp(r: Rotinas, today: string): number {
+  const habitIds = new Set(r.models.flatMap((m) => [...m.blocks, ...m.nights.flatMap((n) => n.blocks)]).filter((b) => !b.link || b.link.startsWith('habito:')).map((b) => b.id));
+  let n = 0;
+  for (const [day, m] of Object.entries(r.marks)) {
+    if (day > today) continue;
+    for (const [id, v] of Object.entries(m)) if (v === 'feito' && !habitIds.has(id)) n++;
+  }
+  return n;
+}

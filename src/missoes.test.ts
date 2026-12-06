@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyData, normalizeHabit } from './data.ts';
+import { emptyData as emptyData0, normalizeHabit } from './data.ts';
 import type { AppData, Habit, JournalEntry, Task } from './types.ts';
 import { missionsToday, missionsWeek, mondayOf, weeklyBonus } from './jornada/missions.ts';
 import { journeyStats } from './journey.ts';
+
+// Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
+const emptyData = () => { const d = emptyData0(); return { ...d, rotinas: { ...d.rotinas, week: ['', '', '', '', '', '', ''] } }; };
 
 // 2026-11-16 é segunda-feira.
 const MON = '2026-11-16';

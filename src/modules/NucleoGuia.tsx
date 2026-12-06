@@ -54,6 +54,7 @@ export const NUCLEO_STEPS: GuideStep[] = [
     text: [
       'Na barra de baixo, à esquerda da casa do Núcleo.',
       '**Modelos de dia** (estudos, relaxar…) com **blocos de horário**; na aba **Semana**, o modelo de cada dia. Dá para **trocar o de hoje** ou **pular hoje** sem adiar nada.',
+      'O modelo pode ter **2 ou mais noites** (longa e curta): por volta das 21:30 o Início pergunta **"Como vai ser a noite?"**. No fim do dia, o resumo **"Hoje: 5 de 7 blocos"**, sem culpa; blocos feitos entram nas **Missões** da Jornada e na **Revisão semanal**.',
       'O cartão da rotina na casa do Núcleo começa oculto: ligue em ⋮ › Personalizar cartões.',
     ],
     to: 'Abrir as Rotinas',

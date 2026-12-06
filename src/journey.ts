@@ -8,6 +8,7 @@ import type { AppData } from './types.ts';
 import { addDays, sum, toISO, todayISO } from './utils.ts';
 import { diffDays } from './habits.ts';
 import { weeklyBonus } from './jornada/missions.ts';
+import { doneBlocksForXp } from './rotinas.ts';
 
 export const UNLOCK_DAYS = 14;
 export const UNLOCK_WINDOW = 21;
@@ -66,6 +67,7 @@ export const REWARDS = {
   conta: { xp: 20, gold: 10, label: 'Contas pagas no prazo', rule: '20 XP · 10 ouro' },
   diario: { xp: 10, gold: 5, label: 'Registros no diário', rule: '10 XP · 5 ouro' },
   revisao: { xp: 40, gold: 20, label: 'Revisões semanais', rule: '40 XP · 20 ouro' },
+  rotina: { xp: 5, gold: 3, label: 'Blocos da rotina feitos', rule: '5 XP · 3 ouro por bloco (livres e de hábito não contam aqui)' },
   caixinha: { xp: 20, gold: 10, label: 'Guardar na caixinha no dia do plano', rule: '20 XP · 10 ouro por vez do plano, seja qual for o valor' },
   realizar: { xp: 0, gold: 200, label: 'Objetivos realizados com a caixinha', rule: '200 ouro por objetivo realizado' },
 } as const;
@@ -114,6 +116,7 @@ export function baseStats(d: AppData, today: string = todayISO()) {
     count('diario', entries),
     count('revisao', reviews),
     count('caixinha', planSaves),
+    count('rotina', doneBlocksForXp(d.rotinas, today)),
     count('realizar', realized),
   ];
   // N2.9: semanas com a meta do Diário cumprida (desde o desbloqueio): 10 XP por vez combinada.

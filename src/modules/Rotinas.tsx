@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { go, useSubAction } from '../router';
-import type { AppData, BlockMark, DayModel, Habit, RoutineBlock } from '../types';
+import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
 import { Empty, Field, Icon, notify, PageHeader, Pill, Segmented, Sheet } from '../ui';
 import { LINK_OPTIONS } from '../practices';
@@ -12,6 +12,7 @@ import {
   blockAction, blockTime, dayCount, isFreeBlock, markBlock, markOf,
   BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
+  askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
 } from '../rotinas';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
@@ -52,7 +53,7 @@ export function blockLinkLabel(link: string, data: AppData): string {
 export function RotinasPage({ route }: ViewProps) {
   const [tab, setTab] = useState<Tab>('hoje');
   const [editing, setEditing] = useState<DayModel | null>(null);
-  const newModel = (): DayModel => ({ id: uid(), name: '', color: BLOCK_COLORS[1], base: false, blocks: [], hideHabits: [] });
+  const newModel = (): DayModel => ({ id: uid(), name: '', color: BLOCK_COLORS[1], base: false, blocks: [], hideHabits: [], nights: [], nightAt: NIGHT_AT });
   useSubAction(route, 'rotinas', {
     novo: () => setEditing(newModel()),
     semana: () => setTab('semana'),
@@ -98,6 +99,10 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const changed = today in r.overrides;
   const count = dayCount(r, today);
   const [open, setOpen] = useState<RoutineBlock | null>(null);
+  const [nightPick, setNightPick] = useState(false);
+  const night = nightFor(r, today);
+  const pending = nightPending(r, today);
+  const over = dayOver(r, today, now);
 
   return (
     <>
@@ -157,7 +162,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
       )}
 
       {!skipped &&
-        (blocks.length === 0 ? (
+        (blocks.length === 0 && !(model && model.nights.length > 1) ? (
           <section className="card">
             <Empty>
               {model?.id === FREE_ID
@@ -180,6 +185,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
               <h2>Blocos de hoje</h2>
               <span className="muted small">{count.total ? `${count.done} de ${count.total} feitos` : nBlocks(blocks.length)}</span>
             </div>
+            {over && count.total > 0 && <DaySummary day={today} />}
             <ul className="list routine-line">
               {blocks.map((b) => {
                 const isNow = cur?.id === b.id && cur.from === b.from;
@@ -220,8 +226,26 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                 );
               })}
             </ul>
+            {model && model.nights.length > 1 && (
+              <div className={`routine-night-row${pending ? ' pending' : ''}`}>
+                <Icon name="moon" size={18} />
+                <div className="row-body">
+                  <span className="row-title">{pending ? 'Noite: qual vai ser?' : night?.name}</span>
+                  <span className="row-meta">{pending ? `Você escolhe a partir das ${model.nightAt}` : 'Os blocos dela já estão na linha'}</span>
+                </div>
+                <button type="button" className={`btn small${pending ? ' primary' : ' ghost'}`} onClick={() => setNightPick(true)}>
+                  {pending ? 'Escolher' : 'Trocar'}
+                </button>
+              </div>
+            )}
           </section>
         ))}
+
+      {nightPick && model && (
+        <Sheet title="Como vai ser a noite?" onClose={() => setNightPick(false)}>
+          <NightChoices nights={model.nights} day={today} chosen={night?.id} onDone={() => setNightPick(false)} />
+        </Sheet>
+      )}
 
       {open && (
         <Sheet title={open.name} onClose={() => setOpen(null)}>
@@ -344,6 +368,48 @@ function MarkButtons({ b, day, mark }: { b: RoutineBlock; day: string; mark: Blo
   );
 }
 
+/** M54.3: as opções de noite do modelo; tocar escolhe e monta os blocos da noite. */
+function NightChoices({ nights, day, chosen, onDone, hero = false }: { nights: NightOption[]; day: string; chosen?: string; onDone?: () => void; hero?: boolean }) {
+  const { update } = useStore();
+  return (
+    <div className={hero ? 'routine-nights' : 'list'}>
+      {nights.map((n) => (
+        <button
+          key={n.id}
+          type="button"
+          className={hero ? 'routine-night' : 'row'}
+          aria-pressed={chosen === n.id}
+          onClick={() => {
+            update(chooseNight(day, n.id));
+            onDone?.();
+          }}
+        >
+          <div className="row-body">
+            <span className="row-title">{n.name}</span>
+            <span className="row-meta">{n.blocks.length ? nightSummary(n) : 'sem blocos'}</span>
+          </div>
+          {!hero && chosen === n.id && <Icon name="check" size={18} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** M54.3: "Hoje: 5 de 7 blocos", sem culpa. */
+function DaySummary({ day }: { day: string }) {
+  const { data } = useStore();
+  const c = dayCount(data.rotinas, day);
+  return (
+    <div className="routine-summary">
+      <strong>{daySummary(data.rotinas, day)}</strong>
+      <div className="routine-bar" aria-hidden="true">
+        <span style={{ width: `${c.total ? (c.done / c.total) * 100 : 0}%` }} />
+      </div>
+      <span className="muted small">Sem culpa: tempo livre não entra na conta{c.skipped ? `, e pular ${c.skipped === 1 ? 'um bloco' : `${c.skipped} blocos`} é só um registro` : ''}.</span>
+    </div>
+  );
+}
+
 /** M54.2: cartão especial do Início. Sem rotina no dia (sem modelo, dia livre ou pulado), some. */
 export function RoutineHomeCard() {
   const { data } = useStore();
@@ -351,11 +417,28 @@ export function RoutineHomeCard() {
   const now = useNow();
   const r = data.rotinas;
   const blocks = blocksFor(r, today);
+  const model = modelFor(r, today);
+  const count = dayCount(r, today);
+  // M54.3: à noite (ou quando os blocos acabam), o cartão vira a escolha da noite.
+  if (model && askNight(r, today, now))
+    return (
+      <section className="card raised routine-hero" style={{ ['--block' as string]: '#a78bfa' }} aria-label="Como vai ser a noite?">
+        <div className="card-head">
+          <h2>
+            <Icon name="moon" size={18} /> Como vai ser a noite?
+          </h2>
+          <a className="link" href="#/rotinas">
+            {count.total ? `${count.done} de ${count.total}` : model.name}
+          </a>
+        </div>
+        <NightChoices nights={model.nights} day={today} hero />
+        <p className="muted small">Escolha quando quiser; dá para trocar depois em Rotinas › Hoje.</p>
+      </section>
+    );
   if (!blocks.length) return null;
   const cur = currentBlock(blocks, now);
   const next = blocks.find((b) => toMin(b.start) > now && b !== cur);
-  const model = modelFor(r, today);
-  const count = dayCount(r, today);
+  const over = dayOver(r, today, now);
   const mark = cur && markOf(r, today, cur.id);
   const t = cur && blockTime(cur, now);
   const color = cur?.color ?? next?.color ?? model?.color ?? '#94a3b8';
@@ -391,10 +474,12 @@ export function RoutineHomeCard() {
           <p className="muted small">Começa em {minText(toMin(next.start) - now)}. Até lá, tempo livre.</p>
         </>
       ) : (
-        <p className="muted small">
-          Blocos de hoje encerrados
-          {count.total ? ` · ${count.done} de ${count.total} feitos, sem culpa` : ''}.
-        </p>
+        <p className="muted small">Blocos de hoje encerrados.</p>
+      )}
+      {over && count.total > 0 && (
+        <div className="routine-next">
+          <DaySummary day={today} />
+        </div>
       )}
       {cur && next && (
         <p className="routine-next small">
@@ -537,8 +622,10 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
   const isNew = !data.rotinas.models.some((m) => m.id === model.id);
   const [draft, setDraft] = useState<DayModel>(model);
   const [block, setBlock] = useState<RoutineBlock | null>(null);
+  const [nightEdit, setNightEdit] = useState<NightOption | null>(null);
   const [error, setError] = useState('');
   const habits = data.habits.filter((h) => !h.archivedAt && !h.time);
+  const saveNight = (n: NightOption) => setDraft({ ...draft, nights: draft.nights.some((x) => x.id === n.id) ? draft.nights.map((x) => (x.id === n.id ? n : x)) : [...draft.nights, n] });
   const free = draft.id === FREE_ID;
 
   function save() {
@@ -548,7 +635,16 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
   }
   function copy() {
     const id = uid();
-    update(saveModel({ ...draft, id, base: false, name: `${draft.name.trim() || 'Modelo'} (cópia)`, blocks: draft.blocks.map((b) => ({ ...b, id: uid() })) }));
+    update(
+      saveModel({
+        ...draft,
+        id,
+        base: false,
+        name: `${draft.name.trim() || 'Modelo'} (cópia)`,
+        blocks: draft.blocks.map((b) => ({ ...b, id: uid() })),
+        nights: draft.nights.map((n) => ({ ...n, id: uid(), blocks: n.blocks.map((b) => ({ ...b, id: uid() })) })),
+      }),
+    );
     notify('Modelo copiado', 'Troque o que for diferente, como o bloco das 18:30.');
     onClose();
   }
@@ -627,6 +723,40 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
         </>
       )}
 
+      {!draft.base && !free && (
+        <>
+          <div className="section-head">
+            <h2 className="section-title">Noites</h2>
+            <button type="button" className="link" onClick={() => setNightEdit({ id: uid(), name: '', blocks: [] })}>
+              + Noite
+            </button>
+          </div>
+          {draft.nights.length === 0 ? (
+            <p className="muted small">Fechamento com opções: crie 2 noites (ex.: longa e curta) e escolha na hora qual vai ser.</p>
+          ) : (
+            <ul className="list">
+              {draft.nights.map((n) => (
+                <li key={n.id}>
+                  <button type="button" className="row" onClick={() => setNightEdit(n)}>
+                    <Icon name="moon" size={18} />
+                    <div className="row-body">
+                      <span className="row-title">{n.name}</span>
+                      <span className="row-meta">{n.blocks.length ? nightSummary(n) : 'sem blocos'}</span>
+                    </div>
+                    <Icon name="right" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {draft.nights.length > 1 && (
+            <Field label='Perguntar "Como vai ser a noite?" a partir de'>
+              <input className="input" type="time" value={draft.nightAt} onChange={(e) => setDraft({ ...draft, nightAt: e.target.value || NIGHT_AT })} />
+            </Field>
+          )}
+        </>
+      )}
+
       {!draft.base && !free && habits.length > 0 && (
         <>
           <h2 className="section-title">Hábitos em "Durante o dia"</h2>
@@ -660,12 +790,102 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
         </button>
       )}
 
+      {nightEdit && (
+        <NightSheet
+          night={nightEdit}
+          onClose={() => setNightEdit(null)}
+          onSave={saveNight}
+          onDelete={() => setDraft({ ...draft, nights: draft.nights.filter((x) => x.id !== nightEdit.id) })}
+        />
+      )}
+
       {block && (
         <BlockSheet
           block={block}
           onClose={() => setBlock(null)}
           onSave={(b) => setDraft({ ...draft, blocks: draft.blocks.some((x) => x.id === b.id) ? draft.blocks.map((x) => (x.id === b.id ? b : x)) : [...draft.blocks, b] })}
           onDelete={() => setDraft({ ...draft, blocks: draft.blocks.filter((x) => x.id !== block.id) })}
+        />
+      )}
+    </Sheet>
+  );
+}
+
+/** M54.3: uma opção de noite (nome e blocos). */
+function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; onClose: () => void; onSave: (n: NightOption) => void; onDelete: () => void }) {
+  const { data } = useStore();
+  const [n, setN] = useState(night);
+  const [block, setBlock] = useState<RoutineBlock | null>(null);
+  const [error, setError] = useState('');
+  const isNew = !night.name;
+  function save() {
+    if (!n.name.trim()) return setError('Dê um nome à noite (ex.: Noite curta).');
+    onSave({ ...n, name: n.name.trim(), blocks: sortBlocks(n.blocks) });
+    onClose();
+  }
+  const newBlock = (): RoutineBlock => {
+    const last = sortBlocks(n.blocks).at(-1);
+    const start = last ? last.end : '22:00';
+    return { id: uid(), start, end: fromMin(toMin(start) + 30), name: '', link: '', color: BLOCK_COLORS[5] };
+  };
+  return (
+    <Sheet
+      title={isNew ? 'Nova noite' : n.name || 'Noite'}
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn primary" onClick={save}>
+          Pronto
+        </button>
+      }
+    >
+      <Field label="Nome">
+        <input className="input" value={n.name} placeholder="Ex.: Noite curta" onChange={(e) => setN({ ...n, name: e.target.value })} />
+      </Field>
+      <div className="section-head">
+        <h2 className="section-title">Blocos da noite</h2>
+        <button type="button" className="link" onClick={() => setBlock(newBlock())}>
+          + Bloco
+        </button>
+      </div>
+      {n.blocks.length === 0 ? (
+        <p className="muted small">Nenhum bloco ainda.</p>
+      ) : (
+        <ul className="list">
+          {sortBlocks(n.blocks).map((b) => (
+            <li key={b.id}>
+              <button type="button" className="row routine-block" style={{ borderLeftColor: b.color }} onClick={() => setBlock(b)}>
+                <span className="tabular routine-time">
+                  {b.start}
+                  <span className="muted small">{b.end}</span>
+                </span>
+                <div className="row-body">
+                  <span className="row-title">{b.name}</span>
+                  <span className="row-meta">{blockLinkLabel(b.link, data)}</span>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="error">{error}</p>}
+      {!isNew && (
+        <button
+          type="button"
+          className="btn danger ghost"
+          onClick={() => {
+            onDelete();
+            onClose();
+          }}
+        >
+          Apagar noite
+        </button>
+      )}
+      {block && (
+        <BlockSheet
+          block={block}
+          onClose={() => setBlock(null)}
+          onSave={(b) => setN({ ...n, blocks: n.blocks.some((x) => x.id === b.id) ? n.blocks.map((x) => (x.id === b.id ? b : x)) : [...n.blocks, b] })}
+          onDelete={() => setN({ ...n, blocks: n.blocks.filter((x) => x.id !== block.id) })}
         />
       )}
     </Sheet>

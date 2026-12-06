@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyData, normalize, normalizeHabit } from './data.ts';
+import { emptyData as emptyData0, normalize, normalizeHabit } from './data.ts';
 import type { AppData } from './types.ts';
 import { dayNumbers, journeyNews, levelRewards, newsDiff, quaseLa, showWeekSummary, streakDays, weekSummary } from './jornada/home.ts';
 import { defaultJourneyState } from './jornada/rules.ts';
+
+// Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
+const emptyData = () => { const d = emptyData0(); return { ...d, rotinas: { ...d.rotinas, week: ['', '', '', '', '', '', ''] } }; };
 
 const DAY = '2026-11-16';
 
