@@ -3,15 +3,20 @@ import math
 OL='#141020'
 class F:
   def __init__(s,w,h,oy=0): s.w,s.h,s.oy=w,h,oy; s.g=[[None]*w for _ in range(h)]; s.reg=[[None]*w for _ in range(h)]
-  def fill(s,test,tones,reg,shade=1,light=True):
-    # tones=[deep,shadow,base,light]
+  def fill(s,test,tones,reg,shade=1,light=True,tex=.07,seed=1):
+    # tones=[fundo, sombra, base, luz]; luz do topo-esquerda, sombra em degraus embaixo-direita
+    import random; rnd=random.Random(seed)
     pts=[(x,y) for y in range(s.h) for x in range(s.w) if test(x+.5,y+.5-s.oy)]
     S=set(pts)
     for x,y in pts:
       c=tones[2]
-      if shade and any((x+d,y+d) not in S for d in range(1,shade+1)) : c=tones[1]
-      if shade>1 and ((x+1,y+1) not in S): c=tones[0] if len(tones)>3 and False else c
-      if light and ((x-1,y-1) not in S) and ((x-1,y) in S or (x,y-1) in S): c=tones[3] if len(tones)>3 else c
+      if shade:
+        if (x+1,y+1) not in S or (x+1,y) not in S or (x,y+1) not in S: c=tones[0]
+        elif any((x+k,y+k) not in S for k in (2,3)) or (x+2,y) not in S: c=tones[1]
+      if light and c==tones[2] and len(tones)>3:
+        if (x-1,y-1) not in S or (x,y-1) not in S: c=tones[3]
+        elif ((x-2,y-2) not in S) and rnd.random()<.5: c=tones[3]
+      if tex and c==tones[2] and rnd.random()<tex: c=tones[1]
       s.g[y][x]=c; s.reg[y][x]=reg
   def px(s,pts,c,reg=None):
     for x,y in [(a,b+s.oy) for a,b in pts]:
@@ -23,7 +28,7 @@ class F:
     for y in range(s.h):
       for x in range(s.w):
         if s.reg[y][x]==a and any(0<=x+dx<s.w and 0<=y+dy<s.h and s.reg[y+dy][x+dx]==b for dx,dy in((1,0),(-1,0),(0,1),(0,-1))): out.append((x,y))
-    s.px(out,c)
+    for x,y in out: s.g[y][x]=c
   def finish(s,pad=1):
     g=s.g; H,W=s.h,s.w
     N=[[None]*(W+2*pad) for _ in range(H+2*pad)]
@@ -66,6 +71,10 @@ def thick(a,b,r):
     dx,dy=x2-x1,y2-y1; L=dx*dx+dy*dy or 1; u=max(0,min(1,((x-x1)*dx+(y-y1)*dy)/L))
     return (x-x1-u*dx)**2+(y-y1-u*dy)**2<=r*r
   return t
-def eye(c,x,y,w=3,h=4,col='#24122c',hl='#ffffff'):
+def eye(c,x,y,w=3,h=4,col='#24122c',hl='#ffffff',iris=None):
   pts=[(x+i,y+j) for i in range(w) for j in range(h) if not ((i in(0,w-1)) and (j in(0,h-1)) and w>3 and h>3)]
-  c.px(pts,col); c.px([(x+1 if w>2 else x,y+1)],hl)
+  c.px(pts,col)
+  if iris: c.px([(x+i,y+h-1) for i in range(1,w)]+[(x+w-1,y+h-2)],iris)
+  c.px([(x,y),(x+1,y)] if w>3 else [(x,y)],hl); c.px([(x+w-1,y+h-1 if not iris else y+1)],'#d8d0f0')
+def tufts(c,pts,col):
+  for x,y in pts: c.px([(x,y),(x+1,y-1)],col)
