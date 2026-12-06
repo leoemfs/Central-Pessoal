@@ -4,9 +4,9 @@
  * - Cada dia da semana recebe um modelo; dá para trocar o de hoje e "Pular hoje" (sem adiar nada).
  * - O modelo "Todos os dias" (base) soma os blocos dele aos de qualquer dia (é para onde vão os rituais com horário).
  */
-import type { AppData, Habit, Rotinas, RoutineBlock, DayModel } from './types.ts';
+import type { AppData, BlockMark, Habit, Rotinas, RoutineBlock, DayModel } from './types.ts';
 import { fromISO } from './utils.ts';
-import { isPaused, isScheduled } from './habits.ts';
+import { isPaused, isQuantity, isScheduled } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
 export const FREE_ID = 'rot-livre';
@@ -69,7 +69,7 @@ export function defaultRotinas(habits: Habit[]): Rotinas {
   const models = [studyDayModel(), freeModel()];
   if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [] };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {} };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -97,7 +97,15 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
   const week = Array.from({ length: 7 }, (_, i) => (typeof wk[i] === 'string' && ids.has(wk[i] as string) ? (wk[i] as string) : ''));
   const overrides = isRec(raw.overrides) ? Object.fromEntries(Object.entries(raw.overrides).filter((e): e is [string, string] => typeof e[1] === 'string' && (e[1] === '' || ids.has(e[1])))) : {};
   const skipped = Array.isArray(raw.skipped) ? [...new Set(raw.skipped.filter((x): x is string => typeof x === 'string'))] : [];
-  return { models, week, overrides, skipped };
+  const marks: Rotinas['marks'] = {};
+  if (isRec(raw.marks)) {
+    for (const [day, m] of Object.entries(raw.marks)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !isRec(m)) continue;
+      const ok = Object.entries(m).filter((e): e is [string, BlockMark] => e[1] === 'feito' || e[1] === 'pulei');
+      if (ok.length) marks[day] = Object.fromEntries(ok);
+    }
+  }
+  return { models, week, overrides, skipped, marks };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -180,6 +188,100 @@ export const deleteModel = (id: string): Up =>
     week: r.week.map((x) => (x === id ? '' : x)),
     overrides: Object.fromEntries(Object.entries(r.overrides).filter((e) => e[1] !== id)),
   }));
+
+// ── M54.2: feito ✓ e pulei ───────────────────────────────────────────────────
+
+/** Bloco livre (sem ligação): conta como descanso, nunca como falha. */
+export const isFreeBlock = (b: RoutineBlock): boolean => !b.link;
+
+export const markOf = (r: Rotinas, day: string, blockId: string): BlockMark | undefined => r.marks[day]?.[blockId];
+
+/** O que o botão do bloco faz: abrir uma ferramenta (endereço) ou só marcar. */
+export function blockAction(b: RoutineBlock): { label: string; to: string } {
+  const [kind, ...rest] = b.link.split(':');
+  const val = rest.join(':');
+  if (kind === 'pratica' && val) return { label: 'Começar', to: `nucleo/pratica/${encodeURIComponent(val)}` };
+  if (kind === 'estudos') return { label: 'Começar', to: 'ciclos/semana' };
+  if (kind === 'sono') return { label: 'Começar', to: 'saude/sono' };
+  if (kind === 'lista' && val) return { label: 'Abrir lista', to: `listas/${val}` };
+  return { label: 'Marcar', to: '' };
+}
+
+/** Minutos que faltam no bloco e quanto já passou (0 a 100). */
+export function blockTime(b: RoutineBlock, nowMin: number): { left: number; pct: number } {
+  const s = toMin(b.start);
+  let e = toMin(b.end);
+  if (e <= s) e += 1440;
+  let n = nowMin;
+  if (n < s) n += 1440;
+  const total = e - s;
+  const done = Math.min(total, Math.max(0, n - s));
+  return { left: total - done, pct: total ? (done / total) * 100 : 0 };
+}
+
+/** "Hoje: 3 de 5 blocos" — blocos livres não entram na conta (não cobram nada). */
+export function dayCount(r: Rotinas, day: string): { done: number; skipped: number; total: number } {
+  const blocks = blocksFor(r, day).filter((b) => !isFreeBlock(b));
+  const m = r.marks[day] ?? {};
+  return { done: blocks.filter((b) => m[b.id] === 'feito').length, skipped: blocks.filter((b) => m[b.id] === 'pulei').length, total: blocks.length };
+}
+
+/** A ligação "pratica:alongamento" combina com a prática concluída? (sem sub = qualquer uma do tipo) */
+const practiceMatches = (link: string, type: string, sub: string): boolean => {
+  if (!link.startsWith('pratica:')) return false;
+  const [t, s] = link.slice(8).split(':');
+  return t === type && (!s || !sub || s === sub);
+};
+
+/**
+ * Marca feito ✓ ou pulei (ou desfaz, com undefined).
+ * Feito num bloco de hábito marca o hábito; desfazer desmarca. Bloco de prática marca os hábitos ligados àquela prática.
+ */
+export function markBlock(day: string, b: RoutineBlock, mark: BlockMark | undefined): Up {
+  return (d) => {
+    const dayMarks = { ...(d.rotinas.marks[day] ?? {}) };
+    const before = dayMarks[b.id];
+    if (mark) dayMarks[b.id] = mark;
+    else delete dayMarks[b.id];
+    const marks = { ...d.rotinas.marks };
+    if (Object.keys(dayMarks).length) marks[day] = dayMarks;
+    else delete marks[day];
+    let habits = d.habits;
+    if (b.link.startsWith('habito:')) {
+      const id = b.link.slice(7);
+      const on = mark === 'feito';
+      const was = before === 'feito';
+      if (on !== was) {
+        habits = habits.map((h) => {
+          if (h.id !== id || h.kind === 'abandonar' || isQuantity(h)) return h;
+          const has = h.checks.includes(day);
+          if (on && !has) return { ...h, checks: [...h.checks, day].sort() };
+          if (!on && has) return { ...h, checks: h.checks.filter((x) => x !== day) };
+          return h;
+        });
+      }
+    } else if (mark === 'feito' && b.link.startsWith('pratica:')) {
+      const [t, s = ''] = b.link.slice(8).split(':');
+      habits = habits.map((h) =>
+        h.kind !== 'abandonar' && !isQuantity(h) && !h.checks.includes(day) && !h.archivedAt && h.link && h.link.split(':')[0] === t && (!s || !h.link.split(':')[1] || h.link.split(':')[1] === s)
+          ? { ...h, checks: [...h.checks, day].sort() }
+          : h,
+      );
+    }
+    return { ...d, habits, rotinas: { ...d.rotinas, marks } };
+  };
+}
+
+/** Prática concluída (recordSession): os blocos de hoje ligados a ela ficam feitos. */
+export function markPracticeBlocks(type: string, sub: string, day: string): Up {
+  return (d) => {
+    const ids = blocksFor(d.rotinas, day).filter((b) => practiceMatches(b.link, type, sub) && !d.rotinas.marks[day]?.[b.id]).map((b) => b.id);
+    if (!ids.length) return d;
+    const dayMarks = { ...(d.rotinas.marks[day] ?? {}) };
+    for (const id of ids) dayMarks[id] = 'feito';
+    return { ...d, rotinas: { ...d.rotinas, marks: { ...d.rotinas.marks, [day]: dayMarks } } };
+  };
+}
 
 export const sortBlocks = (blocks: RoutineBlock[]): RoutineBlock[] => [...blocks].sort((a, b) => toMin(a.start) - toMin(b.start));
 

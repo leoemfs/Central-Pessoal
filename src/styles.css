@@ -15612,3 +15612,83 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   min-width: 46px;
   font-weight: 600;
 }
+
+/* M54.2: cartão especial da rotina no Início e linha do dia */
+.routine-hero {
+  border-left: 4px solid var(--block);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--block) 16%, transparent), transparent 70%);
+}
+.routine-hero .card-head h2 {
+  color: var(--block);
+}
+.routine-hero-time {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.routine-hero-name {
+  margin: 2px 0 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.routine-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--block) 18%, transparent);
+  overflow: hidden;
+}
+.routine-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--block);
+  transition: width 0.4s ease;
+}
+.routine-next {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+.routine-next .dot {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.routine-open {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.routine-now-tag {
+  display: block;
+  margin-top: 4px;
+}
+.routine-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+.routine-check.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #000;
+}
+.routine-block.is-feito .row-title {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.routine-block.is-pulei {
+  opacity: 0.55;
+}
