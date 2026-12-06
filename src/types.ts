@@ -726,6 +726,39 @@ export interface StudyData {
   collections: StudyCollection[];
   /** Cronograma de estudos (M48). */
   schedule: StudySchedule;
+  /** Sessões de foco (M16), da mais nova para a mais antiga. */
+  focus: FocusSession[];
+  /** Tempos do Pomodoro (M16), em minutos. */
+  focusPrefs: FocusPrefs;
+}
+
+export type FocusMode = 'pomo' | 'crono';
+
+/** Tempos do Pomodoro, em minutos; `rounds` = focos até a pausa longa. */
+export interface FocusPrefs {
+  focus: number;
+  short: number;
+  long: number;
+  rounds: number;
+}
+
+/** Linha do registro da sessão: iniciou, pausou, retomou, trocas de fase do Pomodoro e o fim. */
+export interface FocusEvent {
+  at: string;
+  kind: 'inicio' | 'pausa' | 'retomada' | 'foco' | 'intervalo' | 'longa' | 'fim';
+}
+
+/** Sessão de foco terminada (M16). `topicId` null = estudo livre (usa `label`). */
+export interface FocusSession {
+  id: string;
+  mode: FocusMode;
+  topicId: string | null;
+  label: string;
+  startedAt: string;
+  endedAt: string;
+  /** Minutos de foco (pausas fora). */
+  minutes: number;
+  log: FocusEvent[];
 }
 
 /** Rotina de estudos: o app monta cada semana com ela. Dias: 0 = segunda … 6 = domingo. */

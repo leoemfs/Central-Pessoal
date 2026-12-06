@@ -34,6 +34,7 @@ import { ProximosPage } from './modules/Proximos';
 import { TarefasPage } from './modules/Tarefas';
 import { HumorPage } from './modules/Humor';
 import { Estudos } from './modules/estudos/Estudos';
+import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
@@ -603,6 +604,7 @@ export function App() {
       <PullToMais bar={tabbarRef} resetKey={`${route.path}:${route.n}`} />
       <SetupHost />
       <BarTutorial path={section.path} nav={`${section.path}:${route.n}:${location.hash}`} showFavs={showFavs} />
+      <FocusPill hidden={section.path === 'estudos' && route.sub === 'foco'} />
       <Toasts />
 
       {quickOpen && (
