@@ -15593,3 +15593,22 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
     --tabbar-h: 96px;
   }
 }
+
+/* M54.1: linha do dia das Rotinas */
+.routine-block {
+  border-left: 4px solid var(--border);
+  padding-left: 10px;
+}
+.routine-block.now {
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+.routine-block.past {
+  opacity: 0.55;
+}
+.routine-time {
+  display: flex;
+  flex-direction: column;
+  min-width: 46px;
+  font-weight: 600;
+}

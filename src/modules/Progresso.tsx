@@ -6,7 +6,7 @@ import { Empty, Icon, PageHeader, Pill, Progress, type IconName } from '../ui';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
-/** Núcleo › Progresso (barra de baixo): como os rituais e hábitos estão indo. */
+/** Núcleo › Progresso (barra de baixo): rituais, hábitos e, desde o M54.1, as práticas feitas (antes "Práticas"). */
 export function ProgressoPage() {
   const { data } = useStore();
   const today = todayISO();
@@ -27,6 +27,7 @@ export function ProgressoPage() {
         <section className="card">
           <Empty>Crie um ritual ou hábito no Núcleo. O progresso deles aparece aqui: constância, sequências e os atributos que você está treinando.</Empty>
         </section>
+        <PracticesHistory />
       </>
     );
   }
@@ -90,6 +91,7 @@ export function ProgressoPage() {
           </ul>
         )}
       </section>
+      <PracticesHistory />
     </>
   );
 }
@@ -140,8 +142,8 @@ function sessionMeta(s: PracticeSession): string {
   return bits.join(' · ');
 }
 
-/** Núcleo › Práticas (barra de baixo): meditações, respirações, alongamentos, treinos e caminhadas feitos. */
-export function HistoricoPage() {
+/** Práticas feitas (meditações, respirações, alongamentos, treinos e caminhadas), no fim do Progresso. */
+function PracticesHistory() {
   const { data } = useStore();
   const month = todayISO().slice(0, 7);
   const sessions = [...data.sessions].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
@@ -153,7 +155,9 @@ export function HistoricoPage() {
   for (const s of sessions.slice(0, 80)) days.set(s.date, [...(days.get(s.date) ?? []), s]);
   return (
     <>
-      <PageHeader title="Práticas" />
+      <div className="section-head">
+        <h2 className="section-title">Práticas</h2>
+      </div>
       <section className="card">
         <div className="summary">
           <div className="summary-box">

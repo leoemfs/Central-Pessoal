@@ -860,6 +860,8 @@ export interface AppData {
   journey: JourneyState;
   /** Saúde (N1): água e sono (as outras partes vêm depois). */
   health: HealthData;
+  /** Rotinas (M54): modelos de dia com blocos de horário. */
+  rotinas: Rotinas;
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
@@ -1173,4 +1175,39 @@ export interface CareerGoal {
   /** AAAA-MM-DD */
   doneAt: string | null;
   createdAt: string;
+}
+
+/** M54: um bloco de horário de um modelo de dia. */
+export interface RoutineBlock {
+  id: string;
+  /** HH:MM */
+  start: string;
+  /** HH:MM (pode passar da meia-noite). */
+  end: string;
+  name: string;
+  /** '' livre · 'pratica:<link>' · 'habito:<id>' · 'estudos' · 'lista:<id>' · 'sono'. */
+  link: string;
+  color: string;
+}
+
+/** M54: modelo de dia ("Dia de estudos", "Dia livre"…). */
+export interface DayModel {
+  id: string;
+  name: string;
+  color: string;
+  /** "Todos os dias": os blocos dele entram em qualquer dia (rituais com horário). */
+  base: boolean;
+  blocks: RoutineBlock[];
+  /** Hábitos que este modelo não mostra na faixa "Durante o dia". */
+  hideHabits: string[];
+}
+
+export interface Rotinas {
+  models: DayModel[];
+  /** Modelo de cada dia da semana (0 = domingo); '' = sem modelo. */
+  week: string[];
+  /** Troca só de um dia (AAAA-MM-DD → id do modelo). */
+  overrides: Record<string, string>;
+  /** Dias pulados (sem adiar nada). */
+  skipped: string[];
 }

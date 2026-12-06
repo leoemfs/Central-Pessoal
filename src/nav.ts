@@ -53,7 +53,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Meditar e respirar', icon: 'heart', to: 'nucleo/mente' },
       { label: 'Treinos e alongamentos', icon: 'dumbbell', to: 'nucleo/corpo' },
       { label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
-      { label: 'Práticas', icon: 'clock', to: 'historico', section: 'historico' },
+      { label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
       { label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
     ],
   },
