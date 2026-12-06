@@ -15582,3 +15582,14 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   height: 10px;
   padding: 0;
 }
+
+/* Barra de 3 peças (E49): o que fica preso em cima da barra (ferramentas da nota, avisos, botões presos)
+   usa --tabbar-h; aqui ele mede a barra nova inteira (peças + margem + alça), para nada ficar grudado nela. */
+@media (max-width: 899px) {
+  body:has(.tabbar.split) {
+    --tabbar-h: 84px;
+  }
+  body.bar-labels:has(.tabbar.split) {
+    --tabbar-h: 96px;
+  }
+}
