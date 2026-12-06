@@ -200,3 +200,100 @@ test('Missões: blocos que pedem algo viram missão; marcar dá XP; livres e de 
   assert.equal(baseStats(d, MON).xp - before, 5);
   assert.equal(missionsToday(d, MON).find((m) => m.id === 'r:rot-e4')?.done, true);
 });
+
+// ── M54.5: sincronia com Agenda, Saúde e Carreira ──
+import type { AppData } from './types.ts';
+import { adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, unadjustBlock } from './rotinas.ts';
+
+function syncData(): AppData {
+  const d = normalize({});
+  const ev = (id: string, time: string, origin?: string) => ({ id, title: id, date: MON, time, location: '', description: '', ...(origin ? { origin } : {}) });
+  return {
+    ...d,
+    events: [
+      ev('Reunião com o time', '19:00'),
+      ev('1:1 com a chefe', '17:30', 'carreira/abrir-m-1'),
+      ev('Dentista', '08:00', 'saude/abrir-c-1'),
+      ev('Estudar: curso', '18:30', 'ciclos/semana/2026-12-07'),
+      ev('Lembrete', '10:00', 'notas/abrir-n1'),
+      ev('Dia todo', ''),
+      { ...ev('Outro dia', '19:00'), date: TUE },
+    ],
+    health: { ...d.health, meds: [{ id: 'vd', name: 'Vitamina D', dose: '1 cápsula', times: ['18:15'], days: [0, 1, 2, 3, 4, 5, 6], start: '2026-01-01', end: null, notes: '', remind: true, every: null, first: '18:15', forDays: null, createdAt: '' }] },
+  };
+}
+
+test('blocos de fora: Agenda, Saúde e Carreira com horário; cronograma, notas e dia todo ficam de fora', () => {
+  const out = outsideFor(syncData(), MON);
+  assert.deepEqual(out.map((o) => [o.start, o.name, o.source, o.kind]), [
+    ['08:00', 'Dentista', 'Saúde', 'evento'],
+    ['17:30', '1:1 com a chefe', 'Carreira', 'evento'],
+    ['18:15', 'Vitamina D', 'Saúde', 'remedio'],
+    ['19:00', 'Reunião com o time', 'Agenda', 'evento'],
+  ]);
+  assert.equal(out[3].end, '19:30');
+  assert.equal(out[3].to, 'agenda/hoje');
+  assert.equal(out[1].to, 'carreira/abrir-m-1');
+});
+
+test('não são copiados: os blocos da rotina continuam os mesmos e a linha do dia junta tudo por horário', () => {
+  const d = syncData();
+  const blocks = blocksFor(d.rotinas, MON);
+  const line = dayLine(blocks, outsideFor(d, MON));
+  assert.equal(line.length, blocks.length + 4);
+  assert.equal(d.rotinas.models.find((m) => m.id === STUDY_ID)!.blocks.length, 6);
+  // 17:30: o bloco da rotina vem antes do de fora no empate.
+  const i = line.findIndex((x) => x.kind === 'fora' && x.o.start === '17:30');
+  assert.equal(line[i - 1].kind, 'bloco');
+});
+
+test('conflito: compromisso em cima de bloco que pede algo; livre, remédio e bloco marcado não avisam', () => {
+  const d = syncData();
+  const blocks = blocksFor(d.rotinas, MON);
+  const out = outsideFor(d, MON);
+  const cs = conflictsFor(blocks, out);
+  assert.deepEqual(cs.map((c) => [c.outside.name, c.block.name]), [
+    ['1:1 com a chefe', 'Alongamento'],
+    ['1:1 com a chefe', 'Meditação guiada para relaxar a mente'],
+    ['Reunião com o time', 'Estudos, pesquisas, sem pressão'],
+  ]);
+  const marked = conflictsFor(blocks, out, { 'rot-e1': 'feito' });
+  assert.equal(marked.length, 2);
+});
+
+test('Ajustar: divide no meio, divide e empurra o resto no fim, empurra tudo no começo', () => {
+  assert.deepEqual(adjustPieces({ start: '18:30', end: '20:00' }, { start: '19:00', end: '19:30' }), [{ start: '18:30', end: '19:00' }, { start: '19:30', end: '20:00' }]);
+  assert.deepEqual(adjustPieces({ start: '18:30', end: '20:00' }, { start: '19:50', end: '20:20' }), [{ start: '18:30', end: '19:50' }, { start: '20:20', end: '20:30' }]);
+  assert.deepEqual(adjustPieces({ start: '17:30', end: '17:45' }, { start: '17:30', end: '18:00' }), [{ start: '18:00', end: '18:15' }]);
+});
+
+test('Ajustar vale só no dia; os pedaços dividem a marca e contam como um bloco; dá para voltar', () => {
+  let d = syncData();
+  const study = blocksFor(d.rotinas, MON).find((b) => b.link === 'estudos')!;
+  const before = dayCount(d.rotinas, MON).total;
+  d = adjustBlock(MON, study, { start: '19:00', end: '19:30' })(d);
+  const pieces = blocksFor(d.rotinas, MON).filter((b) => b.link === 'estudos');
+  assert.deepEqual(pieces.map((b) => [b.id, b.start, b.end]), [['rot-e4', '18:30', '19:00'], ['rot-e4~2', '19:30', '20:00']]);
+  assert.deepEqual(pieces[0].moved, { start: '18:30', end: '20:00' });
+  assert.equal(dayCount(d.rotinas, MON).total, before);
+  assert.equal(conflictsFor(blocksFor(d.rotinas, MON), outsideFor(d, MON)).filter((c) => c.block.link === 'estudos').length, 0);
+  // Outro dia com o mesmo modelo não muda.
+  assert.equal(blocksFor(d.rotinas, '2026-12-09').find((b) => b.link === 'estudos')!.end, '20:00');
+  // Marcar o 2º pedaço marca o bloco inteiro.
+  d = markBlock(MON, pieces[1], 'feito')(d);
+  assert.equal(markOf(d.rotinas, MON, 'rot-e4'), 'feito');
+  assert.equal(markOf(d.rotinas, MON, 'rot-e4~2'), 'feito');
+  assert.equal(dayCount(d.rotinas, MON).done, 1);
+  assert.equal(missionBlocks(d.rotinas, MON).filter((b) => b.link === 'estudos').length, 1);
+  // Guardado no backup e de volta ao modelo.
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(d))).rotinas.moves, d.rotinas.moves);
+  d = unadjustBlock(MON, 'rot-e4~2')(d);
+  assert.deepEqual(d.rotinas.moves, {});
+  assert.equal(blocksFor(d.rotinas, MON).filter((b) => b.link === 'estudos').length, 1);
+});
+
+test('normalize: moves com valor padrão e lixo descartado', () => {
+  assert.deepEqual(normalize({}).rotinas.moves, {});
+  const r = normalizeRotinas({ models: [], moves: { '2026-12-07': { a: [{ start: '10:00', end: '11:00' }, { start: 'x' }] }, ruim: { a: [] } } }, []);
+  assert.deepEqual(r.moves, { '2026-12-07': { a: [{ start: '10:00', end: '11:00' }] } });
+});
