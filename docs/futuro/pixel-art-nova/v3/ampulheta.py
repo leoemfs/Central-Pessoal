@@ -1,0 +1,20 @@
+import json,sys; sys.path.insert(0,'.'); sys.path.insert(0,'/home/user/Central-Pessoal/docs/futuro/pixel-art-nova/v2')
+from art import Cv, ell, rect, poly, U, D
+GO=['#733e0c','#b36b19','#f5b027','#ffea79']; WD=['#3a1a0e','#6a3418','#9a5428','#c47c3e']
+GL=['#4a7a9a','#9ad0ec','#d4f0ff','#ffffff']; SA=['#b36b19','#f5b027','#ffd84a','#ffea79']
+c=Cv(32,32)
+top=lambda x,y: y>=7 and ell(16,5,7.6,10.8)(x,y)
+bot=lambda x,y: y<=25 and ell(16,27,7.6,10.8)(x,y)
+c.L(U(top,bot),GL,'gl',gain=1,bias=0.3)
+c.L(lambda x,y: y>=11 and ell(16,5,6,9.6)(x,y),SA,'s1',gain=.6,bias=.5)
+c.L(lambda x,y: 20<=y<=24.6 and ell(16,27,6.4,9.6)(x,y),SA,'s2',gain=.8,bias=.5)
+c.P([(16,15),(16,16),(16,17),(16,18)],SA[2],'s2')
+c.P([(10,8),(10,9),(11,8),(10,23)],GL[3],'gl')
+c.L(U(rect(6,7,7,24),rect(25,7,26,24)),GO,'pl',gain=.8,bias=.4)
+c.L(U(ell(6.5,15.5,1.7,1.7),ell(25.5,15.5,1.7,1.7)),GO,'kn',gain=.8,bias=.4)
+c.L(U(rect(4,3,27,6),rect(4,25,27,28)),WD,'cap',gain=.7,bias=.3)
+c.L(U(rect(4,3,27,3),rect(4,25,27,25)),GO,'rim',gain=.3,bias=.6,rim=False)
+c.P([(x,6) for x in range(4,28,3)]+[(x,28) for x in range(5,28,3)],GO[2],'cap')
+c.finish()
+d=c.data(); json.dump(d,open('final/ampulheta.json','w'))
+from card import card; card('Ampulheta',d,'itens/04-ampulheta.png','final/c-ampulheta.png',z=10)
