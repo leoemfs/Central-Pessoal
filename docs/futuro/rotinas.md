@@ -114,7 +114,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 | Ajustes ✅ v0.174.0 | Empurrar tudo (+15/+30) e blocos flexíveis (entre X e Y, quando der) | M |
 | Começo leve e Progresso ✅ v0.175.0 | Começo leve (âncoras e opcionais) e cartão Rotinas no Progresso | M |
 | Sugestões na Revisão ✅ v0.176.0 | Aprender com o uso: blocos pulados várias vezes viram sugestão de novo horário | M |
-| M54.4 | Lembretes no começo de cada bloco (com o N3) | com o N3 |
+| M54.4 ✅ v0.177.0 | Lembretes no começo de cada bloco (🔔 Me lembrar do N3, pelo Google Agenda) | M |
 
 ## M54.1 feito (v0.169.0)
 - Dados em `rotinas` (`src/rotinas.ts`, testes em `src/rotinas.test.ts`): modelos (`blocks`, `hideHabits`, `base` = "Todos os dias"), `week` (0 = domingo), `overrides` (trocar só um dia) e `skipped` (pular hoje).
@@ -162,3 +162,11 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - Regras em `src/rotinas.ts`: `routineTips` (bloco com horário, não livre, não "quando der", não opcional do começo leve, marcado "pulei" **2 ou mais vezes** no período e em pelo menos metade das vezes; no máximo 2, o mais pulado primeiro), `tipTime` (começa **30 min depois**; o fim anda junto se não bater no bloco seguinte do modelo; se bater, o fim fica e o bloco encurta, desde que sobrem 15 min; sem espaço, sem sugestão), `applyTip` e `dismissTip`. Bloco "entre X e Y" ganha a frase "entre … e …".
 - **Revisão semanal:** no cartão Rotinas, embaixo do "Mais pulado", a caixa **Sugestão** com a frase ("Estudos foi pulado 2 vezes às 18:30. Quer mudar para 19:00?"), o novo horário ("Fica 19:00 a 20:00 no modelo, de hoje em diante") e os botões **Mudar para 19:00** e **Agora não**. A semana usada é a escolhida na linha da semana.
 - Ainda **não** tem: lembretes (M54.4, com o N3) e blocos de fora no cartão do Início.
+
+## M54.4 feito (v0.177.0): lembretes
+- O N3 já estava pronto (v0.150.0); o M54.4 usa o mesmo **🔔 Me lembrar** (`RemindToggle`) e o mesmo caminho do Google Agenda (N9.5).
+- Dados: `RoutineBlock.remind` opcional (desligado por padrão), limpo no `normalize`.
+- Regra em `src/calendarSync.ts` (`wantedEvents`): nos próximos **14 dias** (como os remédios), cada bloco do dia com 🔔 (via `blocksFor`, então já vem empurrado, ajustado, com a noite escolhida; dia pulado ou livre não tem bloco) vira um evento "🕒 Nome" do começo ao fim do bloco, com aviso **na hora**. "Entre X e Y" avisa no começo da janela; "quando der", 2º pedaço de bloco dividido e bloco já marcado (feito ou pulei) não avisam. Id do evento: `b` + bloco@dia.
+- **Modelos:** no bloco, **🔔 Me lembrar** embaixo do horário; na lista de blocos, 🔔 antes da ligação. Sem conta Google ligada, o aviso explica onde ligar.
+- Com 2 ou mais noites, os blocos da noite só avisam depois que você escolhe a noite.
+- M54 concluído. Fica anotado para depois: blocos de fora no cartão do Início.

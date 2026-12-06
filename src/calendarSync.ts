@@ -6,6 +6,7 @@ import type { AppData } from './types.ts';
 import { upcoming } from './upcoming.ts';
 import { addDays, formatMoney, todayISO } from './utils.ts';
 import { timesOn } from './remedios.ts';
+import { blocksFor, isAnytime, isExtraPiece, markOf, modelFor, toMin } from './rotinas.ts';
 
 /** Até quantos dias à frente vão para o Google. */
 export const CALENDAR_DAYS = 60;
@@ -31,7 +32,7 @@ export interface WantedEvent {
 }
 
 /** Id aceito pelo Google (a-v, 0-9): a letra do tipo + o id do app em hexadecimal. */
-export function eventId(kind: 'e' | 't' | 'c' | 'r', ref: string): string {
+export function eventId(kind: 'e' | 't' | 'c' | 'r' | 'b', ref: string): string {
   const hex = [...new TextEncoder().encode(ref)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${kind}${hex}`.slice(0, 1024);
 }
@@ -83,6 +84,21 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
         const end = plusMinutes(day, time, 5);
         out.push({ id: eventId('r', `${m.id}@${day}@${time}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
       }
+    }
+  }
+  // M54.4: blocos da rotina com 🔔, na hora em que começam (do jeito que o dia está: empurrado, ajustado ou pulado).
+  for (let i = 0; i < MED_DAYS; i++) {
+    const day = addDays(today, i);
+    if (!d.rotinas) break;
+    const model = modelFor(d.rotinas, day);
+    for (const b of blocksFor(d.rotinas, day)) {
+      if (!b.remind || isAnytime(b) || isExtraPiece(b.id) || markOf(d.rotinas, day, b.id)) continue;
+      const summary = b.flex === 'janela' ? `🕒 ${b.name} (entre ${b.start} e ${b.end})` : `🕒 ${b.name}`;
+      const description = [model && `Rotina: ${model.name}`, FOOTER].filter(Boolean).join('\n\n');
+      const start = plusMinutes(day, b.start, 0);
+      const len = (toMin(b.end) - toMin(b.start) + 1440) % 1440 || 15;
+      const end = plusMinutes(day, b.start, len);
+      out.push({ id: eventId('b', `${b.id}@${day}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
     }
   }
   return out;

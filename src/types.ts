@@ -1193,6 +1193,8 @@ export interface RoutineBlock {
    * 'janela' = "fazer entre start e end" (sem hora certa dentro dela); 'quando' = "quando der" (sem horário).
    */
   flex?: BlockFlex;
+  /** M54.4: 🔔 Me lembrar: aviso no Google Agenda na hora em que o bloco começa (desligado por padrão). */
+  remind?: boolean;
 }
 
 export type BlockFlex = 'janela' | 'quando';
