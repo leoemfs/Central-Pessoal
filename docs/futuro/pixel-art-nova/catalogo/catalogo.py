@@ -51,7 +51,8 @@ bs=J('baus/baus.json'); rb={'Bronze':'Comum','Prata':'Raro','Dourado':'Épico','
 S.append(('baus','Baús',3,[('Fechado e aberto',[(k,d,rb[k.split()[0]],'') for k,d in bs.items()])]))
 # 8 Barra
 bar=['Jornada','Campanha','Arsenal','Baús','Ficha','Pet','Casa','Codex','Mini games','Loja']
-S.append(('barra','Barra da Jornada',3,[('Botões (modelo: imagem da barra do Leonardo)',[(n,None,'','') for n in bar])]))
+bj=J('barra/barra.json')
+S.append(('barra','Barra da Jornada',3,[('Botões (recortados da imagem da barra do Leonardo)',[(n,bj.get(n),'','') for n in bar])]))
 # 9 Ícones pequenos
 ic=['Moeda de ouro','Ficha','Cristal','Chama','Estrela','Coração','Bandeira (mapa)','Pote de moedas','Medalha de título','Troféu','Bigorna','Martelo']
 S.append(('icones','Ícones pequenos',3,[('Recompensas e marcas',[(n,None,'','') for n in ic])]))
