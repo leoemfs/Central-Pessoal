@@ -169,4 +169,9 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - Regra em `src/calendarSync.ts` (`wantedEvents`): nos próximos **14 dias** (como os remédios), cada bloco do dia com 🔔 (via `blocksFor`, então já vem empurrado, ajustado, com a noite escolhida; dia pulado ou livre não tem bloco) vira um evento "🕒 Nome" do começo ao fim do bloco, com aviso **na hora**. "Entre X e Y" avisa no começo da janela; "quando der", 2º pedaço de bloco dividido e bloco já marcado (feito ou pulei) não avisam. Id do evento: `b` + bloco@dia.
 - **Modelos:** no bloco, **🔔 Me lembrar** embaixo do horário; na lista de blocos, 🔔 antes da ligação. Sem conta Google ligada, o aviso explica onde ligar.
 - Com 2 ou mais noites, os blocos da noite só avisam depois que você escolhe a noite.
-- M54 concluído. Fica anotado para depois: blocos de fora no cartão do Início.
+- M54 concluído.
+
+## Compromissos de fora no cartão do Início (v0.179.0)
+- Regra `outsideSoon` em `src/rotinas.ts`: dos blocos de fora (`outsideFor`), só compromissos (remédio não) **acontecendo agora** ou que **começam em menos de 30 min** (`SOON_MIN`).
+- No cartão do Início (`RoutineHomeCard`), eles aparecem logo abaixo do título, com horário, borda tracejada e "de Agenda/Saúde/Carreira"; tocar abre a origem. Dia livre não mostra.
+- Se o compromisso cruza o **bloco atual** ainda não marcado (`conflictsFor`), aparece o mesmo aviso amarelo com **Ajustar** de Rotinas › Hoje (componente `ConflictWarn`, usado nos dois lugares).
