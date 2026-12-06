@@ -47,7 +47,8 @@ reg=['Vila do Começo','Floresta da Rotina','Arena de Ferro','Mercado de Ouro','
 che=['Lobo da Preguiça','Ogro do Sofá','Goblin dos Juros','Serpente do Vício','Guardião do Esquecimento','Sombra da Ansiedade','Gigante da Desordem','Senhor do Caos']
 S.append(('campanha','Campanha',2,[('Regiões do mapa',[(n,None,'','') for n in reg]),('Chefões',[(n,None,'','') for n in che])]))
 # 7 Baús
-S.append(('baus','Baús',3,[('Fechado e aberto',[(f'{b} {e}',None,'','') for b in ('Bronze','Prata','Dourado','Cristal') for e in ('fechado','aberto')])]))
+bs=J('baus/baus.json'); rb={'Bronze':'Comum','Prata':'Raro','Dourado':'Épico','Cristal':'Místico'}
+S.append(('baus','Baús',3,[('Fechado e aberto',[(k,d,rb[k.split()[0]],'') for k,d in bs.items()])]))
 # 8 Barra
 bar=['Jornada','Campanha','Arsenal','Baús','Ficha','Pet','Casa','Codex','Mini games','Loja']
 S.append(('barra','Barra da Jornada',3,[('Botões (modelo: imagem da barra do Leonardo)',[(n,None,'','') for n in bar])]))
