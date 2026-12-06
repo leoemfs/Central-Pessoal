@@ -63,8 +63,10 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       const task = it.kind === 'tarefa' ? d.tasks.find((x) => x.id === it.ref) : undefined;
       const description = [ev?.location && `Local: ${ev.location}`, ev?.description, task?.notes, FOOTER].filter(Boolean).join('\n\n');
       const start = plusMinutes(it.day, time, 0);
-      const end = plusMinutes(it.day, time, timed ? 60 : 15);
-      const reminder = !it.remind ? null : timed ? EVENT_REMINDER : 0;
+      // M52: "Lembrar mais tarde" de uma nota avisa na hora certa, num evento curto.
+      const noteRemind = !!ev && ev.id.startsWith('nr-');
+      const end = plusMinutes(it.day, time, timed && !noteRemind ? 60 : 15);
+      const reminder = !it.remind ? null : timed && !noteRemind ? EVENT_REMINDER : 0;
       const kind = it.kind === 'evento' ? 'e' : it.kind === 'tarefa' ? 't' : 'c';
       out.push({ id: eventId(kind, it.ref), summary, description, start, end, reminder, sig: JSON.stringify([summary, description, start, end, reminder]) });
     }

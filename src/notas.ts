@@ -29,7 +29,7 @@ export function cleanNames(raw: unknown, fallback: string[]): string[] {
 }
 
 export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Note> = {}): Note {
-  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, ...extra };
+  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', ...extra };
 }
 
 export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim();
@@ -164,4 +164,105 @@ export function becameRoute(d: AppData, b: NonNullable<Note['became']>): string 
     case 'meta':
       return d.career.goals.some((g) => g.id === b.id) ? 'objetivos' : null;
   }
+}
+
+// ---------- M51: cor e caixinhas · M52: lembrar mais tarde ----------
+
+export { NOTE_COLORS, fixColor } from './noteColors.ts';
+
+/** Item marcado começa com "[x] "; os outros são texto puro (a busca continua achando o texto). */
+const DONE = /^\[[xX]\]\s?/;
+export interface CheckItem { i: number; text: string; done: boolean }
+
+/** Itens de uma nota com caixinhas (cada linha é um item; linhas vazias não contam). */
+export function checkItems(content: string): CheckItem[] {
+  return content.split('\n').map((l, i) => ({ i, text: l.replace(DONE, ''), done: DONE.test(l) })).filter((x) => x.text.trim() || x.done);
+}
+
+const lineOf = (text: string, done: boolean) => (done ? `[x] ${text}` : text);
+const editLines = (content: string, fn: (lines: string[]) => string[]) => fn(content.split('\n')).join('\n');
+
+export const toggleItem = (content: string, i: number) =>
+  editLines(content, (ls) => ls.map((l, k) => (k === i ? (DONE.test(l) ? l.replace(DONE, '') : `[x] ${l}`) : l)));
+export const setItemText = (content: string, i: number, text: string) =>
+  editLines(content, (ls) => ls.map((l, k) => (k === i ? lineOf(text.replace(/\n/g, ' '), DONE.test(l)) : l)));
+/** Novo item logo depois da linha i (-1 = no fim). Devolve o texto e a linha do item novo. */
+export function addItem(content: string, after = -1, text = ''): { content: string; line: number } {
+  const ls = content === '' ? [] : content.split('\n');
+  const at = after < 0 || after >= ls.length ? ls.length : after + 1;
+  ls.splice(at, 0, text);
+  return { content: ls.join('\n'), line: at };
+}
+export const removeItem = (content: string, i: number) => editLines(content, (ls) => ls.filter((_, k) => k !== i));
+
+/** Texto → caixinhas: cada linha vira um item (tirando "- ", "1. ", "[ ] "). */
+export function toChecklist(content: string): string {
+  return content
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => (DONE.test(l) ? `[x] ${l.replace(DONE, '').trim()}` : l.replace(/^([-*•]|\d+[.)]|\[\s?\])\s*/, '')))
+    .join('\n');
+}
+/** Caixinhas → texto: some a marcação. */
+export const fromChecklist = (content: string) => content.split('\n').map((l) => l.replace(DONE, '')).join('\n');
+
+/** Começo da nota no cartão: itens que faltam (até `max`) e quantos já foram marcados. */
+export function notePreview(n: Note, max = 6): { text: string; open: string[]; done: number } {
+  if (!n.checklist) return { text: n.content.trim(), open: [], done: 0 };
+  const items = checkItems(n.content);
+  return { text: '', open: items.filter((x) => !x.done).slice(0, max).map((x) => x.text), done: items.filter((x) => x.done).length };
+}
+
+/** Atalhos do sino. `now` em hora local. "Ainda hoje" só antes das 17h. */
+export function remindPresets(now: Date): { label: string; at: string }[] {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const day = (plus: number) => { const d = new Date(now); d.setDate(d.getDate() + plus); return iso(d); };
+  const toSat = ((6 - now.getDay() + 7) % 7) || 7;
+  const out: { label: string; at: string }[] = [];
+  if (now.getHours() < 17) out.push({ label: 'Ainda hoje, mais tarde', at: `${day(0)}T18:00` });
+  out.push({ label: 'Amanhã de manhã', at: `${day(1)}T08:00` });
+  if (toSat > 1) out.push({ label: 'Próximo sábado', at: `${day(toSat)}T08:00` });
+  return out;
+}
+
+const WEEK = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+/** "Hoje, 18:00" · "Amanhã, 08:00" · "Sáb, 12 dez, 08:00". */
+export function formatRemind(at: string, today: string): string {
+  const [date, time] = at.split('T');
+  const diff = Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
+  if (diff === 0) return `Hoje, ${time}`;
+  if (diff === 1) return `Amanhã, ${time}`;
+  const d = new Date(`${date}T12:00:00Z`);
+  const w = WEEK[d.getUTCDay()];
+  return `${w[0].toUpperCase()}${w.slice(1)}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${time}`;
+}
+
+export const reminderEventId = (noteId: string) => `nr-${noteId}`;
+export const isNoteReminder = (e: CalendarEvent) => e.id.startsWith('nr-');
+
+/** Liga (at = "AAAA-MM-DDTHH:MM") ou tira (null) o lembrete: vira um compromisso com 🔔 na Agenda e no Google Agenda. */
+export function setNoteReminder(d: AppData, noteId: string, at: string | null): AppData {
+  const n = d.notes.find((x) => x.id === noteId);
+  if (!n) return d;
+  const eid = reminderEventId(noteId);
+  const events = d.events.filter((e) => e.id !== eid);
+  const notes = d.notes.map((x) => (x.id === noteId ? { ...x, remindAt: at ?? '' } : x));
+  if (!at) return { ...d, notes, events };
+  const [date, time] = at.split('T');
+  const ev: CalendarEvent = { id: eid, title: `🔔 ${titleOf(n)}`, date, time, location: '', description: '', remind: true, origin: `${noteSection(n)}/abrir-${n.id}` };
+  return { ...d, notes, events: [...events, ev] };
+}
+
+/** Lembrete da nota com o título e o endereço de agora (depois de renomear, arquivar ou virar ideia). */
+export function syncNoteReminder(d: AppData, noteId: string): AppData {
+  const n = d.notes.find((x) => x.id === noteId);
+  const eid = reminderEventId(noteId);
+  if (!n) return d.events.some((e) => e.id === eid) ? { ...d, events: d.events.filter((e) => e.id !== eid) } : d;
+  const ev = d.events.find((e) => e.id === eid);
+  if (!ev || !n.remindAt) return d;
+  const title = `🔔 ${titleOf(n)}`;
+  const origin = `${noteSection(n)}/abrir-${n.id}`;
+  return ev.title === title && ev.origin === origin ? d : { ...d, events: d.events.map((e) => (e.id === eid ? { ...e, title, origin } : e)) };
 }

@@ -99,6 +99,12 @@ export interface Note {
   archived: boolean;
   /** No que virou ("Transformar em"); null = nada. */
   became: { kind: BecomeKind; id: string } | null;
+  /** M51: cor da nota (id de NOTE_COLORS); '' = sem cor. */
+  color: string;
+  /** M51: nota com caixinhas (cada linha é um item; marcado começa com "[x] "). */
+  checklist: boolean;
+  /** M52: lembrar mais tarde ("AAAA-MM-DDTHH:MM"; '' = sem). O aviso é o compromisso `nr-<id>` da Agenda. */
+  remindAt: string;
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */
@@ -124,6 +130,8 @@ export interface JournalEntry {
   photos: Photo[];
   /** M44: pergunta do dia respondida ('' = escrito livre). */
   prompt?: string;
+  /** M51: cor do registro (id de NOTE_COLORS); '' = sem cor. */
+  color?: string;
   updatedAt: string;
 }
 
@@ -321,6 +329,8 @@ export interface Settings {
   journalRhythm: JournalRhythm;
   /** M44: ordem do feed do Diário (no menu ⋮). */
   journalOrder: 'recentes' | 'antigos';
+  /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
+  notesView: 'grade' | 'lista';
   /** M44: dia (AAAA-MM-DD) em que "Neste dia" foi fechado; volta no dia seguinte. */
   journalMemoHiddenOn: string;
   /** M17: categorias das notas (fichas em Notas). */
