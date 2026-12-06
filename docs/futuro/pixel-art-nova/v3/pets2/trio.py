@@ -6,6 +6,8 @@ def esquilo(T,C=CR):
   c=F(38,40)
   c.fill(U(ell(9,18,7,11),ell(8,7,5.5,5),thick((14,32),(9,24),5)),T,'tail')
   c.fill(I(ell(9,18,4.5,9),lambda x,y:x<10),[T[1],T[1],T[2],T[3]],'tin',shade=0,light=False)
+  for y in range(4,30,3): c.px([(5+(y%2),y),(6+(y%2),y+1)],T[1])
+  c.px([(10,y) for y in range(8,26)],T[3])
   c.fill(ell(22,31,8,7.5),T,'body')
   c.fill(ell(23,32,4.5,5),C,'belly',shade=1)
   c.fill(U(poly([(15,13),(16,5),(20,11)]),poly([(29,13),(30,5),(25,11)])),T,'ear',light=False)
@@ -13,7 +15,7 @@ def esquilo(T,C=CR):
   c.fill(ell(22.5,17,9,7.5),T,'head')
   c.edge('head','body',T[1])
   c.fill(ell(22.5,21,4.2,2.6),C,'mz',shade=0)
-  for ex in (17,26): c.px([(ex+i,15+j) for i in range(2) for j in range(3)],'#24122c'); c.px([(ex,15)],'#ffffff')
+  eye(c,17,14,3,4,iris='#6a3a1a'); eye(c,25,14,3,4,iris='#6a3a1a')
   c.px([(22,19),(23,19)],'#3a2028'); c.px([(21,21),(22,22),(23,22),(24,21)],OL)
   c.fill(ell(22.5,29,3,2.6),['#5a3010','#8a5020','#b07038','#d09050'],'nut')
   c.fill(rect(20,26,25,26),['#3a2010','#6a4020','#8a5a30','#a87040'],'cap',shade=0,light=False)
@@ -31,7 +33,7 @@ def sapo(T,B):
     c.px([(ex+i,8+j) for i in (-1,0,1) for j in (0,1,2)],'#24122c'); c.px([(ex-1,8)],'#ffffff')
   c.px([(x,16+abs(x-19)//5) for x in range(12,27)],OL)
   c.px([(10,17),(11,17),(27,17),(28,17)],'#f08aa0')
-  c.px([(15,12),(23,12),(8,19),(30,19),(13,26),(25,26)],T[1])
+  for x,y in ((14,13),(23,12),(8,19),(30,18),(24,15)): c.px([(x,y),(x+1,y),(x,y+1),(x+1,y+1)],T[0]); c.px([(x,y)],T[1])
   c.fill(U(ell(13,27,3,1.6),ell(25,27,3,1.6)),T,'feet')
   return c.finish()
 def beija(T,throat,belly=('#a8c8c0','#d0ece4','#f0fff8','#ffffff')):
@@ -44,7 +46,9 @@ def beija(T,throat,belly=('#a8c8c0','#d0ece4','#f0fff8','#ffffff')):
   c.fill(rect(33,12,41,12),['#24122c']*4,'beak',shade=0,light=False)
   c.fill(U(ell(15,8,4.5,8),poly([(13,1),(8,0),(11,6)])),['#6a90b0','#a8d0ec','#e0f4ff','#ffffff'],'wing')
   c.px([(14,6),(15,9),(16,12)],'#a8d0ec')
-  c.px([(28,10),(29,10),(28,11),(29,11),(28,12),(29,12)],'#24122c'); c.px([(28,10)],'#ffffff')
+  eye(c,27,10,3,3)
+  for y in range(14,24,3): c.px([(x,y+(x%2)) for x in range(13,24,3)],T[1])
+  c.px([(14,4),(15,7),(16,10),(13,9)],'#6a90b0')
   return c.finish()
 P={'esquilo':('Esquilo',{'Ruivo':esquilo(['#7a3010','#c05818','#e88030','#ffb060']),'Cinza':esquilo(['#4a4a5a','#7a7a8c','#a8a8b8','#d0d0dc'],['#b8b8c8','#e0e0ec','#ffffff','#ffffff']),'Dourado':esquilo(['#8a5a10','#d09020','#f0c040','#fff080'])}),
 'sapo':('Sapinho do pântano',{'Verde':sapo(['#2a5a20','#4a9030','#70c048','#a0e870'],['#b0b060','#e0e090','#f8f8c0','#ffffff']),'Azul-veneno':sapo(['#1a2a7a','#2a50c0','#4a80f0','#80b8ff'],['#60a0c0','#a0d8f0','#d0f4ff','#ffffff']),'Dourado':sapo(['#8a5a10','#d09020','#f0c040','#fff080'],['#c0a060','#f0d898','#fff4c8','#ffffff'])}),

@@ -3,7 +3,7 @@ import math
 OL='#141020'
 class F:
   def __init__(s,w,h,oy=0): s.w,s.h,s.oy=w,h,oy; s.g=[[None]*w for _ in range(h)]; s.reg=[[None]*w for _ in range(h)]
-  def fill(s,test,tones,reg,shade=1,light=True,tex=0,seed=1):
+  def fill(s,test,tones,reg,shade=1,light=True,tex=.07,seed=1):
     # tones=[fundo, sombra, base, luz]; luz do topo-esquerda, sombra em degraus embaixo-direita
     import random; rnd=random.Random(seed)
     pts=[(x,y) for y in range(s.h) for x in range(s.w) if test(x+.5,y+.5-s.oy)]
