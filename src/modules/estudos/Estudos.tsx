@@ -3,10 +3,13 @@ import { CardScreen, type CardDef } from '../../Cards';
 import type { ViewProps } from '../../App';
 import { cycleCounts, isHidden, trackPath } from '../../estudos';
 import { Icon, PageHeader, type IconName } from '../../ui';
-import { formatDateTime } from '../../utils';
+import { formatDateTime, todayISO } from '../../utils';
+import { focusMinutes } from '../../foco';
+import { formatMinutes } from '../../cronograma';
 import { AreaPage, BibliotecaPage, CursoPage, NivelPage, TemaPage, TrilhaPage } from './Biblioteca';
 import { NotebookPage, NotebooksPage } from './Notebooks';
 import { FontesPage } from './Fontes';
+import { FocoPage } from './Foco';
 import { MapaPage, MapasPage } from './Mapas';
 import { CreateMenu, DualProgress, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
@@ -21,7 +24,7 @@ const START = ['en-a1-contatos', 'ia-prompts', 'prod-semana', 'car-cv', 'dev-log
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /fontes · /mapas · /mapa/:id
+ * /notebooks · /notebook/:id[/:assunto] · /fontes · /mapas · /mapa/:id · /foco (M16)
  * Ciclos e Roadmaps têm telas próprias (#/ciclos, #/roadmaps), na barra de baixo.
  */
 export function Estudos({ route }: ViewProps) {
@@ -60,6 +63,10 @@ export function Estudos({ route }: ViewProps) {
       break;
     case 'fontes':
       page = <FontesPage />;
+      break;
+    case 'foco':
+      page = <FocoPage />;
+      fab = false;
       break;
     case 'mapas':
       page = <MapasPage />;
@@ -119,6 +126,7 @@ function Home() {
   const trackCount = lib.tracks.filter((t) => !isHidden(study.archived, t.areaId, t.id)).length;
   const active = study.cycles.filter((c) => !c.finishedAt);
   const lastNb = [...study.notebooks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
+  const todayFocus = focusMinutes(study.focus, todayISO());
   const firstTime = study.cycles.length === 0 && study.notebooks.length === 0;
   const cards: CardDef[] = [
     { id: 'principal', label: 'Biblioteca, notebooks, fontes e mapas', lock: 'top', node: (
@@ -146,6 +154,13 @@ function Home() {
           </a>
         </div>
         <div className="st-shortcuts">
+          <a className="st-shortcut wide" href="#/estudos/foco">
+            <Icon name="timer" size={22} />
+            <span>
+              <strong>Foco</strong>
+              <small>{todayFocus ? `${formatMinutes(todayFocus)} hoje` : 'Pomodoro e cronômetro'}</small>
+            </span>
+          </a>
           <a className="st-shortcut" href="#/estudos/fontes">
             <Icon name="link" size={22} />
             <span>

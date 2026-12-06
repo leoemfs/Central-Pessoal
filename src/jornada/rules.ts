@@ -11,6 +11,7 @@
 import type { AppData, Habit } from '../types.ts';
 import { waterGoalDays } from '../saude.ts';
 import { medFullDays } from '../remedios.ts';
+import { focusDays } from '../foco.ts';
 import { attributeTotals, diffDays, isScheduled, startOf } from '../habits.ts';
 import { journeyStats, unlockProgress } from '../journey.ts';
 import { monthBills } from '../finance.ts';
@@ -219,7 +220,8 @@ export function billsOnTime(d: AppData, from: string, to: string): number {
  * Pontos de atributo entre `from` e `to`:
  * - cada dia cumprido de um hábito soma +3 se ele treina um atributo, ou +2 em cada um se treina mais;
  * - Disciplina também ganha +2 por conta paga no prazo e +3 por revisão semanal;
- * - Sabedoria também ganha +1 por dia com registro no diário.
+ * - Sabedoria também ganha +1 por dia com registro no diário;
+ * - Inteligência também ganha +3 por dia com 10 min ou mais de foco em Estudos (M16).
  * Os pontos nunca diminuem por faltas.
  */
 export function attributes(d: AppData, to: string = todayISO(), from = '0000-01-01'): Attrs {
@@ -234,6 +236,8 @@ export function attributes(d: AppData, to: string = todayISO(), from = '0000-01-
   a.SAB += diaryDays;
   // Sudoku dos mini games: +2 de Inteligência por dia com o desafio resolvido.
   a.INT += 2 * (d.journey?.games?.sudokuDays ?? []).filter(inRange).length;
+  // M16: dia com pelo menos 10 min de foco em Estudos vale +3 de Inteligência.
+  a.INT += 3 * focusDays(d.study?.focus ?? []).filter(inRange).length;
   // Saúde (N1.1): bater a meta de água vale +3 de Resistência (com hábito ligado, já conta pelo hábito).
   a.RES += 3 * waterGoalDays(d, from, to);
   // N1.3: dia com todas as doses de remédio tomadas vale +3 de Resistência (com hábito ligado, conta pelo hábito).

@@ -9,6 +9,7 @@ import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
 import { usePageMenu } from '../PageMenu';
+import { NOTE_COLORS } from '../noteColors';
 import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
 import { currentStreak, dailyPrompt, memories, mondayOf, weekDays, writtenDays } from '../journal';
@@ -170,7 +171,7 @@ export function Diario({ route }: ViewProps) {
         {visible.map((e) => {
           const isOpen = openSet.has(e.id) || (searching && q !== '');
           return (
-            <article key={e.id} className={`entry${isOpen ? ' open' : ''}`}>
+            <article key={e.id} className={`entry${isOpen ? ' open' : ''}${e.color ? ` nc-${e.color}` : ''}`}>
               <div className="entry-top">
                 <span className="entry-day">{dayLabel(e.createdAt)}</span>
                 <span className="entry-time">{formatDateTime(e.createdAt)}</span>
@@ -228,6 +229,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
   const [summary, setSummary] = useState(entry?.summary ?? '');
   const [content, setContent] = useState(entry?.content ?? '');
   const [tag, setTag] = useState(entry?.tag ?? '');
+  const [color, setColor] = useState(entry?.color ?? '');
   // M44: pergunta do dia (só em registro novo). `answered` = a pergunta que a pessoa escolheu responder.
   const [skip, setSkip] = useState(0);
   const [answered, setAnswered] = useState(entry?.prompt ?? '');
@@ -279,6 +281,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       tag,
       photos,
       prompt: answered,
+      color,
       updatedAt: new Date().toISOString(),
     };
     update(upsert('journal', e));
@@ -354,6 +357,17 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       <div className="field">
         <span className="field-label">Etiqueta (opcional)</span>
         <Chips label="Etiqueta" value={tag} onChange={(v) => setTag(v === tag ? '' : v)} options={JOURNAL_TAGS.map((t) => ({ value: t, label: t }))} />
+      </div>
+      <div className="field">
+        <span className="field-label">Cor (opcional)</span>
+        <div className="color-row" role="radiogroup" aria-label="Cor do registro">
+          {[{ id: '', name: 'Sem cor' }, ...NOTE_COLORS].map((c) => (
+            <button key={c.id || '_none'} type="button" role="radio" aria-checked={color === c.id} aria-label={c.name} title={c.name} className={`color-dot${c.id ? ` nc-${c.id}` : ' none'}${color === c.id ? ' on' : ''}`} onClick={() => setColor(c.id)}>
+              {!c.id && <Icon name="x" size={18} />}
+              {color === c.id && c.id && <Icon name="check" size={18} />}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="field">
         <span className="field-label">Fotos {photos.length > 0 && <span className="muted small">({photos.length} de {MAX_PHOTOS})</span>}</span>

@@ -99,6 +99,12 @@ export interface Note {
   archived: boolean;
   /** No que virou ("Transformar em"); null = nada. */
   became: { kind: BecomeKind; id: string } | null;
+  /** M51: cor da nota (id de NOTE_COLORS); '' = sem cor. */
+  color: string;
+  /** M51: nota com caixinhas (cada linha é um item; marcado começa com "[x] "). */
+  checklist: boolean;
+  /** M52: lembrar mais tarde ("AAAA-MM-DDTHH:MM"; '' = sem). O aviso é o compromisso `nr-<id>` da Agenda. */
+  remindAt: string;
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */
@@ -124,6 +130,8 @@ export interface JournalEntry {
   photos: Photo[];
   /** M44: pergunta do dia respondida ('' = escrito livre). */
   prompt?: string;
+  /** M51: cor do registro (id de NOTE_COLORS); '' = sem cor. */
+  color?: string;
   updatedAt: string;
 }
 
@@ -321,6 +329,8 @@ export interface Settings {
   journalRhythm: JournalRhythm;
   /** M44: ordem do feed do Diário (no menu ⋮). */
   journalOrder: 'recentes' | 'antigos';
+  /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
+  notesView: 'grade' | 'lista';
   /** M44: dia (AAAA-MM-DD) em que "Neste dia" foi fechado; volta no dia seguinte. */
   journalMemoHiddenOn: string;
   /** M17: categorias das notas (fichas em Notas). */
@@ -716,6 +726,39 @@ export interface StudyData {
   collections: StudyCollection[];
   /** Cronograma de estudos (M48). */
   schedule: StudySchedule;
+  /** Sessões de foco (M16), da mais nova para a mais antiga. */
+  focus: FocusSession[];
+  /** Tempos do Pomodoro (M16), em minutos. */
+  focusPrefs: FocusPrefs;
+}
+
+export type FocusMode = 'pomo' | 'crono';
+
+/** Tempos do Pomodoro, em minutos; `rounds` = focos até a pausa longa. */
+export interface FocusPrefs {
+  focus: number;
+  short: number;
+  long: number;
+  rounds: number;
+}
+
+/** Linha do registro da sessão: iniciou, pausou, retomou, trocas de fase do Pomodoro e o fim. */
+export interface FocusEvent {
+  at: string;
+  kind: 'inicio' | 'pausa' | 'retomada' | 'foco' | 'intervalo' | 'longa' | 'fim';
+}
+
+/** Sessão de foco terminada (M16). `topicId` null = estudo livre (usa `label`). */
+export interface FocusSession {
+  id: string;
+  mode: FocusMode;
+  topicId: string | null;
+  label: string;
+  startedAt: string;
+  endedAt: string;
+  /** Minutos de foco (pausas fora). */
+  minutes: number;
+  log: FocusEvent[];
 }
 
 /** Rotina de estudos: o app monta cada semana com ela. Dias: 0 = segunda … 6 = domingo. */

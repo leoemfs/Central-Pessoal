@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { upsert } from '../actions';
 import { defaultReviewWeek, weekReview, weekStart } from '../review';
 import { studyWeek } from '../estudos';
+import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
 import { CategoryBadge, Empty, Field, Icon, MonthNav, PageHeader, Pill, Progress, WeekNav } from '../ui';
@@ -27,7 +28,7 @@ export function Revisao() {
   const study = useMemo(() => {
     if (data.settings.hiddenModules.includes('estudos')) return null;
     const w = studyWeek(data.study, r.start, r.end < today ? r.end : today);
-    return w.topicsDone.length || w.noteDays || w.cycles.length ? w : null;
+    return w.topicsDone.length || w.noteDays || w.cycles.length || w.focusMinutes ? w : null;
   }, [data.study, data.settings.hiddenModules, r.start, r.end, today]);
   const label = `${short(start)} – ${short(r.end)}`;
   const title = `Revisão da semana ${label}`;
@@ -293,6 +294,12 @@ export function Revisao() {
                 <dt>Dias com anotação</dt>
                 <dd>{study.noteDays}</dd>
               </div>
+              {study.focusMinutes > 0 && (
+                <div>
+                  <dt>Tempo de foco</dt>
+                  <dd>{formatMinutes(study.focusMinutes)}</dd>
+                </div>
+              )}
             </dl>
             {study.topicsDone.length > 0 && (
               <ul className="list">
