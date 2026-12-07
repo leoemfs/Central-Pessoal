@@ -3,8 +3,8 @@
 > Situação: **ideia (07/12)**, só anotada, sem construção. Tamanho **M**.
 > **Afeta:** Núcleo (Corpo, Histórico, Progresso, hábito ligado), Início, Revisão, Humor, Jornada.
 
-## Pendente (perguntar ao Leonardo)
-- Você já faz yoga ou começa do zero? (muda o nível das aulas e a ordem delas)
+## Decidido
+- **Começa do zero** (07/12): "Yoga para começar" é a primeira aula e fica em destaque; posturas no nível iniciante, com apoio (joelhos no chão, mãos na parede) quando precisar.
 
 ## 1. Aulas guiadas
 - Funcionam **iguais aos alongamentos guiados**: uma postura por vez, com **boneco animado** (`src/bonecos.ts`), como fazer, **dica de respiração**, tempo e **sino** na troca.
