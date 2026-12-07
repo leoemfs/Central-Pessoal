@@ -1657,6 +1657,18 @@ button.row {
   border-radius: 24px 24px 0 0;
   animation: slide 0.2s ease-out;
 }
+.sheet-grip {
+  width: 40px;
+  height: 4px;
+  margin: 8px auto -6px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.4;
+  flex: none;
+}
+.sheet-backdrop.pop:has(.quick-list) .sheet-grip {
+  display: none;
+}
 .sheet-head {
   display: flex;
   align-items: center;
@@ -1696,6 +1708,9 @@ button.row {
   }
   .sheet.wide {
     max-width: 640px;
+  }
+  .sheet-grip {
+    display: none;
   }
 }
 @keyframes fade {
