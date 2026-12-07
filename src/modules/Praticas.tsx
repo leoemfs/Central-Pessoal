@@ -10,6 +10,7 @@ import { Chips, Fullscreen, Icon, notify, Pill, type IconName } from '../ui';
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
+import { getSoundMode, homeSay, nextSoundMode, setSoundMode, soundLabel, speak, stopSpeech, stretchSay, warnAt, type SoundMode } from '../fala';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
 import { CardScreen } from '../Cards';
 
@@ -36,14 +37,8 @@ export function practiceFromLink(link: string, rec: ReturnType<typeof recommende
 
 // ---------- Som ----------
 
-const BELL_KEY = 'central-pessoal:sino';
-const bellOn = () => {
-  try {
-    return localStorage.getItem(BELL_KEY) !== '0';
-  } catch {
-    return true;
-  }
-};
+// M58: Sino e voz · Só sino · Silêncio (escolha no aparelho; regras em src/fala.ts).
+const bellOn = () => getSoundMode() !== 'silencio';
 let audio: AudioContext | null = null;
 /** Sino suave gerado no aparelho (sem arquivo de som). */
 function bell(soft = false) {
@@ -109,7 +104,7 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
   const { data, update } = useStore();
   const [done, setDone] = useState<Done | null>(null);
   const [feel, setFeelState] = useState<PracticeSession['feel']>(null);
-  const [sound, setSound] = useState(bellOn);
+  const [sound, setSound] = useState<SoundMode>(getSoundMode);
   const mind = p.kind === 'med' || p.kind === 'guided' || p.kind === 'breath';
 
   function finish(s: NewSession, title: string, lines: string) {
@@ -119,13 +114,16 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
     setDone({ title, lines, marked, sessionId: id });
   }
   function toggleSound() {
-    try {
-      localStorage.setItem(BELL_KEY, sound ? '0' : '1');
-    } catch {
-      /* ignora */
-    }
-    setSound(!sound);
+    const next = nextSoundMode(sound);
+    setSoundMode(next);
+    setSound(next);
+    if (next !== 'voz') stopSpeech();
+    else speak('Voz ligada.');
   }
+  useEffect(() => stopSpeech, []);
+  useEffect(() => {
+    if (done) stopSpeech();
+  }, [done]);
 
   let screen: ReactNode;
   if (done) {
@@ -178,9 +176,12 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
           <button type="button" className="pr-round" onClick={onClose} aria-label="Sair sem salvar">
             <Icon name="x" />
           </button>
-          <button type="button" className="pr-round" onClick={toggleSound} aria-label={sound ? 'Desligar o sino' : 'Ligar o sino'} aria-pressed={sound}>
-            <Icon name="bell" size={18} />
-            {!sound && <span className="pr-mute" aria-hidden="true" />}
+          <button type="button" className="pr-round pr-sound" onClick={toggleSound} aria-label={`Som: ${soundLabel(sound)}. Tocar para mudar`}>
+            <span className="pr-sound-icon">
+              <Icon name={sound === 'voz' ? 'volume' : 'bell'} size={18} />
+              {sound === 'silencio' && <span className="pr-mute" aria-hidden="true" />}
+            </span>
+            <span className="small">{soundLabel(sound)}</span>
           </button>
         </div>
       )}
@@ -198,6 +199,10 @@ function Meditate({ p, finish, onCancel }: RunProps & { p: Extract<Practice, { k
   const ended = useRef(false);
   const step = g ? Math.min(g.steps.length - 1, Math.floor(sw.elapsed / (total / g.steps.length))) : 0;
   useEffect(() => bell(), []);
+  useEffect(() => {
+    if (!sw.isPaused) speak(g ? g.steps[step] : 'Respire no seu ritmo. Se a mente fugir, volte com gentileza.');
+    // Fala ao trocar de etapa (não a cada segundo).
+  }, [step]);
   function end(full: boolean) {
     if (ended.current) return;
     ended.current = true;
@@ -265,6 +270,10 @@ function Breathe({ id, finish, onCancel }: RunProps & { id: string }) {
   useEffect(() => {
     if (pos.phase === -2) end(rounds);
   });
+  useEffect(() => {
+    if (pos.phase === -1) speak(`${b.title}. Prepare-se.`);
+    else if (pos.phase >= 0) speak(b.phases[pos.phase][0]);
+  }, [pos.round, pos.phase]);
   const ph = pos.phase >= 0 ? b.phases[pos.phase] : null;
   const scale = ph ? (ph[2] ? 1 : 0.62) : 0.62;
   const dur = ph && (ph[0] === 'Inspire' || ph[0] === 'Expire') ? ph[1] : 0.4;
@@ -316,6 +325,14 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
   useEffect(() => {
     if (left <= 0) go(idx + 1);
   });
+  useEffect(() => {
+    const mv = x.moves[idx];
+    speak(stretchSay(mv[0], mv[1], mv[2]));
+  }, [idx]);
+  useEffect(() => {
+    const w = warnAt(left, x.moves[idx][1]);
+    if (w && !paused) speak(w);
+  }, [left]);
   const m = x.moves[idx];
   const pct = ((m[1] - left) / m[1]) * 100;
   return (
@@ -366,6 +383,7 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
       if (rest.left <= 1) {
         setRest(null);
         bell(true);
+        speak('Descanso terminado. Próxima série.');
         notify('Descanso terminado', 'Próxima série!');
       } else setRest({ ...rest, left: rest.left - 1 });
     }, 1000);
@@ -570,6 +588,16 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
   useEffect(() => {
     if (!w) onCancel();
   });
+  useEffect(() => {
+    if (!w || !st) return;
+    if (rest) speak(homeSay(i === 0 ? 'preparar' : 'descanso', st.ex, st.amount, w.rest));
+    else speak(homeSay('agora', st.ex, st.amount));
+  }, [i, rest]);
+  useEffect(() => {
+    if (!timed || paused) return;
+    const msg = warnAt(left, rest ? (i === 0 ? 5 : w?.rest ?? 0) : st?.amount ?? 0);
+    if (msg) speak(msg);
+  }, [left]);
   if (!w || !st) return null;
 
   const total = rest ? (i === 0 ? 5 : w.rest) : st.amount;

@@ -3,7 +3,7 @@
  * A tela abre com a lista de temas; cada tema é uma página própria (#/ajustes/<id>).
  */
 
-export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'conta' | 'backup' | 'armazenamento';
+export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'som' | 'conta' | 'backup' | 'armazenamento';
 
 export interface SettingsPage {
   id: SettingsPageId;
@@ -17,12 +17,13 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'aparencia', label: 'Aparência', icon: 'palette' },
   { id: 'inicio', label: 'Início e módulos', icon: 'grid' },
   { id: 'barras', label: 'Barras e navegação', icon: 'sliders' },
+  { id: 'som', label: 'Som das práticas', icon: 'volume' },
   { id: 'backup', label: 'Backup', icon: 'download' },
   { id: 'armazenamento', label: 'Armazenamento', icon: 'shield' },
 ];
 
 /** Grupos da lista (a conta Google fica sozinha no topo). */
-export const SETTINGS_GROUPS: SettingsPageId[][] = [['aparencia', 'inicio', 'barras'], ['backup', 'armazenamento']];
+export const SETTINGS_GROUPS: SettingsPageId[][] = [['aparencia', 'inicio', 'barras', 'som'], ['backup', 'armazenamento']];
 
 /** Página aberta pelo endereço (#/ajustes/<sub>); qualquer outra coisa mostra a lista. */
 export function settingsPage(sub: string): SettingsPage | null {
