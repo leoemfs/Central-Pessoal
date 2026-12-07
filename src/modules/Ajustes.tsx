@@ -13,6 +13,7 @@ import { RhythmPicker, openSetup } from './Montagem';
 import { GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
+import { canSpeak, getSoundMode, setSoundMode, soundLabel, speak, SOUND_MODES, type SoundMode } from '../fala';
 import { appearanceSummary, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, type SettingsPageId } from '../settingsPages';
 
 
@@ -128,6 +129,7 @@ export function Ajustes({ route }: ViewProps) {
     aparencia: appearanceSummary(data.settings.theme, accentById(data.settings.accent)?.name ?? null),
     inicio: data.settings.hiddenModules.includes('diario') ? 'Favoritos e módulos à vista' : 'Favoritos, módulos à vista e ritmo do Diário',
     barras: 'Nomes dos ícones, toque e rolagem',
+    som: `${soundLabel(getSoundMode())} · meditação, respiração e treinos`,
     backup: backupSummary,
     armazenamento: `${persisted ? 'Protegido' : 'Proteção não garantida'} · dados e apagar tudo`,
   };
@@ -362,6 +364,8 @@ export function Ajustes({ route }: ViewProps) {
       )}
       {favPick && <FavoritesSheet onClose={() => setFavPick(false)} />}
 
+      {at === 'som' && <SoundSettings />}
+
       {at === 'conta' && <GoogleCard onMessage={setMessage} />}
 
       {at === 'backup' && (
@@ -436,6 +440,40 @@ function cloudLine(status: CloudStatus, lastSavedAt: string | null): string {
 }
 
 /** E22: a tela de entrada das Configurações, com os temas em grupos (como nos ajustes do celular). */
+/** M58: Sino e voz · Só sino · Silêncio nas práticas do Núcleo (vale para este aparelho). */
+function SoundSettings() {
+  const [mode, setMode] = useState<SoundMode>(getSoundMode);
+  const voice = canSpeak();
+  return (
+    <section className="card">
+      <div className="toggle-row first">
+        <div>
+          <strong>Som nas práticas</strong>
+          <span className="muted small">Meditação, respiração, alongamentos e treinos. Dá para trocar também no botão de som, no topo da prática.</span>
+        </div>
+      </div>
+      <Segmented<SoundMode>
+        label="Som nas práticas"
+        value={mode}
+        onChange={(v) => {
+          setSoundMode(v);
+          setMode(v);
+        }}
+        options={SOUND_MODES.map((m) => ({ value: m.value, label: m.label }))}
+      />
+      <p className="muted small">{SOUND_MODES.find((m) => m.value === mode)!.hint}</p>
+      {voice ? (
+        <button type="button" className="btn" onClick={() => speak('Olá! Esta é a voz das práticas. Inspire… e expire devagar.', true)}>
+          <Icon name="volume" size={18} /> Testar a voz
+        </button>
+      ) : (
+        <p className="muted small">Este navegador não tem voz. O sino continua funcionando.</p>
+      )}
+      <p className="muted small">A voz é a do próprio celular, em português, e vale para este aparelho. Deixe a tela acesa durante a prática.</p>
+    </section>
+  );
+}
+
 function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, string>; email: string | null }) {
   const row = (id: SettingsPageId) => {
     const p = SETTINGS_PAGES.find((x) => x.id === id)!;
