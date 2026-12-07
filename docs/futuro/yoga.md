@@ -1,6 +1,6 @@
 # Yoga no Núcleo › Corpo (M57)
 
-> Situação: **ideia (07/12)**, só anotada, sem construção. Tamanho **M**.
+> Situação: **aprovado (07/12)**, parte 2, depois do áudio guiado (M58). Tamanho **M**.
 > **Afeta:** Núcleo (Corpo, Histórico, Progresso, hábito ligado), Início, Revisão, Humor, Jornada.
 
 ## Decidido
