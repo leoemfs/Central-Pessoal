@@ -1,6 +1,6 @@
 # Áudio guiado nas práticas (M58)
 
-> Situação: **ideia (07/12)**, só anotada. Tamanho **M**.
+> Situação: **aprovado (07/12)**, parte 1 de M58 + M57. Tamanho **M**.
 > Pedido do Leonardo: "tem como adicionar áudio a essas práticas? Em meditação guiada, treino em casa?"
 > **Afeta:** Núcleo (Meditação, Respiração, Alongamentos, Treino em casa, Yoga do M57), Configurações.
 
@@ -20,6 +20,9 @@ O app usa a **voz do celular** (a mesma do Google no Android), em português. É
 - **Liga/desliga** dentro da prática (ícone de alto-falante no topo) e um padrão em Configurações: **Sino e voz · Só sino · Silêncio**.
 - Volume, velocidade da fala e escolha da voz (quando o celular tiver mais de uma).
 - Toca com a tela apagada? **Não garantido** no navegador: o certo é deixar a tela acesa durante a prática (já é assim). Com o app Android (N4), dá para ir mais longe.
+
+## Mais adiante (pedido em 07/12)
+- Em Configurações, escolher **voz masculina ou feminina**. Atenção: o celular não diz qual voz é masculina ou feminina; o app reconhece pelo nome da voz (lista conhecida das vozes do Google, Samsung e iPhone) e, se o aparelho só tiver uma voz em português, avisa. Pode exigir instalar outra voz no celular (Configurações do Android › Texto para voz).
 
 ## Depois (opcional)
 - **Som de fundo** na meditação (chuva, mar, ruído suave), gerado no próprio app.
