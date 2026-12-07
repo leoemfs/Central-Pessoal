@@ -12,6 +12,7 @@ import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
 import { getSoundMode, homeSay, nextSoundMode, setSoundMode, soundLabel, speak, stopSpeech, stretchSay, warnAt, type SoundMode } from '../fala';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
+import { CardScreen } from '../Cards';
 
 export type Practice =
   | { kind: 'med'; minutes: number }
@@ -708,8 +709,12 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
     setGrat(['', '', '']);
     notify('Salvo no Diário', `${items.length} ${items.length === 1 ? 'coisa boa' : 'coisas boas'}${marked ? ` · marcado: ${marked}` : ''}`);
   }
+  // E55: os cartões da aba Mente se personalizam pelo ⋮ (Personalizar cartões).
   return (
-    <>
+    <CardScreen
+      screen="nucleo-mente"
+      cards={[
+        { id: 'meditar', label: 'Meditar', node: (
       <section className="card">
         <div className="card-head">
           <h2>Meditar</h2>
@@ -723,6 +728,8 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           Um sino suave no começo e no fim. Funciona sem internet.
         </p>
       </section>
+        ) },
+        { id: 'guiadas', label: 'Meditações guiadas', node: (
       <section className="card">
         <div className="card-head">
           <h2>Meditações guiadas</h2>
@@ -733,6 +740,8 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           ))}
         </div>
       </section>
+        ) },
+        { id: 'respiracao', label: 'Respiração', node: (
       <section className="card">
         <div className="card-head">
           <h2>Respiração</h2>
@@ -744,6 +753,8 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           ))}
         </div>
       </section>
+        ) },
+        { id: 'gratidao', label: 'Três coisas boas de hoje', node: (
       <section className="card" id="gratidao">
         <div className="card-head">
           <h2>Três coisas boas de hoje</h2>
@@ -758,7 +769,9 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           </button>
         </div>
       </section>
-    </>
+        ) },
+      ]}
+    />
   );
 }
 
@@ -771,7 +784,6 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
   const plans = Object.keys(WORKOUTS).sort((a, b) => (a === rec.workout ? -1 : b === rec.workout ? 1 : 0));
   return (
     <>
-      <HomeCard onOpen={() => setHome(true)} />
       {home && (
         <HomeWorkouts
           onClose={() => setHome(false)}
@@ -781,6 +793,12 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
           }}
         />
       )}
+      {/* E55: os cartões da aba Corpo se personalizam pelo ⋮ (Personalizar cartões). */}
+      <CardScreen
+        screen="nucleo-corpo"
+        cards={[
+        { id: 'casa', label: 'Treino em casa', node: <HomeCard onOpen={() => setHome(true)} /> },
+        { id: 'fichas', label: 'Fichas de treino', node: (
       <section className="card">
         <div className="card-head">
           <h2>Fichas de treino</h2>
@@ -795,6 +813,8 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
           })}
         </div>
       </section>
+        ) },
+        { id: 'alongamentos', label: 'Alongamentos guiados', node: (
       <section className="card">
         <div className="card-head">
           <h2>Alongamentos guiados</h2>
@@ -805,6 +825,8 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
           ))}
         </div>
       </section>
+        ) },
+        { id: 'caminhada', label: 'Caminhada e corrida', node: (
       <section className="card">
         <div className="card-head">
           <h2>Caminhada e corrida</h2>
@@ -827,6 +849,9 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
           </ul>
         )}
       </section>
+        ) },
+        ]}
+      />
     </>
   );
 }

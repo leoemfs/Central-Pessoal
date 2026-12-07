@@ -1,6 +1,6 @@
 # Áudio guiado nas práticas (M58)
 
-> Situação: **pronto na v0.180.0 (07/12)**. Falta, para depois: voz masculina ou feminina, velocidade e escolha da voz. Tamanho **M**.
+> Situação: **pronto na v0.181.0 (07/12)**. Falta, para depois: voz masculina ou feminina, velocidade e escolha da voz. Tamanho **M**.
 > Pedido do Leonardo: "tem como adicionar áudio a essas práticas? Em meditação guiada, treino em casa?"
 > **Afeta:** Núcleo (Meditação, Respiração, Alongamentos, Treino em casa, Yoga do M57), Configurações.
 
