@@ -15834,6 +15834,17 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   flex: none;
 }
 
+/* M54 (depois): compromisso de fora no cartão do Início */
+.routine-hero .routine-ext-home {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px dashed var(--border);
+  border-left: 4px solid var(--muted);
+  border-radius: 10px;
+}
+
 /* Ajustes do M54: blocos "quando der" */
 .routine-sub {
   margin: 14px 0 4px;

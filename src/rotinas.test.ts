@@ -443,3 +443,17 @@ test('tipTime: anda junto se houver espaço; sem espaço, nada', () => {
   assert.deepEqual(tipTime(b, undefined), { start: '07:30', end: '08:00' });
   assert.equal(tipTime({ ...b, end: '07:15' }, { ...b, id: 'y', start: '07:15', end: '08:00' }), undefined);
 });
+
+import { outsideSoon } from './rotinas.ts';
+
+test('cartão do Início: compromisso de fora acontecendo ou em menos de 30 min; remédio não entra', () => {
+  const out = outsideFor(syncData(), MON);
+  const at = (hm: string) => outsideSoon(out, toMinT(hm)).map((o) => o.name);
+  assert.deepEqual(at('17:00'), []); // 1:1 às 17:30 começa em 30 min: ainda não
+  assert.deepEqual(at('17:05'), ['1:1 com a chefe']);
+  assert.deepEqual(at('17:50'), ['1:1 com a chefe']); // acontecendo
+  assert.deepEqual(at('18:10'), []); // Vitamina D às 18:15 é remédio
+  assert.deepEqual(at('18:45'), ['Reunião com o time']);
+  assert.deepEqual(at('19:30'), []); // acabou
+});
+

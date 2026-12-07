@@ -13,7 +13,7 @@ import {
   BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
   askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
-  adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, piecesText, unadjustBlock, type DayBlock,
+  adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, outsideSoon, piecesText, unadjustBlock, type Conflict, type DayBlock, type OutsideBlock,
   blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay,
   anchorChoices, endLight, isAnchor, isOptional, lightDaysLeft, lightOn, setAnchors,
 } from '../rotinas';
@@ -234,30 +234,9 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
               <span className="muted small">{count.total ? `${count.done} de ${count.total} feitos` : nBlocks(blocks.length)}</span>
             </div>
             {over && count.total > 0 && <DaySummary day={today} />}
-            {conflicts.map((c) => {
-              const ps = adjustPieces(c.block, c.outside);
-              return (
-                <div key={`${c.outside.id}-${c.block.id}`} className="routine-warn" role="status">
-                  <Icon name="calendar" size={18} />
-                  <span className="row-body">
-                    <span>
-                      {c.outside.name} às {c.outside.start} cai {toMin(c.outside.start) > toMin(c.block.start) ? 'no meio de' : 'em cima de'} <strong>{c.block.name}</strong>.
-                    </span>
-                    <span className="muted small">Ajustar: {ps.length > 1 ? `divide em ${piecesText(ps)}` : `empurra para ${piecesText(ps)}`}</span>
-                  </span>
-                  <button
-                    type="button"
-                    className="btn small"
-                    onClick={() => {
-                      update(adjustBlock(today, c.block, c.outside));
-                      notify(ps.length > 1 ? 'Bloco dividido' : 'Bloco empurrado', `${c.block.name}: ${piecesText(ps)}. Vale só hoje.`);
-                    }}
-                  >
-                    Ajustar
-                  </button>
-                </div>
-              );
-            })}
+            {conflicts.map((c) => (
+              <ConflictWarn key={`${c.outside.id}-${c.block.id}`} c={c} day={today} />
+            ))}
             <ul className="list routine-line">
               {line.map((it) => {
                 if (it.kind === 'fora') {
@@ -657,6 +636,51 @@ function DaySummary({ day }: { day: string }) {
   );
 }
 
+/** M54.5: aviso amarelo de conflito com Ajustar (Rotinas › Hoje e cartão do Início). */
+function ConflictWarn({ c, day }: { c: Conflict; day: string }) {
+  const { update } = useStore();
+  const ps = adjustPieces(c.block, c.outside);
+  return (
+    <div className="routine-warn" role="status">
+      <Icon name="calendar" size={18} />
+      <span className="row-body">
+        <span>
+          {c.outside.name} às {c.outside.start} cai {toMin(c.outside.start) > toMin(c.block.start) ? 'no meio de' : 'em cima de'} <strong>{c.block.name}</strong>.
+        </span>
+        <span className="muted small">Ajustar: {ps.length > 1 ? `divide em ${piecesText(ps)}` : `empurra para ${piecesText(ps)}`}</span>
+      </span>
+      <button
+        type="button"
+        className="btn small"
+        onClick={() => {
+          update(adjustBlock(day, c.block, c.outside));
+          notify(ps.length > 1 ? 'Bloco dividido' : 'Bloco empurrado', `${c.block.name}: ${piecesText(ps)}. Vale só hoje.`);
+        }}
+      >
+        Ajustar
+      </button>
+    </div>
+  );
+}
+
+/** M54 (depois): compromisso de fora no cartão do Início, com horário e etiqueta; tocar abre a origem. */
+function OutsideRow({ o }: { o: OutsideBlock }) {
+  return (
+    <button type="button" className="row routine-ext routine-ext-home" onClick={() => go(o.to)} aria-label={`${o.name}, de ${o.source}: abrir`}>
+      <span className="tabular routine-time">
+        {o.start}
+        <span className="muted small">{o.end}</span>
+      </span>
+      <span className="row-body">
+        <span className="row-title">{o.name}</span>
+        <span className="row-meta">
+          {o.meta} <span className="routine-src">de {o.source}</span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /** M54.2: cartão especial do Início. Sem rotina no dia (sem modelo, dia livre ou pulado), some. */
 export function RoutineHomeCard() {
   const { data } = useStore();
@@ -690,6 +714,9 @@ export function RoutineHomeCard() {
   const mark = cur && markOf(r, today, cur.id);
   const t = cur && blockTime(cur, now);
   const color = cur?.color ?? next?.color ?? model?.color ?? '#94a3b8';
+  // Compromissos de fora acontecendo ou em menos de 30 min (remédio não entra); conflito só com o bloco atual.
+  const soon = model?.id === FREE_ID ? [] : outsideSoon(outsideFor(data, today), now);
+  const clash = cur ? conflictsFor([cur], soon, r.marks[today]) : [];
   return (
     <section className="card raised routine-hero" style={{ ['--block' as string]: color }} aria-label="Rotina de agora">
       <div className="card-head">
@@ -698,6 +725,12 @@ export function RoutineHomeCard() {
           {model ? model.name : 'Ver o dia'}
         </a>
       </div>
+      {soon.map((o) => (
+        <OutsideRow key={o.id} o={o} />
+      ))}
+      {clash.map((c) => (
+        <ConflictWarn key={`${c.outside.id}-${c.block.id}`} c={c} day={today} />
+      ))}
       {cur && t ? (
         <>
           <p className="routine-hero-time tabular">
