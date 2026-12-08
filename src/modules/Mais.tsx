@@ -209,7 +209,7 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
       )}
       <div className={grid ? 'mg-grid' : 'tile-grid'}>{row(mods, modules, KEY_MODULES)}</div>
       <h2 className="section-title">Atalhos</h2>
-      <div className={grid ? 'mg-grid small' : 'tile-grid'}>{row(tools, shortcuts, KEY_SHORTCUTS)}</div>
+      <div className={grid ? 'mg-grid mg-short' : 'tile-grid'}>{row(tools, shortcuts, KEY_SHORTCUTS)}</div>
     </>
   );
 }
