@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { MaisPanel } from './modules/Mais';
+import { Janelas } from './Janelas';
+import { navigate, snapshotScreen } from './router';
 import { Icon, useBackToClose } from './ui';
 import { useStore } from './store';
 
@@ -40,20 +42,22 @@ function cancelAll(el: HTMLElement) {
   el.getAnimations().forEach((a) => a.cancel());
   pieces(el).forEach((p) => p?.getAnimations().forEach((a) => a.cancel()));
 }
-function barFollow(el: HTMLElement, p: number) {
+/** E64: a barra sobe colada na borda da gaveta, como se fosse empurrada, e some até ~40% do caminho. */
+const FADE_AT = 0.4;
+function barFollow(el: HTMLElement, dy: number, h: number) {
   cancelAll(el);
   el.style.transition = 'none';
   el.style.zIndex = '112';
   el.style.pointerEvents = 'none';
-  el.style.transform = `translateY(${-p * 70}px) scale(${1 - p * 0.04})`;
-  el.style.opacity = '';
+  el.style.transform = `translateY(${-dy}px)`;
+  el.style.opacity = String(Math.max(0, 1 - dy / Math.max(1, h) / FADE_AT));
 }
 function barClear(el: HTMLElement) {
   cancelAll(el);
   for (const k of ['transition', 'zIndex', 'pointerEvents', 'transform', 'opacity'] as const) el.style[k] = '';
 }
 function barLaunch(el: HTMLElement) {
-  const from = { transform: el.style.transform || 'none', opacity: 1 };
+  const from = { transform: el.style.transform || 'none', opacity: Number(el.style.opacity || 1) };
   cancelAll(el);
   el.style.transition = 'none';
   el.style.zIndex = '112';
@@ -63,7 +67,7 @@ function barLaunch(el: HTMLElement) {
   el.animate(
     [
       from,
-      { transform: 'translateY(8px) scale(0.97)', opacity: 1, offset: 0.2 }, // impulso
+      { transform: 'translateY(8px) scale(0.97)', opacity: from.opacity, offset: 0.2 }, // impulso
       { transform: 'translateY(-420px) scale(0.8)', opacity: 0 }, // jogada para cima, sumindo
     ],
     { duration: 520, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)', fill: 'forwards' },
@@ -101,7 +105,7 @@ function barFall(el: HTMLElement, mode: BarReturn) {
   a.onfinish = () => barClear(el);
 }
 function barSettle(el: HTMLElement) {
-  const from = { transform: el.style.transform || 'none', opacity: 1 };
+  const from = { transform: el.style.transform || 'none', opacity: Number(el.style.opacity || 1) };
   el.style.transform = '';
   el.style.opacity = '';
   if (reduceMotion()) return barClear(el);
@@ -120,7 +124,11 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const [dragging, setDragging] = useState(false);
   const [closing, setClosing] = useState(false);
   const [editing, setEditing] = useState(false);
-  const { data, update } = useStore();
+  // E63 (Multijanelas): `lift` = quanto o dedo subiu com o Menu aberto; `win` = telas recentes abertas.
+  const [lift, setLift] = useState(0);
+  const [win, setWin] = useState(false);
+  const { data } = useStore();
+  const multi = data.settings.multiWindows;
   const panel = useRef<HTMLElement>(null);
   const height = () => panel.current?.offsetHeight ?? window.innerHeight * 0.8;
 
@@ -130,6 +138,8 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   returnRef.current = data.settings.barReturn;
   const close = () => {
     setEditing(false);
+    setLift(0);
+    setWin(false);
     if (bar.current) {
       if (openRef.current) barFall(bar.current, returnRef.current);
       else barSettle(bar.current);
@@ -151,6 +161,8 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   // Trocou de tela (escolheu um módulo na gaveta, voltou etc.): fecha.
   useEffect(() => {
     if (openRef.current && bar.current) barFall(bar.current, returnRef.current);
+    setLift(0);
+    setWin(false);
     setOpen(false);
     setShown(0);
     setDragging(false);
@@ -200,7 +212,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
       }
       if (g.drag) {
         setShown(Math.max(0, dy));
-        barFollow(el, Math.min(1, Math.max(0, dy) / height()));
+        barFollow(el, Math.min(height(), Math.max(0, dy)), height());
       }
     };
     const up = (e: PointerEvent) => {
@@ -276,19 +288,54 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     }
   };
 
+  // E63: com Multijanelas ligado, subir de novo com o Menu aberto mostra as telas recentes.
+  // Soltou depois de LIFT_OPEN px (ou com uma jogada rápida para cima): abre; antes disso, volta ao Menu.
+  const LIFT_OPEN = 70;
+  const startLift = () => {
+    if (lift === 0) snapshotScreen(); // a miniatura da tela atual fica em dia
+  };
+  const endLift = (up: number, ms: number) => {
+    if (up > LIFT_OPEN || up / Math.max(1, ms) > FLICK) {
+      setEditing(false);
+      setWin(true);
+    }
+    setLift(0);
+  };
+  const closeAll = () => {
+    barDrag.until = performance.now() + 400;
+    setWin(false);
+    setHidden(true);
+    // Espera o voltar das Janelas terminar antes de fechar o Menu (cada um tira a sua entrada do histórico).
+    window.setTimeout(() => {
+      setHidden(false);
+      close();
+    }, 220);
+  };
+  const [hidden, setHidden] = useState(false);
+
   // E28: rolou até o começo da lista e continuou puxando para baixo: a gaveta desce junto e fecha (como no celular).
+  // E63: no fim da lista, continuar puxando para cima abre as telas recentes (com Multijanelas).
   const body = useRef<HTMLDivElement>(null);
-  const pullDown = useRef<{ y: number; armed: boolean } | null>(null);
+  const atBottom = () => {
+    const b = body.current;
+    return !b || b.scrollTop + b.clientHeight >= b.scrollHeight - 2;
+  };
+  const pullDown = useRef<{ y: number; armed: boolean; up: boolean; t: number } | null>(null);
   const bodyTouchStart = (e: React.TouchEvent) => {
-    pullDown.current = { y: e.touches[0].clientY, armed: (body.current?.scrollTop ?? 0) <= 0 };
+    pullDown.current = { y: e.touches[0].clientY, armed: (body.current?.scrollTop ?? 0) <= 0, up: multi && !editing && atBottom(), t: performance.now() };
   };
   const bodyTouchMove = (e: React.TouchEvent) => {
     const g = pullDown.current;
     if (!g) return;
     const dy = e.touches[0].clientY - g.y;
+    if (g.up && dy < -6) {
+      startLift();
+      setLift(-dy);
+      return;
+    }
     if (!g.armed) {
       // começou rolando no meio da lista: só "arma" quando chegar ao topo, contando dali
-      if ((body.current?.scrollTop ?? 0) <= 0) pullDown.current = { y: e.touches[0].clientY, armed: true };
+      if ((body.current?.scrollTop ?? 0) <= 0) pullDown.current = { ...g, y: e.touches[0].clientY, armed: true };
       return;
     }
     if (dy > 6) {
@@ -299,25 +346,32 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const bodyTouchEnd = (e: React.TouchEvent) => {
     const g = pullDown.current;
     pullDown.current = null;
-    if (!g?.armed) return;
+    if (!g) return;
     const dy = (e.changedTouches[0]?.clientY ?? g.y) - g.y;
-    if (dy <= 6) return;
+    if (g.up && dy < -6) return endLift(-dy, performance.now() - g.t);
+    if (!g.armed || dy <= 6) return;
     setDragging(false);
     if (dy > height() * OPEN_SHARE) close();
     else setOpen(true);
   };
 
-  // Puxar a alcinha da gaveta para baixo fecha.
-  const head = useRef<{ y: number } | null>(null);
+  // Puxar a alcinha da gaveta para baixo fecha; para cima (com Multijanelas), abre as telas recentes.
+  const head = useRef<{ y: number; t: number } | null>(null);
   const headDown = (e: React.PointerEvent) => {
-    if ((e.target as Element).closest('button')) return; // botões do cabeçalho (jeito, lápis) não puxam a gaveta
-    head.current = { y: e.clientY };
+    if ((e.target as Element).closest('button')) return; // botões do cabeçalho (lápis) não puxam a gaveta
+    head.current = { y: e.clientY, t: performance.now() };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const headMove = (e: React.PointerEvent) => {
     if (!head.current) return;
-    const dy = Math.max(0, e.clientY - head.current.y);
+    const dy = e.clientY - head.current.y;
+    if (dy < -4 && multi) {
+      startLift();
+      setLift(-dy);
+      return;
+    }
     if (dy > 4) {
+      setLift(0);
       setDragging(true);
       setShown(height() - dy);
     }
@@ -325,32 +379,50 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const headUp = (e: React.PointerEvent) => {
     if (!head.current) return;
     const dy = e.clientY - head.current.y;
+    const ms = performance.now() - head.current.t;
     head.current = null;
+    if (dy < -4 && multi) return endLift(-dy, ms);
     setDragging(false);
-    if (dy > height() * OPEN_SHARE || dy < 4) close();
+    if (dy > height() * OPEN_SHARE || Math.abs(dy) < 4) close();
     else setOpen(true);
   };
 
   if (!open && !dragging && !closing) return null;
   const h = typeof window === 'undefined' ? 600 : window.innerHeight * 0.8;
-  const transform = dragging ? `translateY(max(0px, calc(100% - ${Math.round(shown)}px)))` : open ? 'translateY(0)' : 'translateY(100%)';
+  const p = Math.min(1, lift / 170);
+  const away = win || hidden;
+  const transform = dragging
+    ? `translateY(max(0px, calc(100% - ${Math.round(shown)}px)))`
+    : away
+      ? 'translateY(-8%)'
+      : lift > 0
+        ? `translateY(${-lift * 0.6}px)`
+        : open
+          ? 'translateY(0)'
+          : 'translateY(100%)';
   const shade = dragging ? Math.min(1, shown / h) * 0.55 : open ? 0.55 : 0;
   return createPortal(
     <>
       <div className={`pull-shade${dragging ? '' : ' anim'}`} style={{ opacity: shade }} onPointerUp={() => openRef.current && close()} onClick={() => openRef.current && close()} />
-      <section ref={panel} className={`pull-drawer${dragging ? '' : ' anim'}`} style={{ transform }} role="dialog" aria-modal="true" aria-label="Menu">
+      <section
+        ref={panel}
+        className={`pull-drawer${dragging || lift > 0 ? '' : ' anim'}`}
+        style={{ transform, opacity: away ? 0 : lift > 0 ? 1 - p * 0.8 : undefined, pointerEvents: away ? 'none' : undefined }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        aria-hidden={away || undefined}
+      >
         <div className="pull-head" onPointerDown={headDown} onPointerMove={headMove} onPointerUp={headUp}>
           <span className="pull-grab" aria-hidden="true" />
+          {multi && !editing && (
+            <span className="pull-up-tip">
+              <Icon name="up" size={14} /> Suba de novo para as janelas
+            </span>
+          )}
           <div className="pull-title">
             <strong>Menu</strong>
-            <span className="pull-views" role="group" aria-label="Jeito do menu">
-              {(['misto', 'grade', 'lista'] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={data.settings.drawerView === v} onClick={() => update((d) => ({ ...d, settings: { ...d.settings, drawerView: v } }))}>
-                  {v === 'misto' ? 'Misto' : v === 'grade' ? 'Grade' : 'Lista'}
-                </button>
-              ))}
-            </span>
-            <button type="button" className={`icon-btn${editing ? ' on' : ''}`} aria-pressed={editing} aria-label={editing ? 'Terminar de mudar a ordem' : 'Mudar a ordem'} onClick={() => setEditing((x) => !x)}>
+            <button type="button" className={`icon-btn${editing ? ' on' : ''}`} aria-pressed={editing} aria-label={editing ? 'Terminar de mudar o Menu' : 'Mudar a ordem e os favoritos'} onClick={() => setEditing((x) => !x)}>
               <Icon name="edit" size={18} />
             </button>
           </div>
@@ -371,6 +443,18 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
         </div>
         {open && <BackCloser onClose={close} />}
       </section>
+      {(win || lift > 0) && (
+        <Janelas
+          progress={win ? null : p}
+          current={location.hash}
+          onMenu={() => setWin(false)}
+          onCloseAll={closeAll}
+          onPick={(route) => {
+            barDrag.until = performance.now() + 500;
+            navigate(route, 'switch');
+          }}
+        />
+      )}
     </>,
     document.body,
   );

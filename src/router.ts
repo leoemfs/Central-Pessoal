@@ -1,5 +1,5 @@
 import { barFor } from './moduleBar';
-import { asksBeforeHome, clean, historyMoves, nextStack, replaceTop, ROOT, type NavKind } from './navStack';
+import { asksBeforeHome, clean, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
 import { useEffect, useState } from 'react';
 
@@ -59,8 +59,37 @@ const navEntry = () => history.state as (NavEntry & { overlay?: string }) | null
 const onExitEntry = () => navEntry()?.nav === 'exit';
 const fire = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
+// E63: a última tela de cada módulo e os módulos usados (do mais novo ao mais antigo). Só nesta sessão.
+const SEEN_KEY = 'cp-onde-parou';
+let seen: { last: Record<string, string>; recent: string[] } = { last: {}, recent: [] };
+try {
+  const raw = JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? 'null');
+  if (raw && typeof raw.last === 'object' && Array.isArray(raw.recent)) seen = raw;
+} catch {
+  /* sem armazenamento: começa do zero */
+}
+/** E63: módulos usados, do mais novo ao mais antigo, com a tela onde cada um parou. */
+export const recentScreens = (): { key: string; route: string }[] => seen.recent.map((key) => ({ key, route: seen.last[key] ?? key }));
+/** E63: módulo de uma tela (Contas → financas). */
+export const moduleOfRoute = (route: string) => moduleKey(route, homeOf);
+
+// E63: miniatura de cada módulo (cópia da tela no momento em que você saiu dela; só para os cartões das Janelas).
+const shots = new Map<string, string>();
+let shownRoute = '';
+/** Copia a tela que está à vista (sem ids, para não repetir os da tela de verdade). */
+export function snapshotScreen() {
+  const main = document.querySelector('main.main');
+  if (!main || !shownRoute) return;
+  const c = main.cloneNode(true) as HTMLElement;
+  c.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  shots.set(moduleKey(shownRoute, homeOf), c.innerHTML);
+}
+export const screenShot = (key: string) => shots.get(key) ?? null;
+
 function remember() {
+  seen = noteScreen(seen.last, seen.recent, trail[trail.length - 1] ?? ROOT, homeOf);
   try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen));
     sessionStorage.setItem(KEY, JSON.stringify(trail));
   } catch {
     /* sem armazenamento: só não lembra a trilha ao recarregar */
@@ -116,6 +145,8 @@ export const getTrail = (): string[] => trail;
 /** Abre uma tela. `switch` = barra de baixo e menu; `open` = links e botões dentro das telas. */
 export function navigate(to: string, kind: NavKind = 'open') {
   trail = replaceTop(trail, here()); // o endereço pode ter sido limpo no lugar (ex.: financas/nova → financas)
+  // E63: barra, Menu e Início abrem o módulo onde você parou.
+  if (kind === 'switch') to = resumeRoute(to, here(), seen.last, homeOf);
   apply(nextStack(trail, to, kind, homeOf));
 }
 
@@ -146,6 +177,12 @@ function askToLeave() {
 
 /** Liga o voltar que sobe um nível. Chamado uma vez, ao abrir o app. */
 export function startNavigation() {
+  // E63: antes de a tela trocar, guarda a miniatura da que está saindo.
+  shownRoute = here();
+  window.addEventListener('hashchange', () => {
+    snapshotScreen();
+    shownRoute = here();
+  });
   let saved: string[] | null = null;
   try {
     saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
