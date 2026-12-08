@@ -16837,8 +16837,12 @@ body.notices-open .topbar.hidden {
   pointer-events: none;
   transition: opacity 0.22s;
 }
+/* Escurece forte em cima (até a barra do celular) e some até o meio da tela. */
+.notice-dim {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.75) 30%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0.12) 72%, rgba(0, 0, 0, 0) 100%);
+}
 .notice-dim.on {
-  opacity: 0.55;
+  opacity: 1;
   pointer-events: auto;
 }
 .notice-center {
@@ -17019,11 +17023,14 @@ body.notices-open .topbar.hidden {
 }
 .nc-foot {
   display: flex;
-  gap: 8px;
+  justify-content: center;
   padding-top: 8px;
 }
+.nc-foot:empty {
+  display: none;
+}
 .nc-foot .btn {
-  flex: 1;
+  min-width: 160px;
 }
 .nc-grab {
   display: flex;
@@ -17183,7 +17190,7 @@ body:not(.no-glass) .notice-center {
   backdrop-filter: var(--glass-blur);
 }
 body:not(.no-glass) .notice-dim.on {
-  opacity: 0.2;
+  opacity: 1;
 }
 
 /* Com a central aberta, a tela de trás não rola: só a lista de avisos rola. */
@@ -17200,8 +17207,12 @@ body.notices-open {
 .notice-center .nc-foot {
   touch-action: none;
 }
+/* Indicador mais alto, longe da barra de gestos do celular, com área de puxar larga e alta. */
 .notice-center .nc-grab {
-  padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+  align-items: flex-start;
+  min-height: 64px;
+  padding: 16px 0 calc(40px + env(safe-area-inset-bottom));
+  margin-top: 4px;
   margin-bottom: calc(-1 * env(safe-area-inset-bottom));
 }
 

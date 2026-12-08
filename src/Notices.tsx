@@ -1,7 +1,7 @@
 /**
  * E69 (parte 1): sino do Início e central de avisos.
  * Tocar no sino ou puxá-lo para baixo abre a central, que desce até logo acima da barra de baixo;
- * empurrar para cima, tocar fora ou em Fechar fecha. Deslizar um aviso: direita = feito, esquerda = dispensar.
+ * empurrar para cima (pelo indicador, com área larga) ou tocar fora fecha. Deslizar um aviso: direita = feito, esquerda = dispensar.
  * Tocar no aviso abre Adiar · Nova data · Editar no módulo. Tudo com Desfazer. Regras em `notices.ts`.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
@@ -295,9 +295,6 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
               Limpar tudo
             </button>
           )}
-          <button type="button" className="btn soft" onClick={close}>
-            Fechar
-          </button>
         </div>
         <div className="nc-grab" {...handle} aria-hidden="true">
           <span />
