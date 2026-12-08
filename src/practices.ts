@@ -116,7 +116,8 @@ export function weekPractice(sessions: PracticeSession[], today: string = todayI
   return {
     mindMinutes: week.filter((x) => x.type === 'meditacao' || x.type === 'respiracao').reduce((a, x) => a + x.minutes, 0),
     workouts: week.filter((x) => x.type === 'treino').length,
-    moves: week.filter((x) => x.type === 'alongamento' || x.type === 'caminhada').length,
+    moves: week.filter((x) => x.type === 'alongamento' || x.type === 'caminhada' || x.type === 'yoga').length,
+    yoga: week.filter((x) => x.type === 'yoga').length,
     total: week.length,
   };
 }
@@ -128,6 +129,7 @@ export const LINK_OPTIONS: { value: string; label: string }[] = [
   { value: 'respiracao', label: 'Respiração' },
   { value: 'gratidao', label: 'Três coisas boas' },
   { value: 'alongamento', label: 'Alongamento' },
+  { value: 'yoga', label: 'Yoga' },
   { value: 'treino', label: 'Treino' },
   { value: 'caminhada', label: 'Caminhada ou corrida' },
 ];

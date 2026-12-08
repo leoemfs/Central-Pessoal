@@ -211,6 +211,7 @@ const TYPE: Record<PracticeType, { label: string; icon: IconName }> = {
   alongamento: { label: 'Alongamento', icon: 'smile' },
   treino: { label: 'Treino', icon: 'dumbbell' },
   caminhada: { label: 'Caminhada', icon: 'flag' },
+  yoga: { label: 'Yoga', icon: 'smile' },
 };
 
 function sessionMeta(s: PracticeSession): string {
@@ -257,7 +258,7 @@ function PracticesHistory() {
       </section>
       {sessions.length === 0 ? (
         <section className="card">
-          <Empty>Nada feito ainda. Comece uma meditação, respiração, alongamento ou treino nas abas Mente e Corpo do Núcleo.</Empty>
+          <Empty>Nada feito ainda. Comece uma meditação, respiração, alongamento, yoga ou treino nas abas Mente e Corpo do Núcleo.</Empty>
         </section>
       ) : (
         [...days].map(([day, list]) => (

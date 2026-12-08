@@ -315,7 +315,7 @@ export function Revisao() {
                     <dd>{r.care.workouts}</dd>
                   </div>
                   <div>
-                    <dt>Alongamentos e caminhadas</dt>
+                    <dt>Alongamentos, yoga e caminhadas</dt>
                     <dd>{r.care.moves}</dd>
                   </div>
                 </>

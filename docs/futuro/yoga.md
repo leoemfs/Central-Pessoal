@@ -1,6 +1,7 @@
 # Yoga no Núcleo › Corpo (M57)
 
-> Situação: **aprovado (07/12)**, parte 2, depois do áudio guiado (M58). Tamanho **M**.
+> Situação: **pronto (v0.198.0, 08/12)**. Tamanho **M**.
+> **Como ficou:** cartão Yoga na aba Corpo (não virou tela própria); aula abre numa folha com a lista de posturas e "Começar aula"; vídeo guardado em `exerciseVideos` com a chave `yoga:<postura>` (sem campo novo); Jornada recompensa pelo hábito ligado, como as outras práticas.
 > **Afeta:** Núcleo (Corpo, Histórico, Progresso, hábito ligado), Início, Revisão, Humor, Jornada.
 
 ## Decidido

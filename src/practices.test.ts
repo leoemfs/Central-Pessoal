@@ -57,7 +57,7 @@ test('resumo da semana (segunda a domingo)', () => {
   d = recordSession({ type: 'respiracao', sub: '478', title: 'R', minutes: 2 }, TODAY)(d);
   d = recordSession({ type: 'treino', sub: 'A', title: 'T', minutes: 40 }, TODAY)(d);
   d = recordSession({ type: 'caminhada', sub: '', title: 'C', minutes: 20 }, '2026-11-01')(d); // domingo da semana anterior
-  assert.deepEqual(weekPractice(d.sessions, TODAY), { mindMinutes: 7, workouts: 1, moves: 0, total: 3 });
+  assert.deepEqual(weekPractice(d.sessions, TODAY), { mindMinutes: 7, workouts: 1, moves: 0, yoga: 0, total: 3 });
 });
 
 test('práticas indicadas pelo perfil', () => {

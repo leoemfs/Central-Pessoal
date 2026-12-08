@@ -59,7 +59,7 @@ test('M7: revisão traz autocuidado, caixinhas e vales da semana', async () => {
     expenses: [{ id: 'e', amount: 42, dueDate: '2026-11-11', paidAt: '2026-11-11', method: 'vale', voucherId: 'v', description: 'Almoço' }],
   });
   const r = weekReview(d, '2026-11-09', '2026-11-13');
-  assert.deepEqual(r.care, { mindMinutes: 10, workouts: 1, moves: 0, total: 2 });
+  assert.deepEqual(r.care, { mindMinutes: 10, workouts: 1, moves: 0, yoga: 0, total: 2 });
   assert.equal(r.saved.deposited, 100);
   assert.equal(r.saved.withdrawn, 30);
   assert.deepEqual(r.saved.boxes, [{ name: 'Viagem', amount: 70 }]);

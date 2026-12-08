@@ -12,6 +12,8 @@ import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
 import { CardScreen } from '../Cards';
+import { FIRST_CLASS, POSES, poseVideoKey, SWITCH_SIDE, switchSide, YOGA, yogaCue } from '../yoga';
+import { YogaCard } from './Yoga';
 import { exerciseCue, nextSound, restCue, soundLabel, spoken, stretchCue, TEN_LEFT, tenLeft, type PracticeSound } from '../voz';
 
 export type Practice =
@@ -21,6 +23,7 @@ export type Practice =
   | { kind: 'stretch'; id: string }
   | { kind: 'workout'; id: string }
   | { kind: 'home'; id: string }
+  | { kind: 'yoga'; id: string }
   | { kind: 'walk' };
 
 /** Abre a prática de um hábito ligado ("meditacao", "alongamento:lombar"…). Gratidão não tem tela cheia. */
@@ -31,6 +34,7 @@ export function practiceFromLink(link: string, rec: ReturnType<typeof recommende
   if (t === 'alongamento') return { kind: 'stretch', id: STRETCH[s] ? s : rec.stretch || 'acordar' };
   if (t === 'treino') return { kind: 'workout', id: WORKOUTS[s] ? s : rec.workout || 'A' };
   if (t === 'caminhada') return { kind: 'walk' };
+  if (t === 'yoga') return { kind: 'yoga', id: YOGA[s] ? s : FIRST_CLASS };
   if (t === 'gratidao') return 'gratidao';
   return null;
 }
@@ -190,6 +194,7 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
   else if (p.kind === 'stretch') screen = <StretchRun id={p.id} finish={finish} onCancel={onClose} />;
   else if (p.kind === 'workout') screen = <WorkoutRun id={p.id} finish={finish} onCancel={onClose} />;
   else if (p.kind === 'home') screen = <HomeRun id={p.id} finish={finish} onCancel={onClose} />;
+  else if (p.kind === 'yoga') screen = <YogaRun id={p.id} finish={finish} onCancel={onClose} />;
   else screen = <Walk finish={finish} onCancel={onClose} />;
 
   return (
@@ -375,6 +380,97 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
         </div>
         <p className="pr-guide">{m[2]}</p>
         <span className="muted small">{x.moves[idx + 1] ? `Depois: ${x.moves[idx + 1][0]}` : 'Último movimento'}</span>
+      </div>
+      <div className="pr-foot">
+        <button type="button" className="btn" onClick={() => idx > 0 && go(idx - 1)} disabled={idx === 0}>
+          Voltar
+        </button>
+        <button type="button" className="btn" onClick={() => setPaused(!paused)}>
+          {paused ? 'Continuar' : 'Pausar'}
+        </button>
+        <button type="button" className="btn" onClick={() => go(idx + 1)}>
+          Pular
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** M57: aula de yoga guiada, igual aos alongamentos: uma postura por vez, com respiração, apoio e vídeo. */
+function YogaRun({ id, finish }: RunProps & { id: string }) {
+  const { data } = useStore();
+  const x = YOGA[id];
+  const [idx, setIdx] = useState(0);
+  const [left, setLeft] = useState(x.moves[0][1]);
+  const [paused, setPaused] = useState(false);
+  const start = useRef(Date.now());
+  const ended = useRef(false);
+  function go(n: number) {
+    if (n >= x.moves.length) {
+      if (ended.current) return;
+      ended.current = true;
+      bell();
+      say('Aula concluída. Namastê.');
+      finish({ type: 'yoga', sub: id, title: `Yoga · ${x.title}`, minutes: (Date.now() - start.current) / 60000 }, x.title, `${x.moves.length} posturas. Bom trabalho!`);
+      return;
+    }
+    if (n > 0) bell(true);
+    setIdx(n);
+    setLeft(x.moves[n][1]);
+  }
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setInterval(() => setLeft((l) => l - 1), 1000);
+    return () => window.clearInterval(t);
+  }, [paused, idx]);
+  useEffect(() => {
+    if (left <= 0) go(idx + 1);
+  });
+  const [poseId, total] = x.moves[idx];
+  const p = POSES[poseId];
+  useEffect(() => {
+    if (paused) return;
+    if (switchSide(p, total, left)) {
+      bell(true);
+      say(SWITCH_SIDE);
+    } else if (tenLeft(total, left)) say(TEN_LEFT);
+  }, [left]);
+  useEffect(() => {
+    say(yogaCue(p));
+  }, [idx]);
+  const video = data.exerciseVideos[poseVideoKey(poseId)];
+  const pct = ((total - left) / total) * 100;
+  const next = x.moves[idx + 1];
+  return (
+    <>
+      <div className="pr-body">
+        <span className="pr-label">Yoga · {x.title}</span>
+        <div className="pr-dots" aria-label={`Postura ${idx + 1} de ${x.moves.length}`}>
+          {x.moves.map((_, i) => (
+            <i key={i} className={i <= idx ? 'on' : ''} />
+          ))}
+        </div>
+        <h2>{p.name}</h2>
+        <Boneco fig={p.fig} label={p.name} slow play={!paused} className="pr-boneco" />
+        <div className="ring-timer small" style={{ '--p': pct } as CSSProperties}>
+          <div>
+            <span className="pr-clock tabular">{mmss(Math.max(0, left))}</span>
+            <span className="muted small">{p.sides ? (left > total / 2 ? '1º lado' : '2º lado') : 'tempo'}</span>
+          </div>
+        </div>
+        <p className="pr-guide">{p.how}</p>
+        <p className="yoga-tip">
+          <strong>Respiração:</strong> {p.breath}
+        </p>
+        <p className="yoga-tip">
+          <strong>Apoio:</strong> {p.support}
+        </p>
+        {video && (
+          <a className="link" href={video} target="_blank" rel="noreferrer">
+            Ver vídeo
+          </a>
+        )}
+        <span className="muted small">{next ? `Depois: ${POSES[next[0]].name}` : 'Última postura'}</span>
       </div>
       <div className="pr-foot">
         <button type="button" className="btn" onClick={() => idx > 0 && go(idx - 1)} disabled={idx === 0}>
@@ -844,6 +940,7 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
         </div>
       </section>
         ) },
+        { id: 'yoga', label: 'Yoga', node: <YogaCard open={open} /> },
         { id: 'caminhada', label: 'Caminhada e corrida', node: (
       <section className="card">
         <div className="card-head">
@@ -898,7 +995,7 @@ export function WeekPractice() {
         </div>
         <div>
           <strong className="tabular">{w.moves}</strong>
-          <span className="muted small">alongamentos e caminhadas</span>
+          <span className="muted small">alongamentos, yoga e caminhadas</span>
         </div>
       </div>
     </section>
