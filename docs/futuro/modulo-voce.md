@@ -146,5 +146,6 @@ Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a
 3. **Conquistas:** metas alcançadas, caixinhas completas, cursos terminados, numa linha do tempo ("sua história no app").
 4. **Desejado × vivido:** o que contou na entrevista e no M61 comparado aos dados ("Você quis cuidar do dinheiro: anotou gastos em 22 de 30 dias").
 5. **Seu jeito:** manhã ou noite, constância, o que costuma largar e depois de quanto tempo.
+Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
 Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
 Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
