@@ -16294,3 +16294,30 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
     transition: none;
   }
 }
+
+/* E66: atalhos do Menu do celular numa linha só, em cartões com contorno, como os módulos (também no Flat) */
+.mg-grid.mg-short {
+  display: flex;
+  gap: 6px;
+}
+.mg-short .mg-cell {
+  flex: 1 1 0;
+  padding: 10px 2px 9px;
+  gap: 6px;
+}
+.mg-short .mg-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+.mg-short .mg-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.mg-short .mais-move {
+  gap: 2px;
+}
+.mg-short .mais-move button {
+  width: 26px;
+  height: 28px;
+}
