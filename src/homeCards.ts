@@ -4,6 +4,7 @@
  * (⋮ › Personalizar cartões), que grava no mesmo lugar (`settings.cards.inicio`).
  */
 import { arrange, hideCard, showCard, type CardInfo, type CardLayout } from './cardLayout.ts';
+import { homeCardOn, type NoticeModes } from './widgets.ts';
 
 export const HOME_SCREEN = 'inicio';
 
@@ -19,19 +20,19 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario' },
   { id: 'perfil', label: 'Complete seu perfil' },
   { id: 'dia', label: 'Seu dia', lock: 'keep' },
+  { id: 'agenda', label: 'Agenda (semana ou mês)', mod: 'agenda' },
+  { id: 'atalhos', label: 'Atalhos dos módulos' },
   { id: 'jornada', label: 'Jornada', mod: 'jornada' },
-  { id: 'orcamento', label: 'Aviso de orçamento', lock: 'keep' },
-  { id: 'vale', label: 'Aviso de vale', lock: 'keep' },
+  { id: 'orcamento', label: 'Orçamento', mod: 'financas' },
+  { id: 'vale', label: 'Vale', mod: 'financas' },
   { id: 'guardar', label: 'Guardar hoje (caixinhas)', mod: 'financas' },
   { id: 'listas', label: 'Listas fixadas', mod: 'listas' },
   { id: 'objetivos', label: 'Objetivos', mod: 'objetivos' },
   { id: 'estudos', label: 'Estudando agora', mod: 'estudos' },
   { id: 'paravoce', label: 'Para você' },
-  { id: 'revisao', label: 'Hora da revisão' },
-  { id: 'backup', label: 'Aviso de backup', lock: 'keep' },
-  { id: 'nuvem', label: 'Aviso da sincronização', lock: 'keep' },
+  { id: 'revisao', label: 'Hora da revisão', mod: 'diario' },
   { id: 'mes', label: 'Resumo do mês', mod: 'financas' },
-  { id: 'contas', label: 'Contas a vencer', lock: 'keep' },
+  { id: 'contas', label: 'Contas a vencer', mod: 'financas' },
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
   { id: 'compromissos', label: 'Compromissos', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
@@ -39,12 +40,15 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'pratica', label: 'Práticas da semana', mod: 'nucleo' },
 ];
 
-/** Cartões que dá para ligar e desligar (sem trava e de módulos à vista), na ordem em que aparecem. */
-export function homeToggles(layout: CardLayout | undefined, hiddenModules: string[]): { id: string; label: string; on: boolean }[] {
+/**
+ * Cartões que dá para ligar e desligar (sem trava e de módulos à vista), na ordem em que aparecem.
+ * E69: o que está como aviso ou desligado em "Avisos e widgets" não entra (só volta como widget).
+ */
+export function homeToggles(layout: CardLayout | undefined, hiddenModules: string[], modes: NoticeModes = {}): { id: string; label: string; on: boolean }[] {
   const { order, hidden } = arrange(HOME_CARDS, layout);
   const off = new Set(hidden.map((c) => c.id));
   return order
-    .filter((c) => !c.lock && !(c.mod && hiddenModules.includes(c.mod)))
+    .filter((c) => !c.lock && !(c.mod && hiddenModules.includes(c.mod)) && homeCardOn(modes, c.id))
     .map((c) => ({ id: c.id, label: c.label, on: !off.has(c.id) }));
 }
 

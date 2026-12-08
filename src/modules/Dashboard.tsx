@@ -14,7 +14,6 @@ import { monthBalance } from '../incomes';
 import { addDays, formatDateTime, formatLongDate, formatMoney, formatMonth, greeting, monthKey, relativeDay, toISO, todayISO } from '../utils';
 import { Empty, Icon, Pill, Progress, type IconName } from '../ui';
 import { sortTasks, TaskItem } from './Tarefas';
-import { useCloud } from '../cloud';
 import { AskCard, ForYou, Interview } from './Voce';
 import { WeekPractice } from './Praticas';
 import { SaveToday } from './financas/Caixinhas';
@@ -33,6 +32,9 @@ import { activeCycles, cycleCounts, library } from '../estudos';
 import { GoalsCard } from './Objetivos';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
+import { homeCardOn } from '../widgets';
+import { AgendaWidget, ModesSheet, ShortcutsWidget } from '../AvisosWidgets';
+import { InicioGuideSheet } from './InicioGuia';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -49,7 +51,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude', agenda: 'agenda' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -136,14 +138,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   const day = allDay.filter((d) => !isHidden(data, d.to) && (d.to !== 'jornada' || journeyRow));
   const off = (mod: string) => isHidden(data, mod);
 
-  const backupDays = data.settings.lastBackupAt ? Math.floor((Date.now() - new Date(data.settings.lastBackupAt).getTime()) / 864e5) : null;
-  const hasData = data.expenses.length + data.journal.length + data.tasks.length + data.events.length > 0;
-  // N9.1: com a cópia na nuvem em dia, não precisa do aviso de backup em arquivo.
-  const cloud = useCloud();
-  const cloudDays = cloud?.lastSavedAt ? Math.floor((Date.now() - new Date(cloud.lastSavedAt).getTime()) / 864e5) : null;
-  const needsBackup = hasData && !cloud && (backupDays === null || backupDays > 30);
-  // Conectado, mas a cópia parou há mais de 1 dia (acesso vencido, escolha pendente ou erro).
-  const cloudStuck = !!cloud && cloud.status !== 'ok' && cloud.status !== 'salvando' && (cloudDays === null || cloudDays >= 1);
+  // E69 parte 2: backup e sincronização viraram só aviso (no sino).
 
   const cards: CardDef[] = [
     { id: 'humor', label: 'Humor do dia', lock: 'top', node: (
@@ -186,13 +181,20 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
         </ul>
       </section>
     ) },
+    // E69 parte 2: widget Agenda (Semana · Mês) e atalhos dos módulos.
+    { id: 'agenda', label: 'Agenda (semana ou mês)', node: (
+      <AgendaWidget />
+    ) },
+    { id: 'atalhos', label: 'Atalhos dos módulos', node: (
+      <ShortcutsWidget />
+    ) },
     { id: 'jornada', label: 'Jornada', node: (
       !off('jornada') && <JourneyCard />
     ) },
-    { id: 'orcamento', label: 'Aviso de orçamento', lock: 'keep', node: (
+    { id: 'orcamento', label: 'Orçamento', node: (
       <BudgetAlerts />
     ) },
-    { id: 'vale', label: 'Aviso de vale', lock: 'keep', node: (
+    { id: 'vale', label: 'Vale', node: (
       <VoucherAlerts />
     ) },
     { id: 'guardar', label: 'Guardar hoje (caixinhas)', node: (
@@ -219,20 +221,6 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
             <span className="muted small">Veja como foi a semana em todas as áreas e anote o que ajustar.</span>
           </span>
           <Icon name="right" size={18} />
-        </a>
-      )
-    ) },
-    { id: 'backup', label: 'Aviso de backup', lock: 'keep', node: (
-      needsBackup && (
-        <a className="alert orange" href="#/ajustes" style={{ textDecoration: 'none' }}>
-          {backupDays === null ? 'Você ainda não fez um backup.' : `Último backup há ${backupDays} dias.`} Seus dados ficam só neste aparelho — toque para exportar.
-        </a>
-      )
-    ) },
-    { id: 'nuvem', label: 'Aviso da sincronização', lock: 'keep', node: (
-      cloudStuck && (
-        <a className="alert orange" href="#/ajustes" style={{ textDecoration: 'none' }}>
-          {`Sincronização parada${cloudDays ? ` há ${cloudDays} dia(s)` : ''}. Toque para continuar sincronizando.`}
         </a>
       )
     ) },
@@ -269,7 +257,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
         )}
       </section>
     ) },
-    { id: 'contas', label: 'Contas a vencer', lock: 'keep', node: (
+    { id: 'contas', label: 'Contas a vencer', node: (
       <section className="card">
         <div className="card-head">
           <h2>Contas a vencer</h2>
@@ -397,7 +385,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   ];
 
   return {
-    cards: cards.filter((c) => !OF_MODULE[c.id] || !off(OF_MODULE[c.id])),
+    // E69: o que está como aviso (ou desligado) em "Avisos e widgets" não aparece como cartão.
+    cards: cards.filter((c) => (!OF_MODULE[c.id] || !off(OF_MODULE[c.id])) && homeCardOn(data.settings.notices.modes, c.id)),
     extra: interview ? <Interview start={p.onboarding.step} onClose={() => setInterview(false)} /> : null,
   };
 }
@@ -407,8 +396,14 @@ export function Dashboard() {
   const p = data.profile;
   const today = todayISO();
   const { cards, extra } = useHomeCards();
+  const [modes, setModes] = useState(false);
+  const [guide, setGuide] = useState(false);
   // ⋮ do Início: ajuda a um toque, para quem ainda não se acostumou a puxar a barra (19/11).
-  usePageMenu([{ id: 'ajuda', label: 'Como usar o app', icon: 'info', run: () => go('ajuda') }]);
+  usePageMenu([
+    { id: 'avisos', label: 'Avisos e widgets', icon: 'bell', run: () => setModes(true) },
+    { id: 'guia', label: 'Como usar o Início', icon: 'info', run: () => setGuide(true) },
+    { id: 'ajuda', label: 'Como usar o app', icon: 'help', run: () => go('ajuda') },
+  ]);
   // E35.2: no computador largo, os cartões postos na coluna da direita saem do Início (voltam quando a coluna some).
   const wide = useWideScreen();
   const inColumn = new Set(wide ? data.settings.sideCards : []);
@@ -424,8 +419,10 @@ export function Dashboard() {
         </div>
       </header>
 
-      <CardScreen screen="inicio" cards={cards.filter((c) => !inColumn.has(c.id))} />
+      <CardScreen screen="inicio" cards={cards.filter((c) => !inColumn.has(c.id))} swipeOut />
       {extra}
+      {modes && <ModesSheet onClose={() => setModes(false)} />}
+      {guide && <InicioGuideSheet onClose={() => setGuide(false)} />}
     </>
   );
 }

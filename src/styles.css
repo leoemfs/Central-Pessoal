@@ -17046,3 +17046,125 @@ body.notices-open .tabbar {
   .bell-tip { animation: none; }
   .notice-center, .nc-item { transition: none; }
 }
+
+/* ---------- E69 parte 2: avisos e widgets ---------- */
+/* Widget que sai deslizando: o invólucro não tem caixa; só o cartão se move. */
+.swipe-out {
+  display: contents;
+}
+.swipe-out > * {
+  touch-action: pan-y;
+}
+.nc-head .muted {
+  margin: 0 auto 0 8px;
+}
+.nc-modes {
+  white-space: nowrap;
+}
+.aw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 12px 0;
+}
+.aw-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.aw-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.aw-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aw-agenda .card-head {
+  gap: 8px;
+}
+.aw-agenda .card-head .segmented {
+  flex: none;
+}
+.aw-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+.aw-wd {
+  font-size: 0.72rem;
+  color: var(--faint);
+  padding-bottom: 2px;
+}
+.aw-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0 5px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.aw-cal.mes .aw-day {
+  padding: 4px 0 3px;
+}
+.aw-day.out {
+  color: var(--faint);
+  opacity: 0.5;
+}
+.aw-day.today {
+  background: var(--accent-soft, rgba(46, 204, 113, 0.15));
+  color: var(--accent);
+  font-weight: 600;
+}
+.aw-num {
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.aw-dots {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+}
+.aw-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.aw-next {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aw-next a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.aw-when {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--accent);
+  min-width: 84px;
+}
+.aw-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

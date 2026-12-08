@@ -10,6 +10,7 @@ export interface GuideInfo {
 }
 
 export const GUIDES: GuideInfo[] = [
+  { id: 'inicio', label: 'Início', steps: 6 },
   { id: 'financas', label: 'Finanças', steps: 6 },
   { id: 'diario', label: 'Diário', steps: 6 },
   { id: 'agenda', label: 'Agenda', steps: 6 },

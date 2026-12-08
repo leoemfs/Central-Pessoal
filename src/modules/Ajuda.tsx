@@ -11,6 +11,7 @@ import { DiarioGuideSheet } from './DiarioGuia';
 import { AgendaGuideSheet } from './AgendaGuia';
 import { ListasGuideSheet } from './ListasGuia';
 import { NucleoGuideSheet } from './NucleoGuia';
+import { InicioGuideSheet } from './InicioGuia';
 
 /**
  * E43: "Como usar o app" (atalho da gaveta). No topo, o tutorial da barra; embaixo, um guia por módulo à vista,
@@ -64,6 +65,7 @@ export function AjudaPage() {
         })}
       </div>
       <p className="muted small">Os guias dos outros módulos chegam aos poucos.</p>
+      {open === 'inicio' && <InicioGuideSheet onClose={() => setOpen(null)} />}
       {open === 'financas' && <FinGuideSheet onClose={() => setOpen(null)} />}
       {open === 'diario' && <DiarioGuideSheet onClose={() => setOpen(null)} />}
       {open === 'agenda' && <AgendaGuideSheet onClose={() => setOpen(null)} />}

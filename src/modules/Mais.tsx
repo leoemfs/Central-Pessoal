@@ -139,6 +139,16 @@ function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null
   return { modules, shortcuts, mods: arrange(modules, layouts[KEY_MODULES]).shown, tools: arrange(shortcuts, layouts[KEY_SHORTCUTS]).shown };
 }
 
+/** E69: widget "Atalhos dos módulos" do Início: os favoritos primeiro, depois o menu na ordem do lápis. */
+export function homeShortcuts(data: AppData): Item[] {
+  const all: Item[] = LINKS.filter((l) => l.path !== 'ajustes' && l.path !== 'voce' && !isHidden(data, l.path)).map((l) => {
+    const s = SECTIONS.find((x) => x.path === l.path)!;
+    return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}` };
+  });
+  const favs = data.settings.favorites.map((id) => all.find((m) => m.id === id)).filter((m): m is Item => !!m);
+  return [...favs, ...arrange(menuModules(all, data.settings.favorites), data.settings.cards[KEY_MODULES]).shown];
+}
+
 /**
  * E65: troca um favorito da barra; o módulo que sai entra no começo do Menu.
  * Módulo Guardado escolhido para a barra volta à vista.
