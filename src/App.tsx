@@ -27,7 +27,8 @@ import { Voce } from './modules/Voce';
 import { BarTutorial, SetupHost } from './modules/Montagem';
 import { isHidden, moduleOf } from './setup';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
-import { Orcamento, Relatorios } from './modules/financas/Orcamento';
+import { Controle } from './modules/financas/Orcamento';
+import { Contas } from './modules/financas/Contas';
 import { ComprasPage, Listas, PrecosPage } from './modules/Listas';
 import { ProgressoPage } from './modules/Progresso';
 import { RotinasPage } from './modules/Rotinas';
@@ -82,8 +83,8 @@ export const SECTIONS: Section[] = [
   { path: 'revisao', label: 'Revisão semanal', icon: 'calendarCheck', view: Revisao },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
   { path: 'voce', label: 'Você', icon: 'user', view: Voce },
-  { path: 'orcamento', label: 'Orçamento', icon: 'gauge', view: Orcamento },
-  { path: 'relatorios', label: 'Relatórios', icon: 'pie', view: Relatorios },
+  { path: 'controle', label: 'Controle', icon: 'gauge', view: Controle },
+  { path: 'contas', label: 'Contas', icon: 'bank', view: Contas, fab: 'contas/menu' },
   { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage },
@@ -353,6 +354,9 @@ export function App() {
   useEffect(() => {
     if (route.path === 'metas') return goReplace('objetivos/area-carreira'); // E5: Carreira › Metas mora em Objetivos
     if (route.path === 'historico') return goReplace('progresso'); // M54.1: Práticas agora mora no Progresso
+    if (route.path === 'orcamento') return goReplace('controle'); // M59: Orçamento e Relatórios viraram o Controle
+    if (route.path === 'relatorios') return goReplace('controle/relatorios');
+    if (route.path === 'financas' && route.sub === 'cartoes') return goReplace('contas/cartoes'); // M59: os cartões moram em Contas
     if (route.path !== 'mais') return;
     goReplace('inicio');
     window.setTimeout(openMenu, 60);

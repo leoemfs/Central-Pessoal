@@ -112,7 +112,7 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
       title: `Gastar até ${brl(r.budget)} com ${cat?.name ?? 'categoria'}`, where: 'Finanças › Orçamento',
       pct: Math.round(r.pct * 100), value: `${brl(r.spent)} de ${brl(r.budget)} este mês`,
       deadline: null, status: over ? 'atrasada' : 'andando', late: over ? 'passou do limite' : '',
-      doneAt: null, to: 'orcamento',
+      doneAt: null, to: 'controle',
     });
   }
 

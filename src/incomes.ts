@@ -18,9 +18,11 @@ export interface IncomeInput {
   recurring: boolean;
   /** Já entrou? Data em que entrou. */
   receivedAt: string | null;
+  /** M59: conta em que o dinheiro cai. */
+  accountId?: string | null;
 }
 
-function occurrence(s: Pick<IncomeSeries, 'id' | 'description' | 'sourceId' | 'startDate'>, k: number, amount: number, stamp: string): Income {
+function occurrence(s: Pick<IncomeSeries, 'id' | 'description' | 'sourceId' | 'startDate' | 'accountId'>, k: number, amount: number, stamp: string): Income {
   return {
     id: stableId(s.id, k + 1),
     seriesId: s.id,
@@ -30,6 +32,7 @@ function occurrence(s: Pick<IncomeSeries, 'id' | 'description' | 'sourceId' | 's
     amount,
     date: clampDay(addMonths(monthKey(s.startDate), k), dayOf(s.startDate)),
     receivedAt: null,
+    accountId: s.accountId ?? null,
     createdAt: stamp,
     updatedAt: stamp,
   };
@@ -40,13 +43,13 @@ export function addIncome(d: AppData, input: IncomeInput, today: string = todayI
   if (!input.recurring) {
     const inc: Income = {
       id: uid(), seriesId: null, installment: null, description: input.description, sourceId: input.sourceId,
-      amount: input.amount, date: input.date, receivedAt: input.receivedAt, createdAt: stamp, updatedAt: stamp,
+      amount: input.amount, date: input.date, receivedAt: input.receivedAt, accountId: input.accountId ?? null, createdAt: stamp, updatedAt: stamp,
     };
     return { ...d, incomes: [...d.incomes, inc] };
   }
   const series: IncomeSeries = {
     id: uid(), description: input.description, sourceId: input.sourceId, amount: input.amount,
-    startDate: input.date, count: null, generated: 0, createdAt: stamp,
+    startDate: input.date, count: null, generated: 0, accountId: input.accountId ?? null, createdAt: stamp,
   };
   let next = materializeIncomes({ ...d, incomeSeries: [...d.incomeSeries, series] }, addMonths(monthKey(today), INCOME_AHEAD));
   if (input.receivedAt) {
@@ -75,15 +78,15 @@ export function materializeIncomes(d: AppData, target: string): AppData {
   return changed ? { ...d, incomeSeries, incomes: [...d.incomes, ...created] } : d;
 }
 
-/** Marca como recebida (com data e valor reais). Numa receita mensal, um valor diferente vira a previsão dos próximos meses. */
-export function receiveIncome(d: AppData, id: string, receivedAt: string, amount: number): AppData {
+/** Marca como recebida (com data e valor reais). Numa receita mensal, um valor diferente vira a previsão dos próximos meses. `accountId` (M59): conta em que caiu. */
+export function receiveIncome(d: AppData, id: string, receivedAt: string, amount: number, accountId?: string | null): AppData {
   const inc = d.incomes.find((i) => i.id === id);
   if (!inc) return d;
   const stamp = new Date().toISOString();
   const old = inc.amount;
   const propagate = inc.seriesId !== null && amount !== old;
   const incomes = d.incomes.map((i) => {
-    if (i.id === id) return { ...i, receivedAt, amount, updatedAt: stamp };
+    if (i.id === id) return { ...i, receivedAt, amount, updatedAt: stamp, ...(accountId !== undefined ? { accountId } : {}) };
     if (propagate && i.seriesId === inc.seriesId && (i.installment ?? 0) > (inc.installment ?? 0) && !i.receivedAt && i.amount === old) {
       return { ...i, amount, updatedAt: stamp };
     }
@@ -106,6 +109,8 @@ export interface IncomePatch {
   sourceId: string;
   amount: number;
   date: string;
+  /** M59: conta em que cai. Sem o campo, não muda. */
+  accountId?: string | null;
 }
 
 export function editIncome(d: AppData, id: string, patch: IncomePatch, scope: IncomeScope): AppData {
@@ -119,11 +124,11 @@ export function editIncome(d: AppData, id: string, patch: IncomePatch, scope: In
   const newDay = dayOf(patch.date);
   const incomes = d.incomes.map((i) => {
     if (i.seriesId !== inc.seriesId || (i.installment ?? 0) < (inc.installment ?? 0)) return i;
-    const base = { ...i, description: patch.description, sourceId: patch.sourceId, updatedAt: stamp };
+    const base = { ...i, description: patch.description, sourceId: patch.sourceId, updatedAt: stamp, ...('accountId' in patch ? { accountId: patch.accountId ?? null } : {}) };
     return i.receivedAt ? base : { ...base, amount: patch.amount, date: clampDay(monthKey(i.date), newDay) };
   });
   const incomeSeries = d.incomeSeries.map((s) =>
-    s.id === inc.seriesId ? { ...s, description: patch.description, sourceId: patch.sourceId, amount: patch.amount, startDate: clampDay(monthKey(s.startDate), newDay) } : s,
+    s.id === inc.seriesId ? { ...s, description: patch.description, sourceId: patch.sourceId, amount: patch.amount, startDate: clampDay(monthKey(s.startDate), newDay), ...('accountId' in patch ? { accountId: patch.accountId ?? null } : {}) } : s,
   );
   return { ...d, incomes, incomeSeries };
 }

@@ -40,9 +40,8 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Financeiro',
     items: [
       { label: 'Visão geral', icon: 'wallet', to: 'financas', section: 'financas' },
-      { label: 'Cartões', icon: 'card', to: 'financas/cartoes' },
-      { label: 'Orçamento', icon: 'gauge', to: 'orcamento', section: 'orcamento' },
-      { label: 'Relatórios', icon: 'pie', to: 'relatorios', section: 'relatorios' },
+      { label: 'Controle', icon: 'gauge', to: 'controle', section: 'controle' },
+      { label: 'Contas e cartões', icon: 'bank', to: 'contas', section: 'contas' },
       { label: 'Categorias', icon: 'tag', to: 'financas/categorias' },
     ],
   },

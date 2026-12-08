@@ -10,6 +10,7 @@ import { CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle }
 import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
 import { PaySheet } from './PaySheet';
+import { AccountPicker, useBalanceHint } from './shared';
 
 const NO_SOURCE: Category = { id: '', name: 'Sem fonte', icon: 'tag', color: '#94a3b8' };
 
@@ -244,6 +245,10 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
             <dd>{formatDMY(inc.date)}</dd>
           </div>
           <div>
+            <dt>Conta</dt>
+            <dd>{inc.voucherId ? data.vouchers.find((v) => v.id === inc.voucherId)?.name ?? 'Vale' : data.accounts.find((a) => a.id === inc.accountId)?.name ?? 'Sem conta'}</dd>
+          </div>
+          <div>
             <dt>Situação</dt>
             <dd>{inc.receivedAt ? <Pill tone="green">Entrou em {formatDMY(inc.receivedAt)}</Pill> : <IncomeStatusPill income={inc} />}</dd>
           </div>
@@ -291,9 +296,11 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
           dateLabel="Data em que entrou"
           amountLabel="Valor recebido"
           note={inc.seriesId ? 'Se o valor mudou, ele vira a previsão dos próximos meses.' : undefined}
+          account={!inc.voucherId && data.accounts.length ? (inc.accountId ?? null) : undefined}
+          accountLabel="Caiu em qual conta"
           onClose={() => setReceiving(false)}
-          onConfirm={(date, cents) => {
-            update((d) => receiveIncome(d, id, date, cents / 100));
+          onConfirm={(date, cents, accountId) => {
+            update((d) => receiveIncome(d, id, date, cents / 100, accountId));
             setReceiving(false);
           }}
         />
@@ -312,6 +319,9 @@ export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income
   const [date, setDate] = useState(editing?.date ?? initialDate ?? today);
   const [recurring, setRecurring] = useState(false);
   const [received, setReceived] = useState(true);
+  // M59: conta em que o dinheiro cai (no vale, a recarga já vai para o vale).
+  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : (data.accounts.find((a) => a.kind === 'banco') ?? data.accounts[0])?.id ?? null);
+  const balanceHint = useBalanceHint();
   const [listOpen, setListOpen] = useState(false);
   const [sourceSheet, setSourceSheet] = useState(false);
   const [pending, setPending] = useState<IncomePatch | null>(null);
@@ -325,12 +335,12 @@ export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income
     if (!date) return setError('Informe a data.');
     const desc = description.trim() || src!.name;
     if (editing) {
-      const patch: IncomePatch = { description: desc, sourceId, amount: cents / 100, date };
+      const patch: IncomePatch = { description: desc, sourceId, amount: cents / 100, date, ...(editing.voucherId ? {} : { accountId }) };
       if (editing.seriesId) return setPending(patch);
       update((d) => editIncome(d, editing.id, patch, 'one'));
       return onClose();
     }
-    update((d) => addIncome(d, { description: desc, sourceId, amount: cents / 100, date, recurring, receivedAt: received ? (date > today ? today : date) : null }));
+    update((d) => addIncome(d, { description: desc, sourceId, amount: cents / 100, date, recurring, receivedAt: received ? (date > today ? today : date) : null, accountId }));
     onClose();
   }
 
@@ -387,6 +397,15 @@ export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income
         <Field label="Descrição (opcional)">
           <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Salário de novembro, Site da Ana" />
         </Field>
+
+        {!editing?.voucherId && (
+          <AccountPicker
+            label="Cai em qual conta"
+            value={accountId}
+            onChange={setAccountId}
+            hint={!accountId ? 'Sem conta: entra no mês, mas não soma em nenhum saldo.' : (editing ? editing.receivedAt : received) ? balanceHint(accountId, editing?.receivedAt && editing.accountId === accountId ? cents / 100 - editing.amount : cents / 100) : 'Soma no saldo dessa conta quando você marcar como recebida.'}
+          />
+        )}
 
         <Field label={received && !editing ? 'Data em que entrou' : 'Data prevista'}>
           <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />

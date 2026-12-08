@@ -92,6 +92,8 @@ interface Template {
   installments: number | null;
   /** Fatura escolhida para a 1ª ocorrência no cartão (M8); sem escolha, vale a calculada pela data. */
   invoiceMonth?: string | null;
+  /** M59: conta de onde sai (fora do cartão e do vale). */
+  accountId?: string | null;
 }
 
 function buildOccurrence(t: Template, k: number, amount: number, card: CreditCard | undefined, stamp: string): Expense {
@@ -122,6 +124,7 @@ function buildOccurrence(t: Template, k: number, amount: number, card: CreditCar
     purchaseDate: null,
     invoiceMonth: null,
     dueDate: clampDay(addMonths(monthKey(t.startDate), k), dayOf(t.startDate)),
+    accountId: t.accountId ?? null,
   };
 }
 
@@ -146,6 +149,8 @@ export interface ExpenseInput {
   voucherId?: string | null;
   /** No cartão: fatura escolhida (AAAA-MM) para a compra (ou a 1ª parcela). Sem escolha, a calculada pela data. */
   invoiceMonth?: string | null;
+  /** M59: conta de onde o dinheiro sai (débito, Pix, boleto, dinheiro). */
+  accountId?: string | null;
 }
 
 export function addExpense(d: AppData, input: ExpenseInput, today: string = todayISO()): AppData {
@@ -161,6 +166,7 @@ export function addExpense(d: AppData, input: ExpenseInput, today: string = toda
     startDate: input.date,
     installments: input.kind === 'parcelada' ? input.amounts.length : null,
     invoiceMonth: card ? (input.invoiceMonth ?? null) : null,
+    accountId: !card && method !== 'vale' ? (input.accountId ?? null) : null,
   };
 
   if (input.kind === 'avulsa') {
@@ -184,6 +190,7 @@ export function addExpense(d: AppData, input: ExpenseInput, today: string = toda
     generated: 0,
     createdAt: stamp,
     ...(card && input.invoiceMonth ? { invoiceMonth: input.invoiceMonth } : {}),
+    ...(template.accountId ? { accountId: template.accountId } : {}),
   };
   template.seriesId = series.id;
 
@@ -229,7 +236,8 @@ export function paidDate(e: Expense, cards: CreditCard[]): string | null {
   return e.paidAt;
 }
 
-export function payExpense(d: AppData, id: string, paidAt: string, amount: number): AppData {
+/** Marca como paga. `accountId` (M59), quando informado, diz de qual conta saiu. */
+export function payExpense(d: AppData, id: string, paidAt: string, amount: number, accountId?: string | null): AppData {
   const e = d.expenses.find((x) => x.id === id);
   if (!e || e.cardId) return d;
   const stamp = new Date().toISOString();
@@ -237,7 +245,7 @@ export function payExpense(d: AppData, id: string, paidAt: string, amount: numbe
   // Conta fixa de valor variável: o valor pago vira a previsão dos próximos meses ainda não pagos.
   const propagate = e.kind === 'fixa' && e.seriesId !== null && amount !== old;
   const expenses = d.expenses.map((x) => {
-    if (x.id === id) return { ...x, paidAt, amount, updatedAt: stamp };
+    if (x.id === id) return { ...x, paidAt, amount, updatedAt: stamp, ...(accountId !== undefined ? { accountId } : {}) };
     if (propagate && x.seriesId === e.seriesId && (x.installment ?? 0) > (e.installment ?? 0) && !x.paidAt && x.amount === old) {
       return { ...x, amount, updatedAt: stamp };
     }
@@ -283,6 +291,8 @@ export interface ExpensePatch {
   voucherId?: string | null;
   /** No cartão: trocar a fatura (AAAA-MM). Em série, as próximas parcelas andam junto. */
   invoiceMonth?: string | null;
+  /** M59: conta de onde sai. Sem o campo, não muda. */
+  accountId?: string | null;
 }
 
 function scopeTargets(d: AppData, e: Expense, scope: Scope): Expense[] {
@@ -308,9 +318,11 @@ export function editExpense(d: AppData, id: string, patch: ExpensePatch, scope: 
         const method = patch.method === 'cartao' ? 'pix' : patch.method;
         const voucherId = method === 'vale' ? (patch.voucherId ?? null) : null;
         next = { ...next, method, cardId: null, purchaseDate: null, invoiceMonth: null, dueDate: patch.date, voucherId, paidAt: voucherId ? (next.paidAt ?? patch.date) : next.paidAt };
+        if ('accountId' in patch) next.accountId = voucherId ? null : (patch.accountId ?? null);
       }
     } else if (!e.cardId) {
       next.dueDate = patch.date;
+      if ('accountId' in patch) next.accountId = patch.accountId ?? null;
     } else if (patch.invoiceMonth && patch.invoiceMonth !== e.invoiceMonth) {
       const card = d.cards.find((c) => c.id === e.cardId);
       if (card) next = { ...next, invoiceMonth: patch.invoiceMonth, dueDate: invoiceDueDate(card, patch.invoiceMonth) };
@@ -333,11 +345,12 @@ export function editExpense(d: AppData, id: string, patch: ExpensePatch, scope: 
       return { ...x, ...common, amount: patch.amount, invoiceMonth, dueDate: invoiceDueDate(seriesCard, invoiceMonth) };
     }
     const dueDate = x.cardId ? x.dueDate : clampDay(monthKey(x.dueDate), newDay);
-    return { ...x, ...common, amount: patch.amount, dueDate };
+    const acc = !x.cardId && 'accountId' in patch ? { accountId: patch.accountId ?? null } : {};
+    return { ...x, ...common, ...acc, amount: patch.amount, dueDate };
   });
   const series = d.series.map((s) => {
     if (s.id !== e.seriesId) return s;
-    const base = { ...s, description: patch.description, categoryId: patch.categoryId, amount: patch.amount, startDate: s.cardId ? s.startDate : clampDay(monthKey(s.startDate), newDay) };
+    const base = { ...s, description: patch.description, categoryId: patch.categoryId, amount: patch.amount, startDate: s.cardId ? s.startDate : clampDay(monthKey(s.startDate), newDay), ...(!s.cardId && 'accountId' in patch ? { accountId: patch.accountId ?? null } : {}) };
     // Conta fixa no cartão: as próximas ocorrências geradas seguem a nova fatura.
     if (seriesCard) return { ...base, invoiceMonth: addMonths(firstMonth(s, seriesCard), shift) };
     return base;

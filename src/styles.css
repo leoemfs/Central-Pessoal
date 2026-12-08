@@ -15899,3 +15899,40 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
     background: color-mix(in srgb, var(--accent) 22%, var(--glass));
   }
 }
+
+/* M59: Contas (saldo por conta). */
+.acc-total {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0;
+}
+.acc-total.red,
+.amount.red {
+  color: var(--red-text);
+}
+.acc-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+}
+.acc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acc-actions .btn {
+  flex: 1 1 auto;
+}
+.acc-sub {
+  font-size: 1rem;
+  margin: 6px 0 0;
+}
+.link.red {
+  color: var(--red-text);
+}

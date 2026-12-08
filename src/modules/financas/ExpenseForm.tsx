@@ -10,8 +10,9 @@ import { CategoryBadge, Chips, Field, Icon, MoneyInput, notify, Sheet, Toggle, t
 import { CategorySheet } from './CategorySheet';
 import { CardForm } from './CardForm';
 import { ScopeSheet } from './ScopeSheet';
-import { useCategoryOf } from './shared';
+import { AccountPicker, useBalanceHint, useCategoryOf } from './shared';
 import { voucherBalance } from '../../vouchers';
+import { ACCOUNT_METHODS, defaultAccount } from '../../accounts';
 
 const KINDS: { value: ExpenseKind; icon: IconName; hint: string }[] = [
   { value: 'avulsa', icon: 'receipt', hint: 'Uma vez só' },
@@ -36,6 +37,9 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
   const [cardId, setCardId] = useState<string | null>(editing?.cardId ?? data.cards[0]?.id ?? null);
   const [voucherId, setVoucherId] = useState<string | null>(editing?.voucherId ?? data.vouchers[0]?.id ?? null);
   const [voucherSheet, setVoucherSheet] = useState(false);
+  // M59: conta de onde o dinheiro sai (débito, Pix, boleto, dinheiro).
+  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : defaultAccount(data.accounts, 'pix'));
+  const balanceHint = useBalanceHint();
   const [date, setDate] = useState(editing ? (editing.purchaseDate ?? editing.dueDate) : (initialDate ?? todayISO()));
   const [description, setDescription] = useState(editing?.description ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(editing?.categoryId ?? null);
@@ -53,6 +57,7 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
   const isVoucher = method === 'vale';
   const voucher = isVoucher ? data.vouchers.find((v) => v.id === voucherId) : undefined;
   const lockMethod = inSeries; // em séries, forma de pagamento e cartão não mudam
+  const usesAccount = ACCOUNT_METHODS.includes(method);
   const lockDate = inSeries && Boolean(editing?.cardId);
   const value = cents / 100;
   const amounts = kind === 'parcelada' ? (amountMode === 'total' ? splitAmount(value, count) : Array<number>(count).fill(value)) : [value];
@@ -81,6 +86,8 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
 
   function pickMethod(m: PaymentMethod) {
     setMethod(m);
+    const cur = data.accounts.find((a) => a.id === accountId);
+    if (ACCOUNT_METHODS.includes(m) && (!cur || cur.kind !== (m === 'dinheiro' ? 'dinheiro' : 'banco'))) setAccountId(defaultAccount(data.accounts, m));
     setPaidNow(PAID_ON_THE_SPOT.includes(m));
     if (m === 'vale') {
       // No vale não há conta fixa nem parcela: é sempre uma compra avulsa, já paga.
@@ -121,12 +128,13 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
           paidAt: kind === 'avulsa' && !isCard && (paidNow || isVoucher) ? (date > today ? today : date) : null,
           voucherId: isVoucher ? voucherId : null,
           invoiceMonth: card && chosen !== invoiceMonthFor(card, date) ? chosen : null,
+          accountId: usesAccount ? accountId : null,
         }),
       );
       if (card && chosen) notify(`Entra na fatura de ${formatMonth(chosen).toLowerCase()}`, `Vence ${formatDMY(invoiceDueDate(card, chosen))} · ${card.name}`);
       return onClose();
     }
-    const patch: ExpensePatch = { description: description.trim(), categoryId: categoryId!, amount: value, date, method, cardId: isCard ? cardId : null, voucherId: isVoucher ? voucherId : null, invoiceMonth: card ? chosen : null };
+    const patch: ExpensePatch = { description: description.trim(), categoryId: categoryId!, amount: value, date, method, cardId: isCard ? cardId : null, voucherId: isVoucher ? voucherId : null, invoiceMonth: card ? chosen : null, ...(usesAccount && !editing.cardId ? { accountId } : {}) };
     if (inSeries) return setPendingPatch(patch);
     update((d) => editExpense(d, editing.id, patch, 'one'));
     onClose();
@@ -272,6 +280,21 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
               </button>
             </div>
           </div>
+        )}
+
+        {usesAccount && (
+          <AccountPicker
+            label={method === 'dinheiro' ? 'Saiu de onde' : 'Saiu de qual conta'}
+            value={accountId}
+            onChange={setAccountId}
+            hint={
+              !accountId
+                ? 'Sem conta: entra no mês e no orçamento, mas não mexe em nenhum saldo.'
+                : (editing ? Boolean(editing.paidAt) : kind === 'avulsa' && paidNow)
+                  ? balanceHint(accountId, editing?.paidAt && editing.accountId === accountId ? editing.amount - value : -value, 0)
+                  : 'Sai do saldo dessa conta quando você marcar como paga.'
+            }
+          />
         )}
 
         <Field label={dateLabel} hint={lockDate ? 'A data da compra fica; a fatura dá para trocar logo abaixo.' : dateHint}>
