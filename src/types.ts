@@ -603,6 +603,31 @@ export interface Profile {
   dismissed: string[];
   accepted: string[];
   updatedAt: string;
+  /** M61: Conte sobre você (biografia e manual do usuário; tudo opcional). */
+  about: AboutMe;
+}
+
+/** M61: notas de 1 a 5 de "Como estou agora" (null = não respondeu). No estresse, 5 = muito estresse. */
+export type AboutScore = 'sono' | 'estresse' | 'saude' | 'energia' | 'financas';
+export interface AboutCheck {
+  /** AAAA-MM-DD: uma por dia (refazer no mesmo dia substitui). */
+  date: string;
+  scores: Record<AboutScore, number | null>;
+}
+export interface AboutMe {
+  /** Histórico de "Como estou agora", do mais antigo ao mais novo (o último é o atual). */
+  checks: AboutCheck[];
+  /** Nota opcional de cada item, da última vez. */
+  notes: Partial<Record<AboutScore, string>>;
+  routine: { manha: string; tarde: string; noite: string };
+  /** Do que eu gosto (chaves fixas ou texto livre). */
+  enjoys: string[];
+  /** O que quero trazer para a minha vida (texto). */
+  wishes: string[];
+  /** O que funciona comigo (chaves fixas). */
+  works: string[];
+  story: string;
+  updatedAt: string;
 }
 
 // ---------- Práticas do Núcleo (Mente e Corpo) ----------

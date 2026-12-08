@@ -4,11 +4,12 @@ import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import {
   acceptSuggestion, AREAS, completeness, DAY, dismissSuggestion, EX_LONG, EX_SHORT, FREE, interviewQuestions, LIKES, questionsLeft, LIMITS, MONEY, QUITS, SAVE,
-  setProfile, showAsk, snoozeAsk, suggestions, voceGoals, type Suggestion,
+  labelOf, setProfile, showAsk, snoozeAsk, suggestions, voceGoals, type Suggestion,
 } from '../profile';
 import type { AppData, Goal, Profile } from '../types';
 import { formatMoney, uid } from '../utils';
-import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, type IconName, type PillTone } from '../ui';
+import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
+import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const strOpts = (xs: [number, string][]) => xs.map(([v, l]) => [String(v), l] as [string, string]);
@@ -22,7 +23,7 @@ function Why({ text }: { text: string }) {
   );
 }
 
-const KIND_TONE: Record<Suggestion['kind'], PillTone> = { Hábito: 'green', Ritual: 'green', Prática: 'blue', Troca: 'orange', Abandonar: 'orange', Agenda: 'blue', Caixinha: 'orange', Dica: 'gray' };
+const KIND_TONE: Record<Suggestion['kind'], PillTone> = { Hábito: 'green', Ritual: 'green', Prática: 'blue', Troca: 'orange', Abandonar: 'orange', Agenda: 'blue', Caixinha: 'orange', Meta: 'blue', Dica: 'gray' };
 
 export function SuggestionCard({ s }: { s: Suggestion }) {
   const { update } = useStore();
@@ -35,11 +36,12 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
     }, 200);
   };
   const a = s.act;
-  const label = a.type === 'habit' ? 'Adicionar ao Núcleo' : a.type === 'events' ? 'Pôr na Agenda' : a.type === 'box' ? 'Criar caixinha' : 'Entendi';
+  const label = a.type === 'habit' ? 'Adicionar ao Núcleo' : a.type === 'events' ? 'Pôr na Agenda' : a.type === 'box' ? 'Criar caixinha' : a.type === 'goal' ? 'Criar meta' : 'Entendi';
   const done: [string, string] | undefined =
     a.type === 'habit' ? ['Adicionado ao Núcleo', a.habit.name]
     : a.type === 'events' ? ['Adicionado à Agenda', `${a.events.length} ${a.events.length === 1 ? 'compromisso' : 'compromissos'}`]
     : a.type === 'box' ? ['Caixinha criada em Finanças', `${a.box.name} · plano de R$ ${a.box.planAmount} por semana`]
+    : a.type === 'goal' ? ['Meta criada em Objetivos', a.goal.title]
     : undefined;
   return (
     <div className={`sug${leaving ? ' out' : ''}`}>
@@ -429,21 +431,117 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   );
 }
 
-// ---------- Página Você ----------
+// ---------- Página Você (M63: casa do Você) ----------
 
-/** E5: as metas do Você moram em Objetivos (área Você). Aqui só um atalho, sem repetir a lista. */
-function GoalsLink() {
-  const { data } = useStore();
-  const n = voceGoals(data).filter((g) => !g.doneAt).length;
+type QuickKey = 'sobre' | 'dia' | 'livre' | 'prefiro' | 'areas' | 'dinheiro' | 'largar' | 'cuidados' | 'mais';
+
+/** Resumo curto de uma lista ("Corpo e saúde +1"). */
+const brief = (list: [string, string][], vals: string[], none = '—') => (vals.length ? `${labelOf(list, vals[0])}${vals.length > 1 ? ` +${vals.length - 1}` : ''}` : none);
+
+/** M63: cliques rápidos. Cada quadrinho mostra a resposta; tocar abre só aquela parte, com as fichas de um toque. */
+function QuickClicks() {
+  const { data, update } = useStore();
+  const p = data.profile;
+  const [open, setOpen] = useState<QuickKey | null>(null);
+  const [notes, setNotes] = useState(p.notes);
+  const [amount, setAmount] = useState(p.money.amount ? String(p.money.amount) : '');
+  const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
+  const moneyText = p.money.challenge ? labelOf(MONEY, p.money.challenge) : p.money.saveFor ? `Juntar: ${labelOf(SAVE, p.money.saveFor)}` : '—';
+  const tiles: [QuickKey, string, string][] = [
+    ['sobre', 'Acordo e durmo', `${p.wake} · ${p.sleep}`],
+    ['livre', 'Tempo livre', `${labelOf(strOpts(FREE), String(p.free))} por dia`],
+    ['areas', 'Prioridade', brief(AREAS, p.areas)],
+    ['dia', 'Dia a dia', brief(DAY, p.day)],
+    ['dinheiro', 'Dinheiro', moneyText],
+    ['cuidados', 'Cuidados', p.noLimit ? 'Nenhum' : brief(LIMITS, p.limits)],
+    ['largar', 'Quero largar', p.noQuit ? 'Nada' : brief(QUITS, p.quits)],
+    ['prefiro', 'Prefiro', brief(LIKES, p.likes)],
+    ['mais', 'Algo mais', p.notes.trim() ? p.notes.trim() : '—'],
+  ];
+  const title = tiles.find((t) => t[0] === open)?.[1] ?? '';
+  let body: ReactNode = null;
+  if (open === 'sobre')
+    body = (
+      <div className="stack-sm">
+        <label className="field">
+          <span className="field-label">Como quer ser chamado(a)?</span>
+          <input className="input" defaultValue={p.name} onBlur={(e) => set((x) => ({ ...x, name: e.target.value.trim() }))} placeholder="Seu nome" maxLength={30} />
+        </label>
+        <div className="form-row">
+          <label className="field">
+            <span className="field-label">Acordo</span>
+            <input type="time" className="input" value={p.wake} onChange={(e) => e.target.value && set((x) => ({ ...x, wake: e.target.value }))} />
+          </label>
+          <label className="field">
+            <span className="field-label">Durmo</span>
+            <input type="time" className="input" value={p.sleep} onChange={(e) => e.target.value && set((x) => ({ ...x, sleep: e.target.value }))} />
+          </label>
+        </div>
+      </div>
+    );
+  else if (open === 'dia') body = <MultiChips label="Dia a dia" options={DAY} value={p.day} onToggle={(v) => set((x) => ({ ...x, day: toggle(x.day, v) }))} />;
+  else if (open === 'livre') body = <MultiChips label="Tempo livre" options={strOpts(FREE)} value={[String(p.free)]} onToggle={(v) => set((x) => ({ ...x, free: Number(v) }))} />;
+  else if (open === 'prefiro') body = <MultiChips label="Preferências" options={LIKES} value={p.likes} onToggle={(v) => set((x) => ({ ...x, likes: toggle(x.likes, v) }))} />;
+  else if (open === 'areas')
+    body = (
+      <>
+        <p className="muted small">Toque na ordem de importância. O primeiro é a prioridade.</p>
+        <MultiChips label="Áreas" numbered options={AREAS} value={p.areas} onToggle={(v) => set((x) => ({ ...x, areas: toggle(x.areas, v) }))} />
+      </>
+    );
+  else if (open === 'dinheiro')
+    body = (
+      <div className="stack-sm">
+        <div className="field">
+          <span className="field-label">Como está hoje</span>
+          <MultiChips label="Como está o dinheiro" options={MONEY} value={[p.money.challenge]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, challenge: x.money.challenge === v ? '' : (v as Profile['money']['challenge']) } }))} />
+        </div>
+        <div className="field">
+          <span className="field-label">Quero juntar para</span>
+          <MultiChips label="Juntar para" options={SAVE} value={[p.money.saveFor]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, saveFor: x.money.saveFor === v ? '' : v, amount: x.money.saveFor === v || v === 'nada' ? null : x.money.amount } }))} />
+        </div>
+        {p.money.saveFor && p.money.saveFor !== 'nada' && (
+          <label className="field">
+            <span className="field-label">Quanto, mais ou menos (R$)</span>
+            <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} onBlur={() => set((x) => ({ ...x, money: { ...x.money, amount: parseAmount(amount) } }))} placeholder="Ex.: 3.000" />
+            {p.money.amount && <span className="field-hint">Guardando R$ 100 por semana, você chega a {formatMoney(p.money.amount)} em uns {Math.max(1, Math.ceil(p.money.amount / 100 / 4.33))} meses.</span>}
+          </label>
+        )}
+      </div>
+    );
+  else if (open === 'largar') body = <MultiChips label="Hábitos a largar" options={QUITS} value={p.quits} onToggle={(v) => set((x) => ({ ...x, quits: toggle(x.quits, v), noQuit: false }))} />;
+  else if (open === 'cuidados') body = <MultiChips label="Limitações" options={LIMITS} value={p.limits} onToggle={(v) => set((x) => ({ ...x, limits: toggle(x.limits, v), noLimit: false }))} />;
+  else if (open === 'mais')
+    body = (
+      <label className="field">
+        <span className="field-label">Algo mais que o app deve saber?</span>
+        <textarea className="input" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== p.notes && set((x) => ({ ...x, notes }))} placeholder="Ex.: tenho dois filhos pequenos, trabalho de casa às sextas" />
+      </label>
+    );
   return (
-    <a className="row" href="#/objetivos/area-voce">
-      <span className="sug-icon" style={{ color: 'var(--accent-text)' }}><Icon name="target" size={16} /></span>
-      <span className="row-body">
-        <span className="row-title">{n ? `${n} ${n === 1 ? 'meta andando' : 'metas andando'}` : 'Criar uma meta'}</span>
-        <span className="row-meta">Suas metas ficam em Objetivos, com prazo e passos</span>
-      </span>
-      <Icon name="right" size={18} />
-    </a>
+    <section className="card">
+      <div className="card-head">
+        <h2>Cliques rápidos</h2>
+        <span className="muted small">toque para mudar</span>
+      </div>
+      <div className="quick-grid">
+        {tiles.map(([k, label, value]) => (
+          <button key={k} type="button" className="quick-tile" onClick={() => setOpen(k)}>
+            <em>{label}</em>
+            <span>{value}</span>
+          </button>
+        ))}
+        <a className="quick-tile" href="#/objetivos/area-voce">
+          <em>Metas</em>
+          <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Objetivos` : 'Criar uma meta'; })()}</span>
+        </a>
+      </div>
+      {open && (
+        <Sheet title={title} onClose={() => { if (open === 'mais' && notes !== p.notes) set((x) => ({ ...x, notes })); setOpen(null); }} footer={<button type="button" className="btn primary block" onClick={() => setOpen(null)}>Pronto</button>}>
+          {body}
+        </Sheet>
+      )}
+    </section>
   );
 }
 
@@ -451,17 +549,26 @@ export function Voce({ route }: ViewProps) {
   const { data, update } = useStore();
   const p = data.profile;
   const [iv, setIv] = useState<number | null>(null);
+  const [about, setAboutOpen] = useState<{ start: number; onlyScores?: boolean } | null>(null);
   const list = suggestions(data);
   const pc = completeness(p, voceGoals(data).length);
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
-  const [notes, setNotes] = useState(p.notes);
-  const [amount, setAmount] = useState(p.money.amount ? String(p.money.amount) : '');
   const st = p.onboarding;
   const sugRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (route.sub === 'sugestoes') requestAnimationFrame(() => sugRef.current?.scrollIntoView({ block: 'start' }));
   }, [route.n, route.sub]);
-  const ivLabel = st.state === 'feito' ? 'Rever o perfil' : st.step > 0 ? `Completar o perfil (faltam ${questionsLeft(p)})` : 'Completar o perfil (2 min)';
+  const ivLabel = st.state === 'feito' ? 'Refazer a entrevista' : st.step > 0 ? `Continuar a entrevista (faltam ${questionsLeft(p)})` : 'Responder a entrevista (2 min)';
+  const openAbout = (start: number, onlyScores?: boolean) => setAboutOpen({ start, onlyScores });
+  const flow = about && <AboutFlow start={about.start} onlyScores={about.onlyScores} onClose={() => setAboutOpen(null)} />;
+
+  if (route.sub === 'conte')
+    return (
+      <>
+        <AboutOverview onOpen={openAbout} />
+        {flow}
+      </>
+    );
 
   return (
     <>
@@ -471,7 +578,7 @@ export function Voce({ route }: ViewProps) {
           <Ring pct={pc} />
           <div>
             <strong>{p.name || 'Seu perfil'}</strong>
-            <span className="muted small">O que você contar aqui vira sugestões de hábitos, práticas e compromissos. Se ligar a Jornada, ela usa estas respostas também.</span>
+            <span className="muted small">Perfil {pc}% · o que você conta aqui vira sugestões de hábitos, práticas e compromissos.</span>
           </div>
         </div>
         <p className="private">
@@ -482,103 +589,13 @@ export function Voce({ route }: ViewProps) {
         </button>
       </section>
 
-      <section className="card">
-        <div className="card-head">
-          <h2>Sobre você</h2>
-        </div>
-        <div className="stack-sm">
-          <label className="field">
-            <span className="field-label">Como quer ser chamado(a)?</span>
-            <input className="input" defaultValue={p.name} onBlur={(e) => set((x) => ({ ...x, name: e.target.value.trim() }))} placeholder="Seu nome" maxLength={30} />
-          </label>
-          <div className="form-row">
-            <label className="field">
-              <span className="field-label">Acordo</span>
-              <input type="time" className="input" value={p.wake} onChange={(e) => e.target.value && set((x) => ({ ...x, wake: e.target.value }))} />
-            </label>
-            <label className="field">
-              <span className="field-label">Durmo</span>
-              <input type="time" className="input" value={p.sleep} onChange={(e) => e.target.value && set((x) => ({ ...x, sleep: e.target.value }))} />
-            </label>
-          </div>
-          <div className="field">
-            <span className="field-label">Meu dia a dia</span>
-            <MultiChips label="Dia a dia" options={DAY} value={p.day} onToggle={(v) => set((x) => ({ ...x, day: toggle(x.day, v) }))} />
-          </div>
-          <div className="field">
-            <span className="field-label">Tempo livre por dia para mim</span>
-            <MultiChips label="Tempo livre" options={strOpts(FREE)} value={[String(p.free)]} onToggle={(v) => set((x) => ({ ...x, free: Number(v) }))} />
-          </div>
-          <div className="field">
-            <span className="field-label">Prefiro</span>
-            <MultiChips label="Preferências" options={LIKES} value={p.likes} onToggle={(v) => set((x) => ({ ...x, likes: toggle(x.likes, v) }))} />
-          </div>
-        </div>
-      </section>
+      <QuickClicks />
 
-      <section className="card">
-        <div className="card-head">
-          <h2>O que quero melhorar</h2>
-          <span className="muted small">a ordem é a prioridade</span>
-        </div>
-        <MultiChips label="Áreas" numbered options={AREAS} value={p.areas} onToggle={(v) => set((x) => ({ ...x, areas: toggle(x.areas, v) }))} />
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Metas</h2>
-          <span className="muted small">em Objetivos</span>
-        </div>
-        <GoalsLink />
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Dinheiro</h2>
-          <span className="muted small">para Finanças</span>
-        </div>
-        <div className="stack-sm">
-          <div className="field">
-            <span className="field-label">Como está hoje</span>
-            <MultiChips label="Como está o dinheiro" options={MONEY} value={[p.money.challenge]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, challenge: x.money.challenge === v ? '' : (v as Profile['money']['challenge']) } }))} />
-          </div>
-          <div className="field">
-            <span className="field-label">Quero juntar para</span>
-            <MultiChips label="Juntar para" options={SAVE} value={[p.money.saveFor]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, saveFor: x.money.saveFor === v ? '' : v, amount: x.money.saveFor === v || v === 'nada' ? null : x.money.amount } }))} />
-          </div>
-          {p.money.saveFor && p.money.saveFor !== 'nada' && (
-            <label className="field">
-              <span className="field-label">Quanto, mais ou menos (R$)</span>
-              <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} onBlur={() => set((x) => ({ ...x, money: { ...x.money, amount: parseAmount(amount) } }))} placeholder="Ex.: 3.000" />
-              {p.money.amount && <span className="field-hint">Guardando R$ 100 por semana, você chega a {formatMoney(p.money.amount)} em uns {Math.max(1, Math.ceil(p.money.amount / 100 / 4.33))} meses.</span>}
-            </label>
-          )}
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Hábitos que quero largar</h2>
-        </div>
-        <MultiChips label="Hábitos a largar" options={QUITS} value={p.quits} onToggle={(v) => set((x) => ({ ...x, quits: toggle(x.quits, v), noQuit: false }))} />
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Limitações e cuidados</h2>
-        </div>
-        <div className="stack-sm">
-          <MultiChips label="Limitações" options={LIMITS} value={p.limits} onToggle={(v) => set((x) => ({ ...x, limits: toggle(x.limits, v), noLimit: false }))} />
-          <label className="field">
-            <span className="field-label">Algo mais que o app deve saber?</span>
-            <textarea className="input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== p.notes && set((x) => ({ ...x, notes }))} placeholder="Ex.: tenho dois filhos pequenos, trabalho de casa às sextas" />
-          </label>
-        </div>
-      </section>
+      <AboutCard onOpen={openAbout} />
 
       <section className="card" id="sugestoes" ref={sugRef}>
         <div className="card-head">
-          <h2>Sugestões para você</h2>
+          <h2>Para você</h2>
           <span className="muted small">{list.length}</span>
         </div>
         {list.length ? (
@@ -598,6 +615,7 @@ export function Voce({ route }: ViewProps) {
       </section>
 
       {iv !== null && <Interview start={iv} onClose={() => setIv(null)} />}
+      {flow}
     </>
   );
 }

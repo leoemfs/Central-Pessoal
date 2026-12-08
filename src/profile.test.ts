@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize, normalizeHabit } from './data.ts';
-import { acceptSuggestion, completeness, dismissSuggestion, emptyProfile, moveProfileGoals, parseMoneyText, shiftTime, showAsk, snoozeAsk, suggestions } from './profile.ts';
-import type { AppData, Profile } from './types.ts';
+import { aboutParts, acceptSuggestion, completeness, currentScores, emptyAbout, needsCare, normalizeAbout, setAboutScore, sleepScore, dismissSuggestion, emptyProfile, moveProfileGoals, parseMoneyText, shiftTime, showAsk, snoozeAsk, suggestions } from './profile.ts';
+import type { AboutMe, AppData, Profile } from './types.ts';
 
 // 2026-11-04 é uma quarta-feira.
 const TODAY = '2026-11-04';
@@ -94,4 +94,77 @@ test('não sugere o que já existe (mesmo nome ou mesma prática ligada)', () =>
   assert.ok(!list.includes('s-meditar'));
   assert.ok(!list.includes('s-ler'));
   assert.ok(!list.includes('s-redes2'), 'mesmo hábito, outra sugestão');
+});
+
+// ---------- M61: Conte sobre você ----------
+
+const withAbout = (a: Partial<AboutMe>, p: Partial<Profile> = {}) => withProfile({ ...p, about: { ...emptyAbout(), ...a } });
+const check = (date: string, s: Partial<Record<'sono' | 'estresse' | 'saude' | 'energia' | 'financas', number>>) => ({ date, scores: { sono: null, estresse: null, saude: null, energia: null, financas: null, ...s } });
+
+test('M61: dados antigos ganham o "Conte sobre você" vazio, e o que vier torto é limpo', () => {
+  assert.deepEqual(normalize({ version: 2, profile: { name: 'Ana' } }).profile.about, emptyAbout());
+  const a = normalizeAbout({ checks: [check('2026-11-02', { sono: 9, estresse: 4 }), { date: 'x' }, check('2026-10-01', { sono: 2 })], enjoys: ['ler', 3], routine: { noite: 'série' }, story: 7 });
+  assert.equal(a.checks.length, 2);
+  assert.equal(a.checks[0].date, '2026-10-01'); // em ordem
+  assert.equal(a.checks[1].scores.sono, null); // 9 não vale
+  assert.deepEqual(a.enjoys, ['ler']);
+  assert.deepEqual(a.routine, { manha: '', tarde: '', noite: 'série' });
+  assert.equal(a.story, '');
+});
+
+test('M61: notas atuais, histórico por dia e partes respondidas', () => {
+  let d = withAbout({ checks: [check('2026-10-01', { sono: 2, financas: 3 })] });
+  d = setAboutScore('sono', 4, TODAY)(d);
+  d = setAboutScore('estresse', 5, TODAY)(d);
+  assert.equal(d.profile.about.checks.length, 2); // outro dia: linha nova, o mês passado fica no histórico
+  const sc = currentScores(d.profile.about);
+  assert.equal(sc.sono, 4);
+  assert.equal(sc.financas, 3); // vem da última vez em que foi respondido
+  d = setAboutScore('sono', 3, TODAY)(d);
+  assert.equal(d.profile.about.checks.length, 2); // mesmo dia substitui
+  assert.ok(needsCare('estresse', 5) && !needsCare('estresse', 2) && needsCare('sono', 2) && !needsCare('sono', 3));
+  assert.deepEqual(aboutParts(d.profile.about), { done: 1, total: 6 });
+  assert.deepEqual(aboutParts({ ...d.profile.about, enjoys: ['ler'], story: 'oi' }), { done: 3, total: 6 });
+});
+
+test('M61: sono da Saúde vira nota de 1 a 5', () => {
+  assert.equal(sleepScore(null), null);
+  assert.equal(sleepScore(8 * 60), 5);
+  assert.equal(sleepScore(7 * 60), 4);
+  assert.equal(sleepScore(6 * 60 + 10), 3);
+  assert.equal(sleepScore(5 * 60), 2);
+  assert.equal(sleepScore(4 * 60), 1);
+});
+
+test('M61: as respostas entram nas sugestões, sempre dizendo o porquê', () => {
+  const d = withAbout({ checks: [check(TODAY, { sono: 2, estresse: 4, energia: 1, saude: 2, financas: 2 })], enjoys: ['caminhar'], routine: { manha: '', tarde: '', noite: 'série e celular' } });
+  const list = suggestions(d, TODAY);
+  const by = (id: string) => list.find((s) => s.id === id)!;
+  assert.match(by('s-telas').why, /2 para o sono/);
+  assert.match(by('s-telas').why, /telas à noite/);
+  assert.equal(by('s-telas').from, 'sono');
+  assert.match(by('s-calma-almoco').why, /caminhar/);
+  assert.equal(by('s-energia').from, 'energia');
+  assert.equal(by('s-saude-consulta').act.type, 'none');
+  assert.match(by('s-domingo').why, /2 para as finanças/);
+  // Sem respostas, nada disso aparece.
+  const none = ids(withAbout({}));
+  for (const id of ['s-telas', 's-calma-almoco', 's-energia', 's-saude-consulta', 's-domingo']) assert.ok(!none.includes(id), id);
+  // Notas boas também não.
+  const ok = ids(withAbout({ checks: [check(TODAY, { sono: 4, estresse: 2, energia: 4, saude: 4, financas: 4 })] }));
+  assert.ok(!ok.includes('s-telas') && !ok.includes('s-calma-almoco'));
+});
+
+test('M61: o que funciona comigo ajusta as sugestões; desejos viram metas', () => {
+  const night = suggestions(withAbout({ works: ['noite', 'pequenas'] }, { areas: ['rotina', 'bemestar'] }), TODAY);
+  const plan = night.find((s) => s.id === 's-planejar')!;
+  assert.match(plan.title, /amanhã/);
+  assert.match(plan.why, /lembrete à noite/);
+  assert.match(night.find((s) => s.id === 's-meditar')!.title, /3 min/); // metas pequenas encurtam
+  let d = withAbout({ wishes: ['Aprender violão'] });
+  const wish = suggestions(d, TODAY).find((s) => s.act.type === 'goal')!;
+  assert.equal(wish.kind, 'Meta');
+  d = acceptSuggestion(wish, TODAY)(d);
+  assert.ok(d.career.goals.some((g) => g.area === 'voce' && g.title === 'Aprender violão'));
+  assert.ok(!suggestions(d, TODAY).some((s) => s.act.type === 'goal')); // não repete
 });

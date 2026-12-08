@@ -2,7 +2,7 @@
  * Você: o perfil da pessoa e o motor de sugestões.
  * Regras fixas, sem internet e sem IA. Toda sugestão diz o porquê, citando o que a pessoa contou.
  */
-import type { AppData, CalendarEvent, DayPeriod, Goal, Habit, MoneyChallenge, Onboarding, Profile } from './types.ts';
+import type { AboutCheck, AboutMe, AboutScore, AppData, CalendarEvent, DayPeriod, Goal, Habit, MoneyChallenge, Onboarding, Profile } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
 import { suggestAttributes } from './habits.ts';
 import { BOX_COLORS, newBox } from './boxes.ts';
@@ -45,7 +45,7 @@ export function emptyProfile(state: Onboarding['state'] = 'novo'): Profile {
     quits: [], noQuit: false, limits: [], noLimit: false, notes: '',
     money: { challenge: '', saveFor: '', amount: null },
     onboarding: { state, step: 0, askHiddenUntil: null, askDismissals: 0 },
-    dismissed: [], accepted: [], updatedAt: '',
+    dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(),
   };
 }
 
@@ -94,7 +94,103 @@ export function normalizeProfile(raw: unknown, existingUser: boolean): Profile {
     dismissed: strs(raw.dismissed),
     accepted: strs(raw.accepted),
     updatedAt: str(raw.updatedAt),
+    about: normalizeAbout(raw.about),
   };
+}
+
+// ---------- M61: Conte sobre você ----------
+
+/** "Como estou agora": chave, nome, pergunta e o que significam o 1 e o 5. */
+export const ABOUT_SCORES: { key: AboutScore; label: string; question: string; low: string; high: string }[] = [
+  { key: 'sono', label: 'Sono', question: 'Como está o seu sono?', low: 'Muito ruim', high: 'Ótimo' },
+  { key: 'estresse', label: 'Estresse', question: 'Quanto estresse você anda sentindo?', low: 'Quase nada', high: 'Muito' },
+  { key: 'saude', label: 'Saúde', question: 'Como está a sua saúde?', low: 'Muito ruim', high: 'Ótima' },
+  { key: 'energia', label: 'Energia', question: 'Como está a sua energia no dia a dia?', low: 'Sem energia', high: 'Cheio(a) de energia' },
+  { key: 'financas', label: 'Finanças', question: 'Como estão as suas finanças?', low: 'Muito apertadas', high: 'Tranquilas' },
+];
+export const ENJOYS: Opt[] = [['caminhar', 'Caminhar'], ['cozinhar', 'Cozinhar'], ['musica', 'Música'], ['ler', 'Ler'], ['natureza', 'Natureza'], ['esportes', 'Esportes'], ['filmes', 'Filmes e séries'], ['jogos', 'Jogos'], ['arte', 'Arte e desenho'], ['amigos', 'Estar com amigos'], ['cafe', 'Café']];
+export const WORKS: Opt[] = [['pequenas', 'Metas pequenas'], ['noite', 'Lembrete à noite'], ['manha', 'Lembrete de manhã'], ['desafios', 'Desafios'], ['progresso', 'Ver o progresso'], ['junto', 'Fazer junto com alguém']];
+export const WISH_EX = ['Aprender violão', 'Viajar mais', 'Ler mais livros', 'Aprender inglês', 'Cozinhar melhor'];
+/** As partes do "Conte sobre você" (uma pergunta por tela): as 5 notas e depois o resto. */
+export const ABOUT_STEPS = ['sono', 'estresse', 'saude', 'energia', 'financas', 'rotina', 'gostos', 'desejos', 'funciona', 'historia'] as const;
+export type AboutStep = (typeof ABOUT_STEPS)[number];
+
+export function emptyAbout(): AboutMe {
+  return { checks: [], notes: {}, routine: { manha: '', tarde: '', noite: '' }, enjoys: [], wishes: [], works: [], story: '', updatedAt: '' };
+}
+
+const score = (x: unknown) => (typeof x === 'number' && x >= 1 && x <= 5 ? Math.round(x) : null);
+const SCORE_KEYS = ABOUT_SCORES.map((x) => x.key);
+
+export function normalizeAbout(raw: unknown): AboutMe {
+  const base = emptyAbout();
+  if (!isRec(raw)) return base;
+  const r = isRec(raw.routine) ? raw.routine : {};
+  const n = isRec(raw.notes) ? raw.notes : {};
+  const checks: AboutCheck[] = Array.isArray(raw.checks)
+    ? raw.checks
+        .filter((c): c is Rec => isRec(c) && typeof c.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.date))
+        .map((c) => {
+          const sc = isRec(c.scores) ? c.scores : {};
+          return { date: c.date as string, scores: Object.fromEntries(SCORE_KEYS.map((k) => [k, score(sc[k])])) as AboutCheck['scores'] };
+        })
+        .sort((a, b) => a.date.localeCompare(b.date))
+    : [];
+  return {
+    checks: checks.slice(-36),
+    notes: Object.fromEntries(SCORE_KEYS.filter((k) => typeof n[k] === 'string' && (n[k] as string).trim()).map((k) => [k, (n[k] as string).slice(0, 200)])),
+    routine: { manha: str(r.manha), tarde: str(r.tarde), noite: str(r.noite) },
+    enjoys: strs(raw.enjoys),
+    wishes: strs(raw.wishes),
+    works: strs(raw.works),
+    story: str(raw.story),
+    updatedAt: str(raw.updatedAt),
+  };
+}
+
+/** As notas mais recentes (cada item vem da última vez em que foi respondido). */
+export function currentScores(a: Pick<AboutMe, 'checks'>): Record<AboutScore, number | null> {
+  const out = Object.fromEntries(SCORE_KEYS.map((k) => [k, null])) as Record<AboutScore, number | null>;
+  for (const c of a.checks) for (const k of SCORE_KEYS) if (c.scores[k] !== null) out[k] = c.scores[k];
+  return out;
+}
+
+/** Nota que pede atenção (laranja no termômetro): estresse 4 ou 5; nos outros, 1 ou 2. */
+export const needsCare = (k: AboutScore, v: number | null) => v !== null && (k === 'estresse' ? v >= 4 : v <= 2);
+
+/** Grava uma nota no "Como estou" de hoje (refazer no mesmo dia substitui; outro dia começa uma nova linha no histórico). */
+export function setAboutScore(k: AboutScore, v: number | null, today: string = todayISO()) {
+  return setProfile((p) => {
+    const checks = [...p.about.checks];
+    const last = checks[checks.length - 1];
+    const row: AboutCheck = last?.date === today ? { ...last, scores: { ...last.scores } } : { date: today, scores: Object.fromEntries(SCORE_KEYS.map((x) => [x, null])) as AboutCheck['scores'] };
+    row.scores[k] = v === null ? null : score(v);
+    if (last?.date === today) checks[checks.length - 1] = row;
+    else checks.push(row);
+    return { ...p, about: { ...p.about, checks: checks.slice(-36), updatedAt: new Date().toISOString() } };
+  });
+}
+
+/** Altera o "Conte sobre você". */
+export function setAbout(fn: (a: AboutMe) => AboutMe) {
+  return setProfile((p) => ({ ...p, about: { ...fn(p.about), updatedAt: new Date().toISOString() } }));
+}
+
+/** Quantas das 6 partes já têm resposta: como estou, rotina, gostos, desejos, o que funciona e história. */
+export function aboutParts(a: AboutMe): { done: number; total: number } {
+  const sc = currentScores(a);
+  const parts = [
+    SCORE_KEYS.some((k) => sc[k] !== null),
+    !!(a.routine.manha.trim() || a.routine.tarde.trim() || a.routine.noite.trim()),
+    a.enjoys.length > 0, a.wishes.length > 0, a.works.length > 0, !!a.story.trim(),
+  ];
+  return { done: parts.filter(Boolean).length, total: parts.length };
+}
+
+/** Sono médio da Saúde (minutos por noite) virando nota de 1 a 5: 7h30 ou mais = 5 · 7h = 4 · 6h = 3 · 5h = 2 · menos = 1. */
+export function sleepScore(minutes: number | null): number | null {
+  if (minutes === null || !(minutes > 0)) return null;
+  return minutes >= 450 ? 5 : minutes >= 420 ? 4 : minutes >= 360 ? 3 : minutes >= 300 ? 2 : 1;
 }
 
 /** E5: metas do Você (moram em Objetivos, área Você). */
@@ -147,7 +243,7 @@ export function parseMoneyText(t: string): number {
 
 // ---------- Sugestões ----------
 
-export type SuggestionKind = 'Hábito' | 'Prática' | 'Ritual' | 'Troca' | 'Abandonar' | 'Agenda' | 'Caixinha' | 'Dica';
+export type SuggestionKind = 'Hábito' | 'Prática' | 'Ritual' | 'Troca' | 'Abandonar' | 'Agenda' | 'Caixinha' | 'Meta' | 'Dica';
 
 export interface HabitSpec {
   name: string;
@@ -167,10 +263,13 @@ export interface Suggestion {
   title: string;
   /** Texto com **destaques** (o que a pessoa contou). */
   why: string;
+  /** M61: a parte do "Conte sobre você" que gerou (ou mudou) esta sugestão, para mostrar o efeito na pergunta. */
+  from?: AboutStep;
   act:
     | { type: 'habit'; habit: HabitSpec }
     | { type: 'events'; events: { title: string; date: string; time: string }[] }
     | { type: 'box'; box: { name: string; target: number | null; planAmount: number } }
+    | { type: 'goal'; goal: { title: string } }
     | { type: 'none' };
 }
 
@@ -214,7 +313,15 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   const add = (s: Suggestion) => out.push(s);
   const has = (list: 'day' | 'limits' | 'quits' | 'likes', k: string) => p[list].includes(k);
   const area = (a: string) => p.areas.includes(a);
-  const short = p.free <= 10 || has('limits', 'tempo');
+  // M61: o "Conte sobre você" entra nas regras.
+  const ab = p.about;
+  const sc = currentScores(ab);
+  const enjoys = (k: string) => ab.enjoys.includes(k);
+  const works = (k: string) => ab.works.includes(k);
+  const nightText = plain(ab.routine.noite);
+  const screensAtNight = /celular|serie|tv|tela|insta|rede/.test(nightText);
+  const small = works('pequenas');
+  const short = p.free <= 10 || has('limits', 'tempo') || small;
   const habit = (name: string, days: number[], time: string, extra: Partial<HabitSpec> = {}): Suggestion['act'] => ({
     type: 'habit',
     habit: { name, kind: 'construir', days, time, period: time ? periodOf(time) : 'livre', link: '', ...extra },
@@ -226,7 +333,27 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   if (has('day', 'sentado')) add({ id: 's-ombros', kind: 'Prática', area: 'corpo', icon: 'dumbbell', title: 'Alongar pescoço e ombros às 15h', why: 'Você contou que **trabalha sentado(a)**. 5 minutos à tarde aliviam o pescoço e as costas.', act: habit('Alongar pescoço e ombros', WEEKDAYS_ONLY, '15:00', { link: 'alongamento:ombros' }) });
   if (has('limits', 'costas')) add({ id: 's-lombar', kind: 'Prática', area: 'corpo', icon: 'dumbbell', title: 'Alongamento da lombar 3× por semana', why: 'Você marcou **dor nas costas**. A sequência "Lombar" tem 6 minutos e é leve.', act: habit('Alongamento da lombar', MWF, '', { link: 'alongamento:lombar' }) });
   if (has('limits', 'ansiedade')) add({ id: 's-478', kind: 'Prática', area: 'bemestar', icon: 'heart', title: `Respiração 4-7-8 às ${shiftTime(p.sleep, -20)}`, why: `Você marcou **ansiedade** e dorme por volta das ${p.sleep}. Dois minutos de respiração antes de deitar ajudam a desacelerar.`, act: habit('Respiração 4-7-8', ALL, shiftTime(p.sleep, -20), { link: 'respiracao:478' }) });
-  if (has('limits', 'sono')) add({ id: 's-telas', kind: 'Ritual', area: 'bemestar', icon: 'phone', title: `Desligar as telas às ${shiftTime(p.sleep, -30)}`, why: 'Você marcou **sono ruim**. Meia hora sem tela antes de dormir é o ajuste mais simples.', act: habit('Desligar as telas', ALL, shiftTime(p.sleep, -30), { kind: 'ritual' }) });
+  const badSleep = sc.sono !== null && sc.sono <= 2;
+  if (has('limits', 'sono') || badSleep)
+    add({
+      id: 's-telas', kind: 'Ritual', area: 'bemestar', icon: 'phone', title: `Desligar as telas às ${shiftTime(p.sleep, -30)}`, from: badSleep ? 'sono' : undefined,
+      why: `${badSleep ? `Você deu **${sc.sono} para o sono**` : 'Você marcou **sono ruim**'}${screensAtNight ? ' e contou que fica **nas telas à noite**' : ''}. Meia hora sem tela antes de dormir é o ajuste mais simples.`,
+      act: habit('Desligar as telas', ALL, shiftTime(p.sleep, -30), { kind: 'ritual' }),
+    });
+  if (sc.estresse !== null && sc.estresse >= 4)
+    add({
+      id: 's-calma-almoco', kind: 'Prática', area: 'bemestar', icon: 'heart', title: enjoys('caminhar') ? 'Respirar 2 min e caminhar um pouco no almoço' : 'Respiração de 2 min no almoço', from: 'estresse',
+      why: `Estresse **${sc.estresse} de 5**. Uma pausa curta no meio do dia baixa a tensão.${enjoys('caminhar') ? ' Você gosta de **caminhar**: dá para juntar.' : ''}`,
+      act: habit('Respirar 2 min no almoço', WEEKDAYS_ONLY, '12:30', { link: 'respiracao' }),
+    });
+  if (sc.energia !== null && sc.energia <= 2)
+    add({
+      id: 's-energia', kind: 'Hábito', area: 'corpo', icon: 'sun', title: `Caminhar ${small ? 5 : 10} min de manhã`, from: 'energia',
+      why: `Você deu **${sc.energia} para a energia**. Luz do dia e um pouco de movimento cedo ajudam o corpo a acordar.${enjoys('natureza') || enjoys('caminhar') ? ` E você gosta de **${enjoys('caminhar') ? 'caminhar' : 'natureza'}**.` : ''}`,
+      act: habit(`Caminhar ${small ? 5 : 10} min de manhã`, ALL, shiftTime(p.wake, 30), { link: 'caminhada' }),
+    });
+  if (sc.saude !== null && sc.saude <= 2)
+    add({ id: 's-saude-consulta', kind: 'Dica', area: 'corpo', icon: 'stethoscope', title: 'Marcar uma consulta de rotina', from: 'saude', why: `Você deu **${sc.saude} para a saúde**. Um check-up tira dúvidas; em Saúde › Consultas dá para guardar a consulta e os exames.`, act: { type: 'none' } });
   if (area('corpo')) {
     if (has('limits', 'joelho')) add({ id: 's-bike', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: 'Bike ou natação 3× por semana', why: 'Você quer cuidar do **corpo** e tem **dor no joelho**. Bike e natação poupam a articulação.', act: habit('Bike ou natação', MWF, '', { link: 'caminhada' }) });
     else if (has('limits', 'semacademia') || has('likes', 'casa')) add({ id: 's-casa', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: `Treino em casa 3× por semana (${short ? 10 : 20} min)`, why: `Você quer cuidar do **corpo** e ${has('limits', 'semacademia') ? 'não tem **academia perto**' : 'prefere **ficar em casa**'}. Não precisa de equipamento.`, act: habit('Treino em casa', MWF, '', { link: 'treino:casa' }) });
@@ -241,10 +368,22 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   if (area('bemestar') && !hasMeditation) add({ id: 's-meditar', kind: 'Prática', area: 'bemestar', icon: 'heart', title: `Meditar ${short ? 3 : 5} min ao acordar`, why: 'Você quer mais **calma**. Poucos minutos todo dia valem mais do que muito de vez em quando.', act: habit(`Meditar ${short ? 3 : 5} min`, ALL, p.wake, { kind: 'construir', link: 'meditacao' }) });
   if (area('bemestar')) add({ id: 's-gratidao', kind: 'Prática', area: 'bemestar', icon: 'journal', title: 'Três coisas boas do dia, à noite', why: 'Você quer mais **bem-estar**. Escrever 3 coisas boas leva 2 minutos e vai direto para o Diário.', act: habit('Três coisas boas', ALL, shiftTime(p.sleep, -60), { link: 'gratidao' }) });
   if (area('mente')) add({ id: 's-ler', kind: 'Hábito', area: 'mente', icon: 'book', title: 'Ler 10 min antes de dormir', why: 'Você quer cuidar da **mente**. Dez páginas por noite dão uns 12 livros por ano.', act: habit('Ler 10 min', ALL, shiftTime(p.sleep, -40)) });
-  if (area('rotina')) add({ id: 's-planejar', kind: 'Ritual', area: 'rotina', icon: 'tasks', title: `Planejar o dia em 5 min às ${shiftTime(p.wake, 15)}`, why: 'Você quer mais **organização**. Escolher as 3 tarefas do dia logo cedo evita o "não sei por onde começar".', act: habit('Planejar o dia', WEEKDAYS_ONLY, shiftTime(p.wake, 15)) });
+  if (area('rotina')) {
+    const night = works('noite') && !works('manha');
+    const at = night ? shiftTime(p.sleep, -90) : shiftTime(p.wake, 15);
+    add(night
+      ? { id: 's-planejar', kind: 'Ritual', area: 'rotina', icon: 'tasks', title: `Planejar o amanhã em 5 min às ${at}`, from: 'funciona', why: 'Você quer mais **organização** e contou que **lembrete à noite** funciona com você. Deixar as 3 tarefas de amanhã escolhidas tira o peso da manhã.', act: habit('Planejar o dia', [0, 1, 2, 3, 4], at) }
+      : { id: 's-planejar', kind: 'Ritual', area: 'rotina', icon: 'tasks', title: `Planejar o dia em 5 min às ${at}`, why: 'Você quer mais **organização**. Escolher as 3 tarefas do dia logo cedo evita o "não sei por onde começar".', act: habit('Planejar o dia', WEEKDAYS_ONLY, at) });
+  }
   // Dinheiro
   const tight = area('dinheiro') && has('limits', 'orcamento');
-  if (tight || p.money.challenge === 'gasto') add({ id: 's-domingo', kind: 'Ritual', area: 'dinheiro', icon: 'wallet', title: 'Revisar os gastos todo domingo (10 min)', why: p.money.challenge === 'gasto' ? 'Você contou que **gasta mais do que devia**. Olhar os gastos uma vez por semana ajuda a frear antes do fim do mês.' : 'Você marcou **orçamento apertado**. Olhar os gastos uma vez por semana evita surpresas no fim do mês.', act: habit('Revisar os gastos da semana', [0], '18:00') });
+  const lowMoney = sc.financas !== null && sc.financas <= 2;
+  if (tight || p.money.challenge === 'gasto' || lowMoney)
+    add({
+      id: 's-domingo', kind: 'Ritual', area: 'dinheiro', icon: 'wallet', title: 'Revisar os gastos todo domingo (10 min)', from: lowMoney ? 'financas' : undefined,
+      why: p.money.challenge === 'gasto' ? 'Você contou que **gasta mais do que devia**. Olhar os gastos uma vez por semana ajuda a frear antes do fim do mês.' : tight ? 'Você marcou **orçamento apertado**. Olhar os gastos uma vez por semana evita surpresas no fim do mês.' : `Você deu **${sc.financas} para as finanças**. Olhar os gastos uma vez por semana é o primeiro passo para respirar no fim do mês.`,
+      act: habit('Revisar os gastos da semana', [0], '18:00'),
+    });
   if (p.money.challenge === 'atraso') add({ id: 's-contas', kind: 'Agenda', area: 'dinheiro', icon: 'calendar', title: 'Conferir as contas do mês no dia 1º', why: 'Você contou que **contas atrasam**. Ver de uma vez o que vence no mês evita juros e multa. Cadastre as contas fixas em Finanças para o app avisar antes.', act: { type: 'events', events: [{ title: 'Conferir as contas que vencem no mês', date: nextFirstOfMonth(today), time: '09:00' }] } });
   if (p.money.challenge === 'naosei') add({ id: 's-anotar', kind: 'Hábito', area: 'dinheiro', icon: 'coins', title: 'Anotar os gastos do dia, por 2 semanas', why: 'Você contou que **não sabe quanto entra e sai**. Duas semanas anotando em Finanças já mostram para onde o dinheiro vai.', act: habit('Anotar os gastos do dia', ALL, shiftTime(p.sleep, -90)) });
   // Caixinhas: metas de dinheiro e "quero juntar para…"
@@ -274,9 +413,17 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   };
   for (const q of p.quits) for (const s of QUIT[q] ?? []) add(s);
   if (short) add({ id: 's-tempo', kind: 'Dica', area: 'rotina', icon: 'info', title: 'Comece por um hábito só', why: 'Você tem **pouco tempo**. Um hábito firme vale mais do que cinco pela metade. As sugestões já estão mais curtas.', act: { type: 'none' } });
+  // M61: desejos viram metas em Objetivos; o que funciona e os gostos ajustam as dicas.
+  const goalTitles = new Set(d.career.goals.map((g) => plain(g.title)));
+  ab.wishes.forEach((w) => {
+    const t = w.trim();
+    if (t && !goalTitles.has(plain(t))) add({ id: `s-desejo-${plain(t).replace(/[^a-z0-9]+/g, '-')}`, kind: 'Meta', area: 'desejos', icon: 'target', title: `Transformar "${t}" em meta`, from: 'desejos', why: `Você quer trazer **${t.toLowerCase()}** para a sua vida. Como meta em Objetivos, dá para dividir em passos pequenos.`, act: { type: 'goal', goal: { title: t } } });
+  });
+  if (works('desafios')) add({ id: 's-desafio', kind: 'Dica', area: 'rotina', icon: 'flame', title: 'Um desafio de 7 dias', from: 'funciona', why: 'Você contou que **desafios** funcionam com você. Escolha um hábito do Núcleo e tente 7 dias seguidos: a sequência aparece no próprio hábito.', act: { type: 'none' } });
+  if (area('mente') && enjoys('musica') && !d.habits.some((h) => plain(h.name).includes('musica'))) add({ id: 's-musica', kind: 'Hábito', area: 'mente', icon: 'spark', title: '15 min de música sem fazer outra coisa', from: 'gostos', why: 'Você gosta de **música** e quer cuidar da **mente**. Ouvir com atenção, sem tela, descansa a cabeça.', act: habit('Ouvir música com atenção', [0, 6], '') });
   if (has('day', 'cuido')) add({ id: 's-cuido', kind: 'Hábito', area: 'bemestar', icon: 'heart', title: 'Guardar 15 min só seus por dia', why: 'Você **cuida de alguém**. Quem cuida também precisa de um tempo que seja só seu.', act: habit('15 min só para mim', ALL, '') });
 
-  const order = [...p.areas, 'corpo', 'bemestar', 'mente', 'rotina', 'dinheiro', 'largar'];
+  const order = [...p.areas, 'corpo', 'bemestar', 'mente', 'rotina', 'dinheiro', 'largar', 'desejos'];
   const names = new Set(d.habits.map((h) => plain(h.name)));
   const links = new Set(d.habits.map((h) => h.link).filter(Boolean));
   const seen = new Set<string>();
@@ -312,6 +459,10 @@ export function acceptSuggestion(s: Suggestion, today: string = todayISO()) {
     if (s.act.type === 'box') {
       const b = s.act.box;
       next = { ...next, boxes: [...next.boxes, newBox({ name: b.name, target: b.target, color: BOX_COLORS[d.boxes.length % BOX_COLORS.length], plan: { amount: b.planAmount, every: 'semana', startDate: today } })] };
+    }
+    if (s.act.type === 'goal') {
+      const g = { id: uid(), area: 'voce' as const, title: s.act.goal.title, note: 'Veio do Conte sobre você', deadline: null, steps: [], doneAt: null, createdAt: new Date().toISOString() };
+      next = { ...next, career: { ...next.career, goals: [...next.career.goals, g] } };
     }
     if (s.act.type === 'events') {
       const evs: CalendarEvent[] = s.act.events.map((e) => ({ id: uid(), title: e.title, date: e.date, time: e.time, location: '', description: 'Sugerido em Você.' }));

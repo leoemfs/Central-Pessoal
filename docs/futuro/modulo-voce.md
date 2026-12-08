@@ -128,7 +128,8 @@ interface Goal { id: string; text: string; when: string; doneAt: string | null; 
 - O motor é uma função pura `suggestions(profile, data)`, testada como o resto da lógica.
 - Hábitos criados por sugestão guardam `link` (ex.: `alongamento:lombar`), usado pelo Núcleo para marcar o hábito sozinho quando a prática termina (ver `nucleo-mente-corpo.md`).
 
-## Conte sobre você (M61, ideia de 08/12)
+## Conte sobre você (M61, feito na v0.195.0)
+> **Como ficou:** tela `#/voce/conte` (partes em cartões) e perguntas em tela cheia (`src/modules/VoceConte.tsx`). Dados em `profile.about` (`checks` com uma linha por dia, `notes`, `routine`, `enjoys`, `wishes`, `works`, `story`), com padrão em `normalizeAbout`. No estresse, 5 = muito (laranja a partir de 4); nos outros, laranja em 1 e 2. Sono da Saúde: média das noites de 2 semanas vira nota (7h30+ = 5, 7h = 4, 6h = 3, 5h = 2). Regras novas: sono ≤ 2 → Desligar as telas (cita as telas à noite se a rotina disser); estresse ≥ 4 → Respiração de 2 min no almoço (com caminhada, se gosta de caminhar); energia ≤ 2 → Caminhar de manhã; saúde ≤ 2 → dica de consulta; finanças ≤ 2 → Revisar os gastos no domingo; desejo → "Transformar em meta" (cria em Objetivos › Você); lembrete à noite → Planejar o amanhã à noite; metas pequenas → sugestões mais curtas; desafios → dica de 7 dias; música + mente → música com atenção.
 Parte **adicional** do Você, como uma biografia e um manual do usuário para o app aprender sobre a pessoa. A entrevista continua igual. Prévia: https://claude.ai/artifact/GvxKLpcTMwUbFBsmdoh9Th
 - **Como estou agora:** sono, estresse, saúde, energia e finanças, de 1 a 5, com nota opcional. Refazer todo mês guarda o histórico e mostra a evolução. O sono pode vir pronto da Saúde.
 - **Minha rotina hoje:** manhã, tarde e noite, em texto curto.
@@ -150,7 +151,8 @@ Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
 Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
 Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
 
-## Atalhos na barra: Seu personagem · Você · Sua história (M63, ideia de 08/12)
+## Atalhos na barra: Seu personagem · Você · Sua história (M63; parte 1 feita na v0.195.0)
+> **Parte 1 (v0.195.0):** barra `voce` em `src/moduleBar.ts` (telas `personagem` e `historia`, `src/modules/VocePersonagem.tsx`); casa com Cliques rápidos no lugar dos cartões grandes. Ativar a Jornada pelo convite tira a Jornada dos guardados e, se já desbloqueada, liga o Modo Jornada; senão abre a contagem de dias. **Sua história** mostra "Em breve" com o que vai aparecer. **Parte 2:** a ficha técnica abaixo.
 Troca a ideia de duas abas: o Você ainda não tem atalhos de módulo, então usa a barra de baixo (`barItems` em `src/moduleBar.ts`).
 - **Você (casa, no meio):** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque), Conte sobre você (M61) e "Para você".
 - **Seu personagem (esquerda):** o seu eu virtual da Jornada, evoluindo com o seu uso. Com a Jornada desligada, uma tela-convite que mostra o modo Jornada e deixa a pessoa curiosa, com "Ativar a Jornada".

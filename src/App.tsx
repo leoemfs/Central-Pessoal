@@ -24,6 +24,7 @@ import { Ajustes } from './modules/Ajustes';
 import { Revisao } from './modules/Revisao';
 import { Jornada } from './modules/Jornada';
 import { Voce } from './modules/Voce';
+import { VoceHistoria, VocePersonagem } from './modules/VocePersonagem';
 import { BarTutorial, SetupHost } from './modules/Montagem';
 import { isHidden, moduleOf } from './setup';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
@@ -83,6 +84,9 @@ export const SECTIONS: Section[] = [
   { path: 'revisao', label: 'Revisão semanal', icon: 'calendarCheck', view: Revisao },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
   { path: 'voce', label: 'Você', icon: 'user', view: Voce },
+  // M63: atalhos do Você na barra (Seu personagem · Você · Sua história).
+  { path: 'personagem', label: 'Seu personagem', icon: 'sword', view: VocePersonagem },
+  { path: 'historia', label: 'Sua história', icon: 'book', view: VoceHistoria },
   { path: 'controle', label: 'Controle', icon: 'gauge', view: Controle },
   { path: 'contas', label: 'Contas', icon: 'bank', view: Contas, fab: 'contas/menu' },
   { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
