@@ -38,7 +38,9 @@ test('cada tela cai na barra do seu módulo', () => {
   assert.equal(barFor('arquivo')?.id, 'arquivo');
   assert.equal(barFor('ideias')?.id, 'arquivo');
   assert.equal(barFor('notasarq')?.id, 'arquivo');
-  assert.equal(barFor('voce'), null);
+  // M63: o Você ganhou barra própria (Seu personagem · Você · Sua história).
+  assert.equal(barFor('voce')?.id, 'voce');
+  assert.deepEqual(barFor('historia')!.items.map((i) => i.id), ['personagem', 'voce', 'historia']);
   // Nenhuma tela em dois módulos, e cada barra tem 3 itens com a casa no centro.
   const all = MODULE_BARS.flatMap((b) => b.sections);
   assert.equal(new Set(all).size, all.length);

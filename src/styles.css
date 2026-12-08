@@ -16414,3 +16414,182 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
 .nap-line {
   color: var(--orange-text, var(--orange));
 }
+
+/* ---------- M63 + M61: Você (cliques rápidos, Conte sobre você, Seu personagem) ---------- */
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.quick-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  min-width: 0;
+}
+.quick-tile em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.quick-tile span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.about-meters {
+  display: grid;
+  gap: 6px;
+}
+.about-meter {
+  display: grid;
+  grid-template-columns: 72px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.about-meter b {
+  text-align: right;
+  font-weight: 500;
+  color: var(--muted);
+}
+.about-scale {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.about-scale button {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.about-scale button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #03140a;
+  font-weight: 700;
+}
+.about-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.about-health {
+  margin-bottom: 12px;
+}
+.about-health .btn {
+  margin-top: 8px;
+}
+.about-effect {
+  margin: 20px 0 8px;
+}
+.about-lines {
+  display: grid;
+  gap: 4px;
+}
+.about-line {
+  display: flex;
+  gap: 10px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  color: inherit;
+}
+.about-line em {
+  font-style: normal;
+  color: var(--muted);
+  width: 64px;
+  flex: none;
+}
+.about-line b.warn {
+  color: var(--orange-text);
+}
+button.about-part {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.about-story {
+  margin: 0;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.persona-hero,
+.persona-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.persona-img {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+.persona-name {
+  font-size: 18px;
+}
+.persona-xp {
+  width: 100%;
+}
+.persona-invite h2 {
+  margin: 6px 0 0;
+}
+.persona-invite p {
+  margin: 0;
+}
+.persona-off {
+  filter: grayscale(1) brightness(0.5);
+}
+.persona-feats {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--muted);
+}
+.persona-feats li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.persona-feats b {
+  color: var(--text);
+}
+a.quick-tile {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}

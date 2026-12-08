@@ -147,6 +147,17 @@ export const MODULE_BARS: ModuleBar[] = [
     ],
     extra: { id: 'consultas', label: 'Consultas', icon: 'stethoscope', to: 'saude/consultas' },
   },
+  {
+    // M63: Seu personagem · Você · Sua história (o Você segue fora da lista de módulos, E52).
+    id: 'voce',
+    name: 'Você',
+    sections: ['voce', 'personagem', 'historia'],
+    items: [
+      { id: 'personagem', label: 'Personagem', icon: 'sword', to: 'personagem', section: 'personagem' },
+      { id: 'voce', label: 'Você', icon: 'user', to: 'voce', section: 'voce' },
+      { id: 'historia', label: 'História', icon: 'book', to: 'historia', section: 'historia' },
+    ],
+  },
 ];
 
 /** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */
