@@ -634,7 +634,7 @@ export interface AboutMe {
 
 // ---------- Práticas do Núcleo (Mente e Corpo) ----------
 
-export type PracticeType = 'meditacao' | 'respiracao' | 'alongamento' | 'treino' | 'caminhada';
+export type PracticeType = 'meditacao' | 'respiracao' | 'alongamento' | 'treino' | 'caminhada' | 'yoga';
 
 export interface PracticeSession {
   id: string;

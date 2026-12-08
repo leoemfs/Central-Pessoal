@@ -16669,3 +16669,104 @@ a.quick-tile {
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+/* M57: Yoga no Núcleo › Corpo */
+.yoga-first {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0 8px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 18px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.yoga-first-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.yoga-first-text strong {
+  font-size: 1.15rem;
+}
+.yoga-first-fig {
+  width: 110px;
+  flex: none;
+}
+.yoga-mini {
+  width: 56px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--raised);
+}
+.yoga-sub {
+  margin: 16px 0 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.yoga-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.yoga-pose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.yoga-steps {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.yoga-steps li span:first-child {
+  margin-right: 8px;
+}
+.yoga-steps li {
+  display: list-item;
+}
+.yoga-steps li .tabular {
+  float: right;
+}
+.yoga-how {
+  margin: 12px 0;
+  display: grid;
+  gap: 2px;
+}
+.yoga-how dt {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.yoga-how dd {
+  margin: 0;
+}
+.yoga-tip {
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
