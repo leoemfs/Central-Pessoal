@@ -32,6 +32,17 @@ export function AjudaPage() {
           Ver o tutorial da barra
         </button>
       </section>
+      <section className="card">
+        <div className="card-head">
+          <h2>Onde você parou</h2>
+        </div>
+        <p className="muted small" style={{ margin: 0 }}>
+          Cada módulo lembra a última tela: tocar nele (na barra, no menu ou no Início) abre onde você parou. A seta ‹ e a casa do módulo levam à casa dele. No lápis do menu, toque num módulo e depois num espaço da barra para trocar um favorito; o que sai da barra entra no começo do menu.
+        </p>
+        <p className="muted small" style={{ marginBottom: 0 }}>
+          <strong>Multijanelas</strong> (Configurações › Barras e navegação, desligado de início): com o menu aberto, suba de novo para ver as telas recentes, uma por módulo. Abaixe devagar para voltar ao menu, ou forte para fechar tudo.
+        </p>
+      </section>
       {/* Mesmo formato da lista das Configurações: linhas com divisor (pedido de 20/11). */}
       <h2 className="section-title">Guia de cada módulo</h2>
       <div className="set-group">

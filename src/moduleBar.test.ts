@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeIndex, barItems, placeFavorite, barFor, crumb, DEFAULT_FAVORITES, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
+import { activeIndex, barItems, menuModules, placeFavorite, swapIntoBar, barFor, crumb, DEFAULT_FAVORITES, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
 
 test('favoritos: sempre 3, válidos e sem repetir (quem tinha 4 fica com os 3 primeiros)', () => {
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
@@ -94,4 +94,15 @@ test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
   assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Progresso');
   assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
   assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));
+});
+
+test('E65: favoritos fora do Menu; o que sai da barra entra no começo do Menu', () => {
+  const mods = ['financas', 'diario', 'agenda', 'listas', 'nucleo'].map((id) => ({ id }));
+  assert.deepEqual(menuModules(mods, ['financas', 'diario', 'agenda']).map((m) => m.id), ['listas', 'nucleo']);
+  const r = swapIntoBar(['financas', 'diario', 'agenda'], 1, 'nucleo', ['listas', 'nucleo', 'diario']);
+  assert.deepEqual(r.favorites, ['financas', 'nucleo', 'agenda']);
+  assert.deepEqual(r.order, ['diario', 'listas', 'nucleo']);
+  // Troca de lugar dentro da barra: ninguém sai, o Menu fica igual.
+  const s = swapIntoBar(['financas', 'diario', 'agenda'], 0, 'agenda', ['listas']);
+  assert.deepEqual(s.order, ['listas']);
 });

@@ -2,7 +2,7 @@ import { SECTIONS } from '../App';
 import { useStore } from '../store';
 import type { AppData } from '../types';
 import { useState } from 'react';
-import { FAVORITABLE, favoriteItems, placeFavorite } from '../moduleBar';
+import { FAVORITABLE, favoriteItems, menuModules, swapIntoBar } from '../moduleBar';
 import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { hiddenFrom, isHidden, moduleOf, toggleModule, visibleFrom } from '../setup';
 import { NAV_GROUPS } from '../nav';
@@ -57,7 +57,7 @@ const KEY_MODULES = 'mais';
 const KEY_SHORTCUTS = 'mais-atalhos';
 
 /** Uma entrada do Mais: cartão (lista) ou ícone (grade). No lápis vira bloco parado com setas. */
-function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boolean; editing: boolean; first: boolean; last: boolean; onMove: (dir: -1 | 1) => void }) {
+function Entry({ it, grid, editing, first, last, onMove, onPick, picked, nav }: { it: Item; grid: boolean; editing: boolean; first: boolean; last: boolean; onMove: (dir: -1 | 1) => void; onPick?: () => void; picked?: boolean; nav?: 'switch' }) {
   const icon = (
     <span className={grid ? 'mg-icon' : 'tile-icon ic-sz'} data-mod={it.id}>
       <Icon name={it.icon} size={grid ? 24 : undefined} />
@@ -82,8 +82,14 @@ function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boo
   if (editing) {
     const [back, fwd] = grid ? (['left', 'right'] as const) : (['up', 'down'] as const);
     return (
-      <div className={`${cls} editing`}>
-        {body}
+      <div className={`${cls} editing${picked ? ' picked' : ''}`}>
+        {onPick ? (
+          <button type="button" className="mg-pick" aria-pressed={!!picked} aria-label={`Pôr ${it.label} na barra`} onClick={onPick}>
+            {body}
+          </button>
+        ) : (
+          body
+        )}
         <span className="mais-move">
           <button type="button" aria-label={`Mover ${it.label} para ${grid ? 'a esquerda' : 'cima'}`} disabled={first} onClick={() => onMove(-1)}>
             <Icon name={back} size={18} />
@@ -97,7 +103,7 @@ function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boo
   }
   const chevron = grid ? null : <Icon name="right" size={18} />;
   return it.href ? (
-    <a className={cls} href={it.href} aria-label={grid && it.badge ? `${it.label}: ${it.hint}` : undefined}>
+    <a className={cls} href={it.href} data-nav={nav} aria-label={grid && it.badge ? `${it.label}: ${it.hint}` : undefined}>
       {body}
       {chevron}
     </a>
@@ -112,10 +118,14 @@ function Entry({ it, grid, editing, first, last, onMove }: { it: Item; grid: boo
 /** Módulos e atalhos da gaveta (menu), na ordem escolhida no lápis. E2: a tela Mais saiu; tudo mora aqui. */
 function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null) {
   const kept = LINKS.filter((l) => isHidden(data, l.path));
-  const modules: Item[] = LINKS.filter((l) => l.path !== 'ajustes' && l.path !== 'voce' && !isHidden(data, l.path)).map((l) => {
-    const s = SECTIONS.find((x) => x.path === l.path)!;
-    return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}` };
-  });
+  // E65: os 3 favoritos ficam só na barra de baixo.
+  const modules: Item[] = menuModules(
+    LINKS.filter((l) => l.path !== 'ajustes' && l.path !== 'voce' && !isHidden(data, l.path)).map((l) => {
+      const s = SECTIONS.find((x) => x.path === l.path)!;
+      return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}` };
+    }),
+    data.settings.favorites,
+  );
   const shortcuts: Item[] = [
     { id: 'ajustes', label: 'Configurações', short: 'Ajustes', icon: 'settings', hint: 'Aparência, módulos, barras, conta Google, backup e dados', href: '#/ajustes' },
     { id: 'barra', label: 'Como usar o app', short: 'Como usar', icon: 'info', hint: 'Tutorial da barra e um guia rápido de cada módulo', href: '#/ajuda' },
@@ -146,21 +156,74 @@ function menuGroups(data: AppData): { title: string; items: { to?: string; label
   })).filter((g) => g.items.some((it) => it.to));
 }
 
-/** E21.2 + E25: o menu inteiro na gaveta que sobe ao puxar a barra (Misto, Grade ou Lista; lápis muda a ordem). */
+/**
+ * E65: troca um favorito da barra; o módulo que sai entra no começo do Menu.
+ * Módulo Guardado escolhido para a barra volta à vista.
+ */
+export function swapFavorite(data: AppData, update: (fn: (d: AppData) => AppData) => void, slot: number, id: string) {
+  const r = swapIntoBar(data.settings.favorites, slot, id, data.settings.cards[KEY_MODULES]?.order ?? []);
+  if (!r.replaced) return null;
+  const kept = isHidden(data, id);
+  update((d) => {
+    const hidden = kept ? hiddenFrom(toggleModule(visibleFrom(d.settings.hiddenModules), id)) : d.settings.hiddenModules;
+    const layout = { order: r.order, hidden: d.settings.cards[KEY_MODULES]?.hidden ?? [] };
+    return { ...d, settings: { ...d.settings, favorites: r.favorites, hiddenModules: hidden, cards: { ...d.settings.cards, [KEY_MODULES]: layout }, ...(kept && id === 'jornada' ? { journeyWanted: true } : {}) } };
+  });
+  return { ...r, kept };
+}
+
+/** E21.2 + E25 + E66: o menu inteiro na gaveta que sobe ao puxar a barra (no celular, sempre em grade; lápis muda a ordem e os favoritos). */
 export function MaisPanel({ editing = false }: { editing?: boolean }) {
   const { data, update } = useStore();
-  const view = data.settings.drawerView;
+  const view = 'grade' as 'misto' | 'grade' | 'lista'; // E66: a escolha Misto · Grade · Lista saiu do celular
+  const [pick, setPick] = useState<string | null>(null);
   const cloud = useCloud();
   const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista', cloud);
   const layouts = data.settings.cards;
   const move = (key: string, all: Item[], id: string, dir: -1 | 1) =>
     update((d) => ({ ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [key]: moveCard(all, layouts[key], id, dir) } } }));
   const grid = view !== 'lista';
+  const isMods = (key: string) => key === KEY_MODULES;
   const row = (items: Item[], all: Item[], key: string) =>
-    items.map((it, i) => <Entry key={it.id} it={it} grid={grid} editing={editing} first={i === 0} last={i === items.length - 1} onMove={(dir) => move(key, all, it.id, dir)} />);
+    items.map((it, i) => (
+      <Entry
+        key={it.id}
+        it={it}
+        grid={grid}
+        editing={editing}
+        first={i === 0}
+        last={i === items.length - 1}
+        onMove={(dir) => move(key, all, it.id, dir)}
+        onPick={isMods(key) ? () => setPick((p) => (p === it.id ? null : it.id)) : undefined}
+        picked={isMods(key) && pick === it.id}
+        nav={isMods(key) ? 'switch' : undefined}
+      />
+    ));
+  const name = (id: string) => FAVORITABLE.find((f) => f.id === id)?.label ?? id;
+  function toSlot(slot: number) {
+    if (!pick) return;
+    const r = swapFavorite(data, update, slot, pick);
+    setPick(null);
+    if (r?.replaced) notify(`${name(pick)} na barra`, `${name(r.replaced)} voltou para o Menu.`);
+  }
+  const favs = favoriteItems(data.settings.favorites);
   return (
     <>
-      {editing && <p className="muted small mais-edit-hint">Use as setas para mudar a ordem dos módulos e dos atalhos. Toque no lápis de novo para terminar.</p>}
+      {editing && (
+        <>
+          <p className="muted small mais-edit-hint">{pick ? 'Agora toque no espaço da barra que vai trocar.' : 'Toque num módulo para pôr na barra, ou use as setas para mudar a ordem. Toque no lápis de novo para terminar.'}</p>
+          <div className="mg-slots" role="group" aria-label="Espaços da barra de baixo">
+            {favs.map((f, i) => (
+              <button key={f.id} type="button" className={`mg-slot${pick ? ' armed' : ''}`} disabled={!pick || FAVORITABLE.every((x) => x.id !== pick)} aria-label={`Espaço ${i + 1}: ${f.label}`} onClick={() => toSlot(i)}>
+                <span className="mg-icon" data-mod={f.id}>
+                  <Icon name={f.icon as IconName} size={20} />
+                </span>
+                <span className="mg-name">{f.label}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <div className={grid ? 'mg-grid' : 'tile-grid'}>{row(mods, modules, KEY_MODULES)}</div>
       <h2 className="section-title">Atalhos</h2>
       <div className={grid ? 'mg-grid small' : 'tile-grid'}>{row(tools, shortcuts, KEY_SHORTCUTS)}</div>
@@ -295,15 +358,12 @@ export function BarModules() {
   const name = (x: string | null) => FAVORITABLE.find((f) => f.id === x)?.label ?? '';
   function pick(id: string) {
     if (slot === null) return;
-    const r = placeFavorite(favs, slot, id);
     setSlot(null);
-    if (!r.replaced) return;
-    const kept = isHidden(data, id);
-    update((d) => {
-      const hidden = kept ? hiddenFrom(toggleModule(visibleFrom(d.settings.hiddenModules), id)) : d.settings.hiddenModules;
-      return { ...d, settings: { ...d.settings, favorites: r.favorites, hiddenModules: hidden, ...(kept && id === 'jornada' ? { journeyWanted: true } : {}) } };
-    });
-    const where = r.swappedFrom !== null ? `${name(r.replaced)} foi para o espaço ${r.swappedFrom + 1}.` : `${name(r.replaced)} continua no menu.`;
+    const from = favs.indexOf(id);
+    const r = swapFavorite(data, update, slot, id);
+    if (!r?.replaced) return;
+    const kept = r.kept;
+    const where = from >= 0 ? `${name(r.replaced)} foi para o espaço ${from + 1}.` : `${name(r.replaced)} voltou para o começo do Menu.`;
     notify(`${name(id)} no espaço ${slot + 1}`, kept ? `${where} ${name(id)} saiu de Guardados e voltou à vista.` : where);
   }
   return (
