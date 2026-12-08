@@ -4,8 +4,7 @@ import type { AppData } from '../types';
 import { useState } from 'react';
 import { FAVORITABLE, favoriteItems, menuModules, swapIntoBar } from '../moduleBar';
 import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
-import { hiddenFrom, isHidden, moduleOf, toggleModule, visibleFrom } from '../setup';
-import { NAV_GROUPS } from '../nav';
+import { hiddenFrom, isHidden, toggleModule, visibleFrom } from '../setup';
 import { arrange, moveCard } from '../cardLayout';
 import { cloudStatus, hasUnsaved, syncNow, useCloud, type CloudState } from '../cloud';
 import { go } from '../router';
@@ -140,22 +139,6 @@ function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null
   return { modules, shortcuts, mods: arrange(modules, layouts[KEY_MODULES]).shown, tools: arrange(shortcuts, layouts[KEY_SHORTCUTS]).shown };
 }
 
-/** E21.2: o Mais dentro da gaveta que sobe ao puxar a barra (sempre em grade, sem lápis). */
-/**
- * E28: o menu da gaveta usa as categorias do antigo menu lateral (Geral, Organização pessoal, Financeiro,
- * Bem-estar, Estudos, Carreira, Planejamento) — as mesmas da barra lateral do computador (NAV_GROUPS).
- * Cada uma traz os módulos e as telas de dentro; o que ainda não existe aparece apagado, com "em breve".
- */
-/** Módulo de uma tela (para a cor do ícone); "em breve" sem tela usa o nome. */
-const modOf = (to?: string) => (to ? (moduleOf(to) ?? to.split('/')[0]) : undefined);
-
-function menuGroups(data: AppData): { title: string; items: { to?: string; label: string; icon: IconName }[] }[] {
-  return NAV_GROUPS.map((g) => ({
-    title: g.title,
-    items: g.items.filter((it) => it.to !== 'inicio' && it.to !== 'guardados' && it.to !== 'voce' && !(it.to && isHidden(data, it.to))),
-  })).filter((g) => g.items.some((it) => it.to));
-}
-
 /**
  * E65: troca um favorito da barra; o módulo que sai entra no começo do Menu.
  * Módulo Guardado escolhido para a barra volta à vista.
@@ -227,56 +210,6 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
       <div className={grid ? 'mg-grid' : 'tile-grid'}>{row(mods, modules, KEY_MODULES)}</div>
       <h2 className="section-title">Atalhos</h2>
       <div className={grid ? 'mg-grid small' : 'tile-grid'}>{row(tools, shortcuts, KEY_SHORTCUTS)}</div>
-      {!editing &&
-        menuGroups(data).map((g) => (
-          <section key={g.title} className="menu-group">
-            <h2 className="section-title">{g.title}</h2>
-            {view === 'grade' ? (
-              <div className="mg-grid small">
-                {g.items.map((it) =>
-                  it.to ? (
-                    <a key={it.label} className="mg-cell" href={`#/${it.to}`}>
-                      <span className="mg-icon" data-mod={modOf(it.to)}>
-                        <Icon name={it.icon} size={22} />
-                      </span>
-                      <span className="mg-name">{it.label}</span>
-                    </a>
-                  ) : (
-                    <span key={it.label} className="mg-cell off" aria-disabled="true">
-                      <span className="mg-icon" data-mod={modOf(it.to)}>
-                        <Icon name={it.icon} size={22} />
-                      </span>
-                      <span className="mg-name">{it.label}</span>
-                      <em className="soon-tag">em breve</em>
-                    </span>
-                  ),
-                )}
-              </div>
-            ) : (
-              <div className="menu-list">
-                {g.items.map((it) =>
-                  it.to ? (
-                    <a key={it.label} className="menu-row" href={`#/${it.to}`}>
-                      <span className="tile-icon ic-sz" data-mod={modOf(it.to)}>
-                        <Icon name={it.icon} size={18} />
-                      </span>
-                      <span className="menu-row-name">{it.label}</span>
-                      <Icon name="right" size={16} />
-                    </a>
-                  ) : (
-                    <span key={it.label} className="menu-row off" aria-disabled="true">
-                      <span className="tile-icon ic-sz" data-mod={modOf(it.to)}>
-                        <Icon name={it.icon} size={18} />
-                      </span>
-                      <span className="menu-row-name">{it.label}</span>
-                      <em className="soon-tag">em breve</em>
-                    </span>
-                  ),
-                )}
-              </div>
-            )}
-          </section>
-        ))}
     </>
   );
 }
