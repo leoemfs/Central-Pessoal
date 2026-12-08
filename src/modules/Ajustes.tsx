@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { discardedCount, emptyData, normalize } from '../data';
 import { dbGet, dbSet } from '../db';
 import type { Theme } from '../types';
+import { SOUND_OPTIONS, soundLabel, type PracticeSound } from '../voz';
 import { formatDateTime, formatDMY, toISO, todayISO } from '../utils';
 import { Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
 import { BarModules } from './Mais';
@@ -337,6 +338,24 @@ export function Ajustes({ route }: ViewProps) {
             );
           })}
         </div>
+
+        {!data.settings.hiddenModules.includes('nucleo') && (
+          <>
+            <h3 className="set-block">Práticas do Núcleo</h3>
+            <div className="set-group">
+              <Line id="som" label="Som das práticas" value={soundLabel(data.settings.practiceSound)} {...lineProps}>
+                <Segmented<PracticeSound> label="Som das práticas" value={data.settings.practiceSound} onChange={(practiceSound) => setSetting({ practiceSound })} options={SOUND_OPTIONS} />
+                <p className="muted small" style={{ marginTop: 10 }}>
+                  {data.settings.practiceSound === 'voz'
+                    ? 'A voz do celular fala os passos: inspire e expire, a postura e como fazer, as repetições e o descanso. Dentro da prática, o alto-falante muda só aquela vez.'
+                    : data.settings.practiceSound === 'sino'
+                      ? 'Só o sino suave no começo, na troca de passo e no fim.'
+                      : 'Nenhum som. Os passos aparecem só na tela.'}
+                </p>
+              </Line>
+            </div>
+          </>
+        )}
 
         {data.settings.journeyUnlockedAt && !data.settings.hiddenModules.includes('jornada') && (
           <>

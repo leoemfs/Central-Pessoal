@@ -1,11 +1,15 @@
 # Áudio guiado nas práticas (M58)
 
-> Situação: **aprovado (07/12)**, parte 1 de M58 + M57. Tamanho **M**.
+> Situação: **parte 1 feita (v0.197.0, 08/12)**. Voz no Yoga entra com o M57 (parte 2). Tamanho **M**.
 > Pedido do Leonardo: "tem como adicionar áudio a essas práticas? Em meditação guiada, treino em casa?"
 > **Afeta:** Núcleo (Meditação, Respiração, Alongamentos, Treino em casa, Yoga do M57), Configurações.
 
-## Hoje
-Só o **sino** na troca de passo (som gerado no app, `src/modules/Praticas.tsx`). Nada é falado.
+## Feito (v0.197.0)
+- `src/voz.ts`: modos (`voz` · `sino` · `silencio`) e os textos falados; teste em `src/voz.test.ts`.
+- `src/modules/Praticas.tsx`: `say()` usa a voz pt-BR do celular (velocidade 0,95) e para de falar ao sair. O botão do topo (alto-falante) troca o modo **só daquela prática**.
+- Configurações › Ajustes dos módulos › **Som das práticas** (`settings.practiceSound`, padrão Sino e voz). O antigo liga/desliga do sino (guardado só no aparelho) foi substituído por este ajuste.
+- Treino de academia (Treino A/B/C) continua só com sino.
+- Ainda não feito: volume, velocidade e escolha de voz em Configurações (fica junto com voz masculina ou feminina).
 
 ## Recomendação: voz do próprio celular
 O app usa a **voz do celular** (a mesma do Google no Android), em português. É grátis, não precisa de arquivos de áudio e, na maioria dos aparelhos, funciona sem internet.
