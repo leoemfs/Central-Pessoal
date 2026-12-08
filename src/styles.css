@@ -16322,3 +16322,38 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   width: 26px;
   height: 28px;
 }
+
+/* E64 (08/12): ajustes sempre à mostra (sem abrir e fechar) e Estilo/Cor dos ícones em cartões lado a lado. */
+.set-line-head.fixed {
+  min-height: 0;
+  padding: 12px 14px 8px;
+  cursor: default;
+}
+.set-line-head.fixed:active {
+  background: none;
+}
+.opt-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.opt-cards .opt-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.opt-cards .opt-row.on {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.opt-cards .opt-radio,
+.opt-cards .opt-text small {
+  display: none;
+}
+.opt-cards .opt-demo {
+  order: -1;
+}
+.opt-cards .opt-text {
+  align-items: center;
+}
