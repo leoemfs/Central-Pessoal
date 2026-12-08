@@ -154,5 +154,13 @@ Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
 Troca a ideia de duas abas: o Você ainda não tem atalhos de módulo, então usa a barra de baixo (`barItems` em `src/moduleBar.ts`).
 - **Você (casa, no meio):** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque), Conte sobre você (M61) e "Para você".
 - **Seu personagem (esquerda):** o seu eu virtual da Jornada, evoluindo com o seu uso. Com a Jornada desligada, uma tela-convite que mostra o modo Jornada e deixa a pessoa curiosa, com "Ativar a Jornada".
-- **Sua história (direita):** nada para preencher; o app monta com o uso: Seu retrato (M62), linha do tempo das conquistas e Desejado × vivido.
+- **Sua história (direita): ficha técnica geral.** Nada para preencher; o app lê todos os módulos. Cada número diz de onde veio; o que não tem dado não aparece.
+  - **Você:** desde quando usa o app, dias de uso, áreas que quer melhorar.
+  - **Carreira e dinheiro:** cargo, salário declarado (Carreira), rendas por mês (Receitas), caixinhas e quanto juntou, gasto médio por mês.
+  - **Saúde:** sono médio e horários, água média e dias na meta, treinos e práticas (Núcleo).
+  - **Rotina:** tarefas concluídas, hábitos feitos, sequência mais longa, compromissos.
+  - **Mente:** estudos e cursos terminados, horas de foco, registros do Diário, humor médio.
+  - **Conquistas:** metas alcançadas e linha do tempo; nível da Jornada, se ligada.
+  - Depois ganha o Seu retrato em frases (M62) e Desejado × vivido.
+- Tamanho **G em 2 partes**: 1) atalhos + casa + Conte sobre você (M61); 2) ficha técnica.
 - Construir junto com o M61. Prévia: https://claude.ai/artifact/GTdAUVXt7CL6znR6tJSpBy
