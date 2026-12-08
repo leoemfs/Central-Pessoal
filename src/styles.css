@@ -4441,16 +4441,16 @@ h2.left {
   --on-accent: #04130a;
 }
 :root[data-theme='light'] {
-  --accent: #1d4ed8;
+  --accent: #2563eb;
   --accent-text: #1d4ed8;
-  --accent-soft: rgb(29 78 216 / 0.14);
+  --accent-soft: rgb(37 99 235 / 0.14);
   --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
-    --accent: #1d4ed8;
+    --accent: #2563eb;
     --accent-text: #1d4ed8;
-    --accent-soft: rgb(29 78 216 / 0.14);
+    --accent-soft: rgb(37 99 235 / 0.14);
     --on-accent: #ffffff;
   }
 }
@@ -4461,17 +4461,17 @@ h2.left {
   --on-accent: #04130a;
 }
 :root[data-theme='light'][data-accent='verde'] {
-  --accent: #166534;
+  --accent: #16a34a;
   --accent-text: #166534;
-  --accent-soft: rgb(22 101 52 / 0.14);
-  --on-accent: #ffffff;
+  --accent-soft: rgb(22 163 74 / 0.14);
+  --on-accent: #03140a;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='verde'] {
-    --accent: #166534;
+    --accent: #16a34a;
     --accent-text: #166534;
-    --accent-soft: rgb(22 101 52 / 0.14);
-    --on-accent: #ffffff;
+    --accent-soft: rgb(22 163 74 / 0.14);
+    --on-accent: #03140a;
   }
 }
 :root[data-accent='azul'] {
@@ -4481,16 +4481,16 @@ h2.left {
   --on-accent: #031427;
 }
 :root[data-theme='light'][data-accent='azul'] {
-  --accent: #1d4ed8;
+  --accent: #2563eb;
   --accent-text: #1d4ed8;
-  --accent-soft: rgb(29 78 216 / 0.14);
+  --accent-soft: rgb(37 99 235 / 0.14);
   --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='azul'] {
-    --accent: #1d4ed8;
+    --accent: #2563eb;
     --accent-text: #1d4ed8;
-    --accent-soft: rgb(29 78 216 / 0.14);
+    --accent-soft: rgb(37 99 235 / 0.14);
     --on-accent: #ffffff;
   }
 }
@@ -4501,17 +4501,17 @@ h2.left {
   --on-accent: #042f35;
 }
 :root[data-theme='light'][data-accent='ciano'] {
-  --accent: #0e7490;
+  --accent: #0891b2;
   --accent-text: #0e7490;
-  --accent-soft: rgb(14 116 144 / 0.14);
-  --on-accent: #ffffff;
+  --accent-soft: rgb(8 145 178 / 0.14);
+  --on-accent: #021a1f;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='ciano'] {
-    --accent: #0e7490;
+    --accent: #0891b2;
     --accent-text: #0e7490;
-    --accent-soft: rgb(14 116 144 / 0.14);
-    --on-accent: #ffffff;
+    --accent-soft: rgb(8 145 178 / 0.14);
+    --on-accent: #021a1f;
   }
 }
 :root[data-accent='turquesa'] {
@@ -4521,17 +4521,17 @@ h2.left {
   --on-accent: #032d29;
 }
 :root[data-theme='light'][data-accent='turquesa'] {
-  --accent: #0f766e;
+  --accent: #0d9488;
   --accent-text: #0f766e;
-  --accent-soft: rgb(15 118 110 / 0.14);
-  --on-accent: #ffffff;
+  --accent-soft: rgb(13 148 136 / 0.14);
+  --on-accent: #011a17;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='turquesa'] {
-    --accent: #0f766e;
+    --accent: #0d9488;
     --accent-text: #0f766e;
-    --accent-soft: rgb(15 118 110 / 0.14);
-    --on-accent: #ffffff;
+    --accent-soft: rgb(13 148 136 / 0.14);
+    --on-accent: #011a17;
   }
 }
 :root[data-accent='indigo'] {
@@ -4541,16 +4541,16 @@ h2.left {
   --on-accent: #0c0e33;
 }
 :root[data-theme='light'][data-accent='indigo'] {
-  --accent: #4338ca;
+  --accent: #4f46e5;
   --accent-text: #4338ca;
-  --accent-soft: rgb(67 56 202 / 0.14);
+  --accent-soft: rgb(79 70 229 / 0.14);
   --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='indigo'] {
-    --accent: #4338ca;
+    --accent: #4f46e5;
     --accent-text: #4338ca;
-    --accent-soft: rgb(67 56 202 / 0.14);
+    --accent-soft: rgb(79 70 229 / 0.14);
     --on-accent: #ffffff;
   }
 }
@@ -4561,16 +4561,16 @@ h2.left {
   --on-accent: #1a0b3b;
 }
 :root[data-theme='light'][data-accent='roxo'] {
-  --accent: #6d28d9;
+  --accent: #7c3aed;
   --accent-text: #6d28d9;
-  --accent-soft: rgb(109 40 217 / 0.14);
+  --accent-soft: rgb(124 58 237 / 0.14);
   --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='roxo'] {
-    --accent: #6d28d9;
+    --accent: #7c3aed;
     --accent-text: #6d28d9;
-    --accent-soft: rgb(109 40 217 / 0.14);
+    --accent-soft: rgb(124 58 237 / 0.14);
     --on-accent: #ffffff;
   }
 }
@@ -4581,16 +4581,16 @@ h2.left {
   --on-accent: #3b0723;
 }
 :root[data-theme='light'][data-accent='rosa'] {
-  --accent: #be185d;
+  --accent: #db2777;
   --accent-text: #be185d;
-  --accent-soft: rgb(190 24 93 / 0.14);
+  --accent-soft: rgb(219 39 119 / 0.14);
   --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='rosa'] {
-    --accent: #be185d;
+    --accent: #db2777;
     --accent-text: #be185d;
-    --accent-soft: rgb(190 24 93 / 0.14);
+    --accent-soft: rgb(219 39 119 / 0.14);
     --on-accent: #ffffff;
   }
 }
@@ -4601,17 +4601,17 @@ h2.left {
   --on-accent: #2e2503;
 }
 :root[data-theme='light'][data-accent='dourado'] {
-  --accent: #854d0e;
+  --accent: #ca8a04;
   --accent-text: #854d0e;
-  --accent-soft: rgb(133 77 14 / 0.14);
-  --on-accent: #ffffff;
+  --accent-soft: rgb(202 138 4 / 0.14);
+  --on-accent: #1a1200;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'][data-accent='dourado'] {
-    --accent: #854d0e;
+    --accent: #ca8a04;
     --accent-text: #854d0e;
-    --accent-soft: rgb(133 77 14 / 0.14);
-    --on-accent: #ffffff;
+    --accent-soft: rgb(202 138 4 / 0.14);
+    --on-accent: #1a1200;
   }
 }
 
