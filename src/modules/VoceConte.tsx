@@ -169,7 +169,7 @@ export function AboutOverview({ onOpen }: { onOpen: (start: number, onlyScores?:
 
 function Tags({ items }: { items: string[] }) {
   return (
-    <div className="chips">
+    <div className="chips wrap">
       {items.map((t) => (
         <span key={t} className="chip-btn on">
           {t}
@@ -296,7 +296,7 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
         <h2>O que quer trazer para a sua vida?</h2>
         <p className="muted">Desejos, não obrigações. Cada um pode virar meta em Objetivos, se você quiser.</p>
         {a.wishes.length > 0 && (
-          <div className="chips">
+          <div className="chips wrap">
             {a.wishes.map((w) => (
               <button key={w} type="button" className="chip-btn on" aria-label={`Tirar ${w}`} onClick={() => update(setAbout((x) => ({ ...x, wishes: x.wishes.filter((y) => y !== w) })))}>
                 {w} <Icon name="x" size={14} />
@@ -306,7 +306,7 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
         )}
         <div className="field">
           <input className="input" value={wish} maxLength={60} onChange={(e) => setWish(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (keep(), setWish(''))} placeholder="Ex.: aprender violão" aria-label="Novo desejo" />
-          <div className="chips ex">
+          <div className="chips ex wrap">
             {WISH_EX.filter((t) => !a.wishes.includes(t)).map((t) => (
               <button key={t} type="button" className="chip-btn" onClick={() => update(setAbout((x) => ({ ...x, wishes: [...x.wishes, t] })))}>
                 + {t}

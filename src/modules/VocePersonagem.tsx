@@ -1,14 +1,16 @@
 /**
  * M63: atalhos do Você na barra de baixo.
  * - Seu personagem: o seu eu virtual da Jornada (ligada) ou uma tela-convite com "Ativar a Jornada" (desligada).
- * - Sua história: a ficha técnica geral chega na parte 2; por enquanto, um aviso de "em breve".
+ * - Sua história: a ficha técnica geral (parte 2), montada sozinha por `fichaTecnica` em src/ficha.ts.
  */
 import { useStore } from '../store';
 import { go } from '../router';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
 import { welcomed } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
-import { todayISO } from '../utils';
+import { useMemo, useState } from 'react';
+import { formatDMY, todayISO } from '../utils';
+import { fichaTecnica, type FichaBlockId } from '../ficha';
 import { Icon, PageHeader, Pixels, type IconName } from '../ui';
 import { AttrsCard } from './JornadaFicha';
 import { HERO, HERO_PAL } from './Jornada';
@@ -123,43 +125,67 @@ export function VocePersonagem() {
   );
 }
 
-/** Sua história: a ficha técnica geral vem na parte 2 do M63. */
+const FICHA_ICON: Record<FichaBlockId, IconName> = { voce: 'user', dinheiro: 'briefcase', saude: 'heartPulse', rotina: 'tasks', mente: 'cap', conquistas: 'target', jornada: 'sword' };
+
+/** Sua história (M63 parte 2): ficha técnica geral, montada sozinha com os dados de todos os módulos. */
 export function VoceHistoria() {
-  const blocks: [IconName, string, string][] = [
-    ['briefcase', 'Carreira e dinheiro', 'cargo, rendas, caixinhas e gastos'],
-    ['heartPulse', 'Saúde', 'sono, água, treinos e práticas'],
-    ['tasks', 'Rotina', 'tarefas, hábitos e sequências'],
-    ['cap', 'Mente', 'estudos, Diário e humor'],
-    ['target', 'Conquistas', 'metas alcançadas e linha do tempo'],
-  ];
+  const { data } = useStore();
+  const today = todayISO();
+  const { blocks, timeline } = useMemo(() => fichaTecnica(data, today), [data, today]);
+  const [allTl, setAllTl] = useState(false);
+  const tl = allTl ? timeline : timeline.slice(0, 6);
   return (
     <>
       <PageHeader title="Sua história" />
-      <section className="card raised persona-invite">
-        <span className="iv-logo">
-          <Icon name="book" size={32} />
-        </span>
-        <h2>Em breve</h2>
-        <p className="muted">Aqui o app vai montar sozinho a sua ficha geral, com os dados de todos os módulos. Você não precisa preencher nada.</p>
-      </section>
-      <section className="card">
-        <div className="card-head">
-          <h2>O que vai aparecer</h2>
-        </div>
-        <ul className="list">
-          {blocks.map(([icon, t, d]) => (
-            <li key={t} className="row">
-              <span className="sug-icon">
-                <Icon name={icon} size={18} />
-              </span>
-              <div className="row-body">
-                <span className="row-title">{t}</span>
-                <span className="row-meta">{d}</span>
+      {!blocks.length && (
+        <section className="card raised persona-invite">
+          <span className="iv-logo">
+            <Icon name="book" size={32} />
+          </span>
+          <h2>Sua ficha começa aqui</h2>
+          <p className="muted">Use o app e a ficha se monta sozinha, com os dados de todos os módulos. Você não precisa preencher nada.</p>
+        </section>
+      )}
+      {blocks.map((b) => (
+        <section key={b.id} className="card ficha">
+          <div className="card-head">
+            <h2>
+              <Icon name={FICHA_ICON[b.id]} size={18} /> {b.title}
+            </h2>
+          </div>
+          <dl className="ficha-lines">
+            {b.lines.map((l) => (
+              <div key={l.label} className="ficha-line">
+                <dt>{l.label}</dt>
+                <dd>
+                  <span className="ficha-value">{l.value}</span>
+                  <small className="ficha-from">{l.from}</small>
+                </dd>
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+            ))}
+          </dl>
+          {b.id === 'conquistas' && tl.length > 0 && (
+            <>
+              <h3 className="ficha-sub">Linha do tempo</h3>
+              <ol className="ficha-tl">
+                {tl.map((m, i) => (
+                  <li key={i}>
+                    {m.text}
+                    <small>
+                      {formatDMY(m.date)} · {m.from}
+                    </small>
+                  </li>
+                ))}
+              </ol>
+              {timeline.length > 6 && (
+                <button type="button" className="btn ghost small" onClick={() => setAllTl((x) => !x)}>
+                  {allTl ? 'Mostrar menos' : `Ver tudo (${timeline.length})`}
+                </button>
+              )}
+            </>
+          )}
+        </section>
+      ))}
     </>
   );
 }
