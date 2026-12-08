@@ -127,3 +127,14 @@ interface Goal { id: string; text: string; when: string; doneAt: string | null; 
 - Fica em `AppData.profile`, criado vazio na migração. Quem já usa o app entra com `onboarding.state = 'pulou'`, para não ver a entrevista de surpresa.
 - O motor é uma função pura `suggestions(profile, data)`, testada como o resto da lógica.
 - Hábitos criados por sugestão guardam `link` (ex.: `alongamento:lombar`), usado pelo Núcleo para marcar o hábito sozinho quando a prática termina (ver `nucleo-mente-corpo.md`).
+
+## Conte sobre você (M61, ideia de 08/12)
+Parte **adicional** do Você, como uma biografia e um manual do usuário para o app aprender sobre a pessoa. A entrevista continua igual. Prévia: https://claude.ai/artifact/GvxKLpcTMwUbFBsmdoh9Th
+- **Como estou agora:** sono, estresse, saúde, energia e finanças, de 1 a 5, com nota opcional. Refazer todo mês guarda o histórico e mostra a evolução. O sono pode vir pronto da Saúde.
+- **Minha rotina hoje:** manhã, tarde e noite, em texto curto.
+- **Do que eu gosto** e **O que quero trazer para a minha vida:** fichas com "+ outro" (desejos podem virar metas em Objetivos).
+- **O que funciona comigo:** metas pequenas, lembrete à noite, desafios etc.
+- **Minha história:** texto livre.
+- Uma pergunta por tela, tudo opcional; cartão no Você com o termômetro (laranja = precisa de atenção) e "Como estou hoje" para atualizar só as notas.
+- **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
+- Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
