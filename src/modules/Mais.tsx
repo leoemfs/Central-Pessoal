@@ -1,7 +1,8 @@
 import { SECTIONS } from '../App';
 import { useStore } from '../store';
 import type { AppData } from '../types';
-import { addFavorite, FAVORITABLE } from '../moduleBar';
+import { useState } from 'react';
+import { FAVORITABLE, favoriteItems, placeFavorite } from '../moduleBar';
 import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { hiddenFrom, isHidden, moduleOf, toggleModule, visibleFrom } from '../setup';
 import { NAV_GROUPS } from '../nav';
@@ -275,43 +276,80 @@ export function Guardados() {
   );
 }
 
-/** Escolher os 4 favoritos: tocar num módulo coloca na barra; o mais antigo sai. */
-export function FavoritesSheet({ onClose }: { onClose: () => void }) {
+/** E59: o que a lista mostra ao lado de cada módulo. */
+function whereIs(data: AppData, favs: string[], id: string): string {
+  const n = favs.indexOf(id);
+  if (n >= 0) return `Na barra · espaço ${n + 1}`;
+  return isHidden(data, id) ? 'Guardado' : 'No menu';
+}
+
+/**
+ * E59: a barra de baixo desenhada (casa · 3 espaços · +). Tocar num espaço abre a lista de módulos
+ * para pôr ali; troca só aquele espaço. Módulo que já está em outro espaço troca de lugar; Guardado volta à vista.
+ */
+export function BarModules() {
   const { data, update } = useStore();
   const favs = data.settings.favorites;
-  function toggle(id: string) {
-    if (favs.includes(id)) return notify('A barra tem 4 favoritos', 'Toque em outro módulo para ele entrar no lugar do mais antigo.');
-    const r = addFavorite(favs, id);
-    update((d) => ({ ...d, settings: { ...d.settings, favorites: r.favorites } }));
-    const name = (x: string | null) => FAVORITABLE.find((f) => f.id === x)?.label ?? '';
-    notify(`${name(id)} entrou nos favoritos`, r.removed ? `${name(r.removed)} saiu da barra.` : undefined);
+  const [slot, setSlot] = useState<number | null>(null);
+  const items = favoriteItems(favs);
+  const name = (x: string | null) => FAVORITABLE.find((f) => f.id === x)?.label ?? '';
+  function pick(id: string) {
+    if (slot === null) return;
+    const r = placeFavorite(favs, slot, id);
+    setSlot(null);
+    if (!r.replaced) return;
+    const kept = isHidden(data, id);
+    update((d) => {
+      const hidden = kept ? hiddenFrom(toggleModule(visibleFrom(d.settings.hiddenModules), id)) : d.settings.hiddenModules;
+      return { ...d, settings: { ...d.settings, favorites: r.favorites, hiddenModules: hidden, ...(kept && id === 'jornada' ? { journeyWanted: true } : {}) } };
+    });
+    const where = r.swappedFrom !== null ? `${name(r.replaced)} foi para o espaço ${r.swappedFrom + 1}.` : `${name(r.replaced)} continua no menu.`;
+    notify(`${name(id)} no espaço ${slot + 1}`, kept ? `${where} ${name(id)} saiu de Guardados e voltou à vista.` : where);
   }
   return (
-    <Sheet title="Favoritos do Início" onClose={onClose}>
-      <p className="muted small" style={{ marginTop: 0 }}>
-        Escolha 4. Ao marcar um novo, o mais antigo sai. Os outros módulos continuam no menu, puxando a barra de baixo para cima.
-      </p>
-      <ul className="list">
-        {FAVORITABLE.filter((f) => !isHidden(data, f.id)).map((f) => {
-          const on = favs.includes(f.id);
-          return (
-            <li key={f.id}>
-              <button type="button" className={`row fav-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(f.id)}>
-                <span className="tile-icon">
-                  <Icon name={f.icon as IconName} />
-                </span>
-                <div className="row-body">
-                  <span className="row-title">{f.label}</span>
-                  {on && <span className="row-meta">Na barra · posição {favs.indexOf(f.id) + 1}</span>}
-                </div>
-                <span className={`fav-star${on ? ' on' : ''}`} aria-hidden="true">
-                  <Icon name="star" size={20} />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Sheet>
+    <>
+      <div className="bar-draw" role="group" aria-label="Barra de baixo do Início">
+        <span className="bd-end" aria-hidden="true">
+          <Icon name="home" size={22} />
+        </span>
+        <div className="bd-mid">
+          {items.map((it, i) => (
+            <button key={it.id} type="button" className="bd-slot" aria-label={`Espaço ${i + 1}: ${it.label}. Trocar`} onClick={() => setSlot(i)}>
+              <Icon name={it.icon as IconName} size={22} />
+              <small>{it.label}</small>
+            </button>
+          ))}
+        </div>
+        <span className="bd-end plus" aria-hidden="true">
+          <Icon name="plus" size={22} />
+        </span>
+      </div>
+      {slot !== null && (
+        <Sheet title={`Espaço ${slot + 1} da barra`} onClose={() => setSlot(null)}>
+          <p className="muted small" style={{ marginTop: 0 }}>
+            Escolha o módulo deste espaço. Se ele já estiver em outro espaço, os dois trocam de lugar.
+          </p>
+          <ul className="list">
+            {FAVORITABLE.map((f) => {
+              const here = favs[slot] === f.id;
+              return (
+                <li key={f.id}>
+                  <button type="button" className={`row fav-pick${here ? ' on' : ''}`} aria-pressed={here} onClick={() => pick(f.id)}>
+                    <span className="tile-icon ic-sz" data-mod={f.id}>
+                      <Icon name={f.icon as IconName} />
+                    </span>
+                    <div className="row-body">
+                      <span className="row-title">{f.label}</span>
+                      <span className="row-meta">{whereIs(data, favs, f.id)}</span>
+                    </div>
+                    {here && <Icon name="check" size={20} />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
+    </>
   );
 }

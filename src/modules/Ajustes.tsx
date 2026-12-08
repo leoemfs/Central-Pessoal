@@ -5,8 +5,7 @@ import { dbGet, dbSet } from '../db';
 import type { Theme } from '../types';
 import { formatDateTime, formatDMY, toISO, todayISO } from '../utils';
 import { Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
-import { favoriteItems } from '../moduleBar';
-import { FavoritesSheet } from './Mais';
+import { BarModules } from './Mais';
 import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
@@ -29,7 +28,6 @@ export function Ajustes({ route }: ViewProps) {
   const at = page?.id ?? null;
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ tone: 'green' | 'red'; text: string } | null>(null);
-  const [favPick, setFavPick] = useState(false);
   // C3: cópia dos dados de antes da última importação (ou de "apagar tudo"), para desfazer.
   const [undo, setUndo] = useState<Snapshot | null>(null);
   useEffect(() => {
@@ -242,7 +240,7 @@ export function Ajustes({ route }: ViewProps) {
         <div className="toggle-row first">
           <div>
             <strong>Vidro fosco</strong>
-            <span className="muted small">A barra de cima, o bloco preso no topo e a barra de favoritos deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido.</span>
+            <span className="muted small">A barra de cima, o bloco preso no topo e a barra de baixo deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido.</span>
           </div>
           <Toggle checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} label="Vidro fosco" />
         </div>
@@ -251,18 +249,13 @@ export function Ajustes({ route }: ViewProps) {
 
       {at === 'inicio' && (
       <section className="card">
-        <h3 className="pz-title first">Favoritos do Início</h3>
-        <p className="muted small">Os ícones da barra de baixo ao lado do Início (4). Dentro de um módulo, a estrela na ponta da barra mostra os favoritos para trocar de módulo.</p>
-        <div className="fav-row">
-          {favoriteItems(data.settings.favorites).map((f) => (
-            <span key={f.id} className="fav-chip">
-              <Icon name={f.icon as IconName} size={18} /> {f.label}
-            </span>
-          ))}
-          <button type="button" className="btn soft small" onClick={() => setFavPick(true)}>
-            <Icon name="edit" size={16} /> Trocar
-          </button>
-        </div>
+        <a className="toggle-row first set-link" href="#/ajustes/barras">
+          <div>
+            <strong>Módulos da barra de baixo</strong>
+            <span className="muted small">Os 3 espaços ao lado da casa. Escolha em Barras e navegação.</span>
+          </div>
+          <Icon name="right" size={18} />
+        </a>
 
         <h3 className="pz-title">Módulos à vista</h3>
         <p className="muted small">Desligado vai para Guardados, no menu, sem apagar nada. Pelo menos {MIN_VISIBLE} à vista.</p>
@@ -329,7 +322,10 @@ export function Ajustes({ route }: ViewProps) {
 
       {at === 'barras' && (
       <section className="card">
-        <div className="toggle-row first">
+        <h3 className="pz-title first">Módulos da barra de baixo</h3>
+        <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
+        <BarModules />
+        <div className="toggle-row">
           <div>
             <strong>Forma da casa e do +</strong>
             <span className="muted small">Os dois botões das pontas da barra de baixo.</span>
@@ -375,7 +371,6 @@ export function Ajustes({ route }: ViewProps) {
         </div>
       </section>
       )}
-      {favPick && <FavoritesSheet onClose={() => setFavPick(false)} />}
 
       {at === 'conta' && <GoogleCard onMessage={setMessage} />}
 

@@ -132,7 +132,7 @@ function AccentRow({ value, onChange }: { value: string | null; onChange: (a: st
 
 /** Barra de baixo em miniatura, mostrando os favoritos ao vivo. */
 function MiniBar({ favorites }: { favorites: string[] }) {
-  const items = [0, 1, 2, 3].map((i) => FAVORITABLE.find((f) => f.id === favorites[i]));
+  const items = [0, 1, 2].map((i) => FAVORITABLE.find((f) => f.id === favorites[i]));
   return (
     <div className="mini-bar" aria-label="Prévia da barra de baixo">
       <span className="mb-item">
@@ -150,6 +150,9 @@ function MiniBar({ favorites }: { favorites: string[] }) {
           </span>
         ),
       )}
+      <span className="mb-item">
+        <Icon name="plus" size={22} />
+      </span>
     </div>
   );
 }
@@ -238,7 +241,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
             <Icon name="grid" size={32} />
           </span>
           <h2>{fresh ? 'Vamos montar o app do seu jeito' : 'Monte o app do seu jeito'}</h2>
-          <p className="muted">{fresh ? 'Uns 2 minutos, só com toques. Você escolhe o que quer ver, os 4 favoritos da barra e a cor.' : 'Já está tudo preenchido com o que você usa hoje. É só ajustar.'}</p>
+          <p className="muted">{fresh ? 'Uns 2 minutos, só com toques. Você escolhe o que quer ver, os 3 favoritos da barra e a cor.' : 'Já está tudo preenchido com o que você usa hoje. É só ajustar.'}</p>
           <ul className="iv-points">
             <li>
               <Icon name="lock" size={18} /> Módulo desligado fica em Guardados, no menu (puxe a barra para cima). Nada é apagado.
@@ -373,8 +376,8 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
       </ul>
     );
   } else if (at === 'favoritos') {
-    title = 'Seus 4 favoritos';
-    sub = 'Toque na ordem em que quer ver na barra de baixo. Eles ficam ao lado do Início.';
+    title = 'Seus 3 favoritos';
+    sub = 'Toque na ordem em que quer ver na barra de baixo. Eles ficam entre a casa e o +.';
     canGo = picked.filter((f) => favChoices.some((c) => c.id === f)).length === 3;
     body = (
       <>
@@ -532,7 +535,7 @@ export function JournalRhythmCard() {
 
 const TUTORIAL: { title: string; text: string; focus: string }[] = [
   // E49–E53 (07/12): barra de 3 peças (casa · 3 espaços · +), módulo no meio, + na barra e voltar com aviso.
-  { title: 'Estes são seus favoritos', text: 'No Início, os 3 ícones do meio levam aos módulos que você mais usa. Toque em um.', focus: 'favs' },
+  { title: 'Estes são seus favoritos', text: 'No Início, os 3 ícones do meio levam aos módulos que você mais usa. Toque em um. Para trocar, Configurações › Barras e navegação.', focus: 'favs' },
   { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, ele fica no meio, em destaque, com uma ferramenta de cada lado. Toque numa ferramenta.', focus: 'tools' },
   { title: 'Voltar leva ao módulo', text: 'Use o voltar do celular, a seta ‹ no topo ou toque no módulo do meio: você volta para a casa do módulo. Dali, o voltar do celular avisa "Volte novamente para ir ao Início" antes de sair do módulo.', focus: 'home' },
   { title: 'Trocar de módulo direto', text: 'Já na casa do módulo, toque nele de novo (o do meio): aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início. A casa, na ponta esquerda, leva sempre ao Início.', focus: 'home' },

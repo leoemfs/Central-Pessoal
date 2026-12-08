@@ -149,7 +149,7 @@ export const MODULE_BARS: ModuleBar[] = [
   },
 ];
 
-/** Módulos que podem ser favoritos (os 4 da barra no Início). */
+/** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */
 export const FAVORITABLE: BarItem[] = [
   { id: 'financas', label: 'Finanças', icon: 'wallet', to: 'financas' },
   { id: 'diario', label: 'Diário', icon: 'journal', to: 'diario' },
@@ -164,13 +164,13 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 
-/** E21: 4 favoritos no Início (o lugar do Mais virou o 4º). */
-export const FAV_COUNT = 4;
-export const DEFAULT_FAVORITES: string[] = ['financas', 'diario', 'agenda', 'listas'];
+/** E49 + E59: 3 espaços na barra de baixo do Início (o + ficou com o lugar do 4º). */
+export const FAV_COUNT = 3;
+export const DEFAULT_FAVORITES: string[] = ['financas', 'diario', 'agenda'];
 
 const isFav = (id: unknown): id is string => typeof id === 'string' && FAVORITABLE.some((f) => f.id === id);
 
-/** Sempre 4 favoritos válidos e diferentes; completa com os padrões se faltar (quem tinha 3 ganha o 4º). */
+/** Sempre 3 favoritos válidos e diferentes; completa com os padrões se faltar (quem tinha 4 fica com os 3 primeiros). */
 export function normalizeFavorites(raw: unknown): string[] {
   const out: string[] = [];
   for (const id of Array.isArray(raw) ? raw : []) if (isFav(id) && !out.includes(id)) out.push(id);
@@ -180,12 +180,18 @@ export function normalizeFavorites(raw: unknown): string[] {
 }
 
 /**
- * Marca um módulo como favorito: entra no fim e o mais antigo sai.
- * Tocar num que já é favorito não muda nada (a barra precisa de 4).
+ * E59: põe um módulo num espaço da barra (0, 1 ou 2), trocando só aquele espaço.
+ * Se o módulo já está em outro espaço, os dois trocam de lugar (`swappedFrom` diz de onde ele veio).
  */
-export function addFavorite(favs: string[], id: string): { favorites: string[]; removed: string | null } {
-  if (!isFav(id) || favs.includes(id)) return { favorites: favs, removed: null };
-  return { favorites: [...favs.slice(1), id], removed: favs[0] };
+export function placeFavorite(favs: string[], slot: number, id: string): { favorites: string[]; replaced: string | null; swappedFrom: number | null } {
+  const now = normalizeFavorites(favs);
+  if (!isFav(id) || slot < 0 || slot >= FAV_COUNT || now[slot] === id) return { favorites: now, replaced: null, swappedFrom: null };
+  const out = [...now];
+  const from = out.indexOf(id);
+  const replaced = out[slot];
+  if (from >= 0) out[from] = replaced;
+  out[slot] = id;
+  return { favorites: out, replaced, swappedFrom: from >= 0 ? from : null };
 }
 
 export function favoriteItems(favs: string[]): BarItem[] {

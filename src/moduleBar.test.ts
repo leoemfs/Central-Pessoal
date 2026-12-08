@@ -1,24 +1,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeIndex, addFavorite, barItems, barFor, crumb, DEFAULT_FAVORITES, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
+import { activeIndex, barItems, placeFavorite, barFor, crumb, DEFAULT_FAVORITES, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
 
-test('favoritos: sempre 4, válidos e sem repetir (quem tinha 3 ganha o 4º)', () => {
+test('favoritos: sempre 3, válidos e sem repetir (quem tinha 4 fica com os 3 primeiros)', () => {
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
-  assert.deepEqual(normalizeFavorites(['listas', 'listas', 'xyz']), ['listas', 'financas', 'diario', 'agenda']);
-  assert.deepEqual(normalizeFavorites(['financas', 'diario', 'agenda']), ['financas', 'diario', 'agenda', 'listas']);
-  assert.deepEqual(normalizeFavorites(['nucleo', 'listas', 'voce', 'jornada', 'diario']), ['nucleo', 'listas', 'jornada', 'diario']); // E52: Você é atalho, não favorito
+  assert.deepEqual(normalizeFavorites(['listas', 'listas', 'xyz']), ['listas', 'financas', 'diario']);
+  assert.deepEqual(normalizeFavorites(['financas', 'diario', 'agenda', 'listas']), ['financas', 'diario', 'agenda']);
+  assert.deepEqual(normalizeFavorites(['nucleo', 'voce', 'jornada', 'diario']), ['nucleo', 'jornada', 'diario']); // E52: Você é atalho, não favorito
   assert.deepEqual(normalizeFavorites('lixo'), DEFAULT_FAVORITES);
 });
 
-test('marcar favorito: entra no fim e o mais antigo sai', () => {
-  const r = addFavorite(['financas', 'diario', 'agenda', 'listas'], 'nucleo');
-  assert.deepEqual(r.favorites, ['diario', 'agenda', 'listas', 'nucleo']);
-  assert.equal(r.removed, 'financas');
-  const same = addFavorite(['financas', 'diario', 'agenda'], 'diario');
-  assert.equal(same.removed, null);
-  assert.deepEqual(same.favorites, ['financas', 'diario', 'agenda']);
-  assert.equal(addFavorite(['financas', 'diario', 'agenda'], 'nao-existe').removed, null);
+test('itens dos favoritos', () => {
   assert.deepEqual(favoriteItems(['financas', 'listas', 'jornada']).map((f) => f.label), ['Finanças', 'Listas', 'Jornada']);
+});
+
+test('E59: escolher o módulo de um espaço troca só aquele espaço; repetido troca de lugar', () => {
+  const r = placeFavorite(['financas', 'diario', 'agenda'], 1, 'nucleo');
+  assert.deepEqual(r.favorites, ['financas', 'nucleo', 'agenda']);
+  assert.equal(r.replaced, 'diario');
+  assert.equal(r.swappedFrom, null);
+  const s = placeFavorite(['financas', 'diario', 'agenda'], 0, 'agenda');
+  assert.deepEqual(s.favorites, ['agenda', 'diario', 'financas']);
+  assert.equal(s.replaced, 'financas');
+  assert.equal(s.swappedFrom, 2);
+  assert.equal(placeFavorite(['financas', 'diario', 'agenda'], 1, 'diario').replaced, null);
+  assert.equal(placeFavorite(['financas', 'diario', 'agenda'], 5, 'nucleo').replaced, null);
+  assert.equal(placeFavorite(['financas', 'diario', 'agenda'], 0, 'nao-existe').replaced, null);
 });
 
 test('cada tela cai na barra do seu módulo', () => {
