@@ -927,6 +927,18 @@ export interface SleepEntry {
   feel: SleepFeel | null;
 }
 
+/** M60: "Vou dormir" tocado e ainda sem "Acordei" (dia e hora em que deitou). */
+export interface SleepOpen {
+  date: string;
+  bed: string;
+}
+
+/** M60: um cochilo (HH:MM), separado da noite. */
+export interface Nap {
+  start: string;
+  end: string;
+}
+
 /** Dieta (N1.2). */
 export type DietMark = 'segui' | 'parte' | 'fugi';
 export type DietSource = 'nutri' | 'eu';
@@ -1088,6 +1100,12 @@ export interface HealthData {
   };
   /** Sono por dia em que acordou (AAAA-MM-DD). */
   sleep: Record<string, SleepEntry>;
+  /** M60: noite em aberto (tocou "Vou dormir"). */
+  sleepOpen: SleepOpen | null;
+  /** M60: cochilos por dia; não entram na média da noite. */
+  naps: Record<string, Nap[]>;
+  /** M60: cochilo em andamento (dia e hora de começo). */
+  napOpen: { date: string; start: string } | null;
 }
 
 export type Collection = 'tasks' | 'events' | 'habits' | 'notes' | 'journal' | 'categories' | 'cards' | 'incomeSources' | 'boxes' | 'lists' | 'listCategories' | 'stores' | 'vouchers';

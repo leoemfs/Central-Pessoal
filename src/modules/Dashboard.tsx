@@ -19,6 +19,7 @@ import { AskCard, ForYou, Interview } from './Voce';
 import { WeekPractice } from './Praticas';
 import { SaveToday } from './financas/Caixinhas';
 import { MoodCard } from './Humor';
+import { HealthHomeCard } from './Saude';
 import { BudgetAlerts } from './financas/Orcamento';
 import { PinnedLists } from './Listas';
 import { VoucherAlerts } from './financas/Vale';
@@ -48,7 +49,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -151,6 +152,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
     { id: 'rotina', label: 'Rotina de agora', lock: 'top', node: (
       <RoutineHomeCard />
+    ) },
+    // M60: água e sono em dois toques (ligável em Personalizar cartões).
+    { id: 'saude', label: 'Saúde (água e sono)', node: (
+      <HealthHomeCard />
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />

@@ -123,3 +123,9 @@ Saúde é um **módulo próprio**, não uma aba do Núcleo nem da Agenda:
 
 ## Barra da Saúde (06/12, v0.171.0)
 Dia (água e sono) · **Saúde** (abas Dieta · Remédios · Consultas · Medidas) · Hoje (registro do dia + semanas). O Histórico virou o fim do Hoje, porque os dois mostravam quase o mesmo (pedido do Leonardo).
+
+## Saúde rápida (M60, v0.194.0, 08/12)
+- **Noite em aberto** (`health.sleepOpen`): "Vou dormir" grava dia e hora de deitar; "Acordei" fecha a noite no dia em que acordou. Noite aberta há mais de um dia é ignorada. Regras em `src/saude.ts` (`sleepMode`, `goToBed`, `wakeUp`, `fixBed`, `setSleepFeel`).
+- **Cochilos** (`health.naps`, `health.napOpen`): por dia, separados da noite; não entram nas médias (`nightsAverage`, `healthWeeks`).
+- **Água**: `fairStep` impede que um toque some a meta inteira (volta a 250); `fillWater` marca a meta de uma vez.
+- **Telas**: cartão `saude` no Início (`HealthHomeCard`), Saúde › Dia com Água, Sono, Últimos 7 dias (abas Sono · Água) e Meta de água; + da Saúde ganhou "Cochilo".

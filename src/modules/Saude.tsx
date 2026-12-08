@@ -3,8 +3,8 @@ import type { ViewProps } from '../App';
 import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
-import type { SleepEntry, SleepFeel } from '../types';
-import { addDays as addDaysISO, formatDate, relativeDay, todayISO, uid } from '../utils';
+import type { Nap, SleepEntry, SleepFeel } from '../types';
+import { addDays as addDaysISO, formatDate, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { go } from '../router';
 import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
@@ -22,6 +22,7 @@ import {
 import {
   addWater, dismissLink, FEELS, fmtDuration, healthWeeks, lastDays, linkWaterHabit, removeSleep, saveSleep, setWater, setWaterGoal, shouldAskLink,
   sleepDefaults, sleepMinutes, unlinkWaterHabit, waterCandidate, waterHabit, waterOn, waterSetup,
+  addNap, cancelNight, endNap, fillWater, fmtNap, fixBed, goToBed, napLength, napMinutes, nightsAverage, openNight, removeNap, setSleepFeel, sleepMode, startNap, wakeUp,
 } from '../saude';
 
 /**
@@ -49,16 +50,22 @@ function useSaudeActions(route: ViewProps['route'], base: string) {
   const startAppt = (kind: ApptKind = 'consulta', extra: Partial<Appointment> = {}) => setAppt(newAppt(uid(), kind, new Date().toISOString(), extra));
   const startRoutine = () => setRoutine({ id: uid(), label: '', kind: 'dentista', months: 6, last: null });
   const startBody = () => setBody({ id: uid(), date: todayISO(), values: {} });
-  useSubAction(route, base, { sono: () => setDay(todayISO()), menu: () => setMenu(true), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
+  const [nap, setNap] = useState<string | null>(null);
+  useSubAction(route, base, { sono: () => setDay(todayISO()), cochilo: () => setNap(todayISO()), menu: () => setMenu(true), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
   const sheet = (
     <>
       {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
+      {nap && <NapSheet day={nap} onClose={() => setNap(null)} />}
       {menu && (
         <Sheet title="Criar na Saúde" onClose={() => setMenu(false)}>
           <div className="list">
             <button type="button" className="row" onClick={() => { setMenu(false); setDay(todayISO()); }}>
               <span className="tile-icon small"><Icon name="moon" size={18} /></span>
               <span className="row-body"><span className="row-title">Registrar sono</span><span className="row-meta">Hora de dormir, de acordar e como acordou</span></span>
+            </button>
+            <button type="button" className="row" onClick={() => { setMenu(false); setNap(todayISO()); }}>
+              <span className="tile-icon small"><Icon name="sun" size={18} /></span>
+              <span className="row-body"><span className="row-title">Cochilo</span><span className="row-meta">Com horário; fica separado da noite</span></span>
             </button>
             <button type="button" className="row" onClick={() => { setMenu(false); setPickSource(true); }}>
               <span className="tile-icon small"><Icon name="list" size={18} /></span>
@@ -111,10 +118,36 @@ function LinkAsk() {
   );
 }
 
-function WaterCard({ day }: { day: string }) {
+/** M60: água com barra. − tira um toque, + soma (dois toques = o dobro), e a meta tocável marca o dia inteiro. */
+function WaterBar({ day }: { day: string }) {
   const { data, update } = useStore();
   const { goal, step, unit } = waterSetup(data);
   const amt = waterOn(data, day);
+  const met = amt >= goal;
+  return (
+    <>
+      <div className="water-bar">
+        <span className="tabular water-amount">
+          {fmtQty(amt)} de{' '}
+          <button
+            type="button"
+            className={`btn soft small water-goal${met ? ' met' : ''}`}
+            aria-label={met ? `Meta de ${fmtQty(goal)} ${unit} cumprida` : `Marcar a meta de ${fmtQty(goal)} ${unit} de uma vez`}
+            onClick={() => { if (!met) { update(fillWater(day)); notify('Meta de água marcada', `${fmtQty(goal)} ${unit} hoje.`); } }}
+          >
+            {fmtQty(goal)} {unit}{met && <Icon name="check" size={16} />}
+          </button>
+        </span>
+        <button type="button" className="btn soft water-minus" aria-label={`Menos ${fmtQty(step)} ${unit}`} disabled={amt <= 0} onClick={() => update(setWater(day, amt - step))}>−</button>
+        <button type="button" className="btn primary" onClick={() => update(addWater(day, step))}>+{fmtQty(step)} {unit}</button>
+      </div>
+      <Progress pct={(amt / goal) * 100} />
+    </>
+  );
+}
+
+function WaterCard({ day }: { day: string }) {
+  const { data } = useStore();
   const h = waterHabit(data);
   return (
     <section className="card" aria-label="Água">
@@ -122,42 +155,139 @@ function WaterCard({ day }: { day: string }) {
         <h2><Icon name="drop" size={18} /> Água</h2>
         {h && <Pill tone="green">hábito ligado</Pill>}
       </div>
-      <div className="toggle-row">
-        <span className="tabular">{fmtQty(amt)} de {fmtQty(goal)} {unit}</span>
-        <span className="btn-row">
-          <button type="button" className="btn soft" aria-label={`Menos ${fmtQty(step)} ${unit}`} disabled={amt <= 0} onClick={() => update(setWater(day, amt - step))}>−</button>
-          <button type="button" className="btn primary" onClick={() => update(addWater(day, step))}>+{fmtQty(step)} {unit}</button>
-        </span>
-      </div>
-      <Progress pct={(amt / goal) * 100} />
-      {amt >= goal && <span className="muted small">Meta do dia cumprida.</span>}
+      <WaterBar day={day} />
     </section>
   );
 }
 
-function SleepCard({ day, onOpen }: { day: string; onOpen: (d: string) => void }) {
-  const { data } = useStore();
-  const s = data.health.sleep[day];
+/** M60: o botão do sono muda com a hora: "Vou dormir" à noite, "Acordei" com a noite em aberto, "Registrar a noite" de manhã. Mais o cochilo. */
+function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const now = nowTime();
+  const mode = sleepMode(data, today, now);
+  const open = openNight(data, today);
+  const s = data.health.sleep[today];
+  const nap = data.health.napOpen;
+  const naps = napMinutes(data, today);
+  const [fix, setFix] = useState(false);
+  const napBtn = !nap && (
+    <button type="button" className="btn soft" onClick={() => { update(startNap(today, nowTime())); notify('Cochilo começou', 'Ao acordar, toque em "Acordei do cochilo".'); }}>
+      Cochilo
+    </button>
+  );
+  return (
+    <div className="sleep-quick">
+      {mode === 'dormir' && (
+        <div className="btn-row">
+          <button type="button" className="btn primary sleep-main" onClick={() => { const t = nowTime(); update(goToBed(today, t)); notify('Boa noite', `Deitou às ${t}. De manhã, toque em "Acordei".`); }}>
+            <Icon name="moon" size={18} /> Vou dormir
+          </button>
+          {napBtn}
+        </div>
+      )}
+      {mode === 'acordei' && open && (
+        <div className="sleep-box">
+          <span>
+            Foi dormir às{' '}
+            <button type="button" className="btn soft small tabular" aria-label={`Corrigir a hora de dormir (${open.bed})`} onClick={() => setFix(!fix)}>{open.bed}</button>
+          </span>
+          {fix && (
+            <div className="btn-row">
+              <input className="input" type="time" aria-label="Hora em que foi dormir" value={open.bed} onChange={(ev) => ev.target.value && update(fixBed(ev.target.value))} />
+              <button type="button" className="btn soft" onClick={() => { update(cancelNight()); setFix(false); }}>Não fui dormir</button>
+            </div>
+          )}
+          <button type="button" className="btn primary" onClick={() => { const t = nowTime(); update(wakeUp(today, t)); setFix(false); }}>
+            <Icon name="sun" size={18} /> Acordei agora ({now})
+          </button>
+        </div>
+      )}
+      {mode === 'registrar' && (
+        <div className="btn-row">
+          <button type="button" className="btn soft sleep-main" onClick={() => onOpen(today)}><Icon name="moon" size={18} /> Registrar a noite</button>
+          {napBtn}
+        </div>
+      )}
+      {mode === 'feito' && s && (
+        <>
+          <button type="button" className="row" onClick={() => onOpen(today)}>
+            <span className="row-body">
+              <span className="row-title">Você dormiu <strong className="tabular">{fmtDuration(sleepMinutes(s))}</strong></span>
+              <span className="row-meta tabular">{s.bed} → {s.wake}{s.feel ? ` · ${FEEL_LABEL[s.feel]}` : ''}</span>
+            </span>
+            <Icon name="edit" size={16} />
+          </button>
+          {!s.feel && (
+            <div className="field">
+              <span className="field-label">Como acordou?</span>
+              <Chips<SleepFeel> label="Como acordou" value={null} onChange={(feel) => update(setSleepFeel(today, feel))} options={FEELS.map((f) => ({ value: f.id, label: f.label }))} />
+            </div>
+          )}
+          {napBtn}
+        </>
+      )}
+      {nap && (
+        <div className="sleep-box">
+          <strong>Cochilo em andamento</strong>
+          <span className="muted small tabular">começou às {nap.start} · {fmtNap(sleepMinutes({ bed: nap.start, wake: now }) % (24 * 60))}</span>
+          <button type="button" className="btn primary" onClick={() => { const t = nowTime(); update(endNap(t)); notify('Cochilo registrado', `${nap.start} → ${t}`); }}>Acordei do cochilo</button>
+        </div>
+      )}
+      {naps > 0 && <span className="muted small">+ cochilo {fmtNap(naps)} hoje</span>}
+    </div>
+  );
+}
+
+function SleepCard({ onOpen }: { onOpen: (d: string) => void }) {
   return (
     <section className="card" aria-label="Sono">
       <div className="card-head">
         <h2><Icon name="moon" size={18} /> Sono</h2>
-        <span className="muted small">noite passada</span>
       </div>
-      {s ? (
-        <button type="button" className="row" onClick={() => onOpen(day)}>
-          <span className="row-body">
-            <span className="row-title tabular">{s.bed} → {s.wake} · {fmtDuration(sleepMinutes(s))}</span>
-            <span className="row-meta">{s.feel ? FEEL_LABEL[s.feel] : 'Toque para dizer como acordou'}</span>
-          </span>
-          <Icon name="edit" size={16} />
-        </button>
-      ) : (
-        <button type="button" className="btn soft block" onClick={() => onOpen(day)}>
-          <Icon name="moon" size={18} /> Registrar a noite
-        </button>
-      )}
+      <SleepQuick onOpen={onOpen} />
     </section>
+  );
+}
+
+/** M60: cartão Saúde no Início (água e sono; ligável em Personalizar cartões). */
+export function HealthHomeCard() {
+  const [day, setDay] = useState<string | null>(null);
+  return (
+    <section className="card" aria-label="Saúde">
+      <div className="card-head">
+        <h2><Icon name="heartPulse" size={18} /> Saúde</h2>
+        <a className="link" href="#/saudedia">Abrir</a>
+      </div>
+      <span className="field-label">Água</span>
+      <WaterBar day={todayISO()} />
+      <div className="sleep-sep" aria-hidden="true" />
+      <SleepQuick onOpen={setDay} />
+      {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
+    </section>
+  );
+}
+
+/** M60: registrar um cochilo depois, com horário. */
+function NapSheet({ day, onClose }: { day: string; onClose: () => void }) {
+  const { update } = useStore();
+  const [n, setN] = useState<Nap>({ start: '14:00', end: '14:30' });
+  return (
+    <Sheet
+      title={`Cochilo · ${relativeDay(day)}`}
+      onClose={onClose}
+      footer={<button type="button" className="btn primary block" onClick={() => { update(addNap(day, n)); notify('Cochilo registrado', `${n.start} → ${n.end} · ${fmtNap(napLength(n))}`); onClose(); }}>Salvar</button>}
+    >
+      <div className="grid-2">
+        <Field label="Começou">
+          <input className="input" type="time" value={n.start} onChange={(ev) => ev.target.value && setN({ ...n, start: ev.target.value })} />
+        </Field>
+        <Field label="Acordou">
+          <input className="input" type="time" value={n.end} onChange={(ev) => ev.target.value && setN({ ...n, end: ev.target.value })} />
+        </Field>
+      </div>
+      <p className="muted small tabular">Cochilou {fmtNap(napLength(n))}. Cochilos ficam separados da noite e não entram na média.</p>
+    </Sheet>
   );
 }
 
@@ -190,6 +320,19 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
         <span className="field-label">Como acordou</span>
         <Chips<SleepFeel> label="Como acordou" value={e.feel} onChange={(feel) => setE({ ...e, feel: e.feel === feel ? null : feel })} options={FEELS.map((f) => ({ value: f.id, label: f.label }))} />
       </div>
+      {(data.health.naps[day] ?? []).length > 0 && (
+        <div className="field">
+          <span className="field-label">Cochilos do dia</span>
+          <ul className="list">
+            {(data.health.naps[day] ?? []).map((n, i) => (
+              <li key={`${n.start}-${i}`} className="row">
+                <span className="row-body tabular">{n.start} → {n.end} · {fmtNap(napLength(n))}</span>
+                <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => update(removeNap(day, i))}><Icon name="trash" size={16} /></button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {existing && (
         <button type="button" className="btn soft block danger" onClick={() => { update(removeSleep(day)); onClose(); }}>
           Apagar este registro
@@ -214,7 +357,7 @@ export function SaudeHoje({ route }: ViewProps) {
       <PageHeader title="Hoje" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
       <LinkAsk />
       <WaterCard day={today} />
-      <SleepCard day={today} onOpen={open} />
+      <SleepCard onOpen={open} />
       <MedsToday day={today} onCreate={createMed} />
       <DietToday day={today} onCreate={createPlan} />
       <NextAppts onOpen={editAppt} />
@@ -231,8 +374,11 @@ export function SaudeDia({ route }: ViewProps) {
     <>
       <PageHeader title="Dia" />
       <LinkAsk />
-      <WaterTab />
-      <SleepTab onOpen={open} />
+      <WaterCard day={todayISO()} />
+      <SleepCard onOpen={open} />
+      <LastWeek onOpen={open} />
+      <WaterGoal />
+      <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
       {sheet}
     </>
   );
@@ -287,9 +433,9 @@ export function SaudePage({ route }: ViewProps) {
   );
 }
 
-function WaterTab() {
+/** Meta de água: da Saúde, ou do hábito ligado (e onde se ajusta). */
+function WaterGoal() {
   const { data, update } = useStore();
-  const today = todayISO();
   const h = waterHabit(data);
   const cand = h ? null : waterCandidate(data.habits);
   const { goal, step, unit } = waterSetup(data);
@@ -297,42 +443,78 @@ function WaterTab() {
   const [s, setS] = useState(String(step));
   const num = (v: string) => Number(v.replace(/\./g, '').replace(',', '.'));
   return (
-    <>
-      <WaterCard day={today} />
-      <section className="card" aria-label="Meta de água">
-        <div className="card-head"><h2>Meta</h2></div>
-        {h ? (
-          <>
-            <p className="small">
-              Ligada ao hábito <strong>{h.name}</strong> ({fmtQty(h.goal!)} {h.unit} por dia). A meta muda no hábito, no Núcleo.
-            </p>
-            <div className="btn-row">
-              <a className="btn soft" href="#/nucleo">Abrir o hábito</a>
-              <button type="button" className="btn soft" onClick={() => { update(unlinkWaterHabit()); notify('Hábito desligado', 'A Saúde ficou com uma cópia do histórico.'); }}>Desligar</button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="grid-2">
-              <Field label="Meta por dia (ml)">
-                <input className="input" inputMode="numeric" value={g} onChange={(e) => setG(e.target.value)} onBlur={() => { const n = num(g); if (n > 0) update(setWaterGoal(n, step)); else setG(String(goal)); }} />
-              </Field>
-              <Field label="Cada toque soma (ml)">
-                <input className="input" inputMode="numeric" value={s} onChange={(e) => setS(e.target.value)} onBlur={() => { const n = num(s); if (n > 0) update(setWaterGoal(goal, n)); else setS(String(step)); }} />
-              </Field>
-            </div>
-            {cand && (
-              <button type="button" className="btn soft block" onClick={() => { update(linkWaterHabit(cand.id)); notify('Hábito ligado', `"${cand.name}" agora conta na Saúde.`); }}>
-                <Icon name="sprout" size={18} /> Ligar ao hábito "{cand.name}"
-              </button>
-            )}
-          </>
-        )}
-      </section>
-      <section className="card" aria-label="Últimos 7 dias de água">
-        <div className="card-head"><h2>Últimos 7 dias</h2></div>
+    <section className="card" aria-label="Meta de água">
+      <div className="card-head"><h2>Meta de água</h2></div>
+      {h ? (
+        <>
+          <p className="small">
+            Ligada ao hábito <strong>{h.name}</strong> ({fmtQty(h.goal!)} {h.unit} por dia). Cada toque soma <strong>{fmtQty(step)} {unit}</strong>. Meta e toque mudam no hábito, no Núcleo (campo "Cada toque soma").
+          </p>
+          {h.step !== step && <p className="muted small">O hábito está somando {fmtQty(h.step)} {h.unit} por toque; aqui cada toque soma {fmtQty(step)}. Para marcar tudo de uma vez, toque na meta.</p>}
+          <div className="btn-row">
+            <a className="btn soft" href="#/nucleo">Abrir o hábito</a>
+            <button type="button" className="btn soft" onClick={() => { update(unlinkWaterHabit()); notify('Hábito desligado', 'A Saúde ficou com uma cópia do histórico.'); }}>Desligar</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="grid-2">
+            <Field label="Meta por dia (ml)">
+              <input className="input" inputMode="numeric" value={g} onChange={(e) => setG(e.target.value)} onBlur={() => { const n = num(g); if (n > 0) update(setWaterGoal(n, step)); else setG(String(goal)); }} />
+            </Field>
+            <Field label="Cada toque soma (ml)">
+              <input className="input" inputMode="numeric" value={s} onChange={(e) => setS(e.target.value)} onBlur={() => { const n = num(s); if (n > 0) update(setWaterGoal(goal, n)); else setS(String(step)); }} />
+            </Field>
+          </div>
+          {cand && (
+            <button type="button" className="btn soft block" onClick={() => { update(linkWaterHabit(cand.id)); notify('Hábito ligado', `"${cand.name}" agora conta na Saúde.`); }}>
+              <Icon name="sprout" size={18} /> Ligar ao hábito "{cand.name}"
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** M60: últimos 7 dias em um cartão só, com abas Sono · Água. */
+function LastWeek({ onOpen }: { onOpen: (d: string) => void }) {
+  const { data } = useStore();
+  const today = todayISO();
+  const [tab, setTab] = useState<'sono' | 'agua'>('sono');
+  const days = lastDays(today);
+  const { goal, unit } = waterSetup(data);
+  const avg = nightsAverage(data, days);
+  return (
+    <section className="card" aria-label="Últimos 7 dias">
+      <div className="card-head"><h2>Últimos 7 dias</h2></div>
+      <Segmented<'sono' | 'agua'> label="Últimos 7 dias" value={tab} onChange={setTab} options={[{ value: 'sono', label: 'Sono' }, { value: 'agua', label: 'Água' }]} />
+      {tab === 'sono' ? (
+        <>
+          <div className="toggle-row"><span className="muted small">média das noites</span><strong className="tabular">{avg !== null ? fmtDuration(avg) : '—'}</strong></div>
+          <ul className="list">
+            {days.map((day) => {
+              const s = data.health.sleep[day];
+              const nap = napMinutes(data, day);
+              return (
+                <li key={day}>
+                  <button type="button" className="row" onClick={() => onOpen(day)}>
+                    <span className="row-body">
+                      <span className="row-title">{relativeDay(day)}</span>
+                      <span className="row-meta tabular">{s ? `${s.bed} → ${s.wake}${s.feel ? ` · ${FEEL_LABEL[s.feel]}` : ''}` : 'Sem registro'}</span>
+                      {nap > 0 && <span className="row-meta nap-line">+ cochilo {fmtNap(nap)}</span>}
+                    </span>
+                    <span className="small tabular">{s ? fmtDuration(sleepMinutes(s)) : <Icon name="plus" size={16} />}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <span className="muted small">Pelo dia em que acordou. Cochilos ficam no dia e não entram na média.</span>
+        </>
+      ) : (
         <ul className="list">
-          {lastDays(today).map((day) => {
+          {days.map((day) => {
             const v = waterOn(data, day);
             return (
               <li key={day} className="row">
@@ -345,38 +527,8 @@ function WaterTab() {
             );
           })}
         </ul>
-      </section>
-    </>
-  );
-}
-
-function SleepTab({ onOpen }: { onOpen: (d: string) => void }) {
-  const { data } = useStore();
-  const today = todayISO();
-  return (
-    <>
-      <SleepCard day={today} onOpen={onOpen} />
-      <section className="card" aria-label="Últimas 7 noites">
-        <div className="card-head"><h2>Últimas 7 noites</h2><span className="muted small">pelo dia em que acordou</span></div>
-        <ul className="list">
-          {lastDays(today).map((day) => {
-            const s = data.health.sleep[day];
-            return (
-              <li key={day}>
-                <button type="button" className="row" onClick={() => onOpen(day)}>
-                  <span className="row-body">
-                    <span className="row-title">{relativeDay(day)}</span>
-                    <span className="row-meta tabular">{s ? `${s.bed} → ${s.wake}${s.feel ? ` · ${FEEL_LABEL[s.feel]}` : ''}` : 'Sem registro'}</span>
-                  </span>
-                  <span className="small tabular">{s ? fmtDuration(sleepMinutes(s)) : <Icon name="plus" size={16} />}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
-    </>
+      )}
+    </section>
   );
 }
 
