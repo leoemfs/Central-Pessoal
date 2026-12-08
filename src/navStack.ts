@@ -87,6 +87,12 @@ export function noteScreen(last: Record<string, string>, recent: string[], route
   return { last: { ...last, [k]: r }, recent: [k, ...recent.filter((x) => x !== k)].slice(0, max) };
 }
 
+/** E63: tirar um módulo das Recentes (cartão empurrado para cima): sai da lista e esquece onde parou. */
+export function forgetScreen(last: Record<string, string>, recent: string[], key: string) {
+  const { [key]: _gone, ...rest } = last;
+  return { last: rest, recent: recent.filter((x) => x !== key) };
+}
+
 /**
  * Tocar num módulo (favorito, Menu, Início) abre onde parou. Só quando `to` é a casa de um módulo
  * e a tela atual é de outro módulo: dentro do próprio módulo, a casa continua levando à casa.
