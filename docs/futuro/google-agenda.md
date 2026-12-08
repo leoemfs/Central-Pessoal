@@ -82,3 +82,6 @@ A permissão `calendar.app.created` só deixa o app mexer na agenda que **ele me
 ## C19: conta paga com o acesso vencido (v0.158.1)
 
 O acesso ao Google dura 1 hora e só volta com um toque. Se a conta for paga nesse intervalo, o aviso dela continua no Google Agenda até a próxima sincronização com acesso. Agora, ao marcar conta ou fatura como paga sem acesso válido, o app avisa "O aviso dela ainda está no Google Agenda" com o botão **Atualizar** (`afterBillPaid` em `cloud.ts`; regra pura `billNeedsTap` em `calendarSync.ts`, com teste).
+
+## E61 · Ver o que vai para a agenda (v0.188.0, 08/12)
+Em Configurações › Contas e sincronização › Google Agenda (`#/ajustes/conta/agenda`, `CalendarPage` em `src/modules/ContaGoogle.tsx`): quando a agenda foi atualizada e "Atualizar agora"; um liga/desliga por tipo (Compromissos, Contas a pagar, Tarefas, Remédios, este novo: `googleCalendar.meds`) com a contagem e quando avisa; "O que vai para a agenda" com fichas e a lista por dia. Regras: `calendarSummary`, `reminderText`, `eventsByDay` em `src/calendarSync.ts`. Ideia para depois: tirar um item só da agenda.

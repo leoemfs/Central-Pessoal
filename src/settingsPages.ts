@@ -1,8 +1,8 @@
 /**
  * E22: Configurações por temas, como nos ajustes do celular.
  * A tela abre com a lista de temas; cada tema é uma página própria (#/ajustes/<id>).
- * E58: atalhos embaixo de cada tema e "Buscar ajuste" levam direto ao ajuste (#/ajustes/<id>/<ajuste>),
- * que já abre aberto na página.
+ * E58: "Buscar ajuste" leva direto ao ajuste (#/ajustes/<id>/<ajuste>), que já abre aberto na página.
+ * E60: sem os atalhos embaixo de cada tema (ficam o valor à direita e a busca).
  */
 
 export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'modulos' | 'conta' | 'backup' | 'armazenamento';
@@ -41,15 +41,11 @@ export function settingKey(sub: string): string | null {
   return sub.split('/')[1] || null;
 }
 
-/** Um ajuste que dá para achar na busca (e, com `short`, nos atalhos da lista). */
+/** Um ajuste que dá para achar na busca. */
 export interface SettingItem {
   page: SettingsPageId;
   key: string;
   label: string;
-  /** Nome curto do atalho embaixo do tema; sem ele, o ajuste só aparece na busca. */
-  short?: string;
-  /** Tema da lista que mostra o atalho, quando é outro (ex.: "Módulos à vista" no Início e módulos). */
-  under?: SettingsPageId;
   /** Outras palavras que a pessoa pode digitar. */
   words?: string;
   /** Só existe no computador. */
@@ -57,30 +53,25 @@ export interface SettingItem {
 }
 
 export const SETTING_ITEMS: SettingItem[] = [
-  { page: 'conta', key: 'conta', label: 'Conta Google e sincronização', short: 'Sincronizar', words: 'google drive nuvem entrar sair aparelhos' },
-  { page: 'aparencia', key: 'tema', label: 'Tema', short: 'Tema', words: 'escuro claro automático noite dia' },
-  { page: 'aparencia', key: 'destaque', label: 'Cor de destaque', short: 'Cor de destaque', words: 'cor verde azul roxo botões' },
-  { page: 'aparencia', key: 'estilo', label: 'Estilo dos ícones', short: 'Ícones', words: 'clássico flat desenho' },
+  { page: 'conta', key: 'conta', label: 'Conta Google e sincronização', words: 'sincronizar google drive nuvem entrar sair aparelhos agenda' },
+  { page: 'aparencia', key: 'tema', label: 'Tema', words: 'escuro claro automático noite dia' },
+  { page: 'aparencia', key: 'destaque', label: 'Cor de destaque', words: 'cor verde azul roxo botões' },
+  { page: 'aparencia', key: 'estilo', label: 'Estilo dos ícones', words: 'clássico flat desenho' },
   { page: 'aparencia', key: 'cores', label: 'Cor dos ícones', words: 'colorido monocromático' },
   { page: 'aparencia', key: 'tamanho', label: 'Tamanho dos ícones', words: 'pequeno médio grande', desk: true },
-  { page: 'aparencia', key: 'vidro', label: 'Vidro fosco', short: 'Vidro fosco', words: 'efeitos transparente embaçado fundo' },
-  { page: 'modulos', key: 'vista', label: 'Módulos à vista', short: 'Módulos à vista', under: 'inicio', words: 'ocultar esconder guardar guardados mostrar' },
-  { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', short: 'Barra de baixo', under: 'inicio', words: 'favoritos espaços atalhos' },
-  { page: 'inicio', key: 'montar', label: 'Montar o app do seu jeito', short: 'Montar o app', words: 'começar escolher de novo' },
-  { page: 'barras', key: 'forma', label: 'Forma da casa e do +', short: 'Forma', words: 'redondo quase redondo botões' },
+  { page: 'aparencia', key: 'vidro', label: 'Vidro fosco', words: 'efeitos transparente embaçado fundo' },
+  { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
+  { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
+  { page: 'inicio', key: 'montar', label: 'Montar o app do seu jeito', words: 'começar escolher de novo' },
+  { page: 'barras', key: 'forma', label: 'Forma da casa e do +', words: 'redondo quase redondo botões' },
   { page: 'barras', key: 'volta', label: 'Volta da barra ao fechar o menu', words: 'animação gaveta' },
-  { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', short: 'Nomes', words: 'rótulos texto' },
-  { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', short: 'Rolagem', words: 'rolar sumir' },
-  { page: 'modulos', key: 'jornada', label: 'Modo Jornada', short: 'Jornada', words: 'jogo xp personagem' },
-  { page: 'modulos', key: 'ritmo', label: 'Ritmo do Diário', short: 'Ritmo do Diário', words: 'diário convite escrever' },
-  { page: 'backup', key: 'backup', label: 'Exportar e importar backup', short: 'Exportar', words: 'cópia arquivo importar salvar' },
-  { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', short: 'Apagar tudo', words: 'limpar zerar proteção espaço' },
+  { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto' },
+  { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir' },
+  { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
+  { page: 'modulos', key: 'ritmo', label: 'Ritmo do Diário', words: 'diário convite escrever' },
+  { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar' },
+  { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },
 ];
-
-/** Atalhos embaixo de cada tema da lista. */
-export function shortcutsFor(page: SettingsPageId, items: SettingItem[] = SETTING_ITEMS): SettingItem[] {
-  return items.filter((i) => i.short && (i.under ?? i.page) === page);
-}
 
 const plain = (s: string) =>
   s
@@ -94,7 +85,7 @@ export function searchSettings(q: string, items: SettingItem[] = SETTING_ITEMS):
   if (!terms.length) return [];
   return items.filter((i) => {
     const page = SETTINGS_PAGES.find((p) => p.id === i.page)?.label ?? '';
-    const hay = plain(`${i.label} ${i.short ?? ''} ${i.words ?? ''} ${page}`);
+    const hay = plain(`${i.label} ${i.words ?? ''} ${page}`);
     return terms.every((t) => hay.includes(t));
   });
 }

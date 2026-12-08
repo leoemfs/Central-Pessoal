@@ -10,10 +10,10 @@ import { BarModules } from './Mais';
 import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
-import { GoogleCard } from './ContaGoogle';
+import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
-import { searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, shortcutsFor, themeName, type SettingItem, type SettingsPageId } from '../settingsPages';
+import { searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, themeName, type SettingItem, type SettingsPageId } from '../settingsPages';
 
 
 const UNDO_KEY = 'antesDaImportacao';
@@ -48,6 +48,8 @@ export function Ajustes({ route }: ViewProps) {
     return () => window.clearTimeout(t);
   }, [route.sub, hit]);
   const lineProps = { open: openLine, setOpen: setOpenLine, hit };
+  /** E61: Contas e sincronização › Google Agenda (#/ajustes/conta/agenda). */
+  const gcal = at === 'conta' && hit === 'agenda';
   usePageMenu([
     {
       id: 'busca',
@@ -161,7 +163,7 @@ export function Ajustes({ route }: ViewProps) {
       {page ? (
         <>
           {/* C21: sem "‹ Configurações" aqui: no computador o caminho do topo já leva de volta. */}
-          <PageHeader title={page.label} />
+          <PageHeader title={gcal ? 'Google Agenda' : page.label} />
         </>
       ) : (
         <PageHeader title="Configurações" />
@@ -398,7 +400,7 @@ export function Ajustes({ route }: ViewProps) {
       </>
       )}
 
-      {at === 'conta' && <GoogleCard onMessage={setMessage} />}
+      {at === 'conta' && (gcal ? <CalendarPage /> : <GoogleCard onMessage={setMessage} />)}
 
       {at === 'backup' && (
       <section className={`card${hit === 'backup' ? ' hit' : ''}`} id="aj-backup">
@@ -475,7 +477,7 @@ function cloudLine(status: CloudStatus, lastSavedAt: string | null): string {
 let focusSearch = false;
 
 /** E22: a tela de entrada das Configurações, com os temas em grupos (como nos ajustes do celular).
- *  E58: busca no topo, valor atual à direita e atalhos embaixo de cada tema, que abrem a página já no ajuste. */
+ *  E58: busca no topo e valor atual à direita. E60: sem os atalhos embaixo de cada tema. */
 function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, string>; email: string | null }) {
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -487,35 +489,19 @@ function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, 
   const desk = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 900px)').matches;
   const found = searchSettings(q).filter((i) => desk || !i.desk);
   const href = (i: SettingItem) => `#/ajustes/${i.page}/${i.key}`;
-  const chips = (id: SettingsPageId) => {
-    const list = shortcutsFor(id).filter((i) => desk || !i.desk);
-    if (!list.length) return null;
-    return (
-      <div className="set-chips" aria-label={`Atalhos de ${SETTINGS_PAGES.find((p) => p.id === id)?.label}`}>
-        {list.map((i) => (
-          <a key={i.key} className="set-chip" href={href(i)}>
-            {i.short}
-          </a>
-        ))}
-      </div>
-    );
-  };
   const row = (id: SettingsPageId) => {
     const p = SETTINGS_PAGES.find((x) => x.id === id)!;
     return (
-      <div key={id} className="set-item">
-        <a className="set-row" href={`#/ajustes/${id}`}>
-          <span className="set-icon">
-            <Icon name={p.icon as IconName} />
-          </span>
-          <span className="set-text">
-            <strong>{p.label}</strong>
-          </span>
-          {summaries[id] && <span className="set-val">{summaries[id]}</span>}
-          <Icon name="right" size={18} />
-        </a>
-        {chips(id)}
-      </div>
+      <a key={id} className="set-row" href={`#/ajustes/${id}`}>
+        <span className="set-icon">
+          <Icon name={p.icon as IconName} />
+        </span>
+        <span className="set-text">
+          <strong>{p.label}</strong>
+        </span>
+        {summaries[id] && <span className="set-val">{summaries[id]}</span>}
+        <Icon name="right" size={18} />
+      </a>
     );
   };
   return (

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { billNeedsTap, diffEvents, eventId, wantedEvents, type ExistingEvent } from './calendarSync.ts';
+import { billNeedsTap, calendarSummary, diffEvents, eventId, eventsByDay, reminderText, wantedEvents, type ExistingEvent } from './calendarSync.ts';
 import { emptyData } from './data.ts';
 import type { AppData } from './types.ts';
 
@@ -9,7 +9,7 @@ function base(on = true): AppData {
   const d = emptyData();
   return {
     ...d,
-    settings: { ...d.settings, googleCalendar: { on, events: true, bills: true, tasks: true, calendarId: 'cal', tasksList: null } },
+    settings: { ...d.settings, googleCalendar: { on, events: true, bills: true, tasks: true, meds: true, calendarId: 'cal', tasksList: null } },
     events: [
       { id: 'ev1', title: 'Dentista', date: '2026-11-12', time: '14:30', location: 'Centro', description: '' },
       { id: 'ev2', title: 'Aniversário', date: '2026-11-13', time: '', location: '', description: '' },
@@ -113,4 +113,28 @@ test('M54.4: bloco da rotina com 🔔 avisa na hora em que começa; sem sino, fe
   assert.equal(wantedEvents({ ...base(), rotinas: r }, TODAY).some((e) => e.summary.startsWith('🕒')), false);
   // O sino sobrevive ao backup.
   assert.equal(normalize(JSON.parse(JSON.stringify(d))).rotinas.models.flatMap((m) => m.blocks).filter((b) => b.remind).length, 2);
+});
+
+test('E61: resumo por tipo, aviso em texto e lista por dia', () => {
+  const d = base();
+  d.tasks = d.tasks.map((t) => (t.id === 't1' ? { ...t, remind: true } : t));
+  const w = wantedEvents(d, TODAY);
+  const s = calendarSummary(w);
+  assert.equal(s.evento.count, 3);
+  assert.equal(s.tarefa.count, 1);
+  assert.equal(s.conta.count, 0);
+  assert.equal(s.evento.days, 60);
+  assert.equal(s.remedio.days, 14);
+  const dent = w.find((x) => x.id === eventId('e', 'ev1'))!;
+  assert.equal(dent.kind, 'evento');
+  assert.equal(dent.title, 'Dentista');
+  assert.equal(reminderText(dent), 'aviso 30 min antes');
+  assert.equal(reminderText(w.find((x) => x.kind === 'tarefa')!), 'aviso às 9h');
+  assert.equal(reminderText({ ...dent, reminder: null }), 'sem aviso');
+  assert.equal(reminderText({ ...dent, reminder: 0, start: '2026-11-12T14:30:00' }), 'aviso às 14h30');
+  const days = eventsByDay(w);
+  assert.deepEqual(days.map((x) => x.day), ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-20']);
+  // Compromissos desligados: somem do resumo e da lista.
+  const off = { ...d, settings: { ...d.settings, googleCalendar: { ...d.settings.googleCalendar, events: false } } };
+  assert.equal(calendarSummary(wantedEvents(off, TODAY)).evento.count, 0);
 });
