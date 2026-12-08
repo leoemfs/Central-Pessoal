@@ -171,7 +171,8 @@ export function normalize(raw: unknown): AppData {
       theme: r.version === 2 && (settings.theme === 'light' || settings.theme === 'system') ? settings.theme : 'dark',
       accent: normalizeAccent(settings.accent),
       favorites: normalizeFavorites(settings.favorites),
-      cards: normalizeLayouts(settings.cards),
+      // E64: o antigo "Mostrar no Início" da Jornada virou o cartão desligado no Início (um lugar só).
+      cards: journeyCardOff(normalizeLayouts(settings.cards), settings.journeyCard === false),
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
       barShape: settings.barShape === 'quase' ? 'quase' : 'redondo',
@@ -198,7 +199,7 @@ export function normalize(raw: unknown): AppData {
       visitDays: strings(settings.visitDays),
       journeyUnlockedAt: typeof settings.journeyUnlockedAt === 'string' ? settings.journeyUnlockedAt : null,
       journeyChoice: settings.journeyChoice === 'quero' || settings.journeyChoice === 'depois' ? settings.journeyChoice : null,
-      journeyCard: settings.journeyCard !== false,
+      journeyCard: true,
       hiddenModules: strings(settings.hiddenModules).filter((id, i, a) => MODULES.some((m) => m.id === id) && a.indexOf(id) === i).slice(0, MODULES.length - 3),
       // Quem já tinha dados recebe o convite no Início; instalação nova abre a montagem sozinha.
       setup: settings.setup === 'novo' || settings.setup === 'convite' || settings.setup === 'feito' ? settings.setup : Object.keys(r).length > 0 ? 'convite' : 'novo',
@@ -359,4 +360,12 @@ export function migrateLegacyIncomes(d: AppData): AppData {
   const legacy = { ...d.legacy };
   delete legacy.receitas;
   return { ...d, incomeSources: sources, incomes: [...d.incomes, ...incomes], legacy };
+}
+
+/** E64: quem tinha desligado "Mostrar no Início" da Jornada fica com o cartão desligado no Início. */
+function journeyCardOff(cards: ReturnType<typeof normalizeLayouts>, off: boolean): ReturnType<typeof normalizeLayouts> {
+  if (!off) return cards;
+  const home = cards.inicio ?? { order: [], hidden: [] };
+  if (home.hidden.includes('jornada')) return cards;
+  return { ...cards, inicio: { order: home.order, hidden: [...home.hidden, 'jornada'] } };
 }
