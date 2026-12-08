@@ -346,6 +346,21 @@ export function Ajustes({ route }: ViewProps) {
         />
         <div className="toggle-row">
           <div>
+            <strong>Volta da barra ao fechar o menu</strong>
+            <span className="muted small">Ao abrir o menu, a barra é jogada para cima e some. Ao fechar, ela volta aos poucos: descendo do meio da tela ou abrindo do centro da barra.</span>
+          </div>
+        </div>
+        <Segmented<'meio' | 'centro'>
+          label="Volta da barra ao fechar o menu"
+          value={data.settings.barReturn}
+          onChange={(v) => setSetting({ barReturn: v })}
+          options={[
+            { value: 'meio', label: 'Do meio da tela' },
+            { value: 'centro', label: 'Do centro da barra' },
+          ]}
+        />
+        <div className="toggle-row">
+          <div>
             <strong>Esconder o nome embaixo dos ícones</strong>
             <span className="muted small">Para quem já conhece os ícones: a barra fica mais baixa, só com os desenhos. Segurar o ícone continua mostrando o nome.</span>
           </div>
