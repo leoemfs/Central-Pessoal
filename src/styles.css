@@ -16167,8 +16167,9 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
 
 /* ---------- E63: Multijanelas (telas recentes, uma por módulo) ---------- */
 .pull-up-tip {
-  align-self: center;
-  display: inline-flex;
+  margin: 14px 0 0;
+  display: flex;
+  justify-content: center;
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
