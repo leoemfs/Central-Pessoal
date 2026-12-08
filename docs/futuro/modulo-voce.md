@@ -155,4 +155,4 @@ Troca a ideia de duas abas: o Você ainda não tem atalhos de módulo, então us
 - **Você (casa, no meio):** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque), Conte sobre você (M61) e "Para você".
 - **Seu personagem (esquerda):** o seu eu virtual da Jornada, evoluindo com o seu uso. Com a Jornada desligada, uma tela-convite que mostra o modo Jornada e deixa a pessoa curiosa, com "Ativar a Jornada".
 - **Sua história (direita):** nada para preencher; o app monta com o uso: Seu retrato (M62), linha do tempo das conquistas e Desejado × vivido.
-- Construir junto com o M61.
+- Construir junto com o M61. Prévia: https://claude.ai/artifact/GTdAUVXt7CL6znR6tJSpBy
