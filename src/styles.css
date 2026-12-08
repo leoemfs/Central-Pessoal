@@ -13361,17 +13361,22 @@ body.bar-labels.jn-tall {
    Uma barra no estilo da de Saúde para trocar de parte ou de categoria; a escolhida na cor de destaque do sistema.
    Barras presas (topo, bloco do título com a barra, favoritos) em vidro fosco: o que passa por trás aparece embaçado. */
 :root {
-  --glass: rgb(0 0 0 / 0.66);
-  --glass-blur: blur(24px) saturate(150%);
+  /* Vidro mais suave (08/12, pedido do Leonardo): mais claro, mais transparente e menos desfoque. */
+  --glass: rgb(38 38 44 / 0.42);
+  --glass-blur: blur(12px) saturate(140%);
+  /* Painéis com texto (menus, central): um pouco mais encorpados, para ler bem. */
+  --glass-panel: rgb(34 34 40 / 0.62);
   --bar-track: rgb(28 28 30 / 0.72);
 }
 :root[data-theme='light'] {
-  --glass: rgb(255 255 255 / 0.72);
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-panel: rgb(255 255 255 / 0.74);
   --bar-track: rgb(238 240 243 / 0.8);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
-    --glass: rgb(255 255 255 / 0.72);
+    --glass: rgb(255 255 255 / 0.55);
+    --glass-panel: rgb(255 255 255 / 0.74);
     --bar-track: rgb(238 240 243 / 0.8);
   }
 }
@@ -13570,6 +13575,7 @@ body.bar-labels.jn-tall {
 /* E37: vidro fosco desligado: barras com fundo sólido. */
 body.no-glass {
   --glass: var(--bg);
+  --glass-panel: var(--surface);
   --glass-blur: none;
 }
 body.no-glass .tabbar:not(.jn-gamebar) {
@@ -17172,10 +17178,44 @@ body.notices-open .topbar.hidden {
 
 /* Central com o mesmo vidro das barras, só com Vidro fosco ligado (Configurações). */
 body:not(.no-glass) .notice-center {
-  background: var(--glass);
+  background: var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 body:not(.no-glass) .notice-dim.on {
   opacity: 0.2;
+}
+
+/* Com a central aberta, a tela de trás não rola: só a lista de avisos rola. */
+body.notices-open {
+  overflow: hidden;
+}
+.notice-center {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.notice-center .nc-list {
+  touch-action: pan-y;
+}
+.notice-center .nc-foot {
+  touch-action: none;
+}
+.notice-center .nc-grab {
+  padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+  margin-bottom: calc(-1 * env(safe-area-inset-bottom));
+}
+
+/* Vidro fosco (com a opção ligada) também no Menu, nas multijanelas e nos menus de ações. */
+body:not(.no-glass) .pull-drawer,
+body:not(.no-glass) .page-menu,
+body:not(.no-glass) .sheet:has(.quick-list),
+body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+body:not(.no-glass) .jn-wins {
+  background: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }

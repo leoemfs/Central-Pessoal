@@ -289,7 +289,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
             );
           })}
         </div>
-        <div className="nc-foot">
+        <div className="nc-foot" {...handle}>
           {clearable.length > 0 && (
             <button type="button" className="btn soft" onClick={() => act((d) => dismissNotices(d, clearable, today), 'Avisos limpos')}>
               Limpar tudo
