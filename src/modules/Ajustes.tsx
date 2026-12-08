@@ -10,6 +10,7 @@ import { BarModules } from './Mais';
 import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
+import { HOME_SCREEN, homeToggles, setHomeCard } from '../homeCards';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
@@ -151,7 +152,7 @@ export function Ajustes({ route }: ViewProps) {
   const summaries: Record<SettingsPageId, string> = {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
     aparencia: themeName(data.settings.theme),
-    inicio: `${visibleFrom(data.settings.hiddenModules).length} à vista`,
+    inicio: `${homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules).filter((c) => c.on).length} cartões`,
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
@@ -232,7 +233,7 @@ export function Ajustes({ route }: ViewProps) {
         <h3 className="set-block">Ícones</h3>
         <div className="set-group">
           <Line id="estilo" label="Estilo" value={iconStyle === 'flat' ? 'Flat' : 'Clássico'} {...lineProps}>
-            <div className="opt-rows" role="radiogroup" aria-label="Estilo dos ícones">
+            <div className="opt-rows opt-cards" role="radiogroup" aria-label="Estilo dos ícones">
               {([
                 ['classico', 'Clássico', 'Desenho com fundo suave, como sempre foi.'],
                 ['flat', 'Flat', 'Quadrado com degradê, também na barra.'],
@@ -244,7 +245,7 @@ export function Ajustes({ route }: ViewProps) {
             </div>
           </Line>
           <Line id="cores" label="Cor" value={iconColors === 'mono' ? 'Monocromático' : 'Colorido'} {...lineProps}>
-            <div className="opt-rows" role="radiogroup" aria-label="Cor dos ícones">
+            <div className="opt-rows opt-cards" role="radiogroup" aria-label="Cor dos ícones">
               {([
                 ['cores', 'Colorido', 'Cada módulo e categoria com a sua cor.'],
                 ['mono', 'Monocromático', 'Tudo na cor de destaque.'],
@@ -282,29 +283,32 @@ export function Ajustes({ route }: ViewProps) {
 
       {at === 'inicio' && (
       <>
-        <div className="set-group">
-          <a className={`set-row${hit === 'modulos' ? ' hit' : ''}`} href="#/ajustes/barras/modulos">
-            <span className="set-text">
-              <strong>Módulos da barra de baixo</strong>
-              <span>Os 3 espaços ao lado da casa</span>
-            </span>
-            <Icon name="right" size={18} />
-          </a>
-          <a className="set-row" href="#/ajustes/modulos/vista">
-            <span className="set-text">
-              <strong>Módulos à vista</strong>
-              <span>{visibleFrom(data.settings.hiddenModules).length} de {MODULES.length} · ocultar fica em Ajustes dos módulos</span>
-            </span>
-            <Icon name="right" size={18} />
-          </a>
+        {/* E64 (08/12): só o que aparece no Início. A posição fica no lápis (⋮ › Personalizar cartões, no Início). */}
+        <h3 className="set-block" id="aj-cartoes">Cartões do Início</h3>
+        <p className="muted small set-note">Para mudar a posição, use ⋮ › Personalizar cartões, no próprio Início. Avisos importantes não desligam.</p>
+        <div className={`set-group${hit === 'cartoes' ? ' hit' : ''}`}>
+          {homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules).map((c) => (
+            <SwitchLine
+              key={c.id}
+              id={`card-${c.id}`}
+              label={c.label}
+              desc=""
+              checked={c.on}
+              onChange={(on) => update((d) => ({ ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [HOME_SCREEN]: setHomeCard(d.settings.cards[HOME_SCREEN], c.id, on) } } }))}
+            />
+          ))}
         </div>
-        <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
-          <h3 className="pz-title first">Montar o app</h3>
-          <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>
-          <button type="button" className="btn soft block" onClick={() => openSetup('convite')}>
-            <Icon name="grid" size={16} /> Montar o app do seu jeito
-          </button>
-        </section>
+        {!data.settings.hiddenModules.includes('diario') && (
+          <>
+            <h3 className="set-block">Frequência</h3>
+            <div className="set-group">
+              <Line id="ritmo" label="Convite do Diário" value={rhythmLabel(data.settings.journalRhythm)} {...lineProps}>
+                <p className="muted small" style={{ marginBottom: 10 }}>O Início só convida nesse ritmo e nunca conta falta.</p>
+                <RhythmPicker value={data.settings.journalRhythm} onChange={(journalRhythm) => setSetting({ journalRhythm })} />
+              </Line>
+            </div>
+          </>
+        )}
       </>
       )}
 
@@ -339,24 +343,10 @@ export function Ajustes({ route }: ViewProps) {
             <h3 className="set-block">Jornada</h3>
             <div className="set-group">
               <SwitchLine id="jornada" hit={hit} label="Modo Jornada" desc="Desligado, o app fica sem nada de jogo. Nada se perde: o XP e os registros continuam guardados, e a Jornada volta inteira ao ligar." checked={data.settings.journeyChoice === 'quero'} onChange={(v) => setSetting({ journeyChoice: v ? 'quero' : 'depois' })} />
-              {data.settings.journeyChoice === 'quero' && (
-                <SwitchLine id="jornada-inicio" label="Mostrar no Início" desc="Um cartão com o personagem, o nível e o que há de novo." checked={data.settings.journeyCard} onChange={(v) => setSetting({ journeyCard: v })} />
-              )}
             </div>
           </>
         )}
 
-        {!data.settings.hiddenModules.includes('diario') && (
-          <>
-            <h3 className="set-block">Diário</h3>
-            <div className="set-group">
-              <Line id="ritmo" label="Ritmo" value={rhythmLabel(data.settings.journalRhythm)} {...lineProps}>
-                <p className="muted small" style={{ marginBottom: 10 }}>O Início só convida nesse ritmo e nunca conta falta.</p>
-                <RhythmPicker value={data.settings.journalRhythm} onChange={(journalRhythm) => setSetting({ journalRhythm })} />
-              </Line>
-            </div>
-          </>
-        )}
         <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Ajustes novos de módulos entram aqui.</p>
       </>
       )}
@@ -367,6 +357,13 @@ export function Ajustes({ route }: ViewProps) {
           <h3 className="pz-title first">Módulos da barra de baixo</h3>
           <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
           <BarModules />
+        </section>
+        <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
+          <h3 className="pz-title first">Montar o app</h3>
+          <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>
+          <button type="button" className="btn soft block" onClick={() => openSetup('convite')}>
+            <Icon name="grid" size={16} /> Montar o app do seu jeito
+          </button>
         </section>
         <h3 className="set-block">Barra de baixo</h3>
         <div className="set-group">
@@ -577,16 +574,14 @@ function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, 
 const SIZE_NAMES = { p: 'Pequeno', m: 'Médio', g: 'Grande' } as const;
 
 /** E58: um ajuste numa linha com o valor atual; tocar abre a escolha ali mesmo (uma linha aberta por vez). */
-function Line({ id, label, value, open, setOpen, hit, desk, children }: { id: string; label: string; value: string; open: string | null; setOpen: (v: string | null) => void; hit: string | null; desk?: boolean; children: ReactNode }) {
-  const on = open === id;
+function Line({ id, label, hit, desk, children }: { id: string; label: string; value: string; open: string | null; setOpen: (v: string | null) => void; hit: string | null; desk?: boolean; children: ReactNode }) {
+  // E64 (08/12): sem abrir e fechar; as opções ficam sempre à mostra.
   return (
-    <div id={`aj-${id}`} className={`set-line${on ? ' open' : ''}${hit === id ? ' hit' : ''}${desk ? ' desk-only' : ''}`}>
-      <button type="button" className="set-line-head" aria-expanded={on} onClick={() => setOpen(on ? null : id)}>
+    <div id={`aj-${id}`} className={`set-line${hit === id ? ' hit' : ''}${desk ? ' desk-only' : ''}`}>
+      <div className="set-line-head fixed">
         <span className="set-line-label">{label}</span>
-        <span className="set-val">{value}</span>
-        <Icon name={on ? 'up' : 'down'} size={18} />
-      </button>
-      {on && <div className="set-line-body">{children}</div>}
+      </div>
+      <div className="set-line-body">{children}</div>
     </div>
   );
 }
@@ -597,7 +592,7 @@ function SwitchLine({ id, label, desc, checked, onChange, hit }: { id: string; l
     <div id={`aj-${id}`} className={`set-line set-switch${hit === id ? ' hit' : ''}`}>
       <div className="set-text">
         <strong>{label}</strong>
-        <span className="set-desc">{desc}</span>
+        {desc && <span className="set-desc">{desc}</span>}
       </div>
       <Toggle checked={checked} onChange={onChange} label={label} />
     </div>

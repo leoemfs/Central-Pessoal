@@ -27,7 +27,7 @@ test('resumo da aparência', () => {
 test('E58: endereço com o ajuste', () => {
   assert.equal(settingKey('aparencia/destaque'), 'destaque');
   assert.equal(settingKey('aparencia'), null);
-  assert.equal(settingsPage('modulos/ritmo')?.label, 'Ajustes dos módulos');
+  assert.equal(settingsPage('inicio/ritmo')?.label, 'Início');
 });
 
 test('E58: busca sem acento e por palavra parecida', () => {
