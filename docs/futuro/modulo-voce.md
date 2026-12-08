@@ -149,3 +149,8 @@ Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a
 Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
 Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
 Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
+
+## Duas abas: Perfil · Sua história (M63, ideia de 08/12)
+- **Perfil:** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque, sem abrir formulário) e "Para você".
+- **Sua história:** Seu retrato (M62), Sua história no app (linha do tempo), Conte sobre você (M61) e Desejado × vivido.
+- Segue o padrão de abas (barra única no topo, deslizar troca de aba). Construir junto com o M61.
