@@ -54,6 +54,12 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const [tipOn, setTipOn] = useState(false);
+  /** Hora em que o menu fechou: o toque no ⋮ que fecha o menu não pode abri-lo de novo (C22). */
+  const closedAt = useRef(0);
+  const close = () => {
+    closedAt.current = Date.now();
+    setOpen(false);
+  };
   useEffect(() => {
     if (!tip) return;
     setTipOn(true);
@@ -69,6 +75,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
       setTipOn(false);
       onTipSeen?.();
     }
+    if (!open && Date.now() - closedAt.current < 500) return;
     setOpen((v) => !v);
   }
   /** Fecha o menu e só depois faz a ação (o voltar do menu termina antes de abrir outra tela ou janela). */
@@ -82,7 +89,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
     };
     window.addEventListener('popstate', run);
     window.setTimeout(run, 400);
-    setOpen(false);
+    close();
   }
   return (
     <>
@@ -90,7 +97,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
         <Icon name="moreV" />
       </button>
       {tipOn && !open && <MenuTip anchor={btn.current} />}
-      {open && <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={() => setOpen(false)} />}
+      {open && <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={close} />}
     </>
   );
 }
