@@ -332,6 +332,8 @@ export interface Settings {
   sideShortcuts: string[];
   /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
   frostedGlass: boolean;
+  /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */
+  practiceSound: 'voz' | 'sino' | 'silencio';
   /** E41: o balão "Mais opções aqui" do menu ⋮ já apareceu uma vez. */
   menuTipSeen: boolean;
   /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */

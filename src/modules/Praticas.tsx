@@ -12,6 +12,7 @@ import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
 import { CardScreen } from '../Cards';
+import { exerciseCue, nextSound, restCue, soundLabel, spoken, stretchCue, TEN_LEFT, tenLeft, type PracticeSound } from '../voz';
 
 export type Practice =
   | { kind: 'med'; minutes: number }
@@ -36,14 +37,34 @@ export function practiceFromLink(link: string, rec: ReturnType<typeof recommende
 
 // ---------- Som ----------
 
-const BELL_KEY = 'central-pessoal:sino';
-const bellOn = () => {
+/** M58: modo do som da prática aberta (começa no padrão de Configurações; o alto-falante muda só aquela vez). */
+let mode: PracticeSound = 'voz';
+const bellOn = () => mode !== 'silencio';
+
+/** Fala um texto com a voz do celular, em português (interrompe a fala anterior). */
+function say(text: string) {
+  if (mode !== 'voz' || !text) return;
   try {
-    return localStorage.getItem(BELL_KEY) !== '0';
+    const sy = window.speechSynthesis;
+    if (!sy) return;
+    sy.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR';
+    const v = sy.getVoices().find((x) => x.lang.replace('_', '-').toLowerCase() === 'pt-br') ?? sy.getVoices().find((x) => x.lang.toLowerCase().startsWith('pt'));
+    if (v) u.voice = v;
+    u.rate = 0.95;
+    sy.speak(u);
   } catch {
-    return true;
+    /* sem voz */
   }
-};
+}
+function hush() {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* ignora */
+  }
+}
 let audio: AudioContext | null = null;
 /** Sino suave gerado no aparelho (sem arquivo de som). */
 function bell(soft = false) {
@@ -109,7 +130,8 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
   const { data, update } = useStore();
   const [done, setDone] = useState<Done | null>(null);
   const [feel, setFeelState] = useState<PracticeSession['feel']>(null);
-  const [sound, setSound] = useState(bellOn);
+  const [sound, setSound] = useState<PracticeSound>(() => (mode = data.settings.practiceSound));
+  useEffect(() => hush, []);
   const mind = p.kind === 'med' || p.kind === 'guided' || p.kind === 'breath';
 
   function finish(s: NewSession, title: string, lines: string) {
@@ -119,12 +141,11 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
     setDone({ title, lines, marked, sessionId: id });
   }
   function toggleSound() {
-    try {
-      localStorage.setItem(BELL_KEY, sound ? '0' : '1');
-    } catch {
-      /* ignora */
-    }
-    setSound(!sound);
+    const n = nextSound(sound);
+    mode = n;
+    if (n !== 'voz') hush();
+    setSound(n);
+    notify(soundLabel(n), 'Só nesta prática. O padrão fica em Configurações › Ajustes dos módulos.');
   }
 
   let screen: ReactNode;
@@ -178,9 +199,9 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
           <button type="button" className="pr-round" onClick={onClose} aria-label="Sair sem salvar">
             <Icon name="x" />
           </button>
-          <button type="button" className="pr-round" onClick={toggleSound} aria-label={sound ? 'Desligar o sino' : 'Ligar o sino'} aria-pressed={sound}>
-            <Icon name="bell" size={18} />
-            {!sound && <span className="pr-mute" aria-hidden="true" />}
+          <button type="button" className="pr-round" onClick={toggleSound} aria-label={`Som: ${soundLabel(sound)}. Tocar para trocar`}>
+            <Icon name={sound === 'voz' ? 'volume' : 'bell'} size={18} />
+            {sound === 'silencio' && <span className="pr-mute" aria-hidden="true" />}
           </button>
         </div>
       )}
@@ -198,10 +219,14 @@ function Meditate({ p, finish, onCancel }: RunProps & { p: Extract<Practice, { k
   const ended = useRef(false);
   const step = g ? Math.min(g.steps.length - 1, Math.floor(sw.elapsed / (total / g.steps.length))) : 0;
   useEffect(() => bell(), []);
+  useEffect(() => {
+    say(spoken(g ? g.steps[step] : 'Respire no seu ritmo. Se a mente fugir, volte com gentileza.'));
+  }, [step]);
   function end(full: boolean) {
     if (ended.current) return;
     ended.current = true;
     bell();
+    say('Fim da meditação.');
     if (!full && sw.elapsed < 30) return onCancel();
     finish({ type: 'meditacao', sub: g ? (p as { id: string }).id : '', title: g ? g.title : 'Meditação', minutes: sw.elapsed / 60 }, g ? g.title : 'Meditação', `${minText(sw.elapsed / 60)}. ${full ? 'Você ficou até o fim.' : 'Cada minuto conta.'}`);
   }
@@ -243,6 +268,7 @@ function Breathe({ id, finish, onCancel }: RunProps & { id: string }) {
     if (finished.current) return;
     finished.current = true;
     bell();
+    if (complete >= 1) say('Muito bem. Respiração concluída.');
     if (complete < 1) return onCancel();
     finish({ type: 'respiracao', sub: id, title: b.title, minutes: (Date.now() - start.current) / 60000 }, b.title, `${complete} ${complete === 1 ? 'ciclo completo' : 'ciclos completos'}.`);
   }
@@ -266,6 +292,11 @@ function Breathe({ id, finish, onCancel }: RunProps & { id: string }) {
     if (pos.phase === -2) end(rounds);
   });
   const ph = pos.phase >= 0 ? b.phases[pos.phase] : null;
+  const phKey = `${pos.round}-${pos.phase}`;
+  useEffect(() => {
+    if (pos.phase === -1) say('Prepare-se.');
+    else if (ph) say(ph[0]);
+  }, [phKey]);
   const scale = ph ? (ph[2] ? 1 : 0.62) : 0.62;
   const dur = ph && (ph[0] === 'Inspire' || ph[0] === 'Expire') ? ph[1] : 0.4;
   return (
@@ -301,6 +332,7 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
       if (ended.current) return;
       ended.current = true;
       bell();
+      say('Alongamento concluído. O corpo agradece.');
       finish({ type: 'alongamento', sub: id, title: `Alongamento · ${x.title}`, minutes: (Date.now() - start.current) / 60000 }, x.title, `${x.moves.length} movimentos. O corpo agradece.`);
       return;
     }
@@ -316,6 +348,12 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
   useEffect(() => {
     if (left <= 0) go(idx + 1);
   });
+  useEffect(() => {
+    if (!paused && tenLeft(x.moves[idx][1], left)) say(TEN_LEFT);
+  }, [left]);
+  useEffect(() => {
+    say(stretchCue(x.moves[idx][0], x.moves[idx][2]));
+  }, [idx]);
   const m = x.moves[idx];
   const pct = ((m[1] - left) / m[1]) * 100;
   return (
@@ -536,6 +574,7 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
     if (ended.current || !w) return;
     ended.current = true;
     bell();
+    if (done.current) say('Treino concluído. Bom trabalho!');
     if (!done.current) return onCancel();
     finish(
       { type: 'treino', sub: 'casa', title: `Treino em casa · ${w.title}`, minutes: (Date.now() - start.current) / 60000, sets: done.current },
@@ -570,6 +609,13 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
   useEffect(() => {
     if (!w) onCancel();
   });
+  useEffect(() => {
+    if (!st) return;
+    say(rest ? restCue(i === 0, w!.rest, st.ex.name, st.ex.kind, st.amount) : exerciseCue(st.ex.name, st.ex.kind, st.amount));
+  }, [i, rest]);
+  useEffect(() => {
+    if (timed && !paused && st && tenLeft(rest ? (i === 0 ? 5 : w!.rest) : st.amount, left)) say(TEN_LEFT);
+  }, [left]);
   if (!w || !st) return null;
 
   const total = rest ? (i === 0 ? 5 : w.rest) : st.amount;
@@ -697,7 +743,7 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           Começar meditação livre
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
-          Um sino suave no começo e no fim. Funciona sem internet.
+          Sino suave e, se quiser, a voz do celular guiando os passos. Funciona sem internet.
         </p>
       </section>
         ) },
