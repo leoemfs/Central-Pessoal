@@ -394,7 +394,7 @@ export function Ajustes({ route }: ViewProps) {
           <SwitchLine id="nomes" hit={hit} label="Esconder o nome embaixo dos ícones" desc="Para quem já conhece os ícones: a barra fica mais baixa, só com os desenhos. Segurar o ícone continua mostrando o nome." checked={data.settings.hideBarLabels} onChange={(v) => setSetting({ hideBarLabels: v })} />
           <SwitchLine id="rolagem" hit={hit} label="Esconder as barras ao rolar" desc="A barra de cima, o mês e as abas e a barra de baixo somem ao rolar para baixo e voltam ao subir." checked={data.settings.hideOnScroll} onChange={(v) => setSetting({ hideOnScroll: v })} />
         </div>
-        <h3 className="set-block">Menu do celular</h3>
+        <h3 className="set-block">Telas recentes</h3>
         <div className="set-group">
           <SwitchLine
             id="multijanelas"
