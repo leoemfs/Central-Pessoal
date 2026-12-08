@@ -4,6 +4,7 @@ import { cardUsed, getInvoice, installmentLabel, payInvoice, unpayInvoice } from
 import { addMonths, formatDMY, formatMoney, formatMonth } from '../../utils';
 import { CategoryBadge, Empty, Icon, IconButton, Progress, Sheet } from '../../ui';
 import { afterBillPaid } from '../../cloud';
+import { defaultAccount } from '../../accounts';
 import { CardForm } from './CardForm';
 import { ExpenseDetail } from './ExpenseDetail';
 import { PaySheet } from './PaySheet';
@@ -20,6 +21,7 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
   if (!card) return null;
   const inv = getInvoice(data, card, month);
   const used = cardUsed(data, card);
+  const paidFrom = data.accounts.find((a) => a.id === card.invoiceAccounts?.[month])?.name;
 
   function deleteCard() {
     const n = data.expenses.filter((e) => e.cardId === cardId).length;
@@ -61,6 +63,7 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
           <span className="muted small">
             Fecha em {formatDMY(inv.closingDate)} · Vence em {formatDMY(inv.dueDate)}
             {inv.paidAt ? ` · Paga em ${formatDMY(inv.paidAt)}` : ''}
+            {inv.paidAt && paidFrom ? ` · saiu de ${paidFrom}` : ''}
           </span>
         </div>
 
@@ -136,9 +139,10 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
           title={`Pagar fatura ${card.name}`}
           cents={Math.round(inv.total * 100)}
           editableAmount={false}
+          account={data.accounts.length ? defaultAccount(data.accounts, 'debito') : undefined}
           onClose={() => setPaying(false)}
-          onConfirm={(date) => {
-            update((d) => payInvoice(d, card.id, month, date));
+          onConfirm={(date, _cents, accountId) => {
+            update((d) => payInvoice(d, card.id, month, date, accountId));
             afterBillPaid();
             setPaying(false);
           }}

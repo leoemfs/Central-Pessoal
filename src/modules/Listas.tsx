@@ -15,6 +15,7 @@ import {
   catalogByAisle, createListWithItems, MARKET_CAT, packLabel, priceCategories, updateProduct, deleteProduct, updatePriceEntry, deletePriceEntry, mergeProducts,
   priceRange, productSuggestions, addShopItem, cheapest, ensureCategoryProduct, productsWithoutPrice, sizeOptions, packCount, payItem, paidTotal, lastPurchase,
 } from '../lists';
+import { defaultAccount } from '../accounts';
 import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, StickyHead, Toggle, useBackToClose, type IconName } from '../ui';
@@ -1371,14 +1372,18 @@ function FinishSheet({ l, onClose }: { l: UserList; onClose: () => void }) {
   const [launch, setLaunch] = useState(true);
   const [reset, setReset] = useState(true);
   const [cat, setCat] = useState<string | null>(findCat(data.categories, ['mercado', 'aliment', 'supermerc']));
-  const [pay, setPay] = useState(data.vouchers[0]?.id ?? '');
+  // M59 c: "Pago com" junta vales (v:) e contas (a:); débito numa conta desconta do saldo dela.
+  const [pay, setPay] = useState(data.vouchers[0] ? `v:${data.vouchers[0].id}` : data.accounts[0] ? `a:${defaultAccount(data.accounts, 'debito')}` : '');
+  const payOptions = [...data.vouchers.map((x) => ({ value: `v:${x.id}`, label: x.name })), ...data.accounts.map((x) => ({ value: `a:${x.id}`, label: x.kind === 'dinheiro' ? x.name : `Débito ${x.name}` })), { value: '', label: 'Outro (Pix, crédito…)' }];
   const done = l.items.filter((i) => i.done).length;
   function save() {
     const v = parseNum(total) ?? 0;
     const name = data.stores.find((s) => s.id === store)?.name ?? (newStore.trim() || 'Mercado');
-    const voucherId = launch && pay ? pay : null;
-    update(finishShopping(l.id, { total: v, storeName: name, categoryId: launch ? cat : null, reset, voucherId }));
-    notify('Compra concluída', launch && v ? `${formatMoney(v)} lançado em Finanças${voucherId ? ` · pago com ${data.vouchers.find((x) => x.id === voucherId)?.name}` : ''}.` : 'Lista pronta para a próxima.');
+    const voucherId = launch && pay.startsWith('v:') ? pay.slice(2) : null;
+    const accountId = launch && pay.startsWith('a:') ? pay.slice(2) : null;
+    const payName = voucherId ? data.vouchers.find((x) => x.id === voucherId)?.name : accountId ? data.accounts.find((x) => x.id === accountId)?.name : null;
+    update(finishShopping(l.id, { total: v, storeName: name, categoryId: launch ? cat : null, reset, voucherId, accountId }));
+    notify('Compra concluída', launch && v ? `${formatMoney(v)} lançado em Finanças${payName ? ` · pago com ${payName}` : ''}.` : 'Lista pronta para a próxima.');
     onClose();
   }
   return (
@@ -1421,10 +1426,10 @@ function FinishSheet({ l, onClose }: { l: UserList; onClose: () => void }) {
         <Toggle checked={launch} onChange={setLaunch} label="Lançar em Finanças" />
       </div>
       {launch && <ExpenseCategoryChips value={cat} onChange={setCat} />}
-      {launch && data.vouchers.length > 0 && (
+      {launch && (data.vouchers.length > 0 || data.accounts.length > 0) && (
         <div className="field">
           <span className="field-label">Pago com</span>
-          <Chips label="Pago com" value={pay} onChange={setPay} options={[...data.vouchers.map((x) => ({ value: x.id, label: x.name })), { value: '', label: 'Outro (Pix, débito…)' }]} />
+          <Chips label="Pago com" value={pay} onChange={setPay} options={payOptions} />
         </div>
       )}
       <div className="toggle-row">

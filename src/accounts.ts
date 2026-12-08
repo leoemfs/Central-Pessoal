@@ -1,7 +1,8 @@
 /**
  * M59: contas com saldo (banco, conta digital, carteira).
  * Saldo = saldo informado (e ajustes) + receitas recebidas − despesas pagas na conta
- *         − guardado nas caixinhas que ficam nela + tirado delas ± transferências,
+ *         − guardado nas caixinhas que ficam nela + tirado delas ± transferências
+ *         − faturas de cartão pagas por ela,
  * contando só o que aconteceu a partir do dia do cadastro (`startDate`).
  * Sem dependência de interface.
  */
@@ -67,6 +68,7 @@ export function removeAccount(d: AppData, id: string): AppData {
     incomes: d.incomes.map(off),
     incomeSeries: d.incomeSeries.map(off),
     boxes: d.boxes.map(off),
+    cards: d.cards.map((c) => (Object.values(c.invoiceAccounts ?? {}).includes(id) ? { ...c, invoiceAccounts: Object.fromEntries(Object.entries(c.invoiceAccounts ?? {}).filter((e) => e[1] !== id)) } : c)),
   };
 }
 
@@ -77,9 +79,10 @@ export interface AccountMove {
   label: string;
   detail: string;
   amount: number;
+  kind: 'despesa' | 'receita' | 'caixinha' | 'transferencia' | 'fatura';
 }
 
-type Src = Pick<AppData, 'expenses' | 'incomes' | 'boxes' | 'transfers' | 'accounts'>;
+type Src = Pick<AppData, 'expenses' | 'incomes' | 'boxes' | 'transfers' | 'accounts'> & Partial<Pick<AppData, 'cards'>>;
 
 /** Tudo o que mexeu na conta desde o cadastro, do mais novo para o mais antigo. */
 export function accountMoves(d: Src, acc: BankAccount): AccountMove[] {
@@ -88,24 +91,32 @@ export function accountMoves(d: Src, acc: BankAccount): AccountMove[] {
   const moves: AccountMove[] = [];
   for (const e of d.expenses) {
     if (e.accountId !== acc.id || e.cardId || e.voucherId || !e.paidAt || e.paidAt < from) continue;
-    moves.push({ key: `e:${e.id}`, date: e.paidAt, label: e.description, detail: 'Despesa', amount: -e.amount });
+    moves.push({ key: `e:${e.id}`, date: e.paidAt, label: e.description, detail: 'Despesa', amount: -e.amount, kind: 'despesa' });
   }
   for (const i of d.incomes) {
     if (i.accountId !== acc.id || i.voucherId || !i.receivedAt || i.receivedAt < from) continue;
-    moves.push({ key: `i:${i.id}`, date: i.receivedAt, label: i.description, detail: 'Receita', amount: i.amount });
+    moves.push({ key: `i:${i.id}`, date: i.receivedAt, label: i.description, detail: 'Receita', amount: i.amount, kind: 'receita' });
   }
   for (const b of d.boxes) {
     if (b.accountId !== acc.id) continue;
     for (const m of b.moves) {
       if (m.date < from) continue;
       const out = m.kind !== 'retirada';
-      moves.push({ key: `b:${m.id}`, date: m.date, label: b.name, detail: out ? 'Guardado na caixinha' : 'Tirado da caixinha', amount: out ? -m.amount : m.amount });
+      moves.push({ key: `b:${m.id}`, date: m.date, label: b.name, detail: out ? 'Guardado na caixinha' : 'Tirado da caixinha', amount: out ? -m.amount : m.amount, kind: 'caixinha' });
     }
   }
   for (const t of d.transfers) {
     if (t.date < from) continue;
-    if (t.fromId === acc.id) moves.push({ key: `t:${t.id}`, date: t.date, label: `Para ${nameOf(t.toId)}`, detail: t.note || 'Transferência', amount: -t.amount });
-    if (t.toId === acc.id) moves.push({ key: `t:${t.id}`, date: t.date, label: `De ${nameOf(t.fromId)}`, detail: t.note || 'Transferência', amount: t.amount });
+    if (t.fromId === acc.id) moves.push({ key: `t:${t.id}`, date: t.date, label: `Para ${nameOf(t.toId)}`, detail: t.note || 'Transferência', amount: -t.amount, kind: 'transferencia' });
+    if (t.toId === acc.id) moves.push({ key: `t:${t.id}`, date: t.date, label: `De ${nameOf(t.fromId)}`, detail: t.note || 'Transferência', amount: t.amount, kind: 'transferencia' });
+  }
+  for (const c of d.cards ?? []) {
+    for (const [month, accId] of Object.entries(c.invoiceAccounts ?? {})) {
+      const date = c.paidInvoices[month];
+      if (accId !== acc.id || !date || date < from) continue;
+      const total = sum(d.expenses.filter((e) => e.cardId === c.id && e.invoiceMonth === month).map((e) => e.amount));
+      if (total > 0) moves.push({ key: `f:${c.id}:${month}`, date, label: `Fatura ${c.name}`, detail: 'Fatura do cartão', amount: -total, kind: 'fatura' });
+    }
   }
   return moves.sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -117,6 +128,39 @@ export function accountBalance(d: Src, acc: BankAccount): number {
 /** Soma do saldo de todas as contas. */
 export function totalBalance(d: Src): number {
   return sum(d.accounts.map((a) => accountBalance(d, a)));
+}
+
+/** M59 c: Balanço do mês, para os Relatórios. Transferências entre contas não contam como entrou nem saiu. */
+export interface MonthBalance {
+  start: number;
+  now: number;
+  inflow: number;
+  outflow: number;
+  rows: { id: string; name: string; color: string; start: number; now: number }[];
+}
+
+export function monthBalance(d: Src, month: string, today: string = todayISO()): MonthBalance {
+  const first = `${month}-01`;
+  const last = `${month}-31`;
+  const until = today < last ? today : last;
+  const rows: MonthBalance['rows'] = [];
+  let inflow = 0;
+  let outflow = 0;
+  for (const a of d.accounts) {
+    if (a.startDate > last || a.startDate > today) continue;
+    const moves = accountMoves(d, a);
+    const start = sum([a.startBalance, ...moves.filter((m) => m.date < first).map((m) => m.amount)]);
+    const inMonth = moves.filter((m) => m.date >= first && m.date <= until);
+    const now = sum([start, ...inMonth.map((m) => m.amount)]);
+    for (const m of inMonth) {
+      if (m.kind === 'transferencia') continue;
+      if (m.amount > 0) inflow += m.amount;
+      else outflow -= m.amount;
+    }
+    rows.push({ id: a.id, name: a.name, color: a.color, start, now });
+  }
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  return { start: r2(sum(rows.map((r) => r.start))), now: r2(sum(rows.map((r) => r.now))), inflow: r2(inflow), outflow: r2(outflow), rows };
 }
 
 /** Ajusta o saldo para bater com o banco: a diferença entra no saldo informado (nada do histórico muda). */

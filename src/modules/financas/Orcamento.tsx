@@ -6,6 +6,7 @@ import { budgetRows, budgetSummary, categoryAverage, lastMonths, monthReport, mo
 import { addMonths, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
 import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { useCategoryOf } from './shared';
+import { monthBalance } from '../../accounts';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -319,6 +320,8 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
         </>
       )}
 
+      {data.accounts.length > 0 && <BalanceCard month={month} today={today} />}
+
       <section className="card">
         <div className="card-head">
           <h2>Últimos 6 meses</h2>
@@ -376,5 +379,67 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
         </section>
       )}
     </>
+  );
+}
+
+/** M59 c: Balanço das contas no mês: saldo no começo e agora (ou no fim do mês), quanto entrou e quanto saiu. */
+function BalanceCard({ month, today }: { month: string; today: string }) {
+  const { data } = useStore();
+  const b = monthBalance(data, month, today);
+  if (!b.rows.length) return null;
+  const current = month === monthKey(today);
+  const diff = b.now - b.start;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Balanço das contas</h2>
+        <Pill tone={diff >= 0 ? 'green' : 'orange'}>
+          {diff >= 0 ? '+' : '−'}
+          {formatMoney(Math.abs(diff))}
+        </Pill>
+      </div>
+      <ul className="list">
+        <li className="row">
+          <div className="row-body">
+            <span className="row-title">Começo do mês</span>
+          </div>
+          <strong className="tabular">{formatMoney(b.start)}</strong>
+        </li>
+        <li className="row">
+          <div className="row-body">
+            <span className="row-title">Entrou</span>
+          </div>
+          <strong className="tabular green">+{formatMoney(b.inflow)}</strong>
+        </li>
+        <li className="row">
+          <div className="row-body">
+            <span className="row-title">Saiu</span>
+            <span className="row-meta">Débito, Pix, faturas pagas e o que foi guardado nas caixinhas</span>
+          </div>
+          <strong className="tabular red">−{formatMoney(b.outflow)}</strong>
+        </li>
+        <li className="row">
+          <div className="row-body">
+            <span className="row-title">{current ? 'Agora' : 'Fim do mês'}</span>
+          </div>
+          <strong className="tabular">{formatMoney(b.now)}</strong>
+        </li>
+      </ul>
+      {b.rows.length > 1 && (
+        <ul className="list">
+          {b.rows.map((r) => (
+            <li key={r.id} className="row">
+              <span className="dot" style={{ background: r.color }} />
+              <div className="row-body">
+                <span className="row-title">{r.name}</span>
+                <span className="row-meta">Começo: {formatMoney(r.start)}</span>
+              </div>
+              <span className="tabular">{formatMoney(r.now)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="muted small">Transferências entre suas contas não contam como entrada nem saída.</span>
+    </section>
   );
 }
