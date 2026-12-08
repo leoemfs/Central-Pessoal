@@ -415,11 +415,6 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
       >
         <div className="pull-head" onPointerDown={headDown} onPointerMove={headMove} onPointerUp={headUp}>
           <span className="pull-grab" aria-hidden="true" />
-          {multi && !editing && (
-            <span className="pull-up-tip">
-              <Icon name="up" size={14} /> Suba de novo para as janelas
-            </span>
-          )}
           <div className="pull-title">
             <strong>Menu</strong>
             <button type="button" className={`icon-btn${editing ? ' on' : ''}`} aria-pressed={editing} aria-label={editing ? 'Terminar de mudar o Menu' : 'Mudar a ordem e os favoritos'} onClick={() => setEditing((x) => !x)}>
@@ -440,6 +435,11 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
           onClick={(e) => !editing && (e.target as Element).closest('button') && close()}
         >
           <MaisPanel editing={editing} />
+          {multi && !editing && (
+            <p className="pull-up-tip">
+              <Icon name="up" size={14} /> Suba de novo para as janelas
+            </p>
+          )}
         </div>
         {open && <BackCloser onClose={close} />}
       </section>
