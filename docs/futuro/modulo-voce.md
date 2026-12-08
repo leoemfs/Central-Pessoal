@@ -150,7 +150,9 @@ Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
 Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
 Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
 
-## Duas abas: Perfil · Sua história (M63, ideia de 08/12)
-- **Perfil:** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque, sem abrir formulário) e "Para você".
-- **Sua história:** Seu retrato (M62), Sua história no app (linha do tempo), Conte sobre você (M61) e Desejado × vivido.
-- Segue o padrão de abas (barra única no topo, deslizar troca de aba). Construir junto com o M61.
+## Atalhos na barra: Seu personagem · Você · Sua história (M63, ideia de 08/12)
+Troca a ideia de duas abas: o Você ainda não tem atalhos de módulo, então usa a barra de baixo (`barItems` em `src/moduleBar.ts`).
+- **Você (casa, no meio):** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque), Conte sobre você (M61) e "Para você".
+- **Seu personagem (esquerda):** o seu eu virtual da Jornada, evoluindo com o seu uso. Com a Jornada desligada, uma tela-convite que mostra o modo Jornada e deixa a pessoa curiosa, com "Ativar a Jornada".
+- **Sua história (direita):** nada para preencher; o app monta com o uso: Seu retrato (M62), linha do tempo das conquistas e Desejado × vivido.
+- Construir junto com o M61.
