@@ -298,6 +298,13 @@ export interface IncomeSeries {
   createdAt: string;
 }
 
+/** E69: o que foi feito na central de avisos. */
+export interface NoticeState {
+  dismissed: Record<string, string>;
+  snoozed: Record<string, string>;
+  tipSeen: boolean;
+}
+
 export interface Settings {
   theme: Theme;
   /** Cor de destaque escolhida (id de ACCENTS em theme.ts); null = padrão do tema (escuro verde, claro azul). */
@@ -383,6 +390,8 @@ export interface Settings {
   moodPinned: string[];
   /** N9.5: lembretes pelo Google Agenda (vale para todos os aparelhos). */
   googleCalendar: GoogleCalendarSettings;
+  /** E69: central de avisos (sino): avisos dispensados (chave → dia) e adiados (chave → até quando) e a dica "puxe" já vista. */
+  notices: NoticeState;
 }
 
 export interface GoogleCalendarSettings {

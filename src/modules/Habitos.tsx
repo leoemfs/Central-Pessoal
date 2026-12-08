@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
-import { cleanAddress, useSubAction } from '../router';
+import { cleanAddress, useEditLink, useSubAction } from '../router';
 import { usePageMenu } from '../PageMenu';
 import { NucleoGuideCard, NucleoGuideSheet } from './NucleoGuia';
 import { remove, upsert } from '../actions';
@@ -159,6 +159,10 @@ export function Habitos({ route }: ViewProps) {
     novo: () => setForm({ kind: 'construir' }),
     mente: () => setTab('mente'),
     corpo: () => setTab('corpo'),
+  });
+  useEditLink(route, 'nucleo', (id) => {
+    const h = data.habits.find((x) => x.id === id);
+    if (h) setForm({ kind: h.kind, habit: h });
   });
 
   function start(link: string) {

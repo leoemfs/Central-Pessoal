@@ -1,0 +1,436 @@
+/**
+ * E69 (parte 1): sino do Início e central de avisos.
+ * Tocar no sino ou puxá-lo para baixo abre a central, que desce até logo acima da barra de baixo;
+ * empurrar para cima, tocar fora ou em Fechar fecha. Deslizar um aviso: direita = feito, esquerda = dispensar.
+ * Tocar no aviso abre Adiar · Nova data · Editar no módulo. Tudo com Desfazer. Regras em `notices.ts`.
+ */
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { useStore } from './store';
+import { useCloud } from './cloud';
+import { go } from './router';
+import { Icon, notify, Sheet, useBackToClose, type IconName } from './ui';
+import {
+  allNotices, badge, dismissNotices, groupNotices, noticeDate, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices,
+  type Notice, type NoticeGroup, type NoticeKind,
+} from './notices';
+import type { AppData } from './types';
+import { todayISO } from './utils';
+
+const KIND_ICON: Record<NoticeKind, IconName> = {
+  conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud',
+};
+const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
+
+/** Avisos à mostra agora (recalcula a cada minuto, para os adiados voltarem na hora). */
+export function useNotices(): Notice[] {
+  const { data } = useStore();
+  const cloud = useCloud();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return useMemo(() => {
+    const now = new Date();
+    const today = todayISO();
+    const backupDays = data.settings.lastBackupAt ? Math.floor((Date.now() - new Date(data.settings.lastBackupAt).getTime()) / 864e5) : null;
+    const hasData = data.expenses.length + data.journal.length + data.tasks.length + data.events.length > 0;
+    const cloudDays = cloud?.lastSavedAt ? Math.floor((Date.now() - new Date(cloud.lastSavedAt).getTime()) / 864e5) : null;
+    const env = {
+      needsBackup: hasData && !cloud && (backupDays === null || backupDays > 30),
+      backupDays,
+      cloudStuck: !!cloud && cloud.status !== 'ok' && cloud.status !== 'salvando' && (cloudDays === null || cloudDays >= 1),
+      cloudDays,
+    };
+    return visibleNotices(allNotices(data, today, now, env), data.settings.notices, now);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, cloud, tick]);
+}
+
+/** Muda os dados e oferece Desfazer (volta ao que era antes). */
+function useAct() {
+  const { data, update } = useStore();
+  return (fn: (d: AppData) => AppData, title: string) => {
+    const before = data;
+    update(fn);
+    notify(title, undefined, { action: { label: 'Desfazer', fn: () => update(() => before) } });
+  };
+}
+
+/** Sino com o número de avisos (vermelho com vencido ou atrasado). Tocar ou puxar para baixo abre a central. */
+export function NoticeBell() {
+  const { data, update } = useStore();
+  const list = useNotices();
+  const b = badge(list);
+  const [open, setOpen] = useState(false);
+  const [pull, setPull] = useState<number | null>(null);
+  const start = useRef<{ y: number; moved: boolean } | null>(null);
+  const tip = !data.settings.notices.tipSeen && b.count > 0;
+
+  function openIt() {
+    setOpen(true);
+    setPull(null);
+    if (!data.settings.notices.tipSeen) update((d) => ({ ...d, settings: { ...d.settings, notices: { ...d.settings.notices, tipSeen: true } } }));
+  }
+  const down = (e: RPointerEvent<HTMLButtonElement>) => {
+    start.current = { y: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: RPointerEvent<HTMLButtonElement>) => {
+    const s = start.current;
+    if (!s) return;
+    const dy = e.clientY - s.y;
+    if (dy > 8) s.moved = true;
+    if (s.moved) setPull(Math.max(0, dy));
+  };
+  const up = (e: RPointerEvent<HTMLButtonElement>) => {
+    const s = start.current;
+    start.current = null;
+    if (!s) return;
+    const dy = e.clientY - s.y;
+    if (!s.moved || dy > 60) openIt();
+    else setPull(null);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="icon-btn nc-bell"
+        aria-label={b.count ? `Avisos: ${b.count}` : 'Avisos'}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => {
+          start.current = null;
+          setPull(null);
+        }}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openIt())}
+      >
+        <Icon name="bell" />
+        {b.count > 0 && <span className={`bell-badge${b.urgent ? '' : ' calm'}`}>{b.count > 99 ? '99+' : b.count}</span>}
+        {tip && (
+          <span className="bell-tip" aria-hidden="true">
+            puxe <Icon name="down" size={12} />
+          </span>
+        )}
+      </button>
+      {(open || pull !== null) && <NoticeCenter list={list} pull={open ? null : pull} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** A central: desce do topo até logo acima da barra de baixo. */
+function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | null; onClose: () => void }) {
+  const today = todayISO();
+  const act = useAct();
+  const panel = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const [shown, setShown] = useState(false);
+  const [menu, setMenu] = useState<Notice | null>(null);
+  const [bottom, setBottom] = useState(0);
+  const dragStart = useRef<number | null>(null);
+  const groups = groupNotices(list);
+  const clearable = list.filter((n) => !n.sticky);
+
+  useEffect(() => {
+    document.body.classList.add('notices-open');
+    // Até logo acima da barra de baixo (que continua à vista). Sem barra (computador), até perto do fim da tela.
+    const bar = document.querySelector<HTMLElement>('.tabbar');
+    const cs = bar ? getComputedStyle(bar) : null;
+    const b = bar && cs && cs.display !== 'none' && cs.position === 'fixed' ? parseFloat(cs.bottom) + bar.offsetHeight + 10 : 0;
+    setBottom(b);
+    const r = requestAnimationFrame(() => setShown(true));
+    return () => {
+      cancelAnimationFrame(r);
+      document.body.classList.remove('notices-open');
+    };
+  }, []);
+  const real = pull === null;
+  useBackToClose(() => real && close());
+
+  function close() {
+    setShown(false);
+    window.setTimeout(onClose, 220);
+  }
+
+  // Altura do painel para acompanhar o dedo ao puxar o sino.
+  const h = panel.current?.offsetHeight ?? window.innerHeight;
+  const offset = pull !== null ? Math.min(0, -h + pull * 1.2) : drag !== null ? Math.min(0, drag) : shown ? 0 : -h - 20;
+
+  const hDown = (e: RPointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    dragStart.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const hMove = (e: RPointerEvent<HTMLElement>) => {
+    if (dragStart.current === null) return;
+    setDrag(Math.min(0, e.clientY - dragStart.current));
+  };
+  const hUp = (e: RPointerEvent<HTMLElement>) => {
+    if (dragStart.current === null) return;
+    const dy = e.clientY - dragStart.current;
+    dragStart.current = null;
+    setDrag(null);
+    if (dy < -60) close();
+  };
+  const handle = { onPointerDown: hDown, onPointerMove: hMove, onPointerUp: hUp, onPointerCancel: () => ((dragStart.current = null), setDrag(null)) };
+
+  function done(n: Notice) {
+    if (n.kind === 'revisao' || (!n.done && !n.ask)) {
+      if (n.kind === 'revisao') {
+        act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
+        close();
+        window.setTimeout(() => go('revisao'), 280);
+        return;
+      }
+      return dismiss(n);
+    }
+    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Receita confirmada' };
+    act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
+  }
+  function dismiss(n: Notice) {
+    if (n.sticky) {
+      notify('Contas vencidas ficam até serem pagas', 'Dá para adiar tocando no aviso.');
+      return;
+    }
+    act((d) => dismissNotices(d, [n], today), 'Aviso dispensado');
+  }
+  function notYet(n: Notice) {
+    act((d) => snoozeNotice(d, n.key, snoozeUntil('amanha0', new Date()), new Date()), 'Pergunto de novo amanhã');
+  }
+
+  return createPortal(
+    <>
+      <div className={`notice-dim${shown || pull !== null ? ' on' : ''}`} onClick={() => real && close()} aria-hidden="true" />
+      <div
+        ref={panel}
+        className={`notice-center${drag !== null || pull !== null ? ' dragging' : ''}`}
+        style={{ transform: `translateY(${offset}px)`, bottom: bottom ? `${bottom}px` : undefined }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Avisos"
+      >
+        <div className="nc-head" {...handle}>
+          <h2>Avisos</h2>
+          <span className="muted small">{list.length ? `${list.length} ${list.length === 1 ? 'aviso' : 'avisos'}` : ''}</span>
+        </div>
+        <div className="nc-list">
+          {groups.length === 0 && (
+            <div className="nc-empty">
+              <Icon name="check" size={28} />
+              <strong>Tudo em dia</strong>
+              <span className="muted small">Nenhum aviso agora.</span>
+            </div>
+          )}
+          {groups.map((g) => {
+            const canClear = g.items.some((n) => !n.sticky);
+            return (
+              <section key={g.id} className="nc-group">
+                <div className={`nc-group-head ${GROUP_TONE[g.id]}`}>
+                  <span>{g.label}</span>
+                  {canClear && (
+                    <button type="button" className="link small" onClick={() => act((d) => dismissNotices(d, g.items, today), `${g.label}: limpo`)}>
+                      Limpar
+                    </button>
+                  )}
+                </div>
+                {g.items.map((n) => (
+                  <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => setMenu(n)} />
+                ))}
+              </section>
+            );
+          })}
+        </div>
+        <div className="nc-foot">
+          {clearable.length > 0 && (
+            <button type="button" className="btn soft" onClick={() => act((d) => dismissNotices(d, clearable, today), 'Avisos limpos')}>
+              Limpar tudo
+            </button>
+          )}
+          <button type="button" className="btn soft" onClick={close}>
+            Fechar
+          </button>
+        </div>
+        <div className="nc-grab" {...handle} aria-hidden="true">
+          <span />
+        </div>
+      </div>
+      {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={close} />}
+    </>,
+    document.body,
+  );
+}
+
+/** Um aviso que desliza: direita = feito, esquerda = dispensar. Tocar abre o menu do aviso. */
+function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Notice; tone: string; onDone: () => void; onDismiss: () => void; onNotYet: () => void; onOpen: () => void }) {
+  const [dx, setDx] = useState(0);
+  const [gone, setGone] = useState<'l' | 'r' | null>(null);
+  const s = useRef<{ x: number; y: number; axis: 'x' | 'y' | null } | null>(null);
+  const w = useRef(300);
+
+  const down = (e: RPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.nc-act')) return;
+    s.current = { x: e.clientX, y: e.clientY, axis: null };
+    w.current = e.currentTarget.offsetWidth;
+  };
+  const move = (e: RPointerEvent<HTMLDivElement>) => {
+    const st = s.current;
+    if (!st) return;
+    const x = e.clientX - st.x;
+    const y = e.clientY - st.y;
+    if (!st.axis && Math.abs(x) + Math.abs(y) > 8) {
+      st.axis = Math.abs(x) > Math.abs(y) ? 'x' : 'y';
+      if (st.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (st.axis === 'x') setDx(x);
+  };
+  const up = () => {
+    const st = s.current;
+    s.current = null;
+    if (!st) return;
+    // Toque sem arrastar: quem abre o menu é o clique no texto do aviso.
+    if (st.axis !== 'x') return;
+    const limit = w.current * 0.35;
+    if (dx > limit) {
+      setGone('r');
+      window.setTimeout(onDone, 180);
+    } else if (dx < -limit && !n.sticky) {
+      setGone('l');
+      window.setTimeout(onDismiss, 180);
+    } else if (dx < -limit) {
+      onDismiss(); // conta vencida: explica e volta
+    }
+    setDx(0);
+  };
+  const doneLabel = n.ask ? n.ask.yes : n.done ?? 'Tirar';
+  const x = gone === 'r' ? w.current : gone === 'l' ? -w.current : dx;
+
+  return (
+    <div className={`nc-swipe${gone ? ' gone' : ''}`}>
+      <div className="nc-under" aria-hidden="true">
+        <span className="nc-under-done">
+          <Icon name="check" size={16} /> {doneLabel}
+        </span>
+        <span className="nc-under-off">{n.sticky ? 'Fica até pagar' : 'Dispensar'}</span>
+      </div>
+      <div
+        className={`nc-item${dx !== 0 && !gone ? ' dragging' : ''}`}
+        style={{ transform: `translateX(${x}px)` }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => ((s.current = null), setDx(0))}
+      >
+        <span className={`nc-icon ${tone}`}>
+          <Icon name={KIND_ICON[n.kind]} size={18} />
+        </span>
+        <button type="button" className="nc-body" onClick={onOpen}>
+          <span className="nc-title">{n.title}</span>
+          <span className="nc-meta">{n.meta}</span>
+        </button>
+        {n.ask ? (
+          <span className="nc-two">
+            <button type="button" className="nc-act" onClick={onDone}>
+              {n.ask.yes}
+            </button>
+            <button type="button" className="nc-act no" onClick={onNotYet}>
+              {n.ask.no}
+            </button>
+          </span>
+        ) : (
+          n.done && (
+            <button type="button" className="nc-act" onClick={onDone}>
+              {n.done}
+            </button>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Menu compacto do aviso: Adiar · Nova data · Editar no módulo. */
+function NoticeMenu({ n, onClose, onLeave }: { n: Notice; onClose: () => void; onLeave: () => void }) {
+  const { data } = useStore();
+  const act = useAct();
+  const [mode, setMode] = useState<'menu' | 'adiar' | 'data'>('menu');
+  const [date, setDate] = useState(() => noticeDate(data, n) ?? todayISO());
+  const now = new Date();
+
+  function snooze(opt: Parameters<typeof snoozeUntil>[0], label: string) {
+    act((d) => snoozeNotice(d, n.key, snoozeUntil(opt, new Date()), new Date()), `Adiado: ${label.toLowerCase()}`);
+    onClose();
+  }
+  function saveDate() {
+    if (!date) return;
+    act((d) => noticeNewDate(d, n, date), 'Data mudada');
+    onClose();
+  }
+  function edit() {
+    onClose();
+    onLeave();
+    // Espera as janelas fecharem (elas tiram a própria entrada do histórico) antes de mudar de tela.
+    window.setTimeout(() => go(n.edit.to), 280);
+  }
+
+  return (
+    <Sheet title={n.title} onClose={onClose}>
+      {mode === 'menu' && (
+        <div className="quick-list compact">
+          <button type="button" className="tile" onClick={() => setMode('adiar')}>
+            <span className="tile-icon">
+              <Icon name="clock" />
+            </span>
+            <span className="tile-text">
+              <strong>Adiar</strong>
+              <span className="muted">Some e volta na hora escolhida</span>
+            </span>
+            <Icon name="right" size={18} />
+          </button>
+          {n.newDate && (
+            <button type="button" className="tile" onClick={() => setMode('data')}>
+              <span className="tile-icon">
+                <Icon name="calendar" />
+              </span>
+              <span className="tile-text">
+                <strong>Nova data</strong>
+                <span className="muted">Muda a data no próprio item</span>
+              </span>
+              <Icon name="right" size={18} />
+            </button>
+          )}
+          <button type="button" className="tile" onClick={edit}>
+            <span className="tile-icon">
+              <Icon name="edit" />
+            </span>
+            <span className="tile-text">
+              <strong>Editar em {n.edit.label}</strong>
+              <span className="muted">Abre o item no módulo</span>
+            </span>
+            <Icon name="right" size={18} />
+          </button>
+        </div>
+      )}
+      {mode === 'adiar' && (
+        <div className="chips wrap nc-snooze" role="group" aria-label="Adiar até">
+          {snoozeOptions(now).map((o) => (
+            <button key={o.id} type="button" className="chip-btn" onClick={() => snooze(o.id, o.label)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {mode === 'data' && (
+        <div className="nc-date">
+          <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Nova data" />
+          <button type="button" className="btn primary" onClick={saveDate} disabled={!date}>
+            Salvar
+          </button>
+        </div>
+      )}
+    </Sheet>
+  );
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
-import { navigate, useSubAction } from '../../router';
+import { navigate, useEditLink, useSubAction } from '../../router';
 import {
   billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
 } from '../../finance';
@@ -70,6 +70,13 @@ export function Financas({ route }: ViewProps) {
       setTab('receitas');
       setIncomeForm(true);
     },
+  });
+  // E69: vindo da central de avisos, abre a conta (ou a fatura) para editar.
+  useEditLink(route, 'financas', (key) => {
+    if (key.startsWith('fatura:')) {
+      const [, cardId, m] = key.split(':');
+      setInvoice({ cardId, month: m });
+    } else if (data.expenses.some((e) => e.id === key)) setDetailId(key);
   });
 
   // Ao navegar para meses futuros, gera as contas fixas desses meses.

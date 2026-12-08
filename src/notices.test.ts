@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { emptyData } from './data.ts';
+import { allNotices, badge, dismissNotices, groupNotices, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices } from './notices.ts';
+import type { AppData, Expense } from './types.ts';
+
+const today = '2026-12-08'; // terça
+const now = new Date('2026-12-08T10:00:00');
+
+function expense(id: string, dueDate: string, extra: Partial<Expense> = {}): Expense {
+  return {
+    id, description: `Conta ${id}`, amount: 100, categoryId: 'c', kind: 'avulsa', dueDate, paidAt: null, cardId: null,
+    seriesId: null, installment: null, installments: null, createdAt: '', updatedAt: '', ...extra,
+  } as unknown as Expense;
+}
+
+function base(): AppData {
+  const d = emptyData();
+  return {
+    ...d,
+    expenses: [expense('a', '2026-12-05'), expense('b', today), expense('c', '2026-12-12'), expense('d', '2026-12-30')],
+    tasks: [
+      { id: 't1', title: 'Atrasada', notes: '', due: '2026-12-07', priority: 'media', tag: '', done: false, createdAt: '', doneAt: null },
+      { id: 't2', title: 'Hoje', notes: '', due: today, priority: 'media', tag: '', done: false, createdAt: '', doneAt: null },
+      { id: 't3', title: 'Longe', notes: '', due: '2026-12-20', priority: 'media', tag: '', done: false, createdAt: '', doneAt: null },
+    ],
+    events: [
+      { id: 'e1', title: 'Já passou', date: today, time: '08:00', location: '', description: '' },
+      { id: 'e2', title: 'Dentista', date: '2026-12-09', time: '14:00', location: '', description: '' },
+    ],
+    incomes: [{ id: 'i1', seriesId: null, installment: null, description: 'Salário', sourceId: 's', amount: 5000, date: '2026-12-05', receivedAt: null, accountId: null, createdAt: '', updatedAt: '' }],
+  } as AppData;
+}
+
+test('separa em Vencidos, Atrasados, Hoje e Próximos dias', () => {
+  const list = allNotices(base(), today, now);
+  const g = (key: string) => list.find((n) => n.key.startsWith(key))?.group;
+  assert.equal(g('conta:a:'), 'vencidos');
+  assert.equal(g('conta:b:'), 'hoje');
+  assert.equal(g('conta:c:'), 'proximos');
+  assert.equal(g('conta:d:'), undefined); // mais de 7 dias
+  assert.equal(g('tarefa:t1:'), 'atrasados');
+  assert.equal(g('tarefa:t2:'), 'hoje');
+  assert.equal(g('tarefa:t3:'), undefined);
+  assert.equal(g('compromisso:e1:'), undefined); // hora já passou
+  assert.equal(g('compromisso:e2:'), 'proximos');
+  const salario = list.find((n) => n.kind === 'receita');
+  assert.equal(salario?.group, 'atrasados');
+  assert.deepEqual(salario?.ask, { yes: 'Sim', no: 'Ainda não' });
+  assert.deepEqual(groupNotices(list).map((x) => x.id), ['vencidos', 'atrasados', 'hoje', 'proximos']);
+  assert.deepEqual(badge(list), { count: list.length, urgent: true });
+});
+
+test('módulo guardado não gera aviso', () => {
+  const d = base();
+  const list = allNotices({ ...d, settings: { ...d.settings, hiddenModules: ['financas', 'agenda'] } }, today, now);
+  assert.equal(list.length, 0);
+});
+
+test('dispensar some até mudar; conta vencida fica', () => {
+  let d = base();
+  const list = allNotices(d, today, now);
+  d = dismissNotices(d, list, today); // Limpar tudo
+  const left = visibleNotices(allNotices(d, today, now), d.settings.notices, now);
+  assert.deepEqual(left.map((n) => n.key), ['conta:a:2026-12-05']);
+  // Mudou a data da tarefa: o aviso volta.
+  const t1 = list.find((n) => n.ref === 't1')!;
+  d = noticeNewDate(d, t1, today);
+  const back = visibleNotices(allNotices(d, today, now), d.settings.notices, now);
+  assert.ok(back.some((n) => n.key === `tarefa:t1:${today}`));
+});
+
+test('adiar esconde até a hora marcada', () => {
+  let d = base();
+  const n = allNotices(d, today, now).find((x) => x.ref === 't2')!;
+  d = snoozeNotice(d, n.key, snoozeUntil('hora', now), now);
+  assert.ok(!visibleNotices(allNotices(d, today, now), d.settings.notices, now).some((x) => x.key === n.key));
+  const later = new Date('2026-12-08T11:30:00');
+  assert.ok(visibleNotices(allNotices(d, today, later), d.settings.notices, later).some((x) => x.key === n.key));
+});
+
+test('horários de adiar', () => {
+  assert.equal(snoozeUntil('noite', now).getHours(), 20);
+  const am = snoozeUntil('amanha', now);
+  assert.equal(am.getDate(), 9);
+  assert.equal(am.getHours(), 8);
+  assert.equal(snoozeUntil('semana', now).getDate(), 15);
+  assert.ok(!snoozeOptions(new Date('2026-12-08T21:00:00')).some((o) => o.id === 'noite'));
+});
+
+test('feito paga a conta, conclui a tarefa e confirma a receita', () => {
+  let d = base();
+  const list = allNotices(d, today, now);
+  for (const ref of ['a', 't2', 'i1']) d = noticeDone(d, list.find((n) => n.ref === ref)!, today);
+  assert.equal(d.expenses.find((e) => e.id === 'a')?.paidAt, today);
+  assert.equal(d.tasks.find((t) => t.id === 't2')?.done, true);
+  assert.equal(d.incomes[0].receivedAt, today);
+  const keys = allNotices(d, today, now).map((n) => n.ref);
+  assert.ok(!keys.includes('a') && !keys.includes('t2') && !keys.includes('i1'));
+});

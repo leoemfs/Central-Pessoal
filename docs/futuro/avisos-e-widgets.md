@@ -1,6 +1,6 @@
 # Avisos e widgets (E69)
 
-> **Status: prévia aprovada pelo Leonardo em 08/12 ("a prévia ficou ótima"). Falta o "aprovado" para construir.** Prévia: https://claude.ai/artifact/6s5PPWo7HABHPDLPGQ7Zq9
+> **Status: aprovado em 08/12. Parte 1 (sino e central de avisos) feita na v0.199.0; falta a parte 2.** Prévia: https://claude.ai/artifact/6s5PPWo7HABHPDLPGQ7Zq9
 
 ## A ideia
 O Início tem cartões de dois tipos misturados: os que só mostram (humor, mês, estudos) e os que pedem uma ação (conta vencendo, hábito por fazer, backup). A proposta separa os dois:
@@ -62,7 +62,8 @@ Todo módulo novo, e toda tela nova que gera algo com data ou pendência, passa 
 - **M52** (lembrar mais tarde) pode criar avisos.
 
 ## Construção sugerida (G, 2 partes, cada uma numa sessão nova)
-1. **Sino e central de avisos:** lista de avisos (`src/notices.ts`, regra pura com teste), sino com contagem, painel que desce até a barra, grupos, confirmações, deslizar, Limpar, avisos dispensados guardados (`types.ts`/`data.ts`, padrão em `normalize()`).
+1. ~~**Sino e central de avisos:**~~ **feita na v0.199.0.** Como ficou: `src/notices.ts` (lista, grupos, dispensar, adiar, feito, nova data; teste em `notices.test.ts`), `src/Notices.tsx` (sino, central, deslizar, menu do aviso), `settings.notices` (dispensados por chave com a data do item, adiados até a hora; marcas com mais de 90 dias somem), endereço `#/<módulo>/editar/<id>` (`useEditLink` em `router.ts`) em Finanças, Tarefas, Agenda e Núcleo. Receitas abrem Finanças › Receitas (sem abrir a receita). Cobranças recorrentes de cartão ("Netflix foi cobrada?") ficaram para depois: hoje só o salário e as outras receitas previstas pedem confirmação. Na parte 2, os cartões de aviso do Início (contas, orçamento, vale, backup, nuvem, revisão) saem quando a escolha for "Aviso".
+   Texto original: lista de avisos (`src/notices.ts`, regra pura com teste), sino com contagem, painel que desce até a barra, grupos, confirmações, deslizar, Limpar, avisos dispensados guardados (`types.ts`/`data.ts`, padrão em `normalize()`).
 2. **Avisos e widgets no Início:** escolha Aviso · Widget · Desligado (lista só com o que pode ser os dois), widgets que deslizam para sair, widget Agenda (semana/mês), atalhos dos módulos como widget, guia "Como usar".
 
 Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Início), Configurações › Início, `types.ts`/`data.ts`, guia "Como usar"; módulos que geram avisos: Finanças, Agenda, Núcleo, Saúde, Estudos, Objetivos, Carreira, Jornada.
