@@ -138,3 +138,13 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 - Uma pergunta por tela, tudo opcional; cartão no Você com o termômetro (laranja = precisa de atenção) e "Como estou hoje" para atualizar só as notas.
 - **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
 - Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
+
+## Seu retrato: um analista de você (M62, ideia de 08/12)
+Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a partir dos dados do app (regras fixas, sem IA). Só aparece frase quando há dados suficientes (ex.: 3 semanas).
+1. **Humor:** "Seus melhores dias costumam ser sábado e terça"; "Nos dias em que caminhou, o humor foi melhor em 7 de 10"; "Noites com menos de 6 h vieram antes de 4 dos seus 5 piores dias"; humor × gastos.
+2. **O que está funcionando:** "Ler 10 min é seu hábito mais firme: 41 dias em 2 meses"; "Você conclui mais à noite, entre 20h e 22h"; "Treino caiu depois de 12/11".
+3. **Conquistas:** metas alcançadas, caixinhas completas, cursos terminados, numa linha do tempo ("sua história no app").
+4. **Desejado × vivido:** o que contou na entrevista e no M61 comparado aos dados ("Você quis cuidar do dinheiro: anotou gastos em 22 de 30 dias").
+5. **Seu jeito:** manhã ou noite, constância, o que costuma largar e depois de quanto tempo.
+Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
+Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
