@@ -545,6 +545,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| E63 **Grade ou Janelas** (08/12): para sentir a troca; seletor Grade · Janelas no topo do próprio menu e em Configurações, navegável | https://claude.ai/artifact/VqSJZgGQPh19p59G7JP8qk |
 | E63 opção 3, **Menu em janelas** (08/12): Tipo de menu Grade × Janelas (um cartão por módulo, ordem Início → 3 favoritos → demais, mostrando onde parou; 4 atalhos embaixo, sem X), navegável | https://claude.ai/artifact/8oGeDGUgQV37BV2DHXvZwb |
 | E63 enxuto (recomendação de 08/12): sem gestos escondidos; Menu com faixa de **Recentes** no topo, cada módulo volta onde parou, favoritos fora do Menu, barra empurrada pelo Menu, navegável | https://claude.ai/artifact/AUWYvtFmdYnxBQTqHMShno |
 | E63 Multijanelas: telas abertas em cartões, risquinho com jogada para cima (Menu), subir e segurar (Abertas), deslizar para o lado, segurar a casa, ajuste desligado de início, navegável (08/12) | https://claude.ai/artifact/7vE6y82Yhov4aAYGcZQKXA |
