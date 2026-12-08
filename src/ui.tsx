@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { useSwipeMonth } from './useSwipeMonth';
+import { dragStarts, shouldClose } from './sheetDrag';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -465,6 +466,8 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
   });
   useBackToClose(onClose);
   const born = useRef(performance.now());
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useDragToClose(sheetRef, close);
 
   useEffect(() => {
     openSheets.push(me);
@@ -486,7 +489,8 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
       // O menu compacto do + deixa o fundo embaixo do dedo: o "encostar" que vem logo depois do toque não fecha.
       onMouseDown={(e) => e.target === e.currentTarget && !(pop && performance.now() - born.current < 500) && close.current()}
     >
-      <div className={`sheet${size === 'wide' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+      <div ref={sheetRef} className={`sheet${size === 'wide' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+        <div className="sheet-grip" aria-hidden="true" />
         <header className="sheet-head">
           <h2>{title}</h2>
           {badge}
@@ -500,6 +504,77 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
     </div>,
     document.body,
   );
+}
+
+// E56: puxar a janela para baixo fecha (pelo título, ou pelo conteúdo quando ele está no topo).
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], [data-no-drag]';
+
+function useDragToClose(ref: { current: HTMLDivElement | null }, close: { current: () => void }) {
+  useEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const backdrop = sheet.parentElement as HTMLElement;
+    let y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0;
+    let state: 'idle' | 'wait' | 'drag' = 'idle';
+    const scrolled = (el: Element | null) => {
+      for (let n = el; n && n !== sheet; n = n.parentElement) if (n.scrollTop > 0) return true;
+      return false;
+    };
+    const reset = (animate: boolean) => {
+      sheet.style.transition = animate ? 'transform 0.2s ease-out' : '';
+      sheet.style.transform = '';
+      backdrop.style.transition = animate ? 'background-color 0.2s ease-out' : '';
+      backdrop.style.backgroundColor = '';
+    };
+    const onStart = (e: TouchEvent) => {
+      const t = e.target as Element;
+      if (e.touches.length !== 1 || t.closest(NO_DRAG) || scrolled(t)) { state = 'idle'; return; }
+      y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX;
+      lastT = performance.now(); dy = 0; v = 0; state = 'wait';
+    };
+    const onMove = (e: TouchEvent) => {
+      if (state === 'idle') return;
+      const y = e.touches[0].clientY;
+      dy = y - y0;
+      if (state === 'wait') {
+        const s = dragStarts(e.touches[0].clientX - x0, dy);
+        if (s === 'cancel') { state = 'idle'; return; }
+        if (s === 'wait') return;
+        state = 'drag';
+        sheet.style.transition = 'none';
+        backdrop.style.transition = 'none';
+      }
+      e.preventDefault();
+      const now = performance.now();
+      v = (y - lastY) / Math.max(1, now - lastT);
+      lastY = y; lastT = now;
+      const d = Math.max(0, dy);
+      sheet.style.transform = `translateY(${d}px)`;
+      const fade = 1 - Math.min(1, d / sheet.offsetHeight);
+      backdrop.style.backgroundColor = `rgb(0 0 0 / ${(0.6 * fade).toFixed(3)})`;
+    };
+    const onEnd = () => {
+      if (state !== 'drag') { state = 'idle'; return; }
+      state = 'idle';
+      if (shouldClose(dy, sheet.offsetHeight, v)) {
+        sheet.style.transition = 'transform 0.18s ease-in';
+        sheet.style.transform = 'translateY(100%)';
+        backdrop.style.transition = 'background-color 0.18s ease-in';
+        backdrop.style.backgroundColor = 'rgb(0 0 0 / 0)';
+        setTimeout(() => close.current(), 170);
+      } else reset(true);
+    };
+    sheet.addEventListener('touchstart', onStart, { passive: true });
+    sheet.addEventListener('touchmove', onMove, { passive: false });
+    sheet.addEventListener('touchend', onEnd);
+    sheet.addEventListener('touchcancel', onEnd);
+    return () => {
+      sheet.removeEventListener('touchstart', onStart);
+      sheet.removeEventListener('touchmove', onMove);
+      sheet.removeEventListener('touchend', onEnd);
+      sheet.removeEventListener('touchcancel', onEnd);
+    };
+  }, [ref, close]);
 }
 
 // ---------- Tela cheia (práticas e entrevista) ----------
