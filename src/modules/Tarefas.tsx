@@ -4,7 +4,7 @@ import { remove, upsert } from '../actions';
 import type { Priority, Task } from '../types';
 import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
-import { go, useSubAction } from '../router';
+import { go, useEditLink, useSubAction } from '../router';
 import type { ViewProps } from '../App';
 import { Chips, Empty, Field, Icon, IconButton, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 
@@ -173,6 +173,10 @@ export function TarefasPage({ route }: ViewProps) {
   const [filter, setFilter] = useState<TodoFilter>('pendentes');
   useSubAction(route, 'tarefas', { nova: () => setForm('new') });
   const { data } = useStore();
+  useEditLink(route, 'tarefas', (id) => {
+    const t = data.tasks.find((x) => x.id === id);
+    if (t) setForm(t);
+  });
   const today = todayISO();
   const counts = useMemo(() => {
     const all = allTodos(data);

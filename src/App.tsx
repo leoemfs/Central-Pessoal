@@ -6,6 +6,7 @@ import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, typ
 import { buildCrumbs } from './crumbs';
 import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
+import { NoticeBell } from './Notices';
 import { useDesktop } from './wide';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
 import { Icon, Sheet, Toasts, type IconName } from './ui';
@@ -535,6 +536,8 @@ export function App() {
             (section.title ?? section.label)
           )}
         </h1>
+        {/* E69: sino dos avisos, só no Início, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
+        {section.path === 'inicio' && !wide && <NoticeBell />}
         {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ quando há ações. */}
         {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />}
       </header>
@@ -569,6 +572,7 @@ export function App() {
         <div className="desk-head desk-only">
           <Crumbs />
           {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho. */}
+          {section.path === 'inicio' && wide && <NoticeBell />}
           {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
         </div>
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>

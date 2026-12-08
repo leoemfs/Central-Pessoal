@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
-import { go, useSubAction } from '../router';
+import { go, useEditLink, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
@@ -90,6 +90,10 @@ export function Agenda({ route }: ViewProps) {
     novo: () => setEventForm('new'),
     'nova-tarefa': () => go('tarefas/nova'),
     'novo-compromisso': () => setEventForm('new'),
+  });
+  useEditLink(route, 'agenda', (id) => {
+    const ev = data.events.find((x) => x.id === id);
+    if (ev) setEventForm(ev);
   });
 
   usePageMenu([

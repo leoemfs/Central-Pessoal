@@ -289,6 +289,16 @@ export function startNavigation() {
 }
 
 /** Executa uma ação pedida pelo endereço (ex.: #/financas/nova) e limpa o endereço. */
+/** E69: endereço "#/<base>/editar/<id>" (vindo da central de avisos) abre o item já para editar. */
+export function useEditLink(route: Route, base: string, open: (id: string) => void) {
+  useEffect(() => {
+    if (!route.sub.startsWith('editar/')) return;
+    open(decodeURIComponent(route.sub.slice(7)));
+    cleanAddress(base);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.n, route.sub]);
+}
+
 export function useSubAction(route: Route, base: string, actions: Record<string, () => void>) {
   useEffect(() => {
     const fn = actions[route.sub];

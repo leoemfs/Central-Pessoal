@@ -64,7 +64,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -114,6 +114,17 @@ const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !
 const strMap = (x: unknown): Record<string, string> =>
   isRec(x) ? Object.fromEntries(Object.entries(x).filter((e): e is [string, string] => typeof e[1] === 'string')) : {};
 /** N9.5: padrão desligado; com tudo marcado para quando ligar. */
+/** E69: avisos dispensados e adiados (só textos). */
+function normalizeNotices(x: unknown): AppData['settings']['notices'] {
+  const r = isRec(x) ? x : {};
+  const strMap = (v: unknown) => {
+    const o: Record<string, string> = {};
+    if (isRec(v)) for (const [k, s] of Object.entries(v)) if (typeof s === 'string') o[k] = s;
+    return o;
+  };
+  return { dismissed: strMap(r.dismissed), snoozed: strMap(r.snoozed), tipSeen: r.tipSeen === true };
+}
+
 function normalizeGoogleCalendar(x: unknown): AppData['settings']['googleCalendar'] {
   const r = isRec(x) ? x : {};
   return { on: r.on === true, events: r.events !== false, bills: r.bills !== false, tasks: r.tasks !== false, meds: r.meds !== false, calendarId: typeof r.calendarId === 'string' && r.calendarId ? r.calendarId : null, tasksList: typeof r.tasksList === 'string' && r.tasksList ? r.tasksList : null };
@@ -216,6 +227,7 @@ export function normalize(raw: unknown): AppData {
       moodTags: cleanNames(settings.moodTags, []),
       moodPinned: cleanNames(settings.moodPinned, MOOD_TAGS),
       googleCalendar: normalizeGoogleCalendar(settings.googleCalendar),
+      notices: normalizeNotices(settings.notices),
     },
     // Quem já tinha dados (atualização ou backup) não vê a entrevista de surpresa.
     profile: normalizeProfile(r.profile, Object.keys(r).length > 0),

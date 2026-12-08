@@ -1,0 +1,352 @@
+/**
+ * E69 (parte 1): central de avisos (o sino do Início). Regra pura, sem interface.
+ * Junta o que pede ação (contas, tarefas, compromissos, hábitos, receitas a confirmar, orçamento, vale,
+ * revisão, backup e sincronização) em quatro grupos: Vencidos · Atrasados · Hoje · Próximos dias.
+ * Cada aviso tem uma chave que inclui a data do item: dispensado, ele some "até mudar" (mudou a data, volta).
+ */
+import type { AppData, NoticeState } from './types.ts';
+import { openBills, payExpense, payInvoice } from './finance.ts';
+import { receiveIncome } from './incomes.ts';
+import { habitsOfDay, toggleCheck } from './habits.ts';
+import { budgetRows } from './budget.ts';
+import { voucherStatus } from './vouchers.ts';
+import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
+
+export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem';
+
+export const GROUPS: { id: NoticeGroup; label: string }[] = [
+  { id: 'vencidos', label: 'Vencidos' },
+  { id: 'atrasados', label: 'Atrasados' },
+  { id: 'hoje', label: 'Hoje' },
+  { id: 'proximos', label: 'Próximos dias' },
+];
+
+export interface Notice {
+  /** Chave estável (com a data do item): é o que fica guardado ao dispensar ou adiar. */
+  key: string;
+  group: NoticeGroup;
+  kind: NoticeKind;
+  title: string;
+  meta: string;
+  /** Id do item no módulo (conta: chave da conta; fatura: "fatura:<cartão>:<mês>"). */
+  ref: string;
+  /** Rótulo do botão de "feito" (Paguei, Feita, Fiz…). Sem ele, deslizar para a direita só tira o aviso. */
+  done?: string;
+  /** Confirmação com dois botões (Sim / Ainda não). */
+  ask?: { yes: string; no: string };
+  /** Contas vencidas: não saem com Limpar nem dispensando; só pagando (ou adiando). */
+  sticky?: boolean;
+  /** Onde editar o item (endereço sem "#/") e o nome do módulo. */
+  edit: { to: string; label: string };
+  /** Dá para mudar a data de verdade no item? */
+  newDate?: boolean;
+}
+
+export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false };
+
+/** Situação do aparelho que não está nos dados (backup e nuvem), calculada na tela. */
+export interface NoticeEnv {
+  /** Dias desde o último backup (null = nunca), só quando o backup é necessário. */
+  backupDays?: number | null;
+  needsBackup?: boolean;
+  cloudStuck?: boolean;
+  cloudDays?: number | null;
+}
+
+const PROX_BILLS = 7;
+const PROX_OTHERS = 3;
+
+const when = (day: string, today: string) => {
+  const diff = Math.round((fromISO(day).getTime() - fromISO(today).getTime()) / 864e5);
+  if (diff === 0) return 'hoje';
+  if (diff === 1) return 'amanhã';
+  if (diff === -1) return 'ontem';
+  if (diff < 0) return `há ${-diff} dias`;
+  return `em ${diff} dias (${formatDMY(day).slice(0, 5)})`;
+};
+
+/** Todos os avisos de agora, sem olhar o que foi dispensado ou adiado. */
+export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv = {}): Notice[] {
+  const out: Notice[] = [];
+  const hidden = new Set(d.settings.hiddenModules);
+  const fin = !hidden.has('financas');
+
+  // Contas (despesas fora do cartão e faturas).
+  if (fin) {
+    for (const b of openBills(d, addDays(today, PROX_BILLS), today)) {
+      const group: NoticeGroup = b.dueDate < today ? 'vencidos' : b.dueDate === today ? 'hoje' : 'proximos';
+      out.push({
+        key: `conta:${b.key}:${b.dueDate}`,
+        group,
+        kind: 'conta',
+        title: b.title,
+        meta: `${formatMoney(b.amount)} · ${group === 'vencidos' ? `venceu ${when(b.dueDate, today)}` : `vence ${when(b.dueDate, today)}`}`,
+        ref: b.key,
+        done: 'Paguei',
+        sticky: group === 'vencidos',
+        edit: { to: `financas/editar/${encodeURIComponent(b.key)}`, label: 'Finanças' },
+        newDate: b.type === 'despesa',
+      });
+    }
+    // Receitas previstas até hoje e ainda não confirmadas (ex.: salário).
+    for (const i of d.incomes) {
+      if (i.receivedAt || i.date > today || i.date < addDays(today, -31)) continue;
+      out.push({
+        key: `receita:${i.id}:${i.date}`,
+        group: i.date < today ? 'atrasados' : 'hoje',
+        kind: 'receita',
+        title: `${i.description} caiu?`,
+        meta: `${formatMoney(i.amount)} · previsto ${when(i.date, today)}`,
+        ref: i.id,
+        ask: { yes: 'Sim', no: 'Ainda não' },
+        edit: { to: 'financas/receitas', label: 'Finanças' },
+        newDate: true,
+      });
+    }
+    const month = monthKey(today);
+    for (const r of budgetRows(d, month, today).filter((x) => x.alert)) {
+      const name = d.categories.find((c) => c.id === r.categoryId)?.name ?? 'Categoria';
+      const over = r.pct > 1.001;
+      out.push({
+        key: `orcamento:${r.categoryId}:${month}:${over ? 'passou' : 'perto'}`,
+        group: 'hoje',
+        kind: 'orcamento',
+        title: over ? `Orçamento de ${name} passou` : `Orçamento de ${name} quase no fim`,
+        meta: `${Math.round(r.pct * 100)}% usado · ${formatMoney(r.spent)} de ${formatMoney(r.budget)}`,
+        ref: r.categoryId,
+        edit: { to: 'controle', label: 'Finanças' },
+      });
+    }
+    for (const v of d.vouchers) {
+      const s = voucherStatus(d, v, today);
+      if (!s.low) continue;
+      out.push({
+        key: `vale:${v.id}:${s.next ?? month}`,
+        group: 'hoje',
+        kind: 'vale',
+        title: `${v.name} com saldo baixo`,
+        meta: `${formatMoney(s.balance)}${s.next ? ` · recarga em ${formatDMY(s.next).slice(0, 5)}` : ''}`,
+        ref: v.id,
+        edit: { to: 'contas/cartoes', label: 'Finanças' },
+      });
+    }
+  }
+
+  // Tarefas: atrasadas, de hoje e dos próximos 3 dias.
+  if (!hidden.has('agenda')) {
+    for (const t of d.tasks) {
+      if (t.done || !t.due || t.due > addDays(today, PROX_OTHERS)) continue;
+      const group: NoticeGroup = t.due < today ? 'atrasados' : t.due === today ? 'hoje' : 'proximos';
+      out.push({
+        key: `tarefa:${t.id}:${t.due}`,
+        group,
+        kind: 'tarefa',
+        title: t.title,
+        meta: `Tarefa · ${group === 'atrasados' ? `era para ${when(t.due, today)}` : when(t.due, today)}`,
+        ref: t.id,
+        done: 'Feita',
+        edit: { to: `tarefas/editar/${t.id}`, label: 'Tarefas' },
+        newDate: true,
+      });
+    }
+    // Compromissos de hoje (que ainda não passaram) e dos próximos 3 dias.
+    const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    for (const e of d.events) {
+      if (e.date < today || e.date > addDays(today, PROX_OTHERS)) continue;
+      if (e.date === today && e.time && e.time < hm) continue;
+      out.push({
+        key: `compromisso:${e.id}:${e.date}:${e.time}`,
+        group: e.date === today ? 'hoje' : 'proximos',
+        kind: 'compromisso',
+        title: e.title,
+        meta: `Compromisso · ${when(e.date, today)}${e.time ? ` às ${e.time}` : ''}${e.location ? ` · ${e.location}` : ''}`,
+        ref: e.id,
+        edit: { to: `agenda/editar/${e.id}`, label: 'Agenda' },
+        newDate: true,
+      });
+    }
+  }
+
+  // Hábitos e rituais de hoje ainda por fazer.
+  if (!hidden.has('nucleo')) {
+    const day = habitsOfDay(d.habits, today);
+    for (const h of [...day.rituals, ...day.building]) {
+      if (h.checks.includes(today)) continue;
+      out.push({
+        key: `habito:${h.id}:${today}`,
+        group: 'hoje',
+        kind: 'habito',
+        title: h.name,
+        meta: `${h.kind === 'ritual' ? 'Ritual' : 'Hábito'} de hoje${h.time ? ` · ${h.time}` : ''}`,
+        ref: h.id,
+        done: 'Fiz',
+        edit: { to: `nucleo/editar/${h.id}`, label: 'Núcleo' },
+      });
+    }
+  }
+
+  // Hora da revisão semanal (domingo e segunda).
+  const wd = fromISO(today).getDay();
+  if ((wd === 0 || wd === 1) && !hidden.has('diario')) {
+    const sunday = wd === 0 ? today : addDays(today, -1);
+    out.push({
+      key: `revisao:${sunday}`,
+      group: 'hoje',
+      kind: 'revisao',
+      title: 'Hora da revisão semanal',
+      meta: 'Veja como foi a semana e anote o que ajustar',
+      ref: 'revisao',
+      done: 'Abrir',
+      edit: { to: 'revisao', label: 'Revisão' },
+    });
+  }
+
+  if (env.needsBackup) {
+    out.push({
+      key: `backup:${monthKey(today)}`,
+      group: 'atrasados',
+      kind: 'backup',
+      title: env.backupDays == null ? 'Você ainda não fez um backup' : `Último backup há ${env.backupDays} dias`,
+      meta: 'Seus dados ficam só neste aparelho',
+      ref: 'backup',
+      edit: { to: 'ajustes', label: 'Configurações' },
+    });
+  }
+  if (env.cloudStuck) {
+    out.push({
+      key: `nuvem:${today}`,
+      group: 'atrasados',
+      kind: 'nuvem',
+      title: `Sincronização parada${env.cloudDays ? ` há ${env.cloudDays} dia(s)` : ''}`,
+      meta: 'Toque para continuar sincronizando',
+      ref: 'nuvem',
+      edit: { to: 'ajustes', label: 'Configurações' },
+    });
+  }
+  return out;
+}
+
+/** Avisos à mostra: tira os dispensados e os adiados (até a hora marcada). */
+export function visibleNotices(all: Notice[], st: NoticeState, now: Date): Notice[] {
+  const t = now.toISOString();
+  return all.filter((n) => !(n.key in st.dismissed && !n.sticky) && !(st.snoozed[n.key] && st.snoozed[n.key] > t));
+}
+
+/** Avisos por grupo, na ordem Vencidos · Atrasados · Hoje · Próximos dias (grupos vazios ficam de fora). */
+export function groupNotices(list: Notice[]): { id: NoticeGroup; label: string; items: Notice[] }[] {
+  return GROUPS.map((g) => ({ ...g, items: list.filter((n) => n.group === g.id) })).filter((g) => g.items.length > 0);
+}
+
+/** Número do sino e a cor: vermelho se há vencido ou atrasado; verde se não. */
+export function badge(list: Notice[]): { count: number; urgent: boolean } {
+  return { count: list.length, urgent: list.some((n) => n.group === 'vencidos' || n.group === 'atrasados') };
+}
+
+// ---------- Guardar dispensados e adiados ----------
+
+const KEEP_DAYS = 90;
+
+function withNotices(d: AppData, fn: (st: NoticeState) => NoticeState): AppData {
+  return { ...d, settings: { ...d.settings, notices: fn(d.settings.notices) } };
+}
+
+/** Dispensa avisos (some até mudar). Contas vencidas não saem. Apaga marcas com mais de 90 dias. */
+export function dismissNotices(d: AppData, list: Notice[], today: string): AppData {
+  const keys = list.filter((n) => !n.sticky).map((n) => n.key);
+  if (!keys.length) return d;
+  const limit = addDays(today, -KEEP_DAYS);
+  return withNotices(d, (st) => {
+    const dismissed: Record<string, string> = {};
+    for (const [k, v] of Object.entries(st.dismissed)) if (v >= limit) dismissed[k] = v;
+    for (const k of keys) dismissed[k] = today;
+    return { ...st, dismissed };
+  });
+}
+
+export type SnoozeOption = 'hora' | 'noite' | 'amanha' | 'semana';
+
+export const SNOOZE_OPTIONS: { id: SnoozeOption; label: string }[] = [
+  { id: 'hora', label: '1 hora' },
+  { id: 'noite', label: 'Hoje à noite' },
+  { id: 'amanha', label: 'Amanhã' },
+  { id: 'semana', label: 'Próxima semana' },
+];
+
+/** Opções de adiar que fazem sentido agora ("Hoje à noite" some depois das 19h). */
+export function snoozeOptions(now: Date) {
+  return SNOOZE_OPTIONS.filter((o) => o.id !== 'noite' || now.getHours() < 19);
+}
+
+/** Até quando fica adiado: 1 hora; hoje às 20h; amanhã às 8h; daqui a 7 dias às 8h. */
+export function snoozeUntil(opt: SnoozeOption | 'amanha0', now: Date): Date {
+  const at = (days: number, h: number) => {
+    const x = new Date(now);
+    x.setDate(x.getDate() + days);
+    x.setHours(h, 0, 0, 0);
+    return x;
+  };
+  if (opt === 'hora') return new Date(now.getTime() + 3600e3);
+  if (opt === 'noite') return at(0, 20);
+  if (opt === 'amanha') return at(1, 8);
+  if (opt === 'amanha0') return at(1, 0);
+  return at(7, 8);
+}
+
+/** Adia um aviso até `until`. Tira marcas de adiar que já passaram. */
+export function snoozeNotice(d: AppData, key: string, until: Date, now: Date): AppData {
+  const t = now.toISOString();
+  return withNotices(d, (st) => {
+    const snoozed: Record<string, string> = {};
+    for (const [k, v] of Object.entries(st.snoozed)) if (v > t) snoozed[k] = v;
+    snoozed[key] = until.toISOString();
+    return { ...st, snoozed };
+  });
+}
+
+// ---------- Ações nos itens ----------
+
+/** "Feito": paga a conta, conclui a tarefa, marca o hábito, confirma a receita. Os outros só saem da lista. */
+export function noticeDone(d: AppData, n: Notice, today: string): AppData {
+  switch (n.kind) {
+    case 'conta': {
+      if (n.ref.startsWith('fatura:')) {
+        const [, cardId, month] = n.ref.split(':');
+        return payInvoice(d, cardId, month, today);
+      }
+      const e = d.expenses.find((x) => x.id === n.ref);
+      return e ? payExpense(d, e.id, today, e.amount) : d;
+    }
+    case 'tarefa':
+      return { ...d, tasks: d.tasks.map((t) => (t.id === n.ref ? { ...t, done: true, doneAt: new Date().toISOString() } : t)) };
+    case 'habito': {
+      const h = d.habits.find((x) => x.id === n.ref);
+      return h && !h.checks.includes(today) ? toggleCheck(h.id, today)(d) : d;
+    }
+    case 'receita': {
+      const i = d.incomes.find((x) => x.id === n.ref);
+      return i ? receiveIncome(d, i.id, today, i.amount) : d;
+    }
+    default:
+      return dismissNotices(d, [n], today);
+  }
+}
+
+/** Data atual do item (para abrir o "Nova data" já com ela). */
+export function noticeDate(d: AppData, n: Notice): string | null {
+  if (n.kind === 'conta') return d.expenses.find((x) => x.id === n.ref)?.dueDate ?? null;
+  if (n.kind === 'tarefa') return d.tasks.find((x) => x.id === n.ref)?.due ?? null;
+  if (n.kind === 'compromisso') return d.events.find((x) => x.id === n.ref)?.date ?? null;
+  if (n.kind === 'receita') return d.incomes.find((x) => x.id === n.ref)?.date ?? null;
+  return null;
+}
+
+/** "Nova data": muda a data de verdade no item (vencimento, prazo, dia do compromisso, dia previsto). */
+export function noticeNewDate(d: AppData, n: Notice, date: string): AppData {
+  const stamp = new Date().toISOString();
+  if (n.kind === 'conta') return { ...d, expenses: d.expenses.map((e) => (e.id === n.ref && !e.cardId ? { ...e, dueDate: date, updatedAt: stamp } : e)) };
+  if (n.kind === 'tarefa') return { ...d, tasks: d.tasks.map((t) => (t.id === n.ref ? { ...t, due: date } : t)) };
+  if (n.kind === 'compromisso') return { ...d, events: d.events.map((e) => (e.id === n.ref ? { ...e, date } : e)) };
+  if (n.kind === 'receita') return { ...d, incomes: d.incomes.map((i) => (i.id === n.ref ? { ...i, date, updatedAt: stamp } : i)) };
+  return d;
+}
