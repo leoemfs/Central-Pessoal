@@ -22,27 +22,39 @@ const FLICK = 0.6; // px por ms
 const HINT_KEY = 'cp-puxar-dica';
 
 /**
- * E22: a barra de baixo inteira se move com a gaveta (só visual; a barra continua a mesma).
- * - Puxando: acompanha o dedo, subindo e sumindo aos poucos.
- * - Abriu: impulso curto para baixo e é lançada para cima, por cima da gaveta.
- * - Fechou: cai de cima e assenta no lugar original. Soltou antes de abrir: só volta.
+ * E22 + E57: a barra de baixo inteira se move com a gaveta (só visual; a barra continua a mesma).
+ * - Puxando: acompanha o dedo subindo, sem ficar transparente (E57: parecia travada e "apagada").
+ * - Abriu: impulso curto para baixo e é jogada para cima, sumindo.
+ * - Fechou: volta aos poucos, do jeito escolhido em Configurações (`barReturn`):
+ *   "meio" desce do meio da tela até o lugar; "centro" nasce no centro da barra e as peças se abrem para os lados.
+ *   Soltou antes de abrir: só volta.
  * Com "menos movimento" no celular, só some e volta.
  */
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function barFollow(el: HTMLElement, p: number) {
+/** E57: quanto o dedo precisa subir na barra para virar "puxar o menu" (abaixo disso, é toque ou rolagem). */
+const DRAG_START = 28;
+type BarReturn = 'meio' | 'centro';
+const pieces = (el: HTMLElement) =>
+  [el.querySelector<HTMLElement>(':scope > a.tb-home'), el.querySelector<HTMLElement>('.tb-mid'), el.querySelector<HTMLElement>('.tb-plus')] as const;
+function cancelAll(el: HTMLElement) {
   el.getAnimations().forEach((a) => a.cancel());
+  pieces(el).forEach((p) => p?.getAnimations().forEach((a) => a.cancel()));
+}
+function barFollow(el: HTMLElement, p: number) {
+  cancelAll(el);
   el.style.transition = 'none';
   el.style.zIndex = '112';
   el.style.pointerEvents = 'none';
   el.style.transform = `translateY(${-p * 70}px) scale(${1 - p * 0.04})`;
-  el.style.opacity = String(Math.max(0, 1 - p * 1.3));
+  el.style.opacity = '';
 }
 function barClear(el: HTMLElement) {
-  el.getAnimations().forEach((a) => a.cancel());
+  cancelAll(el);
   for (const k of ['transition', 'zIndex', 'pointerEvents', 'transform', 'opacity'] as const) el.style[k] = '';
 }
 function barLaunch(el: HTMLElement) {
-  const from = { transform: el.style.transform || 'none', opacity: el.style.opacity || '1' };
+  const from = { transform: el.style.transform || 'none', opacity: 1 };
+  cancelAll(el);
   el.style.transition = 'none';
   el.style.zIndex = '112';
   el.style.pointerEvents = 'none';
@@ -51,32 +63,45 @@ function barLaunch(el: HTMLElement) {
   el.animate(
     [
       from,
-      { transform: 'translateY(6px) scale(0.98)', opacity: 1, offset: 0.22 }, // impulso
-      { transform: 'translateY(-260px) scale(0.96)', opacity: 0 }, // lançada
+      { transform: 'translateY(8px) scale(0.97)', opacity: 1, offset: 0.2 }, // impulso
+      { transform: 'translateY(-420px) scale(0.8)', opacity: 0 }, // jogada para cima, sumindo
     ],
-    { duration: 380, easing: 'cubic-bezier(0.25, 0.7, 0.3, 1)', fill: 'forwards' },
+    { duration: 520, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)', fill: 'forwards' },
   );
 }
-function barFall(el: HTMLElement) {
-  el.getAnimations().forEach((a) => a.cancel());
+function barFall(el: HTMLElement, mode: BarReturn) {
+  cancelAll(el);
   el.style.transition = 'none';
   el.style.zIndex = '112';
   el.style.pointerEvents = '';
   el.style.transform = '';
   el.style.opacity = '';
   if (reduceMotion()) return barClear(el);
+  const [home, mid, plus] = pieces(el);
+  if (mode === 'centro' && home && mid && plus) {
+    // Nasce no centro da barra: a casa e o + saem do meio para as pontas e o retângulo se estica.
+    const w = Math.max(0, el.clientWidth / 2 - home.offsetWidth / 2);
+    const ease = { duration: 560, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' };
+    mid.animate([{ transform: 'scaleX(0.15)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ...ease, duration: 520 });
+    home.animate([{ transform: `translateX(${w}px) scale(0.6)`, opacity: 0 }, { transform: 'none', opacity: 1 }], ease);
+    const a = plus.animate([{ transform: `translateX(${-w}px) scale(0.7)`, opacity: 0 }, { transform: 'none', opacity: 1 }], ease);
+    a.onfinish = () => barClear(el);
+    return;
+  }
+  // Do meio da tela: aparece pequena e apagada e desce aos poucos até o lugar.
+  const mid0 = -Math.round(window.innerHeight * 0.4);
   const a = el.animate(
     [
-      { transform: 'translateY(-160px) scale(0.97)', opacity: 0 },
-      { transform: 'translateY(5px) scale(1)', opacity: 1, offset: 0.74 }, // passa um pouquinho
-      { transform: 'none', opacity: 1 }, // assenta no lugar
+      { transform: `translateY(${mid0}px) scale(0.82)`, opacity: 0 },
+      { transform: `translateY(${Math.round(mid0 / 2)}px) scale(0.9)`, opacity: 0.45, offset: 0.45 },
+      { transform: 'none', opacity: 1 },
     ],
-    { duration: 420, easing: 'cubic-bezier(0.35, 0, 0.25, 1)' },
+    { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
   );
   a.onfinish = () => barClear(el);
 }
 function barSettle(el: HTMLElement) {
-  const from = { transform: el.style.transform || 'none', opacity: el.style.opacity || '1' };
+  const from = { transform: el.style.transform || 'none', opacity: 1 };
   el.style.transform = '';
   el.style.opacity = '';
   if (reduceMotion()) return barClear(el);
@@ -101,9 +126,14 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
 
   const openRef = useRef(false);
   openRef.current = open;
+  const returnRef = useRef<BarReturn>('meio');
+  returnRef.current = data.settings.barReturn;
   const close = () => {
     setEditing(false);
-    if (bar.current) (openRef.current ? barFall : barSettle)(bar.current);
+    if (bar.current) {
+      if (openRef.current) barFall(bar.current, returnRef.current);
+      else barSettle(bar.current);
+    }
     setDragging(false);
     setOpen(false);
     setShown(0);
@@ -120,7 +150,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   }, []);
   // Trocou de tela (escolheu um módulo na gaveta, voltou etc.): fecha.
   useEffect(() => {
-    if (openRef.current && bar.current) barFall(bar.current);
+    if (openRef.current && bar.current) barFall(bar.current, returnRef.current);
     setOpen(false);
     setShown(0);
     setDragging(false);
@@ -157,7 +187,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     const move = (e: PointerEvent) => {
       if (!g) return;
       const dy = g.y - e.clientY;
-      if (!g.drag && dy > 12) {
+      if (!g.drag && dy > DRAG_START) {
         g.drag = true;
         barDrag.active = true;
         try {
