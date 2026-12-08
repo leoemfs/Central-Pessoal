@@ -9,7 +9,7 @@ O Início tem cartões de dois tipos misturados: os que só mostram (humor, mês
 
 ## Como funciona (o que a prévia mostra)
 - **Sino no topo do Início**, ao lado do ⋮, com o número de avisos (vermelho se há vencido ou atrasado; verde se é só de hoje). Exceção à regra "nada solto no topo", pedida pelo Leonardo.
-- **Abrir:** tocar no sino ou **puxar o sino para baixo** (vale mesmo com o Início rolado). A central desce **até logo acima da barra de baixo**, que continua à vista. **Fechar:** empurrar para cima, tocar fora ou em Fechar. A dica "puxe ↓" aparece até a primeira vez.
+- **Abrir:** tocar no sino ou **puxar o sino para baixo** (vale mesmo com o Início rolado). A central abre **em tela cheia** e empurra a barra de baixo para fora da tela (v0.200.1; antes descia até acima da barra e as alças ficavam coladas). Com Vidro fosco ligado, usa o mesmo vidro das barras. Com a lista no fim, empurrar para cima fecha. **Fechar:** empurrar para cima, tocar fora ou em Fechar. A dica "puxe ↓" aparece até a primeira vez.
 - **Grupos:** Vencidos · Atrasados · Hoje · Próximos dias.
 - **Confirmações:** perguntas com dois botões (ex.: "O salário caiu?" Sim / Ainda não; "Netflix foi cobrada?" Sim / Não). "Ainda não" pergunta de novo no dia seguinte.
 - **Deslizar:** para a direita, **feito**; para a esquerda, **dispensar** (some até mudar). Sempre com **Desfazer**.

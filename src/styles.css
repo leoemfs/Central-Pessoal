@@ -16813,13 +16813,14 @@ a.quick-tile {
 @keyframes bell-nudge {
   50% { transform: translateY(3px); }
 }
-/* Com a central aberta, as barras ficam à vista. */
-body.notices-open .tabbar.hidden,
+/* Com a central aberta (tela cheia), a barra de cima fica à vista e a de baixo sai da tela; ao fechar, volta. */
 body.notices-open .topbar.hidden {
   transform: none;
 }
-body.notices-open .tabbar {
-  z-index: 46;
+@media (max-width: 899px) {
+  body.notices-open .tabbar {
+    transform: translateY(calc(100% + 24px));
+  }
 }
 .notice-dim {
   position: fixed;
@@ -16840,10 +16841,10 @@ body.notices-open .tabbar {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 12px;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(env(safe-area-inset-top) + 14px) 12px 0;
+  padding: calc(env(safe-area-inset-top) + 14px) 12px env(safe-area-inset-bottom);
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 0;
@@ -17167,4 +17168,14 @@ body.notices-open .tabbar {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Central com o mesmo vidro das barras, só com Vidro fosco ligado (Configurações). */
+body:not(.no-glass) .notice-center {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+body:not(.no-glass) .notice-dim.on {
+  opacity: 0.2;
 }
