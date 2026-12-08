@@ -1,0 +1,67 @@
+# Avisos e widgets (E69)
+
+> **Status: prévia aprovada pelo Leonardo em 08/12 ("a prévia ficou ótima"). Falta o "aprovado" para construir.** Prévia: https://claude.ai/artifact/6s5PPWo7HABHPDLPGQ7Zq9
+
+## A ideia
+O Início tem cartões de dois tipos misturados: os que só mostram (humor, mês, estudos) e os que pedem uma ação (conta vencendo, hábito por fazer, backup). A proposta separa os dois:
+- **Aviso:** pede uma ação ou confirmação. Vai para a **central de avisos** (o sino).
+- **Widget:** só mostra. Fica à vista no **Início**.
+
+## Como funciona (o que a prévia mostra)
+- **Sino no topo do Início**, ao lado do ⋮, com o número de avisos (vermelho se há vencido ou atrasado; verde se é só de hoje). Exceção à regra "nada solto no topo", pedida pelo Leonardo.
+- **Abrir:** tocar no sino ou **puxar o sino para baixo** (vale mesmo com o Início rolado). A central desce **até logo acima da barra de baixo**, que continua à vista. **Fechar:** empurrar para cima, tocar fora ou em Fechar. A dica "puxe ↓" aparece até a primeira vez.
+- **Grupos:** Vencidos · Atrasados · Hoje · Próximos dias.
+- **Confirmações:** perguntas com dois botões (ex.: "O salário caiu?" Sim / Ainda não; "Netflix foi cobrada?" Sim / Não). "Ainda não" pergunta de novo no dia seguinte.
+- **Deslizar:** para a direita, **feito**; para a esquerda, **dispensar** (some até mudar). Sempre com **Desfazer**.
+- **Limpar** em cada grupo e **Limpar tudo** embaixo; **contas vencidas ficam** até serem pagas.
+- **Avisos e widgets** (botão na central e no ⋮ do Início): para cada coisa que **pode ser os dois**, escolher **Aviso · Widget · Desligado**. O que só pode ser widget (ou só aviso) **não aparece nessa lista** (pedido de 08/12); widgets saem e voltam pelo Personalizar cartões.
+- **Widgets deslizam para a esquerda** para sair do Início, com Desfazer.
+- **Widget Agenda** (pedido de 08/12): mostra a **semana** (7 dias com bolinhas nos dias com compromisso e os próximos 2) ou o **mês** (calendário com bolinhas), com a troca **Semana | Mês** no próprio widget.
+
+## Divisão inicial
+| Coisa | Pode ser | Começa como |
+|---|---|---|
+| Contas a vencer | aviso ou widget | aviso |
+| Hábitos de hoje | aviso ou widget | aviso |
+| Tarefas | aviso ou widget | aviso |
+| Compromissos | aviso ou widget | aviso |
+| Orçamento e vale | aviso ou widget | aviso |
+| Hora da revisão | aviso ou widget | aviso |
+| Confirmações (salário, cobranças) | só aviso | aviso |
+| Backup e sincronização | só aviso | aviso |
+| Humor do dia | só widget (fixo no alto) | widget |
+| Seu dia, Agenda, Resumo do mês, Estudando agora, Listas fixadas, Objetivos, Jornada, Meu diário, Atalhos dos módulos | só widget | widget |
+
+## Regra para módulos novos (e revisão dos atuais)
+Todo módulo novo, e toda tela nova que gera algo com data ou pendência, passa por esta pergunta antes do PR (está na lista de `docs/padrao-do-app.md`):
+1. **Tem algo que pede ação?** (vence, atrasa, precisa confirmar, ficou pendente) → vira **aviso**, com grupo (Vencidos, Atrasados, Hoje, Próximos dias), ação do botão e o que "feito" faz.
+2. **Tem algo que vale ver de relance?** → vira **widget**, pequeno (meia largura) ou largo.
+3. **Pode ser os dois?** → entra na lista **Avisos e widgets**, com o padrão escolhido.
+4. Nada disso → anotar "sem aviso e sem widget" no documento do módulo.
+
+### Revisão dos módulos atuais (08/12, sugestões; nada construído)
+| Módulo | Avisos possíveis | Widgets possíveis |
+|---|---|---|
+| **Finanças** | conta vencida ou a vencer; fatura do cartão fechando; confirmar receita prevista (salário) e cobrança recorrente; orçamento passando de 90%; vale acabando | Resumo do mês; saldo das contas; caixinha "guardar hoje" |
+| **Agenda** | compromisso próximo; tarefa atrasada ou de hoje | **Agenda da semana ou do mês** (novo); tarefas de hoje |
+| **Núcleo** | hábito de hoje por fazer; hábito de ontem sem marcar (Fiz / Não fiz); rotina de agora | Seu dia; práticas da semana; sequência de hábitos |
+| **Diário** | "Como foi seu dia?" à noite, se não houve registro | Meu diário (último registro); humor da semana |
+| **Saúde** | água abaixo da meta à tarde; remédio na hora; "Acordei?" de manhã (sono) | água de hoje; sono da semana |
+| **Estudos** | revisão de cartões pendente; ciclo de estudo do dia | Estudando agora; horas da semana |
+| **Listas** | lista de compras com itens há muito tempo (opcional) | listas fixadas |
+| **Objetivos** | prazo de objetivo chegando; meta parada há semanas | Objetivos (progresso) |
+| **Carreira** | reunião próxima; retorno de vaga para conferir | vagas em andamento |
+| **Você** | completar o perfil (uma vez) | — |
+| **Notas** | lembrete de nota (M52, quando existir) | notas fixadas |
+| **Jornada** | missão do dia; baú para abrir | Jornada (nível e missões) |
+| **App todo** | backup atrasado; sincronização com erro; hora da revisão semanal | atalhos dos módulos |
+
+## Ligações
+- **N3.3** (níveis de aviso) e **N3.1** (bolinha no ícone do app) usam a mesma lista de avisos.
+- **M52** (lembrar mais tarde) pode criar avisos.
+
+## Construção sugerida (G, 2 partes, cada uma numa sessão nova)
+1. **Sino e central de avisos:** lista de avisos (`src/notices.ts`, regra pura com teste), sino com contagem, painel que desce até a barra, grupos, confirmações, deslizar, Limpar, avisos dispensados guardados (`types.ts`/`data.ts`, padrão em `normalize()`).
+2. **Avisos e widgets no Início:** escolha Aviso · Widget · Desligado (lista só com o que pode ser os dois), widgets que deslizam para sair, widget Agenda (semana/mês), atalhos dos módulos como widget, guia "Como usar".
+
+Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Início), Configurações › Início, `types.ts`/`data.ts`, guia "Como usar"; módulos que geram avisos: Finanças, Agenda, Núcleo, Saúde, Estudos, Objetivos, Carreira, Jornada.

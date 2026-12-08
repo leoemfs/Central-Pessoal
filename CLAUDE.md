@@ -66,6 +66,7 @@ anotar → especificar → aprovar → construir → testar. A cada mudança de 
 - **Edição de texto mais complexo (padrão, 18/11; revisto em 24/11):** o editor completo (`src/modules/estudos/Editor.tsx`, E42) fica **só no notebook** por enquanto; Notas e Diário continuam com a caixa de texto simples (decisão do Leonardo). No editor: no celular, a barra de formatação só aparece editando, como faixa colada em cima do teclado (com "Pronto"), e a barra de baixo e o + somem ao digitar (`src/keyboard.ts`); no computador, barra presa no topo. Campos curtos (título, valor) continuam campos simples.
 - **Caminho do topo tocável (E46, padrão):** o nome cinza (nível de cima) leva até ele; toda tela nova informa o nível de cima (`usePageTitle`/`usePagePath`/`Path` com `to`).
 - **Mês (E44 + E45, padrão):** toda tela com mês usa `MonthNav` com `pick` (tocar no mês abre "Escolher mês"); deslizar para o lado troca o mês **só** na região do mês: a linha do mês e, em tela sem abas, o calendário grande (`useSwipeMonth`); no resto da tela o deslize continua **trocando de aba**.
+- **Avisos e widgets (E69, 08/12):** todo módulo ou tela nova confere se gera **aviso** (pede ação; vai para o sino do Início) e/ou **widget** (só mostra; fica no Início). Só o que pode ser os dois entra na lista "Avisos e widgets". Ver `docs/futuro/avisos-e-widgets.md` e `docs/padrao-do-app.md`.
 - **Cada coisa aparece em um lugar só.** O que está na barra não aparece também como botão ou aba.
 
 ## Regras técnicas

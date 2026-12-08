@@ -43,6 +43,9 @@
 ### Ajuda
 - [ ] Módulo novo: **guia "Como usar <módulo>"** (E43, `docs/futuro/como-usar-o-app.md`): passos em `src/modules/<módulo>/Guia.tsx`, cartão da 1ª vez com arquivar, "Como usar <módulo>" no ⋮ e a linha em `GUIDES`.
 
+### Avisos e widgets (E69, 08/12)
+- [ ] Módulo ou tela nova: conferir se gera **aviso** (pede ação: vence, atrasa, confirmar, pendente) e/ou **widget** (vale ver de relance no Início). Se pode ser os dois, entra na lista **Avisos e widgets**; senão, não aparece nela. Detalhes e revisão dos módulos atuais em `docs/futuro/avisos-e-widgets.md`.
+
 ### Dados e testes
 - [ ] Campo novo tem padrão em `normalize()` (`src/data.ts`), com teste.
 - [ ] Regra nova em `src/*.ts` com teste `node:test`.
