@@ -127,3 +127,40 @@ interface Goal { id: string; text: string; when: string; doneAt: string | null; 
 - Fica em `AppData.profile`, criado vazio na migração. Quem já usa o app entra com `onboarding.state = 'pulou'`, para não ver a entrevista de surpresa.
 - O motor é uma função pura `suggestions(profile, data)`, testada como o resto da lógica.
 - Hábitos criados por sugestão guardam `link` (ex.: `alongamento:lombar`), usado pelo Núcleo para marcar o hábito sozinho quando a prática termina (ver `nucleo-mente-corpo.md`).
+
+## Conte sobre você (M61, ideia de 08/12)
+Parte **adicional** do Você, como uma biografia e um manual do usuário para o app aprender sobre a pessoa. A entrevista continua igual. Prévia: https://claude.ai/artifact/GvxKLpcTMwUbFBsmdoh9Th
+- **Como estou agora:** sono, estresse, saúde, energia e finanças, de 1 a 5, com nota opcional. Refazer todo mês guarda o histórico e mostra a evolução. O sono pode vir pronto da Saúde.
+- **Minha rotina hoje:** manhã, tarde e noite, em texto curto.
+- **Do que eu gosto** e **O que quero trazer para a minha vida:** fichas com "+ outro" (desejos podem virar metas em Objetivos).
+- **O que funciona comigo:** metas pequenas, lembrete à noite, desafios etc.
+- **Minha história:** texto livre.
+- Uma pergunta por tela, tudo opcional; cartão no Você com o termômetro (laranja = precisa de atenção) e "Como estou hoje" para atualizar só as notas.
+- **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
+- Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
+
+## Seu retrato: um analista de você (M62, ideia de 08/12)
+Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a partir dos dados do app (regras fixas, sem IA). Só aparece frase quando há dados suficientes (ex.: 3 semanas).
+1. **Humor:** "Seus melhores dias costumam ser sábado e terça"; "Nos dias em que caminhou, o humor foi melhor em 7 de 10"; "Noites com menos de 6 h vieram antes de 4 dos seus 5 piores dias"; humor × gastos.
+2. **O que está funcionando:** "Ler 10 min é seu hábito mais firme: 41 dias em 2 meses"; "Você conclui mais à noite, entre 20h e 22h"; "Treino caiu depois de 12/11".
+3. **Conquistas:** metas alcançadas, caixinhas completas, cursos terminados, numa linha do tempo ("sua história no app").
+4. **Desejado × vivido:** o que contou na entrevista e no M61 comparado aos dados ("Você quis cuidar do dinheiro: anotou gastos em 22 de 30 dias").
+5. **Seu jeito:** manhã ou noite, constância, o que costuma largar e depois de quanto tempo.
+Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
+Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
+Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
+
+## Atalhos na barra: Seu personagem · Você · Sua história (M63, ideia de 08/12)
+Troca a ideia de duas abas: o Você ainda não tem atalhos de módulo, então usa a barra de baixo (`barItems` em `src/moduleBar.ts`).
+- **Você (casa, no meio):** nome e anel de %, entrevista (completar ou refazer), **cliques rápidos** (horários, tempo livre, áreas, limitações, dinheiro: fichas que mudam com um toque), Conte sobre você (M61) e "Para você".
+- **Seu personagem (esquerda):** o seu eu virtual da Jornada, evoluindo com o seu uso. Com a Jornada desligada, uma tela-convite que mostra o modo Jornada e deixa a pessoa curiosa, com "Ativar a Jornada".
+- **Sua história (direita): ficha técnica geral.** Nada para preencher; o app lê todos os módulos. Cada número diz de onde veio; o que não tem dado não aparece.
+  - **Você:** desde quando usa o app, dias de uso, áreas que quer melhorar.
+  - **Carreira e dinheiro:** cargo, salário declarado (Carreira), rendas por mês (Receitas), caixinhas e quanto juntou, gasto médio por mês.
+  - **Saúde:** sono médio e horários, água média e dias na meta, treinos e práticas (Núcleo).
+  - **Rotina:** tarefas concluídas, hábitos feitos, sequência mais longa, compromissos.
+  - **Mente:** estudos e cursos terminados, horas de foco, registros do Diário, humor médio.
+  - **Conquistas:** metas alcançadas e linha do tempo; nível da Jornada, se ligada.
+  - Depois ganha o Seu retrato em frases (M62) e Desejado × vivido.
+- Tamanho **G em 2 partes**: 1) atalhos + casa + Conte sobre você (M61); 2) ficha técnica.
+- Construir junto com o M61. Prévia: https://claude.ai/artifact/GTdAUVXt7CL6znR6tJSpBy

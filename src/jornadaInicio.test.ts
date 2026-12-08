@@ -98,3 +98,10 @@ test('caixinha: guardar no plano dá XP, ouro e Disciplina; marcos dão baús; m
   assert.deepEqual(keys, ['bronze:caixinha:bx:25', 'prata:caixinha:bx:50']);
   assert.ok(quaseLa(d, defaultJourneyState(), DAY).some((g) => g.id === 'caixinha:bx' && g.title.includes('75%')));
 });
+
+test('E64: "Mostrar no Início" da Jornada desligado vira cartão desligado no Início', () => {
+  const d = normalize({ settings: { journeyCard: false } });
+  assert.ok(d.settings.cards.inicio.hidden.includes('jornada'));
+  assert.equal(d.settings.journeyCard, true);
+  assert.equal(normalize({ settings: {} }).settings.cards.inicio, undefined);
+});

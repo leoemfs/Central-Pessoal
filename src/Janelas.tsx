@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SECTIONS } from './App';
 import { pathOf } from './navStack';
-import { moduleOfRoute, recentScreens, screenShot } from './router';
+import { forgetRecent, moduleOfRoute, recentScreens, screenShot } from './router';
 import { Icon, useBackToClose, type IconName } from './ui';
 
 /**
@@ -10,16 +10,21 @@ import { Icon, useBackToClose, type IconName } from './ui';
  * - Tocar num cartão abre aquela tela.
  * - Abaixar devagar volta para o Menu; abaixar forte (jogada rápida) fecha tudo e fica na tela atual.
  * - Tocar fora dos cartões fecha tudo; o voltar do celular volta para o Menu.
+ * - Empurrar um cartão para cima tira aquele módulo das Recentes (o último fechado volta ao Menu).
  */
 const FLING = 0.8; // px por ms para baixo = "abaixar forte"
 const BACK_TO_MENU = 70; // px para baixo, devagar
+const LIFT_OUT = 140; // px para cima: o cartão sai
+const LIFT_FLING = -0.7; // px por ms para cima: jogada que tira o cartão
 
 const sectionOf = (path: string) => SECTIONS.find((s) => s.path === path);
 
 export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { progress: number | null; current: string; onMenu: () => void; onCloseAll: () => void; onPick: (route: string) => void }) {
   const open = progress === null;
   const [down, setDown] = useState(0);
-  const list = useRef(recentScreens()).current;
+  const [list, setList] = useState(recentScreens);
+  // Cartão sendo empurrado para cima: qual e quanto (negativo); `out` = saindo (animação).
+  const [lift, setLift] = useState<{ key: string; dy: number; out?: boolean } | null>(null);
   const cur = moduleOfRoute(current);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -28,10 +33,21 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   }, []);
 
   // Abaixar: acompanha o dedo; ao soltar, decide pela força (velocidade) e pela distância.
-  const g = useRef<{ x: number; y: number; py: number; pt: number; v: number; axis: 'x' | 'y' | null } | null>(null);
+  const g = useRef<{ x: number; y: number; py: number; pt: number; v: number; axis: 'x' | 'y' | 'up' | null; card: string | null } | null>(null);
   const onDown = (e: React.PointerEvent) => {
-    if (!open) return;
-    g.current = { x: e.clientX, y: e.clientY, py: e.clientY, pt: performance.now(), v: 0, axis: null };
+    if (!open || lift?.out) return;
+    const card = (e.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key ?? null;
+    g.current = { x: e.clientX, y: e.clientY, py: e.clientY, pt: performance.now(), v: 0, axis: null, card };
+  };
+  const close = (key: string) => {
+    setLift({ key, dy: -window.innerHeight, out: true });
+    window.setTimeout(() => {
+      forgetRecent(key);
+      const rest = recentScreens();
+      setList(rest);
+      setLift(null);
+      if (!rest.length) onMenu();
+    }, 220);
   };
   const onMove = (e: React.PointerEvent) => {
     const s = g.current;
@@ -40,15 +56,16 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
     const dy = e.clientY - s.y;
     if (!s.axis) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (s.axis === 'y') (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : dy < 0 && s.card ? 'up' : 'y';
+      if (s.axis !== 'x') (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    if (s.axis !== 'y') return;
+    if (s.axis === 'x') return;
     const now = performance.now();
     if (now > s.pt) s.v = (e.clientY - s.py) / (now - s.pt);
     s.py = e.clientY;
     s.pt = now;
-    setDown(Math.max(0, dy));
+    if (s.axis === 'up') setLift({ key: s.card!, dy: Math.min(0, dy) });
+    else setDown(Math.max(0, dy));
   };
   const onUp = (e: React.PointerEvent) => {
     const s = g.current;
@@ -62,6 +79,11 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
       else onCloseAll();
       return;
     }
+    if (s.axis === 'up') {
+      if (dy < -LIFT_OUT || (s.v < LIFT_FLING && dy < -40)) close(s.card!);
+      else setLift(null);
+      return;
+    }
     if (s.axis !== 'y') return;
     if (s.v > FLING && dy > 40) onCloseAll();
     else if (dy > BACK_TO_MENU) onMenu();
@@ -72,7 +94,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   const style = { opacity: open ? Math.max(0.35, 1 - down / 500) : p };
   const cards = { transform: open ? `translateY(${down * 0.8}px) scale(${Math.max(0.8, 1 - down / 1200)})` : `translateY(${(1 - p) * 60}px) scale(${0.9 + 0.1 * p})` };
   return (
-    <div className={`jn-wins${open && down === 0 ? ' anim' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0))}>
+    <div className={`jn-wins${open && down === 0 ? ' anim' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0), setLift((l) => (l?.out ? l : null)))}>
       {open && <BackCloser onClose={onMenu} />}
       <h2 className="jn-wins-title">{list.length > 1 ? `Recentes · ${list.length} módulos` : 'Recentes'}</h2>
       <div className="jn-strip" ref={strip} style={cards}>
@@ -80,8 +102,10 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
           const mod = sectionOf(key);
           const screen = sectionOf(pathOf(route));
           const shot = screenShot(key);
+          const up = lift?.key === key ? lift : null;
+          const cardStyle = up ? { transform: `translateY(${up.dy}px)`, opacity: Math.max(0, 1 + up.dy / 500), transition: up.out ? 'transform 0.22s ease-in, opacity 0.22s' : 'none' } : undefined;
           return (
-            <div key={key} className={`jn-card${key === cur ? ' now' : ''}`} data-route={route}>
+            <div key={key} className={`jn-card${key === cur ? ' now' : ''}`} data-route={route} data-key={key} style={cardStyle}>
               <div className="jn-card-head">
                 <span className="tile-icon ic-sz" data-mod={key}>
                   <Icon name={(mod?.icon ?? 'home') as IconName} size={15} />
@@ -108,7 +132,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
         })}
       </div>
       <p className="jn-wins-tip">
-        <b>Abaixe devagar</b>: volta ao Menu · <b>abaixe forte</b>: fecha tudo
+        <b>Suba</b>: fecha o cartão · <b>abaixe devagar</b>: Menu · <b>forte</b>: fecha tudo
       </p>
     </div>
   );

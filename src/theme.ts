@@ -21,15 +21,16 @@ export interface Accent {
   light: AccentShade;
 }
 
+/** E68 (08/12): no claro, o fundo dos botões ficou vivo (tons 600, como no escuro); o texto colorido segue mais escuro para ler bem. */
 export const ACCENTS: Accent[] = [
-  { id: 'verde', name: 'Verde', dark: { fill: '#22c55e', text: '#4ade80', on: '#04130a' }, light: { fill: '#166534', text: '#166534', on: '#ffffff' } },
-  { id: 'azul', name: 'Azul', dark: { fill: '#60a5fa', text: '#60a5fa', on: '#031427' }, light: { fill: '#1d4ed8', text: '#1d4ed8', on: '#ffffff' } },
-  { id: 'ciano', name: 'Ciano', dark: { fill: '#22d3ee', text: '#67e8f9', on: '#042f35' }, light: { fill: '#0e7490', text: '#0e7490', on: '#ffffff' } },
-  { id: 'turquesa', name: 'Turquesa', dark: { fill: '#2dd4bf', text: '#5eead4', on: '#032d29' }, light: { fill: '#0f766e', text: '#0f766e', on: '#ffffff' } },
-  { id: 'indigo', name: 'Índigo', dark: { fill: '#818cf8', text: '#a5b4fc', on: '#0c0e33' }, light: { fill: '#4338ca', text: '#4338ca', on: '#ffffff' } },
-  { id: 'roxo', name: 'Roxo', dark: { fill: '#a78bfa', text: '#c4b5fd', on: '#1a0b3b' }, light: { fill: '#6d28d9', text: '#6d28d9', on: '#ffffff' } },
-  { id: 'rosa', name: 'Rosa', dark: { fill: '#f472b6', text: '#f9a8d4', on: '#3b0723' }, light: { fill: '#be185d', text: '#be185d', on: '#ffffff' } },
-  { id: 'dourado', name: 'Dourado', dark: { fill: '#facc15', text: '#fde047', on: '#2e2503' }, light: { fill: '#854d0e', text: '#854d0e', on: '#ffffff' } },
+  { id: 'verde', name: 'Verde', dark: { fill: '#22c55e', text: '#4ade80', on: '#04130a' }, light: { fill: '#16a34a', text: '#166534', on: '#03140a' } },
+  { id: 'azul', name: 'Azul', dark: { fill: '#60a5fa', text: '#60a5fa', on: '#031427' }, light: { fill: '#2563eb', text: '#1d4ed8', on: '#ffffff' } },
+  { id: 'ciano', name: 'Ciano', dark: { fill: '#22d3ee', text: '#67e8f9', on: '#042f35' }, light: { fill: '#0891b2', text: '#0e7490', on: '#021a1f' } },
+  { id: 'turquesa', name: 'Turquesa', dark: { fill: '#2dd4bf', text: '#5eead4', on: '#032d29' }, light: { fill: '#0d9488', text: '#0f766e', on: '#011a17' } },
+  { id: 'indigo', name: 'Índigo', dark: { fill: '#818cf8', text: '#a5b4fc', on: '#0c0e33' }, light: { fill: '#4f46e5', text: '#4338ca', on: '#ffffff' } },
+  { id: 'roxo', name: 'Roxo', dark: { fill: '#a78bfa', text: '#c4b5fd', on: '#1a0b3b' }, light: { fill: '#7c3aed', text: '#6d28d9', on: '#ffffff' } },
+  { id: 'rosa', name: 'Rosa', dark: { fill: '#f472b6', text: '#f9a8d4', on: '#3b0723' }, light: { fill: '#db2777', text: '#be185d', on: '#ffffff' } },
+  { id: 'dourado', name: 'Dourado', dark: { fill: '#facc15', text: '#fde047', on: '#2e2503' }, light: { fill: '#ca8a04', text: '#854d0e', on: '#1a1200' } },
 ];
 
 /** Sem escolha: escuro = verde (como sempre foi); claro = azul. */
