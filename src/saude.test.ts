@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
 import { attributes } from './jornada/rules.ts';
 import {
-  addWater, dismissLink, emptyHealth, fmtDuration, healthWeeks, linkWaterHabit, normalizeHealth, saveSleep, setWater, shouldAskLink,
+  addNap, addWater, dismissLink, endNap, fairStep, fillWater, goToBed, napMinutes, nightsAverage, removeNap, setSleepFeel, sleepMode, startNap, wakeUp, emptyHealth, fmtDuration, healthWeeks, linkWaterHabit, normalizeHealth, saveSleep, setWater, shouldAskLink,
   sleepDefaults, sleepMinutes, unlinkWaterHabit, waterCandidate, waterGoalDays, waterHabit, waterMet, waterOn, waterSetup, weekStart,
 } from './saude.ts';
 import type { AppData, Habit } from './types.ts';
@@ -117,4 +117,57 @@ test('semanas do Histórico: começam na segunda e somam água e sono', () => {
   assert.equal(w.feels.bem, 2);
   assert.equal(prev.start, '2026-11-02');
   assert.equal(prev.waterAvg, null);
+});
+
+// ---------- M60: sono em dois toques, cochilo e água ----------
+
+test('M60: "Vou dormir" e "Acordei" completam a noite no dia em que acordou', () => {
+  let d = normalize({});
+  assert.equal(sleepMode(d, TODAY, '22:10'), 'dormir');
+  assert.equal(sleepMode(d, TODAY, '09:00'), 'registrar');
+  d = goToBed('2026-11-14', '23:40')(d);
+  assert.equal(sleepMode(d, TODAY, '07:05'), 'acordei');
+  d = wakeUp(TODAY, '07:05')(d);
+  assert.deepEqual(d.health.sleep[TODAY], { bed: '23:40', wake: '07:05', feel: null });
+  assert.equal(d.health.sleepOpen, null);
+  assert.equal(sleepMode(d, TODAY, '09:00'), 'feito');
+  d = setSleepFeel(TODAY, 'bem')(d);
+  assert.equal(d.health.sleep[TODAY].feel, 'bem');
+  // Noite esquecida (de dias atrás) não vale: "Acordei" só limpa.
+  let e = goToBed('2026-11-10', '23:00')(normalize({}));
+  assert.equal(sleepMode(e, TODAY, '07:00'), 'registrar');
+  e = wakeUp(TODAY, '07:00')(e);
+  assert.equal(e.health.sleep[TODAY], undefined);
+  assert.equal(e.health.sleepOpen, null);
+});
+
+test('M60: cochilo separado da noite e fora da média', () => {
+  let d = normalize({});
+  d = startNap(TODAY, '14:10')(d);
+  d = endNap('14:50')(d);
+  assert.deepEqual(d.health.naps[TODAY], [{ start: '14:10', end: '14:50' }]);
+  assert.equal(d.health.napOpen, null);
+  d = addNap(TODAY, { start: '17:00', end: '17:20' })(d);
+  assert.equal(napMinutes(d, TODAY), 60);
+  d = saveSleep(TODAY, { bed: '23:00', wake: '07:00', feel: null })(d);
+  assert.equal(nightsAverage(d, [TODAY, '2026-11-14']), 480);
+  d = removeNap(TODAY, 0)(d);
+  assert.equal(napMinutes(d, TODAY), 20);
+  // Backup com lixo: só o que é válido fica.
+  const h = normalizeHealth({ naps: { [TODAY]: [{ start: '14:00', end: '14:30' }, { start: 'x', end: '1' }], ruim: [] }, sleepOpen: { date: TODAY, bed: '99:00' }, napOpen: { date: TODAY, start: '13:00' } });
+  assert.deepEqual(h.naps, { [TODAY]: [{ start: '14:00', end: '14:30' }] });
+  assert.equal(h.sleepOpen, null);
+  assert.deepEqual(h.napOpen, { date: TODAY, start: '13:00' });
+});
+
+test('M60: água com toque de 250 mesmo se o hábito somava a meta inteira; tocar na meta enche', () => {
+  let d = withHabit({ step: 2000 });
+  d = linkWaterHabit('h1')(d);
+  assert.equal(waterSetup(d).step, 250);
+  assert.equal(fairStep(300, 2000), 300);
+  d = addWater(TODAY, waterSetup(d).step)(d);
+  d = addWater(TODAY, waterSetup(d).step)(d);
+  assert.equal(waterOn(d, TODAY), 500);
+  d = fillWater(TODAY)(d);
+  assert.equal(waterOn(d, TODAY), 2000);
 });

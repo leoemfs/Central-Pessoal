@@ -5,7 +5,7 @@
  * - Sono: uma noite por dia em que acordou (hora de dormir, de acordar e como acordou).
  * O app só registra: nada de diagnóstico.
  */
-import type { AppData, Habit, HealthData, SleepEntry, SleepFeel } from './types.ts';
+import type { AppData, Habit, HealthData, Nap, SleepEntry, SleepFeel } from './types.ts';
 import { setAmount } from './habits.ts';
 import { addDays } from './utils.ts';
 import { dietCount, emptyDiet, normalizeDiet, type DietCount } from './dieta.ts';
@@ -22,7 +22,7 @@ export const FEELS: { id: SleepFeel; label: string }[] = [
 ];
 
 export function emptyHealth(): HealthData {
-  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {} };
+  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {}, sleepOpen: null, naps: {}, napOpen: null };
 }
 
 type Rec = Record<string, unknown>;
@@ -44,6 +44,15 @@ export function normalizeHealth(raw: unknown): HealthData {
       if (!DAY.test(k) || !isRec(v) || typeof v.bed !== 'string' || typeof v.wake !== 'string' || !HHMM.test(v.bed) || !HHMM.test(v.wake)) continue;
       sleep[k] = { bed: v.bed, wake: v.wake, feel: FEELS.some((f) => f.id === v.feel) ? (v.feel as SleepFeel) : null };
     }
+  const naps: Record<string, Nap[]> = {};
+  if (isRec(raw.naps))
+    for (const [k, v] of Object.entries(raw.naps)) {
+      if (!DAY.test(k) || !Array.isArray(v)) continue;
+      const list = v.filter((n): n is Nap => isRec(n) && typeof n.start === 'string' && typeof n.end === 'string' && HHMM.test(n.start) && HHMM.test(n.end)).map((n) => ({ start: n.start, end: n.end }));
+      if (list.length) naps[k] = list;
+    }
+  const so = isRec(raw.sleepOpen) && typeof raw.sleepOpen.date === 'string' && DAY.test(raw.sleepOpen.date) && typeof raw.sleepOpen.bed === 'string' && HHMM.test(raw.sleepOpen.bed) ? { date: raw.sleepOpen.date, bed: raw.sleepOpen.bed } : null;
+  const no = isRec(raw.napOpen) && typeof raw.napOpen.date === 'string' && DAY.test(raw.napOpen.date) && typeof raw.napOpen.start === 'string' && HHMM.test(raw.napOpen.start) ? { date: raw.napOpen.date, start: raw.napOpen.start } : null;
   return {
     appts: normalizeAppts(raw.appts),
     routines: normalizeRoutines(raw.routines),
@@ -60,6 +69,9 @@ export function normalizeHealth(raw: unknown): HealthData {
       asked: w.asked === true,
     },
     sleep,
+    sleepOpen: so,
+    naps,
+    napOpen: no,
   };
 }
 
@@ -76,8 +88,18 @@ export function waterHabit(d: Pick<AppData, 'health' | 'habits'>): Habit | null 
 /** Meta, passo e unidade em uso (do hábito ligado ou da Saúde). */
 export function waterSetup(d: Pick<AppData, 'health' | 'habits'>): { goal: number; step: number; unit: string } {
   const h = waterHabit(d);
-  if (h) return { goal: h.goal!, step: h.step > 0 ? h.step : WATER_STEP, unit: h.unit || 'ml' };
-  return { goal: d.health.water.goal, step: d.health.water.step, unit: 'ml' };
+  if (h) return { goal: h.goal!, step: fairStep(h.step, h.goal!), unit: h.unit || 'ml' };
+  return { goal: d.health.water.goal, step: fairStep(d.health.water.step, d.health.water.goal), unit: 'ml' };
+}
+
+/** M60: um toque nunca soma a meta inteira (ex.: hábito com "cada toque soma" = 2.000): volta para 250. Para encher tudo, toca-se na meta. */
+export function fairStep(step: number, goal: number): number {
+  return step > 0 && step < goal ? step : Math.min(WATER_STEP, goal);
+}
+
+/** M60: tocar na meta marca o dia inteiro de uma vez. */
+export function fillWater(day: string) {
+  return (d: AppData): AppData => (waterOn(d, day) >= waterSetup(d).goal ? d : setWater(day, waterSetup(d).goal)(d));
 }
 
 export function waterOn(d: Pick<AppData, 'health' | 'habits'>, day: string): number {
@@ -199,6 +221,107 @@ export function sleepDefaults(d: Pick<AppData, 'health'>, wake?: string, bed?: s
   const last = Object.keys(d.health.sleep).sort().pop();
   if (last) return { bed: d.health.sleep[last].bed, wake: d.health.sleep[last].wake };
   return { bed: bed && HHMM.test(bed) ? bed : '23:00', wake: wake && HHMM.test(wake) ? wake : '07:00' };
+}
+
+// ---------- Sono em dois toques e cochilo (M60) ----------
+
+/** Botão do sono no cartão: à noite (18h às 4h) "Vou dormir"; com a noite em aberto, "Acordei"; de manhã sem nada, "Registrar a noite". */
+export type SleepMode = 'dormir' | 'acordei' | 'registrar' | 'feito';
+
+export function sleepMode(d: Pick<AppData, 'health'>, today: string, now: string): SleepMode {
+  if (openNight(d, today)) return 'acordei';
+  const h = Number(now.slice(0, 2));
+  if (h >= 18 || h < 4) return 'dormir';
+  return d.health.sleep[today] ? 'feito' : 'registrar';
+}
+
+/** Noite em aberto ainda válida (deitou hoje ou ontem). Mais antiga que isso, foi esquecida. */
+export function openNight(d: Pick<AppData, 'health'>, today: string): { date: string; bed: string } | null {
+  const o = d.health.sleepOpen;
+  return o && o.date >= addDays(today, -1) && o.date <= today ? o : null;
+}
+
+/** "Vou dormir": grava a hora de deitar. */
+export function goToBed(date: string, time: string) {
+  return (d: AppData): AppData => (HHMM.test(time) ? { ...d, health: { ...d.health, sleepOpen: { date, bed: time } } } : d);
+}
+
+/** Corrige a hora de deitar da noite em aberto. */
+export function fixBed(time: string) {
+  return (d: AppData): AppData => (d.health.sleepOpen && HHMM.test(time) ? { ...d, health: { ...d.health, sleepOpen: { ...d.health.sleepOpen, bed: time } } } : d);
+}
+
+export function cancelNight() {
+  return (d: AppData): AppData => ({ ...d, health: { ...d.health, sleepOpen: null } });
+}
+
+/** "Acordei": fecha a noite em aberto no dia de hoje (o feel vem depois). Sem noite válida, nada muda. */
+export function wakeUp(today: string, time: string) {
+  return (d: AppData): AppData => {
+    const o = openNight(d, today);
+    if (!o || !HHMM.test(time)) return { ...d, health: { ...d.health, sleepOpen: null } };
+    const prev = d.health.sleep[today];
+    const next = saveSleep(today, { bed: o.bed, wake: time, feel: prev?.feel ?? null })(d);
+    return { ...next, health: { ...next.health, sleepOpen: null } };
+  };
+}
+
+export function setSleepFeel(day: string, feel: SleepFeel | null) {
+  return (d: AppData): AppData => {
+    const s = d.health.sleep[day];
+    return s ? { ...d, health: { ...d.health, sleep: { ...d.health.sleep, [day]: { ...s, feel } } } } : d;
+  };
+}
+
+/** Tempo de cochilo: "40 min" ou "1h20". */
+export const fmtNap = (min: number) => (min < 60 ? `${Math.round(min)} min` : fmtDuration(min));
+
+/** Minutos de um cochilo (passa da meia-noite se o fim for menor). */
+export const napLength = (n: Nap) => sleepMinutes({ bed: n.start, wake: n.end });
+
+export function napMinutes(d: Pick<AppData, 'health'>, day: string): number {
+  return (d.health.naps[day] ?? []).reduce((s, n) => s + napLength(n), 0);
+}
+
+export function startNap(date: string, time: string) {
+  return (d: AppData): AppData => (HHMM.test(time) ? { ...d, health: { ...d.health, napOpen: { date, start: time } } } : d);
+}
+
+/** Fecha o cochilo em andamento no dia em que começou. */
+export function endNap(time: string) {
+  return (d: AppData): AppData => {
+    const o = d.health.napOpen;
+    const cleared = { ...d, health: { ...d.health, napOpen: null } };
+    return o && HHMM.test(time) && time !== o.start ? addNap(o.date, { start: o.start, end: time })(cleared) : cleared;
+  };
+}
+
+/** Registrar (ou corrigir, com `index`) um cochilo com horário. */
+export function addNap(day: string, nap: Nap, index?: number) {
+  return (d: AppData): AppData => {
+    if (!HHMM.test(nap.start) || !HHMM.test(nap.end)) return d;
+    const list = [...(d.health.naps[day] ?? [])];
+    if (index !== undefined && index >= 0 && index < list.length) list[index] = nap;
+    else list.push(nap);
+    list.sort((a, b) => a.start.localeCompare(b.start));
+    return { ...d, health: { ...d.health, naps: { ...d.health.naps, [day]: list } } };
+  };
+}
+
+export function removeNap(day: string, index: number) {
+  return (d: AppData): AppData => {
+    const list = (d.health.naps[day] ?? []).filter((_, i) => i !== index);
+    const naps = { ...d.health.naps };
+    if (list.length) naps[day] = list;
+    else delete naps[day];
+    return { ...d, health: { ...d.health, naps } };
+  };
+}
+
+/** Média das noites registradas entre os dias dados (cochilos fora). */
+export function nightsAverage(d: Pick<AppData, 'health'>, days: string[]): number | null {
+  const mins = days.map((day) => d.health.sleep[day]).filter(Boolean).map((s) => sleepMinutes(s));
+  return mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null;
 }
 
 // ---------- Semanas (Histórico) ----------

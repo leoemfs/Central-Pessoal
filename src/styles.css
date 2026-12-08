@@ -16322,3 +16322,60 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   width: 26px;
   height: 28px;
 }
+
+/* M60 Saúde rápida: água com barra, sono em dois toques e cochilo. */
+.water-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.water-bar > .btn.primary {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.water-amount {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.water-goal {
+  min-height: 32px;
+  padding: 4px 8px;
+  gap: 2px;
+  white-space: nowrap;
+}
+.water-goal.met {
+  color: var(--green-text);
+}
+.water-minus {
+  width: 44px;
+  padding-inline: 0;
+  flex: none;
+}
+.sleep-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleep-quick .btn-row > .sleep-main {
+  flex: 2;
+}
+.sleep-box {
+  background: var(--raised);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleep-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+.nap-line {
+  color: var(--orange-text, var(--orange));
+}
