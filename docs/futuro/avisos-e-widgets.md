@@ -13,6 +13,7 @@ O Início tem cartões de dois tipos misturados: os que só mostram (humor, mês
 - **Grupos:** Vencidos · Atrasados · Hoje · Próximos dias.
 - **Confirmações:** perguntas com dois botões (ex.: "O salário caiu?" Sim / Ainda não; "Netflix foi cobrada?" Sim / Não). "Ainda não" pergunta de novo no dia seguinte.
 - **Deslizar:** para a direita, **feito**; para a esquerda, **dispensar** (some até mudar). Sempre com **Desfazer**.
+- **Tocar num aviso** (fora dos botões) abre um menu compacto (08/12, pedido do Leonardo): **Adiar** (1 hora · Hoje à noite · Amanhã · Próxima semana; o aviso some e volta na hora escolhida), **Nova data** (muda a data de verdade no item: vencimento da conta, dia da tarefa ou do compromisso) e **Editar em <módulo>** (abre o item já para editar, ex.: Finanças › Contas, Agenda › Tarefas, Núcleo › Hábitos). Tudo com Desfazer.
 - **Limpar** em cada grupo e **Limpar tudo** embaixo; **contas vencidas ficam** até serem pagas.
 - **Avisos e widgets** (botão na central e no ⋮ do Início): para cada coisa que **pode ser os dois**, escolher **Aviso · Widget · Desligado**. O que só pode ser widget (ou só aviso) **não aparece nessa lista** (pedido de 08/12); widgets saem e voltam pelo Personalizar cartões.
 - **Widgets deslizam para a esquerda** para sair do Início, com Desfazer.
