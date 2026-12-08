@@ -74,6 +74,10 @@ test('E25: a gaveta começa no jeito Misto (valores estranhos também)', () => {
   assert.equal(normalize(undefined).settings.drawerView, 'misto');
   assert.equal(normalize({ version: 2, settings: { drawerView: 'lista' } }).settings.drawerView, 'lista');
   assert.equal(normalize({ version: 2, settings: { drawerView: 'mosaico' } }).settings.drawerView, 'misto');
+  // E63: Multijanelas vem desligado; só liga com true.
+  assert.equal(normalize(undefined).settings.multiWindows, false);
+  assert.equal(normalize({ version: 2, settings: { multiWindows: true } }).settings.multiWindows, true);
+  assert.equal(normalize({ version: 2, settings: { multiWindows: 'sim' } }).settings.multiWindows, false);
 });
 
 test('E29: ícones começam monocromáticos (valores estranhos também)', () => {

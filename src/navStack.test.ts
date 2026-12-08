@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asksBeforeHome, backStack, historyMoves, nextStack, replaceTop } from './navStack.ts';
+import { asksBeforeHome, backStack, historyMoves, nextStack, noteScreen, replaceTop, resumeRoute } from './navStack.ts';
 
 const HOMES: Record<string, string> = { financas: 'financas', orcamento: 'financas', relatorios: 'financas', diario: 'diario', humor: 'diario' };
 const homeOf = (p: string) => HOMES[p] ?? null;
@@ -75,4 +75,26 @@ test('E50: voltar da casa do módulo para o Início pede confirmação; das ferr
   assert.equal(asksBeforeHome(['inicio', 'ajustes'], 0, homeOf), false); // tela fora de módulo
   assert.equal(asksBeforeHome(['inicio', 'financas/nova'], 0, homeOf), false);
   assert.equal(asksBeforeHome(['inicio'], 0, homeOf), false);
+});
+
+const homeOfT = (p: string) => ({ financas: 'financas', contas: 'financas', agenda: 'agenda' })[p] ?? null;
+
+test('E63: cada módulo lembra a última tela e os recentes ficam do mais novo ao mais antigo', () => {
+  let s = { last: {} as Record<string, string>, recent: [] as string[] };
+  s = noteScreen(s.last, s.recent, 'financas', homeOfT);
+  s = noteScreen(s.last, s.recent, 'contas', homeOfT);
+  s = noteScreen(s.last, s.recent, 'agenda', homeOfT);
+  assert.deepEqual(s.recent, ['agenda', 'financas']);
+  assert.equal(s.last.financas, 'contas');
+  s = noteScreen(s.last, s.recent, '#/financas', homeOfT);
+  assert.deepEqual(s.recent, ['financas', 'agenda']);
+});
+
+test('E63: tocar num módulo abre onde parou; dentro do módulo, a casa leva à casa', () => {
+  const last = { financas: 'contas', agenda: 'agenda' };
+  assert.equal(resumeRoute('financas', 'agenda', last, homeOfT), 'contas');
+  assert.equal(resumeRoute('financas', 'contas', last, homeOfT), 'financas');
+  assert.equal(resumeRoute('financas', 'inicio', {}, homeOfT), 'financas');
+  assert.equal(resumeRoute('contas', 'agenda', last, homeOfT), 'contas');
+  assert.equal(resumeRoute('inicio', 'agenda', last, homeOfT), 'inicio');
 });

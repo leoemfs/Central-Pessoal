@@ -1,6 +1,11 @@
 # Menu do celular: Grade ou Janelas (E63 + E64 + E65 + E66)
 
 Aprovado em 08/12 ("sim"). **Padrão: Grade.** Construir tudo num PR só, numa sessão nova (tamanho G).
+
+> **Revisto e feito (v0.189.0, 08/12): Grade + Multijanelas.** Prévia definitiva: https://claude.ai/artifact/ME4viGEjZ2CBhEdkQwE18J.
+> Pedido do Leonardo na sessão de construção: em vez de escolher "Tipo de menu", o Menu é **sempre a Grade**; **Multijanelas** é um liga/desliga (Configurações › Barras e navegação, campo `multiWindows`, desligado de início). Ligado: puxar a barra abre a Grade e **subir de novo** (na alcinha, ou no fim da lista continuando a puxar) abre as janelas; **abaixar devagar** volta à Grade, **abaixar forte** fecha tudo e fica na tela atual; o voltar do celular volta à Grade.
+> As janelas são as **recentes**: um cartão por módulo usado, do mais novo ao mais antigo, com a **miniatura da tela** no momento em que você saiu dela (cópia da tela, sem fotos ao vivo) e o nome ("Finanças / Contas"); sem atalhos embaixo (ficam na Grade). Código: `src/Janelas.tsx`, `src/BarPull.tsx`, `src/router.ts` (onde parou e miniaturas), `src/navStack.ts` (`noteScreen`, `resumeRoute`), `src/moduleBar.ts` (`menuModules`, `swapIntoBar`).
+> O texto abaixo é a especificação aprovada antes da revisão (o "Tipo de menu" e a ordem fixa dos cartões não valem mais).
 Prévia escolhida: https://claude.ai/artifact/VqSJZgGQPh19p59G7JP8qk ("Grade ou Janelas").
 Prévias descartadas (só para consulta): telas abertas `7vE6y82Yhov4aAYGcZQKXA`, versão enxuta `AUWYvtFmdYnxBQTqHMShno`.
 

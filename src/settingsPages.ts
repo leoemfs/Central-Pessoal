@@ -67,6 +67,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'barras', key: 'volta', label: 'Volta da barra ao fechar o menu', words: 'animação gaveta' },
   { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto' },
   { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir' },
+  { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões' },
   { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
   { page: 'modulos', key: 'ritmo', label: 'Ritmo do Diário', words: 'diário convite escrever' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar' },

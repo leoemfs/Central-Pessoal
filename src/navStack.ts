@@ -71,3 +71,30 @@ export function asksBeforeHome(stack: string[], d: number, homeOf: (path: string
   const t = stack[1];
   return pathOf(t) === t && homeOf(t) === t;
 }
+
+// ---------- E63: cada módulo lembra a última tela ----------
+
+/** Módulo de uma tela: a casa do módulo (Contas → Finanças) ou o próprio caminho (Início, Configurações…). */
+export function moduleKey(route: string, homeOf: (path: string) => string | null): string {
+  const p = pathOf(clean(route));
+  return homeOf(p) ?? p;
+}
+
+/** Guarda `route` como a última tela do módulo dela e põe o módulo no começo dos recentes. */
+export function noteScreen(last: Record<string, string>, recent: string[], route: string, homeOf: (path: string) => string | null, max = 8) {
+  const r = clean(route);
+  const k = moduleKey(r, homeOf);
+  return { last: { ...last, [k]: r }, recent: [k, ...recent.filter((x) => x !== k)].slice(0, max) };
+}
+
+/**
+ * Tocar num módulo (favorito, Menu, Início) abre onde parou. Só quando `to` é a casa de um módulo
+ * e a tela atual é de outro módulo: dentro do próprio módulo, a casa continua levando à casa.
+ */
+export function resumeRoute(to: string, current: string, last: Record<string, string>, homeOf: (path: string) => string | null): string {
+  const t = clean(to);
+  if (t === ROOT || pathOf(t) !== t) return t;
+  const k = moduleKey(t, homeOf);
+  if (k !== t || moduleKey(current, homeOf) === k) return t;
+  return last[k] ?? t;
+}

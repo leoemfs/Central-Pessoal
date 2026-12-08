@@ -194,6 +194,21 @@ export function placeFavorite(favs: string[], slot: number, id: string): { favor
   return { favorites: out, replaced, swappedFrom: from >= 0 ? from : null };
 }
 
+/** E65: os módulos do Menu (gaveta do celular): os 3 favoritos da barra ficam de fora. */
+export function menuModules<T extends { id: string }>(modules: T[], favs: string[]): T[] {
+  return modules.filter((m) => !favs.includes(m.id));
+}
+
+/**
+ * E65: troca um favorito e põe o que saiu da barra no começo da ordem do Menu (`order` = ordem salva no lápis).
+ * Sem troca (mesmo módulo, espaço inválido), devolve tudo como estava.
+ */
+export function swapIntoBar(favs: string[], slot: number, id: string, order: string[]): { favorites: string[]; order: string[]; replaced: string | null } {
+  const r = placeFavorite(favs, slot, id);
+  if (!r.replaced || r.swappedFrom !== null) return { favorites: r.favorites, order, replaced: r.replaced };
+  return { favorites: r.favorites, order: [r.replaced, ...order.filter((x) => x !== r.replaced)], replaced: r.replaced };
+}
+
 export function favoriteItems(favs: string[]): BarItem[] {
   return favs.map((id) => FAVORITABLE.find((f) => f.id === id)!).filter(Boolean);
 }

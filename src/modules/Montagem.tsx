@@ -541,7 +541,7 @@ const TUTORIAL: { title: string; text: string; focus: string }[] = [
   { title: 'Trocar de módulo direto', text: 'Já na casa do módulo, toque nele de novo (o do meio): aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início. A casa, na ponta esquerda, leva sempre ao Início.', focus: 'home' },
   { title: 'O botão +', text: 'O + na ponta direita cria algo novo na tela em que você está: despesa, tarefa, nota… O último item, separado, é Categorias. Nas telas sem nada para criar, ele abre o + do Início.', focus: 'plus' },
   { title: 'Segure para ver o nome', text: 'Não lembra o que é um ícone? Segure o dedo em cima dele por um instante.', focus: 'all' },
-  { title: 'Puxe a barra para cima', text: 'Arraste o meio da barra para cima: abre o menu, com todos os módulos, as telas de cada um e os atalhos (Como usar, Sincronizar, Você e Configurações).', focus: 'all' },
+  { title: 'Puxe a barra para cima', text: 'Arraste o meio da barra para cima: abre o menu, com todos os módulos, as telas de cada um e os atalhos (Como usar, Sincronizar, Você e Configurações). Os 3 módulos da barra não se repetem no menu.', focus: 'all' },
 ];
 
 /** Fica no App. Avança sozinho quando a pessoa faz o passo de verdade; "Próximo" sempre funciona também. */
