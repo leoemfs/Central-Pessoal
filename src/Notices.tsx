@@ -16,6 +16,7 @@ import {
 } from './notices';
 import type { AppData } from './types';
 import { todayISO } from './utils';
+import { ModesSheet } from './AvisosWidgets';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
@@ -130,6 +131,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
   const [drag, setDrag] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const [menu, setMenu] = useState<Notice | null>(null);
+  const [modes, setModes] = useState(false);
   const [bottom, setBottom] = useState(0);
   const dragStart = useRef<number | null>(null);
   const groups = groupNotices(list);
@@ -216,6 +218,9 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
         <div className="nc-head" {...handle}>
           <h2>Avisos</h2>
           <span className="muted small">{list.length ? `${list.length} ${list.length === 1 ? 'aviso' : 'avisos'}` : ''}</span>
+          <button type="button" className="link small nc-modes" onClick={() => setModes(true)}>
+            Avisos e widgets
+          </button>
         </div>
         <div className="nc-list">
           {groups.length === 0 && (
@@ -259,6 +264,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
         </div>
       </div>
       {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={close} />}
+      {modes && <ModesSheet onClose={() => setModes(false)} />}
     </>,
     document.body,
   );

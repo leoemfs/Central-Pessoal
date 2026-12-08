@@ -10,6 +10,7 @@ import { receiveIncome } from './incomes.ts';
 import { habitsOfDay, toggleCheck } from './habits.ts';
 import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
+import { noticeKindOn } from './widgets.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
@@ -43,7 +44,7 @@ export interface Notice {
   newDate?: boolean;
 }
 
-export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false };
+export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana' };
 
 /** Situação do aparelho que não está nos dados (backup e nuvem), calculada na tela. */
 export interface NoticeEnv {
@@ -224,7 +225,9 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       edit: { to: 'ajustes', label: 'Configurações' },
     });
   }
-  return out;
+  // E69 parte 2: o que foi escolhido como widget ou desligado não vai para o sino.
+  const modes = d.settings.notices?.modes;
+  return out.filter((n) => noticeKindOn(modes, n.kind));
 }
 
 /** Avisos à mostra: tira os dispensados e os adiados (até a hora marcada). */

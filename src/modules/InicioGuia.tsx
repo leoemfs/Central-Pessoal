@@ -1,0 +1,57 @@
+import { GuideSheet, type GuideStep } from './Guia';
+
+/** E69: os 6 passos do guia "Como usar o Início" (sino, avisos e widgets). */
+export const INICIO_STEPS: GuideStep[] = [
+  {
+    icon: 'bell',
+    title: 'O sino de avisos',
+    text: [
+      'No topo do Início, o **sino** mostra quantos avisos há: **vermelho** se algo venceu ou atrasou, **verde** se é só de hoje.',
+      'Toque no sino ou **puxe-o para baixo** para abrir a central. Para fechar, empurre para cima ou toque fora.',
+    ],
+  },
+  {
+    icon: 'check',
+    title: 'Deslize os avisos',
+    text: [
+      'Para a **direita**: feito (paga a conta, conclui a tarefa, marca o hábito). Para a **esquerda**: dispensar (some até mudar).',
+      'Sempre aparece **Desfazer**. Contas vencidas ficam até serem pagas.',
+    ],
+  },
+  {
+    icon: 'clock',
+    title: 'Toque num aviso',
+    text: [
+      'Abre **Adiar** (1 hora, hoje à noite, amanhã, próxima semana), **Nova data** e **Editar** no módulo.',
+      'Perguntas como "O salário caiu?" têm **Sim** e **Ainda não** (pergunta de novo amanhã).',
+    ],
+  },
+  {
+    icon: 'settings',
+    title: 'Avisos e widgets',
+    text: [
+      'Em ⋮ › **Avisos e widgets** (ou no botão da central), escolha para contas, tarefas, compromissos, hábitos, orçamento e revisão: **Aviso** (no sino), **Widget** (no Início) ou **Desligado**.',
+      'Só aparece ali o que pode ser os dois.',
+    ],
+  },
+  {
+    icon: 'left',
+    title: 'Tire um widget deslizando',
+    text: [
+      'Deslize um widget do Início **para a esquerda** e ele sai, com **Desfazer**.',
+      'Para trazer de volta ou mudar a ordem: ⋮ › **Personalizar cartões**.',
+    ],
+  },
+  {
+    icon: 'calendar',
+    title: 'Agenda e atalhos',
+    text: [
+      'O widget **Agenda** mostra a **Semana** (bolinhas nos dias com compromisso e os próximos 2) ou o **Mês**; a troca fica no próprio widget.',
+      'O widget **Atalhos** abre seus módulos com um toque: primeiro os favoritos.',
+    ],
+  },
+];
+
+export function InicioGuideSheet({ onClose }: { onClose: () => void }) {
+  return <GuideSheet id="inicio" label="o Início" steps={INICIO_STEPS} onClose={onClose} />;
+}

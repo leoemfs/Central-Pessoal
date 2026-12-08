@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useStore } from './store';
 import { arrange, hideCard, moveCard, showCard, type CardInfo } from './cardLayout';
 import { Icon, notify } from './ui';
@@ -61,7 +61,90 @@ export function EditBar({ onReset }: { onReset: () => void }) {
   );
 }
 
-export function CardScreen({ screen, cards }: { screen: string; cards: CardDef[] }) {
+/** Há algo que rola para o lado entre o toque e o cartão? (fileiras de fichas, carrosséis): ali o deslize é deles. */
+function scrollsSideways(target: EventTarget | null, stop: HTMLElement): boolean {
+  for (let el = target as HTMLElement | null; el && el !== stop; el = el.parentElement) {
+    if (el.matches('input, textarea, select, [contenteditable="true"], [data-noswipe]')) return true;
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
+}
+
+/**
+ * E69 parte 2: widget que sai do Início deslizando para a esquerda (com Desfazer).
+ * Só o eixo de lado: rolar a tela para cima e para baixo continua normal.
+ * O invólucro não tem caixa (display: contents), para não mudar o desenho do Início; quem se move é o próprio cartão.
+ */
+function SwipeOut({ onOut, children }: { onOut: () => void; children: ReactNode }) {
+  const s = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; dx: number; el: HTMLElement } | null>(null);
+  const dragged = useRef(false);
+  const paint = (el: HTMLElement, x: number, anim: boolean) => {
+    const w = el.offsetWidth || 300;
+    el.style.transition = anim ? 'transform 0.2s ease, opacity 0.2s ease' : 'none';
+    el.style.transform = x ? `translateX(${x}px)` : '';
+    el.style.opacity = x ? String(Math.max(0.15, 1 + x / w)) : '';
+  };
+  const down = (e: RPointerEvent<HTMLDivElement>) => {
+    dragged.current = false;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = e.currentTarget.firstElementChild as HTMLElement | null;
+    if (!el || scrollsSideways(e.target, e.currentTarget)) return;
+    s.current = { x: e.clientX, y: e.clientY, axis: null, dx: 0, el };
+  };
+  const move = (e: RPointerEvent<HTMLDivElement>) => {
+    const st = s.current;
+    if (!st) return;
+    const x = e.clientX - st.x;
+    const y = e.clientY - st.y;
+    if (!st.axis && Math.abs(x) + Math.abs(y) > 10) {
+      st.axis = Math.abs(x) > Math.abs(y) * 1.2 && x < 0 ? 'x' : 'y';
+      if (st.axis === 'x') {
+        dragged.current = true;
+        st.el.setPointerCapture?.(e.pointerId);
+      }
+    }
+    if (st.axis === 'x') {
+      st.dx = Math.min(0, x);
+      paint(st.el, st.dx, false);
+    }
+  };
+  const up = () => {
+    const st = s.current;
+    s.current = null;
+    if (!st || st.axis !== 'x') return;
+    if (st.dx < -(st.el.offsetWidth || 300) * 0.35) {
+      paint(st.el, -(st.el.offsetWidth + 40), true);
+      window.setTimeout(() => {
+        onOut();
+        paint(st.el, 0, false);
+      }, 200);
+    } else paint(st.el, 0, true);
+  };
+  return (
+    <div
+      className="swipe-out"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={() => {
+        if (s.current) paint(s.current.el, 0, true);
+        s.current = null;
+      }}
+      // Depois de arrastar, o clique que vem junto não abre o que estava embaixo do dedo.
+      onClickCapture={(e) => {
+        if (dragged.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          dragged.current = false;
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function CardScreen({ screen, cards, swipeOut = false }: { screen: string; cards: CardDef[]; swipeOut?: boolean }) {
   const { data, update } = useStore();
   const editing = useEditScreen(screen);
   const layout = data.settings.cards[screen];
@@ -83,7 +166,19 @@ export function CardScreen({ screen, cards }: { screen: string; cards: CardDef[]
         return (
           <div key={c.id} className={`card-slot${editing ? ' editing' : ''}`}>
             <div className="card-slot-body" data-empty={`${c.label} (aparece quando houver algo)`}>
-              {c.node}
+              {swipeOut && !editing && !c.lock ? (
+                <SwipeOut
+                  onOut={() => {
+                    const before = layout;
+                    save(hideCard(cards, layout, c.id));
+                    notify(`${c.label} saiu do Início`, 'Volta em ⋮ › Personalizar cartões.', { action: { label: 'Desfazer', fn: () => save(before ?? null) } });
+                  }}
+                >
+                  {c.node}
+                </SwipeOut>
+              ) : (
+                c.node
+              )}
             </div>
             {editing && (
               <div className="card-slot-ctl">

@@ -12,6 +12,7 @@ import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
 import { HOME_SCREEN, homeToggles, setHomeCard } from '../homeCards';
+import { ModesSheet } from '../AvisosWidgets';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
@@ -33,6 +34,7 @@ export function Ajustes({ route }: ViewProps) {
   const [message, setMessage] = useState<{ tone: 'green' | 'red'; text: string } | null>(null);
   // C3: cópia dos dados de antes da última importação (ou de "apagar tudo"), para desfazer.
   const [undo, setUndo] = useState<Snapshot | null>(null);
+  const [modes, setModes] = useState(false);
   useEffect(() => {
     dbGet<Snapshot | null>(UNDO_KEY).then((x) => setUndo(x && typeof x.at === 'string' ? x : null)).catch(() => setUndo(null));
   }, []);
@@ -153,7 +155,7 @@ export function Ajustes({ route }: ViewProps) {
   const summaries: Record<SettingsPageId, string> = {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
     aparencia: themeName(data.settings.theme),
-    inicio: `${homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules).filter((c) => c.on).length} cartões`,
+    inicio: `${homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).filter((c) => c.on).length} cartões`,
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
@@ -286,9 +288,19 @@ export function Ajustes({ route }: ViewProps) {
       <>
         {/* E64 (08/12): só o que aparece no Início. A posição fica no lápis (⋮ › Personalizar cartões, no Início). */}
         <h3 className="set-block" id="aj-cartoes">Cartões do Início</h3>
-        <p className="muted small set-note">Para mudar a posição, use ⋮ › Personalizar cartões, no próprio Início. Avisos importantes não desligam.</p>
+        <p className="muted small set-note">Para mudar a posição, use ⋮ › Personalizar cartões, no próprio Início. O que pede ação vai para o sino: escolha em Avisos e widgets.</p>
+        <div className="set-group">
+          <button type="button" className="set-row" onClick={() => setModes(true)}>
+            <span className="set-text">
+              <strong>Avisos e widgets</strong>
+              <span>Contas, tarefas, hábitos e outros: aviso no sino, widget no Início ou desligado</span>
+            </span>
+            <Icon name="right" size={18} />
+          </button>
+        </div>
+        {modes && <ModesSheet onClose={() => setModes(false)} />}
         <div className={`set-group${hit === 'cartoes' ? ' hit' : ''}`}>
-          {homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules).map((c) => (
+          {homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).map((c) => (
             <SwitchLine
               key={c.id}
               id={`card-${c.id}`}
