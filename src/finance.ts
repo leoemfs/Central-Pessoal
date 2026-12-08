@@ -260,8 +260,18 @@ export function unpayExpense(d: AppData, id: string): AppData {
   return { ...d, expenses: d.expenses.map((x) => (x.id === id ? { ...x, paidAt: null, updatedAt: stamp } : x)) };
 }
 
-export function payInvoice(d: AppData, cardId: string, month: string, date: string): AppData {
-  return { ...d, cards: d.cards.map((c) => (c.id === cardId ? { ...c, paidInvoices: { ...c.paidInvoices, [month]: date } } : c)) };
+/** Paga a fatura. `accountId` (M59 c), quando informado, diz de qual conta saiu (desconta do saldo). */
+export function payInvoice(d: AppData, cardId: string, month: string, date: string, accountId?: string | null): AppData {
+  return {
+    ...d,
+    cards: d.cards.map((c) => {
+      if (c.id !== cardId) return c;
+      const invoiceAccounts = { ...(c.invoiceAccounts ?? {}) };
+      if (accountId) invoiceAccounts[month] = accountId;
+      else delete invoiceAccounts[month];
+      return { ...c, paidInvoices: { ...c.paidInvoices, [month]: date }, invoiceAccounts };
+    }),
+  };
 }
 
 export function unpayInvoice(d: AppData, cardId: string, month: string): AppData {
@@ -271,7 +281,9 @@ export function unpayInvoice(d: AppData, cardId: string, month: string): AppData
       if (c.id !== cardId) return c;
       const paidInvoices = { ...c.paidInvoices };
       delete paidInvoices[month];
-      return { ...c, paidInvoices };
+      const invoiceAccounts = { ...(c.invoiceAccounts ?? {}) };
+      delete invoiceAccounts[month];
+      return { ...c, paidInvoices, invoiceAccounts };
     }),
   };
 }

@@ -25,7 +25,7 @@ export const FIN_STEPS: GuideStep[] = [
     title: 'Controle',
     text: [
       'Na barra de baixo, à esquerda da casa de Finanças, com duas abas.',
-      '**Orçamento**: um limite por categoria; o app avisa quando o gasto passa de **80%**. **Relatórios**: para onde foi o dinheiro no mês e nos últimos 6 meses.',
+      '**Orçamento**: um limite por categoria; o app avisa quando o gasto passa de **80%**. **Relatórios**: para onde foi o dinheiro no mês e nos últimos 6 meses, e o **Balanço das contas** (começo do mês, agora, quanto entrou e quanto saiu).',
     ],
     to: 'Abrir o Controle',
     go: 'controle',
@@ -35,7 +35,7 @@ export const FIN_STEPS: GuideStep[] = [
     title: 'Contas e cartões',
     text: [
       'Na barra de baixo, à direita da casa de Finanças. Em **Contas**, cadastre o banco, o PicPay, o Mercado Pago e a carteira com o saldo de hoje. Despesa no **débito, Pix, boleto ou dinheiro** pergunta de qual conta saiu e desconta na hora; receita soma na conta em que caiu.',
-      'Em **Cartões** ficam o crédito (a compra entra sozinha na **fatura do mês certo**) e os vales, como VR e VA.',
+      'Em **Cartões** ficam o crédito (a compra entra sozinha na **fatura do mês certo**; ao **pagar a fatura**, escolha de qual conta saiu) e os vales, como VR e VA.',
     ],
     to: 'Ver as contas',
     go: 'contas',

@@ -117,3 +117,33 @@ test('contas: backup antigo ganha listas vazias; contas e transferências passam
   assert.equal(d.transfers.length, 0);
   assert.equal(d.boxes[0].accountId, null);
 });
+
+test('contas (M59 c): fatura paga por uma conta desconta dela; reabrir devolve', async () => {
+  const { payInvoice, unpayInvoice } = await import('./finance.ts');
+  const d0 = { ...base(), cards: [{ id: 'c', name: 'Visa', closingDay: 1, dueDay: 10, limit: null, color: '#000', paidInvoices: {}, createdAt: '' }] };
+  let d = addExpense(d0, exp({ method: 'cartao', cardId: 'c', paidAt: null, amounts: [200] }), '2026-12-05');
+  const month = d.expenses[0].invoiceMonth!;
+  d = payInvoice(d, 'c', month, '2026-12-10', 'nu');
+  assert.equal(bal(d, 'nu'), 800);
+  assert.equal(accountMoves(d, d.accounts[0])[0].label, 'Fatura Visa');
+  d = unpayInvoice(d, 'c', month);
+  assert.equal(bal(d, 'nu'), 1000);
+  d = payInvoice(d, 'c', month, '2026-12-10');
+  assert.equal(bal(d, 'nu'), 1000);
+  d = payInvoice(d, 'c', month, '2026-12-10', 'pp');
+  assert.equal(removeAccount(d, 'pp').cards[0].invoiceAccounts?.[month], undefined);
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(d))).cards[0].invoiceAccounts, { [month]: 'pp' });
+});
+
+test('contas (M59 c): Balanço do mês (começo, agora, entrou, saiu; transferência não conta)', async () => {
+  const { monthBalance } = await import('./accounts.ts');
+  let d = addExpense(base(), exp({ accountId: 'nu', amounts: [100], date: '2026-12-03', paidAt: '2026-12-03' }), '2026-12-03');
+  d = addTransfer(d, { fromId: 'nu', toId: 'pp', amount: 50, date: '2026-12-04' });
+  const nov = monthBalance(d, '2026-11', '2026-12-10');
+  assert.equal(nov.rows.length, 0);
+  d = addExpense(d, exp({ accountId: 'nu', amounts: [40], date: '2027-01-02', paidAt: '2027-01-02' }), '2027-01-02');
+  const dez = monthBalance(d, '2026-12', '2027-01-05');
+  assert.deepEqual([dez.start, dez.now, dez.inflow, dez.outflow], [1150, 1050, 0, 100]);
+  const jan = monthBalance(d, '2027-01', '2027-01-05');
+  assert.deepEqual([jan.start, jan.now, jan.outflow], [1050, 1010, 40]);
+});

@@ -89,6 +89,7 @@ export function fixCard(r: Rec, now: string): CreditCard {
     limit: limit !== null && limit > 0 ? limit : null,
     color: str(r.color) || '#94a3b8',
     paidInvoices: isRec(r.paidInvoices) ? (Object.fromEntries(Object.entries(r.paidInvoices).filter((e) => typeof e[1] === 'string')) as Record<string, string>) : {},
+    invoiceAccounts: isRec(r.invoiceAccounts) ? (Object.fromEntries(Object.entries(r.invoiceAccounts).filter((e) => typeof e[1] === 'string')) as Record<string, string>) : {},
     createdAt: stamp(r.createdAt, now),
   } as CreditCard;
 }

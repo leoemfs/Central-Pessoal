@@ -420,3 +420,14 @@ test('E6: concluir o mercado liga a despesa; compra antiga acha a despesa pela d
   assert.deepEqual(purchaseHistory(old)[0].expenseIds, [d.expenses[0].id]);
   assert.equal(normalize({ ...d }).expenses[0].listId, l.id);
 });
+
+test('M59 c: concluir compra no débito desconta da conta escolhida', async () => {
+  const { accountBalance } = await import('./accounts.ts');
+  const acc = { id: 'nu', name: 'Nubank', color: '#000', kind: 'banco' as const, startBalance: 500, startDate: '2026-01-01', createdAt: '' };
+  let d: AppData = { ...emptyData(), accounts: [acc], categories: [{ id: 'cat', name: 'Mercado', icon: 'tag', color: '#000' }] };
+  const l = newList('Mercado', 'lc-mercado');
+  d = { ...d, lists: [l] };
+  d = finishShopping(l.id, { total: 80, storeName: 'Assaí', categoryId: 'cat', reset: true, accountId: 'nu' }, '2026-12-08')(d);
+  assert.equal(d.expenses[0].method, 'debito');
+  assert.equal(accountBalance(d, acc), 420);
+});

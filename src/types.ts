@@ -158,6 +158,8 @@ export interface CreditCard {
   color: string;
   /** Faturas pagas: mês da fatura (AAAA-MM) → data do pagamento. */
   paidInvoices: Record<string, string>;
+  /** M59 c: mês da fatura (AAAA-MM) → conta que pagou (sai do saldo dela). */
+  invoiceAccounts?: Record<string, string>;
   createdAt: string;
 }
 

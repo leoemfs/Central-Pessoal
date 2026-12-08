@@ -458,7 +458,7 @@ export function updateList(id: string, patch: Partial<UserList>) {
 }
 
 /** Concluir a compra do mercado: vira uma despesa paga hoje e, se quiser, a lista fica pronta para a próxima. */
-export function finishShopping(listId: string, o: { total: number; storeName: string; categoryId: string | null; reset: boolean; voucherId?: string | null }, today: string = todayISO()) {
+export function finishShopping(listId: string, o: { total: number; storeName: string; categoryId: string | null; reset: boolean; voucherId?: string | null; accountId?: string | null }, today: string = todayISO()) {
   return (d: AppData): AppData => {
     let next = d;
     const l = d.lists.find((x) => x.id === listId);
@@ -466,7 +466,7 @@ export function finishShopping(listId: string, o: { total: number; storeName: st
     const lines = l ? l.items.filter((i) => i.done && (i.paid ?? 0) > 0).map((i) => ({ productId: i.productId, text: i.text, price: i.paid! })) : [];
     const expenseIds: string[] = [];
     if (o.categoryId && o.total > 0) {
-      const r = addListExpense(next, { kind: 'avulsa', description: `Mercado · ${o.storeName}`, categoryId: o.categoryId, method: o.voucherId ? 'vale' : 'pix', cardId: null, date: today, amounts: [o.total], paidAt: today, voucherId: o.voucherId ?? null }, listId, today);
+      const r = addListExpense(next, { kind: 'avulsa', description: `Mercado · ${o.storeName}`, categoryId: o.categoryId, method: o.voucherId ? 'vale' : o.accountId ? 'debito' : 'pix', cardId: null, date: today, amounts: [o.total], paidAt: today, voucherId: o.voucherId ?? null, accountId: o.voucherId ? null : (o.accountId ?? null) }, listId, today);
       next = r.data;
       if (r.id) expenseIds.push(r.id);
     }
