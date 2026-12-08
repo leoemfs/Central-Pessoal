@@ -64,7 +64,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, calendarId: null, tasksList: null } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], frostedGlass: false, menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -116,7 +116,7 @@ const strMap = (x: unknown): Record<string, string> =>
 /** N9.5: padrão desligado; com tudo marcado para quando ligar. */
 function normalizeGoogleCalendar(x: unknown): AppData['settings']['googleCalendar'] {
   const r = isRec(x) ? x : {};
-  return { on: r.on === true, events: r.events !== false, bills: r.bills !== false, tasks: r.tasks !== false, calendarId: typeof r.calendarId === 'string' && r.calendarId ? r.calendarId : null, tasksList: typeof r.tasksList === 'string' && r.tasksList ? r.tasksList : null };
+  return { on: r.on === true, events: r.events !== false, bills: r.bills !== false, tasks: r.tasks !== false, meds: r.meds !== false, calendarId: typeof r.calendarId === 'string' && r.calendarId ? r.calendarId : null, tasksList: typeof r.tasksList === 'string' && r.tasksList ? r.tasksList : null };
 }
 function list<T>(x: unknown): T[] {
   return Array.isArray(x) ? (x.filter((i) => isRec(i) && typeof i.id === 'string') as T[]) : [];

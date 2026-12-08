@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appearanceSummary, searchSettings, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsPage, shortcutsFor } from './settingsPages.ts';
+import { appearanceSummary, searchSettings, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsPage } from './settingsPages.ts';
 
 test('endereço abre a página do tema', () => {
   assert.equal(settingsPage('aparencia')?.label, 'Aparência');
@@ -39,11 +39,12 @@ test('E58: busca sem acento e por palavra parecida', () => {
   assert.deepEqual(searchSettings('xyzw'), []);
 });
 
-test('E58: atalhos de cada tema', () => {
-  assert.deepEqual(shortcutsFor('aparencia').map((i) => i.short), ['Tema', 'Cor de destaque', 'Ícones', 'Vidro fosco']);
-  // "Módulos à vista" mora nos Ajustes dos módulos, mas o atalho fica embaixo do Início e módulos.
-  assert.ok(shortcutsFor('inicio').some((i) => i.key === 'vista'));
-  assert.ok(!shortcutsFor('modulos').some((i) => i.key === 'vista'));
+test('E60: sem atalhos; a busca ainda acha pelos nomes curtos de antes', () => {
+  assert.ok(searchSettings('sincronizar').some((i) => i.key === 'conta'));
+  assert.ok(searchSettings('nomes').some((i) => i.key === 'nomes'));
+  assert.ok(searchSettings('rolagem').some((i) => i.key === 'rolagem'));
+  assert.ok(searchSettings('apagar tudo').some((i) => i.key === 'apagar'));
+  assert.ok(SETTING_ITEMS.every((i) => !('short' in i)));
   // Toda chave aponta para uma página que existe, sem repetir na mesma página.
   const seen = new Set<string>();
   for (const i of SETTING_ITEMS) {

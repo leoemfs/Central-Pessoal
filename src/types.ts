@@ -387,6 +387,8 @@ export interface GoogleCalendarSettings {
   events: boolean;
   bills: boolean;
   tasks: boolean;
+  /** E61: avisos dos remédios com lembrete. */
+  meds: boolean;
   /** Id da agenda "CP Hub" no Google (criada pelo app). */
   calendarId: string | null;
   /** N9.6: id da lista "CP Hub" no Google Tarefas (`tasks` liga a ida e volta das tarefas). */

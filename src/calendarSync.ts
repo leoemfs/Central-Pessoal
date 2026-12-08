@@ -17,7 +17,15 @@ export const DAY_REMINDER_TIME = '09:00';
 /** Remédios (N1.3): avisos só nos próximos dias, para não encher a agenda. */
 export const MED_DAYS = 14;
 
+/** E61: de que tipo é cada aviso (para o resumo e a lista "O que vai para a agenda"). */
+export type CalendarKind = 'evento' | 'conta' | 'tarefa' | 'remedio' | 'rotina';
+
 export interface WantedEvent {
+  kind: CalendarKind;
+  /** Nome do item no app (sem o emoji do Google). */
+  title: string;
+  /** Id do item no app (na conta, a chave da conta). */
+  ref: string;
   /** Id do evento no Google (base32hex: letras a-v e números), fixo para o mesmo item. */
   id: string;
   summary: string;
@@ -69,20 +77,20 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       const end = plusMinutes(it.day, time, timed && !noteRemind ? 60 : 15);
       const reminder = !it.remind ? null : timed && !noteRemind ? EVENT_REMINDER : 0;
       const kind = it.kind === 'evento' ? 'e' : it.kind === 'tarefa' ? 't' : 'c';
-      out.push({ id: eventId(kind, it.ref), summary, description, start, end, reminder, sig: JSON.stringify([summary, description, start, end, reminder]) });
+      out.push({ kind: it.kind, title: it.title, ref: it.ref, id: eventId(kind, it.ref), summary, description, start, end, reminder, sig: JSON.stringify([summary, description, start, end, reminder]) });
     }
   }
   // Remédios: um aviso na hora de cada dose (só os com lembrete ligado).
   for (let i = 0; i < MED_DAYS; i++) {
     const day = addDays(today, i);
     for (const m of d.health?.meds ?? []) {
-      if (!m.remind) continue;
+      if (!m.remind || !g.meds) continue;
       for (const time of timesOn(m, day)) {
         const summary = `💊 ${m.name}${m.dose ? ` · ${m.dose}` : ''}`;
         const description = [m.notes, FOOTER].filter(Boolean).join('\n\n');
         const start = plusMinutes(day, time, 0);
         const end = plusMinutes(day, time, 5);
-        out.push({ id: eventId('r', `${m.id}@${day}@${time}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
+        out.push({ kind: 'remedio', title: m.name, ref: m.id, id: eventId('r', `${m.id}@${day}@${time}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
       }
     }
   }
@@ -98,10 +106,48 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       const start = plusMinutes(day, b.start, 0);
       const len = (toMin(b.end) - toMin(b.start) + 1440) % 1440 || 15;
       const end = plusMinutes(day, b.start, len);
-      out.push({ id: eventId('b', `${b.id}@${day}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
+      out.push({ kind: 'rotina', title: b.name, ref: b.id, id: eventId('b', `${b.id}@${day}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
     }
   }
   return out;
+}
+
+export interface KindSummary {
+  /** Quantos avisos desse tipo estão indo para a agenda. */
+  count: number;
+  /** Em quantos dias à frente. */
+  days: number;
+}
+
+/** E61: quantos avisos de cada tipo vão para a agenda (e em quantos dias à frente). */
+export function calendarSummary(events: WantedEvent[]): Record<CalendarKind, KindSummary> {
+  const out: Record<CalendarKind, KindSummary> = {
+    evento: { count: 0, days: CALENDAR_DAYS },
+    conta: { count: 0, days: CALENDAR_DAYS },
+    tarefa: { count: 0, days: CALENDAR_DAYS },
+    remedio: { count: 0, days: MED_DAYS },
+    rotina: { count: 0, days: MED_DAYS },
+  };
+  for (const e of events) out[e.kind].count++;
+  return out;
+}
+
+/** E61: hora do aviso em texto ("aviso às 9h", "aviso 30 min antes", "sem aviso"). */
+export function reminderText(e: WantedEvent): string {
+  if (e.reminder === null) return 'sem aviso';
+  if (e.reminder > 0) return `aviso ${e.reminder} min antes`;
+  const [h, m] = e.start.slice(11, 16).split(':');
+  return `aviso às ${Number(h)}h${m === '00' ? '' : m}`;
+}
+
+/** E61: a lista agrupada por dia, na ordem (dentro do dia, pela hora). */
+export function eventsByDay(events: WantedEvent[]): { day: string; items: WantedEvent[] }[] {
+  const by = new Map<string, WantedEvent[]>();
+  for (const e of [...events].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title))) {
+    const day = e.start.slice(0, 10);
+    by.set(day, [...(by.get(day) ?? []), e]);
+  }
+  return [...by].map(([day, items]) => ({ day, items }));
 }
 
 /**

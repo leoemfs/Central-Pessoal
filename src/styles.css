@@ -6852,6 +6852,47 @@ details.kept[open] > summary {
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+/* E61: Configurações › Contas e sincronização › Google Agenda */
+.google-calendar .gcal-link {
+  margin-top: 10px;
+  padding-inline: 0;
+}
+.gcal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.gcal-top p {
+  margin: 0;
+}
+.gcal-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.toggle-row > .gcal-dot + div {
+  flex: 1;
+  min-width: 0;
+}
+.gcal-day {
+  margin-top: 14px;
+}
+.gcal-day-title {
+  margin: 0 0 6px 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.gcal-time {
+  flex: none;
+  width: 44px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 
 /* Guardados (E17): abrir o módulo à esquerda, "Trazer de volta" à direita */
 .kept-row {
@@ -7276,37 +7317,6 @@ button.row:disabled {
   white-space: nowrap;
   color: var(--muted);
   font-size: 0.9rem;
-}
-.set-item + .set-item {
-  border-top: 1px solid var(--border);
-}
-.set-item .set-row {
-  min-height: 56px;
-}
-/* Atalhos embaixo de cada tema: uma linha só, que rola para o lado. */
-.set-chips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0 14px 12px 68px;
-  margin-top: -4px;
-}
-.set-chips::-webkit-scrollbar {
-  display: none;
-}
-.set-chip {
-  flex: none;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.8rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.set-chip:active {
-  background: var(--raised);
 }
 .set-search {
   display: flex;
