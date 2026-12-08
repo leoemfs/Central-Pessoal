@@ -16356,6 +16356,8 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
 }
 .opt-cards .opt-text {
   align-items: center;
+}
+
 /* M60 Saúde rápida: água com barra, sono em dois toques e cochilo. */
 .water-bar {
   display: flex;
