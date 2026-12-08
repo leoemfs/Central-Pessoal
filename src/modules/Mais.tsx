@@ -127,9 +127,9 @@ function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null
   );
   const shortcuts: Item[] = [
     { id: 'ajustes', label: 'Configurações', short: 'Ajustes', icon: 'settings', hint: 'Aparência, módulos, barras, conta Google, backup e dados', href: '#/ajustes' },
-    { id: 'barra', label: 'Como usar o app', short: 'Como usar', icon: 'info', hint: 'Tutorial da barra e um guia rápido de cada módulo', href: '#/ajuda' },
+    { id: 'barra', label: 'Como usar o app', short: 'Como usar', icon: 'help', hint: 'Tutorial da barra e um guia rápido de cada módulo', href: '#/ajuda' },
     // E51: sincronizar com um toque; E52: Você virou atalho (sai da lista de módulos).
-    { id: 'sincronizar', label: 'Sincronizar', short: 'Sincronizar', icon: 'cloud', hint: cloud ? `Salvar e trazer as mudanças (${cloud.email})` : 'Ligar a conta Google para guardar uma cópia', onClick: () => void syncShortcut(!!cloud), badge: hasUnsaved(data, cloud) ? -1 : undefined },
+    { id: 'sincronizar', label: 'Sincronizar', short: 'Sincronizar', icon: 'sync', hint: cloud ? `Salvar e trazer as mudanças (${cloud.email})` : 'Ligar a conta Google para guardar uma cópia', onClick: () => void syncShortcut(!!cloud), badge: hasUnsaved(data, cloud) ? -1 : undefined },
     { id: 'voce', label: 'Você', short: 'Você', icon: 'user', hint: 'Perfil, metas e sugestões para você', href: '#/voce' },
     ...(kept.length > 0
       ? [{ id: 'guardados', label: grid ? 'Guardados' : `Guardados · ${kept.length}`, short: 'Guardados', icon: 'archive' as IconName, hint: `${keptNames(kept.map((l) => l.path))}: desligados, com tudo o que você já registrou`, href: '#/guardados', badge: kept.length }]
