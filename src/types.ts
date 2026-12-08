@@ -161,6 +161,30 @@ export interface CreditCard {
   createdAt: string;
 }
 
+/** M59: conta com saldo (banco, conta digital ou dinheiro vivo). Saldo = informado + entradas − saídas desde `startDate`. */
+export interface BankAccount {
+  id: string;
+  name: string;
+  color: string;
+  /** banco = conta corrente ou digital (débito, Pix, boleto) · dinheiro = carteira. */
+  kind: 'banco' | 'dinheiro';
+  /** Saldo livre (fora das caixinhas) no dia do cadastro, mais os ajustes feitos depois. */
+  startBalance: number;
+  startDate: string;
+  createdAt: string;
+}
+
+/** M59: dinheiro que passou de uma conta para outra (não é despesa nem receita). */
+export interface AccountTransfer {
+  id: string;
+  fromId: string;
+  toId: string;
+  amount: number;
+  date: string;
+  note: string;
+  createdAt: string;
+}
+
 /** Cartão de benefício (VR, VA): tem saldo e recarga, sem fatura. */
 export interface VoucherCard {
   id: string;
@@ -203,6 +227,8 @@ export interface Expense {
   voucherId?: string | null;
   /** E6: lista de compras de onde a despesa veio (Listas › Compras). */
   listId?: string | null;
+  /** M59: conta de onde o dinheiro sai (débito, Pix, boleto, dinheiro). */
+  accountId?: string | null;
 }
 
 /** Modelo de uma conta fixa ou compra parcelada; as ocorrências são `Expense`. */
@@ -223,6 +249,8 @@ export interface ExpenseSeries {
   generated: number;
   /** Cartão: fatura (AAAA-MM) escolhida para a 1ª ocorrência (M8). Sem valor, a calculada pela data. */
   invoiceMonth?: string | null;
+  /** M59: conta de onde sai cada ocorrência. */
+  accountId?: string | null;
   createdAt: string;
 }
 
@@ -248,6 +276,8 @@ export interface Income {
   updatedAt: string;
   /** Recarga de vale (VR/VA): id do cartão de benefício. */
   voucherId?: string | null;
+  /** M59: conta em que o dinheiro cai. */
+  accountId?: string | null;
 }
 
 /** Modelo de uma receita mensal; as ocorrências são `Income`. */
@@ -261,6 +291,8 @@ export interface IncomeSeries {
   /** null enquanto ativa; ao encerrar, quantas ocorrências existem. */
   count: number | null;
   generated: number;
+  /** M59: conta em que cada mês cai. */
+  accountId?: string | null;
   createdAt: string;
 }
 
@@ -490,7 +522,7 @@ export interface BoxMove {
   amount: number;
   /** plano = guardou na data combinada · extra = fora do plano · retirada = tirou. */
   kind: 'plano' | 'extra' | 'retirada';
-  /** Só nas retiradas. */
+  /** Só nas retiradas (opcional desde o M59). */
   reason: 'realizei' | 'emergencia' | 'outro' | null;
   note: string;
 }
@@ -508,6 +540,8 @@ export interface SavingsBox {
   /** Marcos já comemorados (25, 50, 75, 100): cada um só uma vez. */
   marks: number[];
   realizedAt: string | null;
+  /** M59: conta (banco) onde o dinheiro da caixinha fica. Guardar tira do saldo dela; tirar devolve. */
+  accountId: string | null;
   createdAt: string;
 }
 
@@ -826,6 +860,10 @@ export interface AppData {
   cards: CreditCard[];
   /** Vales (VR, VA). */
   vouchers: VoucherCard[];
+  /** M59: contas com saldo (bancos, contas digitais, carteira). */
+  accounts: BankAccount[];
+  /** M59: transferências entre contas. */
+  transfers: AccountTransfer[];
   categories: Category[];
   incomes: Income[];
   incomeSeries: IncomeSeries[];

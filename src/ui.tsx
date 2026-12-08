@@ -8,6 +8,8 @@ const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
   tasks: <><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><path d="m8 12.2 2.8 2.8L16 9.5" /></>,
   wallet: <><rect x="2.5" y="6" width="19" height="14" rx="2.5" /><path d="M2.5 10.5h19M6 6l9-2.5 1.5 2.5" /><circle cx="17" cy="15.2" r="1.2" /></>,
+  bank: <><path d="M3 9.5 12 4l9 5.5" /><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18" /></>,
+  swap: <><path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5" /><path d="M20 16H6M9.5 12.5 6 16l3.5 3.5" /></>,
   target: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" /></>,
   sprout: <><path d="M12 21v-8.5" /><path d="M12 12.5c0-4.2 2.9-7 7.5-7 0 4.2-2.9 7-7.5 7z" /><path d="M12 15c0-3.4-2.4-5.8-6.5-5.8 0 3.4 2.4 5.8 6.5 5.8z" /><path d="M7.5 21h9" /></>,
   gauge: <><path d="M4.2 17.5a9 9 0 1 1 15.6 0" /><path d="m12 13.5 4-4.5" /><circle cx="12" cy="13.5" r="1.4" /><path d="M7 12h1M12 7v1M17 12h-1" /></>,

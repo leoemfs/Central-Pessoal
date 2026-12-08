@@ -5,6 +5,7 @@ import { balance, BOX_COLORS, deposit, newBox, newMarks, pendingBoxes, planStatu
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { AccountPicker, useBalanceHint } from './shared';
 
 const everyLabel = (b: SavingsBox) => (b.plan ? `${formatMoney(b.plan.amount)} ${b.plan.every === 'semana' ? 'toda semana' : 'todo mês'}` : 'Sem plano');
 const REASONS = [
@@ -127,6 +128,8 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
   const bal = balance(b);
   const st = planStatus(b, today);
   const eta = timeToGoal(b, bal);
+  const { data } = useStore();
+  const bank = b.accountId ? data.accounts.find((a) => a.id === b.accountId)?.name : undefined;
   return (
     <button type="button" className="card box-card" onClick={onOpen}>
       <div className="box-head">
@@ -143,6 +146,7 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
         {everyLabel(b)}
         {st && !st.pending ? ` · próxima: ${relativeDay(st.next).toLowerCase()}` : ''}
         {eta ? ` · no ritmo do plano, ${eta}` : ''}
+        {bank ? ` · ${bank}` : ''}
       </span>
     </button>
   );
@@ -182,6 +186,12 @@ function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () =>
           <dt>Plano</dt>
           <dd>{everyLabel(b)}</dd>
         </div>
+        {b.accountId && data.accounts.some((a) => a.id === b.accountId) && (
+          <div>
+            <dt>Fica em</dt>
+            <dd>{data.accounts.find((a) => a.id === b.accountId)!.name}</dd>
+          </div>
+        )}
         {b.deadline && (
           <div>
             <dt>Prazo</dt>
@@ -208,7 +218,7 @@ function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () =>
             {moves.map((m) => (
               <li key={m.id} className="row">
                 <div className="row-body">
-                  <span className="row-title">{m.kind === 'retirada' ? `Tirou · ${REASONS.find((r) => r.value === m.reason)?.label ?? 'Outro motivo'}` : m.kind === 'plano' ? 'Guardou (plano)' : 'Guardou'}</span>
+                  <span className="row-title">{m.kind === 'retirada' ? (m.reason ? `Tirou · ${REASONS.find((r) => r.value === m.reason)?.label ?? 'Outro motivo'}` : 'Tirou') : m.kind === 'plano' ? 'Guardou (plano)' : 'Guardou'}</span>
                   <span className="row-meta">{formatDMY(m.date)}</span>
                 </div>
                 <strong className={m.kind === 'retirada' ? 'red' : 'green'}>
@@ -245,13 +255,14 @@ function BoxForm({ box, onClose }: { box?: SavingsBox; onClose: () => void }) {
   const [every, setEvery] = useState<'semana' | 'mes'>(box?.plan?.every ?? 'semana');
   const [start, setStart] = useState(box?.plan?.startDate ?? todayISO());
   const [color, setColor] = useState(box?.color ?? BOX_COLORS[data.boxes.length % BOX_COLORS.length]);
+  const [accountId, setAccountId] = useState<string | null>(box ? box.accountId : (data.accounts.find((a) => a.kind === 'banco')?.id ?? null));
   const [error, setError] = useState('');
   function save() {
     if (!name.trim()) return setError('Dê um nome (ex.: Viagem).');
     if (hasPlan && planCents <= 0) return setError('Quanto guardar em cada vez?');
     const plan = hasPlan ? { amount: planCents / 100, every, startDate: start || todayISO() } : null;
     const t = target > 0 ? target / 100 : null;
-    const b: SavingsBox = box ? { ...box, name: name.trim(), target: t, deadline: deadline || null, plan, color } : newBox({ name, target: t, color, plan, deadline: deadline || null });
+    const b: SavingsBox = box ? { ...box, name: name.trim(), target: t, deadline: deadline || null, plan, color, accountId } : newBox({ name, target: t, color, plan, deadline: deadline || null, accountId });
     update(upsert('boxes', b));
     if (!box) notify('Caixinha criada', plan ? `${b.name} · ${everyLabel(b)}` : b.name);
     onClose();
@@ -272,6 +283,14 @@ function BoxForm({ box, onClose }: { box?: SavingsBox; onClose: () => void }) {
       <Field label="Nome">
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Viagem, Reserva de emergência" autoFocus={!box} />
       </Field>
+      <AccountPicker
+        label="Em qual banco ela fica"
+        value={accountId}
+        onChange={setAccountId}
+        none="Nenhum"
+        showBalance={false}
+        hint={accountId ? 'Guardar tira do saldo dessa conta; tirar devolve para ela.' : 'Sem banco: guardar e tirar não mexem em nenhum saldo.'}
+      />
       <Field label="Meta (opcional)" hint="Deixe em R$ 0,00 para guardar sem meta.">
         <MoneyInput cents={target} onChange={setTarget} label="Meta da caixinha" />
       </Field>
@@ -322,10 +341,13 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
   const [date, setDate] = useState(today);
   const [asPlan, setAsPlan] = useState(Boolean(st?.pending));
   const [reason, setReason] = useState<'realizei' | 'emergencia' | 'outro' | null>(null);
+  const balanceHint = useBalanceHint();
   if (!b) return null;
   const bal = balance(b);
   const guardar = kind === 'guardar';
-  const ok = cents > 0 && date && (guardar || (reason && cents / 100 <= bal + 0.001));
+  // M59: o motivo de tirar ficou opcional.
+  const ok = cents > 0 && date && (guardar || cents / 100 <= bal + 0.001);
+  const bankHint = b.accountId ? balanceHint(b.accountId, guardar ? -cents / 100 : cents / 100) : undefined;
   function confirm() {
     const v = cents / 100;
     if (guardar) {
@@ -336,7 +358,7 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
       else if (top) notify(`${b!.name}: ${top}% da meta!`, `Faltam ${formatMoney(b!.target! - bal - v)}.`);
       else notify('Guardado', `${formatMoney(v)} em ${b!.name}.`);
     } else {
-      update(withdraw(b!.id, v, date, reason!));
+      update(withdraw(b!.id, v, date, reason));
       notify(reason === 'realizei' ? 'Objetivo realizado! 🎉' : 'Registrado', reason === 'realizei' ? `${b!.name} fica no histórico, com a medalha.` : `Saldo de ${b!.name}: ${formatMoney(bal - v)}.`);
     }
     onClose();
@@ -351,7 +373,7 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
         </button>
       }
     >
-      <Field label="Valor" hint={guardar ? 'O valor que você guardou de verdade (pode ser diferente do plano).' : `Saldo atual: ${formatMoney(bal)}.`}>
+      <Field label="Valor" hint={guardar ? `O valor que você guardou de verdade (pode ser diferente do plano).${bankHint ? ` ${bankHint}` : ''}` : `Saldo da caixinha: ${formatMoney(bal)}.${bankHint ? ` ${bankHint}` : ''}`}>
         <MoneyInput cents={cents} onChange={setCents} label="Valor" large autoFocus />
       </Field>
       {!guardar && (
@@ -376,7 +398,7 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
       )}
       {!guardar && (
         <div className="field">
-          <span className="field-label">Por que vai tirar?</span>
+          <span className="field-label">Por que vai tirar? (opcional)</span>
           <Chips label="Motivo" value={reason} onChange={setReason} options={REASONS} />
           {reason === 'realizei' && <span className="field-hint">A caixinha vira "realizada" e fica no histórico. Parabéns!</span>}
           {reason === 'emergencia' && <span className="field-hint">Tudo bem: para isso serve uma reserva. O plano continua.</span>}

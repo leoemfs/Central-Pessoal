@@ -8,6 +8,7 @@ import { ExpenseForm } from './ExpenseForm';
 import { PaySheet } from './PaySheet';
 import { ScopeSheet } from './ScopeSheet';
 import { BillStatusPill, cardById, useCategoryOf } from './shared';
+import { ACCOUNT_METHODS } from '../../accounts';
 
 export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onClose: () => void; onOpenInvoice?: (cardId: string, month: string) => void }) {
   const { data, update } = useStore();
@@ -91,7 +92,7 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
           </div>
           <div>
             <dt>Pago com</dt>
-            <dd>{card ? card.name : e.voucherId ? `Vale · ${data.vouchers.find((v) => v.id === e.voucherId)?.name ?? ''}` : PAYMENT_LABEL[e.method]}</dd>
+            <dd>{card ? card.name : e.voucherId ? `Vale · ${data.vouchers.find((v) => v.id === e.voucherId)?.name ?? ''}` : `${PAYMENT_LABEL[e.method]}${e.accountId && data.accounts.some((a) => a.id === e.accountId) ? ` · ${data.accounts.find((a) => a.id === e.accountId)!.name}` : ''}`}</dd>
           </div>
           <div>
             <dt>Situação</dt>
@@ -137,9 +138,10 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
           cents={Math.round(e.amount * 100)}
           editableAmount
           note={e.kind === 'fixa' ? 'Se o valor mudou (ex.: conta de luz), ele vira a previsão dos próximos meses.' : undefined}
+          account={!card && !e.voucherId && ACCOUNT_METHODS.includes(e.method) && data.accounts.length ? (e.accountId ?? null) : undefined}
           onClose={() => setPaying(false)}
-          onConfirm={(date, cents) => {
-            update((d) => payExpense(d, id, date, cents / 100));
+          onConfirm={(date, cents, accountId) => {
+            update((d) => payExpense(d, id, date, cents / 100, accountId));
             afterBillPaid();
             setPaying(false);
           }}

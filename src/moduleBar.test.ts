@@ -22,8 +22,8 @@ test('marcar favorito: entra no fim e o mais antigo sai', () => {
 });
 
 test('cada tela cai na barra do seu módulo', () => {
-  assert.equal(barFor('orcamento')?.id, 'financas');
-  assert.equal(barFor('relatorios')?.id, 'financas');
+  assert.equal(barFor('controle')?.id, 'financas');
+  assert.equal(barFor('contas')?.id, 'financas');
   assert.equal(barFor('revisao')?.id, 'diario');
   assert.equal(barFor('humor')?.id, 'diario');
   assert.equal(barFor('inicio'), null);
@@ -41,8 +41,9 @@ test('cada tela cai na barra do seu módulo', () => {
 test('item ativo e texto do topo', () => {
   const fin = barFor('financas')!;
   assert.equal(activeIndex(fin, 'financas'), 1);
-  assert.equal(activeIndex(fin, 'orcamento'), 0);
-  assert.deepEqual(crumb(fin, 0), { module: 'Finanças', page: 'Orçamento' });
+  assert.equal(activeIndex(fin, 'controle'), 0);
+  assert.equal(activeIndex(fin, 'contas'), 2);
+  assert.deepEqual(crumb(fin, 0), { module: 'Finanças', page: 'Controle' });
   assert.deepEqual(crumb(fin, 1), { module: 'Finanças', page: null });
   const ag = barFor('proximos')!;
   assert.equal(ag.id, 'agenda');
@@ -68,8 +69,8 @@ test('regra: cada item da barra é uma tela diferente, e nenhuma tela se repete 
 test('E21: dentro do módulo, a casa fica sempre no centro (o jeito antigo da barra é ignorado)', () => {
   const favs = ['financas', 'diario', 'agenda', 'listas'];
   const ids = (x: { items: { id: string }[]; home: number }) => [x.items.map((i) => i.id), x.home];
-  assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['orcamento', 'financas', 'relatorios'], 1]);
-  assert.deepEqual(ids(barItems(barFor('relatorios')!, favs, 'fixo')), [['orcamento', 'financas', 'relatorios'], 1]);
+  assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['controle', 'financas', 'contas'], 1]);
+  assert.deepEqual(ids(barItems(barFor('contas')!, favs, 'fixo')), [['controle', 'financas', 'contas'], 1]);
   assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['tarefas', 'agenda', 'proximos'], 1]);
   assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['compras', 'listas', 'precos'], 1]);
   assert.deepEqual(ids(barItems(barFor('arquivo')!, favs)), [['ideias', 'arquivo', 'notasarq'], 1]);

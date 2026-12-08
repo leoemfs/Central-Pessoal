@@ -1,27 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
-import { useSubAction } from '../../router';
+import { navigate, useSubAction } from '../../router';
 import {
-  billStatus, cardUsed, categoryTotals, FIXA_AHEAD, getInvoice, installmentLabel, materialize, monthBills, openInvoiceMonth, summarize, type Bill,
+  billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
 } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
-import { CategoryBadge, Chips, Empty, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
+import { CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { FinanceCategoriesSheet } from './Categorias';
 import { CardScreen } from '../../Cards';
-import { CardForm } from './CardForm';
 import { ExpenseDetail } from './ExpenseDetail';
 import { ExpenseForm } from './ExpenseForm';
 import { InvoiceSheet } from './InvoiceSheet';
 import { IncomeForm, ReceitasTab } from './Receitas';
 import { CaixinhasTab } from './Caixinhas';
-import { VoucherDetail, VoucherForm, VoucherTile } from './Vale';
-import type { VoucherCard } from '../../types';
 import { FinGuideCard, FinGuideSheet } from './Guia';
 import { usePageMenu } from '../../PageMenu';
-import { BillStatusPill, CreditCardVisual, InvoiceStatusPill, useCategoryOf } from './shared';
+import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
 
-type Tab = 'mes' | 'receitas' | 'cartoes' | 'caixinhas';
+type Tab = 'mes' | 'receitas' | 'caixinhas';
 type BillFilter = 'todas' | 'pagas' | 'abertas';
 const pctFmt = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 
@@ -34,11 +31,8 @@ export function Financas({ route }: ViewProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [invoice, setInvoice] = useState<{ cardId: string; month: string } | null>(null);
-  const [cardForm, setCardForm] = useState(false);
   const [incomeForm, setIncomeForm] = useState(false);
   const [boxForm, setBoxForm] = useState(false);
-  const [voucher, setVoucher] = useState<string | null>(null);
-  const [voucherEdit, setVoucherEdit] = useState<VoucherCard | null>(null);
   const [addMenu, setAddMenu] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   const [filter, setFilter] = useState<BillFilter>('todas');
@@ -54,8 +48,9 @@ export function Financas({ route }: ViewProps) {
   const ADD: { id: string; label: string; hint: string; icon: IconName; run: () => void }[] = [
     { id: 'despesa', label: 'Nova despesa', hint: 'Conta, compra ou parcela', icon: 'wallet', run: () => { setTab('mes'); setFormOpen(true); } },
     { id: 'receita', label: 'Nova receita', hint: 'Salário, freelance, bônus…', icon: 'coins', run: () => { setTab('receitas'); setIncomeForm(true); } },
-    { id: 'cartao', label: 'Novo cartão', hint: 'Crédito ou vale (VR/VA)', icon: 'card', run: () => { setTab('cartoes'); setCardForm(true); } },
     { id: 'caixinha', label: 'Nova caixinha', hint: 'Guardar dinheiro para uma meta', icon: 'piggy', run: () => { setTab('caixinhas'); setBoxForm(true); } },
+    { id: 'conta', label: 'Nova conta', hint: 'Banco, conta digital ou carteira', icon: 'bank', run: () => navigate('contas/nova') },
+    { id: 'cartao', label: 'Novo cartão', hint: 'Crédito ou vale (VR/VA)', icon: 'card', run: () => navigate('contas/novo-cartao') },
   ];
 
   /** Toca em "Já pago" ou "Em aberto": mostra só essas contas na lista. */
@@ -65,8 +60,7 @@ export function Financas({ route }: ViewProps) {
   }
 
   useSubAction(route, 'financas', {
-    nova: () => (tab === 'cartoes' ? setCardForm(true) : tab === 'receitas' ? setIncomeForm(true) : tab === 'caixinhas' ? setBoxForm(true) : setFormOpen(true)),
-    cartoes: () => setTab('cartoes'),
+    nova: () => (tab === 'receitas' ? setIncomeForm(true) : tab === 'caixinhas' ? setBoxForm(true) : setFormOpen(true)),
     caixinhas: () => setTab('caixinhas'),
     'nova-caixinha': () => { setTab('caixinhas'); setBoxForm(true); },
     receitas: () => setTab('receitas'),
@@ -104,7 +98,7 @@ export function Financas({ route }: ViewProps) {
 
   return (
     <>
-      <PageHeader title="Finanças" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<Segmented label="Visão" swipe value={tab} onChange={setTab} options={[{ value: 'mes', label: 'Despesas' }, { value: 'receitas', label: 'Receitas' }, { value: 'cartoes', label: 'Cartões' }, { value: 'caixinhas', label: 'Caixinhas' }]} />} />
+      <PageHeader title="Finanças" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<Segmented label="Visão" swipe value={tab} onChange={setTab} options={[{ value: 'mes', label: 'Despesas' }, { value: 'receitas', label: 'Receitas' }, { value: 'caixinhas', label: 'Caixinhas' }]} />} />
 
       <FinGuideCard />
       {guide && <FinGuideSheet onClose={() => setGuide(false)} />}
@@ -113,7 +107,7 @@ export function Financas({ route }: ViewProps) {
         <CaixinhasTab month={month} newOpen={boxForm} onNewClose={() => setBoxForm(false)} />
       ) : tab === 'receitas' ? (
         <ReceitasTab month={month} />
-      ) : tab === 'mes' ? (
+      ) : (
         <>
           <CardScreen
             screen="financas"
@@ -220,62 +214,6 @@ export function Financas({ route }: ViewProps) {
             ]}
           />
         </>
-      ) : (
-        <>
-          {data.cards.length === 0 && data.vouchers.length === 0 ? (
-            <section className="card">
-              <Empty>Nenhum cartão cadastrado. Toque em + para cadastrar um cartão de crédito (as compras caem sozinhas na fatura certa) ou um vale, como VR e VA (com saldo e recarga).</Empty>
-            </section>
-          ) : (
-            <div className="cards-list">
-              {data.cards.map((card) => {
-                // M8: olhando o mês de hoje, o cartão mostra a fatura ABERTA (a que recebe as compras agora).
-                // Se a fatura que vence neste mês tiver valor e for outra, aparece também.
-                const viewingNow = month === monthKey(today);
-                const open = openInvoiceMonth(card, today);
-                const main = viewingNow ? open : month;
-                const inv = getInvoice(data, card, main, today);
-                const due = getInvoice(data, card, month, today);
-                const showDue = viewingNow && main !== month && due.total > 0;
-                const used = cardUsed(data, card);
-                const mName = (m: string) => formatMonth(m).split(' ')[0].toLowerCase();
-                return (
-                  <button key={card.id} type="button" className="card-tile" onClick={() => setInvoice({ cardId: card.id, month: main })}>
-                    <CreditCardVisual name={card.name} color={card.color}>
-                      Fecha dia {card.closingDay} · Vence dia {card.dueDay}
-                    </CreditCardVisual>
-                    <div className="card-stats">
-                      <div>
-                        <span className="muted">{viewingNow ? `Fatura aberta (${mName(main)})` : `Fatura de ${mName(main)}`}</span>
-                        <strong>{formatMoney(inv.total)}</strong>
-                      </div>
-                      <div>
-                        <span className="muted">{inv.status === 'aberta' ? `Fecha ${formatDMY(inv.closingDate).slice(0, 5)}` : 'Vencimento'}</span>
-                        <strong>{inv.status === 'aberta' ? `Vence ${formatDMY(inv.dueDate).slice(0, 5)}` : formatDMY(inv.dueDate)}</strong>
-                      </div>
-                    </div>
-                    {showDue && (
-                      <div className="toggle-row card-due-row">
-                        <span className="small">
-                          Vence em {mName(month)} ({formatDMY(due.dueDate).slice(0, 5)}): <b>{formatMoney(due.total)}</b>
-                        </span>
-                        <InvoiceStatusPill invoice={due} />
-                      </div>
-                    )}
-                    <div className="toggle-row">
-                      <InvoiceStatusPill invoice={inv} />
-                      {card.limit ? <span className="muted small">Disponível {formatMoney(card.limit - used)}</span> : null}
-                    </div>
-                    {card.limit ? <Progress pct={(used / card.limit) * 100} tone={used > card.limit * 0.8 ? 'orange' : 'green'} /> : null}
-                  </button>
-                );
-              })}
-              {data.vouchers.map((v) => (
-                <VoucherTile key={v.id} v={v} onOpen={() => setVoucher(v.id)} />
-              ))}
-            </div>
-          )}
-        </>
       )}
 
       {formOpen && <ExpenseForm onClose={() => setFormOpen(false)} />}
@@ -290,18 +228,6 @@ export function Financas({ route }: ViewProps) {
         />
       )}
       {invoice && <InvoiceSheet cardId={invoice.cardId} month={invoice.month} onClose={() => setInvoice(null)} />}
-      {cardForm && <CardForm onClose={() => setCardForm(false)} />}
-      {voucher && (
-        <VoucherDetail
-          id={voucher}
-          onClose={() => setVoucher(null)}
-          onEdit={(v) => {
-            setVoucher(null);
-            setVoucherEdit(v);
-          }}
-        />
-      )}
-      {voucherEdit && <VoucherForm initial={voucherEdit} onClose={() => setVoucherEdit(null)} />}
       {addMenu && (
         <Sheet title="Adicionar em Finanças" onClose={() => setAddMenu(false)}>
           <div className="quick-list">

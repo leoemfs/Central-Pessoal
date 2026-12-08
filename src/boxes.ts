@@ -40,6 +40,7 @@ export function normalizeBox(b: Rec): SavingsBox {
     moves,
     marks: Array.isArray(b.marks) ? b.marks.filter((m): m is number => typeof m === 'number') : [],
     realizedAt: typeof b.realizedAt === 'string' ? b.realizedAt : null,
+    accountId: typeof b.accountId === 'string' ? b.accountId : null,
     createdAt: typeof b.createdAt === 'string' ? b.createdAt : new Date().toISOString(),
   };
 }
@@ -102,8 +103,8 @@ export function deposit(id: string, amount: number, date: string, asPlan: boolea
   });
 }
 
-/** Tirar, com o motivo. "Realizei o objetivo" fecha a caixinha (fica no histórico). Tirar nunca desfaz marcos. */
-export function withdraw(id: string, amount: number, date: string, reason: 'realizei' | 'emergencia' | 'outro') {
+/** Tirar, com o motivo (opcional). "Realizei o objetivo" fecha a caixinha (fica no histórico). Tirar nunca desfaz marcos. */
+export function withdraw(id: string, amount: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null) {
   return patch(id, (b) => ({
     ...b,
     moves: [...b.moves, { id: uid(), date, amount, kind: 'retirada', reason, note: '' }],
@@ -146,6 +147,6 @@ export function timeToGoal(b: SavingsBox, bal: number = balance(b)): string | nu
   return `uns ${months} meses`;
 }
 
-export function newBox(p: { name: string; target: number | null; color: string; plan: SavingsBox['plan']; deadline?: string | null }): SavingsBox {
-  return { id: uid(), name: p.name.trim(), color: p.color, target: p.target, deadline: p.deadline ?? null, plan: p.plan, moves: [], marks: [], realizedAt: null, createdAt: new Date().toISOString() };
+export function newBox(p: { name: string; target: number | null; color: string; plan: SavingsBox['plan']; deadline?: string | null; accountId?: string | null }): SavingsBox {
+  return { id: uid(), name: p.name.trim(), color: p.color, target: p.target, deadline: p.deadline ?? null, plan: p.plan, moves: [], marks: [], realizedAt: null, accountId: p.accountId ?? null, createdAt: new Date().toISOString() };
 }

@@ -142,7 +142,7 @@ function NewMenu({ onClose, onOwn }: { onClose: () => void; onOwn: (a: CareerGoa
     { icon: 'piggy', title: 'Caixinha', hint: 'Juntar dinheiro para algo (mora em Finanças)', run: () => go('financas/nova-caixinha') },
     { icon: 'sprout', title: 'Hábito', hint: 'Criar um hábito novo (mora no Núcleo)', run: () => go('nucleo/novo') },
     { icon: 'cap', title: 'Ciclo de estudo', hint: 'Escolher tópicos para estudar (mora em Estudos)', run: () => go('ciclos') },
-    { icon: 'gauge', title: 'Limite de gasto', hint: 'Quanto gastar por mês numa categoria (mora em Finanças)', run: () => go('orcamento') },
+    { icon: 'gauge', title: 'Limite de gasto', hint: 'Quanto gastar por mês numa categoria (mora em Finanças)', run: () => go('controle') },
   ];
   return (
     <Sheet title="Nova meta" onClose={onClose}>

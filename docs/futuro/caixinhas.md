@@ -43,3 +43,6 @@ interface SavingsBox {
   createdAt: string;
 }
 ```
+
+## M59 (08/12): caixinha num banco
+A caixinha diz **em qual banco fica** (`SavingsBox.accountId`). Guardar tira do saldo livre dessa conta; tirar devolve para ela. O motivo de tirar ficou opcional. Regras em `src/accounts.ts`.

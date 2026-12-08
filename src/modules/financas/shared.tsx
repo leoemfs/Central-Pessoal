@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { Category, CreditCard } from '../../types';
 import { useStore } from '../../store';
 import { billStatus, type Bill, type Invoice } from '../../finance';
-import { todayISO } from '../../utils';
+import { formatMoney, todayISO } from '../../utils';
+import { accountBalance } from '../../accounts';
 import { Icon, Pill } from '../../ui';
 
 const NO_CATEGORY: Category = { id: '', name: 'Sem categoria', icon: 'tag', color: '#94a3b8' };
@@ -50,4 +51,43 @@ export function InvoiceStatusPill({ invoice, today = todayISO() }: { invoice: In
 
 export function cardById(cards: CreditCard[], id: string | null): CreditCard | undefined {
   return id ? cards.find((c) => c.id === id) : undefined;
+}
+
+/**
+ * M59: escolher a conta (banco, conta digital, carteira). Sem contas cadastradas, não aparece.
+ * `none`: texto da opção "sem conta" (sem ele, a opção não aparece).
+ */
+export function AccountPicker({ value, onChange, label, hint, none = 'Sem conta', showBalance = true }: { value: string | null; onChange: (id: string | null) => void; label: string; hint?: ReactNode; none?: string | false; showBalance?: boolean }) {
+  const { data } = useStore();
+  if (!data.accounts.length) return null;
+  return (
+    <div className="field">
+      <span className="field-label">{label}</span>
+      <div className="chips" role="radiogroup" aria-label={label}>
+        {data.accounts.map((a) => (
+          <button key={a.id} type="button" role="radio" aria-checked={value === a.id} className={`chip-btn${value === a.id ? ' on' : ''}`} onClick={() => onChange(a.id)}>
+            <span className="dot" style={{ background: a.color }} /> {a.name}
+            {showBalance && <span className="chip-count">{formatMoney(accountBalance(data, a))}</span>}
+          </button>
+        ))}
+        {none && (
+          <button type="button" role="radio" aria-checked={value === null} className={`chip-btn${value === null ? ' on' : ''}`} onClick={() => onChange(null)}>
+            {none}
+          </button>
+        )}
+      </div>
+      {hint && <span className="muted small">{hint}</span>}
+    </div>
+  );
+}
+
+/** M59: texto "Saldo do X: antes → depois" para quem vai mexer numa conta. */
+export function useBalanceHint() {
+  const { data } = useStore();
+  return (accountId: string | null, delta: number, extra = 0): string | undefined => {
+    const a = accountId ? data.accounts.find((x) => x.id === accountId) : undefined;
+    if (!a) return undefined;
+    const bal = accountBalance(data, a) + extra;
+    return `Saldo de ${a.name}: ${formatMoney(bal)}${delta ? ` → ${formatMoney(bal + delta)}` : ''}.`;
+  };
 }

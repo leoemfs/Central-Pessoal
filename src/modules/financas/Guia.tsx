@@ -1,12 +1,12 @@
 import { GuideCard, GuideSheet, type GuideStep } from '../Guia';
 
-/** E43: os 6 passos do guia "Como usar Finanças". */
+/** E43: os 5 passos do guia "Como usar Finanças". */
 export const FIN_STEPS: GuideStep[] = [
   {
     icon: 'wallet',
-    title: 'As quatro abas',
+    title: 'As três abas',
     text: [
-      'No topo ficam **Despesas**, **Receitas**, **Cartões** e **Caixinhas**. Toque ou arraste para o lado para trocar.',
+      'No topo ficam **Despesas**, **Receitas** e **Caixinhas**. Toque ou arraste para o lado para trocar.',
       'O mês fica logo abaixo das abas: use as setas ou toque no mês para escolher outro.',
     ],
   },
@@ -14,7 +14,7 @@ export const FIN_STEPS: GuideStep[] = [
     icon: 'plus',
     title: 'Lance pelo botão +',
     text: [
-      'O **+** lança uma despesa (conta, compra ou parcela), uma receita, um cartão ou uma caixinha.',
+      'O **+** lança uma despesa (conta, compra ou parcela), uma receita, uma caixinha, uma conta ou um cartão.',
       'Por último, separado, fica **Categorias**, para criar e arrumar as suas.',
     ],
     to: 'Abrir o +',
@@ -22,33 +22,23 @@ export const FIN_STEPS: GuideStep[] = [
   },
   {
     icon: 'gauge',
-    title: 'Orçamento',
+    title: 'Controle',
     text: [
-      'Na barra de baixo, à esquerda da casa de Finanças. Defina um limite por categoria.',
-      'O app avisa quando o gasto passa de **80%** do limite.',
+      'Na barra de baixo, à esquerda da casa de Finanças, com duas abas.',
+      '**Orçamento**: um limite por categoria; o app avisa quando o gasto passa de **80%**. **Relatórios**: para onde foi o dinheiro no mês e nos últimos 6 meses.',
     ],
-    to: 'Abrir o Orçamento',
-    go: 'orcamento',
+    to: 'Abrir o Controle',
+    go: 'controle',
   },
   {
-    icon: 'pie',
-    title: 'Relatórios',
+    icon: 'bank',
+    title: 'Contas e cartões',
     text: [
-      'Na barra de baixo, à direita da casa de Finanças.',
-      'Mostra para onde foi o dinheiro no mês e nos últimos 6 meses.',
+      'Na barra de baixo, à direita da casa de Finanças. Em **Contas**, cadastre o banco, o PicPay, o Mercado Pago e a carteira com o saldo de hoje. Despesa no **débito, Pix, boleto ou dinheiro** pergunta de qual conta saiu e desconta na hora; receita soma na conta em que caiu.',
+      'Em **Cartões** ficam o crédito (a compra entra sozinha na **fatura do mês certo**) e os vales, como VR e VA.',
     ],
-    to: 'Abrir os Relatórios',
-    go: 'relatorios',
-  },
-  {
-    icon: 'card',
-    title: 'Cartões e faturas',
-    text: [
-      'Compra no cartão entra sozinha na **fatura do mês certo**, pelo dia de fechamento.',
-      'Toque na fatura para ver as compras e marcar como paga.',
-    ],
-    to: 'Ver os cartões',
-    go: 'financas/cartoes',
+    to: 'Ver as contas',
+    go: 'contas',
   },
   {
     icon: 'piggy',
@@ -56,6 +46,7 @@ export const FIN_STEPS: GuideStep[] = [
     text: [
       'Guarde dinheiro para um objetivo, como uma viagem ou uma reserva.',
       'Cada caixinha tem **depósitos** e **retiradas**, e mostra quanto falta para a meta.',
+      'Diga em **qual banco** ela fica: guardar tira do saldo dessa conta, e tirar devolve.',
     ],
     to: 'Ver as caixinhas',
     go: 'financas/caixinhas',
@@ -68,5 +59,5 @@ export function FinGuideSheet({ onClose }: { onClose: () => void }) {
 
 /** Cartão da 1ª vez em Finanças (arquivado em `settings.guidesOff`). */
 export function FinGuideCard() {
-  return <GuideCard id="financas" label="Finanças" summary="Seis passos rápidos: abas, botão +, orçamento, relatórios, cartões e caixinhas." steps={FIN_STEPS} />;
+  return <GuideCard id="financas" label="Finanças" summary="Cinco passos rápidos: abas, botão +, controle, contas e cartões, e caixinhas." steps={FIN_STEPS} />;
 }

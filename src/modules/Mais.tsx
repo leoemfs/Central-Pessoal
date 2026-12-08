@@ -21,7 +21,7 @@ async function syncShortcut(connected: boolean) {
   else if (st === 'erro') notify('Não deu para sincronizar', 'Tente de novo em instantes.');
 }
 
-/** Todos os módulos. Orçamento e Relatórios ficam dentro de Finanças (na barra de baixo). */
+/** Todos os módulos. Controle e Contas ficam dentro de Finanças (na barra de baixo). */
 const LINKS: { path: string; hint: string }[] = [
   { path: 'financas', hint: 'Despesas, receitas, cartões, caixinhas, orçamento e relatórios' },
   { path: 'diario', hint: 'Registros, humor e revisão da semana' },

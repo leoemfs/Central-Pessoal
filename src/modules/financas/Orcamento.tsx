@@ -1,8 +1,10 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
+import { useSubAction } from '../../router';
 import { budgetRows, budgetSummary, categoryAverage, lastMonths, monthReport, monthTotal, setBudget, suggestBudgets, type BudgetRow } from '../../budget';
 import { addMonths, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
-import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, Sheet } from '../../ui';
+import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { useCategoryOf } from './shared';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
@@ -27,7 +29,7 @@ export function BudgetAlerts() {
     <section className="card">
       <div className="card-head">
         <h2>Orçamento de {formatMonth(monthKey(today)).split(' ')[0].toLowerCase()}</h2>
-        <a className="link" href="#/orcamento">
+        <a className="link" href="#/controle">
           Ver
         </a>
       </div>
@@ -50,11 +52,30 @@ export function BudgetAlerts() {
   );
 }
 
-export function Orcamento() {
+/** M59: o Controle junta Orçamento e Relatórios em duas abas, com o mesmo mês. */
+type Ctl = { month: string; setMonth: (m: string) => void; tabs: ReactNode };
+
+export function Controle({ route }: ViewProps) {
+  const today = todayISO();
+  const [month, setMonth] = useState(monthKey(today));
+  const [tab, setTab] = useState<'orcamento' | 'relatorios'>(route.path === 'relatorios' || route.sub === 'relatorios' ? 'relatorios' : 'orcamento');
+  useSubAction(route, 'controle', { orcamento: () => setTab('orcamento'), relatorios: () => setTab('relatorios') });
+  const tabs = <Segmented label="Controle" swipe value={tab} onChange={setTab} options={[{ value: 'orcamento', label: 'Orçamento' }, { value: 'relatorios', label: 'Relatórios' }]} />;
+  const ctl = { month, setMonth, tabs };
+  return tab === 'orcamento' ? <Orcamento ctl={ctl} /> : <Relatorios ctl={ctl} />;
+}
+
+function CtlHeader({ ctl }: { ctl: Ctl }) {
+  const today = todayISO();
+  const { month, setMonth } = ctl;
+  return <PageHeader title="Controle" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={ctl.tabs} />;
+}
+
+function Orcamento({ ctl }: { ctl: Ctl }) {
   const { data, update } = useStore();
   const categoryOf = useCategoryOf();
   const today = todayISO();
-  const [month, setMonth] = useState(monthKey(today));
+  const { month } = ctl;
   const [edit, setEdit] = useState<string | null>(null);
   const rows = budgetRows(data, month, today);
   const s = budgetSummary(data, month, today);
@@ -65,7 +86,7 @@ export function Orcamento() {
 
   return (
     <>
-      <PageHeader title="Orçamento" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} />
+      <CtlHeader ctl={ctl} />
       {rows.length > 0 ? (
         <section className="card raised">
           <div className="card-head">
@@ -230,11 +251,11 @@ function monthTotalOf(d: ReturnType<typeof useStore>['data'], categoryId: string
   return d.expenses.filter((e) => e.categoryId === categoryId && (e.cardId ? e.invoiceMonth : e.dueDate.slice(0, 7)) === month).reduce((a, e) => a + e.amount, 0);
 }
 
-export function Relatorios() {
+function Relatorios({ ctl }: { ctl: Ctl }) {
   const { data } = useStore();
   const categoryOf = useCategoryOf();
   const today = todayISO();
-  const [month, setMonth] = useState(monthKey(today));
+  const { month } = ctl;
   const r = monthReport(data, month, today);
   const months = lastMonths(month, 6);
   const totals = months.map((m) => monthTotal(data, m, today));
@@ -243,7 +264,7 @@ export function Relatorios() {
 
   return (
     <>
-      <PageHeader title="Relatórios" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} />
+      <CtlHeader ctl={ctl} />
       {r.total === 0 ? (
         <section className="card">
           <Empty>Nenhum gasto em {formatMonth(month).toLowerCase()}.</Empty>
@@ -304,7 +325,7 @@ export function Relatorios() {
         </div>
         <div className="cols" role="img" aria-label="Total gasto por mês">
           {months.map((m, i) => (
-            <button key={m} type="button" className={`col${m === month ? ' on' : ''}`} onClick={() => setMonth(m)} aria-label={`${formatMonth(m)}: ${money0(totals[i])}`}>
+            <button key={m} type="button" className={`col${m === month ? ' on' : ''}`} onClick={() => ctl.setMonth(m)} aria-label={`${formatMonth(m)}: ${money0(totals[i])}`}>
               <span>{totals[i] >= 1000 ? `${(totals[i] / 1000).toFixed(1).replace('.', ',')}k` : Math.round(totals[i])}</span>
               <i style={{ height: `${(totals[i] / max) * 100}%` }} />
               <small>{shortMonth(m)}</small>

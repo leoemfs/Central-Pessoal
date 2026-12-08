@@ -6,7 +6,7 @@
  *   Tocar de novo na casa do módulo mostra os favoritos, para trocar de módulo (o ⭐ saiu).
  *
  * Regra de navegação (vale para o app todo):
- * - Abas no topo: partes do mesmo conteúdo (Despesas · Receitas · Cartões · Caixinhas).
+ * - Abas no topo: partes do mesmo conteúdo (Despesas · Receitas · Caixinhas).
  * - Barra de baixo: ferramentas que olham o módulo de outro jeito (planejar, analisar, atalho do dia).
  * - Botão +: tudo o que cria algo; por último, separado, "Categorias".
  * - Cada coisa aparece em um lugar só.
@@ -39,11 +39,12 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'financas',
     name: 'Finanças',
-    sections: ['financas', 'orcamento', 'relatorios'],
+    // M59: Controle (Orçamento + Relatórios) · Finanças · Contas (Contas + Cartões).
+    sections: ['financas', 'controle', 'contas'],
     items: [
-      { id: 'orcamento', label: 'Orçamento', icon: 'gauge', to: 'orcamento', section: 'orcamento' },
+      { id: 'controle', label: 'Controle', icon: 'gauge', to: 'controle', section: 'controle' },
       { id: 'financas', label: 'Finanças', icon: 'wallet', to: 'financas', section: 'financas' },
-      { id: 'relatorios', label: 'Relatórios', icon: 'pie', to: 'relatorios', section: 'relatorios' },
+      { id: 'contas', label: 'Contas', icon: 'bank', to: 'contas', section: 'contas' },
     ],
     extra: { id: 'caixinhas', label: 'Caixinhas', icon: 'piggy', to: 'financas/caixinhas' },
   },

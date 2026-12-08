@@ -68,8 +68,8 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
         .map((i) => ({ key: i.id, icon: 'coins' as IconName, title: i.description, meta: `+ ${formatMoney(i.amount)} · ${formatDMY(i.date)}`, to: 'financas/receitas' })),
     );
     add('financas', 'Cartões e caixinhas', () => [
-      ...data.cards.filter((c) => has(c.name)).map((c) => ({ key: c.id, icon: 'card' as IconName, title: c.name, meta: `Fecha dia ${c.closingDay} · vence dia ${c.dueDay}`, to: 'financas/cartoes' })),
-      ...data.vouchers.filter((v) => has(v.name)).map((v) => ({ key: v.id, icon: 'card' as IconName, title: v.name, meta: 'Vale', to: 'financas/cartoes' })),
+      ...data.cards.filter((c) => has(c.name)).map((c) => ({ key: c.id, icon: 'card' as IconName, title: c.name, meta: `Fecha dia ${c.closingDay} · vence dia ${c.dueDay}`, to: 'contas/cartoes' })),
+      ...data.vouchers.filter((v) => has(v.name)).map((v) => ({ key: v.id, icon: 'card' as IconName, title: v.name, meta: 'Vale', to: 'contas/cartoes' })),
       ...data.boxes.filter((b) => has(b.name)).map((b) => ({ key: b.id, icon: 'piggy' as IconName, title: b.name, meta: 'Caixinha', to: 'financas/caixinhas' })),
     ]);
     add('agenda', 'Agenda', () => [

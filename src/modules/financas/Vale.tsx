@@ -226,7 +226,7 @@ export function VoucherAlerts() {
     <section className="card">
       <div className="card-head">
         <h2>Vale com saldo baixo</h2>
-        <a className="link" href="#/financas/cartoes">
+        <a className="link" href="#/contas/cartoes">
           Cartões
         </a>
       </div>

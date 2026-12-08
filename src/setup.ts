@@ -84,7 +84,7 @@ export const visibleFrom = (hidden: string[]): string[] => MODULES.map((m) => m.
 
 /** A que módulo pertence uma tela ou endereço (para esconder do menu o que está guardado). */
 const SECTION_MODULE: Record<string, string> = {
-  financas: 'financas', orcamento: 'financas', relatorios: 'financas',
+  financas: 'financas', orcamento: 'financas', relatorios: 'financas', controle: 'financas', contas: 'financas',
   diario: 'diario', humor: 'diario', revisao: 'diario',
   agenda: 'agenda', proximos: 'agenda',
   nucleo: 'nucleo', progresso: 'nucleo', historico: 'nucleo', rotinas: 'nucleo',

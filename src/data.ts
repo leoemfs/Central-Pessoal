@@ -1,4 +1,4 @@
-import type { AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession } from './types.ts';
+import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession } from './types.ts';
 import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
 import { stableId, toISO, uid } from './utils.ts';
@@ -7,6 +7,7 @@ import { emptyProfile, moveProfileGoals, normalizeProfile } from './profile.ts';
 import { normalizeBox } from './boxes.ts';
 import { MOOD_TAGS, normalizeMoods } from './mood.ts';
 import { normalizeVoucher } from './vouchers.ts';
+import { normalizeAccount, normalizeTransfer } from './accounts.ts';
 import { normalizeAccent } from './theme.ts';
 import { DEFAULT_FAVORITES, normalizeFavorites } from './moduleBar.ts';
 import { normalizeLayouts } from './cardLayout.ts';
@@ -57,6 +58,8 @@ export function emptyData(): AppData {
     series: [],
     cards: [],
     vouchers: [],
+    accounts: [],
+    transfers: [],
     categories: [],
     incomes: [],
     incomeSeries: [],
@@ -157,6 +160,8 @@ export function normalize(raw: unknown): AppData {
     series: check('series', fixExpenseSeries),
     cards: check('cards', fixCard),
     vouchers: list<Record<string, unknown>>(r.vouchers).map(normalizeVoucher),
+    accounts: list<Record<string, unknown>>(r.accounts).filter((a) => typeof a.id === 'string').map(normalizeAccount),
+    transfers: list<Record<string, unknown>>(r.transfers).map(normalizeTransfer).filter((t): t is AccountTransfer => t !== null),
     categories: check('categories', fixCategory),
     incomes: check('incomes', fixIncome),
     incomeSeries: check('incomeSeries', fixIncomeSeries),
