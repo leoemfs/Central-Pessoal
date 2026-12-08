@@ -132,23 +132,63 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
   const [shown, setShown] = useState(false);
   const [menu, setMenu] = useState<Notice | null>(null);
   const [modes, setModes] = useState(false);
-  const [bottom, setBottom] = useState(0);
+  const list$ = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
   const groups = groupNotices(list);
   const clearable = list.filter((n) => !n.sticky);
 
   useEffect(() => {
+    // Tela cheia: a barra de baixo sai da tela enquanto a central está aberta (e volta ao fechar).
     document.body.classList.add('notices-open');
-    // Até logo acima da barra de baixo (que continua à vista). Sem barra (computador), até perto do fim da tela.
-    const bar = document.querySelector<HTMLElement>('.tabbar');
-    const cs = bar ? getComputedStyle(bar) : null;
-    const b = bar && cs && cs.display !== 'none' && cs.position === 'fixed' ? parseFloat(cs.bottom) + bar.offsetHeight + 10 : 0;
-    setBottom(b);
     const r = requestAnimationFrame(() => setShown(true));
     return () => {
       cancelAnimationFrame(r);
       document.body.classList.remove('notices-open');
     };
+  }, []);
+  // Lista no fim (ou sem rolagem): continuar empurrando para cima leva a central junto e fecha.
+  useEffect(() => {
+    const el = list$.current;
+    if (!el) return;
+    let y0: number | null = null;
+    let pulling = false;
+    const atEnd = () => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    const start = (e: TouchEvent) => {
+      y0 = e.touches[0].clientY;
+      pulling = false;
+    };
+    const move = (e: TouchEvent) => {
+      if (y0 === null) return;
+      const dy = e.touches[0].clientY - y0;
+      if (!pulling && dy < -6 && atEnd()) {
+        pulling = true;
+        y0 = e.touches[0].clientY;
+      }
+      if (pulling) {
+        e.preventDefault();
+        setDrag(Math.min(0, e.touches[0].clientY - y0));
+      }
+    };
+    const end = (e: TouchEvent) => {
+      if (pulling && y0 !== null) {
+        const dy = (e.changedTouches[0]?.clientY ?? y0) - y0;
+        setDrag(null);
+        if (dy < -60) close();
+      }
+      y0 = null;
+      pulling = false;
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const real = pull === null;
   useBackToClose(() => real && close());
@@ -210,7 +250,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
       <div
         ref={panel}
         className={`notice-center${drag !== null || pull !== null ? ' dragging' : ''}`}
-        style={{ transform: `translateY(${offset}px)`, bottom: bottom ? `${bottom}px` : undefined }}
+        style={{ transform: `translateY(${offset}px)` }}
         role="dialog"
         aria-modal="true"
         aria-label="Avisos"
@@ -222,7 +262,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
             Avisos e widgets
           </button>
         </div>
-        <div className="nc-list">
+        <div className="nc-list" ref={list$}>
           {groups.length === 0 && (
             <div className="nc-empty">
               <Icon name="check" size={28} />
