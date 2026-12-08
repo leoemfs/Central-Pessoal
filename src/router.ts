@@ -1,5 +1,5 @@
 import { barFor } from './moduleBar';
-import { asksBeforeHome, clean, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
+import { asksBeforeHome, clean, forgetScreen, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
 import { useEffect, useState } from 'react';
 
@@ -85,6 +85,17 @@ export function snapshotScreen() {
   shots.set(moduleKey(shownRoute, homeOf), c.innerHTML);
 }
 export const screenShot = (key: string) => shots.get(key) ?? null;
+
+/** E63: cartão empurrado para cima nas Recentes: o módulo sai da lista e volta a abrir pela casa. */
+export function forgetRecent(key: string) {
+  seen = forgetScreen(seen.last, seen.recent, key);
+  shots.delete(key);
+  try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+  } catch {
+    /* sem armazenamento */
+  }
+}
 
 function remember() {
   seen = noteScreen(seen.last, seen.recent, trail[trail.length - 1] ?? ROOT, homeOf);

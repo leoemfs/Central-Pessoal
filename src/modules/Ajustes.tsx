@@ -403,7 +403,7 @@ export function Ajustes({ route }: ViewProps) {
             id="multijanelas"
             hit={hit}
             label="Multijanelas"
-            desc="Com o Menu aberto, suba de novo para ver as telas recentes, uma por módulo, onde você parou. Abaixe devagar para voltar ao Menu, ou forte para fechar tudo."
+            desc="Com o Menu aberto, suba de novo para ver as telas recentes, uma por módulo, onde você parou. Suba um cartão para fechá-lo; abaixe devagar para voltar ao Menu, ou forte para fechar tudo."
             checked={data.settings.multiWindows}
             onChange={(v) => {
               setSetting({ multiWindows: v });

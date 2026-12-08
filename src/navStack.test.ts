@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asksBeforeHome, backStack, historyMoves, nextStack, noteScreen, replaceTop, resumeRoute } from './navStack.ts';
+import { asksBeforeHome, backStack, forgetScreen, historyMoves, nextStack, noteScreen, replaceTop, resumeRoute } from './navStack.ts';
 
 const HOMES: Record<string, string> = { financas: 'financas', orcamento: 'financas', relatorios: 'financas', diario: 'diario', humor: 'diario' };
 const homeOf = (p: string) => HOMES[p] ?? null;
@@ -97,4 +97,11 @@ test('E63: tocar num módulo abre onde parou; dentro do módulo, a casa leva à 
   assert.equal(resumeRoute('financas', 'inicio', {}, homeOfT), 'financas');
   assert.equal(resumeRoute('contas', 'agenda', last, homeOfT), 'contas');
   assert.equal(resumeRoute('inicio', 'agenda', last, homeOfT), 'inicio');
+});
+
+test('E63: empurrar o cartão para cima tira o módulo das Recentes e esquece onde parou', () => {
+  const s = forgetScreen({ financas: 'contas', diario: 'humor' }, ['diario', 'financas'], 'financas');
+  assert.deepEqual(s.recent, ['diario']);
+  assert.deepEqual(s.last, { diario: 'humor' });
+  assert.deepEqual(forgetScreen({}, ['diario'], 'agenda').recent, ['diario']);
 });
