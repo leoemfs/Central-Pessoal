@@ -48,6 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 08/12: **Método padrão dos projetos** (P/M/G, prévia navegável × simples, testes só do que mudou, sessões e comandos `/nova-sessao` e `/encerrar-sessao`), trazido do `repasse-medico` (Leonardo). **Feito:** `CLAUDE.md` atualizado e comandos em `.claude/commands/`; saiu o combinado vencido de 08/11.
 - 08/12: **Finanças com Contas** (Leonardo): Controle (Orçamento + Relatórios), atalho Contas (Contas · Cartões), débito saindo da conta e Balanço. Anotado no **M59**, com prévia.
 - 07/12: **Saldo das contas** (PicPay, Mercado Pago, banco): gasto no débito não desconta de nenhum saldo, como acontece no VA (Leonardo). Anotado como **M59**.
 - 07/12: **Deslizar para baixo fecha as janelas de baixo** (ex.: STZ Cartão) (Leonardo, com print). Anotado como **E56**.
