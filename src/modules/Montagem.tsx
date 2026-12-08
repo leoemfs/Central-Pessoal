@@ -300,7 +300,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
             <li className="row">
               <div className="row-body">
                 <span className="row-title">Jornada</span>
-                <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Início e módulos)' : 'Quero: libera com 14 dias de uso'}</span>
+                <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Ajustes dos módulos)' : 'Quero: libera com 14 dias de uso'}</span>
               </div>
             </li>
           </ul>
@@ -434,7 +434,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
           </button>
           <button type="button" role="radio" aria-checked={journey === false} className={`option-card${journey === false ? ' on' : ''}`} onClick={() => setJourney(false)}>
             <strong>Agora não</strong>
-            <span className="muted small">O app fica sem jogo. A Jornada fica em Guardados, no menu, e liga depois em Configurações › Início e módulos.</span>
+            <span className="muted small">O app fica sem jogo. A Jornada fica em Guardados, no menu, e liga depois em Configurações › Ajustes dos módulos.</span>
           </button>
         </div>
       </>

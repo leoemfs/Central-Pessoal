@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
+import { usePageMenu } from '../PageMenu';
 import { useStore } from '../store';
 import { discardedCount, emptyData, normalize } from '../data';
 import { dbGet, dbSet } from '../db';
@@ -12,7 +13,7 @@ import { RhythmPicker, openSetup } from './Montagem';
 import { GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
-import { appearanceSummary, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, type SettingsPageId } from '../settingsPages';
+import { searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, shortcutsFor, themeName, type SettingItem, type SettingsPageId } from '../settingsPages';
 
 
 const UNDO_KEY = 'antesDaImportacao';
@@ -37,6 +38,29 @@ export function Ajustes({ route }: ViewProps) {
   const cloud = useCloud();
   // Cada página mostra só os avisos dela.
   useEffect(() => setMessage(null), [at]);
+  // E58: uma linha aberta por vez; o atalho ou a busca (#/ajustes/<página>/<ajuste>) já abre a linha e rola até ela.
+  const hit = settingKey(route.sub);
+  const [openLine, setOpenLine] = useState<string | null>(hit);
+  useEffect(() => {
+    setOpenLine(hit);
+    if (!hit) return;
+    const t = window.setTimeout(() => document.getElementById(`aj-${hit}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+    return () => window.clearTimeout(t);
+  }, [route.sub, hit]);
+  const lineProps = { open: openLine, setOpen: setOpenLine, hit };
+  usePageMenu([
+    {
+      id: 'busca',
+      label: 'Buscar ajuste',
+      icon: 'search',
+      search: true,
+      run: () => {
+        focusSearch = true;
+        if (page) location.hash = '#/ajustes';
+        else document.getElementById('aj-busca')?.focus();
+      },
+    },
+  ]);
 
   async function keepCopy(reason: Snapshot['reason']): Promise<boolean> {
     const snap: Snapshot = { at: new Date().toISOString(), reason, data };
@@ -121,13 +145,15 @@ export function Ajustes({ route }: ViewProps) {
     ['Anotações', data.notes.length],
   ];
   const backupSummary = data.settings.lastBackupAt ? `Último: ${formatDMY(toISO(new Date(data.settings.lastBackupAt)))}` : 'Nenhum backup ainda';
+  /** Valor curto à direita de cada tema da lista (vazio quando não há um valor só). */
   const summaries: Record<SettingsPageId, string> = {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
-    aparencia: appearanceSummary(data.settings.theme, accentById(data.settings.accent)?.name ?? null),
-    inicio: data.settings.hiddenModules.includes('diario') ? 'Favoritos e módulos à vista' : 'Favoritos, módulos à vista e ritmo do Diário',
-    barras: 'Nomes dos ícones, toque e rolagem',
-    backup: backupSummary,
-    armazenamento: `${persisted ? 'Protegido' : 'Proteção não garantida'} · dados e apagar tudo`,
+    aparencia: themeName(data.settings.theme),
+    inicio: `${visibleFrom(data.settings.hiddenModules).length} à vista`,
+    barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
+    modulos: '',
+    backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
+    armazenamento: persisted ? 'Protegido' : 'Sem proteção',
   };
 
   return (
@@ -150,232 +176,232 @@ export function Ajustes({ route }: ViewProps) {
       {!page && <SettingsList summaries={summaries} email={cloud?.email ?? null} />}
 
       {at === 'aparencia' && (
-      <section className="card">
-        <h3 className="pz-title first">Tema</h3>
-        <Segmented<Theme>
-          label="Tema"
-          value={data.settings.theme}
-          onChange={(theme) => update((d) => ({ ...d, settings: { ...d.settings, theme } }))}
-          options={[
-            { value: 'dark', label: 'Escuro' },
-            { value: 'light', label: 'Claro' },
-            { value: 'system', label: 'Automático' },
-          ]}
-        />
-        <p className="muted small" style={{ marginTop: 10 }}>
-          {data.settings.theme === 'system' ? 'Segue o tema do celular ou computador.' : 'Vale para todas as telas do app.'}
-        </p>
-        <h3 className="pz-title">Estilo dos ícones</h3>
-        <div className="opt-rows" role="radiogroup" aria-label="Estilo dos ícones">
-          {([
-            ['classico', 'Clássico', 'Desenho com fundo suave, como sempre foi.'],
-            ['flat', 'Flat', 'Quadrado com degradê, também na barra.'],
-          ] as const).map(([v, name, desc]) => (
-            <OptRow key={v} on={iconStyle === v} name={name} desc={desc} onPick={() => setSetting({ iconStyle: v })}>
-              {DEMO.map((d) => <DemoIcon key={d.icon} d={d} style={v} color={iconColors} />)}
-            </OptRow>
-          ))}
-        </div>
-        <h3 className="pz-title">Cor dos ícones</h3>
-        <div className="opt-rows" role="radiogroup" aria-label="Cor dos ícones">
-          {([
-            ['cores', 'Colorido', 'Cada módulo e categoria com a sua cor.'],
-            ['mono', 'Monocromático', 'Tudo na cor de destaque.'],
-          ] as const).map(([v, name, desc]) => (
-            <OptRow key={v} on={iconColors === v} name={name} desc={desc} onPick={() => setSetting({ iconColors: v })}>
-              {DEMO.map((d) => <DemoIcon key={d.icon} d={d} style={iconStyle} color={v} />)}
-            </OptRow>
-          ))}
-        </div>
-        {/* E49 (05/12): o tamanho dos ícones só aparece no computador; no celular fica sempre o Médio. */}
-        <div className="desk-only">
-        <h3 className="pz-title">Tamanho dos ícones</h3>
-        <p className="muted small">Só no computador. No celular fica sempre o Médio.</p>
-        <div className="opt-rows" role="radiogroup" aria-label="Tamanho dos ícones">
-          {([
-            ['p', 'Pequeno', 'Cabe mais na tela.', 26],
-            ['m', 'Médio', 'Padrão.', 32],
-            ['g', 'Grande', 'Mais fácil de ver e tocar.', 38],
-          ] as const).map(([v, name, desc, px]) => (
-            <OptRow key={v} on={data.settings.iconSize === v} name={name} desc={desc} onPick={() => setSetting({ iconSize: v })}>
-              <DemoIcon d={DEMO[0]} style={iconStyle} color={iconColors} px={px} />
-            </OptRow>
-          ))}
-        </div>
-        <p className="muted small" style={{ marginTop: 8 }}>Vale para o app todo: menu, módulos, categorias, listas e Configurações.</p>
-        </div>
-        <div className="field" style={{ marginTop: 14 }}>
-          <span className="field-label">Cor de destaque</span>
-          <div className="swatches" role="radiogroup" aria-label="Cor de destaque">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={data.settings.accent === null}
-              aria-label="Padrão (verde no escuro, azul no claro)"
-              className={`swatch accent-default${data.settings.accent === null ? ' on' : ''}`}
-              onClick={() => setAccent(null)}
-            >
-              {data.settings.accent === null && <Icon name="check" size={18} />}
-            </button>
-            {ACCENTS.map((a) => (
+      <>
+        <h3 className="set-block">Tema e cor</h3>
+        <div className="set-group">
+          <Line id="tema" label="Tema" value={themeName(data.settings.theme)} {...lineProps}>
+            <Segmented<Theme>
+              label="Tema"
+              value={data.settings.theme}
+              onChange={(theme) => setSetting({ theme })}
+              options={[
+                { value: 'dark', label: 'Escuro' },
+                { value: 'light', label: 'Claro' },
+                { value: 'system', label: 'Automático' },
+              ]}
+            />
+            <p className="muted small" style={{ marginTop: 10 }}>
+              {data.settings.theme === 'system' ? 'Segue o tema do celular ou computador.' : 'Vale para todas as telas do app.'}
+            </p>
+          </Line>
+          <Line id="destaque" label="Cor de destaque" value={accentById(data.settings.accent)?.name ?? 'Padrão'} {...lineProps}>
+            <div className="swatches" role="radiogroup" aria-label="Cor de destaque">
               <button
-                key={a.id}
                 type="button"
                 role="radio"
-                aria-checked={data.settings.accent === a.id}
-                aria-label={a.name}
-                className={`swatch accent-swatch${data.settings.accent === a.id ? ' on' : ''}`}
-                style={{ '--sw-d': a.dark.fill, '--sw-l': a.light.fill, '--sw-on-d': a.dark.on, '--sw-on-l': a.light.on } as CSSProperties}
-                onClick={() => setAccent(a.id)}
+                aria-checked={data.settings.accent === null}
+                aria-label="Padrão (verde no escuro, azul no claro)"
+                className={`swatch accent-default${data.settings.accent === null ? ' on' : ''}`}
+                onClick={() => setAccent(null)}
               >
-                {data.settings.accent === a.id && <Icon name="check" size={18} />}
+                {data.settings.accent === null && <Icon name="check" size={18} />}
               </button>
-            ))}
-          </div>
-          <p className="muted small" style={{ marginTop: 8 }}>
-            {data.settings.accent ? `${accentById(data.settings.accent)?.name}, nos dois temas.` : 'Padrão: verde no tema escuro e azul no claro.'} Muda botões, abas e destaques. As cores de situação não mudam: pago é verde, pendente é laranja e atrasado é vermelho.
-          </p>
+              {ACCENTS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={data.settings.accent === a.id}
+                  aria-label={a.name}
+                  className={`swatch accent-swatch${data.settings.accent === a.id ? ' on' : ''}`}
+                  style={{ '--sw-d': a.dark.fill, '--sw-l': a.light.fill, '--sw-on-d': a.dark.on, '--sw-on-l': a.light.on } as CSSProperties}
+                  onClick={() => setAccent(a.id)}
+                >
+                  {data.settings.accent === a.id && <Icon name="check" size={18} />}
+                </button>
+              ))}
+            </div>
+            <p className="muted small" style={{ marginTop: 8 }}>
+              {data.settings.accent ? `${accentById(data.settings.accent)?.name}, nos dois temas.` : 'Padrão: verde no tema escuro e azul no claro.'} Muda botões, abas e destaques. As cores de situação não mudam: pago é verde, pendente é laranja e atrasado é vermelho.
+            </p>
+          </Line>
         </div>
-        <h3 className="pz-title">Efeitos</h3>
-        <div className="toggle-row first">
-          <div>
-            <strong>Vidro fosco</strong>
-            <span className="muted small">A barra de cima, o bloco preso no topo e a barra de baixo deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido.</span>
-          </div>
-          <Toggle checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} label="Vidro fosco" />
+
+        <h3 className="set-block">Ícones</h3>
+        <div className="set-group">
+          <Line id="estilo" label="Estilo" value={iconStyle === 'flat' ? 'Flat' : 'Clássico'} {...lineProps}>
+            <div className="opt-rows" role="radiogroup" aria-label="Estilo dos ícones">
+              {([
+                ['classico', 'Clássico', 'Desenho com fundo suave, como sempre foi.'],
+                ['flat', 'Flat', 'Quadrado com degradê, também na barra.'],
+              ] as const).map(([v, name, desc]) => (
+                <OptRow key={v} on={iconStyle === v} name={name} desc={desc} onPick={() => setSetting({ iconStyle: v })}>
+                  {DEMO.map((d) => <DemoIcon key={d.icon} d={d} style={v} color={iconColors} />)}
+                </OptRow>
+              ))}
+            </div>
+          </Line>
+          <Line id="cores" label="Cor" value={iconColors === 'mono' ? 'Monocromático' : 'Colorido'} {...lineProps}>
+            <div className="opt-rows" role="radiogroup" aria-label="Cor dos ícones">
+              {([
+                ['cores', 'Colorido', 'Cada módulo e categoria com a sua cor.'],
+                ['mono', 'Monocromático', 'Tudo na cor de destaque.'],
+              ] as const).map(([v, name, desc]) => (
+                <OptRow key={v} on={iconColors === v} name={name} desc={desc} onPick={() => setSetting({ iconColors: v })}>
+                  {DEMO.map((d) => <DemoIcon key={d.icon} d={d} style={iconStyle} color={v} />)}
+                </OptRow>
+              ))}
+            </div>
+          </Line>
+          {/* E49 (05/12): o tamanho dos ícones só aparece no computador; no celular fica sempre o Médio. */}
+          <Line id="tamanho" desk label="Tamanho" value={SIZE_NAMES[data.settings.iconSize]} {...lineProps}>
+            <p className="muted small">Só no computador. No celular fica sempre o Médio.</p>
+            <div className="opt-rows" role="radiogroup" aria-label="Tamanho dos ícones">
+              {([
+                ['p', 'Pequeno', 'Cabe mais na tela.', 26],
+                ['m', 'Médio', 'Padrão.', 32],
+                ['g', 'Grande', 'Mais fácil de ver e tocar.', 38],
+              ] as const).map(([v, name, desc, px]) => (
+                <OptRow key={v} on={data.settings.iconSize === v} name={name} desc={desc} onPick={() => setSetting({ iconSize: v })}>
+                  <DemoIcon d={DEMO[0]} style={iconStyle} color={iconColors} px={px} />
+                </OptRow>
+              ))}
+            </div>
+            <p className="muted small" style={{ marginTop: 8 }}>Vale para o app todo: menu, módulos, categorias, listas e Configurações.</p>
+          </Line>
         </div>
-      </section>
+
+        <h3 className="set-block">Efeitos</h3>
+        <div className="set-group">
+          <SwitchLine id="vidro" hit={hit} label="Vidro fosco" desc="A barra de cima, o bloco preso no topo e a barra de baixo deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+        </div>
+      </>
       )}
 
       {at === 'inicio' && (
-      <section className="card">
-        <a className="toggle-row first set-link" href="#/ajustes/barras">
-          <div>
-            <strong>Módulos da barra de baixo</strong>
-            <span className="muted small">Os 3 espaços ao lado da casa. Escolha em Barras e navegação.</span>
-          </div>
-          <Icon name="right" size={18} />
-        </a>
+      <>
+        <div className="set-group">
+          <a className={`set-row${hit === 'modulos' ? ' hit' : ''}`} href="#/ajustes/barras/modulos">
+            <span className="set-text">
+              <strong>Módulos da barra de baixo</strong>
+              <span>Os 3 espaços ao lado da casa</span>
+            </span>
+            <Icon name="right" size={18} />
+          </a>
+          <a className="set-row" href="#/ajustes/modulos/vista">
+            <span className="set-text">
+              <strong>Módulos à vista</strong>
+              <span>{visibleFrom(data.settings.hiddenModules).length} de {MODULES.length} · ocultar fica em Ajustes dos módulos</span>
+            </span>
+            <Icon name="right" size={18} />
+          </a>
+        </div>
+        <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
+          <h3 className="pz-title first">Montar o app</h3>
+          <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>
+          <button type="button" className="btn soft block" onClick={() => openSetup('convite')}>
+            <Icon name="grid" size={16} /> Montar o app do seu jeito
+          </button>
+        </section>
+      </>
+      )}
 
-        <h3 className="pz-title">Módulos à vista</h3>
-        <p className="muted small">Desligado vai para Guardados, no menu, sem apagar nada. Pelo menos {MIN_VISIBLE} à vista.</p>
-        <div className="chips" role="group" aria-label="Módulos à vista">
+      {at === 'modulos' && (
+      <>
+        <h3 className="set-block" id="aj-vista">Módulos à vista</h3>
+        <p className="muted small set-note">Desligado vai para Guardados, no menu, sem apagar nada. Pelo menos {MIN_VISIBLE} à vista.</p>
+        <div className={`set-group${hit === 'vista' ? ' hit' : ''}`}>
           {MODULES.map((m) => {
             const visible = visibleFrom(data.settings.hiddenModules);
             const on = visible.includes(m.id);
             return (
-              <button
+              <SwitchLine
                 key={m.id}
-                type="button"
-                className={`chip-btn${on ? ' on' : ''}`}
-                aria-pressed={on}
-                onClick={() => {
+                id={`mod-${m.id}`}
+                label={m.label}
+                desc={on ? m.hint : 'Em Guardados, no menu'}
+                checked={on}
+                onChange={() => {
                   const next = toggleModule(visible, m.id);
                   if (next === visible) return notify(`Pelo menos ${MIN_VISIBLE} módulos`, 'Ligue outro antes de desligar este.');
                   update((d) => ({ ...d, settings: { ...d.settings, hiddenModules: hiddenFrom(next), favorites: fitFavorites(d.settings.favorites, next), ...(m.id === 'jornada' ? { journeyWanted: !on } : {}) } }));
                   notify(m.label, on ? 'Foi para Guardados, no menu.' : 'De volta à vista.');
                 }}
-              >
-                {m.label}
-              </button>
+              />
             );
           })}
         </div>
 
-        <h3 className="pz-title">Montar o app</h3>
-        <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>
-        <button type="button" className="btn soft block" onClick={() => openSetup('convite')}>
-          <Icon name="grid" size={16} /> Montar o app do seu jeito
-        </button>
-
         {data.settings.journeyUnlockedAt && !data.settings.hiddenModules.includes('jornada') && (
           <>
-            <h3 className="pz-title">Jornada</h3>
-            <div className="toggle-row">
-              <div>
-                <strong>Modo Jornada</strong>
-                <span className="muted small">Desligado, o app fica sem nada de jogo. Nada se perde: o XP e os registros continuam guardados, e a Jornada volta inteira ao ligar.</span>
-              </div>
-              <Toggle checked={data.settings.journeyChoice === 'quero'} onChange={(v) => setSetting({ journeyChoice: v ? 'quero' : 'depois' })} label="Modo Jornada" />
+            <h3 className="set-block">Jornada</h3>
+            <div className="set-group">
+              <SwitchLine id="jornada" hit={hit} label="Modo Jornada" desc="Desligado, o app fica sem nada de jogo. Nada se perde: o XP e os registros continuam guardados, e a Jornada volta inteira ao ligar." checked={data.settings.journeyChoice === 'quero'} onChange={(v) => setSetting({ journeyChoice: v ? 'quero' : 'depois' })} />
+              {data.settings.journeyChoice === 'quero' && (
+                <SwitchLine id="jornada-inicio" label="Mostrar no Início" desc="Um cartão com o personagem, o nível e o que há de novo." checked={data.settings.journeyCard} onChange={(v) => setSetting({ journeyCard: v })} />
+              )}
             </div>
-            {data.settings.journeyChoice === 'quero' && (
-              <div className="toggle-row">
-                <div>
-                  <strong>Mostrar a Jornada no Início</strong>
-                  <span className="muted small">Um cartão com o personagem, o nível e o que há de novo.</span>
-                </div>
-                <Toggle checked={data.settings.journeyCard} onChange={(v) => setSetting({ journeyCard: v })} label="Mostrar a Jornada no Início" />
-              </div>
-            )}
           </>
         )}
 
         {!data.settings.hiddenModules.includes('diario') && (
           <>
-            <h3 className="pz-title">Ritmo do Diário</h3>
-            <p className="muted small">Agora: {rhythmLabel(data.settings.journalRhythm)}. O Início só convida nesse ritmo e nunca conta falta.</p>
-            <RhythmPicker value={data.settings.journalRhythm} onChange={(journalRhythm) => setSetting({ journalRhythm })} />
+            <h3 className="set-block">Diário</h3>
+            <div className="set-group">
+              <Line id="ritmo" label="Ritmo" value={rhythmLabel(data.settings.journalRhythm)} {...lineProps}>
+                <p className="muted small" style={{ marginBottom: 10 }}>O Início só convida nesse ritmo e nunca conta falta.</p>
+                <RhythmPicker value={data.settings.journalRhythm} onChange={(journalRhythm) => setSetting({ journalRhythm })} />
+              </Line>
+            </div>
           </>
         )}
-      </section>
+        <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Ajustes novos de módulos entram aqui.</p>
+      </>
       )}
 
       {at === 'barras' && (
-      <section className="card">
-        <h3 className="pz-title first">Módulos da barra de baixo</h3>
-        <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
-        <BarModules />
-        <div className="toggle-row">
-          <div>
-            <strong>Forma da casa e do +</strong>
-            <span className="muted small">Os dois botões das pontas da barra de baixo.</span>
-          </div>
+      <>
+        <section className={`card${hit === 'modulos' ? ' hit' : ''}`} id="aj-modulos">
+          <h3 className="pz-title first">Módulos da barra de baixo</h3>
+          <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
+          <BarModules />
+        </section>
+        <h3 className="set-block">Barra de baixo</h3>
+        <div className="set-group">
+          <Line id="forma" label="Forma da casa e do +" value={data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo'} {...lineProps}>
+            <p className="muted small" style={{ marginBottom: 10 }}>Os dois botões das pontas da barra de baixo.</p>
+            <Segmented<'redondo' | 'quase'>
+              label="Forma da casa e do +"
+              value={data.settings.barShape}
+              onChange={(v) => setSetting({ barShape: v })}
+              options={[
+                { value: 'redondo', label: 'Redondo' },
+                { value: 'quase', label: 'Quase redondo' },
+              ]}
+            />
+          </Line>
+          <Line id="volta" label="Volta da barra ao fechar o menu" value={data.settings.barReturn === 'centro' ? 'Do centro' : 'Do meio'} {...lineProps}>
+            <p className="muted small" style={{ marginBottom: 10 }}>Ao abrir o menu, a barra é jogada para cima e some. Ao fechar, ela volta aos poucos: descendo do meio da tela ou abrindo do centro da barra.</p>
+            <Segmented<'meio' | 'centro'>
+              label="Volta da barra ao fechar o menu"
+              value={data.settings.barReturn}
+              onChange={(v) => setSetting({ barReturn: v })}
+              options={[
+                { value: 'meio', label: 'Do meio da tela' },
+                { value: 'centro', label: 'Do centro da barra' },
+              ]}
+            />
+          </Line>
+          <SwitchLine id="nomes" hit={hit} label="Esconder o nome embaixo dos ícones" desc="Para quem já conhece os ícones: a barra fica mais baixa, só com os desenhos. Segurar o ícone continua mostrando o nome." checked={data.settings.hideBarLabels} onChange={(v) => setSetting({ hideBarLabels: v })} />
+          <SwitchLine id="rolagem" hit={hit} label="Esconder as barras ao rolar" desc="A barra de cima, o mês e as abas e a barra de baixo somem ao rolar para baixo e voltam ao subir." checked={data.settings.hideOnScroll} onChange={(v) => setSetting({ hideOnScroll: v })} />
         </div>
-        <Segmented<'redondo' | 'quase'>
-          label="Forma da casa e do +"
-          value={data.settings.barShape}
-          onChange={(v) => setSetting({ barShape: v })}
-          options={[
-            { value: 'redondo', label: 'Redondo' },
-            { value: 'quase', label: 'Quase redondo' },
-          ]}
-        />
-        <div className="toggle-row">
-          <div>
-            <strong>Volta da barra ao fechar o menu</strong>
-            <span className="muted small">Ao abrir o menu, a barra é jogada para cima e some. Ao fechar, ela volta aos poucos: descendo do meio da tela ou abrindo do centro da barra.</span>
-          </div>
-        </div>
-        <Segmented<'meio' | 'centro'>
-          label="Volta da barra ao fechar o menu"
-          value={data.settings.barReturn}
-          onChange={(v) => setSetting({ barReturn: v })}
-          options={[
-            { value: 'meio', label: 'Do meio da tela' },
-            { value: 'centro', label: 'Do centro da barra' },
-          ]}
-        />
-        <div className="toggle-row">
-          <div>
-            <strong>Esconder o nome embaixo dos ícones</strong>
-            <span className="muted small">Para quem já conhece os ícones: a barra fica mais baixa, só com os desenhos. Segurar o ícone continua mostrando o nome.</span>
-          </div>
-          <Toggle checked={data.settings.hideBarLabels} onChange={(v) => setSetting({ hideBarLabels: v })} label="Esconder o nome embaixo dos ícones" />
-        </div>
-        <div className="toggle-row">
-          <div>
-            <strong>Esconder as barras ao rolar</strong>
-            <span className="muted small">A barra de cima, o mês e as abas e a barra de baixo somem ao rolar para baixo e voltam ao subir.</span>
-          </div>
-          <Toggle checked={data.settings.hideOnScroll} onChange={(v) => setSetting({ hideOnScroll: v })} label="Esconder as barras ao rolar" />
-        </div>
-      </section>
+      </>
       )}
 
       {at === 'conta' && <GoogleCard onMessage={setMessage} />}
 
       {at === 'backup' && (
-      <section className="card">
+      <section className={`card${hit === 'backup' ? ' hit' : ''}`} id="aj-backup">
         <p className="set-meta">{backupSummary}</p>
         <p className="muted">{cloud ? 'Além da cópia no Google Drive, você pode exportar um arquivo de backup de vez em quando.' : 'Seus dados ficam só neste aparelho. Exporte um backup de vez em quando — ele também serve para levar tudo para outro aparelho.'}</p>
         <div className="btn-row" style={{ marginTop: 14 }}>
@@ -424,7 +450,7 @@ export function Ajustes({ route }: ViewProps) {
             </div>
           ))}
         </dl>
-        <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={clearAll}>
+        <button type="button" id="aj-apagar" className="btn danger block" style={{ marginTop: 12 }} onClick={clearAll}>
           <Icon name="trash" size={18} /> Apagar todos os dados
         </button>
       </section>
@@ -445,43 +471,136 @@ function cloudLine(status: CloudStatus, lastSavedAt: string | null): string {
   return lastSavedAt ? `Sincronizado: ${formatDateTime(lastSavedAt)}` : 'Ainda não sincronizado';
 }
 
-/** E22: a tela de entrada das Configurações, com os temas em grupos (como nos ajustes do celular). */
+/** E58: o ⋮ de uma página leva à lista e já põe o cursor na busca. */
+let focusSearch = false;
+
+/** E22: a tela de entrada das Configurações, com os temas em grupos (como nos ajustes do celular).
+ *  E58: busca no topo, valor atual à direita e atalhos embaixo de cada tema, que abrem a página já no ajuste. */
 function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, string>; email: string | null }) {
+  const [q, setQ] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!focusSearch) return;
+    focusSearch = false;
+    input.current?.focus();
+  }, []);
+  const desk = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 900px)').matches;
+  const found = searchSettings(q).filter((i) => desk || !i.desk);
+  const href = (i: SettingItem) => `#/ajustes/${i.page}/${i.key}`;
+  const chips = (id: SettingsPageId) => {
+    const list = shortcutsFor(id).filter((i) => desk || !i.desk);
+    if (!list.length) return null;
+    return (
+      <div className="set-chips" aria-label={`Atalhos de ${SETTINGS_PAGES.find((p) => p.id === id)?.label}`}>
+        {list.map((i) => (
+          <a key={i.key} className="set-chip" href={href(i)}>
+            {i.short}
+          </a>
+        ))}
+      </div>
+    );
+  };
   const row = (id: SettingsPageId) => {
     const p = SETTINGS_PAGES.find((x) => x.id === id)!;
     return (
-      <a key={id} className="set-row" href={`#/ajustes/${id}`}>
-        <span className="set-icon">
-          <Icon name={p.icon as IconName} />
-        </span>
-        <span className="set-text">
-          <strong>{p.label}</strong>
-          <span>{summaries[id]}</span>
-        </span>
-        <Icon name="right" size={18} />
-      </a>
+      <div key={id} className="set-item">
+        <a className="set-row" href={`#/ajustes/${id}`}>
+          <span className="set-icon">
+            <Icon name={p.icon as IconName} />
+          </span>
+          <span className="set-text">
+            <strong>{p.label}</strong>
+          </span>
+          {summaries[id] && <span className="set-val">{summaries[id]}</span>}
+          <Icon name="right" size={18} />
+        </a>
+        {chips(id)}
+      </div>
     );
   };
   return (
     <>
-      {GOOGLE_CLIENT_ID && (
-        <div className="set-group">
-          <a className="set-row set-account" href="#/ajustes/conta">
-            <span className="set-avatar">{email ? email[0].toUpperCase() : <Icon name="cloud" size={22} />}</span>
-            <span className="set-text">
-              <strong>{email ? 'Conta Google' : 'Entrar com Google'}</strong>
-              <span>{summaries.conta}</span>
-            </span>
-            <Icon name="right" size={18} />
-          </a>
-        </div>
+      <label className="set-search">
+        <Icon name="search" size={18} />
+        <input ref={input} id="aj-busca" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar ajuste (ex.: cor, backup)" aria-label="Buscar ajuste" enterKeyHint="search" />
+        {q && (
+          <button type="button" className="set-search-x" aria-label="Limpar busca" onClick={() => setQ('')}>
+            <Icon name="x" size={16} />
+          </button>
+        )}
+      </label>
+      {q.trim() ? (
+        found.length ? (
+          <div className="set-group">
+            {found.map((i) => (
+              <a key={`${i.page}/${i.key}`} className="set-row" href={href(i)}>
+                <span className="set-text">
+                  <strong>{i.label}</strong>
+                  <span>{SETTINGS_PAGES.find((p) => p.id === i.page)?.label}</span>
+                </span>
+                <Icon name="right" size={18} />
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="muted small center">Nenhum ajuste com "{q.trim()}". Tente outra palavra, como cor, barra ou backup.</p>
+        )
+      ) : (
+        <>
+          {GOOGLE_CLIENT_ID && (
+            <>
+              <h3 className="set-block">Conta</h3>
+              <div className="set-group">
+                <a className="set-row set-account" href="#/ajustes/conta">
+                  <span className="set-avatar">{email ? email[0].toUpperCase() : <Icon name="cloud" size={22} />}</span>
+                  <span className="set-text">
+                    <strong>{email ? 'Conta Google' : 'Entrar com Google'}</strong>
+                    <span>{summaries.conta}</span>
+                  </span>
+                  <Icon name="right" size={18} />
+                </a>
+              </div>
+            </>
+          )}
+          {SETTINGS_GROUPS.map((g) => (
+            <div key={g.title}>
+              <h3 className="set-block">{g.title}</h3>
+              <div className="set-group">{g.pages.map(row)}</div>
+            </div>
+          ))}
+        </>
       )}
-      {SETTINGS_GROUPS.map((g) => (
-        <div key={g.join()} className="set-group">
-          {g.map(row)}
-        </div>
-      ))}
     </>
+  );
+}
+
+const SIZE_NAMES = { p: 'Pequeno', m: 'Médio', g: 'Grande' } as const;
+
+/** E58: um ajuste numa linha com o valor atual; tocar abre a escolha ali mesmo (uma linha aberta por vez). */
+function Line({ id, label, value, open, setOpen, hit, desk, children }: { id: string; label: string; value: string; open: string | null; setOpen: (v: string | null) => void; hit: string | null; desk?: boolean; children: ReactNode }) {
+  const on = open === id;
+  return (
+    <div id={`aj-${id}`} className={`set-line${on ? ' open' : ''}${hit === id ? ' hit' : ''}${desk ? ' desk-only' : ''}`}>
+      <button type="button" className="set-line-head" aria-expanded={on} onClick={() => setOpen(on ? null : id)}>
+        <span className="set-line-label">{label}</span>
+        <span className="set-val">{value}</span>
+        <Icon name={on ? 'up' : 'down'} size={18} />
+      </button>
+      {on && <div className="set-line-body">{children}</div>}
+    </div>
+  );
+}
+
+/** E58: ajuste de liga/desliga, na mesma lista das linhas. */
+function SwitchLine({ id, label, desc, checked, onChange, hit }: { id: string; label: string; desc: string; checked: boolean; onChange: (v: boolean) => void; hit?: string | null }) {
+  return (
+    <div id={`aj-${id}`} className={`set-line set-switch${hit === id ? ' hit' : ''}`}>
+      <div className="set-text">
+        <strong>{label}</strong>
+        <span className="set-desc">{desc}</span>
+      </div>
+      <Toggle checked={checked} onChange={onChange} label={label} />
+    </div>
   );
 }
 

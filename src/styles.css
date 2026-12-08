@@ -7255,6 +7255,166 @@ button.row:disabled {
   font-weight: 600;
   margin-bottom: 6px;
 }
+
+/* ---------- E58: Configurações mais diretas ---------- */
+.set-block {
+  margin: 6px 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.set-note {
+  margin: -2px 4px 10px;
+}
+.set-val {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.set-item + .set-item {
+  border-top: 1px solid var(--border);
+}
+.set-item .set-row {
+  min-height: 56px;
+}
+/* Atalhos embaixo de cada tema: uma linha só, que rola para o lado. */
+.set-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 14px 12px 68px;
+  margin-top: -4px;
+}
+.set-chips::-webkit-scrollbar {
+  display: none;
+}
+.set-chip {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.set-chip:active {
+  background: var(--raised);
+}
+.set-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 12px 0 14px;
+  margin-bottom: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.set-search:focus-within {
+  border-color: var(--accent);
+}
+.set-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.set-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.set-search-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--muted);
+}
+.set-line + .set-line {
+  border-top: 1px solid var(--border);
+}
+.set-line-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.set-line-head:active {
+  background: var(--raised);
+}
+.set-line-label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.set-switch .set-text strong {
+  font-weight: 500;
+}
+.set-line-head > .icon:last-child,
+.set-line-head > svg:last-child {
+  flex: none;
+  color: var(--faint);
+}
+.set-line.open {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+.set-line.open .set-line-head .set-val,
+.set-line.open .set-line-head > svg:last-child {
+  color: var(--accent-text);
+}
+.set-line-body {
+  padding: 2px 14px 14px;
+}
+.set-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.set-switch .set-desc {
+  white-space: normal;
+}
+/* Ajuste aberto por atalho ou busca: pisca de leve para achar na tela. */
+.hit {
+  animation: set-hit 1.6s ease-out 0.2s;
+}
+@keyframes set-hit {
+  0%,
+  40% {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hit {
+    animation: none;
+  }
+}
 .pz-title.first {
   margin-top: 0;
 }
