@@ -17242,3 +17242,262 @@ body:not(.no-glass) .jn-wins {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
+
+/* ---------- E72 + E73 + E74: Início e laterais no computador (09/12, prévia docs/previas/e72-e73-e74-pc.png) ---------- */
+/* Os cartões do Início ficam num bloco próprio (mesmo espaço de antes). */
+.home-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.hero-actions,
+.drag-grip,
+.rail-toggle,
+.drop-zone {
+  display: none;
+}
+@media (min-width: 900px) {
+  /* E72: sino e ⋮ na linha do "Bom dia", à direita. */
+  .page-header.hero {
+    flex-wrap: nowrap;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    margin-left: auto;
+    margin-top: 2px;
+  }
+  .hero-actions:empty {
+    display: none;
+  }
+  .hero-actions > .page-menu-btn {
+    width: 36px;
+    height: 36px;
+    color: var(--muted);
+  }
+  .hero-actions .page-menu-btn.on {
+    background: var(--raised);
+    color: var(--text);
+  }
+
+  /* E74: botões « » (menu e coluna). */
+  .rail-toggle {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--raised);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .rail-toggle:hover {
+    color: var(--text);
+    border-color: var(--border-strong, var(--border));
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .brand-row .brand {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 10px;
+  }
+
+  /* E74: menu recolhido numa faixa fina só com ícones. */
+  .shell.menu-mini {
+    --sidebar-w: 76px;
+  }
+  .menu-mini .side-top {
+    padding: 16px 10px 6px;
+  }
+  .menu-mini .brand-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .menu-mini .brand-row .brand {
+    padding: 0;
+    justify-content: center;
+  }
+  .menu-mini .brand span,
+  .menu-mini .sidebar-search span,
+  .menu-mini .sidebar-search kbd,
+  .menu-mini .nav-group,
+  .menu-mini .sidebar .soon,
+  .menu-mini .side-account {
+    display: none;
+  }
+  .menu-mini .side-top .sidebar-search {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .menu-mini .side-scroll {
+    padding: 0 10px 10px;
+  }
+  .menu-mini .nav-section + .nav-section {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .menu-mini .sidebar li > a {
+    justify-content: center;
+    padding: 8px;
+  }
+  .menu-mini .sidebar li > a > span:not(.nav-ic) {
+    display: none;
+  }
+  .menu-mini .side-foot {
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  /* E73: arrastar cartões com o mouse (alça ⋮⋮ ao passar o mouse). */
+  .card-slot.drag {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .card-slot.drag:has(> .card-slot-body:empty),
+  .card-slot.drag:has(> .card-slot-body > .swipe-out:empty) {
+    display: none;
+  }
+  .drag-grip {
+    position: absolute;
+    top: 12px;
+    left: -28px;
+    z-index: 2;
+    width: 22px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    color: var(--faint);
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .card-slot.drag:hover > .drag-grip,
+  .quick-item.drag:hover > .drag-grip,
+  .drag-grip:focus-visible {
+    opacity: 1;
+  }
+  .drag-grip:hover {
+    background: var(--raised);
+    color: var(--text);
+  }
+  .dragging {
+    opacity: 0.35;
+  }
+  .drop-before::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .drop-zone {
+    display: grid;
+    place-items: center;
+    min-height: 72px;
+    padding: 14px;
+    border: 2px dashed var(--accent);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .drop-zone.over {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* O vão da direita é recalculado com as larguras do menu e da coluna (abertos ou recolhidos). */
+  .shell {
+    --gap-r: max(96px, calc((100vw - var(--sidebar-w) - var(--quick-w) - var(--mid-w)) / 2));
+  }
+  .quick-head b {
+    margin-right: auto;
+  }
+  .quick-head {
+    gap: 8px;
+  }
+  /* E73: espaço da alça na coluna. */
+  .quick-list {
+    padding-left: 26px;
+  }
+  .quick-item.drag {
+    position: relative;
+  }
+  .quick-item > .drag-grip {
+    left: -24px;
+    top: 10px;
+  }
+
+  /* E74: coluna recolhida numa faixa fina com os atalhos; os cartões voltam ao Início, que vai a 2 colunas. */
+  .shell.side-mini {
+    --quick-w: 76px;
+  }
+  .shell.side-mini.at-home {
+    --mid-w: 1180px;
+  }
+  .quick.mini {
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .quick-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .quick-rail-sc {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .quick-rail-sc:hover {
+    background: var(--raised);
+  }
+  .quick-rail-sc .mg-icon {
+    width: calc(var(--ic-menu) * 0.78);
+    height: calc(var(--ic-menu) * 0.78);
+    border-radius: 28%;
+  }
+  /* 2 colunas sem buracos: os cartões descem pela primeira coluna e seguem na segunda. */
+  .shell.side-mini .home-cards {
+    display: block;
+    columns: 2;
+    column-gap: 36px;
+  }
+  .shell.side-mini .home-cards > * {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+  .shell.side-mini .home-cards > .editbar {
+    column-span: all;
+  }
+}

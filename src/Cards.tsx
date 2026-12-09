@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore, type PointerEvent as RPointerE
 import { useStore } from './store';
 import { arrange, hideCard, moveCard, showCard, type CardInfo } from './cardLayout';
 import { Icon, notify } from './ui';
+import { DragGrip, useDrop, type Dragging } from './cardDrag';
 
 /**
  * Lápis ao lado da lupa: a tela que usa <CardScreen> fica personalizável.
@@ -144,9 +145,16 @@ function SwipeOut({ onOut, children }: { onOut: () => void; children: ReactNode 
   );
 }
 
-export function CardScreen({ screen, cards, swipeOut = false }: { screen: string; cards: CardDef[]; swipeOut?: boolean }) {
+/** E73: arrastar com o mouse (computador). `onDrop` recebe o cartão e o cartão antes do qual ele cai (nulo: no fim). */
+export interface CardDrag {
+  onDrop: (d: Dragging, before: string | null) => void;
+}
+
+export function CardScreen({ screen, cards, swipeOut = false, drag }: { screen: string; cards: CardDef[]; swipeOut?: boolean; drag?: CardDrag }) {
   const { data, update } = useStore();
   const editing = useEditScreen(screen);
+  const canDrag = !!drag && !editing;
+  const drop = useDrop(() => canDrag, (d, target) => drag?.onDrop(d, target === 'fim' ? null : target));
   const layout = data.settings.cards[screen];
   const { shown, hidden } = arrange(cards, layout);
   const movable = shown.filter((c) => c.lock !== 'top');
@@ -164,7 +172,12 @@ export function CardScreen({ screen, cards, swipeOut = false }: { screen: string
       {shown.map((c) => {
         const i = movable.indexOf(c);
         return (
-          <div key={c.id} className={`card-slot${editing ? ' editing' : ''}`}>
+          <div
+            key={c.id}
+            className={`card-slot${editing ? ' editing' : ''}${canDrag ? ' drag' : ''}${drop.dragging?.lifted && drop.dragging.id === c.id ? ' dragging' : ''}${drop.over === c.id ? ' drop-before' : ''}`}
+            {...(canDrag ? drop.props(c.id) : {})}
+          >
+            {canDrag && c.lock !== 'top' && <DragGrip id={c.id} from="inicio" label={c.label} />}
             <div className="card-slot-body" data-empty={`${c.label} (aparece quando houver algo)`}>
               {swipeOut && !editing && !c.lock ? (
                 <SwipeOut
@@ -206,6 +219,11 @@ export function CardScreen({ screen, cards, swipeOut = false }: { screen: string
           </div>
         );
       })}
+      {canDrag && drop.dragging?.from === 'coluna' && (
+        <div className={`drop-zone${drop.over === 'fim' ? ' over' : ''}`} {...drop.props('fim')}>
+          Solte aqui · volta ao Início
+        </div>
+      )}
       {editing && hidden.length > 0 && (
         <div className="hidden-cards">
           <h4>Cartões ocultos</h4>

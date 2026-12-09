@@ -53,6 +53,10 @@ const P: Record<string, ReactNode> = {
   x: <path d="M6 6l12 12M18 6 6 18" />,
   left: <path d="m15 5-7 7 7 7" />,
   right: <path d="m9 5 7 7-7 7" />,
+  /* E73/E74: alça de arrastar e recolher/abrir (« »). */
+  grip: <><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></>,
+  dleft: <path d="m12 6-6 6 6 6M18 6l-6 6 6 6" />,
+  dright: <path d="m6 6 6 6-6 6M12 6l6 6-6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
   up: <path d="m6 15 6-6 6 6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,

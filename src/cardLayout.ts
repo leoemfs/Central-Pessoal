@@ -107,3 +107,27 @@ export function moveSide(list: string[], id: string, dir: -1 | 1): string[] {
 export function sideCandidates(cards: CardInfo[]): CardInfo[] {
   return cards.filter((c) => c.lock !== 'top');
 }
+
+/**
+ * E73: cartão solto (arrastado com o mouse) antes de outro no Início; `before` nulo põe no fim.
+ * Os fixos no topo não saem do lugar; soltar em cima deles põe o cartão logo depois. Solto, ele aparece (sai dos ocultos).
+ */
+export function placeCard(cards: CardInfo[], layout: CardLayout | undefined, id: string, before: string | null): CardLayout {
+  const base = normalizeLayout(cards, layout);
+  const c = cards.find((x) => x.id === id);
+  if (!c || c.lock === 'top' || id === before) return base;
+  const order = base.order.filter((x) => x !== id);
+  const at = before ? order.indexOf(before) : -1;
+  const isTop = before ? cards.find((x) => x.id === before)?.lock === 'top' : false;
+  order.splice(isTop ? 0 : at < 0 ? order.length : at, 0, id);
+  return { order, hidden: base.hidden.filter((x) => x !== id) };
+}
+
+/** E73: cartão solto na coluna antes de outro (`before` nulo: no fim). Vindo do Início, entra na coluna. */
+export function placeSide(list: string[], id: string, before: string | null): string[] {
+  if (id === before) return list;
+  const next = list.filter((x) => x !== id);
+  const at = before ? next.indexOf(before) : -1;
+  next.splice(at < 0 ? next.length : at, 0, id);
+  return next;
+}

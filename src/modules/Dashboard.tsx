@@ -2,7 +2,8 @@ import { CardScreen, type CardDef } from '../Cards';
 import { go } from '../router';
 import { usePageMenu } from '../PageMenu';
 import { useMemo, useState, type ReactNode } from 'react';
-import { useWideScreen } from '../wide';
+import { setHeadSlot, useDesktop, useWideScreen } from '../wide';
+import { placeCard } from '../cardLayout';
 import { useStore } from '../store';
 import { toggleTask } from '../actions';
 import { cleanDays, habitsOfDay, habitStreak } from '../habits';
@@ -392,7 +393,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
 }
 
 export function Dashboard() {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const p = data.profile;
   const today = todayISO();
   const { cards, extra } = useHomeCards();
@@ -405,8 +406,20 @@ export function Dashboard() {
     { id: 'ajuda', label: 'Como usar o app', icon: 'help', run: () => go('ajuda') },
   ]);
   // E35.2: no computador largo, os cartões postos na coluna da direita saem do Início (voltam quando a coluna some).
+  // E74: coluna recolhida devolve os cartões dela ao Início.
   const wide = useWideScreen();
-  const inColumn = new Set(wide ? data.settings.sideCards : []);
+  const desk = useDesktop();
+  const inColumn = new Set(wide && !data.settings.sideCollapsed ? data.settings.sideCards : []);
+  // E73: soltar um cartão no Início (vindo do próprio Início ou da coluna) põe ele antes do cartão de baixo.
+  const onDrop = (d: { id: string; from: 'inicio' | 'coluna' }, before: string | null) =>
+    update((x) => ({
+      ...x,
+      settings: {
+        ...x.settings,
+        sideCards: d.from === 'coluna' ? x.settings.sideCards.filter((id) => id !== d.id) : x.settings.sideCards,
+        cards: { ...x.settings.cards, inicio: placeCard(cards, x.settings.cards.inicio, d.id, before) },
+      },
+    }));
   return (
     <>
       <header className="page-header hero">
@@ -417,9 +430,12 @@ export function Dashboard() {
           </h1>
           <p className="muted desktop-only">{formatLongDate(today)}</p>
         </div>
+        {desk && <div className="hero-actions" ref={setHeadSlot} />}
       </header>
 
-      <CardScreen screen="inicio" cards={cards.filter((c) => !inColumn.has(c.id))} swipeOut />
+      <div className="home-cards">
+        <CardScreen screen="inicio" cards={cards.filter((c) => !inColumn.has(c.id))} swipeOut drag={desk ? { onDrop } : undefined} />
+      </div>
       {extra}
       {modes && <ModesSheet onClose={() => setModes(false)} />}
       {guide && <InicioGuideSheet onClose={() => setGuide(false)} />}
