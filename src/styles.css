@@ -16284,14 +16284,26 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
 .mj-zoom {
   position: fixed;
   z-index: 2;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
   overflow: hidden;
-  border-radius: 22px;
-  border: 1px solid var(--border-strong);
   background: var(--bg);
-  transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.3s, border-color 0.3s;
+  transform-origin: 0 0;
+  will-change: transform, clip-path;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), clip-path 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .mj-zoom .mj-shot.main {
+  will-change: transform;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Durante o crescimento, sem o desfoque do fundo (pesado a cada quadro). */
+.mj-wins.zooming,
+body:not(.no-glass) .mj-wins.zooming {
+  background: rgb(0 0 0 / 0.9);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .mj-wins.zooming .mj-strip,
 .mj-wins.zooming .mj-wins-title,
