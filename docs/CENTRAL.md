@@ -341,7 +341,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
-| v0.203.0 | **E75 Recentes: cartão que cresce até encher a tela** (09/12, Leonardo): tocar num cartão das Recentes faz a miniatura crescer de onde está até preencher a tela; os outros cartões somem e a tela de verdade entra no fim. Com "reduzir movimento" no celular, abre direto | #454 |
+| v0.203.0 | **E75 Recentes: cartão que cresce até encher a tela** (09/12, Leonardo): tocar num cartão das Recentes faz a miniatura crescer de onde está até preencher a tela; os outros cartões somem e a tela de verdade entra no fim. Com "reduzir movimento" no celular, abre direto | #456 |
 | v0.202.1 | **Recentes (Multijanelas) sem miniaturas quebradas** (09/12, Leonardo, prints): os cartões das Recentes usavam nomes de estilo da Jornada (`jn-`), e as listas viravam “casinhas” centralizadas; agora têm nomes próprios (`mj-`). Na miniatura, o bloco preso do topo (abas, mês, fichas) fica no lugar normal, sem cair em cima do conteúdo | #454 |
 | v0.200.4 | **Vidro mais encorpado e barra sempre legível** (08/12, Leonardo, com prévia): vidro do app **mais escuro** (o que passa por trás aparece de leve); central de avisos e menus bem mais fechados; **barra de baixo** com fundo próprio quase sólido e borda fina, ícones apagados mais claros (no Flat, menos apagados), para não sumirem em cartões claros | #445 |
 | v0.200.3 | **Central de avisos mais fácil de fechar** (08/12, Leonardo): indicador mais alto, longe da barra de gestos, com **área de puxar maior** (toda a largura); saiu o **Fechar** (fica só **Limpar tudo**, centralizado; fecha puxando para cima ou tocando fora); fundo **escurece em degradê**, forte em cima até a barra do celular e sumindo até o meio da tela | #444 |
