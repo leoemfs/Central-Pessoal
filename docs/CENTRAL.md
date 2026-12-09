@@ -341,6 +341,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.203.1 | **E75 mais suave** (09/12, Leonardo: "deu uma tremida"): o cartão das Recentes cresce como uma foto esticando (só movimento e recorte, sem redesenhar a página a cada passo) e o desfoque do fundo desliga durante o crescimento | #457 |
 | v0.203.0 | **E75 Recentes: cartão que cresce até encher a tela** (09/12, Leonardo): tocar num cartão das Recentes faz a miniatura crescer de onde está até preencher a tela; os outros cartões somem e a tela de verdade entra no fim. Com "reduzir movimento" no celular, abre direto | #456 |
 | v0.202.1 | **Recentes (Multijanelas) sem miniaturas quebradas** (09/12, Leonardo, prints): os cartões das Recentes usavam nomes de estilo da Jornada (`jn-`), e as listas viravam “casinhas” centralizadas; agora têm nomes próprios (`mj-`). Na miniatura, o bloco preso do topo (abas, mês, fichas) fica no lugar normal, sem cair em cima do conteúdo | #454 |
 | v0.200.4 | **Vidro mais encorpado e barra sempre legível** (08/12, Leonardo, com prévia): vidro do app **mais escuro** (o que passa por trás aparece de leve); central de avisos e menus bem mais fechados; **barra de baixo** com fundo próprio quase sólido e borda fina, ícones apagados mais claros (no Flat, menos apagados), para não sumirem em cartões claros | #445 |
