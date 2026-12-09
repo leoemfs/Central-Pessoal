@@ -341,6 +341,9 @@ export interface Settings {
   sideCards: string[];
   /** E35.2: atalhos (módulos) no topo da coluna "Sempre à vista". */
   sideShortcuts: string[];
+  /** E74: no computador, menu lateral e coluna "Sempre à vista" recolhidos em faixas de ícones. */
+  menuCollapsed: boolean;
+  sideCollapsed: boolean;
   /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
   frostedGlass: boolean;
   /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */

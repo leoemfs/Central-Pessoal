@@ -26,6 +26,7 @@
 - **Depois:** atalhos de teclado (ex.: `N` nova despesa, `/` buscar), instalação do PWA no Windows, janela própria.
 
 ## Histórico
+- v0.202.0 (E72, E73, E74): no Início, sino e ⋮ na linha do "Bom dia"; arrastar cartões com o mouse (alça ⋮⋮) entre o Início e a coluna e para reordenar (um lugar só por cartão, regra do E34); « » recolhe o menu e a coluna em faixas finas de ícones (campos `menuCollapsed` e `sideCollapsed`, padrão aberto); coluna recolhida devolve os cartões ao Início, em 2 colunas (os cartões descem pela primeira e seguem na segunda). Código: `cardDrag.tsx` (arrasto), `placeCard`/`placeSide` em `cardLayout.ts`, `useHeadSlot` em `wide.ts`.
 - v0.98 (E27): caminho clicável na primeira linha do meio; menu lateral troca de módulo como a barra.
 - v0.97 (E35.2): coluna "Sempre à vista" a partir de 1280 px: atalhos dos módulos em grade de 3 (padrão Finanças, Diário, Agenda, Listas, Estudos, Jornada; somem com a coluna, não vão para o Início) e com os cartões do Início (padrão: compromissos, tarefas, diário e contas), Editar para subir, descer, tirar e adicionar; cartões da coluna saem do Início e voltam quando ela some.
 - v0.96 (E35.1, C15, C16): menu em três partes (topo fixo, lista, pé com conta e Configurações), ícones do menu no estilo escolhido, rolagem discreta, meio de 820 px, barra da Jornada dentro do meio em uma linha.

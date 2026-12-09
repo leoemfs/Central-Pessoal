@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from './store';
-import { moveSide, sideCandidates } from './cardLayout';
+import { moveSide, placeSide, sideCandidates } from './cardLayout';
+import { DragGrip, useDrop } from './cardDrag';
 import { FAVORITABLE, favoriteItems } from './moduleBar';
 import { isHidden } from './setup';
 import { useHomeCards } from './modules/Dashboard';
@@ -28,6 +29,33 @@ function SideColumn() {
   const shortcuts = favoriteItems(data.settings.sideShortcuts).filter((it) => !isHidden(data, it.to));
   const moreShortcuts = FAVORITABLE.filter((f) => !data.settings.sideShortcuts.includes(f.id) && !isHidden(data, f.to));
   const saveShortcuts = (sideShortcuts: string[]) => update((d) => ({ ...d, settings: { ...d.settings, sideShortcuts } }));
+  // E74: « » recolhe a coluna numa faixa fina só com os atalhos; os cartões dela voltam ao Início.
+  const collapse = (sideCollapsed: boolean) => update((d) => ({ ...d, settings: { ...d.settings, sideCollapsed } }));
+  // E73: arrastar com o mouse. Vindo do Início, o cartão entra na coluna (e sai do Início); daqui, muda de lugar.
+  const candidates = new Set(sideCandidates(cards).map((c) => c.id));
+  const drop = useDrop(
+    (d) => !editing && (d.from === 'coluna' || candidates.has(d.id)),
+    (d, target) => save(placeSide(ids, d.id, target === 'fim' ? null : target)),
+  );
+
+  if (data.settings.sideCollapsed)
+    return (
+      <aside className="quick mini" aria-label="Sempre à vista (recolhida)">
+        <button type="button" className="rail-toggle" onClick={() => collapse(false)} aria-label="Abrir a coluna Sempre à vista" title="Abrir a coluna">
+          <Icon name="dleft" size={18} />
+        </button>
+        <nav className="quick-rail" aria-label="Atalhos">
+          {shortcuts.map((it) => (
+            <a key={it.id} className="quick-rail-sc" href={`#/${it.to}`} title={it.label} aria-label={it.label}>
+              <span className="mg-icon" data-mod={it.id}>
+                <Icon name={it.icon} size={20} />
+              </span>
+            </a>
+          ))}
+        </nav>
+        {extra}
+      </aside>
+    );
 
   return (
     <aside className={`quick${editing ? ' editing' : ''}`} aria-label="Sempre à vista">
@@ -39,6 +67,9 @@ function SideColumn() {
               <Icon name="edit" size={14} /> Editar
             </>
           )}
+        </button>
+        <button type="button" className="rail-toggle" onClick={() => collapse(true)} aria-label="Recolher a coluna Sempre à vista" title="Recolher a coluna">
+          <Icon name="dright" size={18} />
         </button>
       </div>
       <div className="quick-list">
@@ -74,7 +105,12 @@ function SideColumn() {
           </div>
         )}
         {shown.map((c, i) => (
-          <div key={c.id} className="quick-item">
+          <div
+            key={c.id}
+            className={`quick-item${editing ? '' : ' drag'}${drop.dragging?.lifted && drop.dragging.id === c.id ? ' dragging' : ''}${drop.over === c.id ? ' drop-before' : ''}`}
+            {...drop.props(c.id)}
+          >
+            {!editing && <DragGrip id={c.id} from="coluna" label={c.label} />}
             {editing && (
               <div className="quick-ctl">
                 <strong>{c.label}</strong>
@@ -94,7 +130,12 @@ function SideColumn() {
             </div>
           </div>
         ))}
-        {shown.length === 0 && !editing && <p className="muted small quick-empty">Nenhum cartão aqui. Toque em Editar para escolher.</p>}
+        {drop.ok && (
+          <div className={`drop-zone${drop.over === 'fim' ? ' over' : ''}`} {...drop.props('fim')}>
+            {drop.dragging?.from === 'inicio' ? 'Solte aqui · sai do Início' : 'Solte aqui · vai para o fim'}
+          </div>
+        )}
+        {shown.length === 0 && !editing && <p className="muted small quick-empty">Nenhum cartão aqui. Arraste um cartão do Início para cá ou toque em Editar.</p>}
         {editing && available.length > 0 && (
           <div className="quick-add">
             <span className="muted small">Adicionar (sai do Início enquanto estiver aqui)</span>

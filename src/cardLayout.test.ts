@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { arrange, hideCard, moveCard, normalizeLayouts, showCard, type CardInfo } from './cardLayout.ts';
 import { DEFAULT_SIDE_CARDS, moveSide, normalizeSideCards, sideCandidates } from './cardLayout.ts';
+import { placeCard, placeSide } from './cardLayout.ts';
+import { normalize } from './data.ts';
 
 const CARDS: CardInfo[] = [
   { id: 'humor', label: 'Humor', lock: 'top' },
@@ -56,4 +58,30 @@ test('coluna do computador: padrão, backup e ordem', () => {
   assert.deepEqual(moveSide(['a', 'b', 'c'], 'b', -1), ['b', 'a', 'c']);
   assert.deepEqual(moveSide(['a', 'b', 'c'], 'c', 1), ['a', 'b', 'c']);
   assert.deepEqual(sideCandidates([{ id: 'humor', label: 'Humor', lock: 'top' }, { id: 'diario', label: 'Diário' }]).map((c) => c.id), ['diario']);
+});
+
+test('E73: arrastar no Início põe o cartão antes do outro; o do topo não sai do lugar', () => {
+  assert.deepEqual(ids(arrange(CARDS, placeCard(CARDS, undefined, 'listas', 'dia')).shown), ['humor', 'listas', 'dia', 'orc', 'aviso']);
+  // Soltar em cima do fixo no topo: logo depois dele.
+  assert.deepEqual(ids(arrange(CARDS, placeCard(CARDS, undefined, 'aviso', 'humor')).shown), ['humor', 'aviso', 'dia', 'orc', 'listas']);
+  // Sem alvo: vai para o fim. O fixo no topo não se arrasta.
+  assert.deepEqual(ids(arrange(CARDS, placeCard(CARDS, undefined, 'dia', null)).shown), ['humor', 'orc', 'listas', 'aviso', 'dia']);
+  assert.deepEqual(placeCard(CARDS, undefined, 'humor', null).order, ['dia', 'orc', 'listas', 'aviso']);
+  // Oculto que é solto volta a aparecer.
+  assert.ok(!placeCard(CARDS, hideCard(CARDS, undefined, 'orc'), 'orc', null).hidden.includes('orc'));
+});
+
+test('E73: arrastar na coluna reordena e põe cartão novo no lugar certo', () => {
+  assert.deepEqual(placeSide(['x', 'y', 'z'], 'z', 'x'), ['z', 'x', 'y']);
+  assert.deepEqual(placeSide(['x', 'y'], 'n', 'y'), ['x', 'n', 'y']);
+  assert.deepEqual(placeSide(['x', 'y'], 'n', null), ['x', 'y', 'n']);
+  assert.deepEqual(placeSide(['x', 'y'], 'x', 'x'), ['x', 'y']);
+});
+
+test('E74: menu e coluna abertos por padrão; escolha guardada', () => {
+  const d = normalize({});
+  assert.equal(d.settings.menuCollapsed, false);
+  assert.equal(d.settings.sideCollapsed, false);
+  const s = normalize({ settings: { menuCollapsed: true, sideCollapsed: true } }).settings;
+  assert.equal(s.menuCollapsed && s.sideCollapsed, true);
 });

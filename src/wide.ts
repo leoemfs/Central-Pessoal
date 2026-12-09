@@ -31,3 +31,25 @@ export function useDesktop(): boolean {
     () => false,
   );
 }
+
+/**
+ * E72: no computador, o sino e o ⋮ do Início ficam na linha do "Bom dia" (sem a faixa vazia de cima).
+ * O Início marca o lugar (`setHeadSlot`) e a moldura do app desenha os botões lá dentro.
+ */
+let headSlot: HTMLElement | null = null;
+const slotListeners = new Set<() => void>();
+export function setHeadSlot(el: HTMLElement | null) {
+  if (headSlot === el) return;
+  headSlot = el;
+  slotListeners.forEach((l) => l());
+}
+export function useHeadSlot(): HTMLElement | null {
+  return useSyncExternalStore(
+    (cb) => {
+      slotListeners.add(cb);
+      return () => slotListeners.delete(cb);
+    },
+    () => headSlot,
+    () => null,
+  );
+}

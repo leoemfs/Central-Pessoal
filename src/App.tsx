@@ -7,7 +7,8 @@ import { buildCrumbs } from './crumbs';
 import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
 import { NoticeBell } from './Notices';
-import { useDesktop } from './wide';
+import { createPortal } from 'react-dom';
+import { useDesktop, useHeadSlot } from './wide';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
 import { Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
@@ -187,6 +188,7 @@ function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => 
       <a
         href={`#/${it.to}`}
         data-nav="switch"
+        title={it.label}
         className={it.section === current ? 'active' : ''}
         aria-current={it.section === current ? 'page' : undefined}
         onClick={(e) => {
@@ -506,8 +508,21 @@ export function App() {
     else if (section.fab) goReplace(section.fab);
   }
 
+  // E72: no Início do computador, sino e ⋮ vão para a linha do "Bom dia" (sem a faixa vazia de cima).
+  const headSlot = useHeadSlot();
+  const deskActions = (
+    <>
+      {wide && <NoticeBell />}
+      {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
+    </>
+  );
+  const inHero = wide && !!headSlot && section.path === 'inicio';
+  // E74: « » recolhe o menu numa faixa fina só com ícones (escolha guardada).
+  const menuMini = data.settings.menuCollapsed;
+  const toggleMenu = () => update((d) => ({ ...d, settings: { ...d.settings, menuCollapsed: !d.settings.menuCollapsed } }));
+
   return (
-    <div className={`shell${barHidden ? ' bars-hidden' : ''}`}>
+    <div className={`shell${barHidden ? ' bars-hidden' : ''}${menuMini ? ' menu-mini' : ''}${data.settings.sideCollapsed ? ' side-mini' : ''}${section.path === 'inicio' ? ' at-home' : ''}`}>
       <header className={`topbar${barHidden ? ' hidden' : ''}`}>
         {/* E25: sem menu ☰ (o menu inteiro fica na gaveta, puxando a barra). Fora do Início, a seta ‹ sobe um nível. */}
         {canGoBack() && section.path !== 'inicio' ? (
@@ -544,11 +559,16 @@ export function App() {
 
       <nav className="sidebar" aria-label="Seções">
         <div className="side-top">
-          <a className="brand" href="#/inicio">
-            <img src="./icon.svg" alt="" width={30} height={30} />
-            <span>CP Hub</span>
-          </a>
-          <button type="button" className="search sidebar-search" onClick={() => setSearch(true)}>
+          <div className="brand-row">
+            <a className="brand" href="#/inicio" title="CP Hub">
+              <img src="./icon.svg" alt="" width={30} height={30} />
+              <span>CP Hub</span>
+            </a>
+            <button type="button" className="rail-toggle" onClick={toggleMenu} aria-label={menuMini ? 'Abrir o menu' : 'Recolher o menu'} title={menuMini ? 'Abrir o menu' : 'Recolher o menu'}>
+              <Icon name={menuMini ? 'dright' : 'dleft'} size={18} />
+            </button>
+          </div>
+          <button type="button" className="search sidebar-search" onClick={() => setSearch(true)} title="Buscar em tudo (/)">
             <Icon name="search" size={18} /> <span>Buscar em tudo</span>
             <kbd aria-hidden="true">/</kbd>
           </button>
@@ -571,10 +591,10 @@ export function App() {
         )}
         <div className="desk-head desk-only">
           <Crumbs />
-          {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho. */}
-          {wide && <NoticeBell />}
-          {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
+          {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho (no Início, na do "Bom dia"). */}
+          {!inHero && deskActions}
         </div>
+        {inHero && createPortal(deskActions, headSlot)}
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <View key={section.path} route={route} />
         </ErrorBoundary>
