@@ -10,6 +10,7 @@
 - [ ] **Caminho com até dois níveis**: "Nível de cima / Tela". A tela informa o nome com `usePageTitle`, `usePagePath` ou, em Estudos, `Path` (com o `to` de cada nível).
 - [ ] **Nível de cima tocável** (E46): o nome cinza leva até ele. É automático na barra de cima quando a tela informa o nível de cima (ferramenta do módulo, tela de dentro, Configurações, `Path` com `to`). Tela nova de dentro: confira que tocar no nome cinza leva ao lugar certo.
 - [ ] **⋮ no canto direito só se houver ações extras** (`usePageMenu` em `src/PageMenu.tsx`): Personalizar cartões primeiro, ações da tela, **busca sempre por último**. Nada de lupa ou lápis soltos no topo. Ação que ocupa espaço e não é essencial vai para o ⋮.
+- [ ] **Sino dos avisos** (E70, 09/12) aparece sozinho em todas as telas, à esquerda do ⋮ (`NoticeBell` em `App.tsx`); não precisa fazer nada na tela nova.
 
 ### Mês e calendário
 - [ ] Toda tela com mês usa **`MonthNav`** (`src/ui.tsx`) **com `pick`**: tocar no nome do mês abre **"Escolher mês"** (ano, 12 meses, "Hoje"; `badge` para um número por mês quando fizer sentido) (E44).

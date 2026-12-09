@@ -536,8 +536,8 @@ export function App() {
             (section.title ?? section.label)
           )}
         </h1>
-        {/* E69: sino dos avisos, só no Início, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
-        {section.path === 'inicio' && !wide && <NoticeBell />}
+        {/* E69 + E70: sino dos avisos em todas as telas, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
+        {!wide && <NoticeBell />}
         {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ quando há ações. */}
         {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />}
       </header>
@@ -572,7 +572,7 @@ export function App() {
         <div className="desk-head desk-only">
           <Crumbs />
           {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho. */}
-          {section.path === 'inicio' && wide && <NoticeBell />}
+          {wide && <NoticeBell />}
           {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
         </div>
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
