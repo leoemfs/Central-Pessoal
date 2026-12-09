@@ -16193,7 +16193,7 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   font-size: 0.75rem;
   color: var(--accent-text);
 }
-.jn-wins {
+.mj-wins {
   position: fixed;
   inset: 0;
   z-index: 115;
@@ -16206,17 +16206,17 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   user-select: none;
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
 }
-.jn-wins.anim,
-.jn-wins.anim .jn-strip {
+.mj-wins.anim,
+.mj-wins.anim .mj-strip {
   transition: opacity 0.22s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.jn-wins-title {
+.mj-wins-title {
   margin: 24px 20px 0;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--muted);
 }
-.jn-strip {
+.mj-strip {
   --jn-w: 58vw;
   flex: 1;
   display: flex;
@@ -16228,16 +16228,16 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   scrollbar-width: none;
   touch-action: pan-x;
 }
-.jn-strip::-webkit-scrollbar {
+.mj-strip::-webkit-scrollbar {
   display: none;
 }
-.jn-card {
+.mj-card {
   flex: none;
   width: var(--jn-w);
   scroll-snap-align: center;
   cursor: pointer;
 }
-.jn-card-head {
+.mj-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -16246,17 +16246,17 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   white-space: nowrap;
   overflow: hidden;
 }
-.jn-card-head .tile-icon {
+.mj-card-head .tile-icon {
   width: 26px;
   height: 26px;
   border-radius: 8px;
   flex: none;
 }
-.jn-card-name {
+.mj-card-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.jn-mini {
+.mj-mini {
   position: relative;
   width: var(--jn-w);
   height: calc(58dvh);
@@ -16266,10 +16266,10 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   border: 1px solid var(--border-strong);
   background: var(--bg);
 }
-.jn-card.now .jn-mini {
+.mj-card.now .mj-mini {
   border-color: var(--accent);
 }
-.jn-shot.main {
+.mj-shot.main {
   position: absolute;
   left: 0;
   top: 0;
@@ -16280,7 +16280,17 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   transform-origin: 0 0;
   pointer-events: none;
 }
-.jn-empty {
+/* Na miniatura não há barra de cima: o bloco preso do topo (abas, mês, fichas) fica no lugar normal. */
+.mj-shot .sticky-head {
+  position: relative;
+  top: 0;
+  transform: none;
+  box-shadow: none;
+}
+.mj-shot .sticky-head::before {
+  display: none;
+}
+.mj-empty {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -16290,12 +16300,12 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   color: var(--muted);
   font-size: 0.85rem;
 }
-.jn-empty .tile-icon {
+.mj-empty .tile-icon {
   width: 60px;
   height: 60px;
   border-radius: 18px;
 }
-.jn-wins-tip {
+.mj-wins-tip {
   margin: 0;
   padding: 0 20px 40px;
   text-align: center;
@@ -16303,13 +16313,13 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   color: var(--muted);
   line-height: 1.6;
 }
-.jn-wins-tip b {
+.mj-wins-tip b {
   color: var(--text);
   font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
-  .jn-wins.anim,
-  .jn-wins.anim .jn-strip {
+  .mj-wins.anim,
+  .mj-wins.anim .mj-strip {
     transition: none;
   }
 }
@@ -17237,7 +17247,7 @@ body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-body:not(.no-glass) .jn-wins {
+body:not(.no-glass) .mj-wins {
   background: rgb(0 0 0 / 0.5);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);

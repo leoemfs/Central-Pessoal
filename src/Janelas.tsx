@@ -28,7 +28,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   const cur = moduleOfRoute(current);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = strip.current?.querySelector<HTMLElement>('.jn-card.now');
+    const el = strip.current?.querySelector<HTMLElement>('.mj-card.now');
     el?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, []);
 
@@ -94,10 +94,10 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   const style = { opacity: open ? Math.max(0.35, 1 - down / 500) : p };
   const cards = { transform: open ? `translateY(${down * 0.8}px) scale(${Math.max(0.8, 1 - down / 1200)})` : `translateY(${(1 - p) * 60}px) scale(${0.9 + 0.1 * p})` };
   return (
-    <div className={`jn-wins${open && down === 0 ? ' anim' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0), setLift((l) => (l?.out ? l : null)))}>
+    <div className={`mj-wins${open && down === 0 ? ' anim' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0), setLift((l) => (l?.out ? l : null)))}>
       {open && <BackCloser onClose={onMenu} />}
-      <h2 className="jn-wins-title">{list.length > 1 ? `Recentes · ${list.length} módulos` : 'Recentes'}</h2>
-      <div className="jn-strip" ref={strip} style={cards}>
+      <h2 className="mj-wins-title">{list.length > 1 ? `Recentes · ${list.length} módulos` : 'Recentes'}</h2>
+      <div className="mj-strip" ref={strip} style={cards}>
         {list.map(({ key, route }) => {
           const mod = sectionOf(key);
           const screen = sectionOf(pathOf(route));
@@ -105,21 +105,21 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
           const up = lift?.key === key ? lift : null;
           const cardStyle = up ? { transform: `translateY(${up.dy}px)`, opacity: Math.max(0, 1 + up.dy / 500), transition: up.out ? 'transform 0.22s ease-in, opacity 0.22s' : 'none' } : undefined;
           return (
-            <div key={key} className={`jn-card${key === cur ? ' now' : ''}`} data-route={route} data-key={key} style={cardStyle}>
-              <div className="jn-card-head">
+            <div key={key} className={`mj-card${key === cur ? ' now' : ''}`} data-route={route} data-key={key} style={cardStyle}>
+              <div className="mj-card-head">
                 <span className="tile-icon ic-sz" data-mod={key}>
                   <Icon name={(mod?.icon ?? 'home') as IconName} size={15} />
                 </span>
-                <span className="jn-card-name">
+                <span className="mj-card-name">
                   {mod?.label ?? key}
                   {screen && screen.path !== key && <span className="muted"> / {screen.label}</span>}
                 </span>
               </div>
-              <div className="jn-mini" aria-hidden="true">
+              <div className="mj-mini" aria-hidden="true">
                 {shot ? (
-                  <div className="jn-shot main" inert dangerouslySetInnerHTML={{ __html: shot }} />
+                  <div className="mj-shot main" inert dangerouslySetInnerHTML={{ __html: shot }} />
                 ) : (
-                  <div className="jn-empty">
+                  <div className="mj-empty">
                     <span className="tile-icon ic-sz" data-mod={key}>
                       <Icon name={(mod?.icon ?? 'home') as IconName} size={30} />
                     </span>
@@ -131,7 +131,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
           );
         })}
       </div>
-      <p className="jn-wins-tip">
+      <p className="mj-wins-tip">
         <b>Suba</b>: fecha o cartão · <b>abaixe devagar</b>: Menu · <b>forte</b>: fecha tudo
       </p>
     </div>
