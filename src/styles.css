@@ -16280,6 +16280,25 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   transform-origin: 0 0;
   pointer-events: none;
 }
+/* E75: o cartão tocado cresce do lugar onde está até encher a tela; o resto some. */
+.mj-zoom {
+  position: fixed;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.3s, border-color 0.3s;
+}
+.mj-zoom .mj-shot.main {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mj-wins.zooming .mj-strip,
+.mj-wins.zooming .mj-wins-title,
+.mj-wins.zooming .mj-wins-tip {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
 /* Na miniatura não há barra de cima: o bloco preso do topo (abas, mês, fichas) fica no lugar normal. */
 .mj-shot .sticky-head {
   position: relative;
