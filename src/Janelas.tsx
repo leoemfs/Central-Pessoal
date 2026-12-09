@@ -148,9 +148,9 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
         <div
           className="mj-zoom"
           aria-hidden="true"
-          style={zoom.go ? { left: 0, top: 0, width: '100vw', height: '100dvh', borderRadius: 0, borderColor: 'transparent' } : { left: zoom.r.left, top: zoom.r.top, width: zoom.r.width, height: zoom.r.height }}
+          style={zoomStyle(zoom)}
         >
-          <div className="mj-shot main" inert style={{ transform: zoom.go ? `translateY(${zoom.gap}px)` : `scale(${zoom.r.width / window.innerWidth})` }} dangerouslySetInnerHTML={{ __html: screenShot(zoom.key) ?? '' }} />
+          <div className="mj-shot main" inert style={{ transform: zoom.go ? `translateY(${zoom.gap}px)` : 'none' }} dangerouslySetInnerHTML={{ __html: screenShot(zoom.key) ?? '' }} />
         </div>
       )}
       <p className="mj-wins-tip">
@@ -158,6 +158,17 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
       </p>
     </div>
   );
+}
+
+/**
+ * E75: o cartão cresce como uma foto esticando (só transform e recorte, sem redesenhar a página a cada passo).
+ * A camada já tem o tamanho da tela; começa encolhida em cima da miniatura e recortada na altura dela.
+ */
+function zoomStyle({ r, go }: { r: DOMRect; go: boolean }): React.CSSProperties {
+  if (go) return { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  const k = r.width / window.innerWidth;
+  const cut = Math.max(0, window.innerHeight - r.height / k);
+  return { transform: `translate(${r.left}px, ${r.top}px) scale(${k})`, clipPath: `inset(0px 0px ${cut}px 0px round ${22 / k}px)` };
 }
 
 function BackCloser({ onClose }: { onClose: () => void }) {
