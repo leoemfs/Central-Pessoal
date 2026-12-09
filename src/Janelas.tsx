@@ -16,6 +16,7 @@ const FLING = 0.8; // px por ms para baixo = "abaixar forte"
 const BACK_TO_MENU = 70; // px para baixo, devagar
 const LIFT_OUT = 140; // px para cima: o cartão sai
 const LIFT_FLING = -0.7; // px por ms para cima: jogada que tira o cartão
+const ZOOM_MS = 300; // E75: tempo do cartão crescendo até encher a tela
 
 const sectionOf = (path: string) => SECTIONS.find((s) => s.path === path);
 
@@ -25,6 +26,8 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   const [list, setList] = useState(recentScreens);
   // Cartão sendo empurrado para cima: qual e quanto (negativo); `out` = saindo (animação).
   const [lift, setLift] = useState<{ key: string; dy: number; out?: boolean } | null>(null);
+  // E75: cartão tocado cresce do lugar onde está até encher a tela; depois a tela de verdade entra.
+  const [zoom, setZoom] = useState<{ key: string; r: DOMRect; gap: number; go: boolean } | null>(null);
   const cur = moduleOfRoute(current);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,7 +38,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   // Abaixar: acompanha o dedo; ao soltar, decide pela força (velocidade) e pela distância.
   const g = useRef<{ x: number; y: number; py: number; pt: number; v: number; axis: 'x' | 'y' | 'up' | null; card: string | null } | null>(null);
   const onDown = (e: React.PointerEvent) => {
-    if (!open || lift?.out) return;
+    if (!open || lift?.out || zoom) return;
     const card = (e.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key ?? null;
     g.current = { x: e.clientX, y: e.clientY, py: e.clientY, pt: performance.now(), v: 0, axis: null, card };
   };
@@ -48,6 +51,16 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
       setLift(null);
       if (!rest.length) onMenu();
     }, 220);
+  };
+  const pick = (card: HTMLElement) => {
+    const route = card.dataset.route!;
+    const mini = card.querySelector<HTMLElement>('.mj-mini');
+    if (!mini || !card.querySelector('.mj-shot') || matchMedia('(prefers-reduced-motion: reduce)').matches) return onPick(route);
+    const main = document.querySelector('main.main');
+    const gap = Math.max(0, main ? main.getBoundingClientRect().top + window.scrollY : 0);
+    setZoom({ key: card.dataset.key!, r: mini.getBoundingClientRect(), gap, go: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => setZoom((z) => z && { ...z, go: true })));
+    window.setTimeout(() => onPick(route), ZOOM_MS);
   };
   const onMove = (e: React.PointerEvent) => {
     const s = g.current;
@@ -75,7 +88,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
     if (!s.axis) {
       // Toque: num cartão abre a tela; fora dos cartões fecha tudo.
       const card = (e.target as Element).closest<HTMLElement>('[data-route]');
-      if (card) onPick(card.dataset.route!);
+      if (card) pick(card);
       else onCloseAll();
       return;
     }
@@ -94,7 +107,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   const style = { opacity: open ? Math.max(0.35, 1 - down / 500) : p };
   const cards = { transform: open ? `translateY(${down * 0.8}px) scale(${Math.max(0.8, 1 - down / 1200)})` : `translateY(${(1 - p) * 60}px) scale(${0.9 + 0.1 * p})` };
   return (
-    <div className={`mj-wins${open && down === 0 ? ' anim' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0), setLift((l) => (l?.out ? l : null)))}>
+    <div className={`mj-wins${open && down === 0 ? ' anim' : ''}${zoom ? ' zooming' : ''}`} style={style} role="dialog" aria-modal="true" aria-label="Telas recentes" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => ((g.current = null), setDown(0), setLift((l) => (l?.out ? l : null)))}>
       {open && <BackCloser onClose={onMenu} />}
       <h2 className="mj-wins-title">{list.length > 1 ? `Recentes · ${list.length} módulos` : 'Recentes'}</h2>
       <div className="mj-strip" ref={strip} style={cards}>
@@ -131,6 +144,15 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
           );
         })}
       </div>
+      {zoom && (
+        <div
+          className="mj-zoom"
+          aria-hidden="true"
+          style={zoom.go ? { left: 0, top: 0, width: '100vw', height: '100dvh', borderRadius: 0, borderColor: 'transparent' } : { left: zoom.r.left, top: zoom.r.top, width: zoom.r.width, height: zoom.r.height }}
+        >
+          <div className="mj-shot main" inert style={{ transform: zoom.go ? `translateY(${zoom.gap}px)` : `scale(${zoom.r.width / window.innerWidth})` }} dangerouslySetInnerHTML={{ __html: screenShot(zoom.key) ?? '' }} />
+        </div>
+      )}
       <p className="mj-wins-tip">
         <b>Suba</b>: fecha o cartão · <b>abaixe devagar</b>: Menu · <b>forte</b>: fecha tudo
       </p>
