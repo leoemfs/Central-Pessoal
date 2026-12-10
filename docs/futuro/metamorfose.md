@@ -1,6 +1,6 @@
 # Metamorfose (N13): evento anual de transformação pessoal
 
-> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Próximo: **1b entrevista**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
+> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Pacote **1b feito na v0.205.0** (entrevista e diagnóstico). Próximo: **2 proposta e compromisso**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
 
 ## Conceito
 "Não se trata de começar de novo. Trata-se de decidir o que você deseja se tornar e construir, aos poucos, o caminho até lá."
@@ -93,7 +93,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 |---|---|---|
 | Prévia | convite, entrevista, proposta, compromisso (simples ou navegável, a escolher) | P |
 | 1a | ~~Base: dados, abertura automática, convite (sino e Início), chave, casa do evento e histórico~~ (**v0.204.0**). Código: `src/metamorfose.ts` (regras), `src/modules/Metamorfose.tsx` (cartão e tela `#/eventos`) | M/G |
-| 1b | Entrevista e diagnóstico ("o que a Central já sabe", perguntas só do que falta, retrospectiva e organização) | M |
+| 1b | ~~Entrevista e diagnóstico ("o que a Central já sabe", perguntas só do que falta, retrospectiva e organização)~~ (**v0.205.0**). Código: `src/metaEntrevista.ts` (regras), `src/modules/MetaEntrevista.tsx` (telas). Perguntas que os dados já respondem saem: tempo livre (entrevista do Você feita), o que mudar (áreas do Você), estilo ("metas pequenas" no Conte sobre você). Pendências = tarefas atrasadas ou sem prazo há mais de 60 dias | M |
 | 2 | Proposta (regra de carga, base sono/água/rotina), Manter · Pausar · Integrar, N10.2 objetivos grandes, compromisso | G |
 | 3 | Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses | M |
 | 4 | Pet borboleta (pixel art moderna) | M |

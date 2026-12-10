@@ -1,8 +1,9 @@
 /**
  * N13 (pacote 1a): Metamorfose, evento especial anual.
  * Cartão do convite no Início e a casa do evento (situação + histórico). Atalho "Eventos" na gaveta.
- * A entrevista, a proposta e o compromisso chegam nos próximos pacotes.
+ * Pacote 1b: a entrevista (`MetaEntrevista.tsx`). A proposta e o compromisso chegam nos próximos pacotes.
  */
+import { useState } from 'react';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import { Icon, notify, PageHeader } from '../ui';
@@ -10,6 +11,8 @@ import { formatDMY, todayISO } from '../utils';
 import {
   currentEdition, declineEdition, history, inviteFor, inviteWindow, INTENSITIES, offSeasonYear, postponeInvite, SNOOZE_DAYS, startEdition, STATUS_LABEL,
 } from '../metamorfose';
+import { interviewDone, progress, resumeAt } from '../metaEntrevista';
+import { Diagnosis, MetaInterview } from './MetaEntrevista';
 import cena from '../assets/metamorfose-convite.png';
 
 const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
@@ -50,6 +53,7 @@ export function Eventos() {
   const cur = currentEdition(data);
   const past = history(data).filter((m) => m.id !== cur?.id);
   const year = win?.year ?? offSeasonYear(today);
+  const [iv, setIv] = useState<number | null>(null);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
 
   usePageMenu([
@@ -73,7 +77,20 @@ export function Eventos() {
           <p className="muted small">Começou em {cur.startedAt ? formatDMY(cur.startedAt) : '—'} · intensidade {INTENSITIES.find((i) => i.id === cur.intensity)?.label}</p>
           <ol className="meta-steps small">
             <li className="on">Convite aceito</li>
-            <li>Conhecer você: o que a Central já sabe e perguntas só do que falta <span className="muted">(chega na próxima atualização)</span></li>
+            <li className={interviewDone(cur) ? 'on' : undefined}>
+              Conhecer você: o que a Central já sabe e perguntas só do que falta
+              {!interviewDone(cur) && (() => {
+                const p = progress(data, cur);
+                const started = Object.keys(cur.answers).length > 0;
+                return (
+                  <div className="btn-row">
+                    <button type="button" className="btn primary small" onClick={() => setIv(resumeAt(data, cur))}>
+                      {started ? `Continuar (${p.done} de ${p.total})` : 'Começar a entrevista'}
+                    </button>
+                  </div>
+                );
+              })()}
+            </li>
             <li>Proposta sem sobrecarga: sono, água e rotina na base</li>
             <li>Compromisso e revisões: semanal, 3, 6 e 12 meses</li>
           </ol>
@@ -87,6 +104,14 @@ export function Eventos() {
           </p>
         </section>
       )}
+
+      {cur && interviewDone(cur) && (
+        <section className="card meta-diag">
+          <Diagnosis ed={cur} />
+          <button type="button" className="btn small" onClick={() => setIv(0)}>Rever a entrevista</button>
+        </section>
+      )}
+      {cur && iv !== null && <MetaInterview ed={cur} start={iv} onClose={() => setIv(null)} />}
 
       <h3 className="set-block">Histórico</h3>
       {past.length === 0 ? (
