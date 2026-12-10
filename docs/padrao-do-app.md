@@ -29,7 +29,7 @@
 - [ ] **Sem frase de descrição entre o topo e o conteúdo**: a explicação vai para o guia "Como usar" e só aparece na tela quando ela está vazia.
 - [ ] **Semana** (ex.: Revisão): linha "‹ 30 nov – 6 dez ›" igual à do mês, no mesmo lugar (tocar escolhe a semana, deslizar troca).
 - [ ] Resumo que também filtra (ex.: contadores por etapa de Vagas) pode ficar como está.
-- [ ] Muitas opções: **uma linha só com rolagem para o lado** (`src/hscroll.ts`, já com roda e arrastar do mouse no computador); filtro de liga/desliga fica fora da fileira, como botão fixo. **Exceção:** fichas personalizadas que mostram o que a pessoa já respondeu (Conte sobre você) ficam todas à mostra, quebrando linha (`.chips.wrap`).
+- [ ] Muitas opções: **uma linha só com rolagem para o lado** (`src/hscroll.ts`, já com roda e arrastar do mouse no computador); filtro de liga/desliga fica fora da fileira, como botão fixo. **Regra revista (E76, 10/12):** a linha só vale para **fichas de filtro** (filtram uma lista). **Fichas de escolha** (a pessoa marca uma ou várias e pode **criar as suas**, como respostas e categorias) ficam **todas à mostra, quebrando linha** (`.chips.wrap`), como em Conte sobre você e na entrevista da Metamorfose. Aplicação no app ainda a conferir (E76).
 
 ### Texto
 - [ ] Campo curto (título, valor): campo simples. Texto longo: caixa de texto simples (Notas, Diário). O **editor completo** (`estudos/Editor.tsx`) fica só no notebook, por enquanto.
