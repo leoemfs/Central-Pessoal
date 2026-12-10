@@ -40,6 +40,17 @@
 - [ ] **Ícones seguem o tema** (Clássico ou Flat, Colorido ou Monocromático): ícone de módulo com `data-mod="<módulo>"`; item que veio de outro módulo usa a cor desse módulo (ex.: Próximos).
 - [ ] Lista de opções no formato das Configurações (`set-group`/`set-row`) quando for uma lista de itens para abrir.
 - [ ] Funciona no **celular** (Pixel 7) e no **computador** (faixa do meio; ⋮ na linha do caminho).
+- **Efeito guardado: brilho de destaque** (10/12, Leonardo gostou na prévia da Metamorfose; guardado para usar no futuro). Um degradê redondo que acende do alto para o preto, **na cor de destaque da pessoa**. Serve para telas especiais (eventos, abertura, conquistas), não para telas comuns. Prévia: https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab (tela "Abertura do evento"). CSS pronto:
+  ```css
+  .brilho-destaque {
+    background:
+      radial-gradient(120% 70% at 50% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      color-mix(in srgb, var(--accent) 3%, #000);
+  }
+  /* Cartão com o mesmo brilho: borda fina na cor de destaque */
+  .brilho-destaque.cartao { border: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent); border-radius: 22px; }
+  ```
+  No tema claro, trocar `#000` por `var(--bg)` e baixar o brilho para ~14%.
 
 ### Ajuda
 - [ ] Módulo novo: **guia "Como usar <módulo>"** (E43, `docs/futuro/como-usar-o-app.md`): passos em `src/modules/<módulo>/Guia.tsx`, cartão da 1ª vez com arquivar, "Como usar <módulo>" no ⋮ e a linha em `GUIDES`.
