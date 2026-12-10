@@ -3,6 +3,16 @@
 > Combinado com o Leonardo em 05/12/2026: **qualquer tela ou módulo novo segue esta lista**, sem precisar pedir de novo.
 > Quando uma regra mudar, atualize aqui **e** no `CLAUDE.md` (seção "Regra de navegação").
 
+## Planejamento de módulo ou evento novo (10/12, Leonardo)
+Antes de construir um **módulo novo ou um evento** (como a Metamorfose), o documento dele em `docs/futuro/` precisa ter uma seção **"Ligações"** respondendo, uma linha por ponto (se não tiver, escrever "não tem" e o porquê):
+1. **Jornada:** que ações dele dão XP, ouro ou atributo; se gera missões; se tem algo exclusivo (pet, item, chefe). Precisa funcionar com a Jornada desligada.
+2. **Widgets:** o que dá para ver de relance no Início.
+3. **Avisos e notificações:** o que pede ação e vai para o sino (e, no futuro, para a notificação do celular).
+4. **Barra e subabas:** os 3 espaços da barra (ferramenta · casa · ferramenta), as abas e as fichas (seguindo as regras de abas × fichas abaixo).
+5. **Outros módulos:** o que ele usa e o que entrega (atualizar o **Mapa dos módulos** na Central), sem duplicar dados.
+6. **Design:** prévia (simples ou navegável) com o visual do app antes de construir.
+Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o visual do app igual em todo lugar.
+
 ## Lista de conferência (antes de abrir o PR de uma tela ou módulo novo)
 
 ### Barra de cima

@@ -68,6 +68,14 @@
 ## Prévia
 Simples (imagens paradas, 10/12): https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab. 7 telas: convite no Início, abertura com as 4 fases, Conhecer você, Proposta, Compromisso, Durante o ano e Configurações.
 
+## Ligações (regra de 10/12)
+- **Jornada:** pet borboleta, chefe e missões do evento; XP como hoje; item raro do ano. Só com a Jornada ligada.
+- **Widgets:** cartão do convite (dezembro) e, durante o ano, cartão com a fase do pet e a próxima parada.
+- **Avisos e notificações:** convite; revisão da semana; lembrete do compromisso (3 meses); revisão de 6 meses; encerramento.
+- **Barra e subabas:** Histórico · **Metamorfose** · Compromisso (prévia, tela "Durante o ano"). Entrevista, proposta e compromisso em tela cheia, sem barra.
+- **Outros módulos:** ver "Afeta" (lê e cria pelos módulos de origem, sem duplicar).
+- **Design:** prévia simples aprovada em 10/12.
+
 ## Dados
 - Lista nova `metamorfoses` em `AppData` (padrão `[]` em `normalize()`); backup e sincronização funcionam sozinhos (itens com `id`).
 - Cada edição é um registro próprio, nunca sobrescrito: tipo (ano) e período (2027), situação (convidado, adiado, recusado, em andamento, ativa, encerrada), datas, intensidade, respostas da entrevista, **foto congelada dos números do ano**, intenções, ligações com objetivos/hábitos/ciclos, compromisso (texto, assinatura, revisões), registro das mudanças importantes, estado do pet e do chefe.
