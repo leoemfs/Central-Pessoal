@@ -59,6 +59,15 @@
 - **Missões** do evento, além das do dia e da semana (`jornada/missions.ts`): construção (criar um hábito), organização (resolver pendência), reflexão (Diário), evolução (concluir objetivo), manutenção (preservar uma conquista). **Algumas premiam fazer menos** (abandonar um compromisso desnecessário conclui a missão).
 - Ideia: **item raro do ano**, só conseguido no evento.
 
+## Chave "Eventos especiais" (pedido de 10/12)
+- Em **Configurações › Ajustes dos módulos**, logo abaixo do **Modo Jornada** (mesmo tipo de ajuste: liga ou desliga uma experiência do app). Ligada por padrão.
+- Embaixo dela, a lista de eventos (hoje só **Metamorfose · anual · abre em 1º de dezembro**), para ajustes de cada um no futuro.
+- **Desligada:** o convite não aparece no Início nem no sino; uma Metamorfose em andamento e o histórico continuam no menu, só para consulta.
+- Entra na busca de ajustes (`SETTING_ITEMS` em `src/settingsPages.ts`) com as palavras "eventos", "metamorfose", "convite". Campo novo em `settings` com padrão em `normalize()`.
+
+## Prévia
+Simples (imagens paradas, 10/12): https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab. 7 telas: convite no Início, abertura com as 4 fases, Conhecer você, Proposta, Compromisso, Durante o ano e Configurações.
+
 ## Dados
 - Lista nova `metamorfoses` em `AppData` (padrão `[]` em `normalize()`); backup e sincronização funcionam sozinhos (itens com `id`).
 - Cada edição é um registro próprio, nunca sobrescrito: tipo (ano) e período (2027), situação (convidado, adiado, recusado, em andamento, ativa, encerrada), datas, intensidade, respostas da entrevista, **foto congelada dos números do ano**, intenções, ligações com objetivos/hábitos/ciclos, compromisso (texto, assinatura, revisões), registro das mudanças importantes, estado do pet e do chefe.
