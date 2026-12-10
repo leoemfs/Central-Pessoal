@@ -16,6 +16,7 @@ export interface HomeCard extends CardInfo {
 export const HOME_CARDS: HomeCard[] = [
   { id: 'humor', label: 'Humor do dia', lock: 'top' },
   { id: 'rotina', label: 'Rotina de agora', lock: 'top' },
+  { id: 'metamorfose', label: 'Convite da Metamorfose' },
   { id: 'montagem', label: 'Monte o app do seu jeito' },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario' },
   { id: 'perfil', label: 'Complete seu perfil' },

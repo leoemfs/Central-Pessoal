@@ -18,6 +18,8 @@ function base(): AppData {
   const d = emptyData();
   return {
     ...d,
+    // N13: sem o convite da Metamorfose (dezembro), que tem teste próprio.
+    settings: { ...d.settings, specialEvents: false },
     expenses: [expense('a', '2026-12-05'), expense('b', today), expense('c', '2026-12-12'), expense('d', '2026-12-30')],
     tasks: [
       { id: 't1', title: 'Atrasada', notes: '', due: '2026-12-07', priority: 'media', tag: '', done: false, createdAt: '', doneAt: null },
@@ -97,4 +99,11 @@ test('feito paga a conta, conclui a tarefa e confirma a receita', () => {
   assert.equal(d.incomes[0].receivedAt, today);
   const keys = allNotices(d, today, now).map((n) => n.ref);
   assert.ok(!keys.includes('a') && !keys.includes('t2') && !keys.includes('i1'));
+});
+
+test('N13: convite da Metamorfose no sino em dezembro, abre Eventos', () => {
+  const list = allNotices(emptyData(), today, now);
+  const n = list.find((x) => x.kind === 'metamorfose');
+  assert.equal(n?.title, 'Pronto para a sua Metamorfose 2027?');
+  assert.equal(n?.edit.to, 'eventos');
 });

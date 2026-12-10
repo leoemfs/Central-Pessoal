@@ -71,6 +71,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões' },
   { page: 'modulos', key: 'som', label: 'Som das práticas', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
   { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
+  { page: 'modulos', key: 'eventos', label: 'Eventos especiais', words: 'eventos metamorfose convite ano' },
   { page: 'inicio', key: 'ritmo', label: 'Convite do Diário (ritmo)', words: 'diário convite escrever' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar' },
   { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },

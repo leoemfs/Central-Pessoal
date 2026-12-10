@@ -36,6 +36,7 @@ import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
 import { AgendaWidget, ModesSheet, ShortcutsWidget } from '../AvisosWidgets';
 import { InicioGuideSheet } from './InicioGuia';
+import { MetaInviteCard } from './Metamorfose';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -152,6 +153,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     // M60: água e sono em dois toques (ligável em Personalizar cartões).
     { id: 'saude', label: 'Saúde (água e sono)', node: (
       <HealthHomeCard />
+    ) },
+    // N13: convite da Metamorfose (1º/12 a 31/01), some fora da época ou com Eventos especiais desligado.
+    { id: 'metamorfose', label: 'Convite da Metamorfose', node: (
+      <MetaInviteCard />
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />
