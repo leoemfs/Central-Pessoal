@@ -601,6 +601,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| N13 **Metamorfose: pixel art** (simples, 10/12): pet em 4 fases (ovo, lagarta, casulo, borboleta) e descansando, chefe "O Excesso", item raro "Asa de 2027", 4 selos das fases e a cena do convite 160×90, no padrão Hi-Bit (N2.19) | `docs/futuro/pixel-art-nova/metamorfose/folha.png` (script `metamorfose.py`) |
 | N13 **Metamorfose** (simples, 10/12): convite no Início, abertura com as 4 fases (ovo, lagarta, casulo, borboleta), Conhecer você, Proposta (Leve · Equilibrada · Intensa, carga, base sono · água · rotina, Manter · Pausar · Integrar), Compromisso, Durante o ano e a chave **Eventos especiais** em Configurações | https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab |
 | E72 + E73 + E74 **Início e laterais no computador** (simples, 09/12, aprovada): sino e ⋮ na linha do Bom dia, arrastar cartão para a coluna, menu e coluna recolhidos | `docs/previas/e72-e73-e74-pc.png` |
 | E71 **Listas extensas em grade** (navegável, 09/12): aba Corpo com Fichas de treino e Alongamentos em grade de 2 colunas, botões grade/lista por seção, tocar abre a ficha com Começar | https://claude.ai/artifact/84sRFQF1BfRGntteJmGkyU |
