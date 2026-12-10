@@ -1,0 +1,85 @@
+# Metamorfose (N13): evento anual de transformação pessoal
+
+> Situação: **ideia em especificação** (conversas de 10/12/2026). Nada construído. Tamanho **G**, em pacotes (projeto, como o Enxuto).
+
+## Conceito
+"Não se trata de começar de novo. Trata-se de decidir o que você deseja se tornar e construir, aos poucos, o caminho até lá."
+
+- **Evento especial**, esporádico, fora do comum do app (como um evento de jogo). Opcional, só com aceite.
+- Não é curso, desafio de produtividade nem competição: é um **compromisso da pessoa com ela mesma**.
+- Primeira edição: **planejamento anual**. Abre em dezembro (ex.: dez/2026 → Metamorfose 2027) e acompanha o ano todo.
+- **Nome:** Metamorfose. "Ciclos" foi descartado porque já existe em Estudos (ciclos de estudo); "Temporada" fica reservada para a Jornada (temporadas depois da campanha).
+
+## Princípios (valem para tudo)
+1. **Estrutura fixa, conteúdo de cada pessoa:** convite → entrevista → proposta → compromisso → acompanhamento → encerramento; o que entra em cada parte vem da entrevista e do histórico.
+2. **Sem IA:** a personalização é feita por **regras**, como no Você (`profile.ts`), sempre dizendo o porquê.
+3. **Não sobrecarregar (sustentabilidade):** a Metamorfose não aumenta a carga sozinha. Não cria hábito sem olhar a rotina atual, não transforma tudo em meta, não pune dia improdutivo, permite reduzir, pausar e abandonar. Continuidade antes de intensidade. Se já há muitos hábitos, a proposta **começa sugerindo pausar ou abandonar**.
+4. **Não duplicar:** a Metamorfose conduz e decide; cada coisa mora no módulo dela (hábito no Núcleo, caixinha em Finanças, ciclo em Estudos, água e sono na Saúde, rotina em Rotinas, metas em Objetivos). Ela guarda só as respostas, o compromisso, as ligações e a "foto" do ano.
+5. **Mudar de objetivo não é fracassar.** O compromisso pode ser revisto.
+6. **Funciona com a Jornada desligada.** Pet, chefe e missões aparecem só para quem usa a Jornada.
+
+## Partes
+### 1. Convite (dezembro)
+- Abre sozinho pela data (regra pura, sem mexer no código a cada ano): **de 1º/12 a 31/01**, convite para o ano seguinte. Também dá para começar fora de época pelo ⋮.
+- Aparece como **aviso no sino** e **cartão especial no Início** (regra E69), com contagem regressiva ("fecha em 21 dias").
+- Rascunho do Leonardo: selo "Evento especial", "METAMORFOSE 2027", imagem de borboleta saindo do casulo, "Um novo ano. Novas possibilidades. Uma nova versão de você.", botões **Iniciar minha Metamorfose** e **Agora não**.
+- Recomendações: texto enxuto ("Pronto para a sua Metamorfose 2027?"); "Agora não" **adia** alguns dias; "Não participar este ano" fica no ⋮. **A foto da referência tem crédito de outro site e não pode ir para o app**: usar imagem própria (pixel art da borboleta, gerada para nós ou de licença livre).
+- Visual próprio: tela cheia, sem a barra de baixo, fundo escuro com brilho verde, entrada animada, apresentação mais editorial.
+
+### 2. Entrevista: conhecer antes de propor
+- Primeiro mostra **"o que a Central já sabe de você"**, tirado dos dados: Diário (sentimentos, acontecimentos), hábitos (constância, abandonos), tarefas e Agenda (pendências, disponibilidade), Finanças, Corpo, Estudos, **Saúde (sono e água)**, **Rotinas**, Você (entrevista, Conte sobre você, Sua história em `ficha.ts`) e Metamorfoses anteriores.
+- Depois pergunta **só o que falta** (uma pergunta por tela, como em Conte sobre você): o que mais gostaria de mudar, o que consome sua energia, o que está negligenciando, quanto tempo tem para você, mudanças pequenas ou projetos estruturados, o que tentou várias vezes e não manteve.
+- Inclui a **retrospectiva** do ano que termina (conquistas, o que não saiu como planejado, o que aprendeu, o que quer deixar para trás) e a **organização** (pendências abertas com atalho para o registro original: resolver, adiar ou deixar ir).
+- Resultado: **diagnóstico de contexto** (não clínico) que alimenta a proposta.
+
+### 3. Proposta: a programação inicial
+- "Sua Metamorfose 2027": poucos **objetivos principais**, **1 a 3 hábitos pequenos**, **tarefas semanais e/ou diárias**, **lembretes** em horários adequados e as revisões. Uma direção de por onde começar, sem pressão.
+- **Base fixa: sono · água · rotina** (pedido de 10/12). Antes de qualquer objetivo a proposta confere esses três: sono ruim vira prioridade e a proposta acrescenta menos; água entra como meta da Saúde (já existe); a rotina ganha um **modelo de dia da Metamorfose** em Rotinas, com os hábitos encaixados no tempo livre. Sono e água **não contam como carga extra**.
+- **Regra de carga:** limite calculado pelo tempo livre informado, pela intensidade e pelo que já está ativo.
+- Tudo pode ser editado, trocado ou recusado antes do aceite definitivo.
+- **Hábitos e ciclos atuais:** para cada um, **Manter · Pausar · Integrar** (integrar = entra na Metamorfose). Pausar e arquivar hábito já existem (`habits.ts`); pausar ciclo de estudo precisa ser conferido.
+- Objetivos grandes usam o **N10.2** (Objetivos), que ainda falta construir: nome, prazo, prioridade, critério de conclusão, observações e metas ligadas de qualquer módulo. Faz o papel de "projeto"; tarefas da Agenda podem ganhar um campo opcional "faz parte de".
+
+### 4. Compromisso
+- Texto assinado (nome e data), exemplo:
+  > "Eu reconheço que minha evolução não será linear. Comprometo-me a dedicar atenção ao meu desenvolvimento, respeitar meus limites, rever minhas escolhas e continuar construindo aquilo que considero importante. Não preciso fazer tudo. Preciso reconhecer o que realmente importa."
+- Não vira cobrança. Pode ser revisto.
+
+### 5. Acompanhamento e revisões
+| Quando | O quê |
+|---|---|
+| Semanal | Na **Revisão semanal que já existe** (um bloco da Metamorfose, não uma segunda revisão): o que deu certo, o que não funcionou, o que está pesando, ajustar ou **abandonar hábitos**; sono e água da semana; Diário incluso sem obrigar a escrever todo dia |
+| A cada 3 meses | Relembra o compromisso (aviso no sino); objetivos ainda fazem sentido? rotina sustentável? |
+| 6 meses | Revisão mais profunda: rever prioridades, abandonar o que perdeu sentido, novos rumos |
+| 1 ano | Encerramento: retrospectiva completa, intenção × realidade, evolução registrada e convite para a próxima |
+
+### 6. Jornada do evento (só com a Jornada ligada)
+- **Pet borboleta**, exclusivo do evento: **ovo → lagarta → casulo → borboleta**, uma fase por etapa. Acompanha a **presença** (revisões feitas, Diário, sono), não a produtividade; reage às missões; na pausa descansa, nunca fica triste. **Segue a pixel art moderna (N2.19, `pixel-art-nova/padrao-visual.md`):** paleta de 4 tons com sombras para roxo/azul e luzes para amarelo, contorno de fora `#141020`, contorno interno colorido, luz de cima-esquerda, escala dos pets pequenos pela base do gatinho (38×34). A imagem do lobinho verde (10/12) foi **só referência de estilo**.
+- **Chefe** exclusivo: o grande desafio que a pessoa escolhe superar (símbolo, não inimigo de acumular tarefas). Confrontos nas revisões de 3 e 6 meses e final em dezembro. Usa a estrutura de chefes da campanha (`jornada/campaign.ts`).
+- **Missões** do evento, além das do dia e da semana (`jornada/missions.ts`): construção (criar um hábito), organização (resolver pendência), reflexão (Diário), evolução (concluir objetivo), manutenção (preservar uma conquista). **Algumas premiam fazer menos** (abandonar um compromisso desnecessário conclui a missão).
+- Ideia: **item raro do ano**, só conseguido no evento.
+
+## Dados
+- Lista nova `metamorfoses` em `AppData` (padrão `[]` em `normalize()`); backup e sincronização funcionam sozinhos (itens com `id`).
+- Cada edição é um registro próprio, nunca sobrescrito: tipo (ano) e período (2027), situação (convidado, adiado, recusado, em andamento, ativa, encerrada), datas, intensidade, respostas da entrevista, **foto congelada dos números do ano**, intenções, ligações com objetivos/hábitos/ciclos, compromisso (texto, assinatura, revisões), registro das mudanças importantes, estado do pet e do chefe.
+
+## Decisões
+- **Tomadas (10/12):** nome Metamorfose; pet é a borboleta (lobinho só referência); sono, água e rotinas são essenciais e entram na base; pausar/incluir hábitos e ciclos atuais ao aceitar; revisões semanal, trimestral (compromisso), semestral e anual.
+- **Recomendações do Claude, a confirmar:** (1) começar **só anual**, com dados prontos para semestral depois; (2) **3 níveis de intensidade** (Leve · Equilibrada · Intensa), **Leve como padrão**; (3) pet ligado à presença, chefe aos objetivos reais, missões dão XP como hoje.
+
+## Divisão em pacotes (proposta)
+| Pacote | O que entra | Tam. |
+|---|---|---|
+| Prévia | convite, entrevista, proposta, compromisso (simples ou navegável, a escolher) | P |
+| 1 | Base: dados, abertura automática, convite (sino e Início), casa do módulo e histórico, entrevista e diagnóstico (com retrospectiva e organização) | M/G |
+| 2 | Proposta (regra de carga, base sono/água/rotina), Manter · Pausar · Integrar, N10.2 objetivos grandes, compromisso | G |
+| 3 | Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses | M |
+| 4 | Pet borboleta (pixel art moderna) | M |
+| 5 | Missões do evento | M |
+| 6 | Chefe do evento | M |
+| 7 | Encerramento anual (só preciso até dez/2027) | M |
+
+Para valer já em 2027, bastam a prévia e os pacotes 1 e 2 até janeiro; o resto chega ao longo do ano.
+
+## Afeta
+Novo módulo (`App.tsx`, `moduleBar.ts`, menu, guia "Como usar"), Início (cartão), sino (`notices.ts`), Objetivos (N10.2), Núcleo (hábitos, Rotinas), Saúde (sono e água), Estudos (ciclos), Agenda (tarefas), Diário, Finanças, Você (entrevista, `ficha.ts`), Revisão semanal, Jornada (pet, chefe, missões), `types.ts`/`data.ts` (`normalize()`).
