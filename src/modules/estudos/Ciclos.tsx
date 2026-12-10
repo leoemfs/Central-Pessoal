@@ -60,6 +60,8 @@ function CiclosList() {
             <span className="row-title">{c.name}</span>
             {c.finishedAt ? (
               <span className="pill green">Concluído {formatDMY(c.finishedAt)}</span>
+            ) : c.pausedAt ? (
+              <span className="pill">Pausado</span>
             ) : (
               <span className="muted small tabular">
                 {n.done}/{n.total}
@@ -315,6 +317,19 @@ function CycleEdit({ cycle, onClose }: { cycle: StudyCycle; onClose: () => void 
             }}
           >
             Encerrar agora (mesmo sem terminar)
+          </button>
+        )}
+        {!cycle.finishedAt && (
+          <button
+            type="button"
+            className="btn soft"
+            onClick={() => {
+              save({ pausedAt: cycle.pausedAt ? null : todayISO() });
+              onClose();
+              notify(cycle.pausedAt ? 'Ciclo retomado' : 'Ciclo pausado', cycle.pausedAt ? undefined : 'Sai do cronograma até você retomar. Nada se perde.');
+            }}
+          >
+            {cycle.pausedAt ? 'Retomar ciclo' : 'Pausar ciclo'}
           </button>
         )}
         <button

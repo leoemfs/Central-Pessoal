@@ -1,7 +1,7 @@
 /**
  * N13 (pacote 1a): Metamorfose, evento especial anual.
  * Cartão do convite no Início e a casa do evento (situação + histórico). Atalho "Eventos" na gaveta.
- * Pacote 1b: a entrevista (`MetaEntrevista.tsx`). A proposta e o compromisso chegam nos próximos pacotes.
+ * Pacote 1b: a entrevista (`MetaEntrevista.tsx`). Pacote 2a: a proposta (`MetaProposta.tsx`). O compromisso chega no 2b.
  */
 import { useState } from 'react';
 import { useStore } from '../store';
@@ -13,6 +13,7 @@ import {
 } from '../metamorfose';
 import { interviewDone, progress, resumeAt } from '../metaEntrevista';
 import { Diagnosis, MetaInterview } from './MetaEntrevista';
+import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import cena from '../assets/metamorfose-convite.png';
 
 const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
@@ -54,6 +55,7 @@ export function Eventos() {
   const past = history(data).filter((m) => m.id !== cur?.id);
   const year = win?.year ?? offSeasonYear(today);
   const [iv, setIv] = useState<number | null>(null);
+  const [prop, setProp] = useState(false);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
 
   usePageMenu([
@@ -91,7 +93,16 @@ export function Eventos() {
                 );
               })()}
             </li>
-            <li>Proposta sem sobrecarga: sono, água e rotina na base</li>
+            <li className={cur.proposal?.acceptedAt ? 'on' : undefined}>
+              Proposta sem sobrecarga: sono, água e rotina na base
+              {interviewDone(cur) && !cur.proposal?.acceptedAt && (
+                <div className="btn-row">
+                  <button type="button" className="btn primary small" onClick={() => setProp(true)}>
+                    {cur.proposal ? 'Continuar a proposta' : 'Ver a proposta'}
+                  </button>
+                </div>
+              )}
+            </li>
             <li>Compromisso e revisões: semanal, 3, 6 e 12 meses</li>
           </ol>
         </section>
@@ -105,12 +116,18 @@ export function Eventos() {
         </section>
       )}
 
+      {cur?.proposal?.acceptedAt && (
+        <section className="card meta-diag">
+          <ProposalSummary ed={cur} />
+        </section>
+      )}
       {cur && interviewDone(cur) && (
         <section className="card meta-diag">
           <Diagnosis ed={cur} />
           <button type="button" className="btn small" onClick={() => setIv(0)}>Rever a entrevista</button>
         </section>
       )}
+      {cur && prop && <MetaProposalScreen ed={cur} onClose={() => setProp(false)} />}
       {cur && iv !== null && <MetaInterview ed={cur} start={iv} onClose={() => setIv(null)} />}
 
       <h3 className="set-block">Histórico</h3>

@@ -17567,3 +17567,17 @@ body:not(.no-glass) .mj-wins {
 .meta-steps .btn-row { margin-top: 6px; justify-content: flex-start; }
 .meta-diag h2 { font-size: 18px; margin: 0 0 4px; }
 .meta-diag > .btn { margin-top: 10px; }
+
+/* N13 pacote 2a: proposta da Metamorfose */
+.meta-prop .iv-body h3.set-block { margin-top: 18px; }
+.meta-load { margin-top: 12px; }
+.meta-load.warn { border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+.meta-load-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.meta-why { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.meta-choices .row-body { display: grid; gap: 6px; }
+.meta-goal { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.meta-goal .input { flex: 1; }
+.meta-prop .iv-body > * { flex-shrink: 0; }
+.meta-prop .iv-body h3.set-block { margin-bottom: -8px; }
+.meta-prop .iv-top .meta-badge { margin-right: auto; }
+.meta-prop .iv-foot .btn.primary { flex: 1; }
