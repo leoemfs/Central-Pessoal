@@ -68,7 +68,7 @@
 ## Prévia
 Simples (imagens paradas, 10/12): https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab. 7 telas: convite no Início, abertura com as 4 fases, Conhecer você, Proposta, Compromisso, Durante o ano e Configurações.
 
-## Pixel art (prévia de 10/12)
+## Pixel art (prévia de 10/12, aprovada pelo Leonardo)
 Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON de grade) e o script `metamorfose.py` na mesma pasta, com o pincel `pp.py` do padrão Hi-Bit (N2.19). Peças: **ovo** 22×26, **lagarta** 44×24, **casulo** 22×38, **borboleta** 46×38 e **borboleta descansando** (olhos fechados), **chefe "O Excesso"** 60×58 (pilha de papéis e relógio), **item raro "Asa de 2027"** 32×32 (moldura Mística), **4 selos** 48×48 e **cena do convite** 160×90 (galho com casulos e a borboleta saindo; substitui a foto da referência).
 
 ## Ligações (regra de 10/12)
