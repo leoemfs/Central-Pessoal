@@ -19,6 +19,7 @@ import { Financas } from './modules/financas/Financas';
 import { Diario } from './modules/Diario';
 import { Agenda } from './modules/Agenda';
 import { Guardados, keptCount } from './modules/Mais';
+import { Eventos } from './modules/Metamorfose';
 import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
@@ -86,6 +87,8 @@ export const SECTIONS: Section[] = [
   { path: 'revisao', label: 'Revisão semanal', icon: 'calendarCheck', view: Revisao },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
   { path: 'voce', label: 'Você', icon: 'user', view: Voce },
+  // N13: eventos especiais (Metamorfose); atalho na gaveta, fora da lista de módulos.
+  { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos },
   // M63: atalhos do Você na barra (Seu personagem · Você · Sua história).
   { path: 'personagem', label: 'Seu personagem', icon: 'sword', view: VocePersonagem },
   { path: 'historia', label: 'Sua história', icon: 'book', view: VoceHistoria },

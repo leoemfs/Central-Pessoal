@@ -1,0 +1,111 @@
+/**
+ * N13 (pacote 1a): Metamorfose, evento especial anual.
+ * Cartão do convite no Início e a casa do evento (situação + histórico). Atalho "Eventos" na gaveta.
+ * A entrevista, a proposta e o compromisso chegam nos próximos pacotes.
+ */
+import { useStore } from '../store';
+import { usePageMenu } from '../PageMenu';
+import { Icon, notify, PageHeader } from '../ui';
+import { formatDMY, todayISO } from '../utils';
+import {
+  currentEdition, declineEdition, history, inviteFor, inviteWindow, INTENSITIES, offSeasonYear, postponeInvite, SNOOZE_DAYS, startEdition, STATUS_LABEL,
+} from '../metamorfose';
+import cena from '../assets/metamorfose-convite.png';
+
+const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
+
+/** Cartão especial do convite no Início (1º/12 a 31/01). */
+export function MetaInviteCard() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const inv = inviteFor(data, today);
+  if (!inv) return null;
+  const later = () => {
+    update((d) => postponeInvite(d, inv.year, today));
+    notify('Tudo bem', `O convite volta em ${SNOOZE_DAYS} dias. Também fica em Eventos, na gaveta.`);
+  };
+  return (
+    <section className="card raised meta-invite">
+      <img className="meta-art" src={cena} alt="Borboleta saindo do casulo" />
+      <span className="meta-badge">Evento especial</span>
+      <h2 className="meta-title">Metamorfose {inv.year}</h2>
+      <p className="muted small">Pronto para a sua Metamorfose {inv.year}? Um novo ano, uma nova versão de você, sem sobrecarga.</p>
+      <p className="meta-count small">{closesText(inv.daysLeft)}</p>
+      <div className="btn-row">
+        <button type="button" className="btn primary small" onClick={() => { update((d) => startEdition(d, inv.year, today)); location.hash = '#/eventos'; }}>
+          Iniciar minha Metamorfose
+        </button>
+        <button type="button" className="btn ghost small" onClick={later}>Agora não</button>
+      </div>
+    </section>
+  );
+}
+
+/** Casa do evento: a edição do ano e o histórico. */
+export function Eventos() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const inv = inviteFor(data, today);
+  const win = inviteWindow(today);
+  const cur = currentEdition(data);
+  const past = history(data).filter((m) => m.id !== cur?.id);
+  const year = win?.year ?? offSeasonYear(today);
+  const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
+
+  usePageMenu([
+    !cur && !inv && !decidedThisYear && { id: 'fora', label: `Começar a Metamorfose ${year}`, icon: 'star', run: () => update((d) => startEdition(d, year, today)) },
+    inv && { id: 'recusar', label: 'Não participar este ano', icon: 'x', run: () => { update((d) => declineEdition(d, inv.year, today)); notify('Tudo bem', 'Fica para o próximo ano. Dá para mudar de ideia aqui no ⋮.'); } },
+    !cur && !inv && win && history(data).some((m) => m.year === win.year && m.status === 'recusado') && { id: 'voltar', label: `Participar da Metamorfose ${win.year}`, icon: 'star', run: () => update((d) => startEdition(d, win.year, today)) },
+  ]);
+
+  return (
+    <>
+      <PageHeader title="Metamorfose" />
+      {!data.settings.specialEvents && (
+        <p className="muted small">Eventos especiais estão desligados (Configurações › Ajustes dos módulos). O histórico continua aqui para consulta.</p>
+      )}
+
+      {cur ? (
+        <section className="card raised meta-invite">
+          <img className="meta-art" src={cena} alt="Borboleta saindo do casulo" />
+          <span className="meta-badge">{STATUS_LABEL[cur.status]}</span>
+          <h2 className="meta-title">Metamorfose {cur.year}</h2>
+          <p className="muted small">Começou em {cur.startedAt ? formatDMY(cur.startedAt) : '—'} · intensidade {INTENSITIES.find((i) => i.id === cur.intensity)?.label}</p>
+          <ol className="meta-steps small">
+            <li className="on">Convite aceito</li>
+            <li>Conhecer você: o que a Central já sabe e perguntas só do que falta <span className="muted">(chega na próxima atualização)</span></li>
+            <li>Proposta sem sobrecarga: sono, água e rotina na base</li>
+            <li>Compromisso e revisões: semanal, 3, 6 e 12 meses</li>
+          </ol>
+        </section>
+      ) : inv ? (
+        <MetaInviteCard />
+      ) : (
+        <section className="card">
+          <p className="muted" style={{ margin: 0 }}>
+            Nenhuma Metamorfose em andamento. O convite abre sozinho em 1º de dezembro, para planejar o ano seguinte.
+          </p>
+        </section>
+      )}
+
+      <h3 className="set-block">Histórico</h3>
+      {past.length === 0 ? (
+        <section className="card"><p className="muted small" style={{ margin: 0 }}>As Metamorfoses dos anos anteriores aparecem aqui.</p></section>
+      ) : (
+        <section className="card">
+          <ul className="list">
+            {past.map((m) => (
+              <li key={m.id} className="row">
+                <span className="tile-icon"><Icon name="star" /></span>
+                <span className="row-body">
+                  <span className="row-title">Metamorfose {m.year}</span>
+                  <span className="row-meta">{STATUS_LABEL[m.status]}{m.status === 'adiado' && m.snoozedUntil ? ` · volta em ${formatDMY(m.snoozedUntil)}` : ''}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

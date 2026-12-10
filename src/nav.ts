@@ -18,6 +18,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       // E2: a tela Mais saiu. Guardados aparece aqui (computador) só quando há módulo desligado; no celular fica nos atalhos da gaveta.
       { label: 'Guardados', icon: 'archive', to: 'guardados', section: 'guardados' },
       { label: 'Você', icon: 'user', to: 'voce', section: 'voce' },
+      { label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },
       { label: 'Calendário', icon: 'calendar', to: 'agenda', section: 'agenda' },
       { label: 'Tarefas', icon: 'tasks', to: 'tarefas', section: 'tarefas' },
       { label: 'Próximos', icon: 'list', to: 'proximos', section: 'proximos' },

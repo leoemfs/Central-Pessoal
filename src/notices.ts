@@ -11,10 +11,11 @@ import { habitsOfDay, toggleCheck } from './habits.ts';
 import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
 import { noticeKindOn } from './widgets.ts';
+import { inviteFor } from './metamorfose.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -200,6 +201,21 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       ref: 'revisao',
       done: 'Abrir',
       edit: { to: 'revisao', label: 'Revisão' },
+    });
+  }
+
+  // N13: convite da Metamorfose (1º/12 a 31/01), com a chave Eventos especiais ligada.
+  const meta = inviteFor(d, today);
+  if (meta) {
+    out.push({
+      key: `metamorfose:${meta.year}`,
+      group: 'hoje',
+      kind: 'metamorfose',
+      title: `Pronto para a sua Metamorfose ${meta.year}?`,
+      meta: meta.daysLeft > 0 ? `Evento especial · fecha em ${meta.daysLeft} dia${meta.daysLeft === 1 ? '' : 's'}` : 'Evento especial · fecha hoje',
+      ref: String(meta.year),
+      done: 'Abrir',
+      edit: { to: 'eventos', label: 'Metamorfose' },
     });
   }
 

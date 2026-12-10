@@ -378,6 +378,15 @@ export function Ajustes({ route }: ViewProps) {
           </>
         )}
 
+        <h3 className="set-block">Eventos</h3>
+        <div className="set-group">
+          <SwitchLine id="eventos" hit={hit} label="Eventos especiais" desc="Eventos de época, como a Metamorfose (abre em 1º de dezembro). Desligado, o convite não aparece no Início nem no sino; o histórico continua em Eventos, na gaveta." checked={data.settings.specialEvents} onChange={(v) => setSetting({ specialEvents: v })} />
+          <div className="set-line">
+            <div className="set-line-head fixed"><span className="set-line-label">Metamorfose</span></div>
+            <div className="set-line-body"><p className="muted small" style={{ margin: 0 }}>Anual · abre em 1º de dezembro · <a href="#/eventos">abrir</a></p></div>
+          </div>
+        </div>
+
         <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Ajustes novos de módulos entram aqui.</p>
       </>
       )}

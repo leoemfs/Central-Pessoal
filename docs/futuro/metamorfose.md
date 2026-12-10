@@ -1,6 +1,6 @@
 # Metamorfose (N13): evento anual de transformação pessoal
 
-> Situação: **ideia em especificação** (conversas de 10/12/2026). Nada construído. Tamanho **G**, em pacotes (projeto, como o Enxuto).
+> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Próximo: **1b entrevista**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
 
 ## Conceito
 "Não se trata de começar de novo. Trata-se de decidir o que você deseja se tornar e construir, aos poucos, o caminho até lá."
@@ -85,13 +85,15 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 
 ## Decisões
 - **Tomadas (10/12):** nome Metamorfose; pet é a borboleta (lobinho só referência); sono, água e rotinas são essenciais e entram na base; pausar/incluir hábitos e ciclos atuais ao aceitar; revisões semanal, trimestral (compromisso), semestral e anual.
-- **Recomendações do Claude, a confirmar:** (1) começar **só anual**, com dados prontos para semestral depois; (2) **3 níveis de intensidade** (Leve · Equilibrada · Intensa), **Leve como padrão**; (3) pet ligado à presença, chefe aos objetivos reais, missões dão XP como hoje.
+- **Confirmadas (10/12, "pode começar"):** **Eventos é atalho na gaveta** (como Você e Guardados; aparece com a chave ligada ou com alguma edição guardada), não módulo fixo; começar **só anual**, com dados prontos para semestral depois; **3 níveis de intensidade** (Leve · Equilibrada · Intensa), **Leve como padrão**.
+- **A confirmar:** pet ligado à presença, chefe aos objetivos reais, missões dão XP como hoje.
 
 ## Divisão em pacotes (proposta)
 | Pacote | O que entra | Tam. |
 |---|---|---|
 | Prévia | convite, entrevista, proposta, compromisso (simples ou navegável, a escolher) | P |
-| 1 | Base: dados, abertura automática, convite (sino e Início), casa do módulo e histórico, entrevista e diagnóstico (com retrospectiva e organização) | M/G |
+| 1a | ~~Base: dados, abertura automática, convite (sino e Início), chave, casa do evento e histórico~~ (**v0.204.0**). Código: `src/metamorfose.ts` (regras), `src/modules/Metamorfose.tsx` (cartão e tela `#/eventos`) | M/G |
+| 1b | Entrevista e diagnóstico ("o que a Central já sabe", perguntas só do que falta, retrospectiva e organização) | M |
 | 2 | Proposta (regra de carga, base sono/água/rotina), Manter · Pausar · Integrar, N10.2 objetivos grandes, compromisso | G |
 | 3 | Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses | M |
 | 4 | Pet borboleta (pixel art moderna) | M |

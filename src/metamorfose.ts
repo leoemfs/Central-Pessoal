@@ -1,0 +1,111 @@
+/**
+ * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
+ * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
+ */
+import type { AppData, Metamorfose, MetaIntensity, MetaStatus } from './types.ts';
+import { addDays, fromISO, uid } from './utils.ts';
+
+/** "Agora não" adia o convite por estes dias. */
+export const SNOOZE_DAYS = 3;
+
+export const STATUS_LABEL: Record<MetaStatus, string> = {
+  adiado: 'Convite adiado',
+  recusado: 'Não participou',
+  andamento: 'Em preparação',
+  ativa: 'Ativa',
+  encerrada: 'Encerrada',
+};
+
+export const INTENSITIES: { id: MetaIntensity; label: string }[] = [
+  { id: 'leve', label: 'Leve' },
+  { id: 'equilibrada', label: 'Equilibrada' },
+  { id: 'intensa', label: 'Intensa' },
+];
+
+/** Janela do convite em que `today` cai: ano planejado e último dia. Fora dela, null. */
+export function inviteWindow(today: string): { year: number; closes: string; daysLeft: number } | null {
+  const [y, m] = today.split('-').map(Number);
+  if (m !== 12 && m !== 1) return null;
+  const year = m === 12 ? y + 1 : y;
+  const closes = `${year}-01-31`;
+  const daysLeft = Math.round((fromISO(closes).getTime() - fromISO(today).getTime()) / 86400000);
+  return { year, closes, daysLeft };
+}
+
+export function editionOf(d: Pick<AppData, 'metamorfoses'>, year: number): Metamorfose | undefined {
+  return d.metamorfoses.find((m) => m.type === 'anual' && m.year === year);
+}
+
+/** O convite aparece hoje? Só com Eventos especiais ligado, na janela, sem edição começada ou recusada e fora do adiamento. */
+export function inviteFor(d: Pick<AppData, 'metamorfoses' | 'settings'>, today: string): { year: number; daysLeft: number } | null {
+  if (!d.settings.specialEvents) return null;
+  const w = inviteWindow(today);
+  if (!w) return null;
+  const ed = editionOf(d, w.year);
+  if (ed && (ed.status !== 'adiado' || (ed.snoozedUntil && ed.snoozedUntil > today))) return null;
+  return { year: w.year, daysLeft: w.daysLeft };
+}
+
+/** A Metamorfose em preparação ou ativa (a mais recente), se houver. */
+export function currentEdition(d: Pick<AppData, 'metamorfoses'>): Metamorfose | undefined {
+  return [...d.metamorfoses].sort((a, b) => b.year - a.year).find((m) => m.status === 'andamento' || m.status === 'ativa');
+}
+
+/** Histórico: todas as edições, da mais nova para a mais antiga. */
+export function history(d: Pick<AppData, 'metamorfoses'>): Metamorfose[] {
+  return [...d.metamorfoses].sort((a, b) => b.year - a.year);
+}
+
+function setEdition(d: AppData, year: number, today: string, patch: Partial<Metamorfose>): AppData {
+  const stamp = new Date().toISOString();
+  const ed = editionOf(d, year);
+  if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
+  const novo: Metamorfose = {
+    id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
+    intensity: 'leve', answers: {}, updatedAt: stamp, ...patch,
+  };
+  return { ...d, metamorfoses: [...d.metamorfoses, novo] };
+}
+
+/** "Iniciar minha Metamorfose". */
+export function startEdition(d: AppData, year: number, today: string): AppData {
+  return setEdition(d, year, today, { status: 'andamento', startedAt: today, snoozedUntil: null });
+}
+
+/** "Agora não": o convite volta em alguns dias. */
+export function postponeInvite(d: AppData, year: number, today: string): AppData {
+  return setEdition(d, year, today, { status: 'adiado', snoozedUntil: addDays(today, SNOOZE_DAYS) });
+}
+
+/** "Não participar este ano". */
+export function declineEdition(d: AppData, year: number, today: string): AppData {
+  return setEdition(d, year, today, { status: 'recusado', snoozedUntil: null });
+}
+
+/** Ano para começar fora de época (pelo ⋮): o ano corrente, ou o seguinte na janela. */
+export function offSeasonYear(today: string): number {
+  return inviteWindow(today)?.year ?? Number(today.slice(0, 4));
+}
+
+/** Backup e dados antigos: só o que tem id e ano; o resto ganha padrão. */
+export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
+  if (!Array.isArray(raw)) return [];
+  const STATUS: MetaStatus[] = ['adiado', 'recusado', 'andamento', 'ativa', 'encerrada'];
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  return raw
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object' && typeof (x as { id?: unknown }).id === 'string' && typeof (x as { year?: unknown }).year === 'number')
+    .map((x) => ({
+      id: x.id as string,
+      type: 'anual' as const,
+      year: Math.round(x.year as number),
+      status: STATUS.includes(x.status as MetaStatus) ? (x.status as MetaStatus) : 'adiado',
+      createdAt: str(x.createdAt) ?? '',
+      startedAt: str(x.startedAt),
+      snoozedUntil: str(x.snoozedUntil),
+      intensity: INTENSITIES.some((i) => i.id === x.intensity) ? (x.intensity as MetaIntensity) : 'leve',
+      answers: x.answers && typeof x.answers === 'object' && !Array.isArray(x.answers)
+        ? Object.fromEntries(Object.entries(x.answers as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'))
+        : {},
+      updatedAt: str(x.updatedAt) ?? '',
+    }));
+}

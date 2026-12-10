@@ -369,6 +369,8 @@ export interface Settings {
   journeyChoice: 'quero' | 'depois' | null;
   /** N2.2: cartão da Jornada no Início (só com o Modo Jornada ligado). */
   journeyCard: boolean;
+  /** N13: eventos especiais (Metamorfose). Desligado: sem convite no Início e no sino. */
+  specialEvents: boolean;
   /** Módulos desligados (ficam guardados no Mais, sem apagar nada). Ids de MODULES em setup.ts. */
   hiddenModules: string[];
   /** Montagem do app (E14): novo = abre sozinha; convite = quem já usava vê um cartão no Início; feito = já montou ou dispensou. */
@@ -951,12 +953,38 @@ export interface AppData {
   health: HealthData;
   /** Rotinas (M54): modelos de dia com blocos de horário. */
   rotinas: Rotinas;
+  /** N13: edições da Metamorfose (uma por ano, nunca sobrescrita). */
+  metamorfoses: Metamorfose[];
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
   stamps: Record<string, string>;
   /** Dados da versão anterior que ainda não têm tela (ex.: receitas). */
   legacy: Record<string, unknown>;
+}
+
+// ---------- Metamorfose (N13) ----------
+export type MetaStatus = 'adiado' | 'recusado' | 'andamento' | 'ativa' | 'encerrada';
+export type MetaIntensity = 'leve' | 'equilibrada' | 'intensa';
+
+/** Uma edição da Metamorfose (ex.: 2027). A entrevista, a proposta e o compromisso chegam nos próximos pacotes. */
+export interface Metamorfose {
+  id: string;
+  /** Só anual por enquanto (dados prontos para semestral depois). */
+  type: 'anual';
+  /** Ano planejado (ex.: 2027). */
+  year: number;
+  status: MetaStatus;
+  /** Criada (AAAA-MM-DD). */
+  createdAt: string;
+  /** Começou (aceitou o convite). */
+  startedAt: string | null;
+  /** "Agora não": o convite volta neste dia. */
+  snoozedUntil: string | null;
+  intensity: MetaIntensity;
+  /** Respostas da entrevista (id da pergunta → resposta). */
+  answers: Record<string, string>;
+  updatedAt: string;
 }
 
 // ---------- Saúde (N1) ----------

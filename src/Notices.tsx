@@ -20,7 +20,7 @@ import { ModesSheet } from './AvisosWidgets';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star',
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 
@@ -221,11 +221,11 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
   const handle = { onPointerDown: hDown, onPointerMove: hMove, onPointerUp: hUp, onPointerCancel: () => ((dragStart.current = null), setDrag(null)) };
 
   function done(n: Notice) {
-    if (n.kind === 'revisao' || (!n.done && !n.ask)) {
-      if (n.kind === 'revisao') {
-        act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
+    if (n.kind === 'revisao' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
+      if (n.kind === 'revisao' || n.kind === 'metamorfose') {
+        if (n.kind === 'revisao') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
         close();
-        window.setTimeout(() => go('revisao'), 280);
+        window.setTimeout(() => go(n.edit.to), 280);
         return;
       }
       return dismiss(n);
