@@ -158,6 +158,17 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'historia', label: 'História', icon: 'book', to: 'historia', section: 'historia' },
     ],
   },
+  {
+    // N13 2b: casa do evento Metamorfose; a barra só aparece com a edição ativa (App.tsx, `eventBarOn`).
+    id: 'eventos',
+    name: 'Metamorfose',
+    sections: ['eventos', 'metahist', 'compromisso'],
+    items: [
+      { id: 'metahist', label: 'Histórico', icon: 'archive', to: 'metahist', section: 'metahist' },
+      { id: 'eventos', label: 'Metamorfose', icon: 'star', to: 'eventos', section: 'eventos' },
+      { id: 'compromisso', label: 'Compromisso', icon: 'notePen', to: 'compromisso', section: 'compromisso' },
+    ],
+  },
 ];
 
 /** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */

@@ -1,19 +1,21 @@
 /**
  * N13 (pacote 1a): Metamorfose, evento especial anual.
  * Cartão do convite no Início e a casa do evento (situação + histórico). Atalho "Eventos" na gaveta.
- * Pacote 1b: a entrevista (`MetaEntrevista.tsx`). Pacote 2a: a proposta (`MetaProposta.tsx`). O compromisso chega no 2b.
+ * Pacote 1b: a entrevista (`MetaEntrevista.tsx`). Pacote 2a: a proposta (`MetaProposta.tsx`). Pacote 2b: o compromisso
+ * (`MetaCompromisso.tsx`); assinado, a casa ganha a barra Histórico · Metamorfose · Compromisso.
  */
 import { useState } from 'react';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
-import { Icon, notify, PageHeader } from '../ui';
+import { notify, PageHeader } from '../ui';
 import { formatDMY, todayISO } from '../utils';
 import {
-  currentEdition, declineEdition, history, inviteFor, inviteWindow, INTENSITIES, offSeasonYear, postponeInvite, SNOOZE_DAYS, startEdition, STATUS_LABEL,
+  canSign, currentEdition, declineEdition, eventBarOn, history, inviteFor, inviteWindow, INTENSITIES, offSeasonYear, postponeInvite, SNOOZE_DAYS, startEdition, STATUS_LABEL,
 } from '../metamorfose';
 import { interviewDone, progress, resumeAt } from '../metaEntrevista';
 import { Diagnosis, MetaInterview } from './MetaEntrevista';
 import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
+import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
 import cena from '../assets/metamorfose-convite.png';
 
 const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
@@ -52,10 +54,11 @@ export function Eventos() {
   const inv = inviteFor(data, today);
   const win = inviteWindow(today);
   const cur = currentEdition(data);
-  const past = history(data).filter((m) => m.id !== cur?.id);
   const year = win?.year ?? offSeasonYear(today);
   const [iv, setIv] = useState<number | null>(null);
   const [prop, setProp] = useState(false);
+  const [sign, setSign] = useState(false);
+  const withBar = eventBarOn(data);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
 
   usePageMenu([
@@ -103,7 +106,15 @@ export function Eventos() {
                 </div>
               )}
             </li>
-            <li>Compromisso e revisões: semanal, 3, 6 e 12 meses</li>
+            <li className={cur.commitment ? 'on' : undefined}>
+              Compromisso assinado: um combinado com você, não uma cobrança
+              {canSign(cur) && !cur.commitment && (
+                <div className="btn-row">
+                  <button type="button" className="btn primary small" onClick={() => setSign(true)}>Assinar o compromisso</button>
+                </div>
+              )}
+            </li>
+            <li>Revisões: semanal, 3, 6 e 12 meses</li>
           </ol>
         </section>
       ) : inv ? (
@@ -127,26 +138,15 @@ export function Eventos() {
           <button type="button" className="btn small" onClick={() => setIv(0)}>Rever a entrevista</button>
         </section>
       )}
+      {cur && sign && <MetaCommitmentScreen ed={cur} onClose={() => setSign(false)} />}
       {cur && prop && <MetaProposalScreen ed={cur} onClose={() => setProp(false)} />}
       {cur && iv !== null && <MetaInterview ed={cur} start={iv} onClose={() => setIv(null)} />}
 
-      <h3 className="set-block">Histórico</h3>
-      {past.length === 0 ? (
-        <section className="card"><p className="muted small" style={{ margin: 0 }}>As Metamorfoses dos anos anteriores aparecem aqui.</p></section>
-      ) : (
-        <section className="card">
-          <ul className="list">
-            {past.map((m) => (
-              <li key={m.id} className="row">
-                <span className="tile-icon"><Icon name="star" /></span>
-                <span className="row-body">
-                  <span className="row-title">Metamorfose {m.year}</span>
-                  <span className="row-meta">{STATUS_LABEL[m.status]}{m.status === 'adiado' && m.snoozedUntil ? ` · volta em ${formatDMY(m.snoozedUntil)}` : ''}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {!withBar && (
+        <>
+          <h3 className="set-block">Histórico</h3>
+          <MetaHistoryList skip={cur?.id} />
+        </>
       )}
     </>
   );
