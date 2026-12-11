@@ -222,8 +222,8 @@ test('M11: semana de estudo e ciclos em andamento', async () => {
   const study = {
     ...emptyStudy(),
     cycles: [
-      { id: 'c1', name: 'Inglês 1', trackId: 't', topics: [{ id: 'x1', status: 'feito' as const, doneAt: '2026-11-10' }, { id: 'x2', status: 'andando' as const, doneAt: null }], notebookId: null, startedAt: '2026-11-01', finishedAt: null, createdAt: '2026-11-01' },
-      { id: 'c2', name: 'Antigo', trackId: 't', topics: [{ id: 'y1', status: 'feito' as const, doneAt: '2026-10-01' }], notebookId: null, startedAt: '2026-09-01', finishedAt: null, createdAt: '2026-09-01' },
+      { id: 'c1', name: 'Inglês 1', trackId: 't', topics: [{ id: 'x1', status: 'feito' as const, doneAt: '2026-11-10' }, { id: 'x2', status: 'andando' as const, doneAt: null }], notebookId: null, startedAt: '2026-11-01', finishedAt: null, pausedAt: null, createdAt: '2026-11-01' },
+      { id: 'c2', name: 'Antigo', trackId: 't', topics: [{ id: 'y1', status: 'feito' as const, doneAt: '2026-10-01' }], notebookId: null, startedAt: '2026-09-01', finishedAt: null, pausedAt: null, createdAt: '2026-09-01' },
     ],
     notebooks: [{ id: 'n', name: 'N', desc: '', trackId: null, pages: [{ id: 'p', parentId: null, name: 'P', topicId: null, doc: { type: 'doc' }, sourceIds: [], updatedAt: '2026-11-11T10:00:00Z' }], log: [{ at: '2026-11-09T09:00:00Z', text: 'x' }], createdAt: '', updatedAt: '' }],
   };

@@ -104,7 +104,7 @@ export function knownFacts(d: Data, today: string): Fact[] {
   return out;
 }
 
-const freeText = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`);
+export const freeText = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`);
 
 // ---------- Perguntas ----------
 
@@ -213,13 +213,18 @@ export function freeMinutes(d: Pick<AppData, 'profile'>, m: Pick<Metamorfose, 'a
   return t === '15 min' ? 15 : t === '30 min' ? 30 : t === '1 h' ? 60 : t === '2 h ou mais' ? 120 : null;
 }
 
+/** Sono pede atenção: média abaixo de 7 h, nota baixa no último check do Você ou "Sono ruim" na entrevista. */
+export function sleepNeedsCare(d: Pick<AppData, 'health' | 'profile'>, m: Pick<Metamorfose, 'answers'>, today: string): boolean {
+  const sl = sleepAvg(d, today);
+  const note = d.profile.about.checks.at(-1)?.scores.sono ?? null;
+  return (sl !== null && sl < 7 * 60) || (note !== null && note <= 2) || splitAnswer(m.answers.energia).includes('Sono ruim');
+}
+
 /** Diagnóstico de contexto (não clínico): base sono · água · rotina, carga, foco e cuidado. Sempre com o porquê. */
 export function diagnosis(d: Data, m: Pick<Metamorfose, 'answers'>, today: string): DiagLine[] {
   const out: DiagLine[] = [];
   const sl = sleepAvg(d, today);
-  const sleepNote = d.profile.about.checks.at(-1)?.scores.sono ?? null;
-  const sleepBad = (sl !== null && sl < 7 * 60) || (sleepNote !== null && sleepNote <= 2) || splitAnswer(m.answers.energia).includes('Sono ruim');
-  out.push(sleepBad
+  out.push(sleepNeedsCare(d, m, today)
     ? { title: 'Sono', text: 'Pede atenção: vira prioridade e a proposta acrescenta menos.', warn: true }
     : { title: 'Sono', text: sl !== null ? `Em dia (${fmtDuration(sl)} em média).` : 'Sem registros: a proposta sugere anotar as noites na Saúde.' });
   const w = waterDays(d, today);

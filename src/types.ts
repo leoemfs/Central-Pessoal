@@ -693,6 +693,8 @@ export interface StudyCycle {
   notebookId: string | null;
   startedAt: string;
   finishedAt: string | null;
+  /** N13 (2a): ciclo pausado desde (AAAA-MM-DD); null = andando. Pausado sai do cronograma e das sugestões. */
+  pausedAt: string | null;
   createdAt: string;
 }
 
@@ -984,7 +986,25 @@ export interface Metamorfose {
   intensity: MetaIntensity;
   /** Respostas da entrevista (id da pergunta → resposta). */
   answers: Record<string, string>;
+  /** N13 pacote 2a: a proposta (rascunho até o aceite). null = ainda não aberta. */
+  proposal: MetaProposal | null;
   updatedAt: string;
+}
+
+/** Hábito ou ciclo atual na proposta: segue como está, pausa ou entra na Metamorfose. */
+export type MetaChoice = 'manter' | 'pausar' | 'integrar';
+
+export interface MetaProposal {
+  /** Hábitos pequenos novos escolhidos (nomes); viram hábitos no Núcleo ao aceitar. */
+  newHabits: string[];
+  /** Hábito ou ciclo atual (id) → escolha. Sem entrada = manter. */
+  choices: Record<string, MetaChoice>;
+  /** Objetivos principais (até 3), por enquanto só texto; viram objetivos grandes no N10.2. */
+  goals: string[];
+  /** O que o aceite criou (hábitos novos e modelo de dia), para mostrar e ligar depois. */
+  created: string[];
+  /** Dia do aceite (AAAA-MM-DD); null = rascunho. */
+  acceptedAt: string | null;
 }
 
 // ---------- Saúde (N1) ----------

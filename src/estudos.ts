@@ -203,6 +203,7 @@ export function newCycle(p: { trackId: string; topicIds: string[]; name: string;
     notebookId: p.notebookId,
     startedAt: p.today,
     finishedAt: null,
+    pausedAt: null,
     createdAt: p.now ?? new Date().toISOString(),
   };
 }
@@ -401,6 +402,7 @@ export function normalizeStudy(raw: unknown): StudyData {
       notebookId: typeof c.notebookId === 'string' ? c.notebookId : null,
       startedAt: str(c.startedAt, now.slice(0, 10)),
       finishedAt: typeof c.finishedAt === 'string' ? c.finishedAt : null,
+      pausedAt: typeof c.pausedAt === 'string' ? c.pausedAt : null,
       createdAt: str(c.createdAt, now),
     })),
     notebooks: recs(r.notebooks).map((n) => {
@@ -456,7 +458,7 @@ export function normalizeStudy(raw: unknown): StudyData {
 
 /** Ciclos em andamento (com tópico a fazer ou estudando), do mais recente para o mais antigo. */
 export function activeCycles(study: StudyData): StudyCycle[] {
-  return study.cycles.filter((c) => !c.finishedAt && c.topics.some((t) => t.status !== 'feito')).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  return study.cycles.filter((c) => !c.finishedAt && !c.pausedAt && c.topics.some((t) => t.status !== 'feito')).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
 /** "O que estudei nesta semana": tópicos concluídos, ciclos andando e dias com anotação (de `start` a `last`). */

@@ -272,6 +272,7 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       notebookId: nbId,
       startedAt: now.slice(0, 10),
       finishedAt: null,
+      pausedAt: null,
       createdAt: now,
     });
     added.ciclos++;

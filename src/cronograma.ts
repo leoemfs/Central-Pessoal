@@ -31,7 +31,7 @@ export interface QueueItem {
 }
 
 /** Ciclos em andamento, do mais antigo para o mais novo. */
-const activeCycles = (s: StudyData) => s.cycles.filter((c) => !c.finishedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.createdAt.localeCompare(b.createdAt));
+const activeCycles = (s: StudyData) => s.cycles.filter((c) => !c.finishedAt && !c.pausedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.createdAt.localeCompare(b.createdAt));
 
 /** Próximos tópicos a estudar (não concluídos e ainda sem horário marcado de hoje em diante), na ordem dos ciclos. */
 export function studyQueue(s: StudyData, today: string): QueueItem[] {

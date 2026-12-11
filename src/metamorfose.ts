@@ -2,7 +2,7 @@
  * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
  * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
  */
-import type { AppData, Metamorfose, MetaIntensity, MetaStatus } from './types.ts';
+import type { AppData, Metamorfose, MetaChoice, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 
 /** "Agora não" adia o convite por estes dias. */
@@ -62,7 +62,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -106,6 +106,25 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       answers: x.answers && typeof x.answers === 'object' && !Array.isArray(x.answers)
         ? Object.fromEntries(Object.entries(x.answers as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'))
         : {},
+      proposal: normalizeProposal(x.proposal),
       updatedAt: str(x.updatedAt) ?? '',
     }));
+}
+
+/** Proposta (pacote 2a): rascunho ou aceita. Formato estranho = sem proposta. */
+function normalizeProposal(raw: unknown): MetaProposal | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const p = raw as Record<string, unknown>;
+  const strs = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string' && !!s.trim()) : []);
+  const CH: MetaChoice[] = ['manter', 'pausar', 'integrar'];
+  const choices = p.choices && typeof p.choices === 'object' && !Array.isArray(p.choices)
+    ? Object.fromEntries(Object.entries(p.choices as Record<string, unknown>).filter((e): e is [string, MetaChoice] => CH.includes(e[1] as MetaChoice)))
+    : {};
+  return {
+    newHabits: strs(p.newHabits).slice(0, 3),
+    choices,
+    goals: strs(p.goals).slice(0, 3),
+    created: strs(p.created),
+    acceptedAt: typeof p.acceptedAt === 'string' && p.acceptedAt ? p.acceptedAt : null,
+  };
 }
