@@ -11,7 +11,8 @@ import { cycleCounts } from './estudos.ts';
 import { formatMoney, monthKey, todayISO, uid } from './utils.ts';
 
 export type GoalArea = 'financas' | 'corpo' | 'estudos' | 'carreira' | 'voce';
-export type GoalKind = 'caixinha' | 'habito' | 'ciclo' | 'orcamento' | 'carreira' | 'voce';
+/** 'grande' só aparece em Concluídos (objetivo grande concluído, N10.2). */
+export type GoalKind = 'caixinha' | 'habito' | 'ciclo' | 'orcamento' | 'carreira' | 'voce' | 'grande';
 export type GoalStatus = 'andando' | 'atrasada' | 'concluida';
 
 export const AREAS: { id: GoalArea; label: string }[] = [

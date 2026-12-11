@@ -4,7 +4,7 @@
  * 1) Base fixa sono · água · rotina (não conta como carga).
  * 2) Regra de carga: limite pelo tempo livre, pela intensidade e pelo sono; o que já está ativo ocupa o limite.
  * 3) Hábitos e ciclos atuais: Manter · Pausar · Integrar (se passou do limite, começa sugerindo pausar).
- * 4) 1 a 3 hábitos pequenos novos e até 3 objetivos principais (viram objetivos grandes no N10.2).
+ * 4) 1 a 3 hábitos pequenos novos e até 3 objetivos principais (viram objetivos grandes, N10.2).
  * Nada muda nos módulos antes do aceite; ao aceitar, cada coisa vai para o módulo dela.
  */
 import type { AppData, DayModel, Habit, Metamorfose, MetaChoice, MetaIntensity, MetaProposal, RoutineBlock } from './types.ts';
@@ -13,6 +13,7 @@ import { fmtDuration, waterSetup } from './saude.ts';
 import { freeMinutes, freeText, sleepAvg, sleepNeedsCare, splitAnswer, waterDays } from './metaEntrevista.ts';
 import { NIGHT_AT } from './rotinas.ts';
 import { uid } from './utils.ts';
+import { withMetaGoals } from './grandes.ts';
 
 type Data = Pick<AppData, 'habits' | 'health' | 'rotinas' | 'profile' | 'study'>;
 type Ed = Pick<Metamorfose, 'answers' | 'intensity' | 'year'>;
@@ -253,5 +254,6 @@ export function acceptProposal(d: AppData, id: string, p: MetaProposal, today: s
     created.push(mid);
   }
   const proposal: MetaProposal = { ...p, goals: p.goals.map((g) => g.trim()).filter(Boolean).slice(0, 3), created, acceptedAt: today };
-  return { ...saveProposal({ ...d, habits, study, rotinas }, id, { proposal }) };
+  // N10.2: os objetivos viram objetivos grandes em Objetivos › Grandes.
+  return withMetaGoals(saveProposal({ ...d, habits, study, rotinas }, id, { proposal }));
 }

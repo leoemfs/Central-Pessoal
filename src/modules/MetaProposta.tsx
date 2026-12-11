@@ -178,7 +178,7 @@ export function ProposalSummary({ ed }: { ed: Metamorfose }) {
     <>
       <h2>Sua proposta</h2>
       <ul className="meta-facts">
-        {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')}</span></li>}
+        {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')} <a href="#/grandes">(Objetivos › Grandes)</a></span></li>}
         {habits.length > 0 && <li><span><b>Hábitos novos</b> {habits.map((h) => h.name).join(' · ')} <a href="#/nucleo">(Núcleo)</a></span></li>}
         {integ.length > 0 && <li><span><b>Integrados</b> {integ.join(' · ')}</span></li>}
         {paused > 0 && <li><span><b>Pausados</b> {paused} (dá para retomar no módulo de cada um)</span></li>}

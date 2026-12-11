@@ -21,6 +21,7 @@ import { defaultRotinas, normalizeRotinas } from './rotinas.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
+import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
 export const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#94a3b8', '#eab308', '#ec4899', '#06b6d4'];
@@ -86,6 +87,7 @@ export function emptyData(): AppData {
     health: emptyHealth(),
     rotinas: defaultRotinas([]),
     metamorfoses: [],
+    bigGoals: [],
     workoutGoal: 3,
     exerciseVideos: {},
     deleted: {},
@@ -253,6 +255,7 @@ export function normalize(raw: unknown): AppData {
     health: normalizeHealth(r.health),
     rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [] },
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
+    bigGoals: normalizeBigGoals(r.bigGoals),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},
@@ -263,6 +266,8 @@ export function normalize(raw: unknown): AppData {
   // M54: rituais com horário viram blocos de "Todos os dias" na primeira vez (precisa dos hábitos já conferidos).
   d = { ...d, rotinas: normalizeRotinas(r.rotinas, d.habits) };
   d = moveProfileGoals(linkMarketItems(seedCategories(d)));
+  // N13 (2c): objetivos da proposta aceita da Metamorfose viram objetivos grandes (uma vez só).
+  d = withMetaGoals(d);
   if (r.version !== 2 && Array.isArray(r.transactions)) d = migrateV1Transactions(d, r.transactions);
   return migrateLegacyIncomes(d);
 }

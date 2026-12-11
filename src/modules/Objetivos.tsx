@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import type { ViewProps } from '../App';
 import { go, useSubAction } from '../router';
 import { useStore } from '../store';
-import type { CareerGoal } from '../types';
+import type { BigGoal, CareerGoal } from '../types';
 import { formatDate, todayISO, uid } from '../utils';
-import { Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Segmented, Sheet, type IconName } from '../ui';
+import { Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
+import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, removeBigGoal, saveBigGoal, toggleLink } from '../grandes';
 import { setBudget } from '../budget';
 import { toggleCheck } from '../habits';
 import {
@@ -21,7 +22,7 @@ import { MoveSheet } from './financas/Caixinhas';
  * A meta continua morando no módulo dela: editar aqui muda lá.
  */
 
-const KIND_ICON: Record<GoalView['kind'], IconName> = { caixinha: 'piggy', habito: 'sprout', ciclo: 'cap', orcamento: 'gauge', carreira: 'briefcase', voce: 'user' };
+const KIND_ICON: Record<GoalView['kind'], IconName> = { caixinha: 'piggy', habito: 'sprout', ciclo: 'cap', orcamento: 'gauge', carreira: 'briefcase', voce: 'user', grande: 'flag' };
 type Filter = 'todas' | GoalArea;
 type Sit = 'tudo' | 'andando' | 'atrasada';
 
@@ -155,10 +156,13 @@ function NewMenu({ onClose, onOwn }: { onClose: () => void; onOwn: (a: CareerGoa
             <Icon name="right" size={18} />
           </button>
         ))}
-        <div className="tile disabled" aria-disabled="true">
+      </div>
+      <div className="quick-list" style={{ marginTop: 10 }}>
+        <button type="button" className="tile" onClick={() => { onClose(); go('grandes/novo'); }}>
           <span className="tile-icon"><Icon name="flag" /></span>
-          <span className="tile-text"><strong>Objetivo grande</strong><span className="muted">Juntar várias metas (em breve)</span></span>
-        </div>
+          <span className="tile-text"><strong>Objetivo grande</strong><span className="muted">Juntar várias metas de qualquer módulo (ex.: viajar em julho)</span></span>
+          <Icon name="right" size={18} />
+        </button>
       </div>
     </Sheet>
   );
@@ -329,10 +333,17 @@ function CareerGoalSheet({ goal, onClose }: { goal: CareerGoal; onClose: () => v
 }
 
 export function ConcluidosPage() {
-  const goals = useGoals().filter((g) => g.status === 'concluida');
   const { data } = useStore();
+  const all = useGoals();
+  const goals = [...all.filter((g) => g.status === 'concluida'), ...doneBigGoalViews(data)].sort((a, b) => (b.doneAt ?? '').localeCompare(a.doneAt ?? ''));
   const [open, setOpen] = useState<GoalView | null>(null);
   const [career, setCareer] = useState<CareerGoal | null>(null);
+  const [big, setBig] = useState<BigGoal | null>(null);
+  const openDone = (x: GoalView) => {
+    if (x.kind === 'grande') setBig(data.bigGoals.find((b) => b.id === x.refId) ?? null);
+    else if (isOwnGoal(x)) setCareer(data.career.goals.find((c) => c.id === x.refId) ?? null);
+    else setOpen(x);
+  };
   const byYear = new Map<string, GoalView[]>();
   for (const g of goals) {
     const y = (g.doneAt ?? '').slice(0, 4) || 'Sem data';
@@ -351,28 +362,189 @@ export function ConcluidosPage() {
           <div className="card-head"><h2>{year}</h2><span className="muted small">{list.length}</span></div>
           <ul className="list">
             {list.map((g) => (
-              <GoalRow key={g.id} g={g} onOpen={(x) => (isOwnGoal(x) ? setCareer(data.career.goals.find((c) => c.id === x.refId) ?? null) : setOpen(x))} />
+              <GoalRow key={g.id} g={g} onOpen={openDone} />
             ))}
           </ul>
         </section>
       ))}
       {open && <GoalSheet g={open} onClose={() => setOpen(null)} />}
       {career && <CareerGoalSheet goal={career} onClose={() => setCareer(null)} />}
+      {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
     </>
   );
 }
 
-/** Objetivos grandes chegam na N10.2. */
-export function GrandesPage() {
+const PRIO_LABEL: Record<BigGoal['priority'], string> = { alta: 'prioridade alta', media: 'prioridade média', baixa: 'prioridade baixa' };
+
+/** Objetivos grandes (N10.2): juntam metas de qualquer módulo; o anel mostra a média das metas ligadas. */
+export function GrandesPage({ route }: ViewProps) {
+  const { data } = useStore();
+  const goals = useGoals();
+  const list = openBigGoals(data, goals);
+  const [big, setBig] = useState<BigGoal | null>(null);
+  useSubAction(route, 'grandes', { novo: () => setBig(newBigGoal()) });
+  const done = data.bigGoals.filter((b) => b.doneAt).length;
+
   return (
     <>
       <PageHeader title="Grandes" />
       <section className="card">
-        <Empty>
-          Em breve: objetivos grandes que juntam várias metas de qualquer módulo (ex.: "Viajar em julho" = caixinha da viagem + passaporte + inglês), com um anel de progresso.
-        </Empty>
+        {list.length ? (
+          <ul className="list">
+            {list.map((v) => (
+              <li key={v.goal.id}>
+                <button type="button" className="row big-goal" onClick={() => setBig(v.goal)}>
+                  <Ring pct={v.pct} size={54} />
+                  <span className="row-body">
+                    <span className="row-title">{v.goal.title}</span>
+                    <span className="row-meta">
+                      {v.linked.length ? `${v.linked.length} ${v.linked.length === 1 ? 'meta ligada' : 'metas ligadas'}` : 'Nenhuma meta ligada'}
+                      {v.goal.deadline ? ` · até ${formatDate(v.goal.deadline)}` : ''}
+                    </span>
+                    <span className="muted small">{PRIO_LABEL[v.goal.priority]}{v.goal.source.startsWith('metamorfose:') ? ' · Metamorfose' : ''}</span>
+                  </span>
+                  {v.status === 'atrasada' && <Pill tone="red">passou do prazo</Pill>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Um objetivo grande junta várias metas de qualquer módulo (ex.: "Viajar em julho" = caixinha da viagem + hábito de inglês + ciclo de estudo). O anel mostra o progresso somado.</Empty>
+        )}
+        <button type="button" className="btn soft block" style={{ marginTop: 12 }} onClick={() => setBig(newBigGoal())}>
+          <Icon name="plusCircle" size={18} /> Novo objetivo grande
+        </button>
+        {done > 0 && <a className="link small" href="#/concluidos" style={{ display: 'block', marginTop: 10, textAlign: 'center' }}>{done} {done === 1 ? 'concluído' : 'concluídos'} (ver em Concluídos)</a>}
       </section>
+      {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
     </>
+  );
+}
+
+/** Criar ou editar um objetivo grande, ligar metas, concluir e excluir. */
+function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void }) {
+  const { data, update } = useStore();
+  const goals = useGoals();
+  const isNew = !data.bigGoals.some((b) => b.id === goal.id);
+  const [g, setG] = useState<BigGoal>(goal);
+  const [linking, setLinking] = useState(false);
+  const v = bigGoalView(g, goals);
+
+  function save(next: BigGoal = g) {
+    if (!next.title.trim()) return notify('Dê um nome ao objetivo', 'Ex.: "Viajar em julho".');
+    update(saveBigGoal({ ...next, title: next.title.trim() }));
+    onClose();
+  }
+
+  return (
+    <Sheet
+      title={isNew ? 'Novo objetivo grande' : 'Objetivo grande'}
+      onClose={onClose}
+      footer={<button type="button" className="btn primary block" onClick={() => save()}>Salvar</button>}
+    >
+      {!isNew && (
+        <div className="big-goal-head">
+          <Ring pct={v.pct} size={64} />
+          <span className="muted small">{v.linked.length ? 'Média das metas ligadas' : 'Ligue metas para ver o progresso'}{g.doneAt ? ` · concluído em ${formatDate(g.doneAt)}` : ''}</span>
+        </div>
+      )}
+      <Field label="Nome">
+        <input className="input" value={g.title} maxLength={80} placeholder="Ex.: Viajar em julho" onChange={(e) => setG({ ...g, title: e.target.value })} autoFocus={isNew} />
+      </Field>
+      <Field label="Prazo (opcional)">
+        <input className="input" type="date" value={g.deadline ?? ''} onChange={(e) => setG({ ...g, deadline: e.target.value || null })} />
+      </Field>
+      <Field label="Prioridade">
+        <Segmented<BigGoal['priority']> label="Prioridade" value={g.priority} onChange={(priority) => setG({ ...g, priority })} options={PRIORITIES} />
+      </Field>
+      <Field label="Como sei que concluí (opcional)">
+        <input className="input" value={g.criterion} maxLength={120} placeholder="Ex.: passagens compradas e hotel reservado" onChange={(e) => setG({ ...g, criterion: e.target.value })} />
+      </Field>
+      <Field label="Observações (opcional)">
+        <textarea className="input" rows={2} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} />
+      </Field>
+
+      <h3 className="section-title">Metas ligadas {v.linked.length ? `(${v.linked.length})` : ''}</h3>
+      {v.linked.length > 0 && (
+        <ul className="list">
+          {v.linked.map((m) => (
+            <li key={m.id} className="row">
+              <span className="tile-icon small"><Icon name={KIND_ICON[m.kind]} size={18} /></span>
+              <span className="row-body">
+                <span className="row-title">{m.title}</span>
+                <Progress pct={m.status === 'concluida' ? 100 : m.pct} tone={m.status === 'atrasada' ? 'red' : 'green'} />
+                <span className="muted small">{m.where}</span>
+              </span>
+              <button type="button" className="icon-btn" aria-label={`Desligar ${m.title}`} onClick={() => setG(toggleLink(g, m.id))}><Icon name="x" size={16} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="btn soft block" onClick={() => setLinking(true)}>
+        <Icon name="link" size={18} /> Ligar uma meta
+      </button>
+
+      {!isNew && (
+        <div className="btn-row" style={{ marginTop: 16 }}>
+          <button type="button" className="btn soft" onClick={() => save({ ...g, doneAt: g.doneAt ? null : todayISO() })}>
+            {g.doneAt ? 'Reabrir objetivo' : 'Concluir objetivo'}
+          </button>
+          <button
+            type="button"
+            className="btn danger"
+            onClick={() => {
+              if (confirm(`Excluir o objetivo "${goal.title}"? As metas ligadas continuam nos módulos delas.`)) {
+                update(removeBigGoal(goal.id));
+                onClose();
+              }
+            }}
+          >
+            <Icon name="trash" size={16} /> Excluir
+          </button>
+        </div>
+      )}
+      {linking && <LinkSheet goals={goals} linked={g.links} onPick={(id) => setG(toggleLink(g, id))} onClose={() => setLinking(false)} />}
+    </Sheet>
+  );
+}
+
+/** Escolher metas de qualquer módulo para ligar ao objetivo grande. */
+function LinkSheet({ goals, linked, onPick, onClose }: { goals: GoalView[]; linked: string[]; onPick: (id: string) => void; onClose: () => void }) {
+  const [area, setArea] = useState<Filter>('todas');
+  const open = goals.filter((x) => x.status !== 'concluida');
+  const areas = AREAS.filter((a) => open.some((x) => x.area === a.id));
+  const shown = open.filter((x) => area === 'todas' || x.area === area);
+  return (
+    <Sheet title="Ligar uma meta" onClose={onClose} footer={<button type="button" className="btn primary block" onClick={onClose}>Pronto</button>}>
+      {open.length > 0 && (
+        <Chips<Filter>
+          label="Área"
+          value={area}
+          onChange={setArea}
+          options={[{ value: 'todas', label: 'Todas', count: open.length }, ...areas.map((a) => ({ value: a.id as Filter, label: a.label, count: open.filter((x) => x.area === a.id).length }))]}
+        />
+      )}
+      {shown.length ? (
+        <ul className="list">
+          {shown.map((m) => {
+            const on = linked.includes(m.id);
+            return (
+              <li key={m.id}>
+                <button type="button" className="row" aria-pressed={on} onClick={() => onPick(m.id)}>
+                  <span className={`career-check${on ? ' on' : ''}`} aria-hidden="true">{on && <Icon name="check" size={13} />}</span>
+                  <span className="row-body">
+                    <span className="row-title">{m.title}</span>
+                    <span className="muted small">{m.where} · {m.value}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <Empty>Ainda não há metas para ligar. Crie uma caixinha, um hábito, um ciclo de estudo ou uma meta pessoal no + de Objetivos.</Empty>
+      )}
+    </Sheet>
   );
 }
 
