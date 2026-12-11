@@ -1,6 +1,6 @@
 # Metamorfose (N13): evento anual de transformação pessoal
 
-> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Pacote **1b feito na v0.205.0** (entrevista e diagnóstico). Pacote **2a feito na v0.206.0** (proposta e aceite). Próximo: **2b compromisso**, depois **2c N10.2 objetivos grandes**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
+> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Pacote **1b feito na v0.205.0** (entrevista e diagnóstico). Pacote **2a feito na v0.206.0** (proposta e aceite). Pacote **2b feito na v0.207.0** (compromisso assinado, edição ativa, barra Histórico · Metamorfose · Compromisso). Próximo: **2c N10.2 objetivos grandes**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
 
 ## Conceito
 "Não se trata de começar de novo. Trata-se de decidir o que você deseja se tornar e construir, aos poucos, o caminho até lá."
@@ -96,7 +96,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 | 1a | ~~Base: dados, abertura automática, convite (sino e Início), chave, casa do evento e histórico~~ (**v0.204.0**). Código: `src/metamorfose.ts` (regras), `src/modules/Metamorfose.tsx` (cartão e tela `#/eventos`) | M/G |
 | 1b | ~~Entrevista e diagnóstico ("o que a Central já sabe", perguntas só do que falta, retrospectiva e organização)~~ (**v0.205.0**). Código: `src/metaEntrevista.ts` (regras), `src/modules/MetaEntrevista.tsx` (telas). Perguntas que os dados já respondem saem: tempo livre (entrevista do Você feita), o que mudar (áreas do Você), estilo ("metas pequenas" no Conte sobre você). Pendências = tarefas atrasadas ou sem prazo há mais de 60 dias | M |
 | 2a | ~~Proposta: regra de carga, base sono/água/rotina, Leve · Equilibrada · Intensa, Manter · Pausar · Integrar, hábitos pequenos, objetivos (texto) e aceite~~ (**v0.206.0**). Código: `src/metaProposta.ts` (regras), `src/modules/MetaProposta.tsx` (tela). Carga = hábitos e ciclos que seguem + hábitos novos (sono e água fora); limite Leve 3 · Equilibrada 5 · Intensa 7, −2 com até 15 min livres, −1 com até 30 min, +1 com 2 h, −1 com sono ruim, mínimo 1. Ciclo de estudo ganhou `pausedAt` (Pausar ciclo em Estudos; pausado sai do cronograma). Aceite: hábitos no Núcleo, pausas, modelo "Dia da Metamorfose" em Rotinas nos dias sem modelo | M/G |
-| 2b | Compromisso assinado (nome e data, rever), edição vira "ativa", barra Histórico · Metamorfose · Compromisso | M |
+| 2b | ~~Compromisso assinado (nome e data, rever), edição vira "ativa", barra Histórico · Metamorfose · Compromisso~~ (**v0.207.0**). Código: `signCommitment`/`eventBarOn` em `src/metamorfose.ts`, telas em `src/modules/MetaCompromisso.tsx`; a barra só aparece com edição ativa (`App.tsx`) | M |
 | 2c | N10.2 objetivos grandes (sessão própria); os objetivos da proposta viram objetivos grandes | M/G |
 | 3 | Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses | M |
 | 4 | Pet borboleta (pixel art moderna) | M |

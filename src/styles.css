@@ -17581,3 +17581,11 @@ body:not(.no-glass) .mj-wins {
 .meta-prop .iv-body h3.set-block { margin-bottom: -8px; }
 .meta-prop .iv-top .meta-badge { margin-right: auto; }
 .meta-prop .iv-foot .btn.primary { flex: 1; }
+/* N13 2b: compromisso */
+.meta-quote { margin: 12px 0 8px; padding: 12px 14px; border-left: 3px solid var(--accent); font-style: italic; line-height: 1.55; background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 0 12px 12px 0; }
+.meta-sig { margin: 0 0 10px; text-align: right; color: var(--accent); font-weight: 600; }
+.meta-commit.old { opacity: 0.75; }
+.meta-commit.old .meta-sig { color: var(--muted, inherit); }
+.meta-sign .meta-quote-edit { font-style: italic; line-height: 1.55; }
+.meta-sign .field { display: grid; gap: 4px; }
+.meta-sign .iv-body > .btn.ghost { align-self: flex-start; }

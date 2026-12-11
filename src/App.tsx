@@ -20,6 +20,8 @@ import { Diario } from './modules/Diario';
 import { Agenda } from './modules/Agenda';
 import { Guardados, keptCount } from './modules/Mais';
 import { Eventos } from './modules/Metamorfose';
+import { MetaCompromisso, MetaHistorico } from './modules/MetaCompromisso';
+import { eventBarOn } from './metamorfose';
 import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
@@ -89,6 +91,9 @@ export const SECTIONS: Section[] = [
   { path: 'voce', label: 'Você', icon: 'user', view: Voce },
   // N13: eventos especiais (Metamorfose); atalho na gaveta, fora da lista de módulos.
   { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos },
+  // N13 2b: barra da casa do evento (Histórico · Metamorfose · Compromisso), com a edição ativa.
+  { path: 'metahist', label: 'Histórico', icon: 'archive', view: MetaHistorico },
+  { path: 'compromisso', label: 'Compromisso', icon: 'notePen', view: MetaCompromisso },
   // M63: atalhos do Você na barra (Seu personagem · Você · Sua história).
   { path: 'personagem', label: 'Seu personagem', icon: 'sword', view: VocePersonagem },
   { path: 'historia', label: 'Sua história', icon: 'book', view: VoceHistoria },
@@ -379,7 +384,9 @@ export function App() {
   // Na Jornada (imersão à parte), a faixa e a barra do jogo sempre encolhem ao rolar, sem depender
   // da opção "esconder ao rolar" do sistema (que vale só fora dela).
   const barHidden = (gameBar || data.settings.hideOnScroll) && scrollHidden;
-  const bar = barFor(section.path);
+  // N13 2b: a barra da Metamorfose só aparece com a edição ativa (compromisso assinado).
+  const anyBar = barFor(section.path);
+  const bar = anyBar?.id === 'eventos' && !eventBarOn(data) ? null : anyBar;
   const barIndex = bar ? activeIndex(bar, section.path) : null;
   useScrollingClass();
   // E26: nome embaixo dos ícones da barra (opcional).

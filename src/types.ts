@@ -969,7 +969,7 @@ export interface AppData {
 export type MetaStatus = 'adiado' | 'recusado' | 'andamento' | 'ativa' | 'encerrada';
 export type MetaIntensity = 'leve' | 'equilibrada' | 'intensa';
 
-/** Uma edição da Metamorfose (ex.: 2027). A entrevista, a proposta e o compromisso chegam nos próximos pacotes. */
+/** Uma edição da Metamorfose (ex.: 2027). Entrevista (1b), proposta (2a) e compromisso (2b). */
 export interface Metamorfose {
   id: string;
   /** Só anual por enquanto (dados prontos para semestral depois). */
@@ -988,7 +988,19 @@ export interface Metamorfose {
   answers: Record<string, string>;
   /** N13 pacote 2a: a proposta (rascunho até o aceite). null = ainda não aberta. */
   proposal: MetaProposal | null;
+  /** N13 pacote 2b: o compromisso assinado. Assinar deixa a edição "ativa". null = ainda não assinado. */
+  commitment: MetaCommitment | null;
   updatedAt: string;
+}
+
+/** Texto assinado com nome e data. Pode ser revisto: a versão anterior vai para `past`. Não vira cobrança. */
+export interface MetaCommitment {
+  text: string;
+  name: string;
+  /** AAAA-MM-DD */
+  signedAt: string;
+  /** Versões anteriores, da mais antiga para a mais nova. */
+  past: { text: string; name: string; signedAt: string }[];
 }
 
 /** Hábito ou ciclo atual na proposta: segue como está, pausa ou entra na Metamorfose. */

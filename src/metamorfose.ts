@@ -2,7 +2,7 @@
  * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
  * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
  */
-import type { AppData, Metamorfose, MetaChoice, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
+import type { AppData, Metamorfose, MetaChoice, MetaCommitment, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 
 /** "Agora não" adia o convite por estes dias. */
@@ -62,7 +62,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -87,6 +87,38 @@ export function offSeasonYear(today: string): number {
   return inviteWindow(today)?.year ?? Number(today.slice(0, 4));
 }
 
+/** Pacote 2b: texto-modelo do compromisso (a pessoa pode mudar antes de assinar). */
+export const COMMITMENT_TEXT =
+  'Eu reconheço que minha evolução não será linear. Comprometo-me a dedicar atenção ao meu desenvolvimento, respeitar meus limites, rever minhas escolhas e continuar construindo aquilo que considero importante. Não preciso fazer tudo. Preciso reconhecer o que realmente importa.';
+
+/** Dá para assinar (ou rever) o compromisso: a proposta já foi aceita. */
+export function canSign(ed: Metamorfose): boolean {
+  return !!ed.proposal?.acceptedAt && (ed.status === 'andamento' || ed.status === 'ativa');
+}
+
+/**
+ * Assina o compromisso (texto e nome não vazios). A edição vira "ativa".
+ * Rever: a versão anterior vai para o histórico do compromisso, nada se perde.
+ */
+export function signCommitment(d: AppData, id: string, text: string, name: string, today: string): AppData {
+  const ed = d.metamorfoses.find((m) => m.id === id);
+  const t = text.trim();
+  const n = name.trim();
+  if (!ed || !canSign(ed) || !t || !n) return d;
+  const old = ed.commitment;
+  const commitment: MetaCommitment = {
+    text: t, name: n, signedAt: today,
+    past: old ? [...old.past, { text: old.text, name: old.name, signedAt: old.signedAt }] : [],
+  };
+  const stamp = new Date().toISOString();
+  return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === id ? { ...m, commitment, status: 'ativa' as const, updatedAt: stamp } : m)) };
+}
+
+/** A casa do evento ganha a barra Histórico · Metamorfose · Compromisso quando há uma edição ativa. */
+export function eventBarOn(d: Pick<AppData, 'metamorfoses'>): boolean {
+  return currentEdition(d)?.status === 'ativa';
+}
+
 /** Backup e dados antigos: só o que tem id e ano; o resto ganha padrão. */
 export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
   if (!Array.isArray(raw)) return [];
@@ -107,6 +139,7 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
         ? Object.fromEntries(Object.entries(x.answers as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'))
         : {},
       proposal: normalizeProposal(x.proposal),
+      commitment: normalizeCommitment(x.commitment),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }
@@ -127,4 +160,18 @@ function normalizeProposal(raw: unknown): MetaProposal | null {
     created: strs(p.created),
     acceptedAt: typeof p.acceptedAt === 'string' && p.acceptedAt ? p.acceptedAt : null,
   };
+}
+
+/** Compromisso (pacote 2b): sem texto, nome ou data = não assinado. */
+function normalizeCommitment(raw: unknown): MetaCommitment | null {
+  const one = (v: unknown) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const c = v as Record<string, unknown>;
+    const ok = (k: string) => typeof c[k] === 'string' && !!(c[k] as string).trim();
+    return ok('text') && ok('name') && ok('signedAt') ? { text: c.text as string, name: c.name as string, signedAt: c.signedAt as string } : null;
+  };
+  const cur = one(raw);
+  if (!cur) return null;
+  const past = Array.isArray((raw as { past?: unknown }).past) ? ((raw as { past: unknown[] }).past.map(one).filter(Boolean) as MetaCommitment['past']) : [];
+  return { ...cur, past };
 }
