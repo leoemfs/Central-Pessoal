@@ -12,6 +12,7 @@ import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
 import { noticeKindOn } from './widgets.ts';
 import { inviteFor } from './metamorfose.ts';
+import { markFor, markText } from './metaAcompanhamento.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
@@ -214,6 +215,22 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       title: `Pronto para a sua Metamorfose ${meta.year}?`,
       meta: meta.daysLeft > 0 ? `Evento especial · fecha em ${meta.daysLeft} dia${meta.daysLeft === 1 ? '' : 's'}` : 'Evento especial · fecha hoje',
       ref: String(meta.year),
+      done: 'Abrir',
+      edit: { to: 'eventos', label: 'Metamorfose' },
+    });
+  }
+
+  // N13 pacote 3: marcos de 3, 6 e 9 meses da Metamorfose ativa (14 dias no sino; abrir tira o aviso).
+  const mark = markFor(d, today);
+  if (mark) {
+    const t = markText(mark);
+    out.push({
+      key: `metamorfose:${mark.year}:${mark.months}m`,
+      group: 'hoje',
+      kind: 'metamorfose',
+      title: t.title,
+      meta: t.meta,
+      ref: 'marco',
       done: 'Abrir',
       edit: { to: 'eventos', label: 'Metamorfose' },
     });
