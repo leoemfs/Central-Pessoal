@@ -27,6 +27,26 @@ Os caminhos avaliados:
 | Não falhe duas vezes | 20h, só quando o hábito falhou ontem e está pendente | "Ontem ficou faltando Ler 10 min. Hoje é o dia." | O hábito |
 | Jornada (com o Modo Jornada) | 1 por dia, no máximo | "Seu presente do dia está esperando" | A Jornada |
 
+## Toques do dia: lembretes de prática (N14, 12/12/2026)
+Ideia do Leonardo: separar as notificações em dois tipos.
+- **Avisos dos módulos** (essenciais): contas, tarefas, compromissos, doses. É a tabela acima.
+- **Toques do dia** (nome sugerido; a confirmar): lembretes leves que fazem a pessoa circular pelo app, sem exigir registro. Tocar leva direto à área certa.
+
+| Toque (exemplo) | Leva para |
+|---|---|
+| "Vamos registrar sua noite de sono?" | Saúde › sono |
+| "Não se esqueça de beber água!" | Saúde › água |
+| "Escrever faz bem: que tal anotar seu dia no Diário?" | Diário, entrada de hoje |
+| "(personagem) espera por você na Jornada" | Jornada |
+| "(personagem) evolui quando você cumpre as atividades do dia, sem pressão!" | Jornada |
+| "Abandonar um hábito nunca é fácil. Um dia de cada vez." (motivacional) | Núcleo, hábito ligado |
+
+**Regras propostas:** a pessoa escolhe quais toques quer e o horário de cada um; no máximo 2 a 3 por dia; silêncio à noite; **não lembra o que já foi feito** (sono registrado, meta de água batida, Diário escrito); várias frases por toque, sem repetir seguido; tom sem cobrança.
+
+**Configurações › Notificações** (categoria nova): **Avisos dos módulos** (liga/desliga por módulo) · **Toques do dia** (lista para marcar, com horário).
+
+**Limite técnico:** igual aos avisos, sem app Android (ou servidor) o celular não avisa com o app fechado. **Parte 1 (M, já dá para fazer):** escolhas em Configurações, regra pura que monta os toques do dia (com testes), e os toques aparecem no **sino** (E69) e no Início. **Parte 2 (com o app Android):** viram notificações de verdade, num canal próprio do Android ("Toques do dia"), que a pessoa também pode silenciar pelo celular.
+
 ## Regras
 - **Cada tipo de aviso liga e desliga** em Configurações › Notificações, com o horário padrão ajustável.
 - **Horário de silêncio:** nada entre a hora de dormir e a de acordar (os horários de Você).
