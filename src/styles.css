@@ -17599,3 +17599,15 @@ body:not(.no-glass) .mj-wins {
 .meta-sign .meta-quote-edit { font-style: italic; line-height: 1.55; }
 .meta-sign .field { display: grid; gap: 4px; }
 .meta-sign .iv-body > .btn.ghost { align-self: flex-start; }
+
+/* N13 Metamorfose, pacote 4: pet borboleta na Jornada */
+.jn-campcard.meta-pet {
+  border-color: rgb(140 79 235 / 0.4);
+  background: linear-gradient(160deg, rgb(86 39 150 / 0.28), var(--raised) 70%);
+}
+.meta-pet-art { position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+.meta-pet-art img { max-width: 64px; max-height: 64px; image-rendering: pixelated; animation: meta-pet-float 2.8s ease-in-out infinite; }
+.meta-pet-art.rest img { animation: none; opacity: 0.8; }
+.meta-pet-z { position: absolute; top: -2px; right: 0; font-size: 11px; font-weight: 700; color: #d9c2ff; letter-spacing: 1px; }
+@keyframes meta-pet-float { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .meta-pet-art img { animation: none; } }
