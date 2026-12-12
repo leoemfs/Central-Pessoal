@@ -13452,6 +13452,12 @@ body.bar-labels.jn-tall {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
+/* Avisos rápidos (Sincronizando…, salvo etc.): vidro fosco como os menus, fechado o bastante para ler (12/12). */
+.toast {
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
 .sticky-head {
   background: transparent;
 }
