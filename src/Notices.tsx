@@ -16,11 +16,15 @@ import {
 } from './notices';
 import type { AppData } from './types';
 import { todayISO } from './utils';
-import { ModesSheet } from './AvisosWidgets';
+import { dayToques, dismissToques, type Toque } from './toques';
+import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
   orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star',
+};
+const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
+  sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' },
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 
@@ -50,6 +54,22 @@ export function useNotices(): Notice[] {
   }, [data, cloud, tick]);
 }
 
+/** N14: toques do dia à mostra agora (recalcula a cada minuto, para chegarem na hora). */
+export function useToques(): Toque[] {
+  const { data } = useStore();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return useMemo(() => {
+    const now = new Date();
+    const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    return dayToques(data, todayISO(), hm, data.settings.notices.dismissed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, tick]);
+}
+
 /** Muda os dados e oferece Desfazer (volta ao que era antes). */
 function useAct() {
   const { data, update } = useStore();
@@ -64,7 +84,9 @@ function useAct() {
 export function NoticeBell() {
   const { data, update } = useStore();
   const list = useNotices();
-  const b = badge(list);
+  const toques = useToques();
+  const b0 = badge(list);
+  const b = { count: b0.count + toques.length, urgent: b0.urgent };
   const [open, setOpen] = useState(false);
   const [pull, setPull] = useState<number | null>(null);
   const start = useRef<{ y: number; moved: boolean } | null>(null);
@@ -100,7 +122,7 @@ export function NoticeBell() {
       <button
         type="button"
         className="icon-btn nc-bell"
-        aria-label={b.count ? `Avisos: ${b.count}` : 'Avisos'}
+        aria-label={b.count ? `Notificações: ${b.count}` : 'Notificações'}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -118,20 +140,24 @@ export function NoticeBell() {
           </span>
         )}
       </button>
-      {(open || pull !== null) && <NoticeCenter list={list} pull={open ? null : pull} onClose={() => setOpen(false)} />}
+      {(open || pull !== null) && <NoticeCenter list={list} toques={toques} pull={open ? null : pull} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
 /** A central: desce do topo até logo acima da barra de baixo. */
-function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | null; onClose: () => void }) {
+function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques: Toque[]; pull: number | null; onClose: () => void }) {
   const today = todayISO();
+  const { data, update } = useStore();
+  const [avisosOpen, setAvisosOpen] = useState(true);
+  const toquesOpen = !data.settings.notices.toques.collapsed;
+  const setToquesOpen = (open: boolean) =>
+    update((d) => ({ ...d, settings: { ...d.settings, notices: { ...d.settings.notices, toques: { ...d.settings.notices.toques, collapsed: !open } } } }));
   const act = useAct();
   const panel = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const [menu, setMenu] = useState<Notice | null>(null);
-  const [modes, setModes] = useState(false);
   const list$ = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
   const groups = groupNotices(list);
@@ -240,6 +266,13 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
     }
     act((d) => dismissNotices(d, [n], today), 'Aviso dispensado');
   }
+  function openToque(t: Toque) {
+    close();
+    window.setTimeout(() => go(t.to), 280);
+  }
+  function dismissToque(t: Toque) {
+    act((d) => dismissToques(d, [t.key], today), 'Toque dispensado por hoje');
+  }
   function notYet(n: Notice) {
     act((d) => snoozeNotice(d, n.key, snoozeUntil('amanha0', new Date()), new Date()), 'Pergunto de novo amanhã');
   }
@@ -256,21 +289,34 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
         aria-label="Avisos"
       >
         <div className="nc-head" {...handle}>
-          <h2>Avisos</h2>
-          <span className="muted small">{list.length ? `${list.length} ${list.length === 1 ? 'aviso' : 'avisos'}` : ''}</span>
-          <button type="button" className="link small nc-modes" onClick={() => setModes(true)}>
-            Avisos e widgets
+          <h2>Notificações</h2>
+          <button
+            type="button"
+            className="link small nc-modes"
+            onClick={() => {
+              close();
+              window.setTimeout(() => go('ajustes/notificacoes'), 280);
+            }}
+          >
+            Ajustes
           </button>
         </div>
         <div className="nc-list" ref={list$}>
-          {groups.length === 0 && (
+          {groups.length === 0 && toques.length === 0 && (
             <div className="nc-empty">
               <Icon name="check" size={28} />
               <strong>Tudo em dia</strong>
               <span className="muted small">Nenhum aviso agora.</span>
             </div>
           )}
-          {groups.map((g) => {
+          {groups.length > 0 && <GroupHead label="Avisos" count={list.length} open={avisosOpen} onToggle={() => setAvisosOpen(!avisosOpen)} />}
+          {!avisosOpen && groups.length > 0 && (
+            <button type="button" className="nc-stack" onClick={() => setAvisosOpen(true)}>
+              <span className="nc-title">{groups[0].items[0].title}</span>
+              <span className="nc-meta">{list.length > 1 ? `+ ${list.length - 1} ${list.length === 2 ? 'aviso' : 'avisos'} · toque para abrir` : 'Toque para abrir'}</span>
+            </button>
+          )}
+          {avisosOpen && groups.map((g) => {
             const canClear = g.items.some((n) => !n.sticky);
             return (
               <section key={g.id} className="nc-group">
@@ -288,10 +334,23 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
               </section>
             );
           })}
+          {toques.length > 0 && (
+            <>
+              <GroupHead label="Toques do dia" count={toques.length} open={toquesOpen} onToggle={() => setToquesOpen(!toquesOpen)} />
+              {toquesOpen ? (
+                toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} />)
+              ) : (
+                <button type="button" className="nc-stack" onClick={() => setToquesOpen(true)}>
+                  <span className="nc-title">{toques[0].title}</span>
+                  <span className="nc-meta">{toques.length > 1 ? `+ ${toques.length - 1} ${toques.length === 2 ? 'toque' : 'toques'} · toque para abrir` : 'Toque para abrir'}</span>
+                </button>
+              )}
+            </>
+          )}
         </div>
         <div className="nc-foot" {...handle}>
-          {clearable.length > 0 && (
-            <button type="button" className="btn soft" onClick={() => act((d) => dismissNotices(d, clearable, today), 'Avisos limpos')}>
+          {clearable.length + toques.length > 0 && (
+            <button type="button" className="btn soft" onClick={() => act((d) => dismissToques(dismissNotices(d, clearable, today), toques.map((t) => t.key), today), 'Notificações limpas')}>
               Limpar tudo
             </button>
           )}
@@ -301,9 +360,47 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
         </div>
       </div>
       {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={close} />}
-      {modes && <ModesSheet onClose={() => setModes(false)} />}
     </>,
     document.body,
+  );
+}
+
+/** Cabeçalho de grupo, no estilo do Android: nome, contagem e a seta ^ para recolher. */
+function GroupHead({ label, count, open, onToggle }: { label: string; count: number; open: boolean; onToggle: () => void }) {
+  return (
+    <div className="nc-sect">
+      <strong>
+        {label} <span>({count})</span>
+      </strong>
+      <button type="button" className={`nc-fold${open ? '' : ' closed'}`} aria-expanded={open} aria-label={open ? `Recolher ${label}` : `Abrir ${label}`} onClick={onToggle}>
+        <Icon name="up" size={18} />
+      </button>
+    </div>
+  );
+}
+
+/** Um toque do dia: cartão com hora, botão da área certa e × para dispensar por hoje. */
+function ToqueCard({ t, onOpen, onDismiss }: { t: Toque; onOpen: () => void; onDismiss: () => void }) {
+  const ic = TOQUE_ICON[t.id];
+  return (
+    <div className="nc-toque">
+      <span className={`nc-icon ${ic.tone}`}>
+        <Icon name={ic.icon} size={18} />
+      </span>
+      <div className="nc-toque-body">
+        <div className="nc-toque-head">
+          <span className="nc-toque-title">{t.title}</span>
+          <span className="nc-time">{t.time}</span>
+        </div>
+        <span className="nc-meta">{t.meta}</span>
+        <button type="button" className="nc-act" onClick={onOpen}>
+          {t.open}
+        </button>
+      </div>
+      <button type="button" className="icon-btn nc-x" aria-label="Dispensar por hoje" onClick={onDismiss}>
+        <Icon name="x" size={16} />
+      </button>
+    </div>
   );
 }
 

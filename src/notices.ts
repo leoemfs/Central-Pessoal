@@ -11,6 +11,7 @@ import { habitsOfDay, toggleCheck } from './habits.ts';
 import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
 import { noticeKindOn } from './widgets.ts';
+import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
@@ -46,7 +47,7 @@ export interface Notice {
   newDate?: boolean;
 }
 
-export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana' };
+export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() };
 
 /** Situação do aparelho que não está nos dados (backup e nuvem), calculada na tela. */
 export interface NoticeEnv {

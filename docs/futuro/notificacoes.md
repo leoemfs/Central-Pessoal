@@ -49,6 +49,8 @@ Ideia do Leonardo: separar as notificações em dois tipos.
 
 **Prévia aprovada (12/12):** o sino mostra dois **grupos, como no Android**: **Avisos (n)** e **Toques do dia (n)**, cada um com a seta ^ para recolher; cada notificação continua um cartão separado, com hora (nada de juntar tudo). Recolhido, o grupo vira uma pilha de cartões; os avisos nunca começam recolhidos. Cada toque tem o botão da área certa e **🔔 Tornar lembrete** (texto, repetir, horários, Google Agenda ligado). Configurações › Notificações: avisos por módulo e lista de toques com horário, máximo por dia e silêncio.
 
+**Feito (parte 1, v0.211.0, 12/12):** Configurações › Notificações (avisos por módulo com Aviso · Widget · Desligado; toques com horário; máximo por dia 1 a 5; silêncio), regra pura em `src/toques.ts` (com testes) e sino em grupos (Avisos · Toques do dia, ^ para recolher; × dispensa o toque só naquele dia). O máximo vale para os primeiros toques do dia, em ordem de hora: um toque feito não abre vaga para outro. A Frase do dia vale a partir do fim do silêncio e leva ao Núcleo. **Fica para a parte 2:** Tornar lembrete (Google Agenda) e os toques no Início.
+
 **Limite técnico:** igual aos avisos, sem app Android (ou servidor) o celular não avisa com o app fechado. **Parte 1 (M, já dá para fazer):** escolhas em Configurações, regra pura que monta os toques do dia (com testes), e os toques aparecem no **sino** (E69) e no Início. **Parte 2 (com o app Android):** viram notificações de verdade, num canal próprio do Android ("Toques do dia"), que a pessoa também pode silenciar pelo celular.
 
 ## Regras
