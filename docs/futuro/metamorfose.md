@@ -87,7 +87,8 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 ## Decisões
 - **Tomadas (10/12):** nome Metamorfose; pet é a borboleta (lobinho só referência); sono, água e rotinas são essenciais e entram na base; pausar/incluir hábitos e ciclos atuais ao aceitar; revisões semanal, trimestral (compromisso), semestral e anual.
 - **Confirmadas (10/12, "pode começar"):** **Eventos é atalho na gaveta** (como Você e Guardados; aparece com a chave ligada ou com alguma edição guardada), não módulo fixo; começar **só anual**, com dados prontos para semestral depois; **3 níveis de intensidade** (Leve · Equilibrada · Intensa), **Leve como padrão**.
-- **A confirmar:** pet ligado à presença, chefe aos objetivos reais, missões dão XP como hoje.
+- **Confirmadas (12/12, pacote 4):** a fase do pet muda pelos marcos (ovo ao assinar, lagarta aos 3 meses, casulo aos 6, borboleta aos 9; nunca volta); a presença (revisão, Diário, sono nos últimos 7 dias) muda só o jeito: ativo ou descansando.
+- **A confirmar:** chefe aos objetivos reais, missões dão XP como hoje.
 
 ## Divisão em pacotes (proposta)
 | Pacote | O que entra | Tam. |
@@ -99,7 +100,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 | 2b | ~~Compromisso assinado (nome e data, rever), edição vira "ativa", barra Histórico · Metamorfose · Compromisso~~ (**v0.207.0**). Código: `signCommitment`/`eventBarOn` em `src/metamorfose.ts`, telas em `src/modules/MetaCompromisso.tsx`; a barra só aparece com edição ativa (`App.tsx`) | M |
 | 2c | ~~N10.2 objetivos grandes; os objetivos da proposta viram objetivos grandes~~ (**v0.208.0**). Código: `src/grandes.ts` (`withMetaGoals`, chamado no aceite e no `normalize()`), tela em `src/modules/Objetivos.tsx` | M |
 | 3 | ~~Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses~~ (**v0.209.0**). Código: `src/metaAcompanhamento.ts` (regras: `activeEdition`, `metaHabits`, `metaWeek`, `marks`, `markFor`), bloco em `src/modules/Revisao.tsx`, aviso em `src/notices.ts`. Decidido em 12/12: o bloco só aparece com a edição **Ativa**; sem prévia nova. Marcos aos 3, 6 e 9 meses de 1º/01 (ou da assinatura, se depois), 14 dias no sino; "Deixar ir" arquiva o hábito (com Desfazer); "O que está pesando?" entra na reflexão | M |
-| 4 | Pet borboleta (pixel art moderna) | M |
+| 4 | ~~Pet borboleta (pixel art moderna)~~ (**v0.210.0**). Código: `src/metaPet.ts` (regras: `metaPet`, `phaseOn`, `petLine`), cartão `src/modules/MetaPet.tsx` na aba principal da Jornada (depois da Campanha); imagens em `src/assets/meta-pet-*.png`. Só com edição Ativa e Eventos especiais ligados; tocar abre `#/eventos` | M |
 | 5 | Missões do evento | M |
 | 6 | Chefe do evento | M |
 | 7 | Encerramento anual (só preciso até dez/2027) | M |

@@ -20,6 +20,7 @@ import { MissionsCard, WeekCard } from './JornadaMissoes';
 import { BoxCard, HudTabs, Notices, QuaseLa, Stats3 } from './JornadaTopo';
 import { BausView } from './JornadaBaus';
 import { CampCard, CampanhaView } from './JornadaCampanha';
+import { MetaPetCard } from './MetaPet';
 import { go, useRoute } from '../router';
 import { journeyTab } from '../jornada/tabs';
 import { Entrevista } from './JornadaEntrevista';
@@ -537,6 +538,7 @@ export function JornadaHome() {
 
       <GiftCard />
       <CampCard />
+      <MetaPetCard />
       <BoxCard />
       <Notices />
 
