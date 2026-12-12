@@ -15,6 +15,9 @@ import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
 import { entryTitle } from './Diario';
 import { applyTip, dismissTip } from '../rotinas';
+import { activeEdition, metaHabits, metaWeek } from '../metaAcompanhamento';
+import { archiveHabit } from '../habits';
+import { fmtDuration } from '../saude';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -37,6 +40,11 @@ export function Revisao() {
   const [worked, setWorked] = useState('');
   const [didnt, setDidnt] = useState('');
   const [adjust, setAdjust] = useState('');
+  // N13 pacote 3: bloco da Metamorfose (só com a edição Ativa, compromisso assinado).
+  const meta = activeEdition(data);
+  const [heavy, setHeavy] = useState('');
+  const mHabits = useMemo(() => (meta ? metaHabits(data, meta, today) : []), [data, meta, today]);
+  const mWeek = useMemo(() => (meta ? metaWeek(data, start, today) : null), [data, meta, start, today]);
   const [saved, setSaved] = useState(false);
   const inProgress = today >= start && today < r.end;
   const routinePct = r.routineScheduled ? Math.round((r.routineDone / r.routineScheduled) * 100) : null;
@@ -46,6 +54,7 @@ export function Revisao() {
     setWorked('');
     setDidnt('');
     setAdjust('');
+    setHeavy('');
     setSaved(false);
   }
 
@@ -53,6 +62,7 @@ export function Revisao() {
     const parts = [
       worked.trim() && `O que funcionou:\n${worked.trim()}`,
       didnt.trim() && `O que não funcionou:\n${didnt.trim()}`,
+      heavy.trim() && `O que está pesando:\n${heavy.trim()}`,
       adjust.trim() && `O que ajustar na próxima semana:\n${adjust.trim()}`,
     ].filter(Boolean);
     if (!parts.length) return;
@@ -71,6 +81,7 @@ export function Revisao() {
     update(upsert('journal', entry));
     setWorked('');
     setDidnt('');
+    setHeavy('');
     setAdjust('');
     setSaved(true);
   }
@@ -412,6 +423,66 @@ export function Revisao() {
         </section>
       </div>
 
+      {meta && mWeek && (
+        <section className="card">
+          <div className="card-head">
+            <h2>Metamorfose {meta.year}</h2>
+            <a className="link" href="#/eventos">
+              Compromisso
+            </a>
+          </div>
+          <ul className="list">
+            <li className="row">
+              <div className="row-body">
+                <span className="row-title">Sono</span>
+                <span className="row-meta">
+                  {mWeek.nights} noite{mWeek.nights === 1 ? '' : 's'} registrada{mWeek.nights === 1 ? '' : 's'}
+                </span>
+              </div>
+              <span className="tabular">{mWeek.sleepAvg === null ? '—' : `${fmtDuration(mWeek.sleepAvg)} de média`}</span>
+            </li>
+            <li className="row">
+              <div className="row-body">
+                <span className="row-title">Água</span>
+                <span className="row-meta">dias com a meta batida</span>
+              </div>
+              <span className="tabular">
+                {mWeek.waterDays} de {mWeek.days}
+              </span>
+            </li>
+          </ul>
+          {mHabits.length > 0 && (
+            <>
+              <p className="day-sub">Hábitos da Metamorfose</p>
+              <ul className="list">
+                {mHabits.map((h) => {
+                  const w = r.routine.find((x) => x.habit.id === h.id);
+                  return (
+                    <li key={h.id} className="row">
+                      <div className="row-body">
+                        <span className="row-title">{h.name}</span>
+                        <span className="row-meta">{w ? `${w.done} de ${w.scheduled} nesta semana` : 'nada programado nesta semana'}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn ghost small"
+                        onClick={() => {
+                          update(archiveHabit(h.id, today));
+                          notify(`${h.name}: deixado ir`, 'O histórico fica em Arquivados.', { action: { label: 'Desfazer', fn: () => update(archiveHabit(h.id, null)) } });
+                        }}
+                      >
+                        Deixar ir
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="muted small">Deixar ir também é ajuste, sem culpa. O que está pesando entra na reflexão abaixo.</p>
+            </>
+          )}
+        </section>
+      )}
+
       <section className="card raised">
         <div className="card-head">
           <h2>Reflexão</h2>
@@ -424,10 +495,15 @@ export function Revisao() {
           <Field label="O que não funcionou?">
             <textarea className="input" rows={2} value={didnt} onChange={(e) => setDidnt(e.target.value)} placeholder="Ex.: gastei mais com delivery" />
           </Field>
+          {meta && (
+            <Field label="O que está pesando?">
+              <textarea className="input" rows={2} value={heavy} onChange={(e) => setHeavy(e.target.value)} placeholder="Ex.: acordar cedo todo dia" />
+            </Field>
+          )}
           <Field label="O que ajustar na próxima semana?">
             <textarea className="input" rows={2} value={adjust} onChange={(e) => setAdjust(e.target.value)} placeholder="Ex.: preparar marmitas no domingo" />
           </Field>
-          <button type="button" className="btn primary block" disabled={!worked.trim() && !didnt.trim() && !adjust.trim()} onClick={saveReflection}>
+          <button type="button" className="btn primary block" disabled={!worked.trim() && !didnt.trim() && !heavy.trim() && !adjust.trim()} onClick={saveReflection}>
             <Icon name="journal" size={18} /> {existing ? 'Acrescentar ao registro da revisão' : 'Salvar no diário'}
           </button>
           {saved && <p className="muted small center">Reflexão salva no diário com a etiqueta “Revisão”.</p>}

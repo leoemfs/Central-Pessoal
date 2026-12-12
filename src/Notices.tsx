@@ -223,7 +223,7 @@ function NoticeCenter({ list, pull, onClose }: { list: Notice[]; pull: number | 
   function done(n: Notice) {
     if (n.kind === 'revisao' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
       if (n.kind === 'revisao' || n.kind === 'metamorfose') {
-        if (n.kind === 'revisao') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
+        if (n.kind === 'revisao' || n.ref === 'marco') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
         close();
         window.setTimeout(() => go(n.edit.to), 280);
         return;
