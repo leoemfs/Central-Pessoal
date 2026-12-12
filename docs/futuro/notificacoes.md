@@ -45,6 +45,8 @@ Ideia do Leonardo: separar as notificações em dois tipos.
 
 **Configurações › Notificações** (categoria nova): **Avisos dos módulos** (liga/desliga por módulo) · **Toques do dia** (lista para marcar, com horário).
 
+**Decisão (12/12, Leonardo):** por hora, o app funcional mesmo sem ser independente. Os toques são **notificações internas** (sino e Início), cada uma com **"Tornar lembrete"**: vira lembrete com 🔔 e vai para o **Google Agenda** (N9.5), que avisa no celular. Prévia **simples** (não navegável, fiel ao app) pedida antes de construir.
+
 **Limite técnico:** igual aos avisos, sem app Android (ou servidor) o celular não avisa com o app fechado. **Parte 1 (M, já dá para fazer):** escolhas em Configurações, regra pura que monta os toques do dia (com testes), e os toques aparecem no **sino** (E69) e no Início. **Parte 2 (com o app Android):** viram notificações de verdade, num canal próprio do Android ("Toques do dia"), que a pessoa também pode silenciar pelo celular.
 
 ## Regras
