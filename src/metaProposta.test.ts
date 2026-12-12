@@ -69,7 +69,8 @@ test('N13 2a: aceitar cria hábitos, pausa hábito e ciclo, monta o Dia da Metam
   const saved = out.metamorfoses[0].proposal!;
   assert.equal(saved.acceptedAt, T);
   assert.deepEqual(saved.goals, ['Dormir melhor']);
-  assert.equal(saved.created.length, 2);
+  assert.equal(saved.created.length, 3, 'hábito novo + modelo de dia + objetivo grande (N10.2)');
+  assert.deepEqual(out.bigGoals.map((b) => b.title), ['Dormir melhor']);
   assert.equal(currentItems(out, T).length, 2, 'pausados saem da carga');
 });
 

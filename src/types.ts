@@ -957,6 +957,8 @@ export interface AppData {
   rotinas: Rotinas;
   /** N13: edições da Metamorfose (uma por ano, nunca sobrescrita). */
   metamorfoses: Metamorfose[];
+  /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
+  bigGoals: BigGoal[];
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
@@ -1011,12 +1013,33 @@ export interface MetaProposal {
   newHabits: string[];
   /** Hábito ou ciclo atual (id) → escolha. Sem entrada = manter. */
   choices: Record<string, MetaChoice>;
-  /** Objetivos principais (até 3), por enquanto só texto; viram objetivos grandes no N10.2. */
+  /** Objetivos principais (até 3); ao aceitar, viram objetivos grandes (N10.2, ids em `created`). */
   goals: string[];
   /** O que o aceite criou (hábitos novos e modelo de dia), para mostrar e ligar depois. */
   created: string[];
   /** Dia do aceite (AAAA-MM-DD); null = rascunho. */
   acceptedAt: string | null;
+}
+
+// ---------- Objetivos grandes (N10.2) ----------
+export type BigGoalPriority = 'alta' | 'media' | 'baixa';
+
+export interface BigGoal {
+  id: string;
+  title: string;
+  /** AAAA-MM-DD, opcional. */
+  deadline: string | null;
+  priority: BigGoalPriority;
+  /** Como saber que concluiu. */
+  criterion: string;
+  note: string;
+  /** Metas ligadas (`${kind}:${refId}`, como em `allGoals`); a meta continua morando no módulo dela. */
+  links: string[];
+  /** AAAA-MM-DD; preenchido = vai para Concluídos. */
+  doneAt: string | null;
+  createdAt: string;
+  /** De onde veio (`metamorfose:<id>`) ou vazio. */
+  source: string;
 }
 
 // ---------- Saúde (N1) ----------

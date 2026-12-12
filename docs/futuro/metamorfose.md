@@ -1,6 +1,6 @@
 # Metamorfose (N13): evento anual de transformação pessoal
 
-> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Pacote **1b feito na v0.205.0** (entrevista e diagnóstico). Pacote **2a feito na v0.206.0** (proposta e aceite). Pacote **2b feito na v0.207.0** (compromisso assinado, edição ativa, barra Histórico · Metamorfose · Compromisso). Próximo: **2c N10.2 objetivos grandes**. Tamanho **G**, em pacotes (projeto, como o Enxuto).
+> Situação: **construindo**. Pacote **1a feito na v0.204.0** (dados, abertura automática, convite no sino e no Início, chave Eventos especiais, casa do evento com histórico). Pacote **1b feito na v0.205.0** (entrevista e diagnóstico). Pacote **2a feito na v0.206.0** (proposta e aceite). Pacote **2b feito na v0.207.0** (compromisso assinado, edição ativa, barra Histórico · Metamorfose · Compromisso). Pacote **2c feito na v0.208.0** (N10.2 objetivos grandes; os objetivos da proposta viram objetivos grandes). Tamanho **G**, em pacotes (projeto, como o Enxuto).
 
 ## Conceito
 "Não se trata de começar de novo. Trata-se de decidir o que você deseja se tornar e construir, aos poucos, o caminho até lá."
@@ -38,7 +38,7 @@
 - **Regra de carga:** limite calculado pelo tempo livre informado, pela intensidade e pelo que já está ativo.
 - Tudo pode ser editado, trocado ou recusado antes do aceite definitivo.
 - **Hábitos e ciclos atuais:** para cada um, **Manter · Pausar · Integrar** (integrar = entra na Metamorfose). Pausar e arquivar hábito já existem (`habits.ts`); pausar ciclo de estudo precisa ser conferido.
-- Objetivos grandes usam o **N10.2** (Objetivos), que ainda falta construir: nome, prazo, prioridade, critério de conclusão, observações e metas ligadas de qualquer módulo. Faz o papel de "projeto"; tarefas da Agenda podem ganhar um campo opcional "faz parte de".
+- Objetivos grandes usam o **N10.2** (Objetivos, v0.208.0): nome, prazo, prioridade, critério de conclusão, observações e metas ligadas de qualquer módulo. Faz o papel de "projeto". O campo opcional "faz parte de" nas tarefas da Agenda ficou **para depois** (decidido em 11/12; caixa de entrada da Central).
 
 ### 4. Compromisso
 - Texto assinado (nome e data), exemplo:
@@ -97,7 +97,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 | 1b | ~~Entrevista e diagnóstico ("o que a Central já sabe", perguntas só do que falta, retrospectiva e organização)~~ (**v0.205.0**). Código: `src/metaEntrevista.ts` (regras), `src/modules/MetaEntrevista.tsx` (telas). Perguntas que os dados já respondem saem: tempo livre (entrevista do Você feita), o que mudar (áreas do Você), estilo ("metas pequenas" no Conte sobre você). Pendências = tarefas atrasadas ou sem prazo há mais de 60 dias | M |
 | 2a | ~~Proposta: regra de carga, base sono/água/rotina, Leve · Equilibrada · Intensa, Manter · Pausar · Integrar, hábitos pequenos, objetivos (texto) e aceite~~ (**v0.206.0**). Código: `src/metaProposta.ts` (regras), `src/modules/MetaProposta.tsx` (tela). Carga = hábitos e ciclos que seguem + hábitos novos (sono e água fora); limite Leve 3 · Equilibrada 5 · Intensa 7, −2 com até 15 min livres, −1 com até 30 min, +1 com 2 h, −1 com sono ruim, mínimo 1. Ciclo de estudo ganhou `pausedAt` (Pausar ciclo em Estudos; pausado sai do cronograma). Aceite: hábitos no Núcleo, pausas, modelo "Dia da Metamorfose" em Rotinas nos dias sem modelo | M/G |
 | 2b | ~~Compromisso assinado (nome e data, rever), edição vira "ativa", barra Histórico · Metamorfose · Compromisso~~ (**v0.207.0**). Código: `signCommitment`/`eventBarOn` em `src/metamorfose.ts`, telas em `src/modules/MetaCompromisso.tsx`; a barra só aparece com edição ativa (`App.tsx`) | M |
-| 2c | N10.2 objetivos grandes (sessão própria); os objetivos da proposta viram objetivos grandes | M/G |
+| 2c | ~~N10.2 objetivos grandes; os objetivos da proposta viram objetivos grandes~~ (**v0.208.0**). Código: `src/grandes.ts` (`withMetaGoals`, chamado no aceite e no `normalize()`), tela em `src/modules/Objetivos.tsx` | M |
 | 3 | Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses | M |
 | 4 | Pet borboleta (pixel art moderna) | M |
 | 5 | Missões do evento | M |

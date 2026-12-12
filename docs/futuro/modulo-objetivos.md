@@ -1,6 +1,6 @@
 # Módulo Objetivos (N10)
 
-> Situação: **N10.1 pronto (v0.56, 15/11)**. Falta o N10.2 (objetivos grandes). Tamanho **G**, dividido em N10.1 e N10.2.
+> Situação: **pronto**. N10.1 na v0.56 (15/11) e N10.2 objetivos grandes na v0.208.0 (11/12). Tamanho **G**, dividido em N10.1 e N10.2.
 
 ## Para que serve
 Ser a **central de todas as metas do app**: ver, criar e gerenciar num lugar só, e juntar metas em **objetivos grandes** (ex.: "Viajar em julho").
@@ -58,3 +58,12 @@ https://claude.ai/artifact/TEPSkVaKWYhuxBcoZvkZA4
 - **Início:** cartão Objetivos com atrasadas e prazos dos próximos 30 dias (some se não houver); pode ser movido ou ocultado no lápis.
 - **Montagem:** área nova "Metas e objetivos"; quem marca ganha o módulo e o favorito.
 - Regras em `src/objetivos.ts` (testes em `src/objetivos.test.ts`); tela em `src/modules/Objetivos.tsx`.
+
+## Como ficou o N10.2 (v0.208.0, 11/12/2026)
+- **Grandes** (`#/grandes`): lista dos objetivos em andamento com **anel de progresso** (atrasados primeiro, depois prioridade e prazo) e "Novo objetivo grande". Também no + de Objetivos ("Objetivo grande", abre `#/grandes/novo`).
+- **Ficha:** nome, prazo (opcional), prioridade (Alta · Média · Baixa), **como sei que concluí**, observações e **metas ligadas**. "Ligar uma meta" abre a lista de todas as metas em andamento (fichas por área) para marcar ou desmarcar.
+- **Progresso** = média das metas ligadas (meta concluída conta 100%; meta que sumiu sai da conta). Sem meta ligada: 0%.
+- **Concluir objetivo** manda para **Concluídos** (no ano da conclusão); Reabrir traz de volta. Excluir não mexe nas metas ligadas.
+- **Metamorfose (N13, 2c):** ao aceitar a proposta, cada objetivo principal vira objetivo grande (prazo 31/12 do ano da edição, o 1º com prioridade alta). Propostas aceitas antes ganham os objetivos ao abrir o app. Uma vez só: o id fica em `proposal.created`, então excluir não faz voltar.
+- Dados: lista `bigGoals` (`BigGoal` em `src/types.ts`, padrão no `normalize()`). Regras em `src/grandes.ts` (testes em `src/grandes.test.ts`); tela em `src/modules/Objetivos.tsx`.
+- **Depois:** tarefas da Agenda com campo "faz parte de" (caixa de entrada, 11/12); virar missão especial na Jornada (N2).
