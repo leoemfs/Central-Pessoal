@@ -22,8 +22,8 @@ const MODE_TEXT: Record<NoticeMode, string> = {
   off: 'não aparece',
 };
 
-/** Janela "Avisos e widgets": só o que pode ser os dois (o resto sai e volta no Personalizar cartões). */
-export function ModesSheet({ onClose }: { onClose: () => void }) {
+/** Lista "Aviso · Widget · Desligado" do que pode ser os dois (usada na janela e em Configurações › Notificações). */
+export function ModesList() {
   const { data, update } = useStore();
   const modes = data.settings.notices.modes;
   const list = dualList(data.settings.hiddenModules);
@@ -33,21 +33,28 @@ export function ModesSheet({ onClose }: { onClose: () => void }) {
     notify(`${label}: ${MODE_TEXT[m]}`, undefined, { action: { label: 'Desfazer', fn: () => update((d) => setNotices(d, { modes: before })) } });
   }
   return (
+    <div className="aw-list">
+      {list.map((x) => (
+        <div key={x.id} className="aw-row">
+          <span className="aw-text">
+            <strong>{x.label}</strong>
+            <span className="muted small">{x.hint}</span>
+          </span>
+          <Segmented label={x.label} options={MODES} value={modeOf(modes, x.id)} onChange={(m) => pick(x.id, x.label, m)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Janela "Avisos e widgets": só o que pode ser os dois (o resto sai e volta no Personalizar cartões). */
+export function ModesSheet({ onClose }: { onClose: () => void }) {
+  return (
     <Sheet title="Avisos e widgets" onClose={onClose}>
       <p className="muted small" style={{ marginTop: 0 }}>
         <strong>Aviso</strong> pede ação e vai para o sino. <strong>Widget</strong> só mostra e fica no Início. Aqui estão só as coisas que podem ser os dois.
       </p>
-      <div className="aw-list">
-        {list.map((x) => (
-          <div key={x.id} className="aw-row">
-            <span className="aw-text">
-              <strong>{x.label}</strong>
-              <span className="muted small">{x.hint}</span>
-            </span>
-            <Segmented label={x.label} options={MODES} value={modeOf(modes, x.id)} onChange={(m) => pick(x.id, x.label, m)} />
-          </div>
-        ))}
-      </div>
+      <ModesList />
       <p className="muted small">Confirmações, backup e sincronização são sempre aviso. Os widgets saem do Início deslizando para a esquerda e voltam em ⋮ › Personalizar cartões.</p>
     </Sheet>
   );

@@ -5,7 +5,7 @@
  * E60: sem os atalhos embaixo de cada tema (ficam o valor à direita e a busca).
  */
 
-export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'modulos' | 'conta' | 'backup' | 'armazenamento';
+export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'modulos' | 'notificacoes' | 'conta' | 'backup' | 'armazenamento';
 
 export interface SettingsPage {
   id: SettingsPageId;
@@ -20,13 +20,14 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'inicio', label: 'Início', icon: 'grid' },
   { id: 'barras', label: 'Barras e navegação', icon: 'sliders' },
   { id: 'modulos', label: 'Ajustes dos módulos', icon: 'settings' },
+  { id: 'notificacoes', label: 'Notificações', icon: 'bell' },
   { id: 'backup', label: 'Backup', icon: 'download' },
   { id: 'armazenamento', label: 'Armazenamento', icon: 'shield' },
 ];
 
 /** Grupos da lista (a conta Google fica sozinha no topo, no grupo "Conta"). */
 export const SETTINGS_GROUPS: { title: string; pages: SettingsPageId[] }[] = [
-  { title: 'Do seu jeito', pages: ['aparencia', 'inicio', 'barras', 'modulos'] },
+  { title: 'Do seu jeito', pages: ['aparencia', 'inicio', 'barras', 'modulos', 'notificacoes'] },
   { title: 'Dados', pages: ['backup', 'armazenamento'] },
 ];
 
@@ -72,6 +73,9 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'modulos', key: 'som', label: 'Som das práticas', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
   { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
   { page: 'modulos', key: 'eventos', label: 'Eventos especiais', words: 'eventos metamorfose convite ano' },
+  { page: 'notificacoes', key: 'avisos', label: 'Avisos dos módulos', words: 'avisos widgets sino contas tarefas hábitos compromissos desligar' },
+  { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },
+  { page: 'notificacoes', key: 'silencio', label: 'Silêncio e máximo por dia', words: 'noite dormir quieto limite toques' },
   { page: 'inicio', key: 'ritmo', label: 'Convite do Diário (ritmo)', words: 'diário convite escrever' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar' },
   { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },

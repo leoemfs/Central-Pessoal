@@ -17611,3 +17611,124 @@ body:not(.no-glass) .mj-wins {
 .meta-pet-z { position: absolute; top: -2px; right: 0; font-size: 11px; font-weight: 700; color: #d9c2ff; letter-spacing: 1px; }
 @keyframes meta-pet-float { 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .meta-pet-art img { animation: none; } }
+
+/* N14: sino em grupos (Avisos · Toques do dia), no estilo do Android. */
+.nc-sect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 4px 8px;
+}
+.nc-sect strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.nc-sect strong span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.nc-fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 32px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--raised-2, var(--raised));
+  color: var(--text);
+  cursor: pointer;
+}
+.nc-fold .icon,
+.nc-fold svg {
+  transition: transform 0.2s ease;
+}
+.nc-fold.closed .icon,
+.nc-fold.closed svg {
+  transform: rotate(180deg);
+}
+.nc-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 0 -2px color-mix(in srgb, var(--raised) 70%, transparent), 0 12px 0 -5px color-mix(in srgb, var(--raised) 45%, transparent);
+}
+.nc-toque {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px;
+  background: var(--raised);
+  border-radius: var(--radius-md);
+}
+.nc-toque-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.nc-toque-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+}
+.nc-toque-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.nc-time {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+.nc-toque .nc-act {
+  margin-top: 6px;
+}
+.nc-x {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--faint);
+}
+.nc-icon.purple { background: rgb(167 139 250 / 0.16); color: #c4b5fd; }
+.nf-time {
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.nf-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nf-quiet > span {
+  flex: none;
+  white-space: nowrap;
+}
+.nf-modes {
+  padding: 4px 14px;
+}

@@ -307,6 +307,21 @@ export interface NoticeState {
   modes: Record<string, 'aviso' | 'widget' | 'off'>;
   /** E69 parte 2: o widget Agenda mostra a semana ou o mês. */
   agendaView: 'semana' | 'mes';
+  /** N14: Toques do dia (lembretes leves de prática). */
+  toques: ToquesSettings;
+}
+
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase';
+
+export interface ToquesSettings {
+  /** Ligado e horário de cada toque ('' = ao abrir o app). */
+  items: Record<ToqueId, { on: boolean; time: string }>;
+  /** No máximo quantos toques por dia. */
+  max: number;
+  /** Silêncio: nada aparece entre essas horas. */
+  quiet: { on: boolean; from: string; to: string };
+  /** O grupo Toques do dia começa recolhido no sino. */
+  collapsed: boolean;
 }
 
 export interface Settings {

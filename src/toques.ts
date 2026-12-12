@@ -1,0 +1,202 @@
+/**
+ * N14 (parte 1): Toques do dia. Lembretes leves que convidam a usar o app, sem cobrança.
+ * Regra pura: escolhe os toques do dia (os ligados, fora do silêncio, até o máximo por dia),
+ * mostra só os que já chegaram na hora e **não lembra o que já foi feito**
+ * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje).
+ * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
+ */
+import type { AppData, ToqueId, ToquesSettings } from './types.ts';
+import { openNight, waterMet, waterOn, waterSetup } from './saude.ts';
+import { addDays, fromISO } from './utils.ts';
+
+export interface ToqueInfo {
+  id: ToqueId;
+  /** Nome em Configurações › Notificações. */
+  label: string;
+  /** Módulo de que depende (oculto = o toque some). */
+  mod: string | null;
+  /** Horário padrão ('' = ao abrir o app). */
+  time: string;
+  on: boolean;
+}
+
+export const TOQUES: ToqueInfo[] = [
+  { id: 'sono', label: 'Registrar o sono', mod: 'saude', time: '08:30', on: true },
+  { id: 'agua', label: 'Beber água', mod: 'saude', time: '10:00', on: true },
+  { id: 'diario', label: 'Escrever no Diário', mod: 'diario', time: '21:30', on: true },
+  { id: 'jornada', label: 'Visitar a Jornada', mod: 'jornada', time: '19:00', on: false },
+  { id: 'frase', label: 'Frase do dia', mod: null, time: '', on: false },
+];
+
+export const MAX_OPTIONS = [1, 2, 3, 4, 5];
+
+export function defaultToques(): ToquesSettings {
+  return {
+    items: Object.fromEntries(TOQUES.map((t) => [t.id, { on: t.on, time: t.time }])) as ToquesSettings['items'],
+    max: 3,
+    quiet: { on: true, from: '22:00', to: '07:00' },
+    collapsed: false,
+  };
+}
+
+const isRec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const hm = (x: unknown, base: string) => (typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x) ? x : base);
+
+/** Dados antigos ou de backup: tudo com valor padrão. */
+export function normalizeToques(raw: unknown): ToquesSettings {
+  const base = defaultToques();
+  const r = isRec(raw) ? raw : {};
+  const items = isRec(r.items) ? r.items : {};
+  const quiet = isRec(r.quiet) ? r.quiet : {};
+  const max = typeof r.max === 'number' && MAX_OPTIONS.includes(r.max) ? r.max : base.max;
+  return {
+    items: Object.fromEntries(
+      TOQUES.map((t) => {
+        const it = isRec(items[t.id]) ? (items[t.id] as Record<string, unknown>) : {};
+        const time = t.id === 'frase' ? '' : hm(it.time, t.time);
+        return [t.id, { on: typeof it.on === 'boolean' ? it.on : t.on, time }];
+      }),
+    ) as ToquesSettings['items'],
+    max,
+    quiet: { on: quiet.on !== false, from: hm(quiet.from, base.quiet.from), to: hm(quiet.to, base.quiet.to) },
+    collapsed: r.collapsed === true,
+  };
+}
+
+/** A hora (HH:MM) cai no silêncio? O silêncio pode passar da meia-noite (22:00 às 07:00). */
+export function inQuiet(time: string, q: ToquesSettings['quiet']): boolean {
+  if (!q.on || q.from === q.to) return false;
+  return q.from < q.to ? time >= q.from && time < q.to : time >= q.from || time < q.to;
+}
+
+/** Hora em que o toque vale: "ao abrir o app" conta a partir do fim do silêncio. */
+const startOf = (time: string, q: ToquesSettings['quiet']) => time || (q.on ? q.to : '00:00');
+
+export function toqueTimeLabel(id: ToqueId, time: string): string {
+  return id === 'frase' || !time ? 'Ao abrir o app' : time;
+}
+
+export interface Toque {
+  /** Chave do dia: é o que fica guardado ao dispensar. */
+  key: string;
+  id: ToqueId;
+  title: string;
+  meta: string;
+  /** Hora mostrada no cartão. */
+  time: string;
+  /** Endereço (sem "#/") e rótulo do botão. */
+  to: string;
+  open: string;
+}
+
+const dayIndex = (today: string) => Math.round(fromISO(today).getTime() / 864e5);
+/** Texto do dia: muda todo dia e nunca repete o do dia anterior. */
+export const pickText = (list: string[], today: string) => list[((dayIndex(today) % list.length) + list.length) % list.length];
+
+const TEXTS: Record<ToqueId, string[]> = {
+  sono: ['Vamos registrar sua noite de sono?', 'Como foi a noite? Registre o sono.', 'Bom dia! Que tal anotar como você dormiu?'],
+  agua: ['Não se esqueça de beber água!', 'Hora de um copo de água?', 'Um gole de água agora faz bem.'],
+  diario: ['Escrever faz bem: que tal anotar seu dia no Diário?', 'Duas linhas sobre o seu dia?', 'O Diário está aberto para você.'],
+  jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],
+  frase: [
+    'Um dia de cada vez.',
+    'Feito é melhor que perfeito.',
+    'Pequenos passos também levam longe.',
+    'Cuidar de si é parte do caminho.',
+    'Recomeçar também é avançar.',
+    'Abandonar um hábito nunca é fácil. Um dia de cada vez.',
+    'O que você fizer hoje já conta.',
+  ],
+};
+
+/** O toque já foi feito hoje? (Então não aparece.) */
+export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
+  switch (id) {
+    case 'sono':
+      return !!d.health.sleep[today] || !!openNight(d, today);
+    case 'agua':
+      return waterMet(d, today);
+    case 'diario':
+      return d.journal.some((e) => localDay(e.createdAt) === today);
+    case 'jornada':
+      return d.journey.lastSeen?.date === today;
+    default:
+      return false;
+  }
+}
+
+/** Dia local (AAAA-MM-DD) de uma data ISO. */
+function localDay(iso: string): string {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso.slice(0, 10);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
+/** O toque existe para esta pessoa? (Módulo à vista; Jornada só com personagem criado.) */
+function available(d: AppData, t: ToqueInfo): boolean {
+  if (t.mod && d.settings.hiddenModules.includes(t.mod)) return false;
+  if (t.id === 'jornada') return !!d.journey.avatar;
+  return true;
+}
+
+/** Quantos toques estão ligados (resumo em Configurações). */
+export function toquesOnCount(d: AppData): number {
+  const st = d.settings.notices.toques;
+  return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t)).length;
+}
+
+/** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito. */
+export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; time: string }[] {
+  return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t))
+    .map((t) => ({ id: t.id, time: t.id === 'frase' ? '' : st.items[t.id].time }))
+    .filter((t) => !t.time || !inQuiet(t.time, st.quiet))
+    .sort((a, b) => startOf(a.time, st.quiet).localeCompare(startOf(b.time, st.quiet)))
+    .slice(0, st.max);
+}
+
+/** Toques à mostra agora: já chegou a hora, fora do silêncio, não feitos e não dispensados. */
+export function dayToques(d: AppData, today: string, now: string, dismissed: Record<string, string> = {}): Toque[] {
+  const st = d.settings.notices.toques;
+  if (inQuiet(now, st.quiet)) return [];
+  const name = d.journey.avatar?.name?.trim() || 'Seu personagem';
+  const out: Toque[] = [];
+  for (const p of plannedToques(d, st)) {
+    if (now < startOf(p.time, st.quiet)) continue;
+    const key = `toque:${p.id}:${today}`;
+    if (key in dismissed || toqueDone(d, p.id, today)) continue;
+    const title = pickText(TEXTS[p.id], today).replace('{nome}', name);
+    out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: p.time || 'Hoje', ...WHERE[p.id] });
+  }
+  return out;
+}
+
+const WHERE: Record<ToqueId, { to: string; open: string }> = {
+  sono: { to: 'saude', open: 'Registrar' },
+  agua: { to: 'saude', open: 'Abrir' },
+  diario: { to: 'diario/nova', open: 'Escrever' },
+  jornada: { to: 'jornada', open: 'Ir à Jornada' },
+  frase: { to: 'nucleo', open: 'Núcleo' },
+};
+
+function metaOf(d: AppData, id: ToqueId, today: string): string {
+  if (id === 'sono') return 'Leva só 10 segundos.';
+  if (id === 'agua') {
+    const { goal, step, unit } = waterSetup(d);
+    const v = waterOn(d, today);
+    if (unit === 'ml' && step > 0) return `Você está em ${Math.floor(v / step)} de ${Math.ceil(goal / step)} copos.`;
+    return `Você está em ${v} de ${goal} ${unit}.`;
+  }
+  if (id === 'diario') return 'Sem regra de tamanho: uma linha já vale.';
+  if (id === 'jornada') return 'Evolua cumprindo o dia, sem pressão!';
+  return 'Frase do dia';
+}
+
+/** Dispensa toques do dia (só por hoje). Marcas com mais de 7 dias saem. */
+export function dismissToques(d: AppData, keys: string[], today: string): AppData {
+  const limit = addDays(today, -7);
+  const st = d.settings.notices;
+  const dismissed: Record<string, string> = {};
+  for (const [k, v] of Object.entries(st.dismissed)) if (!k.startsWith('toque:') || v >= limit) dismissed[k] = v;
+  for (const k of keys) dismissed[k] = today;
+  return { ...d, settings: { ...d.settings, notices: { ...st, dismissed } } };
+}
