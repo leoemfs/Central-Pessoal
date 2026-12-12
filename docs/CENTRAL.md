@@ -48,6 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 12/12: **Toque da água mais de uma vez por dia** (Leonardo, print de Configurações › Notificações): hoje "Beber água" tem um horário só (10:00). Proposta: vários horários (padrão 10:00, 14:00 e 17:00, com "+ horário"); cada um só aparece se a meta de água ainda não foi batida e se a pessoa não bebeu desde o último; os da água contam como **um** no limite de toques por dia. Parte do **N14** (M). Afeta: `src/toques.ts` (+ teste), `src/modules/Notificacoes.tsx`, `types.ts`. Aguardando aprovação.
 - 12/12: **Notificações em dois tipos**: **avisos dos módulos** (contas, tarefas, compromissos: essenciais) e **lembretes de prática** que fazem a pessoa circular pelo app ("Vamos registrar sua noite de sono?", "Não se esqueça de beber água!", "Que tal anotar seu dia no Diário?", "(personagem) espera por você na Jornada", frases motivacionais); tocar leva à área certa; categoria nova **Notificações** em Configurações (Leonardo). Anotado como **N14**.
 - 11/12: **Agenda: campo "faz parte de" nas tarefas** (ligar a tarefa a um objetivo grande do N10.2). Decidido deixar para depois do pacote 2c da Metamorfose (P/M). Ver `futuro/metamorfose.md`.
 - 10/12: **Regra: módulo ou evento novo começa pelo planejamento das ligações** (Jornada, widgets, notificações, subabas, outros módulos e design) (Leonardo). Escrita no `padrao-do-app.md` e no `CLAUDE.md`. Prévias da Metamorfose **aprovadas** ("gostei das prévias").
