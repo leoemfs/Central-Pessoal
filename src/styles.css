@@ -4040,6 +4040,60 @@ h2.left {
   font-size: 0.7rem;
 }
 
+/* M65: Relatórios › Ano */
+.cols.year {
+  gap: 4px;
+  height: 140px;
+}
+.cols.year > .col .pair {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+.cols.year > .col .pair i {
+  width: 50%;
+  max-width: 12px;
+  border-radius: 4px 4px 2px 2px;
+}
+.cols.year > .col .pair i.in,
+.year-legend i.in {
+  background: var(--accent);
+}
+.cols.year > .col.on .pair i:not(.in) {
+  background: var(--orange);
+}
+.cols.year > .col.on small {
+  color: var(--text);
+  font-weight: 700;
+}
+.year-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+.year-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 4px;
+  background: var(--raised-2);
+}
+.year-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.year-totals > div {
+  display: flex;
+  flex-direction: column;
+}
+
 /* ---------- Listas e Preços ---------- */
 .cat-chips {
   flex-wrap: nowrap;
@@ -13370,8 +13424,8 @@ body.bar-labels.jn-tall {
   --glass-blur: blur(18px) saturate(140%);
   /* Painéis com texto (menus, central): bem mais fechados, para ler fácil. */
   --glass-panel: rgb(20 20 24 / 0.86);
-  /* Peças da barra de baixo: fundo próprio quase sólido, para os ícones não sumirem em cartões claros. */
-  --bar-piece: rgb(18 18 22 / 0.82);
+  /* Peças da barra de baixo (13/12): no tema escuro, o mesmo vidro da barra de cima. O tema claro segue mais fechado. */
+  --bar-piece: var(--glass);
   --bar-track: rgb(28 28 30 / 0.72);
 }
 :root[data-theme='light'] {
@@ -15401,7 +15455,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     transform: translateX(-50%);
     white-space: nowrap;
   }
-  /* + : sempre na cor de destaque (não muda no Flat); cresce parado e encolhe ao rolar. */
+  /* + : sempre na cor de destaque (não muda no Flat); do tamanho das outras peças, sem crescer nem encolher (13/12). */
   .tabbar.split .tb-plus {
     flex: 0 0 var(--piece);
     height: var(--piece);
@@ -15412,8 +15466,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     background: none;
     cursor: pointer;
   }
-  /* E49 (revisto): o + tem a altura das outras peças; parado fica maior (cresce para fora, sem empurrar nada)
-     e encolhe enquanto a tela rola, voltando a crescer meio segundo depois de parar. */
+  /* E49 (revisto em 13/12): o + tem sempre a altura das outras peças; não muda de tamanho ao rolar. */
   .tabbar.split .tb-plus .icon {
     box-sizing: border-box;
     width: var(--piece);
@@ -15423,13 +15476,6 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     background: var(--accent);
     color: var(--on-accent);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
-    transform: scale(1.16);
-    transform-origin: 70% 50%; /* cresce mais para o lado de dentro, sem encostar na borda da tela */
-    transition: transform 0.25s ease 0.5s;
-  }
-  body.scrolling .tabbar.split .tb-plus .icon {
-    transform: none;
-    transition-delay: 0s;
   }
   .tabbar.split .tb-plus:focus-visible .icon {
     outline: 2px solid var(--text);
