@@ -292,9 +292,13 @@ export interface MonthPick {
   /** Texto curto embaixo de cada mês (ou null). */
   badge?: (month: string) => string | null;
   title?: string;
+  /** Padrão (13/12): tela com visão mensal e anual mostra "Ano inteiro" abaixo dos meses, em vez de uma linha de abas Mês · Ano. */
+  onYear?: (year: number) => void;
+  /** A tela está na visão do ano (marca "Ano inteiro" em vez do mês). */
+  yearOn?: boolean;
 }
 
-function MonthPickSheet({ month, onPick, onToday, badge, title = 'Escolher mês', onClose }: MonthPick & { onClose: () => void }) {
+function MonthPickSheet({ month, onPick, onToday, badge, title = 'Escolher mês', onYear, yearOn, onClose }: MonthPick & { onClose: () => void }) {
   const [year, setYear] = useState(Number(month.slice(0, 4)));
   const now = todayISO().slice(0, 7);
   const choose = (m: string) => {
@@ -328,12 +332,17 @@ function MonthPickSheet({ month, onPick, onToday, badge, title = 'Escolher mês'
         {monthsOfYear(year).map((m) => {
           const b = badge?.(m) ?? null;
           return (
-            <button key={m} type="button" className={`mp-month${m === month ? ' on' : ''}${m === now ? ' now' : ''}`} aria-pressed={m === month} aria-label={formatMonth(m) + (b ? ` (${b})` : '')} onClick={() => choose(m)}>
+            <button key={m} type="button" className={`mp-month${m === month && !yearOn ? ' on' : ''}${m === now ? ' now' : ''}`} aria-pressed={m === month && !yearOn} aria-label={formatMonth(m) + (b ? ` (${b})` : '')} onClick={() => choose(m)}>
               <span>{shortMonth(m)}</span>
               {b && <small>{b}</small>}
             </button>
           );
         })}
+        {onYear && (
+          <button type="button" className={`mp-month mp-wide${yearOn && year === Number(month.slice(0, 4)) ? ' on' : ''}`} aria-pressed={yearOn && year === Number(month.slice(0, 4))} onClick={() => (onClose(), onYear(year))}>
+            <span>Ano inteiro de {year}</span>
+          </button>
+        )}
       </div>
     </Sheet>
   );

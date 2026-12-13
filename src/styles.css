@@ -14907,6 +14907,11 @@ body.kb-open .bar-pull {
   text-transform: capitalize;
   cursor: pointer;
 }
+.mp-wide {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  text-transform: none;
+}
 .mp-month small {
   font-size: 0.72rem;
   font-weight: 500;

@@ -71,15 +71,30 @@ export function Controle({ route }: ViewProps) {
   return view === 'ano' ? <RelatorioAno ctl={ctl} /> : <Relatorios ctl={ctl} />;
 }
 
+/**
+ * M65 + padrão de 13/12: em Relatórios, o ano é escolhido tocando no mês ("Ano inteiro" no "Escolher mês"),
+ * sem linha de abas Mês · Ano. O Orçamento é sempre do mês.
+ */
 function CtlHeader({ ctl, report }: { ctl: Ctl; report?: boolean }) {
   const today = todayISO();
-  const { month, setMonth } = ctl;
-  return <PageHeader title="Controle" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<>{ctl.tabs}{report && <ViewSwitch ctl={ctl} />}</>} />;
-}
-
-/** M65: Mês · Ano, só em Relatórios (o Orçamento é sempre do mês). */
-function ViewSwitch({ ctl }: { ctl: Ctl }) {
-  return <Segmented label="Período do relatório" value={ctl.view} onChange={ctl.setView} options={[{ value: 'mes', label: 'Mês' }, { value: 'ano', label: 'Ano' }]} />;
+  const { month, setMonth, view, setView } = ctl;
+  const yearOn = report && view === 'ano';
+  const step = yearOn ? 12 : 1;
+  const pickMonth = (m: string) => (setMonth(m), report && setView('mes'));
+  return (
+    <PageHeader
+      title="Controle"
+      actions={
+        <MonthNav
+          label={yearOn ? month.slice(0, 4) : formatMonth(month)}
+          onPrev={() => setMonth(addMonths(month, -step))}
+          onNext={() => setMonth(addMonths(month, step))}
+          pick={{ month, onPick: pickMonth, onToday: () => setMonth(monthKey(today)), yearOn, onYear: report ? (y) => (setMonth(`${y}-${month.slice(5)}`), setView('ano')) : undefined }}
+        />
+      }
+      tabs={ctl.tabs}
+    />
+  );
 }
 
 function Orcamento({ ctl }: { ctl: Ctl }) {
@@ -397,8 +412,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
   const { data } = useStore();
   const categoryOf = useCategoryOf();
   const today = todayISO();
-  const thisYear = Number(today.slice(0, 4));
-  const [year, setYear] = useState(Number(ctl.month.slice(0, 4)));
+  const year = Number(ctl.month.slice(0, 4));
   const r = yearReport(data, year, today);
   const max = Math.max(1, ...r.months.flatMap((m) => [m.income, m.expense]));
   const cur = monthKey(today);
@@ -412,16 +426,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
 
   return (
     <>
-      <PageHeader
-        title="Controle"
-        actions={<MonthNav label={String(year)} onPrev={() => setYear(year - 1)} onNext={() => setYear(year + 1)} onLabel={year !== thisYear ? () => setYear(thisYear) : undefined} />}
-        tabs={
-          <>
-            {ctl.tabs}
-            <ViewSwitch ctl={ctl} />
-          </>
-        }
-      />
+      <CtlHeader ctl={ctl} report />
       {empty ? (
         <section className="card">
           <Empty>Nada registrado em {year}.</Empty>
