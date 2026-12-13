@@ -17,6 +17,7 @@ import { floatTexts, flyCoins } from './jornadaFx';
 import { campaign } from '../jornada/campaign';
 import { COIN_ICON, jarIcon } from '../jornada/catalog';
 import { missionsToday, missionsWeek, type Mission } from '../jornada/missions';
+import { META_MISSION, metaMissions } from '../metaMissoes';
 import { blocksFor, markBlock } from '../rotinas';
 
 const ICONS: Record<Mission['kind'], IconName> = { ritual: 'sun', construir: 'sprout', abandonar: 'shield', tarefa: 'tasks', conta: 'bolt', diario: 'notePen', caixinha: 'piggy', rotina: 'clock' };
@@ -229,6 +230,49 @@ export function WeekCard() {
       </ul>
       <p className="muted small" style={{ marginTop: 10 }}>
         A meta do Diário segue o ritmo que você escolheu (Configurações › Ajustes dos módulos). Não cumpriu? A missão só recomeça na segunda, sem perder nada.
+      </p>
+    </section>
+  );
+}
+
+/** N13 pacote 5: missões do mês da Metamorfose (só com a edição Ativa e Eventos especiais ligados). Regras em `src/metaMissoes.ts`. */
+export function MetaMissionsCard() {
+  const { data } = useStore();
+  const mm = metaMissions(data, todayISO());
+  if (!mm) return null;
+  const name = new Date(`${mm.month}-15T12:00:00`).toLocaleDateString('pt-BR', { month: 'long' });
+  return (
+    <section className="card meta-missions">
+      <div className="card-head">
+        <h2>Missões da Metamorfose</h2>
+      </div>
+      <ul className="jn-week">
+        {mm.list.map((w) => {
+          const ok = w.done >= w.goal;
+          return (
+            <li key={w.id}>
+              <button type="button" className="toggle-row meta-mission" onClick={() => go(w.to)}>
+                <div>
+                  <span className="jn-boxeye">{w.kind}</span>
+                  <strong>{w.title}</strong>
+                  <span className="muted small">{w.meta}</span>
+                </div>
+                <span className={`jn-px${ok ? '' : ' muted'}`} style={ok ? { color: 'var(--green-text)' } : undefined}>
+                  {w.done}/{w.goal}
+                </span>
+              </button>
+              {w.goal > 1 && (
+                <div className="xp-bar">
+                  <div style={{ width: `${(w.done / w.goal) * 100}%` }} />
+                </div>
+              )}
+              <span className={`jn-chip xp${ok ? ' won' : ''}`}>{ok ? `Ganho: +${META_MISSION.xp} XP` : `+${META_MISSION.xp} XP`}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="muted small" style={{ marginTop: 10 }}>
+        Missões de {name}, da Metamorfose {mm.year}. Recomeçam todo mês, sem perder nada: fazer menos também conta.
       </p>
     </section>
   );

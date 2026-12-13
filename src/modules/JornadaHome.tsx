@@ -16,7 +16,7 @@ import { acquire, availability, equip, shopContext, wardrobeItems, type Availabi
 import type { Item, Slot } from '../jornada/catalog';
 import { classOf, recentAttributes, sinceLastVisit, snapshot, TITLES, wallet, welcomed, welcomeState, type JourneyState, type SinceVisit } from '../jornada/rules';
 import { skyAt, starPositions } from '../jornada/sky';
-import { MissionsCard, WeekCard } from './JornadaMissoes';
+import { MetaMissionsCard, MissionsCard, WeekCard } from './JornadaMissoes';
 import { BoxCard, HudTabs, Notices, QuaseLa, Stats3 } from './JornadaTopo';
 import { BausView } from './JornadaBaus';
 import { CampCard, CampanhaView } from './JornadaCampanha';
@@ -565,6 +565,7 @@ export function JornadaHome() {
       )}
       <MissionsCard />
       <WeekCard />
+      <MetaMissionsCard />
       <Stats3 />
       <QuaseLa />
       </>)}

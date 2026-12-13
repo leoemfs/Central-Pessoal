@@ -13422,22 +13422,22 @@ body.bar-labels.jn-tall {
   /* Vidro (08/12, revisto no mesmo dia): mais escuro e encorpado; o que passa por trás só aparece de leve. */
   --glass: rgb(22 22 26 / 0.6);
   --glass-blur: blur(18px) saturate(140%);
-  /* Painéis com texto (menus, central): bem mais fechados, para ler fácil. */
-  --glass-panel: rgb(20 20 24 / 0.86);
+  /* Painéis com texto (menus, central): um pouco mais fechados que as barras, para ler fácil (13/12: 0.86 → 0.7, o vidro aparece). */
+  --glass-panel: rgb(20 20 24 / 0.7);
   /* Peças da barra de baixo (13/12): no tema escuro, o mesmo vidro da barra de cima. O tema claro segue mais fechado. */
   --bar-piece: var(--glass);
   --bar-track: rgb(28 28 30 / 0.72);
 }
 :root[data-theme='light'] {
   --glass: rgb(255 255 255 / 0.55);
-  --glass-panel: rgb(255 255 255 / 0.74);
+  --glass-panel: rgb(255 255 255 / 0.62);
   --bar-piece: rgb(255 255 255 / 0.86);
   --bar-track: rgb(238 240 243 / 0.8);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
     --glass: rgb(255 255 255 / 0.55);
-    --glass-panel: rgb(255 255 255 / 0.74);
+    --glass-panel: rgb(255 255 255 / 0.62);
     --bar-piece: rgb(255 255 255 / 0.86);
     --bar-track: rgb(238 240 243 / 0.8);
   }
@@ -17848,3 +17848,8 @@ body:not(.no-glass) .mj-wins {
     transition: none;
   }
 }
+
+/* N13 pacote 5: missões da Metamorfose na Jornada */
+.meta-mission { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.meta-mission > div { flex: 1; min-width: 0; }
+.meta-mission .jn-boxeye { color: #c4a7ff; }
