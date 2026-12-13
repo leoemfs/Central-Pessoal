@@ -15,6 +15,13 @@ Os caminhos avaliados:
 
 **Decisão (nov/2026):** esperar o app Android e usar **notificações locais**. Se precisar antes, o caminho mais rápido é o botão "Lembrar no celular" (.ics).
 
+**Revisto em 13/12 (N15):** o Leonardo quer notificações push sem esperar o app Android, para depender menos do Google Agenda. Caminho escolhido: **Web Push com Cloudflare Workers** (gratuito, sem cartão pelo que se sabe, dispara na hora marcada). Descartados: Firebase (agendar exige plano pago) e Supabase (o grátis "dorme" após uma semana parado).
+- **O que vai para o servidor:** só a inscrição do aparelho, os horários e textos neutros ("Você tem 2 contas vencendo"). Nada de valores, nomes de contas, Diário ou notas.
+- **Caminho da mensagem:** criptografada até o aparelho (padrão do Web Push); o serviço do Google/Apple não lê o texto.
+- **Limites:** iPhone só com o app na tela inicial e iOS 16.4+; horário mudado sem internet só chega ao servidor quando a conexão volta.
+- **Partes (G):** 1) permissão + servidor + aviso de teste; 2) avisos dos módulos (N3) e Toques do dia (N14) pelo push, com silêncio e máximo por dia.
+- **A decidir:** se o Google Agenda (N9.5) continua como opção ou sai dos avisos.
+
 ## Quais avisos
 | Aviso | Quando | Texto (exemplo) | Toque leva para |
 |---|---|---|---|
