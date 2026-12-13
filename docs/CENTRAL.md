@@ -48,6 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 13/12: **Modo "meter o loko": dia livre no app todo** (Leonardo: "dia livre, sem julgamentos, sem anotações, dia de não se importar com nada"). Um botão que, por um dia, desliga as cobranças de **todo o app**: avisos e notificações, hábitos, metas, missões da Jornada, lembretes de prática e alertas de orçamento; **não quebra sequência** e **não registra nada** sobre o dia (sem "pulei", sem resumo, sem aparecer na Revisão como falha). Hoje só as Rotinas têm "Dia livre" (`src/rotinas.ts`); a ideia é ampliar isso para o app inteiro. Tamanho estimado: **M**. Aguardando classificação.
 - 13/12: **Notificações push** (avisos com o app fechado), pelo **Cloudflare Workers** gratuito, só com textos neutros; reduz a dependência do Google Agenda (Leonardo). Anotado como **N15**.
 - 13/12: **Ano pelo "Escolher mês"** (Leonardo): sem a linha Mês · Ano nos Relatórios; vira regra do app. Feito na v0.214.1.
 - 13/12: **Menus no vidro** (Leonardo): ⋮, menu do + e demais painéis com texto deixam ver o fundo embaçado quando o Vidro fosco está ligado. Feito na v0.214.2.
