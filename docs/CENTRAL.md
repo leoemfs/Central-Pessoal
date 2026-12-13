@@ -49,6 +49,7 @@
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
 - 13/12: **Notificações push** (avisos com o app fechado), pelo **Cloudflare Workers** gratuito, só com textos neutros; reduz a dependência do Google Agenda (Leonardo). Anotado como **N15**.
+- 13/12: **Ano pelo "Escolher mês"** (Leonardo): sem a linha Mês · Ano nos Relatórios; vira regra do app. Feito na v0.214.1.
 - 13/12: **Finanças: visão anual** (Leonardo). Anotado como **M65**.
 - 12/12: **Toque da água mais de uma vez por dia** (Leonardo): feito na v0.213.0, junto ao **N14**.
 - 12/12: **Notificações em dois tipos**: **avisos dos módulos** (contas, tarefas, compromissos: essenciais) e **lembretes de prática** que fazem a pessoa circular pelo app ("Vamos registrar sua noite de sono?", "Não se esqueça de beber água!", "Que tal anotar seu dia no Diário?", "(personagem) espera por você na Jornada", frases motivacionais); tocar leva à área certa; categoria nova **Notificações** em Configurações (Leonardo). Anotado como **N14**.
@@ -361,6 +362,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.214.1 | **Ano pelo "Escolher mês"** (13/12, Leonardo): Relatórios perde a linha **Mês · Ano**; tocar no mês abre "Escolher mês" com **"Ano inteiro de AAAA"** embaixo dos meses. No ano, o topo mostra o ano e as setas trocam de ano; escolher um mês volta à visão do mês. **Regra do app:** tela com visão mensal e anual usa esse jeito (`onYear`/`yearOn` no `MonthNav`) | #487 |
 | v0.214.0 | **Esconder ao rolar só abas + mês e o meio da barra** (13/12, Leonardo, prévia simples aprovada): no celular, ao rolar para baixo somem o bloco de abas e mês e o retângulo do meio da barra de baixo; a barra de cima (título, sino, ⋮), a casa e o + ficam. Jornada e computador seguem como antes. Só CSS (`styles.css`) e o texto da opção em Configurações | #486 |
 | v0.213.0 | **Toque da água várias vezes ao dia** (N14, 13/12, Leonardo): Beber água ganha até 6 horários (padrão 10:00, 14:00 e 17:00), com **+ horário** e × em Configurações › Notificações. No sino vale o último horário que já chegou (texto diferente a cada um); dispensar um não apaga o próximo; para ao bater a meta; conta como um no máximo do dia. Campo `more` com padrão em `normalizeToques`; testes em `toques.test.ts` | #484 |
 | v0.212.1 | **Barra de favoritos em vidro e + fixo** (13/12, Leonardo): no tema escuro, a barra de baixo (casa e retângulo dos favoritos) usa o mesmo vidro da barra de cima (60% em vez de 82%); o tema claro e o vidro desligado não mudam. O **+** fica sempre do tamanho das outras peças, sem crescer parado nem encolher ao rolar | (este PR) |

@@ -24,6 +24,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 
 ### Mês e calendário
 - [ ] Toda tela com mês usa **`MonthNav`** (`src/ui.tsx`) **com `pick`**: tocar no nome do mês abre **"Escolher mês"** (ano, 12 meses, "Hoje"; `badge` para um número por mês quando fizer sentido) (E44).
+- [ ] Tela com visão **mensal e anual**: nada de abas Mês · Ano. O ano entra no "Escolher mês" como **"Ano inteiro de AAAA"** abaixo dos meses (`onYear` e `yearOn` no `pick`); no ano, o topo mostra o ano e as setas ‹ › trocam de ano; escolher um mês volta ao mês (13/12).
 - [ ] **Deslizar para trocar o mês** (E45): é um atalho **exclusivo da região do mês**. A linha do mês (`MonthNav`) já desliza sozinha. Um **calendário grande** também pode ganhar `ref={useSwipeMonth(anterior, próximo)}` (`src/useSwipeMonth.ts`), **só em tela sem abas**. Nunca na tela toda nem em cartões grandes: o deslize no resto da tela continua **trocando de aba** (Segmented), e não pode brigar com o voltar do celular nem com fileiras que rolam para o lado.
 
 ### Barra de baixo e menu
