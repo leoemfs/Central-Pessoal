@@ -88,7 +88,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 - **Tomadas (10/12):** nome Metamorfose; pet é a borboleta (lobinho só referência); sono, água e rotinas são essenciais e entram na base; pausar/incluir hábitos e ciclos atuais ao aceitar; revisões semanal, trimestral (compromisso), semestral e anual.
 - **Confirmadas (10/12, "pode começar"):** **Eventos é atalho na gaveta** (como Você e Guardados; aparece com a chave ligada ou com alguma edição guardada), não módulo fixo; começar **só anual**, com dados prontos para semestral depois; **3 níveis de intensidade** (Leve · Equilibrada · Intensa), **Leve como padrão**.
 - **Confirmadas (12/12, pacote 4):** a fase do pet muda pelos marcos (ovo ao assinar, lagarta aos 3 meses, casulo aos 6, borboleta aos 9; nunca volta); a presença (revisão, Diário, sono nos últimos 7 dias) muda só o jeito: ativo ou descansando.
-- **A confirmar:** chefe aos objetivos reais, missões dão XP como hoje.
+- **Confirmadas (13/12, pacote 5):** as missões do evento dão **XP como as de hoje** (20 XP · 10 ouro cada); o **chefe (pacote 6) fica ligado aos objetivos grandes reais** (o avanço neles é o que vence o chefe nas revisões de 3, 6 meses e dezembro).
 
 ## Divisão em pacotes (proposta)
 | Pacote | O que entra | Tam. |
@@ -101,8 +101,8 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 | 2c | ~~N10.2 objetivos grandes; os objetivos da proposta viram objetivos grandes~~ (**v0.208.0**). Código: `src/grandes.ts` (`withMetaGoals`, chamado no aceite e no `normalize()`), tela em `src/modules/Objetivos.tsx` | M |
 | 3 | ~~Acompanhamento: bloco na Revisão semanal, avisos de 3 e 6 meses~~ (**v0.209.0**). Código: `src/metaAcompanhamento.ts` (regras: `activeEdition`, `metaHabits`, `metaWeek`, `marks`, `markFor`), bloco em `src/modules/Revisao.tsx`, aviso em `src/notices.ts`. Decidido em 12/12: o bloco só aparece com a edição **Ativa**; sem prévia nova. Marcos aos 3, 6 e 9 meses de 1º/01 (ou da assinatura, se depois), 14 dias no sino; "Deixar ir" arquiva o hábito (com Desfazer); "O que está pesando?" entra na reflexão | M |
 | 4 | ~~Pet borboleta (pixel art moderna)~~ (**v0.210.0**). Código: `src/metaPet.ts` (regras: `metaPet`, `phaseOn`, `petLine`), cartão `src/modules/MetaPet.tsx` na aba principal da Jornada (depois da Campanha); imagens em `src/assets/meta-pet-*.png`. Só com edição Ativa e Eventos especiais ligados; tocar abre `#/eventos` | M |
-| 5 | Missões do evento | M |
-| 6 | Chefe do evento | M |
+| 5 | ~~Missões do evento~~ (**v0.215.0**). Código: `src/metaMissoes.ts` (regras: `metaMissions`, `metaMissionsOf`, `metaMonths`, `metaMissionsXp`), cartão `MetaMissionsCard` em `src/modules/JornadaMissoes.tsx` (Jornada, depois das Missões da semana), XP em `src/journey.ts` (fonte "Missões da Metamorfose"). 5 missões **por mês**, do mês do começo da contagem a dezembro: Construção (hábito da Metamorfose em 12 dias), Organização (pendência antiga resolvida **ou** hábito arquivado/pausado: premia fazer menos), Reflexão (Diário em 4 dias, sem revisões), Evolução (objetivo grande concluído), Manutenção (sono anotado ou água batida em 20 dias). 20 XP · 10 ouro cada, somando os meses de toda edição assinada. Só com Jornada, edição Ativa e Eventos especiais ligados | M |
+| 6 | Chefe do evento (ligado aos objetivos grandes reais, decidido em 13/12) | M |
 | 7 | Encerramento anual (só preciso até dez/2027) | M |
 
 Para valer já em 2027, bastam a prévia e os pacotes 1 e 2 até janeiro; o resto chega ao longo do ano.

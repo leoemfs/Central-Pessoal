@@ -9,6 +9,7 @@ import { addDays, sum, toISO, todayISO } from './utils.ts';
 import { diffDays } from './habits.ts';
 import { weeklyBonus } from './jornada/missions.ts';
 import { doneBlocksForXp } from './rotinas.ts';
+import { metaMissionsXp } from './metaMissoes.ts';
 
 export const UNLOCK_DAYS = 14;
 export const UNLOCK_WINDOW = 21;
@@ -122,6 +123,9 @@ export function baseStats(d: AppData, today: string = todayISO()) {
   // N2.9: semanas com a meta do Diário cumprida (desde o desbloqueio): 10 XP por vez combinada.
   const wk = weeklyBonus(d, today);
   sources.push({ id: 'semana', label: 'Missões da semana cumpridas', rule: '10 XP por vez combinada no Diário', count: wk.weeks, xp: wk.xp, gold: 0 });
+  // N13 pacote 5: missões da Metamorfose cumpridas (20 XP · 10 ouro cada, como as de hoje).
+  const mm = metaMissionsXp(d, today);
+  sources.push({ id: 'metamorfose', label: 'Missões da Metamorfose', rule: '20 XP · 10 ouro por missão do mês', count: mm.count, xp: mm.xp, gold: mm.gold });
   const xp = sum(sources.map((s) => s.xp));
   return {
     xp,
