@@ -7,7 +7,7 @@ Cada achado virou um item na Central.
 - Robô: `scripts/simulacao/` (manual em `scripts/simulacao/README.md`). Para repetir:
   `npm run build && node scripts/simulacao/robo.cjs 7`.
 - Capturas e registro completo desta rodada: `docs/simulacao/parte1/` (22 capturas + `log.txt`).
-- **Parte 1 (13/12, v0.215.0):** dias 1 a 7. **Parte 2:** dias 8 a 14 (Jornada, avisos, backup e restaurar).
+- **Parte 1 (13/12, rodada na v0.215.0):** dias 1 a 7. **Parte 2:** dias 8 a 14 (Jornada, avisos, backup e restaurar).
 
 ## A pessoa
 **Marina Duarte (fictícia)**, 31 anos, designer, mora sozinha, recebe o salário no fim do mês, tem

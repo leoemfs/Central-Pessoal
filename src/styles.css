@@ -17663,6 +17663,30 @@ body:not(.no-glass) .mj-wins {
 @keyframes meta-pet-float { 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .meta-pet-art img { animation: none; } }
 
+/* N13 Metamorfose, pacote 6: chefe "O Excesso" na Jornada */
+.card.meta-boss {
+  display: grid;
+  gap: 10px;
+  border-color: rgb(140 79 235 / 0.4);
+  background: linear-gradient(160deg, rgb(86 39 150 / 0.28), var(--raised) 70%);
+}
+.meta-boss-top { display: flex; gap: 12px; align-items: center; }
+.meta-boss-top > div { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.meta-boss-img { flex: none; width: 64px; image-rendering: pixelated; animation: jn-boss-idle 1.6s ease-in-out infinite; }
+.meta-boss-img.down { animation: none; filter: grayscale(0.7) brightness(0.7); transform: rotate(-8deg); }
+.meta-boss-taunt { margin: 0; font-style: italic; color: #d9c2ff; font-size: 13px; line-height: 1.45; }
+.meta-boss-wing { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid rgb(253 224 71 / 0.45); background: rgb(253 224 71 / 0.06); }
+.meta-boss-wing img { width: 48px; flex: none; image-rendering: pixelated; }
+.meta-boss-wing > div { display: grid; gap: 2px; }
+.meta-boss-fights { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.meta-boss-fights li { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.meta-boss-fights li > div { display: grid; gap: 2px; min-width: 0; }
+.jn-chip.meta-fight { flex: none; }
+.jn-chip.meta-fight.aberto { color: #d9c2ff; border-color: rgb(196 167 255 / 0.6); }
+.jn-chip.meta-fight.vencido { color: var(--green-text); border-color: var(--green-text); }
+.jn-chip.meta-fight.breve, .jn-chip.meta-fight.escapou { opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) { .meta-boss-img { animation: none; } }
+
 /* N14: sino em grupos (Avisos · Toques do dia), no estilo do Android. */
 .nc-sect {
   display: flex;
