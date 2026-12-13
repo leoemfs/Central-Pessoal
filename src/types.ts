@@ -317,7 +317,8 @@ export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase';
 
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */
-  items: Record<ToqueId, { on: boolean; time: string }>;
+  /** `more`: outros horários do mesmo dia (só a água usa, 13/12). */
+  items: Record<ToqueId, { on: boolean; time: string; more?: string[] }>;
   /** No máximo quantos toques por dia. */
   max: number;
   /** Silêncio: nada aparece entre essas horas. */

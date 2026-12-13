@@ -30,9 +30,14 @@ export const TOQUES: ToqueInfo[] = [
 
 export const MAX_OPTIONS = [1, 2, 3, 4, 5];
 
+/** Água: outros horários padrão além do primeiro (13/12). */
+export const WATER_MORE = ['14:00', '17:00'];
+/** Água: no máximo quantos horários no dia. */
+export const WATER_MAX_TIMES = 6;
+
 export function defaultToques(): ToquesSettings {
   return {
-    items: Object.fromEntries(TOQUES.map((t) => [t.id, { on: t.on, time: t.time }])) as ToquesSettings['items'],
+    items: Object.fromEntries(TOQUES.map((t) => [t.id, t.id === 'agua' ? { on: t.on, time: t.time, more: [...WATER_MORE] } : { on: t.on, time: t.time }])) as ToquesSettings['items'],
     max: 3,
     quiet: { on: true, from: '22:00', to: '07:00' },
     collapsed: false,
@@ -54,13 +59,29 @@ export function normalizeToques(raw: unknown): ToquesSettings {
       TOQUES.map((t) => {
         const it = isRec(items[t.id]) ? (items[t.id] as Record<string, unknown>) : {};
         const time = t.id === 'frase' ? '' : hm(it.time, t.time);
-        return [t.id, { on: typeof it.on === 'boolean' ? it.on : t.on, time }];
+        const on = typeof it.on === 'boolean' ? it.on : t.on;
+        if (t.id !== 'agua') return [t.id, { on, time }];
+        const more = Array.isArray(it.more) ? cleanMore(time, it.more) : [...WATER_MORE].filter((x) => x !== time);
+        return [t.id, { on, time, more }];
       }),
     ) as ToquesSettings['items'],
     max,
     quiet: { on: quiet.on !== false, from: hm(quiet.from, base.quiet.from), to: hm(quiet.to, base.quiet.to) },
     collapsed: r.collapsed === true,
   };
+}
+
+/** Outros horários da água: válidos, sem repetir o primeiro, em ordem, até o máximo. */
+export function cleanMore(first: string, more: unknown[]): string[] {
+  const ok = more.filter((x): x is string => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x) && x !== first);
+  return [...new Set(ok)].sort().slice(0, WATER_MAX_TIMES - 1);
+}
+
+/** Todos os horários de um toque no dia, em ordem (a água pode ter vários). */
+export function toqueTimes(st: ToquesSettings, id: ToqueId): string[] {
+  const it = st.items[id];
+  if (id === 'frase') return [''];
+  return [...new Set([it.time, ...(id === 'agua' ? (it.more ?? []) : [])])].sort();
 }
 
 /** A hora (HH:MM) cai no silêncio? O silêncio pode passar da meia-noite (22:00 às 07:00). */
@@ -148,7 +169,7 @@ export function toquesOnCount(d: AppData): number {
 /** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito. */
 export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; time: string }[] {
   return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t))
-    .map((t) => ({ id: t.id, time: t.id === 'frase' ? '' : st.items[t.id].time }))
+    .map((t) => ({ id: t.id, time: toqueTimes(st, t.id).find((x) => !x || !inQuiet(x, st.quiet)) ?? st.items[t.id].time }))
     .filter((t) => !t.time || !inQuiet(t.time, st.quiet))
     .sort((a, b) => startOf(a.time, st.quiet).localeCompare(startOf(b.time, st.quiet)))
     .slice(0, st.max);
@@ -162,10 +183,14 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
   const out: Toque[] = [];
   for (const p of plannedToques(d, st)) {
     if (now < startOf(p.time, st.quiet)) continue;
-    const key = `toque:${p.id}:${today}`;
+    // Água com vários horários: vale o último que já chegou; cada horário dispensa à parte (conta como um toque no máximo).
+    const time = p.id === 'agua' ? toqueTimes(st, 'agua').filter((x) => !inQuiet(x, st.quiet) && x <= now).pop() ?? p.time : p.time;
+    const key = time === p.time ? `toque:${p.id}:${today}` : `toque:${p.id}:${today}:${time}`;
     if (key in dismissed || toqueDone(d, p.id, today)) continue;
-    const title = pickText(TEXTS[p.id], today).replace('{nome}', name);
-    out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: p.time || 'Hoje', ...WHERE[p.id] });
+    const texts = TEXTS[p.id];
+    const turn = p.id === 'agua' ? toqueTimes(st, 'agua').indexOf(time) : 0;
+    const title = (turn > 0 ? texts[(texts.indexOf(pickText(texts, today)) + turn) % texts.length] : pickText(texts, today)).replace('{nome}', name);
+    out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: time || 'Hoje', ...WHERE[p.id] });
   }
   return out;
 }
