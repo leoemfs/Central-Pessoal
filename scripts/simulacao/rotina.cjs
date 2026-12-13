@@ -287,6 +287,208 @@ async function conferirPreco(r, produto, porUnidade, mercado) {
   r.conferir(`Preços: ${produto} por kg (R$)`, r.lerReais(bloco.match(/R\$\s*([\d.,]+)/)?.[1]), porUnidade);
 }
 
+
+// ---------- parte 2: sino, toques, tarefas, backup e Jornada ----------
+const fs = require('node:fs');
+const path = require('node:path');
+
+/** Abre o sino e devolve o que está nele: avisos {titulo, meta} e toques do dia. */
+async function abrirSino(r) {
+  await r.p.locator('button.nc-bell').first().click();
+  await r.p.waitForTimeout(600);
+  for (const nome of ['Abrir Avisos', 'Abrir Toques do dia']) {
+    const b = r.p.getByRole('button', { name: nome, exact: true });
+    if (await b.count()) { await b.first().click(); await r.p.waitForTimeout(300); }
+  }
+  const c = r.p.locator('.notice-center');
+  const avisos = await c.locator('.nc-item').evaluateAll((els) => els.map((e) => ({
+    titulo: e.querySelector('.nc-title')?.textContent.trim(), meta: e.querySelector('.nc-meta')?.textContent.trim(),
+  })));
+  const toques = await c.locator('.nc-toque-title').allInnerTexts();
+  return { avisos, toques };
+}
+
+async function fecharSino(r) {
+  await r.p.locator('.notice-dim.on').click({ force: true, position: { x: 20, y: 20 } }).catch(() => {});
+  await r.p.waitForTimeout(500);
+}
+
+async function contadorSino(r) {
+  const l = (await r.p.locator('button.nc-bell').first().getAttribute('aria-label')) || '';
+  return Number(l.match(/: (\d+)/)?.[1] || 0);
+}
+
+/** Abre o sino, anota tudo e confere os avisos esperados (presentes) e proibidos (ausentes). */
+async function conferirSino(r, { tem = [], naoTem = [], captura } = {}) {
+  await r.ir('inicio');
+  const n = await contadorSino(r);
+  const dica = await r.p.locator('.bell-tip').count();
+  if (dica) r.anotar('dica "puxe" do sino ainda à mostra');
+  const s = await abrirSino(r);
+  r.anotar(`sino (${n}): ` + (s.avisos.map((a) => `${a.titulo} [${a.meta}]`).join(' · ') || 'nenhum aviso') + (s.toques.length ? ` | toques: ${s.toques.join(' · ')}` : ''));
+  if (captura) await r.captura(captura);
+  const titulos = s.avisos.map((a) => `${a.titulo} ${a.meta}`);
+  for (const t of tem) r.conferir(`Sino: tem "${t}"`, titulos.some((x) => x.includes(t)), true);
+  for (const t of naoTem) r.conferir(`Sino: não tem "${t}"`, titulos.some((x) => x.includes(t)), false);
+  await fecharSino(r);
+  return s;
+}
+
+/** Toca num botão de um aviso do sino (ex.: "Fiz", "Feita", "Paguei", "Sim"). */
+async function acaoNoSino(r, titulo, botao) {
+  await r.ir('inicio');
+  await abrirSino(r);
+  const item = r.p.locator('.notice-center .nc-item', { hasText: titulo }).first();
+  await item.getByRole('button', { name: botao, exact: true }).click();
+  await r.p.waitForTimeout(700);
+  await fecharSino(r);
+}
+
+async function tarefa(r, titulo, prazo) {
+  await r.ir('tarefas');
+  await r.mais();
+  const f = r.folha();
+  await f.getByPlaceholder('Ex.: Renovar documento').fill(titulo);
+  await f.locator('input[type=date]').first().fill(prazo);
+  await r.tocar('Salvar tarefa', f);
+  await r.p.waitForTimeout(400);
+  anotar(r, 'tarefas', titulo);
+}
+
+/** Marca itens da lista. Cada item é [nome] (só marcar) ou [nome, centavos, embalagem] (anota o preço ao marcar). */
+async function marcarItemLista(r, nomeLista, itens) {
+  await r.ir('listas');
+  await r.p.locator('main').getByText(nomeLista, { exact: true }).first().click();
+  await r.p.waitForTimeout(500);
+  for (const [it, valor, emb] of itens) {
+    await r.p.getByRole('button', { name: new RegExp('^Marcar .*' + it, 'i') }).first().click();
+    await r.p.waitForTimeout(400);
+    // Item de mercado pergunta "Quanto custou aqui?" ao marcar.
+    if (await r.p.locator('.sheet').count()) {
+      const f = r.folha();
+      if (valor) {
+        if (emb) await r.tocar(emb, f);
+        await f.getByPlaceholder('0,00').fill((valor / 100).toFixed(2).replace('.', ','));
+        await f.getByRole('button', { name: 'Marcar', exact: true }).click();
+        r.caderno.extras.precos = (r.caderno.extras.precos || 0) + 1;
+      } else await f.getByRole('button', { name: 'Só marcar', exact: true }).click();
+      await r.p.waitForTimeout(400);
+    }
+  }
+  await r.captura('lista');
+  const d = await r.dados();
+  const l = d.lists.find((x) => x.name === nomeLista);
+  const feitos = (l?.items || []).filter((x) => x.done).length;
+  r.conferir(`Lista "${nomeLista}": itens marcados`, feitos, itens.length);
+}
+
+/** Resumo do que importa nos dados, para comparar dois aparelhos ou antes/depois. */
+function resumoDados(d) {
+  const nomes = (xs, k = 'title') => (xs || []).map((x) => x[k] ?? x.name ?? x.description).filter(Boolean).sort().join(' | ');
+  return {
+    despesas: (d.expenses || []).map((e) => `${e.description}:${e.amount}:${e.date}:${e.paidAt ? 'pg' : 'ab'}`).sort().join(' | '),
+    receitas: (d.incomes || []).map((i) => `${i.description}:${i.amount}:${i.receivedAt ? 'ok' : 'nao'}`).sort().join(' | '),
+    cartoes: nomes(d.cards, 'name'),
+    caixinhas: JSON.stringify((d.boxes || []).map((b) => [b.name, (b.entries || b.moves || []).length])),
+    habitos: (d.habits || []).map((h) => `${h.name}:${(h.checks || []).slice().sort().join(',')}`).join(' | '),
+    notas: nomes(d.notes),
+    diario: nomes(d.journal),
+    agenda: nomes(d.events),
+    tarefas: (d.tasks || []).map((t) => `${t.title}:${t.done ? 'feita' : 'aberta'}`).sort().join(' | '),
+    listas: nomes(d.lists, 'name'),
+    precos: String((d.prices || []).length),
+    estudos: String((d.study?.notebooks || []).length),
+    humor: Object.keys(d.moods || {}).sort().join(','),
+    diasDeUso: (d.settings?.activeDays || []).slice().sort().join(','),
+  };
+}
+
+function compararResumos(r, rotulo, a, b) {
+  for (const k of Object.keys(a)) r.conferir(`${rotulo}: ${k} iguais`, b[k] === a[k] ? 'iguais' : `diferente (${String(b[k]).slice(0, 80)})`, 'iguais');
+}
+
+async function exportarBackup(r) {
+  await r.ir('ajustes/backup');
+  const [dl] = await Promise.all([r.p.waitForEvent('download'), r.p.getByRole('button', { name: 'Exportar' }).click()]);
+  const arq = path.join(r.saida, 'backup-' + dl.suggestedFilename());
+  await dl.saveAs(arq);
+  await r.p.waitForTimeout(500);
+  const json = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  r.conferir('Backup: nome do arquivo', dl.suggestedFilename(), `cp-hub-backup-${r.iso(r.n)}.json`);
+  r.caderno.extras.backup = arq;
+  compararResumos(r, 'Backup × aparelho', resumoDados(await r.dados()), resumoDados(json));
+  const t = await r.p.locator('main').innerText();
+  r.conferir('Backup: tela mostra o último', /Último: \d\d\/\d\d\/\d{4}/.test(t), true);
+  await r.captura('backup-exportado');
+}
+
+/** Celular novo: abre o app vazio, importa o backup e confere que tudo voltou igual. */
+async function celularNovo(r) {
+  const antes = resumoDados(JSON.parse(fs.readFileSync(r.caderno.extras.backup, 'utf8')));
+  const cel = await r.outroCelular('10:30');
+  try {
+    const p2 = cel.p;
+    await p2.goto(r.base + '#/inicio');
+    await p2.waitForTimeout(1200);
+    const pular = p2.getByText('Pular e usar o app', { exact: true });
+    if (await pular.count()) await pular.click();
+    await p2.waitForTimeout(400);
+    await p2.goto(r.base + '#/ajustes/backup');
+    await p2.waitForTimeout(700);
+    await p2.locator('input[type=file]').setInputFiles(r.caderno.extras.backup);
+    await p2.waitForTimeout(1200);
+    const msg = await p2.locator('main').innerText();
+    r.anotar('celular novo, depois de importar: ' + (msg.match(/Backup importado[^\n]*/)?.[0] || 'sem mensagem de sucesso'));
+    await p2.screenshot({ path: path.join(r.saida, 'capturas', `dia-${String(r.n).padStart(2, '0')}-celular-novo-importado.jpg`), type: 'jpeg', quality: 55, scale: 'css' });
+    const depois = resumoDados(await r.dados(p2));
+    compararResumos(r, 'Celular novo × arquivo do backup', antes, depois);
+    // Abre Finanças no celular novo e confere o total de janeiro.
+    await p2.goto(r.base + '#/financas');
+    await p2.waitForTimeout(800);
+    const t = await p2.locator('section[aria-label="Resumo do mês"]').first().innerText();
+    r.conferir('Celular novo: total de janeiro (R$)', r.lerReais(t.match(/Total do mês\s*R\$\s*([\d.,]+)/)?.[1]), r.esperadoDespesas(r.iso(r.n).slice(0, 7)).total);
+    r.conferir('Celular novo: já pago em janeiro (R$)', r.lerReais(t.match(/Já pago\s*R\$\s*([\d.,]+)/)?.[1]), r.esperadoDespesas(r.iso(r.n).slice(0, 7)).pago);
+    await p2.screenshot({ path: path.join(r.saida, 'capturas', `dia-${String(r.n).padStart(2, '0')}-celular-novo-financas.jpg`), type: 'jpeg', quality: 55, scale: 'css' });
+  } finally {
+    await cel.close();
+  }
+}
+
+/** Apaga tudo por engano e usa o Desfazer de Configurações › Backup. */
+async function apagarEDesfazer(r) {
+  const antes = resumoDados(await r.dados());
+  await r.ir('ajustes/armazenamento');
+  r.aceitarConfirmacao = true;
+  await r.p.locator('#aj-apagar').click();
+  await r.p.waitForTimeout(800);
+  const vazio = await r.dados();
+  r.conferir('Apagar tudo: despesas no aparelho', (vazio.expenses || []).length, 0);
+  await r.captura('depois-de-apagar');
+  await r.ir('ajustes/backup');
+  const desfazer = r.p.getByRole('button', { name: /^Desfazer "apagar tudo"/ });
+  r.conferir('Apagar tudo: botão Desfazer aparece', await desfazer.count() > 0, true);
+  await desfazer.click();
+  await r.p.waitForTimeout(1000);
+  r.aceitarConfirmacao = false;
+  compararResumos(r, 'Desfazer apagar × antes', antes, resumoDados(await r.dados()));
+}
+
+async function conferirFaturaPaga(r, cartao, mes) {
+  const d = await r.dados();
+  const c = d.cards.find((x) => x.name === cartao);
+  r.conferir(`Dados: fatura ${mes} do ${cartao} paga`, !!c?.paidInvoices?.[mes], true);
+}
+
+async function habitoPeloSino(r, nome) {
+  await acaoNoSino(r, nome, 'Fiz');
+  r.caderno.habitos[nome].push(r.iso(r.n));
+}
+
+async function conferirTarefa(r, titulo, feita) {
+  const d = await r.dados();
+  r.conferir(`Dados: tarefa "${titulo}" ${feita ? 'feita' : 'aberta'}`, !!d.tasks.find((t) => t.title === titulo)?.done, feita);
+}
+
 // ---------- conferências ----------
 async function conferirFinancas(r, meses) {
   await r.ir('financas');
@@ -425,6 +627,120 @@ const DIAS = [
       ['captura do hábito', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
       ['captura da agenda', async (r) => { await r.ir('agenda'); await r.captura('agenda'); }],
       ['captura do diário', async (r) => { await r.ir('diario'); await r.captura('diario'); }],
+    ],
+  },
+
+  // ---------- parte 2: dias 8 a 14 (+ dia 15 para ver a Jornada abrir) ----------
+  {
+    n: 8, titulo: 'Segunda cedo: sino com dentista, revisão e backup; hábito pelo sino', hora: '07:50',
+    passos: [
+      ['sino de manhã', (r) => conferirSino(r, { tem: ['Dentista', 'Hora da revisão semanal', 'Beber 2 litros de água', 'backup'], naoTem: ['Aluguel', 'Logo da padaria'], captura: 'sino-manha' })],
+      ['dentista com "Me lembrar" gravado', async (r) => {
+        const e = (await r.dados()).events.find((x) => x.title === 'Dentista');
+        r.anotar('Dentista gravado: ' + JSON.stringify({ data: e?.date, hora: e?.time, lembrar: e?.remind ?? e?.reminder ?? null }));
+        r.conferir('Dados: Dentista com "Me lembrar" ligado', !!(e?.remind ?? e?.reminder), true);
+      }],
+      ['marcar o hábito pelo sino ("Fiz")', (r) => habitoPeloSino(r, 'Beber 2 litros de água')],
+      ['humor do dia (Bem)', (r) => humor(r, 'Bem')],
+      ['às 11h: dentista e hábito saem do sino', async (r) => { await r.hora('11:00'); await conferirSino(r, { naoTem: ['Dentista', 'Beber 2 litros de água'] }); }],
+      ['captura do Início', (r) => r.captura('inicio')],
+    ],
+  },
+  {
+    n: 9, titulo: 'Dia de fechar o cartão: Uber no cartão (vai para fevereiro), fatura no sino', hora: '08:10',
+    passos: [
+      ['sino: fatura do cartão aparece', (r) => conferirSino(r, { tem: ['236,40'], captura: 'sino-fatura' })],
+      ['a conta fixa do aluguel se repete em fevereiro', async (r) => { r.caderno.despesas.push({ desc: 'Aluguel', valor: 180000, mes: '2027-02', paga: false }); }],
+      ['despesa: Uber no cartão no dia do fechamento', (r) => despesa(r, { valor: 3200, metodo: 'Cartão de crédito', cartao: 'Cartão Roxo', data: D(9), desc: 'Uber', cat: 'Transporte', mes: '2027-02' })],
+      ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
+      ['conferir Finanças (jan e fev)', (r) => conferirFinancas(r, ['2027-01', '2027-02'])],
+    ],
+  },
+  {
+    n: 10, titulo: 'Quarta à noite: tarefa com prazo, restaurante, esquece o hábito', hora: '21:00',
+    passos: [
+      ['tarefa: Renovar a CNH até sexta', (r) => tarefa(r, 'Renovar a CNH', D(12))],
+      ['despesa: restaurante no Pix', (r) => despesa(r, { valor: 6490, metodo: 'Pix', data: D(10), desc: 'Restaurante', cat: 'Alimentação', paga: true })],
+      ['sino à noite (tarefa e toques)', (r) => conferirSino(r, { tem: ['Renovar a CNH', 'Beber 2 litros de água'], captura: 'sino-noite' })],
+      ['às 21h40: toque do Diário', async (r) => { await r.hora('21:40'); await conferirSino(r, {}); }],
+    ],
+  },
+  {
+    n: 11, titulo: 'Quinta no almoço: diário, guarda dinheiro, volta ao hábito', hora: '12:30',
+    passos: [
+      ['diário: semana corrida', (r) => diario(r, 'Semana corrida', 'Ontem esqueci da água. Hoje volto.')],
+      ['guardar R$ 150 na Viagem', (r) => guardar(r, 'Viagem', 15000)],
+      ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
+      ['conferir caixinhas', (r) => conferirCaixinhas(r)],
+      ['conferir dados gravados', (r) => conferirDados(r)],
+      ['captura do hábito (sequência recomeça)', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
+    ],
+  },
+  {
+    n: 12, titulo: 'Sexta: conclui a tarefa pelo sino e faz o primeiro backup', hora: '18:00',
+    passos: [
+      ['sino: tarefa de hoje', (r) => conferirSino(r, { tem: ['Renovar a CNH'] })],
+      ['concluir a tarefa pelo sino ("Feita")', async (r) => { await acaoNoSino(r, 'Renovar a CNH', 'Feita'); await conferirTarefa(r, 'Renovar a CNH', true); }],
+      ['exportar backup', (r) => exportarBackup(r)],
+      ['sino sem o aviso de backup', (r) => conferirSino(r, { naoTem: ['backup', 'Renovar a CNH'] })],
+      ['marcar o hábito pelo sino ("Fiz")', (r) => habitoPeloSino(r, 'Beber 2 litros de água')],
+    ],
+  },
+  {
+    n: 13, titulo: 'Sábado: celular novo com o backup; apaga tudo por engano e desfaz', hora: '10:00',
+    passos: [
+      ['celular novo: importar o backup', (r) => celularNovo(r)],
+      ['apagar tudo por engano e desfazer', (r) => apagarEDesfazer(r)],
+      ['lista: marcar café e leite', (r) => marcarItemLista(r, 'Mercado da semana', [['café', 1890, '500 g'], ['leite']])],
+      ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
+      ['conferir Finanças (jan e fev)', (r) => conferirFinancas(r, ['2027-01', '2027-02'])],
+      ['conferir dados gravados', (r) => conferirDados(r)],
+    ],
+  },
+  {
+    n: 14, titulo: 'Domingo, dia 14: freela caiu, paga a fatura pelo sino, balanço e Jornada', hora: '20:00',
+    passos: [
+      ['sino do domingo', (r) => conferirSino(r, { tem: ['Logo da padaria caiu?', 'Hora da revisão semanal', '236,40'], captura: 'sino-domingo' })],
+      ['freela caiu: "Sim" no sino', async (r) => {
+        await acaoNoSino(r, 'Logo da padaria caiu?', 'Sim');
+        r.caderno.receitas.find((x) => x.desc === 'Logo da padaria').entrou = true;
+      }],
+      ['pagar a fatura pelo sino ("Paguei")', async (r) => {
+        await acaoNoSino(r, '236,40', 'Paguei');
+        const s = r.folha();
+        if (await r.p.locator('.sheet').count()) { r.anotar('"Paguei" abriu uma janela: ' + (await s.innerText()).slice(0, 120).replace(/\n/g, ' / ')); await s.getByRole('button', { name: /^(Confirmar|Paguei|Pagar|Salvar)/ }).last().click(); await r.p.waitForTimeout(500); }
+        r.caderno.despesas.find((x) => x.desc === 'Mercado').paga = true;
+        await conferirFaturaPaga(r, 'Cartão Roxo', '2027-01');
+      }],
+      ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
+      ['conferir Finanças (jan e fev)', (r) => conferirFinancas(r, ['2027-01', '2027-02'])],
+      ['conferir caixinhas', (r) => conferirCaixinhas(r)],
+      ['conferir dados gravados', (r) => conferirDados(r)],
+      ['Jornada: dias de uso (13, por causa do dia esquecido)', (r) => conferirJornada(r)],
+      ['captura do Início', (r) => r.captura('inicio')],
+      ['captura da Jornada', async (r) => { await r.ir('jornada'); await r.captura('jornada'); }],
+      ['captura do hábito', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
+    ],
+  },
+  {
+    n: 15, titulo: 'Extra: segunda, 14º dia de uso, a Jornada desbloqueia', hora: '08:00',
+    passos: [
+      ['só abrir o app: ainda 13 de 14', async (r) => {
+        await r.ir('inicio');
+        const t = await r.p.locator('main').innerText();
+        r.conferir('Início: dias de uso só abrindo o app', Number(t.match(/(\d+) de 14 dias de uso/)?.[1] ?? -1), 13);
+        r.caderno.diasDeUso.delete(r.iso(r.n)); // abrir não conta: o dia só conta ao registrar algo
+      }],
+      ['marcar o hábito (registra algo)', async (r) => { await marcarHabito(r, 'Beber 2 litros de água'); r.caderno.diasDeUso.add(r.iso(r.n)); }],
+      ['Início: Jornada desbloqueada', async (r) => {
+        await r.ir('inicio');
+        await r.p.waitForTimeout(800);
+        await r.captura('inicio');
+        const t = await r.p.locator('main').innerText();
+        r.conferir('Início: Jornada desbloqueada', /Desbloqueada/.test(t), true);
+      }],
+      ['abrir a Jornada', async (r) => { await r.ir('jornada'); await r.p.waitForTimeout(1500); await r.captura('jornada'); r.anotar('Jornada: ' + (await r.p.locator('main').innerText()).slice(0, 200).replace(/\n/g, ' / ')); }],
+      ['dados: Jornada desbloqueada hoje', async (r) => r.conferir('Dados: Jornada desbloqueada em', (await r.dados()).settings.journeyUnlockedAt, r.iso(r.n))],
     ],
   },
 ];

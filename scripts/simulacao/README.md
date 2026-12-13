@@ -6,9 +6,11 @@ Um robô que usa o app como uma pessoa fictícia (Marina), dia a dia, num celula
 ## Como rodar
 ```
 npm run build
-node scripts/simulacao/robo.cjs 7     # dias 1 a 7 (o número é o último dia)
+node scripts/simulacao/robo.cjs 15          # dias 1 a 15 (o número é o último dia)
+node scripts/simulacao/robo.cjs 15 --de=8   # recomeça no dia 8, com os dados do fim do dia 7
 ```
-Leva uns 8 minutos para 7 dias. O resultado fica em `scripts/simulacao/saida/` (fora do Git):
+Leva uns 15 minutos para 15 dias. O `--de=N` usa o que ficou guardado em `scripts/simulacao/estados/`
+(fora do Git) na última rodada que passou pelo dia N-1: serve para ajustar um dia sem refazer os anteriores. O resultado fica em `scripts/simulacao/saida/` (fora do Git):
 - `log.txt`: cada passo (✓ deu certo, ✗ falhou) e cada conta (`=` bateu, `≠` não bateu);
 - `relatorio.json`: o mesmo, organizado por dia, com os erros do console;
 - `capturas/`: fotos da tela (`dia-NN-*.jpg`), inclusive de cada passo que falhou.
@@ -28,4 +30,8 @@ Leva uns 8 minutos para 7 dias. O resultado fica em `scripts/simulacao/saida/` (
 - Dia novo: acrescente em `DIAS` (em `rotina.cjs`) com `n`, `titulo`, `hora` e `passos`.
 - Passo novo: `['nome', (r) => acao(r, ...)]`. As ações prontas ficam no começo de `rotina.cjs`.
 - Se uma tela do app mudar de nome ou de botão, o passo falha com captura; ajuste a ação.
-- A parte 2 (dias 8 a 14: Jornada, avisos, backup) roda os dias 1 a 14 de uma vez.
+- Dias 8 a 14 (parte 2): sino de avisos e toques do dia, tarefa, compra no dia do fechamento do cartão,
+  backup, **celular novo** (um segundo aparelho vazio que importa o backup), apagar tudo e desfazer,
+  e a Jornada. O dia 15 é extra: mostra que só abrir o app não conta e a Jornada abrindo.
+- `r.hora('11:00')` avança o relógio no mesmo dia e recarrega a página (o sino só recalcula a cada minuto).
+- `r.outroCelular()` abre um segundo aparelho vazio com o mesmo relógio do dia.

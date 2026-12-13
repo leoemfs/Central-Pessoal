@@ -14,6 +14,9 @@ const SAIDA = path.join(__dirname, 'saida');
 const PORTA = 4179;
 const BASE = `http://localhost:${PORTA}/`;
 const ULTIMO = Number(process.argv[2] || 7);
+// --de N: começa no dia N, com os dados e o caderno guardados ao fim do dia N-1 (saida/estados/).
+const DE = Number((process.argv.find((a) => a.startsWith('--de=')) || '--de=1').slice(5));
+const ESTADOS = path.join(__dirname, 'estados');
 
 // ---------- dinheiro e datas ----------
 const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -51,13 +54,24 @@ const log = (s) => { linhas.push(s); console.log(s); };
 async function main() {
   fs.rmSync(SAIDA, { recursive: true, force: true });
   fs.mkdirSync(path.join(SAIDA, 'capturas'), { recursive: true });
+  fs.mkdirSync(ESTADOS, { recursive: true });
+  let estado;
+  if (DE > 1) {
+    const arq = path.join(ESTADOS, `dia-${String(DE - 1).padStart(2, '0')}`);
+    estado = JSON.parse(fs.readFileSync(arq + '-aparelho.json', 'utf8'));
+    const c = JSON.parse(fs.readFileSync(arq + '-caderno.json', 'utf8'));
+    Object.assign(caderno, c, { diasDeUso: new Set(c.diasDeUso) });
+    log(`(começando no dia ${DE} com os dados do fim do dia ${DE - 1})`);
+  }
   if (!fs.existsSync(path.join(RAIZ, 'dist/index.html'))) throw new Error('Rode antes: npm run build');
   const preview = spawn('npx', ['vite', 'preview', '--port', String(PORTA), '--strictPort'], { cwd: RAIZ, stdio: 'ignore' });
   try {
     await esperarServidor();
     const browser = await chromium.launch();
-    const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
-    for (const dia of DIAS.filter((d) => d.n <= ULTIMO)) await rodarDia(ctx, dia);
+    const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', storageState: estado });
+    for (const dia of DIAS.filter((d) => d.n >= DE && d.n <= ULTIMO)) {
+      await rodarDia(ctx, dia);
+    }
     await browser.close();
   } finally {
     preview.kill();
@@ -69,6 +83,14 @@ async function main() {
   const erros = rel.dias.flatMap((d) => d.passos.filter((p) => !p.ok)).length;
   const consoleN = rel.dias.reduce((n, d) => n + d.console.length, 0);
   log(`\nFIM: ${rel.dias.length} dias · ${falhas} conta(s) que não bateram · ${erros} passo(s) que falharam · ${consoleN} erro(s) no console`);
+}
+
+/** Guarda os dados do aparelho e o caderno ao fim do dia, para recomeçar dali com --de. */
+async function guardarEstado(ctx, n) {
+  const arq = path.join(ESTADOS, `dia-${String(n).padStart(2, '0')}`);
+  // Chamado com a página do dia ainda aberta (com o relógio do dia), para ler o IndexedDB.
+  fs.writeFileSync(arq + '-aparelho.json', JSON.stringify(await ctx.storageState({ indexedDB: true })));
+  fs.writeFileSync(arq + '-caderno.json', JSON.stringify({ ...caderno, diasDeUso: [...caderno.diasDeUso] }));
 }
 
 async function esperarServidor() {
@@ -86,22 +108,12 @@ async function rodarDia(ctx, dia) {
   log(`\n=== Dia ${dia.n} (${diaAtual.data}) · ${dia.titulo}`);
   if (dia.esquecer) {
     log('  (a pessoa esqueceu do app hoje: nada aberto)');
+    const ant = path.join(ESTADOS, `dia-${String(dia.n - 1).padStart(2, '0')}-aparelho.json`);
+    if (fs.existsSync(ant)) fs.copyFileSync(ant, path.join(ESTADOS, `dia-${String(dia.n).padStart(2, '0')}-aparelho.json`));
+    fs.writeFileSync(path.join(ESTADOS, `dia-${String(dia.n).padStart(2, '0')}-caderno.json`), JSON.stringify({ ...caderno, diasDeUso: [...caderno.diasDeUso] }));
     return;
   }
-  const p = await ctx.newPage();
-  // Relógio do dia: só a data/hora (Date) muda; os timers e animações seguem normais.
-  await p.addInitScript((t) => {
-    const R = Date;
-    let off = t - R.now();
-    class D extends R {
-      constructor(...a) { if (a.length === 0) super(R.now() + off); else super(...a); }
-      static now() { return R.now() + off; }
-    }
-    window.Date = D;
-    window.__simHora = (x) => { off = x - R.now(); };
-  }, dataDoDia(dia.n, dia.hora || '08:30').getTime());
-  p.on('console', (m) => { if (m.type() === 'error') registrarConsole(m.text()); });
-  p.on('pageerror', (e) => registrarConsole('ERRO DE PÁGINA: ' + e.message));
+  const p = await prepararPagina(ctx, dia.n, dia.hora || '08:30');
   const r = robo(p, dia.n);
   // Confirmações padrão do navegador (confirm): anota o texto e aceita só quando o passo pede.
   p.on('dialog', async (dlg) => {
@@ -114,7 +126,29 @@ async function rodarDia(ctx, dia) {
   await p.waitForTimeout(1200);
   caderno.diasDeUso.add(diaAtual.data);
   for (const [nome, fn] of dia.passos) await r.passo(nome, () => fn(r, caderno));
+  await guardarEstado(ctx, dia.n);
   await p.close();
+}
+
+/** Abre uma página com o relógio do dia N e anota os erros do console. */
+async function prepararPagina(ctx, n, hora) {
+  const p = await ctx.newPage();
+  // Relógio do dia: só a data/hora (Date) muda; os timers e animações seguem normais.
+  // A hora mudada no meio do dia (r.hora) fica guardada na aba e vale também depois de trocar de tela.
+  await p.addInitScript((t) => {
+    const R = Date;
+    let off = t - R.now();
+    try { const x = sessionStorage.getItem('__simHora'); if (x) off = Number(x) - R.now(); } catch { /* página vazia */ }
+    class D extends R {
+      constructor(...a) { if (a.length === 0) super(R.now() + off); else super(...a); }
+      static now() { return R.now() + off; }
+    }
+    window.Date = D;
+    window.__simHora = (x) => { off = x - R.now(); try { sessionStorage.setItem('__simHora', String(x)); } catch { /* sem aba */ } };
+  }, dataDoDia(n, hora).getTime());
+  p.on('console', (m) => { if (m.type() === 'error') registrarConsole(m.text()); });
+  p.on('pageerror', (e) => registrarConsole('ERRO DE PÁGINA: ' + e.message));
+  return p;
 }
 
 function registrarConsole(txt) {
@@ -128,7 +162,20 @@ function registrarConsole(txt) {
 function robo(p, n) {
   const folha = () => p.locator('.sheet').last();
   const r = {
-    p, n, folha, reais, lerReais, iso, mesDe, esperadoDespesas, esperadoReceitas, caderno,
+    p, n, folha, reais, lerReais, iso, mesDe, esperadoDespesas, esperadoReceitas, caderno, saida: SAIDA, base: BASE,
+    /** Anota algo que a pessoa viu (vai para o log e o relatório, sem ser conta). */
+    anotar(txt) {
+      diaAtual.notas = diaAtual.notas || [];
+      diaAtual.notas.push(txt);
+      log('  · ' + txt);
+    },
+    /** Outro celular (aparelho vazio), com o mesmo relógio do dia. Feche com .close(). */
+    async outroCelular(hora) {
+      const c = await p.context().browser().newContext({ ...devices['Pixel 7'], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+      const p2 = await prepararPagina(c, n, hora || '10:00');
+      p2.on('dialog', async (dlg) => { log('  [confirmação do navegador, outro celular] ' + dlg.message()); await dlg.accept(); });
+      return { p: p2, close: () => c.close() };
+    },
     async passo(nome, fn) {
       try {
         await fn();
@@ -161,8 +208,11 @@ function robo(p, n) {
       await p.goto(BASE + '#/' + rota);
       await p.waitForTimeout(700);
     },
+    /** Avança o relógio no mesmo dia. Recarrega a página, como quem volta ao app horas depois. */
     async hora(hhmm) {
       await p.evaluate((t) => window.__simHora(t), dataDoDia(n, hhmm).getTime());
+      await p.reload();
+      await p.waitForTimeout(1000);
     },
     /** Toca no + da barra de baixo e escolhe um item do menu. */
     async mais(item) {
@@ -192,8 +242,8 @@ function robo(p, n) {
       return t.join(' | ');
     },
     /** Lê os dados gravados no aparelho (IndexedDB, chave "data"). */
-    async dados() {
-      return p.evaluate(() => new Promise((ok, erro) => {
+    async dados(pg = p) {
+      return pg.evaluate(() => new Promise((ok, erro) => {
         const req = indexedDB.open('central-pessoal');
         req.onsuccess = () => {
           const g = req.result.transaction('kv').objectStore('kv').get('data');
