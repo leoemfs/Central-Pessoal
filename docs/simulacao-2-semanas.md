@@ -4,10 +4,20 @@ Um robô usa o app como uma pessoa fictícia, dia a dia, num celular simulado (P
 fuso de São Paulo), com o relógio do app avançando. **Só testa e relata**: nada foi corrigido.
 Cada achado virou um item na Central.
 
-- Robô: `scripts/simulacao/` (manual em `scripts/simulacao/README.md`). Para repetir:
-  `npm run build && node scripts/simulacao/robo.cjs 7`.
-- Capturas e registro completo desta rodada: `docs/simulacao/parte1/` (22 capturas + `log.txt`).
-- **Parte 1 (13/12, rodada na v0.215.0):** dias 1 a 7. **Parte 2:** dias 8 a 14 (Jornada, avisos, backup e restaurar).
+**Situação: C24 concluída (13/12).** Achados: C25 a C30.
+
+- Robô: `scripts/simulacao/` (manual em `scripts/simulacao/README.md`). Para repetir tudo:
+  `npm run build && node scripts/simulacao/robo.cjs 15` (uns 15 minutos).
+- Capturas e registro completo: `docs/simulacao/parte1/` (dias 1 a 7) e `docs/simulacao/parte2/`
+  (dias 8 a 15; o `log.txt` de lá tem a rodada inteira, dias 1 a 15).
+- **Parte 1 (13/12, v0.215.0):** dias 1 a 7. **Parte 2 (13/12, v0.216.0):** dias 8 a 14 (avisos, lembretes,
+  backup e restaurar, Jornada) + um dia 15 extra para ver a Jornada abrir.
+
+## Resultado final (rodada inteira, dias 1 a 15)
+**271 conferências, todas bateram. 102 passos, todos deram certo. Nenhum erro no console.**
+As contas de dinheiro, os dados gravados, o backup e a restauração estão certos.
+Achados novos da parte 2: **C28, C29 e C30** (todos de texto ou visual, nenhum de conta errada).
+O C27 foi **revisto** (ver abaixo).
 
 ## A pessoa
 **Marina Duarte (fictícia)**, 31 anos, designer, mora sozinha, recebe o salário no fim do mês, tem
@@ -25,7 +35,7 @@ a virada do mês cai no dia 5.
 | 6 | sáb 02/01, 15h | Notebook "Inglês para viagem" em Estudos; arroz 5 kg no Mercado Central (R$ 25,49); freela R$ 800 a receber dia 10; nota de filmes; marcou o hábito |
 | 7 | dom 03/01, 20h | **Pagou o aluguel adiantado**; tirou R$ 40 da Viagem; diário; marcou o hábito; balanço |
 
-## Resultado
+## Resultado da parte 1 (dias 1 a 7)
 **106 conferências, todas bateram. 54 passos, todos deram certo. Nenhum erro no console.**
 
 O que foi conferido (na tela e nos dados gravados no aparelho):
@@ -60,7 +70,75 @@ O que foi conferido (na tela e nos dados gravados no aparelho):
 quando ela está vazia (certo); o app lembra a última aba de Finanças; com um mercado já cadastrado,
 é preciso tocar em "+ Novo" para escrever outro; produto já conhecido já vem com o pacote escolhido.
 
-## Para observar na parte 2
-- Os avisos do sino foram de 3 para 7 em 5 dias sem a pessoa abri-los: ver se fazem sentido.
-- Lembrete do dentista (dia 4/1), fatura do cartão (dia 12), freela a receber (dia 10).
-- Jornada desbloqueia com 14 dias de uso: com o dia esquecido, chega a 13 no dia 14.
+## O que ela fez (dias 8 a 15)
+| Dia | Data | O que fez |
+|---|---|---|
+| 8 | seg 04/01, 7h50 | Abriu o sino antes do dentista; marcou o hábito **pelo sino** ("Fiz"); humor (Bem); voltou às 11h |
+| 9 | ter 05/01, 8h10 | Dia de fechar o cartão: Uber R$ 32 no cartão **no próprio dia do fechamento** |
+| 10 | qua 06/01, 21h | Tarefa "Renovar a CNH" para sexta; restaurante R$ 64,90 no Pix; **esqueceu o hábito**; olhou o sino às 21h e às 21h40 |
+| 11 | qui 07/01, 12h30 | Diário; guardou R$ 150 na Viagem; voltou ao hábito |
+| 12 | sex 08/01, 18h | Concluiu a tarefa **pelo sino** ("Feita"); **exportou o primeiro backup**; hábito pelo sino |
+| 13 | sáb 09/01, 10h | **Celular novo**: abriu o app vazio e importou o backup; no celular de sempre, **apagou tudo por engano e desfez**; na lista, marcou o café (anotando o preço) e o leite |
+| 14 | dom 10/01, 20h | Freela caiu ("Sim" no sino); **pagou a fatura pelo sino** ("Paguei"); balanço; Jornada |
+| 15 | seg 11/01, 8h (extra) | Só abriu o app; depois marcou o hábito; a **Jornada desbloqueou** |
+
+## Resultado da parte 2 (dias 8 a 15)
+**165 conferências, todas bateram. 48 passos, todos deram certo. Nenhum erro no console.**
+
+- **Sino (avisos).** Cada aviso apareceu e saiu na hora certa:
+  - dentista "hoje às 10:00" às 7h50 e fora do sino às 11h; revisão semanal na segunda e no domingo;
+  - fatura do Cartão Roxo (R$ 236,40) a partir de 05/01, 7 dias antes do vencimento (12/01), contando os dias;
+  - tarefa "em 2 dias", depois "hoje"; com "Feita" ela some e fica concluída nos dados;
+  - "Logo da padaria caiu?" no dia 10/01; com "Sim" a receita passa para "já entrou" (R$ 800);
+  - "Paguei" na fatura: janeiro fica todo pago (R$ 2.143,30) e a fatura fica paga nos dados;
+  - hábito com "Fiz" no sino: grava o dia, igual a marcar na tela;
+  - "Você ainda não fez um backup" ficou do dia 8 até o primeiro backup (dia 12) e saiu logo depois;
+  - aluguel já pago e freela ainda futuro **não** aparecem (certo).
+- **Toques do dia** (lembretes leves): sono e água chegam no horário; o do Diário chega às 21h30.
+  Ver C28 (o do sono diz "Bom dia!" à noite).
+- **Me lembrar** do dentista fica gravado como ligado. Ele só avisa pelo **Google Agenda** (como diz
+  o guia da Agenda); sem conta Google, o lembrete do app é o aviso do sino. Não dá para testar o
+  aviso do celular no robô.
+- **Cartão:** a compra no dia do fechamento (Uber, 05/01) foi para a fatura de **fevereiro**, como manda
+  a regra. Fevereiro mostra R$ 1.832 (aluguel fixo R$ 1.800 que se repete + Uber R$ 32).
+- **Hábito:** o dia esquecido (06/01) fica cinza e a sequência recomeça: 🔥 4 no dia 14 (07 a 10/01). Certo.
+- **Backup:** o arquivo `cp-hub-backup-2027-01-08.json` tem exatamente o que está no aparelho
+  (despesas, receitas, cartão, caixinha, hábito, notas, diário, agenda, tarefa, lista, preços,
+  estudos, humor e dias de uso). A tela mostra "Último: 08/01/2027".
+- **Celular novo:** importando o backup num aparelho vazio, tudo ficou igual ao arquivo, e Finanças de
+  janeiro mostrou os mesmos R$ 2.143,30 (total) e R$ 1.906,90 (pago).
+- **Apagar tudo e desfazer:** depois de apagar, 0 despesas; o botão **Desfazer "apagar tudo"** aparece
+  em Configurações › Backup e devolve tudo, igual a antes (14 grupos de dados conferidos).
+- **Lista com preço:** ao marcar o café, o app pergunta "Quanto custou aqui?" e grava o preço (3 preços
+  no total); "Só marcar" no leite não grava preço.
+- **Jornada:** no dia 14, **13 de 14** dias (por causa do dia esquecido), igual na tela e nos dados.
+  No dia 15, **só abrir o app não conta** (segue 13); ao marcar o hábito vira 14 e a Jornada
+  **desbloqueia** na hora, com a tela de festa (445 XP, nível 3, 223 de ouro). Certo pela regra
+  ("um dia conta quando você registra algo"), mas ver C29.
+
+## Achados da parte 2 (viraram itens na Central)
+4. **C28 · Toque do sono diz "Bom dia!" à noite** (baixa). O toque "Registrar o sono" chega às 8h30 e
+   fica até 22h; um dos textos é "Bom dia! Que tal anotar como você dormiu?", e ele apareceu às **20h**
+   (dia 14) e às 21h40 (dia 10, outro texto). Ideia: o toque do sono só até o meio-dia, ou tirar o
+   "Bom dia!" do texto. Ver `dia-14-sino-domingo.jpg`.
+5. **C29 · Jornada: "Faltam 1 dia de uso" e "Use o app"** (baixa). Com 13 de 14, a tela diz
+   "Faltam **1 dia**" (o certo é "Falta 1 dia"). E o título diz "Use o app em 14 dias", mas só abrir
+   não conta (só conta registrar algo; isso aparece só mais abaixo, no calendário). Ideia: "Falta 1 dia"
+   e "Registre algo em 14 dias…". Ver `dia-14-jornada.jpg`.
+6. **C30 · Lista aberta repete o nome e tem ícones soltos no topo** (baixa). Dentro de "Mercado da
+   semana", o nome aparece na barra de cima ("Listas / Mercado da semana") e de novo, grande, logo
+   abaixo, com os botões de fixar e de editar soltos ao lado. Pela regra do app, no celular nada de
+   caminho repetido e as ações extras vão para o ⋮. Ver `dia-13-lista.jpg`.
+
+**C27 revisto.** A dica "puxe" do sino **some também ao abrir o sino tocando** (dia 8, primeira vez que
+o robô abriu o sino). Na parte 1 ela ficou porque o robô nunca abriu o sino. O que sobra é só a dica
+encostar nas abas enquanto a pessoa não abre o sino.
+
+**Para pensar (não virou item):** a lista "Mercado da semana" tem "arroz 5 kg", mas o app não liga esse
+item ao "Arroz branco 5 kg" de Preços (os nomes são diferentes), então ele aparece "sem preço" e em
+"Outros". Para a pessoa é o mesmo arroz.
+
+**Não são problemas** (o robô errou primeiro e foi ajustado): a conta fixa (aluguel) se repete todo
+mês, então fevereiro já mostra R$ 1.800; o sino recalcula a cada minuto (o robô precisava recarregar
+ao mudar a hora); o backup era de antes de marcar o hábito do dia 12, então o celular novo tinha um
+dia a menos que o aparelho do dia 13 (certo: é o que estava no arquivo).

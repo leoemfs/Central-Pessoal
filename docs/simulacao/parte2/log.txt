@@ -1,0 +1,420 @@
+
+=== Dia 1 (2026-12-28) · Primeiro uso: salário, aluguel, padaria, caixinha e hábito
+  ✓ pular a montagem do app
+  ✓ humor do dia (Bem)
+  ✓ captura do Início
+  ✓ receita: salário de dezembro, já entrou
+  ✓ despesa fixa: aluguel, vence dia 5
+  ✓ despesa: padaria no Pix
+  ✓ caixinha: Viagem (meta R$ 3.000, R$ 150 por semana)
+  ✓ hábito: Beber 2 litros de água
+  ✓ marcar o hábito hoje
+  = Despesas 2026-12: total do mês (R$): app R$ 18,50 · esperado R$ 18,50
+  = Despesas 2026-12: já pago (R$): app R$ 18,50 · esperado R$ 18,50
+  = Despesas 2026-12: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2026-12: previsto (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: já entrou (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças
+  = Caixinhas: total guardado (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir caixinhas
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28 · esperado 2026-12-28
+  = Dados: dias com humor: app 2026-12-28 · esperado 2026-12-28
+  = Dados: dias de uso registrados: app 2026-12-28 · esperado 2026-12-28
+  ✓ conferir dados gravados
+
+=== Dia 2 (2026-12-29) · Mercado no cartão, lista, preços, nota e dentista
+  ✓ cadastrar cartão (fecha dia 5, vence dia 12)
+  ✓ despesa: mercado no cartão
+  ✓ lista de compras
+  ✓ anotar preço: arroz no Super Bom
+  = Preços: Arroz branco mais barato em: app Super Bom · esperado Super Bom
+  = Preços: Arroz branco por kg (R$): app R$ 5,58 · esperado R$ 5,58
+  ✓ conferir preço por kg
+  ✓ nota: ideias de presente
+  ✓ compromisso: dentista dia 4/1 às 10h, com lembrete
+  ✓ marcar o hábito
+  = Despesas 2026-12: total do mês (R$): app R$ 18,50 · esperado R$ 18,50
+  = Despesas 2026-12: já pago (R$): app R$ 18,50 · esperado R$ 18,50
+  = Despesas 2026-12: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-01: total do mês (R$): app R$ 2.036,40 · esperado R$ 2.036,40
+  = Despesas 2027-01: já pago (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-01: em aberto (R$): app R$ 2.036,40 · esperado R$ 2.036,40
+  = Receitas 2026-12: previsto (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: já entrou (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: previsto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (dez e jan)
+
+=== Dia 3 (2026-12-30) · Esqueceu do app (não abriu)
+  (a pessoa esqueceu do app hoje: nada aberto)
+
+=== Dia 4 (2026-12-31) · Último dia do ano: diário, guardar dinheiro, corrigir a padaria
+  ✓ humor do dia (Ótimo)
+  ✓ diário: último dia do ano
+  ✓ guardar R$ 150 na Viagem
+  ✓ editar a padaria: era R$ 21,50
+  ✓ marcar o hábito
+  = Despesas 2026-12: total do mês (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: já pago (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2026-12: previsto (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: já entrou (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (dez)
+  = Caixinhas: total guardado (R$): app R$ 150,00 · esperado R$ 150,00
+  ✓ conferir caixinhas
+
+=== Dia 5 (2027-01-01) · Ano novo (virada do mês): farmácia, despesa errada apagada
+  ✓ captura do Início no ano novo
+  ✓ despesa: farmácia no débito
+  ✓ despesa lançada por engano
+  [confirmação do navegador] Excluir "Teste errado"?
+  ✓ apagar a despesa errada
+  ✓ marcar o hábito
+  = Despesas 2026-12: total do mês (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: já pago (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-01: total do mês (R$): app R$ 2.078,40 · esperado R$ 2.078,40
+  = Despesas 2027-01: já pago (R$): app R$ 42,00 · esperado R$ 42,00
+  = Despesas 2027-01: em aberto (R$): app R$ 2.036,40 · esperado R$ 2.036,40
+  = Receitas 2026-12: previsto (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: já entrou (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: previsto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (dez e jan)
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 1 · esperado 1
+  = Dados: registros no diário: app 1 · esperado 1
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31 · esperado 2026-12-28,2026-12-31
+  = Dados: preços anotados: app 1 · esperado 1
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01
+  ✓ conferir dados gravados
+
+=== Dia 6 (2027-01-02) · Sábado: estudos, preço em outro mercado, freela a receber
+  ✓ estudos: notebook Inglês
+  ✓ anotar preço: arroz no Mercado Central
+  = Preços: Arroz branco mais barato em: app Mercado Central · esperado Mercado Central
+  = Preços: Arroz branco por kg (R$): app R$ 5,10 · esperado R$ 5,10
+  ✓ conferir o mais barato
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 1 · esperado 1
+  = Dados: registros no diário: app 1 · esperado 1
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31 · esperado 2026-12-28,2026-12-31
+  = Dados: notebooks de estudo: app 1 · esperado 1
+  = Dados: preços anotados: app 2 · esperado 2
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02
+  ✓ conferir dados gravados
+  ✓ receita: freela a receber dia 10
+  ✓ nota: lista de filmes
+  ✓ marcar o hábito
+  ✓ captura de Preços
+
+=== Dia 7 (2027-01-03) · Domingo: paga o aluguel adiantado, tira da caixinha, diário e balanço
+  ✓ pagar o aluguel de janeiro
+  ✓ tirar R$ 40 da Viagem
+  ✓ diário: domingo
+  ✓ marcar o hábito
+  = Despesas 2026-12: total do mês (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: já pago (R$): app R$ 21,50 · esperado R$ 21,50
+  = Despesas 2026-12: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-01: total do mês (R$): app R$ 2.078,40 · esperado R$ 2.078,40
+  = Despesas 2027-01: já pago (R$): app R$ 1.842,00 · esperado R$ 1.842,00
+  = Despesas 2027-01: em aberto (R$): app R$ 236,40 · esperado R$ 236,40
+  = Receitas 2026-12: previsto (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: já entrou (R$): app R$ 5.200,00 · esperado R$ 5.200,00
+  = Receitas 2026-12: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: previsto (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-01: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: a receber (R$): app R$ 800,00 · esperado R$ 800,00
+  ✓ conferir Finanças (dez e jan)
+  = Caixinhas: total guardado (R$): app R$ 110,00 · esperado R$ 110,00
+  ✓ conferir caixinhas
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 2 · esperado 2
+  = Dados: registros no diário: app 2 · esperado 2
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31 · esperado 2026-12-28,2026-12-31
+  = Dados: notebooks de estudo: app 1 · esperado 1
+  = Dados: preços anotados: app 2 · esperado 2
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03
+  ✓ conferir dados gravados
+  = Início: dias de uso da Jornada: app 6 · esperado 6
+  ✓ conferir dias de uso (Jornada)
+  ✓ captura do hábito
+  ✓ captura da agenda
+  ✓ captura do diário
+
+=== Dia 8 (2027-01-04) · Segunda cedo: sino com dentista, revisão e backup; hábito pelo sino
+  · dica "puxe" do sino ainda à mostra
+  · sino (5): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Dentista [Compromisso · hoje às 10:00] · Beber 2 litros de água [Hábito de hoje] · Hora da revisão semanal [Veja como foi a semana e anote o que ajustar] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 27 dias]
+  = Sino: tem "Dentista": app true · esperado true
+  = Sino: tem "Hora da revisão semanal": app true · esperado true
+  = Sino: tem "Beber 2 litros de água": app true · esperado true
+  = Sino: tem "backup": app true · esperado true
+  = Sino: não tem "Aluguel": app false · esperado false
+  = Sino: não tem "Logo da padaria": app false · esperado false
+  ✓ sino de manhã
+  · Dentista gravado: {"data":"2027-01-04","hora":"10:00","lembrar":true}
+  = Dados: Dentista com "Me lembrar" ligado: app true · esperado true
+  ✓ dentista com "Me lembrar" gravado
+  ✓ marcar o hábito pelo sino ("Fiz")
+  ✓ humor do dia (Bem)
+  · sino (5): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Hora da revisão semanal [Veja como foi a semana e anote o que ajustar] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 27 dias] | toques: Bom dia! Que tal anotar como você dormiu? · Um gole de água agora faz bem.
+  = Sino: não tem "Dentista": app false · esperado false
+  = Sino: não tem "Beber 2 litros de água": app false · esperado false
+  ✓ às 11h: dentista e hábito saem do sino
+  ✓ captura do Início
+
+=== Dia 9 (2027-01-05) · Dia de fechar o cartão: Uber no cartão (vai para fevereiro), fatura no sino
+  · sino (4): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Beber 2 litros de água [Hábito de hoje] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 26 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 7 dias (12/01)]
+  = Sino: tem "236,40": app true · esperado true
+  ✓ sino: fatura do cartão aparece
+  ✓ a conta fixa do aluguel se repete em fevereiro
+  ✓ despesa: Uber no cartão no dia do fechamento
+  ✓ marcar o hábito
+  = Despesas 2027-01: total do mês (R$): app R$ 2.078,40 · esperado R$ 2.078,40
+  = Despesas 2027-01: já pago (R$): app R$ 1.842,00 · esperado R$ 1.842,00
+  = Despesas 2027-01: em aberto (R$): app R$ 236,40 · esperado R$ 236,40
+  = Despesas 2027-02: total do mês (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Despesas 2027-02: já pago (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-02: em aberto (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Receitas 2027-01: previsto (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-01: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: a receber (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-02: previsto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (jan e fev)
+
+=== Dia 10 (2027-01-06) · Quarta à noite: tarefa com prazo, restaurante, esquece o hábito
+  ✓ tarefa: Renovar a CNH até sexta
+  ✓ despesa: restaurante no Pix
+  · sino (7): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Beber 2 litros de água [Hábito de hoje] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 25 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 6 dias (12/01)] · Renovar a CNH [Tarefa · em 2 dias (08/01)] | toques: Como foi a noite? Registre o sono. · Não se esqueça de beber água!
+  = Sino: tem "Renovar a CNH": app true · esperado true
+  = Sino: tem "Beber 2 litros de água": app true · esperado true
+  ✓ sino à noite (tarefa e toques)
+  · sino (8): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Beber 2 litros de água [Hábito de hoje] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 25 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 6 dias (12/01)] · Renovar a CNH [Tarefa · em 2 dias (08/01)] | toques: Como foi a noite? Registre o sono. · Não se esqueça de beber água! · Duas linhas sobre o seu dia?
+  ✓ às 21h40: toque do Diário
+
+=== Dia 11 (2027-01-07) · Quinta no almoço: diário, guarda dinheiro, volta ao hábito
+  ✓ diário: semana corrida
+  ✓ guardar R$ 150 na Viagem
+  ✓ marcar o hábito
+  = Caixinhas: total guardado (R$): app R$ 260,00 · esperado R$ 260,00
+  ✓ conferir caixinhas
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Uber" gravada: app true · esperado true
+  = Dados: despesa "Restaurante" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 2 · esperado 2
+  = Dados: registros no diário: app 3 · esperado 3
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31,2027-01-04 · esperado 2026-12-28,2026-12-31,2027-01-04
+  = Dados: notebooks de estudo: app 1 · esperado 1
+  = Dados: preços anotados: app 2 · esperado 2
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07
+  ✓ conferir dados gravados
+  ✓ captura do hábito (sequência recomeça)
+
+=== Dia 12 (2027-01-08) · Sexta: conclui a tarefa pelo sino e faz o primeiro backup
+  · sino (7): Você ainda não fez um backup [Seus dados ficam só neste aparelho] · Renovar a CNH [Tarefa · hoje] · Beber 2 litros de água [Hábito de hoje] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 23 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 4 dias (12/01)] | toques: Vamos registrar sua noite de sono? · Um gole de água agora faz bem.
+  = Sino: tem "Renovar a CNH": app true · esperado true
+  ✓ sino: tarefa de hoje
+  = Dados: tarefa "Renovar a CNH" feita: app true · esperado true
+  ✓ concluir a tarefa pelo sino ("Feita")
+  = Backup: nome do arquivo: app cp-hub-backup-2027-01-08.json · esperado cp-hub-backup-2027-01-08.json
+  = Backup × aparelho: despesas iguais: app iguais · esperado iguais
+  = Backup × aparelho: receitas iguais: app iguais · esperado iguais
+  = Backup × aparelho: cartoes iguais: app iguais · esperado iguais
+  = Backup × aparelho: caixinhas iguais: app iguais · esperado iguais
+  = Backup × aparelho: habitos iguais: app iguais · esperado iguais
+  = Backup × aparelho: notas iguais: app iguais · esperado iguais
+  = Backup × aparelho: diario iguais: app iguais · esperado iguais
+  = Backup × aparelho: agenda iguais: app iguais · esperado iguais
+  = Backup × aparelho: tarefas iguais: app iguais · esperado iguais
+  = Backup × aparelho: listas iguais: app iguais · esperado iguais
+  = Backup × aparelho: precos iguais: app iguais · esperado iguais
+  = Backup × aparelho: estudos iguais: app iguais · esperado iguais
+  = Backup × aparelho: humor iguais: app iguais · esperado iguais
+  = Backup × aparelho: diasDeUso iguais: app iguais · esperado iguais
+  = Backup: tela mostra o último: app true · esperado true
+  ✓ exportar backup
+  · sino (5): Beber 2 litros de água [Hábito de hoje] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 23 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 4 dias (12/01)] | toques: Vamos registrar sua noite de sono? · Um gole de água agora faz bem.
+  = Sino: não tem "backup": app false · esperado false
+  = Sino: não tem "Renovar a CNH": app false · esperado false
+  ✓ sino sem o aviso de backup
+  ✓ marcar o hábito pelo sino ("Fiz")
+
+=== Dia 13 (2027-01-09) · Sábado: celular novo com o backup; apaga tudo por engano e desfaz
+  [confirmação do navegador, outro celular] Importar 16 item(ns) de "backup-cp-hub-backup-2027-01-08.json"? Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).
+  · celular novo, depois de importar: Backup importado: 16 item(ns).
+  = Celular novo × arquivo do backup: despesas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: receitas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: cartoes iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: caixinhas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: habitos iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: notas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: diario iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: agenda iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: tarefas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: listas iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: precos iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: estudos iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: humor iguais: app iguais · esperado iguais
+  = Celular novo × arquivo do backup: diasDeUso iguais: app iguais · esperado iguais
+  = Celular novo: total de janeiro (R$): app R$ 2.143,30 · esperado R$ 2.143,30
+  = Celular novo: já pago em janeiro (R$): app R$ 1.906,90 · esperado R$ 1.906,90
+  ✓ celular novo: importar o backup
+  [confirmação do navegador] Apagar TODOS os dados deste aparelho? Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.
+  = Apagar tudo: despesas no aparelho: app 0 · esperado 0
+  = Apagar tudo: botão Desfazer aparece: app true · esperado true
+  [confirmação do navegador] Desfazer o "apagar tudo" de 09/01/2027? Os dados voltam a ser os de antes, e o que foi feito depois disso se perde.
+  = Desfazer apagar × antes: despesas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: receitas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: cartoes iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: caixinhas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: habitos iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: notas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: diario iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: agenda iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: tarefas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: listas iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: precos iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: estudos iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: humor iguais: app iguais · esperado iguais
+  = Desfazer apagar × antes: diasDeUso iguais: app iguais · esperado iguais
+  ✓ apagar tudo por engano e desfazer
+  = Lista "Mercado da semana": itens marcados: app 2 · esperado 2
+  ✓ lista: marcar café e leite
+  ✓ marcar o hábito
+  = Despesas 2027-01: total do mês (R$): app R$ 2.143,30 · esperado R$ 2.143,30
+  = Despesas 2027-01: já pago (R$): app R$ 1.906,90 · esperado R$ 1.906,90
+  = Despesas 2027-01: em aberto (R$): app R$ 236,40 · esperado R$ 236,40
+  = Despesas 2027-02: total do mês (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Despesas 2027-02: já pago (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-02: em aberto (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Receitas 2027-01: previsto (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-01: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-01: a receber (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-02: previsto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (jan e fev)
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Uber" gravada: app true · esperado true
+  = Dados: despesa "Restaurante" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07,2027-01-08,2027-01-09 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07,2027-01-08,2027-01-09
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 2 · esperado 2
+  = Dados: registros no diário: app 3 · esperado 3
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31,2027-01-04 · esperado 2026-12-28,2026-12-31,2027-01-04
+  = Dados: notebooks de estudo: app 1 · esperado 1
+  = Dados: preços anotados: app 3 · esperado 3
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09
+  ✓ conferir dados gravados
+
+=== Dia 14 (2027-01-10) · Domingo, dia 14: freela caiu, paga a fatura pelo sino, balanço e Jornada
+  · sino (7): Logo da padaria caiu? [R$ 800,00 · previsto hoje] · Beber 2 litros de água [Hábito de hoje] · Hora da revisão semanal [Veja como foi a semana e anote o que ajustar] · Pronto para a sua Metamorfose 2027? [Evento especial · fecha em 21 dias] · Fatura Cartão Roxo [R$ 236,40 · vence em 2 dias (12/01)] | toques: Bom dia! Que tal anotar como você dormiu? · Hora de um copo de água?
+  = Sino: tem "Logo da padaria caiu?": app true · esperado true
+  = Sino: tem "Hora da revisão semanal": app true · esperado true
+  = Sino: tem "236,40": app true · esperado true
+  ✓ sino do domingo
+  ✓ freela caiu: "Sim" no sino
+  = Dados: fatura 2027-01 do Cartão Roxo paga: app true · esperado true
+  ✓ pagar a fatura pelo sino ("Paguei")
+  ✓ marcar o hábito
+  = Despesas 2027-01: total do mês (R$): app R$ 2.143,30 · esperado R$ 2.143,30
+  = Despesas 2027-01: já pago (R$): app R$ 2.143,30 · esperado R$ 2.143,30
+  = Despesas 2027-01: em aberto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-02: total do mês (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Despesas 2027-02: já pago (R$): app R$ 0,00 · esperado R$ 0,00
+  = Despesas 2027-02: em aberto (R$): app R$ 1.832,00 · esperado R$ 1.832,00
+  = Receitas 2027-01: previsto (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-01: já entrou (R$): app R$ 800,00 · esperado R$ 800,00
+  = Receitas 2027-01: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: previsto (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: já entrou (R$): app R$ 0,00 · esperado R$ 0,00
+  = Receitas 2027-02: a receber (R$): app R$ 0,00 · esperado R$ 0,00
+  ✓ conferir Finanças (jan e fev)
+  = Caixinhas: total guardado (R$): app R$ 260,00 · esperado R$ 260,00
+  ✓ conferir caixinhas
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Padaria" gravada: app true · esperado true
+  = Dados: despesa "Mercado" gravada: app true · esperado true
+  = Dados: despesa "Farmácia" gravada: app true · esperado true
+  = Dados: despesa "Aluguel" gravada: app true · esperado true
+  = Dados: despesa "Uber" gravada: app true · esperado true
+  = Dados: despesa "Restaurante" gravada: app true · esperado true
+  = Dados: despesa apagada "Teste errado" sumiu: app false · esperado false
+  = Dados: receitas gravadas: app true · esperado true
+  = Dados: dias marcados em "Beber 2 litros de água": app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07,2027-01-08,2027-01-09,2027-01-10 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-07,2027-01-08,2027-01-09,2027-01-10
+  = Dados: listas criadas: app 1 · esperado 1
+  = Dados: notas salvas: app 2 · esperado 2
+  = Dados: registros no diário: app 3 · esperado 3
+  = Dados: compromissos: app 1 · esperado 1
+  = Dados: dias com humor: app 2026-12-28,2026-12-31,2027-01-04 · esperado 2026-12-28,2026-12-31,2027-01-04
+  = Dados: notebooks de estudo: app 1 · esperado 1
+  = Dados: preços anotados: app 3 · esperado 3
+  = Dados: dias de uso registrados: app 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10 · esperado 2026-12-28,2026-12-29,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10
+  ✓ conferir dados gravados
+  = Início: dias de uso da Jornada: app 13 · esperado 13
+  ✓ Jornada: dias de uso (13, por causa do dia esquecido)
+  ✓ captura do Início
+  ✓ captura da Jornada
+  ✓ captura do hábito
+
+=== Dia 15 (2027-01-11) · Extra: segunda, 14º dia de uso, a Jornada desbloqueia
+  = Início: dias de uso só abrindo o app: app 13 · esperado 13
+  ✓ só abrir o app: ainda 13 de 14
+  ✓ marcar o hábito (registra algo)
+  = Início: Jornada desbloqueada: app true · esperado true
+  ✓ Início: Jornada desbloqueada
+  · Jornada: 14 DE 21 DIAS / Jornada desbloqueada! /  / Você registrou algo em 14 dos últimos 21 dias (eram precisos 14). Esse é o seu calendário: /  / Com o que você já fez, sua personagem teria / 445 / XP / 3 / nível / 223 / ouro / Háb
+  ✓ abrir a Jornada
+  = Dados: Jornada desbloqueada em: app 2027-01-11 · esperado 2027-01-11
+  ✓ dados: Jornada desbloqueada hoje
