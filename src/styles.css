@@ -17814,3 +17814,37 @@ body:not(.no-glass) .mj-wins {
 .nf-modes {
   padding: 4px 14px;
 }
+
+/* ---------- E: ao rolar, somem só o bloco de abas + mês e o retângulo do meio (13/12) ---------- */
+/* No celular (barra de baixo em peças), a barra de cima fica parada; o bloco preso some por baixo dela.
+   A casa e o + continuam no lugar. Na Jornada (barra de jogo) segue como antes. */
+@media (max-width: 899px) {
+  .bars-hidden:has(> .tabbar.split) > .topbar.hidden {
+    transform: none;
+  }
+  .bars-hidden:has(> .tabbar.split) .market-add {
+    top: 66px;
+  }
+  .tabbar.split.hidden {
+    transform: none;
+  }
+  .tabbar.split .tb-mid {
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .tabbar.split.hidden .tb-mid {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tabbar.split::before {
+    transition: opacity 0.22s ease;
+  }
+  .tabbar.split.hidden::before {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar.split .tb-mid {
+    transition: none;
+  }
+}
