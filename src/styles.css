@@ -4040,6 +4040,60 @@ h2.left {
   font-size: 0.7rem;
 }
 
+/* M65: Relatórios › Ano */
+.cols.year {
+  gap: 4px;
+  height: 140px;
+}
+.cols.year > .col .pair {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+.cols.year > .col .pair i {
+  width: 50%;
+  max-width: 12px;
+  border-radius: 4px 4px 2px 2px;
+}
+.cols.year > .col .pair i.in,
+.year-legend i.in {
+  background: var(--accent);
+}
+.cols.year > .col.on .pair i:not(.in) {
+  background: var(--orange);
+}
+.cols.year > .col.on small {
+  color: var(--text);
+  font-weight: 700;
+}
+.year-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+.year-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 4px;
+  background: var(--raised-2);
+}
+.year-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.year-totals > div {
+  display: flex;
+  flex-direction: column;
+}
+
 /* ---------- Listas e Preços ---------- */
 .cat-chips {
   flex-wrap: nowrap;

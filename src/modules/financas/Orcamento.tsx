@@ -7,6 +7,7 @@ import { addMonths, formatMoney, formatMonth, monthKey, todayISO } from '../../u
 import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { useCategoryOf } from './shared';
 import { monthBalance } from '../../accounts';
+import { yearReport } from '../../yearReport';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -54,7 +55,9 @@ export function BudgetAlerts() {
 }
 
 /** M59: o Controle junta Orçamento e Relatórios em duas abas, com o mesmo mês. */
-type Ctl = { month: string; setMonth: (m: string) => void; tabs: ReactNode };
+type Ctl = { month: string; setMonth: (m: string) => void; tabs: ReactNode; view: View; setView: (v: View) => void };
+/** M65: Relatórios do mês ou do ano. */
+type View = 'mes' | 'ano';
 
 export function Controle({ route }: ViewProps) {
   const today = todayISO();
@@ -62,14 +65,21 @@ export function Controle({ route }: ViewProps) {
   const [tab, setTab] = useState<'orcamento' | 'relatorios'>(route.path === 'relatorios' || route.sub === 'relatorios' ? 'relatorios' : 'orcamento');
   useSubAction(route, 'controle', { orcamento: () => setTab('orcamento'), relatorios: () => setTab('relatorios') });
   const tabs = <Segmented label="Controle" swipe value={tab} onChange={setTab} options={[{ value: 'orcamento', label: 'Orçamento' }, { value: 'relatorios', label: 'Relatórios' }]} />;
-  const ctl = { month, setMonth, tabs };
-  return tab === 'orcamento' ? <Orcamento ctl={ctl} /> : <Relatorios ctl={ctl} />;
+  const [view, setView] = useState<View>('mes');
+  const ctl = { month, setMonth, tabs, view, setView };
+  if (tab === 'orcamento') return <Orcamento ctl={ctl} />;
+  return view === 'ano' ? <RelatorioAno ctl={ctl} /> : <Relatorios ctl={ctl} />;
 }
 
-function CtlHeader({ ctl }: { ctl: Ctl }) {
+function CtlHeader({ ctl, report }: { ctl: Ctl; report?: boolean }) {
   const today = todayISO();
   const { month, setMonth } = ctl;
-  return <PageHeader title="Controle" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={ctl.tabs} />;
+  return <PageHeader title="Controle" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<>{ctl.tabs}{report && <ViewSwitch ctl={ctl} />}</>} />;
+}
+
+/** M65: Mês · Ano, só em Relatórios (o Orçamento é sempre do mês). */
+function ViewSwitch({ ctl }: { ctl: Ctl }) {
+  return <Segmented label="Período do relatório" value={ctl.view} onChange={ctl.setView} options={[{ value: 'mes', label: 'Mês' }, { value: 'ano', label: 'Ano' }]} />;
 }
 
 function Orcamento({ ctl }: { ctl: Ctl }) {
@@ -265,7 +275,7 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
 
   return (
     <>
-      <CtlHeader ctl={ctl} />
+      <CtlHeader ctl={ctl} report />
       {r.total === 0 ? (
         <section className="card">
           <Empty>Nenhum gasto em {formatMonth(month).toLowerCase()}.</Empty>
@@ -377,6 +387,167 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
             )}
           </ul>
         </section>
+      )}
+    </>
+  );
+}
+
+/** M65: Relatórios › Ano: totais, os 12 meses, categorias e comparação com o ano anterior. */
+function RelatorioAno({ ctl }: { ctl: Ctl }) {
+  const { data } = useStore();
+  const categoryOf = useCategoryOf();
+  const today = todayISO();
+  const thisYear = Number(today.slice(0, 4));
+  const [year, setYear] = useState(Number(ctl.month.slice(0, 4)));
+  const r = yearReport(data, year, today);
+  const max = Math.max(1, ...r.months.flatMap((m) => [m.income, m.expense]));
+  const cur = monthKey(today);
+  const upTo = r.partial && r.upTo < 12 ? formatMonth(`${year}-${String(r.upTo).padStart(2, '0')}`).split(' ')[0].toLowerCase() : null;
+  const empty = r.income === 0 && r.expense === 0;
+  const signed = (v: number | null) => (v === null ? '—' : `${v >= 0 ? '+' : '−'} ${Math.abs(Math.round(v * 100))}%`);
+  const open = (m: string) => {
+    ctl.setMonth(m);
+    ctl.setView('mes');
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Controle"
+        actions={<MonthNav label={String(year)} onPrev={() => setYear(year - 1)} onNext={() => setYear(year + 1)} onLabel={year !== thisYear ? () => setYear(thisYear) : undefined} />}
+        tabs={
+          <>
+            {ctl.tabs}
+            <ViewSwitch ctl={ctl} />
+          </>
+        }
+      />
+      {empty ? (
+        <section className="card">
+          <Empty>Nada registrado em {year}.</Empty>
+        </section>
+      ) : (
+        <>
+          <section className="card raised">
+            <span className="muted small">Saldo de {year}{r.partial ? ' até agora' : ''}</span>
+            <div className="big-line">
+              <span className={`big-value ${r.balance >= 0 ? 'green' : 'red'}`}>
+                {r.balance >= 0 ? '+' : '−'} {money0(Math.abs(r.balance))}
+              </span>
+            </div>
+            <div className="year-totals">
+              <div>
+                <span className="muted small">Receitas</span>
+                <strong className="tabular green">{money0(r.income)}</strong>
+              </div>
+              <div>
+                <span className="muted small">Despesas</span>
+                <strong className="tabular">{money0(r.expense)}</strong>
+              </div>
+              {r.saved !== 0 && (
+                <div>
+                  <span className="muted small">Guardado</span>
+                  <strong className="tabular">{money0(r.saved)}</strong>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <h2>Mês a mês</h2>
+            </div>
+            <div className="cols year" role="img" aria-label="Receitas e despesas por mês">
+              {r.months.map((m) => (
+                <button key={m.month} type="button" className={`col${m.month === cur ? ' on' : ''}`} onClick={() => open(m.month)} aria-label={`${formatMonth(m.month)}: receitas ${money0(m.income)}, despesas ${money0(m.expense)}`}>
+                  <span className="pair">
+                    <i className="in" style={{ height: `${(m.income / max) * 100}%` }} />
+                    <i style={{ height: `${(m.expense / max) * 100}%` }} />
+                  </span>
+                  <small>{shortMonth(m.month).slice(0, 1).toUpperCase()}</small>
+                </button>
+              ))}
+            </div>
+            <div className="year-legend muted small">
+              <span>
+                <i className="in" /> Receitas
+              </span>
+              <span>
+                <i /> Despesas
+              </span>
+              <span>Toque num mês para abrir</span>
+            </div>
+          </section>
+
+          {r.categories.length > 0 && (
+            <section className="card">
+              <div className="card-head">
+                <h2>Para onde foi no ano</h2>
+              </div>
+              <div className="stack-bar" role="img" aria-label="Divisão dos gastos do ano por categoria">
+                {r.categories.map((x) => (
+                  <i key={x.categoryId} style={{ flex: x.amount, background: categoryOf(x.categoryId).color }} title={categoryOf(x.categoryId).name} />
+                ))}
+              </div>
+              <ul className="list">
+                {r.categories.map((x) => {
+                  const c = categoryOf(x.categoryId);
+                  return (
+                    <li key={x.categoryId} className="row">
+                      <span className="dot" style={{ background: c.color }} />
+                      <div className="row-body">
+                        <span className="row-title">{c.name}</span>
+                        <span className="row-meta">{pct(x.share)} do ano</span>
+                      </div>
+                      <strong className="tabular">{money0(x.amount)}</strong>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {r.compare && (
+            <section className="card">
+              <div className="card-head">
+                <h2>Comparado com {year - 1}</h2>
+              </div>
+              <ul className="list">
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-title">Despesas</span>
+                  </div>
+                  <strong className={`tabular ${(r.compare.expense ?? 0) > 0 ? 'red' : 'green'}`}>{signed(r.compare.expense)}</strong>
+                </li>
+                <li className="row">
+                  <div className="row-body">
+                    <span className="row-title">Receitas</span>
+                  </div>
+                  <strong className={`tabular ${(r.compare.income ?? 0) < 0 ? 'red' : 'green'}`}>{signed(r.compare.income)}</strong>
+                </li>
+                {r.compare.rise && (
+                  <li className="row">
+                    <Icon name="trendUp" size={18} />
+                    <div className="row-body">
+                      <span className="row-title">Maior alta: {categoryOf(r.compare.rise.categoryId).name}</span>
+                    </div>
+                    <strong className="tabular red">{signed(r.compare.rise.delta)}</strong>
+                  </li>
+                )}
+                {r.compare.fall && (
+                  <li className="row">
+                    <Icon name="trendDown" size={18} />
+                    <div className="row-body">
+                      <span className="row-title">Maior queda: {categoryOf(r.compare.fall.categoryId).name}</span>
+                    </div>
+                    <strong className="tabular green">{signed(r.compare.fall.delta)}</strong>
+                  </li>
+                )}
+              </ul>
+              {upTo && <span className="muted small">De janeiro a {upTo} nos dois anos.</span>}
+            </section>
+          )}
+        </>
       )}
     </>
   );

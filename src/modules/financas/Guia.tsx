@@ -25,7 +25,7 @@ export const FIN_STEPS: GuideStep[] = [
     title: 'Controle',
     text: [
       'Na barra de baixo, à esquerda da casa de Finanças, com duas abas.',
-      '**Orçamento**: um limite por categoria; o app avisa quando o gasto passa de **80%**. **Relatórios**: para onde foi o dinheiro no mês e nos últimos 6 meses, e o **Balanço das contas** (começo do mês, agora, quanto entrou e quanto saiu).',
+      '**Orçamento**: um limite por categoria; o app avisa quando o gasto passa de **80%**. **Relatórios**: para onde foi o dinheiro no mês e nos últimos 6 meses; em **Ano**, o ano inteiro (saldo, receitas e despesas mês a mês, categorias e comparação com o ano anterior; tocar num mês abre ele), e o **Balanço das contas** (começo do mês, agora, quanto entrou e quanto saiu).',
     ],
     to: 'Abrir o Controle',
     go: 'controle',
