@@ -17719,6 +17719,37 @@ body:not(.no-glass) .mj-wins {
   font-weight: 600;
   font-size: 0.9rem;
 }
+.nf-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.nf-more {
+  display: inline-flex;
+  align-items: center;
+}
+.nf-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 4px;
+  border: 0;
+  background: none;
+  color: var(--faint);
+}
+.nf-add {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 .nf-quiet {
   display: flex;
   flex-wrap: wrap;

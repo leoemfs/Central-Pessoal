@@ -98,3 +98,30 @@ test('dispensar vale só por hoje e cada toque leva à área certa', () => {
   assert.equal(dayToques(d, '2026-12-13', '21:45', d.settings.notices.dismissed).length, 2);
   assert.equal(dayToques(d, TODAY, '21:45').find((t) => t.id === 'diario')!.to, 'diario/nova');
 });
+
+test('água várias vezes ao dia: vale o último horário, conta como um e para ao bater a meta', () => {
+  let d = base(['agua', 'sono']);
+  d.settings.notices.toques.max = 2;
+  assert.deepEqual(d.settings.notices.toques.items.agua.more, ['14:00', '17:00']);
+  // Os três horários contam como um toque no máximo do dia.
+  assert.deepEqual(plannedToques(d, d.settings.notices.toques).map((t) => t.id), ['sono', 'agua']);
+  assert.equal(dayToques(d, TODAY, '09:00').find((t) => t.id === 'agua'), undefined);
+  const t10 = dayToques(d, TODAY, '11:00').find((t) => t.id === 'agua')!;
+  assert.equal(t10.time, '10:00');
+  // Dispensar às 10:00 não apaga o das 14:00.
+  d = dismissToques(d, [t10.key], TODAY);
+  assert.equal(dayToques(d, TODAY, '12:00', d.settings.notices.dismissed).find((t) => t.id === 'agua'), undefined);
+  const t14 = dayToques(d, TODAY, '15:00', d.settings.notices.dismissed).find((t) => t.id === 'agua')!;
+  assert.equal(t14.time, '14:00');
+  assert.notEqual(t14.title, t10.title);
+  assert.equal(dayToques(d, TODAY, '18:00', d.settings.notices.dismissed).find((t) => t.id === 'agua')!.time, '17:00');
+  d.health.water.days = { ...d.health.water.days, [TODAY]: 5000 };
+  assert.equal(dayToques(d, TODAY, '18:00').find((t) => t.id === 'agua'), undefined);
+});
+
+test('horários da água: limpos, em ordem e sem repetir o primeiro', () => {
+  const n = normalizeToques({ items: { agua: { on: true, time: '09:00', more: ['16:00', '09:00', '25:00', '12:00', '12:00'] } } });
+  assert.deepEqual(n.items.agua.more, ['12:00', '16:00']);
+  assert.deepEqual(normalizeToques({}).items.agua.more, ['14:00', '17:00']);
+  assert.equal(normalizeToques({}).items.sono.more, undefined);
+});
