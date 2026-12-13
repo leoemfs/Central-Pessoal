@@ -179,9 +179,10 @@ function robo(p, n) {
     },
     /** Campo de dinheiro: toca, apaga e digita os centavos, como no teclado do celular. */
     async dinheiro(campo, centavos) {
-      await campo.fill('');
+      // Como no celular: toca, apaga o que havia com ⌫ e digita os centavos.
       await campo.tap();
       await p.waitForTimeout(150);
+      for (let i = 0; i < 14; i++) await p.keyboard.press('Backspace');
       await p.keyboard.type(String(centavos), { delay: 30 });
       const v = lerReais(await campo.inputValue());
       if (v !== centavos) throw new Error(`campo de valor mostrou ${reais(v)} em vez de ${reais(centavos)}`);

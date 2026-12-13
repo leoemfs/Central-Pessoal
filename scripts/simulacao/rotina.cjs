@@ -257,13 +257,18 @@ async function preco(r, mercado, produto, valor, qtd, unidade) {
   const f = r.folha();
   const existente = f.getByRole('button', { name: mercado, exact: true });
   if (await existente.count()) await existente.first().click();
-  else await f.getByPlaceholder('Nome do mercado').fill(mercado);
+  else {
+    if (!(await f.getByPlaceholder('Nome do mercado').count())) await r.tocar('+ Novo', f);
+    await f.getByPlaceholder('Nome do mercado').fill(mercado);
+  }
   await f.getByPlaceholder('Comece a digitar: arr…').fill(produto.split(' ')[0]);
   await r.p.waitForTimeout(300);
   await f.getByRole('button', { name: new RegExp('^' + produto) }).first().click();
   await r.p.waitForTimeout(300);
-  if (qtd) {
-    await f.locator('input:not([placeholder])').first().fill(String(qtd)); // tamanho do pacote
+  // Produto já conhecido: o app já escolhe o pacote (ex.: "5 kg") e não pede o tamanho de novo.
+  const tamanho = f.locator('input:not([placeholder]):visible');
+  if (qtd && (await tamanho.count())) {
+    await f.locator('input:not([placeholder]):visible').first().fill(String(qtd)); // tamanho do pacote
     await f.locator('select').last().selectOption(unidade);
   }
   await f.getByPlaceholder('0,00').fill((valor / 100).toFixed(2).replace('.', ','));
