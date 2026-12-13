@@ -361,6 +361,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.214.0 | **Esconder ao rolar só abas + mês e o meio da barra** (13/12, Leonardo, prévia simples aprovada): no celular, ao rolar para baixo somem o bloco de abas e mês e o retângulo do meio da barra de baixo; a barra de cima (título, sino, ⋮), a casa e o + ficam. Jornada e computador seguem como antes. Só CSS (`styles.css`) e o texto da opção em Configurações | (PR) |
 | v0.213.0 | **Toque da água várias vezes ao dia** (N14, 13/12, Leonardo): Beber água ganha até 6 horários (padrão 10:00, 14:00 e 17:00), com **+ horário** e × em Configurações › Notificações. No sino vale o último horário que já chegou (texto diferente a cada um); dispensar um não apaga o próximo; para ao bater a meta; conta como um no máximo do dia. Campo `more` com padrão em `normalizeToques`; testes em `toques.test.ts` | #484 |
 | v0.212.1 | **Barra de favoritos em vidro e + fixo** (13/12, Leonardo): no tema escuro, a barra de baixo (casa e retângulo dos favoritos) usa o mesmo vidro da barra de cima (60% em vez de 82%); o tema claro e o vidro desligado não mudam. O **+** fica sempre do tamanho das outras peças, sem crescer parado nem encolher ao rolar | (este PR) |
 | v0.212.0 | **M65 Finanças › Visão anual** (13/12, Leonardo): Relatórios ganha **Mês · Ano**; no Ano, escolher o ano, saldo (receitas, despesas, guardado), 12 colunas de receitas e despesas (tocar abre o mês), gastos do ano por categoria e comparação com o ano anterior (no mesmo período, se o ano está em andamento). Regra em `yearReport.ts` | #482 |
