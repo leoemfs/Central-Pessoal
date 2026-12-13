@@ -50,6 +50,7 @@ O usuário registra; o app organiza, calcula e mostra o que importa no Início.
 ## Regras financeiras
 
 - **Fatura do cartão:** compra feita **antes** do dia de fechamento entra na fatura que está fechando. Compra feita **no dia do fechamento ou depois** entra na fatura seguinte. Datas que não existem no mês (ex.: dia 31 em fevereiro) usam o último dia do mês.
+- **Fatura paga antes de fechar (C23):** o app guarda **quanto foi pago**. Compra feita depois do pagamento deixa a fatura **"Paga em parte · falta R$ X"**: só a diferença volta para o em aberto, o Próximos, o sino e o limite; **Pagar o que falta** soma ao já pago. Faturas pagas antes disso contam como pago o que foi comprado até o dia do pagamento.
 - **Resumo do mês:** cada fatura entra como **uma** conta (pelo vencimento). As compras do cartão contam nos gastos por categoria.
 - **Parcelas:** quando o valor é informado pelo total, os centavos que sobram vão para a última parcela (R$ 100 em 3x = 33,33 + 33,33 + 33,34).
 - **Editar "todas":** descrição e categoria mudam em todas. Valor e vencimento mudam só nas que ainda não foram pagas.
