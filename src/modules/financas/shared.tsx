@@ -44,6 +44,7 @@ export function BillStatusPill({ bill, today = todayISO() }: { bill: Pick<Bill, 
 
 export function InvoiceStatusPill({ invoice, today = todayISO() }: { invoice: Invoice; today?: string }) {
   if (invoice.status === 'paga') return <Pill tone="green">Paga</Pill>;
+  if (invoice.paidAmount > 0) return <Pill tone={invoice.dueDate < today ? 'red' : 'orange'}>Paga em parte</Pill>;
   if (invoice.dueDate < today) return <Pill tone="red">Vencida</Pill>;
   if (invoice.status === 'fechada') return <Pill tone="orange">Fechada</Pill>;
   return <Pill tone="blue">Aberta</Pill>;
