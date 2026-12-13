@@ -8,6 +8,7 @@
  */
 import type { AccountTransfer, AppData, BankAccount, PaymentMethod } from './types.ts';
 import { sum, todayISO, uid } from './utils.ts';
+import { invoicePaidAmount } from './finance.ts';
 
 export const ACCOUNT_COLORS = ['#8b5cf6', '#22c55e', '#3b82f6', '#eab308', '#ec4899', '#f97316', '#14b8a6', '#94a3b8'];
 
@@ -114,7 +115,7 @@ export function accountMoves(d: Src, acc: BankAccount): AccountMove[] {
     for (const [month, accId] of Object.entries(c.invoiceAccounts ?? {})) {
       const date = c.paidInvoices[month];
       if (accId !== acc.id || !date || date < from) continue;
-      const total = sum(d.expenses.filter((e) => e.cardId === c.id && e.invoiceMonth === month).map((e) => e.amount));
+      const total = invoicePaidAmount(d.expenses, c, month);
       if (total > 0) moves.push({ key: `f:${c.id}:${month}`, date, label: `Fatura ${c.name}`, detail: 'Fatura do cartão', amount: -total, kind: 'fatura' });
     }
   }

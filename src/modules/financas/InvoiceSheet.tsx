@@ -65,18 +65,24 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
             {inv.paidAt ? ` · Paga em ${formatDMY(inv.paidAt)}` : ''}
             {inv.paidAt && paidFrom ? ` · saiu de ${paidFrom}` : ''}
           </span>
+          {!inv.paidAt && inv.lastPaidAt && inv.paidAmount > 0 && (
+            <span className="muted small">
+              Já pago {formatMoney(inv.paidAmount)} em {formatDMY(inv.lastPaidAt)}
+              {paidFrom ? ` (saiu de ${paidFrom})` : ''} · <strong className="orange">falta {formatMoney(inv.remaining)}</strong>
+            </span>
+          )}
         </div>
 
-        {inv.items.length > 0 &&
-          (inv.paidAt ? (
-            <button type="button" className="btn block" onClick={() => update((d) => unpayInvoice(d, card.id, month))}>
-              <Icon name="undo" size={18} /> Reabrir fatura
-            </button>
-          ) : (
-            <button type="button" className="btn primary block" onClick={() => setPaying(true)}>
-              <Icon name="check" size={18} /> Pagar fatura
-            </button>
-          ))}
+        {inv.items.length > 0 && !inv.paidAt && (
+          <button type="button" className="btn primary block" onClick={() => setPaying(true)}>
+            <Icon name="check" size={18} /> {inv.paidAmount > 0 ? `Pagar o que falta (${formatMoney(inv.remaining)})` : 'Pagar fatura'}
+          </button>
+        )}
+        {inv.items.length > 0 && inv.lastPaidAt && (
+          <button type="button" className="btn block" onClick={() => update((d) => unpayInvoice(d, card.id, month))}>
+            <Icon name="undo" size={18} /> Reabrir fatura
+          </button>
+        )}
 
         <div>
           <h3 className="section-title" style={{ marginTop: 0, marginBottom: 4 }}>
@@ -137,12 +143,12 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
       {paying && (
         <PaySheet
           title={`Pagar fatura ${card.name}`}
-          cents={Math.round(inv.total * 100)}
+          cents={Math.round(inv.remaining * 100)}
           editableAmount={false}
           account={data.accounts.length ? defaultAccount(data.accounts, 'debito') : undefined}
           onClose={() => setPaying(false)}
           onConfirm={(date, _cents, accountId) => {
-            update((d) => payInvoice(d, card.id, month, date, accountId));
+            update((d) => payInvoice(d, card.id, month, date, accountId, inv.remaining));
             afterBillPaid();
             setPaying(false);
           }}
