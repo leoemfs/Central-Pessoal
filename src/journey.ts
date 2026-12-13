@@ -10,6 +10,7 @@ import { diffDays } from './habits.ts';
 import { weeklyBonus } from './jornada/missions.ts';
 import { doneBlocksForXp } from './rotinas.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
+import { metaBossXp } from './metaChefe.ts';
 
 export const UNLOCK_DAYS = 14;
 export const UNLOCK_WINDOW = 21;
@@ -126,6 +127,9 @@ export function baseStats(d: AppData, today: string = todayISO()) {
   // N13 pacote 5: missões da Metamorfose cumpridas (20 XP · 10 ouro cada, como as de hoje).
   const mm = metaMissionsXp(d, today);
   sources.push({ id: 'metamorfose', label: 'Missões da Metamorfose', rule: '20 XP · 10 ouro por missão do mês', count: mm.count, xp: mm.xp, gold: mm.gold });
+  // N13 pacote 6: confrontos vencidos com "O Excesso" (60/100/150 XP).
+  const mb = metaBossXp(d, today);
+  sources.push({ id: 'chefe-metamorfose', label: 'O Excesso (Metamorfose)', rule: '3 meses 60 XP · 6 meses 100 XP · final 150 XP', count: mb.count, xp: mb.xp, gold: mb.gold });
   const xp = sum(sources.map((s) => s.xp));
   return {
     xp,

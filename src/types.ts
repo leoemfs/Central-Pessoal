@@ -1010,7 +1010,19 @@ export interface Metamorfose {
   proposal: MetaProposal | null;
   /** N13 pacote 2b: o compromisso assinado. Assinar deixa a edição "ativa". null = ainda não assinado. */
   commitment: MetaCommitment | null;
+  /** N13 pacote 6: confrontos com o chefe "O Excesso" (uma entrada por confronto: 1 = 3 meses, 2 = 6 meses, 3 = final). */
+  bossFights: MetaBossFight[];
   updatedAt: string;
+}
+
+/** Último resultado de um confronto com "O Excesso": avanço médio dos objetivos grandes da edição no dia. */
+export interface MetaBossFight {
+  n: 1 | 2 | 3;
+  /** AAAA-MM-DD */
+  at: string;
+  /** 0 a 100 */
+  pct: number;
+  won: boolean;
 }
 
 /** Texto assinado com nome e data. Pode ser revisto: a versão anterior vai para `past`. Não vira cobrança. */
