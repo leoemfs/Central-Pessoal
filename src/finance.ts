@@ -231,7 +231,9 @@ export function materialize(d: AppData, target: string): AppData {
 export function paidDate(e: Expense, cards: CreditCard[]): string | null {
   if (e.cardId) {
     const card = cards.find((c) => c.id === e.cardId);
-    return card && e.invoiceMonth ? (card.paidInvoices[e.invoiceMonth] ?? null) : null;
+    const paid = card && e.invoiceMonth ? card.paidInvoices[e.invoiceMonth] : undefined;
+    // C23: compra feita depois do pagamento (fatura paga antes de fechar) continua em aberto.
+    return paid && (e.purchaseDate ?? '') <= paid ? paid : null;
   }
   return e.paidAt;
 }
@@ -260,16 +262,39 @@ export function unpayExpense(d: AppData, id: string): AppData {
   return { ...d, expenses: d.expenses.map((x) => (x.id === id ? { ...x, paidAt: null, updatedAt: stamp } : x)) };
 }
 
-/** Paga a fatura. `accountId` (M59 c), quando informado, diz de qual conta saiu (desconta do saldo). */
-export function payInvoice(d: AppData, cardId: string, month: string, date: string, accountId?: string | null): AppData {
+/**
+ * Quanto já foi pago da fatura (C23). Faturas pagas antes do C23 não guardam o valor:
+ * vale o que foi comprado até o dia do pagamento.
+ */
+export function invoicePaidAmount(expenses: Expense[], card: CreditCard, month: string): number {
+  const date = card.paidInvoices[month];
+  if (!date) return 0;
+  const stored = card.paidAmounts?.[month];
+  if (typeof stored === 'number') return stored;
+  return sum(expenses.filter((e) => e.cardId === card.id && e.invoiceMonth === month && (e.purchaseDate ?? '') <= date).map((e) => e.amount));
+}
+
+/**
+ * Paga a fatura. `accountId` (M59 c), quando informado, diz de qual conta saiu (desconta do saldo).
+ * C23: guarda quanto foi pago; sem `amount`, paga o que falta. Pagar de novo soma ao que já foi pago.
+ */
+export function payInvoice(d: AppData, cardId: string, month: string, date: string, accountId?: string | null, amount?: number): AppData {
   return {
     ...d,
     cards: d.cards.map((c) => {
       if (c.id !== cardId) return c;
+      const before = invoicePaidAmount(d.expenses, c, month);
+      const total = sum(d.expenses.filter((e) => e.cardId === c.id && e.invoiceMonth === month).map((e) => e.amount));
+      const pay = amount ?? Math.max(0, sum([total, -before]));
       const invoiceAccounts = { ...(c.invoiceAccounts ?? {}) };
       if (accountId) invoiceAccounts[month] = accountId;
-      else delete invoiceAccounts[month];
-      return { ...c, paidInvoices: { ...c.paidInvoices, [month]: date }, invoiceAccounts };
+      else if (!before) delete invoiceAccounts[month];
+      return {
+        ...c,
+        paidInvoices: { ...c.paidInvoices, [month]: date },
+        paidAmounts: { ...(c.paidAmounts ?? {}), [month]: sum([before, pay]) },
+        invoiceAccounts,
+      };
     }),
   };
 }
@@ -283,7 +308,9 @@ export function unpayInvoice(d: AppData, cardId: string, month: string): AppData
       delete paidInvoices[month];
       const invoiceAccounts = { ...(c.invoiceAccounts ?? {}) };
       delete invoiceAccounts[month];
-      return { ...c, paidInvoices, invoiceAccounts };
+      const paidAmounts = { ...(c.paidAmounts ?? {}) };
+      delete paidAmounts[month];
+      return { ...c, paidInvoices, invoiceAccounts, paidAmounts };
     }),
   };
 }
@@ -416,7 +443,12 @@ export interface Invoice {
   closingDate: string;
   items: Expense[];
   total: number;
+  /** Data do pagamento, só quando está paga por inteiro. */
   paidAt: string | null;
+  /** C23: quanto já foi pago, quanto falta e a data do último pagamento (também quando paga em parte). */
+  paidAmount: number;
+  remaining: number;
+  lastPaidAt: string | null;
   status: InvoiceStatus;
 }
 
@@ -425,15 +457,22 @@ export function getInvoice(d: AppData, card: CreditCard, month: string, today: s
     .filter((e) => e.cardId === card.id && e.invoiceMonth === month)
     .sort((a, b) => (b.purchaseDate ?? '').localeCompare(a.purchaseDate ?? ''));
   const closingDate = invoiceClosingDate(card, month);
-  const paidAt = card.paidInvoices[month] ?? null;
+  const lastPaidAt = card.paidInvoices[month] ?? null;
+  const total = sum(items.map((i) => i.amount));
+  const paidAmount = invoicePaidAmount(d.expenses, card, month);
+  const remaining = Math.max(0, sum([total, -paidAmount]));
+  const paidAt = lastPaidAt && remaining === 0 ? lastPaidAt : null;
   return {
     card,
     month,
     dueDate: invoiceDueDate(card, month),
     closingDate,
     items,
-    total: sum(items.map((i) => i.amount)),
+    total,
     paidAt,
+    paidAmount,
+    remaining,
+    lastPaidAt,
     status: paidAt ? 'paga' : today >= closingDate ? 'fechada' : 'aberta',
   };
 }
@@ -448,12 +487,14 @@ export function invoiceMonths(d: AppData, cardId: string): string[] {
  * Mensalidades (conta fixa) só contam depois de cobradas — as futuras ainda não ocupam o limite.
  */
 export function cardUsed(d: AppData, card: CreditCard, today: string = todayISO()): number {
-  return sum(
-    d.expenses
-      .filter((e) => e.cardId === card.id && e.invoiceMonth && !card.paidInvoices[e.invoiceMonth])
-      .filter((e) => e.kind !== 'fixa' || (e.purchaseDate ?? '') <= today)
-      .map((e) => e.amount),
-  );
+  const byMonth = new Map<string, number>();
+  for (const e of d.expenses) {
+    if (e.cardId !== card.id || !e.invoiceMonth) continue;
+    if (e.kind === 'fixa' && (e.purchaseDate ?? '') > today) continue;
+    byMonth.set(e.invoiceMonth, sum([byMonth.get(e.invoiceMonth) ?? 0, e.amount]));
+  }
+  // C23: o que já foi pago de cada fatura libera o limite; compra feita depois do pagamento ainda ocupa.
+  return sum([...byMonth].map(([month, v]) => Math.max(0, sum([v, -invoicePaidAmount(d.expenses, card, month)]))));
 }
 
 // ---------- Visão mensal ----------
@@ -465,6 +506,8 @@ export interface Bill {
   dueDate: string;
   amount: number;
   paidAt: string | null;
+  /** C23: parte já paga de uma fatura paga em parte. */
+  paidPart?: number;
   expense?: Expense;
   invoice?: Invoice;
 }
@@ -481,6 +524,7 @@ function invoiceBill(inv: Invoice): Bill {
     dueDate: inv.dueDate,
     amount: inv.total,
     paidAt: inv.paidAt,
+    ...(!inv.paidAt && inv.paidAmount > 0 ? { paidPart: Math.min(inv.paidAmount, inv.total) } : {}),
     invoice: inv,
   };
 }
@@ -499,7 +543,7 @@ export function monthBills(d: AppData, month: string, today: string = todayISO()
 
 export function summarize(bills: Bill[]) {
   const total = sum(bills.map((b) => b.amount));
-  const paid = sum(bills.filter((b) => b.paidAt).map((b) => b.amount));
+  const paid = sum(bills.map((b) => (b.paidAt ? b.amount : (b.paidPart ?? 0))));
   const open = sum([total, -paid]);
   return { total, paid, open, pct: total > 0 ? (paid / total) * 100 : 0 };
 }
@@ -519,7 +563,8 @@ export function openBills(d: AppData, until: string, today: string = todayISO())
   for (const card of d.cards) {
     for (const month of invoiceMonths(d, card.id)) {
       const inv = getInvoice(d, card, month, today);
-      if (!inv.paidAt && inv.dueDate <= until) bills.push(invoiceBill(inv));
+      // C23: paga em parte entra só com o que falta.
+      if (!inv.paidAt && inv.dueDate <= until) bills.push({ ...invoiceBill(inv), amount: inv.remaining, paidPart: undefined });
     }
   }
   return bills.sort(byDue);

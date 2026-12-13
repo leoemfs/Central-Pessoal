@@ -160,6 +160,8 @@ export interface CreditCard {
   paidInvoices: Record<string, string>;
   /** M59 c: mês da fatura (AAAA-MM) → conta que pagou (sai do saldo dela). */
   invoiceAccounts?: Record<string, string>;
+  /** C23: mês da fatura (AAAA-MM) → quanto já foi pago. Sem valor (faturas antigas): o que foi comprado até o dia do pagamento. */
+  paidAmounts?: Record<string, number>;
   createdAt: string;
 }
 

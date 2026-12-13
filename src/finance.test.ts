@@ -171,3 +171,31 @@ test('migração do protótipo v1: despesas viram avulsas pagas e receitas viram
   assert.equal(d.incomes.length, 1, 'a receita do protótipo vira uma receita recebida');
   assert.equal(normalize(d).expenses.length, 2, 'normalizar de novo não duplica');
 });
+
+test('C23: fatura paga antes de fechar e compra feita depois fica em aberto (só a diferença)', () => {
+  let d = addExpense(base(), input({ method: 'cartao', cardId: 'c1', date: '2026-11-02', amounts: [300] }), TODAY);
+  d = payInvoice(d, 'c1', '2026-11', '2026-11-03');
+  assert.equal(getInvoice(d, d.cards[0], '2026-11', TODAY).status, 'paga');
+  d = addExpense(d, input({ method: 'cartao', cardId: 'c1', date: '2026-11-05', amounts: [50] }), TODAY);
+  const inv = getInvoice(d, d.cards[0], '2026-11', TODAY);
+  assert.equal(inv.paidAt, null);
+  assert.equal(inv.status, 'aberta');
+  assert.equal(inv.paidAmount, 300);
+  assert.equal(inv.remaining, 50);
+  assert.deepEqual(summarize(monthBills(d, '2026-11', TODAY)), { total: 350, paid: 300, open: 50, pct: (300 / 350) * 100 });
+  assert.equal(openBills(d, '2026-12-31', TODAY).find((b) => b.type === 'fatura')?.amount, 50);
+  assert.equal(cardUsed(d, d.cards[0], TODAY), 50);
+  // Pagar de novo soma ao que já foi pago.
+  d = payInvoice(d, 'c1', '2026-11', '2026-11-06');
+  assert.equal(getInvoice(d, d.cards[0], '2026-11', TODAY).status, 'paga');
+  assert.equal(d.cards[0].paidAmounts?.['2026-11'], 350);
+});
+
+test('C23: fatura paga antes do C23 (sem valor guardado) considera pago o comprado até o dia do pagamento', () => {
+  let d = addExpense(base(), input({ method: 'cartao', cardId: 'c1', date: '2026-11-02', amounts: [300] }), TODAY);
+  d = addExpense(d, input({ method: 'cartao', cardId: 'c1', date: '2026-11-05', amounts: [50] }), TODAY);
+  d = { ...d, cards: [{ ...d.cards[0], paidInvoices: { '2026-11': '2026-11-03' } }] };
+  const inv = getInvoice(d, d.cards[0], '2026-11', TODAY);
+  assert.equal(inv.paidAmount, 300);
+  assert.equal(inv.remaining, 50);
+});
