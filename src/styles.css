@@ -17848,3 +17848,8 @@ body:not(.no-glass) .mj-wins {
     transition: none;
   }
 }
+
+/* N13 pacote 5: missões da Metamorfose na Jornada */
+.meta-mission { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.meta-mission > div { flex: 1; min-width: 0; }
+.meta-mission .jn-boxeye { color: #c4a7ff; }
