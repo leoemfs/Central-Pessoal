@@ -24,6 +24,7 @@ async function humor(r, como) {
   await r.ir('inicio');
   await r.p.locator('main').getByText(como, { exact: true }).first().click();
   await r.p.waitForTimeout(400);
+  anotar(r, 'humor', r.iso(r.n));
 }
 
 /** Lança uma despesa e anota no caderno. `mes` = mês em que ela deve aparecer em Finanças. */
@@ -49,6 +50,7 @@ async function despesa(r, d) {
 
 async function abrirDespesa(r, desc, mes) {
   await r.ir('financas');
+  await r.tocar('Despesas', r.p.locator('main')); // o app lembra a última aba
   if (mes) await irAoMes(r, mes);
   await r.p.locator('main').getByText(desc, { exact: true }).first().click();
   await r.p.waitForTimeout(450);
@@ -84,12 +86,11 @@ async function editarValor(r, desc, mes, novo) {
 
 async function excluirDespesa(r, desc, mes) {
   await abrirDespesa(r, desc, mes);
+  r.aceitarConfirmacao = true; // "Excluir" usa a confirmação padrão do navegador
   await r.tocar('Excluir');
-  await r.p.waitForTimeout(300);
-  // Confirmação (ScopeSheet ou confirmação simples).
-  const btn = r.folha().getByRole('button', { name: /Excluir|Só esta|Apagar/ }).last();
-  await btn.click();
   await r.p.waitForTimeout(500);
+  r.aceitarConfirmacao = false;
+  if (await r.p.locator('main').getByText(desc, { exact: true }).count()) throw new Error('a despesa continua na lista depois de excluir');
   r.caderno.despesas.find((x) => x.desc === desc && !x.apagada).apagada = true;
 }
 
@@ -154,7 +155,7 @@ async function guardar(r, nome, valor, tirar) {
   await r.tocar(tirar ? 'Tirar' : 'Guardar');
   const f = r.folha();
   await r.dinheiro(f.getByLabel('Valor'), valor);
-  await f.getByRole('button', { name: tirar ? /^(Tirar|Confirmar|Salvar)/ : 'Guardar', exact: !tirar }).last().click();
+  await f.getByRole('button', { name: tirar ? 'Registrar retirada' : 'Guardar', exact: true }).last().click();
   await r.p.waitForTimeout(500);
   r.caderno.caixinhas[nome] += tirar ? -valor : valor;
 }
@@ -197,7 +198,10 @@ async function compromisso(r, d) {
   if (d.lembrar) await ligar(sw(f, 'Me lembrar'), true).catch(() => {});
   await r.tocar('Salvar compromisso', f);
   await r.p.waitForTimeout(400);
+  anotar(r, 'agenda', d.titulo);
 }
+
+const anotar = (r, k, v) => { r.caderno.extras[k] = r.caderno.extras[k] || []; r.caderno.extras[k].push(v); };
 
 async function nota(r, titulo, texto) {
   await r.ir('arquivo');
@@ -205,6 +209,7 @@ async function nota(r, titulo, texto) {
   await r.p.getByLabel('Título').last().fill(titulo);
   await r.p.getByLabel('Texto').last().fill(texto);
   await r.p.waitForTimeout(800); // salva sozinha
+  anotar(r, 'notas', titulo);
 }
 
 async function diario(r, titulo, texto) {
@@ -216,6 +221,7 @@ async function diario(r, titulo, texto) {
   await r.tocar('Pessoal', f);
   await r.tocar('Publicar atualização', f);
   await r.p.waitForTimeout(500);
+  anotar(r, 'diario', titulo);
 }
 
 async function notebook(r, nome) {
@@ -225,6 +231,7 @@ async function notebook(r, nome) {
   await f.getByPlaceholder('Ex.: Inglês A1, Estudos de IA…').fill(nome);
   await r.tocar('Criar', f);
   await r.p.waitForTimeout(600);
+  anotar(r, 'notebooks', nome);
 }
 
 async function lista(r, nome, itens) {
@@ -241,26 +248,38 @@ async function lista(r, nome, itens) {
   }
   await f.getByRole('button', { name: /^(Criar|Salvar)/ }).last().click();
   await r.p.waitForTimeout(500);
+  anotar(r, 'listas', nome);
 }
 
-async function preco(r, mercado, produto, valor) {
+async function preco(r, mercado, produto, valor, qtd, unidade) {
   await r.ir('precos');
   await r.tocar('Anotar preço', r.p.locator('main'));
   const f = r.folha();
-  const existente = f.getByText(mercado, { exact: true });
+  const existente = f.getByRole('button', { name: mercado, exact: true });
   if (await existente.count()) await existente.first().click();
-  else {
-    await r.tocar('+ Novo', f);
-    await f.getByPlaceholder('Nome do mercado').fill(mercado);
-  }
-  const prod = f.getByPlaceholder('Comece a digitar: arr…');
-  await prod.fill(produto);
+  else await f.getByPlaceholder('Nome do mercado').fill(mercado);
+  await f.getByPlaceholder('Comece a digitar: arr…').fill(produto.split(' ')[0]);
   await r.p.waitForTimeout(300);
-  await prod.press('Enter').catch(() => {});
+  await f.getByRole('button', { name: new RegExp('^' + produto) }).first().click();
+  await r.p.waitForTimeout(300);
+  if (qtd) {
+    await f.locator('input:not([placeholder])').first().fill(String(qtd)); // tamanho do pacote
+    await f.locator('select').last().selectOption(unidade);
+  }
   await f.getByPlaceholder('0,00').fill((valor / 100).toFixed(2).replace('.', ','));
   await r.tocar('Salvar e próximo', f);
   await r.p.waitForTimeout(400);
-  await f.getByRole('button', { name: 'Fechar' }).first().click().catch(() => {});
+  await f.getByText('Fechar', { exact: true }).last().click();
+  await r.p.waitForTimeout(300);
+  r.caderno.extras.precos = (r.caderno.extras.precos || 0) + 1;
+}
+
+async function conferirPreco(r, produto, porUnidade, mercado) {
+  await r.ir('precos');
+  const t = await r.p.locator('main').innerText();
+  const bloco = t.slice(t.indexOf(produto));
+  r.conferir(`Preços: ${produto} mais barato em`, bloco.match(/Mais barato: no ([^·\n]+)/)?.[1]?.trim(), mercado);
+  r.conferir(`Preços: ${produto} por kg (R$)`, r.lerReais(bloco.match(/R\$\s*([\d.,]+)/)?.[1]), porUnidade);
 }
 
 // ---------- conferências ----------
@@ -292,6 +311,14 @@ async function conferirDados(r) {
     const h = d.habits.find((x) => x.name === nome);
     r.conferir(`Dados: dias marcados em "${nome}"`, (h?.checks || []).slice().sort().join(','), checks.slice().sort().join(','));
   }
+  const c = r.caderno.extras || {};
+  if (c.listas) r.conferir('Dados: listas criadas', d.lists.map((l) => l.name).filter((x) => c.listas.includes(x)).length, c.listas.length);
+  if (c.notas) r.conferir('Dados: notas salvas', d.notes.filter((n) => c.notas.includes(n.title)).length, c.notas.length);
+  if (c.diario) r.conferir('Dados: registros no diário', d.journal.filter((j) => c.diario.includes(j.title)).length, c.diario.length);
+  if (c.agenda) r.conferir('Dados: compromissos', d.events.filter((e) => c.agenda.includes(e.title)).length, c.agenda.length);
+  if (c.humor) r.conferir('Dados: dias com humor', Object.keys(d.moods || {}).filter((k) => c.humor.includes(k)).sort().join(','), c.humor.slice().sort().join(','));
+  if (c.notebooks) r.conferir('Dados: notebooks de estudo', d.study.notebooks.filter((n) => c.notebooks.includes(n.name ?? n.title)).length, c.notebooks.length);
+  if (c.precos) r.conferir('Dados: preços anotados', d.prices.length, c.precos);
   r.conferir('Dados: dias de uso registrados', (d.settings.activeDays || []).slice().sort().join(','), [...r.caderno.diasDeUso].sort().join(','));
 }
 
@@ -333,7 +360,8 @@ const DIAS = [
       ['cadastrar cartão (fecha dia 5, vence dia 12)', (r) => cartao(r, 'Cartão Roxo', 5, 12)],
       ['despesa: mercado no cartão', (r) => despesa(r, { valor: 23640, metodo: 'Cartão de crédito', cartao: 'Cartão Roxo', data: D(2), desc: 'Mercado', cat: 'Alimentação', mes: D(16).slice(0, 7) })],
       ['lista de compras', (r) => lista(r, 'Mercado da semana', ['2 kg tomate', 'arroz 5 kg', 'café', 'leite'])],
-      ['anotar preço: arroz no Super Bom', (r) => preco(r, 'Super Bom', 'Arroz', 2790)],
+      ['anotar preço: arroz no Super Bom', (r) => preco(r, 'Super Bom', 'Arroz branco', 2790, 5, 'kg')],
+      ['conferir preço por kg', (r) => conferirPreco(r, 'Arroz branco', 558, 'Super Bom')],
       ['nota: ideias de presente', (r) => nota(r, 'Presentes de aniversário', 'Mãe: livro de receitas. Lucas: fone.')],
       ['compromisso: dentista dia 4/1 às 10h, com lembrete', (r) => compromisso(r, { titulo: 'Dentista', data: D(8), hora: '10:00', lembrar: true })],
       ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
@@ -369,7 +397,9 @@ const DIAS = [
     n: 6, titulo: 'Sábado: estudos, preço em outro mercado, freela a receber', hora: '15:00',
     passos: [
       ['estudos: notebook Inglês', (r) => notebook(r, 'Inglês para viagem')],
-      ['anotar preço: arroz no Mercado Central', (r) => preco(r, 'Mercado Central', 'Arroz', 2549)],
+      ['anotar preço: arroz no Mercado Central', (r) => preco(r, 'Mercado Central', 'Arroz branco', 2549, 5, 'kg')],
+      ['conferir o mais barato', (r) => conferirPreco(r, 'Arroz branco', 510, 'Mercado Central')],
+      ['conferir dados gravados', (r) => conferirDados(r)],
       ['receita: freela a receber dia 10', (r) => receita(r, { valor: 80000, fonte: 'Freelance', desc: 'Logo da padaria', data: D(14), entrou: false })],
       ['nota: lista de filmes', (r) => nota(r, 'Filmes para ver', 'Central do Brasil; Cidade de Deus.')],
       ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],

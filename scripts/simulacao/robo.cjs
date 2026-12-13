@@ -27,7 +27,7 @@ const dataDoDia = (n, hora = '09:00') => {
 const iso = (n) => dataDoDia(n).toISOString().slice(0, 10);
 
 // ---------- caderno: o que a pessoa espera ver (conferido contra o app) ----------
-const caderno = { despesas: [], receitas: [], caixinhas: {}, habitos: {}, diasDeUso: new Set() };
+const caderno = { despesas: [], receitas: [], caixinhas: {}, habitos: {}, diasDeUso: new Set(), extras: {} };
 const mesDe = (data) => data.slice(0, 7);
 function esperadoDespesas(mes) {
   const xs = caderno.despesas.filter((d) => !d.apagada && d.mes === mes);
@@ -103,6 +103,13 @@ async function rodarDia(ctx, dia) {
   p.on('console', (m) => { if (m.type() === 'error') registrarConsole(m.text()); });
   p.on('pageerror', (e) => registrarConsole('ERRO DE PÁGINA: ' + e.message));
   const r = robo(p, dia.n);
+  // Confirmações padrão do navegador (confirm): anota o texto e aceita só quando o passo pede.
+  p.on('dialog', async (dlg) => {
+    diaAtual.dialogos = diaAtual.dialogos || [];
+    diaAtual.dialogos.push(dlg.message());
+    log('  [confirmação do navegador] ' + dlg.message());
+    if (r.aceitarConfirmacao) await dlg.accept(); else await dlg.dismiss();
+  });
   await p.goto(BASE + '#/inicio');
   await p.waitForTimeout(1200);
   caderno.diasDeUso.add(diaAtual.data);
