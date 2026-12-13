@@ -2,7 +2,7 @@
  * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
  * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
  */
-import type { AppData, Metamorfose, MetaChoice, MetaCommitment, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
+import type { AppData, Metamorfose, MetaBossFight, MetaChoice, MetaCommitment, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 
 /** "Agora não" adia o convite por estes dias. */
@@ -62,7 +62,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, commitment: null, updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -140,6 +140,7 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
         : {},
       proposal: normalizeProposal(x.proposal),
       commitment: normalizeCommitment(x.commitment),
+      bossFights: normalizeBossFights(x.bossFights),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }
@@ -163,6 +164,20 @@ function normalizeProposal(raw: unknown): MetaProposal | null {
 }
 
 /** Compromisso (pacote 2b): sem texto, nome ou data = não assinado. */
+/** Confrontos com o chefe (pacote 6): só os de formato certo, um por número. */
+function normalizeBossFights(raw: unknown): MetaBossFight[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MetaBossFight[] = [];
+  for (const f of raw) {
+    if (!f || typeof f !== 'object') continue;
+    const x = f as Record<string, unknown>;
+    if ((x.n !== 1 && x.n !== 2 && x.n !== 3) || typeof x.at !== 'string' || out.some((o) => o.n === x.n)) continue;
+    const pct = typeof x.pct === 'number' && Number.isFinite(x.pct) ? Math.max(0, Math.min(100, Math.round(x.pct))) : 0;
+    out.push({ n: x.n, at: x.at, pct, won: x.won === true });
+  }
+  return out;
+}
+
 function normalizeCommitment(raw: unknown): MetaCommitment | null {
   const one = (v: unknown) => {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
