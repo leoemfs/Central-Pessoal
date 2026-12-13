@@ -363,7 +363,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
-| v0.214.2 | **Menus no vidro** (13/12, Leonardo): com Vidro fosco ligado, o ⋮, o menu do +, a gaveta, a central de avisos e os avisos rápidos ficam mais abertos (fundo 70% no escuro, 62% no claro, antes 86%/74%), mostrando o fundo embaçado | #PR |
+| v0.214.2 | **Menus no vidro** (13/12, Leonardo): com Vidro fosco ligado, o ⋮, o menu do +, a gaveta, a central de avisos e os avisos rápidos ficam mais abertos (fundo 70% no escuro, 62% no claro, antes 86%/74%), mostrando o fundo embaçado | #488 |
 | v0.214.1 | **Ano pelo "Escolher mês"** (13/12, Leonardo): Relatórios perde a linha **Mês · Ano**; tocar no mês abre "Escolher mês" com **"Ano inteiro de AAAA"** embaixo dos meses. No ano, o topo mostra o ano e as setas trocam de ano; escolher um mês volta à visão do mês. **Regra do app:** tela com visão mensal e anual usa esse jeito (`onYear`/`yearOn` no `MonthNav`) | #487 |
 | v0.214.0 | **Esconder ao rolar só abas + mês e o meio da barra** (13/12, Leonardo, prévia simples aprovada): no celular, ao rolar para baixo somem o bloco de abas e mês e o retângulo do meio da barra de baixo; a barra de cima (título, sino, ⋮), a casa e o + ficam. Jornada e computador seguem como antes. Só CSS (`styles.css`) e o texto da opção em Configurações | #486 |
 | v0.213.0 | **Toque da água várias vezes ao dia** (N14, 13/12, Leonardo): Beber água ganha até 6 horários (padrão 10:00, 14:00 e 17:00), com **+ horário** e × em Configurações › Notificações. No sino vale o último horário que já chegou (texto diferente a cada um); dispensar um não apaga o próximo; para ao bater a meta; conta como um no máximo do dia. Campo `more` com padrão em `normalizeToques`; testes em `toques.test.ts` | #484 |
