@@ -94,6 +94,7 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - **Hábito com horário** (ex.: Meditar às 17:45) vira **bloco** e é marcado ao fazer a prática ligada.
 - **Hábito sem horário** (ex.: beber 2 L de água, ler 10 páginas, "sem refrigerante") aparece numa faixa **"Durante o dia"** no topo da linha do dia, com o "+" ou o ✓ ali mesmo. Hábitos a abandonar mostram só "dia sem", sem cobrança.
 - O modelo de dia escolhe quais hábitos mostrar (ex.: "Caminhar 3x na semana" só no Dia de caminhada).
+- **Ligação em fichas (C31, v0.218.0, 14/12):** no bloco, a Ligação e o "qual" são fichas de escolha (listas agrupadas pela categoria), com **+ Novo hábito** e **+ Nova lista** ali mesmo. Só entram **hábitos ativos**: pausados e arquivados ficam fora da escolha e de "Hábitos em Durante o dia" (`activeHabits`).
 
 ## Ajustes recomendados (06/12, Leonardo: "sim para tudo")
 1. **Cheguei atrasado:** botão **"Empurrar tudo"** (+15 ou +30 min) move os blocos que faltam. Blocos com hora fixa de fora (reunião, remédio) não se movem.

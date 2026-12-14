@@ -242,6 +242,11 @@ export function habitsDuringDay(habits: Habit[], r: Rotinas, day: string): Habit
   return habits.filter((h) => !h.archivedAt && !hide.has(h.id) && !inBlocks.has(h.id) && !h.time && (h.kind === 'abandonar' ? !isPaused(h, day) : isScheduled(h, day)));
 }
 
+/** Hábitos ativos hoje (nem arquivados nem pausados), para escolher na rotina. `untimed` = só os sem horário ("Durante o dia"). */
+export function activeHabits(habits: Habit[], day: string, untimed = false): Habit[] {
+  return habits.filter((h) => !h.archivedAt && !isPaused(h, day) && (!untimed || !h.time));
+}
+
 // ── Ações (devolvem uma função para `update`) ───────────────────────────────
 
 type Up = (d: AppData) => AppData;
