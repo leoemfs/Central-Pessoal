@@ -2,7 +2,7 @@
  * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
  * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
  */
-import type { AppData, Metamorfose, MetaBossFight, MetaChoice, MetaCommitment, MetaIntensity, MetaProposal, MetaStatus } from './types.ts';
+import type { AppData, Metamorfose, MetaBossFight, MetaChoice, MetaClosing, MetaCommitment, MetaIntensity, MetaProposal, MetaRetroLine, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 
 /** "Agora não" adia o convite por estes dias. */
@@ -62,7 +62,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -141,6 +141,7 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       proposal: normalizeProposal(x.proposal),
       commitment: normalizeCommitment(x.commitment),
       bossFights: normalizeBossFights(x.bossFights),
+      closing: normalizeClosing(x.closing),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }
@@ -161,6 +162,19 @@ function normalizeProposal(raw: unknown): MetaProposal | null {
     created: strs(p.created),
     acceptedAt: typeof p.acceptedAt === 'string' && p.acceptedAt ? p.acceptedAt : null,
   };
+}
+
+/** Encerramento (pacote 7): sem data = edição aberta. Linhas estranhas saem. */
+function normalizeClosing(raw: unknown): MetaClosing | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const c = raw as Record<string, unknown>;
+  if (typeof c.closedAt !== 'string' || !c.closedAt) return null;
+  const lines = (v: unknown): MetaRetroLine[] =>
+    Array.isArray(v)
+      ? v.filter((l): l is Record<string, unknown> => !!l && typeof l === 'object' && typeof (l as { title?: unknown }).title === 'string' && typeof (l as { text?: unknown }).text === 'string')
+        .map((l) => ({ title: l.title as string, text: l.text as string, ok: l.ok === true ? true : l.ok === false ? false : null }))
+      : [];
+  return { closedAt: c.closedAt, note: typeof c.note === 'string' ? c.note : '', numbers: lines(c.numbers), intent: lines(c.intent), evolution: lines(c.evolution) };
 }
 
 /** Compromisso (pacote 2b): sem texto, nome ou data = não assinado. */

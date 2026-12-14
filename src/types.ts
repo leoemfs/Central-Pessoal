@@ -1014,7 +1014,27 @@ export interface Metamorfose {
   commitment: MetaCommitment | null;
   /** N13 pacote 6: confrontos com o chefe "O Excesso" (uma entrada por confronto: 1 = 3 meses, 2 = 6 meses, 3 = final). */
   bossFights: MetaBossFight[];
+  /** N13 pacote 7: encerramento (retrospectiva congelada no dia). null = edição ainda aberta. */
+  closing: MetaClosing | null;
   updatedAt: string;
+}
+
+/** Uma linha da retrospectiva: título, texto e se deu certo (true), ficou pela metade (null) ou saiu (false). */
+export interface MetaRetroLine {
+  title: string;
+  text: string;
+  ok?: boolean | null;
+}
+
+/** Encerramento anual: a retrospectiva fica congelada como estava no dia, nunca recalculada. */
+export interface MetaClosing {
+  /** AAAA-MM-DD */
+  closedAt: string;
+  /** "O que levo deste ano" (opcional). */
+  note: string;
+  numbers: MetaRetroLine[];
+  intent: MetaRetroLine[];
+  evolution: MetaRetroLine[];
 }
 
 /** Último resultado de um confronto com "O Excesso": avanço médio dos objetivos grandes da edição no dia. */

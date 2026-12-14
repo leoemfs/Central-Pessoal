@@ -9,6 +9,7 @@ import { Fullscreen, Icon, notify, PageHeader } from '../ui';
 import { formatDMY, todayISO } from '../utils';
 import { canSign, COMMITMENT_TEXT, currentEdition, history, signCommitment, STATUS_LABEL } from '../metamorfose';
 import type { Metamorfose } from '../types';
+import { MetaClosingScreen } from './MetaEncerramento';
 
 export function MetaCommitmentScreen({ ed, onClose }: { ed: Metamorfose; onClose: () => void }) {
   const { data, update } = useStore();
@@ -96,27 +97,38 @@ export function MetaCompromisso() {
 }
 
 /** Lista das edições (todas, ou sem a atual). */
-export function MetaHistoryList({ skip }: { skip?: string }) {
+export function MetaHistoryList({ skip, onOpen }: { skip?: string; onOpen?: (ed: Metamorfose) => void }) {
   const { data } = useStore();
+  const [view, setView] = useState<Metamorfose | null>(null);
+  const open = onOpen ?? setView;
   const past = history(data).filter((m) => m.id !== skip);
   if (past.length === 0) return <section className="card"><p className="muted small" style={{ margin: 0 }}>As Metamorfoses dos anos anteriores aparecem aqui.</p></section>;
   return (
     <section className="card">
       <ul className="list">
-        {past.map((m) => (
-          <li key={m.id} className="row">
-            <span className="tile-icon"><Icon name="star" /></span>
-            <span className="row-body">
-              <span className="row-title">Metamorfose {m.year}</span>
-              <span className="row-meta">
-                {STATUS_LABEL[m.status]}
-                {m.status === 'adiado' && m.snoozedUntil ? ` · volta em ${formatDMY(m.snoozedUntil)}` : ''}
-                {m.commitment ? ` · compromisso em ${formatDMY(m.commitment.signedAt)}` : ''}
+        {past.map((m) => {
+          const body = (
+            <>
+              <span className="tile-icon"><Icon name="star" /></span>
+              <span className="row-body">
+                <span className="row-title">Metamorfose {m.year}</span>
+                <span className="row-meta">
+                  {STATUS_LABEL[m.status]}
+                  {m.status === 'adiado' && m.snoozedUntil ? ` · volta em ${formatDMY(m.snoozedUntil)}` : ''}
+                  {m.closing ? ` em ${formatDMY(m.closing.closedAt)} · ver a retrospectiva` : m.commitment ? ` · compromisso em ${formatDMY(m.commitment.signedAt)}` : ''}
+                </span>
               </span>
-            </span>
-          </li>
-        ))}
+              {m.closing && <Icon name="right" size={18} />}
+            </>
+          );
+          return (
+            <li key={m.id}>
+              {m.closing ? <button type="button" className="row" onClick={() => open(m)}>{body}</button> : <div className="row">{body}</div>}
+            </li>
+          );
+        })}
       </ul>
+      {view && <MetaClosingScreen ed={view} onClose={() => setView(null)} />}
     </section>
   );
 }
