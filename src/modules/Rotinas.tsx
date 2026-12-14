@@ -7,10 +7,13 @@ import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
 import { Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet } from '../ui';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
-import { HabitCheck, qtyText } from './Habitos';
+import { HABIT_COLORS, HabitCheck, qtyText } from './Habitos';
+import { habitFromSpec } from '../profile';
+import { newList } from '../lists';
+import { upsert } from '../actions';
 import {
   blockAction, blockTime, dayCount, isFreeBlock, markBlock, markOf,
-  BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
+  activeHabits, BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
   askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
   adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, outsideSoon, piecesText, unadjustBlock, type Conflict, type DayBlock, type OutsideBlock,
@@ -906,7 +909,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
   const [block, setBlock] = useState<RoutineBlock | null>(null);
   const [nightEdit, setNightEdit] = useState<NightOption | null>(null);
   const [error, setError] = useState('');
-  const habits = data.habits.filter((h) => !h.archivedAt && !h.time);
+  const habits = activeHabits(data.habits, todayISO(), true);
   const saveNight = (n: NightOption) => setDraft({ ...draft, nights: draft.nights.some((x) => x.id === n.id) ? draft.nights.map((x) => (x.id === n.id ? n : x)) : [...draft.nights, n] });
   const free = draft.id === FREE_ID;
 
@@ -1182,16 +1185,27 @@ const flexLabel = (b: RoutineBlock) => (b.flex === 'janela' ? 'Entre esses horá
 
 type When = 'hora' | BlockFlex;
 
+/** Listas agrupadas pela categoria (na ordem das categorias; sem categoria por último). */
+function listGroups(data: AppData) {
+  const groups = data.listCategories.map((c) => ({ group: c.name, items: data.lists.filter((l) => l.categoryId === c.id).map((l) => ({ value: l.id, label: l.name })) }));
+  const loose = data.lists.filter((l) => !data.listCategories.some((c) => c.id === l.categoryId)).map((l) => ({ value: l.id, label: l.name }));
+  const out = [...groups.filter((g) => g.items.length), ...(loose.length ? [{ group: 'Outras', items: loose }] : [])];
+  return out.length ? out : [{ group: '', items: [] }];
+}
+
 function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock; onClose: () => void; onSave: (b: RoutineBlock) => void; onDelete: () => void }) {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const [b, setB] = useState(block);
   const [error, setError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState('');
   const kind = b.link.split(':')[0];
   const val = b.link.split(':').slice(1).join(':');
-  const habits = data.habits.filter((h) => !h.archivedAt && h.kind !== 'abandonar');
+  const habits = activeHabits(data.habits, todayISO()).filter((h) => h.kind !== 'abandonar');
   const practices = LINK_OPTIONS.filter((o) => o.value);
 
   function setKind(k: string) {
+    setCreating(false);
     const first = k === 'pratica' ? practices[0].value : k === 'habito' ? habits[0]?.id : k === 'lista' ? data.lists[0]?.id : '';
     setB({ ...b, link: k === 'pratica' || k === 'habito' || k === 'lista' ? `${k}:${first ?? ''}` : k });
   }
@@ -1202,8 +1216,32 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
     onSave({ ...b, name: b.name.trim() });
     onClose();
   }
-  const sub =
-    kind === 'pratica' ? practices.map((o) => ({ value: o.value, label: o.label })) : kind === 'habito' ? habits.map((h) => ({ value: h.id, label: h.name })) : kind === 'lista' ? data.lists.map((l) => ({ value: l.id, label: l.name })) : null;
+  /** Opções em grupos: listas pela categoria; práticas e hábitos num grupo só. */
+  const sub: { group: string; items: { value: string; label: string }[] }[] | null =
+    kind === 'pratica'
+      ? [{ group: '', items: practices.map((o) => ({ value: o.value, label: o.label })) }]
+      : kind === 'habito'
+        ? [{ group: '', items: habits.map((h) => ({ value: h.id, label: h.name })) }]
+        : kind === 'lista'
+          ? listGroups(data)
+          : null;
+  function createLinked() {
+    const name = newName.trim();
+    if (!name) return;
+    if (kind === 'habito') {
+      const h = habitFromSpec({ name, kind: 'construir', days: [0, 1, 2, 3, 4, 5, 6], period: 'livre', time: '', link: '' }, HABIT_COLORS[data.habits.length % HABIT_COLORS.length]);
+      update(upsert('habits', h));
+      setB({ ...b, link: `habito:${h.id}` });
+    } else {
+      const cat = data.listCategories.find((c) => c.id === data.lists.find((l) => l.id === val)?.categoryId) ?? data.listCategories[0];
+      if (!cat) return;
+      const l = newList(name, cat.id);
+      update(upsert('lists', l));
+      setB({ ...b, link: `lista:${l.id}` });
+    }
+    setNewName('');
+    setCreating(false);
+  }
 
   return (
     <Sheet
@@ -1258,29 +1296,45 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
           />
         </>
       )}
-      <Field label="Ligação">
-        <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
+      <div className="field">
+        <span className="field-label">Ligação</span>
+        <div className="chips wrap" role="radiogroup" aria-label="Ligação">
           {LINK_KINDS.map((k) => (
-            <option key={k.value} value={k.value}>
+            <button key={k.value} type="button" role="radio" aria-checked={kind === k.value} className={`chip-btn${kind === k.value ? ' on' : ''}`} onClick={() => setKind(k.value)}>
               {k.label}
-            </option>
+            </button>
           ))}
-        </select>
-      </Field>
+        </div>
+      </div>
       {sub && (
-        <Field label={kind === 'pratica' ? 'Qual prática' : kind === 'habito' ? 'Qual hábito' : 'Qual lista'}>
-          {sub.length ? (
-            <select className="input" value={val} onChange={(e) => setB({ ...b, link: `${kind}:${e.target.value}` })}>
-              {sub.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <p className="muted small">Nada para ligar ainda.</p>
+        <div className="field">
+          <span className="field-label">{kind === 'pratica' ? 'Qual prática' : kind === 'habito' ? 'Qual hábito' : 'Qual lista'}</span>
+          {sub.map((g) => (
+            <div key={g.group}>
+              {g.group && <span className="field-hint">{g.group}</span>}
+              <div className="chips wrap" role="radiogroup" aria-label={g.group || 'Opções'}>
+                {g.items.map((o) => (
+                  <button key={o.value} type="button" role="radio" aria-checked={val === o.value} className={`chip-btn${val === o.value ? ' on' : ''}`} onClick={() => setB({ ...b, link: `${kind}:${o.value}` })}>
+                    {o.label}
+                  </button>
+                ))}
+                {kind !== 'pratica' && g === sub[sub.length - 1] && !creating && (
+                  <button type="button" className="chip-btn chip-add" onClick={() => setCreating(true)}>
+                    + {kind === 'habito' ? 'Novo hábito' : 'Nova lista'}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          {creating && (
+            <div className="add-row">
+              <input className="input" value={newName} autoFocus maxLength={60} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && createLinked()} placeholder={kind === 'habito' ? 'Ex.: Alongar de manhã' : 'Ex.: Compras da semana'} aria-label={kind === 'habito' ? 'Nome do hábito' : 'Nome da lista'} />
+              <button type="button" className="btn primary" disabled={!newName.trim()} onClick={createLinked}>
+                Criar
+              </button>
+            </div>
           )}
-        </Field>
+        </div>
       )}
       {!b.link && <p className="muted small">Bloco livre conta como descanso: não existe falha em tempo livre.</p>}
       <div className="field">
