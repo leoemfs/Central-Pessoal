@@ -121,8 +121,14 @@ Saúde é um **módulo próprio**, não uma aba do Núcleo nem da Agenda:
 - Seguir as refeições do plano pode contar como missão, mas **"fugi" nunca tira pontos**.
 - Peso e medidas **não dão recompensa**, para não incentivar metas pouco saudáveis.
 
-## Barra da Saúde (06/12, v0.171.0)
+## Barra da Saúde (06/12, v0.171.0; trocada pelo M66 na v0.219.0)
 Dia (água e sono) · **Saúde** (abas Dieta · Remédios · Consultas · Medidas) · Hoje (registro do dia + semanas). O Histórico virou o fim do Hoje, porque os dois mostravam quase o mesmo (pedido do Leonardo).
+
+## Hoje · Saúde · Registros (M66 + M67, v0.219.0, 14/12)
+- **Barra:** Hoje (`#/saudehoje`: água, sono, remédios, dieta, próximas consultas e meta de água) · **Saúde** · **Registros** (`#/saudereg`). `#/saudedia` abre o Hoje; `#/saudehist` abre Registros.
+- **Registros:** uma semana por vez com `WeekNav` (setas, deslizar, "Escolher semana"). Análise: água (dias na meta e média × meta), sono (média × recomendado de 7 a 9 h, `SLEEP_MIN`/`SLEEP_MAX`; noites abaixo de 7h), remédios, dieta e diferença para a semana passada. Dia a dia em linhas (sono, água, remédio, dieta), do mais novo ao mais antigo; abaixo da meta em laranja. Tocar no dia abre a janela do dia: água, noite e cochilos (corrigir ou anotar). Regras: `healthWeek`, `weekDays`, `diffOf` em `src/saude.ts`. Meta de sono própria fica para o M64.
+- **Cochilo (M67):** no cartão do sono, ao lado de **Cochilo** (começa agora), **Registrar cochilo** abre a janela com Começou e Acordou.
+- Prévia: https://claude.ai/artifact/1eHFWcde8t6U7FV9uJBG3i
 
 ## Saúde rápida (M60, v0.194.0, 08/12)
 - **Noite em aberto** (`health.sleepOpen`): "Vou dormir" grava dia e hora de deitar; "Acordei" fecha a noite no dia em que acordou. Noite aberta há mais de um dia é ignorada. Regras em `src/saude.ts` (`sleepMode`, `goToBed`, `wakeUp`, `fixBed`, `setSleepFeel`).
