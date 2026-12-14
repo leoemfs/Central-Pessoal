@@ -457,3 +457,18 @@ test('cartão do Início: compromisso de fora acontecendo ou em menos de 30 min;
   assert.deepEqual(at('19:30'), []); // acabou
 });
 
+
+import { activeHabits } from './rotinas.ts';
+test('escolher hábito na rotina: pausados e arquivados ficam de fora', () => {
+  const d = normalize({
+    habits: [
+      habit('nfp', { kind: 'construir' }),
+      habit('treino', { kind: 'construir', pauses: [{ from: '2026-12-01', to: null }] }),
+      habit('velho', { archivedAt: '2026-11-01' }),
+      habit('fio', { time: '22:30' }),
+      habit('voltou', { pauses: [{ from: '2026-11-01', to: '2026-11-10' }] }),
+    ],
+  });
+  assert.deepEqual(activeHabits(d.habits, MON).map((h) => h.id), ['nfp', 'fio', 'voltou']);
+  assert.deepEqual(activeHabits(d.habits, MON, true).map((h) => h.id), ['nfp', 'voltou']);
+});
