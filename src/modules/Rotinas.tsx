@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { go, useSubAction } from '../router';
 import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
-import { Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet } from '../ui';
+import { Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HABIT_COLORS, HabitCheck, qtyText } from './Habitos';
@@ -1187,10 +1187,10 @@ type When = 'hora' | BlockFlex;
 
 /** Listas agrupadas pela categoria (na ordem das categorias; sem categoria por último). */
 function listGroups(data: AppData) {
-  const groups = data.listCategories.map((c) => ({ group: c.name, items: data.lists.filter((l) => l.categoryId === c.id).map((l) => ({ value: l.id, label: l.name })) }));
+  const groups = data.listCategories.map((c) => ({ group: c.name, icon: c.icon, items: data.lists.filter((l) => l.categoryId === c.id).map((l) => ({ value: l.id, label: l.name })) }));
   const loose = data.lists.filter((l) => !data.listCategories.some((c) => c.id === l.categoryId)).map((l) => ({ value: l.id, label: l.name }));
-  const out = [...groups.filter((g) => g.items.length), ...(loose.length ? [{ group: 'Outras', items: loose }] : [])];
-  return out.length ? out : [{ group: '', items: [] }];
+  const out = [...groups.filter((g) => g.items.length), ...(loose.length ? [{ group: 'Outras', icon: '', items: loose }] : [])];
+  return out.length ? out : [{ group: '', icon: '', items: [] }];
 }
 
 function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock; onClose: () => void; onSave: (b: RoutineBlock) => void; onDelete: () => void }) {
@@ -1217,7 +1217,7 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
     onClose();
   }
   /** Opções em grupos: listas pela categoria; práticas e hábitos num grupo só. */
-  const sub: { group: string; items: { value: string; label: string }[] }[] | null =
+  const sub: { group: string; icon?: string; items: { value: string; label: string }[] }[] | null =
     kind === 'pratica'
       ? [{ group: '', items: practices.map((o) => ({ value: o.value, label: o.label })) }]
       : kind === 'habito'
@@ -1311,7 +1311,11 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
           <span className="field-label">{kind === 'pratica' ? 'Qual prática' : kind === 'habito' ? 'Qual hábito' : 'Qual lista'}</span>
           {sub.map((g) => (
             <div key={g.group}>
-              {g.group && <span className="field-hint">{g.group}</span>}
+              {g.group && (
+                <span className="field-hint">
+                  {g.icon && <Icon name={g.icon as IconName} size={14} />} {g.group}
+                </span>
+              )}
               <div className="chips wrap" role="radiogroup" aria-label={g.group || 'Opções'}>
                 {g.items.map((o) => (
                   <button key={o.value} type="button" role="radio" aria-checked={val === o.value} className={`chip-btn${val === o.value ? ' on' : ''}`} onClick={() => setB({ ...b, link: `${kind}:${o.value}` })}>
