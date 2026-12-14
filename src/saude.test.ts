@@ -4,7 +4,7 @@ import { normalize } from './data.ts';
 import { attributes } from './jornada/rules.ts';
 import {
   addNap, addWater, dismissLink, endNap, fairStep, fillWater, goToBed, napMinutes, nightsAverage, removeNap, setSleepFeel, sleepMode, startNap, wakeUp, emptyHealth, fmtDuration, healthWeeks, linkWaterHabit, normalizeHealth, saveSleep, setWater, shouldAskLink,
-  sleepDefaults, sleepMinutes, unlinkWaterHabit, waterCandidate, waterGoalDays, waterHabit, waterMet, waterOn, waterSetup, weekStart,
+  sleepDefaults, sleepMinutes, healthWeek, weekDays, diffOf, SLEEP_MIN, unlinkWaterHabit, waterCandidate, waterGoalDays, waterHabit, waterMet, waterOn, waterSetup, weekStart,
 } from './saude.ts';
 import type { AppData, Habit } from './types.ts';
 
@@ -170,4 +170,27 @@ test('M60: água com toque de 250 mesmo se o hábito somava a meta inteira; toca
   assert.equal(waterOn(d, TODAY), 500);
   d = fillWater(TODAY)(d);
   assert.equal(waterOn(d, TODAY), 2000);
+});
+
+test('M66: semana com noites abaixo de 7h e dia a dia do mais novo ao mais antigo', () => {
+  let d = normalize({});
+  const mon = '2026-11-09';
+  d = saveSleep('2026-11-10', { bed: '23:00', wake: '07:00', feel: null })(d); // 8h
+  d = saveSleep('2026-11-11', { bed: '01:00', wake: '06:30', feel: null })(d); // 5h30
+  d = setWater('2026-11-10', 2000)(d);
+  d = addNap('2026-11-11', { start: '14:00', end: '14:30' })(d);
+  const w = healthWeek(d, mon, '2026-11-12');
+  assert.equal(w.nights, 2);
+  assert.equal(w.short, 1);
+  assert.equal(w.waterMet, 1);
+  const rows = weekDays(d, mon, '2026-11-12');
+  assert.deepEqual(rows.map((r) => r.day), ['2026-11-12', '2026-11-11', '2026-11-10', '2026-11-09']);
+  assert.equal(rows[1].sleep! < SLEEP_MIN, true);
+  assert.equal(rows[1].nap, 30);
+  assert.equal(rows[2].waterMet, true);
+  // Semana futura: nada conta.
+  assert.equal(healthWeek(d, '2026-11-16', '2026-11-12').nights, 0);
+  assert.deepEqual(weekDays(d, '2026-11-16', '2026-11-12'), []);
+  assert.equal(diffOf(480, 420), 60);
+  assert.equal(diffOf(null, 420), null);
 });

@@ -92,7 +92,7 @@ const SECTION_MODULE: Record<string, string> = {
   estudos: 'estudos', ciclos: 'estudos', roadmaps: 'estudos',
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
-  saude: 'saude', saudedia: 'saude', saudehoje: 'saude', saudehist: 'saude',
+  saude: 'saude', saudedia: 'saude', saudehoje: 'saude', saudereg: 'saude', saudehist: 'saude',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'voce', personagem: 'voce', historia: 'voce', jornada: 'jornada',
 };
 export function moduleOf(path: string): string | null {
