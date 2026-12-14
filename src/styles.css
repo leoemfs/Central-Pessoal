@@ -17624,6 +17624,12 @@ body:not(.no-glass) .mj-wins {
 .meta-facts li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, transparent); border-left: 3px solid var(--accent); }
 .meta-facts li.warn { border-left-color: var(--orange); }
 .meta-facts b { margin-right: 4px; }
+.meta-facts li.ok { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.meta-close .meta-facts li:not(.ok):not(.warn) { border-left-color: var(--muted); }
+.meta-retro-h { font-size: 15px; margin: 18px 0 2px; }
+.meta-next { text-align: left; }
+.meta-next .meta-title { margin: 6px 0 4px; }
+.meta-close .meta-next { margin-top: 18px; }
 .meta-pend .btn-row { margin-top: 6px; }
 .meta-steps .btn-row { margin-top: 6px; justify-content: flex-start; }
 .meta-diag h2 { font-size: 18px; margin: 0 0 4px; }

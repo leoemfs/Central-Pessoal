@@ -15,6 +15,7 @@ import { noticeKindOn } from './widgets.ts';
 import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
+import { closingNotice } from './metaEncerramento.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
@@ -234,6 +235,21 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       title: t.title,
       meta: t.meta,
       ref: 'marco',
+      done: 'Abrir',
+      edit: { to: 'eventos', label: 'Metamorfose' },
+    });
+  }
+
+  // N13 pacote 7: encerramento anual (1º/12 a 31/01; some ao encerrar a edição).
+  const closing = closingNotice(d, today);
+  if (closing) {
+    out.push({
+      key: `metamorfose:${closing.year}:encerramento`,
+      group: 'hoje',
+      kind: 'metamorfose',
+      title: `Metamorfose ${closing.year}: encerramento`,
+      meta: 'Veja a retrospectiva do ano e feche a edição',
+      ref: 'encerramento',
       done: 'Abrir',
       edit: { to: 'eventos', label: 'Metamorfose' },
     });

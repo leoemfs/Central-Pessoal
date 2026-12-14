@@ -16,6 +16,8 @@ import { interviewDone, progress, resumeAt } from '../metaEntrevista';
 import { Diagnosis, MetaInterview } from './MetaEntrevista';
 import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
+import { MetaClosingCard, MetaClosingScreen } from './MetaEncerramento';
+import type { Metamorfose } from '../types';
 import cena from '../assets/metamorfose-convite.png';
 
 const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
@@ -58,6 +60,7 @@ export function Eventos() {
   const [iv, setIv] = useState<number | null>(null);
   const [prop, setProp] = useState(false);
   const [sign, setSign] = useState(false);
+  const [closing, setClosing] = useState<Metamorfose | null>(null);
   const withBar = eventBarOn(data);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
 
@@ -73,6 +76,8 @@ export function Eventos() {
       {!data.settings.specialEvents && (
         <p className="muted small">Eventos especiais estão desligados (Configurações › Ajustes dos módulos). O histórico continua aqui para consulta.</p>
       )}
+
+      <MetaClosingCard onOpen={setClosing} />
 
       {cur ? (
         <section className="card raised meta-invite">
@@ -114,7 +119,7 @@ export function Eventos() {
                 </div>
               )}
             </li>
-            <li>Revisões: semanal, 3, 6 e 12 meses</li>
+            <li className={cur.closing ? 'on' : undefined}>Revisões: semanal, 3, 6 e 12 meses (encerramento em 1º/12)</li>
           </ol>
         </section>
       ) : inv ? (
@@ -138,6 +143,7 @@ export function Eventos() {
           <button type="button" className="btn small" onClick={() => setIv(0)}>Rever a entrevista</button>
         </section>
       )}
+      {closing && <MetaClosingScreen ed={closing} onClose={() => setClosing(null)} />}
       {cur && sign && <MetaCommitmentScreen ed={cur} onClose={() => setSign(false)} />}
       {cur && prop && <MetaProposalScreen ed={cur} onClose={() => setProp(false)} />}
       {cur && iv !== null && <MetaInterview ed={cur} start={iv} onClose={() => setIv(null)} />}
@@ -145,7 +151,7 @@ export function Eventos() {
       {!withBar && (
         <>
           <h3 className="set-block">Histórico</h3>
-          <MetaHistoryList skip={cur?.id} />
+          <MetaHistoryList skip={cur?.id} onOpen={setClosing} />
         </>
       )}
     </>
