@@ -9,7 +9,7 @@ import { go } from '../router';
 import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Medicine } from '../types';
 import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
@@ -20,14 +20,15 @@ import {
   activePlan, allRecipes, dayLine, MARKS, marketLists, recipesOf, sendShopping, shoppingLines, toggleRecipe, weekRecipes, markMeal, mealsOf, newMeal, newPlan, pickOption, removePlan, savePlan, setDayVariant, setExtra, setSplit, toggleVariantDay, choosePlan,
 } from '../dieta';
 import {
-  addWater, dismissLink, FEELS, fmtDuration, healthWeeks, lastDays, linkWaterHabit, removeSleep, saveSleep, setWater, setWaterGoal, shouldAskLink,
+  addWater, dismissLink, FEELS, fmtDuration, healthWeek, weekDays, weekStart, diffOf, SLEEP_MIN, SLEEP_MAX, linkWaterHabit, removeSleep, saveSleep, setWater, setWaterGoal, shouldAskLink,
   sleepDefaults, sleepMinutes, unlinkWaterHabit, waterCandidate, waterHabit, waterOn, waterSetup,
-  addNap, cancelNight, endNap, fillWater, fmtNap, fixBed, goToBed, napLength, napMinutes, nightsAverage, openNight, removeNap, setSleepFeel, sleepMode, startNap, wakeUp,
+  addNap, cancelNight, endNap, fillWater, fmtNap, fixBed, goToBed, napLength, napMinutes, openNight, removeNap, setSleepFeel, sleepMode, startNap, wakeUp,
 } from '../saude';
 
 /**
  * Saúde (N1.1): Água e Sono. Endereços:
- * #/saudedia (Dia: água e sono) · #/saude (casa: abas Dieta · Remédios · Consultas · Medidas) · #/saudehoje (Hoje: o dia e, no fim, as semanas); #/saudehist (antigo) abre o Hoje nas semanas
+ * #/saudehoje (Hoje: água, sono, remédios, dieta e consultas) · #/saude (casa: abas Dieta · Remédios · Consultas · Medidas) · #/saudereg (Registros: uma semana por vez, M66).
+ * Endereços antigos: #/saudedia abre o Hoje; #/saudehist abre Registros.
  * #/<tela>/menu (botão +: sono ou plano de dieta) · #/<tela>/sono.
  * Dieta (N1.2): plano em uso na aba Dieta; refeições do dia no Hoje (segui · em parte · fugi).
  * Água com hábito ligado: o número mora no hábito do Núcleo (o mesmo anel).
@@ -171,10 +172,15 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
   const nap = data.health.napOpen;
   const naps = napMinutes(data, today);
   const [fix, setFix] = useState(false);
+  const [napSheet, setNapSheet] = useState(false);
+  // M67: "Cochilo" começa agora; "Registrar cochilo" anota começo e fim depois, numa vez só.
   const napBtn = !nap && (
-    <button type="button" className="btn soft" onClick={() => { update(startNap(today, nowTime())); notify('Cochilo começou', 'Ao acordar, toque em "Acordei do cochilo".'); }}>
-      Cochilo
-    </button>
+    <>
+      <button type="button" className="btn soft" onClick={() => { update(startNap(today, nowTime())); notify('Cochilo começou', 'Ao acordar, toque em "Acordei do cochilo".'); }}>
+        Cochilo
+      </button>
+      <button type="button" className="btn soft" onClick={() => setNapSheet(true)}>Registrar cochilo</button>
+    </>
   );
   return (
     <div className="sleep-quick">
@@ -224,7 +230,7 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
               <Chips<SleepFeel> label="Como acordou" value={null} onChange={(feel) => update(setSleepFeel(today, feel))} options={FEELS.map((f) => ({ value: f.id, label: f.label }))} />
             </div>
           )}
-          {napBtn}
+          {napBtn && <div className="btn-row">{napBtn}</div>}
         </>
       )}
       {nap && (
@@ -235,6 +241,7 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
         </div>
       )}
       {naps > 0 && <span className="muted small">+ cochilo {fmtNap(naps)} hoje</span>}
+      {napSheet && <NapSheet day={today} onClose={() => setNapSheet(false)} />}
     </div>
   );
 }
@@ -257,7 +264,7 @@ export function HealthHomeCard() {
     <section className="card" aria-label="Saúde">
       <div className="card-head">
         <h2><Icon name="heartPulse" size={18} /> Saúde</h2>
-        <a className="link" href="#/saudedia">Abrir</a>
+        <a className="link" href="#/saudehoje">Abrir</a>
       </div>
       <span className="field-label">Água</span>
       <WaterBar day={todayISO()} />
@@ -342,46 +349,30 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
   );
 }
 
-/** Hoje: o que registrar no dia. */
+/** M66: Hoje (Dia e Hoje juntos): água com a meta, sono, remédios, dieta e próximas consultas. */
 export function SaudeHoje({ route }: ViewProps) {
   const today = todayISO();
   const { open, sheet, newPlan: createPlan, newMed: createMed, editAppt } = useSaudeActions(route, 'saudehoje');
-  // Endereço antigo do Histórico (#/saudehist) chega aqui como #/saudehoje/semanas: rola até as semanas.
-  useEffect(() => {
-    if (route.sub !== 'semanas') return;
-    window.setTimeout(() => document.getElementById('saude-semanas')?.scrollIntoView({ block: 'start' }), 50);
-    cleanAddress('saudehoje');
-  }, [route.n, route.sub]);
   return (
     <>
-      <PageHeader title="Hoje" subtitle={relativeDay(today) === 'Hoje' ? formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} />
+      <PageHeader title="Hoje" subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })} />
       <LinkAsk />
       <WaterCard day={today} />
       <SleepCard onOpen={open} />
       <MedsToday day={today} onCreate={createMed} />
       <DietToday day={today} onCreate={createPlan} />
       <NextAppts onOpen={editAppt} />
-      <HealthWeeks />
-      {sheet}
-    </>
-  );
-}
-
-/** Dia (atalho da esquerda): água e sono, com metas, hábito ligado e últimos dias. */
-export function SaudeDia({ route }: ViewProps) {
-  const { open, sheet } = useSaudeActions(route, 'saudedia');
-  return (
-    <>
-      <PageHeader title="Dia" />
-      <LinkAsk />
-      <WaterCard day={todayISO()} />
-      <SleepCard onOpen={open} />
-      <LastWeek onOpen={open} />
       <WaterGoal />
       <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
       {sheet}
     </>
   );
+}
+
+/** Endereço antigo do Dia (#/saudedia): abre o Hoje. */
+export function SaudeDia({ route }: ViewProps) {
+  useEffect(() => goReplace(route.sub ? `saudehoje/${route.sub}` : 'saudehoje'), [route.sub]);
+  return null;
 }
 
 type Tab = 'dieta' | 'remedios' | 'consultas' | 'medidas';
@@ -477,139 +468,156 @@ function WaterGoal() {
   );
 }
 
-/** M60: últimos 7 dias em um cartão só, com abas Sono · Água. */
-function LastWeek({ onOpen }: { onOpen: (d: string) => void }) {
-  const { data } = useStore();
-  const today = todayISO();
-  const [tab, setTab] = useState<'sono' | 'agua'>('sono');
-  const days = lastDays(today);
-  const { goal, unit } = waterSetup(data);
-  const avg = nightsAverage(data, days);
+/** "+30 min" / "−1h 10" (diferença para a semana passada). */
+const signed = (n: number, fmt: (x: number) => string) => `${n > 0 ? '+' : '−'}${fmt(Math.abs(n))}`;
+
+/** Uma linha da análise da semana. */
+function StatRow({ icon, title, value, note, low }: { icon: IconName; title: string; value: string; note?: string | null; low?: boolean }) {
   return (
-    <section className="card" aria-label="Últimos 7 dias">
-      <div className="card-head"><h2>Últimos 7 dias</h2></div>
-      <Segmented<'sono' | 'agua'> label="Últimos 7 dias" value={tab} onChange={setTab} options={[{ value: 'sono', label: 'Sono' }, { value: 'agua', label: 'Água' }]} />
-      {tab === 'sono' ? (
-        <>
-          <div className="toggle-row"><span className="muted small">média das noites</span><strong className="tabular">{avg !== null ? fmtDuration(avg) : '—'}</strong></div>
-          <ul className="list">
-            {days.map((day) => {
-              const s = data.health.sleep[day];
-              const nap = napMinutes(data, day);
-              return (
-                <li key={day}>
-                  <button type="button" className="row" onClick={() => onOpen(day)}>
-                    <span className="row-body">
-                      <span className="row-title">{relativeDay(day)}</span>
-                      <span className="row-meta tabular">{s ? `${s.bed} → ${s.wake}${s.feel ? ` · ${FEEL_LABEL[s.feel]}` : ''}` : 'Sem registro'}</span>
-                      {nap > 0 && <span className="row-meta nap-line">+ cochilo {fmtNap(nap)}</span>}
-                    </span>
-                    <span className="small tabular">{s ? fmtDuration(sleepMinutes(s)) : <Icon name="plus" size={16} />}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <span className="muted small">Pelo dia em que acordou. Cochilos ficam no dia e não entram na média.</span>
-        </>
-      ) : (
-        <ul className="list">
-          {days.map((day) => {
-            const v = waterOn(data, day);
-            return (
-              <li key={day} className="row">
-                <span className="row-body">
-                  <span className="row-title">{relativeDay(day)}</span>
-                  <Progress pct={(v / goal) * 100} />
-                </span>
-                <span className="small tabular">{v ? `${fmtQty(v)} ${unit}` : '—'}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+    <li className="row">
+      <span className="tile-icon small"><Icon name={icon} size={18} /></span>
+      <span className="row-body">
+        <span className="row-title">{title}</span>
+        <span className={`row-meta tabular${low ? ' hreg-low' : ''}`}>{value}</span>
+        {note && <span className="muted small">{note}</span>}
+      </span>
+    </li>
   );
 }
 
-/** Histórico: as últimas semanas de água e sono. */
-/** Semanas de água, sono, dieta e remédios (no fim do Hoje; antes era a tela Histórico). */
-function HealthWeeks() {
+/** M66: Registros: uma semana por vez (setas, deslizar e "Escolher semana"), análise no topo e o dia a dia embaixo. */
+export function SaudeRegistros({ route }: ViewProps) {
   const { data } = useStore();
   const today = todayISO();
-  const weeks = healthWeeks(data, today, 6);
-  const { unit } = waterSetup(data);
-  const any = weeks.some((w) => w.waterDays || w.nights || w.diet.segui + w.diet.parte + w.diet.fugi || w.meds.taken);
+  const [monday, setMonday] = useState(() => weekStart(today));
+  const [day, setDay] = useState<string | null>(null);
+  const { sheet } = useSaudeActions(route, 'saudereg');
+  const w = healthWeek(data, monday, today);
+  const prev = healthWeek(data, addDaysISO(monday, -7), today);
+  const rows = weekDays(data, monday, today);
+  const { goal, unit } = waterSetup(data);
+  const ml = (x: number) => `${fmtQty(Math.round(x))} ${unit}`;
+  const dWater = diffOf(w.waterAvg, prev.waterAvg);
+  const dSleep = diffOf(w.sleepAvg, prev.sleepAvg);
+  const vsPrev = (d: number | null, fmt: (x: number) => string) => (d === null ? null : d === 0 ? 'igual à semana passada' : `${signed(d, fmt)} que a semana passada`);
+  const any = rows.some((r) => r.sleep !== null || r.water > 0 || r.nap > 0 || r.meds.taken || r.diet.segui);
   return (
     <>
-      <h2 className="section-title" id="saude-semanas">Semanas</h2>
-      {any ? (
-        weeks.map((w, i) => (
-          <section key={w.start} className="card" aria-label={`Semana de ${formatDate(w.start)}`}>
-            <div className="card-head">
-              <h2>{i === 0 ? 'Esta semana' : i === 1 ? 'Semana passada' : `${formatDate(w.start)} a ${formatDate(w.end)}`}</h2>
-            </div>
+      <PageHeader title="Registros" actions={<WeekNav monday={monday} onChange={setMonday} />} />
+      {rows.length === 0 ? (
+        <section className="card"><Empty>Esta semana ainda não começou.</Empty></section>
+      ) : (
+        <>
+          <section className="card" aria-label="Análise da semana">
+            <div className="card-head"><h2>Análise da semana</h2></div>
             <ul className="list">
-              <li className="row">
-                <span className="tile-icon small"><Icon name="drop" size={18} /></span>
-                <span className="row-body">
-                  <span className="row-title">Água</span>
-                  <span className="row-meta tabular">{w.waterAvg === null ? 'Sem registro' : `média de ${fmtQty(w.waterAvg)} ${unit} · meta em ${w.waterMet} de ${w.waterDays} dias`}</span>
-                </span>
-              </li>
-              <li className="row">
-                <span className="tile-icon small"><Icon name="moon" size={18} /></span>
-                <span className="row-body">
-                  <span className="row-title">Sono</span>
-                  <span className="row-meta tabular">
-                    {w.sleepAvg === null
-                      ? 'Sem registro'
-                      : `média de ${fmtDuration(w.sleepAvg)} · ${w.nights} ${w.nights === 1 ? 'noite' : 'noites'}`}
-                  </span>
-                  {w.nights > 0 && (
-                    <span className="muted small">
-                      {FEELS.filter((f) => w.feels[f.id]).map((f) => `${f.label.toLowerCase()}: ${w.feels[f.id]}`).join(' · ') || 'sem dizer como acordou'}
-                    </span>
-                  )}
-                </span>
-              </li>
+              <StatRow
+                icon="drop"
+                title="Água"
+                value={w.waterAvg === null ? 'Sem registro' : `meta em ${w.waterMet} de ${rows.length} dias · média de ${ml(w.waterAvg)} (meta ${ml(goal)})`}
+                low={w.waterAvg !== null && w.waterAvg < goal}
+                note={vsPrev(dWater, ml)}
+              />
+              <StatRow
+                icon="moon"
+                title="Sono"
+                value={w.sleepAvg === null ? 'Sem registro' : `média de ${fmtDuration(w.sleepAvg)} · recomendado de ${SLEEP_MIN / 60} a ${SLEEP_MAX / 60} h`}
+                low={w.sleepAvg !== null && w.sleepAvg < SLEEP_MIN}
+                note={
+                  w.nights
+                    ? [`${w.short} de ${w.nights} ${w.nights === 1 ? 'noite' : 'noites'} abaixo de 7h`, vsPrev(dSleep, fmtDuration)].filter(Boolean).join(' · ')
+                    : null
+                }
+              />
               {w.meds.planned > 0 && (
-                <li className="row">
-                  <span className="tile-icon small"><Icon name="pill" size={18} /></span>
-                  <span className="row-body">
-                    <span className="row-title">Remédios</span>
-                    <span className="row-meta tabular">{w.meds.taken} de {w.meds.planned} doses · {w.meds.fullDays} {w.meds.fullDays === 1 ? 'dia completo' : 'dias completos'}</span>
-                  </span>
-                </li>
+                <StatRow icon="pill" title="Remédios" value={`${w.meds.taken} de ${w.meds.planned} doses · ${w.meds.fullDays} ${w.meds.fullDays === 1 ? 'dia completo' : 'dias completos'}`} low={w.meds.taken < w.meds.planned} />
               )}
               {w.diet.planned > 0 && (
-                <li className="row">
-                  <span className="tile-icon small"><Icon name="list" size={18} /></span>
-                  <span className="row-body">
-                    <span className="row-title">Dieta</span>
-                    <span className="row-meta tabular">
-                      {w.diet.segui + w.diet.parte + w.diet.fugi
-                        ? `segui ${w.diet.segui} · em parte ${w.diet.parte} · fugi ${w.diet.fugi} (de ${w.diet.planned} refeições)`
-                        : 'Sem marcações'}
-                    </span>
-                  </span>
-                </li>
+                <StatRow
+                  icon="list"
+                  title="Dieta"
+                  value={w.diet.segui + w.diet.parte + w.diet.fugi ? `segui ${w.diet.segui} · em parte ${w.diet.parte} · fugi ${w.diet.fugi} (de ${w.diet.planned})` : 'Sem marcações'}
+                />
               )}
             </ul>
+            <span className="muted small">O app só registra. Cochilos ficam no dia e não entram na média do sono.</span>
           </section>
-        ))
-      ) : (
-        <section className="card">
-          <Empty>Aqui aparecem as suas semanas de água, sono, dieta e remédios. Registre em Hoje ou no botão +.</Empty>
-        </section>
+          <h2 className="section-title">Dia a dia</h2>
+          <section className="card" aria-label="Dia a dia">
+            <div className="hreg-head muted small" aria-hidden="true"><span /><span>Sono</span><span>Água</span><span>Remédio</span><span>Dieta</span></div>
+            <ul className="list">
+              {rows.map((r) => (
+                <li key={r.day}>
+                  <button type="button" className="row hreg-day" onClick={() => setDay(r.day)} aria-label={`${relativeDay(r.day)}: corrigir ou anotar`}>
+                    <span className="hreg-date">
+                      <strong>{r.day === today ? 'Hoje' : formatDate(r.day, { weekday: 'short' })}</strong>
+                      <span className="muted small tabular">{formatDate(r.day, { day: 'numeric' })}</span>
+                    </span>
+                    <span className={`tabular${r.sleep !== null && r.sleep < SLEEP_MIN ? ' hreg-low' : ''}`}>
+                      {r.sleep !== null ? fmtDuration(r.sleep) : '—'}
+                      {r.nap > 0 && <small className="nap-line">+{fmtNap(r.nap)}</small>}
+                    </span>
+                    <span className={`tabular${r.water > 0 && !r.waterMet ? ' hreg-low' : ''}`}>{r.water ? fmtQty(r.water) : '—'}</span>
+                    <span className={`tabular${r.meds.planned && r.meds.taken < r.meds.planned ? ' hreg-low' : ''}`}>{r.meds.planned ? `${r.meds.taken}/${r.meds.planned}` : '—'}</span>
+                    <span className={`tabular${r.diet.planned && r.diet.segui < r.diet.planned ? ' hreg-low' : ''}`}>{r.diet.planned ? `${r.diet.segui}/${r.diet.planned}` : '—'}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <span className="muted small">{any ? 'Abaixo da meta em laranja. Toque num dia para corrigir ou anotar (cochilo também).' : 'Nada anotado nesta semana. Toque num dia para anotar.'}</span>
+          </section>
+        </>
       )}
+      {day && <DaySheet day={day} onClose={() => setDay(null)} />}
+      {sheet}
     </>
   );
 }
 
-/** Endereço antigo do Histórico: abre o Hoje já nas semanas. */
+/** M66 + M67: corrigir ou anotar um dia (água, noite e cochilos). */
+function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
+  const { data, update } = useStore();
+  const [sleep, setSleep] = useState(false);
+  const [nap, setNap] = useState(false);
+  const s = data.health.sleep[day];
+  const naps = data.health.naps[day] ?? [];
+  const title = relativeDay(day) === formatDate(day) ? formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' }) : relativeDay(day);
+  return (
+    <>
+      <Sheet title={title} onClose={onClose}>
+        <span className="field-label">Água</span>
+        <WaterBar day={day} />
+        <span className="field-label">Sono</span>
+        <ul className="list">
+          <li>
+            <button type="button" className="row" onClick={() => setSleep(true)}>
+              <span className="tile-icon small"><Icon name="moon" size={18} /></span>
+              <span className="row-body">
+                <span className="row-title">{s ? `Noite de ${fmtDuration(sleepMinutes(s))}` : 'Anotar a noite'}</span>
+                <span className="row-meta tabular">{s ? `${s.bed} → ${s.wake}${s.feel ? ` · ${FEEL_LABEL[s.feel]}` : ''}` : 'Pelo dia em que acordou'}</span>
+              </span>
+              <Icon name={s ? 'edit' : 'plus'} size={16} />
+            </button>
+          </li>
+          {naps.map((n, i) => (
+            <li key={`${n.start}-${i}`} className="row">
+              <span className="tile-icon small"><Icon name="sun" size={18} /></span>
+              <span className="row-body tabular">Cochilo {n.start} → {n.end} · {fmtNap(napLength(n))}</span>
+              <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => update(removeNap(day, i))}><Icon name="trash" size={16} /></button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn soft block" onClick={() => setNap(true)}><Icon name="plus" size={16} /> Registrar cochilo</button>
+      </Sheet>
+      {sleep && <SleepSheet day={day} onClose={() => setSleep(false)} />}
+      {nap && <NapSheet day={day} onClose={() => setNap(false)} />}
+    </>
+  );
+}
+
+/** Endereço antigo do Histórico (#/saudehist): abre Registros. */
 export function SaudeHistorico() {
-  useEffect(() => goReplace('saudehoje/semanas'), []);
+  useEffect(() => goReplace('saudereg'), []);
   return null;
 }
 

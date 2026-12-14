@@ -17891,3 +17891,33 @@ body:not(.no-glass) .mj-wins {
 .free-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
 .free-list li { display: flex; align-items: center; gap: 10px; }
 .free-list .icon { color: var(--accent-text); flex: none; }
+
+/* ---------- M66: Saúde › Registros (dia a dia em linhas) ---------- */
+.hreg-low {
+  color: var(--orange-text);
+}
+.hreg-head,
+.hreg-day {
+  display: grid;
+  grid-template-columns: 3.2rem repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+.hreg-head {
+  padding: 0 12px 4px;
+}
+.hreg-day > span:not(.hreg-date) {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+.hreg-day small {
+  font-size: 0.72rem;
+}
+.hreg-date {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  text-transform: capitalize;
+}

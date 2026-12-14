@@ -324,7 +324,11 @@ export function nightsAverage(d: Pick<AppData, 'health'>, days: string[]): numbe
   return mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null;
 }
 
-// ---------- Semanas (Histórico) ----------
+// ---------- Semanas (Registros, M66) ----------
+
+/** Recomendado para adultos: de 7 a 9 horas por noite (em minutos). Meta própria fica para o M64. */
+export const SLEEP_MIN = 7 * 60;
+export const SLEEP_MAX = 9 * 60;
 
 export interface HealthWeek {
   /** Segunda-feira da semana. */
@@ -337,6 +341,8 @@ export interface HealthWeek {
   /** Média de sono nas noites registradas. */
   sleepAvg: number | null;
   nights: number;
+  /** M66: noites abaixo de 7 horas. */
+  short: number;
   feels: Record<SleepFeel, number>;
   /** Dieta da semana (até hoje). */
   diet: DietCount;
@@ -350,35 +356,74 @@ export function weekStart(day: string): string {
   return addDays(day, dow === 0 ? -6 : 1 - dow);
 }
 
-export function healthWeeks(d: Pick<AppData, 'health' | 'habits'>, today: string, count = 4): HealthWeek[] {
-  const out: HealthWeek[] = [];
+/** Uma semana (de segunda a domingo; conta só até hoje). */
+export function healthWeek(d: Pick<AppData, 'health' | 'habits'>, monday: string, today: string): HealthWeek {
   const goal = waterSetup(d).goal;
-  for (let i = 0; i < count; i++) {
-    const start = addDays(weekStart(today), -7 * i);
-    const end = addDays(start, 6);
-    let wSum = 0, wDays = 0, wMet = 0, sSum = 0, nights = 0;
-    const feels: Record<SleepFeel, number> = { bem: 0, medio: 0, cansado: 0 };
-    for (let k = 0; k < 7; k++) {
-      const day = addDays(start, k);
-      if (day > today) break;
-      const w = waterOn(d, day);
-      if (w > 0) {
-        wSum += w;
-        wDays++;
-        if (w >= goal) wMet++;
-      }
-      const s = d.health.sleep[day];
-      if (s) {
-        sSum += sleepMinutes(s);
-        nights++;
-        if (s.feel) feels[s.feel]++;
-      }
+  const start = monday;
+  const end = addDays(start, 6);
+  let wSum = 0, wDays = 0, wMet = 0, sSum = 0, nights = 0, short = 0;
+  const feels: Record<SleepFeel, number> = { bem: 0, medio: 0, cansado: 0 };
+  for (let k = 0; k < 7; k++) {
+    const day = addDays(start, k);
+    if (day > today) break;
+    const w = waterOn(d, day);
+    if (w > 0) {
+      wSum += w;
+      wDays++;
+      if (w >= goal) wMet++;
     }
-    const last = end > today ? today : end;
-    out.push({ meds: medCount(d, start, last), diet: dietCount(d, start, last), start, end, waterAvg: wDays ? Math.round(wSum / wDays) : null, waterDays: wDays, waterMet: wMet, sleepAvg: nights ? Math.round(sSum / nights) : null, nights, feels });
+    const s = d.health.sleep[day];
+    if (s) {
+      const m = sleepMinutes(s);
+      sSum += m;
+      nights++;
+      if (m < SLEEP_MIN) short++;
+      if (s.feel) feels[s.feel]++;
+    }
+  }
+  const last = end > today ? today : end;
+  const future = start > today;
+  return {
+    meds: future ? { planned: 0, taken: 0, fullDays: 0 } : medCount(d, start, last),
+    diet: future ? { segui: 0, parte: 0, fugi: 0, planned: 0 } : dietCount(d, start, last),
+    start, end, waterAvg: wDays ? Math.round(wSum / wDays) : null, waterDays: wDays, waterMet: wMet, sleepAvg: nights ? Math.round(sSum / nights) : null, nights, short, feels,
+  };
+}
+
+export function healthWeeks(d: Pick<AppData, 'health' | 'habits'>, today: string, count = 4): HealthWeek[] {
+  return Array.from({ length: count }, (_, i) => healthWeek(d, addDays(weekStart(today), -7 * i), today));
+}
+
+/** M66: uma linha por dia da semana em Registros (do mais novo ao mais antigo; dias futuros fora). */
+export interface HealthDay {
+  day: string;
+  /** Minutos da noite (null = sem registro). */
+  sleep: number | null;
+  /** Minutos de cochilo no dia. */
+  nap: number;
+  water: number;
+  waterMet: boolean;
+  meds: { planned: number; taken: number };
+  diet: { segui: number; planned: number };
+}
+
+export function weekDays(d: Pick<AppData, 'health' | 'habits'>, monday: string, today: string): HealthDay[] {
+  const goal = waterSetup(d).goal;
+  const out: HealthDay[] = [];
+  for (let k = 6; k >= 0; k--) {
+    const day = addDays(monday, k);
+    if (day > today) continue;
+    const s = d.health.sleep[day];
+    const water = waterOn(d, day);
+    const m = medCount(d, day, day);
+    const di = dietCount(d, day, day);
+    out.push({ day, sleep: s ? sleepMinutes(s) : null, nap: napMinutes(d, day), water, waterMet: water >= goal, meds: { planned: m.planned, taken: m.taken }, diet: { segui: di.segui, planned: di.planned } });
   }
   return out;
 }
+
+/** Diferença de uma média para a da semana passada (null quando falta uma das duas). */
+export const diffOf = (now: number | null, before: number | null): number | null => (now === null || before === null ? null : now - before);
 
 /** Últimos `n` dias (do mais novo ao mais antigo), para as listas de Água e Sono. */
 export function lastDays(today: string, n = 7): string[] {
