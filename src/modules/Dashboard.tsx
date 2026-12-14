@@ -37,6 +37,7 @@ import { homeCardOn } from '../widgets';
 import { AgendaWidget, ModesSheet, ShortcutsWidget } from '../AvisosWidgets';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
+import { FreeDayCard } from './DiaLivre';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -149,6 +150,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
     { id: 'rotina', label: 'Rotina de agora', lock: 'top', node: (
       <RoutineHomeCard />
+    ) },
+    // Dia livre (modo "meter o loko"): o convite, ou a faixa de "Nada te cobra hoje".
+    { id: 'livre', label: 'Dia livre', node: (
+      <FreeDayCard />
     ) },
     // M60: água e sono em dois toques (ligável em Personalizar cartões).
     { id: 'saude', label: 'Saúde (água e sono)', node: (

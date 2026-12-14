@@ -18,6 +18,7 @@ import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 import { emptyCareer, normalizeCareer } from './carreira.ts';
 import { emptyHealth, normalizeHealth } from './saude.ts';
 import { defaultRotinas, normalizeRotinas } from './rotinas.ts';
+import { normalizeFreeDay } from './diaLivre.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
@@ -87,6 +88,7 @@ export function emptyData(): AppData {
     journey: defaultJourneyState(),
     health: emptyHealth(),
     rotinas: defaultRotinas([]),
+    freeDay: null,
     metamorfoses: [],
     bigGoals: [],
     workoutGoal: 3,
@@ -255,6 +257,7 @@ export function normalize(raw: unknown): AppData {
     journey: normalizeJourney(r.journey),
     health: normalizeHealth(r.health),
     rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [] },
+    freeDay: normalizeFreeDay(r.freeDay),
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
     bigGoals: normalizeBigGoals(r.bigGoals),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
