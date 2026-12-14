@@ -48,7 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
-- 13/12: **Modo "meter o loko": dia livre no app todo** (Leonardo: "dia livre, sem julgamentos, sem anotações, dia de não se importar com nada"). Um botão que, por um dia, desliga as cobranças de **todo o app**: avisos e notificações, hábitos, metas, missões da Jornada, lembretes de prática e alertas de orçamento; **não quebra sequência** e **não registra nada** sobre o dia (sem "pulei", sem resumo, sem aparecer na Revisão como falha). Hoje só as Rotinas têm "Dia livre" (`src/rotinas.ts`); a ideia é ampliar isso para o app inteiro. Tamanho estimado: **M**. Aguardando classificação.
+- 13/12: **Modo "meter o loko": dia livre no app todo** (Leonardo: "dia livre, sem julgamentos, sem anotações, dia de não se importar com nada"). Um botão que, por um dia, desliga as cobranças de **todo o app**: avisos e notificações, hábitos, metas, missões da Jornada, lembretes de prática e alertas de orçamento; **não quebra sequência** e **não registra nada** sobre o dia (sem "pulei", sem resumo, sem aparecer na Revisão como falha). Hoje só as Rotinas têm "Dia livre" (`src/rotinas.ts`); a ideia é ampliar isso para o app inteiro. Tamanho estimado: **M**. **Prévia simples feita (14/12)**, em "Prévias visuais"; aguardando aprovação.
 - 13/12: **Notificações push** (avisos com o app fechado), pelo **Cloudflare Workers** gratuito, só com textos neutros; reduz a dependência do Google Agenda (Leonardo). Anotado como **N15**.
 - 13/12: **Ano pelo "Escolher mês"** (Leonardo): sem a linha Mês · Ano nos Relatórios; vira regra do app. Feito na v0.214.1.
 - 13/12: **Menus no vidro** (Leonardo): ⋮, menu do + e demais painéis com texto deixam ver o fundo embaçado quando o Vidro fosco está ligado. Feito na v0.214.2.
@@ -646,6 +646,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| **Modo "meter o loko": dia livre no app todo** (simples, 14/12): cartão "Hoje eu chuto o balde" no Início, confirmação com o que pausa (avisos, hábitos, metas, rotina, Jornada, orçamento; sequências não quebram; nada registrado) e o Início no dia livre (faixa verde com Encerrar, cartões pausados, sino mudo) | https://claude.ai/artifact/Lsbo1Aq28RqFpfxWA1gaSy |
 | Barra de favoritos em vidro (simples, 13/12, **aprovada**; imagem só na conversa) | sem link |
 | M65 **Finanças › Visão anual** (simples, 13/12, **aprovada**): Relatórios com Mês · Ano, saldo do ano, 12 colunas de receitas e despesas, gastos por categoria e comparação com 2025 | https://claude.ai/artifact/NMzzH1j25UUen3JVvS1Sgz |
 | N14 **Toques do dia** (simples, 12/12, **aprovada**): sino em **grupos no estilo do Android** (Avisos e Toques do dia, cada um com contagem e ^ para recolher; avisos nunca recolhidos), janela "Tornar lembrete" (repetir, horários, Google Agenda) e Configurações › Notificações | https://claude.ai/artifact/H5jdTXTSnenkm8qoZxV8Fa |
