@@ -4,6 +4,7 @@
  * Finanças. As missões da semana seguem o ritmo escolhido (Diário) e a revisão semanal.
  * Sem punição: o que não foi feito só some no fim do dia ou da semana.
  */
+import { isFreeDay } from '../diaLivre.ts';
 import type { AppData, Habit, JournalRhythm } from '../types.ts';
 import { addDays, fromISO, toISO } from '../utils.ts';
 import { isArchived, isScheduled } from '../habits.ts';
@@ -78,6 +79,7 @@ function diaryCount(r: JournalRhythm, days: Set<string>, monday: string, to: str
 
 /** Missões de hoje, na ordem: hábitos (pelo horário), tarefas, contas, diário e hábitos a abandonar. */
 export function missionsToday(d: AppData, today: string): Mission[] {
+  if (isFreeDay(d, today)) return [];
   const out: Mission[] = [];
   const habits = d.habits.filter((h) => (h.kind === 'ritual' || h.kind === 'construir') && isScheduled(h, today)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   for (const h of habits) {

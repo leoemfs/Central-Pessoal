@@ -4,6 +4,7 @@
  * revisão, backup e sincronização) em quatro grupos: Vencidos · Atrasados · Hoje · Próximos dias.
  * Cada aviso tem uma chave que inclui a data do item: dispensado, ele some "até mudar" (mudou a data, volta).
  */
+import { isFreeDay } from './diaLivre.ts';
 import type { AppData, NoticeState } from './types.ts';
 import { openBills, payExpense, payInvoice } from './finance.ts';
 import { receiveIncome } from './incomes.ts';
@@ -72,6 +73,7 @@ const when = (day: string, today: string) => {
 
 /** Todos os avisos de agora, sem olhar o que foi dispensado ou adiado. */
 export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv = {}): Notice[] {
+  if (isFreeDay(d, today)) return [];
   const out: Notice[] = [];
   const hidden = new Set(d.settings.hiddenModules);
   const fin = !hidden.has('financas');

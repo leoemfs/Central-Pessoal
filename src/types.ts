@@ -973,6 +973,8 @@ export interface AppData {
   health: HealthData;
   /** Rotinas (M54): modelos de dia com blocos de horário. */
   rotinas: Rotinas;
+  /** Dia livre (modo "meter o loko"): o dia em que nada cobra, ou null. */
+  freeDay: FreeDay | null;
   /** N13: edições da Metamorfose (uma por ano, nunca sobrescrita). */
   metamorfoses: Metamorfose[];
   /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
@@ -1477,3 +1479,10 @@ export interface BlockPiece {
 
 /** M54.2: situação de um bloco no dia (sem marca = ainda não). Pulei não é falha. */
 export type BlockMark = 'feito' | 'pulei';
+
+/** Dia livre ligado: o dia, o modelo de rotina que estava escolhido antes e os hábitos pausados por ele. */
+export interface FreeDay {
+  day: string;
+  model: string | null;
+  habits: string[];
+}

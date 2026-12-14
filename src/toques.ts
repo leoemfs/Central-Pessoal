@@ -5,6 +5,7 @@
  * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje).
  * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
  */
+import { isFreeDay } from './diaLivre.ts';
 import type { AppData, ToqueId, ToquesSettings } from './types.ts';
 import { openNight, waterMet, waterOn, waterSetup } from './saude.ts';
 import { addDays, fromISO } from './utils.ts';
@@ -178,7 +179,7 @@ export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; ti
 /** Toques à mostra agora: já chegou a hora, fora do silêncio, não feitos e não dispensados. */
 export function dayToques(d: AppData, today: string, now: string, dismissed: Record<string, string> = {}): Toque[] {
   const st = d.settings.notices.toques;
-  if (inQuiet(now, st.quiet)) return [];
+  if (inQuiet(now, st.quiet) || isFreeDay(d, today)) return [];
   const name = d.journey.avatar?.name?.trim() || 'Seu personagem';
   const out: Toque[] = [];
   for (const p of plannedToques(d, st)) {
