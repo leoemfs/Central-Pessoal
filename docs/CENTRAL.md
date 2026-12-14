@@ -647,6 +647,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| M66 **Saúde › Registros** (simples, 14/12): semana alternando (‹ 8 a 14 de dez ›, Escolher semana), análise da semana (água × meta, sono × 7 a 9 h, remédios e dieta, comparação com a semana passada), dia a dia em linhas (sono, água, remédio, dieta) e barra Hoje · Saúde · Registros | https://claude.ai/artifact/1eHFWcde8t6U7FV9uJBG3i |
 | **Modo "meter o loko": dia livre no app todo** (simples, 14/12, **aprovada**): cartão "Hoje eu chuto o balde" no Início, confirmação com o que pausa (avisos, hábitos, metas, rotina, Jornada, orçamento; sequências não quebram; nada registrado) e o Início no dia livre (faixa verde com Encerrar, cartões pausados, sino mudo) | https://claude.ai/artifact/Lsbo1Aq28RqFpfxWA1gaSy |
 | Barra de favoritos em vidro (simples, 13/12, **aprovada**; imagem só na conversa) | sem link |
 | M65 **Finanças › Visão anual** (simples, 13/12, **aprovada**): Relatórios com Mês · Ano, saldo do ano, 12 colunas de receitas e despesas, gastos por categoria e comparação com 2025 | https://claude.ai/artifact/NMzzH1j25UUen3JVvS1Sgz |
