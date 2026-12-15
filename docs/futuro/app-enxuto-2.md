@@ -3,6 +3,7 @@
 > **Status: APROVADO (15/12/2026), ainda não construir.** Começar pelo pacote Corpo e mente, numa sessão nova.
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
+> Prévia do menu (capturas do app real): https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n
 > Prévia navegável, hoje × enxuto lado a lado: https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo
 > Prévia 2, telas por dentro: https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV (abas, telas internas, menu do + e o caminho de quem já usa: aviso único, favoritos trocados sozinhos, endereços antigos)
 
