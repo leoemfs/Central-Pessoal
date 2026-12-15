@@ -206,7 +206,7 @@ export function CalendarPage() {
   const setPart = (part: Part, v: boolean) => update((d) => ({ ...d, settings: { ...d.settings, googleCalendar: { ...d.settings.googleCalendar, [part]: v } } }));
   const line = (k: CalendarKind, when: string) => `${sum[k].count} nos próximos ${sum[k].days} dias · ${when}`;
   const parts: { id: Part; kind: CalendarKind; label: string; hint: string }[] = [
-    { id: 'events', kind: 'evento', label: 'Compromissos', hint: line('evento', 'aviso 30 min antes; sem hora, às 9h') },
+    { id: 'events', kind: 'evento', label: 'Compromissos', hint: line('evento', 'aviso 1 dia antes e 30 min antes; sem hora, às 9h') },
     { id: 'bills', kind: 'conta', label: 'Contas a pagar', hint: line('conta', 'aviso às 9h, com o valor') },
     { id: 'tasks', kind: 'tarefa', label: 'Tarefas', hint: `${line('tarefa', 'as com 🔔, aviso às 9h')}. Todas com prazo vão para o Google Tarefas.` },
     { id: 'meds', kind: 'remedio', label: 'Remédios', hint: line('remedio', 'na hora de cada dose') },

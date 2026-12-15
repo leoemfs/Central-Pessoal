@@ -180,6 +180,7 @@ test('M52: lembrete vira compromisso com 🔔 que abre a nota, avisa na hora e s
   assert.equal(d.notes[0].remindAt, '2026-12-10T18:00');
   const g = wantedEvents(d, '2026-12-09').find((x) => x.summary === '🔔 Lavar a moto')!;
   assert.deepEqual([g.start, g.end, g.reminder], ['2026-12-10T18:00:00', '2026-12-10T18:15:00', 0]);
+  assert.equal(g.eve, undefined); // lembrete de nota não avisa na véspera
   // Trocar a hora não duplica.
   d = setNoteReminder(d, 'a', '2026-12-11T08:00');
   assert.equal(d.events.filter((e) => e.id === 'nr-a').length, 1);
