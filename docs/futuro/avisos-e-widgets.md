@@ -77,3 +77,8 @@ Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Iníc
 - **Personalizar:** segurar um widget (ou ⋮ › Personalizar) entra no modo de edição: arrastar muda o lugar, × tira, P · M · G troca o tamanho, "+ Adicionar widget" abre a lista por módulo. Tamanho guardado no layout de cartões (padrão em `normalize()`).
 - **Ordem de construção (uma sessão por módulo):** 1) Finanças (sobra do mês, + Gasto) · 2) Agenda (próximo compromisso, + Tarefa) · 3) Núcleo (hábitos de hoje, marcar ali) · 4) Tempo (N16). Depois Água/Saúde, Contas, Diário, Estudos.
 - **Antes do 1º módulo:** base comum (tamanhos P/M/G na grade, modo Personalizar), em sessão própria.
+- **Escolhido (15/12):** jeito **A** (uma cor por módulo). A pilha **"Agora"** da B entra como widget **opcional** (está na lista do "+ Adicionar widget", não fica fixa).
+- **Cores e tema (15/12):**
+  - **Colorido** e **Flat:** cada widget na cor do seu módulo.
+  - **Monocromático:** os widgets usam tons da **cor de destaque** (fundo escuro do destaque, número e botões no destaque).
+  - **Sem cor por widget:** no Personalizar, um ícone ao lado do P · M · G; tocar deixa aquele widget no cartão padrão (preto); tocar de novo volta à cor. Guardado junto com o tamanho (padrão: com cor, em `normalize()`).
