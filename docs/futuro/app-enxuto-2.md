@@ -1,6 +1,6 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
-> **Status: APROVADO e liberado para construir (15/12/2026).** Começar pelo pacote Corpo e mente, numa sessão nova, junto com o **E84** (arrastar no menu).
+> **Status: APROVADO, em construção por pacotes.** **Corpo e mente + E84: feito na v0.239.0 (15/12).** Próximos: Evolução; Tempo e Eventos.
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 > Prévia do menu (capturas do app real): https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n
@@ -49,6 +49,8 @@ Núcleo + Saúde viram **um módulo só**, com o id interno `nucleo` (para não 
 4. **Barra e subabas:** barra **Rotinas · Corpo e mente · Progresso**. Casa com abas **Hoje · Hábitos · Mente · Treino · Saúde** (a aba Saúde mantém as partes Dieta · Remédios · Consultas · Medidas). **Hoje** junta "Rotina de hoje" com o Hoje da Saúde (água, sono, remédios, consulta). **Progresso + Registros numa tela só**: o Progresso ganha a parte de Saúde (água, sono, remédios, dieta, peso) que estava nos Registros. Menu do + único: primeiro **Registrar** (água, sono, dose, treino feito), depois **Criar** (hábito, rotina, remédio, consulta, ficha de treino) e, separado, Categorias.
 5. **Outros módulos:** usa Você (hábitos sugeridos, horários de sono) e Listas (receitas da dieta); entrega para Agenda (hábitos, consultas e check-ups), Revisão (cartão "Núcleo" vira "Corpo e mente"), Humor (dias com treino), Google Agenda (doses), Busca (hábitos, remédios, consultas, agora sob "Corpo e mente"). **Endereços antigos** (`#/saude`, `#/saudehoje`, `#/saudereg`, `#/saudedia`, `#/saudehist`, `#/nucleo/mente`, `#/nucleo/corpo`) levam à aba certa. **Favorito "Saúde"** vira "Corpo e mente" sozinho (sem repetir); Saúde desligada na montagem não desliga o Corpo e mente. Aviso único no Início, uma vez: "Núcleo e Saúde viraram Corpo e mente. Nada foi perdido." Atualizar o Mapa dos módulos.
 6. **Design:** prévias aprovadas: navegável hoje × enxuto (https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo) e telas por dentro (https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV).
+
+**Como ficou (v0.239.0):** Progresso + Registros viraram as partes **Hábitos · Saúde** do Progresso (uma tela, duas partes; a visão Semana/Mês/Ano da prévia ficou para depois, se o Leonardo quiser). "Ficha de treino" não entrou no + (as fichas são criadas dentro da aba Treino).
 
 **E84 (junto):** a gaveta e a barra lateral passam a mostrar Corpo e mente no lugar de Núcleo e Saúde (13 módulos até o pacote Evolução). Segurar meio segundo e arrastar troca a ordem (mesma ordem guardada hoje, `cards['mais']` e `cards['mais-atalhos']`), reaproveitando o arrastar dos cartões do Início (`src/cardDrag.tsx`). O lápis fica só para os favoritos da barra; as setas saem.
 

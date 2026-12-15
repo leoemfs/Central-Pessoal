@@ -60,7 +60,7 @@ test('item ativo e texto do topo', () => {
   assert.equal(activeIndex(ag, 'proximos'), 2);
   const nu = barFor('progresso')!;
   assert.equal(nu.id, 'nucleo');
-  assert.deepEqual(crumb(nu, activeIndex(nu, 'rotinas')), { module: 'Núcleo', page: 'Rotinas' });
+  assert.deepEqual(crumb(nu, activeIndex(nu, 'rotinas')), { module: 'Corpo e mente', page: 'Rotinas' });
   const li = barFor('precos')!;
   assert.equal(li.id, 'listas');
   assert.equal(activeIndex(li, 'compras'), 0);
@@ -92,7 +92,6 @@ test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
 });
 
 test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
-  assert.deepEqual(MODULE_BARS.find((b) => b.id === 'saude')!.items.map((i) => i.label), ['Hoje', 'Saúde', 'Registros']);
   assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Progresso');
   assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
   assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));
@@ -107,4 +106,17 @@ test('E65: favoritos fora do Menu; o que sai da barra entra no começo do Menu',
   // Troca de lugar dentro da barra: ninguém sai, o Menu fica igual.
   const s = swapIntoBar(['financas', 'diario', 'agenda'], 0, 'agenda', ['listas']);
   assert.deepEqual(s.order, ['listas']);
+});
+
+test('PE2: Núcleo + Saúde = Corpo e mente; favorito e telas antigas da Saúde vão para ele', () => {
+  assert.ok(!MODULE_BARS.some((b) => b.id === 'saude'));
+  const cm = barFor('saudehoje')!;
+  assert.equal(cm.id, 'nucleo');
+  assert.equal(cm.name, 'Corpo e mente');
+  assert.deepEqual(cm.items.map((i) => i.label), ['Rotinas', 'Corpo e mente', 'Progresso']);
+  assert.equal(activeIndex(cm, 'saude'), 1);
+  assert.equal(activeIndex(cm, 'saudereg'), 2);
+  assert.deepEqual(normalizeFavorites(['financas', 'saude', 'agenda']), ['financas', 'nucleo', 'agenda']);
+  // Saúde e Núcleo nos favoritos: fica um só, e completa com um padrão.
+  assert.deepEqual(normalizeFavorites(['saude', 'nucleo', 'agenda']), ['nucleo', 'agenda', 'financas']);
 });

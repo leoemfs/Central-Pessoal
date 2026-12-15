@@ -378,6 +378,8 @@ export interface Settings {
   practiceSound: 'voz' | 'sino' | 'silencio';
   /** E41: o balão "Mais opções aqui" do menu ⋮ já apareceu uma vez. */
   menuTipSeen: boolean;
+  /** PE2 (15/12): Núcleo + Saúde viraram Corpo e mente. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto (ou instalação nova). */
+  enxuto2: 'aviso' | 'ok';
   /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */
   guidesSeen: string[];
   /** E43: módulos com o cartão "Como usar" da 1ª vez arquivado. */

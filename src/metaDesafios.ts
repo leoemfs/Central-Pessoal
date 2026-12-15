@@ -19,7 +19,7 @@ export const GROUPS: { id: MetaChallengeGroup; label: string }[] = [
 ];
 
 export const KINDS: { id: MetaChallengeKind; label: string; hint: string }[] = [
-  { id: 'diario', label: 'Todo dia', hint: 'vira hábito no Núcleo' },
+  { id: 'diario', label: 'Todo dia', hint: 'vira hábito em Corpo e mente' },
   { id: 'parar', label: 'Parar de', hint: 'vira hábito a abandonar ("Dia sem…")' },
   { id: 'unico', label: 'Uma vez', hint: 'vira tarefa; não conta na carga' },
 ];

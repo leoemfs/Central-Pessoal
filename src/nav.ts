@@ -49,12 +49,12 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Bem-estar',
     items: [
-      { label: 'Núcleo pessoal', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
+      { label: 'Corpo e mente', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
       { label: 'Meditar e respirar', icon: 'heart', to: 'nucleo/mente' },
       { label: 'Treinos e alongamentos', icon: 'dumbbell', to: 'nucleo/corpo' },
+      { label: 'Saúde', icon: 'heartPulse', to: 'nucleo/saude' },
       { label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
       { label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
-      { label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
       { label: 'Tempo', icon: 'weather', to: 'tempo', section: 'tempo' },
     ],
   },

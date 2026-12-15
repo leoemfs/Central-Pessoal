@@ -127,7 +127,7 @@ export function MetaMonthlyCard({ ed }: { ed: Metamorfose }) {
   const done = monthlyOf(live, month);
   const accept = (c: MetaChallenge) => {
     update((d) => acceptMonthly(d, live.id, c, today));
-    notify('Desafio aceito', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : 'Virou hábito no Núcleo.');
+    notify('Desafio aceito', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : 'Virou hábito em Corpo e mente.');
     setSkip(0);
   };
   return (

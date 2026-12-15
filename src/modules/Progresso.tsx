@@ -2,13 +2,23 @@ import { useStore } from '../store';
 import { activeHabits, ATTRIBUTES, attributeTotals, bestClean, cleanDays, consistency, habitStreak, KIND_INFO, progressToRitual } from '../habits';
 import type { Habit, HabitKind, PracticeSession, PracticeType } from '../types';
 import { addDays, formatDMY, todayISO } from '../utils';
-import { Empty, Icon, PageHeader, Pill, Progress, type IconName } from '../ui';
+import { Empty, Icon, PageHeader, Pill, Progress, Segmented, type IconName } from '../ui';
+import { useState, type ReactNode } from 'react';
+import type { ViewProps } from '../App';
+import { SaudeRegistros } from './Saude';
 import { lightOn, routineWeek } from '../rotinas';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
-/** Núcleo › Progresso (barra de baixo): rituais, hábitos e, desde o M54.1, as práticas feitas (antes "Práticas"). */
-export function ProgressoPage() {
+/** Corpo e mente › Progresso: abas Hábitos (rituais, hábitos, rotinas, atributos e práticas) · Saúde (antes, Registros da Saúde; PE2). */
+export function ProgressoPage({ route }: ViewProps) {
+  const [tab, setTab] = useState<'habitos' | 'saude'>(route.path === 'saudereg' || route.sub === 'saude' ? 'saude' : 'habitos');
+  const tabs = <Segmented label="Parte do Progresso" swipe value={tab} onChange={setTab} options={[{ value: 'habitos', label: 'Hábitos' }, { value: 'saude', label: 'Saúde' }]} />;
+  if (tab === 'saude') return <SaudeRegistros route={route} tabs={tabs} />;
+  return <HabitsProgress tabs={tabs} />;
+}
+
+function HabitsProgress({ tabs }: { tabs: ReactNode }) {
   const { data } = useStore();
   const today = todayISO();
   const habits = activeHabits(data.habits, today);
@@ -24,9 +34,9 @@ export function ProgressoPage() {
   if (!habits.length) {
     return (
       <>
-        <PageHeader title="Progresso" />
+        <PageHeader title="Progresso" tabs={tabs} />
         <section className="card">
-          <Empty>Crie um ritual ou hábito no Núcleo. O progresso deles aparece aqui: constância, sequências e os atributos que você está treinando.</Empty>
+          <Empty>Crie um ritual ou hábito na aba Hábitos. O progresso deles aparece aqui: constância, sequências e os atributos que você está treinando.</Empty>
         </section>
         <RoutinesProgress />
         <PracticesHistory />
@@ -36,7 +46,7 @@ export function ProgressoPage() {
 
   return (
     <>
-      <PageHeader title="Progresso" />
+      <PageHeader title="Progresso" tabs={tabs} />
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -258,7 +268,7 @@ function PracticesHistory() {
       </section>
       {sessions.length === 0 ? (
         <section className="card">
-          <Empty>Nada feito ainda. Comece uma meditação, respiração, alongamento, yoga ou treino nas abas Mente e Corpo do Núcleo.</Empty>
+          <Empty>Nada feito ainda. Comece uma meditação, respiração, alongamento, yoga ou treino nas abas Mente e Treino.</Empty>
         </section>
       ) : (
         [...days].map(([day, list]) => (

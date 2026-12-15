@@ -244,7 +244,7 @@ export function StreakWidget({ size }: { size: Z }) {
       <W to="nucleo" label="Sequência" size={size}>
         <WHead>SEQUÊNCIA</WHead>
         <WBig>0 dias</WBig>
-        <WMeta>Crie um hábito no Núcleo</WMeta>
+        <WMeta>Crie um hábito em Corpo e mente</WMeta>
       </W>
     );
   }

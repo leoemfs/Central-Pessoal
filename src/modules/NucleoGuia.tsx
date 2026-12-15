@@ -1,20 +1,21 @@
 import { GuideCard, GuideSheet, type GuideStep } from './Guia';
 
-/** E43: os 6 passos do guia "Como usar Núcleo". */
+/** E43 + PE2: os 6 passos do guia "Como usar Corpo e mente". */
 export const NUCLEO_STEPS: GuideStep[] = [
   {
     icon: 'sprout',
-    title: 'As três abas',
+    title: 'As cinco abas',
     text: [
-      '**Hábitos** (rituais, a construir ou abandonar), **Mente** e **Corpo**.',
-      'Deslize para o lado ou toque na aba para trocar.',
+      '**Hoje** (rotina de agora, água, sono, remédios, dieta e consultas), **Hábitos** (rituais, a construir ou abandonar), **Mente**, **Treino** e **Saúde** (dieta, remédios, consultas e medidas).',
+      'Deslize para o lado ou toque na aba para trocar. Núcleo e Saúde viraram este módulo; nada se perdeu.',
     ],
   },
   {
     icon: 'plus',
     title: 'Crie pelo botão +',
     text: [
-      'O + cria um **ritual** ou um **hábito**: dias da semana, período, horário e o gatilho "depois de…".',
+      'O + primeiro **registra** (água, sono, cochilo) e depois **cria**: hábito, rotina, remédio, plano de dieta, consulta.',
+      'Ritual ou hábito: dias da semana, período, horário e o gatilho "depois de…".',
       'Hábito a construir tem meta de dias (padrão 66) até virar ritual.',
     ],
     to: 'Criar um ritual ou hábito',
@@ -30,9 +31,9 @@ export const NUCLEO_STEPS: GuideStep[] = [
   },
   {
     icon: 'heartPulse',
-    title: 'Mente e Corpo',
+    title: 'Mente e Treino',
     text: [
-      '**Mente**: meditação, respiração e "Três coisas boas". **Corpo**: treino em casa, fichas, alongamentos, yoga e caminhada.',
+      '**Mente**: meditação, respiração e "Três coisas boas". **Treino**: treino em casa, fichas, alongamentos, yoga e caminhada.',
       'Hábito ligado a uma prática ganha o botão **Iniciar** e é marcado sozinho ao concluir.',
     ],
     to: 'Ver as práticas de Mente',
@@ -42,8 +43,8 @@ export const NUCLEO_STEPS: GuideStep[] = [
     icon: 'bars',
     title: 'Progresso',
     text: [
-      'Na barra de baixo, à direita da casa do Núcleo.',
-      'Mostra constância, sequências, os atributos e o histórico das práticas (meditações, treinos, km).',
+      'Na barra de baixo, à direita da casa de Corpo e mente.',
+      'Duas partes: **Hábitos** (constância, sequências, atributos e o histórico das práticas) e **Saúde** (água, sono, remédios e dieta, uma semana por vez).',
     ],
     to: 'Abrir o Progresso',
     go: 'progresso',
@@ -52,10 +53,10 @@ export const NUCLEO_STEPS: GuideStep[] = [
     icon: 'clock',
     title: 'Rotinas',
     text: [
-      'Na barra de baixo, à esquerda da casa do Núcleo.',
+      'Na barra de baixo, à esquerda da casa de Corpo e mente.',
       '**Modelos de dia** (estudos, relaxar…) com **blocos de horário**; na aba **Semana**, o modelo de cada dia. Dá para **trocar o de hoje** ou **pular hoje** sem adiar nada.',
       'O modelo pode ter **2 ou mais noites** (longa e curta): por volta das 21:30 o Início pergunta **"Como vai ser a noite?"**. No fim do dia, o resumo **"Hoje: 5 de 7 blocos"**, sem culpa; blocos feitos entram nas **Missões** da Jornada e na **Revisão semanal**.',
-      'O cartão da rotina na casa do Núcleo começa oculto: ligue em ⋮ › Personalizar cartões.',
+      'A rotina de agora aparece na aba **Hoje**.',
     ],
     to: 'Abrir as Rotinas',
     go: 'rotinas',
@@ -63,10 +64,10 @@ export const NUCLEO_STEPS: GuideStep[] = [
 ];
 
 export function NucleoGuideSheet({ onClose }: { onClose: () => void }) {
-  return <GuideSheet id="nucleo" label="Núcleo" steps={NUCLEO_STEPS} onClose={onClose} />;
+  return <GuideSheet id="nucleo" label="Corpo e mente" steps={NUCLEO_STEPS} onClose={onClose} />;
 }
 
 /** Cartão da 1ª vez no Núcleo (arquivado em `settings.guidesOff`). */
 export function NucleoGuideCard() {
-  return <GuideCard id="nucleo" label="Núcleo" summary="Seis passos rápidos: abas, botão +, marcar o dia, Mente e Corpo, Progresso e Rotinas." steps={NUCLEO_STEPS} />;
+  return <GuideCard id="nucleo" label="Corpo e mente" summary="Seis passos rápidos: abas, botão +, marcar o dia, Mente e Treino, Progresso e Rotinas." steps={NUCLEO_STEPS} />;
 }

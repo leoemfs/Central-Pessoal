@@ -162,7 +162,7 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
           <p className="muted">{done.lines}</p>
           {done.marked && (
             <Pill tone="green">
-              <Icon name="check" size={14} /> Marcado no Núcleo: {done.marked}
+              <Icon name="check" size={14} /> Marcado em Corpo e mente: {done.marked}
             </Pill>
           )}
           <div className="field pr-feel">

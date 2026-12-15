@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
@@ -19,6 +19,9 @@ import { suggestions } from '../profile';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
 import { SuggestionCard } from './Voce';
 import { RoutineNowCard } from './Rotinas';
+import { SaudeHoje, SaudePartes, useSaudeActions } from './Saude';
+import { addWater, waterSetup } from '../saude';
+import { go } from '../router';
 
 export const HABIT_COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#ec4899', '#eab308', '#06b6d4'];
 const KIND_ICON: Record<HabitKind, IconName> = { ritual: 'repeat', construir: 'flag', abandonar: 'x' };
@@ -126,7 +129,16 @@ function QuantityAdjust({ h, day }: { h: Habit; day: string }) {
   );
 }
 
-type Tab = 'habitos' | 'mente' | 'corpo';
+type Tab = 'hoje' | 'habitos' | 'mente' | 'corpo' | 'saude';
+
+/** PE2: aba inicial pelo endereço (#/saudehoje e #/saude são abas de Corpo e mente). */
+function firstTab(route: ViewProps['route']): Tab {
+  if (route.path === 'saude') return 'saude';
+  if (route.path === 'saudehoje') return 'hoje';
+  if (route.sub === 'mente' || route.sub === 'corpo' || route.sub.startsWith('pratica/')) return route.sub === 'corpo' ? 'corpo' : 'mente';
+  if (route.sub === 'rituais' || route.sub === 'novo' || route.sub.startsWith('editar/')) return 'habitos';
+  return 'hoje';
+}
 
 /** Botão "Iniciar" de um hábito ligado a uma prática. */
 export function StartButton({ h, onStart }: { h: Habit; onStart: (link: string) => void }) {
@@ -138,10 +150,13 @@ export function StartButton({ h, onStart }: { h: Habit; onStart: (link: string) 
   );
 }
 
+/** PE2 (15/12): Corpo e mente = Núcleo + Saúde. Abas Hoje · Hábitos · Mente · Treino · Saúde; id interno `nucleo`. */
 export function Habitos({ route }: ViewProps) {
   const { data, update } = useStore();
   const today = todayISO();
-  const [tab, setTab] = useState<Tab>('habitos');
+  const [tab, setTab] = useState<Tab>(() => firstTab(route));
+  const [menu, setMenu] = useState(false);
+  const health = useSaudeActions(route, route.path);
   const [form, setForm] = useState<{ kind: HabitKind; habit?: Habit } | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [practice, setPractice] = useState<Practice | null>(null);
@@ -150,15 +165,19 @@ export function Habitos({ route }: ViewProps) {
   const guideOff = data.settings.guidesOff.includes('nucleo');
   // E43: "Como usar Núcleo" no ⋮ (a busca entra por último sozinha).
   usePageMenu([
-    { id: 'guia', label: 'Como usar Núcleo', icon: 'info', run: () => setGuide(true) },
+    { id: 'guia', label: 'Como usar Corpo e mente', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'nucleo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'nucleo') } })) },
   ]);
 
-  useSubAction(route, 'nucleo', {
+  useSubAction(route, route.path, {
+    menu: () => setMenu(true),
+    hoje: () => setTab('hoje'),
     rituais: () => setTab('habitos'),
-    novo: () => setForm({ kind: 'construir' }),
+    novo: () => { setTab('habitos'); setForm({ kind: 'construir' }); },
     mente: () => setTab('mente'),
     corpo: () => setTab('corpo'),
+    treino: () => setTab('corpo'),
+    saude: () => setTab('saude'),
   });
   useEditLink(route, 'nucleo', (id) => {
     const h = data.habits.find((x) => x.id === id);
@@ -178,7 +197,7 @@ export function Habitos({ route }: ViewProps) {
   // Vindo do Início: #/nucleo/pratica/alongamento:lombar
   useEffect(() => {
     if (!route.sub.startsWith('pratica/')) return;
-    cleanAddress('nucleo');
+    cleanAddress(route.path);
     start(decodeURIComponent(route.sub.slice(8)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.n]);
@@ -196,24 +215,62 @@ export function Habitos({ route }: ViewProps) {
   const atRisk = [...day.rituals, ...day.building].filter((h) => atRiskToday(h, today));
   const hasRituals = rituals.length > 0;
 
+  const tabs = (
+    <Segmented
+      label="Parte de Corpo e mente"
+      swipe
+      value={tab}
+      onChange={setTab}
+      options={[
+        { value: 'hoje', label: 'Hoje' },
+        { value: 'habitos', label: 'Hábitos' },
+        { value: 'mente', label: 'Mente' },
+        { value: 'corpo', label: 'Treino' },
+        { value: 'saude', label: 'Saúde' },
+      ]}
+    />
+  );
+  const step = waterSetup(data).step;
+  // O + de Corpo e mente: primeiro registrar, depois criar (PE2).
+  const plus: { id: string; label: string; hint: string; icon: IconName; run: () => void; sep?: boolean }[] = [
+    { id: 'agua', label: 'Água', hint: `Somar ${fmtQty(step)} ${waterSetup(data).unit} ao dia de hoje`, icon: 'drop', run: () => { update(addWater(today, step)); notify('Água anotada', `+${fmtQty(step)} ${waterSetup(data).unit}`); } },
+    { id: 'sono', label: 'Sono', hint: 'Hora de dormir, de acordar e como acordou', icon: 'moon', run: () => health.open(today) },
+    { id: 'cochilo', label: 'Cochilo', hint: 'Com horário; fica separado da noite', icon: 'sun', run: health.nap },
+    ...(data.health.body.show ? [{ id: 'medicao', label: 'Medição', hint: 'Peso e medidas', icon: 'scale' as IconName, run: health.newBody }] : []),
+    { id: 'habito', label: 'Hábito', hint: 'Começar um hábito novo', icon: 'sprout', sep: true, run: () => { setTab('habitos'); setForm({ kind: 'construir' }); } },
+    { id: 'deixar', label: 'Deixar um hábito', hint: 'Algo que você quer parar de fazer', icon: 'x', run: () => { setTab('habitos'); setForm({ kind: 'abandonar' }); } },
+    { id: 'rotina', label: 'Rotina', hint: 'Modelo de dia: blocos com horário', icon: 'clock', run: () => go('rotinas/novo') },
+    { id: 'remedio', label: 'Remédio', hint: 'Nome, dose, horários e por quanto tempo', icon: 'pill', run: health.newMed },
+    { id: 'dieta', label: 'Plano de dieta', hint: 'Da nutricionista ou montado por você', icon: 'list', run: health.newPlan },
+    { id: 'consulta', label: 'Consulta ou exame', hint: 'Médico, dentista, exame ou check-up; entra na Agenda', icon: 'stethoscope', run: () => health.newAppt() },
+  ];
+  const shared = (
+    <>
+      {menu && (
+        <Sheet title="Adicionar em Corpo e mente" onClose={() => setMenu(false)}>
+          <div className="quick-list">
+            {plus.map((a) => (
+              <Fragment key={a.id}>
+                {a.sep && <div className="add-menu-sep" />}
+                <button type="button" className="tile" onClick={() => { setMenu(false); a.run(); }}>
+                  <span className="tile-icon"><Icon name={a.icon} /></span>
+                  <span className="tile-text"><strong>{a.label}</strong><span className="muted">{a.hint}</span></span>
+                  <Icon name="right" size={18} />
+                </button>
+              </Fragment>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {health.sheet}
+    </>
+  );
+  if (tab === 'hoje') return (<><SaudeHoje tabs={tabs} acts={health} top={<RoutineNowCard />} />{shared}{form && <HabitForm kind={form.kind} habit={form.habit} onClose={() => setForm(null)} />}</>);
+  if (tab === 'saude') return (<><SaudePartes route={route} tabs={tabs} acts={health} />{shared}</>);
+
   return (
     <>
-      <PageHeader
-        title="Núcleo pessoal"
-        tabs={
-          <Segmented
-            label="Seção"
-            swipe
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'habitos', label: 'Hábitos' },
-              { value: 'mente', label: 'Mente' },
-              { value: 'corpo', label: 'Corpo' },
-            ]}
-          />
-        }
-      />
+      <PageHeader title="Corpo e mente" tabs={tabs} />
       <NucleoGuideCard />
 
       {tab === 'mente' ? (
@@ -226,7 +283,6 @@ export function Habitos({ route }: ViewProps) {
             <CardScreen
               screen="nucleo"
               cards={[
-                { id: 'rotina', label: 'Rotina de hoje', off: true, node: <RoutineNowCard /> },
                 { id: 'hoje', label: 'Rituais de hoje', node: hasRituals && (
             <section className="card raised">
               <div className="toggle-row">
@@ -361,6 +417,7 @@ export function Habitos({ route }: ViewProps) {
       {form && <HabitForm kind={form.kind} habit={form.habit} onClose={() => setForm(null)} />}
       {practice && <PracticeScreen p={practice} onClose={() => setPractice(null)} />}
       {guide && <NucleoGuideSheet onClose={() => setGuide(false)} />}
+      {shared}
       {detailId && <HabitDetail id={detailId} onClose={() => setDetailId(null)} onEdit={(h) => setForm({ kind: h.kind, habit: h })} />}
     </>
   );
@@ -829,7 +886,7 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
 
   return (
     <Sheet
-      title={habit ? 'Editar' : 'Novo no Núcleo'}
+      title={habit ? 'Editar' : 'Novo em Corpo e mente'}
       onClose={onClose}
       footer={
         <>
@@ -949,7 +1006,7 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
           <div className="field">
             <span className="field-label">Ligado a uma prática (opcional)</span>
             <Chips label="Prática ligada" value={link.split(':')[0]} onChange={(v) => setLink(v === link.split(':')[0] ? link : v)} options={LINK_OPTIONS} />
-            <span className="field-hint">Ao concluir a prática no Núcleo (Mente ou Corpo), este hábito é marcado sozinho.</span>
+            <span className="field-hint">Ao concluir a prática (abas Mente ou Treino), este hábito é marcado sozinho.</span>
           </div>
           <div className="field">
             <span className="field-label">Período</span>

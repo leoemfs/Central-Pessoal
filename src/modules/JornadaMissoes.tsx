@@ -88,7 +88,7 @@ export function MissionsCard() {
       </div>
       <span className="muted small">{formatDMY(today)}</span>
       {ms.length === 0 ? (
-        <p className="empty">Nenhuma missão hoje. Rituais e hábitos do Núcleo, blocos da rotina, tarefas da Agenda e contas que vencem hoje aparecem aqui.</p>
+        <p className="empty">Nenhuma missão hoje. Rituais e hábitos de Corpo e mente, blocos da rotina, tarefas da Agenda e contas que vencem hoje aparecem aqui.</p>
       ) : (
         <ul className="jn-missions">
           {ms.map((m) => {
@@ -138,7 +138,7 @@ export function MissionsCard() {
       )}
       {ms.length > 0 && done === ms.length && <div className="jn-daydone">Dia completo! Hoje à noite aparece uma estrela nova no céu.</div>}
       <p className="muted small" style={{ marginTop: 10 }}>
-        Estas missões são os seus próprios hábitos, blocos da rotina, tarefas, contas e diário. Marcar aqui é o mesmo que marcar no Núcleo, nas Rotinas, na Agenda ou em Finanças. O que ficar para trás só some à meia-noite, sem perder nada.
+        Estas missões são os seus próprios hábitos, blocos da rotina, tarefas, contas e diário. Marcar aqui é o mesmo que marcar em Corpo e mente, nas Rotinas, na Agenda ou em Finanças. O que ficar para trás só some à meia-noite, sem perder nada.
       </p>
       {saving && saving.m.action.type === 'box' && (
         <SaveSheet

@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { FAVORITABLE, favoriteItems, menuModules, swapIntoBar } from '../moduleBar';
 import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { hiddenFrom, isHidden, toggleModule, visibleFrom } from '../setup';
-import { arrange, moveCard } from '../cardLayout';
+import { arrange, normalizeLayout } from '../cardLayout';
+import { useHoldDrag } from '../holdDrag';
 import { cloudStatus, hasUnsaved, syncNow, useCloud, type CloudState } from '../cloud';
 import { go } from '../router';
 
@@ -26,12 +27,11 @@ const LINKS: { path: string; hint: string }[] = [
   { path: 'financas', hint: 'Despesas, receitas, cartões, caixinhas, orçamento e relatórios' },
   { path: 'diario', hint: 'Registros, humor e revisão da semana' },
   { path: 'agenda', hint: 'Calendário, compromissos e tarefas' },
-  { path: 'nucleo', hint: 'Hábitos, meditação, respiração e treinos' },
+  { path: 'nucleo', hint: 'Hábitos, mente, treino, água, sono, remédios e consultas' },
   { path: 'listas', hint: 'Mercado com preços, compras, cozinha (receitas) e checklists' },
   { path: 'estudos', hint: 'Biblioteca, ciclos de estudo, notebooks, fontes e mapas mentais' },
   { path: 'carreira', hint: 'Trabalho atual, reuniões, projetos, currículo e vagas' },
   { path: 'objetivos', hint: 'Todas as metas do app num lugar só' },
-  { path: 'saude', hint: 'Água e sono; em breve dieta, remédios e consultas' },
   { path: 'arquivo', hint: 'Anotações rápidas e informações importantes' },
   { path: 'pessoas', hint: 'Quem importa, aniversários e visitas' },
   { path: 'tempo', hint: 'Previsão do tempo e aviso de chuva' },
@@ -52,13 +52,13 @@ interface Item {
 }
 
 /** Nomes curtos para caber embaixo do ícone. */
-const SHORT: Record<string, string> = { nucleo: 'Núcleo', ajustes: 'Ajustes' };
+const SHORT: Record<string, string> = { ajustes: 'Ajustes' };
 /** Onde a ordem fica guardada (mesmo lugar do lápis das outras telas; entra no backup). */
 const KEY_MODULES = 'mais';
 const KEY_SHORTCUTS = 'mais-atalhos';
 
-/** Uma entrada do Mais: cartão (lista) ou ícone (grade). No lápis vira bloco parado com setas. */
-function Entry({ it, grid, editing, first, last, onMove, onPick, picked, nav }: { it: Item; grid: boolean; editing: boolean; first: boolean; last: boolean; onMove: (dir: -1 | 1) => void; onPick?: () => void; picked?: boolean; nav?: 'switch' }) {
+/** Uma entrada do Mais: cartão (lista) ou ícone (grade). E84: segurar e arrastar muda a ordem; no lápis, tocar escolhe o favorito. */
+function Entry({ it, grid, editing, hole, onPick, picked, nav }: { it: Item; grid: boolean; editing: boolean; hole: boolean; onPick?: () => void; picked?: boolean; nav?: 'switch' }) {
   const icon = (
     <span className={grid ? 'mg-icon' : 'tile-icon ic-sz'} data-mod={it.id}>
       <Icon name={it.icon} size={grid ? 24 : undefined} />
@@ -79,11 +79,10 @@ function Entry({ it, grid, editing, first, last, onMove, onPick, picked, nav }: 
       </span>
     </>
   );
-  const cls = grid ? 'mg-cell' : 'tile';
+  const cls = `${grid ? 'mg-cell' : 'tile'} hold-drag${hole ? ' drag-hole' : ''}`;
   if (editing) {
-    const [back, fwd] = grid ? (['left', 'right'] as const) : (['up', 'down'] as const);
     return (
-      <div className={`${cls} editing${picked ? ' picked' : ''}`}>
+      <div className={`${cls} editing${picked ? ' picked' : ''}`} data-drag-id={it.id}>
         {onPick ? (
           <button type="button" className="mg-pick" aria-pressed={!!picked} aria-label={`Pôr ${it.label} na barra`} onClick={onPick}>
             {body}
@@ -91,25 +90,17 @@ function Entry({ it, grid, editing, first, last, onMove, onPick, picked, nav }: 
         ) : (
           body
         )}
-        <span className="mais-move">
-          <button type="button" aria-label={`Mover ${it.label} para ${grid ? 'a esquerda' : 'cima'}`} disabled={first} onClick={() => onMove(-1)}>
-            <Icon name={back} size={18} />
-          </button>
-          <button type="button" aria-label={`Mover ${it.label} para ${grid ? 'a direita' : 'baixo'}`} disabled={last} onClick={() => onMove(1)}>
-            <Icon name={fwd} size={18} />
-          </button>
-        </span>
       </div>
     );
   }
   const chevron = grid ? null : <Icon name="right" size={18} />;
   return it.href ? (
-    <a className={cls} href={it.href} data-nav={nav} aria-label={grid && it.badge ? `${it.label}: ${it.hint}` : undefined}>
+    <a className={cls} href={it.href} data-nav={nav} data-drag-id={it.id} aria-label={grid && it.badge ? `${it.label}: ${it.hint}` : undefined}>
       {body}
       {chevron}
     </a>
   ) : (
-    <button type="button" className={cls} onClick={it.onClick}>
+    <button type="button" className={cls} onClick={it.onClick} data-drag-id={it.id}>
       {body}
       {chevron}
     </button>
@@ -178,26 +169,36 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
   const [pick, setPick] = useState<string | null>(null);
   const cloud = useCloud();
   const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista', cloud);
-  const layouts = data.settings.cards;
-  const move = (key: string, all: Item[], id: string, dir: -1 | 1) =>
-    update((d) => ({ ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [key]: moveCard(all, layouts[key], id, dir) } } }));
+  // E84: a ordem nova (só dos que estão à vista) entra na ordem guardada; os outros (favoritos, guardados) não saem do lugar.
+  const drop = (key: string, all: Item[]) => (ids: string[]) =>
+    update((d) => {
+      const base = normalizeLayout(all, d.settings.cards[key]);
+      const slots = base.order.map((id, i) => (ids.includes(id) ? i : -1)).filter((i) => i >= 0);
+      const order = [...base.order];
+      slots.forEach((at, n) => (order[at] = ids[n]));
+      const saved = d.settings.cards[key]?.order ?? [];
+      return { ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [key]: { order: [...order, ...saved.filter((x) => !order.includes(x))], hidden: base.hidden } } } };
+    });
   const grid = view !== 'lista';
+  const modDrag = useHoldDrag(mods.map((m) => m.id), drop(KEY_MODULES, modules));
+  const toolDrag = useHoldDrag(tools.map((m) => m.id), drop(KEY_SHORTCUTS, shortcuts));
   const isMods = (key: string) => key === KEY_MODULES;
-  const row = (items: Item[], all: Item[], key: string) =>
-    items.map((it, i) => (
-      <Entry
-        key={it.id}
-        it={it}
-        grid={grid}
-        editing={editing}
-        first={i === 0}
-        last={i === items.length - 1}
-        onMove={(dir) => move(key, all, it.id, dir)}
-        onPick={isMods(key) ? () => setPick((p) => (p === it.id ? null : it.id)) : undefined}
-        picked={isMods(key) && pick === it.id}
-        nav={isMods(key) ? 'switch' : undefined}
-      />
-    ));
+  const row = (items: Item[], key: string, d: ReturnType<typeof useHoldDrag>) =>
+    d.order
+      .map((id) => items.find((x) => x.id === id))
+      .filter((x): x is Item => !!x)
+      .map((it) => (
+        <Entry
+          key={it.id}
+          it={it}
+          grid={grid}
+          editing={editing}
+          hole={d.dragId === it.id}
+          onPick={isMods(key) ? () => setPick((p) => (p === it.id ? null : it.id)) : undefined}
+          picked={isMods(key) && pick === it.id}
+          nav={isMods(key) ? 'switch' : undefined}
+        />
+      ));
   const name = (id: string) => FAVORITABLE.find((f) => f.id === id)?.label ?? id;
   function toSlot(slot: number) {
     if (!pick) return;
@@ -210,7 +211,7 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
     <>
       {editing && (
         <>
-          <p className="muted small mais-edit-hint">{pick ? 'Agora toque no espaço da barra que vai trocar.' : 'Toque num módulo para pôr na barra, ou use as setas para mudar a ordem. Toque no lápis de novo para terminar.'}</p>
+          <p className="muted small mais-edit-hint">{pick ? 'Agora toque no espaço da barra que vai trocar.' : 'Toque num módulo para pôr na barra. Para mudar a ordem, segure e arraste (com ou sem o lápis). Toque no lápis de novo para terminar.'}</p>
           <div className="mg-slots" role="group" aria-label="Espaços da barra de baixo">
             {favs.map((f, i) => (
               <button key={f.id} type="button" className={`mg-slot${pick ? ' armed' : ''}`} disabled={!pick || FAVORITABLE.every((x) => x.id !== pick)} aria-label={`Espaço ${i + 1}: ${f.label}`} onClick={() => toSlot(i)}>
@@ -223,9 +224,9 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
           </div>
         </>
       )}
-      <div className={grid ? 'mg-grid' : 'tile-grid'}>{row(mods, modules, KEY_MODULES)}</div>
+      <div ref={modDrag.ref} className={`${grid ? 'mg-grid' : 'tile-grid'} drag-box`}>{row(mods, KEY_MODULES, modDrag)}</div>
       <h2 className="section-title">Atalhos</h2>
-      <div className={grid ? 'mg-grid mg-short' : 'tile-grid'}>{row(tools, shortcuts, KEY_SHORTCUTS)}</div>
+      <div ref={toolDrag.ref} className={`${grid ? 'mg-grid mg-short' : 'tile-grid'} drag-box`}>{row(tools, KEY_SHORTCUTS, toolDrag)}</div>
     </>
   );
 }

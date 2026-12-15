@@ -76,19 +76,19 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
       const p = progressToRitual(h);
       out.push({
         id: `habito:${h.id}`, kind: 'habito', refId: h.id, area: 'corpo',
-        title: h.name, where: 'Núcleo › Hábitos',
+        title: h.name, where: 'Corpo e mente › Hábitos',
         pct: pct(p.done, p.target), value: `${Math.min(p.done, p.target)} de ${p.target} dias`,
         deadline: null, status: p.ready ? 'concluida' : risk ? 'atrasada' : 'andando', late: risk ? 'falhou no último dia' : '',
-        doneAt: p.ready ? [...h.checks].sort().at(-1) ?? today : null, to: 'nucleo',
+        doneAt: p.ready ? [...h.checks].sort().at(-1) ?? today : null, to: 'nucleo/rituais',
       });
     } else {
       const got = h.amounts[today] ?? 0;
       out.push({
         id: `habito:${h.id}`, kind: 'habito', refId: h.id, area: 'corpo',
-        title: h.name, where: 'Núcleo › Hábitos',
+        title: h.name, where: 'Corpo e mente › Hábitos',
         pct: pct(got, h.goal!), value: `hoje ${got} de ${h.goal} ${h.unit}`.trim(),
         deadline: null, status: risk ? 'atrasada' : 'andando', late: risk ? 'falhou no último dia' : '',
-        doneAt: null, to: 'nucleo',
+        doneAt: null, to: 'nucleo/rituais',
       });
     }
   }

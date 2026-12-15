@@ -123,7 +123,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
       title: 'Jornada',
       text: journey.unlocked ? 'Desbloqueada — veja seu nível' : `${journey.active} de ${UNLOCK_DAYS} dias de uso para desbloquear`,
     },
-    { to: 'nucleo', icon: 'sprout', title: 'Núcleo pessoal', text: routine.length ? `${routineDone} de ${routine.length} rituais e hábitos feitos` : 'Nada programado para hoje' },
+    { to: 'nucleo/rituais', icon: 'sprout', title: 'Corpo e mente', text: routine.length ? `${routineDone} de ${routine.length} rituais e hábitos feitos` : 'Nada programado para hoje' },
   ];
 
   // Módulos guardados (desligados na montagem) saem do "Seu dia" e dos cartões do Início.
@@ -318,6 +318,21 @@ export function Dashboard() {
         {desk && <div className="hero-actions" ref={setHeadSlot} />}
       </header>
 
+      {data.settings.enxuto2 === 'aviso' && (
+        <section className="card raised" aria-label="O app ficou mais enxuto">
+          <div className="card-head">
+            <h2>O app ficou mais enxuto</h2>
+          </div>
+          <p className="small" style={{ marginTop: 0 }}>
+            Núcleo e Saúde viraram <strong>Corpo e mente</strong>, com as abas Hoje · Hábitos · Mente · Treino · Saúde. Os Registros da Saúde agora ficam no Progresso. Nada foi perdido.
+          </p>
+          <p className="muted small">No menu, segure um módulo e arraste para mudar a ordem.</p>
+          <div className="btn-row">
+            <a className="btn soft" href="#/nucleo">Abrir Corpo e mente</a>
+            <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, enxuto2: 'ok' } }))}>Entendi</button>
+          </div>
+        </section>
+      )}
       <div className="home-cards">
         {invites.map((c) => (
           <div key={c.id} className="home-invite">

@@ -222,7 +222,7 @@ const WHERE: Record<ToqueId, { to: string; open: string }> = {
   agua: { to: 'saude', open: 'Abrir' },
   diario: { to: 'diario/nova', open: 'Escrever' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
-  frase: { to: 'nucleo', open: 'Núcleo' },
+  frase: { to: 'nucleo', open: 'Abrir' },
   pessoas: { to: 'visitas', open: 'Ver pessoas' },
 };
 

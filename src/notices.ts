@@ -226,7 +226,7 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         meta: `${h.kind === 'ritual' ? 'Ritual' : 'Hábito'} de hoje${h.time ? ` · ${h.time}` : ''}`,
         ref: h.id,
         done: 'Fiz',
-        edit: { to: `nucleo/editar/${h.id}`, label: 'Núcleo' },
+        edit: { to: `nucleo/editar/${h.id}`, label: 'Corpo e mente' },
       });
     }
   }

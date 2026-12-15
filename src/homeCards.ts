@@ -27,7 +27,7 @@ export const HOME_CARDS: HomeCard[] = [
   // N16: o Tempo entra primeiro (a grade de quem já usava ganha ele no topo, ver `tempoIntoGrid`).
   { id: 'tempo', label: 'Tempo', mod: 'tempo' },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
-  { id: 'saude', label: 'Saúde (água e sono)', mod: 'saude' },
+  { id: 'saude', label: 'Saúde (água e sono)', mod: 'nucleo' },
   { id: 'dia', label: 'Seu dia' },
   { id: 'agenda', label: 'Semana · Mês', mod: 'agenda', size: 'G' },
   { id: 'jornada', label: 'Jornada', mod: 'jornada' },

@@ -106,3 +106,16 @@ test('E29: ícones começam monocromáticos (valores estranhos também)', () => 
   assert.equal(normalize({ version: 2, settings: { iconSize: 'g' } }).settings.iconSize, 'g');
   assert.equal(normalize({ version: 2, settings: { iconSize: 'xg' } }).settings.iconSize, 'm');
 });
+
+test('PE2: Saúde entrou em Corpo e mente; quem usava a Saúde não perde o módulo', () => {
+  // Núcleo guardado, Saúde à vista: Corpo e mente volta a aparecer.
+  const a = normalize({ settings: { hiddenModules: ['nucleo', 'tempo'] } });
+  assert.deepEqual(a.settings.hiddenModules, ['tempo']);
+  assert.equal(a.settings.enxuto2, 'aviso');
+  // Os dois guardados: fica guardado.
+  assert.deepEqual(normalize({ settings: { hiddenModules: ['nucleo', 'saude'] } }).settings.hiddenModules, ['nucleo']);
+  // Depois da migração, guardar Corpo e mente vale.
+  assert.deepEqual(normalize({ settings: { hiddenModules: ['nucleo'], enxuto2: 'ok' } }).settings.hiddenModules, ['nucleo']);
+  // Instalação nova: sem aviso.
+  assert.equal(normalize({}).settings.enxuto2, 'ok');
+});

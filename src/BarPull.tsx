@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { holdDrag } from './holdDrag';
 import { createPortal } from 'react-dom';
 import { MaisPanel } from './modules/Mais';
 import { Janelas } from './Janelas';
@@ -274,7 +275,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const bodyUp = (e: React.PointerEvent) => {
     const t = tap.current;
     tap.current = null;
-    if (!t) return;
+    if (!t || holdDrag.active || performance.now() < holdDrag.until) return; // E84: segurou para arrastar
     const same = (e.target as Element).closest('a, button') === t.target;
     if (!same || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10 || performance.now() - t.t > 600) return;
     tapAt.current = performance.now();
@@ -327,6 +328,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const bodyTouchMove = (e: React.TouchEvent) => {
     const g = pullDown.current;
     if (!g) return;
+    if (holdDrag.active) return void (pullDown.current = null); // E84: arrastando um item, a gaveta fica parada
     const dy = e.touches[0].clientY - g.y;
     if (g.up && dy < -6) {
       startLift();
@@ -432,7 +434,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
           onPointerUp={bodyUp}
           onPointerCancel={() => (tap.current = null)}
           onClickCapture={bodyClickCapture}
-          onClick={(e) => !editing && (e.target as Element).closest('button') && close()}
+          onClick={(e) => !editing && !e.defaultPrevented && (e.target as Element).closest('button') && close()}
         >
           <MaisPanel editing={editing} />
           {multi && !editing && (

@@ -18,12 +18,11 @@ export const MODULES: ModuleInfo[] = [
   { id: 'financas', label: 'Finanças', icon: 'wallet', hint: 'Contas, cartões, receitas e caixinhas' },
   { id: 'diario', label: 'Diário', icon: 'journal', hint: 'Registros, humor e revisão da semana' },
   { id: 'agenda', label: 'Agenda', icon: 'calendar', hint: 'Compromissos e tarefas' },
-  { id: 'nucleo', label: 'Núcleo', icon: 'sprout', hint: 'Hábitos, mente e corpo' },
+  { id: 'nucleo', label: 'Corpo e mente', icon: 'sprout', hint: 'Hábitos, mente, treino e saúde' },
   { id: 'listas', label: 'Listas', icon: 'cart', hint: 'Mercado, preços e checklists' },
   { id: 'estudos', label: 'Estudos', icon: 'cap', hint: 'Trilhas, notebooks e mapas' },
   { id: 'carreira', label: 'Carreira', icon: 'briefcase', hint: 'Vagas, trabalho e reuniões' },
   { id: 'objetivos', label: 'Objetivos', icon: 'flag', hint: 'Todas as metas num lugar só' },
-  { id: 'saude', label: 'Saúde', icon: 'heartPulse', hint: 'Água e sono (e, em breve, dieta e consultas)' },
   { id: 'arquivo', label: 'Notas', icon: 'note', hint: 'Anotações rápidas' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
   { id: 'tempo', label: 'Tempo', icon: 'weather', hint: 'Previsão do tempo e aviso de chuva' },
@@ -44,7 +43,7 @@ export const SETUP_AREAS: { id: string; label: string; icon: string; modules: st
   { id: 'estudos', label: 'Estudos', icon: 'cap', modules: ['estudos'] },
   { id: 'carreira', label: 'Trabalho e carreira', icon: 'briefcase', modules: ['carreira'] },
   { id: 'metas', label: 'Metas e objetivos', icon: 'flag', modules: ['objetivos'] },
-  { id: 'saude', label: 'Saúde', icon: 'heartPulse', modules: ['saude'] },
+  { id: 'saude', label: 'Saúde', icon: 'heartPulse', modules: ['nucleo'] },
 ];
 
 /** Áreas da entrevista do Você que correspondem às escolhas daqui (para não perguntar duas vezes). */
@@ -94,7 +93,7 @@ const SECTION_MODULE: Record<string, string> = {
   estudos: 'estudos', ciclos: 'estudos', roadmaps: 'estudos',
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
-  saude: 'saude', saudedia: 'saude', saudehoje: 'saude', saudereg: 'saude', saudehist: 'saude',
+  saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
   pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
   tempo: 'tempo',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'voce', personagem: 'voce', historia: 'voce', jornada: 'jornada',

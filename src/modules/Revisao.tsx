@@ -128,8 +128,8 @@ export function Revisao() {
       <div className="grid-2">
         <section className="card">
           <div className="card-head">
-            <h2>Núcleo pessoal</h2>
-            <a className="link" href="#/nucleo">Abrir</a>
+            <h2>Corpo e mente</h2>
+            <a className="link" href="#/nucleo/rituais">Abrir</a>
           </div>
           {r.routine.length === 0 && r.quitting.length === 0 ? (
             <Empty>Nenhum ritual ou hábito nesta semana.</Empty>
