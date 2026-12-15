@@ -3,6 +3,7 @@
 > **Status: IDEIA (15/12/2026).** Só idealização; nada aprovado para construir.
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
+> Prévia navegável, hoje × enxuto lado a lado: https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo
 > Prévia 2, telas por dentro: https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV (abas, telas internas, menu do + e o caminho de quem já usa: aviso único, favoritos trocados sozinhos, endereços antigos)
 
 ## Pedido do Leonardo (15/12)
