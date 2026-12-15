@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
-import { addMoodTag, clearMood, MOOD_GROUPS, moodInfo, moodInsights, MOODS, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
+import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, MOODS, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
 import { todayISO, WEEKDAYS, fromISO } from '../utils';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
@@ -164,7 +164,7 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
   const [adding, setAdding] = useState(false);
   const tags = data.moods[day]?.tags ?? [];
   const pinned = data.settings.moodPinned;
-  const groups = [...MOOD_GROUPS, { title: 'Minhas', tags: data.settings.moodTags }];
+  const groups = moodGroups(data);
   return (
     <Sheet
       title="Todas as opções"

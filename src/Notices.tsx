@@ -17,6 +17,7 @@ import {
 import type { AppData } from './types';
 import { todayISO } from './utils';
 import { dayToques, dismissToques, type Toque } from './toques';
+import { sessionMinutes } from './sessao';
 import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
@@ -24,7 +25,7 @@ const KIND_ICON: Record<NoticeKind, IconName> = {
   orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people',
 };
 const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
-  sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' },
+  sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 
@@ -65,7 +66,7 @@ export function useToques(): Toque[] {
   return useMemo(() => {
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    return dayToques(data, todayISO(), hm, data.settings.notices.dismissed);
+    return dayToques(data, todayISO(), hm, data.settings.notices.dismissed, sessionMinutes());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, tick]);
 }

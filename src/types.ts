@@ -132,6 +132,8 @@ export interface JournalEntry {
   prompt?: string;
   /** M51: cor do registro (id de NOTE_COLORS); '' = sem cor. */
   color?: string;
+  /** N17.5b: com quem foi o dia (ids de Pessoas). */
+  people?: string[];
   updatedAt: string;
 }
 
@@ -313,7 +315,8 @@ export interface NoticeState {
   toques: ToquesSettings;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase';
+/** `pessoas` (N17.4): convite para mandar mensagem a alguém depois de uma sessão longa no app. */
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas';
 
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */

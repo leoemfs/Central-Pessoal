@@ -94,3 +94,16 @@ test('M46: opções próprias, fixadas e a fileira do cartão', () => {
   assert.deepEqual(back.settings.moodTags, ['Pet']);
   assert.deepEqual(back.settings.moodPinned, MOOD_TAGS);
 });
+
+test('N17.5b: o grupo Pessoas do humor ganha os nomes da lista', async () => {
+  const { moodGroups } = await import('./mood.ts');
+  const d = emptyData();
+  const P = (name: string) => ({ id: name, name, relation: '', group: 'familia' as const, emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: '' });
+  const withPeople: AppData = { ...d, people: [P('Vó Maria'), P('ana'), P(' '), P('Família')], settings: { ...d.settings, moodTags: ['Pet'] } };
+  const g = moodGroups(withPeople);
+  assert.deepEqual(g.find((x) => x.title === 'Pessoas')!.tags.slice(-2), ['ana', 'Vó Maria']);
+  assert.equal(g.find((x) => x.title === 'Pessoas')!.tags.filter((t) => t === 'Família').length, 1);
+  assert.deepEqual(g[g.length - 1], { title: 'Minhas', tags: ['Pet'] });
+  const hidden = moodGroups({ ...withPeople, settings: { ...withPeople.settings, hiddenModules: ['pessoas'] } });
+  assert.ok(!hidden.find((x) => x.title === 'Pessoas')!.tags.includes('ana'));
+});

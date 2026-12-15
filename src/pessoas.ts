@@ -4,6 +4,10 @@
  * N17.2: aniversários entram sozinhos na Agenda (este ano e o próximo) e avisam no sino (no dia e 3 dias antes).
  * N17.3: de quanto em quanto tempo quer ver ou falar (intervalo), "Vi hoje" e "Falei hoje",
  * aviso leve no sino quando passa do prazo e visita marcada vira compromisso na Agenda.
+ * N17.4: vida fora do celular, toques leves e nunca cobrança: frase no Início de vez em quando,
+ * convite para mandar mensagem depois de uma sessão longa (no sino, como Toque do dia) e
+ * "Com quem você esteve esta semana?" na Revisão.
+ * N17.5b: widget "Faz tempo que não vê" no Início (com Vi hoje) e pessoas marcadas no Diário.
  */
 import type { AppData, CalendarEvent, Person, PersonGroup } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
@@ -362,3 +366,101 @@ export function syncVisitEvents(d: AppData, today: string = todayISO()): AppData
 
 /** Aniversários e visitas de Pessoas na Agenda. */
 export const syncPeopleEvents = (d: AppData, today: string = todayISO()): AppData => syncVisitEvents(syncBirthdayEvents(d, today), today);
+
+// ---------- Vida fora do celular (N17.4) ----------
+
+/** Frases leves do Início. Aparecem de vez em quando (1 dia a cada `OFFLINE_EVERY`). */
+export const OFFLINE_PHRASES = [
+  'O melhor do dia pode estar fora da tela.',
+  'Que tal um café com alguém que você gosta?',
+  'Uma mensagem curta já aproxima.',
+  'Às vezes, o melhor plano é estar com alguém.',
+  'Olhar nos olhos vale mais que rolar a tela.',
+  'Quem faz falta? Um "oi" já basta.',
+];
+export const OFFLINE_EVERY = 3;
+/** Minutos seguidos no app até aparecer o convite de mandar mensagem. */
+export const LONG_SESSION_MIN = 20;
+
+const dayNum = (day: string) => Math.round(fromISO(day).getTime() / 86400000);
+
+/** Frase do Início de hoje, ou null nos outros dias (sem lista de pessoas, ela não aparece). */
+export function offlinePhrase(people: Person[], today: string = todayISO()): string | null {
+  if (!people.length) return null;
+  const n = dayNum(today);
+  if (((n % OFFLINE_EVERY) + OFFLINE_EVERY) % OFFLINE_EVERY !== 0) return null;
+  const i = Math.floor(n / OFFLINE_EVERY);
+  return OFFLINE_PHRASES[((i % OFFLINE_PHRASES.length) + OFFLINE_PHRASES.length) % OFFLINE_PHRASES.length];
+}
+
+/** Alguém para mandar mensagem: quem passou do prazo primeiro, senão quem você não vê há mais tempo.
+ *  Null sem pessoas ou se você já viu ou falou com alguém hoje (o convite já foi atendido). */
+export function messageInvite(people: Person[], today: string = todayISO()): Person | null {
+  if (!people.length || people.some((p) => p.seen.includes(today) || p.talked.includes(today))) return null;
+  return overdueContacts(people, today)[0]?.person ?? byLongestAway(people)[0];
+}
+
+export interface WeekCompany {
+  person: Person;
+  seen: number;
+  talked: number;
+}
+
+/** Com quem você esteve na semana (de `start` a `end`, inclusive): quem viu primeiro, depois quem mais falou. */
+export function weekCompany(people: Person[], start: string, end: string): WeekCompany[] {
+  const inWeek = (d: string) => d >= start && d <= end;
+  return people
+    .map((p) => ({ person: p, seen: p.seen.filter(inWeek).length, talked: p.talked.filter(inWeek).length }))
+    .filter((c) => c.seen + c.talked > 0)
+    .sort((a, b) => b.seen - a.seen || b.talked - a.talked || a.person.name.localeCompare(b.person.name, 'pt-BR'));
+}
+
+// ---------- N17.5b: widget "Faz tempo que não vê" ----------
+
+/** Sem intervalo escolhido, entra no widget quem você não vê nem fala há este tanto de dias. */
+export const MISS_DAYS = 30;
+/** Quantas pessoas o widget mostra no máximo. */
+export const MISS_MAX = 3;
+
+export interface MissView {
+  person: Person;
+  /** Dias desde o último contato (ou desde que entrou na lista). */
+  away: number;
+  /** Ainda sem nenhum "Vi hoje" ou "Falei hoje". */
+  never: boolean;
+}
+
+/** Quem faz tempo que você não vê: primeiro quem passou do prazo escolhido; depois, sem intervalo,
+ *  quem está há 30 dias ou mais sem contato. Fica fora quem tem visita marcada, quem já foi visto
+ *  ou falado hoje e quem está dentro do prazo. Tom carinhoso: só mostra, nunca cobra. */
+export function missingPeople(people: Person[], today: string = todayISO(), max = MISS_MAX): MissView[] {
+  const late: { v: MissView; late: number }[] = [];
+  const quiet: MissView[] = [];
+  for (const p of people) {
+    if (p.visit && p.visit.date >= today) continue;
+    const last = lastSeen(p);
+    const base = last ?? (isDay(p.createdAt.slice(0, 10)) ? p.createdAt.slice(0, 10) : today);
+    const away = Math.max(0, daysBetween(base, today));
+    if (away === 0) continue;
+    const v = { person: p, away, never: !last };
+    if (p.every) {
+      const c = contactStatus(p, today)!;
+      if (c.late > 0) late.push({ v, late: c.late });
+    } else if (away >= MISS_DAYS) quiet.push(v);
+  }
+  const byName = (a: MissView, b: MissView) => a.person.name.localeCompare(b.person.name, 'pt-BR');
+  late.sort((a, b) => b.late - a.late || byName(a.v, b.v));
+  quiet.sort((a, b) => b.away - a.away || byName(a, b));
+  return [...late.map((x) => x.v), ...quiet].slice(0, max);
+}
+
+/** Linha do widget: "faz 5 semanas" ou "ainda sem encontro anotado". */
+export const missLabel = (m: MissView): string => (m.never ? 'ainda sem encontro anotado' : `faz ${spanLabel(m.away)}`);
+
+// ---------- N17.5b: Diário (com quem foi o dia) ----------
+
+/** Nomes das pessoas marcadas num registro, na ordem da lista (quem saiu da lista some). */
+export function peopleNames(people: Person[], ids: string[] | undefined): string[] {
+  if (!ids?.length) return [];
+  return people.filter((p) => ids.includes(p.id)).map((p) => p.name.trim()).filter(Boolean);
+}

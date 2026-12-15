@@ -18450,3 +18450,15 @@ body:not(.no-glass) .mj-wins {
 .person-av.big { width: 76px; height: 76px; font-size: 32px; }
 .person-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 12px; text-align: center; }
 .person-why { font-style: italic; }
+/* N17.4: frase de vida fora do celular no Início */
+.offline-card > a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.offline-card > .icon:first-child {
+  color: var(--accent-text);
+}

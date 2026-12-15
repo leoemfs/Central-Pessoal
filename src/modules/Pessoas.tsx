@@ -7,10 +7,13 @@ import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import {
-  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, newPerson, nextBirthday, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
+import { isFreeDay } from '../diaLivre';
+import { isHidden } from '../setup';
+import { dismissToques } from '../toques';
 
 /**
  * Pessoas (N17.1): quem importa e o que a pessoa é para você. Endereços:
@@ -74,6 +77,7 @@ export function PessoasPage({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   const { setOpen, sheet } = usePersonSheet();
   const today = todayISO();
+  useOpenFromAddress(route, 'pessoas', setOpen);
   useSubAction(route, 'pessoas', { nova: () => setOpen(newPerson(group === 'todas' ? 'familia' : group)) });
   const guideOff = data.settings.guidesOff.includes('pessoas');
   usePageMenu([
@@ -372,5 +376,66 @@ export function BirthdayHomeCard() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** N17.5b: widget "Faz tempo que não vê" (até 3 pessoas, com Vi hoje). Só mostra, sem cobrança; some no Dia livre. */
+export function MissHomeCard() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  if (isHidden(data, 'pessoas') || isFreeDay(data, today)) return null;
+  const list = missingPeople(data.people, today);
+  if (!list.length) return null;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Faz tempo que não vê</h2>
+        <a className="link" href="#/visitas">Ver tudo</a>
+      </div>
+      <ul className="list">
+        {list.map((m) => (
+          <li key={m.person.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <a className="row" style={{ flex: 1, minWidth: 0 }} href={`#/visitas/abrir-${m.person.id}`}>
+              <Avatar p={m.person} />
+              <span className="row-body">
+                <span className="row-title">{m.person.name || 'Sem nome'}</span>
+                <span className="row-meta">{[m.person.relation, missLabel(m)].filter(Boolean).join(' · ')}</span>
+              </span>
+            </a>
+            <button
+              type="button"
+              className="chip-btn"
+              onClick={() => {
+                update(savePerson(toggleSeen(m.person, today)));
+                notify('Que bom!', `Encontro com ${m.person.name.trim() || 'essa pessoa'} anotado.`);
+              }}
+            >
+              Vi hoje
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** N17.4: frase leve no Início, de vez em quando (some no Dia livre; × dispensa por hoje). */
+export function OfflineCard() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const key = `toque:fora:${today}`;
+  const phrase = offlinePhrase(data.people, today);
+  if (!phrase || isHidden(data, 'pessoas') || isFreeDay(data, today) || key in data.settings.notices.dismissed) return null;
+  return (
+    <div className="card rhythm-card offline-card">
+      <Icon name="people" size={22} />
+      <a href="#/visitas">
+        <strong>{phrase}</strong>
+        <span className="muted small">Ver suas pessoas</span>
+      </a>
+      <button type="button" className="icon-btn" aria-label="Dispensar por hoje" onClick={() => update((d) => dismissToques(d, [key], today))}>
+        <Icon name="x" size={18} />
+      </button>
+    </div>
   );
 }

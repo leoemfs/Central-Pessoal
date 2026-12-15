@@ -213,3 +213,76 @@ test('visita marcada vira compromisso; a que passou fica, a trocada sai', () => 
   // Pessoa saiu da lista: as visitas dela saem.
   assert.equal(syncVisitEvents({ ...d, people: [] }, '2026-12-25').events.length, 0);
 });
+
+// ---------- N17.4 Vida fora do celular ----------
+import { offlinePhrase, messageInvite, weekCompany, OFFLINE_EVERY } from './pessoas.ts';
+import { dayToques } from './toques.ts';
+
+test('frase do Início aparece só de vez em quando e nunca sem pessoas', () => {
+  const people = [P({ name: 'Ana' })];
+  const days = Array.from({ length: 9 }, (_, i) => `2026-12-${String(10 + i).padStart(2, '0')}`);
+  const shown = days.filter((d) => offlinePhrase(people, d));
+  assert.equal(shown.length, 9 / OFFLINE_EVERY);
+  assert.equal(offlinePhrase([], shown[0]), null);
+});
+
+test('convite de mensagem: atrasado primeiro, some se já falou com alguém hoje', () => {
+  const ana = P({ name: 'Ana', seen: ['2026-12-10'] });
+  const bia = P({ name: 'Bia', seen: ['2026-11-01'], every: 7 });
+  assert.equal(messageInvite([ana, bia], '2026-12-15')?.name, 'Bia');
+  assert.equal(messageInvite([ana, P({ name: 'Caio' })], '2026-12-15')?.name, 'Caio');
+  assert.equal(messageInvite([ana, { ...bia, talked: ['2026-12-15'] }], '2026-12-15'), null);
+  assert.equal(messageInvite([], '2026-12-15'), null);
+});
+
+test('com quem você esteve: só dias da semana, quem viu primeiro', () => {
+  const ana = P({ name: 'Ana', talked: ['2026-12-15', '2026-12-14'] });
+  const bia = P({ name: 'Bia', seen: ['2026-12-16'] });
+  const caio = P({ name: 'Caio', seen: ['2026-12-01'] });
+  const w = weekCompany([ana, bia, caio], '2026-12-14', '2026-12-20');
+  assert.deepEqual(w.map((c) => [c.person.name, c.seen, c.talked]), [['Bia', 1, 0], ['Ana', 0, 2]]);
+});
+
+test('toque de Pessoas: só depois da sessão longa, respeita Dia livre, silêncio e dispensa', () => {
+  const d0 = normalize({ people: [P({ name: 'Ana Souza', createdAt: '2026-12-01T10:00:00Z' })] });
+  const has = (d: typeof d0, now = '15:00', min = 25, dis: Record<string, string> = {}) => dayToques(d, '2026-12-15', now, dis, min).some((t) => t.id === 'pessoas');
+  assert.equal(has(d0, '15:00', 5), false);
+  assert.equal(has(d0), true);
+  assert.match(dayToques(d0, '2026-12-15', '15:00', {}, 25).find((t) => t.id === 'pessoas')!.title, /Ana/);
+  assert.equal(has(d0, '23:00'), false);
+  assert.equal(has({ ...d0, freeDay: { day: '2026-12-15' } as typeof d0.freeDay }), false);
+  assert.equal(has(d0, '15:00', 25, { 'toque:pessoas:2026-12-15': '2026-12-15' }), false);
+  const off = { ...d0, settings: { ...d0.settings, notices: { ...d0.settings.notices, toques: { ...d0.settings.notices.toques, items: { ...d0.settings.notices.toques.items, pessoas: { on: false, time: '' } } } } } };
+  assert.equal(has(off), false);
+  assert.equal(has({ ...d0, people: [] }), false);
+});
+
+test('N17.5b: widget "Faz tempo que não vê"', async () => {
+  const { missingPeople, missLabel, MISS_DAYS } = await import('./pessoas.ts');
+  const today = '2026-12-15';
+  const list = [
+    P({ name: 'Ana', every: 7, seen: ['2026-11-20'] }), // 25 dias; prazo de 7: 18 dias atrasada
+    P({ name: 'Bia', every: 30, seen: ['2026-12-01'] }), // dentro do prazo
+    P({ name: 'Caio', seen: ['2026-10-01'] }), // sem intervalo, 75 dias
+    P({ name: 'Duda', talked: ['2026-12-01'] }), // sem intervalo, 14 dias: fica fora
+    P({ name: 'Edu', every: 7, seen: ['2026-11-01'], visit: { date: '2026-12-20', time: '' } }), // visita marcada segura
+    P({ name: 'Fê', createdAt: '2026-09-01T10:00:00.000Z' }), // nunca vista, na lista há mais de 30 dias
+    P({ name: 'Gil', seen: [today], every: 7 }), // vista hoje
+  ];
+  const m = missingPeople(list, today);
+  assert.deepEqual(m.map((x) => x.person.name), ['Ana', 'Fê', 'Caio']);
+  assert.equal(missLabel(m[0]), 'faz 3 semanas');
+  assert.equal(missLabel(m[1]), 'ainda sem encontro anotado');
+  assert.equal(missingPeople(list, today, 1).length, 1);
+  assert.equal(missingPeople([P({ name: 'Hugo', seen: [`2026-11-${String(15 - (MISS_DAYS - 30)).padStart(2, '0')}`] })], today).length, 1);
+  assert.deepEqual(missingPeople([], today), []);
+});
+
+test('N17.5b: Diário guarda com quem foi o dia', async () => {
+  const { peopleNames } = await import('./pessoas.ts');
+  const ppl = [P({ id: 'a', name: 'Ana' }), P({ id: 'b', name: 'Bruno' })];
+  assert.deepEqual(peopleNames(ppl, ['b', 'sumiu', 'a']), ['Ana', 'Bruno']);
+  assert.deepEqual(peopleNames(ppl, undefined), []);
+  const d = normalize({ journal: [{ id: 'j1', title: 'Almoço', people: ['a', 3, 'a', ''] }, { id: 'j2', title: 'Velho' }] });
+  assert.deepEqual(d.journal.map((j) => j.people), [['a'], []]);
+});

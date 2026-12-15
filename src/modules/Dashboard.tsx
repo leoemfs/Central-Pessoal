@@ -25,6 +25,7 @@ import { PinnedLists } from './Listas';
 import { VoucherAlerts } from './financas/Vale';
 import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
+import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
 import { activeCycles, cycleCounts, library } from '../estudos';
 import { GoalsCard } from './Objetivos';
@@ -37,7 +38,7 @@ import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
 import { BalancesWidget, BillsWidget, LeftoverWidget } from './financas/FinWidgets';
-import { BirthdayHomeCard } from './Pessoas';
+import { BirthdayHomeCard, MissHomeCard } from './Pessoas';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -162,6 +163,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'ritmo', label: 'Convite do Diário', node: (
       <JournalRhythmCard />
     ) },
+    // N17.4: frase leve de vida fora do celular (de vez em quando).
+    { id: 'fora', label: 'Vida fora do celular', node: (
+      <OfflineCard />
+    ) },
     { id: 'perfil', label: 'Complete seu perfil', node: (
       <AskCard onAnswer={() => setInterview(true)} />
     ) },
@@ -214,6 +219,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'aniversario', label: 'Próximo aniversário', node: (
       <BirthdayHomeCard />
+    ) },
+    { id: 'faztempo', label: 'Faz tempo que não vê', node: (
+      <MissHomeCard />
     ) },
     { id: 'revisao', label: 'Hora da revisão', node: (
       (new Date().getDay() === 0 || new Date().getDay() === 1) && (

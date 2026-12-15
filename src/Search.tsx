@@ -104,6 +104,13 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.career.meetings.filter((m) => has(m.title, m.with, m.notes)).map((m) => ({ key: m.id, icon: 'calendar' as IconName, title: m.title, meta: `Reunião · ${formatDMY(m.date)}`, to: `carreira/abrir-m-${m.id}` })),
       ...data.career.projects.filter((p) => has(p.name, p.area)).map((p) => ({ key: p.id, icon: 'briefcase' as IconName, title: p.name, meta: 'Projeto', to: `carreira/abrir-p-${p.id}` })),
     ]);
+    // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, por que importa, telefone).
+    add('pessoas', 'Pessoas', () =>
+      data.people
+        .filter((p) => has(p.name, p.relation, p.why, p.phone))
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+        .map((p) => ({ key: p.id, icon: 'people' as IconName, title: p.name || 'Sem nome', meta: p.relation || 'Pessoa', to: `pessoas/abrir-${p.id}` })),
+    );
     add('arquivo', 'Notas', () =>
       data.notes.filter((n) => has(n.title, n.content, n.category)).map((n) => ({ key: n.id, icon: (n.kind === 'ideia' ? 'bulb' : 'note') as IconName, title: n.title || 'Sem título', meta: `${n.archived ? 'Arquivada · ' : n.kind === 'ideia' ? 'Ideia · ' : ''}${n.content.slice(0, 60)}`, to: `${noteSection(n)}/abrir-${n.id}` })),
     );
