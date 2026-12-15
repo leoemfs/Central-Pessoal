@@ -41,6 +41,17 @@ Prévia: https://claude.ai/artifact/XqHUV1M7CDNeDBdYCQUVFZ
 - Toque rápido abre, como hoje; rolar o menu continua funcionando (mexer o dedo antes do meio segundo é rolagem).
 - O lápis fica só para escolher os favoritos da barra; as setas de ordem saem. A ordem vai para os dados (com padrão no `normalize()`).
 
+## Ligações: pacote Corpo e mente + E84 (15/12)
+Núcleo + Saúde viram **um módulo só**, com o id interno `nucleo` (para não mexer nos dados: hábitos, `health`, favoritos e ordem do menu seguem iguais). O nome na tela vira **Corpo e mente**.
+1. **Jornada:** nada muda. Hábitos dão XP e atributos como hoje (`jornada/missions.ts`); água na meta e remédios em dia seguem dando +3 RES. Missões que levam ao Núcleo ou à Saúde passam a abrir Corpo e mente. Funciona com a Jornada desligada.
+2. **Widgets:** os mesmos do Início ("Saúde (água e sono)", "Hábitos de hoje", "Práticas da semana", "Sequência"); só o destino do toque muda para Corpo e mente (aba certa). O cartão "Saúde" passa a pertencer ao módulo Corpo e mente (some se ele for desligado).
+3. **Avisos e notificações:** os mesmos (hábito em risco, toques de água e sono, doses de remédio, consultas e check-ups). Só o link "Abrir" muda de lugar; nada novo no sino.
+4. **Barra e subabas:** barra **Rotinas · Corpo e mente · Progresso**. Casa com abas **Hoje · Hábitos · Mente · Treino · Saúde** (a aba Saúde mantém as partes Dieta · Remédios · Consultas · Medidas). **Hoje** junta "Rotina de hoje" com o Hoje da Saúde (água, sono, remédios, consulta). **Progresso + Registros numa tela só**: o Progresso ganha a parte de Saúde (água, sono, remédios, dieta, peso) que estava nos Registros. Menu do + único: primeiro **Registrar** (água, sono, dose, treino feito), depois **Criar** (hábito, rotina, remédio, consulta, ficha de treino) e, separado, Categorias.
+5. **Outros módulos:** usa Você (hábitos sugeridos, horários de sono) e Listas (receitas da dieta); entrega para Agenda (hábitos, consultas e check-ups), Revisão (cartão "Núcleo" vira "Corpo e mente"), Humor (dias com treino), Google Agenda (doses), Busca (hábitos, remédios, consultas, agora sob "Corpo e mente"). **Endereços antigos** (`#/saude`, `#/saudehoje`, `#/saudereg`, `#/saudedia`, `#/saudehist`, `#/nucleo/mente`, `#/nucleo/corpo`) levam à aba certa. **Favorito "Saúde"** vira "Corpo e mente" sozinho (sem repetir); Saúde desligada na montagem não desliga o Corpo e mente. Aviso único no Início, uma vez: "Núcleo e Saúde viraram Corpo e mente. Nada foi perdido." Atualizar o Mapa dos módulos.
+6. **Design:** prévias aprovadas: navegável hoje × enxuto (https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo) e telas por dentro (https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV).
+
+**E84 (junto):** a gaveta e a barra lateral passam a mostrar Corpo e mente no lugar de Núcleo e Saúde (13 módulos até o pacote Evolução). Segurar meio segundo e arrastar troca a ordem (mesma ordem guardada hoje, `cards['mais']` e `cards['mais-atalhos']`), reaproveitando o arrastar dos cartões do Início (`src/cardDrag.tsx`). O lápis fica só para os favoritos da barra; as setas saem.
+
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
