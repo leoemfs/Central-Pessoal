@@ -26,6 +26,8 @@
 | **N17.3 Visitas e contato** | Para cada pessoa, **de quanto em quanto tempo** quer ver ou falar (toda semana, a cada 15 dias, todo mês, a cada 3 meses, sem lembrete). Botão "Vi hoje" / "Falei hoje" (um toque). Quando passa do prazo: aviso leve ("Faz 5 semanas que você não vê a vó Maria"). Visita marcada vira compromisso na Agenda. | M |
 | **N17.4 Vida fora do celular** | Toques leves, nunca cobrança: (a) frase no Início de vez em quando ("O melhor do dia pode estar fora da tela"); (b) no fim de uma sessão longa no app, convite para mandar mensagem a alguém da lista; (c) na Revisão semanal, "Com quem você esteve esta semana?". Respeita o **Dia livre** (DiaLivre) e o **N14 Toques do dia**. **Feito na v0.230.0:** frase 1 dia a cada 3 (× dispensa por hoje); convite depois de 20 min seguidos no app, uma vez por dia, como Toque do dia "Mandar mensagem a alguém" (fora do máximo por dia, senão nunca caberia com sono, água e Diário); Revisão com quem você viu ou falou na semana. | P |
 
+| **N17.5 Ligações** (aprovado 15/12) | **a)** Busca acha pessoas; Jornada: XP de "Vi alguém querido" e "Falei com alguém" + missão da semana "Encontrar uma pessoa da lista" (nada de punição). **b)** Diário: marcar com quem foi o dia; widget "Faz tempo que não vê" (com Vi hoje); Humor: grupo Pessoas. Fica para depois: "Visita" no +, escolher os dias antes do aniversário; importar contatos com o app Android (N4). | M + M |
+
 ## Ligações
 - **Jornada:** ações "Vi alguém querido" e "Liguei para alguém" dão XP; missão da semana "Encontrar uma pessoa da lista". Nada de punição por não ver.
 - **Widgets:** "Próximo aniversário" e "Faz tempo que não vê" (com botão "Vi hoje").
