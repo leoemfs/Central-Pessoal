@@ -7,7 +7,7 @@
  */
 import { hideCard, showCard, type CardLayout } from './cardLayout.ts';
 import { homeCardOn, type NoticeModes } from './widgets.ts';
-import { addWidget, inGrid, removeWidget, resolveGrid, type WidgetInfo, type WSlot } from './widgetGrid.ts';
+import { addWidget, inGrid, removeWidget, resolveGrid, slot, type WidgetInfo, type WSlot } from './widgetGrid.ts';
 
 export const HOME_SCREEN = 'inicio';
 
@@ -24,6 +24,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
   { id: 'fora', label: 'Vida fora do celular', mod: 'pessoas', invite: true },
   { id: 'perfil', label: 'Complete seu perfil', invite: true },
+  // N16: o Tempo entra primeiro (a grade de quem já usava ganha ele no topo, ver `tempoIntoGrid`).
+  { id: 'tempo', label: 'Tempo', mod: 'tempo' },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
   { id: 'saude', label: 'Saúde (água e sono)', mod: 'saude' },
   { id: 'dia', label: 'Seu dia' },
@@ -91,4 +93,17 @@ export function setHomeCard(
   const g = homeGrid(grid, layout);
   if (c?.invite) return { grid: g, layout: on ? showCard(HOME_INVITES, layout, id) : hideCard(HOME_INVITES, layout, id) };
   return { grid: on ? addWidget(g, id, c?.size ?? 'M') : removeWidget(g, id), layout: layout ?? { order: [], hidden: [] } };
+}
+
+/** N16: põe o widget Tempo no topo de uma grade já salva (se ainda não estiver nela). */
+export function tempoIntoGrid(grid: WSlot[] | null): WSlot[] | null {
+  if (!grid || grid.some((s) => s.widgets.includes('tempo'))) return grid;
+  return [slot('tempo', 'M'), ...grid];
+}
+
+/** N16: sem grade salva, a ordem antiga do Início ganha o Tempo em primeiro (a grade sai dela). */
+export function tempoIntoLayout(cards: Record<string, CardLayout>, on: boolean): Record<string, CardLayout> {
+  const l = cards[HOME_SCREEN];
+  if (!on || !l || !l.order.length || l.order.includes('tempo')) return cards;
+  return { ...cards, [HOME_SCREEN]: { ...l, order: ['tempo', ...l.order] } };
 }

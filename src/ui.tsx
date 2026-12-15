@@ -130,6 +130,9 @@ const P: Record<string, ReactNode> = {
   cake: <><path d="M4 20.5h16v-8H4z" /><path d="M4 16c2 1.4 4 1.4 6 0s4-1.4 6 0 2.7 1.4 4 0" /><path d="M12 8.5v4M12 4.5c.8.8.8 1.8 0 2.4-.8-.6-.8-1.6 0-2.4z" /></>,
   message: <path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z" />,
   cloud: <path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.6 4.5 4.5 0 0 0 7 18.5Z" />,
+  // N16: Tempo (sol atrás da nuvem) e chuva.
+  weather: <><path d="M8.5 3v1.2M3.4 8.5h1.2M4.9 4.9l.9.9M12.1 4.9l-.9.9" /><path d="M5.6 11.2a3.5 3.5 0 0 1 6.3-3.6" /><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.4-.6A3.8 3.8 0 0 0 9 20Z" /></>,
+  rain: <><path d="M7 15.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 6.6 4.5 4.5 0 0 0 7 15.5Z" /><path d="m9 18-1 2.5M13 18l-1 2.5M17 18l-1 2.5" /></>,
 };
 
 export type IconName = keyof typeof P;

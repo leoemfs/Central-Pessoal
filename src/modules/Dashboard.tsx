@@ -33,6 +33,7 @@ import { homeCardOn } from '../widgets';
 import { ModesSheet } from '../AvisosWidgets';
 import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
 import { HabitsTodayWidget, PracticesWidget, StreakWidget } from './NucleoWidgets';
+import { TempoWidget } from './Tempo';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
@@ -264,6 +265,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },
     { id: 'pratica', label: 'Práticas da semana', node: <PracticesWidget size="G" />, sizes: { P: <PracticesWidget size="P" />, M: <PracticesWidget size="M" />, G: <PracticesWidget size="G" /> } },
+    { id: 'tempo', label: 'Tempo', node: <TempoWidget size="G" />, sizes: { P: <TempoWidget size="P" />, M: <TempoWidget size="M" />, G: <TempoWidget size="G" /> } },
     { id: 'sequencia', label: 'Sequência', node: null, sizes: { P: <StreakWidget size="P" />, M: <StreakWidget size="M" />, G: <StreakWidget size="G" /> } },
   ];
 

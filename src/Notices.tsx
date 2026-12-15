@@ -18,11 +18,13 @@ import type { AppData } from './types';
 import { todayISO } from './utils';
 import { dayToques, dismissToques, type Toque } from './toques';
 import { sessionMinutes } from './sessao';
+import { useWeather } from './tempoStore';
+import { rainToday } from './tempo';
 import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', tempo: 'weather',
 };
 const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
@@ -33,6 +35,8 @@ const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'o
 export function useNotices(): Notice[] {
   const { data } = useStore();
   const cloud = useCloud();
+  // N16: a previsão (guardada no aparelho) dá o "Hoje vai chover".
+  const weather = useWeather(data.settings.weather);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => setTick((x) => x + 1), 60_000);
@@ -49,10 +53,11 @@ export function useNotices(): Notice[] {
       backupDays,
       cloudStuck: !!cloud && cloud.status !== 'ok' && cloud.status !== 'salvando' && (cloudDays === null || cloudDays >= 1),
       cloudDays,
+      rain: rainToday(weather.fc, now),
     };
     return visibleNotices(allNotices(data, today, now, env), data.settings.notices, now);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, cloud, tick]);
+  }, [data, cloud, tick, weather.fc]);
 }
 
 /** N14: toques do dia à mostra agora (recalcula a cada minuto, para chegarem na hora). */

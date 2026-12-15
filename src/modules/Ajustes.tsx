@@ -13,6 +13,8 @@ import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModu
 import { RhythmPicker, openSetup } from './Montagem';
 import { HOME_SCREEN, homeToggles, setHomeCard } from '../homeCards';
 import { NotificacoesPage } from './Notificacoes';
+import { CityPicker } from './Tempo';
+import { placeName } from '../tempo';
 import { toquesOnCount } from '../toques';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
@@ -362,6 +364,17 @@ export function Ajustes({ route }: ViewProps) {
                       ? 'Só o sino suave no começo, na troca de passo e no fim.'
                       : 'Nenhum som. Os passos aparecem só na tela.'}
                 </p>
+              </Line>
+            </div>
+          </>
+        )}
+
+        {!data.settings.hiddenModules.includes('tempo') && (
+          <>
+            <h3 className="set-block">Tempo</h3>
+            <div className="set-group">
+              <Line id="tempo" label="Cidade do Tempo" value={data.settings.weather.mode ? placeName(data.settings.weather) : 'Escolher'} {...lineProps}>
+                <CityPicker />
               </Line>
             </div>
           </>

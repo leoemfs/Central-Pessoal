@@ -196,6 +196,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
+  { id: 'tempo', label: 'Tempo', icon: 'weather', to: 'tempo' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 
