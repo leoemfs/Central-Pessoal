@@ -3,15 +3,16 @@
  * Contas: bancos, contas digitais e carteira, com saldo, extrato, ajuste e transferência.
  * Cartões: crédito (faturas) e vales (VR/VA), que antes moravam numa aba da casa de Finanças.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
 import { useSubAction } from '../../router';
-import { ACCOUNT_COLORS, accountBalance, accountMoves, addAccount, addTransfer, adjustBalance, editAccount, newAccount, removeAccount, totalBalance } from '../../accounts';
+import { ACCOUNT_COLORS, accountBalance, accountMoves, addAccount, addTransfer, adjustBalance, adjustWithEntry, editAccount, newAccount, removeAccount, totalBalance } from '../../accounts';
 import { cardUsed, getInvoice, openInvoiceMonth } from '../../finance';
 import type { BankAccount, VoucherCard } from '../../types';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
-import { Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
+import { Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Progress, Segmented, Sheet, Toggle, type IconName } from '../../ui';
+import { quickCategories } from '../../finWidgets';
 import { usePageMenu } from '../../PageMenu';
 import { CardForm } from './CardForm';
 import { InvoiceSheet } from './InvoiceSheet';
@@ -263,21 +264,80 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
 
 function AdjustSheet({ account, onClose }: { account: BankAccount; onClose: () => void }) {
   const { data, update } = useStore();
+  const today = todayISO();
   const bal = accountBalance(data, account);
   const [cents, setCents] = useState(Math.round(Math.max(0, bal) * 100));
+  const diff = Math.round(cents - bal * 100) / 100;
+  const out = diff < 0;
+  // M68: a diferença pode virar gasto (saldo menor) ou entrada (saldo maior), já paga, nessa conta.
+  const [asEntry, setAsEntry] = useState(true);
+  const q = useMemo(() => quickCategories(data, today, 99), [data, today]);
+  const [cat, setCat] = useState(q.last ?? '');
+  const [src, setSrc] = useState(data.incomeSources[0]?.id ?? '');
+  const [desc, setDesc] = useState('');
+  const options = out ? q.ids.map((id) => ({ id, name: data.categories.find((c) => c.id === id)?.name ?? '' })) : data.incomeSources.map((x) => ({ id: x.id, name: x.name }));
+  const pick = out ? cat : src;
+  const entry = asEntry && diff !== 0 && !!pick;
+  const save = () => {
+    const value = cents / 100;
+    if (entry) {
+      update((d) => adjustWithEntry(d, account.id, value, { categoryId: cat, sourceId: src, description: desc, date: today }));
+      notify(out ? 'Gasto lançado' : 'Entrada lançada', `${account.name}: ${formatMoney(Math.abs(diff))}`);
+    } else {
+      update((d) => adjustBalance(d, account.id, value));
+      notify('Saldo ajustado', `${account.name}: ${formatMoney(value)}`);
+    }
+    onClose();
+  };
   return (
     <Sheet
       title={`Ajustar saldo · ${account.name}`}
       onClose={onClose}
       footer={
-        <button type="button" className="btn primary block" onClick={() => (update((d) => adjustBalance(d, account.id, cents / 100)), notify('Saldo ajustado', `${account.name}: ${formatMoney(cents / 100)}`), onClose())}>
-          <Icon name="check" /> Ajustar
+        <button type="button" className="btn primary block" onClick={save}>
+          <Icon name="check" /> {entry ? (out ? 'Ajustar e lançar gasto' : 'Ajustar e lançar entrada') : 'Ajustar'}
         </button>
       }
     >
-      <Field label="Saldo de verdade agora" hint={`No app: ${formatMoney(bal)}. Use quando não bater com o banco (ex.: um gasto que não foi anotado). O histórico não muda.`}>
+      <Field label="Saldo de verdade agora" hint={`No app: ${formatMoney(bal)}.`}>
         <MoneyInput cents={cents} onChange={setCents} label="Saldo de verdade agora" large autoFocus />
       </Field>
+      {diff !== 0 && (
+        <>
+          <p className={out ? 'red' : 'green'}>
+            Diferença: {out ? '−' : '+'}
+            {formatMoney(Math.abs(diff))}
+          </p>
+          <div className="toggle-row">
+            <div>
+              <strong>{out ? 'Lançar como gasto' : 'Lançar como entrada'}</strong>
+              <span className="muted small">{out ? 'Para o gasto que ficou sem anotar.' : 'Para a entrada que ficou sem anotar.'}</span>
+            </div>
+            <Toggle label={out ? 'Lançar como gasto' : 'Lançar como entrada'} checked={asEntry} onChange={setAsEntry} />
+          </div>
+          {asEntry &&
+            (options.length > 0 ? (
+              <>
+                <Field label={out ? 'Categoria' : 'Fonte'}>
+                  <div className="chips wrap" role="radiogroup" aria-label={out ? 'Categoria' : 'Fonte'}>
+                    {options.map((o) => (
+                      <button key={o.id} type="button" role="radio" aria-checked={pick === o.id} className={`chip-btn${pick === o.id ? ' on' : ''}`} onClick={() => (out ? setCat(o.id) : setSrc(o.id))}>
+                        {o.name}
+                      </button>
+                    ))}
+                  </div>
+                </Field>
+                <Field label="Descrição (opcional)">
+                  <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ajuste de saldo" />
+                </Field>
+                <p className="muted small">{out ? 'Entra hoje, já pago por esta conta, e conta no Orçamento e nos Relatórios.' : 'Entra hoje, já recebida nesta conta, e conta nos Relatórios.'}</p>
+              </>
+            ) : (
+              <p className="muted small">{out ? 'Crie uma categoria em Finanças para lançar o gasto.' : 'Crie uma fonte em Receitas para lançar a entrada.'}</p>
+            ))}
+          {!asEntry && <p className="muted small">Só troca o saldo; nada entra no histórico.</p>}
+        </>
+      )}
     </Sheet>
   );
 }
