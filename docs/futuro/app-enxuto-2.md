@@ -1,6 +1,6 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
-> **Status: IDEIA (15/12/2026).** Só idealização; nada aprovado para construir.
+> **Status: APROVADO (15/12/2026), ainda não construir.** Começar pelo pacote Corpo e mente, numa sessão nova.
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 > Prévia navegável, hoje × enxuto lado a lado: https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo
@@ -26,7 +26,13 @@ Juntar mais coisas: verificar repetições e criar módulos mais abrangentes. El
 De **14 para 12** módulos: Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Diário, Notas, Eventos, Corpo e mente, Evolução.
 **Ficam como estão:** Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Diário e Notas (assunto próprio, sem repetição).
 
-## Antes de construir (se aprovado)
+## Decidido na prévia navegável (15/12)
+- **Revisão sai do Diário** e vai para Evolução › Revisões.
+- **Progresso + Registros viram uma tela só** em Corpo e mente (hábitos, água, sono, treino, peso).
+- **Diário, 3º espaço da barra: Memórias** (Humor · Diário · Memórias). Ideia do Leonardo: rever registros daquele dia em outros anos e os registros com fotos. **A especificar** (com prévia) no pacote Evolução, quando a Revisão sair. O Buscar não vai para a barra: já está no ⋮.
+- **Construção aprovada**, começando pelo pacote Corpo e mente. Ainda não construir.
+
+## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
 - **Nada se perde:** dados continuam (`normalize()`), endereços antigos levam ao lugar novo, favoritos antigos são trocados pelo módulo novo.
