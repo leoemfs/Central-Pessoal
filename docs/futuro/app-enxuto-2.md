@@ -19,6 +19,13 @@ Juntar mais coisas: verificar repetições e criar módulos mais abrangentes. El
 | ~~Diário + Notas → Escritos~~ **(recusado, 15/12)** | Os dois são texto seu; o editor único (E82) já vai unir as ferramentas; "Três coisas boas" (Mente) já vira registro do Diário | Diário · Notas · Humor |
 | **Objetivos + Você + Revisão → Evolução** | Metas em Objetivos, Você (já movidas no E5), Carreira e desafios da Metamorfose; revisões na Revisão semanal, no Diário e na Metamorfose | Metas (com selo de origem) · Revisões · Perfil |
 
+## Pacote extra: Listas entra em Notas (E85, ideia do Leonardo, 15/12)
+Prévia simples: https://claude.ai/artifact/P19Vt9z8pUSg7tFoHQNAfD
+- "Listas como módulo separado está sobrando": Notas e Listas oferecem quase a mesma coisa e podem trabalhar juntas.
+- Na barra de Notas, **Arquivados** sai (vai para o ⋮ de Notas) e o espaço vira **Listas**, com as fichas das categorias.
+- Listas sai do menu principal (de 12 para 11 módulos).
+- **Decidido na prévia (15/12, aprovado):** Compras e Preços viram **abas** dentro de Listas (**Listas · Compras · Preços**, com fichas das categorias); Receitas no ⋮ de Listas; o nome no menu continua só **Notas**. Construir depois de Tempo e Eventos, numa sessão própria. Ligações a conferir: Finanças (despesa "Mercado · loja"), Corpo e mente (receitas da dieta, compras da semana), Início (listas fixadas), Busca, favorito Listas e endereços antigos.
+
 ## Trocas de lugar (pedido do Leonardo, 15/12)
 - **Tempo vira atalho da gaveta:** a tela continua igual; sai da lista de módulos. O uso diário fica no widget do Início e no aviso de chuva do sino.
 - **Eventos sobe a módulo:** a Metamorfose dura o ano todo (missões mensais, revisões de 3 e 6 meses, chefe). Abas: Em andamento · Anteriores. Metas da Metamorfose continuam aparecendo em Evolução, com o selo.
