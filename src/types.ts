@@ -306,7 +306,7 @@ export interface NoticeState {
   snoozed: Record<string, string>;
   tipSeen: boolean;
   /** E69 parte 2: Aviso · Widget · Desligado do que pode ser os dois (sem nada = aviso). */
-  modes: Record<string, 'aviso' | 'widget' | 'off'>;
+  modes: Record<string, 'aviso' | 'widget' | 'ambos' | 'off'>;
   /** E69 parte 2: o widget Agenda mostra a semana ou o mês. */
   agendaView: 'semana' | 'mes';
   /** N14: Toques do dia (lembretes leves de prática). */

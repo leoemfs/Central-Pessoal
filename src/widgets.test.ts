@@ -25,6 +25,13 @@ test('widget: cartão no Início e fora do sino; desligado: nenhum dos dois', ()
   assert.deepEqual(setMode(off, 'tarefas', 'aviso'), {});
 });
 
+test('os dois (E80): cartão no Início e aviso no sino, e sobrevive ao backup', () => {
+  const b = setMode({}, 'contas', 'ambos');
+  assert.ok(homeCardOn(b, 'contas') && noticeKindOn(b, 'conta'));
+  assert.ok(!homeCardOn(b, 'tarefas') && noticeKindOn(b, 'tarefa'));
+  assert.deepEqual(normalizeModes(b), { contas: 'ambos' });
+});
+
 test('a escolha vale para a lista de avisos', () => {
   const d: AppData = { ...emptyData(), tasks: [{ id: 't', title: 'T', notes: '', due: '2026-12-08', priority: 'media', tag: '', done: false, createdAt: '', doneAt: null }] } as AppData;
   const now = new Date('2026-12-08T10:00:00');

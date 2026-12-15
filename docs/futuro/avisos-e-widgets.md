@@ -15,7 +15,7 @@ O Início tem cartões de dois tipos misturados: os que só mostram (humor, mês
 - **Deslizar:** para a direita, **feito**; para a esquerda, **dispensar** (some até mudar). Sempre com **Desfazer**.
 - **Tocar num aviso** (fora dos botões) abre um menu compacto (08/12, pedido do Leonardo): **Adiar** (1 hora · Hoje à noite · Amanhã · Próxima semana; o aviso some e volta na hora escolhida), **Nova data** (muda a data de verdade no item: vencimento da conta, dia da tarefa ou do compromisso) e **Editar em <módulo>** (abre o item já para editar, ex.: Finanças › Contas, Agenda › Tarefas, Núcleo › Hábitos). Tudo com Desfazer.
 - **Limpar** em cada grupo e **Limpar tudo** embaixo; **contas vencidas ficam** até serem pagas.
-- **Avisos e widgets** (botão na central e no ⋮ do Início): para cada coisa que **pode ser os dois**, escolher **Aviso · Widget · Desligado**. O que só pode ser widget (ou só aviso) **não aparece nessa lista** (pedido de 08/12); widgets saem e voltam pelo Personalizar cartões.
+- **Avisos e widgets** (botão na central e no ⋮ do Início): para cada coisa que **pode ser os dois**, escolher **Aviso · Widget · Os dois · Desligado** ("Os dois": cartão no Início e aviso no sino, E80, v0.221.0). O que só pode ser widget (ou só aviso) **não aparece nessa lista** (pedido de 08/12); widgets saem e voltam pelo Personalizar cartões.
 - **Widgets deslizam para a esquerda** para sair do Início, com Desfazer.
 - **Widget Agenda** (pedido de 08/12): mostra a **semana** (7 dias com bolinhas nos dias com compromisso e os próximos 2) ou o **mês** (calendário com bolinhas), com a troca **Semana | Mês** no próprio widget.
 

@@ -1,6 +1,7 @@
 /**
  * E69 (parte 2): o que vai para o sino (aviso) e o que fica no Início (widget). Regra pura, sem interface.
- * Só o que PODE ser os dois entra na lista "Avisos e widgets" (Aviso · Widget · Desligado).
+ * Só o que PODE ser os dois entra na lista "Avisos e widgets" (Aviso · Widget · Os dois · Desligado).
+ * E80 (15/12): "Os dois" deixa o cartão no Início e manda o aviso para o sino.
  * O que só pode ser aviso (confirmações, backup, sincronização) fica sempre no sino;
  * o que só pode ser widget sai e volta pelo Personalizar cartões (ou deslizando para a esquerda).
  */
@@ -8,7 +9,7 @@ import type { CalendarEvent } from './types.ts';
 import type { NoticeKind } from './notices.ts';
 import { addDays, daysInMonth, fromISO } from './utils.ts';
 
-export type NoticeMode = 'aviso' | 'widget' | 'off';
+export type NoticeMode = 'aviso' | 'widget' | 'ambos' | 'off';
 export type NoticeModes = Record<string, NoticeMode>;
 
 export interface DualItem {
@@ -37,6 +38,7 @@ export const DUAL: DualItem[] = [
 export const MODES: { value: NoticeMode; label: string }[] = [
   { value: 'aviso', label: 'Aviso' },
   { value: 'widget', label: 'Widget' },
+  { value: 'ambos', label: 'Os dois' },
   { value: 'off', label: 'Desligado' },
 ];
 
@@ -50,14 +52,16 @@ export function modeOf(modes: NoticeModes | undefined, id: string): NoticeMode {
 /** O tipo de aviso vai para o sino? (Fora da lista: sempre.) */
 export function noticeKindOn(modes: NoticeModes | undefined, kind: NoticeKind): boolean {
   const item = DUAL.find((x) => x.kinds.includes(kind));
-  return !item || modeOf(modes, item.id) === 'aviso';
+  const m = item && modeOf(modes, item.id);
+  return !item || m === 'aviso' || m === 'ambos';
 }
 
 /** O cartão pode aparecer no Início? (Os da lista, só como widget; os só-aviso, nunca.) */
 export function homeCardOn(modes: NoticeModes | undefined, cardId: string): boolean {
   if (NOTICE_ONLY_CARDS.includes(cardId)) return false;
   const item = DUAL.find((x) => x.cards.includes(cardId));
-  return !item || modeOf(modes, item.id) === 'widget';
+  const m = item && modeOf(modes, item.id);
+  return !item || m === 'widget' || m === 'ambos';
 }
 
 /** A lista "Avisos e widgets": só de módulos à vista. */
@@ -78,7 +82,7 @@ export function normalizeModes(raw: unknown): NoticeModes {
   const out: NoticeModes = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (DUAL.some((x) => x.id === k) && (v === 'widget' || v === 'off')) out[k] = v;
+    if (DUAL.some((x) => x.id === k) && (v === 'widget' || v === 'ambos' || v === 'off')) out[k] = v;
   }
   return out;
 }
