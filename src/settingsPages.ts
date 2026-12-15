@@ -64,7 +64,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
   { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
   { page: 'barras', key: 'montar', label: 'Montar o app do seu jeito', words: 'começar escolher de novo' },
-  { page: 'inicio', key: 'cartoes', label: 'Cartões do Início', words: 'mostrar ocultar ligar desligar' },
+  { page: 'inicio', key: 'cartoes', label: 'Widgets do Início', words: 'cartões mostrar ocultar ligar desligar' },
   { page: 'barras', key: 'forma', label: 'Forma da casa e do +', words: 'redondo quase redondo botões' },
   { page: 'barras', key: 'volta', label: 'Volta da barra ao fechar o menu', words: 'animação gaveta' },
   { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto' },

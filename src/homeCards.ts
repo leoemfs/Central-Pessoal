@@ -1,29 +1,32 @@
 /**
  * E64: cartões do Início, só nome e trava (sem o desenho), na MESMA ordem de `Dashboard.tsx`.
- * Usado em Configurações › Início para ligar e desligar cartões; a posição continua no lápis
- * (⋮ › Personalizar cartões), que grava no mesmo lugar (`settings.cards.inicio`).
+ * E81 (base): o Início virou uma grade de widgets (`settings.homeGrid`, ver `widgetGrid.ts`).
+ * - Widgets: ficam na grade, com tamanho P · M · G e cor do módulo.
+ * - Convites (`invite`): aparecem às vezes, em cima da grade, como antes; ligar e desligar segue em `settings.cards.inicio`.
+ * O "Atalhos dos módulos" saiu (E81).
  */
-import { arrange, hideCard, showCard, type CardInfo, type CardLayout } from './cardLayout.ts';
+import { hideCard, showCard, type CardLayout } from './cardLayout.ts';
 import { homeCardOn, type NoticeModes } from './widgets.ts';
+import { addWidget, inGrid, removeWidget, resolveGrid, type WidgetInfo, type WSlot } from './widgetGrid.ts';
 
 export const HOME_SCREEN = 'inicio';
 
-export interface HomeCard extends CardInfo {
-  /** Módulo de que o cartão depende: guardado o módulo, o cartão não aparece na lista. */
-  mod?: string;
+export interface HomeCard extends WidgetInfo {
+  /** Convite que aparece só às vezes: fica em cima da grade, fora dela. */
+  invite?: boolean;
 }
 
 export const HOME_CARDS: HomeCard[] = [
-  { id: 'humor', label: 'Humor do dia', lock: 'top' },
-  { id: 'rotina', label: 'Rotina de agora', lock: 'top' },
-  { id: 'livre', label: 'Dia livre' },
-  { id: 'metamorfose', label: 'Convite da Metamorfose' },
-  { id: 'montagem', label: 'Monte o app do seu jeito' },
-  { id: 'ritmo', label: 'Convite do Diário', mod: 'diario' },
-  { id: 'perfil', label: 'Complete seu perfil' },
-  { id: 'dia', label: 'Seu dia', lock: 'keep' },
-  { id: 'agenda', label: 'Agenda (semana ou mês)', mod: 'agenda' },
-  { id: 'atalhos', label: 'Atalhos dos módulos' },
+  { id: 'rotina', label: 'Rotina de agora', lock: 'top', invite: true },
+  { id: 'livre', label: 'Dia livre', invite: true },
+  { id: 'metamorfose', label: 'Convite da Metamorfose', invite: true },
+  { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
+  { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
+  { id: 'perfil', label: 'Complete seu perfil', invite: true },
+  { id: 'humor', label: 'Humor do dia', mod: 'diario' },
+  { id: 'saude', label: 'Saúde (água e sono)', mod: 'saude' },
+  { id: 'dia', label: 'Seu dia' },
+  { id: 'agenda', label: 'Agenda (semana ou mês)', mod: 'agenda', size: 'G' },
   { id: 'jornada', label: 'Jornada', mod: 'jornada' },
   { id: 'orcamento', label: 'Orçamento', mod: 'financas' },
   { id: 'vale', label: 'Vale', mod: 'financas' },
@@ -31,7 +34,7 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'listas', label: 'Listas fixadas', mod: 'listas' },
   { id: 'objetivos', label: 'Objetivos', mod: 'objetivos' },
   { id: 'estudos', label: 'Estudando agora', mod: 'estudos' },
-  { id: 'paravoce', label: 'Para você' },
+  { id: 'paravoce', label: 'Para você', mod: 'voce' },
   { id: 'revisao', label: 'Hora da revisão', mod: 'diario' },
   { id: 'mes', label: 'Resumo do mês', mod: 'financas' },
   { id: 'contas', label: 'Contas a vencer', mod: 'financas' },
@@ -42,19 +45,45 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'pratica', label: 'Práticas da semana', mod: 'nucleo' },
 ];
 
-/**
- * Cartões que dá para ligar e desligar (sem trava e de módulos à vista), na ordem em que aparecem.
- * E69: o que está como aviso ou desligado em "Avisos e widgets" não entra (só volta como widget).
- */
-export function homeToggles(layout: CardLayout | undefined, hiddenModules: string[], modes: NoticeModes = {}): { id: string; label: string; on: boolean }[] {
-  const { order, hidden } = arrange(HOME_CARDS, layout);
-  const off = new Set(hidden.map((c) => c.id));
-  return order
-    .filter((c) => !c.lock && !(c.mod && hiddenModules.includes(c.mod)) && homeCardOn(modes, c.id))
-    .map((c) => ({ id: c.id, label: c.label, on: !off.has(c.id) }));
+export const HOME_WIDGETS = HOME_CARDS.filter((c) => !c.invite);
+export const HOME_INVITES = HOME_CARDS.filter((c) => c.invite);
+const INVITE_IDS = new Set(HOME_INVITES.map((c) => c.id));
+export const isInvite = (id: string) => INVITE_IDS.has(id);
+
+/** A grade do Início que vale agora (a salva ou, sem nada salvo, a que sai do layout antigo de cartões). */
+export function homeGrid(grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
+  return resolveGrid(HOME_WIDGETS, grid, layout);
 }
 
-/** Liga ou desliga um cartão do Início, guardando a posição de cada um. */
-export function setHomeCard(layout: CardLayout | undefined, id: string, on: boolean): CardLayout {
-  return on ? showCard(HOME_CARDS, layout, id) : hideCard(HOME_CARDS, layout, id);
+/**
+ * Configurações › Início: o que dá para ligar e desligar (sem trava e de módulos à vista), na ordem do catálogo.
+ * Widget ligado = está na grade. E69: o que está como aviso ou desligado em "Avisos e widgets" não entra.
+ */
+export function homeToggles(
+  grid: WSlot[] | null | undefined,
+  layout: CardLayout | undefined,
+  hiddenModules: string[],
+  modes: NoticeModes = {},
+): { id: string; label: string; on: boolean }[] {
+  const g = homeGrid(grid, layout);
+  const hidden = new Set(layout?.hidden ?? []);
+  return HOME_CARDS.filter((c) => !c.lock && !(c.mod && hiddenModules.includes(c.mod)) && homeCardOn(modes, c.id)).map((c) => ({
+    id: c.id,
+    label: c.label,
+    on: c.invite ? !hidden.has(c.id) : inGrid(g, c.id),
+  }));
+}
+
+/** Liga ou desliga um cartão do Início: widget entra no fim da grade (ou sai); convite usa o layout antigo. */
+export function setHomeCard(
+  grid: WSlot[] | null | undefined,
+  layout: CardLayout | undefined,
+  id: string,
+  on: boolean,
+): { grid: WSlot[]; layout: CardLayout } {
+  const c = HOME_CARDS.find((x) => x.id === id);
+  // A grade é gravada já aqui: o layout antigo (de onde ela sai quando não há nada salvo) passa a guardar só os convites.
+  const g = homeGrid(grid, layout);
+  if (c?.invite) return { grid: g, layout: on ? showCard(HOME_INVITES, layout, id) : hideCard(HOME_INVITES, layout, id) };
+  return { grid: on ? addWidget(g, id, c?.size ?? 'M') : removeWidget(g, id), layout: layout ?? { order: [], hidden: [] } };
 }

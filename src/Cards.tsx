@@ -19,6 +19,9 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
+/** E81: segurar um widget do Início entra no modo de edição (como o lápis do ⋮). */
+export const startEditing = () => set({ editing: true });
+
 export function useCardEditor() {
   const s = useSyncExternalStore(subscribe, () => state);
   return { screen: s.screen, editing: s.editing, toggle: () => set({ editing: !s.editing }) };

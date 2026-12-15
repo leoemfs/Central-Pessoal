@@ -1,9 +1,12 @@
-import { CardScreen, type CardDef } from '../Cards';
+import { type CardDef } from '../Cards';
+import { WidgetGrid } from '../WidgetGrid';
+import { HOME_INVITES, HOME_WIDGETS, homeGrid, isInvite } from '../homeCards';
+import { addWidget, type WSlot } from '../widgetGrid';
 import { go } from '../router';
 import { usePageMenu } from '../PageMenu';
 import { useMemo, useState, type ReactNode } from 'react';
 import { setHeadSlot, useDesktop, useWideScreen } from '../wide';
-import { placeCard } from '../cardLayout';
+import { arrange } from '../cardLayout';
 import { useStore } from '../store';
 import { toggleTask } from '../actions';
 import { cleanDays, habitsOfDay, habitStreak } from '../habits';
@@ -34,7 +37,7 @@ import { GoalsCard } from './Objetivos';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
-import { AgendaWidget, ModesSheet, ShortcutsWidget } from '../AvisosWidgets';
+import { AgendaWidget, ModesSheet } from '../AvisosWidgets';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
@@ -144,7 +147,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   // E69 parte 2: backup e sincronização viraram só aviso (no sino).
 
   const cards: CardDef[] = [
-    { id: 'humor', label: 'Humor do dia', lock: 'top', node: (
+    { id: 'humor', label: 'Humor do dia', node: (
       <MoodCard />
     ) },
     // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
@@ -192,12 +195,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
         </ul>
       </section>
     ) },
-    // E69 parte 2: widget Agenda (Semana · Mês) e atalhos dos módulos.
+    // E69 parte 2: widget Agenda (Semana · Mês). E81: o "Atalhos dos módulos" saiu.
     { id: 'agenda', label: 'Agenda (semana ou mês)', node: (
       <AgendaWidget />
-    ) },
-    { id: 'atalhos', label: 'Atalhos dos módulos', node: (
-      <ShortcutsWidget />
     ) },
     { id: 'jornada', label: 'Jornada', node: (
       !off('jornada') && <JourneyCard />
@@ -420,16 +420,24 @@ export function Dashboard() {
   const wide = useWideScreen();
   const desk = useDesktop();
   const inColumn = new Set(wide && !data.settings.sideCollapsed ? data.settings.sideCards : []);
-  // E73: soltar um cartão no Início (vindo do próprio Início ou da coluna) põe ele antes do cartão de baixo.
+  // E73: soltar um cartão no Início (vindo do próprio Início ou da coluna) põe ele antes do widget de baixo.
   const onDrop = (d: { id: string; from: 'inicio' | 'coluna' }, before: string | null) =>
-    update((x) => ({
-      ...x,
-      settings: {
-        ...x.settings,
-        sideCards: d.from === 'coluna' ? x.settings.sideCards.filter((id) => id !== d.id) : x.settings.sideCards,
-        cards: { ...x.settings.cards, inicio: placeCard(cards, x.settings.cards.inicio, d.id, before) },
-      },
-    }));
+    update((x) => {
+      const g: WSlot[] = homeGrid(x.settings.homeGrid, x.settings.cards.inicio);
+      const at = before ? g.findIndex((s) => s.widgets.includes(before)) : -1;
+      const size = HOME_WIDGETS.find((w) => w.id === d.id)?.size ?? 'M';
+      return {
+        ...x,
+        settings: {
+          ...x.settings,
+          sideCards: d.from === 'coluna' ? x.settings.sideCards.filter((id) => id !== d.id) : x.settings.sideCards,
+          homeGrid: isInvite(d.id) ? g : addWidget(g, d.id, size, at < 0 ? g.length : at),
+        },
+      };
+    });
+  // E81: convites (aparecem às vezes) ficam em cima, como antes; o resto é a grade de widgets.
+  const shownCards = cards.filter((c) => !inColumn.has(c.id));
+  const invites = arrange(HOME_INVITES, data.settings.cards.inicio).shown.flatMap((i) => shownCards.find((c) => c.id === i.id) ?? []);
   return (
     <>
       <header className="page-header hero">
@@ -444,7 +452,12 @@ export function Dashboard() {
       </header>
 
       <div className="home-cards">
-        <CardScreen screen="inicio" cards={cards.filter((c) => !inColumn.has(c.id))} swipeOut drag={desk ? { onDrop } : undefined} />
+        {invites.map((c) => (
+          <div key={c.id} className="home-invite">
+            {c.node}
+          </div>
+        ))}
+        <WidgetGrid cards={shownCards.filter((c) => !isInvite(c.id))} onDrop={desk ? onDrop : undefined} />
       </div>
       {extra}
       {modes && <ModesSheet onClose={() => setModes(false)} />}
