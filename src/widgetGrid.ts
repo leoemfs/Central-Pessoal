@@ -1,0 +1,131 @@
+/**
+ * E81 (base, parte 1): grade de widgets do Início, no estilo da tela de início do celular.
+ * Cada lugar da grade guarda { tamanho, semCor, widgets, girar } — um widget sozinho é uma "pilha de 1";
+ * as pilhas de verdade (deslizar, juntar arrastando, Girar sozinha) vêm na parte 2.
+ * P = meia largura · M = largura toda, baixo · G = largura toda, alto.
+ */
+import { arrange, type CardInfo, type CardLayout } from './cardLayout.ts';
+
+export type WSize = 'P' | 'M' | 'G';
+export const SIZES: WSize[] = ['P', 'M', 'G'];
+
+export interface WSlot {
+  tamanho: WSize;
+  /** Cartão padrão (preto), sem a cor do módulo. */
+  semCor: boolean;
+  /** Widgets do lugar (por enquanto sempre 1; mais de 1 = pilha, na parte 2). */
+  widgets: string[];
+  /** Pilha que gira sozinha com a hora do dia (parte 2). */
+  girar: boolean;
+}
+
+export interface WidgetInfo extends CardInfo {
+  /** Módulo do widget: dá a cor e o grupo em "+ Adicionar widget". */
+  mod?: string;
+  /** Tamanho com que entra na grade. Padrão: M. */
+  size?: WSize;
+}
+
+export const slot = (id: string, tamanho: WSize = 'M'): WSlot => ({ tamanho, semCor: false, widgets: [id], girar: false });
+
+const sizeOf = (w: WidgetInfo | undefined): WSize => w?.size ?? 'M';
+
+/** Lê do backup. Nada salvo (ou estragado) devolve nulo: a grade sai do layout antigo de cartões. */
+export function normalizeGrid(raw: unknown): WSlot[] | null {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set<string>();
+  const out: WSlot[] = [];
+  for (const r of raw) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const widgets = (Array.isArray(o.widgets) ? o.widgets : []).filter((x): x is string => typeof x === 'string' && x.length > 0 && !seen.has(x));
+    if (!widgets.length) continue;
+    widgets.forEach((w) => seen.add(w));
+    out.push({
+      tamanho: SIZES.includes(o.tamanho as WSize) ? (o.tamanho as WSize) : 'M',
+      semCor: o.semCor === true,
+      widgets,
+      girar: o.girar === true,
+    });
+  }
+  return out;
+}
+
+/** Primeira grade de quem já usava o app: os cartões à mostra, na ordem que a pessoa tinha, no tamanho padrão. */
+export function gridFromLayout(widgets: WidgetInfo[], layout: CardLayout | undefined): WSlot[] {
+  // Antes não havia o que "começa oculto" no grid: quem está oculto no layout antigo fica fora.
+  return arrange(widgets, layout).shown.map((w) => slot(w.id, sizeOf(w)));
+}
+
+/** A grade que vale: a salva (sem widgets que não existem mais) ou a que sai do layout antigo. */
+export function resolveGrid(widgets: WidgetInfo[], grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
+  if (!grid) return gridFromLayout(widgets, layout);
+  const ids = new Set(widgets.map((w) => w.id));
+  return grid.flatMap((s) => {
+    const ws = s.widgets.filter((id) => ids.has(id));
+    return ws.length ? [{ ...s, widgets: ws }] : [];
+  });
+}
+
+/** Muda um lugar de posição (de `from` para `to`); os outros abrem espaço. */
+export function moveSlot(grid: WSlot[], from: number, to: number): WSlot[] {
+  if (from === to || from < 0 || from >= grid.length) return grid;
+  const next = [...grid];
+  const [s] = next.splice(from, 1);
+  next.splice(Math.max(0, Math.min(to, next.length)), 0, s);
+  return next;
+}
+
+export function removeSlot(grid: WSlot[], i: number): WSlot[] {
+  return grid.filter((_, j) => j !== i);
+}
+
+export function setSize(grid: WSlot[], i: number, tamanho: WSize): WSlot[] {
+  return grid.map((s, j) => (j === i ? { ...s, tamanho } : s));
+}
+
+export function toggleColor(grid: WSlot[], i: number): WSlot[] {
+  return grid.map((s, j) => (j === i ? { ...s, semCor: !s.semCor } : s));
+}
+
+/** Põe um widget na grade (em `at`, ou no fim). Já estando nela, só muda de lugar. */
+export function addWidget(grid: WSlot[], id: string, tamanho: WSize, at?: number): WSlot[] {
+  const i = grid.findIndex((s) => s.widgets.includes(id));
+  if (i >= 0) return at === undefined ? grid : moveSlot(grid, i, at > i ? at - 1 : at);
+  const next = [...grid];
+  next.splice(at === undefined ? next.length : Math.max(0, Math.min(at, next.length)), 0, slot(id, tamanho));
+  return next;
+}
+
+/** Tira um widget da grade (o lugar some se ficar vazio). */
+export function removeWidget(grid: WSlot[], id: string): WSlot[] {
+  return grid.flatMap((s) => {
+    if (!s.widgets.includes(id)) return [s];
+    const ws = s.widgets.filter((w) => w !== id);
+    return ws.length ? [{ ...s, widgets: ws }] : [];
+  });
+}
+
+export const inGrid = (grid: WSlot[], id: string) => grid.some((s) => s.widgets.includes(id));
+
+/** "+ Adicionar widget": os que não estão na grade, por módulo (os sem módulo em "Geral"), na ordem do catálogo. */
+export function toAdd(widgets: WidgetInfo[], grid: WSlot[], moduleOrder: string[]): { mod: string; widgets: WidgetInfo[] }[] {
+  const free = widgets.filter((w) => !inGrid(grid, w.id));
+  const groups = new Map<string, WidgetInfo[]>();
+  for (const w of free) {
+    const m = w.mod ?? '';
+    groups.set(m, [...(groups.get(m) ?? []), w]);
+  }
+  const rank = (m: string) => (m === '' ? -1 : moduleOrder.indexOf(m) < 0 ? moduleOrder.length : moduleOrder.indexOf(m));
+  return [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([mod, ws]) => ({ mod, widgets: ws }));
+}
+
+/**
+ * Cor do widget pelo tema dos ícones: Colorido e Flat seguem a cor do módulo; Monocromático usa tons da cor de destaque.
+ * Devolve o módulo cuja cor vale, 'destaque', ou nulo (cartão padrão: "sem cor" ou widget sem módulo no Colorido).
+ */
+export function widgetTone(mod: string | undefined, semCor: boolean, iconColors: 'mono' | 'cores', iconStyle: 'classico' | 'flat'): string | null {
+  if (semCor) return null;
+  if (iconColors === 'mono' && iconStyle !== 'flat') return 'destaque';
+  return mod ?? 'destaque';
+}

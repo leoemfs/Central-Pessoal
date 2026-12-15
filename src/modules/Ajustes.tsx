@@ -155,7 +155,7 @@ export function Ajustes({ route }: ViewProps) {
   const summaries: Record<SettingsPageId, string> = {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
     aparencia: themeName(data.settings.theme),
-    inicio: `${homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).filter((c) => c.on).length} cartões`,
+    inicio: `${homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).filter((c) => c.on).length} widgets`,
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
@@ -288,17 +288,22 @@ export function Ajustes({ route }: ViewProps) {
       {at === 'inicio' && (
       <>
         {/* E64 (08/12): só o que aparece no Início. A posição fica no lápis (⋮ › Personalizar cartões, no Início). */}
-        <h3 className="set-block" id="aj-cartoes">Cartões do Início</h3>
-        <p className="muted small set-note">Para mudar a posição, use ⋮ › Personalizar cartões, no próprio Início. O que pede ação vai para o sino: escolha em <a href="#/ajustes/notificacoes/avisos">Notificações</a>.</p>
+        <h3 className="set-block" id="aj-cartoes">Widgets do Início</h3>
+        <p className="muted small set-note">Para mudar o lugar, o tamanho e a cor, segure um widget no próprio Início (ou ⋮ › Personalizar). O que pede ação vai para o sino: escolha em <a href="#/ajustes/notificacoes/avisos">Notificações</a>.</p>
         <div className={`set-group${hit === 'cartoes' ? ' hit' : ''}`}>
-          {homeToggles(data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).map((c) => (
+          {homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).map((c) => (
             <SwitchLine
               key={c.id}
               id={`card-${c.id}`}
               label={c.label}
               desc=""
               checked={c.on}
-              onChange={(on) => update((d) => ({ ...d, settings: { ...d.settings, cards: { ...d.settings.cards, [HOME_SCREEN]: setHomeCard(d.settings.cards[HOME_SCREEN], c.id, on) } } }))}
+              onChange={(on) =>
+                update((d) => {
+                  const next = setHomeCard(d.settings.homeGrid, d.settings.cards[HOME_SCREEN], c.id, on);
+                  return { ...d, settings: { ...d.settings, homeGrid: next.grid, cards: { ...d.settings.cards, [HOME_SCREEN]: next.layout } } };
+                })
+              }
             />
           ))}
         </div>

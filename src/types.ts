@@ -335,6 +335,8 @@ export interface Settings {
   favorites: string[];
   /** Ordem e cartões ocultos de cada tela (lápis ao lado da lupa). */
   cards: Record<string, { order: string[]; hidden: string[] }>;
+  /** E81: grade de widgets do Início (nulo = ainda não mexida: sai de `cards.inicio`). */
+  homeGrid: { tamanho: 'P' | 'M' | 'G'; semCor: boolean; widgets: string[]; girar: boolean }[] | null;
   /** Barra de baixo dentro do módulo: 'fixo' = o favorito fica no lugar dele; 'lado' = o módulo vai para o lado do Início; 'centro' = o módulo vai para o centro. */
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */

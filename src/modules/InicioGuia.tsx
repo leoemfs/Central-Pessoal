@@ -35,19 +35,19 @@ export const INICIO_STEPS: GuideStep[] = [
     ],
   },
   {
-    icon: 'left',
-    title: 'Tire um widget deslizando',
+    icon: 'grid',
+    title: 'Personalize segurando',
     text: [
-      'Deslize um widget do Início **para a esquerda** e ele sai, com **Desfazer**.',
-      'Para trazer de volta ou mudar a ordem: ⋮ › **Personalizar cartões**.',
+      '**Segure** qualquer widget: tudo treme. **Arraste** para mudar o lugar; o **×** tira (com **Desfazer**).',
+      'Embaixo de cada um: **P · M · G** troca o tamanho e o botão de cor deixa o widget **sem cor**. **+ Adicionar widget** traz de volta, por módulo. Também em ⋮ › **Personalizar**.',
     ],
   },
   {
     icon: 'calendar',
-    title: 'Agenda e atalhos',
+    title: 'Agenda e cores',
     text: [
       'O widget **Agenda** mostra a **Semana** (bolinhas nos dias com compromisso e os próximos 2) ou o **Mês**; a troca fica no próprio widget.',
-      'O widget **Atalhos** abre seus módulos com um toque: primeiro os favoritos.',
+      'As cores seguem a Aparência: no **Colorido** e no **Flat**, cada widget na cor do seu módulo; no **Monocromático**, tons da cor de destaque.',
     ],
   },
 ];

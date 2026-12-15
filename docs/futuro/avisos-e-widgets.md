@@ -138,6 +138,14 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Dados:** cada lugar da grade guarda `{ tamanho, semCor, widgets: [ids], girar }` (um widget sozinho é uma pilha de 1); padrão em `normalize()`.
 - **Construção:** a base passa a ter 2 sessões: **1) grade P/M/G + Personalizar (segurar, arrastar, ×, tamanhos, sem cor, adicionar) + cores** · **2) pilhas** (deslizar, juntar arrastando, Editar pilha, Girar sozinha). Depois, um módulo por sessão.
 
+### Base, parte 1: construída (v0.224.0, 15/12)
+- **Grade** de 2 colunas: P ocupa uma, M e G a largura toda (G mais alto). Os cartões atuais entram sem redesenho: no P mostram o enxuto (até 2 itens, sem detalhes), no M até 3 itens, no G tudo. O redesenho de cada widget fica para as sessões dos módulos.
+- **Personalizar:** segurar (0,45 s) entra no modo e já levanta o widget; no modo, segurar um instante (0,16 s) e arrastar; a tela rola sozinha perto das bordas. × (com Desfazer), P · M · G, botão de cor ("sem cor") e "+ Adicionar widget" (por módulo, mostrando o widget no tamanho escolhido). "Restaurar padrão" volta à grade padrão.
+- **Convites** (Rotina, Dia livre, Metamorfose, Monte o app, Convite do Diário, Perfil) ficam fora da grade, em cima; ligar e desligar segue em Configurações › Início.
+- **Dados:** `settings.homeGrid` (nulo até a primeira mudança: sai da ordem antiga de `settings.cards.inicio`). Regras em `src/widgetGrid.ts`; tela em `src/WidgetGrid.tsx`.
+- **Saiu:** o widget Atalhos dos módulos e o deslizar para a esquerda no Início (o × do Personalizar faz isso).
+- **Computador:** a alça ⋮⋮ e a coluna "Sempre à vista" continuam.
+
 ### Catálogo e regra da central (15/12, aprovado)
 - **Catálogo visual (M e G de cada widget):** https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf. É a lista de referência para as sessões de construção (já existe · remodelado · novo).
 - **Regra:** toda **função principal** de um módulo tem um widget **ou** está no **+** do Início. Relatórios, histórico, editar detalhes e configurar continuam no módulo.
