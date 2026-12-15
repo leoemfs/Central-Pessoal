@@ -166,3 +166,12 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Novos aprovados:** **Anotar** (uma linha, salva como Nota ou Ideia), **Rotina de agora** (vira widget com Feito/Pular), **Saldos** (só números), **Vagas** (Carreira, Etapa ›).
 - **Humor do dia fica** (favorito do Leonardo): mesmo cartão de hoje (rosto, "Hoje: Ótimo", detalhes, Editar), e no G a semana de humor. **Substitui** o "Como foi o dia" da proposta (não haverá os dois).
 - **Não desperdiçar o que existe:** todos os cartões atuais viram widgets (Seu dia, Agenda Semana · Mês, Práticas, Vale, Para você, Meu diário, Convite do Diário, Hora da revisão, Estudando agora, Listas, Objetivos, Jornada…), só remodelados quando ganham botão. Convites que aparecem às vezes (Metamorfose, Monte o app, Perfil, Dia livre) seguem como estão. Sai só **Atalhos dos módulos**.
+
+### Módulo 1: Finanças, construído (v0.229.0, 15/12)
+- **Sobra do mês** (id `mes`, era "Resumo do mês"): P = sobra + "R$ X/dia até 31/12" + **+ Gasto**; M = o mesmo com "sobrando" + **+ Entrada**; G = + os 4 últimos gastos avulsos com **↺** (lança de novo, hoje). Sobra negativa em vermelho ("faltando").
+- **+ Gasto:** folha curta com o valor e as **4 categorias mais usadas** nos últimos 90 dias (a última usada já marcada; fichas de escolha quebrando linha). O gasto entra hoje com o nome da categoria e **do mesmo jeito do último gasto dela** (cartão, Pix, conta); fora do cartão já nasce pago. **+ Entrada:** valor e fonte; entra hoje, já recebida, na conta da última entrada daquela fonte. Ambos com Desfazer.
+- **Contas a vencer** (id `contas`): P = a próxima conta com **Paguei** e o número de contas; M = 2 contas; G = 5 contas e o total. Vencidas em vermelho. **Paguei** usa `payBill`, a mesma regra do "Feito" do sino (`noticeDone` passou a chamá-la): pagar no widget tira o aviso. Desfazer com `unpayBill`. Continua começando como aviso (Avisos e widgets).
+- **Saldos** (id `saldos`, novo, começa fora da grade): P = total; M = 2 maiores contas; G = até 4 contas + barras do total no fim dos últimos 6 meses. Toque abre Contas.
+- **Tocar fora dos botões** abre o módulo. **Desenho** em `src/widgetUi.tsx` (`W`, `WHead`, `WBig`, `WMeta`, `WRow`, `WSmallBtn`, `WBtns`; CSS `.wd-*`), para os próximos módulos usarem o mesmo visual.
+- **Ficam para Finanças parte 2 (sessão curta):** Confirmações, Orçamento, Vale e Guardar hoje (seguem como cartão G).
+
