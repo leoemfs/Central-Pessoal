@@ -37,7 +37,7 @@ const GOALS = { construcao: 12, reflexao: 4, manutencao: 20 } as const;
 function metaHabitIds(ed: Metamorfose): Set<string> {
   const p = ed.proposal;
   if (!p) return new Set();
-  return new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id)]);
+  return new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id), ...(ed.monthly ?? []).map((m) => m.createdId)]);
 }
 
 const inMonth = (day: string | null | undefined, month: string) => !!day && day.slice(0, 7) === month;

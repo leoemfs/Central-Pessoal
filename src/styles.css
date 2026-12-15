@@ -17630,6 +17630,15 @@ body:not(.no-glass) .mj-wins {
 .meta-next { text-align: left; }
 .meta-next .meta-title { margin: 6px 0 4px; }
 .meta-close .meta-next { margin-top: 18px; }
+.meta-bank-list .row { align-items: center; gap: 8px; }
+.meta-bank-list .row-title { white-space: normal; overflow: visible; text-overflow: clip; }
+.meta-prop .chips.wrap .chip-btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
+.meta-bank-main { all: unset; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer; }
+.meta-bank-list .row.on .row-title { color: var(--accent); }
+.meta-bank .iv-body > .chips { margin: 10px 0 4px; }
+.meta-month-sug { margin-top: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.meta-month-text { margin: 0 0 2px; font-weight: 600; }
+.meta-month .meta-facts { margin-top: 8px; }
 .meta-pend .btn-row { margin-top: 6px; }
 .meta-steps .btn-row { margin-top: 6px; justify-content: flex-start; }
 .meta-diag h2 { font-size: 18px; margin: 0 0 4px; }

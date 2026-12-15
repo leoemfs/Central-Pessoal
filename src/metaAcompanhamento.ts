@@ -21,7 +21,7 @@ export function activeEdition(d: Pick<AppData, 'metamorfoses'>): Metamorfose | u
 export function metaHabits(d: Pick<AppData, 'habits'>, ed: Metamorfose, today: string): Habit[] {
   const p = ed.proposal;
   if (!p) return [];
-  const ids = new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id)]);
+  const ids = new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id), ...(ed.monthly ?? []).map((m) => m.createdId)]);
   return d.habits.filter((h) => ids.has(h.id) && !isArchived(h, today));
 }
 

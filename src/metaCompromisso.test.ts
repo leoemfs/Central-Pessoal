@@ -8,7 +8,7 @@ const T = '2026-12-11';
 function accepted(): AppData {
   const d = startEdition(emptyData(), 2027, T);
   const ed = d.metamorfoses[0];
-  return { ...d, metamorfoses: [{ ...ed, proposal: { newHabits: [], choices: {}, goals: [], created: [], acceptedAt: T } }] };
+  return { ...d, metamorfoses: [{ ...ed, proposal: { newHabits: [], choices: {}, quits: [], once: [], goals: [], created: [], acceptedAt: T } }] };
 }
 
 test('N13 2b: só assina depois da proposta aceita, com texto e nome; vira ativa e ganha a barra', () => {
