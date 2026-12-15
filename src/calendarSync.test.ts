@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { billNeedsTap, calendarSummary, diffEvents, eventId, eventsByDay, reminderText, wantedEvents, type ExistingEvent } from './calendarSync.ts';
+import { billNeedsTap, calendarSummary, diffEvents, eventId, eventsByDay, reminderMinutes, reminderText, wantedEvents, type ExistingEvent } from './calendarSync.ts';
 import { emptyData } from './data.ts';
 import type { AppData } from './types.ts';
 
@@ -38,6 +38,10 @@ test('compromisso com hora: na hora, 1 h, aviso 30 min antes; sem hora: 9h; só 
   const aniv = w.find((x) => x.id === eventId('e', 'ev2'))!;
   assert.equal(aniv.start, '2026-11-13T09:00:00');
   assert.equal(aniv.reminder, 0);
+  // Véspera: um dia antes, na mesma hora, além do aviso do dia.
+  assert.deepEqual(reminderMinutes(dent), [1440, 30]);
+  assert.deepEqual(reminderMinutes(aniv), [1440, 0]);
+  assert.deepEqual(reminderMinutes({ ...dent, reminder: null, eve: undefined }), []);
   assert.ok(!w.some((x) => x.id === eventId('e', 'velho') || x.id === eventId('e', 'longe')));
 });
 
@@ -128,10 +132,12 @@ test('E61: resumo por tipo, aviso em texto e lista por dia', () => {
   const dent = w.find((x) => x.id === eventId('e', 'ev1'))!;
   assert.equal(dent.kind, 'evento');
   assert.equal(dent.title, 'Dentista');
-  assert.equal(reminderText(dent), 'aviso 30 min antes');
+  assert.equal(reminderText(dent), 'aviso 1 dia antes e 30 min antes');
+  assert.equal(reminderText({ ...dent, reminder: 0, start: '2026-11-13T09:00:00' }), 'aviso 1 dia antes e no dia às 9h');
+  assert.equal(reminderText({ ...dent, eve: undefined }), 'aviso 30 min antes');
   assert.equal(reminderText(w.find((x) => x.kind === 'tarefa')!), 'aviso às 9h');
   assert.equal(reminderText({ ...dent, reminder: null }), 'sem aviso');
-  assert.equal(reminderText({ ...dent, reminder: 0, start: '2026-11-12T14:30:00' }), 'aviso às 14h30');
+  assert.equal(reminderText({ ...dent, eve: undefined, reminder: 0, start: '2026-11-12T14:30:00' }), 'aviso às 14h30');
   const days = eventsByDay(w);
   assert.deepEqual(days.map((x) => x.day), ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-20']);
   // Compromissos desligados: somem do resumo e da lista.

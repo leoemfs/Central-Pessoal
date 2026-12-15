@@ -85,3 +85,6 @@ O acesso ao Google dura 1 hora e só volta com um toque. Se a conta for paga nes
 
 ## E61 · Ver o que vai para a agenda (v0.188.0, 08/12)
 Em Configurações › Contas e sincronização › Google Agenda (`#/ajustes/conta/agenda`, `CalendarPage` em `src/modules/ContaGoogle.tsx`): quando a agenda foi atualizada e "Atualizar agora"; um liga/desliga por tipo (Compromissos, Contas a pagar, Tarefas, Remédios, este novo: `googleCalendar.meds`) com a contagem e quando avisa; "O que vai para a agenda" com fichas e a lista por dia. Regras: `calendarSummary`, `reminderText`, `eventsByDay` em `src/calendarSync.ts`. Ideia para depois: tirar um item só da agenda.
+
+## N9.7 · Aviso na véspera dos compromissos (v0.247.0, 15/12)
+Pedido: "compromissos avisarem um dia antes e no dia, criado sozinho no Google Agenda". Todo compromisso com 🔔 (Agenda e os automáticos de Carreira e Saúde) vai com **dois avisos**: **um dia antes, na mesma hora** (1440 min antes) e o do dia (30 min antes; sem hora, às 9h). O lembrete de nota (M52, id `nr-`) segue só na hora. Campo `eve` em `WantedEvent`; `reminderMinutes` monta a lista que vai para o Google (`gcal.ts`); o resumo do evento (`sig`) mudou, então os eventos que já estavam no Google são atualizados na próxima sincronização. Texto em Configurações › Google Agenda: "aviso 1 dia antes e 30 min antes".
