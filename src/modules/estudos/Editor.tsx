@@ -9,12 +9,13 @@ import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-detai
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import type { RichNode } from '../../types';
-import { Field, Icon, notify, Sheet, type IconName } from '../../ui';
+import { Field, notify, Sheet } from '../../ui';
+import { Btn, EditBar, setType, type EditAction, type EditVariant } from './EditBar';
 
 /**
- * Editor de texto rico das páginas dos notebooks (N11.2).
+ * Editor de texto rico (N11.2; E82: o mesmo em Notas, Diário e Notebook).
  * - O conteúdo é sempre o mesmo documento (JSON), no computador e no celular.
- * - No celular a barra mostra o essencial; "Mais" abre o resto. No computador (900px+) tudo aparece.
+ * - Barra única (`EditBar`): uma linha que rola + desfazer e ação fixos à direita.
  * - Salva sozinho, pouco depois de parar de digitar.
  */
 
@@ -26,48 +27,6 @@ const COLORS: { name: string; value: string | null }[] = [
   { name: 'Azul', value: '#3b82f6' },
   { name: 'Roxo', value: '#a855f7' },
 ];
-
-type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'ul' | 'ol' | 'task' | 'quote';
-const TYPES: { value: BlockType; label: string }[] = [
-  { value: 'p', label: 'Texto' },
-  { value: 'h1', label: 'Título 1' },
-  { value: 'h2', label: 'Título 2' },
-  { value: 'h3', label: 'Título 3' },
-  { value: 'ul', label: 'Lista' },
-  { value: 'ol', label: 'Lista numerada' },
-  { value: 'task', label: 'Checklist' },
-  { value: 'quote', label: 'Citação' },
-];
-
-function currentType(e: Editor): BlockType {
-  if (e.isActive('heading', { level: 1 })) return 'h1';
-  if (e.isActive('heading', { level: 2 })) return 'h2';
-  if (e.isActive('heading', { level: 3 })) return 'h3';
-  if (e.isActive('taskList')) return 'task';
-  if (e.isActive('bulletList')) return 'ul';
-  if (e.isActive('orderedList')) return 'ol';
-  if (e.isActive('blockquote')) return 'quote';
-  return 'p';
-}
-
-/** Transforma o bloco onde está o cursor em outro tipo (sem apagar o texto). */
-function setType(e: Editor, t: BlockType) {
-  const cur = currentType(e);
-  if (cur === t) return;
-  let c = e.chain().focus();
-  // Sai da lista ou citação atual antes de virar outra coisa.
-  if (cur === 'ul') c = c.toggleBulletList();
-  else if (cur === 'ol') c = c.toggleOrderedList();
-  else if (cur === 'task') c = c.toggleTaskList();
-  else if (cur === 'quote') c = c.toggleBlockquote();
-  if (t === 'p') c = c.setParagraph();
-  else if (t === 'h1' || t === 'h2' || t === 'h3') c = c.setHeading({ level: Number(t[1]) as 1 | 2 | 3 });
-  else if (t === 'ul') c = c.setParagraph().toggleBulletList();
-  else if (t === 'ol') c = c.setParagraph().toggleOrderedList();
-  else if (t === 'task') c = c.setParagraph().toggleTaskList();
-  else if (t === 'quote') c = c.toggleBlockquote();
-  c.run();
-}
 
 /** Sobe ou desce o bloco inteiro onde está o cursor (parágrafo, lista, alternante, imagem…). */
 function moveBlock(e: Editor, dir: -1 | 1) {
@@ -131,15 +90,6 @@ function shrinkImage(file: File): Promise<string> {
   });
 }
 
-function Btn({ icon, label, on, onClick, disabled, children, className = '' }: { icon?: IconName; label: string; on?: boolean; onClick: () => void; disabled?: boolean; children?: ReactNode; className?: string }) {
-  return (
-    // onMouseDown: não tira o cursor do texto ao tocar no botão.
-    <button type="button" className={`ed-btn${on ? ' on' : ''} ${className}`} aria-label={label} title={label} aria-pressed={on} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick}>
-      {icon ? <Icon name={icon} size={18} /> : children}
-    </button>
-  );
-}
-
 /**
  * E42: no celular, a faixa de formatação fica colada em cima do teclado. Se a linha do cursor ficar
  * atrás dela (ou do teclado), a página rola o suficiente para o cursor aparecer logo acima da faixa.
@@ -160,10 +110,35 @@ function keepCaretVisible(e: Editor) {
   });
 }
 
-export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui o que aprendeu…' }: { doc: RichNode; onChange: (doc: RichNode) => void; placeholder?: string }) {
-  const [more, setMore] = useState(false);
-  // E42: no celular, a barra de formatação só aparece editando, colada em cima do teclado.
+export default function RichEditor({
+  doc,
+  onChange,
+  placeholder = 'Escreva aqui o que aprendeu…',
+  variant = 'notebook',
+  card,
+  after,
+  onUndo,
+  canUndo,
+  action,
+  label = 'Conteúdo da página',
+  autoFocus = false,
+}: {
+  doc: RichNode;
+  onChange: (doc: RichNode) => void;
+  placeholder?: string;
+  /** E82: o mesmo editor em Notas, Diário e Notebook; muda só o que a barra mostra. */
+  variant?: EditVariant;
+  card?: { value: string; onPick: (id: string) => void };
+  after?: ReactNode;
+  onUndo?: () => void;
+  canUndo?: boolean;
+  action?: EditAction;
+  label?: string;
+  autoFocus?: boolean;
+}) {
+  // E42: no celular, a barra de formatação aparece editando, colada em cima do teclado.
   const [focused, setFocused] = useState(false);
+  const [pop, setPop] = useState(false);
   const [colors, setColors] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -176,6 +151,7 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
     if (pending.current) latest.current(pending.current.getJSON() as RichNode);
     pending.current = null;
   };
+  const notebook = variant === 'notebook';
 
   const editor = useEditor({
     extensions: [
@@ -192,8 +168,9 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
       Placeholder.configure({ placeholder: ({ node }) => (node.type.name === 'detailsSummary' ? 'Título do alternante' : node.type.name === 'heading' ? 'Título' : placeholder), includeChildren: true }),
     ],
     content: doc,
+    autofocus: autoFocus ? 'end' : false,
     shouldRerenderOnTransaction: true,
-    editorProps: { attributes: { class: 'ed-content', 'aria-label': 'Conteúdo da página', role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: { attributes: { class: 'ed-content', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor: e }) => {
       pending.current = e;
       window.clearTimeout(timer.current);
@@ -240,88 +217,94 @@ export default function RichEditor({ doc, onChange, placeholder = 'Escreva aqui 
     }
   }
 
-  return (
-    <div className={`ed${more ? ' more' : ''}${focused || colors || link !== null ? ' editing' : ''}`}>
-      {/* Barra e cores juntas num bloco preso no topo: as cores acompanham a barra ao rolar. */}
-      <div className="ed-bar">
-      <div className="ed-toolbar" role="toolbar" aria-label="Formatação">
-        <select className="ed-type" aria-label="Tipo do bloco" value={currentType(e)} onChange={(ev) => setType(e, ev.target.value as BlockType)}>
-          {TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <Btn label="Negrito" on={e.isActive('bold')} onClick={() => e.chain().focus().toggleBold().run()}>
-          <b>N</b>
-        </Btn>
-        <Btn label="Itálico" on={e.isActive('italic')} onClick={() => e.chain().focus().toggleItalic().run()}>
-          <i>I</i>
-        </Btn>
-        <Btn label="Destaque" on={e.isActive('highlight')} onClick={() => e.chain().focus().toggleHighlight().run()}>
-          <span className="ed-hl">A</span>
-        </Btn>
-        <Btn icon="list" label="Lista" on={e.isActive('bulletList')} onClick={() => setType(e, e.isActive('bulletList') ? 'p' : 'ul')} />
-        <Btn icon="tasks" label="Checklist" on={e.isActive('taskList')} onClick={() => setType(e, e.isActive('taskList') ? 'p' : 'task')} />
-        <Btn icon="up" label="Subir o bloco" disabled={index === 0} onClick={() => moveBlock(e, -1)} />
-        <Btn icon="down" label="Descer o bloco" disabled={index >= e.state.doc.childCount - 1} onClick={() => moveBlock(e, 1)} />
+  // Ferramentas a mais do Notebook, no fim da linha que rola.
+  const extras = notebook ? (
+    <>
+      <Btn icon="tasks" label="Checklist" on={e.isActive('taskList')} onClick={() => setType(e, e.isActive('taskList') ? 'p' : 'task')} />
+      <Btn label="Sublinhado" on={e.isActive('underline')} onClick={() => e.chain().focus().toggleUnderline().run()}>
+        <u>S</u>
+      </Btn>
+      <Btn label="Lista numerada" on={e.isActive('orderedList')} onClick={() => setType(e, e.isActive('orderedList') ? 'p' : 'ol')}>
+        <span className="ed-txt">1.</span>
+      </Btn>
+      <Btn label="Citação" on={e.isActive('blockquote')} onClick={() => setType(e, e.isActive('blockquote') ? 'p' : 'quote')}>
+        <span className="ed-txt">“”</span>
+      </Btn>
+      <Btn label={inDetails ? 'Desfazer o alternante' : 'Alternante (recolher e expandir)'} on={inDetails} onClick={() => (inDetails ? e.chain().focus().unsetDetails().run() : makeToggle(e))}>
+        <span className="ed-txt">▸</span>
+      </Btn>
+      <Btn label="Divisor" onClick={() => e.chain().focus().setHorizontalRule().run()}>
+        <span className="ed-txt">—</span>
+      </Btn>
+      <Btn icon="link" label="Link" on={e.isActive('link')} onClick={() => setLink((e.getAttributes('link').href as string | undefined) ?? '')} />
+      <Btn icon="palette" label="Cor do texto" on={colors} onClick={() => setColors((v) => !v)} />
+      <Btn icon="image" label="Imagem" onClick={() => file.current?.click()} />
+      <Btn icon="up" label="Subir o bloco" disabled={index === 0} onClick={() => moveBlock(e, -1)} />
+      <Btn icon="down" label="Descer o bloco" disabled={index >= e.state.doc.childCount - 1} onClick={() => moveBlock(e, 1)} />
+    </>
+  ) : undefined;
 
-        {/* Ferramentas completas: sempre no computador; no celular, atrás do "Mais". */}
-        <span className="ed-extra">
-          <Btn label="Sublinhado" on={e.isActive('underline')} onClick={() => e.chain().focus().toggleUnderline().run()}>
-            <u>S</u>
-          </Btn>
-          <Btn label="Lista numerada" on={e.isActive('orderedList')} onClick={() => setType(e, e.isActive('orderedList') ? 'p' : 'ol')}>
-            <span className="ed-txt">1.</span>
-          </Btn>
-          <Btn label="Citação" on={e.isActive('blockquote')} onClick={() => setType(e, e.isActive('blockquote') ? 'p' : 'quote')}>
-            <span className="ed-txt">“”</span>
-          </Btn>
-          <Btn label={inDetails ? 'Desfazer o alternante' : 'Alternante (recolher e expandir)'} on={inDetails} onClick={() => (inDetails ? e.chain().focus().unsetDetails().run() : makeToggle(e))}>
-            <span className="ed-txt">▸</span>
-          </Btn>
-          <Btn label="Divisor" onClick={() => e.chain().focus().setHorizontalRule().run()}>
-            <span className="ed-txt">—</span>
-          </Btn>
-          <Btn icon="link" label="Link" on={e.isActive('link')} onClick={() => setLink((e.getAttributes('link').href as string | undefined) ?? '')} />
-          <Btn icon="palette" label="Cor do texto" on={colors} onClick={() => setColors((v) => !v)} />
-          <Btn icon="image" label="Imagem" onClick={() => file.current?.click()} />
-          <Btn icon="undo" label="Desfazer" disabled={!e.can().undo()} onClick={() => e.chain().focus().undo().run()} />
-        </span>
-        <Btn label={more ? 'Menos ferramentas' : 'Mais ferramentas'} className="ed-more" on={more} onClick={() => setMore((v) => !v)}>
-          <span className="ed-txt">{more ? 'Menos' : 'Mais'}</span>
-        </Btn>
-        {/* Só no celular, com a barra colada no teclado: fecha o teclado. */}
-        <Btn label="Pronto" className="ed-done" onClick={() => {
-          setColors(false);
-          e.commands.blur();
-          (document.activeElement as HTMLElement | null)?.blur();
-        }}>
-          <span className="ed-txt">Pronto</span>
-        </Btn>
-      </div>
-      {colors && (
-        <div className="ed-colors" role="group" aria-label="Cor do texto">
-          {COLORS.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              className="ed-swatch"
-              aria-label={c.name}
-              title={c.name}
-              style={c.value ? { background: c.value } : undefined}
-              onMouseDown={(ev) => ev.preventDefault()}
-              onClick={() => {
-                if (c.value) e.chain().focus().setColor(c.value).run();
-                else e.chain().focus().unsetColor().run();
-                setColors(false);
-              }}
-            >
-              {!c.value && 'A'}
-            </button>
-          ))}
-        </div>
-      )}
+  // "Salvar" do Notebook: guarda na hora e fecha o teclado (era o "Pronto").
+  const act: EditAction | undefined =
+    action ??
+    (notebook
+      ? {
+          label: 'Salvar',
+          icon: 'check',
+          run: () => {
+            setColors(false);
+            flush();
+            e.commands.blur();
+            (document.activeElement as HTMLElement | null)?.blur();
+          },
+        }
+      : undefined);
+
+  return (
+    <div className={`ed v-${variant}${focused || colors || pop || link !== null ? ' editing' : ''}`}>
+      {/* Barra e cores juntas num bloco preso: as cores acompanham a barra ao rolar. */}
+      <div className="ed-bar">
+        <EditBar
+          editor={e}
+          variant={variant}
+          card={card}
+          after={after}
+          extras={extras}
+          onUndo={onUndo}
+          canUndo={canUndo}
+          onPop={setPop}
+          action={
+            act && {
+              ...act,
+              run: () => {
+                flush();
+                act.run();
+              },
+            }
+          }
+        />
+        {colors && (
+          <div className="ed-colors" role="group" aria-label="Cor do texto">
+            {COLORS.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                className="ed-swatch"
+                aria-label={c.name}
+                title={c.name}
+                style={c.value ? { background: c.value } : undefined}
+                onMouseDown={(ev) => ev.preventDefault()}
+                onClick={() => {
+                  if (c.value) e.chain().focus().setColor(c.value).run();
+                  else e.chain().focus().unsetColor().run();
+                  setColors(false);
+                }}
+              >
+                {!c.value && 'A'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <EditorContent editor={e} />
       <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => (addImage(ev.target.files?.[0]), (ev.target.value = ''))} />
