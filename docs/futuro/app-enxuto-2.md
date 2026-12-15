@@ -1,0 +1,30 @@
+# Projeto Enxuto 2.0: menos módulos, mais abrangentes
+
+> **Status: IDEIA (15/12/2026).** Só idealização; nada aprovado para construir.
+> Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
+
+## Pedido do Leonardo (15/12)
+Juntar mais coisas: verificar repetições e criar módulos mais abrangentes. Ele gosta de itens separados, mas está "um pouco extasiado de funções".
+
+**Princípio:** juntar portas, não itens. Cada coisa continua separada numa **aba própria**, com os mesmos dados. Diminui só o número de entradas no menu.
+
+## Repetições encontradas e fusões propostas
+| Fusão | Repetição de hoje | Abas sugeridas |
+|---|---|---|
+| **Núcleo + Saúde → Corpo e mente** (a mais forte) | Água, sono e remédios da Saúde marcam hábitos do Núcleo; corpo e rotina nos dois | Hoje (rotina) · Hábitos · Treino · Saúde |
+| **Diário + Notas → Escritos** | Os dois são texto seu; o editor único (E82) já vai unir as ferramentas; "Três coisas boas" (Mente) já vira registro do Diário | Diário · Notas · Humor |
+| **Objetivos + Você + Revisão → Evolução** | Metas em Objetivos, Você (já movidas no E5), Carreira e desafios da Metamorfose; revisões na Revisão semanal, no Diário e na Metamorfose | Metas (com selo de origem) · Revisões · Perfil |
+
+## Trocas de lugar (pedido do Leonardo, 15/12)
+- **Tempo vira atalho da gaveta:** a tela continua igual; sai da lista de módulos. O uso diário fica no widget do Início e no aviso de chuva do sino.
+- **Eventos sobe a módulo:** a Metamorfose dura o ano todo (missões mensais, revisões de 3 e 6 meses, chefe). Abas: Em andamento · Anteriores. Metas da Metamorfose continuam aparecendo em Evolução, com o selo.
+
+## Resultado
+De **14 para 11** módulos: Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Eventos, Corpo e mente, Escritos, Evolução.
+**Ficam como estão:** Finanças, Agenda, Listas, Estudos, Carreira, Pessoas e Jornada (assunto próprio, sem repetição).
+
+## Antes de construir (se aprovado)
+- Tamanho **G**, em pacotes de uma sessão cada (um por fusão + um para Tempo/Eventos).
+- Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
+- **Nada se perde:** dados continuam (`normalize()`), endereços antigos levam ao lugar novo, favoritos antigos são trocados pelo módulo novo.
+- Confirmar os nomes (Corpo e mente, Escritos, Evolução) com o Leonardo.
