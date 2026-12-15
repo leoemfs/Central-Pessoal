@@ -39,6 +39,7 @@ import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
 import { BalancesWidget, BillsWidget, LeftoverWidget } from './financas/FinWidgets';
+import { BirthdayHomeCard } from './Pessoas';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -55,7 +56,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude', agenda: 'agenda' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -216,6 +217,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'paravoce', label: 'Para você', node: (
       <ForYou />
+    ) },
+    { id: 'aniversario', label: 'Próximo aniversário', node: (
+      <BirthdayHomeCard />
     ) },
     { id: 'revisao', label: 'Hora da revisão', node: (
       (new Date().getDay() === 0 || new Date().getDay() === 1) && (

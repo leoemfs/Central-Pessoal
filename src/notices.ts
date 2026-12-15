@@ -17,10 +17,11 @@ import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
+import { birthdayNotices, birthdayNoticeTitle } from './pessoas.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -161,6 +162,7 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
     // Compromissos de hoje (que ainda não passaram) e dos próximos 3 dias.
     const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     for (const e of d.events) {
+      if (e.origin?.startsWith('aniversarios/')) continue; // N17.2: aniversário tem aviso próprio.
       if (e.date < today || e.date > addDays(today, PROX_OTHERS)) continue;
       if (e.date === today && e.time && e.time < hm) continue;
       out.push({
@@ -172,6 +174,22 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         ref: e.id,
         edit: { to: `agenda/editar/${e.id}`, label: 'Agenda' },
         newDate: true,
+      });
+    }
+  }
+
+  // N17.2: aniversários no dia e nos 3 dias antes (dispensar o "antes" não tira o do dia).
+  if (!hidden.has('pessoas')) {
+    for (const b of birthdayNotices(d.people, today)) {
+      const p = b.person;
+      out.push({
+        key: `aniversario:${p.id}:${b.date}:${b.days === 0 ? 'dia' : 'antes'}`,
+        group: b.days === 0 ? 'hoje' : 'proximos',
+        kind: 'aniversario',
+        title: birthdayNoticeTitle(b),
+        meta: [p.relation ? p.relation.charAt(0).toUpperCase() + p.relation.slice(1) : 'Aniversário', b.age && b.age > 0 ? `faz ${b.age}` : '', b.days === 0 ? 'mande uma mensagem' : formatDMY(b.date).slice(0, 5)].filter(Boolean).join(' · '),
+        ref: p.id,
+        edit: { to: `aniversarios/abrir-${p.id}`, label: 'Pessoas' },
       });
     }
   }
