@@ -84,17 +84,6 @@ export const MODULE_BARS: ModuleBar[] = [
     extra: { id: 'mente', label: 'Mente', icon: 'spark', to: 'nucleo/mente' },
   },
   {
-    id: 'listas',
-    name: 'Listas',
-    sections: ['listas', 'compras', 'precos'],
-    items: [
-      { id: 'compras', label: 'Compras', icon: 'receipt', to: 'compras', section: 'compras' },
-      { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
-      { id: 'precos', label: 'Preços', icon: 'store', to: 'precos', section: 'precos' },
-    ],
-    extra: { id: 'receitas', label: 'Receitas', icon: 'pot', to: 'listas/receitas' },
-  },
-  {
     id: 'estudos',
     name: 'Estudos',
     sections: ['estudos', 'ciclos', 'roadmaps'],
@@ -131,11 +120,12 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'arquivo',
     name: 'Notas',
-    sections: ['arquivo', 'ideias', 'notasarq'],
+    // E85 (PE2): Listas entrou em Notas (abas Listas · Compras · Preços); Arquivados foi para o ⋮ de Notas.
+    sections: ['arquivo', 'ideias', 'notasarq', 'listas', 'compras', 'precos'],
     items: [
       { id: 'ideias', label: 'Ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
       { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
-      { id: 'notasarq', label: 'Arquivados', icon: 'archive', to: 'notasarq', section: 'notasarq' },
+      { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
     ],
   },
   {
@@ -168,7 +158,6 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'diario', label: 'Diário', icon: 'journal', to: 'diario' },
   { id: 'agenda', label: 'Agenda', icon: 'calendar', to: 'agenda' },
   { id: 'nucleo', label: 'Corpo e mente', icon: 'sprout', to: 'nucleo' },
-  { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas' },
   { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos' },
   { id: 'carreira', label: 'Carreira', icon: 'briefcase', to: 'carreira' },
   { id: 'objetivos', label: 'Evolução', icon: 'trendUp', to: 'objetivos' },
@@ -184,7 +173,7 @@ export const DEFAULT_FAVORITES: string[] = ['financas', 'diario', 'agenda'];
 
 const isFav = (id: unknown): id is string => typeof id === 'string' && FAVORITABLE.some((f) => f.id === id);
 /** PE2 (15/12): módulos que entraram em outro (o favorito antigo vira o novo sozinho). */
-export const MERGED: Record<string, string> = { saude: 'nucleo' };
+export const MERGED: Record<string, string> = { saude: 'nucleo', listas: 'arquivo' };
 const merged = (id: unknown) => (typeof id === 'string' ? MERGED[id] ?? id : id);
 
 /** Sempre 3 favoritos válidos e diferentes; completa com os padrões se faltar (quem tinha 4 fica com os 3 primeiros). */
@@ -239,7 +228,7 @@ export function barFor(section: string): ModuleBar | null {
 
 /** Qual dos 3 itens do módulo está ativo (0, 1 ou 2); null = nenhum. Cada item corresponde a uma tela. */
 /** PE2: telas antigas que agora são abas de outra (a barra marca a tela nova). */
-const SAME_AS: Record<string, string> = { saude: 'nucleo', saudehoje: 'nucleo', saudedia: 'nucleo', saudereg: 'progresso', saudehist: 'progresso' };
+const SAME_AS: Record<string, string> = { saude: 'nucleo', saudehoje: 'nucleo', saudedia: 'nucleo', saudereg: 'progresso', saudehist: 'progresso', compras: 'listas', precos: 'listas', notasarq: 'arquivo' };
 
 export function activeIndex(bar: ModuleBar, section: string): number | null {
   const sec = SAME_AS[section] ?? section;
@@ -266,7 +255,7 @@ export function crumb(bar: ModuleBar, index: number | null): { module: string; p
 }
 
 /** E35.2: atalhos da coluna "Sempre à vista" (3 por linha). Somem junto com a coluna; não vão para o Início. */
-export const DEFAULT_SIDE_SHORTCUTS = ['financas', 'diario', 'agenda', 'listas', 'estudos', 'jornada'];
+export const DEFAULT_SIDE_SHORTCUTS = ['financas', 'diario', 'agenda', 'arquivo', 'estudos', 'jornada'];
 
 export function normalizeShortcuts(raw: unknown): string[] {
   if (!Array.isArray(raw)) return DEFAULT_SIDE_SHORTCUTS.filter(isFav);

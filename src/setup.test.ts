@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
-import { fitFavorites, isHidden, journalInvite, modulesFromAreas, moduleOf, normalizeRhythm, tapFavorite, toggleModule } from './setup.ts';
+import { fitFavorites, isHidden, MODULES, journalInvite, modulesFromAreas, moduleOf, normalizeRhythm, tapFavorite, toggleModule } from './setup.ts';
 
 test('áreas marcam os módulos; sempre pelo menos 3 além de Notas e Você', () => {
-  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'listas', 'objetivos', 'arquivo', 'eventos']);
+  // E85: "Casa e compras" liga Notas (Listas mora lá).
+  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo', 'eventos']);
   assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo', 'eventos']);
   assert.ok(modulesFromAreas(['estudos', 'carreira', 'rotina']).includes('nucleo'));
 });
@@ -29,9 +30,26 @@ test('telas pertencem aos módulos; guardado some do menu', () => {
   assert.equal(moduleOf('orcamento'), 'financas');
   assert.equal(moduleOf('agenda/tarefas'), 'agenda');
   assert.equal(moduleOf('ajustes'), null);
-  const d = normalize({ version: 2, settings: { hiddenModules: ['listas'] } });
+  const d = normalize({ version: 2, settings: { hiddenModules: ['arquivo'], listasNotas: 'ok' } });
   assert.ok(isHidden(d, 'precos'));
+  assert.ok(isHidden(d, 'listas/abc'));
   assert.ok(!isHidden(d, 'financas'));
+});
+
+test('E85: Listas entra em Notas sem perder nada', () => {
+  // Listas à vista e Notas guardado: Notas volta à vista (as listas continuam acessíveis).
+  const a = normalize({ version: 2, settings: { hiddenModules: ['arquivo', 'estudos'] } });
+  assert.deepEqual(a.settings.hiddenModules, ['estudos']);
+  assert.equal(a.settings.listasNotas, 'aviso');
+  // Os dois guardados: Notas segue guardado; o id "listas" some.
+  assert.deepEqual(normalize({ version: 2, settings: { hiddenModules: ['listas', 'arquivo'] } }).settings.hiddenModules, ['arquivo']);
+  // Depois da migração, Notas guardado fica guardado.
+  assert.deepEqual(normalize({ version: 2, settings: { hiddenModules: ['arquivo'], listasNotas: 'ok' } }).settings.hiddenModules, ['arquivo']);
+  // Favorito Listas vira Notas; instalação nova não vê o aviso.
+  assert.deepEqual(normalize({ version: 2, settings: { favorites: ['listas', 'financas', 'diario'] } }).settings.favorites, ['arquivo', 'financas', 'diario']);
+  assert.equal(normalize(undefined).settings.listasNotas, 'ok');
+  assert.ok(!MODULES.some((m) => m.id === 'listas'));
+  assert.equal(moduleOf('compras'), 'arquivo');
 });
 
 test('quem já usa recebe o convite; instalação nova abre a montagem', () => {

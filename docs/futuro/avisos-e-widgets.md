@@ -207,7 +207,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Girar sozinha:** Água e Sono contam como "saude" (manhã), embora morem em Corpo e mente (`rotateKey` em `widgetGrid.ts`).
 - Tocar fora dos botões abre Saúde › Hoje. Regras em `src/saudeWidgets.ts` (com teste), tela em `src/modules/SaudeWidgets.tsx`, visual novo `.wd-ring`. O `HealthHomeCard` saiu.
 
-### Diário, construído (v0.245.0, 15/12)
+### Diário, construído (v0.246.0, 15/12)
 - **Decidido (15/12):** **Anotar entra nesta sessão e começa fora da grade** (como Saldos), em Notas.
 - **Humor do dia** (id `humor`, mesmo lugar; substitui o "Como foi o dia" da proposta): sem humor hoje, os **5 rostos num toque** (M e G com o nome; P só os rostos, "Como está?"); tocar grava o humor de hoje (`setMood`, a mesma regra do Diário › Humor), com **Desfazer** (volta o humor e o título do registro ligado). Com humor: o rosto, **"Hoje: Ótimo"**, o que pesou ou ajudou (ou "anotado no Diário") e **Editar** (abre a folha com o mesmo editor do Humor: rostos, o que pesou, anotação). **G** com a **semana de humor** (últimos 7 dias, rosto ou ·) e a média no canto.
 - **Meu diário** (id `diario`): P = o último registro e "hoje/ontem" com **Nova**; M = os 2 últimos; G = os 4 últimos, com "N em 7 dias" no canto; **Nova atualização** abre o registro novo no Diário. Sem registro: "Nada escrito ainda".

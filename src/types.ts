@@ -386,6 +386,8 @@ export interface Settings {
   evolucao: 'aviso' | 'ok';
   /** PE2 (15/12): Eventos virou módulo e o Tempo virou atalho da gaveta. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto. */
   tempoEventos: 'aviso' | 'ok';
+  /** E85 (15/12): Listas passou a morar em Notas. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto. */
+  listasNotas: 'aviso' | 'ok';
   /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */
   guidesSeen: string[];
   /** E43: módulos com o cartão "Como usar" da 1ª vez arquivado. */

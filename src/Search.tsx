@@ -79,7 +79,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     add('nucleo', 'Corpo e mente', () =>
       data.habits.filter((h) => has(h.name, h.cue)).map((h) => ({ key: h.id, icon: 'sprout' as IconName, title: h.name, meta: h.archivedAt ? 'Arquivado' : h.kind === 'abandonar' ? 'Hábito a abandonar' : h.kind === 'ritual' ? 'Ritual' : 'Hábito', to: 'nucleo/rituais' })),
     );
-    add('listas', 'Listas', () => [
+    add('arquivo', 'Notas › Listas', () => [
       ...data.lists.filter((l) => has(l.name, ...l.items.map((i) => i.text))).map((l) => {
         const item = l.items.find((i) => has(i.text));
         return { key: l.id, icon: 'cart' as IconName, title: l.name, meta: item && !has(l.name) ? `Tem: ${item.text}` : `${l.items.length} itens`, to: `listas/${l.id}` };
