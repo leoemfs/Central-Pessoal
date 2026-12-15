@@ -40,7 +40,7 @@ export function CategorySheet({
 
   return (
     <Sheet
-      title={isIncome ? (initial ? 'Editar fonte de receita' : 'Nova fonte de receita') : initial ? 'Editar categoria' : 'Nova categoria'}
+      title={isIncome ? (initial ? 'Editar fonte de entrada' : 'Nova fonte de entrada') : initial ? 'Editar categoria' : 'Nova categoria'}
       onClose={onClose}
       footer={
         <button type="button" className="btn primary block" onClick={save}>
@@ -75,7 +75,7 @@ export function CategorySheet({
         </div>
       </div>
       {error && <p className="form-error">{error}</p>}
-      <p className="muted small">{isIncome ? 'Após salvar, a fonte fica disponível em Configurações e já vem selecionada na receita.' : 'Após salvar, a categoria fica disponível em Configurações e já vem selecionada na despesa.'}</p>
+      <p className="muted small">{isIncome ? 'Após salvar, a fonte fica disponível em Configurações e já vem selecionada na entrada.' : 'Após salvar, a categoria fica disponível em Configurações e já vem selecionada na despesa.'}</p>
     </Sheet>
   );
 }

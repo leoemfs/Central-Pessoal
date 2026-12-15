@@ -63,7 +63,7 @@ export function ReceitasTab({ month }: { month: string }) {
 
   return (
     <>
-      <section className="card" aria-label="Receitas do mês">
+      <section className="card" aria-label="Entradas do mês">
         <div className="summary">
           <div className="summary-box">
             <span className="label">Previsto no mês</span>
@@ -135,11 +135,11 @@ export function ReceitasTab({ month }: { month: string }) {
 
       <section className="card">
         <div className="card-head">
-          <h2>Receitas do mês</h2>
+          <h2>Entradas do mês</h2>
           <span className="muted small">{list.length} lançamento(s)</span>
         </div>
         {list.length === 0 ? (
-          <p className="empty">Nenhuma receita em {formatMonth(month).toLowerCase()}. Toque em + para lançar salário, freelance, bônus…</p>
+          <p className="empty">Nenhuma entrada em {formatMonth(month).toLowerCase()}. Toque em + para lançar salário, freelance, bônus…</p>
         ) : (
           <ul className="list">
             {list.map((i) => (
@@ -197,7 +197,7 @@ function IncomeScopeSheet({ mode, onPick, onClose }: { mode: 'edit' | 'delete'; 
         </button>
         <button type="button" onClick={() => onPick('next')}>
           <strong className={mode === 'delete' ? 'red' : undefined}>Este e os próximos meses</strong>
-          <span className="muted small">{mode === 'edit' ? 'Vale daqui para frente. Os meses que já entraram mantêm o valor.' : 'Encerra a receita mensal a partir deste mês.'}</span>
+          <span className="muted small">{mode === 'edit' ? 'Vale daqui para frente. Os meses que já entraram mantêm o valor.' : 'Encerra a entrada mensal a partir deste mês.'}</span>
         </button>
       </div>
     </Sheet>
@@ -226,7 +226,7 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
 
   return (
     <>
-      <Sheet title="Detalhes da receita" badge={<IncomeStatusPill income={inc} />} onClose={onClose}>
+      <Sheet title="Detalhes da entrada" badge={<IncomeStatusPill income={inc} />} onClose={onClose}>
         <div>
           <h3 className="detail-title">{inc.description}</h3>
           <p className="muted">{src.name}</p>
@@ -347,19 +347,19 @@ export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income
   return (
     <>
       <Sheet
-        title={editing ? 'Editar receita' : 'Nova receita'}
+        title={editing ? 'Editar entrada' : 'Nova entrada'}
         onClose={onClose}
         footer={
           <>
             {error && <p className="form-error">{error}</p>}
             <button type="button" className="btn primary block" onClick={submit}>
-              {editing ? 'Salvar alterações' : 'Salvar receita'}
+              {editing ? 'Salvar alterações' : 'Salvar entrada'}
             </button>
           </>
         }
       >
         <Field label="Valor">
-          <MoneyInput cents={cents} onChange={setCents} label="Valor da receita" large autoFocus={!editing} />
+          <MoneyInput cents={cents} onChange={setCents} label="Valor da entrada" large autoFocus={!editing} />
         </Field>
 
         <div className="field">

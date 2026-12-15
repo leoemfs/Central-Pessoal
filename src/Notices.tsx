@@ -262,7 +262,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
       }
       return dismiss(n);
     }
-    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Receita confirmada', contato: 'Contato marcado' };
+    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado' };
     act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
   }
   function dismiss(n: Notice) {

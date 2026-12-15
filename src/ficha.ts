@@ -129,7 +129,7 @@ export function fichaTecnica(d: AppData, today: string): Ficha {
   add('dinheiro', 'Carreira e dinheiro', [
     role ? { label: 'Cargo', value: role, from: 'Carreira' } : null,
     work && work.salary > 0 ? { label: 'Salário declarado', value: formatMoney(work.salary), from: 'Carreira' } : null,
-    incomeAvg !== null ? { label: 'Rendas por mês', value: `${formatMoney(incomeAvg)} em média`, from: 'Finanças › Receitas' } : null,
+    incomeAvg !== null ? { label: 'Rendas por mês', value: `${formatMoney(incomeAvg)} em média`, from: 'Finanças › Entradas' } : null,
     boxes.length ? { label: 'Caixinhas', value: `${plural(boxes.length, 'caixinha', 'caixinhas')} · ${formatMoney(saved)} guardados`, from: 'Finanças › Caixinhas' } : null,
     expenseAvg !== null ? { label: 'Gastos por mês', value: `${formatMoney(expenseAvg)} em média`, from: 'Finanças › Despesas' } : null,
   ]);

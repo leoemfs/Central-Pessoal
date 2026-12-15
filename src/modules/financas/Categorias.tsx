@@ -21,7 +21,7 @@ export function FinanceCategoriesSheet({ onClose }: { onClose: () => void }) {
 
   function deleteSource(c: Category) {
     const n = sourceUsage(c.id);
-    if (n > 0) return notify('Fonte em uso', `"${c.name}" está em ${n} receita(s). Altere essas receitas antes de excluir.`);
+    if (n > 0) return notify('Fonte em uso', `"${c.name}" está em ${n} entrada(s). Altere essas entradas antes de excluir.`);
     if (confirm(`Excluir a fonte "${c.name}"?`)) update(remove('incomeSources', c.id));
   }
 
@@ -37,7 +37,7 @@ export function FinanceCategoriesSheet({ onClose }: { onClose: () => void }) {
         onDelete={deleteCategory}
       />
       <CategoryGroup
-        title="Fontes de receita"
+        title="Fontes de entrada"
         items={data.incomeSources}
         usage={sourceUsage}
         onNew={() => setCatSheet({ collection: 'incomeSources', item: null })}
