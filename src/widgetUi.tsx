@@ -10,6 +10,8 @@ import { go } from './router';
 /** Widget inteiro: tocar fora dos botões abre `to` (`#/<módulo>/...`). */
 export function W({ to, label, size, children }: { to: string; label: string; size: 'P' | 'M' | 'G'; children: ReactNode }) {
   const open = (e: MouseEvent) => {
+    // Toques dentro das folhas abertas pelo widget (portal) também sobem até aqui: esses não abrem o módulo.
+    if (!e.currentTarget.contains(e.target as Node)) return;
     if (!(e.target as Element).closest('button, a, input')) go(to);
   };
   return (

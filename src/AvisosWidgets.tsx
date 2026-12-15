@@ -1,13 +1,10 @@
 /**
- * E69 (parte 2): "Avisos e widgets" (Aviso · Widget · Os dois · Desligado), o widget Agenda (Semana · Mês)
- * Regras em `widgets.ts`. (O widget Atalhos dos módulos saiu no E81.)
+ * E69 (parte 2): "Avisos e widgets" (Aviso · Widget · Os dois · Desligado).
+ * Regras em `widgets.ts`. (O widget Atalhos dos módulos saiu no E81; o widget Agenda Semana · Mês foi para `modules/AgendaWidgets.tsx`.)
  */
-import { useMemo } from 'react';
 import { useStore } from './store';
-import { go } from './router';
 import { Segmented, Sheet, notify } from './ui';
-import { agendaMonth, agendaWeek, dualList, MODES, modeOf, nextEvents, setMode, type AgendaView, type NoticeMode } from './widgets';
-import { formatMonth, fromISO, monthKey, pad, todayISO, WEEKDAYS } from './utils';
+import { dualList, MODES, modeOf, setMode, type NoticeMode } from './widgets';
 import type { AppData } from './types';
 
 const setNotices = (d: AppData, patch: Partial<AppData['settings']['notices']>): AppData => ({
@@ -60,65 +57,3 @@ export function ModesSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-const dayNum = (d: string) => fromISO(d).getDate();
-
-/** Widget Agenda: a semana (7 dias com bolinhas e os próximos 2) ou o mês (calendário com bolinhas). */
-export function AgendaWidget() {
-  const { data, update } = useStore();
-  const today = todayISO();
-  const view = data.settings.notices.agendaView;
-  const now = new Date();
-  const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const month = monthKey(today);
-  const days = useMemo(() => (view === 'mes' ? agendaMonth(data.events, month) : agendaWeek(data.events, today)), [data.events, view, month, today]);
-  const next = useMemo(() => nextEvents(data.events, today, hm, 2), [data.events, today, hm]);
-  const setView = (v: AgendaView) => update((d) => setNotices(d, { agendaView: v }));
-  return (
-    <section className="card aw-agenda">
-      <div className="card-head">
-        <h2>{view === 'mes' ? formatMonth(month) : 'Esta semana'}</h2>
-        <Segmented label="Agenda do Início" options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mês' }]} value={view} onChange={setView} />
-      </div>
-      <div className={`aw-cal ${view}`} role="grid" aria-label={view === 'mes' ? formatMonth(month) : 'Esta semana'}>
-        {WEEKDAYS.map((w) => (
-          <span key={w} className="aw-wd" role="columnheader">
-            {w.slice(0, 1)}
-          </span>
-        ))}
-        {days.map((d) => (
-          <button
-            key={d.date}
-            type="button"
-            role="gridcell"
-            className={`aw-day${d.date === today ? ' today' : ''}${'out' in d && d.out ? ' out' : ''}`}
-            aria-label={`Dia ${dayNum(d.date)}: ${d.count} compromisso(s)`}
-            onClick={() => go(d.date === today ? 'agenda/hoje' : 'agenda')}
-          >
-            <span className="aw-num">{dayNum(d.date)}</span>
-            <span className="aw-dots" aria-hidden="true">
-              {Array.from({ length: Math.min(d.count, 3) }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
-          </button>
-        ))}
-      </div>
-      {view === 'semana' && (
-        <ul className="aw-next">
-          {next.length === 0 && <li className="muted small">Nenhum compromisso marcado.</li>}
-          {next.map((e) => (
-            <li key={e.id}>
-              <a href="#/agenda">
-                <span className="aw-when">
-                  {e.date === today ? 'Hoje' : `${WEEKDAYS[fromISO(e.date).getDay()]} ${dayNum(e.date)}`}
-                  {e.time ? ` · ${e.time}` : ''}
-                </span>
-                <span className="aw-title">{e.title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
