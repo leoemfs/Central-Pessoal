@@ -113,8 +113,10 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 | Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
 | Objetivos | **Objetivo** | barra e "faltam 3" | **+1** (metas com número) | — |
 | Jornada | **Missão do dia** | missão e progresso | **Abrir baú** quando houver | missão/baú |
-| Tempo (N16) | **Tempo** | já aprovado | — | chuva |
+| Tempo (N16) | **Tempo** | **igual à prévia aprovada** (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu): P, M e G (G com as horas e os 4 dias), sem mudar o desenho | — | "Hoje vai chover" |
 | — | **Agora** (opcional) | pilha que muda com a hora (manhã: Sono e Água; tarde: Gasto e Tarefas; noite: Como foi o dia) | os botões do widget mostrado | os mesmos |
+
+**Lista final (15/12, Leonardo):** os widgets desta tabela **mais** os que já existem no Início (Agenda Semana · Mês, Seu dia, Resumo do mês, Objetivos, Práticas da semana etc.), remodelados para seguir as regras acima quando fizer sentido.
 
 **Saem ou mudam:** "Atalhos dos módulos" sai (E81); "Humor do dia" vira o widget **Como foi o dia**; "Contas a vencer", "Tarefas", "Hábitos de hoje" e "Compromissos" deixam de ser só listas e ganham os botões acima.
 
