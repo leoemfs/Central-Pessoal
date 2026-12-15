@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
-import { accountBalance, accountMoves, addTransfer, adjustBalance, defaultAccount, removeAccount, totalBalance } from './accounts.ts';
+import { accountBalance, accountMoves, addTransfer, adjustBalance, adjustWithEntry, defaultAccount, removeAccount, totalBalance } from './accounts.ts';
 import { addExpense, payExpense, type ExpenseInput } from './finance.ts';
 import { addIncome, receiveIncome } from './incomes.ts';
 import { deposit, newBox, withdraw } from './boxes.ts';
@@ -87,6 +87,23 @@ test('contas: ajustar saldo bate com o banco sem mexer no histórico', () => {
   d = adjustBalance(d, 'nu', 950.5);
   assert.equal(bal(d, 'nu'), 950.5);
   assert.equal(d.expenses.length, 1);
+});
+
+test('contas: ajustar saldo pode lançar a diferença como gasto ou entrada (M68)', () => {
+  const opt = { categoryId: 'cat', sourceId: 'sal', date: '2026-12-05' };
+  let d: AppData = { ...base(), incomeSources: [{ id: 'sal', name: 'Salário', icon: 'tag', color: '#22c55e' }] as AppData['incomeSources'] };
+  d = adjustWithEntry(d, 'nu', 920, opt);
+  assert.equal(bal(d, 'nu'), 920);
+  const e = d.expenses[0];
+  assert.deepEqual([e.amount, e.categoryId, e.method, e.paidAt, e.accountId, e.description], [80, 'cat', 'debito', '2026-12-05', 'nu', 'Ajuste de saldo']);
+  assert.equal(d.accounts.find((a) => a.id === 'nu')!.startBalance, 1000);
+  d = adjustWithEntry(d, 'ct', 40, { ...opt, description: 'Lanche' });
+  assert.equal(d.expenses[1].method, 'dinheiro');
+  assert.equal(d.expenses[1].description, 'Lanche');
+  d = adjustWithEntry(d, 'pp', 150, opt);
+  assert.equal(bal(d, 'pp'), 150);
+  assert.deepEqual([d.incomes[0].amount, d.incomes[0].receivedAt, d.incomes[0].accountId], [50, '2026-12-05', 'pp']);
+  assert.equal(adjustWithEntry(d, 'pp', 150, opt), d);
 });
 
 test('contas: excluir a conta solta o que estava ligado a ela', () => {

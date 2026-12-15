@@ -8,7 +8,8 @@
  */
 import type { AccountTransfer, AppData, BankAccount, PaymentMethod } from './types.ts';
 import { sum, todayISO, uid } from './utils.ts';
-import { invoicePaidAmount } from './finance.ts';
+import { addExpense, invoicePaidAmount } from './finance.ts';
+import { addIncome } from './incomes.ts';
 
 export const ACCOUNT_COLORS = ['#8b5cf6', '#22c55e', '#3b82f6', '#eab308', '#ec4899', '#f97316', '#14b8a6', '#94a3b8'];
 
@@ -170,6 +171,30 @@ export function adjustBalance(d: AppData, id: string, newBalance: number): AppDa
   if (!acc) return d;
   const diff = Math.round((newBalance - accountBalance(d, acc)) * 100) / 100;
   return { ...d, accounts: d.accounts.map((a) => (a.id === id ? { ...a, startBalance: Math.round((a.startBalance + diff) * 100) / 100 } : a)) };
+}
+
+/**
+ * M68: ajusta o saldo lançando a diferença como gasto (saldo menor) ou entrada (saldo maior),
+ * já paga/recebida nessa conta, para entrar no Orçamento e nos Relatórios. Sem diferença, nada muda.
+ */
+export function adjustWithEntry(
+  d: AppData,
+  id: string,
+  newBalance: number,
+  p: { categoryId: string; sourceId: string; description?: string; date: string },
+): AppData {
+  const acc = d.accounts.find((a) => a.id === id);
+  if (!acc) return d;
+  const diff = Math.round((newBalance - accountBalance(d, acc)) * 100) / 100;
+  if (!diff) return d;
+  const description = p.description?.trim() || 'Ajuste de saldo';
+  if (diff < 0) {
+    if (!p.categoryId) return adjustBalance(d, id, newBalance);
+    const method: PaymentMethod = acc.kind === 'dinheiro' ? 'dinheiro' : 'debito';
+    return addExpense(d, { kind: 'avulsa', description, categoryId: p.categoryId, method, cardId: null, date: p.date, amounts: [-diff], paidAt: p.date, accountId: id }, p.date);
+  }
+  if (!p.sourceId) return adjustBalance(d, id, newBalance);
+  return addIncome(d, { description, sourceId: p.sourceId, amount: diff, date: p.date, recurring: false, receivedAt: p.date, accountId: id }, p.date);
 }
 
 export function addTransfer(d: AppData, p: { fromId: string; toId: string; amount: number; date: string; note?: string }): AppData {
