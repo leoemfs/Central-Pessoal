@@ -6,7 +6,8 @@
  */
 import { isFreeDay } from './diaLivre.ts';
 import type { AppData, NoticeState } from './types.ts';
-import { openBills, payExpense, payInvoice } from './finance.ts';
+import { openBills } from './finance.ts';
+import { payBill } from './finWidgets.ts';
 import { receiveIncome } from './incomes.ts';
 import { habitsOfDay, toggleCheck } from './habits.ts';
 import { budgetRows } from './budget.ts';
@@ -364,14 +365,9 @@ export function snoozeNotice(d: AppData, key: string, until: Date, now: Date): A
 /** "Feito": paga a conta, conclui a tarefa, marca o hábito, confirma a receita. Os outros só saem da lista. */
 export function noticeDone(d: AppData, n: Notice, today: string): AppData {
   switch (n.kind) {
-    case 'conta': {
-      if (n.ref.startsWith('fatura:')) {
-        const [, cardId, month] = n.ref.split(':');
-        return payInvoice(d, cardId, month, today);
-      }
-      const e = d.expenses.find((x) => x.id === n.ref);
-      return e ? payExpense(d, e.id, today, e.amount) : d;
-    }
+    case 'conta':
+      // E81: a mesma regra do "Paguei" do widget Contas a vencer.
+      return payBill(d, n.ref, today);
     case 'tarefa':
       return { ...d, tasks: d.tasks.map((t) => (t.id === n.ref ? { ...t, done: true, doneAt: new Date().toISOString() } : t)) };
     case 'habito': {

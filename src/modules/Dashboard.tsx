@@ -13,9 +13,8 @@ import { cleanDays, habitsOfDay, habitStreak } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { HabitCheck, qtyText, RiskPill } from './Habitos';
 import { RoutineHomeCard } from './Rotinas';
-import { monthBills, openBills, summarize } from '../finance';
-import { monthBalance } from '../incomes';
-import { addDays, formatDateTime, formatLongDate, formatMoney, formatMonth, greeting, monthKey, relativeDay, toISO, todayISO } from '../utils';
+import { openBills } from '../finance';
+import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
 import { Empty, Icon, Pill, Progress, type IconName } from '../ui';
 import { sortTasks, TaskItem } from './Tarefas';
 import { AskCard, ForYou, Interview } from './Voce';
@@ -28,8 +27,6 @@ import { PinnedLists } from './Listas';
 import { VoucherAlerts } from './financas/Vale';
 import { EventItem, sortEvents } from './Agenda';
 import { entrySummary, entryTitle } from './Diario';
-import { BillRow } from './financas/Financas';
-import { useCategoryOf } from './financas/shared';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { isHidden } from '../setup';
 import { activeCycles, cycleCounts, library } from '../estudos';
@@ -41,6 +38,7 @@ import { AgendaWidget, ModesSheet } from '../AvisosWidgets';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
+import { BalancesWidget, BillsWidget, LeftoverWidget } from './financas/FinWidgets';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -105,12 +103,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   const { data, update } = useStore();
   const [interview, setInterview] = useState(false);
   const p = data.profile;
-  const categoryOf = useCategoryOf();
   const today = todayISO();
-  const month = monthKey(today);
 
-  const summary = useMemo(() => summarize(monthBills(data, month, today)), [data, month, today]);
-  const balance = useMemo(() => monthBalance(data, month, today), [data, month, today]);
   const dueSoon = useMemo(() => openBills(data, addDays(today, 7), today), [data, today]);
   const tasks = useMemo(() => data.tasks.filter((t) => !t.done && t.due !== null && t.due <= addDays(today, 1)).sort(sortTasks), [data.tasks, today]);
   const otherPending = data.tasks.filter((t) => !t.done).length - tasks.length;
@@ -235,58 +229,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
         </a>
       )
     ) },
-    { id: 'mes', label: 'Resumo do mês', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>{formatMonth(month)}</h2>
-          <SeeAll href="#/financas" label="Finanças" />
-        </div>
-        <div className="summary">
-          <div className="summary-box">
-            <span className="label">Total do mês</span>
-            <span className="value">{formatMoney(summary.total)}</span>
-          </div>
-          <div className="summary-box">
-            <span className="label">Já pago</span>
-            <span className="value green">{formatMoney(summary.paid)}</span>
-          </div>
-          <div className="summary-box full">
-            <span className="label">Em aberto</span>
-            <span className={`value ${summary.open > 0 ? 'orange' : ''}`}>{formatMoney(summary.open)}</span>
-            <Progress pct={summary.pct} />
-          </div>
-        </div>
-        {balance.incomeTotal > 0 && (
-          <a className="balance-line" href="#/financas/receitas">
-            <span>
-              Receitas <strong className="green">{formatMoney(balance.incomeTotal)}</strong>
-            </span>
-            <span>
-              Sobra prevista <strong className={balance.planned >= 0 ? 'green' : 'red'}>{formatMoney(balance.planned)}</strong>
-            </span>
-          </a>
-        )}
-      </section>
-    ) },
-    { id: 'contas', label: 'Contas a vencer', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>Contas a vencer</h2>
-          <span className="muted small">próximos 7 dias</span>
-        </div>
-        {dueSoon.length === 0 ? (
-          <Empty>Nenhuma conta vencendo. 🎉</Empty>
-        ) : (
-          <ul className="list">
-            {dueSoon.slice(0, 6).map((b) => (
-              <li key={b.key}>
-                <BillRow bill={b} today={today} categoryOf={categoryOf} onClick={() => go('financas')} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    ) },
+    // E81, módulo 1: widgets de Finanças com desenho próprio em P, M e G (o cartão antigo saiu).
+    { id: 'mes', label: 'Sobra do mês', node: null, sizes: { P: <LeftoverWidget size="P" />, M: <LeftoverWidget size="M" />, G: <LeftoverWidget size="G" /> } },
+    { id: 'contas', label: 'Contas a vencer', node: null, sizes: { P: <BillsWidget size="P" />, M: <BillsWidget size="M" />, G: <BillsWidget size="G" /> } },
+    { id: 'saldos', label: 'Saldos', node: null, sizes: { P: <BalancesWidget size="P" />, M: <BalancesWidget size="M" />, G: <BalancesWidget size="G" /> } },
     { id: 'diario', label: 'Meu diário', node: (
       <section className="card">
         <div className="card-head">
