@@ -153,6 +153,13 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Saiu:** o widget Atalhos dos módulos e o deslizar para a esquerda no Início (o × do Personalizar faz isso).
 - **Computador:** a alça ⋮⋮ e a coluna "Sempre à vista" continuam.
 
+### Base, parte 2: pilhas construídas (v0.226.0, 15/12)
+- **Fora do Personalizar:** a pilha é uma caixa que rola para cima e para baixo e **para em cada widget**; **bolinhas na lateral** (fora do cartão, à direita) mostram quantos há e qual está à vista; tocar numa bolinha leva até o widget. A altura acompanha o widget à vista (cartões antigos não têm altura fixa). Widget sem nada para mostrar some da pilha; pilha toda vazia some.
+- **Juntar:** no Personalizar, arrastar um widget até o **meio** de outro **do mesmo tamanho na tela** marca o de baixo (contorno) e, ao soltar, cria a pilha no lugar dele (com o tamanho e a cor dele); o solto fica em cima. Na **borda** do mesmo tamanho, parado um instante (0,35 s), só troca de lugar; de tamanho diferente, troca na hora, como antes.
+- **Editar pilha:** a pilha mostra o número de widgets (canto de cima); tocar nela abre a folha: **arrastar pela alça** muda a ordem, **deslizar para o lado** (ou ×) tira do Início, com Desfazer; **+ Adicionar** lista os widgets do mesmo tamanho (se já estava em outro lugar, sai de lá); chave **Girar sozinha**. Ficou um só: a pilha se desfaz (e Girar desliga). O × da pilha tira a pilha inteira; P · M · G e "sem cor" valem para a pilha toda.
+- **Girar sozinha:** manhã (5h–11h59) Tempo e Água · tarde (12h–17h59) Agenda e Finanças · noite Diário; mostra o primeiro widget da pilha (na ordem dela) do módulo da hora; nenhum combina, o primeiro. Ao mudar a parte do dia vai sozinha; deslizar continua valendo. O widget Tempo entra quando existir (N16).
+- **Funções** (`src/widgetGrid.ts`): `stackSlots`, `orderStack`, `unstack`, `addToStack`, `setGirar`, `dayPart`, `rotateIndex`; tela em `src/WidgetGrid.tsx` (`StackBody`, `EditStackSheet`).
+
 ### Catálogo e regra da central (15/12, aprovado)
 - **Catálogo visual (M e G de cada widget):** https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf. É a lista de referência para as sessões de construção (já existe · remodelado · novo).
 - **Regra:** toda **função principal** de um módulo tem um widget **ou** está no **+** do Início. Relatórios, histórico, editar detalhes e configurar continuam no módulo.

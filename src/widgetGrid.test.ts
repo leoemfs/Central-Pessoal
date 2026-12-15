@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addWidget, gridFromLayout, moveSlot, normalizeGrid, removeSlot, removeWidget, resolveGrid, setSize, shownSize, slot, toAdd, toggleColor, widgetTone, type WidgetInfo } from './widgetGrid.ts';
+import { addWidget, gridFromLayout, moveSlot, normalizeGrid, removeSlot, removeWidget, resolveGrid, setSize, shownSize, slot, toAdd, toggleColor, widgetTone, stackSlots, orderStack, unstack, addToStack, setGirar, dayPart, rotateIndex, type WidgetInfo } from './widgetGrid.ts';
 
 const W: WidgetInfo[] = [
   { id: 'humor', label: 'Humor', mod: 'diario' },
@@ -70,4 +70,40 @@ test('E81: tamanho na tela — sem a versão escolhida, o maior que o widget tem
   assert.equal(shownSize('M', ['G']), 'G');
   assert.equal(shownSize('P', ['P', 'M', 'G']), 'P');
   assert.equal(shownSize('G', ['P', 'M']), 'M');
+});
+
+test('E81 pilhas: soltar um em cima do outro junta no lugar do de baixo, com o solto em cima', () => {
+  const g = [slot('a'), { ...slot('b'), semCor: true }, slot('c')];
+  const s = stackSlots(g, 0, 1);
+  assert.deepEqual(s.map((x) => x.widgets), [['a', 'b'], ['c']]);
+  assert.equal(s[0].semCor, true);
+  assert.deepEqual(stackSlots(s, 1, 0)[0].widgets, ['c', 'a', 'b']);
+  assert.equal(stackSlots(g, 1, 1), g);
+});
+
+test('E81 pilhas: ordem, tirar (só um desfaz a pilha e desliga girar) e adicionar', () => {
+  let g = [{ ...slot('a'), widgets: ['a', 'b', 'c'], girar: true }, slot('d')];
+  assert.deepEqual(orderStack(g, 0, ['c', 'a', 'b'])[0].widgets, ['c', 'a', 'b']);
+  assert.deepEqual(orderStack(g, 0, ['c', 'a'])[0].widgets, ['a', 'b', 'c']);
+  g = unstack(g, 0, 'b');
+  assert.deepEqual(g[0], { ...slot('a'), widgets: ['a', 'c'], girar: true });
+  g = unstack(g, 0, 'a');
+  assert.deepEqual(g[0], slot('c'));
+  assert.deepEqual(unstack([slot('x')], 0, 'x'), []);
+  const h = addToStack([slot('a'), slot('d')], 0, 'd');
+  assert.deepEqual(h.map((x) => x.widgets), [['a', 'd']]);
+  assert.equal(setGirar([slot('a')], 0, true)[0].girar, false);
+  assert.equal(setGirar(h, 0, true)[0].girar, true);
+});
+
+test('E81 pilhas: Girar sozinha — manhã Tempo/Água, tarde Agenda/Finanças, noite Diário', () => {
+  assert.equal(dayPart(5), 'manha');
+  assert.equal(dayPart(12), 'tarde');
+  assert.equal(dayPart(18), 'noite');
+  assert.equal(dayPart(2), 'noite');
+  const mods = ['diario', 'financas', 'saude', 'agenda'];
+  assert.equal(rotateIndex(mods, 8), 2);
+  assert.equal(rotateIndex(mods, 14), 3);
+  assert.equal(rotateIndex(mods, 21), 0);
+  assert.equal(rotateIndex(['listas', 'jornada'], 9), 0);
 });
