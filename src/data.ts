@@ -21,6 +21,7 @@ import { defaultRotinas, normalizeRotinas } from './rotinas.ts';
 import { normalizeFreeDay } from './diaLivre.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
+import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
@@ -90,6 +91,7 @@ export function emptyData(): AppData {
     rotinas: defaultRotinas([]),
     freeDay: null,
     metamorfoses: [],
+    metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
     bigGoals: [],
     workoutGoal: 3,
     exerciseVideos: {},
@@ -259,6 +261,7 @@ export function normalize(raw: unknown): AppData {
     rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [] },
     freeDay: normalizeFreeDay(r.freeDay),
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
+    metaChallenges: normalizeChallenges(r.metaChallenges),
     bigGoals: normalizeBigGoals(r.bigGoals),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,

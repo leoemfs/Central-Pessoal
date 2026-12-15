@@ -4,6 +4,7 @@
  */
 import type { AppData, Metamorfose, MetaBossFight, MetaChoice, MetaClosing, MetaCommitment, MetaIntensity, MetaProposal, MetaRetroLine, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
+import { normalizeMonthly } from './metaDesafios.ts';
 
 /** "Agora não" adia o convite por estes dias. */
 export const SNOOZE_DAYS = 3;
@@ -62,7 +63,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, monthly: [], updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -142,6 +143,7 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       commitment: normalizeCommitment(x.commitment),
       bossFights: normalizeBossFights(x.bossFights),
       closing: normalizeClosing(x.closing),
+      monthly: normalizeMonthly(x.monthly),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }
@@ -158,6 +160,8 @@ function normalizeProposal(raw: unknown): MetaProposal | null {
   return {
     newHabits: strs(p.newHabits).slice(0, 3),
     choices,
+    quits: strs(p.quits).slice(0, 3),
+    once: strs(p.once).slice(0, 5),
     goals: strs(p.goals).slice(0, 3),
     created: strs(p.created),
     acceptedAt: typeof p.acceptedAt === 'string' && p.acceptedAt ? p.acceptedAt : null,

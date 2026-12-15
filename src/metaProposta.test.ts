@@ -57,7 +57,7 @@ test('N13 2a: hábitos pequenos vêm das respostas, sem repetir os que existem',
 test('N13 2a: aceitar cria hábitos, pausa hábito e ciclo, monta o Dia da Metamorfose e guarda a proposta', () => {
   const { d, ed } = ready({ habits: [habit('h1'), habit('h2')] });
   const withCycle: AppData = { ...d, study: { ...d.study, cycles: [cycle('c1')] } };
-  const p = { newHabits: ['Caminhar 10 minutos'], choices: { h1: 'pausar' as const, h2: 'integrar' as const, c1: 'pausar' as const }, goals: [' Dormir melhor ', ''], created: [], acceptedAt: null };
+  const p = { newHabits: ['Caminhar 10 minutos'], choices: { h1: 'pausar' as const, h2: 'integrar' as const, c1: 'pausar' as const }, quits: [], once: [], goals: [' Dormir melhor ', ''], created: [], acceptedAt: null };
   const out = acceptProposal(withCycle, ed.id, p, T);
   assert.equal(out.habits.length, 3);
   assert.deepEqual(out.habits.find((h) => h.id === 'h1')!.pauses, [{ from: T, to: null }]);
@@ -80,5 +80,5 @@ test('N13 2a: backup antigo ganha proposta null; proposta estranha é limpa', ()
     { id: 'b', year: 2027, proposal: { newHabits: ['x', 1], choices: { h: 'pausar', z: 'nada' }, goals: 'x', acceptedAt: '' } },
   ]);
   assert.equal(a.proposal, null);
-  assert.deepEqual(b.proposal, { newHabits: ['x'], choices: { h: 'pausar' }, goals: [], created: [], acceptedAt: null });
+  assert.deepEqual(b.proposal, { newHabits: ['x'], choices: { h: 'pausar' }, quits: [], once: [], goals: [], created: [], acceptedAt: null });
 });

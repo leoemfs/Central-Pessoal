@@ -110,7 +110,7 @@ Folha: `docs/futuro/pixel-art-nova/metamorfose/folha.png`; desenhos (PNG e JSON 
 Para valer já em 2027, bastam a prévia e os pacotes 1 e 2 até janeiro; o resto chega ao longo do ano.
 
 ## Depois dos 7 pacotes
-- **N13.1 Desafios da Metamorfose** (14/12, ideia): banco de desafios editável (25 ideias do print do Leonardo como ponto de partida), cada um "todo dia" (hábito) ou "uma vez" (tarefa), em grupos; a Proposta sugere a partir dele sem passar da carga. Ver a Central.
+- **N13.1 Desafios da Metamorfose** (**v0.221.0**, decidido em 15/12: na Proposta e no desafio do mês, sem prévia). Código: `src/metaDesafios.ts` (banco `AppData.metaChallenges`, padrão = 25 sugestões no `normalize()`; `MetaProposal.quits`/`once`; `Metamorfose.monthly`), telas `src/modules/MetaDesafios.tsx`. Banco de desafios editável (25 ideias do print do Leonardo como ponto de partida), cada um "todo dia" (hábito) ou "uma vez" (tarefa), em grupos; a Proposta sugere a partir dele sem passar da carga. Ver a Central.
 
 ## Afeta
 Novo módulo (`App.tsx`, `moduleBar.ts`, menu, guia "Como usar"), Início (cartão), sino (`notices.ts`), Objetivos (N10.2), Núcleo (hábitos, Rotinas), Saúde (sono e água), Estudos (ciclos), Agenda (tarefas), Diário, Finanças, Você (entrevista, `ficha.ts`), Revisão semanal, Jornada (pet, chefe, missões), `types.ts`/`data.ts` (`normalize()`).

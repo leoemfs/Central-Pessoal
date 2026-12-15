@@ -977,6 +977,8 @@ export interface AppData {
   freeDay: FreeDay | null;
   /** N13: edições da Metamorfose (uma por ano, nunca sobrescrita). */
   metamorfoses: Metamorfose[];
+  /** N13.1: banco de desafios da Metamorfose (editável; começa com as sugestões). */
+  metaChallenges: MetaChallenge[];
   /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
   bigGoals: BigGoal[];
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
@@ -1016,7 +1018,32 @@ export interface Metamorfose {
   bossFights: MetaBossFight[];
   /** N13 pacote 7: encerramento (retrospectiva congelada no dia). null = edição ainda aberta. */
   closing: MetaClosing | null;
+  /** N13.1: desafios do mês aceitos durante o ano. */
+  monthly: MetaMonthly[];
   updatedAt: string;
+}
+
+export type MetaChallengeGroup = 'corpo' | 'mente' | 'rotina' | 'dinheiro' | 'relacoes' | 'vicios';
+/** Todo dia = hábito a construir; parar de = hábito a abandonar; uma vez = tarefa. */
+export type MetaChallengeKind = 'diario' | 'parar' | 'unico';
+
+/** Um desafio do banco (N13.1). */
+export interface MetaChallenge {
+  id: string;
+  text: string;
+  group: MetaChallengeGroup;
+  kind: MetaChallengeKind;
+}
+
+/** Desafio do mês aceito (N13.1): o texto fica guardado como estava; `createdId` = hábito ou tarefa criada. */
+export interface MetaMonthly {
+  /** AAAA-MM */
+  month: string;
+  text: string;
+  kind: MetaChallengeKind;
+  createdId: string;
+  /** AAAA-MM-DD */
+  at: string;
 }
 
 /** Uma linha da retrospectiva: título, texto e se deu certo (true), ficou pela metade (null) ou saiu (false). */
@@ -1065,6 +1092,10 @@ export interface MetaProposal {
   newHabits: string[];
   /** Hábito ou ciclo atual (id) → escolha. Sem entrada = manter. */
   choices: Record<string, MetaChoice>;
+  /** N13.1: desafios "parar de" (viram hábitos a abandonar; contam na carga). Ausente em dados antigos = []. */
+  quits: string[];
+  /** N13.1: desafios "uma vez" (viram tarefas; não contam na carga). */
+  once: string[];
   /** Objetivos principais (até 3); ao aceitar, viram objetivos grandes (N10.2, ids em `created`). */
   goals: string[];
   /** O que o aceite criou (hábitos novos e modelo de dia), para mostrar e ligar depois. */

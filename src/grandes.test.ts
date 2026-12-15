@@ -62,7 +62,7 @@ test('N13 2c: aceitar a proposta cria os objetivos grandes (prazo no fim do ano)
 test('N13 2c: proposta já aceita antes desta versão ganha os objetivos ao abrir o app', () => {
   const d0 = startEdition(emptyData(), 2027, T);
   const ed = d0.metamorfoses[0];
-  const old = { ...d0, metamorfoses: [{ ...ed, proposal: { newHabits: [], choices: {}, goals: ['Ler mais'], created: [], acceptedAt: T } }] } as AppData;
+  const old = { ...d0, metamorfoses: [{ ...ed, proposal: { newHabits: [], choices: {}, quits: [], once: [], goals: ['Ler mais'], created: [], acceptedAt: T } }] } as AppData;
   const raw = JSON.parse(JSON.stringify(old));
   delete raw.bigGoals;
   const d = normalize(raw);
