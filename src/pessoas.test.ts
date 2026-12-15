@@ -213,3 +213,46 @@ test('visita marcada vira compromisso; a que passou fica, a trocada sai', () => 
   // Pessoa saiu da lista: as visitas dela saem.
   assert.equal(syncVisitEvents({ ...d, people: [] }, '2026-12-25').events.length, 0);
 });
+
+// ---------- N17.4 Vida fora do celular ----------
+import { offlinePhrase, messageInvite, weekCompany, OFFLINE_EVERY } from './pessoas.ts';
+import { dayToques } from './toques.ts';
+
+test('frase do Início aparece só de vez em quando e nunca sem pessoas', () => {
+  const people = [P({ name: 'Ana' })];
+  const days = Array.from({ length: 9 }, (_, i) => `2026-12-${String(10 + i).padStart(2, '0')}`);
+  const shown = days.filter((d) => offlinePhrase(people, d));
+  assert.equal(shown.length, 9 / OFFLINE_EVERY);
+  assert.equal(offlinePhrase([], shown[0]), null);
+});
+
+test('convite de mensagem: atrasado primeiro, some se já falou com alguém hoje', () => {
+  const ana = P({ name: 'Ana', seen: ['2026-12-10'] });
+  const bia = P({ name: 'Bia', seen: ['2026-11-01'], every: 7 });
+  assert.equal(messageInvite([ana, bia], '2026-12-15')?.name, 'Bia');
+  assert.equal(messageInvite([ana, P({ name: 'Caio' })], '2026-12-15')?.name, 'Caio');
+  assert.equal(messageInvite([ana, { ...bia, talked: ['2026-12-15'] }], '2026-12-15'), null);
+  assert.equal(messageInvite([], '2026-12-15'), null);
+});
+
+test('com quem você esteve: só dias da semana, quem viu primeiro', () => {
+  const ana = P({ name: 'Ana', talked: ['2026-12-15', '2026-12-14'] });
+  const bia = P({ name: 'Bia', seen: ['2026-12-16'] });
+  const caio = P({ name: 'Caio', seen: ['2026-12-01'] });
+  const w = weekCompany([ana, bia, caio], '2026-12-14', '2026-12-20');
+  assert.deepEqual(w.map((c) => [c.person.name, c.seen, c.talked]), [['Bia', 1, 0], ['Ana', 0, 2]]);
+});
+
+test('toque de Pessoas: só depois da sessão longa, respeita Dia livre, silêncio e dispensa', () => {
+  const d0 = normalize({ people: [P({ name: 'Ana Souza', createdAt: '2026-12-01T10:00:00Z' })] });
+  const has = (d: typeof d0, now = '15:00', min = 25, dis: Record<string, string> = {}) => dayToques(d, '2026-12-15', now, dis, min).some((t) => t.id === 'pessoas');
+  assert.equal(has(d0, '15:00', 5), false);
+  assert.equal(has(d0), true);
+  assert.match(dayToques(d0, '2026-12-15', '15:00', {}, 25).find((t) => t.id === 'pessoas')!.title, /Ana/);
+  assert.equal(has(d0, '23:00'), false);
+  assert.equal(has({ ...d0, freeDay: { day: '2026-12-15' } as typeof d0.freeDay }), false);
+  assert.equal(has(d0, '15:00', 25, { 'toque:pessoas:2026-12-15': '2026-12-15' }), false);
+  const off = { ...d0, settings: { ...d0.settings, notices: { ...d0.settings.notices, toques: { ...d0.settings.notices.toques, items: { ...d0.settings.notices.toques.items, pessoas: { on: false, time: '' } } } } } };
+  assert.equal(has(off), false);
+  assert.equal(has({ ...d0, people: [] }), false);
+});

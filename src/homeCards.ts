@@ -22,6 +22,7 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'metamorfose', label: 'Convite da Metamorfose', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
+  { id: 'fora', label: 'Vida fora do celular', mod: 'pessoas', invite: true },
   { id: 'perfil', label: 'Complete seu perfil', invite: true },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
   { id: 'saude', label: 'Saúde (água e sono)', mod: 'saude' },

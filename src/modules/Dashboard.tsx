@@ -28,6 +28,7 @@ import { VoucherAlerts } from './financas/Vale';
 import { EventItem, sortEvents } from './Agenda';
 import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
+import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
 import { activeCycles, cycleCounts, library } from '../estudos';
 import { GoalsCard } from './Objetivos';
@@ -166,6 +167,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'ritmo', label: 'Convite do Diário', node: (
       <JournalRhythmCard />
+    ) },
+    // N17.4: frase leve de vida fora do celular (de vez em quando).
+    { id: 'fora', label: 'Vida fora do celular', node: (
+      <OfflineCard />
     ) },
     { id: 'perfil', label: 'Complete seu perfil', node: (
       <AskCard onAnswer={() => setInterview(true)} />

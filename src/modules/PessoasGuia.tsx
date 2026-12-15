@@ -31,6 +31,7 @@ export const PESSOAS_STEPS: GuideStep[] = [
       'Na barra de baixo, à direita da casa: toque em **Vi** ou **Falei** quando encontrar ou falar com alguém hoje.',
       'Na ficha da pessoa, escolha **de quanto em quanto tempo** quer ter contato. Passou do prazo, o sino lembra de leve (e o **Falei hoje** já resolve).',
       'Marque uma **visita** na ficha: ela entra na Agenda. Existe vida fora do celular!',
+      'De vez em quando o Início mostra uma frase leve; depois de um tempo seguido no app, o sino convida a mandar mensagem a alguém (liga e desliga em Configurações › Notificações). Na **Revisão da semana**, veja com quem você esteve.',
     ],
     to: 'Abrir as visitas',
     go: 'visitas',

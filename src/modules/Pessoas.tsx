@@ -7,10 +7,13 @@ import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import {
-  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, newPerson, nextBirthday, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
+import { isFreeDay } from '../diaLivre';
+import { isHidden } from '../setup';
+import { dismissToques } from '../toques';
 
 /**
  * Pessoas (N17.1): quem importa e o que a pessoa é para você. Endereços:
@@ -372,5 +375,26 @@ export function BirthdayHomeCard() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** N17.4: frase leve no Início, de vez em quando (some no Dia livre; × dispensa por hoje). */
+export function OfflineCard() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const key = `toque:fora:${today}`;
+  const phrase = offlinePhrase(data.people, today);
+  if (!phrase || isHidden(data, 'pessoas') || isFreeDay(data, today) || key in data.settings.notices.dismissed) return null;
+  return (
+    <div className="card rhythm-card offline-card">
+      <Icon name="people" size={22} />
+      <a href="#/visitas">
+        <strong>{phrase}</strong>
+        <span className="muted small">Ver suas pessoas</span>
+      </a>
+      <button type="button" className="icon-btn" aria-label="Dispensar por hoje" onClick={() => update((d) => dismissToques(d, [key], today))}>
+        <Icon name="x" size={18} />
+      </button>
+    </div>
   );
 }
