@@ -91,11 +91,17 @@ Total: **G**. Dividir em partes, uma versão cada:
 Ordem recomendada: N8.0 → N8.1 → N8.2 → N8.3 → N8.4 (vagas primeiro porque é o que tem data e cobra ação).
 
 ## Fora do escopo
-Buscar vagas na internet, importar do LinkedIn, gerar PDF de currículo (fica para depois), integração com serviços externos.
+Buscar vagas na internet e integração com serviços externos. (O PDF e o LinkedIn por arquivo foram feitos na v0.223.0.)
 
 ## O que foi construído (v0.37, N8.3)
 - Casa com abas **Trabalho · Currículo** (deslizar troca; abre em Trabalho).
 - **Currículo**: experiências (início e fim; sem fim = atual), formação, cursos e certificados, idiomas (com nível), habilidades e conquistas (quando e resultado). Tocar edita; excluir pede confirmação.
 - **Trazer de Estudos**: ciclos com todos os tópicos concluídos aparecem com "Adicionar" e viram curso (guardam de qual ciclo vieram, para não repetir).
 - Botão +: "Item no currículo". Dados em `career.resume` (padrão vazio em `normalize()`); regras `resumeOf`, `cyclesToResume`, `upsertResume` e `removeResume` em `src/carreira.ts`, com teste.
-- **Depois:** gerar o currículo em PDF.
+- **Depois:** gerar o currículo em PDF (feito na v0.223.0, abaixo).
+
+## Currículo em PDF e LinkedIn (v0.223.0, M22, 15/12)
+- **⋮ › Exportar em PDF**: modelos **Clássico** (uma coluna, serifa, o mais formal), **Resumido** (1 página: até 3 experiências com a 1ª linha de cada, até 2 formações e 3 cursos, habilidades e idiomas numa linha, ano só) e **Moderno** (faixa verde no topo, coluna lateral com contato, habilidades, idiomas e cursos). Prévia em miniatura do mesmo documento; **Dados do topo** guardados em `career.cvHead` (nome vazio = nome do perfil). Linhas começadas por "-" viram tópicos. Salva pela tela de imprimir (iframe próprio, com `@page` de cada modelo).
+- **⋮ › Trazer do LinkedIn**: o LinkedIn não tem API aberta para o perfil de pessoas; o app lê o .zip de "Obter uma cópia dos seus dados" (Positions, Education, Certifications, Courses, Languages, Skills, Honors, Profile, Email Addresses, PhoneNumbers), mostra o que é novo por tipo e não repete (mesmo tipo, nome e empresa). Preenche no topo só o que está vazio. Datas só com ano entram como janeiro.
+- **Copiar para o LinkedIn** na ficha do item: texto na ordem do formulário do LinkedIn.
+- Código: `src/curriculoPdf.ts`, `src/linkedin.ts` (com o leitor de ZIP sem biblioteca), `src/modules/CarreiraCv.tsx`; testes em `src/curriculoPdf.test.ts` e `src/linkedin.test.ts`.

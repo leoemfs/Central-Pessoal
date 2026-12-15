@@ -1424,12 +1424,25 @@ export interface ResumeItem {
   createdAt: string;
 }
 
+/** M22: dados do topo do currículo. Nome vazio = nome do perfil. */
+export interface CvHead {
+  name: string;
+  headline: string;
+  email: string;
+  phone: string;
+  city: string;
+  link: string;
+  summary: string;
+}
+
 export interface CareerData {
   jobs: JobApp[];
   changes: CareerChange[];
   meetings: Meeting[];
   projects: WorkProject[];
   resume: ResumeItem[];
+  /** M22: topo do currículo em PDF (contato e resumo). */
+  cvHead: CvHead;
   /** Metas de carreira (N10.1): moram em Objetivos, área Carreira. */
   goals: CareerGoal[];
 }

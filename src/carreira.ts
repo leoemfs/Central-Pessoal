@@ -6,6 +6,7 @@
 import type { ResumeItem, ResumeKind } from './types';
 import type { AppData, CalendarEvent, CareerChange, CareerGoal, CareerChangeKind, CareerData, JobApp, JobOutcome, JobStage, Meeting, MeetingKind, ProjectStatus, WorkProject } from './types';
 import { editIncome } from './incomes.ts';
+import { emptyCvHead, normalizeCvHead } from './curriculoPdf.ts';
 import { addDays } from './utils.ts';
 
 export const STAGES: { id: JobStage; label: string }[] = [
@@ -28,7 +29,7 @@ export const stageLabel = (s: JobStage | JobOutcome) => STAGES.find((x) => x.id 
 export const stageIndex = (s: JobStage) => STAGE_IDS.indexOf(s);
 
 export function emptyCareer(): CareerData {
-  return { jobs: [], changes: [], meetings: [], projects: [], resume: [], goals: [] };
+  return { jobs: [], changes: [], meetings: [], projects: [], resume: [], cvHead: emptyCvHead(), goals: [] };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -111,6 +112,7 @@ export function normalizeCareer(raw: unknown): CareerData {
     meetings,
     projects,
     goals: (Array.isArray(r.goals) ? r.goals : []).filter(isRec).filter((x) => typeof x.id === 'string').map(normalizeCareerGoal),
+    cvHead: normalizeCvHead(r.cvHead),
     resume: (Array.isArray(r.resume) ? r.resume : []).filter(isRec).filter((x) => typeof x.id === 'string').map(normalizeResumeItem),
     jobs: jobs.map((j): JobApp => {
       const stage = STAGE_IDS.includes(j.stage as JobStage) ? (j.stage as JobStage) : 'interesse';

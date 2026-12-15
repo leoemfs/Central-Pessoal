@@ -17936,3 +17936,37 @@ body:not(.no-glass) .mj-wins {
   text-align: left;
   text-transform: capitalize;
 }
+
+/* ---------- M22: currículo em PDF (15/12) ---------- */
+.cv-paper {
+  position: relative;
+  overflow: hidden;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+}
+.cv-paper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.cv-print-frame {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+}
+.cv-head-toggle {
+  margin-top: 10px;
+}
+.cv-steps {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
