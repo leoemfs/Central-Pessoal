@@ -12,6 +12,8 @@ import { blocksFor, isAnytime, isExtraPiece, markOf, modelFor, toMin } from './r
 export const CALENDAR_DAYS = 60;
 /** Aviso antes de compromisso com hora (minutos). */
 export const EVENT_REMINDER = 30;
+/** Aviso da véspera dos compromissos: um dia antes, na mesma hora (minutos). */
+export const EVE_REMINDER = 1440;
 /** Hora do aviso de contas, tarefas e compromissos sem hora (o evento fica nessa hora, curto). */
 export const DAY_REMINDER_TIME = '09:00';
 /** Remédios (N1.3): avisos só nos próximos dias, para não encher a agenda. */
@@ -35,6 +37,8 @@ export interface WantedEvent {
   end: string;
   /** Minutos antes do início; null = sem aviso (🔔 desligado). */
   reminder: number | null;
+  /** Compromissos: também avisa um dia antes, na mesma hora. */
+  eve?: boolean;
   /** Resumo do conteúdo: muda quando algo do evento muda (evita mandar de novo à toa). */
   sig: string;
 }
@@ -76,8 +80,11 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       const noteRemind = !!ev && ev.id.startsWith('nr-');
       const end = plusMinutes(it.day, time, timed && !noteRemind ? 60 : 15);
       const reminder = !it.remind ? null : timed && !noteRemind ? EVENT_REMINDER : 0;
+      // Compromissos com 🔔: avisam também na véspera, na mesma hora (o aviso de "Lembrar mais tarde" não).
+      const eve = it.kind === 'evento' && reminder !== null && !noteRemind;
       const kind = it.kind === 'evento' ? 'e' : it.kind === 'tarefa' ? 't' : 'c';
-      out.push({ kind: it.kind, title: it.title, ref: it.ref, id: eventId(kind, it.ref), summary, description, start, end, reminder, sig: JSON.stringify([summary, description, start, end, reminder]) });
+      const sig = JSON.stringify(eve ? [summary, description, start, end, reminder, EVE_REMINDER] : [summary, description, start, end, reminder]);
+      out.push({ kind: it.kind, title: it.title, ref: it.ref, id: eventId(kind, it.ref), summary, description, start, end, reminder, ...(eve ? { eve } : {}), sig });
     }
   }
   // Remédios: um aviso na hora de cada dose (só os com lembrete ligado).
@@ -132,12 +139,18 @@ export function calendarSummary(events: WantedEvent[]): Record<CalendarKind, Kin
   return out;
 }
 
-/** E61: hora do aviso em texto ("aviso às 9h", "aviso 30 min antes", "sem aviso"). */
+/** Minutos antes do início de cada aviso do evento (o que vai para o Google). */
+export function reminderMinutes(e: WantedEvent): number[] {
+  if (e.reminder === null) return [];
+  return e.eve ? [EVE_REMINDER, e.reminder] : [e.reminder];
+}
+
+/** E61: hora do aviso em texto ("aviso às 9h", "aviso 30 min antes", "sem aviso"; com a véspera: "aviso 1 dia antes e 30 min antes"). */
 export function reminderText(e: WantedEvent): string {
   if (e.reminder === null) return 'sem aviso';
-  if (e.reminder > 0) return `aviso ${e.reminder} min antes`;
   const [h, m] = e.start.slice(11, 16).split(':');
-  return `aviso às ${Number(h)}h${m === '00' ? '' : m}`;
+  const today = e.reminder > 0 ? `${e.reminder} min antes` : `às ${Number(h)}h${m === '00' ? '' : m}`;
+  return e.eve ? `aviso 1 dia antes e ${e.reminder > 0 ? today : `no dia ${today}`}` : `aviso ${today}`;
 }
 
 /** E61: a lista agrupada por dia, na ordem (dentro do dia, pela hora). */

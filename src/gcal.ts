@@ -3,7 +3,7 @@
  * (permissão `calendar.app.created`: o app não vê as outras agendas).
  */
 import { DriveError } from './drive.ts';
-import type { ExistingEvent, WantedEvent } from './calendarSync.ts';
+import { reminderMinutes, type ExistingEvent, type WantedEvent } from './calendarSync.ts';
 
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
 export const CALENDAR_NAME = 'CP Hub';
@@ -72,7 +72,7 @@ function eventBody(w: WantedEvent, timeZone: string) {
     description: w.description,
     start: { dateTime: w.start, timeZone },
     end: { dateTime: w.end, timeZone },
-    reminders: { useDefault: false, overrides: w.reminder === null ? [] : [{ method: 'popup', minutes: w.reminder }] },
+    reminders: { useDefault: false, overrides: reminderMinutes(w).map((minutes) => ({ method: 'popup', minutes })) },
     extendedProperties: { private: { sig: w.sig, app: 'central-pessoal' } },
   };
 }
