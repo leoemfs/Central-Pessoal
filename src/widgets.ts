@@ -23,6 +23,8 @@ export interface DualItem {
   cards: string[];
   /** Módulo de que depende (guardado o módulo, some da lista). */
   mod: string;
+  /** Escolha de fábrica (sem ela, Aviso). */
+  def?: NoticeMode;
 }
 
 /** O que pode ser aviso ou widget. Todos começam como aviso (decisão de 08/12). */
@@ -32,6 +34,7 @@ export const DUAL: DualItem[] = [
   { id: 'tarefas', label: 'Tarefas', hint: 'Atrasadas, de hoje e dos próximos dias', kinds: ['tarefa'], cards: ['tarefas'], mod: 'agenda' },
   { id: 'compromissos', label: 'Compromissos', hint: 'De hoje e dos próximos dias', kinds: ['compromisso'], cards: ['compromissos'], mod: 'agenda' },
   { id: 'orcamento', label: 'Orçamento e vale', hint: 'Orçamento quase no fim e vale com saldo baixo', kinds: ['orcamento', 'vale'], cards: ['orcamento', 'vale'], mod: 'financas' },
+  { id: 'aniversarios', label: 'Aniversários', hint: 'No dia e 3 dias antes; o widget mostra o próximo', kinds: ['aniversario'], cards: ['aniversario'], mod: 'pessoas', def: 'ambos' },
   { id: 'revisao', label: 'Hora da revisão', hint: 'Domingo e segunda, a revisão da semana', kinds: ['revisao'], cards: ['revisao'], mod: 'diario' },
 ];
 
@@ -46,7 +49,7 @@ export const MODES: { value: NoticeMode; label: string }[] = [
 export const NOTICE_ONLY_CARDS = ['backup', 'nuvem'];
 
 export function modeOf(modes: NoticeModes | undefined, id: string): NoticeMode {
-  return modes?.[id] ?? 'aviso';
+  return modes?.[id] ?? DUAL.find((x) => x.id === id)?.def ?? 'aviso';
 }
 
 /** O tipo de aviso vai para o sino? (Fora da lista: sempre.) */
@@ -69,10 +72,10 @@ export function dualList(hiddenModules: string[]): DualItem[] {
   return DUAL.filter((x) => !hiddenModules.includes(x.mod));
 }
 
-/** Guarda a escolha (o padrão, aviso, não precisa ficar guardado). */
+/** Guarda a escolha (a de fábrica não precisa ficar guardada). */
 export function setMode(modes: NoticeModes | undefined, id: string, mode: NoticeMode): NoticeModes {
   const next = { ...(modes ?? {}) };
-  if (mode === 'aviso') delete next[id];
+  if (mode === (DUAL.find((x) => x.id === id)?.def ?? 'aviso')) delete next[id];
   else next[id] = mode;
   return next;
 }
@@ -82,7 +85,8 @@ export function normalizeModes(raw: unknown): NoticeModes {
   const out: NoticeModes = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (DUAL.some((x) => x.id === k) && (v === 'widget' || v === 'ambos' || v === 'off')) out[k] = v;
+    const item = DUAL.find((x) => x.id === k);
+    if (item && (v === 'aviso' || v === 'widget' || v === 'ambos' || v === 'off') && v !== (item.def ?? 'aviso')) out[k] = v;
   }
   return out;
 }

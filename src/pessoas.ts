@@ -1,9 +1,10 @@
 /**
  * Pessoas (N17.1): quem importa e o que a pessoa é para você.
  * Regras puras: grupos, sugestões de "o que ela é", próximo aniversário, último encontro e links de contato.
- * Avisos de aniversário e Agenda ficam para o N17.2; intervalo de visitas e avisos de contato, para o N17.3.
+ * N17.2: aniversários entram sozinhos na Agenda (este ano e o próximo) e avisam no sino (no dia e 3 dias antes).
+ * Intervalo de visitas e avisos de contato ficam para o N17.3.
  */
-import type { AppData, Person, PersonGroup } from './types.ts';
+import type { AppData, CalendarEvent, Person, PersonGroup } from './types.ts';
 import { fromISO, todayISO, uid } from './utils.ts';
 
 export const PERSON_GROUPS: { value: PersonGroup; label: string }[] = [
@@ -57,15 +58,17 @@ export function normalizePeople(raw: unknown): Person[] {
   });
 }
 
+/** Salva a pessoa e já acerta os aniversários na Agenda (N17.2). */
 export function savePerson(p: Person) {
-  return (d: AppData): AppData => ({
-    ...d,
-    people: d.people.some((x) => x.id === p.id) ? d.people.map((x) => (x.id === p.id ? p : x)) : [...d.people, p],
-  });
+  return (d: AppData): AppData =>
+    syncBirthdayEvents({
+      ...d,
+      people: d.people.some((x) => x.id === p.id) ? d.people.map((x) => (x.id === p.id ? p : x)) : [...d.people, p],
+    });
 }
 
 export function removePerson(id: string) {
-  return (d: AppData): AppData => ({ ...d, people: d.people.filter((p) => p.id !== id), deleted: { ...d.deleted, [id]: new Date().toISOString() } });
+  return (d: AppData): AppData => syncBirthdayEvents({ ...d, people: d.people.filter((p) => p.id !== id), deleted: { ...d.deleted, [id]: new Date().toISOString() } });
 }
 
 /** "Vi hoje" / "Falei hoje": guarda o dia (sem repetir). Tocar de novo no mesmo dia desfaz. */
@@ -101,18 +104,20 @@ export interface BirthdayView {
   age: number | null;
 }
 
+/** Data do aniversário num ano. 29/02 vira 28/02 em ano que não é bissexto. */
+export function birthdayOn(mmdd: string, year: number): string {
+  const [m, d] = mmdd.split('-').map(Number);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const day = m === 2 && d === 29 && !leap ? 28 : d;
+  return `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 /** Próximo aniversário a partir de hoje. 29/02 vira 28/02 em ano que não é bissexto. */
 export function nextBirthday(p: Person, today: string = todayISO()): BirthdayView | null {
   if (!p.birthday) return null;
-  const [m, d] = p.birthday.split('-').map(Number);
   const y = Number(today.slice(0, 4));
-  const on = (year: number) => {
-    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-    const day = m === 2 && d === 29 && !leap ? 28 : d;
-    return `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  };
-  let date = on(y);
-  if (date < today) date = on(y + 1);
+  let date = birthdayOn(p.birthday, y);
+  if (date < today) date = birthdayOn(p.birthday, y + 1);
   const age = p.birthYear ? Number(date.slice(0, 4)) - p.birthYear : null;
   return { person: p, date, days: daysBetween(today, date), age };
 }
@@ -158,3 +163,77 @@ export const whatsHref = (phone: string): string | null => {
   if (n.length < 10) return null;
   return `https://wa.me/${n.length <= 11 ? '55' : ''}${n}`;
 };
+
+// ---------- Agenda e avisos (N17.2) ----------
+
+/** Quantos dias antes o sino avisa (padrão do N17.2). */
+export const BIRTHDAY_AHEAD = 3;
+
+const firstName = (p: Person) => p.name.trim() || 'Sem nome';
+
+/**
+ * Aniversários que Pessoas mantém na Agenda: o deste ano e o do próximo (todo ano, sem precisar repetir).
+ * `origin` abre a pessoa na tela Aniversários. Com o módulo guardado, nada entra.
+ */
+export function birthdayEvents(d: AppData, today: string = todayISO()): CalendarEvent[] {
+  if (d.settings.hiddenModules.includes('pessoas')) return [];
+  const y = Number(today.slice(0, 4));
+  const out: CalendarEvent[] = [];
+  for (const p of d.people) {
+    if (!p.birthday) continue;
+    for (const year of [y, y + 1]) {
+      const age = p.birthYear ? year - p.birthYear : null;
+      out.push({
+        id: `pes-a-${p.id}-${year}`,
+        title: `🎂 Aniversário: ${firstName(p)}${age && age > 0 ? ` (${age})` : ''}`,
+        date: birthdayOn(p.birthday, year),
+        time: '',
+        location: '',
+        description: p.relation ? `Aniversário (${p.relation})` : 'Aniversário',
+        origin: `aniversarios/abrir-${p.id}`,
+      });
+    }
+  }
+  return out;
+}
+
+/** Deixa a Agenda igual a Pessoas (cria, atualiza e tira). O 🔔 escolhido na Agenda fica. Sem mudança, devolve o mesmo objeto. */
+export function syncBirthdayEvents(d: AppData, today: string = todayISO()): AppData {
+  const want = birthdayEvents(d, today);
+  const byId = new Map(want.map((e) => [e.id, e]));
+  let changed = false;
+  const kept = d.events.flatMap((e) => {
+    const w = byId.get(e.id);
+    if (!w) {
+      if (e.origin?.startsWith('aniversarios/')) {
+        changed = true;
+        return [];
+      }
+      return [e];
+    }
+    byId.delete(e.id);
+    if (e.title === w.title && e.date === w.date && e.time === w.time && e.description === w.description && e.origin === w.origin) return [e];
+    changed = true;
+    return [e.remind === undefined ? { ...w, location: e.location } : { ...w, location: e.location, remind: e.remind }];
+  });
+  if (byId.size) changed = true;
+  return changed ? { ...d, events: [...kept, ...byId.values()] } : d;
+}
+
+export interface BirthdayNotice {
+  person: Person;
+  date: string;
+  days: number;
+  age: number | null;
+}
+
+/** Aniversários para o sino: hoje e nos próximos 3 dias. */
+export function birthdayNotices(people: Person[], today: string = todayISO(), ahead = BIRTHDAY_AHEAD): BirthdayNotice[] {
+  return upcomingBirthdays(people, today).filter((b) => b.days <= ahead);
+}
+
+/** Texto do aviso: "Hoje é aniversário da Ana (faz 30)" / "Aniversário do João em 3 dias". */
+export function birthdayNoticeTitle(b: BirthdayNotice): string {
+  const who = firstName(b.person);
+  return b.days === 0 ? `Hoje é aniversário de ${who}` : `Aniversário de ${who} ${inLabel(b.days)}`;
+}
