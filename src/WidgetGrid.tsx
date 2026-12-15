@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { useStore } from './store';
 import { EditBar, startEditing, useEditScreen, type CardDef } from './Cards';
 import { HOME_SCREEN, HOME_WIDGETS, homeGrid } from './homeCards';
-import { addWidget, gridFromLayout, moveSlot, removeSlot, setSize, SIZES, toAdd, toggleColor, widgetTone, type WSize, type WSlot } from './widgetGrid';
+import { addWidget, gridFromLayout, moveSlot, removeSlot, setSize, shownSize, SIZES, toAdd, toggleColor, widgetTone, type WSize, type WSlot } from './widgetGrid';
 import { MODULES } from './setup';
 import { Icon, notify, Sheet } from './ui';
 import { DragGrip, useDrop, type Dragging } from './cardDrag';
@@ -18,6 +18,9 @@ const HOLD = 450;
 const HOLD_EDITING = 160;
 const SIZE_NAME: Record<WSize, string> = { P: 'Pequeno', M: 'Médio', G: 'Grande' };
 const MODULE_ORDER = MODULES.map((m) => m.id);
+/** Tamanhos que o widget já tem desenhados; o cartão antigo é só G. */
+const sizesOf = (c: CardDef | undefined): WSize[] => (c?.sizes ? SIZES.filter((z) => c.sizes![z] !== undefined) : ['G']);
+const nodeOf = (c: CardDef | undefined, z: WSize) => (c?.sizes ? c.sizes[z] : c?.node);
 const moduleName = (id: string) => MODULES.find((m) => m.id === id)?.label ?? 'Geral';
 
 interface Press {
@@ -240,11 +243,13 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
           const info = HOME_WIDGETS.find((w) => w.id === id);
           const i = grid.indexOf(s);
           const tone = widgetTone(info?.mod, s.semCor, iconColors, iconStyle);
+          const has = sizesOf(c);
+          const z0 = shownSize(s.tamanho, has);
           return (
             <div
               key={id}
               data-wid={id}
-              className={`wslot size-${s.tamanho}${tone ? ' toned' : ''}${dragId === id ? ' lifted' : ''}${drop.over === id ? ' drop-before' : ''}${drop.dragging?.lifted && drop.dragging.id === id ? ' dragging' : ''}`}
+              className={`wslot size-${z0}${c.sizes ? ' fixed' : ''}${tone ? ' toned' : ''}${dragId === id ? ' lifted' : ''}${drop.over === id ? ' drop-before' : ''}${drop.dragging?.lifted && drop.dragging.id === id ? ' dragging' : ''}`}
               data-tone={tone ?? undefined}
               style={{ animationDelay: `${(k % 3) * -0.09}s` }}
               onPointerDown={(e) => down(e, id)}
@@ -256,7 +261,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
             >
               {canDrag && <DragGrip id={id} from="inicio" label={c.label} />}
               <div className="wslot-body" data-empty={`${c.label} (aparece quando houver algo)`}>
-                {c.node}
+                {nodeOf(c, z0)}
               </div>
               {editing && (
                 <>
@@ -264,11 +269,22 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
                     <Icon name="x" size={14} />
                   </button>
                   <div className="wslot-ctl" role="group" aria-label={`Tamanho e cor de ${c.label}`}>
-                    {SIZES.map((z) => (
-                      <button key={z} type="button" className={s.tamanho === z ? 'on' : ''} aria-pressed={s.tamanho === z} aria-label={`${SIZE_NAME[z]}: ${c.label}`} onClick={() => change((g) => setSize(g, i, z))}>
-                        {z}
-                      </button>
-                    ))}
+                    {SIZES.map((z) => {
+                      const soon = !has.includes(z);
+                      return (
+                        <button
+                          key={z}
+                          type="button"
+                          className={`${z0 === z ? 'on' : ''}${soon ? ' soon' : ''}`}
+                          aria-pressed={z0 === z}
+                          aria-label={soon ? `${SIZE_NAME[z]}: ${c.label} (em breve)` : `${SIZE_NAME[z]}: ${c.label}`}
+                          title={soon ? 'Em breve: este widget ainda não tem este tamanho' : SIZE_NAME[z]}
+                          onClick={() => (soon ? notify(`${c.label} no tamanho ${SIZE_NAME[z]}: em breve`, 'Por enquanto ele aparece no Grande.') : change((g) => setSize(g, i, z)))}
+                        >
+                          {z}
+                        </button>
+                      );
+                    })}
                     <button
                       type="button"
                       className={`wslot-color${s.semCor ? '' : ' on'}`}
@@ -334,12 +350,15 @@ function AddWidgetSheet({
           <div className="wgrid wadd-list">
             {g.widgets.map((w) => {
               const tone = widgetTone(w.mod, false, iconColors, iconStyle);
+              const c = cards.get(w.id);
+              const has = sizesOf(c);
+              const z0 = shownSize(size, has);
               return (
                 <div
                   key={w.id}
                   role="button"
                   tabIndex={0}
-                  className={`wslot size-${size} wadd-item${tone ? ' toned' : ''}`}
+                  className={`wslot size-${z0}${c?.sizes ? ' fixed' : ''} wadd-item${tone ? ' toned' : ''}`}
                   data-tone={tone ?? undefined}
                   aria-label={`Adicionar ${w.label} (${SIZE_NAME[size]})`}
                   onClick={() => pick(w.id, w.label)}
@@ -347,9 +366,10 @@ function AddWidgetSheet({
                 >
                   <span className="wadd-name">
                     <Icon name="plusCircle" size={16} /> {w.label}
+                    {z0 !== size && <span className="wadd-soon">{SIZE_NAME[size]} em breve</span>}
                   </span>
                   <span className="wslot-body" aria-hidden="true" data-empty="Aparece quando houver algo">
-                    {cards.get(w.id)?.node}
+                    {nodeOf(c, z0)}
                   </span>
                 </div>
               );
