@@ -44,6 +44,7 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'mes', label: 'Sobra do mês', mod: 'financas' },
   { id: 'contas', label: 'Contas a vencer', mod: 'financas' },
   { id: 'saldos', label: 'Saldos', mod: 'financas', off: true },
+  { id: 'confirmar', label: 'Confirmações', mod: 'financas', off: true },
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },

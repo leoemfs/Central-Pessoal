@@ -15,12 +15,9 @@ import { openBills } from '../finance';
 import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
 import { Empty, Icon, Progress, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
-import { SaveToday } from './financas/Caixinhas';
 import { MoodCard } from './Humor';
 import { HealthHomeCard } from './Saude';
-import { BudgetAlerts } from './financas/Orcamento';
 import { PinnedLists } from './Listas';
-import { VoucherAlerts } from './financas/Vale';
 import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
@@ -37,7 +34,7 @@ import { TempoWidget } from './Tempo';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
-import { BalancesWidget, BillsWidget, LeftoverWidget } from './financas/FinWidgets';
+import { BalancesWidget, BillsWidget, BudgetWidget, ConfirmWidget, LeftoverWidget, SaveWidget, VoucherWidget } from './financas/FinWidgets';
 import { BirthdayHomeCard, MissHomeCard } from './Pessoas';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
@@ -196,15 +193,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'jornada', label: 'Jornada', node: (
       !off('jornada') && <JourneyCard />
     ) },
-    { id: 'orcamento', label: 'Orçamento', node: (
-      <BudgetAlerts />
-    ) },
-    { id: 'vale', label: 'Vale', node: (
-      <VoucherAlerts />
-    ) },
-    { id: 'guardar', label: 'Guardar hoje (caixinhas)', node: (
-      <SaveToday />
-    ) },
+    // E81, Finanças parte 2: Orçamento, Vale e Guardar hoje com desenho próprio em P, M e G (os cartões antigos saíram).
+    { id: 'orcamento', label: 'Orçamento', node: null, sizes: { P: <BudgetWidget size="P" />, M: <BudgetWidget size="M" />, G: <BudgetWidget size="G" /> } },
+    { id: 'vale', label: 'Vale', node: null, sizes: { P: <VoucherWidget size="P" />, M: <VoucherWidget size="M" />, G: <VoucherWidget size="G" /> } },
+    { id: 'guardar', label: 'Guardar hoje (caixinhas)', node: null, sizes: { P: <SaveWidget size="P" />, M: <SaveWidget size="M" />, G: <SaveWidget size="G" /> } },
     { id: 'listas', label: 'Listas fixadas', node: (
       <PinnedLists />
     ) },
@@ -239,6 +231,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'mes', label: 'Sobra do mês', node: null, sizes: { P: <LeftoverWidget size="P" />, M: <LeftoverWidget size="M" />, G: <LeftoverWidget size="G" /> } },
     { id: 'contas', label: 'Contas a vencer', node: null, sizes: { P: <BillsWidget size="P" />, M: <BillsWidget size="M" />, G: <BillsWidget size="G" /> } },
     { id: 'saldos', label: 'Saldos', node: null, sizes: { P: <BalancesWidget size="P" />, M: <BalancesWidget size="M" />, G: <BalancesWidget size="G" /> } },
+    { id: 'confirmar', label: 'Confirmações', node: null, sizes: { P: <ConfirmWidget size="P" />, M: <ConfirmWidget size="M" />, G: <ConfirmWidget size="G" /> } },
     { id: 'diario', label: 'Meu diário', node: (
       <section className="card">
         <div className="card-head">

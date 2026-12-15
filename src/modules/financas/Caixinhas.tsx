@@ -408,36 +408,4 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
   );
 }
 
-/** Início: lembrete do dia de guardar. */
-export function SaveToday() {
-  const { data } = useStore();
-  const [move, setMove] = useState<string | null>(null);
-  const list = pendingBoxes(data.boxes);
-  if (!list.length) return null;
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Dia de guardar</h2>
-        <a className="link" href="#/financas/caixinhas">
-          Caixinhas
-        </a>
-      </div>
-      <ul className="list">
-        {list.map((b) => (
-          <li key={b.id} className="row">
-            <span className="dot" style={{ background: b.color }} />
-            <div className="row-body">
-              <span className="row-title">{b.name}</span>
-              <span className="row-meta">{b.target ? `${formatMoney(balance(b))} de ${formatMoney(b.target)}` : formatMoney(balance(b))}</span>
-            </div>
-            <button type="button" className="btn small primary" onClick={() => setMove(b.id)}>
-              Guardar {formatMoney(b.plan!.amount)}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {move && <MoveSheet id={move} kind="guardar" onClose={() => setMove(null)} />}
-    </section>
-  );
-}
 
