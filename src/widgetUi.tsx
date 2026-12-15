@@ -49,9 +49,10 @@ export function WRow({ children, detail, alert, action }: { children: ReactNode;
   );
 }
 
-export function WSmallBtn({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+/** Botão pequeno da linha: cheio (ação principal) ou `ghost` (contorno, ação secundária). */
+export function WSmallBtn({ label, onClick, children, ghost }: { label: string; onClick: () => void; children: ReactNode; ghost?: boolean }) {
   return (
-    <button type="button" className="wd-sbtn" aria-label={label} onClick={onClick}>
+    <button type="button" className={`wd-sbtn${ghost ? ' ghost' : ''}`} aria-label={label} onClick={onClick}>
       {children}
     </button>
   );

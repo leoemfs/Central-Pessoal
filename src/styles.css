@@ -18143,6 +18143,15 @@ body:not(.no-glass) .mj-wins {
   font-weight: 700;
   cursor: pointer;
 }
+/* E81 Finanças parte 2: botão de contorno, segunda linha e barra de progresso nos widgets. */
+.wd-sbtn.ghost { background: none; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.wd-sbtn + .wd-sbtn { margin-left: -2px; }
+.wd-sub { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-bar { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; margin-top: 6px; }
+.wd-bar b { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.wd-bar.orange b { background: var(--orange, #f59e0b); }
+.wd-bar.red b { background: var(--red-text); }
+.wd-brow .wd-bar { margin: 0 0 6px; }
 .wd-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .wd-btns button {
   flex: 1;
@@ -18580,7 +18589,7 @@ body:not(.no-glass) .mj-wins {
 .tp-col strong { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wd .tp-top + .tp-rain, .wd .tp-top + .tp-sub { margin-top: 6px; }
 .wd-M .tp-top + .tp-rain, .wd-M .tp-top + .tp-sub { margin-top: auto; }
-.wd-G { justify-content: space-between; }
+.wd-G:has(.tp-top) { justify-content: space-between; } /* só o Tempo (antes valia para todo widget G e empurrava as listas para baixo) */
 .wd-G .tp-hours { margin-top: 0; }
 .tp-sky { flex: none; display: block; }
 .tp-empty { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 0.85rem; color: var(--muted); }
