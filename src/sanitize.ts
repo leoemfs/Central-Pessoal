@@ -5,6 +5,7 @@
  * Os separados não somem: ficam guardados em `legacy.descartados` e vão junto no backup.
  */
 import { fixColor } from './noteColors.ts';
+import { fixDoc } from './richText.ts';
 import type { CalendarEvent, Category, CreditCard, Expense, ExpenseSeries, Income, IncomeSeries, JournalEntry, Note, Task } from './types.ts';
 
 type Rec = Record<string, unknown>;
@@ -154,6 +155,7 @@ export function fixNote(r: Rec, now: string): Note {
     color: fixColor(r.color),
     checklist: r.checklist === true,
     remindAt: typeof r.remindAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.remindAt) ? r.remindAt : '',
+    doc: fixDoc(r.doc),
   } as Note;
 }
 
@@ -176,6 +178,7 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
           .filter((p): p is Rec => typeof p === 'object' && p !== null && typeof (p as Rec).id === 'string' && (p as Rec).id !== '')
           .map((p) => ({ id: p.id as string, type: str(p.type) || 'image/jpeg', w: Number(p.w) || 0, h: Number(p.h) || 0 }))
       : [],
+    doc: fixDoc(r.doc),
     updatedAt: stamp(r.updatedAt, createdAt),
   } as JournalEntry;
 }

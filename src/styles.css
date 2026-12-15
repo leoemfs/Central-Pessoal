@@ -2182,36 +2182,6 @@ button.row {
   font-size: 0.85rem;
 }
 .note-bell { color: var(--accent-text); }
-.note-tools {
-  position: sticky;
-  bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-  margin: 4px -6px 0;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  z-index: 5;
-}
-.notes-editor[class*='nc-'] .note-tools { background: var(--nc-bg); border-color: rgb(127 127 127 / 0.35); }
-.note-tools .note-transform { margin-left: auto; }
-@media (min-width: 900px) {
-  .note-tools { bottom: 12px; }
-}
-@media (max-width: 899px) {
-  body.kb-open .note-tools {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--kb, 0px);
-    margin: 0;
-    border-radius: 0;
-    border-width: 1px 0 0;
-    z-index: 40;
-  }
-}
 .ck-list { list-style: none; margin: 0; padding: 0; }
 .ck-row { display: flex; align-items: center; gap: 8px; }
 .ck-box {
@@ -5893,6 +5863,10 @@ a.row {
   gap: 6px;
   transition: top 0.2s ease;
 }
+.ed-bar-in {
+  position: relative;
+}
+/* E82: uma linha só — ferramentas que rolam + desfazer, divisão e ação fixos à direita. */
 .ed-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -5903,19 +5877,121 @@ a.row {
   background: var(--raised);
   border: 1px solid var(--raised-border);
 }
-.bars-hidden .ed-bar {
-  top: 8px;
+.ed-scroll {
+  /* Painel estreito (notas no computador): desfazer e ação descem para a linha de baixo. */
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
 }
-.ed-type {
+.ed-scroll::-webkit-scrollbar {
+  display: none;
+}
+.ed-scroll > * {
+  flex: none;
+}
+.ed-style {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 38px;
-  max-width: 132px;
+  padding: 0 10px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  padding: 0 8px;
   font-weight: 600;
   font-size: 0.88rem;
+}
+.ed-style.on {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.ed-sep {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: var(--border);
+}
+.ed-act {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--raised-2);
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+}
+/* A ação do Diário e do Notebook só aparece no celular, digitando (ver o bloco do teclado). */
+.ed-sep:not(.always),
+.ed-act:not(.always) {
+  display: none;
+}
+/* Menu "Estilo" e cores do cartão: compactos, colados na barra, no estilo do ⋮. */
+.ed-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 45;
+  width: 230px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--raised);
+  border: 1px solid var(--raised-border);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+.v-notas .ed-menu,
+.v-diario .ed-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.ed-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.ed-menu-item.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ed-look-h1 { font-size: 1.35rem; font-weight: 700; }
+.ed-look-h2 { font-size: 1.15rem; font-weight: 700; }
+.ed-look-h3 { font-size: 1rem; font-weight: 700; }
+.ed-look-quote { font-style: italic; border-left: 3px solid var(--accent-text); padding-left: 8px; }
+.ed-cards {
+  width: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+}
+.bars-hidden .ed-bar {
+  top: 8px;
 }
 .ed-btn {
   flex: none;
@@ -5951,27 +6027,42 @@ a.row {
   color: var(--text);
   font-weight: 700;
 }
-.ed-extra {
-  display: none;
-  flex-wrap: wrap;
-  gap: 4px;
+/* Notas e Diário: a barra fica embaixo do texto, presa ao rolar (como a antiga faixa das notas). */
+.v-notas > .ed-bar,
+.v-diario > .ed-bar {
+  order: 2;
+  top: auto;
+  bottom: 0;
 }
-.ed.more .ed-extra {
-  display: flex;
+.v-notas > .ed-bar {
+  bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
 }
-.ed-more {
-  margin-left: auto;
-  color: var(--muted);
+.v-notas .ed-content {
+  min-height: 40vh;
+}
+.v-diario .ed-content {
+  min-height: 160px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.notes-editor[class*='nc-'] .v-notas .ed-toolbar {
+  background: var(--nc-bg);
+  border-color: rgb(127 127 127 / 0.35);
 }
 @media (min-width: 900px) {
-  .ed-extra {
-    display: flex;
+  /* No computador, a linha do Notebook quebra em vez de rolar (cabe tudo). */
+  .v-notebook .ed-scroll {
+    flex-wrap: wrap;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  .ed-more {
-    display: none;
+  .v-notas > .ed-bar {
+    bottom: 12px;
   }
-  .ed-bar,
-  .bars-hidden .ed-bar {
+  .v-notebook > .ed-bar,
+  .bars-hidden .v-notebook > .ed-bar {
     top: 12px;
   }
 }
@@ -14801,15 +14892,13 @@ body.kb-open .bar-pull {
     display: none !important;
   }
 }
-.ed-done {
-  display: none;
-}
-/* Celular: a barra de formatação só aparece editando, como uma faixa colada em cima do teclado. */
+/* Celular: a barra de edição fica colada em cima do teclado enquanto digita (E42; E82 em Notas e Diário). */
 @media (max-width: 899px) and (pointer: coarse) {
-  .ed:not(.editing) .ed-bar {
+  .v-notebook:not(.editing) > .ed-bar {
     display: none;
   }
-  .ed.editing .ed-bar {
+  .ed.editing > .ed-bar,
+  body.kb-open .v-notas > .ed-bar {
     position: fixed;
     left: 0;
     right: 0;
@@ -14823,38 +14912,21 @@ body.kb-open .bar-pull {
     border-top: 1px solid var(--border);
     transition: none;
   }
-  .ed.editing .ed-toolbar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .ed.editing .ed-toolbar,
+  body.kb-open .v-notas .ed-toolbar {
     border: 0;
     border-radius: 0;
     background: none;
     padding: 6px max(8px, env(safe-area-inset-left, 0px));
   }
-  .ed.editing .ed-toolbar::-webkit-scrollbar {
-    display: none;
+  .ed.editing .ed-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: 8px;
   }
-  .ed.editing .ed-toolbar > * {
-    flex: none;
-  }
-  /* Na faixa, todas as ferramentas ficam na mesma linha (rola para o lado); não precisa do "Mais". */
-  .ed.editing .ed-extra {
-    display: contents;
-  }
-  .ed.editing .ed-more {
-    display: none;
-  }
-  .ed.editing .ed-done {
-    display: grid;
-    position: sticky;
-    right: 0;
-    margin-left: auto;
-    padding: 0 12px;
-    background: var(--surface);
-    color: var(--accent-text);
-    font-weight: 700;
-    box-shadow: -10px 0 12px var(--surface);
+  .ed.editing .ed-sep,
+  .ed.editing .ed-act {
+    display: inline-flex;
   }
   .ed.editing .ed-colors {
     border-radius: 0;
@@ -18551,3 +18623,43 @@ body:not(.no-glass) .mj-wins {
 .tp-week .tp-wet { color: var(--tp-wet, #7dd3fc); }
 .tp-picker { display: flex; flex-direction: column; gap: 12px; }
 .tp-picker .list .row { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+
+/* E82: texto com formatação no registro do Diário (só leitura). */
+.rich-view {
+  white-space: normal;
+}
+.rich-view p,
+.rich-view h3,
+.rich-view h4,
+.rich-view ul,
+.rich-view ol,
+.rich-view blockquote {
+  margin: 0 0 6px;
+}
+.rich-view ul,
+.rich-view ol {
+  padding-left: 22px;
+}
+.rich-view .rv-tasks {
+  list-style: none;
+  padding-left: 0;
+}
+.rich-view .rv-tasks li {
+  display: flex;
+  gap: 8px;
+}
+.rich-view .rv-tasks li.done div {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.rich-view blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--accent-text);
+  font-style: italic;
+}
+.rich-view mark {
+  background: var(--ed-mark);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}

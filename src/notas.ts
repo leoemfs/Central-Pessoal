@@ -29,7 +29,7 @@ export function cleanNames(raw: unknown, fallback: string[]): string[] {
 }
 
 export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Note> = {}): Note {
-  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', ...extra };
+  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, ...extra };
 }
 
 export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim();

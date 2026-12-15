@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
@@ -9,8 +9,13 @@ import { Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet } f
 import { usePageMenu } from '../PageMenu';
 import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
-  addItem, checkItems, formatRemind, fromChecklist, NOTE_COLORS, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
+  addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
 } from '../notas';
+import { docFor, docToPlain } from '../richText';
+import { Btn, EditBar } from './estudos/EditBar';
+
+// E82: o editor de texto é o mesmo do Notebook (carrega só quando abre uma nota).
+const RichEditor = lazy(() => import('./estudos/Editor'));
 
 /**
  * Notas e Banco de ideias (M17). Telas: #/arquivo (Notas, fichas de categoria) · #/ideias (situação e etiqueta)
@@ -40,7 +45,6 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [quick, setQuick] = useState('');
   const [transform, setTransform] = useState(false);
   const [noteMenu, setNoteMenu] = useState(false);
-  const [colorPick, setColorPick] = useState(false);
   const [bellPick, setBellPick] = useState(false);
   const [catPick, setCatPick] = useState(false);
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
@@ -99,7 +103,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     if (h.id !== selected.id) Object.assign(h, { id: selected.id, at: 0, stack: [] });
     const now = Date.now();
     if (!typing || now - h.at > 1200) {
-      h.stack.push({ title: selected.title, content: selected.content, checklist: selected.checklist, color: selected.color, category: selected.category });
+      h.stack.push({ title: selected.title, content: selected.content, doc: selected.doc, checklist: selected.checklist, color: selected.color, category: selected.category });
       if (h.stack.length > 50) h.stack.shift();
       setHistN((x) => x + 1);
     }
@@ -300,21 +304,36 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 </div>
               )}
               {selected.became && <BecameBanner note={selected} />}
-              {selected.checklist ? (
-                <ChecklistEditor content={selected.content} onChange={(content, typing) => change({ content }, typing)} />
-              ) : (
-                <textarea className="note-body" placeholder={selected.kind === 'ideia' ? 'Detalhes, por que vale a pena, primeiros passos…' : 'Escreva aqui…'} value={selected.content} onChange={(e) => change({ content: e.target.value }, true)} aria-label="Texto" />
-              )}
-              <div className="note-tools" role="toolbar" aria-label="Ferramentas da nota" onMouseDown={(e) => e.preventDefault()}>
-                <IconButton icon="palette" label="Cor" onClick={() => setColorPick(true)} />
-                <IconButton icon="checkCircle" label={selected.checklist ? 'Tirar as caixinhas' : 'Caixinhas'} active={selected.checklist} onClick={toggleChecklist} />
-                <IconButton icon="undo" label="Desfazer" onClick={undo} />
-                {!selected.became && (
-                  <button type="button" className="btn soft small note-transform" onClick={() => setTransform(true)}>
-                    <Icon name="send" size={15} /> Transformar em…
-                  </button>
-                )}
-              </div>
+              {(() => {
+                // E82: a barra única (cor · N · I · realce · lista · caixinhas | desfazer | Transformar).
+                const card = { value: selected.color, onPick: (color: string) => change({ color }) };
+                const boxes = <Btn icon="checkCircle" label={selected.checklist ? 'Tirar as caixinhas' : 'Caixinhas'} on={selected.checklist} onClick={toggleChecklist} />;
+                const action = selected.became ? undefined : { label: 'Transformar', icon: 'send' as const, always: true, run: () => setTransform(true) };
+                return selected.checklist ? (
+                  <>
+                    <ChecklistEditor content={selected.content} onChange={(content, typing) => change({ content }, typing)} />
+                    <div className="ed v-notas">
+                      <div className="ed-bar">
+                        <EditBar editor={null} variant="notas" card={card} after={boxes} onUndo={undo} action={action} />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <Suspense fallback={<div className="note-body" />}>
+                    <RichEditor
+                      key={selected.id}
+                      variant="notas"
+                      label="Texto"
+                      doc={docFor(selected.content, selected.doc)}
+                      onChange={(doc) => change({ doc, content: docToPlain(doc) }, true)}
+                      placeholder={selected.kind === 'ideia' ? 'Detalhes, por que vale a pena, primeiros passos…' : 'Escreva aqui…'}
+                      card={card}
+                      after={boxes}
+                      action={action}
+                    />
+                  </Suspense>
+                );
+              })()}
             </>
           ) : (
             <Empty>{mode === 'ideias' ? 'Toque numa ideia para abrir.' : 'Selecione uma nota ou crie uma nova.'}</Empty>
@@ -344,7 +363,6 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           </div>
         </Sheet>
       )}
-      {colorPick && selected && <ColorSheet value={selected.color} onPick={(color) => { change({ color }); setColorPick(false); }} onClose={() => setColorPick(false)} />}
       {bellPick && selected && <BellSheet current={selected.remindAt} onPick={remind} onClose={() => setBellPick(false)} />}
       {catPick && selected && (
         <Sheet title={selected.kind === 'ideia' ? 'Etiqueta da ideia' : 'Categoria da nota'} onClose={() => setCatPick(false)}>
@@ -665,21 +683,6 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
         </>
       )}
     </div>
-  );
-}
-
-export function ColorSheet({ value, onPick, onClose }: { value: string; onPick: (color: string) => void; onClose: () => void }) {
-  return (
-    <Sheet title="Cor" onClose={onClose}>
-      <div className="color-row" role="radiogroup" aria-label="Cor">
-        {[{ id: '', name: 'Sem cor' }, ...NOTE_COLORS].map((c) => (
-          <button key={c.id || '_none'} type="button" role="radio" aria-checked={value === c.id} aria-label={c.name} title={c.name} className={`color-dot${c.id ? ` nc-${c.id}` : ' none'}${value === c.id ? ' on' : ''}`} onClick={() => onPick(c.id)}>
-            {!c.id && <Icon name="x" size={18} />}
-            {value === c.id && c.id && <Icon name="check" size={18} />}
-          </button>
-        ))}
-      </div>
-    </Sheet>
   );
 }
 

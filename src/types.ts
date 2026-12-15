@@ -106,6 +106,8 @@ export interface Note {
   checklist: boolean;
   /** M52: lembrar mais tarde ("AAAA-MM-DDTHH:MM"; '' = sem). O aviso é o compromisso `nr-<id>` da Agenda. */
   remindAt: string;
+  /** E82: formatação do texto (negrito, listas…); `content` segue como texto simples. null = sem. */
+  doc: RichNode | null;
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */
@@ -135,6 +137,8 @@ export interface JournalEntry {
   color?: string;
   /** N17.5b: com quem foi o dia (ids de Pessoas). */
   people?: string[];
+  /** E82: formatação da descrição; `content` segue como texto simples. null = sem. */
+  doc?: RichNode | null;
   updatedAt: string;
 }
 
