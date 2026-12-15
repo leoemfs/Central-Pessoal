@@ -286,3 +286,10 @@ test('N17.5b: Diário guarda com quem foi o dia', async () => {
   const d = normalize({ journal: [{ id: 'j1', title: 'Almoço', people: ['a', 3, 'a', ''] }, { id: 'j2', title: 'Velho' }] });
   assert.deepEqual(d.journal.map((j) => j.people), [['a'], []]);
 });
+
+test('N17.6: "O que significa pra você" guarda texto maior (até 1000)', () => {
+  const longo = 'a'.repeat(1200);
+  const [p] = normalizePeople([{ id: 'x', name: 'Vó', why: longo }]);
+  assert.equal(p.why.length, 1000);
+  assert.equal(normalizePeople([{ id: 'y', name: 'Tio', why: 'b'.repeat(500) }])[0].why.length, 500);
+});

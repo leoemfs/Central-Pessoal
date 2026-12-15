@@ -57,7 +57,7 @@ export function normalizePeople(raw: unknown): Person[] {
       emoji: str(p.emoji, 8),
       birthday: validBirthday(p.birthday),
       birthYear: year,
-      why: str(p.why, 300),
+      why: str(p.why, 1000),
       phone: str(p.phone, 30),
       seen: days(p.seen),
       talked: days(p.talked),
