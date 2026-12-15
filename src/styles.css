@@ -18702,3 +18702,22 @@ body:not(.no-glass) .mj-wins {
 .wd-ring .fg { stroke: var(--accent); }
 .wd-ring b { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .wd-cols i.low { opacity: 0.45; }
+/* E81 Diário: rostos do Humor do dia (toque), a semana de humor e a linha do Anotar. */
+.wd-moods { display: flex; gap: 4px; margin-top: auto; }
+.wd-moods button { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); color: inherit; font: inherit; }
+.wd-moods button span { font-size: 1.35rem; line-height: 1; }
+.wd-moods.compact { gap: 2px; }
+.wd-moods.compact button { min-height: 36px; border-radius: 10px; }
+.wd-moods.compact button span { font-size: 1.05rem; }
+.wd-moods button small { font-size: 0.62rem; color: var(--muted); }
+.wd-moods button.on { background: var(--accent); }
+.wd-moods button.on small { color: #000; }
+.wd-moodnow { font-size: 2.2rem; line-height: 1; flex: none; }
+.wd-P .wd-moodnow { font-size: 2rem; margin: 2px 0; }
+.wd-moodweek { display: flex; gap: 4px; margin-top: auto; padding-top: 6px; }
+.wd-moodweek span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wd-moodweek b { font-size: 1.15rem; line-height: 1.2; font-weight: 400; color: var(--muted); }
+.wd-moodweek small { font-size: 0.65rem; color: var(--muted); }
+.wd-moodweek .today small { color: var(--accent-text); font-weight: 800; }
+.wd-quick input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); background: color-mix(in srgb, var(--text) 6%, transparent); color: inherit; font: inherit; font-size: 16px; }
+.wd-G .wd-moodweek b { font-size: 1.5rem; }

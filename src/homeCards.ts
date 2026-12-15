@@ -50,6 +50,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'saldos', label: 'Saldos', mod: 'financas', off: true },
   { id: 'confirmar', label: 'Confirmações', mod: 'financas', off: true },
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
+  // E81 Diário: Anotar (uma linha, salva como Nota ou Ideia) começa fora da grade, como Saldos.
+  { id: 'anotar', label: 'Anotar', mod: 'arquivo', off: true },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
   { id: 'nucleo', label: 'Hábitos de hoje', mod: 'nucleo' },
