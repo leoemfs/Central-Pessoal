@@ -132,6 +132,8 @@ export interface JournalEntry {
   prompt?: string;
   /** M51: cor do registro (id de NOTE_COLORS); '' = sem cor. */
   color?: string;
+  /** N17.5b: com quem foi o dia (ids de Pessoas). */
+  people?: string[];
   updatedAt: string;
 }
 

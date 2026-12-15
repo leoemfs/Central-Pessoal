@@ -40,7 +40,7 @@ import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
 import { BalancesWidget, BillsWidget, LeftoverWidget } from './financas/FinWidgets';
-import { BirthdayHomeCard } from './Pessoas';
+import { BirthdayHomeCard, MissHomeCard } from './Pessoas';
 
 function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
   return (
@@ -225,6 +225,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'aniversario', label: 'Próximo aniversário', node: (
       <BirthdayHomeCard />
+    ) },
+    { id: 'faztempo', label: 'Faz tempo que não vê', node: (
+      <MissHomeCard />
     ) },
     { id: 'revisao', label: 'Hora da revisão', node: (
       (new Date().getDay() === 0 || new Date().getDay() === 1) && (
