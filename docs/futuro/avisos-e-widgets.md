@@ -82,3 +82,39 @@ Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Iníc
   - **Colorido** e **Flat:** cada widget na cor do seu módulo.
   - **Monocromático:** os widgets usam tons da **cor de destaque** (fundo escuro do destaque, número e botões no destaque).
   - **Sem cor por widget:** no Personalizar, um ícone ao lado do P · M · G; tocar deixa aquele widget no cartão padrão (preto); tocar de novo volta à cor. Guardado junto com o tamanho (padrão: com cor, em `normalize()`).
+
+### Widgets por módulo: proposta revista (15/12, pedido do Leonardo; nada construído)
+Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **mais botões de um toque**, e **integração de verdade** (concluir no widget conclui no módulo e tira o aviso).
+
+**Regras para todo widget**
+1. **Um toque resolve:** o botão faz a ação direto, com **Desfazer**. Formulário só quando não tem jeito, e já vem preenchido (último valor, categoria mais usada, data de hoje).
+2. **Número exato, não enfeite:** "Sobra R$ 1.240 · R$ 54/dia até o dia 31", "1,2 de 2 L", "3 de 5 hábitos"; nada de frase de apoio.
+3. **Mesma ação do módulo:** o botão chama a mesma regra que o módulo e o sino já usam (`noticeDone`, `payExpense`, `toggleCheck`, `addWater`, `wakeUp`…). Como os avisos saem dos dados, **concluir no widget conclui no módulo e o aviso some sozinho** (com "Os dois", some dos dois lugares).
+4. **Pendência à vista:** item que também é aviso ganha a cor de alerta no widget (vermelho vencido/atrasado), igual ao sino.
+5. **Tocar fora dos botões** abre o módulo já na parte certa (`#/<módulo>/...`).
+
+**Widgets (P = meia largura · M = largura toda, baixo · G = alto)**
+| Módulo | Widget | Mostra | Botões de um toque | Tira o aviso |
+|---|---|---|---|---|
+| Finanças | **Sobra do mês** | sobra e quanto dá por dia até o fim do mês; G: últimos 3 gastos | **+ Gasto** (teclado de valor + 4 categorias mais usadas, a última já marcada: valor e pronto) · **+ Entrada** · G: **↺ repetir** um gasto | — |
+| Finanças | **Contas a vencer** | próximas 3 contas e faturas, vencidas em vermelho | **Paguei** em cada uma | conta |
+| Finanças | **Confirmações** | "O salário caiu?" | **Sim** · **Ainda não** | receita |
+| Finanças | **Guardar hoje** | quanto guardar hoje na caixinha | **Guardei** (valor sugerido) | — |
+| Finanças | **Orçamento** | categoria mais apertada: "faltam R$ 180 · R$ 12/dia" | — (abre o orçamento) | orçamento/vale |
+| Agenda | **Próximo e hoje** | próximo compromisso com "em 2 h"; tarefas de hoje | **✓** em cada tarefa · **+ Tarefa** (só o título, para hoje) | tarefa |
+| Agenda | **Semana · Mês** | o que já existe | **+ Compromisso** no dia tocado | — |
+| Núcleo | **Hábitos de hoje** | bolinhas dos hábitos do dia, sequência | **tocar na bolinha marca** (de novo desmarca) | hábito |
+| Saúde | **Água** | "1,2 de 2 L" em anel | **+250** · **+500** (o passo do módulo) | água (quando existir) |
+| Saúde | **Sono** | à noite "Dormir"; de manhã "Acordei"; depois, horas da noite | **Vou dormir** · **Acordei** (hora de agora) | — |
+| Saúde | **Remédios** | próximo remédio e horário | **Tomei** | remédio (quando existir) |
+| Diário | **Como foi o dia** | 5 rostos | **tocar no rosto registra o humor**; "Escrever" é opcional | "Como foi seu dia?" |
+| Estudos | **Estudando agora** | curso e parte; revisões pendentes | **Continuar** · **Revisar (12)** | revisão de cartões |
+| Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
+| Objetivos | **Objetivo** | barra e "faltam 3" | **+1** (metas com número) | — |
+| Jornada | **Missão do dia** | missão e progresso | **Abrir baú** quando houver | missão/baú |
+| Tempo (N16) | **Tempo** | já aprovado | — | chuva |
+| — | **Agora** (opcional) | pilha que muda com a hora (manhã: Sono e Água; tarde: Gasto e Tarefas; noite: Como foi o dia) | os botões do widget mostrado | os mesmos |
+
+**Saem ou mudam:** "Atalhos dos módulos" sai (E81); "Humor do dia" vira o widget **Como foi o dia**; "Contas a vencer", "Tarefas", "Hábitos de hoje" e "Compromissos" deixam de ser só listas e ganham os botões acima.
+
+**O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada. Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
