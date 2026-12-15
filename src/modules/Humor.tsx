@@ -6,11 +6,12 @@ import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
 
 /** Início: "Como você está hoje?" Um toque; depois, opcionalmente, o que pesou ou ajudou e uma anotação. */
-export function MoodCard() {
+export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: () => void } = {}) {
   const { data, update } = useStore();
   const today = todayISO();
   const m = data.moods[today];
-  const [editing, setEditing] = useState(false);
+  // E81: aberto pelo "Editar" do widget Humor do dia, já começa editando e o "Pronto" fecha a folha.
+  const [editing, setEditing] = useState(!!editOnly);
   const [adding, setAdding] = useState(false);
   const [all, setAll] = useState(false);
   const [note, setNote] = useState(m?.note ?? '');
@@ -119,6 +120,7 @@ export function MoodCard() {
         onClick={() => {
           saveNote();
           setEditing(false);
+          onDone?.();
         }}
       >
         Pronto
