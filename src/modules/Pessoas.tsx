@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
-import { useSubAction } from '../router';
+import { cleanAddress, useSubAction } from '../router';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { Person, PersonGroup } from '../types';
@@ -118,9 +118,18 @@ export function PessoasPage({ route }: ViewProps) {
   );
 }
 
-export function AniversariosPage() {
+export function AniversariosPage({ route }: ViewProps) {
   const { data } = useStore();
   const { setOpen, sheet } = usePersonSheet();
+  // Vindo da Agenda ou do sino: #/aniversarios/abrir-<id> abre a pessoa.
+  useEffect(() => {
+    const m = /^abrir-(.+)$/.exec(route.sub);
+    if (!m) return;
+    const p = data.people.find((x) => x.id === m[1]);
+    if (p) setOpen(p);
+    cleanAddress('aniversarios');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.n, route.sub]);
   const list = upcomingBirthdays(data.people);
   return (
     <>
@@ -274,5 +283,35 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
         </button>
       )}
     </Sheet>
+  );
+}
+
+/** Widget do Início (N17.2): o próximo aniversário (e quem mais faz nos próximos 7 dias). Some sem aniversários. */
+export function BirthdayHomeCard() {
+  const { data } = useStore();
+  const list = upcomingBirthdays(data.people);
+  if (!list.length) return null;
+  const shown = list.filter((b, i) => i === 0 || b.days <= 7).slice(0, 3);
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Próximo aniversário</h2>
+        <a className="link" href="#/aniversarios">Ver tudo</a>
+      </div>
+      <ul className="list">
+        {shown.map((b) => (
+          <li key={b.person.id}>
+            <a className="row" href={`#/aniversarios/abrir-${b.person.id}`}>
+              <Avatar p={b.person} />
+              <span className="row-body">
+                <span className="row-title">{b.days === 0 ? `🎂 ${b.person.name}` : b.person.name}</span>
+                <span className="row-meta">{[b.person.relation, b.age && b.age > 0 ? `faz ${b.age}` : ''].filter(Boolean).join(' · ') || dm(b.person.birthday!)}</span>
+              </span>
+              <span className="muted small">{b.days === 0 ? 'hoje' : `${inLabel(b.days)} · ${dm(b.person.birthday!)}`}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
