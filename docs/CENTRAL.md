@@ -48,6 +48,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 15/12: **Tamanhos dos widgets** (Leonardo): P quadrado; M retangular com a altura do P; G com duas alturas do M; **Mini** (mais baixo, só para widgets que só mostram contador, percurso ou porcentagem); widgets de ação só P, M ou G. Somado ao **E81** (`futuro/avisos-e-widgets.md`).
 - 15/12: **Início como tela de celular, só com widgets** (Leonardo): Início informativo, sem os ícones, com widgets dos módulos que têm **ações rápidas e práticas**. Anotado como **E81**, com prévia simples junto do widget Tempo (N16).
 - 15/12: **Metamorfose como ação prática: "uma nova versão de mim"** (Leonardo: pensar numa nova versão de si, nos desafios que se perderam no tempo, nas metas e nos desafios que quer encarar; o usuário se sentir engajado de novo a tentar e fazer acontecer). Anotado como **N13.2**.
 - 14/12: **Desafios da Metamorfose** (Leonardo, print com 25 ideias: tarefa que adia primeiro, ritual antes de dormir, treinar 20 min, comer limpo, estudar algo que dá dinheiro, 10 min em silêncio, 3 L de água, cortar vícios, anotar gastos, ligar para um amigo, banho gelado, acordar na mesma hora, arrumar a cama, ler 10 páginas, celular fora do quarto…): uma lista dessas na Metamorfose, **maleável e editável**. Anotado como **N13.1**.
