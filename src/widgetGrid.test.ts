@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addWidget, gridFromLayout, moveSlot, normalizeGrid, removeSlot, removeWidget, resolveGrid, setSize, slot, toAdd, toggleColor, widgetTone, type WidgetInfo } from './widgetGrid.ts';
+import { addWidget, gridFromLayout, moveSlot, normalizeGrid, removeSlot, removeWidget, resolveGrid, setSize, shownSize, slot, toAdd, toggleColor, widgetTone, type WidgetInfo } from './widgetGrid.ts';
 
 const W: WidgetInfo[] = [
   { id: 'humor', label: 'Humor', mod: 'diario' },
@@ -63,4 +63,11 @@ test('E81: cor pelo tema — Colorido e Flat no módulo, Monocromático no desta
   assert.equal(widgetTone('financas', false, 'mono', 'classico'), 'destaque');
   assert.equal(widgetTone(undefined, false, 'cores', 'classico'), 'destaque');
   assert.equal(widgetTone('financas', true, 'cores', 'classico'), null);
+});
+
+test('E81: tamanho na tela — sem a versão escolhida, o maior que o widget tem; cartão antigo só G', () => {
+  assert.equal(shownSize('P', ['G']), 'G');
+  assert.equal(shownSize('M', ['G']), 'G');
+  assert.equal(shownSize('P', ['P', 'M', 'G']), 'P');
+  assert.equal(shownSize('G', ['P', 'M']), 'M');
 });

@@ -18012,21 +18012,21 @@ body:not(.no-glass) .mj-wins {
 .wslot-body > :only-child {
   flex: 1;
 }
-.wslot.size-P > .wslot-body,
-.wslot.size-M > .wslot-body {
+.wslot.fixed.size-P > .wslot-body,
+.wslot.fixed.size-M > .wslot-body {
   height: calc((100cqw - 12px) / 2);
 }
-.wslot.size-G > .wslot-body {
+.wslot.fixed.size-G > .wslot-body {
   height: 100cqw;
 }
 /* Altura fixa: o que não cabe some num esmaecido embaixo (cada módulo redesenha o seu widget para o tamanho). */
-.wslot:is(.size-P, .size-M, .size-G) > .wslot-body {
+.wslot.fixed > .wslot-body {
   flex: none;
   min-height: 0;
   overflow: hidden;
   border-radius: var(--radius);
 }
-.wslot > .wslot-body > :is(section, a, div):not(:empty) {
+.wslot.fixed > .wslot-body > :is(section, a, div):not(:empty) {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
@@ -18078,29 +18078,7 @@ body:not(.no-glass) .mj-wins {
   color: var(--accent-text);
 }
 
-/* Tamanhos: P = meia largura, enxuto · M = largura toda, até 3 itens · G = largura toda, alto, tudo. */
-.wslot.size-P .wslot-body > :is(.card, section) {
-  padding: 13px;
-}
-.wslot.size-P .card-head {
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-.wslot.size-P .card-head h2 {
-  font-size: 0.92rem;
-}
-.wslot.size-P .card-head .link,
-.wslot.size-P .row-meta,
-.wslot.size-P .muted.small {
-  display: none;
-}
-.wslot.size-P :is(.list, .day-list) > li:nth-child(n + 3),
-.wslot.size-M :is(.list, .day-list) > li:nth-child(n + 4) {
-  display: none;
-}
-.wslot.size-P .summary {
-  grid-template-columns: minmax(0, 1fr);
-}
+/* Tamanhos: cada widget desenha o seu P, M e G (props `sizes`); o cartão antigo entra só como G, inteiro. */
 
 /* Personalizar no estilo do iPhone: tudo treme; × tira; P · M · G e "sem cor" embaixo de cada widget. */
 .wgrid-add {
@@ -18182,6 +18160,16 @@ body:not(.no-glass) .mj-wins {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+}
+.wslot-ctl button.soon {
+  opacity: 0.4;
+  border-style: dashed;
+}
+.wadd-soon {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 .wslot-ctl .wslot-color {
   display: grid;

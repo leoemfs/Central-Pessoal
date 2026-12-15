@@ -29,6 +29,11 @@ export function useCardEditor() {
 
 export interface CardDef extends CardInfo {
   node: ReactNode;
+  /**
+   * E81: desenho próprio de cada tamanho do widget no Início (P resumido · M com ações · G com tudo).
+   * Sem isto, o cartão (`node`) entra só como G, inteiro.
+   */
+  sizes?: Partial<Record<'P' | 'M' | 'G', ReactNode>>;
 }
 
 const LOCK_TEXT = { top: 'Fixo no topo', keep: 'Aviso importante: não some, só muda de lugar' } as const;
