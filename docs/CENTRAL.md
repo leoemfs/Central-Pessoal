@@ -790,6 +790,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 | E81 Widgets por módulo de um toque (15/12, simples): Início com widgets que concluem direto (Paguei, ✓, bolinhas, +250, rostos) e o sino caindo junto; + Gasto com valor e categorias prontas | https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d |
 | E81 Pilhas de widgets como no iPhone (15/12, simples): pilhas de Hábitos e Agenda que trocam ao deslizar, arrastar para empilhar no Personalizar, Editar pilha com Girar sozinha | https://claude.ai/artifact/6RNATyruK9AYUwaDvX5CXr |
 | E81 Catálogo de widgets em M e G (15/12, simples): todos os widgets por módulo, marcados como já existe, remodelado ou novo | https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf |
+| N17 Pessoas: lista, ficha da pessoa, aniversários e visitas (15/12, simples, aguardando aprovação) | https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp |
 
 ## Regras para construir
 - Uma versão por item (v0.15.1, v0.16…), com testes das regras, teste no navegador (celular) e documentação atualizada.
