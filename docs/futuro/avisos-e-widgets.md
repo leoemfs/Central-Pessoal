@@ -83,7 +83,8 @@ Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Iníc
   - **Monocromático:** os widgets usam tons da **cor de destaque** (fundo escuro do destaque, número e botões no destaque).
   - **Sem cor por widget:** no Personalizar, um ícone ao lado do P · M · G; tocar deixa aquele widget no cartão padrão (preto); tocar de novo volta à cor. Guardado junto com o tamanho (padrão: com cor, em `normalize()`).
 
-### Widgets por módulo: proposta revista (15/12, pedido do Leonardo; nada construído)
+### Widgets por módulo: proposta revista (15/12, pedido do Leonardo; **aprovada**; nada construído)
+Prévia simples: https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d
 Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **mais botões de um toque**, e **integração de verdade** (concluir no widget conclui no módulo e tira o aviso).
 
 **Regras para todo widget**
