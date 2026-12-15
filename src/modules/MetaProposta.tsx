@@ -12,7 +12,9 @@ import {
   acceptProposal, baseLines, isBaseName, cannotAccept, capacity, currentItems, draftProposal, habitIdeas, load, newSlots, saveProposal,
 } from '../metaProposta';
 import { AREA_ICON } from './MetaEntrevista';
-import type { Metamorfose, MetaChoice, MetaIntensity, MetaProposal } from '../types';
+import { MetaChallengeBank } from './MetaDesafios';
+import { kindLabel, suggestChallenges } from '../metaDesafios';
+import type { Metamorfose, MetaChallenge, MetaChoice, MetaIntensity, MetaProposal } from '../types';
 
 const CHOICES: { value: MetaChoice; label: string }[] = [
   { value: 'manter', label: 'Manter' },
@@ -24,8 +26,10 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
   const { data, update } = useStore();
   const today = todayISO();
   const ed = data.metamorfoses.find((m) => m.id === start.id) ?? start;
-  const p: MetaProposal = ed.proposal ?? draftProposal(data, ed, today);
+  const raw: MetaProposal = ed.proposal ?? draftProposal(data, ed, today);
+  const p: MetaProposal = { ...raw, quits: raw.quits ?? [], once: raw.once ?? [] };
   const [other, setOther] = useState('');
+  const [bank, setBank] = useState(false);
 
   const items = currentItems(data, today);
   const cap = capacity(data, ed, today);
@@ -51,6 +55,23 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
     setOther('');
     if (t && !p.newHabits.includes(t)) toggleHabit(t);
   };
+  // N13.1: desafios do banco. "Todo dia" entra como hábito novo; "Parar de" conta na carga; "Uma vez" vira tarefa.
+  const picked = (c: Pick<MetaChallenge, 'text'>) => p.newHabits.includes(c.text) || p.quits.includes(c.text) || p.once.includes(c.text);
+  const pickChallenge = (c: MetaChallenge) => {
+    if (c.kind === 'diario') return toggleHabit(c.text);
+    if (c.kind === 'parar') {
+      if (p.quits.includes(c.text)) return save({ quits: p.quits.filter((x) => x !== c.text) });
+      if (n >= cap.limit) return notify('Chegou no limite', 'Parar de algo também pede energia. Pause algo ou tire um hábito para trocar.');
+      if (p.quits.length >= 3) return notify('Até três', 'Pouco é melhor que muito.');
+      return save({ quits: [...p.quits, c.text] });
+    }
+    if (p.once.includes(c.text)) return save({ once: p.once.filter((x) => x !== c.text) });
+    if (p.once.length >= 5) return notify('Até cinco', 'Os outros podem virar desafio do mês, durante o ano.');
+    save({ once: [...p.once, c.text] });
+  };
+  const sugs = suggestChallenges(data, focus, [], 40).filter((c) => !picked(c)).slice(0, 6);
+  const chosen = data.metaChallenges.filter(picked);
+  const extra = [...p.quits, ...p.once].filter((t) => !chosen.some((c) => c.text === t));
   const setGoal = (i: number, v: string) => save({ goals: Object.assign([...p.goals], { [i]: v }) });
   const addGoal = (v = '') => p.goals.length < 3 && save({ goals: [...p.goals, v] });
 
@@ -142,6 +163,21 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
           <input className="input" value={other} maxLength={50} onChange={(e) => setOther(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addOther()} onBlur={addOther} placeholder="Escreva e toque fora" />
         </label>
 
+        <h3 className="set-block">Desafios</h3>
+        <p className="muted small">Do seu banco de desafios. "Parar de" conta na carga; "Uma vez" vira tarefa e não conta.</p>
+        <div className="chips wrap" role="group" aria-label="Desafios">
+          {chosen.map((c) => (
+            <button key={c.id} type="button" aria-pressed className="chip-btn on" onClick={() => pickChallenge(c)}>{c.text} · {kindLabel(c.kind)}</button>
+          ))}
+          {extra.map((t) => (
+            <button key={t} type="button" aria-pressed className="chip-btn on" onClick={() => save({ quits: p.quits.filter((x) => x !== t), once: p.once.filter((x) => x !== t) })}>{t}</button>
+          ))}
+          {sugs.map((c) => (
+            <button key={c.id} type="button" aria-pressed={false} className="chip-btn" onClick={() => pickChallenge(c)}>{c.text} · {kindLabel(c.kind)}</button>
+          ))}
+        </div>
+        <button type="button" className="btn small" onClick={() => setBank(true)}>Ver todos os desafios</button>
+
         <h3 className="set-block">Objetivos principais</h3>
         <p className="muted small">Até três. Poucos e claros. Depois viram objetivos grandes em Objetivos.</p>
         {p.goals.map((g, i) => (
@@ -162,6 +198,7 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
       <div className="iv-foot">
         <button type="button" className="btn primary" onClick={accept}>Aceitar proposta</button>
       </div>
+      {bank && <MetaChallengeBank onClose={() => setBank(false)} isPicked={picked} onPick={pickChallenge} />}
     </Fullscreen>
   );
 }
@@ -171,7 +208,7 @@ export function ProposalSummary({ ed }: { ed: Metamorfose }) {
   const { data } = useStore();
   const p = ed.proposal;
   if (!p?.acceptedAt) return null;
-  const habits = data.habits.filter((h) => p.created.includes(h.id));
+  const habits = data.habits.filter((h) => p.created.includes(h.id) && h.kind !== 'abandonar');
   const paused = Object.entries(p.choices).filter(([, c]) => c === 'pausar').length;
   const integ = Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => data.habits.find((h) => h.id === id)?.name ?? data.study.cycles.find((c) => c.id === id)?.name).filter(Boolean);
   return (
@@ -180,6 +217,8 @@ export function ProposalSummary({ ed }: { ed: Metamorfose }) {
       <ul className="meta-facts">
         {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')} <a href="#/grandes">(Objetivos › Grandes)</a></span></li>}
         {habits.length > 0 && <li><span><b>Hábitos novos</b> {habits.map((h) => h.name).join(' · ')} <a href="#/nucleo">(Núcleo)</a></span></li>}
+        {(p.quits ?? []).length > 0 && <li><span><b>Parar de</b> {p.quits.join(' · ')} <a href="#/nucleo">(Núcleo)</a></span></li>}
+        {(p.once ?? []).length > 0 && <li><span><b>Uma vez</b> {p.once.join(' · ')} <a href="#/tarefas">(Tarefas)</a></span></li>}
         {integ.length > 0 && <li><span><b>Integrados</b> {integ.join(' · ')}</span></li>}
         {paused > 0 && <li><span><b>Pausados</b> {paused} (dá para retomar no módulo de cada um)</span></li>}
         {p.created.some((x) => x.startsWith('rot-meta-')) && <li><span><b>Rotina</b> modelo "Dia da Metamorfose" <a href="#/rotinas">(Rotinas)</a></span></li>}
