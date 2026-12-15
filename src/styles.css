@@ -18141,6 +18141,23 @@ body:not(.no-glass) .mj-wins {
 .wd-cal button.sel { background: var(--accent); color: #000; font-weight: 800; }
 .wd-cal button.sel i { color: #000; }
 .wd-cal button.out { opacity: 0.35; }
+/* E81, módulo 3 (Núcleo): três números da semana e blocos dos dias da Sequência. */
+.wd-cols small.today { color: var(--accent-text); font-weight: 800; }
+.wd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wd-stats > span { display: flex; flex-direction: column; min-width: 0; }
+.wd-stats b { font-size: 1.35rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wd-stats small { font-size: 0.72rem; color: var(--muted); line-height: 1.2; }
+.wd-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wd-days > span { display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: center; }
+.wd-days i { display: block; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.wd-G .wd-days i { height: 30px; }
+.wd-P .wd-days { gap: 3px; margin-top: auto; }
+.wd-P .wd-days i { height: 10px; border-radius: 3px; }
+.wd-days i.all { background: var(--accent); }
+.wd-days i.some { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.wd-days i.free { background: transparent; border: 1px dashed color-mix(in srgb, var(--text) 18%, transparent); }
+.wd-days i.today { outline: 2px solid var(--text); outline-offset: 1px; }
+.wd-days small { font-size: 0.65rem; color: var(--muted); }
 
 /* Personalizar no estilo do iPhone: tudo treme; × tira; P · M · G e "sem cor" embaixo de cada widget. */
 .wgrid-add {
