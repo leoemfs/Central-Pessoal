@@ -452,7 +452,7 @@ function WeekCard({ entries, today }: { entries: JournalEntry[]; today: string }
     <section className="card raised journal-week">
       <div className="card-head">
         <h2>Esta semana</h2>
-        <a className="link" href="#/revisao">
+        <a className="link" href="#/objetivos/revisoes">
           Ver na Revisão
         </a>
       </div>

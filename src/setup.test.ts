@@ -4,8 +4,8 @@ import { normalize } from './data.ts';
 import { fitFavorites, isHidden, journalInvite, modulesFromAreas, moduleOf, normalizeRhythm, tapFavorite, toggleModule } from './setup.ts';
 
 test('áreas marcam os módulos; sempre pelo menos 3 além de Notas e Você', () => {
-  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'listas', 'arquivo', 'voce']);
-  assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'arquivo', 'voce']);
+  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'listas', 'objetivos', 'arquivo']);
+  assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo']);
   assert.ok(modulesFromAreas(['estudos', 'carreira', 'rotina']).includes('nucleo'));
 });
 
@@ -118,4 +118,20 @@ test('PE2: Saúde entrou em Corpo e mente; quem usava a Saúde não perde o mód
   assert.deepEqual(normalize({ settings: { hiddenModules: ['nucleo'], enxuto2: 'ok' } }).settings.hiddenModules, ['nucleo']);
   // Instalação nova: sem aviso.
   assert.equal(normalize({}).settings.enxuto2, 'ok');
+});
+
+test('PE2: Objetivos, Você e Revisão viraram Evolução; quem usava o Você não perde o módulo', () => {
+  // Objetivos guardado, Você à vista: Evolução volta a aparecer.
+  const a = normalize({ settings: { hiddenModules: ['objetivos', 'tempo'], enxuto2: 'ok' } });
+  assert.deepEqual(a.settings.hiddenModules, ['tempo']);
+  assert.equal(a.settings.evolucao, 'aviso');
+  // Os dois guardados: fica guardado (o Você some da lista).
+  assert.deepEqual(normalize({ settings: { hiddenModules: ['objetivos', 'voce'] } }).settings.hiddenModules, ['objetivos']);
+  // Depois da migração, guardar Evolução vale.
+  assert.deepEqual(normalize({ settings: { hiddenModules: ['objetivos'], evolucao: 'ok' } }).settings.hiddenModules, ['objetivos']);
+  assert.equal(normalize({}).settings.evolucao, 'ok');
+  // Os endereços da Revisão e do Você pertencem a Evolução.
+  assert.equal(moduleOf('revisao'), 'objetivos');
+  assert.equal(moduleOf('voce/conte'), 'objetivos');
+  assert.equal(moduleOf('memorias'), 'diario');
 });

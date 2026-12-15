@@ -82,11 +82,11 @@ export function MetaBossCard() {
         <>
           <p className="muted small">
             {v.goals === 0
-              ? 'Ele só perde vida com os objetivos grandes da Metamorfose. Crie um em Objetivos.'
+              ? 'Ele só perde vida com os objetivos grandes da Metamorfose. Crie um em Evolução.'
               : 'Ligue metas aos objetivos grandes da Metamorfose: o avanço delas é o que tira a vida dele.'}
           </p>
           <button type="button" className="btn ghost block" onClick={() => go('grandes')}>
-            Abrir Objetivos
+            Abrir Evolução
           </button>
         </>
       ) : (

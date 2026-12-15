@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { go, useSubAction } from '../router';
 import { useStore } from '../store';
@@ -54,7 +54,7 @@ function GoalRow({ g, onOpen }: { g: GoalView; onOpen: (g: GoalView) => void }) 
   );
 }
 
-export function ObjetivosPage({ route }: ViewProps) {
+export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
   const goals = useGoals();
   const [area, setArea] = useState<Filter>('todas');
   const [sit, setSit] = useState<Sit>('tudo');
@@ -84,14 +84,17 @@ export function ObjetivosPage({ route }: ViewProps) {
   return (
     <>
       <PageHeader
-        title="Objetivos"
+        title="Evolução"
         tabs={
+          <>
+          {tabs}
           <Chips<Filter>
             label="Área"
             value={area}
             onChange={setArea}
             options={[{ value: 'todas', label: 'Todas', count: current.length }, ...areas.map((a) => ({ value: a.id as Filter, label: a.label, count: current.filter((g) => g.area === a.id).length }))]}
           />
+          </>
         }
       />
 
@@ -158,6 +161,11 @@ function NewMenu({ onClose, onOwn }: { onClose: () => void; onOwn: (a: CareerGoa
         ))}
       </div>
       <div className="quick-list" style={{ marginTop: 10 }}>
+        <button type="button" className="tile" onClick={() => { onClose(); go('objetivos/revisoes'); }}>
+          <span className="tile-icon"><Icon name="calendarCheck" /></span>
+          <span className="tile-text"><strong>Fazer a revisão da semana</strong><span className="muted">Olhar a semana que passou e anotar o que ajustar</span></span>
+          <Icon name="right" size={18} />
+        </button>
         <button type="button" className="tile" onClick={() => { onClose(); go('grandes/novo'); }}>
           <span className="tile-icon"><Icon name="flag" /></span>
           <span className="tile-text"><strong>Objetivo grande</strong><span className="muted">Juntar várias metas de qualquer módulo (ex.: viajar em julho)</span></span>
@@ -351,7 +359,7 @@ export function ConcluidosPage() {
   }
   return (
     <>
-      <PageHeader title="Concluídos" />
+      <PageHeader title="Concluídas" />
       {goals.length === 0 && (
         <section className="card">
           <Empty>Quando você alcançar uma meta (caixinha cheia, hábito que virou ritual, ciclo terminado…), ela fica guardada aqui.</Empty>
@@ -414,7 +422,7 @@ export function GrandesPage({ route }: ViewProps) {
         <button type="button" className="btn soft block" style={{ marginTop: 12 }} onClick={() => setBig(newBigGoal())}>
           <Icon name="plusCircle" size={18} /> Novo objetivo grande
         </button>
-        {done > 0 && <a className="link small" href="#/concluidos" style={{ display: 'block', marginTop: 10, textAlign: 'center' }}>{done} {done === 1 ? 'concluído' : 'concluídos'} (ver em Concluídos)</a>}
+        {done > 0 && <a className="link small" href="#/concluidos" style={{ display: 'block', marginTop: 10, textAlign: 'center' }}>{done} {done === 1 ? 'concluído' : 'concluídos'} (ver em Concluídas)</a>}
       </section>
       {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
     </>
@@ -542,7 +550,7 @@ function LinkSheet({ goals, linked, onPick, onClose }: { goals: GoalView[]; link
           })}
         </ul>
       ) : (
-        <Empty>Ainda não há metas para ligar. Crie uma caixinha, um hábito, um ciclo de estudo ou uma meta pessoal no + de Objetivos.</Empty>
+        <Empty>Ainda não há metas para ligar. Crie uma caixinha, um hábito, um ciclo de estudo ou uma meta pessoal no + de Evolução.</Empty>
       )}
     </Sheet>
   );

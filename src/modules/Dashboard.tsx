@@ -52,7 +52,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'diario', paravoce: 'voce', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'objetivos', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -217,7 +217,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'revisao', label: 'Hora da revisão', node: (
       (new Date().getDay() === 0 || new Date().getDay() === 1) && (
-        <a className="card review-cta" href="#/revisao">
+        <a className="card review-cta" href="#/objetivos/revisoes">
           <Icon name="calendarCheck" size={26} />
           <span>
             <strong>Hora da revisão semanal</strong>
@@ -330,6 +330,20 @@ export function Dashboard() {
           <div className="btn-row">
             <a className="btn soft" href="#/nucleo">Abrir Corpo e mente</a>
             <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, enxuto2: 'ok' } }))}>Entendi</button>
+          </div>
+        </section>
+      )}
+      {data.settings.evolucao === 'aviso' && (
+        <section className="card raised" aria-label="Evolução">
+          <div className="card-head">
+            <h2>Objetivos, Você e Revisão viraram Evolução</h2>
+          </div>
+          <p className="small" style={{ marginTop: 0 }}>
+            Abas <strong>Metas · Revisões · Perfil</strong>; na barra, Grandes e Concluídas. O atalho Você abre o Perfil. No Diário, o 3º espaço agora é Memórias (em breve). Nada foi perdido.
+          </p>
+          <div className="btn-row">
+            <a className="btn soft" href="#/objetivos">Abrir Evolução</a>
+            <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, evolucao: 'ok' } }))}>Entendi</button>
           </div>
         </section>
       )}

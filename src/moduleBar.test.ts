@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeIndex, barItems, menuModules, placeFavorite, swapIntoBar, barFor, crumb, DEFAULT_FAVORITES, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
+import { activeIndex, barItems, menuModules, placeFavorite, swapIntoBar, barFor, crumb, DEFAULT_FAVORITES, FAVORITABLE, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
 
 test('favoritos: sempre 3, válidos e sem repetir (quem tinha 4 fica com os 3 primeiros)', () => {
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
@@ -31,16 +31,16 @@ test('E59: escolher o módulo de um espaço troca só aquele espaço; repetido t
 test('cada tela cai na barra do seu módulo', () => {
   assert.equal(barFor('controle')?.id, 'financas');
   assert.equal(barFor('contas')?.id, 'financas');
-  assert.equal(barFor('revisao')?.id, 'diario');
+  assert.equal(barFor('revisao')?.id, 'objetivos');
   assert.equal(barFor('humor')?.id, 'diario');
   assert.equal(barFor('inicio'), null);
   assert.equal(barFor('mais'), null);
   assert.equal(barFor('arquivo')?.id, 'arquivo');
   assert.equal(barFor('ideias')?.id, 'arquivo');
   assert.equal(barFor('notasarq')?.id, 'arquivo');
-  // M63: o Você ganhou barra própria (Seu personagem · Você · Sua história).
-  assert.equal(barFor('voce')?.id, 'voce');
-  assert.deepEqual(barFor('historia')!.items.map((i) => i.id), ['personagem', 'voce', 'historia']);
+  // PE2: o Você (com Personagem e História) mora em Evolução.
+  assert.equal(barFor('voce')?.id, 'objetivos');
+  assert.equal(barFor('historia')?.id, 'objetivos');
   // Nenhuma tela em dois módulos, e cada barra tem 3 itens com a casa no centro.
   const all = MODULE_BARS.flatMap((b) => b.sections);
   assert.equal(new Set(all).size, all.length);
@@ -93,7 +93,8 @@ test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
 
 test('E1: nomes claros nas ferramentas e Revisão fora dos favoritos', () => {
   assert.equal(MODULE_BARS.find((b) => b.id === 'nucleo')!.items[2].label, 'Progresso');
-  assert.ok(MODULE_BARS.find((b) => b.id === 'diario')!.items.some((i) => i.id === 'revisao'));
+  // PE2: a Revisão saiu do Diário; o 3º espaço é Memórias.
+  assert.deepEqual(MODULE_BARS.find((b) => b.id === 'diario')!.items.map((i) => i.id), ['humor', 'diario', 'memorias']);
   assert.ok(!normalizeFavorites(['revisao', 'financas']).includes('revisao'));
 });
 
@@ -119,4 +120,12 @@ test('PE2: Núcleo + Saúde = Corpo e mente; favorito e telas antigas da Saúde 
   assert.deepEqual(normalizeFavorites(['financas', 'saude', 'agenda']), ['financas', 'nucleo', 'agenda']);
   // Saúde e Núcleo nos favoritos: fica um só, e completa com um padrão.
   assert.deepEqual(normalizeFavorites(['saude', 'nucleo', 'agenda']), ['nucleo', 'agenda', 'financas']);
+});
+
+test('PE2: Objetivos + Você + Revisão = Evolução', () => {
+  const ev = barFor('revisao')!;
+  assert.equal(ev.name, 'Evolução');
+  assert.deepEqual(ev.items.map((i) => i.label), ['Grandes', 'Evolução', 'Concluídas']);
+  assert.ok(!MODULE_BARS.some((b) => b.id === 'voce'));
+  assert.equal(FAVORITABLE.find((f) => f.id === 'objetivos')!.label, 'Evolução');
 });

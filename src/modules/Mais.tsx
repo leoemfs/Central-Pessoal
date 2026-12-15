@@ -25,17 +25,16 @@ async function syncShortcut(connected: boolean) {
 /** Todos os módulos. Controle e Contas ficam dentro de Finanças (na barra de baixo). */
 const LINKS: { path: string; hint: string }[] = [
   { path: 'financas', hint: 'Despesas, receitas, cartões, caixinhas, orçamento e relatórios' },
-  { path: 'diario', hint: 'Registros, humor e revisão da semana' },
+  { path: 'diario', hint: 'Registros, humor e memórias' },
   { path: 'agenda', hint: 'Calendário, compromissos e tarefas' },
   { path: 'nucleo', hint: 'Hábitos, mente, treino, água, sono, remédios e consultas' },
   { path: 'listas', hint: 'Mercado com preços, compras, cozinha (receitas) e checklists' },
   { path: 'estudos', hint: 'Biblioteca, ciclos de estudo, notebooks, fontes e mapas mentais' },
   { path: 'carreira', hint: 'Trabalho atual, reuniões, projetos, currículo e vagas' },
-  { path: 'objetivos', hint: 'Todas as metas do app num lugar só' },
+  { path: 'objetivos', hint: 'Metas, revisões da semana e seu perfil' },
   { path: 'arquivo', hint: 'Anotações rápidas e informações importantes' },
   { path: 'pessoas', hint: 'Quem importa, aniversários e visitas' },
   { path: 'tempo', hint: 'Previsão do tempo e aviso de chuva' },
-  { path: 'voce', hint: 'Perfil, metas e sugestões para você' },
   { path: 'jornada', hint: 'Desbloqueia com 14 dias de uso' },
   { path: 'ajustes', hint: 'Aparência, módulos, barras, conta Google, backup e dados' },
 ];
@@ -123,7 +122,7 @@ function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null
     { id: 'barra', label: 'Como usar o app', short: 'Como usar', icon: 'help', hint: 'Tutorial da barra e um guia rápido de cada módulo', href: '#/ajuda' },
     // E51: sincronizar com um toque; E52: Você virou atalho (sai da lista de módulos).
     { id: 'sincronizar', label: 'Sincronizar', short: 'Sincronizar', icon: 'sync', hint: cloud ? `Salvar e trazer as mudanças (${cloud.email})` : 'Ligar a conta Google para guardar uma cópia', onClick: () => void syncShortcut(!!cloud), badge: hasUnsaved(data, cloud) ? -1 : undefined },
-    { id: 'voce', label: 'Você', short: 'Você', icon: 'user', hint: 'Perfil, metas e sugestões para você', href: '#/voce' },
+    { id: 'voce', label: 'Você', short: 'Você', icon: 'user', hint: 'Seu perfil e sugestões (Evolução › Perfil)', href: '#/objetivos/perfil' },
     // N13: Eventos especiais (Metamorfose), com a chave ligada ou com alguma edição guardada.
     ...(data.settings.specialEvents || data.metamorfoses.length > 0
       ? [{ id: 'eventos', label: 'Eventos', short: 'Eventos', icon: 'star' as IconName, hint: 'Metamorfose: o evento do ano e o histórico', href: '#/eventos' }]
