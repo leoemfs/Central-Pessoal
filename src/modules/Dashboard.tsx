@@ -8,15 +8,13 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { setHeadSlot, useDesktop, useWideScreen } from '../wide';
 import { arrange } from '../cardLayout';
 import { useStore } from '../store';
-import { cleanDays, habitsOfDay, habitStreak } from '../habits';
+import { habitsOfDay } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
-import { HabitCheck, qtyText, RiskPill } from './Habitos';
 import { RoutineHomeCard } from './Rotinas';
 import { openBills } from '../finance';
 import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
-import { Empty, Icon, Pill, Progress, type IconName } from '../ui';
+import { Empty, Icon, Progress, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
-import { WeekPractice } from './Praticas';
 import { SaveToday } from './financas/Caixinhas';
 import { MoodCard } from './Humor';
 import { HealthHomeCard } from './Saude';
@@ -34,6 +32,7 @@ import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
 import { ModesSheet } from '../AvisosWidgets';
 import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
+import { HabitsTodayWidget, PracticesWidget, StreakWidget } from './NucleoWidgets';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
@@ -263,56 +262,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
-    { id: 'nucleo', label: 'Núcleo de hoje', node: (
-      (routine.length > 0 || nucleo.quitting.length > 0) && (
-        <section className="card">
-          <div className="card-head">
-            <h2>Núcleo de hoje</h2>
-            <a className="link" href="#/nucleo">
-              Ver tudo
-            </a>
-          </div>
-          <ul className="list">
-            {routine.map((h) => (
-              <li key={h.id} className="row">
-                <HabitCheck h={h} day={today} label={`Marcar "${h.name}" hoje`} />
-                <div className="row-body">
-                  <span className="row-title">{h.name}</span>
-                  <span className="row-meta">
-                    {h.kind === 'ritual' ? 'Ritual' : 'Construindo'}
-                    {h.time ? ` · ${h.time}` : ''}
-                    {qtyText(h, today) ? ` · ${qtyText(h, today)}` : ''}
-                  </span>
-                </div>
-                <RiskPill h={h} today={today} />
-                {h.link && !h.checks.includes(today) ? (
-                  <a className="btn small" href={`#/nucleo/pratica/${encodeURIComponent(h.link)}`} aria-label={`Iniciar: ${h.name}`}>
-                    <Icon name="right" size={14} /> Iniciar
-                  </a>
-                ) : (
-                  <span className="pill">
-                    <Icon name="flame" size={13} /> {habitStreak(h, today)}
-                  </span>
-                )}
-              </li>
-            ))}
-            {nucleo.quitting.map((h) => (
-              <li key={h.id} className="row">
-                <span className="dot" style={{ background: h.color }} />
-                <div className="row-body">
-                  <span className="row-title">{h.name}</span>
-                  <span className="row-meta">Abandonando</span>
-                </div>
-                <Pill tone="green">{cleanDays(h, today)} dias sem</Pill>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    ) },
-    { id: 'pratica', label: 'Práticas da semana', node: (
-      <WeekPractice />
-    ) },
+    { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },
+    { id: 'pratica', label: 'Práticas da semana', node: <PracticesWidget size="G" />, sizes: { P: <PracticesWidget size="P" />, M: <PracticesWidget size="M" />, G: <PracticesWidget size="G" /> } },
+    { id: 'sequencia', label: 'Sequência', node: null, sizes: { P: <StreakWidget size="P" />, M: <StreakWidget size="M" />, G: <StreakWidget size="G" /> } },
   ];
 
   return {

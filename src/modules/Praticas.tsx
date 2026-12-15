@@ -970,34 +970,3 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
     </>
   );
 }
-
-/** Início: o que foi feito no Núcleo nesta semana. */
-export function WeekPractice() {
-  const { data } = useStore();
-  const w = weekPractice(data.sessions);
-  if (!w.total) return null;
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Autocuidado da semana</h2>
-        <a className="link" href="#/nucleo">
-          Núcleo
-        </a>
-      </div>
-      <div className="week-stats">
-        <div>
-          <strong className="tabular">{w.mindMinutes}</strong>
-          <span className="muted small">min de meditação e respiração</span>
-        </div>
-        <div>
-          <strong className="tabular">{w.workouts}</strong>
-          <span className="muted small">{w.workouts === 1 ? 'treino' : 'treinos'}</span>
-        </div>
-        <div>
-          <strong className="tabular">{w.moves}</strong>
-          <span className="muted small">alongamentos, yoga e caminhadas</span>
-        </div>
-      </div>
-    </section>
-  );
-}

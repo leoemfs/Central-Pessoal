@@ -8,7 +8,7 @@ test('lista só cartões sem trava e de módulos à vista', () => {
   const ids = t.map((c) => c.id);
   assert.ok(!ids.includes('rotina') && !ids.includes('backup'));
   assert.ok(!ids.includes('jornada'));
-  assert.ok(ids.includes('mes') && ids.includes('humor') && t.every((c) => c.on === (c.id !== 'saldos')));
+  assert.ok(ids.includes('mes') && ids.includes('humor') && t.every((c) => c.on === (c.id !== 'saldos' && c.id !== 'sequencia')));
   // E81: Saldos (novo) começa fora da grade; entra pelo "+ Adicionar widget".
   assert.equal(t.find((c) => c.id === 'saldos')?.on, false);
 });

@@ -45,8 +45,9 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
-  { id: 'nucleo', label: 'Núcleo de hoje', mod: 'nucleo' },
+  { id: 'nucleo', label: 'Hábitos de hoje', mod: 'nucleo' },
   { id: 'pratica', label: 'Práticas da semana', mod: 'nucleo' },
+  { id: 'sequencia', label: 'Sequência', mod: 'nucleo', off: true },
 ];
 
 export const HOME_WIDGETS = HOME_CARDS.filter((c) => !c.invite);
