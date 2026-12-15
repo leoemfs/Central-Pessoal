@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agoLabel, avatarOf, byLongestAway, inLabel, nextBirthday, normalizePeople, peopleOf, relationOptions, telHref, toggleSeen, upcomingBirthdays, validBirthday, whatsHref } from './pessoas.ts';
+import { agoLabel, avatarOf, byLongestAway, inLabel, nextBirthday, normalizePeople, peopleOf, relationOptions, telHref, toggleSeen, toggleTalked, lastContact, lastSeen, contactStatus, overdueContacts, contactNoticeTitle, visitEvents, syncVisitEvents, upcomingBirthdays, validBirthday, whatsHref } from './pessoas.ts';
 import { normalize } from './data.ts';
 import type { Person } from './types.ts';
 
-const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], createdAt: '', ...o });
+const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
 
 test('dados antigos ganham a lista de pessoas vazia', () => {
   assert.deepEqual(normalize({}).people, []);
@@ -81,7 +81,7 @@ test('links de contato', () => {
 // ---------- N17.2: Agenda e avisos ----------
 import { birthdayEvents, birthdayNotices, birthdayNoticeTitle, birthdayOn, removePerson, savePerson, syncBirthdayEvents } from './pessoas.ts';
 import { emptyData } from './data.ts';
-import { allNotices } from './notices.ts';
+import { allNotices, noticeDone } from './notices.ts';
 import { homeCardOn, modeOf, normalizeModes, setMode } from './widgets.ts';
 
 test('birthdayOn: 29/02 vira 28/02 fora do ano bissexto', () => {
@@ -135,4 +135,81 @@ test('Aniversários começa como "Os dois" (aviso e widget)', () => {
   assert.deepEqual(setMode({}, 'aniversarios', 'aviso'), { aniversarios: 'aviso' });
   assert.deepEqual(normalizeModes({ aniversarios: 'aviso', contas: 'aviso' }), { aniversarios: 'aviso' });
   assert.equal(homeCardOn({ aniversarios: 'aviso' }, 'aniversario'), false);
+});
+
+// ---------- N17.3 Visitas e contato ----------
+
+test('dados antigos: sem intervalo, sem "Falei" e sem visita; valores ruins voltam ao padrão', () => {
+  const [a, b] = normalizePeople([{ id: 'a' }, { id: 'b', every: 12, talked: ['2026-12-01', 'x'], visit: { date: '2026-12-20', time: '9h' } }]);
+  assert.equal(a.every, 0);
+  assert.deepEqual(a.talked, []);
+  assert.equal(a.visit, null);
+  assert.equal(b.every, 0);
+  assert.deepEqual(b.talked, ['2026-12-01']);
+  assert.deepEqual(b.visit, { date: '2026-12-20', time: '' });
+  assert.equal(normalizePeople([{ id: 'c', every: 30 }])[0].every, 30);
+});
+
+test('Falei hoje conta como contato; "viu" ganha no mesmo dia', () => {
+  let p = P({ seen: ['2026-12-01'] });
+  p = toggleTalked(p, '2026-12-10');
+  assert.equal(lastSeen(p), '2026-12-10');
+  assert.deepEqual(lastContact(p), { day: '2026-12-10', how: 'falou' });
+  p = toggleSeen(p, '2026-12-10');
+  assert.deepEqual(lastContact(p), { day: '2026-12-10', how: 'viu' });
+  assert.deepEqual(toggleTalked(p, '2026-12-10').talked, []);
+});
+
+test('prazo: sem intervalo não avisa; sem contato conta do dia em que entrou', () => {
+  assert.equal(contactStatus(P({ seen: ['2026-01-01'] }), '2026-12-15'), null);
+  const nova = P({ every: 30, createdAt: '2026-12-01T10:00:00.000Z' });
+  assert.equal(contactStatus(nova, '2026-12-15')!.late, -16);
+  const vo = P({ id: 'vo', name: 'Vó Maria', every: 30, seen: ['2026-11-05'] });
+  const c = contactStatus(vo, '2026-12-15')!;
+  assert.equal(c.due, '2026-12-05');
+  assert.equal(c.late, 10);
+  assert.equal(contactNoticeTitle(c), 'Vó Maria: faz 5 semanas sem contato');
+});
+
+test('atrasados: o mais atrasado primeiro; visita marcada segura o aviso', () => {
+  const a = P({ id: 'a', name: 'Ana', every: 7, talked: ['2026-12-01'] });
+  const b = P({ id: 'b', name: 'Beto', every: 30, seen: ['2026-10-01'] });
+  const c = P({ id: 'c', name: 'Caio', every: 7, seen: ['2026-12-14'] });
+  assert.deepEqual(overdueContacts([a, b, c], '2026-12-15').map((x) => x.person.id), ['b', 'a']);
+  const bVisit = { ...b, visit: { date: '2026-12-20', time: '' } };
+  assert.deepEqual(overdueContacts([a, bVisit, c], '2026-12-15').map((x) => x.person.id), ['a']);
+});
+
+test('sino: contato atrasado é aviso leve e "Falei hoje" tira', () => {
+  const vo = P({ id: 'vo', name: 'Vó Maria', relation: 'avó', every: 30, seen: ['2026-11-05'] });
+  const d = { ...emptyData(), people: [vo] };
+  const ns = allNotices(d, '2026-12-15', new Date(2026, 11, 15, 8)).filter((n) => n.kind === 'contato');
+  assert.equal(ns.length, 1);
+  assert.equal(ns[0].key, 'contato:vo:2026-12-05');
+  assert.equal(ns[0].group, 'hoje');
+  assert.equal(ns[0].done, 'Falei hoje');
+  assert.match(ns[0].meta, /Avó · combinado: todo mês · viu em 05\/11/);
+  const after = noticeDone(d, ns[0], '2026-12-15');
+  assert.deepEqual(after.people[0].talked, ['2026-12-15']);
+  assert.equal(allNotices(after, '2026-12-15', new Date(2026, 11, 15, 8)).filter((n) => n.kind === 'contato').length, 0);
+  // Módulo guardado: nada.
+  const hidden = { ...d, settings: { ...d.settings, hiddenModules: ['pessoas'] } };
+  assert.equal(allNotices(hidden, '2026-12-15', new Date(2026, 11, 15, 8)).filter((n) => n.kind === 'contato').length, 0);
+});
+
+test('visita marcada vira compromisso; a que passou fica, a trocada sai', () => {
+  const ana = P({ id: 'ana', name: 'Ana', relation: 'mãe', visit: { date: '2026-12-20', time: '15:00' } });
+  let d = syncVisitEvents({ ...emptyData(), people: [ana] }, '2026-12-15');
+  assert.deepEqual(d.events.map((e) => [e.id, e.date, e.time, e.origin]), [['pes-v-ana-2026-12-20', '2026-12-20', '15:00', 'visitas/abrir-ana']]);
+  assert.match(d.events[0].title, /Visita: Ana/);
+  assert.equal(syncVisitEvents(d, '2026-12-15'), d);
+  // Trocou o dia antes da visita: a antiga sai.
+  d = syncVisitEvents({ ...d, people: [{ ...ana, visit: { date: '2026-12-22', time: '' } }] }, '2026-12-15');
+  assert.deepEqual(d.events.map((e) => e.date), ['2026-12-22']);
+  // Depois da visita, ela fica na Agenda mesmo marcando a próxima.
+  d = syncVisitEvents({ ...d, people: [{ ...ana, visit: { date: '2027-01-10', time: '' } }] }, '2026-12-25');
+  assert.deepEqual(d.events.map((e) => e.date).sort(), ['2026-12-22', '2027-01-10']);
+  assert.equal(visitEvents({ ...d, settings: { ...d.settings, hiddenModules: ['pessoas'] } }, '2026-12-25').length, 0);
+  // Pessoa saiu da lista: as visitas dela saem.
+  assert.equal(syncVisitEvents({ ...d, people: [] }, '2026-12-25').events.length, 0);
 });
