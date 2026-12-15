@@ -131,3 +131,13 @@ export function placeSide(list: string[], id: string, before: string | null): st
   next.splice(at < 0 ? next.length : at, 0, id);
   return next;
 }
+
+/** E84: põe `id` no lugar de `target` (os do meio andam uma casa). */
+export function reorder(ids: string[], id: string, target: string): string[] {
+  const from = ids.indexOf(id);
+  const to = ids.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return ids;
+  const out = ids.filter((x) => x !== id);
+  out.splice(to, 0, id);
+  return out;
+}

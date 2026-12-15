@@ -36,9 +36,9 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
     }, 200);
   };
   const a = s.act;
-  const label = a.type === 'habit' ? 'Adicionar ao Núcleo' : a.type === 'events' ? 'Pôr na Agenda' : a.type === 'box' ? 'Criar caixinha' : a.type === 'goal' ? 'Criar meta' : 'Entendi';
+  const label = a.type === 'habit' ? 'Adicionar a Corpo e mente' : a.type === 'events' ? 'Pôr na Agenda' : a.type === 'box' ? 'Criar caixinha' : a.type === 'goal' ? 'Criar meta' : 'Entendi';
   const done: [string, string] | undefined =
-    a.type === 'habit' ? ['Adicionado ao Núcleo', a.habit.name]
+    a.type === 'habit' ? ['Adicionado a Corpo e mente', a.habit.name]
     : a.type === 'events' ? ['Adicionado à Agenda', `${a.events.length} ${a.events.length === 1 ? 'compromisso' : 'compromissos'}`]
     : a.type === 'box' ? ['Caixinha criada em Finanças', `${a.box.name} · plano de R$ ${a.box.planAmount} por semana`]
     : a.type === 'goal' ? ['Meta criada em Objetivos', a.goal.title]

@@ -48,7 +48,7 @@ import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
-import { SaudeDia, SaudeHistorico, SaudeHoje, SaudePage, SaudeRegistros } from './modules/Saude';
+import { SaudeDia, SaudeHistorico } from './modules/Saude';
 import { ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
 import { useCardEditor } from './Cards';
 import { barDrag, openMenu, PullToMais } from './BarPull';
@@ -83,7 +83,8 @@ export const SECTIONS: Section[] = [
   { path: 'agenda', label: 'Agenda', icon: 'calendar', view: Agenda, fab: 'agenda/novo' },
   { path: 'guardados', label: 'Guardados', icon: 'archive', view: Guardados },
   { path: 'ajuda', label: 'Como usar o app', icon: 'info', view: AjudaPage },
-  { path: 'nucleo', label: 'Núcleo pessoal', icon: 'sprout', view: Habitos, fab: 'nucleo/novo' },
+  // PE2 (15/12): Núcleo + Saúde = Corpo e mente (id interno `nucleo`); #/saude e #/saudehoje abrem as abas Saúde e Hoje.
+  { path: 'nucleo', label: 'Corpo e mente', icon: 'sprout', view: Habitos, fab: 'nucleo/menu' },
   { path: 'arquivo', label: 'Notas', icon: 'note', view: NotasPage, fab: 'arquivo/menu' },
   { path: 'ideias', label: 'Ideias', icon: 'bulb', view: IdeiasPage, fab: 'ideias/menu' },
   { path: 'notasarq', label: 'Arquivados', icon: 'archive', view: ArquivadosPage, fab: 'notasarq/menu' },
@@ -104,7 +105,7 @@ export const SECTIONS: Section[] = [
   { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage },
-  { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage },
+  { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage, fab: 'nucleo/menu' },
   { path: 'rotinas', label: 'Rotinas', icon: 'clock', view: RotinasPage, fab: 'rotinas/novo' },
   { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
   { path: 'proximos', label: 'Próximos', icon: 'list', view: ProximosPage },
@@ -118,16 +119,16 @@ export const SECTIONS: Section[] = [
   { path: 'objetivos', label: 'Objetivos', icon: 'flag', view: ObjetivosPage, fab: 'objetivos/menu' },
   { path: 'grandes', label: 'Grandes', icon: 'target', view: GrandesPage, fab: 'objetivos/menu' },
   { path: 'concluidos', label: 'Concluídos', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
-  // Saúde: o + cria (sono ou plano de dieta); água e refeições marcam com um toque nos cartões.
-  { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
+  { path: 'saude', label: 'Corpo e mente', icon: 'heartPulse', view: Habitos, fab: 'saude/menu' },
   // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
   { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },
   // N16: Tempo (uma tela só, sem barra de módulo; o + abre o do Início).
   { path: 'tempo', label: 'Tempo', icon: 'weather', view: TempoPage },
   { path: 'aniversarios', label: 'Aniversários', icon: 'cake', view: AniversariosPage, fab: 'pessoas/nova' },
   { path: 'visitas', label: 'Visitas', icon: 'check', view: VisitasPage, fab: 'pessoas/nova' },
-  { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
-  { path: 'saudereg', label: 'Registros', icon: 'bars', view: SaudeRegistros, fab: 'saudereg/menu' },
+  { path: 'saudehoje', label: 'Corpo e mente', icon: 'sun', view: Habitos, fab: 'saudehoje/menu' },
+  // PE2: Registros entrou no Progresso (parte Saúde).
+  { path: 'saudereg', label: 'Progresso', icon: 'bars', view: ProgressoPage, fab: 'nucleo/menu' },
   // Endereços antigos (M66): o Dia entrou no Hoje; o Histórico virou Registros.
   { path: 'saudedia', label: 'Hoje', icon: 'sun', view: SaudeDia },
   { path: 'saudehist', label: 'Registros', icon: 'clock', view: SaudeHistorico },

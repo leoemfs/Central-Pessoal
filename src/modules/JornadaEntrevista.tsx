@@ -54,7 +54,7 @@ export function Entrevista({ onDone, onCancel }: { onDone: () => void; onCancel:
     const plan = interviewPlan(data, p, today);
     update((d) => applyInterview(d, p, today));
     const made = plan.create.length + (plan.box ? 1 : 0);
-    notify('Jornada montada!', made ? `${plan.create.length} ${plan.create.length === 1 ? 'hábito novo' : 'hábitos novos'} no Núcleo${plan.box ? ' e 1 caixinha em Finanças' : ''}.` : 'Tudo o que você contou já estava no app.');
+    notify('Jornada montada!', made ? `${plan.create.length} ${plan.create.length === 1 ? 'hábito novo' : 'hábitos novos'} em Corpo e mente${plan.box ? ' e 1 caixinha em Finanças' : ''}.` : 'Tudo o que você contou já estava no app.');
     onDone();
   };
   const plan = st === 'resumo' ? interviewPlan(data, p, today) : null;
@@ -195,7 +195,7 @@ export function Entrevista({ onDone, onCancel }: { onDone: () => void; onCancel:
         <>
           <section className="card">
             <div className="card-head">
-              <h2>No Núcleo</h2>
+              <h2>Em Corpo e mente</h2>
               <span className="muted small">viram as suas missões</span>
             </div>
             {plan.create.length + plan.kept.length === 0 ? (

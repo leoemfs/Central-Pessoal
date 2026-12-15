@@ -18663,3 +18663,26 @@ body:not(.no-glass) .mj-wins {
   border-radius: 3px;
   padding: 0 2px;
 }
+
+/* E84 (15/12): segurar e arrastar no menu. Sem tremer, sem mudar tamanho ou cor: só a posição. */
+.drag-box {
+  position: relative;
+}
+.hold-drag {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mg-cell.hold-drag:active {
+  transform: none;
+}
+.drag-hole {
+  visibility: hidden;
+}
+.drag-float {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+}

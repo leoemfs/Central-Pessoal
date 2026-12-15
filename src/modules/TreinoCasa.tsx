@@ -37,7 +37,7 @@ export function HomeCard({ onOpen }: { onOpen: () => void }) {
       </button>
       {edit && (
         <Sheet title="Meta da semana" onClose={() => setEdit(false)}>
-          <p className="muted small">Em quantos dias da semana você quer treinar? Conta qualquer treino do Núcleo (em casa ou fichas A, B e C).</p>
+          <p className="muted small">Em quantos dias da semana você quer treinar? Conta qualquer treino de Corpo e mente (em casa ou fichas A, B e C).</p>
           <Chips
             label="Dias por semana"
             value={String(goal)}

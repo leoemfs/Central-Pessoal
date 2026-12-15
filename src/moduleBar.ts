@@ -72,12 +72,12 @@ export const MODULE_BARS: ModuleBar[] = [
   },
   {
     id: 'nucleo',
-    name: 'Núcleo',
-    // M54.1: Rotinas · Núcleo · Progresso (Progresso junta Progresso e Práticas; #/historico abre o Progresso).
-    sections: ['nucleo', 'progresso', 'rotinas'],
+    name: 'Corpo e mente',
+    // PE2 (15/12): Núcleo + Saúde. Rotinas · Corpo e mente · Progresso (Progresso junta Progresso, Práticas e os Registros da Saúde).
+    sections: ['nucleo', 'progresso', 'rotinas', 'saude', 'saudehoje', 'saudereg', 'saudedia', 'saudehist'],
     items: [
       { id: 'rotinas', label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
-      { id: 'nucleo', label: 'Núcleo', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
+      { id: 'nucleo', label: 'Corpo e mente', icon: 'sprout', to: 'nucleo', section: 'nucleo' },
       { id: 'progresso', label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
     ],
     extra: { id: 'mente', label: 'Mente', icon: 'spark', to: 'nucleo/mente' },
@@ -137,18 +137,6 @@ export const MODULE_BARS: ModuleBar[] = [
     ],
   },
   {
-    id: 'saude',
-    name: 'Saúde',
-    // M66: Hoje (Dia e Hoje juntos) · Saúde · Registros.
-    sections: ['saude', 'saudehoje', 'saudereg', 'saudedia', 'saudehist'],
-    items: [
-      { id: 'saudehoje', label: 'Hoje', icon: 'sun', to: 'saudehoje', section: 'saudehoje' },
-      { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
-      { id: 'saudereg', label: 'Registros', icon: 'bars', to: 'saudereg', section: 'saudereg' },
-    ],
-    extra: { id: 'consultas', label: 'Consultas', icon: 'stethoscope', to: 'saude/consultas' },
-  },
-  {
     // N17: Aniversários · Pessoas · Visitas.
     id: 'pessoas',
     name: 'Pessoas',
@@ -188,12 +176,11 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'financas', label: 'Finanças', icon: 'wallet', to: 'financas' },
   { id: 'diario', label: 'Diário', icon: 'journal', to: 'diario' },
   { id: 'agenda', label: 'Agenda', icon: 'calendar', to: 'agenda' },
-  { id: 'nucleo', label: 'Núcleo', icon: 'sprout', to: 'nucleo' },
+  { id: 'nucleo', label: 'Corpo e mente', icon: 'sprout', to: 'nucleo' },
   { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas' },
   { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos' },
   { id: 'carreira', label: 'Carreira', icon: 'briefcase', to: 'carreira' },
   { id: 'objetivos', label: 'Objetivos', icon: 'flag', to: 'objetivos' },
-  { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
   { id: 'tempo', label: 'Tempo', icon: 'weather', to: 'tempo' },
@@ -205,11 +192,17 @@ export const FAV_COUNT = 3;
 export const DEFAULT_FAVORITES: string[] = ['financas', 'diario', 'agenda'];
 
 const isFav = (id: unknown): id is string => typeof id === 'string' && FAVORITABLE.some((f) => f.id === id);
+/** PE2 (15/12): módulos que entraram em outro (o favorito antigo vira o novo sozinho). */
+export const MERGED: Record<string, string> = { saude: 'nucleo' };
+const merged = (id: unknown) => (typeof id === 'string' ? MERGED[id] ?? id : id);
 
 /** Sempre 3 favoritos válidos e diferentes; completa com os padrões se faltar (quem tinha 4 fica com os 3 primeiros). */
 export function normalizeFavorites(raw: unknown): string[] {
   const out: string[] = [];
-  for (const id of Array.isArray(raw) ? raw : []) if (isFav(id) && !out.includes(id)) out.push(id);
+  for (const raw1 of Array.isArray(raw) ? raw : []) {
+    const id = merged(raw1);
+    if (isFav(id) && !out.includes(id)) out.push(id);
+  }
   for (const id of DEFAULT_FAVORITES) if (out.length < FAV_COUNT && !out.includes(id)) out.push(id);
   for (const f of FAVORITABLE) if (out.length < FAV_COUNT && !out.includes(f.id)) out.push(f.id);
   return out.slice(0, FAV_COUNT);
@@ -254,8 +247,12 @@ export function barFor(section: string): ModuleBar | null {
 }
 
 /** Qual dos 3 itens do módulo está ativo (0, 1 ou 2); null = nenhum. Cada item corresponde a uma tela. */
+/** PE2: telas antigas que agora são abas de outra (a barra marca a tela nova). */
+const SAME_AS: Record<string, string> = { saude: 'nucleo', saudehoje: 'nucleo', saudedia: 'nucleo', saudereg: 'progresso', saudehist: 'progresso' };
+
 export function activeIndex(bar: ModuleBar, section: string): number | null {
-  const i = bar.items.findIndex((it) => it.section === section);
+  const sec = SAME_AS[section] ?? section;
+  const i = bar.items.findIndex((it) => it.section === sec);
   return i < 0 ? null : i;
 }
 
@@ -282,5 +279,5 @@ export const DEFAULT_SIDE_SHORTCUTS = ['financas', 'diario', 'agenda', 'listas',
 
 export function normalizeShortcuts(raw: unknown): string[] {
   if (!Array.isArray(raw)) return DEFAULT_SIDE_SHORTCUTS.filter(isFav);
-  return [...new Set(raw.filter(isFav))];
+  return [...new Set(raw.map(merged).filter(isFav))];
 }

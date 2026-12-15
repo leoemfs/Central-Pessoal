@@ -16,7 +16,7 @@ export const STUDY_ID = 'rot-estudos';
 /** Ligações de um bloco: '' livre · 'pratica:<link>' · 'habito:<id>' · 'estudos' · 'lista:<id>' · 'sono'. */
 export const LINK_KINDS: { value: string; label: string }[] = [
   { value: '', label: 'Livre' },
-  { value: 'pratica', label: 'Prática do Núcleo' },
+  { value: 'pratica', label: 'Prática de Corpo e mente' },
   { value: 'habito', label: 'Hábito' },
   { value: 'estudos', label: 'Estudos' },
   { value: 'lista', label: 'Lista' },

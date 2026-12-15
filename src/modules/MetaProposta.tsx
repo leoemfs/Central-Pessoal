@@ -149,7 +149,7 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
 
         <h3 className="set-block">Hábitos pequenos novos</h3>
         <p className="muted small">
-          {slots > 0 || p.newHabits.length ? `Cabe${slots === 1 ? '' : 'm'} ${slots} na sua carga (até 3). Moram no Núcleo.` : 'Sem espaço agora: pause algo para abrir lugar, ou comece só pela base.'}
+          {slots > 0 || p.newHabits.length ? `Cabe${slots === 1 ? '' : 'm'} ${slots} na sua carga (até 3). Moram em Corpo e mente.` : 'Sem espaço agora: pause algo para abrir lugar, ou comece só pela base.'}
         </p>
         <div className="chips wrap" role="group" aria-label="Hábitos pequenos novos">
           {opts.map((o) => (
@@ -216,8 +216,8 @@ export function ProposalSummary({ ed }: { ed: Metamorfose }) {
       <h2>Sua proposta</h2>
       <ul className="meta-facts">
         {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')} <a href="#/grandes">(Objetivos › Grandes)</a></span></li>}
-        {habits.length > 0 && <li><span><b>Hábitos novos</b> {habits.map((h) => h.name).join(' · ')} <a href="#/nucleo">(Núcleo)</a></span></li>}
-        {(p.quits ?? []).length > 0 && <li><span><b>Parar de</b> {p.quits.join(' · ')} <a href="#/nucleo">(Núcleo)</a></span></li>}
+        {habits.length > 0 && <li><span><b>Hábitos novos</b> {habits.map((h) => h.name).join(' · ')} <a href="#/nucleo/rituais">(Corpo e mente)</a></span></li>}
+        {(p.quits ?? []).length > 0 && <li><span><b>Parar de</b> {p.quits.join(' · ')} <a href="#/nucleo/rituais">(Corpo e mente)</a></span></li>}
         {(p.once ?? []).length > 0 && <li><span><b>Uma vez</b> {p.once.join(' · ')} <a href="#/tarefas">(Tarefas)</a></span></li>}
         {integ.length > 0 && <li><span><b>Integrados</b> {integ.join(' · ')}</span></li>}
         {paused > 0 && <li><span><b>Pausados</b> {paused} (dá para retomar no módulo de cada um)</span></li>}

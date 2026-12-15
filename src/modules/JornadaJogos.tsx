@@ -359,7 +359,7 @@ function Respira({ pet, onFinish, onClose }: { pet: string; onFinish: (ok: boole
         {phase === 'fim' && result && (
           <Result
             title="MUITO BEM"
-            lines="3 respirações 4-7-8. Ficou registrado como prática de Mente no Núcleo."
+            lines="3 respirações 4-7-8. Ficou registrado como prática de Mente em Corpo e mente."
             fichas={result.fichas}
             record={false}
             onClose={onClose}

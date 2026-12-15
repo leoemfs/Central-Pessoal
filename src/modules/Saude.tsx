@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
@@ -9,7 +9,7 @@ import { go } from '../router';
 import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, WeekNav, type IconName } from '../ui';
+import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Medicine } from '../types';
 import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
@@ -26,20 +26,20 @@ import {
 } from '../saude';
 
 /**
- * Saúde (N1.1): Água e Sono. Endereços:
- * #/saudehoje (Hoje: água, sono, remédios, dieta e consultas) · #/saude (casa: abas Dieta · Remédios · Consultas · Medidas) · #/saudereg (Registros: uma semana por vez, M66).
- * Endereços antigos: #/saudedia abre o Hoje; #/saudehist abre Registros.
- * #/<tela>/menu (botão +: sono ou plano de dieta) · #/<tela>/sono.
+ * Saúde (N1.1), dentro de Corpo e mente desde o PE2 (15/12). Endereços:
+ * #/saudehoje (aba Hoje) · #/saude (aba Saúde: Dieta · Remédios · Consultas · Medidas) · #/saudereg (Progresso, parte Saúde: uma semana por vez, M66).
+ * Endereços antigos: #/saudedia abre o Hoje; #/saudehist abre o Progresso na parte Saúde.
+ * #/<tela>/sono · cochilo · dieta · remedio · consulta (o + fica em Corpo e mente, Habitos.tsx).
  * Dieta (N1.2): plano em uso na aba Dieta; refeições do dia no Hoje (segui · em parte · fugi).
- * Água com hábito ligado: o número mora no hábito do Núcleo (o mesmo anel).
+ * Água com hábito ligado: o número mora no hábito (aba Hábitos) (o mesmo anel).
  */
 
 const FEEL_LABEL: Record<SleepFeel, string> = { bem: 'Acordei bem', medio: 'Mais ou menos', cansado: 'Cansado' };
 
 /** Ações do botão + (iguais nas três telas): registrar sono ou criar um plano de dieta. */
-function useSaudeActions(route: ViewProps['route'], base: string) {
+/** Ações e janelas da Saúde. PE2: quem chama é Corpo e mente (casa) e o Progresso; o + do módulo fica em Corpo e mente. */
+export function useSaudeActions(route: ViewProps['route'], base: string) {
   const [day, setDay] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
   const [plan, setPlan] = useState<DietPlan | null>(null);
   const [med, setMed] = useState<Medicine | null>(null);
   const startMed = () => setMed(newMed(uid(), todayISO(), new Date().toISOString()));
@@ -47,48 +47,15 @@ function useSaudeActions(route: ViewProps['route'], base: string) {
   const [appt, setAppt] = useState<Appointment | null>(null);
   const [routine, setRoutine] = useState<CheckupRoutine | null>(null);
   const [body, setBody] = useState<BodyEntry | null>(null);
-  const { data } = useStore();
   const startAppt = (kind: ApptKind = 'consulta', extra: Partial<Appointment> = {}) => setAppt(newAppt(uid(), kind, new Date().toISOString(), extra));
   const startRoutine = () => setRoutine({ id: uid(), label: '', kind: 'dentista', months: 6, last: null });
   const startBody = () => setBody({ id: uid(), date: todayISO(), values: {} });
   const [nap, setNap] = useState<string | null>(null);
-  useSubAction(route, base, { sono: () => setDay(todayISO()), cochilo: () => setNap(todayISO()), menu: () => setMenu(true), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
+  useSubAction(route, base, { sono: () => setDay(todayISO()), cochilo: () => setNap(todayISO()), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
   const sheet = (
     <>
       {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
       {nap && <NapSheet day={nap} onClose={() => setNap(null)} />}
-      {menu && (
-        <Sheet title="Criar na Saúde" onClose={() => setMenu(false)}>
-          <div className="list">
-            <button type="button" className="row" onClick={() => { setMenu(false); setDay(todayISO()); }}>
-              <span className="tile-icon small"><Icon name="moon" size={18} /></span>
-              <span className="row-body"><span className="row-title">Registrar sono</span><span className="row-meta">Hora de dormir, de acordar e como acordou</span></span>
-            </button>
-            <button type="button" className="row" onClick={() => { setMenu(false); setNap(todayISO()); }}>
-              <span className="tile-icon small"><Icon name="sun" size={18} /></span>
-              <span className="row-body"><span className="row-title">Cochilo</span><span className="row-meta">Com horário; fica separado da noite</span></span>
-            </button>
-            <button type="button" className="row" onClick={() => { setMenu(false); setPickSource(true); }}>
-              <span className="tile-icon small"><Icon name="list" size={18} /></span>
-              <span className="row-body"><span className="row-title">Plano de dieta</span><span className="row-meta">Da nutricionista ou montado por você</span></span>
-            </button>
-            <button type="button" className="row" onClick={() => { setMenu(false); startMed(); }}>
-              <span className="tile-icon small"><Icon name="pill" size={18} /></span>
-              <span className="row-body"><span className="row-title">Remédio</span><span className="row-meta">Nome, dose, horários e por quanto tempo</span></span>
-            </button>
-            <button type="button" className="row" onClick={() => { setMenu(false); startAppt(); }}>
-              <span className="tile-icon small"><Icon name="stethoscope" size={18} /></span>
-              <span className="row-body"><span className="row-title">Consulta ou exame</span><span className="row-meta">Médico, dentista, exame ou check-up; entra na Agenda</span></span>
-            </button>
-            {data.health.body.show && (
-              <button type="button" className="row" onClick={() => { setMenu(false); startBody(); }}>
-                <span className="tile-icon small"><Icon name="scale" size={18} /></span>
-                <span className="row-body"><span className="row-title">Medição</span><span className="row-meta">Peso e medidas</span></span>
-              </button>
-            )}
-          </div>
-        </Sheet>
-      )}
       {pickSource && <SourceSheet onClose={() => setPickSource(false)} onPick={(src) => { setPickSource(false); setPlan(newPlan(uid, src, new Date().toISOString())); }} />}
       {plan && <PlanEditor initial={plan} onClose={() => setPlan(null)} />}
       {med && <MedSheet initial={med} onClose={() => setMed(null)} />}
@@ -97,7 +64,7 @@ function useSaudeActions(route: ViewProps['route'], base: string) {
       {body && <BodySheet initial={body} onClose={() => setBody(null)} />}
     </>
   );
-  return { open: (d: string) => setDay(d), editPlan: (p: DietPlan) => setPlan(p), newPlan: () => setPickSource(true), editMed: (m: Medicine) => setMed(m), newMed: startMed, editAppt: (a: Appointment) => setAppt(a), newAppt: startAppt, editRoutine: (r: CheckupRoutine) => setRoutine(r), newRoutine: startRoutine, editBody: (e: BodyEntry) => setBody(e), newBody: startBody, sheet };
+  return { nap: () => setNap(todayISO()), open: (d: string) => setDay(d), editPlan: (p: DietPlan) => setPlan(p), newPlan: () => setPickSource(true), editMed: (m: Medicine) => setMed(m), newMed: startMed, editAppt: (a: Appointment) => setAppt(a), newAppt: startAppt, editRoutine: (r: CheckupRoutine) => setRoutine(r), newRoutine: startRoutine, editBody: (e: BodyEntry) => setBody(e), newBody: startBody, sheet };
 }
 
 /** Pergunta, uma vez só, se quer ligar o hábito de água que já existe. */
@@ -349,13 +316,16 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
   );
 }
 
-/** M66: Hoje (Dia e Hoje juntos): água com a meta, sono, remédios, dieta e próximas consultas. */
-export function SaudeHoje({ route }: ViewProps) {
+export type SaudeActs = ReturnType<typeof useSaudeActions>;
+
+/** M66 + PE2: aba Hoje de Corpo e mente: rotina de agora, água com a meta, sono, remédios, dieta e próximas consultas. */
+export function SaudeHoje({ tabs, top, acts }: { tabs: ReactNode; top?: ReactNode; acts: SaudeActs }) {
   const today = todayISO();
-  const { open, sheet, newPlan: createPlan, newMed: createMed, editAppt } = useSaudeActions(route, 'saudehoje');
+  const { open, newPlan: createPlan, newMed: createMed, editAppt } = acts;
   return (
     <>
-      <PageHeader title="Hoje" subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })} />
+      <PageHeader title="Corpo e mente" tabs={tabs} />
+      {top}
       <LinkAsk />
       <WaterCard day={today} />
       <SleepCard onOpen={open} />
@@ -364,12 +334,11 @@ export function SaudeHoje({ route }: ViewProps) {
       <NextAppts onOpen={editAppt} />
       <WaterGoal />
       <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
-      {sheet}
     </>
   );
 }
 
-/** Endereço antigo do Dia (#/saudedia): abre o Hoje. */
+/** Endereço antigo do Dia (#/saudedia): abre o Hoje de Corpo e mente. */
 export function SaudeDia({ route }: ViewProps) {
   useEffect(() => goReplace(route.sub ? `saudehoje/${route.sub}` : 'saudehoje'), [route.sub]);
   return null;
@@ -377,17 +346,16 @@ export function SaudeDia({ route }: ViewProps) {
 
 type Tab = 'dieta' | 'remedios' | 'consultas' | 'medidas';
 
-/** Casa do módulo: abas Dia (água e sono) · Dieta · Remédios · Consultas · Medidas. */
-export function SaudePage({ route }: ViewProps) {
-  const [tab, setTab] = useState<Tab>('dieta');
-  const acts = useSaudeActions(route, 'saude');
-  const { sheet, editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
+/** PE2: aba Saúde de Corpo e mente, com as partes Dieta · Remédios · Consultas · Medidas (antes, a casa da Saúde). */
+export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; tabs: ReactNode; acts: SaudeActs }) {
+  const [tab, setTab] = useState<Tab>(route.sub === 'consultas' || route.sub.startsWith('abrir-') ? 'consultas' : 'dieta');
+  const { editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
   const { data } = useStore();
   // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete).
   useEffect(() => {
     if (route.sub === 'consultas') {
       setTab('consultas');
-      cleanAddress('saude');
+      cleanAddress(route.path);
       return;
     }
     const m = /^abrir-([cr])-(.+)$/.exec(route.sub);
@@ -400,14 +368,19 @@ export function SaudePage({ route }: ViewProps) {
       const r = data.health.routines.find((x) => x.id === m[2]);
       if (r) acts.editRoutine(r);
     }
-    cleanAddress('saude');
+    cleanAddress(route.path);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.n, route.sub]);
   return (
     <>
       <PageHeader
-        title="Saúde"
-        tabs={<Segmented<Tab> label="Parte da Saúde" value={tab} onChange={setTab} swipe options={[{ value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />}
+        title="Corpo e mente"
+        tabs={
+          <>
+            {tabs}
+            <Chips<Tab> label="Parte da Saúde" value={tab} onChange={setTab} options={[{ value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />
+          </>
+        }
       />
       <LinkAsk />
       {tab === 'dieta' ? (
@@ -419,7 +392,6 @@ export function SaudePage({ route }: ViewProps) {
       ) : (
         <BodyTab onEdit={acts.editBody} onCreate={acts.newBody} />
       )}
-      {sheet}
     </>
   );
 }
@@ -439,11 +411,11 @@ function WaterGoal() {
       {h ? (
         <>
           <p className="small">
-            Ligada ao hábito <strong>{h.name}</strong> ({fmtQty(h.goal!)} {h.unit} por dia). Cada toque soma <strong>{fmtQty(step)} {unit}</strong>. Meta e toque mudam no hábito, no Núcleo (campo "Cada toque soma").
+            Ligada ao hábito <strong>{h.name}</strong> ({fmtQty(h.goal!)} {h.unit} por dia). Cada toque soma <strong>{fmtQty(step)} {unit}</strong>. Meta e toque mudam no hábito, na aba Hábitos (campo "Cada toque soma").
           </p>
           {h.step !== step && <p className="muted small">O hábito está somando {fmtQty(h.step)} {h.unit} por toque; aqui cada toque soma {fmtQty(step)}. Para marcar tudo de uma vez, toque na meta.</p>}
           <div className="btn-row">
-            <a className="btn soft" href="#/nucleo">Abrir o hábito</a>
+            <a className="btn soft" href="#/nucleo/rituais">Abrir o hábito</a>
             <button type="button" className="btn soft" onClick={() => { update(unlinkWaterHabit()); notify('Hábito desligado', 'A Saúde ficou com uma cópia do histórico.'); }}>Desligar</button>
           </div>
         </>
@@ -485,13 +457,13 @@ function StatRow({ icon, title, value, note, low }: { icon: IconName; title: str
   );
 }
 
-/** M66: Registros: uma semana por vez (setas, deslizar e "Escolher semana"), análise no topo e o dia a dia embaixo. */
-export function SaudeRegistros({ route }: ViewProps) {
+/** M66 + PE2: parte Saúde do Progresso (antes, Registros): uma semana por vez (setas, deslizar e "Escolher semana"), análise no topo e o dia a dia embaixo. */
+export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tabs: ReactNode }) {
   const { data } = useStore();
   const today = todayISO();
   const [monday, setMonday] = useState(() => weekStart(today));
   const [day, setDay] = useState<string | null>(null);
-  const { sheet } = useSaudeActions(route, 'saudereg');
+  const { sheet } = useSaudeActions(route, route.path);
   const w = healthWeek(data, monday, today);
   const prev = healthWeek(data, addDaysISO(monday, -7), today);
   const rows = weekDays(data, monday, today);
@@ -503,7 +475,7 @@ export function SaudeRegistros({ route }: ViewProps) {
   const any = rows.some((r) => r.sleep !== null || r.water > 0 || r.nap > 0 || r.meds.taken || r.diet.segui);
   return (
     <>
-      <PageHeader title="Registros" actions={<WeekNav monday={monday} onChange={setMonday} />} />
+      <PageHeader title="Progresso" tabs={tabs} actions={<WeekNav monday={monday} onChange={setMonday} />} />
       {rows.length === 0 ? (
         <section className="card"><Empty>Esta semana ainda não começou.</Empty></section>
       ) : (
@@ -615,7 +587,7 @@ function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
   );
 }
 
-/** Endereço antigo do Histórico (#/saudehist): abre Registros. */
+/** Endereço antigo do Histórico (#/saudehist): abre o Progresso, na parte Saúde. */
 export function SaudeHistorico() {
   useEffect(() => goReplace('saudereg'), []);
   return null;

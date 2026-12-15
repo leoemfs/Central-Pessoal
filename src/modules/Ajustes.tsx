@@ -353,7 +353,7 @@ export function Ajustes({ route }: ViewProps) {
 
         {!data.settings.hiddenModules.includes('nucleo') && (
           <>
-            <h3 className="set-block">Práticas do Núcleo</h3>
+            <h3 className="set-block">Práticas de Corpo e mente</h3>
             <div className="set-group">
               <Line id="som" label="Som das práticas" value={soundLabel(data.settings.practiceSound)} {...lineProps}>
                 <Segmented<PracticeSound> label="Som das práticas" value={data.settings.practiceSound} onChange={(practiceSound) => setSetting({ practiceSound })} options={SOUND_OPTIONS} />

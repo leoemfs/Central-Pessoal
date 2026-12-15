@@ -151,8 +151,8 @@ export function fichaTecnica(d: AppData, today: string): Ficha {
     sleepAvg !== null ? { label: 'Sono médio', value: `${fmtDuration(sleepAvg)} (${plural(nights.length, 'noite', 'noites')}, sem cochilos)`, from: 'Saúde › Sono' } : null,
     waterDays.length ? { label: 'Água média', value: `${n(Math.round(avg(waterDays.map(([, v]) => v))))} ml por dia`, from: 'Saúde › Água' } : null,
     waterDays.length ? { label: 'Dias na meta de água', value: `${n(waterMetDays)} de ${n(waterDays.length)}`, from: 'Saúde › Água' } : null,
-    treinos ? { label: 'Treinos', value: n(treinos), from: 'Núcleo › Treino' } : null,
-    practices ? { label: 'Práticas', value: `${n(practices)} (meditação, respiração, alongamento, caminhada)`, from: 'Núcleo › Práticas' } : null,
+    treinos ? { label: 'Treinos', value: n(treinos), from: 'Corpo e mente › Treino' } : null,
+    practices ? { label: 'Práticas', value: `${n(practices)} (meditação, respiração, alongamento, caminhada)`, from: 'Corpo e mente › Práticas' } : null,
   ]);
 
   // ---------- Rotina ----------
@@ -167,8 +167,8 @@ export function fichaTecnica(d: AppData, today: string): Ficha {
   const pastEvents = d.events.filter((e) => e.date <= today).length;
   add('rotina', 'Rotina', [
     tasksDone ? { label: 'Tarefas concluídas', value: n(tasksDone), from: 'Tarefas' } : null,
-    checks ? { label: 'Hábitos feitos', value: plural(checks, 'vez', 'vezes'), from: 'Núcleo › Hábitos' } : null,
-    best ? { label: 'Sequência mais longa', value: `${plural(best.days, 'dia', 'dias')} · ${best.h.name}`, from: 'Núcleo › Hábitos' } : null,
+    checks ? { label: 'Hábitos feitos', value: plural(checks, 'vez', 'vezes'), from: 'Corpo e mente › Hábitos' } : null,
+    best ? { label: 'Sequência mais longa', value: `${plural(best.days, 'dia', 'dias')} · ${best.h.name}`, from: 'Corpo e mente › Hábitos' } : null,
     pastEvents ? { label: 'Compromissos', value: n(pastEvents), from: 'Agenda' } : null,
   ]);
 

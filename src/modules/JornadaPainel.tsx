@@ -62,7 +62,7 @@ export function HowToEarn() {
   const R = REWARDS;
   const groups: { title: string; rows: [string, string, string][] }[] = [
     {
-      title: 'Núcleo pessoal',
+      title: 'Corpo e mente',
       rows: [
         ['Ritual cumprido', `+${R.ritual.xp}`, `+${R.ritual.gold} ouro`],
         ['Hábito em construção feito', `+${R.construir.xp}`, `+${R.construir.gold} ouro`],

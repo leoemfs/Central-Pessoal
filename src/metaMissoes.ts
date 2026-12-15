@@ -76,8 +76,8 @@ export function metaMissionsOf(d: Data, ed: Metamorfose, month: string, today: s
   }).length;
 
   return [
-    { id: 'construcao', kind: 'Construção', title: `Marcar um hábito da Metamorfose em ${GOALS.construcao} dias`, meta: 'Núcleo · os hábitos que você assinou', done: Math.min(checked.size, GOALS.construcao), goal: GOALS.construcao, to: 'nucleo' },
-    { id: 'organizacao', kind: 'Organização', title: 'Resolver uma pendência ou deixar ir um compromisso', meta: 'Fazer menos também conta: arquivar ou pausar um hábito conclui', done: solved || letGo ? 1 : 0, goal: 1, less: true, to: 'nucleo' },
+    { id: 'construcao', kind: 'Construção', title: `Marcar um hábito da Metamorfose em ${GOALS.construcao} dias`, meta: 'Corpo e mente · os hábitos que você assinou', done: Math.min(checked.size, GOALS.construcao), goal: GOALS.construcao, to: 'nucleo/rituais' },
+    { id: 'organizacao', kind: 'Organização', title: 'Resolver uma pendência ou deixar ir um compromisso', meta: 'Fazer menos também conta: arquivar ou pausar um hábito conclui', done: solved || letGo ? 1 : 0, goal: 1, less: true, to: 'nucleo/rituais' },
     { id: 'reflexao', kind: 'Reflexão', title: `Escrever no Diário em ${GOALS.reflexao} dias`, meta: 'Diário · o que mudou, o que está pesando', done: Math.min(wrote.size, GOALS.reflexao), goal: GOALS.reflexao, to: 'diario/nova' },
     { id: 'evolucao', kind: 'Evolução', title: 'Concluir um objetivo grande', meta: 'Objetivos · um passo grande, sem pressa', done: evolved ? 1 : 0, goal: 1, to: 'grandes' },
     { id: 'manutencao', kind: 'Manutenção', title: `Cuidar da base em ${GOALS.manutencao} dias`, meta: 'Saúde · sono anotado ou meta de água batida', done: Math.min(base, GOALS.manutencao), goal: GOALS.manutencao, to: 'saude' },

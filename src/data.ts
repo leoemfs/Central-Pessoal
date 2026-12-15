@@ -74,7 +74,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -162,6 +162,12 @@ export function discardedCount(d: AppData): number {
 }
 
 /** Aceita dados da versão 1 (protótipo) ou 2, de armazenamento ou de backup. */
+/** PE2: Saúde entrou em Corpo e mente (`nucleo`). Na migração, se a Saúde estava à vista, Corpo e mente fica à vista. */
+export function mergeHidden(hidden: string[], migrating: boolean): string[] {
+  const out = hidden.filter((id) => id !== 'saude');
+  return migrating && out.includes('nucleo') && !hidden.includes('saude') ? out.filter((id) => id !== 'nucleo') : out;
+}
+
 export function normalize(raw: unknown): AppData {
   const r = isRec(raw) ? raw : {};
   const base = emptyData();
@@ -220,6 +226,8 @@ export function normalize(raw: unknown): AppData {
       frostedGlass: settings.frostedGlass === true,
       practiceSound: settings.practiceSound === 'sino' || settings.practiceSound === 'silencio' ? settings.practiceSound : 'voz',
       menuTipSeen: settings.menuTipSeen === true,
+      // PE2: quem já usava (dados sem o campo) vê o aviso único de Corpo e mente.
+      enxuto2: settings.enxuto2 === 'ok' || (settings.enxuto2 !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
       guidesSeen: Array.isArray(settings.guidesSeen) ? settings.guidesSeen.filter((x: unknown): x is string => typeof x === 'string') : [],
       guidesOff: Array.isArray(settings.guidesOff) ? settings.guidesOff.filter((x: unknown): x is string => typeof x === 'string') : [],
       iconSize: settings.iconSize === 'p' || settings.iconSize === 'g' ? settings.iconSize : 'm',
@@ -232,7 +240,7 @@ export function normalize(raw: unknown): AppData {
       journeyChoice: settings.journeyChoice === 'quero' || settings.journeyChoice === 'depois' ? settings.journeyChoice : null,
       journeyCard: true,
       specialEvents: settings.specialEvents !== false,
-      hiddenModules: strings(settings.hiddenModules).filter((id, i, a) => MODULES.some((m) => m.id === id) && a.indexOf(id) === i).slice(0, MODULES.length - 3),
+      hiddenModules: mergeHidden(strings(settings.hiddenModules), settings.enxuto2 === undefined).filter((id, i, a) => MODULES.some((m) => m.id === id) && a.indexOf(id) === i).slice(0, MODULES.length - 3),
       // Quem já tinha dados recebe o convite no Início; instalação nova abre a montagem sozinha.
       setup: settings.setup === 'novo' || settings.setup === 'convite' || settings.setup === 'feito' ? settings.setup : Object.keys(r).length > 0 ? 'convite' : 'novo',
       tutorialSeen: settings.tutorialSeen === true,

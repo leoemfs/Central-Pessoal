@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrange, hideCard, moveCard, normalizeLayouts, showCard, type CardInfo } from './cardLayout.ts';
+import { arrange, hideCard, moveCard, normalizeLayouts, reorder, showCard, type CardInfo } from './cardLayout.ts';
 import { DEFAULT_SIDE_CARDS, moveSide, normalizeSideCards, sideCandidates } from './cardLayout.ts';
 import { placeCard, placeSide } from './cardLayout.ts';
 import { normalize } from './data.ts';
@@ -84,4 +84,10 @@ test('E74: menu e coluna abertos por padrão; escolha guardada', () => {
   assert.equal(d.settings.sideCollapsed, false);
   const s = normalize({ settings: { menuCollapsed: true, sideCollapsed: true } }).settings;
   assert.equal(s.menuCollapsed && s.sideCollapsed, true);
+});
+
+test('E84: arrastar põe o item no lugar do outro, e os do meio andam uma casa', () => {
+  assert.deepEqual(reorder(['a', 'b', 'c', 'd'], 'a', 'c'), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(reorder(['a', 'b', 'c', 'd'], 'd', 'b'), ['a', 'd', 'b', 'c']);
+  assert.deepEqual(reorder(['a', 'b'], 'a', 'x'), ['a', 'b']);
 });
