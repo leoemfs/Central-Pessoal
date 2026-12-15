@@ -12,13 +12,12 @@ import { habitsOfDay } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { RoutineHomeCard } from './Rotinas';
 import { openBills } from '../finance';
-import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
-import { Empty, Icon, Progress, type IconName } from '../ui';
+import { addDays, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
+import { Icon, Progress, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
-import { MoodCard } from './Humor';
+import { JournalWidget, MoodWidget, QuickNoteWidget } from './DiarioWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
-import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
@@ -52,7 +51,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'objetivos', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -135,9 +134,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   // E69 parte 2: backup e sincronização viraram só aviso (no sino).
 
   const cards: CardDef[] = [
-    { id: 'humor', label: 'Humor do dia', node: (
-      <MoodCard />
-    ) },
+    // E81 Diário: Humor do dia, Meu diário e Anotar (novo, começa fora da grade) com desenho próprio em P, M e G.
+    { id: 'humor', label: 'Humor do dia', node: <MoodWidget size="G" />, sizes: { P: <MoodWidget size="P" />, M: <MoodWidget size="M" />, G: <MoodWidget size="G" /> } },
     // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
     { id: 'rotina', label: 'Rotina de agora', lock: 'top', node: (
       <RoutineHomeCard />
@@ -232,28 +230,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'contas', label: 'Contas a vencer', node: null, sizes: { P: <BillsWidget size="P" />, M: <BillsWidget size="M" />, G: <BillsWidget size="G" /> } },
     { id: 'saldos', label: 'Saldos', node: null, sizes: { P: <BalancesWidget size="P" />, M: <BalancesWidget size="M" />, G: <BalancesWidget size="G" /> } },
     { id: 'confirmar', label: 'Confirmações', node: null, sizes: { P: <ConfirmWidget size="P" />, M: <ConfirmWidget size="M" />, G: <ConfirmWidget size="G" /> } },
-    { id: 'diario', label: 'Meu diário', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>Meu diário</h2>
-          <SeeAll href="#/diario" />
-        </div>
-        {journal.length === 0 ? (
-          <Empty>Nenhum registro ainda.</Empty>
-        ) : (
-          journal.map((e) => (
-            <a key={e.id} className="dash-entry" href="#/diario">
-              <span className="row-title">{entryTitle(e)}</span>
-              <span className="row-meta">{formatDateTime(e.createdAt)}</span>
-              {entrySummary(e) && <p className="muted small" style={{ marginTop: 4 }}>{entrySummary(e)}</p>}
-            </a>
-          ))
-        )}
-        <a className="btn soft block" href="#/diario/nova" style={{ marginTop: 12 }}>
-          <Icon name="plusCircle" size={18} /> <span className="green">Nova atualização</span>
-        </a>
-      </section>
-    ) },
+    { id: 'diario', label: 'Meu diário', node: <JournalWidget size="G" />, sizes: { P: <JournalWidget size="P" />, M: <JournalWidget size="M" />, G: <JournalWidget size="G" /> } },
+    { id: 'anotar', label: 'Anotar', node: null, sizes: { P: <QuickNoteWidget size="P" />, M: <QuickNoteWidget size="M" />, G: <QuickNoteWidget size="G" /> } },
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },
