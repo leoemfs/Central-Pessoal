@@ -18,7 +18,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       // E2: a tela Mais saiu. Guardados aparece aqui (computador) só quando há módulo desligado; no celular fica nos atalhos da gaveta.
       { label: 'Guardados', icon: 'archive', to: 'guardados', section: 'guardados' },
       { label: 'Você', icon: 'user', to: 'objetivos/perfil' },
-      { label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },
+      { label: 'Tempo', icon: 'weather', to: 'tempo', section: 'tempo' },
       { label: 'Calendário', icon: 'calendar', to: 'agenda', section: 'agenda' },
       { label: 'Tarefas', icon: 'tasks', to: 'tarefas', section: 'tarefas' },
       { label: 'Próximos', icon: 'list', to: 'proximos', section: 'proximos' },
@@ -55,7 +55,6 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Saúde', icon: 'heartPulse', to: 'nucleo/saude' },
       { label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
       { label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
-      { label: 'Tempo', icon: 'weather', to: 'tempo', section: 'tempo' },
     ],
   },
   {
@@ -90,6 +89,8 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Evolução', icon: 'trendUp', to: 'objetivos', section: 'objetivos' },
       { label: 'Revisão semanal', icon: 'calendarCheck', to: 'objetivos/revisoes' },
+      { label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },
+      { label: 'Desafios', icon: 'flag', to: 'desafios', section: 'desafios' },
       { label: 'Jornada', icon: 'sword', to: 'jornada', section: 'jornada' },
     ],
   },

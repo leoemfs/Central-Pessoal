@@ -20,8 +20,8 @@ import { Diario } from './modules/Diario';
 import { Agenda } from './modules/Agenda';
 import { Guardados, keptCount } from './modules/Mais';
 import { Eventos } from './modules/Metamorfose';
-import { MetaCompromisso, MetaHistorico } from './modules/MetaCompromisso';
-import { eventBarOn } from './metamorfose';
+import { MetaCompromisso } from './modules/MetaCompromisso';
+import { MetaDesafiosPage } from './modules/MetaDesafios';
 import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
@@ -92,10 +92,11 @@ export const SECTIONS: Section[] = [
   { path: 'revisao', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
   { path: 'voce', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
-  // N13: eventos especiais (Metamorfose); atalho na gaveta, fora da lista de módulos.
+  // PE2: Eventos virou módulo (abas Em andamento · Anteriores; barra Desafios · Eventos · Compromisso).
   { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos },
-  // N13 2b: barra da casa do evento (Histórico · Metamorfose · Compromisso), com a edição ativa.
-  { path: 'metahist', label: 'Histórico', icon: 'archive', view: MetaHistorico },
+  { path: 'desafios', label: 'Desafios', icon: 'flag', view: MetaDesafiosPage, fab: 'desafios/novo' },
+  // Endereço antigo: o Histórico virou a aba Anteriores.
+  { path: 'metahist', label: 'Eventos', icon: 'star', view: Eventos },
   { path: 'compromisso', label: 'Compromisso', icon: 'notePen', view: MetaCompromisso },
   // M63: atalhos do Você na barra (Seu personagem · Você · Sua história).
   { path: 'personagem', label: 'Seu personagem', icon: 'sword', view: VocePersonagem },
@@ -123,7 +124,7 @@ export const SECTIONS: Section[] = [
   { path: 'saude', label: 'Corpo e mente', icon: 'heartPulse', view: Habitos, fab: 'saude/menu' },
   // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
   { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },
-  // N16: Tempo (uma tela só, sem barra de módulo; o + abre o do Início).
+  // N16: Tempo (uma tela só, sem barra de módulo; o + abre o do Início). PE2: atalho da gaveta, fora da lista de módulos.
   { path: 'tempo', label: 'Tempo', icon: 'weather', view: TempoPage },
   { path: 'aniversarios', label: 'Aniversários', icon: 'cake', view: AniversariosPage, fab: 'pessoas/nova' },
   { path: 'visitas', label: 'Visitas', icon: 'check', view: VisitasPage, fab: 'pessoas/nova' },
@@ -382,6 +383,7 @@ export function App() {
     if (route.path === 'historico') return goReplace('progresso'); // M54.1: Práticas agora mora no Progresso
     if (route.path === 'orcamento') return goReplace('controle'); // M59: Orçamento e Relatórios viraram o Controle
     if (route.path === 'relatorios') return goReplace('controle/relatorios');
+    if (route.path === 'metahist') return goReplace('eventos/anteriores'); // PE2: o Histórico virou a aba Anteriores
     if (route.path === 'financas' && route.sub === 'cartoes') return goReplace('contas/cartoes'); // M59: os cartões moram em Contas
     if (route.path !== 'mais') return;
     goReplace('inicio');
@@ -395,9 +397,7 @@ export function App() {
   // Na Jornada (imersão à parte), a faixa e a barra do jogo sempre encolhem ao rolar, sem depender
   // da opção "esconder ao rolar" do sistema (que vale só fora dela).
   const barHidden = (gameBar || data.settings.hideOnScroll) && scrollHidden;
-  // N13 2b: a barra da Metamorfose só aparece com a edição ativa (compromisso assinado).
-  const anyBar = barFor(section.path);
-  const bar = anyBar?.id === 'eventos' && !eventBarOn(data) ? null : anyBar;
+  const bar = barFor(section.path);
   const barIndex = bar ? activeIndex(bar, section.path) : null;
   useScrollingClass();
   // E26: nome embaixo dos ícones da barra (opcional).

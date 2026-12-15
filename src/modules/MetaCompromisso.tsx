@@ -1,7 +1,7 @@
 /**
  * N13 (pacote 2b): compromisso da Metamorfose.
- * Assinar (tela cheia, texto-modelo editável, nome e data) deixa a edição "ativa"; a casa do evento ganha a barra
- * Histórico · Metamorfose · Compromisso. Pode ser revisto; não vira cobrança. Regras em `src/metamorfose.ts`.
+ * Assinar (tela cheia, texto-modelo editável, nome e data) deixa a edição "ativa". PE2: Compromisso é o 3º espaço
+ * da barra de Eventos (Desafios · Eventos · Compromisso). Pode ser revisto; não vira cobrança. Regras em `src/metamorfose.ts`.
  */
 import { useState } from 'react';
 import { useStore } from '../store';
@@ -130,15 +130,5 @@ export function MetaHistoryList({ skip, onOpen }: { skip?: string; onOpen?: (ed:
       </ul>
       {view && <MetaClosingScreen ed={view} onClose={() => setView(null)} />}
     </section>
-  );
-}
-
-/** Barra da casa do evento: Histórico. */
-export function MetaHistorico() {
-  return (
-    <>
-      <PageHeader title="Histórico" />
-      <MetaHistoryList />
-    </>
   );
 }

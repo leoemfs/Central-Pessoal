@@ -74,7 +74,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -164,8 +164,10 @@ export function discardedCount(d: AppData): number {
 /** Aceita dados da versão 1 (protótipo) ou 2, de armazenamento ou de backup. */
 /** PE2: Saúde entrou em Corpo e mente (`nucleo`). Na migração, se a Saúde estava à vista, Corpo e mente fica à vista. */
 /** PE2 Evolução: Você entrou em Evolução (`objetivos`). Na migração, se o Você estava à vista, Evolução fica à vista. */
-export function mergeHidden(hidden: string[], migrating: boolean, migratingEvo = false): string[] {
-  let out = hidden.filter((id) => id !== 'saude' && id !== 'voce');
+export function mergeHidden(hidden: string[], migrating: boolean, migratingEvo = false, eventsOff = false): string[] {
+  let out = hidden.filter((id) => id !== 'saude' && id !== 'voce' && id !== 'tempo');
+  // PE2 Tempo e Eventos: quem tinha "Eventos especiais" desligado fica com o módulo Eventos guardado.
+  if (eventsOff && !out.includes('eventos')) out = [...out, 'eventos'];
   if (migrating && out.includes('nucleo') && !hidden.includes('saude')) out = out.filter((id) => id !== 'nucleo');
   if (migratingEvo && out.includes('objetivos') && !hidden.includes('voce')) out = out.filter((id) => id !== 'objetivos');
   return out;
@@ -233,6 +235,7 @@ export function normalize(raw: unknown): AppData {
       enxuto2: settings.enxuto2 === 'ok' || (settings.enxuto2 !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
       // PE2 Evolução: quem já usava vê o aviso único de Evolução.
       evolucao: settings.evolucao === 'ok' || (settings.evolucao !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
+      tempoEventos: settings.tempoEventos === 'ok' || (settings.tempoEventos !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
       guidesSeen: Array.isArray(settings.guidesSeen) ? settings.guidesSeen.filter((x: unknown): x is string => typeof x === 'string') : [],
       guidesOff: Array.isArray(settings.guidesOff) ? settings.guidesOff.filter((x: unknown): x is string => typeof x === 'string') : [],
       iconSize: settings.iconSize === 'p' || settings.iconSize === 'g' ? settings.iconSize : 'm',
@@ -244,8 +247,9 @@ export function normalize(raw: unknown): AppData {
       journeyUnlockedAt: typeof settings.journeyUnlockedAt === 'string' ? settings.journeyUnlockedAt : null,
       journeyChoice: settings.journeyChoice === 'quero' || settings.journeyChoice === 'depois' ? settings.journeyChoice : null,
       journeyCard: true,
-      specialEvents: settings.specialEvents !== false,
-      hiddenModules: mergeHidden(strings(settings.hiddenModules), settings.enxuto2 === undefined, settings.evolucao === undefined).filter((id, i, a) => MODULES.some((m) => m.id === id) && a.indexOf(id) === i).slice(0, MODULES.length - 3),
+      // PE2: a chave virou o liga/desliga do módulo Eventos (`hiddenModules`); na migração ela volta a ligada.
+      specialEvents: settings.specialEvents !== false || settings.tempoEventos === undefined,
+      hiddenModules: mergeHidden(strings(settings.hiddenModules), settings.enxuto2 === undefined, settings.evolucao === undefined, settings.tempoEventos === undefined && settings.specialEvents === false).filter((id, i, a) => MODULES.some((m) => m.id === id) && a.indexOf(id) === i).slice(0, MODULES.length - 3),
       // Quem já tinha dados recebe o convite no Início; instalação nova abre a montagem sozinha.
       setup: settings.setup === 'novo' || settings.setup === 'convite' || settings.setup === 'feito' ? settings.setup : Object.keys(r).length > 0 ? 'convite' : 'novo',
       tutorialSeen: settings.tutorialSeen === true,

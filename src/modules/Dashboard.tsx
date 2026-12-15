@@ -347,6 +347,20 @@ export function Dashboard() {
           </div>
         </section>
       )}
+      {data.settings.tempoEventos === 'aviso' && (
+        <section className="card raised" aria-label="Eventos e Tempo">
+          <div className="card-head">
+            <h2>Eventos virou módulo e o Tempo virou atalho</h2>
+          </div>
+          <p className="small" style={{ marginTop: 0 }}>
+            <strong>Eventos</strong> tem as abas Em andamento · Anteriores e, na barra, Desafios e Compromisso. O <strong>Tempo</strong> fica nos atalhos do menu, e o widget continua aqui no Início. Nada foi perdido.
+          </p>
+          <div className="btn-row">
+            {!data.settings.hiddenModules.includes('eventos') && <a className="btn soft" href="#/eventos">Abrir Eventos</a>}
+            <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, tempoEventos: 'ok' } }))}>Entendi</button>
+          </div>
+        </section>
+      )}
       <div className="home-cards">
         {invites.map((c) => (
           <div key={c.id} className="home-invite">

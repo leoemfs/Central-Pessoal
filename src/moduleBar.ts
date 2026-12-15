@@ -150,13 +150,13 @@ export const MODULE_BARS: ModuleBar[] = [
     ],
   },
   {
-    // N13 2b: casa do evento Metamorfose; a barra só aparece com a edição ativa (App.tsx, `eventBarOn`).
+    // PE2: Eventos virou módulo; barra Desafios · Eventos · Compromisso, sempre (os anteriores ficam na aba Anteriores).
     id: 'eventos',
-    name: 'Metamorfose',
-    sections: ['eventos', 'metahist', 'compromisso'],
+    name: 'Eventos',
+    sections: ['eventos', 'desafios', 'compromisso'],
     items: [
-      { id: 'metahist', label: 'Histórico', icon: 'archive', to: 'metahist', section: 'metahist' },
-      { id: 'eventos', label: 'Metamorfose', icon: 'star', to: 'eventos', section: 'eventos' },
+      { id: 'desafios', label: 'Desafios', icon: 'flag', to: 'desafios', section: 'desafios' },
+      { id: 'eventos', label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },
       { id: 'compromisso', label: 'Compromisso', icon: 'notePen', to: 'compromisso', section: 'compromisso' },
     ],
   },
@@ -174,7 +174,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'objetivos', label: 'Evolução', icon: 'trendUp', to: 'objetivos' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
-  { id: 'tempo', label: 'Tempo', icon: 'weather', to: 'tempo' },
+  { id: 'eventos', label: 'Eventos', icon: 'star', to: 'eventos' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 

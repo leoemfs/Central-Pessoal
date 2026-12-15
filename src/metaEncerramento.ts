@@ -27,7 +27,7 @@ export function closingEdition(d: Pick<AppData, 'metamorfoses'>, today: string):
 
 /** Aviso do encerramento no sino: de 1º/12 a 31/01, com Eventos especiais ligado. */
 export function closingNotice(d: Pick<AppData, 'metamorfoses' | 'settings'>, today: string): { year: number } | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const ed = closingEdition(d, today);
   return ed && today <= closingNoticeEnds(ed.year) ? { year: ed.year } : null;
 }

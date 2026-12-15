@@ -1,6 +1,6 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
-> **Status: APROVADO, em construção por pacotes.** **Corpo e mente + E84: feito na v0.239.0 (15/12). Evolução: feito na v0.240.0 (15/12).** Próximo: Tempo e Eventos. Nome "Evolução" confirmado; Memórias no Diário com tela "Em breve" até ser especificada (com prévia).
+> **Status: APROVADO, em construção por pacotes.** **Corpo e mente + E84: feito na v0.239.0 (15/12). Evolução: feito na v0.240.0 (15/12). Tempo e Eventos: feito na v0.242.0 (15/12).** Próximo: E85 (Listas em Notas). Nome "Evolução" confirmado; Memórias no Diário com tela "Em breve" até ser especificada (com prévia).
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 > Prévia do menu (capturas do app real): https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n
@@ -81,7 +81,9 @@ Objetivos + Você + Revisão viram **um módulo só**, com o id interno `objetiv
 5. **Outros módulos:** **Configurações**: a chave "Eventos especiais" vira o liga/desliga do módulo Eventos (um lugar só; desligado vai para Guardados, com o histórico guardado). Quem tinha a chave desligada fica com Eventos guardado. "Cidade do Tempo" fica sempre à vista. **Gaveta**: Eventos entra na grade; **Tempo** entra nos atalhos (Ajustes · Como usar · Sincronizar · Você · Tempo); o atalho Eventos sai. **Favoritos**: Eventos pode ir para a barra; Tempo favorito é trocado pelo próximo da lista. **Montagem**: Tempo sai da lista, Eventos entra. **Busca**: "Eventos especiais" leva ao liga/desliga do módulo. **Evolução**: metas da Metamorfose seguem com o selo. **Computador**: Eventos vai para Planejamento e Tempo para Geral. **Endereços** iguais (`#/eventos`, `#/metahist`, `#/compromisso`, `#/tempo`). Aviso único no Início, uma vez: "Eventos virou módulo e o Tempo virou atalho na gaveta. Nada foi perdido." Atualizar o Mapa dos módulos.
 6. **Design:** prévia aprovada (https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV, seção Eventos e "Quem já usa").
 
-**A decidir:** a barra tem **Histórico** e a aba **Anteriores** mostra a mesma lista (repete). Recomendação: o espaço da barra vira **Desafios** (o Banco de desafios sai do ⋮): barra **Desafios · Eventos · Compromisso**.
+**Decidido (15/12):** o Histórico da barra repetia a aba Anteriores; o espaço virou **Desafios** (o Banco de desafios saiu do ⋮): barra **Desafios · Eventos · Compromisso**.
+
+**Como ficou (v0.242.0):** igual às Ligações. Desafios é uma tela com as fichas dos grupos e o + cria um desafio. `#/metahist` abre Anteriores. Eventos entra ligado na montagem de quem começa. Na casa, fora da época: "Nenhum evento agora" e, se houver, a retrospectiva do último.
 
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
