@@ -1,14 +1,13 @@
 /**
  * E69 (parte 2): "Avisos e widgets" (Aviso · Widget · Os dois · Desligado), o widget Agenda (Semana · Mês)
- * e o widget Atalhos dos módulos. Regras em `widgets.ts`.
+ * Regras em `widgets.ts`. (O widget Atalhos dos módulos saiu no E81.)
  */
 import { useMemo } from 'react';
 import { useStore } from './store';
 import { go } from './router';
-import { Icon, Segmented, Sheet, notify } from './ui';
+import { Segmented, Sheet, notify } from './ui';
 import { agendaMonth, agendaWeek, dualList, MODES, modeOf, nextEvents, setMode, type AgendaView, type NoticeMode } from './widgets';
 import { formatMonth, fromISO, monthKey, pad, todayISO, WEEKDAYS } from './utils';
-import { homeShortcuts } from './modules/Mais';
 import type { AppData } from './types';
 
 const setNotices = (d: AppData, patch: Partial<AppData['settings']['notices']>): AppData => ({
@@ -120,36 +119,6 @@ export function AgendaWidget() {
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-/** Widget "Atalhos dos módulos": os favoritos e o menu, até 8, como na gaveta. */
-export function ShortcutsWidget() {
-  const { data } = useStore();
-  const all = homeShortcuts(data);
-  const list = all.slice(0, 8);
-  if (!list.length) return null;
-  return (
-    <section className="card aw-short">
-      <div className="card-head">
-        <h2>Atalhos</h2>
-        {all.length > list.length && (
-          <a className="link" href="#/mais">
-            Todos
-          </a>
-        )}
-      </div>
-      <div className="mg-grid small">
-        {list.map((m) => (
-          <a key={m.id} className="mg-cell" href={m.href}>
-            <span className="mg-icon" data-mod={m.id}>
-              <Icon name={m.icon} size={22} />
-            </span>
-            <span className="mg-name">{m.short}</span>
-          </a>
-        ))}
-      </div>
     </section>
   );
 }

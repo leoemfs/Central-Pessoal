@@ -17970,3 +17970,258 @@ body:not(.no-glass) .mj-wins {
   display: grid;
   gap: 6px;
 }
+
+/* ---------- E81 (base, parte 1): Início em grade de widgets (prévia https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA, jeito A) ---------- */
+.home-invite {
+  display: contents;
+}
+.wgrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: 12px;
+  min-width: 0;
+  /* As alturas saem da largura da grade: P é um quadrado (meia largura), M tem a altura do P, G é um quadrado grande. */
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.wslot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  grid-column: 1 / -1;
+  -webkit-tap-highlight-color: transparent;
+}
+.wslot.size-P {
+  grid-column: span 1;
+}
+.wslot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.wslot-body > * {
+  min-width: 0;
+}
+.wslot-body > :only-child {
+  flex: 1;
+}
+.wslot.size-P > .wslot-body,
+.wslot.size-M > .wslot-body {
+  height: calc((100cqw - 12px) / 2);
+}
+.wslot.size-G > .wslot-body {
+  height: 100cqw;
+}
+/* Altura fixa: o que não cabe some num esmaecido embaixo (cada módulo redesenha o seu widget para o tamanho). */
+.wslot:is(.size-P, .size-M, .size-G) > .wslot-body {
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.wslot > .wslot-body > :is(section, a, div):not(:empty) {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+/* Widget sem nada para mostrar some; no Personalizar aparece o nome dele, apagado. */
+.wgrid:not(.editing) .wslot:has(> .wslot-body:empty) {
+  display: none;
+}
+.wslot-body:empty::before {
+  content: attr(data-empty);
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding: 14px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+
+/* Cor: Colorido e Flat = cor do módulo; Monocromático = tons da cor de destaque. "Sem cor" = cartão padrão. */
+.wslot[data-tone='destaque'] { --w: var(--accent); }
+.wslot[data-tone='financas'] { --w: #22c55e; }
+.wslot[data-tone='diario'] { --w: #f97316; }
+.wslot[data-tone='agenda'] { --w: #3b82f6; }
+.wslot[data-tone='nucleo'] { --w: #14b8a6; }
+.wslot[data-tone='listas'] { --w: #ec4899; }
+.wslot[data-tone='estudos'] { --w: #8b5cf6; }
+.wslot[data-tone='carreira'] { --w: #0ea5e9; }
+.wslot[data-tone='objetivos'] { --w: #f59e0b; }
+.wslot[data-tone='saude'] { --w: #f43f5e; }
+.wslot[data-tone='arquivo'] { --w: #94a3b8; }
+.wslot[data-tone='voce'] { --w: #d946ef; }
+.wslot[data-tone='revisao'] { --w: #6366f1; }
+.wslot[data-tone='jornada'] { --w: #eab308; }
+.wslot.toned:not([data-tone='destaque']) {
+  --accent: var(--w);
+  --accent-text: color-mix(in srgb, var(--w) 70%, var(--text));
+}
+.wslot.toned {
+  --raised: color-mix(in srgb, var(--w) 14%, var(--surface));
+  --raised-2: color-mix(in srgb, var(--w) 22%, var(--surface));
+}
+.wslot.toned .wslot-body > :is(section, a, div):not(:empty) {
+  background: color-mix(in srgb, var(--w) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--w) 34%, transparent);
+}
+.wslot.toned .card-head h2 {
+  color: var(--accent-text);
+}
+
+/* Tamanhos: P = meia largura, enxuto · M = largura toda, até 3 itens · G = largura toda, alto, tudo. */
+.wslot.size-P .wslot-body > :is(.card, section) {
+  padding: 13px;
+}
+.wslot.size-P .card-head {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.wslot.size-P .card-head h2 {
+  font-size: 0.92rem;
+}
+.wslot.size-P .card-head .link,
+.wslot.size-P .row-meta,
+.wslot.size-P .muted.small {
+  display: none;
+}
+.wslot.size-P :is(.list, .day-list) > li:nth-child(n + 3),
+.wslot.size-M :is(.list, .day-list) > li:nth-child(n + 4) {
+  display: none;
+}
+.wslot.size-P .summary {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Personalizar no estilo do iPhone: tudo treme; × tira; P · M · G e "sem cor" embaixo de cada widget. */
+.wgrid-add {
+  margin-top: -4px;
+}
+.wgrid.editing .wslot {
+  animation: wiggle 0.32s ease-in-out infinite alternate;
+  touch-action: pan-y;
+}
+.wgrid.editing .wslot:nth-child(2n) {
+  animation-direction: alternate-reverse;
+}
+.wgrid.editing .wslot-body {
+  pointer-events: none;
+}
+.wgrid.dragging .wslot {
+  animation: none;
+  transition: transform 0.18s ease;
+}
+.wgrid .wslot.lifted {
+  z-index: 5;
+  transition: none;
+  filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.45));
+  opacity: 0.96;
+}
+@keyframes wiggle {
+  from { transform: rotate(-0.7deg); }
+  to { transform: rotate(0.7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wgrid.editing .wslot {
+    animation: none;
+  }
+}
+.wslot-x {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised-2);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+.wslot-x::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+.wslot-ctl {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.wslot-ctl button,
+.wadd-sizes button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wslot-ctl button.on,
+.wadd-sizes button.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.wslot-ctl .wslot-color {
+  display: grid;
+  place-items: center;
+  margin-left: 4px;
+}
+.wslot-ctl .wslot-color.on {
+  border-color: var(--w, var(--accent));
+  background: color-mix(in srgb, var(--w, var(--accent)) 30%, var(--raised));
+  color: var(--text);
+}
+
+/* "+ Adicionar widget": por módulo, cada um já no tamanho escolhido. */
+.wadd-sizes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.wadd-sizes button {
+  flex: 1;
+}
+.wadd-group h4 {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wadd-item {
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.wadd-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.wadd-item .wslot-body {
+  pointer-events: none;
+}
