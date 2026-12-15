@@ -494,7 +494,7 @@ function ChangeSheet({ onClose }: { onClose: () => void }) {
       const next = { ...d, career: { ...d.career, changes: [...d.career.changes, c] } };
       return income && toFinance ? applySalaryToFinance(next, salary, date) : next;
     });
-    notify('Registrado', income && toFinance ? 'Receita de salário atualizada em Finanças.' : CHANGE_LABEL[kind]);
+    notify('Registrado', income && toFinance ? 'Entrada de salário atualizada em Finanças.' : CHANGE_LABEL[kind]);
     onClose();
   }
 

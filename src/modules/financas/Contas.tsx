@@ -243,7 +243,7 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
       {account &&
         (confirmDel ? (
           <div className="preview-box">
-            <span className="small">Excluir {account.name}? As despesas, receitas e caixinhas ligadas a ela continuam, só que sem conta.</span>
+            <span className="small">Excluir {account.name}? As despesas, entradas e caixinhas ligadas a ela continuam, só que sem conta.</span>
             <div className="acc-actions">
               <button type="button" className="btn" onClick={() => setConfirmDel(false)}>
                 Cancelar
@@ -333,7 +333,7 @@ function AdjustSheet({ account, onClose }: { account: BankAccount; onClose: () =
                 <p className="muted small">{out ? 'Entra hoje, já pago por esta conta, e conta no Orçamento e nos Relatórios.' : 'Entra hoje, já recebida nesta conta, e conta nos Relatórios.'}</p>
               </>
             ) : (
-              <p className="muted small">{out ? 'Crie uma categoria em Finanças para lançar o gasto.' : 'Crie uma fonte em Receitas para lançar a entrada.'}</p>
+              <p className="muted small">{out ? 'Crie uma categoria em Finanças para lançar o gasto.' : 'Crie uma fonte em Entradas para lançar a entrada.'}</p>
             ))}
           {!asEntry && <p className="muted small">Só troca o saldo; nada entra no histórico.</p>}
         </>
@@ -387,7 +387,7 @@ function TransferSheet({ fromId: initialFrom, onClose }: { fromId?: string; onCl
         </button>
       }
     >
-      <Field label="Valor" hint="Não conta como despesa nem como receita: só muda de conta.">
+      <Field label="Valor" hint="Não conta como despesa nem como entrada: só muda de conta.">
         <MoneyInput cents={cents} onChange={setCents} label="Valor" large autoFocus />
       </Field>
       {pick('Sai de', fromId, (id) => (setFromId(id), id === toId && setToId(accs.find((a) => a.id !== id)?.id ?? '')))}

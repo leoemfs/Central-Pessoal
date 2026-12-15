@@ -60,7 +60,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     add('financas', 'Despesas', () =>
       nearestPerSeries(data.expenses.filter((e) => has(e.description))).map((e) => ({ key: e.id, icon: 'wallet', title: e.description, meta: `${formatMoney(e.amount)} · ${formatDMY(e.dueDate)}`, to: 'financas' })),
     );
-    add('financas', 'Receitas', () =>
+    add('financas', 'Entradas', () =>
       data.incomes
         .filter((i) => has(i.description))
         .sort((a, b) => b.date.localeCompare(a.date))

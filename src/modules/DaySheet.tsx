@@ -232,7 +232,7 @@ export function DaySheet({
             )}
             {incomesDay.length > 0 && (
               <>
-                <p className="day-sub">Receitas</p>
+                <p className="day-sub">Entradas</p>
                 <ul className="list">
                   {incomesDay.map((i) => (
                     <li key={i.id}>

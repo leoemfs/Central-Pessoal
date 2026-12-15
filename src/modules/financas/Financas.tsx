@@ -47,7 +47,7 @@ export function Financas({ route }: ViewProps) {
 
   const ADD: { id: string; label: string; hint: string; icon: IconName; run: () => void }[] = [
     { id: 'despesa', label: 'Nova despesa', hint: 'Conta, compra ou parcela', icon: 'wallet', run: () => { setTab('mes'); setFormOpen(true); } },
-    { id: 'receita', label: 'Nova receita', hint: 'Salário, freelance, bônus…', icon: 'coins', run: () => { setTab('receitas'); setIncomeForm(true); } },
+    { id: 'receita', label: 'Nova entrada', hint: 'Salário, freelance, bônus…', icon: 'coins', run: () => { setTab('receitas'); setIncomeForm(true); } },
     { id: 'caixinha', label: 'Nova caixinha', hint: 'Guardar dinheiro para uma meta', icon: 'piggy', run: () => { setTab('caixinhas'); setBoxForm(true); } },
     { id: 'conta', label: 'Nova conta', hint: 'Banco, conta digital ou carteira', icon: 'bank', run: () => navigate('contas/nova') },
     { id: 'cartao', label: 'Novo cartão', hint: 'Crédito ou vale (VR/VA)', icon: 'card', run: () => navigate('contas/novo-cartao') },
@@ -105,7 +105,7 @@ export function Financas({ route }: ViewProps) {
 
   return (
     <>
-      <PageHeader title="Finanças" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<Segmented label="Visão" swipe value={tab} onChange={setTab} options={[{ value: 'mes', label: 'Despesas' }, { value: 'receitas', label: 'Receitas' }, { value: 'caixinhas', label: 'Caixinhas' }]} />} />
+      <PageHeader title="Finanças" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<Segmented label="Visão" swipe value={tab} onChange={setTab} options={[{ value: 'mes', label: 'Despesas' }, { value: 'receitas', label: 'Entradas' }, { value: 'caixinhas', label: 'Caixinhas' }]} />} />
 
       <FinGuideCard />
       {guide && <FinGuideSheet onClose={() => setGuide(false)} />}
@@ -273,7 +273,7 @@ export function Financas({ route }: ViewProps) {
             </span>
             <span className="tile-text">
               <strong>Categorias</strong>
-              <span className="muted">Categorias de despesa e fontes de receita</span>
+              <span className="muted">Categorias de despesa e fontes de entrada</span>
             </span>
             <Icon name="right" size={18} />
           </button>
