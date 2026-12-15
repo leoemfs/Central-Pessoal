@@ -1,0 +1,278 @@
+import { useState } from 'react';
+import type { ViewProps } from '../App';
+import { useSubAction } from '../router';
+import { useStore } from '../store';
+import { usePageMenu } from '../PageMenu';
+import type { Person, PersonGroup } from '../types';
+import { todayISO } from '../utils';
+import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
+import {
+  agoLabel, avatarOf, byLongestAway, inLabel, lastSeen, newPerson, nextBirthday, peopleOf, PERSON_GROUPS, relationOptions, removePerson, savePerson, telHref,
+  toggleSeen, upcomingBirthdays, validBirthday, whatsHref,
+} from '../pessoas';
+import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
+
+/**
+ * Pessoas (N17.1): quem importa e o que a pessoa é para você. Endereços:
+ * #/pessoas (casa) · #/pessoas/nova (+) · #/aniversarios · #/visitas.
+ */
+
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const dm = (mmdd: string) => `${mmdd.slice(3)}/${mmdd.slice(0, 2)}`;
+
+function Avatar({ p, big }: { p: Pick<Person, 'emoji' | 'name'>; big?: boolean }) {
+  return <span className={`person-av${big ? ' big' : ''}`} aria-hidden="true">{avatarOf(p)}</span>;
+}
+
+/** Abre a ficha de uma pessoa (ou de uma nova) em qualquer tela do módulo. */
+function usePersonSheet() {
+  const [open, setOpen] = useState<Person | null>(null);
+  const sheet = open && <PersonSheet person={open} onClose={() => setOpen(null)} />;
+  return { setOpen, sheet };
+}
+
+function PersonRow({ p, meta, onOpen }: { p: Person; meta?: string; onOpen: (p: Person) => void }) {
+  return (
+    <li>
+      <button type="button" className="row" onClick={() => onOpen(p)}>
+        <Avatar p={p} />
+        <span className="row-body">
+          <span className="row-title">{p.name || 'Sem nome'}</span>
+          {p.relation && <span className="row-meta">{p.relation}</span>}
+        </span>
+        {meta && <span className="muted small">{meta}</span>}
+      </button>
+    </li>
+  );
+}
+
+export function PessoasPage({ route }: ViewProps) {
+  const { data, update } = useStore();
+  const [group, setGroup] = useState<PersonGroup | 'todas'>('todas');
+  const [guide, setGuide] = useState(false);
+  const { setOpen, sheet } = usePersonSheet();
+  const today = todayISO();
+  useSubAction(route, 'pessoas', { nova: () => setOpen(newPerson(group === 'todas' ? 'familia' : group)) });
+  const guideOff = data.settings.guidesOff.includes('pessoas');
+  usePageMenu([
+    { id: 'guia', label: 'Como usar Pessoas', icon: 'info', run: () => setGuide(true) },
+    guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'pessoas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'pessoas') } })) },
+  ]);
+
+  const people = data.people;
+  const shown = peopleOf(people, group);
+  const next = upcomingBirthdays(people, today)[0];
+  const groups = PERSON_GROUPS.filter((g) => people.some((p) => p.group === g.value));
+
+  return (
+    <>
+      <PageHeader
+        title="Pessoas"
+        tabs={
+          people.length > 0 && (
+            <Chips<PersonGroup | 'todas'>
+              label="Grupo"
+              value={group}
+              onChange={setGroup}
+              options={[{ value: 'todas', label: 'Todas', count: people.length }, ...groups.map((g) => ({ value: g.value, label: g.label, count: people.filter((p) => p.group === g.value).length }))]}
+            />
+          )
+        }
+      />
+      <PessoasGuideCard />
+
+      {next && (
+        <a className="card row" href="#/aniversarios" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span className="tile-icon small"><Icon name="cake" size={20} /></span>
+          <span className="row-body">
+            <span className="muted small">Próximo aniversário</span>
+            <span className="row-title">{next.person.name}, {inLabel(next.days)} · {dm(next.person.birthday!)}</span>
+          </span>
+          <Icon name="right" size={18} />
+        </a>
+      )}
+
+      <section className="card">
+        {shown.length ? (
+          <ul className="list">
+            {shown.map((p) => {
+              const b = nextBirthday(p, today);
+              const seen = lastSeen(p);
+              return <PersonRow key={p.id} p={p} onOpen={setOpen} meta={b && b.days <= 30 ? `aniv. ${inLabel(b.days)}` : seen ? `viu ${agoLabel(seen, today)}` : p.birthday ? `aniv. ${dm(p.birthday)}` : undefined} />;
+            })}
+          </ul>
+        ) : (
+          <Empty>Quem são as pessoas importantes para você? Anote o nome, o que ela é para você e o aniversário. Toque no + para adicionar a primeira.</Empty>
+        )}
+        {people.length === 0 && (
+          <button type="button" className="btn soft block" style={{ marginTop: 12 }} onClick={() => setOpen(newPerson())}>
+            <Icon name="plusCircle" size={18} /> Adicionar uma pessoa
+          </button>
+        )}
+      </section>
+      {people.length > 0 && <p className="muted small" style={{ textAlign: 'center', fontStyle: 'italic' }}>O melhor do dia pode estar fora da tela.</p>}
+
+      {sheet}
+      {guide && <PessoasGuideSheet onClose={() => setGuide(false)} />}
+    </>
+  );
+}
+
+export function AniversariosPage() {
+  const { data } = useStore();
+  const { setOpen, sheet } = usePersonSheet();
+  const list = upcomingBirthdays(data.people);
+  return (
+    <>
+      <PageHeader title="Aniversários" />
+      <section className="card">
+        {list.length ? (
+          <ul className="list">
+            {list.map((b) => (
+              <PersonRow key={b.person.id} p={b.person} onOpen={setOpen} meta={`${dm(b.person.birthday!)} · ${inLabel(b.days)}${b.age ? ` · faz ${b.age}` : ''}`} />
+            ))}
+          </ul>
+        ) : (
+          <Empty>Os aniversários das suas pessoas aparecem aqui, do mais perto para o mais longe. Abra uma pessoa e preencha o aniversário.</Empty>
+        )}
+      </section>
+      {sheet}
+    </>
+  );
+}
+
+export function VisitasPage() {
+  const { data, update } = useStore();
+  const { setOpen, sheet } = usePersonSheet();
+  const today = todayISO();
+  const list = byLongestAway(data.people);
+  return (
+    <>
+      <PageHeader title="Visitas" />
+      <section className="card">
+        {list.length ? (
+          <ul className="list">
+            {list.map((p) => {
+              const seen = lastSeen(p);
+              const on = seen === today;
+              return (
+                <li key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button type="button" className="row" style={{ flex: 1, padding: 0 }} onClick={() => setOpen(p)}>
+                    <Avatar p={p} />
+                    <span className="row-body">
+                      <span className="row-title">{p.name || 'Sem nome'}</span>
+                      <span className="row-meta">{seen ? `Viu ou falou ${agoLabel(seen, today)}` : 'Ainda sem encontro marcado'}</span>
+                    </span>
+                  </button>
+                  <button type="button" className={`chip-btn${on ? ' on' : ''}`} aria-pressed={on} onClick={() => update(savePerson(toggleSeen(p, today)))}>
+                    {on ? '✓ Vi hoje' : 'Vi hoje'}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <Empty>Aqui você marca quando viu ou falou com alguém. Quem está há mais tempo sem encontro aparece primeiro.</Empty>
+        )}
+      </section>
+      {sheet}
+    </>
+  );
+}
+
+/** Ficha da pessoa: contato rápido, "Vi hoje" e os dados (criar ou editar). */
+function PersonSheet({ person, onClose }: { person: Person; onClose: () => void }) {
+  const { data, update } = useStore();
+  const isNew = !data.people.some((p) => p.id === person.id);
+  const [p, setP] = useState<Person>(person);
+  const today = todayISO();
+  const [month, day] = p.birthday ? p.birthday.split('-').map(Number) : [0, 0];
+  const setBirthday = (m: number, d: number) => setP({ ...p, birthday: m && d ? validBirthday(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`) : null });
+  const tel = telHref(p.phone);
+  const whats = whatsHref(p.phone);
+  const b = nextBirthday(p, today);
+  const seen = lastSeen(p);
+
+  function save() {
+    if (!p.name.trim()) return notify('Escreva o nome', 'Ex.: "Vó Maria".');
+    update(savePerson({ ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim() }));
+    onClose();
+  }
+
+  return (
+    <Sheet title={isNew ? 'Nova pessoa' : p.name || 'Pessoa'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
+      {!isNew && (
+        <>
+          <div className="person-head">
+            <Avatar p={p} big />
+            {p.relation && <span className="muted">{p.relation}</span>}
+            {p.why && <span className="person-why">“{p.why}”</span>}
+            <span className="muted small">
+              {b ? `Aniversário ${dm(p.birthday!)} · ${inLabel(b.days)}${b.age ? ` · faz ${b.age}` : ''}` : 'Sem aniversário anotado'}
+              {' · '}
+              {seen ? `viu ${agoLabel(seen, today)}` : 'sem encontro marcado'}
+            </span>
+          </div>
+          <div className="btn-row" style={{ marginBottom: 16 }}>
+            {tel && <a className="btn soft" href={tel}><Icon name="phone" size={18} /> Ligar</a>}
+            {whats && <a className="btn soft" href={whats} target="_blank" rel="noreferrer"><Icon name="message" size={18} /> Mensagem</a>}
+            <button type="button" className={`btn ${seen === today ? 'primary' : 'soft'}`} aria-pressed={seen === today} onClick={() => { const next = toggleSeen(p, today); setP(next); update(savePerson(next)); }}>
+              <Icon name="check" size={18} /> Vi hoje
+            </button>
+          </div>
+        </>
+      )}
+      <Field label="Nome">
+        <input className="input" value={p.name} maxLength={80} placeholder="Ex.: Vó Maria" onChange={(e) => setP({ ...p, name: e.target.value })} autoFocus={isNew} />
+      </Field>
+      <Field label="O que ela é para você">
+        <input className="input" value={p.relation} maxLength={40} placeholder="Ex.: avó, melhor amigo" onChange={(e) => setP({ ...p, relation: e.target.value })} />
+      </Field>
+      <div className="chips wrap" role="group" aria-label="Sugestões" style={{ marginBottom: 12 }}>
+        {relationOptions(data.people).slice(0, 14).map((r) => (
+          <button key={r} type="button" className={`chip-btn${p.relation.trim().toLowerCase() === r ? ' on' : ''}`} onClick={() => setP({ ...p, relation: r })}>{r}</button>
+        ))}
+      </div>
+      <Field label="Grupo">
+        <Segmented<PersonGroup> label="Grupo" value={p.group} onChange={(group) => setP({ ...p, group })} options={PERSON_GROUPS} />
+      </Field>
+      <Field label="Aniversário (opcional)">
+        <div className="btn-row">
+          <select className="input" aria-label="Dia" value={day || ''} onChange={(e) => setBirthday(month || 1, Number(e.target.value))}>
+            <option value="">Dia</option>
+            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <select className="input" aria-label="Mês" value={month || ''} onChange={(e) => setBirthday(Number(e.target.value), day || 1)}>
+            <option value="">Mês</option>
+            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+          <input className="input" inputMode="numeric" aria-label="Ano (opcional)" placeholder="Ano" maxLength={4} value={p.birthYear ?? ''} onChange={(e) => { const y = Number(e.target.value.replace(/\D/g, '')); setP({ ...p, birthYear: y > 1900 && y < 2200 ? y : null }); }} />
+        </div>
+      </Field>
+      {p.birthday && <button type="button" className="btn soft" style={{ marginBottom: 12 }} onClick={() => setP({ ...p, birthday: null, birthYear: null })}>Tirar aniversário</button>}
+      <Field label="Por que ela importa (opcional)">
+        <textarea className="input" rows={2} maxLength={300} value={p.why} placeholder="Ex.: Me ensinou a cozinhar e sempre tem um café pronto." onChange={(e) => setP({ ...p, why: e.target.value })} />
+      </Field>
+      <Field label="Telefone (opcional)" hint="Para ligar ou mandar mensagem com um toque.">
+        <input className="input" type="tel" value={p.phone} maxLength={30} placeholder="(11) 98765-4321" onChange={(e) => setP({ ...p, phone: e.target.value })} />
+      </Field>
+      <Field label="Letra ou emoji (opcional)" hint="Aparece no lugar da foto. Vazio: a primeira letra do nome.">
+        <input className="input" value={p.emoji} maxLength={4} onChange={(e) => setP({ ...p, emoji: e.target.value })} />
+      </Field>
+      {!isNew && (
+        <button
+          type="button"
+          className="btn danger"
+          onClick={() => {
+            if (confirm(`Tirar ${person.name} da sua lista de pessoas?`)) {
+              update(removePerson(person.id));
+              onClose();
+            }
+          }}
+        >
+          <Icon name="trash" size={16} /> Excluir
+        </button>
+      )}
+    </Sheet>
+  );
+}

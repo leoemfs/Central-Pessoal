@@ -18213,3 +18213,10 @@ body:not(.no-glass) .mj-wins {
 .wadd-item .wslot-body {
   pointer-events: none;
 }
+
+/* N17: avatar das pessoas (letra ou emoji no lugar da foto). */
+.person-av { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--green); color: var(--on-green); font-weight: 700; font-size: 17px; }
+.person-av.away { background: var(--orange); }
+.person-av.big { width: 76px; height: 76px; font-size: 32px; }
+.person-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 12px; text-align: center; }
+.person-why { font-style: italic; }

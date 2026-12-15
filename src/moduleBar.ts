@@ -149,6 +149,17 @@ export const MODULE_BARS: ModuleBar[] = [
     extra: { id: 'consultas', label: 'Consultas', icon: 'stethoscope', to: 'saude/consultas' },
   },
   {
+    // N17: Aniversários · Pessoas · Visitas.
+    id: 'pessoas',
+    name: 'Pessoas',
+    sections: ['pessoas', 'aniversarios', 'visitas'],
+    items: [
+      { id: 'aniversarios', label: 'Aniversários', icon: 'cake', to: 'aniversarios', section: 'aniversarios' },
+      { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas', section: 'pessoas' },
+      { id: 'visitas', label: 'Visitas', icon: 'check', to: 'visitas', section: 'visitas' },
+    ],
+  },
+  {
     // M63: Seu personagem · Você · Sua história (o Você segue fora da lista de módulos, E52).
     id: 'voce',
     name: 'Você',
@@ -184,6 +195,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'objetivos', label: 'Objetivos', icon: 'flag', to: 'objetivos' },
   { id: 'saude', label: 'Saúde', icon: 'heartPulse', to: 'saude' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
+  { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 

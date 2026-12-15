@@ -1,6 +1,8 @@
 # Pessoas (N17)
 
-> **Situação: ideia (15/12).** Prévia simples: https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp (aguardando aprovação).
+> **Situação: aprovado (15/12).** N17.1 pronto na v0.225.0. Prévia simples aprovada: https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp
+>
+> **Feito na N17.1:** lista com fichas de grupo, cartão do próximo aniversário, ficha da pessoa (Ligar, Mensagem pelo WhatsApp, Vi hoje), telas **Aniversários** e **Visitas** (só a lista e o Vi hoje; avisos e intervalo ficam para N17.2 e N17.3), guia "Como usar Pessoas". Ainda sem Busca, Diário e Jornada.
 > **Tamanho:** G, dividido em partes. Cada parte é uma sessão de construção, só depois de aprovada.
 
 **O pedido (Leonardo, 15/12):** "Quem são as pessoas importantes pra você? Anote o nome delas e o que são pra você. Criar lembretes de visita e aniversário. Lembrar o usuário de que, apesar do controle, existe vida fora do celular. Quero que a Central também o aproxime do que mais importa: as pessoas."
