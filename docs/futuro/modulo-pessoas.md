@@ -37,4 +37,4 @@
 
 ## Perguntas para o Leonardo (antes de especificar de vez)
 1. ~~Nome do módulo~~ **Decidido (15/12): Pessoas** (pode mudar depois).
-2. Importar os contatos do celular (só no app Android, N4) ou digitar à mão no começo?
+2. ~~Contatos~~ **Decidido (15/12): à mão por enquanto**; importar do celular fica para o app Android (N4).
