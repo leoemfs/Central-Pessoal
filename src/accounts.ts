@@ -97,7 +97,7 @@ export function accountMoves(d: Src, acc: BankAccount): AccountMove[] {
   }
   for (const i of d.incomes) {
     if (i.accountId !== acc.id || i.voucherId || !i.receivedAt || i.receivedAt < from) continue;
-    moves.push({ key: `i:${i.id}`, date: i.receivedAt, label: i.description, detail: 'Receita', amount: i.amount, kind: 'receita' });
+    moves.push({ key: `i:${i.id}`, date: i.receivedAt, label: i.description, detail: 'Entrada', amount: i.amount, kind: 'receita' });
   }
   for (const b of d.boxes) {
     if (b.accountId !== acc.id) continue;

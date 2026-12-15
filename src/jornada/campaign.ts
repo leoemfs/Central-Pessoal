@@ -132,7 +132,7 @@ export function chapters(p: Profile | null): Chapter[] {
         ...(d?.issue === 'gasto'
           ? [{ key: 'gastos', title: `Anotar os gastos em ${nn(10)} dias`, need: nn(10) }, { key: 'contas', title: `Pagar ${nn(2)} contas no prazo`, need: nn(2) }]
           : d?.issue === 'entrada'
-            ? [{ key: 'receitas', title: 'Cadastrar o salário em Finanças › Receitas', need: 1 }, { key: 'contas', title: `Pagar ${nn(2)} contas no prazo`, need: nn(2) }]
+            ? [{ key: 'receitas', title: 'Cadastrar o salário em Finanças › Entradas', need: 1 }, { key: 'contas', title: `Pagar ${nn(2)} contas no prazo`, need: nn(2) }]
             : [{ key: 'contas', title: `Pagar ${nn(3)} contas no prazo`, need: nn(3) }]),
       ];
       return {

@@ -310,7 +310,7 @@ export function ConfirmWidget({ size }: { size: Z }) {
   const list = useMemo(() => incomesToConfirm(data, today, new Date()), [data, today]);
   const yes = (id: string, title: string, amount: number) => {
     update((d) => confirmIncome(d, id, today));
-    notify('Receita confirmada', `${title} · ${formatMoney(amount)}`, { action: { label: 'Desfazer', fn: () => update((d) => unreceiveIncome(d, id)) } });
+    notify('Entrada confirmada', `${title} · ${formatMoney(amount)}`, { action: { label: 'Desfazer', fn: () => update((d) => unreceiveIncome(d, id)) } });
   };
   const notYet = (key: string) => {
     const now = new Date();

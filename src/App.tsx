@@ -136,7 +136,7 @@ export const SECTIONS: Section[] = [
 
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
   { to: 'financas/nova', label: 'Despesa', icon: 'wallet', hint: 'Conta, compra ou parcela' },
-  { to: 'financas/nova-receita', label: 'Receita', icon: 'coins', hint: 'Salário, freelance, bônus…' },
+  { to: 'financas/nova-receita', label: 'Entrada', icon: 'coins', hint: 'Salário, freelance, bônus…' },
   { to: 'diario/nova', label: 'Atualização no diário', icon: 'journal', hint: 'Acontecimento ou pensamento' },
   { to: 'tarefas/nova', label: 'Tarefa', icon: 'tasks', hint: 'Algo para fazer' },
   { to: 'agenda/novo-compromisso', label: 'Compromisso', icon: 'calendar', hint: 'Evento com data e hora' },

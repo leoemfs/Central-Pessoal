@@ -408,7 +408,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
             </div>
             <div className="year-totals">
               <div>
-                <span className="muted small">Receitas</span>
+                <span className="muted small">Entradas</span>
                 <strong className="tabular green">{money0(r.income)}</strong>
               </div>
               <div>
@@ -428,9 +428,9 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
             <div className="card-head">
               <h2>Mês a mês</h2>
             </div>
-            <div className="cols year" role="img" aria-label="Receitas e despesas por mês">
+            <div className="cols year" role="img" aria-label="Entradas e despesas por mês">
               {r.months.map((m) => (
-                <button key={m.month} type="button" className={`col${m.month === cur ? ' on' : ''}`} onClick={() => open(m.month)} aria-label={`${formatMonth(m.month)}: receitas ${money0(m.income)}, despesas ${money0(m.expense)}`}>
+                <button key={m.month} type="button" className={`col${m.month === cur ? ' on' : ''}`} onClick={() => open(m.month)} aria-label={`${formatMonth(m.month)}: entradas ${money0(m.income)}, despesas ${money0(m.expense)}`}>
                   <span className="pair">
                     <i className="in" style={{ height: `${(m.income / max) * 100}%` }} />
                     <i style={{ height: `${(m.expense / max) * 100}%` }} />
@@ -441,7 +441,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
             </div>
             <div className="year-legend muted small">
               <span>
-                <i className="in" /> Receitas
+                <i className="in" /> Entradas
               </span>
               <span>
                 <i /> Despesas
@@ -492,7 +492,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
                 </li>
                 <li className="row">
                   <div className="row-body">
-                    <span className="row-title">Receitas</span>
+                    <span className="row-title">Entradas</span>
                   </div>
                   <strong className={`tabular ${(r.compare.income ?? 0) < 0 ? 'red' : 'green'}`}>{signed(r.compare.income)}</strong>
                 </li>

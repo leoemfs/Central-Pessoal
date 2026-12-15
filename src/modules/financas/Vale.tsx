@@ -83,7 +83,7 @@ export function VoucherForm({ initial, onClose, onSaved, onType }: { initial?: V
       <div className="toggle-row">
         <div>
           <strong>Recarga mensal</strong>
-          <span className="muted small">No dia da recarga, o saldo sobe sozinho e entra como receita.</span>
+          <span className="muted small">No dia da recarga, o saldo sobe sozinho e conta como entrada.</span>
         </div>
         <Toggle checked={hasRecharge} onChange={setHasRecharge} label="Recarga mensal" />
       </div>
