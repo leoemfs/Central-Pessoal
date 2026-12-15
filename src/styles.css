@@ -17982,6 +17982,8 @@ body:not(.no-glass) .mj-wins {
   grid-auto-flow: row dense;
   gap: 12px;
   min-width: 0;
+  /* As alturas saem da largura da grade: P é um quadrado (meia largura), M tem a altura do P, G é um quadrado grande. */
+  container-type: inline-size;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -18010,6 +18012,25 @@ body:not(.no-glass) .mj-wins {
 .wslot-body > :only-child {
   flex: 1;
 }
+.wslot.size-P > .wslot-body,
+.wslot.size-M > .wslot-body {
+  height: calc((100cqw - 12px) / 2);
+}
+.wslot.size-G > .wslot-body {
+  height: 100cqw;
+}
+/* Altura fixa: o que não cabe some num esmaecido embaixo (cada módulo redesenha o seu widget para o tamanho). */
+.wslot:is(.size-P, .size-M, .size-G) > .wslot-body {
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.wslot > .wslot-body > :is(section, a, div):not(:empty) {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
 /* Widget sem nada para mostrar some; no Personalizar aparece o nome dele, apagado. */
 .wgrid:not(.editing) .wslot:has(> .wslot-body:empty) {
   display: none;
@@ -18018,7 +18039,7 @@ body:not(.no-glass) .mj-wins {
   content: attr(data-empty);
   display: flex;
   align-items: center;
-  min-height: 72px;
+  flex: 1;
   padding: 14px;
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius);
@@ -18079,9 +18100,6 @@ body:not(.no-glass) .mj-wins {
 }
 .wslot.size-P .summary {
   grid-template-columns: minmax(0, 1fr);
-}
-.wslot.size-G .wslot-body > :is(.card, section) {
-  min-height: 280px;
 }
 
 /* Personalizar no estilo do iPhone: tudo treme; × tira; P · M · G e "sem cor" embaixo de cada widget. */
@@ -18205,9 +18223,5 @@ body:not(.no-glass) .mj-wins {
   font-size: 0.9rem;
 }
 .wadd-item .wslot-body {
-  max-height: 220px;
-  overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent);
-  mask-image: linear-gradient(#000 70%, transparent);
 }

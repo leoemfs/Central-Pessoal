@@ -139,7 +139,8 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Construção:** a base passa a ter 2 sessões: **1) grade P/M/G + Personalizar (segurar, arrastar, ×, tamanhos, sem cor, adicionar) + cores** · **2) pilhas** (deslizar, juntar arrastando, Editar pilha, Girar sozinha). Depois, um módulo por sessão.
 
 ### Base, parte 1: construída (v0.224.0, 15/12)
-- **Grade** de 2 colunas: P ocupa uma, M e G a largura toda (G mais alto). Os cartões atuais entram sem redesenho: no P mostram o enxuto (até 2 itens, sem detalhes), no M até 3 itens, no G tudo. O redesenho de cada widget fica para as sessões dos módulos.
+- **Grade** de 2 colunas com **alturas fixas, como no iPhone** (15/12, Leonardo): **P = quadrado pequeno** (meia largura), **M = largura toda com a altura do P**, **G = quadrado grande** (largura toda, o dobro da altura). Os cartões atuais entram sem redesenho e o que não cabe some num esmaecido embaixo.
+- **Regra (15/12, Leonardo):** cada tamanho pode ter **conteúdo próprio** (um widget novo para o P, outro para o G), não só o mesmo conteúdo esticado ou encolhido. Vale para as sessões dos módulos.
 - **Personalizar:** segurar (0,45 s) entra no modo e já levanta o widget; no modo, segurar um instante (0,16 s) e arrastar; a tela rola sozinha perto das bordas. × (com Desfazer), P · M · G, botão de cor ("sem cor") e "+ Adicionar widget" (por módulo, mostrando o widget no tamanho escolhido). "Restaurar padrão" volta à grade padrão.
 - **Convites** (Rotina, Dia livre, Metamorfose, Monte o app, Convite do Diário, Perfil) ficam fora da grade, em cima; ligar e desligar segue em Configurações › Início.
 - **Dados:** `settings.homeGrid` (nulo até a primeira mudança: sai da ordem antiga de `settings.cards.inicio`). Regras em `src/widgetGrid.ts`; tela em `src/WidgetGrid.tsx`.
