@@ -85,7 +85,7 @@ export const BECOME: Record<BecomeKind, { label: string; done: string; where: st
   compromisso: { label: 'Compromisso', done: 'Virou compromisso', where: 'Agenda' },
   notebook: { label: 'Notebook', done: 'Virou notebook', where: 'Estudos' },
   lista: { label: 'Lista', done: 'Virou lista', where: 'Listas' },
-  meta: { label: 'Meta', done: 'Virou meta', where: 'Objetivos' },
+  meta: { label: 'Meta', done: 'Virou meta', where: 'Evolução' },
 };
 
 /** Linhas do texto, sem marcadores de lista ("- ", "* ", "1. ", "[ ] "). */

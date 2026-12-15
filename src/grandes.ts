@@ -51,7 +51,7 @@ export function doneBigGoalViews(d: Pick<AppData, 'bigGoals'>): GoalView[] {
   return d.bigGoals
     .filter((b) => b.doneAt)
     .map((b) => ({
-      id: `grande:${b.id}`, kind: 'grande' as const, refId: b.id, area: 'voce' as const, title: b.title, where: 'Objetivos › Grandes',
+      id: `grande:${b.id}`, kind: 'grande' as const, refId: b.id, area: 'voce' as const, title: b.title, where: 'Evolução › Grandes',
       pct: 100, value: `${b.links.length} ${b.links.length === 1 ? 'meta ligada' : 'metas ligadas'}`, deadline: b.deadline,
       status: 'concluida' as const, late: '', doneAt: b.doneAt, to: 'grandes',
     }));

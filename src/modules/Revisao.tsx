@@ -1,6 +1,6 @@
 import { MoodWeek } from './Humor';
 import { go } from '../router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import { useStore } from '../store';
 import { upsert } from '../actions';
@@ -23,7 +23,7 @@ import { avatarOf, weekCompany } from '../pessoas';
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
 /** Revisão da semana: o que aconteceu em todas as áreas + uma reflexão que vai para o diário. */
-export function Revisao() {
+export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
   const { data, update } = useStore();
   const categoryOf = useCategoryOf();
   const today = todayISO();
@@ -91,7 +91,7 @@ export function Revisao() {
   return (
     <>
       {/* E47 parte 2: a semana tem linha própria no topo, igual à do mês (tocar escolhe, deslizar troca). */}
-      <PageHeader title="Revisão semanal" actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === `Revisão da semana ${short(w)} – ${short(addDays(w, 6))}`) ? 'revisada' : null)} />} />
+      <PageHeader title="Evolução" tabs={tabs} actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === `Revisão da semana ${short(w)} – ${short(addDays(w, 6))}`) ? 'revisada' : null)} />} />
       <ReviewCalendar week={start} today={today} onPick={changeWeek} />
       <div className="review-week-head">
         {start > today ? <Pill>Ainda não começou</Pill> : inProgress ? <Pill tone="green">Em andamento</Pill> : <Pill>Fechada</Pill>}

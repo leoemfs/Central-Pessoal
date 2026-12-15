@@ -51,11 +51,12 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'diario',
     name: 'Diário',
-    sections: ['diario', 'humor', 'revisao'],
+    // PE2 (15/12): a Revisão foi para Evolução; o 3º espaço é Memórias (em breve).
+    sections: ['diario', 'humor', 'memorias'],
     items: [
       { id: 'humor', label: 'Humor', icon: 'smile', to: 'humor', section: 'humor' },
       { id: 'diario', label: 'Diário', icon: 'journal', to: 'diario', section: 'diario' },
-      { id: 'revisao', label: 'Revisão', icon: 'calendarCheck', to: 'revisao', section: 'revisao' },
+      { id: 'memorias', label: 'Memórias', icon: 'image', to: 'memorias', section: 'memorias' },
     ],
     extra: { id: 'buscar', label: 'Buscar', icon: 'search', to: 'diario/buscar' },
   },
@@ -118,12 +119,13 @@ export const MODULE_BARS: ModuleBar[] = [
   },
   {
     id: 'objetivos',
-    name: 'Objetivos',
-    sections: ['objetivos', 'grandes', 'concluidos'],
+    name: 'Evolução',
+    // PE2 (15/12): Objetivos + Você + Revisão. Abas Metas · Revisões · Perfil; Personagem e História também moram aqui.
+    sections: ['objetivos', 'grandes', 'concluidos', 'revisao', 'voce', 'personagem', 'historia'],
     items: [
       { id: 'grandes', label: 'Grandes', icon: 'target', to: 'grandes', section: 'grandes' },
-      { id: 'objetivos', label: 'Objetivos', icon: 'flag', to: 'objetivos', section: 'objetivos' },
-      { id: 'concluidos', label: 'Concluídos', icon: 'check', to: 'concluidos', section: 'concluidos' },
+      { id: 'objetivos', label: 'Evolução', icon: 'trendUp', to: 'objetivos', section: 'objetivos' },
+      { id: 'concluidos', label: 'Concluídas', icon: 'check', to: 'concluidos', section: 'concluidos' },
     ],
   },
   {
@@ -148,17 +150,6 @@ export const MODULE_BARS: ModuleBar[] = [
     ],
   },
   {
-    // M63: Seu personagem · Você · Sua história (o Você segue fora da lista de módulos, E52).
-    id: 'voce',
-    name: 'Você',
-    sections: ['voce', 'personagem', 'historia'],
-    items: [
-      { id: 'personagem', label: 'Personagem', icon: 'sword', to: 'personagem', section: 'personagem' },
-      { id: 'voce', label: 'Você', icon: 'user', to: 'voce', section: 'voce' },
-      { id: 'historia', label: 'História', icon: 'book', to: 'historia', section: 'historia' },
-    ],
-  },
-  {
     // N13 2b: casa do evento Metamorfose; a barra só aparece com a edição ativa (App.tsx, `eventBarOn`).
     id: 'eventos',
     name: 'Metamorfose',
@@ -180,7 +171,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas' },
   { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos' },
   { id: 'carreira', label: 'Carreira', icon: 'briefcase', to: 'carreira' },
-  { id: 'objetivos', label: 'Objetivos', icon: 'flag', to: 'objetivos' },
+  { id: 'objetivos', label: 'Evolução', icon: 'trendUp', to: 'objetivos' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
   { id: 'tempo', label: 'Tempo', icon: 'weather', to: 'tempo' },

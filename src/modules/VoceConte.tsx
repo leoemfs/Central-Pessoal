@@ -294,7 +294,7 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
     body = (
       <>
         <h2>O que quer trazer para a sua vida?</h2>
-        <p className="muted">Desejos, não obrigações. Cada um pode virar meta em Objetivos, se você quiser.</p>
+        <p className="muted">Desejos, não obrigações. Cada um pode virar meta em Evolução, se você quiser.</p>
         {a.wishes.length > 0 && (
           <div className="chips wrap">
             {a.wishes.map((w) => (

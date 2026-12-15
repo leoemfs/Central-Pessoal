@@ -450,7 +450,7 @@ const TRANSFORM_OPTIONS: { kind: BecomeKind; icon: 'tasks' | 'calendar' | 'cap' 
   { kind: 'compromisso', icon: 'calendar', hint: 'Agenda · dia e hora, aviso pelo Google Agenda' },
   { kind: 'notebook', icon: 'cap', hint: 'Estudos · o texto vira a primeira página' },
   { kind: 'lista', icon: 'cart', hint: 'Listas · cada linha vira um item' },
-  { kind: 'meta', icon: 'target', hint: 'Meta de carreira · aparece em Objetivos' },
+  { kind: 'meta', icon: 'target', hint: 'Meta de carreira · aparece em Evolução' },
 ];
 
 /** M17 parte 2: escolher no que a nota vira; tarefa, compromisso e lista pedem um detalhe antes. */

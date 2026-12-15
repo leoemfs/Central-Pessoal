@@ -50,11 +50,11 @@ export const DIARIO_STEPS: GuideStep[] = [
     icon: 'calendarCheck',
     title: 'Revisão da semana',
     text: [
-      'Na barra de baixo, à direita da casa do Diário.',
-      'Junta a semana: rotina, gastos, agenda, estudos e diário, com uma reflexão que fica salva.',
+      'Agora mora em Evolução › Revisões. À direita da casa do Diário fica Memórias (em breve).',
+      'Junta a semana: rotina, gastos, agenda, estudos e diário, com uma reflexão que fica salva aqui no Diário.',
     ],
     to: 'Abrir a Revisão',
-    go: 'revisao',
+    go: 'objetivos/revisoes',
   },
 ];
 

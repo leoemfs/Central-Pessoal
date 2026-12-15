@@ -28,9 +28,7 @@ import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
 import { AniversariosPage, PessoasPage, VisitasPage } from './modules/Pessoas';
 import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
-import { Revisao } from './modules/Revisao';
 import { Jornada } from './modules/Jornada';
-import { Voce } from './modules/Voce';
 import { VoceHistoria, VocePersonagem } from './modules/VocePersonagem';
 import { BarTutorial, SetupHost } from './modules/Montagem';
 import { isHidden, moduleOf } from './setup';
@@ -49,7 +47,8 @@ import { CiclosPage } from './modules/estudos/Ciclos';
 import { RoadmapsPage } from './modules/estudos/Roadmaps';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
 import { SaudeDia, SaudeHistorico } from './modules/Saude';
-import { ConcluidosPage, GrandesPage, ObjetivosPage } from './modules/Objetivos';
+import { ConcluidosPage, GrandesPage } from './modules/Objetivos';
+import { Evolucao, MemoriasPage } from './modules/Evolucao';
 import { useCardEditor } from './Cards';
 import { barDrag, openMenu, PullToMais } from './BarPull';
 import { settingsPage } from './settingsPages';
@@ -89,9 +88,10 @@ export const SECTIONS: Section[] = [
   { path: 'ideias', label: 'Ideias', icon: 'bulb', view: IdeiasPage, fab: 'ideias/menu' },
   { path: 'notasarq', label: 'Arquivados', icon: 'archive', view: ArquivadosPage, fab: 'notasarq/menu' },
   { path: 'ajustes', label: 'Configurações', icon: 'settings', view: Ajustes },
-  { path: 'revisao', label: 'Revisão semanal', icon: 'calendarCheck', view: Revisao },
+  // PE2 (15/12): Objetivos + Você + Revisão = Evolução (id interno `objetivos`); #/revisao e #/voce abrem as abas Revisões e Perfil.
+  { path: 'revisao', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
-  { path: 'voce', label: 'Você', icon: 'user', view: Voce },
+  { path: 'voce', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
   // N13: eventos especiais (Metamorfose); atalho na gaveta, fora da lista de módulos.
   { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos },
   // N13 2b: barra da casa do evento (Histórico · Metamorfose · Compromisso), com a edição ativa.
@@ -110,15 +110,16 @@ export const SECTIONS: Section[] = [
   { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
   { path: 'proximos', label: 'Próximos', icon: 'list', view: ProximosPage },
   { path: 'humor', label: 'Humor', icon: 'smile', view: HumorPage },
+  { path: 'memorias', label: 'Memórias', icon: 'image', view: MemoriasPage, fab: 'diario/nova' },
   // O + de Estudos fica dentro do próprio módulo (muda conforme a tela: notebook, mapa…).
   { path: 'estudos', label: 'Estudos', icon: 'cap', view: Estudos },
   { path: 'ciclos', label: 'Ciclos', icon: 'repeat', view: CiclosPage },
   { path: 'roadmaps', label: 'Roadmaps', icon: 'route', view: RoadmapsPage },
   { path: 'carreira', label: 'Carreira', icon: 'briefcase', view: CarreiraPage, fab: 'carreira/menu' },
   { path: 'vagas', label: 'Vagas', icon: 'send', view: VagasPage, fab: 'vagas/nova' },
-  { path: 'objetivos', label: 'Objetivos', icon: 'flag', view: ObjetivosPage, fab: 'objetivos/menu' },
+  { path: 'objetivos', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
   { path: 'grandes', label: 'Grandes', icon: 'target', view: GrandesPage, fab: 'objetivos/menu' },
-  { path: 'concluidos', label: 'Concluídos', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
+  { path: 'concluidos', label: 'Concluídas', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
   { path: 'saude', label: 'Corpo e mente', icon: 'heartPulse', view: Habitos, fab: 'saude/menu' },
   // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
   { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },

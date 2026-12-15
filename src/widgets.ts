@@ -37,7 +37,7 @@ export const DUAL: DualItem[] = [
   { id: 'aniversarios', label: 'Aniversários', hint: 'No dia e 3 dias antes; o widget mostra o próximo', kinds: ['aniversario'], cards: ['aniversario'], mod: 'pessoas', def: 'ambos' },
   { id: 'contatos', label: 'Faz tempo que não vê', hint: 'Quem passou do prazo de ver ou falar; o widget tem Vi hoje', kinds: ['contato'], cards: ['faztempo'], mod: 'pessoas', def: 'ambos' },
   { id: 'chuva', label: 'Hoje vai chover', hint: 'Aviso de chuva com o horário; o widget é o Tempo', kinds: ['tempo'], cards: ['tempo'], mod: 'tempo', def: 'ambos' },
-  { id: 'revisao', label: 'Hora da revisão', hint: 'Domingo e segunda, a revisão da semana', kinds: ['revisao'], cards: ['revisao'], mod: 'diario' },
+  { id: 'revisao', label: 'Hora da revisão', hint: 'Domingo e segunda, a revisão da semana', kinds: ['revisao'], cards: ['revisao'], mod: 'objetivos' },
 ];
 
 export const MODES: { value: NoticeMode; label: string }[] = [

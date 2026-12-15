@@ -41,7 +41,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
     a.type === 'habit' ? ['Adicionado a Corpo e mente', a.habit.name]
     : a.type === 'events' ? ['Adicionado à Agenda', `${a.events.length} ${a.events.length === 1 ? 'compromisso' : 'compromissos'}`]
     : a.type === 'box' ? ['Caixinha criada em Finanças', `${a.box.name} · plano de R$ ${a.box.planAmount} por semana`]
-    : a.type === 'goal' ? ['Meta criada em Objetivos', a.goal.title]
+    : a.type === 'goal' ? ['Meta criada em Evolução', a.goal.title]
     : undefined;
   return (
     <div className={`sug${leaving ? ' out' : ''}`}>
@@ -351,7 +351,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
   else if (i === 3)
     body = q(
       'Tem alguma meta?',
-      'Uma para os próximos meses e outra maior, para daqui a um ano ou mais. Pode tocar num exemplo. Elas ficam em Objetivos.',
+      'Uma para os próximos meses e outra maior, para daqui a um ano ou mais. Pode tocar num exemplo. Elas ficam em Evolução.',
       <>
         <GoalTags goals={voceGoals(data).map((g) => ({ id: g.id, text: g.title }))} />
         <div className="field">
@@ -533,7 +533,7 @@ function QuickClicks() {
         ))}
         <a className="quick-tile" href="#/objetivos/area-voce">
           <em>Metas</em>
-          <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Objetivos` : 'Criar uma meta'; })()}</span>
+          <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Evolução` : 'Criar uma meta'; })()}</span>
         </a>
       </div>
       {open && (
@@ -545,7 +545,7 @@ function QuickClicks() {
   );
 }
 
-export function Voce({ route }: ViewProps) {
+export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
   const { data, update } = useStore();
   const p = data.profile;
   const [iv, setIv] = useState<number | null>(null);
@@ -572,7 +572,7 @@ export function Voce({ route }: ViewProps) {
 
   return (
     <>
-      <PageHeader title="Você" />
+      <PageHeader title="Evolução" tabs={tabs} />
       <section className="card raised">
         <div className="profile-head">
           <Ring pct={pc} />

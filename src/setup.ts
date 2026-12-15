@@ -22,11 +22,10 @@ export const MODULES: ModuleInfo[] = [
   { id: 'listas', label: 'Listas', icon: 'cart', hint: 'Mercado, preços e checklists' },
   { id: 'estudos', label: 'Estudos', icon: 'cap', hint: 'Trilhas, notebooks e mapas' },
   { id: 'carreira', label: 'Carreira', icon: 'briefcase', hint: 'Vagas, trabalho e reuniões' },
-  { id: 'objetivos', label: 'Objetivos', icon: 'flag', hint: 'Todas as metas num lugar só' },
+  { id: 'objetivos', label: 'Evolução', icon: 'trendUp', hint: 'Metas, revisões da semana e seu perfil' },
   { id: 'arquivo', label: 'Notas', icon: 'note', hint: 'Anotações rápidas' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
   { id: 'tempo', label: 'Tempo', icon: 'weather', hint: 'Previsão do tempo e aviso de chuva' },
-  { id: 'voce', label: 'Você', icon: 'user', hint: 'Perfil e sugestões' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', hint: 'Modo jogo (opcional)' },
 ];
 const MODULE_IDS = new Set(MODULES.map((m) => m.id));
@@ -49,13 +48,13 @@ export const SETUP_AREAS: { id: string; label: string; icon: string; modules: st
 /** Áreas da entrevista do Você que correspondem às escolhas daqui (para não perguntar duas vezes). */
 export const PROFILE_AREA: Record<string, string> = { dinheiro: 'dinheiro', rotina: 'rotina', mente: 'corpo', estudos: 'mente', saude: 'corpo' };
 
-/** Módulos marcados pelas áreas, sempre com Notas e Você (leves). Completa até 3 com os padrões. */
+/** Módulos marcados pelas áreas, sempre com Notas e Evolução (o perfil mora lá). Completa até 3 com os padrões. */
 export function modulesFromAreas(areas: string[]): string[] {
   const on = new Set<string>();
   for (const a of SETUP_AREAS) if (areas.includes(a.id)) a.modules.forEach((m) => on.add(m));
   on.add('arquivo');
-  on.add('voce');
-  for (const id of DEFAULT_FAVORITES) if ([...on].filter((m) => m !== 'arquivo' && m !== 'voce').length < 3) on.add(id);
+  on.add('objetivos'); // PE2: o perfil (antes Você) mora em Evolução
+  for (const id of DEFAULT_FAVORITES) if ([...on].filter((m) => m !== 'arquivo' && m !== 'objetivos').length < 3) on.add(id);
   return MODULES.map((m) => m.id).filter((id) => on.has(id));
 }
 
@@ -86,7 +85,7 @@ export const visibleFrom = (hidden: string[]): string[] => MODULES.map((m) => m.
 /** A que módulo pertence uma tela ou endereço (para esconder do menu o que está guardado). */
 const SECTION_MODULE: Record<string, string> = {
   financas: 'financas', orcamento: 'financas', relatorios: 'financas', controle: 'financas', contas: 'financas',
-  diario: 'diario', humor: 'diario', revisao: 'diario',
+  diario: 'diario', humor: 'diario', memorias: 'diario', revisao: 'objetivos',
   agenda: 'agenda', proximos: 'agenda',
   nucleo: 'nucleo', progresso: 'nucleo', historico: 'nucleo', rotinas: 'nucleo',
   listas: 'listas', compras: 'listas', precos: 'listas',
@@ -96,7 +95,7 @@ const SECTION_MODULE: Record<string, string> = {
   saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
   pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
   tempo: 'tempo',
-  arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'voce', personagem: 'voce', historia: 'voce', jornada: 'jornada',
+  arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'objetivos', personagem: 'objetivos', historia: 'objetivos', jornada: 'jornada',
 };
 export function moduleOf(path: string): string | null {
   return SECTION_MODULE[path.split('/')[0]] ?? null;

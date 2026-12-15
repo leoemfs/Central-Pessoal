@@ -243,7 +243,7 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       meta: 'Veja como foi a semana e anote o que ajustar',
       ref: 'revisao',
       done: 'Abrir',
-      edit: { to: 'revisao', label: 'Revisão' },
+      edit: { to: 'objetivos/revisoes', label: 'Revisão' },
     });
   }
 
