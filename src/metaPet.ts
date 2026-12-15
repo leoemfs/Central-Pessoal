@@ -34,7 +34,7 @@ export function phaseOn(dates: string[], today: string): MetaPetPhase {
 
 /** O pet da edição Ativa, com a chave Eventos especiais ligada; null sem edição ativa. */
 export function metaPet(d: Pick<AppData, 'metamorfoses' | 'settings' | 'journal' | 'health'>, today: string): MetaPet | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const ed = activeEdition(d);
   if (!ed) return null;
   const dates = marks(ed).map((m) => m.date);

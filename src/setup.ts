@@ -16,7 +16,7 @@ export interface ModuleInfo {
 /** Módulos que podem ser ligados e desligados (na ordem do Mais). */
 export const MODULES: ModuleInfo[] = [
   { id: 'financas', label: 'Finanças', icon: 'wallet', hint: 'Contas, cartões, receitas e caixinhas' },
-  { id: 'diario', label: 'Diário', icon: 'journal', hint: 'Registros, humor e revisão da semana' },
+  { id: 'diario', label: 'Diário', icon: 'journal', hint: 'Registros, humor e memórias' },
   { id: 'agenda', label: 'Agenda', icon: 'calendar', hint: 'Compromissos e tarefas' },
   { id: 'nucleo', label: 'Corpo e mente', icon: 'sprout', hint: 'Hábitos, mente, treino e saúde' },
   { id: 'listas', label: 'Listas', icon: 'cart', hint: 'Mercado, preços e checklists' },
@@ -25,7 +25,8 @@ export const MODULES: ModuleInfo[] = [
   { id: 'objetivos', label: 'Evolução', icon: 'trendUp', hint: 'Metas, revisões da semana e seu perfil' },
   { id: 'arquivo', label: 'Notas', icon: 'note', hint: 'Anotações rápidas' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
-  { id: 'tempo', label: 'Tempo', icon: 'weather', hint: 'Previsão do tempo e aviso de chuva' },
+  // PE2: Eventos virou módulo (a chave "Eventos especiais" é o liga/desliga dele); o Tempo virou atalho da gaveta.
+  { id: 'eventos', label: 'Eventos', icon: 'star', hint: 'Eventos especiais, como a Metamorfose (convite em 1º de dezembro)' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', hint: 'Modo jogo (opcional)' },
 ];
 const MODULE_IDS = new Set(MODULES.map((m) => m.id));
@@ -54,7 +55,8 @@ export function modulesFromAreas(areas: string[]): string[] {
   for (const a of SETUP_AREAS) if (areas.includes(a.id)) a.modules.forEach((m) => on.add(m));
   on.add('arquivo');
   on.add('objetivos'); // PE2: o perfil (antes Você) mora em Evolução
-  for (const id of DEFAULT_FAVORITES) if ([...on].filter((m) => m !== 'arquivo' && m !== 'objetivos').length < 3) on.add(id);
+  on.add('eventos'); // PE2: eventos especiais vêm ligados, como a chave de antes
+  for (const id of DEFAULT_FAVORITES) if ([...on].filter((m) => m !== 'arquivo' && m !== 'objetivos' && m !== 'eventos').length < 3) on.add(id);
   return MODULES.map((m) => m.id).filter((id) => on.has(id));
 }
 
@@ -94,7 +96,7 @@ const SECTION_MODULE: Record<string, string> = {
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
   pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
-  tempo: 'tempo',
+  eventos: 'eventos', desafios: 'eventos', compromisso: 'eventos', metahist: 'eventos',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'objetivos', personagem: 'objetivos', historia: 'objetivos', jornada: 'jornada',
 };
 export function moduleOf(path: string): string | null {

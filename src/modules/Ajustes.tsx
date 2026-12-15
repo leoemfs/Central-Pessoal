@@ -337,6 +337,7 @@ export function Ajustes({ route }: ViewProps) {
               <SwitchLine
                 key={m.id}
                 id={`mod-${m.id}`}
+                hit={hit}
                 label={m.label}
                 desc={on ? m.hint : 'Em Guardados, no menu'}
                 checked={on}
@@ -369,16 +370,13 @@ export function Ajustes({ route }: ViewProps) {
           </>
         )}
 
-        {!data.settings.hiddenModules.includes('tempo') && (
-          <>
-            <h3 className="set-block">Tempo</h3>
-            <div className="set-group">
-              <Line id="tempo" label="Cidade do Tempo" value={data.settings.weather.mode ? placeName(data.settings.weather) : 'Escolher'} {...lineProps}>
-                <CityPicker />
-              </Line>
-            </div>
-          </>
-        )}
+        {/* PE2: o Tempo virou atalho da gaveta (sempre à vista). */}
+        <h3 className="set-block">Tempo</h3>
+        <div className="set-group">
+          <Line id="tempo" label="Cidade do Tempo" value={data.settings.weather.mode ? placeName(data.settings.weather) : 'Escolher'} {...lineProps}>
+            <CityPicker />
+          </Line>
+        </div>
 
         {data.settings.journeyUnlockedAt && !data.settings.hiddenModules.includes('jornada') && (
           <>
@@ -389,14 +387,6 @@ export function Ajustes({ route }: ViewProps) {
           </>
         )}
 
-        <h3 className="set-block">Eventos</h3>
-        <div className="set-group">
-          <SwitchLine id="eventos" hit={hit} label="Eventos especiais" desc="Eventos de época, como a Metamorfose (abre em 1º de dezembro). Desligado, o convite não aparece no Início nem no sino; o histórico continua em Eventos, na gaveta." checked={data.settings.specialEvents} onChange={(v) => setSetting({ specialEvents: v })} />
-          <div className="set-line">
-            <div className="set-line-head fixed"><span className="set-line-label">Metamorfose</span></div>
-            <div className="set-line-body"><p className="muted small" style={{ margin: 0 }}>Anual · abre em 1º de dezembro · <a href="#/eventos">abrir</a></p></div>
-          </div>
-        </div>
 
         <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Ajustes novos de módulos entram aqui.</p>
       </>

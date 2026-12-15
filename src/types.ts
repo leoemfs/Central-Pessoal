@@ -384,6 +384,8 @@ export interface Settings {
   enxuto2: 'aviso' | 'ok';
   /** PE2 (15/12): Objetivos, Você e Revisão viraram Evolução. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto. */
   evolucao: 'aviso' | 'ok';
+  /** PE2 (15/12): Eventos virou módulo e o Tempo virou atalho da gaveta. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto. */
+  tempoEventos: 'aviso' | 'ok';
   /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */
   guidesSeen: string[];
   /** E43: módulos com o cartão "Como usar" da 1ª vez arquivado. */
@@ -403,7 +405,7 @@ export interface Settings {
   journeyChoice: 'quero' | 'depois' | null;
   /** N2.2: cartão da Jornada no Início (só com o Modo Jornada ligado). */
   journeyCard: boolean;
-  /** N13: eventos especiais (Metamorfose). Desligado: sem convite no Início e no sino. */
+  /** N13: eventos especiais (Metamorfose). PE2: o liga/desliga agora é o módulo Eventos (`hiddenModules`); fica sempre ligado depois da migração. */
   specialEvents: boolean;
   /** Módulos desligados (ficam guardados no Mais, sem apagar nada). Ids de MODULES em setup.ts. */
   hiddenModules: string[];

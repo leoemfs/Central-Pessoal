@@ -31,7 +31,10 @@ test('N13: normalize() dá padrão à lista e à chave, e guarda as edições do
   assert.deepEqual(vazio.metamorfoses, []);
   assert.equal(vazio.settings.specialEvents, true);
   const d = normalize({ settings: { specialEvents: false }, metamorfoses: [{ id: 'a', year: 2027, status: 'xx', answers: { q: 'r', n: 1 } }, { year: 2028 }] });
-  assert.equal(d.settings.specialEvents, false);
+  // PE2: a chave desligada virou o módulo Eventos guardado.
+  assert.equal(d.settings.specialEvents, true);
+  assert.ok(d.settings.hiddenModules.includes('eventos'));
+  assert.equal(inviteFor({ ...d, settings: { ...d.settings } }, '2026-12-10'), null);
   assert.equal(d.metamorfoses.length, 1);
   assert.equal(d.metamorfoses[0].status, 'adiado');
   assert.deepEqual(d.metamorfoses[0].answers, { q: 'r' });

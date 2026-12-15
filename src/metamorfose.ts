@@ -39,7 +39,7 @@ export function editionOf(d: Pick<AppData, 'metamorfoses'>, year: number): Metam
 
 /** O convite aparece hoje? Só com Eventos especiais ligado, na janela, sem edição começada ou recusada e fora do adiamento. */
 export function inviteFor(d: Pick<AppData, 'metamorfoses' | 'settings'>, today: string): { year: number; daysLeft: number } | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const w = inviteWindow(today);
   if (!w) return null;
   const ed = editionOf(d, w.year);
@@ -115,7 +115,7 @@ export function signCommitment(d: AppData, id: string, text: string, name: strin
   return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === id ? { ...m, commitment, status: 'ativa' as const, updatedAt: stamp } : m)) };
 }
 
-/** A casa do evento ganha a barra Histórico · Metamorfose · Compromisso quando há uma edição ativa. */
+/** Edição ativa (compromisso assinado)? PE2: a barra de Eventos aparece sempre; isto fica como regra da edição. */
 export function eventBarOn(d: Pick<AppData, 'metamorfoses'>): boolean {
   return currentEdition(d)?.status === 'ativa';
 }

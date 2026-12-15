@@ -129,3 +129,11 @@ test('PE2: Objetivos + Você + Revisão = Evolução', () => {
   assert.ok(!MODULE_BARS.some((b) => b.id === 'voce'));
   assert.equal(FAVORITABLE.find((f) => f.id === 'objetivos')!.label, 'Evolução');
 });
+
+test('PE2: Eventos é módulo com barra Desafios · Eventos · Compromisso; Tempo sai dos favoritos', () => {
+  assert.deepEqual(barFor('desafios')?.items.map((i) => i.id), ['desafios', 'eventos', 'compromisso']);
+  assert.equal(barFor('eventos')?.name, 'Eventos');
+  assert.ok(FAVORITABLE.some((f) => f.id === 'eventos'));
+  assert.ok(!FAVORITABLE.some((f) => f.id === 'tempo'));
+  assert.deepEqual(normalizeFavorites(['tempo', 'eventos']), ['eventos', 'financas', 'diario']);
+});

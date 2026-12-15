@@ -4,8 +4,8 @@ import { normalize } from './data.ts';
 import { fitFavorites, isHidden, journalInvite, modulesFromAreas, moduleOf, normalizeRhythm, tapFavorite, toggleModule } from './setup.ts';
 
 test('áreas marcam os módulos; sempre pelo menos 3 além de Notas e Você', () => {
-  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'listas', 'objetivos', 'arquivo']);
-  assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo']);
+  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'listas', 'objetivos', 'arquivo', 'eventos']);
+  assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo', 'eventos']);
   assert.ok(modulesFromAreas(['estudos', 'carreira', 'rotina']).includes('nucleo'));
 });
 
@@ -109,8 +109,8 @@ test('E29: ícones começam monocromáticos (valores estranhos também)', () => 
 
 test('PE2: Saúde entrou em Corpo e mente; quem usava a Saúde não perde o módulo', () => {
   // Núcleo guardado, Saúde à vista: Corpo e mente volta a aparecer.
-  const a = normalize({ settings: { hiddenModules: ['nucleo', 'tempo'] } });
-  assert.deepEqual(a.settings.hiddenModules, ['tempo']);
+  const a = normalize({ settings: { hiddenModules: ['nucleo', 'pessoas'] } });
+  assert.deepEqual(a.settings.hiddenModules, ['pessoas']);
   assert.equal(a.settings.enxuto2, 'aviso');
   // Os dois guardados: fica guardado.
   assert.deepEqual(normalize({ settings: { hiddenModules: ['nucleo', 'saude'] } }).settings.hiddenModules, ['nucleo']);
@@ -122,8 +122,8 @@ test('PE2: Saúde entrou em Corpo e mente; quem usava a Saúde não perde o mód
 
 test('PE2: Objetivos, Você e Revisão viraram Evolução; quem usava o Você não perde o módulo', () => {
   // Objetivos guardado, Você à vista: Evolução volta a aparecer.
-  const a = normalize({ settings: { hiddenModules: ['objetivos', 'tempo'], enxuto2: 'ok' } });
-  assert.deepEqual(a.settings.hiddenModules, ['tempo']);
+  const a = normalize({ settings: { hiddenModules: ['objetivos', 'pessoas'], enxuto2: 'ok' } });
+  assert.deepEqual(a.settings.hiddenModules, ['pessoas']);
   assert.equal(a.settings.evolucao, 'aviso');
   // Os dois guardados: fica guardado (o Você some da lista).
   assert.deepEqual(normalize({ settings: { hiddenModules: ['objetivos', 'voce'] } }).settings.hiddenModules, ['objetivos']);
@@ -134,4 +134,23 @@ test('PE2: Objetivos, Você e Revisão viraram Evolução; quem usava o Você n�
   assert.equal(moduleOf('revisao'), 'objetivos');
   assert.equal(moduleOf('voce/conte'), 'objetivos');
   assert.equal(moduleOf('memorias'), 'diario');
+});
+
+test('PE2: Eventos virou módulo e o Tempo virou atalho', () => {
+  // Tempo guardado some da lista (virou atalho); a chave "Eventos especiais" desligada guarda o módulo Eventos.
+  const a = normalize({ settings: { hiddenModules: ['tempo'], specialEvents: false, favorites: ['tempo', 'diario'] } });
+  assert.deepEqual(a.settings.hiddenModules, ['eventos']);
+  assert.equal(a.settings.specialEvents, true);
+  assert.equal(a.settings.tempoEventos, 'aviso');
+  assert.ok(!a.settings.favorites.includes('tempo'));
+  assert.equal(a.settings.favorites.length, 3);
+  // Chave ligada: Eventos à vista. Depois da migração, a chave antiga não mexe mais.
+  assert.deepEqual(normalize({ settings: { specialEvents: true } }).settings.hiddenModules, []);
+  assert.deepEqual(normalize({ settings: { specialEvents: false, tempoEventos: 'ok' } }).settings.hiddenModules, []);
+  assert.equal(normalize({}).settings.tempoEventos, 'ok');
+  // Os endereços da barra de Eventos pertencem ao módulo; o Tempo não é mais módulo.
+  assert.equal(moduleOf('desafios'), 'eventos');
+  assert.equal(moduleOf('metahist'), 'eventos');
+  assert.equal(moduleOf('tempo'), null);
+  assert.ok(isHidden(a, 'compromisso'));
 });

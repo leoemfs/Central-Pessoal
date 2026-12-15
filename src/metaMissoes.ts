@@ -95,7 +95,7 @@ export function metaMonths(ed: Metamorfose, today: string): string[] {
 
 /** Missões do mês atual: só com a edição Ativa e Eventos especiais ligados; null fora do evento. */
 export function metaMissions(d: Data & Pick<AppData, 'metamorfoses' | 'settings'>, today: string): { year: number; month: string; list: MetaMission[] } | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const ed = activeEdition(d);
   if (!ed) return null;
   const month = today.slice(0, 7);

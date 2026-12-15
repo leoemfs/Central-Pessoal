@@ -74,7 +74,7 @@ export function marks(ed: Metamorfose): MetaMark[] {
 
 /** O marco à mostra hoje (nos 14 dias depois do dia dele), com a chave Eventos especiais ligada. */
 export function markFor(d: Pick<AppData, 'metamorfoses' | 'settings'>, today: string): MetaMark | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const ed = activeEdition(d);
   if (!ed) return null;
   return marks(ed).find((m) => today >= m.date && today < addDays(m.date, MARK_DAYS)) ?? null;

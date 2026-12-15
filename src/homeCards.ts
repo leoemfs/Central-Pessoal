@@ -19,13 +19,14 @@ export interface HomeCard extends WidgetInfo {
 export const HOME_CARDS: HomeCard[] = [
   { id: 'rotina', label: 'Rotina de agora', lock: 'top', invite: true },
   { id: 'livre', label: 'Dia livre', invite: true },
-  { id: 'metamorfose', label: 'Convite da Metamorfose', invite: true },
+  { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
   { id: 'fora', label: 'Vida fora do celular', mod: 'pessoas', invite: true },
   { id: 'perfil', label: 'Complete seu perfil', invite: true },
   // N16: o Tempo entra primeiro (a grade de quem já usava ganha ele no topo, ver `tempoIntoGrid`).
-  { id: 'tempo', label: 'Tempo', mod: 'tempo' },
+  // PE2: o Tempo virou atalho da gaveta (fora da lista de módulos): o widget fica em "Geral".
+  { id: 'tempo', label: 'Tempo' },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
   // E81 Saúde: o antigo "Saúde (água e sono)" virou Água (mesmo id); Sono entra ao lado; Remédios começa fora.
   { id: 'saude', label: 'Água', mod: 'nucleo' },

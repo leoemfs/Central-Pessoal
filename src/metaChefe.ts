@@ -101,7 +101,7 @@ function statusOf(w: MetaFightWindow, last: MetaBossFight | null, today: string)
 
 /** O chefe da edição Ativa, com Eventos especiais ligados; null fora do evento ou antes de assinar. */
 export function metaBoss(d: AppData, today: string): MetaBossView | null {
-  if (!d.settings.specialEvents) return null;
+  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
   const ed = activeEdition(d);
   if (!ed) return null;
   const ws = fightWindows(ed);

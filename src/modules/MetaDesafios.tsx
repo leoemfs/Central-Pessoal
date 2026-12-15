@@ -1,13 +1,15 @@
 /**
  * N13.1: desafios da Metamorfose.
  * - Banco de desafios (tela cheia): fichas por grupo, editar, criar, tirar e trazer de volta as sugestões.
- *   Aberto pela Proposta (modo escolher), pelo ⋮ da casa do evento e pelo cartão do desafio do mês.
+ *   Aberto pela Proposta (modo escolher) e pelo cartão do desafio do mês; PE2: também é a tela Desafios da barra de Eventos.
  * - Cartão "Desafio do mês" na casa do evento (edição Ativa): uma sugestão por vez, opcional.
  * Regras em `src/metaDesafios.ts`.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ViewProps } from '../App';
+import { cleanAddress } from '../router';
 import { useStore } from '../store';
-import { Fullscreen, Icon, notify, Segmented, Sheet } from '../ui';
+import { Fullscreen, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import {
   acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
@@ -53,16 +55,58 @@ function ChallengeSheet({ start, onClose }: { start: MetaChallenge; onClose: () 
   );
 }
 
-/**
- * Banco de desafios. Com `isPicked`/`onPick`, tocar no desafio escolhe (Proposta); sem, tocar edita.
- */
-export function MetaChallengeBank({ onClose, isPicked, onPick }: { onClose: () => void; isPicked?: (c: MetaChallenge) => boolean; onPick?: (c: MetaChallenge) => void }) {
+/** Fichas por grupo, a lista e "trazer de volta" (usado no Banco em tela cheia e na tela Desafios da barra). */
+function BankList({ isPicked, onPick, group, setGroup, onEdit }: { isPicked?: (c: MetaChallenge) => boolean; onPick?: (c: MetaChallenge) => void; group: MetaChallengeGroup | 'todos'; setGroup: (g: MetaChallengeGroup | 'todos') => void; onEdit: (c: MetaChallenge) => void }) {
   const { data, update } = useStore();
-  const [group, setGroup] = useState<MetaChallengeGroup | 'todos'>('todos');
-  const [edit, setEdit] = useState<MetaChallenge | null>(null);
   const all = data.metaChallenges;
   const list = group === 'todos' ? all : all.filter((c) => c.group === group);
   const miss = missingDefaults(data).length;
+  const setEdit = onEdit;
+  return (
+    <>
+    <div className="chips" role="group" aria-label="Grupos">
+      <button type="button" className={`chip-btn${group === 'todos' ? ' on' : ''}`} aria-pressed={group === 'todos'} onClick={() => setGroup('todos')}>Todos {all.length}</button>
+      {GROUPS.map((g) => {
+        const n = all.filter((c) => c.group === g.id).length;
+        return n ? <button key={g.id} type="button" className={`chip-btn${group === g.id ? ' on' : ''}`} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>{g.label} {n}</button> : null;
+      })}
+    </div>
+    {list.length === 0 ? (
+      <p className="muted small">Nenhum desafio aqui. Toque no + para criar.</p>
+    ) : (
+      <ul className="list meta-bank-list">
+        {list.map((c) => {
+          const on = isPicked?.(c) ?? false;
+          return (
+            <li key={c.id} className={`row${on ? ' on' : ''}`}>
+              <button type="button" className="row-body meta-bank-main" aria-pressed={onPick ? on : undefined} onClick={() => (onPick ? onPick(c) : setEdit(c))}>
+                <span className="row-title">{c.text}</span>
+                <span className="row-meta">{kindLabel(c.kind)} · {groupLabel(c.group)}{on ? ' · na proposta' : ''}</span>
+              </button>
+              {onPick ? (
+                <>
+                  <span className="tile-icon" aria-hidden>{on ? <Icon name="check" /> : <Icon name={KIND_ICON[c.kind]} />}</span>
+                  <button type="button" className="icon-btn" aria-label={`Editar ${c.text}`} onClick={() => setEdit(c)}><Icon name="edit" /></button>
+                </>
+              ) : (
+                <Icon name="right" size={18} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    {miss > 0 && (
+      <button type="button" className="btn ghost small" onClick={() => update(restoreDefaults)}>Trazer de volta {miss === 1 ? 'a sugestão tirada' : `as ${miss} sugestões tiradas`}</button>
+    )}
+    </>
+  );
+}
+
+/** Banco de desafios em tela cheia. Com `isPicked`/`onPick`, tocar no desafio escolhe (Proposta); sem, tocar edita. */
+export function MetaChallengeBank({ onClose, isPicked, onPick }: { onClose: () => void; isPicked?: (c: MetaChallenge) => boolean; onPick?: (c: MetaChallenge) => void }) {
+  const [group, setGroup] = useState<MetaChallengeGroup | 'todos'>('todos');
+  const [edit, setEdit] = useState<MetaChallenge | null>(null);
   return (
     <Fullscreen onClose={onClose} label="Banco de desafios" className="iv meta-prop meta-bank">
       <div className="iv-top">
@@ -73,44 +117,28 @@ export function MetaChallengeBank({ onClose, isPicked, onPick }: { onClose: () =
       <div className="iv-body">
         <h2>Banco de desafios</h2>
         <p className="muted">{onPick ? 'Toque para pôr ou tirar da proposta; o lápis edita.' : 'Mude o texto e os números, tire o que não serve e crie os seus.'} "Todo dia" e "Parar de" viram hábitos; "Uma vez" vira tarefa.</p>
-        <div className="chips" role="group" aria-label="Grupos">
-          <button type="button" className={`chip-btn${group === 'todos' ? ' on' : ''}`} aria-pressed={group === 'todos'} onClick={() => setGroup('todos')}>Todos {all.length}</button>
-          {GROUPS.map((g) => {
-            const n = all.filter((c) => c.group === g.id).length;
-            return n ? <button key={g.id} type="button" className={`chip-btn${group === g.id ? ' on' : ''}`} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>{g.label} {n}</button> : null;
-          })}
-        </div>
-        {list.length === 0 ? (
-          <p className="muted small">Nenhum desafio aqui. Toque em "+ Novo" para criar.</p>
-        ) : (
-          <ul className="list meta-bank-list">
-            {list.map((c) => {
-              const on = isPicked?.(c) ?? false;
-              return (
-                <li key={c.id} className={`row${on ? ' on' : ''}`}>
-                  <button type="button" className="row-body meta-bank-main" aria-pressed={onPick ? on : undefined} onClick={() => (onPick ? onPick(c) : setEdit(c))}>
-                    <span className="row-title">{c.text}</span>
-                    <span className="row-meta">{kindLabel(c.kind)} · {groupLabel(c.group)}{on ? ' · na proposta' : ''}</span>
-                  </button>
-                  {onPick ? (
-                    <>
-                      <span className="tile-icon" aria-hidden>{on ? <Icon name="check" /> : <Icon name={KIND_ICON[c.kind]} />}</span>
-                      <button type="button" className="icon-btn" aria-label={`Editar ${c.text}`} onClick={() => setEdit(c)}><Icon name="edit" /></button>
-                    </>
-                  ) : (
-                    <Icon name="right" size={18} />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {miss > 0 && (
-          <button type="button" className="btn ghost small" onClick={() => update(restoreDefaults)}>Trazer de volta {miss === 1 ? 'a sugestão tirada' : `as ${miss} sugestões tiradas`}</button>
-        )}
+        <BankList isPicked={isPicked} onPick={onPick} group={group} setGroup={setGroup} onEdit={setEdit} />
       </div>
       {edit && <ChallengeSheet start={edit} onClose={() => setEdit(null)} />}
     </Fullscreen>
+  );
+}
+
+/** PE2: tela Desafios da barra de Eventos (o Banco de desafios saiu do ⋮). O + (#/desafios/novo) cria um desafio. */
+export function MetaDesafiosPage({ route }: ViewProps) {
+  const [group, setGroup] = useState<MetaChallengeGroup | 'todos'>('todos');
+  const [edit, setEdit] = useState<MetaChallenge | null>(null);
+  useEffect(() => {
+    if (route.sub !== 'novo') return;
+    setEdit(newChallenge(group === 'todos' ? 'mente' : group));
+    cleanAddress(route.path);
+  }, [route.n, route.sub]);
+  return (
+    <>
+      <PageHeader title="Desafios" />
+      <BankList group={group} setGroup={setGroup} onEdit={setEdit} />
+      {edit && <ChallengeSheet start={edit} onClose={() => setEdit(null)} />}
+    </>
   );
 }
 
