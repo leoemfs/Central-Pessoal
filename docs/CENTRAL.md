@@ -50,6 +50,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 15/12: **Finanças: aba "Receitas" vira "Entradas"** (Leonardo): já existe a ficha Receitas em Listas (de cozinha). Trocar o nome na aba de Finanças e nos lugares ligados (busca, folha do dia, resumo do Orçamento). Tamanho P.
 - 15/12: **Projeto Enxuto 2.0** (Leonardo: juntar mais coisas; "estou um pouco extasiado de funções", mas gosto de itens separados). Anotado como **PE2**, com prévia simples.
 - 15/12: **Chuva + Agenda** (ligação do N16, deixada para depois): o aviso "Hoje vai chover" citaria um compromisso no mesmo período (ex.: "chuva à tarde, Dentista às 15h"). Também: **nome do bairro** na localização do celular (hoje aparece "Sua localização"; precisaria de outro serviço).
 - 15/12: **Editar saldo da conta (débito) e lançar a diferença como gasto** (Leonardo). Anotado como **M68**.
