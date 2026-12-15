@@ -35,6 +35,7 @@ export const DUAL: DualItem[] = [
   { id: 'compromissos', label: 'Compromissos', hint: 'De hoje e dos próximos dias', kinds: ['compromisso'], cards: ['compromissos'], mod: 'agenda' },
   { id: 'orcamento', label: 'Orçamento e vale', hint: 'Orçamento quase no fim e vale com saldo baixo', kinds: ['orcamento', 'vale'], cards: ['orcamento', 'vale'], mod: 'financas' },
   { id: 'aniversarios', label: 'Aniversários', hint: 'No dia e 3 dias antes; o widget mostra o próximo', kinds: ['aniversario'], cards: ['aniversario'], mod: 'pessoas', def: 'ambos' },
+  { id: 'contatos', label: 'Faz tempo que não vê', hint: 'Quem passou do prazo de ver ou falar; o widget tem Vi hoje', kinds: ['contato'], cards: ['faztempo'], mod: 'pessoas', def: 'ambos' },
   { id: 'revisao', label: 'Hora da revisão', hint: 'Domingo e segunda, a revisão da semana', kinds: ['revisao'], cards: ['revisao'], mod: 'diario' },
 ];
 

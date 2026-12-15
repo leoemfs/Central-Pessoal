@@ -12,6 +12,8 @@ import { usePageMenu } from '../PageMenu';
 import { NOTE_COLORS } from '../noteColors';
 import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
+import { peopleNames } from '../pessoas';
+import { isHidden } from '../setup';
 import { currentStreak, dailyPrompt, memories, mondayOf, weekDays, writtenDays } from '../journal';
 
 /** Fotos por registro (N9.3). */
@@ -24,6 +26,9 @@ const localTime = (iso: string) => {
   const d = new Date(iso);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
+
+/** "Ana", "Ana e João", "Ana, João e Vó Maria". */
+const joinNames = (n: string[]) => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`);
 
 /** Resumo exibido: o informado, ou o começo do texto. */
 export function entrySummary(e: JournalEntry): string {
@@ -86,7 +91,7 @@ export function Diario({ route }: ViewProps) {
   const counts = useMemo(() => monthCounts(data.journal), [data.journal]);
   const q = query.trim().toLowerCase();
   const pool = searching && q
-    ? sorted.filter((e) => [e.title, e.summary, e.content, e.tag, e.prompt ?? ''].some((t) => t.toLowerCase().includes(q)))
+    ? sorted.filter((e) => [e.title, e.summary, e.content, e.tag, e.prompt ?? '', ...peopleNames(data.people, e.people)].some((t) => t.toLowerCase().includes(q)))
     : searching
       ? []
       : sorted.filter((e) => monthKey(localDate(e.createdAt)) === month);
@@ -184,6 +189,11 @@ export function Diario({ route }: ViewProps) {
               <h3 className="entry-title">{entryTitle(e)}</h3>
               {entrySummary(e) && <p className="entry-summary">{entrySummary(e)}</p>}
               {isOpen && e.content.trim() && <div className="entry-content">{e.content}</div>}
+              {isOpen && peopleNames(data.people, e.people).length > 0 && (
+                <p className="muted small entry-people">
+                  <Icon name="people" size={14} /> Com {joinNames(peopleNames(data.people, e.people))}
+                </p>
+              )}
               {isOpen && e.photos.length > 0 && (
                 <div className="photo-grid">
                   {e.photos.map((p, i) => (
@@ -221,7 +231,10 @@ export function Diario({ route }: ViewProps) {
 }
 
 function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose: () => void; onSaved: (e: JournalEntry) => void }) {
-  const { update } = useStore();
+  const { data, update } = useStore();
+  // N17.5b: com quem foi o dia (pessoas da lista; some com o módulo Pessoas guardado).
+  const [withIds, setWithIds] = useState<string[]>(entry?.people ?? []);
+  const folks = isHidden(data, 'pessoas') ? [] : [...data.people].filter((p) => p.name.trim()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const [now] = useState(() => new Date().toISOString());
   const [date, setDate] = useState(entry ? localDate(entry.createdAt) : todayISO());
   const [time, setTime] = useState(entry ? localTime(entry.createdAt) : nowTime());
@@ -282,6 +295,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       photos,
       prompt: answered,
       color,
+      people: withIds.filter((id) => data.people.some((p) => p.id === id)),
       updatedAt: new Date().toISOString(),
     };
     update(upsert('journal', e));
@@ -354,6 +368,22 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       <Field label="Descrição completa">
         <textarea className="input" rows={7} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Escreva livremente sobre seu dia, acontecimentos, pensamentos e experiências…" />
       </Field>
+      {folks.length > 0 && (
+        <div className="field">
+          <span className="field-label">Com quem foi o dia (opcional)</span>
+          <div className="chips wrap">
+            {folks.map((p) => {
+              const on = withIds.includes(p.id);
+              return (
+                <button key={p.id} type="button" aria-pressed={on} className={`chip-btn${on ? ' on' : ''}`} onClick={() => setWithIds((x) => (on ? x.filter((i) => i !== p.id) : [...x, p.id]))}>
+                  {p.emoji.trim() ? `${p.emoji.trim()} ` : ''}
+                  {p.name.trim()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="field">
         <span className="field-label">Etiqueta (opcional)</span>
         <Chips label="Etiqueta" value={tag} onChange={(v) => setTag(v === tag ? '' : v)} options={JOURNAL_TAGS.map((t) => ({ value: t, label: t }))} />

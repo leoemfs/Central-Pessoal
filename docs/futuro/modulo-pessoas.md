@@ -2,7 +2,8 @@
 
 > **Situação: aprovado (15/12).** N17.1 pronto na v0.225.0. Prévia simples aprovada: https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp
 >
-> **Feito na N17.5a (v0.231.0):** Busca acha pessoas (abre a ficha); Jornada dá **15 XP · 8 ouro** por dia com Vi hoje e **10 XP · 5 ouro** por dia com Falei hoje (uma vez por dia, não por pessoa) e a missão da semana "Encontrar uma pessoa da lista" (+20 XP, sem punição). Falta a N17.5b.
+> **Feito na N17.5a (v0.231.0):** Busca acha pessoas (abre a ficha); Jornada dá **15 XP · 8 ouro** por dia com Vi hoje e **10 XP · 5 ouro** por dia com Falei hoje (uma vez por dia, não por pessoa) e a missão da semana "Encontrar uma pessoa da lista" (+20 XP, sem punição). 
+> **Feito na N17.5b (v0.232.0):** Diário com "Com quem foi o dia" (fichas das pessoas; `people` no registro, com padrão em `fixJournal`); widget "Faz tempo que não vê" no Início (até 3: quem passou do prazo e, sem prazo, quem está há 30 dias ou mais sem contato; Vi hoje; some no Dia livre; visita marcada ou contato hoje fica fora); em "Avisos e widgets" o aviso de contato e o widget viraram um item só ("Faz tempo que não vê", começa como Os dois); Humor: os nomes da lista entram no grupo Pessoas de "Todas as opções". **N17.5 completo.**
 
 > **Feito na N17.1:** lista com fichas de grupo, cartão do próximo aniversário, ficha da pessoa (Ligar, Mensagem pelo WhatsApp, Vi hoje), telas **Aniversários** e **Visitas** (só a lista e o Vi hoje; avisos e intervalo ficam para N17.2 e N17.3), guia "Como usar Pessoas". Ainda sem Busca, Diário e Jornada.
 > **Feito na N17.2 (v0.227.0):** aniversários na Agenda (este ano e o próximo, renovados sozinhos; ficha "Pessoas"), aviso no sino 3 dias antes e no dia (chaves separadas; o compromisso da Agenda não repete o aviso), widget "Próximo aniversário" (o próximo e quem mais faz em 7 dias). Em "Avisos e widgets", Aniversários começa como **Os dois**. O "X dias antes" ficou fixo em 3 (dá para virar escolha depois).

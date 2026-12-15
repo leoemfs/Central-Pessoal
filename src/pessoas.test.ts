@@ -256,3 +256,33 @@ test('toque de Pessoas: só depois da sessão longa, respeita Dia livre, silênc
   assert.equal(has(off), false);
   assert.equal(has({ ...d0, people: [] }), false);
 });
+
+test('N17.5b: widget "Faz tempo que não vê"', async () => {
+  const { missingPeople, missLabel, MISS_DAYS } = await import('./pessoas.ts');
+  const today = '2026-12-15';
+  const list = [
+    P({ name: 'Ana', every: 7, seen: ['2026-11-20'] }), // 25 dias; prazo de 7: 18 dias atrasada
+    P({ name: 'Bia', every: 30, seen: ['2026-12-01'] }), // dentro do prazo
+    P({ name: 'Caio', seen: ['2026-10-01'] }), // sem intervalo, 75 dias
+    P({ name: 'Duda', talked: ['2026-12-01'] }), // sem intervalo, 14 dias: fica fora
+    P({ name: 'Edu', every: 7, seen: ['2026-11-01'], visit: { date: '2026-12-20', time: '' } }), // visita marcada segura
+    P({ name: 'Fê', createdAt: '2026-09-01T10:00:00.000Z' }), // nunca vista, na lista há mais de 30 dias
+    P({ name: 'Gil', seen: [today], every: 7 }), // vista hoje
+  ];
+  const m = missingPeople(list, today);
+  assert.deepEqual(m.map((x) => x.person.name), ['Ana', 'Fê', 'Caio']);
+  assert.equal(missLabel(m[0]), 'faz 3 semanas');
+  assert.equal(missLabel(m[1]), 'ainda sem encontro anotado');
+  assert.equal(missingPeople(list, today, 1).length, 1);
+  assert.equal(missingPeople([P({ name: 'Hugo', seen: [`2026-11-${String(15 - (MISS_DAYS - 30)).padStart(2, '0')}`] })], today).length, 1);
+  assert.deepEqual(missingPeople([], today), []);
+});
+
+test('N17.5b: Diário guarda com quem foi o dia', async () => {
+  const { peopleNames } = await import('./pessoas.ts');
+  const ppl = [P({ id: 'a', name: 'Ana' }), P({ id: 'b', name: 'Bruno' })];
+  assert.deepEqual(peopleNames(ppl, ['b', 'sumiu', 'a']), ['Ana', 'Bruno']);
+  assert.deepEqual(peopleNames(ppl, undefined), []);
+  const d = normalize({ journal: [{ id: 'j1', title: 'Almoço', people: ['a', 3, 'a', ''] }, { id: 'j2', title: 'Velho' }] });
+  assert.deepEqual(d.journal.map((j) => j.people), [['a'], []]);
+});

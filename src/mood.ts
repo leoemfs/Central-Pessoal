@@ -26,6 +26,21 @@ export const MOOD_GROUPS: { title: string; tags: string[] }[] = [
 const BUILT_IN = MOOD_GROUPS.flatMap((g) => g.tags);
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+/** N17.5b: grupos da gaveta "Todas as opções". O grupo Pessoas ganha os nomes da sua lista
+ *  (módulo Pessoas à mostra), sem repetir o que já existe; por último, "Minhas". */
+export function moodGroups(d: AppData): { title: string; tags: string[] }[] {
+  const names = d.settings.hiddenModules.includes('pessoas') ? [] : d.people.map((p) => p.name.trim().slice(0, 30)).filter(Boolean);
+  return [
+    ...MOOD_GROUPS.map((g) => {
+      if (g.title !== 'Pessoas') return g;
+      const tags = [...g.tags];
+      for (const n of [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'))) if (!tags.some((t) => same(t, n))) tags.push(n);
+      return { ...g, tags };
+    }),
+    { title: 'Minhas', tags: d.settings.moodTags },
+  ];
+}
+
 /** Fileira do cartão: fixadas (★), depois as suas, depois as mais usadas nos últimos 60 dias, e por fim as marcadas no dia. */
 export function quickMoodTags(d: AppData, day: string = todayISO(), max = 14): string[] {
   const { moodPinned: pinned, moodTags: mine } = d.settings;
