@@ -19,10 +19,11 @@ import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
 import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, overdueContacts, toggleTalked } from './pessoas.ts';
+import { rainDetail, type Rain } from './tempo.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'tempo';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -61,6 +62,8 @@ export interface NoticeEnv {
   needsBackup?: boolean;
   cloudStuck?: boolean;
   cloudDays?: number | null;
+  /** N16: chuva prevista para o que resta de hoje (vem do Tempo, guardado no aparelho). */
+  rain?: Rain | null;
 }
 
 const PROX_BILLS = 7;
@@ -287,6 +290,20 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       ref: 'encerramento',
       done: 'Abrir',
       edit: { to: 'eventos', label: 'Metamorfose' },
+    });
+  }
+
+  // N16: "Hoje vai chover", uma vez por dia (dispensado, só volta amanhã).
+  if (env.rain && !hidden.has('tempo')) {
+    out.push({
+      key: `tempo:${today}`,
+      group: 'hoje',
+      kind: 'tempo',
+      title: 'Hoje vai chover',
+      meta: rainDetail(env.rain),
+      ref: 'chuva',
+      done: 'Ok, entendi',
+      edit: { to: 'tempo', label: 'Tempo' },
     });
   }
 

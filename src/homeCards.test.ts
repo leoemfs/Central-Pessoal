@@ -35,5 +35,7 @@ test('E81: convite liga e desliga pelo layout antigo, e a grade já fica gravada
 test('E81: dados antigos ficam sem grade salva (sai do layout); backup com grade volta igual', () => {
   assert.equal(normalize({ version: 2, settings: {} }).settings.homeGrid, null);
   const g = [{ tamanho: 'P', semCor: true, widgets: ['mes'], girar: false }];
-  assert.deepEqual(normalize({ version: 2, settings: { homeGrid: g } }).settings.homeGrid, g);
+  // N16: backup de antes do Tempo ganha o widget Tempo no topo; backup com o ajuste do Tempo volta igual.
+  assert.deepEqual(normalize({ version: 2, settings: { homeGrid: g } }).settings.homeGrid, [{ tamanho: 'M', semCor: false, widgets: ['tempo'], girar: false }, ...g]);
+  assert.deepEqual(normalize({ version: 2, settings: { homeGrid: g, weather: { mode: null, city: null } } }).settings.homeGrid, g);
 });

@@ -34,6 +34,7 @@ const LINKS: { path: string; hint: string }[] = [
   { path: 'saude', hint: 'Água e sono; em breve dieta, remédios e consultas' },
   { path: 'arquivo', hint: 'Anotações rápidas e informações importantes' },
   { path: 'pessoas', hint: 'Quem importa, aniversários e visitas' },
+  { path: 'tempo', hint: 'Previsão do tempo e aviso de chuva' },
   { path: 'voce', hint: 'Perfil, metas e sugestões para você' },
   { path: 'jornada', hint: 'Desbloqueia com 14 dias de uso' },
   { path: 'ajustes', hint: 'Aparência, módulos, barras, conta Google, backup e dados' },

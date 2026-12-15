@@ -55,6 +55,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Progresso', icon: 'bars', to: 'progresso', section: 'progresso' },
       { label: 'Rotinas', icon: 'clock', to: 'rotinas', section: 'rotinas' },
       { label: 'Saúde', icon: 'heartPulse', to: 'saude', section: 'saude' },
+      { label: 'Tempo', icon: 'weather', to: 'tempo', section: 'tempo' },
     ],
   },
   {

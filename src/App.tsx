@@ -26,6 +26,7 @@ import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
 import { AniversariosPage, PessoasPage, VisitasPage } from './modules/Pessoas';
+import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
 import { Revisao } from './modules/Revisao';
 import { Jornada } from './modules/Jornada';
@@ -121,6 +122,8 @@ export const SECTIONS: Section[] = [
   { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
   // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
   { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },
+  // N16: Tempo (uma tela só, sem barra de módulo; o + abre o do Início).
+  { path: 'tempo', label: 'Tempo', icon: 'weather', view: TempoPage },
   { path: 'aniversarios', label: 'Aniversários', icon: 'cake', view: AniversariosPage, fab: 'pessoas/nova' },
   { path: 'visitas', label: 'Visitas', icon: 'check', view: VisitasPage, fab: 'pessoas/nova' },
   { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },

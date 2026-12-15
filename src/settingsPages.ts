@@ -72,6 +72,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões' },
   { page: 'modulos', key: 'som', label: 'Som das práticas', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
   { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
+  { page: 'modulos', key: 'tempo', label: 'Cidade do Tempo', words: 'clima previsão chuva localização cidade temperatura' },
   { page: 'modulos', key: 'eventos', label: 'Eventos especiais', words: 'eventos metamorfose convite ano' },
   { page: 'notificacoes', key: 'avisos', label: 'Avisos dos módulos', words: 'avisos widgets sino contas tarefas hábitos compromissos desligar' },
   { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },

@@ -4,7 +4,7 @@ import { archiveGuide, GUIDES, markSeen, showGuideCard, visibleGuides } from './
 
 test('E43: guia de módulo guardado não aparece na central', () => {
   assert.deepEqual(visibleGuides(() => false).map((g) => g.id), GUIDES.map((g) => g.id));
-  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'listas', 'nucleo', 'pessoas']);
+  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'listas', 'nucleo', 'pessoas', 'tempo']);
 });
 
 test('E43: marcar como visto não repete', () => {

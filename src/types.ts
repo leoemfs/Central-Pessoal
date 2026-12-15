@@ -1,3 +1,4 @@
+import type { WeatherSettings } from './tempo.ts';
 import type { JourneyState } from './jornada/rules.ts';
 // ---------- Organização ----------
 
@@ -424,6 +425,8 @@ export interface Settings {
   googleCalendar: GoogleCalendarSettings;
   /** E69: central de avisos (sino): avisos dispensados (chave → dia) e adiados (chave → até quando) e a dica "puxe" já vista. */
   notices: NoticeState;
+  /** N16: de onde vem a previsão do Tempo (localização do celular ou cidade escolhida). */
+  weather: WeatherSettings;
 }
 
 export interface GoogleCalendarSettings {
