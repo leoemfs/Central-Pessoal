@@ -52,7 +52,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'listas', ritmo: 'diario', revisao: 'objetivos', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -358,6 +358,20 @@ export function Dashboard() {
           <div className="btn-row">
             {!data.settings.hiddenModules.includes('eventos') && <a className="btn soft" href="#/eventos">Abrir Eventos</a>}
             <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, tempoEventos: 'ok' } }))}>Entendi</button>
+          </div>
+        </section>
+      )}
+      {data.settings.listasNotas === 'aviso' && (
+        <section className="card raised" aria-label="Listas em Notas">
+          <div className="card-head">
+            <h2>Listas agora mora em Notas</h2>
+          </div>
+          <p className="small" style={{ marginTop: 0 }}>
+            Abra <strong>Notas</strong> e toque em <strong>Listas</strong> na barra de baixo: abas Listas · Compras · Preços, e Receitas no ⋮. Os Arquivados de Notas foram para o ⋮. Nada foi perdido.
+          </p>
+          <div className="btn-row">
+            {!data.settings.hiddenModules.includes('arquivo') && <a className="btn soft" href="#/listas">Abrir Listas</a>}
+            <button type="button" className="btn" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, listasNotas: 'ok' } }))}>Entendi</button>
           </div>
         </section>
       )}

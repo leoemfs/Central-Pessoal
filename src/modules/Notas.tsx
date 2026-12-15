@@ -19,7 +19,7 @@ const RichEditor = lazy(() => import('./estudos/Editor'));
 
 /**
  * Notas e Banco de ideias (M17). Telas: #/arquivo (Notas, fichas de categoria) · #/ideias (situação e etiqueta)
- * · #/notasarq (Arquivados). Endereços de ação: <tela>/menu (+), /nova, /ideia, /categorias, /abrir-<id> (busca).
+ * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /ideia, /categorias, /abrir-<id> (busca).
  */
 
 type Mode = 'notas' | 'ideias' | 'arquivados';
@@ -58,6 +58,8 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
       icon: grid ? 'list' : 'grid',
       run: () => update((d) => ({ ...d, settings: { ...d.settings, notesView: grid ? 'lista' : 'grade' } })),
     },
+    // E85: Arquivados saiu da barra (o espaço virou Listas) e mora aqui no ⋮.
+    mode !== 'arquivados' && { id: 'arquivados', label: 'Arquivados', icon: 'archive', run: () => go('notasarq') },
   ]);
 
   const selected = data.notes.find((n) => n.id === selectedId) ?? null;
