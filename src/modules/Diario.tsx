@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { useSubAction } from '../router';
@@ -9,7 +9,12 @@ import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
 import { usePageMenu } from '../PageMenu';
-import { NOTE_COLORS } from '../noteColors';
+import { docFor, docToPlain, hasFormat } from '../richText';
+import { RichView } from './RichView';
+import type { RichNode } from '../types';
+
+// E82: o editor de texto é o mesmo do Notebook e de Notas (carrega só quando abre o registro).
+const RichEditor = lazy(() => import('./estudos/Editor'));
 import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
 import { peopleNames } from '../pessoas';
@@ -188,7 +193,7 @@ export function Diario({ route }: ViewProps) {
               )}
               <h3 className="entry-title">{entryTitle(e)}</h3>
               {entrySummary(e) && <p className="entry-summary">{entrySummary(e)}</p>}
-              {isOpen && e.content.trim() && <div className="entry-content">{e.content}</div>}
+              {isOpen && e.content.trim() && (e.doc && hasFormat(e.doc) && docToPlain(e.doc) === e.content.replace(/\s+$/, '') ? <RichView doc={e.doc} className="entry-content" /> : <div className="entry-content">{e.content}</div>)}
               {isOpen && peopleNames(data.people, e.people).length > 0 && (
                 <p className="muted small entry-people">
                   <Icon name="people" size={14} /> Com {joinNames(peopleNames(data.people, e.people))}
@@ -240,7 +245,9 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
   const [time, setTime] = useState(entry ? localTime(entry.createdAt) : nowTime());
   const [title, setTitle] = useState(entry?.title ?? '');
   const [summary, setSummary] = useState(entry?.summary ?? '');
-  const [content, setContent] = useState(entry?.content ?? '');
+  // E82: o texto vem do editor (documento com formatação); `content` guarda o texto simples.
+  const [startDoc] = useState(() => docFor(entry?.content ?? '', entry?.doc));
+  const docRef = useRef<RichNode>(startDoc);
   const [tag, setTag] = useState(entry?.tag ?? '');
   const [color, setColor] = useState(entry?.color ?? '');
   // M44: pergunta do dia (só em registro novo). `answered` = a pergunta que a pessoa escolheu responder.
@@ -277,6 +284,8 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
   }
 
   async function save() {
+    const doc = docRef.current;
+    const content = docToPlain(doc);
     if (!title.trim() && !content.trim() && !photos.length) return setError('Escreva um título ou o texto do registro.');
     try {
       for (const p of photos) if (fresh[p.id]) await saveFile(p.id, fresh[p.id].blob);
@@ -295,6 +304,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       photos,
       prompt: answered,
       color,
+      doc: hasFormat(doc) ? doc : null,
       people: withIds.filter((id) => data.people.some((p) => p.id === id)),
       updatedAt: new Date().toISOString(),
     };
@@ -365,9 +375,20 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       <Field label="Resumo" hint="Opcional — se ficar vazio, o começo do texto é usado.">
         <input className="input" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Uma pequena descrição do registro…" />
       </Field>
-      <Field label="Descrição completa">
-        <textarea className="input" rows={7} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Escreva livremente sobre seu dia, acontecimentos, pensamentos e experiências…" />
-      </Field>
+      <div className="field">
+        <span className="field-label">Descrição completa</span>
+        <Suspense fallback={<div className="input" style={{ minHeight: 160 }} />}>
+          <RichEditor
+            variant="diario"
+            label="Descrição completa"
+            doc={startDoc}
+            onChange={(d) => (docRef.current = d)}
+            placeholder="Escreva livremente sobre seu dia, acontecimentos, pensamentos e experiências…"
+            card={{ value: color, onPick: setColor }}
+            action={{ label: 'Salvar', icon: 'send', run: () => void save() }}
+          />
+        </Suspense>
+      </div>
       {folks.length > 0 && (
         <div className="field">
           <span className="field-label">Com quem foi o dia (opcional)</span>
@@ -387,17 +408,6 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       <div className="field">
         <span className="field-label">Etiqueta (opcional)</span>
         <Chips label="Etiqueta" value={tag} onChange={(v) => setTag(v === tag ? '' : v)} options={JOURNAL_TAGS.map((t) => ({ value: t, label: t }))} />
-      </div>
-      <div className="field">
-        <span className="field-label">Cor (opcional)</span>
-        <div className="color-row" role="radiogroup" aria-label="Cor do registro">
-          {[{ id: '', name: 'Sem cor' }, ...NOTE_COLORS].map((c) => (
-            <button key={c.id || '_none'} type="button" role="radio" aria-checked={color === c.id} aria-label={c.name} title={c.name} className={`color-dot${c.id ? ` nc-${c.id}` : ' none'}${color === c.id ? ' on' : ''}`} onClick={() => setColor(c.id)}>
-              {!c.id && <Icon name="x" size={18} />}
-              {color === c.id && c.id && <Icon name="check" size={18} />}
-            </button>
-          ))}
-        </div>
       </div>
       <div className="field">
         <span className="field-label">Fotos {photos.length > 0 && <span className="muted small">({photos.length} de {MAX_PHOTOS})</span>}</span>
