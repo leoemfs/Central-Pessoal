@@ -1,0 +1,40 @@
+# Pessoas (N17)
+
+> **Situação: ideia (15/12).** Falta o Leonardo aprovar o desenho abaixo e escolher a prévia.
+> **Tamanho:** G, dividido em partes. Cada parte é uma sessão de construção, só depois de aprovada.
+
+**O pedido (Leonardo, 15/12):** "Quem são as pessoas importantes pra você? Anote o nome delas e o que são pra você. Criar lembretes de visita e aniversário. Lembrar o usuário de que, apesar do controle, existe vida fora do celular. Quero que a Central também o aproxime do que mais importa: as pessoas."
+
+## Onde se encaixa
+**Módulo próprio, "Pessoas"** (recomendado). Por quê:
+- **Você** é sobre a própria pessoa (perfil, metas); misturar outras pessoas ali confunde.
+- **Agenda** só mostra datas; ela **recebe** os aniversários e visitas, mas não guarda quem é a pessoa.
+- **Diário** guarda o que aconteceu; ele pode **citar** pessoas, mas não é o lugar delas.
+- Um módulo próprio deixa o assunto com o peso que ele merece: é o único módulo que aponta **para fora do celular**.
+
+**Afeta** (pelo Mapa dos módulos): Agenda (aniversários e visitas entram sozinhos, como Saúde e Carreira), Início (widget), sino (avisos), Diário (marcar com quem foi o dia), Humor (grupo "Pessoas" do M46), Jornada (missões), Revisão semanal, Busca, backup (`normalize()`).
+
+## Partes
+| Parte | O que faz | Tam. |
+|---|---|---|
+| **N17.1 Pessoas** | Lista de pessoas: nome, **o que ela é para você** (mãe, melhor amigo, avó…; fichas de escolha com "criar nova"), foto ou emoji, aniversário (dia e mês; ano opcional, para a idade), **uma frase livre** ("por que ela importa"), telefone (botão para ligar ou mandar mensagem). Grupos simples: Família · Amigos · Trabalho · Outros (fichas de filtro com contagem). | M |
+| **N17.2 Aniversários** | Próximos aniversários no topo; aviso no sino no dia e X dias antes (padrão: 3 dias); entram sozinhos na Agenda **todo ano** (sem depender do M5). Widget "Próximo aniversário". | M |
+| **N17.3 Visitas e contato** | Para cada pessoa, **de quanto em quanto tempo** quer ver ou falar (toda semana, a cada 15 dias, todo mês, a cada 3 meses, sem lembrete). Botão "Vi hoje" / "Falei hoje" (um toque). Quando passa do prazo: aviso leve ("Faz 5 semanas que você não vê a vó Maria"). Visita marcada vira compromisso na Agenda. | M |
+| **N17.4 Vida fora do celular** | Toques leves, nunca cobrança: (a) frase no Início de vez em quando ("O melhor do dia pode estar fora da tela"); (b) no fim de uma sessão longa no app, convite para mandar mensagem a alguém da lista; (c) na Revisão semanal, "Com quem você esteve esta semana?". Respeita o **Dia livre** (DiaLivre) e o **N14 Toques do dia**. | P |
+
+## Ligações
+- **Jornada:** ações "Vi alguém querido" e "Liguei para alguém" dão XP; missão da semana "Encontrar uma pessoa da lista". Nada de punição por não ver.
+- **Widgets:** "Próximo aniversário" e "Faz tempo que não vê" (com botão "Vi hoje").
+- **Avisos:** aniversário (dia e antes), contato atrasado. Entram em Configurações › Avisos e widgets.
+- **Barra e subabas:** casa do módulo no meio; ferramentas: **Aniversários** e **Visitas**. + cria pessoa, visita, e **Categorias** (o que ela é para você) por último.
+- **Outros módulos:** Agenda (cópias automáticas), Diário (marcar pessoas no registro), Humor (grupo Pessoas), Revisão semanal, Busca.
+- **Design:** prévia antes de construir (perguntar se simples ou navegável).
+
+## Cuidados
+- Dados só no aparelho (como o resto do app); telefone e foto são opcionais.
+- Tom sempre carinhoso, nunca de "meta atrasada": o objetivo é aproximar, não cobrar.
+- Ao construir, seguir `docs/padrao-do-app.md` e incluir o guia "Como usar".
+
+## Perguntas para o Leonardo (antes de especificar de vez)
+1. O nome do módulo: **Pessoas** ou outro (ex.: "Quem importa")?
+2. Importar os contatos do celular (só no app Android, N4) ou digitar à mão no começo?
