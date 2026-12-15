@@ -72,6 +72,17 @@ Objetivos + Você + Revisão viram **um módulo só**, com o id interno `objetiv
 
 **Como ficou (v0.240.0):** igual às Ligações. Memórias entrou no Diário como tela "Em breve" (pedido do Leonardo). O Você saiu da lista de módulos da montagem (o perfil mora em Evolução).
 
+## Ligações: pacote Tempo e Eventos (15/12)
+**Tempo** sai da lista de módulos e vira **atalho da gaveta** (a tela `#/tempo` continua igual). **Eventos** entra na lista de módulos com o id `eventos` (dados da Metamorfose em `metamorfoses` não mudam). De 13 para **12 módulos**.
+1. **Jornada:** nada muda. Missões do mês (20 XP · 10 ouro), chefe O Excesso e asas seguem iguais; o bichinho da Metamorfose (Jornada) continua abrindo Eventos. Funciona com a Jornada desligada.
+2. **Widgets:** os mesmos. "Tempo" continua no Início e abre a tela do Tempo; deixa de depender de módulo ligado (sai pelo Personalizar cartões). "Convite da Metamorfose" passa a pertencer ao módulo Eventos (some se ele for desligado).
+3. **Avisos e notificações:** os mesmos. Aviso de chuva no sino abre o Tempo (liga e desliga na lista Avisos e widgets). Avisos da Metamorfose (missões, revisões, encerramento) abrem Eventos.
+4. **Barra e subabas:** casa de Eventos com abas **Em andamento · Anteriores**. **Em andamento** = a tela de hoje (convite, passos, missões do mês, proposta, diagnóstico; fora da época, "Nenhum evento agora" e o resumo do último). **Anteriores** = edições passadas, com a retrospectiva. Barra **Histórico · Eventos · Compromisso**, agora **sempre** (antes só com o compromisso assinado). ⋮: Banco de desafios e as ações de participar/recusar, como hoje. Menu do +: o do Início (Eventos não cria nada).
+5. **Outros módulos:** **Configurações**: a chave "Eventos especiais" vira o liga/desliga do módulo Eventos (um lugar só; desligado vai para Guardados, com o histórico guardado). Quem tinha a chave desligada fica com Eventos guardado. "Cidade do Tempo" fica sempre à vista. **Gaveta**: Eventos entra na grade; **Tempo** entra nos atalhos (Ajustes · Como usar · Sincronizar · Você · Tempo); o atalho Eventos sai. **Favoritos**: Eventos pode ir para a barra; Tempo favorito é trocado pelo próximo da lista. **Montagem**: Tempo sai da lista, Eventos entra. **Busca**: "Eventos especiais" leva ao liga/desliga do módulo. **Evolução**: metas da Metamorfose seguem com o selo. **Computador**: Eventos vai para Planejamento e Tempo para Geral. **Endereços** iguais (`#/eventos`, `#/metahist`, `#/compromisso`, `#/tempo`). Aviso único no Início, uma vez: "Eventos virou módulo e o Tempo virou atalho na gaveta. Nada foi perdido." Atualizar o Mapa dos módulos.
+6. **Design:** prévia aprovada (https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV, seção Eventos e "Quem já usa").
+
+**A decidir:** a barra tem **Histórico** e a aba **Anteriores** mostra a mesma lista (repete). Recomendação: o espaço da barra vira **Desafios** (o Banco de desafios sai do ⋮): barra **Desafios · Eventos · Compromisso**.
+
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
