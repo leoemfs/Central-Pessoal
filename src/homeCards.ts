@@ -38,7 +38,7 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'orcamento', label: 'Orçamento', mod: 'financas' },
   { id: 'vale', label: 'Vale', mod: 'financas' },
   { id: 'guardar', label: 'Guardar hoje (caixinhas)', mod: 'financas' },
-  { id: 'listas', label: 'Listas fixadas', mod: 'listas' },
+  { id: 'listas', label: 'Listas fixadas', mod: 'arquivo' },
   { id: 'objetivos', label: 'Objetivos', mod: 'objetivos' },
   { id: 'estudos', label: 'Estudando agora', mod: 'estudos' },
   { id: 'paravoce', label: 'Para você', mod: 'objetivos' },

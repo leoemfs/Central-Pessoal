@@ -4,14 +4,16 @@ import { activeIndex, barItems, menuModules, placeFavorite, swapIntoBar, barFor,
 
 test('favoritos: sempre 3, válidos e sem repetir (quem tinha 4 fica com os 3 primeiros)', () => {
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
-  assert.deepEqual(normalizeFavorites(['listas', 'listas', 'xyz']), ['listas', 'financas', 'diario']);
+  // E85: Listas entrou em Notas: o favorito antigo vira Notas.
+  assert.deepEqual(normalizeFavorites(['listas', 'listas', 'xyz']), ['arquivo', 'financas', 'diario']);
+  assert.deepEqual(normalizeFavorites(['listas', 'arquivo', 'agenda']), ['arquivo', 'agenda', 'financas']);
   assert.deepEqual(normalizeFavorites(['financas', 'diario', 'agenda', 'listas']), ['financas', 'diario', 'agenda']);
   assert.deepEqual(normalizeFavorites(['nucleo', 'voce', 'jornada', 'diario']), ['nucleo', 'jornada', 'diario']); // E52: Você é atalho, não favorito
   assert.deepEqual(normalizeFavorites('lixo'), DEFAULT_FAVORITES);
 });
 
 test('itens dos favoritos', () => {
-  assert.deepEqual(favoriteItems(['financas', 'listas', 'jornada']).map((f) => f.label), ['Finanças', 'Listas', 'Jornada']);
+  assert.deepEqual(favoriteItems(['financas', 'arquivo', 'jornada']).map((f) => f.label), ['Finanças', 'Notas', 'Jornada']);
 });
 
 test('E59: escolher o módulo de um espaço troca só aquele espaço; repetido troca de lugar', () => {
@@ -61,9 +63,13 @@ test('item ativo e texto do topo', () => {
   const nu = barFor('progresso')!;
   assert.equal(nu.id, 'nucleo');
   assert.deepEqual(crumb(nu, activeIndex(nu, 'rotinas')), { module: 'Corpo e mente', page: 'Rotinas' });
+  // E85: Listas mora em Notas; as abas Compras e Preços marcam Listas, e Arquivados (no ⋮) marca Notas.
   const li = barFor('precos')!;
-  assert.equal(li.id, 'listas');
-  assert.equal(activeIndex(li, 'compras'), 0);
+  assert.equal(li.id, 'arquivo');
+  assert.equal(activeIndex(li, 'compras'), 2);
+  assert.equal(activeIndex(li, 'listas'), 2);
+  assert.equal(activeIndex(li, 'notasarq'), 1);
+  assert.deepEqual(crumb(li, activeIndex(li, 'precos')), { module: 'Notas', page: 'Listas' });
 });
 
 test('regra: cada item da barra é uma tela diferente, e nenhuma tela se repete entre módulos', () => {
@@ -81,8 +87,7 @@ test('E21: dentro do módulo, a casa fica sempre no centro (o jeito antigo da ba
   assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['controle', 'financas', 'contas'], 1]);
   assert.deepEqual(ids(barItems(barFor('contas')!, favs, 'fixo')), [['controle', 'financas', 'contas'], 1]);
   assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['tarefas', 'agenda', 'proximos'], 1]);
-  assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['compras', 'listas', 'precos'], 1]);
-  assert.deepEqual(ids(barItems(barFor('arquivo')!, favs)), [['ideias', 'arquivo', 'notasarq'], 1]);
+  assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['ideias', 'arquivo', 'listas'], 1]);
 });
 
 test('atalhos da coluna do computador: padrão e só módulos válidos', () => {

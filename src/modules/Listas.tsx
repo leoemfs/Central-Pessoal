@@ -18,7 +18,7 @@ import {
 import { defaultAccount } from '../accounts';
 import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
-import { CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, StickyHead, Toggle, useBackToClose, type IconName } from '../ui';
+import { CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 const parseNum = (t: string) => {
@@ -46,15 +46,7 @@ export function Listas({ route }: ViewProps) {
     if (route.sub === 'precos') goReplace('precos');
   }, [route.n, route.sub]);
   const list = data.lists.find((l) => l.id === route.sub);
-  // E43: o guia fica no ⋮ da casa de Listas (antes da busca), não dentro de uma lista.
-  usePageMenu(
-    list
-      ? []
-      : [
-          { id: 'guia', label: 'Como usar Listas', icon: 'info', run: () => setGuide(true) },
-          guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'listas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'listas') } })) },
-        ],
-  );
+  useListasMenu(!list, () => setGuide(true), guideOff, update);
   if (list) return <ListPage list={list} />;
   const ADD = [
     { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'cart' as IconName, run: () => setNewOpen('') },
@@ -62,7 +54,6 @@ export function Listas({ route }: ViewProps) {
   ];
   return (
     <>
-      <PageHeader title="Listas" />
       <ListsHome key={route.sub} initialFilter={(route.sub === 'cozinha' || route.sub === 'receitas') && recipeCat ? recipeCat : 'todas'} onNew={(c) => setNewOpen(c)} />
       {newOpen !== null && <NewListSheet categoryId={newOpen} onClose={() => setNewOpen(null)} />}
       {menu && (
@@ -115,17 +106,57 @@ export function Listas({ route }: ViewProps) {
   );
 }
 
-/** Listas › Preços (barra de baixo). */
+type ListasTab = 'listas' | 'compras' | 'precos';
+
+/** E85: Listas mora em Notas, com as abas Listas · Compras · Preços (cada aba é uma tela: #/listas, #/compras, #/precos). */
+function ListasTabs({ tab }: { tab: ListasTab }) {
+  return (
+    <Segmented
+      label="Parte de Listas"
+      swipe
+      value={tab}
+      onChange={(t) => t !== tab && goReplace(t)}
+      options={[
+        { value: 'listas', label: 'Listas' },
+        { value: 'compras', label: 'Compras' },
+        { value: 'precos', label: 'Preços' },
+      ]}
+    />
+  );
+}
+
+/** ⋮ das abas de Listas: Receitas e o guia (a busca entra sozinha, por último). */
+function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean, update: ReturnType<typeof useStore>['update']) {
+  usePageMenu(
+    on
+      ? [
+          { id: 'receitas', label: 'Receitas', icon: 'pot', run: () => go('listas/receitas') },
+          { id: 'guia', label: 'Como usar Listas', icon: 'info', run: openGuide },
+          guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'listas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'listas') } })) },
+        ]
+      : [],
+  );
+}
+
+/** Menu ⋮ e guia nas abas Compras e Preços. */
+function TabExtras() {
+  const { data, update } = useStore();
+  const [guide, setGuide] = useState(false);
+  useListasMenu(true, () => setGuide(true), data.settings.guidesOff.includes('listas'), update);
+  return guide ? <ListasGuideSheet onClose={() => setGuide(false)} /> : null;
+}
+
+/** Notas › Listas › Preços. */
 export function PrecosPage() {
   return (
     <>
-      <PageHeader title="Preços" />
-      <Prices />
+      <Prices tabs={<ListasTabs tab="precos" />} />
+      <TabExtras />
     </>
   );
 }
 
-/** Listas › Compras (barra de baixo): as compras concluídas pelas listas. */
+/** Notas › Listas › Compras: as compras concluídas pelas listas. */
 export function ComprasPage() {
   const { data } = useStore();
   const rows = purchaseHistory(data);
@@ -141,7 +172,8 @@ export function ComprasPage() {
   }
   return (
     <>
-      <PageHeader title="Compras" />
+      <PageHeader title="Listas" tabs={<ListasTabs tab="compras" />} />
+      <TabExtras />
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -282,7 +314,11 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
   };
   return (
     <>
-      <StickyHead>
+      <PageHeader
+        title="Listas"
+        tabs={
+          <>
+            <ListasTabs tab="listas" />
       <div className="chips cat-chips" role="group" aria-label="Categorias">
         <button type="button" aria-pressed={filter === 'todas'} className={`chip-btn${filter === 'todas' ? ' on' : ''}`} onClick={() => setFilter('todas')}>
           Todas <b>{data.lists.length}</b>
@@ -296,7 +332,9 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
           </button>
         ))}
       </div>
-      </StickyHead>
+          </>
+        }
+      />
       <ListasGuideCard />
       {data.lists.length === 0 && filter === 'todas' && (
         <section className="card">
@@ -1758,7 +1796,7 @@ function readPriceCat(): string {
   }
 }
 
-function Prices() {
+function Prices({ tabs }: { tabs: ReactNode }) {
   const { data } = useStore();
   const cats = priceCategories(data);
   const [catState, setCatState] = useState(readPriceCat);
@@ -1793,8 +1831,12 @@ function Prices() {
   return (
     <>
       {/* E47: fichas iguais às de Listas (ícone da categoria e quantos produtos há em cada), presas no topo. */}
-      {cats.length > 1 && (
-        <StickyHead>
+      <PageHeader
+        title="Listas"
+        tabs={
+          <>
+            {tabs}
+            {cats.length > 1 && (
           <Chips
             label="Categoria de preços"
             value={cat}
@@ -1812,8 +1854,10 @@ function Prices() {
               count: data.products.filter((p) => p.categoryId === c.id).length,
             }))}
           />
-        </StickyHead>
-      )}
+            )}
+          </>
+        }
+      />
       <section className="card raised">
         <div className="card-head">
           <h2>{isMarket ? 'Mercado de hoje' : 'Loja de hoje'}</h2>

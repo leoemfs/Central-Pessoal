@@ -103,9 +103,10 @@ export const SECTIONS: Section[] = [
   { path: 'historia', label: 'Sua história', icon: 'book', view: VoceHistoria },
   { path: 'controle', label: 'Controle', icon: 'gauge', view: Controle },
   { path: 'contas', label: 'Contas', icon: 'bank', view: Contas, fab: 'contas/menu' },
+  // E85: Listas mora em Notas (abas Listas · Compras · Preços; o 3º espaço da barra de Notas).
   { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
-  { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage },
-  { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage },
+  { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage, fab: 'listas/menu' },
+  { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage, fab: 'listas/menu' },
   { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage, fab: 'nucleo/menu' },
   { path: 'rotinas', label: 'Rotinas', icon: 'clock', view: RotinasPage, fab: 'rotinas/novo' },
   { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
@@ -645,7 +646,7 @@ export function App() {
               icon={it.icon}
               mod={placed ? bar!.id : it.id}
               center={!!placed && i === placed.home}
-              active={placed ? it.section === section.path : section.path === it.id || (!!bar && bar.id === it.id)}
+              active={placed ? i === barIndex : section.path === it.id || (!!bar && bar.id === it.id)}
               onTap={tapFor(it, i)}
             />
           ))}

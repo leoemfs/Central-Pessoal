@@ -42,7 +42,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     icon: 'receipt',
     title: 'Compras',
     text: [
-      'Na barra de baixo, à esquerda da casa de Listas.',
+      'Aba **Compras**, no topo de Listas (Listas mora em Notas: 3º espaço da barra de baixo).',
       'Mostra as compras concluídas, com total e loja. Tocar numa compra abre a despesa em Finanças.',
     ],
     to: 'Abrir as compras',
@@ -52,7 +52,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     icon: 'tag',
     title: 'Preços',
     text: [
-      'Na barra de baixo, à direita da casa de Listas.',
+      'Aba **Preços**, no topo de Listas. As **Receitas** ficam no ⋮.',
       'Anote preços no mercado e compare por unidade (R$/kg, R$/L). O cartão **Sem preço** junta o que falta preço.',
     ],
     to: 'Abrir os preços',
