@@ -313,7 +313,8 @@ export interface NoticeState {
   toques: ToquesSettings;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase';
+/** `pessoas` (N17.4): convite para mandar mensagem a alguém depois de uma sessão longa no app. */
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas';
 
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */

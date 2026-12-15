@@ -53,7 +53,7 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
             <div key={t.id} className="set-line set-switch nf-toque">
               <div className="set-text">
                 <strong>{t.label}</strong>
-                {t.id === 'frase' ? (
+                {t.id === 'frase' || t.id === 'pessoas' ? (
                   <span className="set-desc">{toqueTimeLabel(t.id, '')}</span>
                 ) : (
                   <input type="time" className="nf-time" value={it.time} aria-label={`Horário: ${t.label}`} onChange={(e) => e.target.value && (t.id === 'agua' ? setWater(e.target.value, more) : setItem(t.id, { time: e.target.value }))} />

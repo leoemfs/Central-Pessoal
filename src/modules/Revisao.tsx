@@ -18,6 +18,7 @@ import { applyTip, dismissTip } from '../rotinas';
 import { activeEdition, metaHabits, metaWeek } from '../metaAcompanhamento';
 import { archiveHabit } from '../habits';
 import { fmtDuration } from '../saude';
+import { avatarOf, weekCompany } from '../pessoas';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -34,6 +35,7 @@ export function Revisao() {
     const w = studyWeek(data.study, r.start, r.end < today ? r.end : today);
     return w.topicsDone.length || w.noteDays || w.cycles.length || w.focusMinutes ? w : null;
   }, [data.study, data.settings.hiddenModules, r.start, r.end, today]);
+  const company = useMemo(() => weekCompany(data.people, r.start, r.end), [data.people, r.start, r.end]);
   const label = `${short(start)} – ${short(r.end)}`;
   const title = `Revisão da semana ${label}`;
   const existing = data.journal.find((j) => j.tag === 'Revisão' && j.title === title);
@@ -308,6 +310,31 @@ export function Revisao() {
             </div>
           </dl>
         </section>
+
+        {/* N17.4: com quem você esteve (só com a lista de Pessoas; nunca como falha). */}
+        {!data.settings.hiddenModules.includes('pessoas') && data.people.length > 0 && (
+          <section className="card">
+            <div className="card-head">
+              <h2>Com quem você esteve esta semana?</h2>
+              <a className="link" href="#/visitas">Abrir</a>
+            </div>
+            {company.length === 0 ? (
+              <Empty>Nada marcado nesta semana. Esteve com alguém? Marque em Visitas com "Vi hoje" ou "Falei hoje".</Empty>
+            ) : (
+              <ul className="list">
+                {company.map((c) => (
+                  <li key={c.person.id} className="row">
+                    <span className="person-av" aria-hidden="true">{avatarOf(c.person)}</span>
+                    <div className="row-body">
+                      <span className="row-title">{c.person.name}</span>
+                      <span className="row-meta">{[c.seen && `viu ${c.seen === 1 ? '1 vez' : `${c.seen} vezes`}`, c.talked && `falou ${c.talked === 1 ? '1 vez' : `${c.talked} vezes`}`].filter(Boolean).join(' · ')}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {(r.care.total > 0 || r.saved.boxes.length > 0 || r.vouchers.length > 0) && (
           <section className="card">

@@ -6,6 +6,7 @@
  * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
  */
 import { isFreeDay } from './diaLivre.ts';
+import { LONG_SESSION_MIN, messageInvite } from './pessoas.ts';
 import type { AppData, ToqueId, ToquesSettings } from './types.ts';
 import { openNight, waterMet, waterOn, waterSetup } from './saude.ts';
 import { addDays, fromISO } from './utils.ts';
@@ -27,7 +28,12 @@ export const TOQUES: ToqueInfo[] = [
   { id: 'diario', label: 'Escrever no Diário', mod: 'diario', time: '21:30', on: true },
   { id: 'jornada', label: 'Visitar a Jornada', mod: 'jornada', time: '19:00', on: false },
   { id: 'frase', label: 'Frase do dia', mod: null, time: '', on: false },
+  // N17.4: depois de um tempo seguido no app, convite para mandar mensagem a alguém da lista.
+  { id: 'pessoas', label: 'Mandar mensagem a alguém', mod: 'pessoas', time: '', on: true },
 ];
+
+/** Toques sem hora marcada (só a frase "ao abrir" e o da sessão longa). */
+const NO_TIME: ToqueId[] = ['frase', 'pessoas'];
 
 export const MAX_OPTIONS = [1, 2, 3, 4, 5];
 
@@ -59,7 +65,7 @@ export function normalizeToques(raw: unknown): ToquesSettings {
     items: Object.fromEntries(
       TOQUES.map((t) => {
         const it = isRec(items[t.id]) ? (items[t.id] as Record<string, unknown>) : {};
-        const time = t.id === 'frase' ? '' : hm(it.time, t.time);
+        const time = NO_TIME.includes(t.id) ? '' : hm(it.time, t.time);
         const on = typeof it.on === 'boolean' ? it.on : t.on;
         if (t.id !== 'agua') return [t.id, { on, time }];
         const more = Array.isArray(it.more) ? cleanMore(time, it.more) : [...WATER_MORE].filter((x) => x !== time);
@@ -81,7 +87,7 @@ export function cleanMore(first: string, more: unknown[]): string[] {
 /** Todos os horários de um toque no dia, em ordem (a água pode ter vários). */
 export function toqueTimes(st: ToquesSettings, id: ToqueId): string[] {
   const it = st.items[id];
-  if (id === 'frase') return [''];
+  if (NO_TIME.includes(id)) return [''];
   return [...new Set([it.time, ...(id === 'agua' ? (it.more ?? []) : [])])].sort();
 }
 
@@ -95,6 +101,7 @@ export function inQuiet(time: string, q: ToquesSettings['quiet']): boolean {
 const startOf = (time: string, q: ToquesSettings['quiet']) => time || (q.on ? q.to : '00:00');
 
 export function toqueTimeLabel(id: ToqueId, time: string): string {
+  if (id === 'pessoas') return `Depois de ${LONG_SESSION_MIN} min seguidos no app, uma vez por dia`;
   return id === 'frase' || !time ? 'Ao abrir o app' : time;
 }
 
@@ -120,6 +127,7 @@ const TEXTS: Record<ToqueId, string[]> = {
   agua: ['Não se esqueça de beber água!', 'Hora de um copo de água?', 'Um gole de água agora faz bem.'],
   diario: ['Escrever faz bem: que tal anotar seu dia no Diário?', 'Duas linhas sobre o seu dia?', 'O Diário está aberto para você.'],
   jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],
+  pessoas: ['Que tal mandar uma mensagem para {pessoa}?', 'Um "oi" para {pessoa}?', '{pessoa} ia gostar de ter notícias suas.'],
   frase: [
     'Um dia de cada vez.',
     'Feito é melhor que perfeito.',
@@ -142,6 +150,8 @@ export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
       return d.journal.some((e) => localDay(e.createdAt) === today);
     case 'jornada':
       return d.journey.lastSeen?.date === today;
+    case 'pessoas':
+      return !messageInvite(d.people, today);
     default:
       return false;
   }
@@ -158,6 +168,7 @@ function localDay(iso: string): string {
 function available(d: AppData, t: ToqueInfo): boolean {
   if (t.mod && d.settings.hiddenModules.includes(t.mod)) return false;
   if (t.id === 'jornada') return !!d.journey.avatar;
+  if (t.id === 'pessoas') return d.people.length > 0;
   return true;
 }
 
@@ -167,17 +178,19 @@ export function toquesOnCount(d: AppData): number {
   return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t)).length;
 }
 
-/** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito. */
+/** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito.
+ *  O de Pessoas (N17.4) não tem hora nem entra no máximo: aparece uma vez por dia, depois de uma sessão longa. */
 export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; time: string }[] {
-  return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t))
+  return TOQUES.filter((t) => t.id !== 'pessoas' && st.items[t.id]?.on && available(d, t))
     .map((t) => ({ id: t.id, time: toqueTimes(st, t.id).find((x) => !x || !inQuiet(x, st.quiet)) ?? st.items[t.id].time }))
     .filter((t) => !t.time || !inQuiet(t.time, st.quiet))
     .sort((a, b) => startOf(a.time, st.quiet).localeCompare(startOf(b.time, st.quiet)))
     .slice(0, st.max);
 }
 
-/** Toques à mostra agora: já chegou a hora, fora do silêncio, não feitos e não dispensados. */
-export function dayToques(d: AppData, today: string, now: string, dismissed: Record<string, string> = {}): Toque[] {
+/** Toques à mostra agora: já chegou a hora, fora do silêncio, não feitos e não dispensados.
+ *  `sessionMin`: minutos seguidos no app agora (N17.4, convite de mandar mensagem). */
+export function dayToques(d: AppData, today: string, now: string, dismissed: Record<string, string> = {}, sessionMin = 0): Toque[] {
   const st = d.settings.notices.toques;
   if (inQuiet(now, st.quiet) || isFreeDay(d, today)) return [];
   const name = d.journey.avatar?.name?.trim() || 'Seu personagem';
@@ -193,6 +206,14 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
     const title = (turn > 0 ? texts[(texts.indexOf(pickText(texts, today)) + turn) % texts.length] : pickText(texts, today)).replace('{nome}', name);
     out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: time || 'Hoje', ...WHERE[p.id] });
   }
+  // N17.4: uma vez por dia, só depois de uma sessão longa. Fica fora do máximo (senão, com sono, água e Diário, nunca caberia).
+  const pk = `toque:pessoas:${today}`;
+  const pt = TOQUES.find((t) => t.id === 'pessoas')!;
+  const who = messageInvite(d.people, today);
+  if (st.items.pessoas?.on && available(d, pt) && who && sessionMin >= LONG_SESSION_MIN && !(pk in dismissed)) {
+    const first = who.name.trim().split(/\s+/)[0] || 'alguém';
+    out.push({ key: pk, id: 'pessoas', title: pickText(TEXTS.pessoas, today).replace('{pessoa}', first), meta: 'Você está há um tempo no app. Uma mensagem curta já aproxima.', time: 'Agora', ...WHERE.pessoas });
+  }
   return out;
 }
 
@@ -202,6 +223,7 @@ const WHERE: Record<ToqueId, { to: string; open: string }> = {
   diario: { to: 'diario/nova', open: 'Escrever' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
   frase: { to: 'nucleo', open: 'Núcleo' },
+  pessoas: { to: 'visitas', open: 'Ver pessoas' },
 };
 
 function metaOf(d: AppData, id: ToqueId, today: string): string {
