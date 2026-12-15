@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useStore } from './store';
 import { arrange, hideCard, moveCard, showCard, type CardInfo } from './cardLayout';
-import { Icon, notify } from './ui';
+import { Icon, notify, useBackToClose } from './ui';
 import { DragGrip, useDrop, type Dragging } from './cardDrag';
 
 /**
@@ -50,6 +50,8 @@ export function useEditScreen(screen: string): boolean {
 
 /** Faixa "Personalizando esta tela" com Restaurar padrão e Pronto. */
 export function EditBar({ onReset }: { onReset: () => void }) {
+  // O voltar do celular sai do modo de edição (em vez de sair da tela).
+  useBackToClose(() => set({ editing: false }));
   return (
     <div className="editbar" role="status">
       <span>Personalizando esta tela</span>
