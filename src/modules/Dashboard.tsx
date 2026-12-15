@@ -8,7 +8,6 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { setHeadSlot, useDesktop, useWideScreen } from '../wide';
 import { arrange } from '../cardLayout';
 import { useStore } from '../store';
-import { toggleTask } from '../actions';
 import { cleanDays, habitsOfDay, habitStreak } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { HabitCheck, qtyText, RiskPill } from './Habitos';
@@ -16,7 +15,6 @@ import { RoutineHomeCard } from './Rotinas';
 import { openBills } from '../finance';
 import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
 import { Empty, Icon, Pill, Progress, type IconName } from '../ui';
-import { sortTasks, TaskItem } from './Tarefas';
 import { AskCard, ForYou, Interview } from './Voce';
 import { WeekPractice } from './Praticas';
 import { SaveToday } from './financas/Caixinhas';
@@ -25,7 +23,6 @@ import { HealthHomeCard } from './Saude';
 import { BudgetAlerts } from './financas/Orcamento';
 import { PinnedLists } from './Listas';
 import { VoucherAlerts } from './financas/Vale';
-import { EventItem, sortEvents } from './Agenda';
 import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { isHidden } from '../setup';
@@ -34,7 +31,8 @@ import { GoalsCard } from './Objetivos';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
-import { AgendaWidget, ModesSheet } from '../AvisosWidgets';
+import { ModesSheet } from '../AvisosWidgets';
+import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
 import { InicioGuideSheet } from './InicioGuia';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
@@ -101,15 +99,12 @@ function StudyNow() {
  * Devolve os cartões já sem os de módulos guardados e a entrevista (quando aberta pelo cartão "Complete seu perfil").
  */
 export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const [interview, setInterview] = useState(false);
   const p = data.profile;
   const today = todayISO();
 
   const dueSoon = useMemo(() => openBills(data, addDays(today, 7), today), [data, today]);
-  const tasks = useMemo(() => data.tasks.filter((t) => !t.done && t.due !== null && t.due <= addDays(today, 1)).sort(sortTasks), [data.tasks, today]);
-  const otherPending = data.tasks.filter((t) => !t.done).length - tasks.length;
-  const events = useMemo(() => data.events.filter((e) => e.date >= today).sort(sortEvents).slice(0, 4), [data.events, today]);
   const journal = useMemo(() => [...data.journal].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 2), [data.journal]);
   const journey = unlockProgress(data, today);
   const nucleo = habitsOfDay(data.habits, today);
@@ -191,9 +186,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
       </section>
     ) },
     // E69 parte 2: widget Agenda (Semana · Mês). E81: o "Atalhos dos módulos" saiu.
-    { id: 'agenda', label: 'Agenda (semana ou mês)', node: (
-      <AgendaWidget />
-    ) },
+    // E81, módulo 2: widgets da Agenda com desenho próprio em P, M e G (o G também serve à coluna do computador).
+    { id: 'agenda', label: 'Semana · Mês', node: <CalendarWidget size="G" />, sizes: { P: <CalendarWidget size="P" />, M: <CalendarWidget size="M" />, G: <CalendarWidget size="G" /> } },
     { id: 'jornada', label: 'Jornada', node: (
       !off('jornada') && <JourneyCard />
     ) },
@@ -259,40 +253,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
         </a>
       </section>
     ) },
-    { id: 'compromissos', label: 'Compromissos', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>Compromissos</h2>
-          <SeeAll href="#/agenda" />
-        </div>
-        {events.length === 0 ? (
-          <Empty>Nenhum compromisso marcado.</Empty>
-        ) : (
-          <ul className="list">
-            {events.map((e) => (
-              <EventItem key={e.id} ev={e} showDate />
-            ))}
-          </ul>
-        )}
-      </section>
-    ) },
-    { id: 'tarefas', label: 'Tarefas', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>Tarefas</h2>
-          <SeeAll href="#/tarefas" />
-        </div>
-        {tasks.length === 0 ? (
-          <Empty>{otherPending > 0 ? `Nada para hoje. ${otherPending} pendente(s) sem urgência.` : 'Tudo em dia!'}</Empty>
-        ) : (
-          <ul className="list">
-            {tasks.slice(0, 6).map((t) => (
-              <TaskItem key={t.id} task={t} onToggle={() => update(toggleTask(t.id))} />
-            ))}
-          </ul>
-        )}
-      </section>
-    ) },
+    { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
+    { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'nucleo', label: 'Núcleo de hoje', node: (
       (routine.length > 0 || nucleo.quitting.length > 0) && (
         <section className="card">

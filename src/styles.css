@@ -17211,92 +17211,6 @@ body.notices-open .topbar.hidden {
   flex-direction: column;
   gap: 2px;
 }
-.aw-agenda .card-head {
-  gap: 8px;
-}
-.aw-agenda .card-head .segmented {
-  flex: none;
-}
-.aw-cal {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-  text-align: center;
-}
-.aw-wd {
-  font-size: 0.72rem;
-  color: var(--faint);
-  padding-bottom: 2px;
-}
-.aw-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 0 5px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-.aw-cal.mes .aw-day {
-  padding: 4px 0 3px;
-}
-.aw-day.out {
-  color: var(--faint);
-  opacity: 0.5;
-}
-.aw-day.today {
-  background: var(--accent-soft, rgba(46, 204, 113, 0.15));
-  color: var(--accent);
-  font-weight: 600;
-}
-.aw-num {
-  font-size: 0.92rem;
-  line-height: 1.2;
-}
-.aw-dots {
-  display: flex;
-  gap: 2px;
-  height: 5px;
-}
-.aw-dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.aw-next {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.aw-next a {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  color: inherit;
-  text-decoration: none;
-  min-width: 0;
-}
-.aw-when {
-  flex: none;
-  font-size: 0.8rem;
-  color: var(--accent);
-  min-width: 84px;
-}
-.aw-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Central com o mesmo vidro das barras, só com Vidro fosco ligado (Configurações). */
 body:not(.no-glass) .notice-center {
   background: var(--glass-panel);
@@ -18167,6 +18081,66 @@ body:not(.no-glass) .mj-wins {
 .wd-cols i { display: block; border-radius: 4px 4px 0 0; background: var(--accent); opacity: 0.85; }
 .wd-cols i.neg { background: var(--red); }
 .wd-cols small { font-size: 0.65rem; color: var(--muted); }
+/* E81, módulo 2 (Agenda): fichas que marcam ✓, troca Semana | Mês e calendário pequeno. */
+.wd-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 0; overflow: hidden; }
+.wd-chips button {
+  max-width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1.5px solid var(--accent);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wd-chips button.on { background: var(--accent); color: #000; }
+.wd-chips button.late { border-color: var(--red); color: var(--red-text); }
+.wd-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.wd-head > span.wd-seg { overflow: visible; }
+.wd-seg button {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wd-seg button.on { background: var(--accent); color: #000; }
+.wd-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.wd-wd { font-size: 0.66rem; color: var(--muted); }
+.wd-cal button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 38px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.wd-cal.mes button { min-height: 0; height: 34px; font-size: 0.8rem; }
+.wd-cal button i { font-style: normal; font-size: 0.7rem; line-height: 0.6; height: 6px; color: var(--accent); letter-spacing: -1px; }
+.wd-cal button.today { color: var(--accent-text); font-weight: 800; }
+.wd-cal button.sel { background: var(--accent); color: #000; font-weight: 800; }
+.wd-cal button.sel i { color: #000; }
+.wd-cal button.out { opacity: 0.35; }
 
 /* Personalizar no estilo do iPhone: tudo treme; × tira; P · M · G e "sem cor" embaixo de cada widget. */
 .wgrid-add {
