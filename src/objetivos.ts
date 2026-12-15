@@ -122,7 +122,7 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
     const past = !g.doneAt && !!g.deadline && g.deadline < today;
     out.push({
       id: `${g.area}:${g.id}`, kind: g.area, refId: g.id, area: g.area,
-      title: g.title || 'Meta sem nome', where: g.area === 'voce' ? 'Objetivos › Você' : 'Objetivos › Carreira',
+      title: g.title || 'Meta sem nome', where: g.area === 'voce' ? 'Evolução › Você' : 'Evolução › Carreira',
       pct: st.pct, value: st.total ? `${st.done} de ${st.total} passos` : g.doneAt ? 'alcançada' : 'sem passos',
       deadline: g.deadline, status: g.doneAt ? 'concluida' : past ? 'atrasada' : 'andando', late: past ? 'passou do prazo' : '',
       doneAt: g.doneAt, to: 'objetivos',

@@ -17,7 +17,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Página inicial', icon: 'home', to: 'inicio', section: 'inicio' },
       // E2: a tela Mais saiu. Guardados aparece aqui (computador) só quando há módulo desligado; no celular fica nos atalhos da gaveta.
       { label: 'Guardados', icon: 'archive', to: 'guardados', section: 'guardados' },
-      { label: 'Você', icon: 'user', to: 'voce', section: 'voce' },
+      { label: 'Você', icon: 'user', to: 'objetivos/perfil' },
       { label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },
       { label: 'Calendário', icon: 'calendar', to: 'agenda', section: 'agenda' },
       { label: 'Tarefas', icon: 'tasks', to: 'tarefas', section: 'tarefas' },
@@ -29,7 +29,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Diário', icon: 'journal', to: 'diario', section: 'diario' },
       { label: 'Humor', icon: 'smile', to: 'humor', section: 'humor' },
-      { label: 'Revisão semanal', icon: 'calendarCheck', to: 'revisao', section: 'revisao' },
+      { label: 'Memórias', icon: 'image', to: 'memorias', section: 'memorias' },
       { label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
       { label: 'Banco de ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
       { label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
@@ -88,7 +88,8 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Planejamento',
     items: [
-      { label: 'Objetivos', icon: 'flag', to: 'objetivos', section: 'objetivos' },
+      { label: 'Evolução', icon: 'trendUp', to: 'objetivos', section: 'objetivos' },
+      { label: 'Revisão semanal', icon: 'calendarCheck', to: 'objetivos/revisoes' },
       { label: 'Jornada', icon: 'sword', to: 'jornada', section: 'jornada' },
     ],
   },

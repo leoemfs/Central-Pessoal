@@ -179,7 +179,7 @@ export function MetaProposalScreen({ ed: start, onClose }: { ed: Metamorfose; on
         <button type="button" className="btn small" onClick={() => setBank(true)}>Ver todos os desafios</button>
 
         <h3 className="set-block">Objetivos principais</h3>
-        <p className="muted small">Até três. Poucos e claros. Depois viram objetivos grandes em Objetivos.</p>
+        <p className="muted small">Até três. Poucos e claros. Depois viram objetivos grandes em Evolução.</p>
         {p.goals.map((g, i) => (
           <div key={i} className="meta-goal">
             <input className="input" value={g} maxLength={80} aria-label={`Objetivo ${i + 1}`} onChange={(e) => setGoal(i, e.target.value)} placeholder="Ex.: Dormir melhor" />
@@ -215,7 +215,7 @@ export function ProposalSummary({ ed }: { ed: Metamorfose }) {
     <>
       <h2>Sua proposta</h2>
       <ul className="meta-facts">
-        {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')} <a href="#/grandes">(Objetivos › Grandes)</a></span></li>}
+        {p.goals.length > 0 && <li><span><b>Objetivos</b> {p.goals.join(' · ')} <a href="#/grandes">(Evolução › Grandes)</a></span></li>}
         {habits.length > 0 && <li><span><b>Hábitos novos</b> {habits.map((h) => h.name).join(' · ')} <a href="#/nucleo/rituais">(Corpo e mente)</a></span></li>}
         {(p.quits ?? []).length > 0 && <li><span><b>Parar de</b> {p.quits.join(' · ')} <a href="#/nucleo/rituais">(Corpo e mente)</a></span></li>}
         {(p.once ?? []).length > 0 && <li><span><b>Uma vez</b> {p.once.join(' · ')} <a href="#/tarefas">(Tarefas)</a></span></li>}

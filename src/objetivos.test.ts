@@ -98,8 +98,8 @@ test('E5: metas curtas e longas do Você vão para Objetivos uma vez, sem perder
   // Em Objetivos, aparecem na área Você e mudam ali mesmo.
   const gs = allGoals(d, TODAY);
   assert.deepEqual(gs.filter((g) => g.area === 'voce').map((g) => [g.title, g.status, g.where]), [
-    ['Correr 5 km', 'andando', 'Objetivos › Você'],
-    ['Juntar R$ 10 mil', 'concluida', 'Objetivos › Você'],
+    ['Correr 5 km', 'andando', 'Evolução › Você'],
+    ['Juntar R$ 10 mil', 'concluida', 'Evolução › Você'],
   ]);
   // A entrevista do Você continua salvando metas, que vão direto para Objetivos.
   const e = setProfile((p) => ({ ...p, shortGoals: [{ id: 'n', text: 'Ler 1 livro', when: '', doneAt: null }] }))(emptyData());
