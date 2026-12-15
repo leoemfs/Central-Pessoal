@@ -54,6 +54,15 @@ Núcleo + Saúde viram **um módulo só**, com o id interno `nucleo` (para não 
 
 **E84 (junto):** a gaveta e a barra lateral passam a mostrar Corpo e mente no lugar de Núcleo e Saúde (13 módulos até o pacote Evolução). Segurar meio segundo e arrastar troca a ordem (mesma ordem guardada hoje, `cards['mais']` e `cards['mais-atalhos']`), reaproveitando o arrastar dos cartões do Início (`src/cardDrag.tsx`). O lápis fica só para os favoritos da barra; as setas saem.
 
+## Ligações: pacote Evolução (15/12)
+Objetivos + Você + Revisão viram **um módulo só**, com o id interno `objetivos` (dados, favoritos e ordem do menu seguem iguais). O nome na tela vira **Evolução**. Os dados não mudam: metas em `career.goals` e nos outros módulos, perfil em `profile`, revisões continuam salvas como registro do Diário (tag "Revisão").
+1. **Jornada:** nada muda. Revisão salva segue dando 40 XP · 20 ouro (conta pelos registros "Revisão"); a missão "Concluir um objetivo grande" da Metamorfose segue abrindo Grandes. Funciona com a Jornada desligada.
+2. **Widgets:** os mesmos ("Objetivos", "Hora da revisão", "Para você"). O cartão "Hora da revisão" passa a pertencer a Evolução (antes, ao Diário) e leva a Evolução › Revisões; "Objetivos" leva a Evolução › Metas.
+3. **Avisos e notificações:** nada novo no sino; os links que abriam Objetivos, Você ou a Revisão abrem a aba certa de Evolução.
+4. **Barra e subabas:** barra **Grandes · Evolução · Concluídas**. Casa com abas **Metas · Revisões · Perfil**. **Metas** = a tela de Objetivos de hoje (fichas de área com contagem = selo de origem: Você, Carreira, Finanças…). **Revisões** = a Revisão semanal (linha da semana, calendário, salvar). **Perfil** = o Você (perfil, Conte sobre você, Para você), com atalhos para Personagem e História. Menu do +: Meta pessoal · Meta de carreira · Objetivo grande · Fazer a revisão da semana; Categorias não se aplica.
+5. **Outros módulos:** **Diário** perde a Revisão da barra (o 3º espaço vira Memórias, a especificar com prévia). **Carreira** segue com "Metas" abrindo Evolução › Metas filtrada em Carreira. **Corpo e mente, Agenda, Finanças** seguem usando o perfil (sugestões). **Busca**: "Objetivos › …" vira "Evolução › …". **Gaveta**: Objetivos vira Evolução; o atalho **Você** abre Evolução › Perfil. **Endereços antigos** (`#/revisao`, `#/voce`, `#/voce/conte`, `#/voce/sugestoes`) levam à aba certa; Personagem e História continuam com o mesmo endereço, agora sob Evolução. Aviso único no Início, uma vez: "Objetivos, Você e Revisão viraram Evolução. Nada foi perdido." Atualizar o Mapa dos módulos.
+6. **Design:** prévias aprovadas (https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo e https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV, seção Evolução).
+
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
