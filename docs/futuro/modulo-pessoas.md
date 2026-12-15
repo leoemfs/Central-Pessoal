@@ -57,4 +57,4 @@
 
 ## N17.7 Compromisso com pessoas (anotado 15/12)
 
-Pedido: "meu primo vai apresentar o TCC dele essa semana; gostaria de poder cadastrar compromisso que envolvesse pessoas". Proposta: campo **Com quem** (fichas das pessoas, várias) no compromisso da Agenda; nomes no cartão do compromisso; **Próximos com ela** no perfil da pessoa; depois do dia, pergunta leve "Você viu Fulano?" que vira Vi hoje (nunca automático). Campo novo `people: string[]` no compromisso, padrão `[]` em `normalize()`. Tamanho M.
+Pedido: "meu primo vai apresentar o TCC dele essa semana; gostaria de poder cadastrar compromisso que envolvesse pessoas". Proposta: botão **Pessoas** que abre a lista para marcar (várias, com busca e Pessoa nova; revisto 15/12) no compromisso da Agenda; nomes no cartão do compromisso; **Próximos com ela** no perfil da pessoa; depois do dia, pergunta leve "Você viu Fulano?" que vira Vi hoje (nunca automático). Campo novo `people: string[]` no compromisso, padrão `[]` em `normalize()`. Tamanho M.
