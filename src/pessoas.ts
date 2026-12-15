@@ -2,10 +2,11 @@
  * Pessoas (N17.1): quem importa e o que a pessoa é para você.
  * Regras puras: grupos, sugestões de "o que ela é", próximo aniversário, último encontro e links de contato.
  * N17.2: aniversários entram sozinhos na Agenda (este ano e o próximo) e avisam no sino (no dia e 3 dias antes).
- * Intervalo de visitas e avisos de contato ficam para o N17.3.
+ * N17.3: de quanto em quanto tempo quer ver ou falar (intervalo), "Vi hoje" e "Falei hoje",
+ * aviso leve no sino quando passa do prazo e visita marcada vira compromisso na Agenda.
  */
 import type { AppData, CalendarEvent, Person, PersonGroup } from './types.ts';
-import { fromISO, todayISO, uid } from './utils.ts';
+import { addDays, fromISO, todayISO, uid } from './utils.ts';
 
 export const PERSON_GROUPS: { value: PersonGroup; label: string }[] = [
   { value: 'familia', label: 'Família' },
@@ -21,7 +22,7 @@ const GROUP_IDS = new Set(PERSON_GROUPS.map((g) => g.value));
 const SEEN_MAX = 30;
 
 export function newPerson(group: PersonGroup = 'familia'): Person {
-  return { id: uid(), name: '', relation: '', group, emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], createdAt: new Date().toISOString() };
+  return { id: uid(), name: '', relation: '', group, emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: new Date().toISOString() };
 }
 
 const isRec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -41,7 +42,9 @@ export function normalizePeople(raw: unknown): Person[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter((p): p is Record<string, unknown> => isRec(p) && typeof p.id === 'string').map((p) => {
     const year = typeof p.birthYear === 'number' && Number.isInteger(p.birthYear) && p.birthYear > 1900 && p.birthYear < 2200 ? p.birthYear : null;
-    const seen = Array.isArray(p.seen) ? [...new Set(p.seen.filter(isDay))].sort().reverse().slice(0, SEEN_MAX) : [];
+    const days = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter(isDay))].sort().reverse().slice(0, SEEN_MAX) : []);
+    const v = p.visit;
+    const visit = isRec(v) && isDay(v.date) ? { date: v.date, time: typeof v.time === 'string' && /^\d{2}:\d{2}$/.test(v.time) ? v.time : '' } : null;
     return {
       id: p.id as string,
       name: str(p.name, 80),
@@ -52,32 +55,52 @@ export function normalizePeople(raw: unknown): Person[] {
       birthYear: year,
       why: str(p.why, 300),
       phone: str(p.phone, 30),
-      seen,
+      seen: days(p.seen),
+      talked: days(p.talked),
+      every: EVERY_IDS.has(p.every as number) ? (p.every as number) : 0,
+      visit,
       createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date(0).toISOString(),
     };
   });
 }
 
-/** Salva a pessoa e já acerta os aniversários na Agenda (N17.2). */
+/** Salva a pessoa e já acerta aniversários (N17.2) e visitas marcadas (N17.3) na Agenda. */
 export function savePerson(p: Person) {
   return (d: AppData): AppData =>
-    syncBirthdayEvents({
+    syncPeopleEvents({
       ...d,
       people: d.people.some((x) => x.id === p.id) ? d.people.map((x) => (x.id === p.id ? p : x)) : [...d.people, p],
     });
 }
 
 export function removePerson(id: string) {
-  return (d: AppData): AppData => syncBirthdayEvents({ ...d, people: d.people.filter((p) => p.id !== id), deleted: { ...d.deleted, [id]: new Date().toISOString() } });
+  return (d: AppData): AppData => syncPeopleEvents({ ...d, people: d.people.filter((p) => p.id !== id), deleted: { ...d.deleted, [id]: new Date().toISOString() } });
 }
 
-/** "Vi hoje" / "Falei hoje": guarda o dia (sem repetir). Tocar de novo no mesmo dia desfaz. */
+const toggleDay = (list: string[], day: string) => (list.includes(day) ? list.filter((x) => x !== day) : [day, ...list].sort().reverse().slice(0, SEEN_MAX));
+
+/** "Vi hoje": guarda o dia (sem repetir). Tocar de novo no mesmo dia desfaz. */
 export function toggleSeen(p: Person, day: string = todayISO()): Person {
-  const seen = p.seen.includes(day) ? p.seen.filter((x) => x !== day) : [day, ...p.seen].sort().reverse().slice(0, SEEN_MAX);
-  return { ...p, seen };
+  return { ...p, seen: toggleDay(p.seen, day) };
 }
 
-export const lastSeen = (p: Person): string | null => p.seen[0] ?? null;
+/** "Falei hoje" (N17.3): igual ao "Vi hoje", para ligação ou mensagem. */
+export function toggleTalked(p: Person, day: string = todayISO()): Person {
+  return { ...p, talked: toggleDay(p.talked, day) };
+}
+
+/** Último contato (visto ou falado). */
+export const lastSeen = (p: Person): string | null => {
+  const a = p.seen[0] ?? null;
+  const b = p.talked[0] ?? null;
+  return a && b ? (a > b ? a : b) : a ?? b;
+};
+
+/** Último contato, dizendo se foi visto ou falado ("viu" ganha no mesmo dia). */
+export function lastContact(p: Person): { day: string; how: 'viu' | 'falou' } | null {
+  const day = lastSeen(p);
+  return day ? { day, how: p.seen[0] === day ? 'viu' : 'falou' } : null;
+}
 
 /** Dias entre duas datas AAAA-MM-DD (b − a). */
 export function daysBetween(a: string, b: string): number {
@@ -149,6 +172,59 @@ export function peopleOf(people: Person[], group: PersonGroup | 'todas'): Person
 /** Para a tela Visitas: quem você não vê há mais tempo primeiro (nunca visto vem antes de tudo). */
 export function byLongestAway(people: Person[]): Person[] {
   return [...people].sort((a, b) => (lastSeen(a) ?? '').localeCompare(lastSeen(b) ?? '') || a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+// ---------- Intervalo de contato (N17.3) ----------
+
+/** De quanto em quanto tempo quer ver ou falar (dias; 0 = sem lembrete). */
+export const EVERY: { value: number; label: string; short: string }[] = [
+  { value: 0, label: 'Sem lembrete', short: 'sem lembrete' },
+  { value: 7, label: 'Toda semana', short: 'toda semana' },
+  { value: 15, label: 'A cada 15 dias', short: 'a cada 15 dias' },
+  { value: 30, label: 'Todo mês', short: 'todo mês' },
+  { value: 90, label: 'A cada 3 meses', short: 'a cada 3 meses' },
+];
+const EVERY_IDS = new Set(EVERY.map((e) => e.value));
+export const everyLabel = (n: number): string => EVERY.find((e) => e.value === n)?.short ?? 'sem lembrete';
+
+export interface ContactView {
+  person: Person;
+  /** Dia em que o prazo vence (último contato + intervalo; sem contato, conta do dia em que entrou na lista). */
+  due: string;
+  /** Dias desde o último contato (ou desde que entrou na lista). */
+  away: number;
+  /** Dias além do prazo (negativo = ainda no prazo). */
+  late: number;
+}
+
+/** Situação do contato com a pessoa (null sem intervalo). */
+export function contactStatus(p: Person, today: string = todayISO()): ContactView | null {
+  if (!p.every) return null;
+  const base = lastSeen(p) ?? (isDay(p.createdAt.slice(0, 10)) ? p.createdAt.slice(0, 10) : today);
+  const due = addDays(base, p.every);
+  return { person: p, due, away: Math.max(0, daysBetween(base, today)), late: daysBetween(due, today) };
+}
+
+/** Quem passou do prazo, o mais atrasado primeiro. Visita marcada daqui para a frente segura o aviso. */
+export function overdueContacts(people: Person[], today: string = todayISO()): ContactView[] {
+  return people
+    .filter((p) => !(p.visit && p.visit.date >= today))
+    .map((p) => contactStatus(p, today))
+    .filter((c): c is ContactView => c !== null && c.late > 0)
+    .sort((a, b) => b.late - a.late || a.person.name.localeCompare(b.person.name, 'pt-BR'));
+}
+
+/** "5 dias", "3 semanas", "2 meses". */
+export function spanLabel(n: number): string {
+  if (n < 14) return `${n} ${n === 1 ? 'dia' : 'dias'}`;
+  if (n < 60) return `${Math.floor(n / 7)} semanas`;
+  if (n < 730) return `${Math.floor(n / 30)} meses`;
+  return `${Math.floor(n / 365)} anos`;
+}
+
+/** Texto do aviso, com o nome primeiro (não some no corte): "Vó Maria: faz 5 semanas sem contato". */
+export function contactNoticeTitle(c: ContactView): string {
+  return `${c.person.name.trim() || 'Sem nome'}: faz ${spanLabel(c.away)} sem contato`;
 }
 
 /** Letra ou emoji do avatar. */
@@ -237,3 +313,52 @@ export function birthdayNoticeTitle(b: BirthdayNotice): string {
   const who = firstName(b.person);
   return b.days === 0 ? `Hoje é aniversário de ${who}` : `Aniversário de ${who} ${inLabel(b.days)}`;
 }
+
+// ---------- Visita marcada na Agenda (N17.3) ----------
+
+/** Visitas marcadas de hoje em diante viram compromisso (`origin` abre a pessoa na tela Visitas). */
+export function visitEvents(d: AppData, today: string = todayISO()): CalendarEvent[] {
+  if (d.settings.hiddenModules.includes('pessoas')) return [];
+  return d.people
+    .filter((p) => p.visit && p.visit.date >= today)
+    .map((p) => ({
+      id: `pes-v-${p.id}-${p.visit!.date}`,
+      title: `🤝 Visita: ${firstName(p)}`,
+      date: p.visit!.date,
+      time: p.visit!.time,
+      location: '',
+      description: p.relation ? `Visita (${p.relation})` : 'Visita',
+      origin: `visitas/abrir-${p.id}`,
+    }));
+}
+
+/**
+ * Deixa a Agenda igual às visitas marcadas. As que já passaram ficam como lembrança,
+ * menos as de quem saiu da lista. Local e 🔔 escolhidos na Agenda ficam. Sem mudança, devolve o mesmo objeto.
+ */
+export function syncVisitEvents(d: AppData, today: string = todayISO()): AppData {
+  const want = visitEvents(d, today);
+  const byId = new Map(want.map((e) => [e.id, e]));
+  const ids = new Set(d.people.map((p) => p.id));
+  let changed = false;
+  const kept = d.events.flatMap((e) => {
+    if (!e.origin?.startsWith('visitas/')) return [e];
+    const w = byId.get(e.id);
+    if (!w) {
+      if (e.date >= today || !ids.has(e.origin.slice('visitas/abrir-'.length))) {
+        changed = true;
+        return [];
+      }
+      return [e];
+    }
+    byId.delete(e.id);
+    if (e.title === w.title && e.time === w.time && e.description === w.description) return [e];
+    changed = true;
+    return [{ ...w, location: e.location, ...(e.remind === undefined ? {} : { remind: e.remind }) }];
+  });
+  if (byId.size) changed = true;
+  return changed ? { ...d, events: [...kept, ...byId.values()] } : d;
+}
+
+/** Aniversários e visitas de Pessoas na Agenda. */
+export const syncPeopleEvents = (d: AppData, today: string = todayISO()): AppData => syncVisitEvents(syncBirthdayEvents(d, today), today);

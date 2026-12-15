@@ -28,8 +28,9 @@ export const PESSOAS_STEPS: GuideStep[] = [
     icon: 'check',
     title: 'Visitas',
     text: [
-      'Na barra de baixo, à direita da casa: marque **Vi hoje** quando encontrar ou falar com alguém.',
-      'Quem está há mais tempo sem encontro aparece primeiro. Existe vida fora do celular!',
+      'Na barra de baixo, à direita da casa: toque em **Vi** ou **Falei** quando encontrar ou falar com alguém hoje.',
+      'Na ficha da pessoa, escolha **de quanto em quanto tempo** quer ter contato. Passou do prazo, o sino lembra de leve (e o **Falei hoje** já resolve).',
+      'Marque uma **visita** na ficha: ela entra na Agenda. Existe vida fora do celular!',
     ],
     to: 'Abrir as visitas',
     go: 'visitas',

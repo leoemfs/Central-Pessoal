@@ -1010,8 +1010,14 @@ export interface Person {
   /** Por que ela importa (uma frase). */
   why: string;
   phone: string;
-  /** Dias em que você viu ou falou com a pessoa (AAAA-MM-DD, do mais novo ao mais antigo; até 30). */
+  /** Dias em que você viu a pessoa ("Vi hoje"; AAAA-MM-DD, do mais novo ao mais antigo; até 30). */
   seen: string[];
+  /** Dias em que você falou com a pessoa ("Falei hoje", N17.3; mesmo formato). */
+  talked: string[];
+  /** De quanto em quanto tempo quer ver ou falar, em dias (N17.3; 0 = sem lembrete). */
+  every: number;
+  /** Visita marcada (N17.3): vira compromisso na Agenda. */
+  visit: { date: string; time: string } | null;
   createdAt: string;
 }
 
