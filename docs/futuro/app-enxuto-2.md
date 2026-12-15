@@ -1,6 +1,7 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
 > **Status: IDEIA (15/12/2026).** Só idealização; nada aprovado para construir.
+> **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 
 ## Pedido do Leonardo (15/12)
@@ -12,7 +13,7 @@ Juntar mais coisas: verificar repetições e criar módulos mais abrangentes. El
 | Fusão | Repetição de hoje | Abas sugeridas |
 |---|---|---|
 | **Núcleo + Saúde → Corpo e mente** (a mais forte) | Água, sono e remédios da Saúde marcam hábitos do Núcleo; corpo e rotina nos dois | Hoje (rotina) · Hábitos · Treino · Saúde |
-| **Diário + Notas → Escritos** | Os dois são texto seu; o editor único (E82) já vai unir as ferramentas; "Três coisas boas" (Mente) já vira registro do Diário | Diário · Notas · Humor |
+| ~~Diário + Notas → Escritos~~ **(recusado, 15/12)** | Os dois são texto seu; o editor único (E82) já vai unir as ferramentas; "Três coisas boas" (Mente) já vira registro do Diário | Diário · Notas · Humor |
 | **Objetivos + Você + Revisão → Evolução** | Metas em Objetivos, Você (já movidas no E5), Carreira e desafios da Metamorfose; revisões na Revisão semanal, no Diário e na Metamorfose | Metas (com selo de origem) · Revisões · Perfil |
 
 ## Trocas de lugar (pedido do Leonardo, 15/12)
@@ -20,11 +21,11 @@ Juntar mais coisas: verificar repetições e criar módulos mais abrangentes. El
 - **Eventos sobe a módulo:** a Metamorfose dura o ano todo (missões mensais, revisões de 3 e 6 meses, chefe). Abas: Em andamento · Anteriores. Metas da Metamorfose continuam aparecendo em Evolução, com o selo.
 
 ## Resultado
-De **14 para 11** módulos: Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Eventos, Corpo e mente, Escritos, Evolução.
-**Ficam como estão:** Finanças, Agenda, Listas, Estudos, Carreira, Pessoas e Jornada (assunto próprio, sem repetição).
+De **14 para 12** módulos: Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Diário, Notas, Eventos, Corpo e mente, Evolução.
+**Ficam como estão:** Finanças, Agenda, Listas, Estudos, Carreira, Pessoas, Jornada, Diário e Notas (assunto próprio, sem repetição).
 
 ## Antes de construir (se aprovado)
-- Tamanho **G**, em pacotes de uma sessão cada (um por fusão + um para Tempo/Eventos).
+- Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
 - **Nada se perde:** dados continuam (`normalize()`), endereços antigos levam ao lugar novo, favoritos antigos são trocados pelo módulo novo.
-- Confirmar os nomes (Corpo e mente, Escritos, Evolução) com o Leonardo.
+- Confirmar os nomes (Corpo e mente, Evolução) com o Leonardo.
