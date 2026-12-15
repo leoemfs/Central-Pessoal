@@ -28,7 +28,10 @@ export const HOME_CARDS: HomeCard[] = [
   // PE2: o Tempo virou atalho da gaveta (fora da lista de módulos): o widget fica em "Geral".
   { id: 'tempo', label: 'Tempo' },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
-  { id: 'saude', label: 'Saúde (água e sono)', mod: 'nucleo' },
+  // E81 Saúde: o antigo "Saúde (água e sono)" virou Água (mesmo id); Sono entra ao lado; Remédios começa fora.
+  { id: 'saude', label: 'Água', mod: 'nucleo' },
+  { id: 'sono', label: 'Sono', mod: 'nucleo' },
+  { id: 'remedios', label: 'Remédios', mod: 'nucleo', off: true },
   { id: 'dia', label: 'Seu dia' },
   { id: 'agenda', label: 'Semana · Mês', mod: 'agenda', size: 'G' },
   { id: 'jornada', label: 'Jornada', mod: 'jornada' },
@@ -101,6 +104,17 @@ export function setHomeCard(
 export function tempoIntoGrid(grid: WSlot[] | null): WSlot[] | null {
   if (!grid || grid.some((s) => s.widgets.includes('tempo'))) return grid;
   return [slot('tempo', 'M'), ...grid];
+}
+
+/**
+ * E81 Saúde: o cartão "Saúde (água e sono)" virou o widget Água (mesmo id `saude`, mesmo lugar)
+ * e o Sono entra logo depois dele, uma vez (`settings.sonoWidget`), para quem já tinha a grade salva com a Saúde.
+ */
+export function sonoIntoGrid(grid: WSlot[] | null): WSlot[] | null {
+  if (!grid || grid.some((s) => s.widgets.includes('sono'))) return grid;
+  const i = grid.findIndex((s) => s.widgets.includes('saude'));
+  if (i < 0) return grid;
+  return [...grid.slice(0, i + 1), slot('sono', 'M'), ...grid.slice(i + 1)];
 }
 
 /** N16: sem grade salva, a ordem antiga do Início ganha o Tempo em primeiro (a grade sai dela). */

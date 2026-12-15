@@ -16,7 +16,7 @@ import { addDays, formatDateTime, formatLongDate, greeting, relativeDay, toISO, 
 import { Empty, Icon, Progress, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
 import { MoodCard } from './Humor';
-import { HealthHomeCard } from './Saude';
+import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
 import { entrySummary, entryTitle } from './Diario';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
@@ -146,10 +146,10 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'livre', label: 'Dia livre', node: (
       <FreeDayCard />
     ) },
-    // M60: água e sono em dois toques (ligável em Personalizar cartões).
-    { id: 'saude', label: 'Saúde (água e sono)', node: (
-      <HealthHomeCard />
-    ) },
+    // E81 Saúde: o antigo "Saúde (água e sono)" virou Água (mesmo id); Sono entra ao lado; Remédios começa fora da grade.
+    { id: 'saude', label: 'Água', node: <WaterWidget size="G" />, sizes: { P: <WaterWidget size="P" />, M: <WaterWidget size="M" />, G: <WaterWidget size="G" /> } },
+    { id: 'sono', label: 'Sono', node: <SleepWidget size="G" />, sizes: { P: <SleepWidget size="P" />, M: <SleepWidget size="M" />, G: <SleepWidget size="G" /> } },
+    { id: 'remedios', label: 'Remédios', node: null, sizes: { P: <MedsWidget size="P" />, M: <MedsWidget size="M" />, G: <MedsWidget size="G" /> } },
     // N13: convite da Metamorfose (1º/12 a 31/01), some fora da época ou com Eventos especiais desligado.
     { id: 'metamorfose', label: 'Convite da Metamorfose', node: (
       <MetaInviteCard />

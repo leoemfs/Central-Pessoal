@@ -1,6 +1,6 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
-> **Status: APROVADO, em construção por pacotes.** **Corpo e mente + E84: feito na v0.239.0 (15/12). Evolução: feito na v0.240.0 (15/12). Tempo e Eventos: feito na v0.243.0 (15/12).** Próximo: E85 (Listas em Notas). Nome "Evolução" confirmado; Memórias no Diário com tela "Em breve" até ser especificada (com prévia).
+> **Status: APROVADO, em construção por pacotes.** **Corpo e mente + E84: feito na v0.239.0 (15/12). Evolução: feito na v0.240.0 (15/12). Tempo e Eventos: feito na v0.244.0 (15/12).** Próximo: E85 (Listas em Notas). Nome "Evolução" confirmado; Memórias no Diário com tela "Em breve" até ser especificada (com prévia).
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 > Prévia do menu (capturas do app real): https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n
@@ -83,7 +83,7 @@ Objetivos + Você + Revisão viram **um módulo só**, com o id interno `objetiv
 
 **Decidido (15/12):** o Histórico da barra repetia a aba Anteriores; o espaço virou **Desafios** (o Banco de desafios saiu do ⋮): barra **Desafios · Eventos · Compromisso**.
 
-**Como ficou (v0.243.0):** igual às Ligações. Desafios é uma tela com as fichas dos grupos e o + cria um desafio. `#/metahist` abre Anteriores. Eventos entra ligado na montagem de quem começa. Na casa, fora da época: "Nenhum evento agora" e, se houver, a retrospectiva do último.
+**Como ficou (v0.244.0):** igual às Ligações. Desafios é uma tela com as fichas dos grupos e o + cria um desafio. `#/metahist` abre Anteriores. Eventos entra ligado na montagem de quem começa. Na casa, fora da época: "Nenhum evento agora" e, se houver, a retrospectiva do último.
 
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).

@@ -14,7 +14,7 @@ import { DEFAULT_FAVORITES, normalizeFavorites } from './moduleBar.ts';
 import { normalizeLayouts } from './cardLayout.ts';
 import { normalizeGrid } from './widgetGrid.ts';
 import { DEFAULT_WEATHER, normalizeWeather } from './tempo.ts';
-import { tempoIntoGrid, tempoIntoLayout } from './homeCards.ts';
+import { sonoIntoGrid, tempoIntoGrid, tempoIntoLayout } from './homeCards.ts';
 import { DEFAULT_LIST_CATEGORIES, linkMarketItems, normalizeListData } from './lists.ts';
 import { emptyStudy, normalizeStudy } from './estudos.ts';
 import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
@@ -74,7 +74,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -173,6 +173,9 @@ export function mergeHidden(hidden: string[], migrating: boolean, migratingEvo =
   return out;
 }
 
+/** E81 Saúde: o Sono entra ao lado da Água uma vez só (`sonoWidget` marca que já entrou). */
+const sonoOnce = (g: ReturnType<typeof normalizeGrid>, done: boolean) => (done ? g : sonoIntoGrid(g));
+
 export function normalize(raw: unknown): AppData {
   const r = isRec(raw) ? raw : {};
   const base = emptyData();
@@ -211,7 +214,9 @@ export function normalize(raw: unknown): AppData {
       // E64: o antigo "Mostrar no Início" da Jornada virou o cartão desligado no Início (um lugar só).
       cards: tempoIntoLayout(journeyCardOff(normalizeLayouts(settings.cards), settings.journeyCard === false), settings.weather === undefined && !Array.isArray(settings.homeGrid)),
       // N16: quem já usava o app ganha o widget Tempo no topo, uma vez (antes de existir o ajuste do Tempo).
-      homeGrid: settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid),
+      // E81 Saúde: o Sono entra logo depois da Água (o antigo cartão de Saúde), uma vez.
+      homeGrid: sonoOnce(settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid), settings.sonoWidget === true),
+      sonoWidget: true,
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
       barShape: settings.barShape === 'quase' ? 'quase' : 'redondo',

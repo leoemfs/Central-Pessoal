@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { useStore } from './store';
 import { EditBar, startEditing, useEditScreen, type CardDef } from './Cards';
 import { HOME_SCREEN, HOME_WIDGETS, homeGrid } from './homeCards';
-import { addToStack, addWidget, dayPart, gridFromLayout, isStack, moveSlot, orderStack, removeSlot, rotateIndex, setGirar, setSize, shownSize, SIZES, stackSlots, toAdd, toggleColor, unstack, widgetTone, type WSize, type WSlot } from './widgetGrid';
+import { addToStack, addWidget, dayPart, gridFromLayout, isStack, moveSlot, orderStack, removeSlot, rotateIndex, rotateKey, setGirar, setSize, shownSize, SIZES, stackSlots, toAdd, toggleColor, unstack, widgetTone, type WSize, type WSlot } from './widgetGrid';
 import { MODULES } from './setup';
 import { Icon, notify, Sheet, Toggle } from './ui';
 import { DragGrip, useDrop, type Dragging } from './cardDrag';
@@ -479,7 +479,7 @@ function StackBody({
   // Girar sozinha: ao ligar e a cada parte do dia, mostra o widget da hora.
   const part = s.girar ? dayPart(hour) : null;
   useLayoutEffect(() => {
-    if (part) goTo(rotateIndex(members.map(modOf), hour), false);
+    if (part) goTo(rotateIndex(members.map((id) => rotateKey(id, modOf(id))), hour), false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [part, members.join()]);
   // Para de rolar: assenta na página (scrollend onde houver; senão, um instante depois do último movimento).
