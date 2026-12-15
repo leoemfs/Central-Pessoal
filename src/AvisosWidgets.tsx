@@ -1,5 +1,5 @@
 /**
- * E69 (parte 2): "Avisos e widgets" (Aviso · Widget · Desligado), o widget Agenda (Semana · Mês)
+ * E69 (parte 2): "Avisos e widgets" (Aviso · Widget · Os dois · Desligado), o widget Agenda (Semana · Mês)
  * e o widget Atalhos dos módulos. Regras em `widgets.ts`.
  */
 import { useMemo } from 'react';
@@ -19,6 +19,7 @@ const setNotices = (d: AppData, patch: Partial<AppData['settings']['notices']>):
 const MODE_TEXT: Record<NoticeMode, string> = {
   aviso: 'vai para o sino',
   widget: 'fica no Início',
+  ambos: 'fica no Início e vai para o sino',
   off: 'não aparece',
 };
 
@@ -52,7 +53,7 @@ export function ModesSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Avisos e widgets" onClose={onClose}>
       <p className="muted small" style={{ marginTop: 0 }}>
-        <strong>Aviso</strong> pede ação e vai para o sino. <strong>Widget</strong> só mostra e fica no Início. Aqui estão só as coisas que podem ser os dois.
+        <strong>Aviso</strong> pede ação e vai para o sino. <strong>Widget</strong> só mostra e fica no Início. <strong>Os dois</strong> faz as duas coisas. Aqui estão só as coisas que podem ser os dois.
       </p>
       <ModesList />
       <p className="muted small">Confirmações, backup e sincronização são sempre aviso. Os widgets saem do Início deslizando para a esquerda e voltam em ⋮ › Personalizar cartões.</p>

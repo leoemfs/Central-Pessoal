@@ -37,7 +37,7 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
       <h3 className="set-block" id="aj-avisos">
         Avisos dos módulos
       </h3>
-      <p className="muted small set-note">Pedem ação e vão para o sino. Escolha o que vira aviso, o que fica no Início como widget e o que não aparece.</p>
+      <p className="muted small set-note">Pedem ação e vão para o sino. Escolha o que vira aviso, o que fica no Início como widget, o que vai para os dois lugares e o que não aparece.</p>
       <div className={`set-group nf-modes${hit === 'avisos' ? ' hit' : ''}`}>
         <ModesList />
       </div>
