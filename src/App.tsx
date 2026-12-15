@@ -25,6 +25,7 @@ import { eventBarOn } from './metamorfose';
 import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
+import { AniversariosPage, PessoasPage, VisitasPage } from './modules/Pessoas';
 import { Ajustes } from './modules/Ajustes';
 import { Revisao } from './modules/Revisao';
 import { Jornada } from './modules/Jornada';
@@ -118,6 +119,10 @@ export const SECTIONS: Section[] = [
   { path: 'concluidos', label: 'Concluídos', icon: 'check', view: ConcluidosPage, fab: 'objetivos/menu' },
   // Saúde: o + cria (sono ou plano de dieta); água e refeições marcam com um toque nos cartões.
   { path: 'saude', label: 'Saúde', icon: 'heartPulse', view: SaudePage, fab: 'saude/menu' },
+  // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
+  { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },
+  { path: 'aniversarios', label: 'Aniversários', icon: 'cake', view: AniversariosPage, fab: 'pessoas/nova' },
+  { path: 'visitas', label: 'Visitas', icon: 'check', view: VisitasPage, fab: 'pessoas/nova' },
   { path: 'saudehoje', label: 'Hoje', icon: 'sun', view: SaudeHoje, fab: 'saudehoje/menu' },
   { path: 'saudereg', label: 'Registros', icon: 'bars', view: SaudeRegistros, fab: 'saudereg/menu' },
   // Endereços antigos (M66): o Dia entrou no Hoje; o Histórico virou Registros.

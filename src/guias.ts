@@ -17,6 +17,7 @@ export const GUIDES: GuideInfo[] = [
   { id: 'listas', label: 'Listas', steps: 6 },
   { id: 'nucleo', label: 'Núcleo', steps: 6 },
   { id: 'estudos', label: 'Estudos', steps: 6 },
+  { id: 'pessoas', label: 'Pessoas', steps: 4 },
 ];
 
 /** Guias que aparecem: só dos módulos à vista, na ordem da lista. */

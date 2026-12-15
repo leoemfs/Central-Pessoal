@@ -25,6 +25,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'objetivos', label: 'Objetivos', icon: 'flag', hint: 'Todas as metas num lugar só' },
   { id: 'saude', label: 'Saúde', icon: 'heartPulse', hint: 'Água e sono (e, em breve, dieta e consultas)' },
   { id: 'arquivo', label: 'Notas', icon: 'note', hint: 'Anotações rápidas' },
+  { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
   { id: 'voce', label: 'Você', icon: 'user', hint: 'Perfil e sugestões' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', hint: 'Modo jogo (opcional)' },
 ];
@@ -93,6 +94,7 @@ const SECTION_MODULE: Record<string, string> = {
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'saude', saudedia: 'saude', saudehoje: 'saude', saudereg: 'saude', saudehist: 'saude',
+  pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'voce', personagem: 'voce', historia: 'voce', jornada: 'jornada',
 };
 export function moduleOf(path: string): string | null {

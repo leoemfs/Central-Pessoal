@@ -10,6 +10,7 @@ import { FinGuideSheet } from './financas/Guia';
 import { DiarioGuideSheet } from './DiarioGuia';
 import { AgendaGuideSheet } from './AgendaGuia';
 import { ListasGuideSheet } from './ListasGuia';
+import { PessoasGuideSheet } from './PessoasGuia';
 import { NucleoGuideSheet } from './NucleoGuia';
 import { InicioGuideSheet } from './InicioGuia';
 
@@ -71,6 +72,7 @@ export function AjudaPage() {
       {open === 'agenda' && <AgendaGuideSheet onClose={() => setOpen(null)} />}
       {open === 'listas' && <ListasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'nucleo' && <NucleoGuideSheet onClose={() => setOpen(null)} />}
+      {open === 'pessoas' && <PessoasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'estudos' && <TutorialSheet onClose={() => setOpen(null)} />}
     </>
   );

@@ -983,12 +983,36 @@ export interface AppData {
   metaChallenges: MetaChallenge[];
   /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
   bigGoals: BigGoal[];
+  /** N17: pessoas importantes (quem importa e o que ela é para você). */
+  people: Person[];
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
   stamps: Record<string, string>;
   /** Dados da versão anterior que ainda não têm tela (ex.: receitas). */
   legacy: Record<string, unknown>;
+}
+
+// ---------- Pessoas (N17) ----------
+export type PersonGroup = 'familia' | 'amigos' | 'trabalho' | 'outros';
+export interface Person {
+  id: string;
+  name: string;
+  /** O que a pessoa é para você (mãe, melhor amigo…); texto livre. */
+  relation: string;
+  group: PersonGroup;
+  /** Uma letra ou emoji no lugar da foto (vazio = primeira letra do nome). */
+  emoji: string;
+  /** Aniversário "MM-DD", ou null. */
+  birthday: string | null;
+  /** Ano de nascimento (opcional, para a idade). */
+  birthYear: number | null;
+  /** Por que ela importa (uma frase). */
+  why: string;
+  phone: string;
+  /** Dias em que você viu ou falou com a pessoa (AAAA-MM-DD, do mais novo ao mais antigo; até 30). */
+  seen: string[];
+  createdAt: string;
 }
 
 // ---------- Metamorfose (N13) ----------

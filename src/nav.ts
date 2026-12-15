@@ -77,6 +77,14 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: 'Pessoas',
+    items: [
+      { label: 'Pessoas', icon: 'people', to: 'pessoas', section: 'pessoas' },
+      { label: 'Aniversários', icon: 'cake', to: 'aniversarios', section: 'aniversarios' },
+      { label: 'Visitas', icon: 'check', to: 'visitas', section: 'visitas' },
+    ],
+  },
+  {
     title: 'Planejamento',
     items: [
       { label: 'Objetivos', icon: 'flag', to: 'objetivos', section: 'objetivos' },
