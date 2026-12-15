@@ -18026,7 +18026,8 @@ body:not(.no-glass) .mj-wins {
   overflow: hidden;
   border-radius: var(--radius);
 }
-.wslot.fixed > .wslot-body > :is(section, a, div):not(:empty) {
+.wslot.fixed > .wslot-body > :is(section, a, div):not(:empty),
+.wstack.fixed .wstack-page > :is(section, a, div):not(:empty) {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
@@ -18048,33 +18049,34 @@ body:not(.no-glass) .mj-wins {
 }
 
 /* Cor: Colorido e Flat = cor do módulo; Monocromático = tons da cor de destaque. "Sem cor" = cartão padrão. */
-.wslot[data-tone='destaque'] { --w: var(--accent); }
-.wslot[data-tone='financas'] { --w: #22c55e; }
-.wslot[data-tone='diario'] { --w: #f97316; }
-.wslot[data-tone='agenda'] { --w: #3b82f6; }
-.wslot[data-tone='nucleo'] { --w: #14b8a6; }
-.wslot[data-tone='listas'] { --w: #ec4899; }
-.wslot[data-tone='estudos'] { --w: #8b5cf6; }
-.wslot[data-tone='carreira'] { --w: #0ea5e9; }
-.wslot[data-tone='objetivos'] { --w: #f59e0b; }
-.wslot[data-tone='saude'] { --w: #f43f5e; }
-.wslot[data-tone='arquivo'] { --w: #94a3b8; }
-.wslot[data-tone='voce'] { --w: #d946ef; }
-.wslot[data-tone='revisao'] { --w: #6366f1; }
-.wslot[data-tone='jornada'] { --w: #eab308; }
-.wslot.toned:not([data-tone='destaque']) {
+:is(.wslot, .wstack-page)[data-tone='destaque'] { --w: var(--accent); }
+:is(.wslot, .wstack-page)[data-tone='financas'] { --w: #22c55e; }
+:is(.wslot, .wstack-page)[data-tone='diario'] { --w: #f97316; }
+:is(.wslot, .wstack-page)[data-tone='agenda'] { --w: #3b82f6; }
+:is(.wslot, .wstack-page)[data-tone='nucleo'] { --w: #14b8a6; }
+:is(.wslot, .wstack-page)[data-tone='listas'] { --w: #ec4899; }
+:is(.wslot, .wstack-page)[data-tone='estudos'] { --w: #8b5cf6; }
+:is(.wslot, .wstack-page)[data-tone='carreira'] { --w: #0ea5e9; }
+:is(.wslot, .wstack-page)[data-tone='objetivos'] { --w: #f59e0b; }
+:is(.wslot, .wstack-page)[data-tone='saude'] { --w: #f43f5e; }
+:is(.wslot, .wstack-page)[data-tone='arquivo'] { --w: #94a3b8; }
+:is(.wslot, .wstack-page)[data-tone='voce'] { --w: #d946ef; }
+:is(.wslot, .wstack-page)[data-tone='revisao'] { --w: #6366f1; }
+:is(.wslot, .wstack-page)[data-tone='jornada'] { --w: #eab308; }
+:is(.wslot, .wstack-page).toned:not([data-tone='destaque']) {
   --accent: var(--w);
   --accent-text: color-mix(in srgb, var(--w) 70%, var(--text));
 }
-.wslot.toned {
+:is(.wslot, .wstack-page).toned {
   --raised: color-mix(in srgb, var(--w) 14%, var(--surface));
   --raised-2: color-mix(in srgb, var(--w) 22%, var(--surface));
 }
-.wslot.toned .wslot-body > :is(section, a, div):not(:empty) {
+.wslot.toned .wslot-body > :is(section, a, div):not(:empty),
+.wstack-page.toned > :is(section, a, div):not(:empty) {
   background: color-mix(in srgb, var(--w) 20%, var(--surface));
   border-color: color-mix(in srgb, var(--w) 34%, transparent);
 }
-.wslot.toned .card-head h2 {
+:is(.wslot, .wstack-page).toned .card-head h2 {
   color: var(--accent-text);
 }
 
@@ -18212,4 +18214,172 @@ body:not(.no-glass) .mj-wins {
 }
 .wadd-item .wslot-body {
   pointer-events: none;
+}
+
+/* ---------- E81 (base, parte 2): pilhas como no iPhone (prévia https://claude.ai/artifact/6RNATyruK9AYUwaDvX5CXr) ---------- */
+/* A caixa rola para cima e para baixo e para em cada widget; a altura acompanha o widget à vista. */
+.wslot.wstack > .wstack-body {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+  transition: height 0.2s ease;
+}
+.wslot.wstack > .wstack-body::-webkit-scrollbar {
+  display: none;
+}
+.wstack-page {
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.wstack-page > * {
+  flex: 1;
+  min-width: 0;
+}
+.wstack-page + .wstack-page {
+  margin-top: 12px;
+}
+.wstack.fixed .wstack-page {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.wgrid:not(.editing) .wstack-page:empty {
+  display: none;
+}
+.wgrid:not(.editing) .wstack:not(:has(.wstack-page:not(:empty))) {
+  display: none;
+}
+.wgrid.editing .wstack-page:empty::before {
+  content: attr(aria-label) ' (aparece quando houver algo)';
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 80px;
+  padding: 14px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+/* Bolinhas na lateral: quantos há e qual está à vista. */
+.wstack-dots {
+  position: absolute;
+  top: 0;
+  right: -9px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.wstack:has(.wslot-ctl) .wstack-dots {
+  bottom: 42px;
+}
+.wstack-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--faint);
+  opacity: 0.55;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.wstack-dots button.on {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--text);
+  opacity: 1;
+}
+/* Personalizar: o número de widgets da pilha (toque abre "Editar pilha") e o destaque ao soltar em cima para empilhar. */
+.wslot-stackbtn {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raised-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+.wgrid.editing .wstack {
+  cursor: pointer;
+}
+.wgrid .wslot.stack-on > .wslot-body {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  transform: scale(0.96);
+  transition: transform 0.15s ease;
+}
+/* "Editar pilha" */
+.wstack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.wstack-list li {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #ef4444 30%, var(--surface));
+  touch-action: pan-y;
+}
+.wstack-list li.out .wstack-row {
+  opacity: 0.6;
+}
+.wstack-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.wstack-add {
+  cursor: pointer;
+}
+.wstack-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.wstack-grip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  touch-action: none;
+  cursor: grab;
 }

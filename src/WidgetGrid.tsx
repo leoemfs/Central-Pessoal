@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { useStore } from './store';
 import { EditBar, startEditing, useEditScreen, type CardDef } from './Cards';
 import { HOME_SCREEN, HOME_WIDGETS, homeGrid } from './homeCards';
-import { addWidget, gridFromLayout, moveSlot, removeSlot, setSize, shownSize, SIZES, toAdd, toggleColor, widgetTone, type WSize, type WSlot } from './widgetGrid';
+import { addToStack, addWidget, dayPart, gridFromLayout, isStack, moveSlot, orderStack, removeSlot, rotateIndex, setGirar, setSize, shownSize, SIZES, stackSlots, toAdd, toggleColor, unstack, widgetTone, type WSize, type WSlot } from './widgetGrid';
 import { MODULES } from './setup';
-import { Icon, notify, Sheet } from './ui';
+import { Icon, notify, Sheet, Toggle } from './ui';
 import { DragGrip, useDrop, type Dragging } from './cardDrag';
 
 /**
@@ -12,7 +12,10 @@ import { DragGrip, useDrop, type Dragging } from './cardDrag';
  * - Segurar um widget (ou ⋮ › Personalizar): tudo treme; arrastar muda o lugar e os outros abrem espaço na hora.
  * - No modo de edição: × tira, P · M · G troca o tamanho, o botão de cor deixa o widget no cartão padrão, "+ Adicionar widget".
  * - Cor: Colorido e Flat seguem a cor do módulo; Monocromático usa tons da cor de destaque.
- * As pilhas (vários widgets num lugar) ficam para a parte 2: o layout já guarda `widgets` e `girar`.
+ * E81 (parte 2), pilhas como no iPhone (prévia https://claude.ai/artifact/6RNATyruK9AYUwaDvX5CXr):
+ * - Deslizar para cima/baixo na pilha troca o widget; bolinhas na lateral mostram quantos há e qual está à vista.
+ * - No Personalizar, soltar um widget no meio de outro do mesmo tamanho cria a pilha (na borda, só troca de lugar).
+ * - Tocar na pilha no Personalizar abre "Editar pilha": ordem, tirar, "+ Adicionar" e a chave "Girar sozinha".
  */
 const HOLD = 450;
 const HOLD_EDITING = 160;
@@ -22,6 +25,24 @@ const MODULE_ORDER = MODULES.map((m) => m.id);
 const sizesOf = (c: CardDef | undefined): WSize[] => (c?.sizes ? SIZES.filter((z) => c.sizes![z] !== undefined) : ['G']);
 const nodeOf = (c: CardDef | undefined, z: WSize) => (c?.sizes ? c.sizes[z] : c?.node);
 const moduleName = (id: string) => MODULES.find((m) => m.id === id)?.label ?? 'Geral';
+const modOf = (id: string) => HOME_WIDGETS.find((w) => w.id === id)?.mod;
+const SIZE_RANK: Record<WSize, number> = { P: 0, M: 1, G: 2 };
+/** Tamanho na tela de cada widget de um lugar e o do lugar (o maior). Altura fixa só se todos têm o desenho do tamanho. */
+function slotSizes(s: WSlot, members: string[], byId: Map<string, CardDef>) {
+  const each = members.map((id) => shownSize(s.tamanho, sizesOf(byId.get(id))));
+  const z = each.reduce<WSize>((a, b) => (SIZE_RANK[b] > SIZE_RANK[a] ? b : a), each[0] ?? 'G');
+  return { each, z, fixed: members.every((id) => !!byId.get(id)?.sizes) };
+}
+
+/** Hora do dia, atualizada a cada minuto (para "Girar sozinha"). */
+function useHour() {
+  const [hour, setHour] = useState(() => new Date().getHours());
+  useEffect(() => {
+    const t = window.setInterval(() => setHour(new Date().getHours()), 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return hour;
+}
 
 interface Press {
   id: string;
@@ -39,6 +60,10 @@ interface Drag {
   y: number;
   /** Último lugar trocado (e quando), para não ficar indo e voltando entre dois widgets de tamanhos diferentes. */
   last: { id: string; at: number } | null;
+  /** Borda de um widget do mesmo tamanho: só troca de lugar depois de um instante parado ali (o meio empilha). */
+  pending: { id: string; at: number } | null;
+  /** Widget sob o meio do dedo: soltar aqui cria a pilha. */
+  stackOn: string | null;
 }
 
 /** `onDrop` (computador): cartão solto com o mouse antes de outro (nulo: no fim), vindo do Início ou da coluna "Sempre à vista". */
@@ -51,6 +76,8 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
   const grid = live ?? saved;
   const [adding, setAdding] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [stackOn, setStackOn] = useState<string | null>(null);
+  const [editStack, setEditStack] = useState<number | null>(null);
   const byId = new Map(cards.map((c) => [c.id, c]));
   const { iconColors, iconStyle } = data.settings;
 
@@ -97,19 +124,45 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
     const g = gridRef.current;
     const cur = liveRef.current;
     if (!d || !g || !cur) return;
+    const mine = g.querySelector<HTMLElement>(`[data-wid="${d.id}"]`);
+    const hover = (id: string | null) => {
+      if (d.stackOn !== id) {
+        d.stackOn = id;
+        setStackOn(id);
+        if (id) navigator.vibrate?.(8);
+      }
+    };
     for (const el of g.querySelectorAll<HTMLElement>('[data-wid]')) {
       const id = el.dataset.wid!;
       if (id === d.id) continue;
       const r = el.getBoundingClientRect();
       if (d.x < r.left || d.x > r.right || d.y < r.top || d.y > r.bottom) continue;
-      if (d.last && d.last.id === id && performance.now() - d.last.at < 400) return;
-      const from = cur.findIndex((s) => s.widgets[0] === d.id);
-      const to = cur.findIndex((s) => s.widgets[0] === id);
+      const from = cur.findIndex((s) => s.widgets.includes(d.id));
+      const to = cur.findIndex((s) => s.widgets.includes(id));
       if (from < 0 || to < 0) return;
-      d.last = { id, at: performance.now() };
+      const now = performance.now();
+      if (mine && el.dataset.z === mine.dataset.z) {
+        // Mesmo tamanho: o meio empilha; a borda troca de lugar depois de um instante.
+        if (Math.abs(d.x - (r.left + r.width / 2)) < r.width / 4 && Math.abs(d.y - (r.top + r.height / 2)) < r.height / 4) {
+          d.pending = null;
+          hover(id);
+          return;
+        }
+        hover(null);
+        if (!d.pending || d.pending.id !== id) {
+          d.pending = { id, at: now };
+          return;
+        }
+        if (now - d.pending.at < 350) return;
+      } else hover(null);
+      if (d.last && d.last.id === id && now - d.last.at < 400) return;
+      d.last = { id, at: now };
+      d.pending = null;
       setLive(moveSlot(cur, from, to));
       return;
     }
+    hover(null);
+    d.pending = null;
   };
 
   // Durante o arrasto: segue o dedo pela janela, rola a tela perto das bordas e não deixa o celular rolar sozinho.
@@ -119,6 +172,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
     const loop = () => {
       const d = drag.current;
       if (d) {
+        retarget();
         const edge = 90;
         const dy = d.y < edge ? -Math.ceil((edge - d.y) / 8) : d.y > window.innerHeight - edge - 40 ? Math.ceil((d.y - (window.innerHeight - edge - 40)) / 8) : 0;
         if (dy) {
@@ -144,7 +198,16 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
       const el = d && g?.querySelector<HTMLElement>(`[data-wid="${d.id}"]`);
       if (el) el.style.transform = '';
       drag.current = null;
-      const next = liveRef.current;
+      let next = liveRef.current;
+      if (next && d?.stackOn) {
+        const from = next.findIndex((s) => s.widgets.includes(d.id));
+        const to = next.findIndex((s) => s.widgets.includes(d.stackOn!));
+        if (from >= 0 && to >= 0) {
+          next = stackSlots(next, from, to);
+          notify('Pilha criada', 'Toque nela para editar. Fora do Personalizar, deslize para cima ou para baixo para trocar.');
+        }
+      }
+      setStackOn(null);
       if (next) save(next);
       setLive(null);
       setDragId(null);
@@ -190,7 +253,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
         }
         swallowClick.current = true;
         navigator.vibrate?.(12);
-        drag.current = { id, grabX: x - r.left, grabY: y - r.top, x, y, last: null };
+        drag.current = { id, grabX: x - r.left, grabY: y - r.top, x, y, last: null, pending: null, stackOn: null };
         setLive(savedRef.current);
         setDragId(id);
       },
@@ -209,7 +272,12 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
     notify(`${label} saiu do Início`, undefined, { action: { label: 'Desfazer', fn: () => save(before) } });
   };
 
-  const shown = grid.filter((s) => byId.has(s.widgets[0]));
+  const shown = grid.filter((s) => s.widgets.some((w) => byId.has(w)));
+  // A pilha se desfez (ficou um só) ou saiu: o "Editar pilha" fecha.
+  const stackOpen = editStack !== null && !!saved[editStack] && isStack(saved[editStack]);
+  useEffect(() => {
+    if (editStack !== null && !stackOpen) setEditStack(null);
+  }, [editStack, stackOpen]);
   const options = toAdd(
     HOME_WIDGETS.filter((w) => byId.has(w.id)),
     saved,
@@ -238,18 +306,21 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
         }}
       >
         {shown.map((s, k) => {
-          const id = s.widgets[0];
+          const members = s.widgets.filter((w) => byId.has(w));
+          const id = members[0];
           const c = byId.get(id)!;
-          const info = HOME_WIDGETS.find((w) => w.id === id);
+          const stack = members.length > 1;
+          const label = stack ? 'A pilha' : c.label;
           const i = grid.indexOf(s);
-          const tone = widgetTone(info?.mod, s.semCor, iconColors, iconStyle);
-          const has = sizesOf(c);
-          const z0 = shownSize(s.tamanho, has);
+          const tone = widgetTone(modOf(id), s.semCor, iconColors, iconStyle);
+          const has = SIZES.filter((z) => members.some((m) => sizesOf(byId.get(m)).includes(z)));
+          const { each, z: z0, fixed } = slotSizes(s, members, byId);
           return (
             <div
               key={id}
               data-wid={id}
-              className={`wslot size-${z0}${c.sizes ? ' fixed' : ''}${tone ? ' toned' : ''}${dragId === id ? ' lifted' : ''}${drop.over === id ? ' drop-before' : ''}${drop.dragging?.lifted && drop.dragging.id === id ? ' dragging' : ''}`}
+              data-z={z0}
+              className={`wslot size-${z0}${fixed ? ' fixed' : ''}${stack ? ' wstack' : ''}${tone ? ' toned' : ''}${dragId === id ? ' lifted' : ''}${stackOn === id ? ' stack-on' : ''}${drop.over === id ? ' drop-before' : ''}${drop.dragging?.lifted && drop.dragging.id === id ? ' dragging' : ''}`}
               data-tone={tone ?? undefined}
               style={{ animationDelay: `${(k % 3) * -0.09}s` }}
               onPointerDown={(e) => down(e, id)}
@@ -257,18 +328,30 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
               onPointerUp={cancelPress}
               onPointerCancel={cancelPress}
               onContextMenu={(e) => e.preventDefault()}
+              onClick={(e) => {
+                if (editing && stack && !(e.target as HTMLElement).closest('.wslot-ctl, .wslot-x')) setEditStack(i);
+              }}
               {...(canDrag ? drop.props(id) : {})}
             >
               {canDrag && <DragGrip id={id} from="inicio" label={c.label} />}
-              <div className="wslot-body" data-empty={`${c.label} (aparece quando houver algo)`}>
-                {nodeOf(c, z0)}
-              </div>
+              {stack ? (
+                <StackBody s={s} members={members} sizes={each} fixed={fixed} byId={byId} iconColors={iconColors} iconStyle={iconStyle} />
+              ) : (
+                <div className="wslot-body" data-empty={`${c.label} (aparece quando houver algo)`}>
+                  {nodeOf(c, z0)}
+                </div>
+              )}
               {editing && (
                 <>
-                  <button type="button" className="wslot-x" aria-label={`Tirar ${c.label} do Início`} onClick={() => remove(i, c.label)}>
+                  <button type="button" className="wslot-x" aria-label={`Tirar ${stack ? 'a pilha' : c.label} do Início`} onClick={() => remove(i, label)}>
                     <Icon name="x" size={14} />
                   </button>
-                  <div className="wslot-ctl" role="group" aria-label={`Tamanho e cor de ${c.label}`}>
+                  {stack && (
+                    <button type="button" className="wslot-stackbtn" aria-label={`Editar pilha (${members.length} widgets)`} onClick={() => setEditStack(i)}>
+                      <Icon name="layers" size={14} /> {members.length}
+                    </button>
+                  )}
+                  <div className="wslot-ctl" role="group" aria-label={`Tamanho e cor de ${stack ? 'a pilha' : c.label}`}>
                     {SIZES.map((z) => {
                       const soon = !has.includes(z);
                       return (
@@ -277,7 +360,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
                           type="button"
                           className={`${z0 === z ? 'on' : ''}${soon ? ' soon' : ''}`}
                           aria-pressed={z0 === z}
-                          aria-label={soon ? `${SIZE_NAME[z]}: ${c.label} (em breve)` : `${SIZE_NAME[z]}: ${c.label}`}
+                          aria-label={soon ? `${SIZE_NAME[z]}: ${c.label} (em breve)` : `${SIZE_NAME[z]}: ${label}`}
                           title={soon ? 'Em breve: este widget ainda não tem este tamanho' : SIZE_NAME[z]}
                           onClick={() => (soon ? notify(`${c.label} no tamanho ${SIZE_NAME[z]}: em breve`, 'Por enquanto ele aparece no Grande.') : change((g) => setSize(g, i, z)))}
                         >
@@ -289,7 +372,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
                       type="button"
                       className={`wslot-color${s.semCor ? '' : ' on'}`}
                       aria-pressed={s.semCor}
-                      aria-label={s.semCor ? `Voltar a cor: ${c.label}` : `Sem cor: ${c.label}`}
+                      aria-label={s.semCor ? `Voltar a cor: ${label}` : `Sem cor: ${label}`}
                       title={s.semCor ? 'Voltar a cor' : 'Sem cor'}
                       onClick={() => change((g) => toggleColor(g, i))}
                     >
@@ -307,10 +390,319 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
           </div>
         )}
       </div>
+      {editStack !== null && stackOpen && (
+        <EditStackSheet
+          s={saved[editStack]}
+          grid={saved}
+          byId={byId}
+          onChange={(fn) => change((g) => fn(g, editStack))}
+          onUndo={(before) => save(before)}
+          onClose={() => setEditStack(null)}
+        />
+      )}
       {adding && <AddWidgetSheet groups={options} cards={byId} iconColors={iconColors} iconStyle={iconStyle} onAdd={(id, z) => change((g) => addWidget(g, id, z))} onClose={() => setAdding(false)} />}
     </>
   );
 }
+
+/**
+ * Pilha fora do Personalizar: os widgets um embaixo do outro numa caixa que rola e para em cada um (como no iPhone).
+ * Bolinhas na lateral: quantos há e qual está à vista (tocar leva até ele).
+ * "Girar sozinha": ao mudar a parte do dia, vai para o widget da hora; deslizar continua valendo.
+ */
+function StackBody({
+  s,
+  members,
+  sizes,
+  fixed,
+  byId,
+  iconColors,
+  iconStyle,
+}: {
+  s: WSlot;
+  members: string[];
+  sizes: WSize[];
+  fixed: boolean;
+  byId: Map<string, CardDef>;
+  iconColors: 'mono' | 'cores';
+  iconStyle: 'classico' | 'flat';
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [cur, setCur] = useState(0);
+  const [height, setHeight] = useState<number | null>(null);
+  const [vis, setVis] = useState<boolean[]>([]);
+  const hour = useHour();
+  const pages = () => [...(ref.current?.children ?? [])] as HTMLElement[];
+
+  /** Página mais perto do topo da caixa; a altura da caixa acompanha a dela (cartões antigos não têm altura fixa). */
+  const settle = () => {
+    const el = ref.current;
+    if (!el) return;
+    const ps = pages();
+    let best = 0;
+    let dist = Infinity;
+    ps.forEach((p, k) => {
+      if (!p.offsetHeight) return;
+      const dd = Math.abs(p.offsetTop - el.scrollTop);
+      if (dd < dist) {
+        dist = dd;
+        best = k;
+      }
+    });
+    setCur(best);
+    const h = ps[best]?.offsetHeight;
+    if (h) setHeight(h);
+  };
+  const goTo = (k: number, smooth: boolean) => {
+    const el = ref.current;
+    const p = pages()[k];
+    if (!el || !p || !p.offsetHeight) return;
+    el.scrollTo({ top: p.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
+    setCur(k);
+    setHeight(p.offsetHeight);
+  };
+
+  // Quais widgets têm algo para mostrar (os vazios somem, como fora da pilha).
+  useLayoutEffect(() => {
+    const v = pages().map((p) => p.childNodes.length > 0);
+    if (v.join() !== vis.join()) setVis(v);
+  });
+  // Altura certa ao abrir e quando o conteúdo muda (dados que chegam depois).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => settle());
+    pages().forEach((p) => ro.observe(p));
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [members.join()]);
+  // Girar sozinha: ao ligar e a cada parte do dia, mostra o widget da hora.
+  const part = s.girar ? dayPart(hour) : null;
+  useLayoutEffect(() => {
+    if (part) goTo(rotateIndex(members.map(modOf), hour), false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [part, members.join()]);
+  // Para de rolar: assenta na página (scrollend onde houver; senão, um instante depois do último movimento).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let t = 0;
+    const onScroll = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(settle, 140);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(t);
+      el.removeEventListener('scroll', onScroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const shownK = vis.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+  return (
+    <>
+      <div ref={ref} className="wslot-body wstack-body" style={height && !fixed ? { height } : undefined}>
+        {members.map((id, k) => {
+          const c = byId.get(id);
+          const tone = widgetTone(modOf(id), s.semCor, iconColors, iconStyle);
+          return (
+            <article key={id} className={`wstack-page${tone ? ' toned' : ''}`} data-tone={tone ?? undefined} aria-label={c?.label}>
+              {nodeOf(c, sizes[k])}
+            </article>
+          );
+        })}
+      </div>
+      {shownK.length > 1 && (
+        <div className="wstack-dots" role="group" aria-label="Widgets da pilha">
+          {shownK.map((k, n) => (
+            <button
+              key={members[k]}
+              type="button"
+              className={k === cur ? 'on' : ''}
+              aria-label={`${byId.get(members[k])?.label ?? 'Widget'} (${n + 1} de ${shownK.length})`}
+              aria-current={k === cur}
+              onClick={() => goTo(k, true)}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** "Editar pilha": ordem (arrastar pela alça), tirar (deslizar para o lado ou ×), "+ Adicionar" e "Girar sozinha". */
+function EditStackSheet({
+  s,
+  grid,
+  byId,
+  onChange,
+  onUndo,
+  onClose,
+}: {
+  s: WSlot;
+  grid: WSlot[];
+  byId: Map<string, CardDef>;
+  onChange: (fn: (g: WSlot[], i: number) => WSlot[]) => void;
+  onUndo: (before: WSlot[]) => void;
+  onClose: () => void;
+}) {
+  const members = s.widgets.filter((w) => byId.has(w));
+  const [order, setOrder] = useState<string[] | null>(null);
+  const list = order ?? members;
+  const [adding, setAdding] = useState(false);
+  const [swipe, setSwipe] = useState<{ id: string; dx: number } | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const sw = useRef<{ id: string; x: number; y: number; pid: number; on: boolean } | null>(null);
+  const zOf = (id: string) => shownSize(s.tamanho, sizesOf(byId.get(id)));
+  const z0 = zOf(members[0]);
+
+  const take = (id: string) => {
+    const before = grid;
+    onChange((g, i) => unstack(g, i, id));
+    notify(`${byId.get(id)?.label ?? 'Widget'} saiu da pilha`, members.length === 2 ? 'Ficou um só: a pilha se desfez.' : undefined, {
+      action: { label: 'Desfazer', fn: () => onUndo(before) },
+    });
+  };
+
+  // Arrastar pela alça: o widget vai para a posição sob o dedo.
+  const grab = (e: RPointerEvent<HTMLButtonElement>, id: string) => {
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    let cur = [...list];
+    const move = (ev: PointerEvent) => {
+      const rows = [...(listRef.current?.children ?? [])] as HTMLElement[];
+      let to = rows.findIndex((r) => {
+        const b = r.getBoundingClientRect();
+        return ev.clientY < b.top + b.height / 2;
+      });
+      if (to < 0) to = rows.length - 1;
+      const from = cur.indexOf(id);
+      if (to === from) return;
+      cur = [...cur];
+      cur.splice(from, 1);
+      cur.splice(to, 0, id);
+      setOrder(cur);
+    };
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      if (cur.join() !== members.join()) onChange((g, i) => orderStack(g, i, cur));
+      setOrder(null);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  };
+
+  // Deslizar a linha para o lado tira o widget da pilha.
+  const rowDown = (e: RPointerEvent<HTMLLIElement>, id: string) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    sw.current = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, on: false };
+  };
+  const rowMove = (e: RPointerEvent<HTMLLIElement>) => {
+    const p = sw.current;
+    if (!p || p.pid !== e.pointerId) return;
+    const dx = e.clientX - p.x;
+    if (!p.on) {
+      if (Math.abs(e.clientY - p.y) > 10) return void (sw.current = null);
+      if (Math.abs(dx) < 10) return;
+      p.on = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setSwipe({ id: p.id, dx: Math.min(0, dx) });
+  };
+  const rowUp = () => {
+    const p = sw.current;
+    sw.current = null;
+    if (p?.on && swipe && swipe.dx < -90) take(p.id);
+    setSwipe(null);
+  };
+
+  const options = toAdd(
+    HOME_WIDGETS.filter((w) => byId.has(w.id) && !members.includes(w.id) && zOf(w.id) === z0),
+    s.widgets.map((w) => ({ tamanho: s.tamanho, semCor: false, widgets: [w], girar: false })),
+    MODULE_ORDER,
+  ).flatMap((g) => g.widgets);
+
+  return (
+    <Sheet title="Editar pilha" onClose={onClose}>
+      <ul className="wstack-list" ref={listRef}>
+        {list.map((id) => {
+          const c = byId.get(id);
+          const mod = modOf(id);
+          const dx = swipe?.id === id ? swipe.dx : 0;
+          return (
+            <li
+              key={id}
+              className={dx < -90 ? 'out' : ''}
+              onPointerDown={(e) => rowDown(e, id)}
+              onPointerMove={rowMove}
+              onPointerUp={rowUp}
+              onPointerCancel={rowUp}
+            >
+              <span className="wstack-row" style={dx ? { transform: `translateX(${dx}px)` } : undefined}>
+                <button type="button" className="wstack-grip" aria-label={`Arrastar ${c?.label} para mudar a ordem`} onPointerDown={(e) => grab(e, id)}>
+                  <Icon name="grip" size={18} />
+                </button>
+                <span className="wstack-name">
+                  <strong>{c?.label}</strong>
+                  <span className="muted small">{mod ? moduleName(mod) : 'Geral'}</span>
+                </span>
+                <button type="button" className="icon-btn" aria-label={`Tirar ${c?.label} da pilha`} onClick={() => take(id)}>
+                  <Icon name="x" size={16} />
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="muted small">Arraste pela alça para mudar a ordem; deslize para o lado para tirar. Com um só, a pilha se desfaz.</p>
+      {adding ? (
+        <section className="wadd-group">
+          <h4>Adicionar à pilha</h4>
+          {options.length === 0 && <p className="muted">Nenhum outro widget deste tamanho para adicionar.</p>}
+          <ul className="wstack-list">
+            {options.map((w) => (
+              <li key={w.id}>
+                <button
+                  type="button"
+                  className="wstack-row wstack-add"
+                  onClick={() => {
+                    onChange((g, i) => addToStack(g, i, w.id));
+                    notify(`${w.label} entrou na pilha`);
+                    setAdding(false);
+                  }}
+                >
+                  <Icon name="plusCircle" size={18} />
+                  <span className="wstack-name">
+                    <strong>{w.label}</strong>
+                    <span className="muted small">{w.mod ? moduleName(w.mod) : 'Geral'}{inGridOf(grid, w.id) ? ' · sai do lugar onde está' : ''}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <button type="button" className="btn soft block" onClick={() => setAdding(true)}>
+          <Icon name="plus" size={18} /> Adicionar
+        </button>
+      )}
+      <div className="toggle-row">
+        <div>
+          <strong>Girar sozinha</strong>
+          <span className="muted small">Mostra o widget da hora: manhã Tempo e Água, tarde Agenda e Finanças, noite Diário.</span>
+        </div>
+        <Toggle checked={s.girar} onChange={(v) => onChange((g, i) => setGirar(g, i, v))} label="Girar sozinha" />
+      </div>
+    </Sheet>
+  );
+}
+
+const inGridOf = (grid: WSlot[], id: string) => grid.some((s) => s.widgets.includes(id));
 
 /** "+ Adicionar widget": os widgets fora do Início, por módulo, já no tamanho escolhido. */
 function AddWidgetSheet({

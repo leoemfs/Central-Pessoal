@@ -1,7 +1,7 @@
 /**
  * E81 (base, parte 1): grade de widgets do Início, no estilo da tela de início do celular.
- * Cada lugar da grade guarda { tamanho, semCor, widgets, girar } — um widget sozinho é uma "pilha de 1";
- * as pilhas de verdade (deslizar, juntar arrastando, Girar sozinha) vêm na parte 2.
+ * Cada lugar da grade guarda { tamanho, semCor, widgets, girar } — um widget sozinho é uma "pilha de 1".
+ * Parte 2 (pilhas, como no iPhone): vários widgets do mesmo tamanho num lugar; deslizar troca; "Girar sozinha" pela hora do dia.
  * P = meia largura · M = largura toda, baixo · G = largura toda, alto.
  */
 import { arrange, type CardInfo, type CardLayout } from './cardLayout.ts';
@@ -13,9 +13,9 @@ export interface WSlot {
   tamanho: WSize;
   /** Cartão padrão (preto), sem a cor do módulo. */
   semCor: boolean;
-  /** Widgets do lugar (por enquanto sempre 1; mais de 1 = pilha, na parte 2). */
+  /** Widgets do lugar (mais de 1 = pilha; o primeiro aparece primeiro). */
   widgets: string[];
-  /** Pilha que gira sozinha com a hora do dia (parte 2). */
+  /** Pilha que gira sozinha com a hora do dia. */
   girar: boolean;
 }
 
@@ -102,7 +102,7 @@ export function removeWidget(grid: WSlot[], id: string): WSlot[] {
   return grid.flatMap((s) => {
     if (!s.widgets.includes(id)) return [s];
     const ws = s.widgets.filter((w) => w !== id);
-    return ws.length ? [{ ...s, widgets: ws }] : [];
+    return ws.length ? [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }] : [];
   });
 }
 
@@ -138,4 +138,84 @@ export function widgetTone(mod: string | undefined, semCor: boolean, iconColors:
   if (semCor) return null;
   if (iconColors === 'mono' && iconStyle !== 'flat') return 'destaque';
   return mod ?? 'destaque';
+}
+
+/* ---------- Pilhas (E81, parte 2) ---------- */
+
+export const isStack = (s: WSlot) => s.widgets.length > 1;
+
+/**
+ * Solta o lugar `from` em cima do `to`: vira uma pilha só, no lugar do de baixo (com o tamanho e a cor dele).
+ * O widget solto fica em cima (é o que aparece). Os dois precisam ter o mesmo tamanho na tela (isso a tela confere).
+ */
+export function stackSlots(grid: WSlot[], from: number, to: number): WSlot[] {
+  if (from === to || !grid[from] || !grid[to]) return grid;
+  const a = grid[from];
+  const b = grid[to];
+  const merged: WSlot = { ...b, widgets: [...a.widgets, ...b.widgets.filter((w) => !a.widgets.includes(w))] };
+  return grid.flatMap((s, j) => (j === from ? [] : j === to ? [merged] : [s]));
+}
+
+/** Nova ordem dos widgets de uma pilha (só os que já estão nela). */
+export function orderStack(grid: WSlot[], i: number, widgets: string[]): WSlot[] {
+  return grid.map((s, j) => {
+    if (j !== i) return s;
+    const ws = widgets.filter((w) => s.widgets.includes(w));
+    return ws.length === s.widgets.length ? { ...s, widgets: ws } : s;
+  });
+}
+
+/** Tira um widget da pilha (sai do Início). Ficou só um: a pilha se desfaz (e "Girar sozinha" desliga). */
+export function unstack(grid: WSlot[], i: number, id: string): WSlot[] {
+  return grid.flatMap((s, j) => {
+    if (j !== i) return [s];
+    const ws = s.widgets.filter((w) => w !== id);
+    if (!ws.length) return [];
+    return [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }];
+  });
+}
+
+/** "+ Adicionar" dentro da pilha: entra no fim dela (se já estava em outro lugar do Início, sai de lá). */
+export function addToStack(grid: WSlot[], i: number, id: string): WSlot[] {
+  const target = grid[i];
+  if (!target || target.widgets.includes(id)) return grid;
+  const next = grid.map((s, j) => (j === i ? { ...s, widgets: [...s.widgets, id] } : s));
+  return removeWidgetExcept(next, id, i);
+}
+
+function removeWidgetExcept(grid: WSlot[], id: string, keep: number): WSlot[] {
+  return grid.flatMap((s, j) => {
+    if (j === keep || !s.widgets.includes(id)) return [s];
+    const ws = s.widgets.filter((w) => w !== id);
+    return ws.length ? [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }] : [];
+  });
+}
+
+export function setGirar(grid: WSlot[], i: number, on: boolean): WSlot[] {
+  return grid.map((s, j) => (j === i ? { ...s, girar: on && isStack(s) } : s));
+}
+
+export type DayPart = 'manha' | 'tarde' | 'noite';
+
+/** Manhã das 5h às 11h59, tarde das 12h às 17h59, noite no resto. */
+export const dayPart = (hour: number): DayPart => (hour >= 5 && hour < 12 ? 'manha' : hour >= 12 && hour < 18 ? 'tarde' : 'noite');
+
+/** "Girar sozinha" (15/12, Leonardo): manhã Tempo e Água · tarde Agenda e Finanças · noite Diário. */
+export const DAY_PART_MODS: Record<DayPart, string[]> = {
+  manha: ['tempo', 'saude'],
+  tarde: ['agenda', 'financas'],
+  noite: ['diario'],
+};
+
+/**
+ * Qual widget da pilha aparece quando ela gira sozinha: o primeiro (na ordem da pilha) do módulo da hora do dia.
+ * Nenhum combina: o primeiro da pilha.
+ */
+export function rotateIndex(mods: (string | undefined)[], hour: number): number {
+  const want = DAY_PART_MODS[dayPart(hour)];
+  for (const m of want) {
+    const k = mods.indexOf(m);
+    if (k >= 0) return k;
+  }
+  return 0;
 }
