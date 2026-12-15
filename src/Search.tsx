@@ -104,7 +104,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.career.meetings.filter((m) => has(m.title, m.with, m.notes)).map((m) => ({ key: m.id, icon: 'calendar' as IconName, title: m.title, meta: `Reunião · ${formatDMY(m.date)}`, to: `carreira/abrir-m-${m.id}` })),
       ...data.career.projects.filter((p) => has(p.name, p.area)).map((p) => ({ key: p.id, icon: 'briefcase' as IconName, title: p.name, meta: 'Projeto', to: `carreira/abrir-p-${p.id}` })),
     ]);
-    // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, por que importa, telefone).
+    // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, o que significa pra você, telefone).
     add('pessoas', 'Pessoas', () =>
       data.people
         .filter((p) => has(p.name, p.relation, p.why, p.phone))

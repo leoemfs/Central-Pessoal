@@ -18559,6 +18559,12 @@ body:not(.no-glass) .mj-wins {
 .person-av.big { width: 76px; height: 76px; font-size: 32px; }
 .person-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 12px; text-align: center; }
 .person-why { font-style: italic; }
+.person-card { margin-bottom: 12px; padding: 14px 16px; }
+.person-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.person-card p { margin: 0; white-space: pre-wrap; }
+.person-card .person-why { font-style: normal; }
+.person-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.person-photos span { aspect-ratio: 1; border-radius: 10px; border: 1px dashed var(--border); background: var(--raised); }
 /* N17.4: frase de vida fora do celular no Início */
 .offline-card > a {
   flex: 1;

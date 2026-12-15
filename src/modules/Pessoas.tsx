@@ -227,11 +227,16 @@ export function VisitasPage({ route }: ViewProps) {
   );
 }
 
-/** Ficha da pessoa: contato rápido, "Vi hoje" e os dados (criar ou editar). */
+/**
+ * Ficha da pessoa. N17.6: abre como **perfil** (ver e agir: contato rápido, Vi/Falei hoje,
+ * "O que significa pra você", contato, "Fotos juntos" em breve); **Editar** abre o formulário.
+ * Pessoa nova abre direto no formulário.
+ */
 function PersonSheet({ person, onClose }: { person: Person; onClose: () => void }) {
   const { data, update } = useStore();
   const isNew = !data.people.some((p) => p.id === person.id);
   const [p, setP] = useState<Person>(person);
+  const [editing, setEditing] = useState(isNew);
   const today = todayISO();
   const [month, day] = p.birthday ? p.birthday.split('-').map(Number) : [0, 0];
   const setBirthday = (m: number, d: number) => setP({ ...p, birthday: m && d ? validBirthday(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`) : null });
@@ -248,18 +253,25 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
 
   function save() {
     if (!p.name.trim()) return notify('Escreva o nome', 'Ex.: "Vó Maria".');
-    update(savePerson({ ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim() }));
-    onClose();
+    const next = { ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim() };
+    update(savePerson(next));
+    if (isNew) return onClose();
+    setP(next);
+    setEditing(false);
   }
 
   return (
-    <Sheet title={isNew ? 'Nova pessoa' : p.name || 'Pessoa'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
-      {!isNew && (
+    <Sheet
+      title={isNew ? 'Nova pessoa' : p.name || 'Pessoa'}
+      onClose={onClose}
+      badge={!editing && <button type="button" className="btn soft small" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> Editar</button>}
+      footer={editing ? <button type="button" className="btn primary block" onClick={save}>Salvar</button> : undefined}
+    >
+      {!editing && (
         <>
           <div className="person-head">
             <Avatar p={p} big />
-            {p.relation && <span className="muted">{p.relation}</span>}
-            {p.why && <span className="person-why">“{p.why}”</span>}
+            {(p.relation || p.group) && <span className="muted">{[p.relation, PERSON_GROUPS.find((g) => g.value === p.group)?.label].filter(Boolean).join(' · ')}</span>}
             <span className="muted small">
               {b ? `Aniversário ${dm(p.birthday!)} · ${inLabel(b.days)}${b.age ? ` · faz ${b.age}` : ''}` : 'Sem aniversário anotado'}
               {' · '}
@@ -278,8 +290,21 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
               <Icon name="check" size={18} /> Falei hoje
             </button>
           </div>
+          <div className="card person-card">
+            <h3>O que significa pra você</h3>
+            {p.why ? <p className="person-why">{p.why}</p> : <button type="button" className="btn soft small" onClick={() => setEditing(true)}>Escrever</button>}
+          </div>
+          <div className="card person-card">
+            <h3>Contato</h3>
+            <p>{p.every ? `Ver ou falar ${everyLabel(p.every)}` : 'Sem lembrete'}{p.phone ? ` · ${p.phone}` : ''}</p>
+          </div>
+          <div className="card person-card">
+            <h3>Fotos juntos <span className="pill green">Em breve</span></h3>
+            <div className="person-photos" aria-hidden="true"><span /><span /><span /></div>
+          </div>
         </>
       )}
+      {editing && (<>
       <Field label="Nome">
         <input className="input" value={p.name} maxLength={80} placeholder="Ex.: Vó Maria" onChange={(e) => setP({ ...p, name: e.target.value })} autoFocus={isNew} />
       </Field>
@@ -322,8 +347,8 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
         </div>
       </Field>
       {p.visit && <button type="button" className="btn soft" style={{ marginBottom: 12 }} onClick={() => setP({ ...p, visit: null })}>Tirar visita</button>}
-      <Field label="Por que ela importa (opcional)">
-        <textarea className="input" rows={2} maxLength={300} value={p.why} placeholder="Ex.: Me ensinou a cozinhar e sempre tem um café pronto." onChange={(e) => setP({ ...p, why: e.target.value })} />
+      <Field label="O que significa pra você (opcional)">
+        <textarea className="input" rows={4} maxLength={1000} value={p.why} placeholder="Ex.: Me ensinou a cozinhar e sempre tem um café pronto." onChange={(e) => setP({ ...p, why: e.target.value })} />
       </Field>
       <Field label="Telefone (opcional)" hint="Para ligar ou mandar mensagem com um toque.">
         <input className="input" type="tel" value={p.phone} maxLength={30} placeholder="(11) 98765-4321" onChange={(e) => setP({ ...p, phone: e.target.value })} />
@@ -345,6 +370,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
           <Icon name="trash" size={16} /> Excluir
         </button>
       )}
+      </>)}
     </Sheet>
   );
 }
