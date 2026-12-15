@@ -783,6 +783,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 | M57 Yoga em Corpo: Yoga, aula, aula guiada e fim (07/12) | https://claude.ai/artifact/RkWLbRBCwQuwzYvnZ8ef4r |
 | E81 Início só com widgets: 3 jeitos + Personalizar (15/12, simples; base de 15/12: https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu) | https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA |
 | E81 Widgets por módulo de um toque (15/12, simples): Início com widgets que concluem direto (Paguei, ✓, bolinhas, +250, rostos) e o sino caindo junto; + Gasto com valor e categorias prontas | https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d |
+| E81 Pilhas de widgets como no iPhone (15/12, simples): pilhas de Hábitos e Agenda que trocam ao deslizar, arrastar para empilhar no Personalizar, Editar pilha com Girar sozinha | https://claude.ai/artifact/6RNATyruK9AYUwaDvX5CXr |
 
 ## Regras para construir
 - Uma versão por item (v0.15.1, v0.16…), com testes das regras, teste no navegador (celular) e documentação atualizada.

@@ -124,6 +124,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 
 ### Visual de referência e pilhas (15/12, Leonardo)
 - **Visual dos widgets:** o da prévia https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA (jeito A) "ficou perfeito": fundo escuro na cor do módulo, rótulo pequeno em cima, número grande, botões em pílula (cheio = ação principal, contorno = secundária), hábitos em fichas tocáveis. A prévia de um toque (https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d) vale para **o que os botões fazem**, não para o desenho.
+- **Prévia simples das pilhas:** https://claude.ai/artifact/6RNATyruK9AYUwaDvX5CXr
 - **Pilhas (como no iOS):** widgets **do mesmo tamanho** podem ser empilhados num lugar só.
   - **Deslizar para cima/baixo** na pilha troca o widget (bolinhas na lateral mostram quantos há e qual está à vista).
   - Exemplos: vários widgets de **Hábitos** (hábitos de hoje, práticas da semana, sequência) numa pilha; **Agenda** (próximo e hoje, semana, mês, tarefas) em outra.
