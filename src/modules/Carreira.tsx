@@ -6,6 +6,8 @@ import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
 import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
+import { usePageMenu } from '../PageMenu';
 import { cyclesToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
 import {
@@ -129,6 +131,15 @@ export function CarreiraPage({ route }: ViewProps) {
   }
   const [tab, setTab] = useState<'trabalho' | 'curriculo'>('trabalho');
   const [resumeEdit, setResumeEdit] = useState<ResumeItem | ResumeKind | null>(null);
+  const [cvOpen, setCvOpen] = useState<'pdf' | 'linkedin' | null>(null);
+  usePageMenu(
+    tab === 'curriculo'
+      ? [
+          { id: 'cv-pdf', label: 'Exportar em PDF', icon: 'download', run: () => setCvOpen('pdf') },
+          { id: 'cv-linkedin', label: 'Trazer do LinkedIn', icon: 'upload', run: () => setCvOpen('linkedin') },
+        ]
+      : [],
+  );
   useSubAction(route, 'carreira', { menu: () => setMenu(true), reuniao: createMeeting, mudanca: () => setChangeOpen(true), projeto: createProject, curriculo: () => setTab('curriculo'), 'novo-item': () => { setTab('curriculo'); setResumeEdit('conquista'); } });
   // Vindo da Agenda: #/carreira/abrir-m-<id> (reunião), abrir-j-<id> (vaga), abrir-p-<id> (projeto).
   useEffect(() => {
@@ -167,6 +178,8 @@ export function CarreiraPage({ route }: ViewProps) {
           />
         }
       />
+      {cvOpen === 'pdf' && <CvExportSheet onClose={() => setCvOpen(null)} />}
+      {cvOpen === 'linkedin' && <LinkedInSheet onClose={() => setCvOpen(null)} />}
       {tab === 'curriculo' ? (
         <ResumeTab onEdit={setResumeEdit} />
       ) : (
@@ -1086,7 +1099,7 @@ function ResumeTab({ onEdit }: { onEdit: (x: ResumeItem | ResumeKind) => void })
       )}
       {items.length === 0 && (
         <section className="card">
-          <Empty>O que você já fez: experiências, formação, cursos, idiomas, habilidades e conquistas com resultado. O app só guarda e organiza; o currículo em PDF fica para depois.</Empty>
+          <Empty>O que você já fez: experiências, formação, cursos, idiomas, habilidades e conquistas com resultado. No menu ⋮ do topo dá para trazer do LinkedIn e exportar em PDF.</Empty>
         </section>
       )}
       {RESUME_KINDS.map((k) => {
@@ -1174,6 +1187,7 @@ function ResumeSheet({ item, kind: initialKind, onClose }: { item: ResumeItem | 
         <button type="button" className="btn primary" onClick={save}>
           Salvar
         </button>
+        {item && <CopyToLinkedIn item={item} />}
         {item && (
           <button
             type="button"
