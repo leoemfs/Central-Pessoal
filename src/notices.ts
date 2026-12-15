@@ -8,6 +8,7 @@ import { isFreeDay } from './diaLivre.ts';
 import type { AppData, NoticeState } from './types.ts';
 import { openBills } from './finance.ts';
 import { payBill } from './finWidgets.ts';
+import { finishTask } from './agendaWidgets.ts';
 import { receiveIncome } from './incomes.ts';
 import { habitsOfDay, toggleCheck } from './habits.ts';
 import { budgetRows } from './budget.ts';
@@ -402,7 +403,8 @@ export function noticeDone(d: AppData, n: Notice, today: string): AppData {
       // E81: a mesma regra do "Paguei" do widget Contas a vencer.
       return payBill(d, n.ref, today);
     case 'tarefa':
-      return { ...d, tasks: d.tasks.map((t) => (t.id === n.ref ? { ...t, done: true, doneAt: new Date().toISOString() } : t)) };
+      // E81: a mesma regra do ✓ do widget Tarefas.
+      return finishTask(d, n.ref);
     case 'habito': {
       const h = d.habits.find((x) => x.id === n.ref);
       return h && !h.checks.includes(today) ? toggleCheck(h.id, today)(d) : d;
