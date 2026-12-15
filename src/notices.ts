@@ -16,11 +16,11 @@ import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
-import { birthdayNotices, birthdayNoticeTitle } from './pessoas.ts';
+import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, overdueContacts, toggleTalked } from './pessoas.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -189,6 +189,21 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         meta: [p.relation ? p.relation.charAt(0).toUpperCase() + p.relation.slice(1) : 'Aniversário', b.age && b.age > 0 ? `faz ${b.age}` : '', b.days === 0 ? 'mande uma mensagem' : formatDMY(b.date).slice(0, 5)].filter(Boolean).join(' · '),
         ref: p.id,
         edit: { to: `aniversarios/abrir-${p.id}`, label: 'Pessoas' },
+      });
+    }
+    // N17.3: contato atrasado (aviso leve). Dispensar vale até o próximo prazo; "Falei hoje" já marca o contato.
+    for (const c of overdueContacts(d.people, today)) {
+      const p = c.person;
+      const last = lastContact(p);
+      out.push({
+        key: `contato:${p.id}:${c.due}`,
+        group: 'hoje',
+        kind: 'contato',
+        title: contactNoticeTitle(c),
+        meta: [p.relation ? p.relation.charAt(0).toUpperCase() + p.relation.slice(1) : 'Pessoas', `combinado: ${everyLabel(p.every)}`, last ? `${last.how} em ${formatDMY(last.day).slice(0, 5)}` : ''].filter(Boolean).join(' · '),
+        ref: p.id,
+        done: 'Falei hoje',
+        edit: { to: `visitas/abrir-${p.id}`, label: 'Pessoas' },
       });
     }
   }
@@ -399,6 +414,10 @@ export function noticeDone(d: AppData, n: Notice, today: string): AppData {
     case 'receita': {
       const i = d.incomes.find((x) => x.id === n.ref);
       return i ? receiveIncome(d, i.id, today, i.amount) : d;
+    }
+    case 'contato': {
+      const p = d.people.find((x) => x.id === n.ref);
+      return p && !p.talked.includes(today) ? { ...d, people: d.people.map((x) => (x.id === p.id ? toggleTalked(p, today) : x)) } : d;
     }
     default:
       return dismissNotices(d, [n], today);
