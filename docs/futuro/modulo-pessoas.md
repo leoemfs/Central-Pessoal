@@ -36,5 +36,5 @@
 - Ao construir, seguir `docs/padrao-do-app.md` e incluir o guia "Como usar".
 
 ## Perguntas para o Leonardo (antes de especificar de vez)
-1. O nome do módulo: **Pessoas** ou outro (ex.: "Quem importa")?
+1. ~~Nome do módulo~~ **Decidido (15/12): Pessoas** (pode mudar depois).
 2. Importar os contatos do celular (só no app Android, N4) ou digitar à mão no começo?
