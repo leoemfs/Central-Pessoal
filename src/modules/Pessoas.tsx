@@ -77,6 +77,7 @@ export function PessoasPage({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   const { setOpen, sheet } = usePersonSheet();
   const today = todayISO();
+  useOpenFromAddress(route, 'pessoas', setOpen);
   useSubAction(route, 'pessoas', { nova: () => setOpen(newPerson(group === 'todas' ? 'familia' : group)) });
   const guideOff = data.settings.guidesOff.includes('pessoas');
   usePageMenu([

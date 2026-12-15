@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData as emptyData0, normalizeHabit } from './data.ts';
 import type { AppData, Habit, JournalEntry, Task } from './types.ts';
-import { missionsToday, missionsWeek, mondayOf, weeklyBonus } from './jornada/missions.ts';
-import { journeyStats } from './journey.ts';
+import { missionsToday, missionsWeek, mondayOf, peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
+import { newPerson } from './pessoas.ts';
+import { journeyStats, PEOPLE_WEEK_BONUS, REWARDS } from './journey.ts';
 
 // Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
 const emptyData = () => { const d = emptyData0(); return { ...d, rotinas: { ...d.rotinas, week: ['', '', '', '', '', '', ''] } }; };
@@ -82,4 +83,32 @@ test('bônus da semana: 10 XP por vez combinada, só desde o desbloqueio, e entr
   assert.deepEqual(weeklyBonus(u, '2026-11-17'), { weeks: 1, xp: 20 }, 'a semana atual conta assim que a meta é cumprida');
   const base = journeyStats(d, '2026-11-25').xp;
   assert.equal(journeyStats(u, '2026-11-25').xp - base, 20);
+});
+
+// N17.5a: Pessoas na Jornada (Vi hoje / Falei hoje e missão da semana, sem punição).
+test('pessoas: XP uma vez por dia, missão da semana "Encontrar uma pessoa da lista" e bônus', () => {
+  const person = (id: string, seen: string[], talked: string[] = []) => ({ ...newPerson(), id, name: id, seen, talked });
+  const base = withData({}, { mode: 'livre' });
+  const d: AppData = {
+    ...base,
+    settings: { ...base.settings, journeyUnlockedAt: '2026-11-01T10:00:00' },
+    people: [person('Mãe', [MON, '2026-11-10']), person('Ana', [MON], [MON, '2026-11-17'])],
+  };
+  // Viu duas pessoas no mesmo dia: conta um dia só.
+  assert.deepEqual([...peopleDays(d, 'seen', '2026-11-22')].sort(), ['2026-11-10', MON]);
+  assert.equal(peopleDays(d, 'talked', MON).size, 1, 'falar depois de hoje ainda não conta');
+  const src = (id: string) => journeyStats(d, '2026-11-22').sources.find((s) => s.id === id);
+  assert.equal(src('viAlguem')?.xp, 2 * REWARDS.viAlguem.xp);
+  assert.equal(src('faleiAlguem')?.xp, 2 * REWARDS.faleiAlguem.xp);
+  // Duas semanas com encontro (10/11 e 16/11).
+  assert.deepEqual(peopleWeekBonus(d, '2026-11-22'), { weeks: 2, xp: 2 * PEOPLE_WEEK_BONUS });
+  const w = missionsWeek(d, '2026-11-22').find((m) => m.id === 'pessoas')!;
+  assert.equal(w.title, 'Encontrar uma pessoa da lista');
+  assert.equal(w.done, 1);
+  // Semana nova sem encontro: missão zerada, nada perdido.
+  assert.equal(missionsWeek(d, '2026-11-23').find((m) => m.id === 'pessoas')!.done, 0);
+  assert.equal(peopleWeekBonus(d, '2026-11-23').xp, 2 * PEOPLE_WEEK_BONUS);
+  // Sem ninguém na lista ou com o módulo escondido: sem missão.
+  assert.equal(missionsWeek({ ...d, people: [] }, MON).some((m) => m.id === 'pessoas'), false);
+  assert.equal(missionsWeek({ ...d, settings: { ...d.settings, hiddenModules: ['pessoas'] } }, MON).some((m) => m.id === 'pessoas'), false);
 });

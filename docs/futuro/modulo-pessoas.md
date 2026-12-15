@@ -2,6 +2,8 @@
 
 > **Situação: aprovado (15/12).** N17.1 pronto na v0.225.0. Prévia simples aprovada: https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp
 >
+> **Feito na N17.5a (v0.231.0):** Busca acha pessoas (abre a ficha); Jornada dá **15 XP · 8 ouro** por dia com Vi hoje e **10 XP · 5 ouro** por dia com Falei hoje (uma vez por dia, não por pessoa) e a missão da semana "Encontrar uma pessoa da lista" (+20 XP, sem punição). Falta a N17.5b.
+
 > **Feito na N17.1:** lista com fichas de grupo, cartão do próximo aniversário, ficha da pessoa (Ligar, Mensagem pelo WhatsApp, Vi hoje), telas **Aniversários** e **Visitas** (só a lista e o Vi hoje; avisos e intervalo ficam para N17.2 e N17.3), guia "Como usar Pessoas". Ainda sem Busca, Diário e Jornada.
 > **Feito na N17.2 (v0.227.0):** aniversários na Agenda (este ano e o próximo, renovados sozinhos; ficha "Pessoas"), aviso no sino 3 dias antes e no dia (chaves separadas; o compromisso da Agenda não repete o aviso), widget "Próximo aniversário" (o próximo e quem mais faz em 7 dias). Em "Avisos e widgets", Aniversários começa como **Os dois**. O "X dias antes" ficou fixo em 3 (dá para virar escolha depois).
 > **Feito na N17.3 (v0.228.0):** intervalo por pessoa (sem lembrete · toda semana · 15 dias · todo mês · 3 meses; começa sem lembrete), **Vi hoje** e **Falei hoje** (na tela Visitas, Vi e Falei), aviso leve no sino ("Vó Maria: faz 5 semanas sem contato", com **Falei hoje**; o nome vem primeiro para não sumir no corte; sem contato, conta do dia em que a pessoa entrou), visita marcada (dia e hora) vira compromisso na Agenda e segura o aviso. **Decisão:** o aviso de contato ficou só aviso (fora de "Avisos e widgets"; "Sem lembrete" desliga por pessoa); o widget "Faz tempo que não vê" fica para depois, se o Leonardo quiser. "Visita" no menu do + também ficou para depois (marca-se na ficha da pessoa).
@@ -29,7 +31,7 @@
 | **N17.5 Ligações** (aprovado 15/12) | **a)** Busca acha pessoas; Jornada: XP de "Vi alguém querido" e "Falei com alguém" + missão da semana "Encontrar uma pessoa da lista" (nada de punição). **b)** Diário: marcar com quem foi o dia; widget "Faz tempo que não vê" (com Vi hoje); Humor: grupo Pessoas. Fica para depois: "Visita" no +, escolher os dias antes do aniversário; importar contatos com o app Android (N4). | M + M |
 
 ## Ligações
-- **Jornada:** ações "Vi alguém querido" e "Liguei para alguém" dão XP; missão da semana "Encontrar uma pessoa da lista". Nada de punição por não ver.
+- **Jornada (feito, N17.5a):** ações "Vi alguém querido" e "Falei com alguém" dão XP; missão da semana "Encontrar uma pessoa da lista". Nada de punição por não ver.
 - **Widgets:** "Próximo aniversário" e "Faz tempo que não vê" (com botão "Vi hoje").
 - **Avisos:** aniversário (dia e antes), contato atrasado. Entram em Configurações › Avisos e widgets.
 - **Barra e subabas:** casa do módulo no meio; ferramentas: **Aniversários** e **Visitas**. + cria pessoa, visita, e **Categorias** (o que ela é para você) por último.

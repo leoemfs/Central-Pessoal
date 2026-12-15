@@ -229,7 +229,7 @@ export function WeekCard() {
         })}
       </ul>
       <p className="muted small" style={{ marginTop: 10 }}>
-        A meta do Diário segue o ritmo que você escolheu (Configurações › Ajustes dos módulos). Não cumpriu? A missão só recomeça na segunda, sem perder nada.
+        A meta do Diário segue o ritmo que você escolheu (Configurações › Ajustes dos módulos). Encontrar alguém da lista vale quando der, sem pressa. Não cumpriu? A missão só recomeça na segunda, sem perder nada.
       </p>
     </section>
   );

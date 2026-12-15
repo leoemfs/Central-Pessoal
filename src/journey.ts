@@ -7,7 +7,7 @@
 import type { AppData } from './types.ts';
 import { addDays, sum, toISO, todayISO } from './utils.ts';
 import { diffDays } from './habits.ts';
-import { weeklyBonus } from './jornada/missions.ts';
+import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { doneBlocksForXp } from './rotinas.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
 import { metaBossXp } from './metaChefe.ts';
@@ -61,6 +61,9 @@ export interface SourceStats {
 }
 
 /** Tabela de recompensas (configurável no futuro). Nada é ganho por gastar dinheiro. */
+/** N17.5a: bônus da missão da semana "Encontrar uma pessoa da lista". */
+export const PEOPLE_WEEK_BONUS = 20;
+
 export const REWARDS = {
   ritual: { xp: 10, gold: 5, label: 'Rituais cumpridos', rule: '10 XP · 5 ouro por dia' },
   construir: { xp: 20, gold: 10, label: 'Hábitos em construção', rule: '20 XP · 10 ouro por dia' },
@@ -71,6 +74,8 @@ export const REWARDS = {
   revisao: { xp: 40, gold: 20, label: 'Revisões semanais', rule: '40 XP · 20 ouro' },
   rotina: { xp: 5, gold: 3, label: 'Blocos da rotina feitos', rule: '5 XP · 3 ouro por bloco (livres e de hábito não contam aqui)' },
   caixinha: { xp: 20, gold: 10, label: 'Guardar na caixinha no dia do plano', rule: '20 XP · 10 ouro por vez do plano, seja qual for o valor' },
+  viAlguem: { xp: 15, gold: 8, label: 'Dias em que viu alguém querido', rule: '15 XP · 8 ouro por dia (uma vez por dia, seja quantas pessoas for)' },
+  faleiAlguem: { xp: 10, gold: 5, label: 'Dias em que falou com alguém', rule: '10 XP · 5 ouro por dia (uma vez por dia)' },
   realizar: { xp: 0, gold: 200, label: 'Objetivos realizados com a caixinha', rule: '200 ouro por objetivo realizado' },
 } as const;
 
@@ -119,11 +124,16 @@ export function baseStats(d: AppData, today: string = todayISO()) {
     count('revisao', reviews),
     count('caixinha', planSaves),
     count('rotina', doneBlocksForXp(d.rotinas, today)),
+    count('viAlguem', peopleDays(d, 'seen', today).size),
+    count('faleiAlguem', peopleDays(d, 'talked', today).size),
     count('realizar', realized),
   ];
   // N2.9: semanas com a meta do Diário cumprida (desde o desbloqueio): 10 XP por vez combinada.
   const wk = weeklyBonus(d, today);
   sources.push({ id: 'semana', label: 'Missões da semana cumpridas', rule: '10 XP por vez combinada no Diário', count: wk.weeks, xp: wk.xp, gold: 0 });
+  // N17.5a: semanas em que viu alguém da lista (missão "Encontrar uma pessoa da lista").
+  const pw = peopleWeekBonus(d, today);
+  sources.push({ id: 'semana-pessoas', label: 'Semanas com alguém querido', rule: `${PEOPLE_WEEK_BONUS} XP por semana em que viu alguém da lista`, count: pw.weeks, xp: pw.xp, gold: 0 });
   // N13 pacote 5: missões da Metamorfose cumpridas (20 XP · 10 ouro cada, como as de hoje).
   const mm = metaMissionsXp(d, today);
   sources.push({ id: 'metamorfose', label: 'Missões da Metamorfose', rule: '20 XP · 10 ouro por missão do mês', count: mm.count, xp: mm.xp, gold: mm.gold });
