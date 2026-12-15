@@ -706,6 +706,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| PE2 **Projeto Enxuto 2.0, o menu** (simples, 15/12): capturas do menu real (Pixel 7), hoje e enxuto lado a lado; grade 3 × 3 + 3 favoritos; Corpo e mente, Evolução e Eventos na grade, Tempo nos atalhos | https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n |
 | PE2 **Projeto Enxuto 2.0, hoje × enxuto** (navegável, 15/12): dois celulares lado a lado (ou um com a troca Hoje/Enxuto), com Espelhar: gaveta, barra, abas, telas de dentro e menu do +; botões para as mudanças e para o que falta decidir | https://claude.ai/artifact/VNWwefwcnKM2P1TmF9kXCo |
 | PE2 **Projeto Enxuto 2.0, telas por dentro** (simples, 15/12): Corpo e mente (abas Hoje · Hábitos · Mente · Treino · Saúde, Progresso, menu do +, ficha do hábito), Evolução (Metas · Revisões · Perfil, ficha da meta, revisão da semana, Grandes, menu do +), Eventos (em andamento, fora de dezembro, anteriores, compromisso) e o caminho de quem já usa (aviso, favoritos, menu, busca e links antigos, widgets) | https://claude.ai/artifact/R1zbyY9YPVFE9NjUWqRpqV |
 | PE2 **Projeto Enxuto 2.0** (simples, 15/12): menu antes (14) e depois (11), telas Corpo e mente, Escritos, Evolução, Eventos e o Tempo como atalho | https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ |
