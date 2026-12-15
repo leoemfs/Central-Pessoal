@@ -121,3 +121,18 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 **Saem ou mudam:** "Atalhos dos módulos" sai (E81); "Humor do dia" vira o widget **Como foi o dia**; "Contas a vencer", "Tarefas", "Hábitos de hoje" e "Compromissos" deixam de ser só listas e ganham os botões acima.
 
 **O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada. Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
+
+### Visual de referência e pilhas (15/12, Leonardo)
+- **Visual dos widgets:** o da prévia https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA (jeito A) "ficou perfeito": fundo escuro na cor do módulo, rótulo pequeno em cima, número grande, botões em pílula (cheio = ação principal, contorno = secundária), hábitos em fichas tocáveis. A prévia de um toque (https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d) vale para **o que os botões fazem**, não para o desenho.
+- **Pilhas (como no iOS):** widgets **do mesmo tamanho** podem ser empilhados num lugar só.
+  - **Deslizar para cima/baixo** na pilha troca o widget (bolinhas na lateral mostram quantos há e qual está à vista).
+  - Exemplos: vários widgets de **Hábitos** (hábitos de hoje, práticas da semana, sequência) numa pilha; **Agenda** (próximo e hoje, semana, mês, tarefas) em outra.
+  - A pilha "Agora" vira **uma pilha comum** com a opção **"Girar sozinha"** (mostra o widget da hora do dia: manhã Tempo/Água, tarde Agenda/Finanças, noite Diário).
+- **Personalizar no estilo do iOS:**
+  - **Segurar** qualquer widget: tudo treme; × tira; P · M · G troca o tamanho; "sem cor" ao lado.
+  - **Arrastar** muda o lugar; os outros abrem espaço na hora.
+  - **Arrastar um widget em cima de outro do mesmo tamanho cria a pilha** (de tamanho diferente, só troca de lugar).
+  - **Tocar numa pilha** no Personalizar abre **Editar pilha**: lista dos widgets, arrastar para mudar a ordem, deslizar para tirar, "+ Adicionar", e a chave **Girar sozinha**. Tirar todos menos um desfaz a pilha.
+  - **"+ Adicionar widget"** por módulo, mostrando cada widget já no tamanho escolhido.
+- **Dados:** cada lugar da grade guarda `{ tamanho, semCor, widgets: [ids], girar }` (um widget sozinho é uma pilha de 1); padrão em `normalize()`.
+- **Construção:** a base passa a ter 2 sessões: **1) grade P/M/G + Personalizar (segurar, arrastar, ×, tamanhos, sem cor, adicionar) + cores** · **2) pilhas** (deslizar, juntar arrastando, Editar pilha, Girar sozinha). Depois, um módulo por sessão.
