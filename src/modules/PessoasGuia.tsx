@@ -7,7 +7,7 @@ export const PESSOAS_STEPS: GuideStep[] = [
     title: 'Quem importa para você',
     text: [
       'Toque no **+** e anote o nome, **o que a pessoa é para você** (mãe, melhor amigo…) e o grupo: Família, Amigos, Trabalho ou Outros.',
-      'Uma frase de **por que ela importa** ajuda a lembrar do que vale a pena.',
+      'Tocar na pessoa abre o **perfil**; **Editar** no topo muda os dados. Escreva **o que ela significa pra você**: ajuda a lembrar do que vale a pena.',
     ],
     to: 'Adicionar uma pessoa',
     go: 'pessoas/nova',

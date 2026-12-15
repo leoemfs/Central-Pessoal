@@ -47,3 +47,10 @@
 ## Perguntas para o Leonardo (antes de especificar de vez)
 1. ~~Nome do módulo~~ **Decidido (15/12): Pessoas** (pode mudar depois).
 2. ~~Contatos~~ **Decidido (15/12): à mão por enquanto**; importar do celular fica para o app Android (N4).
+
+## N17.6 Perfil da pessoa (feito, v0.242.0)
+- Pedido (15/12): ao tocar na pessoa, não abrir direto a edição. Prévia simples aprovada: https://claude.ai/artifact/Dv47shheYEA55tgszcCkz3
+- Tocar abre um **perfil** (ver e agir): inicial, o que é para você e grupo, aniversário e contato, Ligar · Mensagem · Vi hoje · Falei hoje; cartões **O que significa pra você**, **Contato** e **Fotos juntos** (*Em breve*).
+- **Editar** fica no topo da ficha (ao lado do ✕); Salvar volta ao perfil. Pessoa nova abre direto no formulário.
+- "Por que importa" virou **"O que significa pra você"** (mesmo campo `why`, agora até 1000 letras).
+- Fotos juntos: a especificar (guardar fotos pesa no backup; ver junto com Memórias do Diário).
