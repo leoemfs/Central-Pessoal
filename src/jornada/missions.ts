@@ -8,7 +8,7 @@ import { isFreeDay } from '../diaLivre.ts';
 import type { AppData, Habit, JournalRhythm } from '../types.ts';
 import { addDays, fromISO, toISO } from '../utils.ts';
 import { isArchived, isScheduled } from '../habits.ts';
-import { REWARDS } from '../journey.ts';
+import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey.ts';
 import { planStatus } from '../boxes.ts';
 import type { AttrCode } from './catalog.ts';
 import { missionBlocks } from '../rotinas.ts';
@@ -28,7 +28,7 @@ export interface Mission {
 }
 
 export interface WeekMission {
-  id: 'diario' | 'revisao';
+  id: 'diario' | 'revisao' | 'pessoas';
   title: string;
   meta: string;
   done: number;
@@ -210,6 +210,12 @@ export function missionsWeek(d: AppData, today: string): WeekMission[] {
     out.push({ id: 'diario', title: `Escrever ${goal === 7 ? 'todos os dias' : `${goal} ${goal === 1 ? 'vez' : 'vezes'}`} nesta semana${days}`, meta: 'Diário · no ritmo que você escolheu', done: Math.min(goal, diaryCount(r, diaryDays(d), monday, today)), goal, bonus: 10 * goal });
   }
   const reviewed = d.journal.some((j) => isReview(j.tag) && dayOf(j.createdAt) >= monday && dayOf(j.createdAt) <= addDays(monday, 7));
+  // N17.5a: encontrar alguém da lista de Pessoas (só com gente na lista e o módulo à mostra; sem punição).
+  if (d.people.length && !d.settings.hiddenModules.includes('pessoas')) {
+    const days = peopleDays(d, 'seen', today);
+    const met = [...days].some((x) => x >= monday);
+    out.push({ id: 'pessoas', title: 'Encontrar uma pessoa da lista', meta: 'Pessoas · ver alguém querido, quando der', done: met ? 1 : 0, goal: 1, bonus: PEOPLE_WEEK_BONUS });
+  }
   out.push({ id: 'revisao', title: 'Fazer a revisão semanal', meta: 'Revisão semanal · olhar a semana que passou', done: reviewed ? 1 : 0, goal: 1, bonus: 0 });
   return out;
 }
@@ -231,4 +237,21 @@ export function weeklyBonus(d: AppData, today: string): { weeks: number; xp: num
   const cur = mondayOf(today);
   if (cur >= mondayOf(from.slice(0, 10)) && addDays(cur, 6) > today && diaryCount(d.settings.journalRhythm, days, cur, today) >= goal) weeks++;
   return { weeks, xp: weeks * 10 * goal };
+}
+
+/** N17.5a: dias (até `today`) em que viu (`seen`) ou falou (`talked`) com alguém da lista. */
+export function peopleDays(d: AppData, kind: 'seen' | 'talked', today: string): Set<string> {
+  return new Set((d.people ?? []).flatMap((p) => p[kind]).filter((x) => x <= today));
+}
+
+/**
+ * N17.5a: semanas (desde o desbloqueio da Jornada) em que viu alguém da lista, e o XP de bônus.
+ * A semana atual conta assim que encontrar alguém. Semana sem encontro não tira nada.
+ */
+export function peopleWeekBonus(d: AppData, today: string): { weeks: number; xp: number } {
+  const from = d.settings.journeyUnlockedAt;
+  if (!from) return { weeks: 0, xp: 0 };
+  const start = mondayOf(from.slice(0, 10));
+  const weeks = new Set([...peopleDays(d, 'seen', today)].filter((x) => x >= start).map(mondayOf)).size;
+  return { weeks, xp: weeks * PEOPLE_WEEK_BONUS };
 }

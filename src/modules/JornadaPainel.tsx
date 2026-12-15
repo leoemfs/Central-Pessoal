@@ -4,7 +4,7 @@
  * ("v1 · Subiu de nível") e "Como ganhar XP e ouro" ("v2 · Como ganha XP e ouro").
  */
 import { Fullscreen } from '../ui';
-import { REWARDS } from '../journey';
+import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, HOMES, PETS, petIcon, type AvatarLook } from '../jornada/catalog';
 import { levelRewards } from '../jornada/home';
 
@@ -86,6 +86,14 @@ export function HowToEarn() {
         ['Registro no diário', `+${R.diario.xp}`, `+${R.diario.gold} ouro`],
         ['Meta da semana do Diário', '+10 por vez', '—'],
         ['Tarefa concluída', `+${R.tarefa.xp}`, `+${R.tarefa.gold} ouro`],
+      ],
+    },
+    {
+      title: 'Pessoas',
+      rows: [
+        ['Vi alguém querido (Vi hoje)', `+${R.viAlguem.xp} por dia`, `+${R.viAlguem.gold} ouro`],
+        ['Falei com alguém (Falei hoje)', `+${R.faleiAlguem.xp} por dia`, `+${R.faleiAlguem.gold} ouro`],
+        ['Encontrar uma pessoa da lista na semana', `+${PEOPLE_WEEK_BONUS}`, '—'],
       ],
     },
     {
