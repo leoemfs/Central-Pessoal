@@ -1,6 +1,6 @@
 # Projeto Enxuto 2.0: menos módulos, mais abrangentes
 
-> **Status: APROVADO (15/12/2026), ainda não construir.** Começar pelo pacote Corpo e mente, numa sessão nova.
+> **Status: APROVADO e liberado para construir (15/12/2026).** Começar pelo pacote Corpo e mente, numa sessão nova, junto com o **E84** (arrastar no menu).
 > **Retorno da prévia (15/12):** o Leonardo gostou de tudo, **menos de juntar Diário e Notas** (continuam separados). A prévia ainda mostra "Escritos"; vale o que está aqui.
 > Prévia simples: https://claude.ai/artifact/HNZPAL4eH87TkUDaKVWKFZ
 > Prévia do menu (capturas do app real): https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n
@@ -31,7 +31,15 @@ De **14 para 12** módulos: Finanças, Agenda, Listas, Estudos, Carreira, Pessoa
 - **Revisão sai do Diário** e vai para Evolução › Revisões.
 - **Progresso + Registros viram uma tela só** em Corpo e mente (hábitos, água, sono, treino, peso).
 - **Diário, 3º espaço da barra: Memórias** (Humor · Diário · Memórias). Ideia do Leonardo: rever registros daquele dia em outros anos e os registros com fotos. **A especificar** (com prévia) no pacote Evolução, quando a Revisão sair. O Buscar não vai para a barra: já está no ⋮.
-- **Construção aprovada**, começando pelo pacote Corpo e mente. Ainda não construir.
+- **Construção aprovada e liberada**, começando pelo pacote Corpo e mente.
+- **Menu (prévia aprovada):** grade 3 × 3 (Corpo e mente · Listas · Estudos / Carreira · Evolução · Notas / Pessoas · Eventos · Jornada) + 3 favoritos na barra; atalhos Ajustes · Como usar · Sincronizar · Você · Tempo.
+
+## E84: segurar e arrastar no menu (aprovado 15/12)
+Prévia: https://claude.ai/artifact/XqHUV1M7CDNeDBdYCQUVFZ
+- Segurar meio segundo um módulo ou atalho solta o item; arrastar faz os outros abrirem espaço deslizando; soltar fixa a posição.
+- **Sem tremer**, sem mudar tamanho ou cor: só a posição. Módulos entre si, atalhos entre si.
+- Toque rápido abre, como hoje; rolar o menu continua funcionando (mexer o dedo antes do meio segundo é rolagem).
+- O lápis fica só para escolher os favoritos da barra; as setas de ordem saem. A ordem vai para os dados (com padrão no `normalize()`).
 
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
