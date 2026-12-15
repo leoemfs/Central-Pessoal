@@ -85,6 +85,15 @@ Objetivos + Você + Revisão viram **um módulo só**, com o id interno `objetiv
 
 **Como ficou (v0.244.0):** igual às Ligações. Desafios é uma tela com as fichas dos grupos e o + cria um desafio. `#/metahist` abre Anteriores. Eventos entra ligado na montagem de quem começa. Na casa, fora da época: "Nenhum evento agora" e, se houver, a retrospectiva do último.
 
+## Ligações: pacote E85, Listas em Notas (15/12)
+Listas sai da lista de módulos e passa a morar em **Notas** (id interno `arquivo`). As telas `listas`, `compras` e `precos` passam a ser de Notas; os dados não mudam (listas, categorias, produtos, lojas, preços, compras). De 12 para **11 módulos**. O nome no menu continua **Notas**.
+1. **Jornada:** nada muda (Listas não dá XP nem tem missão). Funciona com a Jornada desligada.
+2. **Widgets:** o mesmo "Listas fixadas" no Início; passa a pertencer a Notas (some se Notas for guardado) e o "ver todas" abre Notas › Listas.
+3. **Avisos e notificações:** nada novo no sino; Listas não gera aviso hoje.
+4. **Barra e subabas:** barra de Notas **Ideias · Notas · Listas** (Arquivados sai da barra). **Listas** tem abas **Listas · Compras · Preços** num bloco preso (abas → fichas): Listas com as fichas das categorias (com contagem), Compras e Preços iguais a hoje (Preços com as fichas dele). A barra marca **Listas** nas três abas e dentro de uma lista. **⋮ de Notas:** **Arquivados** (antes da busca); a tela `#/notasarq` continua, com a barra marcando Notas. **⋮ de Listas:** **Receitas** (abre Listas na categoria de receitas) e Como usar Listas. Menu do + em Listas: o de hoje (Nova lista · Nova receita · Categorias); em Notas e Ideias, o de Notas.
+5. **Outros módulos:** **Finanças**: a despesa "Mercado · loja" e o link "ver a lista" continuam (`#/listas/<id>`). **Corpo e mente**: receitas da dieta e compras da semana continuam abrindo a lista. **Busca**: o grupo vira "Notas › Listas" (listas e produtos em Preços). **Gaveta**: Listas sai da grade; **favorito Listas vira Notas** sozinho (sem repetir), como Saúde virou Corpo e mente; o mesmo nos atalhos "Sempre à vista" do computador. **Montagem**: Listas sai da lista; a área "Casa e compras" liga Notas. Quem tinha **Listas à vista e Notas guardado** fica com Notas à vista. **Computador**: a barra lateral segue com Listas, Compras e Preços em Organização pessoal. **Endereços antigos** (`#/listas`, `#/listas/<id>`, `#/listas/receitas`, `#/compras`, `#/precos`) levam à aba certa. Aviso único no Início, uma vez: "Listas agora mora em Notas. Nada foi perdido." Atualizar o Mapa dos módulos e o README.
+6. **Design:** prévia aprovada (https://claude.ai/artifact/P19Vt9z8pUSg7tFoHQNAfD).
+
 ## Antes de construir
 - Tamanho **G**, em pacotes de uma sessão cada (Corpo e mente; Evolução; Tempo e Eventos).
 - Cada pacote com a seção **"Ligações"** (`padrao-do-app.md`): Jornada, widgets, avisos, barra e subabas, Busca, Mapa dos módulos.
