@@ -106,6 +106,16 @@ export function removeWidget(grid: WSlot[], id: string): WSlot[] {
   });
 }
 
+/**
+ * Tamanho que vale na tela (15/12, Leonardo): cada tamanho tem desenho próprio (P resumido, M com ações, G com tudo).
+ * Widget ainda sem a versão escolhida aparece no maior tamanho que ele tem (o cartão antigo é só G, inteiro).
+ * A escolha da pessoa fica guardada: quando o módulo ganhar a versão, ela volta sozinha.
+ */
+export function shownSize(chosen: WSize, has: WSize[]): WSize {
+  if (has.includes(chosen)) return chosen;
+  return [...SIZES].reverse().find((z) => has.includes(z)) ?? 'G';
+}
+
 export const inGrid = (grid: WSlot[], id: string) => grid.some((s) => s.widgets.includes(id));
 
 /** "+ Adicionar widget": os que não estão na grade, por módulo (os sem módulo em "Geral"), na ordem do catálogo. */
