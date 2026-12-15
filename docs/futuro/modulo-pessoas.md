@@ -1,6 +1,6 @@
 # Pessoas (N17)
 
-> **Situação: ideia (15/12).** Falta o Leonardo aprovar o desenho abaixo e escolher a prévia.
+> **Situação: ideia (15/12).** Prévia simples: https://claude.ai/artifact/EbWsHVtW1BJdVmfAkwvecp (aguardando aprovação).
 > **Tamanho:** G, dividido em partes. Cada parte é uma sessão de construção, só depois de aprovada.
 
 **O pedido (Leonardo, 15/12):** "Quem são as pessoas importantes pra você? Anote o nome delas e o que são pra você. Criar lembretes de visita e aniversário. Lembrar o usuário de que, apesar do controle, existe vida fora do celular. Quero que a Central também o aproxime do que mais importa: as pessoas."
