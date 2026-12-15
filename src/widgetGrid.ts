@@ -207,6 +207,12 @@ export const DAY_PART_MODS: Record<DayPart, string[]> = {
   noite: ['diario'],
 };
 
+/** Widgets que giram como "Saúde" (manhã), embora morem em Corpo e mente: Água (id `saude`) e Sono. */
+const ROTATE_AS: Record<string, string> = { saude: 'saude', sono: 'saude' };
+
+/** A chave de "Girar sozinha" de um widget: a própria (Água e Sono = saude) ou o módulo dele. */
+export const rotateKey = (id: string, mod: string | undefined): string | undefined => ROTATE_AS[id] ?? mod;
+
 /**
  * Qual widget da pilha aparece quando ela gira sozinha: o primeiro (na ordem da pilha) do módulo da hora do dia.
  * Nenhum combina: o primeiro da pilha.

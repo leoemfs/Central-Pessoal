@@ -224,24 +224,6 @@ function SleepCard({ onOpen }: { onOpen: (d: string) => void }) {
   );
 }
 
-/** M60: cartão Saúde no Início (água e sono; ligável em Personalizar cartões). */
-export function HealthHomeCard() {
-  const [day, setDay] = useState<string | null>(null);
-  return (
-    <section className="card" aria-label="Saúde">
-      <div className="card-head">
-        <h2><Icon name="heartPulse" size={18} /> Saúde</h2>
-        <a className="link" href="#/saudehoje">Abrir</a>
-      </div>
-      <span className="field-label">Água</span>
-      <WaterBar day={todayISO()} />
-      <div className="sleep-sep" aria-hidden="true" />
-      <SleepQuick onOpen={setDay} />
-      {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
-    </section>
-  );
-}
-
 /** M60: registrar um cochilo depois, com horário. */
 function NapSheet({ day, onClose }: { day: string; onClose: () => void }) {
   const { update } = useStore();
