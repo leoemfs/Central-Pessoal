@@ -73,7 +73,13 @@ Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Iníc
   - **A · Uma cor por módulo** (recomendada): fundo de cada widget na cor do módulo.
   - **B · "Agora" em cima + grade:** pilha que muda com a hora do dia, deslizando para o lado.
   - **C · Escuro com ponto de cor:** cartões pretos, cor só no número, no ponto e nos botões redondos.
-- **Tamanhos:** P = meia largura (1 número + 1 botão); M = largura toda, baixo (número + detalhe + 2 botões); G = largura toda, alto (lista ou gráfico).
+- **Tamanhos (regra revista 15/12, Leonardo):** a medida base é a **altura do P**.
+  - **P** = **quadrado** (meia largura × 1 altura).
+  - **M** = **retangular**, largura toda, **mesma altura do P**.
+  - **G** = retangular, largura toda, **duas alturas do M**.
+  - **Mini (só widgets "diferenciados")**: retangular e **mais baixo que P e M**; só para widgets que **apenas mostram** contador, percurso ou porcentagem (ex.: Água 1,2 L, sequência, progresso de meta). Largura a confirmar (meia ou toda).
+  - **Widgets de ação** (com botão: + Gasto, ✓, +250…) só podem ser **P, M ou G**.
+  - No Personalizar, o seletor mostra só os tamanhos que o widget aceita (Mini só aparece nos diferenciados).
 - **Personalizar:** segurar um widget (ou ⋮ › Personalizar) entra no modo de edição: arrastar muda o lugar, × tira, P · M · G troca o tamanho, "+ Adicionar widget" abre a lista por módulo. Tamanho guardado no layout de cartões (padrão em `normalize()`).
 - **Ordem de construção (uma sessão por módulo):** 1) Finanças (sobra do mês, + Gasto) · 2) Agenda (próximo compromisso, + Tarefa) · 3) Núcleo (hábitos de hoje, marcar ali) · 4) Tempo (N16). Depois Água/Saúde, Contas, Diário, Estudos.
 - **Antes do 1º módulo:** base comum (tamanhos P/M/G na grade, modo Personalizar), em sessão própria.
