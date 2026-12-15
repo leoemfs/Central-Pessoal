@@ -54,3 +54,7 @@
 - **Editar** fica no topo da ficha (ao lado do ✕); Salvar volta ao perfil. Pessoa nova abre direto no formulário.
 - "Por que importa" virou **"O que significa pra você"** (mesmo campo `why`, agora até 1000 letras).
 - Fotos juntos: a especificar (guardar fotos pesa no backup; ver junto com Memórias do Diário).
+
+## N17.7 Compromisso com pessoas (anotado 15/12)
+
+Pedido: "meu primo vai apresentar o TCC dele essa semana; gostaria de poder cadastrar compromisso que envolvesse pessoas". Proposta: campo **Com quem** (fichas das pessoas, várias) no compromisso da Agenda; nomes no cartão do compromisso; **Próximos com ela** no perfil da pessoa; depois do dia, pergunta leve "Você viu Fulano?" que vira Vi hoje (nunca automático). Campo novo `people: string[]` no compromisso, padrão `[]` em `normalize()`. Tamanho M.
