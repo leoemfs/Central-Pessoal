@@ -46,7 +46,7 @@ function span(ed: Metamorfose, today: string): { from: string; to: string; days:
 
 const metaHabitIds = (ed: Metamorfose) => {
   const p = ed.proposal;
-  return p ? new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id)]) : new Set<string>();
+  return p ? new Set([...p.created, ...Object.entries(p.choices).filter(([, c]) => c === 'integrar').map(([id]) => id), ...(ed.monthly ?? []).map((m) => m.createdId)]) : new Set<string>();
 };
 
 export interface MetaRetro {
@@ -83,12 +83,24 @@ export function retrospective(d: AppData, ed: Metamorfose, today: string): MetaR
   intent.push({ title: 'Intensidade', text: `${intensity}, assinada em ${ed.commitment ? formatDMY(ed.commitment.signedAt) : '—'}` });
   const ids = metaHabitIds(ed);
   for (const h of d.habits.filter((x) => ids.has(x.id))) {
-    const n = h.checks.filter((c) => inSpan(c)).length;
+    const quit = h.kind === 'abandonar';
+    const n = (quit ? h.slips : h.checks).filter((c) => inSpan(c)).length;
+    if (quit && !(h.archivedAt && h.archivedAt.slice(0, 10) <= to)) {
+      intent.push({ title: h.name, text: n ? `seguiu até o fim, com ${plural(n, 'recaída', 'recaídas')}` : 'seguiu até o fim, sem recaídas', ok: n === 0 ? true : null });
+      continue;
+    }
     const gone = !!h.archivedAt && h.archivedAt.slice(0, 10) <= to;
     intent.push(gone
       ? { title: h.name, text: `deixou ir em ${formatDMY(h.archivedAt!.slice(0, 10))}, depois de ${plural(n, 'dia marcado', 'dias marcados')}`, ok: false }
       : { title: h.name, text: `seguiu até o fim: ${plural(n, 'dia marcado', 'dias marcados')}`, ok: n >= days.length / 3 ? true : null });
   }
+  // N13.1: desafios "uma vez" (tarefas da proposta e do mês).
+  for (const t of d.tasks.filter((x) => ids.has(x.id))) {
+    intent.push(t.done && t.doneAt
+      ? { title: t.title, text: `feito em ${formatDMY(t.doneAt.slice(0, 10))}`, ok: true }
+      : { title: t.title, text: 'ficou para depois', ok: null });
+  }
+  if (ed.monthly?.length) intent.push({ title: 'Desafios do mês', text: `${plural(ed.monthly.length, 'aceito', 'aceitos')} durante o ano` });
   const paused = Object.values(ed.proposal?.choices ?? {}).filter((c) => c === 'pausar').length;
   if (paused) intent.push({ title: 'Pausas', text: `${plural(paused, 'hábito ou ciclo pausado', 'hábitos ou ciclos pausados')} para abrir espaço`, ok: true });
   for (const g of metaBossGoals(d, ed, today)) {

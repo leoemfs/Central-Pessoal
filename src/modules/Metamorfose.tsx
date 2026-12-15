@@ -17,6 +17,7 @@ import { Diagnosis, MetaInterview } from './MetaEntrevista';
 import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
 import { MetaClosingCard, MetaClosingScreen } from './MetaEncerramento';
+import { MetaChallengeBank, MetaMonthlyCard } from './MetaDesafios';
 import type { Metamorfose } from '../types';
 import cena from '../assets/metamorfose-convite.png';
 
@@ -61,10 +62,12 @@ export function Eventos() {
   const [prop, setProp] = useState(false);
   const [sign, setSign] = useState(false);
   const [closing, setClosing] = useState<Metamorfose | null>(null);
+  const [bank, setBank] = useState(false);
   const withBar = eventBarOn(data);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
 
   usePageMenu([
+    { id: 'desafios', label: 'Banco de desafios', icon: 'star', run: () => setBank(true) },
     !cur && !inv && !decidedThisYear && { id: 'fora', label: `Começar a Metamorfose ${year}`, icon: 'star', run: () => update((d) => startEdition(d, year, today)) },
     inv && { id: 'recusar', label: 'Não participar este ano', icon: 'x', run: () => { update((d) => declineEdition(d, inv.year, today)); notify('Tudo bem', 'Fica para o próximo ano. Dá para mudar de ideia aqui no ⋮.'); } },
     !cur && !inv && win && history(data).some((m) => m.year === win.year && m.status === 'recusado') && { id: 'voltar', label: `Participar da Metamorfose ${win.year}`, icon: 'star', run: () => update((d) => startEdition(d, win.year, today)) },
@@ -132,6 +135,8 @@ export function Eventos() {
         </section>
       )}
 
+      {cur && <MetaMonthlyCard ed={cur} />}
+      {bank && <MetaChallengeBank onClose={() => setBank(false)} />}
       {cur?.proposal?.acceptedAt && (
         <section className="card meta-diag">
           <ProposalSummary ed={cur} />

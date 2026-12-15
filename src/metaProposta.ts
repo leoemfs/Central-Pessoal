@@ -14,6 +14,7 @@ import { freeMinutes, freeText, sleepAvg, sleepNeedsCare, splitAnswer, waterDays
 import { NIGHT_AT } from './rotinas.ts';
 import { uid } from './utils.ts';
 import { withMetaGoals } from './grandes.ts';
+import { challengeHabit, challengeTask } from './metaDesafios.ts';
 
 type Data = Pick<AppData, 'habits' | 'health' | 'rotinas' | 'profile' | 'study'>;
 type Ed = Pick<Metamorfose, 'answers' | 'intensity' | 'year'>;
@@ -81,9 +82,9 @@ export function currentItems(d: Data, today: string): CurrentItem[] {
 
 const choiceOf = (p: Pick<MetaProposal, 'choices'>, id: string): MetaChoice => p.choices[id] ?? 'manter';
 
-/** Carga da proposta: o que segue (manter ou integrar) + hábitos novos fora da base. */
-export function load(items: CurrentItem[], p: Pick<MetaProposal, 'choices' | 'newHabits'>): number {
-  return items.filter((i) => choiceOf(p, i.id) !== 'pausar').length + p.newHabits.filter((n) => !isBaseName(n)).length;
+/** Carga da proposta: o que segue (manter ou integrar) + hábitos novos fora da base + desafios "parar de" (N13.1). */
+export function load(items: CurrentItem[], p: Pick<MetaProposal, 'choices' | 'newHabits'> & Partial<Pick<MetaProposal, 'quits'>>): number {
+  return items.filter((i) => choiceOf(p, i.id) !== 'pausar').length + p.newHabits.filter((n) => !isBaseName(n)).length + (p.quits?.length ?? 0);
 }
 
 /** Quantos hábitos novos cabem (no máximo 3). */
@@ -191,6 +192,8 @@ export function draftProposal(d: Data, m: Ed, today: string): MetaProposal {
   return {
     newHabits: habitIdeas(d, m).slice(0, take).map((i) => i.name),
     choices,
+    quits: [],
+    once: [],
     goals: focus.slice(0, m.intensity === 'intensa' ? 3 : m.intensity === 'equilibrada' ? 2 : 1),
     created: [],
     acceptedAt: null,
@@ -235,11 +238,17 @@ export function acceptProposal(d: AppData, id: string, p: MetaProposal, today: s
     created.push(h.id);
     return h;
   });
+  // N13.1: desafios "parar de" viram hábitos a abandonar; "uma vez" viram tarefas.
+  const quitHabits = (p.quits ?? []).map((name, i) => challengeHabit(name, 'parar', today, d.habits.length + newHabits.length + i));
+  const onceTasks = (p.once ?? []).map((t) => challengeTask(t));
+  created.push(...quitHabits.map((h) => h.id), ...onceTasks.map((t) => t.id));
   const pause = (pid: string) => p.choices[pid] === 'pausar';
   const habits = [
     ...d.habits.map((h) => (pause(h.id) && h.kind !== 'abandonar' && !isPaused(h, today) ? { ...h, pauses: [...h.pauses, { from: today, to: null }] } : h)),
     ...newHabits,
+    ...quitHabits,
   ];
+  const tasks = [...d.tasks, ...onceTasks];
   const study = { ...d.study, cycles: d.study.cycles.map((c) => (pause(c.id) && !c.pausedAt ? { ...c, pausedAt: today } : c)) };
 
   let rotinas = d.rotinas;
@@ -255,5 +264,5 @@ export function acceptProposal(d: AppData, id: string, p: MetaProposal, today: s
   }
   const proposal: MetaProposal = { ...p, goals: p.goals.map((g) => g.trim()).filter(Boolean).slice(0, 3), created, acceptedAt: today };
   // N10.2: os objetivos viram objetivos grandes em Objetivos › Grandes.
-  return withMetaGoals(saveProposal({ ...d, habits, study, rotinas }, id, { proposal }));
+  return withMetaGoals(saveProposal({ ...d, habits, tasks, study, rotinas }, id, { proposal }));
 }
