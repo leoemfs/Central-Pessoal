@@ -137,3 +137,10 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
   - **"+ Adicionar widget"** por módulo, mostrando cada widget já no tamanho escolhido.
 - **Dados:** cada lugar da grade guarda `{ tamanho, semCor, widgets: [ids], girar }` (um widget sozinho é uma pilha de 1); padrão em `normalize()`.
 - **Construção:** a base passa a ter 2 sessões: **1) grade P/M/G + Personalizar (segurar, arrastar, ×, tamanhos, sem cor, adicionar) + cores** · **2) pilhas** (deslizar, juntar arrastando, Editar pilha, Girar sozinha). Depois, um módulo por sessão.
+
+### Catálogo e regra da central (15/12, aprovado)
+- **Catálogo visual (M e G de cada widget):** https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf. É a lista de referência para as sessões de construção (já existe · remodelado · novo).
+- **Regra:** toda **função principal** de um módulo tem um widget **ou** está no **+** do Início. Relatórios, histórico, editar detalhes e configurar continuam no módulo.
+- **Novos aprovados:** **Anotar** (uma linha, salva como Nota ou Ideia), **Rotina de agora** (vira widget com Feito/Pular), **Saldos** (só números), **Vagas** (Carreira, Etapa ›).
+- **Humor do dia fica** (favorito do Leonardo): mesmo cartão de hoje (rosto, "Hoje: Ótimo", detalhes, Editar), e no G a semana de humor. **Substitui** o "Como foi o dia" da proposta (não haverá os dois).
+- **Não desperdiçar o que existe:** todos os cartões atuais viram widgets (Seu dia, Agenda Semana · Mês, Práticas, Vale, Para você, Meu diário, Convite do Diário, Hora da revisão, Estudando agora, Listas, Objetivos, Jornada…), só remodelados quando ganham botão. Convites que aparecem às vezes (Metamorfose, Monte o app, Perfil, Dia livre) seguem como estão. Sai só **Atalhos dos módulos**.
