@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { emptyData } from './data.ts';
 import { addExpense, getInvoice } from './finance.ts';
 import { addIncome } from './incomes.ts';
-import { allNotices } from './notices.ts';
-import { balances, billsDue, leftover, payBill, quickCategories, quickExpense, quickIncome, recentExpenses, repeatExpense, unpayBill } from './finWidgets.ts';
+import { allNotices, snoozeNotice, snoozeUntil, visibleNotices } from './notices.ts';
+import { unreceiveIncome } from './incomes.ts';
+import { budgetTight, confirmIncome, incomesToConfirm, savePlans, saveNow, undoSave, vouchersInfo, balances, billsDue, leftover, payBill, quickCategories, quickExpense, quickIncome, recentExpenses, repeatExpense, unpayBill } from './finWidgets.ts';
 import type { AppData, CreditCard } from './types.ts';
 
 const TODAY = '2026-12-15';
@@ -116,4 +117,65 @@ test('Saldos: cada conta, o total e o total no fim dos últimos 6 meses', () => 
   assert.equal(b.history[0].month, '2026-07');
   assert.equal(b.history[4].total, 1000);
   assert.equal(b.history[5].total, 900);
+});
+
+test('Confirmações: "Sim" confirma a receita e o aviso do sino some; Desfazer volta', () => {
+  const now = new Date('2026-12-15T12:00:00');
+  const d0 = addIncome(base(), { description: 'Salário', sourceId: 'sal', amount: 3000, date: '2026-12-05', recurring: false, receivedAt: null }, TODAY);
+  const list = incomesToConfirm(d0, TODAY, now);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].late, true);
+  assert.ok(allNotices(d0, TODAY, now).some((n) => n.key === list[0].key));
+  const d1 = confirmIncome(d0, list[0].id, TODAY);
+  assert.equal(d1.incomes[0].receivedAt, TODAY);
+  assert.equal(incomesToConfirm(d1, TODAY, now).length, 0);
+  assert.ok(!allNotices(d1, TODAY, now).some((n) => n.kind === 'receita'));
+  assert.equal(incomesToConfirm(unreceiveIncome(d1, list[0].id), TODAY, now).length, 1);
+});
+
+test('Confirmações: "Ainda não" adia o mesmo aviso do sino até amanhã', () => {
+  const now = new Date('2026-12-15T12:00:00');
+  const d0 = addIncome(base(), { description: 'Salário', sourceId: 'sal', amount: 3000, date: TODAY, recurring: false, receivedAt: null }, TODAY);
+  const [c] = incomesToConfirm(d0, TODAY, now);
+  const d1 = snoozeNotice(d0, c.key, snoozeUntil('amanha0', now), now);
+  assert.equal(incomesToConfirm(d1, TODAY, now).length, 0);
+  assert.ok(!visibleNotices(allNotices(d1, TODAY, now), d1.settings.notices, now).some((n) => n.key === c.key));
+  assert.equal(incomesToConfirm(d1, '2026-12-16', new Date('2026-12-16T09:00:00')).length, 1);
+});
+
+test('Orçamento: a categoria que passou vem antes, depois a de maior % usado', () => {
+  let d: AppData = { ...base(), budgets: { mer: 500, tra: 100, out: 1000 } };
+  d = spend(d, { cat: 'mer', amount: 400 });
+  d = spend(d, { cat: 'tra', amount: 120 });
+  d = spend(d, { cat: 'out', amount: 100 });
+  const rows = budgetTight(d, TODAY);
+  assert.deepEqual(rows.map((r) => r.name), ['Transporte', 'Mercado', 'Outros']);
+  assert.equal(rows[1].left, 100);
+  assert.ok(rows[1].perDay! > 0);
+  assert.equal(budgetTight(base(), TODAY).length, 0);
+});
+
+test('Vale: saldo, por dia até a recarga e os últimos gastos no vale', () => {
+  let d: AppData = { ...base(), vouchers: [{ id: 'v1', name: 'VR', color: '#f97316', recharge: { amount: 600, day: 1 }, startBalance: 300, startDate: '2026-12-01', recharged: ['2026-12'], createdAt: '' }] };
+  d = addExpense(d, { kind: 'avulsa', description: 'Almoço', categoryId: 'mer', method: 'vale', cardId: null, date: TODAY, amounts: [40], paidAt: TODAY, voucherId: 'v1', accountId: null }, TODAY);
+  const v = vouchersInfo(d, TODAY);
+  assert.equal(v.rows.length, 1);
+  assert.equal(v.rows[0].balance, 260);
+  assert.equal(v.rows[0].next, '2027-01-01');
+  assert.ok(v.rows[0].perDay! > 0);
+  assert.deepEqual(v.recent.map((e) => e.description), ['Almoço']);
+});
+
+test('Guardar hoje: "Guardei" guarda o valor do plano, sai das pendentes; Desfazer volta', () => {
+  const box = { id: 'b1', name: 'Viagem', color: '#22c55e', target: 2000, deadline: null, plan: { amount: 200, every: 'mes' as const, startDate: '2026-12-01' }, moves: [], marks: [], realizedAt: null, accountId: null, createdAt: '' };
+  const d0: AppData = { ...base(), boxes: [box] };
+  const [p] = savePlans(d0, TODAY);
+  assert.equal(p.pending, true);
+  assert.equal(p.amount, 200);
+  const d1 = saveNow(d0, 'b1', TODAY);
+  const [p1] = savePlans(d1, TODAY);
+  assert.equal(p1.pending, false);
+  assert.equal(p1.balance, 200);
+  assert.equal(p1.next, '2027-01-01');
+  assert.equal(savePlans(undoSave(box)(d1), TODAY)[0].pending, true);
 });

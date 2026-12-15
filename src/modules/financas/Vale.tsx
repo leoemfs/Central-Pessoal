@@ -217,31 +217,3 @@ export function VoucherDetail({ id, onClose, onEdit }: { id: string; onClose: ()
   );
 }
 
-/** Início: aviso de vale com saldo baixo. */
-export function VoucherAlerts() {
-  const { data } = useStore();
-  const low = data.vouchers.map((v) => ({ v, s: voucherStatus(data, v) })).filter((x) => x.s.low);
-  if (!low.length) return null;
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Vale com saldo baixo</h2>
-        <a className="link" href="#/contas/cartoes">
-          Cartões
-        </a>
-      </div>
-      <ul className="list">
-        {low.map(({ v, s }) => (
-          <li key={v.id} className="row">
-            <span className="dot" style={{ background: v.color }} />
-            <div className="row-body">
-              <span className="row-title">{v.name}</span>
-              <span className="row-meta">{s.next ? `Recarga em ${formatDMY(s.next)}` : 'Sem recarga automática'}</span>
-            </div>
-            <strong className="tabular orange">{formatMoney(s.balance)}</strong>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}

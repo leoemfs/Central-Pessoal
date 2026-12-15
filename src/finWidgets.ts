@@ -1,10 +1,14 @@
 /**
  * E81, módulo 1: regras dos widgets de Finanças no Início (Sobra do mês, Contas a vencer, Saldos).
+ * Parte 2: Confirmações, Orçamento, Vale e Guardar hoje.
  * Os botões chamam as mesmas regras do módulo e do sino: pagar no widget paga no módulo e o aviso some sozinho.
  */
-import type { AppData, Expense } from './types.ts';
+import type { AppData, Expense, SavingsBox } from './types.ts';
 import { addExpense, openBills, payExpense, payInvoice, unpayExpense, unpayInvoice, type Bill } from './finance.ts';
-import { addIncome, monthBalance } from './incomes.ts';
+import { addIncome, monthBalance, receiveIncome } from './incomes.ts';
+import { budgetRows } from './budget.ts';
+import { voucherStatus } from './vouchers.ts';
+import { balance as boxBalance, deposit, planStatus } from './boxes.ts';
 import { accountBalance, defaultAccount, monthBalance as accountsMonth } from './accounts.ts';
 import { addDays, addMonths, monthKey } from './utils.ts';
 
@@ -120,4 +124,73 @@ export function balances(d: AppData, today: string, months = 6) {
     return { month: m, total: accountsMonth(d, m, today).now };
   });
   return { rows, total, history };
+}
+
+// ---------- Parte 2 ----------
+
+/** Receita prevista até hoje e ainda não confirmada (a mesma lista do sino: até 31 dias para trás). */
+export interface ToConfirm {
+  id: string;
+  /** Chave do aviso no sino (`receita:<id>:<data>`), para o "Ainda não" adiar o mesmo aviso. */
+  key: string;
+  title: string;
+  amount: number;
+  date: string;
+  late: boolean;
+}
+
+/** Confirmações: receitas a confirmar, tirando as adiadas ("Ainda não") e as tiradas no sino. A mais antiga primeiro. */
+export function incomesToConfirm(d: AppData, today: string, now: Date): ToConfirm[] {
+  const st = d.settings.notices;
+  const t = now.toISOString();
+  return d.incomes
+    .filter((i) => !i.receivedAt && i.date <= today && i.date >= addDays(today, -31))
+    .map((i) => ({ id: i.id, key: `receita:${i.id}:${i.date}`, title: i.description, amount: i.amount, date: i.date, late: i.date < today }))
+    .filter((c) => !(c.key in (st?.dismissed ?? {})) && !((st?.snoozed ?? {})[c.key] > t))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** "Sim": a mesma regra do "Sim" do sino (recebida hoje, com o valor previsto): o aviso some. Desfazer: `unreceiveIncome`. */
+export function confirmIncome(d: AppData, id: string, today: string): AppData {
+  const i = d.incomes.find((x) => x.id === id);
+  return i ? receiveIncome(d, i.id, today, i.amount) : d;
+}
+
+/** Orçamento: categorias com orçamento, a mais apertada primeiro (a que passou, depois a de maior % usado). */
+export function budgetTight(d: AppData, today: string) {
+  const rows = budgetRows(d, monthKey(today), today).filter((r) => r.budget > 0);
+  const name = (id: string) => d.categories.find((c) => c.id === id)?.name ?? 'Categoria';
+  return rows
+    .map((r) => ({ ...r, name: name(r.categoryId) }))
+    .sort((a, b) => Number(b.pct > 1.001) - Number(a.pct > 1.001) || Number(a.onlyFixed) - Number(b.onlyFixed) || b.pct - a.pct);
+}
+
+/** Vale: saldo de cada vale, quanto dá por dia até a recarga e os últimos gastos no vale. */
+export function vouchersInfo(d: AppData, today: string, n = 3) {
+  const rows = d.vouchers.map((v) => ({ id: v.id, name: v.name, color: v.color, recharge: v.recharge?.amount ?? null, ...voucherStatus(d, v, today) }));
+  const recent = d.expenses
+    .filter((e) => e.voucherId && (e.purchaseDate ?? e.dueDate) <= today)
+    .sort((a, b) => (b.purchaseDate ?? b.dueDate).localeCompare(a.purchaseDate ?? a.dueDate) || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, n);
+  return { rows, recent };
+}
+
+/** Guardar hoje: caixinhas com plano (fora as realizadas), as pendentes primeiro; cada uma com o valor do plano e a próxima vez. */
+export function savePlans(d: AppData, today: string) {
+  return d.boxes
+    .map((b) => ({ b, st: planStatus(b, today) }))
+    .filter((x): x is { b: SavingsBox; st: NonNullable<ReturnType<typeof planStatus>> } => x.st !== null)
+    .map(({ b, st }) => ({ id: b.id, name: b.name, color: b.color, amount: st.amount, pending: st.pending, next: st.next, balance: boxBalance(b), target: b.target ?? null }))
+    .sort((a, b) => Number(b.pending) - Number(a.pending) || a.next.localeCompare(b.next));
+}
+
+/** "Guardei": guarda hoje o valor do plano, contando como o plano (a mesma regra do "Guardar" da caixinha). */
+export function saveNow(d: AppData, id: string, today: string): AppData {
+  const b = d.boxes.find((x) => x.id === id);
+  return b?.plan ? deposit(id, b.plan.amount, today, true)(d) : d;
+}
+
+/** Desfazer do "Guardei": a caixinha volta como estava. */
+export function undoSave(before: SavingsBox) {
+  return (d: AppData): AppData => ({ ...d, boxes: d.boxes.map((b) => (b.id === before.id ? before : b)) });
 }

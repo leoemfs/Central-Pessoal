@@ -20,40 +20,6 @@ function rowText(r: BudgetRow): string {
   return `Restam ${formatMoney(r.left)}`;
 }
 
-/** Início: só as categorias que passaram de 80% (ou do limite, nas contas fixas). */
-export function BudgetAlerts() {
-  const { data } = useStore();
-  const categoryOf = useCategoryOf();
-  const today = todayISO();
-  const rows = budgetRows(data, monthKey(today), today).filter((r) => r.alert);
-  if (!rows.length) return null;
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Orçamento de {formatMonth(monthKey(today)).split(' ')[0].toLowerCase()}</h2>
-        <a className="link" href="#/controle">
-          Ver
-        </a>
-      </div>
-      <ul className="list">
-        {rows.map((r) => {
-          const c = categoryOf(r.categoryId);
-          return (
-            <li key={r.categoryId} className="row">
-              <CategoryBadge icon={c.icon} color={c.color} size={36} />
-              <div className="row-body">
-                <span className="row-title">{c.name}</span>
-                <span className={`row-meta ${r.tone}`}>{r.pct > 1.001 ? rowText(r) : `${pct(r.pct)} usado · restam ${formatMoney(r.left)} para ${r.daysLeft} ${r.daysLeft === 1 ? 'dia' : 'dias'}`}</span>
-                <Progress pct={r.pct * 100} tone={r.tone} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 /** M59: o Controle junta Orçamento e Relatórios em duas abas, com o mesmo mês. */
 type Ctl = { month: string; setMonth: (m: string) => void; tabs: ReactNode; view: View; setView: (v: View) => void };
 /** M65: Relatórios do mês ou do ano. */
