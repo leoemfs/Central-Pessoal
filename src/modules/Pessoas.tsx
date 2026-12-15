@@ -7,7 +7,7 @@ import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import {
-  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
@@ -372,6 +372,46 @@ export function BirthdayHomeCard() {
               </span>
               <span className="muted small">{b.days === 0 ? 'hoje' : `${inLabel(b.days)} · ${dm(b.person.birthday!)}`}</span>
             </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** N17.5b: widget "Faz tempo que não vê" (até 3 pessoas, com Vi hoje). Só mostra, sem cobrança; some no Dia livre. */
+export function MissHomeCard() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  if (isHidden(data, 'pessoas') || isFreeDay(data, today)) return null;
+  const list = missingPeople(data.people, today);
+  if (!list.length) return null;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Faz tempo que não vê</h2>
+        <a className="link" href="#/visitas">Ver tudo</a>
+      </div>
+      <ul className="list">
+        {list.map((m) => (
+          <li key={m.person.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <a className="row" style={{ flex: 1, minWidth: 0 }} href={`#/visitas/abrir-${m.person.id}`}>
+              <Avatar p={m.person} />
+              <span className="row-body">
+                <span className="row-title">{m.person.name || 'Sem nome'}</span>
+                <span className="row-meta">{[m.person.relation, missLabel(m)].filter(Boolean).join(' · ')}</span>
+              </span>
+            </a>
+            <button
+              type="button"
+              className="chip-btn"
+              onClick={() => {
+                update(savePerson(toggleSeen(m.person, today)));
+                notify('Que bom!', `Encontro com ${m.person.name.trim() || 'essa pessoa'} anotado.`);
+              }}
+            >
+              Vi hoje
+            </button>
           </li>
         ))}
       </ul>

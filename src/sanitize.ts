@@ -169,6 +169,8 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
     tag: str(r.tag),
     prompt: str(r.prompt),
     color: fixColor(r.color),
+    // N17.5b: com quem foi o dia (ids de Pessoas).
+    people: Array.isArray(r.people) ? [...new Set(r.people.filter((x): x is string => typeof x === 'string' && x !== ''))].slice(0, 30) : [],
     photos: Array.isArray(r.photos)
       ? r.photos
           .filter((p): p is Rec => typeof p === 'object' && p !== null && typeof (p as Rec).id === 'string' && (p as Rec).id !== '')
