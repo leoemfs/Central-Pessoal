@@ -67,3 +67,13 @@ Todo módulo novo, e toda tela nova que gera algo com data ou pendência, passa 
 2. ~~**Avisos e widgets no Início:**~~ **feita na v0.200.0.** Como ficou: `src/widgets.ts` (lista do que pode ser os dois, `noticeKindOn`/`homeCardOn`, semana e mês da Agenda; teste em `widgets.test.ts`), `src/AvisosWidgets.tsx` (janela Avisos e widgets, widget Agenda, widget Atalhos), deslizar em `Cards.tsx` (`CardScreen swipeOut`), guia em `src/modules/InicioGuia.tsx`. Escolha em `settings.notices.modes` (sem nada = aviso) e `settings.notices.agendaView`. No computador, a coluna "Sempre à vista" também só mostra o que está como widget. Texto original: escolha Aviso · Widget · Desligado (lista só com o que pode ser os dois), widgets que deslizam para sair, widget Agenda (semana/mês), atalhos dos módulos como widget, guia "Como usar".
 
 Afeta: `Dashboard.tsx`, `homeCards.ts`/`cardLayout.ts`, `App.tsx` (topo do Início), Configurações › Início, `types.ts`/`data.ts`, guia "Como usar"; módulos que geram avisos: Finanças, Agenda, Núcleo, Saúde, Estudos, Objetivos, Carreira, Jornada.
+
+## E81: Início só com widgets (15/12)
+- **Prévia simples (3 jeitos + Personalizar):** https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA (base: https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu).
+  - **A · Uma cor por módulo** (recomendada): fundo de cada widget na cor do módulo.
+  - **B · "Agora" em cima + grade:** pilha que muda com a hora do dia, deslizando para o lado.
+  - **C · Escuro com ponto de cor:** cartões pretos, cor só no número, no ponto e nos botões redondos.
+- **Tamanhos:** P = meia largura (1 número + 1 botão); M = largura toda, baixo (número + detalhe + 2 botões); G = largura toda, alto (lista ou gráfico).
+- **Personalizar:** segurar um widget (ou ⋮ › Personalizar) entra no modo de edição: arrastar muda o lugar, × tira, P · M · G troca o tamanho, "+ Adicionar widget" abre a lista por módulo. Tamanho guardado no layout de cartões (padrão em `normalize()`).
+- **Ordem de construção (uma sessão por módulo):** 1) Finanças (sobra do mês, + Gasto) · 2) Agenda (próximo compromisso, + Tarefa) · 3) Núcleo (hábitos de hoje, marcar ali) · 4) Tempo (N16). Depois Água/Saúde, Contas, Diário, Estudos.
+- **Antes do 1º módulo:** base comum (tamanhos P/M/G na grade, modo Personalizar), em sessão própria.
