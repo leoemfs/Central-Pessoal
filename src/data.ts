@@ -25,6 +25,7 @@ import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.
 import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
+import { normalizePeople } from './pessoas.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
@@ -94,6 +95,7 @@ export function emptyData(): AppData {
     metamorfoses: [],
     metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
     bigGoals: [],
+    people: [],
     workoutGoal: 3,
     exerciseVideos: {},
     deleted: {},
@@ -265,6 +267,7 @@ export function normalize(raw: unknown): AppData {
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
     metaChallenges: normalizeChallenges(r.metaChallenges),
     bigGoals: normalizeBigGoals(r.bigGoals),
+    people: normalizePeople(r.people),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},
