@@ -427,7 +427,7 @@ export interface Settings {
   journalOrder: 'recentes' | 'antigos';
   /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
   notesView: 'grade' | 'lista';
-  /** M44: dia (AAAA-MM-DD) em que "Neste dia" foi fechado; volta no dia seguinte. */
+  /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
   /** M17: categorias das notas (fichas em Notas). */
   noteCategories: string[];
