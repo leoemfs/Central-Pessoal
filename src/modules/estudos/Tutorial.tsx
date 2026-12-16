@@ -1,80 +1,55 @@
 import { GuideCard, GuideSheet, type GuideStep } from '../Guia';
 import { useStudy } from './shared';
 
-/** Os passos do tutorial de Estudos (N11.5): o que é, como fazer e onde tocar para ver na prática. */
+/** Os passos do tutorial de Estudos (M72e): o caminho único Escolher → Estudar → Explicar → Lembrar → Praticar. */
 export const STUDY_STEPS: GuideStep[] = [
   {
     icon: 'library',
-    title: 'Escolha um assunto na Biblioteca',
+    title: 'Escolher',
     text: [
-      'A Biblioteca guarda roteiros para explorar: **áreas** (ex.: Idiomas), **temas** (ex.: Inglês) e **trilhas**, que são listas de tópicos em ordem.',
-      'Nada ali é obrigatório. Use como mapa do caminho e crie as suas áreas e trilhas quando quiser.',
-      'Em cada linha, o ícone de **arquivar** tira da lista sem apagar e a **lixeira** exclui o que é seu.',
+      'Tudo começa por um **curso**. Em **Importar curso**, o app monta um pedido para você colar numa IA; ela devolve um arquivo e o app cria o curso inteiro: trilhas, tópicos, textos, perguntas e projeto.',
+      'Os cursos ficam na **Biblioteca**. Abra um e toque em **Começar**: o app cria o ciclo com os tópicos na ordem do curso.',
+    ],
+    to: 'Importar um curso',
+    go: 'estudos/importar-curso',
+  },
+  {
+    icon: 'timer',
+    title: 'Estudar',
+    text: [
+      'Toque em **Estudar agora**, no cartão **Hoje** ou na página do curso: o app abre o texto do próximo tópico e liga o **Foco** em Pomodoro (25 min de foco e 5 de pausa).',
+      'Anote no próprio texto, como num caderno. O tempo de foco conta na Revisão e dá Inteligência na Jornada.',
     ],
     to: 'Abrir a Biblioteca',
     go: 'estudos/biblioteca',
   },
   {
-    icon: 'route',
-    title: 'Monte um ciclo com uma trilha',
+    icon: 'edit',
+    title: 'Explicar',
     text: [
-      'Abra uma trilha e marque só os tópicos que quer estudar agora. Depois toque em **Montar ciclo**.',
-      'O ciclo é o seu plano do momento: aparece em **Estudando agora**, aqui na tela de Estudos.',
+      'Terminou o tópico? Toque em **Concluí este tópico**, embaixo do texto.',
+      'Escreva com **suas palavras** o que aprendeu e deixe até 3 perguntas com resposta curta. Explicar é o que mais fixa. Se o curso tem questionário, ele aparece aqui.',
     ],
-    to: 'Ver os ciclos',
-    go: 'ciclos',
   },
   {
-    icon: 'check',
-    title: 'Avance tópico por tópico',
+    icon: 'restore',
+    title: 'Lembrar',
     text: [
-      'Cada tópico do ciclo passa por **A estudar → Estudando → Concluído**. Toque para mudar.',
-      'O progresso aparece na trilha e no ciclo. Ciclo concluído pode ir para o currículo, em Carreira.',
+      'As perguntas voltam em **Revisar** (na barra de baixo) depois de 1, 3, 7, 21 e 60 dias. Tente lembrar **sem olhar**, depois veja a resposta.',
+      '**Lembrei** espaça mais, **Não lembrei** volta amanhã. No máximo 20 por dia; o sino avisa quando há revisões.',
     ],
-    to: 'Ver os ciclos',
-    go: 'ciclos',
+    to: 'Abrir o Revisar',
+    go: 'revisar',
   },
   {
-    icon: 'timer',
-    title: 'Estude com foco',
+    icon: 'target',
+    title: 'Praticar',
     text: [
-      'Em **Foco**, escolha o tópico e toque em **Começar**: **Pomodoro** (25 min de foco e 5 de pausa; a cada 4, uma pausa longa) ou **Cronômetro**, livre.',
-      '**Pausa** e **Parar** ficam embaixo do relógio. Ao parar, a sessão fica guardada com o registro de quando começou, pausou e retomou.',
-      'Fora da tela, o relógio continua num botão flutuante: arraste para qualquer canto e toque para voltar. O tempo conta no tópico, na Revisão e dá Inteligência na Jornada.',
-      'Os tempos do Pomodoro e o histórico ficam no **⋮**.',
+      'No fim da página do curso fica o **Projeto**: marque as entregas conforme faz. Cada trilha pode ter uma **Prova**.',
+      'Projeto concluído pode ir para o currículo, em **Carreira**. Notebooks livres, Fontes e Mapas mentais continuam na casa de Estudos para o que for seu.',
     ],
-    to: 'Abrir o Foco',
-    go: 'estudos/foco',
-  },
-  {
-    icon: 'notebook',
-    title: 'Anote num notebook',
-    text: [
-      'O notebook é o seu caderno: páginas e subpáginas com texto, listas, vocabulário e links.',
-      'Cada tópico pode virar uma página. Também dá para começar um notebook livre, sem trilha nenhuma.',
-    ],
-    to: 'Abrir os notebooks',
-    go: 'estudos/notebooks',
-  },
-  {
-    icon: 'mindmap',
-    title: 'Guarde fontes e faça mapas',
-    text: [
-      '**Fontes** são sites, vídeos, livros e cursos que você usa. Uma fonte pode servir a vários estudos.',
-      '**Mapas mentais** resumem um assunto em ramos. São bons para revisar e para consultar depois.',
-    ],
-    to: 'Ver as fontes',
-    go: 'estudos/fontes',
-  },
-  {
-    icon: 'download',
-    title: 'Importe um curso pronto',
-    text: [
-      'Em **Importar curso**, o app monta um pedido para você colar numa IA. Ela devolve um arquivo e o app cria tudo de uma vez: trilhas, notebook, fontes, mapas e um ciclo para começar.',
-      'Curso grande vem em partes: importe cada parte do mesmo curso e ela se junta à anterior.',
-    ],
-    to: 'Importar um curso',
-    go: 'estudos/importar-curso',
+    to: 'Abrir a Biblioteca',
+    go: 'estudos/biblioteca',
   },
 ];
 
@@ -83,14 +58,14 @@ export function TutorialSheet({ onClose }: { onClose: () => void }) {
   return <GuideSheet id="estudos" label="Estudos" steps={STUDY_STEPS} onClose={onClose} />;
 }
 
-/** Cartão "Como usar Estudos" (antes de "Estudando agora"), com Arquivar (guardado em `study.tutorialOff`). */
+/** Cartão "Como usar Estudos" (depois do cartão Hoje), com Arquivar (guardado em `study.tutorialOff`). */
 export function TutorialCard() {
   const { study, set } = useStudy();
   return (
     <GuideCard
       id="estudos"
       label="Estudos"
-      summary="Sete passos rápidos: Biblioteca, ciclo, tópicos, foco, notebook, fontes e mapas, e cursos prontos."
+      summary="Cinco passos: escolher, estudar, explicar, lembrar e praticar."
       steps={STUDY_STEPS}
       off={study.tutorialOff}
       onArchive={() => set((s) => ({ ...s, tutorialOff: true }))}

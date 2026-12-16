@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CardScreen, type CardDef } from '../../Cards';
 import type { ViewProps } from '../../App';
-import { cycleCounts, isHidden, trackPath } from '../../estudos';
-import { Icon, PageHeader, type IconName } from '../../ui';
+import { setTopicStatus } from '../../estudos';
+import { studyTodayNext } from '../../estudosWidgets';
+import { listCourses } from '../../curso';
+import { reviewsToday } from '../../revisar';
+import { go } from '../../router';
+import { Icon, notify, PageHeader, Progress, type IconName } from '../../ui';
 import { formatDateTime, todayISO } from '../../utils';
 import { focusMinutes } from '../../foco';
 import { formatMinutes } from '../../cronograma';
 import { AreaPage, BibliotecaPage, CursoPage, NivelPage, TemaPage, TrilhaPage } from './Biblioteca';
 import { NotebookPage, NotebooksPage } from './Notebooks';
 import { FontesPage } from './Fontes';
-import { FocoPage } from './Foco';
+import { FocoPage, focusOn } from './Foco';
 import { MapaPage, MapasPage } from './Mapas';
-import { CreateMenu, DualProgress, PackSheet, useCreate, useStudy } from './shared';
+import { CreateMenu, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
 import { ExportPage } from './Exportar';
 import { TutorialCard, TutorialSheet } from './Tutorial';
@@ -19,7 +23,6 @@ import { usePageMenu } from '../../PageMenu';
 import { cleanAddress } from '../../router';
 
 /** Trilhas sugeridas para começar (uma de cada área). */
-const START = ['en-a1-contatos', 'ia-prompts', 'prod-semana', 'car-cv', 'dev-logica'];
 
 /**
  * Estudos. Endereços:
@@ -115,19 +118,28 @@ export function Estudos({ route }: ViewProps) {
 }
 
 function Home() {
-  const { study, lib, set } = useStudy();
+  const { study, set } = useStudy();
   const [tutorial, setTutorial] = useState(false);
   // E41: o passo a passo (e trazer o cartão de volta) fica no menu ⋮ da barra de cima.
   usePageMenu([
     { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
     study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
   ]);
-  const visibleAreas = lib.areas.filter((x) => !study.archived.includes(x.id));
-  const trackCount = lib.tracks.filter((t) => !isHidden(study.archived, t.areaId, t.id)).length;
-  const active = study.cycles.filter((c) => !c.finishedAt);
+  const courses = useMemo(() => listCourses(study).length, [study]);
+  const today = todayISO();
+  const next = useMemo(() => studyTodayNext(study), [study]);
+  const revs = useMemo(() => reviewsToday(study, today), [study, today]);
   const lastNb = [...study.notebooks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
   const todayFocus = focusMinutes(study.focus, todayISO());
-  const firstTime = study.cycles.length === 0 && study.notebooks.length === 0;
+  /** "Estudar agora" (M72e): como na página do curso: marca Estudando, liga o Foco e abre o texto do tópico. */
+  function studyNow() {
+    if (!next?.topicId || !next.topic) return;
+    const { cycle, topicId, topic } = next;
+    if (cycle.topics.find((t) => t.id === topicId)?.status === 'afazer') set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === cycle.id ? setTopicStatus(c, topicId, 'andando', todayISO()) : c)) }));
+    const fresh = focusOn(topicId, topic, study.focusPrefs);
+    notify(fresh ? 'Foco ligado' : 'Foco neste tópico', `Pomodoro em ${topic}.`);
+    go(next.notebookId && next.pageId ? `estudos/notebook/${next.notebookId}/${next.pageId}` : `ciclos/${cycle.id}`);
+  }
   const cards: CardDef[] = [
     { id: 'principal', label: 'Biblioteca, notebooks, fontes e mapas', lock: 'top', node: (
       <div className="st-main-block">
@@ -137,9 +149,9 @@ function Home() {
               <Icon name="library" size={24} />
             </span>
             <strong>Biblioteca</strong>
-            <span className="muted">Áreas, trilhas e tópicos recomendados para explorar.</span>
+            <span className="muted">Cursos, livros e materiais.</span>
             <span className="st-hero-meta tabular">
-              {visibleAreas.length} áreas · {trackCount} trilhas
+              {courses ? `${courses} ${courses === 1 ? 'curso' : 'cursos'}` : 'Nenhum curso ainda'}
             </span>
           </a>
           <a className="st-hero" href="#/estudos/notebooks">
@@ -178,46 +190,44 @@ function Home() {
         </div>
       </div>
     ) },
-    { id: 'tutorial', label: 'Como usar Estudos', node: <TutorialCard /> },
-    { id: 'agora', label: 'Estudando agora', node: (
+    { id: 'agora', label: 'Hoje', node: (
       <section className="card">
         <div className="card-head">
-          <h2>Estudando agora</h2>
+          <h2>Hoje</h2>
           <a className="link" href="#/ciclos">
             Ciclos
           </a>
         </div>
-        {active.length ? (
-          <ul className="list">
-            {active.map((c) => {
-              const n = cycleCounts(c);
-              const tr = lib.track(c.trackId);
-              return (
-                <li key={c.id}>
-                  <a className="row st-cycle-row" href={`#/ciclos/${c.id}`}>
-                    <span className="st-cycle-top">
-                      <span className="row-title">{c.name}</span>
-                      <span className="muted small tabular">
-                        {n.done}/{n.total}
-                      </span>
-                    </span>
-                    <DualProgress done={n.done} doing={n.doing} total={n.total} />
-                    <span className="row-meta">{tr ? `${trackPath(lib, tr).join(' › ')} · ${tr.name}` : 'Trilha removida'}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+        {next ? (
+          <div className="st-today">
+            <span className="row-title">{next.topic ? `Próximo tópico: ${next.topic}` : `${next.cycle.name}: tudo estudado`}</span>
+            <span className="row-meta tabular">
+              {next.cycle.name} · {next.done} de {next.total}
+            </span>
+            <Progress pct={next.pct} />
+            {next.topic && (
+              <button type="button" className="btn primary block" onClick={studyNow}>
+                <Icon name="timer" size={18} /> <span>Estudar agora</span>
+              </button>
+            )}
+          </div>
         ) : (
           <div className="st-empty">
-            <p className="muted">Nenhum ciclo em andamento. Um ciclo é um punhado de tópicos que você escolhe estudar agora, no seu ritmo.</p>
+            <p className="muted">Nenhum curso em andamento. Escolha um curso na Biblioteca e toque em Começar.</p>
             <a className="btn soft" href="#/estudos/biblioteca">
-              Escolher tópicos na Biblioteca
+              Abrir a Biblioteca
             </a>
           </div>
         )}
+        {revs > 0 && (
+          <a className="btn soft block st-today-rev" href="#/revisar">
+            <Icon name="restore" size={18} /> {revs} {revs === 1 ? 'revisão' : 'revisões'} para hoje
+          </a>
+        )}
       </section>
     ) },
+    { id: 'tutorial', label: 'Como usar Estudos', node: <TutorialCard /> },
+    { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
     { id: 'continuar', label: 'Continuar o último notebook', node: lastNb && (
         <a className="tile" href={`#/estudos/notebook/${lastNb.id}`}>
           <span className="tile-icon st-blue">
@@ -229,32 +239,6 @@ function Home() {
           </span>
           <Icon name="right" size={18} />
         </a>
-    ) },
-    { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
-    { id: 'sugestoes', label: 'Sugestões para começar', node: firstTime && (
-          <section className="card">
-            <div className="card-head">
-              <h2>Sugestões para começar</h2>
-            </div>
-            <ul className="list">
-              {START.map((id) => lib.track(id))
-                .filter((t): t is NonNullable<typeof t> => !!t && !isHidden(study.archived, t.areaId, t.id))
-                .map((t) => (
-                  <li key={t.id}>
-                    <a className="row" href={`#/estudos/trilha/${t.id}`}>
-                      <span className="tile-icon">
-                        <Icon name={(lib.area(t.areaId)?.icon ?? 'folder') as IconName} size={18} />
-                      </span>
-                      <div className="row-body">
-                        <span className="row-title">{t.name}</span>
-                        <span className="row-meta">{trackPath(lib, t).join(' › ')}</span>
-                      </div>
-                      <Icon name="right" size={18} />
-                    </a>
-                  </li>
-                ))}
-            </ul>
-          </section>
     ) },
   ];
   return (
