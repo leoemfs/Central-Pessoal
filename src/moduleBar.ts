@@ -86,13 +86,13 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'estudos',
     name: 'Estudos',
-    sections: ['estudos', 'ciclos', 'roadmaps'],
+    sections: ['estudos', 'ciclos'],
     items: [
       { id: 'ciclos', label: 'Ciclos', icon: 'repeat', to: 'ciclos', section: 'ciclos' },
       { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos', section: 'estudos' },
-      { id: 'roadmaps', label: 'Roadmaps', icon: 'route', to: 'roadmaps', section: 'roadmaps' },
+      // M72a: Roadmaps saiu; a Biblioteca ocupa o lugar até o Revisar chegar (M72b).
+      { id: 'biblioteca', label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
     ],
-    extra: { id: 'biblioteca', label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
   },
   {
     id: 'carreira',

@@ -14336,9 +14336,128 @@ body.icons-flat .st-shortcut {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.st-course-theme {
+/* ---------- Página do curso (M72a) ---------- */
+.st-course-hero {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.st-course-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.st-course-tags a {
+  text-decoration: none;
+}
+.st-course-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.st-course-go span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-course-done {
+  justify-self: start;
+}
+.st-ok {
+  color: var(--green-text);
+}
+.st-course-track {
+  padding: 6px 4px;
+}
+.st-course-track-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.st-course-track-head strong {
+  flex: 1;
+  min-width: 0;
+}
+.st-course-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+}
+.st-course-topics li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-md);
+}
+.st-course-topics li.on {
+  background: var(--raised);
+}
+.st-course-topics a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px 11px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.st-course-topic-name {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.st-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--on-green);
+  cursor: pointer;
+  position: relative;
+}
+.st-dot::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  box-sizing: border-box;
+}
+.st-dot.feito::before {
+  background: var(--green);
+  border-color: var(--green);
+}
+.st-dot.andando::before {
+  border-color: var(--green);
+}
+.st-dot.fora::before {
+  border-style: dashed;
+}
+.st-dot > * {
+  position: relative;
+}
+.st-dot.andando > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.st-course-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 /* ---------- Sudoku dos mini games (18/11) ---------- */
