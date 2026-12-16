@@ -107,7 +107,7 @@ export function PessoasPage({ route }: ViewProps) {
       <PessoasGuideCard />
 
       {next && (
-        <a className="card row" href="#/aniversarios" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <a className="card row" href="#/aniversarios" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px' }}>
           <span className="tile-icon small"><Icon name="cake" size={20} /></span>
           <span className="row-body">
             <span className="muted small">Próximo aniversário</span>

@@ -420,6 +420,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.250.1 | **Pessoas: cartão Próximo aniversário** (16/12, Leonardo): o ícone ficava colado na borda esquerda; o cartão ganhou espaço interno. Faltou no #575 (mesclado antes). `src/modules/Pessoas.tsx` | (este PR) |
 | v0.250.0 | **Humor do dia: semana no lugar do Editar** (16/12, Leonardo: "está muito em destaque"; prévia simples aprovada): o botão verde grande saiu; no lugar, a **semana de humor** (7 dias, hoje com fundo verde leve) também no M; **✎ Editar** pequeno no canto de cima (no P, só ✎); no G a média vai para baixo do detalhe. Mesmo tamanho do widget. `DiarioWidgets.tsx` + `styles.css` | #577 |
 | v0.249.0 | **N17.7 Compromisso com pessoas** (15/12, Leonardo, prévia aprovada https://claude.ai/artifact/E4JcwbDbg828xwUiR4EYWD): botão **Pessoas** no compromisso (lista com busca, várias, Pessoa nova); bolinhas e nomes no cartão da Agenda; **Próximos com <nome>** no perfil; no sino, 1 a 2 dias depois, **"Você viu…?"** com Vi / Não fui; **Local** com link do Google Maps e **Ver no mapa**. Regras em `pessoas.ts` (com teste) | #576 |
 | v0.248.0 | **Pessoas: aniversário como em Despesa** (16/12, Leonardo): o campo Ano apagava o que se digitava (só aceitava 4 dígitos de uma vez) e os 3 campos lado a lado apertavam a tela. Agora é **um campo de data só** (calendário do celular, igual a Despesa) e o liga/desliga **"Não sei o ano"** guarda só dia e mês (sem idade). `src/modules/Pessoas.tsx` | #575 |
