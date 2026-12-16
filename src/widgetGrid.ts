@@ -165,13 +165,16 @@ export function orderStack(grid: WSlot[], i: number, widgets: string[]): WSlot[]
   });
 }
 
-/** Tira um widget da pilha (sai do Início). Ficou só um: a pilha se desfaz (e "Girar sozinha" desliga). */
+/**
+ * Tira um widget da pilha: ele volta ao Início sozinho, logo depois da pilha, do tamanho e da cor dela.
+ * Ficou só um: a pilha se desfaz (e "Girar sozinha" desliga). Lugar que não é pilha fica como está.
+ */
 export function unstack(grid: WSlot[], i: number, id: string): WSlot[] {
   return grid.flatMap((s, j) => {
-    if (j !== i) return [s];
+    if (j !== i || !isStack(s) || !s.widgets.includes(id)) return [s];
     const ws = s.widgets.filter((w) => w !== id);
-    if (!ws.length) return [];
-    return [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }];
+    const alone: WSlot = { tamanho: s.tamanho, semCor: s.semCor, widgets: [id], girar: false };
+    return [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }, alone];
   });
 }
 
