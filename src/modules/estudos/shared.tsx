@@ -10,6 +10,7 @@ import { syncStudyEvents } from '../../cronograma';
 import { uid } from '../../utils';
 import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
 import { readCourse } from '../../curso';
+import { BookSheet } from './Livros';
 
 /** Dados de Estudos + biblioteca montada + atalho para alterar só a parte de estudos. */
 export function useStudy() {
@@ -458,10 +459,11 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
 
 // ---------- Botão + ----------
 
-export type CreateAction = 'ciclo' | 'notebook' | 'fonte' | 'mapa' | 'trilha' | 'areas' | 'pacote';
+export type CreateAction = 'ciclo' | 'notebook' | 'livro' | 'fonte' | 'mapa' | 'trilha' | 'areas' | 'pacote';
 const CREATE: { id: CreateAction; label: string; hint: string; icon: IconName }[] = [
   { id: 'ciclo', label: 'Novo ciclo', hint: 'Escolha tópicos de uma trilha', icon: 'repeat' },
   { id: 'notebook', label: 'Novo notebook', hint: 'Caderno de anotações e materiais', icon: 'notebook' },
+  { id: 'livro', label: 'Novo livro', hint: 'PDF ou EPUB para ler no app', icon: 'book' },
   { id: 'fonte', label: 'Novo material', hint: 'Site, vídeo, PDF…', icon: 'link' },
   { id: 'mapa', label: 'Novo mapa mental', hint: 'Ideias ligadas em volta de um tema', icon: 'mindmap' },
   { id: 'trilha', label: 'Nova trilha sua', hint: 'Seu próprio roteiro de tópicos', icon: 'route' },
@@ -515,6 +517,8 @@ export function useCreate() {
   const sheet =
     open === 'notebook' ? (
       <NotebookSheet onClose={() => setOpen(null)} />
+    ) : open === 'livro' ? (
+      <BookSheet onClose={() => setOpen(null)} onSaved={() => go('estudos/biblioteca/livros')} />
     ) : open === 'fonte' ? (
       <SourceSheet onClose={() => setOpen(null)} />
     ) : open === 'mapa' ? (
