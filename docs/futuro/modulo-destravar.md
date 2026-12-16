@@ -1,0 +1,57 @@
+# N18 · Módulo Destravar
+
+> 16/12/2026, Leonardo: "organizado na cabeça, mas na prática é outra coisa".
+> Ajuda para procrastinação e TDAH. Objetivo: **começar**, não planejar mais.
+> Tamanho **G** (módulo novo). Situação: **especificado**, aguardando prévia e aprovação.
+
+## A ideia em uma frase
+Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minutos"**. O resto do app organiza; o Destravar só tira a pessoa da cadeira.
+
+## Princípios (valem para toda tela do módulo)
+1. **Uma coisa por vez na tela.** Nada de listas longas na casa do módulo.
+2. **Começar vale ponto, não só terminar.** 2 minutos feitos já é vitória.
+3. **Sem culpa.** Nada de vermelho, "atrasado" ou contagem de falhas. Palavras gentis ("Tudo bem. O que travou?").
+4. **Poucos toques.** Do abrir ao cronômetro andando: no máximo 2 toques.
+5. **Não duplicar dados.** As tarefas são as da Agenda; o Foco é o mesmo de Estudos.
+
+## Ferramentas
+
+| Ferramenta | O que faz | Parte |
+|---|---|---|
+| **Agora só isso** (casa do módulo) | Mostra **uma tarefa** (escolhida da Agenda, do despejo ou escrita na hora) e o **menor passo** dela ("Abrir o arquivo", "Separar os papéis"). Botões: **Começar 2 min** · **Trocar** · **Não agora**. | 1 |
+| **Menor passo ("só 2 minutos")** | Ao escolher a tarefa, uma linha pergunta *"Qual o primeiro passo bem pequeno?"*, com sugestões prontas (Abrir · Separar · Escrever a 1ª frase · Ligar o computador). O passo fica guardado na tarefa. | 1 |
+| **Cronômetro visível** | Ao tocar Começar, abre o círculo do **Foco** (o mesmo de Estudos, modo Cronômetro) com 2 minutos. Ao fim: **"Feito! Continuar mais 10?"** · **Parar por aqui** (os dois contam como vitória). O relógio flutuante do Foco continua valendo fora da tela. | 1 |
+| **Despejo mental** | Campo único, sempre aberto: escreve e dá Enter, uma linha por coisa que está na cabeça. Depois, com calma, cada linha vira **Tarefa** (Agenda), **Nota** (Notas), **Agora só isso** ou **Apagar** (deslizar). | 1 |
+| **Recompensa na hora** | Ao terminar os 2 minutos: animação curta, **+XP** e uma frase ("Você começou. Isso é o mais difícil."). Funciona com a Jornada desligada (só a animação e a frase). | 1 |
+| **"O que me travou?"** | Ao tocar **Não agora** ou parar antes dos 2 minutos: fichas de escolha sem culpa (Cansaço · Não sei por onde começar · Grande demais · Chato · Ansiedade · Distração · Outro…). Registra e sugere o próximo passo (ex.: "Grande demais" → quebrar em passo menor). | 1 |
+| **Fazer junto** (corpo-duplo) | Durante o cronômetro, o **avatar ou o pet da Jornada** aparece "trabalhando junto" ao lado do círculo (pixel art, animação simples). Sem Jornada: um bonequinho neutro. | 2 |
+| **Padrões das travas** | Tela Travas: o que mais travou no mês (ex.: "Grande demais, 6x") e em que horário você mais começa. Só informação, sem nota. | 2 |
+
+**Recomendação para a parte 1:** Agora só isso + Menor passo + Cronômetro (reuso do Foco) + Despejo + Recompensa + "O que me travou?" (registro simples). Ficam para a parte 2 o **Fazer junto** (pixel art nova, 24 px de largura) e a tela de **padrões das travas**. Motivo: a parte 1 já resolve o "começar"; a 2 é reforço.
+
+## Dados (`src/data.ts`, com padrão em `normalize()`)
+- `destravar.now`: `{ taskId: string | null, text: string, step: string } | null` (a "coisa de agora"; se vier da Agenda, guarda só o id).
+- `destravar.dump`: lista `{ id, text, createdAt }` (despejo; sai da lista ao virar tarefa, nota ou ser apagado).
+- `destravar.starts`: lista `{ date, minutes, label, taskId | null }` (começos feitos, para a recompensa e a parte 2).
+- `destravar.blocks`: lista `{ date, reason, taskId | null }` ("o que me travou").
+- Na tarefa da Agenda: campo opcional `step?: string` (menor passo).
+- Regras puras em `src/destravar.ts` (escolher a próxima sugestão, contar começos, resumo das travas), com `src/destravar.test.ts`.
+
+## Ligações (padrão de 10/12)
+1. **Jornada:** **+XP e +ouro por começar** (2 minutos feitos, até 3 vezes por dia para não virar farm), XP extra se continuou 10 minutos; tarefa concluída segue dando a recompensa de tarefa que já existe. Missão da semana possível: "Comece 5 coisas com 2 minutos". Exclusivo (parte 2): o pet/avatar no Fazer junto. Com a Jornada desligada: só animação e frase.
+2. **Widgets:** **"Agora só isso"** no Início, P e M: a coisa de agora + o passo + botão **Começar 2 min** (abre o cronômetro direto). P só o nome e o botão. Sem nada escolhido: "Despejar a cabeça" (abre o despejo).
+3. **Avisos e notificações:** **não tem** na parte 1, de propósito: aviso de cobrança aumenta a culpa e a trava. Fica só um convite **opcional** (desligado por padrão) no sino: "Despejo com 5 coisas esperando destino". Para a lista "Avisos e widgets": só widget.
+4. **Barra e subabas:** barra do módulo **Despejar · Agora (casa) · Travas** (na parte 1, Travas mostra só a lista do que travou; os padrões chegam na parte 2). **Sem abas e sem fichas** na casa (uma coisa só na tela). No **+**: Coisa para agora · Despejar · Tarefa (Agenda). ⋮: Como usar Destravar · busca por último. Entra nos favoritos possíveis (`FAVORITABLE`), na gaveta e na barra lateral, **fechando o 3x3 do menu** (ícone sugerido: `bolt` ou cadeado aberto, a definir na prévia).
+5. **Outros módulos:** usa **Agenda** (tarefas e o passo; tarefa feita aqui é concluída lá), **Estudos › Foco** (o cronômetro e o relógio flutuante; o começo entra também no histórico do Foco como "Destravar") e **Jornada** (recompensa). Entrega para **Agenda** (despejo vira tarefa), **Notas** (despejo vira nota), **Revisão semanal** ("Você começou 7 coisas") e **Início** (widget). Atualizar o Mapa dos módulos ao construir.
+6. **Design:** prévia antes de construir (simples ou navegável, a escolher). Telas da prévia: casa "Agora só isso" (vazia e com tarefa), escolher o menor passo, cronômetro de 2 min, recompensa, "O que me travou?", despejo e widget no Início.
+
+**Afeta:** Agenda (tarefa ganha `step`), Estudos (Foco aceita sessão do Destravar), Jornada (recompensa por começar), Início (widget), Revisão semanal, Notas, barra/gaveta (`moduleBar.ts`), `normalize()`, guia "Como usar".
+
+## Partes
+- **Parte 1 (G):** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia. Sessão nova.
+- **Parte 2 (M):** Fazer junto (pixel art) e padrões das travas. Sessão nova.
+
+## A decidir com o Leonardo
+- Parte 1 como recomendada acima?
+- Prévia **simples** (imagens, mais barata) ou **navegável**?
+- Nome da barra: "Despejar · Agora · Travas" está bom?
