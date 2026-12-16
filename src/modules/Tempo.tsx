@@ -16,7 +16,7 @@ import type { ViewProps } from '../App';
 /**
  * N16: módulo Tempo (previsão do Open-Meteo, pela localização do celular ou por uma cidade escolhida).
  * Widget no Início em P, M e G igual à prévia aprovada (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu)
- * e aviso "Hoje vai chover" no sino. Desde a v0.251.0 o widget é azul como o céu (de dia azul-céu, à noite
+ * e aviso "Hoje vai chover" no sino. Desde a v0.252.0 o widget é azul como o céu (de dia azul-céu, à noite
  * azul-noite com estrelas) e tem desenhos do clima em tudo (prévia https://claude.ai/artifact/4Ct5YTmoMJzfoMAc9oi3Dr). Regras em `tempo.ts`; rede e guardado em `tempoStore.ts`.
  */
 type Z = 'P' | 'M' | 'G';

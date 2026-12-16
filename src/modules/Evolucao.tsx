@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress } from '../router';
-import { Empty, PageHeader, Segmented } from '../ui';
+import { Segmented } from '../ui';
 import { ObjetivosPage } from './Objetivos';
 import { Revisao } from './Revisao';
 import { Voce } from './Voce';
@@ -45,20 +45,4 @@ export function Evolucao({ route }: ViewProps) {
   if (tab === 'revisoes') return <Revisao tabs={tabs} />;
   if (tab === 'perfil') return <Voce route={route} tabs={tabs} />;
   return <ObjetivosPage route={route} tabs={tabs} />;
-}
-
-/** PE2: 3º espaço do Diário (antes a Revisão). Memórias ainda vai ser especificada, com prévia. */
-export function MemoriasPage() {
-  return (
-    <>
-      <PageHeader title="Memórias" />
-      <section className="card">
-        <Empty>
-          <strong>Em breve</strong>
-          <br />
-          Aqui você vai rever o que escreveu neste mesmo dia em outros anos e os registros com fotos. A revisão da semana agora mora em Evolução › Revisões.
-        </Empty>
-      </section>
-    </>
-  );
 }
