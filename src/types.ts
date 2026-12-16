@@ -445,6 +445,8 @@ export interface Settings {
   notices: NoticeState;
   /** N16: de onde vem a previsão do Tempo (localização do celular ou cidade escolhida). */
   weather: WeatherSettings;
+  /** Widget Anotar › Lista: a última lista usada (vem marcada no "Salvar em"). */
+  lastQuickList: string | null;
 }
 
 export interface GoogleCalendarSettings {

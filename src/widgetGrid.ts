@@ -57,12 +57,15 @@ export function gridFromLayout(widgets: WidgetInfo[], layout: CardLayout | undef
   return arrange(widgets, layout).shown.map((w) => slot(w.id, sizeOf(w)));
 }
 
-/** A grade que vale: a salva (sem widgets que não existem mais) ou a que sai do layout antigo. */
-export function resolveGrid(widgets: WidgetInfo[], grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
+/**
+ * A grade que vale: a salva (sem widgets que não existem mais) ou a que sai do layout antigo.
+ * `keep`: widgets que não estão no catálogo fixo e ficam assim mesmo (ex.: um widget por lista, `lista:<id>`).
+ */
+export function resolveGrid(widgets: WidgetInfo[], grid: WSlot[] | null | undefined, layout: CardLayout | undefined, keep?: (id: string) => boolean): WSlot[] {
   if (!grid) return gridFromLayout(widgets, layout);
   const ids = new Set(widgets.map((w) => w.id));
   return grid.flatMap((s) => {
-    const ws = s.widgets.filter((id) => ids.has(id));
+    const ws = s.widgets.filter((id) => ids.has(id) || !!keep?.(id));
     return ws.length ? [{ ...s, widgets: ws }] : [];
   });
 }

@@ -18,6 +18,8 @@ import { AskCard, ForYou, Interview } from './Voce';
 import { JournalWidget, MoodWidget, QuickNoteWidget } from './DiarioWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
+import { ListWidget } from './ListWidgets';
+import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
@@ -238,11 +240,21 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'pratica', label: 'Práticas da semana', node: <PracticesWidget size="G" />, sizes: { P: <PracticesWidget size="P" />, M: <PracticesWidget size="M" />, G: <PracticesWidget size="G" /> } },
     { id: 'tempo', label: 'Tempo', node: <TempoWidget size="G" />, sizes: { P: <TempoWidget size="P" />, M: <TempoWidget size="M" />, G: <TempoWidget size="G" /> } },
     { id: 'sequencia', label: 'Sequência', node: null, sizes: { P: <StreakWidget size="P" />, M: <StreakWidget size="M" />, G: <StreakWidget size="G" /> } },
+    // 16/12: um widget por lista (as receitas ficam de fora), escolhido em "+ Adicionar widget" › Notas.
+    ...widgetLists(data).map((l): CardDef => ({
+      id: listWidgetId(l.id),
+      label: l.name,
+      node: null,
+      sizes: { P: <ListWidget listId={l.id} size="P" />, M: <ListWidget listId={l.id} size="M" />, G: <ListWidget listId={l.id} size="G" /> },
+    })),
   ];
 
   return {
     // E69: o que está como aviso (ou desligado) em "Avisos e widgets" não aparece como cartão.
-    cards: cards.filter((c) => (!OF_MODULE[c.id] || !off(OF_MODULE[c.id])) && homeCardOn(data.settings.notices.modes, c.id)),
+    cards: cards.filter((c) => {
+      const mod = isListWidget(c.id) ? 'arquivo' : OF_MODULE[c.id];
+      return (!mod || !off(mod)) && homeCardOn(data.settings.notices.modes, c.id);
+    }),
     extra: interview ? <Interview start={p.onboarding.step} onClose={() => setInterview(false)} /> : null,
   };
 }
