@@ -560,7 +560,7 @@ function EditStackSheet({
   const take = (id: string) => {
     const before = grid;
     onChange((g, i) => unstack(g, i, id));
-    notify(`${byId.get(id)?.label ?? 'Widget'} saiu da pilha`, members.length === 2 ? 'Ficou um só: a pilha se desfez.' : undefined, {
+    notify(`${byId.get(id)?.label ?? 'Widget'} voltou ao Início`, members.length === 2 ? 'Ficou um só: a pilha se desfez.' : 'Saiu da pilha e ficou logo ao lado dela.', {
       action: { label: 'Desfazer', fn: () => onUndo(before) },
     });
   };
@@ -659,7 +659,7 @@ function EditStackSheet({
           );
         })}
       </ul>
-      <p className="muted small">Arraste pela alça para mudar a ordem; deslize para o lado para tirar. Com um só, a pilha se desfaz.</p>
+      <p className="muted small">Arraste pela alça para mudar a ordem; deslize para o lado para tirar (ele volta ao Início, ao lado da pilha). Com um só, a pilha se desfaz.</p>
       {adding ? (
         <section className="wadd-group">
           <h4>Adicionar à pilha</h4>

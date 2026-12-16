@@ -51,7 +51,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
-- 16/12: **Widgets desempilhados somem** (Leonardo): ao tirar um widget da pilha, ele deve voltar ao Início, solto, e não sumir. Causa: `unstack` em `src/widgetGrid.ts` apaga o widget. P, aguardando o ok de uso do dia.
+- 16/12: **Widgets desempilhados somem** (Leonardo): ao tirar um widget da pilha, ele deve voltar ao Início, solto, e não sumir. Feito na **v0.250.2**.
 - 16/12: **Widgets de Listas e "Lista" no Anotar** (Leonardo: "só temos de notas"): widgets de lista no catálogo (hoje só existe "Listas fixadas") e, no widget Anotar, três opções: **Nota · Lista · Ideia**. Prévia simples feita (16/12), aguardando aprovação.
 - 15/12: **Compromissos avisando um dia antes e no dia**, criado sozinho no Google Agenda (Leonardo). Aprovado e feito como **N9.7** (v0.247.0).
 - 15/12: **Busca de lugares dentro do app** (sugestões de endereço ao digitar; OpenStreetMap grátis ou Google pago). Fica para depois; o N17.7 leva só o "Ver no mapa".
@@ -422,6 +422,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.250.2 | **Widget tirado da pilha volta ao Início** (16/12, Leonardo): antes sumia; agora fica solto logo depois da pilha, do tamanho e da cor dela, com aviso "voltou ao Início" e Desfazer (`unstack` em `src/widgetGrid.ts`, com teste) | — |
 | v0.250.1 | **Pessoas: cartão Próximo aniversário** (16/12, Leonardo): o ícone ficava colado na borda esquerda; o cartão ganhou espaço interno. Faltou no #575 (mesclado antes). `src/modules/Pessoas.tsx` | #578 |
 | v0.250.0 | **Humor do dia: semana no lugar do Editar** (16/12, Leonardo: "está muito em destaque"; prévia simples aprovada): o botão verde grande saiu; no lugar, a **semana de humor** (7 dias, hoje com fundo verde leve) também no M; **✎ Editar** pequeno no canto de cima (no P, só ✎); no G a média vai para baixo do detalhe. Mesmo tamanho do widget. `DiarioWidgets.tsx` + `styles.css` | #577 |
 | v0.249.0 | **N17.7 Compromisso com pessoas** (15/12, Leonardo, prévia aprovada https://claude.ai/artifact/E4JcwbDbg828xwUiR4EYWD): botão **Pessoas** no compromisso (lista com busca, várias, Pessoa nova); bolinhas e nomes no cartão da Agenda; **Próximos com <nome>** no perfil; no sino, 1 a 2 dias depois, **"Você viu…?"** com Vi / Não fui; **Local** com link do Google Maps e **Ver no mapa**. Regras em `pessoas.ts` (com teste) | #576 |
