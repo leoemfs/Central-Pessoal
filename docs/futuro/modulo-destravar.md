@@ -2,7 +2,7 @@
 
 > 16/12/2026, Leonardo: "organizado na cabeça, mas na prática é outra coisa".
 > Ajuda para procrastinação e TDAH. Objetivo: **começar**, não planejar mais.
-> Tamanho **G** (módulo novo). Situação: **especificado**, aguardando prévia e aprovação.
+> Tamanho **G** (módulo novo). Situação: **especificado**; prévia simples (16/12): https://claude.ai/artifact/GsdXG7yY5mfs8EpYiDwJXN; aguardando aprovação.
 
 ## A ideia em uma frase
 Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minutos"**. O resto do app organiza; o Destravar só tira a pessoa da cadeira.
