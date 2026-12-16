@@ -13,9 +13,10 @@ import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { RoutineHomeCard } from './Rotinas';
 import { openBills } from '../finance';
 import { addDays, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
-import { Icon, Progress, type IconName } from '../ui';
+import { Icon, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
 import { JournalWidget, MoodWidget, QuickNoteWidget } from './DiarioWidgets';
+import { StudyNowWidget } from './EstudosWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
 import { ListWidget } from './ListWidgets';
@@ -23,7 +24,6 @@ import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
-import { activeCycles, cycleCounts, library } from '../estudos';
 import { GoalsCard } from './Objetivos';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
@@ -38,15 +38,6 @@ import { FreeDayCard } from './DiaLivre';
 import { BalancesWidget, BillsWidget, BudgetWidget, ConfirmWidget, LeftoverWidget, SaveWidget, VoucherWidget } from './financas/FinWidgets';
 import { BirthdayHomeCard, MissHomeCard } from './Pessoas';
 
-function SeeAll({ href, label = 'Ver tudo' }: { href: string; label?: string }) {
-  return (
-    <a className="link" href={href}>
-      {label}
-    </a>
-  );
-}
-
-
 function greetingEmoji(): string {
   const h = new Date().getHours();
   return h >= 5 && h < 12 ? '☀️' : h >= 12 && h < 18 ? '🌤️' : '🌙';
@@ -56,42 +47,6 @@ function greetingEmoji(): string {
 const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** M11: ciclos de Estudos em andamento, com o próximo tópico. Some se não houver ciclo. */
-function StudyNow() {
-  const { data } = useStore();
-  const cycles = useMemo(() => activeCycles(data.study).slice(0, 2), [data.study]);
-  if (!cycles.length) return null;
-  const lib = library(data.study);
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Estudando agora</h2>
-        <SeeAll href="#/ciclos" label="Ciclos" />
-      </div>
-      <ul className="list">
-        {cycles.map((c) => {
-          const n = cycleCounts(c);
-          const next = c.topics.find((t) => t.status === 'andando') ?? c.topics.find((t) => t.status === 'afazer');
-          return (
-            <li key={c.id}>
-              <a className="row study-now" href={`#/ciclos/${c.id}`}>
-                <span className="row-body">
-                  <span className="row-title">{c.name}</span>
-                  <Progress pct={n.pct} />
-                  <span className="row-meta">
-                    {n.done} de {n.total} tópicos{next ? ` · agora: ${lib.topic(next.id)?.name ?? 'próximo tópico'}` : ''}
-                  </span>
-                </span>
-                <Icon name="right" size={18} />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
 
 /**
  * Cartões do Início, montados num lugar só (E35.2): o Início e a coluna "Sempre à vista" do computador usam os mesmos.
@@ -203,9 +158,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'objetivos', label: 'Objetivos', node: (
       <GoalsCard />
     ) },
-    { id: 'estudos', label: 'Estudando agora', node: (
-      <StudyNow />
-    ) },
+    // E81, Estudos: "Estudando agora" com desenho próprio em P, M e G (o cartão antigo saiu).
+    { id: 'estudos', label: 'Estudando agora', node: <StudyNowWidget size="G" />, sizes: { P: <StudyNowWidget size="P" />, M: <StudyNowWidget size="M" />, G: <StudyNowWidget size="G" /> } },
     { id: 'paravoce', label: 'Para você', node: (
       <ForYou />
     ) },
