@@ -105,7 +105,7 @@ export function ImportCoursePage() {
               {a.trilhas > 0 && <li className="row">{plural(a.trilhas, 'trilha nova', 'trilhas novas')} na Biblioteca</li>}
               {a.topicos > 0 && <li className="row">{plural(a.topicos, 'tópico', 'tópicos')}</li>}
               {a.paginas > 0 && <li className="row">{plural(a.paginas, 'página', 'páginas')} no notebook</li>}
-              {a.fontes > 0 && <li className="row">{plural(a.fontes, 'fonte', 'fontes')}</li>}
+              {a.fontes > 0 && <li className="row">{plural(a.fontes, 'material', 'materiais')}</li>}
               {a.mapas > 0 && <li className="row">{plural(a.mapas, 'mapa mental', 'mapas mentais')}</li>}
               {a.ciclos > 0 && <li className="row">{plural(a.ciclos, 'ciclo pronto', 'ciclos prontos')} para começar</li>}
               {a.perguntas > 0 && <li className="row">{plural(a.perguntas, 'pergunta', 'perguntas')} para revisar (entram no Revisar ao concluir cada tópico)</li>}

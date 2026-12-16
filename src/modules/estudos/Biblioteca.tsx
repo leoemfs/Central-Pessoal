@@ -12,6 +12,7 @@ import { focusOn } from './Foco';
 import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
 import { ProvaSheet } from './Quiz';
+import { useMateriais } from './Materiais';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -85,9 +86,10 @@ type LibTab = 'cursos' | 'livros' | 'materiais';
 /** Um cartão de curso ou área na Biblioteca (M71a). */
 type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; done: number; total: number; onDelete?: () => void };
 
-export function BibliotecaPage() {
+export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
   const { study, lib, set } = useStudy();
-  const [tab, setTab] = useState<LibTab>('cursos');
+  const [tab, setTab] = useState<LibTab>(start);
+  const mat = useMateriais();
   const [filter, setFilter] = useState('todas');
   const [areas, setAreas] = useState(false);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
@@ -232,6 +234,7 @@ export function BibliotecaPage() {
                 ))}
               </div>
             )}
+            {tab === 'materiais' && mat.chips}
           </>
         }
       />
@@ -239,16 +242,7 @@ export function BibliotecaPage() {
       {tab === 'livros' && (
         <Empty>Livros chegam em breve: anexar PDF e EPUB e ler no app, com marca de página e progresso.</Empty>
       )}
-      {tab === 'materiais' && (
-        <section className="card">
-          <p className="muted" style={{ marginTop: 0 }}>
-            Sites, vídeos e PDFs de apoio ainda ficam em Fontes. Em breve eles moram aqui, junto com os cursos.
-          </p>
-          <a className="btn soft" href="#/estudos/fontes">
-            <Icon name="link" size={18} /> Abrir Fontes
-          </a>
-        </section>
-      )}
+      {tab === 'materiais' && mat.body}
 
       {tab === 'cursos' && (
         <>
@@ -883,9 +877,9 @@ export function TrilhaPage({ id }: { id: string }) {
   const free = remainingTopics(tr, study.cycles);
   const notebooks = study.notebooks.filter((n) => n.trackId === tr.id);
   function saveSource(s: { title: string; url: string; kind: StudySource['kind'] }) {
-    if (findSource(study, s)) return notify('Essa fonte já está guardada', 'Veja em Estudos › Fontes.');
+    if (findSource(study, s)) return notify('Esse material já está guardado', 'Veja em Biblioteca › Materiais.');
     set((st) => ({ ...st, sources: [{ id: uid(), title: s.title, url: s.url, kind: s.kind, note: `Sugerida na trilha ${tr!.name}`, notebookIds: notebooks.map((n) => n.id), createdAt: nowISO() }, ...st.sources] }));
-    notify('Fonte guardada', 'Está em Estudos › Fontes.');
+    notify('Material guardado', 'Está em Biblioteca › Materiais.');
   }
   return (
     <>

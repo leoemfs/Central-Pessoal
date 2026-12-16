@@ -228,7 +228,7 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
     const item: StudySource = { id: source?.id ?? uid(), title: title.trim(), url: link, kind, note: note.trim(), notebookIds: nbs, createdAt: source?.createdAt ?? nowISO() };
     set((s) => ({ ...s, sources: source ? s.sources.map((x) => (x.id === item.id ? item : x)) : [item, ...s.sources] }));
     onClose();
-    if (!source) notify('Fonte guardada', nbs.length ? 'Ligada ao notebook.' : 'Está em Estudos › Fontes.');
+    if (!source) notify('Material guardado', nbs.length ? 'Ligado ao notebook.' : 'Está em Biblioteca › Materiais.');
   }
   function del() {
     if (!source) return;
@@ -239,11 +239,11 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
       notebooks: s.notebooks.map((n) => ({ ...n, pages: n.pages.map((su) => ({ ...su, sourceIds: su.sourceIds.filter((i) => i !== source.id) })) })),
     }));
     onClose();
-    notify('Fonte excluída');
+    notify('Material excluído');
   }
   return (
     <Sheet
-      title={source ? 'Editar fonte' : 'Nova fonte'}
+      title={source ? 'Editar material' : 'Novo material'}
       onClose={onClose}
       footer={
         <div className="btn-row">
@@ -462,7 +462,7 @@ export type CreateAction = 'ciclo' | 'notebook' | 'fonte' | 'mapa' | 'trilha' | 
 const CREATE: { id: CreateAction; label: string; hint: string; icon: IconName }[] = [
   { id: 'ciclo', label: 'Novo ciclo', hint: 'Escolha tópicos de uma trilha', icon: 'repeat' },
   { id: 'notebook', label: 'Novo notebook', hint: 'Caderno de anotações e materiais', icon: 'notebook' },
-  { id: 'fonte', label: 'Nova fonte', hint: 'Site, vídeo, livro, PDF…', icon: 'link' },
+  { id: 'fonte', label: 'Novo material', hint: 'Site, vídeo, PDF…', icon: 'link' },
   { id: 'mapa', label: 'Novo mapa mental', hint: 'Ideias ligadas em volta de um tema', icon: 'mindmap' },
   { id: 'trilha', label: 'Nova trilha sua', hint: 'Seu próprio roteiro de tópicos', icon: 'route' },
 ];
@@ -601,7 +601,7 @@ export function PackSheet({ onClose, url: start = '' }: { onClose: () => void; u
             {a.trilhas > 0 && <li className="row">{count(a.trilhas, 'trilha nova', 'trilhas novas')} na Biblioteca</li>}
             {a.topicos > 0 && <li className="row">{count(a.topicos, 'tópico', 'tópicos')}</li>}
             {a.paginas > 0 && <li className="row">{count(a.paginas, 'página', 'páginas')} no notebook</li>}
-            {a.fontes > 0 && <li className="row">{count(a.fontes, 'fonte', 'fontes')}</li>}
+            {a.fontes > 0 && <li className="row">{count(a.fontes, 'material', 'materiais')}</li>}
             {a.mapas > 0 && <li className="row">{count(a.mapas, 'mapa mental', 'mapas mentais')}</li>}
             {a.ciclos > 0 && <li className="row">{count(a.ciclos, 'ciclo pronto', 'ciclos prontos')} para começar</li>}
           </ul>

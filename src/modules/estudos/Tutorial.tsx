@@ -46,7 +46,7 @@ export const STUDY_STEPS: GuideStep[] = [
     title: 'Praticar',
     text: [
       'No fim da página do curso fica o **Projeto**: marque as entregas conforme faz. Cada trilha pode ter uma **Prova**.',
-      'Projeto concluído pode ir para o currículo, em **Carreira**. Notebooks livres, Fontes e Mapas mentais continuam na casa de Estudos para o que for seu.',
+      'Projeto concluído pode ir para o currículo, em **Carreira**. Notebooks livres, Materiais (na Biblioteca) e Mapas mentais continuam à mão para o que for seu.',
     ],
     to: 'Abrir a Biblioteca',
     go: 'estudos/biblioteca',

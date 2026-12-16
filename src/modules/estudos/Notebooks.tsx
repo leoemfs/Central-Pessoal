@@ -644,7 +644,7 @@ function PageSources({ notebookId, value, onClose, onSave }: { notebookId: strin
           </p>
         )}
         <button type="button" className="btn soft small" onClick={() => setNewSource(true)}>
-          <Icon name="plus" size={15} /> Nova fonte
+          <Icon name="plus" size={15} /> Novo material
         </button>
       </div>
       {newSource && <SourceSheet notebookId={notebookId} onClose={() => setNewSource(false)} />}
