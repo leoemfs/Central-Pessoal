@@ -94,7 +94,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 ## Divisão em partes (ordem recomendada)
 | Parte | O que entra | Tam. |
 |---|---|---|
-| **M71a** | Biblioteca: abas, cursos à mostra, prateleiras por categoria (coleções viram categorias), Referência sai (catálogo vai para "Ideias de curso" no Importar) | M |
+| **M71a** ✅ v0.260.0 | Biblioteca: abas, cursos à mostra, prateleiras por categoria (coleções viram categorias), Referência sai (catálogo vai para "Ideias de curso" no Importar) | M |
 | **M72a** | **Página do curso** única (curso + notebook juntos), "Começar" cria o ciclo, "Estudar agora" com Foco; Roadmaps sai | M a G |
 | **M72b** | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
 | **M72c** | Importar: prompt com Perguntas, **Questionário** e Projeto; formulários no app; cartão Projeto no curso; Carreira lê projetos | M |

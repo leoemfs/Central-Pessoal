@@ -3,11 +3,12 @@ import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
 import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
 import type { StudyCollection, StudySource } from '../../types';
-import { groupLibrary, moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
-import { Empty, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
+import { Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
+import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
 import { listCourses, mineReach, removeCourse, removeMine } from '../../curso';
-import { DeleteSheet } from './Cursos';
+import { CourseCta, DeleteSheet } from './Cursos';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -76,39 +77,84 @@ function RowActions({ name, archived, onArchive, onDelete }: { name: string; arc
   );
 }
 
+type LibTab = 'cursos' | 'livros' | 'materiais';
+
+/** Um cartão de curso ou área na Biblioteca (M71a). */
+type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; done: number; total: number; onDelete?: () => void };
+
 export function BibliotecaPage() {
   const { study, lib, set } = useStudy();
+  const [tab, setTab] = useState<LibTab>('cursos');
+  const [filter, setFilter] = useState('todas');
   const [areas, setAreas] = useState(false);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
   const [organizing, setOrganizing] = useState(false);
   const [sheet, setSheet] = useState<ColSheet | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const grid = study.libView !== 'lista' && !organizing;
   const setCols = (fn: (c: StudyCollection[]) => StudyCollection[]) => set((s) => ({ ...s, collections: fn(s.collections) }));
   const archive = (id: string, name: string, on: boolean) => {
     set((s) => ({ ...s, archived: on ? [...s.archived, id] : s.archived.filter((x) => x !== id) }));
     notify(on ? `${name}: arquivado` : `${name} voltou para a biblioteca`, on ? 'Nada foi apagado. Fica em "Arquivados".' : undefined);
   };
-  type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; onDelete?: () => void };
-  // Cursos importados: uma linha própria, mesmo quando os temas ficam numa área do app.
+  const progressOf = (trs: TrackView[]) => trs.reduce((p, t) => {
+    const r = trackProgress(study.cycles, t);
+    return { done: p.done + r.done, total: p.total + r.total };
+  }, { done: 0, total: 0 });
+  // M71a: todo curso importado é um cartão próprio, mesmo quando os temas moram numa área do app.
   const courses: Item[] = listCourses(study).map((c) => {
     const key = `pk-${c.id}`;
     const themes = study.themes.filter((t) => t.id.startsWith(`${key}-t-`));
     const href = themes.length ? `#/estudos/curso/${c.id}` : c.notebookId ? `#/estudos/notebook/${c.notebookId}` : null;
-    const done = study.cycles.filter((x) => x.trackId.startsWith(`${key}-tr-`)).reduce((n, x) => n + x.topics.filter((i) => i.doneAt).length, 0);
+    const p = progressOf(lib.tracks.filter((t) => t.id.startsWith(`${key}-tr-`)));
     const meta = c.tracks
-      ? ['Curso', plural(themes.length, 'tema', 'temas'), plural(c.tracks, 'trilha', 'trilhas'), plural(c.topics, 'tópico', 'tópicos'), done ? plural(done, 'estudado', 'estudados') : ''].filter(Boolean).join(' · ')
-      : `Curso · só o notebook${c.pages ? ` · ${plural(c.pages, 'página', 'páginas')}` : ''}`;
-    return { key, name: c.name, icon: 'cap', meta, href, onDelete: () => setDoomed({ kind: 'curso', id: c.id, name: c.name, pages: c.pages, hasLibrary: c.tracks > 0 }) };
+      ? [plural(c.tracks, 'trilha', 'trilhas'), plural(c.topics, 'tópico', 'tópicos')].join(' · ')
+      : `Só o notebook${c.pages ? ` · ${plural(c.pages, 'página', 'páginas')}` : ''}`;
+    return { key, name: c.name, icon: 'cap', meta, href, ...p, onDelete: () => setDoomed({ kind: 'curso', id: c.id, name: c.name, pages: c.pages, hasLibrary: c.tracks > 0 }) };
   });
-  const areaItem = (a: (typeof lib.areas)[number]): Item => {
-    const trs = lib.tracks.filter((t) => t.areaId === a.id && !isHidden(study.archived, a.id, t.id));
-    const done = trs.reduce((n, t) => n + trackProgress(study.cycles, t).done, 0);
-    const meta = [plural(a.themes.length, 'tema', 'temas'), plural(trs.length, 'trilha', 'trilhas'), done ? plural(done, 'tópico estudado', 'tópicos estudados') : '', a.mine ? 'criada por você' : ''].filter(Boolean).join(' · ');
-    return { key: a.id, name: a.name, icon: a.icon as IconName, meta, href: `#/estudos/area/${a.id}`, onDelete: a.mine ? () => setDoomed({ kind: 'area', id: a.id, name: a.name }) : undefined };
-  };
-  const mine = [...courses, ...lib.areas.filter((a) => a.mine && !a.id.startsWith('pk-')).map(areaItem)];
-  const catalog = lib.areas.filter((a) => !a.mine).map(areaItem);
+  // Áreas criadas pela pessoa continuam como cartões. O catálogo do app saiu daqui: virou "Ideias de curso" no Importar.
+  const mineAreas: Item[] = lib.areas
+    .filter((a) => a.mine && !a.id.startsWith('pk-'))
+    .map((a) => {
+      const trs = lib.tracks.filter((t) => t.areaId === a.id && !isHidden(study.archived, a.id, t.id));
+      return { key: a.id, name: a.name, icon: a.icon as IconName, meta: `Área · ${plural(trs.length, 'trilha', 'trilhas')}`, href: `#/estudos/area/${a.id}`, ...progressOf(trs), onDelete: () => setDoomed({ kind: 'area', id: a.id, name: a.name }) };
+    });
+  const all = [...courses, ...mineAreas];
   const off = (i: Item) => study.archived.includes(i.key);
+  const shown = all.filter((i) => !off(i));
+  const archived = all.filter(off);
+  const visible = new Set(shown.map((i) => i.key));
+  const chips = shelfChips(study.collections, shown);
+  const cur = chips.some((c) => c.id === filter) ? filter : 'todas';
+  const list = shelves(study.collections, shown, cur);
+
+  const card = (i: Item) => {
+    const badge = progressBadge(i.done, i.total);
+    const body = (
+      <>
+        <div className="st-lib-card-top">
+          <span className="tile-icon st-green">
+            <Icon name={i.icon} size={20} />
+          </span>
+          <span className={`pill${badge === 'Concluído' ? ' st-lib-done' : ''}`}>{badge}</span>
+        </div>
+        <div className="st-lib-card-text">
+          <b>{i.name}</b>
+          <small>{i.meta}</small>
+        </div>
+        <Progress pct={pctOf(i.done, i.total)} />
+      </>
+    );
+    return i.href ? (
+      <a key={i.key} className="card st-lib-card" href={i.href}>
+        {body}
+      </a>
+    ) : (
+      <div key={i.key} className="card st-lib-card">
+        {body}
+      </div>
+    );
+  };
   const row = (i: Item, col: StudyCollection | null = null, idx = 0, count = 1) => {
     const isOff = off(i);
     const body = (
@@ -118,7 +164,7 @@ export function BibliotecaPage() {
         </span>
         <div className="row-body">
           <span className="row-title">{i.name}</span>
-          <span className="row-meta">{i.meta}</span>
+          <span className="row-meta">{[i.meta, i.done ? `${pctOf(i.done, i.total)}% estudado` : ''].filter(Boolean).join(' · ')}</span>
         </div>
       </>
     );
@@ -143,7 +189,7 @@ export function BibliotecaPage() {
                 </button>
               </>
             )}
-            <button type="button" className="icon-btn" onClick={() => setSheet({ kind: 'place', key: i.key })} aria-label={`Mudar ${i.name} de coleção`}>
+            <button type="button" className="icon-btn" onClick={() => setSheet({ kind: 'place', key: i.key })} aria-label={`Mudar ${i.name} de categoria`}>
               <Icon name="folder" size={16} />
             </button>
           </span>
@@ -153,108 +199,119 @@ export function BibliotecaPage() {
       </li>
     );
   };
-  // Coleções (M40): o que está numa coleção sai das listas de baixo (cada coisa num lugar só).
-  const shown = [...mine, ...catalog].filter((i) => !off(i));
-  const visible = new Set(shown.map((i) => i.key));
-  const { groups } = groupLibrary(study.collections, shown);
-  const grouped = new Set(groups.flatMap((g) => g.items.map((i) => i.key)));
-  const shownMine = mine.filter((i) => !off(i) && !grouped.has(i.key));
-  const shownCatalog = catalog.filter((i) => !off(i) && !grouped.has(i.key));
-  const archived = [...mine, ...catalog].filter(off);
   // E41: ações secundárias no menu ⋮ da barra de cima.
-  usePageMenu([
-    { id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') },
-    archived.length > 0 && { id: 'arquivados', label: `Arquivados (${archived.length})`, icon: 'archive', run: () => setShowArchived(true) },
-  ]);
+  usePageMenu(
+    tab === 'cursos'
+      ? [
+          { id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') },
+          { id: 'vista', label: study.libView === 'lista' ? 'Ver em grade' : 'Ver em lista', icon: study.libView === 'lista' ? 'grid' : 'list', run: () => set((s) => ({ ...s, libView: s.libView === 'lista' ? 'grade' : 'lista' })) },
+          { id: 'categoria', label: 'Nova categoria', icon: 'folder', run: () => setSheet({ kind: 'name', id: null }) },
+          study.collections.length > 0 && { id: 'organizar', label: 'Organizar categorias', icon: 'sliders', run: () => setOrganizing(true) },
+          { id: 'area', label: 'Criar área ou tema', icon: 'plus', run: () => setAreas(true) },
+          archived.length > 0 && { id: 'arquivados', label: `Arquivados (${archived.length})`, icon: 'archive', run: () => setShowArchived(true) },
+        ]
+      : [{ id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') }],
+  );
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Biblioteca' }]} />
-      <PageHeader title="Biblioteca" />
-
-      <div className="st-sec">
-        <h2 className="section-title">Coleções</h2>
-        {!organizing && (
-          <button type="button" className="btn soft small" onClick={() => setSheet({ kind: 'name', id: null })}>
-            <Icon name="plus" size={16} /> Nova
-          </button>
-        )}
-        {study.collections.length > 0 && (
-          <button type="button" className={`btn small ${organizing ? 'primary' : 'soft'}`} onClick={() => setOrganizing((v) => !v)}>
-            {organizing ? 'Pronto' : 'Organizar'}
-          </button>
-        )}
-      </div>
-      {groups.length === 0 && (
-        <p className="muted small" style={{ margin: 0 }}>
-          Junte cursos e áreas do mesmo assunto numa coleção, que recolhe e expande. Toque em "Nova".
-        </p>
-      )}
-      {groups.map(({ col, items: its }, ci) => {
-        const open = col.open || organizing;
-        return (
-          <section key={col.id} className={`card st-col${open ? ' open' : ''}`}>
-            <div className="st-col-head">
-              <button type="button" className="st-col-toggle" disabled={organizing} aria-expanded={open} onClick={() => setCols((c) => toggleCollection(c, col.id))}>
-                {!organizing && (
-                  <span className="st-col-chev">
-                    <Icon name="right" size={18} />
-                  </span>
-                )}
-                <span className="st-col-title">
-                  <b>{col.name}</b>
-                  {!open && <small>{its.map((x) => x.name).join(' · ') || 'Vazia'}</small>}
-                </span>
-                <span className="pill">{its.length}</span>
-              </button>
-              {organizing && (
-                <span className="st-order-btns">
-                  <button type="button" className="icon-btn" disabled={ci === 0} onClick={() => setCols((c) => moveCollection(c, col.id, -1))} aria-label={`Subir a coleção ${col.name}`}>
-                    <Icon name="up" size={16} />
+      <PageHeader
+        title="Biblioteca"
+        tabs={
+          <>
+            <Segmented label="Biblioteca" swipe value={tab} onChange={setTab} options={[{ value: 'cursos', label: 'Cursos' }, { value: 'livros', label: 'Livros' }, { value: 'materiais', label: 'Materiais' }]} />
+            {tab === 'cursos' && chips.length > 1 && (
+              <div className="chips cat-chips" role="group" aria-label="Categorias">
+                {chips.map((c) => (
+                  <button key={c.id} type="button" aria-pressed={cur === c.id} className={`chip-btn${cur === c.id ? ' on' : ''}`} onClick={() => setFilter(c.id)}>
+                    {c.name} <b>{c.count}</b>
                   </button>
-                  <button type="button" className="icon-btn" disabled={ci === groups.length - 1} onClick={() => setCols((c) => moveCollection(c, col.id, 1))} aria-label={`Descer a coleção ${col.name}`}>
-                    <Icon name="down" size={16} />
-                  </button>
-                </span>
-              )}
-              <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', id: col.id })} aria-label={`Opções de ${col.name}`}>
-                <Icon name="more" size={20} />
-              </button>
-            </div>
-            {open && (
-              <div className="st-col-body">
-                {its.length ? <ul className="list">{its.map((it, i) => row(it, col, i, its.length))}</ul> : <p className="muted small">Coleção vazia. Toque em ⋯ › Pôr cursos e áreas.</p>}
+                ))}
               </div>
             )}
-          </section>
-        );
-      })}
-      {shownMine.length > 0 && (
-        <>
-          <h2 className="section-title">Meus cursos e áreas</h2>
-          <section className="card">
-            <ul className="list">{shownMine.map((i) => row(i))}</ul>
-          </section>
-        </>
+          </>
+        }
+      />
+
+      {tab === 'livros' && (
+        <Empty>Livros chegam em breve: anexar PDF e EPUB e ler no app, com marca de página e progresso.</Empty>
       )}
-      {shownMine.length > 0 && shownCatalog.length > 0 && <h2 className="section-title">Referência</h2>}
-      {shownCatalog.length > 0 && (
+      {tab === 'materiais' && (
         <section className="card">
-          <ul className="list">{shownCatalog.map((i) => row(i))}</ul>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Sites, vídeos e PDFs de apoio ainda ficam em Fontes. Em breve eles moram aqui, junto com os cursos.
+          </p>
+          <a className="btn soft" href="#/estudos/fontes">
+            <Icon name="link" size={18} /> Abrir Fontes
+          </a>
         </section>
       )}
-      {organizing && (
-        <div className="st-actionbar">
-          <div className="st-actionbar-text">
-            <span className="muted small">As setas mudam a ordem. A pasta muda o item de coleção.</span>
-          </div>
-          <button type="button" className="btn primary" onClick={() => setOrganizing(false)}>
-            Pronto
-          </button>
-        </div>
+
+      {tab === 'cursos' && (
+        <>
+          {shown.length === 0 && <CourseCta />}
+          {list.map((s, si) => {
+            const col = s.col;
+            const open = s.open || organizing || cur !== 'todas';
+            const items = s.items;
+            const content = items.length ? (
+              grid ? (
+                <div className="st-lib-grid">{items.map(card)}</div>
+              ) : (
+                <ul className="list">{items.map((it, i) => row(it, col, i, items.length))}</ul>
+              )
+            ) : (
+              <p className="muted small">Categoria vazia. Toque em ⋯ › Pôr ou tirar cursos.</p>
+            );
+            // Sem categorias: só os cartões, sem prateleira.
+            if (!col && list.length === 1 && study.collections.length === 0) return <div key={s.id}>{grid ? content : <section className="card">{content}</section>}</div>;
+            return (
+              <section key={s.id} className={`st-shelf${open ? ' open' : ''}`}>
+                <div className="st-col-head">
+                  <button type="button" className="st-col-toggle" disabled={organizing || !col || cur !== 'todas'} aria-expanded={open} onClick={() => col && setCols((c) => toggleCollection(c, col.id))}>
+                    {col && !organizing && cur === 'todas' && (
+                      <span className="st-col-chev">
+                        <Icon name="right" size={18} />
+                      </span>
+                    )}
+                    <span className="st-col-title">
+                      <b>{s.name}</b>
+                      {!open && <small>{items.map((x) => x.name).join(' · ') || 'Vazia'}</small>}
+                    </span>
+                    <span className="pill">{items.length}</span>
+                  </button>
+                  {organizing && col && (
+                    <span className="st-order-btns">
+                      <button type="button" className="icon-btn" disabled={si === 0} onClick={() => setCols((c) => moveCollection(c, col.id, -1))} aria-label={`Subir a categoria ${col.name}`}>
+                        <Icon name="up" size={16} />
+                      </button>
+                      <button type="button" className="icon-btn" disabled={!list[si + 1]?.col} onClick={() => setCols((c) => moveCollection(c, col.id, 1))} aria-label={`Descer a categoria ${col.name}`}>
+                        <Icon name="down" size={16} />
+                      </button>
+                    </span>
+                  )}
+                  {col && (
+                    <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', id: col.id })} aria-label={`Opções de ${col.name}`}>
+                      <Icon name="more" size={20} />
+                    </button>
+                  )}
+                </div>
+                {open && (grid ? content : <section className="card">{content}</section>)}
+              </section>
+            );
+          })}
+          {organizing && (
+            <div className="st-actionbar">
+              <div className="st-actionbar-text">
+                <span className="muted small">As setas mudam a ordem. A pasta muda o curso de categoria.</span>
+              </div>
+              <button type="button" className="btn primary" onClick={() => setOrganizing(false)}>
+                Pronto
+              </button>
+            </div>
+          )}
+        </>
       )}
-      <button type="button" className="btn soft" onClick={() => setAreas(true)}>
-        <Icon name="plus" size={18} /> Criar área ou tema
-      </button>
       {showArchived && archived.length > 0 && (
         <Sheet title={`Arquivados (${archived.length})`} onClose={() => setShowArchived(false)}>
           <p className="muted small">Fora da sua biblioteca, mas tudo continua guardado.</p>
@@ -268,12 +325,12 @@ export function BibliotecaPage() {
   );
 }
 
-/** Um item que pode entrar numa coleção (as mesmas linhas da Biblioteca). */
+/** Um item que pode entrar numa categoria (as mesmas linhas da Biblioteca). */
 type ColItem = { key: string; name: string; meta: string };
 
 type ColSheet = { kind: 'menu'; id: string } | { kind: 'name'; id: string | null } | { kind: 'items'; id: string } | { kind: 'delete'; id: string } | { kind: 'place'; key: string };
 
-/** As fichas das coleções: opções (⋯), nome, escolher itens, excluir e mudar um item de coleção. */
+/** As fichas das categorias: opções (⋯), nome, escolher itens, excluir e mudar um item de categoria. */
 function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setSheet: (s: ColSheet | null) => void; items: ColItem[] }) {
   const { study, set } = useStudy();
   const cols = study.collections;
@@ -294,10 +351,10 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
       <Sheet title={col.name} onClose={close}>
         <div className="list">
           {opt('edit', 'Renomear', () => setSheet({ kind: 'name', id: col.id }))}
-          {opt('list', 'Pôr ou tirar cursos e áreas', () => setSheet({ kind: 'items', id: col.id }))}
-          {i > 0 && opt('up', 'Subir a coleção', () => (setCols((c) => moveCollection(c, col.id, -1)), close()))}
-          {i < cols.length - 1 && opt('down', 'Descer a coleção', () => (setCols((c) => moveCollection(c, col.id, 1)), close()))}
-          {opt('trash', 'Excluir coleção', () => setSheet({ kind: 'delete', id: col.id }), 'st-danger')}
+          {opt('list', 'Pôr ou tirar cursos', () => setSheet({ kind: 'items', id: col.id }))}
+          {i > 0 && opt('up', 'Subir a categoria', () => (setCols((c) => moveCollection(c, col.id, -1)), close()))}
+          {i < cols.length - 1 && opt('down', 'Descer a categoria', () => (setCols((c) => moveCollection(c, col.id, 1)), close()))}
+          {opt('trash', 'Excluir categoria', () => setSheet({ kind: 'delete', id: col.id }), 'st-danger')}
         </div>
       </Sheet>
     );
@@ -305,7 +362,7 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
   if (sheet.kind === 'name') return <NameSheet col={col} onClose={close} onSave={(name) => {
     if (col) {
       setCols((c) => renameCollection(c, col.id, name));
-      notify('Coleção renomeada');
+      notify('Categoria renomeada');
       close();
     } else {
       const n = newCollection(name);
@@ -316,7 +373,7 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
   if (sheet.kind === 'items' && col) return <ItemsSheet col={col} items={items} owner={owner} onClose={close} onSave={(keys) => {
     const r = setItems(cols, col.id, keys);
     setCols(() => r.cols);
-    notify('Coleção salva', r.moved ? `${plural(r.moved, 'item mudou', 'itens mudaram')} de coleção.` : undefined);
+    notify('Categoria salva', r.moved ? `${plural(r.moved, 'item mudou', 'itens mudaram')} de categoria.` : undefined);
     close();
   }} />;
   if (sheet.kind === 'delete' && col) {
@@ -335,17 +392,17 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
               className="btn danger"
               onClick={() => {
                 setCols((c) => removeCollection(c, col.id));
-                notify('Coleção excluída', 'Os cursos e áreas continuam na Biblioteca.');
+                notify('Categoria excluída', 'Os cursos continuam na Biblioteca, em "Sem categoria".');
                 close();
               }}
             >
-              Excluir coleção
+              Excluir categoria
             </button>
           </div>
         }
       >
         <p className="muted" style={{ marginTop: 0 }}>
-          Só a coleção some. {n ? `${plural(n, 'item volta', 'itens voltam')} para as listas da Biblioteca, com tudo o que você estudou.` : 'Ela está vazia.'}
+          Só a categoria some. {n ? `${plural(n, 'item volta', 'itens voltam')} para "Sem categoria", com tudo o que você estudou.` : 'Ela está vazia.'}
         </p>
       </Sheet>
     );
@@ -356,7 +413,7 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
     if (!it) return null;
     const go = (to: string | null) => {
       setCols((c) => placeItem(c, sheet.key, to));
-      notify(to ? 'Item mudou de coleção' : 'Item saiu da coleção');
+      notify(to ? 'Item mudou de categoria' : 'Item saiu da categoria');
       close();
     };
     return (
@@ -371,19 +428,19 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
           ))}
           <button type="button" className="row st-menu-row" disabled={!o} onClick={() => go(null)}>
             <Icon name="list" size={20} />
-            <span className="row-title">Nenhuma: tirar da coleção</span>
+            <span className="row-title">Nenhuma: tirar da categoria</span>
           </button>
           <button
             type="button"
             className="row st-menu-row"
             onClick={() => {
-              const n = newCollection('Nova coleção', []);
+              const n = newCollection('Nova categoria', []);
               setCols((c) => [...placeItem(c, sheet.key, null), { ...n, items: [sheet.key] }]);
               setSheet({ kind: 'name', id: n.id });
             }}
           >
             <Icon name="plus" size={20} />
-            <span className="row-title">Nova coleção com este item</span>
+            <span className="row-title">Nova categoria com este item</span>
           </button>
         </div>
       </Sheet>
@@ -393,25 +450,25 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
 }
 
 function NameSheet({ col, onClose, onSave }: { col?: StudyCollection; onClose: () => void; onSave: (name: string) => void }) {
-  const [name, setName] = useState(col && col.name !== 'Nova coleção' ? col.name : '');
+  const [name, setName] = useState(col && col.name !== 'Nova categoria' ? col.name : '');
   return (
     <Sheet
-      title={col ? 'Nome da coleção' : 'Nova coleção'}
+      title={col ? 'Nome da categoria' : 'Nova categoria'}
       onClose={onClose}
       footer={
-        <button type="button" className="btn primary block" onClick={() => (name.trim() ? onSave(name.trim()) : notify('Dê um nome à coleção'))}>
+        <button type="button" className="btn primary block" onClick={() => (name.trim() ? onSave(name.trim()) : notify('Dê um nome à categoria'))}>
           {col ? 'Salvar' : 'Criar e escolher os itens'}
         </button>
       }
     >
       <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Desenvolvimento com IA" autoFocus />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Idiomas, Software, IA" autoFocus />
       </Field>
     </Sheet>
   );
 }
 
-/** Marcar o que fica na coleção. Item que está em outra coleção muda para esta (um lugar só). */
+/** Marcar o que fica na categoria. Item que está em outra categoria muda para esta (um lugar só). */
 function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollection; items: ColItem[]; owner: (k: string) => StudyCollection | undefined; onClose: () => void; onSave: (keys: string[]) => void }) {
   const [sel, setSel] = useState<string[]>(col.items.filter((k) => items.some((i) => i.key === k)));
   return (
@@ -425,7 +482,7 @@ function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollecti
       }
     >
       <p className="muted small" style={{ marginTop: 0 }}>
-        Marque o que fica nesta coleção. Se um item já está em outra, ele muda para esta.
+        Marque o que fica nesta categoria. Se um item já está em outra, ele muda para esta.
       </p>
       <ul className="list">
         {items.map((it) => {

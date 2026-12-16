@@ -859,6 +859,8 @@ export interface StudyData {
   tutorialOff: boolean;
   /** Coleções da Biblioteca (M40): grupos que recolhem e expandem. */
   collections: StudyCollection[];
+  /** Biblioteca (M71a): cursos em grade (cartões) ou em lista. */
+  libView: 'grade' | 'lista';
   /** Cronograma de estudos (M48). */
   schedule: StudySchedule;
   /** Sessões de foco (M16), da mais nova para a mais antiga. */
