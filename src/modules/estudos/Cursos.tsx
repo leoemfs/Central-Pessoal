@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { go } from '../../router';
 import { coursePrompt, fixRequest, LEVELS, listCourses, readCourse, SIZES, type CourseLevel, type CourseSize } from '../../curso';
 import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
-import { Field, Icon, notify, PageHeader, Sheet } from '../../ui';
+import { CATALOG, type CatTrack } from '../../estudosCatalogo';
+import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { nowISO, Path, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -50,6 +51,7 @@ export function ImportCoursePage() {
   const [nivel, setNivel] = useState<CourseLevel>('iniciante');
   const [tamanho, setTamanho] = useState<CourseSize>('medio');
   const [showPrompt, setShowPrompt] = useState(false);
+  const [ideas, setIdeas] = useState(false);
   const [pasted, setPasted] = useState('');
   const [paste, setPaste] = useState(false);
   const [fileName, setFileName] = useState('');
@@ -132,6 +134,9 @@ export function ImportCoursePage() {
           <Field label="Sobre o que é o curso?">
             <input className="input" value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ex.: Excel do básico ao avançado" />
           </Field>
+          <button type="button" className="btn soft small st-ideas-btn" onClick={() => setIdeas(true)}>
+            <Icon name="bulb" size={16} /> Ideias de curso
+          </button>
           <div className="field">
             <span className="field-label">Nível</span>
             <div className="chips" role="radiogroup" aria-label="Nível">
@@ -278,6 +283,15 @@ export function ImportCoursePage() {
           )}
         </section>
       )}
+      {ideas && (
+        <IdeasSheet
+          onClose={() => setIdeas(false)}
+          onPick={(t) => {
+            setTema(t);
+            setIdeas(false);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -322,6 +336,34 @@ export function DeleteSheet({ name, what, keep, all, pages, onClose, onConfirm }
       ) : (
         <p className="muted">{keep}</p>
       )}
+    </Sheet>
+  );
+}
+
+/** Trilhas de uma área do catálogo do app, com ou sem níveis. */
+const areaTracks = (a: (typeof CATALOG)[number]): CatTrack[] => a.themes.flatMap((t) => [...(t.tracks ?? []), ...(t.levels ?? []).flatMap((l) => l.tracks)]);
+
+/** M71a: o catálogo do app (antes "Referência" na Biblioteca) vira ideias de tema para o prompt. */
+function IdeasSheet({ onClose, onPick }: { onClose: () => void; onPick: (tema: string) => void }) {
+  return (
+    <Sheet title="Ideias de curso" onClose={onClose}>
+      <p className="muted small" style={{ marginTop: 0 }}>
+        Toque numa ideia para usar como tema do curso. Depois é só copiar o prompt.
+      </p>
+      {CATALOG.map((a) => (
+        <div key={a.id} className="field">
+          <span className="field-label st-ideas-area">
+            <Icon name={a.icon as IconName} size={16} /> {a.name}
+          </span>
+          <div className="chips wrap">
+            {areaTracks(a).map((t) => (
+              <button key={t.id} type="button" className="chip-btn" onClick={() => onPick(t.name)}>
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
     </Sheet>
   );
 }

@@ -18905,3 +18905,68 @@ body:not(.no-glass) .mj-wins {
     display: none;
   }
 }
+
+/* M71a: Biblioteca com prateleiras (categorias) e cursos em cartões. */
+.st-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-shelf .st-col-head {
+  padding: 0;
+}
+.st-shelf .st-col-toggle {
+  padding: 6px 2px;
+}
+.st-shelf.open .st-col-chev {
+  transform: rotate(90deg);
+}
+.st-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.st-lib-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.st-lib-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+.st-lib-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.st-lib-card-text b {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.st-lib-card-text small {
+  color: var(--faint);
+  font-size: 0.78rem;
+}
+.st-lib-card .pill.st-lib-done {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.st-ideas-btn {
+  align-self: flex-start;
+}
+.st-ideas-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -29,7 +29,7 @@ export const STATUS_LABEL: Record<StudyStatus, string> = { afazer: 'A estudar', 
 export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'andando' : s === 'andando' ? 'feito' : 'afazer');
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs() };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs() };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -448,6 +448,7 @@ export function normalizeStudy(raw: unknown): StudyData {
     packs: recs(r.packs).map((p) => ({ id: p.id as string, name: str(p.name, 'Curso'), importedAt: str(p.importedAt), parts: typeof p.parts === 'number' && p.parts > 0 ? Math.floor(p.parts) : 1 })),
     tutorialOff: r.tutorialOff === true,
     collections: normalizeCollections(r.collections),
+    libView: r.libView === 'lista' ? 'lista' : 'grade',
     schedule: normalizeSchedule(r.schedule),
     focus: normalizeFocus(r.focus),
     focusPrefs: normalizeFocusPrefs(r.focusPrefs),
