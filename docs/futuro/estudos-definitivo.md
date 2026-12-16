@@ -97,7 +97,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M71a** | Biblioteca: abas, cursos à mostra, prateleiras por categoria (coleções viram categorias), Referência sai (catálogo vai para "Ideias de curso" no Importar) | M |
 | **M72a** | **Página do curso** única (curso + notebook juntos), "Começar" cria o ciclo, "Estudar agora" com Foco; Roadmaps sai | M a G |
 | **M72b** | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
-| **M72c** | Importar: prompt com Perguntas e Projeto; cartão Projeto no curso; Carreira lê projetos | P a M |
+| **M72c** | Importar: prompt com Perguntas, **Questionário** e Projeto; formulários no app; cartão Projeto no curso; Carreira lê projetos | M |
 | **M72d** | Jornada: recompensas de aprender e missões | M |
 | **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
 | M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
@@ -107,6 +107,22 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 2. **Catálogo do app** vira **"Ideias de curso"** na tela de Importar (não fica como "Trilhas do app").
 3. **Coleções viram categorias** (uma coisa só).
 4. **A casa de Estudos fica com o visual de hoje** (ver "Como fica a tela").
+
+## Exercícios, formulários e materiais vindos da IA (pedido de 16/12)
+Leonardo: "o curso permite anexar doc de exercícios gerados pela IA? É possível adicionar formulários? A ferramenta pode dar prompts para a IA construir cursos com materiais, PDFs, exercícios, formulários de conclusão e de revisão?"
+
+**Hoje:** o curso importado já traz, por tópico, **Explicação** e **Exercício** em texto (dentro da página do notebook); materiais só como **link** (Fontes); **não** há formulário nem anexo de arquivo.
+
+**Proposta (entra no M72c, sem custo de IA dentro do app):** o prompt do Importar passa a pedir, no mesmo arquivo `curso.md`:
+- `#### Perguntas` por tópico: 2 ou 3 perguntas com resposta curta → alimentam o **Revisar** (lembrar sem olhar).
+- `#### Questionário` por tópico (opcional): múltipla escolha (`- [x] certa`, `- [ ] errada`) e resposta curta → o app mostra como **formulário** ao tocar em "Concluí" (formulário de conclusão), com acertos na hora e explicação da resposta.
+- `# Prova da trilha` (opcional): questionário maior no fim de cada trilha.
+- `# Projeto`: enunciado e lista de entregas marcáveis.
+- `# Materiais`: links (sites, vídeos, PDFs públicos), como as fontes de hoje.
+
+**PDFs e documentos de exercícios:** gerar o PDF fica com a IA (fora do app); o app guarda o **link**. Anexar o arquivo dentro do app depende do leitor/anexos do **M71c** (e do M14). Até lá, a recomendação é a IA pôr os exercícios **no próprio curso.md** (vira página e formulário, funciona sem internet e entra no backup), em vez de um documento à parte.
+
+**Formulário livre** (a pessoa montar um formulário próprio, sem curso) fica como ideia para depois.
 
 ## Fora do escopo
 Gerar perguntas com IA dentro do app (o app não chama IA; as perguntas vêm do curso importado ou da pessoa), notas ou provas, ranking, mudar os dados de ciclos que Carreira e Agenda já usam.
