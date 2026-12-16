@@ -115,7 +115,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 | Saúde | **Sono** | à noite "Dormir"; de manhã "Acordei"; depois, horas da noite | **Vou dormir** · **Acordei** (hora de agora) | — |
 | Saúde | **Remédios** | próximo remédio e horário | **Tomei** | remédio (quando existir) |
 | Diário | **Como foi o dia** | 5 rostos | **tocar no rosto registra o humor**; "Escrever" é opcional | "Como foi seu dia?" |
-| Estudos | **Estudando agora** | curso e parte; revisões pendentes | **Continuar** · **Revisar (12)** | revisão de cartões |
+| Estudos | **Estudando agora** | ciclo e tópico de agora; G com as horas de foco da semana | **Continuar** · **✓ Concluí** (16/12: o Revisar volta quando existir revisão de cartões) | — (feito, v0.257.0) |
 | Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
 | Objetivos | **Objetivo** | barra e "faltam 3" | **+1** (metas com número) | — |
 | Jornada | **Missão do dia** | missão e progresso | **Abrir baú** quando houver | missão/baú |
