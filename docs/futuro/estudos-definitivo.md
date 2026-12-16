@@ -134,7 +134,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72d** ✅ v0.264.0 | Jornada: recompensas de aprender e missões | M |
 | **M72e** ✅ v0.265.0 | Tutorial novo (5 passos) e limpeza da casa | P |
 | **M71b** ✅ v0.266.0 | Materiais com Fontes: Fontes virou a aba Materiais da Biblioteca; atalho da casa virou Materiais | M |
-| M71c | Leitor de livros (como já planejado) | M |
+| M71c | Leitor de livros (como já planejado) **Feito (v0.267.0)** | M |
 | **M73** | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |
 
 ## M73 Organizar Meus notebooks (16/12, Leonardo, print da tela)
@@ -166,7 +166,7 @@ Leonardo: "o curso permite anexar doc de exercícios gerados pela IA? É possív
 
 **Prompt pronto (16/12, Leonardo perguntou):** sim, o app continua montando o prompt sozinho (tema, nível e tamanho, como hoje). No M72c ele ganha **marcas do que incluir**: Perguntas para revisar (sempre), Questionário por tópico, Prova da trilha, Projeto e Materiais, todas ligadas por padrão. O prompt sai já no formato que o app lê, e a skill `curso-central-pessoal` (usada pelo Claude) é atualizada junto, no mesmo formato.
 
-**PDFs e documentos de exercícios:** gerar o PDF fica com a IA (fora do app); o app guarda o **link**. Anexar o arquivo dentro do app depende do leitor/anexos do **M71c** (e do M14). Até lá, a recomendação é a IA pôr os exercícios **no próprio curso.md** (vira página e formulário, funciona sem internet e entra no backup), em vez de um documento à parte.
+**PDFs e documentos de exercícios:** gerar o PDF fica com a IA (fora do app); o app guarda o **link**. Anexar o arquivo dentro do app depende do leitor/anexos do **M71c** (e do M14). **M71c feito (v0.267.0):** um PDF pode ir para **Biblioteca › Livros** e ser lido no app (fica só no aparelho, fora do backup). Até lá, a recomendação é a IA pôr os exercícios **no próprio curso.md** (vira página e formulário, funciona sem internet e entra no backup), em vez de um documento à parte.
 
 **Formulário de fora** (16/12, Leonardo: "interpretar forms e torná-los preenchíveis"): o app não lê PDF nem Google Forms sozinho (não tem IA dentro). Caminho: na tela Importar, um segundo prompt, **"Converter um formulário"**: a pessoa cola na IA o formulário (texto, print ou PDF), a IA devolve no formato `#### Questionário` e o app importa como formulário preenchível, ligado a um curso ou solto. Entra no M72c.
 
@@ -174,3 +174,12 @@ Leonardo: "o curso permite anexar doc de exercícios gerados pela IA? É possív
 
 ## Fora do escopo
 Gerar perguntas com IA dentro do app (o app não chama IA; as perguntas vêm do curso importado ou da pessoa), notas ou provas, ranking, mudar os dados de ciclos que Carreira e Agenda já usam.
+
+## M71c: leitor de livros (feito, v0.267.0)
+
+- **Estante:** fichas Todos · Lendo · Quero ler · Lidos (com contagem) no bloco preso; prateleiras por categoria (`study.bookCats`, ordem própria, separadas das categorias de cursos), recolhíveis (`study.bookShut`); "Sem categoria" por último. Cartão = capa gerada (cor pelo título), título, onde parou e barra de progresso; ⋮ do cartão: Ler, Editar, Excluir.
+- **Anexar:** + › Novo livro (ou ⋮ da aba): arquivo, título (do EPUB ou do nome do arquivo), autor, categoria (ou nova), situação.
+- **Leitor (tela cheia):** PDF página a página (zoom 1×, 1,5×, 2×); EPUB capítulo a capítulo, com rolagem, tamanho da letra e sumário. Setas, deslizar e a barra de baixo trocam de página. Marcador no topo põe/tira a marca; ☰ lista marcas (e capítulos).
+- **Progresso:** Quero ler → Lendo ao avançar; chegar ao fim → Lido (com aviso). EPUB guarda também quanto do capítulo rolou.
+- **Arquivo:** só no aparelho (IndexedDB, `livro:<id>`), fora do backup e da sincronização com o Drive. Backup leva ficha, progresso e marcas. Sem o arquivo: "Anexar o arquivo" e continua de onde parou.
+- **Ligações:** casa de Estudos conta os livros; menu (gaveta) ganhou Livros; Como usar (passo Praticar). Jornada, avisos e widgets: nada por agora (ideia futura: ação "ler 10 páginas").

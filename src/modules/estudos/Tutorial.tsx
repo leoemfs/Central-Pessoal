@@ -47,6 +47,7 @@ export const STUDY_STEPS: GuideStep[] = [
     text: [
       'No fim da página do curso fica o **Projeto**: marque as entregas conforme faz. Cada trilha pode ter uma **Prova**.',
       'Projeto concluído pode ir para o currículo, em **Carreira**. Notebooks livres, Materiais (na Biblioteca) e Mapas mentais continuam à mão para o que for seu.',
+      'Em **Biblioteca › Livros**, anexe livros em **PDF ou EPUB** e leia no app: ele guarda a página onde você parou, as **marcas** e o progresso. Os livros ficam em prateleiras por categoria. O arquivo fica só no aparelho; o backup guarda onde você parou.',
     ],
     to: 'Abrir a Biblioteca',
     go: 'estudos/biblioteca',

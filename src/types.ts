@@ -911,6 +911,43 @@ export interface StudyData {
   focusPrefs: FocusPrefs;
   /** M72d: dias (AAAA-MM-DD) com pelo menos uma revisão feita no Revisar (para a Jornada). */
   reviewDays: string[];
+  /** M71c: livros da aba Livros. O arquivo (PDF ou EPUB) fica só no aparelho, à parte do backup. */
+  books: StudyBook[];
+  /** M71c: categorias dos livros (prateleiras), na ordem da estante. */
+  bookCats: string[];
+  /** M71c: prateleiras de livros recolhidas (nome da categoria; '' = Sem categoria). */
+  bookShut: string[];
+}
+
+export type BookStatus = 'quero' | 'lendo' | 'lido';
+
+/** Marca de página de um livro (M71c). `pos` = página (PDF) ou capítulo (EPUB), contando do 0. */
+export interface BookMark {
+  pos: number;
+  label: string;
+  at: string;
+}
+
+/** Livro da Biblioteca (M71c). O arquivo fica no aparelho com a chave `livro:<id>`. */
+export interface StudyBook {
+  id: string;
+  title: string;
+  author: string;
+  kind: 'pdf' | 'epub';
+  /** Categoria (prateleira); '' = Sem categoria. */
+  cat: string;
+  status: BookStatus;
+  /** Onde parou: página (PDF) ou capítulo (EPUB), contando do 0. */
+  pos: number;
+  /** No EPUB, quanto do capítulo já rolou (0 a 1). */
+  frac: number;
+  /** Páginas (PDF) ou capítulos (EPUB); 0 enquanto não abriu. */
+  total: number;
+  fileName: string;
+  size: number;
+  marks: BookMark[];
+  addedAt: string;
+  readAt: string | null;
 }
 
 export type FocusMode = 'pomo' | 'crono';

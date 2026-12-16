@@ -13,6 +13,7 @@ import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
 import { ProvaSheet } from './Quiz';
 import { useMateriais } from './Materiais';
+import { useLivros } from './Livros';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -90,6 +91,7 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
   const { study, lib, set } = useStudy();
   const [tab, setTab] = useState<LibTab>(start);
   const mat = useMateriais();
+  const livros = useLivros();
   const [filter, setFilter] = useState('todas');
   const [areas, setAreas] = useState(false);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
@@ -215,7 +217,9 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
           { id: 'area', label: 'Criar área ou tema', icon: 'plus', run: () => setAreas(true) },
           archived.length > 0 && { id: 'arquivados', label: `Arquivados (${archived.length})`, icon: 'archive', run: () => setShowArchived(true) },
         ]
-      : [{ id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') }],
+      : tab === 'livros'
+        ? livros.menu
+        : [{ id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') }],
   );
   return (
     <>
@@ -234,14 +238,14 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
                 ))}
               </div>
             )}
+            {tab === 'livros' && livros.chips}
             {tab === 'materiais' && mat.chips}
           </>
         }
       />
 
-      {tab === 'livros' && (
-        <Empty>Livros chegam em breve: anexar PDF e EPUB e ler no app, com marca de página e progresso.</Empty>
-      )}
+      {tab === 'livros' && livros.body}
+      {livros.sheets}
       {tab === 'materiais' && mat.body}
 
       {tab === 'cursos' && (

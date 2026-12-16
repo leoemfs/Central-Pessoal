@@ -26,7 +26,7 @@ import { cleanAddress } from '../../router';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
@@ -39,7 +39,7 @@ export function Estudos({ route }: ViewProps) {
   let fab = true;
   switch (kind) {
     case 'biblioteca':
-      page = <BibliotecaPage key={k} start={a === 'materiais' ? 'materiais' : 'cursos'} />;
+      page = <BibliotecaPage key={k} start={a === 'materiais' || a === 'livros' ? a : 'cursos'} />;
       break;
     case 'area':
       page = <AreaPage key={k} id={a} />;
@@ -151,7 +151,7 @@ function Home() {
             <strong>Biblioteca</strong>
             <span className="muted">Cursos, livros e materiais.</span>
             <span className="st-hero-meta tabular">
-              {courses ? `${courses} ${courses === 1 ? 'curso' : 'cursos'}` : 'Nenhum curso ainda'}
+              {courses || study.books.length ? [courses ? `${courses} ${courses === 1 ? 'curso' : 'cursos'}` : '', study.books.length ? `${study.books.length} ${study.books.length === 1 ? 'livro' : 'livros'}` : ''].filter(Boolean).join(' · ') : 'Nenhum curso ainda'}
             </span>
           </a>
           <a className="st-hero" href="#/estudos/notebooks">

@@ -9,6 +9,7 @@ import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } 
 import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './estudosCatalogo.ts';
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
 import { normalizeCollections } from './colecoes.ts';
+import { normalizeBooks } from './livros.ts';
 import { emptySchedule, normalizeSchedule } from './cronograma.ts';
 import { todayISO, uid } from './utils.ts';
 
@@ -29,7 +30,7 @@ export const STATUS_LABEL: Record<StudyStatus, string> = { afazer: 'A estudar', 
 export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'andando' : s === 'andando' ? 'feito' : 'afazer');
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [] };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -491,6 +492,9 @@ export function normalizeStudy(raw: unknown): StudyData {
     focus: normalizeFocus(r.focus),
     focusPrefs: normalizeFocusPrefs(r.focusPrefs),
     reviewDays: [...new Set(strs(r.reviewDays))].sort(),
+    books: normalizeBooks(r.books),
+    bookCats: [...new Set(strs(r.bookCats).map((c) => c.trim()).filter(Boolean))],
+    bookShut: [...new Set(strs(r.bookShut))],
   };
 }
 
