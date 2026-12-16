@@ -53,7 +53,7 @@ export function MoodWidget({ size }: { size: Z }) {
     </Sheet>
   );
 
-  const week = size === 'G' ? moodDays(data, today) : null;
+  const week = size !== 'P' ? moodDays(data, today) : null;
   const weekRow = week && (
     <div className="wd-moodweek" role="img" aria-label={week.days.map((x) => `${x.day.slice(8, 10)}/${x.day.slice(5, 7)}: ${x.v ? moodInfo(x.v).label : 'sem registro'}`).join(', ')}>
       {week.days.map((x) => (
@@ -64,7 +64,7 @@ export function MoodWidget({ size }: { size: Z }) {
       ))}
     </div>
   );
-  const avg = week?.avg != null ? `média ${week.avg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}` : undefined;
+  const avg = size === 'G' && week?.avg != null ? `média ${week.avg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}` : undefined;
 
   if (!m) {
     return (
@@ -72,23 +72,27 @@ export function MoodWidget({ size }: { size: Z }) {
         <WHead right={avg}>HUMOR</WHead>
         <div className="wd-title">{size === 'P' ? 'Como está?' : 'Como você está hoje?'}</div>
         {faces(size !== 'P')}
-        {weekRow}
+        {size === 'G' && weekRow}
       </W>
     );
   }
 
-  const btns = [{ label: 'Editar', onClick: () => setEdit(true) }];
+  // Editar pequeno no canto de cima; no lugar do botão grande fica a semana (16/12).
+  const editBtn = (
+    <button type="button" className="wd-headbtn" onClick={() => setEdit(true)}>
+      {size === 'P' ? '✎' : '✎ Editar'}
+    </button>
+  );
   const detail = m.tags.length ? m.tags.join(' · ') : m.noted ? 'anotado no Diário' : 'Sem detalhes';
 
   if (size === 'P') {
     return (
       <W to="humor" label="Humor do dia" size="P">
-        <WHead>HUMOR</WHead>
+        <WHead right={editBtn}>HUMOR</WHead>
         <div className="wd-moodnow">
           <span aria-hidden="true">{m.emoji}</span>
         </div>
         <WMeta>Hoje: {m.label}</WMeta>
-        <WBtns items={btns} />
         {sheet}
       </W>
     );
@@ -96,7 +100,7 @@ export function MoodWidget({ size }: { size: Z }) {
 
   return (
     <W to="humor" label="Humor do dia" size={size}>
-      <WHead right={avg}>HUMOR DO DIA</WHead>
+      <WHead right={editBtn}>HUMOR DO DIA</WHead>
       <div className="wd-ringrow">
         <span className="wd-moodnow" aria-hidden="true">
           {m.emoji}
@@ -104,10 +108,10 @@ export function MoodWidget({ size }: { size: Z }) {
         <span style={{ minWidth: 0 }}>
           <WBig>Hoje: {m.label}</WBig>
           <WMeta>{detail}</WMeta>
+          {size === 'G' && avg && <WMeta>{avg} na semana</WMeta>}
         </span>
       </div>
       {weekRow}
-      <WBtns items={btns} />
       {sheet}
     </W>
   );
