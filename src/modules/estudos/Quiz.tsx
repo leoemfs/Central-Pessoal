@@ -1,17 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { StudyQuizItem } from '../../types';
 import { Icon, Sheet } from '../../ui';
 
 /**
  * M72c: questionário vindo do curso (prévia https://claude.ai/artifact/4QqX3ZyWCWLXz5wQYLKiwN, tela Concluí).
  * Uma pergunta por vez. Múltipla escolha: tocar numa opção mostra na hora a certa (verde) e a errada (vermelho),
- * com a explicação. Resposta curta: escreve e toca em "Ver resposta". Sem nota: nada é guardado.
+ * com a explicação. Resposta curta: escreve e toca em "Ver resposta". Sem nota: as respostas não são guardadas.
+ * M72d: respondido até o fim, chama `onFinish` (uma vez), que marca o dia para a Jornada.
  */
-export function QuizBlock({ items, label }: { items: StudyQuizItem[]; label: string }) {
+export function QuizBlock({ items, label, onFinish }: { items: StudyQuizItem[]; label: string; onFinish?: () => void }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [shown, setShown] = useState<Record<string, boolean>>({});
+  const finished = items.length > 0 && items.every((x) => (x.options.length ? picked[x.id] !== undefined : !!shown[x.id]));
+  const told = useRef(false);
+  useEffect(() => {
+    if (finished && !told.current) {
+      told.current = true;
+      onFinish?.();
+    }
+  }, [finished, onFinish]);
   const it = items[i];
   if (!it) return null;
   const choice = picked[it.id];
@@ -86,7 +95,7 @@ export function QuizBlock({ items, label }: { items: StudyQuizItem[]; label: str
 }
 
 /** M72c: prova da trilha (o questionário maior do fim da trilha), aberta pela página do curso. */
-export function ProvaSheet({ track, items, onClose }: { track: string; items: StudyQuizItem[]; onClose: () => void }) {
+export function ProvaSheet({ track, items, onClose, onFinish }: { track: string; items: StudyQuizItem[]; onClose: () => void; onFinish?: () => void }) {
   return (
     <Sheet
       title={`Prova: ${track}`}
@@ -97,7 +106,7 @@ export function ProvaSheet({ track, items, onClose }: { track: string; items: St
         </button>
       }
     >
-      <QuizBlock items={items} label="Prova da trilha" />
+      <QuizBlock items={items} label="Prova da trilha" onFinish={onFinish} />
     </Sheet>
   );
 }

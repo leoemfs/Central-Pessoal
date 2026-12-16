@@ -14,9 +14,11 @@ type Row = { id?: string; q: string; a: string };
  * M72c: com questionário do curso, ele aparece como 2 (as perguntas viram 3). As perguntas que vieram do curso
  * já chegam preenchidas e entram no Revisar ao concluir.
  */
-export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyPage; editing?: boolean; onClose: () => void; onSave: (explain: string | null, rows: Row[]) => void }) {
+export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyPage; editing?: boolean; onClose: () => void; onSave: (explain: string | null, rows: Row[], quizDone: boolean) => void }) {
   const auto = explainPrompt(page.name);
   const [explain, setExplain] = useState(page.explain);
+  // M72d: questionário respondido até o fim nesta folha (vale na Jornada ao concluir ou salvar).
+  const [quizDone, setQuizDone] = useState(false);
   const [rows, setRows] = useState<Row[]>(() => {
     const mine = page.questions.filter((x) => x.q !== auto).map((x) => ({ id: x.id, q: x.q, a: x.a }));
     return mine.length ? mine : [{ q: '', a: '' }];
@@ -30,11 +32,11 @@ export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyP
       footer={
         <div className="btn-row">
           {!editing && (
-            <button type="button" className="btn soft" onClick={() => (onSave(null, []), onClose())}>
+            <button type="button" className="btn soft" onClick={() => (onSave(null, [], quizDone), onClose())}>
               Pular
             </button>
           )}
-          <button type="button" className="btn primary" onClick={() => (onSave(explain, rows), onClose())}>
+          <button type="button" className="btn primary" onClick={() => (onSave(explain, rows, quizDone), onClose())}>
             {editing ? 'Salvar' : 'Concluir tópico'}
           </button>
         </div>
@@ -44,7 +46,7 @@ export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyP
         <Field label="1. Explique com suas palavras" hint="Em 2 ou 3 frases, como se fosse para um amigo. Vira a sua resposta nas revisões.">
           <textarea className="input" rows={3} value={explain} onChange={(e) => setExplain(e.target.value)} placeholder="Ex.: Procura um valor na 1ª coluna e devolve o que está na mesma linha…" />
         </Field>
-        {page.quiz.length > 0 && <QuizBlock items={page.quiz} label="2. Questionário do curso" />}
+        {page.quiz.length > 0 && <QuizBlock items={page.quiz} label="2. Questionário do curso" onFinish={() => setQuizDone(true)} />}
         <div className="field">
           <span className="field-label">{page.quiz.length > 0 ? 3 : 2}. Perguntas para revisar (até {MAX_QUESTIONS})</span>
           {rows.map((r, i) => (

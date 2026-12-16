@@ -523,7 +523,7 @@ export function CursoPage({ id }: { id: string }) {
     const first = v.tracks.find((t) => t.topics.some((x) => x.id === v.next?.id)) ?? v.tracks[0];
     return first ? [first.id] : [];
   });
-  const [prova, setProva] = useState<{ track: string; items: StudyQuizItem[] } | null>(null);
+  const [prova, setProva] = useState<{ track: string; items: StudyQuizItem[]; pageId: string } | null>(null);
   usePageMenu(
     course
       ? [
@@ -543,10 +543,17 @@ export function CursoPage({ id }: { id: string }) {
   const revs = reviewDay(study, todayISO()).queue.filter((x) => x.page.topicId && mine.has(x.page.topicId)).length;
   // M72c: prova da trilha (questionário na página da trilha) e projeto do curso.
   const nb = study.notebooks.find((n) => n.id === v.notebookId);
-  const provaOf = (topics: CourseTopic[]) => {
+  const provaPage = (topics: CourseTopic[]) => {
     const child = nb?.pages.find((p) => topics.some((t) => t.pageId === p.id));
-    return nb?.pages.find((p) => p.id === child?.parentId)?.quiz ?? [];
+    return nb?.pages.find((p) => p.id === child?.parentId);
   };
+  const provaOf = (topics: CourseTopic[]) => provaPage(topics)?.quiz ?? [];
+  // M72d: prova respondida até o fim conta na Jornada (uma vez por trilha).
+  const provaDone = (pageId: string) =>
+    set((s) => ({
+      ...s,
+      notebooks: s.notebooks.map((n) => (n.id !== nb?.id ? n : { ...n, pages: n.pages.map((p) => (p.id === pageId && !p.quizDone ? { ...p, quizDone: todayISO() } : p)) })),
+    }));
   const project = study.packs.find((p) => p.id === id)?.project ?? null;
   const projectDone = project ? project.items.filter((x) => x.done).length : 0;
 
@@ -658,7 +665,7 @@ export function CursoPage({ id }: { id: string }) {
               </ul>
             )}
             {isOpen && provaOf(tr.topics).length > 0 && (
-              <button type="button" className="btn soft small st-course-prova" onClick={() => setProva({ track: tr.name, items: provaOf(tr.topics) })}>
+              <button type="button" className="btn soft small st-course-prova" onClick={() => setProva({ track: tr.name, items: provaOf(tr.topics), pageId: provaPage(tr.topics)!.id })}>
                 <Icon name="check" size={16} /> Prova da trilha ({plural(provaOf(tr.topics).length, 'pergunta', 'perguntas')})
               </button>
             )}
@@ -695,7 +702,7 @@ export function CursoPage({ id }: { id: string }) {
           )}
         </section>
       )}
-      {prova && <ProvaSheet track={prova.track} items={prova.items} onClose={() => setProva(null)} />}
+      {prova && <ProvaSheet track={prova.track} items={prova.items} onClose={() => setProva(null)} onFinish={() => provaDone(prova.pageId)} />}
     </>
   );
 }

@@ -112,7 +112,7 @@ test('M72b: "n revisões para hoje" de Estudos, um aviso por dia, só se houver'
   const d = base();
   assert.equal(allNotices(d, today, now).filter((n) => n.kind === 'estudo').length, 0);
   const q = (id: string, due: string) => ({ id, q: 'Pergunta', a: 'Resposta', step: 0, due, seen: null });
-  const page = { id: 'p', parentId: null, name: 'PROCV', topicId: null, doc: { type: 'doc' }, sourceIds: [], explain: '', questions: [q('a', '2026-12-01'), q('b', today), q('c', '2026-12-20')], quiz: [], updatedAt: '' };
+  const page = { id: 'p', parentId: null, name: 'PROCV', topicId: null, doc: { type: 'doc' }, sourceIds: [], explain: '', questions: [q('a', '2026-12-01'), q('b', today), q('c', '2026-12-20')], quiz: [], quizDone: null, updatedAt: '' };
   const withQ = { ...d, study: { ...d.study, notebooks: [{ id: 'nb', name: 'Excel', desc: '', trackId: null, pages: [page], log: [], createdAt: '', updatedAt: '' }] } } as AppData;
   const n = allNotices(withQ, today, now).find((x) => x.kind === 'estudo');
   assert.equal(n?.title, '2 revisões para hoje');

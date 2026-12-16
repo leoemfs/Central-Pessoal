@@ -29,7 +29,7 @@ export function RevisarPage() {
     set((s) => answerIn(s, cur.notebookId, cur.page.id, snap.id, ans, today));
     setShown(null);
     notify(ans === 'nao' ? 'Volta amanhã' : `Volta ${whenLabel(daysFor(snap.step, ans))}`, undefined, {
-      action: { label: 'Desfazer', fn: () => set((s) => restoreQuestion(s, cur.notebookId, cur.page.id, snap)) },
+      action: { label: 'Desfazer', fn: () => set((s) => restoreQuestion(s, cur.notebookId, cur.page.id, snap, today)) },
     });
   }
 

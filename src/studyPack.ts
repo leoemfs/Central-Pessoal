@@ -258,7 +258,7 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       const trackPageId = `pk-${pre}-pg-${slug(tr.nome)}`;
       const pageIds = new Set(nb?.pages.map((x) => x.id) ?? []);
       const prova = toQuiz(tr.prova, trackPageId);
-      if (!pageIds.has(trackPageId)) newPages.push({ id: trackPageId, parentId: null, name: tr.nome.trim(), topicId: null, doc: mdToDoc(tr.pagina ?? tr.descricao ?? tr.nome), sourceIds: [], explain: '', questions: [], quiz: prova, updatedAt: now });
+      if (!pageIds.has(trackPageId)) newPages.push({ id: trackPageId, parentId: null, name: tr.nome.trim(), topicId: null, doc: mdToDoc(tr.pagina ?? tr.descricao ?? tr.nome), sourceIds: [], explain: '', questions: [], quiz: prova, quizDone: null, updatedAt: now });
       else fill.set(trackPageId, { quiz: prova, questions: [] });
       tr.topicos.forEach((x, k) => {
         const pid = `${trackPageId}-${slug(x.nome)}`;
@@ -275,6 +275,7 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
           explain: '',
           questions,
           quiz,
+          quizDone: null,
           updatedAt: now,
         });
       });

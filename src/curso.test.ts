@@ -153,7 +153,7 @@ test('gerenciar: listar e excluir só o curso ou tudo', () => {
   let s = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW).study;
   // Uma fonte do curso usada também num notebook da pessoa nunca é apagada.
   const shared = s.sources.find((f) => f.url.includes('support.microsoft'))!;
-  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], explain: '', questions: [], quiz: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
+  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], explain: '', questions: [], quiz: [], quizDone: null, updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
   const [c] = listCourses(s);
   assert.deepEqual({ id: c.id, name: c.name, tracks: c.tracks, topics: c.topics, pages: c.pages, maps: c.maps }, { id: 'excel-basico', name: 'Excel do básico', tracks: 2, topics: 3, pages: 5, maps: 2 });
 
@@ -205,7 +205,7 @@ test('excluir o que a pessoa criou: área com tema, trilha, ciclo e notebook lig
     tracks: [{ id: 'tr', themeId: 'th', name: 'Base', desc: '', topics: [{ id: 'tp', name: 'Tópico' }] }, { id: 'tr2', themeId: 'th2', name: 'Fica', desc: '', topics: [] }],
     cycles: [{ id: 'c1', trackId: 'tr' } as never, { id: 'c2', trackId: 'tr2' } as never],
     notebooks: [
-      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], explain: '', questions: [], quiz: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
+      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], explain: '', questions: [], quiz: [], quizDone: null, updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
     ],
     maps: [{ id: 'm', name: 'M', root: { id: 'r', text: 'R', children: [] }, notebookId: 'nb', pageId: null, createdAt: NOW, updatedAt: NOW } as never],
     sources: [{ id: 'f', title: 'F', url: '', kind: 'site', note: '', notebookIds: ['nb'] } as never],
