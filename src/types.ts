@@ -429,6 +429,8 @@ export interface Settings {
   notesView: 'grade' | 'lista';
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
+  /** Dia em que o cartão do Dia livre foi arrastado para fora do Início (volta no dia seguinte). */
+  freeCardHiddenOn: string;
   /** M17: categorias das notas (fichas em Notas). */
   noteCategories: string[];
   /** M17: etiquetas das ideias (fichas em Ideias). */

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
-import { endFreeDay, isFreeDay, startFreeDay } from './diaLivre.ts';
+import { endFreeDay, freeCardHidden, hideFreeCard, isFreeDay, startFreeDay } from './diaLivre.ts';
 import { habitStreak, isScheduled } from './habits.ts';
 import { allNotices } from './notices.ts';
 import { dayToques } from './toques.ts';
@@ -54,4 +54,15 @@ test('encerrar devolve tudo como estava', () => {
   assert.equal(d.freeDay, null);
   assert.deepEqual(d.habits, d0.habits);
   assert.deepEqual(d.rotinas.overrides, d0.rotinas.overrides);
+});
+
+test('cartão arrastado para o lado: some só hoje, volta amanhã, dia livre continua', () => {
+  const d0 = startFreeDay(T)(base());
+  assert.equal(freeCardHidden(d0, T), false);
+  const d = hideFreeCard(T)(d0);
+  assert.equal(freeCardHidden(d, T), true);
+  assert.equal(freeCardHidden(d, '2026-11-11'), false);
+  assert.ok(isFreeDay(d, T));
+  assert.equal(normalize(JSON.parse(JSON.stringify(d))).settings.freeCardHiddenOn, T);
+  assert.equal(base().settings.freeCardHiddenOn, '');
 });
