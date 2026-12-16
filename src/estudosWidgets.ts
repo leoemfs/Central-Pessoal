@@ -10,6 +10,7 @@ import { activeCycles, cycleCounts, library, setTopicStatus } from './estudos.ts
 import { focusMinutes } from './foco.ts';
 import { weekStart } from './review.ts';
 import { addDays } from './utils.ts';
+import { listCourses } from './curso.ts';
 
 export interface StudyNowItem {
   cycle: StudyCycle;
@@ -58,4 +59,24 @@ export function hoursLabel(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+}
+
+export interface StudyTodayNext extends StudyNowItem {
+  /** Curso do ciclo (importado), para abrir o texto do tópico no notebook do curso. */
+  courseId: string | null;
+  notebookId: string | null;
+  pageId: string | null;
+}
+
+/**
+ * M72e, cartão **Hoje** da casa de Estudos: o próximo tópico (do ciclo em andamento mais recente)
+ * e, quando o ciclo é de um curso, a página do texto do tópico no notebook do curso.
+ */
+export function studyTodayNext(study: StudyData): StudyTodayNext | null {
+  const now = studyNowList(study, 1)[0];
+  if (!now) return null;
+  const course = listCourses(study).find((c) => now.cycle.trackId.startsWith(`pk-${c.id}-tr-`));
+  const nb = course ? study.notebooks.find((n) => n.id === `pk-${course.id}-nb`) : undefined;
+  const page = nb && now.topicId ? nb.pages.find((p) => p.topicId === now.topicId) : undefined;
+  return { ...now, courseId: course?.id ?? null, notebookId: nb?.id ?? null, pageId: page?.id ?? null };
 }

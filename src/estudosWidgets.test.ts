@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyStudy } from './estudos.ts';
-import { finishTopic, focusWeek, hoursLabel, restoreCycle, studyNowList } from './estudosWidgets.ts';
+import { finishTopic, focusWeek, hoursLabel, restoreCycle, studyNowList, studyTodayNext } from './estudosWidgets.ts';
 import type { FocusSession, StudyCycle, StudyData } from './types.ts';
 
 const cycle = (id: string, startedAt: string, topics: StudyCycle['topics'], extra: Partial<StudyCycle> = {}): StudyCycle => ({
@@ -45,4 +45,20 @@ test('hoursLabel', () => {
   assert.equal(hoursLabel(45), '45 min');
   assert.equal(hoursLabel(120), '2 h');
   assert.equal(hoursLabel(135), '2 h 15');
+});
+
+test('Cartão Hoje (M72e): próximo tópico e, se o ciclo é de um curso, a página do texto', () => {
+  assert.equal(studyTodayNext(study([])), null);
+  const free = study([cycle('a', '2026-12-01', [{ id: 't1', status: 'afazer', doneAt: null }])]);
+  assert.deepEqual([studyTodayNext(free)!.courseId, studyTodayNext(free)!.pageId], [null, null]);
+  const page = { id: 'pg1', parentId: null, name: 'T1', topicId: 't1' } as StudyData['notebooks'][number]['pages'][number];
+  const s: StudyData = {
+    ...study([cycle('a', '2026-12-01', [{ id: 't1', status: 'andando', doneAt: null }], { trackId: 'pk-py-tr-1' })]),
+    notebooks: [{ id: 'pk-py-nb', name: 'Python', desc: '', trackId: null, pages: [page], log: [], createdAt: '', updatedAt: '' }],
+  };
+  const n = studyTodayNext(s)!;
+  assert.equal(n.topicId, 't1');
+  assert.equal(n.courseId, 'py');
+  assert.equal(n.notebookId, 'pk-py-nb');
+  assert.equal(n.pageId, 'pg1');
 });

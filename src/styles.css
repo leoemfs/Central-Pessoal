@@ -5152,6 +5152,17 @@ a.row {
   }
 }
 
+/* M72e: cartão Hoje da casa de Estudos */
+.st-today {
+  display: grid;
+  gap: 8px;
+}
+.st-today .btn {
+  margin-top: 4px;
+}
+.st-today-rev {
+  margin-top: 10px;
+}
 .st-empty {
   display: flex;
   flex-direction: column;
