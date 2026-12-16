@@ -52,7 +52,7 @@
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
 - 16/12: **Widgets desempilhados somem** (Leonardo): ao tirar um widget da pilha, ele deve voltar ao Início, solto, e não sumir. Feito na **v0.252.1**.
-- 16/12: **Widgets de Listas e "Lista" no Anotar** (Leonardo: "só temos de notas"): widgets de lista no catálogo (hoje só existe "Listas fixadas") e, no widget Anotar, três opções: **Nota · Lista · Ideia**. Prévia simples feita (16/12), aguardando aprovação.
+- 16/12: **Widgets de Listas e "Lista" no Anotar** (Leonardo: "só temos de notas"): widgets de lista no catálogo (hoje só existe "Listas fixadas") e, no widget Anotar, três opções: **Nota · Lista · Ideia**. Prévia simples **aprovada** (16/12); construir em sessão nova (G).
 - 15/12: **Compromissos avisando um dia antes e no dia**, criado sozinho no Google Agenda (Leonardo). Aprovado e feito como **N9.7** (v0.247.0).
 - 15/12: **Busca de lugares dentro do app** (sugestões de endereço ao digitar; OpenStreetMap grátis ou Google pago). Fica para depois; o N17.7 leva só o "Ver no mapa".
 - 15/12: **Compromisso com pessoas** (Leonardo: "meu primo vai apresentar o TCC essa semana"). Anotado como **N17.7**.
