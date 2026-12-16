@@ -122,6 +122,8 @@ Leonardo: "o curso permite anexar doc de exercícios gerados pela IA? É possív
 
 **PDFs e documentos de exercícios:** gerar o PDF fica com a IA (fora do app); o app guarda o **link**. Anexar o arquivo dentro do app depende do leitor/anexos do **M71c** (e do M14). Até lá, a recomendação é a IA pôr os exercícios **no próprio curso.md** (vira página e formulário, funciona sem internet e entra no backup), em vez de um documento à parte.
 
+**Formulário de fora** (16/12, Leonardo: "interpretar forms e torná-los preenchíveis"): o app não lê PDF nem Google Forms sozinho (não tem IA dentro). Caminho: na tela Importar, um segundo prompt, **"Converter um formulário"**: a pessoa cola na IA o formulário (texto, print ou PDF), a IA devolve no formato `#### Questionário` e o app importa como formulário preenchível, ligado a um curso ou solto. Entra no M72c.
+
 **Formulário livre** (a pessoa montar um formulário próprio, sem curso) fica como ideia para depois.
 
 ## Fora do escopo
