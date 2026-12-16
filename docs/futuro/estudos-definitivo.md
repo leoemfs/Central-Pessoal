@@ -101,6 +101,16 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72d** | Jornada: recompensas de aprender e missões | M |
 | **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
 | M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
+| **M73** | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |
+
+## M73 Organizar Meus notebooks (16/12, Leonardo, print da tela)
+Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar capa do notebook".
+- **Categorias:** prateleiras recolhíveis, como na Biblioteca (M71a), com fichas de filtro (com contagem) no topo e **Categorias** por último no +. Reusar o mesmo componente de prateleira e as mesmas categorias? (decidir na prévia; recomendado: categorias próprias de notebooks).
+- **Grade ou lista:** troca pelo ⋮ (como em Notas); grade em 2 colunas com a capa.
+- **Capa:** cor + ícone escolhidos em "Editar notebook"; aparece no cartão e no topo do notebook. **Em aberto:** foto/imagem de capa (pesa no backup).
+- **Ordem:** depois do M72a (o notebook do curso passa a abrir pela página do curso).
+- **Dados:** campos novos (`category`, `cover`) com padrão em `normalize()`; preferência grade/lista guardada.
+- **Prévia:** simples ou navegável, perguntar antes.
 
 ## Decidido (16/12, "pode seguir recomendações")
 1. **Roadmaps sai e Revisar entra na barra.**
