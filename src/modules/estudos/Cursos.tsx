@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { go } from '../../router';
-import { coursePrompt, fixRequest, LEVELS, listCourses, readCourse, SIZES, type CourseLevel, type CourseSize } from '../../curso';
-import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
+import { ALL_INCLUDES, coursePrompt, fixRequest, formPrompt, INCLUDES, LEVELS, listCourses, readCourse, SIZES, type CourseInclude, type CourseLevel, type CourseSize } from '../../curso';
+import { applyPack, slug, type PackResult, type StudyPack } from '../../studyPack';
 import { CATALOG, type CatTrack } from '../../estudosCatalogo';
 import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { nowISO, Path, useStudy } from './shared';
@@ -50,15 +50,17 @@ export function ImportCoursePage() {
   const [tema, setTema] = useState('');
   const [nivel, setNivel] = useState<CourseLevel>('iniciante');
   const [tamanho, setTamanho] = useState<CourseSize>('medio');
+  const [inc, setInc] = useState<CourseInclude[]>(ALL_INCLUDES);
   const [showPrompt, setShowPrompt] = useState(false);
   const [ideas, setIdeas] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [pasted, setPasted] = useState('');
   const [paste, setPaste] = useState(false);
   const [fileName, setFileName] = useState('');
   const [pack, setPack] = useState<StudyPack | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState<PackResult | null>(null);
-  const prompt = coursePrompt(tema, nivel, tamanho);
+  const prompt = coursePrompt(tema, nivel, tamanho, inc);
   const promptBox = useRef<HTMLTextAreaElement>(null);
 
   const read = (text: string, name = '') => {
@@ -80,12 +82,15 @@ export function ImportCoursePage() {
         topicos: pack.temas.flatMap((t) => t.trilhas.flatMap((x) => x.topicos)).length,
         fontes: pack.fontes?.length ?? 0,
         mapas: pack.mapas?.length ?? 0,
+        perguntas: pack.temas.flatMap((t) => t.trilhas.flatMap((x) => x.topicos.flatMap((y) => y.perguntas ?? []))).length,
+        questionarios: pack.temas.flatMap((t) => t.trilhas.flatMap((x) => x.topicos.filter((y) => y.questionario?.length))).length,
+        provas: pack.temas.flatMap((t) => t.trilhas.filter((x) => x.prova?.length)).length,
       }
     : null;
 
   if (done) {
     const a = done.added;
-    const nothing = a.trilhas + a.topicos + a.paginas + a.fontes + a.mapas + a.ciclos === 0;
+    const nothing = a.trilhas + a.topicos + a.paginas + a.fontes + a.mapas + a.ciclos + a.perguntas + a.questionarios + a.projeto === 0;
     return (
       <>
         <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: 'Importar curso' }]} />
@@ -103,6 +108,9 @@ export function ImportCoursePage() {
               {a.fontes > 0 && <li className="row">{plural(a.fontes, 'fonte', 'fontes')}</li>}
               {a.mapas > 0 && <li className="row">{plural(a.mapas, 'mapa mental', 'mapas mentais')}</li>}
               {a.ciclos > 0 && <li className="row">{plural(a.ciclos, 'ciclo pronto', 'ciclos prontos')} para começar</li>}
+              {a.perguntas > 0 && <li className="row">{plural(a.perguntas, 'pergunta', 'perguntas')} para revisar (entram no Revisar ao concluir cada tópico)</li>}
+              {a.questionarios > 0 && <li className="row">{plural(a.questionarios, 'questionário', 'questionários')} (na folha Concluí e nas provas das trilhas)</li>}
+              {a.projeto > 0 && <li className="row">Projeto do curso, no fim da página do curso</li>}
             </ul>
           )}
         </section>
@@ -110,8 +118,8 @@ export function ImportCoursePage() {
           <a className="btn soft" href="#/estudos/biblioteca">
             Ver na Biblioteca
           </a>
-          <button type="button" className="btn primary" onClick={() => done.notebookId && go(`estudos/notebook/${done.notebookId}`)}>
-            Abrir o notebook
+          <button type="button" className="btn primary" onClick={() => pack && go(`estudos/curso/${slug(pack.id)}`)} disabled={!pack}>
+            Abrir o curso
           </button>
         </div>
         <p className="muted small">Curso grande em partes? Peça a próxima parte para a IA (com o mesmo id) e importe aqui de novo: só entra o que for novo.</p>
@@ -158,6 +166,20 @@ export function ImportCoursePage() {
             </div>
             <span className="field-hint">{SIZES.find((s) => s.value === tamanho)!.rule}.</span>
           </div>
+          <div className="field">
+            <span className="field-label">O que incluir</span>
+            <div className="chips wrap" role="group" aria-label="O que incluir">
+              {INCLUDES.map((x) => {
+                const on = inc.includes(x.value);
+                return (
+                  <button key={x.value} type="button" role="checkbox" aria-checked={on} className={`chip-btn${on ? ' on' : ''}`} onClick={() => setInc((v) => (on ? v.filter((y) => y !== x.value) : ALL_INCLUDES.filter((y) => y === x.value || v.includes(y))))}>
+                    {x.label}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="field-hint">{inc.length ? 'Tudo vem no mesmo arquivo. Perguntas vão para o Revisar; o questionário aparece ao concluir o tópico; o projeto, no fim do curso.' : 'Só as trilhas e os textos dos tópicos.'}</span>
+          </div>
           <div className="btn-row">
             <button
               type="button"
@@ -181,6 +203,9 @@ export function ImportCoursePage() {
           <p className="muted small" style={{ margin: 0 }}>
             A IA vai criar um arquivo <b>curso.md</b> para baixar. Se ela não conseguir criar arquivo, mostra o curso num bloco de texto: aí use "Colar o texto".
           </p>
+          <button type="button" className="link" onClick={() => setFormOpen(true)}>
+            Tem um formulário pronto (texto, print ou PDF)? Converter um formulário
+          </button>
         </div>
       </section>
 
@@ -248,7 +273,14 @@ export function ImportCoursePage() {
                   <b>{pack.nome}</b>
                   <br />
                   <span className="muted small">
-                    Área: {pack.area.nome} · {plural(count.temas, 'tema', 'temas')}, {plural(count.trilhas, 'trilha', 'trilhas')}, {plural(count.topicos, 'tópico', 'tópicos')}, {plural(count.fontes, 'fonte', 'fontes')} e {plural(count.mapas, 'mapa', 'mapas')}.
+                    Área: {pack.area.nome} · {plural(count.temas, 'tema', 'temas')}, {plural(count.trilhas, 'trilha', 'trilhas')}, {plural(count.topicos, 'tópico', 'tópicos')}, {plural(count.fontes, 'material', 'materiais')} e {plural(count.mapas, 'mapa', 'mapas')}.
+                    {count.perguntas + count.questionarios + count.provas > 0 && (
+                      <>
+                        {' '}
+                        {[count.perguntas && plural(count.perguntas, 'pergunta para revisar', 'perguntas para revisar'), count.questionarios && plural(count.questionarios, 'questionário', 'questionários'), count.provas && plural(count.provas, 'prova', 'provas')].filter(Boolean).join(', ')}.
+                      </>
+                    )}
+                    {pack.projeto && ` Projeto: ${pack.projeto.nome}.`}
                   </span>
                 </p>
                 <ul className="st-course-tree">
@@ -283,6 +315,7 @@ export function ImportCoursePage() {
           )}
         </section>
       )}
+      {formOpen && <FormSheet onClose={() => setFormOpen(false)} />}
       {ideas && (
         <IdeasSheet
           onClose={() => setIdeas(false)}
@@ -293,6 +326,50 @@ export function ImportCoursePage() {
         />
       )}
     </>
+  );
+}
+
+/** M72c: "Converter um formulário": prompt para a IA transformar um formulário num questionário importável. */
+function FormSheet({ onClose }: { onClose: () => void }) {
+  const [nome, setNome] = useState('');
+  const box = useRef<HTMLTextAreaElement>(null);
+  const [show, setShow] = useState(false);
+  const text = formPrompt(nome);
+  return (
+    <Sheet
+      title="Converter um formulário"
+      onClose={onClose}
+      footer={
+        <button
+          type="button"
+          className="btn primary block"
+          onClick={async () => {
+            if (await copy(text, box.current)) {
+              notify('Prompt copiado', 'Cole na IA junto com o formulário e importe aqui o arquivo que ela criar.');
+              onClose();
+            } else {
+              setShow(true);
+              notify('Selecione e copie o texto do prompt');
+            }
+          }}
+        >
+          <Icon name="note" size={16} /> Copiar prompt
+        </button>
+      }
+    >
+      <div className="form">
+        <p className="muted small" style={{ margin: 0 }}>
+          Cole o prompt numa IA junto com o formulário (texto, print ou PDF). Ela devolve um arquivo que você importa aqui, no passo 2: o formulário vira um questionário que você preenche ao concluir o tópico.
+        </p>
+        <Field label="Nome do formulário">
+          <input className="input" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Avaliação de Excel" />
+        </Field>
+        <button type="button" className="link" onClick={() => setShow((v) => !v)}>
+          {show ? 'Esconder o prompt' : 'Ver o prompt'}
+        </button>
+        {show && <textarea ref={box} className="input st-prompt" readOnly value={text} rows={10} onFocus={(e) => e.target.select()} aria-label="Prompt do formulário" />}
+      </div>
+    </Sheet>
   );
 }
 

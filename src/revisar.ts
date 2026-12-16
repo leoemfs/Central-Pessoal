@@ -5,6 +5,7 @@
  * - A fila de hoje tem no máximo 20 (`MAX_PER_DAY`), contando as já feitas hoje: atrasadas não acumulam.
  * - Sem nota nem pontuação: a resposta só decide quando a pergunta volta.
  * - A folha "Concluí" grava a explicação e as perguntas na página do tópico (`concludePage`).
+ * - M72c: perguntas vindas do curso chegam "guardadas" (`due` vazio) e entram no Revisar quando o tópico é concluído.
  */
 import type { StudyData, StudyPage, StudyQuestion } from './types.ts';
 import { addDays, uid } from './utils.ts';
@@ -39,6 +40,20 @@ export function newQuestion(q: string, a: string, today: string): StudyQuestion 
   return { id: uid(), q: q.trim(), a: a.trim(), step: 0, due: addDays(today, INTERVALS[0]), seen: null };
 }
 
+/** M72c: pergunta do curso, guardada até o tópico ser concluído. */
+export function parkedQuestion(q: string, a: string): StudyQuestion {
+  return { id: uid(), q: q.trim(), a: a.trim(), step: 0, due: '', seen: null };
+}
+
+/** Pergunta já no Revisar (não guardada). */
+export const isActive = (x: StudyQuestion) => x.due !== '';
+
+/** M72c: ao concluir o tópico, as perguntas guardadas do curso passam a voltar amanhã. */
+export function activateQuestions(page: StudyPage, today: string): StudyPage {
+  if (page.questions.every(isActive)) return page;
+  return { ...page, questions: page.questions.map((x) => (isActive(x) ? x : { ...x, due: addDays(today, INTERVALS[0]) })) };
+}
+
 /** A pergunta depois de respondida hoje. */
 export function answerQuestion(x: StudyQuestion, ans: ReviewAnswer, today: string): StudyQuestion {
   const step = nextStep(x.step, ans);
@@ -51,9 +66,9 @@ export interface ReviewItem {
   question: StudyQuestion;
 }
 
-/** Todas as perguntas, de todos os notebooks. */
+/** Todas as perguntas que já estão no Revisar, de todos os notebooks (as guardadas do curso ficam de fora). */
 export function allQuestions(study: StudyData): ReviewItem[] {
-  return study.notebooks.flatMap((n) => n.pages.flatMap((page) => page.questions.map((question) => ({ notebookId: n.id, page, question }))));
+  return study.notebooks.flatMap((n) => n.pages.flatMap((page) => page.questions.filter(isActive).map((question) => ({ notebookId: n.id, page, question }))));
 }
 
 export interface ReviewDay {
@@ -119,7 +134,8 @@ export function concludePage(page: StudyPage, explain: string, rows: { id?: stri
     .slice(0, MAX_QUESTIONS)
     .map((r) => {
       const prev = r.id ? old.get(r.id) : undefined;
-      return prev ? { ...prev, q: r.q.trim(), a: r.a.trim() } : newQuestion(r.q, r.a, today);
+      if (!prev) return newQuestion(r.q, r.a, today);
+      return { ...prev, q: r.q.trim(), a: r.a.trim(), ...(isActive(prev) ? {} : { due: addDays(today, INTERVALS[0]) }) };
     });
   if (!questions.length && text) {
     const auto = page.questions.find((x) => x.q === explainPrompt(page.name));
@@ -131,6 +147,10 @@ export function concludePage(page: StudyPage, explain: string, rows: { id?: stri
 /** Quantas perguntas de revisão tem cada tópico (para a marca na página do curso). */
 export function questionsByTopic(study: StudyData): Map<string, number> {
   const out = new Map<string, number>();
-  for (const n of study.notebooks) for (const p of n.pages) if (p.topicId && p.questions.length) out.set(p.topicId, (out.get(p.topicId) ?? 0) + p.questions.length);
+  for (const n of study.notebooks)
+    for (const p of n.pages) {
+      const c = p.questions.filter(isActive).length;
+      if (p.topicId && c) out.set(p.topicId, (out.get(p.topicId) ?? 0) + c);
+    }
   return out;
 }

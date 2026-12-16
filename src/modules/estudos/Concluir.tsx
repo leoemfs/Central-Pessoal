@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { explainPrompt, MAX_QUESTIONS } from '../../revisar';
 import type { StudyPage } from '../../types';
 import { Field, Icon, Sheet } from '../../ui';
+import { QuizBlock } from './Quiz';
 
 type Row = { id?: string; q: string; a: string };
 
@@ -10,7 +11,8 @@ type Row = { id?: string; q: string; a: string };
  * 1. Explique com suas palavras (vira a resposta nas revisões).
  * 2. De 1 a 3 perguntas do tópico, com resposta curta, que voltam no Revisar.
  * "Pular" conclui sem guardar nada; com `editing`, só guarda (o tópico já está concluído).
- * O questionário de múltipla escolha vindo do curso chega no M72c.
+ * M72c: com questionário do curso, ele aparece como 2 (as perguntas viram 3). As perguntas que vieram do curso
+ * já chegam preenchidas e entram no Revisar ao concluir.
  */
 export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyPage; editing?: boolean; onClose: () => void; onSave: (explain: string | null, rows: Row[]) => void }) {
   const auto = explainPrompt(page.name);
@@ -42,8 +44,9 @@ export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyP
         <Field label="1. Explique com suas palavras" hint="Em 2 ou 3 frases, como se fosse para um amigo. Vira a sua resposta nas revisões.">
           <textarea className="input" rows={3} value={explain} onChange={(e) => setExplain(e.target.value)} placeholder="Ex.: Procura um valor na 1ª coluna e devolve o que está na mesma linha…" />
         </Field>
+        {page.quiz.length > 0 && <QuizBlock items={page.quiz} label="2. Questionário do curso" />}
         <div className="field">
-          <span className="field-label">2. Perguntas para revisar (até {MAX_QUESTIONS})</span>
+          <span className="field-label">{page.quiz.length > 0 ? 3 : 2}. Perguntas para revisar (até {MAX_QUESTIONS})</span>
           {rows.map((r, i) => (
             <div key={r.id ?? `n${i}`} className="st-q-row">
               <input className="input" value={r.q} onChange={(e) => put(i, { q: e.target.value })} placeholder="Pergunta (ex.: Para que serve o 4º argumento?)" aria-label={`Pergunta ${i + 1}`} />

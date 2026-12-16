@@ -102,13 +102,13 @@ test('curso.md: estrutura, páginas, fontes, mapas e ciclo', () => {
 
 test('curso.md: importa com notebook, subpáginas formatadas e registro', () => {
   const r = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW);
-  assert.deepEqual(r.added, { trilhas: 2, topicos: 3, paginas: 5, fontes: 2, mapas: 2, ciclos: 1 });
+  assert.deepEqual(r.added, { trilhas: 2, topicos: 3, paginas: 5, fontes: 2, mapas: 2, ciclos: 1, perguntas: 0, questionarios: 0, projeto: 0 });
   const nb = r.study.notebooks.find((n) => n.id === r.notebookId)!;
   const tela = nb.pages.find((p) => p.name === 'A tela do Excel')!;
   assert.equal(tela.doc.content![0].type, 'heading');
   assert.equal(tela.doc.content!.find((n) => n.type === 'codeBlock')!.content![0].text, '## isto é código, não é trilha\n### Tópico: nem tópico');
   assert.match(docText(tela.doc), /Abrir o Excel/);
-  assert.deepEqual(r.study.packs, [{ id: 'excel-basico', name: 'Excel do básico', importedAt: NOW, parts: 1 }]);
+  assert.deepEqual(r.study.packs, [{ id: 'excel-basico', name: 'Excel do básico', importedAt: NOW, parts: 1, project: null }]);
   assert.equal(library(r.study).area('pk-excel-basico')?.name, 'Planilhas');
   // Parte 2 com o mesmo id: só acrescenta e conta a parte.
   const r2 = applyPack(r.study, readCourse(md.replace('## Trilha: Tabelas', '## Trilha: Tabelas\n### Tópico: Ordenar')) as StudyPack, NOW);
@@ -153,7 +153,7 @@ test('gerenciar: listar e excluir só o curso ou tudo', () => {
   let s = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW).study;
   // Uma fonte do curso usada também num notebook da pessoa nunca é apagada.
   const shared = s.sources.find((f) => f.url.includes('support.microsoft'))!;
-  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], explain: '', questions: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
+  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], explain: '', questions: [], quiz: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
   const [c] = listCourses(s);
   assert.deepEqual({ id: c.id, name: c.name, tracks: c.tracks, topics: c.topics, pages: c.pages, maps: c.maps }, { id: 'excel-basico', name: 'Excel do básico', tracks: 2, topics: 3, pages: 5, maps: 2 });
 
@@ -205,7 +205,7 @@ test('excluir o que a pessoa criou: área com tema, trilha, ciclo e notebook lig
     tracks: [{ id: 'tr', themeId: 'th', name: 'Base', desc: '', topics: [{ id: 'tp', name: 'Tópico' }] }, { id: 'tr2', themeId: 'th2', name: 'Fica', desc: '', topics: [] }],
     cycles: [{ id: 'c1', trackId: 'tr' } as never, { id: 'c2', trackId: 'tr2' } as never],
     notebooks: [
-      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], explain: '', questions: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
+      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], explain: '', questions: [], quiz: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
     ],
     maps: [{ id: 'm', name: 'M', root: { id: 'r', text: 'R', children: [] }, notebookId: 'nb', pageId: null, createdAt: NOW, updatedAt: NOW } as never],
     sources: [{ id: 'f', title: 'F', url: '', kind: 'site', note: '', notebookIds: ['nb'] } as never],
@@ -283,4 +283,145 @@ test('M72a: página do curso, Começar cria o ciclo e Estudar agora acha o próx
   assert.equal(courseView(s2, 'excel-basico').done, 1);
   const s3 = done(s2, c.id, 'andando');
   assert.equal(courseView(s3, 'excel-basico').next?.id, c.id);
+});
+
+// ---------- M72c: perguntas, questionário, prova, projeto e materiais ----------
+
+const md72c = `---
+formato: central-pessoal/curso
+versao: 1
+id: excel-procv
+nome: Excel PROCV
+area: Planilhas
+---
+
+# Tema: Fórmulas
+
+## Trilha: Busca
+Descrição: Procurar valores.
+
+### Tópico: PROCV
+Fontes: https://support.microsoft.com/procv
+
+#### Explicação
+Procura na 1ª coluna.
+
+#### Perguntas
+- Para que serve o 4º argumento? | Exato ou aproximado
+- Onde o PROCV procura? | Na 1ª coluna
+
+#### Questionário
+1. O que faz VERDADEIRO no 4º argumento?
+- [ ] Busca exata
+- [x] Aceita o mais próximo
+- [ ] Busca da direita para a esquerda
+> Com VERDADEIRO, a 1ª coluna precisa estar em ordem.
+2. Qual função substitui o PROCV?
+Resposta: PROCX
+3. Pergunta sem resposta?
+
+### Tópico: PROCX
+#### Explicação
+Mais nova.
+
+# Prova: Busca
+1. PROCV procura em qual coluna?
+- [x] Na primeira
+- [ ] Na última
+
+# Projeto: Planilha de estoque
+Monte uma planilha real.
+- [ ] Tabela de produtos
+- [ ] Busca com PROCV
+
+# Materiais
+- [Ajuda](https://support.microsoft.com/procv) | site | Oficial
+
+${COURSE_END}`;
+
+test('M72c: curso.md com perguntas, questionário, prova, projeto e materiais', () => {
+  const p = mdCourseToPack(md72c);
+  assert.ok(typeof p !== 'string', String(p));
+  const tr = p.temas[0].trilhas[0];
+  const t = tr.topicos[0];
+  assert.deepEqual(t.perguntas, [
+    { pergunta: 'Para que serve o 4º argumento?', resposta: 'Exato ou aproximado' },
+    { pergunta: 'Onde o PROCV procura?', resposta: 'Na 1ª coluna' },
+  ]);
+  assert.equal(t.questionario?.length, 2, 'pergunta sem opções e sem resposta fica de fora');
+  assert.deepEqual(t.questionario?.[0], { pergunta: 'O que faz VERDADEIRO no 4º argumento?', opcoes: ['Busca exata', 'Aceita o mais próximo', 'Busca da direita para a esquerda'], certa: 1, explicacao: 'Com VERDADEIRO, a 1ª coluna precisa estar em ordem.' });
+  assert.deepEqual(t.questionario?.[1], { pergunta: 'Qual função substitui o PROCV?', resposta: 'PROCX' });
+  // Perguntas e questionário não entram no texto da página.
+  assert.ok(!t.pagina?.includes('Questionário') && !t.pagina?.includes('4º argumento'));
+  assert.ok(t.pagina?.includes('Procura na 1ª coluna'));
+  assert.equal(tr.topicos[1].questionario, undefined);
+  assert.equal(tr.prova?.length, 1);
+  assert.deepEqual(p.projeto, { nome: 'Planilha de estoque', texto: 'Monte uma planilha real.', entregas: ['Tabela de produtos', 'Busca com PROCV'] });
+  assert.equal(p.fontes?.[0].url, 'https://support.microsoft.com/procv');
+});
+
+test('M72c: importar guarda as perguntas até concluir, o questionário na página e o projeto no curso', async () => {
+  const { reviewDay, activateQuestions, questionsByTopic } = await import('./revisar.ts');
+  const p = mdCourseToPack(md72c) as StudyPack;
+  const r = applyPack(emptyStudy(), p, NOW);
+  assert.equal(r.added.perguntas, 2);
+  assert.equal(r.added.questionarios, 2, 'questionário do tópico + prova da trilha');
+  assert.equal(r.added.projeto, 1);
+  const nb = r.study.notebooks[0];
+  const page = nb.pages.find((x) => x.name === 'PROCV')!;
+  assert.equal(page.questions.length, 2);
+  assert.ok(page.questions.every((q) => q.due === ''), 'guardadas: só entram no Revisar ao concluir');
+  assert.equal(reviewDay(r.study, '2026-11-20').total, 0);
+  assert.equal(questionsByTopic(r.study).size, 0);
+  assert.equal(page.quiz[0].right, 1);
+  assert.equal(nb.pages.find((x) => x.name === 'Busca')!.quiz.length, 1, 'prova na página da trilha');
+  // Concluir o tópico liga as perguntas (voltam amanhã).
+  const on = activateQuestions(page, '2026-11-18');
+  assert.ok(on.questions.every((q) => q.due === '2026-11-19'));
+  // Projeto: todas as entregas feitas = concluído (e volta a aberto ao desmarcar).
+  const { toggleProjectItem } = await import('./curso.ts');
+  const pj = r.study.packs[0].project!;
+  assert.equal(pj.items.length, 2);
+  let s = toggleProjectItem(r.study, 'excel-procv', pj.items[0].id, '2026-11-18');
+  assert.equal(s.packs[0].project!.doneAt, null);
+  s = toggleProjectItem(s, 'excel-procv', pj.items[1].id, '2026-11-18');
+  assert.equal(s.packs[0].project!.doneAt, '2026-11-18');
+  s = toggleProjectItem(s, 'excel-procv', pj.items[1].id, '2026-11-19');
+  assert.equal(s.packs[0].project!.doneAt, null);
+  // Importar de novo não repete nem mexe no andamento.
+  const again = applyPack(s, p, NOW);
+  assert.equal(again.added.perguntas + again.added.questionarios + again.added.projeto, 0);
+  assert.equal(again.study.packs[0].project!.items[0].done, true);
+  // Sobrevive ao normalize (backup).
+  const n = normalizeStudy(JSON.parse(JSON.stringify(again.study)));
+  assert.equal(n.packs[0].project!.items.length, 2);
+  assert.equal(n.notebooks[0].pages.find((x) => x.name === 'PROCV')!.questions[0].due, '');
+  assert.equal(n.notebooks[0].pages.find((x) => x.name === 'PROCV')!.quiz.length, 2);
+});
+
+test('M72c: curso antigo importado de novo ganha questionário e perguntas nas páginas sem', () => {
+  const p = mdCourseToPack(md72c) as StudyPack;
+  const bare: StudyPack = { ...p, projeto: undefined, temas: p.temas.map((t) => ({ ...t, trilhas: t.trilhas.map((tr) => ({ ...tr, prova: undefined, topicos: tr.topicos.map((x) => ({ ...x, perguntas: undefined, questionario: undefined })) })) })) };
+  const old = applyPack(emptyStudy(), bare, NOW).study;
+  const r = applyPack(old, p, NOW);
+  const page = r.study.notebooks[0].pages.find((x) => x.name === 'PROCV')!;
+  assert.equal(page.quiz.length, 2);
+  assert.equal(page.questions.length, 2);
+  assert.equal(r.study.packs[0].project?.name, 'Planilha de estoque');
+});
+
+test('M72c: o prompt segue as marcas e o de formulário traz o formato do questionário', async () => {
+  const { formPrompt } = await import('./curso.ts');
+  const all = coursePrompt('Excel', 'iniciante', 'curto');
+  for (const s of ['#### Perguntas', '#### Questionário', '# Prova:', '# Projeto:', '# Materiais', 'Fontes:']) assert.ok(all.includes(s), s);
+  const none = coursePrompt('Excel', 'iniciante', 'curto', []);
+  for (const s of ['#### Perguntas', '#### Questionário', '# Prova:', '# Projeto:', '# Materiais', 'Fontes: http']) assert.ok(!none.includes(s), s);
+  assert.ok(none.includes('Não coloque links'));
+  const f = formPrompt('Avaliação');
+  assert.ok(f.includes('#### Questionário') && f.includes(COURSE_END) && f.includes('nome: Avaliação'));
+  // O exemplo do próprio prompt de formulário é lido pelo app.
+  const sample = f.slice(f.indexOf('---'), f.indexOf(COURSE_END) + COURSE_END.length);
+  const pk = mdCourseToPack(sample);
+  assert.ok(typeof pk !== 'string', String(pk));
+  assert.equal(pk.temas[0].trilhas[0].topicos[0].questionario?.length, 2);
 });

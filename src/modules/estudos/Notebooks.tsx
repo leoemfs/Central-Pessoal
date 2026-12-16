@@ -9,7 +9,7 @@ import { countNodes } from '../../mapas';
 import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
 import { ConcluirSheet } from './Concluir';
-import { concludePage } from '../../revisar';
+import { activateQuestions, concludePage, isActive } from '../../revisar';
 import { MapThumb } from './Mapas';
 import { DualProgress, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
@@ -154,11 +154,13 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           onClose={() => setEdit(null)}
           onSave={(explain, rows) => {
             if (explain !== null) savePage(page.id, (x) => concludePage(x, explain, rows, todayISO(), nowISO()), `Explicação e perguntas de ${page.name}`);
+            // M72c: "Pular" também leva ao Revisar as perguntas que vieram do curso.
+            else if (page.questions.some((x) => !isActive(x))) savePage(page.id, (x) => activateQuestions(x, todayISO()), `Perguntas do curso de ${page.name}`);
             const st = page.topicId ? topicState(study.cycles, page.topicId) : null;
             if (!edit.editing && st && page.topicId) {
               const tid = page.topicId;
               set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
-              notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
+              notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) || page.questions.length ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
             }
           }}
         />
@@ -237,7 +239,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
                   </a>
                 )}
                 <button type="button" className="link" onClick={() => setEdit({ kind: 'concluir', editing: true })}>
-                  {page.questions.length ? `Explicação e perguntas (${page.questions.length} para revisar)` : 'Explicar e criar perguntas'}
+                  {page.questions.some(isActive) ? `Explicação e perguntas (${page.questions.filter(isActive).length} para revisar)` : 'Explicar e criar perguntas'}
                 </button>
                 <button type="button" className="link" onClick={() => setStatus('andando')}>
                   Desfazer

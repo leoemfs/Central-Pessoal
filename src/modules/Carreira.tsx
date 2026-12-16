@@ -8,7 +8,7 @@ import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '..
 import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { usePageMenu } from '../PageMenu';
-import { cyclesToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
+import { cyclesToResume, projectsToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
 import {
   applySalaryToFinance,
@@ -1067,15 +1067,36 @@ function ResumeTab({ onEdit }: { onEdit: (x: ResumeItem | ResumeKind) => void })
   const { data, update } = useStore();
   const items = data.career.resume;
   const fromStudy = cyclesToResume(data);
+  const projects = projectsToResume(data);
   return (
     <>
-      {fromStudy.length > 0 && (
+      {(fromStudy.length > 0 || projects.length > 0) && (
         <section className="card raised">
           <div className="card-head">
             <h2>Trazer de Estudos</h2>
           </div>
-          <p className="muted small">Ciclos concluídos que podem entrar no currículo como curso.</p>
+          <p className="muted small">Ciclos concluídos (entram como curso) e projetos de curso concluídos (entram como conquista).</p>
           <ul className="list">
+            {projects.map((p) => (
+              <li key={p.id} className="row">
+                <div className="row-body">
+                  <span className="row-title">Projeto: {p.name}</span>
+                  <span className="row-meta">
+                    {p.course} · concluído em {monthLabel(p.to)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn soft small"
+                  onClick={() => {
+                    update(upsertResume({ id: uid(), kind: 'conquista', title: p.name, org: `Projeto do curso ${p.course}`, from: p.to, to: p.to, note: '', cycleId: p.id, createdAt: new Date().toISOString() }));
+                    notify('Entrou no currículo', `${p.name}, em Conquistas.`);
+                  }}
+                >
+                  Adicionar
+                </button>
+              </li>
+            ))}
             {fromStudy.map((c) => (
               <li key={c.id} className="row">
                 <div className="row-body">
