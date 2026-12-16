@@ -18778,3 +18778,15 @@ body:not(.no-glass) .mj-wins {
 .loc-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people-btn { width: 100%; background: var(--raised); border-radius: 12px; margin: 4px 0 12px; gap: 12px; }
 .pick-people .person-av { width: 34px; height: 34px; font-size: 14px; }
+
+/* M69 parte 2: Aniversários chegando e Conquistas guardadas */
+.memo-dates .row { width: 100%; text-align: left; }
+.memo-when {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.memo-when.soon { color: var(--accent-text, var(--green-text)); }
+.tile-icon.memo-today { background: var(--accent, var(--green)); color: #06130a; }
+.tile-icon.memo-win { color: var(--accent-text, var(--green-text)); }

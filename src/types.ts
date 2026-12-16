@@ -1007,6 +1007,8 @@ export interface AppData {
   bigGoals: BigGoal[];
   /** N17: pessoas importantes (quem importa e o que ela é para você). */
   people: Person[];
+  /** M69 parte 2: datas especiais de Memórias ("Namoro", "Mudei de casa"), lembradas todo ano. */
+  specialDates: SpecialDate[];
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
@@ -1040,6 +1042,18 @@ export interface Person {
   every: number;
   /** Visita marcada (N17.3): vira compromisso na Agenda. */
   visit: { date: string; time: string } | null;
+  createdAt: string;
+}
+
+/** M69: data especial (Diário › Memórias), lembrada todo ano no cartão "Datas chegando". */
+export interface SpecialDate {
+  id: string;
+  /** "Namoro com Ana", "Mudei de casa". */
+  title: string;
+  /** Dia em que aconteceu (AAAA-MM-DD); o ano conta quantos anos fez. */
+  date: string;
+  /** Pessoa ligada (opcional). */
+  personId: string | null;
   createdAt: string;
 }
 
