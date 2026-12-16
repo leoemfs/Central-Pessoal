@@ -51,6 +51,8 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 16/12: **Widgets desempilhados somem** (Leonardo): ao tirar um widget da pilha, ele deve voltar ao Início, solto, e não sumir. Feito na **v0.252.1**.
+- 16/12: **Widgets de Listas e "Lista" no Anotar** (Leonardo: "só temos de notas"): widgets de lista no catálogo (hoje só existe "Listas fixadas") e, no widget Anotar, três opções: **Nota · Lista · Ideia**. Prévia simples **aprovada** (16/12); construir em sessão nova (G).
 - 15/12: **Compromissos avisando um dia antes e no dia**, criado sozinho no Google Agenda (Leonardo). Aprovado e feito como **N9.7** (v0.247.0).
 - 15/12: **Busca de lugares dentro do app** (sugestões de endereço ao digitar; OpenStreetMap grátis ou Google pago). Fica para depois; o N17.7 leva só o "Ver no mapa".
 - 15/12: **Compromisso com pessoas** (Leonardo: "meu primo vai apresentar o TCC essa semana"). Anotado como **N17.7**.
@@ -424,6 +426,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.252.1 | **Widget tirado da pilha volta ao Início** (16/12, Leonardo): antes sumia; agora fica solto logo depois da pilha, do tamanho e da cor dela, com aviso "voltou ao Início" e Desfazer (`unstack` em `src/widgetGrid.ts`, com teste) | — |
 | v0.252.0 | **Widget Tempo azul** (16/12, Leonardo: "gosto dele na cor azul sem perder contraste das letras"; prévia simples aprovada https://claude.ai/artifact/4Ct5YTmoMJzfoMAc9oi3Dr): o widget Tempo fica **azul como o céu** em qualquer tema com cor (**de dia azul-céu, à noite azul-noite com estrelinhas**, lua com brilho), letras brancas; **desenhos do clima em todos os tamanhos**: **P** ganha o desenho ao lado da temperatura e "condição · máx/mín"; **M** com cidade, condição · máx/mín e o aviso de chuva com desenho (chuva ou trovoada); **G** com desenho em cada hora e em cada dia ("Hoje", "Qui"…). "Sem cor" no Personalizar continua deixando o cartão padrão. Regras `hourIsDay` e `dayShort` em `src/tempo.ts` (com teste) | — |
 | v0.251.0 | **M69 Memórias, parte 1** (16/12, Leonardo; prévia simples aprovada): Diário › Memórias deixa de ser "Em breve" e ganha 3 cartões, cada um só quando há: **Marco** (cartão verde: 1 mês, 6 meses, 1 ano… de Diário ou 10, 50, 100… registros; fica 30 dias; dias escritos e "Ler o primeiro registro"), **Neste dia** (saiu do feed do Diário) e **Uma lembrança boa** (registro de dia Ótimo no Humor; "Outra" sorteia sem repetir). Tela vazia convida a escrever. Guia "Como usar Diário" com o passo Memórias (também no ⋮ de Memórias). Jornada: marco sem recompensa por enquanto (só simbólico). `src/memorias.ts` (+ teste), `modules/Memorias.tsx` | #579 |
 | v0.250.1 | **Pessoas: cartão Próximo aniversário** (16/12, Leonardo): o ícone ficava colado na borda esquerda; o cartão ganhou espaço interno. Faltou no #575 (mesclado antes). `src/modules/Pessoas.tsx` | #578 |
@@ -737,6 +740,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| **Widgets Anotar e Lista** (simples, 16/12): Anotar com Nota · Lista · Ideia, menu compacto "Salvar em" (última lista marcada) e widget por lista com itens para marcar, tamanhos M e P | https://claude.ai/artifact/X2bTG7guZMbfWoyiPx4DrM |
 | N16 **Widget Tempo azul** (simples, 16/12, aprovada): P, M e G em azul, noite (azul-noite com estrelas, lua) e dia (azul-céu, chuva), desenhos do clima nas horas e nos dias | https://claude.ai/artifact/4Ct5YTmoMJzfoMAc9oi3Dr |
 | E84 **Menu: segurar e arrastar** (navegável, 15/12): menu enxuto com o visual e ícones do app; segurar, arrastar e soltar, os outros deslizam | https://claude.ai/artifact/XqHUV1M7CDNeDBdYCQUVFZ |
 | E85 **Listas dentro de Notas** (simples, 15/12): Notas antes e depois (Arquivados no ⋮), Listas com abas Listas · Compras · Preços e fichas, ⋮ com Receitas, menu do +, menu com 11 módulos, quem já usa; comparação abas × ⋮ para Compras e Preços | https://claude.ai/artifact/P19Vt9z8pUSg7tFoHQNAfD |
