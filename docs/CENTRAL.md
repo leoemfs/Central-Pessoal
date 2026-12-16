@@ -733,6 +733,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| **Widgets Anotar e Lista** (simples, 16/12): Anotar com Nota · Lista · Ideia, menu compacto "Salvar em" (última lista marcada) e widget por lista com itens para marcar, tamanhos M e P | https://claude.ai/artifact/X2bTG7guZMbfWoyiPx4DrM |
 | E84 **Menu: segurar e arrastar** (navegável, 15/12): menu enxuto com o visual e ícones do app; segurar, arrastar e soltar, os outros deslizam | https://claude.ai/artifact/XqHUV1M7CDNeDBdYCQUVFZ |
 | E85 **Listas dentro de Notas** (simples, 15/12): Notas antes e depois (Arquivados no ⋮), Listas com abas Listas · Compras · Preços e fichas, ⋮ com Receitas, menu do +, menu com 11 módulos, quem já usa; comparação abas × ⋮ para Compras e Preços | https://claude.ai/artifact/P19Vt9z8pUSg7tFoHQNAfD |
 | PE2 **Projeto Enxuto 2.0, o menu** (simples, 15/12): capturas do menu real (Pixel 7), hoje e enxuto lado a lado; grade 3 × 3 + 3 favoritos; Corpo e mente, Evolução e Eventos na grade, Tempo nos atalhos | https://claude.ai/artifact/4w8N1VLsZLna6ZZtNpKB9n |
