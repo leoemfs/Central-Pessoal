@@ -1,6 +1,7 @@
 # Estudos definitivo: revisão de utilidade e método (M72)
 
-> Situação: **revisão feita em 16/12, aguardando decisão do Leonardo.** Só documentação; nada construído.
+> Situação: **revisão feita e aprovada em 16/12** (Leonardo: "pode seguir recomendações"). Próximo passo: prévias das telas. Nada construído.
+> **Casa de Estudos preservada** (16/12, Leonardo: "sou apegado à tela inicial de Estudos"): o bloco de cima (Biblioteca, Meus notebooks, Foco, Fontes e Mapas mentais) fica **com o mesmo visual**; muda só o que está dentro de cada porta.
 > Vem **antes** do M71 (Biblioteca de conteúdos), porque muda a Biblioteca e a casa de Estudos.
 > Base: `modulo-estudos.md` (v0.21), `estudos-v2.md` (notebooks, editor, mapas), `estudos-importar-curso.md` (importar, PDF, coleções, cronograma), `estudos-jornada.md` (só plano) e o código em `src/modules/estudos/`.
 
@@ -62,7 +63,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **Ciclos** + **Semana** | **Fica, mais leve** | O ciclo **nasce sozinho** ao tocar em Começar (dá para montar à mão, para quem quer só parte do curso). Barra: **Ciclos** (abas Semana · Ciclos), como hoje. Os dados não mudam (Carreira e Agenda continuam lendo) |
 | **Notebooks** | **Junta com o curso** | O notebook do curso abre **por dentro da página do curso** (deixa de ser uma porta separada para o curso). **Meus notebooks** continua na casa para anotações sem curso |
 | **Fontes** | **Junta em Materiais** | Já decidido no M71 (parte b) |
-| **Mapas mentais** | **Fica, dentro do curso/notebook** | Sai o atalho solto da casa; "Todos os mapas" vai para o ⋮ de Estudos. Ganha uso de revisão: "Refazer o mapa sem olhar" fica como ideia para depois |
+| **Mapas mentais** | **Fica** | Continua no atalho da casa (pedido de 16/12) e também dentro do curso/notebook. Ganha uso de revisão: "Refazer o mapa sem olhar" fica como ideia para depois |
 | **Foco** | **Fica** | Atalho na casa e no "Estudar agora". Ao parar com tópico, oferece "Concluí este tópico?" (abre o passo Explicar) |
 | **Importar curso** | **Fica e cresce** | O prompt passa a pedir, por tópico, `#### Perguntas` (2 ou 3, com resposta curta) e, no fim, `# Projeto`. Cursos já importados ganham as perguntas pela "Parte 2" (importar de novo só acrescenta) ou escritas pela pessoa |
 | **Coleções** | **Junta com as categorias** | Uma coisa só: a **categoria** do M71 faz o papel da coleção (prateleira recolhível). As coleções existentes viram categorias, sem perda |
@@ -73,11 +74,11 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 
 ## Como fica a tela
 - **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca.
-- **Casa de Estudos**, de cima para baixo:
-  1. **Hoje**: "Próximo tópico: X" com **Estudar agora**; "**n** revisões para hoje" com **Revisar**; Foco de hoje (minutos).
-  2. **Biblioteca** (cartão grande, igual hoje) e **Meus notebooks**.
-  3. Atalho **Foco**.
-  4. Cartões que já existem: Como usar, Importar um curso, Continuar o último notebook.
+- **Casa de Estudos (mantida, pedido de 16/12):** o bloco de cima fica igual ao de hoje: **Biblioteca** e **Meus notebooks** lado a lado, **Foco** na largura toda, **Fontes** e **Mapas mentais** embaixo. Ajustes só de texto e destino:
+  - Biblioteca: "Cursos, livros e materiais" e a contagem "n cursos · n livros".
+  - Fontes vira **Materiais** (mesmo lugar, mesmo ícone de link), quando o M71b juntar os dois.
+  - Mapas mentais continua no atalho (não sai da casa).
+  - **Novo, logo abaixo do bloco:** cartão **Hoje** com "Próximo tópico: X" (**Estudar agora**) e "**n** revisões para hoje" (**Revisar**). Depois, os cartões de hoje (Como usar, Importar um curso, Continuar o último notebook).
 - **Botão +:** Importar um curso, Novo notebook, Novo material, Novo mapa, Novo ciclo; por último, separado, **Categorias**.
 - **Página do curso:** cabeçalho com progresso e "Estudar agora"; lista de trilhas › tópicos com situação, ✓ do exercício e marca de "tem revisão"; tocar no tópico abre o texto (página do notebook) com "Concluí" embaixo; no fim, o cartão **Projeto**.
 
@@ -101,10 +102,11 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
 | M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
 
-## Para decidir (Leonardo)
-1. **Roadmaps sai e Revisar entra na barra?** (recomendado: sim)
-2. **Catálogo do app** (os 205 tópicos de referência): virar **"Ideias de curso"** no Importar (recomendado) ou ficar como "Trilhas do app" dentro de Cursos (como estava no M71)?
-3. **Coleções viram categorias** (uma coisa só)? (recomendado: sim)
+## Decidido (16/12, "pode seguir recomendações")
+1. **Roadmaps sai e Revisar entra na barra.**
+2. **Catálogo do app** vira **"Ideias de curso"** na tela de Importar (não fica como "Trilhas do app").
+3. **Coleções viram categorias** (uma coisa só).
+4. **A casa de Estudos fica com o visual de hoje** (ver "Como fica a tela").
 
 ## Fora do escopo
 Gerar perguntas com IA dentro do app (o app não chama IA; as perguntas vêm do curso importado ou da pessoa), notas ou provas, ranking, mudar os dados de ciclos que Carreira e Agenda já usam.
