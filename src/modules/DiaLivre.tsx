@@ -1,7 +1,8 @@
 /** Dia livre (modo "meter o loko"): cartão do Início, confirmação e faixa de "Nada te cobra hoje". */
 import { useState } from 'react';
 import { useStore } from '../store';
-import { endFreeDay, isFreeDay, startFreeDay } from '../diaLivre';
+import { endFreeDay, freeCardHidden, hideFreeCard, isFreeDay, startFreeDay } from '../diaLivre';
+import { SwipeOut } from '../Cards';
 import { todayISO } from '../utils';
 import { Icon, notify, Sheet } from '../ui';
 
@@ -18,6 +19,13 @@ export function FreeDayCard() {
   const { data, update } = useStore();
   const [ask, setAsk] = useState(false);
   const today = todayISO();
+  if (freeCardHidden(data, today)) return null;
+  // Arrastar para o lado: o cartão some só hoje (o dia livre continua) e volta amanhã.
+  const hide = () => {
+    const before = data.settings.freeCardHiddenOn;
+    update(hideFreeCard(today));
+    notify('Dia livre saiu do Início', 'Volta amanhã.', { action: { label: 'Desfazer', fn: () => update((d) => ({ ...d, settings: { ...d.settings, freeCardHiddenOn: before } })) } });
+  };
 
   if (isFreeDay(data, today)) {
     const end = () => {
@@ -25,6 +33,7 @@ export function FreeDayCard() {
       notify('Dia livre encerrado', 'Tudo voltou ao normal.');
     };
     return (
+      <SwipeOut onOut={hide}>
       <section className="card free-on">
         <h2>Dia livre</h2>
         <p>Nada te cobra hoje. Faz o que der na telha.</p>
@@ -33,6 +42,7 @@ export function FreeDayCard() {
           <button type="button" className="free-end" onClick={end}>Encerrar</button>
         </div>
       </section>
+      </SwipeOut>
     );
   }
 
@@ -43,6 +53,7 @@ export function FreeDayCard() {
   };
   return (
     <>
+      <SwipeOut onOut={hide}>
       <section className="card raised free-card">
         <div className="free-head">
           <Icon name="sun" size={24} />
@@ -51,6 +62,7 @@ export function FreeDayCard() {
         <p className="muted small">Um dia sem cobrança, sem anotação e sem julgamento.</p>
         <button type="button" className="btn primary small" onClick={() => setAsk(true)}>Ativar dia livre</button>
       </section>
+      </SwipeOut>
       {ask && (
         <Sheet
           title="Dia livre hoje?"

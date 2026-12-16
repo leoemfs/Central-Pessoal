@@ -86,7 +86,7 @@ function scrollsSideways(target: EventTarget | null, stop: HTMLElement): boolean
  * Só o eixo de lado: rolar a tela para cima e para baixo continua normal.
  * O invólucro não tem caixa (display: contents), para não mudar o desenho do Início; quem se move é o próprio cartão.
  */
-function SwipeOut({ onOut, children }: { onOut: () => void; children: ReactNode }) {
+export function SwipeOut({ onOut, children }: { onOut: () => void; children: ReactNode }) {
   const s = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; dx: number; el: HTMLElement } | null>(null);
   const dragged = useRef(false);
   const paint = (el: HTMLElement, x: number, anim: boolean) => {

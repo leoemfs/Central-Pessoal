@@ -49,3 +49,10 @@ export function endFreeDay(today: string) {
     return { ...out, freeDay: null };
   };
 }
+
+/** Cartão do Dia livre arrastado para o lado: some só hoje e volta sozinho amanhã. */
+export const freeCardHidden = (d: Pick<AppData, 'settings'>, today: string): boolean => d.settings.freeCardHiddenOn === today;
+
+export function hideFreeCard(day: string) {
+  return (d: AppData): AppData => ({ ...d, settings: { ...d.settings, freeCardHiddenOn: day } });
+}
