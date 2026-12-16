@@ -1,0 +1,110 @@
+# Estudos definitivo: revisão de utilidade e método (M72)
+
+> Situação: **revisão feita em 16/12, aguardando decisão do Leonardo.** Só documentação; nada construído.
+> Vem **antes** do M71 (Biblioteca de conteúdos), porque muda a Biblioteca e a casa de Estudos.
+> Base: `modulo-estudos.md` (v0.21), `estudos-v2.md` (notebooks, editor, mapas), `estudos-importar-curso.md` (importar, PDF, coleções, cronograma), `estudos-jornada.md` (só plano) e o código em `src/modules/estudos/`.
+
+## Resumo em 4 linhas
+1. Estudos tem **10 portas** (Biblioteca, Roadmaps, Ciclos, Semana, Notebooks, Fontes, Mapas, Foco, Importar, Coleções) para **um só trabalho**: estudar um curso. É aí que a pessoa se perde.
+2. O conteúdo de um curso fica **partido em dois lugares**: os tópicos e a situação na Biblioteca/Ciclo; o texto e as anotações no Notebook.
+3. O app ajuda a **organizar e ler**, mas **não ajuda a lembrar**: não há nada de lembrar sem olhar, revisão espaçada, explicar com as próprias palavras nem projeto. São justamente os métodos que mais funcionam.
+4. Proposta: **um caminho único** (Escolher → Estudar → Explicar → Lembrar → Praticar), com o **curso como centro** e uma peça nova, **Revisar**.
+
+## O que existe hoje (levantamento)
+| Parte | O que faz | Uso real / problema |
+|---|---|---|
+| **Biblioteca** (970 linhas) | Áreas › temas › trilhas › tópicos; cursos importados; coleções; seção "Referência" com o catálogo do app | Os cursos importados "sumiram" dentro de **Referência** (achado de 16/12). O catálogo do app (205 tópicos) é quase só **nomes**, sem texto: serve pouco para estudar |
+| **Roadmaps** | As mesmas trilhas da Biblioteca, em lista por área, com progresso | **Repete a Biblioteca.** Ocupa um lugar na barra |
+| **Ciclos** (+ aba **Semana**, cronograma M48) | Escolher tópicos de uma trilha, marcar situação, finalizar; horários na semana (vai para a Agenda) | Útil para o "o que estudo agora", mas é preciso **montar** o ciclo à mão depois de importar. Carreira usa ciclos concluídos no currículo |
+| **Notebooks** | Páginas e subpáginas com o editor único; mapas, fontes e histórico | É onde mora o **texto do curso importado** (uma página por trilha, subpágina por tópico). Bom para ler e anotar |
+| **Fontes** | Links (site, vídeo, livro, PDF…) ligados a páginas | Já decidido: vira **Materiais** (M71) |
+| **Mapas mentais** | Árvore com zoom, tela cheia, ligada a notebook/página | Bom, mas fica como **atalho solto** na casa; na prática pertence a um curso |
+| **Foco** | Pomodoro/cronômetro, começa por um tópico; histórico | Útil e é a **única** coisa de Estudos que dá recompensa na Jornada (+3 INT por dia com 10 min) |
+| **Importar curso** (M36) | Prompt para IA → arquivo `.md` → cria área, trilhas, notebook, fontes, mapas, ciclo | É **a porta de entrada que de fato funciona**: os cursos do Leonardo vieram daqui. Cada tópico já traz Explicação e **Exercício** |
+| **Coleções** (M40) | Agrupar cursos e áreas | Vai se sobrepor às **categorias/prateleiras** do M71 |
+| **Exportar PDF** (M37) | Curso ou notebook em PDF | Fica, no ⋮ |
+| **Tutorial** | "Como usar Estudos", 6 passos | Ensina o caminho antigo (Biblioteca → trilha → ciclo → notebook) |
+| **Jornada** | Só o Foco dá INT; o plano de `estudos-jornada.md` (tópicos, ciclos, anotações) **não foi construído** | Recompensa tempo, não aprendizado |
+
+### Onde a pessoa se perde
+- **"Onde está o meu curso?"** Na Biblioteca (às vezes dentro de Referência), no Roadmap, no Ciclo ou no Notebook? São 4 lugares para a mesma coisa.
+- **"O que eu faço agora?"** A casa mostra 2 blocos grandes + 3 atalhos + cartões; não há um "próximo passo" claro.
+- **Montar ciclo** depois de importar é um passo a mais, sem ganho para quem estuda um curso do começo ao fim.
+- **Terminar um tópico** é só tocar num estado. Nada pede para fixar o que foi estudado, e nada volta depois para lembrar.
+
+## O que dizem os métodos que funcionam
+| Método | Ideia | Tem no app? | Como entra |
+|---|---|---|---|
+| **Lembrar sem olhar** (recordação ativa) | Tentar responder de memória antes de ver a resposta fixa muito mais do que reler | Não | **Revisar**: pergunta → tentar lembrar → mostrar resposta → "Lembrei / Mais ou menos / Não lembrei" |
+| **Revisão espaçada** | Rever no dia em que está quase esquecendo (1, 3, 7, 21, 60 dias) | Não | A resposta da revisão decide quando a pergunta volta |
+| **Explicar com as próprias palavras** (Feynman) | Se não consigo explicar simples, não entendi | Não (só o editor livre) | Ao concluir um tópico: **"Explique em 2 ou 3 frases"**. Essa explicação vira a resposta das revisões |
+| **Praticar com projeto** | Aplicar num problema real fecha o aprendizado | Em parte: o curso importado tem **Exercício** por tópico, mas nada acompanha | Exercício marcável no tópico; **Projeto do curso** no fim, que vai para a Carreira |
+| **Sessões curtas e focadas** | Blocos de 25 min com pausa | Sim (Foco) | Fica; começa pelo "Próximo tópico" |
+| **Planejar pouco** | Um plano leve vale mais que um plano perfeito | Sim (Semana) | Fica, opcional |
+
+## O caminho único (proposta)
+**Escolher → Estudar → Explicar → Lembrar → Praticar.** Cada passo tem **uma porta só**.
+
+1. **Escolher** (Biblioteca › Cursos): importar um curso com IA ou abrir um que já existe. Tocar em **Começar** já cria o ciclo com todos os tópicos (sem "Montar ciclo").
+2. **Estudar** (página do curso): uma tela só com os tópicos em ordem, a situação de cada um e o texto (o notebook do curso). Botão **Estudar agora** abre o próximo tópico com o Foco ligado.
+3. **Explicar** (ao tocar em "Concluí"): uma folha pede "Explique com suas palavras" (2 ou 3 frases) e mostra 1 a 3 perguntas do tópico (vindas do curso ou escritas pela pessoa). Pode pular, mas é o padrão.
+4. **Lembrar** (Revisar): as perguntas voltam nos dias 1, 3, 7, 21 e 60. "Não lembrei" faz voltar amanhã. Sino avisa quando há revisões; widget no Início mostra quantas.
+5. **Praticar**: o exercício do tópico é marcável; no fim do curso, o **Projeto** (o curso importado traz um). Projeto concluído vai para a Carreira, como os ciclos já vão.
+
+Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livre** no Foco seguem existindo, só não são o caminho principal.
+
+## Fica, junta ou sai
+| Parte | Decisão | Como fica |
+|---|---|---|
+| **Biblioteca** | **Fica** (M71) | Abas **Cursos · Livros · Materiais**, prateleiras por categoria. Todo curso à mostra como cartão, com progresso e "Revisões: n" |
+| Seção **Referência** / catálogo do app | **Sai da Biblioteca** | Os 205 tópicos do app (quase só nomes) viram **"Ideias de curso"** na tela de Importar: tocar numa ideia já preenche o tema do prompt. Os dados ficam guardados; ciclos antigos que usam esses tópicos continuam funcionando |
+| **Roadmaps** | **Sai** | O progresso por curso já aparece no cartão da Biblioteca. Libera o lugar na barra para **Revisar**. Endereço antigo `#/roadmaps` leva à Biblioteca |
+| **Ciclos** + **Semana** | **Fica, mais leve** | O ciclo **nasce sozinho** ao tocar em Começar (dá para montar à mão, para quem quer só parte do curso). Barra: **Ciclos** (abas Semana · Ciclos), como hoje. Os dados não mudam (Carreira e Agenda continuam lendo) |
+| **Notebooks** | **Junta com o curso** | O notebook do curso abre **por dentro da página do curso** (deixa de ser uma porta separada para o curso). **Meus notebooks** continua na casa para anotações sem curso |
+| **Fontes** | **Junta em Materiais** | Já decidido no M71 (parte b) |
+| **Mapas mentais** | **Fica, dentro do curso/notebook** | Sai o atalho solto da casa; "Todos os mapas" vai para o ⋮ de Estudos. Ganha uso de revisão: "Refazer o mapa sem olhar" fica como ideia para depois |
+| **Foco** | **Fica** | Atalho na casa e no "Estudar agora". Ao parar com tópico, oferece "Concluí este tópico?" (abre o passo Explicar) |
+| **Importar curso** | **Fica e cresce** | O prompt passa a pedir, por tópico, `#### Perguntas` (2 ou 3, com resposta curta) e, no fim, `# Projeto`. Cursos já importados ganham as perguntas pela "Parte 2" (importar de novo só acrescenta) ou escritas pela pessoa |
+| **Coleções** | **Junta com as categorias** | Uma coisa só: a **categoria** do M71 faz o papel da coleção (prateleira recolhível). As coleções existentes viram categorias, sem perda |
+| **Exportar PDF** | **Fica** | No ⋮ do curso; passa a incluir as explicações da pessoa |
+| **Tutorial** | **Refazer** | 5 passos, um por etapa do caminho único |
+| **Revisar** | **Novo** | Tela da barra (lugar do Roadmaps). Fila de hoje, uma pergunta por vez, "Mostrar resposta", 3 botões. Sem pontuação nem "nota": só o que volta e quando |
+| **Jornada** | **Recompensar aprender** | Ver Ligações |
+
+## Como fica a tela
+- **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca.
+- **Casa de Estudos**, de cima para baixo:
+  1. **Hoje**: "Próximo tópico: X" com **Estudar agora**; "**n** revisões para hoje" com **Revisar**; Foco de hoje (minutos).
+  2. **Biblioteca** (cartão grande, igual hoje) e **Meus notebooks**.
+  3. Atalho **Foco**.
+  4. Cartões que já existem: Como usar, Importar um curso, Continuar o último notebook.
+- **Botão +:** Importar um curso, Novo notebook, Novo material, Novo mapa, Novo ciclo; por último, separado, **Categorias**.
+- **Página do curso:** cabeçalho com progresso e "Estudar agora"; lista de trilhas › tópicos com situação, ✓ do exercício e marca de "tem revisão"; tocar no tópico abre o texto (página do notebook) com "Concluí" embaixo; no fim, o cartão **Projeto**.
+
+## Ligações (padrão do app)
+- **Jornada:** construir o `studyRewards` de `estudos-jornada.md`, ajustado: tópico concluído **com explicação** (INT +2), revisão do dia feita (INT +1, uma vez por dia), curso concluído (INT +5, DIS +2), projeto entregue (INT +3, SAB +2). Foco continua (+3 INT). Missões: "Faça as revisões 5 dias seguidos", "Conclua 3 tópicos explicando". Tudo calculado dos dados (desmarcar tira).
+- **Widgets:** Início ganha "Estudos hoje" (próximo tópico + revisões), substituindo "Estudando agora".
+- **Avisos (sino):** "**n** revisões para hoje" (uma vez por dia, só se houver). Atrasadas não acumulam culpa: a fila mostra no máximo 20 por dia.
+- **Barra e subabas:** Roadmaps sai, Revisar entra; Ciclos mantém Semana · Ciclos.
+- **Outros módulos (Mapa):** Agenda (cronograma, sem mudança), Revisão semanal ("O que estudei" ganha "revisões feitas"), Carreira (ciclos concluídos, e agora **projetos**), Busca (perguntas e explicações entram), Destravar N18 (o "Começar 2 min" pode apontar para o próximo tópico).
+- **Dados:** campos novos na página do tópico (`explain`, `questions[]` com `q`, `a`, `step`, `due`) e `project` no curso, todos com padrão em `normalize()`. Regra pura dos intervalos em `src/revisar.ts` com testes.
+- **Design:** prévia **simples** da casa nova, da página do curso e de Revisar antes de construir.
+
+## Divisão em partes (ordem recomendada)
+| Parte | O que entra | Tam. |
+|---|---|---|
+| **M71a** | Biblioteca: abas, cursos à mostra, prateleiras por categoria (coleções viram categorias), Referência sai (catálogo vai para "Ideias de curso" no Importar) | M |
+| **M72a** | **Página do curso** única (curso + notebook juntos), "Começar" cria o ciclo, "Estudar agora" com Foco; Roadmaps sai | M a G |
+| **M72b** | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
+| **M72c** | Importar: prompt com Perguntas e Projeto; cartão Projeto no curso; Carreira lê projetos | P a M |
+| **M72d** | Jornada: recompensas de aprender e missões | M |
+| **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
+| M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
+
+## Para decidir (Leonardo)
+1. **Roadmaps sai e Revisar entra na barra?** (recomendado: sim)
+2. **Catálogo do app** (os 205 tópicos de referência): virar **"Ideias de curso"** no Importar (recomendado) ou ficar como "Trilhas do app" dentro de Cursos (como estava no M71)?
+3. **Coleções viram categorias** (uma coisa só)? (recomendado: sim)
+
+## Fora do escopo
+Gerar perguntas com IA dentro do app (o app não chama IA; as perguntas vêm do curso importado ou da pessoa), notas ou provas, ranking, mudar os dados de ciclos que Carreira e Agenda já usam.
