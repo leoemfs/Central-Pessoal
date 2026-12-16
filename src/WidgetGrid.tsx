@@ -243,8 +243,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
   const down = (e: RPointerEvent<HTMLDivElement>, id: string) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as HTMLElement).closest('.wslot-ctl, .wslot-x')) return;
-    // No computador, fora do modo de edição, o mouse serve para clicar (a alça ⋮⋮ e o ⋮ › Personalizar continuam).
-    if (e.pointerType === 'mouse' && !editing) return;
+    // No computador vale o mesmo do celular: segurar o botão do mouse entra no Personalizar e já arrasta (clique rápido continua clique).
     cancelPress();
     const el = e.currentTarget;
     const x = e.clientX;

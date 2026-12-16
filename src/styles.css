@@ -17387,6 +17387,8 @@ body:not(.no-glass) .mj-wins {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  /* A grade de widgets ganha colunas conforme a largura (computador: 4 ou 6). */
+  container-type: inline-size;
 }
 .hero-actions,
 .drag-grip,
@@ -17623,19 +17625,6 @@ body:not(.no-glass) .mj-wins {
     width: calc(var(--ic-menu) * 0.78);
     height: calc(var(--ic-menu) * 0.78);
     border-radius: 28%;
-  }
-  /* 2 colunas sem buracos: os cartões descem pela primeira coluna e seguem na segunda. */
-  .shell.side-mini .home-cards {
-    display: block;
-    columns: 2;
-    column-gap: 36px;
-  }
-  .shell.side-mini .home-cards > * {
-    break-inside: avoid;
-    margin-bottom: 16px;
-  }
-  .shell.side-mini .home-cards > .editbar {
-    column-span: all;
   }
 }
 
@@ -18011,9 +18000,12 @@ body:not(.no-glass) .mj-wins {
   display: contents;
 }
 .wgrid {
+  --cols: 2;
+  /* Lado de um quadrado P: a largura de uma coluna (no celular, meia largura). */
+  --cell: calc((100cqw - (var(--cols) - 1) * 12px) / var(--cols));
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-auto-flow: row dense;
   gap: 12px;
   min-width: 0;
@@ -18034,6 +18026,26 @@ body:not(.no-glass) .mj-wins {
 .wslot.size-P {
   grid-column: span 1;
 }
+/* Widgets com tamanho P · M · G ocupam 2 colunas; os cartões antigos (sem tamanho, ex.: Seu dia, Jornada) ficam na largura toda. */
+.wslot.fixed.size-M,
+.wslot.fixed.size-G {
+  grid-column: span 2;
+}
+/* Computador (tela larga): 4 colunas, ou 6 com os menus recolhidos; cada widget fica do tamanho do celular.
+   P = 1 coluna, M = 2 colunas com a altura do P, G = 2 × 2. */
+@container (min-width: 640px) {
+  .wgrid:not(.wadd-list) {
+    --cols: 4;
+  }
+  .wgrid:not(.wadd-list) > .wslot.fixed.size-G {
+    grid-row: span 2;
+  }
+}
+@container (min-width: 980px) {
+  .wgrid:not(.wadd-list) {
+    --cols: 6;
+  }
+}
 .wslot-body {
   display: flex;
   flex-direction: column;
@@ -18049,10 +18061,10 @@ body:not(.no-glass) .mj-wins {
 }
 .wslot.fixed.size-P > .wslot-body,
 .wslot.fixed.size-M > .wslot-body {
-  height: calc((100cqw - 12px) / 2);
+  height: var(--cell);
 }
 .wslot.fixed.size-G > .wslot-body {
-  height: 100cqw;
+  height: calc(var(--cell) * 2 + 12px);
 }
 /* Altura fixa: o que não cabe some num esmaecido embaixo (cada módulo redesenha o seu widget para o tamanho). */
 .wslot.fixed > .wslot-body {
@@ -18882,3 +18894,10 @@ body:not(.no-glass) .mj-wins {
 .wd-goals { gap: 6px; }
 .wd-goal .wd-bar { margin-top: 2px; }
 .wd-G .wd-goals + .wd-meta { margin-top: auto; }
+
+/* No computador (mouse), a dica "puxe" do sino não serve: lá se clica. */
+@media (hover: hover) and (pointer: fine) {
+  .bell-tip {
+    display: none;
+  }
+}
