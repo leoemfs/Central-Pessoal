@@ -18666,6 +18666,38 @@ body:not(.no-glass) .mj-wins {
 .tp-wd { width: 40px; font-weight: 700; flex: none; }
 .tp-mm { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tp-week .tp-wet { color: var(--tp-wet, #7dd3fc); }
+/* v0.252.0: widget Tempo azul como o céu (de dia azul-céu; à noite azul-noite com estrelas), em qualquer tema com cor. "Sem cor" = cartão padrão. */
+:is(.wslot, .wstack-page).toned section.tp-w.tp-day,
+:is(.wslot, .wstack-page).toned section.tp-w.tp-night {
+  --text: #fff;
+  --muted: #dbe6ff;
+  --accent-text: #fff;
+  --tp-cloud: #eef3ff;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+:is(.wslot, .wstack-page).toned section.tp-w.tp-day {
+  --tp-wet: #fff3b0;
+  background: linear-gradient(180deg, #2d6cc8, #1b4894);
+}
+:is(.wslot, .wstack-page).toned section.tp-w.tp-night {
+  --muted: #c9d8ff;
+  --tp-wet: #9fd8ff;
+  background:
+    radial-gradient(1.4px 1.4px at 18% 72%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 58% 14%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 72% 66%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.4px 1.4px at 90% 86%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 40% 40%, rgba(255, 255, 255, 0.4), transparent),
+    linear-gradient(180deg, #13265a, #213f80);
+}
+.tp-w.tp-night .tp-top > .tp-sky { filter: drop-shadow(0 0 10px rgba(253, 230, 138, 0.45)); }
+.tp-w .tp-top { justify-content: space-between; }
+.wd-P.tp-w .tp-top { align-items: flex-start; margin-bottom: auto; }
+.wd-P.tp-w .tp-big { margin-top: 0; }
+.tp-ico { display: flex; align-items: center; gap: 6px; }
+.tp-w .tp-hours > span, .tp-w .tp-days > span { align-items: center; }
+.tp-w .tp-hours { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .tp-picker { display: flex; flex-direction: column; gap: 12px; }
 .tp-picker .list .row { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 
