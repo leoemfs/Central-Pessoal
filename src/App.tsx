@@ -44,6 +44,7 @@ import { HumorPage } from './modules/Humor';
 import { Estudos } from './modules/estudos/Estudos';
 import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
+import { RevisarPage } from './modules/estudos/Revisar';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
 import { SaudeDia, SaudeHistorico } from './modules/Saude';
 import { ConcluidosPage, GrandesPage } from './modules/Objetivos';
@@ -116,6 +117,8 @@ export const SECTIONS: Section[] = [
   // O + de Estudos fica dentro do próprio módulo (muda conforme a tela: notebook, mapa…).
   { path: 'estudos', label: 'Estudos', icon: 'cap', view: Estudos },
   { path: 'ciclos', label: 'Ciclos', icon: 'repeat', view: CiclosPage },
+  // M72b: Revisar (lembrar sem olhar + revisão espaçada), na barra de Estudos.
+  { path: 'revisar', label: 'Revisar', icon: 'restore', view: RevisarPage },
   { path: 'carreira', label: 'Carreira', icon: 'briefcase', view: CarreiraPage, fab: 'carreira/menu' },
   { path: 'vagas', label: 'Vagas', icon: 'send', view: VagasPage, fab: 'vagas/nova' },
   { path: 'objetivos', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },

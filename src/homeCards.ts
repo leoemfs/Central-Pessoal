@@ -41,7 +41,7 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'guardar', label: 'Guardar hoje (caixinhas)', mod: 'financas' },
   { id: 'listas', label: 'Listas fixadas', mod: 'arquivo' },
   { id: 'objetivos', label: 'Objetivos', mod: 'objetivos' },
-  { id: 'estudos', label: 'Estudando agora', mod: 'estudos' },
+  { id: 'estudos', label: 'Estudos hoje', mod: 'estudos' },
   { id: 'paravoce', label: 'Para você', mod: 'objetivos' },
   { id: 'aniversario', label: 'Próximo aniversário', mod: 'pessoas' },
   { id: 'faztempo', label: 'Faz tempo que não vê', mod: 'pessoas' },

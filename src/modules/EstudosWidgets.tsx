@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStore } from '../store';
 import { finishTopic, focusWeek, hoursLabel, restoreCycle, studyNowList } from '../estudosWidgets';
+import { reviewsToday } from '../revisar';
 import { fromISO, todayISO } from '../utils';
 import { notify } from '../ui';
 import { go } from '../router';
@@ -10,6 +11,8 @@ import { W, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
  * E81, Estudos: widget "Estudando agora" (id `estudos`) em P, M e G (catálogo https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf, jeito A).
  * O tópico de agora do ciclo mais recente, com **Continuar** (abre o ciclo) e **✓ Concluí** (conclui o tópico no ciclo, com Desfazer).
  * G: mais um ciclo e as horas de foco da semana (16/12, Leonardo). Tocar fora dos botões abre Estudos.
+ * M72b: virou **Estudos hoje**: o próximo tópico + "n revisões para hoje", com o botão **Revisar** no lugar do ✓ Concluí
+ * quando há revisões (o ✓ pequeno do P continua).
  */
 type Z = 'P' | 'M' | 'G';
 
@@ -21,6 +24,9 @@ export function StudyNowWidget({ size }: { size: Z }) {
   const list = useMemo(() => studyNowList(data.study, 2), [data.study]);
   const week = useMemo(() => (size === 'G' ? focusWeek(data.study.focus, today) : null), [size, data.study.focus, today]);
   const now = list[0];
+  const revs = useMemo(() => reviewsToday(data.study, today), [data.study, today]);
+  const revLabel = `${revs} ${revs === 1 ? 'revisão' : 'revisões'} para hoje`;
+  const revBtn = { label: `Revisar (${revs})`, onClick: () => go('revisar') };
 
   const done = () => {
     if (!now?.topicId) return;
@@ -46,19 +52,19 @@ export function StudyNowWidget({ size }: { size: Z }) {
 
   if (!now) {
     return (
-      <W to="estudos" label="Estudando agora" size={size}>
-        <WHead>{size === 'P' ? 'ESTUDOS' : 'ESTUDANDO AGORA'}</WHead>
-        <div className="wd-title">Nenhum ciclo em andamento</div>
-        {size !== 'P' && <WMeta>Escolha uma trilha e comece um ciclo.</WMeta>}
+      <W to="estudos" label="Estudos hoje" size={size}>
+        <WHead>{size === 'P' ? 'ESTUDOS' : 'ESTUDOS HOJE'}</WHead>
+        <div className="wd-title">{revs ? revLabel : 'Nenhum ciclo em andamento'}</div>
+        {size !== 'P' && <WMeta>{revs ? 'Nenhum ciclo em andamento.' : 'Escolha uma trilha e comece um ciclo.'}</WMeta>}
         {hours}
-        <WBtns items={[{ label: 'Começar', onClick: () => go('ciclos') }]} />
+        <WBtns items={revs ? [revBtn] : [{ label: 'Começar', onClick: () => go('ciclos') }]} />
       </W>
     );
   }
 
   const btns = [
     { label: 'Continuar', onClick: () => go(`ciclos/${now.cycle.id}`) },
-    ...(now.topicId && size !== 'P' ? [{ label: '✓ Concluí', onClick: done }] : []),
+    ...(revs ? [revBtn] : now.topicId && size !== 'P' ? [{ label: '✓ Concluí', onClick: done }] : []),
   ];
   const bar = (
     <span className="wd-bar" aria-hidden="true">
@@ -68,7 +74,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
 
   if (size === 'P') {
     return (
-      <W to="estudos" label="Estudando agora" size="P">
+      <W to="estudos" label="Estudos hoje" size="P">
         <WHead
           right={
             now.topicId ? (
@@ -81,9 +87,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
           ESTUDOS
         </WHead>
         <div className="wd-title">{now.topic ?? now.cycle.name}</div>
-        <WMeta>
-          {now.done} de {now.total}
-        </WMeta>
+        <WMeta>{revs ? `${revs} para revisar` : `${now.done} de ${now.total}`}</WMeta>
         {bar}
         <WBtns items={btns} />
       </W>
@@ -92,10 +96,10 @@ export function StudyNowWidget({ size }: { size: Z }) {
 
   const other = size === 'G' ? list[1] : undefined;
   return (
-    <W to="estudos" label="Estudando agora" size={size}>
-      <WHead right={`${now.done} de ${now.total}`}>ESTUDANDO AGORA</WHead>
-      <div className="wd-title">{now.topic ?? 'Tudo estudado'}</div>
-      <WMeta>{now.cycle.name}</WMeta>
+    <W to="estudos" label="Estudos hoje" size={size}>
+      <WHead right={`${now.done} de ${now.total}`}>ESTUDOS HOJE</WHead>
+      <div className="wd-title">{now.topic ? `Próximo: ${now.topic}` : 'Tudo estudado'}</div>
+      <WMeta>{revs ? `${now.cycle.name} · ${revLabel}` : now.cycle.name}</WMeta>
       {bar}
       {other && (
         <div className="wd-list">

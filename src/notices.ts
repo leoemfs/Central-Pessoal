@@ -20,10 +20,11 @@ import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
 import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, markMet, metAsks, metAskTitle, metAskYes, overdueContacts, toggleTalked } from './pessoas.ts';
 import { rainDetail, type Rain } from './tempo.ts';
+import { reviewsToday } from './revisar.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -244,6 +245,23 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         ref: h.id,
         done: 'Fiz',
         edit: { to: `nucleo/editar/${h.id}`, label: 'Corpo e mente' },
+      });
+    }
+  }
+
+  // M72b: revisões de Estudos para hoje (um aviso por dia, só se houver; a fila tem no máximo 20).
+  if (!hidden.has('estudos')) {
+    const n = reviewsToday(d.study, today);
+    if (n > 0) {
+      out.push({
+        key: `estudo:${today}`,
+        group: 'hoje',
+        kind: 'estudo',
+        title: `${n} ${n === 1 ? 'revisão' : 'revisões'} para hoje`,
+        meta: 'Estudos · lembrar sem olhar',
+        ref: 'revisar',
+        done: 'Revisar',
+        edit: { to: 'revisar', label: 'Revisar' },
       });
     }
   }

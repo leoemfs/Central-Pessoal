@@ -157,8 +157,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     // E81, Objetivos: desenho próprio em P, M e G (o cartão antigo saiu).
     { id: 'objetivos', label: 'Objetivos', node: <GoalsWidget size="G" />, sizes: { P: <GoalsWidget size="P" />, M: <GoalsWidget size="M" />, G: <GoalsWidget size="G" /> } },
-    // E81, Estudos: "Estudando agora" com desenho próprio em P, M e G (o cartão antigo saiu).
-    { id: 'estudos', label: 'Estudando agora', node: <StudyNowWidget size="G" />, sizes: { P: <StudyNowWidget size="P" />, M: <StudyNowWidget size="M" />, G: <StudyNowWidget size="G" /> } },
+    // E81, Estudos: desenho próprio em P, M e G. M72b: virou "Estudos hoje" (próximo tópico + revisões).
+    { id: 'estudos', label: 'Estudos hoje', node: <StudyNowWidget size="G" />, sizes: { P: <StudyNowWidget size="P" />, M: <StudyNowWidget size="M" />, G: <StudyNowWidget size="G" /> } },
     { id: 'paravoce', label: 'Para você', node: (
       <ForYou />
     ) },

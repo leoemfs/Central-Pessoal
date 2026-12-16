@@ -48,7 +48,7 @@ Todo módulo novo, e toda tela nova que gera algo com data ou pendência, passa 
 | **Núcleo** | hábito de hoje por fazer; hábito de ontem sem marcar (Fiz / Não fiz); rotina de agora | Seu dia; práticas da semana; sequência de hábitos |
 | **Diário** | "Como foi seu dia?" à noite, se não houve registro | Meu diário (último registro); humor da semana |
 | **Saúde** | água abaixo da meta à tarde; remédio na hora; "Acordei?" de manhã (sono) | água de hoje; sono da semana |
-| **Estudos** | revisão de cartões pendente; ciclo de estudo do dia | Estudando agora; horas da semana |
+| **Estudos** | **feito (M72b): "n revisões para hoje"** (um por dia, só se houver); ciclo de estudo do dia | **Estudos hoje** (M72b, antes Estudando agora); horas da semana |
 | **Listas** | lista de compras com itens há muito tempo (opcional) | listas fixadas |
 | **Objetivos** | prazo de objetivo chegando; meta parada há semanas | Objetivos (progresso) |
 | **Carreira** | reunião próxima; retorno de vaga para conferir | vagas em andamento |

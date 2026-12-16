@@ -8,6 +8,8 @@ import { Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconNam
 import { countNodes } from '../../mapas';
 import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
+import { ConcluirSheet } from './Concluir';
+import { concludePage } from '../../revisar';
 import { MapThumb } from './Mapas';
 import { DualProgress, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
@@ -64,7 +66,7 @@ export function NotebooksPage() {
 }
 
 type Extra = { label: string; hint: string; icon: IconName; run: () => void }[];
-type Edit = { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
+type Edit = { kind: 'concluir'; editing: boolean } | { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
 
 /** #/estudos/notebook/:id (capa: páginas, fontes, mapas…) e #/estudos/notebook/:id/:pagina (uma página). */
 export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: string; setExtra: (x: Extra | undefined) => void }) {
@@ -145,6 +147,22 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           }
         />
       )}
+      {edit?.kind === 'concluir' && page && (
+        <ConcluirSheet
+          page={page}
+          editing={edit.editing}
+          onClose={() => setEdit(null)}
+          onSave={(explain, rows) => {
+            if (explain !== null) savePage(page.id, (x) => concludePage(x, explain, rows, todayISO(), nowISO()), `Explicação e perguntas de ${page.name}`);
+            const st = page.topicId ? topicState(study.cycles, page.topicId) : null;
+            if (!edit.editing && st && page.topicId) {
+              const tid = page.topicId;
+              set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
+              notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
+            }
+          }}
+        />
+      )}
       {edit?.kind === 'sources' && page && (
         <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Fontes de ${page.name}`)} />
       )}
@@ -167,11 +185,10 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
     const course = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
     const upcoming = course && state ? courseView(study, course.id).next : null;
-    const setStatus = (to: 'feito' | 'andando') => {
+    const setStatus = (to: 'andando') => {
       if (!state || !page.topicId) return;
       const tid = page.topicId;
       set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === state.cycle.id ? setTopicStatus(c, tid, to, todayISO()) : c)) }));
-      if (to === 'feito') notify('Tópico concluído', 'Bom trabalho!');
     };
     return (
       <>
@@ -219,12 +236,15 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
                     Próximo: {upcoming.name} ›
                   </a>
                 )}
+                <button type="button" className="link" onClick={() => setEdit({ kind: 'concluir', editing: true })}>
+                  {page.questions.length ? `Explicação e perguntas (${page.questions.length} para revisar)` : 'Explicar e criar perguntas'}
+                </button>
                 <button type="button" className="link" onClick={() => setStatus('andando')}>
                   Desfazer
                 </button>
               </>
             ) : (
-              <button type="button" className="btn primary block" onClick={() => setStatus('feito')}>
+              <button type="button" className="btn primary block" onClick={() => setEdit({ kind: 'concluir', editing: false })}>
                 <Icon name="check" size={18} /> Concluí este tópico
               </button>
             )}

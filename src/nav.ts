@@ -62,6 +62,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Estudos', icon: 'cap', to: 'estudos', section: 'estudos' },
       { label: 'Ciclos', icon: 'repeat', to: 'ciclos', section: 'ciclos' },
+      { label: 'Revisar', icon: 'restore', to: 'revisar', section: 'revisar' },
       { label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
       { label: 'Meus notebooks', icon: 'notebook', to: 'estudos/notebooks' },
       { label: 'Fontes', icon: 'link', to: 'estudos/fontes' },

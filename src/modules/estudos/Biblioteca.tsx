@@ -9,6 +9,7 @@ import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
 import { courseView, listCourses, mineReach, removeCourse, removeMine, startCourse, type CourseTopic } from '../../curso';
 import { focusOn } from './Foco';
+import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
@@ -534,6 +535,10 @@ export function CursoPage({ id }: { id: string }) {
   const pct = v.total ? Math.round((v.done / v.total) * 100) : 0;
   const nextCycle = v.next?.cycleId ? study.cycles.find((c) => c.id === v.next!.cycleId) : undefined;
   const minutes = (topicId: string) => study.focus.filter((f) => f.topicId === topicId).reduce((n, f) => n + f.minutes, 0);
+  // M72b: marca de revisão no tópico e "n revisões para hoje" do curso.
+  const qs = questionsByTopic(study);
+  const mine = new Set(v.tracks.flatMap((t) => t.topics.map((x) => x.id)));
+  const revs = reviewDay(study, todayISO()).queue.filter((x) => x.page.topicId && mine.has(x.page.topicId)).length;
 
   function begin() {
     set((s) => startCourse(s, id, todayISO(), nowISO()));
@@ -593,6 +598,11 @@ export function CursoPage({ id }: { id: string }) {
             <Icon name="check" size={14} /> Curso concluído
           </span>
         )}
+        {revs > 0 && (
+          <a className="btn soft block" href="#/revisar">
+            <Icon name="restore" size={18} /> {revs} {revs === 1 ? 'revisão' : 'revisões'} para hoje
+          </a>
+        )}
         {v.started && v.outside > 0 && (
           <button type="button" className="link" onClick={begin}>
             Incluir no ciclo {plural(v.outside, 'tópico que falta', 'tópicos que faltam')}
@@ -623,7 +633,14 @@ export function CursoPage({ id }: { id: string }) {
                       {t.status === 'feito' ? <Icon name="check" size={14} /> : t.status === 'andando' ? <span /> : null}
                     </button>
                     <a href={t.pageId && v.notebookId ? `#/estudos/notebook/${v.notebookId}/${t.pageId}` : `#/estudos/trilha/${t.trackId}`}>
-                      <span className="st-course-topic-name">{t.name}</span>
+                      <span className="st-course-topic-name">
+                        {t.name}
+                        {qs.get(t.id) ? (
+                          <span className="st-rev-mark" title={`${qs.get(t.id)} para revisar`} aria-label={`tem ${qs.get(t.id)} para revisar`}>
+                            <Icon name="restore" size={12} />
+                          </span>
+                        ) : null}
+                      </span>
                       <small className={t.status === 'andando' ? 'st-ok' : 'muted'}>{meta(t)}</small>
                     </a>
                   </li>

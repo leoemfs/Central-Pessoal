@@ -1,6 +1,6 @@
 # Estudos definitivo: revisão de utilidade e método (M72)
 
-> Situação: **revisão feita e aprovada em 16/12** (Leonardo: "pode seguir recomendações"). **Prévia simples (16/12):** https://claude.ai/artifact/4QqX3ZyWCWLXz5wQYLKiwN (casa + Hoje, página do curso, Revisar, Concluí), **aprovada em 16/12** ("ótimo, vamos fazer"). **Feito:** M71a (v0.260.0), M72a (v0.261.0).
+> Situação: **revisão feita e aprovada em 16/12** (Leonardo: "pode seguir recomendações"). **Prévia simples (16/12):** https://claude.ai/artifact/4QqX3ZyWCWLXz5wQYLKiwN (casa + Hoje, página do curso, Revisar, Concluí), **aprovada em 16/12** ("ótimo, vamos fazer"). **Feito:** M71a (v0.260.0), M72a (v0.261.0), M72b (v0.262.0).
 > **Casa de Estudos preservada** (16/12, Leonardo: "sou apegado à tela inicial de Estudos"): o bloco de cima (Biblioteca, Meus notebooks, Foco, Fontes e Mapas mentais) fica **com o mesmo visual**; muda só o que está dentro de cada porta.
 > Vem **antes** do M71 (Biblioteca de conteúdos), porque muda a Biblioteca e a casa de Estudos.
 > Base: `modulo-estudos.md` (v0.21), `estudos-v2.md` (notebooks, editor, mapas), `estudos-importar-curso.md` (importar, PDF, coleções, cronograma), `estudos-jornada.md` (só plano) e o código em `src/modules/estudos/`.
@@ -73,7 +73,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **Jornada** | **Recompensar aprender** | Ver Ligações |
 
 ## Como fica a tela
-- **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca. *(Hoje, desde o M72a: Ciclos · Estudos · Biblioteca; o Revisar entra no lugar da Biblioteca no M72b.)*
+- **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca. *(Feito no M72b, v0.262.0.)*
 - **Casa de Estudos (mantida, pedido de 16/12):** o bloco de cima fica igual ao de hoje: **Biblioteca** e **Meus notebooks** lado a lado, **Foco** na largura toda, **Fontes** e **Mapas mentais** embaixo. Ajustes só de texto e destino:
   - Biblioteca: "Cursos, livros e materiais" e a contagem "n cursos · n livros".
   - Fontes vira **Materiais** (mesmo lugar, mesmo ícone de link), quando o M71b juntar os dois.
@@ -81,7 +81,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
   - **Novo, logo abaixo do bloco:** cartão **Hoje** com "Próximo tópico: X" (**Estudar agora**) e "**n** revisões para hoje" (**Revisar**). Depois, os cartões de hoje (Como usar, Importar um curso, Continuar o último notebook).
 - **Botão +:** Importar um curso, Novo notebook, Novo material, Novo mapa, Novo ciclo; por último, separado, **Categorias**.
 - **Página do curso:** cabeçalho com progresso e "Estudar agora"; lista de trilhas › tópicos com situação, ✓ do exercício e marca de "tem revisão"; tocar no tópico abre o texto (página do notebook) com "Concluí" embaixo; no fim, o cartão **Projeto**.
-  - **Feito no M72a (16/12):** progresso, Começar/Estudar agora, trilhas recolhíveis, Concluí simples embaixo do texto, barra com Biblioteca no lugar do Roadmaps. **Fica para o M72b:** a folha de explicar no Concluí, "Revisões: n", marca de revisão, Revisar na barra. **M72c:** ✓ do exercício e cartão Projeto.
+  - **Feito no M72a (16/12):** progresso, Começar/Estudar agora, trilhas recolhíveis, Concluí simples embaixo do texto, barra com Biblioteca no lugar do Roadmaps. **Feito no M72b (16/12):** folha Concluí (explicar + até 3 perguntas com resposta curta), "n revisões para hoje" e marca de revisão no tópico, Revisar na barra. **M72c:** ✓ do exercício e cartão Projeto.
 
 ## Ligações (padrão do app)
 - **Jornada:** construir o `studyRewards` de `estudos-jornada.md`, ajustado: tópico concluído **com explicação** (INT +2), revisão do dia feita (INT +1, uma vez por dia), curso concluído (INT +5, DIS +2), projeto entregue (INT +3, SAB +2). Foco continua (+3 INT). Missões: "Faça as revisões 5 dias seguidos", "Conclua 3 tópicos explicando". Tudo calculado dos dados (desmarcar tira).
@@ -92,12 +92,21 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 - **Dados:** campos novos na página do tópico (`explain`, `questions[]` com `q`, `a`, `step`, `due`) e `project` no curso, todos com padrão em `normalize()`. Regra pura dos intervalos em `src/revisar.ts` com testes.
 - **Design:** prévia **simples** da casa nova, da página do curso e de Revisar antes de construir.
 
+## Como ficou o M72b (v0.262.0, 16/12)
+- **Folha "Concluí"** (`Concluir.tsx`): tocar em "Concluí este tópico" abre a folha com **1. Explique com suas palavras** e **2. Perguntas para revisar (até 3)**, cada uma com resposta curta. **Pular** conclui sem guardar; **Concluir tópico** guarda e conclui. Sem perguntas, a explicação vira a pergunta "Explique com suas palavras: <tópico>". Depois de concluído, "Explicação e perguntas (n para revisar)" reabre a folha para editar. O questionário de múltipla escolha do curso chega no M72c.
+- **Regra** (`src/revisar.ts`, com testes): intervalos 1, 3, 7, 21 e 60 dias; **Lembrei** sobe um passo, **Mais ou menos** repete o passo, **Não lembrei** volta para amanhã; fila de hoje com no máximo **20 por dia**, contando as já feitas (atrasadas não acumulam). Sem nota nem pontuação.
+- **Tela Revisar** (`#/revisar`, barra de Estudos: Ciclos · Estudos · Revisar; Biblioteca guardada como extra): "Hoje: x de y", barra de progresso, uma pergunta por vez, Mostrar resposta (resposta + sua explicação), 3 botões com o "quando volta" e Desfazer.
+- **Página do curso:** botão "n revisões para hoje" e marca ↺ nos tópicos com perguntas.
+- **Aviso no sino:** "n revisões para hoje" (um por dia, só se houver; Revisar abre a tela). **Widget:** "Estudando agora" virou **Estudos hoje** (próximo tópico + revisões, botão Revisar).
+- **Dados:** `explain`, `questions[]` (`id`, `q`, `a`, `step`, `due`, `seen`) na página, com padrão em `normalizeStudy()`. `seen` (último dia revisado) serve ao limite do dia.
+- **Fica para depois:** cartão **Hoje** da casa de Estudos (M72e), Jornada das revisões (M72d), "revisões feitas" na Revisão semanal.
+
 ## Divisão em partes (ordem recomendada)
 | Parte | O que entra | Tam. |
 |---|---|---|
 | **M71a** ✅ v0.260.0 | Biblioteca: abas, cursos à mostra, prateleiras por categoria (coleções viram categorias), Referência sai (catálogo vai para "Ideias de curso" no Importar) | M |
 | **M72a** ✅ v0.261.0 | **Página do curso** única (curso + notebook juntos), "Começar" cria o ciclo, "Estudar agora" com Foco; Roadmaps sai | M a G |
-| **M72b** | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
+| **M72b** ✅ v0.262.0 | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
 | **M72c** | Importar: prompt com Perguntas, **Questionário** e Projeto; formulários no app; cartão Projeto no curso; Carreira lê projetos | M |
 | **M72d** | Jornada: recompensas de aprender e missões | M |
 | **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
