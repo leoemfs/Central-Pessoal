@@ -28,6 +28,7 @@ import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
+import { normalizeSpecialDates } from './memorias.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
@@ -74,7 +75,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER } },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -98,6 +99,7 @@ export function emptyData(): AppData {
     metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
     bigGoals: [],
     people: [],
+    specialDates: [],
     workoutGoal: 3,
     exerciseVideos: {},
     deleted: {},
@@ -268,6 +270,7 @@ export function normalize(raw: unknown): AppData {
       journalOrder: settings.journalOrder === 'antigos' ? 'antigos' : 'recentes',
       notesView: settings.notesView === 'lista' ? 'lista' : 'grade',
       journalMemoHiddenOn: typeof settings.journalMemoHiddenOn === 'string' ? settings.journalMemoHiddenOn : '',
+      freeCardHiddenOn: typeof settings.freeCardHiddenOn === 'string' ? settings.freeCardHiddenOn : '',
       noteCategories: cleanNames(settings.noteCategories, DEFAULT_NOTE_CATEGORIES),
       ideaTags: cleanNames(settings.ideaTags, DEFAULT_IDEA_TAGS),
       moodTags: cleanNames(settings.moodTags, []),
@@ -275,6 +278,7 @@ export function normalize(raw: unknown): AppData {
       googleCalendar: normalizeGoogleCalendar(settings.googleCalendar),
       notices: normalizeNotices(settings.notices),
       weather: normalizeWeather(settings.weather),
+      lastQuickList: typeof settings.lastQuickList === 'string' && settings.lastQuickList ? settings.lastQuickList : null,
     },
     // Quem já tinha dados (atualização ou backup) não vê a entrevista de surpresa.
     profile: normalizeProfile(r.profile, Object.keys(r).length > 0),
@@ -298,6 +302,7 @@ export function normalize(raw: unknown): AppData {
     metaChallenges: normalizeChallenges(r.metaChallenges),
     bigGoals: normalizeBigGoals(r.bigGoals),
     people: normalizePeople(r.people),
+    specialDates: normalizeSpecialDates(r.specialDates),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},

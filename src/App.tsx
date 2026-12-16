@@ -113,7 +113,7 @@ export const SECTIONS: Section[] = [
   { path: 'tarefas', label: 'Tarefas', icon: 'tasks', view: TarefasPage, fab: 'tarefas/nova' },
   { path: 'proximos', label: 'Próximos', icon: 'list', view: ProximosPage },
   { path: 'humor', label: 'Humor', icon: 'smile', view: HumorPage },
-  { path: 'memorias', label: 'Memórias', icon: 'image', view: MemoriasPage, fab: 'diario/nova' },
+  { path: 'memorias', label: 'Memórias', icon: 'image', view: MemoriasPage, fab: 'memorias/menu' },
   // O + de Estudos fica dentro do próprio módulo (muda conforme a tela: notebook, mapa…).
   { path: 'estudos', label: 'Estudos', icon: 'cap', view: Estudos },
   { path: 'ciclos', label: 'Ciclos', icon: 'repeat', view: CiclosPage },

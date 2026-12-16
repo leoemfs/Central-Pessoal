@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { useStore } from './store';
 import { EditBar, startEditing, useEditScreen, type CardDef } from './Cards';
 import { HOME_SCREEN, HOME_WIDGETS, homeGrid } from './homeCards';
+import { isListWidget } from './listWidgets';
 import { addToStack, addWidget, dayPart, gridFromLayout, isStack, moveSlot, orderStack, removeSlot, rotateIndex, rotateKey, setGirar, setSize, shownSize, SIZES, stackSlots, toAdd, toggleColor, unstack, widgetTone, type WSize, type WSlot } from './widgetGrid';
 import { MODULES } from './setup';
 import { Icon, notify, Sheet, Toggle } from './ui';
@@ -25,7 +26,12 @@ const MODULE_ORDER = MODULES.map((m) => m.id);
 const sizesOf = (c: CardDef | undefined): WSize[] => (c?.sizes ? SIZES.filter((z) => c.sizes![z] !== undefined) : ['G']);
 const nodeOf = (c: CardDef | undefined, z: WSize) => (c?.sizes ? c.sizes[z] : c?.node);
 const moduleName = (id: string) => MODULES.find((m) => m.id === id)?.label ?? 'Geral';
-const modOf = (id: string) => HOME_WIDGETS.find((w) => w.id === id)?.mod;
+const modOf = (id: string) => (isListWidget(id) ? 'arquivo' : HOME_WIDGETS.find((w) => w.id === id)?.mod);
+/** Catálogo de "+ Adicionar widget": o fixo e mais um widget por lista (os cartões `lista:<id>` que o Início montou). */
+const catalogOf = (byId: Map<string, CardDef>) => [
+  ...HOME_WIDGETS,
+  ...[...byId.values()].filter((c) => isListWidget(c.id)).map((c) => ({ id: c.id, label: c.label, mod: 'arquivo' })),
+];
 const SIZE_RANK: Record<WSize, number> = { P: 0, M: 1, G: 2 };
 /** Tamanho na tela de cada widget de um lugar e o do lugar (o maior). Altura fixa só se todos têm o desenho do tamanho. */
 function slotSizes(s: WSlot, members: string[], byId: Map<string, CardDef>) {
@@ -279,7 +285,7 @@ export function WidgetGrid({ cards, onDrop }: { cards: CardDef[]; onDrop?: (d: D
     if (editStack !== null && !stackOpen) setEditStack(null);
   }, [editStack, stackOpen]);
   const options = toAdd(
-    HOME_WIDGETS.filter((w) => byId.has(w.id)),
+    catalogOf(byId).filter((w) => byId.has(w.id)),
     saved,
     MODULE_ORDER,
   );
@@ -560,7 +566,7 @@ function EditStackSheet({
   const take = (id: string) => {
     const before = grid;
     onChange((g, i) => unstack(g, i, id));
-    notify(`${byId.get(id)?.label ?? 'Widget'} saiu da pilha`, members.length === 2 ? 'Ficou um só: a pilha se desfez.' : undefined, {
+    notify(`${byId.get(id)?.label ?? 'Widget'} voltou ao Início`, members.length === 2 ? 'Ficou um só: a pilha se desfez.' : 'Saiu da pilha e ficou logo ao lado dela.', {
       action: { label: 'Desfazer', fn: () => onUndo(before) },
     });
   };
@@ -622,7 +628,7 @@ function EditStackSheet({
   };
 
   const options = toAdd(
-    HOME_WIDGETS.filter((w) => byId.has(w.id) && !members.includes(w.id) && zOf(w.id) === z0),
+    catalogOf(byId).filter((w) => byId.has(w.id) && !members.includes(w.id) && zOf(w.id) === z0),
     s.widgets.map((w) => ({ tamanho: s.tamanho, semCor: false, widgets: [w], girar: false })),
     MODULE_ORDER,
   ).flatMap((g) => g.widgets);
@@ -659,7 +665,7 @@ function EditStackSheet({
           );
         })}
       </ul>
-      <p className="muted small">Arraste pela alça para mudar a ordem; deslize para o lado para tirar. Com um só, a pilha se desfaz.</p>
+      <p className="muted small">Arraste pela alça para mudar a ordem; deslize para o lado para tirar (ele volta ao Início, ao lado da pilha). Com um só, a pilha se desfaz.</p>
       {adding ? (
         <section className="wadd-group">
           <h4>Adicionar à pilha</h4>

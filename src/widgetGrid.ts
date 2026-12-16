@@ -57,12 +57,15 @@ export function gridFromLayout(widgets: WidgetInfo[], layout: CardLayout | undef
   return arrange(widgets, layout).shown.map((w) => slot(w.id, sizeOf(w)));
 }
 
-/** A grade que vale: a salva (sem widgets que não existem mais) ou a que sai do layout antigo. */
-export function resolveGrid(widgets: WidgetInfo[], grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
+/**
+ * A grade que vale: a salva (sem widgets que não existem mais) ou a que sai do layout antigo.
+ * `keep`: widgets que não estão no catálogo fixo e ficam assim mesmo (ex.: um widget por lista, `lista:<id>`).
+ */
+export function resolveGrid(widgets: WidgetInfo[], grid: WSlot[] | null | undefined, layout: CardLayout | undefined, keep?: (id: string) => boolean): WSlot[] {
   if (!grid) return gridFromLayout(widgets, layout);
   const ids = new Set(widgets.map((w) => w.id));
   return grid.flatMap((s) => {
-    const ws = s.widgets.filter((id) => ids.has(id));
+    const ws = s.widgets.filter((id) => ids.has(id) || !!keep?.(id));
     return ws.length ? [{ ...s, widgets: ws }] : [];
   });
 }
@@ -165,13 +168,16 @@ export function orderStack(grid: WSlot[], i: number, widgets: string[]): WSlot[]
   });
 }
 
-/** Tira um widget da pilha (sai do Início). Ficou só um: a pilha se desfaz (e "Girar sozinha" desliga). */
+/**
+ * Tira um widget da pilha: ele volta ao Início sozinho, logo depois da pilha, do tamanho e da cor dela.
+ * Ficou só um: a pilha se desfaz (e "Girar sozinha" desliga). Lugar que não é pilha fica como está.
+ */
 export function unstack(grid: WSlot[], i: number, id: string): WSlot[] {
   return grid.flatMap((s, j) => {
-    if (j !== i) return [s];
+    if (j !== i || !isStack(s) || !s.widgets.includes(id)) return [s];
     const ws = s.widgets.filter((w) => w !== id);
-    if (!ws.length) return [];
-    return [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }];
+    const alone: WSlot = { tamanho: s.tamanho, semCor: s.semCor, widgets: [id], girar: false };
+    return [{ ...s, widgets: ws, girar: ws.length > 1 && s.girar }, alone];
   });
 }
 

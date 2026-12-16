@@ -111,6 +111,10 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
         .map((p) => ({ key: p.id, icon: 'people' as IconName, title: p.name || 'Sem nome', meta: p.relation || 'Pessoa', to: `pessoas/abrir-${p.id}` })),
     );
+    // M69: datas especiais de Memórias.
+    add('diario', 'Datas especiais', () =>
+      data.specialDates.filter((s) => has(s.title)).map((s) => ({ key: s.id, icon: 'heart' as IconName, title: s.title, meta: `Data especial · ${formatDMY(s.date)}`, to: `memorias/abrir-${s.id}` })),
+    );
     add('arquivo', 'Notas', () =>
       data.notes.filter((n) => has(n.title, n.content, n.category)).map((n) => ({ key: n.id, icon: (n.kind === 'ideia' ? 'bulb' : 'note') as IconName, title: n.title || 'Sem título', meta: `${n.archived ? 'Arquivada · ' : n.kind === 'ideia' ? 'Ideia · ' : ''}${n.content.slice(0, 60)}`, to: `${noteSection(n)}/abrir-${n.id}` })),
     );

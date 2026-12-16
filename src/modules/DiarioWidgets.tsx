@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useStore } from '../store';
 import { MOODS, moodInfo } from '../mood';
 import { entriesThisWeek, lastEntries, lastNotes, moodDays, moodSnap, moodToday, quickNote, restoreMood, tapMood, undoQuickNote } from '../diarioWidgets';
@@ -7,6 +7,7 @@ import { Icon, notify, Sheet } from '../ui';
 import { go } from '../router';
 import { W, WBig, WBtns, WHead, WMeta, WRow } from '../widgetUi';
 import { MoodCard } from './Humor';
+import { SaveToListMenu } from './ListWidgets';
 import { entryTitle } from './Diario';
 import type { MoodEntry, NoteKind } from '../types';
 
@@ -14,7 +15,7 @@ import type { MoodEntry, NoteKind } from '../types';
  * E81, Diário: widgets do Início em P, M e G (catálogo https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf, jeito A).
  * - Humor do dia (id `humor`, era o cartão "Como você está hoje?"): os rostos num toque; marcado, "Hoje: Ótimo" e Editar; G com a semana.
  * - Meu diário (id `diario`): os últimos registros e "Nova atualização".
- * - Anotar (id `anotar`, novo, começa fora da grade): uma linha que vira Nota ou Ideia.
+ * - Anotar (id `anotar`, novo, começa fora da grade): uma linha que vira Nota, item de Lista (menu "Salvar em") ou Ideia.
  * Tudo com Desfazer. Tocar fora dos botões abre o módulo.
  */
 type Z = 'P' | 'M' | 'G';
@@ -171,6 +172,8 @@ export function JournalWidget({ size }: { size: Z }) {
 export function QuickNoteWidget({ size }: { size: Z }) {
   const { data, update } = useStore();
   const [text, setText] = useState('');
+  const [toList, setToList] = useState(false);
+  const btns = useRef<HTMLDivElement>(null);
 
   const save = (kind: NoteKind) => {
     const t = text.trim();
@@ -201,12 +204,16 @@ export function QuickNoteWidget({ size }: { size: Z }) {
           ))}
         </div>
       )}
-      <WBtns
-        items={[
-          { label: 'Nota', onClick: () => save('nota') },
-          { label: 'Ideia', onClick: () => save('ideia') },
-        ]}
-      />
+      <div ref={btns} className="wd-btnwrap">
+        <WBtns
+          items={[
+            { label: 'Nota', onClick: () => save('nota') },
+            { label: 'Lista', onClick: () => text.trim() && setToList(true) },
+            { label: 'Ideia', onClick: () => save('ideia') },
+          ]}
+        />
+      </div>
+      {toList && <SaveToListMenu anchor={btns.current} text={text} onDone={() => (setText(''), setToList(false))} onClose={() => setToList(false)} />}
     </W>
   );
 }

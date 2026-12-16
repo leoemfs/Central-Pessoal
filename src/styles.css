@@ -18810,3 +18810,71 @@ body:not(.no-glass) .mj-wins {
 .loc-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people-btn { width: 100%; background: var(--raised); border-radius: 12px; margin: 4px 0 12px; gap: 12px; }
 .pick-people .person-av { width: 34px; height: 34px; font-size: 14px; }
+
+/* M69 parte 2: Aniversários chegando e Conquistas guardadas */
+.memo-dates .row { width: 100%; text-align: left; }
+.memo-when {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.memo-when.soon { color: var(--accent-text, var(--green-text)); }
+.tile-icon.memo-today { background: var(--accent, var(--green)); color: #06130a; }
+.tile-icon.memo-win { color: var(--accent-text, var(--green-text)); }
+
+/* 16/12: widgets de lista (itens para marcar, "+ Adicionar item") e o botão Lista do Anotar com o menu "Salvar em". */
+.wd-btnwrap { margin-top: auto; }
+.wd-checks { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.wd-checks > .wd-check { flex: none; }
+.wd-addbtn, .wd-additem { flex: none; }
+.wd-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.wd-check:first-child { border-top: 0; }
+.wd-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 55%, transparent);
+}
+.wd-check.done .wd-box { background: var(--accent); box-shadow: none; color: #000; }
+.wd-check.done .wd-row-t { color: var(--muted); text-decoration: line-through; }
+.wd-P .wd-check { min-height: 30px; font-size: 0.8rem; }
+.wd-P .wd-box { width: 18px; height: 18px; }
+.wd-addbtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.wd-additem { margin-top: auto; padding-top: 6px; }
+.list-pop-t { padding: 6px 16px 4px; font-size: 0.75rem; color: var(--muted); }
+.page-menu.list-pop button.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--muted); }
+.page-menu.list-pop button + button,
+.page-menu.list-pop .list-pop-t + button { border-top: 1px solid var(--border); }
+.page-menu.list-pop .list-pop-t + button { border-top: 0; }

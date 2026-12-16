@@ -87,9 +87,14 @@ test('E81 pilhas: ordem, tirar (só um desfaz a pilha e desliga girar) e adicion
   assert.deepEqual(orderStack(g, 0, ['c', 'a'])[0].widgets, ['a', 'b', 'c']);
   g = unstack(g, 0, 'b');
   assert.deepEqual(g[0], { ...slot('a'), widgets: ['a', 'c'], girar: true });
+  assert.deepEqual(g[1], slot('b'), 'volta ao Início, logo depois da pilha');
   g = unstack(g, 0, 'a');
+  assert.deepEqual(g.map((x) => x.widgets), [['c'], ['a'], ['b'], ['d']]);
   assert.deepEqual(g[0], slot('c'));
-  assert.deepEqual(unstack([slot('x')], 0, 'x'), []);
+  const x = [slot('x')];
+  assert.equal(unstack(x, 0, 'x')[0], x[0], 'widget solto não some');
+  const cor = unstack([{ ...slot('p', 'G'), widgets: ['p', 'q'], semCor: true }], 0, 'q');
+  assert.deepEqual(cor[1], { ...slot('q', 'G'), semCor: true });
   const h = addToStack([slot('a'), slot('d')], 0, 'd');
   assert.deepEqual(h.map((x) => x.widgets), [['a', 'd']]);
   assert.equal(setGirar([slot('a')], 0, true)[0].girar, false);
