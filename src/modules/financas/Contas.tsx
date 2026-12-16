@@ -154,8 +154,8 @@ function AccountDetail({ id, onClose, onEdit }: { id: string; onClose: () => voi
               <Icon name="swap" size={18} /> Transferir
             </button>
           )}
-          <button type="button" className="btn" onClick={() => onEdit(a)}>
-            <Icon name="settings" size={18} /> Editar
+          <button type="button" className="btn soft" onClick={() => onEdit(a)}>
+            <Icon name="edit" size={18} /> Editar
           </button>
         </div>
         {boxes.length > 0 && <p className="muted small">Caixinhas nesta conta: {boxes.map((b) => b.name).join(', ')} (o dinheiro delas não entra no saldo).</p>}

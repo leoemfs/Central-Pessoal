@@ -3,7 +3,7 @@ import { useStore } from '../store';
 import { MOODS, moodInfo } from '../mood';
 import { entriesThisWeek, lastEntries, lastNotes, moodDays, moodSnap, moodToday, quickNote, restoreMood, tapMood, undoQuickNote } from '../diarioWidgets';
 import { fromISO, relativeDay, toISO, todayISO, uid } from '../utils';
-import { notify, Sheet } from '../ui';
+import { Icon, notify, Sheet } from '../ui';
 import { go } from '../router';
 import { W, WBig, WBtns, WHead, WMeta, WRow } from '../widgetUi';
 import { MoodCard } from './Humor';
@@ -79,8 +79,8 @@ export function MoodWidget({ size }: { size: Z }) {
 
   // Editar pequeno no canto de cima; no lugar do botão grande fica a semana (16/12).
   const editBtn = (
-    <button type="button" className="wd-headbtn" onClick={() => setEdit(true)}>
-      {size === 'P' ? '✎' : '✎ Editar'}
+    <button type="button" className="wd-headbtn" aria-label="Editar humor" onClick={() => setEdit(true)}>
+      <Icon name="edit" size={13} />{size !== 'P' && ' Editar'}
     </button>
   );
   const detail = m.tags.length ? m.tags.join(' · ') : m.noted ? 'anotado no Diário' : 'Sem detalhes';

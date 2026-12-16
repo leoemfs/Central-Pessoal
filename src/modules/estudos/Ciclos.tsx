@@ -259,8 +259,8 @@ function CicloPage({ id }: { id: string }) {
         </button>
       )}
       {c.finishedAt && (
-        <button type="button" className="btn ghost" onClick={() => setEdit(true)}>
-          Editar ciclo
+        <button type="button" className="btn soft" onClick={() => setEdit(true)}>
+          <Icon name="edit" size={18} /> Editar ciclo
         </button>
       )}
       {edit && <CycleEdit cycle={c} onClose={() => setEdit(false)} />}

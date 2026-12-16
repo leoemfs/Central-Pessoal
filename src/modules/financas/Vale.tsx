@@ -206,7 +206,7 @@ export function VoucherDetail({ id, onClose, onEdit }: { id: string; onClose: ()
         )}
       </div>
       <div className="btn-row">
-        <button type="button" className="btn" onClick={() => onEdit(v)}>
+        <button type="button" className="btn soft" onClick={() => onEdit(v)}>
           <Icon name="edit" size={18} /> Editar e ajustar saldo
         </button>
         <button type="button" className="btn danger" onClick={del}>

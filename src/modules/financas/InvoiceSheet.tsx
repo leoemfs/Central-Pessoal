@@ -129,7 +129,7 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
         )}
 
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => setEditingCard(true)}>
+          <button type="button" className="btn soft" onClick={() => setEditingCard(true)}>
             <Icon name="edit" size={18} /> Editar cartão
           </button>
           <button type="button" className="btn danger" onClick={deleteCard}>

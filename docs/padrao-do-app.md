@@ -51,6 +51,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 - [ ] **Ícones seguem o tema** (Clássico ou Flat, Colorido ou Monocromático): ícone de módulo com `data-mod="<módulo>"`; item que veio de outro módulo usa a cor desse módulo (ex.: Próximos).
 - [ ] Lista de opções no formato das Configurações (`set-group`/`set-row`) quando for uma lista de itens para abrir.
 - [ ] Funciona no **celular** (Pixel 7) e no **computador** (faixa do meio; ⋮ na linha do caminho).
+- [ ] **Botão Editar (padrão, 16/12, Leonardo):** sempre `btn soft` (fundo cinza, sem borda) com o lápis `<Icon name="edit" />` antes do texto ("Editar", "Editar cartão"…). Nada de emoji ✎, engrenagem ou outro lápis. O tamanho segue o lugar: normal com ícone 18, `small` com ícone 16, `block` quando ocupa a linha; nos cantos de widget, `wd-headbtn` (ícone 13; no P só o lápis). Lápis só com ícone nas listas (`IconButton`) continua igual. Ação principal da tela (botão verde, ex.: "Editar em tela cheia") fica verde.
 - **Efeito guardado: brilho de destaque** (10/12, Leonardo gostou na prévia da Metamorfose; guardado para usar no futuro). Um degradê redondo que acende do alto para o preto, **na cor de destaque da pessoa**. Serve para telas especiais (eventos, abertura, conquistas), não para telas comuns. Prévia: https://claude.ai/artifact/BoJrexXtCQfBg6GP9Jt9ab (tela "Abertura do evento"). CSS pronto:
   ```css
   .brilho-destaque {

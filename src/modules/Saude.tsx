@@ -721,7 +721,7 @@ function DietTab({ onEdit, onCreate }: { onEdit: (p: DietPlan) => void; onCreate
               <li key={o.id} className="row">
                 <span className="row-body"><span className="row-title">{o.name}</span><span className="row-meta">{o.source === 'nutri' ? 'Da nutricionista' : 'Montado por você'}</span></span>
                 <span className="btn-row">
-                  <button type="button" className="btn soft small" onClick={() => onEdit(o)}>Editar</button>
+                  <button type="button" className="btn soft small" onClick={() => onEdit(o)}><Icon name="edit" size={16} /> Editar</button>
                   <button type="button" className="btn primary small" onClick={() => { update(choosePlan(o.id)); notify('Plano em uso', o.name); }}>Usar</button>
                 </span>
               </li>
