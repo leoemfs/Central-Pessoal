@@ -121,7 +121,7 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
         )}
 
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => setEditing(true)}>
+          <button type="button" className="btn soft" onClick={() => setEditing(true)}>
             <Icon name="edit" size={18} /> Editar
           </button>
           <button type="button" className="btn danger" onClick={askDelete}>

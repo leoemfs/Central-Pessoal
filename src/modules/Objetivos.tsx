@@ -223,7 +223,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
       </div>
 
       {editable && !editing && (
-        <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => setEditing(true)}>
+        <button type="button" className="btn soft block" style={{ marginTop: 8 }} onClick={() => setEditing(true)}>
           <Icon name="edit" size={16} /> Editar meta
         </button>
       )}

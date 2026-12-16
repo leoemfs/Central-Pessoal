@@ -58,8 +58,8 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
               {m.note ? ' · anotado no Diário' : ''}
             </span>
           </div>
-          <button type="button" className="btn small" onClick={() => setEditing(true)}>
-            Editar
+          <button type="button" className="btn soft small" onClick={() => setEditing(true)}>
+            <Icon name="edit" size={16} /> Editar
           </button>
         </div>
       </section>
@@ -172,8 +172,8 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
       title="Todas as opções"
       onClose={onClose}
       badge={
-        <button type="button" className="btn small" onClick={() => setEdit(!edit)}>
-          {edit ? 'Pronto' : 'Editar'}
+        <button type="button" className={edit ? 'btn small' : 'btn soft small'} onClick={() => setEdit(!edit)}>
+          {edit ? 'Pronto' : <><Icon name="edit" size={16} /> Editar</>}
         </button>
       }
     >

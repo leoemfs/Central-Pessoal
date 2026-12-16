@@ -805,7 +805,7 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
       </div>
       <div className="btn-row">
         {!archived && (
-          <button type="button" className="btn" onClick={() => onEdit(h)}>
+          <button type="button" className="btn soft" onClick={() => onEdit(h)}>
             <Icon name="edit" size={18} /> Editar
           </button>
         )}

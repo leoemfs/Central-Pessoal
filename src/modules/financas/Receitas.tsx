@@ -269,7 +269,7 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
         )}
 
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => setEditing(true)}>
+          <button type="button" className="btn soft" onClick={() => setEditing(true)}>
             <Icon name="edit" size={18} /> Editar
           </button>
           <button

@@ -2039,8 +2039,8 @@ function ProductSheet({ productId, onClose }: { productId: string; onClose: () =
           </ul>
         </div>
       )}
-      <button type="button" className="btn block" onClick={() => setEditing(true)}>
-        <Icon name="pencil" size={18} /> Editar produto
+      <button type="button" className="btn soft block" onClick={() => setEditing(true)}>
+        <Icon name="edit" size={18} /> Editar produto
       </button>
     </Sheet>
   );

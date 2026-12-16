@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
-import { Chips, Sheet, Toggle } from '../ui';
+import { Chips, Icon, Sheet, Toggle } from '../ui';
 import { chestIcon, homeIcon, itemById, itemIcon, medalIcon, petIcon, PETS, RARITY, trophyIcon } from '../jornada/catalog';
 import { TITLES } from '../jornada/rules';
 import { CODEX_CATS, codexEntries, codexSummary, type CodexCat, type CodexEntry } from '../jornada/codex';
@@ -151,8 +151,8 @@ function CodexDetail({ e, icon, onClose, onEdit }: { e: CodexEntry; icon: string
           </div>
         )}
         {spr && e.owned && (
-          <button type="button" className="btn primary block" onClick={onEdit}>
-            Editar nome e cor
+          <button type="button" className="btn soft block" onClick={onEdit}>
+            <Icon name="edit" size={18} /> Editar nome e cor
           </button>
         )}
       </div>

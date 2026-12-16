@@ -234,7 +234,7 @@ function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () =>
         )}
       </div>
       <div className="btn-row">
-        <button type="button" className="btn" onClick={() => onEdit(b)}>
+        <button type="button" className="btn soft" onClick={() => onEdit(b)}>
           <Icon name="edit" size={18} /> Editar
         </button>
         <button type="button" className="btn danger" onClick={del}>
