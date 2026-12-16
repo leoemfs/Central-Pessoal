@@ -119,6 +119,10 @@ body {
 body.sheet-open {
   overflow: hidden;
 }
+/* No computador, o espaço da barra de rolagem fica reservado: travar a rolagem (central de avisos, janelas) não mexe a tela de trás. */
+html {
+  scrollbar-gutter: stable;
+}
 h1,
 h2,
 h3,
