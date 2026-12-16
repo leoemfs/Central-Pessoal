@@ -18,12 +18,12 @@ import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
-import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, overdueContacts, toggleTalked } from './pessoas.ts';
+import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, markMet, metAsks, metAskTitle, metAskYes, overdueContacts, toggleTalked } from './pessoas.ts';
 import { rainDetail, type Rain } from './tempo.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'tempo';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -209,6 +209,23 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         ref: p.id,
         done: 'Falei hoje',
         edit: { to: `visitas/abrir-${p.id}`, label: 'Pessoas' },
+      });
+    }
+  }
+
+  // N17.7: depois de um compromisso com pessoas, pergunta leve "Você viu…?" (Vi marca o dia; Não fui tira o aviso).
+  if (!hidden.has('pessoas') && !hidden.has('agenda')) {
+    for (const a of metAsks(d, today)) {
+      const e = a.event;
+      out.push({
+        key: `encontro:${e.id}:${e.date}`,
+        group: 'hoje',
+        kind: 'encontro',
+        title: metAskTitle(a),
+        meta: `${e.title} · ${when(e.date, today)}`,
+        ref: e.id,
+        ask: { yes: metAskYes(a.people.length), no: 'Não fui' },
+        edit: { to: `agenda/editar/${e.id}`, label: 'Agenda' },
       });
     }
   }
@@ -430,6 +447,8 @@ export function noticeDone(d: AppData, n: Notice, today: string): AppData {
       const i = d.incomes.find((x) => x.id === n.ref);
       return i ? receiveIncome(d, i.id, today, i.amount) : d;
     }
+    case 'encontro':
+      return dismissNotices(markMet(d, n.ref), [n], today);
     case 'contato': {
       const p = d.people.find((x) => x.id === n.ref);
       return p && !p.talked.includes(today) ? { ...d, people: d.people.map((x) => (x.id === p.id ? toggleTalked(p, today) : x)) } : d;

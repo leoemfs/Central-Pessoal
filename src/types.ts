@@ -31,6 +31,8 @@ export interface CalendarEvent {
   remind?: boolean;
   /** Criado por outro módulo e mantido por ele (ex.: "carreira/abrir-m-<id>"): tocar abre a origem. */
   origin?: string;
+  /** Pessoas do compromisso (N17.7): ids de `people`. Ausente ou vazio = sem pessoas. */
+  people?: string[];
 }
 
 /** ritual = rotina já incorporada · construir = hábito novo · abandonar = hábito a deixar. */
