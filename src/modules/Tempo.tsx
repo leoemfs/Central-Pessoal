@@ -6,7 +6,7 @@ import { Card, Empty, Icon, notify, PageHeader, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import { W, WHead } from '../widgetUi';
 import {
-  dayHours, describe, dm, hourLabel, nextDays, nextHours, placeName, rainDetail, rainLine, rainShort, rainToday, today as todayOf, weekdayShort,
+  dayHours, dayShort, describe, hourIsDay, hourLabel, nextDays, nextHours, placeName, rainDetail, rainLine, rainShort, rainToday, today as todayOf, weekdayShort,
   type Place, type Sky, type WeatherSettings,
 } from '../tempo';
 import { askLocation, forgetWeather, refreshWeather, searchPlaces, useWeather } from '../tempoStore';
@@ -16,7 +16,8 @@ import type { ViewProps } from '../App';
 /**
  * N16: módulo Tempo (previsão do Open-Meteo, pela localização do celular ou por uma cidade escolhida).
  * Widget no Início em P, M e G igual à prévia aprovada (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu)
- * e aviso "Hoje vai chover" no sino. Regras em `tempo.ts`; rede e guardado em `tempoStore.ts`.
+ * e aviso "Hoje vai chover" no sino. Desde a v0.251.0 o widget é azul como o céu (de dia azul-céu, à noite
+ * azul-noite com estrelas) e tem desenhos do clima em tudo (prévia https://claude.ai/artifact/4Ct5YTmoMJzfoMAc9oi3Dr). Regras em `tempo.ts`; rede e guardado em `tempoStore.ts`.
  */
 type Z = 'P' | 'M' | 'G';
 
@@ -85,6 +86,8 @@ export function TempoWidget({ size }: { size: Z }) {
   const { fc, loading, error } = useWeather(ws);
   const now = new Date();
   const day = todayISO();
+  const hr = now.getHours();
+  const sky0 = `tp-w ${(fc ? fc.isDay : hr >= 6 && hr < 18) ? 'tp-day' : 'tp-night'}`;
 
   if (!ws.mode || !fc) {
     const msg = !ws.mode
@@ -97,7 +100,7 @@ export function TempoWidget({ size }: { size: Z }) {
             ? 'Sem internet agora. Tente de novo mais tarde.'
             : 'Buscando a previsão…';
     return (
-      <W to={ws.mode ? 'tempo' : 'tempo/cidade'} label="Tempo" size={size}>
+      <W to={ws.mode ? 'tempo' : 'tempo/cidade'} label="Tempo" size={size} className={sky0}>
         <WHead>TEMPO</WHead>
         <div className="tp-empty">
           <SkyIcon sky="parcial" size={size === 'P' ? 32 : 40} />
@@ -109,76 +112,96 @@ export function TempoWidget({ size }: { size: Z }) {
 
   const sky = describe(fc.code, fc.isDay);
   const t = todayOf(fc, day);
-  const range = t ? `${t.max}° / ${t.min}°` : '';
+  const range = t ? `${t.max}°/${t.min}°` : '';
   const rain = rainToday(fc, now);
   const place = placeName(ws);
+  const cond = range ? `${sky.label} · ${range}` : sky.label;
+  const rainIcon = rain ? <SkyIcon sky={isStorm(fc, now) ? 'tempestade' : 'chuva'} size={20} /> : null;
 
   if (size === 'P') {
     return (
-      <W to="tempo" label="Tempo" size="P">
-        <span className="tp-big">{fc.temp}°</span>
-        <span className="tp-sub">{sky.label}</span>
-        <span className={rain ? 'tp-rain' : 'tp-sub'}>{rain ? rainShort(rain) : range}</span>
+      <W to="tempo" label="Tempo" size="P" className={sky0}>
+        <div className="tp-top">
+          <span className="tp-big">{fc.temp}°</span>
+          <SkyIcon sky={sky.sky} size={40} />
+        </div>
+        <span className="tp-sub">{cond}</span>
+        {rain && <span className="tp-rain">{rainShort(rain)}</span>}
       </W>
     );
   }
 
   if (size === 'M') {
     return (
-      <W to="tempo" label="Tempo" size="M">
+      <W to="tempo" label="Tempo" size="M" className={sky0}>
         <div className="tp-top">
           <span className="tp-big">{fc.temp}°</span>
           <span className="tp-col">
             <strong>{place}</strong>
-            <span className="tp-sub">{range}</span>
+            <span className="tp-sub">{cond}</span>
           </span>
-          <SkyIcon sky={sky.sky} size={40} />
+          <SkyIcon sky={sky.sky} size={52} />
         </div>
-        <span className={rain ? 'tp-rain' : 'tp-sub'}>{rain ? rainLine(rain) : sky.label}</span>
+        {rain ? (
+          <span className="tp-rain tp-ico">
+            {rainIcon}
+            {rainLine(rain)}
+          </span>
+        ) : (
+          <span className="tp-sub">Sensação {fc.feels}°</span>
+        )}
       </W>
     );
   }
 
   return (
-    <W to="tempo" label="Tempo" size="G">
+    <W to="tempo" label="Tempo" size="G" className={sky0}>
       <div className="tp-top">
         <span className="tp-big xl">{fc.temp}°</span>
         <span className="tp-col">
           <strong>{place}</strong>
           <span className="tp-sub">
-            {sky.label}
-            {range && ` · ${range}`} · sensação {fc.feels}°
+            {cond} · sensação {fc.feels}°
           </span>
         </span>
-        <SkyIcon sky={sky.sky} size={44} />
+        <SkyIcon sky={sky.sky} size={56} />
       </div>
-      {rain && <span className="tp-rain">{rainLine(rain)}</span>}
+      {rain && (
+        <span className="tp-rain tp-ico">
+          {rainIcon}
+          {rainLine(rain)}
+        </span>
+      )}
       <div className="tp-hours">
         {nextHours(fc, now).map(({ label, h }) => (
           <span key={h.t}>
             <small>{label}</small>
+            <SkyIcon sky={label === 'Agora' ? sky.sky : describe(h.code, hourIsDay(h.t)).sky} size={24} />
             <b>{h.temp}°</b>
-            <small className={h.pop >= 60 ? 'tp-wet' : ''}>{h.pop}%</small>
           </span>
         ))}
       </div>
       <div className="tp-line" />
       <div className="tp-days">
-        {nextDays(fc, day).map((d) => {
-          const w = describe(d.code);
-          return (
-            <span key={d.date}>
-              <small>{dm(d.date)}</small>
-              <b>
-                {d.max}°/{d.min}°
-              </b>
-              <small className={d.pop >= 60 ? 'tp-wet' : ''}>{d.pop >= 60 && w.sky !== 'chuva' && w.sky !== 'tempestade' ? 'chuva' : w.word}</small>
-            </span>
-          );
-        })}
+        {nextDays(fc, day).map((d) => (
+          <span key={d.date}>
+            <small>{dayShort(d.date, day)}</small>
+            <SkyIcon sky={describe(d.code).sky} size={30} />
+            <b>
+              {d.max}°/{d.min}°
+            </b>
+          </span>
+        ))}
       </div>
     </W>
   );
+}
+
+/** Chuva de hoje com trovoada (código 95 ou mais em alguma hora que ainda falta). */
+function isStorm(fc: { hours: { t: string; code: number }[] }, now: Date) {
+  const d = todayISO();
+  const k = `${d}T${String(now.getHours()).padStart(2, '0')}`;
+  return fc.hours.some((h) => h.t.startsWith(d) && h.t.slice(0, 13) >= k && h.code >= 95);
 }
 
 // ---------- Escolher a cidade ----------
