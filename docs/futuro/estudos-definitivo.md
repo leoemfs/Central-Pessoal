@@ -59,7 +59,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 |---|---|---|
 | **Biblioteca** | **Fica** (M71) | Abas **Cursos · Livros · Materiais**, prateleiras por categoria. Todo curso à mostra como cartão, com progresso e "Revisões: n" |
 | Seção **Referência** / catálogo do app | **Sai da Biblioteca** | Os 205 tópicos do app (quase só nomes) viram **"Ideias de curso"** na tela de Importar: tocar numa ideia já preenche o tema do prompt. Os dados ficam guardados; ciclos antigos que usam esses tópicos continuam funcionando |
-| **Roadmaps** | **Sai** | O progresso por curso já aparece no cartão da Biblioteca. Libera o lugar na barra para **Revisar**. Endereço antigo `#/roadmaps` leva à Biblioteca |
+| **Roadmaps** | **Sai** (feito no M72a) | O progresso por curso já aparece no cartão da Biblioteca. Libera o lugar na barra para **Revisar**. Endereço antigo `#/roadmaps` leva à Biblioteca |
 | **Ciclos** + **Semana** | **Fica, mais leve** | O ciclo **nasce sozinho** ao tocar em Começar (dá para montar à mão, para quem quer só parte do curso). Barra: **Ciclos** (abas Semana · Ciclos), como hoje. Os dados não mudam (Carreira e Agenda continuam lendo) |
 | **Notebooks** | **Junta com o curso** | O notebook do curso abre **por dentro da página do curso** (deixa de ser uma porta separada para o curso). **Meus notebooks** continua na casa para anotações sem curso |
 | **Fontes** | **Junta em Materiais** | Já decidido no M71 (parte b) |
@@ -73,7 +73,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **Jornada** | **Recompensar aprender** | Ver Ligações |
 
 ## Como fica a tela
-- **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca.
+- **Barra de baixo (módulo):** **Ciclos · Estudos (casa) · Revisar**. Extra guardado: Biblioteca. *(Hoje, desde o M72a: Ciclos · Estudos · Biblioteca; o Revisar entra no lugar da Biblioteca no M72b.)*
 - **Casa de Estudos (mantida, pedido de 16/12):** o bloco de cima fica igual ao de hoje: **Biblioteca** e **Meus notebooks** lado a lado, **Foco** na largura toda, **Fontes** e **Mapas mentais** embaixo. Ajustes só de texto e destino:
   - Biblioteca: "Cursos, livros e materiais" e a contagem "n cursos · n livros".
   - Fontes vira **Materiais** (mesmo lugar, mesmo ícone de link), quando o M71b juntar os dois.
