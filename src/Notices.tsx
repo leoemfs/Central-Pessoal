@@ -24,7 +24,7 @@ import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', tempo: 'weather',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather',
 };
 const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
@@ -262,7 +262,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
       }
       return dismiss(n);
     }
-    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado' };
+    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado', encontro: 'Marcado como visto' };
     act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
   }
   function dismiss(n: Notice) {
@@ -280,6 +280,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
     act((d) => dismissToques(d, [t.key], today), 'Toque dispensado por hoje');
   }
   function notYet(n: Notice) {
+    if (n.kind === 'encontro') return act((d) => dismissNotices(d, [n], today), 'Tudo bem, fica para a próxima');
     act((d) => snoozeNotice(d, n.key, snoozeUntil('amanha0', new Date()), new Date()), 'Pergunto de novo amanhã');
   }
 

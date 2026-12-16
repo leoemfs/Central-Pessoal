@@ -210,6 +210,7 @@ export function fixEvent(r: Rec): CalendarEvent | null {
     location: str(r.location),
     description: str(r.description),
     remind: r.remind !== false,
+    people: Array.isArray(r.people) ? [...new Set((r.people as unknown[]).filter((x): x is string => typeof x === 'string' && !!x))] : [],
   } as CalendarEvent;
 }
 

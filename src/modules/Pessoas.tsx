@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
-import { cleanAddress, useSubAction } from '../router';
+import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import {
-  agoLabel, avatarOf, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, eventsWith, locationLabel, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
@@ -45,7 +45,7 @@ function useOpenFromAddress(route: ViewProps['route'], section: string, setOpen:
   }, [route.n, route.sub]);
 }
 
-function Avatar({ p, big }: { p: Pick<Person, 'emoji' | 'name'>; big?: boolean }) {
+export function Avatar({ p, big }: { p: Pick<Person, 'emoji' | 'name'>; big?: boolean }) {
   return <span className={`person-av${big ? ' big' : ''}`} aria-hidden="true">{avatarOf(p)}</span>;
 }
 
@@ -246,6 +246,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   const seen = p.seen[0] === today;
   const talked = p.talked[0] === today;
   const c = contactStatus(p, today);
+  const soon = isNew ? [] : eventsWith(data.events, p.id, today, 3);
   const markNow = (next: Person) => {
     setP(next);
     update(savePerson(next));
@@ -290,6 +291,24 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
               <Icon name="check" size={18} /> Falei hoje
             </button>
           </div>
+          {soon.length > 0 && (
+            <div className="card person-card">
+              <h3>Próximos com {p.name.trim().split(/\s+/)[0] || 'a pessoa'}</h3>
+              <ul className="list">
+                {soon.map((e) => (
+                  <li key={e.id}>
+                    <button type="button" className="row" onClick={() => { onClose(); window.setTimeout(() => go(`agenda/editar/${e.id}`), 200); }}>
+                      <span className="event-time">{formatDMY(e.date).slice(0, 5)}</span>
+                      <span className="row-body">
+                        <span className="row-title">{e.title}</span>
+                        <span className="row-meta">{[e.time, e.location ? locationLabel(e.location) : ''].filter(Boolean).join(' · ') || 'Dia todo'}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="card person-card">
             <h3>O que significa pra você</h3>
             {p.why ? <p className="person-why">{p.why}</p> : <button type="button" className="btn soft small" onClick={() => setEditing(true)}>Escrever</button>}

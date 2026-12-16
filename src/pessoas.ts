@@ -333,6 +333,7 @@ export function visitEvents(d: AppData, today: string = todayISO()): CalendarEve
       location: '',
       description: p.relation ? `Visita (${p.relation})` : 'Visita',
       origin: `visitas/abrir-${p.id}`,
+      people: [p.id],
     }));
 }
 
@@ -356,7 +357,7 @@ export function syncVisitEvents(d: AppData, today: string = todayISO()): AppData
       return [e];
     }
     byId.delete(e.id);
-    if (e.title === w.title && e.time === w.time && e.description === w.description) return [e];
+    if (e.title === w.title && e.time === w.time && e.description === w.description && e.people?.[0] === w.people?.[0]) return [e];
     changed = true;
     return [{ ...w, location: e.location, ...(e.remind === undefined ? {} : { remind: e.remind }) }];
   });
@@ -463,4 +464,91 @@ export const missLabel = (m: MissView): string => (m.never ? 'ainda sem encontro
 export function peopleNames(people: Person[], ids: string[] | undefined): string[] {
   if (!ids?.length) return [];
   return people.filter((p) => ids.includes(p.id)).map((p) => p.name.trim()).filter(Boolean);
+}
+
+// ---------- N17.7: compromisso com pessoas e "Ver no mapa" ----------
+
+/** "Pedro", "Pedro e Ana", "Pedro, Ana e Lu". */
+export const joinNames = (n: string[]): string => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`);
+
+/** Ids de pessoas guardados num compromisso, só os que ainda estão na lista (sem repetir). */
+export function eventPeople(people: Person[], ids: string[] | undefined): Person[] {
+  if (!ids?.length) return [];
+  return people.filter((p) => ids.includes(p.id) && p.name.trim());
+}
+
+/** Compromissos de hoje em diante com a pessoa (para "Próximos com ela" no perfil). */
+export function eventsWith(events: CalendarEvent[], personId: string, today: string = todayISO(), max = 5): CalendarEvent[] {
+  return events
+    .filter((e) => e.date >= today && e.people?.includes(personId))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00'))
+    .slice(0, max);
+}
+
+/** Quantos dias depois do compromisso a pergunta "Você viu…?" ainda aparece. */
+export const MET_ASK_DAYS = 2;
+
+export interface MetAsk {
+  event: CalendarEvent;
+  /** Pessoas do compromisso ainda sem "Vi" naquele dia. */
+  people: Person[];
+}
+
+/**
+ * Depois do dia (de ontem até `MET_ASK_DAYS` atrás), pergunta leve se viu as pessoas do compromisso.
+ * Quem já tem "Vi" naquele dia fica de fora; nada é marcado sozinho.
+ */
+export function metAsks(d: AppData, today: string = todayISO()): MetAsk[] {
+  if (d.settings.hiddenModules.includes('pessoas')) return [];
+  const from = addDays(today, -MET_ASK_DAYS);
+  const out: MetAsk[] = [];
+  for (const e of d.events) {
+    if (!e.people?.length || e.date >= today || e.date < from) continue;
+    const people = eventPeople(d.people, e.people).filter((p) => !p.seen.includes(e.date));
+    if (people.length) out.push({ event: e, people });
+  }
+  return out.sort((a, b) => b.event.date.localeCompare(a.event.date));
+}
+
+/** "Você viu Pedro e Ana?" (o nome do compromisso vai na linha de baixo). */
+export function metAskTitle(a: MetAsk): string {
+  return `Você viu ${joinNames(a.people.map(firstName))}?`;
+}
+
+/** Rótulo do botão: "Vi" para uma pessoa, "Vi os dois", "Vi todos". */
+export const metAskYes = (n: number): string => (n === 1 ? 'Vi' : n === 2 ? 'Vi os dois' : 'Vi todos');
+
+/** Marca "Vi" no dia do compromisso para as pessoas dele (só quem ainda não tem). */
+export function markMet(d: AppData, eventId: string): AppData {
+  const e = d.events.find((x) => x.id === eventId);
+  if (!e?.people?.length) return d;
+  let changed = false;
+  const people = d.people.map((p) => {
+    if (!e.people!.includes(p.id) || p.seen.includes(e.date)) return p;
+    changed = true;
+    return toggleSeen(p, e.date);
+  });
+  return changed ? { ...d, people } : d;
+}
+
+/** O texto do Local é um link (http ou https)? */
+export const isLink = (s: string): boolean => /^https?:\/\/\S+$/i.test(s.trim());
+
+/** Link do Google Maps (ou de outro mapa) reconhecido. */
+export const isMapLink = (s: string): boolean => isLink(s) && /(google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps|waze\.com|openstreetmap\.org)/i.test(s);
+
+/** "Ver no mapa": o próprio link, ou uma busca do texto no Google Maps. Vazio → null. */
+export function mapUrl(location: string): string | null {
+  const t = location.trim();
+  if (!t) return null;
+  if (isLink(t)) return t;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
+}
+
+/** Como mostrar o Local: link vira "Link do Google Maps" (ou "Link do mapa"); texto fica como está. */
+export function locationLabel(location: string): string {
+  const t = location.trim();
+  if (!isLink(t)) return t;
+  if (/google|goo\.gl/i.test(t)) return 'Google Maps';
+  return isMapLink(t) ? 'Link do mapa' : 'Link do local';
 }

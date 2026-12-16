@@ -26,6 +26,7 @@ export const AGENDA_STEPS: GuideStep[] = [
     text: [
       'Na Agenda, o + marca um **compromisso** (data e hora). Em Tarefas, cria uma **tarefa**.',
       'Pelo + do Início também dá para escolher Tarefa ou Compromisso.',
+      'No compromisso, o botão **Pessoas** marca quem vai estar com você, e **Ver no mapa** abre o local (texto ou link do Google Maps) no mapa.',
     ],
     to: 'Marcar um compromisso',
     go: 'agenda/novo-compromisso',

@@ -12,6 +12,10 @@ import { TaskForm } from './Tarefas';
 import { DaySheet } from './DaySheet';
 import { usePageMenu } from '../PageMenu';
 import { AgendaGuideCard, AgendaGuideSheet } from './AgendaGuia';
+import { Avatar } from './Pessoas';
+import { eventPeople, isLink, joinNames, locationLabel, mapUrl, newPerson, savePerson } from '../pessoas';
+import { isHidden } from '../setup';
+import type { Person } from '../types';
 
 export function sortEvents(a: CalendarEvent, b: CalendarEvent): number {
   return a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00');
@@ -31,15 +35,42 @@ export function EventItem({ ev, showDate, onClick }: { ev: CalendarEvent; showDa
           {ev.id.startsWith('nr-') && <Pill tone="gray">Notas</Pill>}
           {ev.origin?.startsWith('ciclos/semana/') && <Pill tone="blue">Estudos</Pill>}
           {ev.location && (
-            <span>
-              <Icon name="mapPin" size={13} /> {ev.location}
+            <span
+              role="link"
+              tabIndex={0}
+              className="event-map"
+              aria-label={`Ver no mapa: ${locationLabel(ev.location)}`}
+              onClick={(e) => { e.stopPropagation(); openMap(ev.location); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); openMap(ev.location); } }}
+            >
+              <Icon name="mapPin" size={13} /> {locationLabel(ev.location)}
             </span>
           )}
         </span>
+        <EventPeopleLine ids={ev.people} />
       </div>
     </>
   );
   return <li>{onClick ? <button type="button" className="row" onClick={onClick}>{body}</button> : <div className="row">{body}</div>}</li>;
+}
+
+/** "Ver no mapa" (N17.7): abre o link colado ou busca o texto no Google Maps. */
+export function openMap(location: string) {
+  const url = mapUrl(location);
+  if (url) window.open(url, '_blank', 'noopener');
+}
+
+/** Bolinhas e nomes das pessoas do compromisso (N17.7). */
+function EventPeopleLine({ ids }: { ids?: string[] }) {
+  const { data } = useStore();
+  const folks = eventPeople(data.people, ids);
+  if (!folks.length) return null;
+  return (
+    <span className="event-people">
+      <span className="event-avs">{folks.slice(0, 3).map((p) => <Avatar key={p.id} p={p} />)}</span>
+      {joinNames(folks.map((p) => p.name.trim()))}
+    </span>
+  );
 }
 
 interface DayBill {
@@ -210,10 +241,15 @@ function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarE
   const [time, setTime] = useState(event?.time ?? '');
   const [location, setLocation] = useState(event?.location ?? '');
   const [description, setDescription] = useState(event?.description ?? '');
+  const [peopleIds, setPeopleIds] = useState<string[]>(event?.people ?? []);
+  const [picking, setPicking] = useState(false);
+  const showPeople = !isHidden(data, 'pessoas');
+  const chosen = eventPeople(data.people, peopleIds);
 
   function save() {
     if (!title.trim() || !date) return;
-    update(upsert('events', { id: event?.id ?? uid(), title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind }));
+    const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
+    update(upsert('events', { ...(event ?? {}), id: event?.id ?? uid(), title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people }));
     onSaved(date);
     onClose();
   }
@@ -247,9 +283,35 @@ function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarE
         </Field>
       </div>
       <RemindToggle checked={remind} onChange={setRemind} google={data.settings.googleCalendar.on} hint={time ? '30 min antes' : 'às 9h do dia'} />
-      <Field label="Local (opcional)">
-        <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <Field label="Local (opcional)" hint="Endereço, nome do lugar ou link do Google Maps">
+        <div className="loc-row">
+          {isLink(location) ? (
+            <span className="input loc-link">
+              <Icon name="mapPin" size={16} /> <span className="loc-link-text">{locationLabel(location)}</span>
+              <button type="button" className="icon-btn" aria-label="Tirar o link" onClick={() => setLocation('')}><Icon name="x" size={16} /></button>
+            </span>
+          ) : (
+            <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Ex.: Auditório da faculdade" />
+          )}
+          {location.trim() && (
+            <button type="button" className="btn soft loc-map" onClick={() => openMap(location)}>
+              <Icon name="mapPin" size={16} /> Ver no mapa
+            </button>
+          )}
+        </div>
       </Field>
+      {showPeople && (
+        <button type="button" className="row people-btn" onClick={() => setPicking(true)}>
+          <Icon name="people" size={20} />
+          <span className="row-body">
+            <span className="row-title">Pessoas</span>
+            <span className="row-meta">{chosen.length ? joinNames(chosen.map((p) => p.name.trim())) : 'Quem vai estar com você (opcional)'}</span>
+          </span>
+          {chosen.length > 0 && <span className="event-avs">{chosen.slice(0, 3).map((p) => <Avatar key={p.id} p={p} />)}</span>}
+          <Icon name="right" size={18} />
+        </button>
+      )}
+      {picking && <PeoplePicker ids={peopleIds} onClose={() => setPicking(false)} onDone={(ids) => { setPeopleIds(ids); setPicking(false); }} />}
       <Field label="Descrição (opcional)">
         <textarea className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
@@ -257,3 +319,59 @@ function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarE
   );
 }
 
+/** Escolher as pessoas do compromisso (N17.7): lista com busca, marcar várias e "Pessoa nova". */
+function PeoplePicker({ ids, onClose, onDone }: { ids: string[]; onClose: () => void; onDone: (ids: string[]) => void }) {
+  const { data, update } = useStore();
+  const [sel, setSel] = useState<string[]>(ids);
+  const [q, setQ] = useState('');
+  const [newName, setNewName] = useState('');
+  const all = [...data.people].filter((p) => p.name.trim()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const term = q.trim().toLowerCase();
+  const list = term ? all.filter((p) => [p.name, p.relation].some((t) => t.toLowerCase().includes(term))) : all;
+  const toggle = (id: string) => setSel((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+
+  function addNew() {
+    const name = newName.trim();
+    if (!name) return;
+    const p: Person = { ...newPerson(), name };
+    update(savePerson(p));
+    setSel((cur) => [...cur, p.id]);
+    setNewName('');
+    setQ('');
+  }
+
+  return (
+    <Sheet
+      title="Pessoas"
+      badge={sel.length > 0 && <span className="muted small">{sel.length === 1 ? '1 marcada' : `${sel.length} marcadas`}</span>}
+      onClose={onClose}
+      footer={<button type="button" className="btn primary block" onClick={() => onDone(sel)}>Pronto</button>}
+    >
+      {all.length > 6 && (
+        <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar pessoa" aria-label="Buscar pessoa" style={{ marginBottom: 8 }} />
+      )}
+      {all.length === 0 && <p className="muted small">Sua lista de Pessoas está vazia. Escreva um nome abaixo para começar.</p>}
+      <ul className="list pick-people">
+        {list.map((p) => {
+          const on = sel.includes(p.id);
+          return (
+            <li key={p.id}>
+              <button type="button" className="row" role="checkbox" aria-checked={on} onClick={() => toggle(p.id)}>
+                <Avatar p={p} />
+                <span className="row-body">
+                  <span className="row-title">{p.name}</span>
+                  {p.relation && <span className="row-meta">{p.relation}</span>}
+                </span>
+                <span className={`check${on ? ' on' : ''}`} aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="loc-row" style={{ marginTop: 10 }}>
+        <input className="input" value={newName} maxLength={80} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addNew()} placeholder="Pessoa nova" aria-label="Nome da pessoa nova" />
+        <button type="button" className="btn soft" disabled={!newName.trim()} onClick={addNew}><Icon name="plus" size={16} /> Adicionar</button>
+      </div>
+    </Sheet>
+  );
+}

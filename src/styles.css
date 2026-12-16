@@ -18721,3 +18721,17 @@ body:not(.no-glass) .mj-wins {
 .wd-moodweek .today small { color: var(--accent-text); font-weight: 800; }
 .wd-quick input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); background: color-mix(in srgb, var(--text) 6%, transparent); color: inherit; font: inherit; font-size: 16px; }
 .wd-G .wd-moodweek b { font-size: 1.5rem; }
+
+/* N17.7: compromisso com pessoas e "Ver no mapa" */
+.event-map { cursor: pointer; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.event-people { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.event-avs { display: inline-flex; flex: none; }
+.event-avs .person-av { width: 22px; height: 22px; font-size: 11px; border: 2px solid var(--raised); margin-right: -8px; }
+.event-avs .person-av:last-child { margin-right: 0; }
+.loc-row { display: flex; gap: 8px; align-items: stretch; }
+.loc-row > .input { flex: 1; min-width: 0; }
+.loc-map { flex: none; white-space: nowrap; }
+.loc-link { display: flex; align-items: center; gap: 8px; color: var(--accent-text, var(--green-text)); }
+.loc-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people-btn { width: 100%; background: var(--raised); border-radius: 12px; margin: 4px 0 12px; gap: 12px; }
+.pick-people .person-av { width: 34px; height: 34px; font-size: 14px; }
