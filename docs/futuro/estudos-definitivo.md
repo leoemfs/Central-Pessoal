@@ -120,6 +120,8 @@ Leonardo: "o curso permite anexar doc de exercícios gerados pela IA? É possív
 - `# Projeto`: enunciado e lista de entregas marcáveis.
 - `# Materiais`: links (sites, vídeos, PDFs públicos), como as fontes de hoje.
 
+**Prompt pronto (16/12, Leonardo perguntou):** sim, o app continua montando o prompt sozinho (tema, nível e tamanho, como hoje). No M72c ele ganha **marcas do que incluir**: Perguntas para revisar (sempre), Questionário por tópico, Prova da trilha, Projeto e Materiais, todas ligadas por padrão. O prompt sai já no formato que o app lê, e a skill `curso-central-pessoal` (usada pelo Claude) é atualizada junto, no mesmo formato.
+
 **PDFs e documentos de exercícios:** gerar o PDF fica com a IA (fora do app); o app guarda o **link**. Anexar o arquivo dentro do app depende do leitor/anexos do **M71c** (e do M14). Até lá, a recomendação é a IA pôr os exercícios **no próprio curso.md** (vira página e formulário, funciona sem internet e entra no backup), em vez de um documento à parte.
 
 **Formulário de fora** (16/12, Leonardo: "interpretar forms e torná-los preenchíveis"): o app não lê PDF nem Google Forms sozinho (não tem IA dentro). Caminho: na tela Importar, um segundo prompt, **"Converter um formulário"**: a pessoa cola na IA o formulário (texto, print ou PDF), a IA devolve no formato `#### Questionário` e o app importa como formulário preenchível, ligado a um curso ou solto. Entra no M72c.
