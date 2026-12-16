@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describe, isStale, nextDays, nextHours, normalizeWeather, parseForecast, parsePlaces, rainDetail, rainLine, rainShort, rainToday, type Forecast } from './tempo.ts';
+import { dayShort, describe, hourIsDay, isStale, nextDays, nextHours, normalizeWeather, parseForecast, parsePlaces, rainDetail, rainLine, rainShort, rainToday, type Forecast } from './tempo.ts';
 import { allNotices } from './notices.ts';
 import { emptyData } from './data.ts';
 import { tempoIntoGrid } from './homeCards.ts';
@@ -123,4 +123,13 @@ test('quem já usava o app ganha o Tempo no topo da grade (uma vez)', () => {
   assert.deepEqual(g?.map((s) => s.widgets[0]), ['tempo', 'mes']);
   assert.equal(tempoIntoGrid(g), g);
   assert.equal(tempoIntoGrid(null), null);
+});
+
+test('widget azul: dia ou noite pela hora, e "Hoje" no lugar do dia de hoje', () => {
+  assert.equal(hourIsDay('2026-12-16T05:00'), false);
+  assert.equal(hourIsDay('2026-12-16T06:00'), true);
+  assert.equal(hourIsDay('2026-12-16T17:00'), true);
+  assert.equal(hourIsDay('2026-12-16T18:00'), false);
+  assert.equal(dayShort('2026-12-16', '2026-12-16'), 'Hoje');
+  assert.equal(dayShort('2026-12-17', '2026-12-16'), 'Qui');
 });
