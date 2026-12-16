@@ -156,6 +156,15 @@ test('N8.3: currículo normaliza, ordena e traz ciclos concluídos de Estudos', 
   assert.equal(cyclesToResume(d).length, 0);
 });
 
+test('M72c: projeto de curso concluído aparece para entrar no currículo, uma vez só', async () => {
+  const { projectsToResume, upsertResume } = await import('./carreira.ts');
+  const project = { name: 'Planilha de estoque', text: '', items: [{ id: 'i', text: 'Tabela', done: true }], doneAt: '2026-12-10' };
+  let d = normalize({ version: 2, study: { packs: [{ id: 'excel', name: 'Excel', importedAt: '', parts: 1, project }, { id: 'py', name: 'Python', importedAt: '', parts: 1, project: { ...project, doneAt: null } }] } });
+  assert.deepEqual(projectsToResume(d), [{ id: 'proj-excel', name: 'Planilha de estoque', course: 'Excel', to: '2026-12' }]);
+  d = upsertResume({ id: 'r', kind: 'conquista', title: 'Planilha de estoque', org: '', from: '2026-12', to: '2026-12', note: '', cycleId: 'proj-excel', createdAt: '' })(d);
+  assert.equal(projectsToResume(d).length, 0);
+});
+
 test('adiar reunião: muda só esta; a próxima da série fica no dia fixo; dá para desfazer', () => {
   const m = { ...newMeeting('m', '2026-11-20'), repeatDays: 7, time: '10:00' };
   const a = postponeMeeting(m, '2026-11-23', '14:00');

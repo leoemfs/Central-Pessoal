@@ -498,3 +498,11 @@ export function cyclesToResume(d: AppData): { id: string; name: string; from: st
       return { id: c.id, name: c.name, from: c.startedAt.slice(0, 7), to: (c.finishedAt ?? last).slice(0, 7) };
     });
 }
+
+/** M72c: projetos de cursos de Estudos concluídos que ainda não entraram no currículo (marca: `cycleId` = "proj-<curso>"). */
+export function projectsToResume(d: AppData): { id: string; name: string; course: string; to: string }[] {
+  const used = new Set(d.career.resume.map((i) => i.cycleId).filter(Boolean));
+  return d.study.packs
+    .filter((p) => p.project?.doneAt && !used.has(`proj-${p.id}`))
+    .map((p) => ({ id: `proj-${p.id}`, name: p.project!.name, course: p.name, to: p.project!.doneAt!.slice(0, 7) }));
+}

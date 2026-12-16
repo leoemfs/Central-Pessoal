@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
 import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, setTopicStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
-import type { StudyCollection, StudySource } from '../../types';
+import type { StudyCollection, StudyQuizItem, StudySource } from '../../types';
 import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
 import { Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
 import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
-import { courseView, listCourses, mineReach, removeCourse, removeMine, startCourse, type CourseTopic } from '../../curso';
+import { courseView, listCourses, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
 import { focusOn } from './Foco';
 import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
+import { ProvaSheet } from './Quiz';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -522,6 +523,7 @@ export function CursoPage({ id }: { id: string }) {
     const first = v.tracks.find((t) => t.topics.some((x) => x.id === v.next?.id)) ?? v.tracks[0];
     return first ? [first.id] : [];
   });
+  const [prova, setProva] = useState<{ track: string; items: StudyQuizItem[] } | null>(null);
   usePageMenu(
     course
       ? [
@@ -539,6 +541,14 @@ export function CursoPage({ id }: { id: string }) {
   const qs = questionsByTopic(study);
   const mine = new Set(v.tracks.flatMap((t) => t.topics.map((x) => x.id)));
   const revs = reviewDay(study, todayISO()).queue.filter((x) => x.page.topicId && mine.has(x.page.topicId)).length;
+  // M72c: prova da trilha (questionário na página da trilha) e projeto do curso.
+  const nb = study.notebooks.find((n) => n.id === v.notebookId);
+  const provaOf = (topics: CourseTopic[]) => {
+    const child = nb?.pages.find((p) => topics.some((t) => t.pageId === p.id));
+    return nb?.pages.find((p) => p.id === child?.parentId)?.quiz ?? [];
+  };
+  const project = study.packs.find((p) => p.id === id)?.project ?? null;
+  const projectDone = project ? project.items.filter((x) => x.done).length : 0;
 
   function begin() {
     set((s) => startCourse(s, id, todayISO(), nowISO()));
@@ -647,9 +657,45 @@ export function CursoPage({ id }: { id: string }) {
                 ))}
               </ul>
             )}
+            {isOpen && provaOf(tr.topics).length > 0 && (
+              <button type="button" className="btn soft small st-course-prova" onClick={() => setProva({ track: tr.name, items: provaOf(tr.topics) })}>
+                <Icon name="check" size={16} /> Prova da trilha ({plural(provaOf(tr.topics).length, 'pergunta', 'perguntas')})
+              </button>
+            )}
           </section>
         );
       })}
+
+      {project && (
+        <section className="card">
+          <div className="card-head">
+            <h2>Projeto: {project.name}</h2>
+            <span className={`small tabular${project.doneAt ? ' st-ok' : ' muted'}`}>
+              {projectDone} de {project.items.length}
+              {project.doneAt && ' ✓'}
+            </span>
+          </div>
+          {project.text && <p className="st-project-text muted small">{project.text}</p>}
+          {project.items.length > 0 && (
+            <ul className="st-project-items">
+              {project.items.map((x) => (
+                <li key={x.id} className={x.done ? 'done' : undefined}>
+                  <label>
+                    <input type="checkbox" checked={x.done} onChange={() => set((s) => toggleProjectItem(s, id, x.id, todayISO()))} />
+                    <span>{x.text}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {project.doneAt && (
+            <p className="muted small" style={{ marginBottom: 0 }}>
+              Projeto concluído. Em Carreira › Currículo, toque em Adicionar para pôr nas suas conquistas.
+            </p>
+          )}
+        </section>
+      )}
+      {prova && <ProvaSheet track={prova.track} items={prova.items} onClose={() => setProva(null)} />}
     </>
   );
 }

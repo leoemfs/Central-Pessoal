@@ -771,7 +771,31 @@ export interface StudyPage {
   explain: string;
   /** M72b: perguntas para revisar (revisão espaçada em `src/revisar.ts`). */
   questions: StudyQuestion[];
+  /** M72c: questionário do curso (no tópico, aparece na folha Concluí; na página da trilha, é a prova da trilha). */
+  quiz: StudyQuizItem[];
   updatedAt: string;
+}
+
+/**
+ * M72c: uma pergunta de questionário vinda do curso. Múltipla escolha: `options` e `right` (posição da certa).
+ * Resposta curta: `options` vazio e a resposta em `answer`. `why`: explicação mostrada depois de responder.
+ */
+export interface StudyQuizItem {
+  id: string;
+  q: string;
+  options: string[];
+  right: number;
+  answer: string;
+  why: string;
+}
+
+/** M72c: projeto do curso (cartão no fim da página do curso). Concluído, aparece em Carreira › Currículo. */
+export interface StudyProject {
+  name: string;
+  text: string;
+  items: { id: string; text: string; done: boolean }[];
+  /** Dia em que todas as entregas ficaram feitas (null = em andamento). */
+  doneAt: string | null;
 }
 
 /** M72b: uma pergunta do Revisar. `step` é a posição nos intervalos (1, 3, 7, 21, 60 dias); `due`, o dia em que volta. */
@@ -781,6 +805,7 @@ export interface StudyQuestion {
   a: string;
   step: number;
   due: string;
+  /** M72c: `due` vazio = pergunta que veio do curso e só entra no Revisar quando o tópico é concluído. */
   /** Último dia em que foi revisada (null = nunca); conta no limite de 20 por dia. */
   seen: string | null;
 }
@@ -964,6 +989,8 @@ export interface StudyPackRecord {
   importedAt: string;
   /** Quantas vezes foi importado (partes 1, 2…). */
   parts: number;
+  /** M72c: projeto do curso (null = o curso não trouxe). */
+  project: StudyProject | null;
 }
 
 export interface AppData {

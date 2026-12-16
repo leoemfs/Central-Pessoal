@@ -19110,6 +19110,108 @@ body:not(.no-glass) .mj-wins {
   grid-row: 1 / span 2;
   align-self: center;
 }
+/* M72c: questionário do curso (folha Concluí e prova da trilha) */
+.st-quiz-q {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.st-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+.st-quiz-opt:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.st-quiz-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+}
+.st-quiz-opt.right {
+  border: 1.5px solid var(--green);
+  background: var(--green-soft);
+}
+.st-quiz-opt.right .st-quiz-mark {
+  border: 0;
+  background: var(--green);
+  color: var(--on-accent);
+}
+.st-quiz-opt.wrong {
+  border: 1.5px solid var(--red);
+  background: var(--red-soft);
+}
+.st-quiz-opt.wrong .st-quiz-mark {
+  border: 0;
+  background: var(--red);
+  color: #fff;
+}
+.st-quiz-short {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.st-quiz-short .input {
+  flex: 1;
+}
+.st-quiz-why {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.st-quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.st-quiz-nav > :only-child {
+  margin-left: auto;
+}
+/* M72c: cartão Projeto na página do curso */
+.st-project-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.st-project-items li label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.st-project-items li.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.st-project-text {
+  white-space: pre-line;
+  margin: 0;
+}
 .st-rev-head {
   display: flex;
   justify-content: space-between;
@@ -19213,4 +19315,7 @@ body:not(.no-glass) .mj-wins {
   vertical-align: middle;
   margin-left: 6px;
   color: var(--orange-text);
+}
+.st-course-prova {
+  margin: 4px 8px 8px;
 }

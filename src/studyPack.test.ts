@@ -24,7 +24,7 @@ test('pacote: confere o arquivo e explica o problema', () => {
 
 test('pacote: cria área, trilha, notebook com páginas, fonte, mapa e ciclo', () => {
   const r = applyPack(emptyStudy(), pack, '2026-11-16T10:00:00.000Z');
-  assert.deepEqual(r.added, { trilhas: 1, topicos: 2, paginas: 3, fontes: 1, mapas: 1, ciclos: 1 });
+  assert.deepEqual(r.added, { trilhas: 1, topicos: 2, paginas: 3, fontes: 1, mapas: 1, ciclos: 1, perguntas: 0, questionarios: 0, projeto: 0 });
   const nb = r.study.notebooks.find((n) => n.id === r.notebookId)!;
   const pwa = nb.pages.find((p) => p.name === 'PWA')!;
   assert.equal(pwa.parentId, nb.pages[0].id);
@@ -43,11 +43,11 @@ test('pacote: importar de novo não duplica nem sobrescreve; parte nova só acre
   // A pessoa edita a página e exclui o ciclo.
   const edited = { ...a.study, cycles: [], notebooks: a.study.notebooks.map((n) => ({ ...n, pages: n.pages.map((p) => (p.name === 'PWA' ? { ...p, name: 'PWA (minhas notas)' } : p)) })) };
   const again = applyPack(edited, pack, now);
-  assert.deepEqual(again.added, { trilhas: 0, topicos: 0, paginas: 0, fontes: 0, mapas: 0, ciclos: 1 });
+  assert.deepEqual(again.added, { trilhas: 0, topicos: 0, paginas: 0, fontes: 0, mapas: 0, ciclos: 1, perguntas: 0, questionarios: 0, projeto: 0 });
   assert.ok(again.study.notebooks[0].pages.some((p) => p.name === 'PWA (minhas notas)'));
   const part2: StudyPack = { ...pack, temas: [...pack.temas, { nome: 'APIs', trilhas: [{ nome: 'Google', topicos: [{ nome: 'OAuth' }] }] }], ciclos: [] };
   const b = applyPack(again.study, part2, now);
-  assert.deepEqual(b.added, { trilhas: 1, topicos: 1, paginas: 2, fontes: 0, mapas: 0, ciclos: 0 });
+  assert.deepEqual(b.added, { trilhas: 1, topicos: 1, paginas: 2, fontes: 0, mapas: 0, ciclos: 0, perguntas: 0, questionarios: 0, projeto: 0 });
   assert.equal(b.study.notebooks.length, 1);
 });
 

@@ -7,7 +7,7 @@
  */
 import type { StudyCycle, StudyData, StudyStatus } from './types.ts';
 import { newCycle, topicState } from './estudos.ts';
-import { PACK_FORMAT, parsePack, slug, type PackNode, type PackTopic, type StudyPack } from './studyPack.ts';
+import { PACK_FORMAT, parsePack, slug, type PackNode, type PackQuiz, type PackTopic, type StudyPack } from './studyPack.ts';
 
 export const COURSE_FORMAT = 'central-pessoal/curso';
 export const COURSE_END = '<!-- fim do curso -->';
@@ -17,6 +17,68 @@ const KINDS = ['site', 'video', 'artigo', 'livro', 'pdf', 'doc', 'curso', 'podca
 
 /** Dentro dos textos, #### vira título e ##### vira subtítulo (o importador entende # e ##). */
 const pageLine = (l: string) => l.replace(/^#####\s+/, '## ').replace(/^####\s+/, '# ');
+
+/**
+ * M72c: lê um questionário em texto.
+ *   1. Pergunta?
+ *   - [ ] errada
+ *   - [x] certa
+ *   > Explicação da resposta
+ *   2. Pergunta de resposta curta?
+ *   Resposta: a resposta
+ * Pergunta sem opções e sem "Resposta:" fica de fora.
+ */
+export function parseQuiz(lines: string[]): PackQuiz[] {
+  const out: PackQuiz[] = [];
+  let cur: PackQuiz | null = null;
+  const why: string[] = [];
+  const close = () => {
+    if (cur) {
+      if (why.length) cur.explicacao = why.join(' ');
+      const ok = (cur.opcoes?.length ?? 0) >= 2 || !!cur.resposta;
+      if (ok) {
+        if (cur.opcoes && !cur.opcoes.length) delete cur.opcoes;
+        out.push(cur);
+      }
+    }
+    cur = null;
+    why.length = 0;
+  };
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) continue;
+    let m: RegExpExecArray | null;
+    if ((m = /^[-*]\s+\[([ xX])\]\s+(.+)$/.exec(l))) {
+      if (!cur) continue;
+      const c: PackQuiz = cur;
+      c.opcoes ??= [];
+      if (m[1].toLowerCase() === 'x' && c.certa === undefined) c.certa = c.opcoes.length;
+      c.opcoes.push(m[2].trim());
+    } else if ((m = /^Resposta\s*:\s*(.+)$/i.exec(l))) {
+      if (cur) (cur as PackQuiz).resposta = m[1].trim();
+    } else if ((m = /^(?:>\s*|Explica[çc][ãa]o\s*:\s*)(.+)$/i.exec(l))) {
+      if (cur) why.push(m[1].trim());
+    } else if ((m = /^(?:\d+[.)]|[-*])\s+(.+)$/.exec(l)) || (m = /^(.+\?)$/.exec(l))) {
+      close();
+      cur = { pergunta: m[1].trim(), opcoes: [] };
+    }
+  }
+  close();
+  return out;
+}
+
+/** M72c: "- Pergunta? | resposta curta" (ou "P: … / R: …"). */
+function parseQuestions(lines: string[]): NonNullable<PackTopic['perguntas']> {
+  const out: NonNullable<PackTopic['perguntas']> = [];
+  for (const raw of lines) {
+    const l = raw.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');
+    let m: RegExpExecArray | null;
+    if ((m = /^(.+?)\s*\|\s*(.+)$/.exec(l))) out.push({ pergunta: m[1].trim(), resposta: m[2].trim() });
+    else if ((m = /^P\s*:\s*(.+)$/i.exec(l))) out.push({ pergunta: m[1].trim(), resposta: '' });
+    else if ((m = /^R\s*:\s*(.+)$/i.exec(l)) && out.length && !out[out.length - 1].resposta) out[out.length - 1].resposta = m[1].trim();
+  }
+  return out.filter((x) => x.pergunta && x.resposta);
+}
 
 /** Lê o `curso.md`. Devolve o pacote ou o motivo, em português, de não dar para importar. */
 export function mdCourseToPack(md: string): StudyPack | string {
@@ -42,9 +104,12 @@ export function mdCourseToPack(md: string): StudyPack | string {
   const mapas: NonNullable<StudyPack['mapas']> = [];
   const ciclos: NonNullable<StudyPack['ciclos']> = [];
   type Track = StudyPack['temas'][number]['trilhas'][number];
-  let mode: 'texto' | 'fontes' | 'mapa' | 'nada' = 'nada';
+  let mode: 'texto' | 'fontes' | 'mapa' | 'prova' | 'projeto' | 'nada' = 'nada';
   let track: Track | null = null;
-  let topic: (PackTopic & { _lines: string[] }) | null = null;
+  let topic: (PackTopic & { _lines: string[]; _q: string[]; _quiz: string[]; _sub: 'pagina' | 'perguntas' | 'quiz' }) | null = null;
+  // M72c: provas das trilhas (ligadas pelo nome no fim) e o projeto do curso.
+  const provas: { trilha: string; lines: string[] }[] = [];
+  let projeto: { nome: string; texto: string[]; entregas: string[] } | null = null;
   let trackLines: string[] = [];
   let mapItems: { depth: number; text: string }[] = [];
   let mapName = '';
@@ -53,7 +118,15 @@ export function mdCourseToPack(md: string): StudyPack | string {
   const closeTopic = () => {
     if (topic && track) {
       const body = topic._lines.join('\n').trim();
-      track.topicos.push({ nome: topic.nome, ...(body ? { pagina: body } : {}), ...(topic.fontes?.length ? { fontes: topic.fontes } : {}) });
+      const perguntas = parseQuestions(topic._q);
+      const questionario = parseQuiz(topic._quiz);
+      track.topicos.push({
+        nome: topic.nome,
+        ...(body ? { pagina: body } : {}),
+        ...(topic.fontes?.length ? { fontes: topic.fontes } : {}),
+        ...(perguntas.length ? { perguntas } : {}),
+        ...(questionario.length ? { questionario } : {}),
+      });
     }
     topic = null;
   };
@@ -111,9 +184,19 @@ export function mdCourseToPack(md: string): StudyPack | string {
     } else if ((m = /^###\s+T[óo]pico\s*:\s*(.+)$/i.exec(line))) {
       if (!track) return `O tópico "${m[1].trim()}" está fora de uma trilha (falta um "## Trilha:" antes dele).`;
       closeTopic();
-      topic = { nome: m[1].trim(), _lines: [] };
+      topic = { nome: m[1].trim(), _lines: [], _q: [], _quiz: [], _sub: 'pagina' };
       mode = 'texto';
-    } else if (/^#\s+Fontes\s*$/i.test(line)) {
+    } else if ((m = /^#\s+Prova\s*:\s*(.+)$/i.exec(line))) {
+      closeTrack();
+      closeMap();
+      provas.push({ trilha: m[1].trim(), lines: [] });
+      mode = 'prova';
+    } else if ((m = /^#\s+Projeto\s*:\s*(.+)$/i.exec(line))) {
+      closeTrack();
+      closeMap();
+      projeto = { nome: m[1].trim(), texto: [], entregas: [] };
+      mode = 'projeto';
+    } else if (/^#\s+(?:Fontes|Materiais)\s*$/i.test(line)) {
       closeTrack();
       closeMap();
       mode = 'fontes';
@@ -134,11 +217,26 @@ export function mdCourseToPack(md: string): StudyPack | string {
         const tipo = (f[5] ?? '').toLowerCase();
         fontes.push({ titulo: (f[1] ?? f[3]).trim(), url: (f[2] ?? f[4]).trim(), ...(KINDS.includes(tipo) ? { tipo: tipo as never } : {}), ...(f[6]?.trim() ? { nota: f[6].trim() } : {}) });
       }
+    } else if (mode === 'prova') {
+      provas[provas.length - 1].lines.push(line);
+    } else if (mode === 'projeto' && projeto) {
+      const e = /^\s*[-*]\s+\[[ xX]?\]\s+(.+)$/.exec(line);
+      if (e) projeto.entregas.push(e[1].trim());
+      else projeto.texto.push(line);
     } else if (mode === 'mapa') {
       const it = /^(\s*)[-*]\s+(.+)$/.exec(line.replace(/\t/g, '  '));
       if (it) mapItems.push({ depth: Math.floor(it[1].length / 2), text: it[2].trim() });
     } else if (mode === 'texto') {
-      if (topic) {
+      const sub = topic && /^####\s+(.+?)\s*$/.exec(line);
+      if (topic && sub) {
+        const t = sub[1].toLowerCase();
+        topic._sub = /^perguntas/.test(t) ? 'perguntas' : /^question[áa]rio/.test(t) ? 'quiz' : 'pagina';
+        if (topic._sub === 'pagina') topic._lines.push(pageLine(line));
+      } else if (topic && topic._sub === 'perguntas') {
+        topic._q.push(line);
+      } else if (topic && topic._sub === 'quiz') {
+        topic._quiz.push(line);
+      } else if (topic) {
         const f = /^Fontes\s*:\s*(.+)$/i.exec(line);
         if (f && !topic._lines.some((l) => l.trim())) topic.fontes = f[1].split(/[\s,]+/).filter((u) => /^https?:\/\//.test(u));
         else if (!/^Antes\s*:/i.test(line) || topic._lines.some((l) => l.trim())) topic._lines.push(pageLine(line));
@@ -151,6 +249,12 @@ export function mdCourseToPack(md: string): StudyPack | string {
   }
   closeTrack();
   closeMap();
+  for (const p of provas) {
+    const tr = temas.flatMap((t) => t.trilhas).find((x) => x.nome.toLowerCase() === p.trilha.toLowerCase());
+    const quiz = parseQuiz(p.lines);
+    if (tr && quiz.length) tr.prova = [...(tr.prova ?? []), ...quiz];
+  }
+  const proj = projeto as { nome: string; texto: string[]; entregas: string[] } | null;
 
   const pack = {
     formato: PACK_FORMAT,
@@ -163,6 +267,7 @@ export function mdCourseToPack(md: string): StudyPack | string {
     fontes,
     mapas,
     ciclos,
+    ...(proj ? { projeto: { nome: proj.nome, texto: proj.texto.join('\n').trim(), entregas: proj.entregas } } : {}),
   };
   if (!pack.temas.length) return 'O curso não tem nenhuma trilha ("## Trilha:") com tópicos ("### Tópico:").';
   return parsePack(pack);
@@ -205,10 +310,57 @@ export const SIZES: { value: CourseSize; label: string; rule: string }[] = [
   { value: 'completo', label: 'Completo', rule: '3 a 4 temas, 3 trilhas por tema, 6 a 10 tópicos por trilha (pode dividir em partes)' },
 ];
 
+/** M72c: marcas do que o curso traz, além das trilhas e tópicos (todas ligadas por padrão). */
+export type CourseInclude = 'perguntas' | 'questionario' | 'prova' | 'projeto' | 'materiais';
+export const INCLUDES: { value: CourseInclude; label: string; hint: string }[] = [
+  { value: 'perguntas', label: 'Perguntas para revisar', hint: 'vão para o Revisar' },
+  { value: 'questionario', label: 'Questionário por tópico', hint: 'aparece ao concluir o tópico' },
+  { value: 'prova', label: 'Prova da trilha', hint: 'no fim de cada trilha' },
+  { value: 'projeto', label: 'Projeto', hint: 'no fim do curso, vai para a Carreira' },
+  { value: 'materiais', label: 'Materiais', hint: 'links de sites, vídeos e PDFs' },
+];
+export const ALL_INCLUDES: CourseInclude[] = INCLUDES.map((i) => i.value);
+
+/** Formato do questionário, igual no tópico, na prova da trilha e no formulário convertido. */
+const QUIZ_SAMPLE = `1. Pergunta de múltipla escolha?
+- [ ] Opção errada
+- [x] Opção certa
+- [ ] Outra opção errada
+> Por que a certa está certa, em uma frase.
+2. Pergunta de resposta curta?
+Resposta: a resposta esperada
+> Explicação curta.`;
+
 /** O prompt pronto para colar numa IA (Claude, ChatGPT, Gemini…). */
-export function coursePrompt(tema: string, nivel: CourseLevel, tamanho: CourseSize): string {
+export function coursePrompt(tema: string, nivel: CourseLevel, tamanho: CourseSize, inc: CourseInclude[] = ALL_INCLUDES): string {
   const lv = LEVELS.find((l) => l.value === nivel)!.label.toLowerCase();
   const sz = SIZES.find((s) => s.value === tamanho)!;
+  const has = (x: CourseInclude) => inc.includes(x);
+  const topicExtra = [
+    has('perguntas') ? `\n#### Perguntas\n- Pergunta para lembrar sem olhar? | Resposta curta\n- Outra pergunta? | Resposta curta` : '',
+    has('questionario') ? `\n#### Questionário\n${QUIZ_SAMPLE}` : '',
+  ].join('\n');
+  const rules = [
+    '"catalogo": escreva idiomas, dev, ia, prod ou carreira se o curso for dessas áreas (idiomas, programação, inteligência artificial, produtividade, carreira); senão deixe vazio.',
+    'Use "# Tema:", "## Trilha:" e "### Tópico:" só para a estrutura. Dentro dos textos, títulos só com #### e #####.',
+    'Cada tópico tem explicação, exemplo e exercício. Nos textos use só: #### título, ##### subtítulo, - lista, 1. lista, > destaque, **negrito**, `código` e blocos de código com três crases. Sem tabelas e sem imagens.',
+    ...(has('perguntas') ? ['Cada tópico termina com "#### Perguntas": 2 ou 3 perguntas para lembrar sem olhar, uma por linha, no formato "- pergunta | resposta curta" (resposta de até uma frase).'] : []),
+    ...(has('questionario') ? ['Cada tópico tem "#### Questionário" com 3 perguntas: a maioria de múltipla escolha (3 ou 4 opções, só uma com [x]) e, se fizer sentido, uma de resposta curta ("Resposta:"). Depois de cada pergunta, uma linha "> explicação".'] : []),
+    ...(has('prova') ? ['No fim de cada trilha, faça "# Prova: Nome exato da trilha" com 5 a 8 perguntas no mesmo formato do questionário, cobrindo a trilha toda.'] : []),
+    ...(has('projeto')
+      ? ['Faça um "# Projeto:" para o curso todo: um problema real para aplicar o que foi aprendido, com o enunciado em texto e de 3 a 6 entregas marcáveis ("- [ ] entrega").']
+      : []),
+    ...(has('materiais')
+      ? [
+          'Links só na seção "# Materiais", com endereços REAIS e conhecidos (documentação oficial, sites educativos, canais confiáveis, PDFs públicos). Não invente endereços. Na linha "Fontes:" de um tópico, repita exatamente endereços da lista.',
+          'Tipos de material: site, video, artigo, livro, pdf, doc, curso, podcast ou outro.',
+        ]
+      : ['Não coloque links nem a linha "Fontes:".']),
+    'Faça um "# Mapa:" por tema, com até 4 níveis e até 6 ramos, resumindo as ideias principais (2 espaços por nível).',
+    'Faça um "# Ciclo:" para a primeira trilha (por onde começar).',
+    `A ÚLTIMA linha do arquivo tem que ser exatamente: ${COURSE_END}`,
+    'Se o curso não couber numa resposta, faça a parte 1 (com "parte: 1") e me avise. Depois eu peço a parte 2: use o MESMO id e "parte: 2", trazendo só os temas novos.',
+  ];
   return `Crie um curso para eu importar no app "Central Pessoal" (módulo Estudos).
 
 TEMA DO CURSO: ${tema.trim() || '(escreva aqui o tema)'}
@@ -240,8 +392,7 @@ Descrição: Uma frase curta sobre a trilha.
 Texto de abertura da trilha: para que serve e o que a pessoa vai aprender.
 
 ### Tópico: Nome do tópico
-Fontes: https://endereco-de-uma-fonte-da-lista
-
+${has('materiais') ? 'Fontes: https://endereco-de-um-material-da-lista\n' : ''}
 #### Explicação
 Texto didático, com palavras simples.
 
@@ -252,10 +403,8 @@ Um exemplo prático.
 1. Uma tarefa curta para praticar.
 
 > Dica: uma dica útil.
-
-# Fontes
-- [Nome da fonte](https://endereco-real) | site | Por que usar esta fonte
-
+${topicExtra}
+${has('prova') ? `\n# Prova: Nome da trilha\n${QUIZ_SAMPLE}\n` : ''}${has('projeto') ? `\n# Projeto: Nome do projeto\nO problema real a resolver e o que entregar no fim.\n- [ ] Primeira entrega\n- [ ] Segunda entrega\n` : ''}${has('materiais') ? `\n# Materiais\n- [Nome do material](https://endereco-real) | site | Por que usar este material\n` : ''}
 # Mapa: Nome do mapa
 - Ideia central
   - Ramo
@@ -266,15 +415,50 @@ Um exemplo prático.
 ${COURSE_END}
 
 REGRAS:
-1. "catalogo": escreva idiomas, dev, ia, prod ou carreira se o curso for dessas áreas (idiomas, programação, inteligência artificial, produtividade, carreira); senão deixe vazio.
-2. Use "# Tema:", "## Trilha:" e "### Tópico:" só para a estrutura. Dentro dos textos, títulos só com #### e #####.
-3. Cada tópico tem explicação, exemplo e exercício. Nos textos use só: #### título, ##### subtítulo, - lista, 1. lista, > destaque, **negrito**, \`código\` e blocos de código com três crases. Sem tabelas e sem imagens.
-4. Links só na seção "# Fontes", com endereços REAIS e conhecidos (documentação oficial, sites educativos, canais confiáveis). Não invente endereços. Na linha "Fontes:" de um tópico, repita exatamente endereços da lista.
-5. Tipos de fonte: site, video, artigo, livro, pdf, doc, curso, podcast ou outro.
-6. Faça um "# Mapa:" por tema, com até 4 níveis e até 6 ramos, resumindo as ideias principais (2 espaços por nível).
-7. Faça um "# Ciclo:" para a primeira trilha (por onde começar).
-8. A ÚLTIMA linha do arquivo tem que ser exatamente: ${COURSE_END}
-9. Se o curso não couber numa resposta, faça a parte 1 (com "parte: 1") e me avise. Depois eu peço a parte 2: use o MESMO id e "parte: 2", trazendo só os temas novos.`;
+${rules.map((r, i) => `${i + 1}. ${r}`).join('\n')}`;
+}
+
+/**
+ * M72c: "Converter um formulário": a pessoa cola na IA um formulário (texto, print ou PDF) e a IA devolve
+ * um curso.md curto, com um tópico só e o formulário como questionário (preenchível na folha Concluí).
+ */
+export function formPrompt(nome: string): string {
+  const n = nome.trim() || 'Formulário';
+  return `Vou colar abaixo um formulário (texto, print ou PDF). Transforme-o num arquivo para eu importar no app "Central Pessoal" (módulo Estudos), onde ele vira um questionário preenchível.
+
+ENTREGA: crie um ARQUIVO chamado formulario.md para eu baixar. Se você não conseguir criar arquivos, mostre o conteúdo inteiro num único bloco de código markdown, sem nada fora dele.
+
+Formato EXATO:
+
+---
+formato: ${COURSE_FORMAT}
+versao: 1
+id: formulario-${slug(n) || 'novo'}
+nome: ${n}
+area: Formulários
+---
+
+## Trilha: ${n}
+Descrição: Uma frase sobre o formulário.
+
+### Tópico: ${n}
+#### Sobre
+Para que serve o formulário, em 2 ou 3 frases.
+
+#### Questionário
+${QUIZ_SAMPLE}
+
+${COURSE_END}
+
+REGRAS:
+1. Copie TODAS as perguntas do formulário, na mesma ordem, sem inventar perguntas.
+2. Pergunta com opções vira múltipla escolha (uma opção por linha "- [ ]"). Marque com [x] a certa, se o formulário disser qual é; senão, marque a primeira.
+3. Pergunta aberta vira resposta curta: "Resposta:" com a resposta esperada, ou "Resposta: (livre)" se não houver uma certa.
+4. "> explicação" só se o formulário trouxer; senão, deixe sem.
+5. Português do Brasil. A ÚLTIMA linha tem que ser exatamente: ${COURSE_END}
+
+FORMULÁRIO:
+(cole aqui)`;
 }
 
 // ---------- Gerenciar cursos ----------
@@ -479,4 +663,19 @@ export function startCourse(study: StudyData, id: string, today: string, now: st
     made.push(c);
   }
   return made.length ? { ...study, cycles: [...made, ...study.cycles] } : study;
+}
+
+// ---------- Projeto do curso (M72c) ----------
+
+/** Marca ou desmarca uma entrega do projeto; com todas feitas, o projeto fica concluído (vai para a Carreira). */
+export function toggleProjectItem(study: StudyData, courseId: string, itemId: string, today: string): StudyData {
+  return {
+    ...study,
+    packs: study.packs.map((p) => {
+      if (p.id !== courseId || !p.project) return p;
+      const items = p.project.items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i));
+      const all = items.length > 0 && items.every((i) => i.done);
+      return { ...p, project: { ...p.project, items, doneAt: all ? (p.project.doneAt ?? today) : null } };
+    }),
+  };
 }

@@ -5,7 +5,7 @@
  * só acrescenta o que falta e nunca apaga nem sobrescreve o que a pessoa já mudou.
  */
 import { CATALOG } from './estudosCatalogo.ts';
-import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage } from './types.ts';
+import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyQuizItem } from './types.ts';
 
 export const PACK_FORMAT = 'central-pessoal/pacote-de-estudo';
 
@@ -15,6 +15,18 @@ export interface PackTopic {
   pagina?: string;
   /** Endereços de fontes do pacote ligadas a esta página. */
   fontes?: string[];
+  /** M72c: perguntas com resposta curta (vão para o Revisar quando o tópico é concluído). */
+  perguntas?: { pergunta: string; resposta: string }[];
+  /** M72c: questionário do tópico (aparece na folha Concluí). */
+  questionario?: PackQuiz[];
+}
+/** M72c: pergunta de questionário. Múltipla escolha: `opcoes` + `certa` (posição, começando em 0); resposta curta: `resposta`. */
+export interface PackQuiz {
+  pergunta: string;
+  opcoes?: string[];
+  certa?: number;
+  resposta?: string;
+  explicacao?: string;
 }
 export interface PackNode {
   texto: string;
@@ -28,7 +40,10 @@ export interface StudyPack {
   /** `catalogo`: id de uma área do catálogo (ex.: "dev") para os temas entrarem nela; sem isso, cria uma área própria. */
   area: { nome: string; descricao?: string; catalogo?: string };
   /** `descricao`: frase curta (aparece na Biblioteca); `pagina`: texto da página de abertura da trilha no notebook (markdown simples). */
-  temas: { nome: string; trilhas: { nome: string; descricao?: string; pagina?: string; topicos: PackTopic[] }[] }[];
+  /** `prova` (M72c): questionário do fim da trilha (fica na página da trilha). */
+  temas: { nome: string; trilhas: { nome: string; descricao?: string; pagina?: string; topicos: PackTopic[]; prova?: PackQuiz[] }[] }[];
+  /** M72c: projeto do curso, com entregas marcáveis. */
+  projeto?: { nome: string; texto?: string; entregas: string[] };
   notebook?: { nome: string; descricao?: string };
   fontes?: { titulo: string; url: string; tipo?: SourceKind; nota?: string }[];
   /** `pagina`: nome de uma trilha ou tópico; o mapa aparece em "Mapas desta página". */
@@ -151,9 +166,27 @@ export function plainText(md: string): string {
 
 // ---------- Importar ----------
 
+/** M72c: questionário do pacote → questionário da página (ids fixos, para importar de novo sem repetir). */
+export function toQuiz(list: PackQuiz[] | undefined, base: string): StudyQuizItem[] {
+  return (list ?? [])
+    .filter((x) => isRec(x) && str(x.pergunta))
+    .map((x, i) => {
+      const options = (Array.isArray(x.opcoes) ? x.opcoes : []).filter(str).map((o) => o.trim());
+      const right = typeof x.certa === 'number' && x.certa >= 0 && x.certa < options.length ? Math.floor(x.certa) : 0;
+      return { id: `${base}-q${i}`, q: x.pergunta.trim(), options, right, answer: (x.resposta ?? '').trim(), why: (x.explicacao ?? '').trim() };
+    })
+    .filter((x) => x.options.length >= 2 || x.answer);
+}
+
+/** M72c: perguntas do pacote, guardadas até o tópico ser concluído (`due` vazio). */
+function toQuestions(list: PackTopic['perguntas'], base: string): StudyQuestion[] {
+  return (list ?? []).filter((x) => isRec(x) && str(x.pergunta)).slice(0, 3).map((x, i) => ({ id: `${base}-r${i}`, q: x.pergunta.trim(), a: (x.resposta ?? '').trim(), step: 0, due: '', seen: null }));
+}
+
 export interface PackResult {
   study: StudyData;
-  added: { trilhas: number; topicos: number; paginas: number; fontes: number; mapas: number; ciclos: number };
+  /** M72c: `perguntas` para revisar, `questionarios` (de tópico e provas de trilha) e `projeto` (0 ou 1). */
+  added: { trilhas: number; topicos: number; paginas: number; fontes: number; mapas: number; ciclos: number; perguntas: number; questionarios: number; projeto: number };
   /** Id do notebook do pacote (para abrir depois de importar). */
   notebookId: string | null;
 }
@@ -169,7 +202,9 @@ const toMapNode = (n: PackNode, id: string): MapNode => ({
 /** Acrescenta ao Estudos tudo o que o pacote traz e ainda não existe. Não mexe no que já existe. */
 export function applyPack(study: StudyData, pack: StudyPack, now: string): PackResult {
   const pre = slug(pack.id);
-  const added = { trilhas: 0, topicos: 0, paginas: 0, fontes: 0, mapas: 0, ciclos: 0 };
+  const added = { trilhas: 0, topicos: 0, paginas: 0, fontes: 0, mapas: 0, ciclos: 0, perguntas: 0, questionarios: 0, projeto: 0 };
+  // M72c: página que já existia ganha questionário e perguntas do curso só se ainda não tem (nada do que a pessoa fez muda).
+  const fill = new Map<string, { quiz: StudyQuizItem[]; questions: StudyQuestion[] }>();
   const s: StudyData = { ...study, areas: [...study.areas], themes: [...study.themes], tracks: [...study.tracks], sources: [...study.sources], maps: [...study.maps], cycles: [...study.cycles], notebooks: [...study.notebooks], packs: [...(study.packs ?? [])], collections: study.collections ?? [] };
 
   const inCatalog = pack.area.catalogo && CATALOG.some((a) => a.id === pack.area.catalogo) ? pack.area.catalogo : null;
@@ -222,10 +257,14 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       }
       const trackPageId = `pk-${pre}-pg-${slug(tr.nome)}`;
       const pageIds = new Set(nb?.pages.map((x) => x.id) ?? []);
-      if (!pageIds.has(trackPageId)) newPages.push({ id: trackPageId, parentId: null, name: tr.nome.trim(), topicId: null, doc: mdToDoc(tr.pagina ?? tr.descricao ?? tr.nome), sourceIds: [], explain: '', questions: [], updatedAt: now });
+      const prova = toQuiz(tr.prova, trackPageId);
+      if (!pageIds.has(trackPageId)) newPages.push({ id: trackPageId, parentId: null, name: tr.nome.trim(), topicId: null, doc: mdToDoc(tr.pagina ?? tr.descricao ?? tr.nome), sourceIds: [], explain: '', questions: [], quiz: prova, updatedAt: now });
+      else fill.set(trackPageId, { quiz: prova, questions: [] });
       tr.topicos.forEach((x, k) => {
         const pid = `${trackPageId}-${slug(x.nome)}`;
-        if (pageIds.has(pid)) return;
+        const quiz = toQuiz(x.questionario, pid);
+        const questions = toQuestions(x.perguntas, pid);
+        if (pageIds.has(pid)) return void fill.set(pid, { quiz, questions });
         newPages.push({
           id: pid,
           parentId: trackPageId,
@@ -234,11 +273,28 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
           doc: mdToDoc(x.pagina ?? ''),
           sourceIds: (x.fontes ?? []).map((u) => sourceId.get(u)).filter((v): v is string => !!v),
           explain: '',
-          questions: [],
+          questions,
+          quiz,
           updatedAt: now,
         });
       });
     }
+  }
+  if (nb && fill.size) {
+    let changed = false;
+    const pages = nb.pages.map((p) => {
+      const f = fill.get(p.id);
+      if (!f) return p;
+      const quiz = !p.quiz.length && f.quiz.length ? f.quiz : p.quiz;
+      const questions = !p.questions.length && f.questions.length ? f.questions : p.questions;
+      if (quiz === p.quiz && questions === p.questions) return p;
+      if (quiz !== p.quiz) added.questionarios++;
+      if (questions !== p.questions) added.perguntas += questions.length;
+      changed = true;
+      return { ...p, quiz, questions };
+    });
+    if (changed) nb = { ...nb, pages };
+    if (changed && !newPages.length) s.notebooks = s.notebooks.map((n) => (n.id === nbId ? nb! : n));
   }
   if (newPages.length || !nb) {
     const firstTrack = trackIdByName.values().next().value ?? null;
@@ -247,6 +303,10 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       : { id: nbId, name: (pack.notebook?.nome ?? pack.nome).trim(), desc: (pack.notebook?.descricao ?? '').trim(), trackId: firstTrack, pages: newPages, log: [{ at: now, text: `Criado pelo pacote "${pack.nome}"` }], createdAt: now, updatedAt: now };
     s.notebooks = [...s.notebooks.filter((n) => n.id !== nbId), nb];
     added.paginas += newPages.length;
+    for (const p of newPages) {
+      added.perguntas += p.questions.length;
+      if (p.quiz.length) added.questionarios++;
+    }
   }
   // As fontes do pacote ficam ligadas ao notebook.
   const used = new Set(nb.pages.flatMap((x) => x.sourceIds));
@@ -281,8 +341,16 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
   }
 
   // Registro do curso (Gerenciar cursos). Cada importação conta como uma parte.
+  // M72c: o projeto entra só se o curso ainda não tem um (o andamento da pessoa não muda).
+  const pj = pack.projeto && str(pack.projeto.nome) ? pack.projeto : null;
+  const project = pj
+    ? { name: pj.nome.trim(), text: (pj.texto ?? '').trim(), items: (pj.entregas ?? []).filter(str).map((t, i) => ({ id: `pk-${pre}-pj-${i}`, text: t.trim(), done: false })), doneAt: null }
+    : null;
   const rec = s.packs.find((x) => x.id === pre);
-  s.packs = rec ? s.packs.map((x) => (x.id === pre ? { ...x, name: pack.nome.trim(), parts: x.parts + 1 } : x)) : [...s.packs, { id: pre, name: pack.nome.trim(), importedAt: now, parts: 1 }];
+  if (project && !rec?.project) added.projeto = 1;
+  s.packs = rec
+    ? s.packs.map((x) => (x.id === pre ? { ...x, name: pack.nome.trim(), parts: x.parts + 1, project: x.project ?? project } : x))
+    : [...s.packs, { id: pre, name: pack.nome.trim(), importedAt: now, parts: 1, project }];
 
   return { study: s, added, notebookId: nbId };
 }

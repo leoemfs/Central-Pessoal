@@ -4,7 +4,7 @@
  * - Ciclo = seleção pessoal de tópicos de uma trilha. Criar, mudar ou concluir um ciclo nunca mexe na trilha.
  * - Recomendações ("estude X antes") são só avisos.
  */
-import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyStatus } from './types.ts';
+import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyProject, StudyQuestion, StudyQuizItem, StudyStatus } from './types.ts';
 import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } from './foco.ts';
 import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './estudosCatalogo.ts';
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
@@ -280,7 +280,7 @@ export function blocksToDoc(blocks: StudyBlock[]): { doc: RichNode; sourceIds: s
 }
 
 export function newPage(name: string, topicId: string | null, parentId: string | null, now: string): StudyPage {
-  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], explain: '', questions: [], updatedAt: now };
+  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], explain: '', questions: [], quiz: [], updatedAt: now };
 }
 
 /** Notebook novo; se vier de uma trilha, ganha uma página por tópico escolhido (ou por todos). */
@@ -396,9 +396,28 @@ function normalizeQuestions(raw: unknown): StudyQuestion[] {
       q: str(x.q),
       a: str(x.a),
       step: typeof x.step === 'number' && x.step >= 0 ? Math.min(4, Math.floor(x.step)) : 0,
-      due: typeof x.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.due) ? x.due : today,
+      // M72c: vazio = pergunta do curso esperando o tópico ser concluído.
+      due: typeof x.due === 'string' && (x.due === '' || /^\d{4}-\d{2}-\d{2}$/.test(x.due)) ? x.due : today,
       seen: typeof x.seen === 'string' ? x.seen : null,
     }));
+}
+
+/** M72c: questionário do curso. */
+export function normalizeQuiz(raw: unknown): StudyQuizItem[] {
+  return (Array.isArray(raw) ? raw.filter(isRec) : [])
+    .filter((x) => typeof x.q === 'string' && x.q.trim())
+    .map((x) => {
+      const options = Array.isArray(x.options) ? x.options.filter((o): o is string => typeof o === 'string') : [];
+      const right = typeof x.right === 'number' && x.right >= 0 && x.right < options.length ? Math.floor(x.right) : 0;
+      return { id: typeof x.id === 'string' ? x.id : uid(), q: str(x.q), options, right, answer: str(x.answer), why: str(x.why) };
+    });
+}
+
+/** M72c: projeto do curso. */
+function normalizeProject(raw: unknown): StudyProject | null {
+  if (!isRec(raw)) return null;
+  const items = (Array.isArray(raw.items) ? raw.items.filter(isRec) : []).map((i) => ({ id: typeof i.id === 'string' ? i.id : uid(), text: str(i.text), done: i.done === true }));
+  return { name: str(raw.name, 'Projeto'), text: str(raw.text), items, doneAt: typeof raw.doneAt === 'string' ? raw.doneAt : null };
 }
 
 export function normalizeStudy(raw: unknown): StudyData {
@@ -437,6 +456,7 @@ export function normalizeStudy(raw: unknown): StudyData {
           ...pageContent(s),
           explain: str(s.explain),
           questions: normalizeQuestions(s.questions),
+          quiz: normalizeQuiz(s.quiz),
           updatedAt: str(s.updatedAt, str(n.updatedAt, now)),
         })),
         log: Array.isArray(n.log) ? n.log.filter((l): l is { at: string; text: string } => isRec(l) && typeof l.at === 'string' && typeof l.text === 'string') : [],
@@ -462,7 +482,7 @@ export function normalizeStudy(raw: unknown): StudyData {
       createdAt: str(m.createdAt, now),
       updatedAt: str(m.updatedAt, now),
     })),
-    packs: recs(r.packs).map((p) => ({ id: p.id as string, name: str(p.name, 'Curso'), importedAt: str(p.importedAt), parts: typeof p.parts === 'number' && p.parts > 0 ? Math.floor(p.parts) : 1 })),
+    packs: recs(r.packs).map((p) => ({ id: p.id as string, name: str(p.name, 'Curso'), importedAt: str(p.importedAt), parts: typeof p.parts === 'number' && p.parts > 0 ? Math.floor(p.parts) : 1, project: normalizeProject(p.project) })),
     tutorialOff: r.tutorialOff === true,
     collections: normalizeCollections(r.collections),
     libView: r.libView === 'lista' ? 'lista' : 'grade',
