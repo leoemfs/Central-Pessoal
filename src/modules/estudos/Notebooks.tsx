@@ -152,7 +152,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           page={page}
           editing={edit.editing}
           onClose={() => setEdit(null)}
-          onSave={(explain, rows) => {
+          onSave={(explain, rows, quizDone) => {
+            // M72d: questionário respondido até o fim conta na Jornada (no 1º dia em que foi feito).
+            if (quizDone && !page.quizDone) savePage(page.id, (x) => ({ ...x, quizDone: x.quizDone ?? todayISO() }), `Questionário de ${page.name}`);
             if (explain !== null) savePage(page.id, (x) => concludePage(x, explain, rows, todayISO(), nowISO()), `Explicação e perguntas de ${page.name}`);
             // M72c: "Pular" também leva ao Revisar as perguntas que vieram do curso.
             else if (page.questions.some((x) => !isActive(x))) savePage(page.id, (x) => activateQuestions(x, todayISO()), `Perguntas do curso de ${page.name}`);

@@ -99,7 +99,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 - **Página do curso:** botão "n revisões para hoje" e marca ↺ nos tópicos com perguntas.
 - **Aviso no sino:** "n revisões para hoje" (um por dia, só se houver; Revisar abre a tela). **Widget:** "Estudando agora" virou **Estudos hoje** (próximo tópico + revisões, botão Revisar).
 - **Dados:** `explain`, `questions[]` (`id`, `q`, `a`, `step`, `due`, `seen`) na página, com padrão em `normalizeStudy()`. `seen` (último dia revisado) serve ao limite do dia.
-- **Fica para depois:** cartão **Hoje** da casa de Estudos (M72e), Jornada das revisões (M72d), "revisões feitas" na Revisão semanal.
+- **Fica para depois:** cartão **Hoje** da casa de Estudos (M72e), Jornada das revisões (feito no M72d), "revisões feitas" na Revisão semanal.
 
 ## Como ficou o M72c (v0.263.0, 16/12)
 - **Importar:** marcas **O que incluir** (Perguntas para revisar, Questionário por tópico, Prova da trilha, Projeto, Materiais; todas ligadas). O prompt (`coursePrompt` em `src/curso.ts`) muda conforme as marcas. A conferência conta perguntas, questionários, provas e o projeto; o fim da importação abre o curso.
@@ -114,6 +114,12 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 - **Dados:** `quiz[]` na página e `project` no registro do curso (`packs`), com padrão em `normalizeStudy()`.
 - **Fica para depois:** ✓ do exercício no tópico; formulário livre (montar sem IA).
 
+## Como ficou o M72d (v0.264.0, 16/12)
+- **Recompensas** (`src/estudosJornada.ts`, com testes; somadas em `attributes()` de `jornada/rules.ts`), calculadas dos dados, desmarcar tira: tópico concluído **com explicação** INT +2 (dia em que foi concluído); dia com revisão no Revisar INT +1; questionário do tópico respondido até o fim INT +1; prova da trilha até o fim INT +3, SAB +1; curso concluído (todos os tópicos) INT +5, DIS +2; projeto concluído INT +3, SAB +2. Foco segue +3 INT por dia.
+- **Missões da semana** (`missionsWeek`): "Revisar em 5 dias nesta semana" (+25 XP) e "Concluir 3 tópicos explicando" (+20 XP), só com curso em andamento ou perguntas no Revisar (e Estudos à mostra). O bônus entra no XP como "Missões de Estudos da semana".
+- **Dados:** `study.reviewDays` (dias com revisão; Desfazer tira o dia se não houve outra) e `quizDone` na página (1º dia em que o questionário, ou a prova na página da trilha, foi respondido até o fim), com padrão em `normalizeStudy()`.
+- **Fica para depois:** "revisões feitas" na Revisão semanal; chefe da região do conhecimento perdendo vida por tópico.
+
 ## Divisão em partes (ordem recomendada)
 | Parte | O que entra | Tam. |
 |---|---|---|
@@ -121,7 +127,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72a** ✅ v0.261.0 | **Página do curso** única (curso + notebook juntos), "Começar" cria o ciclo, "Estudar agora" com Foco; Roadmaps sai | M a G |
 | **M72b** ✅ v0.262.0 | **Explicar + Revisar**: folha "Concluí", perguntas, regra de intervalos, tela Revisar na barra, aviso e widget | M |
 | **M72c** ✅ v0.263.0 | Importar: prompt com Perguntas, **Questionário** e Projeto; formulários no app; cartão Projeto no curso; Carreira lê projetos | M |
-| **M72d** | Jornada: recompensas de aprender e missões | M |
+| **M72d** ✅ v0.264.0 | Jornada: recompensas de aprender e missões | M |
 | **M72e** | Tutorial novo (5 passos) e limpeza da casa | P |
 | M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
 | **M73** | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |

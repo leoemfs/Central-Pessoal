@@ -8,6 +8,7 @@ import type { AppData } from './types.ts';
 import { addDays, sum, toISO, todayISO } from './utils.ts';
 import { diffDays } from './habits.ts';
 import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
+import { REVIEW_WEEK_BONUS, studyWeekBonus, TOPICS_WEEK_BONUS } from './estudosJornada.ts';
 import { doneBlocksForXp } from './rotinas.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
 import { metaBossXp } from './metaChefe.ts';
@@ -134,6 +135,9 @@ export function baseStats(d: AppData, today: string = todayISO()) {
   // N17.5a: semanas em que viu alguém da lista (missão "Encontrar uma pessoa da lista").
   const pw = peopleWeekBonus(d, today);
   sources.push({ id: 'semana-pessoas', label: 'Semanas com alguém querido', rule: `${PEOPLE_WEEK_BONUS} XP por semana em que viu alguém da lista`, count: pw.weeks, xp: pw.xp, gold: 0 });
+  // M72d: missões de Estudos da semana (revisar em 5 dias; concluir 3 tópicos explicando).
+  const sw = d.study ? studyWeekBonus(d.study, d.settings.journeyUnlockedAt, today) : { weeks: 0, xp: 0 };
+  sources.push({ id: 'semana-estudos', label: 'Missões de Estudos da semana', rule: `${REVIEW_WEEK_BONUS} XP (revisar em 5 dias) · ${TOPICS_WEEK_BONUS} XP (3 tópicos explicando)`, count: sw.weeks, xp: sw.xp, gold: 0 });
   // N13 pacote 5: missões da Metamorfose cumpridas (20 XP · 10 ouro cada, como as de hoje).
   const mm = metaMissionsXp(d, today);
   sources.push({ id: 'metamorfose', label: 'Missões da Metamorfose', rule: '20 XP · 10 ouro por missão do mês', count: mm.count, xp: mm.xp, gold: mm.gold });

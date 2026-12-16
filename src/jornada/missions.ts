@@ -12,6 +12,7 @@ import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey.ts';
 import { planStatus } from '../boxes.ts';
 import type { AttrCode } from './catalog.ts';
 import { missionBlocks } from '../rotinas.ts';
+import { REVIEW_WEEK_BONUS, REVIEW_WEEK_GOAL, studyGoing, studyWeek, TOPICS_WEEK_BONUS, TOPICS_WEEK_GOAL } from '../estudosJornada.ts';
 
 export type MissionAction = { type: 'box'; id: string; amount: number } | { type: 'habit'; id: string } | { type: 'task'; id: string } | { type: 'bill'; id: string } | { type: 'go'; to: string } | { type: 'block'; id: string } | { type: 'none' };
 
@@ -28,7 +29,7 @@ export interface Mission {
 }
 
 export interface WeekMission {
-  id: 'diario' | 'revisao' | 'pessoas';
+  id: 'diario' | 'revisao' | 'pessoas' | 'estudos-revisar' | 'estudos-topicos';
   title: string;
   meta: string;
   done: number;
@@ -215,6 +216,12 @@ export function missionsWeek(d: AppData, today: string): WeekMission[] {
     const days = peopleDays(d, 'seen', today);
     const met = [...days].some((x) => x >= monday);
     out.push({ id: 'pessoas', title: 'Encontrar uma pessoa da lista', meta: 'Pessoas · ver alguém querido, quando der', done: met ? 1 : 0, goal: 1, bonus: PEOPLE_WEEK_BONUS });
+  }
+  // M72d: Estudos (só com curso em andamento ou perguntas no Revisar).
+  if (d.study && studyGoing(d.study) && !d.settings.hiddenModules.includes('estudos')) {
+    const w = studyWeek(d.study, monday, today);
+    out.push({ id: 'estudos-revisar', title: `Revisar em ${REVIEW_WEEK_GOAL} dias nesta semana`, meta: 'Estudos · Revisar, um pouco por dia', done: Math.min(REVIEW_WEEK_GOAL, w.reviews), goal: REVIEW_WEEK_GOAL, bonus: REVIEW_WEEK_BONUS });
+    out.push({ id: 'estudos-topicos', title: `Concluir ${TOPICS_WEEK_GOAL} tópicos explicando`, meta: 'Estudos · Concluí, com suas palavras', done: Math.min(TOPICS_WEEK_GOAL, w.topics), goal: TOPICS_WEEK_GOAL, bonus: TOPICS_WEEK_BONUS });
   }
   out.push({ id: 'revisao', title: 'Fazer a revisão semanal', meta: 'Revisão semanal · olhar a semana que passou', done: reviewed ? 1 : 0, goal: 1, bonus: 0 });
   return out;

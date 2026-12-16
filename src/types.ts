@@ -773,6 +773,8 @@ export interface StudyPage {
   questions: StudyQuestion[];
   /** M72c: questionário do curso (no tópico, aparece na folha Concluí; na página da trilha, é a prova da trilha). */
   quiz: StudyQuizItem[];
+  /** M72d: dia em que o questionário (ou a prova da trilha) foi respondido até o fim pela 1ª vez (null = ainda não). */
+  quizDone: string | null;
   updatedAt: string;
 }
 
@@ -907,6 +909,8 @@ export interface StudyData {
   focus: FocusSession[];
   /** Tempos do Pomodoro (M16), em minutos. */
   focusPrefs: FocusPrefs;
+  /** M72d: dias (AAAA-MM-DD) com pelo menos uma revisão feita no Revisar (para a Jornada). */
+  reviewDays: string[];
 }
 
 export type FocusMode = 'pomo' | 'crono';

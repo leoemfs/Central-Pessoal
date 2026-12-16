@@ -101,20 +101,24 @@ export function reviewsToday(study: StudyData, today: string): number {
 export function answerIn(study: StudyData, notebookId: string, pageId: string, qid: string, ans: ReviewAnswer, today: string): StudyData {
   return {
     ...study,
+    // M72d: o dia conta para a Jornada (Inteligência e missão da semana).
+    reviewDays: study.reviewDays.includes(today) ? study.reviewDays : [...study.reviewDays, today].sort(),
     notebooks: study.notebooks.map((n) =>
       n.id !== notebookId ? n : { ...n, pages: n.pages.map((p) => (p.id !== pageId ? p : { ...p, questions: p.questions.map((x) => (x.id === qid ? answerQuestion(x, ans, today) : x)) })) },
     ),
   };
 }
 
-/** Desfazer a última resposta: a pergunta volta como estava. */
-export function restoreQuestion(study: StudyData, notebookId: string, pageId: string, snap: StudyQuestion): StudyData {
-  return {
+/** Desfazer a última resposta: a pergunta volta como estava. Sem outra revisão hoje, o dia deixa de contar na Jornada. */
+export function restoreQuestion(study: StudyData, notebookId: string, pageId: string, snap: StudyQuestion, today?: string): StudyData {
+  const out = {
     ...study,
     notebooks: study.notebooks.map((n) =>
       n.id !== notebookId ? n : { ...n, pages: n.pages.map((p) => (p.id !== pageId ? p : { ...p, questions: p.questions.map((x) => (x.id === snap.id ? snap : x)) })) },
     ),
   };
+  if (!today || snap.seen === today || allQuestions(out).some((x) => x.question.seen === today)) return out;
+  return { ...out, reviewDays: out.reviewDays.filter((d) => d !== today) };
 }
 
 /** Pergunta que nasce da explicação, quando o tópico é concluído sem perguntas. */

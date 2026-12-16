@@ -29,7 +29,7 @@ export const STATUS_LABEL: Record<StudyStatus, string> = { afazer: 'A estudar', 
 export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'andando' : s === 'andando' ? 'feito' : 'afazer');
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs() };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -280,7 +280,7 @@ export function blocksToDoc(blocks: StudyBlock[]): { doc: RichNode; sourceIds: s
 }
 
 export function newPage(name: string, topicId: string | null, parentId: string | null, now: string): StudyPage {
-  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], explain: '', questions: [], quiz: [], updatedAt: now };
+  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], explain: '', questions: [], quiz: [], quizDone: null, updatedAt: now };
 }
 
 /** Notebook novo; se vier de uma trilha, ganha uma página por tópico escolhido (ou por todos). */
@@ -457,6 +457,7 @@ export function normalizeStudy(raw: unknown): StudyData {
           explain: str(s.explain),
           questions: normalizeQuestions(s.questions),
           quiz: normalizeQuiz(s.quiz),
+          quizDone: typeof s.quizDone === 'string' ? s.quizDone : null,
           updatedAt: str(s.updatedAt, str(n.updatedAt, now)),
         })),
         log: Array.isArray(n.log) ? n.log.filter((l): l is { at: string; text: string } => isRec(l) && typeof l.at === 'string' && typeof l.text === 'string') : [],
@@ -489,6 +490,7 @@ export function normalizeStudy(raw: unknown): StudyData {
     schedule: normalizeSchedule(r.schedule),
     focus: normalizeFocus(r.focus),
     focusPrefs: normalizeFocusPrefs(r.focusPrefs),
+    reviewDays: [...new Set(strs(r.reviewDays))].sort(),
   };
 }
 
