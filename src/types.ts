@@ -767,7 +767,22 @@ export interface StudyPage {
   doc: RichNode;
   /** Fontes ligadas a esta página. */
   sourceIds: string[];
+  /** M72b: "Explique com suas palavras", escrito ao concluir o tópico (vazio = ainda não). */
+  explain: string;
+  /** M72b: perguntas para revisar (revisão espaçada em `src/revisar.ts`). */
+  questions: StudyQuestion[];
   updatedAt: string;
+}
+
+/** M72b: uma pergunta do Revisar. `step` é a posição nos intervalos (1, 3, 7, 21, 60 dias); `due`, o dia em que volta. */
+export interface StudyQuestion {
+  id: string;
+  q: string;
+  a: string;
+  step: number;
+  due: string;
+  /** Último dia em que foi revisada (null = nunca); conta no limite de 20 por dia. */
+  seen: string | null;
 }
 
 /** Nó do documento de texto rico (parágrafo, título, lista, texto com marcas…). */

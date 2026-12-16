@@ -4,13 +4,13 @@
  * - Ciclo = seleção pessoal de tópicos de uma trilha. Criar, mudar ou concluir um ciclo nunca mexe na trilha.
  * - Recomendações ("estude X antes") são só avisos.
  */
-import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyStatus } from './types.ts';
+import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyStatus } from './types.ts';
 import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } from './foco.ts';
 import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './estudosCatalogo.ts';
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
 import { normalizeCollections } from './colecoes.ts';
 import { emptySchedule, normalizeSchedule } from './cronograma.ts';
-import { uid } from './utils.ts';
+import { todayISO, uid } from './utils.ts';
 
 export const SOURCE_KINDS: { value: SourceKind; label: string; icon: string }[] = [
   { value: 'site', label: 'Site', icon: 'globe' },
@@ -280,7 +280,7 @@ export function blocksToDoc(blocks: StudyBlock[]): { doc: RichNode; sourceIds: s
 }
 
 export function newPage(name: string, topicId: string | null, parentId: string | null, now: string): StudyPage {
-  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], updatedAt: now };
+  return { id: uid(), parentId, name: name.trim() || 'Página sem título', topicId, doc: emptyDoc(), sourceIds: [], explain: '', questions: [], updatedAt: now };
 }
 
 /** Notebook novo; se vier de uma trilha, ganha uma página por tópico escolhido (ou por todos). */
@@ -386,6 +386,21 @@ function pageContent(s: Rec): { doc: RichNode; sourceIds: string[] } {
   );
 }
 
+/** M72b: perguntas do Revisar (passo entre 0 e 4; sem data, volta hoje). */
+function normalizeQuestions(raw: unknown): StudyQuestion[] {
+  const today = todayISO();
+  return (Array.isArray(raw) ? raw.filter(isRec) : [])
+    .filter((x) => typeof x.q === 'string' && x.q.trim())
+    .map((x) => ({
+      id: typeof x.id === 'string' ? x.id : uid(),
+      q: str(x.q),
+      a: str(x.a),
+      step: typeof x.step === 'number' && x.step >= 0 ? Math.min(4, Math.floor(x.step)) : 0,
+      due: typeof x.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.due) ? x.due : today,
+      seen: typeof x.seen === 'string' ? x.seen : null,
+    }));
+}
+
 export function normalizeStudy(raw: unknown): StudyData {
   const r = isRec(raw) ? raw : {};
   const now = new Date().toISOString();
@@ -420,6 +435,8 @@ export function normalizeStudy(raw: unknown): StudyData {
           name: str(s.name, 'Página'),
           topicId: typeof s.topicId === 'string' ? s.topicId : null,
           ...pageContent(s),
+          explain: str(s.explain),
+          questions: normalizeQuestions(s.questions),
           updatedAt: str(s.updatedAt, str(n.updatedAt, now)),
         })),
         log: Array.isArray(n.log) ? n.log.filter((l): l is { at: string; text: string } => isRec(l) && typeof l.at === 'string' && typeof l.text === 'string') : [],

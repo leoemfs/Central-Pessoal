@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSE_END, coursePrompt, fixRequest, listCourses, mdCourseToPack, readCourse, mineReach, removeCourse, removeMine } from './curso.ts';
+import { COURSE_END, courseView, coursePrompt, fixRequest, listCourses, mdCourseToPack, readCourse, mineReach, removeCourse, removeMine, startCourse } from './curso.ts';
 import { applyPack, type StudyPack } from './studyPack.ts';
-import { docText, emptyStudy, isHidden, library, normalizeStudy, shortDesc } from './estudos.ts';
+import { docText, emptyStudy, isHidden, library, normalizeStudy, setTopicStatus, shortDesc } from './estudos.ts';
 
 const NOW = '2026-11-17T10:00:00.000Z';
 const md = `Aqui está o seu curso!
@@ -153,7 +153,7 @@ test('gerenciar: listar e excluir só o curso ou tudo', () => {
   let s = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW).study;
   // Uma fonte do curso usada também num notebook da pessoa nunca é apagada.
   const shared = s.sources.find((f) => f.url.includes('support.microsoft'))!;
-  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
+  s = { ...s, notebooks: [...s.notebooks, { id: 'meu', name: 'Meu', desc: '', trackId: null, pages: [{ id: 'pg', parentId: null, name: 'Notas', topicId: s.tracks[0].topics[0].id, doc: { type: 'doc', content: [{ type: 'paragraph' }] }, sourceIds: [shared.id], explain: '', questions: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW }] };
   const [c] = listCourses(s);
   assert.deepEqual({ id: c.id, name: c.name, tracks: c.tracks, topics: c.topics, pages: c.pages, maps: c.maps }, { id: 'excel-basico', name: 'Excel do básico', tracks: 2, topics: 3, pages: 5, maps: 2 });
 
@@ -205,7 +205,7 @@ test('excluir o que a pessoa criou: área com tema, trilha, ciclo e notebook lig
     tracks: [{ id: 'tr', themeId: 'th', name: 'Base', desc: '', topics: [{ id: 'tp', name: 'Tópico' }] }, { id: 'tr2', themeId: 'th2', name: 'Fica', desc: '', topics: [] }],
     cycles: [{ id: 'c1', trackId: 'tr' } as never, { id: 'c2', trackId: 'tr2' } as never],
     notebooks: [
-      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
+      { id: 'nb', name: 'Notas', desc: '', trackId: 'tr', pages: [{ id: 'p', parentId: null, name: 'P', topicId: 'tp', doc: { type: 'doc', content: [] }, sourceIds: [], explain: '', questions: [], updatedAt: NOW }], log: [], createdAt: NOW, updatedAt: NOW },
     ],
     maps: [{ id: 'm', name: 'M', root: { id: 'r', text: 'R', children: [] }, notebookId: 'nb', pageId: null, createdAt: NOW, updatedAt: NOW } as never],
     sources: [{ id: 'f', title: 'F', url: '', kind: 'site', note: '', notebookIds: ['nb'] } as never],
@@ -247,4 +247,40 @@ test('descrição curta de trilha: sem marcas de texto (C17)', () => {
   assert.equal(shortDesc('## Sobre esta trilha\nO app por dentro: **para que serve** e `código`.\n> Próximas partes: Parte 2.'), 'O app por dentro: para que serve e código. Próximas partes: Parte 2.');
   assert.equal(shortDesc('## Sobre esta trilha O app que você usa. Cada página tem **para que serve**, **onde ver**.'), 'O app que você usa. Cada página tem para que serve, onde ver.');
   assert.equal(shortDesc('Frase simples.'), 'Frase simples.');
+});
+
+test('M72a: página do curso, Começar cria o ciclo e Estudar agora acha o próximo', () => {
+  const imported = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW).study;
+  // O curso já trouxe um ciclo para a 1ª trilha: Começar só completa com a 2ª.
+  assert.equal(courseView(imported, 'excel-basico').outside, 1);
+  const parcial = startCourse(imported, 'excel-basico', '2026-11-17', NOW);
+  assert.equal(parcial.cycles.length, 2);
+  assert.equal(courseView(parcial, 'excel-basico').outside, 0);
+
+  const s0 = { ...imported, cycles: [] };
+  const v0 = courseView(s0, 'excel-basico');
+  assert.equal(v0.total, 3);
+  assert.equal(v0.started, false);
+  assert.equal(v0.outside, 3);
+  assert.equal(v0.notebookId, 'pk-excel-basico-nb');
+  assert.equal(v0.next?.id, v0.tracks[0].topics[0].id);
+  assert.ok(v0.tracks[0].topics[0].pageId, 'o tópico aponta para a página do notebook');
+
+  const s1 = startCourse(s0, 'excel-basico', '2026-11-17', NOW);
+  assert.equal(s1.cycles.length, 2, 'um ciclo por trilha');
+  assert.ok(s1.cycles.every((c) => c.notebookId === 'pk-excel-basico-nb'));
+  const v1 = courseView(s1, 'excel-basico');
+  assert.equal(v1.started, true);
+  assert.equal(v1.outside, 0);
+  // Começar de novo não duplica nada.
+  assert.equal(startCourse(s1, 'excel-basico', '2026-11-17', NOW), s1);
+
+  // Concluir o primeiro: o próximo passa a ser o segundo; Estudando vem antes de A estudar.
+  const [a, b, c] = v1.tracks.flatMap((t) => t.topics);
+  const done = (st: typeof s1, id: string, status: 'feito' | 'andando') => ({ ...st, cycles: st.cycles.map((x) => (x.id === courseView(st, 'excel-basico').tracks.flatMap((t) => t.topics).find((t) => t.id === id)!.cycleId ? setTopicStatus(x, id, status, '2026-11-18') : x)) });
+  const s2 = done(s1, a.id, 'feito');
+  assert.equal(courseView(s2, 'excel-basico').next?.id, b.id);
+  assert.equal(courseView(s2, 'excel-basico').done, 1);
+  const s3 = done(s2, c.id, 'andando');
+  assert.equal(courseView(s3, 'excel-basico').next?.id, c.id);
 });

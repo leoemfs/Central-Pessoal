@@ -5,7 +5,8 @@
  *   pacote do importador (`applyPack`). Arquivo sem a marca de fim é recusado (veio cortado).
  * - `listCourses` e `removeCourse` são o "Gerenciar cursos" da Biblioteca.
  */
-import type { StudyData } from './types.ts';
+import type { StudyCycle, StudyData, StudyStatus } from './types.ts';
+import { newCycle, topicState } from './estudos.ts';
 import { PACK_FORMAT, parsePack, slug, type PackNode, type PackTopic, type StudyPack } from './studyPack.ts';
 
 export const COURSE_FORMAT = 'central-pessoal/curso';
@@ -411,4 +412,71 @@ export function removeMine(study: StudyData, sel: MineSelection, tudo = false): 
     maps: gone.size ? study.maps.filter((m) => !(m.notebookId && gone.has(m.notebookId))) : study.maps,
     sources: gone.size ? study.sources.map((f) => (f.notebookIds.some((x) => gone.has(x)) ? { ...f, notebookIds: f.notebookIds.filter((x) => !gone.has(x)) } : f)) : study.sources,
   };
+}
+
+// ---------- Página do curso (M72a) ----------
+
+export interface CourseTopic {
+  id: string;
+  name: string;
+  trackId: string;
+  /** Situação no ciclo (null = ainda fora de qualquer ciclo). */
+  status: StudyStatus | null;
+  cycleId: string | null;
+  /** Página do notebook do curso com o texto deste tópico (se houver). */
+  pageId: string | null;
+}
+
+export interface CourseView {
+  tracks: { id: string; name: string; topics: CourseTopic[]; done: number }[];
+  total: number;
+  done: number;
+  /** Algum tópico do curso já está num ciclo. */
+  started: boolean;
+  /** Tópicos ainda fora de qualquer ciclo (o "Começar" cria o ciclo com eles). */
+  outside: number;
+  /** Próximo tópico: o que está Estudando; senão, o primeiro a estudar, na ordem do curso. */
+  next: CourseTopic | null;
+  notebookId: string | null;
+}
+
+/** Tudo o que a página do curso mostra, na ordem do curso: trilhas, tópicos, situação, página e próximo tópico. */
+export function courseView(study: StudyData, id: string): CourseView {
+  const nb = study.notebooks.find((n) => n.id === `pk-${id}-nb`) ?? null;
+  const tracks = study.tracks
+    .filter((t) => t.id.startsWith(`pk-${id}-tr-`))
+    .map((t) => {
+      const topics: CourseTopic[] = t.topics.map((x) => {
+        const st = topicState(study.cycles, x.id);
+        return { id: x.id, name: x.name, trackId: t.id, status: st?.status ?? null, cycleId: st?.cycle.id ?? null, pageId: nb?.pages.find((p) => p.topicId === x.id)?.id ?? null };
+      });
+      return { id: t.id, name: t.name, topics, done: topics.filter((x) => x.status === 'feito').length };
+    });
+  const all = tracks.flatMap((t) => t.topics);
+  const next = all.find((x) => x.status === 'andando') ?? all.find((x) => x.status === 'afazer') ?? all.find((x) => x.status === null) ?? null;
+  return {
+    tracks,
+    total: all.length,
+    done: all.filter((x) => x.status === 'feito').length,
+    started: all.some((x) => x.status !== null),
+    outside: all.filter((x) => x.status === null).length,
+    next,
+    notebookId: nb?.id ?? null,
+  };
+}
+
+/**
+ * "Começar" (M72a): um ciclo por trilha do curso, com todos os tópicos que ainda não estão em nenhum ciclo,
+ * na ordem do curso e ligado ao notebook do curso. Ciclos que já existem não mudam.
+ */
+export function startCourse(study: StudyData, id: string, today: string, now: string): StudyData {
+  const view = courseView(study, id);
+  const made: StudyCycle[] = [];
+  for (const t of view.tracks) {
+    const free = t.topics.filter((x) => x.status === null).map((x) => x.id);
+    if (!free.length) continue;
+    const c = newCycle({ trackId: t.id, topicIds: free, name: t.name, notebookId: view.notebookId, today, now });
+    made.push(c);
+  }
+  return made.length ? { ...study, cycles: [...made, ...study.cycles] } : study;
 }

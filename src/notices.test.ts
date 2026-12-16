@@ -107,3 +107,17 @@ test('N13: convite da Metamorfose no sino em dezembro, abre Eventos', () => {
   assert.equal(n?.title, 'Pronto para a sua Metamorfose 2027?');
   assert.equal(n?.edit.to, 'eventos');
 });
+
+test('M72b: "n revisões para hoje" de Estudos, um aviso por dia, só se houver', () => {
+  const d = base();
+  assert.equal(allNotices(d, today, now).filter((n) => n.kind === 'estudo').length, 0);
+  const q = (id: string, due: string) => ({ id, q: 'Pergunta', a: 'Resposta', step: 0, due, seen: null });
+  const page = { id: 'p', parentId: null, name: 'PROCV', topicId: null, doc: { type: 'doc' }, sourceIds: [], explain: '', questions: [q('a', '2026-12-01'), q('b', today), q('c', '2026-12-20')], updatedAt: '' };
+  const withQ = { ...d, study: { ...d.study, notebooks: [{ id: 'nb', name: 'Excel', desc: '', trackId: null, pages: [page], log: [], createdAt: '', updatedAt: '' }] } } as AppData;
+  const n = allNotices(withQ, today, now).find((x) => x.kind === 'estudo');
+  assert.equal(n?.title, '2 revisões para hoje');
+  assert.equal(n?.key, `estudo:${today}`);
+  assert.equal(n?.edit.to, 'revisar');
+  const hidden = { ...withQ, settings: { ...withQ.settings, hiddenModules: ['estudos'] } };
+  assert.equal(allNotices(hidden, today, now).some((x) => x.kind === 'estudo'), false);
+});

@@ -86,11 +86,12 @@ export const MODULE_BARS: ModuleBar[] = [
   {
     id: 'estudos',
     name: 'Estudos',
-    sections: ['estudos', 'ciclos', 'roadmaps'],
+    sections: ['estudos', 'ciclos', 'revisar'],
     items: [
       { id: 'ciclos', label: 'Ciclos', icon: 'repeat', to: 'ciclos', section: 'ciclos' },
       { id: 'estudos', label: 'Estudos', icon: 'cap', to: 'estudos', section: 'estudos' },
-      { id: 'roadmaps', label: 'Roadmaps', icon: 'route', to: 'roadmaps', section: 'roadmaps' },
+      // M72b: Revisar no lugar da Biblioteca (que fica guardada como extra e segue na casa de Estudos).
+      { id: 'revisar', label: 'Revisar', icon: 'restore', to: 'revisar', section: 'revisar' },
     ],
     extra: { id: 'biblioteca', label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
   },

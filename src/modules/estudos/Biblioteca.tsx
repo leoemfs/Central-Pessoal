@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
-import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
+import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, setTopicStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
 import type { StudyCollection, StudySource } from '../../types';
 import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
 import { Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
 import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
-import { listCourses, mineReach, removeCourse, removeMine } from '../../curso';
+import { courseView, listCourses, mineReach, removeCourse, removeMine, startCourse, type CourseTopic } from '../../curso';
+import { focusOn } from './Foco';
+import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 
@@ -508,32 +510,146 @@ function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollecti
 }
 
 
-/** #/estudos/curso/:id (C17): só os temas e trilhas de um curso importado, mesmo quando ele mora numa área do app. */
+/**
+ * #/estudos/curso/:id (M72a): a página única do curso. Progresso, "Começar" (cria o ciclo com todos os tópicos),
+ * "Estudar agora" (abre o próximo tópico com o Foco ligado) e as trilhas com os tópicos; tocar num tópico abre o texto.
+ */
 export function CursoPage({ id }: { id: string }) {
-  const { study, lib } = useStudy();
+  const { study, set } = useStudy();
   const course = listCourses(study).find((c) => c.id === id);
-  const themes = study.themes
-    .filter((t) => t.id.startsWith(`pk-${id}-t-`))
-    .map((t) => lib.theme(t.id))
-    .filter((t): t is NonNullable<typeof t> => !!t);
-  if (!course || !themes.length) return <Missing what="Curso" />;
-  const area = lib.area(themes[0].areaId);
-  const meta = [area && !area.id.startsWith('pk-') ? `Curso em ${area.name}` : 'Curso importado', plural(course.tracks, 'trilha', 'trilhas'), plural(course.topics, 'tópico', 'tópicos'), course.parts > 1 ? `${course.parts} partes` : ''];
+  const v = courseView(study, id);
+  const [open, setOpen] = useState<string[]>(() => {
+    const first = v.tracks.find((t) => t.topics.some((x) => x.id === v.next?.id)) ?? v.tracks[0];
+    return first ? [first.id] : [];
+  });
+  usePageMenu(
+    course
+      ? [
+          ...(v.notebookId ? [{ id: 'nb', label: 'Abrir o notebook do curso', icon: 'notebook' as IconName, run: () => go(`estudos/notebook/${v.notebookId}`) }] : []),
+          ...(v.started ? [{ id: 'ciclos', label: 'Ver os ciclos', icon: 'repeat' as IconName, run: () => go('ciclos') }] : []),
+          ...(v.notebookId ? [{ id: 'pdf', label: 'Exportar em PDF', icon: 'download' as IconName, run: () => go(`estudos/exportar/${v.notebookId}`) }] : []),
+        ]
+      : [],
+  );
+  if (!course || !v.tracks.length) return <Missing what="Curso" />;
+  const pct = v.total ? Math.round((v.done / v.total) * 100) : 0;
+  const nextCycle = v.next?.cycleId ? study.cycles.find((c) => c.id === v.next!.cycleId) : undefined;
+  const minutes = (topicId: string) => study.focus.filter((f) => f.topicId === topicId).reduce((n, f) => n + f.minutes, 0);
+  // M72b: marca de revisão no tópico e "n revisões para hoje" do curso.
+  const qs = questionsByTopic(study);
+  const mine = new Set(v.tracks.flatMap((t) => t.topics.map((x) => x.id)));
+  const revs = reviewDay(study, todayISO()).queue.filter((x) => x.page.topicId && mine.has(x.page.topicId)).length;
+
+  function begin() {
+    set((s) => startCourse(s, id, todayISO(), nowISO()));
+    notify(v.started ? 'Tópicos incluídos no ciclo' : 'Curso começado', 'O ciclo tem os tópicos na ordem do curso. Toque em Estudar agora.');
+  }
+  function studyNow(t: CourseTopic) {
+    if (t.cycleId && t.status === 'afazer') set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === t.cycleId ? setTopicStatus(c, t.id, 'andando', todayISO()) : c)) }));
+    const fresh = focusOn(t.id, t.name, study.focusPrefs);
+    notify(fresh ? 'Foco ligado' : 'Foco neste tópico', `Pomodoro em ${t.name}.`);
+    go(t.pageId && v.notebookId ? `estudos/notebook/${v.notebookId}/${t.pageId}` : 'estudos/foco');
+  }
+  function toggle(t: CourseTopic) {
+    if (!t.cycleId || !t.status) return notify('Este tópico está fora do ciclo', 'Toque em Começar para incluir.');
+    const to = nextStatus(t.status);
+    set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === t.cycleId ? setTopicStatus(c, t.id, to, todayISO()) : c)) }));
+  }
+  const meta = (t: CourseTopic) => {
+    if (t.status === 'andando') {
+      const m = minutes(t.id);
+      return m ? `Estudando · ${m} min de foco` : 'Estudando';
+    }
+    return t.status === 'feito' ? 'Concluído' : t.status === 'afazer' ? 'A estudar' : 'Fora do ciclo';
+  };
+
   return (
     <>
       <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: course.name }]} />
-      <PageHeader title={course.name} subtitle={meta.filter(Boolean).join(' · ')} />
-      {course.notebookId && (
-        <a className="btn soft block" href={`#/estudos/notebook/${course.notebookId}`}>
-          <Icon name="notebook" size={18} /> Abrir o caderno do curso
-        </a>
-      )}
-      {themes.map((t) => (
-        <div key={t.id} className="st-course-theme">
-          <h2 className="section-title">{t.name}</h2>
-          <TrackList tracks={t.tracks} bare />
+      <PageHeader title={course.name} />
+      <section className="card st-course-hero">
+        <div className="st-course-count">
+          <strong className="tabular">
+            {v.done} de {plural(v.total, 'tópico', 'tópicos')}
+          </strong>
+          <span className="muted small tabular">{pct}%</span>
         </div>
-      ))}
+        <Progress pct={pct} />
+        {nextCycle && (
+          <div className="st-course-tags">
+            <a className="pill gray" href={`#/ciclos/${nextCycle.id}`}>
+              Ciclo: {nextCycle.name}
+            </a>
+          </div>
+        )}
+        {!v.started ? (
+          <>
+            <button type="button" className="btn primary block" onClick={begin}>
+              <Icon name="cap" size={18} /> Começar o curso
+            </button>
+            <span className="muted small">Cria o ciclo com todos os tópicos, na ordem do curso.</span>
+          </>
+        ) : v.next ? (
+          <button type="button" className="btn primary block st-course-go" onClick={() => studyNow(v.next!)}>
+            <Icon name="timer" size={18} /> <span>Estudar agora: {v.next.name}</span>
+          </button>
+        ) : (
+          <span className="pill green st-course-done">
+            <Icon name="check" size={14} /> Curso concluído
+          </span>
+        )}
+        {revs > 0 && (
+          <a className="btn soft block" href="#/revisar">
+            <Icon name="restore" size={18} /> {revs} {revs === 1 ? 'revisão' : 'revisões'} para hoje
+          </a>
+        )}
+        {v.started && v.outside > 0 && (
+          <button type="button" className="link" onClick={begin}>
+            Incluir no ciclo {plural(v.outside, 'tópico que falta', 'tópicos que faltam')}
+          </button>
+        )}
+      </section>
+
+      {v.tracks.map((tr, i) => {
+        const isOpen = open.includes(tr.id);
+        const all = tr.done === tr.topics.length;
+        return (
+          <section key={tr.id} className="card st-course-track">
+            <button type="button" className="st-course-track-head" aria-expanded={isOpen} onClick={() => setOpen((o) => (o.includes(tr.id) ? o.filter((x) => x !== tr.id) : [...o, tr.id]))}>
+              <strong>
+                {i + 1} · {tr.name}
+              </strong>
+              <span className={`small tabular${all ? ' st-ok' : ' muted'}`}>
+                {tr.done} de {tr.topics.length}
+                {all && ' ✓'}
+              </span>
+              <Icon name={isOpen ? 'up' : 'down'} size={16} />
+            </button>
+            {isOpen && (
+              <ul className="st-course-topics">
+                {tr.topics.map((t) => (
+                  <li key={t.id} className={t.status === 'andando' ? 'on' : undefined}>
+                    <button type="button" className={`st-dot ${t.status ?? 'fora'}`} onClick={() => toggle(t)} aria-label={`${t.name}: ${meta(t)}. Tocar muda a situação.`}>
+                      {t.status === 'feito' ? <Icon name="check" size={14} /> : t.status === 'andando' ? <span /> : null}
+                    </button>
+                    <a href={t.pageId && v.notebookId ? `#/estudos/notebook/${v.notebookId}/${t.pageId}` : `#/estudos/trilha/${t.trackId}`}>
+                      <span className="st-course-topic-name">
+                        {t.name}
+                        {qs.get(t.id) ? (
+                          <span className="st-rev-mark" title={`${qs.get(t.id)} para revisar`} aria-label={`tem ${qs.get(t.id)} para revisar`}>
+                            <Icon name="restore" size={12} />
+                          </span>
+                        ) : null}
+                      </span>
+                      <small className={t.status === 'andando' ? 'st-ok' : 'muted'}>{meta(t)}</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </>
   );
 }

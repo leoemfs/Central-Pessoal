@@ -25,7 +25,7 @@ const START = ['en-a1-contatos', 'ia-prompts', 'prod-semana', 'car-cv', 'dev-log
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
  * /notebooks · /notebook/:id[/:assunto] · /fontes · /mapas · /mapa/:id · /foco (M16)
- * Ciclos e Roadmaps têm telas próprias (#/ciclos, #/roadmaps), na barra de baixo.
+ * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
   const [menu, setMenu] = useState(false);

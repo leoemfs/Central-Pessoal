@@ -1,12 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
-import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, topicState, touch, trackPath } from '../../estudos';
+import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
+import { courseView, listCourses } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
 import { Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { countNodes } from '../../mapas';
-import { formatDateTime } from '../../utils';
+import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
+import { ConcluirSheet } from './Concluir';
+import { concludePage } from '../../revisar';
 import { MapThumb } from './Mapas';
 import { DualProgress, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
@@ -63,7 +66,7 @@ export function NotebooksPage() {
 }
 
 type Extra = { label: string; hint: string; icon: IconName; run: () => void }[];
-type Edit = { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
+type Edit = { kind: 'concluir'; editing: boolean } | { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
 
 /** #/estudos/notebook/:id (capa: páginas, fontes, mapas…) e #/estudos/notebook/:id/:pagina (uma página). */
 export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: string; setExtra: (x: Extra | undefined) => void }) {
@@ -144,6 +147,22 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           }
         />
       )}
+      {edit?.kind === 'concluir' && page && (
+        <ConcluirSheet
+          page={page}
+          editing={edit.editing}
+          onClose={() => setEdit(null)}
+          onSave={(explain, rows) => {
+            if (explain !== null) savePage(page.id, (x) => concludePage(x, explain, rows, todayISO(), nowISO()), `Explicação e perguntas de ${page.name}`);
+            const st = page.topicId ? topicState(study.cycles, page.topicId) : null;
+            if (!edit.editing && st && page.topicId) {
+              const tid = page.topicId;
+              set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
+              notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
+            }
+          }}
+        />
+      )}
       {edit?.kind === 'sources' && page && (
         <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Fontes de ${page.name}`)} />
       )}
@@ -162,9 +181,24 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     const next = tree[i + 1]?.page;
     const pageMaps = study.maps.filter((x) => x.notebookId === nb.id && x.pageId === page.id);
     const pageSources = page.sourceIds.map((sid) => study.sources.find((x) => x.id === sid)).filter((x): x is NonNullable<typeof x> => !!x);
+    // M72a: o notebook de um curso abre por dentro da página do curso (o caminho sobe para o curso).
+    const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
+    const course = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
+    const upcoming = course && state ? courseView(study, course.id).next : null;
+    const setStatus = (to: 'andando') => {
+      if (!state || !page.topicId) return;
+      const tid = page.topicId;
+      set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === state.cycle.id ? setTopicStatus(c, tid, to, todayISO()) : c)) }));
+    };
     return (
       <>
-        <Path items={[{ label: 'Meus notebooks', to: 'estudos/notebooks' }, { label: nb.name, to: `estudos/notebook/${nb.id}` }, ...(parent ? [{ label: parent.name, to: `estudos/notebook/${nb.id}/${parent.id}` }] : []), { label: page.name }]} />
+        <Path
+          items={
+            course
+              ? [{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: course.name, to: `estudos/curso/${course.id}` }, { label: page.name }]
+              : [{ label: 'Meus notebooks', to: 'estudos/notebooks' }, { label: nb.name, to: `estudos/notebook/${nb.id}` }, ...(parent ? [{ label: parent.name, to: `estudos/notebook/${nb.id}/${parent.id}` }] : []), { label: page.name }]
+          }
+        />
         <PageHeader title={page.name} />
         {origin && topic && (
           <div className="st-origin">
@@ -189,6 +223,33 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             <RichEditor key={page.id} doc={page.doc} onChange={(doc) => saveDoc(page.id, page.name, doc)} />
           </Suspense>
         </section>
+
+        {state && (
+          <section className="card st-course-cta">
+            {state.status === 'feito' ? (
+              <>
+                <span className="st-ok">
+                  <Icon name="check" size={16} /> Tópico concluído
+                </span>
+                {upcoming && upcoming.id !== page.topicId && (
+                  <a className="btn soft block" href={upcoming.pageId ? href(upcoming.pageId) : `#/estudos/curso/${course!.id}`}>
+                    Próximo: {upcoming.name} ›
+                  </a>
+                )}
+                <button type="button" className="link" onClick={() => setEdit({ kind: 'concluir', editing: true })}>
+                  {page.questions.length ? `Explicação e perguntas (${page.questions.length} para revisar)` : 'Explicar e criar perguntas'}
+                </button>
+                <button type="button" className="link" onClick={() => setStatus('andando')}>
+                  Desfazer
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn primary block" onClick={() => setEdit({ kind: 'concluir', editing: false })}>
+                <Icon name="check" size={18} /> Concluí este tópico
+              </button>
+            )}
+          </section>
+        )}
 
         <section className="card">
           <div className="card-head">

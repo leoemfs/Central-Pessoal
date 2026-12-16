@@ -55,6 +55,20 @@ function writeRun(r: FocusRun | null) {
   listeners.forEach((l) => l());
 }
 
+/**
+ * M72a "Estudar agora": liga o Foco (Pomodoro) neste tópico. Se já houver uma sessão andando, só troca o tópico dela.
+ * Devolve true quando começou uma sessão nova.
+ */
+export function focusOn(topicId: string, label: string, prefs: FocusPrefs | undefined): boolean {
+  const run = readRun();
+  if (run) {
+    if (run.topicId !== topicId) writeRun({ ...run, topicId, label });
+    return false;
+  }
+  writeRun(startRun({ mode: 'pomo', topicId, label, prefs: prefs ?? defaultFocusPrefs(), now: Date.now() }));
+  return true;
+}
+
 function useRun(): FocusRun | null {
   return useSyncExternalStore(
     (l) => {

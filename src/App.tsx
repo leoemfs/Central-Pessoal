@@ -44,7 +44,7 @@ import { HumorPage } from './modules/Humor';
 import { Estudos } from './modules/estudos/Estudos';
 import { FocusPill } from './modules/estudos/Foco';
 import { CiclosPage } from './modules/estudos/Ciclos';
-import { RoadmapsPage } from './modules/estudos/Roadmaps';
+import { RevisarPage } from './modules/estudos/Revisar';
 import { CarreiraPage, VagasPage } from './modules/Carreira';
 import { SaudeDia, SaudeHistorico } from './modules/Saude';
 import { ConcluidosPage, GrandesPage } from './modules/Objetivos';
@@ -117,7 +117,8 @@ export const SECTIONS: Section[] = [
   // O + de Estudos fica dentro do próprio módulo (muda conforme a tela: notebook, mapa…).
   { path: 'estudos', label: 'Estudos', icon: 'cap', view: Estudos },
   { path: 'ciclos', label: 'Ciclos', icon: 'repeat', view: CiclosPage },
-  { path: 'roadmaps', label: 'Roadmaps', icon: 'route', view: RoadmapsPage },
+  // M72b: Revisar (lembrar sem olhar + revisão espaçada), na barra de Estudos.
+  { path: 'revisar', label: 'Revisar', icon: 'restore', view: RevisarPage },
   { path: 'carreira', label: 'Carreira', icon: 'briefcase', view: CarreiraPage, fab: 'carreira/menu' },
   { path: 'vagas', label: 'Vagas', icon: 'send', view: VagasPage, fab: 'vagas/nova' },
   { path: 'objetivos', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
@@ -385,6 +386,7 @@ export function App() {
     if (route.path === 'historico') return goReplace('progresso'); // M54.1: Práticas agora mora no Progresso
     if (route.path === 'orcamento') return goReplace('controle'); // M59: Orçamento e Relatórios viraram o Controle
     if (route.path === 'relatorios') return goReplace('controle/relatorios');
+    if (route.path === 'roadmaps') return goReplace('estudos/biblioteca'); // M72a: Roadmaps saiu; o progresso está nos cursos da Biblioteca
     if (route.path === 'metahist') return goReplace('eventos/anteriores'); // PE2: o Histórico virou a aba Anteriores
     if (route.path === 'financas' && route.sub === 'cartoes') return goReplace('contas/cartoes'); // M59: os cartões moram em Contas
     if (route.path !== 'mais') return;
