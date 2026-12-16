@@ -51,6 +51,9 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 16/12: **Ajuda para procrastinação e TDAH** (Leonardo: "organizado na cabeça, mas na prática é outra coisa"): ferramentas para **começar** (não para planejar mais): tarefa quebrada no menor passo ("só 2 minutos"), "agora só isso" (uma tarefa por vez na tela), Foco com cronômetro visível e corpo-duplo, despejo mental rápido, recompensa na hora (Jornada), "o que me travou?" sem culpa. Onde: **módulo novo "Destravar"** para fechar o 3x3 do menu (recomendado), ligado a Agenda (tarefas), Estudos (Foco) e Jornada. Tamanho G (prévia antes).
+- 16/12: **Biblioteca de Estudos em 3 partes** (Leonardo): abas **Cursos · Referências · Livros**; em Livros, **anexar PDF e EPUB** para ler no app (guarda o arquivo no aparelho; marca página e progresso). Tamanho M (abas) + M (leitor de livros).
+- 16/12: **Vários cursos sumiram da Biblioteca** (Leonardo, sem saber o motivo). Conferir primeiro: ⋮ › **Arquivados**, dentro de alguma **coleção** e se o backup mais recente tem os cursos. Se não estão em nenhum, investigar perda de dados (correção, alta prioridade).
 - 16/12: **Widgets desempilhados somem** (Leonardo): ao tirar um widget da pilha, ele deve voltar ao Início, solto, e não sumir. Feito na **v0.252.1**.
 - 16/12: **Widgets de Listas e "Lista" no Anotar** (Leonardo: "só temos de notas"): widgets de lista no catálogo (hoje só existe "Listas fixadas") e, no widget Anotar, três opções: **Nota · Lista · Ideia**. Prévia simples **aprovada** (16/12). **Feito na v0.255.0.**
 - 15/12: **Compromissos avisando um dia antes e no dia**, criado sozinho no Google Agenda (Leonardo). Aprovado e feito como **N9.7** (v0.247.0).
