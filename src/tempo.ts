@@ -273,6 +273,10 @@ export function weekdayShort(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return WEEK[new Date(y, m - 1, d).getDay()];
 }
+/** Hora de dia (6h às 17h) ou de noite, para o desenho e o fundo do widget. */
+export const hourIsDay = (t: string) => hourOf(t) >= 6 && hourOf(t) < 18;
+/** Nome curto do dia no widget: "Hoje" ou "Qui". */
+export const dayShort = (iso: string, todayISO: string) => (iso === todayISO ? 'Hoje' : weekdayShort(iso));
 /** "16/12". */
 export const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 

@@ -8,14 +8,14 @@ import { go } from './router';
  */
 
 /** Widget inteiro: tocar fora dos botões abre `to` (`#/<módulo>/...`). */
-export function W({ to, label, size, children }: { to: string; label: string; size: 'P' | 'M' | 'G'; children: ReactNode }) {
+export function W({ to, label, size, className, children }: { to: string; label: string; size: 'P' | 'M' | 'G'; className?: string; children: ReactNode }) {
   const open = (e: MouseEvent) => {
     // Toques dentro das folhas abertas pelo widget (portal) também sobem até aqui: esses não abrem o módulo.
     if (!e.currentTarget.contains(e.target as Node)) return;
     if (!(e.target as Element).closest('button, a, input')) go(to);
   };
   return (
-    <section className={`card wd wd-${size}`} aria-label={label} onClick={open}>
+    <section className={`card wd wd-${size}${className ? ` ${className}` : ''}`} aria-label={label} onClick={open}>
       {children}
     </section>
   );
