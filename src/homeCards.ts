@@ -7,6 +7,7 @@
  */
 import { hideCard, showCard, type CardLayout } from './cardLayout.ts';
 import { homeCardOn, type NoticeModes } from './widgets.ts';
+import { isListWidget } from './listWidgets.ts';
 import { addWidget, inGrid, removeWidget, resolveGrid, slot, type WidgetInfo, type WSlot } from './widgetGrid.ts';
 
 export const HOME_SCREEN = 'inicio';
@@ -66,7 +67,8 @@ export const isInvite = (id: string) => INVITE_IDS.has(id);
 
 /** A grade do Início que vale agora (a salva ou, sem nada salvo, a que sai do layout antigo de cartões). */
 export function homeGrid(grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
-  return resolveGrid(HOME_WIDGETS, grid, layout);
+  // Widgets de lista (`lista:<id>`, um por lista) não estão no catálogo fixo: ficam; lista apagada só não aparece.
+  return resolveGrid(HOME_WIDGETS, grid, layout, isListWidget);
 }
 
 /**
