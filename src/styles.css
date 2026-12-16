@@ -18721,6 +18721,10 @@ body:not(.no-glass) .mj-wins {
 .wd-moodweek .today small { color: var(--accent-text); font-weight: 800; }
 .wd-quick input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); background: color-mix(in srgb, var(--text) 6%, transparent); color: inherit; font: inherit; font-size: 16px; }
 .wd-G .wd-moodweek b { font-size: 1.5rem; }
+.wd-moodweek .today { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; }
+/* Botão pequeno no canto do rótulo (Editar do Humor do dia, 16/12). */
+.wd-head > span:has(> .wd-headbtn) { overflow: visible; flex: none; }
+.wd-headbtn { font: inherit; font-weight: 600; letter-spacing: 0; color: var(--muted); background: none; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 999px; padding: 2px 10px; margin: -3px 0; cursor: pointer; }
 
 /* N17.7: compromisso com pessoas e "Ver no mapa" */
 .event-map { cursor: pointer; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
