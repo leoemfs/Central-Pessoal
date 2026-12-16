@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
+import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet, Toggle } from '../ui';
 import {
   agoLabel, avatarOf, eventsWith, locationLabel, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
@@ -20,7 +20,6 @@ import { dismissToques } from '../toques';
  * #/pessoas (casa) · #/pessoas/nova (+) · #/aniversarios · #/visitas (N17.3: intervalo, Vi hoje / Falei hoje, visitas marcadas).
  */
 
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const dm = (mmdd: string) => `${mmdd.slice(3)}/${mmdd.slice(0, 2)}`;
 const WEEK = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /** "sáb 19/12 às 15:00" */
@@ -238,8 +237,13 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   const [p, setP] = useState<Person>(person);
   const [editing, setEditing] = useState(isNew);
   const today = todayISO();
-  const [month, day] = p.birthday ? p.birthday.split('-').map(Number) : [0, 0];
-  const setBirthday = (m: number, d: number) => setP({ ...p, birthday: m && d ? validBirthday(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`) : null });
+  // Aniversário num campo de data só, como em Despesa; "Não sei o ano" guarda só dia e mês.
+  const [noYear, setNoYear] = useState(!!person.birthday && !person.birthYear);
+  const setBirthday = (iso: string) => {
+    const birthday = validBirthday(iso.slice(5));
+    const y = Number(iso.slice(0, 4));
+    setP({ ...p, birthday, birthYear: birthday && !noYear && y > 1900 && y < 2200 ? y : null });
+  };
   const tel = telHref(p.phone);
   const whats = whatsHref(p.phone);
   const b = nextBirthday(p, today);
@@ -339,16 +343,10 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
         <Segmented<PersonGroup> label="Grupo" value={p.group} onChange={(group) => setP({ ...p, group })} options={PERSON_GROUPS} />
       </Field>
       <Field label="Aniversário (opcional)">
-        <div className="btn-row">
-          <select className="input" aria-label="Dia" value={day || ''} onChange={(e) => setBirthday(month || 1, Number(e.target.value))}>
-            <option value="">Dia</option>
-            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
-          </select>
-          <select className="input" aria-label="Mês" value={month || ''} onChange={(e) => setBirthday(Number(e.target.value), day || 1)}>
-            <option value="">Mês</option>
-            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-          </select>
-          <input className="input" inputMode="numeric" aria-label="Ano (opcional)" placeholder="Ano" maxLength={4} value={p.birthYear ?? ''} onChange={(e) => { const y = Number(e.target.value.replace(/\D/g, '')); setP({ ...p, birthYear: y > 1900 && y < 2200 ? y : null }); }} />
+        <input className="input" type="date" aria-label="Data do aniversário" max={today} value={p.birthday ? `${p.birthYear ?? 2000}-${p.birthday}` : ''} onChange={(e) => setBirthday(e.target.value)} />
+        <div className="toggle-row">
+          <span><strong>Não sei o ano</strong><span className="muted small"> (guarda só o dia e o mês)</span></span>
+          <Toggle label="Não sei o ano" checked={noYear} onChange={(v) => { setNoYear(v); if (v) setP({ ...p, birthYear: null }); }} />
         </div>
       </Field>
       {p.birthday && <button type="button" className="btn soft" style={{ marginBottom: 12 }} onClick={() => setP({ ...p, birthday: null, birthYear: null })}>Tirar aniversário</button>}
