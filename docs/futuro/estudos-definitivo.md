@@ -1,6 +1,6 @@
 # Estudos definitivo: revisão de utilidade e método (M72)
 
-> Situação: **revisão feita e aprovada em 16/12** (Leonardo: "pode seguir recomendações"). Próximo passo: prévias das telas. Nada construído.
+> Situação: **revisão feita e aprovada em 16/12** (Leonardo: "pode seguir recomendações"). **Prévia simples (16/12):** https://claude.ai/artifact/4QqX3ZyWCWLXz5wQYLKiwN (casa + Hoje, página do curso, Revisar, Concluí), aguardando aprovação. Nada construído.
 > **Casa de Estudos preservada** (16/12, Leonardo: "sou apegado à tela inicial de Estudos"): o bloco de cima (Biblioteca, Meus notebooks, Foco, Fontes e Mapas mentais) fica **com o mesmo visual**; muda só o que está dentro de cada porta.
 > Vem **antes** do M71 (Biblioteca de conteúdos), porque muda a Biblioteca e a casa de Estudos.
 > Base: `modulo-estudos.md` (v0.21), `estudos-v2.md` (notebooks, editor, mapas), `estudos-importar-curso.md` (importar, PDF, coleções, cronograma), `estudos-jornada.md` (só plano) e o código em `src/modules/estudos/`.
