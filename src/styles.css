@@ -14703,6 +14703,45 @@ body.icons-flat .st-shortcut {
   -webkit-line-clamp: unset;
   display: block;
 }
+.memo-mark {
+  background: var(--accent-soft, var(--green-soft));
+  border-color: color-mix(in srgb, var(--accent, var(--green)) 45%, transparent);
+}
+.memo-mark-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.memo-mark-head h2 {
+  margin: 2px 0 0;
+}
+.memo-mark-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent, var(--green));
+  color: #06130a;
+}
+.memo-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text, var(--green-text));
+}
+.memo-mark-sub {
+  margin: 12px 0 8px;
+  color: var(--muted);
+}
+.memo-first {
+  margin-top: 10px;
+}
+.memory-when.memo-good {
+  color: var(--green-text);
+}
 .entry-prompt {
   margin-top: 10px;
   display: flex;

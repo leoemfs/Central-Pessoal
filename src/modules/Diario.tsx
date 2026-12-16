@@ -19,7 +19,7 @@ import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
 import { peopleNames } from '../pessoas';
 import { isHidden } from '../setup';
-import { currentStreak, dailyPrompt, memories, mondayOf, weekDays, writtenDays } from '../journal';
+import { currentStreak, dailyPrompt, mondayOf, weekDays, writtenDays } from '../journal';
 
 /** Fotos por registro (N9.3). */
 const MAX_PHOTOS = 6;
@@ -132,14 +132,6 @@ export function Diario({ route }: ViewProps) {
     ? []
     : [
         { id: 'semana', label: 'Esta semana', node: <WeekCard entries={data.journal} today={today} /> },
-        {
-          id: 'neste-dia',
-          label: 'Neste dia',
-          node:
-            data.settings.journalMemoHiddenOn === today ? null : (
-              <MemoriesCard entries={data.journal} today={today} onHide={() => update((d) => ({ ...d, settings: { ...d.settings, journalMemoHiddenOn: today } }))} />
-            ),
-        },
       ];
 
   return (
@@ -467,34 +459,6 @@ function WeekCard({ entries, today }: { entries: JournalEntry[]; today: string }
       <div className="jw-foot">
         {streak > 0 && <Pill tone="green">{streak === 1 ? '1 dia seguido' : `${streak} dias seguidos`}</Pill>}
         <span className="muted small">{rhythm}</span>
-      </div>
-    </section>
-  );
-}
-
-/** M44: "Neste dia": registros de 1 mês, 6 meses e 1 ano atrás. Some quando não há nenhum. */
-function MemoriesCard({ entries, today, onHide }: { entries: JournalEntry[]; today: string; onHide: () => void }) {
-  const list = memories(entries, today);
-  const [open, setOpen] = useState<string | null>(null);
-  if (!list.length) return null;
-  return (
-    <section className="card raised">
-      <div className="card-head">
-        <h2>Neste dia</h2>
-        <button type="button" className="link link-like" onClick={onHide}>
-          Fechar por hoje
-        </button>
-      </div>
-      <div className="memories">
-        {list.map(({ label, day, entry }) => (
-          <button key={entry.id} type="button" className={`memory${open === entry.id ? ' open' : ''}`} onClick={() => setOpen(open === entry.id ? null : entry.id)}>
-            <span className="memory-when">
-              {label} · {formatDMY(day)}
-            </span>
-            <strong>{entryTitle(entry)}</strong>
-            {(entry.content.trim() || entrySummary(entry)) && <span className="memory-text">{entry.content.trim() || entrySummary(entry)}</span>}
-          </button>
-        ))}
       </div>
     </section>
   );

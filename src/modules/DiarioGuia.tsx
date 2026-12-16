@@ -30,11 +30,22 @@ export const DIARIO_STEPS: GuideStep[] = [
   },
   {
     icon: 'calendarCheck',
-    title: 'Esta semana e Neste dia',
+    title: 'Esta semana',
     text: [
       '**Esta semana** mostra os dias em que você escreveu, os dias seguidos e o seu ritmo.',
-      '**Neste dia** traz o que você escreveu há 1 mês, 6 meses e 1 ano, quando houver.',
     ],
+  },
+  {
+    icon: 'image',
+    title: 'Memórias',
+    text: [
+      'Na barra de baixo, à direita da casa do Diário.',
+      '**Marco**: 1 mês ou 1 ano de Diário, 100 registros… com o seu primeiro registro. Aparece por 30 dias.',
+      '**Neste dia** traz o que você escreveu há 1 mês, 6 meses e 1 ano, quando houver.',
+      '**Uma lembrança boa** sorteia um registro de um dia marcado como Ótimo no Humor; toque em Outra para trocar.',
+    ],
+    to: 'Abrir Memórias',
+    go: 'memorias',
   },
   {
     icon: 'smile',
@@ -50,7 +61,7 @@ export const DIARIO_STEPS: GuideStep[] = [
     icon: 'calendarCheck',
     title: 'Revisão da semana',
     text: [
-      'Agora mora em Evolução › Revisões. À direita da casa do Diário fica Memórias (em breve).',
+      'Agora mora em Evolução › Revisões.',
       'Junta a semana: rotina, gastos, agenda, estudos e diário, com uma reflexão que fica salva aqui no Diário.',
     ],
     to: 'Abrir a Revisão',
@@ -64,5 +75,5 @@ export function DiarioGuideSheet({ onClose }: { onClose: () => void }) {
 
 /** Cartão da 1ª vez no Diário (arquivado em `settings.guidesOff`). */
 export function DiarioGuideCard() {
-  return <GuideCard id="diario" label="Diário" summary="Seis passos rápidos: feed, botão +, etiquetas, cartões, humor e revisão." steps={DIARIO_STEPS} />;
+  return <GuideCard id="diario" label="Diário" summary="Sete passos rápidos: feed, botão +, etiquetas, semana, memórias, humor e revisão." steps={DIARIO_STEPS} />;
 }
