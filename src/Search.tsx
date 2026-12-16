@@ -93,7 +93,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       return [
         ...st.notebooks.filter((nb) => has(nb.name, nb.desc)).map((nb) => ({ key: nb.id, icon: 'notebook' as IconName, title: nb.name, meta: 'Notebook', to: `estudos/notebook/${nb.id}` })),
         ...pages.map(({ nb, p }) => ({ key: p.id, icon: 'note' as IconName, title: p.name, meta: `Página em ${nb.name}`, to: `estudos/notebook/${nb.id}` })),
-        ...st.sources.filter((x) => has(x.title, x.url, x.note)).map((x) => ({ key: x.id, icon: 'link' as IconName, title: x.title, meta: 'Fonte', to: 'estudos/fontes' })),
+        ...st.sources.filter((x) => has(x.title, x.url, x.note)).map((x) => ({ key: x.id, icon: 'link' as IconName, title: x.title, meta: 'Material', to: 'estudos/biblioteca/materiais' })),
         ...st.maps.filter((m) => has(m.name)).map((m) => ({ key: m.id, icon: 'mindmap' as IconName, title: m.name, meta: 'Mapa mental', to: `estudos/mapa/${m.id}` })),
         ...lib.tracks.filter((t) => has(t.name)).map((t) => ({ key: t.id, icon: 'route' as IconName, title: t.name, meta: 'Trilha da Biblioteca', to: `estudos/trilha/${t.id}` })),
         ...lib.tracks.flatMap((t) => t.topics.filter((x) => has(x.name)).map((x) => ({ key: `${t.id}:${x.id}`, icon: 'cap' as IconName, title: x.name, meta: `Tópico de ${t.name}`, to: `estudos/trilha/${t.id}` }))),

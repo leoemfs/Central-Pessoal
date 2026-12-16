@@ -133,7 +133,8 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72c** ✅ v0.263.0 | Importar: prompt com Perguntas, **Questionário** e Projeto; formulários no app; cartão Projeto no curso; Carreira lê projetos | M |
 | **M72d** ✅ v0.264.0 | Jornada: recompensas de aprender e missões | M |
 | **M72e** ✅ v0.265.0 | Tutorial novo (5 passos) e limpeza da casa | P |
-| M71b, M71c | Materiais com Fontes; leitor de livros (como já planejado) | M cada |
+| **M71b** ✅ v0.266.0 | Materiais com Fontes: Fontes virou a aba Materiais da Biblioteca; atalho da casa virou Materiais | M |
+| M71c | Leitor de livros (como já planejado) | M |
 | **M73** | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |
 
 ## M73 Organizar Meus notebooks (16/12, Leonardo, print da tela)

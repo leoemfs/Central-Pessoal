@@ -65,7 +65,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Revisar', icon: 'restore', to: 'revisar', section: 'revisar' },
       { label: 'Biblioteca', icon: 'library', to: 'estudos/biblioteca' },
       { label: 'Meus notebooks', icon: 'notebook', to: 'estudos/notebooks' },
-      { label: 'Fontes', icon: 'link', to: 'estudos/fontes' },
+      { label: 'Materiais', icon: 'link', to: 'estudos/biblioteca/materiais' },
       { label: 'Mapas mentais', icon: 'mindmap', to: 'estudos/mapas' },
     ],
   },

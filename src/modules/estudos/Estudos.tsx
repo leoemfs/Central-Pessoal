@@ -12,7 +12,6 @@ import { focusMinutes } from '../../foco';
 import { formatMinutes } from '../../cronograma';
 import { AreaPage, BibliotecaPage, CursoPage, NivelPage, TemaPage, TrilhaPage } from './Biblioteca';
 import { NotebookPage, NotebooksPage } from './Notebooks';
-import { FontesPage } from './Fontes';
 import { FocoPage, focusOn } from './Foco';
 import { MapaPage, MapasPage } from './Mapas';
 import { CreateMenu, PackSheet, useCreate, useStudy } from './shared';
@@ -27,7 +26,7 @@ import { cleanAddress } from '../../router';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /fontes · /mapas · /mapa/:id · /foco (M16)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
@@ -40,7 +39,7 @@ export function Estudos({ route }: ViewProps) {
   let fab = true;
   switch (kind) {
     case 'biblioteca':
-      page = <BibliotecaPage />;
+      page = <BibliotecaPage key={k} start={a === 'materiais' ? 'materiais' : 'cursos'} />;
       break;
     case 'area':
       page = <AreaPage key={k} id={a} />;
@@ -65,7 +64,8 @@ export function Estudos({ route }: ViewProps) {
       page = <NotebookPage key={a} id={a} pageId={b} setExtra={setExtra} />;
       break;
     case 'fontes':
-      page = <FontesPage />;
+      // M71b: Fontes virou a aba Materiais da Biblioteca; o endereço antigo abre lá.
+      page = <BibliotecaPage start="materiais" />;
       break;
     case 'foco':
       page = <FocoPage />;
@@ -141,7 +141,7 @@ function Home() {
     go(next.notebookId && next.pageId ? `estudos/notebook/${next.notebookId}/${next.pageId}` : `ciclos/${cycle.id}`);
   }
   const cards: CardDef[] = [
-    { id: 'principal', label: 'Biblioteca, notebooks, fontes e mapas', lock: 'top', node: (
+    { id: 'principal', label: 'Biblioteca, notebooks, materiais e mapas', lock: 'top', node: (
       <div className="st-main-block">
         <div className="st-hero-pair">
           <a className="st-hero" href="#/estudos/biblioteca">
@@ -173,11 +173,11 @@ function Home() {
               <small>{todayFocus ? `${formatMinutes(todayFocus)} hoje` : 'Pomodoro e cronômetro'}</small>
             </span>
           </a>
-          <a className="st-shortcut" href="#/estudos/fontes">
+          <a className="st-shortcut" href="#/estudos/biblioteca/materiais">
             <Icon name="link" size={22} />
             <span>
-              <strong>Fontes</strong>
-              <small>{study.sources.length ? `${study.sources.length} ${study.sources.length === 1 ? 'referência' : 'referências'}` : 'Sites, vídeos, livros'}</small>
+              <strong>Materiais</strong>
+              <small>{study.sources.length ? `${study.sources.length} ${study.sources.length === 1 ? 'material' : 'materiais'}` : 'Sites, vídeos, PDFs'}</small>
             </span>
           </a>
           <a className="st-shortcut" href="#/estudos/mapas">
