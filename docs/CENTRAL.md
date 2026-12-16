@@ -54,6 +54,7 @@
 - 15/12: **Compromissos avisando um dia antes e no dia**, criado sozinho no Google Agenda (Leonardo). Aprovado e feito como **N9.7** (v0.247.0).
 - 15/12: **Busca de lugares dentro do app** (sugestões de endereço ao digitar; OpenStreetMap grátis ou Google pago). Fica para depois; o N17.7 leva só o "Ver no mapa".
 - 15/12: **Compromisso com pessoas** (Leonardo: "meu primo vai apresentar o TCC essa semana"). Anotado como **N17.7**.
+- 16/12: **"Neste dia" vai para Memórias** (Leonardo: "neste dia pode ir para memórias em diário"). O cartão sai do feed do Diário e vira o começo da tela **Memórias** (hoje "Em breve", PE2). Entra na especificação de Memórias, com prévia. Tamanho M.
 - 15/12: **Projeto Enxuto 2.0** (Leonardo: juntar mais coisas; "estou um pouco extasiado de funções", mas gosto de itens separados). Anotado como **PE2**, com prévia simples.
 - 15/12: **Chuva + Agenda** (ligação do N16, deixada para depois): o aviso "Hoje vai chover" citaria um compromisso no mesmo período (ex.: "chuva à tarde, Dentista às 15h"). Também: **nome do bairro** na localização do celular (hoje aparece "Sua localização"; precisaria de outro serviço).
 - 15/12: **Editar saldo da conta (débito) e lançar a diferença como gasto** (Leonardo). Anotado como **M68**.
