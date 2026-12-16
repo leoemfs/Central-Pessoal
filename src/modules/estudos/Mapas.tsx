@@ -359,7 +359,7 @@ export function MapaPage({ id }: { id: string }) {
           }
         }}
       />
-      <button type="button" className="btn primary block" onClick={() => setFull(true)}>
+      <button type="button" className="btn soft block" onClick={() => setFull(true)}>
         <Icon name="edit" size={16} /> Editar em tela cheia
       </button>
       <p className="muted small mm-tip">Toque numa ideia para editar o mapa em tela cheia. Arraste para mover e use dois dedos (ou a rodinha do mouse) para aproximar.</p>
