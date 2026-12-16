@@ -9,7 +9,7 @@ import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, re
 import { setBudget } from '../budget';
 import { toggleCheck } from '../habits';
 import {
-  allGoals, AREAS, careerGoalProgress, goalSummary, goalsToWatch, isOwnGoal, newCareerGoal, removeCareerGoal, saveCareerGoal, setBoxGoal, setHabitGoal,
+  allGoals, AREAS, careerGoalProgress, goalSummary, isOwnGoal, newCareerGoal, removeCareerGoal, saveCareerGoal, setBoxGoal, setHabitGoal,
   type GoalArea, type GoalView,
 } from '../objetivos';
 import { MoveSheet } from './financas/Caixinhas';
@@ -556,34 +556,4 @@ function LinkSheet({ goals, linked, onPick, onClose }: { goals: GoalView[]; link
   );
 }
 
-/** Cartão do Início: metas atrasadas e prazos dos próximos 30 dias. Some quando não há nada. */
-export function GoalsCard() {
-  const goals = useGoals();
-  const watch = goalsToWatch(goals);
-  if (!watch.length) return null;
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Objetivos</h2>
-        <a className="link" href="#/objetivos">Ver tudo</a>
-      </div>
-      <ul className="list">
-        {watch.map((g) => (
-          <li key={g.id}>
-            <a className="row" href={`#/${isOwnGoal(g) ? 'objetivos' : g.to}`}>
-              <span className="row-body">
-                <span className="row-title">{g.title}</span>
-                <Progress pct={g.pct} tone={g.status === 'atrasada' ? 'red' : 'green'} />
-                <span className="row-meta">
-                  {g.status === 'atrasada' ? g.late : g.deadline ? `até ${formatDate(g.deadline)}` : ''} · {g.value}
-                </span>
-              </span>
-              <Icon name="right" size={18} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 

@@ -18878,3 +18878,7 @@ body:not(.no-glass) .mj-wins {
 .page-menu.list-pop button + button,
 .page-menu.list-pop .list-pop-t + button { border-top: 1px solid var(--border); }
 .page-menu.list-pop .list-pop-t + button { border-top: 0; }
+/* E81, Objetivos: cada meta com a linha e a barra embaixo. */
+.wd-goals { gap: 6px; }
+.wd-goal .wd-bar { margin-top: 2px; }
+.wd-G .wd-goals + .wd-meta { margin-top: auto; }

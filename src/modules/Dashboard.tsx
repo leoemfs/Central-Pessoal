@@ -17,6 +17,7 @@ import { Icon, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
 import { JournalWidget, MoodWidget, QuickNoteWidget } from './DiarioWidgets';
 import { StudyNowWidget } from './EstudosWidgets';
+import { GoalsWidget } from './ObjetivosWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
 import { ListWidget } from './ListWidgets';
@@ -24,7 +25,6 @@ import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
-import { GoalsCard } from './Objetivos';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
@@ -155,9 +155,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'listas', label: 'Listas fixadas', node: (
       <PinnedLists />
     ) },
-    { id: 'objetivos', label: 'Objetivos', node: (
-      <GoalsCard />
-    ) },
+    // E81, Objetivos: desenho próprio em P, M e G (o cartão antigo saiu).
+    { id: 'objetivos', label: 'Objetivos', node: <GoalsWidget size="G" />, sizes: { P: <GoalsWidget size="P" />, M: <GoalsWidget size="M" />, G: <GoalsWidget size="G" /> } },
     // E81, Estudos: "Estudando agora" com desenho próprio em P, M e G (o cartão antigo saiu).
     { id: 'estudos', label: 'Estudando agora', node: <StudyNowWidget size="G" />, sizes: { P: <StudyNowWidget size="P" />, M: <StudyNowWidget size="M" />, G: <StudyNowWidget size="G" /> } },
     { id: 'paravoce', label: 'Para você', node: (

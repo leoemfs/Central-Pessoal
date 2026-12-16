@@ -117,7 +117,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 | Diário | **Como foi o dia** | 5 rostos | **tocar no rosto registra o humor**; "Escrever" é opcional | "Como foi seu dia?" |
 | Estudos | **Estudando agora** | ciclo e tópico de agora; G com as horas de foco da semana | **Continuar** · **✓ Concluí** (16/12: o Revisar volta quando existir revisão de cartões) | — (feito, v0.257.0) |
 | Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
-| Objetivos | **Objetivo** | barra e "faltam 3" | **+1** (metas com número) | — |
+| Objetivos | **Objetivo** | barra e "faltam 3"; P = a mais perto de acabar (atrasada → prazo → maior %), M com 2, G com 4 e o resumo do ano (16/12) | **+1** (metas com número: quantidade do hábito, hábito a construir, passos de Carreira/Você), com Desfazer | — (feito, v0.258.0) |
 | Jornada | **Missão do dia** | missão e progresso | **Abrir baú** quando houver | missão/baú |
 | Tempo (N16) | **Tempo** | **igual à prévia aprovada** (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu): P, M e G (G com as horas e os 4 dias), sem mudar o desenho | — | "Hoje vai chover" |
 | — | **Agora** (opcional) | pilha que muda com a hora (manhã: Sono e Água; tarde: Gasto e Tarefas; noite: Como foi o dia) | os botões do widget mostrado | os mesmos |
