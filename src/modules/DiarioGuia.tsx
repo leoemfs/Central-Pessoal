@@ -43,6 +43,8 @@ export const DIARIO_STEPS: GuideStep[] = [
       '**Marco**: 1 mês ou 1 ano de Diário, 100 registros… com o seu primeiro registro. Aparece por 30 dias.',
       '**Neste dia** traz o que você escreveu há 1 mês, 6 meses e 1 ano, quando houver.',
       '**Uma lembrança boa** sorteia um registro de um dia marcado como Ótimo no Humor; toque em Outra para trocar.',
+      '**Aniversários chegando** junta os aniversários de Pessoas e as suas **datas especiais** (crie no + ou no ⋮), nos próximos 30 dias, com quantos anos faz.',
+      '**Conquistas guardadas**: metas concluídas, seu recorde de dias seguidos escrevendo, ciclos de estudo terminados e dias ótimos do mês.',
     ],
     to: 'Abrir Memórias',
     go: 'memorias',
