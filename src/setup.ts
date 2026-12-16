@@ -90,7 +90,7 @@ const SECTION_MODULE: Record<string, string> = {
   agenda: 'agenda', proximos: 'agenda',
   nucleo: 'nucleo', progresso: 'nucleo', historico: 'nucleo', rotinas: 'nucleo',
   listas: 'arquivo', compras: 'arquivo', precos: 'arquivo', // E85: Listas mora em Notas
-  estudos: 'estudos', ciclos: 'estudos', roadmaps: 'estudos',
+  estudos: 'estudos', ciclos: 'estudos',
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
