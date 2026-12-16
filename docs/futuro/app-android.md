@@ -55,6 +55,7 @@ Transformar a Central Pessoal num app Android instalável (APK e, se quiser, Pla
 5. Widget e atalhos.
 
 ## Cuidados
+- **Requisito: o site (PWA) não pode parar** (15/11). Leonardo usa no computador e um amigo usa no iPhone. Todo recurso só do Android precisa checar se está no app e, no site, não aparecer ou usar a versão web. Antes de cada PR, testar o site também.
 - Android 13+ pede permissão para notificações: pedir na hora certa (ao ligar o primeiro aviso), nunca na primeira abertura.
 - Alarmes exatos (Android 12+) exigem a permissão de "alarmes e lembretes"; sem ela, os avisos podem atrasar alguns minutos.
 - O app não precisa de internet nem de conta.
