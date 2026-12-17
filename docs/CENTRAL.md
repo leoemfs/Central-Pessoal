@@ -51,6 +51,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 17/12: **Cartão de Novidades no Início a cada versão** (Leonardo: "igual ao do Projeto Enxuto"): cartão automático com o que mudou desde a última visita, botões **Ver todas** e **Ok, entendi**; aparece uma vez e depois fica em ⋮ › Novidades. Tamanho **M**. Prévia simples enviada (17/12), aguardando aprovação.
 - 16/12: **Organizar Meus notebooks: categorias, grade ou lista, capa** (Leonardo, print). Virou o **M73**.
 - 16/12: **Tela de trás pula ao abrir a central de avisos** no computador (Leonardo, prints). Feito na **v0.259.1**.
 - 16/12: **Widgets imensos no computador** e **modo editar quebrado** (Leonardo, prints). Virou o **E86**, feito na **v0.259.0**.
