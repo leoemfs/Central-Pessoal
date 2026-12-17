@@ -51,7 +51,7 @@ Antes de construir, diga em uma linha o tamanho e o que vai custar.
 - Não mexa fora do escopo do item.
 
 ## Fluxo
-anotar → especificar → aprovar → construir → testar. A cada mudança de situação, atualize a tabela da Central. Ao terminar um item, mova-o para **Feito** (versão e PR) e atualize o `README.md` e o documento do item.
+anotar → especificar → aprovar → construir → testar. A cada mudança de situação, atualize a tabela da Central. Ao terminar um item, mova-o para **Feito** (versão e PR) e atualize o `README.md` e o documento do item. **Todo item com código que muda algo que o Leonardo vê** ganha uma linha no topo de `src/novidades.ts` (versão, data, texto simples com **negrito** no lugar): é o cartão Novidades do Início (17/12).
 
 ## Regra de navegação (vale para o app todo)
 - **Padrão do app (05/12):** toda tela ou módulo novo segue a lista de conferência em **`docs/padrao-do-app.md`** (barra de cima, ⋮, caminho tocável, mês com "Escolher mês" e deslizar, abas e fichas, texto, ícones, guia "Como usar", dados e testes), sem precisar pedir de novo. Mudou uma regra: atualize lá e aqui.

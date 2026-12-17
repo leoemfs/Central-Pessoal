@@ -1,3 +1,4 @@
+import { BEFORE_NEWS, LATEST } from './novidades.ts';
 import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession } from './types.ts';
 import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
@@ -75,7 +76,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     moods: {},
@@ -247,6 +248,8 @@ export function normalize(raw: unknown): AppData {
       tempoEventos: settings.tempoEventos === 'ok' || (settings.tempoEventos !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
       // E85: quem já usava vê o aviso único de Listas em Notas.
       listasNotas: settings.listasNotas === 'ok' || (settings.listasNotas !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',
+      // Novidades: instalação nova já começa em dia; quem já usava vê o que mudou desde a v0.259.1.
+      newsSeen: typeof settings.newsSeen === 'string' && settings.newsSeen ? settings.newsSeen : Object.keys(r).length === 0 ? LATEST : BEFORE_NEWS,
       guidesSeen: Array.isArray(settings.guidesSeen) ? settings.guidesSeen.filter((x: unknown): x is string => typeof x === 'string') : [],
       guidesOff: Array.isArray(settings.guidesOff) ? settings.guidesOff.filter((x: unknown): x is string => typeof x === 'string') : [],
       iconSize: settings.iconSize === 'p' || settings.iconSize === 'g' ? settings.iconSize : 'm',

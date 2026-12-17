@@ -33,6 +33,7 @@ import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
 import { HabitsTodayWidget, PracticesWidget, StreakWidget } from './NucleoWidgets';
 import { TempoWidget } from './Tempo';
 import { InicioGuideSheet } from './InicioGuia';
+import { NewsCard, NewsSheet } from './Novidades';
 import { MetaInviteCard } from './Metamorfose';
 import { FreeDayCard } from './DiaLivre';
 import { BalancesWidget, BillsWidget, BudgetWidget, ConfirmWidget, LeftoverWidget, SaveWidget, VoucherWidget } from './financas/FinWidgets';
@@ -219,9 +220,11 @@ export function Dashboard() {
   const { cards, extra } = useHomeCards();
   const [modes, setModes] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [news, setNews] = useState(false);
   // ⋮ do Início: ajuda a um toque, para quem ainda não se acostumou a puxar a barra (19/11).
   usePageMenu([
     { id: 'avisos', label: 'Avisos e widgets', icon: 'bell', run: () => setModes(true) },
+    { id: 'novidades', label: 'Novidades', icon: 'star', run: () => setNews(true) },
     { id: 'guia', label: 'Como usar o Início', icon: 'info', run: () => setGuide(true) },
     { id: 'ajuda', label: 'Como usar o app', icon: 'help', run: () => go('ajuda') },
   ]);
@@ -261,6 +264,8 @@ export function Dashboard() {
         {desk && <div className="hero-actions" ref={setHeadSlot} />}
       </header>
 
+      <NewsCard />
+      {news && <NewsSheet onClose={() => setNews(false)} />}
       {data.settings.enxuto2 === 'aviso' && (
         <section className="card raised" aria-label="O app ficou mais enxuto">
           <div className="card-head">

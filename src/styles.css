@@ -19576,3 +19576,11 @@ body:not(.no-glass) .mj-wins {
 .st-row-main.bk-here .row-title {
   color: var(--green-text);
 }
+
+/* Novidades (17/12): cartão do Início com o que mudou desde a última visita. */
+.news-card { border-color: var(--accent-soft); }
+.news-card h2 { margin: 8px 0 8px; font-size: 1.1rem; }
+.news-tag { display: inline-block; background: var(--accent-soft); color: var(--accent-text); font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; }
+.news-list { margin: 0; padding-left: 18px; line-height: 1.5; }
+.news-list li { margin-bottom: 6px; }
+.news-version + .news-version { margin-top: 12px; }
