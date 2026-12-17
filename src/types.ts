@@ -390,6 +390,8 @@ export interface Settings {
   tempoEventos: 'aviso' | 'ok';
   /** E85 (15/12): Listas passou a morar em Notas. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto. */
   listasNotas: 'aviso' | 'ok';
+  /** Novidades (17/12): última versão cujas novidades já foram vistas no Início (cartão some com "Ok, entendi"). */
+  newsSeen: string;
   /** E43: guias de módulo já abertos (Como usar o app: "Visto"). */
   guidesSeen: string[];
   /** E43: módulos com o cartão "Como usar" da 1ª vez arquivado. */

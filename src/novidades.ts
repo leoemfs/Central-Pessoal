@@ -1,0 +1,39 @@
+/**
+ * Novidades (17/12): o que mudou em cada versão, para o cartão "Novidades" do Início.
+ * A cada item terminado, acrescente uma entrada NO TOPO (a mais nova primeiro), em linguagem simples.
+ */
+export type Novidade = { version: string; date: string; items: string[] };
+
+export const NOVIDADES: Novidade[] = [
+  { version: '0.268.0', date: '17/12', items: ['**Novidades no Início:** a cada atualização, este cartão mostra o que mudou. Todas ficam em ⋮ › Novidades.'] },
+  { version: '0.267.0', date: '16/12', items: ['**Estudos › Livros:** anexe PDF ou EPUB e leia no app, com marca de página e "continuar de onde parou".'] },
+  { version: '0.266.0', date: '16/12', items: ['**Estudos › Materiais:** as Fontes viraram uma aba da Biblioteca (sites, vídeos e PDFs de apoio).'] },
+  { version: '0.265.0', date: '16/12', items: ['**Estudos:** novo "Como usar" em 5 passos e casa mais limpa, com o cartão **Hoje**.'] },
+  { version: '0.264.0', date: '16/12', items: ['**Estudos na Jornada:** concluir tópicos, revisar e fazer provas agora dão XP e atributos.'] },
+  { version: '0.263.0', date: '16/12', items: ['**Estudos › Importar:** escolha o que vem no curso (perguntas, questionário, prova, projeto, materiais).'] },
+  { version: '0.262.0', date: '16/12', items: ['**Estudos › Explicar e Revisar:** ao concluir um tópico, explique com suas palavras; as perguntas voltam para revisar com o tempo.'] },
+  { version: '0.261.0', date: '16/12', items: ['**Estudos › Página do curso:** progresso, "Começar o curso" e tudo do curso num lugar só.'] },
+  { version: '0.260.0', date: '16/12', items: ['**Estudos › Biblioteca:** abas Cursos · Livros · Materiais, cada curso importado vira um cartão nas prateleiras.'] },
+];
+
+/** A versão mais nova com novidade. */
+export const LATEST = NOVIDADES[0].version;
+
+/** Versão de quem já usava o app antes do cartão (vê as novidades de Estudos). */
+export const BEFORE_NEWS = '0.259.1';
+
+/** Compara versões "a.b.c": negativo se a < b, 0 se iguais, positivo se a > b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => Number(n) || 0);
+  const pb = b.split('.').map((n) => Number(n) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/** Novidades ainda não vistas (mais novas que `seen`), da mais nova para a mais antiga. */
+export function pendingNews(seen: string, list: Novidade[] = NOVIDADES): Novidade[] {
+  return list.filter((n) => compareVersions(n.version, seen) > 0);
+}
