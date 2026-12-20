@@ -1,0 +1,71 @@
+# N19 Desafios de Economia (Finanças)
+
+> **Status: especificado (20/12).** Decisões do Leonardo: o rendimento **conta para a meta**; prévia **simples** antes da Parte A.
+> **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
+
+## A ideia
+Um jeito visual de juntar dinheiro para um objetivo: a pessoa define a meta e o app gera uma **grade de quadradinhos** com valores variados que somam exatamente a meta. A cada depósito, marca os quadradinhos correspondentes, em qualquer ordem.
+
+**O desafio é uma camada em cima da caixinha**, não um controle paralelo: o dinheiro continua só nos movimentos da caixinha (`SavingsBox.moves`), e a caixinha continua presa a uma conta (`accountId`, M59).
+
+## Regras
+- **Criar:** nome, meta, prazo (opcional; dá para pôr ou tirar depois), frequência (dia, semana, mês), mínimo e máximo dos quadradinhos, passo (5 ou 10), rendimento, conta e caixinha (existente, nova pelo fluxo atual, ou "Transformar em desafio" numa caixinha). Se a caixinha já tem saldo, perguntar se conta como guardado.
+- **Guardado no desafio** = depósitos − retiradas da caixinha desde o início (+ saldo inicial, se escolhido) + rendimento identificado.
+- **Crédito** = guardado em depósitos − soma dos quadradinhos marcados. Depósito parcial vira crédito (quadradinho "meio cheio").
+- **Retirada:** consome o crédito; se não bastar, desmarca quadradinhos. Histórico sempre fica.
+- **Rendimento conta para a meta** (decisão de 20/12): os quadradinhos marcam depósitos; quando o saldo com rendimento chega à meta, os que faltam podem ser marcados **"cobertos pelo rendimento"** (outra cor).
+- **Sem dívida:** período sem depósito não acumula; dá para adiar, pular, trocar o valor sugerido e guardar extra.
+
+## Geração dos quadradinhos
+1. Escada de valores "redondos" entre mínimo e máximo, nos múltiplos do passo.
+2. Com prazo: N períodos → mirar em ~N quadradinhos de média meta/N; se impossível (N × máximo < meta), avisar antes de criar.
+3. Sortear da escada até sobrar menos que o máximo; o último fecha a conta exata; sobra menor que o mínimo soma num anterior que caiba no máximo, ou divide em dois. **Soma sempre = meta.**
+4. A grade fica guardada. "Sortear de novo" e mudar a meta só mexem nos quadradinhos abertos.
+5. Ao guardar R$ X, propor a combinação de quadradinhos abertos que soma X (ex.: 150 = 100 + 50); sem combinação exata, marca o que cabe e o resto vira crédito. A pessoa pode trocar tocando.
+
+## Lembretes
+PWA sem servidor não garante notificação com o app fechado. O lembrete aparece ao abrir o app: **sino** ("Dia de guardar R$ 100 na Viagem"), widget **Guardar hoje** e **missões da Jornada**. Ações: Guardei · Outro valor · Adiar · Pular.
+Valor sugerido: com prazo, o que falta ÷ períodos restantes, arredondado ao quadradinho aberto mais próximo; sem prazo, um quadradinho aberto médio, sem cobrança.
+
+## Rendimento e simulação
+- **Saldo informado:** a pessoa digita o saldo do banco; o app mostra a diferença e pergunta: rendimento, depósito de fora ou outro ajuste. Nunca classifica sozinho.
+- **Mudança na caixinha (Parte C):** tipos novos de movimento **`rendimento`** e **`ajuste`**: mudam o saldo da caixinha, **não** tiram da conta, não contam como "guardado no mês". Afeta `accounts.ts`, `savedInMonth`, Revisão semanal e missões da Jornada.
+- **Taxas:** sem busca na internet. A pessoa informa a taxa ao ano (CDI ou fixa) ou ao mês (poupança), e o app mostra a data em que foi informada.
+- **Conta:** cada depósito rende desde a própria data, juros compostos `(1 + taxa × %CDI)^(dias/365)`; IR regressivo por depósito (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois); poupança e "isento" sem IR; IOF fora, com nota.
+- **Tela:** "Estimativa bruta R$ X · líquida R$ Y", sempre com "estimativa, não garantida", separada do rendimento real.
+
+## Dados
+Lista nova `desafios` em `AppData` (entra sozinha no backup), com valor padrão em `normalize()`; o movimento da caixinha ganha `desafioId` opcional.
+```ts
+interface Desafio {
+  id: string; boxId: string; nome: string; meta: number; prazo: string | null;
+  frequencia: 'dia' | 'semana' | 'mes'; min: number; max: number; passo: 5 | 10;
+  quadrados: { id: string; valor: number; moveId: string | null; por: 'deposito' | 'rendimento' | null }[];
+  contarSaldoInicial: boolean; pulados: string[]; adiadoAte: string | null; valorSugerido: number | null;
+  rendimento: { tipo: 'nenhum' | 'cdi' | 'poupanca' | 'fixa' | 'outro'; pct?: number; taxaAno?: number; taxaInformadaEm?: string; isentoIR: boolean };
+  saldosInformados: { data: string; valor: number }[];
+  situacao: 'ativo' | 'pausado' | 'concluido' | 'cancelado' | 'arquivado';
+  criadoEm: string; inicio: string;
+}
+```
+
+## Telas
+- Finanças › Caixinhas: "Transformar em desafio" na caixinha; **+** ganha "Desafio de economia".
+- Tela do desafio (modelo: print do Leonardo de 20/12): topo com guardado, meta, barra, % e quanto falta; **grade no centro**; caixinha e conta, próximo depósito, rendimento. ⋮: Editar, Pausar, Atualizar saldo, Retirar, Concluir, Arquivar, Histórico. Caminho "Finanças / Nome".
+
+## Ligações
+- **Jornada:** guardar no período dá a recompensa do plano (igual às caixinhas); marcos 25/50/75/100% do desafio.
+- **Widgets:** Guardar hoje passa a mostrar os desafios.
+- **Avisos:** "Dia de guardar" no sino.
+- **Barra e abas:** sem aba nova; dentro de Caixinhas.
+- **Outros módulos:** Objetivos (meta do desafio), Revisão semanal (guardado e rendimento da semana).
+- **Design:** prévia simples antes da Parte A.
+
+## Partes (uma sessão nova cada)
+| Parte | O que entra | Tam. |
+|---|---|---|
+| A | Dados, geração, criar/transformar, tela com grade, guardar marcando, crédito, retirada, pausar, arquivar, testes | M+ |
+| B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M |
+| C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M |
+| D | Simulação bruta e líquida, previsão de conclusão | M |
+| E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
