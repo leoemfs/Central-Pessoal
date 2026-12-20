@@ -603,6 +603,8 @@ export interface BoxMove {
   /** Só nas retiradas (opcional desde o M59). */
   reason: 'realizei' | 'emergencia' | 'outro' | null;
   note: string;
+  /** N19: movimento feito dentro de um desafio de economia (conta no "guardado" dele). */
+  desafioId?: string;
 }
 
 /** Meta de dinheiro guardado. O app não move dinheiro: só registra o que a pessoa guardou no banco. */
@@ -621,6 +623,41 @@ export interface SavingsBox {
   /** M59: conta (banco) onde o dinheiro da caixinha fica. Guardar tira do saldo dela; tirar devolve. */
   accountId: string | null;
   createdAt: string;
+}
+
+// ---------- Desafios de Economia (N19) ----------
+
+/** Um quadradinho da grade. `moveId` = depósito que o marcou (null = aberto). */
+export interface DesafioQuadrado {
+  id: string;
+  valor: number;
+  moveId: string | null;
+  por: 'deposito' | 'rendimento' | null;
+}
+
+/** Camada em cima de uma caixinha: o dinheiro mora só nos movimentos dela. */
+export interface Desafio {
+  id: string;
+  boxId: string;
+  nome: string;
+  meta: number;
+  prazo: string | null;
+  frequencia: 'dia' | 'semana' | 'mes';
+  min: number;
+  max: number;
+  passo: 5 | 10;
+  quadrados: DesafioQuadrado[];
+  /** O saldo que a caixinha já tinha ao virar desafio conta como guardado? */
+  contarSaldoInicial: boolean;
+  saldoInicial: number;
+  pulados: string[];
+  adiadoAte: string | null;
+  valorSugerido: number | null;
+  rendimento: { tipo: 'nenhum' | 'cdi' | 'poupanca' | 'fixa' | 'outro'; pct?: number; taxaAno?: number; taxaInformadaEm?: string; isentoIR: boolean };
+  saldosInformados: { data: string; valor: number }[];
+  situacao: 'ativo' | 'pausado' | 'concluido' | 'cancelado' | 'arquivado';
+  criadoEm: string;
+  inicio: string;
 }
 
 // ---------- Você (perfil) ----------
@@ -1061,6 +1098,8 @@ export interface AppData {
   settings: Settings;
   profile: Profile;
   boxes: SavingsBox[];
+  /** N19: desafios de economia, cada um preso a uma caixinha. */
+  desafios: Desafio[];
   /** Humor de cada dia (AAAA-MM-DD). */
   moods: Record<string, MoodEntry>;
   /** Orçamento por mês de cada categoria de despesa (id → R$). */
