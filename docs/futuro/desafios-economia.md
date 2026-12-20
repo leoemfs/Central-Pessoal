@@ -1,6 +1,6 @@
 # N19 Desafios de Economia (Finanças)
 
-> **Status: Parte A feita (v0.270.0, 20/12); próxima: Parte B.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
+> **Status: Partes A, B e C feitas (v0.270.0 a v0.272.0, 20/12); próxima: Parte D.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
 > **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
 
 ## A ideia
@@ -65,10 +65,16 @@ interface Desafio {
 | Parte | O que entra | Tam. |
 |---|---|---|
 | A | Dados, geração, criar/transformar, tela com grade, guardar marcando, crédito, retirada, pausar, arquivar, testes | M+ (**feito, v0.270.0**) |
-| B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M |
-| C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M |
+| B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M (**feito, v0.271.0**) |
+| C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M (**feito, v0.272.0**) |
 | D | Simulação bruta e líquida, previsão de conclusão | M |
 | E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
+
+## Como ficou a Parte C (v0.272.0)
+- **Caixinha** (`src/boxes.ts`): `BoxMove.kind` ganha `rendimento` e `ajuste` (ajuste aceita valor negativo) e o campo `fora` (guardou ou tirou com dinheiro que não passou pela conta). Ajudantes `signedMove`, `isSaving`, `touchesAccount`, `moveLabel` e `addAdjust`. Rendimento, ajuste e `fora` **não** entram no saldo da conta (`accounts.ts`) nem em `savedInMonth`; a Revisão semanal só conta guardar/tirar; a missão do desafio na Jornada e `vezesGuardadas` não contam rendimento.
+- **Desafio** (`src/desafios.ts`): `depositado` (marca quadradinhos e dá o crédito) + `rendido` = `guardado` (vai para a meta). Ajuste não conta para a meta. `cobrir`: com o guardado na meta, os abertos viram `por: 'rendimento'`; abaixo, reabrem (roda depois de guardar, tirar, apagar e atualizar saldo).
+- **Atualizar saldo** (`atualizarSaldo`, ⋮ do desafio): anota em `saldosInformados` (60 últimos) e lança a diferença como a pessoa escolheu: diferença positiva → Rendimento · Dinheiro de fora · Outro ajuste; negativa → Dinheiro de fora · Outro ajuste. Sem diferença, "Está certo" só anota.
+- Tela: "R$ X de rendimento" no topo; legenda azul "N quadradinhos cobertos pelo rendimento"; Histórico mostra Rendimento, Ajuste de saldo, Depósito de fora e Saiu por fora. `Chips` ganhou `wrap` (fichas de escolha quebram linha).
 
 ## Como ficou a Parte B (v0.271.0)
 - Regras em `src/desafios.ts`: `periodoDe` (dia; semana contada do início; mês do calendário), `valorSugerido`, `lembrete`/`lembretes`, `adiar`, `pular`, `trocarValor`, `vezesGuardadas`.

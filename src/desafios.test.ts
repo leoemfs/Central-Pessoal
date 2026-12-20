@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
-import { balance, newBox } from './boxes.ts';
+import { balance, newBox, savedInMonth } from './boxes.ts';
+import { accountBalance } from './accounts.ts';
 import {
-  apagarMovimento, credito, escada, escolher, gerarValores, guardado, guardarNoDesafio, marcado, mudarSituacao, novoDesafio,
+  apagarMovimento, atualizarSaldo, credito, diferencaSaldo, tiposDiferenca, escada, escolher, gerarValores, guardado, guardarNoDesafio, marcado, mudarSituacao, novoDesafio,
   periodos, retirarDoDesafio, sortearDeNovo, viavel, desafioDaCaixinha,
 } from './desafios.ts';
 import type { AppData, Desafio } from './types.ts';
@@ -234,4 +235,77 @@ test('sino, Guardar hoje e Jornada mostram o "Dia de guardar"; Guardei guarda o 
   assert.equal(m.done, false);
   assert.ok(missionsToday(salvo, day).find((x) => x.id.startsWith('dz:'))!.done);
   assert.equal(vezesGuardadas(guardarNoDesafio(desafio(salvo).id, 20, '2026-12-04')(salvo), day), 1, 'uma vez por período');
+});
+
+test('atualizar saldo: rendimento conta para a meta, não sai da conta nem entra no guardado do mês; ajuste só acerta a caixinha', () => {
+  let { data, d } = montar(1000);
+  const acc = { id: 'c1', name: 'Banco', color: '#000', kind: 'banco' as const, startBalance: 2000, startDate: '2026-12-01', createdAt: '' };
+  data = { ...data, accounts: [acc], boxes: [{ ...caixinha(data), accountId: 'c1' }] };
+  data = guardarNoDesafio(d.id, 500, '2026-12-10')(data);
+  assert.equal(accountBalance(data, acc), 1500);
+  assert.equal(diferencaSaldo(caixinha(data), 520), 20);
+  assert.deepEqual(tiposDiferenca(20), ['rendimento', 'fora', 'ajuste']);
+  assert.deepEqual(tiposDiferenca(-5), ['fora', 'ajuste']);
+  data = atualizarSaldo(d.id, 520, 'rendimento', '2026-12-15')(data);
+  assert.equal(balance(caixinha(data)), 520);
+  assert.equal(guardado(desafio(data), caixinha(data)), 520);
+  assert.equal(accountBalance(data, acc), 1500, 'rendimento não sai da conta');
+  assert.equal(savedInMonth(data.boxes, '2026-12'), 500, 'rendimento não conta como guardado no mês');
+  assert.equal(credito(desafio(data), caixinha(data)), 500 - marcado(desafio(data)), 'rendimento não vira crédito');
+  data = atualizarSaldo(d.id, 510, 'ajuste', '2026-12-16')(data);
+  assert.equal(balance(caixinha(data)), 510);
+  assert.equal(guardado(desafio(data), caixinha(data)), 520, 'ajuste não conta para a meta');
+  assert.equal(accountBalance(data, acc), 1500);
+  assert.deepEqual(desafio(data).saldosInformados.map((x) => x.valor), [520, 510]);
+  // Sem escolher o tipo (ou tipo que não serve), só anota o saldo.
+  data = atualizarSaldo(d.id, 600, null, '2026-12-17')(data);
+  data = atualizarSaldo(d.id, 400, 'rendimento', '2026-12-17')(data);
+  assert.equal(balance(caixinha(data)), 510);
+  assert.equal(desafio(data).saldosInformados.length, 4);
+});
+
+test('atualizar saldo: dinheiro de fora marca ou desmarca quadradinhos sem mexer na conta', () => {
+  let { data, d } = montar(1000);
+  const acc = { id: 'c1', name: 'Banco', color: '#000', kind: 'banco' as const, startBalance: 0, startDate: '2026-12-01', createdAt: '' };
+  data = { ...data, accounts: [acc], boxes: [{ ...caixinha(data), accountId: 'c1' }] };
+  data = atualizarSaldo(d.id, 300, 'fora', '2026-12-10')(data);
+  assert.equal(marcado(desafio(data)) + credito(desafio(data), caixinha(data)), 300);
+  assert.equal(accountBalance(data, acc), 0);
+  assert.equal(savedInMonth(data.boxes, '2026-12'), 0);
+  data = atualizarSaldo(d.id, 100, 'fora', '2026-12-11')(data);
+  assert.equal(guardado(desafio(data), caixinha(data)), 100);
+  assert.ok(marcado(desafio(data)) <= 100);
+  assert.equal(accountBalance(data, acc), 0);
+});
+
+test('cobertos pelo rendimento: com o rendimento, o guardado chega à meta e os abertos mudam de cor; abaixo, reabrem', () => {
+  let { data, d } = montar(200);
+  data = guardarNoDesafio(d.id, 190, '2026-12-10')(data);
+  assert.ok(desafio(data).quadrados.some((q) => !q.por));
+  data = atualizarSaldo(d.id, 200, 'rendimento', '2026-12-20')(data);
+  assert.ok(desafio(data).quadrados.every((q) => q.por));
+  assert.ok(desafio(data).quadrados.some((q) => q.por === 'rendimento'));
+  assert.equal(marcado(desafio(data)) <= 190, true, 'os cobertos não contam como depositados');
+  data = retirarDoDesafio(d.id, 50, '2026-12-21', null)(data);
+  assert.ok(!desafio(data).quadrados.some((q) => q.por === 'rendimento'), 'abaixo da meta, reabrem');
+  // Apagar o rendimento também reabre.
+  ({ data, d } = montar(100));
+  data = guardarNoDesafio(d.id, 90, '2026-12-10')(data);
+  data = atualizarSaldo(d.id, 100, 'rendimento', '2026-12-11')(data);
+  const rid = caixinha(data).moves.find((m) => m.kind === 'rendimento')!.id;
+  assert.ok(desafio(data).quadrados.some((q) => q.por === 'rendimento'));
+  data = apagarMovimento(caixinha(data).id, rid)(data);
+  assert.ok(!desafio(data).quadrados.some((q) => q.por === 'rendimento'));
+});
+
+test('normalize: movimento de rendimento, ajuste negativo e dinheiro de fora voltam iguais', () => {
+  const { data } = montar(100);
+  const box = { ...caixinha(data), moves: [
+    { id: 'a', date: '2026-12-01', amount: 5, kind: 'rendimento' as const, reason: null, note: '' },
+    { id: 'b', date: '2026-12-02', amount: -3, kind: 'ajuste' as const, reason: null, note: '' },
+    { id: 'c', date: '2026-12-03', amount: 10, kind: 'extra' as const, reason: null, note: '', fora: true as const },
+  ] };
+  const n = normalize({ ...data, boxes: [box] } as never).boxes[0];
+  assert.deepEqual(n.moves, box.moves);
+  assert.equal(balance(n), 12);
 });

@@ -4,9 +4,9 @@ import { upsert } from '../../actions';
 import { navigate } from '../../router';
 import { usePageTitle } from '../../pageTitle';
 import { usePageMenu } from '../../PageMenu';
-import { balance, BOX_COLORS, newBox } from '../../boxes';
+import { balance, BOX_COLORS, moveLabel, newBox, signedMove } from '../../boxes';
 import {
-  abertos, apagarMovimento, credito, desafioDaCaixinha, guardado, guardarNoDesafio, MAX_QUADRADOS, movimentos, mudarSituacao,
+  abertos, apagarMovimento, atualizarSaldo, credito, diferencaSaldo, rendido, tiposDiferenca, type TipoDiferenca, desafioDaCaixinha, guardado, guardarNoDesafio, MAX_QUADRADOS, movimentos, mudarSituacao,
   novoDesafio, periodos, progresso, proporMarcacao, renomear, sortear, viavel,
   adiar, guardouNoPeriodo, lembrete, periodoDe, periodosRestantes, pular, trocarValor, valorSugerido,
 } from '../../desafios';
@@ -149,7 +149,7 @@ function Grade({ d, cred, sel, onTap }: { d: Desafio; cred: number; sel?: Set<st
       {qs.map((q) => {
         const on = q.por === 'deposito' || sel?.has(q.id);
         const cls = `dz-q${on ? ' on' : ''}${q.por === 'rendimento' ? ' rend' : ''}${meio?.id === q.id ? ' meio' : ''}`;
-        const label = `${formatMoney(q.valor)}${q.por ? ', guardado' : sel?.has(q.id) ? ', escolhido' : ''}`;
+        const label = `${formatMoney(q.valor)}${q.por === 'rendimento' ? ', coberto pelo rendimento' : q.por ? ', guardado' : sel?.has(q.id) ? ', escolhido' : ''}`;
         return onTap ? (
           <button key={q.id} type="button" className={cls} aria-pressed={on} aria-label={label} onClick={() => onTap(q.id)}>
             {curto(q.valor)}
@@ -170,7 +170,7 @@ export function DesafioTela({ id }: { id: string }) {
   const d = data.desafios.find((x) => x.id === id);
   const box = d ? data.boxes.find((b) => b.id === d.boxId) : undefined;
   usePageTitle(d?.nome ?? 'Desafio');
-  const [sheet, setSheet] = useState<'guardar' | 'tirar' | 'editar' | 'historico' | null>(null);
+  const [sheet, setSheet] = useState<'guardar' | 'tirar' | 'editar' | 'historico' | 'saldo' | null>(null);
   const [valorGuardar, setValorGuardar] = useState<number | null>(null);
   const ativo = d && (d.situacao === 'ativo' || d.situacao === 'pausado');
   const livre = d && box && !desafioDaCaixinha(data, box.id);
@@ -178,6 +178,7 @@ export function DesafioTela({ id }: { id: string }) {
     d
       ? [
           ativo && { id: 'editar', label: 'Editar', icon: 'edit', run: () => setSheet('editar') },
+          ativo && box && { id: 'saldo', label: 'Atualizar saldo', icon: 'wallet', run: () => setSheet('saldo') },
           ativo && abertos(d).length > 1 && { id: 'sortear', label: 'Sortear de novo', icon: 'repeat', run: () => confirm('Sortear de novo os valores dos quadradinhos abertos? Os já guardados ficam.') && update(sortear(d.id)) },
           ativo && box && guardado(d, box) > 0 && { id: 'retirar', label: 'Retirar', icon: 'wallet', run: () => setSheet('tirar') },
           d.situacao === 'ativo' && { id: 'pausar', label: 'Pausar', icon: 'pause', run: () => update(mudarSituacao(d.id, 'pausado')) },
@@ -193,6 +194,8 @@ export function DesafioTela({ id }: { id: string }) {
   const cred = credito(d, box);
   const pct = progresso(d, box);
   const feitos = d.quadrados.filter((q) => q.por).length;
+  const rend = rendido(d, box);
+  const cobertos = d.quadrados.filter((q) => q.por === 'rendimento').length;
   const bank = box?.accountId ? data.accounts.find((a) => a.id === box.accountId)?.name : undefined;
 
   return (
@@ -212,6 +215,7 @@ export function DesafioTela({ id }: { id: string }) {
         <span className="muted small">
           {Math.round(pct * 100)}%{g < d.meta ? ` · faltam ${formatMoney(d.meta - g)}` : ''}
           {d.prazo ? ` · até ${formatDMY(d.prazo)}` : ''}
+          {rend > 0 ? ` · ${formatMoney(rend)} de rendimento` : ''}
         </span>
       </section>
 
@@ -236,7 +240,12 @@ export function DesafioTela({ id }: { id: string }) {
           </Pill>
         </div>
         <Grade d={d} cred={cred} />
-        {cred > 0 && <p className="muted small" style={{ marginTop: 10 }}>Crédito de {formatMoney(cred)}: entra no próximo quadradinho que você guardar.</p>}
+        {cobertos > 0 && (
+          <p className="muted small" style={{ marginTop: 10 }}>
+            <span className="dz-legend rend" aria-hidden="true" /> {cobertos === 1 ? '1 quadradinho coberto' : `${cobertos} quadradinhos cobertos`} pelo rendimento.
+          </p>
+        )}
+        {cred > 0 && abertos(d).length > 0 && <p className="muted small" style={{ marginTop: 10 }}>Crédito de {formatMoney(cred)}: entra no próximo quadradinho que você guardar.</p>}
         {ativo && box && (
           <button type="button" className="btn primary block" style={{ marginTop: 14 }} onClick={() => { setValorGuardar(null); setSheet('guardar'); }}>
             <Icon name="plus" size={18} /> Guardar
@@ -271,6 +280,7 @@ export function DesafioTela({ id }: { id: string }) {
       {sheet === 'tirar' && box && <MoveSheet id={box.id} kind="tirar" onClose={() => setSheet(null)} />}
       {sheet === 'editar' && <EditarSheet d={d} onClose={() => setSheet(null)} />}
       {sheet === 'historico' && box && <HistoricoSheet d={d} box={box} onClose={() => setSheet(null)} />}
+      {sheet === 'saldo' && box && <SaldoSheet d={d} box={box} onClose={() => setSheet(null)} />}
     </>
   );
 }
@@ -447,15 +457,15 @@ function HistoricoSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onCl
           {moves.map((m) => (
             <li key={m.id} className="row">
               <div className="row-body">
-                <span className="row-title">{m.kind === 'retirada' ? 'Tirou' : 'Guardou'}</span>
+                <span className="row-title">{moveLabel(m)}</span>
                 <span className="row-meta">
                   {formatDMY(m.date)}
                   {m.kind !== 'retirada' && n(m.id) ? ` · ${n(m.id) === 1 ? '1 quadradinho' : `${n(m.id)} quadradinhos`}` : ''}
                 </span>
               </div>
-              <strong className={m.kind === 'retirada' ? 'red' : 'green'}>
-                {m.kind === 'retirada' ? '−' : '+'}
-                {formatMoney(m.amount)}
+              <strong className={signedMove(m) < 0 ? 'red' : 'green'}>
+                {signedMove(m) < 0 ? '−' : '+'}
+                {formatMoney(Math.abs(m.amount))}
               </strong>
               <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro? Os quadradinhos dele voltam a ficar abertos.') && update(apagarMovimento(box.id, m.id))}>
                 <Icon name="trash" size={16} />
@@ -463,6 +473,61 @@ function HistoricoSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onCl
             </li>
           ))}
         </ul>
+      )}
+    </Sheet>
+  );
+}
+
+const TIPOS: Record<TipoDiferenca, { label: string; mais: string; menos: string }> = {
+  rendimento: { label: 'Rendimento', mais: 'O banco rendeu. Conta para a meta, sem sair da conta.', menos: '' },
+  fora: { label: 'Dinheiro de fora', mais: 'Você guardou com dinheiro que não passou pela conta. Marca quadradinhos.', menos: 'Saiu dinheiro sem passar pela conta. Desmarca quadradinhos se precisar.' },
+  ajuste: { label: 'Outro ajuste', mais: 'Só acerta o saldo da caixinha. Não conta para a meta.', menos: 'Só acerta o saldo da caixinha. Não conta para a meta.' },
+};
+
+/** N19C: Atualizar saldo. A pessoa digita o saldo do banco; o app mostra a diferença e pergunta o que ela é (nunca escolhe sozinho). */
+function SaldoSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onClose: () => void }) {
+  const { update } = useStore();
+  const atual = balance(box);
+  const [cents, setCents] = useState(Math.round(atual * 100));
+  const [tipo, setTipo] = useState<TipoDiferenca | null>(null);
+  const banco = cents / 100;
+  const dif = diferencaSaldo(box, banco);
+  const tipos = tiposDiferenca(dif);
+  const escolhido = tipo && tipos.includes(tipo) ? tipo : null;
+  const ultimo = d.saldosInformados.at(-1);
+  function salvar() {
+    const today = todayISO();
+    update(atualizarSaldo(d.id, banco, escolhido, today));
+    notify('Saldo atualizado', dif ? `${dif > 0 ? '+' : '−'}${formatMoney(Math.abs(dif))} como ${TIPOS[escolhido!].label.toLowerCase()}.` : 'Tudo certo: o saldo bate com o banco.');
+    onClose();
+  }
+  return (
+    <Sheet
+      title="Atualizar saldo"
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn primary block" disabled={!!dif && !escolhido} onClick={salvar}>
+          {dif ? 'Salvar' : 'Está certo'}
+        </button>
+      }
+    >
+      <Field label="Saldo no banco hoje" hint={ultimo ? `Último informado: ${formatMoney(ultimo.valor)} em ${formatDMY(ultimo.data)}.` : 'Veja no app do banco quanto tem nessa caixinha.'}>
+        <MoneyInput cents={cents} onChange={setCents} label="Saldo no banco" />
+      </Field>
+      <dl className="detail-rows">
+        <div>
+          <dt>Na caixinha</dt>
+          <dd>{formatMoney(atual)}</dd>
+        </div>
+        <div>
+          <dt>Diferença</dt>
+          <dd className={dif > 0 ? 'green' : dif < 0 ? 'red' : undefined}>{dif ? `${dif > 0 ? '+' : '−'}${formatMoney(Math.abs(dif))}` : 'Nenhuma'}</dd>
+        </div>
+      </dl>
+      {dif !== 0 && (
+        <Field label="O que é essa diferença?" hint={escolhido ? (dif > 0 ? TIPOS[escolhido].mais : TIPOS[escolhido].menos) : 'Escolha uma opção.'}>
+          <Chips wrap label="Tipo da diferença" value={escolhido} onChange={setTipo} options={tipos.map((t) => ({ value: t, label: TIPOS[t].label }))} />
+        </Field>
       )}
     </Sheet>
   );

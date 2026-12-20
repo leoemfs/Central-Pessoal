@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store';
 import { remove, upsert } from '../../actions';
-import { balance, BOX_COLORS, deposit, newBox, newMarks, pendingBoxes, planStatus, progress, savedInMonth, timeToGoal, withdraw } from '../../boxes';
+import { balance, BOX_COLORS, deposit, moveLabel, newBox, signedMove, newMarks, pendingBoxes, planStatus, progress, savedInMonth, timeToGoal, withdraw } from '../../boxes';
 import { apagarMovimento, desafioDaCaixinha, guardado, guardarNoDesafio, progresso, retirarDoDesafio } from '../../desafios';
 import { navigate } from '../../router';
 import { DesafioForm, desafioRoute } from './Desafio';
@@ -275,12 +275,12 @@ function BoxDetail({ id, onClose, onEdit, onMove, onDesafio }: { id: string; onC
             {moves.map((m) => (
               <li key={m.id} className="row">
                 <div className="row-body">
-                  <span className="row-title">{m.kind === 'retirada' ? (m.reason ? `Tirou · ${REASONS.find((r) => r.value === m.reason)?.label ?? 'Outro motivo'}` : 'Tirou') : m.kind === 'plano' ? 'Guardou (plano)' : 'Guardou'}</span>
+                  <span className="row-title">{m.kind === 'retirada' && m.reason ? `${moveLabel(m)} · ${REASONS.find((r) => r.value === m.reason)?.label ?? 'Outro motivo'}` : moveLabel(m)}</span>
                   <span className="row-meta">{formatDMY(m.date)}</span>
                 </div>
-                <strong className={m.kind === 'retirada' ? 'red' : 'green'}>
-                  {m.kind === 'retirada' ? '−' : '+'}
-                  {formatMoney(m.amount)}
+                <strong className={signedMove(m) < 0 ? 'red' : 'green'}>
+                  {signedMove(m) < 0 ? '−' : '+'}
+                  {formatMoney(Math.abs(m.amount))}
                 </strong>
                 <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro?') && update(apagarMovimento(b.id, m.id))}>
                   <Icon name="trash" size={16} />

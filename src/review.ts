@@ -8,6 +8,7 @@ import { addDays, fromISO, sum, toISO, todayISO } from './utils.ts';
 import { weekPractice } from './practices.ts';
 import { voucherBalance } from './vouchers.ts';
 import { routineTips, routineWeek, type RoutineTip, type RoutineWeek } from './rotinas.ts';
+import { isSaving, signedMove } from './boxes.ts';
 
 /** Segunda-feira da semana de `day`. */
 export function weekStart(day: string): string {
@@ -124,7 +125,7 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
 
 /** Caixinhas na semana: quanto entrou, quanto saiu e o saldo de cada uma que mexeu. */
 function savedWeek(d: AppData, start: string, end: string) {
-  const moves = d.boxes.flatMap((b) => b.moves.filter((m) => inRange(m.date, start, end)).map((m) => ({ box: b.name, signed: m.kind === 'retirada' ? -m.amount : m.amount })));
+  const moves = d.boxes.flatMap((b) => b.moves.filter((m) => inRange(m.date, start, end) && isSaving(m)).map((m) => ({ box: b.name, signed: signedMove(m) })));
   const byBox = new Map<string, number>();
   for (const m of moves) byBox.set(m.box, (byBox.get(m.box) ?? 0) + m.signed);
   return {

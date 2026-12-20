@@ -166,7 +166,7 @@ export function missionsToday(d: AppData, today: string): Mission[] {
   for (const x of d.desafios ?? []) {
     const b = d.boxes.find((y) => y.id === x.boxId);
     if (!b) continue;
-    const savedToday = movimentos(x, b).some((m) => m.kind !== 'retirada' && m.date === today);
+    const savedToday = movimentos(x, b).some((m) => (m.kind === 'plano' || m.kind === 'extra') && m.date === today);
     const l = lembrete(x, b, today);
     if (!l && !savedToday) continue;
     const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

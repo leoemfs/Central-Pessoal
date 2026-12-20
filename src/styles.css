@@ -19621,7 +19621,18 @@ button.dz-q {
 }
 .dz-q.rend {
   background: var(--blue);
+  border-color: transparent;
   color: #fff;
+}
+.dz-legend {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.dz-legend.rend {
+  background: var(--blue);
 }
 .dz-q.meio::before {
   content: '';
