@@ -598,13 +598,19 @@ export interface BoxMove {
   /** AAAA-MM-DD */
   date: string;
   amount: number;
-  /** plano = guardou na data combinada · extra = fora do plano · retirada = tirou. */
-  kind: 'plano' | 'extra' | 'retirada';
+  /**
+   * plano = guardou na data combinada · extra = fora do plano · retirada = tirou.
+   * N19C: rendimento = o banco rendeu · ajuste = outro acerto (pode ser negativo). Esses dois mudam
+   * só o saldo da caixinha: não tiram da conta e não contam como "guardado no mês".
+   */
+  kind: 'plano' | 'extra' | 'retirada' | 'rendimento' | 'ajuste';
   /** Só nas retiradas (opcional desde o M59). */
   reason: 'realizei' | 'emergencia' | 'outro' | null;
   note: string;
   /** N19: movimento feito dentro de um desafio de economia (conta no "guardado" dele). */
   desafioId?: string;
+  /** N19C: guardou ou tirou com dinheiro de fora (não mexe no saldo da conta nem no balanço do mês). */
+  fora?: true;
 }
 
 /** Meta de dinheiro guardado. O app não move dinheiro: só registra o que a pessoa guardou no banco. */

@@ -5,7 +5,7 @@
  * Detalhe em docs/futuro/desafios-economia.md.
  */
 import type { AppData, Desafio, DesafioQuadrado, SavingsBox } from './types.ts';
-import { deposit, removeMove, withdraw } from './boxes.ts';
+import { addAdjust, balance, deposit, isSaving, removeMove, signedMove, withdraw } from './boxes.ts';
 import { diffDays } from './habits.ts';
 import { addDays, sum, todayISO, uid } from './utils.ts';
 
@@ -92,18 +92,24 @@ const quadrado = (valor: number): DesafioQuadrado => ({ id: uid(), valor, moveId
 
 export const movimentos = (d: Desafio, b: SavingsBox) => b.moves.filter((m) => m.desafioId === d.id);
 
-/** Guardado no desafio: depósitos − retiradas feitos nele (+ o saldo inicial, se escolhido). */
-export function guardado(d: Desafio, b: SavingsBox | undefined): number {
-  const mov = b ? movimentos(d, b).map((m) => (m.kind === 'retirada' ? -m.amount : m.amount)) : [];
+/** Depositado no desafio: depósitos − retiradas feitos nele (+ o saldo inicial, se escolhido). É o que marca quadradinhos. */
+export function depositado(d: Desafio, b: SavingsBox | undefined): number {
+  const mov = b ? movimentos(d, b).filter(isSaving).map(signedMove) : [];
   return sum([d.contarSaldoInicial ? d.saldoInicial : 0, ...mov]);
 }
+
+/** N19C: rendimento identificado no desafio (pelo "Atualizar saldo"). */
+export const rendido = (d: Desafio, b: SavingsBox | undefined) => (b ? sum(movimentos(d, b).filter((m) => m.kind === 'rendimento').map((m) => m.amount)) : 0);
+
+/** Guardado no desafio: depositado + rendimento (o rendimento conta para a meta; ajuste não). */
+export const guardado = (d: Desafio, b: SavingsBox | undefined) => sum([depositado(d, b), rendido(d, b)]);
 
 /** Soma dos quadradinhos marcados por depósito. */
 export const marcado = (d: Desafio) => sum(d.quadrados.filter((q) => q.por === 'deposito').map((q) => q.valor));
 export const abertos = (d: Desafio) => d.quadrados.filter((q) => !q.por);
 
 /** Crédito: guardado que ainda não fecha um quadradinho inteiro (quadradinho "meio cheio"). */
-export const credito = (d: Desafio, b: SavingsBox | undefined) => Math.max(0, sum([guardado(d, b), -marcado(d)]));
+export const credito = (d: Desafio, b: SavingsBox | undefined) => Math.max(0, sum([depositado(d, b), -marcado(d)]));
 
 export const progresso = (d: Desafio, b: SavingsBox | undefined) => (d.meta > 0 ? Math.max(0, Math.min(1, guardado(d, b) / d.meta)) : 0);
 
@@ -181,6 +187,17 @@ export function ajustar(d: Desafio, guardadoAgora: number): Desafio {
   if (falta <= 0) return d;
   const ids = new Set(escolher(d.quadrados.filter((q) => q.por === 'deposito'), falta, 'pelomenos'));
   return { ...d, quadrados: d.quadrados.map((q) => (ids.has(q.id) ? desmarcar(q) : q)) };
+}
+
+/**
+ * N19C: com o rendimento, o guardado chegou à meta? Os quadradinhos abertos ficam "cobertos pelo rendimento".
+ * Se o guardado voltar a ficar abaixo da meta, eles se abrem de novo.
+ */
+export function cobrir(d: Desafio, b: SavingsBox | undefined): Desafio {
+  const chegou = d.meta > 0 && guardado(d, b) >= d.meta - 0.001;
+  const temRend = d.quadrados.some((q) => q.por === 'rendimento');
+  if (chegou) return abertos(d).length ? { ...d, quadrados: d.quadrados.map((q) => (q.por ? q : { ...q, moveId: null, por: 'rendimento' as const })) } : d;
+  return temRend ? { ...d, quadrados: d.quadrados.map((q) => (q.por === 'rendimento' ? desmarcar(q) : q)) } : d;
 }
 
 /** "Sortear de novo": só os quadradinhos abertos mudam; os marcados ficam. */
@@ -279,29 +296,33 @@ function patchDesafio(id: string, fn: (d: Desafio, data: AppData) => Desafio) {
  * Guardar no desafio: um depósito na caixinha (marcado com o desafio) e os quadradinhos que ele fecha.
  * `ids` = escolha da pessoa; se passar do disponível (crédito + valor), volta para a proposta do app.
  */
-export function guardarNoDesafio(id: string, valor: number, date: string, ids?: string[]) {
+export function guardarNoDesafio(id: string, valor: number, date: string, ids?: string[], fora = false) {
   return (data: AppData): AppData => {
     const d = data.desafios.find((x) => x.id === id);
     if (!d) return data;
     const moveId = uid();
-    const next = deposit(d.boxId, valor, date, false, { moveId, desafioId: d.id })(data);
+    const next = deposit(d.boxId, valor, date, false, { moveId, desafioId: d.id, fora })(data);
     return patchDesafio(id, (dd, all) => {
-      const disponivel = sum([credito(dd, all.boxes.find((b) => b.id === dd.boxId)), 0]);
+      const box = all.boxes.find((b) => b.id === dd.boxId);
+      const disponivel = sum([credito(dd, box), 0]);
       const abertosIds = new Set(abertos(dd).map((q) => q.id));
       const escolha = ids?.filter((x) => abertosIds.has(x));
       const soma = sum(dd.quadrados.filter((q) => escolha?.includes(q.id)).map((q) => q.valor));
-      return marcar(dd, escolha && soma <= disponivel + 0.001 ? escolha : proporMarcacao(dd, disponivel), moveId);
+      return cobrir(marcar(dd, escolha && soma <= disponivel + 0.001 ? escolha : proporMarcacao(dd, disponivel), moveId), box);
     })(next);
   };
 }
 
 /** Retirar: consome o crédito; se não bastar, desmarca quadradinhos. O histórico da caixinha fica. */
-export function retirarDoDesafio(id: string, valor: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null) {
+export function retirarDoDesafio(id: string, valor: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null, fora = false) {
   return (data: AppData): AppData => {
     const d = data.desafios.find((x) => x.id === id);
     if (!d) return data;
-    const next = withdraw(d.boxId, valor, date, reason, d.id)(data);
-    return patchDesafio(id, (dd, all) => ajustar(dd, guardado(dd, all.boxes.find((b) => b.id === dd.boxId))))(next);
+    const next = withdraw(d.boxId, valor, date, reason, d.id, fora)(data);
+    return patchDesafio(id, (dd, all) => {
+      const box = all.boxes.find((b) => b.id === dd.boxId);
+      return cobrir(ajustar(dd, depositado(dd, box)), box);
+    })(next);
   };
 }
 
@@ -314,9 +335,40 @@ export function apagarMovimento(boxId: string, moveId: string) {
       desafios: next.desafios.map((d) => {
         if (d.boxId !== boxId) return d;
         const solto = { ...d, quadrados: d.quadrados.map((q) => (q.moveId === moveId ? desmarcar(q) : q)) };
-        return ajustar(solto, guardado(solto, next.boxes.find((b) => b.id === boxId)));
+        const box = next.boxes.find((b) => b.id === boxId);
+        return cobrir(ajustar(solto, depositado(solto, box)), box);
       }),
     };
+  };
+}
+
+// ---------- Saldo informado (Parte C) ----------
+// A pessoa digita o saldo do banco; o app mostra a diferença e pergunta o que é. Nunca classifica sozinho.
+
+export type TipoDiferenca = 'rendimento' | 'fora' | 'ajuste';
+
+/** Diferença entre o saldo do banco e o da caixinha (positivo = o banco tem mais). */
+export const diferencaSaldo = (b: SavingsBox, saldoBanco: number) => Math.round((saldoBanco - balance(b)) * 100) / 100;
+
+/** Que tipos fazem sentido para a diferença: rendimento só quando o banco tem mais. */
+export const tiposDiferenca = (dif: number): TipoDiferenca[] => (dif > 0 ? ['rendimento', 'fora', 'ajuste'] : dif < 0 ? ['fora', 'ajuste'] : []);
+
+/**
+ * Atualizar saldo: anota o saldo informado e lança a diferença do jeito que a pessoa escolheu.
+ * rendimento → conta para a meta (pode cobrir quadradinhos) · fora → depósito ou retirada que não passou pela conta
+ * (marca ou desmarca quadradinhos) · ajuste → só acerta o saldo da caixinha.
+ */
+export function atualizarSaldo(id: string, saldoBanco: number, tipo: TipoDiferenca | null, date: string) {
+  return (data: AppData): AppData => {
+    const d = data.desafios.find((x) => x.id === id);
+    const box = d && data.boxes.find((b) => b.id === d.boxId);
+    if (!d || !box) return data;
+    const dif = diferencaSaldo(box, saldoBanco);
+    let next = patchDesafio(id, (dd) => ({ ...dd, saldosInformados: [...dd.saldosInformados, { data: date, valor: saldoBanco }].slice(-60) }))(data);
+    if (!dif || !tipo || !tiposDiferenca(dif).includes(tipo)) return next;
+    if (tipo === 'fora') return dif > 0 ? guardarNoDesafio(id, dif, date, undefined, true)(next) : retirarDoDesafio(id, -dif, date, null, true)(next);
+    next = addAdjust(box.id, tipo, dif, date, d.id)(next);
+    return patchDesafio(id, (dd, all) => cobrir(dd, all.boxes.find((b) => b.id === dd.boxId)))(next);
   };
 }
 
@@ -343,7 +395,7 @@ export function periodoDe(d: Pick<Desafio, 'inicio' | 'frequencia'>, day: string
 
 /** Já guardou no período? (Qualquer depósito no desafio dentro dele.) */
 export const guardouNoPeriodo = (d: Desafio, b: SavingsBox | undefined, per: { start: string; end: string }) =>
-  !!b && movimentos(d, b).some((m) => m.kind !== 'retirada' && m.date >= per.start && m.date <= per.end);
+  !!b && movimentos(d, b).some((m) => isSaving(m) && m.kind !== 'retirada' && m.date >= per.start && m.date <= per.end);
 
 /** Quantas vezes ainda cabem até o prazo, contando a de agora (null = sem prazo). */
 export function periodosRestantes(d: Desafio, day: string): number | null {
@@ -409,7 +461,7 @@ export function vezesGuardadas(data: Pick<AppData, 'desafios' | 'boxes'>, today:
   return sum((data.desafios ?? []).map((d) => {
     const b = data.boxes.find((x) => x.id === d.boxId);
     if (!b) return 0;
-    const keys = new Set(movimentos(d, b).filter((m) => m.kind !== 'retirada' && m.date <= today).map((m) => periodoDe(d, m.date)?.key).filter(Boolean));
+    const keys = new Set(movimentos(d, b).filter((m) => isSaving(m) && m.kind !== 'retirada' && m.date <= today).map((m) => periodoDe(d, m.date)?.key).filter(Boolean));
     return keys.size;
   }));
 }

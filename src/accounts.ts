@@ -10,6 +10,7 @@ import type { AccountTransfer, AppData, BankAccount, PaymentMethod } from './typ
 import { sum, todayISO, uid } from './utils.ts';
 import { addExpense, invoicePaidAmount } from './finance.ts';
 import { addIncome } from './incomes.ts';
+import { touchesAccount } from './boxes.ts';
 
 export const ACCOUNT_COLORS = ['#8b5cf6', '#22c55e', '#3b82f6', '#eab308', '#ec4899', '#f97316', '#14b8a6', '#94a3b8'];
 
@@ -102,7 +103,7 @@ export function accountMoves(d: Src, acc: BankAccount): AccountMove[] {
   for (const b of d.boxes) {
     if (b.accountId !== acc.id) continue;
     for (const m of b.moves) {
-      if (m.date < from) continue;
+      if (m.date < from || !touchesAccount(m)) continue;
       const out = m.kind !== 'retirada';
       moves.push({ key: `b:${m.id}`, date: m.date, label: b.name, detail: out ? 'Guardado na caixinha' : 'Tirado da caixinha', amount: out ? -m.amount : m.amount, kind: 'caixinha' });
     }

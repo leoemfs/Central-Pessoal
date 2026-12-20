@@ -714,9 +714,9 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
 
 /** Lista de opções em "chips" (escolha única). */
 /** Fichas (filtros). E47: `count` mostra quantos itens há em cada ficha (padrão do app para filtros de lista). */
-export function Chips<T extends string>({ options, value, onChange, label }: { options: { value: T; label: ReactNode; count?: number | string }[]; value: T | null; onChange: (v: T) => void; label: string }) {
+export function Chips<T extends string>({ options, value, onChange, label, wrap }: { options: { value: T; label: ReactNode; count?: number | string }[]; value: T | null; onChange: (v: T) => void; label: string; wrap?: boolean }) {
   return (
-    <div className="chips" role="radiogroup" aria-label={label}>
+    <div className={wrap ? 'chips wrap' : 'chips'} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={`chip-btn${value === o.value ? ' on' : ''}`} onClick={() => onChange(o.value)}>
           {o.label}
