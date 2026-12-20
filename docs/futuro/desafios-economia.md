@@ -1,6 +1,6 @@
 # N19 Desafios de Economia (Finanças)
 
-> **Status: Partes A, B e C feitas (v0.270.0 a v0.272.0, 20/12); próxima: Parte D.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
+> **Status: Partes A a D feitas (v0.270.0 a v0.273.0, 20/12); próxima: Parte E.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
 > **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
 
 ## A ideia
@@ -67,8 +67,14 @@ interface Desafio {
 | A | Dados, geração, criar/transformar, tela com grade, guardar marcando, crédito, retirada, pausar, arquivar, testes | M+ (**feito, v0.270.0**) |
 | B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M (**feito, v0.271.0**) |
 | C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M (**feito, v0.272.0**) |
-| D | Simulação bruta e líquida, previsão de conclusão | M |
+| D | Simulação bruta e líquida, previsão de conclusão | M (**feito, v0.273.0**) |
 | E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
+
+## Como ficou a Parte D (v0.273.0)
+- **Taxa** (`rendimento` do desafio; campo novo `taxaMes` para a poupança, padrão em `normalizeDesafio`): CDI = `taxaAno` (CDI ao ano) × `pct` (% do CDI, padrão 100); fixa = `taxaAno`; poupança = `taxaMes`, sempre sem IR; `isentoIR` para LCI/LCA. `definirRendimento` anota `taxaInformadaEm` quando a taxa muda. O tipo `outro` (sem uso na tela) conta como fixa.
+- **Conta** (`src/desafios.ts`): `fator` = `(1 + taxa)^(dias/365)` (poupança: `(1 + taxa ao mês)^(meses)`); `lotes` = depósitos do desafio (e o saldo inicial, se conta), cada um com a própria data; **retirada sai dos mais antigos**; rendimento real e ajuste não viram lote. `estimar` dá bruto e líquido, com `aliquotaIR` por lote.
+- **Previsão** (`previsao`): parte do guardado de hoje (com o rendimento real) e soma um depósito do **ritmo** a cada período (o de agora, se ainda não guardou nem pulou), rendendo pela taxa, até chegar à meta (limite de 50 anos). **Ritmo** (`ritmo`): com 2 ou mais períodos desde o início, a média real (depositado ÷ períodos); antes, o valor sugerido. Sem ritmo, mas com taxa e saldo, a data só pelo rendimento.
+- **Tela**: cartão **Previsão** (desafio ativo ou pausado, abaixo da meta) com a data, o ritmo e a ficha "dentro do prazo / depois do prazo"; com taxa, "Até hoje" e "Na meta" (bruta · líquida), o rendimento real se houver e a nota "Estimativa, não garantida", a taxa e a data em que foi informada, IR e IOF fora. Sem taxa, botão **Informar o rendimento** (abre Editar). Editar ganha **Rendimento** (fichas Não rende · CDI · Poupança · Taxa fixa e os campos de cada um). +3 testes.
 
 ## Como ficou a Parte C (v0.272.0)
 - **Caixinha** (`src/boxes.ts`): `BoxMove.kind` ganha `rendimento` e `ajuste` (ajuste aceita valor negativo) e o campo `fora` (guardou ou tirou com dinheiro que não passou pela conta). Ajudantes `signedMove`, `isSaving`, `touchesAccount`, `moveLabel` e `addAdjust`. Rendimento, ajuste e `fora` **não** entram no saldo da conta (`accounts.ts`) nem em `savedInMonth`; a Revisão semanal só conta guardar/tirar; a missão do desafio na Jornada e `vezesGuardadas` não contam rendimento.

@@ -9,7 +9,9 @@ import {
   abertos, apagarMovimento, atualizarSaldo, credito, diferencaSaldo, rendido, tiposDiferenca, type TipoDiferenca, desafioDaCaixinha, guardado, guardarNoDesafio, MAX_QUADRADOS, movimentos, mudarSituacao,
   novoDesafio, periodos, progresso, proporMarcacao, renomear, sortear, viavel,
   adiar, guardouNoPeriodo, lembrete, periodoDe, periodosRestantes, pular, trocarValor, valorSugerido,
+  definirRendimento, pagaIR, previsao, temTaxa,
 } from '../../desafios';
+import { diffDays } from '../../habits';
 import type { Desafio, SavingsBox } from '../../types';
 import { addDays, formatDMY, formatMoney, todayISO } from '../../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
@@ -253,6 +255,8 @@ export function DesafioTela({ id }: { id: string }) {
         )}
       </section>
 
+      {ativo && g < d.meta && <SimulacaoCard d={d} box={box} onTaxa={() => setSheet('editar')} />}
+
       <section className="card">
         <dl className="detail-rows">
           <div>
@@ -282,6 +286,90 @@ export function DesafioTela({ id }: { id: string }) {
       {sheet === 'historico' && box && <HistoricoSheet d={d} box={box} onClose={() => setSheet(null)} />}
       {sheet === 'saldo' && box && <SaldoSheet d={d} box={box} onClose={() => setSheet(null)} />}
     </>
+  );
+}
+
+const POR_VEZ: Record<Desafio['frequencia'], string> = { dia: 'por dia', semana: 'por semana', mes: 'por mês' };
+const pctTxt = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+/** Como a taxa foi informada, em uma linha. */
+function taxaTxt(r: Desafio['rendimento']): string {
+  if (r.tipo === 'poupanca') return `poupança, ${pctTxt(r.taxaMes ?? 0)} ao mês`;
+  if (r.tipo === 'cdi') return `${pctTxt(r.pct ?? 100)} do CDI (CDI de ${pctTxt(r.taxaAno ?? 0)} ao ano)`;
+  return `${pctTxt(r.taxaAno ?? 0)} ao ano`;
+}
+
+/**
+ * N19D: previsão de conclusão e simulação do rendimento (bruta e líquida), com a taxa que a pessoa informou.
+ * Sempre "estimativa, não garantida", separada do rendimento real (Atualizar saldo).
+ */
+function SimulacaoCard({ d, box, onTaxa }: { d: Desafio; box: SavingsBox | undefined; onTaxa: () => void }) {
+  const today = todayISO();
+  const p = useMemo(() => previsao(d, box, today), [d, box, today]);
+  const taxa = temTaxa(d);
+  const real = rendido(d, box);
+  const prazoDif = p.data && d.prazo ? diffDays(p.data, d.prazo) : null;
+  return (
+    <section className="card" aria-label="Previsão e simulação">
+      <div className="card-head">
+        <h2>Previsão</h2>
+        {prazoDif !== null && <Pill tone={prazoDif >= 0 ? 'green' : 'gray'}>{prazoDif >= 0 ? 'dentro do prazo' : 'depois do prazo'}</Pill>}
+      </div>
+      {p.data && p.ritmo ? (
+        <p>
+          Chega à meta em <strong>{formatDMY(p.data)}</strong>
+          <span className="muted small">
+            {' '}
+            · {p.ritmo.real ? 'no seu ritmo de' : 'guardando'} {formatMoney(p.ritmo.valor)} {POR_VEZ[d.frequencia]}
+            {taxa ? ', com o rendimento' : ''}
+            {prazoDif !== null && prazoDif !== 0 ? ` · ${Math.abs(prazoDif)} ${Math.abs(prazoDif) === 1 ? 'dia' : 'dias'} ${prazoDif > 0 ? 'antes' : 'depois'} do prazo` : ''}
+          </span>
+        </p>
+      ) : p.data ? (
+        <p>
+          Só com o rendimento, chega à meta em <strong>{formatDMY(p.data)}</strong>
+        </p>
+      ) : (
+        <p className="muted small">Ainda não dá para prever: guarde algumas vezes para o app ver o seu ritmo.</p>
+      )}
+      {taxa ? (
+        <>
+          <dl className="detail-rows" style={{ marginTop: 10 }}>
+            {p.ateHoje && (
+              <div>
+                <dt>Até hoje</dt>
+                <dd>
+                  bruta {formatMoney(p.ateHoje.bruto)} · líquida {formatMoney(p.ateHoje.liquido)}
+                </dd>
+              </div>
+            )}
+            {p.naMeta && (
+              <div>
+                <dt>{p.data ? `Na meta (${formatDMY(p.data).slice(0, 5)})` : `No prazo (${formatDMY(d.prazo!).slice(0, 5)})`}</dt>
+                <dd>
+                  bruta {formatMoney(p.naMeta.bruto)} · líquida {formatMoney(p.naMeta.liquido)}
+                </dd>
+              </div>
+            )}
+            {real > 0 && (
+              <div>
+                <dt>Rendimento real</dt>
+                <dd>{formatMoney(real)}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="muted small" style={{ marginTop: 8 }}>
+            <strong>Estimativa, não garantida.</strong> Taxa: {taxaTxt(d.rendimento)}
+            {d.rendimento.taxaInformadaEm ? `, informada em ${formatDMY(d.rendimento.taxaInformadaEm)}` : ''}. Cada depósito rende desde a própria data;{' '}
+            {pagaIR(d) ? 'líquida = depois do IR (22,5% a 15%, pelo tempo de cada depósito).' : 'sem IR.'} IOF de resgate antes de 30 dias fica fora.
+          </p>
+        </>
+      ) : (
+        <button type="button" className="btn soft block" style={{ marginTop: 10 }} onClick={onTaxa}>
+          Informar o rendimento
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -410,17 +498,41 @@ function GuardarSheet({ d, box, valor, onClose }: { d: Desafio; box: SavingsBox;
   );
 }
 
+const RENDE: { value: Desafio['rendimento']['tipo']; label: string }[] = [
+  { value: 'nenhum', label: 'Não rende' },
+  { value: 'cdi', label: 'CDI' },
+  { value: 'poupanca', label: 'Poupança' },
+  { value: 'fixa', label: 'Taxa fixa' },
+];
+
 function EditarSheet({ d, onClose }: { d: Desafio; onClose: () => void }) {
   const { update } = useStore();
   const [nome, setNome] = useState(d.nome);
   const [prazo, setPrazo] = useState(d.prazo ?? '');
   const [sug, setSug] = useState(Math.round((d.valorSugerido ?? 0) * 100));
+  const r0 = d.rendimento;
+  const [tipo, setTipo] = useState<Desafio['rendimento']['tipo']>(r0.tipo === 'outro' ? 'fixa' : r0.tipo);
+  const txt = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','));
+  const [taxaAno, setTaxaAno] = useState(txt(r0.taxaAno));
+  const [taxaMes, setTaxaMes] = useState(txt(r0.taxaMes));
+  const [pct, setPct] = useState(txt(r0.pct ?? 100));
+  const [isento, setIsento] = useState(r0.isentoIR);
+  const num = (v: string) => {
+    const n = Number(v.replace(',', '.'));
+    return v.trim() && Number.isFinite(n) && n > 0 ? n : undefined;
+  };
+  function rendimento(): Desafio['rendimento'] {
+    if (tipo === 'nenhum') return { tipo, isentoIR: false };
+    if (tipo === 'poupanca') return { tipo, taxaMes: num(taxaMes), isentoIR: true };
+    if (tipo === 'cdi') return { tipo, taxaAno: num(taxaAno), pct: num(pct) ?? 100, isentoIR: isento };
+    return { tipo, taxaAno: num(taxaAno), isentoIR: isento };
+  }
   return (
     <Sheet
       title="Editar desafio"
       onClose={onClose}
       footer={
-        <button type="button" className="btn primary block" onClick={() => { update((x) => trocarValor(d.id, sug > 0 ? sug / 100 : null)(renomear(d.id, { nome, prazo: prazo || null })(x))); onClose(); }}>
+        <button type="button" className="btn primary block" onClick={() => { update((x) => definirRendimento(d.id, rendimento(), todayISO())(trocarValor(d.id, sug > 0 ? sug / 100 : null)(renomear(d.id, { nome, prazo: prazo || null })(x)))); onClose(); }}>
           Salvar
         </button>
       }
@@ -439,6 +551,32 @@ function EditarSheet({ d, onClose }: { d: Desafio; onClose: () => void }) {
       <Field label="Valor sugerido (opcional)" hint="Vazio: o app calcula sozinho.">
         <MoneyInput cents={sug} onChange={setSug} label="Valor sugerido" />
       </Field>
+      <div className="field">
+        <span className="field-label">Rendimento</span>
+        <Chips wrap label="Como a caixinha rende" value={tipo} onChange={setTipo} options={RENDE} />
+      </div>
+      {tipo === 'cdi' && (
+        <div className="form-row">
+          <Field label="% do CDI">
+            <input className="input" inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} placeholder="100" aria-label="Porcentagem do CDI" />
+          </Field>
+          <Field label="CDI ao ano (%)">
+            <input className="input" inputMode="decimal" value={taxaAno} onChange={(e) => setTaxaAno(e.target.value)} placeholder="Ex.: 14,9" aria-label="CDI ao ano" />
+          </Field>
+        </div>
+      )}
+      {tipo === 'fixa' && (
+        <Field label="Taxa ao ano (%)">
+          <input className="input" inputMode="decimal" value={taxaAno} onChange={(e) => setTaxaAno(e.target.value)} placeholder="Ex.: 12" aria-label="Taxa ao ano" />
+        </Field>
+      )}
+      {tipo === 'poupanca' && (
+        <Field label="Taxa ao mês (%)" hint="Poupança não paga IR.">
+          <input className="input" inputMode="decimal" value={taxaMes} onChange={(e) => setTaxaMes(e.target.value)} placeholder="Ex.: 0,6" aria-label="Taxa da poupança ao mês" />
+        </Field>
+      )}
+      {(tipo === 'cdi' || tipo === 'fixa') && <Toggle checked={isento} onChange={setIsento} label="Isento de IR (LCI, LCA)" />}
+      {tipo !== 'nenhum' && <p className="muted small">Veja a taxa no app do banco. O app não busca na internet: a simulação usa o que você informar, com a data de hoje.</p>}
     </Sheet>
   );
 }

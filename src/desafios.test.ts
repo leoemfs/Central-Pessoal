@@ -5,8 +5,9 @@ import { balance, newBox, savedInMonth } from './boxes.ts';
 import { accountBalance } from './accounts.ts';
 import {
   apagarMovimento, atualizarSaldo, credito, diferencaSaldo, tiposDiferenca, escada, escolher, gerarValores, guardado, guardarNoDesafio, marcado, mudarSituacao, novoDesafio,
-  periodos, retirarDoDesafio, sortearDeNovo, viavel, desafioDaCaixinha,
+  periodos, retirarDoDesafio, sortearDeNovo, viavel, desafioDaCaixinha, aliquotaIR, fator, estimar, lotes, previsao, definirRendimento,
 } from './desafios.ts';
+import { addDays } from './utils.ts';
 import type { AppData, Desafio } from './types.ts';
 
 /** Sorteio previsível para os testes. */
@@ -308,4 +309,58 @@ test('normalize: movimento de rendimento, ajuste negativo e dinheiro de fora vol
   const n = normalize({ ...data, boxes: [box] } as never).boxes[0];
   assert.deepEqual(n.moves, box.moves);
   assert.equal(balance(n), 12);
+});
+
+test('simulação: juros compostos por depósito e IR regressivo pelo tempo de cada um; poupança e isento sem IR', () => {
+  const base = montar(10000).d;
+  const cdi = { ...base, rendimento: { tipo: 'cdi' as const, taxaAno: 10, pct: 100, isentoIR: false } };
+  assert.equal(aliquotaIR(180), 0.225);
+  assert.equal(aliquotaIR(181), 0.2);
+  assert.equal(aliquotaIR(720), 0.175);
+  assert.equal(aliquotaIR(721), 0.15);
+  assert.ok(Math.abs(fator(cdi, 365) - 1.1) < 1e-9);
+  assert.ok(Math.abs(fator({ rendimento: { tipo: 'cdi', taxaAno: 10, pct: 110, isentoIR: false } }, 365) - 1.11) < 1e-9);
+  assert.ok(Math.abs(fator({ rendimento: { tipo: 'poupanca', taxaMes: 0.5, isentoIR: false } }, 365) - Math.pow(1.005, 12)) < 1e-9);
+  assert.equal(fator({ rendimento: { tipo: 'nenhum', isentoIR: false } }, 365), 1);
+  // Dois depósitos de 1000: um com 365 dias (IR 17,5%) e um com 100 dias (IR 22,5%).
+  const ls = [{ data: '2026-01-01', valor: 1000 }, { data: '2026-09-23', valor: 1000 }];
+  const r = estimar(cdi, ls, '2027-01-01');
+  const r2 = 1000 * (Math.pow(1.1, 100 / 365) - 1);
+  assert.equal(r.bruto, Math.round((100 + r2) * 100) / 100);
+  assert.equal(r.liquido, Math.round((100 * 0.825 + r2 * 0.775) * 100) / 100);
+  const isento = estimar({ ...cdi, rendimento: { ...cdi.rendimento, isentoIR: true } }, ls, '2027-01-01');
+  assert.equal(isento.liquido, isento.bruto);
+});
+
+test('simulação: a retirada sai dos depósitos mais antigos; rendimento real não vira depósito', () => {
+  let { data, d } = montar(1000);
+  data = guardarNoDesafio(d.id, 100, '2026-01-01')(data);
+  data = guardarNoDesafio(d.id, 200, '2026-02-01')(data);
+  data = retirarDoDesafio(d.id, 150, '2026-03-01', null)(data);
+  data = atualizarSaldo(d.id, 160, 'rendimento', '2026-03-02')(data);
+  assert.deepEqual(lotes(desafio(data), caixinha(data)), [{ data: '2026-02-01', valor: 150 }]);
+});
+
+test('previsão de conclusão: um depósito do ritmo por período, com e sem taxa', () => {
+  let { data, d } = montar(1000, { inicio: '2026-01-05' } as never);
+  d = { ...desafio(data), inicio: '2026-01-05', valorSugerido: 100 };
+  data = { ...data, desafios: [d] };
+  // Sem história: usa o valor sugerido (100 por semana); 10 semanas, começando hoje.
+  const p = previsao(desafio(data), caixinha(data), '2026-01-05');
+  assert.deepEqual(p.ritmo, { valor: 100, real: false });
+  assert.equal(p.data, addDays('2026-01-05', 63));
+  assert.equal(p.naMeta, null);
+  // Já guardou nesta semana: a próxima vez é na semana que vem.
+  data = guardarNoDesafio(d.id, 100, '2026-01-05')(data);
+  assert.equal(previsao(desafio(data), caixinha(data), '2026-01-06').data, addDays('2026-01-12', 56));
+  // Com taxa, chega antes ou no mesmo dia, e mostra a estimativa.
+  data = definirRendimento(d.id, { tipo: 'fixa', taxaAno: 50, isentoIR: false }, '2026-01-06')(data);
+  assert.equal(desafio(data).rendimento.taxaInformadaEm, '2026-01-06');
+  const pt = previsao(desafio(data), caixinha(data), '2026-01-06');
+  assert.ok(pt.data! <= addDays('2026-01-12', 56));
+  assert.ok(pt.naMeta!.bruto > 0 && pt.naMeta!.liquido < pt.naMeta!.bruto);
+  assert.ok(pt.ateHoje!.bruto > 0);
+  // Meta batida: a previsão é hoje.
+  data = guardarNoDesafio(d.id, 900, '2026-01-07')(data);
+  assert.equal(previsao(desafio(data), caixinha(data), '2026-01-07').data, '2026-01-07');
 });
