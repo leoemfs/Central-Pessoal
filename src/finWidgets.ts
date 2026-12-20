@@ -3,7 +3,8 @@
  * Parte 2: Confirmações, Orçamento, Vale e Guardar hoje.
  * Os botões chamam as mesmas regras do módulo e do sino: pagar no widget paga no módulo e o aviso some sozinho.
  */
-import type { AppData, Expense, SavingsBox } from './types.ts';
+import type { AppData, Desafio, Expense, SavingsBox } from './types.ts';
+import { guardado, guardarNoDesafio, guardouNoPeriodo, lembrete, periodoDe, valorSugerido } from './desafios.ts';
 import { addExpense, openBills, payExpense, payInvoice, unpayExpense, unpayInvoice, type Bill } from './finance.ts';
 import { addIncome, monthBalance, receiveIncome } from './incomes.ts';
 import { budgetRows } from './budget.ts';
@@ -175,22 +176,43 @@ export function vouchersInfo(d: AppData, today: string, n = 3) {
   return { rows, recent };
 }
 
-/** Guardar hoje: caixinhas com plano (fora as realizadas), as pendentes primeiro; cada uma com o valor do plano e a próxima vez. */
+/** Guardar hoje: caixinhas com plano e desafios em andamento (N19B), os pendentes primeiro; cada um com o valor e a próxima vez. */
 export function savePlans(d: AppData, today: string) {
-  return d.boxes
+  const plans = d.boxes
     .map((b) => ({ b, st: planStatus(b, today) }))
     .filter((x): x is { b: SavingsBox; st: NonNullable<ReturnType<typeof planStatus>> } => x.st !== null)
-    .map(({ b, st }) => ({ id: b.id, name: b.name, color: b.color, amount: st.amount, pending: st.pending, next: st.next, balance: boxBalance(b), target: b.target ?? null }))
-    .sort((a, b) => Number(b.pending) - Number(a.pending) || a.next.localeCompare(b.next));
+    .map(({ b, st }) => ({ id: b.id, name: b.name, color: b.color, amount: st.amount, pending: st.pending, next: st.next, balance: boxBalance(b), target: b.target ?? null }));
+  const desafios = (d.desafios ?? []).flatMap((x) => {
+    const b = d.boxes.find((y) => y.id === x.boxId);
+    if (x.situacao !== 'ativo' || !b || b.realizedAt) return [];
+    const valor = valorSugerido(x, b, today);
+    if (valor === null) return [];
+    const l = lembrete(x, b, today);
+    const per = periodoDe(x, today);
+    // Próxima vez: hoje (pendente); o dia do adiar; ou o começo do próximo período (já guardou ou pulou).
+    const feito = per && (x.pulados.includes(per.key) || guardouNoPeriodo(x, b, per));
+    const next = l || !per ? (per?.start ?? x.inicio) : feito ? addDays(per.end, 1) : (x.adiadoAte ?? today);
+    return [{ id: `dz:${x.id}`, name: x.nome, color: b.color, amount: valor, pending: !!l, next, balance: guardado(x, b), target: x.meta }];
+  });
+  return [...plans, ...desafios].sort((a, b) => Number(b.pending) - Number(a.pending) || a.next.localeCompare(b.next));
 }
 
-/** "Guardei": guarda hoje o valor do plano, contando como o plano (a mesma regra do "Guardar" da caixinha). */
+/** "Guardei": guarda hoje o valor do plano, contando como o plano (a mesma regra do "Guardar" da caixinha). No desafio, o valor sugerido. */
 export function saveNow(d: AppData, id: string, today: string): AppData {
+  if (id.startsWith('dz:')) {
+    const x = d.desafios.find((y) => y.id === id.slice(3));
+    const valor = x ? valorSugerido(x, d.boxes.find((b) => b.id === x.boxId), today) : null;
+    return x && valor ? guardarNoDesafio(x.id, valor, today)(d) : d;
+  }
   const b = d.boxes.find((x) => x.id === id);
   return b?.plan ? deposit(id, b.plan.amount, today, true)(d) : d;
 }
 
-/** Desfazer do "Guardei": a caixinha volta como estava. */
-export function undoSave(before: SavingsBox) {
-  return (d: AppData): AppData => ({ ...d, boxes: d.boxes.map((b) => (b.id === before.id ? before : b)) });
+/** Desfazer do "Guardei": a caixinha (e o desafio, se houver) volta como estava. */
+export function undoSave(before: SavingsBox, desafio?: Desafio) {
+  return (d: AppData): AppData => ({
+    ...d,
+    boxes: d.boxes.map((b) => (b.id === before.id ? before : b)),
+    desafios: desafio ? d.desafios.map((x) => (x.id === desafio.id ? desafio : x)) : d.desafios,
+  });
 }

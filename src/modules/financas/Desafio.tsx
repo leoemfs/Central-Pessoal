@@ -8,9 +8,10 @@ import { balance, BOX_COLORS, newBox } from '../../boxes';
 import {
   abertos, apagarMovimento, credito, desafioDaCaixinha, guardado, guardarNoDesafio, MAX_QUADRADOS, movimentos, mudarSituacao,
   novoDesafio, periodos, progresso, proporMarcacao, renomear, sortear, viavel,
+  adiar, guardouNoPeriodo, lembrete, periodoDe, periodosRestantes, pular, trocarValor, valorSugerido,
 } from '../../desafios';
 import type { Desafio, SavingsBox } from '../../types';
-import { formatDMY, formatMoney, todayISO } from '../../utils';
+import { addDays, formatDMY, formatMoney, todayISO } from '../../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { AccountPicker, useBalanceHint } from './shared';
 import { MoveSheet } from './Caixinhas';
@@ -170,6 +171,7 @@ export function DesafioTela({ id }: { id: string }) {
   const box = d ? data.boxes.find((b) => b.id === d.boxId) : undefined;
   usePageTitle(d?.nome ?? 'Desafio');
   const [sheet, setSheet] = useState<'guardar' | 'tirar' | 'editar' | 'historico' | null>(null);
+  const [valorGuardar, setValorGuardar] = useState<number | null>(null);
   const ativo = d && (d.situacao === 'ativo' || d.situacao === 'pausado');
   const livre = d && box && !desafioDaCaixinha(data, box.id);
   usePageMenu(
@@ -224,6 +226,8 @@ export function DesafioTela({ id }: { id: string }) {
         </section>
       )}
 
+      {box && <ProximoCard d={d} box={box} onGuardar={(v) => { setValorGuardar(v); setSheet('guardar'); }} />}
+
       <section className="card" aria-label="Grade do desafio">
         <div className="card-head">
           <h2>Quadradinhos</h2>
@@ -234,7 +238,7 @@ export function DesafioTela({ id }: { id: string }) {
         <Grade d={d} cred={cred} />
         {cred > 0 && <p className="muted small" style={{ marginTop: 10 }}>Crédito de {formatMoney(cred)}: entra no próximo quadradinho que você guardar.</p>}
         {ativo && box && (
-          <button type="button" className="btn primary block" style={{ marginTop: 14 }} onClick={() => setSheet('guardar')}>
+          <button type="button" className="btn primary block" style={{ marginTop: 14 }} onClick={() => { setValorGuardar(null); setSheet('guardar'); }}>
             <Icon name="plus" size={18} /> Guardar
           </button>
         )}
@@ -263,7 +267,7 @@ export function DesafioTela({ id }: { id: string }) {
         </dl>
       </section>
 
-      {sheet === 'guardar' && box && <GuardarSheet d={d} box={box} onClose={() => setSheet(null)} />}
+      {sheet === 'guardar' && box && <GuardarSheet d={d} box={box} valor={valorGuardar} onClose={() => setSheet(null)} />}
       {sheet === 'tirar' && box && <MoveSheet id={box.id} kind="tirar" onClose={() => setSheet(null)} />}
       {sheet === 'editar' && <EditarSheet d={d} onClose={() => setSheet(null)} />}
       {sheet === 'historico' && box && <HistoricoSheet d={d} box={box} onClose={() => setSheet(null)} />}
@@ -271,13 +275,77 @@ export function DesafioTela({ id }: { id: string }) {
   );
 }
 
+const QUANDO: Record<Desafio['frequencia'], string> = { dia: 'hoje', semana: 'esta semana', mes: 'este mês' };
+
+/**
+ * N19B: o lembrete na tela do desafio. No período sem depósito: "Dia de guardar" com Guardei · Outro valor · Adiar · Pular.
+ * Já guardou (ou pulou): a próxima vez e o valor sugerido. Sem dívida: o que não foi guardado não acumula.
+ */
+function ProximoCard({ d, box, onGuardar }: { d: Desafio; box: SavingsBox; onGuardar: (v: number | null) => void }) {
+  const { update } = useStore();
+  const today = todayISO();
+  const valor = valorSugerido(d, box, today);
+  const per = periodoDe(d, today);
+  if (valor === null || !per || (d.situacao !== 'ativo' && d.situacao !== 'pausado')) return null;
+  const l = lembrete(d, box, today);
+  const n = periodosRestantes(d, today);
+  const como = d.valorSugerido ? 'valor escolhido por você' : n === null ? 'um quadradinho médio, sem cobrança' : `o que falta ÷ ${n} ${n === 1 ? 'vez' : 'vezes'} até o prazo`;
+  function guardei() {
+    if (valor === null) return;
+    const antes = guardado(d, box);
+    update(guardarNoDesafio(d.id, valor, today));
+    notify(antes < d.meta && antes + valor >= d.meta ? 'Meta alcançada! 🎉' : 'Guardado', `${formatMoney(valor)} em ${d.nome}.`);
+  }
+  if (d.situacao === 'pausado') {
+    return (
+      <section className="card" aria-label="Próximo depósito">
+        <p className="muted small">Pausado: sem lembretes até você retomar (no ⋮).</p>
+      </section>
+    );
+  }
+  if (!l) {
+    const feito = d.pulados.includes(per.key) || guardouNoPeriodo(d, box, per);
+    const quando = feito ? addDays(per.end, 1) : (d.adiadoAte ?? today);
+    return (
+      <section className="card" aria-label="Próximo depósito">
+        <div className="box-head">
+          <span className="muted small">Próximo depósito</span>
+          <span style={{ flex: 1 }} />
+          {feito && <Pill tone="green">{d.pulados.includes(per.key) ? 'Pulado' : `Em dia ${QUANDO[d.frequencia]}`}</Pill>}
+        </div>
+        <strong className="box-big" style={{ display: 'block' }}>{formatMoney(valor)}</strong>
+        <span className="muted small">{quando <= today ? 'hoje' : formatDMY(quando).slice(0, 5)} · {como}</span>
+      </section>
+    );
+  }
+  return (
+    <section className="card" aria-label="Dia de guardar">
+      <div className="box-head">
+        <span className="muted small">Dia de guardar</span>
+        <span style={{ flex: 1 }} />
+        <Pill tone="green">{d.frequencia === 'dia' ? 'hoje' : `até ${formatDMY(per.end).slice(0, 5)}`}</Pill>
+      </div>
+      <strong className="box-big green" style={{ display: 'block' }}>{formatMoney(valor)}</strong>
+      <span className="muted small">{como}</span>
+      <button type="button" className="btn primary block" style={{ marginTop: 12 }} onClick={guardei}>
+        <Icon name="check" size={18} /> Guardei
+      </button>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 8 }}>
+        <button type="button" className="btn soft" onClick={() => onGuardar(valor)}>Outro valor</button>
+        <button type="button" className="btn soft" onClick={() => { update(adiar(d.id, addDays(today, 1))); notify('Adiado', 'Lembro de novo amanhã.'); }}>Adiar</button>
+        <button type="button" className="btn soft" onClick={() => { update(pular(d.id, per.key)); notify('Pulado', 'Sem dívida: não acumula para a próxima.'); }}>Pular</button>
+      </div>
+    </section>
+  );
+}
+
 /** Guardar: o app propõe os quadradinhos que o valor fecha; tocar troca. A sobra vira crédito. */
-function GuardarSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onClose: () => void }) {
+function GuardarSheet({ d, box, valor, onClose }: { d: Desafio; box: SavingsBox; valor?: number | null; onClose: () => void }) {
   const { update } = useStore();
   const today = todayISO();
   const cred = credito(d, box);
   const menor = Math.min(...abertos(d).map((q) => q.valor));
-  const [cents, setCents] = useState(Math.round(Math.max(0, (Number.isFinite(menor) ? menor : 0) - cred) * 100));
+  const [cents, setCents] = useState(Math.round((valor ?? Math.max(0, (Number.isFinite(menor) ? menor : 0) - cred)) * 100));
   const [date, setDate] = useState(today);
   const [manual, setManual] = useState<string[] | null>(null);
   const balanceHint = useBalanceHint();
@@ -336,12 +404,13 @@ function EditarSheet({ d, onClose }: { d: Desafio; onClose: () => void }) {
   const { update } = useStore();
   const [nome, setNome] = useState(d.nome);
   const [prazo, setPrazo] = useState(d.prazo ?? '');
+  const [sug, setSug] = useState(Math.round((d.valorSugerido ?? 0) * 100));
   return (
     <Sheet
       title="Editar desafio"
       onClose={onClose}
       footer={
-        <button type="button" className="btn primary block" onClick={() => { update(renomear(d.id, { nome, prazo: prazo || null })); onClose(); }}>
+        <button type="button" className="btn primary block" onClick={() => { update((x) => trocarValor(d.id, sug > 0 ? sug / 100 : null)(renomear(d.id, { nome, prazo: prazo || null })(x))); onClose(); }}>
           Salvar
         </button>
       }
@@ -349,8 +418,16 @@ function EditarSheet({ d, onClose }: { d: Desafio; onClose: () => void }) {
       <Field label="Nome">
         <input className="input" value={nome} onChange={(e) => setNome(e.target.value)} />
       </Field>
-      <Field label="Prazo (opcional)" hint="Apague a data para ficar sem prazo.">
-        <input type="date" className="input" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+      <Field label="Prazo (opcional)" hint={prazo ? 'Com prazo, o valor sugerido é o que falta ÷ as vezes até lá.' : 'Sem prazo, o valor sugerido é um quadradinho médio, sem cobrança.'}>
+        <input type="date" className="input" value={prazo} min={todayISO()} onChange={(e) => setPrazo(e.target.value)} />
+      </Field>
+      {prazo && (
+        <button type="button" className="btn soft block" onClick={() => setPrazo('')}>
+          Tirar o prazo
+        </button>
+      )}
+      <Field label="Valor sugerido (opcional)" hint="Vazio: o app calcula sozinho.">
+        <MoneyInput cents={sug} onChange={setSug} label="Valor sugerido" />
       </Field>
     </Sheet>
   );

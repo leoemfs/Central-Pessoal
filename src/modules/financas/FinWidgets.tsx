@@ -488,18 +488,19 @@ export function SaveWidget({ size }: { size: Z }) {
   const plans = useMemo(() => savePlans(data, today), [data, today]);
   const pending = plans.filter((p) => p.pending);
   const save = (id: string) => {
-    const before = data.boxes.find((b) => b.id === id);
+    const dz = id.startsWith('dz:') ? data.desafios.find((x) => x.id === id.slice(3)) : undefined;
+    const before = data.boxes.find((b) => b.id === (dz ? dz.boxId : id));
     const p = plans.find((x) => x.id === id);
     if (!before || !p) return;
     update((d) => saveNow(d, id, today));
-    notify('Guardado', `${formatMoney(p.amount)} em ${p.name}`, { action: { label: 'Desfazer', fn: () => update(undoSave(before)) } });
+    notify('Guardado', `${formatMoney(p.amount)} em ${p.name}`, { action: { label: 'Desfazer', fn: () => update(undoSave(before, dz)) } });
   };
   const progress = (p: (typeof plans)[number]) => (p.target ? `${big(p.balance)} de ${big(p.target)}` : p.balance > 0 ? `${big(p.balance)} guardados` : 'nada guardado ainda');
   if (!plans.length) {
     return (
       <W to="financas/caixinhas" label="Guardar hoje" size={size}>
         <WHead>GUARDAR HOJE</WHead>
-        <WMeta>Crie uma caixinha com plano (quanto guardar por semana ou por mês) para lembrar aqui.</WMeta>
+        <WMeta>Crie uma caixinha com plano ou um desafio de economia para lembrar aqui.</WMeta>
       </W>
     );
   }

@@ -70,6 +70,14 @@ interface Desafio {
 | D | Simulação bruta e líquida, previsão de conclusão | M |
 | E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
 
+## Como ficou a Parte B (v0.271.0)
+- Regras em `src/desafios.ts`: `periodoDe` (dia; semana contada do início; mês do calendário), `valorSugerido`, `lembrete`/`lembretes`, `adiar`, `pular`, `trocarValor`, `vezesGuardadas`.
+- Lembrete só com o desafio **ativo** (pausado não lembra), período sem depósito, sem pular e sem adiar. Adiar = amanhã (`adiadoAte`); Pular = o período (`pulados`, guarda os 60 últimos).
+- Sino: aviso `desafio` ("Dia de guardar R$ X em Nome"), Guardei guarda o sugerido; dispensar ou adiar usam o próprio sino.
+- Guardar hoje: desafios entram com id `dz:<id>`; Guardei com Desfazer (volta caixinha e desafio).
+- Jornada: missão do dia (leva à tela do desafio) e cada período com depósito soma na recompensa "caixinha".
+- Tela: cartão "Dia de guardar" (Guardei · Outro valor · Adiar · Pular) ou "Próximo depósito". Editar: Tirar o prazo e Valor sugerido (vazio = automático).
+
 ## Como ficou a Parte A (v0.270.0)
 - Regras em `src/desafios.ts` (testes em `src/desafios.test.ts`); tela em `src/modules/financas/Desafio.tsx` (rota `#/financas/desafio/<id>`, `#/financas/novo-desafio` abre o formulário).
 - Campo extra além do modelo: **`saldoInicial`** (quanto a caixinha tinha ao virar desafio; conta só com `contarSaldoInicial`). O saldo inicial marca quadradinhos com `moveId: 'inicial'`.

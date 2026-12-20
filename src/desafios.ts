@@ -7,7 +7,7 @@
 import type { AppData, Desafio, DesafioQuadrado, SavingsBox } from './types.ts';
 import { deposit, removeMove, withdraw } from './boxes.ts';
 import { diffDays } from './habits.ts';
-import { sum, todayISO, uid } from './utils.ts';
+import { addDays, sum, todayISO, uid } from './utils.ts';
 
 type Rec = Record<string, unknown>;
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -323,3 +323,93 @@ export function apagarMovimento(boxId: string, moveId: string) {
 export const mudarSituacao = (id: string, situacao: Desafio['situacao']) => patchDesafio(id, (d) => ({ ...d, situacao }));
 export const sortear = (id: string, rnd: () => number = Math.random) => patchDesafio(id, (d) => sortearDeNovo(d, rnd));
 export const renomear = (id: string, p: { nome: string; prazo: string | null }) => patchDesafio(id, (d) => ({ ...d, nome: p.nome.trim() || d.nome, prazo: p.prazo }));
+
+// ---------- Lembretes (Parte B) ----------
+// Sem dívida: período sem depósito não acumula. O lembrete aparece ao abrir o app (sino, Guardar hoje, Jornada).
+
+/** O período (dia, semana contada do início, ou mês do calendário) que contém `day`; antes do início, nenhum. */
+export function periodoDe(d: Pick<Desafio, 'inicio' | 'frequencia'>, day: string): { key: string; start: string; end: string } | null {
+  if (day < d.inicio) return null;
+  if (d.frequencia === 'dia') return { key: day, start: day, end: day };
+  if (d.frequencia === 'semana') {
+    const start = addDays(d.inicio, Math.floor(diffDays(d.inicio, day) / 7) * 7);
+    return { key: start, start, end: addDays(start, 6) };
+  }
+  const [y, m] = day.split('-').map(Number);
+  const fim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const ym = day.slice(0, 7);
+  return { key: ym, start: `${ym}-01`, end: `${ym}-${String(fim).padStart(2, '0')}` };
+}
+
+/** Já guardou no período? (Qualquer depósito no desafio dentro dele.) */
+export const guardouNoPeriodo = (d: Desafio, b: SavingsBox | undefined, per: { start: string; end: string }) =>
+  !!b && movimentos(d, b).some((m) => m.kind !== 'retirada' && m.date >= per.start && m.date <= per.end);
+
+/** Quantas vezes ainda cabem até o prazo, contando a de agora (null = sem prazo). */
+export function periodosRestantes(d: Desafio, day: string): number | null {
+  if (!d.prazo) return null;
+  const per = periodoDe(d, day);
+  return Math.max(1, periodos(per?.start ?? d.inicio, d.prazo, d.frequencia));
+}
+
+/**
+ * Valor sugerido para guardar agora: o que a pessoa escolheu (`valorSugerido`) ou
+ * com prazo: o que falta ÷ vezes restantes, no quadradinho aberto mais perto;
+ * sem prazo: um quadradinho aberto médio. Sem quadradinho aberto ou com a meta batida: null.
+ */
+export function valorSugerido(d: Desafio, b: SavingsBox | undefined, day: string): number | null {
+  const falta = sum([d.meta, -guardado(d, b)]);
+  const vals = abertos(d).map((q) => q.valor).sort((x, y) => x - y);
+  if (falta <= 0 || !vals.length) return null;
+  if (d.valorSugerido && d.valorSugerido > 0) return d.valorSugerido;
+  const n = periodosRestantes(d, day);
+  if (n === null) return vals[Math.floor((vals.length - 1) / 2)];
+  const alvo = falta / n;
+  return vals.reduce((best, v) => (Math.abs(v - alvo) < Math.abs(best - alvo) || (Math.abs(v - alvo) === Math.abs(best - alvo) && v > best) ? v : best), vals[0]);
+}
+
+export interface Lembrete {
+  desafioId: string;
+  nome: string;
+  valor: number;
+  /** Chave do período (para o sino e o Pular). */
+  periodo: string;
+  ate: string;
+}
+
+/** "Dia de guardar": só desafio em andamento (não pausado), com o período sem depósito, sem pular e sem adiar. */
+export function lembrete(d: Desafio, b: SavingsBox | undefined, day: string): Lembrete | null {
+  if (d.situacao !== 'ativo' || !b || b.realizedAt) return null;
+  const per = periodoDe(d, day);
+  if (!per || d.pulados.includes(per.key) || (d.adiadoAte && d.adiadoAte > day)) return null;
+  if (guardouNoPeriodo(d, b, per)) return null;
+  const valor = valorSugerido(d, b, day);
+  return valor === null ? null : { desafioId: d.id, nome: d.nome, valor, periodo: per.key, ate: per.end };
+}
+
+/** Todos os lembretes de hoje. */
+export const lembretes = (data: Pick<AppData, 'desafios' | 'boxes'>, day: string): Lembrete[] =>
+  (data.desafios ?? []).flatMap((d) => {
+    const l = lembrete(d, data.boxes.find((b) => b.id === d.boxId), day);
+    return l ? [l] : [];
+  });
+
+/** Adiar: o lembrete volta no dia `ate` (padrão: amanhã). */
+export const adiar = (id: string, ate: string) => patchDesafio(id, (d) => ({ ...d, adiadoAte: ate }));
+
+/** Pular este período (sem dívida: nada se acumula). Guarda só os 60 últimos. */
+export const pular = (id: string, periodo: string) =>
+  patchDesafio(id, (d) => ({ ...d, pulados: d.pulados.includes(periodo) ? d.pulados : [...d.pulados, periodo].slice(-60) }));
+
+/** Trocar o valor sugerido (null = volta para o automático). */
+export const trocarValor = (id: string, valor: number | null) => patchDesafio(id, (d) => ({ ...d, valorSugerido: valor && valor > 0 ? valor : null }));
+
+/** Jornada: vezes (períodos) em que guardou em cada desafio, até hoje. Dá a mesma recompensa do plano da caixinha. */
+export function vezesGuardadas(data: Pick<AppData, 'desafios' | 'boxes'>, today: string): number {
+  return sum((data.desafios ?? []).map((d) => {
+    const b = data.boxes.find((x) => x.id === d.boxId);
+    if (!b) return 0;
+    const keys = new Set(movimentos(d, b).filter((m) => m.kind !== 'retirada' && m.date <= today).map((m) => periodoDe(d, m.date)?.key).filter(Boolean));
+    return keys.size;
+  }));
+}
