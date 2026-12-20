@@ -9,6 +9,7 @@ import { weekPractice } from './practices.ts';
 import { voucherBalance } from './vouchers.ts';
 import { routineTips, routineWeek, type RoutineTip, type RoutineWeek } from './rotinas.ts';
 import { isSaving, signedMove } from './boxes.ts';
+import { semanaDesafios } from './desafios.ts';
 
 /** Segunda-feira da semana de `day`. */
 export function weekStart(day: string): string {
@@ -52,6 +53,8 @@ export interface WeekReview {
   /** M7: autocuidado (práticas do Núcleo), caixinhas e vales da semana. */
   care: { mindMinutes: number; workouts: number; moves: number; total: number };
   saved: { deposited: number; withdrawn: number; boxes: { name: string; amount: number }[] };
+  /** N19E: desafios de economia que mexeram na semana (guardado e rendimento). */
+  desafios: { nome: string; guardado: number; rendimento: number }[];
   vouchers: { name: string; spent: number; balance: number }[];
   /** M54.3: blocos da rotina na semana (feitos, o que nunca pula e o mais pulado). */
   routines: RoutineWeek;
@@ -114,6 +117,7 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
     nextEvents: d.events.filter((e) => e.date > end && e.date <= addDays(end, 7)).length,
     care: weekPractice(d.sessions, last, start),
     saved: savedWeek(d, start, end),
+    desafios: semanaDesafios(d, start, end),
     vouchers: d.vouchers
       .map((v) => ({ name: v.name, spent: sum(d.expenses.filter((e) => e.voucherId === v.id && inRange(e.paidAt ?? e.dueDate, start, end)).map((e) => e.amount)), balance: voucherBalance(d, v, last) }))
       .filter((v) => v.spent > 0),

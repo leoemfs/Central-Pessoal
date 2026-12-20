@@ -10,7 +10,7 @@ import { diffDays } from './habits.ts';
 import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { REVIEW_WEEK_BONUS, studyWeekBonus, TOPICS_WEEK_BONUS } from './estudosJornada.ts';
 import { doneBlocksForXp } from './rotinas.ts';
-import { vezesGuardadas } from './desafios.ts';
+import { marcosDesafios, vezesGuardadas } from './desafios.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
 import { metaBossXp } from './metaChefe.ts';
 
@@ -78,6 +78,7 @@ export const REWARDS = {
   caixinha: { xp: 20, gold: 10, label: 'Guardar na caixinha no dia do plano', rule: '20 XP · 10 ouro por vez do plano, seja qual for o valor' },
   viAlguem: { xp: 15, gold: 8, label: 'Dias em que viu alguém querido', rule: '15 XP · 8 ouro por dia (uma vez por dia, seja quantas pessoas for)' },
   faleiAlguem: { xp: 10, gold: 5, label: 'Dias em que falou com alguém', rule: '10 XP · 5 ouro por dia (uma vez por dia)' },
+  marcoDesafio: { xp: 30, gold: 15, label: 'Marcos dos desafios de economia', rule: '30 XP · 15 ouro por marco (25, 50, 75 e 100% da meta)' },
   realizar: { xp: 0, gold: 200, label: 'Objetivos realizados com a caixinha', rule: '200 ouro por objetivo realizado' },
 } as const;
 
@@ -130,6 +131,7 @@ export function baseStats(d: AppData, today: string = todayISO()) {
     count('rotina', doneBlocksForXp(d.rotinas, today)),
     count('viAlguem', peopleDays(d, 'seen', today).size),
     count('faleiAlguem', peopleDays(d, 'talked', today).size),
+    count('marcoDesafio', marcosDesafios(d, today)),
     count('realizar', realized),
   ];
   // N2.9: semanas com a meta do Diário cumprida (desde o desbloqueio): 10 XP por vez combinada.

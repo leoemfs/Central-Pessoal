@@ -336,7 +336,7 @@ export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
           </section>
         )}
 
-        {(r.care.total > 0 || r.saved.boxes.length > 0 || r.vouchers.length > 0) && (
+        {(r.care.total > 0 || r.saved.boxes.length > 0 || r.desafios.length > 0 || r.vouchers.length > 0) && (
           <section className="card">
             <div className="card-head">
               <h2>Autocuidado e dinheiro guardado</h2>
@@ -364,6 +364,15 @@ export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
                   <dd className="green">{formatMoney(r.saved.deposited)}{r.saved.withdrawn > 0 ? ` (tirou ${formatMoney(r.saved.withdrawn)})` : ''}</dd>
                 </div>
               )}
+              {r.desafios.map((x) => (
+                <div key={`dz-${x.nome}`}>
+                  <dt>Desafio {x.nome}</dt>
+                  <dd className={x.guardado >= 0 ? 'green' : undefined}>
+                    {x.guardado >= 0 ? '+' : '−'}{formatMoney(Math.abs(x.guardado))}
+                    {x.rendimento ? <span className="muted small"> · rendeu {formatMoney(x.rendimento)}</span> : null}
+                  </dd>
+                </div>
+              ))}
               {r.vouchers.map((v) => (
                 <div key={v.name}>
                   <dt>{v.name}: gasto na semana</dt>

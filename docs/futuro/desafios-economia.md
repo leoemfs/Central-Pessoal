@@ -1,6 +1,6 @@
 # N19 Desafios de Economia (Finanças)
 
-> **Status: Partes A a D feitas (v0.270.0 a v0.273.0, 20/12); próxima: Parte E.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
+> **Status: pronto. Partes A a E feitas (v0.270.0 a v0.274.0, 20/12).** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
 > **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
 
 ## A ideia
@@ -68,7 +68,12 @@ interface Desafio {
 | B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M (**feito, v0.271.0**) |
 | C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M (**feito, v0.272.0**) |
 | D | Simulação bruta e líquida, previsão de conclusão | M (**feito, v0.273.0**) |
-| E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
+| E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P (**feito, v0.274.0**) |
+
+## Como ficou a Parte E (v0.274.0)
+- **Objetivos** (`src/objetivos.ts`): tipo de meta `desafio` (ativo, pausado ou concluído; arquivado e cancelado ficam fora): "Finanças › Desafios", `guardado` ÷ meta, prazo do desafio, concluída na meta ou ao Concluir; abre `financas/desafio/<id>`. A caixinha com desafio em andamento sai da lista (uma coisa em um lugar só); a meta do desafio leva `alias` = `caixinha:<id>`, e o objetivo grande que ligava a caixinha segue ligado (`src/grandes.ts`). "Faltam R$ X" no widget de Objetivos. O + de Objetivos ganhou **Desafio de economia**.
+- **Revisão semanal** (`semanaDesafios`, em `src/review.ts` como `desafios`): uma linha por desafio que mexeu na semana, no cartão "Autocuidado e dinheiro guardado": guardado (depósitos − retiradas) e "rendeu R$ X".
+- **Jornada** (`marcosAlcancados`/`marcosDesafios`, recompensa `marcoDesafio` em `src/journey.ts`): marcos de 25, 50, 75 e 100% pelo guardado (depósitos + rendimento) dia a dia; vale o maior já alcançado, então retirada não tira marco. **30 XP · 15 ouro por marco** (aprovado em 20/12). Aparece em "Como ganhar XP e ouro" (Finanças). +1 teste.
 
 ## Como ficou a Parte D (v0.273.0)
 - **Taxa** (`rendimento` do desafio; campo novo `taxaMes` para a poupança, padrão em `normalizeDesafio`): CDI = `taxaAno` (CDI ao ano) × `pct` (% do CDI, padrão 100); fixa = `taxaAno`; poupança = `taxaMes`, sempre sem IR; `isentoIR` para LCI/LCA. `definirRendimento` anota `taxaInformadaEm` quando a taxa muda. O tipo `outro` (sem uso na tela) conta como fixa.

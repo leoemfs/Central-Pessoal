@@ -5,6 +5,7 @@
  */
 import type { AppData, CareerGoal } from './types.ts';
 import { balance } from './boxes.ts';
+import { desafioDaCaixinha, guardado } from './desafios.ts';
 import { budgetRows } from './budget.ts';
 import { atRiskToday, isPaused, progressToRitual } from './habits.ts';
 import { cycleCounts } from './estudos.ts';
@@ -12,7 +13,7 @@ import { formatMoney, monthKey, todayISO, uid } from './utils.ts';
 
 export type GoalArea = 'financas' | 'corpo' | 'estudos' | 'carreira' | 'voce';
 /** 'grande' só aparece em Concluídos (objetivo grande concluído, N10.2). */
-export type GoalKind = 'caixinha' | 'habito' | 'ciclo' | 'orcamento' | 'carreira' | 'voce' | 'grande';
+export type GoalKind = 'caixinha' | 'desafio' | 'habito' | 'ciclo' | 'orcamento' | 'carreira' | 'voce' | 'grande';
 export type GoalStatus = 'andando' | 'atrasada' | 'concluida';
 
 export const AREAS: { id: GoalArea; label: string }[] = [
@@ -43,6 +44,8 @@ export interface GoalView {
   doneAt: string | null;
   /** Endereço para abrir no módulo (sem "#/"). */
   to: string;
+  /** N19E: outro id que também aponta para esta meta (a caixinha que virou desafio, para os objetivos grandes). */
+  alias?: string;
 }
 
 const pct = (a: number, b: number) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
@@ -53,7 +56,8 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
   const out: GoalView[] = [];
 
   for (const b of d.boxes) {
-    if (!b.target) continue;
+    // N19E: caixinha com desafio em andamento aparece como o desafio (abaixo), não duas vezes.
+    if (!b.target || desafioDaCaixinha(d, b.id)) continue;
     const bal = balance(b);
     const reached = bal >= b.target - 0.001;
     const done = b.realizedAt ?? (reached ? b.moves.map((m) => m.date).sort().at(-1) ?? today : null);
@@ -64,6 +68,23 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
       pct: pct(bal, b.target), value: `${brl(bal)} de ${brl(b.target)}`,
       deadline: b.deadline, status: done ? 'concluida' : past ? 'atrasada' : 'andando', late: past ? 'passou do prazo' : '',
       doneAt: done, to: 'financas/caixinhas',
+    });
+  }
+
+  // N19E: desafios de economia (a meta do desafio; guardado com rendimento).
+  for (const z of d.desafios ?? []) {
+    if (z.situacao === 'arquivado' || z.situacao === 'cancelado') continue;
+    const b = d.boxes.find((x) => x.id === z.boxId);
+    const got = guardado(z, b);
+    const reached = z.meta > 0 && got >= z.meta - 0.001;
+    const done = z.situacao === 'concluido' || reached ? (b?.moves.filter((m) => m.desafioId === z.id).map((m) => m.date).sort().at(-1) ?? z.inicio) : null;
+    const past = !done && !!z.prazo && z.prazo < today;
+    out.push({
+      id: `desafio:${z.id}`, kind: 'desafio', refId: z.id, area: 'financas',
+      title: z.nome, where: 'Finanças › Desafios',
+      pct: pct(got, z.meta), value: `${brl(got)} de ${brl(z.meta)}`,
+      deadline: z.prazo, status: done ? 'concluida' : past ? 'atrasada' : 'andando', late: past ? 'passou do prazo' : '',
+      doneAt: done, to: `financas/desafio/${z.id}`, alias: `caixinha:${z.boxId}`,
     });
   }
 
