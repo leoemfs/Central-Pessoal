@@ -41,3 +41,9 @@ test('fixDoc aceita só documento bem formado', () => {
   const ok = { type: 'doc', content: [{ type: 'paragraph' }] };
   assert.equal(fixDoc(ok), ok);
 });
+
+test('M70: card de vídeo guarda o link no texto simples', () => {
+  const doc = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Aula' }] }, { type: 'videoCard', attrs: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: 'PROCV' } }] };
+  assert.equal(docToPlain(doc), 'Aula\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(hasFormat(doc), true);
+});

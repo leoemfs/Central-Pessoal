@@ -4,10 +4,12 @@ import { useStore } from '../../store';
 import { go } from '../../router';
 import type { SourceKind, StudyData, StudyNotebook, StudySource, StudyStatus } from '../../types';
 import { isHidden, library, newMap, newNotebook, SOURCE_KINDS, sourceKind, STATUS_LABEL, touch, trackPath, type Library, type TrackView } from '../../estudos';
-import { Field, Icon, MultiChips, notify, Pill, Sheet, type IconName } from '../../ui';
+import { Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
 import { fromBranches } from '../../mapas';
 import { syncStudyEvents } from '../../cronograma';
-import { uid } from '../../utils';
+import { formatDate, todayISO, uid } from '../../utils';
+import { appName, parseVideoLink } from '../../videoLink';
+import { useVideoTitle, VideoCard } from '../../VideoCard';
 import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
 import { readCourse } from '../../curso';
 import { BookSheet } from './Livros';
@@ -84,8 +86,30 @@ export function DualProgress({ done, doing, total }: { done: number; doing: numb
 export const areaIcon = (icon: string) => icon as IconName;
 
 /** Link externo de uma fonte (ou só o texto, se não tiver endereço). */
-export function SourceCard({ s, onEdit, extra }: { s: { title: string; url: string; kind: SourceKind }; onEdit?: () => void; extra?: ReactNode }) {
+/** M70: "✓ Vista" de um material (vídeo). Marca hoje, ou desmarca. */
+export function useToggleWatched() {
+  const { set } = useStudy();
+  return (id: string) => set((st) => ({ ...st, sources: st.sources.map((x) => (x.id === id ? { ...x, watchedAt: x.watchedAt ? null : todayISO() } : x)) }));
+}
+
+export function SourceCard({ s, onEdit, extra, big }: { s: { id?: string; title: string; url: string; kind: SourceKind; watchedAt?: string | null }; onEdit?: () => void; extra?: ReactNode; big?: boolean }) {
+  const toggle = useToggleWatched();
   const k = sourceKind(s.kind);
+  // M70: link do YouTube ou YT Music vira card com capa.
+  const v = parseVideoLink(s.url);
+  if (v) {
+    const seen = s.watchedAt ? `Vista em ${formatDate(s.watchedAt, { day: '2-digit', month: '2-digit' })}` : s.id ? 'Não vista' : 'Vídeo';
+    const edit = onEdit && (
+      <button type="button" className="icon-btn st-res-edit" onClick={onEdit} aria-label={`Editar ${s.title}`}>
+        <Icon name="edit" size={16} />
+      </button>
+    );
+    return big ? (
+      <VideoCard v={v} title={s.title} size="big" sub={`${appName(v)} · ${seen}`} watchedAt={s.watchedAt} onWatched={s.id ? () => toggle(s.id!) : undefined} extra={<>{extra}{edit}</>} />
+    ) : (
+      <VideoCard v={v} title={s.title} sub={`${appName(v)} · ${seen}`} extra={<>{extra}{edit}</>} />
+    );
+  }
   const inner = (
     <>
       <span className="st-res-icon">
@@ -222,11 +246,20 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
   const [note, setNote] = useState(source?.note ?? '');
   const [nbs, setNbs] = useState<string[]>(source?.notebookIds ?? (notebookId ? [notebookId] : []));
   const [confirm, setConfirm] = useState(false);
+  const [watched, setWatched] = useState<string | null>(source?.watchedAt ?? null);
+  // M70: link do YouTube vira card; o título vem sozinho quando o navegador deixa.
+  const video = parseVideoLink(url);
+  const auto = useVideoTitle(video);
+  useEffect(() => {
+    if (auto && !title.trim()) setTitle(auto);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
   function save() {
     if (!title.trim()) return notify('Dê um título à fonte');
     let link = url.trim();
-    if (link && !/^https?:\/\//i.test(link) && /\.[a-z]{2,}/i.test(link)) link = `https://${link}`;
-    const item: StudySource = { id: source?.id ?? uid(), title: title.trim(), url: link, kind, note: note.trim(), notebookIds: nbs, createdAt: source?.createdAt ?? nowISO() };
+    if (video) link = video.url;
+    else if (link && !/^https?:\/\//i.test(link) && /\.[a-z]{2,}/i.test(link)) link = `https://${link}`;
+    const item: StudySource = { id: source?.id ?? uid(), title: title.trim(), url: link, kind, note: note.trim(), notebookIds: nbs, createdAt: source?.createdAt ?? nowISO(), watchedAt: video ? watched : null };
     set((s) => ({ ...s, sources: source ? s.sources.map((x) => (x.id === item.id ? item : x)) : [item, ...s.sources] }));
     onClose();
     if (!source) notify('Material guardado', nbs.length ? 'Ligado ao notebook.' : 'Está em Biblioteca › Materiais.');
@@ -264,8 +297,26 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
           <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Canal de pronúncia, Livro de SQL…" autoFocus={!source && !preset} />
         </Field>
         <Field label="Endereço (opcional)" hint="Link do site, vídeo ou documento. Livro físico pode ficar sem.">
-          <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" inputMode="url" />
+          <input
+            className="input"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              if (parseVideoLink(e.target.value)) setKind('video');
+            }}
+            placeholder="https://"
+            inputMode="url"
+          />
         </Field>
+        {video && (
+          <>
+            <VideoCard v={video} title={title.trim() || 'Vídeo do YouTube'} />
+            <div className="toggle-row">
+              <span>Já vi este vídeo</span>
+              <Toggle label="Já vi este vídeo" checked={!!watched} onChange={(on) => setWatched(on ? (source?.watchedAt ?? todayISO()) : null)} />
+            </div>
+          </>
+        )}
         <div className="field">
           <span className="field-label">Tipo</span>
           <div className="chips" role="radiogroup" aria-label="Tipo da fonte">
@@ -470,7 +521,9 @@ const CREATE: { id: CreateAction; label: string; hint: string; icon: IconName }[
 ];
 
 /** Menu do + em Estudos. `extra` = ações da tela aberta (ex.: novo assunto no notebook). Por último, separado: áreas e temas. */
-export function CreateMenu({ onClose, onPick, extra }: { onClose: () => void; onPick: (a: CreateAction) => void; extra?: { label: string; hint: string; icon: IconName; run: () => void }[] }) {
+export function CreateMenu({ onClose, onPick, extra }: { onClose: () => void; onPick: (a: CreateAction) => void; extra?: { label: string; hint: string; icon: IconName; run: () => void; cats?: boolean }[] }) {
+  // M70: uma tela pode trocar as categorias do fim (ex.: Músicas de estudo).
+  const cats = extra?.find((e) => e.cats);
   const tile = (key: string, label: string, hint: string, icon: IconName, run: () => void) => (
     <button
       key={key}
@@ -494,10 +547,10 @@ export function CreateMenu({ onClose, onPick, extra }: { onClose: () => void; on
   return (
     <Sheet title="Criar em Estudos" onClose={onClose}>
       <div className="quick-list">
-        {extra?.map((e) => tile(e.label, e.label, e.hint, e.icon, e.run))}
+        {extra?.filter((e) => !e.cats).map((e) => tile(e.label, e.label, e.hint, e.icon, e.run))}
         {CREATE.map((c) => tile(c.id, c.label, c.hint, c.icon, () => onPick(c.id)))}
         <hr className="st-sep" />
-        {tile('areas', 'Áreas e temas', 'As categorias da sua biblioteca', 'tag', () => onPick('areas'))}
+        {cats ? tile('cats', cats.label, cats.hint, cats.icon, cats.run) : tile('areas', 'Áreas e temas', 'As categorias da sua biblioteca', 'tag', () => onPick('areas'))}
         {tile('pacote', 'Importar um curso', 'Uma IA monta o curso; você importa o arquivo', 'download', () => onPick('pacote'))}
       </div>
     </Sheet>

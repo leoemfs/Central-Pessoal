@@ -19647,3 +19647,176 @@ button.dz-q {
 .dz-q.meio {
   border-color: var(--green);
 }
+
+/* M70: cards de vídeo pelo link (YouTube e YT Music) */
+.vc {
+  min-width: 0;
+}
+.vc a {
+  color: inherit;
+  text-decoration: none;
+}
+.vc-thumb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--raised-2);
+  color: var(--muted);
+}
+.vc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.vc-big {
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  overflow: hidden;
+}
+.vc-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+.vc-cover .vc-thumb {
+  position: absolute;
+  inset: 0;
+}
+.vc-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.72);
+  color: var(--red-text);
+}
+.vc-playdot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.vc-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vc-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vc-text b {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.vc-text small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vc-actions .vc-go {
+  flex: 1;
+  justify-content: center;
+}
+.vc-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vc-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.vc-row .vc-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 8px;
+}
+.vc-row .vc-thumb.square {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+}
+.vc-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: var(--on-green);
+}
+/* Card dentro do editor (Notebook, Notas, Diário) */
+.ed-vcard {
+  margin: 8px 0;
+  user-select: none;
+}
+.ed-vcard.ProseMirror-selectednode .vc-row {
+  outline: 2px solid var(--green);
+}
+.mu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mu-label {
+  font-size: 0.75rem;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 6px 0 0;
+}
+.mu-found {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  border: 1px solid rgb(34 197 94 / 0.4);
+}
+.mu-found .vc-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+}
+.mu-found .ok {
+  color: var(--green-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

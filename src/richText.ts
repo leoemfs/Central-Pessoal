@@ -26,6 +26,9 @@ function lines(n: RichNode): string[] {
     case 'horizontalRule':
     case 'image':
       return [];
+    // M70: o card de vídeo guarda o link no texto simples.
+    case 'videoCard':
+      return typeof n.attrs?.url === 'string' ? [n.attrs.url] : [];
     default:
       return (n.content ?? []).flatMap(lines);
   }

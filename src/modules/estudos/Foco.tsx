@@ -20,11 +20,13 @@ import {
   type FocusRun,
 } from '../../foco';
 import { usePageMenu } from '../../PageMenu';
-import { navigate } from '../../router';
+import { go, navigate } from '../../router';
 import type { FocusMode, FocusPrefs, FocusSession, StudyData } from '../../types';
 import { Field, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
 import { todayISO, uid } from '../../utils';
 import { Path, useStudy } from './shared';
+import { parseVideoLink } from '../../videoLink';
+import { VideoCard } from '../../VideoCard';
 import type { Library } from '../../estudos';
 
 // ---------- Sessão em andamento (só neste aparelho) ----------
@@ -246,6 +248,8 @@ export function FocoPage() {
           </button>
         </div>
       </section>
+
+      <PlayCard />
 
       {run && (
         <section className="card">
@@ -559,5 +563,29 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
       <b className="tabular">{v.time}</b>
       <small>{run.running ? (run.mode === 'pomo' ? PHASE_LABEL[v.phase] : 'Cronômetro') : 'pausado'}</small>
     </button>
+  );
+}
+
+/** M70: atalho "Tocar playlist" (Músicas de estudo): a primeira de Foco, senão a primeira guardada. */
+function PlayCard() {
+  const { study } = useStudy();
+  const pickOne = study.music.find((m) => m.cat === 'Foco' && parseVideoLink(m.url)?.kind === 'playlist') ?? study.music.find((m) => m.cat === 'Foco') ?? study.music[0];
+  const v = pickOne ? parseVideoLink(pickOne.url) : null;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Tocar playlist</h2>
+        <button type="button" className="link" onClick={() => go('estudos/musicas')}>
+          {study.music.length ? 'Ver todas' : 'Guardar uma'}
+        </button>
+      </div>
+      {pickOne && v ? (
+        <VideoCard v={v} title={pickOne.title} play />
+      ) : (
+        <p className="muted small" style={{ margin: 0 }}>
+          Guarde suas playlists do YT Music em Músicas de estudo e toque daqui para abrir.
+        </p>
+      )}
+    </section>
   );
 }

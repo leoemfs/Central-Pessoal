@@ -265,7 +265,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           {pageSources.length ? (
             <div className="st-res-list">
               {pageSources.map((x) => (
-                <SourceCard key={x.id} s={x} />
+                <SourceCard key={x.id} s={x} big />
               ))}
             </div>
           ) : (

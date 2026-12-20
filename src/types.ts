@@ -892,6 +892,18 @@ export interface StudySource {
   note: string;
   notebookIds: string[];
   createdAt: string;
+  /** M70: vídeo marcado como visto ("✓ Vista"); null = ainda não. */
+  watchedAt: string | null;
+}
+
+/** M70: música ou playlist de estudo (link do YouTube ou YT Music). */
+export interface StudyMusic {
+  id: string;
+  title: string;
+  url: string;
+  /** Categoria (Foco, Leitura, Aulas…); null = sem categoria. */
+  cat: string | null;
+  createdAt: string;
 }
 
 /** Uma ideia do mapa mental. */
@@ -945,6 +957,10 @@ export interface StudyData {
   cycles: StudyCycle[];
   notebooks: StudyNotebook[];
   sources: StudySource[];
+  /** M70: Músicas de estudo (playlists e músicas soltas). */
+  music: StudyMusic[];
+  /** M70: categorias das músicas (fichas de filtro). */
+  musicCats: string[];
   maps: StudyMap[];
   /** Cursos importados (M36), para o "Gerenciar cursos" da Biblioteca. */
   packs: StudyPackRecord[];

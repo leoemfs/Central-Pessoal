@@ -86,6 +86,16 @@ function node(n: RichNode, key: number, shift: number): ReactNode {
       return <hr key={key} />;
     case 'image':
       return typeof n.attrs?.src === 'string' && /^(data:image\/|https?:)/.test(n.attrs.src) ? <img key={key} src={n.attrs.src} alt={typeof n.attrs?.alt === 'string' ? n.attrs.alt : ''} /> : null;
+    // M70: card de vídeo (no papel, título e link).
+    case 'videoCard':
+      return safeUrl(n.attrs?.url) ? (
+        <p key={key} className="pr-video">
+          ▶ {typeof n.attrs?.title === 'string' && n.attrs.title ? `${n.attrs.title}: ` : ''}
+          <a href={safeUrl(n.attrs?.url)} target="_blank" rel="noopener noreferrer">
+            {safeUrl(n.attrs?.url)}
+          </a>
+        </p>
+      ) : null;
     // Alternante: no papel fica sempre aberto (título em destaque e o conteúdo logo abaixo).
     case 'details':
       return (

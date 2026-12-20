@@ -17,6 +17,7 @@ import { MapaPage, MapasPage } from './Mapas';
 import { CreateMenu, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
 import { ExportPage } from './Exportar';
+import { MusicasPage } from './Musicas';
 import { TutorialCard, TutorialSheet } from './Tutorial';
 import { usePageMenu } from '../../PageMenu';
 import { cleanAddress } from '../../router';
@@ -26,13 +27,13 @@ import { cleanAddress } from '../../router';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16) · /musicas (M70)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
   const [menu, setMenu] = useState(false);
   const create = useCreate();
-  const [extra, setExtra] = useState<{ label: string; hint: string; icon: IconName; run: () => void }[] | undefined>();
+  const [extra, setExtra] = useState<{ label: string; hint: string; icon: IconName; run: () => void; cats?: boolean }[] | undefined>();
   const [kind, a = '', b = ''] = route.sub.split('/');
   const k = route.sub;
   let page;
@@ -66,6 +67,10 @@ export function Estudos({ route }: ViewProps) {
     case 'fontes':
       // M71b: Fontes virou a aba Materiais da Biblioteca; o endereço antigo abre lá.
       page = <BibliotecaPage start="materiais" />;
+      break;
+    case 'musicas':
+      // M70: Músicas de estudo.
+      page = <MusicasPage setExtra={setExtra} />;
       break;
     case 'foco':
       page = <FocoPage />;
@@ -111,7 +116,7 @@ export function Estudos({ route }: ViewProps) {
           <Icon name="plus" size={26} />
         </button>
       )}
-      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' ? extra : undefined} />}
+      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'musicas' ? extra : undefined} />}
       {create.sheet}
     </>
   );
@@ -122,6 +127,7 @@ function Home() {
   const [tutorial, setTutorial] = useState(false);
   // E41: o passo a passo (e trazer o cartão de volta) fica no menu ⋮ da barra de cima.
   usePageMenu([
+    { id: 'musicas', label: 'Músicas de estudo', icon: 'music', run: () => go('estudos/musicas') },
     { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
     study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
   ]);

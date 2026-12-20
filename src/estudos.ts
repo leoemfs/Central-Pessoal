@@ -29,8 +29,11 @@ export const sourceKind = (k: SourceKind) => SOURCE_KINDS.find((x) => x.value ==
 export const STATUS_LABEL: Record<StudyStatus, string> = { afazer: 'A estudar', andando: 'Estudando', feito: 'Concluído' };
 export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'andando' : s === 'andando' ? 'feito' : 'afazer');
 
+/** M70: categorias iniciais de Músicas de estudo. */
+export const MUSIC_CATS = ['Foco', 'Leitura', 'Aulas'];
+
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [] };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -239,7 +242,7 @@ export function docText(n: RichNode | undefined): string {
 /** Vazia = sem texto e sem imagem. */
 export function docIsEmpty(n: RichNode | undefined): boolean {
   if (!n) return true;
-  if (n.type === 'image' || n.type === 'horizontalRule') return false;
+  if (n.type === 'image' || n.type === 'horizontalRule' || n.type === 'videoCard') return false;
   if (typeof n.text === 'string') return !n.text.trim();
   return (n.content ?? []).every(docIsEmpty);
 }
@@ -474,7 +477,10 @@ export function normalizeStudy(raw: unknown): StudyData {
       note: str(s.note),
       notebookIds: strs(s.notebookIds),
       createdAt: str(s.createdAt, now),
+      watchedAt: typeof s.watchedAt === 'string' ? s.watchedAt : null,
     })),
+    music: recs(r.music).map((m) => ({ id: m.id as string, title: str(m.title, 'Música'), url: str(m.url), cat: typeof m.cat === 'string' && m.cat.trim() ? m.cat.trim() : null, createdAt: str(m.createdAt, now) })),
+    musicCats: Array.isArray(r.musicCats) ? [...new Set(strs(r.musicCats).map((c) => c.trim()).filter(Boolean))] : [...MUSIC_CATS],
     maps: recs(r.maps).map((m) => ({
       id: m.id as string,
       name: str(m.name, 'Mapa'),
