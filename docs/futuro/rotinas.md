@@ -176,3 +176,20 @@ Sim, a rotina inclui os hábitos, de dois jeitos:
 - Regra `outsideSoon` em `src/rotinas.ts`: dos blocos de fora (`outsideFor`), só compromissos (remédio não) **acontecendo agora** ou que **começam em menos de 30 min** (`SOON_MIN`).
 - No cartão do Início (`RoutineHomeCard`), eles aparecem logo abaixo do título, com horário, borda tracejada e "de Agenda/Saúde/Carreira"; tocar abre a origem. Dia livre não mostra.
 - Se o compromisso cruza o **bloco atual** ainda não marcado (`conflictsFor`), aparece o mesmo aviso amarelo com **Ajustar** de Rotinas › Hoje (componente `ConflictWarn`, usado nos dois lugares).
+
+## M74: Rotinas preenchem os outros módulos (ideia, 20/12)
+Pedido do Leonardo: "quero que os blocos virem tarefas" e "uma integração maior entre os módulos pra não precisar preencher em um lugar depois no outro, igual o modo Metamorfose que já preenche rotinas". Exemplo dele: programou a **rotina de limpeza aos domingos** e queria que ela marcasse as tarefas.
+
+Hoje (M54.5) a Agenda só **mostra** os blocos na seção Rotina, sem copiar. A ideia é a Rotina **gerar** no dia certo:
+- **tarefas** na Agenda (ex.: limpeza de domingo → "lavar banheiro", "trocar lençóis");
+- **compromissos** na Agenda (bloco com hora marcada);
+- **desafios** (Eventos/Metamorfose).
+Feito marcado num lugar vale no outro.
+
+A decidir antes de construir:
+- Em cada bloco, escolher o que ele gera (nada · tarefa · compromisso · desafio) e, para tarefas, uma lista de subtarefas.
+- Criar só para hoje (dia a dia) ou para a semana.
+- O que acontece com troca de modelo, "Empurrar tudo", dia pulado e escolha da noite.
+- Se a seção Rotina da Agenda continua ou sai (regra "cada coisa em um lugar só").
+
+Proposta: **G em 2 partes**, uma sessão cada: (1) tarefas e compromissos na Agenda; (2) desafios. Antes, seção "Ligações" (padrão do app) e prévia.
