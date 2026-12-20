@@ -602,3 +602,51 @@ export const definirRendimento = (id: string, r: Desafio['rendimento'], day: str
     const taxaInformadaEm = r.tipo === 'nenhum' ? undefined : mudou ? day : d.rendimento.taxaInformadaEm ?? day;
     return { ...d, rendimento: { ...r, ...(taxaInformadaEm ? { taxaInformadaEm } : {}) } };
   });
+
+// ---------- N19E: ligações (Jornada, Revisão semanal) ----------
+
+/** Marcos do desafio na Jornada: 25, 50, 75 e 100% da meta. */
+export const MARCOS = [0.25, 0.5, 0.75, 1];
+
+/**
+ * Quantos marcos o desafio já alcançou até `today`, pelo guardado (depósitos + rendimento) dia a dia.
+ * Marco alcançado não se perde se a pessoa retirar depois.
+ */
+export function marcosAlcancados(d: Desafio, b: SavingsBox | undefined, today: string): number {
+  if (d.meta <= 0) return 0;
+  const porDia = new Map<string, number>();
+  if (d.contarSaldoInicial && d.saldoInicial) porDia.set(d.inicio, d.saldoInicial);
+  for (const m of b ? movimentos(d, b) : []) {
+    if (m.date > today) continue;
+    const v = isSaving(m) ? signedMove(m) : m.kind === 'rendimento' ? m.amount : 0;
+    if (v) porDia.set(m.date, sum([porDia.get(m.date) ?? 0, v]));
+  }
+  let total = 0;
+  let melhor = 0;
+  for (const dia of [...porDia.keys()].sort()) {
+    total = sum([total, porDia.get(dia)!]);
+    melhor = Math.max(melhor, total);
+  }
+  return MARCOS.filter((p) => cents(melhor) >= Math.round(cents(d.meta) * p)).length;
+}
+
+/** Marcos de todos os desafios (para a recompensa da Jornada). */
+export const marcosDesafios = (data: Pick<AppData, 'desafios' | 'boxes'>, today: string) =>
+  sum((data.desafios ?? []).map((d) => marcosAlcancados(d, data.boxes.find((b) => b.id === d.boxId), today)));
+
+/** Revisão semanal: guardado (depósitos − retiradas) e rendimento de cada desafio que mexeu na semana. */
+export function semanaDesafios(data: Pick<AppData, 'desafios' | 'boxes'>, start: string, end: string) {
+  return (data.desafios ?? [])
+    .map((d) => {
+      const b = data.boxes.find((x) => x.id === d.boxId);
+      const mov = b ? movimentos(d, b).filter((m) => m.date >= start && m.date <= end) : [];
+      return {
+        nome: d.nome,
+        guardado: sum(mov.filter(isSaving).map(signedMove)),
+        rendimento: sum(mov.filter((m) => m.kind === 'rendimento').map((m) => m.amount)),
+        mexeu: mov.some((m) => isSaving(m) || m.kind === 'rendimento'),
+      };
+    })
+    .filter((x) => x.mexeu)
+    .map(({ nome, guardado, rendimento }) => ({ nome, guardado, rendimento }));
+}

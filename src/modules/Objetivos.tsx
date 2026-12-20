@@ -22,7 +22,7 @@ import { MoveSheet } from './financas/Caixinhas';
  * A meta continua morando no módulo dela: editar aqui muda lá.
  */
 
-const KIND_ICON: Record<GoalView['kind'], IconName> = { caixinha: 'piggy', habito: 'sprout', ciclo: 'cap', orcamento: 'gauge', carreira: 'briefcase', voce: 'user', grande: 'flag' };
+const KIND_ICON: Record<GoalView['kind'], IconName> = { caixinha: 'piggy', desafio: 'grid', habito: 'sprout', ciclo: 'cap', orcamento: 'gauge', carreira: 'briefcase', voce: 'user', grande: 'flag' };
 type Filter = 'todas' | GoalArea;
 type Sit = 'tudo' | 'andando' | 'atrasada';
 
@@ -122,7 +122,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
           <Empty>
             {current.length
               ? 'Nenhuma meta com esse filtro.'
-              : 'Aqui aparecem todas as suas metas: caixinhas, hábitos, ciclos de estudo, limites do orçamento, metas de carreira e as suas metas pessoais (Você). Toque no + para criar a primeira.'}
+              : 'Aqui aparecem todas as suas metas: caixinhas, desafios de economia, hábitos, ciclos de estudo, limites do orçamento, metas de carreira e as suas metas pessoais (Você). Toque no + para criar a primeira.'}
           </Empty>
         )}
         {(area === 'carreira' || area === 'voce') && (
@@ -144,6 +144,7 @@ function NewMenu({ onClose, onOwn }: { onClose: () => void; onOwn: (a: CareerGoa
     { icon: 'user', title: 'Meta pessoal', hint: 'Algo que você quer para você (ex.: correr 5 km), com prazo e passos', run: () => onOwn('voce') },
     { icon: 'briefcase', title: 'Meta de carreira', hint: 'Cargo, área ou salário, com prazo e passos', run: () => onOwn('carreira') },
     { icon: 'piggy', title: 'Caixinha', hint: 'Juntar dinheiro para algo (mora em Finanças)', run: () => go('financas/nova-caixinha') },
+    { icon: 'grid', title: 'Desafio de economia', hint: 'Quadradinhos até a meta (mora em Finanças)', run: () => go('financas/novo-desafio') },
     { icon: 'sprout', title: 'Hábito', hint: 'Criar um hábito novo (mora em Corpo e mente)', run: () => go('nucleo/novo') },
     { icon: 'cap', title: 'Ciclo de estudo', hint: 'Escolher tópicos para estudar (mora em Estudos)', run: () => go('ciclos') },
     { icon: 'gauge', title: 'Limite de gasto', hint: 'Quanto gastar por mês numa categoria (mora em Finanças)', run: () => go('controle') },

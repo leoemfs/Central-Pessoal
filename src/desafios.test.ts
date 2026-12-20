@@ -364,3 +364,30 @@ test('previsão de conclusão: um depósito do ritmo por período, com e sem tax
   data = guardarNoDesafio(d.id, 900, '2026-01-07')(data);
   assert.equal(previsao(desafio(data), caixinha(data), '2026-01-07').data, '2026-01-07');
 });
+
+test('N19E: marcos 25/50/75/100% pelo guardado dia a dia, sem perder com retirada; Revisão e Objetivos', async () => {
+  const { marcosAlcancados, marcosDesafios, semanaDesafios } = await import('./desafios.ts');
+  const { allGoals } = await import('./objetivos.ts');
+  const { bigGoalView } = await import('./grandes.ts');
+  let { data } = montar(1000);
+  const id = desafio(data).id;
+  data = guardarNoDesafio(id, 300, '2026-12-01')(data);
+  assert.equal(marcosAlcancados(desafio(data), caixinha(data), '2026-12-20'), 1);
+  data = guardarNoDesafio(id, 250, '2026-12-10')(data);
+  assert.equal(marcosAlcancados(desafio(data), caixinha(data), '2026-12-05'), 1, 'antes do 2º depósito');
+  assert.equal(marcosDesafios(data, '2026-12-20'), 2);
+  data = retirarDoDesafio(id, 400, '2026-12-15', 'outro')(data);
+  assert.equal(marcosDesafios(data, '2026-12-20'), 2, 'retirada não tira marco');
+  data = atualizarSaldo(id, balance(caixinha(data)) + 50, 'rendimento', '2026-12-16')(data);
+
+  assert.deepEqual(semanaDesafios(data, '2026-12-14', '2026-12-20'), [{ nome: 'Viagem', guardado: -400, rendimento: 50 }]);
+  assert.deepEqual(semanaDesafios(data, '2026-12-02', '2026-12-08'), []);
+
+  const metas = allGoals({ ...data, boxes: data.boxes.map((b) => ({ ...b, target: 1000 })) }, '2026-12-20');
+  const g = metas.find((x) => x.kind === 'desafio')!;
+  assert.equal(g.value.replace(/\s/g, ' '), 'R$ 200 de R$ 1.000');
+  assert.equal(g.to, `financas/desafio/${id}`);
+  assert.ok(!metas.some((x) => x.kind === 'caixinha'), 'a caixinha do desafio não aparece duas vezes');
+  const big = { id: 'g', title: 'Viajar', deadline: null, priority: 'media' as const, criterion: '', note: '', links: [`caixinha:${caixinha(data).id}`], doneAt: null, createdAt: '', source: '' };
+  assert.equal(bigGoalView(big, metas, '2026-12-20').pct, 20, 'objetivo grande que ligava a caixinha segue ligado pelo desafio');
+});

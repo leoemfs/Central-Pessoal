@@ -10,6 +10,7 @@ import type { AppData, CareerGoal, Habit } from './types.ts';
 import type { GoalView } from './objetivos.ts';
 import { allGoals, saveCareerGoal } from './objetivos.ts';
 import { balance } from './boxes.ts';
+import { guardado } from './desafios.ts';
 import { cycleCounts } from './estudos.ts';
 import { isScheduled, progressToRitual, setAmount, toggleCheck } from './habits.ts';
 import { formatMoney } from './utils.ts';
@@ -36,6 +37,10 @@ const careerOf = (d: AppData, g: GoalView): CareerGoal | undefined =>
 
 /** "faltam R$ 700", "faltam 3 dias", "faltam 2 passos", "faltam 500 ml hoje"… */
 export function leftLabel(d: AppData, g: GoalView, today: string): string {
+  if (g.kind === 'desafio') {
+    const z = d.desafios.find((x) => x.id === g.refId);
+    return z ? `faltam ${brl(Math.max(0, z.meta - guardado(z, d.boxes.find((b) => b.id === z.boxId))))}` : '';
+  }
   if (g.kind === 'caixinha') {
     const b = d.boxes.find((x) => x.id === g.refId);
     return b?.target ? `faltam ${brl(Math.max(0, b.target - balance(b)))}` : '';

@@ -77,6 +77,7 @@ export function HowToEarn() {
       rows: [
         ['Conta paga até o vencimento', `+${R.conta.xp}`, `+${R.conta.gold} ouro`],
         ['Mês com todas as contas em dia', '—', 'Baú dourado'],
+        ['Marco do desafio de economia (25, 50, 75 e 100%)', `+${R.marcoDesafio.xp}`, `+${R.marcoDesafio.gold} ouro`],
         ['Lançar ou gastar dinheiro', '—', '—'],
       ],
     },

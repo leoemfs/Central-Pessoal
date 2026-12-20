@@ -31,6 +31,8 @@ export interface BigGoalView {
 /** Progresso e situação de um objetivo grande, a partir das metas do app (`allGoals`). */
 export function bigGoalView(b: BigGoal, goals: GoalView[], today: string = todayISO()): BigGoalView {
   const byId = new Map(goals.map((g) => [g.id, g]));
+  // N19E: caixinha ligada que virou desafio continua ligada (pelo desafio).
+  for (const g of goals) if (g.alias && !byId.has(g.alias)) byId.set(g.alias, g);
   const linked = b.links.map((id) => byId.get(id)).filter((g): g is GoalView => !!g);
   const avg = linked.length ? Math.round(linked.reduce((s, g) => s + (g.status === 'concluida' ? 100 : g.pct), 0) / linked.length) : 0;
   const status = b.doneAt ? 'concluida' : b.deadline && b.deadline < today ? 'atrasada' : 'andando';
