@@ -10,6 +10,7 @@ import { addDays, fromISO, toISO } from '../utils.ts';
 import { isArchived, isScheduled } from '../habits.ts';
 import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey.ts';
 import { planStatus } from '../boxes.ts';
+import { lembrete, movimentos } from '../desafios.ts';
 import type { AttrCode } from './catalog.ts';
 import { missionBlocks } from '../rotinas.ts';
 import { REVIEW_WEEK_BONUS, REVIEW_WEEK_GOAL, studyGoing, studyWeek, TOPICS_WEEK_BONUS, TOPICS_WEEK_GOAL } from '../estudosJornada.ts';
@@ -159,6 +160,26 @@ export function missionsToday(d: AppData, today: string): Mission[] {
       attrs: { DIS: 3 },
       done: savedToday,
       action: { type: 'box', id: b.id, amount: b.plan.amount },
+    });
+  }
+  // N19B: guardar no desafio de economia enquanto o período está sem depósito (ou guardou hoje).
+  for (const x of d.desafios ?? []) {
+    const b = d.boxes.find((y) => y.id === x.boxId);
+    if (!b) continue;
+    const savedToday = movimentos(x, b).some((m) => m.kind !== 'retirada' && m.date === today);
+    const l = lembrete(x, b, today);
+    if (!l && !savedToday) continue;
+    const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    out.push({
+      id: `dz:${x.id}`,
+      kind: 'caixinha',
+      title: l ? `Guardar ${money(l.valor)} em ${x.nome}` : `Guardou em ${x.nome}`,
+      meta: 'Finanças › Desafio de economia',
+      xp: REWARDS.caixinha.xp,
+      gold: REWARDS.caixinha.gold,
+      attrs: { DIS: 3 },
+      done: savedToday,
+      action: { type: 'go', to: `financas/desafio/${x.id}` },
     });
   }
   const r = d.settings.journalRhythm;

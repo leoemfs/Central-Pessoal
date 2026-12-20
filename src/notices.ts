@@ -21,10 +21,11 @@ import { closingNotice } from './metaEncerramento.ts';
 import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, markMet, metAsks, metAskTitle, metAskYes, overdueContacts, toggleTalked } from './pessoas.ts';
 import { rainDetail, type Rain } from './tempo.ts';
 import { reviewsToday } from './revisar.ts';
+import { guardarNoDesafio, lembretes } from './desafios.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -143,6 +144,20 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         meta: `${formatMoney(s.balance)}${s.next ? ` · recarga em ${formatDMY(s.next).slice(0, 5)}` : ''}`,
         ref: v.id,
         edit: { to: 'contas/cartoes', label: 'Finanças' },
+      });
+    }
+
+    // N19B: "Dia de guardar" dos desafios de economia (um por período; sem dívida, não acumula).
+    for (const l of lembretes(d, today)) {
+      out.push({
+        key: `desafio:${l.desafioId}:${l.periodo}`,
+        group: 'hoje',
+        kind: 'desafio',
+        title: `Dia de guardar ${formatMoney(l.valor)} em ${l.nome}`,
+        meta: `Desafio de economia · ${l.ate > today ? `até ${formatDMY(l.ate).slice(0, 5)}` : 'hoje'}`,
+        ref: l.desafioId,
+        done: 'Guardei',
+        edit: { to: `financas/desafio/${l.desafioId}`, label: 'Desafio' },
       });
     }
   }
@@ -467,6 +482,11 @@ export function noticeDone(d: AppData, n: Notice, today: string): AppData {
     }
     case 'encontro':
       return dismissNotices(markMet(d, n.ref), [n], today);
+    case 'desafio': {
+      // "Guardei" guarda o valor sugerido hoje e marca os quadradinhos que ele fecha.
+      const l = lembretes(d, today).find((x) => x.desafioId === n.ref);
+      return l ? guardarNoDesafio(l.desafioId, l.valor, today)(d) : dismissNotices(d, [n], today);
+    }
     case 'contato': {
       const p = d.people.find((x) => x.id === n.ref);
       return p && !p.talked.includes(today) ? { ...d, people: d.people.map((x) => (x.id === p.id ? toggleTalked(p, today) : x)) } : d;

@@ -10,6 +10,7 @@ import { diffDays } from './habits.ts';
 import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { REVIEW_WEEK_BONUS, studyWeekBonus, TOPICS_WEEK_BONUS } from './estudosJornada.ts';
 import { doneBlocksForXp } from './rotinas.ts';
+import { vezesGuardadas } from './desafios.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
 import { metaBossXp } from './metaChefe.ts';
 
@@ -113,6 +114,8 @@ export function baseStats(d: AppData, today: string = todayISO()) {
   const entries = d.journal.length - reviews;
   // N2.17e: caixinhas. Cada vez do plano (guardar na data combinada) e cada objetivo realizado.
   const planSaves = sum((d.boxes ?? []).map((b) => b.moves.filter((m) => m.kind === 'plano' && m.date <= today).length));
+  // N19B: cada período em que guardou num desafio de economia vale como uma vez do plano.
+  const planSavesTotal = planSaves + vezesGuardadas(d, today);
   const realized = (d.boxes ?? []).filter((b) => b.realizedAt && b.realizedAt <= today).length;
 
   const sources = [
@@ -123,7 +126,7 @@ export function baseStats(d: AppData, today: string = todayISO()) {
     count('conta', billsOnTime),
     count('diario', entries),
     count('revisao', reviews),
-    count('caixinha', planSaves),
+    count('caixinha', planSavesTotal),
     count('rotina', doneBlocksForXp(d.rotinas, today)),
     count('viAlguem', peopleDays(d, 'seen', today).size),
     count('faleiAlguem', peopleDays(d, 'talked', today).size),

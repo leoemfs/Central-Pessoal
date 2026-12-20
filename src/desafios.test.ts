@@ -153,3 +153,85 @@ test('normalize: dados antigos ganham lista vazia; desafio salvo volta igual', (
   assert.deepEqual(back.desafios, x.desafios);
   assert.equal(back.boxes[0].moves[0].desafioId, x.desafios[0].id);
 });
+
+// ---------- Parte B: lembretes ----------
+import { adiar, lembrete, lembretes, periodoDe, periodosRestantes, pular, trocarValor, valorSugerido, vezesGuardadas } from './desafios.ts';
+import { allNotices, noticeDone } from './notices.ts';
+import { savePlans, saveNow } from './finWidgets.ts';
+import { missionsToday } from './jornada/missions.ts';
+
+const lem = (data: AppData, day: string) => lembrete(desafio(data), caixinha(data), day);
+
+test('período: semana contada do início, mês do calendário, nada antes do início', () => {
+  const d = { inicio: '2026-12-02', frequencia: 'semana' as const };
+  assert.deepEqual(periodoDe(d, '2026-12-10'), { key: '2026-12-09', start: '2026-12-09', end: '2026-12-15' });
+  assert.equal(periodoDe(d, '2026-12-01'), null);
+  assert.deepEqual(periodoDe({ ...d, frequencia: 'mes' }, '2027-02-10'), { key: '2027-02', start: '2027-02-01', end: '2027-02-28' });
+  assert.equal(periodoDe({ ...d, frequencia: 'dia' }, '2026-12-05')?.key, '2026-12-05');
+});
+
+test('valor sugerido: com prazo, o que falta ÷ vezes restantes no quadradinho aberto mais perto; sem prazo, um médio', () => {
+  const sem = montar(1000, { inicio: '2026-12-01' });
+  const vals = sem.d.quadrados.map((q) => q.valor).sort((a, b) => a - b);
+  assert.equal(valorSugerido(sem.d, caixinha(sem.data), '2026-12-01'), vals[Math.floor((vals.length - 1) / 2)]);
+  const com = montar(1000, { inicio: '2026-12-01', prazo: '2027-02-22' }); // 12 semanas → ~83 por vez
+  assert.equal(periodosRestantes(com.d, '2026-12-01'), 12);
+  const alvo = 1000 / 12;
+  const perto = Math.min(...com.d.quadrados.map((q) => Math.abs(q.valor - alvo)));
+  const v = valorSugerido(com.d, caixinha(com.data), '2026-12-01')!;
+  assert.equal(Math.abs(v - alvo), perto);
+  // Trocar o valor manda; null volta para o automático.
+  const trocado = trocarValor(com.d.id, 55)(com.data);
+  assert.equal(valorSugerido(desafio(trocado), caixinha(trocado), '2026-12-01'), 55);
+  const auto = trocarValor(com.d.id, null)(trocado);
+  assert.equal(valorSugerido(desafio(auto), caixinha(auto), '2026-12-01'), v);
+});
+
+test('pôr e tirar o prazo muda o jeito de sugerir', () => {
+  const { data, d } = montar(1000, { inicio: '2026-12-01' });
+  const comPrazo = { ...d, prazo: '2026-12-29' }; // 5 semanas → ~200, o mais perto é o maior (100)
+  assert.equal(periodosRestantes(comPrazo, '2026-12-01'), 5);
+  assert.equal(valorSugerido(comPrazo, caixinha(data), '2026-12-01'), Math.max(...d.quadrados.map((q) => q.valor)));
+  assert.equal(periodosRestantes(d, '2026-12-01'), null);
+});
+
+test('lembrete: some ao guardar no período, ao pular e ao adiar; volta no período seguinte, sem dívida', () => {
+  let { data } = montar(1000, { inicio: '2026-12-01' });
+  assert.ok(lem(data, '2026-12-03'));
+  const guardou = guardarNoDesafio(desafio(data).id, 50, '2026-12-02')(data);
+  assert.equal(lem(guardou, '2026-12-03'), null);
+  assert.ok(lem(guardou, '2026-12-08'), 'semana nova, lembrete novo');
+  const pulou = pular(desafio(data).id, '2026-12-01')(data);
+  assert.equal(lem(pulou, '2026-12-03'), null);
+  const l2 = lem(pulou, '2026-12-08')!;
+  assert.equal(l2.valor, lem(data, '2026-12-08')!.valor, 'pular não acumula');
+  data = adiar(desafio(data).id, '2026-12-04')(data);
+  assert.equal(lem(data, '2026-12-03'), null);
+  assert.ok(lem(data, '2026-12-04'));
+  assert.equal(lem(mudarSituacao(desafio(data).id, 'pausado')(data), '2026-12-05'), null, 'pausado não lembra');
+});
+
+test('sino, Guardar hoje e Jornada mostram o "Dia de guardar"; Guardei guarda o sugerido', () => {
+  const { data } = montar(1000, { inicio: '2026-12-01' });
+  const day = '2026-12-03';
+  const l = lembretes(data, day)[0];
+  const n = allNotices(data, day, new Date(2026, 11, 3, 9)).find((x) => x.kind === 'desafio')!;
+  assert.match(n.title, /Dia de guardar/);
+  const depois = noticeDone(data, n, day);
+  assert.equal(guardado(desafio(depois), caixinha(depois)), l.valor);
+  assert.ok(!allNotices(depois, day, new Date(2026, 11, 3, 9)).some((x) => x.kind === 'desafio'));
+
+  const row = savePlans(data, day).find((p) => p.id.startsWith('dz:'))!;
+  assert.equal(row.pending, true);
+  assert.equal(row.amount, l.valor);
+  const salvo = saveNow(data, row.id, day);
+  assert.equal(guardado(desafio(salvo), caixinha(salvo)), l.valor);
+  const rowDepois = savePlans(salvo, day).find((p) => p.id.startsWith('dz:'))!;
+  assert.equal(rowDepois.pending, false);
+  assert.equal(rowDepois.next, '2026-12-08');
+
+  const m = missionsToday(data, day).find((x) => x.id.startsWith('dz:'))!;
+  assert.equal(m.done, false);
+  assert.ok(missionsToday(salvo, day).find((x) => x.id.startsWith('dz:'))!.done);
+  assert.equal(vezesGuardadas(guardarNoDesafio(desafio(salvo).id, 20, '2026-12-04')(salvo), day), 1, 'uma vez por período');
+});
