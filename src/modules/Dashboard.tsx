@@ -35,7 +35,8 @@ import { TempoWidget } from './Tempo';
 import { InicioGuideSheet } from './InicioGuia';
 import { NewsCard, NewsSheet } from './Novidades';
 import { MetaInviteCard } from './Metamorfose';
-import { FreeDayCard } from './DiaLivre';
+import { FreeDayCard, FreeDaySheet } from './DiaLivre';
+import { freeInMenu } from '../diaLivre';
 import { BalancesWidget, BillsWidget, BudgetWidget, ConfirmWidget, LeftoverWidget, SaveWidget, VoucherWidget } from './financas/FinWidgets';
 import { BirthdayHomeCard, MissHomeCard } from './Pessoas';
 
@@ -221,9 +222,12 @@ export function Dashboard() {
   const [modes, setModes] = useState(false);
   const [guide, setGuide] = useState(false);
   const [news, setNews] = useState(false);
+  const [free, setFree] = useState(false);
   // ⋮ do Início: ajuda a um toque, para quem ainda não se acostumou a puxar a barra (19/11).
   usePageMenu([
     { id: 'avisos', label: 'Avisos e widgets', icon: 'bell', run: () => setModes(true) },
+    // Dia livre: sem o convite no Início (arrastado hoje ou nas 72h depois de usar), "Chutar o balde" fica aqui.
+    freeInMenu(data, today, Date.now()) && { id: 'balde', label: 'Chutar o balde', icon: 'sun', run: () => setFree(true) },
     { id: 'novidades', label: 'Novidades', icon: 'star', run: () => setNews(true) },
     { id: 'guia', label: 'Como usar o Início', icon: 'info', run: () => setGuide(true) },
     { id: 'ajuda', label: 'Como usar o app', icon: 'help', run: () => go('ajuda') },
@@ -266,6 +270,7 @@ export function Dashboard() {
 
       <NewsCard />
       {news && <NewsSheet onClose={() => setNews(false)} />}
+      {free && <FreeDaySheet onClose={() => setFree(false)} />}
       {data.settings.enxuto2 === 'aviso' && (
         <section className="card raised" aria-label="O app ficou mais enxuto">
           <div className="card-head">

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
-import { endFreeDay, freeCardHidden, hideFreeCard, isFreeDay, startFreeDay } from './diaLivre.ts';
+import { endFreeDay, FREE_REST_MS, freeCardHidden, freeDayProgress, freeInMenu, freeInviteShown, hideFreeCard, isFreeDay, startFreeDay } from './diaLivre.ts';
 import { habitStreak, isScheduled } from './habits.ts';
 import { allNotices } from './notices.ts';
 import { dayToques } from './toques.ts';
@@ -65,4 +65,34 @@ test('cartão arrastado para o lado: some só hoje, volta amanhã, dia livre con
   assert.ok(isFreeDay(d, T));
   assert.equal(normalize(JSON.parse(JSON.stringify(d))).settings.freeCardHiddenOn, T);
   assert.equal(base().settings.freeCardHiddenOn, '');
+});
+
+test('convite: some por 72h depois de usar (só no ⋮) e volta depois', () => {
+  const at = Date.parse('2026-11-10T10:00:00');
+  const d0 = base();
+  assert.equal(d0.settings.freeUsedAt, 0);
+  assert.equal(freeInviteShown(d0, T, at), true);
+  assert.equal(freeInMenu(d0, T, at), false);
+  const d = endFreeDay(T)(startFreeDay(T, at)(d0));
+  assert.equal(d.settings.freeUsedAt, at);
+  assert.equal(freeInviteShown(d, '2026-11-12', at + FREE_REST_MS - 1), false);
+  assert.equal(freeInMenu(d, '2026-11-12', at + FREE_REST_MS - 1), true);
+  assert.equal(freeInviteShown(d, '2026-11-13', at + FREE_REST_MS), true);
+  assert.equal(normalize(JSON.parse(JSON.stringify(d))).settings.freeUsedAt, at);
+  // Dia livre ligado: nada no ⋮ (a barra está no Início).
+  assert.equal(freeInMenu(startFreeDay(T, at)(d0), T, at), false);
+});
+
+test('convite arrastado: vai para o ⋮ e volta amanhã', () => {
+  const at = Date.parse('2026-11-10T10:00:00');
+  const d = hideFreeCard(T)(base());
+  assert.equal(freeInMenu(d, T, at), true);
+  assert.equal(freeInviteShown(d, '2026-11-11', at + 86400000), true);
+});
+
+test('barra de percurso: quanto passou e quanto falta', () => {
+  const p = freeDayProgress(new Date(2026, 10, 10, 14, 20));
+  assert.equal(p.left, '9h40');
+  assert.ok(Math.abs(p.done - 860 / 1440) < 1e-9);
+  assert.equal(freeDayProgress(new Date(2026, 10, 10, 23, 35)).left, '25 min');
 });

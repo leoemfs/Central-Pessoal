@@ -18056,11 +18056,14 @@ body:not(.no-glass) .mj-wins {
 .free-head { display: flex; align-items: center; gap: 10px; color: var(--accent-text); }
 .free-head h2 { color: var(--text); margin: 0; }
 .free-card p { margin: 6px 0 12px; }
-.free-on { background: var(--accent); border-color: var(--accent); color: #000; }
-.free-on h2 { color: #000; margin: 0; }
-.free-on p { margin: 4px 0 10px; }
-.free-row { display: flex; align-items: center; justify-content: space-between; }
-.free-end { background: none; border: 0; color: #000; font: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 4px; cursor: pointer; }
+/* Dia livre ligado: barra de percurso discreta (17/12) */
+.free-bar { padding: 6px 12px 10px; }
+.free-bar-row { display: flex; align-items: center; gap: 6px; }
+.free-bar-row .icon, .free-bar-row strong { color: var(--accent-text); }
+.free-left { flex: 1; min-width: 0; }
+.free-end { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.85rem; text-decoration: underline; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.free-track { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.free-track > div { height: 100%; border-radius: 99px; background: var(--accent); }
 .free-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
 .free-list li { display: flex; align-items: center; gap: 10px; }
 .free-list .icon { color: var(--accent-text); flex: none; }
