@@ -659,7 +659,11 @@ export interface Desafio {
   pulados: string[];
   adiadoAte: string | null;
   valorSugerido: number | null;
-  rendimento: { tipo: 'nenhum' | 'cdi' | 'poupanca' | 'fixa' | 'outro'; pct?: number; taxaAno?: number; taxaInformadaEm?: string; isentoIR: boolean };
+  /**
+   * N19D: taxa informada pela pessoa (sem busca na internet). CDI: `taxaAno` = CDI ao ano e `pct` = % do CDI;
+   * fixa (e outro): `taxaAno` ao ano; poupança: `taxaMes` ao mês. Isento de IR: LCI, LCA etc. (poupança é sempre isenta).
+   */
+  rendimento: { tipo: 'nenhum' | 'cdi' | 'poupanca' | 'fixa' | 'outro'; pct?: number; taxaAno?: number; taxaMes?: number; taxaInformadaEm?: string; isentoIR: boolean };
   saldosInformados: { data: string; valor: number }[];
   situacao: 'ativo' | 'pausado' | 'concluido' | 'cancelado' | 'arquivado';
   criadoEm: string;

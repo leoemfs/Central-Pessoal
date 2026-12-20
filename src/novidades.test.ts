@@ -11,7 +11,9 @@ test('compara versões por número, não por texto', () => {
 
 test('mostra só o que é mais novo que a última versão vista', () => {
   assert.equal(pendingNews(LATEST).length, 0);
-  assert.equal(pendingNews('0.265.0').map((n) => n.version).join(), '0.268.0,0.267.0,0.266.0');
+  const desde = pendingNews('0.265.0').map((n) => n.version);
+  assert.deepEqual(desde, NOVIDADES.map((n) => n.version).filter((v) => compareVersions(v, '0.265.0') > 0));
+  assert.equal(desde.slice(-3).join(), '0.268.0,0.267.0,0.266.0');
   assert.equal(pendingNews(BEFORE_NEWS).length, NOVIDADES.length);
 });
 

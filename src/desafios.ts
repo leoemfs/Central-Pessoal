@@ -270,6 +270,7 @@ export function normalizeDesafio(r: Rec): Desafio {
       tipo: tipos.includes(rend.tipo as never) ? (rend.tipo as Desafio['rendimento']['tipo']) : 'nenhum',
       ...(typeof rend.pct === 'number' ? { pct: rend.pct } : {}),
       ...(typeof rend.taxaAno === 'number' ? { taxaAno: rend.taxaAno } : {}),
+      ...(typeof rend.taxaMes === 'number' ? { taxaMes: rend.taxaMes } : {}),
       ...(typeof rend.taxaInformadaEm === 'string' ? { taxaInformadaEm: rend.taxaInformadaEm } : {}),
       isentoIR: rend.isentoIR === true,
     },
@@ -465,3 +466,139 @@ export function vezesGuardadas(data: Pick<AppData, 'desafios' | 'boxes'>, today:
     return keys.size;
   }));
 }
+
+// ---------- Simulação e previsão (Parte D) ----------
+// Estimativa, não garantida: usa a taxa que a pessoa informou. Fica separada do rendimento real (Atualizar saldo).
+
+/** IR regressivo pelo tempo de cada depósito: 22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois. */
+export const aliquotaIR = (dias: number) => (dias <= 180 ? 0.225 : dias <= 360 ? 0.2 : dias <= 720 ? 0.175 : 0.15);
+
+/** O desafio tem taxa informada que permite simular? */
+export function temTaxa(d: Pick<Desafio, 'rendimento'>): boolean {
+  const r = d.rendimento;
+  if (r.tipo === 'nenhum') return false;
+  if (r.tipo === 'poupanca') return (r.taxaMes ?? 0) > 0;
+  if (r.tipo === 'cdi') return (r.taxaAno ?? 0) > 0 && (r.pct ?? 100) > 0;
+  return (r.taxaAno ?? 0) > 0;
+}
+
+/** Quanto R$ 1 vira depois de `dias`, juros compostos: (1 + taxa × %CDI)^(dias/365); poupança: (1 + taxa ao mês)^(meses). */
+export function fator(d: Pick<Desafio, 'rendimento'>, dias: number): number {
+  if (!temTaxa(d) || dias <= 0) return 1;
+  const r = d.rendimento;
+  if (r.tipo === 'poupanca') return Math.pow(1 + (r.taxaMes ?? 0) / 100, (dias * 12) / 365);
+  const ano = r.tipo === 'cdi' ? ((r.taxaAno ?? 0) / 100) * ((r.pct ?? 100) / 100) : (r.taxaAno ?? 0) / 100;
+  return Math.pow(1 + ano, dias / 365);
+}
+
+/** Paga IR? Poupança e "isento" não. */
+export const pagaIR = (d: Pick<Desafio, 'rendimento'>) => d.rendimento.tipo !== 'poupanca' && !d.rendimento.isentoIR;
+
+export interface Lote { data: string; valor: number }
+
+/** Os depósitos que estão rendendo: cada um desde a própria data; a retirada sai dos mais antigos primeiro. */
+export function lotes(d: Desafio, b: SavingsBox | undefined): Lote[] {
+  const out: Lote[] = d.contarSaldoInicial && d.saldoInicial > 0 ? [{ data: d.inicio, valor: d.saldoInicial }] : [];
+  const movs = b ? movimentos(d, b).filter(isSaving).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)) : [];
+  for (const m of movs) {
+    if (m.kind !== 'retirada') {
+      out.push({ data: m.date, valor: m.amount });
+      continue;
+    }
+    let falta = m.amount;
+    while (falta > 0.001 && out.length) {
+      const tira = Math.min(falta, out[0].valor);
+      out[0] = { ...out[0], valor: Math.round((out[0].valor - tira) * 100) / 100 };
+      falta = Math.round((falta - tira) * 100) / 100;
+      if (out[0].valor <= 0.001) out.shift();
+    }
+  }
+  return out;
+}
+
+/** Rendimento estimado dos lotes até `ate`: bruto e líquido (IR por depósito, pelo tempo de cada um). */
+export function estimar(d: Desafio, ls: Lote[], ate: string): { bruto: number; liquido: number } {
+  let bruto = 0;
+  let liquido = 0;
+  for (const l of ls) {
+    const dias = Math.max(0, diffDays(l.data, ate));
+    const r = l.valor * (fator(d, dias) - 1);
+    bruto += r;
+    liquido += pagaIR(d) ? r * (1 - aliquotaIR(dias)) : r;
+  }
+  return { bruto: Math.round(bruto * 100) / 100, liquido: Math.round(liquido * 100) / 100 };
+}
+
+/** Início do período seguinte ao que contém `day`. */
+function proximoPeriodo(d: Desafio, day: string): string {
+  const per = periodoDe(d, day);
+  return per ? addDays(per.end, 1) : d.inicio;
+}
+
+/**
+ * Quanto a pessoa guarda por vez, para a previsão: com 2 ou mais períodos de história, a média real
+ * (depositado ÷ períodos desde o início); antes disso, o valor sugerido.
+ */
+export function ritmo(d: Desafio, b: SavingsBox | undefined, day: string): { valor: number; real: boolean } | null {
+  const n = day >= d.inicio ? periodos(d.inicio, day, d.frequencia) : 0;
+  const dep = depositado(d, b) - (d.contarSaldoInicial ? d.saldoInicial : 0);
+  if (n >= 2 && dep > 0) return { valor: Math.round((dep / n) * 100) / 100, real: true };
+  const s = valorSugerido(d, b, day);
+  return s ? { valor: s, real: false } : null;
+}
+
+export interface Previsao {
+  /** Quando chega à meta (null: não chega em 50 anos nesse ritmo). */
+  data: string | null;
+  ritmo: { valor: number; real: boolean } | null;
+  /** Rendimento estimado de todos os depósitos (os de agora e os previstos) na data da meta, ou no prazo. */
+  naMeta: { bruto: number; liquido: number } | null;
+  /** Rendimento estimado só do que já está guardado, até hoje. */
+  ateHoje: { bruto: number; liquido: number } | null;
+}
+
+/**
+ * Previsão de conclusão: a partir do guardado de hoje (com o rendimento real), um depósito do ritmo
+ * a cada período (o de agora, se ainda não guardou nem pulou), com a taxa informada rendendo sobre tudo.
+ */
+export function previsao(d: Desafio, b: SavingsBox | undefined, day: string): Previsao {
+  const taxa = temTaxa(d);
+  const ls = lotes(d, b);
+  const ateHoje = taxa ? estimar(d, ls, day) : null;
+  const rit = ritmo(d, b, day);
+  const hoje = guardado(d, b);
+  if (hoje >= d.meta) return { data: day, ritmo: rit, naMeta: ateHoje, ateHoje };
+  const per = periodoDe(d, day);
+  const jaFez = per && (guardouNoPeriodo(d, b, per) || d.pulados.includes(per.key));
+  let quando = day < d.inicio ? d.inicio : jaFez ? proximoPeriodo(d, day) : day;
+  const futuros: Lote[] = [];
+  const limite = addDays(day, 365 * 50);
+  const valorEm = (t: string) => hoje * fator(d, diffDays(day, t)) + futuros.reduce((a, l) => a + l.valor * fator(d, diffDays(l.data, t)), 0);
+  let data: string | null = null;
+  if (rit && rit.valor > 0) {
+    for (let i = 0; i < 20000 && quando <= limite; i++) {
+      futuros.push({ data: quando, valor: rit.valor });
+      if (valorEm(quando) >= d.meta - 0.005) {
+        data = quando;
+        break;
+      }
+      quando = proximoPeriodo(d, quando);
+    }
+  } else if (taxa && hoje > 0) {
+    const f = d.meta / hoje;
+    const um = fator(d, 365);
+    const dias = Math.ceil((Math.log(f) / Math.log(um)) * 365);
+    if (dias <= 365 * 50) data = addDays(day, dias);
+  }
+  const fim = data ?? d.prazo;
+  const naMeta = taxa && fim ? estimar(d, [...ls, ...futuros.filter((l) => l.data <= fim)], fim) : null;
+  return { data, ritmo: rit, naMeta, ateHoje };
+}
+
+/** Pôr a taxa: anota a data em que foi informada (as taxas mudam; o app não busca na internet). */
+export const definirRendimento = (id: string, r: Desafio['rendimento'], day: string) =>
+  patchDesafio(id, (d) => {
+    const mudou = r.tipo !== d.rendimento.tipo || r.taxaAno !== d.rendimento.taxaAno || r.taxaMes !== d.rendimento.taxaMes || r.pct !== d.rendimento.pct;
+    const taxaInformadaEm = r.tipo === 'nenhum' ? undefined : mudou ? day : d.rendimento.taxaInformadaEm ?? day;
+    return { ...d, rendimento: { ...r, ...(taxaInformadaEm ? { taxaInformadaEm } : {}) } };
+  });
