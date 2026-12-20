@@ -1,6 +1,6 @@
 # N19 Desafios de Economia (Finanças)
 
-> **Status: especificado (20/12).** Decisões do Leonardo: o rendimento **conta para a meta**; prévia **simples** antes da Parte A.
+> **Status: aprovado (20/12).** Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
 > **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
 
 ## A ideia
