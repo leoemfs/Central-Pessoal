@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.269.0', date: '17/12', items: ['**Dia livre:** ligado, vira uma **barra fininha** que vai enchendo até o fim do dia. Depois de usar, o convite "Hoje eu chuto o balde" descansa 72h; arrastado para o lado, volta amanhã. Nesses casos, chute o balde pelo **⋮ do Início**.'] },
   { version: '0.268.0', date: '17/12', items: ['**Novidades no Início:** a cada atualização, este cartão mostra o que mudou. Todas ficam em ⋮ › Novidades.'] },
   { version: '0.267.0', date: '16/12', items: ['**Estudos › Livros:** anexe PDF ou EPUB e leia no app, com marca de página e "continuar de onde parou".'] },
   { version: '0.266.0', date: '16/12', items: ['**Estudos › Materiais:** as Fontes viraram uma aba da Biblioteca (sites, vídeos e PDFs de apoio).'] },

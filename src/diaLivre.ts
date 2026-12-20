@@ -23,10 +23,14 @@ export function normalizeFreeDay(raw: unknown): FreeDay | null {
   };
 }
 
-/** Ligar o dia livre hoje. */
-export function startFreeDay(today: string) {
+/** Depois de usar o dia livre, o convite fica fora do Início por 72h (só no ⋮). */
+export const FREE_REST_MS = 72 * 60 * 60 * 1000;
+
+/** Ligar o dia livre hoje (guarda a hora, para o descanso de 72h do convite). */
+export function startFreeDay(today: string, now = Date.now()) {
   return (d: AppData): AppData => {
     if (isFreeDay(d, today)) return d;
+    d = { ...d, settings: { ...d.settings, freeUsedAt: now } };
     const ids = d.habits.filter((h) => h.kind !== 'abandonar' && !h.archivedAt && !currentPause(h, today)).map((h) => h.id);
     let out = ids.reduce((acc, id) => pauseHabit(id, today, addDays(today, 1))(acc), d);
     const prev = today in out.rotinas.overrides ? out.rotinas.overrides[today] : null;
@@ -55,4 +59,21 @@ export const freeCardHidden = (d: Pick<AppData, 'settings'>, today: string): boo
 
 export function hideFreeCard(day: string) {
   return (d: AppData): AppData => ({ ...d, settings: { ...d.settings, freeCardHiddenOn: day } });
+}
+
+/** O convite "Hoje eu chuto o balde" aparece no Início? Não se foi arrastado hoje nem nas 72h depois de usar. */
+export const freeInviteShown = (d: Pick<AppData, 'settings'>, today: string, now: number): boolean =>
+  !freeCardHidden(d, today) && now - (d.settings.freeUsedAt || 0) >= FREE_REST_MS;
+
+/** "Chutar o balde" no ⋮ do Início: quando o convite não está no Início e o dia livre está desligado. */
+export const freeInMenu = (d: Pick<AppData, 'settings' | 'freeDay'>, today: string, now: number): boolean =>
+  !isFreeDay(d, today) && !freeInviteShown(d, today, now);
+
+/** Barra de percurso do dia livre: quanto do dia já passou (0 a 1) e quanto falta ("9h40", "25 min"). */
+export function freeDayProgress(now: Date): { done: number; left: string } {
+  const min = now.getHours() * 60 + now.getMinutes();
+  const rest = Math.max(0, 1440 - min);
+  const h = Math.floor(rest / 60);
+  const m = rest % 60;
+  return { done: min / 1440, left: h ? `${h}h${String(m).padStart(2, '0')}` : `${m} min` };
 }

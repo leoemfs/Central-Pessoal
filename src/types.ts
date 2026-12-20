@@ -433,6 +433,8 @@ export interface Settings {
   journalMemoHiddenOn: string;
   /** Dia em que o cartão do Dia livre foi arrastado para fora do Início (volta no dia seguinte). */
   freeCardHiddenOn: string;
+  /** Quando o dia livre foi ligado pela última vez (ms): o convite some do Início por 72h. 0 = nunca. */
+  freeUsedAt: number;
   /** M17: categorias das notas (fichas em Notas). */
   noteCategories: string[];
   /** M17: etiquetas das ideias (fichas em Ideias). */
