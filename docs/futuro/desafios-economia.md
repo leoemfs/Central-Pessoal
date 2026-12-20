@@ -1,6 +1,6 @@
 # N19 Desafios de Economia (Finanças)
 
-> **Status: aprovado (20/12).** Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
+> **Status: Parte A feita (v0.270.0, 20/12); próxima: Parte B.** Aprovado em 20/12. Decisões do Leonardo: o rendimento **conta para a meta**. Prévia simples aprovada: https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb (tela do desafio, Guardar, Criar, Atualizar saldo).
 > **Afeta:** Finanças (caixinhas, contas, balanço do mês), Início (widget Guardar hoje), sino (avisos), Jornada (missões e marcos), Revisão semanal, Objetivos (N10).
 
 ## A ideia
@@ -64,8 +64,15 @@ interface Desafio {
 ## Partes (uma sessão nova cada)
 | Parte | O que entra | Tam. |
 |---|---|---|
-| A | Dados, geração, criar/transformar, tela com grade, guardar marcando, crédito, retirada, pausar, arquivar, testes | M+ |
+| A | Dados, geração, criar/transformar, tela com grade, guardar marcando, crédito, retirada, pausar, arquivar, testes | M+ (**feito, v0.270.0**) |
 | B | Lembretes (sino, Guardar hoje, Jornada), adiar, pular, trocar valor, pôr/tirar prazo | M |
 | C | Saldo informado, movimentos `rendimento`/`ajuste`, ajuste nas contas | M |
 | D | Simulação bruta e líquida, previsão de conclusão | M |
 | E | Objetivos, Revisão, marcos da Jornada, Novidades, README | P |
+
+## Como ficou a Parte A (v0.270.0)
+- Regras em `src/desafios.ts` (testes em `src/desafios.test.ts`); tela em `src/modules/financas/Desafio.tsx` (rota `#/financas/desafio/<id>`, `#/financas/novo-desafio` abre o formulário).
+- Campo extra além do modelo: **`saldoInicial`** (quanto a caixinha tinha ao virar desafio; conta só com `contarSaldoInicial`). O saldo inicial marca quadradinhos com `moveId: 'inicial'`.
+- Guardado = saldo inicial (se conta) + depósitos − retiradas com `desafioId`. O Guardar/Tirar da caixinha comum e do Início entram no desafio da caixinha.
+- Uma caixinha tem no máximo um desafio em andamento (ativo, pausado ou concluído); arquivado libera a caixinha e aparece em "Desafios encerrados", com Desarquivar.
+- Pausar ainda deixa guardar (os lembretes da Parte B é que param). "Atualizar saldo" fica para a Parte C.

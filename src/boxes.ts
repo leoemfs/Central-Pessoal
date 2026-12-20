@@ -27,6 +27,7 @@ export function normalizeBox(b: Rec): SavingsBox {
           kind: m.kind === 'plano' || m.kind === 'retirada' ? m.kind : 'extra',
           reason: m.reason === 'realizei' || m.reason === 'emergencia' || m.reason === 'outro' ? m.reason : null,
           note: typeof m.note === 'string' ? m.note : '',
+          ...(typeof m.desafioId === 'string' ? { desafioId: m.desafioId } : {}),
         }))
     : [];
   const target = num(b.target);
@@ -93,21 +94,22 @@ function patch(id: string, fn: (b: SavingsBox) => SavingsBox) {
 }
 
 /** Guardar. "plano" só quando o período ainda não foi cumprido; senão vira "extra". */
-export function deposit(id: string, amount: number, date: string, asPlan: boolean) {
+export function deposit(id: string, amount: number, date: string, asPlan: boolean, extra: { moveId?: string; desafioId?: string } = {}) {
   return patch(id, (b) => {
     const per = planPeriod(b, date);
     const planDone = per ? b.moves.some((m) => m.kind === 'plano' && m.date >= per.start && m.date <= per.end) : true;
     const kind: BoxMove['kind'] = asPlan && b.plan && !planDone ? 'plano' : 'extra';
-    const next = { ...b, moves: [...b.moves, { id: uid(), date, amount, kind, reason: null, note: '' }] };
+    const move: BoxMove = { id: extra.moveId ?? uid(), date, amount, kind, reason: null, note: '', ...(extra.desafioId ? { desafioId: extra.desafioId } : {}) };
+    const next = { ...b, moves: [...b.moves, move] };
     return { ...next, marks: [...b.marks, ...newMarks(b, balance(next))].sort((x, y) => x - y) };
   });
 }
 
 /** Tirar, com o motivo (opcional). "Realizei o objetivo" fecha a caixinha (fica no histórico). Tirar nunca desfaz marcos. */
-export function withdraw(id: string, amount: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null) {
+export function withdraw(id: string, amount: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null, desafioId?: string) {
   return patch(id, (b) => ({
     ...b,
-    moves: [...b.moves, { id: uid(), date, amount, kind: 'retirada', reason, note: '' }],
+    moves: [...b.moves, { id: uid(), date, amount, kind: 'retirada', reason, note: '', ...(desafioId ? { desafioId } : {}) }],
     realizedAt: reason === 'realizei' ? date : b.realizedAt,
   }));
 }

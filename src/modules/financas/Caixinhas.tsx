@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useStore } from '../../store';
 import { remove, upsert } from '../../actions';
-import { balance, BOX_COLORS, deposit, newBox, newMarks, pendingBoxes, planStatus, progress, removeMove, savedInMonth, timeToGoal, withdraw } from '../../boxes';
+import { balance, BOX_COLORS, deposit, newBox, newMarks, pendingBoxes, planStatus, progress, savedInMonth, timeToGoal, withdraw } from '../../boxes';
+import { apagarMovimento, desafioDaCaixinha, guardado, guardarNoDesafio, progresso, retirarDoDesafio } from '../../desafios';
+import { navigate } from '../../router';
+import { DesafioForm, desafioRoute } from './Desafio';
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
@@ -15,12 +18,15 @@ const REASONS = [
 ];
 
 /** Aba "Caixinhas" de Finanças. */
-export function CaixinhasTab({ month, newOpen, onNewClose }: { month: string; newOpen: boolean; onNewClose: () => void }) {
+export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafioClose }: { month: string; newOpen: boolean; onNewClose: () => void; desafioOpen: boolean; onDesafioClose: () => void }) {
   const { data } = useStore();
   const today = todayISO();
   const [form, setForm] = useState<SavingsBox | 'new' | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [move, setMove] = useState<{ id: string; kind: 'guardar' | 'tirar' } | null>(null);
+  const [desafio, setDesafio] = useState<string | 'novo' | null>(null);
+  const showDesafio = desafio ?? (desafioOpen ? 'novo' : null);
+  const arquivados = data.desafios.filter((d) => d.situacao === 'arquivado' || d.situacao === 'concluido' || d.situacao === 'cancelado');
   const active = data.boxes.filter((b) => !b.realizedAt);
   const done = data.boxes.filter((b) => b.realizedAt);
   const total = active.reduce((s, b) => s + balance(b), 0);
@@ -87,9 +93,10 @@ export function CaixinhasTab({ month, newOpen, onNewClose }: { month: string; ne
         </section>
       ) : (
         <div className="stack">
-          {active.map((b) => (
-            <BoxCard key={b.id} b={b} today={today} onOpen={() => setDetail(b.id)} />
-          ))}
+          {active.map((b) => {
+            const d = desafioDaCaixinha(data, b.id);
+            return <BoxCard key={b.id} b={b} today={today} onOpen={() => (d ? navigate(desafioRoute(d.id)) : setDetail(b.id))} />;
+          })}
         </div>
       )}
 
@@ -117,8 +124,31 @@ export function CaixinhasTab({ month, newOpen, onNewClose }: { month: string; ne
         </section>
       )}
 
+      {arquivados.length > 0 && (
+        <section className="card">
+          <div className="card-head">
+            <h2>Desafios encerrados</h2>
+            <Pill>{arquivados.length}</Pill>
+          </div>
+          <ul className="list">
+            {arquivados.map((d) => (
+              <li key={d.id}>
+                <button type="button" className="row" onClick={() => navigate(desafioRoute(d.id))}>
+                  <Icon name="flag" size={18} />
+                  <div className="row-body">
+                    <span className="row-title">{d.nome}</span>
+                    <span className="row-meta">{d.situacao === 'concluido' ? 'Concluído' : 'Arquivado'} · {formatMoney(guardado(d, data.boxes.find((b) => b.id === d.boxId)))} de {formatMoney(d.meta)}</span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {showDesafio && <DesafioForm boxId={showDesafio === 'novo' ? undefined : showDesafio} onClose={() => { setDesafio(null); onDesafioClose(); }} />}
       {showForm && <BoxForm box={showForm === 'new' ? undefined : showForm} onClose={closeForm} />}
-      {detail && <BoxDetail id={detail} onClose={() => setDetail(null)} onEdit={(b) => setForm(b)} onMove={(kind) => setMove({ id: detail, kind })} />}
+      {detail && <BoxDetail id={detail} onClose={() => setDetail(null)} onEdit={(b) => setForm(b)} onMove={(kind) => setMove({ id: detail, kind })} onDesafio={() => { setDesafio(detail); setDetail(null); }} />}
       {move && <MoveSheet id={move.id} kind={move.kind} onClose={() => setMove(null)} />}
     </>
   );
@@ -130,6 +160,28 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
   const eta = timeToGoal(b, bal);
   const { data } = useStore();
   const bank = b.accountId ? data.accounts.find((a) => a.id === b.accountId)?.name : undefined;
+  const d = desafioDaCaixinha(data, b.id);
+  if (d) {
+    const g = guardado(d, b);
+    const feitos = d.quadrados.filter((q) => q.por).length;
+    return (
+      <button type="button" className="card box-card" onClick={onOpen}>
+        <div className="box-head">
+          <span className="dot" style={{ background: b.color }} />
+          <strong>{d.nome}</strong>
+          {d.situacao === 'pausado' ? <Pill>Pausado</Pill> : g >= d.meta ? <Pill tone="green">Meta alcançada</Pill> : <Pill tone="blue">Desafio</Pill>}
+        </div>
+        <div className="box-amount">
+          <span className="value">{formatMoney(g)}</span>
+          <span className="muted">de {formatMoney(d.meta)}</span>
+        </div>
+        <Progress pct={progresso(d, b) * 100} />
+        <span className="muted small">
+          {feitos} de {d.quadrados.length} quadradinhos{bank ? ` · ${bank}` : ''}
+        </span>
+      </button>
+    );
+  }
   return (
     <button type="button" className="card box-card" onClick={onOpen}>
       <div className="box-head">
@@ -152,7 +204,7 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
   );
 }
 
-function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () => void; onEdit: (b: SavingsBox) => void; onMove: (k: 'guardar' | 'tirar') => void }) {
+function BoxDetail({ id, onClose, onEdit, onMove, onDesafio }: { id: string; onClose: () => void; onEdit: (b: SavingsBox) => void; onMove: (k: 'guardar' | 'tirar') => void; onDesafio: () => void }) {
   const { data, update } = useStore();
   const b = data.boxes.find((x) => x.id === id);
   if (!b) return null;
@@ -209,6 +261,11 @@ function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () =>
           </button>
         </div>
       )}
+      {!b.realizedAt && !desafioDaCaixinha(data, b.id) && (
+        <button type="button" className="btn soft block" onClick={onDesafio}>
+          <Icon name="grid" size={18} /> <span className="accent">Transformar em desafio</span>
+        </button>
+      )}
       <div className="field">
         <span className="field-label">Histórico</span>
         {moves.length === 0 ? (
@@ -225,7 +282,7 @@ function BoxDetail({ id, onClose, onEdit, onMove }: { id: string; onClose: () =>
                   {m.kind === 'retirada' ? '−' : '+'}
                   {formatMoney(m.amount)}
                 </strong>
-                <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro?') && update(removeMove(b.id, m.id))}>
+                <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro?') && update(apagarMovimento(b.id, m.id))}>
                   <Icon name="trash" size={16} />
                 </button>
               </li>
@@ -344,6 +401,8 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
   const balanceHint = useBalanceHint();
   if (!b) return null;
   const bal = balance(b);
+  // N19: caixinha com desafio: o movimento entra no desafio (marca ou desmarca quadradinhos).
+  const des = desafioDaCaixinha(data, b.id);
   const guardar = kind === 'guardar';
   // M59: o motivo de tirar ficou opcional.
   const ok = cents > 0 && date && (guardar || cents / 100 <= bal + 0.001);
@@ -352,13 +411,13 @@ export function MoveSheet({ id, kind, onClose }: { id: string; kind: 'guardar' |
     const v = cents / 100;
     if (guardar) {
       const marks = newMarks(b!, bal + v);
-      update(deposit(b!.id, v, date, asPlan));
+      update(des ? guardarNoDesafio(des.id, v, date) : deposit(b!.id, v, date, asPlan));
       const top = marks[marks.length - 1];
       if (top === 100) notify('Meta alcançada! 🎉', `${b!.name}: ${formatMoney(bal + v)} guardados.`);
       else if (top) notify(`${b!.name}: ${top}% da meta!`, `Faltam ${formatMoney(b!.target! - bal - v)}.`);
       else notify('Guardado', `${formatMoney(v)} em ${b!.name}.`);
     } else {
-      update(withdraw(b!.id, v, date, reason));
+      update(des ? retirarDoDesafio(des.id, v, date, reason) : withdraw(b!.id, v, date, reason));
       notify(reason === 'realizei' ? 'Objetivo realizado! 🎉' : 'Registrado', reason === 'realizei' ? `${b!.name} fica no histórico, com a medalha.` : `Saldo de ${b!.name}: ${formatMoney(bal - v)}.`);
     }
     onClose();

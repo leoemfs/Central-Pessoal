@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.270.0', date: '20/12', items: ['**Desafios de Economia:** em Finanças › Caixinhas, o **+ › Desafio de economia** (ou **Transformar em desafio** numa caixinha) cria uma **grade de quadradinhos** com valores variados que somam a meta. Ao **Guardar**, o app marca os quadradinhos que o valor fecha (dá para trocar tocando); o que sobra vira **crédito**. Tirar dinheiro desmarca só o necessário. No ⋮: Editar, Sortear de novo, Retirar, Pausar, Concluir, Arquivar e Histórico.'] },
   { version: '0.269.0', date: '17/12', items: ['**Dia livre:** ligado, vira uma **barra fininha** que vai enchendo até o fim do dia. Depois de usar, o convite "Hoje eu chuto o balde" descansa 72h; arrastado para o lado, volta amanhã. Nesses casos, chute o balde pelo **⋮ do Início**.'] },
   { version: '0.268.0', date: '17/12', items: ['**Novidades no Início:** a cada atualização, este cartão mostra o que mudou. Todas ficam em ⋮ › Novidades.'] },
   { version: '0.267.0', date: '16/12', items: ['**Estudos › Livros:** anexe PDF ou EPUB e leia no app, com marca de página e "continuar de onde parou".'] },

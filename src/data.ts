@@ -7,6 +7,7 @@ import { normalizeAgendaView, normalizeModes } from './widgets.ts';
 import { suggestAttributes } from './habits.ts';
 import { emptyProfile, moveProfileGoals, normalizeProfile } from './profile.ts';
 import { normalizeBox } from './boxes.ts';
+import { normalizeDesafio } from './desafios.ts';
 import { MOOD_TAGS, normalizeMoods } from './mood.ts';
 import { normalizeVoucher } from './vouchers.ts';
 import { normalizeAccount, normalizeTransfer } from './accounts.ts';
@@ -79,6 +80,7 @@ export function emptyData(): AppData {
     settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
+    desafios: [],
     moods: {},
     budgets: {},
     listCategories: DEFAULT_LIST_CATEGORIES.map((c) => ({ ...c })),
@@ -287,6 +289,7 @@ export function normalize(raw: unknown): AppData {
     // Quem já tinha dados (atualização ou backup) não vê a entrevista de surpresa.
     profile: normalizeProfile(r.profile, Object.keys(r).length > 0),
     boxes: list<Record<string, unknown>>(r.boxes).map(normalizeBox),
+    desafios: list<Record<string, unknown>>(r.desafios).filter((x) => typeof x.id === 'string' && typeof x.boxId === 'string').map(normalizeDesafio),
     moods: normalizeMoods(r.moods),
     budgets: isRec(r.budgets) ? Object.fromEntries(Object.entries(r.budgets).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > 0)) : {},
     ...normalizeListData(r),

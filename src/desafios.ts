@@ -1,0 +1,325 @@
+/**
+ * N19 Desafios de Economia: uma grade de quadradinhos com valores variados que somam a meta,
+ * em cima de uma caixinha. O dinheiro mora só nos movimentos da caixinha (`SavingsBox.moves`);
+ * o desafio guarda a grade e quais quadradinhos cada depósito marcou.
+ * Detalhe em docs/futuro/desafios-economia.md.
+ */
+import type { AppData, Desafio, DesafioQuadrado, SavingsBox } from './types.ts';
+import { deposit, removeMove, withdraw } from './boxes.ts';
+import { diffDays } from './habits.ts';
+import { sum, todayISO, uid } from './utils.ts';
+
+type Rec = Record<string, unknown>;
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
+const cents = (v: number) => Math.round(v * 100);
+const reais = (c: number) => c / 100;
+
+/** Mais quadradinhos que isso deixa a grade ilegível (e a conta pesada). */
+export const MAX_QUADRADOS = 400;
+
+// ---------- Geração da grade ----------
+
+const redondo = (v: number) => v <= 50 || (v <= 200 && v % 10 === 0) || (v <= 500 && v % 50 === 0) || v % 100 === 0;
+
+/** Escada de valores "redondos" entre o mínimo e o máximo, nos múltiplos do passo. */
+export function escada(min: number, max: number, passo: number): number[] {
+  const lo = Math.ceil(min / passo) * passo;
+  const hi = Math.floor(max / passo) * passo;
+  const out: number[] = [];
+  for (let v = lo; v <= hi; v += passo) if (v === lo || v === hi || redondo(v)) out.push(v);
+  return out.length ? out : [max];
+}
+
+/** Quantos períodos (dias, semanas ou meses) cabem do início ao prazo, contando os dois. */
+export function periodos(inicio: string, prazo: string, freq: Desafio['frequencia']): number {
+  if (prazo < inicio) return 0;
+  const dias = diffDays(inicio, prazo);
+  if (freq === 'dia') return dias + 1;
+  if (freq === 'semana') return Math.floor(dias / 7) + 1;
+  const [y1, m1, d1] = inicio.split('-').map(Number);
+  const [y2, m2, d2] = prazo.split('-').map(Number);
+  return (y2 - y1) * 12 + (m2 - m1) + (d2 >= d1 ? 1 : 0);
+}
+
+/** Com prazo, dá para fechar a meta sem passar do máximo por período? */
+export const viavel = (meta: number, max: number, n: number | null) => !n || n * max >= meta;
+
+/**
+ * Sorteia os valores da grade. A soma é sempre exatamente a meta.
+ * Com `n` (períodos até o prazo), mira em uns `n` quadradinhos de média meta/n.
+ */
+export function gerarValores(o: { meta: number; min: number; max: number; passo: number; n?: number | null }, rnd: () => number = Math.random): number[] {
+  const meta = cents(o.meta);
+  const max = cents(Math.max(o.min, o.max));
+  const min = cents(Math.min(o.min, o.max));
+  const passo = cents(o.passo);
+  if (meta <= 0 || max <= 0) return [];
+  let lad = escada(o.min, Math.max(o.min, o.max), o.passo).map(cents);
+  if (o.n && o.n > 0) {
+    const media = meta / o.n;
+    const perto = lad.filter((v) => v >= media * 0.5 && v <= media * 1.6);
+    if (perto.length) lad = perto;
+  }
+  const out: number[] = [];
+  let resto = meta;
+  while (resto > max && out.length < MAX_QUADRADOS) {
+    const ok = lad.filter((v) => v <= resto && (resto - v === 0 || resto - v >= min));
+    const v = ok.length ? ok[Math.floor(rnd() * ok.length)] : Math.min(max, resto - min);
+    out.push(v);
+    resto -= v;
+  }
+  if (resto > 0) {
+    if (resto >= min || out.length === 0) out.push(resto);
+    else {
+      // Sobra menor que o mínimo: soma num anterior que caiba no máximo; senão, divide o último em dois.
+      const i = out.findIndex((v) => v + resto <= max);
+      if (i >= 0) out[i] += resto;
+      else {
+        const tot = out.pop()! + resto;
+        let a = Math.round(tot / 2 / passo) * passo;
+        if (a <= 0 || a >= tot) a = Math.floor(tot / 2);
+        out.push(a, tot - a);
+      }
+    }
+  }
+  return out.map(reais);
+}
+
+const quadrado = (valor: number): DesafioQuadrado => ({ id: uid(), valor, moveId: null, por: null });
+
+// ---------- Contas do desafio ----------
+
+export const movimentos = (d: Desafio, b: SavingsBox) => b.moves.filter((m) => m.desafioId === d.id);
+
+/** Guardado no desafio: depósitos − retiradas feitos nele (+ o saldo inicial, se escolhido). */
+export function guardado(d: Desafio, b: SavingsBox | undefined): number {
+  const mov = b ? movimentos(d, b).map((m) => (m.kind === 'retirada' ? -m.amount : m.amount)) : [];
+  return sum([d.contarSaldoInicial ? d.saldoInicial : 0, ...mov]);
+}
+
+/** Soma dos quadradinhos marcados por depósito. */
+export const marcado = (d: Desafio) => sum(d.quadrados.filter((q) => q.por === 'deposito').map((q) => q.valor));
+export const abertos = (d: Desafio) => d.quadrados.filter((q) => !q.por);
+
+/** Crédito: guardado que ainda não fecha um quadradinho inteiro (quadradinho "meio cheio"). */
+export const credito = (d: Desafio, b: SavingsBox | undefined) => Math.max(0, sum([guardado(d, b), -marcado(d)]));
+
+export const progresso = (d: Desafio, b: SavingsBox | undefined) => (d.meta > 0 ? Math.max(0, Math.min(1, guardado(d, b) / d.meta)) : 0);
+
+/**
+ * Escolhe quadradinhos pela soma, com o menor número de quadradinhos possível:
+ * `ate`: a maior soma que não passa do alvo (exata quando existe);
+ * `pelomenos`: a menor soma que chega ao alvo.
+ */
+export function escolher(itens: { id: string; valor: number }[], alvo: number, modo: 'ate' | 'pelomenos'): string[] {
+  const xs = itens.map((i) => ({ id: i.id, w: cents(i.valor) })).filter((i) => i.w > 0);
+  const a = cents(alvo);
+  if (!xs.length || a <= 0) return [];
+  const total = xs.reduce((s, i) => s + i.w, 0);
+  if (modo === 'pelomenos' && a >= total) return xs.map((i) => i.id);
+  const mdc = (x: number, y: number): number => (y ? mdc(y, x % y) : x);
+  const g = xs.reduce((s, i) => mdc(s, i.w), 0);
+  const cap = Math.floor((modo === 'ate' ? Math.min(a, total) : total) / g);
+  if (xs.length * (cap + 1) > 3_000_000) {
+    // Grade grande demais para a conta exata: vai pelo jeito simples.
+    const ord = [...xs].sort((p, q) => (modo === 'ate' ? q.w - p.w : p.w - q.w));
+    const ids: string[] = [];
+    let s = 0;
+    for (const i of ord) {
+      if (modo === 'ate' ? s + i.w <= a : s < a) {
+        ids.push(i.id);
+        s += i.w;
+      }
+    }
+    return ids;
+  }
+  const best = new Array<number>(cap + 1).fill(Infinity);
+  best[0] = 0;
+  const keep = xs.map(() => new Uint8Array(cap + 1));
+  xs.forEach((it, k) => {
+    const w = it.w / g;
+    for (let s = cap; s >= w; s--) {
+      if (best[s - w] + 1 < best[s]) {
+        best[s] = best[s - w] + 1;
+        keep[k][s] = 1;
+      }
+    }
+  });
+  const unit = a / g;
+  let s = -1;
+  if (modo === 'ate') {
+    for (let t = Math.min(cap, Math.floor(unit)); t >= 0; t--) if (best[t] < Infinity) { s = t; break; }
+  } else {
+    for (let t = Math.ceil(unit); t <= cap; t++) if (best[t] < Infinity) { s = t; break; }
+  }
+  if (s <= 0) return [];
+  const ids: string[] = [];
+  for (let k = xs.length - 1; k >= 0 && s > 0; k--) {
+    if (keep[k][s]) {
+      ids.push(xs[k].id);
+      s -= xs[k].w / g;
+    }
+  }
+  return ids;
+}
+
+/** Quadradinhos abertos propostos para marcar com o que está disponível (crédito + depósito). */
+export const proporMarcacao = (d: Desafio, disponivel: number) => escolher(abertos(d), disponivel, 'ate');
+
+/** Marca os quadradinhos com o depósito (só os abertos). */
+export function marcar(d: Desafio, ids: string[], moveId: string): Desafio {
+  const set = new Set(ids);
+  return { ...d, quadrados: d.quadrados.map((q) => (set.has(q.id) && !q.por ? { ...q, moveId, por: 'deposito' as const } : q)) };
+}
+
+const desmarcar = (q: DesafioQuadrado): DesafioQuadrado => ({ ...q, moveId: null, por: null });
+
+/** Depois de uma retirada: se o crédito não bastou, desmarca o mínimo de quadradinhos (a sobra vira crédito). */
+export function ajustar(d: Desafio, guardadoAgora: number): Desafio {
+  const falta = sum([marcado(d), -guardadoAgora]);
+  if (falta <= 0) return d;
+  const ids = new Set(escolher(d.quadrados.filter((q) => q.por === 'deposito'), falta, 'pelomenos'));
+  return { ...d, quadrados: d.quadrados.map((q) => (ids.has(q.id) ? desmarcar(q) : q)) };
+}
+
+/** "Sortear de novo": só os quadradinhos abertos mudam; os marcados ficam. */
+export function sortearDeNovo(d: Desafio, rnd: () => number = Math.random): Desafio {
+  const fechados = d.quadrados.filter((q) => q.por);
+  const falta = sum([d.meta, -sum(fechados.map((q) => q.valor))]);
+  return { ...d, quadrados: [...fechados, ...gerarValores({ meta: falta, min: d.min, max: d.max, passo: d.passo }, rnd).map(quadrado)] };
+}
+
+// ---------- Criar e normalizar ----------
+
+export interface NovoDesafio {
+  boxId: string;
+  nome: string;
+  meta: number;
+  prazo: string | null;
+  frequencia: Desafio['frequencia'];
+  min: number;
+  max: number;
+  passo: 5 | 10;
+  contarSaldoInicial: boolean;
+  saldoInicial: number;
+  inicio?: string;
+}
+
+export function novoDesafio(p: NovoDesafio, rnd: () => number = Math.random): Desafio {
+  const inicio = p.inicio ?? todayISO();
+  const n = p.prazo ? periodos(inicio, p.prazo, p.frequencia) : null;
+  const base: Desafio = {
+    id: uid(), boxId: p.boxId, nome: p.nome.trim() || 'Desafio', meta: p.meta, prazo: p.prazo, frequencia: p.frequencia,
+    min: Math.min(p.min, p.max), max: Math.max(p.min, p.max), passo: p.passo, quadrados: [],
+    contarSaldoInicial: p.contarSaldoInicial, saldoInicial: p.contarSaldoInicial ? p.saldoInicial : 0,
+    pulados: [], adiadoAte: null, valorSugerido: null, rendimento: { tipo: 'nenhum', isentoIR: false }, saldosInformados: [],
+    situacao: 'ativo', criadoEm: new Date().toISOString(), inicio,
+  };
+  const d = { ...base, quadrados: gerarValores({ meta: p.meta, min: base.min, max: base.max, passo: p.passo, n }, rnd).map(quadrado) };
+  // O saldo inicial que conta já marca os quadradinhos que ele cobre.
+  return d.saldoInicial > 0 ? marcar(d, proporMarcacao(d, d.saldoInicial), 'inicial') : d;
+}
+
+export function normalizeDesafio(r: Rec): Desafio {
+  const meta = Math.max(0, num(r.meta, 0));
+  const min = Math.max(0.01, num(r.min, 10));
+  const max = Math.max(min, num(r.max, 100));
+  const rend = isRec(r.rendimento) ? r.rendimento : {};
+  const tipos = ['nenhum', 'cdi', 'poupanca', 'fixa', 'outro'] as const;
+  const situacoes = ['ativo', 'pausado', 'concluido', 'cancelado', 'arquivado'] as const;
+  return {
+    id: r.id as string,
+    boxId: r.boxId as string,
+    nome: typeof r.nome === 'string' && r.nome.trim() ? r.nome : 'Desafio',
+    meta,
+    prazo: typeof r.prazo === 'string' ? r.prazo : null,
+    frequencia: r.frequencia === 'dia' || r.frequencia === 'mes' ? r.frequencia : 'semana',
+    min,
+    max,
+    passo: r.passo === 5 ? 5 : 10,
+    quadrados: Array.isArray(r.quadrados)
+      ? r.quadrados.filter((q): q is Rec => isRec(q) && num(q.valor, 0) > 0).map((q) => {
+          const por = q.por === 'deposito' || q.por === 'rendimento' ? q.por : null;
+          return { id: typeof q.id === 'string' ? q.id : uid(), valor: q.valor as number, moveId: por && typeof q.moveId === 'string' ? q.moveId : null, por };
+        })
+      : [],
+    contarSaldoInicial: r.contarSaldoInicial === true,
+    saldoInicial: r.contarSaldoInicial === true ? Math.max(0, num(r.saldoInicial, 0)) : 0,
+    pulados: Array.isArray(r.pulados) ? r.pulados.filter((x): x is string => typeof x === 'string') : [],
+    adiadoAte: typeof r.adiadoAte === 'string' ? r.adiadoAte : null,
+    valorSugerido: typeof r.valorSugerido === 'number' ? r.valorSugerido : null,
+    rendimento: {
+      tipo: tipos.includes(rend.tipo as never) ? (rend.tipo as Desafio['rendimento']['tipo']) : 'nenhum',
+      ...(typeof rend.pct === 'number' ? { pct: rend.pct } : {}),
+      ...(typeof rend.taxaAno === 'number' ? { taxaAno: rend.taxaAno } : {}),
+      ...(typeof rend.taxaInformadaEm === 'string' ? { taxaInformadaEm: rend.taxaInformadaEm } : {}),
+      isentoIR: rend.isentoIR === true,
+    },
+    saldosInformados: Array.isArray(r.saldosInformados)
+      ? r.saldosInformados.filter((s): s is { data: string; valor: number } => isRec(s) && typeof s.data === 'string' && typeof s.valor === 'number')
+      : [],
+    situacao: situacoes.includes(r.situacao as never) ? (r.situacao as Desafio['situacao']) : 'ativo',
+    criadoEm: typeof r.criadoEm === 'string' ? r.criadoEm : new Date().toISOString(),
+    inicio: typeof r.inicio === 'string' ? r.inicio : todayISO(),
+  };
+}
+
+// ---------- Ações nos dados ----------
+
+/** O desafio em andamento de uma caixinha (arquivado ou cancelado não conta). */
+export const desafioDaCaixinha = (data: Pick<AppData, 'desafios'>, boxId: string) =>
+  data.desafios.find((d) => d.boxId === boxId && d.situacao !== 'arquivado' && d.situacao !== 'cancelado');
+
+function patchDesafio(id: string, fn: (d: Desafio, data: AppData) => Desafio) {
+  return (data: AppData): AppData => ({ ...data, desafios: data.desafios.map((d) => (d.id === id ? fn(d, data) : d)) });
+}
+
+/**
+ * Guardar no desafio: um depósito na caixinha (marcado com o desafio) e os quadradinhos que ele fecha.
+ * `ids` = escolha da pessoa; se passar do disponível (crédito + valor), volta para a proposta do app.
+ */
+export function guardarNoDesafio(id: string, valor: number, date: string, ids?: string[]) {
+  return (data: AppData): AppData => {
+    const d = data.desafios.find((x) => x.id === id);
+    if (!d) return data;
+    const moveId = uid();
+    const next = deposit(d.boxId, valor, date, false, { moveId, desafioId: d.id })(data);
+    return patchDesafio(id, (dd, all) => {
+      const disponivel = sum([credito(dd, all.boxes.find((b) => b.id === dd.boxId)), 0]);
+      const abertosIds = new Set(abertos(dd).map((q) => q.id));
+      const escolha = ids?.filter((x) => abertosIds.has(x));
+      const soma = sum(dd.quadrados.filter((q) => escolha?.includes(q.id)).map((q) => q.valor));
+      return marcar(dd, escolha && soma <= disponivel + 0.001 ? escolha : proporMarcacao(dd, disponivel), moveId);
+    })(next);
+  };
+}
+
+/** Retirar: consome o crédito; se não bastar, desmarca quadradinhos. O histórico da caixinha fica. */
+export function retirarDoDesafio(id: string, valor: number, date: string, reason: 'realizei' | 'emergencia' | 'outro' | null) {
+  return (data: AppData): AppData => {
+    const d = data.desafios.find((x) => x.id === id);
+    if (!d) return data;
+    const next = withdraw(d.boxId, valor, date, reason, d.id)(data);
+    return patchDesafio(id, (dd, all) => ajustar(dd, guardado(dd, all.boxes.find((b) => b.id === dd.boxId))))(next);
+  };
+}
+
+/** Apagar um registro da caixinha: os quadradinhos que ele marcou voltam a ficar abertos. */
+export function apagarMovimento(boxId: string, moveId: string) {
+  return (data: AppData): AppData => {
+    const next = removeMove(boxId, moveId)(data);
+    return {
+      ...next,
+      desafios: next.desafios.map((d) => {
+        if (d.boxId !== boxId) return d;
+        const solto = { ...d, quadrados: d.quadrados.map((q) => (q.moveId === moveId ? desmarcar(q) : q)) };
+        return ajustar(solto, guardado(solto, next.boxes.find((b) => b.id === boxId)));
+      }),
+    };
+  };
+}
+
+export const mudarSituacao = (id: string, situacao: Desafio['situacao']) => patchDesafio(id, (d) => ({ ...d, situacao }));
+export const sortear = (id: string, rnd: () => number = Math.random) => patchDesafio(id, (d) => sortearDeNovo(d, rnd));
+export const renomear = (id: string, p: { nome: string; prazo: string | null }) => patchDesafio(id, (d) => ({ ...d, nome: p.nome.trim() || d.nome, prazo: p.prazo }));

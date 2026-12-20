@@ -14,6 +14,7 @@ import { ExpenseForm } from './ExpenseForm';
 import { InvoiceSheet } from './InvoiceSheet';
 import { IncomeForm, ReceitasTab } from './Receitas';
 import { CaixinhasTab } from './Caixinhas';
+import { DesafioTela } from './Desafio';
 import { FinGuideCard, FinGuideSheet } from './Guia';
 import { usePageMenu } from '../../PageMenu';
 import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
@@ -33,6 +34,9 @@ export function Financas({ route }: ViewProps) {
   const [invoice, setInvoice] = useState<{ cardId: string; month: string } | null>(null);
   const [incomeForm, setIncomeForm] = useState(false);
   const [boxForm, setBoxForm] = useState(false);
+  const [desafioForm, setDesafioForm] = useState(false);
+  // N19: tela de um desafio de economia (Finanças / Nome).
+  const desafioId = route.sub.startsWith('desafio/') ? route.sub.slice(8) : null;
   const [addMenu, setAddMenu] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   const [filter, setFilter] = useState<BillFilter>('todas');
@@ -40,7 +44,7 @@ export function Financas({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   // E43: o guia fica no ⋮ (antes da busca); com o cartão arquivado, dá para trazê-lo de volta.
   const guideOff = data.settings.guidesOff.includes('financas');
-  usePageMenu([
+  usePageMenu(desafioId ? [] : [
     { id: 'guia', label: 'Como usar Finanças', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'financas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'financas') } })) },
   ]);
@@ -49,6 +53,7 @@ export function Financas({ route }: ViewProps) {
     { id: 'despesa', label: 'Nova despesa', hint: 'Conta, compra ou parcela', icon: 'wallet', run: () => { setTab('mes'); setFormOpen(true); } },
     { id: 'receita', label: 'Nova entrada', hint: 'Salário, freelance, bônus…', icon: 'coins', run: () => { setTab('receitas'); setIncomeForm(true); } },
     { id: 'caixinha', label: 'Nova caixinha', hint: 'Guardar dinheiro para uma meta', icon: 'piggy', run: () => { setTab('caixinhas'); setBoxForm(true); } },
+    { id: 'desafio', label: 'Desafio de economia', hint: 'Grade de quadradinhos até a meta', icon: 'grid', run: () => { setTab('caixinhas'); setDesafioForm(true); } },
     { id: 'conta', label: 'Nova conta', hint: 'Banco, conta digital ou carteira', icon: 'bank', run: () => navigate('contas/nova') },
     { id: 'cartao', label: 'Novo cartão', hint: 'Crédito ou vale (VR/VA)', icon: 'card', run: () => navigate('contas/novo-cartao') },
   ];
@@ -63,6 +68,7 @@ export function Financas({ route }: ViewProps) {
     nova: () => (tab === 'receitas' ? setIncomeForm(true) : tab === 'caixinhas' ? setBoxForm(true) : setFormOpen(true)),
     caixinhas: () => setTab('caixinhas'),
     'nova-caixinha': () => { setTab('caixinhas'); setBoxForm(true); },
+    'novo-desafio': () => { setTab('caixinhas'); setDesafioForm(true); },
     receitas: () => setTab('receitas'),
     menu: () => setAddMenu(true),
     categorias: () => setCatsOpen(true),
@@ -103,6 +109,9 @@ export function Financas({ route }: ViewProps) {
     else if (b.expense) setDetailId(b.expense.id);
   }
 
+  // O + daqui abre o menu de Finanças (o endereço volta para financas).
+  if (desafioId) return <DesafioTela id={desafioId} />;
+
   return (
     <>
       <PageHeader title="Finanças" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} />} tabs={<Segmented label="Visão" swipe value={tab} onChange={setTab} options={[{ value: 'mes', label: 'Despesas' }, { value: 'receitas', label: 'Entradas' }, { value: 'caixinhas', label: 'Caixinhas' }]} />} />
@@ -111,7 +120,7 @@ export function Financas({ route }: ViewProps) {
       {guide && <FinGuideSheet onClose={() => setGuide(false)} />}
 
       {tab === 'caixinhas' ? (
-        <CaixinhasTab month={month} newOpen={boxForm} onNewClose={() => setBoxForm(false)} />
+        <CaixinhasTab month={month} newOpen={boxForm} onNewClose={() => setBoxForm(false)} desafioOpen={desafioForm} onDesafioClose={() => setDesafioForm(false)} />
       ) : tab === 'receitas' ? (
         <ReceitasTab month={month} />
       ) : (
