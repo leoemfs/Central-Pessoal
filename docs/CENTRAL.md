@@ -793,6 +793,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| N21 + N20 **Eventos modulares e Crescer** (simples, 21/12): eventos com chave liga/desliga e desafios como peças, a cadeia desafio → evento → rotina → Agenda, a trava de sobrecarga (medidor de carga, "pause algo antes") e um vislumbre do Crescer (feed do dia, método Kaizen com Virar desafio) | https://claude.ai/artifact/QcaQ3gUViVDbkm4Vej4tFo |
 | N19 **Desafios de Economia** (simples, 20/12, **aprovada**): tela do desafio com a grade, Guardar (marca os quadradinhos), Criar desafio e Atualizar saldo | https://claude.ai/artifact/3TMp1g21NmzKKZK8T55Enb |
 | M70 **Cards de vídeo pelo link** (simples, 16/12, **aprovada**): Músicas de estudo (playlists e músicas soltas do YT Music), vídeo dentro da aula de um curso, colar link no Notebook vira card | https://claude.ai/artifact/Sa6voXz9kJhT4MowPQqNdj |
 | M71 **Biblioteca de conteúdos** (simples, 16/12): Cursos em grade e em lista, Livros e Materiais | https://claude.ai/artifact/Y9nV2F1f2LJ1rJZmJ3CVpN |
