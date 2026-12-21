@@ -19820,3 +19820,15 @@ button.dz-q {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* N21A: eventos modulares (chave ativo · pausado e desafios como peças) */
+.ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 18px 2px 8px; }
+.ev-head .section-title { margin: 0; }
+.ev-card { display: flex; flex-direction: column; gap: 8px; }
+.ev-card-top { display: flex; align-items: center; gap: 10px; }
+.ev-card-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.ev-card-name strong { font-size: 16px; }
+.ev-paused .ev-card-name, .ev-paused .chips, .ev-paused .field-label { opacity: .6; }
+.ev-add { align-self: flex-start; }
+.ev-meta-switch { margin: 10px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+.ev-piece-static { cursor: default; }

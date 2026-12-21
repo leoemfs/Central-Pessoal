@@ -28,6 +28,7 @@ import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.t
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
+import { normalizeEventos } from './eventos.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
 import { normalizeSpecialDates } from './memorias.ts';
@@ -100,6 +101,7 @@ export function emptyData(): AppData {
     freeDay: null,
     metamorfoses: [],
     metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
+    eventos: [],
     bigGoals: [],
     people: [],
     specialDates: [],
@@ -307,6 +309,7 @@ export function normalize(raw: unknown): AppData {
     freeDay: normalizeFreeDay(r.freeDay),
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
     metaChallenges: normalizeChallenges(r.metaChallenges),
+    eventos: normalizeEventos(r.eventos),
     bigGoals: normalizeBigGoals(r.bigGoals),
     people: normalizePeople(r.people),
     specialDates: normalizeSpecialDates(r.specialDates),

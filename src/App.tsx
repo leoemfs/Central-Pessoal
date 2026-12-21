@@ -94,7 +94,7 @@ export const SECTIONS: Section[] = [
   { path: 'jornada', label: 'Jornada', icon: 'sword', view: Jornada },
   { path: 'voce', label: 'Evolução', icon: 'trendUp', view: Evolucao, fab: 'objetivos/menu' },
   // PE2: Eventos virou módulo (abas Em andamento · Anteriores; barra Desafios · Eventos · Compromisso).
-  { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos },
+  { path: 'eventos', label: 'Eventos', icon: 'star', view: Eventos, fab: 'eventos/novo' },
   { path: 'desafios', label: 'Desafios', icon: 'flag', view: MetaDesafiosPage, fab: 'desafios/novo' },
   // Endereço antigo: o Histórico virou a aba Anteriores.
   { path: 'metahist', label: 'Eventos', icon: 'star', view: Eventos },

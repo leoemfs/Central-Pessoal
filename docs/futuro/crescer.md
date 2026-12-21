@@ -24,6 +24,13 @@
 - Cadeia: desafio → evento → rotina → tarefas e compromissos na Agenda (usa o M74).
 - **Carga:** cada hábito, rotina e desafio tem um peso; acima do limite, o app **não aceita** e mostra o que pausar. Começar pela regra de carga da Metamorfose (N13).
 
+## N21A pronto (v0.276.0, 21/12)
+- Lista `eventos` (eventos próprios: nome, duração em dias ou sem fim, `pause`, `pieces`); a Metamorfose ganhou `pause`.
+- **Decidido em 21/12:** pausar o evento **pausa junto** os hábitos das peças (guarda quais pausou; só esses voltam ao religar; a pausa que a própria pessoa fez continua). O banco da Metamorfose (`metaChallenges`) é o **banco único**.
+- Peças: pôr (hábito ou tarefa), trocar (no mesmo lugar) e tirar (arquiva o hábito; tarefa aberta sai, feita fica). Excluir o evento deixa hábitos e tarefas soltos.
+- Hábitos "Parar de" não pausam (não cobram dia). Metamorfose pausada esconde o Desafio do mês; missões, pet e chefe seguem como estão (rever no N21C).
+- Ligações: sem aviso nem widget nesta parte; Jornada fica para depois.
+
 ## A decidir ao especificar
 - Crescer é módulo próprio ou entra em Eventos/Estudos (menu enxuto, PE2)?
 - Como medir o limite de carga (tempo por dia? quantidade?).

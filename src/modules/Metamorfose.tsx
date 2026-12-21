@@ -5,6 +5,7 @@
  * (`MetaCompromisso.tsx`).
  * PE2 (15/12): Eventos virou módulo. Abas Em andamento · Anteriores (#/eventos e #/eventos/anteriores; o antigo
  * #/metahist abre Anteriores); barra Desafios · Eventos · Compromisso, sempre.
+ * N21A (21/12): eventos próprios com chave ativo · pausado e desafios como peças (`EventosProprios.tsx`).
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
@@ -22,6 +23,7 @@ import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
 import { MetaClosingCard, MetaClosingScreen } from './MetaEncerramento';
 import { MetaMonthlyCard } from './MetaDesafios';
+import { EventoSheet, EventosProprios, MetaPauseRow } from './EventosProprios';
 import type { Metamorfose } from '../types';
 import cena from '../assets/metamorfose-convite.png';
 
@@ -76,7 +78,7 @@ export function Eventos({ route }: ViewProps) {
       ]}
     />
   );
-  return tab === 'anteriores' ? <Anteriores tabs={tabs} /> : <EmAndamento tabs={tabs} />;
+  return tab === 'anteriores' ? <Anteriores tabs={tabs} /> : <EmAndamento tabs={tabs} route={route} />;
 }
 
 function Anteriores({ tabs }: { tabs: ReactNode }) {
@@ -90,8 +92,15 @@ function Anteriores({ tabs }: { tabs: ReactNode }) {
   );
 }
 
-function EmAndamento({ tabs }: { tabs: ReactNode }) {
+function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route'] }) {
   const { data, update } = useStore();
+  const [novo, setNovo] = useState(false);
+  // N21A: o + de Eventos (#/eventos/novo) cria um evento próprio.
+  useEffect(() => {
+    if (route.sub !== 'novo') return;
+    setNovo(true);
+    cleanAddress('eventos');
+  }, [route.n, route.sub]);
   const today = todayISO();
   const inv = inviteFor(data, today);
   const win = inviteWindow(today);
@@ -125,6 +134,7 @@ function EmAndamento({ tabs }: { tabs: ReactNode }) {
           <span className="meta-badge">{STATUS_LABEL[cur.status]}</span>
           <h2 className="meta-title">Metamorfose {cur.year}</h2>
           <p className="muted small">Começou em {cur.startedAt ? formatDMY(cur.startedAt) : '—'} · intensidade {INTENSITIES.find((i) => i.id === cur.intensity)?.label}</p>
+          <MetaPauseRow ed={cur} />
           <ol className="meta-steps small">
             <li className="on">Convite aceito</li>
             <li className={interviewDone(cur) ? 'on' : undefined}>
@@ -180,7 +190,7 @@ function EmAndamento({ tabs }: { tabs: ReactNode }) {
         </>
       )}
 
-      {cur && <MetaMonthlyCard ed={cur} />}
+      {cur && !cur.pause && <MetaMonthlyCard ed={cur} />}
       {cur?.proposal?.acceptedAt && (
         <section className="card meta-diag">
           <ProposalSummary ed={cur} />
@@ -192,6 +202,8 @@ function EmAndamento({ tabs }: { tabs: ReactNode }) {
           <button type="button" className="btn small" onClick={() => setIv(0)}>Rever a entrevista</button>
         </section>
       )}
+      <EventosProprios meta={cur ?? null} onNew={() => setNovo(true)} />
+      {novo && <EventoSheet onClose={() => setNovo(false)} />}
       {closing && <MetaClosingScreen ed={closing} onClose={() => setClosing(null)} />}
       {cur && sign && <MetaCommitmentScreen ed={cur} onClose={() => setSign(false)} />}
       {cur && prop && <MetaProposalScreen ed={cur} onClose={() => setProp(false)} />}

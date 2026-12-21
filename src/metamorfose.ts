@@ -2,9 +2,17 @@
  * N13 (pacote 1a): Metamorfose, evento anual. Regra pura, sem interface.
  * O convite abre sozinho de 1º/12 a 31/01 para o ano seguinte (dez/2026 e jan/2027 → Metamorfose 2027).
  */
-import type { AppData, Metamorfose, MetaBossFight, MetaChoice, MetaClosing, MetaCommitment, MetaIntensity, MetaProposal, MetaRetroLine, MetaStatus } from './types.ts';
+import type { AppData, EventPause, Metamorfose, MetaBossFight, MetaChoice, MetaClosing, MetaCommitment, MetaIntensity, MetaProposal, MetaRetroLine, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 import { normalizeMonthly } from './metaDesafios.ts';
+
+/** N21A: pausa guardada de um evento (backup e dados antigos; vale também para os eventos próprios). */
+export function normalizePause(raw: unknown): EventPause | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.at !== 'string') return null;
+  return { at: r.at, habits: Array.isArray(r.habits) ? r.habits.filter((x): x is string => typeof x === 'string') : [] };
+}
 
 /** "Agora não" adia o convite por estes dias. */
 export const SNOOZE_DAYS = 3;
@@ -144,6 +152,7 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       bossFights: normalizeBossFights(x.bossFights),
       closing: normalizeClosing(x.closing),
       monthly: normalizeMonthly(x.monthly),
+      pause: normalizePause(x.pause),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }
