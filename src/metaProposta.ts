@@ -14,7 +14,7 @@ import { freeMinutes, freeText, sleepAvg, sleepNeedsCare, splitAnswer, waterDays
 import { NIGHT_AT } from './rotinas.ts';
 import { uid } from './utils.ts';
 import { withMetaGoals } from './grandes.ts';
-import { challengeHabit, challengeTask } from './metaDesafios.ts';
+import { challengeHabit, challengeTask, metaModelId } from './metaDesafios.ts';
 
 type Data = Pick<AppData, 'habits' | 'health' | 'rotinas' | 'profile' | 'study'>;
 type Ed = Pick<Metamorfose, 'answers' | 'intensity' | 'year'>;
@@ -163,7 +163,7 @@ export function baseLines(d: Data, m: Ed, today: string): BaseLine[] {
   const bad = sleepNeedsCare(d, m, today);
   const w = waterDays(d, today);
   const goal = waterSetup(d).goal;
-  const has = hasMetaModel(d, m.year) || d.rotinas.models.some((x) => !x.base);
+  const has = hasMetaModel(d, m.year) || d.rotinas.models.some((x) => !x.base && !x.evento);
   return [
     bad
       ? { area: 'sono', title: 'Sono primeiro', text: `${sl !== null ? `Média de ${fmtDuration(sl)}. ` : ''}Meta: 7 h por noite. A proposta acrescenta menos até o sono melhorar.`, warn: true }
@@ -208,7 +208,6 @@ export function saveProposal(d: AppData, id: string, patch: Partial<Pick<Metamor
 
 // ---------- Aceite ----------
 
-const metaModelId = (year: number) => `rot-meta-${year}`;
 const hasMetaModel = (d: Pick<AppData, 'rotinas'>, year: number) => d.rotinas.models.some((x) => x.id === metaModelId(year));
 const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ec4899', '#06b6d4'];
 

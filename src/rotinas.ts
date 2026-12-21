@@ -136,6 +136,8 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       blocks,
       nights,
       nightAt: HHMM.test(str(m.nightAt)) ? (m.nightAt as string) : NIGHT_AT,
+      ...(typeof m.evento === 'string' && m.evento ? { evento: m.evento } : {}),
+      ...(m.off === true ? { off: true } : {}),
     };
   });
   const ids = new Set(models.map((m) => m.id));
@@ -179,7 +181,10 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
-export const dayModels = (r: Rotinas): DayModel[] => r.models.filter((m) => !m.base);
+/** N21B.2: modelo gerado por um evento (entra em todo dia enquanto o evento está ativo; não é escolhido como modelo do dia). */
+export const isEventModel = (m: Pick<DayModel, 'evento'>): boolean => !!m.evento;
+/** Modelos que podem ser o modelo de um dia (sem o "Todos os dias" e sem os dos eventos). */
+export const dayModels = (r: Rotinas): DayModel[] => r.models.filter((m) => !m.base && !m.evento);
 
 /** O modelo do dia: o trocado para hoje, senão o da semana. '' = sem modelo. */
 export function modelIdFor(r: Rotinas, day: string): string {
@@ -189,7 +194,7 @@ export function modelIdFor(r: Rotinas, day: string): string {
 
 export function modelFor(r: Rotinas, day: string): DayModel | undefined {
   const id = modelIdFor(r, day);
-  return r.models.find((m) => m.id === id && !m.base);
+  return r.models.find((m) => m.id === id && !m.base && !m.evento);
 }
 
 export const isSkipped = (r: Rotinas, day: string): boolean => r.skipped.includes(day);
@@ -206,9 +211,11 @@ export function blocksFor(r: Rotinas, day: string): DayBlock[] {
   const m = modelFor(r, day);
   if (m?.id === FREE_ID) return [];
   const base = baseModel(r);
-  const night = m ? nightFor(r, day, m) : undefined;
-  const list = [...(m?.blocks ?? []), ...(night?.blocks ?? [])].map((b) => ({ ...b, from: m!.id }));
+  const night = m && !m.off ? nightFor(r, day, m) : undefined;
+  // N21B.2: modelo de evento pausado (off) não põe blocos no dia.
+  const list = m && !m.off ? [...m.blocks, ...(night?.blocks ?? [])].map((b) => ({ ...b, from: m.id })) : [];
   list.push(...(base?.blocks ?? []).map((b) => ({ ...b, from: base!.id })));
+  for (const em of r.models) if (em.evento && !em.off) list.push(...em.blocks.map((b) => ({ ...b, from: em.id })));
   const mv = r.moves?.[day];
   const out: DayBlock[] = mv
     ? list.flatMap((b) => (mv[b.id] ? mv[b.id].map((p, i) => ({ ...b, id: i ? `${b.id}~${i + 1}` : b.id, start: p.start, end: p.end, moved: { start: b.start, end: b.end } })) : [b]))

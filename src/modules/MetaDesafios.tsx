@@ -12,7 +12,7 @@ import { useStore } from '../store';
 import { Fullscreen, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import {
-  acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
+  acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, metaModelId, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
 } from '../metaDesafios';
 import type { Metamorfose, MetaChallenge, MetaChallengeGroup, MetaChallengeKind } from '../types';
 
@@ -155,7 +155,8 @@ export function MetaMonthlyCard({ ed }: { ed: Metamorfose }) {
   const done = monthlyOf(live, month);
   const accept = (c: MetaChallenge) => {
     update((d) => acceptMonthly(d, live.id, c, today));
-    notify('Desafio aceito', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : 'Virou hábito em Corpo e mente.');
+    const inModel = c.kind === 'diario' && data.rotinas.models.some((m) => m.id === metaModelId(live.year));
+    notify('Desafio aceito', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : inModel ? 'Virou hábito e entrou no Dia da Metamorfose, em Rotinas.' : 'Virou hábito em Corpo e mente.');
     setSkip(0);
   };
   return (
