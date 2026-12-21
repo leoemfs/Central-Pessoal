@@ -1,6 +1,6 @@
 # M70: Cards de vídeo pelo link (YouTube e YT Music)
 
-**Situação:** aprovado em 16/12 ("perfeito demais" na prévia; "pode documentar e preparar sessão para construir"). Tamanho **M**, uma sessão nova.
+**Situação:** **feito na v0.275.0 (20/12).** Aprovado em 16/12 ("perfeito demais" na prévia; "pode documentar e preparar sessão para construir"). Tamanho **M**, uma sessão nova.
 **Prévia (simples, aprovada):** https://claude.ai/artifact/Sa6voXz9kJhT4MowPQqNdj
 
 ## A ideia (palavras do Leonardo)
@@ -31,3 +31,9 @@
 ## Testes
 - `src/videoLink.test.ts`: os formatos de link, playlist, link estranho, link que não é do YouTube.
 - Navegador (Pixel 7): fonte com vídeo, colar link no Notebook, tela Músicas de estudo, o + dela.
+
+## Como ficou (v0.275.0)
+- `src/videoLink.ts` (`parseVideoLink`) e `src/musicas.ts` (guardar sem repetir, grupos e fichas), com testes. Componente `src/VideoCard.tsx` (grande e compacto) e nó do editor `src/modules/estudos/videoNode.ts` (`videoCard`; no `content` fica o link).
+- **Barra:** a de Estudos está cheia (Ciclos · Estudos · Revisar), então **Músicas de estudo** ficou no **⋮ da casa de Estudos**, com atalho **Tocar playlist** no Foco (primeira playlist de Foco, senão a primeira guardada).
+- **Materiais:** card compacto com "Vista em dd/mm" ou "Não vista"; marcar vista no lápis (**Já vi este vídeo**). Na **página do notebook** (aula), card grande com **Assistir no YouTube** e **✓ Vista**.
+- **Título automático:** pelo oEmbed do YouTube; se o navegador bloquear, o campo fica para digitar. Não deu para conferir no ambiente de teste (YouTube bloqueado lá); confira no celular.

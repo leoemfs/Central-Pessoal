@@ -9,7 +9,13 @@ import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-detai
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import type { RichNode } from '../../types';
-import { Field, notify, Sheet } from '../../ui';
+import { Field, notify, Sheet, Toggle } from '../../ui';
+import { useStore } from '../../store';
+import { appName, parseVideoLink, type VideoLink } from '../../videoLink';
+import { useVideoTitle, VideoThumb } from '../../VideoCard';
+import { addMusic } from '../../musicas';
+import { uid } from '../../utils';
+import { VideoCardNode } from './videoNode';
 import { Btn, EditBar, setType, type EditAction, type EditVariant } from './EditBar';
 
 /**
@@ -141,6 +147,8 @@ export default function RichEditor({
   const [pop, setPop] = useState(false);
   const [colors, setColors] = useState(false);
   const [link, setLink] = useState<string | null>(null);
+  // M70: link do YouTube colado: pergunta se vira card.
+  const [pasted, setPasted] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef(onChange);
@@ -162,6 +170,7 @@ export default function RichEditor({
       TaskList,
       TaskItem.configure({ nested: true }),
       Image.configure({ allowBase64: true }),
+      VideoCardNode,
       Details.configure({ persist: true, HTMLAttributes: { class: 'ed-details' } }),
       DetailsSummary,
       DetailsContent,
@@ -170,7 +179,15 @@ export default function RichEditor({
     content: doc,
     autofocus: autoFocus ? 'end' : false,
     shouldRerenderOnTransaction: true,
-    editorProps: { attributes: { class: 'ed-content', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: {
+      attributes: { class: 'ed-content', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' },
+      handlePaste: (_view, event) => {
+        const text = event.clipboardData?.getData('text/plain')?.trim() ?? '';
+        if (!parseVideoLink(text)) return false;
+        setPasted(text);
+        return true;
+      },
+    },
     onUpdate: ({ editor: e }) => {
       pending.current = e;
       window.clearTimeout(timer.current);
@@ -308,6 +325,15 @@ export default function RichEditor({
       </div>
       <EditorContent editor={e} />
       <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => (addImage(ev.target.files?.[0]), (ev.target.value = ''))} />
+      {pasted !== null && (
+        <PastedLinkSheet
+          initial={pasted}
+          onClose={() => setPasted(null)}
+          // Um parágrafo logo depois, para o cursor não ficar em cima do card (digitar apagaria o card).
+          onCard={(v, title) => e.chain().focus().insertContent([{ type: 'videoCard', attrs: { url: v.url, title } }, { type: 'paragraph' }]).run()}
+          onLink={(href) => e.chain().focus().insertContent([{ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }, { type: 'text', text: ' ' }]).run()}
+        />
+      )}
       {link !== null && (
         <LinkSheet
           href={link}
@@ -320,6 +346,70 @@ export default function RichEditor({
         />
       )}
     </div>
+  );
+}
+
+/** M70: "Link colado" (link do YouTube ou YT Music): inserir como card, só o link, e também guardar em Músicas de estudo. */
+function PastedLinkSheet({ initial, onClose, onCard, onLink }: { initial: string; onClose: () => void; onCard: (v: VideoLink, title: string) => void; onLink: (href: string) => void }) {
+  const { update } = useStore();
+  const [url, setUrl] = useState(initial);
+  const [title, setTitle] = useState('');
+  const [music, setMusic] = useState(false);
+  const v = parseVideoLink(url);
+  const auto = useVideoTitle(v);
+  const name = title.trim() || auto || (v?.kind === 'playlist' ? 'Playlist' : 'Vídeo');
+  function finish(run: () => void) {
+    run();
+    if (music && v) {
+      update((d) => ({ ...d, study: addMusic(d.study, { id: uid(), title: name, url: v.url, cat: null, createdAt: new Date().toISOString() }) }));
+      notify('Guardado em Músicas de estudo');
+    }
+    onClose();
+  }
+  return (
+    <Sheet
+      title="Link colado"
+      onClose={onClose}
+      footer={
+        <div className="btn-row">
+          <button type="button" className="btn ghost" onClick={() => finish(() => onLink(v?.url ?? url.trim()))}>
+            Só o link
+          </button>
+          <button type="button" className="btn primary" disabled={!v} onClick={() => v && finish(() => onCard(v, name))}>
+            Inserir como card
+          </button>
+        </div>
+      }
+    >
+      <div className="form">
+        <Field label="Endereço">
+          <input className="input" value={url} onChange={(ev) => setUrl(ev.target.value)} inputMode="url" />
+        </Field>
+        {v ? (
+          <div className="mu-found">
+            <VideoThumb v={v} />
+            <span className="vc-text">
+              <span className="ok">Encontrado</span>
+              <b>{name}</b>
+              <small>
+                {appName(v)} · {v.kind === 'playlist' ? 'Playlist' : 'Vídeo'}
+              </small>
+            </span>
+          </div>
+        ) : (
+          <p className="muted small">Este endereço não é do YouTube: entra como link comum.</p>
+        )}
+        <Field label="Título" hint={auto ? 'Veio do YouTube; dá para trocar.' : 'Se o título não vier sozinho, escreva aqui.'}>
+          <input className="input" value={title} onChange={(ev) => setTitle(ev.target.value)} placeholder={auto || 'Ex.: PROCV em 10 minutos'} />
+        </Field>
+        {v && (
+          <div className="toggle-row">
+            <span>Também salvar em Músicas de estudo</span>
+            <Toggle label="Também salvar em Músicas de estudo" checked={music} onChange={setMusic} />
+          </div>
+        )}
+      </div>
+    </Sheet>
   );
 }
 

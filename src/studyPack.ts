@@ -222,7 +222,7 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       continue;
     }
     const id = `pk-${pre}-f-${slug(f.url || f.titulo)}`;
-    s.sources.push({ id, title: f.titulo.trim(), url: (f.url ?? '').trim(), kind: KINDS.includes(f.tipo as SourceKind) ? (f.tipo as SourceKind) : 'site', note: (f.nota ?? '').trim(), notebookIds: [], createdAt: now });
+    s.sources.push({ id, title: f.titulo.trim(), url: (f.url ?? '').trim(), kind: KINDS.includes(f.tipo as SourceKind) ? (f.tipo as SourceKind) : 'site', note: (f.nota ?? '').trim(), notebookIds: [], createdAt: now, watchedAt: null });
     sourceId.set(f.url, id);
     added.fontes++;
   }

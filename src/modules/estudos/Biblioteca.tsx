@@ -882,7 +882,7 @@ export function TrilhaPage({ id }: { id: string }) {
   const notebooks = study.notebooks.filter((n) => n.trackId === tr.id);
   function saveSource(s: { title: string; url: string; kind: StudySource['kind'] }) {
     if (findSource(study, s)) return notify('Esse material já está guardado', 'Veja em Biblioteca › Materiais.');
-    set((st) => ({ ...st, sources: [{ id: uid(), title: s.title, url: s.url, kind: s.kind, note: `Sugerida na trilha ${tr!.name}`, notebookIds: notebooks.map((n) => n.id), createdAt: nowISO() }, ...st.sources] }));
+    set((st) => ({ ...st, sources: [{ id: uid(), title: s.title, url: s.url, kind: s.kind, note: `Sugerida na trilha ${tr!.name}`, notebookIds: notebooks.map((n) => n.id), createdAt: nowISO(), watchedAt: null }, ...st.sources] }));
     notify('Material guardado', 'Está em Biblioteca › Materiais.');
   }
   return (
