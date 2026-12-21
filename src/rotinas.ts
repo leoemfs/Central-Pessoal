@@ -10,6 +10,8 @@ import { addDays, fromISO, todayISO } from './utils.ts';
 import { isPaused, isQuantity, isScheduled } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
+/** N21B.1: começo da origem das tarefas criadas pelos blocos ('rotinas/<dia>/<bloco>/<n>'). */
+export const TASK_ORIGIN = 'rotinas/';
 export const FREE_ID = 'rot-livre';
 export const STUDY_ID = 'rot-estudos';
 
@@ -96,7 +98,7 @@ export function defaultRotinas(habits: Habit[]): Rotinas {
   const models = [studyDayModel(), freeModel()];
   if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals, nights: [], nightAt: NIGHT_AT });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false }, tips: [] };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false }, tips: [], made: {} };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -114,6 +116,8 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
       color: str(b.color, '#94a3b8'),
       ...(b.flex === 'janela' || b.flex === 'quando' ? { flex: b.flex } : {}),
       ...(b.remind === true ? { remind: true } : {}),
+      ...(b.gen === 'tarefa' || b.gen === 'compromisso' ? { gen: b.gen } : {}),
+      ...(b.gen === 'tarefa' && Array.isArray(b.subs) ? { subs: b.subs.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()) } : {}),
     }));
   const models: DayModel[] = (Array.isArray(raw.models) ? raw.models : []).filter(isRec).filter((m) => typeof m.id === 'string').map((m) => {
     let blocks = blocksOf(m.blocks);
@@ -167,7 +171,11 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
     off: lt.off === true,
   };
   const tips = Array.isArray(raw.tips) ? [...new Set(raw.tips.filter((x): x is string => typeof x === 'string'))] : [];
-  return { models, week, overrides, skipped, marks, nights, moves, light, tips };
+  const made: Rotinas['made'] = {};
+  if (isRec(raw.made)) {
+    for (const [day, ks] of Object.entries(raw.made)) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Array.isArray(ks)) made[day] = ks.filter((x): x is string => typeof x === 'string');
+  }
+  return { models, week, overrides, skipped, marks, nights, moves, light, tips, made };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -365,7 +373,15 @@ export function markBlock(day: string, b: RoutineBlock, mark: BlockMark | undefi
           : h,
       );
     }
-    return { ...d, habits, rotinas: { ...d.rotinas, marks } };
+    // N21B.1: as tarefas que o bloco criou acompanham o feito (desfazer o feito reabre).
+    const pre = `${TASK_ORIGIN}${day}/${key}/`;
+    let tasks = d.tasks;
+    if (b.gen === 'tarefa' && (mark === 'feito' || before === 'feito') && tasks.some((t) => t.origin?.startsWith(pre))) {
+      const on = mark === 'feito';
+      const at = new Date().toISOString();
+      tasks = tasks.map((t) => (t.origin?.startsWith(pre) && t.done !== on ? { ...t, done: on, doneAt: on ? at : null } : t));
+    }
+    return { ...d, habits, tasks, rotinas: { ...d.rotinas, marks } };
   };
 }
 

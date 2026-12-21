@@ -20,7 +20,8 @@ import {
   blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay,
   anchorChoices, endLight, isAnchor, isOptional, lightDaysLeft, lightOn, setAnchors,
 } from '../rotinas';
-import type { BlockFlex } from '../types';
+import type { BlockFlex, BlockGen } from '../types';
+import { canEvent, generates, genLabel } from '../rotinaAgenda';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
 const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
@@ -279,7 +280,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                         {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
                         {tag(b)}
                         {b.flex === 'janela' ? `${blockWhen(b)} · ` : ''}
-                        {blockLinkLabel(b.link, data)}
+                        {generates(b) && isFreeBlock(b) ? genLabel(b) : blockLinkLabel(b.link, data)}{generates(b) && !isFreeBlock(b) ? ` · ${genLabel(b)}` : ''}
                         {b.moved ? ' · ajustado hoje' : ''}
                       </span>
                       {isNow && !mark && (
@@ -319,7 +320,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                           <span className="row-meta">
                             {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
                             {tag(b)}
-                            {blockLinkLabel(b.link, data)}
+                            {generates(b) && isFreeBlock(b) ? genLabel(b) : blockLinkLabel(b.link, data)}{generates(b) && !isFreeBlock(b) ? ` · ${genLabel(b)}` : ''}
                           </span>
                         </button>
                         <button
@@ -995,7 +996,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
                     <BlockTime b={b} />
                     <div className="row-body">
                       <span className="row-title">{b.name}</span>
-                      <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
+                      <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}{generates(b) ? ` · ${genLabel(b)}` : ''}</span>
                     </div>
                   </button>
                 </li>
@@ -1139,7 +1140,7 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
                 <BlockTime b={b} />
                 <div className="row-body">
                   <span className="row-title">{b.name}</span>
-                  <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}</span>
+                  <span className="row-meta">{b.remind && b.flex !== 'quando' ? '🔔 ' : ''}{flexLabel(b)}{blockLinkLabel(b.link, data)}{generates(b) ? ` · ${genLabel(b)}` : ''}</span>
                 </div>
               </button>
             </li>
@@ -1213,7 +1214,10 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
     if (!b.name.trim()) return setError('Dê um nome ao bloco.');
     if (b.flex !== 'quando' && b.start === b.end) return setError('O fim precisa ser diferente do começo.');
     if (b.link.endsWith(':')) return setError('Escolha a ligação ou deixe como Livre.');
-    onSave({ ...b, name: b.name.trim() });
+    const { gen, subs, ...rest } = b;
+    const list = (subs ?? []).map((x) => x.trim()).filter(Boolean);
+    const g = gen === 'compromisso' && !canEvent(b) ? undefined : gen;
+    onSave({ ...rest, name: b.name.trim(), ...(g ? { gen: g } : {}), ...(g === 'tarefa' && list.length ? { subs: list } : {}) });
     onClose();
   }
   /** Opções em grupos: listas pela categoria; práticas e hábitos num grupo só. */
@@ -1341,6 +1345,38 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
         </div>
       )}
       {!b.link && <p className="muted small">Bloco livre conta como descanso: não existe falha em tempo livre.</p>}
+      <div className="field">
+        <span className="field-label">Gera na Agenda</span>
+        <Segmented<BlockGen | 'nada'>
+          label="Gera na Agenda"
+          value={b.gen === 'compromisso' && !canEvent(b) ? 'nada' : (b.gen ?? 'nada')}
+          onChange={(v) => {
+            const { gen: _old, ...rest } = b;
+            setB(v === 'nada' ? rest : { ...rest, gen: v });
+          }}
+          options={[
+            { value: 'nada', label: 'Nada' },
+            { value: 'tarefa', label: 'Tarefa' },
+            ...(canEvent(b) ? [{ value: 'compromisso' as const, label: 'Compromisso' }] : []),
+          ]}
+        />
+      </div>
+      {b.gen === 'tarefa' && (
+        <Field label="Subtarefas (uma por linha)">
+          <textarea
+            className="input"
+            rows={3}
+            value={(b.subs ?? []).join('\n')}
+            placeholder={'Ex.: Lavar banheiro\nTrocar lençóis'}
+            onChange={(e) => setB({ ...b, subs: e.target.value.split('\n') })}
+          />
+        </Field>
+      )}
+      {generates({ ...b, subs: (b.subs ?? []).filter((x) => x.trim()) }) && (
+        <p className="muted small">
+          {b.gen === 'tarefa' ? (b.subs ?? []).some((x) => x.trim()) ? 'Cada subtarefa vira uma tarefa' : `Vira a tarefa "${b.name.trim() || 'do bloco'}"` : `Vira um compromisso às ${b.start}`} na Agenda, só no dia. Feito lá marca o bloco aqui, e o contrário também.
+        </p>
+      )}
       <div className="field">
         <span className="field-label">Cor</span>
         <div className="swatches" role="radiogroup" aria-label="Cor do bloco">

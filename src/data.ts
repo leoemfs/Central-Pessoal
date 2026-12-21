@@ -305,7 +305,7 @@ export function normalize(raw: unknown): AppData {
     career: normalizeCareer(r.career),
     journey: normalizeJourney(r.journey),
     health: normalizeHealth(r.health),
-    rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [] },
+    rotinas: { models: [], week: [], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: '', anchors: [], off: false }, tips: [], made: {} },
     freeDay: normalizeFreeDay(r.freeDay),
     metamorfoses: normalizeMetamorfoses(r.metamorfoses),
     metaChallenges: normalizeChallenges(r.metaChallenges),
