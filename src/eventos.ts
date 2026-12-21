@@ -4,13 +4,21 @@
  * - Pausar o evento pausa junto os hábitos dele (decidido em 21/12); religar retoma só os que o evento pausou.
  * - Desafios são **peças**: pôr (vira hábito ou tarefa), tirar (o hábito é arquivado, o histórico fica) e trocar.
  * - O banco de desafios é um só (`metaChallenges`, decidido em 21/12), para a Metamorfose e para os eventos próprios.
+ * N21B.2 (parte 2 do M74): o evento gera a rotina.
+ * - Cada evento próprio com peças "todo dia" ganha um modelo em Rotinas (`rot-evt-<id>`), com um bloco "quando der" por peça,
+ *   ligado ao hábito. Os blocos entram em todo dia, como os do "Todos os dias" (o modelo não ocupa o lugar do modelo do dia).
+ * - Pôr, trocar e tirar peças atualizam o modelo; o que você mudou nos blocos (horário, o que gera) fica.
+ * - Evento pausado: o modelo fica desligado (`off`), os blocos saem do dia e a Agenda tira as tarefas abertas que eles criaram
+ *   (`syncRoutineAgenda`); as feitas ficam. Religar devolve os blocos (e as tarefas de hoje voltam).
+ * - A Metamorfose faz o mesmo com o "Dia da Metamorfose": o Desafio do mês aceito entra no modelo, e pausar desliga o modelo.
  */
-import type { AppData, EventPause, EventPiece, Evento, MetaChallenge, Metamorfose } from './types.ts';
-import { challengeHabit, challengeTask } from './metaDesafios.ts';
+import type { AppData, DayModel, EventPause, EventPiece, Evento, MetaChallenge, Metamorfose } from './types.ts';
+import { challengeHabit, challengeTask, habitLink, metaModelId, pieceBlock } from './metaDesafios.ts';
 import { metaHabits } from './metaAcompanhamento.ts';
 import { normalizePause } from './metamorfose.ts';
 import { currentPause, pauseHabit, resumeHabit } from './habits.ts';
 import { fromISO, uid } from './utils.ts';
+import { markKey, NIGHT_AT } from './rotinas.ts';
 
 const isRec = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (x: unknown) => (typeof x === 'string' ? x : null);
@@ -49,7 +57,7 @@ export function createEvento(d: AppData, name: string, days: number | null, toda
 export function renameEvento(d: AppData, id: string, name: string, days: number | null): AppData {
   const nome = name.trim();
   if (!nome) return d;
-  return patchEvento(d, id, (e) => ({ ...e, name: nome, days: days && days > 0 ? Math.round(days) : null }));
+  return syncEventoModel(patchEvento(d, id, (e) => ({ ...e, name: nome, days: days && days > 0 ? Math.round(days) : null })), id);
 }
 
 /** Excluir o evento: as peças continuam como hábitos e tarefas soltos (nada se perde); se estava pausado, os hábitos voltam. */
@@ -57,7 +65,8 @@ export function removeEvento(d: AppData, id: string, today: string): AppData {
   const ev = d.eventos.find((e) => e.id === id);
   if (!ev) return d;
   const back = ev.pause ? resumeAll(d, ev.pause.habits, today) : d;
-  return { ...back, eventos: back.eventos.filter((e) => e.id !== id) };
+  const mid = eventoModelId(id);
+  return { ...back, eventos: back.eventos.filter((e) => e.id !== id), rotinas: { ...back.rotinas, models: back.rotinas.models.filter((m) => m.id !== mid) } };
 }
 
 function patchEvento(d: AppData, id: string, f: (e: Evento) => Evento): AppData {
@@ -98,9 +107,9 @@ export function setEventoPaused(d: AppData, id: string, paused: boolean, today: 
   if (!ev || !!ev.pause === paused) return d;
   if (paused) {
     const r = pauseAll(d, eventoHabitIds(ev), today);
-    return patchEvento(r.d, id, (e) => ({ ...e, pause: { at: today, habits: r.paused } }));
+    return setModelOff(patchEvento(r.d, id, (e) => ({ ...e, pause: { at: today, habits: r.paused } })), eventoModelId(id), true, today);
   }
-  return patchEvento(resumeAll(d, ev.pause!.habits, today), id, (e) => ({ ...e, pause: null }));
+  return setModelOff(patchEvento(resumeAll(d, ev.pause!.habits, today), id, (e) => ({ ...e, pause: null })), eventoModelId(id), false, today);
 }
 
 /** Metamorfose: pausa a edição e os hábitos dela (os da proposta e os desafios do mês). */
@@ -111,9 +120,9 @@ export function setMetaPaused(d: AppData, edId: string, paused: boolean, today: 
   const put = (x: AppData, pause: EventPause | null) => ({ ...x, metamorfoses: x.metamorfoses.map((m) => (m.id === edId ? { ...m, pause, updatedAt: stamp } : m)) });
   if (paused) {
     const r = pauseAll(d, metaHabits(d, ed, today).map((h) => h.id), today);
-    return put(r.d, { at: today, habits: r.paused });
+    return setModelOff(put(r.d, { at: today, habits: r.paused }), metaModelId(ed.year), true, today);
   }
-  return put(resumeAll(d, ed.pause!.habits, today), null);
+  return setModelOff(put(resumeAll(d, ed.pause!.habits, today), null), metaModelId(ed.year), false, today);
 }
 
 export const isMetaPaused = (ed: Pick<Metamorfose, 'pause'>) => !!ed.pause;
@@ -147,7 +156,7 @@ export function addPiece(d: AppData, evId: string, c: Pick<MetaChallenge, 'text'
     pause = { ...pause, habits: [...pause.habits, ...r.paused] };
   }
   const piece: EventPiece = { id: uid(), text: c.text, kind: c.kind, createdId, at: today };
-  return patchEvento(next, evId, (e) => ({ ...e, pause, pieces: [...e.pieces, piece] }));
+  return syncEventoModel(patchEvento(next, evId, (e) => ({ ...e, pause, pieces: [...e.pieces, piece] })), evId);
 }
 
 /** Tira a peça: o hábito é arquivado (o histórico fica); a tarefa ainda aberta sai, a feita fica. */
@@ -163,11 +172,12 @@ export function removePiece(d: AppData, evId: string, pieceId: string, today: st
     if (wasPaused) next = resumeHabit(p.createdId, today)(next);
     next = { ...next, habits: next.habits.map((h) => (h.id === p.createdId && !h.archivedAt ? { ...h, archivedAt: today } : h)) };
   }
-  return patchEvento(next, evId, (e) => ({
+  const out = patchEvento(next, evId, (e) => ({
     ...e,
     pause: e.pause ? { ...e.pause, habits: e.pause.habits.filter((x) => x !== p.createdId) } : null,
     pieces: e.pieces.filter((x) => x.id !== pieceId),
   }));
+  return syncEventoModel(out, evId);
 }
 
 /** Troca uma peça por outro desafio, sem refazer o evento (a nova entra no lugar da antiga). */
@@ -188,4 +198,58 @@ export function eventCounts(evs: Pick<Evento, 'pause'>[], meta?: Pick<Metamorfos
   const all = [...evs, ...(meta ? [meta] : [])];
   const pausados = all.filter((e) => !!e.pause).length;
   return { ativos: all.length - pausados, pausados };
+}
+
+// ---------- N21B.2: o evento gera a rotina ----------
+
+/** Id do modelo de rotina de um evento próprio. */
+export const eventoModelId = (evId: string) => `rot-evt-${evId}`;
+
+/**
+ * Deixa o modelo do evento igual às peças "todo dia": cria, põe e tira os blocos das peças; os blocos que você mudou
+ * (horário, o que gera) e os que você criou à mão ficam. Sem bloco nenhum, o modelo sai. O nome segue o do evento.
+ */
+export function syncEventoModel(d: AppData, evId: string): AppData {
+  const ev = d.eventos.find((e) => e.id === evId);
+  if (!ev) return d;
+  const mid = eventoModelId(evId);
+  const r = d.rotinas;
+  const old = r.models.find((m) => m.id === mid);
+  const daily = ev.pieces.filter((p) => p.kind === 'diario');
+  const links = new Set(daily.map((p) => habitLink(p.createdId)));
+  // Tira os blocos das peças que saíram (os blocos criados à mão ficam).
+  const kept = (old?.blocks ?? []).filter((b) => !b.id.startsWith(`${mid}-`) || links.has(b.link));
+  const have = new Set(kept.map((b) => b.link));
+  const added = daily.filter((p) => !have.has(habitLink(p.createdId))).map((p) => pieceBlock(d, mid, p.id, p.createdId, p.text));
+  const blocks = [...kept, ...added];
+  const others = r.models.filter((m) => m.id !== mid);
+  if (!blocks.length) return old ? { ...d, rotinas: { ...r, models: others } } : d;
+  const model: DayModel = old
+    ? { ...old, name: ev.name, blocks, evento: evId, off: !!ev.pause }
+    : { id: mid, name: ev.name, color: '#a78bfa', base: false, blocks, hideHabits: [], nights: [], nightAt: NIGHT_AT, evento: evId, off: !!ev.pause };
+  if (old && JSON.stringify(old) === JSON.stringify(model)) return d;
+  return { ...d, rotinas: { ...r, models: old ? r.models.map((m) => (m.id === mid ? model : m)) : [...r.models, model] } };
+}
+
+/**
+ * Liga ou desliga o modelo (evento pausado). Ao religar, esquece o que a rotina já tinha criado hoje para os blocos dele,
+ * para as tarefas e o compromisso de hoje voltarem (a pausa tinha tirado as abertas).
+ */
+export function setModelOff(d: AppData, mid: string, off: boolean, today: string): AppData {
+  const r = d.rotinas;
+  const m = r.models.find((x) => x.id === mid);
+  if (!m || !!m.off === off) return d;
+  const models = r.models.map((x) => (x.id === mid ? (off ? { ...x, off: true } : withoutOff(x)) : x));
+  let made = r.made;
+  if (!off && r.made[today]) {
+    const keys = new Set([...m.blocks, ...m.nights.flatMap((n) => n.blocks)].map((b) => markKey(b.id)));
+    const left = r.made[today].filter((k) => !keys.has(k.slice(2).split('/')[0]));
+    made = left.length ? { ...r.made, [today]: left } : Object.fromEntries(Object.entries(r.made).filter(([day]) => day !== today));
+  }
+  return { ...d, rotinas: { ...r, models, made } };
+}
+
+function withoutOff(m: DayModel): DayModel {
+  const { off: _off, ...rest } = m;
+  return rest;
 }

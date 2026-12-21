@@ -441,7 +441,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
         <Sheet title="Trocar o modelo de hoje" onClose={() => setPick(false)}>
           <p className="muted small">Vale só para hoje. Amanhã volta ao modelo da semana.</p>
           <ul className="list">
-            {[...r.models.filter((m) => !m.base), null].map((m) => {
+            {[...r.models.filter((m) => !m.base && !m.evento), null].map((m) => {
               const id = m?.id ?? '';
               const on = modelIdFor(r, today) === id;
               return (
@@ -822,7 +822,7 @@ export function RoutineNowCard() {
 function WeekTab() {
   const { data, update } = useStore();
   const r = data.rotinas;
-  const models = r.models.filter((m) => !m.base);
+  const models = r.models.filter((m) => !m.base && !m.evento);
   const base = r.models.find((m) => m.base);
   return (
     <>
@@ -864,6 +864,7 @@ function ModelsTab({ onEdit, onNew }: { onEdit: (m: DayModel) => void; onNew: ()
   const r = data.rotinas;
   const daysText = (m: DayModel) => {
     if (m.base) return 'Entra em todo dia com rotina';
+    if (m.evento) return m.off ? 'Evento pausado: fora do dia' : 'Do evento: entra em todo dia com rotina';
     const d = daysOf(r, m.id);
     return d.length ? WEEK_ORDER.filter((x) => d.includes(x)).map((x) => WEEKDAYS[x]).join(', ') : 'Nenhum dia da semana';
   };
@@ -951,7 +952,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
       onClose={onClose}
       footer={
         <>
-          {!isNew && !draft.base && (
+          {!isNew && !draft.base && !draft.evento && (
             <button type="button" className="btn ghost" onClick={copy}>
               Copiar
             </button>
@@ -976,6 +977,12 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
         </div>
       </div>
 
+      {draft.evento && (
+        <p className="muted small">
+          Modelo do evento: os blocos entram em todo dia com rotina enquanto o evento está ativo. Pausado, saem do dia e as tarefas abertas que geraram saem da Agenda. Os desafios do evento entram e saem sozinhos.{' '}
+          <a href="#/eventos">(Eventos)</a>
+        </p>
+      )}
       {free ? (
         <p className="muted small">Dia livre não tem blocos: serve para folga, feriado ou dia ruim, sem quebrar nada.</p>
       ) : (
@@ -1006,7 +1013,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
         </>
       )}
 
-      {!draft.base && !free && (
+      {!draft.base && !draft.evento && !free && (
         <>
           <div className="section-head">
             <h2 className="section-title">Noites</h2>
@@ -1040,7 +1047,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
         </>
       )}
 
-      {!draft.base && !free && habits.length > 0 && (
+      {!draft.base && !draft.evento && !free && habits.length > 0 && (
         <>
           <h2 className="section-title">Hábitos em "Durante o dia"</h2>
           <ul className="list">
@@ -1067,7 +1074,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
       )}
 
       {error && <p className="error">{error}</p>}
-      {!isNew && (
+      {!isNew && !draft.evento && (
         <button type="button" className="btn danger ghost" onClick={del}>
           Apagar modelo
         </button>

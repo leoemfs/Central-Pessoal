@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
 import type { AppData, Metamorfose } from './types.ts';
-import { addPiece, createEvento, eventCounts, eventoDay, normalizeEventos, removeEvento, removePiece, setEventoPaused, setMetaPaused, swapPiece } from './eventos.ts';
-import { acceptMonthly } from './metaDesafios.ts';
+import { addPiece, createEvento, eventCounts, eventoDay, eventoModelId, normalizeEventos, removeEvento, removePiece, renameEvento, setEventoPaused, setMetaPaused, swapPiece } from './eventos.ts';
+import { acceptMonthly, metaModelId } from './metaDesafios.ts';
+import { blocksFor, dayModels } from './rotinas.ts';
+import { syncRoutineAgenda } from './rotinaAgenda.ts';
 import { currentPause, isScheduled } from './habits.ts';
 
 const T = '2026-12-21';
@@ -99,4 +101,90 @@ test('N21A: Metamorfose também pausa e religa com os hábitos dela', () => {
   d = setMetaPaused(d, 'm1', false, '2027-01-12');
   assert.equal(d.metamorfoses[0].pause, null);
   assert.ok(isScheduled(d.habits[0], '2027-01-12'));
+});
+
+// ---------- N21B.2: o evento gera a rotina ----------
+
+const modelo = (d: AppData) => d.rotinas.models.find((m) => m.id === eventoModelId('e1'));
+
+test('N21B.2: peça "todo dia" vira bloco no modelo do evento; "uma vez" e "parar de" não', () => {
+  let d = comEvento();
+  assert.equal(modelo(d), undefined);
+  d = addPiece(d, 'e1', { text: 'Acordar às 6h', kind: 'diario' }, T);
+  d = addPiece(d, 'e1', { text: 'Ligar para um amigo', kind: 'unico' }, T);
+  d = addPiece(d, 'e1', { text: 'Parar de fumar', kind: 'parar' }, T);
+  const m = modelo(d)!;
+  assert.equal(m.name, 'Modo Caverna');
+  assert.equal(m.evento, 'e1');
+  assert.equal(m.blocks.length, 1);
+  assert.equal(m.blocks[0].link, `habito:${d.habits[0].id}`);
+  assert.equal(m.blocks[0].flex, 'quando');
+  // Entra em todo dia (como o "Todos os dias"), sem ocupar o lugar do modelo do dia.
+  assert.ok(blocksFor(d.rotinas, T).some((b) => b.from === m.id));
+  assert.equal(dayModels(d.rotinas).some((x) => x.id === m.id), false);
+  // Renomear o evento renomeia o modelo.
+  d = renameEvento(d, 'e1', 'Caverna', 30);
+  assert.equal(modelo(d)!.name, 'Caverna');
+});
+
+test('N21B.2: tirar e trocar peças atualiza o modelo; o que você mudou no bloco fica', () => {
+  let d = comEvento();
+  d = addPiece(d, 'e1', { text: 'Ler', kind: 'diario' }, T);
+  d = addPiece(d, 'e1', { text: 'Correr', kind: 'diario' }, T);
+  const m = modelo(d)!;
+  const ler = m.blocks[0];
+  d = { ...d, rotinas: { ...d.rotinas, models: d.rotinas.models.map((x) => (x.id === m.id ? { ...x, blocks: x.blocks.map((b) => (b.id === ler.id ? { ...b, gen: 'tarefa' as const } : b)) } : x)) } };
+  const correr = ev(d).pieces[1];
+  d = swapPiece(d, 'e1', correr.id, { text: 'Meditar', kind: 'diario' }, T);
+  assert.deepEqual(modelo(d)!.blocks.map((b) => b.name), ['Ler', 'Meditar']);
+  assert.equal(modelo(d)!.blocks[0].gen, 'tarefa');
+  for (const p of ev(d).pieces) d = removePiece(d, 'e1', p.id, T);
+  assert.equal(modelo(d), undefined);
+});
+
+test('N21B.2: evento pausado tira as tarefas abertas da rotina dele; as feitas ficam; religar devolve', () => {
+  let d = comEvento();
+  d = addPiece(d, 'e1', { text: 'Ler', kind: 'diario' }, T);
+  d = addPiece(d, 'e1', { text: 'Arrumar', kind: 'diario' }, T);
+  const mid = eventoModelId('e1');
+  d = { ...d, rotinas: { ...d.rotinas, models: d.rotinas.models.map((x) => (x.id === mid ? { ...x, blocks: x.blocks.map((b) => ({ ...b, gen: 'tarefa' as const })) } : x)) } };
+  d = syncRoutineAgenda(d, T);
+  const mine = () => d.tasks.filter((t) => t.origin?.startsWith(`rotinas/${T}/${mid}-`));
+  assert.equal(mine().length, 2);
+  d = { ...d, tasks: d.tasks.map((t) => (t.title === 'Ler' ? { ...t, done: true } : t)) };
+  d = syncRoutineAgenda(setEventoPaused(d, 'e1', true, T), T);
+  assert.equal(modelo(d)!.off, true);
+  assert.deepEqual(mine().map((t) => t.title), ['Ler']);
+  assert.equal(blocksFor(d.rotinas, T).some((b) => b.from === mid), false);
+  d = syncRoutineAgenda(setEventoPaused(d, 'e1', false, T), T);
+  assert.equal(modelo(d)!.off, undefined);
+  assert.deepEqual(mine().map((t) => t.title).sort(), ['Arrumar', 'Ler']);
+  // Peça posta com o evento pausado: o modelo continua desligado.
+  d = addPiece(setEventoPaused(d, 'e1', true, T), 'e1', { text: 'Correr', kind: 'diario' }, T);
+  assert.equal(modelo(d)!.off, true);
+});
+
+test('N21B.2: excluir o evento tira o modelo; dados antigos ganham o modelo', () => {
+  let d = addPiece(comEvento(), 'e1', { text: 'Ler', kind: 'diario' }, T);
+  const sem = { ...d, rotinas: { ...d.rotinas, models: d.rotinas.models.filter((m) => !m.evento) } };
+  assert.ok(normalize(JSON.parse(JSON.stringify(sem))).rotinas.models.some((m) => m.evento === 'e1'));
+  d = removeEvento(d, 'e1', T);
+  assert.equal(d.rotinas.models.some((m) => m.evento), false);
+});
+
+test('N21B.2: Metamorfose: desafio do mês entra no Dia da Metamorfose; pausar desliga o modelo', () => {
+  const base = emptyData();
+  const ed = { id: 'm1', year: 2027, status: 'ativa', monthly: [], pause: null } as unknown as Metamorfose;
+  const mid = metaModelId(2027);
+  const model = { id: mid, name: 'Dia da Metamorfose', color: '#a78bfa', base: false, blocks: [], hideHabits: [], nights: [], nightAt: '21:30' };
+  let d: AppData = { ...base, metamorfoses: [ed], rotinas: { ...base.rotinas, models: [model], week: Array(7).fill(mid) } };
+  d = acceptMonthly(d, 'm1', { text: 'Ler 10 páginas', kind: 'diario' }, '2027-01-05');
+  const m = () => d.rotinas.models.find((x) => x.id === mid)!;
+  assert.equal(m().blocks.length, 1);
+  assert.equal(m().blocks[0].link, `habito:${d.habits[0].id}`);
+  d = setMetaPaused(d, 'm1', true, '2027-01-05');
+  assert.equal(m().off, true);
+  assert.deepEqual(blocksFor(d.rotinas, '2027-01-05'), []);
+  d = setMetaPaused(d, 'm1', false, '2027-01-06');
+  assert.equal(m().off, undefined);
 });

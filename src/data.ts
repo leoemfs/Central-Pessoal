@@ -28,7 +28,7 @@ import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.t
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
 import { normalizeMetamorfoses } from './metamorfose.ts';
-import { normalizeEventos } from './eventos.ts';
+import { eventoModelId, normalizeEventos, syncEventoModel } from './eventos.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
 import { normalizeSpecialDates } from './memorias.ts';
@@ -322,6 +322,8 @@ export function normalize(raw: unknown): AppData {
   };
   // M54: rituais com horário viram blocos de "Todos os dias" na primeira vez (precisa dos hábitos já conferidos).
   d = { ...d, rotinas: normalizeRotinas(r.rotinas, d.habits) };
+  // N21B.2: eventos de antes ganham o modelo de rotina das peças (só os que ainda não têm).
+  for (const ev of d.eventos) if (!d.rotinas.models.some((m) => m.id === eventoModelId(ev.id))) d = syncEventoModel(d, ev.id);
   d = moveProfileGoals(linkMarketItems(seedCategories(d)));
   // N13 (2c): objetivos da proposta aceita da Metamorfose viram objetivos grandes (uma vez só).
   d = withMetaGoals(d);

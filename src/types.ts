@@ -1769,6 +1769,10 @@ export interface DayModel {
   nights: NightOption[];
   /** M54.3: a partir de quando o Início pergunta "Como vai ser a noite?" (HH:MM). */
   nightAt: string;
+  /** N21B.2: modelo gerado por um evento próprio (id do evento). Os blocos entram em todo dia, como o "Todos os dias". */
+  evento?: string;
+  /** N21B.2: evento pausado: os blocos do modelo não entram no dia (as tarefas abertas que geraram saem). */
+  off?: boolean;
 }
 
 /** M54.3: uma opção de noite do modelo ("Noite longa"), com os blocos dela. */

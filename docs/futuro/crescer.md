@@ -33,7 +33,8 @@
 
 ## N21B (21/12): a cadeia em 2 partes
 - **N21B.1 pronto (v0.277.0):** Rotina → Agenda (parte 1 do M74; ver `rotinas.md`).
-- **N21B.2 (próximo):** evento ativo gera a rotina a partir das peças (modelo do evento, como o Dia da Metamorfose); desafio aceito entra no evento; **evento pausado tira as tarefas abertas** (as feitas ficam). Mexe em `eventos.ts` e `rotinas.ts`.
+- **N21B.2 pronto (v0.278.0, #634):** cada peça **Todo dia** vira bloco "quando der" num modelo do evento em Rotinas (`rot-evt-<id>`, `DayModel.evento`), que entra em todo dia com rotina (como o "Todos os dias") e não aparece na escolha do modelo do dia. "Parar de" e "Uma vez" não viram bloco. Pôr, trocar e tirar peças atualizam o modelo (`syncEventoModel`); o que a pessoa mudou nos blocos fica; sem blocos, o modelo sai. Desafio do mês **Todo dia** aceito entra no Dia da Metamorfose (`addToMetaModel`). **Pausado** = `DayModel.off`: blocos fora do dia, e o `syncRoutineAgenda` tira as tarefas abertas (feitas ficam); religar esquece o `made` de hoje desses blocos, e as tarefas voltam. Eventos antigos ganham o modelo no `normalize`. Ligações: sem aviso nem widget novos; Jornada segue pelos hábitos.
+- **N21C (próximo):** trava de sobrecarga.
 
 ## A decidir ao especificar
 - Crescer é módulo próprio ou entra em Eventos/Estudos (menu enxuto, PE2)?

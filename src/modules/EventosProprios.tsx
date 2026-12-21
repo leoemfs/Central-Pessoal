@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { Chips, notify, Sheet, Toggle } from '../ui';
 import { formatDMY, todayISO } from '../utils';
-import { addPiece, createEvento, eventCounts, eventoDay, removeEvento, removePiece, renameEvento, setEventoPaused, setMetaPaused, swapPiece } from '../eventos';
+import { addPiece, createEvento, eventoModelId, eventCounts, eventoDay, removeEvento, removePiece, renameEvento, setEventoPaused, setMetaPaused, swapPiece } from '../eventos';
 import { metaHabits } from '../metaAcompanhamento';
 import { kindLabel } from '../metaDesafios';
 import { MetaChallengeBank } from './MetaDesafios';
@@ -88,7 +88,8 @@ export function EventosProprios({ meta, onNew }: { meta: Metamorfose | null; onN
 }
 
 function EventoCard({ ev }: { ev: Evento }) {
-  const { update } = useStore();
+  const { data, update } = useStore();
+  const model = data.rotinas.models.find((m) => m.id === eventoModelId(ev.id));
   const today = todayISO();
   const [bank, setBank] = useState<'add' | EventPiece | null>(null);
   const [piece, setPiece] = useState<EventPiece | null>(null);
@@ -102,7 +103,7 @@ function EventoCard({ ev }: { ev: Evento }) {
       : `Dia ${dia.day}`;
   const toggle = (on: boolean) => {
     update((d) => setEventoPaused(d, ev.id, !on, today));
-    notify(on ? `${ev.name} ativo` : `${ev.name} pausado`, on ? 'Os hábitos dele voltaram.' : 'Os hábitos dele pausam junto. Nada se perde.');
+    notify(on ? `${ev.name} ativo` : `${ev.name} pausado`, on ? 'Os hábitos e a rotina dele voltaram.' : 'Os hábitos e a rotina dele pausam junto; as tarefas abertas da rotina saem. Nada se perde.');
   };
   return (
     <section className={`card ev-card${paused ? ' ev-paused' : ''}`}>
@@ -124,6 +125,11 @@ function EventoCard({ ev }: { ev: Evento }) {
         <p className="muted small" style={{ margin: 0 }}>Nenhuma peça ainda.</p>
       )}
       <button type="button" className="btn ghost small ev-add" onClick={() => setBank('add')}>+ Pôr desafio</button>
+      {model && (
+        <p className="muted small" style={{ margin: 0 }}>
+          Rotina: <a href="#/rotinas/modelos">{model.blocks.length === 1 ? '1 bloco' : `${model.blocks.length} blocos`} em Rotinas</a>{paused ? ', fora do dia enquanto pausado' : ', todo dia'}.
+        </p>
+      )}
 
       {piece && (
         <Sheet title="Peça do evento" badge={kindLabel(piece.kind)} onClose={() => setPiece(null)}
@@ -135,7 +141,7 @@ function EventoCard({ ev }: { ev: Evento }) {
           }
         >
           <p style={{ margin: 0 }}><strong>{piece.text}</strong></p>
-          <p className="muted small">{piece.kind === 'unico' ? 'Virou tarefa na Agenda.' : 'Virou hábito em Corpo e mente.'} Entrou em {formatDMY(piece.at)}.</p>
+          <p className="muted small">{piece.kind === 'unico' ? 'Virou tarefa na Agenda.' : piece.kind === 'diario' ? 'Virou hábito em Corpo e mente e bloco na rotina do evento.' : 'Virou hábito em Corpo e mente.'} Entrou em {formatDMY(piece.at)}.</p>
           <p className="muted small">Trocar põe outro desafio no lugar, sem refazer o evento.</p>
         </Sheet>
       )}
@@ -146,7 +152,7 @@ function EventoCard({ ev }: { ev: Evento }) {
           onPick={(c) => {
             if (ev.pieces.some((p) => p.text === c.text)) return notify('Já está no evento', 'Escolha outro desafio.');
             update((d) => (bank === 'add' ? addPiece(d, ev.id, c, today) : swapPiece(d, ev.id, bank.id, c, today)));
-            notify(bank === 'add' ? 'Peça posta' : 'Peça trocada', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : paused ? 'Virou hábito, pausado junto com o evento.' : 'Virou hábito em Corpo e mente.');
+            notify(bank === 'add' ? 'Peça posta' : 'Peça trocada', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : paused ? 'Virou hábito, pausado junto com o evento.' : c.kind === 'diario' ? 'Virou hábito e bloco na rotina do evento.' : 'Virou hábito em Corpo e mente.');
             setBank(null);
           }}
         />

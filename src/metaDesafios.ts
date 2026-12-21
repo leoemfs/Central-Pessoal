@@ -5,7 +5,7 @@
  * - A Proposta sugere a partir do banco (respeitando a carga: "uma vez" não conta).
  * - Durante o ano, o "desafio do mês" sugere um por vez; aceitar é opcional e fica guardado na edição (`monthly`).
  */
-import type { AppData, Habit, Metamorfose, MetaChallenge, MetaChallengeGroup, MetaChallengeKind, MetaMonthly, Task } from './types.ts';
+import type { AppData, Habit, Metamorfose, MetaChallenge, MetaChallengeGroup, MetaChallengeKind, MetaMonthly, RoutineBlock, Task } from './types.ts';
 import { suggestAttributes } from './habits.ts';
 import { uid } from './utils.ts';
 
@@ -199,8 +199,31 @@ export function acceptMonthly(d: AppData, edId: string, c: Pick<MetaChallenge, '
   }
   const item: MetaMonthly = { month, text: c.text, kind: c.kind, createdId, at: today };
   const stamp = new Date().toISOString();
+  // N21B.2: o desafio "todo dia" aceito entra no "Dia da Metamorfose" (se o modelo existe).
+  if (c.kind === 'diario') next = addToMetaModel(next, ed.year, createdId, c.text);
   return { ...next, metamorfoses: next.metamorfoses.map((m) => (m.id === edId ? { ...m, monthly: [...m.monthly, item], updatedAt: stamp } : m)) };
 }
 
 /** Desafios aceitos no mês. */
 export const monthlyOf = (ed: Pick<Metamorfose, 'monthly'>, month: string) => ed.monthly.filter((m) => m.month === month);
+
+// ---------- N21B.2: desafios na rotina ----------
+
+/** Id do "Dia da Metamorfose" de uma edição (o mesmo de `metaProposta.ts`). */
+export const metaModelId = (year: number) => `rot-meta-${year}`;
+export const habitLink = (id: string) => `habito:${id}`;
+
+/** Bloco "quando der" de uma peça ou desafio (ligado ao hábito dele). */
+export function pieceBlock(d: Pick<AppData, 'habits'>, mid: string, pieceId: string, habitId: string, name: string): RoutineBlock {
+  const h = d.habits.find((x) => x.id === habitId);
+  return { id: `${mid}-${pieceId}`, start: '18:00', end: '18:15', name, link: habitLink(habitId), color: h?.color ?? '#a78bfa', flex: 'quando' };
+}
+
+/** Desafio do mês aceito ("todo dia"): entra no "Dia da Metamorfose" como bloco "quando der" (se o modelo existe). */
+export function addToMetaModel(d: AppData, year: number, habitId: string, name: string): AppData {
+  const mid = metaModelId(year);
+  const m = d.rotinas.models.find((x) => x.id === mid);
+  if (!m || m.blocks.some((b) => b.link === habitLink(habitId))) return d;
+  const b = pieceBlock(d, mid, `d-${habitId}`, habitId, name);
+  return { ...d, rotinas: { ...d.rotinas, models: d.rotinas.models.map((x) => (x.id === mid ? { ...x, blocks: [...x.blocks, b] } : x)) } };
+}
