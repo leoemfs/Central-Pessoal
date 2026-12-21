@@ -14,6 +14,7 @@ import { todayISO } from '../utils';
 import {
   acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, metaModelId, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
 } from '../metaDesafios';
+import { useCargaGuard } from './Carga';
 import type { Metamorfose, MetaChallenge, MetaChallengeGroup, MetaChallengeKind } from '../types';
 
 const KIND_ICON: Record<MetaChallengeKind, string> = { diario: 'repeat', parar: 'x', unico: 'flag' };
@@ -144,17 +145,18 @@ export function MetaDesafiosPage({ route }: ViewProps) {
 
 /** Cartão "Desafio do mês" na casa do evento (edição Ativa). Opcional: fazer menos também conta. */
 export function MetaMonthlyCard({ ed }: { ed: Metamorfose }) {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const today = todayISO();
   const month = today.slice(0, 7);
   const [skip, setSkip] = useState(0);
   const [bank, setBank] = useState(false);
+  const { guard, sheet } = useCargaGuard();
   const live = data.metamorfoses.find((m) => m.id === ed.id) ?? ed;
   if (live.status !== 'ativa' || month < `${live.year}-01` || month > `${live.year}-12`) return null;
   const sug = monthSuggestion(data, live, month, skip);
   const done = monthlyOf(live, month);
   const accept = (c: MetaChallenge) => {
-    update((d) => acceptMonthly(d, live.id, c, today));
+    if (!guard((d) => acceptMonthly(d, live.id, c, today))) return;
     const inModel = c.kind === 'diario' && data.rotinas.models.some((m) => m.id === metaModelId(live.year));
     notify('Desafio aceito', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : inModel ? 'Virou hábito e entrou no Dia da Metamorfose, em Rotinas.' : 'Virou hábito em Corpo e mente.');
     setSkip(0);
@@ -182,6 +184,7 @@ export function MetaMonthlyCard({ ed }: { ed: Metamorfose }) {
         <button type="button" className="btn small" onClick={() => setBank(true)}>Ver o banco de desafios</button>
       )}
       {bank && <MetaChallengeBank onClose={() => setBank(false)} />}
+      {sheet}
     </section>
   );
 }
