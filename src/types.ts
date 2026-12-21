@@ -1161,6 +1161,8 @@ export interface AppData {
   metamorfoses: Metamorfose[];
   /** N13.1: banco de desafios da Metamorfose (editável; começa com as sugestões). */
   metaChallenges: MetaChallenge[];
+  /** N21A: eventos próprios (ex.: Modo Caverna), com chave ativo · pausado e desafios como peças. */
+  eventos: Evento[];
   /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
   bigGoals: BigGoal[];
   /** N17: pessoas importantes (quem importa e o que ela é para você). */
@@ -1246,6 +1248,40 @@ export interface Metamorfose {
   closing: MetaClosing | null;
   /** N13.1: desafios do mês aceitos durante o ano. */
   monthly: MetaMonthly[];
+  /** N21A: edição pausada (null ou ausente = ativa). Pausar não apaga nada. */
+  pause?: EventPause | null;
+  updatedAt: string;
+}
+
+/** N21A: pausa de um evento. `habits` = hábitos que o evento pausou (só esses voltam ao religar). */
+export interface EventPause {
+  /** AAAA-MM-DD */
+  at: string;
+  habits: string[];
+}
+
+/** N21A: um desafio posto num evento (peça). `createdId` = hábito ou tarefa criada. */
+export interface EventPiece {
+  id: string;
+  text: string;
+  kind: MetaChallengeKind;
+  createdId: string;
+  /** AAAA-MM-DD */
+  at: string;
+}
+
+/** N21A: evento próprio (ex.: "Modo Caverna · 30 dias"). */
+export interface Evento {
+  id: string;
+  name: string;
+  /** Duração em dias; null = sem fim. */
+  days: number | null;
+  /** Começou (AAAA-MM-DD). */
+  startedAt: string;
+  /** null = ativo. */
+  pause: EventPause | null;
+  pieces: EventPiece[];
+  createdAt: string;
   updatedAt: string;
 }
 
