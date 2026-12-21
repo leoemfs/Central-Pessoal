@@ -3,7 +3,8 @@
  * - Cada evento tem a chave ativo · pausado (pausar não apaga nada; os hábitos dele pausam junto).
  * - Desafios são peças: "+ Pôr desafio" abre o banco único; tocar na peça troca ou tira.
  * - A Metamorfose ganha a mesma chave (`MetaPauseRow`).
- * Regras em `src/eventos.ts`.
+ * - N21C: pôr peça, criar e religar evento passam pela trava de sobrecarga (`useCargaGuard`); o medidor fica em cima da lista.
+ * Regras em `src/eventos.ts` e `src/carga.ts`.
  */
 import { useState } from 'react';
 import { useStore } from '../store';
@@ -13,6 +14,7 @@ import { addPiece, createEvento, eventoModelId, eventCounts, eventoDay, removeEv
 import { metaHabits } from '../metaAcompanhamento';
 import { kindLabel } from '../metaDesafios';
 import { MetaChallengeBank } from './MetaDesafios';
+import { CargaCard, useCargaGuard } from './Carga';
 import type { EventPiece, Evento, Metamorfose } from '../types';
 
 const pausedText = (at: string) => `Pausado em ${formatDMY(at).slice(0, 5)} · nada se perde`;
@@ -24,8 +26,10 @@ export function MetaPauseRow({ ed }: { ed: Metamorfose }) {
   if (ed.status !== 'ativa') return null;
   const paused = !!ed.pause;
   const habits = metaHabits(data, ed, today);
+  const { guard, sheet } = useCargaGuard();
   const toggle = (on: boolean) => {
-    update((d) => setMetaPaused(d, ed.id, !on, today));
+    if (on) { if (!guard((d) => setMetaPaused(d, ed.id, false, today))) return; }
+    else update((d) => setMetaPaused(d, ed.id, true, today));
     notify(on ? 'Metamorfose ativa' : 'Metamorfose pausada', on ? 'Os hábitos dela voltaram.' : 'Os hábitos dela pausam junto. Nada se perde.');
   };
   return (
@@ -42,6 +46,7 @@ export function MetaPauseRow({ ed }: { ed: Metamorfose }) {
           {habits.map((h) => <span key={h.id} className="chip-btn ev-piece-static">{h.name}</span>)}
         </div>
       )}
+      {sheet}
     </div>
   );
 }
@@ -62,6 +67,7 @@ export function EventosProprios({ meta, onNew }: { meta: Metamorfose | null; onN
         <h2 className="section-title">Seus eventos</h2>
         <span className="muted small">{c.ativos} ativo{c.ativos === 1 ? '' : 's'}{c.pausados ? ` · ${c.pausados} pausado${c.pausados === 1 ? '' : 's'}` : ''}</span>
       </div>
+      <CargaCard />
       {evs.length > 1 && own.pausados > 0 && (
         <Chips<Filtro>
           label="Filtrar eventos"
@@ -94,6 +100,7 @@ function EventoCard({ ev }: { ev: Evento }) {
   const [bank, setBank] = useState<'add' | EventPiece | null>(null);
   const [piece, setPiece] = useState<EventPiece | null>(null);
   const [edit, setEdit] = useState(false);
+  const { guard, sheet } = useCargaGuard();
   const paused = !!ev.pause;
   const dia = eventoDay(ev, today);
   const sub = paused
@@ -102,7 +109,8 @@ function EventoCard({ ev }: { ev: Evento }) {
       ? dia.over ? `Terminou: ${dia.of} dias` : `Dia ${dia.day} de ${dia.of}`
       : `Dia ${dia.day}`;
   const toggle = (on: boolean) => {
-    update((d) => setEventoPaused(d, ev.id, !on, today));
+    if (on) { if (!guard((d) => setEventoPaused(d, ev.id, false, today))) return; }
+    else update((d) => setEventoPaused(d, ev.id, true, today));
     notify(on ? `${ev.name} ativo` : `${ev.name} pausado`, on ? 'Os hábitos e a rotina dele voltaram.' : 'Os hábitos e a rotina dele pausam junto; as tarefas abertas da rotina saem. Nada se perde.');
   };
   return (
@@ -151,13 +159,14 @@ function EventoCard({ ev }: { ev: Evento }) {
           isPicked={(c) => ev.pieces.some((p) => p.text === c.text)}
           onPick={(c) => {
             if (ev.pieces.some((p) => p.text === c.text)) return notify('Já está no evento', 'Escolha outro desafio.');
-            update((d) => (bank === 'add' ? addPiece(d, ev.id, c, today) : swapPiece(d, ev.id, bank.id, c, today)));
+            if (!guard((d) => (bank === 'add' ? addPiece(d, ev.id, c, today) : swapPiece(d, ev.id, bank.id, c, today)))) return;
             notify(bank === 'add' ? 'Peça posta' : 'Peça trocada', c.kind === 'unico' ? 'Virou tarefa, sem prazo.' : paused ? 'Virou hábito, pausado junto com o evento.' : c.kind === 'diario' ? 'Virou hábito e bloco na rotina do evento.' : 'Virou hábito em Corpo e mente.');
             setBank(null);
           }}
         />
       )}
       {edit && <EventoSheet ev={ev} onClose={() => setEdit(false)} />}
+      {sheet}
     </section>
   );
 }
@@ -172,13 +181,15 @@ const DURACOES = [
 /** Novo evento (pelo +) ou editar o nome e a duração; excluir não apaga hábitos nem tarefas. */
 export function EventoSheet({ ev, onClose }: { ev?: Evento; onClose: () => void }) {
   const { update } = useStore();
+  const { guard, sheet } = useCargaGuard();
   const today = todayISO();
   const [name, setName] = useState(ev?.name ?? '');
   const [days, setDays] = useState(String(ev?.days ?? 30));
   const n = Number(days) || null;
   const save = () => {
     if (!name.trim()) return notify('Falta o nome', 'Ex.: Modo Caverna.');
-    update((d) => (ev ? renameEvento(d, ev.id, name, n) : createEvento(d, name, n, today)));
+    if (ev) update((d) => renameEvento(d, ev.id, name, n));
+    else if (!guard((d) => createEvento(d, name, n, today))) return;
     if (!ev) notify('Evento criado', 'Agora ponha desafios do banco como peças.');
     onClose();
   };
@@ -206,6 +217,7 @@ export function EventoSheet({ ev, onClose }: { ev?: Evento; onClose: () => void 
         <span className="field-label">Ou quantos dias</span>
         <input className="input" type="number" inputMode="numeric" min={0} value={days === '0' ? '' : days} onChange={(e) => setDays(e.target.value || '0')} placeholder="Sem fim" />
       </label>
+      {sheet}
     </Sheet>
   );
 }
