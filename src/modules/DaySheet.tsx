@@ -5,6 +5,7 @@ import { toggleTask } from '../actions';
 import { billStatus, getInvoice, installmentLabel, invoiceMonths, type Invoice } from '../finance';
 import { habitsOfDay, toggleSlip } from '../habits';
 import { blocksFor, isAnytime, isFreeBlock, markOf, modelFor } from '../rotinas';
+import { generates } from '../rotinaAgenda';
 import type { CalendarEvent, Expense, Task } from '../types';
 import { formatLongDate, formatMoney, relativeDay, sum, todayISO, toISO } from '../utils';
 import { CategoryBadge, Icon, Pill, Sheet, type IconName } from '../ui';
@@ -83,7 +84,8 @@ export function DaySheet({
   const routineDone = routine.filter((h) => h.checks.includes(day)).length;
 
   // Rotinas (M54.5): os blocos do dia aparecem aqui, como os horários do cronograma, sem virar compromissos.
-  const rotBlocks = day >= today ? blocksFor(data.rotinas, day) : [];
+  // N21B.1: hoje, o bloco que virou tarefa ou compromisso aparece só lá (cada coisa em um lugar só); nos próximos dias, ainda aparece aqui.
+  const rotBlocks = day >= today ? blocksFor(data.rotinas, day).filter((b) => day > today || !generates(b)) : [];
   const rotModel = rotBlocks.length ? modelFor(data.rotinas, day) : undefined;
 
   // Diário
@@ -179,7 +181,8 @@ export function DaySheet({
                         <span className="row-title">{b.name}</span>
                         <span className="row-meta">
                           <Pill tone="gray">Rotinas</Pill> {b.flex === 'quando' ? 'quando der' : b.flex === 'janela' ? `entre ${b.start} e ${b.end}` : `até ${b.end}`}
-                          {isFreeBlock(b) ? ' · livre' : ''}
+                          {isFreeBlock(b) && !generates(b) ? ' · livre' : ''}
+                          {generates(b) ? ` · vira ${b.gen === 'tarefa' ? (b.subs?.length ? `${b.subs.length} tarefas` : 'tarefa') : 'compromisso'} no dia` : ''}
                           {mark === 'feito' ? ' · ✓ feito' : mark === 'pulei' ? ' · pulei' : ''}
                         </span>
                       </div>

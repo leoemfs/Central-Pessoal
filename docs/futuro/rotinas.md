@@ -193,3 +193,7 @@ A decidir antes de construir:
 - Se a seção Rotina da Agenda continua ou sai (regra "cada coisa em um lugar só").
 
 Proposta: **G em 2 partes**, uma sessão cada: (1) tarefas e compromissos na Agenda; (2) desafios. Antes, seção "Ligações" (padrão do app) e prévia.
+
+**Decidido em 21/12 (junto com o N21B):** escolha por bloco (Nada · Tarefa com subtarefas · Compromisso, só com horário); **dia a dia** (só hoje, do jeito que o dia está); pulou o bloco/dia ou trocou o modelo, as abertas de hoje saem (feitas ficam); a seção Rotina da Agenda **continua**, só com os blocos que não geram nada. Prévia: a tela 2 do N21 (https://claude.ai/artifact/QcaQ3gUViVDbkm4Vej4tFo).
+
+**Parte 1 pronta (N21B.1, v0.277.0):** `RoutineBlock.gen`/`subs`, `Rotinas.made`, `Task.origin` ('rotinas/<dia>/<bloco>/<n>'); compromissos com id 'rot-ev-<dia>-<bloco>' e `origin: 'rotinas'`. `syncRoutineAgenda` roda ao abrir e a cada mudança (store); `markBlock` conclui ou reabre as tarefas do bloco. Ligações: sem aviso nem widget novos; Missões da Jornada seguem pelo feito do bloco. A parte 2 (desafios/eventos) vai no N21B.2.

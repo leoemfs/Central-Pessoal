@@ -31,6 +31,10 @@
 - Hábitos "Parar de" não pausam (não cobram dia). Metamorfose pausada esconde o Desafio do mês; missões, pet e chefe seguem como estão (rever no N21C).
 - Ligações: sem aviso nem widget nesta parte; Jornada fica para depois.
 
+## N21B (21/12): a cadeia em 2 partes
+- **N21B.1 pronto (v0.277.0):** Rotina → Agenda (parte 1 do M74; ver `rotinas.md`).
+- **N21B.2 (próximo):** evento ativo gera a rotina a partir das peças (modelo do evento, como o Dia da Metamorfose); desafio aceito entra no evento; **evento pausado tira as tarefas abertas** (as feitas ficam). Mexe em `eventos.ts` e `rotinas.ts`.
+
 ## A decidir ao especificar
 - Crescer é módulo próprio ou entra em Eventos/Estudos (menu enxuto, PE2)?
 - Como medir o limite de carga (tempo por dia? quantidade?).

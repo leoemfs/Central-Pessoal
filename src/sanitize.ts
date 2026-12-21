@@ -184,7 +184,7 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
 }
 
 export function fixTask(r: Rec, now: string): Task {
-  return {
+  const t = {
     ...(r as object),
     id: r.id as string,
     title: str(r.title) || 'Sem título',
@@ -197,6 +197,8 @@ export function fixTask(r: Rec, now: string): Task {
     doneAt: strOrNull(r.doneAt),
     remind: r.remind === true,
   } as Task;
+  if ('origin' in t && (typeof t.origin !== 'string' || !t.origin)) delete t.origin;
+  return t;
 }
 
 export function fixEvent(r: Rec): CalendarEvent | null {

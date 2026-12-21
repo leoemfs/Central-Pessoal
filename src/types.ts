@@ -17,6 +17,8 @@ export interface Task {
   doneAt: string | null;
   /** 🔔 Me lembrar (N3): aviso no Google Agenda às 9h do prazo. Ausente = desligado. */
   remind?: boolean;
+  /** N21B.1: criada por um bloco da rotina ("rotinas/<dia>/<bloco>/<n>"). Feita aqui = bloco feito lá. */
+  origin?: string;
 }
 
 export interface CalendarEvent {
@@ -1743,7 +1745,13 @@ export interface RoutineBlock {
   flex?: BlockFlex;
   /** M54.4: 🔔 Me lembrar: aviso no Google Agenda na hora em que o bloco começa (desligado por padrão). */
   remind?: boolean;
+  /** N21B.1 (M74): o que o bloco gera na Agenda no dia. Sem valor = nada. Compromisso só com horário. */
+  gen?: BlockGen;
+  /** N21B.1: subtarefas (cada uma vira uma tarefa). Vazio = uma tarefa com o nome do bloco. */
+  subs?: string[];
 }
+
+export type BlockGen = 'tarefa' | 'compromisso';
 
 export type BlockFlex = 'janela' | 'quando';
 
@@ -1788,6 +1796,8 @@ export interface Rotinas {
   light: RoutineLight;
   /** Ajustes do M54 (aprender com o uso): sugestões da Revisão já respondidas ("<id do bloco>@<HH:MM>"), para não voltar. */
   tips: string[];
+  /** N21B.1: o que a rotina já criou na Agenda hoje (dia → chaves), para não recriar o que você apagou. */
+  made: Record<string, string[]>;
 }
 
 /** Começo leve: desde quando, os nomes dos blocos âncora (minúsculos) e se foi encerrado antes. */
