@@ -5,6 +5,7 @@
 import type { AppData, EventPause, Metamorfose, MetaBossFight, MetaChoice, MetaClosing, MetaCommitment, MetaIntensity, MetaProposal, MetaRetroLine, MetaStatus } from './types.ts';
 import { addDays, fromISO, uid } from './utils.ts';
 import { normalizeMonthly } from './metaDesafios.ts';
+import { normalizeFirstSteps, normalizeSelf } from './metaVersao.ts';
 
 /** N21A: pausa guardada de um evento (backup e dados antigos; vale também para os eventos próprios). */
 export function normalizePause(raw: unknown): EventPause | null {
@@ -71,7 +72,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, monthly: [], updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, monthly: [], self: null, firstSteps: null, updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -107,6 +108,7 @@ export function canSign(ed: Metamorfose): boolean {
 
 /**
  * Assina o compromisso (texto e nome não vazios). A edição vira "ativa".
+ * N13.2: na primeira assinatura o ovo fica esperando o Primeiro passo (`firstSteps`).
  * Rever: a versão anterior vai para o histórico do compromisso, nada se perde.
  */
 export function signCommitment(d: AppData, id: string, text: string, name: string, today: string): AppData {
@@ -120,7 +122,8 @@ export function signCommitment(d: AppData, id: string, text: string, name: strin
     past: old ? [...old.past, { text: old.text, name: old.name, signedAt: old.signedAt }] : [],
   };
   const stamp = new Date().toISOString();
-  return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === id ? { ...m, commitment, status: 'ativa' as const, updatedAt: stamp } : m)) };
+  const firstSteps = old ? ed.firstSteps : ed.firstSteps ?? { items: [], hatchedAt: null };
+  return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === id ? { ...m, commitment, firstSteps, status: 'ativa' as const, updatedAt: stamp } : m)) };
 }
 
 /** Edição ativa (compromisso assinado)? PE2: a barra de Eventos aparece sempre; isto fica como regra da edição. */
@@ -153,6 +156,8 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       closing: normalizeClosing(x.closing),
       monthly: normalizeMonthly(x.monthly),
       pause: normalizePause(x.pause),
+      self: normalizeSelf(x.self),
+      firstSteps: normalizeFirstSteps(x.firstSteps),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }

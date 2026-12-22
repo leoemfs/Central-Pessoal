@@ -17840,6 +17840,23 @@ body:not(.no-glass) .mj-wins {
 .meta-sign .field { display: grid; gap: 4px; }
 .meta-sign .iv-body > .btn.ghost { align-self: flex-start; }
 
+/* N13.2: Uma nova versão de mim e Primeiro passo hoje */
+.meta-lost { display: grid; gap: 6px; }
+.meta-lost .btn-row { margin-top: 4px; }
+.meta-lost .chip-btn { justify-content: center; text-align: center; }
+.meta-lost-new { color: var(--accent-text); }
+.meta-egg { display: grid; justify-items: center; gap: 8px; }
+.meta-egg img { width: 66px; image-rendering: pixelated; filter: grayscale(0.8) brightness(0.75); }
+.meta-egg.born img { filter: none; animation: meta-pet-float 2.8s ease-in-out infinite; }
+.meta-egg.born strong { color: var(--accent-text); }
+.meta-firsts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.card.meta-first { width: 100%; margin: 0; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.meta-first .row-body { display: grid; gap: 2px; }
+.card.meta-first.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.meta-first-check { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--muted); }
+.meta-first.on .meta-first-check { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) { .meta-egg.born img { animation: none; } }
+
 /* N13 Metamorfose, pacote 4: pet borboleta na Jornada */
 .jn-campcard.meta-pet {
   border-color: rgb(140 79 235 / 0.4);

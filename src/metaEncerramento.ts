@@ -11,6 +11,7 @@ import { markAnchor, marks } from './metaAcompanhamento.ts';
 import { FIGHTS, metaBossGoals, wingName } from './metaChefe.ts';
 import { metaMissionsOf, metaMonths } from './metaMissoes.ts';
 import { PHASE_LABEL, phaseOn } from './metaPet.ts';
+import { hatched } from './metaVersao.ts';
 import { INTENSITIES } from './metamorfose.ts';
 import { fmtDuration, sleepMinutes, waterMet } from './saude.ts';
 import { addDays, formatDMY } from './utils.ts';
@@ -112,7 +113,7 @@ export function retrospective(d: AppData, ed: Metamorfose, today: string): MetaR
   // Evolução registrada
   const evolution: MetaRetroLine[] = [];
   const phase = phaseOn(marks(ed).map((m) => m.date), to);
-  evolution.push({ title: 'Borboleta', text: `chegou à fase ${PHASE_LABEL[phase]}`, ok: phase === 'borboleta' });
+  if (hatched(ed)) evolution.push({ title: 'Borboleta', text: `chegou à fase ${PHASE_LABEL[phase]}`, ok: phase === 'borboleta' });
   const missions = metaMonths(ed, to).reduce((s, m) => s + metaMissionsOf(d, ed, m, to).filter((x) => x.done >= x.goal).length, 0);
   evolution.push({ title: 'Missões', text: `${plural(missions, 'missão cumprida', 'missões cumpridas')}` });
   const won = ed.bossFights.filter((f) => f.won);

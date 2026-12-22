@@ -10,6 +10,7 @@ import { formatDMY, todayISO } from '../utils';
 import { canSign, COMMITMENT_TEXT, currentEdition, history, signCommitment, STATUS_LABEL } from '../metamorfose';
 import type { Metamorfose } from '../types';
 import { MetaClosingScreen } from './MetaEncerramento';
+import { MetaFirstStepScreen } from './MetaVersao';
 
 export function MetaCommitmentScreen({ ed, onClose }: { ed: Metamorfose; onClose: () => void }) {
   const { data, update } = useStore();
@@ -18,12 +19,16 @@ export function MetaCommitmentScreen({ ed, onClose }: { ed: Metamorfose; onClose
   const [name, setName] = useState(ed.commitment?.name ?? data.profile.name ?? '');
   const review = !!ed.commitment;
   const ok = !!text.trim() && !!name.trim();
+  const [signed, setSigned] = useState(false);
   const sign = () => {
     if (!ok) return notify('Falta pouco', 'Escreva o texto e o seu nome para assinar.');
     update((d) => signCommitment(d, ed.id, text, name, today));
-    onClose();
+    // N13.2: a primeira assinatura leva direto ao Primeiro passo (é ele que faz o ovo nascer).
+    if (review) onClose();
+    else setSigned(true);
     notify(review ? 'Compromisso revisto' : 'Compromisso assinado', review ? 'A versão anterior ficou guardada.' : `Sua Metamorfose ${ed.year} começou.`);
   };
+  if (signed) return <MetaFirstStepScreen ed={ed} onClose={onClose} />;
   return (
     <Fullscreen onClose={onClose} label={`Metamorfose ${ed.year}: compromisso`} className="iv meta-prop meta-sign">
       <div className="iv-top">
