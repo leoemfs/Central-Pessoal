@@ -80,7 +80,7 @@ export async function whoAmI(token: string, f: Fetch = fetch): Promise<{ email: 
   return { email: body.user?.emailAddress ?? '', name: body.user?.displayName ?? '' };
 }
 
-// ---------- N9.3: arquivos (fotos) ----------
+// ---------- N9.3: arquivos (fotos e anexos) ----------
 
 /** Nome do arquivo no Drive para o id do app. */
 export const attachmentName = (id: string) => `arquivo-${id}`;
@@ -99,9 +99,23 @@ export async function listAttachments(token: string, f: Fetch = fetch): Promise<
   return out;
 }
 
+/** Acima disto (5 MB) o Google pede o envio em duas etapas. */
+const SIMPLE_UPLOAD_MAX = 5 * 1024 * 1024;
+
 export async function uploadAttachment(token: string, id: string, blob: Blob, f: Fetch = fetch): Promise<string> {
   const boundary = `central${Date.now().toString(36)}`;
   const meta = { name: attachmentName(id), parents: ['appDataFolder'], mimeType: blob.type || 'application/octet-stream' };
+  if (blob.size > SIMPLE_UPLOAD_MAX) {
+    const start = await call(f, token, `${UPLOAD}/files?uploadType=resumable&fields=id`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': meta.mimeType },
+      body: JSON.stringify(meta),
+    });
+    const to = start.headers.get('Location');
+    if (!to) throw new DriveError(0, 'Drive não abriu o envio');
+    const done = await call(f, token, to, { method: 'PUT', headers: { 'Content-Type': meta.mimeType }, body: blob });
+    return String(((await done.json()) as { id: string }).id);
+  }
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${meta.mimeType}\r\n\r\n`,
     blob,

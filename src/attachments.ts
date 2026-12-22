@@ -1,16 +1,48 @@
 /**
- * N9.3: fotos (e depois PDFs) guardados à parte dos dados.
+ * N9.3: fotos do Diário e anexos (PDF e imagem, N9.3b) guardados à parte dos dados.
  * Os dados só têm a referência (`{ id, type, w, h }`); o arquivo fica no aparelho (IndexedDB) e,
  * com a conta Google ligada, no Drive (pasta escondida, `arquivo-<id>`).
  * Como a referência é um item com id, apagar a foto (ou o registro) entra nas exclusões e a
  * sincronização apaga o arquivo nos dois lugares.
  */
-import type { AppData } from './types.ts';
+import type { AppData, FileRef } from './types.ts';
+
+/** Tamanho máximo de cada anexo. */
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+/** O que dá para anexar: PDF ou imagem; null = outro tipo. */
+export function attachKind(name: string, type = ''): 'pdf' | 'image' | null {
+  if (type === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
+  if (type.startsWith('image/') || (!type && /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(name))) return 'image';
+  return null;
+}
+
+/** Imagem anexada vira JPEG: o nome acompanha. */
+export const jpegName = (name: string) => `${name.replace(/\.[a-z0-9]{2,5}$/i, '') || 'Imagem'}.jpg`;
+
+/** Anexos vindos de dados antigos, backup ou nuvem. */
+export function normalizeFiles(raw: unknown): FileRef[] {
+  const seen = new Set<string>();
+  const out: FileRef[] = [];
+  for (const x of Array.isArray(raw) ? raw : []) {
+    const r = (typeof x === 'object' && x !== null ? x : {}) as Record<string, unknown>;
+    if (typeof r.id !== 'string' || !r.id || seen.has(r.id)) continue;
+    seen.add(r.id);
+    const type = r.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg';
+    const name = typeof r.name === 'string' && r.name.trim() ? r.name : type === 'application/pdf' ? 'Arquivo.pdf' : 'Imagem.jpg';
+    out.push({ id: r.id, name, type, size: typeof r.size === 'number' && r.size > 0 ? r.size : 0 });
+  }
+  return out;
+}
 
 /** Todos os arquivos que os dados usam. */
 export function referencedFiles(d: AppData): Set<string> {
   const ids = new Set<string>();
   for (const e of d.journal) for (const p of e.photos) ids.add(p.id);
+  const add = (files?: FileRef[]) => files?.forEach((f) => ids.add(f.id));
+  for (const n of d.study.notebooks) for (const p of n.pages) add(p.files);
+  for (const m of d.career.meetings) add(m.files);
+  for (const j of d.career.jobs) add(j.files);
   return ids;
 }
 

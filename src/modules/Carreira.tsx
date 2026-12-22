@@ -3,11 +3,12 @@ import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
-import type { AppData, CareerChange, CareerChangeKind, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
+import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
 import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { usePageMenu } from '../PageMenu';
+import { Anexos } from './Anexos';
 import { cyclesToResume, projectsToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
 import {
@@ -418,6 +419,15 @@ function saveMeeting(m: Meeting) {
     return { ...d, career: { ...d.career, meetings: ms } };
   });
 }
+/** N9.3b: muda os anexos a partir dos dados atuais (guardar o arquivo demora, e a pessoa pode seguir digitando). */
+const meetingFiles = (id: string, fn: (f: FileRef[]) => FileRef[]) => (d: AppData): AppData => ({
+  ...d,
+  career: { ...d.career, meetings: d.career.meetings.map((m) => (m.id === id ? { ...m, files: fn(m.files ?? []) } : m)) },
+});
+const jobFiles = (id: string, fn: (f: FileRef[]) => FileRef[]) => (d: AppData): AppData => ({
+  ...d,
+  career: { ...d.career, jobs: d.career.jobs.map((j) => (j.id === id ? { ...j, files: fn(j.files ?? []) } : j)) },
+});
 function removeMeeting(id: string) {
   return synced((d: AppData): AppData => ({ ...d, career: { ...d.career, meetings: d.career.meetings.filter((m) => m.id !== id) }, deleted: { ...d.deleted, [id]: new Date().toISOString() } }));
 }
@@ -660,7 +670,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
         <Field label="Pauta e anotações">
           <textarea className="input" rows={5} value={m.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="O que levar, o que foi falado, decisões…" />
         </Field>
-        <Field label="Link dos slides ou material" hint="Anexar o arquivo dentro do app fica para depois; por enquanto, o link (Drive, OneDrive…).">
+        <Field label="Link dos slides ou material">
           <input className="input" value={m.link} onChange={(e) => set({ link: e.target.value })} placeholder="https://…" inputMode="url" />
         </Field>
         {m.link.trim() && (
@@ -668,6 +678,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
             <Icon name="ext" size={14} /> Abrir material
           </a>
         )}
+        <Anexos label="Arquivos" files={m.files ?? []} onChange={(fn) => update(meetingFiles(m.id, fn))} />
         <div>
           <p className="field-label">Combinados</p>
           <ul className="list">
@@ -1008,6 +1019,8 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
             </button>
           </div>
         )}
+
+        <Anexos label="Currículo e arquivos enviados" files={j.files ?? []} onChange={(fn) => update(jobFiles(j.id, fn))} />
 
         <Field label="Anotações">
           <textarea className="input" rows={4} value={j.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Recrutador, perguntas da entrevista, impressões…" />

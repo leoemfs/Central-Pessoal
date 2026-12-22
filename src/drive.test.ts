@@ -89,3 +89,22 @@ test('fotos: sobe como arquivo-<id>, lista, baixa e apaga', async () => {
   await deleteAttachment('t', driveId, f);
   assert.equal((await listAttachments('t', f)).size, 0);
 });
+
+test('arquivo com mais de 5 MB sobe em duas etapas', async () => {
+  const calls: string[] = [];
+  let sent = 0;
+  const f = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    calls.push(`${init.method} ${url.searchParams.get('uploadType') ?? url.searchParams.get('upload_id')}`);
+    if (init.method === 'POST') {
+      assert.deepEqual(JSON.parse(String(init.body)), { name: 'arquivo-g1', parents: ['appDataFolder'], mimeType: 'application/pdf' });
+      return new Response('', { headers: { Location: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=abc' } });
+    }
+    sent = (init.body as Blob).size;
+    return new Response(JSON.stringify({ id: 'd1' }));
+  }) as typeof fetch;
+  const big = new Blob([new Uint8Array(6 * 1024 * 1024)], { type: 'application/pdf' });
+  assert.equal(await uploadAttachment('t', 'g1', big, f), 'd1');
+  assert.deepEqual(calls, ['POST resumable', 'PUT abc']);
+  assert.equal(sent, big.size);
+});

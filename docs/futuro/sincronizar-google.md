@@ -38,7 +38,7 @@ Não sai nada para outro lugar. O app não lê o resto do Drive e não guarda a 
 | **N9.0 Preparar os dados** (absorve o N11.6) ✅ v0.39 | Data de alteração e registro de exclusões em **todos** os módulos, feitos num lugar só (`src/sync.ts`, chamado pela loja). Ids estáveis para o que o app gera. Não muda nada na tela. | M |
 | **N9.1 Conta Google e cópia na nuvem** ✅ v0.40 | Botão "Entrar com Google"; cópia automática dos dados na pasta escondida; "Restaurar da nuvem" num aparelho novo | M |
 | **N9.2 Sincronizar entre aparelhos** ✅ v0.41 | Junta por item (regra acima), sincroniza sozinho nos momentos acima, aviso de situação | M |
-| **N9.3 Imagens e PDFs** (dividido em 11/11: **N9.3a fotos no Diário** ✅ v0.42; **N9.3b** anexos PDF/imagem em Estudos, reuniões e vagas) | Fotos nos registros do Diário (novo) e anexos PDF/imagem em Estudos (M14), nas reuniões de Carreira (caixa de entrada de 08/11) e nas vagas (o currículo enviado em cada candidatura), guardados no Drive | M |
+| **N9.3 Imagens e PDFs** (dividido em 11/11: **N9.3a fotos no Diário** ✅ v0.42; **N9.3b** anexos PDF/imagem em Estudos, reuniões e vagas ✅ v0.291.0) | Fotos nos registros do Diário (novo) e anexos PDF/imagem em Estudos (M14), nas reuniões de Carreira (caixa de entrada de 08/11) e nas vagas (o currículo enviado em cada candidatura), guardados no Drive | M |
 | **N9.4 Exportar para o Drive** | Botão "Exportar para o Drive": backup e PDFs gerados pelo app (começando pelo **currículo em PDF**, M22) na pasta visível "Central Pessoal" | P |
 
 Cada parte vira uma versão e um PR. N9.0 e N9.1 já dão segurança (cópia na nuvem) mesmo antes da sincronização.
@@ -100,4 +100,12 @@ Feito em 11/11 (projeto "My First Project", origem `https://leoemfs.github.io`).
 - Sem conta Google: as fotos ficam só no aparelho; as excluídas saem do aparelho ao salvar.
 - As fotos **não vão no arquivo de backup** (aviso em Backup).
 - Testado no navegador com dois aparelhos simulados: A cria registro com 2 fotos → sobem para a nuvem → B entra e vê as 2 fotos (e em tela cheia) → A tira uma → some da nuvem e do B.
-- **N9.3b (falta):** anexos PDF e imagem em Estudos (M14), nas reuniões de Carreira (slides) e nas vagas (currículo enviado), usando o mesmo `files.ts`/`attachments.ts` (`referencedFiles` passa a olhar esses lugares).
+
+## Como ficou o N9.3b (v0.291.0, com o M14)
+- **Decidido em 22/12:** até 20 MB por arquivo; fora do backup exportado, como as fotos (aviso em Backup); prévia simples aprovada.
+- **Onde:** página do notebook ("Arquivos desta página"), reunião ("Arquivos", abaixo do link dos slides) e vaga ("Currículo e arquivos enviados", também nas encerradas). PDF ou imagem; PowerPoint precisa ser salvo em PDF. Imagem é reduzida (1600 px, JPEG).
+- **Dados:** `files: { id, name, type, size }` em `StudyPage`, `Meeting` e `JobApp`; `referencedFiles` olha os três lugares. Tirar o anexo, ou excluir a página, reunião ou vaga, apaga o arquivo no aparelho e no Drive. A próxima reunião da série não leva os arquivos.
+- **Drive:** acima de 5 MB, o envio é em duas etapas (`resumable`), como o Google pede. Um arquivo com problema não segura mais os outros.
+- **Abrir:** tela cheia no app (`src/modules/Anexos.tsx`), PDF com todas as páginas em sequência, zoom e compartilhar/baixar.
+- **Livros em PDF (M71c)** continuam só no aparelho.
+- **Testado:** regras (`attachments.test.ts`, `drive.test.ts`, com Drive simulado) e navegador em celular. **Falta conferir com a conta Google de verdade**, com um PDF maior que 5 MB, do celular para o computador.

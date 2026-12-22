@@ -271,20 +271,32 @@ export async function syncNow(interactive = false): Promise<void> {
 /** Até quantos arquivos sobem ou descem por vez (o resto vai na próxima sincronização). */
 const FILES_PER_SYNC = 10;
 
-/** N9.3: fotos. Sobe as que faltam na nuvem, baixa as que faltam aqui e apaga as excluídas. */
+/** N9.3: fotos e anexos. Sobe os que faltam na nuvem, baixa os que faltam aqui e apaga os excluídos. */
 async function syncFiles(token: string, d: AppData) {
   const referenced = referencedFiles(d);
   const cloud = await listAttachments(token);
   const plan = planFiles(referenced, await localFileIds(), new Set(cloud.keys()), d.deleted);
-  for (const id of plan.upload.slice(0, FILES_PER_SYNC)) {
+  // Um arquivo com problema não segura os outros (tenta de novo na próxima sincronização).
+  let failedFiles = 0;
+  const each = async (ids: string[], fn: (id: string) => Promise<unknown>) => {
+    for (const id of ids) {
+      try {
+        await fn(id);
+      } catch (e) {
+        if (isAuthError(e)) throw e;
+        failedFiles++;
+      }
+    }
+  };
+  await each(plan.upload.slice(0, FILES_PER_SYNC), async (id) => {
     const blob = await loadFile(id);
     if (blob) await uploadAttachment(token, id, blob);
-  }
-  for (const id of plan.download.slice(0, FILES_PER_SYNC)) await saveFile(id, await downloadAttachment(token, cloud.get(id)!));
-  for (const id of plan.deleteCloud) await deleteAttachment(token, cloud.get(id)!);
-  for (const id of plan.deleteLocal) await removeFile(id);
+  });
+  await each(plan.download.slice(0, FILES_PER_SYNC), async (id) => saveFile(id, await downloadAttachment(token, cloud.get(id)!)));
+  await each(plan.deleteCloud, (id) => deleteAttachment(token, cloud.get(id)!));
+  await each(plan.deleteLocal, removeFile);
   // Ficou algo para depois: continua em seguida.
-  if (plan.upload.length > FILES_PER_SYNC || plan.download.length > FILES_PER_SYNC) again = true;
+  if (!failedFiles && (plan.upload.length > FILES_PER_SYNC || plan.download.length > FILES_PER_SYNC)) again = true;
 }
 
 /** Muda a configuração da agenda, com data de alteração (para valer nos outros aparelhos). */

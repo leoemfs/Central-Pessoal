@@ -11,6 +11,7 @@ import { Missing } from './Biblioteca';
 import { ConcluirSheet } from './Concluir';
 import { activateQuestions, concludePage, isActive } from '../../revisar';
 import { MapThumb } from './Mapas';
+import { AnexosCard } from '../Anexos';
 import { DualProgress, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
 // O editor é pesado: só é baixado quando uma página é aberta.
@@ -274,6 +275,14 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             </p>
           )}
         </section>
+
+        <AnexosCard
+          key={page.id}
+          title="Arquivos desta página"
+          empty="Anexe aqui apostilas, exercícios e imagens. PDF ou imagem, até 20 MB cada."
+          files={page.files ?? []}
+          onChange={(fn, log) => savePage(page.id, (p) => ({ ...p, files: fn(p.files ?? []) }), `${log} em ${page.name}`)}
+        />
 
         <section className="card">
           <div className="card-head">
