@@ -8,7 +8,7 @@ import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
 import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
-import { useDesktop, useHeadSlot } from './wide';
+import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
 import { Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
@@ -547,19 +547,24 @@ export function App() {
 
   // E72: no Início do computador, sino e ⋮ vão para a linha do "Bom dia" (sem a faixa vazia de cima).
   const headSlot = useHeadSlot();
+  // E87: com a coluna de Notificações (ou a faixa dela), o sino não aparece também no topo.
+  const noticeCol = useNoticeColumn();
+  const tablet = !useWideScreen() && noticeCol;
   const deskActions = (
     <>
-      {wide && <NoticeBell />}
+      {wide && !noticeCol && <NoticeBell />}
       {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
     </>
   );
   const inHero = wide && !!headSlot && section.path === 'inicio';
   // E74: « » recolhe o menu numa faixa fina só com ícones (escolha guardada).
-  const menuMini = data.settings.menuCollapsed;
-  const toggleMenu = () => update((d) => ({ ...d, settings: { ...d.settings, menuCollapsed: !d.settings.menuCollapsed } }));
+  // E87: no tablet deitado, abrir o menu recolhe a coluna de Notificações, e vice-versa.
+  const menuMini = tablet ? data.settings.midPanel !== 'menu' : data.settings.menuCollapsed;
+  const toggleMenu = () =>
+    update((d) => ({ ...d, settings: tablet ? { ...d.settings, midPanel: d.settings.midPanel === 'menu' ? 'nenhum' : 'menu' } : { ...d.settings, menuCollapsed: !d.settings.menuCollapsed } }));
 
   return (
-    <div className={`shell${barHidden ? ' bars-hidden' : ''}${menuMini ? ' menu-mini' : ''}${data.settings.sideCollapsed ? ' side-mini' : ''}${section.path === 'inicio' ? ' at-home' : ''}`}>
+    <div className={`shell${barHidden ? ' bars-hidden' : ''}${menuMini ? ' menu-mini' : ''}${data.settings.sideCollapsed ? ' side-mini' : ''}${tablet && data.settings.midPanel !== 'avisos' ? ' mid-rail' : ''}${section.path === 'inicio' ? ' at-home' : ''}`}>
       <header className={`topbar${barHidden ? ' hidden' : ''}`}>
         {/* E25: sem menu ☰ (o menu inteiro fica na gaveta, puxando a barra). Fora do Início, a seta ‹ sobe um nível. */}
         {canGoBack() && section.path !== 'inicio' ? (

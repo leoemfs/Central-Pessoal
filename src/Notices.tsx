@@ -155,22 +155,11 @@ export function NoticeBell() {
 
 /** A central: desce do topo até logo acima da barra de baixo. */
 function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques: Toque[]; pull: number | null; onClose: () => void }) {
-  const today = todayISO();
-  const { data, update } = useStore();
-  const [avisosOpen, setAvisosOpen] = useState(true);
-  const toquesOpen = !data.settings.notices.toques.collapsed;
-  const setToquesOpen = (open: boolean) =>
-    update((d) => ({ ...d, settings: { ...d.settings, notices: { ...d.settings.notices, toques: { ...d.settings.notices.toques, collapsed: !open } } } }));
-  const act = useAct();
   const panel = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
-  const [menu, setMenu] = useState<Notice | null>(null);
-  const [remind, setRemind] = useState<ToqueId | null>(null);
   const list$ = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
-  const groups = groupNotices(list);
-  const clearable = list.filter((n) => !n.sticky);
 
   useEffect(() => {
     // Tela cheia: a barra de baixo sai da tela enquanto a central está aberta (e volta ao fechar).
@@ -255,36 +244,10 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
   };
   const handle = { onPointerDown: hDown, onPointerMove: hMove, onPointerUp: hUp, onPointerCancel: () => ((dragStart.current = null), setDrag(null)) };
 
-  function done(n: Notice) {
-    if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
-      if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose') {
-        if (n.kind === 'revisao' || n.kind === 'estudo' || n.ref === 'marco') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
-        close();
-        window.setTimeout(() => go(n.edit.to), 280);
-        return;
-      }
-      return dismiss(n);
-    }
-    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado', encontro: 'Marcado como visto', desafio: 'Guardado no desafio' };
-    act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
-  }
-  function dismiss(n: Notice) {
-    if (n.sticky) {
-      notify('Contas vencidas ficam até serem pagas', 'Dá para adiar tocando no aviso.');
-      return;
-    }
-    act((d) => dismissNotices(d, [n], today), 'Aviso dispensado');
-  }
-  function openToque(t: Toque) {
+  /** Fecha a central e, com ela fechada, segue para a tela pedida. */
+  function leave(then?: () => void) {
     close();
-    window.setTimeout(() => go(t.to), 280);
-  }
-  function dismissToque(t: Toque) {
-    act((d) => dismissToques(d, [t.key], today), 'Toque dispensado por hoje');
-  }
-  function notYet(n: Notice) {
-    if (n.kind === 'encontro') return act((d) => dismissNotices(d, [n], today), 'Tudo bem, fica para a próxima');
-    act((d) => snoozeNotice(d, n.key, snoozeUntil('amanha0', new Date()), new Date()), 'Pergunto de novo amanhã');
+    if (then) window.setTimeout(then, 280);
   }
 
   return createPortal(
@@ -303,76 +266,168 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
           <button
             type="button"
             className="link small nc-modes"
-            onClick={() => {
-              close();
-              window.setTimeout(() => go('ajustes/notificacoes'), 280);
-            }}
+            onClick={() => leave(() => go('ajustes/notificacoes'))}
           >
             Ajustes
           </button>
         </div>
         <div className="nc-list" ref={list$}>
-          {groups.length === 0 && toques.length === 0 && (
-            <div className="nc-empty">
-              <Icon name="check" size={28} />
-              <strong>Tudo em dia</strong>
-              <span className="muted small">Nenhum aviso agora.</span>
-            </div>
-          )}
-          {groups.length > 0 && <GroupHead label="Avisos" count={list.length} open={avisosOpen} onToggle={() => setAvisosOpen(!avisosOpen)} />}
-          {!avisosOpen && groups.length > 0 && (
-            <button type="button" className="nc-stack" onClick={() => setAvisosOpen(true)}>
-              <span className="nc-title">{groups[0].items[0].title}</span>
-              <span className="nc-meta">{list.length > 1 ? `+ ${list.length - 1} ${list.length === 2 ? 'aviso' : 'avisos'} · toque para abrir` : 'Toque para abrir'}</span>
-            </button>
-          )}
-          {avisosOpen && groups.map((g) => {
-            const canClear = g.items.some((n) => !n.sticky);
-            return (
-              <section key={g.id} className="nc-group">
-                <div className={`nc-group-head ${GROUP_TONE[g.id]}`}>
-                  <span>{g.label}</span>
-                  {canClear && (
-                    <button type="button" className="link small" onClick={() => act((d) => dismissNotices(d, g.items, today), `${g.label}: limpo`)}>
-                      Limpar
-                    </button>
-                  )}
-                </div>
-                {g.items.map((n) => (
-                  <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => setMenu(n)} />
-                ))}
-              </section>
-            );
-          })}
-          {toques.length > 0 && (
-            <>
-              <GroupHead label="Toques do dia" count={toques.length} open={toquesOpen} onToggle={() => setToquesOpen(!toquesOpen)} />
-              {toquesOpen ? (
-                toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} onRemind={() => setRemind(t.id)} />)
-              ) : (
-                <button type="button" className="nc-stack" onClick={() => setToquesOpen(true)}>
-                  <span className="nc-title">{toques[0].title}</span>
-                  <span className="nc-meta">{toques.length > 1 ? `+ ${toques.length - 1} ${toques.length === 2 ? 'toque' : 'toques'} · toque para abrir` : 'Toque para abrir'}</span>
-                </button>
-              )}
-            </>
-          )}
+          <NoticeList list={list} toques={toques} leave={leave} />
         </div>
         <div className="nc-foot" {...handle}>
-          {clearable.length + toques.length > 0 && (
-            <button type="button" className="btn soft" onClick={() => act((d) => dismissToques(dismissNotices(d, clearable, today), toques.map((t) => t.key), today), 'Notificações limpas')}>
-              Limpar tudo
-            </button>
-          )}
+          <ClearAll list={list} toques={toques} />
         </div>
         <div className="nc-grab" {...handle} aria-hidden="true">
           <span />
         </div>
       </div>
-      {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={close} />}
-      {remind && <LembreteSheet id={remind} onClose={() => setRemind(null)} onLeave={close} />}
     </>,
     document.body,
+  );
+}
+
+/** A lista de avisos e toques do dia, igual na central (sino) e na coluna do computador (E87). `leave` sai da central antes de mudar de tela. */
+function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; leave: (then?: () => void) => void }) {
+  const today = todayISO();
+  const { data, update } = useStore();
+  const [avisosOpen, setAvisosOpen] = useState(true);
+  const toquesOpen = !data.settings.notices.toques.collapsed;
+  const setToquesOpen = (open: boolean) =>
+    update((d) => ({ ...d, settings: { ...d.settings, notices: { ...d.settings.notices, toques: { ...d.settings.notices.toques, collapsed: !open } } } }));
+  const act = useAct();
+  const [menu, setMenu] = useState<Notice | null>(null);
+  const [remind, setRemind] = useState<ToqueId | null>(null);
+  const groups = groupNotices(list);
+
+  function done(n: Notice) {
+    if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
+      if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose') {
+        if (n.kind === 'revisao' || n.kind === 'estudo' || n.ref === 'marco') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
+        leave(() => go(n.edit.to));
+        return;
+      }
+      return dismiss(n);
+    }
+    const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado', encontro: 'Marcado como visto', desafio: 'Guardado no desafio' };
+    act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
+  }
+  function dismiss(n: Notice) {
+    if (n.sticky) {
+      notify('Contas vencidas ficam até serem pagas', 'Dá para adiar tocando no aviso.');
+      return;
+    }
+    act((d) => dismissNotices(d, [n], today), 'Aviso dispensado');
+  }
+  function openToque(t: Toque) {
+    leave(() => go(t.to));
+  }
+  function dismissToque(t: Toque) {
+    act((d) => dismissToques(d, [t.key], today), 'Toque dispensado por hoje');
+  }
+  function notYet(n: Notice) {
+    if (n.kind === 'encontro') return act((d) => dismissNotices(d, [n], today), 'Tudo bem, fica para a próxima');
+    act((d) => snoozeNotice(d, n.key, snoozeUntil('amanha0', new Date()), new Date()), 'Pergunto de novo amanhã');
+  }
+
+  return (
+    <>
+      {groups.length === 0 && toques.length === 0 && (
+        <div className="nc-empty">
+          <Icon name="check" size={28} />
+          <strong>Tudo em dia</strong>
+          <span className="muted small">Nenhum aviso agora.</span>
+        </div>
+      )}
+      {groups.length > 0 && <GroupHead label="Avisos" count={list.length} open={avisosOpen} onToggle={() => setAvisosOpen(!avisosOpen)} />}
+      {!avisosOpen && groups.length > 0 && (
+        <button type="button" className="nc-stack" onClick={() => setAvisosOpen(true)}>
+          <span className="nc-title">{groups[0].items[0].title}</span>
+          <span className="nc-meta">{list.length > 1 ? `+ ${list.length - 1} ${list.length === 2 ? 'aviso' : 'avisos'} · toque para abrir` : 'Toque para abrir'}</span>
+        </button>
+      )}
+      {avisosOpen && groups.map((g) => {
+        const canClear = g.items.some((n) => !n.sticky);
+        return (
+          <section key={g.id} className="nc-group">
+            <div className={`nc-group-head ${GROUP_TONE[g.id]}`}>
+              <span>{g.label}</span>
+              {canClear && (
+                <button type="button" className="link small" onClick={() => act((d) => dismissNotices(d, g.items, today), `${g.label}: limpo`)}>
+                  Limpar
+                </button>
+              )}
+            </div>
+            {g.items.map((n) => (
+              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => setMenu(n)} />
+            ))}
+          </section>
+        );
+      })}
+      {toques.length > 0 && (
+        <>
+          <GroupHead label="Toques do dia" count={toques.length} open={toquesOpen} onToggle={() => setToquesOpen(!toquesOpen)} />
+          {toquesOpen ? (
+            toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} onRemind={() => setRemind(t.id)} />)
+          ) : (
+            <button type="button" className="nc-stack" onClick={() => setToquesOpen(true)}>
+              <span className="nc-title">{toques[0].title}</span>
+              <span className="nc-meta">{toques.length > 1 ? `+ ${toques.length - 1} ${toques.length === 2 ? 'toque' : 'toques'} · toque para abrir` : 'Toque para abrir'}</span>
+            </button>
+          )}
+        </>
+      )}
+      {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={() => leave()} />}
+      {remind && <LembreteSheet id={remind} onClose={() => setRemind(null)} onLeave={() => leave()} />}
+    </>
+  );
+}
+
+function ClearAll({ list, toques }: { list: Notice[]; toques: Toque[] }) {
+  const today = todayISO();
+  const act = useAct();
+  const clearable = list.filter((n) => !n.sticky);
+  if (clearable.length + toques.length === 0) return null;
+  return (
+    <button type="button" className="btn soft" onClick={() => act((d) => dismissToques(dismissNotices(d, clearable, today), toques.map((t) => t.key), today), 'Notificações limpas')}>
+      Limpar tudo
+    </button>
+  );
+}
+
+/** E87: Notificações sempre à vista na coluna da direita (tela de 1000 px ou mais). O sino do topo some: os avisos já estão aqui. */
+export function NoticeColumn({ onCollapse }: { onCollapse: () => void }) {
+  const list = useNotices();
+  const toques = useToques();
+  return (
+    <section className="ncol" aria-label="Notificações">
+      <div className="ncol-head">
+        <h2>Notificações</h2>
+        <button type="button" className="link small nc-modes" onClick={() => go('ajustes/notificacoes')}>
+          Ajustes
+        </button>
+        <button type="button" className="rail-toggle" onClick={onCollapse} aria-label="Recolher a coluna" title="Recolher a coluna">
+          <Icon name="dright" size={18} />
+        </button>
+      </div>
+      <div className="nc-list">
+        <NoticeList list={list} toques={toques} leave={(then) => then?.()} />
+        <div className="nc-foot">
+          <ClearAll list={list} toques={toques} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** E87: coluna recolhida: o sino com o número é o primeiro ícone da faixa e abre a coluna. */
+export function NoticeRailBell({ onOpen }: { onOpen: () => void }) {
+  const b0 = badge(useNotices());
+  const count = b0.count + useToques().length;
+  return (
+    <button type="button" className="quick-rail-sc ncol-bell" onClick={onOpen} title="Notificações" aria-label={count ? `Notificações: ${count}. Abrir a coluna` : 'Notificações. Abrir a coluna'}>
+      <Icon name="bell" size={20} />
+      {count > 0 && <span className={`bell-badge${b0.urgent ? '' : ' calm'}`}>{count > 99 ? '99+' : count}</span>}
+    </button>
   );
 }
 

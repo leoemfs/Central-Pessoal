@@ -32,6 +32,21 @@ export function useDesktop(): boolean {
   );
 }
 
+/** E87: a partir daqui a coluna da direita mostra as Notificações (tablet deitado e computador). Igual ao CSS (1000 px). */
+const colMq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1000px)') : null);
+export function useNoticeColumn(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = colMq();
+      if (!m) return () => {};
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => colMq()?.matches ?? false,
+    () => false,
+  );
+}
+
 /**
  * E72: no computador, o sino e o ⋮ do Início ficam na linha do "Bom dia" (sem a faixa vazia de cima).
  * O Início marca o lugar (`setHeadSlot`) e a moldura do app desenha os botões lá dentro.

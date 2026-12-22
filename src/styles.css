@@ -20243,3 +20243,137 @@ button.row-link {
   color: var(--accent-text);
   font-weight: 600;
 }
+
+/* ---------- E88 (partes 1 e 2) + E87: telas grandes (prévia docs/previas/e88-telas-grandes.png) ---------- */
+/* A altura mínima deixa o celular deitado como estava. */
+@media (min-width: 700px) and (min-height: 500px) {
+  /* 4 colunas de widgets já a partir de 560 px (notebook com os menus abertos e tablet em pé). */
+  @container (min-width: 560px) {
+    .wgrid:not(.wadd-list) {
+      --cols: 4;
+    }
+    .wgrid:not(.wadd-list) > .wslot.fixed.size-G {
+      grid-row: span 2;
+    }
+  }
+  @container (min-width: 980px) {
+    .wgrid:not(.wadd-list) {
+      --cols: 6;
+    }
+  }
+}
+/* Tablet em pé: o Início usa a largura da tela. */
+@media (min-width: 700px) and (max-width: 899.98px) and (min-height: 500px) {
+  .shell.at-home .main {
+    max-width: none;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+/* Notebook: menu e coluna mais estreitos, para sobrar tela no meio. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  :root {
+    --sidebar-w: 248px;
+    --quick-w: 300px;
+  }
+}
+/* Tablet deitado: a coluna mostra só as Notificações; recolhida, vira uma faixa com o sino. */
+@media (min-width: 1000px) and (max-width: 1279.98px) {
+  .shell.mid-rail {
+    --quick-w: 76px;
+  }
+  .shell {
+    --gap-m: max(24px, calc((100vw - var(--sidebar-w) - var(--quick-w) - var(--mid-w)) / 2));
+  }
+  .quick {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 15;
+    width: var(--quick-w);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .quick.mini {
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .main {
+    margin-right: var(--quick-w);
+    padding-left: var(--gap-m);
+    padding-right: var(--gap-m);
+  }
+  .tabbar.jn-gamebar,
+  .tabbar.jn-gamebar.jn-compact {
+    left: calc(var(--sidebar-w) + var(--gap-m));
+    right: calc(var(--quick-w) + var(--gap-m));
+  }
+  .fab {
+    right: calc(var(--quick-w) + 24px);
+  }
+  .toasts {
+    right: 312px;
+  }
+  .quick > .ncol {
+    flex: 1;
+  }
+}
+@media (min-width: 1280px) {
+  /* Notificações em cima (rolagem própria), Sempre à vista embaixo. */
+  .quick > .ncol {
+    flex: 0 1 auto;
+    max-height: 52%;
+    border-bottom: 1px solid var(--border);
+  }
+  .quick > .quick-head {
+    padding-top: 14px;
+  }
+}
+.ncol {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ncol-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 8px;
+}
+.ncol-head h2 {
+  margin-right: auto;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.ncol .nc-list {
+  min-height: 0;
+  padding: 0 12px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(127 127 127 / 0.28) transparent;
+}
+.ncol .nc-empty {
+  padding: 12px 0 16px;
+}
+.ncol-bell {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.ncol-bell:hover {
+  background: var(--raised);
+}
+.ncol-bell .bell-badge {
+  top: -8px;
+  right: -8px;
+}

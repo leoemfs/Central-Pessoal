@@ -6,7 +6,8 @@ import { FAVORITABLE, favoriteItems } from './moduleBar';
 import { isHidden } from './setup';
 import { useHomeCards } from './modules/Dashboard';
 import { Icon } from './ui';
-import { useWideScreen } from './wide';
+import { NoticeColumn, NoticeRailBell } from './Notices';
+import { useNoticeColumn, useWideScreen } from './wide';
 
 /**
  * E35.2: coluna "Sempre à vista" do computador (janela de 1280 px ou mais).
@@ -14,7 +15,28 @@ import { useWideScreen } from './wide';
  */
 export function SideCards() {
   const wide = useWideScreen();
-  return wide ? <SideColumn /> : null;
+  const column = useNoticeColumn();
+  return wide ? <SideColumn /> : column ? <TabletColumn /> : null;
+}
+
+/** E87: no tablet deitado, a coluna mostra só as Notificações (os cartões seguem no Início). */
+function TabletColumn() {
+  const { data, update } = useStore();
+  const show = (midPanel: 'avisos' | 'nenhum') => update((d) => ({ ...d, settings: { ...d.settings, midPanel } }));
+  if (data.settings.midPanel === 'avisos')
+    return (
+      <aside className="quick" aria-label="Notificações">
+        <NoticeColumn onCollapse={() => show('nenhum')} />
+      </aside>
+    );
+  return (
+    <aside className="quick mini" aria-label="Notificações (recolhida)">
+      <button type="button" className="rail-toggle" onClick={() => show('avisos')} aria-label="Abrir as Notificações" title="Abrir as Notificações">
+        <Icon name="dleft" size={18} />
+      </button>
+      <NoticeRailBell onOpen={() => show('avisos')} />
+    </aside>
+  );
 }
 
 function SideColumn() {
@@ -44,6 +66,7 @@ function SideColumn() {
         <button type="button" className="rail-toggle" onClick={() => collapse(false)} aria-label="Abrir a coluna Sempre à vista" title="Abrir a coluna">
           <Icon name="dleft" size={18} />
         </button>
+        <NoticeRailBell onOpen={() => collapse(false)} />
         <nav className="quick-rail" aria-label="Atalhos">
           {shortcuts.map((it) => (
             <a key={it.id} className="quick-rail-sc" href={`#/${it.to}`} title={it.label} aria-label={it.label}>
@@ -59,6 +82,7 @@ function SideColumn() {
 
   return (
     <aside className={`quick${editing ? ' editing' : ''}`} aria-label="Sempre à vista">
+      <NoticeColumn onCollapse={() => collapse(true)} />
       <div className="quick-head">
         <b>Sempre à vista</b>
         <button type="button" className="quick-edit" aria-pressed={editing} onClick={() => setEditing(!editing)}>
@@ -67,9 +91,6 @@ function SideColumn() {
               <Icon name="edit" size={14} /> Editar
             </>
           )}
-        </button>
-        <button type="button" className="rail-toggle" onClick={() => collapse(true)} aria-label="Recolher a coluna Sempre à vista" title="Recolher a coluna">
-          <Icon name="dright" size={18} />
         </button>
       </div>
       <div className="quick-list">
