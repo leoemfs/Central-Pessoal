@@ -151,6 +151,17 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'compromisso', label: 'Compromisso', icon: 'notePen', to: 'compromisso', section: 'compromisso' },
     ],
   },
+  {
+    // N20A: Métodos · Crescer · Biblioteca (textos do app; a Biblioteca de Estudos é outra, por isso o endereço `leituras`).
+    id: 'crescer',
+    name: 'Crescer',
+    sections: ['crescer', 'metodos', 'leituras'],
+    items: [
+      { id: 'metodos', label: 'Métodos', icon: 'steps', to: 'metodos', section: 'metodos' },
+      { id: 'crescer', label: 'Crescer', icon: 'grow', to: 'crescer', section: 'crescer' },
+      { id: 'leituras', label: 'Biblioteca', icon: 'book', to: 'leituras', section: 'leituras' },
+    ],
+  },
 ];
 
 /** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */
@@ -164,6 +175,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'objetivos', label: 'Evolução', icon: 'trendUp', to: 'objetivos' },
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
+  { id: 'crescer', label: 'Crescer', icon: 'grow', to: 'crescer' },
   { id: 'eventos', label: 'Eventos', icon: 'star', to: 'eventos' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
