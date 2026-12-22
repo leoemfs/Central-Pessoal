@@ -1,0 +1,40 @@
+# E88 · Navegação no computador e em tablets (inclui o E87)
+
+**Situação:** levantamento e prévia simples feitos em 22/12, **aguardando aprovação**. Nada construído.
+**Prévia:** `docs/previas/e88-telas-grandes.png` (substitui a do E87). No celular nada muda.
+
+## Levantamento (v. atual, dados fictícios do robô)
+49 telas em 4 formatos de hoje (computador 1440 aberto e recolhido, tablet deitado 1180, tablet em pé 820), mais um teste com a largura toda. Nenhum erro e nada saindo da tela. Foi vista a tela de entrada de cada endereço; **telas de dentro e janelas não entraram**, e várias estavam com poucos dados.
+
+| Onde | O que acontece hoje |
+|---|---|
+| **Notebook (1280 e 1366), menus abertos** | Início cai para 2 colunas e os **widgets ficam gigantes** (o E86 não alcança): sobram 482 e 568 px, e a grade só vai a 4 colunas a partir de 640 |
+| Computador (1440 ou mais), aberto | Início certo, com 4 colunas |
+| Computador, coluna da direita recolhida | Só o Início alarga; as outras ficam em 810 px |
+| **Tablet em pé (768 a 834)** | Conteúdo preso em 608 px com margens vazias; Início com **widgets gigantes** (página com o dobro da altura do deitado) |
+| Tablet deitado (1024 e 1180) | Bom: 4 colunas. Aos 900 px volta a 2 colunas |
+
+**Conclusão:** só esticar não ajuda (linhas longas, valor longe do nome). A largura toda vale quando os **cartões vão para 2 colunas**, como a Agenda já faz.
+
+## Quais telas alargam (proposta)
+- **Largura toda, em 2 colunas:** Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso, Humor, Memórias, Listas, Compras, Preços, Evolução (as 3 abas), Eventos, Estudos (casa), Ciclos, Carreira, Vagas, Pessoas, Crescer e Métodos.
+- **Largura toda, lista ao lado do texto:** Notas e Ideias (já é assim; o texto mantém a largura de leitura).
+- **Ficam como estão:** Diário, Notebook, Tarefas, Próximos, Rotinas, Desafios, Biblioteca, Revisar, Destravar, Despejar, Travas, Tempo, Aniversários, Visitas, Grandes, Concluídas, Compromisso, Arquivados, Guardados, Como usar, Configurações, formulários e Jornada (com Seu personagem e Sua história).
+
+## Coluna de Notificações (E87)
+- **1280 px ou mais:** Notificações em cima (rolagem própria), "Sempre à vista" embaixo; um só » recolhe tudo. O sino sai do topo. Recolhida, o sino com o número é o primeiro ícone da faixa.
+- **900 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
+- **Menos de 900 px:** sino no topo, como hoje.
+
+## Partes
+| Parte | O quê | Tam. |
+|---|---|---|
+| 1 | **Início sem widgets gigantes** (notebook e tablet em pé): 4 colunas a partir de ~560 px, menus mais estreitos abaixo de 1440 e tablet em pé na largura da tela | P/M |
+| 2 | **Coluna de Notificações** (E87) | M |
+| 3 | **Largura toda, 1º grupo:** a base das 2 colunas + Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso | M |
+| 4 | **Largura toda, 2º grupo:** as outras telas da lista | M |
+
+## Ligações
+- **Jornada:** nenhuma ação ou missão nova. **Widgets:** só a grade do Início. **Avisos:** mesmos avisos e toques, outro lugar.
+- **Barra e abas:** sem mudança. **Módulos:** só o arranjo dos cartões; a ordem escolhida em Personalizar precisa valer nas 2 colunas.
+- **Código:** `styles.css` (`--mid-w`, `.shell.side-mini.at-home`, `.main`, `.wgrid`), `App.tsx`, `src/wide.ts`, `src/SideCards.tsx`, `src/Notices.tsx`.
