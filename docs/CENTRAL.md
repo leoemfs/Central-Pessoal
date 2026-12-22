@@ -54,6 +54,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 22/12: **Widget Para hoje (Crescer) passa a se chamar "Leitura do dia"** (Leonardo; **aprovado, fazer mais tarde**): para não confundir com o widget **Agora só isso**, do Destravar (um é para ler, o outro é para fazer). P, só o nome: `src/homeCards.ts`, `src/modules/Dashboard.tsx`, `src/modules/CrescerWidget.tsx`, guia `CrescerGuia.tsx` e `README.md`. O id `crescer` não muda. Está no pacote 1D do plano geral.
 - 22/12: **Toque perdido ao abrir o app** (achado no teste do 2D, já existia): um toque num botão do Início no primeiro instante (menos de 0,3 s depois de abrir) não vale; o segundo vale. A investigar (P).
 - 22/12: **Plano geral** com tudo o que falta, em ordem, e a conferência de PRs e branches (Leonardo; Jornada e pixel art por último): [`plano-geral.md`](plano-geral.md).
 - 17/11 (recuperado em 22/12 de um branch que não entrou): **aviso "Sincronizar agora" ao abrir o app**, no topo de qualquer tela, quando o acesso do Google venceu, com um X para fechar. Pediu prévia. P. É o 4H do plano geral.
