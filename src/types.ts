@@ -133,6 +133,16 @@ export interface Photo {
   h: number;
 }
 
+/** Anexo (N9.3b): PDF ou imagem guardado como as fotos (aparelho e Drive); aqui só a referência. */
+export interface FileRef {
+  id: string;
+  name: string;
+  /** application/pdf ou image/jpeg. */
+  type: string;
+  /** Tamanho em bytes. */
+  size: number;
+}
+
 export interface JournalEntry {
   id: string;
   /** Data e hora do registro (ISO). Preenchida automaticamente. */
@@ -861,6 +871,8 @@ export interface StudyPage {
   quiz: StudyQuizItem[];
   /** M72d: dia em que o questionário (ou a prova da trilha) foi respondido até o fim pela 1ª vez (null = ainda não). */
   quizDone: string | null;
+  /** N9.3b: PDFs e imagens anexados à página. */
+  files?: FileRef[];
   updatedAt: string;
 }
 
@@ -1726,6 +1738,8 @@ export interface JobApp {
   closedAt: string | null;
   /** Mudanças de etapa (a mais recente por último). */
   history: { stage: JobStage | JobOutcome; date: string }[];
+  /** N9.3b: currículo e outros arquivos enviados. */
+  files?: FileRef[];
   createdAt: string;
 }
 
@@ -1757,6 +1771,8 @@ export interface Meeting {
   todos: { id: string; text: string; done: boolean }[];
   /** Link dos slides ou do material. */
   link: string;
+  /** N9.3b: slides e materiais anexados. */
+  files?: FileRef[];
   /** Repete a cada N dias (0 = não repete). */
   repeatDays: number;
   /** Projetos do trabalho ligados a esta reunião. */

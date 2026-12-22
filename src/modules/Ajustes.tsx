@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { usePageMenu } from '../PageMenu';
+import { referencedFiles } from '../attachments';
 import { useStore } from '../store';
 import { discardedCount, emptyData, normalize } from '../data';
 import { dbGet, dbSet } from '../db';
@@ -467,9 +468,9 @@ export function Ajustes({ route }: ViewProps) {
           </button>
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
-        {data.journal.some((e) => e.photos.length > 0) && (
+        {referencedFiles(data).size > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>
-            As fotos do Diário não vão no arquivo de backup: ficam neste aparelho{cloud ? ' e no seu Google Drive' : ' (ligue a conta Google para guardá-las no Drive)'}.
+            As fotos do Diário e os arquivos anexados (Estudos, reuniões e vagas) não vão no arquivo de backup: ficam neste aparelho{cloud ? ' e no seu Google Drive' : ' (ligue a conta Google para guardá-los no Drive)'}.
           </p>
         )}
         {undo && (

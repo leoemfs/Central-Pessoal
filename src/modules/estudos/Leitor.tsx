@@ -6,24 +6,10 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { dbDelete, dbGet, dbSet } from '../../db';
 import type { EpubBook } from '../../epub';
 import { bookFileKey, bookKind, bookPct, hasMark, moveTo, toggleMark } from '../../livros';
+import { openPdf, type PdfDoc } from '../../pdf';
 import type { StudyBook } from '../../types';
 import { Fullscreen, Icon, notify, Sheet } from '../../ui';
 import { useStudy } from './shared';
-
-type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => void };
-type PdfPage = {
-  getViewport: (o: { scale: number }) => { width: number; height: number };
-  render: (o: { canvasContext: CanvasRenderingContext2D; viewport: unknown; canvas: HTMLCanvasElement }) => { promise: Promise<void>; cancel: () => void };
-};
-
-async function openPdf(blob: Blob): Promise<PdfDoc> {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = worker;
-  const task = pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
-  const doc = await task.promise;
-  return { numPages: doc.numPages, getPage: (n) => doc.getPage(n) as unknown as Promise<PdfPage>, destroy: () => void task.destroy().catch(() => {}) };
-}
 
 /** Guarda o arquivo do livro no aparelho. Falha (sem espaço, sem IndexedDB) vira mensagem clara. */
 export async function saveBookFile(id: string, file: Blob): Promise<boolean> {

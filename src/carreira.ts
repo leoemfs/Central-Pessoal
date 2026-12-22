@@ -3,6 +3,7 @@
  * Etapas em andamento: interesse → enviei → entrevista → proposta.
  * Encerrar: contratado, não passei ou desisti (a vaga vai para "Encerradas").
  */
+import { normalizeFiles } from './attachments.ts';
 import type { ResumeItem, ResumeKind } from './types';
 import type { AppData, CalendarEvent, CareerChange, CareerGoal, CareerChangeKind, CareerData, JobApp, JobOutcome, JobStage, Meeting, MeetingKind, ProjectStatus, WorkProject } from './types';
 import { editIncome } from './incomes.ts';
@@ -62,6 +63,7 @@ function normalizeMeeting(m: Record<string, unknown>): Meeting {
     notes: str(m.notes),
     todos: (Array.isArray(m.todos) ? m.todos : []).filter(isRec).filter((t) => typeof t.id === 'string').map((t) => ({ id: t.id as string, text: str(t.text), done: t.done === true })),
     link: str(m.link),
+    files: normalizeFiles(m.files),
     repeatDays: typeof m.repeatDays === 'number' && m.repeatDays > 0 ? Math.round(m.repeatDays) : 0,
     projectIds: Array.isArray(m.projectIds) ? m.projectIds.filter((x): x is string => typeof x === 'string') : [],
     nextCreated: m.nextCreated === true,
@@ -136,6 +138,7 @@ export function normalizeCareer(raw: unknown): CareerData {
         outcome,
         closedAt: outcome && isDate(j.closedAt) ? j.closedAt : null,
         history,
+        files: normalizeFiles(j.files),
         createdAt: typeof j.createdAt === 'string' ? j.createdAt : new Date().toISOString(),
       };
     }),
@@ -162,7 +165,7 @@ export function newJob(id: string, today: string, nowISO: string): JobApp {
   };
 }
 
-export const isBlankJob = (j: JobApp) => !j.company.trim() && !j.role.trim();
+export const isBlankJob = (j: JobApp) => !j.company.trim() && !j.role.trim() && !j.files?.length;
 export const isOpen = (j: JobApp) => j.outcome === null;
 
 /** Muda a etapa (para frente ou para trás) e registra no histórico. */
@@ -340,7 +343,7 @@ export function newMeeting(id: string, date: string): Meeting {
 }
 
 export const meetingTitle = (m: Meeting) => m.title.trim() || meetingKindLabel(m.kind) + (m.with.trim() ? ` com ${m.with.trim()}` : '');
-export const isBlankMeeting = (m: Meeting) => !m.title.trim() && !m.with.trim() && !m.notes.trim() && !m.todos.length && !m.link.trim();
+export const isBlankMeeting = (m: Meeting) => !m.title.trim() && !m.with.trim() && !m.notes.trim() && !m.todos.length && !m.link.trim() && !m.files?.length;
 
 /** Próximas (a partir de hoje, mais cedo antes) e anteriores (mais recente antes). */
 export function splitMeetings(ms: Meeting[], today: string) {
@@ -356,13 +359,13 @@ export const openTodos = (ms: Meeting[]) => ms.flatMap((m) => m.todos.filter((t)
 
 /**
  * Próxima reunião da série: mesma pauta-base, N dias depois, sem anotações;
- * combinados não feitos vão junto, para cobrar na próxima.
+ * combinados não feitos vão junto, para cobrar na próxima. Os arquivos ficam na reunião em que foram usados.
  */
 export function nextMeeting(m: Meeting, id: string): Meeting | null {
   if (!m.repeatDays) return null;
   // Adiada: a série continua no dia fixo (conta da data original).
   const base = m.originalDate ?? m.date;
-  return { ...m, id, date: addDays(base, m.repeatDays), notes: '', todos: m.todos.filter((t) => !t.done), nextCreated: false, originalDate: null, eventId: null };
+  return { ...m, id, date: addDays(base, m.repeatDays), notes: '', files: [], todos: m.todos.filter((t) => !t.done), nextCreated: false, originalDate: null, eventId: null };
 }
 
 /** Adia só esta reunião (N8.7): guarda o dia fixo; voltar para ele desfaz o adiamento. */
