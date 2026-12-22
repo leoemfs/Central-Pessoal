@@ -23,6 +23,7 @@ export const INICIO_STEPS: GuideStep[] = [
     title: 'Toque num aviso',
     text: [
       'Abre **Adiar** (1 hora, hoje à noite, amanhã, próxima semana), **Nova data** e **Editar** no módulo.',
+      'Nos **Toques do dia**, **Tornar lembrete** escolhe texto, dias e horários, e o **Google Agenda** avisa no celular.',
       'Perguntas como "O salário caiu?" têm **Sim** e **Ainda não** (pergunta de novo amanhã).',
     ],
   },

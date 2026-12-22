@@ -1,16 +1,17 @@
 /**
- * N14 (parte 1): Toques do dia. Lembretes leves que convidam a usar o app, sem cobrança.
+ * N14: Toques do dia. Lembretes leves que convidam a usar o app, sem cobrança.
  * Regra pura: escolhe os toques do dia (os ligados, fora do silêncio, até o máximo por dia),
  * mostra só os que já chegaram na hora e **não lembra o que já foi feito**
  * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje, texto do dia lido).
  * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
+ * Parte 2: um toque pode virar **lembrete** (texto, dias e horários próprios), que também vai para o Google Agenda.
  */
 import { readMinutes, readToday, temaLabel, textOfDay } from './crescer.ts';
 import { isFreeDay } from './diaLivre.ts';
 import { LONG_SESSION_MIN, messageInvite } from './pessoas.ts';
-import type { AppData, ToqueId, ToquesSettings } from './types.ts';
+import type { AppData, ToqueId, ToqueReminder, ToquesSettings } from './types.ts';
 import { openNight, waterMet, waterOn, waterSetup } from './saude.ts';
-import { addDays, fromISO } from './utils.ts';
+import { addDays, fromISO, WEEKDAYS } from './utils.ts';
 
 export interface ToqueInfo {
   id: ToqueId;
@@ -70,15 +71,40 @@ export function normalizeToques(raw: unknown): ToquesSettings {
         const it = isRec(items[t.id]) ? (items[t.id] as Record<string, unknown>) : {};
         const time = NO_TIME.includes(t.id) ? '' : hm(it.time, t.time);
         const on = typeof it.on === 'boolean' ? it.on : t.on;
-        if (t.id !== 'agua') return [t.id, { on, time }];
+        const remind = normalizeReminder(it.remind);
+        const extra = remind ? { remind } : {};
+        if (t.id !== 'agua') return [t.id, { on, time, ...extra }];
         const more = Array.isArray(it.more) ? cleanMore(time, it.more) : [...WATER_MORE].filter((x) => x !== time);
-        return [t.id, { on, time, more }];
+        return [t.id, { on, time, more, ...extra }];
       }),
     ) as ToquesSettings['items'],
     max,
     quiet: { on: quiet.on !== false, from: hm(quiet.from, base.quiet.from), to: hm(quiet.to, base.quiet.to) },
     collapsed: r.collapsed === true,
   };
+}
+
+/** No máximo quantos horários um lembrete tem no dia, e o tamanho do texto. */
+export const REMIND_MAX_TIMES = 6;
+export const REMIND_MAX_TEXT = 120;
+export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+export const WORK_DAYS = [1, 2, 3, 4, 5];
+
+/** Horários válidos, sem repetir, em ordem, até o máximo. */
+export function cleanTimes(list: unknown[]): string[] {
+  const ok = list.filter((x): x is string => typeof x === 'string' && hm(x, '') !== '');
+  return [...new Set(ok)].sort().slice(0, REMIND_MAX_TIMES);
+}
+
+/** Lembrete guardado; sem texto, dia ou horário válido, não há lembrete. */
+export function normalizeReminder(raw: unknown): ToqueReminder | null {
+  if (!isRec(raw)) return null;
+  const text = typeof raw.text === 'string' ? raw.text.trim().slice(0, REMIND_MAX_TEXT) : '';
+  const times = cleanTimes(Array.isArray(raw.times) ? raw.times : []);
+  const date = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : null;
+  const days = Array.isArray(raw.days) ? EVERY_DAY.filter((x) => (raw.days as unknown[]).includes(x)) : [];
+  if (!text || !times.length || (!date && !days.length)) return null;
+  return { text, date, days: date ? [] : days, times, google: raw.google !== false };
 }
 
 /** Outros horários da água: válidos, sem repetir o primeiro, em ordem, até o máximo. */
@@ -119,6 +145,8 @@ export interface Toque {
   /** Endereço (sem "#/") e rótulo do botão. */
   to: string;
   open: string;
+  /** Veio de um lembrete (N14 parte 2). */
+  remind?: boolean;
 }
 
 const dayIndex = (today: string) => Math.round(fromISO(today).getTime() / 864e5);
@@ -184,10 +212,79 @@ export function toquesOnCount(d: AppData): number {
   return TOQUES.filter((t) => st.items[t.id]?.on && available(d, t)).length;
 }
 
+/** O lembrete do toque que ainda vale ("Só hoje" acaba quando o dia passa). */
+export function activeReminder(st: ToquesSettings, id: ToqueId, today: string): ToqueReminder | null {
+  const r = st.items[id]?.remind;
+  return r && (!r.date || r.date === today) ? r : null;
+}
+
+const remindsOn = (r: ToqueReminder, day: string) => (r.date ? r.date === day : r.days.includes(fromISO(day).getDay()));
+
+/** Todos os lembretes em uso (toque ligado e módulo à vista), na ordem da lista de toques. */
+export function toqueReminders(d: AppData, today: string): { id: ToqueId; label: string; remind: ToqueReminder }[] {
+  const st = d.settings.notices.toques;
+  return TOQUES.flatMap((t) => {
+    const remind = st.items[t.id]?.on && available(d, t) ? activeReminder(st, t.id, today) : null;
+    return remind ? [{ id: t.id, label: t.label, remind }] : [];
+  });
+}
+
+/** Avisos para o Google Agenda nos próximos `days` dias: hoje sai se já foi feito; dia livre não avisa. */
+export function reminderEvents(d: AppData, today: string, days: number): { id: ToqueId; day: string; time: string; text: string }[] {
+  const list = toqueReminders(d, today).filter((x) => x.remind.google);
+  const out: { id: ToqueId; day: string; time: string; text: string }[] = [];
+  for (let i = 0; i < days && list.length; i++) {
+    const day = addDays(today, i);
+    if (isFreeDay(d, day)) continue;
+    for (const { id, remind } of list) {
+      if (!remindsOn(remind, day) || (i === 0 && toqueDone(d, id, today))) continue;
+      for (const time of remind.times) out.push({ id, day, time, text: remind.text });
+    }
+  }
+  return out;
+}
+
+/** "Só hoje", "Todo dia", "Dias úteis" ou "Seg, Qua, Sex". */
+export function repeatLabel(r: Pick<ToqueReminder, 'date' | 'days'>): string {
+  if (r.date) return 'Só hoje';
+  if (r.days.length === 7) return 'Todo dia';
+  if (r.days.join() === WORK_DAYS.join()) return 'Dias úteis';
+  return [...r.days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((x) => WEEKDAYS[x]).join(', ');
+}
+
+export const reminderLabel = (r: ToqueReminder) => [repeatLabel(r), ...r.times].join(' · ');
+
+/** Lembrete novo de um toque: o texto e os horários que ele já tem, todo dia, com o Google Agenda. */
+export function draftReminder(d: AppData, id: ToqueId): ToqueReminder {
+  const text =
+    id === 'crescer' ? 'Ler o texto do dia no Crescer' : id === 'pessoas' ? 'Mandar uma mensagem para alguém querido' : TEXTS[id][0].replace('{nome}', heroName(d));
+  const times = cleanTimes(toqueTimes(d.settings.notices.toques, id));
+  return { text, date: null, days: [...EVERY_DAY], times: times.length ? times : [id === 'pessoas' ? '18:00' : '09:00'], google: true };
+}
+
+/** Próximo horário a sugerir no "+ horário": 3 horas depois do último, ou a primeira hora livre. */
+export function nextReminderTime(times: string[]): string {
+  const hour = (h: number) => `${String(h).padStart(2, '0')}:00`;
+  const last = Number(([...times].sort().pop() ?? '06:00').slice(0, 2));
+  return [last + 3, ...Array.from({ length: 15 }, (_, i) => i + 7)].filter((h) => h <= 21).map(hour).find((t) => !times.includes(t)) ?? '22:00';
+}
+
+/** Guarda (ligando o toque) ou tira (null) o lembrete de um toque. */
+export function setReminder(d: AppData, id: ToqueId, remind: ToqueReminder | null): AppData {
+  const st = d.settings.notices.toques;
+  const { remind: _old, ...item } = st.items[id];
+  const clean = remind && normalizeReminder(remind);
+  const items = { ...st.items, [id]: clean ? { ...item, on: true, remind: clean } : item };
+  return { ...d, settings: { ...d.settings, notices: { ...d.settings.notices, toques: { ...st, items } } } };
+}
+
+const heroName = (d: AppData) => d.journey.avatar?.name?.trim() || 'Seu personagem';
+
 /** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito.
+ *  Com `today`, saem os que viraram lembrete: seguem o próprio horário, fora do máximo.
  *  O de Pessoas (N17.4) não tem hora nem entra no máximo: aparece uma vez por dia, depois de uma sessão longa. */
-export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; time: string }[] {
-  return TOQUES.filter((t) => t.id !== 'pessoas' && st.items[t.id]?.on && available(d, t))
+export function plannedToques(d: AppData, st: ToquesSettings, today?: string): { id: ToqueId; time: string }[] {
+  return TOQUES.filter((t) => t.id !== 'pessoas' && st.items[t.id]?.on && available(d, t) && !(today && activeReminder(st, t.id, today)))
     .map((t) => ({ id: t.id, time: toqueTimes(st, t.id).find((x) => !x || !inQuiet(x, st.quiet)) ?? st.items[t.id].time }))
     .filter((t) => !t.time || !inQuiet(t.time, st.quiet))
     .sort((a, b) => startOf(a.time, st.quiet).localeCompare(startOf(b.time, st.quiet)))
@@ -199,9 +296,9 @@ export function plannedToques(d: AppData, st: ToquesSettings): { id: ToqueId; ti
 export function dayToques(d: AppData, today: string, now: string, dismissed: Record<string, string> = {}, sessionMin = 0): Toque[] {
   const st = d.settings.notices.toques;
   if (inQuiet(now, st.quiet) || isFreeDay(d, today)) return [];
-  const name = d.journey.avatar?.name?.trim() || 'Seu personagem';
+  const name = heroName(d);
   const out: Toque[] = [];
-  for (const p of plannedToques(d, st)) {
+  for (const p of plannedToques(d, st, today)) {
     if (now < startOf(p.time, st.quiet)) continue;
     // Água com vários horários: vale o último que já chegou; cada horário dispensa à parte (conta como um toque no máximo).
     const time = p.id === 'agua' ? toqueTimes(st, 'agua').filter((x) => !inQuiet(x, st.quiet) && x <= now).pop() ?? p.time : p.time;
@@ -212,11 +309,20 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
     const title = (turn > 0 ? texts[(texts.indexOf(pickText(texts, today)) + turn) % texts.length] : pickText(texts, today)).replace('{nome}', name).replace('{texto}', textOfDay(today).titulo);
     out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: time || 'Hoje', ...WHERE[p.id], ...(p.id === 'crescer' ? { to: `leituras/${textOfDay(today).id}` } : {}) });
   }
+  // Parte 2: os que viraram lembrete, no texto e nos horários escolhidos (vale o último que já chegou).
+  for (const { id, remind } of toqueReminders(d, today)) {
+    const time = remindsOn(remind, today) ? remind.times.filter((x) => x <= now).pop() : undefined;
+    if (!time) continue;
+    const key = `toque:${id}:${today}:${time}`;
+    if (key in dismissed || toqueDone(d, id, today)) continue;
+    out.push({ key, id, title: remind.text, meta: metaOf(d, id, today), time, ...WHERE[id], ...(id === 'crescer' ? { to: `leituras/${textOfDay(today).id}` } : {}), remind: true });
+  }
+  out.sort((a, b) => (a.time === 'Hoje' ? '' : a.time).localeCompare(b.time === 'Hoje' ? '' : b.time));
   // N17.4: uma vez por dia, só depois de uma sessão longa. Fica fora do máximo (senão, com sono, água e Diário, nunca caberia).
   const pk = `toque:pessoas:${today}`;
   const pt = TOQUES.find((t) => t.id === 'pessoas')!;
   const who = messageInvite(d.people, today);
-  if (st.items.pessoas?.on && available(d, pt) && who && sessionMin >= LONG_SESSION_MIN && !(pk in dismissed)) {
+  if (st.items.pessoas?.on && !activeReminder(st, 'pessoas', today) && available(d, pt) && who && sessionMin >= LONG_SESSION_MIN && !(pk in dismissed)) {
     const first = who.name.trim().split(/\s+/)[0] || 'alguém';
     out.push({ key: pk, id: 'pessoas', title: pickText(TEXTS.pessoas, today).replace('{pessoa}', first), meta: 'Você está há um tempo no app. Uma mensagem curta já aproxima.', time: 'Agora', ...WHERE.pessoas });
   }
@@ -244,6 +350,7 @@ function metaOf(d: AppData, id: ToqueId, today: string): string {
   if (id === 'diario') return 'Sem regra de tamanho: uma linha já vale.';
   if (id === 'jornada') return 'Evolua cumprindo o dia, sem pressão!';
   if (id === 'crescer') return `${temaLabel(textOfDay(today).tema)} · ${readMinutes(textOfDay(today))} min de leitura`;
+  if (id === 'pessoas') return 'Uma mensagem curta já aproxima.';
   return 'Frase do dia';
 }
 
