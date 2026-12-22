@@ -18315,6 +18315,13 @@ body:not(.no-glass) .mj-wins {
 .wd-big.red, .wd .red { color: var(--red-text); }
 .wd-title { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .wd-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+/* N20C: Para hoje (texto do dia do Crescer). */
+.wd-P.wd-today .wd-title { -webkit-line-clamp: 4; }
+.wd-P.wd-today .wd-meta { margin-top: auto; }
+.wd-lead, .wd-do { margin: 0; font-size: 0.86rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.wd-G .wd-lead { -webkit-line-clamp: 4; }
+.wd-do { margin-top: 6px; color: var(--muted); -webkit-line-clamp: 5; }
+.wd-do strong { display: block; color: var(--accent-text); font-size: 0.8rem; }
 .wd-list { display: flex; flex-direction: column; min-height: 0; }
 .wd-row {
   display: flex;

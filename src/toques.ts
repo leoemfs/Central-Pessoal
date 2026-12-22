@@ -2,9 +2,10 @@
  * N14 (parte 1): Toques do dia. Lembretes leves que convidam a usar o app, sem cobrança.
  * Regra pura: escolhe os toques do dia (os ligados, fora do silêncio, até o máximo por dia),
  * mostra só os que já chegaram na hora e **não lembra o que já foi feito**
- * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje).
+ * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje, texto do dia lido).
  * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
  */
+import { readMinutes, readToday, temaLabel, textOfDay } from './crescer.ts';
 import { isFreeDay } from './diaLivre.ts';
 import { LONG_SESSION_MIN, messageInvite } from './pessoas.ts';
 import type { AppData, ToqueId, ToquesSettings } from './types.ts';
@@ -29,6 +30,8 @@ export const TOQUES: ToqueInfo[] = [
   { id: 'jornada', label: 'Visitar a Jornada', mod: 'jornada', time: '19:00', on: false },
   { id: 'frase', label: 'Frase do dia', mod: null, time: '', on: false },
   // N17.4: depois de um tempo seguido no app, convite para mandar mensagem a alguém da lista.
+  // N20C: convite para o texto do dia do Crescer; desligado de início.
+  { id: 'crescer', label: 'Ler o texto do dia', mod: 'crescer', time: '12:30', on: false },
   { id: 'pessoas', label: 'Mandar mensagem a alguém', mod: 'pessoas', time: '', on: true },
 ];
 
@@ -128,6 +131,7 @@ const TEXTS: Record<ToqueId, string[]> = {
   diario: ['Escrever faz bem: que tal anotar seu dia no Diário?', 'Duas linhas sobre o seu dia?', 'O Diário está aberto para você.'],
   jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],
   pessoas: ['Que tal mandar uma mensagem para {pessoa}?', 'Um "oi" para {pessoa}?', '{pessoa} ia gostar de ter notícias suas.'],
+  crescer: ['Texto de hoje: {texto}', 'Um minuto para ler: {texto}', 'Para hoje no Crescer: {texto}'],
   frase: [
     'Um dia de cada vez.',
     'Feito é melhor que perfeito.',
@@ -152,6 +156,8 @@ export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
       return d.journey.lastSeen?.date === today;
     case 'pessoas':
       return !messageInvite(d.people, today);
+    case 'crescer':
+      return readToday(d.crescer, today);
     default:
       return false;
   }
@@ -203,8 +209,8 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
     if (key in dismissed || toqueDone(d, p.id, today)) continue;
     const texts = TEXTS[p.id];
     const turn = p.id === 'agua' ? toqueTimes(st, 'agua').indexOf(time) : 0;
-    const title = (turn > 0 ? texts[(texts.indexOf(pickText(texts, today)) + turn) % texts.length] : pickText(texts, today)).replace('{nome}', name);
-    out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: time || 'Hoje', ...WHERE[p.id] });
+    const title = (turn > 0 ? texts[(texts.indexOf(pickText(texts, today)) + turn) % texts.length] : pickText(texts, today)).replace('{nome}', name).replace('{texto}', textOfDay(today).titulo);
+    out.push({ key, id: p.id, title, meta: metaOf(d, p.id, today), time: time || 'Hoje', ...WHERE[p.id], ...(p.id === 'crescer' ? { to: `leituras/${textOfDay(today).id}` } : {}) });
   }
   // N17.4: uma vez por dia, só depois de uma sessão longa. Fica fora do máximo (senão, com sono, água e Diário, nunca caberia).
   const pk = `toque:pessoas:${today}`;
@@ -222,6 +228,7 @@ const WHERE: Record<ToqueId, { to: string; open: string }> = {
   agua: { to: 'saude', open: 'Abrir' },
   diario: { to: 'diario/nova', open: 'Escrever' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
+  crescer: { to: 'crescer', open: 'Ler' },
   frase: { to: 'nucleo', open: 'Abrir' },
   pessoas: { to: 'visitas', open: 'Ver pessoas' },
 };
@@ -236,6 +243,7 @@ function metaOf(d: AppData, id: ToqueId, today: string): string {
   }
   if (id === 'diario') return 'Sem regra de tamanho: uma linha já vale.';
   if (id === 'jornada') return 'Evolua cumprindo o dia, sem pressão!';
+  if (id === 'crescer') return `${temaLabel(textOfDay(today).tema)} · ${readMinutes(textOfDay(today))} min de leitura`;
   return 'Frase do dia';
 }
 
