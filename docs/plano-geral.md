@@ -14,7 +14,7 @@
 ## Etapa 1. Correções
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **1A Correções rápidas** | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | 👀 |
+| ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
 | **1B Agenda em dia** | **I1** entrega marcada em Tarefas continua na Agenda até reabrir o app · **I4** Revisão com Saúde e Carreira | P | 👀 |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
 | **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal | P/M | 💡 |

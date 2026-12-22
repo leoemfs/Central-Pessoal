@@ -126,7 +126,7 @@ const dayIndex = (today: string) => Math.round(fromISO(today).getTime() / 864e5)
 export const pickText = (list: string[], today: string) => list[((dayIndex(today) % list.length) + list.length) % list.length];
 
 const TEXTS: Record<ToqueId, string[]> = {
-  sono: ['Vamos registrar sua noite de sono?', 'Como foi a noite? Registre o sono.', 'Bom dia! Que tal anotar como você dormiu?'],
+  sono: ['Vamos registrar sua noite de sono?', 'Como foi a noite? Registre o sono.', 'Que tal anotar como você dormiu?'],
   agua: ['Não se esqueça de beber água!', 'Hora de um copo de água?', 'Um gole de água agora faz bem.'],
   diario: ['Escrever faz bem: que tal anotar seu dia no Diário?', 'Duas linhas sobre o seu dia?', 'O Diário está aberto para você.'],
   jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],

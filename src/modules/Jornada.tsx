@@ -36,13 +36,13 @@ export function Jornada() {
             <Pixels rows={LOCK} pal={LOCK_PAL} size={9} />
           </div>
           <h2>Jornada bloqueada</h2>
-          <p className="muted">Use o app em {UNLOCK_DAYS} dias dentro de 3 semanas para desbloquear. Faltar um dia não zera nada.</p>
+          <p className="muted">Registre algo em {UNLOCK_DAYS} dias dentro de 3 semanas para desbloquear. Faltar um dia não zera nada.</p>
           <div className="journey-count">
             <span className="pixel-num">{prog.active}</span>
             <span className="muted">de {UNLOCK_DAYS} dias</span>
           </div>
           <Progress pct={(prog.active / UNLOCK_DAYS) * 100} />
-          <p className="small muted center">{left === 0 ? 'Pronto! Faça qualquer registro hoje para abrir.' : `Faltam ${left} ${left === 1 ? 'dia' : 'dias'} de uso.`}</p>
+          <p className="small muted center">{left === 0 ? 'Pronto! Faça qualquer registro hoje para abrir.' : left === 1 ? 'Falta 1 dia com registro.' : `Faltam ${left} dias com registro.`}</p>
         </section>
 
         <section className="card">

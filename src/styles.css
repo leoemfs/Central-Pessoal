@@ -4377,6 +4377,9 @@ h2.left {
   grid-template-columns: 1.3fr 0.8fr 0.8fr;
 }
 .list-head {
+  /* Acima da sombra da caixa "Adicionar" presa, que cobria o nome da categoria. */
+  position: relative;
+  z-index: 13;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -17182,14 +17185,17 @@ a.quick-tile {
   background: var(--green);
   color: var(--on-green);
 }
+/* C27: cabe dentro da barra de cima, logo abaixo do sino, longe das abas. */
 .bell-tip {
   position: absolute;
-  top: 44px;
-  right: 0;
+  top: 33px;
+  left: 50%;
+  translate: -50%;
   display: flex;
   align-items: center;
-  gap: 2px;
-  font-size: 0.7rem;
+  gap: 1px;
+  font-size: 0.65rem;
+  line-height: 1;
   color: var(--green-text);
   white-space: nowrap;
   pointer-events: none;

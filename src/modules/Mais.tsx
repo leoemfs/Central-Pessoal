@@ -36,7 +36,7 @@ const LINKS: { path: string; hint: string }[] = [
   { path: 'crescer', hint: 'Um texto por dia, biblioteca e métodos para aplicar' },
   { path: 'eventos', hint: 'Metamorfose: o evento do ano, desafios e compromisso' },
   { path: 'destravar', hint: 'Para começar: uma coisa por vez, 2 minutos e despejo mental' },
-  { path: 'jornada', hint: 'Desbloqueia com 14 dias de uso' },
+  { path: 'jornada', hint: 'Desbloqueia com 14 dias com registro' },
   { path: 'ajustes', hint: 'Aparência, módulos, barras, conta Google, backup e dados' },
 ];
 
