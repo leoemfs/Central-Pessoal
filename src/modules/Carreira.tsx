@@ -36,6 +36,9 @@ import {
   splitMeetings,
   tenure,
   advance,
+  jobNextText,
+  jobTitle,
+  saveJob,
   closedJobs,
   closeJob,
   isBlankJob,
@@ -63,36 +66,21 @@ const STAGE_TONE: Record<JobStage, 'gray' | 'blue' | 'orange' | 'green'> = { int
 /** Toda mudança em Carreira deixa a Agenda igual (N8.5). */
 const synced = (fn: (d: AppData) => AppData) => (d: AppData) => syncCareerEvents(fn(d));
 
-function saveJob(job: JobApp) {
-  return synced((d: AppData): AppData => {
-    const jobs = d.career.jobs.some((j) => j.id === job.id) ? d.career.jobs.map((j) => (j.id === job.id ? job : j)) : [job, ...d.career.jobs];
-    return { ...d, career: { ...d.career, jobs } };
-  });
-}
-
 function removeJob(id: string) {
   return synced((d: AppData): AppData => ({ ...d, career: { ...d.career, jobs: d.career.jobs.filter((j) => j.id !== id) }, deleted: { ...d.deleted, [id]: new Date().toISOString() } }));
 }
 
-const title = (j: JobApp) => j.role.trim() || 'Vaga sem cargo';
 const sub = (j: JobApp) => [j.company.trim() || 'Empresa não informada', j.salary.trim()].filter(Boolean).join(' · ');
-
-function nextText(j: JobApp, today: string): string | null {
-  if (j.nextDate) return `${j.next.trim() || 'Próximo passo'} · ${relativeDay(j.nextDate)}${j.nextTime ? `, ${j.nextTime}` : ''}`;
-  const w = waitingDays(j, today);
-  if (w) return `Sem resposta há ${w} dias: vale mandar uma mensagem?`;
-  return j.next.trim() || null;
-}
 
 function JobCard({ j, onOpen }: { j: JobApp; onOpen: () => void }) {
   const today = todayISO();
-  const next = nextText(j, today);
+  const next = jobNextText(j, today);
   const late = j.nextDate !== null && j.nextDate < today;
   return (
     <button type="button" className="card job-card" onClick={onOpen}>
       <span className="job-top">
         <span className="job-name">
-          <span className="row-title">{title(j)}</span>
+          <span className="row-title">{jobTitle(j)}</span>
           <span className="muted small">{sub(j)}</span>
         </span>
         <Pill tone={STAGE_TONE[j.stage]}>{stageLabel(j.stage)}</Pill>
@@ -890,7 +878,7 @@ export function VagasPage({ route }: ViewProps) {
                   <li key={j.id}>
                     <button type="button" className="row job-closed-row" onClick={() => setOpenId(j.id)}>
                       <span className="row-body">
-                        <span className="row-title">{title(j)}</span>
+                        <span className="row-title">{jobTitle(j)}</span>
                         <span className="muted small">
                           {sub(j)}
                           {j.closedAt ? ` · ${formatDate(j.closedAt)}` : ''}
@@ -927,7 +915,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
 
   function del() {
     if (!j) return;
-    if (confirm(`Excluir a vaga "${title(j)}"? O passo sai da Agenda também.`)) {
+    if (confirm(`Excluir a vaga "${jobTitle(j)}"? O passo sai da Agenda também.`)) {
       update(removeJob(j.id));
       onClose();
     }
@@ -936,7 +924,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const outcome = OUTCOMES.find((o) => o.id === j.outcome);
 
   return (
-    <Sheet title={isBlankJob(j) ? 'Nova vaga' : title(j)} onClose={close} badge={outcome ? <Pill tone={outcome.tone}>{outcome.label}</Pill> : undefined}>
+    <Sheet title={isBlankJob(j) ? 'Nova vaga' : jobTitle(j)} onClose={close} badge={outcome ? <Pill tone={outcome.tone}>{outcome.label}</Pill> : undefined}>
       <div className="stack">
         <Field label="Cargo">
           <input className="input" value={j.role} onChange={(e) => set({ role: e.target.value })} placeholder="Ex.: Analista de Dados Pleno" autoFocus={isBlankJob(j)} />

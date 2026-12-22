@@ -7,7 +7,7 @@ import type { ResumeItem, ResumeKind } from './types';
 import type { AppData, CalendarEvent, CareerChange, CareerGoal, CareerChangeKind, CareerData, JobApp, JobOutcome, JobStage, Meeting, MeetingKind, ProjectStatus, WorkProject } from './types';
 import { editIncome } from './incomes.ts';
 import { emptyCvHead, normalizeCvHead } from './curriculoPdf.ts';
-import { addDays } from './utils.ts';
+import { addDays, relativeDay } from './utils.ts';
 
 export const STAGES: { id: JobStage; label: string }[] = [
   { id: 'interesse', label: 'Interesse' },
@@ -177,6 +177,9 @@ export function advance(j: JobApp, today: string): JobApp {
   return i >= STAGE_IDS.length - 1 ? j : setStage(j, STAGE_IDS[i + 1], today);
 }
 
+/** A etapa seguinte; nulo na última (proposta). */
+export const nextStage = (j: JobApp): JobStage | null => STAGE_IDS[stageIndex(j.stage) + 1] ?? null;
+
 /** Encerra a vaga. O próximo passo some (não há mais o que fazer). */
 export function closeJob(j: JobApp, outcome: JobOutcome, today: string): JobApp {
   return { ...j, outcome, closedAt: today, next: '', nextDate: null, nextTime: '', history: [...j.history, { stage: outcome, date: today }] };
@@ -229,6 +232,16 @@ export function openJobs(jobs: JobApp[]): JobApp[] {
 
 export function closedJobs(jobs: JobApp[]): JobApp[] {
   return jobs.filter((j) => !isOpen(j)).sort((a, b) => (b.closedAt ?? '').localeCompare(a.closedAt ?? ''));
+}
+
+export const jobTitle = (j: JobApp) => j.role.trim() || 'Vaga sem cargo';
+
+/** O próximo passo numa linha (ou o aviso de vaga sem resposta). */
+export function jobNextText(j: JobApp, today: string): string | null {
+  if (j.nextDate) return `${j.next.trim() || 'Próximo passo'} · ${relativeDay(j.nextDate)}${j.nextTime ? `, ${j.nextTime}` : ''}`;
+  const w = waitingDays(j, today);
+  if (w) return `Sem resposta há ${w} dias: vale mandar uma mensagem?`;
+  return j.next.trim() || null;
 }
 
 /** Título do compromisso do próximo passo de uma vaga. */
@@ -441,6 +454,14 @@ export function syncCareerEvents(d: AppData): AppData {
   });
   if (byId.size) changed = true;
   return changed ? { ...d, events: [...kept, ...byId.values()] } : d;
+}
+
+/** Guarda a vaga (nova ou mudada) e deixa a Agenda igual. Serve à ficha da vaga e ao widget Vagas. */
+export function saveJob(job: JobApp) {
+  return (d: AppData): AppData => {
+    const jobs = d.career.jobs.some((j) => j.id === job.id) ? d.career.jobs.map((j) => (j.id === job.id ? job : j)) : [job, ...d.career.jobs];
+    return syncCareerEvents({ ...d, career: { ...d.career, jobs } });
+  };
 }
 
 // ---------- Currículo e conquistas (N8.3) ----------

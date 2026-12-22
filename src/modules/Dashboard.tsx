@@ -10,7 +10,8 @@ import { arrange } from '../cardLayout';
 import { useStore } from '../store';
 import { habitsOfDay } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
-import { RoutineHomeCard } from './Rotinas';
+import { RoutineWidget } from './RotinaWidgets';
+import { JobsWidget } from './VagasWidget';
 import { openBills } from '../finance';
 import { addDays, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
 import { Icon, type IconName } from '../ui';
@@ -97,10 +98,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   const cards: CardDef[] = [
     // E81 Diário: Humor do dia, Meu diário e Anotar (novo, começa fora da grade) com desenho próprio em P, M e G.
     { id: 'humor', label: 'Humor do dia', node: <MoodWidget size="G" />, sizes: { P: <MoodWidget size="P" />, M: <MoodWidget size="M" />, G: <MoodWidget size="G" /> } },
-    // M54.2: cartão especial da rotina, logo abaixo do humor (some sem rotina no dia).
-    { id: 'rotina', label: 'Rotina de agora', lock: 'top', node: (
-      <RoutineHomeCard />
-    ) },
+    // E81 (2D): era o cartão fixo do topo (M54.2); virou widget (some sem rotina no dia).
+    { id: 'rotina', label: 'Rotina de agora', node: <RoutineWidget size="G" />, sizes: { P: <RoutineWidget size="P" />, M: <RoutineWidget size="M" />, G: <RoutineWidget size="G" /> } },
     // Dia livre (modo "meter o loko"): o convite, ou a faixa de "Nada te cobra hoje".
     { id: 'livre', label: 'Dia livre', node: (
       <FreeDayCard />
@@ -196,6 +195,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'agora', label: 'Agora só isso', node: null, sizes: { P: <NowWidget size="P" />, M: <NowWidget size="M" /> } },
+    // E81 (2D): Vagas, com Etapa › num toque.
+    { id: 'vagas', label: 'Vagas', node: null, sizes: { P: <JobsWidget size="P" />, M: <JobsWidget size="M" />, G: <JobsWidget size="G" /> } },
     { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },
     { id: 'pratica', label: 'Práticas da semana', node: <PracticesWidget size="G" />, sizes: { P: <PracticesWidget size="P" />, M: <PracticesWidget size="M" />, G: <PracticesWidget size="G" /> } },
     { id: 'tempo', label: 'Tempo', node: <TempoWidget size="G" />, sizes: { P: <TempoWidget size="P" />, M: <TempoWidget size="M" />, G: <TempoWidget size="G" /> } },

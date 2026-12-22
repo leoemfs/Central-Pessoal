@@ -382,6 +382,8 @@ export interface Settings {
   homeGrid: { tamanho: 'P' | 'M' | 'G'; semCor: boolean; widgets: string[]; girar: boolean }[] | null;
   /** E81 Saúde: o widget Sono já entrou ao lado da Água (uma vez; tirar depois não o traz de volta). */
   sonoWidget: boolean;
+  /** E81 (2D): a Rotina de agora já entrou na grade (uma vez; tirar depois não a traz de volta). */
+  rotinaWidget: boolean;
   /** Barra de baixo dentro do módulo: 'fixo' = o favorito fica no lugar dele; 'lado' = o módulo vai para o lado do Início; 'centro' = o módulo vai para o centro. */
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */

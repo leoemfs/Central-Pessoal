@@ -27,7 +27,7 @@
 | ~~**2A Metamorfose A**~~ | **N13.2 A** Quem eu quero ser + carta · O que se perdeu no tempo · Primeiro passo hoje | M/G | ✔️ feito (v0.286.0, 22/12) |
 | ~~**2B Metamorfose B**~~ | **N13.2 B** Recomeçar menor, retomadas, votos "Eu sou alguém que…", carta no encerramento | M/G | ✔️ feito (v0.287.0, 22/12) |
 | ~~**2C Tornar lembrete**~~ | **N14 parte 2** toque do dia vira lembrete, com horários e Google Agenda | M | ✔️ feito (v0.288.0, 22/12) |
-| **2D Widgets que faltam** | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✅ |
+| ~~**2D Widgets que faltam**~~ | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✔️ feito (v0.289.0, 22/12) |
 | **2E Voz no +** | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✅ (M27 e M56.2 ❓) |
 | **2F Anexos** | **N9.3b + M14** PDF e imagem em Estudos, reuniões (slides) e vagas, no Drive · **N9.4** exportar | M + M | ✅ |
 | **2G Treino próprio** | **M6** suas fichas de treino | M | ✅ |
