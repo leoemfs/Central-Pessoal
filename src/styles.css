@@ -19887,3 +19887,17 @@ button.dz-q {
 .cr-steps p { margin: 2px 0 0; }
 .cr-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); font-weight: 700; font-size: 0.88rem; }
 .cr-error { margin: 8px 0 0; line-height: 1.5; }
+/* N20B: Virar desafio, Aplicando agora e o selo */
+.cr-applying { flex: none; color: var(--accent-text); font-size: 0.8rem; font-weight: 600; }
+.cr-event { display: flex; align-items: center; gap: 12px; }
+.cr-event .btn { flex: none; }
+.cr-pieces { display: flex; flex-direction: column; }
+.cr-pieces label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; min-height: 44px; cursor: pointer; }
+.cr-pieces input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
+.cr-pieces label > span > span { display: block; }
+.cr-pieces .cr-repeat { color: var(--orange-text); }
+.cr-load { display: flex; flex-direction: column; gap: 8px; }
+.cr-load-bar { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.cr-load-bar span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.cr-load-bar span:first-child { opacity: .5; }
+.cr-load-bar.over span:first-child { background: var(--red); opacity: 1; }

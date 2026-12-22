@@ -1298,6 +1298,8 @@ export interface Evento {
   /** null = ativo. */
   pause: EventPause | null;
   pieces: EventPiece[];
+  /** N20B: método do Crescer que virou este evento (id em `metodos.ts`). */
+  metodo?: string;
   createdAt: string;
   updatedAt: string;
 }

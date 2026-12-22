@@ -38,6 +38,16 @@ export const CRESCER_STEPS: GuideStep[] = [
     to: 'Ver os métodos',
     go: 'metodos',
   },
+  {
+    icon: 'target',
+    title: 'Virar desafio',
+    text: [
+      'Dentro do método, **Virar desafio** já traz peças prontas. Marque as que quer, escolha **7, 21, 30 dias ou sem fim** e toque em **Aceitar desafio**: nasce um evento, com os hábitos e as tarefas.',
+      'A janela mostra a sua **carga** antes e depois. Passou de 10, o app pede para pausar algo antes. O método em uso aparece em **Aplicando agora**.',
+    ],
+    to: 'Ver os eventos',
+    go: 'eventos',
+  },
 ];
 
 export function CrescerGuideSheet({ onClose }: { onClose: () => void }) {
@@ -45,5 +55,5 @@ export function CrescerGuideSheet({ onClose }: { onClose: () => void }) {
 }
 
 export function CrescerGuideCard() {
-  return <GuideCard id="crescer" label="Crescer" summary="Quatro passos: cartão do dia, salvar, Biblioteca e métodos." steps={CRESCER_STEPS} />;
+  return <GuideCard id="crescer" label="Crescer" summary="Cinco passos: cartão do dia, salvar, Biblioteca, métodos e desafios." steps={CRESCER_STEPS} />;
 }

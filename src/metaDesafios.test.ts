@@ -16,10 +16,10 @@ function ativa(): AppData {
   return { ...d, metamorfoses: [ed], settings: { ...d.settings, specialEvents: true } };
 }
 
-test('N13.1: banco começa com as 25 sugestões; backup antigo também; lista vazia fica vazia', () => {
-  assert.equal(DEFAULT_CHALLENGES.length, 25);
-  assert.equal(emptyData().metaChallenges.length, 25);
-  assert.equal(normalize({}).metaChallenges.length, 25);
+test('N13.1: banco começa com as sugestões; backup antigo também; lista vazia fica vazia', () => {
+  assert.equal(DEFAULT_CHALLENGES.length, 42);
+  assert.equal(emptyData().metaChallenges.length, 42);
+  assert.equal(normalize({}).metaChallenges.length, 42);
   assert.deepEqual(normalizeChallenges([]), []);
   assert.deepEqual(normalizeChallenges([{ id: 'a', text: '  Ler  ', group: 'x', kind: 'y' }, { id: 'b', text: '' }]), [{ id: 'a', text: 'Ler', group: 'mente', kind: 'diario' }]);
 });
@@ -31,7 +31,7 @@ test('N13.1: editar, tirar e trazer de volta', () => {
   d = removeChallenge(d, 'desafio-porno');
   assert.equal(missingDefaults(d).length, 1);
   d = restoreDefaults(d);
-  assert.equal(d.metaChallenges.length, 25);
+  assert.equal(d.metaChallenges.length, 42);
   assert.equal(d.metaChallenges.find((c) => c.id === 'desafio-agua')!.text, 'Beba 2 litros de água todo dia');
   assert.equal(saveChallenge(d, { id: 'n', text: '  ', group: 'corpo', kind: 'diario' }), d);
 });
