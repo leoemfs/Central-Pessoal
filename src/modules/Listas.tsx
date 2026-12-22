@@ -581,12 +581,25 @@ function ListPage({ list: l }: { list: UserList }) {
   const k = kindOf(data, l);
   const c = categoryOf(data, l);
   const [menu, setMenu] = useState(false);
+  usePageMenu([
+    {
+      id: 'fixar',
+      label: l.pinned ? 'Tirar do Início' : 'Fixar no Início',
+      icon: 'pin',
+      run: () => {
+        update(updateList(l.id, { pinned: !l.pinned }));
+        notify(l.pinned ? 'Lista tirada do Início' : 'Lista fixada no Início');
+      },
+    },
+    { id: 'editar', label: 'Editar lista', icon: 'edit', run: () => setMenu(true) },
+  ]);
   return (
     <>
-      <div className="list-head">
+      <div className={`list-head${c ? '' : ' desk-only'}`}>
         {/* C21: o voltar daqui saiu; no computador o caminho do topo já leva às listas. */}
         <div className="list-head-title">
-          <h2>{l.name}</h2>
+          {/* C30: no celular o nome já está na barra de cima. */}
+          <h2 className="desk-only">{l.name}</h2>
           {c && (
             <span className="muted small">
               {c.name}
@@ -594,14 +607,6 @@ function ListPage({ list: l }: { list: UserList }) {
             </span>
           )}
         </div>
-        <>
-            <button type="button" className={`icon-btn${l.pinned ? ' active' : ''}`} aria-pressed={l.pinned} aria-label={l.pinned ? 'Tirar do Início' : 'Fixar no Início'} title={l.pinned ? 'Fixada no Início' : 'Fixar no Início'} onClick={() => update(updateList(l.id, { pinned: !l.pinned }))}>
-              <Icon name="pin" size={18} />
-            </button>
-            <button type="button" className="icon-btn" aria-label="Editar lista" onClick={() => setMenu(true)}>
-              <Icon name="edit" size={18} />
-            </button>
-        </>
       </div>
       {k === 'mercado' && <MarketList l={l} />}
       {k === 'compras' && <ShoppingList l={l} />}

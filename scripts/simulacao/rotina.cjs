@@ -532,7 +532,7 @@ async function conferirDados(r) {
 async function conferirJornada(r) {
   await r.ir('inicio');
   const t = await r.p.locator('main').innerText();
-  const m = t.match(/(\d+) de 14 dias de uso/);
+  const m = t.match(/(\d+) de 14 dias com registro/);
   r.conferir('Início: dias de uso da Jornada', m ? Number(m[1]) : null, r.caderno.diasDeUso.size);
 }
 
@@ -728,7 +728,7 @@ const DIAS = [
       ['só abrir o app: ainda 13 de 14', async (r) => {
         await r.ir('inicio');
         const t = await r.p.locator('main').innerText();
-        r.conferir('Início: dias de uso só abrindo o app', Number(t.match(/(\d+) de 14 dias de uso/)?.[1] ?? -1), 13);
+        r.conferir('Início: dias de uso só abrindo o app', Number(t.match(/(\d+) de 14 dias com registro/)?.[1] ?? -1), 13);
         r.caderno.diasDeUso.delete(r.iso(r.n)); // abrir não conta: o dia só conta ao registrar algo
       }],
       ['marcar o hábito (registra algo)', async (r) => { await marcarHabito(r, 'Beber 2 litros de água'); r.caderno.diasDeUso.add(r.iso(r.n)); }],

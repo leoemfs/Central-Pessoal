@@ -81,7 +81,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
       to: 'jornada',
       icon: journey.unlocked ? 'sword' : 'lock',
       title: 'Jornada',
-      text: journey.unlocked ? 'Desbloqueada — veja seu nível' : `${journey.active} de ${UNLOCK_DAYS} dias de uso para desbloquear`,
+      text: journey.unlocked ? 'Desbloqueada — veja seu nível' : `${journey.active} de ${UNLOCK_DAYS} dias com registro para desbloquear`,
     },
     { to: 'nucleo/rituais', icon: 'sprout', title: 'Corpo e mente', text: routine.length ? `${routineDone} de ${routine.length} rituais e hábitos feitos` : 'Nada programado para hoje' },
   ];

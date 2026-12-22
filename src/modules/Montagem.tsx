@@ -300,7 +300,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
             <li className="row">
               <div className="row-body">
                 <span className="row-title">Jornada</span>
-                <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Ajustes dos módulos)' : 'Quero: libera com 14 dias de uso'}</span>
+                <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Ajustes dos módulos)' : 'Quero: libera com 14 dias com registro'}</span>
               </div>
             </li>
           </ul>
@@ -421,7 +421,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
           <ul>
             <li>Cada hábito cumprido, conta paga no prazo ou registro no Diário vira XP e ouro.</li>
             <li>Seu personagem sobe de nível, ganha itens e pets e enfrenta chefes semanais.</li>
-            <li>Nunca tira pontos. Libera depois de {UNLOCK_DAYS} dias de uso.</li>
+            <li>Nunca tira pontos. Libera depois de {UNLOCK_DAYS} dias com registro.</li>
           </ul>
         </div>
         <div className="pz-options" role="radiogroup" aria-label="Jornada">
@@ -429,7 +429,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
             <strong>Quero a Jornada</strong>
             <span className="muted small">{(() => {
               const left = UNLOCK_DAYS - unlockProgress(data, todayISO()).active;
-              return left > 0 ? `Faltam ${left} dias de uso. O app avisa quando liberar.` : 'Já está liberada!';
+              return left > 0 ? `${left === 1 ? 'Falta 1 dia' : `Faltam ${left} dias`} com registro. O app avisa quando liberar.` : 'Já está liberada!';
             })()}</span>
           </button>
           <button type="button" role="radio" aria-checked={journey === false} className={`option-card${journey === false ? ' on' : ''}`} onClick={() => setJourney(false)}>
