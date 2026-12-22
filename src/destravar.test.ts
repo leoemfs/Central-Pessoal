@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import { textoById } from './crescer.ts';
 import { normalize } from './data.ts';
 import {
-  addDump, blocksOfMonth, candidates, chooseTask, chooseText, chosenNow, current, destsFor, finishNow, guessDest, isRewarded, notNow, readFor, REASONS, recordBlock, recordStart, rewardedStarts, sendDump, setStep, startsOn, undoSend,
+  addDump, blocksOfMonth, buddyOf, candidates, canSwapBuddy, chooseTask, chooseText, chosenNow, current, destsFor, finishNow, guessDest, isRewarded, leader, notNow, readFor, REASONS, recordBlock, recordStart, rewardedStarts, sendDump, setStep, startPeriods, startsOn, swapBuddy, toggleBuddy, topReasons, undoSend,
 } from './destravar.ts';
 import { defaultFocusPrefs, elapsed, finishRun, parseRun, startUnlock, unlockId, unlockMore, unlockReached, unlockTick } from './foco.ts';
+import { grid } from './jornada/art.ts';
+import { juntoPet, PETS } from './jornada/catalog.ts';
+import { DOLL, juntoScene } from './jornada/junto.ts';
+import { PETS24 } from './jornada/pets24.ts';
+import { PET_SPRITES } from './jornada/petsData.ts';
 import { baseStats } from './journey.ts';
 import { metodoById } from './metodos.ts';
 import { moduleOf } from './setup.ts';
@@ -17,7 +22,7 @@ const at = (h: string) => new Date(`${T}T${h}:00`).toISOString();
 const base = (tasks: Record<string, unknown>[] = []): AppData => normalize({ tasks });
 
 test('dados antigos ganham o Destravar vazio; itens estragados saem', () => {
-  assert.deepEqual(normalize({}).destravar, { now: null, dump: [], starts: [], blocks: [], later: { day: '', ids: [] } });
+  assert.deepEqual(normalize({}).destravar, { now: null, dump: [], starts: [], blocks: [], later: { day: '', ids: [] }, buddy: 'auto' });
   const d = normalize({ destravar: { now: { taskId: 3, text: ' ' }, dump: [{ id: 'a', text: 'x' }, { text: 'sem id' }, null], starts: [{ id: 's', date: 'ontem' }], blocks: 'lixo', later: { day: T, ids: ['t', 1] } } });
   assert.equal(d.destravar.now, null);
   assert.deepEqual(d.destravar.dump.map((x) => x.id), ['a']);
@@ -152,4 +157,47 @@ test('ligação com o Crescer: Fazer agora leva título e frase; toda trava tem 
     assert.equal(moduleOf(to), 'crescer');
   }
   assert.ok(metodoById('gtd')!.atalhos!.some((a) => moduleOf(a.to) === 'destravar'));
+});
+
+test('padrões: motivos somados no mês, parte do dia dos começos e empate sem campeão', () => {
+  let d = base();
+  const block = (id: string, reason: string) => (d = recordBlock(d, { id, at: at('09:00'), reason, label: '', taskId: null }));
+  block('1', 'Chato');
+  block('2', 'Cansaço');
+  assert.equal(leader(topReasons(d, '2026-12')), null);
+  block('3', 'chato ');
+  assert.deepEqual(topReasons(d, '2026-12').map((r) => r.n), [2, 1]);
+  assert.equal(leader(topReasons(d, '2026-12'))!.label.toLowerCase(), 'chato');
+  assert.deepEqual(topReasons(d, '2026-11'), []);
+  for (const [i, h] of ['04:59', '05:00', '12:00', '17:59', '18:00'].entries()) d = recordStart(d, { id: `s${i}`, at: at(h), minutes: 2, label: '', taskId: null });
+  assert.deepEqual(startPeriods(d, '2026-12').map((p) => [p.label, p.n]), [['Madrugada', 1], ['Manhã', 1], ['Tarde', 2], ['Noite', 1]]);
+  assert.equal(leader(startPeriods(d, '2026-12'))!.label, 'Tarde');
+  assert.deepEqual(startPeriods(d, '2026-11').map((p) => p.n), [0, 0, 0]);
+  assert.equal(leader(startPeriods(d, '2026-11')), null);
+});
+
+test('Fazer junto: pet, avatar ou bonequinho; trocar e tirar', () => {
+  const b = base();
+  assert.equal(buddyOf(b), 'boneco');
+  const avatar = { gender: 'f', skin: 'media', hair: 'preto' } as NonNullable<AppData['journey']['avatar']>;
+  const on: AppData = { ...b, settings: { ...b.settings, journeyUnlockedAt: at('08:00') }, journey: { ...b.journey, avatar, equipped: { ...b.journey.equipped, pet: 'gato' } } };
+  assert.deepEqual([buddyOf(on), canSwapBuddy(on)], ['pet', true]);
+  assert.equal(buddyOf(swapBuddy(on)), 'avatar');
+  assert.equal(buddyOf(swapBuddy(swapBuddy(on))), 'pet');
+  const noPet = { ...on, journey: { ...on.journey, equipped: { ...on.journey.equipped, pet: null } } };
+  assert.deepEqual([buddyOf(noPet), canSwapBuddy(noPet), swapBuddy(noPet)], ['avatar', false, noPet]);
+  assert.equal(buddyOf({ ...on, settings: { ...on.settings, hiddenModules: ['jornada'] } }), 'boneco');
+  assert.deepEqual([buddyOf(toggleBuddy(on)), buddyOf(toggleBuddy(toggleBuddy(on)))], [null, 'pet']);
+  assert.equal(normalize({ destravar: { buddy: 'avatar' } }).destravar.buddy, 'avatar');
+});
+
+test('cena do Fazer junto: todos os pets cabem, com dois quadros diferentes', () => {
+  assert.ok(DOLL.every((r) => r.length === 24));
+  for (const p of PETS) {
+    const [a, b2] = juntoPet(p.id);
+    assert.notEqual(a, b2, p.id);
+    const g = grid(PETS24[p.id].rows, { ...PETS24[p.id].pal(PET_SPRITES[p.id].variants[0].pal) });
+    const s = juntoScene(g, '#ffffff');
+    assert.ok(s[0].length >= g[0].length && s.every((r) => r.length === s[0].length), p.id);
+  }
 });

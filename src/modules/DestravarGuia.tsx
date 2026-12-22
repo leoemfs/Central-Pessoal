@@ -17,6 +17,7 @@ export const DESTRAVAR_STEPS: GuideStep[] = [
     title: 'Começar 2 minutos',
     text: [
       'O cronômetro para sozinho nos **2 minutos**. Pode sair da tela: um reloginho acompanha você.',
+      'Seu **pet** ou **personagem** faz junto, lendo ao lado do relógio. Tocar nele troca um pelo outro; o **⋮** tira a companhia.',
       'No fim, escolha **Continuar mais 10** ou **Parar por aqui**: os dois contam. Na Jornada, cada começo dá **10 XP e 3 ouro** (até 3 por dia); continuar dá mais **5 XP e 2 ouro**.',
     ],
   },
@@ -35,7 +36,7 @@ export const DESTRAVAR_STEPS: GuideStep[] = [
     title: 'O que me travou?',
     text: [
       '**Não agora** (ou parar antes dos 2 minutos) pergunta, sem cobrança, o que travou, e sugere um jeito de tentar. A tarefa descansa e volta amanhã. Se quiser, **Ler 1 min** abre um texto do Crescer sobre aquilo.',
-      'O que você marcar fica em **Travas**, mês a mês. No Início, dá para pôr o widget **Agora só isso** (⋮ › Personalizar cartões › Adicionar widget).',
+      'O que você marcar fica em **Travas**, mês a mês, com **O que mais travou** e **Quando você mais começa**. No Início, dá para pôr o widget **Agora só isso** (⋮ › Personalizar cartões › Adicionar widget).',
     ],
     to: 'Ver as Travas',
     go: 'travas',

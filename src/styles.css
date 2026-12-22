@@ -19913,7 +19913,7 @@ button.dz-q {
 .ds-lead { margin: 4px 2px 0; }
 .ds-sub { margin: 0 0 12px; }
 .ds-count { text-align: center; margin: 14px 0 0; }
-.ds-count b, .ds-month b { color: var(--accent-text); }
+.ds-count b { color: var(--accent-text); }
 .ds-now { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .ds-now p { margin: 0; }
 .ds-now h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
@@ -19946,3 +19946,25 @@ button.dz-q {
 .ds-line { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 0; touch-action: pan-y; }
 .ds-line .chip-btn { flex: none; }
 .ds-text { flex: 1; min-width: 0; min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+
+/* N18 parte 2: Fazer junto (companhia ao lado do círculo) e padrões das travas. */
+.ds-pair { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 10px 0 4px; }
+.ds-pair .fo-ring { flex: 0 1 200px; width: auto; min-width: 0; margin: 0; }
+.ds-pair .fo-time b { font-size: 2.4rem; }
+.ds-buddy { flex: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+button.ds-buddy { cursor: pointer; }
+.ds-buddy-art { position: relative; display: block; }
+.ds-buddy-art img { display: block; zoom: 3; image-rendering: pixelated; animation: ds-frame 1.6s step-end infinite; }
+.ds-buddy-art img + img { position: absolute; inset: 0; visibility: hidden; animation-name: ds-frame-2; }
+.ds-buddy-art.still img { animation: none; }
+@keyframes ds-frame { 50% { visibility: hidden; } }
+@keyframes ds-frame-2 { 50% { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .ds-buddy-art img { animation: none; } }
+.ds-pattern h2 { margin: 0; font-size: 1rem; }
+.ds-pattern h2 + p { margin: 2px 0 0; }
+.ds-bars { list-style: none; margin: 10px 0 0; padding: 0; }
+.ds-bars li { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 0.92rem; }
+.ds-bars span { overflow-wrap: anywhere; }
+.ds-bars i { height: 10px; border-radius: 999px; background: var(--raised-2); overflow: hidden; }
+.ds-bars em { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.ds-bars b { min-width: 2rem; text-align: right; color: var(--accent-text); font-weight: 600; }
