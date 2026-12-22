@@ -12,11 +12,11 @@ import { habitFromSpec } from '../profile';
 import { newList } from '../lists';
 import { upsert } from '../actions';
 import {
-  blockAction, blockTime, dayCount, isFreeBlock, markBlock, markOf,
+  blockAction, dayCount, isFreeBlock, markBlock, markOf,
   activeHabits, BLOCK_COLORS, blocksFor, currentBlock, daysOf, deleteModel, FREE_ID, habitsDuringDay, isSkipped, LINK_KINDS, modelFor, modelIdFor, saveModel,
   setToday, setWeekDay, skipDay, sortBlocks, toMin, fromMin,
-  askNight, chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
-  adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, outsideSoon, piecesText, unadjustBlock, type Conflict, type DayBlock, type OutsideBlock,
+  chooseNight, dayOver, daySummary, nightFor, nightPending, nightSummary, NIGHT_AT,
+  adjustBlock, adjustPieces, conflictsFor, dayLine, outsideFor, piecesText, unadjustBlock, type Conflict, type DayBlock,
   blockWhen, dayMoved, isAnytime, pushRest, pushTargets, resetDay,
   anchorChoices, endLight, isAnchor, isOptional, lightDaysLeft, lightOn, setAnchors,
 } from '../rotinas';
@@ -28,7 +28,7 @@ const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // segunda primeiro
 const FULL_DAY = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
-const minText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+export const minText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 const nowMinutes = () => {
   const d = new Date();
@@ -36,7 +36,7 @@ const nowMinutes = () => {
 };
 
 /** Minuto atual, atualizado a cada 30 s (para o "agora"). */
-function useNow(): number {
+export function useNow(): number {
   const [n, setN] = useState(nowMinutes);
   useEffect(() => {
     const t = window.setInterval(() => setN(nowMinutes()), 30000);
@@ -599,15 +599,15 @@ function MarkButtons({ b, day, mark }: { b: RoutineBlock; day: string; mark: Blo
 }
 
 /** M54.3: as opções de noite do modelo; tocar escolhe e monta os blocos da noite. */
-function NightChoices({ nights, day, chosen, onDone, hero = false }: { nights: NightOption[]; day: string; chosen?: string; onDone?: () => void; hero?: boolean }) {
+function NightChoices({ nights, day, chosen, onDone }: { nights: NightOption[]; day: string; chosen?: string; onDone?: () => void }) {
   const { update } = useStore();
   return (
-    <div className={hero ? 'routine-nights' : 'list'}>
+    <div className="list">
       {nights.map((n) => (
         <button
           key={n.id}
           type="button"
-          className={hero ? 'routine-night' : 'row'}
+          className="row"
           aria-pressed={chosen === n.id}
           onClick={() => {
             update(chooseNight(day, n.id));
@@ -618,7 +618,7 @@ function NightChoices({ nights, day, chosen, onDone, hero = false }: { nights: N
             <span className="row-title">{n.name}</span>
             <span className="row-meta">{n.blocks.length ? nightSummary(n) : 'sem blocos'}</span>
           </div>
-          {!hero && chosen === n.id && <Icon name="check" size={18} />}
+          {chosen === n.id && <Icon name="check" size={18} />}
         </button>
       ))}
     </div>
@@ -640,7 +640,7 @@ function DaySummary({ day }: { day: string }) {
   );
 }
 
-/** M54.5: aviso amarelo de conflito com Ajustar (Rotinas › Hoje e cartão do Início). */
+/** M54.5: aviso amarelo de conflito com Ajustar (Rotinas › Hoje). */
 function ConflictWarn({ c, day }: { c: Conflict; day: string }) {
   const { update } = useStore();
   const ps = adjustPieces(c.block, c.outside);
@@ -664,118 +664,6 @@ function ConflictWarn({ c, day }: { c: Conflict; day: string }) {
         Ajustar
       </button>
     </div>
-  );
-}
-
-/** M54 (depois): compromisso de fora no cartão do Início, com horário e etiqueta; tocar abre a origem. */
-function OutsideRow({ o }: { o: OutsideBlock }) {
-  return (
-    <button type="button" className="row routine-ext routine-ext-home" onClick={() => go(o.to)} aria-label={`${o.name}, de ${o.source}: abrir`}>
-      <span className="tabular routine-time">
-        {o.start}
-        <span className="muted small">{o.end}</span>
-      </span>
-      <span className="row-body">
-        <span className="row-title">{o.name}</span>
-        <span className="row-meta">
-          {o.meta} <span className="routine-src">de {o.source}</span>
-        </span>
-      </span>
-    </button>
-  );
-}
-
-/** M54.2: cartão especial do Início. Sem rotina no dia (sem modelo, dia livre ou pulado), some. */
-export function RoutineHomeCard() {
-  const { data } = useStore();
-  const today = todayISO();
-  const now = useNow();
-  const r = data.rotinas;
-  const blocks = blocksFor(r, today);
-  const model = modelFor(r, today);
-  const count = dayCount(r, today);
-  // M54.3: à noite (ou quando os blocos acabam), o cartão vira a escolha da noite.
-  if (model && askNight(r, today, now))
-    return (
-      <section className="card raised routine-hero" style={{ ['--block' as string]: '#a78bfa' }} aria-label="Como vai ser a noite?">
-        <div className="card-head">
-          <h2>
-            <Icon name="moon" size={18} /> Como vai ser a noite?
-          </h2>
-          <a className="link" href="#/rotinas">
-            {count.total ? `${count.done} de ${count.total}` : model.name}
-          </a>
-        </div>
-        <NightChoices nights={model.nights} day={today} hero />
-        <p className="muted small">Escolha quando quiser; dá para trocar depois em Rotinas › Hoje.</p>
-      </section>
-    );
-  if (!blocks.length) return null;
-  const cur = currentBlock(blocks, now);
-  const next = blocks.find((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur);
-  const over = dayOver(r, today, now);
-  const anytime = blocks.filter((b) => isAnytime(b) && !markOf(r, today, b.id));
-  const mark = cur && markOf(r, today, cur.id);
-  const t = cur && blockTime(cur, now);
-  const color = cur?.color ?? next?.color ?? model?.color ?? '#94a3b8';
-  // Compromissos de fora acontecendo ou em menos de 30 min (remédio não entra); conflito só com o bloco atual.
-  const soon = model?.id === FREE_ID ? [] : outsideSoon(outsideFor(data, today), now);
-  const clash = cur ? conflictsFor([cur], soon, r.marks[today]) : [];
-  return (
-    <section className="card raised routine-hero" style={{ ['--block' as string]: color }} aria-label="Rotina de agora">
-      <div className="card-head">
-        <h2>{cur ? 'Agora' : next ? 'Próximo bloco' : 'Rotina de hoje'}</h2>
-        <a className="link" href="#/rotinas">
-          {model ? model.name : 'Ver o dia'}
-        </a>
-      </div>
-      {soon.map((o) => (
-        <OutsideRow key={o.id} o={o} />
-      ))}
-      {clash.map((c) => (
-        <ConflictWarn key={`${c.outside.id}-${c.block.id}`} c={c} day={today} />
-      ))}
-      {cur && t ? (
-        <>
-          <p className="routine-hero-time tabular">
-            {blockWhen(cur)}
-            {isOptional(r, today, cur) ? <span className="muted small"> · opcional</span> : ''}
-          </p>
-          <p className="routine-hero-name">{cur.name}</p>
-          <div className="routine-bar" role="progressbar" aria-label="Tempo do bloco" aria-valuenow={Math.round(t.pct)} aria-valuemin={0} aria-valuemax={100}>
-            <span style={{ width: `${t.pct}%` }} />
-          </div>
-          <p className="muted small">Faltam {minText(t.left)}</p>
-          <div className="btn-row">
-            {!mark && <BlockButton b={cur} day={today} />}
-            <MarkButtons b={cur} day={today} mark={mark} />
-          </div>
-        </>
-      ) : next ? (
-        <>
-          <p className="routine-hero-time tabular">{blockWhen(next)}</p>
-          <p className="routine-hero-name">{next.name}</p>
-          <p className="muted small">Começa em {minText(toMin(next.start) - now)}. Até lá, tempo livre.</p>
-        </>
-      ) : (
-        <p className="muted small">Blocos de hoje encerrados.</p>
-      )}
-      {over && count.total > 0 && (
-        <div className="routine-next">
-          <DaySummary day={today} />
-        </div>
-      )}
-      {!cur && anytime.length > 0 && (
-        <p className="routine-next small">
-          <span className="dot" style={{ background: anytime[0].color }} /> Quando der: {anytime.map((b) => b.name).join(', ')}
-        </p>
-      )}
-      {cur && next && (
-        <p className="routine-next small">
-          <span className="dot" style={{ background: next.color }} /> Depois: <span className="tabular">{next.start}</span> · {next.name}
-        </p>
-      )}
-    </section>
   );
 }
 

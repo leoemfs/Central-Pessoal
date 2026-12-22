@@ -16159,24 +16159,7 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   font-weight: 600;
 }
 
-/* M54.2: cartão especial da rotina no Início e linha do dia */
-.routine-hero {
-  border-left: 4px solid var(--block);
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--block) 16%, transparent), transparent 70%);
-}
-.routine-hero .card-head h2 {
-  color: var(--block);
-}
-.routine-hero-time {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.routine-hero-name {
-  margin: 2px 0 10px;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
+/* M54.2: barra do tempo do bloco (o cartão do Início virou o widget Rotina de agora, E81) */
 .routine-bar {
   height: 8px;
   border-radius: 99px;
@@ -16247,26 +16230,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 }
 
 /* M54.3: escolha da noite e resumo do dia */
-.routine-nights {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-  margin: 4px 0 8px;
-}
-.routine-night {
-  display: flex;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--block) 45%, var(--border));
-  background: color-mix(in srgb, var(--block) 12%, transparent);
-  cursor: pointer;
-}
-.routine-night .row-title {
-  font-weight: 700;
-}
 .routine-night-row {
   display: flex;
   align-items: center;
@@ -16290,10 +16253,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   gap: 6px;
   margin: 4px 0 10px;
   --block: var(--green);
-}
-.routine-hero .routine-summary {
-  --block: inherit;
-  margin: 0;
 }
 
 /* M16 (ajuste): estudo livre em destaque e trilhas recolhíveis em "No que vou focar" */
@@ -16378,17 +16337,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 }
 .routine-warn .btn {
   flex: none;
-}
-
-/* M54 (depois): compromisso de fora no cartão do Início */
-.routine-hero .routine-ext-home {
-  width: 100%;
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  text-align: left;
-  border: 1px dashed var(--border);
-  border-left: 4px solid var(--muted);
-  border-radius: 10px;
 }
 
 /* Ajustes do M54: blocos "quando der" */
@@ -18420,6 +18368,8 @@ body:not(.no-glass) .mj-wins {
 .wd-bar.orange b { background: var(--orange, #f59e0b); }
 .wd-bar.red b { background: var(--red-text); }
 .wd-brow .wd-bar { margin: 0 0 6px; }
+/* 2D: linha no pé do widget (Desfazer da rotina, etapas das vagas). */
+.wd-foot { margin-top: auto; }
 .wd-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .wd-btns button {
   flex: 1;

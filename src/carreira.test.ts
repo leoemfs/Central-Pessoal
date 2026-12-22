@@ -4,6 +4,7 @@ import { applySalaryToFinance, currentWork, nextMeeting, newMeeting, openTodos, 
 import { addIncome } from './incomes.ts';
 import { newProject, postponeMeeting, projectProgress, restoreMeetingDate, syncCareerEvents } from './carreira.ts';
 import { advance, closeJob, closedJobs, newJob, normalizeCareer, openJobs, reopenJob, setStage, stageCounts, waitingDays } from './carreira.ts';
+import { nextStage, saveJob } from './carreira.ts';
 import { normalize } from './data.ts';
 
 const TODAY = '2026-11-08';
@@ -179,4 +180,16 @@ test('adiar reunião: muda só esta; a próxima da série fica no dia fixo; dá 
   assert.equal(restoreMeetingDate(b).originalDate, null);
   assert.equal(postponeMeeting(a, '2026-11-20').originalDate, null);
   assert.equal(normalizeCareer({ meetings: [{ id: 'x', date: '2026-11-20', originalDate: 'ontem' }] }).meetings[0].originalDate, null);
+});
+
+test('2D widget Vagas: Etapa › avança e para na proposta; salvar mantém a Agenda igual e desfazer volta', () => {
+  const j = job('a', { next: 'Entrevista', nextDate: '2026-11-12' });
+  assert.equal(nextStage(j), 'enviei');
+  assert.equal(nextStage({ ...j, stage: 'proposta' }), null);
+  const d = saveJob(j)(normalize({}));
+  assert.equal(d.events.length, 1);
+  const up = saveJob(advance(j, TODAY))(d);
+  assert.equal(up.career.jobs.length, 1);
+  assert.equal(up.career.jobs[0].stage, 'enviei');
+  assert.deepEqual(saveJob(j)(up).career.jobs, [j]);
 });
