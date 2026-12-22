@@ -1,6 +1,6 @@
 # N20 Crescer + N21 Eventos modulares
 
-> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia, em 3 partes: ~~N20A~~ (v0.281.0) → **N20B** → **N20C**.
+> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia, em 3 partes: ~~N20A~~ (v0.281.0) → ~~N20B~~ (v0.282.0) → **N20C**.
 
 ## O que o Leonardo pediu
 - Métodos de melhoria e alta performance: **Kaizen**, **Modo Caverna**, **Estoicismo** e outros; psicologia útil.
@@ -69,6 +69,15 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **Voltar:** texto e método entram em cima da tela atual (`DEEP` em `navStack.ts`); o voltar leva para onde a pessoa estava, com o filtro mantido.
 - **Ficou para o N20B:** botão Virar desafio, Aplicando agora e o selo Aplicando (não aparecem ainda).
 - **Ficou para o N20C:** a busca ainda não olha os textos; por isso, dentro do Crescer, o ⋮ mostra **Buscar em tudo** (`searchScope` em `App.tsx`; tirar a exceção no N20C). Para a Jornada, usar a data em `crescer.read`.
+
+### N20B pronto (v0.282.0, 22/12)
+- **Regras** em `src/metodoDesafio.ts` (testes ao lado); peças de cada método em `Metodo.pecas` (`metodos.ts`), apontando para ids do banco. **17 desafios novos** em `DEFAULT_CHALLENGES` (42 no total), com o verbo no mesmo jeito do banco ("Dê o menor passo…").
+- **Aceitar** (`acceptMetodo`): evento com `Evento.metodo`, peças e desafios que faltavam no banco, numa mudança só, pela trava. Vale o texto que a pessoa editou no banco.
+- **Repetida vem desmarcada:** hábito não arquivado ou tarefa aberta com o mesmo nome; dá para marcar mesmo assim.
+- **Situação do método** (`eventoDoMetodo`): **aplicando** (Aplicando agora e selo), **pausado** (só no método, com Ver evento) e **terminou** (Ver evento e **Virar desafio de novo**).
+- **Para conhecer** some quando o método do dia já está em Aplicando agora (cada coisa num lugar só).
+- **Ajuste na trava (N21C):** "Pause algo antes" só diz que cabe quando cabe a mudança inteira (antes contava 1 ponto).
+- **Ligações:** sem aviso, widget ou regra de Jornada novos; os hábitos e as tarefas já contam por conta própria.
 
 ### A confirmar
 - **Tamanho do menu:** hoje são 11 módulos; com 3 na barra, sobram 8 no menu 3 × 3. O Crescer completa os 9. O **Destravar (N18)**, já aprovado, contava com essa vaga: com os dois, o menu passa a ter uma 4ª linha. Decidir quando o N18 for construído.

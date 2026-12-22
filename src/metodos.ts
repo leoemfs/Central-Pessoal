@@ -1,6 +1,7 @@
 /**
  * N20A: os métodos do Crescer, para ler. Explicados com palavras próprias (sem copiar livro).
- * Todos têm a mesma forma: resumo, como aplicar (passos) e erro comum. O "Virar desafio" chega no N20B.
+ * Todos têm a mesma forma: resumo, como aplicar (passos), erro comum e as peças
+ * do "Virar desafio" (N20B; regras em `metodoDesafio.ts`).
  */
 import type { MetodoId } from './crescerTextos.ts';
 
@@ -16,6 +17,8 @@ export interface Metodo {
   resumo: string[];
   passos: { titulo: string; texto: string }[];
   erro: string;
+  /** Peças prontas do "Virar desafio": id no banco de desafios e se vem marcada. */
+  pecas: { desafio: string; marcada: boolean }[];
   /** Ferramenta do app que já ajuda a aplicar. */
   atalho?: { label: string; to: string };
 }
@@ -44,6 +47,11 @@ export const METODOS: Metodo[] = [
       { titulo: 'Aumente um pouco', texto: 'Uma vez por semana, só se estiver firme.' },
     ],
     erro: 'Mudar cinco coisas de uma vez. Uma área por vez rende mais.',
+    pecas: [
+      { desafio: 'desafio-kaizen-passo', marcada: true },
+      { desafio: 'desafio-kaizen-area', marcada: true },
+      { desafio: 'desafio-kaizen-anote', marcada: false },
+    ],
   },
   {
     id: 'habitos-atomicos',
@@ -63,6 +71,11 @@ export const METODOS: Metodo[] = [
       { titulo: 'Para largar um hábito, faça o contrário', texto: 'Esconda, dificulte e ponha passos no caminho.' },
     ],
     erro: 'Olhar só para a meta. Meta diz aonde ir; o que leva até lá é o que você repete numa terça comum.',
+    pecas: [
+      { desafio: 'desafio-atomico-dois', marcada: true },
+      { desafio: 'desafio-atomico-vista', marcada: true },
+      { desafio: 'desafio-atomico-largar', marcada: false },
+    ],
     atalho: { label: 'Abrir os Hábitos', to: 'nucleo' },
   },
   {
@@ -83,6 +96,12 @@ export const METODOS: Metodo[] = [
       { titulo: 'Guarde o básico', texto: 'Sono, comida, movimento e um contato por dia não saem da lista.' },
     ],
     erro: 'Virar castigo ou isolamento. Se você está dormindo menos ou se sentindo pior, afrouxe as regras ou pare. A caverna tem porta.',
+    pecas: [
+      { desafio: 'desafio-caverna-regras', marcada: true },
+      { desafio: 'desafio-caverna-hora', marcada: true },
+      { desafio: 'desafio-caverna-redes', marcada: false },
+      { desafio: 'desafio-caverna-contato', marcada: false },
+    ],
   },
   {
     id: 'pomodoro',
@@ -101,6 +120,11 @@ export const METODOS: Metodo[] = [
       { titulo: 'Depois de 4 blocos, pare mais', texto: 'De 15 a 30 minutos.' },
     ],
     erro: 'Pular as pausas, ou tratar 25 como número sagrado. Se 15 cabe melhor para começar, use 15.',
+    pecas: [
+      { desafio: 'desafio-pomodoro-blocos', marcada: true },
+      { desafio: 'desafio-pomodoro-lugar', marcada: true },
+      { desafio: 'desafio-amanha', marcada: false },
+    ],
     atalho: { label: 'Abrir o Foco de Estudos', to: 'estudos/foco' },
   },
   {
@@ -120,6 +144,11 @@ export const METODOS: Metodo[] = [
       { titulo: 'À noite, reveja o dia', texto: 'O que fiz bem? O que faria diferente? Sem se castigar.' },
     ],
     erro: 'Achar que é engolir o choro. Os estoicos falavam em não ser arrastado pelo que se sente, e não em deixar de sentir.',
+    pecas: [
+      { desafio: 'desafio-estoico-separe', marcada: true },
+      { desafio: 'desafio-estoico-reveja', marcada: true },
+      { desafio: 'desafio-silencio', marcada: false },
+    ],
   },
   {
     id: 'gtd',
@@ -139,6 +168,11 @@ export const METODOS: Metodo[] = [
       { titulo: 'Reveja uma vez por semana', texto: 'É o que mantém a lista confiável.' },
     ],
     erro: 'Passar mais tempo arrumando a lista do que fazendo. Uma lista simples que você olha vence um sistema lindo que você abandona.',
+    pecas: [
+      { desafio: 'desafio-gtd-anote', marcada: true },
+      { desafio: 'desafio-gtd-passo', marcada: true },
+      { desafio: 'desafio-gtd-dois', marcada: false },
+    ],
     atalho: { label: 'Abrir as Tarefas', to: 'tarefas' },
   },
 ];
