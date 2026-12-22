@@ -17990,8 +17990,36 @@ body:not(.no-glass) .mj-wins {
   font-size: 0.75rem;
   color: var(--faint);
 }
-.nc-toque .nc-act {
+.nc-toque-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 6px;
+}
+.nc-toque .nc-remind,
+.nf-remind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.nf-remind {
+  width: fit-content;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+.nf-remind.on {
+  color: var(--accent-text);
+}
+.nf-remind svg {
+  flex: none;
 }
 .nc-x {
   flex: none;
@@ -20003,3 +20031,25 @@ button.ds-buddy { cursor: pointer; }
 .ds-bars i { height: 10px; border-radius: 999px; background: var(--raised-2); overflow: hidden; }
 .ds-bars em { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .ds-bars b { min-width: 2rem; text-align: right; color: var(--accent-text); font-weight: 600; }
+
+/* N14 parte 2: janela "Tornar lembrete" */
+.lt-from {
+  margin: 0 0 10px;
+}
+.lt-days {
+  margin-top: 8px;
+}
+.lt-note {
+  margin: 12px 0;
+}
+.lt-note.warn {
+  color: var(--orange-text);
+}
+button.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

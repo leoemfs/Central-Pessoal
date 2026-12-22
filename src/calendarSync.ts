@@ -6,6 +6,7 @@ import type { AppData } from './types.ts';
 import { upcoming } from './upcoming.ts';
 import { addDays, formatMoney, todayISO } from './utils.ts';
 import { timesOn } from './remedios.ts';
+import { reminderEvents } from './toques.ts';
 import { blocksFor, isAnytime, isExtraPiece, markOf, modelFor, toMin } from './rotinas.ts';
 
 /** Até quantos dias à frente vão para o Google. */
@@ -20,7 +21,7 @@ export const DAY_REMINDER_TIME = '09:00';
 export const MED_DAYS = 14;
 
 /** E61: de que tipo é cada aviso (para o resumo e a lista "O que vai para a agenda"). */
-export type CalendarKind = 'evento' | 'conta' | 'tarefa' | 'remedio' | 'rotina';
+export type CalendarKind = 'evento' | 'conta' | 'tarefa' | 'remedio' | 'rotina' | 'toque';
 
 export interface WantedEvent {
   kind: CalendarKind;
@@ -44,7 +45,7 @@ export interface WantedEvent {
 }
 
 /** Id aceito pelo Google (a-v, 0-9): a letra do tipo + o id do app em hexadecimal. */
-export function eventId(kind: 'e' | 't' | 'c' | 'r' | 'b', ref: string): string {
+export function eventId(kind: 'e' | 't' | 'c' | 'r' | 'b' | 'l', ref: string): string {
   const hex = [...new TextEncoder().encode(ref)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${kind}${hex}`.slice(0, 1024);
 }
@@ -116,6 +117,13 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       out.push({ kind: 'rotina', title: b.name, ref: b.id, id: eventId('b', `${b.id}@${day}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
     }
   }
+  // N14 parte 2: toques do dia que viraram lembrete, em cada horário (hoje sai se já foi feito).
+  for (const r of reminderEvents(d, today, MED_DAYS)) {
+    const summary = `🔔 ${r.text}`;
+    const start = plusMinutes(r.day, r.time, 0);
+    const end = plusMinutes(r.day, r.time, 5);
+    out.push({ kind: 'toque', title: r.text, ref: r.id, id: eventId('l', `${r.id}@${r.day}@${r.time}`), summary, description: FOOTER, start, end, reminder: 0, sig: JSON.stringify([summary, FOOTER, start, end, 0]) });
+  }
   return out;
 }
 
@@ -134,6 +142,7 @@ export function calendarSummary(events: WantedEvent[]): Record<CalendarKind, Kin
     tarefa: { count: 0, days: CALENDAR_DAYS },
     remedio: { count: 0, days: MED_DAYS },
     rotina: { count: 0, days: MED_DAYS },
+    toque: { count: 0, days: MED_DAYS },
   };
   for (const e of events) out[e.kind].count++;
   return out;

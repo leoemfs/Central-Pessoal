@@ -163,6 +163,7 @@ const KINDS: Record<CalendarKind, { label: string; color: string; href: string }
   tarefa: { label: 'Tarefa', color: 'var(--accent)', href: '#/tarefas' },
   remedio: { label: 'Remédio', color: '#ec4899', href: '#/saude' },
   rotina: { label: 'Rotina', color: '#a855f7', href: '#/rotinas' },
+  toque: { label: 'Lembrete', color: '#14b8a6', href: '#/ajustes/notificacoes' },
 };
 type Filter = 'tudo' | CalendarKind;
 
@@ -219,6 +220,7 @@ export function CalendarPage() {
     { value: 'tarefa', label: 'Tarefas', count: sum.tarefa.count },
     ...(sum.remedio.count ? [{ value: 'remedio' as Filter, label: 'Remédios', count: sum.remedio.count }] : []),
     ...(sum.rotina.count ? [{ value: 'rotina' as Filter, label: 'Rotina', count: sum.rotina.count }] : []),
+    ...(sum.toque.count ? [{ value: 'toque' as Filter, label: 'Lembretes', count: sum.toque.count }] : []),
   ];
   const syncing = cloud.status === 'salvando';
 
@@ -247,6 +249,11 @@ export function CalendarPage() {
         {sum.rotina.count > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>
             Blocos da rotina com 🔔: {line('rotina', 'na hora do bloco')}. Liga e desliga em cada bloco, nas Rotinas.
+          </p>
+        )}
+        {sum.toque.count > 0 && (
+          <p className="muted small" style={{ marginTop: 10 }}>
+            Toques que viraram lembrete: {line('toque', 'na hora escolhida')}. Mude cada um em Configurações › Notificações.
           </p>
         )}
       </section>

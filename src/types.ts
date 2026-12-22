@@ -344,10 +344,24 @@ export interface CrescerState {
 
 export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer';
 
+/** N14 parte 2: "Tornar lembrete". */
+export interface ToqueReminder {
+  text: string;
+  /** "Só hoje": o dia em que vale; null = repete nos `days`. */
+  date: string | null;
+  /** Dias da semana em que repete (0 = domingo). */
+  days: number[];
+  /** Horários (HH:MM), em ordem. */
+  times: string[];
+  /** Avisa também pelo Google Agenda. */
+  google: boolean;
+}
+
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */
   /** `more`: outros horários do mesmo dia (só a água usa, 13/12). */
-  items: Record<ToqueId, { on: boolean; time: string; more?: string[] }>;
+  /** `remind` (N14 parte 2): o toque virou lembrete; enquanto vale, o toque segue o texto, os dias e os horários dele. */
+  items: Record<ToqueId, { on: boolean; time: string; more?: string[]; remind?: ToqueReminder }>;
   /** No máximo quantos toques por dia. */
   max: number;
   /** Silêncio: nada aparece entre essas horas. */

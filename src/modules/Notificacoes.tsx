@@ -1,12 +1,15 @@
 /**
- * N14 (parte 1): Configurações › Notificações.
+ * N14: Configurações › Notificações.
  * Avisos dos módulos (Aviso · Widget · Desligado) e Toques do dia (liga/desliga e horário),
  * com o máximo por dia e o silêncio. Regras em `toques.ts`.
  */
+import { useState } from 'react';
 import { useStore } from '../store';
+import { LembreteSheet } from '../LembreteToque';
+import { todayISO } from '../utils';
 import { Icon, Segmented, Toggle } from '../ui';
 import { ModesList } from '../AvisosWidgets';
-import { cleanMore, MAX_OPTIONS, TOQUES, toqueTimeLabel, WATER_MAX_TIMES } from '../toques';
+import { activeReminder, cleanMore, MAX_OPTIONS, reminderLabel, TOQUES, toqueTimeLabel, WATER_MAX_TIMES } from '../toques';
 import type { AppData, ToqueId, ToquesSettings } from '../types';
 
 const setToques = (d: AppData, fn: (t: ToquesSettings) => ToquesSettings): AppData => ({
@@ -30,6 +33,7 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
     const h = Math.min(Number(last.slice(0, 2)) + 3, 21);
     return `${String(h).padStart(2, '0')}:00`;
   };
+  const [remind, setRemind] = useState<ToqueId | null>(null);
   const setQuiet = (patch: Partial<ToquesSettings['quiet']>) => update((d) => setToques(d, (t) => ({ ...t, quiet: { ...t.quiet, ...patch } })));
 
   return (
@@ -49,16 +53,18 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
       <div className={`set-group${hit === 'toques' ? ' hit' : ''}`}>
         {list.map((t) => {
           const it = st.items[t.id];
+          // Parte 2: virou lembrete → os horários são os dele (mudam na janela do lembrete).
+          const rem = activeReminder(st, t.id, todayISO());
           return (
             <div key={t.id} className="set-line set-switch nf-toque">
               <div className="set-text">
                 <strong>{t.label}</strong>
-                {t.id === 'frase' || t.id === 'pessoas' ? (
+                {rem ? null : t.id === 'frase' || t.id === 'pessoas' ? (
                   <span className="set-desc">{toqueTimeLabel(t.id, '')}</span>
                 ) : (
                   <input type="time" className="nf-time" value={it.time} aria-label={`Horário: ${t.label}`} onChange={(e) => e.target.value && (t.id === 'agua' ? setWater(e.target.value, more) : setItem(t.id, { time: e.target.value }))} />
                 )}
-                {t.id === 'agua' && (
+                {!rem && t.id === 'agua' && (
                   <div className="nf-times">
                     {more.map((m, i) => (
                       <span key={m} className="nf-more">
@@ -77,6 +83,9 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
                   </div>
                 )}
                 {t.id === 'jornada' && !data.journey.avatar && <span className="set-desc">Aparece depois de criar o personagem.</span>}
+                <button type="button" className={`nf-remind${rem ? ' on' : ''}`} onClick={() => setRemind(t.id)}>
+                  <Icon name="bell" size={14} /> {rem ? reminderLabel(rem) : 'Tornar lembrete'}
+                </button>
               </div>
               <Toggle checked={it.on} onChange={(on) => setItem(t.id, { on })} label={t.label} />
             </div>
@@ -114,7 +123,8 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
           <Toggle checked={st.quiet.on} onChange={(on) => setQuiet({ on })} label="Silêncio" />
         </div>
       </div>
-      <p className="muted small set-note">Com o app fechado o celular ainda não avisa: isso vem com o app Android.</p>
+      <p className="muted small set-note">Com o app fechado, o celular avisa só os lembretes, pelo Google Agenda. Os lembretes ficam fora do máximo por dia.</p>
+      {remind && <LembreteSheet id={remind} onClose={() => setRemind(null)} />}
     </>
   );
 }
