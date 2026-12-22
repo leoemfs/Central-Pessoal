@@ -1,15 +1,21 @@
 ---
-description: Confere se está tudo salvo e arquiva esta sessão sozinho (não arquiva se faltar algo)
+description: Sem PR nem merge aberto desta sessão, arquiva a sessão sozinho
 ---
 O Leonardo quer **arquivar esta sessão**. Digitar este comando já é a autorização: não pergunte de novo.
 
-1. Faça, em silêncio, as conferências 1 a 5 do `/encerrar-sessao` (`.claude/commands/encerrar-sessao.md`).
-2. **Faltou algo?** Não arquive. Responda **«Ainda não:»** + o que falta e a ação para resolver (ex.: «mesclar o PR …»). Pare aqui.
-3. **Tudo certo?** Pegue o id e o nome **desta** sessão com `get_session` (ferramenta `claude-code-remote`, sem `session_id`).
-4. **Antes** de arquivar, escreva a despedida, porque depois a sessão fecha: **«Arquivando «<nome>»: tudo enviado e mesclado.»** + uma linha do que ficou entregue (versão e PR). Se a conversa já combinou um próximo assunto, lembre: «Para continuar, abra uma sessão e digite /nova-sessao <assunto>».
-5. Por último, chame `archive_session` com o id desta sessão. É a última ação: nada depois dela.
+**1. Há PR ou merge aberto desta sessão?** Confira em silêncio, só isto (sem testes, sem conferir publicação nem a Central):
+- **PR aberto:** `gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100"`. É desta sessão se saiu de um branch usado nela, se foi aberto por ela nesta conversa ou se a descrição tem o link dela (`claude.ai/code/session_…`).
+- **Merge pendente:** `git fetch origin main`; `git status --short` vazio e `git log origin/main..HEAD` vazio (nada feito aqui ficou fora da `main`).
+- Se uma conferência falhar (ex.: sem acesso ao GitHub), não dá para saber: não arquive e diga o motivo.
+
+**2. Há algo aberto:** não arquive. Responda **«Ainda não:»** + o link do PR para mesclar, ou o que falta enviar. Pare aqui.
+
+**3. Não há nada aberto:** arquive.
+- Pegue o id e o nome **desta** sessão com `get_session` (ferramenta `claude-code-remote`, sem `session_id`).
+- Escreva antes, porque depois a sessão fecha: **«Arquivando «<nome>»: nenhum PR ou merge aberto.»**
+- Chame `archive_session` com esse id. É a última ação.
 
 Regras:
 - Arquive **só esta sessão**, nunca outra.
-- **Arquivar não apaga:** a sessão sai da lista principal, fica só para leitura e pode ser desarquivada. Apagar de vez só o Leonardo faz, no app.
+- Arquivar não apaga: a sessão fica só para leitura e pode ser desarquivada.
 - Se a ferramenta não existir ou falhar, diga isso e peça para ele arquivar pelo menu da sessão no app.

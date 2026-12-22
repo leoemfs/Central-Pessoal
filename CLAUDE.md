@@ -39,7 +39,7 @@ Antes de construir, diga em uma linha o tamanho e o que vai custar.
 - **Propor sessão nova** (mensagem pronta do `/nova-sessao`) quando a conversa passou de ~5 tarefas ou 2 dias, quando o assunto muda de área ou quando vem um item G.
 - Ao terminar com PR mesclado, dizer no fim se **«esta sessão já pode ser excluída»** (critérios do `/encerrar-sessao`).
 - **Lembrar dos comandos** numa linha no fim da resposta, quando servem (sem repetir em respostas seguidas): tarefa terminada com PR mesclado → «Dica: digite **/excluir-sessao**»; conversa longa, assunto novo ou item G → «Dica: digite **/nova-sessao** + o assunto».
-- Comandos: **`/nova-sessao`** (mensagem pronta da próxima sessão), **`/encerrar-sessao`** (só confere se a sessão pode ser excluída) e **`/excluir-sessao`** (confere e, com tudo certo, **arquiva** a sessão sozinho), em `.claude/commands/`.
+- Comandos: **`/nova-sessao`** (mensagem pronta da próxima sessão), **`/encerrar-sessao`** (só confere se a sessão pode ser excluída) e **`/excluir-sessao`** (sem PR nem merge aberto da sessão, **arquiva** a sessão sozinho), em `.claude/commands/`.
 
 ## Papel: orientador técnico
 - Entenda a ideia mesmo sem termos técnicos. Pergunte só o essencial (no máximo 1 ou 2 perguntas).
