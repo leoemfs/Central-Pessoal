@@ -19847,3 +19847,40 @@ button.dz-q {
 
 /* M76: conferência semanal dos rituais no automático (Revisão). */
 .ritual-check { display: grid; gap: 8px; padding: 10px 0; }
+
+/* N18: Destravar (uma coisa por vez, cronômetro de 2 minutos, recompensa e despejo). */
+.ds-lead { margin: 4px 2px 0; }
+.ds-sub { margin: 0 0 12px; }
+.ds-count { text-align: center; margin: 14px 0 0; }
+.ds-count b, .ds-month b { color: var(--accent-text); }
+.ds-now { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ds-now p { margin: 0; }
+.ds-now h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.ds-step { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--raised); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ds-empty-step { color: var(--accent-text); font-weight: 500; }
+.ds-go { min-height: 54px; font-size: 1.05rem; }
+.ds-timer { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.ds-timer p { margin: 0; }
+.ds-what { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.ds-timer .fo-btns { margin-top: 14px; }
+.ds-win { display: flex; flex-direction: column; gap: 10px; }
+.ds-glow { text-align: center; padding: 40px 10px 18px; margin: 0 -16px; background: radial-gradient(120% 70% at 50% 30%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); }
+.ds-glow h2 { margin: 14px 0 6px; font-size: 1.65rem; }
+.ds-glow p { margin: 0 0 14px; }
+.ds-badge { display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); animation: ds-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes ds-pop { from { transform: scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-badge { animation: none; } }
+.ds-tags { display: flex; justify-content: center; gap: 10px; }
+.ds-tags span { padding: 7px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-text); font-weight: 700; font-size: 0.9rem; }
+.ds-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.ds-form .input { flex: 1; min-width: 0; }
+.ds-form .btn { flex: none; }
+.ds-other { margin-top: 12px; }
+.ds-tip { margin-top: 16px; }
+.ds-tip p { margin: 6px 0 12px; }
+.ds-later { margin-top: 10px; }
+.ds-dump { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.ds-dump li + li { border-top: 1px solid var(--border); }
+.ds-line { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 0; touch-action: pan-y; }
+.ds-line .chip-btn { flex: none; }
+.ds-text { flex: 1; min-width: 0; min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }

@@ -88,6 +88,8 @@ export function HowToEarn() {
         ['Registro no diário', `+${R.diario.xp}`, `+${R.diario.gold} ouro`],
         ['Meta da semana do Diário', '+10 por vez', '—'],
         ['Tarefa concluída', `+${R.tarefa.xp}`, `+${R.tarefa.gold} ouro`],
+        ['Começar 2 min no Destravar (até 3 por dia)', `+${R.comecar.xp}`, `+${R.comecar.gold} ouro`],
+        ['Continuar mais 10 min', `+${R.continuar.xp}`, `+${R.continuar.gold} ouro`],
       ],
     },
     {

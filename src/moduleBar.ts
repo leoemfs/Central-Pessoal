@@ -151,6 +151,17 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'compromisso', label: 'Compromisso', icon: 'notePen', to: 'compromisso', section: 'compromisso' },
     ],
   },
+  {
+    // N18: Despejar · Agora (casa) · Travas.
+    id: 'destravar',
+    name: 'Destravar',
+    sections: ['destravar', 'despejar', 'travas'],
+    items: [
+      { id: 'despejar', label: 'Despejar', icon: 'list', to: 'despejar', section: 'despejar' },
+      { id: 'destravar', label: 'Agora', icon: 'bolt', to: 'destravar', section: 'destravar' },
+      { id: 'travas', label: 'Travas', icon: 'lock', to: 'travas', section: 'travas' },
+    ],
+  },
 ];
 
 /** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */
@@ -165,6 +176,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
   { id: 'eventos', label: 'Eventos', icon: 'star', to: 'eventos' },
+  { id: 'destravar', label: 'Destravar', icon: 'bolt', to: 'destravar' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 

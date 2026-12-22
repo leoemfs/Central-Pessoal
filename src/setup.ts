@@ -26,6 +26,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
   // PE2: Eventos virou módulo (a chave "Eventos especiais" é o liga/desliga dele); o Tempo virou atalho da gaveta.
   { id: 'eventos', label: 'Eventos', icon: 'star', hint: 'Eventos especiais, como a Metamorfose (convite em 1º de dezembro)' },
+  { id: 'destravar', label: 'Destravar', icon: 'bolt', hint: 'Uma coisa por vez e 2 minutos para começar' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', hint: 'Modo jogo (opcional)' },
 ];
 const MODULE_IDS = new Set(MODULES.map((m) => m.id));
@@ -94,6 +95,7 @@ const SECTION_MODULE: Record<string, string> = {
   carreira: 'carreira', vagas: 'carreira', metas: 'carreira',
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
+  destravar: 'destravar', despejar: 'destravar', travas: 'destravar',
   pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
   eventos: 'eventos', desafios: 'eventos', compromisso: 'eventos', metahist: 'eventos',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'objetivos', personagem: 'objetivos', historia: 'objetivos', jornada: 'jornada',

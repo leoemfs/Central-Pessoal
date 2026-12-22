@@ -31,6 +31,7 @@ import { homeCardOn } from '../widgets';
 import { ModesSheet } from '../AvisosWidgets';
 import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
 import { HabitsTodayWidget, PracticesWidget, StreakWidget } from './NucleoWidgets';
+import { NowWidget } from './Destravar';
 import { TempoWidget } from './Tempo';
 import { InicioGuideSheet } from './InicioGuia';
 import { NewsCard, NewsSheet } from './Novidades';
@@ -46,7 +47,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', agora: 'destravar' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -191,6 +192,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'anotar', label: 'Anotar', node: null, sizes: { P: <QuickNoteWidget size="P" />, M: <QuickNoteWidget size="M" />, G: <QuickNoteWidget size="G" /> } },
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
+    { id: 'agora', label: 'Agora só isso', node: null, sizes: { P: <NowWidget size="P" />, M: <NowWidget size="M" /> } },
     { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },
     { id: 'pratica', label: 'Práticas da semana', node: <PracticesWidget size="G" />, sizes: { P: <PracticesWidget size="P" />, M: <PracticesWidget size="M" />, G: <PracticesWidget size="G" /> } },
     { id: 'tempo', label: 'Tempo', node: <TempoWidget size="G" />, sizes: { P: <TempoWidget size="P" />, M: <TempoWidget size="M" />, G: <TempoWidget size="G" /> } },
