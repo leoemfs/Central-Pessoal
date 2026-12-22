@@ -1,6 +1,6 @@
 # N20 Crescer + N21 Eventos modulares
 
-> **N21 feito** (v0.276.0 a v0.279.0). **N20 especificado em 22/12**, com prévia; só construir depois de aprovado.
+> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia; construir em 3 partes (N20A, N20B, N20C).
 
 ## O que o Leonardo pediu
 - Métodos de melhoria e alta performance: **Kaizen**, **Modo Caverna**, **Estoicismo** e outros; psicologia útil.
@@ -11,7 +11,7 @@
 - **Eventos modulares**: ligar e desligar eventos; desafios como peças dentro deles.
 - **Trava de sobrecarga**: o app percebe hábitos e eventos demais e não deixa aceitar desafios que não dá para cumprir.
 
-## N20 Crescer: especificação (22/12, aguardando aprovação da prévia)
+## N20 Crescer: especificação (aprovada em 22/12)
 Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 
 ### Decidido pelo Leonardo (22/12)
@@ -19,7 +19,7 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **6 métodos na primeira leva:** Kaizen, Hábitos atômicos, Modo Caverna, Pomodoro, Estoicismo e GTD.
 - Já valia: conteúdo escrito no app, sem IA; 1 cartão por dia, dá para salvar; Virar desafio leva a Eventos, com a trava de carga 10.
 
-### Proposto (vale se a prévia for aprovada)
+### Aprovado com a prévia (22/12)
 - **Textos separados da Biblioteca de Estudos (M71).** Lá ficam os cursos, livros e materiais que a pessoa traz; aqui, textos prontos do app, só de leitura.
 - **Uma base só de textos:** o cartão do dia é a abertura de um texto da Biblioteca ("Ler tudo" abre o texto). Nada é escrito duas vezes.
 - **5 temas, 6 textos cada (30):** Foco, Rotina, Mente (inclui psicologia útil), Autocuidado, Dinheiro. Texto de 1 a 2 minutos. Dá um mês sem repetir; outros temas e métodos entram em lotes depois.
