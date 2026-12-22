@@ -6,7 +6,7 @@
  */
 import type { AppData } from './types.ts';
 import { addDays, sum, toISO, todayISO } from './utils.ts';
-import { diffDays } from './habits.ts';
+import { diffDays, lostAt } from './habits.ts';
 import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { REVIEW_WEEK_BONUS, studyWeekBonus, TOPICS_WEEK_BONUS } from './estudosJornada.ts';
 import { doneBlocksForXp } from './rotinas.ts';
@@ -68,6 +68,7 @@ export const PEOPLE_WEEK_BONUS = 20;
 
 export const REWARDS = {
   ritual: { xp: 10, gold: 5, label: 'Rituais cumpridos', rule: '10 XP · 5 ouro por dia' },
+  conferencia: { xp: 30, gold: 15, label: 'Rituais no automático conferidos', rule: '30 XP · 15 ouro por ritual, 1 vez por semana, seja qual for a resposta' },
   construir: { xp: 20, gold: 10, label: 'Hábitos em construção', rule: '20 XP · 10 ouro por dia' },
   abandonar: { xp: 30, gold: 15, label: 'Semanas sem um hábito a abandonar', rule: '30 XP · 15 ouro por semana sem recaída' },
   tarefa: { xp: 15, gold: 8, label: 'Tarefas concluídas', rule: '15 XP · 8 ouro' },
@@ -96,7 +97,16 @@ export function levelFromXp(xp: number) {
 /** XP e ouro só do que foi feito (sem os bônus dos itens). */
 export function baseStats(d: AppData, today: string = todayISO()) {
   const count = (k: keyof typeof REWARDS, n: number): SourceStats => ({ id: k, label: REWARDS[k].label, rule: REWARDS[k].rule, count: n, xp: n * REWARDS[k].xp, gold: n * REWARDS[k].gold });
-  const checks = (kind: 'ritual' | 'construir') => sum(d.habits.filter((h) => h.kind === kind).map((h) => new Set(h.checks.filter((c) => c <= today)).size));
+  // M76: quem "perdeu o ritmo" volta a ser hábito, mas os dias de quando era ritual seguem valendo como ritual.
+  const checks = (kind: 'ritual' | 'construir') =>
+    sum(
+      d.habits
+        .filter((h) => h.kind !== 'abandonar')
+        .map((h) => {
+          const lost = h.kind === 'construir' ? lostAt(h) : null;
+          return new Set(h.checks.filter((c) => c <= today && (lost && c < lost ? 'ritual' : h.kind) === kind)).size;
+        }),
+    );
   const cleanWeeks = sum(
     d.habits
       .filter((h) => h.kind === 'abandonar' && h.startDate <= today)
@@ -121,6 +131,7 @@ export function baseStats(d: AppData, today: string = todayISO()) {
 
   const sources = [
     count('ritual', checks('ritual')),
+    count('conferencia', sum(d.habits.map((h) => (h.autoChecks ?? []).filter((c) => c.at <= today).length))),
     count('construir', checks('construir')),
     count('abandonar', cleanWeeks),
     count('tarefa', tasks),
@@ -188,6 +199,7 @@ export function itemXp(d: AppData, today: string = todayISO()): number {
       if (h.kind === 'abandonar' || !(h.attrs ?? []).includes(attr)) continue;
       const n = new Set(h.checks.filter((c) => c >= since && c <= today)).size;
       bonus += n * REWARDS[h.kind === 'ritual' ? 'ritual' : 'construir'].xp * 0.1;
+      bonus += (h.autoChecks ?? []).filter((c) => c.at >= since && c.at <= today).length * REWARDS.conferencia.xp * 0.1;
     }
     if (id === 'lanternaCalma') bonus += d.journal.filter((j) => j.tag !== 'Revisão' && j.createdAt.slice(0, 10) >= since && j.createdAt.slice(0, 10) <= today).length * REWARDS.diario.xp * 0.1;
   }

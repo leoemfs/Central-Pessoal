@@ -232,7 +232,7 @@ export function acceptProposal(d: AppData, id: string, p: MetaProposal, today: s
     const h: Habit = {
       id: uid(), name, color: COLORS[(d.habits.length + i) % COLORS.length], kind: 'construir', checks: [], days: [0, 1, 2, 3, 4, 5, 6],
       period: ideas.find((x) => x.name === name)?.period ?? 'livre', time: '', cue: '', target: 66, slips: [], startDate: today,
-      goal: null, unit: '', step: 1, amounts: {}, attrs: suggestAttributes(name), link: '', createdAt: now, pauses: [], archivedAt: null,
+      goal: null, unit: '', step: 1, amounts: {}, attrs: suggestAttributes(name), link: '', createdAt: now, pauses: [], archivedAt: null, auto: [], autoChecks: [],
     };
     created.push(h.id);
     return h;

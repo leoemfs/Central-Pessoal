@@ -3,7 +3,7 @@
  */
 import type { AppData, Expense, Habit, JournalEntry } from './types.ts';
 import { getInvoice, invoiceMonths, openBills, type Bill } from './finance.ts';
-import { attributeTotals, isScheduled } from './habits.ts';
+import { attributeTotals, isDone, isScheduled } from './habits.ts';
 import { addDays, fromISO, sum, toISO, todayISO } from './utils.ts';
 import { weekPractice } from './practices.ts';
 import { voucherBalance } from './vouchers.ts';
@@ -73,8 +73,8 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
     .filter((h) => h.kind !== 'abandonar')
     .map((h) => {
       const created = toISO(new Date(h.createdAt));
-      const planned = days.filter((x) => isScheduled(h, x) && (x >= created || h.checks.includes(x)));
-      return { habit: h, scheduled: planned.length, done: planned.filter((x) => h.checks.includes(x)).length };
+      const planned = days.filter((x) => isScheduled(h, x) && (x >= created || isDone(h, x)));
+      return { habit: h, scheduled: planned.length, done: planned.filter((x) => isDone(h, x)).length };
     })
     .filter((r) => r.scheduled > 0)
     .sort((a, b) => a.done / a.scheduled - b.done / b.scheduled);

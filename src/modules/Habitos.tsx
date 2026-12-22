@@ -7,9 +7,9 @@ import { usePageMenu } from '../PageMenu';
 import { NucleoGuideCard, NucleoGuideSheet } from './NucleoGuia';
 import { remove, upsert } from '../actions';
 import {
-  amountOn, ATTRIBUTES, atRiskToday, bestClean, cleanDays, consistency, DEFAULT_TARGET, fmtQty, graduate, habitsOfDay, habitStreak, isQuantity,
+  amountOn, ATTRIBUTES, atRiskToday, bestClean, cleanDays, consistency, DEFAULT_TARGET, doneDays, fmtQty, graduate, habitsOfDay, habitStreak, isQuantity,
   isScheduled, KIND_INFO, PERIODS, progressToRitual, setAmount, startOf, suggestAttributes, toggleCheck, toggleSlip,
-  activeHabits, archiveHabit, currentPause, isArchived, pauseHabit, resumedToday, resumeHabit,
+  activeHabits, archiveHabit, autoOn, autoSpans, currentPause, healthLinked, isAuto, isDone, setAuto, isArchived, pauseHabit, resumedToday, resumeHabit,
 } from '../habits';
 import type { DayPeriod, Habit, HabitKind } from '../types';
 import { addDays, formatDMY, fromISO, todayISO, uid, WEEKDAYS } from '../utils';
@@ -17,6 +17,7 @@ import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmente
 import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
+import { lastCheck, lateChecks } from '../rituais';
 import { SuggestionCard } from './Voce';
 import { RoutineNowCard } from './Rotinas';
 import { SaudeHoje, SaudePartes, useSaudeActions } from './Saude';
@@ -28,6 +29,12 @@ const KIND_ICON: Record<HabitKind, IconName> = { ritual: 'repeat', construir: 'f
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const pct = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** M76: "conferido em 20/12/2026" ou "ainda não conferido". */
+function checkedLabel(h: Habit): string {
+  const last = lastCheck(h);
+  return last ? `conferido em ${formatDMY(last)}` : 'ainda não conferido';
+}
 
 export function daysLabel(days: number[]): string {
   const s = [...days].sort().join(',');
@@ -210,10 +217,13 @@ export function Habitos({ route }: ViewProps) {
   const rituals = running.filter((h) => h.kind === 'ritual');
   const building = running.filter((h) => h.kind === 'construir');
   const quitting = active.filter((h) => h.kind === 'abandonar');
-  const notToday = rituals.filter((h) => !isScheduled(h, today));
+  const notToday = rituals.filter((h) => !isScheduled(h, today) && !autoOn(h));
+  // M76: rituais no automático não pedem marcação; ficam num cartão próprio.
+  const automatic = rituals.filter(autoOn);
+  const late = lateChecks(data, today);
   const doneToday = day.rituals.filter((h) => h.checks.includes(today)).length;
   const atRisk = [...day.rituals, ...day.building].filter((h) => atRiskToday(h, today));
-  const hasRituals = rituals.length > 0;
+  const hasRituals = rituals.length > automatic.length;
 
   const tabs = (
     <Segmented
@@ -352,6 +362,33 @@ export function Habitos({ route }: ViewProps) {
                             {h.time ? ` · ${h.time}` : ''}
                           </span>
                         </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) },
+                { id: 'automatico', label: 'No automático', node: automatic.length > 0 && (
+              <section className="card">
+                <div className="card-head">
+                  <h2>No automático</h2>
+                  <a className="link" href={`#/objetivos/revisoes${late ? `/${late.week}` : ''}`}>Conferir</a>
+                </div>
+                <p className="muted small">Contam como feitos, sem marcar. Uma vez por semana, a Revisão pergunta se ainda estão firmes.</p>
+                <ul className="list">
+                  {automatic.map((h) => (
+                    <li key={h.id}>
+                      <button type="button" className="row" onClick={() => setDetailId(h.id)}>
+                        <span className="dot" style={{ background: h.color }} />
+                        <div className="row-body">
+                          <span className="row-title">{h.name}</span>
+                          <span className="row-meta">
+                            {daysLabel(h.days)} · {checkedLabel(h)}
+                          </span>
+                        </div>
+                        <span className="pill" title="Sequência">
+                          <Icon name="flame" size={13} /> {habitStreak(h, today)}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -541,7 +578,8 @@ function BuildCard({ h, today, onOpen, onGraduate, onStart }: { h: Habit; today:
       )}
       <div className="habit-days">
         {lastDays(today, 7).map((d) => {
-          const on = h.checks.includes(d);
+          const auto = isAuto(h, d) && !h.checks.includes(d);
+          const on = isDone(h, d);
           const planned = isScheduled(h, d);
           return (
             <button
@@ -549,6 +587,7 @@ function BuildCard({ h, today, onOpen, onGraduate, onStart }: { h: Habit; today:
               type="button"
               className={`day${on ? ' on' : ''}${d === today ? ' today' : ''}${planned ? '' : ' off'}`}
               style={on ? { background: h.color, borderColor: h.color } : undefined}
+              disabled={auto}
               onClick={() => update(toggleCheck(h.id, d))}
               aria-pressed={on}
               aria-label={`${h.name} em ${formatDMY(d)}${planned ? '' : ' (fora da rotina)'}`}
@@ -630,9 +669,9 @@ function Heatmap({ h, today }: { h: Habit; today: string }) {
           } else if (h.kind === 'abandonar') {
             cls = h.slips.includes(d) ? 'slip' : 'clean';
             status = h.slips.includes(d) ? 'recaída' : 'sem';
-          } else if (h.checks.includes(d)) {
+          } else if (isDone(h, d)) {
             cls = 'done';
-            status = 'feito';
+            status = h.checks.includes(d) ? 'feito' : 'no automático';
           } else if (amountOn(h, d) > 0) {
             cls = 'partial';
             status = `${fmtQty(amountOn(h, d))} de ${fmtQty(h.goal ?? 0)} ${h.unit}`;
@@ -640,7 +679,7 @@ function Heatmap({ h, today }: { h: Habit; today: string }) {
             cls = d === today ? 'pending' : 'miss';
             status = d === today ? 'pendente' : 'não feito';
           }
-          const clickable = d <= today && d >= begin;
+          const clickable = d <= today && d >= begin && !(isAuto(h, d) && !h.checks.includes(d));
           return (
             <button
               key={d}
@@ -763,12 +802,21 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
             </div>
             <div>
               <dt>Total de dias feitos</dt>
-              <dd>{new Set(h.checks).size}</dd>
+              <dd>{doneDays(h, today).length}</dd>
             </div>
           </>
         )}
       </dl>
-      {isQuantity(h) && <QuantityAdjust h={h} day={today} />}
+      {h.kind === 'ritual' && !archived && !healthLinked(data, h.id) && (
+        <div className="toggle-row" style={{ margin: '12px 0' }}>
+          <div>
+            <strong>Marcar todo dia</strong>
+            <span className="muted small">{autoOn(h) ? `No automático · ${checkedLabel(h)}` : 'Desligue para deixar no automático: conta como feito, com uma conferência por semana.'}</span>
+          </div>
+          <Toggle checked={!autoOn(h)} onChange={(v) => update(setAuto(h.id, !v, today))} label="Marcar todo dia" />
+        </div>
+      )}
+      {isQuantity(h) && !isAuto(h, today) && <QuantityAdjust h={h} day={today} />}
       <Heatmap h={h} today={today} />
       {h.kind === 'construir' && (
         <button type="button" className="btn soft block" onClick={() => update(graduate(h.id))}>
@@ -869,6 +917,9 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
       slips: habit?.slips ?? [],
       pauses: habit?.pauses ?? [],
       archivedAt: habit?.archivedAt ?? null,
+      // M76: virou ritual (ou nasceu ritual) entra no automático; deixou de ser, sai. Editar não muda a escolha.
+      auto: habit?.kind === kind ? habit.auto : autoSpans(habit?.auto ?? [], kind === 'ritual' && !(habit && healthLinked(data, habit.id)), todayISO()),
+      autoChecks: habit?.autoChecks ?? [],
       startDate: quit ? startDate || todayISO() : (habit?.startDate ?? todayISO()),
       goal: goalN,
       unit: goalN !== null ? unit.trim() : '',
@@ -1041,6 +1092,11 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
                 ]}
               />
             </div>
+          )}
+          {kind === 'ritual' && habit?.kind !== 'ritual' && (
+            <p className="muted small">
+              Ritual fica <strong>no automático</strong>: conta como feito, sem marcar, e a Revisão semanal confere se ainda está firme. Prefere marcar? Abra o ritual e ligue "Marcar todo dia".
+            </p>
           )}
           <p className="muted small">Dias fora da rotina não quebram a sequência.</p>
         </>

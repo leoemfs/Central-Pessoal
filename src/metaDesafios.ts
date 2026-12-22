@@ -171,7 +171,7 @@ export function challengeHabit(text: string, kind: 'diario' | 'parar', today: st
   return {
     id: uid(), name: text, color: COLORS[i % COLORS.length], kind: kind === 'parar' ? 'abandonar' : 'construir', checks: [], days: [0, 1, 2, 3, 4, 5, 6],
     period: periodOf(text), time: '', cue: '', target: 66, slips: [], startDate: today,
-    goal: null, unit: '', step: 1, amounts: {}, attrs: suggestAttributes(text), link: '', createdAt: now, pauses: [], archivedAt: null,
+    goal: null, unit: '', step: 1, amounts: {}, attrs: suggestAttributes(text), link: '', createdAt: now, pauses: [], archivedAt: null, auto: [], autoChecks: [],
   };
 }
 

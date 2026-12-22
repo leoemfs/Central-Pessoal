@@ -7,7 +7,7 @@
 import { isFreeDay } from '../diaLivre.ts';
 import type { AppData, Habit, JournalRhythm } from '../types.ts';
 import { addDays, fromISO, toISO } from '../utils.ts';
-import { isArchived, isScheduled } from '../habits.ts';
+import { isArchived, isAuto, isScheduled } from '../habits.ts';
 import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey.ts';
 import { planStatus } from '../boxes.ts';
 import { lembrete, movimentos } from '../desafios.ts';
@@ -83,7 +83,7 @@ function diaryCount(r: JournalRhythm, days: Set<string>, monday: string, to: str
 export function missionsToday(d: AppData, today: string): Mission[] {
   if (isFreeDay(d, today)) return [];
   const out: Mission[] = [];
-  const habits = d.habits.filter((h) => (h.kind === 'ritual' || h.kind === 'construir') && isScheduled(h, today)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  const habits = d.habits.filter((h) => (h.kind === 'ritual' || h.kind === 'construir') && isScheduled(h, today) && !isAuto(h, today)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   for (const h of habits) {
     const r = REWARDS[h.kind as 'ritual' | 'construir'];
     out.push({

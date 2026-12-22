@@ -81,7 +81,14 @@ export interface Habit {
   pauses: { from: string; to: string | null }[];
   /** Data (AAAA-MM-DD) em que foi arquivado; null = ativo. O histórico fica. */
   archivedAt: string | null;
+  /** M76: períodos no automático (de/até inclusive; o último pode estar em aberto). Nesses dias o ritual conta como feito, sem marcar. */
+  auto: { from: string; to: string | null }[];
+  /** M76: conferência semanal ("ainda está firme?"), uma resposta por semana (`week` = segunda-feira; `at` = dia da resposta). */
+  autoChecks: { week: string; answer: RitualAnswer; at: string }[];
 }
+
+/** M76: resposta da conferência semanal de um ritual no automático. */
+export type RitualAnswer = 'firme' | 'falhei' | 'perdi';
 
 export type NoteKind = 'nota' | 'ideia';
 export type IdeaStatus = 'nova' | 'pensando' | 'guardada';

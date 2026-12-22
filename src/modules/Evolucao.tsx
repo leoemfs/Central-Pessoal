@@ -15,7 +15,7 @@ type Tab = 'metas' | 'revisoes' | 'perfil';
 const METAS_SUBS = ['menu', 'carreira', 'voce', 'area-carreira', 'area-voce'];
 
 export function evolucaoTab(path: string, sub: string): Tab | null {
-  if (path === 'revisao' || sub === 'revisoes') return 'revisoes';
+  if (path === 'revisao' || sub === 'revisoes' || sub.startsWith('revisoes/')) return 'revisoes';
   if (path === 'voce' || sub === 'perfil' || sub === 'conte' || sub === 'sugestoes') return 'perfil';
   if (METAS_SUBS.includes(sub) || (path === 'objetivos' && !sub)) return 'metas';
   return null;
@@ -23,10 +23,14 @@ export function evolucaoTab(path: string, sub: string): Tab | null {
 
 export function Evolucao({ route }: ViewProps) {
   const [tab, setTab] = useState<Tab>(() => evolucaoTab(route.path, route.sub) ?? 'metas');
+  // M76: o aviso "Confira seus rituais" abre a revisão na semana certa (#/objetivos/revisoes/AAAA-MM-DD).
+  const weekOf = (sub: string) => /^revisoes\/(\d{4}-\d{2}-\d{2})$/.exec(sub)?.[1];
+  const [week, setWeek] = useState(() => weekOf(route.sub));
   useEffect(() => {
+    if (route.sub.startsWith('revisoes')) setWeek(weekOf(route.sub));
     const t = evolucaoTab(route.path, route.sub);
     if (t) setTab(t);
-    if (route.sub === 'revisoes' || route.sub === 'perfil') cleanAddress(route.path);
+    if (route.sub.startsWith('revisoes') || route.sub === 'perfil') cleanAddress(route.path);
   }, [route.n, route.path, route.sub]);
 
   const tabs = (
@@ -42,7 +46,7 @@ export function Evolucao({ route }: ViewProps) {
       ]}
     />
   );
-  if (tab === 'revisoes') return <Revisao tabs={tabs} />;
+  if (tab === 'revisoes') return <Revisao key={week ?? ''} tabs={tabs} week={week} />;
   if (tab === 'perfil') return <Voce route={route} tabs={tabs} />;
   return <ObjetivosPage route={route} tabs={tabs} />;
 }

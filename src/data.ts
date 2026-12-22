@@ -1,10 +1,10 @@
 import { BEFORE_NEWS, LATEST } from './novidades.ts';
-import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession } from './types.ts';
+import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession, RitualAnswer } from './types.ts';
 import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
-import { stableId, toISO, uid } from './utils.ts';
+import { stableId, toISO, uid, todayISO } from './utils.ts';
 import { normalizeAgendaView, normalizeModes } from './widgets.ts';
-import { suggestAttributes } from './habits.ts';
+import { autoSpans, healthLinked, suggestAttributes } from './habits.ts';
 import { emptyProfile, moveProfileGoals, normalizeProfile } from './profile.ts';
 import { normalizeBox } from './boxes.ts';
 import { normalizeDesafio } from './desafios.ts';
@@ -320,6 +320,8 @@ export function normalize(raw: unknown): AppData {
     stamps: strMap(r.stamps),
     legacy: Object.keys(discarded).length ? { ...legacy, descartados: mergeDiscarded(legacy.descartados, discarded) } : legacy,
   };
+  // M76: os ligados à Água ou aos Remédios são marcados pela Saúde; não entram no automático.
+  d = { ...d, habits: d.habits.map((h) => (h.auto.some((p) => p.to === null) && healthLinked(d, h.id) ? { ...h, auto: autoSpans(h.auto, false, todayISO()) } : h)) };
   // M54: rituais com horário viram blocos de "Todos os dias" na primeira vez (precisa dos hábitos já conferidos).
   d = { ...d, rotinas: normalizeRotinas(r.rotinas, d.habits) };
   // N21B.2: eventos de antes ganham o modelo de rotina das peças (só os que ainda não têm).
@@ -410,6 +412,15 @@ export function normalizeHabit(h: Record<string, unknown>): Habit {
           .map((x) => ({ from: x.from as string, to: typeof x.to === 'string' ? x.to : null }))
       : [],
     archivedAt: typeof h.archivedAt === 'string' ? h.archivedAt : null,
+    // M76: ritual de antes desta versão entra no automático a partir de hoje.
+    auto: Array.isArray(h.auto)
+      ? h.auto.filter((x): x is Rec => isRec(x) && typeof x.from === 'string').map((x) => ({ from: x.from as string, to: typeof x.to === 'string' ? x.to : null }))
+      : h.kind === 'ritual' ? [{ from: todayISO(), to: null }] : [],
+    autoChecks: Array.isArray(h.autoChecks)
+      ? h.autoChecks
+          .filter((x): x is Rec => isRec(x) && typeof x.week === 'string' && ['firme', 'falhei', 'perdi'].includes(x.answer as string))
+          .map((x) => ({ week: x.week as string, answer: x.answer as RitualAnswer, at: typeof x.at === 'string' ? x.at : (x.week as string) }))
+      : [],
   };
 }
 

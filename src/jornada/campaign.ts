@@ -7,7 +7,7 @@
  */
 import type { AppData } from '../types.ts';
 import { addDays, todayISO, toISO } from '../utils.ts';
-import { diffDays } from '../habits.ts';
+import { diffDays, doneDays } from '../habits.ts';
 import { ACTS, CALM, RITS, STUDY, goalName, quitName, type Profile } from './interview.ts';
 import { missionsToday } from './missions.ts';
 import type { JourneyState } from './rules.ts';
@@ -215,7 +215,7 @@ const isReview = (tag: string) => tag === 'Revisão';
 
 function habitDays(d: AppData, from: string, to: string, pick: (attrs: string[], kind: string) => boolean): string[] {
   const days: string[] = [];
-  for (const h of d.habits) if ((h.kind === 'ritual' || h.kind === 'construir') && pick(h.attrs, h.kind)) for (const c of h.checks) if (c >= from && c <= to) days.push(c);
+  for (const h of d.habits) if ((h.kind === 'ritual' || h.kind === 'construir') && pick(h.attrs, h.kind)) for (const c of doneDays(h, to)) if (c >= from) days.push(c);
   return days;
 }
 
