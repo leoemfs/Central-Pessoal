@@ -171,7 +171,7 @@ function EventoCard({ ev }: { ev: Evento }) {
   );
 }
 
-const DURACOES = [
+export const DURACOES = [
   { value: '7', label: '7 dias' },
   { value: '21', label: '21 dias' },
   { value: '30', label: '30 dias' },

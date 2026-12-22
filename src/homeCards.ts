@@ -53,6 +53,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
   // E81 Diário: Anotar (uma linha, salva como Nota ou Ideia) começa fora da grade, como Saldos.
   { id: 'anotar', label: 'Anotar', mod: 'arquivo', off: true },
+  // N20C: o texto do dia do Crescer; começa fora da grade, como os outros widgets novos.
+  { id: 'crescer', label: 'Para hoje', mod: 'crescer', off: true },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
   // N18: começa fora da grade (entra pelo + Adicionar widget).

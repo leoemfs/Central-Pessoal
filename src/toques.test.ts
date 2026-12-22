@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { textOfDay, toggleRead } from './crescer.ts';
 import { emptyData, normalize } from './data.ts';
 import { dayToques, dismissToques, inQuiet, normalizeToques, pickText, plannedToques, TOQUES } from './toques.ts';
 import type { AppData, ToqueId } from './types.ts';
@@ -124,4 +125,18 @@ test('horários da água: limpos, em ordem e sem repetir o primeiro', () => {
   assert.deepEqual(n.items.agua.more, ['12:00', '16:00']);
   assert.deepEqual(normalizeToques({}).items.agua.more, ['14:00', '17:00']);
   assert.equal(normalizeToques({}).items.sono.more, undefined);
+});
+
+test('N20C: texto do dia vem desligado; ligado, leva ao texto e some depois de lido', () => {
+  assert.equal(emptyData().settings.notices.toques.items.crescer.on, false);
+  assert.equal(normalize({ settings: { notices: { toques: { items: {} } } } }).settings.notices.toques.items.crescer.on, false);
+  const d = base(['crescer']);
+  assert.deepEqual(ids(d, '12:00'), []);
+  const [t] = dayToques(d, TODAY, '12:30');
+  const text = textOfDay(TODAY);
+  assert.equal(t.to, `leituras/${text.id}`);
+  assert.ok(t.title.includes(text.titulo));
+  assert.deepEqual(ids(toggleRead(d, text.id, TODAY), '12:30'), []);
+  d.settings.hiddenModules = ['crescer'];
+  assert.deepEqual(ids(d, '12:30'), []);
 });

@@ -28,6 +28,7 @@ const KIND_ICON: Record<NoticeKind, IconName> = {
 };
 const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
+  crescer: { icon: 'grow', tone: 'green' },
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 

@@ -1,18 +1,24 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ViewProps } from '../App';
-import { careNote, isRead, isSaved, readMinutes, TEMAS, temaLabel, textoById, textOfDay, toggleRead, toggleSaved } from '../crescer';
+import { carga, CARGA_LIMIT } from '../carga';
+import { careNote, isRead, isSaved, readMarked, readMinutes, readToday, TEMAS, temaLabel, textoById, textOfDay, toggleRead, toggleSaved } from '../crescer';
 import { TEXTOS, type TemaId, type Texto } from '../crescerTextos';
+import { kindLabel } from '../metaDesafios';
+import { acceptMetodo, eventoDoMetodo, metodoResumo, pecasDoMetodo } from '../metodoDesafio';
 import { GRUPOS, METODOS, metodoById, type GrupoId, type Metodo } from '../metodos';
 import { usePageMenu } from '../PageMenu';
 import { usePageTitle } from '../pageTitle';
 import { isHidden } from '../setup';
 import { useStore } from '../store';
-import { Chips, Empty, Icon, IconButton, PageHeader, type IconName } from '../ui';
+import { Chips, Empty, Icon, IconButton, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { todayISO } from '../utils';
+import { useCargaGuard } from './Carga';
 import { CrescerGuideCard, CrescerGuideSheet } from './CrescerGuia';
+import { DURACOES } from './EventosProprios';
 
 /**
- * Crescer (N20A): um texto por dia, a Biblioteca de textos e os métodos para ler. Endereços:
+ * Crescer (N20A): um texto por dia, a Biblioteca de textos e os métodos para ler. N20B: o método vira desafio
+ * (evento com peças prontas), com Aplicando agora na casa e o selo na lista. Endereços:
  * #/crescer (casa) · #/leituras[/:texto] (Biblioteca) · #/metodos[/:método].
  * Nada de IA: textos em `crescerTextos.ts` e métodos em `metodos.ts`; a pessoa guarda só salvos e lidos.
  */
@@ -48,7 +54,7 @@ function SaveButton({ id }: { id: string }) {
   );
 }
 
-function MetodoLink({ m, meta }: { m: Metodo; meta: string }) {
+function MetodoLink({ m, meta, applying }: { m: Metodo; meta: string; applying?: boolean }) {
   return (
     <a className="card cr-link" href={`#/metodos/${m.id}`}>
       <span className="tile-icon">
@@ -58,6 +64,7 @@ function MetodoLink({ m, meta }: { m: Metodo; meta: string }) {
         <span className="row-title">{m.nome}</span>
         <span className="row-meta">{meta}</span>
       </span>
+      {applying && <span className="cr-applying">Aplicando</span>}
       <Icon name="right" size={18} />
     </a>
   );
@@ -68,6 +75,10 @@ export function CrescerPage(_: ViewProps) {
   const guide = useCrescerMenu();
   const t = textOfDay(todayISO());
   const m = metodoById(t.metodo)!;
+  const applying = METODOS.flatMap((x) => {
+    const r = eventoDoMetodo(data, x.id, todayISO());
+    return r?.situacao === 'aplicando' ? [{ m: x, r }] : [];
+  });
   return (
     <>
       <PageHeader title="Crescer" />
@@ -78,13 +89,25 @@ export function CrescerPage(_: ViewProps) {
         <p className="cr-lead">{t.abertura}</p>
         <div className="cr-actions">
           <a className="btn primary" href={`#/leituras/${t.id}`}>
-            {isRead(data.crescer, t.id) ? 'Ler de novo' : 'Ler tudo'} · {readMinutes(t)} min
+            {readToday(data.crescer, todayISO()) ? 'Ler de novo' : 'Ler tudo'} · {readMinutes(t)} min
           </a>
           <SaveButton id={t.id} />
         </div>
       </section>
-      <h2 className="section-title">Para conhecer</h2>
-      <MetodoLink m={m} meta="Combina com o cartão de hoje" />
+      {applying.length > 0 && (
+        <>
+          <h2 className="section-title">Aplicando agora</h2>
+          {applying.map((x) => (
+            <MetodoLink key={x.m.id} m={x.m} meta={metodoResumo(x.r, todayISO())} />
+          ))}
+        </>
+      )}
+      {!applying.some((x) => x.m.id === m.id) && (
+        <>
+          <h2 className="section-title">Para conhecer</h2>
+          <MetodoLink m={m} meta="Combina com o cartão de hoje" />
+        </>
+      )}
       {guide}
     </>
   );
@@ -178,7 +201,7 @@ function NotFound({ what, to, back }: { what: string; to: string; back: string }
 function TextoView({ t }: { t: Texto }) {
   const { data, update } = useStore();
   usePageTitle(t.titulo);
-  const read = isRead(data.crescer, t.id);
+  const read = readMarked(data.crescer, t.id, todayISO());
   const note = careNote(t.tema);
   return (
     <>
@@ -210,6 +233,7 @@ function TextoView({ t }: { t: Texto }) {
 
 /** Métodos (lista com fichas) e um método por dentro. */
 export function MetodosPage({ route }: ViewProps) {
+  const { data } = useStore();
   const [grupo, setGrupo] = useState<GrupoId | 'todos'>('todos');
   const guide = useCrescerMenu();
   if (route.sub) {
@@ -235,7 +259,7 @@ export function MetodosPage({ route }: ViewProps) {
         }
       />
       {METODOS.filter((m) => grupo === 'todos' || m.grupo === grupo).map((m) => (
-        <MetodoLink key={m.id} m={m} meta={m.frase} />
+        <MetodoLink key={m.id} m={m} meta={m.frase} applying={eventoDoMetodo(data, m.id, todayISO())?.situacao === 'aplicando'} />
       ))}
       {guide}
     </>
@@ -244,6 +268,9 @@ export function MetodosPage({ route }: ViewProps) {
 
 function MetodoView({ m }: { m: Metodo }) {
   const { data } = useStore();
+  const [open, setOpen] = useState(false);
+  const r = eventoDoMetodo(data, m.id, todayISO());
+  const running = !!r && r.situacao !== 'terminou';
   usePageTitle(m.nome);
   return (
     <>
@@ -279,11 +306,92 @@ function MetodoView({ m }: { m: Metodo }) {
         <h2>Erro comum</h2>
         <p className="cr-error">{m.erro}</p>
       </section>
+      {r && (
+        <section className="card cr-event">
+          <span className="row-body">
+            <span className="row-title">{r.situacao === 'aplicando' ? 'Aplicando agora' : 'Evento deste método'}</span>
+            <span className="row-meta">{metodoResumo(r, todayISO())}</span>
+          </span>
+          <a className={`btn ${running ? 'primary' : 'soft'}`} href="#/eventos">Ver evento</a>
+        </section>
+      )}
+      {!running && (
+        <button type="button" className="btn primary block" onClick={() => setOpen(true)}>
+          {r ? 'Virar desafio de novo' : 'Virar desafio'}
+        </button>
+      )}
+      {open && <DesafioSheet m={m} onClose={() => setOpen(false)} />}
       {m.atalho && !isHidden(data, m.atalho.to) && (
         <a className="btn soft block" href={`#/${m.atalho.to}`}>
           {m.atalho.label} <Icon name="right" size={16} />
         </a>
       )}
     </>
+  );
+}
+
+/** Virar desafio: peças prontas, duração e a carga antes e depois. Passou do limite, abre "Pause algo antes". */
+function DesafioSheet({ m, onClose }: { m: Metodo; onClose: () => void }) {
+  const { data } = useStore();
+  const today = todayISO();
+  const pecas = pecasDoMetodo(data, m);
+  const [picked, setPicked] = useState(() => pecas.filter((p) => p.marcada).map((p) => p.desafio.id));
+  const [days, setDays] = useState('21');
+  const { guard, sheet } = useCargaGuard();
+  const accept = (d: typeof data) => acceptMetodo(d, m, picked, Number(days) || null, today);
+  const before = useMemo(() => carga(data, today), [data, today]);
+  const after = useMemo(() => carga(acceptMetodo(data, m, picked, null, today), today), [data, m, picked, today]);
+  const over = after > CARGA_LIMIT;
+  const pct = (n: number) => `${Math.min(100, (n / CARGA_LIMIT) * 100)}%`;
+  const save = () => {
+    if (!guard(accept)) return;
+    notify(`${m.nome} virou desafio`, 'O evento está em Eventos; os hábitos e tarefas já foram criados.');
+    onClose();
+  };
+  return (
+    <Sheet
+      title={`${m.nome} vira desafio`}
+      onClose={onClose}
+      footer={
+        <div className="btn-row">
+          <button type="button" className="btn soft" onClick={onClose}>Agora não</button>
+          <button type="button" className="btn primary" disabled={!picked.length} onClick={save}>Aceitar desafio</button>
+        </div>
+      }
+    >
+      <p className="muted small" style={{ margin: 0 }}>Cria um evento em Eventos. Escolha as peças:</p>
+      <div className="cr-pieces">
+        {pecas.map(({ desafio: c, repetida }) => (
+          <label key={c.id}>
+            <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked((l) => (l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id]))} />
+            <span>
+              {c.text}
+              <span className="muted small">
+                {kindLabel(c.kind)} · {c.kind === 'unico' ? 'vira tarefa' : 'vira hábito'}
+              </span>
+              {repetida && <span className="cr-repeat small">{c.kind === 'unico' ? 'Você já tem esta tarefa' : 'Você já tem este hábito'}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+      <span className="field-label">Por quanto tempo</span>
+      <Chips label="Por quanto tempo" wrap value={days} onChange={setDays} options={DURACOES} />
+      <div className="cr-do cr-load">
+        <span className="carga-top">
+          <span>Sua carga</span>
+          <span className={`carga-num${over ? ' red' : ''}`}>
+            {picked.length ? `${before} + ${after - before} = ${after} de ${CARGA_LIMIT}` : `${before} de ${CARGA_LIMIT}`}
+          </span>
+        </span>
+        <span className={`cr-load-bar${over ? ' over' : ''}`} aria-hidden="true">
+          <span style={{ width: pct(after) }} />
+          <span style={{ width: pct(before) }} />
+        </span>
+        <span className="muted small">
+          {!picked.length ? 'Marque pelo menos uma peça.' : over ? 'Passa do limite. Tire uma peça ou pause algo antes.' : 'O evento vale 1 ponto e cada peça vale 1.'}
+        </span>
+      </div>
+      {sheet}
+    </Sheet>
   );
 }

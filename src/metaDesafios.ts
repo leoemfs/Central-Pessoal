@@ -53,6 +53,24 @@ export const DEFAULT_CHALLENGES: MetaChallenge[] = [
   D('meta', 'Escreva sua meta principal do dia', 'rotina', 'diario'),
   D('leia', 'Leia 10 páginas de um livro todo santo dia', 'mente', 'diario'),
   D('celular', 'Deixe o celular fora do quarto 3 horas antes de dormir', 'vicios', 'diario'),
+  // N20B: peças dos métodos do Crescer (`metodos.ts`). Quem já usa o app recebe ao aceitar o método ou em "trazer de volta".
+  D('kaizen-passo', 'Dê o menor passo na área escolhida', 'rotina', 'diario'),
+  D('kaizen-area', 'Escolha a área e o menor passo', 'rotina', 'unico'),
+  D('kaizen-anote', 'Anote o que melhorou no dia', 'mente', 'diario'),
+  D('atomico-dois', 'Faça a versão de dois minutos do hábito novo', 'rotina', 'diario'),
+  D('atomico-vista', 'Deixe à vista o que o hábito novo pede', 'rotina', 'unico'),
+  D('atomico-largar', 'Dificulte um hábito que você quer largar', 'vicios', 'unico'),
+  D('caverna-regras', 'Escreva os objetivos e as regras da caverna', 'mente', 'unico'),
+  D('caverna-hora', 'Avance uma hora no objetivo da caverna', 'rotina', 'diario'),
+  D('caverna-redes', 'Corte as redes sociais durante a caverna', 'vicios', 'parar'),
+  D('caverna-contato', 'Fale com alguém querido todo dia', 'relacoes', 'diario'),
+  D('pomodoro-blocos', 'Faça 2 blocos de 25 minutos de foco', 'rotina', 'diario'),
+  D('pomodoro-lugar', 'Separe um lugar sem celular para o foco', 'rotina', 'unico'),
+  D('estoico-separe', 'Pela manhã, separe o que depende de você', 'mente', 'diario'),
+  D('estoico-reveja', 'À noite, reveja o dia sem se castigar', 'mente', 'diario'),
+  D('gtd-anote', 'Anote num lugar só tudo o que está na cabeça', 'mente', 'unico'),
+  D('gtd-passo', 'Escreva o próximo passo das pendências', 'rotina', 'diario'),
+  D('gtd-dois', 'Resolva na hora o que leva dois minutos', 'rotina', 'diario'),
 ];
 
 export const kindLabel = (k: MetaChallengeKind) => KINDS.find((x) => x.id === k)!.label;

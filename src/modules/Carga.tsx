@@ -33,7 +33,7 @@ export function CargaCard() {
   );
 }
 
-/** Lista do que ocupa a carga, com Pausar. Com `blocked`, abre como a trava ("Pause algo antes"). */
+/** Lista do que ocupa a carga, com Pausar. Com `blocked` (pontos que a mudança soma), abre como a trava ("Pause algo antes"). */
 export function CargaSheet({ blocked, onClose }: { blocked?: number; onClose: () => void }) {
   const { data, update } = useStore();
   const today = todayISO();
@@ -47,7 +47,7 @@ export function CargaSheet({ blocked, onClose }: { blocked?: number; onClose: ()
   return (
     <Sheet title={blocked ? 'Pause algo antes' : 'Carga'} badge={`${n} de ${CARGA_LIMIT}`} onClose={onClose}>
       {blocked ? (
-        <p style={{ margin: 0 }}><strong>{n < CARGA_LIMIT ? 'Pronto, agora cabe mais. Feche e tente de novo.' : overloadText(blocked)}</strong></p>
+        <p style={{ margin: 0 }}><strong>{n + blocked <= CARGA_LIMIT ? 'Pronto, agora cabe. Feche e tente de novo.' : overloadText(n + blocked)}</strong></p>
       ) : null}
       <p className="muted small">Cada hábito, rotina, desafio aberto e evento ativo vale 1 ponto. Sono e água são a base e não contam. Acima de {CARGA_LIMIT}, o app não deixa pôr mais.</p>
       {groups.length === 0 && <p className="muted small">Nada ativo agora.</p>}
@@ -85,7 +85,7 @@ export function useCargaGuard(): { guard: (fn: (d: AppData) => AppData) => boole
   const guard = (fn: (d: AppData) => AppData) => {
     const n = overload(data, fn(data), todayISO());
     if (n !== null) {
-      setBlocked(n);
+      setBlocked(n - carga(data, todayISO()));
       return false;
     }
     update(fn);
