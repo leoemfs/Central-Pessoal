@@ -1294,7 +1294,51 @@ export interface Metamorfose {
   monthly: MetaMonthly[];
   /** N21A: edição pausada (null ou ausente = ativa). Pausar não apaga nada. */
   pause?: EventPause | null;
+  /** N13.2: "Uma nova versão de mim" (frases, carta e o que se perdeu no tempo). null ou ausente = não feita. */
+  self?: MetaSelf | null;
+  /** N13.2: Primeiro passo hoje. Criado ao assinar; ausente = edição assinada antes, com o pet já nascido. */
+  firstSteps?: MetaFirstSteps | null;
   updatedAt: string;
+}
+
+/** N13.2: de onde veio o que se perdeu no tempo. */
+export type MetaLostKind = 'habito' | 'ciclo' | 'caixinha' | 'meta' | 'grande' | 'tarefa';
+export type MetaLostChoice = 'retomar' | 'ir';
+export interface MetaLost {
+  /** `${kind}:${id}` */
+  key: string;
+  name: string;
+  choice: MetaLostChoice;
+  /** Como voltou menor (vazio em "Deixar ir"). */
+  text: string;
+  /** AAAA-MM-DD */
+  at: string;
+}
+export interface MetaSelf {
+  /** "Eu sou alguém que…" (sem o começo da frase; até 3). */
+  phrases: string[];
+  letter: string;
+  /** Rascunho: escolhas ainda não aplicadas (chave → escolha). */
+  picks: Record<string, MetaLostChoice>;
+  /** Escolhas já aplicadas (registro da edição). */
+  lost: MetaLost[];
+  doneAt: string | null;
+}
+export interface MetaFirstStep {
+  id: string;
+  text: string;
+  /** De qual escolha veio. */
+  from: string;
+  /** Até 5. */
+  minutes: number;
+  doneAt: string | null;
+  /** Escrito pela pessoa. */
+  own?: true;
+}
+export interface MetaFirstSteps {
+  items: MetaFirstStep[];
+  /** Dia em que o primeiro passo foi feito e o ovo nasceu; null = esperando. */
+  hatchedAt: string | null;
 }
 
 /** N21A: pausa de um evento. `habits` = hábitos que o evento pausou (só esses voltam ao religar). */

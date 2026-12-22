@@ -17,11 +17,13 @@ import { formatDMY, todayISO } from '../utils';
 import {
   canSign, currentEdition, declineEdition, history, inviteFor, inviteWindow, INTENSITIES, offSeasonYear, postponeInvite, SNOOZE_DAYS, startEdition, STATUS_LABEL,
 } from '../metamorfose';
+import { hatched, selfDone, selfIsStep } from '../metaVersao';
 import { interviewDone, progress, resumeAt } from '../metaEntrevista';
 import { Diagnosis, MetaInterview } from './MetaEntrevista';
 import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
 import { MetaClosingCard, MetaClosingScreen } from './MetaEncerramento';
+import { MetaFirstStepScreen, MetaSelfScreen, SelfSummary } from './MetaVersao';
 import { MetaMonthlyCard } from './MetaDesafios';
 import { EventoSheet, EventosProprios, MetaPauseRow } from './EventosProprios';
 import type { Metamorfose } from '../types';
@@ -97,8 +99,9 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
   const [novo, setNovo] = useState(false);
   // N21A: o + de Eventos (#/eventos/novo) cria um evento próprio.
   useEffect(() => {
-    if (route.sub !== 'novo') return;
-    setNovo(true);
+    if (route.sub !== 'novo' && route.sub !== 'passo') return;
+    if (route.sub === 'novo') setNovo(true);
+    else setStep(true);
     cleanAddress('eventos');
   }, [route.n, route.sub]);
   const today = todayISO();
@@ -109,6 +112,8 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
   const [iv, setIv] = useState<number | null>(null);
   const [prop, setProp] = useState(false);
   const [sign, setSign] = useState(false);
+  const [self, setSelf] = useState(false);
+  const [step, setStep] = useState(false);
   const [closing, setClosing] = useState<Metamorfose | null>(null);
   const last = history(data).find((m) => m.closing);
   const decidedThisYear = history(data).some((m) => m.year === year && m.status !== 'adiado');
@@ -137,9 +142,19 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
           <MetaPauseRow ed={cur} />
           <ol className="meta-steps small">
             <li className="on">Convite aceito</li>
+            {selfIsStep(cur) && (
+              <li className={selfDone(cur) ? 'on' : undefined}>
+                Nova versão de mim: quem você quer ser e o que ficou pelo caminho
+                {!selfDone(cur) && (
+                  <div className="btn-row">
+                    <button type="button" className="btn primary small" onClick={() => setSelf(true)}>{cur.self ? 'Continuar' : 'Começar'}</button>
+                  </div>
+                )}
+              </li>
+            )}
             <li className={interviewDone(cur) ? 'on' : undefined}>
               Conhecer você: o que a Central já sabe e perguntas só do que falta
-              {!interviewDone(cur) && (() => {
+              {!interviewDone(cur) && (selfDone(cur) || !selfIsStep(cur) || Object.keys(cur.answers).length > 0) && (() => {
                 const p = progress(data, cur);
                 const started = Object.keys(cur.answers).length > 0;
                 return (
@@ -169,6 +184,16 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
                 </div>
               )}
             </li>
+            {(!cur.commitment || cur.firstSteps || selfDone(cur)) && (
+              <li className={cur.commitment && hatched(cur) ? 'on' : undefined}>
+                Primeiro passo hoje: até 5 minutos, e o ovo da borboleta nasce
+                {cur.commitment && (
+                  <div className="btn-row">
+                    <button type="button" className={`btn small${hatched(cur) ? '' : ' primary'}`} onClick={() => setStep(true)}>{hatched(cur) ? 'Ver os passos' : 'Dar o primeiro passo'}</button>
+                  </div>
+                )}
+              </li>
+            )}
             <li className={cur.closing ? 'on' : undefined}>Revisões: semanal, 3, 6 e 12 meses (encerramento em 1º/12)</li>
           </ol>
         </section>
@@ -190,7 +215,20 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
         </>
       )}
 
+      {cur && !selfIsStep(cur) && (
+        <section className="card meta-diag">
+          <h2>Nova versão de mim</h2>
+          <p className="muted small">Opcional: diga quem você quer ser, escreva uma carta e veja o que ficou pelo caminho. A sua Metamorfose segue como está.</p>
+          <button type="button" className="btn small" onClick={() => setSelf(true)}>Começar</button>
+        </section>
+      )}
       {cur && !cur.pause && <MetaMonthlyCard ed={cur} />}
+      {cur && selfDone(cur) && (
+        <section className="card meta-diag">
+          <SelfSummary ed={cur} />
+          <button type="button" className="btn small" onClick={() => setSelf(true)}>Rever</button>
+        </section>
+      )}
       {cur?.proposal?.acceptedAt && (
         <section className="card meta-diag">
           <ProposalSummary ed={cur} />
@@ -205,6 +243,8 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
       <EventosProprios meta={cur ?? null} onNew={() => setNovo(true)} />
       {novo && <EventoSheet onClose={() => setNovo(false)} />}
       {closing && <MetaClosingScreen ed={closing} onClose={() => setClosing(null)} />}
+      {cur && self && <MetaSelfScreen ed={cur} onClose={() => setSelf(false)} />}
+      {cur?.commitment && step && <MetaFirstStepScreen ed={cur} onClose={() => setStep(false)} />}
       {cur && sign && <MetaCommitmentScreen ed={cur} onClose={() => setSign(false)} />}
       {cur && prop && <MetaProposalScreen ed={cur} onClose={() => setProp(false)} />}
       {cur && iv !== null && <MetaInterview ed={cur} start={iv} onClose={() => setIv(null)} />}

@@ -24,7 +24,7 @@
 ## Etapa 2. Já aprovados
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **2A Metamorfose A** | **N13.2 A** Quem eu quero ser + carta · O que se perdeu no tempo · Primeiro passo hoje (o evento já está aberto: pode passar na frente da Etapa 1) | M/G | ✅ |
+| ~~**2A Metamorfose A**~~ | **N13.2 A** Quem eu quero ser + carta · O que se perdeu no tempo · Primeiro passo hoje | M/G | ✔️ feito (v0.286.0, 22/12) |
 | **2B Metamorfose B** | **N13.2 B** Recomeçar menor, retomadas, votos "Eu sou alguém que…", carta no encerramento | M/G | ✅ |
 | **2C Tornar lembrete** | **N14 parte 2** toque do dia vira lembrete, com horários e Google Agenda | M | ✅ |
 | **2D Widgets que faltam** | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✅ |
