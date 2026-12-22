@@ -1,6 +1,6 @@
 # N20 Crescer + N21 Eventos modulares
 
-> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia; construir em 3 partes (N20A, N20B, N20C).
+> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia, em 3 partes: ~~N20A~~ (v0.281.0) → **N20B** → **N20C**.
 
 ## O que o Leonardo pediu
 - Métodos de melhoria e alta performance: **Kaizen**, **Modo Caverna**, **Estoicismo** e outros; psicologia útil.
@@ -59,6 +59,16 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **N20B (M):** Virar desafio, Aplicando agora, desafios novos no banco, aviso de hábito repetido.
 - **N20C (M):** widget Para hoje, Busca, Jornada e toque do dia.
 - **Depois, em lotes (P/M):** mais textos, temas e métodos.
+
+### N20A pronto (v0.281.0, 22/12)
+- Módulo `crescer` com 3 telas: `#/crescer` (casa), `#/leituras[/<texto>]` (Biblioteca) e `#/metodos[/<método>]`. O endereço é `leituras` para não confundir com a Biblioteca de Estudos.
+- **Arquivos:** textos em `src/crescerTextos.ts`, métodos em `src/metodos.ts`, regras em `src/crescer.ts` (testes em `crescer.test.ts`), telas em `src/modules/Crescer.tsx`, guia em `CrescerGuia.tsx`.
+- **Cartão do dia:** `textOfDay(data)`; os 30 textos alternando os temas, sem repetir em 30 dias. Cada texto aponta o método que combina (**Para conhecer**).
+- **Lido** é marcado pela pessoa, no botão do fim do texto. Todo texto termina com **Para fazer hoje**.
+- **Dados:** `crescer.saved` e `crescer.read` (id → data). Desmarcar guarda `''` em vez de apagar, para o texto tirado não voltar na sincronização.
+- **Voltar:** texto e método entram em cima da tela atual (`DEEP` em `navStack.ts`); o voltar leva para onde a pessoa estava, com o filtro mantido.
+- **Ficou para o N20B:** botão Virar desafio, Aplicando agora e o selo Aplicando (não aparecem ainda).
+- **Ficou para o N20C:** a busca ainda não olha os textos; por isso, dentro do Crescer, o ⋮ mostra **Buscar em tudo** (`searchScope` em `App.tsx`; tirar a exceção no N20C). Para a Jornada, usar a data em `crescer.read`.
 
 ### A confirmar
 - **Tamanho do menu:** hoje são 11 módulos; com 3 na barra, sobram 8 no menu 3 × 3. O Crescer completa os 9. O **Destravar (N18)**, já aprovado, contava com essa vaga: com os dois, o menu passa a ter uma 4ª linha. Decidir quando o N18 for construído.

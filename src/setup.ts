@@ -24,6 +24,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'objetivos', label: 'Evolução', icon: 'trendUp', hint: 'Metas, revisões da semana e seu perfil' },
   { id: 'arquivo', label: 'Notas', icon: 'note', hint: 'Anotações, ideias e listas (mercado, preços, checklists)' },
   { id: 'pessoas', label: 'Pessoas', icon: 'people', hint: 'Quem importa, aniversários e visitas' },
+  { id: 'crescer', label: 'Crescer', icon: 'grow', hint: 'Um texto por dia, biblioteca e métodos' },
   // PE2: Eventos virou módulo (a chave "Eventos especiais" é o liga/desliga dele); o Tempo virou atalho da gaveta.
   { id: 'eventos', label: 'Eventos', icon: 'star', hint: 'Eventos especiais, como a Metamorfose (convite em 1º de dezembro)' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', hint: 'Modo jogo (opcional)' },
@@ -95,6 +96,7 @@ const SECTION_MODULE: Record<string, string> = {
   objetivos: 'objetivos', grandes: 'objetivos', concluidos: 'objetivos',
   saude: 'nucleo', saudedia: 'nucleo', saudehoje: 'nucleo', saudereg: 'nucleo', saudehist: 'nucleo',
   pessoas: 'pessoas', aniversarios: 'pessoas', visitas: 'pessoas',
+  crescer: 'crescer', metodos: 'crescer', leituras: 'crescer',
   eventos: 'eventos', desafios: 'eventos', compromisso: 'eventos', metahist: 'eventos',
   arquivo: 'arquivo', ideias: 'arquivo', notasarq: 'arquivo', voce: 'objetivos', personagem: 'objetivos', historia: 'objetivos', jornada: 'jornada',
 };

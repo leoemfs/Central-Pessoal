@@ -31,6 +31,7 @@ import { normalizeMetamorfoses } from './metamorfose.ts';
 import { eventoModelId, normalizeEventos, syncEventoModel } from './eventos.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
+import { emptyCrescer, normalizeCrescer } from './crescer.ts';
 import { normalizeSpecialDates } from './memorias.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
@@ -103,6 +104,7 @@ export function emptyData(): AppData {
     metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
     eventos: [],
     bigGoals: [],
+    crescer: emptyCrescer(),
     people: [],
     specialDates: [],
     workoutGoal: 3,
@@ -311,6 +313,7 @@ export function normalize(raw: unknown): AppData {
     metaChallenges: normalizeChallenges(r.metaChallenges),
     eventos: normalizeEventos(r.eventos),
     bigGoals: normalizeBigGoals(r.bigGoals),
+    crescer: normalizeCrescer(r.crescer),
     people: normalizePeople(r.people),
     specialDates: normalizeSpecialDates(r.specialDates),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},

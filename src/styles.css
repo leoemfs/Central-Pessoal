@@ -9008,6 +9008,11 @@ body.icons-color [data-mod='arquivo'],
   color: #94a3b8;
   background: color-mix(in srgb, #94a3b8 16%, var(--raised));
 }
+body.icons-color [data-mod='crescer'],
+.preview-color [data-mod='crescer'] {
+  color: #84cc16;
+  background: color-mix(in srgb, #84cc16 16%, var(--raised));
+}
 body.icons-color [data-mod='tempo'],
 .preview-color [data-mod='tempo'] {
   color: #60a5fa;
@@ -9135,6 +9140,11 @@ body.icons-color .preview-mono [data-mod] {
 [data-flat='saude'] {
   --flat-a: #ff8a9a;
   --flat-b: #ef2d4f;
+}
+[data-mod='crescer'],
+[data-flat='crescer'] {
+  --flat-a: #b5e655;
+  --flat-b: #5c9c0f;
 }
 [data-mod='tempo'],
 [data-flat='tempo'] {
@@ -19847,3 +19857,33 @@ button.dz-q {
 
 /* M76: conferência semanal dos rituais no automático (Revisão). */
 .ritual-check { display: grid; gap: 8px; padding: 10px 0; }
+
+/* N20A: Crescer (cartão do dia, Biblioteca de textos e métodos) */
+.cr-theme { margin: 0; color: var(--accent-text); font-size: 0.82rem; font-weight: 600; }
+.cr-today { display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.cr-today h2, .cr-text h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+.cr-lead { margin: 0; line-height: 1.5; }
+.cr-actions { display: flex; gap: 8px; margin-top: 6px; }
+.cr-actions .btn.primary, .cr-actions .btn:first-child { flex: 1; }
+.cr-save.on .icon, .cr-save.on svg, .cr-mark.on svg { fill: currentColor; color: var(--accent-text); }
+.cr-link { display: flex; align-items: center; gap: 12px; padding: 14px; color: inherit; text-decoration: none; }
+.cr-row { display: flex; align-items: center; gap: 4px; }
+.cr-row .row { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.cr-mark { flex: none; color: var(--faint); }
+.cr-filter { order: 3; display: flex; align-items: center; gap: 8px; }
+.cr-filter .chips { flex: 1; min-width: 0; }
+.cr-filter > .chip-btn { flex: none; }
+.cr-text { display: flex; flex-direction: column; gap: 14px; }
+.cr-text > p { margin: 0; line-height: 1.6; }
+.cr-text > .cr-lead { font-size: 1.06rem; font-weight: 500; }
+.cr-do { padding: 14px; border-radius: var(--radius-md); background: var(--raised); }
+.cr-do strong { color: var(--accent-text); font-size: 0.88rem; }
+.cr-do p { margin: 4px 0 0; line-height: 1.5; }
+.cr-method-head { display: flex; align-items: center; gap: 12px; }
+.cr-method-head h2, .cr-method-head p { margin: 0; }
+.cr-method-head h2 { font-size: 1.4rem; }
+.cr-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.cr-steps li { display: flex; gap: 12px; }
+.cr-steps p { margin: 2px 0 0; }
+.cr-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); font-weight: 700; font-size: 0.88rem; }
+.cr-error { margin: 8px 0 0; line-height: 1.5; }

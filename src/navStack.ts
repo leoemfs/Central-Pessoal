@@ -11,6 +11,8 @@ export type NavKind = 'open' | 'switch';
 
 export const ROOT = 'inicio';
 const MAX = 8;
+/** N20A: ferramentas com telas de dentro (um texto, um método): elas entram em cima da tela atual, e o voltar leva para onde a pessoa estava. */
+const DEEP = new Set(['metodos', 'leituras']);
 
 export const clean = (to: string): string => to.replace(/^#?\/?/, '') || ROOT;
 export const pathOf = (route: string): string => route.split('/')[0] || ROOT;
@@ -31,6 +33,7 @@ export function nextStack(stack: string[], to: string, kind: NavKind, homeOf: (p
   const toolOf = home && home !== p ? home : null;
   if (toolOf) {
     const j = stack.lastIndexOf(toolOf);
+    if (j >= 0 && kind === 'open' && DEEP.has(p) && t !== p) return cap([...stack, t]);
     if (j >= 0) return cap([...stack.slice(0, j + 1), t]);
     return kind === 'switch' ? [ROOT, toolOf, t] : cap([...stack, toolOf, t]);
   }

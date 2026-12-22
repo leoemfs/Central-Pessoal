@@ -13,6 +13,13 @@ const P: Record<string, ReactNode> = {
   swap: <><path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5" /><path d="M20 16H6M9.5 12.5 6 16l3.5 3.5" /></>,
   target: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" /></>,
   sprout: <><path d="M12 21v-8.5" /><path d="M12 12.5c0-4.2 2.9-7 7.5-7 0 4.2-2.9 7-7.5 7z" /><path d="M12 15c0-3.4-2.4-5.8-6.5-5.8 0 3.4 2.4 5.8 6.5 5.8z" /><path d="M7.5 21h9" /></>,
+  // N20A: Crescer (módulo, Métodos e ícones dos métodos).
+  grow: <><path d="M12 21V11" /><path d="M12 13C12 8 8 6 4 6c0 5 3 7 8 7z" /><path d="M12 11c0-4 3-7 8-7 0 5-3 7-8 7z" /></>,
+  steps: <path d="M3 20h5v-5h5v-5h5V5h3" />,
+  kaizen: <><path d="m4 17 6-6 4 4 6-8" /><path d="M15 7h5v5" /></>,
+  cave: <><path d="M3 20c0-9 4-15 9-15s9 6 9 15z" /><path d="M9 20c0-4 1-6 3-6s3 2 3 6" /></>,
+  pillars: <path d="M4 21h16M5 7h14M12 3l8 4H4zM7 7v14M12 7v14M17 7v14" />,
+  inbox: <><path d="m3 13 3-9h12l3 9v7H3z" /><path d="M3 13h5l1 3h6l1-3h5" /></>,
   gauge: <><path d="M4.2 17.5a9 9 0 1 1 15.6 0" /><path d="m12 13.5 4-4.5" /><circle cx="12" cy="13.5" r="1.4" /><path d="M7 12h1M12 7v1M17 12h-1" /></>,
   piggy: <><path d="M4.5 11.8C4.5 8.6 7.8 6.5 12 6.5c4.3 0 7.5 2.1 7.5 5.3 0 1.8-1 3.3-2.6 4.3v2.9h-2.4v-1.7a10 10 0 0 1-4.6 0V19H7.5v-2.9c-1.8-1-3-2.5-3-4.3z" /><path d="M19.5 10.5h1.3v2.6h-1.3M9.5 6.9 8.6 4.6l2.8 1.2M15 10.5h.01" /></>,
   list: <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>,
