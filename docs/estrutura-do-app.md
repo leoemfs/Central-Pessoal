@@ -58,7 +58,7 @@
 |---|---|---|
 | M44 | **Diário v2**: fichas de etiqueta, cartões "Esta semana" e "Neste dia", pergunta do dia, calendário na Revisão | M |
 | N2 | **Jornada completa**: redesenho com o dobro de pixels, campanha com regiões e chefes, Forja, Codex por coleções, mais mini games | G |
-| ~~N9.3b~~ (v0.291.0) / N9.4 | ~~Anexar PDF em Estudos, reuniões e vagas~~; exportar para pasta visível do Drive | M |
+| ~~N9.3b~~ (v0.291.0) / ~~N9.4~~ (v0.292.0) | ~~Anexar PDF em Estudos, reuniões e vagas~~; ~~exportar para pasta visível do Drive~~ | M |
 | M4 | Preços 2.0, parte 3: tipos de loja, editar e juntar produtos | M |
 | N10.2 | **Objetivos grandes** (juntar várias metas, ex.: "Viajar em julho") | M |
 | M6 | Fichas de treino próprias | M |

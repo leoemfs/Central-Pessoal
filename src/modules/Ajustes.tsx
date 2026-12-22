@@ -17,6 +17,7 @@ import { NotificacoesPage } from './Notificacoes';
 import { CityPicker } from './Tempo';
 import { placeName } from '../tempo';
 import { toquesOnCount } from '../toques';
+import { ExportarDrive } from './ExportarDrive';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
@@ -100,9 +101,11 @@ export function Ajustes({ route }: ViewProps) {
     update((d) => ({ ...d, settings: { ...d.settings, accent } }));
   }
 
+  const backupBlob = (stamp: string) => new Blob([JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: stamp } }, null, 2)], { type: 'application/json' });
+
   function exportBackup() {
     const stamp = new Date().toISOString();
-    const blob = new Blob([JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: stamp } }, null, 2)], { type: 'application/json' });
+    const blob = backupBlob(stamp);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -467,6 +470,13 @@ export function Ajustes({ route }: ViewProps) {
             <Icon name="upload" size={18} /> Importar
           </button>
         </div>
+        <ExportarDrive
+          label="Exportar para o Drive"
+          className="block"
+          style={{ marginTop: 10 }}
+          make={async () => ({ name: `central-pessoal-backup-${todayISO()}-${new Date().toTimeString().slice(0, 5).replace(':', 'h')}.json`, blob: backupBlob(new Date().toISOString()) })}
+          onDone={() => setSetting({ lastBackupAt: new Date().toISOString() })}
+        />
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
         {referencedFiles(data).size > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>

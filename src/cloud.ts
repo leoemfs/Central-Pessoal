@@ -8,7 +8,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import type { AppData } from './types';
-import { deleteAttachment, downloadAttachment, DRIVE_SCOPE, downloadData, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI, type CloudFile } from './drive';
+import { deleteAttachment, downloadAttachment, DRIVE_FILE_SCOPE, DRIVE_SCOPE, downloadData, exportFile, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI, type CloudFile, type ExportFile } from './drive';
 import { planFiles, referencedFiles } from './attachments';
 import { billNeedsTap, CALENDAR_DAYS, diffEvents, wantedEvents } from './calendarSync';
 import { notify } from './ui';
@@ -169,13 +169,13 @@ const tokenHasTasks = () => tokenHas(TASKS_SCOPE);
 /** Lembretes no Google Agenda ligados (configuração que vale para todos os aparelhos)? */
 const calendarOn = () => getData()?.settings.googleCalendar.on === true;
 
-/** Abre a janela do Google (precisa vir de um toque). Com a agenda ligada, pede as duas permissões. */
-async function askToken(withCalendar = calendarOn()): Promise<string> {
+/** Abre a janela do Google (precisa vir de um toque). Com a agenda ligada, pede as duas permissões; `extra` é a do exportar (N9.4). */
+async function askToken(withCalendar = calendarOn(), extra = ''): Promise<string> {
   const gis = await loadGis();
   return new Promise<string>((resolve, reject) => {
     const client = gis.accounts.oauth2.initTokenClient({
       client_id: GOOGLE_CLIENT_ID,
-      scope: withCalendar ? `${DRIVE_SCOPE} ${CALENDAR_SCOPE} ${TASKS_SCOPE}` : DRIVE_SCOPE,
+      scope: [DRIVE_SCOPE, ...(withCalendar ? [CALENDAR_SCOPE, TASKS_SCOPE] : []), extra].filter(Boolean).join(' '),
       callback: (r) => {
         if (r.error || !r.access_token) return reject(new Error(r.error || 'sem acesso'));
         write(TOKEN_KEY, { token: r.access_token, exp: Date.now() + (r.expires_in ?? 3600) * 1000, scope: r.scope ?? '' });
@@ -399,6 +399,32 @@ export async function disableCalendar(removeCalendar: boolean): Promise<void> {
   }
   mergeSink(withCalendar(d, { on: false, calendarId: removeCalendar ? null : calId, tasksList: removeCalendar ? null : listId }));
   patch({ calendar: undefined, calendarAt: null });
+}
+
+export type ExportResult = { result: 'ok'; folder: string } | { result: 'cancelado' | 'offline' | 'erro' };
+
+/**
+ * N9.4: põe um arquivo na pasta visível "Central Pessoal" do Drive (vem de um toque). Na 1ª vez, o
+ * Google pede a permissão nova. O arquivo só é montado depois do acesso, para a janela abrir na hora.
+ */
+export async function exportToDrive(make: () => Promise<ExportFile>): Promise<ExportResult> {
+  if (!state) return { result: 'erro' };
+  if (navigator.onLine === false) return { result: 'offline' };
+  let token = tokenHas(DRIVE_FILE_SCOPE) ? storedToken() : null;
+  if (!token) {
+    try {
+      token = await askToken(calendarOn(), DRIVE_FILE_SCOPE);
+    } catch {
+      return { result: 'cancelado' };
+    }
+    if (!tokenHas(DRIVE_FILE_SCOPE)) return { result: 'cancelado' }; // desmarcou a permissão na janela
+  }
+  try {
+    return { result: 'ok', folder: await exportFile(token, await make()) };
+  } catch (e) {
+    if (isAuthError(e)) failed(e);
+    return { result: 'erro' };
+  }
 }
 
 /** C19: pagou uma conta sem acesso válido ao Google: avisa, com um botão para tirar o aviso de lá já. */

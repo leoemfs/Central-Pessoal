@@ -6,6 +6,8 @@
 
 /** Só a pasta do app: não dá acesso ao resto do Drive. */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+/** N9.4: só os arquivos que o próprio app criar na parte visível do Drive. */
+export const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const DATA_FILE = 'dados.json';
 
 const API = 'https://www.googleapis.com/drive/v3';
@@ -102,12 +104,13 @@ export async function listAttachments(token: string, f: Fetch = fetch): Promise<
 /** Acima disto (5 MB) o Google pede o envio em duas etapas. */
 const SIMPLE_UPLOAD_MAX = 5 * 1024 * 1024;
 
-export async function uploadAttachment(token: string, id: string, blob: Blob, f: Fetch = fetch): Promise<string> {
-  const boundary = `central${Date.now().toString(36)}`;
-  const meta = { name: attachmentName(id), parents: ['appDataFolder'], mimeType: blob.type || 'application/octet-stream' };
+/** Envia um arquivo com os dados dele: cria, ou substitui o `existingId`. Devolve o id no Drive. */
+async function sendFile(token: string, meta: Record<string, unknown> & { mimeType: string }, blob: Blob, existingId: string | null, f: Fetch): Promise<string> {
+  const target = existingId ? `/${encodeURIComponent(existingId)}` : '';
+  const method = existingId ? 'PATCH' : 'POST';
   if (blob.size > SIMPLE_UPLOAD_MAX) {
-    const start = await call(f, token, `${UPLOAD}/files?uploadType=resumable&fields=id`, {
-      method: 'POST',
+    const start = await call(f, token, `${UPLOAD}/files${target}?uploadType=resumable&fields=id`, {
+      method,
       headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': meta.mimeType },
       body: JSON.stringify(meta),
     });
@@ -116,14 +119,18 @@ export async function uploadAttachment(token: string, id: string, blob: Blob, f:
     const done = await call(f, token, to, { method: 'PUT', headers: { 'Content-Type': meta.mimeType }, body: blob });
     return String(((await done.json()) as { id: string }).id);
   }
+  const boundary = `central${Date.now().toString(36)}`;
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${meta.mimeType}\r\n\r\n`,
     blob,
     `\r\n--${boundary}--`,
   ]);
-  const res = await call(f, token, `${UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
+  const res = await call(f, token, `${UPLOAD}/files${target}?uploadType=multipart&fields=id`, { method, headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
   return String(((await res.json()) as { id: string }).id);
 }
+
+export const uploadAttachment = (token: string, id: string, blob: Blob, f: Fetch = fetch): Promise<string> =>
+  sendFile(token, { name: attachmentName(id), parents: ['appDataFolder'], mimeType: blob.type || 'application/octet-stream' }, blob, null, f);
 
 export async function downloadAttachment(token: string, driveId: string, f: Fetch = fetch): Promise<Blob> {
   const res = await call(f, token, `${API}/files/${encodeURIComponent(driveId)}?alt=media`);
@@ -132,4 +139,45 @@ export async function downloadAttachment(token: string, driveId: string, f: Fetc
 
 export async function deleteAttachment(token: string, driveId: string, f: Fetch = fetch): Promise<void> {
   await call(f, token, `${API}/files/${encodeURIComponent(driveId)}`, { method: 'DELETE' });
+}
+
+// ---------- N9.4: exportar para a pasta visível "Central Pessoal" ----------
+
+export const EXPORT_FOLDER = 'Central Pessoal';
+const FOLDER_TYPE = 'application/vnd.google-apps.folder';
+
+/** Procura, na parte visível, o que o app criou com esta marca (vale mesmo se a pessoa mudar o nome). */
+async function findMarked(token: string, mark: string, f: Fetch): Promise<string | null> {
+  const q = encodeURIComponent(`appProperties has { key='central' and value='${mark}' } and trashed = false`);
+  const res = await call(f, token, `${API}/files?spaces=drive&q=${q}&orderBy=createdTime&pageSize=1&fields=files(id)`);
+  return ((await res.json()) as { files?: { id: string }[] }).files?.[0]?.id ?? null;
+}
+
+/** Id da pasta "Central Pessoal"; cria se não existe (ou se foi para a lixeira). */
+export async function ensureExportFolder(token: string, f: Fetch = fetch): Promise<string> {
+  const found = await findMarked(token, 'pasta', f);
+  if (found) return found;
+  const res = await call(f, token, `${API}/files?fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ name: EXPORT_FOLDER, mimeType: FOLDER_TYPE, appProperties: { central: 'pasta' } }),
+  });
+  return String(((await res.json()) as { id: string }).id);
+}
+
+export interface ExportFile {
+  name: string;
+  blob: Blob;
+  /** Com marca (ex.: `curriculo-classico`), exportar de novo atualiza o mesmo arquivo; sem marca, cria outro. */
+  mark?: string;
+}
+
+/** Põe o arquivo na pasta visível e devolve o id da pasta (para abrir). */
+export async function exportFile(token: string, file: ExportFile, f: Fetch = fetch): Promise<string> {
+  const folder = await ensureExportFolder(token, f);
+  const existing = file.mark ? await findMarked(token, file.mark, f) : null;
+  const meta = { name: file.name, mimeType: file.blob.type || 'application/octet-stream' };
+  // Ao atualizar, fica onde a pessoa deixou (ela pode ter mudado de pasta).
+  await sendFile(token, existing ? meta : { ...meta, parents: [folder], ...(file.mark ? { appProperties: { central: file.mark } } : {}) }, file.blob, existing, f);
+  return folder;
 }
