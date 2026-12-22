@@ -16,6 +16,7 @@ import { addDays, formatLongDate, greeting, relativeDay, toISO, todayISO } from 
 import { Icon, type IconName } from '../ui';
 import { AskCard, ForYou, Interview } from './Voce';
 import { JournalWidget, MoodWidget, QuickNoteWidget } from './DiarioWidgets';
+import { TodayTextWidget } from './CrescerWidget';
 import { StudyNowWidget } from './EstudosWidgets';
 import { GoalsWidget } from './ObjetivosWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
@@ -46,7 +47,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -189,6 +190,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'confirmar', label: 'Confirmações', node: null, sizes: { P: <ConfirmWidget size="P" />, M: <ConfirmWidget size="M" />, G: <ConfirmWidget size="G" /> } },
     { id: 'diario', label: 'Meu diário', node: <JournalWidget size="G" />, sizes: { P: <JournalWidget size="P" />, M: <JournalWidget size="M" />, G: <JournalWidget size="G" /> } },
     { id: 'anotar', label: 'Anotar', node: null, sizes: { P: <QuickNoteWidget size="P" />, M: <QuickNoteWidget size="M" />, G: <QuickNoteWidget size="G" /> } },
+    // N20C: Para hoje, o texto do dia do Crescer.
+    { id: 'crescer', label: 'Para hoje', node: null, sizes: { P: <TodayTextWidget size="P" />, M: <TodayTextWidget size="M" />, G: <TodayTextWidget size="G" /> } },
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'nucleo', label: 'Hábitos de hoje', node: <HabitsTodayWidget size="G" />, sizes: { P: <HabitsTodayWidget size="P" />, M: <HabitsTodayWidget size="M" />, G: <HabitsTodayWidget size="G" /> } },

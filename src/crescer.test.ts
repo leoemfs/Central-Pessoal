@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAILY_ORDER, isRead, isSaved, normalizeCrescer, readMinutes, TEMAS, textOfDay, toggleRead, toggleSaved } from './crescer.ts';
+import { DAILY_ORDER, isRead, isSaved, normalizeCrescer, readDays, readMarked, readMinutes, readToday, TEMAS, textOfDay, toggleRead, toggleSaved } from './crescer.ts';
 import { TEXTOS } from './crescerTextos.ts';
 import { GRUPOS, METODOS, metodoById } from './metodos.ts';
 import { emptyData, normalize } from './data.ts';
+import { attributes } from './jornada/rules.ts';
 import { mergeData, trackChanges } from './sync.ts';
 import { addDays } from './utils.ts';
 import { nextStack } from './navStack.ts';
@@ -51,10 +52,10 @@ test('N20A: salvar e lido marcam com a data e desmarcam', () => {
 });
 
 test('N20A: dados antigos ganham o Crescer vazio; id desconhecido e lixo são ignorados', () => {
-  assert.deepEqual(normalize({}).crescer, { saved: {}, read: {} });
-  assert.deepEqual(normalizeCrescer('lixo'), { saved: {}, read: {} });
+  assert.deepEqual(normalize({}).crescer, { saved: {}, read: {}, days: {} });
+  assert.deepEqual(normalizeCrescer('lixo'), { saved: {}, read: {}, days: {} });
   const id = TEXTOS[0].id;
-  assert.deepEqual(normalizeCrescer({ saved: { [id]: '2026-12-22', velho: '2026-12-22' }, read: { [id]: 5, [TEXTOS[1].id]: 'ontem' } }), { saved: { [id]: '2026-12-22' }, read: {} });
+  assert.deepEqual(normalizeCrescer({ saved: { [id]: '2026-12-22', velho: '2026-12-22' }, read: { [id]: 5, [TEXTOS[1].id]: 'ontem' } }), { saved: { [id]: '2026-12-22' }, read: {}, days: {} });
   const d = toggleSaved(emptyData(), id, '2026-12-22');
   assert.deepEqual(normalize(JSON.parse(JSON.stringify(d))).crescer, d.crescer);
 });
@@ -77,4 +78,46 @@ test('N20A: voltar de um texto ou método leva para onde a pessoa estava', () =>
   assert.deepEqual(nextStack(['inicio', 'crescer', 'leituras'], 'leituras/x', 'open', homeOf), ['inicio', 'crescer', 'leituras', 'leituras/x']);
   assert.deepEqual(nextStack(['inicio', 'crescer', 'leituras', 'leituras/x'], 'metodos', 'switch', homeOf), ['inicio', 'crescer', 'metodos']);
   assert.deepEqual(nextStack(['inicio'], 'metodos/kaizen', 'open', homeOf), ['inicio', 'crescer', 'metodos/kaizen']);
+});
+
+test('N20C: ler o texto do dia vale 1 de SAB, uma vez por dia; outro texto não vale', () => {
+  const day = '2026-12-22';
+  const id = textOfDay(day).id;
+  const other = TEXTOS.find((t) => t.id !== id)!.id;
+  const sab = (d: ReturnType<typeof emptyData>, from?: string) => attributes(d, '2027-02-01', from).SAB;
+  let d = toggleRead(emptyData(), other, day);
+  assert.equal(sab(d), 0);
+  d = toggleRead(d, id, day);
+  assert.equal(sab(d), 1);
+  assert.equal(readDays(d.crescer, '2026-12-23', '2027-02-01'), 0);
+  assert.equal(sab(toggleRead(d, id, day)), 0, 'desmarcar no mesmo dia desfaz');
+  // Desmarcar em outro dia não tira o ponto já ganho.
+  assert.equal(sab(toggleRead(d, id, '2026-12-23')), 1);
+});
+
+test('N20C: 30 dias depois o texto volta e pode ser lido de novo', () => {
+  const day = '2026-12-22';
+  const back = addDays(day, 30);
+  const id = textOfDay(day).id;
+  assert.equal(textOfDay(back).id, id);
+  let d = toggleRead(emptyData(), id, day);
+  assert.equal(readToday(d.crescer, back), false);
+  assert.equal(readMarked(d.crescer, id, back), false);
+  assert.equal(isRead(d.crescer, id), true);
+  d = toggleRead(d, id, back);
+  assert.equal(readMarked(d.crescer, id, back), true);
+  assert.equal(readDays(d.crescer, day, back), 2);
+});
+
+test('N20C: quem leu no dia antes desta versão ganha o ponto; lixo em days sai; aparelhos se somam', () => {
+  const day = '2026-12-22';
+  const id = textOfDay(day).id;
+  const other = TEXTOS.find((t) => t.id !== id)!.id;
+  assert.deepEqual(normalizeCrescer({ saved: {}, read: { [id]: day, [other]: day } }).days, { [day]: id });
+  assert.deepEqual(normalizeCrescer({ days: { [day]: id, '2026-12-23': '', ontem: id, '2026-12-24': 'nao-existe' } }).days, { [day]: id, '2026-12-23': '' });
+  const base = emptyData();
+  const one = trackChanges(base, toggleRead(base, id, day), '2026-12-22T10:00:00.000Z');
+  const next = addDays(day, 1);
+  const two = trackChanges(base, toggleRead(base, textOfDay(next).id, next), '2026-12-23T10:00:00.000Z');
+  assert.equal(readDays(mergeData(one, two).crescer, day, next), 2);
 });

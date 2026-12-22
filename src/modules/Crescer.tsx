@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ViewProps } from '../App';
 import { carga, CARGA_LIMIT } from '../carga';
-import { careNote, isRead, isSaved, readMinutes, TEMAS, temaLabel, textoById, textOfDay, toggleRead, toggleSaved } from '../crescer';
+import { careNote, isRead, isSaved, readMarked, readMinutes, readToday, TEMAS, temaLabel, textoById, textOfDay, toggleRead, toggleSaved } from '../crescer';
 import { TEXTOS, type TemaId, type Texto } from '../crescerTextos';
 import { kindLabel } from '../metaDesafios';
 import { acceptMetodo, eventoDoMetodo, metodoResumo, pecasDoMetodo } from '../metodoDesafio';
@@ -89,7 +89,7 @@ export function CrescerPage(_: ViewProps) {
         <p className="cr-lead">{t.abertura}</p>
         <div className="cr-actions">
           <a className="btn primary" href={`#/leituras/${t.id}`}>
-            {isRead(data.crescer, t.id) ? 'Ler de novo' : 'Ler tudo'} · {readMinutes(t)} min
+            {readToday(data.crescer, todayISO()) ? 'Ler de novo' : 'Ler tudo'} · {readMinutes(t)} min
           </a>
           <SaveButton id={t.id} />
         </div>
@@ -201,7 +201,7 @@ function NotFound({ what, to, back }: { what: string; to: string; back: string }
 function TextoView({ t }: { t: Texto }) {
   const { data, update } = useStore();
   usePageTitle(t.titulo);
-  const read = isRead(data.crescer, t.id);
+  const read = readMarked(data.crescer, t.id, todayISO());
   const note = careNote(t.tema);
   return (
     <>

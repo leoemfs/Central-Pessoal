@@ -8,6 +8,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     text: [
       'A casa do Crescer mostra **um texto curto por dia**, trocando de tema: Foco, Rotina, Mente, Autocuidado e Dinheiro. Amanhã muda sozinho.',
       'Toque em **Ler tudo** para abrir o texto. Ninguém cobra leitura: não leu hoje, ele continua na Biblioteca.',
+      'Quer ver no Início? Em **+ Adicionar widget**, escolha **Para hoje**. Prefere um lembrete? Ligue **Ler o texto do dia** em Configurações › Notificações.',
     ],
   },
   {
@@ -15,6 +16,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     title: 'Salvar e marcar como lido',
     text: [
       '**Salvar** guarda o texto para achar rápido depois. No fim da leitura, **Marcar como lido** ajuda a saber o que falta.',
+      'Com a **Jornada** ligada, ler o texto do dia dá **+1 de Sabedoria**, uma vez por dia.',
       'Tocou sem querer? Toque de novo e desfaz.',
     ],
   },

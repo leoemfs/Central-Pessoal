@@ -467,8 +467,7 @@ export function App() {
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
   const pageActions = useCurrentPageMenu();
   const wide = useDesktop();
-  // N20C: a busca ainda não olha os textos do Crescer; até lá, dentro dele ela procura em tudo.
-  const searchScope = bar?.id === 'crescer' ? null : moduleOf(section.path);
+  const searchScope = moduleOf(section.path);
   const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
   const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
   const pickMenu = (id: string) => {

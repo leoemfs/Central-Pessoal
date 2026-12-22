@@ -1,6 +1,6 @@
 # N20 Crescer + N21 Eventos modulares
 
-> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia, em 3 partes: ~~N20A~~ (v0.281.0) → ~~N20B~~ (v0.282.0) → **N20C**.
+> **N21 feito** (v0.276.0 a v0.279.0). **N20 aprovado em 22/12**, com a prévia, em 3 partes: ~~N20A~~ (v0.281.0) → ~~N20B~~ (v0.282.0) → ~~N20C~~ (v0.283.0). **N20 completo**; mais textos, temas e métodos entram em lotes.
 
 ## O que o Leonardo pediu
 - Métodos de melhoria e alta performance: **Kaizen**, **Modo Caverna**, **Estoicismo** e outros; psicologia útil.
@@ -78,6 +78,13 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **Para conhecer** some quando o método do dia já está em Aplicando agora (cada coisa num lugar só).
 - **Ajuste na trava (N21C):** "Pause algo antes" só diz que cabe quando cabe a mudança inteira (antes contava 1 ponto).
 - **Ligações:** sem aviso, widget ou regra de Jornada novos; os hábitos e as tarefas já contam por conta própria.
+
+### N20C pronto (v0.283.0, 22/12)
+- **Widget Para hoje** (id `crescer`, `src/modules/CrescerWidget.tsx`), P, M e G: começa **fora da grade**, como os outros widgets novos; entra em Personalizar cartões › + Adicionar widget › Crescer. Tocar abre o texto; lido hoje, mostra **Lido**.
+- **Busca:** grupos **Crescer › Textos** e **Crescer › Métodos** (quem tem a palavra no título vem primeiro); o ⋮ do módulo agora mostra **Buscar em Crescer**. Com o módulo guardado, somem da busca.
+- **Jornada:** **+1 de SAB** por dia em que o texto do dia foi marcado como lido no próprio dia (`readDays`, em `attributes`). Sem XP nem ouro. Ler outro texto da Biblioteca não vale.
+- **Dado novo `crescer.days`** (dia → id do texto): os pontos ficam guardados por dia, então **textos novos em lotes não mudam os pontos já ganhos** (o cartão do dia é calculado pela lista atual). Quando o texto volta, 30 dias depois, dá para marcar de novo.
+- **Toque do dia** `crescer` (**Ler o texto do dia**), 12:30, desligado de início; some depois de lido e abre direto o texto.
 
 ### A confirmar
 - **Tamanho do menu:** hoje são 11 módulos; com 3 na barra, sobram 8 no menu 3 × 3. O Crescer completa os 9. O **Destravar (N18)**, já aprovado, contava com essa vaga: com os dois, o menu passa a ter uma 4ª linha. Decidir quando o N18 for construído.

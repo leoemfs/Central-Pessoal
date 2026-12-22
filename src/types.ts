@@ -336,9 +336,11 @@ export interface NoticeState {
 export interface CrescerState {
   saved: Record<string, string>;
   read: Record<string, string>;
+  /** N20C: dia → id do texto do dia lido naquele dia ('' = desmarcado). Vale SAB na Jornada, uma vez por dia. */
+  days: Record<string, string>;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas';
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer';
 
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */
