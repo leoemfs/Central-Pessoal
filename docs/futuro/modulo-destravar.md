@@ -2,7 +2,7 @@
 
 > 16/12/2026, Leonardo: "organizado na cabeça, mas na prática é outra coisa".
 > Ajuda para procrastinação e TDAH. Objetivo: **começar**, não planejar mais.
-> Tamanho **G** (módulo novo). Situação: **especificado**; prévia simples (16/12): https://claude.ai/artifact/GsdXG7yY5mfs8EpYiDwJXN; **aprovado em 16/12** ("gostei"). Parte 1 como recomendada; barra Despejar · Agora · Travas. **Parte 1 pronta na v0.284.0 (22/12); falta a parte 2.**
+> Tamanho **G** (módulo novo). Situação: **especificado**; prévia simples (16/12): https://claude.ai/artifact/GsdXG7yY5mfs8EpYiDwJXN; **aprovado em 16/12** ("gostei"). Parte 1 como recomendada; barra Despejar · Agora · Travas. **Parte 1 pronta na v0.284.0 e parte 2 na v0.285.0 (22/12): módulo completo.** Prévia da parte 2 (aprovada em 22/12): https://claude.ai/artifact/8UPtfcEnAhJU4TavFERXkj.
 
 ## A ideia em uma frase
 Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minutos"**. O resto do app organiza; o Destravar só tira a pessoa da cadeira.
@@ -68,7 +68,7 @@ O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nov
 
 ## Partes
 - **Parte 1 (G), feita na v0.284.0:** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia e a **ligação com o Crescer**.
-- **Parte 2 (M):** Fazer junto (pixel art) e padrões das travas. Sessão nova.
+- **Parte 2 (M), feita na v0.285.0:** Fazer junto (pixel art) e padrões das travas.
 
 ## Como ficou a parte 1 (v0.284.0)
 - **Recompensa:** 10 XP · 3 ouro por começo (até 3 por dia) e +5 XP · 2 ouro se continuar os 10 minutos. Com a Jornada desligada, só a animação e a frase.
@@ -79,6 +79,12 @@ O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nov
 - **Dados além do plano:** `destravar.later` (tarefas descansando) e `id` em cada registro, para sincronizar.
 - **Ficou de fora:** o convite opcional no sino (combinado: sem avisos) e a missão da semana "Comece 5 coisas". Podem entrar na parte 2, se o Leonardo quiser.
 - **Para a parte 2:** `destravar.blocks` e `destravar.starts` já guardam motivo e data; o começo guarda também a hora (`at`).
+
+## Como ficou a parte 2 (v0.285.0)
+- **Fazer junto:** com pet equipado aparece o pet; sem pet, o avatar (com a roupa, sem a arma); sem a Jornada, o bonequinho neutro. Tocar troca pet e avatar; pausar para o movimento. O ⋮ tira ou devolve a companhia. A escolha fica em `destravar.buddy` (`auto`, `avatar` ou `off`).
+- **Desenho:** `src/jornada/junto.ts` (mesa, livro, caneca, bonequinho de 24 pixels e a cena em 2 quadros). Pets e avatar reaproveitam os desenhos da Jornada. Quem pede menos movimento no aparelho vê a cena parada.
+- **Travas:** O que mais travou (até 5 motivos) e Quando você mais começa (manhã 5h às 12h, tarde até 18h, noite até 0h; madrugada só se houver). Empate não aponta campeão. Sem nota, meta ou vermelho.
+- **Ficou de fora:** o convite no sino e a missão da semana "Comece 5 coisas".
 
 ## A decidir com o Leonardo
 - ~~Parte 1, prévia e nome da barra~~ (decididos em 16/12).

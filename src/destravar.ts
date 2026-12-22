@@ -41,7 +41,7 @@ const READS: Record<string, string> = {
 /** Endereço da leitura; motivo escrito pela pessoa cai em "Por que a gente adia". */
 export const readFor = (reason: string): string => READS[reason] ?? 'leituras/mente-por-que-adia';
 
-export const defaultDestravar = (): Destravar => ({ now: null, dump: [], starts: [], blocks: [], later: { day: '', ids: [] } });
+export const defaultDestravar = (): Destravar => ({ now: null, dump: [], starts: [], blocks: [], later: { day: '', ids: [] }, buddy: 'auto' });
 
 type Rec = Record<string, unknown>;
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -60,6 +60,7 @@ export function normalizeDestravar(raw: unknown): Destravar {
     starts: rows(r.starts).filter((x) => isDay(x.date)).map((x) => ({ id: x.id as string, date: x.date as string, at: str(x.at), minutes: typeof x.minutes === 'number' && x.minutes > 0 ? Math.round(x.minutes) : MIN_START, label: str(x.label), taskId: str(x.taskId) || null })),
     blocks: rows(r.blocks).filter((x) => isDay(x.date) && str(x.reason).trim()).map((x) => ({ id: x.id as string, date: x.date as string, at: str(x.at), reason: str(x.reason), label: str(x.label), taskId: str(x.taskId) || null })),
     later,
+    buddy: r.buddy === 'avatar' || r.buddy === 'off' ? r.buddy : 'auto',
   };
 }
 
@@ -193,6 +194,65 @@ export function recordBlock(d: AppData, b: { id: string; at: string; reason: str
 }
 
 export const blocksOfMonth = (d: AppData, month: string) => d.destravar.blocks.filter((b) => b.date.startsWith(month)).sort((a, b) => b.at.localeCompare(a.at));
+
+// ---------- Padrões das travas (parte 2): só informação, sem nota ----------
+
+export interface Count {
+  label: string;
+  n: number;
+}
+
+/** Motivos do mês, do que mais travou para o que menos travou ("chato" e "Chato" contam juntos). */
+export function topReasons(d: AppData, month: string): Count[] {
+  const by = new Map<string, Count>();
+  for (const b of blocksOfMonth(d, month)) {
+    const key = b.reason.trim().toLowerCase();
+    const c = by.get(key) ?? { label: b.reason.trim(), n: 0 };
+    by.set(key, { ...c, n: c.n + 1 });
+  }
+  return [...by.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'pt-BR'));
+}
+
+const PERIODS: [string, number][] = [['Madrugada', 0], ['Manhã', 5], ['Tarde', 12], ['Noite', 18]];
+
+/** Em que parte do dia os começos do mês aconteceram. Madrugada só entra se houve algum. */
+export function startPeriods(d: AppData, month: string): Count[] {
+  const n = [0, 0, 0, 0];
+  for (const s of d.destravar.starts) {
+    const h = new Date(s.at).getHours();
+    if (!s.date.startsWith(month) || Number.isNaN(h)) continue;
+    n[PERIODS.filter(([, from]) => h >= from).length - 1]++;
+  }
+  return PERIODS.map(([label], i) => ({ label, n: n[i] })).filter((p) => p.n > 0 || p.label !== 'Madrugada');
+}
+
+/** O campeão, se houver um só (empate não aponta ninguém). */
+export function leader(list: Count[]): Count | null {
+  const max = Math.max(0, ...list.map((x) => x.n));
+  const top = list.filter((x) => x.n === max);
+  return max > 0 && top.length === 1 ? top[0] : null;
+}
+
+// ---------- Fazer junto (parte 2) ----------
+
+export type Buddy = 'pet' | 'avatar' | 'boneco';
+
+/** Quem fica ao lado do cronômetro. Sem Jornada (ou sem pet e sem avatar): o bonequinho neutro. */
+export function buddyOf(d: AppData): Buddy | null {
+  if (d.destravar.buddy === 'off') return null;
+  if (!d.settings.journeyUnlockedAt || d.settings.hiddenModules.includes('jornada')) return 'boneco';
+  const { avatar, equipped } = d.journey;
+  if (avatar && (d.destravar.buddy === 'avatar' || !equipped.pet)) return 'avatar';
+  return equipped.pet ? 'pet' : 'boneco';
+}
+
+/** Dá para trocar entre pet e avatar? Só com os dois. */
+export const canSwapBuddy = (d: AppData): boolean => {
+  const b = buddyOf(d);
+  return (b === 'pet' || b === 'avatar') && !!d.journey.avatar && !!d.journey.equipped.pet;
+};
+export const swapBuddy = (d: AppData): AppData => (canSwapBuddy(d) ? patch(d, { buddy: buddyOf(d) === 'pet' ? 'avatar' : 'auto' }) : d);
+export const toggleBuddy = (d: AppData): AppData => patch(d, { buddy: d.destravar.buddy === 'off' ? 'auto' : 'off' });
 
 // ---------- Despejo ----------
 

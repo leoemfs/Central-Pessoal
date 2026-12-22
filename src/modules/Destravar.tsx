@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
 import { SwipeOut } from '../Cards';
 import {
-  addDump, blocksOfMonth, candidates, chooseTask, chooseText, chosenNow, current, DEST_LABEL, destsFor, DUMP_MAX, finishNow, guessDest, isRewarded, MIN_MORE, MIN_START,
-  notNow, OTHER_REASON, readFor, REASONS, recordBlock, recordStart, removeDump, sendDump, setStep, startsBetween, startsOn, STEP_IDEAS, undoSend, type Current, type DumpDest,
+  addDump, blocksOfMonth, buddyOf, candidates, canSwapBuddy, chooseTask, chooseText, chosenNow, current, DEST_LABEL, destsFor, DUMP_MAX, finishNow, guessDest, isRewarded, leader, MIN_MORE, MIN_START,
+  notNow, OTHER_REASON, readFor, REASONS, recordBlock, recordStart, removeDump, sendDump, setStep, startPeriods, startsOn, STEP_IDEAS, swapBuddy, toggleBuddy, topReasons, undoSend, type Count, type Current, type DumpDest,
 } from '../destravar';
 import { addSession, clock, elapsed, finishRun, pauseRun, resumeRun, unlockId, unlockMore, unlockReached, type FocusRun } from '../foco';
 import { textoById } from '../crescer';
+import { juntoAvatar, juntoDoll, juntoPet, PETS } from '../jornada/catalog';
 import { REWARDS } from '../journey';
 import { metodoById } from '../metodos';
 import { usePageMenu } from '../PageMenu';
@@ -104,7 +105,10 @@ export function DestravarPage({ route }: ViewProps) {
       trocar: () => { if (!unlock) setOpen({ kind: 'trocar', write: false }); },
       nova: () => { if (!unlock) setOpen({ kind: 'trocar', write: true }); },
     },
-    [!unlock && c && { id: 'feito', label: 'Já terminei esta', icon: 'check', run: () => finish(c) }],
+    [
+      !unlock && c && { id: 'feito', label: 'Já terminei esta', icon: 'check', run: () => finish(c) },
+      { id: 'junto', label: data.destravar.buddy === 'off' ? 'Mostrar a companhia no cronômetro' : 'Tirar a companhia do cronômetro', icon: data.destravar.buddy === 'off' ? 'eye' : 'eyeOff', run: () => update(toggleBuddy) },
+    ],
   );
 
   if (unlock) {
@@ -313,6 +317,36 @@ function StuckSheet({ c, onClose, onStep, onStart }: { c: Current; onClose: () =
 
 // ---------- Cronômetro (o círculo do Foco) e recompensa ----------
 
+/** Fazer junto: pet, avatar ou bonequinho lendo ao lado do círculo. Tocar troca entre pet e avatar. Pausou, ele espera. */
+function useBuddy(running: boolean) {
+  const { data, update } = useStore();
+  const who = buddyOf(data);
+  const { avatar, equipped, petStyle, petNames } = data.journey;
+  const pet = who === 'pet' ? equipped.pet : null;
+  const style = pet ? petStyle[pet] : null;
+  const frames = useMemo(() => {
+    if (!who) return null;
+    if (pet) return juntoPet(pet, style);
+    return who === 'avatar' && avatar ? juntoAvatar(avatar, equipped) : juntoDoll();
+  }, [who, pet, style, avatar, equipped]);
+  if (!frames) return null;
+  const name = pet ? petNames[pet]?.trim() || PETS.find((p) => p.id === pet)?.name || 'Seu pet' : who === 'avatar' ? 'Seu personagem' : 'O bonequinho';
+  const art = (
+    <span className={`ds-buddy-art${running ? '' : ' still'}`}>
+      <img src={frames[0]} alt="" />
+      <img src={frames[1]} alt="" />
+    </span>
+  );
+  return {
+    text: running ? `${name} está fazendo junto com você.` : `${name} espera você.`,
+    view: canSwapBuddy(data) ? (
+      <button type="button" className="ds-buddy" onClick={() => update(swapBuddy)} aria-label={pet ? 'Trocar o pet pelo seu personagem' : 'Trocar o personagem pelo seu pet'}>{art}</button>
+    ) : (
+      <span className="ds-buddy">{art}</span>
+    ),
+  };
+}
+
 /** Confete uma vez só por alvo (voltar à tela não repete). */
 let cheered = '';
 
@@ -321,6 +355,7 @@ function Timer({ run, title, step, onFinish, onEarly }: { run: FocusRun; title: 
   const now = useNow(run.running);
   const target = run.unlock!.target;
   const id = unlockId(run);
+  const buddy = useBuddy(run.running);
   const began = data.destravar.starts.some((s) => s.id === id);
   const reached = unlockReached(run);
 
@@ -380,16 +415,20 @@ function Timer({ run, title, step, onFinish, onEarly }: { run: FocusRun; title: 
     <section className="ds-timer">
       <p className="ds-what">{step || title}</p>
       {step && <p className="muted small">{title}</p>}
-      <div className={`fo-ring${run.running ? '' : ' paused'}`}>
-        <svg viewBox="0 0 240 240" aria-hidden="true">
-          <circle cx="120" cy="120" r={R} className="fo-track" />
-          <circle cx="120" cy="120" r={R} className="fo-arc" strokeDasharray={C} strokeDashoffset={C * (1 - ms / target)} />
-        </svg>
-        <div className="fo-time" role="timer" aria-live="off">
-          <b className="tabular">{clock(ms)}</b>
-          <span>{run.running ? `de ${clock(target)}` : 'pausado'}</span>
+      <div className={buddy ? 'ds-pair' : undefined}>
+        <div className={`fo-ring${run.running ? '' : ' paused'}`}>
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r={R} className="fo-track" />
+            <circle cx="120" cy="120" r={R} className="fo-arc" strokeDasharray={C} strokeDashoffset={C * (1 - ms / target)} />
+          </svg>
+          <div className="fo-time" role="timer" aria-live="off">
+            <b className="tabular">{clock(ms)}</b>
+            <span>{run.running ? `de ${clock(target)}` : 'pausado'}</span>
+          </div>
         </div>
+        {buddy?.view}
       </div>
+      {buddy && <p className="muted small">{buddy.text}</p>}
       <p className="muted small">Só isso. Não precisa terminar.</p>
       <div className="fo-btns">
         <button type="button" className="btn soft" onClick={() => writeRun(run.running ? pauseRun(run, Date.now()) : resumeRun(run, Date.now()))}>{run.running ? 'Pausar' : 'Retomar'}</button>
@@ -495,38 +534,74 @@ export function DespejarPage({ route }: ViewProps) {
   );
 }
 
-// ---------- Travas (parte 1: lista simples) ----------
+// ---------- Travas: padrões do mês e a lista ----------
+
+const times = (n: number) => `${n} ${n === 1 ? 'vez' : 'vezes'}`;
+
+function Bars({ list }: { list: Count[] }) {
+  const max = Math.max(1, ...list.map((x) => x.n));
+  return (
+    <ul className="ds-bars">
+      {list.map((x) => (
+        <li key={x.label} aria-label={`${x.label}: ${times(x.n)}`}>
+          <span>{x.label}</span>
+          <i><em style={{ width: `${(x.n / max) * 100}%` }} /></i>
+          <b className="tabular">{x.n}x</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const IN_PERIOD: Record<string, string> = { Madrugada: 'De madrugada', Manhã: 'De manhã', Tarde: 'À tarde', Noite: 'À noite' };
 
 export function TravasPage({ route }: ViewProps) {
   const { data } = useStore();
   const [month, setMonth] = useState(() => monthKey(todayISO()));
   const module = useModule(route, 'travas');
   const list = blocksOfMonth(data, month);
-  const starts = startsBetween(data, `${month}-01`, `${month}-31`);
+  const reasons = topReasons(data, month);
+  const most = leader(reasons);
+  const periods = startPeriods(data, month);
+  const starts = periods.reduce((n, p) => n + p.n, 0);
+  const best = leader(periods);
+  const total = `${starts} ${starts === 1 ? 'começo' : 'começos'}`;
   return (
     <>
       <PageHeader title="Travas" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth }} />} />
-      <section className="card">
+      {list.length > 0 && (
+        <section className="card ds-pattern">
+          <h2>O que mais travou</h2>
+          <p className="muted small">{most ? `${most.label}, ${times(most.n)}` : `Empate entre ${reasons.filter((r) => r.n === reasons[0].n).length} motivos`}</p>
+          <Bars list={reasons.slice(0, 5)} />
+        </section>
+      )}
+      {starts > 0 && (
+        <section className="card ds-pattern">
+          <h2>Quando você mais começa</h2>
+          <p className="muted small">{best ? `${IN_PERIOD[best.label]}, ${best.n} de ${total}` : `${total}, bem divididos`}</p>
+          <Bars list={periods} />
+        </section>
+      )}
+      <section className="card ds-pattern">
         {list.length === 0 ? (
           <Empty>Nada marcado neste mês. Quando algo travar, "Não agora" pergunta o motivo e ele aparece aqui, só para você se entender.</Empty>
         ) : (
-          <ul className="list">
-            {list.map((b) => (
-              <li key={b.id} className="row">
-                <span className="row-body">
-                  <span className="row-title">{b.reason}</span>
-                  <span className="row-meta">{[b.label, relativeDay(b.date).toLowerCase()].filter(Boolean).join(' · ')}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <h2>Dia a dia</h2>
+            <ul className="list">
+              {list.map((b) => (
+                <li key={b.id} className="row">
+                  <span className="row-body">
+                    <span className="row-title">{b.reason}</span>
+                    <span className="row-meta">{[b.label, relativeDay(b.date).toLowerCase()].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
-      {starts > 0 && (
-        <section className="card ds-month">
-          <b>{starts} {starts === 1 ? 'começo' : 'começos'}</b> {month === monthKey(todayISO()) ? 'este mês' : 'neste mês'}
-        </section>
-      )}
       {module}
     </>
   );

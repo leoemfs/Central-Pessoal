@@ -1217,6 +1217,8 @@ export interface Destravar {
   blocks: { id: string; date: string; at: string; reason: string; label: string; taskId: string | null }[];
   /** Tarefas em "Não agora": descansam só no dia `day`. */
   later: { day: string; ids: string[] };
+  /** Fazer junto: 'auto' (pet, ou o avatar se não há pet), 'avatar' ou 'off' (cronômetro sozinho). */
+  buddy: 'auto' | 'avatar' | 'off';
 }
 
 // ---------- Pessoas (N17) ----------
