@@ -19908,6 +19908,7 @@ button.dz-q {
 .cr-load-bar span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 .cr-load-bar span:first-child { opacity: .5; }
 .cr-load-bar.over span:first-child { background: var(--red); opacity: 1; }
+.btn.cr-now { margin-top: 12px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
 /* N18: Destravar (uma coisa por vez, cronômetro de 2 minutos, recompensa e despejo). */
 .ds-lead { margin: 4px 2px 0; }
 .ds-sub { margin: 0 0 12px; }
@@ -19938,6 +19939,7 @@ button.dz-q {
 .ds-other { margin-top: 12px; }
 .ds-tip { margin-top: 16px; }
 .ds-tip p { margin: 6px 0 12px; }
+.ds-read { margin-top: 6px; white-space: normal; }
 .ds-later { margin-top: 10px; }
 .ds-dump { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .ds-dump li + li { border-top: 1px solid var(--border); }

@@ -19,8 +19,8 @@ export interface Metodo {
   erro: string;
   /** Peças prontas do "Virar desafio": id no banco de desafios e se vem marcada. */
   pecas: { desafio: string; marcada: boolean }[];
-  /** Ferramenta do app que já ajuda a aplicar. */
-  atalho?: { label: string; to: string };
+  /** Ferramentas do app que já ajudam a aplicar. */
+  atalhos?: { label: string; to: string }[];
 }
 
 export const GRUPOS: { id: GrupoId; label: string }[] = [
@@ -76,7 +76,7 @@ export const METODOS: Metodo[] = [
       { desafio: 'desafio-atomico-vista', marcada: true },
       { desafio: 'desafio-atomico-largar', marcada: false },
     ],
-    atalho: { label: 'Abrir os Hábitos', to: 'nucleo' },
+    atalhos: [{ label: 'Abrir os Hábitos', to: 'nucleo' }],
   },
   {
     id: 'modo-caverna',
@@ -125,7 +125,7 @@ export const METODOS: Metodo[] = [
       { desafio: 'desafio-pomodoro-lugar', marcada: true },
       { desafio: 'desafio-amanha', marcada: false },
     ],
-    atalho: { label: 'Abrir o Foco de Estudos', to: 'estudos/foco' },
+    atalhos: [{ label: 'Abrir o Foco de Estudos', to: 'estudos/foco' }],
   },
   {
     id: 'estoicismo',
@@ -173,7 +173,10 @@ export const METODOS: Metodo[] = [
       { desafio: 'desafio-gtd-passo', marcada: true },
       { desafio: 'desafio-gtd-dois', marcada: false },
     ],
-    atalho: { label: 'Abrir as Tarefas', to: 'tarefas' },
+    atalhos: [
+      { label: 'Abrir as Tarefas', to: 'tarefas' },
+      { label: 'Despejar a cabeça', to: 'despejar' },
+    ],
   },
 ];
 

@@ -29,6 +29,18 @@ export const REASONS: { id: string; tip: string; hint: string; button: string; m
 /** Sugestão para um motivo escrito pela pessoa. */
 export const OTHER_REASON = { tip: 'Quer deixar o passo menor?', hint: 'Bem pequeno, de 2 minutos.', button: 'Quebrar em passo menor', move: 'passo' as UnlockMove };
 
+/** Ligação com o Crescer: o que travou → uma leitura de 1 minuto (`leituras/<texto>` ou `metodos/<método>`). */
+const READS: Record<string, string> = {
+  'Cansaço': 'leituras/cuidado-descanso',
+  'Não sei por onde começar': 'leituras/foco-comecar-pequeno',
+  'Grande demais': 'metodos/kaizen',
+  'Chato': 'metodos/pomodoro',
+  'Ansiedade': 'leituras/mente-hora-de-se-preocupar',
+  'Distração': 'leituras/foco-celular-longe',
+};
+/** Endereço da leitura; motivo escrito pela pessoa cai em "Por que a gente adia". */
+export const readFor = (reason: string): string => READS[reason] ?? 'leituras/mente-por-que-adia';
+
 export const defaultDestravar = (): Destravar => ({ now: null, dump: [], starts: [], blocks: [], later: { day: '', ids: [] } });
 
 type Rec = Record<string, unknown>;
@@ -108,9 +120,9 @@ export function chooseTask(d: AppData, taskId: string, keepId: string, at: strin
   return patch(keepText(d, keepId, at), { now: { taskId, text: '', step: '' } });
 }
 
-export function chooseText(d: AppData, text: string, keepId: string, at: string): AppData {
+export function chooseText(d: AppData, text: string, keepId: string, at: string, step = ''): AppData {
   const t = text.trim();
-  return t ? patch(keepText(d, keepId, at), { now: { taskId: null, text: t, step: '' } }) : d;
+  return t ? patch(keepText(d, keepId, at), { now: { taskId: null, text: t, step: step.trim() } }) : d;
 }
 
 /** Guarda o menor passo (na tarefa da Agenda ou no texto de agora) e deixa a coisa escolhida. */

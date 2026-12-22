@@ -34,7 +34,7 @@ export const DESTRAVAR_STEPS: GuideStep[] = [
     icon: 'lock',
     title: 'O que me travou?',
     text: [
-      '**Não agora** (ou parar antes dos 2 minutos) pergunta, sem cobrança, o que travou, e sugere um jeito de tentar. A tarefa descansa e volta amanhã.',
+      '**Não agora** (ou parar antes dos 2 minutos) pergunta, sem cobrança, o que travou, e sugere um jeito de tentar. A tarefa descansa e volta amanhã. Se quiser, **Ler 1 min** abre um texto do Crescer sobre aquilo.',
       'O que você marcar fica em **Travas**, mês a mês. No Início, dá para pôr o widget **Agora só isso** (⋮ › Personalizar cartões › Adicionar widget).',
     ],
     to: 'Ver as Travas',

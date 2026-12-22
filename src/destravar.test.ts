@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { textoById } from './crescer.ts';
 import { normalize } from './data.ts';
 import {
-  addDump, blocksOfMonth, candidates, chooseTask, chooseText, chosenNow, current, destsFor, finishNow, guessDest, isRewarded, notNow, recordBlock, recordStart, rewardedStarts, sendDump, setStep, startsOn, undoSend,
+  addDump, blocksOfMonth, candidates, chooseTask, chooseText, chosenNow, current, destsFor, finishNow, guessDest, isRewarded, notNow, readFor, REASONS, recordBlock, recordStart, rewardedStarts, sendDump, setStep, startsOn, undoSend,
 } from './destravar.ts';
 import { defaultFocusPrefs, elapsed, finishRun, parseRun, startUnlock, unlockId, unlockMore, unlockReached, unlockTick } from './foco.ts';
 import { baseStats } from './journey.ts';
+import { metodoById } from './metodos.ts';
+import { moduleOf } from './setup.ts';
 import { mergeData, trackChanges } from './sync.ts';
 import type { AppData } from './types.ts';
 
@@ -134,4 +137,19 @@ test('travas do mês e junção entre aparelhos', () => {
   const a = trackChanges(d, addDump(d, 'No celular', 'c', at('10:00')), at('10:00'));
   const b = trackChanges(d, addDump(d, 'No computador', 'p', at('10:01')), at('10:01'));
   assert.deepEqual(mergeData(a, b).destravar.dump.map((x) => x.id).sort(), ['c', 'p']);
+});
+
+test('ligação com o Crescer: Fazer agora leva título e frase; toda trava tem uma leitura que existe', () => {
+  const t = textoById('foco-comecar-pequeno')!;
+  const d = chooseText(chooseText(base(), 'Antiga', 'k0', at('09:00')), t.titulo, 'k1', at('09:01'), t.hoje);
+  assert.deepEqual(d.destravar.now, { taskId: null, text: t.titulo, step: t.hoje });
+  assert.deepEqual(d.destravar.dump.map((x) => x.text), ['Antiga']);
+  const reads = [...REASONS.map((r) => r.id), 'outro'].map(readFor);
+  assert.equal(new Set(reads).size, 7);
+  for (const to of reads) {
+    const [where, id] = to.split('/');
+    assert.ok(where === 'metodos' ? metodoById(id) : textoById(id), to);
+    assert.equal(moduleOf(to), 'crescer');
+  }
+  assert.ok(metodoById('gtd')!.atalhos!.some((a) => moduleOf(a.to) === 'destravar'));
 });

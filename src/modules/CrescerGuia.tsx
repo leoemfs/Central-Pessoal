@@ -17,6 +17,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     text: [
       '**Salvar** guarda o texto para achar rápido depois. No fim da leitura, **Marcar como lido** ajuda a saber o que falta.',
       'Com a **Jornada** ligada, ler o texto do dia dá **+1 de Sabedoria**, uma vez por dia.',
+      'Em **Para fazer hoje**, **Fazer agora** leva a ideia para o **Destravar**, pronta para começar em 2 minutos.',
       'Tocou sem querer? Toque de novo e desfaz.',
     ],
   },

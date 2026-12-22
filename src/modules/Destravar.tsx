@@ -3,10 +3,12 @@ import type { ViewProps } from '../App';
 import { SwipeOut } from '../Cards';
 import {
   addDump, blocksOfMonth, candidates, chooseTask, chooseText, chosenNow, current, DEST_LABEL, destsFor, DUMP_MAX, finishNow, guessDest, isRewarded, MIN_MORE, MIN_START,
-  notNow, OTHER_REASON, REASONS, recordBlock, recordStart, removeDump, sendDump, setStep, startsBetween, startsOn, STEP_IDEAS, undoSend, type Current, type DumpDest,
+  notNow, OTHER_REASON, readFor, REASONS, recordBlock, recordStart, removeDump, sendDump, setStep, startsBetween, startsOn, STEP_IDEAS, undoSend, type Current, type DumpDest,
 } from '../destravar';
 import { addSession, clock, elapsed, finishRun, pauseRun, resumeRun, unlockId, unlockMore, unlockReached, type FocusRun } from '../foco';
+import { textoById } from '../crescer';
 import { REWARDS } from '../journey';
+import { metodoById } from '../metodos';
 import { usePageMenu } from '../PageMenu';
 import { go, navigate, useSubAction } from '../router';
 import { isHidden } from '../setup';
@@ -245,6 +247,12 @@ function PickSheet({ write, onClose, onPicked }: { write: boolean; onClose: () =
   );
 }
 
+/** Nome do texto ou do método do Crescer que o endereço abre. */
+const readTitle = (to: string) => {
+  const [where, id] = to.split('/');
+  return where === 'metodos' ? metodoById(id)?.nome : textoById(id)?.titulo;
+};
+
 /** "Tudo bem. O que travou?" Fechar sem marcar não anota nada. */
 function StuckSheet({ c, onClose, onStep, onStart }: { c: Current; onClose: () => void; onStep: () => void; onStart: () => void }) {
   const { data, update } = useStore();
@@ -264,6 +272,11 @@ function StuckSheet({ c, onClose, onStep, onStart }: { c: Current; onClose: () =
     if (tip.move === 'comecar') return onStart();
     onClose();
     go('nucleo/mente');
+  };
+  const read = (to: string) => {
+    note();
+    onClose();
+    go(to);
   };
   const later = () => {
     note();
@@ -286,6 +299,11 @@ function StuckSheet({ c, onClose, onStep, onStart }: { c: Current; onClose: () =
           <strong>{tip.tip}</strong>
           <p className="muted small">{tip.hint}</p>
           <button type="button" className="btn primary block" onClick={act}>{tip.button}</button>
+          {pick && !isHidden(data, 'crescer') && (
+            <button type="button" className="btn ghost block ds-read" onClick={() => read(readFor(pick))}>
+              Ler 1 min: {readTitle(readFor(pick))}
+            </button>
+          )}
         </div>
       )}
       <button type="button" className="btn soft block ds-later" onClick={later}>Deixar para depois</button>
