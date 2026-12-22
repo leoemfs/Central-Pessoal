@@ -20003,3 +20003,172 @@ button.row-link {
   text-align: left;
   cursor: pointer;
 }
+
+/* ---------- M47: segurar o + e falar ---------- */
+.tb-plus,
+.fab {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.voz {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgb(0 0 0 / 0.6);
+  touch-action: none;
+  user-select: none;
+}
+.voz-talk {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(150px + env(safe-area-inset-bottom));
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+.voz-talk p {
+  margin: 0;
+}
+.voz-said {
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.voz.out .voz-said {
+  opacity: 0.45;
+}
+.voz-cancel,
+.voz-mic {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.voz-cancel {
+  left: max(24px, calc(50% - 206px));
+  width: 52px;
+  height: 52px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.voz.out .voz-cancel {
+  transform: scale(1.2);
+  background: var(--red, #ef4444);
+  color: #fff;
+}
+.voz-mic {
+  width: 72px;
+  height: 72px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.voz-mic::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: voz-pulse 1.5s ease-out infinite;
+}
+.voz.out .voz-mic {
+  opacity: 0.4;
+}
+@keyframes voz-pulse {
+  from { transform: scale(0.9); opacity: 0.7; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voz-mic::before { animation: none; opacity: 0.4; }
+}
+.voz-tip {
+  position: fixed;
+  right: 18px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 59;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
+  animation: page-menu-in 0.2s ease-out;
+}
+.voz-tip::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.voz-got {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.voz-got strong {
+  flex: 1;
+}
+.voz-heard {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.voz-rows {
+  margin: 0;
+  display: grid;
+}
+.voz-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--border);
+}
+.voz-rows > div:first-child {
+  border-top: 0;
+}
+.voz-rows dt {
+  flex: none;
+  color: var(--muted);
+}
+.voz-rows dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.voz-rows dd.miss {
+  color: var(--orange, #f97316);
+}
+/* M27: o que o app entendeu da frase, embaixo do campo. */
+.er-read {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.er-read mark {
+  border-radius: 5px;
+  padding: 1px 4px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}

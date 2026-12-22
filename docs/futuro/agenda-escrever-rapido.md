@@ -1,6 +1,6 @@
 # M27 · Agenda: escrever do seu jeito
 
-> Situação: **ideia** (13/11). Escolhida pelo Leonardo entre as "sugestões inteligentes".
+> Situação: **parte 1 pronta (v0.290.0, 22/12)**, em `src/textoLivre.ts` e `src/EscrevaRapido.tsx`; as mesmas regras servem para a voz no + (M47). O trecho entendido aparece destacado embaixo do campo. Escolhida pelo Leonardo entre as "sugestões inteligentes".
 > Tamanho: **M**. Afeta: Agenda (compromissos e tarefas), Google Agenda e Google Tarefas (N9.5 e N9.6, que já recebem o que for criado), Busca.
 
 ## A ideia

@@ -13,6 +13,7 @@ import { ScopeSheet } from './ScopeSheet';
 import { AccountPicker, useBalanceHint, useCategoryOf } from './shared';
 import { voucherBalance } from '../../vouchers';
 import { ACCOUNT_METHODS, defaultAccount } from '../../accounts';
+import type { Entendido } from '../../falar';
 
 const KINDS: { value: ExpenseKind; icon: IconName; hint: string }[] = [
   { value: 'avulsa', icon: 'receipt', hint: 'Uma vez só' },
@@ -24,26 +25,27 @@ const METHODS: PaymentMethod[] = ['pix', 'debito', 'dinheiro', 'boleto', 'cartao
 /** Formas de pagamento em que normalmente a despesa já nasce paga. */
 const PAID_ON_THE_SPOT: PaymentMethod[] = ['pix', 'debito', 'dinheiro'];
 
-export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expense; initialDate?: string; onClose: () => void }) {
+/** `preset` (M47): o que a voz entendeu, já preenchido para conferir. */
+export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing?: Expense; initialDate?: string; preset?: Extract<Entendido, { tipo: 'despesa' }>; onClose: () => void }) {
   const { data, update } = useStore();
   const categoryOf = useCategoryOf();
   const inSeries = Boolean(editing?.seriesId);
 
-  const [cents, setCents] = useState(editing ? Math.round(editing.amount * 100) : 0);
-  const [kind, setKind] = useState<ExpenseKind>(editing?.kind ?? 'avulsa');
-  const [count, setCount] = useState(editing?.installments ?? 2);
-  const [amountMode, setAmountMode] = useState<'parcela' | 'total'>('parcela');
-  const [method, setMethod] = useState<PaymentMethod>(editing?.method ?? 'pix');
-  const [cardId, setCardId] = useState<string | null>(editing?.cardId ?? data.cards[0]?.id ?? null);
-  const [voucherId, setVoucherId] = useState<string | null>(editing?.voucherId ?? data.vouchers[0]?.id ?? null);
+  const [cents, setCents] = useState(editing ? Math.round(editing.amount * 100) : (preset?.cents ?? 0));
+  const [kind, setKind] = useState<ExpenseKind>(editing?.kind ?? (preset?.parcelas ? 'parcelada' : 'avulsa'));
+  const [count, setCount] = useState(editing?.installments ?? preset?.parcelas?.count ?? 2);
+  const [amountMode, setAmountMode] = useState<'parcela' | 'total'>(preset?.parcelas?.mode ?? 'parcela');
+  const [method, setMethod] = useState<PaymentMethod>(editing?.method ?? preset?.method ?? 'pix');
+  const [cardId, setCardId] = useState<string | null>(editing?.cardId ?? preset?.cardId ?? data.cards[0]?.id ?? null);
+  const [voucherId, setVoucherId] = useState<string | null>(editing?.voucherId ?? preset?.voucherId ?? data.vouchers[0]?.id ?? null);
   const [voucherSheet, setVoucherSheet] = useState(false);
   // M59: conta de onde o dinheiro sai (débito, Pix, boleto, dinheiro).
-  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : defaultAccount(data.accounts, 'pix'));
+  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : preset ? preset.accountId : defaultAccount(data.accounts, 'pix'));
   const balanceHint = useBalanceHint();
-  const [date, setDate] = useState(editing ? (editing.purchaseDate ?? editing.dueDate) : (initialDate ?? todayISO()));
-  const [description, setDescription] = useState(editing?.description ?? '');
-  const [categoryId, setCategoryId] = useState<string | null>(editing?.categoryId ?? null);
-  const [paidNow, setPaidNow] = useState(true);
+  const [date, setDate] = useState(editing ? (editing.purchaseDate ?? editing.dueDate) : (preset?.date ?? initialDate ?? todayISO()));
+  const [description, setDescription] = useState(editing?.description ?? preset?.description ?? '');
+  const [categoryId, setCategoryId] = useState<string | null>(editing?.categoryId ?? preset?.categoryId ?? null);
+  const [paidNow, setPaidNow] = useState(!preset || PAID_ON_THE_SPOT.includes(preset.method));
   const [catListOpen, setCatListOpen] = useState(false);
   const [catSheet, setCatSheet] = useState(false);
   const [cardSheet, setCardSheet] = useState(false);
@@ -196,7 +198,7 @@ export function ExpenseForm({ editing, initialDate, onClose }: { editing?: Expen
         )}
 
         <Field label={amountLabel}>
-          <MoneyInput cents={cents} onChange={setCents} label={amountLabel} large autoFocus={!editing} />
+          <MoneyInput cents={cents} onChange={setCents} label={amountLabel} large autoFocus={!editing && !preset?.cents} />
         </Field>
 
         {kind === 'parcelada' && !editing && (

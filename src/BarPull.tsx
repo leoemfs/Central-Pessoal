@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { holdDrag } from './holdDrag';
+import { vozHold } from './vozHold';
 import { createPortal } from 'react-dom';
 import { MaisPanel } from './modules/Mais';
 import { Janelas } from './Janelas';
@@ -198,7 +199,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
       g = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, drag: false, target, touch: e.pointerType !== 'mouse' };
     };
     const move = (e: PointerEvent) => {
-      if (!g) return;
+      if (!g || vozHold.active) return; // M47: segurando o + para falar, a barra não sobe
       const dy = g.y - e.clientY;
       if (!g.drag && dy > DRAG_START) {
         g.drag = true;
@@ -221,6 +222,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
       const was = g;
       g = null;
       barDrag.active = false;
+      if (performance.now() < vozHold.until) return; // M47: soltou depois de falar: não é toque no +
       if (!was.drag) {
         // C14: depois de um gesto (abrir/fechar o Mais), o celular às vezes não gera o clique do toque seguinte
         // na barra. Toque curto, sem arrastar, no mesmo ícone: a barra mesma faz o clique.
