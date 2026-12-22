@@ -81,7 +81,7 @@ export function MetaSelfScreen({ ed, onClose }: { ed: Metamorfose; onClose: () =
             </label>
             <label className="field">
               <span className="field-label">Carta para a nova versão (opcional)</span>
-              <textarea className="input" rows={6} value={letter} maxLength={2000} placeholder="O que você quer lembrar no fim do ano?" onChange={(e) => setLetter(e.target.value)} onBlur={keepLetter} />
+              <textarea className="input" rows={6} value={letter} maxLength={2000} placeholder="O que você quer lembrar no fim do ano? Você lê de novo no encerramento." onChange={(e) => setLetter(e.target.value)} onBlur={keepLetter} />
             </label>
           </>
         ) : (
@@ -171,8 +171,8 @@ export function MetaFirstStepScreen({ ed: opened, onClose }: { ed: Metamorfose; 
   );
 }
 
-/** Resumo na casa do evento. */
-export function SelfSummary({ ed }: { ed: Metamorfose }) {
+/** Resumo na casa do evento. `votes`: as frases já aparecem no cartão dos votos. */
+export function SelfSummary({ ed, votes }: { ed: Metamorfose; votes?: boolean }) {
   const s = ed.self;
   if (!s) return null;
   const back = s.lost.filter((l) => l.choice === 'retomar');
@@ -180,7 +180,7 @@ export function SelfSummary({ ed }: { ed: Metamorfose }) {
   return (
     <>
       <h2>Nova versão de mim</h2>
-      {s.phrases.length > 0 && (
+      {!votes && s.phrases.length > 0 && (
         <>
           <p className="muted small">Eu sou alguém que…</p>
           <ul className="meta-facts">{s.phrases.map((p) => <li key={p}><b>…{p}</b></li>)}</ul>
@@ -188,7 +188,7 @@ export function SelfSummary({ ed }: { ed: Metamorfose }) {
       )}
       {back.length > 0 && <p className="muted small">Voltou menor: {back.map((l) => l.name).join(', ')}</p>}
       {gone > 0 && <p className="muted small">{gone === 1 ? '1 coisa deixada ir' : `${gone} coisas deixadas ir`}</p>}
-      {s.letter && <p className="muted small">A sua carta está guardada.</p>}
+      {s.letter && <p className="muted small">A sua carta está guardada: você lê no encerramento.</p>}
     </>
   );
 }

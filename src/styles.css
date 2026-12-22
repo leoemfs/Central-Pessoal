@@ -17857,6 +17857,18 @@ body:not(.no-glass) .mj-wins {
 .meta-first.on .meta-first-check { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 @media (prefers-reduced-motion: reduce) { .meta-egg.born img { animation: none; } }
 
+/* N13.2 B: Recomeçar menor, retomadas, votos e carta */
+.meta-back { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.meta-back-n { font-size: 44px; line-height: 1.1; font-weight: 800; color: var(--accent-text); }
+.meta-votes { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.meta-vote { width: 100%; min-height: 48px; padding: 6px 0; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.meta-vote:disabled { cursor: default; opacity: 1; }
+.meta-vote .row-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.meta-vote .meta-first-check { width: 30px; height: 30px; }
+.meta-vote.on .meta-first-check { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.meta-vote-n { flex: none; font-weight: 700; color: var(--accent-text); }
+.meta-letter { white-space: pre-line; overflow-wrap: anywhere; }
+
 /* N13 Metamorfose, pacote 4: pet borboleta na Jornada */
 .jn-campcard.meta-pet {
   border-color: rgb(140 79 235 / 0.4);

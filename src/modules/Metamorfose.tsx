@@ -24,6 +24,8 @@ import { MetaProposalScreen, ProposalSummary } from './MetaProposta';
 import { MetaCommitmentScreen, MetaHistoryList } from './MetaCompromisso';
 import { MetaClosingCard, MetaClosingScreen } from './MetaEncerramento';
 import { MetaFirstStepScreen, MetaSelfScreen, SelfSummary } from './MetaVersao';
+import { MetaYear } from './MetaAno';
+import { yearOn } from '../metaAno';
 import { MetaMonthlyCard } from './MetaDesafios';
 import { EventoSheet, EventosProprios, MetaPauseRow } from './EventosProprios';
 import type { Metamorfose } from '../types';
@@ -222,10 +224,11 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
           <button type="button" className="btn small" onClick={() => setSelf(true)}>Começar</button>
         </section>
       )}
+      {cur && yearOn(cur) && <MetaYear ed={cur} />}
       {cur && !cur.pause && <MetaMonthlyCard ed={cur} />}
       {cur && selfDone(cur) && (
         <section className="card meta-diag">
-          <SelfSummary ed={cur} />
+          <SelfSummary ed={cur} votes={yearOn(cur)} />
           <button type="button" className="btn small" onClick={() => setSelf(true)}>Rever</button>
         </section>
       )}

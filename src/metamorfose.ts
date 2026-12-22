@@ -6,6 +6,7 @@ import type { AppData, EventPause, Metamorfose, MetaBossFight, MetaChoice, MetaC
 import { addDays, fromISO, uid } from './utils.ts';
 import { normalizeMonthly } from './metaDesafios.ts';
 import { normalizeFirstSteps, normalizeSelf } from './metaVersao.ts';
+import { normalizeRestarts, normalizeVotes } from './metaAno.ts';
 
 /** N21A: pausa guardada de um evento (backup e dados antigos; vale também para os eventos próprios). */
 export function normalizePause(raw: unknown): EventPause | null {
@@ -72,7 +73,7 @@ function setEdition(d: AppData, year: number, today: string, patch: Partial<Meta
   if (ed) return { ...d, metamorfoses: d.metamorfoses.map((m) => (m.id === ed.id ? { ...m, ...patch, updatedAt: stamp } : m)) };
   const novo: Metamorfose = {
     id: uid(), type: 'anual', year, status: 'adiado', createdAt: today, startedAt: null, snoozedUntil: null,
-    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, monthly: [], self: null, firstSteps: null, updatedAt: stamp, ...patch,
+    intensity: 'leve', answers: {}, proposal: null, commitment: null, bossFights: [], closing: null, monthly: [], self: null, firstSteps: null, restarts: [], votes: {}, updatedAt: stamp, ...patch,
   };
   return { ...d, metamorfoses: [...d.metamorfoses, novo] };
 }
@@ -158,6 +159,8 @@ export function normalizeMetamorfoses(raw: unknown): Metamorfose[] {
       pause: normalizePause(x.pause),
       self: normalizeSelf(x.self),
       firstSteps: normalizeFirstSteps(x.firstSteps),
+      restarts: normalizeRestarts(x.restarts),
+      votes: normalizeVotes(x.votes),
       updatedAt: str(x.updatedAt) ?? '',
     }));
 }

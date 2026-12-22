@@ -1298,7 +1298,21 @@ export interface Metamorfose {
   self?: MetaSelf | null;
   /** N13.2: Primeiro passo hoje. Criado ao assinar; ausente = edição assinada antes, com o pet já nascido. */
   firstSteps?: MetaFirstSteps | null;
+  /** N13.2 B: hábitos que pararam e recomeçaram menores durante o ano. */
+  restarts?: MetaRestart[];
+  /** N13.2 B: votos marcados à mão (frase → dias AAAA-MM-DD). Os automáticos são calculados. */
+  votes?: Record<string, string[]>;
   updatedAt: string;
+}
+
+export interface MetaRestart {
+  habitId: string;
+  /** Nome antes de encolher. */
+  name: string;
+  /** Como voltou menor. */
+  text: string;
+  /** AAAA-MM-DD */
+  at: string;
 }
 
 /** N13.2: de onde veio o que se perdeu no tempo. */

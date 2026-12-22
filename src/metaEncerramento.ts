@@ -12,6 +12,7 @@ import { FIGHTS, metaBossGoals, wingName } from './metaChefe.ts';
 import { metaMissionsOf, metaMonths } from './metaMissoes.ts';
 import { PHASE_LABEL, phaseOn } from './metaPet.ts';
 import { hatched } from './metaVersao.ts';
+import { comebackList, comebacks, phraseVotes } from './metaAno.ts';
 import { INTENSITIES } from './metamorfose.ts';
 import { fmtDuration, sleepMinutes, waterMet } from './saude.ts';
 import { addDays, formatDMY } from './utils.ts';
@@ -112,6 +113,10 @@ export function retrospective(d: AppData, ed: Metamorfose, today: string): MetaR
 
   // Evolução registrada
   const evolution: MetaRetroLine[] = [];
+  // N13.2 B: as retomadas valem mais que as sequências; frase sem nenhum dia não aparece (não é cobrança).
+  const back = comebacks(d, ed, today);
+  if (back.total) evolution.push({ title: 'Retomadas', text: `você voltou a tentar ${plural(back.total, 'vez', 'vezes')}: ${comebackList(back)}`, ok: true });
+  for (const v of phraseVotes(d, ed, today)) if (v.days) evolution.push({ title: `Eu sou alguém que ${v.phrase}:`, text: plural(v.days, 'dia', 'dias'), ok: true });
   const phase = phaseOn(marks(ed).map((m) => m.date), to);
   if (hatched(ed)) evolution.push({ title: 'Borboleta', text: `chegou à fase ${PHASE_LABEL[phase]}`, ok: phase === 'borboleta' });
   const missions = metaMonths(ed, to).reduce((s, m) => s + metaMissionsOf(d, ed, m, to).filter((x) => x.done >= x.goal).length, 0);
