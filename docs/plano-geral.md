@@ -17,7 +17,7 @@
 | ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
 | **1B Agenda em dia** | **I1** entrega marcada em Tarefas continua na Agenda até reabrir o app · **I4** Revisão com Saúde e Carreira | P | 👀 |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
-| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal | P/M | 💡 |
+| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal · widget **Para hoje** (Crescer) vira **Leitura do dia** (P, ✅ aprovado em 22/12) | P/M | 💡 |
 | **1E App leve** | **C7** gravar só o que mudou (= I2) · **C6** sequência de hábitos lenta · **C8** faturas numa passada só · **M18** Início mais leve · **M19** carregar módulos só ao abrir · resto do **M20** (limpeza) | G, em 3 | 💡 |
 | **1F Segurança** | **C9** política de conteúdo, conferir links, bloqueio por PIN, backup com senha | M | 💡 |
 
