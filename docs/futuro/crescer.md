@@ -1,6 +1,6 @@
-# N20 Crescer + N21 Eventos modulares (ideia, 21/12)
+# N20 Crescer + N21 Eventos modulares
 
-> Só anotado. Especificar quando for a vez (itens G: sessão nova para cada um, com prévia).
+> **N21 feito** (v0.276.0 a v0.279.0). **N20 especificado em 22/12**, com prévia; só construir depois de aprovado.
 
 ## O que o Leonardo pediu
 - Métodos de melhoria e alta performance: **Kaizen**, **Modo Caverna**, **Estoicismo** e outros; psicologia útil.
@@ -11,12 +11,57 @@
 - **Eventos modulares**: ligar e desligar eventos; desafios como peças dentro deles.
 - **Trava de sobrecarga**: o app percebe hábitos e eventos demais e não deixa aceitar desafios que não dá para cumprir.
 
-## N20 Crescer (área de desenvolvimento pessoal)
-- **Feed diário:** 1 cartão por dia (dica, reflexão ou mini-lição), rodando entre os temas; dá para salvar.
-- **Biblioteca:** textos curtos por tema. Conferir antes se cabe na Biblioteca de conteúdos (M71), para não ter duas.
-- **Métodos:** cada método com resumo, "como aplicar" em passos e **Virar desafio**.
-- **Desafios:** catálogo; aceitar envia para Eventos (N21). Conferir junto com o banco de desafios da Metamorfose (N13.1), para ser um banco só.
-- Conteúdo escrito e guardado no app (sem IA).
+## N20 Crescer: especificação (22/12, aguardando aprovação da prévia)
+Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
+
+### Decidido pelo Leonardo (22/12)
+- **Módulo próprio**, com a barra **Métodos · Crescer · Biblioteca**.
+- **6 métodos na primeira leva:** Kaizen, Hábitos atômicos, Modo Caverna, Pomodoro, Estoicismo e GTD.
+- Já valia: conteúdo escrito no app, sem IA; 1 cartão por dia, dá para salvar; Virar desafio leva a Eventos, com a trava de carga 10.
+
+### Proposto (vale se a prévia for aprovada)
+- **Textos separados da Biblioteca de Estudos (M71).** Lá ficam os cursos, livros e materiais que a pessoa traz; aqui, textos prontos do app, só de leitura.
+- **Uma base só de textos:** o cartão do dia é a abertura de um texto da Biblioteca ("Ler tudo" abre o texto). Nada é escrito duas vezes.
+- **5 temas, 6 textos cada (30):** Foco, Rotina, Mente (inclui psicologia útil), Autocuidado, Dinheiro. Texto de 1 a 2 minutos. Dá um mês sem repetir; outros temas e métodos entram em lotes depois.
+- **Banco único de desafios:** `metaChallenges` (N13.1). O método aponta para desafios do banco; os que faltarem entram como sugestões novas em `DEFAULT_CHALLENGES`.
+- **Desafios não ganham aba no Crescer:** o catálogo continua em Eventos › Desafios. Aqui, desafio só nasce de um método.
+
+### Telas
+1. **Crescer (casa):** cartão de hoje (tema, título, abertura, **Ler tudo**, **Salvar**), **Aplicando agora** (métodos com evento ativo, "Dia 8 de 21") e **Para conhecer** (um método ligado ao cartão do dia).
+2. **Métodos:** lista com fichas Todos · Foco · Hábitos · Mente, com contagem, e o selo **Aplicando**.
+3. **Método:** resumo, **Como aplicar** (passos), **Erro comum** e **Virar desafio** (com evento ativo: **Ver evento**). Ligações com o que já existe: Pomodoro abre o Foco de Estudos; Hábitos atômicos, os Hábitos; GTD, as Tarefas.
+4. **Virar desafio (janela de baixo):** peças prontas para marcar, duração (7, 21, 30 dias, sem fim), carga antes e depois, **Aceitar desafio**.
+5. **Biblioteca:** textos por tema, fichas com contagem, **Salvos** como botão fixo ao lado; "Lido" na linha.
+6. **⋮:** Como usar Crescer e a busca por último. **+:** a casa não cria nada, então usa o + do Início.
+
+### Regras
+- **Cartão do dia:** calculado pela data, sem sorteio (igual em todos os aparelhos), alternando os temas; só repete depois de passar por todos.
+- **Dados novos (`crescer`):** só ids e datas: `saved` (salvos) e `read` (lidos). Os textos ficam no código (`src/crescerTextos.ts`, `src/metodos.ts`), fora do backup. Padrão vazio no `normalize()`; id desconhecido é ignorado.
+- **Virar desafio:** cria um evento próprio com o nome do método e as peças marcadas (`createEvento` + `addPiece`), numa mudança só, conferida pelo `useCargaGuard` antes de salvar. O evento guarda de qual método veio (`Evento.metodo`, opcional).
+- **Carga:** evento vale 1 e cada peça vale 1. Kaizen com 2 peças = 3 pontos.
+- **Hábito repetido:** hoje `addPiece` sempre cria um hábito novo. Se já existe um ativo com o mesmo nome, a peça vem desmarcada com "você já tem este hábito".
+- **Banco de quem já usa o app:** `normalizeChallenges` só preenche quando a lista não existe. Desafio novo não aparece sozinho; entra pelo "trazer de volta" do banco ou ao aceitar o método.
+- **Pomodoro e Modo Caverna:** o desafio que já existe no banco ("Entre no modo caverna") fica como está; o método traz peças próprias.
+- **Cuidado no texto:** dinheiro é educação geral, sem indicar investimento; mente e autocuidado não fazem diagnóstico e lembram de procurar um profissional quando pesar. Métodos com autor são explicados com palavras próprias, sem copiar livro.
+
+### Ligações
+1. **Jornada:** ler o cartão do dia dá um pouco de SAB, uma vez por dia; os desafios já contam pelos hábitos e tarefas. Sem missão, pet ou chefe próprios no começo. Com a Jornada desligada, nada muda.
+2. **Widgets:** **Para hoje** (P, M e G): o cartão do dia; tocar abre o texto.
+3. **Avisos e notificações:** não tem aviso no sino (ler não é obrigação). Só um **toque do dia** opcional, desligado de início.
+4. **Barra e subabas:** Métodos · Crescer · Biblioteca. Sem abas; fichas em Métodos e Biblioteca.
+5. **Outros módulos:** usa Eventos (evento e peças), banco de desafios, carga e Foco (Estudos); entrega para Eventos, e por ele para Corpo e mente, Rotinas e Agenda; também Início, Busca e Jornada. Não entrega nada para Estudos.
+6. **Design:** prévia simples de 22/12 (link acima).
+
+**Afeta:** Eventos, Metamorfose (sugestões do banco), Início, Busca, Jornada, toques, menu e favoritos (`moduleBar.ts`), `App.tsx`, `types.ts`, `normalize()`, guia e Novidades.
+
+### Partes (uma sessão nova cada)
+- **N20A (G, muito texto):** módulo, casa, Biblioteca com os 30 textos, salvar e lido, Métodos com os 6 para ler, guia.
+- **N20B (M):** Virar desafio, Aplicando agora, desafios novos no banco, aviso de hábito repetido.
+- **N20C (M):** widget Para hoje, Busca, Jornada e toque do dia.
+- **Depois, em lotes (P/M):** mais textos, temas e métodos.
+
+### A confirmar
+- **Tamanho do menu:** hoje são 11 módulos; com 3 na barra, sobram 8 no menu 3 × 3. O Crescer completa os 9. O **Destravar (N18)**, já aprovado, contava com essa vaga: com os dois, o menu passa a ter uma 4ª linha. Decidir quando o N18 for construído.
 
 ## N21 Eventos modulares e trava de sobrecarga
 - Evento **ativo · pausado** (pausar não apaga nada).
@@ -35,8 +80,3 @@
 - **N21B.1 pronto (v0.277.0):** Rotina → Agenda (parte 1 do M74; ver `rotinas.md`).
 - **N21B.2 pronto (v0.278.0, #634):** cada peça **Todo dia** vira bloco "quando der" num modelo do evento em Rotinas (`rot-evt-<id>`, `DayModel.evento`), que entra em todo dia com rotina (como o "Todos os dias") e não aparece na escolha do modelo do dia. "Parar de" e "Uma vez" não viram bloco. Pôr, trocar e tirar peças atualizam o modelo (`syncEventoModel`); o que a pessoa mudou nos blocos fica; sem blocos, o modelo sai. Desafio do mês **Todo dia** aceito entra no Dia da Metamorfose (`addToMetaModel`). **Pausado** = `DayModel.off`: blocos fora do dia, e o `syncRoutineAgenda` tira as tarefas abertas (feitas ficam); religar esquece o `made` de hoje desses blocos, e as tarefas voltam. Eventos antigos ganham o modelo no `normalize`. Ligações: sem aviso nem widget novos; Jornada segue pelos hábitos.
 - **N21C pronto (v0.279.0):** carga em pontos (1 por hábito ativo fora a base, rotina em uso na semana, desafio "uma vez" aberto e evento ativo; pausado não conta), **limite 10** (`src/carga.ts`). Trava só o que aumenta a carga: pôr peça, criar e religar evento (e a Metamorfose) e aceitar o Desafio do mês (`useCargaGuard` em `src/modules/Carga.tsx`); abre **Pause algo antes** com a lista e **Pausar** (eventos e hábitos). Medidor **Carga** em Eventos › Em andamento. Ficou de fora: a proposta da Metamorfose (regra própria do N13), criar hábito em Corpo e mente, e missões/pet/chefe com a Metamorfose pausada.
-
-## A decidir ao especificar
-- Crescer é módulo próprio ou entra em Eventos/Estudos (menu enxuto, PE2)?
-- Como medir o limite de carga (tempo por dia? quantidade?).
-- Ligações (padrão do app): Jornada, widgets, avisos, barra, Mapa dos módulos, prévia.
