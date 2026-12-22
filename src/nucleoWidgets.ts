@@ -3,7 +3,7 @@
  * Tocar num hábito usa `toggleCheck`, a mesma regra do "Fiz" do sino (`noticeDone`): marcar aqui tira o aviso.
  */
 import type { AppData, Habit, PracticeSession } from './types.ts';
-import { habitsOfDay, isScheduled, startOf, toggleCheck } from './habits.ts';
+import { habitsOfDay, isDone, isScheduled, startOf, toggleCheck } from './habits.ts';
 import { weekStart } from './review.ts';
 import { addDays } from './utils.ts';
 
@@ -37,7 +37,7 @@ export type CoreDay = 'all' | 'some' | 'none' | 'free';
 export function coreDay(d: AppData, day: string): CoreDay {
   const list = d.habits.filter((h) => h.kind !== 'abandonar' && isScheduled(h, day) && startOf(h) <= day);
   if (!list.length) return 'free';
-  const done = list.filter((h) => h.checks.includes(day)).length;
+  const done = list.filter((h) => isDone(h, day)).length;
   return done === list.length ? 'all' : done ? 'some' : 'none';
 }
 

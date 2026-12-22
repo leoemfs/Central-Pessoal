@@ -65,6 +65,7 @@ export function HowToEarn() {
       title: 'Corpo e mente',
       rows: [
         ['Ritual cumprido', `+${R.ritual.xp}`, `+${R.ritual.gold} ouro`],
+        ['Ritual no automático conferido (1 vez por semana)', `+${R.conferencia.xp}`, `+${R.conferencia.gold} ouro`],
         ['Hábito em construção feito', `+${R.construir.xp}`, `+${R.construir.gold} ouro`],
         ['Semana sem um hábito a abandonar', `+${R.abandonar.xp}`, `+${R.abandonar.gold} ouro`],
         ['7 / 14 / 30 / 60 dias sem', '—', 'Baú de cristal'],

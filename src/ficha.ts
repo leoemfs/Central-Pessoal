@@ -5,7 +5,7 @@
  */
 import type { AppData, Habit } from './types.ts';
 import { addDays, addMonths, formatDMY, formatMoney, monthKey, sum } from './utils.ts';
-import { diffDays, isScheduled, startOf } from './habits.ts';
+import { diffDays, doneDays, isScheduled, startOf } from './habits.ts';
 import { AREAS } from './profile.ts';
 import { currentWork, CHANGE_LABEL, sortedChanges } from './carreira.ts';
 import { balance } from './boxes.ts';
@@ -53,8 +53,9 @@ export function since(from: string, today: string): string {
 
 /** Maior sequência de dias programados seguidos cumpridos, em toda a vida do hábito. */
 export function longestStreak(h: Habit, today: string): number {
-  if (h.kind === 'abandonar' || !h.checks.length) return 0;
-  const done = new Set(h.checks);
+  if (h.kind === 'abandonar') return 0;
+  const done = new Set(doneDays(h, today));
+  if (!done.size) return 0;
   let best = 0;
   let run = 0;
   let day = startOf(h);
@@ -158,7 +159,7 @@ export function fichaTecnica(d: AppData, today: string): Ficha {
   // ---------- Rotina ----------
   const tasksDone = d.tasks.filter((t) => t.done).length;
   const building = d.habits.filter((h) => h.kind !== 'abandonar');
-  const checks = building.reduce((a, h) => a + h.checks.filter((x) => x <= today).length, 0);
+  const checks = building.reduce((a, h) => a + doneDays(h, today).length, 0);
   let best: { h: Habit; days: number } | null = null;
   for (const h of building) {
     const days = longestStreak(h, today);

@@ -17,17 +17,18 @@ import { entryTitle } from './Diario';
 import { applyTip, dismissTip } from '../rotinas';
 import { activeEdition, metaHabits, metaWeek } from '../metaAcompanhamento';
 import { archiveHabit } from '../habits';
+import { answerCheck, checkOpen, RITUAL_ANSWERS, weekChecks } from '../rituais';
 import { fmtDuration } from '../saude';
 import { avatarOf, weekCompany } from '../pessoas';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
 /** Revisão da semana: o que aconteceu em todas as áreas + uma reflexão que vai para o diário. */
-export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
+export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}) {
   const { data, update } = useStore();
   const categoryOf = useCategoryOf();
   const today = todayISO();
-  const [start, setStart] = useState(defaultReviewWeek(today));
+  const [start, setStart] = useState(week ? weekStart(week) : defaultReviewWeek(today));
   const r = useMemo(() => weekReview(data, start, today), [data, start, today]);
   // M11: Estudos na revisão (só se o módulo está à vista e tem algo para mostrar).
   const study = useMemo(() => {
@@ -122,6 +123,8 @@ export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
           </div>
         </div>
       </section>
+
+      <RitualChecks week={start} today={today} />
 
       <MoodWeek start={start} />
 
@@ -546,6 +549,55 @@ export function Revisao({ tabs }: { tabs?: ReactNode } = {}) {
         </div>
       </section>
     </>
+  );
+}
+
+/** M76: conferência semanal dos rituais no automático ("ainda está firme?"). */
+function RitualChecks({ week, today }: { week: string; today: string }) {
+  const { data, update } = useStore();
+  if (data.settings.hiddenModules.includes('nucleo')) return null;
+  const items = weekChecks(data, week, today);
+  if (!items.length) return null;
+  const open = checkOpen(week, today);
+  const left = items.filter((i) => i.answer === null).length;
+  return (
+    <section className="card raised">
+      <div className="card-head">
+        <h2>Rituais no automático</h2>
+        {open && <Pill tone={left ? 'orange' : 'green'}>{left ? `${left} a conferir` : 'Conferidos'}</Pill>}
+      </div>
+      <p className="muted small">{open ? 'Ainda está firme?' : `A conferência desta semana abre no domingo, ${short(addDays(week, 6))}. Até lá, contam como feitos.`}</p>
+      <ul className="list">
+        {items.map(({ habit: h, answer }) => (
+          <li key={h.id} className="ritual-check">
+            <span className="row-title">{h.name}</span>
+            {answer === 'perdi' ? (
+              <span className="row-meta">Perdi o ritmo · voltou a ser hábito de marcar</span>
+            ) : (
+              open && (
+                <div className="chips wrap" role="group" aria-label={`${h.name}: ainda está firme?`}>
+                  {RITUAL_ANSWERS.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className={`chip-btn${answer === a.id ? ' on' : ''}`}
+                      aria-pressed={answer === a.id}
+                      onClick={() => {
+                        if (a.id === 'perdi' && !confirm(`"${h.name}" volta a ser um hábito de marcar todo dia, e a contagem para virar ritual recomeça. O histórico fica. Pode ser?`)) return;
+                        update(answerCheck(h.id, week, a.id, today));
+                        if (a.id === 'perdi') notify(`${h.name} voltou para Construindo`, 'Sem culpa: hoje já dá para marcar.');
+                      }}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

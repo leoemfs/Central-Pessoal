@@ -6,6 +6,7 @@
  * O app só registra: nada de dose sugerida nem conselho médico.
  */
 import type { AppData, Habit, Medicine } from './types.ts';
+import { setAuto } from './habits.ts';
 import { addDays } from './utils.ts';
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -216,6 +217,7 @@ export function medsHabit(d: Pick<AppData, 'health' | 'habits'>): Habit | null {
 export function linkMedsHabit(habitId: string | null) {
   return (d: AppData): AppData => {
     let next: AppData = { ...d, health: { ...d.health, medsHabitId: habitId } };
+    if (habitId) next = setAuto(habitId, false)(next); // M76: quem marca agora são as doses
     if (habitId) for (const day of Object.keys(d.health.taken)) next = syncHabit(next, day);
     return next;
   };

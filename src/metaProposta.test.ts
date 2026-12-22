@@ -9,7 +9,7 @@ import type { AppData, Habit, StudyCycle } from './types.ts';
 const T = '2026-12-10';
 const habit = (id: string, p: Partial<Habit> = {}): Habit => ({
   id, name: id, color: '#22c55e', kind: 'construir', checks: [], days: [0, 1, 2, 3, 4, 5, 6], period: 'livre', time: '', cue: '', target: 66, slips: [],
-  startDate: '2026-01-01', goal: null, unit: '', step: 1, amounts: {}, attrs: [], link: '', createdAt: '2026-01-01', pauses: [], archivedAt: null, ...p,
+  startDate: '2026-01-01', goal: null, unit: '', step: 1, amounts: {}, attrs: [], link: '', createdAt: '2026-01-01', pauses: [], archivedAt: null, auto: [], autoChecks: [], ...p,
 });
 const cycle = (id: string): StudyCycle => ({ id, name: id, trackId: 't', topics: [{ id: 'x', status: 'afazer', doneAt: null }], notebookId: null, startedAt: '2026-11-01', finishedAt: null, pausedAt: null, createdAt: '2026-11-01' });
 

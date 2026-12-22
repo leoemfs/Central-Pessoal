@@ -1,6 +1,6 @@
 # Ritual no automático
 
-> **Status: APROVADO em 21/12/2026** ("gostei muito, aprovado"). Item **M76** da Central. Tamanho **M**.
+> **Status: FEITO na v0.280.0 (22/12/2026).** Aprovado em 21/12 ("gostei muito, aprovado"). Item **M76** da Central. Tamanho **M**.
 
 ## A ideia (Leonardo, 21/12)
 Hábito que virou ritual (66 dias feitos) já acontece sozinho na vida da pessoa. Então deve pedir **menos manutenção**: diminuir a marcação.
@@ -26,3 +26,13 @@ Hábito que virou ritual (66 dias feitos) já acontece sozinho na vida da pessoa
 - **Avisos:** se a conferência da semana ficou sem resposta, aviso no sino ("Confira seus rituais").
 - **Dados:** campo novo em `Habit` (ex.: `auto: boolean`, `autoChecks: { week: string; answer: 'firme' | 'falhei' | 'perdi' }[]`), com padrão no `normalize()`.
 - **Design:** sem tela nova; sem prévia.
+
+## Como ficou (v0.280.0)
+- **Dados:** `Habit.auto` (períodos de/até, como as pausas) e `Habit.autoChecks` (`week`, `answer`, `at`). Os dias no automático não entram em `checks`: contam como feitos por `isDone`/`doneDays` (`src/habits.ts`).
+- **Rituais que já existiam** entram no automático no dia em que o app abre nesta versão. Sugestões do app (Perfil, entrevista da Jornada) que nascem como ritual começam em "Marcar todo dia".
+- **Ligados à Água ou aos Remédios:** fora do automático, porque quem marca é o registro da Saúde.
+- **Conferência:** abre no domingo; dá para trocar a resposta, menos "Perdi o ritmo". **"Falhei uns dias" só anota** (decidido em 22/12).
+- **Perdi o ritmo:** o histórico fica, mas a contagem para virar ritual recomeça (senão já apareceria "Pronto!"). Dá para transformar em ritual de novo quando quiser, nos detalhes.
+- **Jornada:** 30 XP · 15 ouro por ritual conferido, igual para qualquer resposta (não premia mentir). Os atributos também sobem uma vez por semana.
+- **Aviso** de terça a sábado (domingo e segunda já têm "Hora da revisão semanal"); some ao responder.
+- **Regras** em `src/rituais.ts`, testes em `src/rituais.test.ts`.

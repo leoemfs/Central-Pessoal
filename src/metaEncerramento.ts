@@ -5,6 +5,7 @@
  * - Retrospectiva: números do ano, intenção × realidade (o que foi proposto e o que aconteceu) e evolução registrada.
  * - Encerrar congela a retrospectiva na edição (`closing`) e a deixa "encerrada": nunca é recalculada nem sobrescrita.
  */
+import { doneDays } from './habits.ts';
 import type { AppData, Metamorfose, MetaClosing, MetaRetroLine } from './types.ts';
 import { markAnchor, marks } from './metaAcompanhamento.ts';
 import { FIGHTS, metaBossGoals, wingName } from './metaChefe.ts';
@@ -84,7 +85,7 @@ export function retrospective(d: AppData, ed: Metamorfose, today: string): MetaR
   const ids = metaHabitIds(ed);
   for (const h of d.habits.filter((x) => ids.has(x.id))) {
     const quit = h.kind === 'abandonar';
-    const n = (quit ? h.slips : h.checks).filter((c) => inSpan(c)).length;
+    const n = (quit ? h.slips : doneDays(h, to)).filter((c) => inSpan(c)).length;
     if (quit && !(h.archivedAt && h.archivedAt.slice(0, 10) <= to)) {
       intent.push({ title: h.name, text: n ? `seguiu até o fim, com ${plural(n, 'recaída', 'recaídas')}` : 'seguiu até o fim, sem recaídas', ok: n === 0 ? true : null });
       continue;

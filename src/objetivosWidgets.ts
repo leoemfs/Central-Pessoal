@@ -12,7 +12,7 @@ import { allGoals, saveCareerGoal } from './objetivos.ts';
 import { balance } from './boxes.ts';
 import { guardado } from './desafios.ts';
 import { cycleCounts } from './estudos.ts';
-import { isScheduled, progressToRitual, setAmount, toggleCheck } from './habits.ts';
+import { isAuto, isScheduled, progressToRitual, setAmount, toggleCheck } from './habits.ts';
 import { formatMoney } from './utils.ts';
 
 const brl = (n: number) => formatMoney(n).replace(/,00$/, '');
@@ -73,7 +73,7 @@ export function plusLabel(d: AppData, g: GoalView, today: string): string | null
   const h = habitOf(d, g);
   if (h) {
     if (h.kind === 'construir') return isScheduled(h, today) && !h.checks.includes(today) ? '+1' : null;
-    if (h.goal === null) return null;
+    if (h.goal === null || isAuto(h, today)) return null;
     return `+${h.step > 0 ? h.step : 1}`;
   }
   const c = careerOf(d, g);
