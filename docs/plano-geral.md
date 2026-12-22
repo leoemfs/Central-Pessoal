@@ -28,7 +28,7 @@
 | ~~**2B Metamorfose B**~~ | **N13.2 B** Recomeçar menor, retomadas, votos "Eu sou alguém que…", carta no encerramento | M/G | ✔️ feito (v0.287.0, 22/12) |
 | ~~**2C Tornar lembrete**~~ | **N14 parte 2** toque do dia vira lembrete, com horários e Google Agenda | M | ✔️ feito (v0.288.0, 22/12) |
 | ~~**2D Widgets que faltam**~~ | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✔️ feito (v0.289.0, 22/12) |
-| **2E Voz no +** | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✅ (M27 e M56.2 ❓) |
+| ~~**2E Voz no +**~~ | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✔️ feito, com M27 e M56.2 (v0.290.0, 22/12) |
 | **2F Anexos** | **N9.3b + M14** PDF e imagem em Estudos, reuniões (slides) e vagas, no Drive · **N9.4** exportar | M + M | ✅ |
 | **2G Treino próprio** | **M6** suas fichas de treino | M | ✅ |
 | **2H Agenda que repete** | **M5** toda semana, mês ou ano (aniversários já foram feitos em Pessoas) | M | ✅, falta detalhar |
@@ -79,7 +79,6 @@
 ## O que preciso que você responda
 - **N4 Android:** o último estudo recomenda **TWA** (o site empacotado). Uma decisão antiga, de 15/11, preferia um app independente. Qual vale?
 - **N15 Push:** o Google Agenda continua como opção?
-- **M47 Voz:** entra junto o "escrever do seu jeito" (M27)?
 - **E54** e **M26:** ainda quer?
 - **6A:** o que incomodou no topo da Jornada?
 

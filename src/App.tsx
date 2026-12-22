@@ -59,6 +59,7 @@ import { activeIndex, barFor, barItems, crumb, favoriteItems, type BarItem } fro
 import { GameBarItems } from './modules/JornadaBar';
 import { SideCards } from './SideCards';
 import { gameBarOn, journeyTab } from './jornada/tabs';
+import { VozHost } from './VozMais';
 import { welcomed } from './jornada/rules';
 
 export interface ViewProps {
@@ -677,6 +678,7 @@ export function App() {
       <SetupHost />
       <BarTutorial path={section.path} nav={`${section.path}:${route.n}:${location.hash}`} showFavs={showFavs} />
       <FocusPill screen={section.path === 'estudos' && route.sub === 'foco' ? 'foco' : section.path} />
+      <VozHost home={section.path === 'inicio'} screen={`${section.path}:${route.n}`} />
       <Toasts />
 
       {quickOpen && (

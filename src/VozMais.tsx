@@ -1,0 +1,449 @@
+/**
+ * M47 + M56.2: segurar o botão + e falar. Soltou, o app entende e mostra "O que entendi" para conferir;
+ * arrastar até o ✕ cancela; tocar no + continua abrindo o menu. As regras da frase ficam em `falar.ts`.
+ * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { barDrag } from './BarPull';
+import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
+import { PAYMENT_LABEL } from './finance';
+import { EventForm } from './modules/Agenda';
+import { EntryForm } from './modules/Diario';
+import { TaskForm } from './modules/Tarefas';
+import { ExpenseForm } from './modules/financas/ExpenseForm';
+import { IncomeForm } from './modules/financas/Receitas';
+import { useStore } from './store';
+import type { AppData } from './types';
+import { Icon, notify, Sheet, type IconName } from './ui';
+import { formatDate, formatMoney, relativeDay, todayISO, uid } from './utils';
+import { vozHold } from './vozHold';
+
+// ---------- Reconhecimento de voz do navegador ----------
+
+interface Fala {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onstart: (() => void) | null;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+const motor = (): (new () => Fala) | null => {
+  const w = window as unknown as { SpeechRecognition?: new () => Fala; webkitSpeechRecognition?: new () => Fala };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+};
+
+const HOLD_MS = 420;
+/** Mexeu mais que isto antes da hora: é rolagem ou puxar a barra, não segurar. */
+const MOVED = 12;
+const TIP_KEY = 'cp-voz-dica';
+const tipSeen = () => {
+  try {
+    return localStorage.getItem(TIP_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
+const seeTip = () => {
+  try {
+    localStorage.setItem(TIP_KEY, '1');
+  } catch {
+    /* sem armazenamento: a dica só não aparece */
+  }
+};
+
+const ERROS: Record<string, [string, string]> = {
+  'not-allowed': ['Microfone bloqueado', 'Libere o microfone para este site nas permissões do navegador e segure o + de novo.'],
+  'service-not-allowed': ['Microfone bloqueado', 'Libere o microfone para este site nas permissões do navegador e segure o + de novo.'],
+  'audio-capture': ['Microfone não encontrado', 'Outro app pode estar usando o microfone.'],
+  network: ['Sem internet para entender a fala', 'Toque no + para escrever.'],
+  'language-not-supported': ['Este navegador não entende português', 'Toque no + para escrever.'],
+};
+
+/**
+ * ouvindo: dedo no + · livre: soltou antes de o microfone abrir (ex.: 1ª vez, o navegador pede permissão), termina no "Pronto"
+ * · fechando: soltou, esperando as últimas palavras.
+ */
+type Fase = 'ouvindo' | 'livre' | 'fechando';
+
+export function VozHost({ home, screen }: { home: boolean; screen: string }) {
+  const { data } = useStore();
+  const [fase, setFase] = useState<Fase | null>(null);
+  const [texto, setTexto] = useState('');
+  const [cancela, setCancela] = useState(false);
+  const [plus, setPlus] = useState<DOMRect | null>(null);
+  const [frase, setFrase] = useState<string | null>(null);
+  const [form, setForm] = useState<Entendido | null>(null);
+  const ctl = useRef<{ pronto: () => void; cancelar: () => void } | null>(null);
+
+  useEffect(() => {
+    let timer = 0;
+    let press: { id: number; x: number; y: number; el: HTMLElement } | null = null;
+    let sair = false;
+    /** Uma escuta por vez; `fim` evita tratar duas vezes o fim da mesma. */
+    let ses: { rec: Fala; partes: string[]; base: string; fase: Fase; abriu: boolean; fim: boolean; voltas: number; espera: number } | null = null;
+
+    const muda = (f: Fase) => {
+      if (ses) ses.fase = f;
+      setFase(f);
+    };
+    const encerra = () => {
+      if (ses) {
+        ses.fim = true;
+        window.clearTimeout(ses.espera);
+      }
+      ses = null;
+      setFase(null);
+      setCancela(false);
+    };
+    const falado = () => (ses ? juntarFala([ses.base, ...ses.partes]) : '');
+    const entrega = () => {
+      if (!ses || ses.fim) return;
+      const t = falado();
+      const rec = ses.rec;
+      encerra();
+      rec.abort();
+      if (t) setFrase(t);
+      else notify('Não ouvi nada', 'Segure o + e fale perto do celular. Exemplo: "gastei 35 no mercado".');
+    };
+    const cancelar = () => {
+      if (!ses) return;
+      const rec = ses.rec;
+      encerra();
+      rec.abort();
+    };
+    const pronto = () => {
+      if (!ses || ses.fase === 'fechando') return;
+      muda('fechando');
+      ses.rec.stop();
+      ses.espera = window.setTimeout(entrega, 1800); // o navegador às vezes não avisa que terminou
+    };
+    ctl.current = { pronto, cancelar };
+
+    const comeca = (el: HTMLElement) => {
+      const Motor = motor();
+      if (!Motor) return notify('Este navegador não entende a fala', 'Use o Chrome, ou toque no + para escrever.');
+      if (!navigator.onLine) return notify(...ERROS.network);
+      const rec = new Motor();
+      rec.lang = 'pt-BR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      const s = (ses = { rec, partes: [] as string[], base: '', fase: 'ouvindo' as Fase, abriu: false as boolean, fim: false as boolean, voltas: 0, espera: 0 });
+      rec.onstart = () => {
+        s.abriu = true;
+      };
+      rec.onresult = (e) => {
+        if (s.fim) return;
+        s.partes = Array.from(e.results, (r) => r[0].transcript);
+        setTexto(falado());
+      };
+      rec.onerror = (e) => {
+        if (s.fim || e.error === 'aborted' || e.error === 'no-speech') return;
+        encerra();
+        const [t, d] = ERROS[e.error] ?? ['Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.'];
+        notify(t, d);
+      };
+      rec.onend = () => {
+        if (s.fim) return;
+        // Pausa na fala: o Chrome para sozinho. Com o dedo ainda no +, continua ouvindo de onde parou.
+        if (s.fase === 'ouvindo' && s.voltas < 5) {
+          s.voltas++;
+          s.base = falado();
+          s.partes = [];
+          try {
+            return rec.start();
+          } catch {
+            /* não reabriu: entrega o que já ouviu */
+          }
+        }
+        entrega();
+      };
+      setTexto('');
+      setCancela(false);
+      setPlus(el.getBoundingClientRect());
+      setFase('ouvindo');
+      try {
+        rec.start();
+      } catch {
+        encerra();
+        return notify('Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.');
+      }
+      navigator.vibrate?.(35);
+    };
+
+    const solta = () => {
+      window.clearTimeout(timer);
+      press = null;
+      if (vozHold.active) {
+        vozHold.active = false;
+        vozHold.until = performance.now() + 350;
+      }
+    };
+    const down = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>('.tb-plus, .fab');
+      if (!el || e.button !== 0 || ses || press) return;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, el };
+      sair = false;
+      timer = window.setTimeout(() => {
+        if (!press || barDrag.active) return;
+        vozHold.active = true;
+        setTip(false);
+        seeTip();
+        comeca(press.el);
+      }, HOLD_MS);
+    };
+    const move = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) return;
+      if (!vozHold.active) {
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVED) solta();
+        return;
+      }
+      const r = document.querySelector('.voz-cancel')?.getBoundingClientRect();
+      const fora = Boolean(r && e.clientX < r.right + 24);
+      if (ses && fora !== sair) {
+        sair = fora;
+        setCancela(fora);
+        if (fora) navigator.vibrate?.(15);
+      }
+    };
+    const up = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) return;
+      const falando = vozHold.active;
+      solta();
+      if (!falando || !ses) return;
+      if (sair) return cancelar();
+      // Ainda não abriu o microfone (1ª vez: o navegador está pedindo a permissão): segue sem precisar segurar.
+      if (!ses.abriu || e.type === 'pointercancel') return muda('livre');
+      pronto();
+    };
+    const click = (e: MouseEvent) => {
+      if (e.isTrusted && performance.now() < vozHold.until) {
+        vozHold.until = 0; // só o clique que vem do soltar; o próximo toque já vale
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const menu = (e: Event) => {
+      if ((e.target as Element).closest?.('.tb-plus, .fab')) e.preventDefault();
+    };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('pointermove', move, true);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+    document.addEventListener('click', click, true);
+    document.addEventListener('contextmenu', menu);
+    return () => {
+      solta();
+      cancelar();
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('pointermove', move, true);
+      document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointercancel', up, true);
+      document.removeEventListener('click', click, true);
+      document.removeEventListener('contextmenu', menu);
+    };
+  }, []);
+
+  // Trocou de tela (voltar do celular) no meio da fala: cancela.
+  useEffect(() => () => ctl.current?.cancelar(), [screen]);
+
+  // Balão da 1ª vez, no Início, para quem já passou pela montagem e pelo tutorial da barra.
+  const [tip, setTip] = useState(false);
+  const podeDica = home && data.settings.tutorialSeen && data.settings.menuTipSeen;
+  useEffect(() => {
+    if (!podeDica || tipSeen() || !motor()) return;
+    const a = window.setTimeout(() => setTip(true), 1500);
+    const b = window.setTimeout(() => {
+      setTip(false);
+      seeTip();
+    }, 11500);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+      setTip(false);
+    };
+  }, [podeDica]);
+
+  const fecha = () => setForm(null);
+  return (
+    <>
+      {tip && !fase && (
+        <div className="voz-tip" role="status">
+          Segure o + para falar
+        </div>
+      )}
+      {fase && (
+        <div className={`voz${cancela ? ' out' : ''}`} role="dialog" aria-label="Falar">
+          <div className="voz-talk">
+            <p className="voz-said" aria-live="polite">{texto || (fase === 'fechando' ? 'Entendendo…' : 'Pode falar…')}</p>
+            {!texto && fase !== 'fechando' && <p className="muted small">"gastei 35 no mercado" · "dentista sexta às 15h"</p>}
+            {fase === 'livre' ? (
+              <div className="btn-row">
+                <button type="button" className="btn soft" onClick={() => ctl.current?.cancelar()}>Cancelar</button>
+                <button type="button" className="btn primary" onClick={() => ctl.current?.pronto()}>Pronto</button>
+              </div>
+            ) : (
+              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : 'Solte para terminar · arraste até o ✕ para cancelar'}</p>
+            )}
+          </div>
+          {fase !== 'livre' && plus && (
+            <>
+              <span className="voz-cancel" style={{ top: plus.top + plus.height / 2 - 26 }} aria-hidden="true">
+                <Icon name="x" size={22} />
+              </span>
+              <span className="voz-mic" style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
+                <Icon name="mic" size={30} />
+              </span>
+            </>
+          )}
+        </div>
+      )}
+      {frase !== null && (
+        <Entendi
+          frase={frase}
+          onClose={() => setFrase(null)}
+          onForm={(e) => {
+            setFrase(null);
+            // Espera o cartão sair do histórico (voltar do celular) antes de abrir a janela seguinte.
+            window.setTimeout(() => setForm(e), 140);
+          }}
+        />
+      )}
+      {form?.tipo === 'despesa' && <ExpenseForm preset={form} onClose={fecha} />}
+      {form?.tipo === 'receita' && <IncomeForm preset={form} onClose={fecha} />}
+      {form?.tipo === 'tarefa' && <TaskForm preset={form} onClose={fecha} />}
+      {form?.tipo === 'compromisso' && <EventForm preset={form} defaultDate={todayISO()} onClose={fecha} />}
+      {form?.tipo === 'diario' && <EntryForm preset={form.text} onClose={fecha} />}
+    </>
+  );
+}
+
+// ---------- Cartão "O que entendi" ----------
+
+const SALVO: Record<TipoVoz, string> = {
+  despesa: 'Despesa lançada', receita: 'Entrada lançada', tarefa: 'Tarefa criada', compromisso: 'Compromisso marcado',
+  nota: 'Nota guardada', diario: 'Registro no Diário', agua: 'Água registrada', compras: 'Na lista',
+};
+const dia = (iso: string) => {
+  const rel = relativeDay(iso);
+  const data = formatDate(iso, { weekday: 'short', day: '2-digit', month: '2-digit' });
+  return /^(hoje|amanhã|ontem)$/i.test(rel) ? `${rel}, ${data}` : data;
+};
+const qtd = (n: number) => n.toLocaleString('pt-BR');
+
+function linhas(d: AppData, e: Entendido): [string, string][] {
+  switch (e.tipo) {
+    case 'despesa': {
+      const como = e.method === 'cartao' ? d.cards.find((c) => c.id === e.cardId)?.name : e.method === 'vale' ? d.vouchers.find((v) => v.id === e.voucherId)?.name : undefined;
+      return [
+        ['Valor', e.cents ? `${formatMoney(e.cents / 100)}${e.parcelas ? (e.parcelas.mode === 'total' ? ` em ${e.parcelas.count}x` : ` × ${e.parcelas.count}`) : ''}` : ''],
+        ['Descrição', e.description],
+        ['Categoria', d.categories.find((c) => c.id === e.categoryId)?.name ?? ''],
+        ['Pago com', [PAYMENT_LABEL[e.method], como].filter(Boolean).join(' · ')],
+        ['Data', dia(e.date)],
+      ];
+    }
+    case 'receita':
+      return [['Valor', e.cents ? formatMoney(e.cents / 100) : ''], ['Descrição', e.description], ['Fonte', d.incomeSources.find((s) => s.id === e.sourceId)?.name ?? ''], ['Data', dia(e.date)]];
+    case 'tarefa':
+      return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo']];
+    case 'compromisso':
+      return [['Título', e.title], ['Data', dia(e.date)], ['Horário', e.time || 'Dia todo'], ...(e.location ? [['Local', e.location] as [string, string]] : [])];
+    case 'agua':
+      return [['Água', `+${qtd(e.qty)} ${e.unit}`]];
+    case 'compras':
+      return [['Lista', e.listName], [e.items.length === 1 ? 'Item' : 'Itens', e.items.join(' · ')]];
+    default:
+      return [[e.tipo === 'nota' ? 'Nota' : 'Diário', e.text]];
+  }
+}
+/** Tipos corrigidos na janela completa; os outros corrigem a frase ali mesmo. */
+const TEM_JANELA: TipoVoz[] = ['despesa', 'receita', 'tarefa', 'compromisso', 'diario'];
+
+function Entendi({ frase: ouvida, onClose, onForm }: { frase: string; onClose: () => void; onForm: (e: Entendido) => void }) {
+  const { data, update } = useStore();
+  const [frase, setFrase] = useState(ouvida);
+  const [tipo, setTipo] = useState<TipoVoz | undefined>(undefined);
+  const [trocar, setTrocar] = useState(false);
+  const [editar, setEditar] = useState(false);
+  const today = todayISO();
+  const e = useMemo(() => entender(data, frase, today, tipo), [data, frase, today, tipo]);
+  const t = TIPOS.find((x) => x.id === e.tipo)!;
+  const falha = falta(e);
+  const janela = TEM_JANELA.includes(e.tipo);
+
+  const salvar = () => {
+    const now = new Date().toISOString();
+    const ids = Array.from({ length: 1 + (e.tipo === 'compras' ? e.items.length : 0) }, uid);
+    // Os mesmos ids nas duas contas (a gravação e o desfazer).
+    const roda = (d: AppData) => {
+      let i = 0;
+      return salvarVoz(d, e, today, now, () => ids[i++] ?? uid());
+    };
+    let undo = roda(data).undo;
+    update((d) => {
+      const r = roda(d);
+      undo = r.undo;
+      return r.data;
+    });
+    const [a, b] = linhas(data, e);
+    notify(SALVO[e.tipo], e.tipo === 'compras' ? `${e.items.join(', ')} · ${e.listName}` : [a[1], b?.[1]].filter(Boolean).join(' · ').slice(0, 90), { action: { label: 'Desfazer', fn: () => update((d) => undo(d)) } });
+    onClose();
+  };
+  const corrigir = () => (janela ? onForm(e) : setEditar(true));
+
+  return (
+    <Sheet
+      title="O que entendi"
+      onClose={onClose}
+      footer={
+        <div className="btn-row">
+          <button type="button" className="btn soft" onClick={onClose}>Cancelar</button>
+          {!editar && !(falha && janela) && (
+            <button type="button" className="btn soft" onClick={corrigir}>Corrigir</button>
+          )}
+          {falha && janela ? (
+            <button type="button" className="btn primary" onClick={corrigir}>Completar</button>
+          ) : (
+            <button type="button" className="btn primary" disabled={Boolean(falha)} onClick={salvar}>Salvar</button>
+          )}
+        </div>
+      }
+    >
+      <div className="voz-got">
+        <Icon name={t.icon as IconName} size={20} />
+        <strong>{t.label}</strong>
+        <button type="button" className="btn soft small" aria-expanded={trocar} onClick={() => setTrocar((x) => !x)}>Trocar</button>
+      </div>
+      {trocar && (
+        <div className="chips wrap" role="radiogroup" aria-label="Tipo">
+          {TIPOS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={x.id === e.tipo} className={`chip-btn${x.id === e.tipo ? ' on' : ''}`} onClick={() => { setTipo(x.id); setTrocar(false); }}>
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {editar ? (
+        <textarea className="input" rows={3} value={frase} autoFocus aria-label="Frase" onChange={(ev) => { setTipo(e.tipo); setFrase(ev.target.value); }} />
+      ) : (
+        <p className="voz-heard">"{frase}"</p>
+      )}
+      {!(editar && e.tipo === 'nota') && (
+        <dl className="voz-rows">
+          {linhas(data, e).map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd className={v ? undefined : 'miss'}>{v || 'Falta'}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+    </Sheet>
+  );
+}

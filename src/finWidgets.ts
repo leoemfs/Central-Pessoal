@@ -51,7 +51,7 @@ export function quickCategories(d: AppData, today: string, n = 4): { ids: string
 }
 
 /** Como pagar um gasto novo da categoria: igual ao último gasto dela (cartão, Pix, conta); sem nenhum, Pix na conta padrão. */
-function payWay(d: AppData, categoryId: string) {
+export function payWay(d: AppData, categoryId: string) {
   const prev = recentExpenses(d, Infinity).find((e) => e.categoryId === categoryId && !e.voucherId);
   if (prev?.cardId && d.cards.some((c) => c.id === prev.cardId)) return { method: 'cartao' as const, cardId: prev.cardId, accountId: null };
   const method = prev && prev.method !== 'cartao' && prev.method !== 'vale' ? prev.method : 'pix';
