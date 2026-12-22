@@ -26,6 +26,7 @@ import { AjudaPage } from './modules/Ajuda';
 import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
 import { AniversariosPage, PessoasPage, VisitasPage } from './modules/Pessoas';
+import { CrescerPage, LeiturasPage, MetodosPage } from './modules/Crescer';
 import { DespejarPage, DestravarPage, TravasPage } from './modules/Destravar';
 import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
@@ -128,6 +129,10 @@ export const SECTIONS: Section[] = [
   { path: 'saude', label: 'Corpo e mente', icon: 'heartPulse', view: Habitos, fab: 'saude/menu' },
   // N17: Pessoas (Aniversários · Pessoas · Visitas); o + cria uma pessoa.
   { path: 'pessoas', label: 'Pessoas', icon: 'people', view: PessoasPage, fab: 'pessoas/nova' },
+  // N20A: Crescer (Métodos · Crescer · Biblioteca). A casa não cria nada: o + abre o do Início.
+  { path: 'crescer', label: 'Crescer', icon: 'grow', view: CrescerPage },
+  { path: 'metodos', label: 'Métodos', icon: 'steps', view: MetodosPage },
+  { path: 'leituras', label: 'Biblioteca', icon: 'book', view: LeiturasPage },
   // N18: Destravar (Despejar · Agora · Travas).
   { path: 'destravar', label: 'Destravar', icon: 'bolt', view: DestravarPage, fab: 'destravar/menu' },
   { path: 'despejar', label: 'Despejar', icon: 'list', view: DespejarPage, fab: 'despejar/menu' },
@@ -467,7 +472,9 @@ export function App() {
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
   const pageActions = useCurrentPageMenu();
   const wide = useDesktop();
-  const searchLabel = section.search ? 'Buscar no diário' : moduleOf(section.path) ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
+  // N20C: a busca ainda não olha os textos do Crescer; até lá, dentro dele ela procura em tudo.
+  const searchScope = bar?.id === 'crescer' ? null : moduleOf(section.path);
+  const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
   const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
   const pickMenu = (id: string) => {
     if (id === MENU_EDIT) editor.toggle();
@@ -609,7 +616,7 @@ export function App() {
         <SideFoot current={section.path} />
       </nav>
 
-      {search && <SearchSheet onClose={() => setSearch(false)} scope={moduleOf(section.path)} />}
+      {search && <SearchSheet onClose={() => setSearch(false)} scope={searchScope} />}
 
       <main className="main">
         {saveError && (

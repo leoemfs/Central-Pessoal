@@ -87,6 +87,14 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: 'Crescer',
+    items: [
+      { label: 'Crescer', icon: 'grow', to: 'crescer', section: 'crescer' },
+      { label: 'Métodos', icon: 'steps', to: 'metodos', section: 'metodos' },
+      { label: 'Textos', icon: 'book', to: 'leituras', section: 'leituras' },
+    ],
+  },
+  {
     title: 'Planejamento',
     items: [
       { label: 'Destravar', icon: 'bolt', to: 'destravar', section: 'destravar' },

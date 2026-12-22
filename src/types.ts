@@ -334,6 +334,12 @@ export interface NoticeState {
 }
 
 /** `pessoas` (N17.4): convite para mandar mensagem a alguém depois de uma sessão longa no app. */
+/** N20A: id do texto → data em que foi salvo ou lido ('' = a pessoa desmarcou). */
+export interface CrescerState {
+  saved: Record<string, string>;
+  read: Record<string, string>;
+}
+
 export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas';
 
 export interface ToquesSettings {
@@ -1176,6 +1182,8 @@ export interface AppData {
   eventos: Evento[];
   /** N10.2: objetivos grandes que juntam metas de qualquer módulo. */
   bigGoals: BigGoal[];
+  /** N20A: Crescer. Só ids e datas dos textos salvos e lidos (os textos ficam no código). */
+  crescer: CrescerState;
   /** N17: pessoas importantes (quem importa e o que ela é para você). */
   people: Person[];
   /** M69 parte 2: datas especiais de Memórias ("Namoro", "Mudei de casa"), lembradas todo ano. */

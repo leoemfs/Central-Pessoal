@@ -31,6 +31,7 @@ import { normalizeMetamorfoses } from './metamorfose.ts';
 import { eventoModelId, normalizeEventos, syncEventoModel } from './eventos.ts';
 import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
+import { emptyCrescer, normalizeCrescer } from './crescer.ts';
 import { normalizeSpecialDates } from './memorias.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { defaultDestravar, normalizeDestravar } from './destravar.ts';
@@ -104,6 +105,7 @@ export function emptyData(): AppData {
     metaChallenges: DEFAULT_CHALLENGES.map((c) => ({ ...c })),
     eventos: [],
     bigGoals: [],
+    crescer: emptyCrescer(),
     people: [],
     destravar: defaultDestravar(),
     specialDates: [],
@@ -313,6 +315,7 @@ export function normalize(raw: unknown): AppData {
     metaChallenges: normalizeChallenges(r.metaChallenges),
     eventos: normalizeEventos(r.eventos),
     bigGoals: normalizeBigGoals(r.bigGoals),
+    crescer: normalizeCrescer(r.crescer),
     people: normalizePeople(r.people),
     destravar: normalizeDestravar(r.destravar),
     specialDates: normalizeSpecialDates(r.specialDates),

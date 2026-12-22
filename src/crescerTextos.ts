@@ -1,0 +1,476 @@
+/**
+ * N20A: os textos do Crescer (Biblioteca e cartão do dia). Escritos no app, sem IA e fora do backup.
+ * - 5 temas com 6 textos cada; leitura de 1 a 2 minutos.
+ * - `abertura` é o que aparece no cartão do dia; "Ler tudo" mostra abertura + corpo + "Para hoje".
+ * - O `id` fica guardado em salvos e lidos: nunca mudar o id de um texto que já saiu.
+ * - **negrito** é a única marcação.
+ * Cuidado no texto: dinheiro é educação geral (sem indicar investimento); mente e autocuidado não fazem diagnóstico.
+ */
+export type TemaId = 'foco' | 'rotina' | 'mente' | 'autocuidado' | 'dinheiro';
+export type MetodoId = 'kaizen' | 'habitos-atomicos' | 'modo-caverna' | 'pomodoro' | 'estoicismo' | 'gtd';
+
+export interface Texto {
+  id: string;
+  tema: TemaId;
+  titulo: string;
+  abertura: string;
+  corpo: string[];
+  /** Uma ação pequena para fazer no mesmo dia. */
+  hoje: string;
+  /** Método que combina com o texto ("Para conhecer" na casa). */
+  metodo: MetodoId;
+}
+
+export const TEXTOS: Texto[] = [
+  // ---------- Foco ----------
+  {
+    id: 'foco-uma-coisa',
+    tema: 'foco',
+    titulo: 'Uma coisa de cada vez',
+    abertura: 'Fazer duas coisas ao mesmo tempo parece render mais. Na prática, a cabeça fica trocando de uma para a outra, e cada troca custa.',
+    corpo: [
+      'Quando você responde uma mensagem no meio de um relatório, não está fazendo os dois. Está parando um, começando o outro e depois tentando lembrar onde estava. **É nesse "onde eu estava?" que o tempo some**, junto com a paciência.',
+      'Isso vale para tarefas que pedem atenção. Ouvir música lavando louça não atrapalha, porque lavar louça já é automático. Escrever ouvindo uma reunião atrapalha as duas coisas.',
+      'O caminho é simples, mas pede escolha: decidir **qual é a tarefa de agora** e deixar as outras esperando num lugar seguro. Um papel ao lado resolve. Apareceu uma ideia ou uma pendência? Anote em três palavras e volte. A cabeça solta o assunto quando sabe que ele está guardado.',
+      'No começo dá coceira de olhar outra coisa. É normal, e passa em poucos minutos. Com alguns dias de treino, terminar uma coisa inteira começa a ser mais gostoso do que deixar cinco pela metade.',
+    ],
+    hoje: 'Escolha uma tarefa de 20 minutos. Feche o resto, deixe um papel ao lado e vá até o fim dela.',
+    metodo: 'pomodoro',
+  },
+  {
+    id: 'foco-celular-longe',
+    tema: 'foco',
+    titulo: 'O celular em outro cômodo',
+    abertura: 'Resistir ao celular gasta energia, mesmo quando você consegue. O jeito mais fácil de não olhar é não ter o que olhar.',
+    corpo: [
+      'Pense em um pacote de biscoito aberto na mesa. Dá para não comer, mas uma parte de você fica o tempo todo decidindo não comer. Com o celular é igual: virado para baixo, no silencioso, ele ainda chama.',
+      '**Distância funciona melhor que força de vontade.** Se pegar o aparelho exige levantar e ir até o quarto, a maior parte das vontades morre no caminho. Muitas nem eram vontade: eram só a mão indo sozinha.',
+      'Se você precisa ficar disponível, separe o que é urgente do que é barulho. Deixe tocar só as **ligações de quem importa** e silencie o resto. Quase nada do que chega por mensagem piora se esperar meia hora.',
+      'E se o celular é a sua ferramenta de trabalho ou estudo, use o modo de foco do aparelho e tire da primeira tela os aplicativos que puxam você. Dois toques a mais já são uma barreira. O objetivo não é largar o celular: é você escolher a hora de pegar.',
+    ],
+    hoje: 'Na próxima meia hora de trabalho ou estudo, deixe o celular em outro cômodo com o som das ligações ligado.',
+    metodo: 'modo-caverna',
+  },
+  {
+    id: 'foco-hora-boa',
+    tema: 'foco',
+    titulo: 'Descubra a sua hora boa',
+    abertura: 'Uma hora de cabeça fresca vale por duas de cabeça cansada. Você sabe qual é a sua?',
+    corpo: [
+      'Tem gente que rende às seis da manhã e gente que só acorda de verdade depois das dez. Não é preguiça nem virtude, é jeito do corpo, e também do sono e da vida que cada um leva.',
+      'O erro comum é gastar a hora boa com o que qualquer hora resolveria: responder mensagens, arrumar arquivos, olhar notícias. Quando chega a tarefa difícil, a energia já foi.',
+      'Para descobrir a sua, observe por **alguns dias**: em que momento você leu e entendeu de primeira? Quando as ideias vieram fáceis? E quando precisou reler a mesma linha três vezes? Anote de forma simples, "bom", "médio" ou "ruim", de manhã, à tarde e à noite.',
+      'Depois, **proteja a hora boa**. Ponha nela a coisa mais importante do dia e empurre o automático para a hora ruim. Se o seu horário não é livre, tente reservar ao menos 30 minutos. Meia hora no momento certo, todo dia, move mais do que uma tarde inteira arrastada.',
+    ],
+    hoje: 'Anote como a sua cabeça está agora: boa, média ou ruim. Repita à tarde e à noite.',
+    metodo: 'modo-caverna',
+  },
+  {
+    id: 'foco-comecar-pequeno',
+    tema: 'foco',
+    titulo: 'Só dois minutos',
+    abertura: 'O pedaço mais pesado de quase toda tarefa é o começo. Então faça um começo tão pequeno que não dê para recusar.',
+    corpo: [
+      '"Escrever o trabalho" assusta. "Abrir o arquivo e escrever o título" não assusta ninguém. As duas frases falam da mesma tarefa, mas só uma cabe no próximo minuto.',
+      'O truque é combinar consigo **só dois minutos**. Calçar o tênis. Ler um parágrafo. Lavar três pratos. Acabaram os dois minutos, você pode parar de verdade, sem culpa. O combinado foi cumprido.',
+      'Na maior parte das vezes você não vai parar. Depois de começar, continuar é bem mais fácil do que era começar: a tarefa deixou de ser um monstro na imaginação e virou uma coisa concreta na sua frente.',
+      'E nos dias em que parar mesmo, ainda valeu. Você manteve o contato com aquilo, e amanhã o começo será menor. **Um pouco todo dia vence o muito que nunca começa.**',
+      'Se nem os dois minutos saem, a tarefa provavelmente está mal definida. Pergunte: qual é a primeira coisa que as minhas mãos fariam? Essa é a tarefa.',
+    ],
+    hoje: 'Pegue o que você está adiando e faça só dois minutos. Depois decida se continua.',
+    metodo: 'pomodoro',
+  },
+  {
+    id: 'foco-dizer-nao',
+    tema: 'foco',
+    titulo: 'Todo sim custa um não',
+    abertura: 'Quando você aceita uma coisa nova, tira tempo de outra que já estava lá. Quase sempre sem perceber qual.',
+    corpo: [
+      'A agenda parece ter espaço até o dia chegar. É fácil dizer sim para daqui a três semanas, porque a pessoa de daqui a três semanas parece descansada e cheia de tempo. Quando a data chega, ela é você, tão ocupada quanto hoje.',
+      'Um bom teste: **"Se fosse amanhã, eu aceitaria?"** Se a resposta for não, é provável que você também não queira no dia.',
+      'Dizer não fica mais leve com uma frase pronta. Algumas que funcionam: "Obrigado por lembrar de mim, mas agora não consigo." "Esta semana não dá; me procura no mês que vem?" "Consigo ajudar com esta parte, com o resto não." Curto e gentil. Explicação comprida vira negociação.',
+      'E existe o não para você mesmo: o projeto novo, o curso em promoção, mais um hábito. Ideia boa pode esperar numa lista. **Foco não é fazer mais: é deixar de lado coisas boas** para terminar as que você já escolheu.',
+    ],
+    hoje: 'Olhe a sua semana e ache um compromisso que você não aceitaria se fosse amanhã. Dá para desmarcar ou diminuir?',
+    metodo: 'gtd',
+  },
+  {
+    id: 'foco-pausa-de-verdade',
+    tema: 'foco',
+    titulo: 'Pausa de verdade',
+    abertura: 'Parar de trabalhar para olhar o celular não é pausa. É só trocar de tela.',
+    corpo: [
+      'A atenção cansa como um músculo cansa. Depois de um tempo, você lê sem entender e erra bobagem. Insistir nessa hora costuma sair mais caro do que parar cinco minutos.',
+      'Mas nem toda parada descansa. Rolar vídeos e notícias continua enchendo a cabeça de informação, e ainda deixa aquela vontade de ver só mais um. Você volta mais cansado do que saiu.',
+      '**Pausa boa muda o corpo de lugar.** Levantar, beber água, olhar pela janela para um ponto distante, alongar o pescoço, dar uma volta na casa. É sem graça de propósito: a cabeça precisa de um pouco de vazio para arrumar o que entrou.',
+      'Um ritmo que serve para muita gente é parar cinco minutos a cada 25 ou 30, e um pouco mais a cada duas horas. Não precisa ser exato. O importante é **parar antes de estar esgotado** e saber como vai voltar: deixe anotado o próximo passo e a volta fica fácil.',
+    ],
+    hoje: 'Faça uma pausa de cinco minutos sem tela nenhuma. De pé, com água e janela.',
+    metodo: 'pomodoro',
+  },
+
+  // ---------- Rotina ----------
+  {
+    id: 'rotina-ancora',
+    tema: 'rotina',
+    titulo: 'Pendure o novo no que já existe',
+    abertura: 'Você já tem dezenas de hábitos firmes: escovar os dentes, fazer café, trancar a porta. Use um deles como gancho.',
+    corpo: [
+      'O hábito novo costuma falhar por um motivo bobo: a gente esquece. "Vou alongar todo dia" não diz quando, e o dia passa.',
+      'A saída é amarrar o novo a algo que já acontece sozinho: **"Depois de [o que já faço], eu [o novo]."** Depois de passar o café, tomo o remédio. Depois de escovar os dentes, alongo um minuto. Depois de sentar no ônibus, leio duas páginas.',
+      'O gancho precisa ser **bem definido**. "Depois do almoço" é vago; "depois de pôr o prato na pia" é um momento exato. E ele deve acontecer com a mesma frequência do hábito: não adianta pendurar algo diário no dia da feira.',
+      'Repare também no lugar. Se o gancho é na cozinha e o hábito é no quarto, o caminho entre os dois é cheio de distração. Aproxime: deixe o livro ao lado da cafeteira, o fio dental em cima da escova.',
+      'Comece com um gancho só. Quando ele estiver tão automático que você estranha quando falta, pendure o próximo.',
+    ],
+    hoje: 'Complete a frase: "Depois de ____, eu ____." Faça uma vez ainda hoje.',
+    metodo: 'habitos-atomicos',
+  },
+  {
+    id: 'rotina-noite-antes',
+    tema: 'rotina',
+    titulo: 'A manhã começa na noite anterior',
+    abertura: 'Manhã corrida quase nunca é culpa da manhã. É um monte de decisão pequena que ficou para a pior hora.',
+    corpo: [
+      'Que roupa? Cadê a chave? O que tem para comer? O que era mesmo que eu tinha que levar? Cada pergunta é pequena, mas todas juntas, com sono e com pressa, estragam o humor antes das oito.',
+      '**Dez minutos à noite** resolvem quase tudo. Separe a roupa. Deixe bolsa, chave e documentos no mesmo lugar, perto da porta. Adiante o café. Olhe a agenda de amanhã e escolha a coisa mais importante do dia.',
+      'Além de poupar tempo, isso ajuda a dormir. Boa parte do que fica rodando na cabeça na cama é medo de esquecer. Quando está tudo separado e anotado, sobra menos para lembrar.',
+      'Não transforme isso em mais uma obrigação enorme. Se a lista da noite passar de dez minutos, corte. Em dia muito cansado, faça só um item, o que mais atrapalha a sua manhã. **Pense nisso como um favor** que você de hoje faz para você de amanhã, que vai acordar com sono e vai agradecer.',
+    ],
+    hoje: 'Antes de deitar, resolva a decisão que mais atrasa a sua manhã. Só ela.',
+    metodo: 'gtd',
+  },
+  {
+    id: 'rotina-dia-ruim',
+    tema: 'rotina',
+    titulo: 'A versão do dia ruim',
+    abertura: 'Toda rotina funciona em dia bom. A que dura é a que tem um plano para o dia ruim.',
+    corpo: [
+      'Você planejou 40 minutos de treino. Aí o filho adoeceu, a reunião atrasou, você dormiu mal. Com um plano só, as opções são cumprir tudo ou não fazer nada. E quase sempre ganha o nada.',
+      'Por isso, defina **duas versões** de cada hábito importante. A normal, para dias comuns, e a mínima, para dias ruins. Treino: 40 minutos ou dez agachamentos. Leitura: um capítulo ou uma página. Arrumar a casa: um cômodo ou só a pia.',
+      'A versão mínima parece inútil, mas não está ali pelo resultado do dia. Ela mantém viva a ideia de que **você é alguém que faz aquilo**. Voltar amanhã depois de um dia mínimo é fácil. Voltar depois de duas semanas paradas é começar de novo.',
+      'Combine antes o que conta como dia ruim, para não decidir na hora do cansaço. E use a versão mínima sem culpa: ela faz parte do plano, não é uma falha dele.',
+      'Se você está usando a mínima quase todo dia, é um recado: a versão normal está grande demais. Diminua.',
+    ],
+    hoje: 'Escolha um hábito seu e escreva a versão de dois minutos dele.',
+    metodo: 'kaizen',
+  },
+  {
+    id: 'rotina-falhou-um-dia',
+    tema: 'rotina',
+    titulo: 'Falhou um dia? Tudo bem',
+    abertura: 'Perder um dia não quebra um hábito. O que quebra é a conversa que a gente tem consigo depois.',
+    corpo: [
+      'Conhece esta? "Já furei a dieta no almoço, então hoje já era." Um deslize pequeno vira desculpa para largar o dia, depois a semana. O estrago não veio do almoço, veio do **"já que"**.',
+      'Pesquisas com pessoas criando hábitos observaram que faltar um dia, de vez em quando, quase não mudou o resultado no fim. Mostraram também que o tempo para um hábito pegar **varia muito**: para uns, poucas semanas; para outros, vários meses. Então, se o seu está demorando, você não está fazendo errado.',
+      'Uma regra simples ajuda: **não falhar duas vezes seguidas**. Uma falta é acidente. Duas começam a virar o novo costume. Depois de uma falta, o próximo dia é o que mais importa, nem que seja na versão mínima.',
+      'E troque a bronca por curiosidade. Em vez de "eu não tenho jeito", pergunte "o que atrapalhou ontem?". Quase sempre a resposta é prática: horário ruim, cansaço, faltou preparar. Coisa prática se conserta.',
+    ],
+    hoje: 'Tem algum hábito parado? Faça a menor versão dele hoje, sem tentar compensar os dias perdidos.',
+    metodo: 'habitos-atomicos',
+  },
+  {
+    id: 'rotina-semana-olhada',
+    tema: 'rotina',
+    titulo: 'Quinze minutos para olhar a semana',
+    abertura: 'Sem parar para olhar, uma semana empurra a outra. Quinze minutos bastam para voltar ao volante.',
+    corpo: [
+      'No dia a dia a gente resolve o que grita mais alto. O importante, que costuma ser silencioso, vai ficando: a consulta, o curso, a visita à avó. Uma olhada por semana é o momento de ouvir o que não grita.',
+      'Escolha um horário fixo, de preferência calmo. Domingo à tarde funciona para muita gente, sexta no fim do expediente para outras. Depois responda **três perguntas**: O que deu certo? O que ficou para trás, e ainda importa? O que não pode faltar na próxima semana?',
+      'A segunda pergunta tem um detalhe: **"ainda importa?"**. Muita pendência perde o sentido sozinha, e riscar também é resolver. O que importa de verdade ganha dia e hora.',
+      'Para a próxima semana, escolha no máximo três prioridades. Com dez, nenhuma é prioridade. E deixe espaços vazios, porque imprevisto não é exceção, acontece toda semana.',
+      'Não precisa ficar bonito. Uma revisão torta feita toda semana vale mais do que uma perfeita feita em janeiro.',
+    ],
+    hoje: 'Marque na agenda 15 minutos para olhar a próxima semana. Trate como um compromisso.',
+    metodo: 'gtd',
+  },
+  {
+    id: 'rotina-menos-coisas',
+    tema: 'rotina',
+    titulo: 'Rotina boa tem folga',
+    abertura: 'Se a sua rotina só funciona quando nada dá errado, ela não é uma rotina. É uma torcida.',
+    corpo: [
+      'É tentador preencher cada meia hora. No papel, cabe tudo: exercício, leitura, inglês, marmita, meditação. Aí o ônibus atrasa quinze minutos e o castelo inteiro cai.',
+      'Quase tudo demora mais do que a gente imagina, porque imaginamos a versão sem problemas. Um jeito honesto de planejar é **somar metade do tempo**: se acha que leva 20 minutos, reserve 30. Se sobrar, ótimo.',
+      'Deixe também um **bloco vazio por dia**. Ele não é preguiça, é amortecedor: recebe o que atrasou, o que apareceu, ou só um descanso. Quem não reserva folga acaba tirando do sono.',
+      'E coloque uma coisa nova de cada vez. Quem começa cinco hábitos na segunda costuma chegar à sexta com nenhum. Um que pega abre caminho para o próximo.',
+      'Um bom sinal de que a rotina está do tamanho certo: você consegue cumprir numa semana comum, sem heroísmo, e ainda sobra vontade de fazer de novo na outra.',
+    ],
+    hoje: 'Olhe o plano de amanhã e tire uma coisa. Deixe o espaço dela vazio.',
+    metodo: 'kaizen',
+  },
+
+  // ---------- Mente ----------
+  {
+    id: 'mente-depende-de-voce',
+    tema: 'mente',
+    titulo: 'Separe o que depende de você',
+    abertura: 'Antes de se preocupar, pergunte: isso está no meu controle? Se não está, solte. Se está, dê o primeiro passo ainda hoje.',
+    corpo: [
+      'A ideia tem quase dois mil anos e vem dos estoicos. Epicteto, que foi escravizado antes de virar professor, começava por aí: algumas coisas dependem de nós, outras não. Boa parte do sofrimento vem de **misturar as duas pilhas**.',
+      'Pense numa entrevista de emprego. Não depende de você: os outros candidatos, o humor de quem entrevista, a decisão final. Depende: preparar as respostas, dormir cedo, chegar antes, perguntar com interesse.',
+      'Quando a preocupação cai na primeira pilha, não há o que fazer, e ficar girando nela só cansa. Quando cai na segunda, ela tem um próximo passo, e **dar esse passo alivia mais do que pensar nele**.',
+      'Soltar não quer dizer não se importar. Você pode torcer muito pelo resultado e, ainda assim, gastar a energia só na sua parte. É como o agricultor: ele prepara a terra, planta e rega. A chuva, ele espera.',
+      'Se a separação não vier fácil, escreva. Duas colunas numa folha, "depende de mim" e "não depende", costumam esclarecer em cinco minutos o que rodou na cabeça o dia inteiro.',
+    ],
+    hoje: 'Pegue uma preocupação e divida em duas colunas. Faça um item da coluna "depende de mim".',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'mente-por-que-adia',
+    tema: 'mente',
+    titulo: 'Por que a gente adia',
+    abertura: 'Adiar raramente é preguiça. Na maioria das vezes, é um jeito de fugir de um sentimento ruim que a tarefa traz.',
+    corpo: [
+      'Repare no que você adia. Dificilmente é só "trabalho": é o trabalho que dá medo de errar, tédio, confusão ou vergonha de já estar atrasado. Ao trocar de coisa, o incômodo some na hora. **O alívio é o prêmio**, e por isso o costume se repete.',
+      'O problema é que o alívio dura pouco. A tarefa continua lá, agora com menos prazo e mais culpa. E a culpa vira mais um sentimento ruim do qual fugir.',
+      'Se a raiz é um sentimento, brigar consigo piora. Funciona melhor **dar nome a ele**: "estou adiando porque não sei por onde começar", "porque tenho medo de ficar ruim". Cada nome pede uma saída diferente. Confusão pede dividir em passos. Medo pede um rascunho feio, que ninguém vai ver. Tédio pede música, companhia ou um tempo curto marcado no relógio.',
+      'Tratar-se com gentileza ajuda de verdade: quem se perdoa por ter adiado tende a voltar mais fácil do que quem se castiga.',
+      'Se adiar atrapalha muito a sua vida, há bastante tempo e em várias áreas, vale conversar com um profissional.',
+    ],
+    hoje: 'Complete a frase: "Estou adiando ____ porque sinto ____." Depois escolha o menor passo.',
+    metodo: 'pomodoro',
+  },
+  {
+    id: 'mente-pensamento-nao-e-fato',
+    tema: 'mente',
+    titulo: 'Pensamento não é fato',
+    abertura: '"Vai dar errado." "Ela está brava comigo." A cabeça fala com muita certeza sobre coisas que ela não sabe.',
+    corpo: [
+      'A mente está o tempo todo completando lacunas. Um amigo demora a responder, e em segundos existe uma história pronta: ele se chateou. Pode ser. Também pode estar no banho. O fato é só **"não respondeu ainda"**; o resto é palpite.',
+      'Um truque pequeno cria distância: ponha **"estou tendo o pensamento de que"** na frente. "Vou fracassar" vira "estou tendo o pensamento de que vou fracassar". A frase continua lá, mas deixa de ser uma sentença e vira algo que passou pela cabeça.',
+      'Depois, faça três perguntas. O que eu sei de fato? Que outra explicação seria possível? O que eu diria a um amigo que pensasse isso? A última costuma ser a mais justa, porque com os outros somos menos duros.',
+      'Não é para pensar positivo à força nem para discutir com cada ideia. Às vezes o pensamento ruim está certo e pede uma atitude. A questão é **conferir antes de acreditar**.',
+      'Se os pensamentos são muito pesados ou não dão descanso, não carregue sozinho: procurar um psicólogo ou um médico é um cuidado, não um exagero.',
+    ],
+    hoje: 'Quando vier um pensamento duro, escreva ao lado o que é fato e o que é palpite.',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'mente-dar-nome',
+    tema: 'mente',
+    titulo: 'Dê nome ao que sente',
+    abertura: '"Estou mal" é uma névoa. "Estou decepcionado porque contava com aquilo" já é uma coisa com contorno, e dá para lidar.',
+    corpo: [
+      'Muita gente aprendeu só três palavras: bem, mal e cansado. Mas mal pode ser triste, irritado, ansioso, envergonhado, com ciúme, sozinho. São coisas diferentes e pedem coisas diferentes. **Quem está sozinho precisa de companhia; quem está exausto precisa de silêncio.**',
+      'Dar nome ajuda também a baixar o volume. Quando você põe em palavras o que está sentindo, sai um pouco de dentro da emoção e passa a olhar para ela. Ela não some, mas aperta menos.',
+      'Tente ir além da primeira palavra. Raiva, por exemplo, muitas vezes está na frente de outra coisa: mágoa, medo, cansaço. Pergunte: **"e por baixo disso, o que tem?"**',
+      'Observe o corpo, que costuma avisar primeiro. Ombro duro, aperto no peito, estômago embrulhado, vontade de sumir. Com o tempo, você reconhece o sinal antes de explodir ou travar.',
+      'Não existe sentimento errado. Existe o que você faz com ele. E perceber o que sente é o que abre o espaço para escolher.',
+    ],
+    hoje: 'No fim do dia, escreva uma palavra para o que sentiu, sem usar "bem", "mal" nem "cansado". Escreva também o porquê.',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'mente-comparacao',
+    tema: 'mente',
+    titulo: 'A comparação que não é justa',
+    abertura: 'Você compara o seu dia inteiro, com louça e dúvida, com os melhores quinze segundos do dia de outra pessoa.',
+    corpo: [
+      'Comparar é natural. A gente se mede pelos outros desde criança. O que mudou foi a quantidade: antes era o vizinho, hoje são centenas de pessoas por dia, todas mostrando a viagem, a promoção, o corpo, a casa arrumada.',
+      'Ninguém publica a briga, o boleto atrasado, a noite sem dormir. Então a conta já nasce torta: **os seus bastidores contra o palco dos outros**.',
+      'Uma comparação mais honesta é com você mesmo. O que você sabe hoje que não sabia há um ano? O que ficou mais fácil? O que deixou de doer? Isso mede o seu caminho, com as suas condições de partida.',
+      'A inveja, aliás, pode ser útil como pista. Quando algo incomodar, pergunte **o que ali você queria para si**. Às vezes é aquilo mesmo e vira um plano. Às vezes é só o descanso, ou o reconhecimento, e dá para buscar de outro jeito.',
+      'E cuide da entrada. Se um perfil sempre deixa você pior, silenciar não é drama. É escolher o que entra na sua casa.',
+    ],
+    hoje: 'Silencie um perfil que deixa você para baixo. E anote uma coisa que hoje é mais fácil do que há um ano.',
+    metodo: 'kaizen',
+  },
+  {
+    id: 'mente-hora-de-se-preocupar',
+    tema: 'mente',
+    titulo: 'Hora marcada para se preocupar',
+    abertura: 'Mandar a preocupação embora não funciona. Pedir para ela voltar às seis da tarde funciona melhor do que parece.',
+    corpo: [
+      'Tente não pensar num urso branco. Pronto, lá está ele. Com a preocupação é parecido: quanto mais se empurra, mais ela volta. A saída é não brigar, e sim **marcar um horário**.',
+      'Reserve 15 minutos por dia, sempre na mesma hora e longe da hora de dormir. Quando uma preocupação aparecer fora desse horário, anote em poucas palavras e diga a si: "isso é para as seis". Depois volte ao que estava fazendo.',
+      'Na hora marcada, abra a lista. Para cada item, pergunte se existe **algo que você possa fazer**. Se existe, escreva o próximo passo e quando. Se não existe, reconheça isso e passe adiante. Acabou o tempo, feche a lista.',
+      'Duas coisas costumam acontecer. Boa parte dos itens já perdeu a força quando chega a hora. E o resto do dia fica mais leve, porque a preocupação tem lugar certo e não precisa disputar espaço o tempo todo.',
+      'No começo você vai precisar adiar o mesmo assunto várias vezes. Faz parte do treino. Se a ansiedade tira o seu sono ou atrapalha os seus dias, procure ajuda profissional: existe tratamento, e ele funciona para muita gente.',
+    ],
+    hoje: 'Escolha a sua hora de se preocupar e anote nela a primeira preocupação que aparecer.',
+    metodo: 'gtd',
+  },
+
+  // ---------- Autocuidado ----------
+  {
+    id: 'cuidado-descanso',
+    tema: 'autocuidado',
+    titulo: 'Descanso também é tarefa',
+    abertura: 'Quem só descansa quando termina tudo não descansa nunca, porque tudo não termina.',
+    corpo: [
+      'Muita gente trata o descanso como prêmio: primeiro mereço, depois paro. Só que a lista se enche sozinha, e o prêmio fica sempre para depois. Até o corpo cobrar de uma vez, com gripe, dor ou irritação com quem não tem nada a ver.',
+      'Descansar é parte do trabalho, como abastecer é parte da viagem. **Ninguém chama de preguiçoso o carro que para no posto.**',
+      'Existem cansaços diferentes. Quem passou o dia sentado pensando descansa se mexendo. Quem passou o dia em pé descansa deitado. Quem passou o dia com gente descansa em silêncio, e quem passou sozinho descansa conversando. Pergunte **do que você está cansado** antes de escolher como parar.',
+      'Ponha o descanso na agenda, com hora, como qualquer compromisso. Pode ser pouco: vinte minutos sem fazer nada útil. Sem aproveitar para adiantar alguma coisinha.',
+      'A culpa aparece no começo, e tudo bem. Ela é só um costume antigo reclamando. Se mesmo descansando o cansaço não passa por semanas, vale procurar um médico para investigar.',
+    ],
+    hoje: 'Marque 20 minutos de descanso de verdade e diga em voz alta: "isto está na minha lista".',
+    metodo: 'kaizen',
+  },
+  {
+    id: 'cuidado-basico',
+    tema: 'autocuidado',
+    titulo: 'O básico: sono, água e luz',
+    abertura: 'Antes de procurar o que há de errado com você, confira: dormi? Bebi água? Vi a luz do dia?',
+    corpo: [
+      'Uma planta murcha não precisa de conselho, precisa de água e janela. Com a gente não é tão simples, mas é um bom **primeiro lugar para olhar**. Muito dia péssimo é um dia normal vivido com quatro horas de sono.',
+      '**Sono.** A maioria dos adultos precisa de sete horas ou mais. O que mais ajuda é a regularidade: dormir e acordar em horários parecidos, inclusive no fim de semana. Diminuir a luz e as telas na última hora também conta.',
+      '**Água.** Uma garrafa à vista faz mais do que qualquer meta. O que está na frente a gente bebe. O que está no armário a gente esquece. Em dias quentes ou com exercício, precisa de mais.',
+      '**Luz.** Alguns minutos ao ar livre pela manhã ajudam o corpo a entender que o dia começou, e a ter sono na hora certa. Vale até com o céu nublado. Se der para andar um pouco junto, melhor ainda.',
+      'Nada disso resolve todos os problemas. Mas quase todo problema fica mais difícil sem isso. E, se o sono vai mal há semanas, converse com um médico.',
+    ],
+    hoje: 'Encha uma garrafa de água e deixe à vista. Depois, saia dez minutos para a luz do dia.',
+    metodo: 'habitos-atomicos',
+  },
+  {
+    id: 'cuidado-falar-consigo',
+    tema: 'autocuidado',
+    titulo: 'Fale consigo como com um amigo',
+    abertura: 'Se um amigo contasse que errou, você diria "como você é burro"? Então por que diz isso para si?',
+    corpo: [
+      'A gente guarda as frases mais duras para o espelho. Muitas vezes por achar que a bronca faz andar. Ela até faz, por um tempo, do mesmo jeito que o medo faz correr. Mas ninguém aprende bem com medo, e quem espera pancada **começa a esconder os erros, até de si**.',
+      'Ser gentil consigo não é passar a mão na cabeça nem fingir que não errou. Um bom amigo não mente para você. Ele diz: "É, essa não foi boa. Acontece. O que dá para fazer agora?" Tem verdade e tem cuidado na mesma frase.',
+      'Dá para treinar em três passos. Primeiro, reconheça: **"isto está difícil"**. Depois, lembre que errar é de gente, não um defeito só seu. Por fim, pergunte o que você diria a alguém querido na mesma situação, e diga isso a si, com o mesmo tom.',
+      'No começo soa falso. Continue. O jeito que você fala consigo foi aprendido, e o que foi aprendido pode ser trocado, uma frase por vez.',
+    ],
+    hoje: 'Na próxima vez que se xingar, pare e refaça a frase como se fosse para um amigo.',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'cuidado-corpo-em-movimento',
+    tema: 'autocuidado',
+    titulo: 'Mexer um pouco já conta',
+    abertura: 'O melhor exercício não é o mais completo. É aquele que você faz de novo na semana que vem.',
+    corpo: [
+      'A ideia de que exercício só vale com roupa certa, academia e uma hora livre deixa muita gente no sofá. O corpo não sabe se aquilo é treino. Ele sabe se você se mexeu.',
+      'A recomendação geral para adultos fica em torno de **150 minutos por semana** de atividade moderada, aquela em que dá para conversar, mas não para cantar. Dá pouco mais de 20 minutos por dia, e pode ser em pedaços. Quem está parado ganha já nos primeiros minutos, bem antes de chegar lá.',
+      'Esconda movimento na sua vida: descer um ponto antes, ir a pé à padaria, falar ao telefone andando, dançar uma música enquanto a comida esquenta. Some a isso algum exercício de força, duas vezes por semana, nem que seja sentar e levantar da cadeira.',
+      'E escolha algo de que você goste, ou pelo menos não odeie. **Gostar é o que faz voltar.**',
+      'Se você tem alguma doença, dor ou está parado há muito tempo, converse com um profissional de saúde antes de aumentar o ritmo.',
+    ],
+    hoje: 'Ande dez minutos. Não precisa trocar de roupa nem contar passos.',
+    metodo: 'habitos-atomicos',
+  },
+  {
+    id: 'cuidado-limites',
+    tema: 'autocuidado',
+    titulo: 'Limite não é grosseria',
+    abertura: 'Dizer até onde você vai não afasta quem gosta de você. Mostra a essas pessoas como ficar perto.',
+    corpo: [
+      'Quem não põe limite costuma pagar em ressentimento. Você aceita, engole, sorri e, semanas depois, explode por causa de um copo na pia. O copo não era o assunto.',
+      'Limite fala do que **você** vai fazer, não do que o outro deve ser. "Você é folgado" é acusação. "Depois das oito eu não respondo mensagem de trabalho" é limite: claro, sobre você, fácil de entender.',
+      'Um formato que ajuda: **o que acontece, como fica para mim, o que eu preciso.** "Quando a visita chega sem avisar, eu fico atrapalhado. Preciso que me mandem uma mensagem antes." Diga com calma, de preferência longe da hora da raiva.',
+      'Algumas pessoas vão estranhar, principalmente as que se acostumaram com o seu sim. Estranhar não quer dizer que você errou. Repita a mesma frase, sem aumentar o volume nem a explicação.',
+      'Comece por um limite pequeno, com alguém seguro. Vai dar um frio na barriga, e ele passa. E, se em alguma relação dizer não dá medo de verdade, procure apoio: isso não é para resolver sozinho.',
+    ],
+    hoje: 'Escreva um limite de que você precisa, começando com "eu". Não precisa dizer hoje, só escrever.',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'cuidado-gente',
+    tema: 'autocuidado',
+    titulo: 'Gente também é cuidado',
+    abertura: 'Quando a vida aperta, a primeira coisa que a gente corta são os amigos. Costuma ser a última que deveria sair.',
+    corpo: [
+      'Autocuidado virou sinônimo de coisa que se faz sozinho: banho longo, chá, máscara no rosto. É bom, mas falta a metade. **A gente se recupera na companhia dos outros.** Uma risada, um abraço, alguém que ouve sem pressa.',
+      'O afastamento raramente é decisão. É a mensagem que você ia responder com calma, e já faz três meses. Aí vem a vergonha da demora, e a vergonha demora mais um pouco.',
+      'Quase sempre o outro lado também está com saudade e sem jeito. Não precisa de texto comprido nem de desculpa elaborada. **"Lembrei de você hoje, como você está?"** resolve.',
+      'Para não depender de lembrar, crie encontros que se repetem: o café do primeiro sábado, a ligação para a mãe na quarta, a caminhada com o vizinho. O que tem dia certo não precisa ser combinado toda vez.',
+      'E conte as coisas difíceis para alguém. Não para que resolvam, só para não carregar sozinho. Quem gosta de você prefere saber.',
+    ],
+    hoje: 'Mande uma mensagem curta para alguém de quem você sente falta.',
+    metodo: 'habitos-atomicos',
+  },
+
+  // ---------- Dinheiro ----------
+  {
+    id: 'dinheiro-pague-voce',
+    tema: 'dinheiro',
+    titulo: 'Pague você primeiro',
+    abertura: 'Guardar o que sobra no fim do mês quase nunca dá certo, porque quase nunca sobra. Inverta a ordem.',
+    corpo: [
+      'O caminho de costume é receber, pagar contas, gastar e guardar o resto. Como o gasto se ajusta ao que está na conta, o resto tende a zero.',
+      '**Pagar você primeiro** é separar uma parte logo que o dinheiro entra, antes de qualquer gasto que possa esperar. Você passa a viver com o que ficou, e se adapta mais rápido do que imagina.',
+      'O valor importa menos do que o costume. Se 10% apertam, comece com 2%, ou com um valor fixo que não assuste. Quando a renda subir ou uma parcela acabar, aumente um pouco. O que você nunca chegou a gastar não faz falta.',
+      'Duas ajudas: deixe **automático**, com uma transferência programada para o dia do pagamento, e **separado**, fora da conta do dia a dia. Dinheiro à vista pede para ser usado.',
+      'Uma ressalva importante: se há dívida cara, como a do cartão ou do cheque especial, ela costuma crescer mais rápido do que qualquer reserva. Nesse caso, guarde um mínimo para emergências e use o resto para sair dela.',
+    ],
+    hoje: 'Escolha um valor pequeno e separe hoje mesmo, ou programe para o dia em que você recebe.',
+    metodo: 'habitos-atomicos',
+  },
+  {
+    id: 'dinheiro-24-horas',
+    tema: 'dinheiro',
+    titulo: 'A regra das 24 horas',
+    abertura: 'Quis comprar algo que não estava nos planos? Pode comprar. Amanhã.',
+    corpo: [
+      'A vontade de comprar é uma onda: sobe rápido, parece que não vai passar, e passa. As lojas sabem disso, e por isso a oferta termina hoje, restam duas unidades e o cartão já está salvo.',
+      'A regra é não decidir no alto da onda. Para compras fora do planejado, **espere 24 horas**. Coloque numa lista, com o preço, e feche a página. Para valores maiores, espere uma semana, ou até um mês.',
+      'No dia seguinte, faça três perguntas. Ainda quero? Onde vou guardar ou usar? **Quantas horas do meu trabalho isto custa?** Transformar preço em horas muda bastante coisa de tamanho.',
+      'Se ainda fizer sentido e couber no mês, compre com gosto, sem culpa. A regra não é contra comprar. É contra comprar sem ter decidido.',
+      'E se a promoção acabar? Outra virá. O desconto em algo de que você não precisava continua sendo um gasto.',
+    ],
+    hoje: 'Tire o cartão salvo de uma loja que você usa muito. Um passo a mais já esfria a pressa.',
+    metodo: 'estoicismo',
+  },
+  {
+    id: 'dinheiro-reserva',
+    tema: 'dinheiro',
+    titulo: 'O colchão que deixa dormir',
+    abertura: 'A reserva de emergência não serve para render. Serve para uma geladeira quebrada não virar uma dívida de um ano.',
+    corpo: [
+      'Imprevisto não é azar raro. Todo ano alguma coisa quebra, adoece ou muda. Quem não tem reserva paga duas vezes: o conserto e os juros do conserto.',
+      'A referência mais comum é juntar de **três a seis meses das suas despesas básicas**, e mais do que isso para quem tem renda que varia. Parece muito, e de uma vez é mesmo. Por isso, vá por degraus.',
+      'Primeiro degrau: o valor de um susto pequeno, como um pneu ou um remédio. Depois, um mês de despesas básicas. Só então pense no resto. **Cada degrau já protege**, não precisa chegar ao último para valer.',
+      'A reserva precisa de duas qualidades: segurança e acesso rápido. Ela tem de estar lá, inteira, no dia em que você precisar. Por isso não é o lugar de arriscar.',
+      'Combine consigo o que é emergência: algo **necessário, urgente e que você não esperava**. Promoção não é. IPVA também não, porque tem data todo ano. Usou? É para isso que ela existe. Reponha aos poucos, sem culpa.',
+    ],
+    hoje: 'Some as suas despesas básicas de um mês: moradia, comida, contas, transporte e remédios. Esse é o seu número.',
+    metodo: 'kaizen',
+  },
+  {
+    id: 'dinheiro-anotar',
+    tema: 'dinheiro',
+    titulo: 'Anote antes de cortar',
+    abertura: 'Antes de decidir onde economizar, descubra para onde o dinheiro vai. A resposta quase sempre surpreende.',
+    corpo: [
+      'Pergunte a alguém quanto gasta com comida fora de casa e a pessoa vai dizer um número. Some de verdade e o número costuma ser bem outro. Não é mentira: **os gastos pequenos não deixam lembrança**.',
+      'Por isso, o primeiro passo não é cortar. É olhar. Por 30 dias, anote tudo na hora em que gasta, sem mudar nada e sem se julgar. O café, o aplicativo, a taxa do banco. Leva dez segundos por gasto.',
+      'No fim do mês, junte por tipo e procure duas coisas. O que você **nem lembrava** que pagava, como assinaturas esquecidas. E o que você paga e **não te deixa mais feliz**. É por aí que se corta, porque quase não dói.',
+      'Não corte o que faz bem só porque é supérfluo. O jantar com os amigos pode ser o melhor dinheiro do mês. Um orçamento sem nenhum prazer dura pouco, como dieta de alface.',
+      'Só de anotar, muita gente já gasta menos. A pergunta "vou ter que anotar isto?" dá a pausa que faltava.',
+    ],
+    hoje: 'Anote todos os gastos de hoje, inclusive os menores. Só hoje, para experimentar.',
+    metodo: 'gtd',
+  },
+  {
+    id: 'dinheiro-divida',
+    tema: 'dinheiro',
+    titulo: 'Tire a dívida do escuro',
+    abertura: 'Dívida assusta mais quando a gente não olha. O primeiro alívio vem antes de pagar: vem de saber o tamanho.',
+    corpo: [
+      'Fugir do extrato é humano. Mas, no escuro, os juros continuam trabalhando, e a imaginação também. Separe meia hora, respire e faça uma lista: **para quem deve, quanto falta, qual o juro e qual a parcela**.',
+      'Depois, escolha uma ordem. Pagar primeiro **a de juro mais alto** é o que sai mais barato, e costuma ser o cartão ou o cheque especial. Pagar primeiro a menor dá uma vitória rápida e ânimo para seguir. As duas funcionam. A melhor é a que você consegue manter.',
+      'Nas outras, pague o combinado para não atrasar. Quando uma acabar, junte o valor dela à próxima. A bola de neve passa a rolar a seu favor.',
+      '**Negocie.** Peça desconto à vista, prazo maior, juro menor. Às vezes vale trocar uma dívida cara por outra mais barata, desde que você compare o custo total, e não só o tamanho da parcela.',
+      'Desconfie de quem promete limpar o nome cobrando adiantado. E, se a dívida passou do que dá para pagar sem faltar o básico, procure o Procon ou a Defensoria Pública da sua cidade. A orientação é gratuita.',
+    ],
+    hoje: 'Escreva numa folha todas as suas dívidas, com valor e juro. Só escrever já é o passo de hoje.',
+    metodo: 'gtd',
+  },
+  {
+    id: 'dinheiro-conversa',
+    tema: 'dinheiro',
+    titulo: 'Conversar sobre dinheiro sem brigar',
+    abertura: 'Briga por dinheiro quase nunca é por dinheiro. É por medo, por liberdade ou por se sentir sozinho na conta.',
+    corpo: [
+      'Cada um chega com a sua história. Quem viu faltar em casa pode precisar guardar para ficar tranquilo. Quem ouviu a vida inteira que não podia pode precisar gastar um pouco para se sentir livre. Nenhum dos dois é o errado. **Pergunte a história antes de discutir o número.**',
+      'Escolha a hora. Nunca no susto da fatura, nem com fome ou com sono. Marque um dia por mês, com café, e deixe curto: 20 minutos. O que entrou, o que saiu, o que vem pela frente e um plano para algo bom.',
+      'Troque "você gastou" por "nós gastamos" ou "eu fico preocupado quando". A acusação faz o outro se defender; o plano em comum põe os dois do mesmo lado da mesa.',
+      'Uma ideia que evita muito atrito: cada um tem **um valor livre**, do tamanho que der, para usar sem explicar. As contas da casa são da casa; esse pedaço é de cada um.',
+      'Vale para casal, para pais e filhos, para quem divide aluguel. E vale combinar antes de emprestar: quanto, até quando, e se você ficaria bem caso não voltasse.',
+    ],
+    hoje: 'Pergunte a alguém da sua casa: "como era o dinheiro na sua família quando você era criança?" Só escute.',
+    metodo: 'kaizen',
+  },
+];
