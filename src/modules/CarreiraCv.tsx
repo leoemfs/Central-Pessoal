@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store';
 import type { CvHead, ResumeItem } from '../types';
 import { CV_MODELS, cvFileName, cvHtml, type CvModel } from '../curriculoPdf';
+import { cvPdf } from '../curriculoArquivo';
+import { ExportarDrive } from './ExportarDrive';
 import { fromLinkedIn, linkedinText, newFromLinkedIn, readZipCsv, type LinkedInImport } from '../linkedin';
 import { Field, Icon, notify, Segmented, Sheet, Toggle } from '../ui';
 import { uid } from '../utils';
@@ -75,16 +77,27 @@ export function CvExportSheet({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       size="wide"
       footer={
-        <button
-          type="button"
-          className="btn primary block"
-          onClick={() => {
-            if (!data.career.resume.length) return notify('Currículo vazio', 'Adicione experiências, formação ou habilidades antes.');
-            printHtml(html, cvFileName(doc));
-          }}
-        >
-          <Icon name="download" size={18} /> Salvar em PDF
-        </button>
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              if (!data.career.resume.length) return notify('Currículo vazio', 'Adicione experiências, formação ou habilidades antes.');
+              printHtml(html, cvFileName(doc));
+            }}
+          >
+            <Icon name="download" size={18} /> Salvar em PDF
+          </button>
+          <ExportarDrive
+            label="Salvar no Drive"
+            blocked={() => {
+              if (data.career.resume.length) return false;
+              notify('Currículo vazio', 'Adicione experiências, formação ou habilidades antes.');
+              return true;
+            }}
+            make={async () => ({ name: `${cvFileName(doc)}.pdf`, mark: `curriculo-${model}`, blob: new Blob([(await cvPdf(doc)) as BlobPart], { type: 'application/pdf' }) })}
+          />
+        </div>
       }
     >
       <Segmented label="Modelo" value={model} onChange={setModel} options={CV_MODELS.map((m) => ({ value: m.id, label: m.label }))} />
@@ -110,7 +123,7 @@ export function CvExportSheet({ onClose }: { onClose: () => void }) {
         ))}
       <Paper html={html} />
       <p className="muted small" style={{ margin: 0 }}>
-        Abre a tela de imprimir do aparelho: escolha <b>Salvar como PDF</b>. Dica: numa experiência, linhas começadas com "-" viram tópicos.
+        <b>Salvar em PDF</b> abre a tela de imprimir do aparelho: escolha <b>Salvar como PDF</b>. Dica: numa experiência, linhas começadas com "-" viram tópicos.
       </p>
     </Sheet>
   );

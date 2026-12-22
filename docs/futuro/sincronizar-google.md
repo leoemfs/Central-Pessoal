@@ -39,7 +39,7 @@ Não sai nada para outro lugar. O app não lê o resto do Drive e não guarda a 
 | **N9.1 Conta Google e cópia na nuvem** ✅ v0.40 | Botão "Entrar com Google"; cópia automática dos dados na pasta escondida; "Restaurar da nuvem" num aparelho novo | M |
 | **N9.2 Sincronizar entre aparelhos** ✅ v0.41 | Junta por item (regra acima), sincroniza sozinho nos momentos acima, aviso de situação | M |
 | **N9.3 Imagens e PDFs** (dividido em 11/11: **N9.3a fotos no Diário** ✅ v0.42; **N9.3b** anexos PDF/imagem em Estudos, reuniões e vagas ✅ v0.291.0) | Fotos nos registros do Diário (novo) e anexos PDF/imagem em Estudos (M14), nas reuniões de Carreira (caixa de entrada de 08/11) e nas vagas (o currículo enviado em cada candidatura), guardados no Drive | M |
-| **N9.4 Exportar para o Drive** | Botão "Exportar para o Drive": backup e PDFs gerados pelo app (começando pelo **currículo em PDF**, M22) na pasta visível "Central Pessoal" | P |
+| **N9.4 Exportar para o Drive** ✅ v0.292.0 | Botão "Exportar para o Drive": backup e PDFs gerados pelo app (começando pelo **currículo em PDF**, M22) na pasta visível "Central Pessoal" | M |
 
 Cada parte vira uma versão e um PR. N9.0 e N9.1 já dão segurança (cópia na nuvem) mesmo antes da sincronização.
 
@@ -109,3 +109,15 @@ Feito em 11/11 (projeto "My First Project", origem `https://leoemfs.github.io`).
 - **Abrir:** tela cheia no app (`src/modules/Anexos.tsx`), PDF com todas as páginas em sequência, zoom e compartilhar/baixar.
 - **Livros em PDF (M71c)** continuam só no aparelho.
 - **Testado:** regras (`attachments.test.ts`, `drive.test.ts`, com Drive simulado) e navegador em celular. **Falta conferir com a conta Google de verdade**, com um PDF maior que 5 MB, do celular para o computador.
+
+## Como ficou o N9.4 (v0.292.0)
+- **Onde:** Configurações › Backup ("Exportar para o Drive") e Carreira › Currículo › Exportar em PDF ("Salvar no Drive"). Sem conta Google ligada, avisa e oferece **Entrar**. Depois de salvar, o aviso tem **Abrir** (a pasta no Drive).
+- **Virou M:** antes o app só abria a tela de imprimir; agora monta o PDF (`src/curriculoArquivo.ts`, com `pdf-lib`), com texto selecionável, nos 3 modelos. Emojis não existem nas fontes do PDF e saem do texto.
+- **Arquivos:** o backup cria sempre um novo, com data e hora no nome; o currículo atualiza o mesmo (um por modelo). O app acha a pasta e os arquivos por uma marca própria (`appProperties.central`), então dá para mudar o nome ou o lugar deles. Pasta na lixeira: cria outra.
+- **Permissão nova:** `drive.file`, pedida só no primeiro uso.
+- **Testado:** regras (`drive.test.ts`, `curriculoArquivo.test.ts`) e navegador em celular com Google simulado. **Falta conferir com a conta de verdade.**
+
+### Passo a passo da permissão (Leonardo, uma vez)
+1. Abrir **console.cloud.google.com/auth/scopes** (projeto *My First Project*).
+2. **Adicionar ou remover escopos** › filtro `drive.file` › marcar `.../auth/drive.file` › **Atualizar** › **Salvar**.
+3. No app, tocar em **Exportar para o Drive** e, na janela do Google, deixar a permissão marcada.

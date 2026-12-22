@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteAttachment, downloadAttachment, downloadData, DriveError, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI } from './drive.ts';
+import { deleteAttachment, downloadAttachment, downloadData, DriveError, exportFile, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI } from './drive.ts';
 
 /** Drive de mentira, na memória: entende as chamadas que o app faz. */
 function fakeDrive(token = 'tok') {
@@ -107,4 +107,35 @@ test('arquivo com mais de 5 MB sobe em duas etapas', async () => {
   assert.equal(await uploadAttachment('t', 'g1', big, f), 'd1');
   assert.deepEqual(calls, ['POST resumable', 'PUT abc']);
   assert.equal(sent, big.size);
+});
+
+test('N9.4: exportar cria a pasta visível uma vez; currículo atualiza o mesmo arquivo; backup cria outro', async () => {
+  const files: { id: string; name: string; mark?: string; parents?: string[] }[] = [];
+  const f = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    const ok = (x: unknown) => new Response(JSON.stringify(x));
+    if (!init.method) {
+      assert.equal(url.searchParams.get('spaces'), 'drive');
+      const mark = /value='([^']+)'/.exec(url.searchParams.get('q')!)![1];
+      return ok({ files: files.filter((x) => x.mark === mark).map(({ id }) => ({ id })) });
+    }
+    const raw = init.body instanceof Blob ? (await init.body.text()).split('\r\n\r\n')[1].split('\r\n')[0] : String(init.body);
+    const meta = JSON.parse(raw) as { name: string; parents?: string[]; appProperties?: { central: string } };
+    if (init.method === 'PATCH') {
+      const x = files.find((y) => url.pathname.endsWith(`/${y.id}`))!;
+      assert.equal(meta.parents, undefined); // o Google recusa trocar a pasta por aqui
+      x.name = meta.name;
+      return ok({ id: x.id });
+    }
+    const id = `d${files.length + 1}`;
+    files.push({ id, name: meta.name, mark: meta.appProperties?.central, parents: meta.parents });
+    return ok({ id });
+  }) as typeof fetch;
+  const blob = new Blob(['x'], { type: 'application/pdf' });
+  assert.equal(await exportFile('t', { name: 'cv.pdf', blob, mark: 'curriculo-classico' }, f), 'd1');
+  await exportFile('t', { name: 'cv novo.pdf', blob, mark: 'curriculo-classico' }, f);
+  await exportFile('t', { name: 'b1.json', blob }, f);
+  await exportFile('t', { name: 'b2.json', blob }, f);
+  assert.deepEqual(files.map((x) => x.name), ['Central Pessoal', 'cv novo.pdf', 'b1.json', 'b2.json']);
+  assert.ok(files.slice(1).every((x) => x.parents?.[0] === 'd1'));
 });

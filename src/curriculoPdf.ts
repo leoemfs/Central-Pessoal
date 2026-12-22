@@ -1,6 +1,6 @@
 // M22: currículo em PDF, com 3 modelos. Monta um documento HTML completo
 // (com o próprio estilo e o tamanho da folha), que a tela mostra como prévia
-// e manda imprimir ("Salvar como PDF"). Sem biblioteca nova.
+// e manda imprimir ("Salvar como PDF"). O arquivo para o Drive (N9.4) sai de curriculoArquivo.ts.
 import type { CvHead, ResumeItem, ResumeKind } from './types.ts';
 
 export type CvModel = 'classico' | 'resumido' | 'moderno';
@@ -63,7 +63,7 @@ export function cvItems(items: ResumeItem[], kind: ResumeKind): ResumeItem[] {
   return items.filter((i) => i.kind === kind && i.title.trim()).sort((a, b) => end(b).localeCompare(end(a)) || b.from.localeCompare(a.from));
 }
 
-const TITLES: Record<ResumeKind, string> = {
+export const CV_TITLES: Record<ResumeKind, string> = {
   experiencia: 'Experiência profissional',
   formacao: 'Formação',
   curso: 'Cursos e certificados',
@@ -79,7 +79,7 @@ export interface CvDoc {
   items: ResumeItem[];
 }
 
-function contacts(h: CvHead): string[] {
+export function cvContacts(h: CvHead): string[] {
   return [h.email, h.phone, h.city, h.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')].map((x) => x.trim()).filter(Boolean);
 }
 
@@ -102,7 +102,7 @@ export function cvBody(doc: CvDoc): string {
   const by = (k: ResumeKind) => cvItems(items, k);
   const name = esc(doc.name.trim() || 'Seu nome');
   const headline = head.headline.trim() ? `<div class="headline">${esc(head.headline.trim())}</div>` : '';
-  const contact = contacts(head);
+  const contact = cvContacts(head);
   const summary = head.summary.trim();
   const list = (k: ResumeKind, note = true, yearOnly = false) => by(k).map((i) => entry(i, { note, yearOnly })).join('');
 
@@ -128,9 +128,9 @@ export function cvBody(doc: CvDoc): string {
     ].join('');
     const main = [
       summary ? section('Sobre', rich(summary)) : '',
-      section(TITLES.experiencia, list('experiencia')),
-      section(TITLES.formacao, list('formacao')),
-      section(TITLES.conquista, list('conquista')),
+      section(CV_TITLES.experiencia, list('experiencia')),
+      section(CV_TITLES.formacao, list('formacao')),
+      section(CV_TITLES.conquista, list('conquista')),
     ].join('');
     return `<header><h1>${name}</h1>${headline}</header><div class="cols"><aside>${side}</aside><main>${main}</main></div>`;
   }
@@ -138,12 +138,12 @@ export function cvBody(doc: CvDoc): string {
   return [
     `<header><h1>${name}</h1>${headline}${contact.length ? `<div class="contact">${contact.map(esc).join('  |  ')}</div>` : ''}</header>`,
     summary ? section('Resumo profissional', rich(summary)) : '',
-    section(TITLES.experiencia, list('experiencia')),
-    section(TITLES.formacao, list('formacao')),
-    section(TITLES.curso, list('curso')),
-    section(TITLES.conquista, list('conquista')),
-    section(TITLES.idioma, langs(by('idioma'))),
-    section(TITLES.habilidade, by('habilidade').length ? `<p class="inline">${esc(by('habilidade').map((i) => i.title).join(' · '))}</p>` : ''),
+    section(CV_TITLES.experiencia, list('experiencia')),
+    section(CV_TITLES.formacao, list('formacao')),
+    section(CV_TITLES.curso, list('curso')),
+    section(CV_TITLES.conquista, list('conquista')),
+    section(CV_TITLES.idioma, langs(by('idioma'))),
+    section(CV_TITLES.habilidade, by('habilidade').length ? `<p class="inline">${esc(by('habilidade').map((i) => i.title).join(' · '))}</p>` : ''),
   ].join('');
 }
 
