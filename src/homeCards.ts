@@ -57,6 +57,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'crescer', label: 'Para hoje', mod: 'crescer', off: true },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
+  // N18: começa fora da grade (entra pelo + Adicionar widget).
+  { id: 'agora', label: 'Agora só isso', mod: 'destravar', off: true },
   { id: 'nucleo', label: 'Hábitos de hoje', mod: 'nucleo' },
   { id: 'pratica', label: 'Práticas da semana', mod: 'nucleo' },
   { id: 'sequencia', label: 'Sequência', mod: 'nucleo', off: true },

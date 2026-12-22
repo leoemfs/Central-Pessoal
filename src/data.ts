@@ -34,6 +34,7 @@ import { normalizePeople } from './pessoas.ts';
 import { emptyCrescer, normalizeCrescer } from './crescer.ts';
 import { normalizeSpecialDates } from './memorias.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
+import { defaultDestravar, normalizeDestravar } from './destravar.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
 export const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#94a3b8', '#eab308', '#ec4899', '#06b6d4'];
@@ -106,6 +107,7 @@ export function emptyData(): AppData {
     bigGoals: [],
     crescer: emptyCrescer(),
     people: [],
+    destravar: defaultDestravar(),
     specialDates: [],
     workoutGoal: 3,
     exerciseVideos: {},
@@ -315,6 +317,7 @@ export function normalize(raw: unknown): AppData {
     bigGoals: normalizeBigGoals(r.bigGoals),
     crescer: normalizeCrescer(r.crescer),
     people: normalizePeople(r.people),
+    destravar: normalizeDestravar(r.destravar),
     specialDates: normalizeSpecialDates(r.specialDates),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,

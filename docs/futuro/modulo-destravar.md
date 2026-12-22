@@ -2,7 +2,7 @@
 
 > 16/12/2026, Leonardo: "organizado na cabeça, mas na prática é outra coisa".
 > Ajuda para procrastinação e TDAH. Objetivo: **começar**, não planejar mais.
-> Tamanho **G** (módulo novo). Situação: **especificado**; prévia simples (16/12): https://claude.ai/artifact/GsdXG7yY5mfs8EpYiDwJXN; **aprovado em 16/12** ("gostei"). Parte 1 como recomendada; barra Despejar · Agora · Travas.
+> Tamanho **G** (módulo novo). Situação: **especificado**; prévia simples (16/12): https://claude.ai/artifact/GsdXG7yY5mfs8EpYiDwJXN; **aprovado em 16/12** ("gostei"). Parte 1 como recomendada; barra Despejar · Agora · Travas. **Parte 1 pronta na v0.284.0 (22/12); falta a parte 2.**
 
 ## A ideia em uma frase
 Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minutos"**. O resto do app organiza; o Destravar só tira a pessoa da cadeira.
@@ -47,7 +47,7 @@ Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minu
 
 **Afeta:** Agenda (tarefa ganha `step`), Estudos (Foco aceita sessão do Destravar), Jornada (recompensa por começar), Início (widget), Revisão semanal, Notas, barra/gaveta (`moduleBar.ts`), `normalize()`, guia "Como usar".
 
-## Ligação com o Crescer (pedida em 22/12; entra na Parte 1)
+## Ligação com o Crescer (pedida em 22/12; **feita na v0.284.0**)
 O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nova e sem dado novo:
 1. **Fazer agora:** no texto do Crescer, a caixa **Para fazer hoje** ganha o botão **Fazer agora**, que leva a frase para **Agora só isso** (`destravar.now`: `text` = título do texto, `step` = a frase do Para fazer hoje). Se já houver uma coisa em Agora, perguntar antes de trocar.
 2. **O que me travou? sugere uma leitura:** depois da escolha, uma linha opcional **Ler 1 min**, com um texto ou método:
@@ -67,8 +67,18 @@ O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nov
 **Regras:** com um dos módulos guardado, a ligação some. O +1 de SAB do Crescer segue só ao marcar o texto do dia como lido; o XP de começar segue a regra do Destravar (até 3 por dia). Afeta também: `Crescer.tsx`, `metodos.ts`.
 
 ## Partes
-- **Parte 1 (G):** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia e a **ligação com o Crescer**. Sessão nova.
+- **Parte 1 (G), feita na v0.284.0:** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia e a **ligação com o Crescer**.
 - **Parte 2 (M):** Fazer junto (pixel art) e padrões das travas. Sessão nova.
+
+## Como ficou a parte 1 (v0.284.0)
+- **Recompensa:** 10 XP · 3 ouro por começo (até 3 por dia) e +5 XP · 2 ouro se continuar os 10 minutos. Com a Jornada desligada, só a animação e a frase.
+- **Sugestão:** sem nada escolhido, a casa sugere uma tarefa da Agenda (até hoje → alta → com prazo → sem prazo). **Não agora** descansa a tarefa até amanhã.
+- **Cronômetro:** sessão do Foco (modo cronômetro) com `unlock: { taskId, target }`; para sozinha no alvo, mesmo com o app fechado. O começo entra no histórico do Foco. Só há um cronômetro por vez.
+- **Crescer:** no meio dos 2 minutos, **Fazer agora** não troca nada (avisa e mostra **Ver**). Tocar em **Ler 1 min** também anota a trava. O endereço de cada leitura fica em `readFor` (`src/destravar.ts`); os atalhos dos métodos viraram lista (`atalhos`).
+- **Coisa escrita na hora** que sai do agora volta para o Despejo, sem se perder.
+- **Dados além do plano:** `destravar.later` (tarefas descansando) e `id` em cada registro, para sincronizar.
+- **Ficou de fora:** o convite opcional no sino (combinado: sem avisos) e a missão da semana "Comece 5 coisas". Podem entrar na parte 2, se o Leonardo quiser.
+- **Para a parte 2:** `destravar.blocks` e `destravar.starts` já guardam motivo e data; o começo guarda também a hora (`at`).
 
 ## A decidir com o Leonardo
 - ~~Parte 1, prévia e nome da barra~~ (decididos em 16/12).

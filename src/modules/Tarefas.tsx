@@ -124,6 +124,7 @@ export function TaskForm({ task, defaultDue, onClose }: { task?: Task; defaultDu
         doneAt: task?.doneAt ?? null,
         createdAt: task?.createdAt ?? new Date().toISOString(),
         remind: remind && Boolean(due),
+        ...(task?.step ? { step: task.step } : {}),
       }),
     );
     onClose();

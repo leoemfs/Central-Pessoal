@@ -25,6 +25,8 @@ export interface FocusRun {
   log: FocusEvent[];
   /** Quantas fases do Pomodoro já foram anotadas no registro (para avisar a troca uma vez só). */
   phases: number;
+  /** N18: sessão do Destravar: para sozinha em `target` (ms). Ausente = Foco comum. */
+  unlock?: { taskId: string | null; target: number };
 }
 
 const MIN = 60_000;
@@ -119,6 +121,28 @@ export function syncPhases(r: FocusRun, now: number): { run: FocusRun; changed: 
     log.push({ at: new Date(Math.min(now, Math.max(r.since, real))).toISOString(), kind: phase === 'pausa' ? 'intervalo' : phase });
   }
   return { run: { ...r, log, phases: st.index }, changed: st.phase };
+}
+
+/** N18: 2 minutos do Destravar, no modo Cronômetro. O tempo para sozinho no alvo, mesmo com o app fechado. */
+export function startUnlock(p: { taskId: string | null; label: string; minutes: number; prefs: FocusPrefs; now: number }): FocusRun {
+  return { ...startRun({ mode: 'crono', topicId: null, label: `Destravar: ${p.label}`, prefs: p.prefs, now: p.now }), unlock: { taskId: p.taskId, target: p.minutes * MIN } };
+}
+
+/** Id do começo desta sessão (o mesmo do início ao fim, para nunca contar duas vezes). */
+export const unlockId = (r: FocusRun) => `dst-${r.startedAt}`;
+
+/** Chegou no alvo? Pausa exatamente nele. Senão, devolve a mesma sessão. */
+export function unlockTick(r: FocusRun, now: number): FocusRun {
+  if (!r.unlock || !r.running || elapsed(r, now) < r.unlock.target) return r;
+  const at = r.since + (r.unlock.target - r.acc);
+  return { ...r, running: false, acc: r.unlock.target, log: [...r.log, { at: new Date(at).toISOString(), kind: 'pausa' }] };
+}
+
+export const unlockReached = (r: FocusRun) => !!r.unlock && !r.running && r.acc >= r.unlock.target;
+
+/** "Continuar mais 10": soma ao alvo e volta a contar. */
+export function unlockMore(r: FocusRun, minutes: number, now: number): FocusRun {
+  return r.unlock ? resumeRun({ ...r, unlock: { ...r.unlock, target: r.unlock.target + minutes * MIN } }, now) : r;
 }
 
 /** Fecha a sessão: o registro que fica em Estudos. `null` se teve menos de 1 minuto de foco. */
@@ -237,6 +261,7 @@ export function parseRun(raw: string | null): FocusRun | null {
       acc: r.acc,
       log: Array.isArray(r.log) ? r.log.filter((l): l is FocusEvent => isRec(l) && typeof l.at === 'string' && KINDS.includes(l.kind as FocusEvent['kind'])) : [],
       phases: typeof r.phases === 'number' ? r.phases : 0,
+      ...(isRec(r.unlock) && typeof r.unlock.target === 'number' ? { unlock: { taskId: typeof r.unlock.taskId === 'string' ? r.unlock.taskId : null, target: r.unlock.target } } : {}),
     };
   } catch {
     return null;

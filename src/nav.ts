@@ -97,6 +97,8 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Planejamento',
     items: [
+      { label: 'Destravar', icon: 'bolt', to: 'destravar', section: 'destravar' },
+      { label: 'Despejar', icon: 'list', to: 'despejar', section: 'despejar' },
       { label: 'Evolução', icon: 'trendUp', to: 'objetivos', section: 'objetivos' },
       { label: 'Revisão semanal', icon: 'calendarCheck', to: 'objetivos/revisoes' },
       { label: 'Eventos', icon: 'star', to: 'eventos', section: 'eventos' },

@@ -19,6 +19,7 @@ export const GUIDES: GuideInfo[] = [
   { id: 'estudos', label: 'Estudos', steps: 6 },
   { id: 'pessoas', label: 'Pessoas', steps: 4 },
   { id: 'crescer', label: 'Crescer', steps: 5 },
+  { id: 'destravar', label: 'Destravar', steps: 4 },
   { id: 'tempo', label: 'Tempo', steps: 3 },
 ];
 

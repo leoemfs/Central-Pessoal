@@ -3,17 +3,20 @@ import type { ViewProps } from '../App';
 import { carga, CARGA_LIMIT } from '../carga';
 import { careNote, isRead, isSaved, readMarked, readMinutes, readToday, TEMAS, temaLabel, textoById, textOfDay, toggleRead, toggleSaved } from '../crescer';
 import { TEXTOS, type TemaId, type Texto } from '../crescerTextos';
+import { chooseText, chosenNow } from '../destravar';
 import { kindLabel } from '../metaDesafios';
 import { acceptMetodo, eventoDoMetodo, metodoResumo, pecasDoMetodo } from '../metodoDesafio';
 import { GRUPOS, METODOS, metodoById, type GrupoId, type Metodo } from '../metodos';
 import { usePageMenu } from '../PageMenu';
 import { usePageTitle } from '../pageTitle';
+import { go } from '../router';
 import { isHidden } from '../setup';
 import { useStore } from '../store';
 import { Chips, Empty, Icon, IconButton, notify, PageHeader, Sheet, type IconName } from '../ui';
-import { todayISO } from '../utils';
+import { todayISO, uid } from '../utils';
 import { useCargaGuard } from './Carga';
 import { CrescerGuideCard, CrescerGuideSheet } from './CrescerGuia';
+import { useRun } from './estudos/Foco';
 import { DURACOES } from './EventosProprios';
 
 /**
@@ -217,6 +220,7 @@ function TextoView({ t }: { t: Texto }) {
         <div className="cr-do">
           <strong>Para fazer hoje</strong>
           <p>{t.hoje}</p>
+          {!isHidden(data, 'destravar') && <DoNow t={t} />}
         </div>
         {note && <p className="muted small">{note}</p>}
         <div className="cr-actions">
@@ -227,6 +231,48 @@ function TextoView({ t }: { t: Texto }) {
         </div>
       </article>
       <MetodoLink m={metodoById(t.metodo)!} meta="Método que combina com este texto" />
+    </>
+  );
+}
+
+/** Fazer agora: leva a frase do texto para o Destravar (Agora só isso). Já havia uma coisa lá, pergunta antes de trocar. */
+function DoNow({ t }: { t: Texto }) {
+  const { data, update } = useStore();
+  const run = useRun();
+  const [ask, setAsk] = useState(false);
+  const now = chosenNow(data);
+  const put = () => {
+    update((d) => chooseText(d, t.titulo, uid(), new Date().toISOString(), t.hoje));
+    setAsk(false);
+    go('destravar');
+  };
+  const start = () => {
+    // No meio dos 2 minutos, nada troca a coisa que está andando.
+    if (run?.unlock) return notify('Você já começou uma coisa', 'Termine ou pare o cronômetro para trocar.', { action: { label: 'Ver', fn: () => go('destravar') } });
+    if (now && !now.taskId && now.title === t.titulo) return go('destravar');
+    if (now) return setAsk(true);
+    put();
+  };
+  return (
+    <>
+      <button type="button" className="btn soft cr-now" onClick={start}>
+        <Icon name="bolt" size={18} /> Fazer agora
+      </button>
+      {ask && now && (
+        <Sheet
+          title="Trocar a coisa de agora?"
+          onClose={() => setAsk(false)}
+          footer={
+            <div className="btn-row">
+              <button type="button" className="btn soft" onClick={() => setAsk(false)}>Deixar como está</button>
+              <button type="button" className="btn primary" onClick={put}>Trocar</button>
+            </div>
+          }
+        >
+          <p style={{ margin: 0 }}>Em Agora está <b>{now.title}</b>.</p>
+          <p className="muted small">{now.taskId ? 'Se trocar, ela continua na Agenda.' : 'Se trocar, ela volta para Despejar.'}</p>
+        </Sheet>
+      )}
     </>
   );
 }
@@ -271,6 +317,7 @@ function MetodoView({ m }: { m: Metodo }) {
   const [open, setOpen] = useState(false);
   const r = eventoDoMetodo(data, m.id, todayISO());
   const running = !!r && r.situacao !== 'terminou';
+  const atalhos = (m.atalhos ?? []).filter((a) => !isHidden(data, a.to));
   usePageTitle(m.nome);
   return (
     <>
@@ -321,10 +368,14 @@ function MetodoView({ m }: { m: Metodo }) {
         </button>
       )}
       {open && <DesafioSheet m={m} onClose={() => setOpen(false)} />}
-      {m.atalho && !isHidden(data, m.atalho.to) && (
-        <a className="btn soft block" href={`#/${m.atalho.to}`}>
-          {m.atalho.label} <Icon name="right" size={16} />
-        </a>
+      {atalhos.length > 0 && (
+        <div className="btn-row cr-tools">
+          {atalhos.map((a) => (
+            <a key={a.to} className="btn soft" href={`#/${a.to}`}>
+              {a.label} {atalhos.length === 1 && <Icon name="right" size={16} />}
+            </a>
+          ))}
+        </div>
       )}
     </>
   );

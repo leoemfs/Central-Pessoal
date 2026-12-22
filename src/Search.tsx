@@ -107,6 +107,11 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.career.meetings.filter((m) => has(m.title, m.with, m.notes)).map((m) => ({ key: m.id, icon: 'calendar' as IconName, title: m.title, meta: `Reunião · ${formatDMY(m.date)}`, to: `carreira/abrir-m-${m.id}` })),
       ...data.career.projects.filter((p) => has(p.name, p.area)).map((p) => ({ key: p.id, icon: 'briefcase' as IconName, title: p.name, meta: 'Projeto', to: `carreira/abrir-p-${p.id}` })),
     ]);
+    // N18: linhas do despejo e a coisa de agora escrita na hora.
+    add('destravar', 'Destravar', () => [
+      ...(data.destravar.now && !data.destravar.now.taskId && has(data.destravar.now.text, data.destravar.now.step) ? [{ key: 'agora', icon: 'bolt' as IconName, title: data.destravar.now.text, meta: 'Agora só isso', to: 'destravar' }] : []),
+      ...data.destravar.dump.filter((x) => has(x.text)).map((x) => ({ key: x.id, icon: 'list' as IconName, title: x.text, meta: 'Despejo mental', to: 'despejar' })),
+    ]);
     // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, o que significa pra você, telefone).
     add('pessoas', 'Pessoas', () =>
       data.people

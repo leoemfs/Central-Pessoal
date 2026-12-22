@@ -19,6 +19,8 @@ export interface Task {
   remind?: boolean;
   /** N21B.1: criada por um bloco da rotina ("rotinas/<dia>/<bloco>/<n>"). Feita aqui = bloco feito lá. */
   origin?: string;
+  /** N18: menor passo para começar (Destravar). Ausente = não escolhido. */
+  step?: string;
 }
 
 export interface CalendarEvent {
@@ -1188,12 +1190,33 @@ export interface AppData {
   people: Person[];
   /** M69 parte 2: datas especiais de Memórias ("Namoro", "Mudei de casa"), lembradas todo ano. */
   specialDates: SpecialDate[];
+  /** N18: Destravar (a coisa de agora, despejo, começos e o que travou). */
+  destravar: Destravar;
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
   stamps: Record<string, string>;
   /** Dados da versão anterior que ainda não têm tela (ex.: receitas). */
   legacy: Record<string, unknown>;
+}
+
+// ---------- Destravar (N18) ----------
+/** A coisa de agora: da Agenda (só o id; nome e passo moram na tarefa) ou escrita na hora. */
+export interface DestravarNow {
+  taskId: string | null;
+  text: string;
+  step: string;
+}
+export interface Destravar {
+  now: DestravarNow | null;
+  /** Despejo mental: linhas esperando destino. */
+  dump: { id: string; text: string; createdAt: string }[];
+  /** Começos: 2 minutos ou mais no cronômetro (`at` = quando completou os 2 minutos). */
+  starts: { id: string; date: string; at: string; minutes: number; label: string; taskId: string | null }[];
+  /** "O que me travou?" */
+  blocks: { id: string; date: string; at: string; reason: string; label: string; taskId: string | null }[];
+  /** Tarefas em "Não agora": descansam só no dia `day`. */
+  later: { day: string; ids: string[] };
 }
 
 // ---------- Pessoas (N17) ----------
