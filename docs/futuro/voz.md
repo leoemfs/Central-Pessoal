@@ -1,6 +1,6 @@
 # Voz: comandos rápidos e notas em áudio (M56)
 
-> Situação: **ideia especificada (06/12)**, aguardando aprovação. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
+> Situação: **M56.2 pronto (v0.290.0, 22/12)**, junto com o M47 e o M27. M56.1 e M56.3 especificados, aguardando aprovação. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
 > **Afeta:** botão + (todas as telas), Notas, Finanças, Agenda, Núcleo, Saúde, Listas, Rotinas (M54), Sincronizar (áudios no Drive), backup.
 
 ## 1. Comandos por voz no botão +
@@ -21,7 +21,15 @@
 
 - Frase que não encaixa em nenhum comando vira **nota de texto**, para não perder nada.
 - **Como funciona:** o reconhecimento de fala do próprio navegador (no Android, o mesmo do teclado do Google), em português. Precisa de internet para entender a fala; sem internet, o + oferece gravar uma **nota em áudio**.
-- As regras que transformam a frase em despesa, compromisso etc. ficam **no app** (`src/voz.ts`, com testes), as mesmas do "escrever do seu jeito" (M27).
+- As regras que transformam a frase em despesa, compromisso etc. ficam **no app** (`src/falar.ts` e `src/textoLivre.ts`, com testes), as mesmas do "escrever do seu jeito" (M27).
+
+### Como ficou (v0.290.0)
+- Segurar o + (0,4 s) em qualquer tela que tem o +, no celular e no computador. Soltar termina; arrastar até o ✕ cancela; tocar abre o menu de sempre. **Não** há 🎤 no menu do +.
+- Cartão **O que entendi**: tipo (com **Trocar**), a frase e os campos. **Corrigir** abre a janela completa já preenchida (despesa, entrada, tarefa, compromisso, diário) ou deixa editar a frase (nota, água, lista). Faltou valor, categoria, fonte ou cartão, ou é parcelado: o botão vira **Completar**. Depois de salvar, **Desfazer**.
+- Na 1ª vez, o navegador pede o microfone e o dedo sai do +: a escuta segue com **Pronto · Cancelar**.
+- Gasto: categoria do último gasto com o mesmo nome, ou o nome dela na frase, ou palavras conhecidas (mercado, luz, uber…); forma de pagamento dita ou a do último gasto da categoria. "Comprar" com dia vira tarefa. "Às 3", sem dizer o período, vira 15h.
+- Sem internet: só avisa (a nota em áudio é o M56.1). Práticas e rotinas por voz: M56.3.
+- Código: `src/VozMais.tsx` (gesto e cartão), `src/falar.ts`, `src/textoLivre.ts`, `src/vozHold.ts`. (`src/voz.ts` é outra coisa: a voz do áudio guiado, M58.)
 
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
@@ -42,5 +50,5 @@ O microfone do teclado do Google (🎤 no teclado) já escreve por voz em qualqu
 | Parte | O que entra | Tam. |
 |---|---|---|
 | M56.1 | Notas em áudio: gravar, ouvir, guardar no aparelho e no Drive, no Diário e nos notebooks | M |
-| M56.2 | Comandos por voz no + com o cartão "o que entendi" (despesa, receita, tarefa, compromisso, água, lista, nota) | M |
+| ~~M56.2~~ feito (v0.290.0) | Comandos por voz no + com o cartão "o que entendi" (despesa, receita, tarefa, compromisso, água, lista, nota) | M |
 | M56.3 | Comandos das Rotinas e das práticas, transcrição das notas em áudio | P a M |

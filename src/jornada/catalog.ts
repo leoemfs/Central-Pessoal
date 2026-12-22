@@ -7,6 +7,7 @@ import { HAIRS, SKINS, SKY_PALETTES } from './artData.ts';
 import { PET_SPRITES } from './petsData.ts';
 import { PETS24 } from './pets24.ts';
 import { avatar24, hd24, itemIcon24 } from './avatar24.ts';
+import { avatarBust, DOLL_PAW, dollGrid, juntoScene } from './junto.ts';
 import { PX } from './px.ts';
 import { cabana24, casinha24, castelinho24, castelo24, moon24, sun24, torre24, tree24 } from './scene24.ts';
 
@@ -212,8 +213,9 @@ export interface Outfit {
 }
 
 /** Avatar vestido (32×30), igual ao da prévia: arco com aljava, colar no pescoço, ombreiras, asas, elmo e arma. */
-export const avatarIcon = (look: AvatarLook, outfit: Outfit): string =>
-  toSvg(avatar24({
+export const avatarIcon = (look: AvatarLook, outfit: Outfit): string => toSvg(avatarGrid(look, outfit), 2);
+const avatarGrid = (look: AvatarLook, outfit: Outfit): Grid =>
+  avatar24({
     genero: look.gender === 'm' ? 'homem' : 'mulher',
     pele: SKINS[look.skin] ? look.skin : 'media',
     cabelo: HAIRS[look.hair] ? look.hair : 'castanho',
@@ -222,7 +224,22 @@ export const avatarIcon = (look: AvatarLook, outfit: Outfit): string =>
     botas: outfit.botas || 'sapatos',
     arma: outfit.arma || null,
     colar: outfit.colar || null,
-  }), 2);
+  });
+
+// ---------- Fazer junto (N18): lendo na mesinha ao lado do cronômetro ----------
+
+const frames = (who: Grid, paw: string, lift = 0): [string, string] => [toSvg(juntoScene(who, paw, 0, lift)), toSvg(juntoScene(who, paw, 1, lift))];
+export const juntoDoll = () => frames(dollGrid(), DOLL_PAW);
+/** Sem arma: ninguém lê de espada na mão. */
+export const juntoAvatar = (look: AvatarLook, outfit: Outfit) =>
+  frames(avatarBust(avatarGrid(look, { ...outfit, arma: null }), !!outfit.elmo), (SKINS[look.skin] ?? SKINS.media)[0]);
+export function juntoPet(id: string, variant?: string | null) {
+  const p = PET_SPRITES[id] ?? PET_SPRITES.gato;
+  const v = p.variants.find((x) => x.id === variant) ?? p.variants[0];
+  const hd = PETS24[id] ?? PETS24.gato;
+  const g = grid(hd.rows, hd.pal(v.pal), Math.max(...hd.rows.map((r) => r.length)));
+  return frames(g, v.pal.C ?? v.pal.B ?? Object.values(v.pal)[0], g.length <= 22 ? 3 : 0);
+}
 
 // ---------- Baús, moeda e cristal (da prévia da Jornada) ----------
 

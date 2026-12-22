@@ -11,6 +11,7 @@ import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
 import { PaySheet } from './PaySheet';
 import { AccountPicker, useBalanceHint } from './shared';
+import type { Entendido } from '../../falar';
 
 const NO_SOURCE: Category = { id: '', name: 'Sem fonte', icon: 'tag', color: '#94a3b8' };
 
@@ -309,14 +310,14 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
   );
 }
 
-export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income; initialDate?: string; onClose: () => void }) {
+export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?: Income; initialDate?: string; preset?: Extract<Entendido, { tipo: 'receita' }>; onClose: () => void }) {
   const { data, update } = useStore();
   const sourceOf = useSourceOf();
   const today = todayISO();
-  const [cents, setCents] = useState(editing ? Math.round(editing.amount * 100) : 0);
-  const [sourceId, setSourceId] = useState<string | null>(editing?.sourceId ?? null);
-  const [description, setDescription] = useState(editing?.description ?? '');
-  const [date, setDate] = useState(editing?.date ?? initialDate ?? today);
+  const [cents, setCents] = useState(editing ? Math.round(editing.amount * 100) : (preset?.cents ?? 0));
+  const [sourceId, setSourceId] = useState<string | null>(editing?.sourceId ?? preset?.sourceId ?? null);
+  const [description, setDescription] = useState(editing?.description ?? preset?.description ?? '');
+  const [date, setDate] = useState(editing?.date ?? preset?.date ?? initialDate ?? today);
   const [recurring, setRecurring] = useState(false);
   const [received, setReceived] = useState(true);
   // M59: conta em que o dinheiro cai (no vale, a recarga já vai para o vale).
@@ -359,7 +360,7 @@ export function IncomeForm({ editing, initialDate, onClose }: { editing?: Income
         }
       >
         <Field label="Valor">
-          <MoneyInput cents={cents} onChange={setCents} label="Valor da entrada" large autoFocus={!editing} />
+          <MoneyInput cents={cents} onChange={setCents} label="Valor da entrada" large autoFocus={!editing && !preset?.cents} />
         </Field>
 
         <div className="field">

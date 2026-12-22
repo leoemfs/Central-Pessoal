@@ -16,7 +16,7 @@ import { DEFAULT_FAVORITES, normalizeFavorites } from './moduleBar.ts';
 import { normalizeLayouts } from './cardLayout.ts';
 import { normalizeGrid } from './widgetGrid.ts';
 import { DEFAULT_WEATHER, normalizeWeather } from './tempo.ts';
-import { sonoIntoGrid, tempoIntoGrid, tempoIntoLayout } from './homeCards.ts';
+import { rotinaIntoGrid, rotinaIntoLayout, sonoIntoGrid, tempoIntoGrid, tempoIntoLayout } from './homeCards.ts';
 import { DEFAULT_LIST_CATEGORIES, linkMarketItems, normalizeListData } from './lists.ts';
 import { emptyStudy, normalizeStudy } from './estudos.ts';
 import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
@@ -34,6 +34,7 @@ import { normalizePeople } from './pessoas.ts';
 import { emptyCrescer, normalizeCrescer } from './crescer.ts';
 import { normalizeSpecialDates } from './memorias.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
+import { defaultDestravar, normalizeDestravar } from './destravar.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
 export const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#94a3b8', '#eab308', '#ec4899', '#06b6d4'];
@@ -79,7 +80,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     desafios: [],
@@ -106,6 +107,7 @@ export function emptyData(): AppData {
     bigGoals: [],
     crescer: emptyCrescer(),
     people: [],
+    destravar: defaultDestravar(),
     specialDates: [],
     workoutGoal: 3,
     exerciseVideos: {},
@@ -223,11 +225,13 @@ export function normalize(raw: unknown): AppData {
       accent: normalizeAccent(settings.accent),
       favorites: normalizeFavorites(settings.favorites),
       // E64: o antigo "Mostrar no Início" da Jornada virou o cartão desligado no Início (um lugar só).
-      cards: tempoIntoLayout(journeyCardOff(normalizeLayouts(settings.cards), settings.journeyCard === false), settings.weather === undefined && !Array.isArray(settings.homeGrid)),
+      // E81 (2D): a Rotina de agora deixou de ser fixa e entra em primeiro, uma vez.
+      cards: rotinaIntoLayout(tempoIntoLayout(journeyCardOff(normalizeLayouts(settings.cards), settings.journeyCard === false), settings.weather === undefined && !Array.isArray(settings.homeGrid)), settings.rotinaWidget === true),
       // N16: quem já usava o app ganha o widget Tempo no topo, uma vez (antes de existir o ajuste do Tempo).
       // E81 Saúde: o Sono entra logo depois da Água (o antigo cartão de Saúde), uma vez.
-      homeGrid: sonoOnce(settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid), settings.sonoWidget === true),
+      homeGrid: rotinaIntoGrid(sonoOnce(settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid), settings.sonoWidget === true), settings.rotinaWidget === true),
       sonoWidget: true,
+      rotinaWidget: true,
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
       barShape: settings.barShape === 'quase' ? 'quase' : 'redondo',
@@ -315,6 +319,7 @@ export function normalize(raw: unknown): AppData {
     bigGoals: normalizeBigGoals(r.bigGoals),
     crescer: normalizeCrescer(r.crescer),
     people: normalizePeople(r.people),
+    destravar: normalizeDestravar(r.destravar),
     specialDates: normalizeSpecialDates(r.specialDates),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,

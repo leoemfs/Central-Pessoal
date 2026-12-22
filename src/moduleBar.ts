@@ -162,6 +162,17 @@ export const MODULE_BARS: ModuleBar[] = [
       { id: 'leituras', label: 'Biblioteca', icon: 'book', to: 'leituras', section: 'leituras' },
     ],
   },
+  {
+    // N18: Despejar · Agora (casa) · Travas.
+    id: 'destravar',
+    name: 'Destravar',
+    sections: ['destravar', 'despejar', 'travas'],
+    items: [
+      { id: 'despejar', label: 'Despejar', icon: 'list', to: 'despejar', section: 'despejar' },
+      { id: 'destravar', label: 'Agora', icon: 'bolt', to: 'destravar', section: 'destravar' },
+      { id: 'travas', label: 'Travas', icon: 'lock', to: 'travas', section: 'travas' },
+    ],
+  },
 ];
 
 /** Módulos que podem ir para a barra de baixo (os 3 espaços do Início). */
@@ -177,6 +188,7 @@ export const FAVORITABLE: BarItem[] = [
   { id: 'pessoas', label: 'Pessoas', icon: 'people', to: 'pessoas' },
   { id: 'crescer', label: 'Crescer', icon: 'grow', to: 'crescer' },
   { id: 'eventos', label: 'Eventos', icon: 'star', to: 'eventos' },
+  { id: 'destravar', label: 'Destravar', icon: 'bolt', to: 'destravar' },
   { id: 'jornada', label: 'Jornada', icon: 'sword', to: 'jornada' },
 ];
 

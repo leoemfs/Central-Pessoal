@@ -1,12 +1,14 @@
 /**
  * N13 Metamorfose, pacote 4: pet borboleta na Jornada. Regras puras, sem interface.
- * - Fase pelos marcos (nunca volta): ovo ao assinar o compromisso, lagarta aos 3 meses,
+ * - N13.2: o ovo nasce com o primeiro passo feito (`hatched`); antes disso, só o aviso de que ele espera (`eggWaiting`).
+ * - Fase pelos marcos (nunca volta): ovo ao nascer, lagarta aos 3 meses,
  *   casulo aos 6, borboleta aos 9.
  * - Presença (não produtividade): revisão feita, Diário ou sono anotado nos últimos 7 dias deixa o pet ativo;
  *   sem nada, ele descansa. Nunca fica triste.
  */
 import type { AppData } from './types.ts';
 import { activeEdition, marks } from './metaAcompanhamento.ts';
+import { hatched } from './metaVersao.ts';
 import { addDays } from './utils.ts';
 
 export type MetaPetPhase = 'ovo' | 'lagarta' | 'casulo' | 'borboleta';
@@ -32,11 +34,18 @@ export function phaseOn(dates: string[], today: string): MetaPetPhase {
   return PHASES[Math.min(passed, 3)];
 }
 
+const petEdition = (d: Pick<AppData, 'metamorfoses' | 'settings'>) => (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos') ? undefined : activeEdition(d));
+
+/** Ano da edição Ativa cujo ovo ainda espera o primeiro passo; null se já nasceu ou não há edição. */
+export function eggWaiting(d: Pick<AppData, 'metamorfoses' | 'settings'>): number | null {
+  const ed = petEdition(d);
+  return ed && !hatched(ed) ? ed.year : null;
+}
+
 /** O pet da edição Ativa, com a chave Eventos especiais ligada; null sem edição ativa. */
 export function metaPet(d: Pick<AppData, 'metamorfoses' | 'settings' | 'journal' | 'health'>, today: string): MetaPet | null {
-  if (!d.settings.specialEvents || d.settings.hiddenModules.includes('eventos')) return null;
-  const ed = activeEdition(d);
-  if (!ed) return null;
+  const ed = petEdition(d);
+  if (!ed || !hatched(ed)) return null;
   const dates = marks(ed).map((m) => m.date);
   const phase = phaseOn(dates, today);
   const from = addDays(today, -6);

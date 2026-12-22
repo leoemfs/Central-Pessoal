@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
+import { EscrevaRapido } from '../EscrevaRapido';
 import { remove, upsert } from '../actions';
 import type { Priority, Task } from '../types';
 import { relativeDay, todayISO, uid } from '../utils';
@@ -101,11 +102,11 @@ function TodoRow({ item, onToggle }: { item: TodoItem; onToggle: () => void }) {
   );
 }
 
-export function TaskForm({ task, defaultDue, onClose }: { task?: Task; defaultDue?: string; onClose: () => void }) {
+export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; defaultDue?: string; preset?: { title: string; due: string | null }; onClose: () => void }) {
   const { data, update } = useStore();
-  const [title, setTitle] = useState(task?.title ?? '');
+  const [title, setTitle] = useState(task?.title ?? preset?.title ?? '');
   const [remind, setRemind] = useState(task?.remind === true);
-  const [due, setDue] = useState(task?.due ?? defaultDue ?? '');
+  const [due, setDue] = useState(task?.due ?? preset?.due ?? defaultDue ?? '');
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'media');
   const [tag, setTag] = useState(task?.tag ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
@@ -124,6 +125,7 @@ export function TaskForm({ task, defaultDue, onClose }: { task?: Task; defaultDu
         doneAt: task?.doneAt ?? null,
         createdAt: task?.createdAt ?? new Date().toISOString(),
         remind: remind && Boolean(due),
+        ...(task?.step ? { step: task.step } : {}),
       }),
     );
     onClose();
@@ -146,8 +148,17 @@ export function TaskForm({ task, defaultDue, onClose }: { task?: Task; defaultDu
         </div>
       }
     >
+      {!task && !preset && (
+        <EscrevaRapido
+          exemplo="pagar a internet sexta"
+          onRead={(r) => {
+            setTitle(r.title);
+            setDue(r.date ?? defaultDue ?? '');
+          }}
+        />
+      )}
       <Field label="O que precisa ser feito?">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Renovar documento" autoFocus={!task} />
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Renovar documento" />
       </Field>
       <Field label="Prazo" hint="Tarefas com prazo aparecem na agenda e no Início.">
         <input type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />

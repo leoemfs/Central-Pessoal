@@ -20,6 +20,7 @@ import { archiveHabit } from '../habits';
 import { answerCheck, checkOpen, RITUAL_ANSWERS, weekChecks } from '../rituais';
 import { fmtDuration } from '../saude';
 import { avatarOf, weekCompany } from '../pessoas';
+import { startsBetween } from '../destravar';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -37,6 +38,8 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
     return w.topicsDone.length || w.noteDays || w.cycles.length || w.focusMinutes ? w : null;
   }, [data.study, data.settings.hiddenModules, r.start, r.end, today]);
   const company = useMemo(() => weekCompany(data.people, r.start, r.end), [data.people, r.start, r.end]);
+  // N18: quantas vezes começou com 2 minutos (só soma, nunca aparece como falha).
+  const began = data.settings.hiddenModules.includes('destravar') ? 0 : startsBetween(data, r.start, r.end);
   const label = `${short(start)} – ${short(r.end)}`;
   const title = `Revisão da semana ${label}`;
   const existing = data.journal.find((j) => j.tag === 'Revisão' && j.title === title);
@@ -303,6 +306,12 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
               <dt>Tarefas concluídas</dt>
               <dd>{r.tasksDone}</dd>
             </div>
+            {began > 0 && (
+              <div>
+                <dt>Começos no Destravar</dt>
+                <dd>{began}</dd>
+              </div>
+            )}
             <div>
               <dt>Tarefas atrasadas</dt>
               <dd className={r.tasksOverdue ? 'orange' : undefined}>{r.tasksOverdue}</dd>

@@ -2,6 +2,7 @@
  * Jornada (N2.5): Ficha, Títulos, Forja mística e Classes, seguindo as pranchas
  * "v2 · Atributos do avatar" e "v3 · Títulos, forja mística e classes" da prévia "Jornada RPG".
  */
+import { isHidden } from '../setup';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { notify } from '../ui';
@@ -24,7 +25,7 @@ export function AttrsCard({ gender }: { gender: 'f' | 'm' }) {
   const from = (code: AttrCode) => {
     const names = data.habits.filter((h) => h.attrs.includes(code) && !h.archivedAt).map((h) => h.name);
     if (code === 'DIS') names.push('contas no prazo', 'revisões');
-    if (code === 'SAB') names.push('diário');
+    if (code === 'SAB') names.push('diário', ...(isHidden(data, 'crescer') ? [] : ['texto do dia']));
     return names.length ? names.slice(0, 4).join(' · ') : 'Nenhum hábito treina este atributo ainda';
   };
   const top = cls.codes[0];
@@ -269,7 +270,7 @@ const CLASS_DESC: Record<AttrCode, string> = {
   AGI: 'caminhar, correr, alongar, esportes',
   INT: 'ler, estudar, cursos',
   RES: 'água, sono, comer bem',
-  SAB: 'meditar, diário, gratidão',
+  SAB: 'meditar, diário, gratidão, texto do dia',
   DIS: 'rituais, contas no prazo, revisões',
 };
 

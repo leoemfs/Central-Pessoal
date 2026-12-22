@@ -4377,6 +4377,9 @@ h2.left {
   grid-template-columns: 1.3fr 0.8fr 0.8fr;
 }
 .list-head {
+  /* Acima da sombra da caixa "Adicionar" presa, que cobria o nome da categoria. */
+  position: relative;
+  z-index: 13;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -16156,24 +16159,7 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   font-weight: 600;
 }
 
-/* M54.2: cartão especial da rotina no Início e linha do dia */
-.routine-hero {
-  border-left: 4px solid var(--block);
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--block) 16%, transparent), transparent 70%);
-}
-.routine-hero .card-head h2 {
-  color: var(--block);
-}
-.routine-hero-time {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.routine-hero-name {
-  margin: 2px 0 10px;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
+/* M54.2: barra do tempo do bloco (o cartão do Início virou o widget Rotina de agora, E81) */
 .routine-bar {
   height: 8px;
   border-radius: 99px;
@@ -16244,26 +16230,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 }
 
 /* M54.3: escolha da noite e resumo do dia */
-.routine-nights {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-  margin: 4px 0 8px;
-}
-.routine-night {
-  display: flex;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--block) 45%, var(--border));
-  background: color-mix(in srgb, var(--block) 12%, transparent);
-  cursor: pointer;
-}
-.routine-night .row-title {
-  font-weight: 700;
-}
 .routine-night-row {
   display: flex;
   align-items: center;
@@ -16287,10 +16253,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   gap: 6px;
   margin: 4px 0 10px;
   --block: var(--green);
-}
-.routine-hero .routine-summary {
-  --block: inherit;
-  margin: 0;
 }
 
 /* M16 (ajuste): estudo livre em destaque e trilhas recolhíveis em "No que vou focar" */
@@ -16375,17 +16337,6 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 }
 .routine-warn .btn {
   flex: none;
-}
-
-/* M54 (depois): compromisso de fora no cartão do Início */
-.routine-hero .routine-ext-home {
-  width: 100%;
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  text-align: left;
-  border: 1px dashed var(--border);
-  border-left: 4px solid var(--muted);
-  border-radius: 10px;
 }
 
 /* Ajustes do M54: blocos "quando der" */
@@ -17182,14 +17133,17 @@ a.quick-tile {
   background: var(--green);
   color: var(--on-green);
 }
+/* C27: cabe dentro da barra de cima, logo abaixo do sino, longe das abas. */
 .bell-tip {
   position: absolute;
-  top: 44px;
-  right: 0;
+  top: 33px;
+  left: 50%;
+  translate: -50%;
   display: flex;
   align-items: center;
-  gap: 2px;
-  font-size: 0.7rem;
+  gap: 1px;
+  font-size: 0.65rem;
+  line-height: 1;
   color: var(--green-text);
   white-space: nowrap;
   pointer-events: none;
@@ -17834,6 +17788,35 @@ body:not(.no-glass) .mj-wins {
 .meta-sign .field { display: grid; gap: 4px; }
 .meta-sign .iv-body > .btn.ghost { align-self: flex-start; }
 
+/* N13.2: Uma nova versão de mim e Primeiro passo hoje */
+.meta-lost { display: grid; gap: 6px; }
+.meta-lost .btn-row { margin-top: 4px; }
+.meta-lost .chip-btn { justify-content: center; text-align: center; }
+.meta-lost-new { color: var(--accent-text); }
+.meta-egg { display: grid; justify-items: center; gap: 8px; }
+.meta-egg img { width: 66px; image-rendering: pixelated; filter: grayscale(0.8) brightness(0.75); }
+.meta-egg.born img { filter: none; animation: meta-pet-float 2.8s ease-in-out infinite; }
+.meta-egg.born strong { color: var(--accent-text); }
+.meta-firsts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.card.meta-first { width: 100%; margin: 0; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.meta-first .row-body { display: grid; gap: 2px; }
+.card.meta-first.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.meta-first-check { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--muted); }
+.meta-first.on .meta-first-check { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) { .meta-egg.born img { animation: none; } }
+
+/* N13.2 B: Recomeçar menor, retomadas, votos e carta */
+.meta-back { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.meta-back-n { font-size: 44px; line-height: 1.1; font-weight: 800; color: var(--accent-text); }
+.meta-votes { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.meta-vote { width: 100%; min-height: 48px; padding: 6px 0; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.meta-vote:disabled { cursor: default; opacity: 1; }
+.meta-vote .row-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.meta-vote .meta-first-check { width: 30px; height: 30px; }
+.meta-vote.on .meta-first-check { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.meta-vote-n { flex: none; font-weight: 700; color: var(--accent-text); }
+.meta-letter { white-space: pre-line; overflow-wrap: anywhere; }
+
 /* N13 Metamorfose, pacote 4: pet borboleta na Jornada */
 .jn-campcard.meta-pet {
   border-color: rgb(140 79 235 / 0.4);
@@ -17955,8 +17938,36 @@ body:not(.no-glass) .mj-wins {
   font-size: 0.75rem;
   color: var(--faint);
 }
-.nc-toque .nc-act {
+.nc-toque-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 6px;
+}
+.nc-toque .nc-remind,
+.nf-remind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.nf-remind {
+  width: fit-content;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+.nf-remind.on {
+  color: var(--accent-text);
+}
+.nf-remind svg {
+  flex: none;
 }
 .nc-x {
   flex: none;
@@ -18315,6 +18326,13 @@ body:not(.no-glass) .mj-wins {
 .wd-big.red, .wd .red { color: var(--red-text); }
 .wd-title { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .wd-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+/* N20C: Para hoje (texto do dia do Crescer). */
+.wd-P.wd-today .wd-title { -webkit-line-clamp: 4; }
+.wd-P.wd-today .wd-meta { margin-top: auto; }
+.wd-lead, .wd-do { margin: 0; font-size: 0.86rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.wd-G .wd-lead { -webkit-line-clamp: 4; }
+.wd-do { margin-top: 6px; color: var(--muted); -webkit-line-clamp: 5; }
+.wd-do strong { display: block; color: var(--accent-text); font-size: 0.8rem; }
 .wd-list { display: flex; flex-direction: column; min-height: 0; }
 .wd-row {
   display: flex;
@@ -18350,6 +18368,8 @@ body:not(.no-glass) .mj-wins {
 .wd-bar.orange b { background: var(--orange, #f59e0b); }
 .wd-bar.red b { background: var(--red-text); }
 .wd-brow .wd-bar { margin: 0 0 6px; }
+/* 2D: linha no pé do widget (Desfazer da rotina, etapas das vagas). */
+.wd-foot { margin-top: auto; }
 .wd-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .wd-btns button {
   flex: 1;
@@ -19887,3 +19907,268 @@ button.dz-q {
 .cr-steps p { margin: 2px 0 0; }
 .cr-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); font-weight: 700; font-size: 0.88rem; }
 .cr-error { margin: 8px 0 0; line-height: 1.5; }
+/* N20B: Virar desafio, Aplicando agora e o selo */
+.cr-applying { flex: none; color: var(--accent-text); font-size: 0.8rem; font-weight: 600; }
+.cr-event { display: flex; align-items: center; gap: 12px; }
+.cr-event .btn { flex: none; }
+.cr-pieces { display: flex; flex-direction: column; }
+.cr-pieces label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; min-height: 44px; cursor: pointer; }
+.cr-pieces input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
+.cr-pieces label > span > span { display: block; }
+.cr-pieces .cr-repeat { color: var(--orange-text); }
+.cr-load { display: flex; flex-direction: column; gap: 8px; }
+.cr-load-bar { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.cr-load-bar span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.cr-load-bar span:first-child { opacity: .5; }
+.cr-load-bar.over span:first-child { background: var(--red); opacity: 1; }
+.btn.cr-now { margin-top: 12px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
+/* N18: Destravar (uma coisa por vez, cronômetro de 2 minutos, recompensa e despejo). */
+.ds-lead { margin: 4px 2px 0; }
+.ds-sub { margin: 0 0 12px; }
+.ds-count { text-align: center; margin: 14px 0 0; }
+.ds-count b { color: var(--accent-text); }
+.ds-now { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ds-now p { margin: 0; }
+.ds-now h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.ds-step { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--raised); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ds-empty-step { color: var(--accent-text); font-weight: 500; }
+.ds-go { min-height: 54px; font-size: 1.05rem; }
+.ds-timer { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.ds-timer p { margin: 0; }
+.ds-what { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.ds-timer .fo-btns { margin-top: 14px; }
+.ds-win { display: flex; flex-direction: column; gap: 10px; }
+.ds-glow { text-align: center; padding: 40px 10px 18px; margin: 0 -16px; background: radial-gradient(120% 70% at 50% 30%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); }
+.ds-glow h2 { margin: 14px 0 6px; font-size: 1.65rem; }
+.ds-glow p { margin: 0 0 14px; }
+.ds-badge { display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); animation: ds-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes ds-pop { from { transform: scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-badge { animation: none; } }
+.ds-tags { display: flex; justify-content: center; gap: 10px; }
+.ds-tags span { padding: 7px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-text); font-weight: 700; font-size: 0.9rem; }
+.ds-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.ds-form .input { flex: 1; min-width: 0; }
+.ds-form .btn { flex: none; }
+.ds-other { margin-top: 12px; }
+.ds-tip { margin-top: 16px; }
+.ds-tip p { margin: 6px 0 12px; }
+.ds-read { margin-top: 6px; white-space: normal; }
+.ds-later { margin-top: 10px; }
+.ds-dump { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.ds-dump li + li { border-top: 1px solid var(--border); }
+.ds-line { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 0; touch-action: pan-y; }
+.ds-line .chip-btn { flex: none; }
+.ds-text { flex: 1; min-width: 0; min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+
+/* N18 parte 2: Fazer junto (companhia ao lado do círculo) e padrões das travas. */
+.ds-pair { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 10px 0 4px; }
+.ds-pair .fo-ring { flex: 0 1 200px; width: auto; min-width: 0; margin: 0; }
+.ds-pair .fo-time b { font-size: 2.4rem; }
+.ds-buddy { flex: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+button.ds-buddy { cursor: pointer; }
+.ds-buddy-art { position: relative; display: block; }
+.ds-buddy-art img { display: block; zoom: 3; image-rendering: pixelated; animation: ds-frame 1.6s step-end infinite; }
+.ds-buddy-art img + img { position: absolute; inset: 0; visibility: hidden; animation-name: ds-frame-2; }
+.ds-buddy-art.still img { animation: none; }
+@keyframes ds-frame { 50% { visibility: hidden; } }
+@keyframes ds-frame-2 { 50% { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .ds-buddy-art img { animation: none; } }
+.ds-pattern h2 { margin: 0; font-size: 1rem; }
+.ds-pattern h2 + p { margin: 2px 0 0; }
+.ds-bars { list-style: none; margin: 10px 0 0; padding: 0; }
+.ds-bars li { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 0.92rem; }
+.ds-bars span { overflow-wrap: anywhere; }
+.ds-bars i { height: 10px; border-radius: 999px; background: var(--raised-2); overflow: hidden; }
+.ds-bars em { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.ds-bars b { min-width: 2rem; text-align: right; color: var(--accent-text); font-weight: 600; }
+
+/* N14 parte 2: janela "Tornar lembrete" */
+.lt-from {
+  margin: 0 0 10px;
+}
+.lt-days {
+  margin-top: 8px;
+}
+.lt-note {
+  margin: 12px 0;
+}
+.lt-note.warn {
+  color: var(--orange-text);
+}
+button.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- M47: segurar o + e falar ---------- */
+.tb-plus,
+.fab {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.voz {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgb(0 0 0 / 0.6);
+  touch-action: none;
+  user-select: none;
+}
+.voz-talk {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(150px + env(safe-area-inset-bottom));
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+.voz-talk p {
+  margin: 0;
+}
+.voz-said {
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.voz.out .voz-said {
+  opacity: 0.45;
+}
+.voz-cancel,
+.voz-mic {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.voz-cancel {
+  left: max(24px, calc(50% - 206px));
+  width: 52px;
+  height: 52px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.voz.out .voz-cancel {
+  transform: scale(1.2);
+  background: var(--red, #ef4444);
+  color: #fff;
+}
+.voz-mic {
+  width: 72px;
+  height: 72px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.voz-mic::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: voz-pulse 1.5s ease-out infinite;
+}
+.voz.out .voz-mic {
+  opacity: 0.4;
+}
+@keyframes voz-pulse {
+  from { transform: scale(0.9); opacity: 0.7; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voz-mic::before { animation: none; opacity: 0.4; }
+}
+.voz-tip {
+  position: fixed;
+  right: 18px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 59;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
+  animation: page-menu-in 0.2s ease-out;
+}
+.voz-tip::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.voz-got {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.voz-got strong {
+  flex: 1;
+}
+.voz-heard {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.voz-rows {
+  margin: 0;
+  display: grid;
+}
+.voz-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--border);
+}
+.voz-rows > div:first-child {
+  border-top: 0;
+}
+.voz-rows dt {
+  flex: none;
+  color: var(--muted);
+}
+.voz-rows dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.voz-rows dd.miss {
+  color: var(--orange, #f97316);
+}
+/* M27: o que o app entendeu da frase, embaixo do campo. */
+.er-read {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.er-read mark {
+  border-radius: 5px;
+  padding: 1px 4px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}

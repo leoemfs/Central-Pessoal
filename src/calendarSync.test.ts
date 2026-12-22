@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { billNeedsTap, calendarSummary, diffEvents, eventId, eventsByDay, reminderMinutes, reminderText, wantedEvents, type ExistingEvent } from './calendarSync.ts';
 import { emptyData } from './data.ts';
+import { setReminder } from './toques.ts';
 import type { AppData } from './types.ts';
 
 const TODAY = '2026-11-11';
@@ -143,4 +144,14 @@ test('E61: resumo por tipo, aviso em texto e lista por dia', () => {
   // Compromissos desligados: somem do resumo e da lista.
   const off = { ...d, settings: { ...d.settings, googleCalendar: { ...d.settings.googleCalendar, events: false } } };
   assert.equal(calendarSummary(wantedEvents(off, TODAY)).evento.count, 0);
+});
+
+test('N14 parte 2: toque que virou lembrete vai para a agenda em cada horário, por 14 dias', () => {
+  const rem = { text: 'Beba água', date: null, days: [0, 1, 2, 3, 4, 5, 6], times: ['10:00', '14:00'], google: true };
+  const w = wantedEvents(setReminder(base(), 'agua', rem), TODAY).filter((x) => x.kind === 'toque');
+  assert.equal(w.length, 28);
+  assert.equal(new Set(w.map((x) => x.id)).size, 28);
+  assert.ok(w.every((x) => /^[a-v0-9]+$/.test(x.id)));
+  assert.deepEqual([w[0].summary, w[0].start, w[0].end, w[0].reminder], ['🔔 Beba água', '2026-11-11T10:00:00', '2026-11-11T10:05:00', 0]);
+  assert.equal(wantedEvents(setReminder(base(), 'agua', { ...rem, google: false }), TODAY).filter((x) => x.kind === 'toque').length, 0);
 });

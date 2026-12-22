@@ -118,7 +118,7 @@ export function VocePersonagem() {
           Ativar a Jornada
         </button>
         <p className="muted small">
-          {prog.unlocked ? 'Dá para desligar quando quiser, em Configurações.' : `Ela abre com ${UNLOCK_DAYS} dias de uso${left ? ` (faltam ${left})` : ''}. Dá para desligar quando quiser.`}
+          {prog.unlocked ? 'Dá para desligar quando quiser, em Configurações.' : `Ela abre com ${UNLOCK_DAYS} dias com registro${left ? ` (${left === 1 ? 'falta' : 'faltam'} ${left})` : ''}. Dá para desligar quando quiser.`}
         </p>
       </section>
     </>

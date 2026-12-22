@@ -1,6 +1,6 @@
 import { GuideSheet, type GuideStep } from './Guia';
 
-/** E69: os 6 passos do guia "Como usar o Início" (sino, avisos e widgets). */
+/** E69: os passos do guia "Como usar o Início" (sino, avisos e widgets). */
 export const INICIO_STEPS: GuideStep[] = [
   {
     icon: 'bell',
@@ -8,6 +8,15 @@ export const INICIO_STEPS: GuideStep[] = [
     text: [
       'No topo do Início, o **sino** mostra quantos avisos há: **vermelho** se algo venceu ou atrasou, **verde** se é só de hoje.',
       'Toque no sino ou **puxe-o para baixo** para abrir a central. Para fechar, empurre para cima ou toque fora.',
+    ],
+  },
+  {
+    icon: 'mic',
+    title: 'Segure o + e fale',
+    text: [
+      '**Segure o +**, fale e **solte**: "gastei 35 no mercado", "dentista sexta às 15h", "comprar leite e ovos". Vale em qualquer tela com o +. Para desistir, arraste até o **✕**.',
+      'O app mostra **O que entendi** antes de salvar: **Salvar**, **Corrigir** ou **Cancelar**. **Trocar** muda o tipo (despesa, entrada, tarefa, compromisso, nota, diário, água ou lista).',
+      'Precisa de internet: quem transforma a fala em texto é o navegador (no Chrome, o serviço do Google). O app só ouve durante o gesto.',
     ],
   },
   {
@@ -23,6 +32,7 @@ export const INICIO_STEPS: GuideStep[] = [
     title: 'Toque num aviso',
     text: [
       'Abre **Adiar** (1 hora, hoje à noite, amanhã, próxima semana), **Nova data** e **Editar** no módulo.',
+      'Nos **Toques do dia**, **Tornar lembrete** escolhe texto, dias e horários, e o **Google Agenda** avisa no celular.',
       'Perguntas como "O salário caiu?" têm **Sim** e **Ainda não** (pergunta de novo amanhã).',
     ],
   },

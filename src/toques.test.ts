@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { textOfDay, toggleRead } from './crescer.ts';
 import { emptyData, normalize } from './data.ts';
-import { dayToques, dismissToques, inQuiet, normalizeToques, pickText, plannedToques, TOQUES } from './toques.ts';
+import { dayToques, dismissToques, draftReminder, inQuiet, nextReminderTime, normalizeReminder, normalizeToques, pickText, plannedToques, reminderEvents, repeatLabel, setReminder, toqueReminders, TOQUES } from './toques.ts';
 import type { AppData, ToqueId } from './types.ts';
 
 const TODAY = '2026-12-12';
@@ -124,4 +125,62 @@ test('horários da água: limpos, em ordem e sem repetir o primeiro', () => {
   assert.deepEqual(n.items.agua.more, ['12:00', '16:00']);
   assert.deepEqual(normalizeToques({}).items.agua.more, ['14:00', '17:00']);
   assert.equal(normalizeToques({}).items.sono.more, undefined);
+});
+
+test('N20C: texto do dia vem desligado; ligado, leva ao texto e some depois de lido', () => {
+  assert.equal(emptyData().settings.notices.toques.items.crescer.on, false);
+  assert.equal(normalize({ settings: { notices: { toques: { items: {} } } } }).settings.notices.toques.items.crescer.on, false);
+  const d = base(['crescer']);
+  assert.deepEqual(ids(d, '12:00'), []);
+  const [t] = dayToques(d, TODAY, '12:30');
+  const text = textOfDay(TODAY);
+  assert.equal(t.to, `leituras/${text.id}`);
+  assert.ok(t.title.includes(text.titulo));
+  assert.deepEqual(ids(toggleRead(d, text.id, TODAY), '12:30'), []);
+  d.settings.hiddenModules = ['crescer'];
+  assert.deepEqual(ids(d, '12:30'), []);
+});
+
+// N14 parte 2: tornar lembrete (12/12/2026 é sábado).
+const REM = { text: 'Beba água', date: null, days: [0, 1, 2, 3, 4, 5, 6], times: ['09:00', '15:00'], google: true };
+
+test('lembrete: usa texto e horários próprios, fora do máximo, e para quando já foi feito', () => {
+  let d = base(['sono', 'diario']);
+  d.settings.notices.toques.max = 1;
+  d = setReminder(d, 'agua', REM);
+  assert.equal(d.settings.notices.toques.items.agua.on, true);
+  assert.deepEqual(ids(d, '08:45'), ['sono']);
+  const t = dayToques(d, TODAY, '15:10').find((x) => x.id === 'agua')!;
+  assert.deepEqual([t.title, t.time, t.remind], ['Beba água', '15:00', true]);
+  d = dismissToques(d, [t.key], TODAY);
+  assert.deepEqual(ids(d, '15:20'), ['sono']);
+  d.health.water.days = { [TODAY]: 99999 };
+  assert.equal(reminderEvents(d, TODAY, 1).length, 0);
+  assert.equal(reminderEvents(d, TODAY, 2).length, 2);
+});
+
+test('lembrete: dias da semana, só hoje, toque desligado e módulo oculto', () => {
+  const uteis = setReminder(base([]), 'diario', { ...REM, days: [1, 2, 3, 4, 5], times: ['20:00'] });
+  assert.deepEqual(ids(uteis, '21:50'), []);
+  assert.deepEqual(reminderEvents(uteis, TODAY, 7).map((e) => e.day), ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']);
+  const hoje = setReminder(base([]), 'diario', { ...REM, date: TODAY, times: ['20:00'] });
+  assert.equal(reminderEvents(hoje, TODAY, 14).length, 1);
+  assert.equal(toqueReminders(hoje, '2026-12-13').length, 0);
+  assert.deepEqual(dayToques(hoje, '2026-12-13', '21:40').map((t) => t.time), ['21:30']);
+  uteis.settings.hiddenModules = ['diario'];
+  assert.equal(toqueReminders(uteis, TODAY).length, 0);
+  hoje.settings.notices.toques.items.diario.on = false;
+  assert.equal(reminderEvents(hoje, TODAY, 14).length, 0);
+});
+
+test('lembrete: dados inválidos saem, válidos sobrevivem ao backup, tirar volta ao toque', () => {
+  assert.equal(normalizeReminder({ text: ' ', days: [1], times: ['10:00'] }), null);
+  assert.equal(normalizeReminder({ text: 'a', days: [], times: ['10:00'] }), null);
+  assert.deepEqual(normalizeReminder({ text: 'a', days: [3, 1, 9], times: ['15:00', '25:00', '10:00', '10:00'] }), { text: 'a', date: null, days: [1, 3], times: ['10:00', '15:00'], google: true });
+  const d = setReminder(base(['agua']), 'agua', REM);
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(d))).settings.notices.toques.items.agua.remind, REM);
+  assert.equal(setReminder(d, 'agua', null).settings.notices.toques.items.agua.remind, undefined);
+  assert.equal(repeatLabel({ date: null, days: [0, 1, 6] }), 'Seg, Sáb, Dom');
+  assert.equal(nextReminderTime(['10:00', '20:00']), '07:00');
+  assert.deepEqual(draftReminder(base(), 'agua').times, ['10:00', '14:00', '17:00']);
 });

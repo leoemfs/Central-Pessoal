@@ -17,6 +17,7 @@ import {
 import type { AppData } from './types';
 import { todayISO } from './utils';
 import { dayToques, dismissToques, type Toque } from './toques';
+import { LembreteSheet } from './LembreteToque';
 import { sessionMinutes } from './sessao';
 import { useWeather } from './tempoStore';
 import { rainToday } from './tempo';
@@ -26,8 +27,9 @@ const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
   orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat',
 };
-const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
+export const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
+  crescer: { icon: 'grow', tone: 'green' },
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 
@@ -164,6 +166,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
   const [drag, setDrag] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const [menu, setMenu] = useState<Notice | null>(null);
+  const [remind, setRemind] = useState<ToqueId | null>(null);
   const list$ = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
   const groups = groupNotices(list);
@@ -345,7 +348,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
             <>
               <GroupHead label="Toques do dia" count={toques.length} open={toquesOpen} onToggle={() => setToquesOpen(!toquesOpen)} />
               {toquesOpen ? (
-                toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} />)
+                toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} onRemind={() => setRemind(t.id)} />)
               ) : (
                 <button type="button" className="nc-stack" onClick={() => setToquesOpen(true)}>
                   <span className="nc-title">{toques[0].title}</span>
@@ -367,6 +370,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
         </div>
       </div>
       {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={close} />}
+      {remind && <LembreteSheet id={remind} onClose={() => setRemind(null)} onLeave={close} />}
     </>,
     document.body,
   );
@@ -387,7 +391,7 @@ function GroupHead({ label, count, open, onToggle }: { label: string; count: num
 }
 
 /** Um toque do dia: cartão com hora, botão da área certa e × para dispensar por hoje. */
-function ToqueCard({ t, onOpen, onDismiss }: { t: Toque; onOpen: () => void; onDismiss: () => void }) {
+function ToqueCard({ t, onOpen, onDismiss, onRemind }: { t: Toque; onOpen: () => void; onDismiss: () => void; onRemind: () => void }) {
   const ic = TOQUE_ICON[t.id];
   return (
     <div className="nc-toque">
@@ -400,9 +404,14 @@ function ToqueCard({ t, onOpen, onDismiss }: { t: Toque; onOpen: () => void; onD
           <span className="nc-time">{t.time}</span>
         </div>
         <span className="nc-meta">{t.meta}</span>
-        <button type="button" className="nc-act" onClick={onOpen}>
-          {t.open}
-        </button>
+        <div className="nc-toque-acts">
+          <button type="button" className="nc-act" onClick={onOpen}>
+            {t.open}
+          </button>
+          <button type="button" className="nc-act nc-remind" onClick={onRemind}>
+            <Icon name="bell" size={14} /> {t.remind ? 'Editar lembrete' : 'Tornar lembrete'}
+          </button>
+        </div>
       </div>
       <button type="button" className="icon-btn nc-x" aria-label="Dispensar por hoje" onClick={onDismiss}>
         <Icon name="x" size={16} />

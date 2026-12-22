@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
+import { EscrevaRapido } from '../EscrevaRapido';
 import { go, useEditLink, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
@@ -233,13 +234,13 @@ export function Agenda({ route }: ViewProps) {
   );
 }
 
-function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; onClose: () => void; onSaved: (date: string) => void }) {
+export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string }; onClose: () => void; onSaved?: (date: string) => void }) {
   const { data, update } = useStore();
   const [remind, setRemind] = useState(event?.remind !== false);
-  const [title, setTitle] = useState(event?.title ?? '');
-  const [date, setDate] = useState(event?.date ?? defaultDate);
-  const [time, setTime] = useState(event?.time ?? '');
-  const [location, setLocation] = useState(event?.location ?? '');
+  const [title, setTitle] = useState(event?.title ?? preset?.title ?? '');
+  const [date, setDate] = useState(event?.date ?? preset?.date ?? defaultDate);
+  const [time, setTime] = useState(event?.time ?? preset?.time ?? '');
+  const [location, setLocation] = useState(event?.location ?? preset?.location ?? '');
   const [description, setDescription] = useState(event?.description ?? '');
   const [peopleIds, setPeopleIds] = useState<string[]>(event?.people ?? []);
   const [picking, setPicking] = useState(false);
@@ -250,7 +251,7 @@ function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarE
     if (!title.trim() || !date) return;
     const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
     update(upsert('events', { ...(event ?? {}), id: event?.id ?? uid(), title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people }));
-    onSaved(date);
+    onSaved?.(date);
     onClose();
   }
 
@@ -271,8 +272,20 @@ function EventForm({ event, defaultDate, onClose, onSaved }: { event?: CalendarE
         </div>
       }
     >
+      {!event && !preset && (
+        <EscrevaRapido
+          local
+          exemplo="dentista sexta 15h"
+          onRead={(r) => {
+            setTitle(r.title);
+            setDate(r.date ?? defaultDate);
+            setTime(r.time);
+            setLocation(r.location);
+          }}
+        />
+      )}
       <Field label="Título">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" autoFocus={!event} />
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" />
       </Field>
       <div className="form-row">
         <Field label="Data">

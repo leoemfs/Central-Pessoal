@@ -1,7 +1,7 @@
 /**
  * N13 Metamorfose, pacote 7: encerramento anual (tela cheia).
  * Retrospectiva (números do ano, intenção × realidade, evolução registrada), "O que levo deste ano",
- * botão Encerrar (congela tudo na edição) e o convite para a próxima. Edição encerrada abre só para ler.
+ * a carta para a nova versão (N13.2 B), botão Encerrar (congela tudo na edição) e o convite para a próxima. Edição encerrada abre só para ler.
  * Regras em `src/metaEncerramento.ts`.
  */
 import { useState } from 'react';
@@ -56,12 +56,36 @@ function NextInvite({ year, onClose }: { year: number; onClose: () => void }) {
   );
 }
 
+/** N13.2 B: a carta para a nova versão, lida antes da retrospectiva. */
+function LetterScreen({ year, letter, onClose, onNext }: { year: number; letter: string; onClose: () => void; onNext: () => void }) {
+  return (
+    <Fullscreen onClose={onClose} label={`Metamorfose ${year}: a sua carta`} className="iv meta-prop meta-close">
+      <div className="iv-top">
+        <button type="button" className="icon-btn" aria-label="Voltar" onClick={onClose}><Icon name="left" /></button>
+        <span className="meta-badge">Encerramento</span>
+      </div>
+      <div className="iv-body">
+        <h2>Uma carta para você</h2>
+        <p className="muted">Você escreveu para a sua versão de {year}. Leia com calma, antes de ver o ano.</p>
+        <blockquote className="meta-quote meta-letter">{letter}</blockquote>
+      </div>
+      <div className="iv-foot">
+        <button type="button" className="btn primary" onClick={onNext}>Ver o meu ano</button>
+      </div>
+    </Fullscreen>
+  );
+}
+
 export function MetaClosingScreen({ ed, onClose }: { ed: Metamorfose; onClose: () => void }) {
   const { data, update } = useStore();
   const today = todayISO();
   const [note, setNote] = useState('');
+  // N13.2 B: a carta abre o encerramento; depois de encerrada, fica no fim da retrospectiva.
+  const [read, setRead] = useState(false);
   const live = data.metamorfoses.find((m) => m.id === ed.id) ?? ed;
   const frozen = live.closing;
+  const letter = live.self?.letter.trim() ?? '';
+  if (letter && !frozen && !read) return <LetterScreen year={live.year} letter={letter} onClose={onClose} onNext={() => setRead(true)} />;
   const r = frozen ?? retrospective(data, live, today);
   const close = () => {
     if (!confirm(`Encerrar a Metamorfose ${live.year}? A retrospectiva fica guardada como está hoje.`)) return;
@@ -94,6 +118,12 @@ export function MetaClosingScreen({ ed, onClose }: { ed: Metamorfose; onClose: (
             {finalFightOpen(live, today) && (
               <p className="muted small">O confronto final com O Excesso fica aberto até 31/12 na Jornada. Encerrar agora fecha o chefe.</p>
             )}
+          </>
+        )}
+        {letter && (
+          <>
+            <h3 className="meta-retro-h">A sua carta</h3>
+            <blockquote className="meta-quote meta-letter">{letter}</blockquote>
           </>
         )}
         {frozen && <NextInvite year={live.year} onClose={onClose} />}

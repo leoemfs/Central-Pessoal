@@ -18,14 +18,15 @@ export interface HomeCard extends WidgetInfo {
 }
 
 export const HOME_CARDS: HomeCard[] = [
-  { id: 'rotina', label: 'Rotina de agora', lock: 'top', invite: true },
   { id: 'livre', label: 'Dia livre', invite: true },
   { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
   { id: 'fora', label: 'Vida fora do celular', mod: 'pessoas', invite: true },
   { id: 'perfil', label: 'Complete seu perfil', invite: true },
-  // N16: o Tempo entra primeiro (a grade de quem já usava ganha ele no topo, ver `tempoIntoGrid`).
+  // E81 (2D): era cartão fixo no topo; virou widget e entra em primeiro (ver `rotinaIntoGrid`). Sem rotina no dia, some.
+  { id: 'rotina', label: 'Rotina de agora' },
+  // N16: o Tempo entra logo depois (a grade de quem já usava ganha ele no topo, ver `tempoIntoGrid`).
   // PE2: o Tempo virou atalho da gaveta (fora da lista de módulos): o widget fica em "Geral".
   { id: 'tempo', label: 'Tempo' },
   { id: 'humor', label: 'Humor do dia', mod: 'diario' },
@@ -53,8 +54,14 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'diario', label: 'Meu diário', mod: 'diario' },
   // E81 Diário: Anotar (uma linha, salva como Nota ou Ideia) começa fora da grade, como Saldos.
   { id: 'anotar', label: 'Anotar', mod: 'arquivo', off: true },
+  // N20C: o texto do dia do Crescer; começa fora da grade, como os outros widgets novos.
+  { id: 'crescer', label: 'Para hoje', mod: 'crescer', off: true },
   { id: 'compromissos', label: 'Próximo e hoje', mod: 'agenda' },
   { id: 'tarefas', label: 'Tarefas', mod: 'agenda' },
+  // N18: começa fora da grade (entra pelo + Adicionar widget).
+  { id: 'agora', label: 'Agora só isso', mod: 'destravar', off: true },
+  // E81 (2D): começa fora da grade.
+  { id: 'vagas', label: 'Vagas', mod: 'carreira', off: true },
   { id: 'nucleo', label: 'Hábitos de hoje', mod: 'nucleo' },
   { id: 'pratica', label: 'Práticas da semana', mod: 'nucleo' },
   { id: 'sequencia', label: 'Sequência', mod: 'nucleo', off: true },
@@ -119,6 +126,19 @@ export function sonoIntoGrid(grid: WSlot[] | null): WSlot[] | null {
   const i = grid.findIndex((s) => s.widgets.includes('saude'));
   if (i < 0) return grid;
   return [...grid.slice(0, i + 1), slot('sono', 'M'), ...grid.slice(i + 1)];
+}
+
+/** E81 (2D): a Rotina de agora (antes cartão fixo) entra no topo da grade salva, uma vez (`settings.rotinaWidget`). */
+export function rotinaIntoGrid(grid: WSlot[] | null, done: boolean): WSlot[] | null {
+  if (done || !grid || grid.some((s) => s.widgets.includes('rotina'))) return grid;
+  return [slot('rotina', 'M'), ...grid];
+}
+
+/** E81 (2D): sem grade salva, a ordem antiga do Início também ganha a Rotina em primeiro. */
+export function rotinaIntoLayout(cards: Record<string, CardLayout>, done: boolean): Record<string, CardLayout> {
+  const l = cards[HOME_SCREEN];
+  if (done || !l || !l.order.length || l.order.includes('rotina')) return cards;
+  return { ...cards, [HOME_SCREEN]: { ...l, order: ['rotina', ...l.order] } };
 }
 
 /** N16: sem grade salva, a ordem antiga do Início ganha o Tempo em primeiro (a grade sai dela). */

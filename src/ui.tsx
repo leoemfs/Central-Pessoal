@@ -412,10 +412,12 @@ export function MoneyInput({ cents, onChange, large, label, autoFocus }: { cents
         const digits = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 11);
         onChange(Number(digits || '0'));
       }}
+      // C25: entrar ou tocar no campo seleciona tudo, para o primeiro número substituir o valor antigo.
       onFocus={(e) => {
         const el = e.target;
-        requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
+        requestAnimationFrame(() => el.select());
       }}
+      onClick={(e) => e.currentTarget.select()}
     />
   );
 }

@@ -8,6 +8,7 @@
  *   cristais gastos, título em uso e baús já abertos (`JourneyState`).
  * - Nada aqui altera os dados reais (hábitos, finanças, diário).
  */
+import { readDays } from '../crescer.ts';
 import type { AppData, Habit } from '../types.ts';
 import { waterGoalDays } from '../saude.ts';
 import { medFullDays } from '../remedios.ts';
@@ -222,6 +223,7 @@ export function billsOnTime(d: AppData, from: string, to: string): number {
  * - cada dia cumprido de um hábito soma +3 se ele treina um atributo, ou +2 em cada um se treina mais;
  * - Disciplina também ganha +2 por conta paga no prazo e +3 por revisão semanal;
  * - Sabedoria também ganha +1 por dia com registro no diário;
+ * - Sabedoria também ganha +1 por dia em que leu o texto do dia do Crescer (N20C);
  * - Inteligência também ganha +3 por dia com 10 min ou mais de foco em Estudos (M16);
  * - Estudos (M72d): tópico explicado, revisões, questionário, prova, curso e projeto (`src/estudosJornada.ts`).
  * Os pontos nunca diminuem por faltas.
@@ -235,7 +237,7 @@ export function attributes(d: AppData, to: string = todayISO(), from = '0000-01-
   // N2.17e: guardar na caixinha no dia do plano vale +3 de Disciplina.
   const planSaves = (d.boxes ?? []).reduce((n, b) => n + b.moves.filter((m) => m.kind === 'plano' && inRange(m.date)).length, 0);
   a.DIS += 2 * billsOnTime(d, from, to) + 3 * reviews + 3 * planSaves;
-  a.SAB += diaryDays;
+  a.SAB += diaryDays + readDays(d.crescer, from, to);
   // Sudoku dos mini games: +2 de Inteligência por dia com o desafio resolvido.
   a.INT += 2 * (d.journey?.games?.sudokuDays ?? []).filter(inRange).length;
   // M16: dia com pelo menos 10 min de foco em Estudos vale +3 de Inteligência.

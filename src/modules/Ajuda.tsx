@@ -12,6 +12,7 @@ import { AgendaGuideSheet } from './AgendaGuia';
 import { ListasGuideSheet } from './ListasGuia';
 import { CrescerGuideSheet } from './CrescerGuia';
 import { PessoasGuideSheet } from './PessoasGuia';
+import { DestravarGuideSheet } from './DestravarGuia';
 import { TempoGuideSheet } from './TempoGuia';
 import { NucleoGuideSheet } from './NucleoGuia';
 import { InicioGuideSheet } from './InicioGuia';
@@ -76,6 +77,7 @@ export function AjudaPage() {
       {open === 'nucleo' && <NucleoGuideSheet onClose={() => setOpen(null)} />}
       {open === 'pessoas' && <PessoasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'crescer' && <CrescerGuideSheet onClose={() => setOpen(null)} />}
+      {open === 'destravar' && <DestravarGuideSheet onClose={() => setOpen(null)} />}
       {open === 'tempo' && <TempoGuideSheet onClose={() => setOpen(null)} />}
       {open === 'estudos' && <TutorialSheet onClose={() => setOpen(null)} />}
     </>

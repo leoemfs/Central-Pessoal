@@ -39,6 +39,7 @@ export function normalizeEventos(raw: unknown): Evento[] {
             .filter((p): p is Record<string, unknown> => isRec(p) && typeof p.id === 'string' && typeof p.text === 'string' && typeof p.createdId === 'string' && KINDS.includes(p.kind as string))
             .map((p) => ({ id: p.id as string, text: p.text as string, kind: p.kind as EventPiece['kind'], createdId: p.createdId as string, at: str(p.at) ?? '' }))
         : [],
+      ...(str(x.metodo) ? { metodo: x.metodo as string } : {}),
       createdAt: str(x.createdAt) ?? '',
       updatedAt: str(x.updatedAt) ?? '',
     }));

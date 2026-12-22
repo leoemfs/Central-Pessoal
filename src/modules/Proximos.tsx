@@ -1,4 +1,9 @@
+import { useState } from 'react';
 import { useStore } from '../store';
+import { LembreteSheet } from '../LembreteToque';
+import { TOQUE_ICON } from '../Notices';
+import { reminderLabel, setReminder, toqueReminders } from '../toques';
+import type { ToqueId } from '../types';
 import { toggleRemind, upcoming, type UpcomingItem } from '../upcoming';
 import { formatMoney, relativeDay, todayISO } from '../utils';
 import { Empty, Icon, notify, PageHeader, Pill, type IconName } from '../ui';
@@ -50,10 +55,55 @@ function Row({ i }: { i: UpcomingItem }) {
   );
 }
 
+/** N14 parte 2: toques que viraram lembrete, uma linha cada (não se repetem dia a dia). */
+function Lembretes({ list }: { list: ReturnType<typeof toqueReminders> }) {
+  const { update } = useStore();
+  const [edit, setEdit] = useState<ToqueId | null>(null);
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Lembretes</h2>
+        <span className="muted small">{list.length}</span>
+      </div>
+      <ul className="list">
+        {list.map(({ id, remind }) => (
+          <li key={id}>
+            <div className="row">
+              <button type="button" className="row-link" onClick={() => setEdit(id)}>
+                <span className="tile-icon" data-mod="agenda">
+                  <Icon name={TOQUE_ICON[id].icon} size={18} />
+                </span>
+                <div className="row-body">
+                  <span className="row-title">{remind.text}</span>
+                  <span className="row-meta">{reminderLabel(remind)}</span>
+                </div>
+              </button>
+              <button
+                type="button"
+                className={`bell-btn${remind.google ? ' on' : ''}`}
+                aria-pressed={remind.google}
+                aria-label={remind.google ? `Desligar o Google Agenda em "${remind.text}"` : `Avisar "${remind.text}" pelo Google Agenda`}
+                onClick={() => {
+                  update((d) => setReminder(d, id, { ...remind, google: !remind.google }));
+                  notify(remind.google ? 'Sem aviso no Google Agenda' : '🔔 Aviso ligado', remind.google ? 'O lembrete continua no sino do app.' : `${remind.text}: o aviso vai para o Google Agenda.`);
+                }}
+              >
+                <Icon name="bell" size={20} />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {edit && <LembreteSheet id={edit} onClose={() => setEdit(null)} />}
+    </section>
+  );
+}
+
 /** Agenda › Próximos (barra de baixo): os próximos 30 dias numa lista só. */
 export function ProximosPage() {
   const { data } = useStore();
   const u = upcoming(data, todayISO());
+  const lembretes = toqueReminders(data, todayISO());
   return (
     <>
       <PageHeader title="Próximos" />
@@ -70,7 +120,8 @@ export function ProximosPage() {
           </ul>
         </section>
       )}
-      {u.days.length === 0 && u.overdue.length === 0 ? (
+      {lembretes.length > 0 && <Lembretes list={lembretes} />}
+      {u.days.length === 0 && u.overdue.length === 0 && lembretes.length === 0 ? (
         <section className="card">
           <Empty>Nada nos próximos 30 dias. Compromissos, tarefas com prazo e contas a pagar aparecem aqui, em ordem.</Empty>
         </section>

@@ -6,7 +6,10 @@ import type { Expense } from './types';
 import { formatDateTime, formatDMY, formatMoney, fromISO, todayISO } from './utils';
 import { Empty, Icon, Sheet, type IconName } from './ui';
 import { docText, library } from './estudos';
-import { MODULES } from './setup';
+import { isHidden, MODULES } from './setup';
+import { readMinutes, temaLabel } from './crescer';
+import { TEXTOS } from './crescerTextos';
+import { METODOS } from './metodos';
 
 interface Hit {
   key: string;
@@ -104,6 +107,11 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.career.meetings.filter((m) => has(m.title, m.with, m.notes)).map((m) => ({ key: m.id, icon: 'calendar' as IconName, title: m.title, meta: `Reunião · ${formatDMY(m.date)}`, to: `carreira/abrir-m-${m.id}` })),
       ...data.career.projects.filter((p) => has(p.name, p.area)).map((p) => ({ key: p.id, icon: 'briefcase' as IconName, title: p.name, meta: 'Projeto', to: `carreira/abrir-p-${p.id}` })),
     ]);
+    // N18: linhas do despejo e a coisa de agora escrita na hora.
+    add('destravar', 'Destravar', () => [
+      ...(data.destravar.now && !data.destravar.now.taskId && has(data.destravar.now.text, data.destravar.now.step) ? [{ key: 'agora', icon: 'bolt' as IconName, title: data.destravar.now.text, meta: 'Agora só isso', to: 'destravar' }] : []),
+      ...data.destravar.dump.filter((x) => has(x.text)).map((x) => ({ key: x.id, icon: 'list' as IconName, title: x.text, meta: 'Despejo mental', to: 'despejar' })),
+    ]);
     // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, o que significa pra você, telefone).
     add('pessoas', 'Pessoas', () =>
       data.people
@@ -118,6 +126,20 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     add('arquivo', 'Notas', () =>
       data.notes.filter((n) => has(n.title, n.content, n.category)).map((n) => ({ key: n.id, icon: (n.kind === 'ideia' ? 'bulb' : 'note') as IconName, title: n.title || 'Sem título', meta: `${n.archived ? 'Arquivada · ' : n.kind === 'ideia' ? 'Ideia · ' : ''}${n.content.slice(0, 60)}`, to: `${noteSection(n)}/abrir-${n.id}` })),
     );
+    // N20C: textos e métodos do Crescer (conteúdo do app): quem tem a palavra no título vem primeiro.
+    if (!isHidden(data, 'crescer')) {
+      const titleFirst = <T,>(xs: T[], title: (x: T) => string) => [...xs].sort((a, b) => Number(has(title(b))) - Number(has(title(a))));
+      add('crescer', 'Crescer › Textos', () =>
+        titleFirst(TEXTOS.filter((t) => has(t.titulo, t.abertura, ...t.corpo.map((p) => p.replace(/\*\*/g, '')), t.hoje, temaLabel(t.tema))), (t) => t.titulo).map((t) => ({
+          key: t.id, icon: 'book' as IconName, title: t.titulo, meta: `${temaLabel(t.tema)} · ${readMinutes(t)} min`, to: `leituras/${t.id}`,
+        })),
+      );
+      add('crescer', 'Crescer › Métodos', () =>
+        titleFirst(METODOS.filter((m) => has(m.nome, m.frase, ...m.resumo, ...m.passos.flatMap((p) => [p.titulo, p.texto]), m.erro)), (m) => m.nome).map((m) => ({
+          key: m.id, icon: m.icone as IconName, title: m.nome, meta: m.frase, to: `metodos/${m.id}`,
+        })),
+      );
+    }
     return out.filter((g) => g.hits.length).map((g) => ({ ...g, hits: g.hits.slice(0, 8) }));
   }, [data, q, only]);
 

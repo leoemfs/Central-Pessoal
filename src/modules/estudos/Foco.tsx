@@ -16,11 +16,14 @@ import {
   pomoAt,
   resumeRun,
   startRun,
+  startUnlock,
   syncPhases,
+  unlockId,
+  unlockTick,
   type FocusRun,
 } from '../../foco';
 import { usePageMenu } from '../../PageMenu';
-import { go, navigate } from '../../router';
+import { go, goReplace, navigate } from '../../router';
 import type { FocusMode, FocusPrefs, FocusSession, StudyData } from '../../types';
 import { Field, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
 import { todayISO, uid } from '../../utils';
@@ -28,6 +31,8 @@ import { Path, useStudy } from './shared';
 import { parseVideoLink } from '../../videoLink';
 import { VideoCard } from '../../VideoCard';
 import type { Library } from '../../estudos';
+import { useStore } from '../../store';
+import { recordStart } from '../../destravar';
 
 // ---------- Sessão em andamento (só neste aparelho) ----------
 
@@ -35,7 +40,7 @@ const KEY = 'cp-foco-run';
 const listeners = new Set<() => void>();
 let cache: FocusRun | null | undefined;
 
-function readRun(): FocusRun | null {
+export function readRun(): FocusRun | null {
   if (cache === undefined) {
     try {
       cache = parseRun(localStorage.getItem(KEY));
@@ -46,7 +51,7 @@ function readRun(): FocusRun | null {
   return cache;
 }
 
-function writeRun(r: FocusRun | null) {
+export function writeRun(r: FocusRun | null) {
   cache = r;
   try {
     if (r) localStorage.setItem(KEY, JSON.stringify(r));
@@ -63,7 +68,8 @@ function writeRun(r: FocusRun | null) {
  */
 export function focusOn(topicId: string, label: string, prefs: FocusPrefs | undefined): boolean {
   const run = readRun();
-  if (run) {
+  // N18: o cronômetro do Destravar não vira estudo; o Foco começa do zero.
+  if (run && !run.unlock) {
     if (run.topicId !== topicId) writeRun({ ...run, topicId, label });
     return false;
   }
@@ -71,7 +77,7 @@ export function focusOn(topicId: string, label: string, prefs: FocusPrefs | unde
   return true;
 }
 
-function useRun(): FocusRun | null {
+export function useRun(): FocusRun | null {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -81,8 +87,19 @@ function useRun(): FocusRun | null {
   );
 }
 
+/**
+ * N18 "Começar 2 min": liga o cronômetro do Destravar. Com um Foco de estudo já andando, não mexe nele
+ * e devolve false (quem chamou avisa).
+ */
+export function unlockOn(taskId: string | null, label: string, minutes: number, prefs: FocusPrefs | undefined): boolean {
+  const run = readRun();
+  if (run && !run.unlock) return false;
+  if (!run) writeRun(startUnlock({ taskId, label, minutes, prefs: prefs ?? defaultFocusPrefs(), now: Date.now() }));
+  return true;
+}
+
 /** Hora atual, atualizada a cada segundo enquanto `on`. */
-function useNow(on: boolean): number {
+export function useNow(on: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!on) return;
@@ -152,6 +169,11 @@ export function FocoPage() {
   const { study, lib, set } = useStudy();
   const run = useRun();
   const now = useNow(!!run?.running);
+  // N18: sessão do Destravar tem a tela dela.
+  const unlocking = !!run?.unlock;
+  useEffect(() => {
+    if (unlocking) goReplace('destravar');
+  }, [unlocking]);
   const today = todayISO();
   const options = topicOptions(study, lib, today);
   const [mode, setMode] = useState<FocusMode>(run?.mode ?? 'pomo');
@@ -479,8 +501,12 @@ const POS_KEY = 'cp-foco-pos';
  * Fica montado no app inteiro: anota as trocas de fase do Pomodoro (avisa e vibra) e, fora da tela de Foco,
  * mostra o relógio flutuante. Arrastar leva para qualquer canto (a posição fica guardada); tocar volta ao Foco.
  */
-export function FocusPill({ hidden }: { hidden: boolean }) {
+export function FocusPill({ screen }: { screen: string }) {
   const run = useRun();
+  const { update } = useStore();
+  // Cada sessão some só na tela dela (o Foco em Estudos › Foco; o Destravar na casa do Destravar).
+  const home = run?.unlock ? 'destravar' : 'foco';
+  const hidden = screen === home;
   const now = useNow(!!run?.running);
   const ref = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
@@ -510,6 +536,22 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
     }
   }, [run, now]);
 
+  // N18: chegou nos 2 minutos (ou nos +10): para no alvo e anota o começo, em qualquer tela.
+  useEffect(() => {
+    if (!run?.unlock || !run.running) return;
+    const next = unlockTick(run, now);
+    if (next === run) return;
+    writeRun(next);
+    const at = next.log[next.log.length - 1].at;
+    update((d) => recordStart(d, { id: unlockId(next), at, minutes: Math.round(next.acc / 60_000), label: next.label.replace(/^Destravar: /, ''), taskId: next.unlock!.taskId }));
+    if (!hidden) notify('Você começou!', 'Isso é o mais difícil.', { action: { label: 'Ver', fn: () => navigate('destravar') } });
+    try {
+      navigator.vibrate?.([200, 100, 200]);
+    } catch {
+      /* sem vibração */
+    }
+  }, [run, now, hidden, update]);
+
   if (!run || hidden) return null;
   const v = view(run, run.mode, run.prefs, now);
   const clamp = (left: number, top: number) => {
@@ -525,7 +567,7 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
       type="button"
       className={`fo-pill${run.running ? '' : ' paused'}${v.phase === 'foco' ? '' : ' rest'}`}
       style={style}
-      aria-label={`Foco: ${v.time}, ${run.running ? v.label : 'pausado'}. Tocar volta ao Foco.`}
+      aria-label={`Foco: ${v.time}, ${run.running ? v.label : 'pausado'}. Tocar volta ao ${run.unlock ? 'Destravar' : 'Foco'}.`}
       onPointerDown={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         drag.current = { x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
@@ -556,12 +598,12 @@ export function FocusPill({ hidden }: { hidden: boolean }) {
           dragged.current = false;
           return;
         }
-        navigate('estudos/foco');
+        navigate(run.unlock ? 'destravar' : 'estudos/foco');
       }}
     >
-      <span aria-hidden="true">{v.phase === 'foco' ? '🍅' : '☕'}</span>
+      <span aria-hidden="true">{run.unlock ? '⚡' : v.phase === 'foco' ? '🍅' : '☕'}</span>
       <b className="tabular">{v.time}</b>
-      <small>{run.running ? (run.mode === 'pomo' ? PHASE_LABEL[v.phase] : 'Cronômetro') : 'pausado'}</small>
+      <small>{run.unlock && run.acc >= run.unlock.target ? 'feito!' : run.running ? (run.unlock ? 'Destravar' : run.mode === 'pomo' ? PHASE_LABEL[v.phase] : 'Cronômetro') : 'pausado'}</small>
     </button>
   );
 }

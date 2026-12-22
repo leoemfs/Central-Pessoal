@@ -27,6 +27,7 @@ import { Habitos } from './modules/Habitos';
 import { ArquivadosPage, IdeiasPage, NotasPage } from './modules/Notas';
 import { AniversariosPage, PessoasPage, VisitasPage } from './modules/Pessoas';
 import { CrescerPage, LeiturasPage, MetodosPage } from './modules/Crescer';
+import { DespejarPage, DestravarPage, TravasPage } from './modules/Destravar';
 import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
 import { Jornada } from './modules/Jornada';
@@ -58,6 +59,7 @@ import { activeIndex, barFor, barItems, crumb, favoriteItems, type BarItem } fro
 import { GameBarItems } from './modules/JornadaBar';
 import { SideCards } from './SideCards';
 import { gameBarOn, journeyTab } from './jornada/tabs';
+import { VozHost } from './VozMais';
 import { welcomed } from './jornada/rules';
 
 export interface ViewProps {
@@ -132,6 +134,10 @@ export const SECTIONS: Section[] = [
   { path: 'crescer', label: 'Crescer', icon: 'grow', view: CrescerPage },
   { path: 'metodos', label: 'Métodos', icon: 'steps', view: MetodosPage },
   { path: 'leituras', label: 'Biblioteca', icon: 'book', view: LeiturasPage },
+  // N18: Destravar (Despejar · Agora · Travas).
+  { path: 'destravar', label: 'Destravar', icon: 'bolt', view: DestravarPage, fab: 'destravar/menu' },
+  { path: 'despejar', label: 'Despejar', icon: 'list', view: DespejarPage, fab: 'despejar/menu' },
+  { path: 'travas', label: 'Travas', icon: 'lock', view: TravasPage, fab: 'travas/menu' },
   // N16: Tempo (uma tela só, sem barra de módulo; o + abre o do Início). PE2: atalho da gaveta, fora da lista de módulos.
   { path: 'tempo', label: 'Tempo', icon: 'weather', view: TempoPage },
   { path: 'aniversarios', label: 'Aniversários', icon: 'cake', view: AniversariosPage, fab: 'pessoas/nova' },
@@ -467,8 +473,7 @@ export function App() {
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
   const pageActions = useCurrentPageMenu();
   const wide = useDesktop();
-  // N20C: a busca ainda não olha os textos do Crescer; até lá, dentro dele ela procura em tudo.
-  const searchScope = bar?.id === 'crescer' ? null : moduleOf(section.path);
+  const searchScope = moduleOf(section.path);
   const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
   const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
   const pickMenu = (id: string) => {
@@ -672,7 +677,8 @@ export function App() {
       <PullToMais bar={tabbarRef} resetKey={`${route.path}:${route.n}`} />
       <SetupHost />
       <BarTutorial path={section.path} nav={`${section.path}:${route.n}:${location.hash}`} showFavs={showFavs} />
-      <FocusPill hidden={section.path === 'estudos' && route.sub === 'foco'} />
+      <FocusPill screen={section.path === 'estudos' && route.sub === 'foco' ? 'foco' : section.path} />
+      <VozHost home={section.path === 'inicio'} screen={`${section.path}:${route.n}`} />
       <Toasts />
 
       {quickOpen && (

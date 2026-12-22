@@ -16,14 +16,22 @@ export const temaLabel = (id: TemaId): string => TEMAS.find((t) => t.id === id)!
 const BY_ID = new Map(TEXTOS.map((t) => [t.id, t]));
 export const textoById = (id: string): Texto | null => BY_ID.get(id) ?? null;
 
-export const emptyCrescer = (): CrescerState => ({ saved: {}, read: {} });
+export const emptyCrescer = (): CrescerState => ({ saved: {}, read: {}, days: {} });
 
 /** Só ids de textos que existem, com data ('' = desmarcado); o resto é ignorado. */
 export function normalizeCrescer(x: unknown): CrescerState {
   const rec = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
   const dates = (v: unknown) =>
     Object.fromEntries(Object.entries(rec(v)).filter((e): e is [string, string] => BY_ID.has(e[0]) && typeof e[1] === 'string' && /^(\d{4}-\d{2}-\d{2})?$/.test(e[1])));
-  return { saved: dates(rec(x).saved), read: dates(rec(x).read) };
+  const read = dates(rec(x).read);
+  // Antes do N20C não havia `days`: quem leu o texto do dia no próprio dia não perde o ponto.
+  const days =
+    rec(x).days === undefined
+      ? Object.fromEntries(Object.entries(read).filter(([id, day]) => day && textOfDay(day).id === id).map(([id, day]) => [day, id]))
+      : Object.fromEntries(
+          Object.entries(rec(rec(x).days)).filter((e): e is [string, string] => /^\d{4}-\d{2}-\d{2}$/.test(e[0]) && typeof e[1] === 'string' && (e[1] === '' || BY_ID.has(e[1]))),
+        );
+  return { saved: dates(rec(x).saved), read, days };
 }
 
 /** Todos os textos alternando os temas: 1º de cada tema, depois o 2º de cada, e assim por diante. */
@@ -57,7 +65,23 @@ function toggle(d: AppData, key: 'saved' | 'read', id: string, today: string): A
   return { ...d, crescer: { ...d.crescer, [key]: { ...d.crescer[key], [id]: d.crescer[key][id] ? '' : today } } };
 }
 export const toggleSaved = (d: AppData, id: string, today: string): AppData => toggle(d, 'saved', id, today);
-export const toggleRead = (d: AppData, id: string, today: string): AppData => toggle(d, 'read', id, today);
+
+/** O texto do dia já foi lido hoje? (Lido em outro dia não conta: dá para ler de novo quando ele volta.) */
+export const readToday = (c: CrescerState, today: string): boolean => !!c.days[today];
+
+/** O botão do fim do texto está marcado? O texto do dia olha só para hoje; os outros, se já foram lidos. */
+export const readMarked = (c: CrescerState, id: string, today: string): boolean => (id === textOfDay(today).id ? readToday(c, today) : isRead(c, id));
+
+/** Marca ou desmarca como lido. No texto do dia, guarda também o dia (vale SAB na Jornada). */
+export function toggleRead(d: AppData, id: string, today: string): AppData {
+  if (id !== textOfDay(today).id) return toggle(d, 'read', id, today);
+  const on = !readToday(d.crescer, today);
+  return { ...d, crescer: { ...d.crescer, read: { ...d.crescer.read, [id]: on ? today : '' }, days: { ...d.crescer.days, [today]: on ? id : '' } } };
+}
+
+/** N20C: dias, entre `from` e `to`, em que o texto do dia foi lido (Jornada: +1 de SAB cada). */
+export const readDays = (c: CrescerState | undefined, from: string, to: string): number =>
+  Object.entries(c?.days ?? {}).filter(([day, id]) => id && day >= from && day <= to).length;
 
 /** Aviso no fim do texto, conforme o tema. */
 export function careNote(tema: TemaId): string | null {

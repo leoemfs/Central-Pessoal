@@ -198,6 +198,7 @@ export function fixTask(r: Rec, now: string): Task {
     remind: r.remind === true,
   } as Task;
   if ('origin' in t && (typeof t.origin !== 'string' || !t.origin)) delete t.origin;
+  if ('step' in t && (typeof t.step !== 'string' || !t.step)) delete t.step;
   return t;
 }
 

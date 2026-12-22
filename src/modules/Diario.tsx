@@ -227,7 +227,8 @@ export function Diario({ route }: ViewProps) {
   );
 }
 
-function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose: () => void; onSaved: (e: JournalEntry) => void }) {
+/** `preset` (M47): texto falado no botão +, para completar antes de publicar. */
+export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: JournalEntry; preset?: string; onClose: () => void; onSaved?: (e: JournalEntry) => void }) {
   const { data, update } = useStore();
   // N17.5b: com quem foi o dia (pessoas da lista; some com o módulo Pessoas guardado).
   const [withIds, setWithIds] = useState<string[]>(entry?.people ?? []);
@@ -238,7 +239,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
   const [title, setTitle] = useState(entry?.title ?? '');
   const [summary, setSummary] = useState(entry?.summary ?? '');
   // E82: o texto vem do editor (documento com formatação); `content` guarda o texto simples.
-  const [startDoc] = useState(() => docFor(entry?.content ?? '', entry?.doc));
+  const [startDoc] = useState(() => docFor(entry?.content ?? preset ?? '', entry?.doc));
   const docRef = useRef<RichNode>(startDoc);
   const [tag, setTag] = useState(entry?.tag ?? '');
   const [color, setColor] = useState(entry?.color ?? '');
@@ -301,7 +302,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
       updatedAt: new Date().toISOString(),
     };
     update(upsert('journal', e));
-    onSaved(e);
+    onSaved?.(e);
     onClose();
   }
 
@@ -362,7 +363,7 @@ function EntryForm({ entry, onClose, onSaved }: { entry?: JournalEntry; onClose:
         </section>
       )}
       <Field label="Título">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dê um título para sua atualização…" autoFocus={!entry} />
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dê um título para sua atualização…" autoFocus={!entry && !preset} />
       </Field>
       <Field label="Resumo" hint="Opcional — se ficar vazio, o começo do texto é usado.">
         <input className="input" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Uma pequena descrição do registro…" />

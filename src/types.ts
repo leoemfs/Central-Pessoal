@@ -19,6 +19,8 @@ export interface Task {
   remind?: boolean;
   /** N21B.1: criada por um bloco da rotina ("rotinas/<dia>/<bloco>/<n>"). Feita aqui = bloco feito lá. */
   origin?: string;
+  /** N18: menor passo para começar (Destravar). Ausente = não escolhido. */
+  step?: string;
 }
 
 export interface CalendarEvent {
@@ -336,14 +338,30 @@ export interface NoticeState {
 export interface CrescerState {
   saved: Record<string, string>;
   read: Record<string, string>;
+  /** N20C: dia → id do texto do dia lido naquele dia ('' = desmarcado). Vale SAB na Jornada, uma vez por dia. */
+  days: Record<string, string>;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas';
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer';
+
+/** N14 parte 2: "Tornar lembrete". */
+export interface ToqueReminder {
+  text: string;
+  /** "Só hoje": o dia em que vale; null = repete nos `days`. */
+  date: string | null;
+  /** Dias da semana em que repete (0 = domingo). */
+  days: number[];
+  /** Horários (HH:MM), em ordem. */
+  times: string[];
+  /** Avisa também pelo Google Agenda. */
+  google: boolean;
+}
 
 export interface ToquesSettings {
   /** Ligado e horário de cada toque ('' = ao abrir o app). */
   /** `more`: outros horários do mesmo dia (só a água usa, 13/12). */
-  items: Record<ToqueId, { on: boolean; time: string; more?: string[] }>;
+  /** `remind` (N14 parte 2): o toque virou lembrete; enquanto vale, o toque segue o texto, os dias e os horários dele. */
+  items: Record<ToqueId, { on: boolean; time: string; more?: string[]; remind?: ToqueReminder }>;
   /** No máximo quantos toques por dia. */
   max: number;
   /** Silêncio: nada aparece entre essas horas. */
@@ -364,6 +382,8 @@ export interface Settings {
   homeGrid: { tamanho: 'P' | 'M' | 'G'; semCor: boolean; widgets: string[]; girar: boolean }[] | null;
   /** E81 Saúde: o widget Sono já entrou ao lado da Água (uma vez; tirar depois não o traz de volta). */
   sonoWidget: boolean;
+  /** E81 (2D): a Rotina de agora já entrou na grade (uma vez; tirar depois não a traz de volta). */
+  rotinaWidget: boolean;
   /** Barra de baixo dentro do módulo: 'fixo' = o favorito fica no lugar dele; 'lado' = o módulo vai para o lado do Início; 'centro' = o módulo vai para o centro. */
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */
@@ -1186,12 +1206,35 @@ export interface AppData {
   people: Person[];
   /** M69 parte 2: datas especiais de Memórias ("Namoro", "Mudei de casa"), lembradas todo ano. */
   specialDates: SpecialDate[];
+  /** N18: Destravar (a coisa de agora, despejo, começos e o que travou). */
+  destravar: Destravar;
   /** Itens excluídos (id → data), para uma futura sincronização entre aparelhos. */
   deleted: Record<string, string>;
   /** N9.0: data da última alteração de cada item (id → data) e de cada parte (`@chave` → data). */
   stamps: Record<string, string>;
   /** Dados da versão anterior que ainda não têm tela (ex.: receitas). */
   legacy: Record<string, unknown>;
+}
+
+// ---------- Destravar (N18) ----------
+/** A coisa de agora: da Agenda (só o id; nome e passo moram na tarefa) ou escrita na hora. */
+export interface DestravarNow {
+  taskId: string | null;
+  text: string;
+  step: string;
+}
+export interface Destravar {
+  now: DestravarNow | null;
+  /** Despejo mental: linhas esperando destino. */
+  dump: { id: string; text: string; createdAt: string }[];
+  /** Começos: 2 minutos ou mais no cronômetro (`at` = quando completou os 2 minutos). */
+  starts: { id: string; date: string; at: string; minutes: number; label: string; taskId: string | null }[];
+  /** "O que me travou?" */
+  blocks: { id: string; date: string; at: string; reason: string; label: string; taskId: string | null }[];
+  /** Tarefas em "Não agora": descansam só no dia `day`. */
+  later: { day: string; ids: string[] };
+  /** Fazer junto: 'auto' (pet, ou o avatar se não há pet), 'avatar' ou 'off' (cronômetro sozinho). */
+  buddy: 'auto' | 'avatar' | 'off';
 }
 
 // ---------- Pessoas (N17) ----------
@@ -1267,7 +1310,65 @@ export interface Metamorfose {
   monthly: MetaMonthly[];
   /** N21A: edição pausada (null ou ausente = ativa). Pausar não apaga nada. */
   pause?: EventPause | null;
+  /** N13.2: "Uma nova versão de mim" (frases, carta e o que se perdeu no tempo). null ou ausente = não feita. */
+  self?: MetaSelf | null;
+  /** N13.2: Primeiro passo hoje. Criado ao assinar; ausente = edição assinada antes, com o pet já nascido. */
+  firstSteps?: MetaFirstSteps | null;
+  /** N13.2 B: hábitos que pararam e recomeçaram menores durante o ano. */
+  restarts?: MetaRestart[];
+  /** N13.2 B: votos marcados à mão (frase → dias AAAA-MM-DD). Os automáticos são calculados. */
+  votes?: Record<string, string[]>;
   updatedAt: string;
+}
+
+export interface MetaRestart {
+  habitId: string;
+  /** Nome antes de encolher. */
+  name: string;
+  /** Como voltou menor. */
+  text: string;
+  /** AAAA-MM-DD */
+  at: string;
+}
+
+/** N13.2: de onde veio o que se perdeu no tempo. */
+export type MetaLostKind = 'habito' | 'ciclo' | 'caixinha' | 'meta' | 'grande' | 'tarefa';
+export type MetaLostChoice = 'retomar' | 'ir';
+export interface MetaLost {
+  /** `${kind}:${id}` */
+  key: string;
+  name: string;
+  choice: MetaLostChoice;
+  /** Como voltou menor (vazio em "Deixar ir"). */
+  text: string;
+  /** AAAA-MM-DD */
+  at: string;
+}
+export interface MetaSelf {
+  /** "Eu sou alguém que…" (sem o começo da frase; até 3). */
+  phrases: string[];
+  letter: string;
+  /** Rascunho: escolhas ainda não aplicadas (chave → escolha). */
+  picks: Record<string, MetaLostChoice>;
+  /** Escolhas já aplicadas (registro da edição). */
+  lost: MetaLost[];
+  doneAt: string | null;
+}
+export interface MetaFirstStep {
+  id: string;
+  text: string;
+  /** De qual escolha veio. */
+  from: string;
+  /** Até 5. */
+  minutes: number;
+  doneAt: string | null;
+  /** Escrito pela pessoa. */
+  own?: true;
+}
+export interface MetaFirstSteps {
+  items: MetaFirstStep[];
+  /** Dia em que o primeiro passo foi feito e o ovo nasceu; null = esperando. */
+  hatchedAt: string | null;
 }
 
 /** N21A: pausa de um evento. `habits` = hábitos que o evento pausou (só esses voltam ao religar). */
@@ -1298,6 +1399,8 @@ export interface Evento {
   /** null = ativo. */
   pause: EventPause | null;
   pieces: EventPiece[];
+  /** N20B: método do Crescer que virou este evento (id em `metodos.ts`). */
+  metodo?: string;
   createdAt: string;
   updatedAt: string;
 }
