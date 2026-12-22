@@ -7,7 +7,7 @@ import type { AppData, CareerGoal } from './types.ts';
 import { balance } from './boxes.ts';
 import { desafioDaCaixinha, guardado } from './desafios.ts';
 import { budgetRows } from './budget.ts';
-import { atRiskToday, isPaused, progressToRitual } from './habits.ts';
+import { atRiskToday, isAuto, isPaused, progressToRitual } from './habits.ts';
 import { cycleCounts } from './estudos.ts';
 import { formatMoney, monthKey, todayISO, uid } from './utils.ts';
 
@@ -101,6 +101,13 @@ export function allGoals(d: AppData, today: string = todayISO()): GoalView[] {
         pct: pct(p.done, p.target), value: `${Math.min(p.done, p.target)} de ${p.target} dias`,
         deadline: null, status: p.ready ? 'concluida' : risk ? 'atrasada' : 'andando', late: risk ? 'falhou no último dia' : '',
         doneAt: p.ready ? [...h.checks].sort().at(-1) ?? today : null, to: 'nucleo/rituais',
+      });
+    } else if (isAuto(h, today)) {
+      out.push({
+        id: `habito:${h.id}`, kind: 'habito', refId: h.id, area: 'corpo',
+        title: h.name, where: 'Corpo e mente › Hábitos',
+        pct: 100, value: 'no automático',
+        deadline: null, status: 'andando', late: '', doneAt: null, to: 'nucleo/rituais',
       });
     } else {
       const got = h.amounts[today] ?? 0;

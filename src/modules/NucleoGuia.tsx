@@ -27,6 +27,7 @@ export const NUCLEO_STEPS: GuideStep[] = [
     text: [
       'Toque no círculo para marcar. A sequência só conta os dias da rotina, e o app avisa para **não falhar duas vezes**.',
       'Tocar no nome abre os detalhes: **pausar**, **arquivar** ou editar.',
+      '**Ritual no automático**: hábito que virou ritual não precisa mais ser marcado; conta como feito e a **Revisão semanal** pergunta se ainda está firme. Para voltar a marcar, ligue **Marcar todo dia** nos detalhes.',
     ],
   },
   {

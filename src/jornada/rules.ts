@@ -13,7 +13,7 @@ import { waterGoalDays } from '../saude.ts';
 import { medFullDays } from '../remedios.ts';
 import { focusDays } from '../foco.ts';
 import { studyAttrs } from '../estudosJornada.ts';
-import { attributeTotals, diffDays, isScheduled, startOf } from '../habits.ts';
+import { attributeTotals, diffDays, doneDays, isAuto, isScheduled, startOf } from '../habits.ts';
 import { journeyStats, unlockProgress } from '../journey.ts';
 import { monthBills } from '../finance.ts';
 import { monthBalance } from '../incomes.ts';
@@ -336,7 +336,7 @@ export function bestPositiveRun(d: AppData, today: string = todayISO()): number 
 /** Maior sequência já feita num hábito (dias fora da rotina não quebram; hoje pendente também não). */
 export function bestStreak(h: Habit, today: string = todayISO()): number {
   if (h.kind === 'abandonar') return 0;
-  const done = new Set(h.checks);
+  const done = new Set(doneDays(h, today));
   let best = 0;
   let run = 0;
   for (let day = startOf(h), guard = 0; day <= today && guard < 3700; day = addDays(day, 1), guard++) {
@@ -361,7 +361,7 @@ export function cleanAfterSlip(d: AppData, today: string = todayISO()): number {
 }
 
 const checkDays = (d: AppData, filter: (h: Habit) => boolean, today: string) =>
-  new Set(d.habits.filter((h) => h.kind !== 'abandonar' && filter(h)).flatMap((h) => h.checks.filter((c) => c <= today)));
+  new Set(d.habits.filter((h) => h.kind !== 'abandonar' && filter(h)).flatMap((h) => doneDays(h, today)));
 
 // ---------- Títulos ----------
 
@@ -630,7 +630,7 @@ export function mysticExtras(d: AppData, state: JourneyState, today: string = to
   if (perola) {
     const routine = d.habits.filter((h) => h.kind !== 'abandonar');
     for (let day = perola; day <= today; day = addDays(day, 1)) {
-      const due = routine.filter((h) => isScheduled(h, day));
+      const due = routine.filter((h) => isScheduled(h, day) && !isAuto(h, day));
       if (!due.length || !due.every((h) => h.checks.includes(day))) continue;
       gold += sum(due.map((h) => (h.kind === 'ritual' ? 5 : 10))) * 0.1;
     }

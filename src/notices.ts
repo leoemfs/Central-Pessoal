@@ -11,6 +11,7 @@ import { payBill } from './finWidgets.ts';
 import { finishTask } from './agendaWidgets.ts';
 import { receiveIncome } from './incomes.ts';
 import { habitsOfDay, toggleCheck } from './habits.ts';
+import { lateChecks } from './rituais.ts';
 import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
 import { noticeKindOn } from './widgets.ts';
@@ -25,7 +26,7 @@ import { guardarNoDesafio, lembretes } from './desafios.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio' | 'rituais';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -295,6 +296,22 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       done: 'Abrir',
       edit: { to: 'objetivos/revisoes', label: 'Revisão' },
     });
+  }
+
+  // M76: a conferência dos rituais da semana passada ficou sem resposta (de terça a sábado).
+  if (!hidden.has('nucleo')) {
+    const late = lateChecks(d, today);
+    if (late)
+      out.push({
+        key: `rituais:${late.week}`,
+        group: 'hoje',
+        kind: 'rituais',
+        title: 'Confira seus rituais',
+        meta: `Semana passada: ${late.names.slice(0, 2).join(', ')}${late.names.length > 2 ? ` e mais ${late.names.length - 2}` : ''}. Ainda está firme?`,
+        ref: late.week,
+        done: 'Conferir',
+        edit: { to: `objetivos/revisoes/${late.week}`, label: 'Revisão' },
+      });
   }
 
   // N13: convite da Metamorfose (1º/12 a 31/01), com a chave Eventos especiais ligada.

@@ -1,5 +1,5 @@
 import { useStore } from '../store';
-import { activeHabits, ATTRIBUTES, attributeTotals, bestClean, cleanDays, consistency, habitStreak, KIND_INFO, progressToRitual } from '../habits';
+import { activeHabits, ATTRIBUTES, attributeTotals, bestClean, cleanDays, consistency, isDone, habitStreak, KIND_INFO, progressToRitual } from '../habits';
 import type { Habit, HabitKind, PracticeSession, PracticeType } from '../types';
 import { addDays, formatDMY, todayISO } from '../utils';
 import { Empty, Icon, PageHeader, Pill, Progress, Segmented, type IconName } from '../ui';
@@ -26,7 +26,7 @@ function HabitsProgress({ tabs }: { tabs: ReactNode }) {
   const values = doing.map((h) => consistency(h, today, 30)).filter((v): v is number => v !== null);
   const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-  const doneWeek = doing.reduce((a, h) => a + week.filter((d) => h.checks.includes(d)).length, 0);
+  const doneWeek = doing.reduce((a, h) => a + week.filter((d) => isDone(h, d)).length, 0);
   const attrs = attributeTotals(habits, addDays(today, -29), today);
   const maxAttr = Math.max(1, ...attrs.map((a) => a.points));
   const groups: HabitKind[] = ['ritual', 'construir', 'abandonar'];
@@ -54,7 +54,7 @@ function HabitsProgress({ tabs }: { tabs: ReactNode }) {
             <span className="value">{pct(avg)}</span>
           </div>
           <div className="summary-box">
-            <span className="label">Marcados nos últimos 7 dias</span>
+            <span className="label">Feitos nos últimos 7 dias</span>
             <span className="value">{doneWeek}</span>
           </div>
         </div>

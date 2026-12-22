@@ -7,7 +7,7 @@
 import type { AppData, BlockMark, BlockPiece, Habit, NightOption, Rotinas, RoutineBlock, RoutineLight, DayModel } from './types.ts';
 import { dosesOn } from './remedios.ts';
 import { addDays, fromISO, todayISO } from './utils.ts';
-import { isPaused, isQuantity, isScheduled } from './habits.ts';
+import { isAuto, isPaused, isQuantity, isScheduled } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
 /** N21B.1: começo da origem das tarefas criadas pelos blocos ('rotinas/<dia>/<bloco>/<n>'). */
@@ -254,7 +254,7 @@ export function habitsDuringDay(habits: Habit[], r: Rotinas, day: string): Habit
   if (m?.id === FREE_ID) return [];
   const hide = new Set(m?.hideHabits ?? []);
   const inBlocks = new Set(blocksFor(r, day).filter((b) => b.link.startsWith('habito:')).map((b) => b.link.slice(7)));
-  return habits.filter((h) => !h.archivedAt && !hide.has(h.id) && !inBlocks.has(h.id) && !h.time && (h.kind === 'abandonar' ? !isPaused(h, day) : isScheduled(h, day)));
+  return habits.filter((h) => !h.archivedAt && !hide.has(h.id) && !inBlocks.has(h.id) && !h.time && (h.kind === 'abandonar' ? !isPaused(h, day) : isScheduled(h, day) && !isAuto(h, day)));
 }
 
 /** Hábitos ativos hoje (nem arquivados nem pausados), para escolher na rotina. `untimed` = só os sem horário ("Durante o dia"). */
@@ -367,7 +367,7 @@ export function markBlock(day: string, b: RoutineBlock, mark: BlockMark | undefi
         habits = habits.map((h) => {
           if (h.id !== id || h.kind === 'abandonar' || isQuantity(h)) return h;
           const has = h.checks.includes(day);
-          if (on && !has) return { ...h, checks: [...h.checks, day].sort() };
+          if (on && !has && !isAuto(h, day)) return { ...h, checks: [...h.checks, day].sort() };
           if (!on && has) return { ...h, checks: h.checks.filter((x) => x !== day) };
           return h;
         });
@@ -375,7 +375,7 @@ export function markBlock(day: string, b: RoutineBlock, mark: BlockMark | undefi
     } else if (mark === 'feito' && b.link.startsWith('pratica:')) {
       const [t, s = ''] = b.link.slice(8).split(':');
       habits = habits.map((h) =>
-        h.kind !== 'abandonar' && !isQuantity(h) && !h.checks.includes(day) && !h.archivedAt && h.link && h.link.split(':')[0] === t && (!s || !h.link.split(':')[1] || h.link.split(':')[1] === s)
+        h.kind !== 'abandonar' && !isQuantity(h) && !h.checks.includes(day) && !isAuto(h, day) && !h.archivedAt && h.link && h.link.split(':')[0] === t && (!s || !h.link.split(':')[1] || h.link.split(':')[1] === s)
           ? { ...h, checks: [...h.checks, day].sort() }
           : h,
       );

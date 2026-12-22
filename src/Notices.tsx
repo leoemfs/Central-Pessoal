@@ -24,7 +24,7 @@ import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat',
 };
 const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
@@ -253,8 +253,8 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
   const handle = { onPointerDown: hDown, onPointerMove: hMove, onPointerUp: hUp, onPointerCancel: () => ((dragStart.current = null), setDrag(null)) };
 
   function done(n: Notice) {
-    if (n.kind === 'revisao' || n.kind === 'estudo' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
-      if (n.kind === 'revisao' || n.kind === 'estudo' || n.kind === 'metamorfose') {
+    if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
+      if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose') {
         if (n.kind === 'revisao' || n.kind === 'estudo' || n.ref === 'marco') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
         close();
         window.setTimeout(() => go(n.edit.to), 280);

@@ -6,7 +6,7 @@
  * O app só registra: nada de diagnóstico.
  */
 import type { AppData, Habit, HealthData, Nap, SleepEntry, SleepFeel } from './types.ts';
-import { setAmount } from './habits.ts';
+import { setAmount, setAuto } from './habits.ts';
 import { addDays } from './utils.ts';
 import { dietCount, emptyDiet, normalizeDiet, type DietCount } from './dieta.ts';
 import { medCount, normalizeMeds, normalizeTaken } from './remedios.ts';
@@ -157,6 +157,7 @@ export function linkWaterHabit(habitId: string) {
     const h = d.habits.find((x) => x.id === habitId);
     if (!h || h.goal === null || h.goal <= 0) return d;
     let next: AppData = { ...d, health: { ...d.health, water: { ...d.health.water, habitId, asked: true, days: {} } } };
+    next = setAuto(habitId, false)(next); // M76: quem marca agora é o registro de água
     for (const [day, v] of Object.entries(d.health.water.days)) if (!(day in h.amounts)) next = setAmount(habitId, day, v)(next);
     return next;
   };

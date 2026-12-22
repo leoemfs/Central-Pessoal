@@ -43,6 +43,45 @@ export function isScheduled(h: Habit, day: string): boolean {
   return h.kind !== 'abandonar' && h.days.includes(weekday(day)) && !isPaused(h, day) && !isArchived(h, day);
 }
 
+// ---------- M76: ritual no automático ----------
+
+/** O dia está dentro de um período no automático? */
+export const isAuto = (h: Habit, day: string): boolean => (h.auto ?? []).some((p) => p.from <= day && (p.to === null || day <= p.to));
+
+/** O ritual está no automático agora (período em aberto)? */
+export const autoOn = (h: Habit): boolean => h.kind === 'ritual' && (h.auto ?? []).some((p) => p.to === null);
+
+/** Contou como feito: marcado, ou programado num dia no automático. */
+export const isDone = (h: Habit, day: string): boolean => h.checks.includes(day) || (isAuto(h, day) && isScheduled(h, day));
+
+/** Todos os dias feitos até `to` (marcados + no automático), sem repetir. */
+export function doneDays(h: Habit, to: string): string[] {
+  const out = new Set(h.checks.filter((c) => c <= to));
+  for (const p of h.auto ?? []) {
+    const end = p.to !== null && p.to < to ? p.to : to;
+    for (let day = p.from; day <= end; day = addDays(day, 1)) if (isScheduled(h, day)) out.add(day);
+  }
+  return [...out].sort();
+}
+
+/** Abre (hoje) ou fecha (ontem) o período no automático. O que já contou continua contando. */
+export function autoSpans(auto: Habit['auto'], on: boolean, today: string): Habit['auto'] {
+  const isOpen = auto.some((p) => p.to === null);
+  if (on) return isOpen ? auto : [...auto, { from: today, to: null }];
+  return auto.map((p) => (p.to === null ? { ...p, to: addDays(today, -1) } : p)).filter((p) => p.to === null || p.to >= p.from);
+}
+
+/** Hábito ligado à Água ou aos Remédios da Saúde: quem marca é o registro de lá, então não entra no automático. */
+export const healthLinked = (d: Pick<AppData, 'health'>, id: string): boolean => d.health.water.habitId === id || d.health.medsHabitId === id;
+
+/** Liga ou desliga o automático de um ritual ("Marcar todo dia" é o contrário). */
+export function setAuto(id: string, on: boolean, today: string = todayISO()) {
+  return (d: AppData): AppData => ({
+    ...d,
+    habits: d.habits.map((h) => (h.id === id ? { ...h, auto: autoSpans(h.auto ?? [], on && h.kind === 'ritual' && !healthLinked(d, id), today) } : h)),
+  });
+}
+
 /** Pausa em andamento hoje (ou null). `to` = último dia pausado; volta no dia seguinte. */
 export function currentPause(h: Habit, today: string = todayISO()): { from: string; to: string | null } | null {
   return h.pauses.find((p) => p.from <= today && (p.to === null || today <= p.to)) ?? null;
@@ -90,7 +129,7 @@ export const activeHabits = (habits: Habit[], today: string = todayISO()) => hab
  * Dias fora da rotina não quebram a sequência, e hoje ainda pendente também não.
  */
 export function habitStreak(h: Habit, today: string = todayISO()): number {
-  const done = new Set(h.checks);
+  const done = new Set(doneDays(h, today));
   const start = startOf(h);
   let day = today;
   if (isScheduled(h, day) && !done.has(day)) day = addDays(day, -1);
@@ -107,7 +146,7 @@ export function habitStreak(h: Habit, today: string = todayISO()): number {
 
 /** Consistência nos últimos `window` dias (só dias programados). Perdoa falhas: uma falta não zera nada. */
 export function consistency(h: Habit, today: string = todayISO(), window = 30): number | null {
-  const done = new Set(h.checks);
+  const done = new Set(doneDays(h, today));
   const start = startOf(h);
   let scheduled = 0;
   let hits = 0;
@@ -139,18 +178,22 @@ export function bestClean(h: Habit, today: string = todayISO()): number {
   return best;
 }
 
-/** Hábito a construir: quantos dias já cumpridos rumo à meta. */
+/** Dia em que respondeu "Perdi o ritmo" pela última vez (M76), ou null. */
+export const lostAt = (h: Habit): string | null => (h.autoChecks ?? []).filter((c) => c.answer === 'perdi').map((c) => c.at).sort().at(-1) ?? null;
+
+/** Hábito a construir: quantos dias já cumpridos rumo à meta. Quem "perdeu o ritmo" (M76) recomeça a contagem dali; o histórico fica. */
 export function progressToRitual(h: Habit): { done: number; target: number; ready: boolean } {
-  const done = new Set(h.checks).size;
+  const lost = lostAt(h);
+  const done = new Set(lost ? h.checks.filter((c) => c >= lost) : h.checks).size;
   return { done, target: h.target, ready: done >= h.target };
 }
 
-/** O que do Núcleo pertence a um dia (para o calendário e o Início). */
+/** O que do Núcleo pertence a um dia (para o calendário e o Início). Ritual no automático não pede marcação: fica de fora. */
 export function habitsOfDay(habits: Habit[], day: string) {
   const byTime = (a: Habit, b: Habit) => (a.time || '99').localeCompare(b.time || '99') || a.name.localeCompare(b.name);
   return {
-    rituals: habits.filter((h) => h.kind === 'ritual' && isScheduled(h, day)).sort(byTime),
-    building: habits.filter((h) => h.kind === 'construir' && isScheduled(h, day)).sort(byTime),
+    rituals: habits.filter((h) => h.kind === 'ritual' && isScheduled(h, day) && !isAuto(h, day)).sort(byTime),
+    building: habits.filter((h) => h.kind === 'construir' && isScheduled(h, day) && !isAuto(h, day)).sort(byTime),
     quitting: habits.filter((h) => h.kind === 'abandonar' && !isArchived(h, day) && h.startDate <= day),
   };
 }
@@ -191,7 +234,8 @@ export function attributeTotals(habits: Habit[], from: string, to: string): { co
     if (h.kind === 'abandonar') {
       for (let d = from > h.startDate ? from : h.startDate; d <= to; d = addDays(d, 1)) if (!h.slips.includes(d)) n++;
     } else {
-      n = new Set(h.checks.filter((c) => c >= from && c <= to)).size;
+      // M76: no automático, treina uma vez por semana, na conferência (como o XP).
+      n = new Set(h.checks.filter((c) => c >= from && c <= to)).size + (h.autoChecks ?? []).filter((c) => c.at >= from && c.at <= to).length;
     }
     // +3 quando o hábito treina um só atributo; +2 em cada quando treina mais de um.
     const each = h.attrs.length === 1 ? 3 : 2;
@@ -228,9 +272,9 @@ export function lastScheduledBefore(h: Habit, day: string): string | null {
  * Uma falha é normal; duas seguidas é o começo de um novo padrão.
  */
 export function atRiskToday(h: Habit, today: string = todayISO()): boolean {
-  if (!isScheduled(h, today) || h.checks.includes(today)) return false;
+  if (!isScheduled(h, today) || isDone(h, today)) return false;
   const prev = lastScheduledBefore(h, today);
-  return prev !== null && !h.checks.includes(prev);
+  return prev !== null && !isDone(h, prev);
 }
 
 // ---------- Atualizações ----------
@@ -245,7 +289,7 @@ export function setAmount(id: string, day: string, value: number) {
       const amounts = { ...h.amounts };
       if (v > 0) amounts[day] = v;
       else delete amounts[day];
-      const reached = v >= h.goal;
+      const reached = v >= h.goal && !isAuto(h, day);
       const checks = reached ? (h.checks.includes(day) ? h.checks : [...h.checks, day].sort()) : h.checks.filter((c) => c !== day);
       return { ...h, amounts, checks };
     }),
@@ -274,7 +318,7 @@ export function toggleSlip(id: string, day: string) {
   });
 }
 
-/** Hábito construído vira ritual (mantém o histórico). */
-export function graduate(id: string) {
-  return (d: AppData): AppData => ({ ...d, habits: d.habits.map((h) => (h.id === id ? { ...h, kind: 'ritual' } : h)) });
+/** Hábito construído vira ritual (mantém o histórico) e já entra no automático (M76). */
+export function graduate(id: string, today: string = todayISO()) {
+  return (d: AppData): AppData => setAuto(id, true, today)({ ...d, habits: d.habits.map((h) => (h.id === id ? { ...h, kind: 'ritual' } : h)) });
 }

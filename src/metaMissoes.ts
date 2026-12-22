@@ -7,6 +7,7 @@
  * - Nada é criado à parte: tudo sai dos registros (Núcleo, Agenda, Diário, Saúde, Objetivos). Mês sem missão não tira nada.
  */
 import type { AppData, Metamorfose } from './types.ts';
+import { doneDays } from './habits.ts';
 import { activeEdition, markAnchor } from './metaAcompanhamento.ts';
 import { sleepMinutes, waterMet } from './saude.ts';
 import { addDays, addMonths, daysInMonth } from './utils.ts';
@@ -51,7 +52,7 @@ export function metaMissionsOf(d: Data, ed: Metamorfose, month: string, today: s
 
   // Construção: dias com algum hábito da Metamorfose marcado.
   const ids = metaHabitIds(ed);
-  const checked = new Set(d.habits.filter((h) => ids.has(h.id)).flatMap((h) => h.checks.filter((c) => ok(c))));
+  const checked = new Set(d.habits.filter((h) => ids.has(h.id)).flatMap((h) => doneDays(h, end).filter((c) => ok(c))));
 
   // Organização: pendência antiga resolvida (tarefa concluída depois do prazo ou aberta há mais de 60 dias)
   // ou um hábito deixado ir (arquivado ou pausado) no mês. Fazer menos também conta.
