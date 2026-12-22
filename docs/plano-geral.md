@@ -1,0 +1,101 @@
+# Plano geral: tudo o que falta (22/12/2026)
+
+> Lista única do que está documentado e ainda não foi feito, na ordem recomendada. **A Jornada e a pixel art ficam por último** (Leonardo, 22/12).
+> O detalhe de cada item continua na `CENTRAL.md` (procure pelo código) e em `futuro/`. Terminou um item: marque aqui e mova na Central.
+
+**Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
+
+## Como seguir
+1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
+2. Antes de construir: perguntar o uso do dia (regra dos 10%) e pedir o OK do que não está ✅.
+3. Pacote G, ou conversa longa: sessão nova. Mensagem: **"Siga o `docs/plano-geral.md`: próximo pacote"**.
+4. Antes de mexer, conferir com `grep` se o item já não foi feito por outro caminho.
+
+## Etapa 1. Correções
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **1A Correções rápidas** | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | 👀 |
+| **1B Agenda em dia** | **I1** entrega marcada em Tarefas continua na Agenda até reabrir o app · **I4** Revisão com Saúde e Carreira | P | 👀 |
+| **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
+| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal | P/M | 💡 |
+| **1E App leve** | **C7** gravar só o que mudou (= I2) · **C6** sequência de hábitos lenta · **C8** faturas numa passada só · **M18** Início mais leve · **M19** carregar módulos só ao abrir · resto do **M20** (limpeza) | G, em 3 | 💡 |
+| **1F Segurança** | **C9** política de conteúdo, conferir links, bloqueio por PIN, backup com senha | M | 💡 |
+
+## Etapa 2. Já aprovados
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **2A Metamorfose A** | **N13.2 A** Quem eu quero ser + carta · O que se perdeu no tempo · Primeiro passo hoje (o evento já está aberto: pode passar na frente da Etapa 1) | M/G | ✅ |
+| **2B Metamorfose B** | **N13.2 B** Recomeçar menor, retomadas, votos "Eu sou alguém que…", carta no encerramento | M/G | ✅ |
+| **2C Tornar lembrete** | **N14 parte 2** toque do dia vira lembrete, com horários e Google Agenda | M | ✅ |
+| **2D Widgets que faltam** | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✅ |
+| **2E Voz no +** | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✅ (M27 e M56.2 ❓) |
+| **2F Anexos** | **N9.3b + M14** PDF e imagem em Estudos, reuniões (slides) e vagas, no Drive · **N9.4** exportar | M + M | ✅ |
+| **2G Treino próprio** | **M6** suas fichas de treino | M | ✅ |
+| **2H Agenda que repete** | **M5** toda semana, mês ou ano (aniversários já foram feitos em Pessoas) | M | ✅, falta detalhar |
+
+## Etapa 3. Prontos para o seu OK
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **3A** | **E62** escolher as ferramentas da barra de cada módulo | M | 👀 |
+| **3B** | **E71** listas longas em grade | M/G | 👀 |
+| **3C** | **E87** notificações em coluna fixa no computador (há uma prévia de 22/12 no branch `claude/beautiful-wozniak-qfup0f`; conferir se outra sessão está nele) | M | 👀 |
+| **3D** | **M34** Listas: filmes e séries | M | 👀 |
+| **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta · M35.2 GPS com a tela ligada | M + M | 👀 |
+| **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |
+| **3G** | **M53** app mais inteligente: M53.0 Você ampliado (com as perguntas de carreira) · M53.1 perfil de uso · M53.2 e M53.3 sugestões | G, em 4 | 👀 |
+| **3H** | **M56.1** notas em áudio · **M56.3** voz nas Rotinas e transcrição | M + M | 👀 |
+| **3I** | **M38** excluir e arquivar no próprio curso (conferir o que o M71a já resolveu) | M | 👀 |
+
+## Etapa 4. Ideias para detalhar
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **4A Menos para preencher** | **E79** levantamento (P) e depois um módulo por sessão | P + várias | 💡 |
+| **4B Saúde** | **M64** Plano de sono · remédio com ciclo e pausa (21 dias sim, 7 não) · estoque de remédios · hábitos "Seguir a dieta" e "dormir no horário" · lembrete das refeições | M + M | 💡 |
+| **4C Ligações** | **I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário · **I8** resumo do dia no Diário · **I10** sono no Humor · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
+| **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
+| **4E Tempo, Agenda e Pessoas** | chuva junto com o compromisso · nome do bairro · busca de lugares · **N17** Fotos juntos (hoje "Em breve") | P/M | 💡 |
+| **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |
+| **4G Ajuda** | **E43** guias "Como usar" de Carreira e Evolução (e conferir Notas) | P cada | 💡 |
+| **4H Sincronizar** | aviso "Sincronizar agora" no topo quando o acesso do Google vence (ideia de 17/11 que tinha ficado perdida num branch) | P | 💡 |
+| **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
+| **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
+
+## Etapa 5. Estudos, cursos e Android
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **5A Estudos** | **M73** organizar Meus notebooks · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
+| **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · **M39** Excel (partes 2 a 4) | uma trilha por sessão | 💡 |
+| **5C Android** | antes: C7 e I1 (Etapa 1) e **I5** abrir pelo aviso · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
+
+## Etapa 6. Jornada (por último)
+| Pacote | Itens | Tam. | Situação |
+|---|---|---|---|
+| **6A Pequenos** | missão "Comece 5 coisas com 2 minutos" (Destravar) · widget Missão do dia (E81) · tirar o "em breve" do pet Golem (o chefe dele já existe; conferir) · topo da Jornada (E47 parte 3: dizer o que incomodou) | P | 💡 ❓ |
+| **6B Campanha** | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✅ |
+| **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
+| **6D Remasterização da pixel art (N2.19)** | 1) prévia 3, telas montadas · 2) Fase 1 cena, personagem, casas e gatinho · 3) Fase 2 barra, baús e moedas · 4) Fase 3 os 49 itens · 5) Fase 4 rostos, mapa e chefões · 6) Fase 5 os outros 15 pets, mini games e Bichinho. Falta a imagem do **esquilo**. Muitas peças já estão desenhadas em `futuro/pixel-art-nova/` | G, em 6 | 👀 |
+| **6E Depois da remasterização** | roupas com formato próprio · movimento nos botões da barra · pet laranja inspirado no Claude | M | 💡 |
+
+## O que preciso que você responda
+- **N4 Android:** o último estudo recomenda **TWA** (o site empacotado). Uma decisão antiga, de 15/11, preferia um app independente. Qual vale?
+- **N15 Push:** o Google Agenda continua como opção?
+- **M47 Voz:** entra junto o "escrever do seu jeito" (M27)?
+- **E54** e **M26:** ainda quer?
+- **6A:** o que incomodou no topo da Jornada?
+
+## Conferência de PRs e branches (22/12)
+- **PRs:** nenhum aberto. De todos, só o **#378** (M58, áudio guiado) foi fechado sem mesclar, e o recurso **entrou depois** (v0.197.0).
+- **Branches:** 8 têm commits fora do `main`:
+
+| Branch | O que tem | Situação |
+|---|---|---|
+| `ccr-03c33bd9-crtus0` | E75, cartão das Recentes | já no app (v0.203.0) |
+| `ccr-1bdc6d85-ladtff` | M58, áudio guiado (#378) | já no app (v0.197.0) |
+| `claude/cool-cannon-4f59zu` | E81, desenho por tamanho | já no app |
+| `claude/kind-meitner-4g3upe` | espaço do cartão Próximo aniversário | já no app |
+| `ccr-7d047f28-9zmvix` | documento da versão PC | já feito (E35) |
+| `ccr-0b26c90e-ee2rqv` | decisões do Android de 15/11 | trocadas pelo estudo de 05/12; ver a pergunta acima |
+| `ccr-e98ace2e-nqqsq6` | ideia "Sincronizar agora" | **estava perdida**; agora é o 4H |
+| `claude/beautiful-wozniak-qfup0f` | prévia do E87 (22/12) | **não entrou**; ver 3C |
+
+- **Nenhum código ficou perdido.** Os branches antigos podem ser apagados quando o Leonardo quiser (não é necessário).
