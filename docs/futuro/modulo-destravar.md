@@ -47,11 +47,29 @@ Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minu
 
 **Afeta:** Agenda (tarefa ganha `step`), Estudos (Foco aceita sessão do Destravar), Jornada (recompensa por começar), Início (widget), Revisão semanal, Notas, barra/gaveta (`moduleBar.ts`), `normalize()`, guia "Como usar".
 
+## Ligação com o Crescer (pedida em 22/12; entra na Parte 1)
+O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nova e sem dado novo:
+1. **Fazer agora:** no texto do Crescer, a caixa **Para fazer hoje** ganha o botão **Fazer agora**, que leva a frase para **Agora só isso** (`destravar.now`: `text` = título do texto, `step` = a frase do Para fazer hoje). Se já houver uma coisa em Agora, perguntar antes de trocar.
+2. **O que me travou? sugere uma leitura:** depois da escolha, uma linha opcional **Ler 1 min**, com um texto ou método:
+
+| Trava | Leva a |
+|---|---|
+| Cansaço | texto `cuidado-descanso` (Descanso também é tarefa) |
+| Não sei por onde começar | texto `foco-comecar-pequeno` (Só dois minutos) |
+| Grande demais | método `kaizen` |
+| Chato | método `pomodoro` |
+| Ansiedade | texto `mente-hora-de-se-preocupar` (Hora marcada para se preocupar) |
+| Distração | texto `foco-celular-longe` (O celular em outro cômodo) |
+| Outro | texto `mente-por-que-adia` (Por que a gente adia) |
+
+3. **GTD → Despejar:** no método GTD, um atalho **Despejar a cabeça** ao lado de Abrir as Tarefas (hoje `Metodo.atalho` aceita um só).
+
+**Regras:** com um dos módulos guardado, a ligação some. O +1 de SAB do Crescer segue só ao marcar o texto do dia como lido; o XP de começar segue a regra do Destravar (até 3 por dia). Afeta também: `Crescer.tsx`, `metodos.ts`.
+
 ## Partes
-- **Parte 1 (G):** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia. Sessão nova.
+- **Parte 1 (G):** módulo, casa Agora só isso, menor passo, cronômetro com o Foco, despejo, recompensa, "O que me travou?" (registro), widget, guia e a **ligação com o Crescer**. Sessão nova.
 - **Parte 2 (M):** Fazer junto (pixel art) e padrões das travas. Sessão nova.
 
 ## A decidir com o Leonardo
-- Parte 1 como recomendada acima?
-- Prévia **simples** (imagens, mais barata) ou **navegável**?
-- Nome da barra: "Despejar · Agora · Travas" está bom?
+- ~~Parte 1, prévia e nome da barra~~ (decididos em 16/12).
+- **Menu:** o Crescer completou o 3 × 3; com o Destravar, o menu passa a ter uma 4ª linha. Recomendação: aceitar a 4ª linha (quem quiser guarda um módulo que não usa).
