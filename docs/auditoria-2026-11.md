@@ -143,3 +143,29 @@ Os roteiros ficaram fora do projeto (pasta temporária da sessão). Se for útil
 - 19 casos de dados ruins;
 - medição no navegador com processador mais lento;
 - simulação das notificações (em `futuro/notificacoes.md`).
+
+## M18: medição e especificação (23/12, v0.306.0)
+
+**Medição.** Marcar um hábito no Início, dados fictícios, 23 widgets ligados (pior caso), Chromium com processador 4x mais lento. Tempo do toque até a tela responder, em ms (mediana de 9 toques; entre parênteses, a faixa das repetições). Não foi medido em celular de verdade.
+
+| Versão | 1 ano | 5 anos |
+|---|---|---|
+| Hoje | 52 a 58 | 91 a 103 |
+| Protótipo do M18 (cartões separados) | 46 | 70 a 85 |
+| Só guardar o cálculo das contas a vencer | 55 | 81 a 83 |
+| Os dois juntos | 44 | 63 a 64 |
+
+Os 406 ms da tabela de novembro são de antes do C6, C7, C8 e M19 e vieram de outro roteiro de medição: servem de ordem de grandeza, não de comparação exata.
+
+**Onde o tempo vai (5 anos):** contas a vencer cerca de 20 (calculadas até 3 vezes por toque: Início, sino e widget), sino cerca de 17, resumo do "Seu dia" cerca de 12, Objetivos cerca de 15 (lê os hábitos de verdade, então continua recalculando).
+
+**Como seria (M):**
+1. Uma moldura em volta de cada widget (`WidgetGrid.tsx`) anota sozinha quais partes dos dados ele leu e só redesenha quando uma delas muda. Sem lista feita à mão, que poderia ficar errada e mostrar dado velho.
+2. A moldura também redesenha quando vira o minuto e houver qualquer mudança (hoje, "há pouco" e horários).
+3. **PIN:** ela fica por dentro do `Trancado`: recebe a cópia já sem os módulos trancados, e trancar ou destrancar conta como mudança. Teste obrigatório: trancar com o Início aberto esconde os cartões na hora.
+4. Guardar o resultado das contas a vencer enquanto despesas e cartões forem os mesmos (`openBills`).
+5. Testes: marcar hábito, água, tarefa e despesa com o cartão ligado atualiza todos os widgets que dependem deles; PIN; pilha de widgets.
+
+**Risco:** widget mostrando dado velho, se algum ler dados por fora da moldura.
+
+**Decisão (Leonardo, 23/12):** adiado. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos (os dois juntos), abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
