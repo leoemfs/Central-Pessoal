@@ -16,10 +16,10 @@
 |---|---|---|---|
 | ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
 | **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.296.1) · ~~**I4** Revisão com Saúde e Carreira~~ (feito, v0.298.0) | P | ✔️ feito |
-| **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
+| **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | ✔️ feito (v0.300.0, 23/12) |
 | **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · ~~**E76** fichas de escolha quebrando linha~~ e ~~**M25** avisar preço fora do normal~~ (feitos, v0.298.0) · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
-| **1E App leve** | **C7** gravar só o que mudou (= I2) · ~~**C6** sequência de hábitos lenta~~ e ~~**C8** faturas numa passada só~~ (feitos, v0.298.0) · **M18** Início mais leve · ~~**M19** carregar módulos só ao abrir~~ (feito, v0.299.0) · resto do **M20** (limpeza) | G, em 3 | 💡 |
-| **1F Segurança** | **C9** política de conteúdo, ~~conferir links~~ (feito, v0.299.0), bloqueio por PIN, backup com senha | M | 💡 |
+| **1E App leve** | ~~**C7** gravar só o que mudou (= I2)~~ (feito, v0.301.0) · ~~**C6** sequência de hábitos lenta~~ e ~~**C8** faturas numa passada só~~ (feitos, v0.298.0) · **M18** Início mais leve · ~~**M19** carregar módulos só ao abrir~~ (feito, v0.299.0) · resto do **M20** (limpeza) | G, em 3 | 💡 |
+| **1F Segurança** | **C9** política de conteúdo, ~~conferir links~~ (feito, v0.299.0), **C33** bloqueio por PIN (app inteiro; depois, por módulo), backup com senha | M | 💡 |
 
 ## Etapa 2. Já aprovados
 | Pacote | Itens | Tam. | Situação |
