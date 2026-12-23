@@ -1,9 +1,6 @@
-import { syncCareerEvents } from './carreira';
-import { syncHealthEvents } from './consultas';
+import { syncAgendaCopies } from './agendaCopias';
 import { syncPeopleEvents } from './pessoas';
-import { syncStudyEvents } from './cronograma';
 import { syncRoutineAgenda } from './rotinaAgenda';
-import { library } from './estudos';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AppData } from './types';
 import { normalize } from './data';
@@ -24,7 +21,7 @@ const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('
 
 /** Gera as contas fixas que já deveriam existir (ex.: virou o mês com o app aberto) e registra a visita do dia. */
 const generate = (d: AppData) =>
-  syncRoutineAgenda(syncPeopleEvents(syncStudyEvents(syncHealthEvents(syncCareerEvents(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(d, addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD)))))), todayISO()), library(d.study)), todayISO()), todayISO());
+  syncRoutineAgenda(syncPeopleEvents(syncAgendaCopies(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(d, addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD))))), todayISO()), todayISO()), todayISO());
 /** Igual, registrando as datas de alteração e as exclusões (N9.0). */
 const catchUp = (d: AppData) => trackChanges(d, generate(d));
 
@@ -155,7 +152,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         if (!d) return d;
         const next = fn(d);
         // N21B.1: a rotina e a Agenda andam juntas (feito num lugar vale no outro).
-        return next === d ? d : trackChanges(d, syncRoutineAgenda(checkUnlock(markActive(next)), todayISO()));
+        // I1: Carreira, Saúde e Estudos também: a cópia na Agenda muda na hora, venha a mudança de onde vier.
+        const today = todayISO();
+        return next === d ? d : trackChanges(d, syncRoutineAgenda(syncAgendaCopies(checkUnlock(markActive(next)), today), today));
       }),
     [],
   );

@@ -64,6 +64,7 @@
 ## Especificação dos itens (prontos para aprovar)
 
 ### I1 Cópias na Agenda sempre em dia (P)
+- **Feito na v0.295.1** (23/12), sem o S1: a entrega **aberta** com data continua como compromisso na Agenda. O S1 segue como ideia, a decidir.
 - **O que muda para você:** marcou uma entrega em Tarefas, concluiu uma missão na Jornada ou mexeu no cronograma por outra tela: a Agenda e o Próximos mudam na hora, sem reabrir o app.
 - **Como:** a loja (`src/store.tsx`, função `update`) passa a rodar as três cópias (`syncCareerEvents`, `syncHealthEvents`, `syncStudyEvents`) depois de toda alteração; os módulos deixam de chamar cada um a sua. Custo medido: 0,04 ms por toque.
 - **Junto (S1):** entrega de projeto **sai da Agenda como compromisso**; aparece no dia como tarefa (Tarefas e Próximos já mostram). O prazo do projeto continua na Agenda.
