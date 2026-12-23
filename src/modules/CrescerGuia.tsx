@@ -8,7 +8,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     text: [
       'A casa do Crescer mostra **um texto curto por dia**, trocando de tema: Foco, Rotina, Mente, Autocuidado e Dinheiro. Amanhã muda sozinho.',
       'Toque em **Ler tudo** para abrir o texto. Ninguém cobra leitura: não leu hoje, ele continua na Biblioteca.',
-      'Quer ver no Início? Em **+ Adicionar widget**, escolha **Para hoje**. Prefere um lembrete? Ligue **Ler o texto do dia** em Configurações › Notificações.',
+      'Quer ver no Início? Em **+ Adicionar widget**, escolha **Leitura do dia**. Prefere um lembrete? Ligue **Ler o texto do dia** em Configurações › Notificações.',
     ],
   },
   {

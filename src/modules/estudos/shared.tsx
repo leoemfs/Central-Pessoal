@@ -6,7 +6,6 @@ import type { SourceKind, StudyData, StudyNotebook, StudySource, StudyStatus } f
 import { isHidden, library, newMap, newNotebook, SOURCE_KINDS, sourceKind, STATUS_LABEL, touch, trackPath, type Library, type TrackView } from '../../estudos';
 import { Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
 import { fromBranches } from '../../mapas';
-import { syncStudyEvents } from '../../cronograma';
 import { formatDate, todayISO, uid } from '../../utils';
 import { appName, parseVideoLink } from '../../videoLink';
 import { useVideoTitle, VideoCard } from '../../VideoCard';
@@ -19,12 +18,8 @@ export function useStudy() {
   const { data, update } = useStore();
   const study = data.study;
   const lib = library(study);
-  // M48: os horários do cronograma marcados "Mostrar na Agenda" viram compromissos "de Estudos".
-  const set = (fn: (s: StudyData) => StudyData) =>
-    update((d) => {
-      const next = { ...d, study: fn(d.study) };
-      return syncStudyEvents(next, library(next.study));
-    });
+  // M48: os horários marcados "Mostrar na Agenda" viram compromissos "de Estudos" (a loja cuida disso em toda alteração, I1).
+  const set = (fn: (s: StudyData) => StudyData) => update((d) => ({ ...d, study: fn(d.study) }));
   return { study, lib, set };
 }
 
