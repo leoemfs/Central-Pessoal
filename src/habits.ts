@@ -26,7 +26,8 @@ export const diffDays = (a: string, b: string) => Math.round((fromISO(b).getTime
 /** Primeiro dia que conta para o hábito (criação, ou um dia marcado antes dela). */
 export function startOf(h: Habit): string {
   const created = toISO(new Date(h.createdAt));
-  const first = [...h.checks].sort()[0];
+  let first: string | undefined;
+  for (const c of h.checks) if (first === undefined || c < first) first = c;
   return first && first < created ? first : created;
 }
 
@@ -124,22 +125,44 @@ export function archiveHabit(id: string, today: string | null) {
 /** Hábitos ativos: nem arquivados (pausados continuam na lista, numa seção própria). */
 export const activeHabits = (habits: Habit[], today: string = todayISO()) => habits.filter((h) => !isArchived(h, today));
 
+/** O dia anterior, só com conta de números (sem criar uma data por dia, que pesa em anos de histórico). */
+function dayBefore(day: string): string {
+  const d = Number(day.slice(8, 10));
+  if (d > 1) return `${day.slice(0, 8)}${d > 10 ? '' : '0'}${d - 1}`;
+  return addDays(day, -1);
+}
+
+/** C6: a sequência já calculada de cada hábito. O hábito é trocado por outro objeto quando muda, então o valor antigo nunca é reaproveitado errado. */
+const streaks = new WeakMap<Habit, { today: string; n: number }>();
+
 /**
  * Sequência atual: dias programados seguidos cumpridos.
  * Dias fora da rotina não quebram a sequência, e hoje ainda pendente também não.
  */
 export function habitStreak(h: Habit, today: string = todayISO()): number {
-  const done = new Set(doneDays(h, today));
+  const known = streaks.get(h);
+  if (known && known.today === today) return known.n;
+  const n = countStreak(h, today);
+  streaks.set(h, { today, n });
+  return n;
+}
+
+function countStreak(h: Habit, today: string): number {
+  if (h.kind === 'abandonar') return 0; // nunca é programado
+  const checks = new Set(h.checks);
   const start = startOf(h);
   let day = today;
-  if (isScheduled(h, day) && !done.has(day)) day = addDays(day, -1);
+  let wd = weekday(day);
   let n = 0;
+  // `guard`: no máximo 3.700 dias (10 anos) para trás, como sempre foi.
   for (let guard = 0; day >= start && guard < 3700; guard++) {
-    if (isScheduled(h, day)) {
-      if (!done.has(day)) break;
-      n++;
+    if (h.days.includes(wd) && !isPaused(h, day) && !isArchived(h, day)) {
+      if (checks.has(day) || isAuto(h, day)) n++;
+      else if (day !== today) break;
+      else guard--; // hoje pendente não conta como dia andado
     }
-    day = addDays(day, -1);
+    day = dayBefore(day);
+    wd = (wd + 6) % 7;
   }
   return n;
 }
