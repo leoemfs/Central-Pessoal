@@ -1,6 +1,32 @@
 # App Android
 
-> **Status: ESPECIFICADO, com preparo conferido em 10/11/2026** (ver "Preparo" abaixo). Sem desenvolvimento no app.
+> **Status: ESPECIFICADO; caminho decidido em 23/12/2026: Capacitor.** Preparo conferido em 10/11 (ver "Preparo" abaixo). Sem desenvolvimento no app.
+
+## Decisão de 23/12/2026: Capacitor
+> Vale por cima do resto deste documento quando houver diferença.
+
+**Leonardo escolheu o Capacitor.** O TWA não atende: faltam avisos do próprio app, GPS com a tela bloqueada, Health Connect e gasto pela notificação do banco (N4.1). O site (PC, tablet, iPhone) continua igual, com o login de hoje.
+
+**Combinado:**
+- **Conta Google continua** (Drive, Agenda, Tarefas), mesma conta e mesmos dados do PC. No APK, só o login muda: login do próprio Android em vez da janela do navegador (`askToken` em `src/cloud.ts`). **Ainda não testado:** por isso é a parte 1.
+- **Atualização automática** das telas e regras: o app baixa sozinho a versão nova do site (peça a escolher na parte 2). APK novo só quando muda algo do Android (plugin, permissão), instalado por cima, sem perder os dados.
+- **APK direto**, sem Play Store por enquanto. O app instalado pelo Chrome segue como principal até o fim da parte 2.
+
+**Partes (uma sessão nova cada):**
+| Parte | O que entra | Tamanho |
+|---|---|---|
+| 1 | **APK de teste:** projeto `android/`, GitHub gera o APK assinado, login do Android e sincronização com o Drive. Se o login falhar, parar e rever | G |
+| 2 | **Igual ao site:** exportar backup e arquivos (A1), voz do + (M47; o reconhecimento de voz do Chrome não deve existir dentro do app), voltar (A3), barra de cima (A4), sem service worker (A5), links externos (A8), atualização automática (A10) | G, dividir |
+| 3 | **Avisos do próprio app**, sem internet (`notificacoes.md`), sem repetir os que já vêm pelo Google Agenda | M a G |
+| 4 | **Extras, um por vez:** Health Connect, GPS com a tela bloqueada, N4.1, ícone na cor de destaque (A11) | M cada |
+
+**Parte 1, o que conferir:**
+- Leonardo cadastra o app no painel do Google (cliente do tipo Android, **no mesmo projeto** do site, com o nome do pacote e a impressão da chave): mandar o passo a passo.
+- O APK enxerga a **mesma pasta escondida** do Drive que o site usa.
+- A chave de assinatura fica nos segredos do GitHub e numa cópia com o Leonardo, **nunca no repositório** (ele é público). Sem ela, não dá para instalar por cima.
+- Exportar um backup no site antes de entrar na conta pelo APK.
+
+**Falta:** o "pode construir" do Leonardo para a parte 1.
 
 ## Revisão de 05/12/2026 (análise das integrações, N12)
 O preparo abaixo é de 10/11, **antes da conta Google** (N9, v0.40). Mudou:
@@ -19,9 +45,9 @@ O preparo abaixo é de 10/11, **antes da conta Google** (N9, v0.40). Mudou:
 | Health Connect, GPS com tela apagada, ler notificação do banco (N4.1) | **Não** | Sim |
 | Tamanho da mudança | P a M | G |
 
-**Recomendação (05/12): começar por TWA.** Entrega o APK logo, sem quebrar a sincronização. Capacitor fica para quando Health Connect, GPS ou o N4.1 valerem o esforço. Pontos do preparo que **somem** com TWA: A2, A5, A8, A10. Continuam: A1 (exportar backup), A3 (voltar), A4 (barra sob o relógio), A6, A7, A11.
+**Recomendação de 05/12, substituída em 23/12: começar por TWA.** Entrega o APK logo, sem quebrar a sincronização. Capacitor fica para quando Health Connect, GPS ou o N4.1 valerem o esforço. Pontos do preparo que **somem** com TWA: A2, A5, A8, A10. Continuam: A1 (exportar backup), A3 (voltar), A4 (barra sob o relógio), A6, A7, A11.
 **Antes do APK** (de `futuro/integracoes.md`): I1 → C7 → I5 (I1 e I5 já feitos; falta o C7).
-**Decisão pendente do Leonardo:** TWA ou Capacitor.
+**Decidido em 23/12:** Capacitor (ver o topo).
 
 ## Objetivo
 Transformar a Central Pessoal num app Android instalável (APK e, se quiser, Play Store), **sem reescrever o app**. O mesmo código continua servindo o site.

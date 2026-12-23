@@ -53,13 +53,14 @@
 | I10 | Treino e sono no **Humor** ("o que pesou ou ajudou" já sabe dos treinos; falta sono) | Ligar Saúde ao Humor | P |
 
 ## Recomendação para o APK (PWA no celular + site no PC)
+- **Substituído em 23/12: o Leonardo escolheu o Capacitor** (ver `futuro/app-android.md`). A recomendação antiga era:
 - **Recomendo APK do tipo TWA** (o site "empacotado" pelo Chrome, gerado pelo PWABuilder/Bubblewrap) **em vez de Capacitor**:
   - mesmo código e **mesma atualização automática** do site (sem APK novo a cada versão);
   - **login do Google funciona** (no Capacitor é bloqueado), então a sincronização pelo Drive continua igual entre PC e celular;
   - aparece como app de verdade (ícone, tela cheia, voltar do celular, "Compartilhar" do I9).
   - Perde: avisos exatos sem internet e Health Connect. Os avisos já vão pelo Google Agenda; Health Connect fica para um Capacitor no futuro, se valer.
 - **Antes do APK, nesta ordem:** I1 (P) → I2/C7 (M) → I5 (P). Depois do APK: I9 e I7.
-- Comparação completa em `futuro/app-android.md` ("Revisão de 05/12"). **Decisão pendente:** TWA ou Capacitor.
+- Comparação completa em `futuro/app-android.md` ("Revisão de 05/12"). **Decidido em 23/12:** Capacitor.
 
 ## Especificação dos itens (prontos para aprovar)
 
@@ -90,7 +91,7 @@
 ### I5 Abrir pelo aviso (P)
 - **Feito na v0.298.0** (23/12), em `src/avisoLink.ts`. Conta, fatura, tarefa e compromisso abrem a ficha; a dose abre a ficha do remédio (`#/saude/abrir-m-<id>`); bloco da rotina abre Rotinas e toque do dia abre a tela dele.
 - Todo aviso no Google Agenda (conta, tarefa, compromisso, dose) leva no texto um **link que abre a ficha certa** no app (ex.: `…/#/financas/abrir-…`), como os itens de Carreira, Saúde e Estudos já fazem dentro do app.
-- No APK (TWA), tocar no link do aviso abre o app direto na ficha.
+- No APK, tocar no link do aviso abre o app direto na ficha.
 - **Afeta:** Agenda, Finanças, Saúde, Google Agenda (`calendarSync.ts`).
 
 ### I7 "Virar tarefa ou compromisso" (P): feito na v0.299.0
