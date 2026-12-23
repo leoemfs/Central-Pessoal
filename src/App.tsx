@@ -31,7 +31,9 @@ import { DespejarPage, DestravarPage, TravasPage } from './modules/Destravar';
 import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
 import { BarTutorial, SetupHost } from './modules/Montagem';
-import { isHidden, moduleOf } from './setup';
+import { isHidden, moduleOf, MODULES } from './setup';
+import { ModuleLock, Trancado, useLocked } from './Cadeado';
+import { FILTERED, gateOf, pinModuleOf } from './trancados';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
 import { Controle } from './modules/financas/Orcamento';
 import { Contas } from './modules/financas/Contas';
@@ -227,6 +229,7 @@ function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => 
   const { data } = useStore();
   // Módulos guardados (desligados na montagem) não aparecem no menu; ficam em Guardados.
   const kept = keptCount(data);
+  const locked = useLocked();
   const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => !it.to || (it.to === 'guardados' ? kept > 0 : !isHidden(data, it.to))) })).filter((g) => g.items.some((it) => it.to));
   const item = (it: NavItem) =>
     it.to ? (
@@ -248,6 +251,7 @@ function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => 
           <Icon name={it.icon} size={18} />
         </span>
         <span>{it.label}</span>
+        {locked.includes(pinModuleOf(it.to) ?? '') && <Icon name="lock" size={14} />}
       </a>
     ) : (
       <span className="soon" aria-disabled="true">
@@ -416,6 +420,17 @@ export function App() {
     window.setTimeout(openMenu, 60);
   }, [route.path, route.n]);
   const View = section.view;
+  // C33 parte 2: tela de módulo trancado. Se ela já estava aberta quando trancou, continua montada embaixo do PIN
+  // (o que estava sendo escrito não se perde); senão, nem é montada.
+  const locked = useLocked();
+  const gate = gateOf(locked, section.path, route.sub);
+  const area = gate === 'backup' ? 'ajustes/backup' : section.path;
+  const openArea = useRef<string | null>(null);
+  const showView = !gate || openArea.current === area;
+  useEffect(() => {
+    if (!gate) openArea.current = area;
+    else if (openArea.current !== area) openArea.current = null;
+  }, [gate, area]);
   const [quickOpen, setQuickOpen] = useState(false);
   const [search, setSearch] = useState(false);
   const scrollHidden = useHideOnScroll(`${section.path}:${route.n}`);
@@ -563,7 +578,7 @@ export function App() {
   const tablet = !useWideScreen() && noticeCol;
   const deskActions = (
     <>
-      {wide && !noticeCol && <NoticeBell />}
+      {wide && !noticeCol && <Trancado><NoticeBell /></Trancado>}
       {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
     </>
   );
@@ -605,7 +620,7 @@ export function App() {
           )}
         </h1>
         {/* E69 + E70: sino dos avisos em todas as telas, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
-        {!wide && <NoticeBell />}
+        {!wide && <Trancado><NoticeBell /></Trancado>}
         {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ quando há ações. */}
         {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />}
       </header>
@@ -632,7 +647,7 @@ export function App() {
         <SideFoot current={section.path} />
       </nav>
 
-      {search && <SearchSheet onClose={() => setSearch(false)} scope={searchScope} />}
+      {search && <Trancado><SearchSheet onClose={() => setSearch(false)} scope={searchScope} /></Trancado>}
 
       <main className="main">
         {saveError && (
@@ -650,12 +665,20 @@ export function App() {
         {inHero && createPortal(deskActions, headSlot)}
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <Suspense fallback={<div className="view-wait" aria-busy="true" />}>
-            <View key={section.path} route={route} />
+            {showView && <Trancado on={FILTERED.has(section.path)}><View key={section.path} route={route} /></Trancado>}
           </Suspense>
         </ErrorBoundary>
       </main>
 
-      <SideCards />
+      <Trancado><SideCards /></Trancado>
+      {gate && (
+        <ModuleLock
+          key={gate}
+          title={gate === 'backup' ? 'Backup' : (MODULES.find((m) => m.id === gate)?.label ?? section.label)}
+          leaveLabel={gate === 'backup' ? 'Voltar às Configurações' : 'Voltar ao Início'}
+          onLeave={() => navigate(gate === 'backup' ? 'ajustes' : 'inicio', gate === 'backup' ? 'open' : 'switch')}
+        />
+      )}
 
       {section.fab && (
         <button type="button" className="fab" onClick={fab} aria-label="Adicionar">

@@ -189,6 +189,37 @@ async function askToken(withCalendar = calendarOn(), extra = ''): Promise<string
   });
 }
 
+/**
+ * C33: "Esqueci o PIN". A pessoa entra no Google e o app confere se é a conta ligada a este aparelho.
+ * O acesso não é guardado: entrar com outra conta aqui não pode mudar a da sincronização.
+ */
+export async function confirmAccount(): Promise<'ok' | 'outra' | 'cancelado' | 'erro'> {
+  const email = state?.email;
+  if (!email) return 'erro';
+  let gis: Gis;
+  try {
+    gis = await loadGis();
+  } catch {
+    return 'erro';
+  }
+  const token = await new Promise<string | null>((resolve) => {
+    gis.accounts.oauth2
+      .initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: (r) => resolve(r.error ? null : (r.access_token ?? null)),
+        error_callback: () => resolve(null),
+      })
+      .requestAccessToken({ prompt: 'select_account' });
+  });
+  if (!token) return 'cancelado';
+  try {
+    return (await whoAmI(token)).email.toLowerCase() === email.toLowerCase() ? 'ok' : 'outra';
+  } catch {
+    return 'erro';
+  }
+}
+
 // ---------- sincronização ----------
 let getData: () => AppData | null = () => null;
 let mergeSink: (remote: AppData) => void = () => undefined;

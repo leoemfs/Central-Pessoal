@@ -79,11 +79,13 @@ let shownRoute = '';
 /** Copia a tela que está à vista (sem ids, para não repetir os da tela de verdade). */
 export function snapshotScreen() {
   const main = document.querySelector('main.main');
-  if (!main || !shownRoute) return;
+  if (!main || !shownRoute || document.documentElement.classList.contains('trancado')) return; // C33: bloqueado não vira miniatura
   const c = main.cloneNode(true) as HTMLElement;
   c.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   shots.set(moduleKey(shownRoute, homeOf), c.innerHTML);
 }
+/** C33: ao trancar os módulos, as miniaturas guardadas (que podem mostrar o conteúdo deles) somem. */
+export const clearShots = () => shots.clear();
 export const screenShot = (key: string) => shots.get(key) ?? null;
 
 /** E63: cartão empurrado para cima nas Recentes: o módulo sai da lista e volta a abrir pela casa. */

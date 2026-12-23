@@ -17,6 +17,9 @@ import { NotificacoesPage } from './Notificacoes';
 import { CityPicker } from './Tempo';
 import { placeName } from '../tempo';
 import { toquesOnCount } from '../toques';
+import { SegurancaPage } from './Seguranca';
+import { usePin } from '../Cadeado';
+import { removePin } from '../pin';
 import { ExportarDrive } from './ExportarDrive';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
@@ -44,6 +47,7 @@ export function Ajustes({ route }: ViewProps) {
   }, []);
   const broken = discardedCount(data);
   const cloud = useCloud();
+  const pin = usePin();
   // Cada página mostra só os avisos dela.
   useEffect(() => setMessage(null), [at]);
   // E58: uma linha aberta por vez; o atalho ou a busca (#/ajustes/<página>/<ajuste>) já abre a linha e rola até ela.
@@ -142,6 +146,7 @@ export function Ajustes({ route }: ViewProps) {
       await keepCopy('apagar');
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();
+      removePin(); // sem a conta, um PIN esquecido não teria volta
       replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme } });
       setMessage({ tone: 'green', text: 'Todos os dados foram apagados.' });
     }
@@ -165,6 +170,7 @@ export function Ajustes({ route }: ViewProps) {
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
+    seguranca: !pin ? 'PIN desligado' : pin.mode === 'app' ? 'PIN ligado' : `PIN em ${pin.modules.length} ${pin.modules.length === 1 ? 'módulo' : 'módulos'}`,
     backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
     armazenamento: persisted ? 'Protegido' : 'Sem proteção',
   };
@@ -457,6 +463,8 @@ export function Ajustes({ route }: ViewProps) {
       )}
 
       {at === 'conta' && (gcal ? <CalendarPage /> : <GoogleCard onMessage={setMessage} />)}
+
+      {at === 'seguranca' && <SegurancaPage hit={hit} />}
 
       {at === 'backup' && (
       <section className={`card${hit === 'backup' ? ' hit' : ''}`} id="aj-backup">

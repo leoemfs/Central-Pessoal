@@ -80,9 +80,9 @@ export function useToques(): Toque[] {
 
 /** Muda os dados e oferece Desfazer (volta ao que era antes). */
 function useAct() {
-  const { data, update } = useStore();
+  const { full, update } = useStore();
   return (fn: (d: AppData) => AppData, title: string) => {
-    const before = data;
+    const before = full; // C33: nunca a cópia sem os módulos trancados
     update(fn);
     notify(title, undefined, { action: { label: 'Desfazer', fn: () => update(() => before) } });
   };

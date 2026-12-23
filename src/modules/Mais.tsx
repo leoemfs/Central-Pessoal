@@ -4,6 +4,7 @@ import type { AppData } from '../types';
 import { useState } from 'react';
 import { FAVORITABLE, favoriteItems, menuModules, swapIntoBar } from '../moduleBar';
 import { Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
+import { useLocked } from '../Cadeado';
 import { hiddenFrom, isHidden, toggleModule, visibleFrom } from '../setup';
 import { arrange, normalizeLayout } from '../cardLayout';
 import { useHoldDrag } from '../holdDrag';
@@ -49,6 +50,8 @@ interface Item {
   href?: string;
   onClick?: () => void;
   badge?: number;
+  /** C33: módulo trancado com o PIN (cadeado pequeno no ícone). */
+  locked?: boolean;
 }
 
 /** Nomes curtos para caber embaixo do ícone. */
@@ -62,6 +65,7 @@ function Entry({ it, grid, editing, hole, onPick, picked, nav }: { it: Item; gri
   const icon = (
     <span className={grid ? 'mg-icon' : 'tile-icon ic-sz'} data-mod={it.id}>
       <Icon name={it.icon} size={grid ? 24 : undefined} />
+      {it.locked && <span className="mg-lock"><Icon name="lock" size={12} /></span>}
       {grid && it.badge ? <span className={`mg-badge${it.badge < 0 ? ' dot' : ''}`}>{it.badge > 0 ? it.badge : ''}</span> : null}
     </span>
   );
@@ -108,13 +112,13 @@ function Entry({ it, grid, editing, hole, onPick, picked, nav }: { it: Item; gri
 }
 
 /** Módulos e atalhos da gaveta (menu), na ordem escolhida no lápis. E2: a tela Mais saiu; tudo mora aqui. */
-function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null) {
+function maisItems(data: AppData, grid: boolean, cloud: CloudState | null = null, locked: string[] = []) {
   const kept = LINKS.filter((l) => isHidden(data, l.path));
   // E65: os 3 favoritos ficam só na barra de baixo.
   const modules: Item[] = menuModules(
     LINKS.filter((l) => l.path !== 'ajustes' && l.path !== 'voce' && !isHidden(data, l.path)).map((l) => {
       const s = SECTIONS.find((x) => x.path === l.path)!;
-      return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}` };
+      return { id: l.path, label: s.label, short: SHORT[l.path] ?? s.label, icon: s.icon, hint: l.hint, href: `#/${l.path}`, locked: locked.includes(l.path) };
     }),
     data.settings.favorites,
   );
@@ -156,7 +160,7 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
   const view = 'grade' as 'misto' | 'grade' | 'lista'; // E66: a escolha Misto · Grade · Lista saiu do celular
   const [pick, setPick] = useState<string | null>(null);
   const cloud = useCloud();
-  const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista', cloud);
+  const { modules, shortcuts, mods, tools } = maisItems(data, view !== 'lista', cloud, useLocked());
   // E84: a ordem nova (só dos que estão à vista) entra na ordem guardada; os outros (favoritos, guardados) não saem do lugar.
   const drop = (key: string, all: Item[]) => (ids: string[]) =>
     update((d) => {
