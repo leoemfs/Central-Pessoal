@@ -36,6 +36,7 @@ export const NUCLEO_STEPS: GuideStep[] = [
     text: [
       '**Mente**: meditação, respiração e "Três coisas boas". **Treino**: treino em casa, fichas, alongamentos, yoga e caminhada.',
       'Hábito ligado a uma prática ganha o botão **Iniciar** e é marcado sozinho ao concluir.',
+      '**Suas fichas de treino**: crie no **+ › Ficha de treino**, em branco ou copiando uma pronta. No **⋮** da ficha dá para editar, duplicar ou excluir.',
     ],
     to: 'Ver as práticas de Mente',
     go: 'nucleo/mente',

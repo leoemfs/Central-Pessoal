@@ -17,6 +17,7 @@ import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmente
 import { Cols } from '../Cols';
 import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
+import { FichaFlow, type FichaUi } from './Fichas';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
 import { lastCheck, lateChecks } from '../rituais';
 import { SuggestionCard } from './Voce';
@@ -168,6 +169,7 @@ export function Habitos({ route }: ViewProps) {
   const [form, setForm] = useState<{ kind: HabitKind; habit?: Habit } | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [practice, setPractice] = useState<Practice | null>(null);
+  const [ficha, setFicha] = useState<FichaUi | null>(null);
   const gratRef = useRef<HTMLInputElement>(null);
   const [guide, setGuide] = useState(false);
   const guideOff = data.settings.guidesOff.includes('nucleo');
@@ -251,6 +253,7 @@ export function Habitos({ route }: ViewProps) {
     { id: 'habito', label: 'Hábito', hint: 'Começar um hábito novo', icon: 'sprout', sep: true, run: () => { setTab('habitos'); setForm({ kind: 'construir' }); } },
     { id: 'deixar', label: 'Deixar um hábito', hint: 'Algo que você quer parar de fazer', icon: 'x', run: () => { setTab('habitos'); setForm({ kind: 'abandonar' }); } },
     { id: 'rotina', label: 'Rotina', hint: 'Modelo de dia: blocos com horário', icon: 'clock', run: () => go('rotinas/novo') },
+    { id: 'ficha', label: 'Ficha de treino', hint: 'Exercícios, séries, repetições e carga', icon: 'dumbbell', run: () => { setTab('corpo'); setFicha({ step: 'nova' }); } },
     { id: 'remedio', label: 'Remédio', hint: 'Nome, dose, horários e por quanto tempo', icon: 'pill', run: health.newMed },
     { id: 'dieta', label: 'Plano de dieta', hint: 'Da nutricionista ou montado por você', icon: 'list', run: health.newPlan },
     { id: 'consulta', label: 'Consulta ou exame', hint: 'Médico, dentista, exame ou check-up; entra na Agenda', icon: 'stethoscope', run: () => health.newAppt() },
@@ -274,6 +277,7 @@ export function Habitos({ route }: ViewProps) {
         </Sheet>
       )}
       {health.sheet}
+      {ficha && <FichaFlow ui={ficha} setUi={setFicha} />}
     </>
   );
   if (tab === 'hoje') return (<><SaudeHoje tabs={tabs} acts={health} top={<RoutineNowCard />} />{shared}{form && <HabitForm kind={form.kind} habit={form.habit} onClose={() => setForm(null)} />}</>);
@@ -288,7 +292,7 @@ export function Habitos({ route }: ViewProps) {
       {tab === 'mente' ? (
         <MindTab open={setPractice} gratRef={gratRef} />
       ) : tab === 'corpo' ? (
-        <BodyTab open={setPractice} />
+        <BodyTab open={setPractice} onFicha={setFicha} />
       ) : (
         <>
             {/* M54.1: a aba Rituais saiu; os rituais ficam aqui (os com horário também viraram blocos das Rotinas). */}

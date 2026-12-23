@@ -10,6 +10,8 @@ import { Chips, Fullscreen, Icon, notify, Pill, type IconName } from '../ui';
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
+import { workoutById, workoutName } from '../fichas';
+import { FichasCard, type FichaUi } from './Fichas';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
 import { CardScreen } from '../Cards';
 import { FIRST_CLASS, POSES, poseVideoKey, SWITCH_SIDE, switchSide, YOGA, yogaCue } from '../yoga';
@@ -489,7 +491,8 @@ function YogaRun({ id, finish }: RunProps & { id: string }) {
 
 function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
   const { data } = useStore();
-  const w = WORKOUTS[id];
+  // A ficha fica como estava ao começar, mesmo que mude em outro aparelho durante o treino.
+  const [w] = useState(() => workoutById(data, id) ?? WORKOUTS.A);
   const [loads, setLoads] = useState<Record<string, number>>(() => Object.fromEntries(w.ex.map((e) => [e[0], data.lastLoads[e[0]] ?? e[3]])));
   const [sets, setSets] = useState<Set<string>>(new Set());
   const [rest, setRest] = useState<{ left: number; total: number } | null>(null);
@@ -527,16 +530,16 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
     }
     const n = sets.size;
     finish(
-      { type: 'treino', sub: id, title: `${w.title} · ${w.sub}`, minutes: (Date.now() - start.current) / 60000, sets: n, volume: volume || null, loads: used },
-      `${w.title} · ${w.sub}`,
+      { type: 'treino', sub: id, title: workoutName(w), minutes: (Date.now() - start.current) / 60000, sets: n, volume: volume || null, loads: used },
+      workoutName(w),
       `${n} ${n === 1 ? 'série' : 'séries'}${volume ? ` · ${volume.toLocaleString('pt-BR')} kg levantados no total` : ''}. As cargas ficam guardadas para a próxima vez.`,
     );
   }
   return (
     <>
       <div className="pr-scroll">
-        <span className="pr-label left">{w.title}</span>
-        <h2 className="left">{w.sub}</h2>
+        <span className="pr-label left">{w.sub ? w.title : 'Sua ficha'}</span>
+        <h2 className="left">{w.sub || w.title}</h2>
         {w.ex.map((e, i) => {
           const prev = data.lastLoads[e[0]];
           return (
@@ -790,7 +793,7 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
 
 // ---------- Abas Mente e Corpo do Núcleo ----------
 
-function PracticeRow({ icon, tone, title, meta, rec, onClick }: { icon: IconName; tone: string; title: string; meta: string; rec?: boolean; onClick: () => void }) {
+export function PracticeRow({ icon, tone, title, meta, rec, onClick }: { icon: IconName; tone: string; title: string; meta: string; rec?: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`practice-row${rec ? ' rec' : ''}`} onClick={onClick}>
       <span className="sug-icon" style={{ color: tone, '--tone': tone } as CSSProperties}>
@@ -889,13 +892,12 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
   );
 }
 
-export function BodyTab({ open }: { open: (p: Practice) => void }) {
+export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFicha: (u: FichaUi) => void }) {
   const { data } = useStore();
   const [home, setHome] = useState(false);
   const rec = recommended(data.profile);
   const week = weekPractice(data.sessions);
   const walks = data.sessions.filter((x) => x.type === 'caminhada').slice(-3).reverse();
-  const plans = Object.keys(WORKOUTS).sort((a, b) => (a === rec.workout ? -1 : b === rec.workout ? 1 : 0));
   return (
     <>
       {home && (
@@ -912,22 +914,7 @@ export function BodyTab({ open }: { open: (p: Practice) => void }) {
         screen="nucleo-corpo"
         cards={[
         { id: 'casa', label: 'Treino em casa', node: <HomeCard onOpen={() => setHome(true)} /> },
-        { id: 'fichas', label: 'Fichas de treino', node: (
-      <section className="card">
-        <div className="card-head">
-          <h2>Fichas de treino</h2>
-          <span className="muted small">
-            {week.workouts} {week.workouts === 1 ? 'treino' : 'treinos'} esta semana
-          </span>
-        </div>
-        <div className="practice-list">
-          {plans.map((k) => {
-            const w = WORKOUTS[k];
-            return <PracticeRow key={k} icon="dumbbell" tone="var(--accent-text)" title={`${w.title} · ${w.sub}`} meta={`${w.ex.length} exercícios · descanso de ${w.rest} s`} rec={rec.workout === k} onClick={() => open({ kind: 'workout', id: k })} />;
-          })}
-        </div>
-      </section>
-        ) },
+        { id: 'fichas', label: 'Fichas de treino', node: <FichasCard rec={rec.workout} workouts={week.workouts} onStart={(id) => open({ kind: 'workout', id })} onFicha={onFicha} /> },
         { id: 'alongamentos', label: 'Alongamentos guiados', node: (
       <section className="card">
         <div className="card-head">

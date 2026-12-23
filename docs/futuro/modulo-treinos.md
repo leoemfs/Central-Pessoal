@@ -39,5 +39,5 @@
 - Dados novos: `workoutGoal` (padrão 3) e `exerciseVideos` (padrão vazio), com valor padrão em `normalize()`.
 
 ## Depois
-- Desafio de 28 dias e "crie o seu próprio" (M6).
+- Desafio de 28 dias. ("Crie o seu próprio" virou o **M6**, feito na v0.296.0 nas Fichas de treino.)
 - Ajustar bonecos que ficarem estranhos no uso (é só mudar os ângulos em `bonecos.ts`).
