@@ -119,7 +119,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     // N17.5a: pessoas do módulo Pessoas (nome, o que é para você, o que significa pra você, telefone).
     add('pessoas', 'Pessoas', () =>
       data.people
-        .filter((p) => has(p.name, p.relation, p.why, p.phone))
+        .filter((p) => has(p.name, p.relation, p.why, p.phone, p.address))
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
         .map((p) => ({ key: p.id, icon: 'people' as IconName, title: p.name || 'Sem nome', meta: p.relation || 'Pessoa', to: `pessoas/abrir-${p.id}` })),
     );

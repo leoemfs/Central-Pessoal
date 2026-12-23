@@ -1321,6 +1321,8 @@ export interface Person {
   /** Por que ela importa (uma frase). */
   why: string;
   phone: string;
+  /** Endereço: texto livre ou link do Google Maps (N17.8). */
+  address: string;
   /** Dias em que você viu a pessoa ("Vi hoje"; AAAA-MM-DD, do mais novo ao mais antigo; até 30). */
   seen: string[];
   /** Dias em que você falou com a pessoa ("Falei hoje", N17.3; mesmo formato). */

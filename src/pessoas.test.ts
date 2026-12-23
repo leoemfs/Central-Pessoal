@@ -4,7 +4,7 @@ import { agoLabel, avatarOf, byLongestAway, inLabel, nextBirthday, normalizePeop
 import { normalize } from './data.ts';
 import type { Person } from './types.ts';
 
-const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
+const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', address: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
 
 test('dados antigos ganham a lista de pessoas vazia', () => {
   assert.deepEqual(normalize({}).people, []);
@@ -292,4 +292,10 @@ test('N17.6: "O que significa pra você" guarda texto maior (até 1000)', () => 
   const [p] = normalizePeople([{ id: 'x', name: 'Vó', why: longo }]);
   assert.equal(p.why.length, 1000);
   assert.equal(normalizePeople([{ id: 'y', name: 'Tio', why: 'b'.repeat(500) }])[0].why.length, 500);
+});
+
+test('N17.8: endereço é guardado, e dados antigos ganham o campo vazio', () => {
+  const [a, b] = normalizePeople([{ id: 'a', name: 'Ana', address: 'Rua das Flores, 10' }, { id: 'b', name: 'Bia' }]);
+  assert.equal(a.address, 'Rua das Flores, 10');
+  assert.equal(b.address, '');
 });
