@@ -363,3 +363,6 @@ export function dismissToques(d: AppData, keys: string[], today: string): AppDat
   for (const k of keys) dismissed[k] = today;
   return { ...d, settings: { ...d.settings, notices: { ...st, dismissed } } };
 }
+
+/** I5: a tela do toque, para o link do aviso no Google Agenda. */
+export const toqueHome = (id: ToqueId): string => WHERE[id].to;

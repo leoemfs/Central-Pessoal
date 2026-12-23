@@ -333,20 +333,23 @@ type Tab = 'dieta' | 'remedios' | 'consultas' | 'medidas';
 
 /** PE2: aba Saúde de Corpo e mente, com as partes Dieta · Remédios · Consultas · Medidas (antes, a casa da Saúde). */
 export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; tabs: ReactNode; acts: SaudeActs }) {
-  const [tab, setTab] = useState<Tab>(route.sub === 'consultas' || route.sub.startsWith('abrir-') ? 'consultas' : 'dieta');
+  const [tab, setTab] = useState<Tab>(route.sub.startsWith('abrir-m-') ? 'remedios' : route.sub === 'consultas' || route.sub.startsWith('abrir-') ? 'consultas' : 'dieta');
   const { editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
   const { data } = useStore();
-  // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete).
+  // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete); do aviso da dose: abrir-m-<id> (remédio, I5).
   useEffect(() => {
     if (route.sub === 'consultas') {
       setTab('consultas');
       cleanAddress(route.path);
       return;
     }
-    const m = /^abrir-([cr])-(.+)$/.exec(route.sub);
+    const m = /^abrir-([crm])-(.+)$/.exec(route.sub);
     if (!m) return;
-    setTab('consultas');
-    if (m[1] === 'c') {
+    setTab(m[1] === 'm' ? 'remedios' : 'consultas');
+    if (m[1] === 'm') {
+      const med = data.health.meds.find((x) => x.id === m[2]);
+      if (med) editMed(med);
+    } else if (m[1] === 'c') {
       const a = data.health.appts.find((x) => x.id === m[2]);
       if (a) acts.editAppt(a);
     } else {

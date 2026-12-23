@@ -6,7 +6,8 @@ import type { AppData } from './types.ts';
 import { upcoming } from './upcoming.ts';
 import { addDays, formatMoney, todayISO } from './utils.ts';
 import { timesOn } from './remedios.ts';
-import { reminderEvents } from './toques.ts';
+import { reminderEvents, toqueHome } from './toques.ts';
+import { appLink, itemLink } from './avisoLink.ts';
 import { blocksFor, isAnytime, isExtraPiece, markOf, modelFor, toMin } from './rotinas.ts';
 
 /** Até quantos dias à frente vão para o Google. */
@@ -59,6 +60,8 @@ const plusMinutes = (day: string, time: string, minutes: number) => {
 };
 
 const FOOTER = 'Criado pelo CP Hub: mude pelo app (o que mudar aqui não volta para o app).';
+/** I5: o link que abre a ficha certa no app. */
+const openLine = (to: string) => `Abrir no app: ${appLink(to)}`;
 
 export function wantedEvents(d: AppData, today: string = todayISO()): WantedEvent[] {
   const g = d.settings.googleCalendar;
@@ -75,7 +78,7 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
         it.kind === 'conta' ? `💸 Pagar: ${it.title}${it.amount !== null ? ` · ${formatMoney(it.amount)}` : ''}` : it.kind === 'tarefa' ? `✅ ${it.title}` : it.title;
       const ev = it.kind === 'evento' ? d.events.find((x) => x.id === it.ref) : undefined;
       const task = it.kind === 'tarefa' ? d.tasks.find((x) => x.id === it.ref) : undefined;
-      const description = [ev?.location && `Local: ${ev.location}`, ev?.description, task?.notes, FOOTER].filter(Boolean).join('\n\n');
+      const description = [ev?.location && `Local: ${ev.location}`, ev?.description, task?.notes, openLine(itemLink(it.kind, it.ref, ev?.origin)), FOOTER].filter(Boolean).join('\n\n');
       const start = plusMinutes(it.day, time, 0);
       // M52: "Lembrar mais tarde" de uma nota avisa na hora certa, num evento curto.
       const noteRemind = !!ev && ev.id.startsWith('nr-');
@@ -95,7 +98,7 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
       if (!m.remind || !g.meds) continue;
       for (const time of timesOn(m, day)) {
         const summary = `💊 ${m.name}${m.dose ? ` · ${m.dose}` : ''}`;
-        const description = [m.notes, FOOTER].filter(Boolean).join('\n\n');
+        const description = [m.notes, openLine(`saude/abrir-m-${m.id}`), FOOTER].filter(Boolean).join('\n\n');
         const start = plusMinutes(day, time, 0);
         const end = plusMinutes(day, time, 5);
         out.push({ kind: 'remedio', title: m.name, ref: m.id, id: eventId('r', `${m.id}@${day}@${time}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
@@ -110,7 +113,7 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
     for (const b of blocksFor(d.rotinas, day)) {
       if (!b.remind || isAnytime(b) || isExtraPiece(b.id) || markOf(d.rotinas, day, b.id)) continue;
       const summary = b.flex === 'janela' ? `🕒 ${b.name} (entre ${b.start} e ${b.end})` : `🕒 ${b.name}`;
-      const description = [model && `Rotina: ${model.name}`, FOOTER].filter(Boolean).join('\n\n');
+      const description = [model && `Rotina: ${model.name}`, openLine('rotinas'), FOOTER].filter(Boolean).join('\n\n');
       const start = plusMinutes(day, b.start, 0);
       const len = (toMin(b.end) - toMin(b.start) + 1440) % 1440 || 15;
       const end = plusMinutes(day, b.start, len);
@@ -122,7 +125,8 @@ export function wantedEvents(d: AppData, today: string = todayISO()): WantedEven
     const summary = `🔔 ${r.text}`;
     const start = plusMinutes(r.day, r.time, 0);
     const end = plusMinutes(r.day, r.time, 5);
-    out.push({ kind: 'toque', title: r.text, ref: r.id, id: eventId('l', `${r.id}@${r.day}@${r.time}`), summary, description: FOOTER, start, end, reminder: 0, sig: JSON.stringify([summary, FOOTER, start, end, 0]) });
+    const description = [openLine(toqueHome(r.id)), FOOTER].join('\n\n');
+    out.push({ kind: 'toque', title: r.text, ref: r.id, id: eventId('l', `${r.id}@${r.day}@${r.time}`), summary, description, start, end, reminder: 0, sig: JSON.stringify([summary, description, start, end, 0]) });
   }
   return out;
 }

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { billNeedsTap, calendarSummary, diffEvents, eventId, eventsByDay, reminderMinutes, reminderText, wantedEvents, type ExistingEvent } from './calendarSync.ts';
 import { emptyData } from './data.ts';
+import { newMed } from './remedios.ts';
 import { setReminder } from './toques.ts';
 import type { AppData } from './types.ts';
 
@@ -154,4 +155,21 @@ test('N14 parte 2: toque que virou lembrete vai para a agenda em cada horário, 
   assert.ok(w.every((x) => /^[a-v0-9]+$/.test(x.id)));
   assert.deepEqual([w[0].summary, w[0].start, w[0].end, w[0].reminder], ['🔔 Beba água', '2026-11-11T10:00:00', '2026-11-11T10:05:00', 0]);
   assert.equal(wantedEvents(setReminder(base(), 'agua', { ...rem, google: false }), TODAY).filter((x) => x.kind === 'toque').length, 0);
+});
+
+test('I5: todo aviso leva o link que abre a ficha certa', () => {
+  const d = base();
+  d.events = [...d.events, { id: 'car-m-1', title: 'Equipe', date: '2026-11-15', time: '10:00', location: '', description: '', origin: 'carreira/abrir-m-1' }];
+  d.tasks = d.tasks.map((t) => (t.id === 't1' ? { ...t, remind: true } : t));
+  d.expenses = [{ id: 'luz', description: 'Luz', amount: 90, dueDate: '2026-11-15', paidAt: null, cardId: null }] as unknown as AppData['expenses'];
+  d.health = { ...d.health, meds: [{ ...newMed('vit', TODAY, ''), name: 'Vitamina', times: ['08:00'], remind: true }] };
+  const w = wantedEvents(setReminder(d, 'agua', { text: 'Beber água', date: null, days: [0, 1, 2, 3, 4, 5, 6], times: ['10:00'], google: true }), TODAY);
+  const link = (ref: string) => /Abrir no app: https:\/\/leoemfs\.github\.io\/Central-Pessoal\/#\/(\S+)/.exec(w.find((x) => x.ref === ref)!.description)?.[1];
+  assert.equal(link('ev1'), 'agenda/editar/ev1');
+  assert.equal(link('car-m-1'), 'carreira/abrir-m-1');
+  assert.equal(link('t1'), 'tarefas/editar/t1');
+  assert.equal(link('luz'), 'financas/editar/luz');
+  assert.equal(link('vit'), 'saude/abrir-m-vit');
+  assert.equal(link('agua'), 'saude');
+  assert.ok(w.every((x) => x.description.includes('Abrir no app: ') && x.sig.includes('Abrir no app: ')));
 });
