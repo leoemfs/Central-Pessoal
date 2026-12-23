@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { webUrl } from '../../links';
 import { appName, parseVideoLink } from '../../videoLink';
 
 /**
@@ -33,7 +34,8 @@ export const VideoCardNode = Node.create({
       dom.contentEditable = 'false';
       const a = document.createElement('a');
       a.className = 'vc-row';
-      a.href = v?.url ?? (node.attrs.url as string);
+      const to = v?.url ?? webUrl(node.attrs.url);
+      if (to) a.href = to;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       const thumb = document.createElement('span');
@@ -60,7 +62,7 @@ export const VideoCardNode = Node.create({
       // Abre na hora (dentro do editor o navegador às vezes não segue o link sozinho).
       a.addEventListener('click', (ev) => {
         ev.preventDefault();
-        window.open(a.href, '_blank', 'noopener');
+        if (to) window.open(to, '_blank', 'noopener');
       });
       dom.append(a);
       return { dom };

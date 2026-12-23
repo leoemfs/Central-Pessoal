@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { webUrl } from '../../links';
 import { usePagePath, usePageCrumbs } from '../../pageTitle';
 import { useStore } from '../../store';
 import { go } from '../../router';
@@ -121,8 +122,8 @@ export function SourceCard({ s, onEdit, extra, big }: { s: { id?: string; title:
   );
   return (
     <div className="st-res">
-      {s.url ? (
-        <a className="st-res-main" href={s.url} target="_blank" rel="noopener noreferrer">
+      {webUrl(s.url) ? (
+        <a className="st-res-main" href={webUrl(s.url)!} target="_blank" rel="noopener noreferrer">
           {inner}
           <span className="st-res-go">
             <Icon name="ext" size={16} />

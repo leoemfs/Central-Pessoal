@@ -1,5 +1,6 @@
 // M57: Yoga no Núcleo › Corpo. Cartão com as aulas e as posturas; a aula guiada é o YogaRun em Praticas.tsx.
 import { useState } from 'react';
+import { webUrl } from '../links';
 import { useStore } from '../store';
 import { weekPractice } from '../practices';
 import { cleanVideoUrl } from '../treinos';
@@ -113,7 +114,7 @@ export function PoseSheet({ id, onClose }: { id: string; onClose: () => void }) 
   const { data, update } = useStore();
   const p = POSES[id];
   const key = poseVideoKey(id);
-  const saved = data.exerciseVideos[key] ?? '';
+  const saved = webUrl(data.exerciseVideos[key]) ?? '';
   const [link, setLink] = useState(saved);
   function save() {
     const url = cleanVideoUrl(link);

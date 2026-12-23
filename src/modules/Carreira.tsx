@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { webUrl } from '../links';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
@@ -686,8 +687,8 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
         <Field label="Link dos slides ou material">
           <input className="input" value={m.link} onChange={(e) => set({ link: e.target.value })} placeholder="https://…" inputMode="url" />
         </Field>
-        {m.link.trim() && (
-          <a className="link small" href={/^https?:\/\//.test(m.link.trim()) ? m.link.trim() : `https://${m.link.trim()}`} target="_blank" rel="noreferrer">
+        {webUrl(m.link) && (
+          <a className="link small" href={webUrl(m.link)!} target="_blank" rel="noreferrer">
             <Icon name="ext" size={14} /> Abrir material
           </a>
         )}
@@ -969,8 +970,8 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
             <input className="input" value={j.link} onChange={(e) => set({ link: e.target.value })} placeholder="site.com/vaga" inputMode="url" />
           </Field>
         </div>
-        {j.link.trim() && (
-          <a className="link small" href={/^https?:\/\//.test(j.link.trim()) ? j.link.trim() : `https://${j.link.trim()}`} target="_blank" rel="noreferrer">
+        {webUrl(j.link) && (
+          <a className="link small" href={webUrl(j.link)!} target="_blank" rel="noreferrer">
             <Icon name="ext" size={14} /> Abrir a vaga
           </a>
         )}
