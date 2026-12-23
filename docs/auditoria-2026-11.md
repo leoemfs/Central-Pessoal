@@ -169,3 +169,17 @@ Os 406 ms da tabela de novembro são de antes do C6, C7, C8 e M19 e vieram de ou
 **Risco:** widget mostrando dado velho, se algum ler dados por fora da moldura.
 
 **Decisão (Leonardo, 23/12):** adiado. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos (os dois juntos), abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
+
+## M20: medição e divisão em partes (23/12)
+
+**Medição.** `src/styles.css` tem 19.992 linhas. Cada regra foi ligada ao módulo pelas classes que só ele usa (conta aproximada, sem comentários): Jornada cerca de 4.000 linhas, em 28 pedaços; Estudos cerca de 2.700, em 39; outros módulos, somados, cerca de 4.700; uso comum do app cerca de 7.300.
+
+**Partes (M cada, um PR por parte):**
+1. **`Listas.tsx` e `Saude.tsx`** por assunto. Listas: mercado, receitas, preços e listas simples. Saúde: água e sono, dieta, remédios, consultas e corpo. Risco baixo: o código só muda de lugar.
+2. **Estilos da Jornada e de Estudos** em arquivos próprios.
+3. **Estilos dos outros módulos.** O que é comum continua junto.
+
+**Risco (partes 2 e 3):** juntar os pedaços de um módulo muda a ordem das regras, e a ordem decide qual vale. Comparar as telas antes e depois, no celular e no computador, nos dois temas.
+**Cuidado:** `src/styles.test.ts` e `src/theme.test.ts` leem o `styles.css` direto; ajustar junto.
+
+**Decisão (Leonardo, 23/12):** adiado. O ganho é só de organização e a busca já acha o trecho certo. Se retomar, começar pela parte 1.
