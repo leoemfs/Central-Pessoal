@@ -15,9 +15,9 @@
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
-| **1B Agenda em dia** | **I1** entrega marcada em Tarefas continua na Agenda até reabrir o app · **I4** Revisão com Saúde e Carreira | P | 👀 |
+| **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.296.1) · **I4** Revisão com Saúde e Carreira | P | 👀 |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
-| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal · widget **Para hoje** (Crescer) vira **Leitura do dia** (P, ✅ aprovado em 22/12) | P/M | 💡 |
+| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
 | **1E App leve** | **C7** gravar só o que mudou (= I2) · **C6** sequência de hábitos lenta · **C8** faturas numa passada só · **M18** Início mais leve · **M19** carregar módulos só ao abrir · resto do **M20** (limpeza) | G, em 3 | 💡 |
 | **1F Segurança** | **C9** política de conteúdo, conferir links, bloqueio por PIN, backup com senha | M | 💡 |
 
@@ -65,7 +65,7 @@
 |---|---|---|---|
 | **5A Estudos** | **M73** organizar Meus notebooks · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
 | **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · **M39** Excel (partes 2 a 4) | uma trilha por sessão | 💡 |
-| **5C Android** | antes: C7 e I1 (Etapa 1) e **I5** abrir pelo aviso · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
+| **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) e **I5** abrir pelo aviso · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 
 ## Etapa 6. Jornada (por último)
 | Pacote | Itens | Tam. | Situação |

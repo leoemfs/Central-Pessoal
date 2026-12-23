@@ -190,8 +190,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     { id: 'confirmar', label: 'Confirmações', node: null, sizes: { P: <ConfirmWidget size="P" />, M: <ConfirmWidget size="M" />, G: <ConfirmWidget size="G" /> } },
     { id: 'diario', label: 'Meu diário', node: <JournalWidget size="G" />, sizes: { P: <JournalWidget size="P" />, M: <JournalWidget size="M" />, G: <JournalWidget size="G" /> } },
     { id: 'anotar', label: 'Anotar', node: null, sizes: { P: <QuickNoteWidget size="P" />, M: <QuickNoteWidget size="M" />, G: <QuickNoteWidget size="G" /> } },
-    // N20C: Para hoje, o texto do dia do Crescer.
-    { id: 'crescer', label: 'Para hoje', node: null, sizes: { P: <TodayTextWidget size="P" />, M: <TodayTextWidget size="M" />, G: <TodayTextWidget size="G" /> } },
+    // N20C: Leitura do dia, o texto do dia do Crescer.
+    { id: 'crescer', label: 'Leitura do dia', node: null, sizes: { P: <TodayTextWidget size="P" />, M: <TodayTextWidget size="M" />, G: <TodayTextWidget size="G" /> } },
     { id: 'compromissos', label: 'Próximo e hoje', node: <NextTodayWidget size="G" />, sizes: { P: <NextTodayWidget size="P" />, M: <NextTodayWidget size="M" />, G: <NextTodayWidget size="G" /> } },
     { id: 'tarefas', label: 'Tarefas', node: <TasksWidget size="G" />, sizes: { P: <TasksWidget size="P" />, M: <TasksWidget size="M" />, G: <TasksWidget size="G" /> } },
     { id: 'agora', label: 'Agora só isso', node: null, sizes: { P: <NowWidget size="P" />, M: <NowWidget size="M" /> } },
