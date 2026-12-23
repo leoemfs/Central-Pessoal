@@ -77,7 +77,7 @@
 | **6E Depois da remasterização** | roupas com formato próprio · movimento nos botões da barra · pet laranja inspirado no Claude | M | 💡 |
 
 ## O que preciso que você responda
-- **N4 Android:** o último estudo recomenda **TWA** (o site empacotado). Uma decisão antiga, de 15/11, preferia um app independente. Qual vale?
+- ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
 - **N15 Push:** o Google Agenda continua como opção?
 - **E54** e **M26:** ainda quer?
 - **6A:** o que incomodou no topo da Jornada?
