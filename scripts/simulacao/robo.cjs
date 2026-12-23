@@ -248,14 +248,25 @@ function robo(p, n) {
       const t = await p.locator('.toast, .notify, [role=status]').allInnerTexts().catch(() => []);
       return t.join(' | ');
     },
-    /** Lê os dados gravados no aparelho (IndexedDB, chave "data"). */
+    /** Lê os dados gravados no aparelho (IndexedDB, uma chave "parte:<nome>" por parte; ver src/dados.ts). */
     async dados(pg = p) {
       return pg.evaluate(() => new Promise((ok, erro) => {
         const req = indexedDB.open('central-pessoal');
         req.onsuccess = () => {
-          const g = req.result.transaction('kv').objectStore('kv').get('data');
-          g.onsuccess = () => ok(g.result);
-          g.onerror = () => erro(g.error);
+          const tx = req.result.transaction('kv');
+          const faixa = IDBKeyRange.bound('parte:', 'parte:\uffff');
+          const chaves = tx.objectStore('kv').getAllKeys(faixa);
+          const valores = tx.objectStore('kv').getAll(faixa);
+          tx.onerror = () => erro(tx.error);
+          tx.oncomplete = () => {
+            const d = { stamps: {} };
+            chaves.result.forEach((c, i) => {
+              const nome = c.slice('parte:'.length);
+              if (nome.startsWith('stamps/')) Object.assign(d.stamps, valores.result[i]);
+              else d[nome] = valores.result[i];
+            });
+            ok(d);
+          };
         };
         req.onerror = () => erro(req.error);
       }));

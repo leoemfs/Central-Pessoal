@@ -1,10 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { dbGetNewest } from './db';
+import { peekData } from './dados';
 
 /** Baixa os dados guardados no aparelho do jeito que estão, sem passar pelas telas (funciona mesmo com erro). */
 export async function exportRawBackup(): Promise<boolean> {
   try {
-    const { value: raw } = await dbGetNewest<unknown>('data');
+    const raw = await peekData();
     if (raw === undefined) return false;
     const blob = new Blob([JSON.stringify(raw, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

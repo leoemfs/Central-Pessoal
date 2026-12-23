@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { applyToApp, planTasks, readMark, withMark, type GTask } from './tasksSync.ts';
 import { emptyData } from './data.ts';
 import { mergeData } from './sync.ts';
+import { syncRoutineAgenda } from './rotinaAgenda.ts';
 import type { AppData, Task } from './types.ts';
 
 const T1 = '2026-11-12T10:00:00.000Z';
@@ -68,4 +69,18 @@ test('criada direto no Google entra no app e ganha a marca', () => {
 test('duplicada no Google (dois aparelhos): fica uma', () => {
   const p = planTasks(data([task('a')], { a: T1 }), [g('g1', 'a', { updated: T1 }), g('g2', 'a', { updated: T2 })]);
   assert.deepEqual(p.remove, ['g1']);
+});
+
+test('tarefa da rotina com a data mudada no Google não some, nem hoje nem na virada do dia', () => {
+  const origin = 'rotinas/2026-11-12/b1/0';
+  const d = data([task('r', { due: '2026-11-12', origin })], { r: T1, '@tasks': T1 });
+  const plan = planTasks(d, [g('G', 'r', { due: '2026-11-15', updated: T2 })], T2);
+  assert.equal('origin' in plan.toApp[0].task, false);
+  // A junção devolve a ligação; a rotina solta de novo.
+  const merged = mergeData(d, applyToApp(d, plan)!);
+  for (const day of ['2026-11-12', '2026-11-13']) {
+    const [t] = syncRoutineAgenda(merged, day).tasks;
+    assert.equal(t?.due, '2026-11-15');
+    assert.equal('origin' in t, false);
+  }
 });

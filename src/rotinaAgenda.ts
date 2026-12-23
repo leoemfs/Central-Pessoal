@@ -79,17 +79,25 @@ export function syncRoutineAgenda(d: AppData, today: string): AppData {
 
   // Tarefas
   const wantT = new Map(w.tasks.map((t) => [t.origin!, t]));
-  const tasks = d.tasks.filter((t) => {
-    if (!t.origin?.startsWith(TASK_ORIGIN)) return true;
+  const tasks = d.tasks.flatMap((t) => {
+    if (!t.origin?.startsWith(TASK_ORIGIN)) return [t];
     const day = t.origin.slice(TASK_ORIGIN.length, TASK_ORIGIN.length + 10);
+    // Mudou de dia por qualquer caminho (Google Tarefas, outro aparelho…): é tarefa comum, não some.
+    // Tem de ser aqui também: a junção de dois aparelhos (`mergeData`) devolve a ligação que um lado tirou.
+    const own = keepRoutineLink(t);
+    if (own !== t) {
+      if (day === today) made.add(keyOfTask(t));
+      changed = true;
+      return [own];
+    }
     if (day === today && wantT.has(t.origin)) {
       wantT.delete(t.origin);
       made.add(keyOfTask(t));
-      return true;
+      return [t];
     }
-    if (t.done || day > today) return true;
+    if (t.done || day > today) return [t];
     changed = true;
-    return false;
+    return [];
   });
   for (const t of wantT.values()) {
     const k = keyOfTask(t);

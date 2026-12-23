@@ -65,3 +65,10 @@ test('N13 1b: diagnóstico começa pela base sono · água · rotina e avisa car
   const muitos: AppData = { ...base, habits: Array.from({ length: 6 }, (_, i) => ({ ...({} as AppData['habits'][number]), id: `h${i}`, name: `H${i}`, kind: 'construir', checks: [], days: [0, 1, 2, 3, 4, 5, 6], pauses: [], archivedAt: null, createdAt: '2026-01-01', amounts: {} } as AppData['habits'][number])) };
   assert.ok(diagnosis(muitos, { answers: {} }, T).find((l) => l.title === 'Carga')!.warn);
 });
+
+test('adiar 1 semana solta a tarefa da rotina (senão ela sumiria na virada do dia)', () => {
+  const d: AppData = { ...emptyData(), tasks: [task('r', { due: T, origin: `rotinas/${T}/b1/0` })] };
+  const t = settlePending(d, 'r', 'adiar', T).tasks[0];
+  assert.equal(t.due, '2026-12-17');
+  assert.equal('origin' in t, false);
+});
