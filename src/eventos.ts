@@ -126,8 +126,6 @@ export function setMetaPaused(d: AppData, edId: string, paused: boolean, today: 
   return setModelOff(put(resumeAll(d, ed.pause!.habits, today), null), metaModelId(ed.year), false, today);
 }
 
-export const isMetaPaused = (ed: Pick<Metamorfose, 'pause'>) => !!ed.pause;
-
 // ---------- Peças ----------
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

@@ -15,7 +15,6 @@ import { lateChecks } from './rituais.ts';
 import { budgetRows } from './budget.ts';
 import { voucherStatus } from './vouchers.ts';
 import { noticeKindOn } from './widgets.ts';
-import { defaultToques } from './toques.ts';
 import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
@@ -55,8 +54,6 @@ export interface Notice {
   /** Dá para mudar a data de verdade no item? */
   newDate?: boolean;
 }
-
-export const EMPTY_NOTICES: NoticeState = { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() };
 
 /** Situação do aparelho que não está nos dados (backup e nuvem), calculada na tela. */
 export interface NoticeEnv {

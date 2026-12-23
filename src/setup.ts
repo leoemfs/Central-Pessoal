@@ -124,13 +124,6 @@ export function currentSetup(d: AppData) {
   };
 }
 
-/** Jeitos da barra de baixo dentro de um módulo (Personalização e montagem). */
-export const BAR_LAYOUTS: { id: 'fixo' | 'lado' | 'centro'; label: string; hint: string; demo: string[] }[] = [
-  { id: 'fixo', label: 'Favorito no mesmo lugar', hint: 'O módulo fica onde está nos favoritos (ex.: Agenda em 3º); as ferramentas ocupam os outros espaços.', demo: ['H', 'f', 'f', 'M', '+'] },
-  { id: 'lado', label: 'Módulo ao lado do Início', hint: 'O módulo vai para o 1º espaço do meio; as ferramentas ficam à direita.', demo: ['H', 'M', 'f', 'f', '+'] },
-  { id: 'centro', label: 'Módulo no centro', hint: 'O módulo vai para o meio; as ferramentas ficam dos lados.', demo: ['H', 'f', 'M', 'f', '+'] },
-];
-
 // ---------- Ritmo do Diário ----------
 
 export const DEFAULT_RHYTHM: JournalRhythm = { mode: 'livre', perWeek: 3, days: [] };

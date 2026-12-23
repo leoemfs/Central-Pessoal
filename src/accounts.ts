@@ -204,10 +204,6 @@ export function addTransfer(d: AppData, p: { fromId: string; toId: string; amoun
   return { ...d, transfers: [...d.transfers, t] };
 }
 
-export function removeTransfer(d: AppData, id: string): AppData {
-  return { ...d, transfers: d.transfers.filter((t) => t.id !== id) };
-}
-
 /** Conta sugerida para uma forma de pagamento: dinheiro → carteira; o resto → primeiro banco. */
 export function defaultAccount(accounts: BankAccount[], method: PaymentMethod): string | null {
   if (!ACCOUNT_METHODS.includes(method)) return null;

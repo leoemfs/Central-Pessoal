@@ -223,8 +223,6 @@ export function centerX(f: Figure): number {
   return VIEW.w / 2 - (lo + hi) / 2;
 }
 
-export const HEAD_R = L.head;
-
 const pts = (l: P[]) => l.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
 
 /** Desenho do boneco (conteúdo de um <svg viewBox="0 0 140 100">) na posição s (0 = A, 1 = B). */

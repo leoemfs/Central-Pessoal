@@ -5,7 +5,7 @@
  */
 import type { AppData } from '../types.ts';
 import { ATTRIBUTES } from '../habits.ts';
-import { HOMES, ITEMS, PETS, RARITY, REGION_NAMES, type AttrCode, type Rarity, type Slot } from './catalog.ts';
+import { HOMES, ITEMS, PETS, REGION_NAMES, type AttrCode, type Rarity, type Slot } from './catalog.ts';
 import { LORE } from './lore.ts';
 import { GAME_ACHIEVEMENTS } from './games.ts';
 import { availability, petGoals, placeAvailability, shopContext, titleProgress, attributes, CODEX_IDS, codexPct } from './rules.ts';
@@ -115,4 +115,3 @@ export function codexSummary(owned: string[]) {
   return { have, total: CODEX_IDS.length, pct, marks };
 }
 
-export const rarityColor = (r: Rarity) => RARITY[r].color;

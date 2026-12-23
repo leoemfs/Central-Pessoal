@@ -82,16 +82,6 @@ export function relativeDay(s: string): string {
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 export const formatMoney = (n: number) => money.format(n);
 
-/** Aceita "1.234,56", "1.200", "1234.56", "R$ 10" etc. Retorna NaN se inválido. */
-export function parseMoney(s: string): number {
-  let t = s.replace(/[^\d,.-]/g, '');
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
-  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // "1.200" = mil e duzentos
-  if (t === '') return NaN;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
-}
-
 export const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function greeting(): string {

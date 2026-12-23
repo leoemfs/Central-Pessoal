@@ -11,15 +11,6 @@ import type { ViewProps } from '../App';
 import { Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 
 const PRIORITY_LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
-const PRIORITY_ORDER: Record<Priority, number> = { alta: 0, media: 1, baixa: 2 };
-
-export function sortTasks(a: Task, b: Task): number {
-  if (a.done !== b.done) return a.done ? 1 : -1;
-  const ad = a.due ?? '9999-99-99';
-  const bd = b.due ?? '9999-99-99';
-  if (ad !== bd) return ad < bd ? -1 : 1;
-  return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
-}
 
 export function TaskItem({ task, onToggle, onEdit }: { task: Task; onToggle: () => void; onEdit?: () => void }) {
   const today = todayISO();

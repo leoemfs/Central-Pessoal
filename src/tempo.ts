@@ -155,8 +155,6 @@ export function describe(code: number, isDay = true): { label: string; word: str
   return { label: 'Sol e nuvens', word: 'sol e nuvens', sky: 'parcial' };
 }
 
-export const isWet = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
-
 const pad = (n: number) => String(n).padStart(2, '0');
 /** "2026-12-15T15" da hora cheia de agora (hora do aparelho). */
 export const hourKey = (now: Date) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}`;

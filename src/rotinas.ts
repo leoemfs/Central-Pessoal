@@ -181,8 +181,6 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
-/** N21B.2: modelo gerado por um evento (entra em todo dia enquanto o evento está ativo; não é escolhido como modelo do dia). */
-export const isEventModel = (m: Pick<DayModel, 'evento'>): boolean => !!m.evento;
 /** Modelos que podem ser o modelo de um dia (sem o "Todos os dias" e sem os dos eventos). */
 export const dayModels = (r: Rotinas): DayModel[] => r.models.filter((m) => !m.base && !m.evento);
 

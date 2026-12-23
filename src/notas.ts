@@ -240,7 +240,6 @@ export function formatRemind(at: string, today: string): string {
 }
 
 export const reminderEventId = (noteId: string) => `nr-${noteId}`;
-export const isNoteReminder = (e: CalendarEvent) => e.id.startsWith('nr-');
 
 /** Liga (at = "AAAA-MM-DDTHH:MM") ou tira (null) o lembrete: vira um compromisso com 🔔 na Agenda e no Google Agenda. */
 export function setNoteReminder(d: AppData, noteId: string, at: string | null): AppData {

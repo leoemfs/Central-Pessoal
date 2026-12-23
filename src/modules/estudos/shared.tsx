@@ -79,8 +79,6 @@ export function DualProgress({ done, doing, total }: { done: number; doing: numb
   );
 }
 
-export const areaIcon = (icon: string) => icon as IconName;
-
 /** Link externo de uma fonte (ou só o texto, se não tiver endereço). */
 /** M70: "✓ Vista" de um material (vídeo). Marca hoje, ou desmarca. */
 export function useToggleWatched() {
