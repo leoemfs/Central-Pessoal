@@ -30,6 +30,7 @@ import { MetaMonthlyCard } from './MetaDesafios';
 import { EventoSheet, EventosProprios, MetaPauseRow } from './EventosProprios';
 import type { Metamorfose } from '../types';
 import cena from '../assets/metamorfose-convite.png';
+import { Cols } from '../Cols';
 
 const closesText = (n: number) => (n > 0 ? `Fecha em ${n} dia${n === 1 ? '' : 's'}` : 'Fecha hoje');
 
@@ -91,7 +92,9 @@ function Anteriores({ tabs }: { tabs: ReactNode }) {
   return (
     <>
       <PageHeader title="Eventos" tabs={tabs} />
+      <Cols>
       <MetaHistoryList skip={cur?.id} />
+      </Cols>
     </>
   );
 }
@@ -129,6 +132,7 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
   return (
     <>
       <PageHeader title="Eventos" tabs={tabs} />
+      <Cols>
       {data.settings.hiddenModules.includes('eventos') && (
         <p className="muted small">O módulo Eventos está desligado (Configurações › Módulos à vista): sem convite no Início nem no sino. O que já foi feito continua aqui.</p>
       )}
@@ -244,6 +248,7 @@ function EmAndamento({ tabs, route }: { tabs: ReactNode; route: ViewProps['route
         </section>
       )}
       <EventosProprios meta={cur ?? null} onNew={() => setNovo(true)} />
+      </Cols>
       {novo && <EventoSheet onClose={() => setNovo(false)} />}
       {closing && <MetaClosingScreen ed={closing} onClose={() => setClosing(null)} />}
       {cur && self && <MetaSelfScreen ed={cur} onClose={() => setSelf(false)} />}

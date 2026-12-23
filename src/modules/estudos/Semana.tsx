@@ -56,7 +56,7 @@ export function WeekTab({ monday }: { monday: string }) {
 
   return (
     <>
-      <section className="card st-week-sum">
+      <section className="card st-week-sum" data-full>
         <div className="st-week-top">
           <b className="tabular">{formatMinutes(w.doneMinutes)}</b>
           <span className="muted">{goal ? `de ${formatMinutes(goal)} na semana` : 'estudadas na semana'}</span>
@@ -91,7 +91,7 @@ export function WeekTab({ monday }: { monday: string }) {
       </section>
 
       {late.length > 0 && (
-        <div className="st-week-late" role="status">
+        <div className="st-week-late" role="status" data-full>
           <span>
             {late.length === 1 ? '1 estudo ficou para trás' : `${late.length} estudos ficaram para trás`}: {late.map((x) => slotTitle(study, lib, x).title).join(', ')}
           </span>
@@ -102,7 +102,7 @@ export function WeekTab({ monday }: { monday: string }) {
       )}
 
       {!study.schedule.routine && w.count === 0 && (
-        <section className="card">
+        <section className="card" data-full>
           <div className="st-empty">
             <p className="muted">
               {hasCycles

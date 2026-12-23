@@ -21,6 +21,7 @@ import { MusicasPage } from './Musicas';
 import { TutorialCard, TutorialSheet } from './Tutorial';
 import { usePageMenu } from '../../PageMenu';
 import { cleanAddress } from '../../router';
+import { Cols } from '../../Cols';
 
 /** Trilhas sugeridas para começar (uma de cada área). */
 
@@ -250,7 +251,9 @@ function Home() {
   return (
     <>
       <PageHeader title="Estudos" />
+      <Cols>
       <CardScreen screen="estudos" cards={cards} />
+      </Cols>
       {tutorial && <TutorialSheet onClose={() => setTutorial(false)} />}
     </>
   );

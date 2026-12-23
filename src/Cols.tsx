@@ -4,8 +4,8 @@ import { placeCols, widen, type ColSpot } from './cols';
 const GAP = 16;
 /** Celular, em pé ou deitado, fica de fora. Sem olhar só a altura: o teclado do tablet deitado também a encolhe. */
 const BIG = '(min-width: 700px) and (min-height: 500px), (min-width: 1000px)';
-/** Ficam na largura toda: títulos de parte, textos soltos e as faixas de Personalizar. */
-const FULL = 'p, h2, .section-head, .editbar, .hidden-cards';
+/** Ficam na largura toda: títulos de parte, textos soltos, as faixas de Personalizar e o que tiver `data-full`. */
+const FULL = 'p, h2, .section-head, .ev-head, .chips, .editbar, .hidden-cards, [data-full]';
 
 /** Os cartões de verdade: entra nos invólucros sem caixa (display: contents) e pula janelas e vazios. */
 function collect(root: HTMLElement, out: HTMLElement[] = []): HTMLElement[] {
@@ -19,7 +19,7 @@ function collect(root: HTMLElement, out: HTMLElement[] = []): HTMLElement[] {
 }
 
 /**
- * E88 parte 3: em tela grande, a tela do módulo usa a largura toda e os cartões vão para 2 colunas.
+ * E88 (partes 3 e 4): em tela grande, a tela do módulo usa a largura toda e os cartões vão para 2 colunas.
  * A tela que usa <Cols> alarga sozinha (`.shell:has(.cols2)` em styles.css). No celular, o invólucro não tem caixa: nada muda.
  * `min`: largura do miolo a partir da qual cabem as 2 colunas.
  */

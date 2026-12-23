@@ -4,6 +4,7 @@ import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, MOODS, quick
 import { todayISO, WEEKDAYS, fromISO } from '../utils';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
+import { Cols } from '../Cols';
 
 /** Início: "Como você está hoje?" Um toque; depois, opcionalmente, o que pesou ou ajudou e uma anotação. */
 export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: () => void } = {}) {
@@ -285,6 +286,7 @@ export function HumorPage() {
   return (
     <>
       <PageHeader title="Humor" />
+      <Cols>
       <MoodCard />
       <MoodWeek start={weekStart(today)} />
       <section className="card">
@@ -313,6 +315,7 @@ export function HumorPage() {
           </ul>
         )}
       </section>
+      </Cols>
     </>
   );
 }

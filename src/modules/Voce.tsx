@@ -10,6 +10,7 @@ import type { AppData, Goal, Profile } from '../types';
 import { formatMoney, uid } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
+import { Cols } from '../Cols';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const strOpts = (xs: [number, string][]) => xs.map(([v, l]) => [String(v), l] as [string, string]);
@@ -573,6 +574,7 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
   return (
     <>
       <PageHeader title="Evolução" tabs={tabs} />
+      <Cols>
       <section className="card raised">
         <div className="profile-head">
           <Ring pct={pc} />
@@ -613,6 +615,8 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
           </button>
         )}
       </section>
+
+      </Cols>
 
       {iv !== null && <Interview start={iv} onClose={() => setIv(null)} />}
       {flow}

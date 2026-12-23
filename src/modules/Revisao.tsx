@@ -21,6 +21,7 @@ import { answerCheck, checkOpen, RITUAL_ANSWERS, weekChecks } from '../rituais';
 import { fmtDuration } from '../saude';
 import { avatarOf, weekCompany } from '../pessoas';
 import { startsBetween } from '../destravar';
+import { Cols } from '../Cols';
 
 const short = (d: string) => formatDate(d, { day: '2-digit', month: 'short' });
 
@@ -96,6 +97,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
     <>
       {/* E47 parte 2: a semana tem linha própria no topo, igual à do mês (tocar escolhe, deslizar troca). */}
       <PageHeader title="Evolução" tabs={tabs} actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === `Revisão da semana ${short(w)} – ${short(addDays(w, 6))}`) ? 'revisada' : null)} />} />
+      <Cols>
       <ReviewCalendar week={start} today={today} onPick={changeWeek} />
       <div className="review-week-head">
         {start > today ? <Pill>Ainda não começou</Pill> : inProgress ? <Pill tone="green">Em andamento</Pill> : <Pill>Fechada</Pill>}
@@ -557,6 +559,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
           {saved && <p className="muted small center">Reflexão salva no diário com a etiqueta “Revisão”.</p>}
         </div>
       </section>
+      </Cols>
     </>
   );
 }
