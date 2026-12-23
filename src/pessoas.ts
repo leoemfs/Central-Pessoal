@@ -27,7 +27,7 @@ const GROUP_IDS = new Set(PERSON_GROUPS.map((g) => g.value));
 const SEEN_MAX = 30;
 
 export function newPerson(group: PersonGroup = 'familia'): Person {
-  return { id: uid(), name: '', relation: '', group, emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: new Date().toISOString() };
+  return { id: uid(), name: '', relation: '', group, emoji: '', birthday: null, birthYear: null, why: '', phone: '', address: '', seen: [], talked: [], every: 0, visit: null, createdAt: new Date().toISOString() };
 }
 
 const isRec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -60,6 +60,7 @@ export function normalizePeople(raw: unknown): Person[] {
       birthYear: year,
       why: str(p.why, 1000),
       phone: str(p.phone, 30),
+      address: str(p.address, 500),
       seen: days(p.seen),
       talked: days(p.talked),
       every: EVERY_IDS.has(p.every as number) ? (p.every as number) : 0,

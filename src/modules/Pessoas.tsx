@@ -7,7 +7,7 @@ import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet, Toggle } from '../ui';
 import {
-  agoLabel, avatarOf, eventsWith, locationLabel, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, eventsWith, locationLabel, mapUrl, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
@@ -250,6 +250,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   };
   const tel = telHref(p.phone);
   const whats = whatsHref(p.phone);
+  const map = mapUrl(p.address);
   const b = nextBirthday(p, today);
   const seen = p.seen[0] === today;
   const talked = p.talked[0] === today;
@@ -262,7 +263,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
 
   function save() {
     if (!p.name.trim()) return notify('Escreva o nome', 'Ex.: "Vó Maria".');
-    const next = { ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim() };
+    const next = { ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim(), address: p.address.trim() };
     update(savePerson(next));
     if (isNew) return onClose();
     setP(next);
@@ -324,6 +325,12 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
           <div className="card person-card">
             <h3>Contato</h3>
             <p>{p.every ? `Ver ou falar ${everyLabel(p.every)}` : 'Sem lembrete'}{p.phone ? ` · ${p.phone}` : ''}</p>
+            {map && (
+              <>
+                <p className="person-why" style={{ marginTop: 8 }}>{locationLabel(p.address)}</p>
+                <a className="btn soft small" style={{ marginTop: 8 }} href={map} target="_blank" rel="noreferrer"><Icon name="mapPin" size={16} /> Ver no mapa</a>
+              </>
+            )}
           </div>
           <div className="card person-card">
             <h3>Fotos juntos <span className="pill green">Em breve</span></h3>
@@ -373,6 +380,9 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
       </Field>
       <Field label="Telefone (opcional)" hint="Para ligar ou mandar mensagem com um toque.">
         <input className="input" type="tel" value={p.phone} maxLength={30} placeholder="(11) 98765-4321" onChange={(e) => setP({ ...p, phone: e.target.value })} />
+      </Field>
+      <Field label="Endereço (opcional)" hint="Texto ou link do Google Maps. O perfil ganha o botão Ver no mapa.">
+        <textarea className="input" rows={2} value={p.address} maxLength={500} placeholder="Rua, número, bairro, complemento" onChange={(e) => setP({ ...p, address: e.target.value })} />
       </Field>
       <Field label="Letra ou emoji (opcional)" hint="Aparece no lugar da foto. Vazio: a primeira letra do nome.">
         <input className="input" value={p.emoji} maxLength={4} onChange={(e) => setP({ ...p, emoji: e.target.value })} />

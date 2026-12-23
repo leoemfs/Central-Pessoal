@@ -14,8 +14,8 @@ export const PESSOAS_STEPS: GuideStep[] = [
   },
   {
     icon: 'phone',
-    title: 'Ligar e mandar mensagem',
-    text: ['Com o telefone anotado, a ficha da pessoa ganha os botões **Ligar** e **Mensagem** (WhatsApp).'],
+    title: 'Telefone e endereço',
+    text: ['Com o telefone anotado, a ficha da pessoa ganha os botões **Ligar** e **Mensagem** (WhatsApp).', 'Com o **endereço** anotado (texto ou link do Google Maps), o cartão Contato ganha **Ver no mapa**.'],
   },
   {
     icon: 'cake',

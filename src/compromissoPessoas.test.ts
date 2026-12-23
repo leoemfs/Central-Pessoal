@@ -5,7 +5,7 @@ import { allNotices, noticeDone } from './notices.ts';
 import { normalize } from './data.ts';
 import type { AppData, CalendarEvent, Person } from './types.ts';
 
-const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
+const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', address: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
 const E = (o: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'TCC do Pedro', date: '2026-12-17', time: '19:00', location: '', description: '', ...o });
 const base = (people: Person[], events: CalendarEvent[]): AppData => ({ ...normalize({}), people, events });
 

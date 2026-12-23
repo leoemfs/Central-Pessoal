@@ -59,3 +59,7 @@
 ## N17.7 Compromisso com pessoas (anotado 15/12)
 
 Pedido: "meu primo vai apresentar o TCC dele essa semana; gostaria de poder cadastrar compromisso que envolvesse pessoas". Proposta: botão **Pessoas** que abre a lista para marcar (várias, com busca e Pessoa nova; revisto 15/12) no compromisso da Agenda; nomes no cartão do compromisso; **Próximos com ela** no perfil da pessoa; depois do dia, pergunta leve "Você viu Fulano?" que vira Vi hoje (nunca automático). Campo novo `people: string[]` no compromisso, padrão `[]` em `normalize()`. Tamanho M. Também: campo Local com **Ver no mapa** (texto ou link do Google Maps; abre o link ou busca o texto no Maps; link curto não revela o nome do lugar, fica "Link do Google Maps"). Sem busca de lugares dentro do app.
+
+## N17.8 Endereço (feito, v0.303.0)
+- Pedido (23/12): poder anotar o endereço da pessoa. Campo `address` (padrão `''` em `normalizePeople`), texto livre ou link do Google Maps; **Ver no mapa** no cartão Contato (mesma `mapUrl` do compromisso); a Busca acha por ele.
+- Ideia para depois (não aprovada): visita marcada levar o endereço para o Local do compromisso.
