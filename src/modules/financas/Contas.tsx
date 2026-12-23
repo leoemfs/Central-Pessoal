@@ -12,6 +12,7 @@ import { cardUsed, getInvoice, openInvoiceMonth } from '../../finance';
 import type { BankAccount, VoucherCard } from '../../types';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
 import { Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Progress, Segmented, Sheet, Toggle, type IconName } from '../../ui';
+import { Cols } from '../../Cols';
 import { quickCategories } from '../../finWidgets';
 import { usePageMenu } from '../../PageMenu';
 import { CardForm } from './CardForm';
@@ -54,7 +55,7 @@ export function Contas({ route }: ViewProps) {
         actions={tab === 'cartoes' ? <MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => setMonth(monthKey(today)) }} /> : undefined}
         tabs={<Segmented label="Contas" swipe value={tab} onChange={setTab} options={[{ value: 'contas', label: 'Contas' }, { value: 'cartoes', label: 'Cartões' }]} />}
       />
-      {tab === 'contas' ? <ContasTab onNew={() => setForm('new')} onEdit={(a) => setForm(a)} /> : <CartoesTab month={month} />}
+      <Cols>{tab === 'contas' ? <ContasTab onNew={() => setForm('new')} onEdit={(a) => setForm(a)} /> : <CartoesTab month={month} />}</Cols>
 
       {form && <AccountForm account={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
       {transfer && <TransferSheet onClose={() => setTransfer(false)} />}

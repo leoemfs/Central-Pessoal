@@ -137,6 +137,7 @@ src/
   ErrorScreen.tsx    Tela de erro com saída (C3)
   upcoming.ts        Agenda › Próximos (compromissos, tarefas e contas por dia)
   cardLayout.ts      Ordem e cartões ocultos de cada tela (lápis)
+  Cols.tsx           Cartões em 2 colunas nas telas grandes (E88); a conta fica em cols.ts
   Cards.tsx          Tela com cartões personalizáveis e o modo de edição
   lists.ts           Listas por categoria e Preços
   precosCatalogo.ts  Catálogo pronto de produtos de mercado (M23)

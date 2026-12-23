@@ -8,6 +8,7 @@ import { DesafioForm, desafioRoute } from './Desafio';
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { Cols } from '../../Cols';
 import { AccountPicker, useBalanceHint } from './shared';
 
 const everyLabel = (b: SavingsBox) => (b.plan ? `${formatMoney(b.plan.amount)} ${b.plan.every === 'semana' ? 'toda semana' : 'todo mês'}` : 'Sem plano');
@@ -39,7 +40,7 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
   };
 
   return (
-    <>
+    <Cols>
       <section className="card" aria-label="Resumo das caixinhas">
         <div className="summary">
           <div className="summary-box">
@@ -150,7 +151,7 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
       {showForm && <BoxForm box={showForm === 'new' ? undefined : showForm} onClose={closeForm} />}
       {detail && <BoxDetail id={detail} onClose={() => setDetail(null)} onEdit={(b) => setForm(b)} onMove={(kind) => setMove({ id: detail, kind })} onDesafio={() => { setDesafio(detail); setDetail(null); }} />}
       {move && <MoveSheet id={move.id} kind={move.kind} onClose={() => setMove(null)} />}
-    </>
+    </Cols>
   );
 }
 

@@ -5,6 +5,7 @@ import { useSubAction } from '../../router';
 import { budgetRows, budgetSummary, categoryAverage, lastMonths, monthReport, monthTotal, setBudget, suggestBudgets, type BudgetRow } from '../../budget';
 import { addMonths, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
 import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
+import { Cols } from '../../Cols';
 import { useCategoryOf } from './shared';
 import { monthBalance } from '../../accounts';
 import { yearReport } from '../../yearReport';
@@ -79,6 +80,7 @@ function Orcamento({ ctl }: { ctl: Ctl }) {
   return (
     <>
       <CtlHeader ctl={ctl} />
+      <Cols>
       {rows.length > 0 ? (
         <section className="card raised">
           <div className="card-head">
@@ -184,6 +186,7 @@ function Orcamento({ ctl }: { ctl: Ctl }) {
       )}
       <p className="muted small center">O orçamento vale para todos os meses. Contas fixas e parcelas contam inteiras; gastos avulsos entram no ritmo do mês.</p>
       {edit && <BudgetSheet categoryId={edit} month={month} onClose={() => setEdit(null)} />}
+      </Cols>
     </>
   );
 }
@@ -257,6 +260,7 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
   return (
     <>
       <CtlHeader ctl={ctl} report />
+      <Cols>
       {r.total === 0 ? (
         <section className="card">
           <Empty>Nenhum gasto em {formatMonth(month).toLowerCase()}.</Empty>
@@ -369,6 +373,7 @@ function Relatorios({ ctl }: { ctl: Ctl }) {
           </ul>
         </section>
       )}
+      </Cols>
     </>
   );
 }
@@ -393,6 +398,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
   return (
     <>
       <CtlHeader ctl={ctl} report />
+      <Cols>
       {empty ? (
         <section className="card">
           <Empty>Nada registrado em {year}.</Empty>
@@ -520,6 +526,7 @@ function RelatorioAno({ ctl }: { ctl: Ctl }) {
           )}
         </>
       )}
+      </Cols>
     </>
   );
 }

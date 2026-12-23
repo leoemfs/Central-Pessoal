@@ -9,6 +9,7 @@ import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } fr
 import { CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { FinanceCategoriesSheet } from './Categorias';
 import { CardScreen } from '../../Cards';
+import { Cols } from '../../Cols';
 import { ExpenseDetail } from './ExpenseDetail';
 import { ExpenseForm } from './ExpenseForm';
 import { InvoiceSheet } from './InvoiceSheet';
@@ -124,7 +125,7 @@ export function Financas({ route }: ViewProps) {
       ) : tab === 'receitas' ? (
         <ReceitasTab month={month} />
       ) : (
-        <>
+        <Cols>
           <CardScreen
             screen="financas"
             cards={[
@@ -229,7 +230,7 @@ export function Financas({ route }: ViewProps) {
               ) },
             ]}
           />
-        </>
+        </Cols>
       )}
 
       {formOpen && <ExpenseForm onClose={() => setFormOpen(false)} />}

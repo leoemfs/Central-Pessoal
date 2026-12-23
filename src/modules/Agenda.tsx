@@ -9,6 +9,7 @@ import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
 import { addDays, addMonths, daysInMonth, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
 import { Empty, Field, Icon, MonthNav, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { Cols } from '../Cols';
 import { TaskForm } from './Tarefas';
 import { DaySheet } from './DaySheet';
 import { usePageMenu } from '../PageMenu';
@@ -169,7 +170,7 @@ export function Agenda({ route }: ViewProps) {
 
       <AgendaGuideCard />
 
-        <div className="grid-2">
+        <Cols min={560}>
           <section className="card" ref={calRef}>
             <div className="calendar" role="grid" aria-label={formatMonth(month)}>
               {WEEKDAYS.map((w) => (
@@ -215,7 +216,7 @@ export function Agenda({ route }: ViewProps) {
               </ul>
             )}
           </section>
-        </div>
+        </Cols>
 
       {guide && <AgendaGuideSheet onClose={() => setGuide(false)} />}
       {dayOpen && (

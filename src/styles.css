@@ -20377,3 +20377,35 @@ button.row-link {
   top: -8px;
   right: -8px;
 }
+
+/* ---------- E88 parte 3: módulos na largura toda, em 2 colunas (src/Cols.tsx) ---------- */
+/* No celular (e quando não cabem 2 colunas), o invólucro não tem caixa: a tela fica como sempre. */
+.cols2 {
+  display: contents;
+}
+.cols2.on {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1px;
+  column-gap: 16px;
+  align-items: start;
+}
+/* Os cartões de dentro destes grupos entram nas mesmas 2 colunas (`junto`: título e cartão andam colados). */
+.cols2.on > .habits,
+.cols2.on > .stack:not(.junto),
+.cols2.on > .cards-list {
+  display: contents;
+}
+@media (min-width: 900px) {
+  .shell:has(.cols2) {
+    --mid-w: 1180px;
+  }
+}
+/* Tablet em pé: usa a largura da tela, como o Início. */
+@media (min-width: 700px) and (max-width: 899.98px) and (min-height: 500px) {
+  .shell:has(.cols2) .main {
+    max-width: none;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
