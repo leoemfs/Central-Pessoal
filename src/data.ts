@@ -33,6 +33,7 @@ import { normalizeBigGoals, withMetaGoals } from './grandes.ts';
 import { normalizePeople } from './pessoas.ts';
 import { emptyCrescer, normalizeCrescer } from './crescer.ts';
 import { normalizeSpecialDates } from './memorias.ts';
+import { normalizePlans } from './fichas.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { defaultDestravar, normalizeDestravar } from './destravar.ts';
 import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
@@ -109,6 +110,7 @@ export function emptyData(): AppData {
     people: [],
     destravar: defaultDestravar(),
     specialDates: [],
+    workoutPlans: [],
     workoutGoal: 3,
     exerciseVideos: {},
     deleted: {},
@@ -323,6 +325,7 @@ export function normalize(raw: unknown): AppData {
     destravar: normalizeDestravar(r.destravar),
     specialDates: normalizeSpecialDates(r.specialDates),
     lastLoads: isRec(r.lastLoads) ? Object.fromEntries(Object.entries(r.lastLoads).filter((e): e is [string, number] => typeof e[1] === 'number')) : {},
+    workoutPlans: normalizePlans(r.workoutPlans),
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},
     deleted: strMap(r.deleted),

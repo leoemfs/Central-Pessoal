@@ -80,7 +80,7 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **Ligações:** sem aviso, widget ou regra de Jornada novos; os hábitos e as tarefas já contam por conta própria.
 
 ### N20C pronto (v0.283.0, 22/12)
-- **Widget Leitura do dia** (chamava Para hoje até a v0.295.1; id `crescer`, `src/modules/CrescerWidget.tsx`), P, M e G: começa **fora da grade**, como os outros widgets novos; entra em Personalizar cartões › + Adicionar widget › Crescer. Tocar abre o texto; lido hoje, mostra **Lido**.
+- **Widget Leitura do dia** (chamava Para hoje até a v0.296.1; id `crescer`, `src/modules/CrescerWidget.tsx`), P, M e G: começa **fora da grade**, como os outros widgets novos; entra em Personalizar cartões › + Adicionar widget › Crescer. Tocar abre o texto; lido hoje, mostra **Lido**.
 - **Busca:** grupos **Crescer › Textos** e **Crescer › Métodos** (quem tem a palavra no título vem primeiro); o ⋮ do módulo agora mostra **Buscar em Crescer**. Com o módulo guardado, somem da busca.
 - **Jornada:** **+1 de SAB** por dia em que o texto do dia foi marcado como lido no próprio dia (`readDays`, em `attributes`). Sem XP nem ouro. Ler outro texto da Biblioteca não vale.
 - **Dado novo `crescer.days`** (dia → id do texto): os pontos ficam guardados por dia, então **textos novos em lotes não mudam os pontos já ganhos** (o cartão do dia é calculado pela lista atual). Quando o texto volta, 30 dias depois, dá para marcar de novo.

@@ -82,6 +82,9 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     add('nucleo', 'Corpo e mente', () =>
       data.habits.filter((h) => has(h.name, h.cue)).map((h) => ({ key: h.id, icon: 'sprout' as IconName, title: h.name, meta: h.archivedAt ? 'Arquivado' : h.kind === 'abandonar' ? 'Hábito a abandonar' : h.kind === 'ritual' ? 'Ritual' : 'Hábito', to: 'nucleo/rituais' })),
     );
+    add('nucleo', 'Fichas de treino', () =>
+      data.workoutPlans.filter((p) => has(p.name, ...p.ex.map((e) => e.name))).map((p) => ({ key: p.id, icon: 'dumbbell' as IconName, title: p.name, meta: `Sua ficha · ${p.ex.length} ${p.ex.length === 1 ? 'exercício' : 'exercícios'}`, to: 'nucleo/corpo' })),
+    );
     add('arquivo', 'Notas › Listas', () => [
       ...data.lists.filter((l) => has(l.name, ...l.items.map((i) => i.text))).map((l) => {
         const item = l.items.find((i) => has(i.text));

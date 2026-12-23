@@ -15,9 +15,9 @@
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
-| **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.295.1) · **I4** Revisão com Saúde e Carreira | P | 👀 |
+| **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.296.1) · **I4** Revisão com Saúde e Carreira | P | 👀 |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
-| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.295.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
+| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · **E76** fichas de escolha quebrando linha · **M25** avisar preço fora do normal · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
 | **1E App leve** | **C7** gravar só o que mudou (= I2) · **C6** sequência de hábitos lenta · **C8** faturas numa passada só · **M18** Início mais leve · **M19** carregar módulos só ao abrir · resto do **M20** (limpeza) | G, em 3 | 💡 |
 | **1F Segurança** | **C9** política de conteúdo, conferir links, bloqueio por PIN, backup com senha | M | 💡 |
 
@@ -30,7 +30,7 @@
 | ~~**2D Widgets que faltam**~~ | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✔️ feito (v0.289.0, 22/12) |
 | ~~**2E Voz no +**~~ | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✔️ feito, com M27 e M56.2 (v0.290.0, 22/12) |
 | ~~**2F Anexos**~~ | **N9.3b + M14** PDF e imagem em Estudos, reuniões (slides) e vagas, no Drive · **N9.4** exportar para o Drive | M + M | ✔️ feito (v0.291.0 e v0.292.0, 22/12) |
-| **2G Treino próprio** | **M6** suas fichas de treino | M | ✅ |
+| ~~**2G Treino próprio**~~ | **M6** suas fichas de treino (v0.296.0) | M | feito |
 | **2H Agenda que repete** | **M5** toda semana, mês ou ano (aniversários já foram feitos em Pessoas) | M | ✅, falta detalhar |
 
 ## Etapa 3. Prontos para o seu OK

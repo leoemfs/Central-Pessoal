@@ -53,7 +53,9 @@ Três campos curtos. "Salvar no Diário" cria uma entrada com a etiqueta **Grati
 ## Corpo
 ### Treinos (fichas)
 - Fichas prontas: **A** (peito e tríceps), **B** (costas e bíceps), **C** (pernas) e **Em casa** (sem equipamento, 20 min). A ficha indicada para o perfil fica em primeiro.
-- A pessoa poderá **criar e editar fichas** (nome, exercícios, séries, repetições, carga, descanso).
+- **Fichas próprias (M6, v0.296.0):** **+ › Ficha de treino**, em branco ou copiando uma pronta; nome, exercícios (séries, repetições, carga, ordem) e **um descanso por ficha**. No ⋮ da ficha: Editar, Duplicar, Excluir. As prontas não mudam.
+  - A carga da ficha é o ponto de partida; depois vale a última usada, guardada pelo nome do exercício (por isso o nome não se repete na ficha).
+  - **Ligações:** hábito ligado a Treino, histórico, meta da semana e Jornada contam igual às prontas; entra na busca. Sem aviso nem widget próprios.
 - **Durante o treino:**
   - cada série é um botão: tocar marca a série e começa o **descanso** (60 s), com barra, "+15 s" e "Pular". No fim, toca o sino e aparece "Próxima série!";
   - a carga se ajusta com − e + (2,5 kg);
