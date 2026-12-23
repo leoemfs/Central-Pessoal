@@ -147,7 +147,7 @@ export function ImportCoursePage() {
           </button>
           <div className="field">
             <span className="field-label">Nível</span>
-            <div className="chips" role="radiogroup" aria-label="Nível">
+            <div className="chips wrap" role="radiogroup" aria-label="Nível">
               {LEVELS.map((l) => (
                 <button key={l.value} type="button" role="radio" aria-checked={nivel === l.value} className={`chip-btn${nivel === l.value ? ' on' : ''}`} onClick={() => setNivel(l.value)}>
                   {l.label}
@@ -157,7 +157,7 @@ export function ImportCoursePage() {
           </div>
           <div className="field">
             <span className="field-label">Tamanho</span>
-            <div className="chips" role="radiogroup" aria-label="Tamanho">
+            <div className="chips wrap" role="radiogroup" aria-label="Tamanho">
               {SIZES.map((s) => (
                 <button key={s.value} type="button" role="radio" aria-checked={tamanho === s.value} className={`chip-btn${tamanho === s.value ? ' on' : ''}`} onClick={() => setTamanho(s.value)}>
                   {s.label}

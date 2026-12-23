@@ -226,7 +226,7 @@ function BudgetSheet({ categoryId, month, onClose }: { categoryId: string; month
         <input className="input" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: 800,00" autoFocus />
       </Field>
       {a > 0 && (
-        <div className="chips">
+        <div className="chips wrap">
           {[
             ['Média de 3 meses', a],
             ['Média − 10%', a * 0.9],

@@ -93,7 +93,7 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
         <span className="field-label">
           O que mais pesou ou ajudou? <span className="muted">(opcional)</span>
         </span>
-        <div className="chips" role="group" aria-label="O que pesou ou ajudou">
+        <div className="chips wrap" role="group" aria-label="O que pesou ou ajudou">
           {quickMoodTags(data, today).map((t) => (
             <button key={t} type="button" aria-pressed={m.tags.includes(t)} className={`chip-btn${m.tags.includes(t) ? ' on' : ''}`} onClick={() => update(toggleMoodTag(t, today))}>
               {t}

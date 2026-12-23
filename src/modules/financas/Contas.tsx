@@ -357,7 +357,7 @@ function TransferSheet({ fromId: initialFrom, onClose }: { fromId?: string; onCl
   const pick = (label: string, value: string, set: (id: string) => void, skip?: string) => (
     <div className="field">
       <span className="field-label">{label}</span>
-      <div className="chips" role="radiogroup" aria-label={label}>
+      <div className="chips wrap" role="radiogroup" aria-label={label}>
         {accs
           .filter((a) => a.id !== skip)
           .map((a) => (

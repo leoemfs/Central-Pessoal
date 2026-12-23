@@ -553,7 +553,7 @@ function EditarSheet({ d, onClose }: { d: Desafio; onClose: () => void }) {
       </Field>
       <div className="field">
         <span className="field-label">Rendimento</span>
-        <Chips wrap label="Como a caixinha rende" value={tipo} onChange={setTipo} options={RENDE} />
+        <Chips label="Como a caixinha rende" value={tipo} onChange={setTipo} options={RENDE} />
       </div>
       {tipo === 'cdi' && (
         <div className="form-row">
@@ -664,7 +664,7 @@ function SaldoSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onClose:
       </dl>
       {dif !== 0 && (
         <Field label="O que é essa diferença?" hint={escolhido ? (dif > 0 ? TIPOS[escolhido].mais : TIPOS[escolhido].menos) : 'Escolha uma opção.'}>
-          <Chips wrap label="Tipo da diferença" value={escolhido} onChange={setTipo} options={tipos.map((t) => ({ value: t, label: TIPOS[t].label }))} />
+          <Chips label="Tipo da diferença" value={escolhido} onChange={setTipo} options={tipos.map((t) => ({ value: t, label: TIPOS[t].label }))} />
         </Field>
       )}
     </Sheet>

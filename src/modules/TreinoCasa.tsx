@@ -87,7 +87,7 @@ export function HomeWorkouts({ onClose, onStart }: { onClose: () => void; onStar
       {!w ? (
         <div className="tc-body">
           <Segmented label="Equipamento" value={equip} onChange={setEquip} options={EQUIPS} />
-          <Chips label="Parte do corpo" value={cur.value} onChange={setPart} options={parts.map((p) => ({ value: p.value, label: p.label }))} />
+          <Chips filter label="Parte do corpo" value={cur.value} onChange={setPart} options={parts.map((p) => ({ value: p.value, label: p.label }))} />
           <p className="muted small tc-hint">{cur.hint}</p>
           <div className="tc-list">
             {LEVELS.map((lv, i) => {

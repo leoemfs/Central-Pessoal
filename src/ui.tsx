@@ -688,10 +688,10 @@ export function Toasts() {
   );
 }
 
-/** Chips de múltipla escolha, com aria-pressed (e a ordem do toque, com `numbered`). */
+/** Chips de múltipla escolha, todas à mostra (E76), com aria-pressed (e a ordem do toque, com `numbered`). */
 export function MultiChips({ options, value, onToggle, label, numbered }: { options: [string, string][]; value: string[]; onToggle: (v: string) => void; label: string; numbered?: boolean }) {
   return (
-    <div className="chips" role="group" aria-label={label}>
+    <div className="chips wrap" role="group" aria-label={label}>
       {options.map(([v, l]) => {
         const i = value.indexOf(v);
         return (
@@ -724,11 +724,13 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
   );
 }
 
-/** Lista de opções em "chips" (escolha única). */
-/** Fichas (filtros). E47: `count` mostra quantos itens há em cada ficha (padrão do app para filtros de lista). */
-export function Chips<T extends string>({ options, value, onChange, label, wrap }: { options: { value: T; label: ReactNode; count?: number | string }[]; value: T | null; onChange: (v: T) => void; label: string; wrap?: boolean }) {
+/**
+ * Fichas de escolha única: todas à mostra, quebrando linha (E76).
+ * `filter`: fichas que filtram uma lista ficam numa linha só, com rolagem para o lado; nelas, `count` mostra quantos itens há (E47).
+ */
+export function Chips<T extends string>({ options, value, onChange, label, filter }: { options: { value: T; label: ReactNode; count?: number | string }[]; value: T | null; onChange: (v: T) => void; label: string; filter?: boolean }) {
   return (
-    <div className={wrap ? 'chips wrap' : 'chips'} role="radiogroup" aria-label={label}>
+    <div className={filter ? 'chips' : 'chips wrap'} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={`chip-btn${value === o.value ? ' on' : ''}`} onClick={() => onChange(o.value)}>
           {o.label}

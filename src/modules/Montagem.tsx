@@ -69,7 +69,7 @@ export function RhythmPicker({ value, onChange }: { value: JournalRhythm; onChan
         'semana',
         'Algumas vezes na semana',
         'O Início mostra "1 de 3 nesta semana" e para de convidar quando bater a meta.',
-        <div className="chips" role="group" aria-label="Vezes por semana">
+        <div className="chips wrap" role="group" aria-label="Vezes por semana">
           {[2, 3, 4, 5].map((n) => (
             <button key={n} type="button" className={`chip-btn${value.perWeek === n ? ' on' : ''}`} aria-pressed={value.perWeek === n} onClick={() => onChange({ ...value, perWeek: n })}>
               {n}x
@@ -81,7 +81,7 @@ export function RhythmPicker({ value, onChange }: { value: JournalRhythm; onChan
         'dias',
         'Em dias certos',
         'O convite aparece só nesses dias.',
-        <div className="chips" role="group" aria-label="Dias da semana">
+        <div className="chips wrap" role="group" aria-label="Dias da semana">
           {WEEKDAYS.map(([d, l]) => {
             const on = value.days.includes(d);
             return (

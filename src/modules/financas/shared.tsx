@@ -64,7 +64,7 @@ export function AccountPicker({ value, onChange, label, hint, none = 'Sem conta'
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      <div className="chips" role="radiogroup" aria-label={label}>
+      <div className="chips wrap" role="radiogroup" aria-label={label}>
         {data.accounts.map((a) => (
           <button key={a.id} type="button" role="radio" aria-checked={value === a.id} className={`chip-btn${value === a.id ? ' on' : ''}`} onClick={() => onChange(a.id)}>
             <span className="dot" style={{ background: a.color }} /> {a.name}

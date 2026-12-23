@@ -1180,7 +1180,7 @@ function ResumeSheet({ item, kind: initialKind, onClose }: { item: ResumeItem | 
   }
   return (
     <Sheet title={item ? 'Editar no currículo' : 'Adicionar ao currículo'} onClose={onClose}>
-      <div className="chips" role="radiogroup" aria-label="Tipo">
+      <div className="chips wrap" role="radiogroup" aria-label="Tipo">
         {RESUME_KINDS.map((k) => (
           <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} className={`chip-btn${kind === k.id ? ' on' : ''}`} onClick={() => setKind(k.id)}>
             {k.label}

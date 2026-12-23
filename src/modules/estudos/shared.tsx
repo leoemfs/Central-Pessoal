@@ -314,7 +314,7 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
         )}
         <div className="field">
           <span className="field-label">Tipo</span>
-          <div className="chips" role="radiogroup" aria-label="Tipo da fonte">
+          <div className="chips wrap" role="radiogroup" aria-label="Tipo da fonte">
             {SOURCE_KINDS.map((k) => (
               <button key={k.value} type="button" role="radio" aria-checked={kind === k.value} className={`chip-btn${kind === k.value ? ' on' : ''}`} onClick={() => setKind(k.value)}>
                 {k.label}

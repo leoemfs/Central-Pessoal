@@ -360,7 +360,7 @@ function CategoryChips({ value, onChange, kind }: { value: string; onChange: (id
   const { data } = useStore();
   const cats = kind ? data.listCategories.filter((c) => c.kind === kind) : data.listCategories;
   return (
-    <div className="chips" role="radiogroup" aria-label="Categoria">
+    <div className="chips wrap" role="radiogroup" aria-label="Categoria">
       {cats.map((c) => (
         <button key={c.id} type="button" role="radio" aria-checked={value === c.id} className={`chip-btn${value === c.id ? ' on' : ''}`} onClick={() => onChange(c.id)}>
           <Icon name={c.icon as IconName} size={15} /> {c.name}
@@ -1863,6 +1863,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
             {tabs}
             {cats.length > 1 && (
           <Chips
+            filter
             label="Categoria de preços"
             value={cat}
             onChange={setCat}

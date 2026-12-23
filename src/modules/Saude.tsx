@@ -799,7 +799,7 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
           </Field>
           <div className="field">
             <span className="field-label">Vale em</span>
-            <div className="chips" role="group" aria-label="Dias da variação">
+            <div className="chips wrap" role="group" aria-label="Dias da variação">
               {DOW.map((l, d) => (
                 <button key={d} type="button" aria-label={DOW_NAME[d]} aria-pressed={v.days.includes(d)} className={`chip-btn${v.days.includes(d) ? ' on' : ''}`} onClick={() => setP(toggleVariantDay(p, v.id, d))}>
                   {l}
@@ -1183,7 +1183,7 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
         <span className="field-label">Dias</span>
         <Chips<string> label="Dias" value={everyDay ? 'todos' : 'alguns'} onChange={(v) => setM({ ...m, days: v === 'todos' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5] })} options={[{ value: 'todos', label: 'Todo dia' }, { value: 'alguns', label: 'Alguns dias' }]} />
         {!everyDay && (
-          <div className="chips" role="group" aria-label="Dias da semana">
+          <div className="chips wrap" role="group" aria-label="Dias da semana">
             {DOW.map((l, d) => (
               <button key={d} type="button" aria-label={DOW_NAME[d]} aria-pressed={m.days.includes(d)} className={`chip-btn${m.days.includes(d) ? ' on' : ''}`} onClick={() => setM({ ...m, days: m.days.includes(d) ? m.days.filter((x) => x !== d) : [...m.days, d].sort() })}>
                 {l}
