@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { Cadeado } from './Cadeado';
 import { DataProvider } from './store';
 import { ErrorBoundary } from './ErrorScreen';
 import '@fontsource/pixelify-sans/latin-600.css'; // também usada fora da Jornada (passagem, avisos)
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary scope="app">
       <DataProvider>
-        <App />
+        <Cadeado>
+          <App />
+        </Cadeado>
       </DataProvider>
     </ErrorBoundary>
   </StrictMode>,

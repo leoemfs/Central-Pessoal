@@ -5,7 +5,7 @@
  * E60: sem os atalhos embaixo de cada tema (ficam o valor à direita e a busca).
  */
 
-export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'modulos' | 'notificacoes' | 'conta' | 'backup' | 'armazenamento';
+export type SettingsPageId = 'aparencia' | 'inicio' | 'barras' | 'modulos' | 'notificacoes' | 'conta' | 'seguranca' | 'backup' | 'armazenamento';
 
 export interface SettingsPage {
   id: SettingsPageId;
@@ -21,6 +21,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'barras', label: 'Barras e navegação', icon: 'sliders' },
   { id: 'modulos', label: 'Ajustes dos módulos', icon: 'settings' },
   { id: 'notificacoes', label: 'Notificações', icon: 'bell' },
+  { id: 'seguranca', label: 'Segurança e privacidade', icon: 'lock' },
   { id: 'backup', label: 'Backup', icon: 'download' },
   { id: 'armazenamento', label: 'Armazenamento', icon: 'shield' },
 ];
@@ -28,7 +29,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
 /** Grupos da lista (a conta Google fica sozinha no topo, no grupo "Conta"). */
 export const SETTINGS_GROUPS: { title: string; pages: SettingsPageId[] }[] = [
   { title: 'Do seu jeito', pages: ['aparencia', 'inicio', 'barras', 'modulos', 'notificacoes'] },
-  { title: 'Dados', pages: ['backup', 'armazenamento'] },
+  { title: 'Dados', pages: ['seguranca', 'backup', 'armazenamento'] },
 ];
 
 /** Página aberta pelo endereço (#/ajustes/<sub>); qualquer outra coisa mostra a lista. */
@@ -78,6 +79,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },
   { page: 'notificacoes', key: 'silencio', label: 'Silêncio e máximo por dia', words: 'noite dormir quieto limite toques' },
   { page: 'inicio', key: 'ritmo', label: 'Convite do Diário (ritmo)', words: 'diário convite escrever' },
+  { page: 'seguranca', key: 'pin', label: 'Pedir PIN para abrir', words: 'senha bloqueio bloquear trancar cadeado código' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar drive google' },
   { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },
 ];
