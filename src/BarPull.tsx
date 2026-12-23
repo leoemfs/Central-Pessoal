@@ -192,7 +192,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     const el = bar.current;
     if (!el) return;
     let g: { x: number; y: number; t: number; id: number; drag: boolean; target: HTMLElement | null; touch: boolean } | null = null;
-    let synthAt = 0;
+    let synthAt = -Infinity; // nenhum toque ainda (com 0, todo toque nos primeiros 0,7 s depois de abrir o app era ignorado)
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
       const target = (e.target as Element).closest('a, button') as HTMLElement | null;
@@ -269,7 +269,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   // (o dedo encosta e solta no módulo, mas nada acontece). Na gaveta, o toque é reconhecido aqui:
   // encostou e soltou no mesmo item, sem arrastar → abre; o clique do navegador que vier depois é ignorado.
   const tap = useRef<{ x: number; y: number; t: number; target: HTMLElement } | null>(null);
-  const tapAt = useRef(0);
+  const tapAt = useRef(-Infinity);
   const bodyDown = (e: React.PointerEvent) => {
     const target = (e.target as Element).closest('a, button') as HTMLElement | null;
     tap.current = target && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, t: performance.now(), target } : null;
