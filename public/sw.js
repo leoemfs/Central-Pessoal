@@ -36,9 +36,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Arquivos estáticos (nomes com hash): cache primeiro.
+  // Arquivos estáticos (nomes com hash): cache primeiro. `ignoreVary`: vale também o que `src/offline.ts` guardou.
   event.respondWith(
-    caches.match(req).then(
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

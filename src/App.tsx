@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
@@ -30,8 +30,6 @@ import { CrescerPage, LeiturasPage, MetodosPage } from './modules/Crescer';
 import { DespejarPage, DestravarPage, TravasPage } from './modules/Destravar';
 import { TempoPage } from './modules/Tempo';
 import { Ajustes } from './modules/Ajustes';
-import { Jornada } from './modules/Jornada';
-import { VoceHistoria, VocePersonagem } from './modules/VocePersonagem';
 import { BarTutorial, SetupHost } from './modules/Montagem';
 import { isHidden, moduleOf } from './setup';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
@@ -43,11 +41,7 @@ import { RotinasPage } from './modules/Rotinas';
 import { ProximosPage } from './modules/Proximos';
 import { TarefasPage } from './modules/Tarefas';
 import { HumorPage } from './modules/Humor';
-import { Estudos } from './modules/estudos/Estudos';
 import { FocusPill } from './modules/estudos/Foco';
-import { CiclosPage } from './modules/estudos/Ciclos';
-import { RevisarPage } from './modules/estudos/Revisar';
-import { CarreiraPage, VagasPage } from './modules/Carreira';
 import { SaudeDia, SaudeHistorico } from './modules/Saude';
 import { ConcluidosPage, GrandesPage } from './modules/Objetivos';
 import { Evolucao } from './modules/Evolucao';
@@ -61,6 +55,23 @@ import { SideCards } from './SideCards';
 import { gameBarOn, journeyTab } from './jornada/tabs';
 import { VozHost } from './VozMais';
 import { welcomed } from './jornada/rules';
+
+// M19: Estudos, Carreira e Jornada só são carregados ao abrir (os arquivos já ficam guardados para uso sem internet: `src/offline.ts`).
+/** Falhou ao baixar (internet oscilando)? Tenta mais uma vez antes de mostrar o erro. */
+function tela<M, K extends keyof M>(load: () => Promise<M>, name: K) {
+  return lazy(async () => {
+    const m = await load().catch(() => new Promise((r) => setTimeout(r, 800)).then(load));
+    return { default: m[name] as ComponentType<ViewProps> };
+  });
+}
+const Estudos = tela(() => import('./modules/estudos/Estudos'), 'Estudos');
+const CiclosPage = tela(() => import('./modules/estudos/Ciclos'), 'CiclosPage');
+const RevisarPage = tela(() => import('./modules/estudos/Revisar'), 'RevisarPage');
+const CarreiraPage = tela(() => import('./modules/Carreira'), 'CarreiraPage');
+const VagasPage = tela(() => import('./modules/Carreira'), 'VagasPage');
+const Jornada = tela(() => import('./modules/Jornada'), 'Jornada');
+const VocePersonagem = tela(() => import('./modules/VocePersonagem'), 'VocePersonagem');
+const VoceHistoria = tela(() => import('./modules/VocePersonagem'), 'VoceHistoria');
 
 export interface ViewProps {
   route: Route;
@@ -638,7 +649,9 @@ export function App() {
         </div>
         {inHero && createPortal(deskActions, headSlot)}
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
-          <View key={section.path} route={route} />
+          <Suspense fallback={<div className="view-wait" aria-busy="true" />}>
+            <View key={section.path} route={route} />
+          </Suspense>
         </ErrorBoundary>
       </main>
 

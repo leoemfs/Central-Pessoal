@@ -20547,3 +20547,8 @@ button.row-link {
 .fc-edit .tc-body > * {
   flex-shrink: 0;
 }
+
+/* M19: enquanto os arquivos do módulo chegam (um instante), a tela guarda o espaço. */
+.view-wait {
+  min-height: 60vh;
+}

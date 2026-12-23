@@ -1,8 +1,37 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+/**
+ * M19: o app inicial não carrega mais Estudos, Carreira e Jornada. Para abrirem sem internet mesmo na primeira vez,
+ * a página leva a lista dos arquivos deles (e dos que o app já abre com ela), e `src/offline.ts` guarda todos no aparelho.
+ * Só leitores e editores pesados (PDF, EPUB, editor de texto) seguem como antes: guardados quando usados.
+ */
+const MODULOS = /\/modules\/(estudos\/(Estudos|Ciclos|Revisar)|Carreira|Jornada|VocePersonagem)\.tsx$/;
+function offlineList(): Plugin {
+  return {
+    name: 'offline-list',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const files = new Set<string>();
+        const add = (name: string) => {
+          const c = ctx.bundle?.[name];
+          if (files.has(name) || c?.type !== 'chunk') return;
+          files.add(name);
+          c.viteMetadata?.importedCss.forEach((f) => files.add(f));
+          c.viteMetadata?.importedAssets.forEach((f) => f.endsWith('.woff2') && files.add(f));
+          c.imports.forEach(add);
+        };
+        for (const c of Object.values(ctx.bundle ?? {})) if (c.type === 'chunk' && (c.isEntry || MODULOS.test(c.facadeModuleId ?? ''))) add(c.fileName);
+        return { html, tags: [{ tag: 'script', attrs: { type: 'application/json', id: 'offline-files' }, children: JSON.stringify([...files]), injectTo: 'body' }] };
+      },
+    },
+  };
+}
 
 // base relativa: o build funciona em qualquer subpasta (ex.: GitHub Pages).
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [react(), offlineList()],
 });
