@@ -263,6 +263,31 @@ export function unpayExpense(d: AppData, id: string): AppData {
 }
 
 /**
+ * C8: as compras de cada fatura, separadas numa passada só pela lista de despesas (cartão → mês → compras, na ordem da lista).
+ * Vale enquanto a lista for a mesma: qualquer mudança cria outra lista, e a separação é refeita.
+ */
+const grouped = new WeakMap<Expense[], Map<string, Map<string, Expense[]>>>();
+
+function invoicesOf(expenses: Expense[], cardId: string): Map<string, Expense[]> | undefined {
+  let byCard = grouped.get(expenses);
+  if (!byCard) {
+    byCard = new Map();
+    for (const e of expenses) {
+      if (!e.cardId || !e.invoiceMonth) continue;
+      let months = byCard.get(e.cardId);
+      if (!months) byCard.set(e.cardId, (months = new Map()));
+      const items = months.get(e.invoiceMonth);
+      if (items) items.push(e);
+      else months.set(e.invoiceMonth, [e]);
+    }
+    grouped.set(expenses, byCard);
+  }
+  return byCard.get(cardId);
+}
+
+const invoiceItems = (expenses: Expense[], cardId: string, month: string): readonly Expense[] => invoicesOf(expenses, cardId)?.get(month) ?? [];
+
+/**
  * Quanto já foi pago da fatura (C23). Faturas pagas antes do C23 não guardam o valor:
  * vale o que foi comprado até o dia do pagamento.
  */
@@ -271,7 +296,7 @@ export function invoicePaidAmount(expenses: Expense[], card: CreditCard, month: 
   if (!date) return 0;
   const stored = card.paidAmounts?.[month];
   if (typeof stored === 'number') return stored;
-  return sum(expenses.filter((e) => e.cardId === card.id && e.invoiceMonth === month && (e.purchaseDate ?? '') <= date).map((e) => e.amount));
+  return sum(invoiceItems(expenses, card.id, month).filter((e) => (e.purchaseDate ?? '') <= date).map((e) => e.amount));
 }
 
 /**
@@ -453,8 +478,7 @@ export interface Invoice {
 }
 
 export function getInvoice(d: AppData, card: CreditCard, month: string, today: string = todayISO()): Invoice {
-  const items = d.expenses
-    .filter((e) => e.cardId === card.id && e.invoiceMonth === month)
+  const items = [...invoiceItems(d.expenses, card.id, month)]
     .sort((a, b) => (b.purchaseDate ?? '').localeCompare(a.purchaseDate ?? ''));
   const closingDate = invoiceClosingDate(card, month);
   const lastPaidAt = card.paidInvoices[month] ?? null;
@@ -479,7 +503,7 @@ export function getInvoice(d: AppData, card: CreditCard, month: string, today: s
 
 /** Meses de fatura que têm compras, em ordem. */
 export function invoiceMonths(d: AppData, cardId: string): string[] {
-  return [...new Set(d.expenses.filter((e) => e.cardId === cardId && e.invoiceMonth).map((e) => e.invoiceMonth as string))].sort();
+  return [...(invoicesOf(d.expenses, cardId)?.keys() ?? [])].sort();
 }
 
 /**
