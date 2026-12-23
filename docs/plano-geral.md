@@ -63,7 +63,7 @@
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **5A Estudos** | **M73** organizar Meus notebooks · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
+| **5A Estudos** | **M73** organizar Meus notebooks · **M78** índice flutuante no Notebook · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
 | **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · **M39** Excel (partes 2 a 4) | uma trilha por sessão | 💡 |
 | **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 
