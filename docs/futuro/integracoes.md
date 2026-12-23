@@ -78,10 +78,12 @@
 - **Afeta:** todos os módulos (só a gravação), sincronização (N9).
 
 ### I4 Revisão com Saúde e Carreira (P)
+- **Feito na v0.298.0** (23/12). A entrega não guarda o dia em que foi feita: o bloco conta as entregas **com data na semana** (feitas de quantas) e as atrasadas.
 - Na Revisão da semana, um bloco **Saúde** (sono médio, dias na meta de água, dias com todos os remédios, consultas feitas) e um **Carreira** (reuniões, entregas feitas e atrasadas). Só aparece o que você usa.
 - **Afeta:** Revisão, Saúde, Carreira.
 
 ### I5 Abrir pelo aviso (P)
+- **Feito na v0.298.0** (23/12), em `src/avisoLink.ts`. Conta, fatura, tarefa e compromisso abrem a ficha; a dose abre a ficha do remédio (`#/saude/abrir-m-<id>`); bloco da rotina abre Rotinas e toque do dia abre a tela dele.
 - Todo aviso no Google Agenda (conta, tarefa, compromisso, dose) leva no texto um **link que abre a ficha certa** no app (ex.: `…/#/financas/abrir-…`), como os itens de Carreira, Saúde e Estudos já fazem dentro do app.
 - No APK (TWA), tocar no link do aviso abre o app direto na ficha.
 - **Afeta:** Agenda, Finanças, Saúde, Google Agenda (`calendarSync.ts`).

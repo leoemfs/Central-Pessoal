@@ -20,7 +20,7 @@ O preparo abaixo é de 10/11, **antes da conta Google** (N9, v0.40). Mudou:
 | Tamanho da mudança | P a M | G |
 
 **Recomendação (05/12): começar por TWA.** Entrega o APK logo, sem quebrar a sincronização. Capacitor fica para quando Health Connect, GPS ou o N4.1 valerem o esforço. Pontos do preparo que **somem** com TWA: A2, A5, A8, A10. Continuam: A1 (exportar backup), A3 (voltar), A4 (barra sob o relógio), A6, A7, A11.
-**Antes do APK** (de `futuro/integracoes.md`): I1 → C7 → I5.
+**Antes do APK** (de `futuro/integracoes.md`): I1 → C7 → I5 (I1 e I5 já feitos; falta o C7).
 **Decisão pendente do Leonardo:** TWA ou Capacitor.
 
 ## Objetivo
