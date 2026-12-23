@@ -9,7 +9,7 @@ import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
-import { CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
+import { ask, CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
@@ -663,8 +663,8 @@ function RitualChecks({ week, today }: { week: string; today: string }) {
                       type="button"
                       className={`chip-btn${answer === a.id ? ' on' : ''}`}
                       aria-pressed={answer === a.id}
-                      onClick={() => {
-                        if (a.id === 'perdi' && !confirm(`"${h.name}" volta a ser um hábito de marcar todo dia, e a contagem para virar ritual recomeça. O histórico fica. Pode ser?`)) return;
+                      onClick={async () => {
+                        if (a.id === 'perdi' && !(await ask(`Voltar a marcar "${h.name}" todo dia?`, { text: 'A contagem para virar ritual recomeça. O histórico fica.', yes: 'Voltar a marcar', safe: true }))) return;
                         update(answerCheck(h.id, week, a.id, today));
                         if (a.id === 'perdi') notify(`${h.name} voltou para Construindo`, 'Sem culpa: hoje já dá para marcar.');
                       }}

@@ -10,7 +10,7 @@ import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
-import { Icon, Sheet, Toasts, type IconName } from './ui';
+import { Confirms, Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
 import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from './nav';
 import { SearchSheet } from './Search';
@@ -698,6 +698,7 @@ export function App() {
       <FocusPill screen={section.path === 'estudos' && route.sub === 'foco' ? 'foco' : section.path} />
       <VozHost home={section.path === 'inicio'} screen={`${section.path}:${route.n}`} />
       <Toasts />
+      <Confirms />
 
       {quickOpen && (
         <Sheet title="Registrar" onClose={() => setQuickOpen(false)}>

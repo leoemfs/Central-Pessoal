@@ -47,6 +47,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 - [ ] Digitando no celular, a barra de baixo e o + somem sozinhos (`src/keyboard.ts`).
 
 ### Visual
+- [ ] **Confirmação (C26, 23/12):** nunca `confirm` do navegador; usar `await ask('Excluir "X"?', { text, yes })` de `src/ui.tsx`. Título = a pergunta; `text` = o que acontece depois; botão com o nome da ação; vermelho no que apaga ou substitui dados, `safe: true` no resto.
 - [ ] Preto, verde (cor de destaque) e cartões; componentes de `src/ui.tsx` (Sheet, Fullscreen, MoneyInput, Segmented, Toggle, Progress, notify…).
 - [ ] **Ícones seguem o tema** (Clássico ou Flat, Colorido ou Monocromático): ícone de módulo com `data-mod="<módulo>"`; item que veio de outro módulo usa a cor desse módulo (ex.: Próximos).
 - [ ] Lista de opções no formato das Configurações (`set-group`/`set-row`) quando for uma lista de itens para abrir.

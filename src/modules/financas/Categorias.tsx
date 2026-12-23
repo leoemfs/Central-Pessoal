@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../../store';
 import { remove } from '../../actions';
 import type { Category } from '../../types';
-import { CategoryBadge, Icon, IconButton, notify, Sheet } from '../../ui';
+import { ask, CategoryBadge, Icon, IconButton, notify, Sheet } from '../../ui';
 import { CategorySheet } from './CategorySheet';
 
 /** Categorias de despesa e fontes de receita, dentro de Finanças. */
@@ -13,16 +13,16 @@ export function FinanceCategoriesSheet({ onClose }: { onClose: () => void }) {
   const usage = (id: string) => data.expenses.filter((e) => e.categoryId === id).length + data.series.filter((s) => s.categoryId === id).length;
   const sourceUsage = (id: string) => data.incomes.filter((i) => i.sourceId === id).length + data.incomeSeries.filter((s) => s.sourceId === id).length;
 
-  function deleteCategory(c: Category) {
+  async function deleteCategory(c: Category) {
     const n = usage(c.id);
     if (n > 0) return notify('Categoria em uso', `"${c.name}" está em ${n} lançamento(s). Altere esses lançamentos antes de excluir.`);
-    if (confirm(`Excluir a categoria "${c.name}"?`)) update(remove('categories', c.id));
+    if (await ask(`Excluir a categoria "${c.name}"?`)) update(remove('categories', c.id));
   }
 
-  function deleteSource(c: Category) {
+  async function deleteSource(c: Category) {
     const n = sourceUsage(c.id);
     if (n > 0) return notify('Fonte em uso', `"${c.name}" está em ${n} entrada(s). Altere essas entradas antes de excluir.`);
-    if (confirm(`Excluir a fonte "${c.name}"?`)) update(remove('incomeSources', c.id));
+    if (await ask(`Excluir a fonte "${c.name}"?`)) update(remove('incomeSources', c.id));
   }
 
   return (

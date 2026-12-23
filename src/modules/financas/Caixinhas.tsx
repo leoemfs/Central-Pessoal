@@ -7,7 +7,7 @@ import { navigate } from '../../router';
 import { DesafioForm, desafioRoute } from './Desafio';
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
-import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
 import { AccountPicker, useBalanceHint } from './shared';
 
@@ -212,8 +212,8 @@ function BoxDetail({ id, onClose, onEdit, onMove, onDesafio }: { id: string; onC
   const bal = balance(b);
   const eta = timeToGoal(b, bal);
   const moves = [...b.moves].sort((x, y) => y.date.localeCompare(x.date));
-  function del() {
-    if (confirm(`Excluir a caixinha "${b!.name}" e o histórico dela? O dinheiro no banco não é afetado.`)) {
+  async function del() {
+    if (await ask(`Excluir a caixinha "${b!.name}"?`, { text: 'O histórico dela também sai. O dinheiro no banco não é afetado.' })) {
       update(remove('boxes', b!.id));
       onClose();
     }
@@ -283,7 +283,7 @@ function BoxDetail({ id, onClose, onEdit, onMove, onDesafio }: { id: string; onC
                   {signedMove(m) < 0 ? '−' : '+'}
                   {formatMoney(Math.abs(m.amount))}
                 </strong>
-                <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro?') && update(apagarMovimento(b.id, m.id))}>
+                <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={async () => (await ask('Apagar este registro?', { yes: 'Apagar' })) && update(apagarMovimento(b.id, m.id))}>
                   <Icon name="trash" size={16} />
                 </button>
               </li>

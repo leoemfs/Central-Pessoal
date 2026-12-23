@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../../store';
 import { cardUsed, getInvoice, installmentLabel, payInvoice, unpayInvoice } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth } from '../../utils';
-import { CategoryBadge, Empty, Icon, IconButton, Progress, Sheet } from '../../ui';
+import { ask, CategoryBadge, Empty, Icon, IconButton, Progress, Sheet } from '../../ui';
 import { afterBillPaid } from '../../cloud';
 import { defaultAccount } from '../../accounts';
 import { CardForm } from './CardForm';
@@ -23,10 +23,9 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
   const used = cardUsed(data, card);
   const paidFrom = data.accounts.find((a) => a.id === card.invoiceAccounts?.[month])?.name;
 
-  function deleteCard() {
+  async function deleteCard() {
     const n = data.expenses.filter((e) => e.cardId === cardId).length;
-    const msg = n ? `Excluir o cartão "${card!.name}" e as ${n} compra(s) lançadas nele?` : `Excluir o cartão "${card!.name}"?`;
-    if (!confirm(msg)) return;
+    if (!(await ask(`Excluir o cartão "${card!.name}"?`, { text: n ? `${n === 1 ? 'A compra lançada' : `As ${n} compras lançadas`} nele também ${n === 1 ? 'sai' : 'saem'}.` : undefined }))) return;
     update((d) => {
       const stamp = new Date().toISOString();
       const deleted = { ...d.deleted, [cardId]: stamp };

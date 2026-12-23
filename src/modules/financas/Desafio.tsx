@@ -14,7 +14,7 @@ import {
 import { diffDays } from '../../habits';
 import type { Desafio, SavingsBox } from '../../types';
 import { addDays, formatDMY, formatMoney, todayISO } from '../../utils';
-import { Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { AccountPicker, useBalanceHint } from './shared';
 import { MoveSheet } from './Caixinhas';
 
@@ -181,11 +181,11 @@ export function DesafioTela({ id }: { id: string }) {
       ? [
           ativo && { id: 'editar', label: 'Editar', icon: 'edit', run: () => setSheet('editar') },
           ativo && box && { id: 'saldo', label: 'Atualizar saldo', icon: 'wallet', run: () => setSheet('saldo') },
-          ativo && abertos(d).length > 1 && { id: 'sortear', label: 'Sortear de novo', icon: 'repeat', run: () => confirm('Sortear de novo os valores dos quadradinhos abertos? Os já guardados ficam.') && update(sortear(d.id)) },
+          ativo && abertos(d).length > 1 && { id: 'sortear', label: 'Sortear de novo', icon: 'repeat', run: async () => (await ask('Sortear de novo?', { text: 'Os valores dos quadradinhos abertos mudam. Os já guardados ficam.', yes: 'Sortear', safe: true })) && update(sortear(d.id)) },
           ativo && box && guardado(d, box) > 0 && { id: 'retirar', label: 'Retirar', icon: 'wallet', run: () => setSheet('tirar') },
           d.situacao === 'ativo' && { id: 'pausar', label: 'Pausar', icon: 'pause', run: () => update(mudarSituacao(d.id, 'pausado')) },
           d.situacao === 'pausado' && { id: 'retomar', label: 'Retomar', icon: 'play', run: () => update(mudarSituacao(d.id, 'ativo')) },
-          ativo && { id: 'concluir', label: 'Concluir', icon: 'checkCircle', run: () => confirm('Concluir o desafio? A caixinha continua com o dinheiro.') && update(mudarSituacao(d.id, 'concluido')) },
+          ativo && { id: 'concluir', label: 'Concluir', icon: 'checkCircle', run: async () => (await ask('Concluir o desafio?', { text: 'A caixinha continua com o dinheiro.', yes: 'Concluir', safe: true })) && update(mudarSituacao(d.id, 'concluido')) },
           d.situacao !== 'arquivado' && { id: 'arquivar', label: 'Arquivar', icon: 'archive', run: () => { update(mudarSituacao(d.id, 'arquivado')); notify('Desafio arquivado', 'A caixinha volta a ser uma caixinha comum. O histórico fica.'); } },
           { id: 'historico', label: 'Histórico', icon: 'clock', run: () => setSheet('historico') },
         ]
@@ -605,7 +605,7 @@ function HistoricoSheet({ d, box, onClose }: { d: Desafio; box: SavingsBox; onCl
                 {signedMove(m) < 0 ? '−' : '+'}
                 {formatMoney(Math.abs(m.amount))}
               </strong>
-              <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={() => confirm('Apagar este registro? Os quadradinhos dele voltam a ficar abertos.') && update(apagarMovimento(box.id, m.id))}>
+              <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={async () => (await ask('Apagar este registro?', { text: 'Os quadradinhos dele voltam a ficar abertos.', yes: 'Apagar' })) && update(apagarMovimento(box.id, m.id))}>
                 <Icon name="trash" size={16} />
               </button>
             </li>

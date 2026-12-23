@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
-import { Chips, Icon, Toggle } from '../ui';
+import { ask, Chips, Icon, Toggle } from '../ui';
 import { formatDate, formatDateTime, relativeDay, toISO, todayISO } from '../utils';
 import { calendarSummary, eventsByDay, reminderText, wantedEvents, type CalendarKind, type WantedEvent } from '../calendarSync';
 import { connect, disableCalendar, disconnect, enableCalendar, GOOGLE_CLIENT_ID, hasUnsaved, loadGis, syncNow, useCloud } from '../cloud';
@@ -28,8 +28,8 @@ export function GoogleCard({ onMessage }: { onMessage: (m: Message) => void }) {
     else if (r === 'erro') onMessage({ tone: 'red', text: 'Não deu para ligar a conta Google agora. Confira a internet e tente de novo.' });
   }
 
-  function leave() {
-    if (!confirm('Sair da conta Google neste aparelho? Os dados continuam aqui; só para de sincronizar.')) return;
+  async function leave() {
+    if (!(await ask('Sair da conta Google neste aparelho?', { text: 'Os dados continuam aqui; só para de sincronizar.', yes: 'Sair', safe: true }))) return;
     disconnect();
     onMessage({ tone: 'green', text: 'Conta Google desligada neste aparelho.' });
   }
@@ -117,8 +117,8 @@ function CalendarSection({ settings, status, count, onMessage }: { settings: { o
   }
 
   async function turnOff() {
-    if (!confirm('Desligar os lembretes no Google Agenda?')) return;
-    const remove = confirm('Apagar também a agenda "CP Hub" do Google Agenda e a lista "CP Hub" do Google Tarefas? (Cancelar mantém o que já está lá.)');
+    if (!(await ask('Desligar os lembretes no Google Agenda?', { yes: 'Desligar', safe: true }))) return;
+    const remove = await ask('Apagar também o que já está no Google?', { text: 'A agenda "CP Hub" do Google Agenda e a lista "CP Hub" do Google Tarefas. Os lembretes são desligados de qualquer jeito.', yes: 'Apagar', no: 'Manter lá' });
     setWorking(true);
     await disableCalendar(remove);
     setWorking(false);

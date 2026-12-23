@@ -8,7 +8,7 @@
  */
 import { useState } from 'react';
 import { useStore } from '../store';
-import { Chips, notify, Sheet, Toggle } from '../ui';
+import { ask, Chips, notify, Sheet, Toggle } from '../ui';
 import { formatDMY, todayISO } from '../utils';
 import { addPiece, createEvento, eventoModelId, eventCounts, eventoDay, removeEvento, removePiece, renameEvento, setEventoPaused, setMetaPaused, swapPiece } from '../eventos';
 import { metaHabits } from '../metaAcompanhamento';
@@ -193,8 +193,8 @@ export function EventoSheet({ ev, onClose }: { ev?: Evento; onClose: () => void 
     if (!ev) notify('Evento criado', 'Agora ponha desafios do banco como peças.');
     onClose();
   };
-  const del = () => {
-    if (!ev || !confirm(`Excluir "${ev.name}"? Os hábitos e as tarefas dele continuam.`)) return;
+  const del = async () => {
+    if (!ev || !(await ask(`Excluir "${ev.name}"?`, { text: 'Os hábitos e as tarefas dele continuam.' }))) return;
     update((d) => removeEvento(d, ev.id, today));
     onClose();
   };
