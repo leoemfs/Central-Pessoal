@@ -59,7 +59,7 @@
 | Proteção | Para quê |
 |---|---|
 | **Política de conteúdo (CSP)** no `index.html` | Impede que qualquer código de fora rode dentro do app, mesmo se um dia entrar um link ou texto malicioso |
-| **Conferir links** digitados (Estudos, Carreira) | Aceitar só `http` e `https` ao abrir um link salvo |
+| **Conferir links** (feito, v0.299.0) digitados (Estudos, Carreira) | Aceitar só `http` e `https` ao abrir um link salvo |
 | **Bloqueio do app** (PIN ou digital) | Finanças e Diário ficam abertos para quem pegar o celular desbloqueado. No Android dá para usar a digital |
 | **Backup com senha** (opcional) | O arquivo de backup é texto puro: quem abrir lê tudo. Opção de exportar protegido por senha |
 
@@ -100,7 +100,7 @@ Dados simulados de uso pesado: 2,6 despesas por dia, diário 2 dias em cada 3, 2
 
 ### Outros pontos de velocidade
 - **O Início redesenha tudo a cada toque:** qualquer mudança em qualquer dado redesenha todas as telas abertas, porque todos os dados vivem num bloco só. Melhoria (M18): cada cartão do Início só recalcula quando o seu pedaço dos dados muda.
-- **Tamanho do app:** 738 KB de código (202 KB compactado) carregados de uma vez. Estudos (catálogo de 45 trilhas), Carreira e a Jornada entram mesmo para quem não usa. Melhoria (M19): carregar cada módulo só ao abrir. No Android isso pesa menos (os arquivos ficam no aparelho).
+- **Tamanho do app:** 738 KB de código (202 KB compactado) carregados de uma vez. Estudos (catálogo de 45 trilhas), Carreira e a Jornada entram mesmo para quem não usa. Melhoria (M19, feita na v0.299.0): carregar cada módulo só ao abrir. No Android isso pesa menos (os arquivos ficam no aparelho).
 - **Notas e Diário** mostram todos os registros de uma vez (1.523 elementos com 300 notas). Aceitável; se passar de ~1.000 notas, mostrar por partes.
 - **Voltar ao app sem mudar nada não regrava nem redesenha** (conferido: as 6 rotinas de abertura devolvem os mesmos dados). Certo como está.
 
