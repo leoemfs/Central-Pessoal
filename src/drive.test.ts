@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteAttachment, downloadAttachment, downloadData, DriveError, exportFile, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI } from './drive.ts';
+import { deleteAttachment, downloadAttachment, downloadData, DriveError, exportFile, findCopies, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI } from './drive.ts';
 
 /** Drive de mentira, na memória: entende as chamadas que o app faz. */
 function fakeDrive(token = 'tok') {
@@ -13,7 +13,7 @@ function fakeDrive(token = 'tok') {
     calls.push(`${method} ${url.pathname}`);
     const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } });
     if ((init.headers as Record<string, string>)?.Authorization !== `Bearer ${token}`) return json({ error: 'auth' }, 401);
-    const meta = (id: string) => { const x = files.get(id)!; return { id, modifiedTime: x.modifiedTime, size: String(x.body.length), appProperties: { device: x.device } }; };
+    const meta = (id: string) => { const x = files.get(id)!; return { id, name: x.name, modifiedTime: x.modifiedTime, size: String(x.body.length), appProperties: { device: x.device } }; };
     if (url.pathname.endsWith('/about')) return json({ user: { emailAddress: 'eu@exemplo.com', displayName: 'Eu' } });
     if (url.pathname === '/drive/v3/files' && method === 'GET') {
       assert.equal(url.searchParams.get('spaces'), 'appDataFolder');
@@ -41,17 +41,16 @@ function fakeDrive(token = 'tok') {
 
 test('primeira cópia: cria dados.json na pasta escondida do app; depois substitui o mesmo arquivo', async () => {
   const drive = fakeDrive();
-  assert.equal(await findData('tok', drive.f), null);
+  assert.deepEqual(await findCopies('tok', drive.f), { whole: null, index: null });
   const a = await uploadData('tok', JSON.stringify({ n: 1 }), 'celular', null, drive.f);
   assert.equal(a.device, 'celular');
   assert.deepEqual([...drive.files.values()][0].parents, ['appDataFolder']);
-  const found = await findData('tok', drive.f);
-  assert.equal(found?.id, a.id);
+  assert.equal((await findCopies('tok', drive.f)).whole?.id, a.id);
   const b = await uploadData('tok', JSON.stringify({ n: 2 }), 'pc', a.id, drive.f);
   assert.equal(b.id, a.id);
   assert.equal(drive.files.size, 1);
   assert.deepEqual(await downloadData('tok', a.id, drive.f), { n: 2 });
-  assert.equal((await findData('tok', drive.f))?.device, 'pc');
+  assert.equal((await findCopies('tok', drive.f)).whole?.device, 'pc');
 });
 
 test('conta: nome e e-mail', async () => {
@@ -59,7 +58,7 @@ test('conta: nome e e-mail', async () => {
 });
 
 test('acesso vencido vira erro de login (401)', async () => {
-  await assert.rejects(findData('vencido', fakeDrive().f), (e) => isAuthError(e));
+  await assert.rejects(findCopies('vencido', fakeDrive().f), (e) => isAuthError(e));
   assert.equal(isAuthError(new DriveError(500, 'x')), false);
 });
 

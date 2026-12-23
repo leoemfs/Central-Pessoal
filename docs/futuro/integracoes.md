@@ -72,7 +72,10 @@
 - **Afeta:** Agenda, Tarefas, Carreira, Saúde, Estudos, Jornada.
 
 ### I2 Gravar e sincronizar só o que mudou (= C7, M)
-- **No aparelho: feito na v0.301.0** (23/12). **No Drive: falta** (item **C32**, outra sessão): o `dados.json` ainda sobe inteiro.
+- **No aparelho: feito na v0.301.0** (23/12). **No Drive: feito na v0.302.0** (23/12, item **C32**).
+- **Como ficou no Drive** (`src/nuvemPartes.ts`): `parte-<nome>` (nunca alterada: mudou, sobe arquivo novo) e `partes.json` (a lista do que vale, com o resumo do conteúdo de cada parte; gravada por último; parte pequena vai dentro dela). Parte com o mesmo resumo não sobe nem desce.
+- **Versão antiga:** só conhece o `dados.json`. Se ele mudou sem passar pela lista, um aparelho antigo salvou: o conteúdo é juntado e, por 1 dia, a cópia inteira sobe a cada mudança. Fora isso, ela é renovada 1 vez por dia; um antigo que volta pode abrir com até 1 dia de atraso e recebe o resto na sincronização seguinte, sem perder nada.
+- **Faxina:** arquivo trocado é apagado depois de 1 hora; sobra de envio interrompido, na renovação do dia.
 - **Como ficou no aparelho:** `parte:<nome>` para cada parte e `partes` (índice com o número da gravação), em `src/dados.ts`; separar, juntar e comparar em `src/partes.ts`. As datas de alteração (`stamps`, 0,6 MB em 5 anos) são divididas em pedaços. O registro único `data` fica como reserva e não é mais mexido; se uma versão antiga gravar nele, a abertura seguinte junta.
 - **O que muda para você:** nada visível; o app fica leve com anos de dados e o celular gasta menos internet sincronizando com o PC.
 - **Como:** no aparelho, cada parte (despesas, diário, notas…) é gravada separada, só a que mudou (a loja já sabe quais mudaram pelas datas de alteração de `sync.ts`). No Drive, o arquivo é dividido por partes e só as alteradas sobem. Backups antigos continuam abrindo (`normalize()`).

@@ -9,6 +9,9 @@ export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 /** N9.4: só os arquivos que o próprio app criar na parte visível do Drive. */
 export const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const DATA_FILE = 'dados.json';
+/** C32: a lista das partes. */
+export const INDEX_FILE = 'partes.json';
+const PART_FILE = 'parte-';
 
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
@@ -48,12 +51,23 @@ function toCloud(x: Record<string, unknown>): CloudFile {
   return { id: String(x.id), modifiedTime: String(x.modifiedTime ?? ''), device: props.device ?? '', size: Number(x.size ?? 0) };
 }
 
-/** Procura a cópia dos dados; null se ainda não existe. */
-export async function findData(token: string, f: Fetch = fetch): Promise<CloudFile | null> {
-  const q = encodeURIComponent(`name = '${DATA_FILE}' and trashed = false`);
-  const res = await call(f, token, `${API}/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(${FIELDS})`);
-  const body = (await res.json()) as { files?: Record<string, unknown>[] };
-  return body.files?.length ? toCloud(body.files[0]) : null;
+/** Procura a cópia inteira e a lista das partes (C32); null no que ainda não existe. */
+export async function findCopies(token: string, f: Fetch = fetch): Promise<{ whole: CloudFile | null; index: CloudFile | null }> {
+  const q = encodeURIComponent(`(name = '${DATA_FILE}' or name = '${INDEX_FILE}') and trashed = false`);
+  const res = await call(f, token, `${API}/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&pageSize=100&fields=files(name,${FIELDS})`);
+  const files = ((await res.json()) as { files?: Record<string, unknown>[] }).files ?? [];
+  // A mais nova de cada nome (a lista já vem nessa ordem).
+  const pick = (name: string) => {
+    const x = files.find((y) => y.name === name);
+    return x ? toCloud(x) : null;
+  };
+  return { whole: pick(DATA_FILE), index: pick(INDEX_FILE) };
+}
+
+/** Data do Drive de um arquivo, agora. */
+export async function fileTime(token: string, id: string, f: Fetch = fetch): Promise<string> {
+  const res = await call(f, token, `${API}/files/${encodeURIComponent(id)}?fields=modifiedTime`);
+  return String(((await res.json()) as { modifiedTime?: string }).modifiedTime ?? '');
 }
 
 export async function downloadData(token: string, id: string, f: Fetch = fetch): Promise<unknown> {
@@ -61,10 +75,10 @@ export async function downloadData(token: string, id: string, f: Fetch = fetch):
   return res.json();
 }
 
-/** Cria (sem `existingId`) ou substitui a cópia dos dados. */
-export async function uploadData(token: string, json: string, device: string, existingId: string | null, f: Fetch = fetch): Promise<CloudFile> {
+/** Cria (sem `existingId`) ou substitui um arquivo JSON na pasta do app. */
+async function uploadJson(token: string, name: string, json: string, appProperties: Record<string, string>, existingId: string | null, f: Fetch): Promise<CloudFile> {
   const boundary = `central${Date.now().toString(36)}`;
-  const meta = existingId ? { appProperties: { device } } : { name: DATA_FILE, parents: ['appDataFolder'], mimeType: 'application/json', appProperties: { device } };
+  const meta = existingId ? { appProperties } : { name, parents: ['appDataFolder'], mimeType: 'application/json', appProperties };
   const body =
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
     `--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`;
@@ -73,6 +87,26 @@ export async function uploadData(token: string, json: string, device: string, ex
     : `${UPLOAD}/files?uploadType=multipart&fields=${FIELDS}`;
   const res = await call(f, token, url, { method: existingId ? 'PATCH' : 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
   return toCloud((await res.json()) as Record<string, unknown>);
+}
+
+/** Cria ou substitui a cópia inteira dos dados. */
+export const uploadData = (token: string, json: string, device: string, existingId: string | null, f: Fetch = fetch): Promise<CloudFile> =>
+  uploadJson(token, DATA_FILE, json, { device }, existingId, f);
+
+/** Cria ou substitui a lista das partes. */
+export const uploadIndex = (token: string, json: string, device: string, existingId: string | null, f: Fetch = fetch): Promise<CloudFile> =>
+  uploadJson(token, INDEX_FILE, json, { device }, existingId, f);
+
+/** Sobe uma parte dos dados, sempre em arquivo novo. Devolve o id no Drive. */
+export const createPart = async (token: string, name: string, json: string, f: Fetch = fetch): Promise<string> =>
+  (await uploadJson(token, PART_FILE + name, json, {}, null, f)).id;
+
+/** Todos os arquivos de partes (para a faxina). */
+export async function listParts(token: string, f: Fetch = fetch): Promise<{ id: string; createdTime: string }[]> {
+  const q = encodeURIComponent(`name contains '${PART_FILE}' and trashed = false`);
+  const res = await call(f, token, `${API}/files?spaces=appDataFolder&q=${q}&pageSize=1000&fields=files(id,name,createdTime)`);
+  const body = (await res.json()) as { files?: { id: string; name: string; createdTime: string }[] };
+  return (body.files ?? []).filter((x) => x.name.startsWith(PART_FILE));
 }
 
 /** Nome e e-mail da conta, para mostrar em Configurações. */
