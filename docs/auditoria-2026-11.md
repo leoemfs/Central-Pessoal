@@ -153,7 +153,7 @@ Os roteiros ficaram fora do projeto (pasta temporária da sessão). Se for útil
 | Hoje | 52 a 58 | 91 a 103 |
 | Protótipo do M18 (cartões separados) | 46 | 70 a 85 |
 | Só guardar o cálculo das contas a vencer | 55 | 81 a 83 |
-| Os dois juntos | não medido | 63 a 64 |
+| Os dois juntos | 44 | 63 a 64 |
 
 Os 406 ms da tabela de novembro são de antes do C6, C7, C8 e M19 e vieram de outro roteiro de medição: servem de ordem de grandeza, não de comparação exata.
 
@@ -168,4 +168,4 @@ Os 406 ms da tabela de novembro são de antes do C6, C7, C8 e M19 e vieram de ou
 
 **Risco:** widget mostrando dado velho, se algum ler dados por fora da moldura.
 
-**Recomendação:** adiar. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos, abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
+**Recomendação:** adiar. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos (os dois juntos), abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
