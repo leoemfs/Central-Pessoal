@@ -265,7 +265,7 @@ function ScopeSheet({ title, text, day, onlyNext, onPick, onClose }: { title: st
 }
 
 export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string; repeat?: RepeatFreq; from?: string }; onClose: () => void; onSaved?: (date: string) => void }) {
-  const { data, update } = useStore();
+  const { data, full, update } = useStore();
   const [remind, setRemind] = useState(event?.remind !== false);
   const [title, setTitle] = useState(event?.title ?? preset?.title ?? '');
   const [date, setDate] = useState(event?.date ?? preset?.date ?? defaultDate);
@@ -293,7 +293,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   function save() {
     if (!ready) return;
     if (serie) return setAsking('save');
-    const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
+    const people = peopleIds.filter((id) => full.people.some((p) => p.id === id));
     const f = { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) };
     // O avulso que passa a repetir dá lugar à série (o primeiro dia é ele mesmo).
     if (rule) update((d) => addRepeat(event ? remove('events', event.id)(d) : d, f, rule));
@@ -308,7 +308,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
     if (!event) return;
     if (asking === 'delete') update((d) => removeRepeat(d, event.id, scope));
     else {
-      const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
+      const people = peopleIds.filter((id) => full.people.some((p) => p.id === id));
       update((d) => editRepeat(d, event.id, { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) }, rule, scope));
       onSaved?.(date);
     }

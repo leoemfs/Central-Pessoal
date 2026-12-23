@@ -14,6 +14,11 @@ test('sem PIN guardado, ou com lixo, o app abre normal; tempo estranho volta par
   assert.deepEqual(parseTries('{"n":-2}'), { n: 0, until: 0 });
 });
 
+test('PIN da parte 1 continua no app inteiro; módulos só com nomes válidos', () => {
+  assert.equal(parsePin('{"salt":"a","hash":"b","wait":1}')?.mode, 'app');
+  assert.deepEqual(parsePin('{"salt":"a","hash":"b","mode":"modulos","modules":["financas",3]}')?.modules, ['financas']);
+});
+
 test('pede de novo só depois do tempo escolhido', () => {
   assert.equal(lockDue(1000, 1000, 0), true);
   assert.equal(lockDue(0, 59_999, 1), false);

@@ -47,6 +47,8 @@ export type SaveProblem = null | 'reserva' | 'falhou';
 
 interface Store {
   data: AppData;
+  /** C33: os dados inteiros. `data` pode vir sem os módulos trancados (`Trancado`); para gravar algo a partir do que se leu, use este. */
+  full: AppData;
   update: (fn: Updater) => void;
   replace: (d: AppData) => void;
   /** C4: 'reserva' = salvo só na cópia de reserva; 'falhou' = não salvou em lugar nenhum. */
@@ -54,7 +56,7 @@ interface Store {
   persisted: boolean;
 }
 
-const StoreContext = createContext<Store | null>(null);
+export const StoreContext = createContext<Store | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null);
@@ -186,7 +188,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <StoreContext.Provider value={{ data, update, replace, saveError, persisted }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ data, full: data, update, replace, saveError, persisted }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore(): Store {

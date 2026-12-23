@@ -19947,6 +19947,22 @@ button.row-link {
 .pin-link {
   color: var(--accent-text);
 }
+.pin-lock .pin-link + .pin-leave {
+  margin-top: calc(-1 * clamp(8px, 2vh, 24px));
+  color: var(--muted);
+}
+.mg-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+}
 .pin-acts {
   display: grid;
   gap: 10px;

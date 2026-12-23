@@ -170,7 +170,7 @@ export function Ajustes({ route }: ViewProps) {
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
-    seguranca: pin ? 'PIN ligado' : 'PIN desligado',
+    seguranca: !pin ? 'PIN desligado' : pin.mode === 'app' ? 'PIN ligado' : `PIN em ${pin.modules.length} ${pin.modules.length === 1 ? 'módulo' : 'módulos'}`,
     backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
     armazenamento: persisted ? 'Protegido' : 'Sem proteção',
   };

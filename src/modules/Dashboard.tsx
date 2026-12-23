@@ -27,6 +27,8 @@ import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { isHidden } from '../setup';
+import { useLocked } from '../Cadeado';
+import { cardLocked, pinModuleOf } from '../trancados';
 import { homeCard } from '../jornada/rules';
 import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
@@ -59,6 +61,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  */
 export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   const { data } = useStore();
+  const locked = useLocked(); // C33: os cartões dos módulos trancados saem
   const [interview, setInterview] = useState(false);
   const p = data.profile;
   const today = todayISO();
@@ -90,7 +93,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   // Módulos guardados (desligados na montagem) saem do "Seu dia" e dos cartões do Início.
   // N2.2: com o Modo Jornada ligado, a Jornada tem o próprio cartão; desligado, nada de jogo no Início.
   const journeyRow = !journey.unlocked || data.settings.journeyChoice === null;
-  const day = allDay.filter((d) => !isHidden(data, d.to) && (d.to !== 'jornada' || journeyRow));
+  const day = allDay.filter((d) => !isHidden(data, d.to) && !locked.includes(pinModuleOf(d.to) ?? '') && (d.to !== 'jornada' || journeyRow));
   const off = (mod: string) => isHidden(data, mod);
 
   // E69 parte 2: backup e sincronização viraram só aviso (no sino).
@@ -214,7 +217,7 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     // E69: o que está como aviso (ou desligado) em "Avisos e widgets" não aparece como cartão.
     cards: cards.filter((c) => {
       const mod = isListWidget(c.id) ? 'arquivo' : OF_MODULE[c.id];
-      return (!mod || !off(mod)) && homeCardOn(data.settings.notices.modes, c.id);
+      return !cardLocked(locked, c.id) && (!mod || !off(mod)) && homeCardOn(data.settings.notices.modes, c.id);
     }),
     extra: interview ? <Interview start={p.onboarding.step} onClose={() => setInterview(false)} /> : null,
   };
@@ -351,7 +354,7 @@ export function Dashboard() {
 
 /** N2.2: cartão compacto da Jornada (Anexo E.1). Só com a Jornada desbloqueada e o Modo Jornada ligado. */
 function JourneyCard() {
-  const { data } = useStore();
+  const { full: data } = useStore(); // C33: o nível conta tudo, mesmo com módulo trancado (o cartão só mostra números do jogo)
   const card = homeCard(data, todayISO());
   if (!card) return null;
   const look = data.journey.avatar;

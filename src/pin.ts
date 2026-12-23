@@ -13,11 +13,16 @@ export const PENALTY_MS = 30_000;
 /** Minutos fora do app até pedir de novo (0 = na hora). */
 export const PIN_WAITS = [0, 1, 5, 30] as const;
 export const DEFAULT_WAIT = 1;
+/** O que o PIN tranca: o app inteiro ou só os módulos escolhidos (parte 2). */
+export type PinMode = 'app' | 'modulos';
 
 export interface PinConfig {
   salt: string;
   hash: string;
   wait: number;
+  mode: PinMode;
+  /** Módulos trancados (ids de `MODULES`); só valem no modo 'modulos'. */
+  modules: string[];
 }
 export interface PinTries {
   n: number;
@@ -33,7 +38,13 @@ export function parsePin(raw: string | null): PinConfig | null {
   try {
     const c = JSON.parse(raw ?? 'null') as Partial<PinConfig> | null;
     if (!c || typeof c.salt !== 'string' || typeof c.hash !== 'string' || !c.salt || !c.hash) return null;
-    return { salt: c.salt, hash: c.hash, wait: (PIN_WAITS as readonly number[]).includes(c.wait as number) ? (c.wait as number) : DEFAULT_WAIT };
+    return {
+      salt: c.salt,
+      hash: c.hash,
+      wait: (PIN_WAITS as readonly number[]).includes(c.wait as number) ? (c.wait as number) : DEFAULT_WAIT,
+      mode: c.mode === 'modulos' ? 'modulos' : 'app',
+      modules: Array.isArray(c.modules) ? c.modules.filter((m): m is string => typeof m === 'string') : [],
+    };
   } catch {
     return null;
   }
@@ -102,15 +113,17 @@ export function onPinChange(fn: () => void): () => void {
 /** Guarda o PIN novo (mantém o tempo escolhido). Falha se o aparelho não deixa guardar. */
 export async function savePin(pin: string): Promise<void> {
   const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  put(PIN_KEY, { salt, hash: await hashPin(pin, salt), wait: readPin()?.wait ?? DEFAULT_WAIT } satisfies PinConfig);
+  const old = readPin();
+  put(PIN_KEY, { salt, hash: await hashPin(pin, salt), wait: old?.wait ?? DEFAULT_WAIT, mode: old?.mode ?? 'app', modules: old?.modules ?? [] } satisfies PinConfig);
   put(TRIES_KEY, null);
+  unlocked = true; // acabou de provar que é a dona do PIN
   listeners.forEach((f) => f());
 }
 
-export function setPinWait(wait: number) {
+export function setPin(change: Partial<Pick<PinConfig, 'wait' | 'mode' | 'modules'>>) {
   const c = readPin();
   if (!c) return;
-  put(PIN_KEY, { ...c, wait });
+  put(PIN_KEY, { ...c, ...change });
   listeners.forEach((f) => f());
 }
 
@@ -118,6 +131,21 @@ export function removePin() {
   put(PIN_KEY, null);
   put(TRIES_KEY, null);
   listeners.forEach((f) => f());
+}
+
+// ---------- módulos trancados (parte 2) ----------
+/** Já digitou o PIN nesta abertura do app? Vale para todos os módulos, até bloquear de novo. */
+let unlocked = false;
+export function setUnlocked(on: boolean) {
+  if (unlocked === on) return;
+  unlocked = on;
+  listeners.forEach((f) => f());
+}
+
+/** Módulos trancados agora, separados por vírgula ('' = nenhum). */
+export function lockedKey(): string {
+  const c = unlocked ? null : readPin();
+  return c?.mode === 'modulos' ? c.modules.join(',') : '';
 }
 
 /** Confere o PIN e conta os erros (guardados: recarregar a página não zera). */

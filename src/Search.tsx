@@ -8,6 +8,7 @@ import { formatDateTime, formatDMY, formatMoney, fromISO, todayISO } from './uti
 import { Empty, Icon, Sheet, type IconName } from './ui';
 import { docText, library } from './estudos';
 import { isHidden, MODULES } from './setup';
+import { useLocked } from './Cadeado';
 import { readMinutes, temaLabel } from './crescer';
 import { TEXTOS } from './crescerTextos';
 import { METODOS } from './metodos';
@@ -41,6 +42,7 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  */
 export function SearchSheet({ onClose, scope = null }: { onClose: () => void; scope?: string | null }) {
   const { data } = useStore();
+  const locked = useLocked();
   const [q, setQ] = useState('');
   const [all, setAll] = useState(scope === null);
   const modName = scope ? (MODULES.find((m) => m.id === scope)?.label ?? 'este módulo') : null;
@@ -53,7 +55,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
     const want = (mod: string) => only === null || only === mod;
     const out: { title: string; mod: string; hits: Hit[] }[] = [];
     const add = (mod: string, title: string, make: () => Hit[]) => {
-      if (want(mod)) out.push({ title, mod, hits: make() });
+      if (want(mod) && !locked.includes(mod)) out.push({ title, mod, hits: make() });
     };
     add('diario', 'Diário', () =>
       data.journal
@@ -145,7 +147,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       );
     }
     return out.filter((g) => g.hits.length).map((g) => ({ ...g, hits: g.hits.slice(0, 8) }));
-  }, [data, q, only]);
+  }, [data, q, only, locked]);
 
   return (
     <Sheet title="Buscar" onClose={onClose}>
@@ -182,6 +184,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
           )}
         </Empty>
       )}
+      {locked.length > 0 && q.trim().length >= 2 && <p className="muted small">Módulos trancados com o PIN não aparecem na busca. Para incluir, abra um deles e digite o PIN.</p>}
       {groups.map((g) => (
         <div key={g.title}>
           <p className="nav-group">{g.title}</p>

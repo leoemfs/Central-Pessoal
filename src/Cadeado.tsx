@@ -1,12 +1,30 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { confirmAccount, loadGis, useCloud } from './cloud';
-import { lockDue, missText, onPinChange, parsePin, PIN_SIZE, pinRaw, readPin, readTries, savePin, tryPin, waitLeft } from './pin';
+import { lockDue, lockedKey, missText, onPinChange, parsePin, PIN_SIZE, pinRaw, readPin, readTries, savePin, setUnlocked, tryPin, waitLeft } from './pin';
+import { clearShots } from './router';
+import { StoreContext, useStore } from './store';
+import { hideLocked } from './trancados';
 import { Icon, notify } from './ui';
 
 /** O PIN deste aparelho (null = desligado). */
 export function usePin() {
   return parsePin(useSyncExternalStore(onPinChange, pinRaw));
+}
+
+/** Módulos trancados agora (vazio = nada trancado, ou o PIN já foi digitado). */
+export function useLocked(): string[] {
+  const key = useSyncExternalStore(onPinChange, lockedKey);
+  return useMemo(() => (key ? key.split(',') : []), [key]);
+}
+
+/** O que está aqui dentro lê os dados sem o conteúdo dos módulos trancados (`on` = false: dados inteiros). */
+export function Trancado({ on = true, children }: { on?: boolean; children: ReactNode }) {
+  const store = useStore();
+  const locked = useLocked();
+  const data = useMemo(() => (on ? hideLocked(store.full, locked) : store.full), [on, store.full, locked]);
+  const value = useMemo(() => ({ ...store, data }), [store, data]);
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
 /** Segundos que faltam da espera depois de 5 erros (0 = pode digitar). */
@@ -125,7 +143,31 @@ export function PinCreate({ onDone }: { onDone: () => void }) {
   );
 }
 
-function LockScreen({ onUnlock }: { onUnlock: () => void }) {
+/** Bloqueado: o resto da página não recebe toque, foco nem leitor de tela. */
+function useCover(on: boolean) {
+  useLayoutEffect(() => {
+    if (!on) return;
+    const off = [...document.body.children].filter((el) => !el.classList.contains('pin-lock') && !el.hasAttribute('inert'));
+    off.forEach((el) => el.setAttribute('inert', ''));
+    document.documentElement.classList.add('trancado');
+    // Atalhos do app (busca, Esc) ficam parados; o teclado do PIN escuta antes, na captura.
+    const stop = (e: KeyboardEvent) => e.stopPropagation();
+    document.body.addEventListener('keydown', stop);
+    return () => {
+      off.forEach((el) => el.removeAttribute('inert'));
+      document.documentElement.classList.remove('trancado');
+      document.body.removeEventListener('keydown', stop);
+    };
+  }, [on]);
+}
+
+/** Parte 2: cobre a tela de um módulo trancado. Dá para sair sem o PIN. */
+export function ModuleLock({ title, leaveLabel, onLeave }: { title: string; leaveLabel: string; onLeave: () => void }) {
+  useCover(true);
+  return <LockScreen title={title} onUnlock={() => setUnlocked(true)} leaveLabel={leaveLabel} onLeave={onLeave} />;
+}
+
+function LockScreen({ title = 'CP Hub', onUnlock, leaveLabel, onLeave }: { title?: string; onUnlock: () => void; leaveLabel?: string; onLeave?: () => void }) {
   const cloud = useCloud();
   const [mode, setMode] = useState<'pin' | 'esqueci' | 'criar'>('pin');
   const [error, setError] = useState('');
@@ -146,12 +188,13 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   }
 
   return createPortal(
-    <div className="pin-lock" role="dialog" aria-modal="true" aria-label="App bloqueado">
+    <div className="pin-lock" role="dialog" aria-modal="true" aria-label={`${onLeave ? title : 'App'} bloqueado`}>
       <div className="pin-page">
         {mode === 'pin' && (
           <>
-            <PinCheck icon title="CP Hub" text="Digite seu PIN" onOk={onUnlock} />
+            <PinCheck icon title={title} text={onLeave ? 'Digite seu PIN para abrir' : 'Digite seu PIN'} onOk={onUnlock} />
             <button type="button" className="btn ghost pin-link" onClick={() => setMode('esqueci')}>Esqueci o PIN</button>
+            {onLeave && <button type="button" className="btn ghost pin-link pin-leave" onClick={onLeave}>{leaveLabel}</button>}
           </>
         )}
         {mode === 'esqueci' && (
@@ -181,15 +224,21 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
 /**
  * C33: com PIN, o app só é montado depois do desbloqueio (nada do conteúdo existe na página antes).
+ * Só módulos (parte 2): o app abre, e cada tela trancada é coberta em `App.tsx`.
  * Ao voltar depois do tempo escolhido, a tela cobre o app, que continua montado: o que estava sendo escrito não se perde.
  */
 export function Cadeado({ children }: { children: ReactNode }) {
-  const [locked, setLocked] = useState(() => !!readPin());
+  const [locked, setLocked] = useState(() => readPin()?.mode === 'app');
   const [started, setStarted] = useState(!locked);
 
   useEffect(() => {
     let leftAt: number | null = null;
-    const lock = () => flushSync(() => setLocked(true));
+    const lock = () =>
+      flushSync(() => {
+        if (readPin()?.mode === 'app') return setLocked(true);
+        clearShots();
+        setUnlocked(false);
+      });
     const onVisible = () => {
       const pin = readPin();
       if (document.visibilityState === 'hidden') {
@@ -204,26 +253,12 @@ export function Cadeado({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
 
-  // Bloqueado: o resto da página não recebe toque, foco nem leitor de tela.
-  useLayoutEffect(() => {
-    if (!locked) return;
-    const off = [...document.body.children].filter((el) => !el.classList.contains('pin-lock') && !el.hasAttribute('inert'));
-    off.forEach((el) => el.setAttribute('inert', ''));
-    document.documentElement.classList.add('trancado');
-    // Atalhos do app (busca, Esc) ficam parados; o teclado do PIN escuta antes, na captura.
-    const stop = (e: KeyboardEvent) => e.stopPropagation();
-    document.body.addEventListener('keydown', stop);
-    return () => {
-      off.forEach((el) => el.removeAttribute('inert'));
-      document.documentElement.classList.remove('trancado');
-      document.body.removeEventListener('keydown', stop);
-    };
-  }, [locked]);
+  useCover(locked);
 
   return (
     <>
       {started && children}
-      {locked && <LockScreen onUnlock={() => { setStarted(true); setLocked(false); }} />}
+      {locked && <LockScreen onUnlock={() => { setUnlocked(true); setStarted(true); setLocked(false); }} />}
     </>
   );
 }

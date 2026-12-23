@@ -80,6 +80,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'notificacoes', key: 'silencio', label: 'Silêncio e máximo por dia', words: 'noite dormir quieto limite toques' },
   { page: 'inicio', key: 'ritmo', label: 'Convite do Diário (ritmo)', words: 'diário convite escrever' },
   { page: 'seguranca', key: 'pin', label: 'Pedir PIN para abrir', words: 'senha bloqueio bloquear trancar cadeado código' },
+  { page: 'seguranca', key: 'pin-modulos', label: 'Bloquear só alguns módulos', words: 'pin senha bloqueio trancar cadeado' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar drive google' },
   { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },
 ];
