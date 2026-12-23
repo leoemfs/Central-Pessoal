@@ -11,6 +11,7 @@ import { usePageMenu } from '../PageMenu';
 import { Anexos } from './Anexos';
 import { cyclesToResume, projectsToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
+import { Cols } from '../Cols';
 import {
   applySalaryToFinance,
   CHANGE_LABEL,
@@ -169,6 +170,7 @@ export function CarreiraPage({ route }: ViewProps) {
       />
       {cvOpen === 'pdf' && <CvExportSheet onClose={() => setCvOpen(null)} />}
       {cvOpen === 'linkedin' && <LinkedInSheet onClose={() => setCvOpen(null)} />}
+      <Cols>
       {tab === 'curriculo' ? (
         <ResumeTab onEdit={setResumeEdit} />
       ) : (
@@ -372,6 +374,7 @@ export function CarreiraPage({ route }: ViewProps) {
         ]}
       />
       )}
+      </Cols>
 
       {menu && (
         <Sheet title="Criar em Carreira" onClose={() => setMenu(false)}>
@@ -862,6 +865,7 @@ export function VagasPage({ route }: ViewProps) {
           </button>
         )}
       </div>
+      <Cols>
       {open.length ? (
         <div className="stack">
           {open.map((j) => (
@@ -904,6 +908,7 @@ export function VagasPage({ route }: ViewProps) {
           )}
         </section>
       )}
+      </Cols>
       {openId && <JobSheet id={openId} onClose={() => setOpenId(null)} />}
     </>
   );

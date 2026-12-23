@@ -8,6 +8,7 @@ import { formatDMY, mondayOf, todayISO } from '../../utils';
 import { WeekTab } from './Semana';
 import { Missing } from './Biblioteca';
 import { DualProgress, nowISO, Path, StatusPill, useStudy } from './shared';
+import { Cols } from '../../Cols';
 
 /** Estudos › Ciclos (barra de baixo): os planos de estudo da pessoa. #/ciclos e #/ciclos/:id */
 export function CiclosPage({ route }: ViewProps) {
@@ -41,7 +42,7 @@ function CiclosTabs({ monday: m0 }: { monday: string }) {
         }
         actions={tab === 'semana' ? <WeekNav monday={monday} onChange={setMonday} badge={(d) => (lateCount(d) ? `${lateCount(d)} a fazer` : '')} /> : undefined}
       />
-      {tab === 'semana' ? <WeekTab key={monday} monday={monday} /> : <CiclosList />}
+      <Cols>{tab === 'semana' ? <WeekTab key={monday} monday={monday} /> : <CiclosList />}</Cols>
     </>
   );
 }

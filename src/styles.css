@@ -20393,8 +20393,19 @@ button.row-link {
 /* Os cartões de dentro destes grupos entram nas mesmas 2 colunas (`junto`: título e cartão andam colados). */
 .cols2.on > .habits,
 .cols2.on > .stack:not(.junto),
-.cols2.on > .cards-list {
+.cols2.on > .cards-list,
+.cols2.on > .grid-2 {
   display: contents;
+}
+/* Título e cartões que andam colados; fora das 2 colunas, o invólucro também não tem caixa. */
+.cols-group {
+  display: contents;
+}
+.cols2.on > .cols-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 @media (min-width: 900px) {
   .shell:has(.cols2) {

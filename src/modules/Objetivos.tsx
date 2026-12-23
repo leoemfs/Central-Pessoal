@@ -13,6 +13,7 @@ import {
   type GoalArea, type GoalView,
 } from '../objetivos';
 import { MoveSheet } from './financas/Caixinhas';
+import { Cols } from '../Cols';
 
 /**
  * Objetivos (N10.1): central de todas as metas do app. Endereços:
@@ -98,6 +99,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
         }
       />
 
+      <Cols>
       <section className="card" aria-label="Resumo das metas">
         <div className="summary three">
           <button type="button" className={`summary-box${sit === 'andando' ? ' on' : ''}`} onClick={() => setSit(sit === 'andando' ? 'tudo' : 'andando')}>
@@ -131,6 +133,8 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
           </button>
         )}
       </section>
+
+      </Cols>
 
       {menu && <NewMenu onClose={() => setMenu(false)} onOwn={(a) => { setMenu(false); setCareer(newCareerGoal(undefined, a)); }} />}
       {open && <GoalSheet g={open} onClose={() => setOpen(null)} />}

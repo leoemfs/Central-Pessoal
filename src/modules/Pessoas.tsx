@@ -14,6 +14,7 @@ import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
 import { isFreeDay } from '../diaLivre';
 import { isHidden } from '../setup';
 import { dismissToques } from '../toques';
+import { Cols } from '../Cols';
 
 /**
  * Pessoas (N17.1): quem importa e o que a pessoa é para você. Endereços:
@@ -106,6 +107,7 @@ export function PessoasPage({ route }: ViewProps) {
       />
       <PessoasGuideCard />
 
+      <Cols>
       {next && (
         <a className="card row" href="#/aniversarios" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px' }}>
           <span className="tile-icon small"><Icon name="cake" size={20} /></span>
@@ -136,6 +138,8 @@ export function PessoasPage({ route }: ViewProps) {
         )}
       </section>
       {people.length > 0 && <p className="muted small" style={{ textAlign: 'center', fontStyle: 'italic' }}>O melhor do dia pode estar fora da tela.</p>}
+
+      </Cols>
 
       {sheet}
       {guide && <PessoasGuideSheet onClose={() => setGuide(false)} />}

@@ -38,7 +38,7 @@
 |---|---|---|---|
 | **3A** | **E62** escolher as ferramentas da barra de cada módulo | M | 👀 |
 | **3B** | **E71** listas longas em grade | M/G | 👀 |
-| **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); parte 3 do E88 feita (v0.294.0); falta a **parte 4 do E88** (largura toda em 2 colunas) | M + M | aprovado |
+| **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); ~~E88~~ completo (partes 3 e 4, v0.294.0 e v0.295.0) | M + M | aprovado |
 | **3D** | **M34** Listas: filmes e séries | M | 👀 |
 | **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta · M35.2 GPS com a tela ligada | M + M | 👀 |
 | **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |

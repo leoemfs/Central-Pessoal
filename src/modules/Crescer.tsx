@@ -18,6 +18,7 @@ import { useCargaGuard } from './Carga';
 import { CrescerGuideCard, CrescerGuideSheet } from './CrescerGuia';
 import { useRun } from './estudos/Foco';
 import { DURACOES } from './EventosProprios';
+import { Cols } from '../Cols';
 
 /**
  * Crescer (N20A): um texto por dia, a Biblioteca de textos e os métodos para ler. N20B: o método vira desafio
@@ -86,6 +87,7 @@ export function CrescerPage(_: ViewProps) {
     <>
       <PageHeader title="Crescer" />
       <CrescerGuideCard />
+      <Cols>
       <section className="card cr-today">
         <p className="cr-theme">Hoje · {temaLabel(t.tema)}</p>
         <h2>{t.titulo}</h2>
@@ -98,19 +100,20 @@ export function CrescerPage(_: ViewProps) {
         </div>
       </section>
       {applying.length > 0 && (
-        <>
+        <div className="cols-group">
           <h2 className="section-title">Aplicando agora</h2>
           {applying.map((x) => (
             <MetodoLink key={x.m.id} m={x.m} meta={metodoResumo(x.r, todayISO())} />
           ))}
-        </>
+        </div>
       )}
       {!applying.some((x) => x.m.id === m.id) && (
-        <>
+        <div className="cols-group">
           <h2 className="section-title">Para conhecer</h2>
           <MetodoLink m={m} meta="Combina com o cartão de hoje" />
-        </>
+        </div>
       )}
+      </Cols>
       {guide}
     </>
   );
@@ -304,9 +307,11 @@ export function MetodosPage({ route }: ViewProps) {
           />
         }
       />
+      <Cols>
       {METODOS.filter((m) => grupo === 'todos' || m.grupo === grupo).map((m) => (
         <MetodoLink key={m.id} m={m} meta={m.frase} applying={eventoDoMetodo(data, m.id, todayISO())?.situacao === 'aplicando'} />
       ))}
+      </Cols>
       {guide}
     </>
   );

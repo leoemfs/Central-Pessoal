@@ -19,6 +19,7 @@ import { defaultAccount } from '../accounts';
 import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
+import { Cols } from '../Cols';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 const parseNum = (t: string) => {
@@ -174,6 +175,7 @@ export function ComprasPage() {
     <>
       <PageHeader title="Listas" tabs={<ListasTabs tab="compras" />} />
       <TabExtras />
+      <Cols>
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -216,6 +218,7 @@ export function ComprasPage() {
           </ul>
         )}
       </section>
+      </Cols>
       {pick && (
         <Sheet title="Despesas desta compra" onClose={() => setPick(null)}>
           <ul className="list">
@@ -336,6 +339,7 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
         }
       />
       <ListasGuideCard />
+      <Cols>
       {data.lists.length === 0 && filter === 'todas' && (
         <section className="card">
           <Empty>Listas que se usam e reusam: mercado com preços, compras de roupa ou para a casa, receitas e checklists. Cada categoria tem o seu jeito.</Empty>
@@ -347,6 +351,7 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
         shown.map((c) => catSection(c))
       )}
       {filter === 'todas' && empty.length > 0 && data.lists.length > 0 && <p className="muted small center">Sem listas ainda: {empty.map((c) => c.name).join(', ')}.</p>}
+      </Cols>
     </>
   );
 }
@@ -1863,6 +1868,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
           </>
         }
       />
+      <Cols>
       <section className="card raised">
         <div className="card-head">
           <h2>{isMarket ? 'Mercado de hoje' : 'Loja de hoje'}</h2>
@@ -1926,6 +1932,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
         )}
       </section>
       <p className="muted small center">Os preços são comparados por unidade (R$/kg, R$/L, R$/un), para comparar embalagens diferentes.</p>
+      </Cols>
       {entry && <PriceSheet categoryId={cat} dayStore={dayStore} onDayStore={setDayStore} onClose={() => setEntry(false)} />}
       {fill && (
         <FillSheet

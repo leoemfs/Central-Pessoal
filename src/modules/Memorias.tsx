@@ -13,6 +13,7 @@ import { go, useSubAction } from '../router';
 import { usePageMenu } from '../PageMenu';
 import { DiarioGuideSheet } from './DiarioGuia';
 import type { ViewProps } from '../App';
+import { Cols } from '../Cols';
 
 /**
  * M69 Memórias (16/12): 3º espaço do Diário.
@@ -61,6 +62,7 @@ export function MemoriasPage({ route }: ViewProps) {
   return (
     <>
       <PageHeader title="Memórias" />
+      <Cols>
       <CardScreen screen="memorias" cards={cards} />
       {empty && (
         <section className="card">
@@ -77,6 +79,7 @@ export function MemoriasPage({ route }: ViewProps) {
           </button>
         </section>
       )}
+      </Cols>
       {guide && <DiarioGuideSheet onClose={() => setGuide(false)} />}
       {menu && <NewMenu onClose={() => setMenu(false)} onSpecial={() => setSpecial(newSpecialDate())} />}
       {allDates && <AllDatesSheet list={data.specialDates} onClose={() => setAllDates(false)} onOpen={(s) => setSpecial(s)} onNew={() => setSpecial(newSpecialDate())} />}
