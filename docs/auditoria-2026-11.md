@@ -168,4 +168,4 @@ Os 406 ms da tabela de novembro são de antes do C6, C7, C8 e M19 e vieram de ou
 
 **Risco:** widget mostrando dado velho, se algum ler dados por fora da moldura.
 
-**Recomendação:** adiar. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos (os dois juntos), abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
+**Decisão (Leonardo, 23/12):** adiado. O ganho é de cerca de 10 ms com 1 ano e 30 ms com 5 anos (os dois juntos), abaixo do que se percebe. Retomar se o Início parecer lento no celular do Leonardo.
