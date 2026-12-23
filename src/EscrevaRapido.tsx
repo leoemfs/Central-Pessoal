@@ -6,7 +6,7 @@ import { todayISO } from './utils';
 /** M27: "Escreva do seu jeito", no topo do compromisso novo e da tarefa nova. A cada letra, preenche os campos de baixo. */
 export function EscrevaRapido({ exemplo, local, onRead }: { exemplo: string; local?: boolean; onRead: (r: TextoLivre) => void }) {
   const [frase, setFrase] = useState('');
-  const spans = frase ? lerTexto(frase, todayISO(), { local }).spans : [];
+  const spans = frase ? lerTexto(frase, todayISO(), { local, repete: local }).spans : [];
   return (
     <Field label="Escreva do seu jeito">
       <input
@@ -16,7 +16,7 @@ export function EscrevaRapido({ exemplo, local, onRead }: { exemplo: string; loc
         placeholder={`Ex.: ${exemplo}`}
         onChange={(e) => {
           setFrase(e.target.value);
-          onRead(lerTexto(e.target.value, todayISO(), { local }));
+          onRead(lerTexto(e.target.value, todayISO(), { local, repete: local }));
         }}
       />
       {spans.length > 0 && (

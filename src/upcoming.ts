@@ -61,7 +61,7 @@ export function toggleRemind(d: AppData, it: UpcomingItem): AppData | null {
   const ev = d.events.find((e) => e.id === it.ref);
   if (!ev) return null;
   const meetingId = ev.origin?.match(/^carreira\/abrir-m-(.+)$/)?.[1];
-  const events = d.events.map((e) => (e.id === it.ref ? { ...e, remind: on } : e));
+  const events = d.events.map((e) => (e.id === it.ref ? { ...e, remind: on, ...(e.serie ? { solo: true } : {}) } : e));
   if (meetingId) return { ...d, events, career: { ...d.career, meetings: d.career.meetings.map((m) => (m.id === meetingId ? { ...m, remind: on } : m)) } };
   return { ...d, events };
 }

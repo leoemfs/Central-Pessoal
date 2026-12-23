@@ -6,7 +6,7 @@
  */
 import { fixColor } from './noteColors.ts';
 import { fixDoc } from './richText.ts';
-import type { CalendarEvent, Category, CreditCard, Expense, ExpenseSeries, Income, IncomeSeries, JournalEntry, Note, Task } from './types.ts';
+import type { CalendarEvent, Category, CreditCard, Expense, EventSeries, ExpenseSeries, Income, IncomeSeries, JournalEntry, Note, Task } from './types.ts';
 
 type Rec = Record<string, unknown>;
 
@@ -215,6 +215,26 @@ export function fixEvent(r: Rec): CalendarEvent | null {
     remind: r.remind !== false,
     people: Array.isArray(r.people) ? [...new Set((r.people as unknown[]).filter((x): x is string => typeof x === 'string' && !!x))] : [],
   } as CalendarEvent;
+}
+
+/** M5: a regra de um compromisso que se repete. */
+export function fixEventSeries(r: Rec): EventSeries | null {
+  if (!isDate(r.start)) return null;
+  const texts = (x: unknown) => (Array.isArray(x) ? [...new Set((x as unknown[]).filter((v): v is string => typeof v === 'string' && !!v))] : []);
+  return {
+    ...(r as object),
+    id: r.id as string,
+    freq: r.freq === 'mes' || r.freq === 'ano' ? r.freq : 'semana',
+    start: r.start,
+    until: isDate(r.until) ? r.until : null,
+    skip: texts(r.skip),
+    title: str(r.title) || 'Sem título',
+    time: typeof r.time === 'string' && /^\d{2}:\d{2}$/.test(r.time) ? r.time : '',
+    location: str(r.location),
+    description: str(r.description),
+    remind: r.remind !== false,
+    people: texts(r.people),
+  } as EventSeries;
 }
 
 export function fixCategory(r: Rec): Category {

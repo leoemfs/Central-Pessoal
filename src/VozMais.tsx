@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
 import { PAYMENT_LABEL } from './finance';
+import { repeatText } from './repete';
 import { EventForm } from './modules/Agenda';
 import { EntryForm } from './modules/Diario';
 import { TaskForm } from './modules/Tarefas';
@@ -352,7 +353,7 @@ function linhas(d: AppData, e: Entendido): [string, string][] {
     case 'tarefa':
       return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo']];
     case 'compromisso':
-      return [['Título', e.title], ['Data', dia(e.date)], ['Horário', e.time || 'Dia todo'], ...(e.location ? [['Local', e.location] as [string, string]] : [])];
+      return [['Título', e.title], ['Data', dia(e.date)], ['Horário', e.time || 'Dia todo'], ...(e.repeat ? [['Repete', repeatText(e.repeat, e.date)] as [string, string]] : []), ...(e.location ? [['Local', e.location] as [string, string]] : [])];
     case 'agua':
       return [['Água', `+${qtd(e.qty)} ${e.unit}`]];
     case 'compras':

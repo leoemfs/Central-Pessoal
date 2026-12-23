@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
@@ -7,8 +7,8 @@ import { go, useEditLink, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
-import { addDays, addMonths, daysInMonth, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
-import { Empty, Field, Icon, MonthNav, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { addDays, addMonths, daysInMonth, formatDMY, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
+import { Chips, Empty, Field, Icon, MonthNav, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 import { Cols } from '../Cols';
 import { TaskForm } from './Tarefas';
 import { DaySheet } from './DaySheet';
@@ -17,7 +17,8 @@ import { AgendaGuideCard, AgendaGuideSheet } from './AgendaGuia';
 import { Avatar } from './Pessoas';
 import { eventPeople, isLink, joinNames, locationLabel, mapUrl, newPerson, savePerson } from '../pessoas';
 import { isHidden } from '../setup';
-import type { Person } from '../types';
+import type { Person, RepeatFreq } from '../types';
+import { addRepeat, editRepeat, FREQS, materializeEvents, needsMore, oncePerSeries, removeRepeat, repeatText, ruleChanged, seriesOf, untilText, type EventScope } from '../repete';
 
 export function sortEvents(a: CalendarEvent, b: CalendarEvent): number {
   return a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00');
@@ -31,6 +32,7 @@ export function EventItem({ ev, showDate, onClick }: { ev: CalendarEvent; showDa
         <span className="row-title">{ev.title}</span>
         <span className="row-meta">
           {showDate && <Pill>{relativeDay(ev.date)}</Pill>}
+          {ev.serie && <span className="event-repeat" role="img" aria-label="Repete"><Icon name="repeat" size={13} /></span>}
           {ev.origin?.startsWith('carreira/') && <Pill tone="blue">Carreira</Pill>}
           {ev.origin?.startsWith('saude/') && <Pill tone="green">Saúde</Pill>}
           {ev.origin?.startsWith('aniversarios/') && <Pill tone="green">Pessoas</Pill>}
@@ -159,7 +161,12 @@ export function Agenda({ route }: ViewProps) {
     if (monthKey(day) !== month) setMonth(monthKey(day));
   }
 
-  const upcoming = data.events.filter((e) => e.date >= today).sort(sortEvents).slice(0, 5);
+  const upcoming = oncePerSeries(data.events.filter((e) => e.date >= today).sort(sortEvents)).slice(0, 5);
+
+  // M5: folhear para longe cria os próximos dias das repetições.
+  useEffect(() => {
+    if (needsMore(data, month, today)) update((d) => materializeEvents(d, today, month));
+  }, [data, month, today, update]);
 
   return (
     <>
@@ -235,7 +242,28 @@ export function Agenda({ route }: ViewProps) {
   );
 }
 
-export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string }; onClose: () => void; onSaved?: (date: string) => void }) {
+/** M5: a mudança (ou exclusão) num dia que se repete vale só para ele ou para os próximos também? */
+function ScopeSheet({ title, text, day, onlyNext, onPick, onClose }: { title: string; text: string; day: string; onlyNext: boolean; onPick: (s: EventScope) => void; onClose: () => void }) {
+  return (
+    <Sheet title={title} onClose={onClose} footer={<div className="btn-row"><button type="button" className="btn" onClick={onClose}>Cancelar</button></div>}>
+      <p className="muted">{text}</p>
+      <div className="scope-opts">
+        {!onlyNext && (
+          <button type="button" className="btn soft" onClick={() => onPick('one')}>
+            <span>Só este dia</span>
+            <span className="muted small">{formatLongDate(day)}</span>
+          </button>
+        )}
+        <button type="button" className="btn soft" onClick={() => onPick('next')}>
+          <span>Este e os próximos</span>
+          <span className="muted small">De {formatDMY(day)} em diante. Os dias antes ficam como estão.</span>
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string; repeat?: RepeatFreq }; onClose: () => void; onSaved?: (date: string) => void }) {
   const { data, update } = useStore();
   const [remind, setRemind] = useState(event?.remind !== false);
   const [title, setTitle] = useState(event?.title ?? preset?.title ?? '');
@@ -245,14 +273,42 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   const [description, setDescription] = useState(event?.description ?? '');
   const [peopleIds, setPeopleIds] = useState<string[]>(event?.people ?? []);
   const [picking, setPicking] = useState(false);
+  // M5: repetição. Compromisso criado por outro módulo ou por uma nota não repete por aqui.
+  const serie = seriesOf(data, event);
+  const canRepeat = !event || (!event.origin && !event.id.startsWith('nr-'));
+  const [freq, setFreq] = useState<RepeatFreq | 'nao'>(serie?.freq ?? preset?.repeat ?? 'nao');
+  const [ends, setEnds] = useState(Boolean(serie?.until));
+  const [until, setUntil] = useState(serie?.until ?? '');
+  const [asking, setAsking] = useState<'save' | 'delete' | null>(null);
+  const rule = freq === 'nao' ? null : { freq, until: ends && until ? until : null };
+  // A regra continua a contar do primeiro dia da série; se o dia ou o tipo mudar, conta do novo.
+  const anchor = serie && event && freq === serie.freq && date === event.date ? serie.start : date;
+  const badUntil = freq !== 'nao' && ends && (!until || until < date);
+  const ready = Boolean(title.trim() && date) && !badUntil;
   const showPeople = !isHidden(data, 'pessoas');
   const chosen = eventPeople(data.people, peopleIds);
 
   function save() {
-    if (!title.trim() || !date) return;
+    if (!ready) return;
+    if (serie) return setAsking('save');
     const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
-    update(upsert('events', { ...(event ?? {}), id: event?.id ?? uid(), title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people }));
+    const f = { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people };
+    // O avulso que passa a repetir dá lugar à série (o primeiro dia é ele mesmo).
+    if (rule) update((d) => addRepeat(event ? remove('events', event.id)(d) : d, f, rule));
+    else update(upsert('events', { ...(event ?? {}), id: event?.id ?? uid(), ...f }));
     onSaved?.(date);
+    onClose();
+  }
+
+  /** Resposta de "Só este dia" ou "Este e os próximos". */
+  function apply(scope: EventScope) {
+    if (!event) return;
+    if (asking === 'delete') update((d) => removeRepeat(d, event.id, scope));
+    else {
+      const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
+      update((d) => editRepeat(d, event.id, { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people }, rule, scope));
+      onSaved?.(date);
+    }
     onClose();
   }
 
@@ -263,11 +319,11 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
       footer={
         <div className="btn-row">
           {event && (
-            <button type="button" className="btn danger" onClick={() => { if (confirm(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
+            <button type="button" className="btn danger" onClick={() => { if (serie) setAsking('delete'); else if (confirm(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
               <Icon name="trash" size={18} /> Excluir
             </button>
           )}
-          <button type="button" className="btn primary" disabled={!title.trim()} onClick={save}>
+          <button type="button" className="btn primary" disabled={!ready} onClick={save}>
             Salvar compromisso
           </button>
         </div>
@@ -282,6 +338,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
             setDate(r.date ?? defaultDate);
             setTime(r.time);
             setLocation(r.location);
+            setFreq(r.repeat ?? 'nao');
           }}
         />
       )}
@@ -296,6 +353,21 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
           <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
         </Field>
       </div>
+      {canRepeat && (
+        <div className="field">
+          <span className="field-label">Repetir</span>
+          <Chips wrap label="Repetir" options={[{ value: 'nao' as const, label: 'Não repete' }, ...FREQS]} value={freq} onChange={setFreq} />
+          {freq !== 'nao' && date && <span className="field-hint">{repeatText(freq, anchor)}{time ? `, às ${time.replace(':', 'h').replace(/h00$/, 'h')}` : ', o dia todo'}</span>}
+        </div>
+      )}
+      {canRepeat && freq !== 'nao' && (
+        <div className="field">
+          <span className="field-label">Termina</span>
+          <Chips wrap label="Termina" options={[{ value: 'nunca', label: 'Nunca' }, { value: 'data', label: 'Em uma data' }]} value={ends ? 'data' : 'nunca'} onChange={(v) => setEnds(v === 'data')} />
+          {ends && <input type="date" className="input" aria-label="Termina em" min={date} value={until} onChange={(e) => setUntil(e.target.value)} />}
+          {ends && <span className="field-hint">{badUntil ? (until ? 'Escolha uma data depois do primeiro dia.' : 'Escolha a data do último dia.') : untilText({ freq, until }, anchor)}</span>}
+        </div>
+      )}
       <RemindToggle checked={remind} onChange={setRemind} google={data.settings.googleCalendar.on} hint={time ? '30 min antes' : 'às 9h do dia'} />
       <Field label="Local (opcional)" hint="Endereço, nome do lugar ou link do Google Maps">
         <div className="loc-row">
@@ -326,6 +398,16 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
         </button>
       )}
       {picking && <PeoplePicker ids={peopleIds} onClose={() => setPicking(false)} onDone={(ids) => { setPeopleIds(ids); setPicking(false); }} />}
+      {asking && event && serie && (
+        <ScopeSheet
+          title={asking === 'delete' ? `Excluir "${event.title}"?` : `Mudar "${event.title}"`}
+          text={`Este compromisso se repete: ${repeatText(serie.freq, serie.start).toLowerCase()}. ${asking === 'delete' ? 'Excluir:' : 'A mudança vale para:'}`}
+          day={event.date}
+          onlyNext={asking === 'save' && ruleChanged(serie, rule)}
+          onPick={apply}
+          onClose={() => setAsking(null)}
+        />
+      )}
       <Field label="Descrição (opcional)">
         <textarea className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>

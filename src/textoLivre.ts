@@ -2,6 +2,7 @@
  * M27: "escrever do seu jeito". Entra a frase e a data de hoje; saem o título, a data, a hora e o local.
  * A mesma regra serve para a voz no botão + (M47, `falar.ts`).
  */
+import type { RepeatFreq } from './types.ts';
 import { addDays, addMonths, daysInMonth, fromISO, mondayOf, monthKey, pad } from './utils.ts';
 
 /** Pedaço da frase que o app entendeu (posições no texto original). */
@@ -14,6 +15,8 @@ export interface TextoLivre {
   /** HH:MM ou '' (sem hora). */
   time: string;
   location: string;
+  /** M5: "toda segunda", "todo dia 5", "todo ano 20/11" (só com a opção `repete`). */
+  repeat?: RepeatFreq;
   /** O que foi entendido, para destacar enquanto se escreve. */
   spans: Trecho[];
 }
@@ -107,7 +110,7 @@ const HORA_PONTOS = new RegExp(`\\b${PREP_HORA}(\\d{1,2}):(\\d{2})(?:\\s*(?:h|hr
 const HORA_H = new RegExp(`\\b${PREP_HORA}${NUM_HORA}\\s*(?:hrs|hr|horas|hora|h)(?:\\s*(?:e\\s+)?(\\d{2}|meia)(?!\\d|\\s*(?:reais|real))(?:\\s*(?:minutos|min|m)\\b)?|(?![a-z0-9]))${PERIODO}?(?!\\s+de\\b)`);
 const HORA_PERIODO = new RegExp(`\\b${PREP_HORA}${NUM_HORA}(?:\\s+e\\s+(meia|\\d{2}))?${PERIODO}\\b`);
 const HORA_AS = new RegExp(
-  `\\b(?:para as|pra as|a partir das|ate as|las|pelas|das|as)\\s+${NUM_HORA}(?:\\s+e\\s+(meia|\\d{2}))?(?=\\s*(?:$|[,.;!]|(?:no|na|em|com|para|pra|hoje|amanha|depois|dia|${DIAS.join('|')})\\b))`,
+  `\\b(?:para as|pra as|a partir das|ate as|las|pelas|das|as)\\s+${NUM_HORA}(?:\\s+e\\s+(meia|\\d{2}))?(?=\\s*(?:$|[,.;!]|(?:no|na|em|com|para|pra|tod[oa]s?|hoje|amanha|depois|dia|${DIAS.join('|')})\\b))`,
 );
 
 /** A hora que a frase diz. De 1 a 5 sem dizer o período vira tarde ("às 3" = 15:00). */
@@ -137,6 +140,30 @@ export function acharHora(texto: string): { time: string; span: Trecho } | null 
     if (r) return r;
   }
   return null;
+}
+
+const TODO_SEMANA = new RegExp(`\\b(?:tod[oa]s?|cada)\\s+(?:[oa]s\\s+)?(${DIAS.join('|')})s?(?:[-\\s]feiras?)?\\b(?!\\s+(?:via|parcela|vez|fase|etapa|dose|serie|temporada|edicao)\\b)`);
+const TODO_DIA = new RegExp(`\\btodo\\s+(dia\\s+(?:\\d{1,2}|primeiro)\\b[º°]?)(\\s+de\\s+(?:${MESES.join('|')})\\b|/\\d{1,2})?(\\s+(?:do|de\\s+cada)\\s+mes\\b)?`);
+const TODO_PERIODO = /\b(?:(?:de\s+)?(?:toda\s+(semana)|todo\s+(mes|ano))|(semanal|mensal|anual)mente)\b/;
+
+/** M5: a repetição que a frase diz, com o primeiro dia. "Toda segunda" dita numa segunda começa hoje. */
+export function acharRepeticao(texto: string, hoje: string): { repeat: RepeatFreq; date: string | null; spans: Trecho[] } | null {
+  const t = semAcento(texto);
+  const tapa = ([a, b]: Trecho) => texto.slice(0, a) + ' '.repeat(b - a) + texto.slice(b);
+  let m = TODO_SEMANA.exec(t);
+  if (m) return { repeat: 'semana', date: addDays(hoje, (DIAS.indexOf(m[1]) - fromISO(hoje).getDay() + 7) % 7), spans: [[m.index, m.index + m[0].length]] };
+  m = TODO_DIA.exec(t);
+  if (m) {
+    const ini = m.index + m[0].indexOf(m[1]);
+    const data = acharData(tapa([m.index, ini]), hoje);
+    if (data) return { repeat: m[2] ? 'ano' : 'mes', date: data.date, spans: [[m.index, Math.max(data.span[1], m.index + m[0].length)]] };
+  }
+  m = TODO_PERIODO.exec(t);
+  if (!m) return null;
+  const span: Trecho = [m.index, m.index + m[0].length];
+  const data = acharData(tapa(span), hoje);
+  const p = m[1] ?? m[2] ?? m[3];
+  return { repeat: p.startsWith('sem') ? 'semana' : p.startsWith('me') ? 'mes' : 'ano', date: data?.date ?? null, spans: data ? [span, data.span] : [span] };
 }
 
 /** Tira os trechos da frase e arruma o que sobra (espaços, pontuação e "para", "na"… soltos no fim). */
@@ -173,18 +200,19 @@ function acharLocal(texto: string, spans: Trecho[]): { location: string; span: T
 /** "Marcar", "agendar", "tenho"… no começo não fazem parte do título. */
 const ABRE = /^\s*(?:(?:marcar|marca|marque|agendar|agenda|agende|compromisso|eu tenho|tenho)\b\s*:?\s*(?:(?:um|uma|o|a)\s+)?)+/;
 
-export function lerTexto(frase: string, hoje: string, o: { local?: boolean; passado?: boolean } = {}): TextoLivre {
+export function lerTexto(frase: string, hoje: string, o: { local?: boolean; passado?: boolean; repete?: boolean } = {}): TextoLivre {
   const texto = frase.normalize('NFC');
   const hora = acharHora(texto);
   // A hora sai antes de procurar o dia: "às 15h do dia 20" não confunde os números.
   const semHora = hora ? texto.slice(0, hora.span[0]) + ' '.repeat(hora.span[1] - hora.span[0]) + texto.slice(hora.span[1]) : texto;
-  const data = acharData(semHora, hoje, o.passado);
-  const spans = [hora?.span, data?.span].filter((s): s is Trecho => Boolean(s));
+  const rep = o.repete ? acharRepeticao(semHora, hoje) : null;
+  const data = rep ? null : acharData(semHora, hoje, o.passado);
+  const spans = [hora?.span, data?.span, ...(rep?.spans ?? [])].filter((s): s is Trecho => Boolean(s));
   const lugar = o.local && spans.length ? acharLocal(texto, spans) : null;
   if (lugar) spans.push(lugar.span);
   const abre = o.local ? ABRE.exec(semAcento(texto)) : null;
   const resto = semTrechos(texto, abre ? [...spans, [0, abre[0].length]] : spans);
-  return { title: primeiraMaiuscula(resto), date: data?.date ?? null, time: hora?.time ?? '', location: lugar?.location ?? '', spans: spans.sort((a, b) => a[0] - b[0]) };
+  return { title: primeiraMaiuscula(resto), date: rep?.date ?? data?.date ?? null, time: hora?.time ?? '', location: lugar?.location ?? '', ...(rep ? { repeat: rep.repeat } : {}), spans: spans.sort((a, b) => a[0] - b[0]) };
 }
 
 /** A frase em pedaços, com o que foi entendido marcado (para o destaque embaixo do campo). */

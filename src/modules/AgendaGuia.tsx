@@ -27,6 +27,7 @@ export const AGENDA_STEPS: GuideStep[] = [
       'Na Agenda, o + marca um **compromisso** (data e hora). Em Tarefas, cria uma **tarefa**.',
       'Pelo + do Início também dá para escolher Tarefa ou Compromisso.',
       'Em **Escreva do seu jeito**, no topo, escreva "dentista sexta 15h" e o app preenche título, data, hora e local. Ou **segure o +** e fale.',
+      'Em **Repetir**, o compromisso volta toda semana, todo mês ou todo ano. Ao mudar ou excluir, você escolhe **só este dia** ou **este e os próximos**.',
       'No compromisso, o botão **Pessoas** marca quem vai estar com você, e **Ver no mapa** abre o local (texto ou link do Google Maps) no mapa.',
     ],
     to: 'Marcar um compromisso',

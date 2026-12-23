@@ -1,3 +1,4 @@
+import { searchEvents } from './repete';
 import { noteSection } from './notas';
 import { useMemo, useState } from 'react';
 import { useStore } from './store';
@@ -76,7 +77,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
       ...data.boxes.filter((b) => has(b.name)).map((b) => ({ key: b.id, icon: 'piggy' as IconName, title: b.name, meta: 'Caixinha', to: 'financas/caixinhas' })),
     ]);
     add('agenda', 'Agenda', () => [
-      ...data.events.filter((e) => has(e.title, e.location, e.description)).map((e) => ({ key: e.id, icon: 'calendar' as IconName, title: e.title, meta: formatDMY(e.date), to: e.origin ?? 'agenda' })),
+      ...searchEvents(data.events.filter((e) => has(e.title, e.location, e.description))).map((e) => ({ key: e.id, icon: 'calendar' as IconName, title: e.title, meta: formatDMY(e.date), to: e.origin ?? 'agenda' })),
       ...data.tasks.filter((t) => has(t.title, t.notes, t.tag)).map((t) => ({ key: t.id, icon: 'tasks' as IconName, title: t.title, meta: t.done ? 'Concluída' : t.due ? `Prazo ${formatDMY(t.due)}` : 'Tarefa', to: 'tarefas' })),
     ]);
     add('nucleo', 'Corpo e mente', () =>

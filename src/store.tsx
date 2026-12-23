@@ -11,6 +11,7 @@ import { FIXA_AHEAD, materialize } from './finance';
 import { checkUnlock, markActive, markVisit } from './journey';
 import { INCOME_AHEAD, materializeIncomes } from './incomes';
 import { materializeVouchers } from './vouchers';
+import { materializeEvents } from './repete';
 import { dbGet, dbGetNewest, dbSet, requestPersistence } from './db';
 import { addMonths, monthKey, todayISO } from './utils';
 import { mergeData, pruneDeleted, trackChanges } from './sync';
@@ -24,7 +25,7 @@ const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('
 
 /** Gera as contas fixas que já deveriam existir (ex.: virou o mês com o app aberto) e registra a visita do dia. */
 const generate = (d: AppData) =>
-  syncRoutineAgenda(syncPeopleEvents(syncStudyEvents(syncHealthEvents(syncCareerEvents(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(d, addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD)))))), todayISO()), library(d.study)), todayISO()), todayISO());
+  syncRoutineAgenda(syncPeopleEvents(syncStudyEvents(syncHealthEvents(syncCareerEvents(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(materializeEvents(d), addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD)))))), todayISO()), library(d.study)), todayISO()), todayISO());
 /** Igual, registrando as datas de alteração e as exclusões (N9.0). */
 const catchUp = (d: AppData) => trackChanges(d, generate(d));
 

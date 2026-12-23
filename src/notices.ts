@@ -527,7 +527,7 @@ export function noticeNewDate(d: AppData, n: Notice, date: string): AppData {
   const stamp = new Date().toISOString();
   if (n.kind === 'conta') return { ...d, expenses: d.expenses.map((e) => (e.id === n.ref && !e.cardId ? { ...e, dueDate: date, updatedAt: stamp } : e)) };
   if (n.kind === 'tarefa') return { ...d, tasks: d.tasks.map((t) => (t.id === n.ref ? { ...t, due: date } : t)) };
-  if (n.kind === 'compromisso') return { ...d, events: d.events.map((e) => (e.id === n.ref ? { ...e, date } : e)) };
+  if (n.kind === 'compromisso') return { ...d, events: d.events.map((e) => (e.id === n.ref ? { ...e, date, ...(e.serie ? { solo: true } : {}) } : e)) };
   if (n.kind === 'receita') return { ...d, incomes: d.incomes.map((i) => (i.id === n.ref ? { ...i, date, updatedAt: stamp } : i)) };
   return d;
 }

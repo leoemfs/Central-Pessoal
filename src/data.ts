@@ -36,7 +36,7 @@ import { normalizeSpecialDates } from './memorias.ts';
 import { normalizePlans } from './fichas.ts';
 import { defaultToques, normalizeToques } from './toques.ts';
 import { defaultDestravar, normalizeDestravar } from './destravar.ts';
-import { fixCard, fixCategory, fixEvent, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
+import { fixCard, fixCategory, fixEvent, fixEventSeries, fixExpense, fixExpenseSeries, fixIncome, fixIncomeSeries, fixJournal, fixNote, fixTask, sanitizeList } from './sanitize.ts';
 
 export const COLORS = ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#94a3b8', '#eab308', '#ec4899', '#06b6d4'];
 /** As 6 cores do cartão, como na referência visual. */
@@ -68,6 +68,7 @@ export function emptyData(): AppData {
     version: 2,
     tasks: [],
     events: [],
+    eventSeries: [],
     habits: [],
     notes: [],
     journal: [],
@@ -208,6 +209,7 @@ export function normalize(raw: unknown): AppData {
     ...base,
     tasks: check('tasks', fixTask),
     events: check('events', fixEvent),
+    eventSeries: check('eventSeries', fixEventSeries),
     habits: list<Record<string, unknown>>(r.habits).map(normalizeHabit),
     notes: check('notes', fixNote),
     journal: check('journal', fixJournal),
