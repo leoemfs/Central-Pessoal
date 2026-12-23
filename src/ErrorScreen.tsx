@@ -88,7 +88,7 @@ export class ErrorBoundary extends Component<Props, State> {
             Abrir Configurações
           </button>
         </div>
-        {exported === 'sim' && <p className="small">Backup baixado. Guarde o arquivo em um lugar seguro.</p>}
+        {exported === 'sim' && <p className="small">Backup baixado, sem senha. Guarde o arquivo em um lugar seguro.</p>}
         {exported === 'nao' && <p className="small">Não foi possível exportar. Tente recarregar.</p>}
         <p className="muted small">
           Em Configurações › Backup dá para importar um backup ou desfazer a última importação.

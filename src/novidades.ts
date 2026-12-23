@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.306.0', date: '23/12', items: ['**Backup com senha:** em **Configurações › Backup**, ligue **Proteger com senha**. Ao exportar, você cria a senha (e uma **dica**, se quiser), e o arquivo só abre com ela; vale também em **Exportar para o Drive**. **Guarde bem a senha:** sem ela, aquele arquivo não abre mais. Backups antigos continuam abrindo.', '**App mais protegido:** o app só roda o **próprio código** e o login do Google.'] },
   { version: '0.305.0', date: '23/12', items: ['**PIN só em alguns módulos:** em **Configurações › Segurança e privacidade**, com o PIN ligado, escolha **Só módulos** e marque quais (ex.: **Finanças** e **Diário**). O conteúdo deles também some do **Início**, da **Agenda**, da **Busca** e dos **avisos** até você digitar o PIN.'] },
   { version: '0.304.0', date: '23/12', items: ['**PIN para abrir o app:** em **Configurações › Segurança e privacidade**, crie um PIN de **4 números**. Vale só para o aparelho em que você ligar, e você escolhe quando ele volta a pedir: **na hora, 1, 5 ou 30 minutos** fora do app. Esqueceu? Entre com a **mesma conta Google** e crie outro.'] },
   { version: '0.303.0', date: '23/12', items: ['**Endereço em Pessoas:** em **Editar**, abaixo do telefone, anote o endereço (texto ou link do Google Maps). No perfil, o cartão **Contato** mostra o endereço e o botão **Ver no mapa**. A **Busca** também acha a pessoa por ele.'] },

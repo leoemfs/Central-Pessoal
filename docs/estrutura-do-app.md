@@ -71,4 +71,4 @@
 - **Núcleo e Saúde:** M35 Caminhada e corrida 2.0 (prévia feita), M16 Foco (temporizador).
 - **Agenda e Notas:** M27 escrever do seu jeito ("dentista sexta 15h"), M17 Banco de ideias, E42 histórico por ano e mês em outros módulos.
 - **Carreira:** M22 currículo em PDF.
-- **Robustez e segurança:** C9 bloqueio do app (PIN/digital) e backup com senha; C6, C7, C8, M18, M19 velocidade com anos de uso; M20 limpeza do código.
+- **Robustez e segurança:** ~~C9 bloqueio do app e backup com senha~~ (feito); C6, C7, C8, M18, M19 velocidade com anos de uso; M20 limpeza do código.

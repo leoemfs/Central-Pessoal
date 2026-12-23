@@ -21,6 +21,8 @@ import { SegurancaPage } from './Seguranca';
 import { usePin } from '../Cadeado';
 import { removePin } from '../pin';
 import { ExportarDrive } from './ExportarDrive';
+import { AbrirComSenha, CriarSenha } from './SenhaBackup';
+import { isProtected, protect, protectOn, setProtectOn } from '../backupSenha';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
@@ -34,6 +36,9 @@ interface Snapshot {
   data: unknown;
 }
 
+/** Senha do arquivo que está sendo exportado. */
+type Lock = { password: string; hint: string };
+
 export function Ajustes({ route }: ViewProps) {
   const { data, update, replace, persisted } = useStore();
   const page = settingsPage(route.sub);
@@ -45,6 +50,11 @@ export function Ajustes({ route }: ViewProps) {
   useEffect(() => {
     dbGet<Snapshot | null>(UNDO_KEY).then((x) => setUndo(x && typeof x.at === 'string' ? x : null)).catch(() => setUndo(null));
   }, []);
+  // C9: backup com senha. `asking` = para onde exportar depois de criar a senha; `locked` = arquivo protegido à espera da senha.
+  const [secret, setSecret] = useState(protectOn);
+  const [asking, setAsking] = useState<{ run: (lock: Lock) => Promise<void> | void } | null>(null);
+  const [locked, setLocked] = useState<{ name: string; text: string } | null>(null);
+  const driveLock = useRef<Lock | null>(null);
   const broken = discardedCount(data);
   const cloud = useCloud();
   const pin = usePin();
@@ -105,11 +115,15 @@ export function Ajustes({ route }: ViewProps) {
     update((d) => ({ ...d, settings: { ...d.settings, accent } }));
   }
 
-  const backupBlob = (stamp: string) => new Blob([JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: stamp } }, null, 2)], { type: 'application/json' });
+  /** Conteúdo do arquivo de backup; com `lock`, codificado com a senha (C9). */
+  async function backupBlob(stamp: string, lock: Lock | null): Promise<Blob> {
+    const text = JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: stamp } }, null, 2);
+    return new Blob([lock ? await protect(text, lock.password, lock.hint) : text], { type: 'application/json' });
+  }
 
-  function exportBackup() {
+  async function exportBackup(lock: Lock | null) {
     const stamp = new Date().toISOString();
-    const blob = backupBlob(stamp);
+    const blob = await backupBlob(stamp, lock);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -119,18 +133,25 @@ export function Ajustes({ route }: ViewProps) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: stamp } }));
-    setMessage({ tone: 'green', text: 'Backup exportado. Guarde o arquivo em um lugar seguro (ex.: Google Drive).' });
+    setMessage({ tone: 'green', text: lock ? 'Backup exportado com senha. Guarde o arquivo e a senha em lugares seguros.' : 'Backup exportado. Guarde o arquivo em um lugar seguro (ex.: Google Drive).' });
   }
 
-  async function importBackup(e: ChangeEvent<HTMLInputElement>) {
+  async function pickBackup(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    setMessage(null);
+    const text = await file.text().catch(() => '');
+    if (isProtected(text)) setLocked({ name: file.name, text });
+    else await importBackup(file.name, text);
+  }
+
+  async function importBackup(name: string, text: string) {
     try {
-      const imported = normalize(JSON.parse(await file.text()));
+      const imported = normalize(JSON.parse(text));
       const n = imported.expenses.length + imported.journal.length + imported.tasks.length + imported.events.length + imported.notes.length + imported.habits.length;
       const synced = cloud ? ' Com a conta Google ligada, o backup também vale para os outros aparelhos.' : '';
-      if (!(await ask(`Importar ${n} item(ns) de "${file.name}"?`, { text: `Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`, yes: 'Importar' }))) return;
+      if (!(await ask(`Importar ${n} item(ns) de "${name}"?`, { text: `Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`, yes: 'Importar' }))) return;
       if (!(await keepCopy('importacao')) && !(await ask('Importar mesmo assim?', { text: 'Não foi possível guardar uma cópia dos dados atuais para desfazer.', yes: 'Importar' }))) return;
       replace(imported);
       const bad = discardedCount(imported) - broken;
@@ -470,8 +491,22 @@ export function Ajustes({ route }: ViewProps) {
       <section className={`card${hit === 'backup' ? ' hit' : ''}`} id="aj-backup">
         <p className="set-meta">{backupSummary}</p>
         <p className="muted">{cloud ? 'Além da cópia no Google Drive, você pode exportar um arquivo de backup de vez em quando.' : 'Seus dados ficam só neste aparelho. Exporte um backup de vez em quando — ele também serve para levar tudo para outro aparelho.'}</p>
+        <div id="aj-senha-backup" className="toggle-row pw-row">
+          <div>
+            <strong>Proteger com senha</strong>
+            <span className="muted small">{secret ? 'Ao exportar, o app pede uma senha. Vale para o arquivo baixado e para o Drive.' : 'O arquivo sai aberto: quem tiver ele consegue ler.'}</span>
+          </div>
+          <Toggle
+            checked={secret}
+            onChange={(on) => {
+              setProtectOn(on);
+              setSecret(on);
+            }}
+            label="Proteger com senha"
+          />
+        </div>
         <div className="btn-row" style={{ marginTop: 14 }}>
-          <button type="button" className="btn primary" onClick={exportBackup}>
+          <button type="button" className="btn primary" onClick={() => (secret ? setAsking({ run: exportBackup }) : void exportBackup(null))}>
             <Icon name="download" size={18} /> Exportar
           </button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
@@ -482,10 +517,46 @@ export function Ajustes({ route }: ViewProps) {
           label="Exportar para o Drive"
           className="block"
           style={{ marginTop: 10 }}
-          make={async () => ({ name: `central-pessoal-backup-${todayISO()}-${new Date().toTimeString().slice(0, 5).replace(':', 'h')}.json`, blob: backupBlob(new Date().toISOString()) })}
+          make={async () => ({ name: `central-pessoal-backup-${todayISO()}-${new Date().toTimeString().slice(0, 5).replace(':', 'h')}.json`, blob: await backupBlob(new Date().toISOString(), driveLock.current) })}
+          before={(run) => {
+            driveLock.current = null;
+            if (!secret) return run();
+            // A janela do Google precisa abrir no mesmo toque: a senha só é usada depois, ao montar o arquivo.
+            setAsking({
+              run: (lock) => {
+                driveLock.current = lock;
+                run();
+              },
+            });
+          }}
           onDone={() => setSetting({ lastBackupAt: new Date().toISOString() })}
         />
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void pickBackup(e)} />
+        {secret && cloud && (
+          <p className="muted small" style={{ marginTop: 10 }}>
+            A cópia automática da conta Google continua sem essa senha.
+          </p>
+        )}
+        {asking && (
+          <CriarSenha
+            onClose={() => setAsking(null)}
+            run={async (password, hint) => {
+              await asking.run({ password, hint });
+              setAsking(null);
+            }}
+          />
+        )}
+        {locked && (
+          <AbrirComSenha
+            {...locked}
+            onClose={() => setLocked(null)}
+            onOpen={(text) => {
+              setLocked(null);
+              // Espera a janela da senha sair do histórico antes de abrir a de confirmação.
+              setTimeout(() => void importBackup(locked.name, text), 150);
+            }}
+          />
+        )}
         {referencedFiles(data).size > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>
             As fotos do Diário e os arquivos anexados (Estudos, reuniões e vagas) não vão no arquivo de backup: ficam neste aparelho{cloud ? ' e no seu Google Drive' : ' (ligue a conta Google para guardá-los no Drive)'}.
