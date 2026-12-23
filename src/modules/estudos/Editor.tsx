@@ -103,6 +103,8 @@ function shrinkImage(file: File): Promise<string> {
  */
 function keepCaretVisible(e: Editor) {
   requestAnimationFrame(() => {
+    // Saiu da tela logo depois de digitar: o editor já foi fechado e não há mais cursor para mostrar.
+    if (e.isDestroyed) return;
     const bar = e.view.dom.closest('.ed')?.querySelector('.ed-bar') as HTMLElement | null;
     if (!bar || getComputedStyle(bar).position !== 'fixed') return;
     let caret: { top: number; bottom: number };

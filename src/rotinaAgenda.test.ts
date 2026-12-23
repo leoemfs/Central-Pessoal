@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
 import { markBlock, skipDay, normalizeRotinas } from './rotinas.ts';
-import { EVENT_PREFIX, generates, genLabel, syncRoutineAgenda } from './rotinaAgenda.ts';
+import { EVENT_PREFIX, generates, genLabel, keepRoutineLink, syncRoutineAgenda } from './rotinaAgenda.ts';
 import type { AppData, RoutineBlock } from './types.ts';
 
 const DAY = '2026-12-20'; // domingo
@@ -83,4 +83,21 @@ test('N21B.1: normalize guarda gen, subs, made e a origem da tarefa', () => {
   const d = normalize({ tasks: [{ id: 't', title: 'x', origin: 'rotinas/2026-12-20/a/0' }, { id: 'u', title: 'y', origin: 5 }] });
   assert.equal(d.tasks[0].origin, 'rotinas/2026-12-20/a/0');
   assert.equal('origin' in d.tasks[1], false);
+});
+
+test('editar tarefa da rotina guarda a ligação; adiar solta e ela não some no outro dia', () => {
+  const b = block({ gen: 'tarefa' });
+  const d = syncRoutineAgenda(withBlocks([b]), DAY);
+  const t = d.tasks[0];
+  // Mudou só o título: continua ligada, e feita na Agenda = bloco feito.
+  const editada = keepRoutineLink({ ...t, title: 'Limpeza rápida', done: true });
+  assert.equal(editada.origin, t.origin);
+  assert.equal(syncRoutineAgenda({ ...d, tasks: [editada] }, DAY).rotinas.marks[DAY]?.b1, 'feito');
+  // Adiou: vira tarefa comum, não é recriada hoje nem apagada amanhã.
+  const adiada = keepRoutineLink({ ...t, due: '2026-12-21' });
+  assert.equal('origin' in adiada, false);
+  const hoje = syncRoutineAgenda({ ...d, tasks: [adiada] }, DAY);
+  assert.equal(hoje.tasks.length, 1);
+  assert.equal(syncRoutineAgenda(hoje, '2026-12-21').tasks.length, 1);
+  assert.equal('origin' in keepRoutineLink({ ...t, due: null }), false);
 });

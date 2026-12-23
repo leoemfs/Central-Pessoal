@@ -18977,10 +18977,12 @@ body:not(.no-glass) .mj-wins {
 
 /* Novidades (17/12): cartão do Início com o que mudou desde a última visita. */
 .news-card { border-color: var(--accent-soft); }
-.news-card h2 { margin: 8px 0 8px; font-size: 1.1rem; }
 .news-tag { display: inline-block; background: var(--accent-soft); color: var(--accent-text); font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; }
 .news-list { margin: 0; padding-left: 18px; line-height: 1.5; }
 .news-list li { margin-bottom: 6px; }
+/* No cartão do Início: 3 novidades de até 2 linhas, para não empurrar a tela para baixo. */
+.news-list.short { margin-top: 8px; font-size: 0.9rem; line-height: 1.4; }
+.news-list.short li > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .news-version + .news-version { margin-top: 12px; }
 
 /* ---------- Desafios de Economia (N19) ---------- */

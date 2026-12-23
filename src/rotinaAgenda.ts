@@ -59,6 +59,16 @@ function wanted(d: AppData, day: string): Want {
 const keyOfTask = (t: Task): string => `t:${t.origin!.slice(TASK_ORIGIN.length).split('/').slice(1).join('/')}`;
 const keyOfEvent = (e: CalendarEvent, day: string): string => `e:${e.id.slice(`${EVENT_PREFIX}${day}-`.length)}`;
 
+/**
+ * Tarefa salva na janela de editar: guarda a ligação com o bloco da rotina (`origin`). Se o prazo foi para
+ * outro dia (ou saiu), ela vira tarefa sua: com a ligação, sumiria sozinha na virada do dia.
+ */
+export function keepRoutineLink(t: Task): Task {
+  if (!t.origin?.startsWith(TASK_ORIGIN) || t.due === t.origin.slice(TASK_ORIGIN.length, TASK_ORIGIN.length + 10)) return t;
+  const { origin: _origin, ...own } = t;
+  return own;
+}
+
 /** Deixa a Agenda de hoje igual à rotina (cria, ajusta e tira) e junta o feito. Sem mudança, devolve o mesmo objeto. */
 export function syncRoutineAgenda(d: AppData, today: string): AppData {
   const r = d.rotinas;
