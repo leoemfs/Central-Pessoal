@@ -19,7 +19,7 @@ Você escreve uma frase, por exemplo **"dentista sexta 15h"**, e o app preenche 
 - O que sobrar vira o **título** ("Dentista", com a primeira letra maiúscula).
 
 ## Fica para depois
-- "toda segunda", "todo dia 5" e aniversários: dependem do **M5** (repetição na Agenda).
+- ~~"toda segunda", "todo dia 5"~~: feito no **M5** (v0.297.0, `agenda-repeticao.md`).
 - Escrever direto no Início ou na busca, e criar despesas ("uber 25 ontem"): só depois de testar a parte 1.
 - Falar em vez de escrever (microfone do celular).
 

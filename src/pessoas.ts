@@ -9,6 +9,7 @@
  * "Com quem você esteve esta semana?" na Revisão.
  * N17.5b: widget "Faz tempo que não vê" no Início (com Vi hoje) e pessoas marcadas no Diário.
  */
+import { oncePerSeries } from './repete.ts';
 import type { AppData, CalendarEvent, Person, PersonGroup } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
 
@@ -479,9 +480,9 @@ export function eventPeople(people: Person[], ids: string[] | undefined): Person
 
 /** Compromissos de hoje em diante com a pessoa (para "Próximos com ela" no perfil). */
 export function eventsWith(events: CalendarEvent[], personId: string, today: string = todayISO(), max = 5): CalendarEvent[] {
-  return events
+  return oncePerSeries(events
     .filter((e) => e.date >= today && e.people?.includes(personId))
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00'))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00')))
     .slice(0, max);
 }
 

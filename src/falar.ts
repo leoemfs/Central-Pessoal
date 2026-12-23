@@ -9,8 +9,9 @@ import { kindOf, newList } from './lists.ts';
 import { addToList } from './listWidgets.ts';
 import { newNote } from './notas.ts';
 import { addWater, setWater, waterOn, waterSetup } from './saude.ts';
+import { addRepeat } from './repete.ts';
 import { acharData, lerTexto, limpar, primeiraMaiuscula, semAcento, semTrechos, type Trecho } from './textoLivre.ts';
-import type { AppData, PaymentMethod } from './types.ts';
+import type { AppData, PaymentMethod, RepeatFreq } from './types.ts';
 import { uid } from './utils.ts';
 import { defaultAccount } from './accounts.ts';
 
@@ -36,7 +37,7 @@ export type Entendido =
     }
   | { tipo: 'receita'; cents: number; description: string; sourceId: string | null; date: string }
   | { tipo: 'tarefa'; title: string; due: string | null }
-  | { tipo: 'compromisso'; title: string; date: string; time: string; location: string }
+  | { tipo: 'compromisso'; title: string; date: string; time: string; location: string; repeat?: RepeatFreq }
   | { tipo: 'nota' | 'diario'; text: string }
   | { tipo: 'agua'; qty: number; unit: string }
   | { tipo: 'compras'; items: string[]; listId: string | null; listName: string };
@@ -340,8 +341,8 @@ export function entender(d: AppData, bruta: string, hoje: string, tipo?: TipoVoz
       return { tipo: 'tarefa', title: r.time ? `${r.title} (${r.time})` : r.title, due: r.date ?? (r.time ? hoje : null) };
     }
     case 'compromisso': {
-      const r = lerTexto(tiraComeco(frase, ['compromisso', 'tarefa']), hoje, { local: true });
-      return { tipo: 'compromisso', title: r.title, date: r.date ?? hoje, time: r.time, location: r.location };
+      const r = lerTexto(tiraComeco(frase, ['compromisso', 'tarefa']), hoje, { local: true, repete: true });
+      return { tipo: 'compromisso', title: r.title, date: r.date ?? hoje, time: r.time, location: r.location, ...(r.repeat ? { repeat: r.repeat } : {}) };
     }
     case 'agua': {
       const { step, unit } = waterSetup(d);
@@ -410,6 +411,12 @@ export function salvarVoz(d: AppData, e: Entendido, hoje: string, now: string, n
         undo: (x) => ({ ...x, tasks: x.tasks.filter((t) => t.id !== id) }),
       };
     case 'compromisso':
+      if (e.repeat) {
+        return {
+          data: addRepeat(d, { title: e.title.trim(), date: e.date, time: e.time, location: e.location, description: '', remind: true, people: [] }, { freq: e.repeat, until: null }, hoje, id),
+          undo: (x) => ({ ...x, eventSeries: x.eventSeries.filter((s) => s.id !== id), events: x.events.filter((t) => t.serie !== id) }),
+        };
+      }
       return {
         data: { ...d, events: [...d.events, { id, title: e.title.trim(), date: e.date, time: e.time, location: e.location, description: '', remind: true }] },
         undo: (x) => ({ ...x, events: x.events.filter((t) => t.id !== id) }),

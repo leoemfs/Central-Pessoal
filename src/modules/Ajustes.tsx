@@ -151,7 +151,7 @@ export function Ajustes({ route }: ViewProps) {
     ['Despesas', data.expenses.length],
     ['Cartões', data.cards.length],
     ['Diário', data.journal.length],
-    ['Compromissos', data.events.length],
+    ['Compromissos', new Set(data.events.map((e) => e.serie ?? e.id)).size],
     ['Tarefas', data.tasks.length],
     ['Hábitos', data.habits.length],
     ['Anotações', data.notes.length],

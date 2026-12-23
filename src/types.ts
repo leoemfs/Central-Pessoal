@@ -37,6 +37,33 @@ export interface CalendarEvent {
   origin?: string;
   /** Pessoas do compromisso (N17.7): ids de `people`. Ausente ou vazio = sem pessoas. */
   people?: string[];
+  /** M5: dia de uma repetição: id em `eventSeries`. Ausente = não repete. */
+  serie?: string;
+  /** M5: o dia original na repetição (continua o mesmo se só este dia mudar de data). */
+  serieDay?: string;
+  /** M5: mudado sozinho ("só este dia"): as mudanças nos próximos não mexem nele. */
+  solo?: boolean;
+}
+
+/** M5: de quanto em quanto tempo o compromisso se repete. */
+export type RepeatFreq = 'semana' | 'mes' | 'ano';
+
+/** M5: a regra de um compromisso que se repete; cada dia é um `CalendarEvent` (`repete.ts`). */
+export interface EventSeries {
+  id: string;
+  freq: RepeatFreq;
+  /** Primeiro dia (AAAA-MM-DD); define o dia da semana, do mês ou do ano. */
+  start: string;
+  /** Último dia possível; null = nunca termina. */
+  until: string | null;
+  /** Dias excluídos sozinhos. */
+  skip: string[];
+  title: string;
+  time: string;
+  location: string;
+  description: string;
+  remind: boolean;
+  people: string[];
 }
 
 /** ritual = rotina já incorporada · construir = hábito novo · abandonar = hábito a deixar. */
@@ -1154,6 +1181,7 @@ export interface AppData {
   version: 2;
   tasks: Task[];
   events: CalendarEvent[];
+  eventSeries: EventSeries[];
   habits: Habit[];
   notes: Note[];
   journal: JournalEntry[];

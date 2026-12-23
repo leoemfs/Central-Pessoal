@@ -20249,6 +20249,28 @@ button.row-link {
   font-weight: 600;
 }
 
+/* M5: "Só este dia" ou "Este e os próximos", e a marca de que repete. */
+.scope-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scope-opts .btn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
+  text-align: left;
+  white-space: normal;
+}
+.scope-opts .small {
+  font-weight: 400;
+}
+.event-repeat {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
 /* ---------- E88 (partes 1 e 2) + E87: telas grandes (prévia docs/previas/e88-telas-grandes.png) ---------- */
 /* A altura mínima deixa o celular deitado como estava. */
 @media (min-width: 700px) and (min-height: 500px) {
