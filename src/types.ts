@@ -21,6 +21,8 @@ export interface Task {
   origin?: string;
   /** N18: menor passo para começar (Destravar). Ausente = não escolhido. */
   step?: string;
+  /** I7: de onde veio ("nota/<id>", "diario/<id>", "combinado/<reunião>/<id>"; `veioDe.ts`). Ausente = criada direto. */
+  from?: string;
 }
 
 export interface CalendarEvent {
@@ -37,6 +39,8 @@ export interface CalendarEvent {
   origin?: string;
   /** Pessoas do compromisso (N17.7): ids de `people`. Ausente ou vazio = sem pessoas. */
   people?: string[];
+  /** I7: de onde veio (igual ao da tarefa). */
+  from?: string;
   /** M5: dia de uma repetição: id em `eventSeries`. Ausente = não repete. */
   serie?: string;
   /** M5: o dia original na repetição (continua o mesmo se só este dia mudar de data). */
@@ -64,6 +68,8 @@ export interface EventSeries {
   description: string;
   remind: boolean;
   people: string[];
+  /** I7: de onde veio (cada dia leva junto). */
+  from?: string;
 }
 
 /** ritual = rotina já incorporada · construir = hábito novo · abandonar = hábito a deixar. */

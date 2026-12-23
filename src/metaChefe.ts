@@ -44,12 +44,6 @@ export function metaBossGoals(d: AppData, ed: Metamorfose, today: string) {
   return d.bigGoals.filter((b) => b.source === `metamorfose:${ed.id}`).map((b) => bigGoalView(b, goals, today));
 }
 
-/** Avanço médio (0 a 100) nos objetivos grandes da edição; 0 sem objetivos. */
-export function metaBossPct(d: AppData, ed: Metamorfose, today: string): number {
-  const v = metaBossGoals(d, ed, today);
-  return v.length ? Math.round(v.reduce((s, x) => s + x.pct, 0) / v.length) : 0;
-}
-
 export interface MetaFightWindow {
   n: 1 | 2 | 3;
   /** Abre neste dia (AAAA-MM-DD). */

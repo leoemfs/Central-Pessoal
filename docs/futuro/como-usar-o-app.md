@@ -36,6 +36,9 @@ O atalho da gaveta "Como usar a barra" virou **"Como usar o app"** (`#/ajuda`), 
 ## Parte 6: Núcleo (v0.152.0)
 - Passos em `src/modules/NucleoGuia.tsx`. Cartão logo abaixo das abas (nas quatro abas); ⋮: Arquivados (se houver), "Como usar Núcleo", "Mostrar o cartão" (se arquivado) e a busca por último. Os atalhos do guia abrem ritual/hábito novo, a aba Mente, Progresso e Práticas.
 
+## Parte 7: Carreira e Evolução (v0.299.0)
+- Passos em `src/modules/CarreiraGuia.tsx` e `src/modules/EvolucaoGuia.tsx` (6 cada). Cartão da 1ª vez, item no ⋮ e linha na central, como nos outros.
+
 ## O que falta (uma parte por vez, tamanho P cada)
 Para cada módulo:
 1. **Guia** com os passos (texto curto, em português simples), num componente genérico reaproveitável. Ao fazer Finanças, transformar o `TutorialSheet` de Estudos num `GuideSheet` comum que recebe os passos.
@@ -43,7 +46,7 @@ Para cada módulo:
 3. **"Como usar <módulo>"** no ⋮ da casa do módulo (antes da busca).
 4. Entrar em `GUIDES` (`src/guias.ts`) para aparecer na central.
 
-Ordem combinada: ~~Finanças~~, ~~Diário~~, ~~Agenda~~, ~~Listas~~, ~~Núcleo~~ (feitos), depois Carreira, Objetivos, Saúde, Notas, Você.
+Ordem combinada: ~~Finanças~~, ~~Diário~~, ~~Agenda~~, ~~Listas~~, ~~Núcleo~~, ~~Carreira~~, ~~Objetivos (em Evolução)~~ (feitos), depois Saúde, Notas, Você.
 
 ### Passos sugeridos para Finanças (6)
 1. **As quatro abas:** Despesas, Receitas, Cartões e Caixinhas; o mês fica logo abaixo (tocar no mês abre "Escolher mês").

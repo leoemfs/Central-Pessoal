@@ -3,7 +3,6 @@
  * (passo 1 de 2) → presente de boas-vindas e escolha do pet (passo 2 de 2) → cena com o pet,
  * nível, XP, ouro, cristais e a Ficha com os atributos e a classe.
  */
-import '@fontsource/pixelify-sans/latin-600.css';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { journeyStats, unlockProgress, UNLOCK_DAYS, UNLOCK_WINDOW } from '../journey';

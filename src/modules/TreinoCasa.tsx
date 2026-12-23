@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { webUrl } from '../links';
 import { useStore } from '../store';
 import {
   amountText, cleanVideoUrl, EQUIPS, homeKey, homeWorkout, LEVELS, partsFor, weekTrainDays, youtubeSearch, type Equip, type Exercise, type Part,
@@ -163,7 +164,7 @@ export function HomeWorkouts({ onClose, onStart }: { onClose: () => void; onStar
 /** Como fazer o exercício, com o boneco animado e o link do vídeo. */
 export function ExerciseSheet({ ex, onClose }: { ex: Exercise; onClose: () => void }) {
   const { data, update } = useStore();
-  const saved = data.exerciseVideos[ex.id] ?? '';
+  const saved = webUrl(data.exerciseVideos[ex.id]) ?? '';
   const [link, setLink] = useState(saved);
   function save() {
     const url = cleanVideoUrl(link);

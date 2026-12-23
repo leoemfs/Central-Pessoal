@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { webUrl } from '../links';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
@@ -7,8 +8,11 @@ import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage
 import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
-import { usePageMenu } from '../PageMenu';
+import { PageMenuButton, usePageMenu } from '../PageMenu';
+import { fromTodo } from '../veioDe';
+import { useVirar, VIRAR_ITEMS } from './Virar';
 import { Anexos } from './Anexos';
+import { CarreiraGuideCard, CarreiraGuideSheet } from './CarreiraGuia';
 import { cyclesToResume, projectsToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
 import { Cols } from '../Cols';
@@ -122,14 +126,18 @@ export function CarreiraPage({ route }: ViewProps) {
   const [tab, setTab] = useState<'trabalho' | 'curriculo'>('trabalho');
   const [resumeEdit, setResumeEdit] = useState<ResumeItem | ResumeKind | null>(null);
   const [cvOpen, setCvOpen] = useState<'pdf' | 'linkedin' | null>(null);
-  usePageMenu(
-    tab === 'curriculo'
+  const [guide, setGuide] = useState(false);
+  const guideOff = data.settings.guidesOff.includes('carreira');
+  usePageMenu([
+    ...(tab === 'curriculo'
       ? [
           { id: 'cv-pdf', label: 'Exportar em PDF', icon: 'download', run: () => setCvOpen('pdf') },
           { id: 'cv-linkedin', label: 'Trazer do LinkedIn', icon: 'upload', run: () => setCvOpen('linkedin') },
         ]
-      : [],
-  );
+      : []),
+    { id: 'guia', label: 'Como usar Carreira', icon: 'info' as const, run: () => setGuide(true) },
+    guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'carreira'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'carreira') } })) },
+  ]);
   useSubAction(route, 'carreira', { menu: () => setMenu(true), reuniao: createMeeting, mudanca: () => setChangeOpen(true), projeto: createProject, curriculo: () => setTab('curriculo'), 'novo-item': () => { setTab('curriculo'); setResumeEdit('conquista'); } });
   // Vindo da Agenda: #/carreira/abrir-m-<id> (reunião), abrir-j-<id> (vaga), abrir-p-<id> (projeto).
   useEffect(() => {
@@ -168,6 +176,8 @@ export function CarreiraPage({ route }: ViewProps) {
           />
         }
       />
+      <CarreiraGuideCard />
+      {guide && <CarreiraGuideSheet onClose={() => setGuide(false)} />}
       {cvOpen === 'pdf' && <CvExportSheet onClose={() => setCvOpen(null)} />}
       {cvOpen === 'linkedin' && <LinkedInSheet onClose={() => setCvOpen(null)} />}
       <Cols>
@@ -543,6 +553,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
   const { data, update } = useStore();
   const projects = sortProjects(data.career.projects).active;
   const [todo, setTodo] = useState('');
+  const { virar, node: virarNode } = useVirar();
   const [postponing, setPostponing] = useState(false);
   const [pDate, setPDate] = useState('');
   const [pTime, setPTime] = useState('');
@@ -676,8 +687,8 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
         <Field label="Link dos slides ou material">
           <input className="input" value={m.link} onChange={(e) => set({ link: e.target.value })} placeholder="https://…" inputMode="url" />
         </Field>
-        {m.link.trim() && (
-          <a className="link small" href={/^https?:\/\//.test(m.link.trim()) ? m.link.trim() : `https://${m.link.trim()}`} target="_blank" rel="noreferrer">
+        {webUrl(m.link) && (
+          <a className="link small" href={webUrl(m.link)!} target="_blank" rel="noreferrer">
             <Icon name="ext" size={14} /> Abrir material
           </a>
         )}
@@ -691,9 +702,11 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                   {t.done && <Icon name="check" size={13} />}
                 </button>
                 <span className={`row-body${t.done ? ' career-done' : ''}`}>{t.text}</span>
-                <button type="button" className="icon-btn" aria-label="Remover combinado" onClick={() => set({ todos: m.todos.filter((x) => x.id !== t.id) })}>
-                  <Icon name="x" size={14} />
-                </button>
+                <PageMenuButton
+                  label={`Opções de ${t.text || 'combinado'}`}
+                  items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
+                  onPick={(a) => (a === 'remover' ? set({ todos: m.todos.filter((x) => x.id !== t.id) }) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                />
               </li>
             ))}
           </ul>
@@ -703,6 +716,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
               Adicionar
             </button>
           </div>
+          {virarNode}
         </div>
         {m.repeatDays > 0 && !m.nextCreated && (
           <button type="button" className="btn soft" onClick={scheduleNext}>
@@ -956,8 +970,8 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
             <input className="input" value={j.link} onChange={(e) => set({ link: e.target.value })} placeholder="site.com/vaga" inputMode="url" />
           </Field>
         </div>
-        {j.link.trim() && (
-          <a className="link small" href={/^https?:\/\//.test(j.link.trim()) ? j.link.trim() : `https://${j.link.trim()}`} target="_blank" rel="noreferrer">
+        {webUrl(j.link) && (
+          <a className="link small" href={webUrl(j.link)!} target="_blank" rel="noreferrer">
             <Icon name="ext" size={14} /> Abrir a vaga
           </a>
         )}

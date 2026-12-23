@@ -101,9 +101,7 @@ export const EXERCISES: Exercise[] = [
   ex('torcao-russa', 'Torção russa', 'abdome', 'com', 'reps', 16, 'torcao-russa', ['Sentado(a), tronco inclinado para trás.', 'Leve o halter de um lado para o outro.', 'Barriga firme.'], 'Halter'),
 ];
 
-export const exerciseById = (id: string) => EXERCISES.find((e) => e.id === id);
 export const partLabel = (p: string) => PARTS.find((x) => x.value === p)?.label ?? p;
-export const levelInfo = (l: string) => LEVELS.find((x) => x.value === l) ?? LEVELS[1];
 
 /** Partes que têm exercício para este tipo de equipamento. */
 export const partsFor = (equip: Equip) => PARTS.filter((p) => EXERCISES.some((e) => e.equip === equip && e.part === p.value));
@@ -167,4 +165,3 @@ export function cleanVideoUrl(raw: string): string {
 
 export const youtubeSearch = (name: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercício como fazer`)}`;
 
-export const clampGoal = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(7, Math.max(1, Math.round(n))) : 3);

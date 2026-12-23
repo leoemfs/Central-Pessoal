@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { webUrl } from '../../links';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../store';
 import { buildExport, defaultOptions, fileName, refLine, statusLabel, type ExportDoc, type ExportOptions, type MapChoice } from '../../exportar';
@@ -242,10 +243,10 @@ function ExportDocView({ doc }: { doc: ExportDoc }) {
           <ol>
             {doc.refs.map((r) => (
               <li key={r.num}>
-                {r.url ? (
+                {webUrl(r.url) ? (
                   <>
                     {refLine({ ...r, url: '' }).replace(/\.$/, '')}. Disponível em:{' '}
-                    <a href={r.url} target="_blank" rel="noopener noreferrer">
+                    <a href={webUrl(r.url)!} target="_blank" rel="noopener noreferrer">
                       {r.url}
                     </a>
                     .

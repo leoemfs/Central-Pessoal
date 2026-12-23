@@ -5,8 +5,10 @@ import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import type { BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
-import { Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet } from '../ui';
+import { Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, type IconName } from '../ui';
 import { usePageMenu } from '../PageMenu';
+import { fromNote, noteTitle } from '../veioDe';
+import { useVirar, VIRAR_ITEMS } from './Virar';
 import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
   addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
@@ -46,6 +48,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [transform, setTransform] = useState(false);
   const [noteMenu, setNoteMenu] = useState(false);
   const [bellPick, setBellPick] = useState(false);
+  const { virar, node: virarNode } = useVirar();
   const [catPick, setCatPick] = useState(false);
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
   const hist = useRef<{ id: string; at: number; stack: Partial<Note>[] }>({ id: '', at: 0, stack: [] });
@@ -230,6 +233,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         }
       />
 
+      <div className="notes-wrap">
       <div className={`notes${selected ? ' has-selection' : ''}`}>
         <aside className={`card notes-list${grid ? ' as-grid' : ''}`}>
           {mode === 'ideias' && (
@@ -342,6 +346,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           )}
         </section>
       </div>
+      </div>
 
       {noteMenu && selected && (
         <Sheet title={selected.title.trim() || 'Sem título'} onClose={() => setNoteMenu(false)}>
@@ -350,6 +355,12 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               <span className="tile-icon"><Icon name="bell" /></span>
               <span className="tile-text"><strong>Lembrar mais tarde</strong><span className="muted">{selected.remindAt ? formatRemind(selected.remindAt, todayISO()) : 'Aviso pela Agenda e pelo Google Agenda'}</span></span>
             </button>
+            {VIRAR_ITEMS.map((it) => (
+              <button key={it.id} type="button" className="tile" onClick={() => { setNoteMenu(false); virar(it.id, noteTitle(selected), fromNote(selected)); }}>
+                <span className="tile-icon"><Icon name={it.icon as IconName} /></span>
+                <span className="tile-text"><strong>{it.label}</strong><span className="muted">{selected.kind === 'ideia' ? 'A ideia continua aqui' : 'A nota continua aqui'}</span></span>
+              </button>
+            ))}
             <button type="button" className="tile" onClick={() => { setNoteMenu(false); toggleKind(); }}>
               <span className="tile-icon"><Icon name={selected.kind === 'ideia' ? 'note' : 'bulb'} /></span>
               <span className="tile-text"><strong>{selected.kind === 'ideia' ? 'Virar nota comum' : 'Virar ideia'}</strong><span className="muted">{selected.kind === 'ideia' ? 'Vai para Notas' : 'Vai para o Banco de ideias'}</span></span>
@@ -365,6 +376,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           </div>
         </Sheet>
       )}
+      {virarNode}
       {bellPick && selected && <BellSheet current={selected.remindAt} onPick={remind} onClose={() => setBellPick(false)} />}
       {catPick && selected && (
         <Sheet title={selected.kind === 'ideia' ? 'Etiqueta da ideia' : 'Categoria da nota'} onClose={() => setCatPick(false)}>

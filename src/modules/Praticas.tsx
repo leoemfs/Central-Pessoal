@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { webUrl } from '../links';
 import { useStore } from '../store';
 import { upsert } from '../actions';
 import {
@@ -440,7 +441,7 @@ function YogaRun({ id, finish }: RunProps & { id: string }) {
   useEffect(() => {
     say(yogaCue(p));
   }, [idx]);
-  const video = data.exerciseVideos[poseVideoKey(poseId)];
+  const video = webUrl(data.exerciseVideos[poseVideoKey(poseId)]);
   const pct = ((total - left) / total) * 100;
   const next = x.moves[idx + 1];
   return (

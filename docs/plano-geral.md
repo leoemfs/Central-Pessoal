@@ -18,8 +18,8 @@
 | **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.296.1) · ~~**I4** Revisão com Saúde e Carreira~~ (feito, v0.298.0) | P | ✔️ feito |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | 💡 |
 | **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · ~~**E76** fichas de escolha quebrando linha~~ e ~~**M25** avisar preço fora do normal~~ (feitos, v0.298.0) · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
-| **1E App leve** | **C7** gravar só o que mudou (= I2) · ~~**C6** sequência de hábitos lenta~~ e ~~**C8** faturas numa passada só~~ (feitos, v0.298.0) · **M18** Início mais leve · **M19** carregar módulos só ao abrir · resto do **M20** (limpeza) | G, em 3 | 💡 |
-| **1F Segurança** | **C9** política de conteúdo, conferir links, bloqueio por PIN, backup com senha | M | 💡 |
+| **1E App leve** | **C7** gravar só o que mudou (= I2) · ~~**C6** sequência de hábitos lenta~~ e ~~**C8** faturas numa passada só~~ (feitos, v0.298.0) · **M18** Início mais leve · ~~**M19** carregar módulos só ao abrir~~ (feito, v0.299.0) · resto do **M20** (limpeza) | G, em 3 | 💡 |
+| **1F Segurança** | **C9** política de conteúdo, ~~conferir links~~ (feito, v0.299.0), bloqueio por PIN, backup com senha | M | 💡 |
 
 ## Etapa 2. Já aprovados
 | Pacote | Itens | Tam. | Situação |
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | **4A Menos para preencher** | **E79** levantamento (P) e depois um módulo por sessão | P + várias | 💡 |
 | **4B Saúde** | **M64** Plano de sono · remédio com ciclo e pausa (21 dias sim, 7 não) · estoque de remédios · hábitos "Seguir a dieta" e "dormir no horário" · lembrete das refeições | M + M | 💡 |
-| **4C Ligações** | **I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário · **I8** resumo do dia no Diário · **I10** sono no Humor · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
+| **4C Ligações** | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · **I8** resumo do dia no Diário · **I10** sono no Humor · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | chuva junto com o compromisso · nome do bairro · busca de lugares · **N17** Fotos juntos (hoje "Em breve") | P/M | 💡 |
 | **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |

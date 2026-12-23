@@ -3,7 +3,7 @@
  * Cada desenho tem exatamente o dobro da largura e da altura do antigo e é mostrado do mesmo tamanho
  * (toSvg(g, 2)), então nenhuma tela muda de lugar: só ganha detalhe.
  */
-import { Canvas, grid, OUTLINE, type Grid } from './art.ts';
+import { Canvas, OUTLINE, type Grid } from './art.ts';
 import type { SkyPalette } from './catalog.ts';
 
 export function mix(hex: string, to: string, k: number): string {
@@ -355,5 +355,3 @@ export function moon24(): Grid {
   return c.g;
 }
 
-/** Estrela grande em cruz (5×5) para o céu de noite. */
-export const STAR24 = grid(['..W..', '..Y..', 'WYWYW', '..Y..', '..W..'], { W: '#fef9c3', Y: '#fde047' }, 5);

@@ -54,13 +54,6 @@ export function outline(g: Grid): Grid {
   return g;
 }
 
-/** Peça na diagonal 16×16 (de baixo à esquerda para cima à direita): p = ao longo, q = de lado. */
-export function diagonal(fn: (p: number, q: number, r: number, c: number) => string | null | undefined): Grid {
-  const g = blank(16, 16);
-  for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) g[r][c] = fn(c - r, r + c - 15, r, c) ?? null;
-  return outline(g);
-}
-
 /** SVG (data URI) com um retângulo por trecho de mesma cor em cada linha. */
 /** `scale` 2 = desenho com o dobro de pixels mostrado do mesmo tamanho (tamanho natural pela metade). */
 export function toSvg(g: Grid, scale = 1): string {

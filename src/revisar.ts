@@ -40,11 +40,6 @@ export function newQuestion(q: string, a: string, today: string): StudyQuestion 
   return { id: uid(), q: q.trim(), a: a.trim(), step: 0, due: addDays(today, INTERVALS[0]), seen: null };
 }
 
-/** M72c: pergunta do curso, guardada até o tópico ser concluído. */
-export function parkedQuestion(q: string, a: string): StudyQuestion {
-  return { id: uid(), q: q.trim(), a: a.trim(), step: 0, due: '', seen: null };
-}
-
 /** Pergunta já no Revisar (não guardada). */
 export const isActive = (x: StudyQuestion) => x.due !== '';
 

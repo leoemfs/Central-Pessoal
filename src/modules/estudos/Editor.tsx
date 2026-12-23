@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { webUrl } from '../../links';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { TextSelection } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
@@ -163,7 +164,7 @@ export default function RichEditor({
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } } }),
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, isAllowedUri: (u) => !!webUrl(u), autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } } }),
       Highlight,
       TextStyle,
       Color,
@@ -357,6 +358,7 @@ function PastedLinkSheet({ initial, onClose, onCard, onLink }: { initial: string
   const [music, setMusic] = useState(false);
   const v = parseVideoLink(url);
   const auto = useVideoTitle(v);
+  const link = v?.url ?? webUrl(url);
   const name = title.trim() || auto || (v?.kind === 'playlist' ? 'Playlist' : 'Vídeo');
   function finish(run: () => void) {
     run();
@@ -372,7 +374,7 @@ function PastedLinkSheet({ initial, onClose, onCard, onLink }: { initial: string
       onClose={onClose}
       footer={
         <div className="btn-row">
-          <button type="button" className="btn ghost" onClick={() => finish(() => onLink(v?.url ?? url.trim()))}>
+          <button type="button" className="btn ghost" disabled={!link} onClick={() => finish(() => link && onLink(link))}>
             Só o link
           </button>
           <button type="button" className="btn primary" disabled={!v} onClick={() => v && finish(() => onCard(v, name))}>
@@ -416,9 +418,9 @@ function PastedLinkSheet({ initial, onClose, onCard, onLink }: { initial: string
 function LinkSheet({ href, onClose, onSave }: { href: string; onClose: () => void; onSave: (href: string) => void }) {
   const [url, setUrl] = useState(href);
   const done = (v: string) => {
-    let link = v.trim();
-    if (link && !/^(https?:|mailto:)/i.test(link)) link = `https://${link}`;
-    onSave(link);
+    const link = webUrl(v);
+    if (v.trim() && !link) return notify('Link não reconhecido', 'Use o endereço de um site (ex.: https://site.com).');
+    onSave(link ?? '');
     onClose();
   };
   return (

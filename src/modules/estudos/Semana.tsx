@@ -20,7 +20,7 @@ import {
   weekSummary,
 } from '../../cronograma';
 import type { StudyRoutine, StudySlot } from '../../types';
-import { Empty, Field, Icon, notify, Sheet, Toggle } from '../../ui';
+import { Field, Icon, notify, Sheet, Toggle } from '../../ui';
 import { addDays, formatDMY, mondayOf, todayISO } from '../../utils';
 import { useStudy } from './shared';
 
@@ -460,4 +460,3 @@ function RoutineSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const WeekEmpty = () => <Empty>Nada nesta semana.</Empty>;

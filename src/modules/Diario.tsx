@@ -1,14 +1,16 @@
-import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
-import { useSubAction } from '../router';
+import { cleanAddress, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
 import type { JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
-import { usePageMenu } from '../PageMenu';
+import { PageMenuButton, usePageMenu } from '../PageMenu';
+import { entryStart, fromEntry } from '../veioDe';
+import { useVirar, VIRAR_ITEMS } from './Virar';
 import { docFor, docToPlain, hasFormat } from '../richText';
 import { RichView } from './RichView';
 import type { RichNode } from '../types';
@@ -65,6 +67,22 @@ export function Diario({ route }: ViewProps) {
   // M44: a ordem fica no menu ⋮ e é lembrada.
   const order = data.settings.journalOrder;
   const [guide, setGuide] = useState(false);
+  const { virar, node: virarNode } = useVirar();
+  // I7: de volta da tarefa ou do compromisso: #/diario/abrir-<id> mostra o registro aberto, no mês dele.
+  useEffect(() => {
+    const id = /^abrir-(.+)$/.exec(route.sub)?.[1];
+    if (!id) return;
+    const e = data.journal.find((x) => x.id === id);
+    if (e) {
+      setSearching(false);
+      setTagFilter('');
+      setMonth(monthKey(localDate(e.createdAt)));
+      setOpen(new Set([id]));
+      window.setTimeout(() => document.getElementById(`reg-${id}`)?.scrollIntoView({ block: 'center' }), 60);
+    }
+    cleanAddress('diario');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.n, route.sub]);
   // E43: o guia fica no ⋮ (antes da busca); com o cartão arquivado, dá para trazê-lo de volta.
   const guideOff = data.settings.guidesOff.includes('diario');
 
@@ -173,7 +191,7 @@ export function Diario({ route }: ViewProps) {
         {visible.map((e) => {
           const isOpen = openSet.has(e.id) || (searching && q !== '');
           return (
-            <article key={e.id} className={`entry${isOpen ? ' open' : ''}${e.color ? ` nc-${e.color}` : ''}`}>
+            <article key={e.id} id={`reg-${e.id}`} className={`entry${isOpen ? ' open' : ''}${e.color ? ` nc-${e.color}` : ''}`}>
               <div className="entry-top">
                 <span className="entry-day">{dayLabel(e.createdAt)}</span>
                 <span className="entry-time">{formatDateTime(e.createdAt)}</span>
@@ -206,6 +224,7 @@ export function Diario({ route }: ViewProps) {
                       <IconButton icon="edit" label="Editar registro" onClick={() => setEditing(e)} />
                       <IconButton icon="trash" label="Excluir registro" tone="danger" onClick={() => del(e)} />
                       {!searching && <IconButton icon="up" label="Recolher registro" onClick={() => toggle(e.id)} />}
+                      <PageMenuButton label="Mais ações do registro" items={VIRAR_ITEMS} onPick={(a) => virar(a, entryStart(e), fromEntry(e))} />
                     </div>
                   </>
                 ) : (
@@ -222,6 +241,7 @@ export function Diario({ route }: ViewProps) {
       </div>
 
       {editing && <EntryForm entry={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={(e) => { changeMonth(monthKey(localDate(e.createdAt))); setOpen(new Set([e.id])); setSearching(false); }} />}
+      {virarNode}
       {viewing && <PhotoViewer photos={viewing.photos} start={viewing.start} onClose={() => setViewing(null)} />}
     </>
   );

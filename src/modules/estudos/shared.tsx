@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { webUrl } from '../../links';
 import { usePagePath, usePageCrumbs } from '../../pageTitle';
 import { useStore } from '../../store';
 import { go } from '../../router';
@@ -78,8 +79,6 @@ export function DualProgress({ done, doing, total }: { done: number; doing: numb
   );
 }
 
-export const areaIcon = (icon: string) => icon as IconName;
-
 /** Link externo de uma fonte (ou só o texto, se não tiver endereço). */
 /** M70: "✓ Vista" de um material (vídeo). Marca hoje, ou desmarca. */
 export function useToggleWatched() {
@@ -121,8 +120,8 @@ export function SourceCard({ s, onEdit, extra, big }: { s: { id?: string; title:
   );
   return (
     <div className="st-res">
-      {s.url ? (
-        <a className="st-res-main" href={s.url} target="_blank" rel="noopener noreferrer">
+      {webUrl(s.url) ? (
+        <a className="st-res-main" href={webUrl(s.url)!} target="_blank" rel="noopener noreferrer">
           {inner}
           <span className="st-res-go">
             <Icon name="ext" size={16} />

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { webUrl } from '../../links';
 import type { RichNode } from '../../types';
 
 /**
@@ -9,7 +10,7 @@ export function RichView({ doc, shift = 3 }: { doc: RichNode; shift?: number }) 
   return <>{(doc.content ?? []).map((n, i) => node(n, i, shift))}</>;
 }
 
-const safeUrl = (u: unknown) => (typeof u === 'string' && /^(https?:|mailto:)/i.test(u) ? u : undefined);
+const safeUrl = (u: unknown) => webUrl(u) ?? undefined;
 const safeColor = (c: unknown) => (typeof c === 'string' && /^(#[0-9a-f]{3,8}|rgb\([\d\s,./%]+\)|[a-z]+)$/i.test(c) ? c : undefined);
 
 function text(n: RichNode, key: number): ReactNode {

@@ -14,6 +14,7 @@ import {
 } from '../objetivos';
 import { MoveSheet } from './financas/Caixinhas';
 import { Cols } from '../Cols';
+import { EvolucaoGuideCard } from './EvolucaoGuia';
 
 /**
  * Objetivos (N10.1): central de todas as metas do app. Endereços:
@@ -70,6 +71,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
     voce: () => setCareer(newCareerGoal(undefined, 'voce')),
     'area-carreira': () => setArea('carreira'),
     'area-voce': () => setArea('voce'),
+    'area-todas': () => setArea('todas'),
   });
 
   const current = goals.filter((g) => g.status !== 'concluida');
@@ -98,6 +100,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
           </>
         }
       />
+      <EvolucaoGuideCard />
 
       <Cols>
       <section className="card" aria-label="Resumo das metas">

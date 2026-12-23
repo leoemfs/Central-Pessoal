@@ -3,7 +3,7 @@
  * A recarga entra como receita (fonte "Vale-alimentação") e as compras como despesas já pagas, que descontam do saldo.
  */
 import type { AppData, Income, VoucherCard } from './types.ts';
-import { addDays, addMonths, clampDay, dayOf, daysInMonth, monthKey, sum, todayISO, stableId, uid } from './utils.ts';
+import { addDays, addMonths, clampDay, monthKey, sum, todayISO, stableId, uid } from './utils.ts';
 
 export const VOUCHER_COLORS = ['#f97316', '#22c55e', '#ec4899', '#3b82f6', '#eab308', '#8b5cf6'];
 
@@ -115,4 +115,3 @@ export function adjustVoucherBalance(id: string, balance: number, today: string 
   });
 }
 
-export const daysLeftInMonth = (today: string = todayISO()) => daysInMonth(monthKey(today)) - dayOf(today);

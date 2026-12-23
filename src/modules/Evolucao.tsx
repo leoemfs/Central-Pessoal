@@ -5,6 +5,9 @@ import { Segmented } from '../ui';
 import { ObjetivosPage } from './Objetivos';
 import { Revisao } from './Revisao';
 import { Voce } from './Voce';
+import { useStore } from '../store';
+import { usePageMenu } from '../PageMenu';
+import { EvolucaoGuideSheet } from './EvolucaoGuia';
 
 /**
  * PE2 (15/12): Objetivos + Você + Revisão = Evolução (id interno `objetivos`).
@@ -12,7 +15,7 @@ import { Voce } from './Voce';
  * os antigos #/revisao e #/voce (com /conte e /sugestoes) abrem a aba certa.
  */
 type Tab = 'metas' | 'revisoes' | 'perfil';
-const METAS_SUBS = ['menu', 'carreira', 'voce', 'area-carreira', 'area-voce'];
+const METAS_SUBS = ['menu', 'carreira', 'voce', 'area-carreira', 'area-voce', 'area-todas'];
 
 export function evolucaoTab(path: string, sub: string): Tab | null {
   if (path === 'revisao' || sub === 'revisoes' || sub.startsWith('revisoes/')) return 'revisoes';
@@ -23,6 +26,14 @@ export function evolucaoTab(path: string, sub: string): Tab | null {
 
 export function Evolucao({ route }: ViewProps) {
   const [tab, setTab] = useState<Tab>(() => evolucaoTab(route.path, route.sub) ?? 'metas');
+  const { data, update } = useStore();
+  const [guide, setGuide] = useState(false);
+  const guideOff = data.settings.guidesOff.includes('objetivos');
+  // E43: o guia fica no ⋮ das três abas; o cartão da 1ª vez, na aba Metas.
+  usePageMenu([
+    { id: 'guia', label: 'Como usar Evolução', icon: 'info', run: () => setGuide(true) },
+    guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => { setTab('metas'); update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'objetivos'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'objetivos') } })); } },
+  ]);
   // M76: o aviso "Confira seus rituais" abre a revisão na semana certa (#/objetivos/revisoes/AAAA-MM-DD).
   const weekOf = (sub: string) => /^revisoes\/(\d{4}-\d{2}-\d{2})$/.exec(sub)?.[1];
   const [week, setWeek] = useState(() => weekOf(route.sub));
@@ -46,7 +57,10 @@ export function Evolucao({ route }: ViewProps) {
       ]}
     />
   );
-  if (tab === 'revisoes') return <Revisao key={week ?? ''} tabs={tabs} week={week} />;
-  if (tab === 'perfil') return <Voce route={route} tabs={tabs} />;
-  return <ObjetivosPage route={route} tabs={tabs} />;
+  return (
+    <>
+      {tab === 'revisoes' ? <Revisao key={week ?? ''} tabs={tabs} week={week} /> : tab === 'perfil' ? <Voce route={route} tabs={tabs} /> : <ObjetivosPage route={route} tabs={tabs} />}
+      {guide && <EvolucaoGuideSheet onClose={() => setGuide(false)} />}
+    </>
+  );
 }

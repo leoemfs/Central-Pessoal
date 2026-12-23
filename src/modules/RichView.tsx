@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { webUrl } from '../links';
 import type { RichNode } from '../types';
 
 /**
@@ -15,7 +16,7 @@ function marks(text: ReactNode, list: RichNode['marks'], key: number): ReactNode
     else if (m.type === 'strike') out = <s>{out}</s>;
     else if (m.type === 'code') out = <code>{out}</code>;
     else if (m.type === 'textStyle' && typeof m.attrs?.color === 'string') out = <span style={{ color: m.attrs.color }}>{out}</span>;
-    else if (m.type === 'link' && typeof m.attrs?.href === 'string') out = <a href={m.attrs.href} target="_blank" rel="noopener noreferrer">{out}</a>;
+    else if (m.type === 'link' && webUrl(m.attrs?.href)) out = <a href={webUrl(m.attrs?.href)!} target="_blank" rel="noopener noreferrer">{out}</a>;
   }
   return <span key={key}>{out}</span>;
 }
