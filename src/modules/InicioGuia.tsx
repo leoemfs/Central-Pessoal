@@ -8,6 +8,7 @@ export const INICIO_STEPS: GuideStep[] = [
     text: [
       'No topo do Início, o **sino** mostra quantos avisos há: **vermelho** se algo venceu ou atrasou, **verde** se é só de hoje.',
       'Toque no sino ou **puxe-o para baixo** para abrir a central. Para fechar, empurre para cima ou toque fora.',
+      'No **computador** e no **tablet deitado**, as Notificações ficam numa **coluna à direita**, sempre à vista. O **»** recolhe; o sino da faixa abre de novo.',
     ],
   },
   {

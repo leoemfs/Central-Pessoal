@@ -38,7 +38,7 @@
 |---|---|---|---|
 | **3A** | **E62** escolher as ferramentas da barra de cada módulo | M | 👀 |
 | **3B** | **E71** listas longas em grade | M/G | 👀 |
-| **3C** | **E87** notificações em coluna fixa no computador (há uma prévia de 22/12 no branch `claude/beautiful-wozniak-qfup0f`; conferir se outra sessão está nele) | M | 👀 |
+| **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); faltam as **partes 3 e 4 do E88** (largura toda em 2 colunas) | M + M | aprovado |
 | **3D** | **M34** Listas: filmes e séries | M | 👀 |
 | **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta · M35.2 GPS com a tela ligada | M + M | 👀 |
 | **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |
@@ -95,6 +95,6 @@
 | `ccr-7d047f28-9zmvix` | documento da versão PC | já feito (E35) |
 | `ccr-0b26c90e-ee2rqv` | decisões do Android de 15/11 | trocadas pelo estudo de 05/12; ver a pergunta acima |
 | `ccr-e98ace2e-nqqsq6` | ideia "Sincronizar agora" | **estava perdida**; agora é o 4H |
-| `claude/beautiful-wozniak-qfup0f` | prévia do E87 (22/12) | **não entrou**; ver 3C |
+| `claude/beautiful-wozniak-qfup0f` | prévia do E87 (22/12) | **não entrou**; E87 já feito (v0.293.0) |
 
 - **Nenhum código ficou perdido.** Os branches antigos podem ser apagados quando o Leonardo quiser (não é necessário).

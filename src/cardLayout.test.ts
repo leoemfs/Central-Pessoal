@@ -86,6 +86,13 @@ test('E74: menu e coluna abertos por padrão; escolha guardada', () => {
   assert.equal(s.menuCollapsed && s.sideCollapsed, true);
 });
 
+test('E87: no tablet deitado, uma coluna aberta por vez; notificações por padrão', () => {
+  assert.equal(normalize({}).settings.midPanel, 'avisos');
+  assert.equal(normalize({ settings: { midPanel: 'menu' } }).settings.midPanel, 'menu');
+  assert.equal(normalize({ settings: { midPanel: 'nenhum' } }).settings.midPanel, 'nenhum');
+  assert.equal(normalize({ settings: { midPanel: 'x' } }).settings.midPanel, 'avisos');
+});
+
 test('E84: arrastar põe o item no lugar do outro, e os do meio andam uma casa', () => {
   assert.deepEqual(reorder(['a', 'b', 'c', 'd'], 'a', 'c'), ['b', 'c', 'a', 'd']);
   assert.deepEqual(reorder(['a', 'b', 'c', 'd'], 'd', 'b'), ['a', 'd', 'b', 'c']);

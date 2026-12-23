@@ -1,9 +1,9 @@
 # E88 · Navegação no computador e em tablets (inclui o E87)
 
-**Situação:** levantamento e prévia simples feitos em 22/12, **aguardando aprovação**. Nada construído.
+**Situação:** prévia **aprovada em 22/12**. **Partes 1 e 2 feitas (v0.293.0)**; faltam a 3 e a 4, uma sessão cada.
 **Prévia:** `docs/previas/e88-telas-grandes.png` (substitui a do E87). No celular nada muda.
 
-## Levantamento (v. atual, dados fictícios do robô)
+## Levantamento (antes da v0.293.0, dados fictícios do robô)
 49 telas em 4 formatos de hoje (computador 1440 aberto e recolhido, tablet deitado 1180, tablet em pé 820), mais um teste com a largura toda. Nenhum erro e nada saindo da tela. Foi vista a tela de entrada de cada endereço; **telas de dentro e janelas não entraram**, e várias estavam com poucos dados.
 
 | Onde | O que acontece hoje |
@@ -23,14 +23,14 @@
 
 ## Coluna de Notificações (E87)
 - **1280 px ou mais:** Notificações em cima (rolagem própria), "Sempre à vista" embaixo; um só » recolhe tudo. O sino sai do topo. Recolhida, o sino com o número é o primeiro ícone da faixa.
-- **900 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
-- **Menos de 900 px:** sino no topo, como hoje.
+- **1000 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
+- **Menos de 1000 px:** sino no topo, como antes (entre 900 e 999 a coluna espremeria os widgets).
 
 ## Partes
 | Parte | O quê | Tam. |
 |---|---|---|
-| 1 | **Início sem widgets gigantes** (notebook e tablet em pé): 4 colunas a partir de ~560 px, menus mais estreitos abaixo de 1440 e tablet em pé na largura da tela | P/M |
-| 2 | **Coluna de Notificações** (E87) | M |
+| 1 ✅ | **Início sem widgets gigantes** (notebook e tablet em pé): 4 colunas a partir de ~560 px, menus mais estreitos abaixo de 1440 e tablet em pé na largura da tela | P/M |
+| 2 ✅ | **Coluna de Notificações** (E87) | M |
 | 3 | **Largura toda, 1º grupo:** a base das 2 colunas + Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso | M |
 | 4 | **Largura toda, 2º grupo:** as outras telas da lista | M |
 
