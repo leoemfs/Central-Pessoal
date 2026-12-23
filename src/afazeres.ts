@@ -37,12 +37,15 @@ export interface TodoItem {
 
 export function allTodos(d: AppData): TodoItem[] {
   const out: TodoItem[] = [];
+  // I7: o combinado que virou tarefa aparece uma vez só, como tarefa.
+  const turned = new Set(d.tasks.filter((t) => t.from?.startsWith('combinado/')).map((t) => t.from!.split('/')[2]));
   for (const t of d.tasks) {
     out.push({ key: `tarefa:${t.id}`, source: 'tarefa', parentId: t.id, itemId: t.id, title: t.title, due: t.due, done: t.done, from: '', to: '', high: t.priority === 'alta', tag: t.tag });
   }
   for (const m of d.career.meetings) {
     const name = m.title.trim() || (m.with.trim() ? `Reunião com ${m.with.trim()}` : 'Reunião');
     for (const x of m.todos) {
+      if (turned.has(x.id)) continue;
       out.push({ key: `combinado:${m.id}:${x.id}`, source: 'combinado', parentId: m.id, itemId: x.id, title: x.text.trim() || 'Combinado sem nome', due: null, done: x.done, from: name, to: `carreira/abrir-m-${m.id}`, high: false, tag: '' });
     }
   }

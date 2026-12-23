@@ -183,6 +183,11 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
   } as JournalEntry;
 }
 
+/** I7: `from` só vale como texto. */
+function dropBadFrom(x: { from?: unknown }) {
+  if ('from' in x && (typeof x.from !== 'string' || !x.from)) delete x.from;
+}
+
 export function fixTask(r: Rec, now: string): Task {
   const t = {
     ...(r as object),
@@ -199,12 +204,13 @@ export function fixTask(r: Rec, now: string): Task {
   } as Task;
   if ('origin' in t && (typeof t.origin !== 'string' || !t.origin)) delete t.origin;
   if ('step' in t && (typeof t.step !== 'string' || !t.step)) delete t.step;
+  dropBadFrom(t);
   return t;
 }
 
 export function fixEvent(r: Rec): CalendarEvent | null {
   if (!isDate(r.date)) return null;
-  return {
+  const e = {
     ...(r as object),
     id: r.id as string,
     title: str(r.title) || 'Sem título',
@@ -215,13 +221,15 @@ export function fixEvent(r: Rec): CalendarEvent | null {
     remind: r.remind !== false,
     people: Array.isArray(r.people) ? [...new Set((r.people as unknown[]).filter((x): x is string => typeof x === 'string' && !!x))] : [],
   } as CalendarEvent;
+  dropBadFrom(e);
+  return e;
 }
 
 /** M5: a regra de um compromisso que se repete. */
 export function fixEventSeries(r: Rec): EventSeries | null {
   if (!isDate(r.start)) return null;
   const texts = (x: unknown) => (Array.isArray(x) ? [...new Set((x as unknown[]).filter((v): v is string => typeof v === 'string' && !!v))] : []);
-  return {
+  const e = {
     ...(r as object),
     id: r.id as string,
     freq: r.freq === 'mes' || r.freq === 'ano' ? r.freq : 'semana',
@@ -235,6 +243,8 @@ export function fixEventSeries(r: Rec): EventSeries | null {
     remind: r.remind !== false,
     people: texts(r.people),
   } as EventSeries;
+  dropBadFrom(e);
+  return e;
 }
 
 export function fixCategory(r: Rec): Category {

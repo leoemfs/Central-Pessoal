@@ -5,9 +5,10 @@ import { remove, upsert } from '../actions';
 import type { Priority, Task } from '../types';
 import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
+import { VeioDe } from './VeioDe';
 import { go, useEditLink, useSubAction } from '../router';
 import type { ViewProps } from '../App';
-import { Chips, Empty, Field, Icon, IconButton, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 
 const PRIORITY_LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 const PRIORITY_ORDER: Record<Priority, number> = { alta: 0, media: 1, baixa: 2 };
@@ -102,7 +103,7 @@ function TodoRow({ item, onToggle }: { item: TodoItem; onToggle: () => void }) {
   );
 }
 
-export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; defaultDue?: string; preset?: { title: string; due: string | null }; onClose: () => void }) {
+export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; defaultDue?: string; preset?: { title: string; due: string | null; from?: string }; onClose: () => void }) {
   const { data, update } = useStore();
   const [title, setTitle] = useState(task?.title ?? preset?.title ?? '');
   const [remind, setRemind] = useState(task?.remind === true);
@@ -110,6 +111,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'media');
   const [tag, setTag] = useState(task?.tag ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
+  const from = task ? task.from : preset?.from;
 
   function save() {
     if (!title.trim()) return;
@@ -126,8 +128,10 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         createdAt: task?.createdAt ?? new Date().toISOString(),
         remind: remind && Boolean(due),
         ...(task?.step ? { step: task.step } : {}),
+        ...(from ? { from } : {}),
       }),
     );
+    if (!task && from) notify('Tarefa criada', 'Está em Agenda › Tarefas.');
     onClose();
   }
 
@@ -157,6 +161,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
           }}
         />
       )}
+      {task && <VeioDe from={from} onLeave={onClose} />}
       <Field label="O que precisa ser feito?">
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Renovar documento" />
       </Field>

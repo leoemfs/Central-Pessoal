@@ -73,7 +73,7 @@ export function materializeEvents(d: AppData, today: string = todayISO(), month?
     for (const day of occurrences(s, from, to)) {
       const id = stableId(s.id, day);
       if (have.has(id) || s.skip.includes(day)) continue;
-      created.push({ id, title: s.title, date: day, time: s.time, location: s.location, description: s.description, remind: s.remind, people: [...s.people], serie: s.id, serieDay: day });
+      created.push({ id, title: s.title, date: day, time: s.time, location: s.location, description: s.description, remind: s.remind, people: [...s.people], ...(s.from ? { from: s.from } : {}), serie: s.id, serieDay: day });
     }
   }
   return kept.length === d.events.length && !created.length ? d : { ...d, events: [...kept, ...created] };
@@ -88,6 +88,8 @@ export interface EventFields {
   description: string;
   remind: boolean;
   people: string[];
+  /** I7: de onde veio. */
+  from?: string;
 }
 export interface RepeatRule {
   freq: RepeatFreq;

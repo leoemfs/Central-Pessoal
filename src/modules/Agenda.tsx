@@ -8,9 +8,10 @@ import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
 import { addDays, addMonths, daysInMonth, formatDMY, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
-import { Chips, Empty, Field, Icon, MonthNav, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { Chips, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 import { Cols } from '../Cols';
 import { TaskForm } from './Tarefas';
+import { VeioDe } from './VeioDe';
 import { DaySheet } from './DaySheet';
 import { usePageMenu } from '../PageMenu';
 import { AgendaGuideCard, AgendaGuideSheet } from './AgendaGuia';
@@ -263,7 +264,7 @@ function ScopeSheet({ title, text, day, onlyNext, onPick, onClose }: { title: st
   );
 }
 
-export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string; repeat?: RepeatFreq }; onClose: () => void; onSaved?: (date: string) => void }) {
+export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string; repeat?: RepeatFreq; from?: string }; onClose: () => void; onSaved?: (date: string) => void }) {
   const { data, update } = useStore();
   const [remind, setRemind] = useState(event?.remind !== false);
   const [title, setTitle] = useState(event?.title ?? preset?.title ?? '');
@@ -273,6 +274,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   const [description, setDescription] = useState(event?.description ?? '');
   const [peopleIds, setPeopleIds] = useState<string[]>(event?.people ?? []);
   const [picking, setPicking] = useState(false);
+  const from = event ? event.from : preset?.from;
   // M5: repetição. Compromisso criado por outro módulo ou por uma nota não repete por aqui.
   const serie = seriesOf(data, event);
   const canRepeat = !event || (!event.origin && !event.id.startsWith('nr-'));
@@ -292,10 +294,11 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
     if (!ready) return;
     if (serie) return setAsking('save');
     const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
-    const f = { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people };
+    const f = { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) };
     // O avulso que passa a repetir dá lugar à série (o primeiro dia é ele mesmo).
     if (rule) update((d) => addRepeat(event ? remove('events', event.id)(d) : d, f, rule));
     else update(upsert('events', { ...(event ?? {}), id: event?.id ?? uid(), ...f }));
+    if (!event && from) notify('Compromisso criado', 'Está na Agenda.');
     onSaved?.(date);
     onClose();
   }
@@ -306,7 +309,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
     if (asking === 'delete') update((d) => removeRepeat(d, event.id, scope));
     else {
       const people = peopleIds.filter((id) => data.people.some((p) => p.id === id));
-      update((d) => editRepeat(d, event.id, { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people }, rule, scope));
+      update((d) => editRepeat(d, event.id, { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) }, rule, scope));
       onSaved?.(date);
     }
     onClose();
@@ -342,6 +345,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
           }}
         />
       )}
+      {event && <VeioDe from={from} onLeave={onClose} />}
       <Field label="Título">
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" />
       </Field>

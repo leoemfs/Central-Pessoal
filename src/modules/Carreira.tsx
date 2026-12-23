@@ -7,7 +7,9 @@ import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage
 import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
 import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
-import { usePageMenu } from '../PageMenu';
+import { PageMenuButton, usePageMenu } from '../PageMenu';
+import { fromTodo } from '../veioDe';
+import { useVirar, VIRAR_ITEMS } from './Virar';
 import { Anexos } from './Anexos';
 import { cyclesToResume, projectsToResume, removeResume, RESUME_KINDS, resumeOf, upsertResume } from '../carreira';
 import type { ResumeItem, ResumeKind } from '../types';
@@ -543,6 +545,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
   const { data, update } = useStore();
   const projects = sortProjects(data.career.projects).active;
   const [todo, setTodo] = useState('');
+  const { virar, node: virarNode } = useVirar();
   const [postponing, setPostponing] = useState(false);
   const [pDate, setPDate] = useState('');
   const [pTime, setPTime] = useState('');
@@ -691,9 +694,11 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                   {t.done && <Icon name="check" size={13} />}
                 </button>
                 <span className={`row-body${t.done ? ' career-done' : ''}`}>{t.text}</span>
-                <button type="button" className="icon-btn" aria-label="Remover combinado" onClick={() => set({ todos: m.todos.filter((x) => x.id !== t.id) })}>
-                  <Icon name="x" size={14} />
-                </button>
+                <PageMenuButton
+                  label={`Opções de ${t.text || 'combinado'}`}
+                  items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
+                  onPick={(a) => (a === 'remover' ? set({ todos: m.todos.filter((x) => x.id !== t.id) }) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                />
               </li>
             ))}
           </ul>
@@ -703,6 +708,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
               Adicionar
             </button>
           </div>
+          {virarNode}
         </div>
         {m.repeatDays > 0 && !m.nextCreated && (
           <button type="button" className="btn soft" onClick={scheduleNext}>
