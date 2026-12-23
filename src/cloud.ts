@@ -5,10 +5,11 @@
  *   depois disso o app não abre janelas sozinho: aparece "Continuar sincronizando" (um toque).
  * - A situação da conexão é **deste aparelho** (localStorage), não vai nos dados nem no backup.
  * - Se outro aparelho salvou na nuvem, junta item por item (`mergeData`) antes de salvar.
+ * - O que sobe e desce, por partes, está em `nuvemPartes.ts` (C32).
  */
 import { useSyncExternalStore } from 'react';
 import type { AppData } from './types';
-import { deleteAttachment, downloadAttachment, DRIVE_FILE_SCOPE, DRIVE_SCOPE, downloadData, exportFile, findData, isAuthError, listAttachments, uploadAttachment, uploadData, whoAmI, type CloudFile, type ExportFile } from './drive';
+import { deleteAttachment, downloadAttachment, DRIVE_FILE_SCOPE, DRIVE_SCOPE, exportFile, isAuthError, listAttachments, uploadAttachment, whoAmI, type CloudFile, type ExportFile } from './drive';
 import { planFiles, referencedFiles } from './attachments';
 import { billNeedsTap, CALENDAR_DAYS, diffEvents, wantedEvents } from './calendarSync';
 import { notify } from './ui';
@@ -17,8 +18,7 @@ import { applyToApp, planTasks } from './tasksSync';
 import { CALENDAR_SCOPE, calendarExists, createCalendar, deleteCalendar, deleteEvent, insertEvent, listEvents, updateEvent } from './gcal';
 import { addDays, todayISO } from './utils';
 import { loadFile, localFileIds, removeFile, saveFile } from './files';
-import { normalize } from './data';
-import { mergeData } from './sync';
+import { syncData } from './nuvemPartes';
 import { uid } from './utils';
 
 /**
@@ -44,8 +44,10 @@ export interface CloudState {
   device: string;
   /** Quando este aparelho salvou (ou trouxe) a cópia pela última vez. */
   lastSavedAt: string | null;
-  /** Data do Drive da cópia que este aparelho conhece (a que salvou ou trouxe). */
+  /** Data do Drive da cópia inteira que este aparelho conhece (a que salvou ou trouxe). */
   lastCloudTime: string | null;
+  /** O mesmo para a lista das partes (C32). */
+  lastPartsTime?: string | null;
   status: CloudStatus;
   /** Com status 'escolher': a cópia que está na nuvem. */
   cloud: CloudFile | null;
@@ -208,12 +210,10 @@ function failed(e: unknown) {
   else patch({ status: 'erro' });
 }
 
-/** Partes que não entram na comparação (a cópia da nuvem não precisa delas iguais). */
-const comparable = (d: AppData) => JSON.stringify({ ...d, legacy: null });
-
 /**
  * Sincroniza agora: se outro aparelho salvou na nuvem, junta item por item (N9.2) e, se este
- * aparelho tem algo que a nuvem não tem, salva a junção. Sem acesso válido, só abre a janela do
+ * aparelho tem algo que a nuvem não tem, salva só as partes que mudaram (C32). Sem acesso válido, só abre
+ * a janela do
  * Google se `interactive` (veio de um toque).
  */
 export async function syncNow(interactive = false): Promise<void> {
@@ -236,20 +236,15 @@ export async function syncNow(interactive = false): Promise<void> {
   // Mudanças feitas durante a sincronização ficam para a próxima.
   const started = new Date().toISOString();
   try {
-    const cloud = await findData(token);
-    let toSave = getData()!;
-    let upload = !cloud || hasUnsaved(toSave, state);
-    if (cloud && cloud.modifiedTime !== state.lastCloudTime) {
-      const remote = normalize(await downloadData(token, cloud.id));
-      toSave = mergeData(toSave, remote);
-      mergeSink(remote);
-      upload = comparable(toSave) !== comparable(remote);
-      patch({ lastCloudTime: cloud.modifiedTime });
-    }
-    if (upload) {
-      const saved = await uploadData(token, JSON.stringify(toSave), state.device, cloud?.id ?? null);
-      patch({ lastCloudTime: saved.modifiedTime });
-    }
+    const toSave = await syncData({
+      token,
+      device: state.device,
+      data: getData()!,
+      known: { whole: state.lastCloudTime, parts: state.lastPartsTime ?? null },
+      unsaved: hasUnsaved(getData()!, state),
+      onRemote: mergeSink,
+      onKnown: (k) => patch({ lastCloudTime: k.whole, lastPartsTime: k.parts }),
+    });
     // Fotos: um problema aqui não desfaz a sincronização dos dados (tenta de novo na próxima).
     await syncFiles(token, toSave).catch((e: unknown) => {
       if (isAuthError(e)) throw e;
@@ -471,7 +466,7 @@ export async function connect(): Promise<'ok' | 'cancelado' | 'erro'> {
   try {
     const who = await whoAmI(token);
     const device = state?.device || uid();
-    set({ email: who.email, name: who.name, device, lastSavedAt: null, lastCloudTime: null, status: 'ok', cloud: null });
+    set({ email: who.email, name: who.name, device, lastSavedAt: null, lastCloudTime: null, lastPartsTime: null, status: 'ok', cloud: null });
     await syncNow(false);
     return state?.status === 'ok' ? 'ok' : 'erro';
   } catch (e) {
