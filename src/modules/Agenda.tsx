@@ -356,14 +356,14 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
       {canRepeat && (
         <div className="field">
           <span className="field-label">Repetir</span>
-          <Chips wrap label="Repetir" options={[{ value: 'nao' as const, label: 'Não repete' }, ...FREQS]} value={freq} onChange={setFreq} />
+          <Chips label="Repetir" options={[{ value: 'nao' as const, label: 'Não repete' }, ...FREQS]} value={freq} onChange={setFreq} />
           {freq !== 'nao' && date && <span className="field-hint">{repeatText(freq, anchor)}{time ? `, às ${time.replace(':', 'h').replace(/h00$/, 'h')}` : ', o dia todo'}</span>}
         </div>
       )}
       {canRepeat && freq !== 'nao' && (
         <div className="field">
           <span className="field-label">Termina</span>
-          <Chips wrap label="Termina" options={[{ value: 'nunca', label: 'Nunca' }, { value: 'data', label: 'Em uma data' }]} value={ends ? 'data' : 'nunca'} onChange={(v) => setEnds(v === 'data')} />
+          <Chips label="Termina" options={[{ value: 'nunca', label: 'Nunca' }, { value: 'data', label: 'Em uma data' }]} value={ends ? 'data' : 'nunca'} onChange={(v) => setEnds(v === 'data')} />
           {ends && <input type="date" className="input" aria-label="Termina em" min={date} value={until} onChange={(e) => setUntil(e.target.value)} />}
           {ends && <span className="field-hint">{badUntil ? (until ? 'Escolha uma data depois do primeiro dia.' : 'Escolha a data do último dia.') : untilText({ freq, until }, anchor)}</span>}
         </div>

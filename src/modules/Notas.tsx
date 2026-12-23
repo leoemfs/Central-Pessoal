@@ -507,7 +507,7 @@ function TransformSheet({ note, onClose, onDone }: { note: Note; onClose: () => 
           </div>
         )}
         {kind === 'lista' && (
-          <div className="chips" role="radiogroup" aria-label="Categoria da lista">
+          <div className="chips wrap" role="radiogroup" aria-label="Categoria da lista">
             {data.listCategories.map((c) => (
               <button key={c.id} type="button" role="radio" aria-checked={categoryId === c.id} className={`chip-btn${categoryId === c.id ? ' on' : ''}`} onClick={() => setCategoryId(c.id)}>
                 {c.name}

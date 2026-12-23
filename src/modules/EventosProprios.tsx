@@ -212,7 +212,7 @@ export function EventoSheet({ ev, onClose }: { ev?: Evento; onClose: () => void 
         <input className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Modo Caverna" />
       </label>
       <span className="field-label">Duração</span>
-      <Chips label="Duração" wrap value={DURACOES.some((x) => x.value === days) ? days : null} onChange={setDays} options={DURACOES} />
+      <Chips label="Duração" value={DURACOES.some((x) => x.value === days) ? days : null} onChange={setDays} options={DURACOES} />
       <label className="field">
         <span className="field-label">Ou quantos dias</span>
         <input className="input" type="number" inputMode="numeric" min={0} value={days === '0' ? '' : days} onChange={(e) => setDays(e.target.value || '0')} placeholder="Sem fim" />

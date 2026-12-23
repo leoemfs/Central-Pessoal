@@ -66,3 +66,46 @@ test('M7: revisão traz autocuidado, caixinhas e vales da semana', async () => {
   assert.equal(r.vouchers[0].spent, 42);
   assert.equal(r.vouchers[0].balance, 458);
 });
+
+test('I4: Saúde e Carreira na revisão, só com o que foi usado', async () => {
+  const { normalize } = await import('./data.ts');
+  const { careerReview, healthReview } = await import('./review.ts');
+  const { newAppt } = await import('./consultas.ts');
+  const { newMed, doseKey } = await import('./remedios.ts');
+  const { newMeeting, newProject } = await import('./carreira.ts');
+  const START = '2026-11-02';
+  const TODAY = '2026-11-06'; // sexta
+  const d = normalize({ version: 2 });
+  assert.equal(healthReview(d, START, TODAY), null, 'sem uso, sem bloco');
+  assert.equal(careerReview(d, START, TODAY), null);
+
+  const med = { ...newMed('m', '2026-11-05', ''), name: 'Vitamina', times: ['08:00', '20:00'] };
+  const h: AppData = {
+    ...d,
+    health: {
+      ...d.health,
+      sleep: { '2026-11-03': { bed: '23:00', wake: '06:00', feel: null }, '2026-11-04': { bed: '23:00', wake: '07:00', feel: null }, '2026-11-01': { bed: '23:00', wake: '02:00', feel: null } },
+      meds: [med],
+      taken: { '2026-11-05': { [doseKey('m', '08:00')]: '08:00', [doseKey('m', '20:00')]: '20:00' }, '2026-11-06': { [doseKey('m', '08:00')]: '08:00' } },
+      appts: [newAppt('a', 'consulta', '', { date: '2026-11-04', done: true }), newAppt('b', 'consulta', '', { date: '2026-11-05' }), newAppt('c', 'consulta', '', { date: '2026-10-05', done: true })],
+    },
+  };
+  assert.deepEqual(healthReview(h, START, TODAY), { sleep: { average: 450, nights: 2 }, water: null, meds: { full: 1, days: 2 }, appts: 1 });
+  const w: AppData = { ...d, health: { ...d.health, water: { ...d.health.water, days: { '2026-11-03': 2500, '2026-11-04': 300 } } } };
+  assert.deepEqual(healthReview(w, START, TODAY), { sleep: null, water: { met: 1, days: 5 }, meds: null, appts: 0 });
+  assert.equal(healthReview(w, '2026-11-09', TODAY), null, 'semana que ainda não começou');
+
+  const c: AppData = {
+    ...d,
+    career: {
+      ...d.career,
+      meetings: [{ ...newMeeting('r1', '2026-11-04'), title: 'Equipe' }, newMeeting('vazia', '2026-11-04'), { ...newMeeting('r2', '2026-11-10'), title: 'Outra' }],
+      projects: [
+        { ...newProject('p', ''), name: 'P', deliveries: [{ id: '1', text: 'a', date: '2026-11-03', done: true }, { id: '2', text: 'b', date: '2026-11-05', done: false }, { id: '3', text: 'c', date: '2026-10-20', done: false }, { id: '4', text: 'd', date: '2026-11-08', done: false }, { id: '5', text: 'e', date: null, done: false }] },
+        { ...newProject('q', ''), name: 'Q', status: 'concluido', deliveries: [{ id: '6', text: 'f', date: '2026-10-01', done: false }] },
+      ],
+    },
+  };
+  assert.deepEqual(careerReview(c, START, TODAY), { meetings: 1, deliveriesDone: 1, deliveries: 3, late: 2 });
+  assert.deepEqual(careerReview(c, '2026-10-26', TODAY), { meetings: 0, deliveriesDone: 0, deliveries: 0, late: 1 });
+});

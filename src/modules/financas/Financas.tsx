@@ -168,6 +168,7 @@ export function Financas({ route }: ViewProps) {
                   </div>
                   {bills.length > 0 && (
                     <Chips
+                      filter
                       label="Mostrar"
                       value={filter}
                       onChange={setFilter}

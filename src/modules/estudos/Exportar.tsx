@@ -65,7 +65,7 @@ export function ExportPage({ id }: { id: string }) {
       <section className="card st-export-form">
         <div className="field">
           <span className="field-label">Formato</span>
-          <div className="chips" role="radiogroup" aria-label="Formato">
+          <div className="chips wrap" role="radiogroup" aria-label="Formato">
             <button type="button" role="radio" aria-checked="true" className="chip-btn on">
               PDF
             </button>
@@ -112,7 +112,7 @@ export function ExportPage({ id }: { id: string }) {
               <b>
                 {m.name} <span className="muted small">({plural(m.ideas, 'ideia', 'ideias')})</span>
               </b>
-              <div className="chips" role="radiogroup" aria-label={`O que fazer com ${m.name}`}>
+              <div className="chips wrap" role="radiogroup" aria-label={`O que fazer com ${m.name}`}>
                 {(
                   [
                     ['nivel2', 'Resumir'],

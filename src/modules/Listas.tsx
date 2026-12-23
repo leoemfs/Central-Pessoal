@@ -10,7 +10,7 @@ import { remove, upsert } from '../actions';
 import { ExpenseDetail } from './financas/ExpenseDetail';
 import {
   addItemFromText, addListCategory, addPrice, AISLES, bestPrice, categoryOf, deleteListCategory, finishShopping, kindOf, latestPrices, launchBought, LIST_COLORS,
-  LIST_ICONS, LIST_KINDS, listEstimate, newItem, newList, perUnit, priceCheck, qtyText, removeItem, scaledQty, sendIngredients, sizeText, toggleItem, uncheckAll,
+  LIST_ICONS, LIST_KINDS, listEstimate, oddPrice, newItem, newList, perUnit, priceCheck, qtyText, removeItem, scaledQty, sendIngredients, sizeText, toggleItem, uncheckAll,
   updateItem, updateList, updateListCategory, variantLabel, itemCost, purchaseHistory, ensureProduct, findCatalog, marketEstimate, matchKey, parseItemText,
   catalogByAisle, createListWithItems, MARKET_CAT, packLabel, priceCategories, updateProduct, deleteProduct, updatePriceEntry, deletePriceEntry, mergeProducts,
   priceRange, productSuggestions, addShopItem, cheapest, ensureCategoryProduct, productsWithoutPrice, sizeOptions, packCount, payItem, paidTotal, lastPurchase,
@@ -360,7 +360,7 @@ function CategoryChips({ value, onChange, kind }: { value: string; onChange: (id
   const { data } = useStore();
   const cats = kind ? data.listCategories.filter((c) => c.kind === kind) : data.listCategories;
   return (
-    <div className="chips" role="radiogroup" aria-label="Categoria">
+    <div className="chips wrap" role="radiogroup" aria-label="Categoria">
       {cats.map((c) => (
         <button key={c.id} type="button" role="radio" aria-checked={value === c.id} className={`chip-btn${value === c.id ? ' on' : ''}`} onClick={() => onChange(c.id)}>
           <Icon name={c.icon as IconName} size={15} /> {c.name}
@@ -1029,6 +1029,19 @@ function writeAsk(v: boolean) {
   }
 }
 
+/** M25: "Confere?" quando o preço está muito acima ou abaixo dos outros do produto. Só avisa: salvar continua liberado. */
+function OddPriceTip({ odd }: { odd: ReturnType<typeof oddPrice> }) {
+  if (!odd) return null;
+  return (
+    <p className="tip warn" role="status">
+      <Icon name="alert" size={16} />
+      <span>
+        <b>Confere?</b> Está bem {odd.high ? 'acima' : 'abaixo'} do normal: os outros foram por volta de <b>{formatMoney(odd.normal)}</b>.
+      </span>
+    </p>
+  );
+}
+
 /** M3: "Quanto custou aqui?" ao marcar um item durante a compra. Opcional: "Só marcar" pula. */
 function PaySheet({ l, it, onClose, onStopAsking }: { l: UserList; it: ListItem; onClose: () => void; onStopAsking: () => void }) {
   const { data, update } = useStore();
@@ -1105,6 +1118,7 @@ function PaySheet({ l, it, onClose, onStopAsking }: { l: UserList; it: ListItem;
           <input className="input" inputMode="decimal" value={count} onChange={(e) => setCount(e.target.value)} />
         </Field>
       </div>
+      <OddPriceTip odd={oddPrice(data, p?.id, pack, v)} />
       {v && n !== 1 ? <p className="muted small">Total do item: {formatMoney(Math.round(v * n * 100) / 100)}</p> : null}
       <button
         type="button"
@@ -1308,6 +1322,7 @@ function FillSheet({ productIds, storeId, onClose }: { productIds: string[]; sto
   const sizes = p ? sizeOptions(data, p) : [];
   const brands = p ? [...new Set(data.variants.filter((v) => v.productId === p.id && v.brand).map((v) => v.brand))] : [];
   const v = parseNum(price);
+  const pack = sizeKey === 'outro' ? { size: parseNum(size) ?? 1, sizeUnit } : (sizes[Number(sizeKey)] ?? { size: 1, sizeUnit: p?.unit ?? 'un' });
   const last = i >= productIds.length - 1;
   const finish = (n: number) => {
     if (n) notify(n === 1 ? '1 preço anotado' : `${n} preços anotados`, 'Os totais da lista já foram atualizados.');
@@ -1324,8 +1339,7 @@ function FillSheet({ productIds, storeId, onClose }: { productIds: string[]; sto
         setStore(sid);
         setStoreName('');
       }
-      const sz = sizeKey === 'outro' ? { size: parseNum(size) ?? 1, sizeUnit } : (sizes[Number(sizeKey)] ?? { size: 1, sizeUnit: p.unit });
-      update(addPrice({ storeId: sid, productId: p.id, brand: brand.trim(), size: sz.size, sizeUnit: sz.sizeUnit, price: v }));
+      update(addPrice({ storeId: sid, productId: p.id, brand: brand.trim(), size: pack.size, sizeUnit: pack.sizeUnit, price: v }));
       writeDayStore(sid);
       n++;
       setSaved(n);
@@ -1395,6 +1409,7 @@ function FillSheet({ productIds, storeId, onClose }: { productIds: string[]; sto
           <Field label="Preço">
             <input className="input money large" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && next(true)} placeholder="0,00" />
           </Field>
+          <OddPriceTip odd={oddPrice(data, p.id, pack, v)} />
         </>
       )}
     </Sheet>
@@ -1848,6 +1863,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
             {tabs}
             {cats.length > 1 && (
           <Chips
+            filter
             label="Categoria de preços"
             value={cat}
             onChange={setCat}
@@ -2233,6 +2249,7 @@ function PriceEditSheet({ entryId, onClose }: { entryId: string; onClose: () => 
       <Field label="Valor">
         <input className="input money large" inputMode="decimal" value={price} onChange={(ev) => setPrice(ev.target.value)} placeholder="0,00" />
       </Field>
+      {sz ? <OddPriceTip odd={oddPrice(data, p.id, { size: sz, sizeUnit }, val, e.id)} /> : null}
       {val && sz ? <p className="muted small">= {formatMoney(perUnit({ id: '', productId: '', brand: '', size: sz, sizeUnit }, val))}/{p.unit}</p> : null}
     </Sheet>
   );
@@ -2289,6 +2306,7 @@ function PriceSheet({ categoryId, dayStore, onDayStore, onClose }: { categoryId:
   const matches = q.trim() && !prod && !isNew ? productSuggestions({ products: data.products.filter((p) => p.categoryId === categoryId) }, q, 6, isMarket) : [];
   const v = parseNum(price);
   const check = prod && variant && v ? priceCheck(data, variant, v) : null;
+  const odd = oddPrice(data, prod?.id, vars.find((x) => x.id === variant) ?? { size: parseNum(size) ?? 1, sizeUnit }, v);
   const last = prod && variant && store ? latestPrices(data).get(`${variant}|${store}`) : undefined;
   const storeLabel = (id: string) => data.stores.find((s) => s.id === id)?.name ?? storeName;
 
@@ -2465,7 +2483,8 @@ function PriceSheet({ categoryId, dayStore, onDayStore, onClose }: { categoryId:
         <input className="input money large" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0,00" />
       </Field>
       {last && <p className="muted small">Da última vez no {storeLabel(store)}: {formatMoney(last.price)} ({formatDMY(last.date)}).</p>}
-      {check?.best && check.diff > 0.05 && (
+      <OddPriceTip odd={odd} />
+      {!odd && check?.best && check.diff > 0.05 && (
         <p className="tip warn">
           <Icon name="alert" size={16} />
           <span>
@@ -2473,7 +2492,7 @@ function PriceSheet({ categoryId, dayStore, onDayStore, onClose }: { categoryId:
           </span>
         </p>
       )}
-      {check?.best && check.diff < -0.001 && (
+      {!odd && check?.best && check.diff < -0.001 && (
         <p className="tip">
           <Icon name="bolt" size={16} />
           <span>

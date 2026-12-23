@@ -19,7 +19,7 @@ function Chips<T extends string | number>({ label, options, value, onChange }: {
   return (
     <div className="jn-field">
       <span>{label}</span>
-      <div className="jn-chipset" role="group" aria-label={label}>
+      <div className="jn-chipset wrap" role="group" aria-label={label}>
         {options.map(([v, l]) => (
           <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>
             {l}

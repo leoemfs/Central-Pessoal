@@ -431,7 +431,7 @@ function DesafioSheet({ m, onClose }: { m: Metodo; onClose: () => void }) {
         ))}
       </div>
       <span className="field-label">Por quanto tempo</span>
-      <Chips label="Por quanto tempo" wrap value={days} onChange={setDays} options={DURACOES} />
+      <Chips label="Por quanto tempo" value={days} onChange={setDays} options={DURACOES} />
       <div className="cr-do cr-load">
         <span className="carga-top">
           <span>Sua carga</span>

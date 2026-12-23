@@ -119,6 +119,33 @@ export function priceCheck(d: Pick<AppData, 'prices' | 'variants'>, variantId: s
   return { perUnit: u, best, diff: u / best.perUnit - 1 };
 }
 
+/** M25: quantas vezes acima ou abaixo do normal já merece um "Confere?". */
+export const ODD_TIMES = 3;
+
+/**
+ * M25: preço fora do normal (ex.: digitado sem a vírgula). O normal é o do meio (mediana) entre os preços
+ * já anotados do produto, por kg, litro ou unidade; só avisa com 2 ou mais. `normal` vem no tamanho digitado.
+ * `skipId`: o próprio preço, ao corrigir.
+ */
+export function oddPrice(d: Pick<AppData, 'prices' | 'variants'>, productId: string | undefined, pack: { size: number; sizeUnit: ProductVariant['sizeUnit'] }, price: number | null, skipId?: string): { normal: number; high: boolean } | null {
+  if (!productId || !price || !(price > 0) || !(pack.size > 0)) return null;
+  // Só compara peso com peso, litro com litro e unidade com unidade.
+  const measure = (u: ProductVariant['sizeUnit']) => (u === 'g' || u === 'kg' ? 'kg' : u === 'ml' || u === 'L' ? 'L' : 'un');
+  const vars = new Map(d.variants.filter((v) => v.productId === productId && measure(v.sizeUnit) === measure(pack.sizeUnit)).map((v) => [v.id, v]));
+  const units = d.prices
+    .filter((p) => p.id !== skipId && p.price > 0 && vars.has(p.variantId))
+    .map((p) => perUnit(vars.get(p.variantId)!, p.price))
+    .sort((a, b) => a - b);
+  if (units.length < 2) return null;
+  const mid = units.length >> 1;
+  const usual = units.length % 2 ? units[mid] : (units[mid - 1] + units[mid]) / 2;
+  const mine = { id: '', productId, brand: '', ...pack };
+  const times = perUnit(mine, price) / usual;
+  // A folga evita que a conta com vírgula perca o "3 vezes" exato.
+  if (times < ODD_TIMES - 1e-9 && times > 1 / ODD_TIMES + 1e-9) return null;
+  return { normal: Math.round(usual * (unitFactor(mine) || 1) * 100) / 100, high: times > 1 };
+}
+
 /** Quanto a lista de mercado sai em cada mercado (itens sem preço naquele mercado ficam de fora e são contados). */
 export function listEstimate(d: Pick<AppData, 'prices' | 'variants' | 'stores' | 'products'>, l: UserList, onlyDone = false) {
   const latest = latestPrices(d);

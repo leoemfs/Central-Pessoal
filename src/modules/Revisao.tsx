@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import { useStore } from '../store';
 import { upsert } from '../actions';
-import { defaultReviewWeek, weekReview, weekStart } from '../review';
+import { careerReview, defaultReviewWeek, healthReview, weekReview, weekStart } from '../review';
 import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
@@ -38,6 +38,9 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
     const w = studyWeek(data.study, r.start, r.end < today ? r.end : today);
     return w.topicsDone.length || w.noteDays || w.cycles.length || w.focusMinutes ? w : null;
   }, [data.study, data.settings.hiddenModules, r.start, r.end, today]);
+  // I4: Saúde (mora em Corpo e mente) e Carreira, só com o que foi usado na semana.
+  const health = useMemo(() => (data.settings.hiddenModules.includes('nucleo') ? null : healthReview(data, start, today)), [data, start, today]);
+  const career = useMemo(() => (data.settings.hiddenModules.includes('carreira') ? null : careerReview(data, start, today)), [data, start, today]);
   const company = useMemo(() => weekCompany(data.people, r.start, r.end), [data.people, r.start, r.end]);
   // N18: quantas vezes começou com 2 minutos (só soma, nunca aparece como falha).
   const began = data.settings.hiddenModules.includes('destravar') ? 0 : startsBetween(data, r.start, r.end);
@@ -186,6 +189,43 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
           )}
         </section>
 
+        {health && (
+          <section className="card">
+            <div className="card-head">
+              <h2>Saúde</h2>
+              <a className="link" href="#/saudereg">Abrir</a>
+            </div>
+            <dl className="detail-rows">
+              {health.sleep && (
+                <div>
+                  <dt>Sono médio</dt>
+                  <dd>
+                    {fmtDuration(health.sleep.average)} <span className="muted small">· {health.sleep.nights === 1 ? '1 noite' : `${health.sleep.nights} noites`}</span>
+                  </dd>
+                </div>
+              )}
+              {health.water && (
+                <div>
+                  <dt>Dias na meta de água</dt>
+                  <dd>{health.water.met} de {health.water.days}</dd>
+                </div>
+              )}
+              {health.meds && (
+                <div>
+                  <dt>Dias com todos os remédios</dt>
+                  <dd>{health.meds.full} de {health.meds.days}</dd>
+                </div>
+              )}
+              {health.appts > 0 && (
+                <div>
+                  <dt>Consultas e exames feitos</dt>
+                  <dd>{health.appts}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        )}
+
         {r.routines.total > 0 && (
           <section className="card">
             <div className="card-head">
@@ -324,6 +364,35 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
             </div>
           </dl>
         </section>
+
+        {career && (
+          <section className="card">
+            <div className="card-head">
+              <h2>Carreira</h2>
+              <a className="link" href="#/carreira">Abrir</a>
+            </div>
+            <dl className="detail-rows">
+              {career.meetings > 0 && (
+                <div>
+                  <dt>Reuniões na semana</dt>
+                  <dd>{career.meetings}</dd>
+                </div>
+              )}
+              {career.deliveries > 0 && (
+                <div>
+                  <dt>Entregas da semana feitas</dt>
+                  <dd>{career.deliveriesDone} de {career.deliveries}</dd>
+                </div>
+              )}
+              {career.late > 0 && (
+                <div>
+                  <dt>Entregas atrasadas</dt>
+                  <dd className="orange">{career.late}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        )}
 
         {/* N17.4: com quem você esteve (só com a lista de Pessoas; nunca como falha). */}
         {!data.settings.hiddenModules.includes('pessoas') && data.people.length > 0 && (

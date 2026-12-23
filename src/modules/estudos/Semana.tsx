@@ -439,7 +439,7 @@ function RoutineSheet({ onClose }: { onClose: () => void }) {
         </div>
         <div className="field">
           <span className="field-label">Meta por semana</span>
-          <div className="chips" role="radiogroup" aria-label="Meta por semana">
+          <div className="chips wrap" role="radiogroup" aria-label="Meta por semana">
             {[1, 2, 3, 4, 5, 7, 10].map((h) => (
               <button key={h} type="button" role="radio" aria-checked={r.goalHours === h} className={`chip-btn${r.goalHours === h ? ' on' : ''}`} onClick={() => patch({ goalHours: h })}>
                 {h}h

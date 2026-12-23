@@ -17006,14 +17006,17 @@ a.quick-tile {
   text-align: left;
 }
 
-/* M61 (08/12): em Conte sobre você as fichas ficam todas à mostra, quebrando linha (exceção à rolagem para o lado). */
-.chips.wrap {
+/* M61 + E76: fichas de escolha ficam todas à mostra, quebrando linha; a rolagem para o lado é só dos filtros. */
+.chips.wrap,
+.jn-chipset.wrap {
   flex-wrap: wrap;
   overflow-x: visible;
   -webkit-mask-image: none;
   mask-image: none;
 }
-.chips.wrap > * {
+.chips.wrap > *,
+.jn-chipset.wrap > * {
+  max-width: 100%;
   white-space: normal;
 }
 

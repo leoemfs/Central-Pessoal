@@ -139,7 +139,7 @@ export function Diario({ route }: ViewProps) {
       <PageHeader
         title="Meu diário"
         actions={!searching && <MonthNav label={formatMonth(month)} onPrev={() => changeMonth(addMonths(month, -1))} onNext={() => changeMonth(addMonths(month, 1))} pick={{ month, onPick: changeMonth, badge: (m) => { const n = counts.get(m) ?? 0; return n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : null; } }} />}
-        tabs={(!searching || q) && pool.length > 0 ? <Chips label="Etiqueta" value={tagFilter} onChange={(v) => { setTagFilter(v === tagFilter ? '' : v); setOpen(null); }} options={tagOptions} /> : undefined}
+        tabs={(!searching || q) && pool.length > 0 ? <Chips filter label="Etiqueta" value={tagFilter} onChange={(v) => { setTagFilter(v === tagFilter ? '' : v); setOpen(null); }} options={tagOptions} /> : undefined}
       />
 
       {searching && (

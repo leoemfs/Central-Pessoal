@@ -358,7 +358,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
         <div className="field">
           <span className="field-label">Nos próximos meses</span>
           <input className="input" value={shortText} onChange={(e) => setShortText(e.target.value)} placeholder="Ex.: correr 5 km" aria-label="Meta para os próximos meses" />
-          <div className="chips ex">
+          <div className="chips ex wrap">
             {EX_SHORT.map((t) => (
               <button key={t} type="button" className="chip-btn" onClick={() => setShortText(t)}>
                 {t}
@@ -369,7 +369,7 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
         <div className="field">
           <span className="field-label">Daqui a um ano ou mais</span>
           <input className="input" value={longText} onChange={(e) => setLongText(e.target.value)} placeholder="Ex.: juntar R$ 10 mil" aria-label="Meta para daqui a um ano ou mais" />
-          <div className="chips ex">
+          <div className="chips ex wrap">
             {EX_LONG.map((t) => (
               <button key={t} type="button" className="chip-btn" onClick={() => setLongText(t)}>
                 {t}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyData, normalize, seedCategories } from './data.ts';
 import { addExpense } from './finance.ts';
 import {
-  mergeProducts, addShopItem, cheapest, ensureCategoryProduct,
+  mergeProducts, oddPrice, addShopItem, cheapest, ensureCategoryProduct,
   catalogByAisle, createListWithItems, deletePriceEntry, deleteProduct, itemCost, packLabel, priceCategories, updatePriceEntry, updateProduct,
   lastPurchase, packCount, paidTotal, payItem,
   ensureProduct, linkMarketItems, marketEstimate, matchKey, priceRange, productSuggestions, productsWithoutPrice, sizeOptions,
@@ -430,4 +430,29 @@ test('M59 c: concluir compra no débito desconta da conta escolhida', async () =
   d = finishShopping(l.id, { total: 80, storeName: 'Assaí', categoryId: 'cat', reset: true, accountId: 'nu' }, '2026-12-08')(d);
   assert.equal(d.expenses[0].method, 'debito');
   assert.equal(accountBalance(d, acc), 420);
+});
+
+test('M25: avisa preço 3 vezes acima ou abaixo do normal, com 2 ou mais anteriores', () => {
+  let d = seedCategories(emptyData());
+  const add = (price: number, size = 1, sizeUnit: 'L' | 'ml' | 'un' = 'L') => {
+    d = addPrice({ storeName: 'Assaí', productName: 'Leite', unit: 'L', size, sizeUnit, price })(d);
+  };
+  add(4.49);
+  const id = d.products[0].id;
+  const L = { size: 1, sizeUnit: 'L' as const };
+  assert.equal(oddPrice(d, id, L, 4490), null, 'um preço só ainda não diz o normal');
+  add(4.49);
+  assert.deepEqual(oddPrice(d, id, L, 4490), { normal: 4.49, high: true });
+  assert.deepEqual(oddPrice(d, id, L, 0.45), { normal: 4.49, high: false });
+  assert.equal(oddPrice(d, id, L, 13.4), null);
+  assert.ok(oddPrice(d, id, L, 13.47), '3 vezes certinho já avisa');
+  assert.equal(oddPrice(d, id, L, 1.6), null);
+  assert.deepEqual(oddPrice(d, id, { size: 500, sizeUnit: 'ml' }, 449), { normal: 2.25, high: true }, 'o normal vem no tamanho digitado');
+  assert.equal(oddPrice(d, id, { size: 12, sizeUnit: 'un' }, 449), null, 'não compara litro com unidade');
+  assert.equal(oddPrice(d, id, L, null), null);
+  assert.equal(oddPrice(d, undefined, L, 10), null);
+  add(4490); // um erro antigo não vira o normal
+  assert.deepEqual(oddPrice(d, id, L, 4490), { normal: 4.49, high: true });
+  assert.deepEqual(oddPrice(d, id, L, 4490, d.prices[2].id), { normal: 4.49, high: true }, 'ao corrigir, o próprio preço não conta');
+  assert.equal(oddPrice({ ...d, prices: d.prices.slice(1) }, id, L, 4.49, d.prices[1].id), null);
 });

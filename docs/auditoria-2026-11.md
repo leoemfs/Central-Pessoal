@@ -39,6 +39,8 @@
 - **Correção proposta:** rodar `npm test` antes de publicar e em todo PR. Custo zero para o uso do Claude.
 
 ### C6. Sequência de hábitos fica lenta para quem nunca falha (média)
+> **Corrigido na v0.298.0:** 25 hábitos com 5 anos sem falha caíram de 41 ms para 8 ms na primeira conta e quase zero nas seguintes. O teto de 10 anos foi mantido, para não mudar nenhum resultado.
+
 - **Teste:** 25 hábitos sem nenhuma falha. Calcular as sequências leva 26 ms com 1 ano, 50 ms com 3 anos e **86 ms com 5 anos** (no computador; no celular, de 4 a 6 vezes mais). Esse cálculo roda toda vez que o Início ou o Núcleo é desenhado.
 - É o caso curioso em que **quanto mais disciplinada a pessoa, mais lento o app**.
 - **Correção proposta:** calcular com contas de dias (sem criar uma data por dia) e guardar o resultado enquanto o hábito não muda. Também tirar o teto de 3.700 dias (10 anos).
@@ -48,6 +50,8 @@
 - **Correção proposta:** gravar por coleção (despesas, diário, hábitos… cada uma na sua gaveta) e só a que mudou. O app já sabe o que mudou, então a mudança é pequena e segura. Ajuda também o app Android e a futura sincronização (N9).
 
 ### C8. Faturas recalculadas do zero (baixa)
+> **Corrigido na v0.298.0:** as compras são separadas por fatura numa passada só (`src/finance.ts`).
+
 - Início, Agenda e Próximos percorrem **todas as compras do cartão para cada mês de fatura**. Com 5 anos e 1 cartão: 6 ms; com 10 anos: 24 ms; multiplica por cartão.
 - **Correção proposta:** agrupar as compras por fatura numa passada só.
 

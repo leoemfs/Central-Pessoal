@@ -1,5 +1,5 @@
 /**
- * Revisão semanal: junta Núcleo, Finanças, Agenda e Diário de uma semana (segunda a domingo).
+ * Revisão semanal: junta Núcleo, Finanças, Agenda, Diário, Saúde e Carreira de uma semana (segunda a domingo).
  */
 import type { AppData, Expense, Habit, JournalEntry } from './types.ts';
 import { getInvoice, invoiceMonths, openBills, type Bill } from './finance.ts';
@@ -10,6 +10,9 @@ import { voucherBalance } from './vouchers.ts';
 import { routineTips, routineWeek, type RoutineTip, type RoutineWeek } from './rotinas.ts';
 import { isSaving, signedMove } from './boxes.ts';
 import { semanaDesafios } from './desafios.ts';
+import { healthWeek } from './saude.ts';
+import { dosesOn } from './remedios.ts';
+import { isBlankMeeting } from './carreira.ts';
 
 /** Segunda-feira da semana de `day`. */
 export function weekStart(day: string): string {
@@ -125,6 +128,52 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
     /** Aprender com o uso (M54): blocos pulados várias vezes no mesmo horário, com um novo horário sugerido. */
     routineTips: routineTips(d.rotinas, start, last, today),
   };
+}
+
+/** I4: Saúde na semana. Cada parte só vem quando foi usada (null ou 0 = não mostra). */
+export interface HealthReview {
+  sleep: { average: number; nights: number } | null;
+  /** Dias que bateram a meta, dos dias já passados. */
+  water: { met: number; days: number } | null;
+  /** Dias com todas as doses, dos dias que tinham dose. */
+  meds: { full: number; days: number } | null;
+  appts: number;
+}
+
+export function healthReview(d: Pick<AppData, 'health' | 'habits'>, start: string, today: string = todayISO()): HealthReview | null {
+  if (!d.health || start > today) return null;
+  const w = healthWeek(d, start, today);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((x) => x <= today);
+  const doseDays = days.filter((x) => dosesOn(d, x).length > 0).length;
+  const out: HealthReview = {
+    sleep: w.sleepAvg === null ? null : { average: w.sleepAvg, nights: w.nights },
+    water: w.waterDays ? { met: w.waterMet, days: days.length } : null,
+    meds: doseDays ? { full: w.meds.fullDays, days: doseDays } : null,
+    appts: d.health.appts.filter((a) => a.done && inRange(a.date, start, addDays(start, 6))).length,
+  };
+  return out.sleep || out.water || out.meds || out.appts ? out : null;
+}
+
+/** I4: Carreira na semana: reuniões e entregas dos projetos com data nela. */
+export interface CareerReview {
+  meetings: number;
+  /** Entregas com data na semana: feitas e total (a entrega não guarda o dia em que foi feita). */
+  deliveriesDone: number;
+  deliveries: number;
+  /** Abertas com data vencida até o fim da semana, em projetos não concluídos. */
+  late: number;
+}
+
+export function careerReview(d: Pick<AppData, 'career'>, start: string, today: string = todayISO()): CareerReview | null {
+  const end = addDays(start, 6);
+  const inWeek = d.career.projects.flatMap((p) => p.deliveries).filter((x) => inRange(x.date, start, end));
+  const out: CareerReview = {
+    meetings: d.career.meetings.filter((m) => inRange(m.date, start, end) && !isBlankMeeting(m)).length,
+    deliveriesDone: inWeek.filter((x) => x.done).length,
+    deliveries: inWeek.length,
+    late: d.career.projects.filter((p) => p.status !== 'concluido').flatMap((p) => p.deliveries).filter((x) => !x.done && x.date && x.date < today && x.date <= end).length,
+  };
+  return out.meetings || out.deliveries || out.late ? out : null;
 }
 
 /** Caixinhas na semana: quanto entrou, quanto saiu e o saldo de cada uma que mexeu. */

@@ -333,20 +333,23 @@ type Tab = 'dieta' | 'remedios' | 'consultas' | 'medidas';
 
 /** PE2: aba Saúde de Corpo e mente, com as partes Dieta · Remédios · Consultas · Medidas (antes, a casa da Saúde). */
 export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; tabs: ReactNode; acts: SaudeActs }) {
-  const [tab, setTab] = useState<Tab>(route.sub === 'consultas' || route.sub.startsWith('abrir-') ? 'consultas' : 'dieta');
+  const [tab, setTab] = useState<Tab>(route.sub.startsWith('abrir-m-') ? 'remedios' : route.sub === 'consultas' || route.sub.startsWith('abrir-') ? 'consultas' : 'dieta');
   const { editPlan, newPlan: createPlan, editMed, newMed: createMed } = acts;
   const { data } = useStore();
-  // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete).
+  // Vindo da Agenda: #/saude/abrir-c-<id> (consulta) ou abrir-r-<id> (check-up que se repete); do aviso da dose: abrir-m-<id> (remédio, I5).
   useEffect(() => {
     if (route.sub === 'consultas') {
       setTab('consultas');
       cleanAddress(route.path);
       return;
     }
-    const m = /^abrir-([cr])-(.+)$/.exec(route.sub);
+    const m = /^abrir-([crm])-(.+)$/.exec(route.sub);
     if (!m) return;
-    setTab('consultas');
-    if (m[1] === 'c') {
+    setTab(m[1] === 'm' ? 'remedios' : 'consultas');
+    if (m[1] === 'm') {
+      const med = data.health.meds.find((x) => x.id === m[2]);
+      if (med) editMed(med);
+    } else if (m[1] === 'c') {
       const a = data.health.appts.find((x) => x.id === m[2]);
       if (a) acts.editAppt(a);
     } else {
@@ -796,7 +799,7 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
           </Field>
           <div className="field">
             <span className="field-label">Vale em</span>
-            <div className="chips" role="group" aria-label="Dias da variação">
+            <div className="chips wrap" role="group" aria-label="Dias da variação">
               {DOW.map((l, d) => (
                 <button key={d} type="button" aria-label={DOW_NAME[d]} aria-pressed={v.days.includes(d)} className={`chip-btn${v.days.includes(d) ? ' on' : ''}`} onClick={() => setP(toggleVariantDay(p, v.id, d))}>
                   {l}
@@ -1180,7 +1183,7 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
         <span className="field-label">Dias</span>
         <Chips<string> label="Dias" value={everyDay ? 'todos' : 'alguns'} onChange={(v) => setM({ ...m, days: v === 'todos' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5] })} options={[{ value: 'todos', label: 'Todo dia' }, { value: 'alguns', label: 'Alguns dias' }]} />
         {!everyDay && (
-          <div className="chips" role="group" aria-label="Dias da semana">
+          <div className="chips wrap" role="group" aria-label="Dias da semana">
             {DOW.map((l, d) => (
               <button key={d} type="button" aria-label={DOW_NAME[d]} aria-pressed={m.days.includes(d)} className={`chip-btn${m.days.includes(d) ? ' on' : ''}`} onClick={() => setM({ ...m, days: m.days.includes(d) ? m.days.filter((x) => x !== d) : [...m.days, d].sort() })}>
                 {l}

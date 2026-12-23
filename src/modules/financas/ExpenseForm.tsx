@@ -255,7 +255,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
         {isCard && !lockMethod && (
           <div className="field">
             <span className="field-label">Cartão</span>
-            <div className="chips">
+            <div className="chips wrap">
               {data.cards.map((c) => (
                 <button key={c.id} type="button" className={`chip-btn${cardId === c.id ? ' on' : ''}`} aria-pressed={cardId === c.id} onClick={() => setCardId(c.id)}>
                   <span className="dot" style={{ background: c.color }} /> {c.name}
@@ -271,7 +271,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
         {isVoucher && !lockMethod && (
           <div className="field">
             <span className="field-label">Vale</span>
-            <div className="chips">
+            <div className="chips wrap">
               {data.vouchers.map((v) => (
                 <button key={v.id} type="button" className={`chip-btn${voucherId === v.id ? ' on' : ''}`} aria-pressed={voucherId === v.id} onClick={() => setVoucherId(v.id)}>
                   <span className="dot" style={{ background: v.color }} /> {v.name}
@@ -306,7 +306,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
         {card && choices.length > 0 && (
           <div className="field">
             <span className="field-label">{kind === 'parcelada' ? 'A 1ª parcela entra na fatura de' : 'Entra na fatura de'}</span>
-            <div className="chips" role="radiogroup" aria-label="Fatura">
+            <div className="chips wrap" role="radiogroup" aria-label="Fatura">
               {choices.map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={chosen === m} className={`chip-btn${chosen === m ? ' on' : ''}`} onClick={() => setInvoice(m)}>
                   {formatMonth(m).split(' ')[0].toLowerCase()} · vence {formatDMY(invoiceDueDate(card, m)).slice(0, 5)}
