@@ -46,6 +46,8 @@
 - **Correção proposta:** calcular com contas de dias (sem criar uma data por dia) e guardar o resultado enquanto o hábito não muda. Também tirar o teto de 3.700 dias (10 anos).
 
 ### C7. O banco inteiro é regravado a cada mudança (média, cresce com o tempo)
+> **Corrigido na v0.301.0:** cada parte tem a sua gaveta e só a que mudou é gravada. Com 4,9 MB, um toque grava 0,36 MB.
+
 - Cada toque que muda algo regrava **todos** os dados (despesas, diário, notas…). Com 1 ano (1 MB), não se nota. Com 5 anos (4,6 MB), cada gravação custa uns 30 ms no computador e de 150 a 250 ms no celular.
 - **Correção proposta:** gravar por coleção (despesas, diário, hábitos… cada uma na sua gaveta) e só a que mudou. O app já sabe o que mudou, então a mudança é pequena e segura. Ajuda também o app Android e a futura sincronização (N9).
 

@@ -1,5 +1,4 @@
 /** Armazenamento local em IndexedDB, com localStorage como reserva se o IndexedDB falhar ou não estiver disponível. */
-import { pickNewest } from './reserva';
 
 const DB_NAME = 'central-pessoal';
 const STORE = 'kv';
@@ -62,19 +61,47 @@ export async function dbSet(key: string, value: unknown): Promise<'ok' | 'reserv
   return 'ok';
 }
 
-/** C4: lê as duas cópias (principal e reserva) e devolve a mais nova. */
-export async function dbGetNewest<T>(key: string): Promise<{ value: T | undefined; from: 'principal' | 'reserva' }> {
-  const main = await dbGet<T>(key);
-  let reserve: unknown;
-  try {
-    const raw = localStorage.getItem(FALLBACK_PREFIX + key);
-    reserve = raw ? JSON.parse(raw) : undefined;
-  } catch {
-    reserve = undefined;
-  }
-  const r = pickNewest(main, reserve);
-  return { value: r.value as T | undefined, from: r.from };
+/** Várias leituras e gravações numa transação só: ou vale tudo, ou nada. */
+export function dbTransaction(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => void): Promise<void> {
+  return openDb().then(
+    (db) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE, mode);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+        try {
+          fn(tx.objectStore(STORE));
+        } catch (e) {
+          // Um pedido recusado na hora: os que já foram feitos não podem valer sozinhos.
+          tx.abort();
+          reject(e);
+        }
+      }),
+  );
 }
+
+/** C4: a cópia de reserva, no localStorage. */
+export const dbReserve = {
+  get(key: string): unknown {
+    try {
+      const raw = localStorage.getItem(FALLBACK_PREFIX + key);
+      return raw ? JSON.parse(raw) : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  set(key: string, value: unknown): void {
+    localStorage.setItem(FALLBACK_PREFIX + key, JSON.stringify(value));
+  },
+  remove(key: string): void {
+    try {
+      localStorage.removeItem(FALLBACK_PREFIX + key);
+    } catch {
+      /* ignora */
+    }
+  },
+};
 
 export async function dbDelete(key: string): Promise<void> {
   try {

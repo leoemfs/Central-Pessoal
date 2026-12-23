@@ -86,6 +86,7 @@ O endereço fica `https://<usuario>.github.io/Central-Pessoal/`. Para instalar n
 ## Dados e backup
 
 - Os dados ficam no IndexedDB do navegador. O app pede ao navegador armazenamento persistente.
+- **Gravação por partes (C7):** cada parte dos dados (despesas, diário, notas…) é gravada separada, e só a que mudou (`src/dados.ts` e `src/partes.ts`). Quem vinha de uma versão até a v0.300 tem os dados separados na primeira abertura; o registro único antigo fica guardado como reserva. Se duas abas gravam ao mesmo tempo, as mudanças são juntadas.
 - **Cópia de reserva (C4):** se o navegador não deixar gravar no IndexedDB (ex.: espaço cheio), o app grava uma cópia de reserva (localStorage) e mostra um aviso vermelho pedindo para exportar um backup. Ao abrir, o app compara as duas cópias pelas datas de alteração e usa a mais nova; quando o IndexedDB volta a gravar, a reserva é apagada. Regra em `src/reserva.ts`.
 - Cada aparelho tem os seus próprios dados. Use **Ajustes → Exportar / Importar** para backup ou para levar os dados a outro aparelho. O Início avisa quando o último backup tem mais de 30 dias.
 - **Lembretes no Google Agenda (N9.5, Configurações › Contas e sincronização):** com o interruptor ligado, o app cria a agenda **"Central Pessoal"** no Google Agenda (permissão `calendar.app.created`: só mexe nela) e põe os próximos 60 dias de **compromissos** (Agenda e Carreira; na hora, 1 h, aviso 1 dia antes na mesma hora e 30 min antes; sem hora, às 9h da véspera e do dia), **contas a pagar** ("💸 Pagar: … · R$", às 9h) e **tarefas com data** ("☑️ …", às 9h), cada tipo com seu interruptor. **Google Agenda (E61):** no cartão da conta, a linha "Google Agenda · N avisos" abre a página `#/ajustes/conta/agenda`: quando a agenda foi atualizada e **Atualizar agora**; um liga/desliga por tipo (Compromissos, Contas a pagar, Tarefas, **Remédios**) com quantos itens e quando avisa; e **O que vai para a agenda**, com fichas Tudo · Compromissos · Contas · Tarefas (e Remédios/Rotina quando há) e a lista por dia (hora, bolinha da cor do tipo, nome e aviso); tocar no item abre o módulo dele. O celular avisa pelo app Google Agenda. Só de ida: mudou, pagou, concluiu ou excluiu no app, o evento muda ou sai na próxima sincronização; o que mudar no Google não volta. Pagou uma conta com o acesso ao Google vencido (dura 1 hora): o app avisa "O aviso dela ainda está no Google Agenda" com o botão **Atualizar**, que tira o aviso na hora (C19). O id do evento é fixo pelo item (dois aparelhos não duplicam). Num aparelho sem a permissão da agenda aparece "Dar acesso à agenda neste aparelho". Desligar pergunta se apaga a agenda do Google. Regras em `src/calendarSync.ts`; chamadas em `src/gcal.ts`. Cada aviso leva o link **Abrir no app**, que abre a ficha certa (I5, v0.298.0; `src/avisoLink.ts`).
@@ -177,6 +178,8 @@ src/
   incomes.ts         receitas, recorrência e balanço do mês
   incomes.test.ts    testes das receitas
   data.ts            formato dos dados, categorias padrão e migração
+  dados.ts           onde os dados moram no aparelho: ler, gravar só o que mudou, migração (C7)
+  partes.ts          separa e junta os dados em partes e acha o que mudou (C7)
   db.ts              IndexedDB (e cópia de reserva)
   reserva.ts         escolhe a cópia mais nova ao abrir (C4)
   sync.ts            Datas de alteração e exclusões (N9.0)

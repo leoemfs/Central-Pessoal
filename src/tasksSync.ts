@@ -8,6 +8,7 @@
  * - O Google guarda só a data (sem hora), igual às tarefas do app.
  */
 import type { AppData, Task } from './types.ts';
+import { keepRoutineLink } from './rotinaAgenda.ts';
 import { uid } from './utils.ts';
 
 export interface GTask {
@@ -86,7 +87,7 @@ export function planTasks(d: AppData, google: GTask[], now: string = new Date().
     if (sameContent(t, g)) continue;
     if (g.updated > appAt) {
       const body = readMark(g.notes).body;
-      plan.toApp.push({ task: { ...t, title: g.title, notes: body, due: g.due, done: g.done, doneAt: g.done ? (t.doneAt ?? g.updated) : null }, at: g.updated });
+      plan.toApp.push({ task: keepRoutineLink({ ...t, title: g.title, notes: body, due: g.due, done: g.done, doneAt: g.done ? (t.doneAt ?? g.updated) : null }), at: g.updated });
     } else plan.update.push({ id: g.id, task: toWrite(t) });
   }
 

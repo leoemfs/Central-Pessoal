@@ -7,6 +7,7 @@
  */
 import type { AppData, Metamorfose, Task } from './types.ts';
 import { consistency } from './habits.ts';
+import { keepRoutineLink } from './rotinaAgenda.ts';
 import { fmtDuration, lastDays, nightsAverage, waterOn, waterSetup } from './saude.ts';
 import { addDays } from './utils.ts';
 
@@ -193,7 +194,7 @@ export function settlePending(d: AppData, taskId: string, choice: OrgChoice, tod
   if (choice === 'deixar') return { ...d, tasks: d.tasks.filter((t) => t.id !== taskId) };
   return {
     ...d,
-    tasks: d.tasks.map((t) => (t.id !== taskId ? t : choice === 'feito' ? { ...t, done: true, doneAt: today } : { ...t, due: addDays(today, 7) })),
+    tasks: d.tasks.map((t) => (t.id !== taskId ? t : choice === 'feito' ? { ...t, done: true, doneAt: today } : keepRoutineLink({ ...t, due: addDays(today, 7) }))),
   };
 }
 

@@ -9,16 +9,17 @@ import { checkUnlock, markActive, markVisit } from './journey';
 import { INCOME_AHEAD, materializeIncomes } from './incomes';
 import { materializeVouchers } from './vouchers';
 import { materializeEvents } from './repete';
-import { dbGet, dbGetNewest, dbSet, requestPersistence } from './db';
+import { readData, saveData } from './dados';
+import { requestPersistence } from './db';
 import { addMonths, monthKey, todayISO } from './utils';
 import { mergeData, pruneDeleted, trackChanges } from './sync';
 import { flushSave, scheduleSave, setDataSource, startCloud } from './cloud';
 import { cleanFiles } from './files';
 import { referencedFiles } from './attachments';
 
-const KEY = 'data';
 const LEGACY_LOCALSTORAGE_KEY = 'central-pessoal:v1';
-const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('central-pessoal') : null;
+// C7: nome novo, para uma aba ainda na versão antiga não reler o registro único, que parou no tempo.
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('central-pessoal:partes') : null;
 
 /** Gera as contas fixas que já deveriam existir (ex.: virou o mês com o app aberto) e registra a visita do dia. */
 const generate = (d: AppData) =>
@@ -28,7 +29,7 @@ const catchUp = (d: AppData) => trackChanges(d, generate(d));
 
 async function loadData(): Promise<AppData> {
   // C4: se a última gravação foi para a reserva, ela é a mais nova e vale ela.
-  let { value: raw } = await dbGetNewest<unknown>(KEY);
+  let raw = await readData();
   if (raw === undefined) {
     // Primeira vez nesta versão: traz os dados do protótipo (localStorage), se houver.
     try {
@@ -76,12 +77,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const d = pending.current;
     if (!d) return;
     pending.current = null;
-    dbSet(KEY, d)
-      .then((where) => {
+    saveData(d)
+      .then(({ where, changed, data: saved }) => {
         setSaveError(where === 'reserva' ? 'reserva' : null);
-        channel?.postMessage('saved');
+        if (changed) channel?.postMessage('saved');
+        // Outra aba tinha gravado antes: o que foi juntado passa a valer aqui também.
+        if (saved !== d) setData((prev) => (prev === d || !prev ? saved : mergeData(prev, saved)));
         // N9.3: fotos excluídas saem do aparelho.
-        cleanFiles(referencedFiles(d), d.deleted).catch(() => undefined);
+        cleanFiles(referencedFiles(saved), saved.deleted).catch(() => undefined);
       })
       .catch(() => setSaveError('falhou'));
   }, []);
@@ -131,12 +134,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', onShow);
     window.addEventListener('pagehide', flush);
     // Outra aba salvou: recarrega.
-    const onMessage = () =>
-      dbGet<unknown>(KEY).then((raw) => {
-        if (raw === undefined) return;
-        fromOtherTab.current = true;
-        setData(normalize(raw));
-      });
+    const onMessage = () => {
+      // Há mudança daqui esperando para gravar: a gravação já junta as duas.
+      if (pending.current) return;
+      readData()
+        .then((raw) => {
+          if (raw === undefined) return;
+          const other = normalize(raw);
+          if (pending.current) {
+            // Mudou aqui durante a leitura: junta, e a gravação que já está marcada leva o resultado.
+            pending.current = mergeData(pending.current, other);
+            setData((prev) => (prev ? mergeData(prev, other) : other));
+            return;
+          }
+          fromOtherTab.current = true;
+          setData(other);
+        })
+        .catch(() => undefined);
+    };
     channel?.addEventListener('message', onMessage);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
