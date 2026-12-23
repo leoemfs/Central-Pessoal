@@ -20,7 +20,7 @@ Cada rodada apaga a `saida/` da anterior. O `--de=N` usa o que ficou guardado em
 - `robo.cjs`: sobe o `vite preview`, abre o celular simulado e muda o relógio do app para cada
   dia (só a data e a hora; o resto do navegador segue normal). Os dados ficam guardados de um dia
   para o outro, como num celular de verdade. Também guarda os erros do console e as confirmações
-  do navegador.
+  do app (`r.confirmar()` toca no "sim"); se surgir uma janela do navegador, ela entra como erro.
 - `rotina.cjs`: quem é a pessoa, o que ela faz em cada dia e as conferências. Ela leva um
   **caderno** com o que espera ver (despesas, receitas, caixinhas, hábitos, dias de uso) e o robô
   compara com a tela e com os dados gravados no aparelho.

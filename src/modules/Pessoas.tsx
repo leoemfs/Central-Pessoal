@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet, Toggle } from '../ui';
+import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet, Toggle } from '../ui';
 import {
   agoLabel, avatarOf, eventsWith, locationLabel, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
@@ -381,8 +381,8 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
         <button
           type="button"
           className="btn danger"
-          onClick={() => {
-            if (confirm(`Tirar ${person.name} da sua lista de pessoas?`)) {
+          onClick={async () => {
+            if (await ask(`Tirar ${person.name} da sua lista de pessoas?`, { yes: 'Tirar' })) {
               update(removePerson(person.id));
               onClose();
             }

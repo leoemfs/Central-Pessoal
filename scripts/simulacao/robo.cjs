@@ -116,13 +116,8 @@ async function rodarDia(ctx, dia) {
   }
   const p = await prepararPagina(ctx, dia.n, dia.hora || '08:30');
   const r = robo(p, dia.n);
-  // Confirmações padrão do navegador (confirm): anota o texto e aceita só quando o passo pede.
-  p.on('dialog', async (dlg) => {
-    diaAtual.dialogos = diaAtual.dialogos || [];
-    diaAtual.dialogos.push(dlg.message());
-    log('  [confirmação do navegador] ' + dlg.message());
-    if (r.aceitarConfirmacao) await dlg.accept(); else await dlg.dismiss();
-  });
+  // O app não usa mais a janela do navegador (C26): se aparecer uma, é defeito.
+  p.on('dialog', async (dlg) => { registrarConsole('JANELA DO NAVEGADOR: ' + dlg.message()); await dlg.dismiss(); });
   await p.goto(BASE + '#/inicio');
   await p.waitForTimeout(1200);
   caderno.diasDeUso.add(diaAtual.data);
@@ -174,7 +169,7 @@ function robo(p, n) {
     async outroCelular(hora) {
       const c = await p.context().browser().newContext({ ...devices['Pixel 7'], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
       const p2 = await prepararPagina(c, n, hora || '10:00');
-      p2.on('dialog', async (dlg) => { log('  [confirmação do navegador, outro celular] ' + dlg.message()); await dlg.accept(); });
+      p2.on('dialog', async (dlg) => { registrarConsole('JANELA DO NAVEGADOR (outro celular): ' + dlg.message()); await dlg.dismiss(); });
       return { p: p2, close: () => c.close() };
     },
     async passo(nome, fn) {
@@ -223,6 +218,17 @@ function robo(p, n) {
         await p.getByText(item, { exact: true }).last().click();
         await p.waitForTimeout(450);
       }
+    },
+    /** Responde "sim" à confirmação do app (C26) e anota a pergunta. */
+    async confirmar(pg = p) {
+      const sim = pg.locator('[data-confirm="sim"]');
+      await sim.waitFor({ timeout: 5000 });
+      const txt = (await pg.locator('.sheet').last().locator('h2').innerText()).trim();
+      diaAtual.dialogos = diaAtual.dialogos || [];
+      diaAtual.dialogos.push(txt);
+      log('  [confirmação] ' + txt);
+      await sim.click();
+      await sim.waitFor({ state: 'detached', timeout: 5000 });
     },
     async tocar(texto, onde) {
       await (onde || folha()).getByText(texto, { exact: true }).first().click();

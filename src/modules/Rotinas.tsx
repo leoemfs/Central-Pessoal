@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { go, useSubAction } from '../router';
 import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
-import { Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
+import { ask, Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HABIT_COLORS, HabitCheck, qtyText } from './Habitos';
@@ -823,8 +823,8 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
     notify('Modelo copiado', 'Troque o que for diferente, como o bloco das 18:30.');
     onClose();
   }
-  function del() {
-    if (!window.confirm(`Apagar o modelo "${draft.name}"? Os dias que usavam ficam sem rotina.`)) return;
+  async function del() {
+    if (!(await ask(`Apagar o modelo "${draft.name}"?`, { text: 'Os dias que usavam ficam sem rotina.', yes: 'Apagar' }))) return;
     update(deleteModel(draft.id));
     onClose();
   }

@@ -595,6 +595,22 @@ button {
   color: var(--red-text);
   border-color: var(--border-strong);
 }
+/* Confirmação (C26): botão cheio, só para o que apaga ou substitui dados. */
+.btn.danger-fill {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+.btn.danger-fill:hover {
+  filter: brightness(1.08);
+}
+.ask-text {
+  margin: 0;
+  color: var(--muted);
+}
+.sheet-head h2 {
+  overflow-wrap: anywhere;
+}
 .btn.ghost {
   border-color: transparent;
 }

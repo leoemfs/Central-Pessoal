@@ -9,7 +9,7 @@ import { VeioDe } from './VeioDe';
 import { keepRoutineLink } from '../rotinaAgenda';
 import { go, useEditLink, useSubAction } from '../router';
 import type { ViewProps } from '../App';
-import { Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { ask, Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 
 const PRIORITY_LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 
@@ -63,7 +63,7 @@ export function TasksPanel({ filter, onEdit }: { filter: TodoFilter; onEdit: (t:
             type="button"
             className="btn small ghost red"
             style={{ marginTop: 8 }}
-            onClick={() => confirm(`Excluir ${doneCount} tarefa(s) concluída(s)? Combinados, entregas e passos continuam na origem.`) && update((d) => ({ ...d, tasks: d.tasks.filter((t) => !t.done) }))}
+            onClick={async () => (await ask(doneCount === 1 ? 'Excluir a tarefa concluída?' : `Excluir as ${doneCount} tarefas concluídas?`, { text: 'Combinados, entregas e passos continuam na origem.' })) && update((d) => ({ ...d, tasks: d.tasks.filter((t) => !t.done) }))}
           >
             Limpar tarefas concluídas
           </button>
@@ -135,7 +135,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
       footer={
         <div className="btn-row">
           {task && (
-            <button type="button" className="btn danger" onClick={() => { if (confirm(`Excluir "${task.title}"?`)) { update(remove('tasks', task.id)); onClose(); } }}>
+            <button type="button" className="btn danger" onClick={async () => { if (await ask(`Excluir "${task.title}"?`)) { update(remove('tasks', task.id)); onClose(); } }}>
               <Icon name="trash" size={18} /> Excluir
             </button>
           )}

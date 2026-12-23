@@ -6,7 +6,7 @@ import {
 } from '../../incomes';
 import type { Category, Income } from '../../types';
 import { formatDMY, formatMoney, formatMonth, todayISO } from '../../utils';
-import { CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { ask, CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
 import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
@@ -277,9 +277,9 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
+            onClick={async () => {
               if (inc.seriesId) setDeleting(true);
-              else if (confirm(`Excluir "${inc.description}"?`)) remove('one');
+              else if (await ask(`Excluir "${inc.description}"?`)) remove('one');
             }}
           >
             <Icon name="trash" size={18} /> Excluir

@@ -7,7 +7,7 @@ import type { JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
-import { Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
+import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { entryStart, fromEntry } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -142,8 +142,8 @@ export function Diario({ route }: ViewProps) {
     setTagFilter('');
   }
 
-  function del(e: JournalEntry) {
-    if (confirm(`Excluir o registro "${entryTitle(e)}"?`)) update(remove('journal', e.id));
+  async function del(e: JournalEntry) {
+    if (await ask(`Excluir o registro "${entryTitle(e)}"?`)) update(remove('journal', e.id));
   }
 
   const cards: CardDef[] = searching

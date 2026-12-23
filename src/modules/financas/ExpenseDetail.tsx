@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../../store';
 import { deleteExpense, KIND_LABEL, paidDate, payExpense, PAYMENT_LABEL, unpayExpense, type Scope } from '../../finance';
 import { formatDMY, formatMoney, formatMonth, pad } from '../../utils';
-import { Icon, Pill, Sheet } from '../../ui';
+import { ask, Icon, Pill, Sheet } from '../../ui';
 import { afterBillPaid } from '../../cloud';
 import { ExpenseForm } from './ExpenseForm';
 import { PaySheet } from './PaySheet';
@@ -33,9 +33,9 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
     onClose();
   }
 
-  function askDelete() {
+  async function askDelete() {
     if (e!.seriesId) return setDeleting(true);
-    if (confirm(`Excluir "${e!.description}"?`)) remove('one');
+    if (await ask(`Excluir "${e!.description}"?`)) remove('one');
   }
 
   return (

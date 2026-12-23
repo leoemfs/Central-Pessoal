@@ -86,10 +86,9 @@ async function editarValor(r, desc, mes, novo) {
 
 async function excluirDespesa(r, desc, mes) {
   await abrirDespesa(r, desc, mes);
-  r.aceitarConfirmacao = true; // "Excluir" usa a confirmação padrão do navegador
   await r.tocar('Excluir');
+  await r.confirmar();
   await r.p.waitForTimeout(500);
-  r.aceitarConfirmacao = false;
   if (await r.p.locator('main').getByText(desc, { exact: true }).count()) throw new Error('a despesa continua na lista depois de excluir');
   r.caderno.despesas.find((x) => x.desc === desc && !x.apagada).apagada = true;
 }
@@ -435,6 +434,7 @@ async function celularNovo(r) {
     await p2.goto(r.base + '#/ajustes/backup');
     await p2.waitForTimeout(700);
     await p2.locator('input[type=file]').setInputFiles(r.caderno.extras.backup);
+    await r.confirmar(p2);
     await p2.waitForTimeout(1200);
     const msg = await p2.locator('main').innerText();
     r.anotar('celular novo, depois de importar: ' + (msg.match(/Backup importado[^\n]*/)?.[0] || 'sem mensagem de sucesso'));
@@ -457,8 +457,8 @@ async function celularNovo(r) {
 async function apagarEDesfazer(r) {
   const antes = resumoDados(await r.dados());
   await r.ir('ajustes/armazenamento');
-  r.aceitarConfirmacao = true;
   await r.p.locator('#aj-apagar').click();
+  await r.confirmar();
   await r.p.waitForTimeout(800);
   const vazio = await r.dados();
   r.conferir('Apagar tudo: despesas no aparelho', (vazio.expenses || []).length, 0);
@@ -467,8 +467,8 @@ async function apagarEDesfazer(r) {
   const desfazer = r.p.getByRole('button', { name: /^Desfazer "apagar tudo"/ });
   r.conferir('Apagar tudo: botão Desfazer aparece', await desfazer.count() > 0, true);
   await desfazer.click();
+  await r.confirmar();
   await r.p.waitForTimeout(1000);
-  r.aceitarConfirmacao = false;
   compararResumos(r, 'Desfazer apagar × antes', antes, resumoDados(await r.dados()));
 }
 

@@ -4,7 +4,7 @@ import { remove } from '../../actions';
 import { adjustVoucherBalance, newVoucher, VOUCHER_COLORS, voucherStatus } from '../../vouchers';
 import type { VoucherCard } from '../../types';
 import { formatDMY, formatMoney, monthKey, todayISO } from '../../utils';
-import { Empty, Field, Icon, MoneyInput, notify, Pill, Segmented, Sheet, Toggle } from '../../ui';
+import { ask, Empty, Field, Icon, MoneyInput, notify, Pill, Segmented, Sheet, Toggle } from '../../ui';
 import { CreditCardVisual, useCategoryOf } from './shared';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -166,8 +166,8 @@ export function VoucherDetail({ id, onClose, onEdit }: { id: string; onClose: ()
   ]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 30);
-  function del() {
-    if (!confirm(`Excluir o vale "${v!.name}"? As compras e recargas já lançadas continuam em Finanças.`)) return;
+  async function del() {
+    if (!(await ask(`Excluir o vale "${v!.name}"?`, { text: 'As compras e recargas já lançadas continuam em Finanças.' }))) return;
     update(remove('vouchers', v!.id));
     onClose();
   }

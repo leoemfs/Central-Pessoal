@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { useSwipeMonth } from './useSwipeMonth';
@@ -491,7 +491,7 @@ export function useBackToClose(onClose: () => void) {
 
 const openSheets: symbol[] = [];
 
-export function Sheet({ title, badge, onClose, children, footer, size }: { title: ReactNode; badge?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'wide' }) {
+export function Sheet({ title, badge, onClose, children, footer, size, noX }: { title: ReactNode; badge?: ReactNode; onClose: () => void; children?: ReactNode; footer?: ReactNode; size?: 'wide'; noX?: boolean }) {
   const close = useRef(onClose);
   close.current = onClose;
   const [me] = useState(() => Symbol('sheet'));
@@ -531,11 +531,13 @@ export function Sheet({ title, badge, onClose, children, footer, size }: { title
         <header className="sheet-head">
           <h2>{title}</h2>
           {badge}
-          <button type="button" className="icon-btn" onClick={() => close.current()} aria-label="Fechar">
-            <Icon name="x" />
-          </button>
+          {!noX && (
+            <button type="button" className="icon-btn" onClick={() => close.current()} aria-label="Fechar">
+              <Icon name="x" />
+            </button>
+          )}
         </header>
-        <div className="sheet-body">{children}</div>
+        {children && <div className="sheet-body">{children}</div>}
         {footer && <footer className="sheet-foot">{footer}</footer>}
       </div>
     </div>,
@@ -634,6 +636,86 @@ export function Fullscreen({ onClose, label, className = '', children }: { onClo
       {children}
     </div>,
     document.body,
+  );
+}
+
+// ---------- Confirmação (C26) ----------
+
+type AskOpts = {
+  /** O que acontece depois, em uma ou duas frases. */
+  text?: string;
+  /** Nome da ação no botão (padrão "Excluir"). */
+  yes?: string;
+  no?: string;
+  /** Não apaga nem substitui dados: botão na cor de destaque em vez do vermelho. */
+  safe?: boolean;
+};
+type AskMsg = AskOpts & { id: number; title: string; done: (ok: boolean) => void };
+let askSeq = 0;
+let showAsk: ((q: AskMsg) => void) | null = null;
+
+/** Pergunta antes de excluir (no lugar do `confirm` do navegador): `if (await ask('Excluir "X"?')) …`. Fechar = não. */
+export function ask(title: string, opts: AskOpts = {}): Promise<boolean> {
+  // Aberta por um item de menu: primeiro o menu termina de fechar.
+  return new Promise((done) => setTimeout(() => settled(() => (showAsk ? showAsk({ ...opts, id: ++askSeq, title, done }) : done(false))), 0));
+}
+
+/** Espera o histórico voltar da entrada da janela que acabou de fechar (`history.back` não é na hora). */
+function settled(then: () => void, start = performance.now()) {
+  if (ignorePops > 0 && performance.now() - start < 500) setTimeout(() => settled(then, start), 10);
+  else then();
+}
+
+/** Mostra as perguntas do `ask` (uma vez só, no App). */
+export function Confirms() {
+  const [q, setQ] = useState<AskMsg | null>(null);
+  const cur = useRef<AskMsg | null>(null);
+  const noRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    showAsk = (next) => {
+      cur.current?.done(false);
+      cur.current = next;
+      setQ(next);
+    };
+    return () => {
+      showAsk = null;
+    };
+  }, []);
+  // Começa no Cancelar: um Enter sem querer não apaga nada. Ao fechar, o foco volta para onde estava.
+  useEffect(() => {
+    if (!q) return;
+    const before = document.activeElement as HTMLElement | null;
+    noRef.current?.focus({ preventScroll: true });
+    return () => before?.focus?.({ preventScroll: true });
+  }, [q]);
+  function answer(ok: boolean) {
+    const x = cur.current;
+    if (!x) return;
+    cur.current = null;
+    flushSync(() => setQ(null));
+    // Quem perguntou pode fechar a janela de trás logo em seguida.
+    settled(() => x.done(ok));
+  }
+  if (!q) return null;
+  return (
+    <Sheet
+      key={q.id}
+      title={q.title}
+      noX
+      onClose={() => answer(false)}
+      footer={
+        <div className="btn-row">
+          <button ref={noRef} type="button" className="btn" onClick={() => answer(false)}>
+            {q.no ?? 'Cancelar'}
+          </button>
+          <button type="button" className={`btn ${q.safe ? 'primary' : 'danger-fill'}`} data-confirm="sim" onClick={() => answer(true)}>
+            {q.yes ?? 'Excluir'}
+          </button>
+        </div>
+      }
+    >
+      {q.text && <p className="ask-text">{q.text}</p>}
+    </Sheet>
   );
 }
 
