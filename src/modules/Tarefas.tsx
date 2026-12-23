@@ -6,6 +6,7 @@ import type { Priority, Task } from '../types';
 import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
 import { VeioDe } from './VeioDe';
+import { keepRoutineLink } from '../rotinaAgenda';
 import { go, useEditLink, useSubAction } from '../router';
 import type { ViewProps } from '../App';
 import { Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
@@ -107,7 +108,9 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   function save() {
     if (!title.trim()) return;
     update(
-      upsert('tasks', {
+      upsert('tasks', keepRoutineLink({
+        // Editar guarda o que a janela não mostra (ex.: `origin`, a ligação com o bloco da rotina).
+        ...task,
         id: task?.id ?? uid(),
         title: title.trim(),
         notes: notes.trim(),
@@ -118,9 +121,8 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         doneAt: task?.doneAt ?? null,
         createdAt: task?.createdAt ?? new Date().toISOString(),
         remind: remind && Boolean(due),
-        ...(task?.step ? { step: task.step } : {}),
         ...(from ? { from } : {}),
-      }),
+      })),
     );
     if (!task && from) notify('Tarefa criada', 'Está em Agenda › Tarefas.');
     onClose();

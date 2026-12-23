@@ -118,15 +118,15 @@ async function cartao(r, nome, fecha, vence) {
 
 async function receita(r, d) {
   await r.ir('financas');
-  await r.mais('Nova receita');
+  await r.mais('Nova entrada');
   const f = r.folha();
-  await r.dinheiro(f.getByLabel('Valor da receita'), d.valor);
+  await r.dinheiro(f.getByLabel('Valor da entrada'), d.valor);
   await r.tocar('Salário, freelance, bônus…', f);
   await r.tocar(d.fonte, f);
   await f.getByPlaceholder('Ex.: Salário de novembro, Site da Ana').fill(d.desc);
   await ligar(sw(f, 'Já entrou'), !!d.entrou);
   await f.locator('input[type=date]').first().fill(d.data);
-  await r.tocar('Salvar receita', f);
+  await r.tocar('Salvar entrada', f);
   await r.p.waitForTimeout(500);
   r.caderno.receitas.push({ desc: d.desc, valor: d.valor, data: d.data, entrou: !!d.entrou });
 }
@@ -171,9 +171,8 @@ async function conferirCaixinhas(r) {
 
 async function habito(r, nome) {
   await r.ir('nucleo');
-  await r.mais();
+  await r.mais('Hábito');
   const f = r.folha();
-  await r.tocar('Novo hábito', f);
   await f.getByPlaceholder('Ex.: Ler 10 páginas, academia').fill(nome);
   await r.tocar('Todos os dias', f);
   await r.tocar('Salvar', f);
@@ -182,7 +181,7 @@ async function habito(r, nome) {
 }
 
 async function marcarHabito(r, nome) {
-  await r.ir('nucleo');
+  await r.ir('nucleo/rituais');
   await r.p.getByRole('button', { name: `Marcar "${nome}"` }).click();
   await r.p.waitForTimeout(400);
   r.caderno.habitos[nome].push(r.iso(r.n));
@@ -192,7 +191,7 @@ async function compromisso(r, d) {
   await r.ir('agenda');
   await r.mais();
   const f = r.folha();
-  await f.getByPlaceholder('Ex.: Dentista').fill(d.titulo);
+  await f.getByPlaceholder('Ex.: Dentista', { exact: true }).fill(d.titulo);
   await f.locator('input[type=date]').fill(d.data);
   if (d.hora) await f.locator('input[type=time]').fill(d.hora);
   if (d.lembrar) await ligar(sw(f, 'Me lembrar'), true).catch(() => {});
@@ -217,7 +216,7 @@ async function diario(r, titulo, texto) {
   await r.mais();
   const f = r.folha();
   await f.getByPlaceholder('Dê um título para sua atualização…').fill(titulo);
-  await f.getByPlaceholder(/Escreva livremente/).fill(texto);
+  await f.getByLabel('Descrição completa').fill(texto); // o editor único (E82), sem placeholder de campo
   await r.tocar('Pessoal', f);
   await r.tocar('Publicar atualização', f);
   await r.p.waitForTimeout(500);
@@ -409,7 +408,7 @@ function compararResumos(r, rotulo, a, b) {
 
 async function exportarBackup(r) {
   await r.ir('ajustes/backup');
-  const [dl] = await Promise.all([r.p.waitForEvent('download'), r.p.getByRole('button', { name: 'Exportar' }).click()]);
+  const [dl] = await Promise.all([r.p.waitForEvent('download'), r.p.getByRole('button', { name: 'Exportar', exact: true }).click()]);
   const arq = path.join(r.saida, 'backup-' + dl.suggestedFilename());
   await dl.saveAs(arq);
   await r.p.waitForTimeout(500);
@@ -498,7 +497,7 @@ async function conferirFinancas(r, meses) {
     await r.captura('despesas-' + mes);
   }
   await irAoMes(r, r.mesDe(r.iso(r.n)));
-  await r.tocar('Receitas', r.p.locator('main'));
+  await r.tocar('Entradas', r.p.locator('main'));
   for (const mes of meses) {
     await irAoMes(r, mes);
     await r.conferirReceitas(mes, mes);
@@ -624,7 +623,7 @@ const DIAS = [
       ['conferir caixinhas', (r) => conferirCaixinhas(r)],
       ['conferir dados gravados', (r) => conferirDados(r)],
       ['conferir dias de uso (Jornada)', (r) => conferirJornada(r)],
-      ['captura do hábito', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
+      ['captura do hábito', async (r) => { await r.ir('nucleo/rituais'); await r.captura('habitos'); }],
       ['captura da agenda', async (r) => { await r.ir('agenda'); await r.captura('agenda'); }],
       ['captura do diário', async (r) => { await r.ir('diario'); await r.captura('diario'); }],
     ],
@@ -673,7 +672,7 @@ const DIAS = [
       ['marcar o hábito', (r) => marcarHabito(r, 'Beber 2 litros de água')],
       ['conferir caixinhas', (r) => conferirCaixinhas(r)],
       ['conferir dados gravados', (r) => conferirDados(r)],
-      ['captura do hábito (sequência recomeça)', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
+      ['captura do hábito (sequência recomeça)', async (r) => { await r.ir('nucleo/rituais'); await r.captura('habitos'); }],
     ],
   },
   {
@@ -719,7 +718,7 @@ const DIAS = [
       ['Jornada: dias de uso (13, por causa do dia esquecido)', (r) => conferirJornada(r)],
       ['captura do Início', (r) => r.captura('inicio')],
       ['captura da Jornada', async (r) => { await r.ir('jornada'); await r.captura('jornada'); }],
-      ['captura do hábito', async (r) => { await r.ir('nucleo'); await r.captura('habitos'); }],
+      ['captura do hábito', async (r) => { await r.ir('nucleo/rituais'); await r.captura('habitos'); }],
     ],
   },
   {

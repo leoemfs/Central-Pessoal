@@ -9,7 +9,8 @@ npm run build
 node scripts/simulacao/robo.cjs 15          # dias 1 a 15 (o número é o último dia)
 node scripts/simulacao/robo.cjs 15 --de=8   # recomeça no dia 8, com os dados do fim do dia 7
 ```
-Leva uns 15 minutos para 15 dias. O `--de=N` usa o que ficou guardado em `scripts/simulacao/estados/`
+Leva uns 5 minutos para 15 dias (dá para rodar em partes: `robo.cjs 5`, depois `robo.cjs 10 --de=6`…).
+Cada rodada apaga a `saida/` da anterior. O `--de=N` usa o que ficou guardado em `scripts/simulacao/estados/`
 (fora do Git) na última rodada que passou pelo dia N-1: serve para ajustar um dia sem refazer os anteriores. O resultado fica em `scripts/simulacao/saida/` (fora do Git):
 - `log.txt`: cada passo (✓ deu certo, ✗ falhou) e cada conta (`=` bateu, `≠` não bateu);
 - `relatorio.json`: o mesmo, organizado por dia, com os erros do console;

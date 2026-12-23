@@ -142,3 +142,13 @@ item ao "Arroz branco 5 kg" de Preços (os nomes são diferentes), então ele ap
 mês, então fevereiro já mostra R$ 1.800; o sino recalcula a cada minuto (o robô precisava recarregar
 ao mudar a hora); o backup era de antes de marcar o hábito do dia 12, então o celular novo tinha um
 dia a menos que o aparelho do dia 13 (certo: é o que estava no arquivo).
+
+## Nova rodada em 23/12/2026 (v0.299.1)
+
+O robô foi atualizado para as telas de hoje (Nova entrada, Hábito no +, aba Hábitos, editor único no
+Diário, Exportar) e os **15 dias** rodaram em partes (`--de=N`). **Todas as contas bateram**, nenhum passo
+falhou e nenhum erro no console, inclusive backup, celular novo, apagar tudo e desfazer, fatura paga pelo
+sino e Jornada desbloqueada no 14º dia de uso.
+
+- **Resolvidos desde dezembro (vistos na tela):** "Bom dia!" no toque do sono à noite (C28) e nome repetido dentro da lista (C30).
+- **Continua:** confirmação na janela do navegador (C26, próximo item) e "arroz 5 kg" sem ligação com o preço do Arroz branco.

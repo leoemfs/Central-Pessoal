@@ -69,6 +69,7 @@ async function main() {
     await esperarServidor();
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', storageState: estado });
+    ctx.setDefaultTimeout(8000); // botão que mudou de nome falha logo, sem travar o dia
     for (const dia of DIAS.filter((d) => d.n >= DE && d.n <= ULTIMO)) {
       await rodarDia(ctx, dia);
     }
