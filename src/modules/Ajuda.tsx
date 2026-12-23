@@ -16,6 +16,8 @@ import { DestravarGuideSheet } from './DestravarGuia';
 import { TempoGuideSheet } from './TempoGuia';
 import { NucleoGuideSheet } from './NucleoGuia';
 import { InicioGuideSheet } from './InicioGuia';
+import { CarreiraGuideSheet } from './CarreiraGuia';
+import { EvolucaoGuideSheet } from './EvolucaoGuia';
 
 /**
  * E43: "Como usar o app" (atalho da gaveta). No topo, o tutorial da barra; embaixo, um guia por módulo à vista,
@@ -75,6 +77,8 @@ export function AjudaPage() {
       {open === 'agenda' && <AgendaGuideSheet onClose={() => setOpen(null)} />}
       {open === 'listas' && <ListasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'nucleo' && <NucleoGuideSheet onClose={() => setOpen(null)} />}
+      {open === 'carreira' && <CarreiraGuideSheet onClose={() => setOpen(null)} />}
+      {open === 'objetivos' && <EvolucaoGuideSheet onClose={() => setOpen(null)} />}
       {open === 'pessoas' && <PessoasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'crescer' && <CrescerGuideSheet onClose={() => setOpen(null)} />}
       {open === 'destravar' && <DestravarGuideSheet onClose={() => setOpen(null)} />}
