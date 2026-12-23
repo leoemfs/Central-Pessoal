@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { placeCols, widen } from './cols.ts';
+
+const card = (h: number) => ({ full: false, h });
+
+test('cada cartão, em ordem, vai para a coluna mais curta', () => {
+  const { spots, height } = placeCols([card(100), card(300), card(150)], 16);
+  assert.deepEqual(spots, [{ col: 0, top: 0 }, { col: 1, top: 0 }, { col: 0, top: 116 }]);
+  assert.equal(height, 300);
+});
+
+test('trocar a ordem em Personalizar troca os lugares', () => {
+  const { spots } = placeCols([card(300), card(100), card(150)], 16);
+  assert.deepEqual(spots.map((s) => s.col), [0, 1, 1]);
+});
+
+test('título ocupa a largura toda e recomeça as colunas embaixo da mais alta', () => {
+  const { spots } = placeCols([card(100), card(200), { full: true, h: 20 }, card(50), card(50)], 10);
+  assert.deepEqual(spots[2], { col: 'full', top: 210 });
+  assert.deepEqual(spots.slice(3), [{ col: 0, top: 240 }, { col: 1, top: 240 }]);
+});
+
+test('mudar a altura não troca os cartões de lado', () => {
+  const keep = placeCols([card(100), card(300), card(150)], 16).spots.map((s) => s.col);
+  assert.deepEqual(placeCols([card(500), card(300), card(150)], 16, keep).spots.map((s) => s.col), keep);
+});
+
+test('cartão sozinho entre títulos fica na largura toda', () => {
+  assert.deepEqual(widen([false]), [true]);
+  assert.deepEqual(widen([false, false, true, false, true]), [false, false, true, true, true]);
+  assert.deepEqual(widen([]), []);
+});
+
+test('nada na tela: altura zero', () => {
+  assert.equal(placeCols([], 16).height, 0);
+});

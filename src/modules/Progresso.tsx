@@ -3,6 +3,7 @@ import { activeHabits, ATTRIBUTES, attributeTotals, bestClean, cleanDays, consis
 import type { Habit, HabitKind, PracticeSession, PracticeType } from '../types';
 import { addDays, formatDMY, todayISO } from '../utils';
 import { Empty, Icon, PageHeader, Pill, Progress, Segmented, type IconName } from '../ui';
+import { Cols } from '../Cols';
 import { useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { SaudeRegistros } from './Saude';
@@ -35,11 +36,13 @@ function HabitsProgress({ tabs }: { tabs: ReactNode }) {
     return (
       <>
         <PageHeader title="Progresso" tabs={tabs} />
+        <Cols>
         <section className="card">
           <Empty>Crie um ritual ou hábito na aba Hábitos. O progresso deles aparece aqui: constância, sequências e os atributos que você está treinando.</Empty>
         </section>
         <RoutinesProgress />
         <PracticesHistory />
+        </Cols>
       </>
     );
   }
@@ -47,6 +50,7 @@ function HabitsProgress({ tabs }: { tabs: ReactNode }) {
   return (
     <>
       <PageHeader title="Progresso" tabs={tabs} />
+      <Cols>
       <section className="card">
         <div className="summary">
           <div className="summary-box">
@@ -106,6 +110,7 @@ function HabitsProgress({ tabs }: { tabs: ReactNode }) {
         )}
       </section>
       <PracticesHistory />
+      </Cols>
     </>
   );
 }

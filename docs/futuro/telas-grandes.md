@@ -1,6 +1,6 @@
 # E88 · Navegação no computador e em tablets (inclui o E87)
 
-**Situação:** prévia **aprovada em 22/12**. **Partes 1 e 2 feitas (v0.293.0)**; faltam a 3 e a 4, uma sessão cada.
+**Situação:** prévia **aprovada em 22/12**. **Partes 1 e 2 (v0.293.0) e 3 (v0.294.0) feitas**; falta a 4, em sessão própria.
 **Prévia:** `docs/previas/e88-telas-grandes.png` (substitui a do E87). No celular nada muda.
 
 ## Levantamento (antes da v0.293.0, dados fictícios do robô)
@@ -31,8 +31,14 @@
 |---|---|---|
 | 1 ✅ | **Início sem widgets gigantes** (notebook e tablet em pé): 4 colunas a partir de ~560 px, menus mais estreitos abaixo de 1440 e tablet em pé na largura da tela | P/M |
 | 2 ✅ | **Coluna de Notificações** (E87) | M |
-| 3 | **Largura toda, 1º grupo:** a base das 2 colunas + Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso | M |
+| 3 ✅ | **Largura toda, 1º grupo:** a base das 2 colunas + Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso | M |
 | 4 | **Largura toda, 2º grupo:** as outras telas da lista | M |
+
+## Como funciona a largura toda (parte 3, serve para a 4)
+- Envolver os cartões da tela em `<Cols>` (`src/Cols.tsx`), depois do `PageHeader` e do cartão "Como usar". A tela alarga sozinha (`.shell:has(.cols2)`).
+- Cada cartão, na ordem da tela, vai para a coluna mais curta (`src/cols.ts`, com testes). `p`, `h2`, `.section-head` e a faixa de Personalizar ficam na largura toda; cartão sozinho entre eles também.
+- Grupos `.habits`, `.stack` e `.cards-list` entram nas mesmas colunas; `.stack.junto` mantém título e cartão colados.
+- 2 colunas a partir de 700 px de miolo (`min` muda isso; a Agenda usa 560). No celular, em pé ou deitado, o invólucro não tem caixa.
 
 ## Ligações
 - **Jornada:** nenhuma ação ou missão nova. **Widgets:** só a grade do Início. **Avisos:** mesmos avisos e toques, outro lugar.

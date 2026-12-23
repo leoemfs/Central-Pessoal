@@ -10,6 +10,7 @@ import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
+import { Cols } from '../Cols';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Medicine } from '../types';
 import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
@@ -307,6 +308,7 @@ export function SaudeHoje({ tabs, top, acts }: { tabs: ReactNode; top?: ReactNod
   return (
     <>
       <PageHeader title="Corpo e mente" tabs={tabs} />
+      <Cols>
       {top}
       <LinkAsk />
       <WaterCard day={today} />
@@ -316,6 +318,7 @@ export function SaudeHoje({ tabs, top, acts }: { tabs: ReactNode; top?: ReactNod
       <NextAppts onOpen={editAppt} />
       <WaterGoal />
       <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
+      </Cols>
     </>
   );
 }
@@ -364,6 +367,7 @@ export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; 
           </>
         }
       />
+      <Cols>
       <LinkAsk />
       {tab === 'dieta' ? (
         <DietTab onEdit={editPlan} onCreate={createPlan} />
@@ -374,6 +378,7 @@ export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; 
       ) : (
         <BodyTab onEdit={acts.editBody} onCreate={acts.newBody} />
       )}
+      </Cols>
     </>
   );
 }
@@ -458,6 +463,7 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
   return (
     <>
       <PageHeader title="Progresso" tabs={tabs} actions={<WeekNav monday={monday} onChange={setMonday} />} />
+      <Cols>
       {rows.length === 0 ? (
         <section className="card"><Empty>Esta semana ainda não começou.</Empty></section>
       ) : (
@@ -496,6 +502,7 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
             </ul>
             <span className="muted small">O app só registra. Cochilos ficam no dia e não entram na média do sono.</span>
           </section>
+          <div className="stack junto">
           <h2 className="section-title">Dia a dia</h2>
           <section className="card" aria-label="Dia a dia">
             <div className="hreg-head muted small" aria-hidden="true"><span /><span>Sono</span><span>Água</span><span>Remédio</span><span>Dieta</span></div>
@@ -520,8 +527,10 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
             </ul>
             <span className="muted small">{any ? 'Abaixo da meta em laranja. Toque num dia para corrigir ou anotar (cochilo também).' : 'Nada anotado nesta semana. Toque num dia para anotar.'}</span>
           </section>
+          </div>
         </>
       )}
+      </Cols>
       {day && <DaySheet day={day} onClose={() => setDay(null)} />}
       {sheet}
     </>

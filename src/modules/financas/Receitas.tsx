@@ -7,6 +7,7 @@ import {
 import type { Category, Income } from '../../types';
 import { formatDMY, formatMoney, formatMonth, todayISO } from '../../utils';
 import { CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle } from '../../ui';
+import { Cols } from '../../Cols';
 import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
 import { PaySheet } from './PaySheet';
@@ -63,7 +64,7 @@ export function ReceitasTab({ month }: { month: string }) {
   const bySource = sourceTotals(data, month);
 
   return (
-    <>
+    <Cols>
       <section className="card" aria-label="Entradas do mês">
         <div className="summary">
           <div className="summary-box">
@@ -184,7 +185,7 @@ export function ReceitasTab({ month }: { month: string }) {
       )}
 
       {detailId && <IncomeDetail id={detailId} onClose={() => setDetailId(null)} />}
-    </>
+    </Cols>
   );
 }
 

@@ -14,6 +14,7 @@ import {
 import type { DayPeriod, Habit, HabitKind } from '../types';
 import { addDays, formatDMY, fromISO, todayISO, uid, WEEKDAYS } from '../utils';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { Cols } from '../Cols';
 import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
@@ -283,6 +284,7 @@ export function Habitos({ route }: ViewProps) {
       <PageHeader title="Corpo e mente" tabs={tabs} />
       <NucleoGuideCard />
 
+      <Cols>
       {tab === 'mente' ? (
         <MindTab open={setPractice} gratRef={gratRef} />
       ) : tab === 'corpo' ? (
@@ -450,6 +452,7 @@ export function Habitos({ route }: ViewProps) {
           <KeptHabits kinds={['ritual', 'construir', 'abandonar']} onOpen={setDetailId} />
         </>
       )}
+      </Cols>
 
       {form && <HabitForm kind={form.kind} habit={form.habit} onClose={() => setForm(null)} />}
       {practice && <PracticeScreen p={practice} onClose={() => setPractice(null)} />}
