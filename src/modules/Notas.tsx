@@ -230,6 +230,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         }
       />
 
+      <div className="notes-wrap">
       <div className={`notes${selected ? ' has-selection' : ''}`}>
         <aside className={`card notes-list${grid ? ' as-grid' : ''}`}>
           {mode === 'ideias' && (
@@ -341,6 +342,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
             <Empty>{mode === 'ideias' ? 'Toque numa ideia para abrir.' : 'Selecione uma nota ou crie uma nova.'}</Empty>
           )}
         </section>
+      </div>
       </div>
 
       {noteMenu && selected && (

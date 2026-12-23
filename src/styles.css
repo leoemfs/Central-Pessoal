@@ -2064,7 +2064,16 @@ button.row {
 .notes:not(.has-selection) .notes-editor {
   display: none;
 }
-@media (min-width: 1100px) {
+/* Lista e nota lado a lado só quando a nota fica com espaço de verdade; senão, a nota aberta ocupa a largura toda. */
+@media (min-width: 900px) {
+  .notes-wrap {
+    container-type: inline-size;
+  }
+  .shell:has(.notes-wrap) {
+    --mid-w: 1180px;
+  }
+}
+@container (min-width: 880px) {
   .notes {
     grid-template-columns: 320px minmax(0, 1fr);
     align-items: start;
@@ -2112,7 +2121,7 @@ button.row {
   columns: 2;
   column-gap: 8px;
 }
-@media (min-width: 1100px) {
+@container (min-width: 880px) {
   .note-grid { columns: 1; }
 }
 .note-card {
