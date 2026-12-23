@@ -57,7 +57,7 @@
 - Início, Agenda e Próximos percorrem **todas as compras do cartão para cada mês de fatura**. Com 5 anos e 1 cartão: 6 ms; com 10 anos: 24 ms; multiplica por cartão.
 - **Correção proposta:** agrupar as compras por fatura numa passada só.
 
-### C9. Proteções de segurança que faltam (baixa hoje; necessárias no Android)
+### C9. Proteções de segurança que faltavam (feitas até a v0.306.0)
 | Proteção | Para quê |
 |---|---|
 | **Política de conteúdo (CSP)** no `index.html` | Impede que qualquer código de fora rode dentro do app, mesmo se um dia entrar um link ou texto malicioso |
@@ -116,8 +116,8 @@ Dados simulados de uso pesado: 2,6 despesas por dia, diário 2 dias em cada 3, 2
 | Links externos | Abrem em nova aba, isolados (`noopener noreferrer`) |
 | Dependências do app | Só 2 (React). Superfície de ataque mínima |
 | Rede de proteção para erros de tela | **Não tem** (C3) |
-| Política de conteúdo (CSP) | **Não tem** (C9) |
-| Bloqueio do app e backup com senha | **Não tem** (C9) |
+| Política de conteúdo (CSP) | Feito (C9, v0.306.0) |
+| Bloqueio do app e backup com senha | Feito (C33, v0.304.0 e v0.305.0; C9, v0.306.0) |
 
 Testei 19 formatos de dados ruins (nulo, texto, listas, versões desconhecidas, registros incompletos, datas inválidas, categorias apagadas, protótipo). 15 passaram; os 4 que falharam são os do item C3.
 

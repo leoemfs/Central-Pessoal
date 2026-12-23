@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -30,8 +31,43 @@ function offlineList(): Plugin {
   };
 }
 
+/**
+ * C9: política de conteúdo (CSP). Só roda código do próprio app e o login do Google. Vale só no app publicado.
+ * O script de tema do index.html entra pela impressão digital (hash), calculada aqui. Serviço de fora novo que traga
+ * código, janela embutida ou estilo precisa entrar nesta lista. Conexões e imagens: qualquer https (curso por link, capas).
+ */
+function csp(): Plugin {
+  return {
+    name: 'csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+        const policy = [
+          "default-src 'self'",
+          `script-src 'self' ${hashes.join(' ')} https://accounts.google.com/gsi/`,
+          "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+          "img-src 'self' data: blob: https:",
+          "font-src 'self' data: blob:",
+          "media-src 'self' data: blob:",
+          "connect-src 'self' data: blob: https:",
+          'frame-src https://accounts.google.com',
+          "worker-src 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'none'",
+        ].join('; ');
+        const charset = '<meta charset="UTF-8" />';
+        if (!html.includes(charset)) throw new Error('CSP: não achei o charset no index.html');
+        return html.replace(charset, `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+      },
+    },
+  };
+}
+
 // base relativa: o build funciona em qualquer subpasta (ex.: GitHub Pages).
 export default defineConfig({
   base: './',
-  plugins: [react(), offlineList()],
+  plugins: [react(), offlineList(), csp()],
 });

@@ -1,6 +1,6 @@
 # C9: Backup com senha e política de conteúdo (CSP)
 
-> Situação: 📝 especificado em 23/12, **aguardando o OK do Leonardo**. Tamanho M, um PR. Fecha o pacote 1F Segurança.
+> Situação: ✅ feito na v0.306.0 (23/12; aprovado, com prévia simples). Falta o Leonardo conferir com a conta Google de verdade.
 
 ## 1. Backup com senha (opcional)
 - **Configurações › Backup:** chave **Proteger com senha**, desligada por padrão, só neste aparelho. Desligada, tudo segue como hoje.
@@ -8,8 +8,8 @@
 - **Importar:** o app reconhece sozinho se o arquivo tem senha. Com senha, mostra a dica e pede a senha; errou, avisa e deixa tentar de novo, sem mexer nos dados. Depois segue igual a hoje (confirmação e desfazer).
 - **Backups antigos, sem senha:** continuam abrindo.
 
-### Decisões (recomendação; falta aprovar)
-| Pergunta | Recomendação |
+### Decisões (aprovadas em 23/12)
+| Pergunta | Decisão |
 |---|---|
 | Onde a senha vale | No arquivo baixado e no botão **Exportar para o Drive** (é o mesmo arquivo). **Não** na cópia automática da conta Google: ela sincroniza os aparelhos, e uma senha esquecida travaria todos |
 | Esqueceu a senha | Não há como recuperar aquele arquivo. Os dados do app e da conta Google não são afetados: basta exportar outro. A tela avisa antes, e a dica ajuda |

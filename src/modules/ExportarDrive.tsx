@@ -5,7 +5,7 @@ import { go } from '../router';
 import { Icon, notify } from '../ui';
 
 /** N9.4: botão que põe um arquivo na pasta visível "Central Pessoal" do Drive (backup e currículo). */
-export function ExportarDrive({ label, make, blocked, onDone, className = '', style }: { label: string; make: () => Promise<ExportFile>; blocked?: () => boolean; onDone?: () => void; className?: string; style?: CSSProperties }) {
+export function ExportarDrive({ label, make, blocked, before, onDone, className = '', style }: { label: string; make: () => Promise<ExportFile>; blocked?: () => boolean; /** Passo antes de salvar (ex.: pedir a senha); chama `run` para seguir. */ before?: (run: () => void) => void; onDone?: () => void; className?: string; style?: CSSProperties }) {
   const cloud = useCloud();
   const [working, setWorking] = useState(false);
   // Carrega o script do Google antes do toque, para a janela de permissão abrir na hora.
@@ -15,9 +15,14 @@ export function ExportarDrive({ label, make, blocked, onDone, className = '', st
 
   if (!GOOGLE_CLIENT_ID) return null;
 
-  async function run() {
+  function start() {
     if (blocked?.()) return;
     if (!cloud) return notify('Falta a conta Google', 'Entre com o Google para salvar no seu Drive.', { action: { label: 'Entrar', fn: () => go('ajustes/conta') } });
+    if (before) before(() => void run());
+    else void run();
+  }
+
+  async function run() {
     setWorking(true);
     const r = await exportToDrive(make);
     setWorking(false);
@@ -30,7 +35,7 @@ export function ExportarDrive({ label, make, blocked, onDone, className = '', st
   }
 
   return (
-    <button type="button" className={`btn ${className}`} style={style} onClick={() => void run()} disabled={working}>
+    <button type="button" className={`btn ${className}`} style={style} onClick={start} disabled={working}>
       <Icon name="cloud" size={18} /> {working ? 'Salvando…' : label}
     </button>
   );

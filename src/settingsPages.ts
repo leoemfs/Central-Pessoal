@@ -82,6 +82,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'seguranca', key: 'pin', label: 'Pedir PIN para abrir', words: 'senha bloqueio bloquear trancar cadeado código' },
   { page: 'seguranca', key: 'pin-modulos', label: 'Bloquear só alguns módulos', words: 'pin senha bloqueio trancar cadeado' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar drive google' },
+  { page: 'backup', key: 'senha-backup', label: 'Proteger o backup com senha', words: 'proteger arquivo segurança criptografia codificar' },
   { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },
 ];
 
