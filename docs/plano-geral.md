@@ -30,7 +30,7 @@
 | ~~**2D Widgets que faltam**~~ | **E81** Rotina de agora · Vagas (a Missão do dia fica na Etapa 6) | M | ✔️ feito (v0.289.0, 22/12) |
 | ~~**2E Voz no +**~~ | **M47** segurar o + e falar (6 tipos) · junto, se você quiser, **M27** escrever "dentista sexta 15h" e **M56.2** | M | ✔️ feito, com M27 e M56.2 (v0.290.0, 22/12) |
 | ~~**2F Anexos**~~ | **N9.3b + M14** PDF e imagem em Estudos, reuniões (slides) e vagas, no Drive · **N9.4** exportar para o Drive | M + M | ✔️ feito (v0.291.0 e v0.292.0, 22/12) |
-| **2G Treino próprio** | **M6** suas fichas de treino | M | ✅ |
+| ~~**2G Treino próprio**~~ | **M6** suas fichas de treino (v0.296.0) | M | feito |
 | **2H Agenda que repete** | **M5** toda semana, mês ou ano (aniversários já foram feitos em Pessoas) | M | ✅, falta detalhar |
 
 ## Etapa 3. Prontos para o seu OK

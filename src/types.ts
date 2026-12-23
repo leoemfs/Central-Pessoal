@@ -1194,6 +1194,8 @@ export interface AppData {
   career: CareerData;
   /** Última carga usada em cada exercício (nome → kg). */
   lastLoads: Record<string, number>;
+  /** M6: fichas de treino criadas pela pessoa (as prontas ficam em `practices.ts`). */
+  workoutPlans: WorkoutPlan[];
   /** Treino em casa (M21): meta de dias com treino por semana (1 a 7). */
   workoutGoal: number;
   /** Treino em casa: link de vídeo de cada exercício (id → endereço). */
@@ -1228,6 +1230,23 @@ export interface AppData {
   stamps: Record<string, string>;
   /** Dados da versão anterior que ainda não têm tela (ex.: receitas). */
   legacy: Record<string, unknown>;
+}
+
+// ---------- Fichas de treino próprias (M6) ----------
+/** Sem `id` de propósito: ao juntar aparelhos, a ficha vale inteira (não exercício a exercício). */
+export interface PlanExercise {
+  name: string;
+  sets: number;
+  reps: number;
+  /** Carga inicial em kg (0 = sem carga). */
+  load: number;
+}
+export interface WorkoutPlan {
+  id: string;
+  name: string;
+  /** Descanso entre as séries, em segundos. */
+  rest: number;
+  ex: PlanExercise[];
 }
 
 // ---------- Destravar (N18) ----------
@@ -1713,7 +1732,7 @@ export interface HealthData {
   napOpen: { date: string; start: string } | null;
 }
 
-export type Collection = 'tasks' | 'events' | 'habits' | 'notes' | 'journal' | 'categories' | 'cards' | 'incomeSources' | 'boxes' | 'lists' | 'listCategories' | 'stores' | 'vouchers';
+export type Collection = 'tasks' | 'events' | 'habits' | 'notes' | 'journal' | 'categories' | 'cards' | 'incomeSources' | 'boxes' | 'lists' | 'listCategories' | 'stores' | 'vouchers' | 'workoutPlans';
 
 // ---------- Carreira (N8) ----------
 /** Etapas em andamento e jeitos de encerrar uma vaga. */

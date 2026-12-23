@@ -20420,3 +20420,91 @@ button.row-link {
     padding-right: 24px;
   }
 }
+
+/* M6: fichas de treino próprias */
+.fc-group {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.card-head + .fc-group {
+  margin-top: 0;
+}
+.fc-mine {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.fc-mine .practice-row {
+  flex: 1;
+  min-width: 0;
+}
+.fc-mine .practice-row > svg:last-child {
+  display: none;
+}
+.fc-from {
+  display: grid;
+  gap: 8px;
+}
+.fc-from button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.fc-from button .row-body {
+  flex: 1;
+}
+.fc-from button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.fc-open {
+  border-color: var(--accent);
+}
+.fc-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-step .stepper {
+  flex: none;
+  gap: 6px;
+}
+.fc-step .stepper button {
+  width: 44px;
+  height: 44px;
+}
+.fc-step .stepper .input {
+  width: 72px;
+  min-height: 44px;
+  padding: 6px;
+  text-align: center;
+  font-weight: 600;
+}
+.fc-acts {
+  display: flex;
+  gap: 8px;
+}
+.fc-acts .danger {
+  margin-left: auto;
+}
+.fc-foot {
+  flex-direction: column;
+}
+.fc-foot > .btn {
+  flex: none;
+}
+.fc-edit .tc-body > * {
+  flex-shrink: 0;
+}

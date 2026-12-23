@@ -50,7 +50,7 @@ export function useCurrentPageMenu(): PageAction[] {
 }
 
 /** Botão ⋮ e a lista de opções. `tip`: mostra uma vez o balão "Mais opções aqui". */
-export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuEntry[]; onPick: (id: string) => void; tip?: boolean; onTipSeen?: () => void }) {
+export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais opções' }: { label?: string; items: MenuEntry[]; onPick: (id: string) => void; tip?: boolean; onTipSeen?: () => void }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const [tipOn, setTipOn] = useState(false);
@@ -93,7 +93,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
   }
   return (
     <>
-      <button ref={btn} type="button" className={`icon-btn page-menu-btn${open ? ' on' : ''}`} onClick={toggle} aria-label="Mais opções" aria-haspopup="menu" aria-expanded={open}>
+      <button ref={btn} type="button" className={`icon-btn page-menu-btn${open ? ' on' : ''}`} onClick={toggle} aria-label={label} aria-haspopup="menu" aria-expanded={open}>
         <Icon name="moreV" />
       </button>
       {tipOn && !open && <MenuTip anchor={btn.current} />}
@@ -102,8 +102,10 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen }: { items: MenuE
   );
 }
 
-function place(anchor: HTMLElement | null) {
+/** Embaixo do botão; se não couber até a barra de baixo (⋮ de um item da lista), abre para cima. */
+function place(anchor: HTMLElement | null, rows = 0) {
   const r = anchor?.getBoundingClientRect();
+  if (r && rows && r.bottom + rows * 52 + 100 > window.innerHeight && r.top > window.innerHeight / 2) return { bottom: window.innerHeight - r.top + 6, right: Math.max(8, window.innerWidth - r.right) };
   return r ? { top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) } : { top: 60, right: 8 };
 }
 
@@ -140,7 +142,7 @@ function MenuPop({ anchor, items, onPick, onClose }: { anchor: HTMLElement | nul
         }}
         onClick={onClose}
       />
-      <div className="page-menu" role="menu" style={place(anchor)} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <div className="page-menu" role="menu" style={place(anchor, items.length)} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
         {items.map((it, i) => (
           <button key={it.id} ref={i === 0 ? first : undefined} type="button" role="menuitem" className={it.search ? 'search' : undefined} onClick={() => onPick(it.id)}>
             {it.icon && <Icon name={it.icon as IconName} size={18} />}
