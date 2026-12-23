@@ -4,7 +4,7 @@ import { go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { BigGoal, CareerGoal } from '../types';
 import { formatDate, todayISO, uid } from '../utils';
-import { Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
 import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, removeBigGoal, saveBigGoal, toggleLink } from '../grandes';
 import { setBudget } from '../budget';
 import { toggleCheck } from '../habits';
@@ -333,8 +333,8 @@ function CareerGoalSheet({ goal, onClose }: { goal: CareerGoal; onClose: () => v
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (confirm(`Excluir a meta "${goal.title}"?`)) {
+            onClick={async () => {
+              if (await ask(`Excluir a meta "${goal.title}"?`)) {
                 update(removeCareerGoal(goal.id));
                 onClose();
               }
@@ -508,8 +508,8 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (confirm(`Excluir o objetivo "${goal.title}"? As metas ligadas continuam nos módulos delas.`)) {
+            onClick={async () => {
+              if (await ask(`Excluir o objetivo "${goal.title}"?`, { text: 'As metas ligadas continuam nos módulos delas.' })) {
                 update(removeBigGoal(goal.id));
                 onClose();
               }

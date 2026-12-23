@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import type { BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
-import { Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, type IconName } from '../ui';
+import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, type IconName } from '../ui';
 import { usePageMenu } from '../PageMenu';
 import { fromNote, noteTitle } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -169,9 +169,9 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     notify(next.kind === 'ideia' ? 'Agora é uma ideia' : 'Agora é uma nota', next.archived ? undefined : next.kind === 'ideia' ? 'Está em Ideias.' : 'Está em Notas.');
   }
 
-  function del() {
+  async function del() {
     if (!selected) return;
-    if (isBlankNote(selected) || confirm(`Excluir "${selected.title || 'Sem título'}"?`)) {
+    if (isBlankNote(selected) || await ask(`Excluir "${selected.title || 'Sem título'}"?`)) {
       const id = selected.id;
       update((d) => syncNoteReminder(remove('notes', id)(d), id));
       setSelectedId(null);

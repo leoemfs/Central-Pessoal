@@ -6,7 +6,7 @@ import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
 import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
-import { Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { fromTodo } from '../veioDe';
@@ -354,7 +354,7 @@ export function CarreiraPage({ route }: ViewProps) {
                   {c.salary > 0 && <b className="tabular">{money(c.salary)}</b>}
                   {pct !== null && <span className={`small ${pct >= 0 ? 'career-up' : 'career-down'}`}>{pct >= 0 ? `+${pct}%` : `${pct}%`}</span>}
                 </span>
-                <button type="button" className="icon-btn" aria-label="Excluir registro" onClick={() => confirm('Excluir este registro do histórico?') && update(removeChange(c.id))}>
+                <button type="button" className="icon-btn" aria-label="Excluir registro" onClick={async () => (await ask('Excluir este registro do histórico?')) && update(removeChange(c.id))}>
                   <Icon name="trash" size={16} />
                 </button>
               </li>
@@ -724,7 +724,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
           </button>
         )}
         {!isBlankMeeting(m) && (
-          <button type="button" className="btn danger" onClick={() => confirm('Excluir esta reunião? Ela sai da Agenda também.') && (update(removeMeeting(m.id)), onClose())}>
+          <button type="button" className="btn danger" onClick={async () => (await ask('Excluir esta reunião?', { text: 'Ela sai da Agenda também.' })) && (update(removeMeeting(m.id)), onClose())}>
             <Icon name="trash" size={16} /> Excluir reunião
           </button>
         )}
@@ -819,7 +819,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
           </div>
         )}
         {!isBlankProject(pr) && (
-          <button type="button" className="btn danger" onClick={() => confirm(`Excluir o projeto "${projectName(pr)}"? Prazo e entregas saem da Agenda.`) && (update(removeProject(pr.id)), onClose())}>
+          <button type="button" className="btn danger" onClick={async () => (await ask(`Excluir o projeto "${projectName(pr)}"?`, { text: 'O prazo e as entregas saem da Agenda.' })) && (update(removeProject(pr.id)), onClose())}>
             <Icon name="trash" size={16} /> Excluir projeto
           </button>
         )}
@@ -943,9 +943,9 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
   }
 
 
-  function del() {
+  async function del() {
     if (!j) return;
-    if (confirm(`Excluir a vaga "${jobTitle(j)}"? O passo sai da Agenda também.`)) {
+    if (await ask(`Excluir a vaga "${jobTitle(j)}"?`, { text: 'O passo sai da Agenda também.' })) {
       update(removeJob(j.id));
       onClose();
     }
@@ -1233,8 +1233,8 @@ function ResumeSheet({ item, kind: initialKind, onClose }: { item: ResumeItem | 
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (!confirm(`Excluir "${item.title}" do currículo?`)) return;
+            onClick={async () => {
+              if (!(await ask(`Excluir "${item.title}" do currículo?`))) return;
               update(removeResume(item.id));
               onClose();
             }}

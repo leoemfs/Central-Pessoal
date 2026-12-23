@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { useStore } from '../store';
-import { Fullscreen, Icon, notify } from '../ui';
+import { ask, Fullscreen, Icon, notify } from '../ui';
 import { formatDMY, todayISO } from '../utils';
 import { editionOf, inviteFor, startEdition } from '../metamorfose';
 import { closeEdition, closingEdition, finalFightOpen, retrospective } from '../metaEncerramento';
@@ -87,8 +87,8 @@ export function MetaClosingScreen({ ed, onClose }: { ed: Metamorfose; onClose: (
   const letter = live.self?.letter.trim() ?? '';
   if (letter && !frozen && !read) return <LetterScreen year={live.year} letter={letter} onClose={onClose} onNext={() => setRead(true)} />;
   const r = frozen ?? retrospective(data, live, today);
-  const close = () => {
-    if (!confirm(`Encerrar a Metamorfose ${live.year}? A retrospectiva fica guardada como está hoje.`)) return;
+  const close = async () => {
+    if (!(await ask(`Encerrar a Metamorfose ${live.year}?`, { text: 'A retrospectiva fica guardada como está hoje.', yes: 'Encerrar', safe: true }))) return;
     update((d) => closeEdition(d, live.id, note, today));
     notify(`Metamorfose ${live.year} encerrada`, 'A retrospectiva ficou guardada no Histórico.');
   };

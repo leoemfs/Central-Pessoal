@@ -7,7 +7,7 @@ import { dbGet, dbSet } from '../db';
 import type { Theme } from '../types';
 import { SOUND_OPTIONS, soundLabel, type PracticeSound } from '../voz';
 import { formatDateTime, formatDMY, toISO, todayISO } from '../utils';
-import { Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
+import { ask, Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
 import { BarModules } from './Mais';
 import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
@@ -83,10 +83,10 @@ export function Ajustes({ route }: ViewProps) {
     }
   }
 
-  function undoLast() {
+  async function undoLast() {
     if (!undo) return;
     const what = undo.reason === 'importacao' ? 'a importação' : undo.reason === 'nuvem' ? 'o "usar a cópia da nuvem"' : 'o "apagar tudo"';
-    if (!confirm(`Desfazer ${what} de ${formatDMY(toISO(new Date(undo.at)))}? Os dados voltam a ser os de antes, e o que foi feito depois disso se perde.`)) return;
+    if (!(await ask(`Desfazer ${what} de ${formatDMY(toISO(new Date(undo.at)))}?`, { text: 'Os dados voltam a ser os de antes, e o que foi feito depois disso se perde.', yes: 'Desfazer' }))) return;
     replace(normalize(undo.data));
     dbSet(UNDO_KEY, null).catch(() => undefined);
     setUndo(null);
@@ -126,8 +126,8 @@ export function Ajustes({ route }: ViewProps) {
       const imported = normalize(JSON.parse(await file.text()));
       const n = imported.expenses.length + imported.journal.length + imported.tasks.length + imported.events.length + imported.notes.length + imported.habits.length;
       const synced = cloud ? ' Com a conta Google ligada, o backup também vale para os outros aparelhos.' : '';
-      if (!confirm(`Importar ${n} item(ns) de "${file.name}"? Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`)) return;
-      if (!(await keepCopy('importacao')) && !confirm('Não foi possível guardar uma cópia dos dados atuais para desfazer. Importar mesmo assim?')) return;
+      if (!(await ask(`Importar ${n} item(ns) de "${file.name}"?`, { text: `Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`, yes: 'Importar' }))) return;
+      if (!(await keepCopy('importacao')) && !(await ask('Importar mesmo assim?', { text: 'Não foi possível guardar uma cópia dos dados atuais para desfazer.', yes: 'Importar' }))) return;
       replace(imported);
       const bad = discardedCount(imported) - broken;
       setMessage({ tone: 'green', text: `Backup importado: ${n} item(ns).${bad > 0 ? ` ${bad} registro(s) com defeito ficaram guardados à parte.` : ''}` });
@@ -138,7 +138,7 @@ export function Ajustes({ route }: ViewProps) {
 
   async function clearAll() {
     const synced = cloud ? ' A conta Google será desligada neste aparelho: a cópia no Drive e os outros aparelhos continuam com os dados.' : '';
-    if (confirm(`Apagar TODOS os dados deste aparelho? Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`)) {
+    if (await ask('Apagar TODOS os dados deste aparelho?', { text: `Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`, yes: 'Apagar tudo' })) {
       await keepCopy('apagar');
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import type { JournalEntry, SpecialDate } from '../types';
 import { formatDMY, todayISO } from '../utils';
-import { Empty, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
+import { ask, Empty, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
 import { CardScreen, type CardDef } from '../Cards';
 import { entryDay, memories } from '../journal';
 import { achievements, comingDates, DATES_AHEAD, goodEntries, milestone, newSpecialDate, nextSpecial, pickMemory, removeSpecialDate, saveSpecialDate, whenLabel, type Achievement, type ComingDate } from '../memorias';
@@ -346,8 +346,8 @@ function SpecialDateSheet({ item, onClose }: { item: SpecialDate; onClose: () =>
           type="button"
           className="btn danger"
           style={{ marginTop: 16 }}
-          onClick={() => {
-            if (confirm(`Excluir a data "${item.title}"?`)) {
+          onClick={async () => {
+            if (await ask(`Excluir a data "${item.title}"?`)) {
               update(removeSpecialDate(item.id));
               onClose();
             }

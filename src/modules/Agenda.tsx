@@ -8,7 +8,7 @@ import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
 import { addDays, addMonths, daysInMonth, formatDMY, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
-import { Chips, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { ask, Chips, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 import { Cols } from '../Cols';
 import { TaskForm } from './Tarefas';
 import { VeioDe } from './VeioDe';
@@ -322,7 +322,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
       footer={
         <div className="btn-row">
           {event && (
-            <button type="button" className="btn danger" onClick={() => { if (serie) setAsking('delete'); else if (confirm(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
+            <button type="button" className="btn danger" onClick={async () => { if (serie) setAsking('delete'); else if (await ask(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
               <Icon name="trash" size={18} /> Excluir
             </button>
           )}

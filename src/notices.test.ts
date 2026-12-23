@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData } from './data.ts';
 import { allNotices, badge, dismissNotices, groupNotices, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices } from './notices.ts';
+import { syncRoutineAgenda } from './rotinaAgenda.ts';
 import type { AppData, Expense } from './types.ts';
 
 const today = '2026-12-08'; // terça
@@ -120,4 +121,14 @@ test('M72b: "n revisões para hoje" de Estudos, um aviso por dia, só se houver'
   assert.equal(n?.edit.to, 'revisar');
   const hidden = { ...withQ, settings: { ...withQ.settings, hiddenModules: ['estudos'] } };
   assert.equal(allNotices(hidden, today, now).some((x) => x.kind === 'estudo'), false);
+});
+
+test('nova data pelo sino: a tarefa de rotina vira tarefa sua e não some na virada do dia', () => {
+  const d0 = base();
+  const rot = { ...d0.tasks[0], id: 'rt', title: 'Limpeza', due: today, origin: `rotinas/${today}/b1/0` };
+  let d: AppData = { ...d0, tasks: [rot] };
+  const n = { ...allNotices(base(), today, now).find((x) => x.kind === 'tarefa')!, ref: 'rt' };
+  assert.equal(syncRoutineAgenda(d, '2026-12-09').tasks.length, 0); // sem adiar, a de ontem sai
+  d = noticeNewDate(d, n, '2026-12-10');
+  assert.deepEqual(syncRoutineAgenda(d, '2026-12-09').tasks.map((t) => [t.id, t.due]), [['rt', '2026-12-10']]);
 });

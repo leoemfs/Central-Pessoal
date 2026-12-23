@@ -13,7 +13,7 @@ import {
 } from '../habits';
 import type { DayPeriod, Habit, HabitKind } from '../types';
 import { addDays, formatDMY, fromISO, todayISO, uid, WEEKDAYS } from '../utils';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
@@ -730,8 +730,8 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
   if (!h) return null;
   const quit = h.kind === 'abandonar';
 
-  function del() {
-    if (confirm(`Excluir "${h!.name}" de vez, com todo o histórico? Para só tirar da frente, use Arquivar.`)) {
+  async function del() {
+    if (await ask(`Excluir "${h!.name}" de vez?`, { text: 'Todo o histórico dele também sai. Para só tirar da frente, use Arquivar.' })) {
       update(remove('habits', h!.id));
       onClose();
     }

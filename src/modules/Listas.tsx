@@ -18,7 +18,7 @@ import {
 import { defaultAccount } from '../accounts';
 import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
-import { CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
+import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
@@ -636,8 +636,8 @@ function ListEditSheet({ l, onClose }: { l: UserList; onClose: () => void }) {
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (!confirm(`Excluir a lista "${l.name}"?`)) return;
+            onClick={async () => {
+              if (!(await ask(`Excluir a lista "${l.name}"?`))) return;
               update(remove('lists', l.id));
               onClose();
               goReplace('listas');

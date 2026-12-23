@@ -8,7 +8,7 @@ import { loadFile, saveFile, shrinkImage, useFileUrl } from '../files';
 import { sizeLabel } from '../livros';
 import { openPdf, type PdfDoc } from '../pdf';
 import type { FileRef } from '../types';
-import { Fullscreen, Icon, notify } from '../ui';
+import { ask, Fullscreen, Icon, notify } from '../ui';
 import { uid } from '../utils';
 
 /** Recebe a mudança como função (vale sobre os dados atuais) e o texto para o histórico. */
@@ -80,8 +80,8 @@ function Thumb({ file }: { file: FileRef }) {
 
 function List({ files, onChange }: { files: FileRef[]; onChange: Change }) {
   const [open, setOpen] = useState<FileRef | null>(null);
-  function remove(f: FileRef) {
-    if (confirm(`Tirar "${f.name}"? O arquivo é apagado deste aparelho e do seu Google Drive.`)) onChange((list) => list.filter((x) => x.id !== f.id), `Arquivo tirado: ${f.name}`);
+  async function remove(f: FileRef) {
+    if (await ask(`Tirar "${f.name}"?`, { text: 'O arquivo é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' })) onChange((list) => list.filter((x) => x.id !== f.id), `Arquivo tirado: ${f.name}`);
   }
   return (
     <>
