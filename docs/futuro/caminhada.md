@@ -1,7 +1,15 @@
 # Caminhada e corrida 2.0 (M35)
 
-> Situação: **M35.1 pronto (v0.311.0, 24/12)**; falta o **M35.2** (GPS e meta de distância). **Prévia (18/11):** https://claude.ai/artifact/UwQgWrPi55NMAUHV5MhnV2. Pedido do Leonardo: o cronômetro começa sozinho ao tocar, falta preparar (aquecimento), escolher caminhada com trote e saber quantos km foram feitos (GPS).
+> Situação: **M35.1 (v0.311.0) e M35.2 (v0.312.0) prontos, 24/12**; o **M35.3** (tela apagada) vai junto com o app Android (N4). **Prévia (18/11):** https://claude.ai/artifact/UwQgWrPi55NMAUHV5MhnV2. Pedido do Leonardo: o cronômetro começa sozinho ao tocar, falta preparar (aquecimento), escolher caminhada com trote e saber quantos km foram feitos (GPS).
 > **Afeta:** Núcleo › Corpo (tela da prática), hábitos ligados à caminhada (marcam sozinhos), Início ("Esta semana"), Revisão semanal, Jornada (Agilidade e XP), backup (campo novo da sessão).
+
+## Como ficou o M35.2 (v0.312.0)
+- Regras em `src/gps.ts` (distância, filtro, tempo sem sinal, pausa, caminho leve, desenho); `useGps` e `RouteMap` em `src/modules/Caminho.tsx`.
+- **Medir com GPS** e **Guardar o caminho** começam **desligados** e são lembrados (`walkPrefs.gps`, `saveRoute`). O GPS liga já na tela Preparar, para pedir a permissão ali.
+- **Meta de distância** (2, 3, 5 ou 10 km, `goalKm`) só com GPS; vale uma meta por vez.
+- Não contam: precisão pior que 30 m, saltos acima de uns 29 km/h, tremor de quem está parado e o que andou em pausa.
+- Mais de 30 s sem ponto bom = **sem sinal**: soma a linha reta até a volta do sinal, desenha tracejado e avisa no resumo. Os km dá para corrigir.
+- `route` na sessão (pedaços de [lat, lon], até uns 400 pontos) só existe com Guardar o caminho ligado. Ver e apagar: Treino › Caminhada e corrida › **Ver caminho** (nas 3 últimas).
 
 ## Como ficou o M35.1 (v0.311.0)
 - Telas em `src/modules/Praticas.tsx` (`Walk`, `WalkPrep`, `WalkCount`, `WalkRun`, `WalkDone`); regras em `src/walk.ts`.

@@ -5,10 +5,12 @@ import { upsert } from '../actions';
 import {
   BREATH, breathRounds, GUIDED, linkedToMark, markLinked, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
 } from '../practices';
-import { INTERVALS, jogStats, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle } from '../walk';
+import { INTERVALS, jogStats, KM_GOALS, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle } from '../walk';
+import { slimRoute, trackKm, type Track } from '../gps';
+import { RouteMap, useGps, type Gps, type GpsSignal } from './Caminho';
 import type { PracticeSession, WalkPrefs } from '../types';
 import { todayISO, uid } from '../utils';
-import { ask, Chips, Fullscreen, Icon, keepOpenAfterBack, notify, Pill, Toggle, type IconName } from '../ui';
+import { ask, Chips, Fullscreen, Icon, keepOpenAfterBack, notify, Pill, Sheet, Toggle, type IconName } from '../ui';
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
@@ -695,6 +697,8 @@ function Walk({ finish, onCancel, unsaved, onStretch }: WalkProps) {
   const [step, setStep] = useState<'prep' | 'warm' | 'count' | 'run' | 'done'>('prep');
   const [seconds, setSeconds] = useState(0);
   const awake = useAwake(step === 'warm' || step === 'count' || step === 'run');
+  /** Liga já na tela Preparar: pede a permissão ali e chega ao Começar com sinal. */
+  const gps = useGps(prefs.gps && step !== 'done');
   useEffect(() => {
     unsaved.current = step === 'run' || step === 'done';
     return () => {
@@ -707,6 +711,7 @@ function Walk({ finish, onCancel, unsaved, onStretch }: WalkProps) {
     setStep(prefs.warmup ? 'warm' : 'count');
   }
   function stop(s: number) {
+    gps.hold();
     if (s < 30) {
       unsaved.current = false;
       notify('Caminhada não salva', 'Durou menos de 30 segundos.');
@@ -716,14 +721,15 @@ function Walk({ finish, onCancel, unsaved, onStretch }: WalkProps) {
     setStep('done');
   }
 
-  if (step === 'prep') return <WalkPrep prefs={prefs} onChange={setPrefs} onStart={begin} />;
+  if (step === 'prep') return <WalkPrep prefs={prefs} signal={gps.signal} onChange={setPrefs} onStart={begin} />;
   if (step === 'warm') return <MovesRun x={WARMUP} label="Aquecimento" endCue="Aquecimento concluído." onEnd={() => setStep('count')} onSkipAll={() => setStep('count')} />;
   if (step === 'count') return <WalkCount onEnd={() => setStep('run')} />;
-  if (step === 'run') return <WalkRun prefs={prefs} awake={awake} onStop={stop} />;
+  if (step === 'run') return <WalkRun prefs={prefs} awake={awake} gps={gps} onStop={stop} />;
   return (
     <WalkDone
       prefs={prefs}
       seconds={seconds}
+      track={prefs.gps ? gps.track : null}
       onCancel={onCancel}
       onSave={(s, lines) => {
         unsaved.current = false;
@@ -737,7 +743,26 @@ function Walk({ finish, onCancel, unsaved, onStretch }: WalkProps) {
   );
 }
 
-function WalkPrep({ prefs, onChange, onStart }: { prefs: WalkPrefs; onChange: (p: WalkPrefs) => void; onStart: () => void }) {
+const kmLabel = (n: number, digits = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const SIGNAL: Record<GpsSignal, string> = {
+  bom: 'GPS com bom sinal',
+  fraco: 'Sinal de GPS fraco',
+  procurando: 'Procurando o sinal de GPS…',
+  negado: 'Sem acesso à localização',
+};
+function Signal({ signal, extra = '' }: { signal: GpsSignal; extra?: string }) {
+  return (
+    <p className={`walk-gps ${signal} muted small`} role="status">
+      <i aria-hidden="true" />
+      <span>
+        {SIGNAL[signal]}
+        {extra}
+      </span>
+    </p>
+  );
+}
+
+function WalkPrep({ prefs, signal, onChange, onStart }: { prefs: WalkPrefs; signal: GpsSignal; onChange: (p: WalkPrefs) => void; onStart: () => void }) {
   const { data } = useStore();
   const care = data.profile.limits.some((l) => l === 'joelho' || l === 'costas');
   const set = (x: Partial<WalkPrefs>) => onChange({ ...prefs, ...x });
@@ -772,8 +797,37 @@ function WalkPrep({ prefs, onChange, onStart }: { prefs: WalkPrefs; onChange: (p
           </div>
         )}
         <div className="field">
-          <span className="field-label">Meta de tempo (opcional)</span>
-          <Chips label="Meta de tempo" value={String(prefs.goal)} onChange={(v) => set({ goal: Number(v) })} options={WALK_GOALS.map((g) => ({ value: String(g), label: g ? `${g} min` : 'Sem meta' }))} />
+          <span className="field-label">Meta (opcional)</span>
+          <Chips
+            label="Meta"
+            value={prefs.goalKm ? `${prefs.goalKm} km` : `${prefs.goal} min`}
+            onChange={(v) => {
+              const n = parseInt(v, 10);
+              set(v.endsWith('km') ? { goal: 0, goalKm: n } : { goal: n, goalKm: 0 });
+            }}
+            options={[...WALK_GOALS.map((g) => ({ value: `${g} min`, label: g ? `${g} min` : 'Sem meta' })), ...(prefs.gps ? KM_GOALS : []).map((g) => ({ value: `${g} km`, label: `${g} km` }))]}
+          />
+        </div>
+        <div className="ex-card">
+          <div className="toggle-row">
+            <span>
+              <strong>Medir com GPS</strong>
+              <span className="muted small">Km e ritmo, com a tela acesa. Na esteira, deixe desligado.</span>
+            </span>
+            <Toggle label="Medir com GPS" checked={prefs.gps} onChange={(on) => set({ gps: on, goalKm: 0 })} />
+          </div>
+          {prefs.gps && (
+            <>
+              <Signal signal={signal} extra={signal === 'negado' ? '. Permita nas configurações do navegador, ou siga sem GPS.' : ''} />
+              <div className="toggle-row">
+                <span>
+                  <strong>Guardar o caminho</strong>
+                  <span className="muted small">{prefs.saveRoute ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Você vê o desenho no fim, mas só os km ficam salvos.'}</span>
+                </span>
+                <Toggle label="Guardar o caminho" checked={prefs.saveRoute} onChange={(saveRoute) => set({ saveRoute })} />
+              </div>
+            </>
+          )}
         </div>
         <div className="ex-card">
           <div className="toggle-row">
@@ -814,12 +868,20 @@ function WalkCount({ onEnd }: { onEnd: () => void }) {
   );
 }
 
-function WalkRun({ prefs, awake, onStop }: { prefs: WalkPrefs; awake: boolean; onStop: (seconds: number) => void }) {
+function WalkRun({ prefs, awake, gps, onStop }: { prefs: WalkPrefs; awake: boolean; gps: Gps; onStop: (seconds: number) => void }) {
   const sw = useStopwatch();
   const trot = prefs.mode === 'trote';
   const ph = trot ? phaseAt(sw.elapsed, prefs.walk, prefs.jog) : null;
-  const goal = prefs.goal * 60;
-  const reached = goal > 0 && sw.elapsed >= goal;
+  const km = gps.track.meters / 1000;
+  const goalText = prefs.goalKm ? `${prefs.goalKm} km` : prefs.goal ? `${prefs.goal} min` : '';
+  const part = prefs.goalKm ? km / prefs.goalKm : prefs.goal ? sw.elapsed / (prefs.goal * 60) : 0;
+  const reached = part >= 1;
+  useEffect(() => gps.start(), []);
+  function pause() {
+    if (sw.isPaused) gps.start();
+    else gps.hold();
+    sw.toggle();
+  }
   useEffect(() => {
     vibrate(ph?.jog ? [250, 100, 250] : 400);
     bell(true);
@@ -831,7 +893,7 @@ function WalkRun({ prefs, awake, onStop }: { prefs: WalkPrefs; awake: boolean; o
     vibrate([200, 100, 200, 100, 200]);
     bell();
     say('Meta alcançada. Muito bem!');
-    notify('Meta alcançada', `${minText(prefs.goal)}. Pode continuar, se quiser.`);
+    notify('Meta alcançada', `${goalText}. Pode continuar, se quiser.`);
   }, [reached]);
   return (
     <div className={`walk-run${ph?.jog ? ' jog' : ''}`}>
@@ -846,18 +908,34 @@ function WalkRun({ prefs, awake, onStop }: { prefs: WalkPrefs; awake: boolean; o
         <span className="pr-clock walk-clock tabular" role="timer">
           {mmss(Math.floor(sw.elapsed))}
         </span>
-        {goal > 0 && (
-          <div className="walk-goal">
-            <div className="progress">
-              <div className="green" style={{ width: `${Math.min(100, (sw.elapsed / goal) * 100)}%` }} />
+        {prefs.gps && (
+          <div className="walk-sum walk-live">
+            <div>
+              <b className="tabular">{kmLabel(km)}</b>
+              <span className="muted small">km</span>
             </div>
-            <span className="muted small">{reached ? `Meta de ${prefs.goal} min alcançada` : `Meta: ${prefs.goal} min`}</span>
+            <div>
+              <b className="tabular">{(km >= 0.05 && pace(sw.elapsed, km)) || '—'}</b>
+              <span className="muted small">min/km</span>
+            </div>
           </div>
         )}
-        <p className="muted small">{sw.isPaused ? 'Em pausa' : `${awake ? 'Tela acesa. ' : ''}No fim, anote a distância se quiser.`}</p>
+        {goalText && (
+          <div className="walk-goal">
+            <div className="progress">
+              <div className="green" style={{ width: `${Math.min(100, part * 100)}%` }} />
+            </div>
+            <span className="muted small">{reached ? `Meta de ${goalText} alcançada` : `Meta: ${goalText}`}</span>
+          </div>
+        )}
+        {prefs.gps && !sw.isPaused ? (
+          <Signal signal={gps.signal} extra={gps.signal === 'negado' ? '. O tempo segue contando.' : awake ? ' · tela acesa' : '. Não deixe a tela apagar.'} />
+        ) : (
+          <p className="muted small">{sw.isPaused ? 'Em pausa' : `${awake ? 'Tela acesa. ' : ''}No fim, anote a distância se quiser.`}</p>
+        )}
       </div>
       <div className="pr-foot">
-        <button type="button" className="btn" onClick={sw.toggle}>
+        <button type="button" className="btn" onClick={pause}>
           {sw.isPaused ? 'Continuar' : 'Pausar'}
         </button>
         <HoldButton onHold={() => onStop(sw.elapsed)}>Segure para parar</HoldButton>
@@ -899,9 +977,11 @@ function HoldButton({ onHold, children }: { onHold: () => void; children: ReactN
   );
 }
 
-function WalkDone({ prefs, seconds, onCancel, onSave, onStretch }: { prefs: WalkPrefs; seconds: number; onCancel: () => void; onSave: (s: NewSession, lines: string) => void; onStretch: (s: NewSession) => void }) {
-  const [text, setText] = useState('');
+function WalkDone({ prefs, seconds, track, onCancel, onSave, onStretch }: { prefs: WalkPrefs; seconds: number; track: Track | null; onCancel: () => void; onSave: (s: NewSession, lines: string) => void; onStretch: (s: NewSession) => void }) {
+  const gpsKm = track && trackKm(track);
+  const [text, setText] = useState(gpsKm ? kmLabel(gpsKm) : '');
   const km = parseKm(text);
+  const lost = track && track.lost >= 30_000 ? minText(Math.max(1, track.lost / 60000)) : '';
   const rhythm = pace(seconds, km);
   const title = walkTitle(prefs.mode);
   const jogs = prefs.mode === 'trote' ? jogStats(seconds, prefs.walk, prefs.jog) : null;
@@ -914,6 +994,7 @@ function WalkDone({ prefs, seconds, onCancel, onSave, onStretch }: { prefs: Walk
     minutes: seconds / 60,
     km,
     intervals: jogs ? { walk: prefs.walk, jog: prefs.jog, rounds: jogs.rounds } : null,
+    route: gpsKm && prefs.saveRoute ? slimRoute(track.pieces) : null,
   };
   const lines = `${[minText(seconds / 60), km && `${kmText} km`, rhythm && `${rhythm} min/km`, jogText].filter(Boolean).join(' · ')}.`;
   return (
@@ -940,8 +1021,20 @@ function WalkDone({ prefs, seconds, onCancel, onSave, onStretch }: { prefs: Walk
             {jogText} · {mmss(jogs.seconds)} trotando
           </p>
         )}
+        {gpsKm && (
+          <div>
+            <RouteMap route={track.pieces} />
+            {!prefs.saveRoute && <p className="muted small">Só os km ficam salvos, sem este desenho.</p>}
+          </div>
+        )}
+        {track && !gpsKm && <p className="walk-note small">O GPS não conseguiu medir desta vez. Se souber, anote a distância.</p>}
+        {gpsKm && lost && (
+          <p className="walk-note small">
+            {lost} sem sinal de GPS. {track.estimated ? 'A distância desse trecho foi estimada em linha reta' : 'A distância pode estar incompleta'}; corrija abaixo se precisar.
+          </p>
+        )}
         <label className="field">
-          <span className="field-label">Distância em km (opcional)</span>
+          <span className="field-label">{gpsKm ? 'Distância em km (do GPS, dá para corrigir)' : 'Distância em km (opcional)'}</span>
           <input className="input" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: 2,5" />
         </label>
         <div className="ex-card walk-invite">
@@ -1211,8 +1304,9 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
 }
 
 export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFicha: (u: FichaUi) => void }) {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const [home, setHome] = useState(false);
+  const [routeOf, setRouteOf] = useState<PracticeSession | null>(null);
   const rec = recommended(data.profile);
   const week = weekPractice(data.sessions);
   const walks = data.sessions.filter((x) => x.type === 'caminhada').slice(-3).reverse();
@@ -1226,6 +1320,22 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
             open({ kind: 'home', id });
           }}
         />
+      )}
+      {routeOf?.route && (
+        <Sheet title="Caminho" onClose={() => setRouteOf(null)}>
+          <RouteMap route={routeOf.route} />
+          <button
+            type="button"
+            className="btn danger"
+            onClick={async () => {
+              if (!(await ask('Apagar o caminho?', { text: 'Só o desenho sai. O tempo e os km continuam salvos.', yes: 'Apagar' }))) return;
+              update((d) => ({ ...d, sessions: d.sessions.map((x) => (x.id === routeOf.id ? { ...x, route: null } : x)) }));
+              setRouteOf(null);
+            }}
+          >
+            Apagar o caminho
+          </button>
+        </Sheet>
       )}
       {/* E55: os cartões da aba Corpo se personalizam pelo ⋮ (Personalizar cartões). */}
       <CardScreen
@@ -1264,6 +1374,11 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
                     {x.minutes} min{x.km ? ` · ${String(x.km).replace('.', ',')} km` : ''}{x.intervals?.rounds ? ` · ${x.intervals.rounds} de trote` : ''} · {x.date.split('-').reverse().slice(0, 2).join('/')}
                   </span>
                 </div>
+                {x.route && (
+                  <button type="button" className="btn small" onClick={() => setRouteOf(x)}>
+                    Ver caminho
+                  </button>
+                )}
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 /**
- * Caminhada e corrida (M35.1): modos, meta de tempo, intervalos de trote e ritmo. Regras puras, sem tela.
+ * Caminhada e corrida (M35.1): modos, metas, intervalos de trote e ritmo. Regras puras, sem tela. O GPS fica em `gps.ts`.
  */
 import type { WalkMode, WalkPrefs } from './types.ts';
 
@@ -12,22 +12,29 @@ export const walkTitle = (m: WalkMode) => WALK_MODES.find((x) => x.value === m)!
 
 /** Intervalos oferecidos: [minutos caminhando, minutos trotando]. */
 export const INTERVALS: [number, number][] = [[2, 1], [3, 1], [1, 1], [4, 2]];
-/** Metas de tempo, em minutos (0 = sem meta). A meta de distância vem com o GPS (M35.2). */
+/** Metas de tempo, em minutos (0 = sem meta). */
 export const WALK_GOALS = [0, 20, 30, 45, 60];
+/** Metas de distância, em km (só com GPS). */
+export const KM_GOALS = [2, 3, 5, 10];
 
-export const defaultWalkPrefs = (): WalkPrefs => ({ mode: 'caminhada', walk: 2, jog: 1, goal: 0, warmup: true });
+export const defaultWalkPrefs = (): WalkPrefs => ({ mode: 'caminhada', walk: 2, jog: 1, goal: 0, warmup: true, gps: false, goalKm: 0, saveRoute: false });
 
 export function normalizeWalkPrefs(x: unknown): WalkPrefs {
   const d = defaultWalkPrefs();
   if (typeof x !== 'object' || x === null) return d;
   const r = x as Record<string, unknown>;
   const iv = INTERVALS.find(([w, j]) => w === r.walk && j === r.jog) ?? [d.walk, d.jog];
+  const goal = WALK_GOALS.find((g) => g === r.goal) ?? d.goal;
+  const gps = r.gps === true;
   return {
     mode: WALK_MODES.find((m) => m.value === r.mode)?.value ?? d.mode,
     walk: iv[0],
     jog: iv[1],
-    goal: WALK_GOALS.find((g) => g === r.goal) ?? d.goal,
+    goal,
     warmup: r.warmup !== false,
+    gps,
+    goalKm: gps && !goal ? (KM_GOALS.find((g) => g === r.goalKm) ?? 0) : 0,
+    saveRoute: r.saveRoute === true,
   };
 }
 

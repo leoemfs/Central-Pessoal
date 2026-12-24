@@ -94,6 +94,7 @@ export interface NewSession {
   sets?: number | null;
   volume?: number | null;
   intervals?: PracticeSession['intervals'];
+  route?: PracticeSession['route'];
   /** Treino: cargas usadas nos exercícios feitos. */
   loads?: Record<string, number>;
 }
@@ -105,6 +106,7 @@ export function recordSession(s: NewSession, day: string = todayISO()) {
       id: s.id ?? uid(), date: day, type: s.type, sub: s.sub, title: s.title, minutes: Math.max(1, Math.round(s.minutes)),
       km: s.km ?? null, sets: s.sets ?? null, volume: s.volume ?? null, feel: null, createdAt: new Date().toISOString(),
       ...(s.intervals ? { intervals: s.intervals } : {}),
+      ...(s.route ? { route: s.route } : {}),
     };
     const next: AppData = { ...d, sessions: [...d.sessions, session].slice(-2000), lastLoads: s.loads ? { ...d.lastLoads, ...s.loads } : d.lastLoads };
     return markPracticeBlocks(s.type, s.sub, day)(markLinked(s.type, s.sub, day)(next));

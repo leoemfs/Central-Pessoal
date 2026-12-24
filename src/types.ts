@@ -878,6 +878,8 @@ export interface PracticeSession {
   feel: 'calmo' | 'igual' | 'agitado' | null;
   /** Caminhada com trote (M35.1): minutos de cada parte e quantos trechos de trote. */
   intervals?: { walk: number; jog: number; rounds: number } | null;
+  /** Caminho do GPS (M35.2), só com "Guardar o caminho" ligado: pedaços de [latitude, longitude]. */
+  route?: [number, number][][] | null;
   createdAt: string;
 }
 
@@ -890,6 +892,10 @@ export interface WalkPrefs {
   jog: number;
   goal: number;
   warmup: boolean;
+  /** M35.2: medir km e ritmo pelo GPS, meta em km (0 = sem; só com GPS) e guardar o desenho do caminho. */
+  gps: boolean;
+  goalKm: number;
+  saveRoute: boolean;
 }
 
 // ---------- Estudos e Carreira ----------

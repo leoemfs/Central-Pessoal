@@ -20315,6 +20315,77 @@ button.row-link {
 .walk-invite {
   border-color: var(--accent);
 }
+/* GPS (M35.2) */
+.walk-live {
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  max-width: 340px;
+}
+.walk-live b {
+  font-size: 1.7rem;
+}
+.walk-gps {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  text-align: left;
+}
+.walk-gps i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.walk-gps.bom i {
+  background: var(--green);
+}
+.walk-gps.negado i {
+  background: var(--red);
+}
+.walk-route svg {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.walk-route polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.walk-route polyline.gap {
+  stroke: var(--orange);
+  stroke-dasharray: 1 7;
+}
+.walk-route .start {
+  fill: var(--green);
+  background: var(--green);
+}
+.walk-route .end {
+  fill: var(--text);
+  background: var(--text);
+}
+.walk-route p {
+  margin: 8px 0 0;
+}
+.walk-route p i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.walk-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius-md);
+  background: var(--orange-soft);
+}
 @media (prefers-reduced-motion: reduce) {
   .walk-count {
     animation: none;
