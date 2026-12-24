@@ -4576,6 +4576,2714 @@
      ]
     }
    ]
+  },
+  {
+   "nome": "A2, dia a dia e viagem",
+   "trilhas": [
+    {
+     "nome": "Gramática do A2 em uso",
+     "topicos": [
+      {
+       "nome": "Was e were: o ontem do to be",
+       "pagina": "# Explicação\nO to be tem só **duas** formas no passado:\n```\nI, he, she, it       was\nyou, we, they        were\n```\n`I was tired.` \"Eu estava cansado.\" `They were late.` \"Eles estavam atrasados.\"\n\nO português separa **era, estava, foi, esteve**. O inglês usa was e were para todos, e quem ouve entende pela frase:\n- `The hotel was good.` O hotel era bom, ou foi bom.\n- `I was at home.` Eu estava em casa.\n\nNegar e perguntar é igual ao presente, porque to be não precisa de ajudante:\n- `It wasn't expensive.` `We weren't ready.`\n- `Was it cold?` `Were you at work?`\n\nOs casos em que o português usa ter e o inglês usa to be continuam valendo: `I was hungry`, \"eu estava com fome\"; `She was 12`, \"ela tinha 12 anos\".\n\nE o **there is** vira `there was` e `there were`: `There were a lot of people.` \"Tinha muita gente.\"\n\n# Exemplo\n```\nA: How was your weekend?\nB: It was great! We were at my\n   sister's house.\nA: Was the weather good?\nB: No, it wasn't. It was cold,\n   but there was a fireplace.\n```\nFireplace é lareira. Repare na última fala: **it was** fala do tempo e **there was** diz o que havia na casa.\n\n# Exercício\n**Complete com was ou were.**\n1. My parents … in Rio last week.\n2. The soup … cold.\n3. … you at the party?\n4. There … two beds in the room.\n\n**Diga em inglês.**\n1. Eu não estava com fome.\n2. Como foi a sua viagem?\n3. Tinha um banco perto do hotel.\n\nRespostas da primeira parte: were, was, Were, were.\nRespostas da segunda: `I wasn't hungry`, `How was your trip?`, `There was a bank near the hotel`.\n\n> Dica: segunda-feira é o dia do was. Alguém vai perguntar `How was your weekend?`. Tenha uma resposta de duas frases pronta.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/be",
+        "https://www.youtube.com/watch?v=5VSEtLndnLM",
+        "https://www.youtube.com/watch?v=KmFZHnFvA-w"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se pergunta: como foi a sua viagem?",
+         "resposta": "How was your trip?"
+        },
+        {
+         "pergunta": "Como se diz: eles não estavam em casa?",
+         "resposta": "They weren't at home"
+        },
+        {
+         "pergunta": "Como se diz: tinha muita gente?",
+         "resposta": "There were a lot of people"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Eu tinha 20 anos.\" Qual é a tradução?",
+         "opcoes": [
+          "I had 20 years.",
+          "I was 20.",
+          "I were 20."
+         ],
+         "certa": 1,
+         "explicacao": "Idade usa to be, também no passado."
+        },
+        {
+         "pergunta": "Qual pergunta está certa?",
+         "opcoes": [
+          "Were they at the hotel?",
+          "Was they at the hotel?",
+          "Did they were at the hotel?"
+         ],
+         "certa": 0,
+         "explicacao": "They pede were, e to be pergunta sozinho, sem did."
+        },
+        {
+         "pergunta": "\"Tinha uma farmácia na esquina.\"",
+         "opcoes": [
+          "Had a pharmacy on the corner.",
+          "It was a pharmacy on the corner.",
+          "There was a pharmacy on the corner."
+         ],
+         "certa": 2,
+         "explicacao": "Para dizer que algo existia, there was."
+        }
+       ]
+      },
+      {
+       "nome": "O passado com -ed",
+       "pagina": "# Explicação\nPara falar de algo que **acabou**, a maioria dos verbos ganha **-ed**. E a forma é uma só para todo mundo: `I worked, she worked, they worked`. Nem o s do he e da she aparece.\n\nNa escrita, quatro casos:\n- quase todos: work, **worked**\n- terminou em e: live, **lived**\n- consoante e y: study, **studied** (mas play, **played**)\n- curtos, com uma vogal e uma consoante no fim: stop, **stopped**\n\nO som você já viu na parte 1:\n- **T** depois de som sem voz: worked, stopped\n- **D** depois de som com voz: lived, played\n- **\"id\"** só depois de T e D: wanted, needed\n\n\"Uôrk-**ed**\", com uma sílaba a mais, é o erro que mais denuncia o brasileiro. Worked tem **uma** sílaba.\n\n**Quando foi?** O passado simples gosta de vir com data:\n- `yesterday`: ontem\n- `last night, last week, last year`: ontem à noite, semana passada, ano passado\n- `two days ago`: há dois dias. O **ago** vem **depois** do tempo.\n- `in 2020`, `on Monday`\n\n# Exemplo\n```\nI landed in Miami at 6.\n  Pousei em Miami às 6.\nI waited an hour for my bag.\n  Esperei uma hora pela mala.\nThen I walked to the hotel\nand watched TV.\n  Depois andei até o hotel\n  e vi TV.\nThat was two weeks ago.\n  Isso foi há duas semanas.\n```\nEm voz alta: lande**d** e waite**d** ganham sílaba. Walke**d** e watche**d** terminam num T seco.\n\n# Exercício\n**Passe para o passado.**\n1. I play tennis.\n2. She studies at night.\n3. The bus stops here.\n4. We need help.\n\n**Em qual delas o -ed vira uma sílaba a mais?**\n1. watched\n2. started\n3. cleaned\n4. visited\n\n**Diga em inglês:** trabalhei ontem; ela morou em Lisboa em 2019; eles chegaram (arrive) há três dias.\n\nRespostas da primeira parte: `I played`, `She studied`, `The bus stopped`, `We needed`.\nRespostas da segunda: started e visited.\nRespostas da terceira: `I worked yesterday`, `She lived in Lisbon in 2019`, `They arrived three days ago`.\n\n> Dica: antes de dormir, conte o dia em três frases com -ed. `I worked. I cooked. I called my mom.`",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked",
+        "https://www.youtube.com/watch?v=Sz0-Ae8eNtg",
+        "https://www.youtube.com/watch?v=U29mBp_3hQ8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: há dois dias?",
+         "resposta": "Two days ago"
+        },
+        {
+         "pergunta": "Quando o -ed ganha uma sílaba a mais?",
+         "resposta": "Só depois de T e D, como em wanted"
+        },
+        {
+         "pergunta": "Qual é o passado de study?",
+         "resposta": "Studied"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Ela trabalhou no sábado.\"",
+         "opcoes": [
+          "She works on Saturday.",
+          "She workeds on Saturday.",
+          "She worked on Saturday."
+         ],
+         "certa": 2,
+         "explicacao": "No passado, a forma é a mesma para todos, sem s."
+        },
+        {
+         "pergunta": "Quantas sílabas tem worked?",
+         "opcoes": [
+          "Uma",
+          "Duas",
+          "Três"
+         ],
+         "certa": 0,
+         "explicacao": "O -ed depois de som sem voz vira só um T."
+        },
+        {
+         "pergunta": "Onde fica o ago?",
+         "opcoes": [
+          "I arrived ago three days.",
+          "I arrived three days ago.",
+          "Ago three days I arrived."
+         ],
+         "certa": 1,
+         "explicacao": "Primeiro o tempo, depois ago."
+        }
+       ]
+      },
+      {
+       "nome": "Os irregulares que mais aparecem",
+       "pagina": "# Explicação\nAlguns verbos não aceitam -ed e têm uma forma só deles. Existem muitos, mas **poucos** aparecem toda hora. Guarde primeiro estes, em grupos de som parecido:\n```\ngo     went    ir\nhave   had     ter\ndo     did     fazer\nmake   made    fazer, criar\nsay    said    dizer\nget    got     conseguir, pegar\n\ntake   took    pegar, levar\ncome   came    vir\nsee    saw     ver\ngive   gave    dar\neat    ate     comer\ndrink  drank   beber\n\nbuy    bought  comprar\nthink  thought pensar\nfind   found   achar\nleave  left    sair, deixar\nlose   lost    perder\npay    paid    pagar\n```\nDois que surpreendem no som: **said** é \"séd\", e não \"seid\". **Bought** e **thought** têm o gh mudo: \"bót\", \"thót\".\n\nE há os que **não mudam**: put, cost, cut, hurt. `It cost $20 yesterday.`\n\nComo no caso regular, a forma vale para todos: `I went, he went, we went`.\n\nNão decore a lista inteira hoje. Seis por dia, cada um **dentro de uma frase sua**.\n\n# Exemplo\nOntem do Rafael, só com irregulares:\n```\nI went to the market and\nbought fish.\nI came home and made dinner.\nWe ate at eight.\nThen I saw a message: I left\nmy card at the store!\n```\nSaw a message é \"vi uma mensagem\". Left, aqui, é \"deixei, esqueci lá\".\n\n# Exercício\n**Qual é o passado?** Tape a lista.\n1. take\n2. pay\n3. think\n4. see\n5. have\n\n**Complete no passado.**\n1. She (go) … to the doctor.\n2. We (lose) … our bags.\n3. I (find) … a good hotel.\n4. He (say) … hello.\n\n**Escreva** quatro frases verdadeiras sobre ontem, com went, had, ate e saw.\n\nRespostas da primeira parte: took, paid, thought, saw, had.\nRespostas da segunda: went, lost, found, said.\n\n> Dica: crianças americanas também erram e dizem \"goed\". Se escapar um -ed a mais, todo mundo entende. Corrija e siga.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked",
+        "https://www.youtube.com/watch?v=R7nnbyLPegI",
+        "https://www.youtube.com/watch?v=OcYIt6TxZIQ"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é o passado de buy?",
+         "resposta": "Bought"
+        },
+        {
+         "pergunta": "Como se diz: perdi o meu cartão?",
+         "resposta": "I lost my card"
+        },
+        {
+         "pergunta": "Como se diz: fomos à praia?",
+         "resposta": "We went to the beach"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Ele me deu um livro.\"",
+         "opcoes": [
+          "He gave me a book.",
+          "He gived me a book.",
+          "He gives me a book."
+         ],
+         "certa": 0,
+         "explicacao": "Give é irregular: gave."
+        },
+        {
+         "pergunta": "Como soa said?",
+         "opcoes": [
+          "Como \"seid\"",
+          "Como \"sai-id\"",
+          "Como \"séd\""
+         ],
+         "certa": 2,
+         "explicacao": "A escrita engana: a vogal é a mesma de bed."
+        },
+        {
+         "pergunta": "Qual frase está no passado?",
+         "opcoes": [
+          "I put on my coat every day.",
+          "I put on my coat and left.",
+          "I put on my coat when it's cold."
+         ],
+         "certa": 1,
+         "explicacao": "Put não muda. O left mostra que já aconteceu."
+        }
+       ]
+      },
+      {
+       "nome": "Didn't e did",
+       "pagina": "# Explicação\nLembra do **do** e do **does**? No passado, os dois viram **did**, para todas as pessoas.\n\n- negar: `I didn't sleep.` \"Não dormi.\"\n- perguntar: `Did you sleep?` \"Você dormiu?\"\n- resposta curta: `Yes, I did.` `No, I didn't.`\n\nA regra de ouro: **o did já carrega o passado**. O verbo depois dele volta ao natural:\n```\nI went.\nI didn't go.\nDid you go?\n```\n\"I didn't went\" marca o passado duas vezes. É o erro mais comum desta aula.\n\nCom palavra de pergunta, ela vai na frente:\n- `Where did you go?` Aonde você foi?\n- `What time did they arrive?` A que horas eles chegaram?\n- `How much did it cost?` Quanto custou?\n\nE o to be continua fora disso: `I wasn't there`, `Were you there?`. **Was e were nunca andam com did.**\n\n# Exemplo\n```\nA: Did you have a good trip?\nB: Yes, I did! But my suitcase\n   didn't arrive.\nA: Oh no! What did you do?\nB: I went to the airline desk.\n   They found it the next day.\n```\nOlhe o `What did you do?`. O primeiro é o ajudante, o segundo é \"fazer\". Os dois juntos estão certos.\n\n# Exercício\n**Passe para a negativa.**\n1. I saw the sign.\n2. She called me.\n3. We were tired.\n\n**Monte a pergunta para a resposta.**\n1. … ? I went to Chile.\n2. … ? It cost 50 dollars.\n3. … ? Yes, I liked it.\n\nRespostas da primeira parte: `I didn't see the sign`, `She didn't call me`, `We weren't tired`.\nRespostas da segunda: `Where did you go?`, `How much did it cost?`, `Did you like it?`\n\n> Dica: ao escrever didn't, ponha o dedo no verbo seguinte. Se ele tiver -ed ou for um irregular no passado, desfaça.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked",
+        "https://www.youtube.com/watch?v=ILLz9bbl-v0",
+        "https://www.youtube.com/watch?v=mAARcVvFYj0"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: eu não fui?",
+         "resposta": "I didn't go"
+        },
+        {
+         "pergunta": "Como se pergunta: aonde você foi?",
+         "resposta": "Where did you go?"
+        },
+        {
+         "pergunta": "Como se pergunta: quanto custou?",
+         "resposta": "How much did it cost?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está certa?",
+         "opcoes": [
+          "She didn't came.",
+          "She doesn't came.",
+          "She didn't come."
+         ],
+         "certa": 2,
+         "explicacao": "O passado está no didn't, e o verbo volta ao natural."
+        },
+        {
+         "pergunta": "\"O que você fez ontem?\"",
+         "opcoes": [
+          "What you did yesterday?",
+          "What did you do yesterday?",
+          "What do you did yesterday?"
+         ],
+         "certa": 1,
+         "explicacao": "What, did, a pessoa e o verbo do."
+        },
+        {
+         "pergunta": "\"Did you buy the tickets?\" Você comprou. Responda curto.",
+         "opcoes": [
+          "Yes, I did.",
+          "Yes, I bought.",
+          "Yes, I was."
+         ],
+         "certa": 0,
+         "explicacao": "A resposta curta repete o ajudante da pergunta."
+        }
+       ]
+      },
+      {
+       "nome": "O que estava acontecendo",
+       "pagina": "# Explicação\nVocê já diz `I'm working`, \"estou trabalhando\". Leve o to be para o passado e pronto: `I was working`, \"eu estava trabalhando\".\n```\nI was working\nYou were working\nShe was working\nThey were working\n```\nServe para uma ação **no meio do caminho** num momento do passado. Ela já tinha começado e ainda não tinha acabado:\n- `At 8, I was having dinner.` Às 8, eu estava jantando.\n- `It was raining this morning.` Estava chovendo hoje de manhã.\n\nNegar e perguntar segue o to be: `I wasn't sleeping.` `What were you doing?`\n\n**O português ajuda e atrapalha.** Ajuda porque \"estava fazendo\" é igual. Atrapalha no \"eu trabalhava\", que pode ser duas coisas:\n- naquele momento: `I was working when you called.`\n- costume antigo: `I worked there for years.` Aqui, o simples resolve.\n\nE a lista do A1 vale também aqui: **know, want, like, need** ficam sem -ing. \"Eu queria\" é `I wanted`, e não \"I was wanting\".\n\n# Exemplo\nA polícia pergunta onde cada um estava às nove da noite:\n```\nA: What were you doing at 9?\nB: I was cooking.\nA: And your husband?\nB: He was watching the game.\nA: Were your kids at home?\nB: Yes. They weren't sleeping.\n   They were playing.\n```\nTodas as respostas mostram a cena no meio, como uma foto.\n\n# Exercício\n**Complete.**\n1. I (read) … at ten.\n2. They (not work) … last night.\n3. What … you (do) … at noon?\n\n**Simples ou contínuo?** Escolha.\n1. I (wanted / was wanting) a coffee.\n2. At six, she (drove / was driving) home.\n3. We (visited / were visiting) three museums in total.\n\n**Fale de você:** o que estava fazendo hoje às 7, ontem ao meio-dia e ontem às 9 da noite.\n\nRespostas da primeira parte: was reading, weren't working, were … doing.\nRespostas da segunda: wanted, was driving, visited.\n\n> Dica: imagine que alguém tirou uma foto naquele minuto. Se a ação aparece acontecendo na foto, use was ou were com -ing.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working",
+        "https://www.youtube.com/watch?v=XwfEs4lr1rE",
+        "https://www.youtube.com/watch?v=tgG1Js5He0Q"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: estava chovendo?",
+         "resposta": "It was raining"
+        },
+        {
+         "pergunta": "Como se pergunta: o que você estava fazendo?",
+         "resposta": "What were you doing?"
+        },
+        {
+         "pergunta": "Como se diz: eu queria um café?",
+         "resposta": "I wanted a coffee, sem -ing"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Às dez, eu estava dormindo.\"",
+         "opcoes": [
+          "At ten, I slept.",
+          "At ten, I was sleeping.",
+          "At ten, I were sleeping."
+         ],
+         "certa": 1,
+         "explicacao": "A ação estava no meio naquele momento, e I pede was."
+        },
+        {
+         "pergunta": "Qual frase está errada?",
+         "opcoes": [
+          "I was knowing the answer.",
+          "I was cooking lunch.",
+          "I knew the answer."
+         ],
+         "certa": 0,
+         "explicacao": "Know não costuma ganhar -ing."
+        },
+        {
+         "pergunta": "\"What were they doing?\" pergunta o quê?",
+         "opcoes": [
+          "O que eles fizeram depois",
+          "O que eles costumam fazer",
+          "O que eles estavam fazendo"
+         ],
+         "certa": 2,
+         "explicacao": "Were com -ing mostra a ação no meio."
+        }
+       ]
+      },
+      {
+       "nome": "When e while: a história com duas ações",
+       "pagina": "# Explicação\nToda boa história tem um **cenário** e um **acontecimento**. O inglês dá uma forma para cada um:\n- cenário, a ação comprida: `was / were + -ing`\n- acontecimento, a ação que interrompe: passado simples\n\n`I was taking a shower when the phone rang.`\n\"Eu estava tomando banho quando o telefone tocou.\"\n\nAs duas palavras que costuram:\n- **when** costuma vir antes da ação **curta**: `when the phone rang`\n- **while** vem antes da ação **comprida**: `while I was taking a shower`\n\nA ordem pode trocar. Se when ou while abre a frase, entra uma **vírgula** no meio:\n- `While I was sleeping, it started to rain.`\n- `It started to rain while I was sleeping.`\n\nCuidado com a diferença:\n- `When she arrived, we were eating.` O jantar já tinha começado.\n- `When she arrived, we ate.` Ela chegou e **depois** comemos.\n\n# Exemplo\n```\nI was walking to the station\nwhen I saw an old friend.\n  Eu estava indo a pé para a\n  estação quando vi um velho\n  amigo.\nWhile we were talking, my\ntrain left!\n  Enquanto conversávamos, o\n  meu trem partiu!\n```\nDois cenários (walking, talking) e dois acontecimentos (saw, left). É assim que se conta quase tudo.\n\n# Exercício\n**Ponha cada verbo na forma certa.**\n1. I (cook) … when I (cut) … my finger.\n2. While she (drive) …, her phone (ring) ….\n3. They (watch) … TV when the lights (go) … out.\n\n**When ou while?**\n1. … I was waiting, I read a magazine.\n2. He was running … he fell.\n\n**Conte** uma coisa que aconteceu com você, em duas frases: uma com when, outra com while.\n\nRespostas da primeira parte: was cooking, cut; was driving, rang; were watching, went.\nRespostas da segunda: While, when.\n\n> Dica: desenhe uma linha comprida e um X em cima dela. A linha é o -ing, e o X é o passado simples.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-or-past-simple",
+        "https://www.youtube.com/watch?v=oLrW58i1sPY",
+        "https://www.youtube.com/watch?v=zv9t5ke9Ltw"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: eu estava dormindo quando você ligou?",
+         "resposta": "I was sleeping when you called"
+        },
+        {
+         "pergunta": "Que palavra vem antes da ação comprida?",
+         "resposta": "While"
+        },
+        {
+         "pergunta": "Como se diz: enquanto eu esperava?",
+         "resposta": "While I was waiting"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Eu estava dirigindo quando vi o acidente.\"",
+         "opcoes": [
+          "I drove when I was seeing the accident.",
+          "I was driving when I was seeing the accident.",
+          "I was driving when I saw the accident."
+         ],
+         "certa": 2,
+         "explicacao": "Dirigir é o cenário, e ver é o que interrompe."
+        },
+        {
+         "pergunta": "\"When he called, we left.\" O que aconteceu primeiro?",
+         "opcoes": [
+          "Ele ligou",
+          "Nós saímos",
+          "As duas coisas ao mesmo tempo"
+         ],
+         "certa": 0,
+         "explicacao": "Com duas formas simples, uma ação vem depois da outra."
+        },
+        {
+         "pergunta": "Complete: … we were having lunch, it started to snow.",
+         "opcoes": [
+          "And",
+          "While",
+          "Because"
+         ],
+         "certa": 1,
+         "explicacao": "While abre a ação comprida."
+        }
+       ]
+      },
+      {
+       "nome": "Going to: o plano já feito",
+       "pagina": "# Explicação\nEste futuro é igual ao nosso: \"eu **vou** viajar\" é `I'm going to travel`. A receita: **to be + going to + verbo**.\n- `I'm going to buy a car.` Vou comprar um carro.\n- `She's not going to come.` Ela não vai vir.\n- `Are you going to study?` Você vai estudar?\n\nO que o brasileiro esquece é o **to be**. \"I going to travel\" está incompleto.\n\nUse going to para:\n1. um **plano** que já estava na sua cabeça antes da conversa;\n2. algo que **está na cara** que vai acontecer: `Look at the sky! It's going to rain.`\n\nQuando o verbo é o próprio go, dá para encurtar: `I'm going to the beach tomorrow` já basta, em vez de \"I'm going to go to the beach\". As duas estão certas.\n\nNa fala rápida, going to antes de verbo vira **gonna**: \"I'm gonna travel\". Entenda quando ouvir. Na escrita, use a forma inteira.\n\n**Quando:** `tomorrow`, `tonight`, `next week`, `next month`, `in two days` (daqui a dois dias).\n\n# Exemplo\n```\nA: What are you going to do\n   on your vacation?\nB: We're going to visit my\n   aunt in Canada.\nA: Nice! Are you going to rent\n   a car?\nB: No, we aren't. We're going\n   to take the train.\n```\n\n# Exercício\n**Arrume as frases.**\n1. I going to call you tonight.\n2. She's going to sells her house.\n3. You are going to travel next month?\n\n**Diga em inglês.**\n1. Vou estudar hoje à noite.\n2. Eles não vão alugar um carro.\n3. Vai nevar.\n\n**Escreva** três planos de verdade: um para hoje, um para esta semana e um para este ano.\n\nRespostas da primeira parte: `I'm going to call you tonight`, `She's going to sell her house`, `Are you going to travel next month?`\nRespostas da segunda: `I'm going to study tonight`, `They aren't going to rent a car`, `It's going to snow`.\n\n> Dica: \"semana que vem\" é next week, sem the e sem on. O mesmo vale para last week.",
+       "fontes": [
+        "https://dictionary.cambridge.org/us/grammar/british-grammar/be-going-to",
+        "https://www.youtube.com/watch?v=PpK7-d2YAYo",
+        "https://www.youtube.com/watch?v=k8qz3b70k3A"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: vou comprar um carro?",
+         "resposta": "I'm going to buy a car"
+        },
+        {
+         "pergunta": "Como se pergunta: o que você vai fazer amanhã?",
+         "resposta": "What are you going to do tomorrow?"
+        },
+        {
+         "pergunta": "Como se diz: daqui a dois dias?",
+         "resposta": "In two days"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que falta em \"We going to stay here\"?",
+         "opcoes": [
+          "Um s em stay",
+          "O are, depois de we",
+          "A palavra will"
+         ],
+         "certa": 1,
+         "explicacao": "A receita começa com to be: we're going to stay."
+        },
+        {
+         "pergunta": "O céu está preto e venta muito. O que se diz?",
+         "opcoes": [
+          "It rains.",
+          "It rained.",
+          "It's going to rain."
+         ],
+         "certa": 2,
+         "explicacao": "Há um sinal claro do que vai acontecer."
+        },
+        {
+         "pergunta": "Você ouviu \"I'm gonna call him\". O que é?",
+         "opcoes": [
+          "Vou ligar para ele",
+          "Acabei de ligar para ele",
+          "Gosto de ligar para ele"
+         ],
+         "certa": 0,
+         "explicacao": "Gonna é going to na fala rápida."
+        }
+       ]
+      },
+      {
+       "nome": "Will: decidir, prometer e prever",
+       "pagina": "# Explicação\nO **will** funciona como o can: não muda, não leva to e é o mesmo para todos.\n- afirmar: `I'll help you.` (I will)\n- negar: `I won't forget.` (will not vira **won't**)\n- perguntar: `Will you be there?`\n\nEm português, quase tudo é \"vou\". Em inglês, a pergunta é: **quando você decidiu?**\n- Já estava decidido: `I'm going to have the fish.`\n- Decidiu **agora**, na conversa: `Hmm… I'll have the fish.`\n\nÉ por isso que will aparece tanto em restaurante, loja e telefone. São decisões na hora.\n\nOutros três usos:\n- **oferecer**: `I'll carry that for you.` Eu levo isso para você.\n- **prometer**: `I'll call you tonight.` Eu te ligo hoje à noite.\n- **opinar sobre o futuro**, muitas vezes com I think: `I think it'll be fun.` Acho que vai ser divertido.\n\nRepare: em português, a oferta e a promessa vêm no **presente** (\"eu levo\", \"eu te ligo\"). Em inglês, \"I call you tonight\" soa errado. Precisa do **'ll**.\n\n# Exemplo\n```\nA: The phone's ringing!\nB: I'll get it!\n   Eu atendo!\n   ...\nB: It's Mom. She's going to\n   arrive at six.\nA: OK. I'll clean the kitchen.\nB: Then I'll cook.\n```\nA chegada da mãe é plano: going to. Quem limpa e quem cozinha foi decidido **ali**: 'll.\n\n# Exercício\n**Decisão na hora ou plano?** Escolha.\n1. \"It's cold in here.\" \"(I'll / I'm going to) close the window.\"\n2. \"Why do you have paint?\" \"(I'll / I'm going to) paint the bedroom.\"\n3. \"We don't have milk.\" \"Really? (I'll / I'm going to) buy some.\"\n\n**Diga em inglês.**\n1. Eu te ajudo.\n2. Não vou contar para ninguém. (tell anyone)\n3. Acho que ela vai gostar.\n\nRespostas da primeira parte: I'll, I'm going to, I'll.\nRespostas da segunda: `I'll help you`, `I won't tell anyone`, `I think she'll like it`.\n\n> Dica: won't e want soam diferente. Won't tem o \"ôu\" de go: \"uôunt\". Want tem um \"ó\" aberto: \"uónt\".",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/will",
+        "https://www.youtube.com/watch?v=GEcYHZ35UxM",
+        "https://www.youtube.com/watch?v=MqBZmtf3mno"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: eu te ligo hoje à noite?",
+         "resposta": "I'll call you tonight"
+        },
+        {
+         "pergunta": "Qual é a forma curta de will not?",
+         "resposta": "Won't"
+        },
+        {
+         "pergunta": "Will ou going to: decidiu na hora?",
+         "resposta": "Will"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O garçom espera. Você decide agora. O que diz?",
+         "opcoes": [
+          "I'll have the chicken.",
+          "I have the chicken.",
+          "I'm have the chicken."
+         ],
+         "certa": 0,
+         "explicacao": "Decisão na hora pede will."
+        },
+        {
+         "pergunta": "\"Prometo: não vou me atrasar.\"",
+         "opcoes": [
+          "I don't will be late.",
+          "I willn't be late.",
+          "I won't be late."
+         ],
+         "certa": 2,
+         "explicacao": "Will not vira won't."
+        },
+        {
+         "pergunta": "Uma amiga carrega três malas. Como oferecer ajuda?",
+         "opcoes": [
+          "I'm helping you yesterday.",
+          "I'll help you.",
+          "I helped you."
+         ],
+         "certa": 1,
+         "explicacao": "A oferta feita na hora usa 'll."
+        }
+       ]
+      },
+      {
+       "nome": "I'm meeting Ana: o que já está na agenda",
+       "pagina": "# Explicação\nHá uma terceira forma de falar do futuro, e você já a conhece: o **presente contínuo**. Quando algo está **combinado**, com hora, lugar ou outra pessoa, diga:\n- `I'm meeting Ana at seven.` Vou encontrar a Ana às sete.\n- `We're flying on Friday.` Vamos voar na sexta.\n\nO tempo na frase (at seven, on Friday) mostra que não é agora.\n\nGoing to também caberia nas duas. A diferença é pequena:\n- `I'm going to see a dentist.` É a minha intenção.\n- `I'm seeing the dentist at 3.` Está marcado.\n\nE horários **de tabela**, de trem, avião, filme e loja, usam o presente simples:\n- `The train leaves at 8:10.`\n- `The movie starts at nine.`\n\nO resumo das quatro:\n```\nestá marcado     I'm meeting...\né um plano       I'm going to...\ndecidi agora     I'll...\nestá na tabela   It leaves at...\n```\nNa dúvida entre as duas primeiras, use going to. Ninguém vai estranhar.\n\n# Exemplo\n```\nA: Are you doing anything on\n   Saturday?\nB: I'm having lunch with my\n   parents. Why?\nA: There's a concert. It starts\n   at six.\nB: Oh, I'll come after lunch!\n```\nTrês futuros numa conversa só: o combinado, o da tabela e o decidido na hora.\n\n# Exercício\n**Que forma combina mais?**\n1. O seu dentista está marcado: terça, às 10.\n2. O ônibus sai às 7:45.\n3. O telefone toca e você decide atender.\n4. Você pretende aprender a nadar, um dia.\n\n**Leia a sua agenda em inglês.** Diga três compromissos reais desta semana: `On Tuesday, I'm…`\n\nRespostas possíveis: `I'm seeing the dentist on Tuesday at 10`, `The bus leaves at 7:45`, `I'll get it`, `I'm going to learn to swim`.\n\n> Dica: `Are you doing anything on Saturday?` é o começo educado de um convite. Quem pergunta isso quase sempre vai propor algo.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/present-continuous-i-am-working",
+        "https://dictionary.cambridge.org/grammar/british-grammar/present-simple",
+        "https://www.youtube.com/watch?v=IWAS5aszaGo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: vou encontrar a Ana às sete?",
+         "resposta": "I'm meeting Ana at seven"
+        },
+        {
+         "pergunta": "Como se diz: o trem sai às oito?",
+         "resposta": "The train leaves at eight"
+        },
+        {
+         "pergunta": "Como se pergunta: vai fazer alguma coisa no sábado?",
+         "resposta": "Are you doing anything on Saturday?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"I'm having dinner with Paul tomorrow.\" Quando é o jantar?",
+         "opcoes": [
+          "Agora",
+          "Amanhã, já combinado",
+          "Todo dia"
+         ],
+         "certa": 1,
+         "explicacao": "O tomorrow leva o contínuo para o futuro."
+        },
+        {
+         "pergunta": "O voo sai às 18:00, pela tabela.",
+         "opcoes": [
+          "The flight leaves at 6 PM.",
+          "The flight left at 6 PM.",
+          "The flight is leave at 6 PM."
+         ],
+         "certa": 0,
+         "explicacao": "Horário de tabela usa o presente simples."
+        },
+        {
+         "pergunta": "Na dúvida entre I'm seeing e I'm going to see, qual usar?",
+         "opcoes": [
+          "Nenhuma: troque por I will to see",
+          "Só I see",
+          "I'm going to see"
+         ],
+         "certa": 2,
+         "explicacao": "Going to cabe em qualquer plano."
+        }
+       ]
+      },
+      {
+       "nome": "Maior e melhor: comparar dois",
+       "pagina": "# Explicação\nEm português, tudo usa **mais**. Em inglês, depende do **tamanho** da palavra:\n- **curta**: ganha **-er**. cheap, `cheaper`\n- **comprida**: leva **more** na frente. expensive, `more expensive`\n\nDetalhes da escrita:\n- terminou em e: nice, `nicer`\n- vogal e uma consoante no fim: big, `bigger`; hot, `hotter`\n- terminou em y: easy, `easier`; busy, `busier`\n\nDuas mudam de cara:\n- good, `better` · bad, `worse`\n\nE o **\"do que\"** é **than**, e nunca that:\n`The bus is cheaper than the train.`\n\nUse um ou outro, nunca os dois. \"More cheaper\" é como dizer \"mais melhor\".\n\nPara dizer que é **igual**: `as … as`.\n- `It's as good as the other one.` É tão bom quanto o outro.\n- `It isn't as far as I thought.` Não é tão longe quanto pensei.\n\nPara reforçar, use `much`: `much better`, \"muito melhor\". \"Very better\" não existe.\n\n# Exemplo\nDois hotéis na tela:\n```\nA: The Plaza is nicer.\nB: Yes, but it's more\n   expensive. And the Sun is\n   closer to the beach.\nA: Is it as big as the Plaza?\nB: No, it's smaller. But the\n   reviews are much better.\n```\n`I think` ou `for me` na frente transformam qualquer comparação em opinião educada.\n\n# Exercício\n**Dê a forma de comparar.**\n1. old\n2. comfortable\n3. busy\n4. bad\n5. big\n\n**Compare em inglês.**\n1. O trem é mais rápido (fast) do que o ônibus.\n2. Este quarto é mais barulhento (noisy).\n3. O meu inglês é melhor do que no ano passado.\n\n**Compare de verdade:** duas cidades que você conhece, em três frases.\n\nRespostas da primeira parte: older, more comfortable, busier, worse, bigger.\nRespostas da segunda: `The train is faster than the bus`, `This room is noisier`, `My English is better than last year`.\n\n> Dica: o than é fraco na fala. Soa quase \"dhân\", colado na palavra de antes: \"bétter-dhân\".",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/comparison-adjectives-bigger-biggest-more-interesting",
+        "https://www.youtube.com/watch?v=Qrv4PHrET-o",
+        "https://www.youtube.com/watch?v=rCkvK1GKoVw"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: mais barato do que?",
+         "resposta": "Cheaper than"
+        },
+        {
+         "pergunta": "Como se diz: muito melhor?",
+         "resposta": "Much better"
+        },
+        {
+         "pergunta": "Como se diz: tão bom quanto?",
+         "resposta": "As good as"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está certa?",
+         "opcoes": [
+          "This one is more cheap that the other.",
+          "This one is more cheaper than the other.",
+          "This one is cheaper than the other."
+         ],
+         "certa": 2,
+         "explicacao": "Palavra curta ganha -er, e \"do que\" é than."
+        },
+        {
+         "pergunta": "\"O café está pior hoje.\"",
+         "opcoes": [
+          "The coffee is worse today.",
+          "The coffee is badder today.",
+          "The coffee is more bad today."
+         ],
+         "certa": 0,
+         "explicacao": "Bad muda de cara: worse."
+        },
+        {
+         "pergunta": "\"It isn't as cold as yesterday.\" O que quer dizer?",
+         "opcoes": [
+          "Está tão frio quanto ontem",
+          "Está menos frio que ontem",
+          "Está mais frio que ontem"
+         ],
+         "certa": 1,
+         "explicacao": "Não chega ao frio de ontem."
+        }
+       ]
+      },
+      {
+       "nome": "O maior de todos",
+       "pagina": "# Explicação\nPara comparar um com **todos** do grupo, a lógica do tamanho continua:\n- curta: **the + -est**. `the cheapest`\n- comprida: **the most**. `the most expensive`\n- good, `the best` · bad, `the worst`\n\nAs regras de escrita são as mesmas: biggest, nicest, easiest.\n\nO **the** faz parte. É \"o mais barato\", e não só \"mais barato\".\n\nDe que grupo? Com lugar, use **in**:\n- `the biggest city in Brazil`, \"a maior cidade **do** Brasil\"\n\n\"Of Brazil\" é tradução do nosso \"do\". Com lugares, é in.\n\nO contrário de most é **least**: `the least expensive`, \"o menos caro\".\n\nAs perguntas de viagem mais úteis nascem daqui:\n- `What's the best way to get there?` Qual é a melhor forma de chegar lá?\n- `Which is the cheapest?` Qual é o mais barato?\n- `Where's the nearest pharmacy?` Onde fica a farmácia mais próxima?\n\n# Exemplo\n```\nA: What's the best restaurant\n   in town?\nB: Luigi's. It isn't the\n   cheapest, but it has the\n   best pasta.\nA: And the nearest?\nB: The one downstairs. It's\n   also the worst!\n```\nDownstairs é \"aqui embaixo\".\n\n# Exercício\n**Dê a forma de \"o mais\".**\n1. tall\n2. beautiful\n3. happy\n4. good\n5. hot\n\n**Diga em inglês.**\n1. Onde fica o metrô mais próximo?\n2. É a cidade mais bonita do mundo.\n3. Foi o pior dia da viagem.\n\n**Responda:** `What's the best food in your city?` `What's the best trip of your life?`\n\nRespostas da primeira parte: the tallest, the most beautiful, the happiest, the best, the hottest.\nRespostas da segunda: `Where's the nearest subway?`, `It's the most beautiful city in the world`, `It was the worst day of the trip`.\n\n> Dica: peça sempre a opinião de quem mora no lugar. `What's your favorite…?` dá respostas melhores que `What's the best…?`, porque a pessoa conta uma história.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/comparative-and-superlative-adjectives",
+        "https://www.youtube.com/watch?v=UcQeFtrAVis",
+        "https://www.youtube.com/watch?v=ATZC_EAtJxE"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se pergunta: qual é a melhor forma de chegar lá?",
+         "resposta": "What's the best way to get there?"
+        },
+        {
+         "pergunta": "Como se diz: a farmácia mais próxima?",
+         "resposta": "The nearest pharmacy"
+        },
+        {
+         "pergunta": "Como se diz: a maior cidade do Brasil?",
+         "resposta": "The biggest city in Brazil"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"O hotel mais caro da cidade.\"",
+         "opcoes": [
+          "The more expensive hotel of the city.",
+          "The most expensive hotel in the city.",
+          "The expensivest hotel in the city."
+         ],
+         "certa": 1,
+         "explicacao": "Palavra comprida leva the most, e lugar pede in."
+        },
+        {
+         "pergunta": "Better compara dois. E the best?",
+         "opcoes": [
+          "Também só dois",
+          "Uma coisa com ela mesma, antes e depois",
+          "Um com todos do grupo"
+         ],
+         "certa": 2,
+         "explicacao": "The best é o melhor de todos."
+        },
+        {
+         "pergunta": "Você quer gastar pouco. O que pergunta?",
+         "opcoes": [
+          "Which is the cheapest?",
+          "Which is the worst?",
+          "Which is the most expensive?"
+         ],
+         "certa": 0,
+         "explicacao": "The cheapest é o mais barato."
+        }
+       ]
+      },
+      {
+       "nome": "Some, any e no",
+       "pagina": "# Explicação\nQuando você não diz a quantidade exata, o inglês gosta de pôr uma palavrinha antes. O português costuma deixar vazio:\n- \"Comprei pão.\" `I bought some bread.`\n- \"Tem leite?\" `Is there any milk?`\n- \"Não tenho dinheiro.\" `I don't have any money.`\n\nA regra que resolve quase tudo:\n- **some**: frase que afirma\n- **any**: negativa e pergunta\n\nA exceção que vale ouro: em **oferta e pedido**, use **some**, porque se espera um sim:\n- `Would you like some coffee?`\n- `Can I have some water?`\n\nE **no** é \"nenhum\", com o verbo afirmativo:\n`There are no tickets.` É o mesmo que `There aren't any tickets.`\n\nAs famílias seguem a mesma regra:\n```\nsomeone    anyone    no one\n  alguém             ninguém\nsomething  anything  nothing\n  algo               nada\nsomewhere  anywhere  nowhere\n  algum lugar        lugar nenhum\n```\nEm português, \"não vi nada\" tem duas negações. Em inglês, uma só: `I didn't see anything` ou `I saw nothing`. \"I didn't see nothing\" você vai ouvir em músicas, mas não é a forma padrão.\n\n# Exemplo\n```\nA: Is there anything to eat?\nB: There's some cheese, but\n   there isn't any bread.\nA: Would you like some eggs?\nB: Yes, please. I had nothing\n   for breakfast.\n```\n\n# Exercício\n**Complete com some, any ou no.**\n1. We don't have … eggs.\n2. I need … help.\n3. Are there … questions?\n4. Would you like … juice?\n5. Sorry, there are … rooms tonight.\n\n**Diga em inglês.**\n1. Não comi nada.\n2. Tem alguém em casa?\n3. Quero ir a algum lugar quente.\n\nRespostas da primeira parte: any, some, any, some, no.\nRespostas da segunda: `I didn't eat anything`, `Is anyone home?`, `I want to go somewhere hot`.\n\n> Dica: numa loja, `I'm just looking, thanks` dispensa a ajuda, e `I'm looking for something for my mother` pede.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/some-and-any",
+        "https://www.youtube.com/watch?v=F3S6xca8fu8",
+        "https://www.youtube.com/watch?v=7oRNaJ3faRM"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: não tenho dinheiro?",
+         "resposta": "I don't have any money"
+        },
+        {
+         "pergunta": "Como se oferece café?",
+         "resposta": "Would you like some coffee?"
+        },
+        {
+         "pergunta": "Como se diz: não vi nada?",
+         "resposta": "I didn't see anything"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Tem algum ônibus depois da meia-noite?\"",
+         "opcoes": [
+          "Are there some bus after midnight?",
+          "Are there no buses after midnight?",
+          "Are there any buses after midnight?"
+         ],
+         "certa": 2,
+         "explicacao": "Pergunta pede any, com o plural."
+        },
+        {
+         "pergunta": "Qual frase tem negação dobrada?",
+         "opcoes": [
+          "I know nothing.",
+          "I don't know nothing.",
+          "I don't know anything."
+         ],
+         "certa": 1,
+         "explicacao": "Don't com nothing nega duas vezes. O padrão é uma negação só."
+        },
+        {
+         "pergunta": "Por que \"Would you like some tea?\" usa some, se é pergunta?",
+         "opcoes": [
+          "Porque é uma oferta",
+          "Porque tea é plural",
+          "Porque a frase está no passado"
+         ],
+         "certa": 0,
+         "explicacao": "Ofertas e pedidos ficam com some."
+        }
+       ]
+      },
+      {
+       "nome": "Quanto: many, much, a few, too, enough",
+       "pagina": "# Explicação\nTudo começa numa pergunta: **dá para contar?**\n```\nCONTA             NÃO CONTA\n(bags, days)      (time, money)\nmany              much\na few             a little\ntoo many          too much\n```\n**A lot of** serve para os dois, e é o mais usado em frases afirmativas: `a lot of bags`, `a lot of time`.\n\n- `I have a few friends here.` Tenho alguns amigos aqui.\n- `I speak a little English.` Falo um pouco de inglês.\n- `How many bags?` `How much time?`\n\n**Too** é \"demais\", e é um problema. **Very** é só \"muito\":\n- `It's very big.` É muito grande.\n- `It's too big.` É grande demais. Não serve.\n\nAntes de adjetivo, só too: `too expensive`. Antes de coisa, too many ou too much: `too many people`, `too much salt`.\n\n**Enough** é \"suficiente\", e muda de lugar:\n- **antes** da coisa: `enough money`\n- **depois** do adjetivo: `big enough`, \"grande o bastante\"\n\n# Exemplo\nFechando a mala:\n```\nA: You have too many shoes!\nB: It's only a few pairs.\nA: And too much shampoo. Is the\n   suitcase big enough?\nB: Yes, but I don't have enough\n   space for the gifts.\nA: It's too heavy. How much\n   does it weigh?\n```\nWeigh é \"pesar\", com o gh mudo: soa \"uêi\".\n\n# Exercício\n**Complete com many, much, a few ou a little.**\n1. How … people are coming?\n2. We don't have … time.\n3. Can I have … milk in my coffee?\n4. I'll be there in … minutes.\n\n**Diga em inglês.**\n1. É caro demais.\n2. Tem gente demais aqui.\n3. Este quarto não é grande o bastante.\n\nRespostas da primeira parte: many, much, a little, a few.\nRespostas da segunda: `It's too expensive`, `There are too many people here`, `This room isn't big enough`.\n\n> Dica: money não se conta em inglês, por estranho que pareça. O que se conta são os dollars: how much money, how many dollars.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/too",
+        "https://dictionary.cambridge.org/grammar/british-grammar/enough",
+        "https://www.youtube.com/watch?v=V4fy9xiQ1Xk",
+        "https://www.youtube.com/watch?v=iUyGIivYmPs"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: caro demais?",
+         "resposta": "Too expensive"
+        },
+        {
+         "pergunta": "Como se diz: falo um pouco de inglês?",
+         "resposta": "I speak a little English"
+        },
+        {
+         "pergunta": "Como se diz: grande o bastante?",
+         "resposta": "Big enough"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A sopa está tão salgada que não dá para comer. O que diz?",
+         "opcoes": [
+          "It's too salty.",
+          "It's enough salty.",
+          "It's a little salt."
+         ],
+         "certa": 0,
+         "explicacao": "Too mostra que passou do ponto."
+        },
+        {
+         "pergunta": "\"Quantas malas você tem?\"",
+         "opcoes": [
+          "How much bags do you have?",
+          "How many bags do you have?",
+          "How long bags do you have?"
+         ],
+         "certa": 1,
+         "explicacao": "Malas se contam: many."
+        },
+        {
+         "pergunta": "Onde está o erro?",
+         "opcoes": [
+          "We have enough time.",
+          "She's old enough.",
+          "It's enough warm."
+         ],
+         "certa": 2,
+         "explicacao": "Enough vem depois do adjetivo: warm enough."
+        }
+       ]
+      },
+      {
+       "nome": "Should: o conselho",
+       "pagina": "# Explicação\n**Should** é o nosso \"deveria\", e também o \"é bom você…\". Dá conselho sem mandar.\n\nEle é da família do can: igual para todos, sem to, e nega e pergunta sozinho:\n- `You should see a doctor.` Você deveria ir ao médico.\n- `You shouldn't drive tonight.` Não é bom você dirigir hoje à noite.\n- `Should I take the bus?` É melhor eu ir de ônibus?\n- `What should I do?` O que eu faço?\n\nO L é mudo: \"xud\", com o U curto de good.\n\nPara o conselho não soar como bronca, abra com I think:\n- `I think you should rest.`\n- `Maybe you should call them.`\n\nPara o \"não\", o inglês passa a negação para o começo: `I don't think you should go.` É mais natural que \"I think you shouldn't go\".\n\nE para um conselho sobre **viagem**, should é a palavra dos moradores: `You should try the fish!` \"Você tem que provar o peixe!\" Em português dizemos \"tem que\". Em inglês, um \"you must\" ali é possível, mas should é mais leve.\n\n# Exemplo\n```\nA: I have a headache.\nB: You should drink some water.\nA: Should I take something?\nB: Maybe. But you shouldn't\n   look at your phone all day!\n```\n\n# Exercício\n**Dê um conselho para cada um.**\n1. I'm always tired.\n2. My tooth hurts. (o meu dente dói)\n3. I have one day in Rio.\n\n**Arrume.**\n1. You should to sleep more.\n2. She shoulds call her mother.\n3. Do I should pay now?\n\nRespostas possíveis da primeira parte: `You should sleep more`, `You should see a dentist`, `You should go to the beach`.\nRespostas da segunda: `You should sleep more`, `She should call her mother`, `Should I pay now?`\n\n> Dica: em viagem, troque o \"qual é bom?\" por `What should I order?` ou `What should I see?`. É a pergunta que abre as melhores dicas.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/should",
+        "https://www.youtube.com/watch?v=uGfIzl1zpHc"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: você deveria ir ao médico?",
+         "resposta": "You should see a doctor"
+        },
+        {
+         "pergunta": "Como se pergunta: o que eu faço?",
+         "resposta": "What should I do?"
+        },
+        {
+         "pergunta": "Que letra é muda em should?",
+         "resposta": "O L"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está certa?",
+         "opcoes": [
+          "He should to stay home.",
+          "He should stay home.",
+          "He should stays home."
+         ],
+         "certa": 1,
+         "explicacao": "Depois de should, o verbo vem puro."
+        },
+        {
+         "pergunta": "Qual é a forma mais natural de aconselhar contra?",
+         "opcoes": [
+          "I think you not should go.",
+          "You don't should go.",
+          "I don't think you should go."
+         ],
+         "certa": 2,
+         "explicacao": "O inglês nega no começo, em think."
+        },
+        {
+         "pergunta": "\"What should I see in Boston?\" pede o quê?",
+         "opcoes": [
+          "Uma recomendação",
+          "Uma permissão",
+          "Um horário"
+         ],
+         "certa": 0,
+         "explicacao": "Should pede e dá conselho."
+        }
+       ]
+      },
+      {
+       "nome": "Must, have to e don't have to",
+       "pagina": "# Explicação\n**Have to** é o \"ter que\" do dia a dia. **Must** diz quase o mesmo, mas soa mais forte ou mais oficial, e aparece muito em **avisos escritos**.\n- `I have to work tomorrow.` Tenho que trabalhar amanhã.\n- `Passengers must wear a seat belt.` Passageiros devem usar cinto.\n\nNa conversa, prefira have to.\n\nHave to se comporta como verbo comum, com do e did:\n- `She has to leave.` `Do I have to pay?` `We had to wait.`\n\nMust é da família do can: `You must stop.` Não tem passado. Para ontem, só **had to**.\n\nAgora, a parte perigosa. Na **negativa**, os dois se separam de vez:\n- `You mustn't smoke here.` É **proibido** fumar aqui.\n- `You don't have to pay.` Você **não precisa** pagar. Pode, se quiser.\n\nO português \"não tem que\" confunde as duas. Pense: é proibição ou é folga?\n\nNo inglês americano falado, mustn't é raro. Para proibir, diga `You can't smoke here`.\n\n**O som:** have to se junta e vira \"réf-tu\", com H soprado. O has to vira \"rás-tu\", com S.\n\n# Exemplo\nNa entrada do museu:\n```\nA: Do I have to buy a ticket?\nB: No, you don't have to. It's\n   free on Sundays.\nA: Great! Can I take photos?\nB: Yes, but you can't use the\n   flash. And you have to leave\n   your bag here.\n```\nA primeira resposta é folga, o can't é proibição e o have to é obrigação.\n\n# Exercício\n**É proibido ou não precisa?**\n1. You don't have to wear a tie.\n2. You mustn't touch the glass.\n3. You can't park here.\n4. You don't have to call before.\n\n**Diga em inglês.**\n1. Tenho que acordar cedo.\n2. Ela teve que esperar.\n3. Preciso mostrar o passaporte? (com have to)\n\nRespostas da primeira parte: não precisa, proibido, proibido, não precisa.\nRespostas da segunda: `I have to get up early`, `She had to wait`, `Do I have to show my passport?`\n\n> Dica: numa placa, must e must not são ordem. Num bilhete de amigo, `you must come!` é só um convite muito animado.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/must",
+        "https://dictionary.cambridge.org/grammar/british-grammar/have-got-to-and-have-to",
+        "https://www.youtube.com/watch?v=7tbrlaL7O7o",
+        "https://www.youtube.com/watch?v=ZcUbZczYOgM"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: você não precisa pagar?",
+         "resposta": "You don't have to pay"
+        },
+        {
+         "pergunta": "Qual é o passado de must?",
+         "resposta": "Had to"
+        },
+        {
+         "pergunta": "Como dizer, na conversa, que é proibido estacionar aqui?",
+         "resposta": "You can't park here"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A placa diz \"You must not swim here\". O que fazer?",
+         "opcoes": [
+          "Nadar só se quiser",
+          "Nadar com cuidado",
+          "Não nadar"
+         ],
+         "certa": 2,
+         "explicacao": "Must not é proibição."
+        },
+        {
+         "pergunta": "\"You don't have to come early.\" O que quer dizer?",
+         "opcoes": [
+          "Não precisa chegar cedo",
+          "É proibido chegar cedo",
+          "Você nunca chega cedo"
+         ],
+         "certa": 0,
+         "explicacao": "Don't have to é falta de obrigação."
+        },
+        {
+         "pergunta": "\"Tivemos que pegar um táxi.\"",
+         "opcoes": [
+          "We must took a taxi.",
+          "We had to take a taxi.",
+          "We have to took a taxi."
+         ],
+         "certa": 1,
+         "explicacao": "O passado de have to é had to, com o verbo puro depois."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: conte uma viagem",
+       "pagina": "# Explicação\nUma viagem usa **todas** as peças da trilha. Por isso ela é o melhor treino do A2, e a melhor história para ter pronta.\n\nEste é o esqueleto, em dez linhas:\n```\n1  Last ..., I went to ...\n2  I went with ...\n3  We stayed in ...\n4  The weather was ...\n5  First, we ... Then, we ...\n6  One day, we were ...ing\n   when ...\n7  The best part was ...\n8  It was ...er than ...\n9  You should ...\n10 Next year, I'm going to ...\n```\nNão precisa ser uma viagem longe. O fim de semana na casa da avó serve.\n\nA linha **6** é a mais importante: é o **acontecimento**. Sem ela, vira uma lista. Com ela, vira uma história.\n\n# Exemplo\nA viagem da Lia:\n```\nLast July, I went to Chile.\nI went with my brother.\nWe stayed in a small hotel.\nThe weather was very cold.\nFirst, we visited Santiago.\nThen, we took a bus to the\nmountains.\nOne day, we were having lunch\nwhen it started to snow!\nThe best part was the snow.\nIt was colder than I expected.\nYou should take a good coat.\nNext year, I'm going to learn\nto ski.\n```\nColder than I expected é \"mais frio do que eu esperava\". Vale guardar inteira.\n\n# Exercício\n1. Escreva a sua viagem com o esqueleto.\n2. Confira: depois de **didn't**, o verbo está puro? A linha 6 tem **was** ou **were** com -ing? Todo \"do que\" virou **than**?\n3. Cole numa IA, com o pedido abaixo.\n4. Diga em voz alta, três vezes, olhando. Amanhã, sem olhar, e grave.\n\nO pedido:\n```\nSou aluno de inglês, nível A2.\nContei uma viagem em inglês.\nCorrija só os erros, sem deixar\no texto mais difícil.\nPara cada erro, mostre:\n1. o que eu escrevi;\n2. o certo;\n3. o porquê, em uma linha e em\n   português.\nNo fim, me faça 5 perguntas\nsobre a viagem, no passado,\numa por vez.\nMinha viagem:\n```\n\n> Dica: responda às cinco perguntas da IA **falando**, e não digitando. É nelas que o did you e o was aparecem de verdade.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=DOBkjAxG7V4",
+        "https://www.youtube.com/watch?v=9tFJ2K6eagI",
+        "https://learnenglish.britishcouncil.org/english-levels/understand-your-english-level/a2-pre-intermediate"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: ano passado, fui ao Chile?",
+         "resposta": "Last year, I went to Chile"
+        },
+        {
+         "pergunta": "Como se diz: a melhor parte foi a neve?",
+         "resposta": "The best part was the snow"
+        },
+        {
+         "pergunta": "Como se diz: mais frio do que eu esperava?",
+         "resposta": "Colder than I expected"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase tem erro?",
+         "opcoes": [
+          "We didn't stayed in a hotel.",
+          "We stayed in a hotel.",
+          "We didn't stay in a hotel."
+         ],
+         "certa": 0,
+         "explicacao": "Depois de didn't, o verbo volta ao natural."
+        },
+        {
+         "pergunta": "O que transforma a lista de passeios numa história?",
+         "opcoes": [
+          "Usar palavras mais difíceis",
+          "Dizer todas as datas",
+          "Um acontecimento, com was doing e when"
+         ],
+         "certa": 2,
+         "explicacao": "É a linha 6: a cena e o que a interrompeu."
+        },
+        {
+         "pergunta": "Para recomendar algo a quem vai ao mesmo lugar, o que usar?",
+         "opcoes": [
+          "You didn't try the fish.",
+          "You should try the fish.",
+          "You were trying the fish."
+         ],
+         "certa": 1,
+         "explicacao": "Should dá o conselho."
+        }
+       ]
+      }
+     ],
+     "descricao": "Contar o que aconteceu, falar dos planos, comparar, dizer quanto e dar um conselho.",
+     "pagina": "No A1 você falava do **agora** e do **sempre**. No A2, o tempo se abre: ontem, semana que vem, o hotel que era melhor que o outro, o remédio que você tem que tomar.\n\nA trilha segue quatro perguntas: **o que aconteceu? o que vai acontecer? qual é melhor? o que devo fazer?** Cada uma pede poucas peças, e a maior parte delas funciona como as que você já conhece.\n\nComo na parte 2, cada aula parte do português e mostra onde ele atrapalha. Leia, tape a tela, diga em voz alta e só então confira.\n\nAo terminar, você conta uma viagem do começo ao fim, combina um programa e explica uma regra sem apelar para a mímica.",
+     "prova": [
+      {
+       "pergunta": "\"Eles não foram ao museu.\"",
+       "opcoes": [
+        "They didn't went to the museum.",
+        "They didn't go to the museum.",
+        "They weren't go to the museum."
+       ],
+       "certa": 1,
+       "explicacao": "O did já carrega o passado."
+      },
+      {
+       "pergunta": "Complete: I … when the alarm rang.",
+       "opcoes": [
+        "was sleeping",
+        "am sleeping",
+        "were sleeping"
+       ],
+       "certa": 0,
+       "explicacao": "O sono era o cenário, e I pede was."
+      },
+      {
+       "pergunta": "O telefone toca e você resolve atender. O que diz?",
+       "opcoes": [
+        "I get it!",
+        "I got it yesterday!",
+        "I'll get it!"
+       ],
+       "certa": 2,
+       "explicacao": "Decisão na hora pede will."
+      },
+      {
+       "pergunta": "\"Este hotel é mais barato do que o outro.\"",
+       "opcoes": [
+        "This hotel is more cheap than the other.",
+        "This hotel is cheaper than the other.",
+        "This hotel is cheaper that the other."
+       ],
+       "certa": 1,
+       "explicacao": "Palavra curta com -er, e than para \"do que\"."
+      },
+      {
+       "pergunta": "\"You don't have to bring food.\" O que quer dizer?",
+       "opcoes": [
+        "É proibido levar comida",
+        "Você tem que levar comida",
+        "Não precisa levar comida"
+       ],
+       "certa": 2,
+       "explicacao": "Don't have to é folga, e não proibição."
+      },
+      {
+       "pergunta": "Complete: There are … people here. I can't see anything!",
+       "opcoes": [
+        "too many",
+        "too much",
+        "enough"
+       ],
+       "certa": 0,
+       "explicacao": "Pessoas se contam, e o número passou do ponto."
+      },
+      {
+       "pergunta": "Escreva em inglês: aonde você foi ontem?",
+       "resposta": "Where did you go yesterday?",
+       "explicacao": "Where, did, a pessoa e o verbo puro."
+      },
+      {
+       "pergunta": "Qual frase está toda certa?",
+       "opcoes": [
+        "I'm going visit my aunt.",
+        "It was the best day of the trip.",
+        "She should to rest."
+       ],
+       "certa": 1,
+       "explicacao": "Going pede to, e should não aceita to."
+      }
+     ]
+    },
+    {
+     "nome": "Viagem, compras e saúde no A2",
+     "topicos": [
+      {
+       "nome": "No aeroporto: mala, assento e portão",
+       "pagina": "# Explicação\nNo balcão, as perguntas são quase sempre as mesmas. Quem já as conhece só precisa responder.\n\n**O que você vai ouvir:**\n```\nAre you checking any bags?\n  Vai despachar alguma mala?\nAny carry-ons?\n  Alguma mala de mão?\nDid you pack your bags\nyourself?\n  Você mesmo fez as malas?\nWindow or aisle?\n  Janela ou corredor?\nBoarding starts at 9:40.\n  O embarque começa às 9h40.\n```\n**Aisle** soa \"ail\": o S é mudo.\n\n**O que você vai dizer:**\n- `I'd like a window seat, please.` Queria um lugar na janela.\n- `Can we sit together?` Podemos sentar juntos?\n- `Is the flight on time?` O voo está no horário?\n- `I have a connection in Miami.` Tenho uma conexão em Miami.\n\n**Na inspeção:** `Take off your shoes` (tire os sapatos), `Laptops out, please` (notebook fora da mala), `Step forward` (dê um passo à frente).\n\n**Palavras que decidem o dia:** gate (portão), delayed (atrasado), canceled (cancelado), boarding pass (cartão de embarque), layover (o tempo de espera na conexão).\n\n# Exemplo\n```\nA: Good morning. Passport,\n   please. Are you checking any\n   bags?\nB: Just one. And this is my\n   carry-on.\nA: Your bag is 25 kilos. The\n   limit is 23. You have to pay\n   a fee, or take something out.\nB: Can I take something out?\nA: Sure. Take your time.\n```\nFee é \"taxa\". Repare no have to: é obrigação, com uma saída ao lado.\n\n# Exercício\n**Responda em voz alta.**\n1. Are you checking any bags?\n2. Window or aisle?\n3. Did you pack your bags yourself?\n\n**Diga em inglês.**\n1. O voo está atrasado?\n2. Podemos sentar juntos?\n3. Onde fica o portão 14?\n\n**Faça a cena:** a sua mala passou 2 quilos do limite. Leia a fala do atendente e responda sem olhar.\n\nRespostas possíveis da primeira parte: `Yes, one` ou `No, just a carry-on`; `Aisle, please`; `Yes, I did`.\nRespostas da segunda: `Is the flight delayed?`, `Can we sit together?`, `Where's gate 14?`\n\n> Dica: ao receber o cartão, repita em voz alta o portão e a hora: `Gate 14, at 9:40. Right?` Se ouviu errado, corrigem na hora.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=CNpaJL8dmhI",
+        "https://www.youtube.com/watch?v=UVzAzT0rZto",
+        "https://www.youtube.com/watch?v=OiwC9dQHx0U"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: assento no corredor?",
+         "resposta": "An aisle seat"
+        },
+        {
+         "pergunta": "Como se pergunta: o voo está no horário?",
+         "resposta": "Is the flight on time?"
+        },
+        {
+         "pergunta": "O que é carry-on?",
+         "resposta": "A mala de mão"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Are you checking any bags?\" O que querem saber?",
+         "opcoes": [
+          "Se você conferiu a mala antes de sair",
+          "Se vai despachar alguma mala",
+          "Se quer comprar uma mala"
+         ],
+         "certa": 1,
+         "explicacao": "Check a bag é despachar."
+        },
+        {
+         "pergunta": "No painel aparece DELAYED. O que houve?",
+         "opcoes": [
+          "O voo foi cancelado",
+          "O embarque terminou",
+          "O voo está atrasado"
+         ],
+         "certa": 2,
+         "explicacao": "Cancelado seria canceled."
+        },
+        {
+         "pergunta": "\"I have a layover in Lima.\" O que quer dizer?",
+         "opcoes": [
+          "Vou esperar em Lima entre dois voos",
+          "Vou morar em Lima",
+          "Perdi o voo para Lima"
+         ],
+         "certa": 0,
+         "explicacao": "Layover é a espera na conexão."
+        }
+       ]
+      },
+      {
+       "nome": "Na imigração",
+       "pagina": "# Explicação\nÉ a conversa que mais assusta e uma das mais previsíveis. O agente quer saber quatro coisas: **por que** veio, **quanto tempo** fica, **onde** fica e **quando** volta.\n\n```\nWhat's the purpose of your\ntrip?\n  Qual é o motivo da viagem?\nTourism. / I'm on vacation.\n  Turismo. / Estou de férias.\n\nHow long are you staying?\n  Quanto tempo vai ficar?\nTen days.\n\nWhere are you staying?\n  Onde vai ficar?\nAt the Park Hotel.\nAt my cousin's place.\n\nWhen are you going back?\n  Quando volta?\nOn May 12th.\n```\n\nOutras que aparecem:\n- `What do you do for a living?` Com o que você trabalha?\n- `Is this your first time here?` É a sua primeira vez aqui?\n- `Who are you traveling with?` Com quem está viajando?\n\n**As três regras:**\n1. **Responda só o que foi perguntado**, curto e com a verdade.\n2. **Não entendeu? Pergunte.** `Sorry, could you repeat that?` é normal ali.\n3. Tenha **à mão** o endereço, a volta e a reserva: `Here it is.`\n\nNa alfândega (customs): `Anything to declare?` \"Algo a declarar?\" Se não tiver, `No, nothing to declare`. Comida e remédio em quantidade costumam ter regra própria: confira no site oficial do país antes de viajar.\n\n# Exemplo\n```\nA: What's the purpose of your\n   trip?\nB: I'm on vacation.\nA: How long are you staying?\nB: Eight days.\nA: What do you do in Brazil?\nB: I'm a teacher.\nA: Where are you staying?\nB: Sorry, could you repeat\n   that?\nA: Where are you staying?\nB: At the Park Hotel. Here's\n   my reservation.\nA: Enjoy your stay.\n```\n\n# Exercício\n**Responda com a sua verdade**, em voz alta, em até cinco palavras.\n1. What's the purpose of your trip?\n2. How long are you staying?\n3. What do you do for a living?\n4. Who are you traveling with?\n5. Is this your first time here?\n\n**Troque de papel:** faça você as cinco perguntas, com voz de agente cansado. Depois responda de novo, mais rápido.\n\n> Dica: \"hospedado\" é o verbo stay. \"I'm living at the hotel\" diz que você mora lá, e isso numa imigração rende mais perguntas.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=-ezyEU3lFP0",
+        "https://www.youtube.com/watch?v=7Csq4BE-V3I",
+        "https://www.youtube.com/watch?v=qjQ_h4HWShU"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "What's the purpose of your trip? Responda que é turismo.",
+         "resposta": "Tourism, ou I'm on vacation"
+        },
+        {
+         "pergunta": "Como se diz: vou ficar dez dias?",
+         "resposta": "I'm staying for ten days"
+        },
+        {
+         "pergunta": "Como pedir para o agente repetir?",
+         "resposta": "Sorry, could you repeat that?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"How long are you staying?\" Qual resposta serve?",
+         "opcoes": [
+          "At a hotel.",
+          "By plane.",
+          "Two weeks."
+         ],
+         "certa": 2,
+         "explicacao": "How long pergunta a duração."
+        },
+        {
+         "pergunta": "Você não entendeu a pergunta. O que fazer?",
+         "opcoes": [
+          "Responder yes e sorrir",
+          "Pedir para repetir",
+          "Contar a viagem inteira"
+         ],
+         "certa": 1,
+         "explicacao": "Um yes sem entender pode responder à pergunta errada."
+        },
+        {
+         "pergunta": "\"What do you do for a living?\" pergunta o quê?",
+         "opcoes": [
+          "A sua profissão",
+          "O seu endereço",
+          "Os seus passatempos"
+         ],
+         "certa": 0,
+         "explicacao": "For a living é \"para viver\", ou seja, o trabalho."
+        }
+       ]
+      },
+      {
+       "nome": "Chegar ao hotel",
+       "pagina": "# Explicação\nA frase que abre tudo:\n`Hi, I have a reservation under Rocha.`\n\"Oi, tenho uma reserva no nome de Rocha.\" O \"no nome de\" é **under**.\n\n**O que você vai ouvir:**\n```\nCan I see your ID?\n  Posso ver o seu documento?\nI need a card for the deposit.\n  Preciso de um cartão para a\n  garantia.\nYou're in room 412, on the\nfourth floor.\n  O seu quarto é o 412, no\n  quarto andar.\nCheck-out is at 11.\n  A saída é até as 11.\n```\n**Deposit** é um valor que fica bloqueado no cartão e costuma ser liberado depois da saída.\n\n**O que você vai perguntar:**\n- `Is breakfast included?` O café está incluído?\n- `What time is breakfast?`\n- `What's the Wi-Fi password?` Qual é a senha do Wi-Fi?\n- `Can I leave my bags here?` Posso deixar as malas aqui?\n- `Is it possible to check in early?` Dá para entrar mais cedo?\n\n**O andar engana.** Nos Estados Unidos, o térreo é o **first floor**. Na Inglaterra, o térreo é o ground floor, e o first floor é o de cima, como no Brasil.\n\n# Exemplo\n```\nA: Welcome! Checking in?\nB: Yes. I have a reservation\n   under Rocha, for three\n   nights.\nA: I'm sorry, I can't find it.\nB: Maybe it's under my first\n   name, Laura?\nA: Ah, here it is. A double\n   room, until Sunday.\nB: Great. Is breakfast\n   included?\nA: It is. From 6:30 to 10, on\n   the first floor.\n```\n\n# Exercício\n**Diga em inglês.**\n1. Tenho uma reserva no nome de Lima, para duas noites.\n2. O estacionamento está incluído? (parking)\n3. Posso deixar as malas aqui até as três?\n\n**Você está nos Estados Unidos.** Para ir a cada lugar, saindo da rua, precisa subir?\n1. The pool is on the first floor.\n2. The gym is on the second floor.\n\n**Faça a cena** com os seus dados: nome, noites e duas perguntas suas.\n\nRespostas da primeira parte: `I have a reservation under Lima, for two nights`, `Is parking included?`, `Can I leave my bags here until three?`\nRespostas da segunda: não, é o térreo; sim, um andar.\n\n> Dica: se não acham a reserva, a causa mais comum é o nome trocado. Ofereça o primeiro nome, soletre o sobrenome e mostre o e-mail da confirmação.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=qeTpe7o3bp8",
+        "https://www.youtube.com/watch?v=7SkoD00zZBo",
+        "https://www.youtube.com/watch?v=_f1kgzXlSjk"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: tenho uma reserva no nome de Rocha?",
+         "resposta": "I have a reservation under Rocha"
+        },
+        {
+         "pergunta": "Como se pergunta se o café está incluído?",
+         "resposta": "Is breakfast included?"
+        },
+        {
+         "pergunta": "Nos Estados Unidos, o que é first floor?",
+         "resposta": "O térreo"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"I need a card for the deposit.\" O que vai acontecer?",
+         "opcoes": [
+          "Um valor fica bloqueado como garantia",
+          "Você vai receber um cartão de visita",
+          "Você vai pagar a viagem toda de novo"
+         ],
+         "certa": 0,
+         "explicacao": "O deposit é uma garantia."
+        },
+        {
+         "pergunta": "Qual frase apresenta a reserva?",
+         "opcoes": [
+          "I have a reservation in the name Rocha's.",
+          "I am reserved with Rocha.",
+          "I have a reservation under Rocha."
+         ],
+         "certa": 2,
+         "explicacao": "\"No nome de\" é under."
+        },
+        {
+         "pergunta": "Como pedir para deixar as malas na recepção?",
+         "opcoes": [
+          "Can I lose my bags here?",
+          "Can I leave my bags here?",
+          "Can I live my bags here?"
+         ],
+         "certa": 1,
+         "explicacao": "Leave é deixar. Live é morar, e lose é perder."
+        }
+       ]
+      },
+      {
+       "nome": "O chuveiro não esquenta: reclamar com gentileza",
+       "pagina": "# Explicação\nQuem reclama bem em inglês segue três passos: **abre com jeito, conta o fato, pede a solução**.\n\n1. **Abrir**: `Hi, I'm sorry to bother you, but…` Desculpe incomodar, mas…\n2. **O fato**: `the shower isn't working.` O chuveiro não funciona.\n3. **O pedido**: `Could you send someone, please?` Pode mandar alguém?\n\n**Working** é a palavra-chave. Para aparelhos, \"funcionar\" é work: `The TV doesn't work.` \"Function\" soa a manual.\n\n**Os problemas mais comuns:**\n```\nThere's no hot water.\n  Não tem água quente.\nThere are no towels.\n  Não tem toalhas.\nThe room is too noisy.\n  O quarto é barulhento demais.\nThe key doesn't open the door.\n  A chave não abre a porta.\nThe room wasn't clean.\n  O quarto não estava limpo.\n```\n\nSe a solução não veio, suba **um** degrau, sem gritar:\n- `I called an hour ago, but nobody came.` Liguei há uma hora, mas ninguém veio.\n- `Could I change rooms, please?` Posso trocar de quarto?\n- `Can I speak to the manager?` Posso falar com o gerente?\n\n\"You must fix it now\" soa como ordem. `Could you…?` consegue mais.\n\n# Exemplo\n```\nB: Hi, this is room 412. I'm\n   sorry to bother you, but\n   there's no hot water.\nA: I'm so sorry. I'll send\n   someone right away.\n   ...\nB: Hi, room 412 again. I called\n   an hour ago, but nobody came.\n   Could I change rooms, please?\nA: Of course. I'll give you\n   room 520.\n```\nRight away é \"agora mesmo\".\n\n# Exercício\n**Monte a reclamação com os três passos.**\n1. O ar-condicionado (air conditioning) não funciona.\n2. Não tem travesseiros (pillows).\n3. O quarto ao lado é barulhento demais e você quer trocar.\n\n**Deixe mais gentil.**\n1. I want another room!\n2. Fix the TV!\n\nRespostas possíveis da primeira parte, sem a abertura: `the air conditioning isn't working. Could you send someone, please?` · `there are no pillows. Could you send some, please?` · `the next room is too noisy. Could I change rooms, please?`\nRespostas da segunda: `Could I have another room, please?`, `Could you fix the TV, please?`\n\n> Dica: tire uma foto do problema antes de ligar. `I have a photo` encerra muita discussão.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=FwC-17S6tx0",
+        "https://www.youtube.com/watch?v=5MxTRMpVTD8",
+        "https://www.youtube.com/watch?v=qeTpe7o3bp8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: o chuveiro não funciona?",
+         "resposta": "The shower isn't working"
+        },
+        {
+         "pergunta": "Quais são os três passos para reclamar bem?",
+         "resposta": "Abrir com jeito, contar o fato e pedir a solução"
+        },
+        {
+         "pergunta": "Como se pede para trocar de quarto?",
+         "resposta": "Could I change rooms, please?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"A TV não funciona.\"",
+         "opcoes": [
+          "The TV isn't functioned.",
+          "The TV doesn't work.",
+          "The TV has no job."
+         ],
+         "certa": 1,
+         "explicacao": "Para aparelhos, funcionar é work."
+        },
+        {
+         "pergunta": "Qual pedido tem mais chance de dar certo?",
+         "opcoes": [
+          "Could you send someone, please?",
+          "You must send someone now.",
+          "Send someone!"
+         ],
+         "certa": 0,
+         "explicacao": "Could com please pede sem mandar."
+        },
+        {
+         "pergunta": "\"I'll send someone right away.\" Quando vem alguém?",
+         "opcoes": [
+          "Amanhã cedo",
+          "Pelo lado direito",
+          "Agora mesmo"
+         ],
+         "certa": 2,
+         "explicacao": "Right away não tem a ver com direita."
+        }
+       ]
+      },
+      {
+       "nome": "Trem, ônibus e carro de aplicativo",
+       "pagina": "# Explicação\n**Na bilheteria**, diga destino, tipo e quantidade:\n- `Two tickets to Boston, please.`\n- `One-way or round-trip?` Só ida ou ida e volta?\n\nNa Inglaterra, os mesmos bilhetes são **single** e **return**.\n\n**Perguntas que evitam o ônibus errado:**\n```\nDoes this bus go to downtown?\n  Este ônibus vai para o centro?\nWhich platform is it?\n  Qual é a plataforma?\nWhere do I get off?\n  Onde eu desço?\nDo I have to change trains?\n  Tenho que trocar de trem?\nHow often do the buses run?\n  De quanto em quanto tempo\n  passam os ônibus?\n```\n\n**Entrar e sair** muda com o tamanho do veículo:\n- ônibus, trem, avião: **get on** e **get off**\n- carro, táxi: **get in** e **get out of**\n\n**No carro de aplicativo**, confirme antes de entrar: `Hi, who are you here for?` \"Oi, veio buscar quem?\" Se ele disser o seu nome, é ele. Dar o nome primeiro não prova nada. No caminho:\n- `Could you drop me off here?` Pode me deixar aqui?\n- `Could you open the trunk?` Pode abrir o porta-malas?\n\n# Exemplo\n```\nA: Hi. Two tickets to\n   Cambridge, please.\nB: One-way or round-trip?\nA: Round-trip. Do we have to\n   change trains?\nB: Yes, at Park Street. Then\n   take the Red Line.\nA: Which platform is it?\nB: Platform 2. It leaves in\n   five minutes.\n```\n\n# Exercício\n**Complete com on, off, in ou out of.**\n1. Get … the bus at the next stop. (descer)\n2. She got … the taxi and closed the door. (entrar)\n3. We got … the train in Paris. (subir)\n\n**Diga em inglês.**\n1. Só ida para Oxford, por favor.\n2. Este trem vai para o aeroporto?\n3. Pode me deixar na esquina?\n\nRespostas da primeira parte: off, in, on.\nRespostas da segunda: `One-way to Oxford, please`, `Does this train go to the airport?`, `Could you drop me off at the corner?`\n\n> Dica: no ônibus, peça ajuda a quem está ao lado: `Could you tell me when we get to Main Street?` As pessoas costumam avisar com gosto.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=cqT_yMu53Jk",
+        "https://www.youtube.com/watch?v=JUBGSPpOwkc",
+        "https://www.youtube.com/watch?v=0-QBGXqojpE"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: ida e volta, nos Estados Unidos?",
+         "resposta": "Round-trip"
+        },
+        {
+         "pergunta": "Como se pergunta: onde eu desço?",
+         "resposta": "Where do I get off?"
+        },
+        {
+         "pergunta": "Get on ou get in: para o carro?",
+         "resposta": "Get in"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"One-way or round-trip?\" Você volta no domingo. O que diz?",
+         "opcoes": [
+          "One-way, please.",
+          "Another way, please.",
+          "Round-trip, please."
+         ],
+         "certa": 2,
+         "explicacao": "Ida e volta é round-trip."
+        },
+        {
+         "pergunta": "O carro do aplicativo chegou. Qual é a pergunta mais segura?",
+         "opcoes": [
+          "Are you here for Laura?",
+          "Who are you here for?",
+          "Is this a taxi?"
+         ],
+         "certa": 1,
+         "explicacao": "Assim é o motorista quem precisa dizer o seu nome."
+        },
+        {
+         "pergunta": "\"Do I have to change trains?\" pergunta o quê?",
+         "opcoes": [
+          "Se preciso fazer baldeação",
+          "Se o trem é novo",
+          "Se posso trocar o bilhete por dinheiro"
+         ],
+         "certa": 0,
+         "explicacao": "Change trains é trocar de trem no caminho."
+        }
+       ]
+      },
+      {
+       "nome": "Comprar roupa: tamanho e provador",
+       "pagina": "# Explicação\nA primeira frase da loja não é sua: `Can I help you find anything?` Duas saídas:\n- `I'm just looking, thanks.` Só estou olhando.\n- `Yes, I'm looking for a jacket.` Procuro uma jaqueta.\n\n**No meio da compra:**\n```\nCan I try this on?\n  Posso provar?\nWhere's the fitting room?\n  Onde fica o provador?\nDo you have this in a medium?\n  Tem este no M?\nDo you have it in black?\n  Tem na cor preta?\n```\nRepare: tamanho e cor pedem **in**. Os tamanhos são small, medium, large e extra large.\n\n**Ficou bom?**\n- `It fits.` Serviu. (**tamanho**)\n- `It suits you.` Fica bem em você. (**estilo**)\n- `It's too tight.` Está apertado demais. · `It's too loose.` Está largo demais.\n- `Do you have a bigger size?` Tem um tamanho maior?\n\n**Loose** (largo) soa \"lus\", com S. **Lose** (perder) soa \"luz\", com Z.\n\n**A decisão:** `I'll take it!` \"Vou levar!\" ou `I'll think about it, thanks.` \"Vou pensar, obrigado.\" São decisões na hora, por isso o will.\n\nA **numeração muda** de país para país, tanto em roupa como em sapato. Experimente, em vez de confiar na conversão.\n\n# Exemplo\n```\nA: Can I help you find\n   anything?\nB: Yes. Do you have this shirt\n   in a medium?\nA: Here you go. The fitting\n   rooms are over there.\n   ...\nA: How does it fit?\nB: It's a little tight. Do you\n   have a bigger size?\nA: Here's a large.\nB: Perfect. I'll take it!\n```\n\n# Exercício\n**Fits ou suits?**\n1. A cor ficou linda em você.\n2. O sapato entrou, é o seu número.\n\n**Diga em inglês.**\n1. Posso provar esta jaqueta?\n2. Tem este no G?\n3. Está largo demais. Tem um menor?\n\n**Faça a cena inteira** com a roupa que você está usando agora.\n\nRespostas da primeira parte: suits, fits.\nRespostas da segunda: `Can I try this jacket on?`, `Do you have this in a large?`, `It's too loose. Do you have a smaller size?`\n\n> Dica: try on é experimentar **no corpo**. Para comida, é só try: `Can I try the cheese?`",
+       "fontes": [
+        "https://www.youtube.com/watch?v=cncuBLE1TK4",
+        "https://www.youtube.com/watch?v=-LDE6amWyfM",
+        "https://www.youtube.com/watch?v=dqdUoM4gVrM"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: posso provar?",
+         "resposta": "Can I try this on?"
+        },
+        {
+         "pergunta": "Como se diz: só estou olhando?",
+         "resposta": "I'm just looking, thanks"
+        },
+        {
+         "pergunta": "Qual é a diferença entre fit e suit?",
+         "resposta": "Fit é servir no tamanho, e suit é combinar com a pessoa"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A calça não fecha. O que você diz?",
+         "opcoes": [
+          "It's too tight.",
+          "It's too loose.",
+          "It suits me."
+         ],
+         "certa": 0,
+         "explicacao": "Tight é apertado."
+        },
+        {
+         "pergunta": "\"Tem esta em azul?\"",
+         "opcoes": [
+          "Do you have this of blue?",
+          "Do you have this in blue?",
+          "Do you have this with blue?"
+         ],
+         "certa": 1,
+         "explicacao": "Cor e tamanho pedem in."
+        },
+        {
+         "pergunta": "Você decidiu comprar. O que diz ao vendedor?",
+         "opcoes": [
+          "I take off.",
+          "I'm just looking.",
+          "I'll take it."
+         ],
+         "certa": 2,
+         "explicacao": "Decisão na hora: I'll take it."
+        }
+       ]
+      },
+      {
+       "nome": "Pagar, trocar e devolver",
+       "pagina": "# Explicação\n**No caixa:**\n```\nCash or card?\n  Dinheiro ou cartão?\nCredit or debit?\nWould you like a receipt?\n  Quer o recibo?\nDo you need a bag?\n  Precisa de sacola?\n```\n**Receipt** tem o P mudo: \"ri-SIT\". E não é receita: receita de cozinha é recipe, e de médico, prescription.\n\n**O preço da etiqueta** nos Estados Unidos costuma vir **sem** o imposto, que entra no caixa. Quem quiser saber antes pergunta `How much is it with tax?`\n\n**Para devolver ou trocar**, conheça três verbos:\n- **return**: devolver. `I'd like to return this.`\n- **exchange**: trocar por outro. `Can I exchange it for a smaller one?`\n- **get a refund**: receber o dinheiro de volta. `Can I get a refund?`\n\nVão perguntar o motivo: `Is there anything wrong with it?`\n- `It doesn't fit.` Não serviu.\n- `It's broken.` Está quebrado.\n- `I changed my mind.` Mudei de ideia.\n\nÀs vezes a loja não devolve dinheiro e oferece **store credit**, um crédito para gastar lá. A regra muda de loja para loja. Pergunte **antes** de pagar: `What's your return policy?`\n\n# Exemplo\n```\nA: Hi. I bought this yesterday\n   and I'd like to return it.\nB: Is there anything wrong with\n   it?\nA: No, it just doesn't fit.\nB: Do you have the receipt?\nA: Yes, here it is.\nB: Would you like a refund or an\n   exchange?\nA: A refund, please.\n```\nBought, didn't, doesn't: a gramática da outra trilha, trabalhando.\n\n# Exercício\n**Return, exchange ou refund?**\n1. Quero o meu dinheiro de volta: Can I get a …?\n2. Quero o mesmo, em outro tamanho: Can I … it?\n3. Não quero mais: I'd like to … this.\n\n**Diga em inglês.**\n1. Comprei isto na semana passada.\n2. Está quebrado.\n3. Não tenho o recibo.\n\nRespostas da primeira parte: refund, exchange, return.\nRespostas da segunda: `I bought this last week`, `It's broken`, `I don't have the receipt`.\n\n> Dica: tire uma foto de cada recibo na hora. Papel térmico apaga, e a foto costuma ajudar na conversa.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=7XRAVHLAh4o",
+        "https://www.youtube.com/watch?v=HwBO3zKLOz4",
+        "https://www.youtube.com/watch?v=LIO1hRDAGw8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: gostaria de devolver isto?",
+         "resposta": "I'd like to return this"
+        },
+        {
+         "pergunta": "O que é refund?",
+         "resposta": "O dinheiro de volta"
+        },
+        {
+         "pergunta": "Que letra é muda em receipt?",
+         "resposta": "O P"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A atendente pergunta \"Do you have the receipt?\". O que ela quer?",
+         "opcoes": [
+          "A receita do médico",
+          "A receita do bolo",
+          "O recibo da compra"
+         ],
+         "certa": 2,
+         "explicacao": "Receita é prescription ou recipe."
+        },
+        {
+         "pergunta": "A camisa ficou grande e você quer uma menor. O que diz?",
+         "opcoes": [
+          "Can I refund it for a smaller one?",
+          "Can I exchange it for a smaller one?",
+          "Can I return a smaller one?"
+         ],
+         "certa": 1,
+         "explicacao": "Trocar por outro é exchange."
+        },
+        {
+         "pergunta": "\"We only give store credit.\" O que quer dizer?",
+         "opcoes": [
+          "Você recebe um crédito para gastar na loja",
+          "A loja só aceita cartão de crédito",
+          "A loja vende fiado"
+         ],
+         "certa": 0,
+         "explicacao": "Não é dinheiro de volta: é crédito ali."
+        }
+       ]
+      },
+      {
+       "nome": "Restaurante: alergia, prato errado e conta",
+       "pagina": "# Explicação\nPedir você já sabe, desde a parte 2. Agora, o que vem **em volta** do pedido.\n\n**Na chegada:**\n- `A table for four, please.` Mesa para quatro.\n- `We have a reservation for 8, under Costa.`\n- `How long is the wait?` De quanto é a espera?\n\n**Alergia se diz antes de tudo**, com clareza:\n- `I'm allergic to peanuts.` Sou alérgico a amendoim.\n- `Does this have any nuts in it?` Isto leva alguma castanha?\n- `Can you ask the kitchen, please?` Pode perguntar na cozinha?\n\nPara o que é escolha, e não alergia: `I don't eat meat` e `without onions, please` (sem cebola).\n\n**O prato veio errado:**\n- `Excuse me, I think there's a mistake.` Acho que houve um engano.\n- `I ordered the soup, not the salad.` Eu pedi a sopa.\n\n**Na conta:**\n- `Could we have the check, please?`\n- `Can we split it?` Podemos dividir?\n- `Is service included?` O serviço está incluído?\n- `I think this is wrong. We didn't have dessert.`\n\n**A gorjeta** (tip) depende do país. Nos Estados Unidos ela é esperada em restaurante com garçom, em geral perto de 15% a 20%. Em outros lugares pode já vir na conta. Na dúvida, pergunte.\n\n# Exemplo\n```\nA: Here you are. The chicken\n   salad.\nB: Excuse me, I think there's a\n   mistake. I ordered the fish.\nA: Oh, I'm so sorry! I'll\n   change it right away.\n   ...\nB: Could we have the check?\nA: Of course. Together or\n   separate?\nB: Separate, please.\n```\n\n# Exercício\n**Diga em inglês.**\n1. Sou alérgico a camarão (shrimp).\n2. Isto leva leite?\n3. Eu pedi água sem gás (still water).\n4. Podemos dividir a conta?\n\n**Resolva:** a conta tem duas sobremesas e vocês não comeram nenhuma. O que diz, em duas frases?\n\n**Faça a cena** inteira em voz alta: chegada, alergia, prato errado e conta.\n\nRespostas da primeira parte: `I'm allergic to shrimp`, `Does this have any milk in it?`, `I ordered still water`, `Can we split the check?`\nResposta possível da segunda: `Excuse me, I think there's a mistake. We didn't have dessert.`\n\n> Dica: se a sua alergia é séria, leve a frase escrita em inglês num cartão ou no celular e mostre na cozinha. Na hora do nervoso, papel fala melhor.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=0MdHgwZrUKA",
+        "https://www.youtube.com/watch?v=jHhS5wZKKt0",
+        "https://www.youtube.com/watch?v=FHnuA5k8fVI"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: sou alérgico a amendoim?",
+         "resposta": "I'm allergic to peanuts"
+        },
+        {
+         "pergunta": "Como avisar que o prato veio errado?",
+         "resposta": "Excuse me, I think there's a mistake"
+        },
+        {
+         "pergunta": "Como se pede para dividir a conta?",
+         "resposta": "Can we split the check?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Together or separate?\" O garçom pergunta sobre o quê?",
+         "opcoes": [
+          "A mesa",
+          "A conta",
+          "Os talheres"
+         ],
+         "certa": 1,
+         "explicacao": "Uma conta só ou uma para cada um."
+        },
+        {
+         "pergunta": "Qual frase diz que você é alérgico?",
+         "opcoes": [
+          "I have allergic of nuts.",
+          "I'm allergy with nuts.",
+          "I'm allergic to nuts."
+         ],
+         "certa": 2,
+         "explicacao": "To be, allergic e to."
+        },
+        {
+         "pergunta": "Você quer o prato sem queijo.",
+         "opcoes": [
+          "Without cheese, please.",
+          "Not have cheese, please.",
+          "Cheese-only, please."
+         ],
+         "certa": 0,
+         "explicacao": "\"Sem\" é without."
+        }
+       ]
+      },
+      {
+       "nome": "O corpo e o que dói",
+       "pagina": "# Explicação\n**As partes que mais aparecem:** head (cabeça), eye (olho), ear (orelha), tooth (dente), throat (garganta), neck (pescoço), back (costas), chest (peito), stomach (barriga), arm (braço), hand (mão), leg (perna), knee (joelho), foot (pé).\n\nDuas irregulares: um tooth, dois **teeth**; um foot, dois **feet**. E o K de **knee** é mudo.\n\nPara dizer que dói, há dois jeitos:\n```\nI have a headache.\n  Estou com dor de cabeça.\nMy knee hurts.\n  Meu joelho dói.\n```\nO primeiro vale para as dores com nome pronto: **headache, stomachache, toothache, earache, backache**. O -ache soa \"eik\". O segundo vale para **qualquer** parte do corpo.\n\nNo plural, sem o s: `My feet hurt.`\n\n**Outras coisas que se têm**, com have:\n- `I have a cold.` Estou resfriado.\n- `I have a fever.` Estou com febre.\n- `I have a cough.` Estou com tosse. Cough soa \"cóf\".\n- `I have a sore throat.` Estou com dor de garganta.\n\n**E como se sente**, com feel: `I feel sick` (enjoado ou doente), `I feel dizzy` (tonto), `I feel better` (melhor).\n\nAtenção: \"I'm cold\" é \"estou com **frio**\", e \"I **have a** cold\" é \"estou **resfriado**\". Uma palavra muda o diagnóstico.\n\n# Exemplo\n```\nA: Are you OK? You don't look\n   well.\nB: I have a sore throat and I\n   feel terrible.\nA: Do you have a fever?\nB: I think so. And my back\n   hurts.\nA: You should go home and rest.\n```\n\n# Exercício\n**Diga o que cada um tem.**\n1. Dor de dente\n2. Dói o braço\n3. Febre e tosse\n4. Resfriado\n5. Doem os pés\n\n**Aponte e fale:** toque em dez partes do corpo e diga o nome de cada uma, em voz alta, sem olhar a lista.\n\nRespostas: `I have a toothache`, `My arm hurts`, `I have a fever and a cough`, `I have a cold`, `My feet hurt`.\n\n> Dica: \"sick\" sozinho confunde. Para dizer que vai vomitar, a frase clara é `I'm going to throw up`.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=biGHN_fqUNo",
+        "https://www.youtube.com/watch?v=Sk2hopcvOc8",
+        "https://dictionary.cambridge.org/pronunciation/english/stomach"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: estou com dor de cabeça?",
+         "resposta": "I have a headache"
+        },
+        {
+         "pergunta": "Qual é a diferença entre I'm cold e I have a cold?",
+         "resposta": "Estou com frio e estou resfriado"
+        },
+        {
+         "pergunta": "Como se diz: meu joelho dói?",
+         "resposta": "My knee hurts"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Estou com febre.\"",
+         "opcoes": [
+          "I'm with fever.",
+          "I'm a fever.",
+          "I have a fever."
+         ],
+         "certa": 2,
+         "explicacao": "Febre, tosse e resfriado usam have a."
+        },
+        {
+         "pergunta": "\"I have a cold.\" O que a pessoa tem?",
+         "opcoes": [
+          "Um resfriado",
+          "Frio",
+          "Uma bebida gelada"
+         ],
+         "certa": 0,
+         "explicacao": "Frio seria I'm cold."
+        },
+        {
+         "pergunta": "Qual frase está certa?",
+         "opcoes": [
+          "My feets hurt.",
+          "My feet hurt.",
+          "My foots hurts."
+         ],
+         "certa": 1,
+         "explicacao": "Feet já é plural, e o verbo fica sem s."
+        }
+       ]
+      },
+      {
+       "nome": "Na farmácia e no médico",
+       "pagina": "# Explicação\n**Na farmácia**, diga o sintoma e peça ajuda ao farmacêutico (pharmacist):\n- `Do you have anything for a cough?` Tem algo para tosse?\n- `Do I need a prescription?` Preciso de receita?\n- `How many should I take?` Quantos devo tomar?\n\n\"Tomar remédio\" é **take**, e nunca drink: `Take one pill twice a day.`\n\n**Ler a caixa e a receita:**\n```\nonce a day    1 vez ao dia\ntwice a day   2 vezes ao dia\nevery 8 hours a cada 8 horas\nwith food     junto com comida\nbefore bed    antes de dormir\ndrowsiness    sonolência\n```\nCuidado: `once` em inglês é \"uma vez\". Não é onze.\n\n**No médico**, as perguntas seguem uma ordem:\n- `What seems to be the problem?` O que está sentindo?\n- `When did it start?` Quando começou?\n- `Are you taking any medication?` Toma algum remédio?\n- `Are you allergic to anything?` É alérgico a algo?\n\nResponda com **o quê, onde e desde quando**: `My stomach hurts. It started last night.`\n\nOs nomes dos remédios mudam de país para país. Leve anotado o **princípio ativo** do que você usa (é o nome da substância, que está na caixa), e não só a marca.\n\nEsta aula ensina a **língua**, e não o tratamento. Dose e remédio, quem decide é o profissional. Se não entendeu a orientação, peça por escrito: `Could you write that down?`\n\n# Exemplo\n```\nA: Hi. Do you have anything for\n   a stomachache?\nB: When did it start?\nA: Last night, after dinner.\nB: Are you taking any\n   medication?\nA: No, I'm not.\nB: Are you allergic to\n   anything?\nA: Yes, to aspirin.\nB: OK. Take this twice a day,\n   with food. If it isn't better\n   in two days, see a doctor.\n```\n\n# Exercício\n**O que diz a caixa?**\n1. Take one every 12 hours.\n2. Do not take with alcohol.\n3. May cause drowsiness. Do not drive.\n\n**Responda ao médico**, com dor de garganta desde segunda, sem remédios e sem alergias.\n1. What seems to be the problem?\n2. When did it start?\n3. Are you taking any medication?\n4. Are you allergic to anything?\n\nRespostas da primeira parte: tome um a cada 12 horas; não tome com álcool; pode dar sono, não dirija.\nRespostas possíveis da segunda: `I have a sore throat`, `On Monday`, `No, I'm not`, `No, I'm not`.\n\n> Dica: escreva hoje um cartão em inglês com nome, alergias, remédios e um contato. Guarde junto do passaporte.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=ia5K8UMPD78",
+        "https://www.youtube.com/watch?v=rc688PYp8y4",
+        "https://www.youtube.com/watch?v=biGHN_fqUNo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se pergunta: tem algo para tosse?",
+         "resposta": "Do you have anything for a cough?"
+        },
+        {
+         "pergunta": "O que quer dizer twice a day?",
+         "resposta": "Duas vezes ao dia"
+        },
+        {
+         "pergunta": "Como se diz: começou ontem à noite?",
+         "resposta": "It started last night"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Take one pill once a day.\" Quantos comprimidos por dia?",
+         "opcoes": [
+          "Onze",
+          "Um",
+          "Dois"
+         ],
+         "certa": 1,
+         "explicacao": "Once é uma vez."
+        },
+        {
+         "pergunta": "\"Tomei o remédio.\"",
+         "opcoes": [
+          "I drank the medicine pill.",
+          "I ate the medicine.",
+          "I took the medicine."
+         ],
+         "certa": 2,
+         "explicacao": "Remédio vai com take, e o passado é took."
+        },
+        {
+         "pergunta": "\"Do I need a prescription?\" pergunta sobre o quê?",
+         "opcoes": [
+          "A receita do médico",
+          "A inscrição no plano",
+          "O preço do remédio"
+         ],
+         "certa": 0,
+         "explicacao": "Prescription é a receita médica."
+        }
+       ]
+      },
+      {
+       "nome": "Emergência, perda e roubo",
+       "pagina": "# Explicação\nEspero que você nunca use esta aula. Ela existe para as frases saírem **sem pensar**.\n\n**O número muda de lugar.** Estados Unidos e Canadá: **911**. União Europeia: **112**. Reino Unido: **999**, e o 112 também funciona. Para outro país, anote antes de embarcar.\n\n**Pedindo ajuda na rua:**\n```\nHelp!\n  Socorro!\nCall an ambulance!\n  Chame uma ambulância!\nCall the police!\n  Chame a polícia!\nIt's an emergency.\n  É uma emergência.\n```\n\n**Ao telefone, diga primeiro ONDE.** Se a ligação cair, já sabem aonde ir:\n1. **Onde**: `I'm at 20 Pine Street.`\n2. **O quê**: `There was an accident.` `My husband can't breathe.` (não consegue respirar)\n3. **Quem**: `He's 60.` `She's awake.` (está acordada)\n\nE **não desligue** até mandarem: `Stay on the line` é \"fique na linha\".\n\n**Perdeu ou roubaram?** São frases diferentes:\n- `I lost my passport.` Perdi.\n- `Someone stole my wallet.` Roubaram a minha carteira.\n- `My phone was stolen.` Meu celular foi roubado.\n\nNa delegacia, peça o boletim: `I need a police report.` O seguro e o consulado costumam pedir. Para passaporte: `Where's the Brazilian consulate?`\n\nSe faltar inglês, diga `Portuguese, please`. Muitos serviços de emergência conseguem um intérprete.\n\n# Exemplo\n```\nA: 911. What's your emergency?\nB: I'm at the Park Hotel, on\n   Pine Street. My wife fell on\n   the stairs.\nA: Is she awake?\nB: Yes, but her leg hurts a\n   lot. She can't stand up.\nA: OK. Don't move her. Help is\n   on the way. Stay on the line.\n```\nOn the way é \"a caminho\". Fell é o passado de fall, cair.\n\n# Exercício\n**Diga em inglês, em voz alta.**\n1. Chame uma ambulância!\n2. Perdi o meu passaporte no metrô.\n3. Roubaram a minha bolsa.\n4. Ele caiu e não consegue ficar de pé.\n\n**Simule a ligação** com o endereço de onde você está agora: onde, o quê, quem. Faça três vezes, até sair em menos de 20 segundos.\n\nRespostas da primeira parte: `Call an ambulance!`, `I lost my passport on the subway`, `Someone stole my bag`, `He fell and he can't stand up`.\n\n> Dica: antes de viajar, salve no celular quatro coisas: o número de emergência do país, o endereço de onde vai ficar, o telefone do seguro e o do consulado.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=y4Cxv7SWc1I",
+        "https://www.youtube.com/watch?v=AdeYHFTk4hk",
+        "https://www.youtube.com/watch?v=73NPJs-Y7RI"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a primeira informação numa ligação de emergência?",
+         "resposta": "Onde você está"
+        },
+        {
+         "pergunta": "Como se diz: roubaram a minha carteira?",
+         "resposta": "Someone stole my wallet"
+        },
+        {
+         "pergunta": "Como se pede o boletim de ocorrência?",
+         "resposta": "I need a police report"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Stay on the line.\" O que fazer?",
+         "opcoes": [
+          "Entrar na fila",
+          "Ligar de novo depois",
+          "Não desligar"
+         ],
+         "certa": 2,
+         "explicacao": "Line, aqui, é a ligação."
+        },
+        {
+         "pergunta": "O celular sumiu, e você acha que caiu no ônibus. O que diz?",
+         "opcoes": [
+          "I lost my phone.",
+          "Someone stole my phone.",
+          "I missed my phone."
+         ],
+         "certa": 0,
+         "explicacao": "Perder um objeto é lose, no passado lost."
+        },
+        {
+         "pergunta": "Por que dizer o endereço primeiro?",
+         "opcoes": [
+          "Porque é mais educado",
+          "Porque a ajuda chega mesmo se a ligação cair",
+          "Porque sem ele a ligação é cobrada"
+         ],
+         "certa": 1,
+         "explicacao": "Com o lugar, já dá para mandar alguém."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: o dia em que tudo deu errado",
+       "pagina": "# Explicação\nComo no fim da trilha de vocabulário do A1, aqui as gavetas se misturam. Só que agora cada cena tem um **problema**.\n\nPara qualquer problema, serve o mesmo caminho:\n1. **o que aconteceu**, no passado: `I ordered…`, `I bought…`, `My bag didn't arrive.`\n2. **como está agora**: `It isn't working.` `It doesn't fit.`\n3. **o que você quer**: `Could you…?` `Can I…?`\n\nSão três frases curtas. Leia a cena, tape a resposta e **fale antes de olhar**. Se a outra pessoa entenderia, valeu.\n\n# Exemplo\nAs duas primeiras, resolvidas:\n```\n6:00  A sua mala não chegou.\n      Hi. My bag didn't arrive.\n      I was on the flight from\n      Lima. Can you help me?\n\n8:00  Na recepção, não acham a\n      sua reserva.\n      Maybe it's under my first\n      name. Here's the email.\n```\n\n# Exercício\n**Agora é com você.**\n1. 9:00. No quarto, não há toalhas.\n2. 10:30. Você está no ônibus e não sabe onde descer para o museu.\n3. 12:00. Pediu frango e veio peixe. Você é alérgico a peixe.\n4. 14:00. O casaco que comprou ontem não serviu. Quer o dinheiro.\n5. 16:00. Você está com dor de cabeça, na farmácia.\n6. 18:00. Esqueceu a bolsa no táxi e está na delegacia.\n7. 20:00. A conta do jantar tem um vinho que ninguém bebeu.\n8. 22:00. Um amigo pergunta: \"How was your day?\" Conte em quatro frases.\n\n**Depois:** refaça as oito amanhã, fora de ordem.\n\nUma resposta possível para cada uma:\n1. `Hi, there are no towels in my room. Could you send some, please?`\n2. `Excuse me, where do I get off for the museum?`\n3. `I think there's a mistake. I ordered the chicken, and I'm allergic to fish.`\n4. `I bought this yesterday, but it doesn't fit. Can I get a refund?`\n5. `I have a headache. Do you have anything for it?`\n6. `I left my bag in a taxi. I need a police report.`\n7. `I think this is wrong. We didn't have any wine.`\n8. `It was terrible! My bag didn't arrive. I got the wrong food. But I'm fine, and tomorrow will be better.`\n\n**Treine com uma IA:**\n```\nVamos treinar inglês, nível A2.\nVocê faz o atendente e eu, o\nturista. Regras:\n1. Escolha uma cena: hotel,\n   loja, restaurante, trem ou\n   farmácia.\n2. Crie um problema para eu\n   resolver.\n3. Fale só em inglês, com\n   frases curtas, uma por vez.\n4. Dificulte um pouco: peça o\n   recibo, diga que está lotado.\n5. No fim, mostre em português\n   3 erros meus, com o certo.\nComece.\n```\n\n> Dica: a cena em que você mais travou é a que vale repetir. Peça à IA a mesma cena três vezes, com um problema diferente em cada uma.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/listening/a2",
+        "https://www.youtube.com/watch?v=xPk-BvFlxCA",
+        "https://www.youtube.com/watch?v=FwC-17S6tx0"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as três frases para resolver qualquer problema?",
+         "resposta": "O que aconteceu, como está agora e o que eu quero"
+        },
+        {
+         "pergunta": "Como se diz: a minha mala não chegou?",
+         "resposta": "My bag didn't arrive"
+        },
+        {
+         "pergunta": "Como se diz: esqueci a bolsa no táxi?",
+         "resposta": "I left my bag in the taxi"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Esqueci a bolsa no táxi.\" Que verbo usar?",
+         "opcoes": [
+          "I forgot my bag in the taxi.",
+          "I left my bag in the taxi.",
+          "I lose my bag in the taxi."
+         ],
+         "certa": 1,
+         "explicacao": "Quando se diz o lugar, o inglês prefere leave, no passado left."
+        },
+        {
+         "pergunta": "Qual é a melhor ordem para apresentar um problema?",
+         "opcoes": [
+          "O que aconteceu, como está e o que você quer",
+          "O que você quer, quem é o culpado e o que aconteceu",
+          "Um pedido de desculpas, e a pessoa adivinha o resto"
+         ],
+         "certa": 0,
+         "explicacao": "Fato, situação e pedido: três frases."
+        },
+        {
+         "pergunta": "Qual frase combina o passado e o presente do jeito certo?",
+         "opcoes": [
+          "I buy it yesterday, but it didn't fit now.",
+          "I bought it yesterday, but it not fit.",
+          "I bought it yesterday, but it doesn't fit."
+         ],
+         "certa": 2,
+         "explicacao": "A compra já passou, e não servir é agora."
+        }
+       ]
+      }
+     ],
+     "descricao": "Do balcão do aeroporto à farmácia: o que dizer, o que vão perguntar e como resolver quando algo dá errado.",
+     "pagina": "No A1 você aprendeu a **pedir**. No A2, a **resolver**: a mala que não chegou, o chuveiro que não esquenta, a camisa que ficou apertada, a dor que apareceu no terceiro dia.\n\nCada aula é uma situação com três partes: as frases que você **diz**, as que você **ouve** e uma cena com um problema. Treine sempre os dois papéis, porque quem já fez o atendente entende melhor o atendente.\n\nGuarde **três** frases por aula no caderno. Antes de uma viagem de verdade, basta reler essas.\n\nAo terminar, você atravessa uma viagem inteira em inglês, inclusive o dia ruim.",
+     "prova": [
+      {
+       "pergunta": "\"Are you checking any bags?\" Você só tem uma mochila. O que diz?",
+       "opcoes": [
+        "Yes, I check it every day.",
+        "Window, please.",
+        "No, just a carry-on."
+       ],
+       "certa": 2,
+       "explicacao": "Check a bag é despachar, e carry-on é a mala de mão."
+      },
+      {
+       "pergunta": "Na imigração: \"Where are you staying?\"",
+       "opcoes": [
+        "At the Park Hotel.",
+        "For ten days.",
+        "On vacation."
+       ],
+       "certa": 0,
+       "explicacao": "Where pede o lugar."
+      },
+      {
+       "pergunta": "O ar-condicionado parou. Qual frase é clara e gentil?",
+       "opcoes": [
+        "Your air conditioning is terrible!",
+        "The air conditioning isn't working. Could you send someone?",
+        "The air conditioning doesn't have work. Send someone."
+       ],
+       "certa": 1,
+       "explicacao": "O fato, com work, e o pedido, com could."
+      },
+      {
+       "pergunta": "Você vai e volta de trem no mesmo dia, nos Estados Unidos. Que bilhete pede?",
+       "opcoes": [
+        "One-way",
+        "Double room",
+        "Round-trip"
+       ],
+       "certa": 2,
+       "explicacao": "Round-trip é ida e volta."
+      },
+      {
+       "pergunta": "A calça é do tamanho certo. O que diz?",
+       "opcoes": [
+        "It suits.",
+        "It fits.",
+        "It's loose."
+       ],
+       "certa": 1,
+       "explicacao": "Fit fala do tamanho."
+      },
+      {
+       "pergunta": "Escreva em inglês: estou com dor de cabeça.",
+       "resposta": "I have a headache",
+       "explicacao": "As dores com nome pronto usam have a."
+      },
+      {
+       "pergunta": "\"Take two pills twice a day.\" Quantos comprimidos por dia?",
+       "opcoes": [
+        "Quatro",
+        "Dois",
+        "Vinte"
+       ],
+       "certa": 0,
+       "explicacao": "Dois comprimidos, duas vezes."
+      },
+      {
+       "pergunta": "Roubaram a sua mochila. O que diz na delegacia?",
+       "opcoes": [
+        "I lost someone's backpack.",
+        "I stole my backpack.",
+        "Someone stole my backpack."
+       ],
+       "certa": 2,
+       "explicacao": "Stole é o passado de steal, roubar."
+      }
+     ]
+    },
+    {
+     "nome": "Ouvir e falar no A2",
+     "topicos": [
+      {
+       "nome": "Did you vira \"didja\"",
+       "pagina": "# Explicação\nVocê estudou `Did you like it?`. Na rua, ouve algo como **\"didja laikit?\"**. Não é gíria nem preguiça: quando um D encontra o som de Y, os dois se fundem num \"dj\".\n\nO mesmo acontece com outras duplas:\n```\ndid you      \"DI-dja\"\nwould you    \"UÚ-dja\"\ncould you    \"KÚ-dja\"\nwhat did you \"uâ-DI-dja\"\ndon't you    \"DÔUN-tcha\"\n```\n\n**Como saber se é passado?** O did quase some, e a palavra seguinte é igual no presente. Compare:\n- `Do you like it?` soa \"djâ laikit\" ou \"du-iu laikit\".\n- `Did you like it?` soa \"**di**dja laikit\".\n\nO que salva é o \"di\" no começo e as **palavras de tempo**: yesterday, last night, ago.\n\nE o **-ed** também se esconde. Em `I worked today`, o T do -ed cola no T de today. Quase não se ouve. De novo, o tempo na frase resolve.\n\nVocê não precisa falar assim. Basta **reconhecer**. `Did you`, dito com clareza, está sempre certo.\n\n# Exemplo\nA mesma conversa, no papel e no ouvido:\n```\nA: What did you do last night?\n   \"uâdidja du lés nait\"\nB: I stayed home. Did you go\n   out?\n   \"didja gôu aut\"\nA: Yes. Would you like to see\n   the photos?\n   \"uúdja laik tâ si\"\n```\n\n# Exercício\n**Que frase é esta?** Escreva em inglês.\n1. \"didja slip uél?\"\n2. \"uérdidja gôu?\"\n3. \"kúdja hélp mi?\"\n\n**Presente ou passado?** Ache a pista.\n1. … you walk to work yesterday?\n2. … you walk to work every day?\n\n**Treino:** no YouGlish, procure `did you` e ouça dez vídeos. Repita cada um logo depois.\n\nRespostas da primeira parte: `Did you sleep well?`, `Where did you go?`, `Could you help me?`\nRespostas da segunda: Did, por causa de yesterday; Do, por causa de every day.\n\n> Dica: ouviu um \"dja\" no começo da pergunta? A pessoa está falando **com você**. O verbo importante vem logo depois.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=cFAgHfBxhIE",
+        "https://www.youtube.com/watch?v=56jPEsd8vpg",
+        "https://youglish.com/"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como soa did you na fala rápida?",
+         "resposta": "Didja"
+        },
+        {
+         "pergunta": "O que ajuda a saber que a pergunta é no passado?",
+         "resposta": "O di no começo e palavras como yesterday e last night"
+        },
+        {
+         "pergunta": "Como soa could you na fala rápida?",
+         "resposta": "Kudja"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você ouviu \"uâdidja it?\". Qual é a pergunta?",
+         "opcoes": [
+          "What did you eat?",
+          "What do you eat?",
+          "What are you eating?"
+         ],
+         "certa": 0,
+         "explicacao": "O \"didja\" é did you, no passado."
+        },
+        {
+         "pergunta": "É obrigatório falar \"didja\"?",
+         "opcoes": [
+          "Sim, senão ninguém entende",
+          "Sim, em situações formais",
+          "Não, basta reconhecer"
+         ],
+         "certa": 2,
+         "explicacao": "Did you, dito com clareza, está sempre certo."
+        },
+        {
+         "pergunta": "Em \"I worked today\", por que quase não se ouve o -ed?",
+         "opcoes": [
+          "Porque worked é irregular",
+          "Porque o T do -ed cola no T de today",
+          "Porque a frase está no presente"
+         ],
+         "certa": 1,
+         "explicacao": "Dois sons iguais em seguida viram um só."
+        }
+       ]
+      },
+      {
+       "nome": "Alto-falantes: aeroporto e estação",
+       "pagina": "# Explicação\nNinguém entende um alto-falante inteiro, nem em português. O segredo é **pescar três coisas**:\n1. **é comigo?** O número do voo ou o destino\n2. **o que mudou?** Portão, hora ou plataforma\n3. **o que eu faço?** Ir, esperar ou falar com alguém\n\nO anúncio tem sempre o mesmo formato, e isso ajuda:\n```\nAttention, passengers on\nflight 208 to Toronto.\n  -> é comigo?\nThe gate has changed. Your new\ngate is B16.\n  -> o que mudou?\nPlease go to gate B16.\n  -> o que eu faço?\n```\n\n**Palavras que valem atenção:**\n- **delayed**: atrasado · **canceled**: cancelado\n- **now boarding**: embarcando agora\n- **final call** ou **last call**: última chamada\n- **the next train to…**: o próximo trem para…\n- **departing from platform 4**: saindo da plataforma 4\n- **Mind the gap**: cuidado com o vão, famoso no metrô de Londres\n\nOs números vêm **um a um**: flight 208 é \"two oh eight\". Se treinou preço e telefone no A1, já está pronto.\n\nE o anúncio quase sempre **se repete**. Na primeira vez, pesque o número. Na segunda, o resto.\n\n# Exemplo\n```\nGood evening. This is the final\ncall for flight 415 to Madrid.\nAll passengers, please go to\ngate 22 immediately. The doors\nwill close in five minutes.\n```\nTrês peixes: voo 415 para Madri, última chamada, portão 22 já. As outras palavras podem passar.\n\n# Exercício\n**Leia uma vez, em voz alta, e responda sem voltar.**\n\"Attention, please. The 5:15 train to Oxford is delayed. It will now leave at 5:40 from platform 9.\"\n1. Para onde vai o trem?\n2. A que horas sai agora?\n3. De que plataforma?\n\n**Agora de ouvido:** abra um anúncio dos Materiais. Escute **duas** vezes, sem texto, e escreva só os três peixes. Depois confira com o texto.\n\nRespostas da primeira parte: Oxford, 5h40, plataforma 9.\n\n> Dica: não ouviu? Pergunte a quem está ao lado: `Sorry, what did they say?` É a frase mais usada em qualquer sala de embarque.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/listening/a2/transport-announcements",
+        "https://www.youtube.com/watch?v=weOyTySv1R8",
+        "https://www.youtube.com/watch?v=TaCmWOSyNPA",
+        "https://www.youtube.com/watch?v=hCflhiJeW8c"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as três coisas para pescar num anúncio?",
+         "resposta": "Se é comigo, o que mudou e o que eu faço"
+        },
+        {
+         "pergunta": "O que quer dizer final call?",
+         "resposta": "Última chamada"
+        },
+        {
+         "pergunta": "Como perguntar o que o alto-falante disse?",
+         "resposta": "Sorry, what did they say?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Flight 302 is now boarding.\" O que fazer, se é o seu voo?",
+         "opcoes": [
+          "Esperar mais uma hora",
+          "Buscar a mala na esteira",
+          "Ir para o portão embarcar"
+         ],
+         "certa": 2,
+         "explicacao": "Now boarding é embarque aberto."
+        },
+        {
+         "pergunta": "O que ouvir primeiro num anúncio?",
+         "opcoes": [
+          "O número do voo ou o destino",
+          "O nome da companhia e a saudação",
+          "Todas as palavras, na ordem"
+         ],
+         "certa": 0,
+         "explicacao": "Se não é com você, o resto não importa."
+        },
+        {
+         "pergunta": "\"Platform 3\" mudou para \"platform 13\", ou para \"30\"? O que ajuda?",
+         "opcoes": [
+          "Só o volume da voz",
+          "A força: no fim em thirteen, no começo em thirty",
+          "O tamanho da estação"
+         ],
+         "certa": 1,
+         "explicacao": "É a aula de treze ou trinta, da parte 2, em ação."
+        }
+       ]
+      },
+      {
+       "nome": "Gonna, wanna, hafta",
+       "pagina": "# Explicação\nQuatro encolhidas aparecem em toda conversa, filme e música:\n```\ngoing to   gonna   \"GÂ-na\"\nwant to    wanna   \"UÓ-na\"\nhave to    hafta   \"RÉF-ta\"\ngot to     gotta   \"GÓ-ra\"\n```\n- `I'm gonna call you.` Vou te ligar.\n- `I wanna go home.` Quero ir para casa.\n- `We hafta leave.` Temos que sair.\n- `I gotta go!` Tenho que ir!\n\n**Três cuidados:**\n1. **Gonna só antes de verbo.** `I'm gonna eat`, sim. Para lugar, não: `I'm going to the bank` nunca vira \"gonna the bank\".\n2. **Wanna não serve para he e she.** Aí é `wants to`, \"uónts-tâ\".\n3. **Não escreva** em e-mail nem em prova. Em mensagem de amigo, gonna, wanna e gotta passam. Hafta quase ninguém escreve: é só o som.\n\nVocê pode falar? Pode, com amigos. Mas uma frase toda dita devagar com um gonna no meio soa estranha. Primeiro reconheça. O uso vem com o ritmo.\n\n# Exemplo\n```\nA: What are you gonna do\n   tonight?\nB: I dunno. I wanna watch a\n   movie, but I gotta get up\n   early.\nA: Do you hafta work?\nB: Yeah, at six.\n```\n**Dunno** é I don't know, bem encolhido. Em linguagem arrumada: What are you going to do tonight? I don't know. I want to watch a movie, but I have to get up early. Do you have to work?\n\n# Exercício\n**Escreva por extenso.**\n1. I'm gonna be late.\n2. Do you wanna dance?\n3. I gotta find my keys.\n\n**Pode ou não pode virar gonna?**\n1. I'm going to the airport.\n2. I'm going to buy a bag.\n3. She's going to sleep here.\n\n**Ouça uma música** que você conhece e conte quantos gonna e wanna aparecem.\n\nRespostas da primeira parte: `I'm going to be late`, `Do you want to dance?`, `I have to find my keys`.\nRespostas da segunda: não, sim, sim.\n\n> Dica: legenda em inglês costuma escrever gonna como going to. Ouça uma cena curta duas vezes: uma lendo e outra só com o ouvido.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=Jhi42cXMuFA",
+        "https://www.youtube.com/watch?v=nvbq4yaILX0",
+        "https://dictionary.cambridge.org/us/grammar/british-grammar/be-going-to"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Gonna é a forma falada de quê?",
+         "resposta": "Going to, antes de verbo"
+        },
+        {
+         "pergunta": "O que quer dizer: I gotta go?",
+         "resposta": "Tenho que ir"
+        },
+        {
+         "pergunta": "Wanna serve para she?",
+         "resposta": "Não, com she é wants to"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está errada?",
+         "opcoes": [
+          "I'm gonna cook.",
+          "I'm gonna the beach.",
+          "I wanna sleep."
+         ],
+         "certa": 1,
+         "explicacao": "Gonna pede um verbo depois. Para lugar, going to the beach."
+        },
+        {
+         "pergunta": "\"We hafta wait.\" O que quer dizer?",
+         "opcoes": [
+          "Já esperamos",
+          "Queremos esperar",
+          "Temos que esperar"
+         ],
+         "certa": 2,
+         "explicacao": "Hafta é o som de have to."
+        },
+        {
+         "pergunta": "Onde evitar gonna e wanna?",
+         "opcoes": [
+          "Num e-mail de trabalho",
+          "Numa conversa com amigos",
+          "Numa mensagem para um primo"
+         ],
+         "certa": 0,
+         "explicacao": "Na escrita formal, use as formas inteiras."
+        }
+       ]
+      },
+      {
+       "nome": "No telefone",
+       "pagina": "# Explicação\nO telefone tira a boca, as mãos e o sorriso. Em troca, dá uma vantagem: você pode ter **papel na mão**. Escreva antes três linhas: quem você é, o que quer, o que precisa anotar.\n\n**As frases têm forma fixa:**\n```\nHi, this is Laura.\n  Oi, aqui é a Laura.\nCan I speak to Tom, please?\n  Posso falar com o Tom?\nWho's calling?\n  Quem está falando?\nHold on, please.\n  Um momento, por favor.\nHe's not here right now.\n  Ele não está agora.\nCan I take a message?\n  Quer deixar recado?\nI'll call back later.\n  Ligo de novo mais tarde.\n```\nNo telefone, você é **this is**, e não \"I am\": `This is Laura`. \"Here is Laura\" é tradução do nosso \"aqui é\".\n\n**Ligação ruim:**\n- `Sorry, you're breaking up.` A ligação está cortando.\n- `Could you speak up, please?` Pode falar mais alto?\n- `Let me check that: five, five, oh…` Deixe-me conferir.\n\n**Conferir** é metade do trabalho. Repita número, hora e nome antes de desligar.\n\n**Mensagem de voz** (voicemail): nome, motivo, número **duas vezes**, tchau.\n\n# Exemplo\n```\nA: Green Dental, good morning.\nB: Hi, this is Laura Rocha. I'd\n   like to make an appointment.\nA: Sure. Is Tuesday at 3 OK?\nB: Sorry, I work on Tuesdays.\n   Do you have anything on\n   Friday?\nA: Friday at 10:15?\nB: Perfect. Let me check that:\n   Friday, at ten fifteen.\nA: That's right. See you then!\n```\n**Appointment** é hora marcada com médico, dentista ou cabeleireiro. \"Compromise\" é outra coisa: é um acordo em que cada lado cede um pouco.\n\n# Exercício\n**O que você diz?**\n1. Você liga e quer falar com a Ann.\n2. Perguntam quem está falando.\n3. A pessoa fala baixo demais.\n4. Ela não está, e você vai ligar depois.\n\n**Grave um recado** de até 20 segundos: remarcar o dentista de quinta para sexta. Ouça e confira: disse o número duas vezes?\n\nRespostas da primeira parte: `Can I speak to Ann, please?`, `This is…` e o seu nome, `Could you speak up, please?`, `I'll call back later`.\n\n> Dica: ligue para o seu próprio número e deixe o recado em inglês. É o treino mais barato que existe.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/listening/a2",
+        "https://www.youtube.com/watch?v=CKBIobXLrrc",
+        "https://www.youtube.com/watch?v=WstQyp3MEmA"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz ao telefone: aqui é a Laura?",
+         "resposta": "This is Laura"
+        },
+        {
+         "pergunta": "Como se diz: um momento?",
+         "resposta": "Hold on, please"
+        },
+        {
+         "pergunta": "Como se diz hora marcada no dentista?",
+         "resposta": "An appointment"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Who's calling, please?\" O que responder?",
+         "opcoes": [
+          "I'm calling.",
+          "Here is Paulo.",
+          "This is Paulo."
+         ],
+         "certa": 2,
+         "explicacao": "Ao telefone, a pessoa se apresenta com this is."
+        },
+        {
+         "pergunta": "\"Hold on.\" O que a pessoa pede?",
+         "opcoes": [
+          "Que você espere",
+          "Que você desligue",
+          "Que você fale mais alto"
+         ],
+         "certa": 0,
+         "explicacao": "Hold on é aguardar um pouco. Desligar é hang up."
+        },
+        {
+         "pergunta": "Marcaram às 10:15 de sexta. O que fazer antes de desligar?",
+         "opcoes": [
+          "Agradecer e desligar logo",
+          "Repetir o dia e a hora em voz alta",
+          "Pedir para mandarem uma carta"
+         ],
+         "certa": 1,
+         "explicacao": "Conferir evita o erro que ninguém percebe."
+        }
+       ]
+      },
+      {
+       "nome": "Contar uma história e reagir à do outro",
+       "pagina": "# Explicação\nConversa boa é troca de histórias pequenas. A sua cabe em **quatro** frases:\n1. **quando e onde**: `Last Friday, I was at the supermarket.`\n2. **o que aconteceu**: `I was paying when my card stopped working.`\n3. **e aí**: `A woman behind me paid for my food!`\n4. **o fim**: `I couldn't believe it.` Eu não acreditei.\n\nPara abrir: `Guess what happened yesterday!` \"Adivinha o que aconteceu!\"\n\n**E quando a história é do outro?** Quem fica calado parece desinteressado, mesmo entendendo tudo. Tenha as reações prontas:\n```\nReally?          Sério?\nNo way!          Não acredito!\nThat's great!    Que ótimo!\nOh no!           Ah, não!\nI'm sorry to     Sinto muito.\nhear that.\nThat's so funny! Que engraçado!\n```\nDepois da reação, **uma pergunta**: `What did you do?` `Then what happened?` \"E aí?\"\n\nO brasileiro é bom nisso em português. Só falta a trilha sonora em inglês.\n\nE um detalhe do tom: `Really?` com a voz **subindo** mostra interesse. Com a voz reta, parece dúvida.\n\n# Exemplo\n```\nA: Guess what happened on\n   Sunday!\nB: What?\nA: I was walking my dog when he\n   saw a duck and jumped into\n   the lake.\nB: No way! What did you do?\nA: I went in after him!\nB: Oh no! Was the water cold?\nA: Very. And the duck wasn't\n   even real.\nB: That's so funny!\n```\n\n# Exercício\n**Reaja e pergunte.** Uma reação e uma pergunta para cada.\n1. I got a new job!\n2. I lost my wallet on the bus.\n3. I saw my first teacher yesterday.\n\n**Conte a sua** em quatro frases, em voz alta. Depois, conte de novo **mais rápido**: 60 segundos, 45, 30. A cada volta, a frase fica mais limpa.\n\nRespostas possíveis: `That's great! When do you start?` · `Oh no! What did you do?` · `Really? Where did you see him?`\n\n> Dica: tenha um caderno de histórias, uma linha cada: o cachorro no lago, o voo perdido. Você vai contar as mesmas dez a vida toda.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=AxTys2C4t68",
+        "https://www.youtube.com/watch?v=sFrHK7cHzkA",
+        "https://learnenglish.britishcouncil.org/free-resources/speaking/a2"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como começar uma história: adivinha o que aconteceu?",
+         "resposta": "Guess what happened!"
+        },
+        {
+         "pergunta": "Como reagir a uma notícia ruim?",
+         "resposta": "I'm sorry to hear that"
+        },
+        {
+         "pergunta": "Como se pergunta: e aí, o que aconteceu?",
+         "resposta": "Then what happened?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma amiga diz: \"My cat is sick.\" O que responder?",
+         "opcoes": [
+          "That's great!",
+          "Oh no! I'm sorry to hear that.",
+          "That's so funny!"
+         ],
+         "certa": 1,
+         "explicacao": "Notícia triste pede I'm sorry to hear that."
+        },
+        {
+         "pergunta": "Depois de reagir, o que mantém a conversa viva?",
+         "opcoes": [
+          "Uma pergunta sobre a história",
+          "Um silêncio educado",
+          "Corrigir a gramática do outro"
+         ],
+         "certa": 0,
+         "explicacao": "A pergunta mostra que você ouviu."
+        },
+        {
+         "pergunta": "\"No way!\" diante de uma história quer dizer o quê?",
+         "opcoes": [
+          "Você errou o caminho",
+          "Não quero ouvir",
+          "Não acredito!"
+         ],
+         "certa": 2,
+         "explicacao": "É surpresa, e não recusa."
+        }
+       ]
+      },
+      {
+       "nome": "Convidar, aceitar e recusar",
+       "pagina": "# Explicação\n**Convidar**, do mais leve ao mais arrumado:\n- `Do you want to get a coffee?`\n- `How about dinner on Friday?` Que tal um jantar na sexta?\n- `Would you like to come to my party?`\n\nDepois de **how about**, vem uma coisa ou um verbo com -ing: `How about going to the beach?`\n\n**Aceitar:** `I'd love to!` `Sounds great!` `Sure, what time?`\n\n**Recusar** pede cuidado. Um \"no\" seco soa mal em inglês. A receita tem três partes: **obrigado, motivo, outra ideia**.\n- `Thanks, but I can't. I have to work. How about Sunday?`\n\nO motivo pode ser vago: `I already have plans`, \"já tenho compromisso\". Ninguém pergunta qual.\n\n**Atenção ao \"vamos marcar\".** `We should get together sometime!` costuma ser gentileza, como o nosso \"aparece lá em casa\". O convite de verdade tem **dia e hora**.\n\n**Combinar:**\n- `What time works for you?` Que horas é bom para você?\n- `Let's meet at seven, at the station.`\n- `Can we make it eight?` Pode ser às oito?\n- `I'm running late!` Estou atrasado, a caminho.\n\n# Exemplo\n```\nA: Are you doing anything on\n   Saturday?\nB: Not really. Why?\nA: Would you like to come over\n   for dinner?\nB: I'd love to! What time?\nA: How about seven?\nB: Can we make it eight? I'm\n   working until seven.\nA: Sure. See you then!\nB: Can I bring anything?\n```\nCome over é \"vir aqui em casa\". `Can I bring anything?` é a pergunta que todo anfitrião adora.\n\n# Exercício\n**Convide em inglês.**\n1. Para um cinema amanhã\n2. Para um almoço no domingo, mais formal\n\n**Recuse com as três partes.**\n1. Do you want to go to a concert tonight?\n2. Would you like to have lunch on Monday?\n\n**Mude o combinado:** era às 6, você só consegue às 7.\n\nRespostas possíveis da primeira parte: `Do you want to see a movie tomorrow?`, `Would you like to have lunch on Sunday?`\nRespostas possíveis da segunda: `Thanks, but I can't. I have to get up early. How about Friday?` · `I'd love to, but I'm working. How about Tuesday?`\nResposta da terceira: `Can we make it seven?`\n\n> Dica: `I'd love to, but…` é a melhor recusa do inglês. Começa com um sim e termina com um não, e ninguém se ofende.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=uQOszzhMf_s",
+        "https://www.youtube.com/watch?v=qV3Hp7Ecpok",
+        "https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-plans"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como aceitar um convite com alegria?",
+         "resposta": "I'd love to!"
+        },
+        {
+         "pergunta": "Como recusar com gentileza?",
+         "resposta": "I'd love to, but I can't"
+        },
+        {
+         "pergunta": "Como se pergunta: pode ser às oito?",
+         "resposta": "Can we make it eight?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"How about … a movie?\" Que forma cabe?",
+         "opcoes": [
+          "to see",
+          "saw",
+          "seeing"
+         ],
+         "certa": 2,
+         "explicacao": "Depois de how about, o verbo vem com -ing."
+        },
+        {
+         "pergunta": "Quais são as três partes de uma boa recusa?",
+         "opcoes": [
+          "Obrigado, motivo e outra ideia",
+          "Não, desculpa e tchau",
+          "Silêncio, mudança de assunto e sorriso"
+         ],
+         "certa": 0,
+         "explicacao": "A outra ideia mostra que você quer ir."
+        },
+        {
+         "pergunta": "\"I'm running late.\" O que a pessoa avisa?",
+         "opcoes": [
+          "Que está correndo no parque",
+          "Que vai se atrasar",
+          "Que corre à noite"
+         ],
+         "certa": 1,
+         "explicacao": "Run late é estar atrasado."
+        }
+       ]
+      },
+      {
+       "nome": "Dar opinião e discordar sem brigar",
+       "pagina": "# Explicação\n**Perguntar:** `What do you think?` ou `What did you think of the movie?` \"O que achou do filme?\"\n\nNote: é **what**, e não \"how do you think\".\n\n**Opinar:** `I think…`, `For me…`, `In my opinion…`. A primeira resolve quase sempre. E dê um motivo: `I think the bus is better, because it's cheaper.`\n\n**Concordar:**\n- `I agree.` Concordo. **Sem to be**: \"I am agree\" é um erro clássico.\n- `Me too.` Eu também. · `Me neither.` Eu também não.\n- `You're right.` `Exactly!`\n\n**Discordar** com simpatia. Primeiro reconheça, depois diga:\n- `Yes, but…`\n- `I see your point, but I prefer the train.` Entendo, mas prefiro o trem.\n- `I'm not sure about that.` Não tenho tanta certeza.\n\n`I disagree` está certo, só que soa duro entre amigos. \"You're wrong\" é quase uma briga.\n\n**Gostos**, do forte ao fraco:\n```\nI love it.\nI really like it.\nIt's OK.\nI don't really like it.\nI can't stand it. (não suporto)\n```\n`It's OK` em inglês é **morno**. Se o jantar estava bom, diga `It's great!`, ou o cozinheiro fica triste.\n\n# Exemplo\n```\nA: What did you think of the\n   restaurant?\nB: I really liked it. The food\n   was great.\nA: I agree, but I think it was\n   too expensive.\nB: Yes, but it was better than\n   the last one.\nA: You're right. I can't stand\n   that place!\nB: Me neither!\n```\n\n# Exercício\n**Me too ou me neither?**\n1. \"I love chocolate.\"\n2. \"I don't like cold weather.\"\n3. \"I can't swim.\"\n\n**Discorde com gentileza**, com um motivo.\n1. \"The beach is better than the mountains.\"\n2. \"English is easy.\"\n\n**Dê a sua opinião**, em duas frases, sobre um filme, uma comida e uma cidade.\n\nRespostas da primeira parte: me too, me neither, me neither.\nRespostas possíveis da segunda: `I see your point, but I prefer the mountains, because they're quieter` · `I'm not sure about that. The pronunciation is hard!`\n\n> Dica: ganhe tempo com `That's a good question.` São dois segundos para montar a resposta, e a pessoa ainda se sente elogiada.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=o-nAbBeyWdA",
+        "https://www.youtube.com/watch?v=vOPUDZ0fUf8",
+        "https://www.youtube.com/watch?v=rpw14gLjmQo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: eu concordo?",
+         "resposta": "I agree, sem to be"
+        },
+        {
+         "pergunta": "Como se diz: eu também não?",
+         "resposta": "Me neither"
+        },
+        {
+         "pergunta": "Como se pergunta: o que você achou do filme?",
+         "resposta": "What did you think of the movie?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Concordo com você.\"",
+         "opcoes": [
+          "I am agree with you.",
+          "I agree with you.",
+          "I'm agreed you."
+         ],
+         "certa": 1,
+         "explicacao": "Agree já é o verbo."
+        },
+        {
+         "pergunta": "Alguém diz \"I don't eat fish.\" Você também não. O que diz?",
+         "opcoes": [
+          "Me too.",
+          "Neither do.",
+          "Me neither."
+         ],
+         "certa": 2,
+         "explicacao": "Frase negativa pede me neither."
+        },
+        {
+         "pergunta": "Qual discordância soa mais simpática?",
+         "opcoes": [
+          "I see your point, but I prefer the bus.",
+          "You're wrong about the bus.",
+          "No. The bus."
+         ],
+         "certa": 0,
+         "explicacao": "Reconhecer antes de discordar tira o peso."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: cinco minutos de conversa",
+       "pagina": "# Explicação\nNo A1, a conversa tinha quatro bolsos e três minutos. No A2, são cinco minutos e três **tempos**:\n1. **ontem**: uma história em quatro frases\n2. **hoje**: como está a vida, trabalho, família\n3. **amanhã**: um plano, e um convite\n\nMais a cola que une tudo: **reações** e **perguntas de volta**.\n\nPara não acabar o assunto, use a regra do **mais um**: a cada resposta, acrescente **uma** informação que ninguém pediu.\n- `Did you have a good weekend?` \"Yes.\" Acabou.\n- `Did you have a good weekend?` \"Yes, **I went to the beach with my cousins**.\" Agora há praia e primos para conversar.\n\nO erro continua sendo do fim. Durante a conversa, siga.\n\nE quando faltar palavra, **explique em volta**: `It's the thing you use to open a bottle.` É \"a coisa que se usa para abrir garrafa\". Quem faz isso nunca fica preso.\n\n# Exemplo\nCole numa IA, de preferência no modo de voz:\n```\nVocê é a Kate, uma colega de\ncurso que não vejo há uma\nsemana. Meu nível é A2.\nRegras:\n1. Fale só em inglês, com\n   frases curtas e naturais.\n2. Uma pergunta por vez. Comece\n   pelo meu fim de semana, siga\n   para a rotina e termine com\n   planos.\n3. Conte também algo seu, para\n   eu reagir e perguntar.\n4. Em algum momento, discorde de\n   mim com simpatia.\n5. Me convide para algo. Eu\n   posso aceitar ou recusar.\n6. Não me corrija no meio.\n7. Depois de 5 minutos, se\n   despeça e me dê, em\n   português: 3 erros, com o\n   certo, 1 palavra que faltou e\n   2 coisas que fiz bem.\nComece com \"Hey! How was your\nweekend?\"\n```\n\n# Exercício\n1. Escreva em tópicos: uma história, uma novidade, um plano.\n2. Faça a conversa com o papel do lado.\n3. Leve os três erros para o caderno de erros.\n4. Em dois dias, repita sem o papel.\n5. Grave a segunda vez e compare com a gravação do A1.\n\nVocê passou desta trilha se:\n- falou de **ontem**, de **hoje** e de **amanhã**;\n- reagiu pelo menos **três** vezes;\n- explicou **uma** palavra que não sabia, sem voltar ao português.\n\n> Dica: se possível, uma vez por mês converse com uma pessoa de verdade. A IA tem paciência infinita, e a vida real é o teste.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=54iGr6qiO_A",
+        "https://learnenglish.britishcouncil.org/free-resources/speaking/a2",
+        "https://learnenglish.britishcouncil.org/general-english/audio-series/podcasts"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são os três tempos da conversa do A2?",
+         "resposta": "Ontem, hoje e amanhã"
+        },
+        {
+         "pergunta": "O que é a regra do mais um?",
+         "resposta": "Acrescentar a cada resposta uma informação que ninguém pediu"
+        },
+        {
+         "pergunta": "O que fazer quando falta uma palavra?",
+         "resposta": "Explicar em volta, como em it's the thing you use to"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Do you like your job?\" Qual resposta mantém a conversa?",
+         "opcoes": [
+          "Yes.",
+          "Yes, but I work a lot on weekends.",
+          "Yes, I do."
+         ],
+         "certa": 1,
+         "explicacao": "A informação a mais abre o próximo assunto."
+        },
+        {
+         "pergunta": "Você esqueceu como se diz \"guarda-chuva\". O que faz?",
+         "opcoes": [
+          "Diz: it's the thing you use when it rains",
+          "Para e procura no dicionário",
+          "Muda de assunto"
+         ],
+         "certa": 0,
+         "explicacao": "Explicar em volta mantém a conversa em inglês."
+        },
+        {
+         "pergunta": "Quando olhar para os erros?",
+         "opcoes": [
+          "A cada frase",
+          "Nunca",
+          "Depois da conversa"
+         ],
+         "certa": 2,
+         "explicacao": "Primeiro o ritmo, depois a correção."
+        }
+       ]
+      }
+     ],
+     "descricao": "Entender a fala rápida, os alto-falantes e o telefone, e contar, convidar e opinar sem ensaiar.",
+     "pagina": "No A1, a meta era **não travar**. No A2, é **manter a conversa viva**: contar algo que aconteceu, reagir ao que o outro contou, dizer sim ou não a um convite, discordar com simpatia.\n\nO ouvido também sobe um degrau. Saem as frases ditas devagar, só para você, e entram o alto-falante do aeroporto, o telefone sem rosto e o \"didja\" que ninguém ensina.\n\nComo antes, as aulas não têm som próprio: abra os links, use fone e fale em voz alta.\n\nAo terminar, você conversa por cinco minutos sobre a sua vida, no passado e no futuro, com uma pessoa ou com uma IA.",
+     "prova": [
+      {
+       "pergunta": "Você ouviu \"uérdidja párk?\". Qual é a pergunta?",
+       "opcoes": [
+        "Where do you park?",
+        "Where are you parking?",
+        "Where did you park?"
+       ],
+       "certa": 2,
+       "explicacao": "O \"didja\" é did you."
+      },
+      {
+       "pergunta": "\"This is the final call for flight 90.\" O que fazer?",
+       "opcoes": [
+        "Correr para o portão",
+        "Esperar o próximo anúncio",
+        "Ligar para a companhia"
+       ],
+       "certa": 0,
+       "explicacao": "Final call é a última chamada."
+      },
+      {
+       "pergunta": "Qual frase está certa?",
+       "opcoes": [
+        "He wanna go home.",
+        "He wants to go home.",
+        "He want to go home."
+       ],
+       "certa": 1,
+       "explicacao": "Com he, wants to."
+      },
+      {
+       "pergunta": "Você liga para um hotel. Como se apresenta?",
+       "opcoes": [
+        "Hello, here is Marcos.",
+        "Hello, I am the Marcos.",
+        "Hello, this is Marcos."
+       ],
+       "certa": 2,
+       "explicacao": "Ao telefone, this is."
+      },
+      {
+       "pergunta": "\"I missed my flight!\", conta um amigo. Qual reação serve?",
+       "opcoes": [
+        "Sounds great!",
+        "Oh no! What did you do?",
+        "Me too, please."
+       ],
+       "certa": 1,
+       "explicacao": "Uma reação e uma pergunta."
+      },
+      {
+       "pergunta": "Você não pode ir à festa. Qual resposta é a mais gentil?",
+       "opcoes": [
+        "I'd love to, but I have to work. How about next week?",
+        "No, I don't want to.",
+        "I can't. Bye."
+       ],
+       "certa": 0,
+       "explicacao": "Vontade, motivo e outra ideia."
+      },
+      {
+       "pergunta": "Escreva em inglês: eu concordo com você.",
+       "resposta": "I agree with you",
+       "explicacao": "Agree já é verbo, e não leva to be."
+      },
+      {
+       "pergunta": "\"I don't like horror movies.\" Você também não. O que diz?",
+       "opcoes": [
+        "Me too.",
+        "I agree not.",
+        "Me neither."
+       ],
+       "certa": 2,
+       "explicacao": "Com frase negativa, me neither."
+      }
+     ]
+    },
+    {
+     "nome": "Ler e escrever no A2",
+     "topicos": [
+      {
+       "nome": "Ler uma história e não se perder",
+       "pagina": "# Explicação\nNuma história, as palavras difíceis atrapalham menos do que se pensa. O que faz a gente se perder são as **pequenas**: quem é esse he? O que é esse it?\n\nFaça três perguntas a cada parágrafo:\n1. **Quem?** Ligue cada he, she, it e they a um nome.\n2. **O que aconteceu primeiro?** Procure then, after, before.\n3. **Por quê?** Procure because e so.\n\n**Before e after** enganam, porque a ordem da frase pode não ser a ordem dos fatos:\n`Before she left, she closed the windows.`\nPrimeiro fechou as janelas, depois saiu.\n\nE use as **duas formas do passado** a seu favor. O que está em was …ing é cenário. O que está no passado simples **faz a história andar**. Com pressa? Leia só os verbos simples.\n\n**Escolher o que ler:** nível A2, uma ou duas páginas, e no máximo **duas** palavras novas a cada cem. Se parar toda hora, desça um nível. Não é derrota: é o ponto certo.\n\n# Exemplo\n```\nMark was making coffee when he\nheard a noise. He looked out of\nthe window and saw a small dog.\nIt was wet and it was looking\nat him. Before he opened the\ndoor, he found an old towel.\nThe dog came in, ate his\nbreakfast and slept on his\nsofa. Two days later, it was\nstill there.\n```\nQuem? He é o Mark, it é o cachorro. O que veio primeiro: a toalha ou a porta? A **toalha**. E `his breakfast` é o café **do Mark**.\n\n# Exercício\n**Responda sem voltar ao texto.**\n1. O que Mark estava fazendo?\n2. Como o cachorro estava?\n3. O que ele pegou antes de abrir a porta?\n4. O cachorro foi embora?\n\n**Conte a história** em quatro frases em inglês, sem olhar.\n\n**Leia mais uma**, de nível A2, dos Materiais. Escreva na margem quem é cada he e cada she.\n\nRespostas da primeira parte: café; molhado; uma toalha velha; não, dois dias depois ainda estava lá.\n\n> Dica: leia a mesma história em dois dias seguidos. No segundo, sobra atenção para reparar **como** as frases foram escritas.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/reading/a2",
+        "https://learnenglish.britishcouncil.org/free-resources/general/story-zone/a2-b1",
+        "https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/readers"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as três perguntas para cada parágrafo de uma história?",
+         "resposta": "Quem, o que aconteceu primeiro e por quê"
+        },
+        {
+         "pergunta": "Before she left, she ate. O que aconteceu primeiro?",
+         "resposta": "Ela comeu"
+        },
+        {
+         "pergunta": "Que forma do passado faz a história andar?",
+         "resposta": "O passado simples"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"After he paid, he sat down.\" O que ele fez primeiro?",
+         "opcoes": [
+          "Pagou",
+          "Sentou",
+          "As duas coisas ao mesmo tempo"
+         ],
+         "certa": 0,
+         "explicacao": "After vem junto da ação que aconteceu antes."
+        },
+        {
+         "pergunta": "No texto, \"it was still there\" quer dizer que o cachorro…",
+         "opcoes": [
+          "estava quieto",
+          "tinha fugido",
+          "ainda estava lá"
+         ],
+         "certa": 2,
+         "explicacao": "Still, aqui, é \"ainda\"."
+        },
+        {
+         "pergunta": "Você para a cada linha para ver uma palavra. O que fazer?",
+         "opcoes": [
+          "Insistir até o fim",
+          "Trocar por um texto mais fácil",
+          "Traduzir tudo por escrito"
+         ],
+         "certa": 1,
+         "explicacao": "Leitura no ponto certo flui."
+        }
+       ]
+      },
+      {
+       "nome": "Reservas, regras e letras miúdas",
+       "pagina": "# Explicação\nÉ a leitura que custa dinheiro. A boa notícia: esses textos usam **sempre as mesmas palavras**.\n\n```\nnon-refundable  sem reembolso\nfree cancellation\n                cancelamento\n                gratuito\nup to 24 hours before\n                até 24 horas\n                antes\nno-show         não aparecer\nlate fee        multa de atraso\nvalid until     válido até\nsubject to availability\n                se houver vaga\n```\n\n**Leia com quatro perguntas:**\n1. **Quanto?** Procure números, fee, charge (cobrar), tax.\n2. **Até quando?** Procure by, until, before.\n3. **O que sou obrigado?** Procure must, have to, required.\n4. **O que não posso?** Procure must not, not allowed, only.\n\n**By e until** confundem, porque os dois são \"até\":\n- `Pay by Friday.` Pague até sexta. É um **prazo**: pode ser hoje.\n- `Open until Friday.` Aberto até sexta. **Continua** até lá.\n\nE **unless** é \"a não ser que\": `Unless you cancel, we will charge your card.` Se você não cancelar, cobramos.\n\n# Exemplo\n```\nYour booking: 2 nights,\nJune 3-5. Total: $240.\nFree cancellation up to 48\nhours before check-in. After\nthat, we charge one night.\nNo-shows pay the full price.\nGuests must show a photo ID.\nPets are not allowed.\nLate check-out (after 11 AM)\nis subject to availability and\ncosts $30.\n```\nRepare no caminho do dinheiro: de graça até dois dias antes, uma noite depois disso, e tudo se não aparecer.\n\n# Exercício\n**Responda sobre a reserva.** A entrada é 3 de junho, às 15h.\n1. Cancelar em 30 de maio custa quanto?\n2. E em 2 de junho, às 20h?\n3. Sair às 14h é garantido?\n4. Pode levar o gato?\n\n**By ou until?**\n1. The museum is open … six.\n2. Please answer … Monday.\n\n**Agora a sua:** abra uma reserva ou assinatura real, troque o idioma para inglês e responda às quatro perguntas da aula.\n\nRespostas da primeira parte: nada; uma noite, 120 dólares; não, depende de vaga e custa 30 dólares; não.\nRespostas da segunda: until, by.\n\n> Dica: numa reserva, leia **primeiro** a parte do cancelamento. É a que ninguém lê e a que mais faz falta.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/reading/a2",
+        "https://dictionary.cambridge.org/",
+        "https://dictionary.cambridge.org/grammar/british-grammar/must"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que quer dizer non-refundable?",
+         "resposta": "Sem reembolso"
+        },
+        {
+         "pergunta": "By ou until: para um prazo?",
+         "resposta": "By"
+        },
+        {
+         "pergunta": "O que quer dizer unless?",
+         "resposta": "A não ser que"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Free cancellation up to 24 hours before.\" Quando cancelar sem pagar?",
+         "opcoes": [
+          "Só nas últimas 24 horas",
+          "A qualquer hora",
+          "Até um dia antes"
+         ],
+         "certa": 2,
+         "explicacao": "Up to 24 hours before marca o limite."
+        },
+        {
+         "pergunta": "A passagem é non-refundable. Você desiste. O que acontece?",
+         "opcoes": [
+          "Não recebe o dinheiro de volta",
+          "Recebe tudo de volta",
+          "Recebe outra passagem de graça"
+         ],
+         "certa": 0,
+         "explicacao": "Non-refundable é sem reembolso."
+        },
+        {
+         "pergunta": "\"Send the form by May 10.\" O que fazer?",
+         "opcoes": [
+          "Mandar só no dia 10",
+          "Mandar no dia 10 ou antes",
+          "Mandar todo dia até o dia 10"
+         ],
+         "certa": 1,
+         "explicacao": "By marca o prazo final."
+        }
+       ]
+      },
+      {
+       "nome": "First, then, finally: a ordem das coisas",
+       "pagina": "# Explicação\nNo A1, você ligou frases com and, but, so e because. Agora entram as que **organizam o tempo**:\n```\nFirst,        Primeiro,\nThen          Depois\nAfter that,   Depois disso,\nLater,        Mais tarde,\nSuddenly,     De repente,\nIn the end,   No fim das contas,\nFinally,      Por fim,\n```\nQuase todas abrem a frase e levam **vírgula**. Then costuma dispensar.\n\n**After sozinho não abre frase** como o nosso \"depois\". \"After, we ate\" soa incompleto. Diga `After that, we ate` ou `Then we ate`. Já **com** algo depois dele, vale: `After lunch, we left.`\n\nMais duas ligações do A2:\n- **although**, \"embora, apesar de\": `Although it was raining, we went out.` Nunca junto com but na mesma frase.\n- **when** e **while**, da trilha de gramática.\n\n**Não ponha uma em cada frase.** Texto com first, then, after that, then, finally vira receita de bolo. Num parágrafo de seis frases, duas ou três bastam.\n\n# Exemplo\nSem ligação:\n```\nWe got up late. We missed the\nbus. We took a taxi. The museum\nwas closed. We went to a café.\nIt was a great day.\n```\nCom ligação:\n```\nWe got up late, so we missed\nthe bus. We took a taxi, but\nthe museum was closed. In the\nend, we went to a café.\nAlthough nothing went well, it\nwas a great day.\n```\nAs mesmas informações. O segundo tem uma pessoa contando.\n\n# Exercício\n**Complete com although, suddenly, after that ou in the end.**\n1. We visited the castle. …, we had lunch.\n2. … it was expensive, I bought it.\n3. I was sleeping. …, the phone rang.\n4. We looked for two hours. …, we found the keys in the car.\n\n**Junte num parágrafo**, com no máximo três ligações:\n\"I went to the market. I bought eggs. I walked home. I fell. The eggs broke. I made pasta.\"\n\nRespostas da primeira parte: After that, Although, Suddenly, In the end.\nResposta possível da segunda: `I went to the market and bought eggs. I was walking home when I fell, and the eggs broke. In the end, I made pasta.`\n\n> Dica: leia o seu parágrafo em voz alta. Onde a voz tropeça, falta uma ligação. Onde ela enjoa, sobra.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=sFrHK7cHzkA",
+        "https://www.youtube.com/watch?v=5wz-bHJJQQY",
+        "https://dictionary.cambridge.org/grammar/british-grammar/conjunctions"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: depois disso?",
+         "resposta": "After that"
+        },
+        {
+         "pergunta": "Como se diz: embora estivesse chovendo?",
+         "resposta": "Although it was raining"
+        },
+        {
+         "pergunta": "Como se diz: de repente?",
+         "resposta": "Suddenly"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está certa?",
+         "opcoes": [
+          "Although it was late, but we went out.",
+          "But although it was late we but went out.",
+          "Although it was late, we went out."
+         ],
+         "certa": 2,
+         "explicacao": "Although já traz a ideia de mas."
+        },
+        {
+         "pergunta": "\"Depois, fomos ao parque.\"",
+         "opcoes": [
+          "After that, we went to the park.",
+          "After, we went to the park.",
+          "Before that, we went to the park."
+         ],
+         "certa": 0,
+         "explicacao": "After sozinho soa incompleto no começo da frase."
+        },
+        {
+         "pergunta": "Quantas palavras de ordem usar num parágrafo curto?",
+         "opcoes": [
+          "Uma em cada frase",
+          "Duas ou três",
+          "Nenhuma, nunca"
+         ],
+         "certa": 1,
+         "explicacao": "Em todas as frases, o texto vira receita."
+        }
+       ]
+      },
+      {
+       "nome": "Avaliações: ler nas entrelinhas e escrever a sua",
+       "pagina": "# Explicação\nUma avaliação (review) é o texto real mais fácil de achar no seu nível: curto, no passado e cheio de comparação.\n\n**Ler com esperteza.** Algumas palavras dizem menos do que parecem:\n- **cozy**: aconchegante. Às vezes, pequeno.\n- **basic**: simples, sem nada além da cama.\n- **lively area**: região animada. Leia \"barulhenta à noite\".\n- **a short walk**: perto a pé. Pergunte quantos minutos.\n- **dated**: antigo, precisando de reforma.\n\nLeia as de **três estrelas** antes das outras. Quem dá três costuma contar o lado bom e o ruim.\n\n**Escrever a sua**, em quatro frases:\n1. **quando e por quê**: `We stayed here for two nights in May.`\n2. **o melhor**: `The staff was very friendly.`\n3. **o que faltou**: `However, the room was a little noisy.`\n4. **para quem serve**: `I'd recommend it for couples.`\n\n**However** é um \"porém\" mais arrumado que but, com vírgula depois.\n\nEscreva só o que **você viu**, com fato em vez de xingamento: `The shower was cold on both days` vale mais que `Horrible!!!`.\n\n# Exemplo\n```\nGood location, small rooms\n3 stars\n\nWe stayed here for three nights\nin March. The hotel is a\nfive-minute walk from the\nbeach, and breakfast was the\nbest part of our stay. However,\nour room was smaller than in\nthe photos, and there wasn't\nenough hot water in the\nevening. I'd recommend it for a\nshort trip, but not for\nfamilies.\n```\nPassado simples, superlativo, comparativo, enough: a trilha de gramática inteira em 60 palavras.\n\n# Exercício\n**Traduza o que o anúncio quer dizer.**\n1. Cozy room in a lively area\n2. Basic apartment, a short walk from the station\n\n**Escreva uma avaliação** de um lugar aonde você foi de verdade: 50 a 70 palavras, com um comparativo e um however.\n\n**Confira:** todos os verbos do que aconteceu estão no passado? Diz para quem serve?\n\nRespostas possíveis da primeira parte: quarto pequeno, talvez com barulho à noite; apartamento só com o essencial, perto da estação a pé.\n\n> Dica: escreva em inglês a sua próxima avaliação na internet. É um texto curto, com leitor de verdade, e não custa nada.",
+       "fontes": [
+        "https://www.youtube.com/watch?v=nimyH5eYbaM",
+        "https://dictionary.cambridge.org/grammar/british-grammar/comparative-and-superlative-adjectives",
+        "https://learnenglish.britishcouncil.org/free-resources/writing/a2"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que cozy pode esconder numa avaliação de quarto?",
+         "resposta": "Que ele é pequeno"
+        },
+        {
+         "pergunta": "Como se diz: eu recomendaria para casais?",
+         "resposta": "I'd recommend it for couples"
+        },
+        {
+         "pergunta": "Que palavra arrumada faz o papel de but no começo da frase?",
+         "resposta": "However"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Por que ler primeiro as avaliações de três estrelas?",
+         "opcoes": [
+          "Porque costumam contar o bom e o ruim",
+          "Porque são sempre as mais curtas",
+          "Porque são escritas pelo dono"
+         ],
+         "certa": 0,
+         "explicacao": "Quem dá três estrelas pesa os dois lados."
+        },
+        {
+         "pergunta": "Qual frase ajuda mais quem lê?",
+         "opcoes": [
+          "The worst hotel ever!!!",
+          "I didn't like it.",
+          "The Wi-Fi didn't work in our room."
+         ],
+         "certa": 2,
+         "explicacao": "O fato deixa cada um decidir."
+        },
+        {
+         "pergunta": "Complete: The food was great. …, the service was slow.",
+         "opcoes": [
+          "Because",
+          "However",
+          "Although"
+         ],
+         "certa": 1,
+         "explicacao": "However contrasta duas frases, com vírgula."
+        }
+       ]
+      },
+      {
+       "nome": "O e-mail que resolve um problema",
+       "pagina": "# Explicação\nÉ a versão escrita de reclamar com gentileza. Os três passos continuam, com moldura de e-mail:\n\n1. **Assunto** com o essencial: `Problem with booking 4471`\n2. **Quem sou e o contexto**: `I stayed at your hotel on May 5.`\n3. **O fato**, no passado: `You charged my card twice.` Cobraram duas vezes no meu cartão.\n4. **O pedido**, um só e claro: `Could you please refund the second payment?`\n5. **A prova**: `I'm attaching the receipt.` Estou anexando o recibo.\n6. **O fecho**: `I look forward to your reply.` Aguardo a sua resposta.\n\n**Look forward to** é frase de e-mail, e diz que você espera algo com boa vontade. Decore inteira.\n\n**O tom.** Escreva como se a pessoa que vai ler não tivesse culpa, porque quase nunca tem:\n- em vez de \"You stole my money\", `There is a mistake in the bill.`\n- em vez de \"Answer me today\", `Could you reply by Friday?`\n\nMaiúsculas em tudo é GRITO. Três exclamações também.\n\n**Dear Sir or Madam** ainda existe, mas soa antigo. `Hello,` ou `Dear Green Hostel team,` funciona melhor.\n\n# Exemplo\n```\nSubject: Double charge,\nbooking 4471\n\nHello,\n\nMy name is Laura Rocha. I\nstayed at your hotel on May 5\nand 6. Yesterday, I saw that\nyou charged my card twice.\n\nCould you please refund the\nsecond payment? I'm attaching\nthe receipt and a photo of my\nbank statement.\n\nI look forward to your reply.\n\nBest regards,\nLaura Rocha\n```\nBank statement é o extrato. Antes de mandar, esconda o que ninguém precisa ver, como o número do cartão.\n\n# Exercício\n**Deixe mais educado.**\n1. Give me my money back!\n2. Your website is terrible. It doesn't work.\n\n**Escreva o e-mail:** você comprou um casaco pela internet, em 2 de março. Chegou o tamanho errado. Quer trocar por um M.\n\n**Confira:** tem assunto? Tem **um** pedido só? Tem o número ou a data que ajudam a achar a compra?\n\nRespostas possíveis da primeira parte: `Could you please give me a refund?`, `I had a problem with your website. The page didn't open.`\nResposta possível da segunda, no corpo: `I bought a coat on your website on March 2. I ordered a medium, but I received a large. Could I exchange it, please? I'm attaching the receipt.`\n\n> Dica: escreva com raiva, se precisar, e **não mande**. Volte em uma hora e corte tudo que não for fato ou pedido.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/writing/a2",
+        "https://www.youtube.com/watch?v=KREHkP-N2aE",
+        "https://www.youtube.com/watch?v=fuiXG1Ep33M"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se diz: aguardo a sua resposta?",
+         "resposta": "I look forward to your reply"
+        },
+        {
+         "pergunta": "Como se diz: estou anexando o recibo?",
+         "resposta": "I'm attaching the receipt"
+        },
+        {
+         "pergunta": "Como se diz: cobraram duas vezes no meu cartão?",
+         "resposta": "You charged my card twice"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual assunto de e-mail funciona melhor?",
+         "opcoes": [
+          "URGENT!!!",
+          "Hello",
+          "Wrong size, order 8823"
+         ],
+         "certa": 2,
+         "explicacao": "O problema e o número já dizem tudo."
+        },
+        {
+         "pergunta": "Quantos pedidos fazer num e-mail desses?",
+         "opcoes": [
+          "Um, bem claro",
+          "Uns cinco, para garantir",
+          "Nenhum, só contar o problema"
+         ],
+         "certa": 0,
+         "explicacao": "Um pedido claro é fácil de atender."
+        },
+        {
+         "pergunta": "Qual frase aponta o erro sem acusar?",
+         "opcoes": [
+          "You stole my money.",
+          "There is a mistake in the bill.",
+          "You people never get it right."
+         ],
+         "certa": 1,
+         "explicacao": "Quem lê quase nunca teve culpa."
+        }
+       ]
+      },
+      {
+       "nome": "Erros que o corretor não pega",
+       "pagina": "# Explicação\nO corretor do celular acha palavra que **não existe**. O problema do A2 é a palavra que existe, no lugar errado.\n\n**Pares que se confundem na escrita:**\n```\nthen    depois\nthan    do que\n\nlose    perder\nloose   largo\n\nquite   bastante\nquiet   quieto\n\nwere    era, estava\nwhere   onde\n\nthere   lá\ntheir   deles\n```\n\n**Construções trazidas do português:**\n- \"I have 30 years\" é `I'm 30`.\n- \"I went in the beach\" é `I went to the beach`. Quem vai, vai **to**.\n- \"She said me\" é `She told me`. **Tell** pede a pessoa. **Say** não: `She said hello`.\n- \"I stayed happy\" é `I was happy`, ou `I got happy`. Stay é permanecer.\n- \"People is\" é `People are`. People é plural.\n- \"I arrived in home\" é `I got home`, sem preposição.\n\n**A revisão em três voltas:**\n1. só os **verbos**: tempo certo? Depois de did, puro?\n2. só as **palavrinhas**: to, in, than, a, the\n3. só os **pares** da lista\n\nUma volta por tipo pega mais que ler três vezes procurando tudo.\n\n# Exemplo\nO mesmo bilhete, antes e depois:\n```\nANTES\nYesterday I went in the beach.\nThe water was colder then in\nRio. I didn't stayed long. Ana\nsaid me that people is nice\ntheir.\n\nDEPOIS\nYesterday I went to the beach.\nThe water was colder than in\nRio. I didn't stay long. Ana\ntold me that people are nice\nthere.\n```\nSeis trocas. O corretor simples deixa passar todas, porque cada palavra existe.\n\n# Exercício\n**Ache o erro e corrija.**\n1. This hotel is better then the other.\n2. I loose my keys every week.\n3. He said me his name.\n4. Were is the bathroom?\n5. The people was friendly.\n\n**Say ou tell**, no passado?\n1. She … us the truth.\n2. He … goodbye and left.\n\n**Pegue um texto seu** do A1 e faça as três voltas.\n\nRespostas da primeira parte: than, lose, told me, Where, were.\nRespostas da segunda: told, said.\n\n> Dica: faça a **sua** lista de cinco erros e cole no começo do caderno. Antes de mandar um texto, procure só esses cinco.",
+       "fontes": [
+        "https://dictionary.cambridge.org/grammar/british-grammar/past-typical-errors",
+        "https://dictionary.cambridge.org/grammar/british-grammar/comparison-adjectives-bigger-biggest-more-interesting",
+        "https://dictionary.cambridge.org/"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Then ou than: para dizer do que?",
+         "resposta": "Than"
+        },
+        {
+         "pergunta": "Como se diz: ela me disse?",
+         "resposta": "She told me"
+        },
+        {
+         "pergunta": "Como se diz: fui à praia?",
+         "resposta": "I went to the beach"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual frase está toda certa?",
+         "opcoes": [
+          "The people here are very nice.",
+          "The people here is very nice.",
+          "The peoples here are very nice."
+         ],
+         "certa": 0,
+         "explicacao": "People já é plural."
+        },
+        {
+         "pergunta": "Por que o corretor não marca \"better then you\"?",
+         "opcoes": [
+          "Porque a frase está certa",
+          "Porque o corretor só vê vírgulas",
+          "Porque then existe, só que no lugar errado"
+         ],
+         "certa": 2,
+         "explicacao": "O certo é than, e quem percebe é você."
+        },
+        {
+         "pergunta": "\"Cheguei em casa às dez.\"",
+         "opcoes": [
+          "I arrived in home at ten.",
+          "I got home at ten.",
+          "I got to the home at ten."
+         ],
+         "certa": 1,
+         "explicacao": "Com get, home fica sem preposição."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: uma história e cem palavras",
+       "pagina": "# Explicação\nComo no A1, primeiro você lê, depois escreve. A história agora tem cerca de 140 palavras e usa tudo: as duas formas do passado, comparação, will, have to.\n\nLeia com as três perguntas da trilha: **quem, em que ordem, por quê**.\n\nDepois, o seu texto de **cem palavras**, em três parágrafos pequenos:\n1. **o cenário**: quando, onde, com quem, como estava o tempo\n2. **o acontecimento**: `We were …ing when…`\n3. **o fim**: o que você sentiu ou aprendeu\n\nCem palavras são dez ou doze frases. Dá em 25 minutos: 15 de rascunho e 10 para as três voltas da revisão.\n\n# Exemplo\n```\nTHE BLUE SUITCASE\n\nSofia was tired. It was\nmidnight, and her flight was\nthree hours late. She took a\nblue suitcase, got in a taxi\nand went to the hotel.\n\nIn her room, she opened the\nsuitcase. There were a man's\nshoes, a small guitar and a\nbirthday card. It wasn't hers!\n\nShe was calling the airline\nwhen the hotel phone rang.\n\n\"Hello,\" a man said. \"I think I\nhave your suitcase. I found the\nhotel's name on a paper inside.\"\n\n\"I'm so sorry! I'll bring yours\nnow,\" Sofia said. \"Do you need\nthe guitar tonight?\"\n\n\"Yes. It's my daughter's\nbirthday, and I have to play\nfor her at breakfast. But I'm a\nterrible player.\"\n\n\"Don't worry,\" Sofia said.\n\"I'll help you.\"\n\nThe next morning, a little girl\nheard the best birthday song of\nher life. Sofia was a music\nteacher.\n```\nHers é \"dela\", e yours é \"a sua\", sem repetir suitcase.\n\n# Exercício\n**Entendeu? Responda em inglês, em voz alta.**\n1. Why was Sofia tired?\n2. What was in the suitcase?\n3. What was Sofia doing when the phone rang?\n4. Why did the man need the guitar?\n5. Why was the song so good?\n\n**Conte a história** em seis frases, sem olhar. Use pelo menos um when e um then.\n\n**Escreva o seu texto**, com cem palavras: `A day I will never forget`. Um dia que você não vai esquecer.\n\n**Peça a correção** a uma IA:\n```\nSou aluno de inglês, nível A2.\nCorrija o meu texto sem mudar o\nmeu jeito de escrever nem usar\npalavras difíceis.\nMostre:\n1. o texto corrigido;\n2. os 3 erros que mais se\n   repetem, com a regra em uma\n   linha, em português;\n3. duas frases que eu poderia\n   ligar, e com que palavra;\n4. uma frase minha que ficou\n   boa.\nDepois, me peça para reescrever\no texto, sem olhar a correção.\nMeu texto:\n```\n\nRespostas possíveis da primeira parte: `Because her flight was late` · `Shoes, a guitar and a birthday card` · `She was calling the airline` · `To play for his daughter` · `Because Sofia was a music teacher`.\n\n> Dica: guarde este texto junto do que você escreveu no fim do A1. Leia os dois em voz alta, um depois do outro. É assim que se vê o caminho.",
+       "fontes": [
+        "https://learnenglish.britishcouncil.org/free-resources/general/story-zone/a2-b1",
+        "https://learnenglish.britishcouncil.org/free-resources/writing/a2",
+        "https://www.youtube.com/watch?v=ThbcpAhVoRs"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são os três parágrafos de uma história curta?",
+         "resposta": "O cenário, o acontecimento e o fim"
+        },
+        {
+         "pergunta": "Como se diz: um dia que nunca vou esquecer?",
+         "resposta": "A day I will never forget"
+        },
+        {
+         "pergunta": "Como se diz: o voo dela atrasou três horas?",
+         "resposta": "Her flight was three hours late"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Como o homem achou a Sofia?",
+         "opcoes": [
+          "A companhia aérea ligou para ele",
+          "O nome do hotel estava num papel, na mala dela",
+          "Eles pegaram o mesmo táxi"
+         ],
+         "certa": 1,
+         "explicacao": "Ele diz: I found the hotel's name on a paper inside."
+        },
+        {
+         "pergunta": "\"She was calling the airline when the hotel phone rang.\" O que interrompeu o quê?",
+         "opcoes": [
+          "A ligação para a companhia interrompeu o telefone",
+          "As duas coisas já tinham acabado",
+          "O toque do telefone interrompeu a ligação dela"
+         ],
+         "certa": 2,
+         "explicacao": "Was calling é o cenário, e rang, o acontecimento."
+        },
+        {
+         "pergunta": "O que revisar na primeira volta do seu texto?",
+         "opcoes": [
+          "Só os verbos",
+          "Tudo ao mesmo tempo",
+          "Só as vírgulas"
+         ],
+         "certa": 0,
+         "explicacao": "Uma volta por tipo de erro pega mais."
+        }
+       ]
+      }
+     ],
+     "descricao": "Histórias, reservas, avaliações, e-mails que resolvem problemas e o seu primeiro texto de cem palavras.",
+     "pagina": "No A1, você lia para achar **uma** informação: a hora, o preço, o portão. No A2, os textos têm começo, meio e fim, e é preciso ligar uma frase à outra.\n\nNa escrita, o salto é parecido. Sai a lista de frases curtas e entra o **parágrafo**, com ordem e motivo.\n\nA regra da trilha anterior continua: ler um pouco todo dia, escrever um pouco toda semana. E sempre texto de verdade: a política de cancelamento da sua reserva ensina mais que uma página inventada.\n\nAo terminar, você entende um e-mail de hotel até a última linha, escreve uma avaliação e conta uma viagem em cem palavras.",
+     "prova": [
+      {
+       "pergunta": "\"Before they had dinner, they went for a walk.\" O que veio primeiro?",
+       "opcoes": [
+        "O jantar",
+        "O passeio",
+        "Os dois juntos"
+       ],
+       "certa": 1,
+       "explicacao": "Before mostra que o jantar veio depois."
+      },
+      {
+       "pergunta": "\"Pay by June 1.\" O que quer dizer?",
+       "opcoes": [
+        "Pague todo dia até 1º de junho",
+        "Pague depois de 1º de junho",
+        "Pague até 1º de junho"
+       ],
+       "certa": 2,
+       "explicacao": "By marca o prazo final."
+      },
+      {
+       "pergunta": "Complete: … the hotel was old, the room was very clean.",
+       "opcoes": [
+        "Although",
+        "However",
+        "Because"
+       ],
+       "certa": 0,
+       "explicacao": "Although junta as duas ideias numa frase só."
+      },
+      {
+       "pergunta": "Uma avaliação diz \"cozy room, lively area\". O que esperar?",
+       "opcoes": [
+        "Quarto enorme e silêncio total",
+        "Quarto sujo, longe de tudo",
+        "Quarto pequeno e rua movimentada"
+       ],
+       "certa": 2,
+       "explicacao": "São jeitos simpáticos de avisar."
+      },
+      {
+       "pergunta": "Qual frase fecha bem um e-mail de reclamação?",
+       "opcoes": [
+        "Answer me now!",
+        "I look forward to your reply.",
+        "A hug and a kiss,"
+       ],
+       "certa": 1,
+       "explicacao": "Firme e gentil."
+      },
+      {
+       "pergunta": "Qual frase está sem erro?",
+       "opcoes": [
+        "My bag is bigger than yours.",
+        "My bag is bigger then yours.",
+        "My bag is more bigger than yours."
+       ],
+       "certa": 0,
+       "explicacao": "\"Do que\" é than, e bigger já compara."
+      },
+      {
+       "pergunta": "Escreva em inglês: ela me disse o nome dela.",
+       "resposta": "She told me her name",
+       "explicacao": "Tell pede a pessoa: told me."
+      },
+      {
+       "pergunta": "\"Non-refundable\" numa passagem quer dizer…",
+       "opcoes": [
+        "que dá direito a bagagem",
+        "que não devolvem o dinheiro",
+        "que pode trocar de graça"
+       ],
+       "certa": 1,
+       "explicacao": "Refund é o dinheiro de volta."
+      }
+     ]
+    }
+   ]
   }
  ],
  "fontes": [
@@ -5892,6 +8600,624 @@
    "url": "https://www.youtube.com/watch?v=Zqc1UF5ghUE",
    "tipo": "video",
    "nota": "Em inglês: do canal English with Jennifer."
+  },
+  {
+   "titulo": "O nível A2 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/english-levels/understand-your-english-level/a2-pre-intermediate",
+   "tipo": "site",
+   "nota": "Oficial: o que se consegue fazer no A2, com lições gratuitas."
+  },
+  {
+   "titulo": "Áudios do A2 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/listening/a2",
+   "tipo": "curso",
+   "nota": "Diálogos curtos com texto e exercícios, bons para ditado e shadowing."
+  },
+  {
+   "titulo": "Avisos de transporte (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/listening/a2/transport-announcements",
+   "tipo": "site",
+   "nota": "Oficial: alto-falantes de estação e aeroporto, com texto."
+  },
+  {
+   "titulo": "Mudar de planos (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-plans",
+   "tipo": "site",
+   "nota": "Oficial: remarcar um encontro, com áudio e texto."
+  },
+  {
+   "titulo": "Leituras do A2 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/reading/a2",
+   "tipo": "curso",
+   "nota": "Mensagens, avisos e e-mails do dia a dia, com exercícios."
+  },
+  {
+   "titulo": "Escrita do A2 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/writing/a2",
+   "tipo": "curso",
+   "nota": "Oficial: e-mails com modelo, inclusive para explicar um problema."
+  },
+  {
+   "titulo": "Conversação do A2 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/speaking/a2",
+   "tipo": "curso",
+   "nota": "Oficial: vídeos curtos, como mostrar interesse e pedir desculpas."
+  },
+  {
+   "titulo": "Histórias do A2 ao B1 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/free-resources/general/story-zone/a2-b1",
+   "tipo": "curso",
+   "nota": "Histórias curtas para ler por prazer."
+  },
+  {
+   "titulo": "Podcasts do A2 e B1 (British Council)",
+   "url": "https://learnenglish.britishcouncil.org/general-english/audio-series/podcasts",
+   "tipo": "podcast",
+   "nota": "Episódios com texto e exercícios."
+  },
+  {
+   "titulo": "Gramática: o passado simples",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: regulares, irregulares e did."
+  },
+  {
+   "titulo": "Gramática: o passado contínuo",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: I was working."
+  },
+  {
+   "titulo": "Gramática: contínuo ou simples no passado",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-or-past-simple",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: o cenário e o acontecimento."
+  },
+  {
+   "titulo": "Gramática: erros comuns no passado",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/past-typical-errors",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: os tropeços mais frequentes."
+  },
+  {
+   "titulo": "Gramática: be going to",
+   "url": "https://dictionary.cambridge.org/us/grammar/british-grammar/be-going-to",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: planos e previsões com sinal."
+  },
+  {
+   "titulo": "Gramática: will",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/will",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: decidir, prometer, oferecer e prever."
+  },
+  {
+   "titulo": "Gramática: comparar com adjetivos",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/comparison-adjectives-bigger-biggest-more-interesting",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: bigger, biggest, more interesting."
+  },
+  {
+   "titulo": "Gramática: comparativo e superlativo",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/comparative-and-superlative-adjectives",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: comparar dois ou o grupo todo."
+  },
+  {
+   "titulo": "Gramática: some e any",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/some-and-any",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: quando usar cada um."
+  },
+  {
+   "titulo": "Gramática: too",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/too",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: demais e também."
+  },
+  {
+   "titulo": "Gramática: enough",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/enough",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: antes da coisa, depois do adjetivo."
+  },
+  {
+   "titulo": "Gramática: should",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/should",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: conselho e recomendação."
+  },
+  {
+   "titulo": "Gramática: must",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/must",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: obrigação e proibição."
+  },
+  {
+   "titulo": "Gramática: have to",
+   "url": "https://dictionary.cambridge.org/grammar/british-grammar/have-got-to-and-have-to",
+   "tipo": "doc",
+   "nota": "Cambridge, em inglês: ter que, no presente e no passado."
+  },
+  {
+   "titulo": "Ouvir: stomach",
+   "url": "https://dictionary.cambridge.org/pronunciation/english/stomach",
+   "tipo": "site",
+   "nota": "Dicionário Cambridge: o ch com som de K."
+  },
+  {
+   "titulo": "Vídeo: was e were",
+   "url": "https://www.youtube.com/watch?v=5VSEtLndnLM",
+   "tipo": "video",
+   "nota": "Afirmar, negar e perguntar, em português."
+  },
+  {
+   "titulo": "Vídeo: was e were na prática",
+   "url": "https://www.youtube.com/watch?v=KmFZHnFvA-w",
+   "tipo": "video",
+   "nota": "Mais frases para treinar."
+  },
+  {
+   "titulo": "Vídeo: os verbos regulares no passado",
+   "url": "https://www.youtube.com/watch?v=Sz0-Ae8eNtg",
+   "tipo": "video",
+   "nota": "A regra do -ed, em português."
+  },
+  {
+   "titulo": "Vídeo: regulares e irregulares na prática",
+   "url": "https://www.youtube.com/watch?v=R7nnbyLPegI",
+   "tipo": "video",
+   "nota": "Os dois grupos, com exemplos."
+  },
+  {
+   "titulo": "Vídeo: os irregulares explicados",
+   "url": "https://www.youtube.com/watch?v=OcYIt6TxZIQ",
+   "tipo": "video",
+   "nota": "Os verbos mais usados no passado."
+  },
+  {
+   "titulo": "Vídeo: did e didn’t numa história",
+   "url": "https://www.youtube.com/watch?v=ILLz9bbl-v0",
+   "tipo": "video",
+   "nota": "Afirmar, negar e perguntar."
+  },
+  {
+   "titulo": "Vídeo: negar com didn’t",
+   "url": "https://www.youtube.com/watch?v=mAARcVvFYj0",
+   "tipo": "video",
+   "nota": "Por que o verbo volta ao natural."
+  },
+  {
+   "titulo": "Vídeo: o passado contínuo",
+   "url": "https://www.youtube.com/watch?v=XwfEs4lr1rE",
+   "tipo": "video",
+   "nota": "Em português, com negativa e pergunta."
+  },
+  {
+   "titulo": "Vídeo: o passado contínuo, com o Brasil Escola",
+   "url": "https://www.youtube.com/watch?v=tgG1Js5He0Q",
+   "tipo": "video",
+   "nota": "A forma e os usos."
+  },
+  {
+   "titulo": "Vídeo: when e while",
+   "url": "https://www.youtube.com/watch?v=oLrW58i1sPY",
+   "tipo": "video",
+   "nota": "O passado contínuo nas histórias."
+  },
+  {
+   "titulo": "Vídeo: when e while, em inglês",
+   "url": "https://www.youtube.com/watch?v=zv9t5ke9Ltw",
+   "tipo": "video",
+   "nota": "Uma aula curta, com exemplos."
+  },
+  {
+   "titulo": "Vídeo: will ou going to",
+   "url": "https://www.youtube.com/watch?v=PpK7-d2YAYo",
+   "tipo": "video",
+   "nota": "Planos e previsões, em português."
+  },
+  {
+   "titulo": "Vídeo: will e going to lado a lado",
+   "url": "https://www.youtube.com/watch?v=k8qz3b70k3A",
+   "tipo": "video",
+   "nota": "Outra explicação em português."
+  },
+  {
+   "titulo": "Vídeo: o futuro com will e going to",
+   "url": "https://www.youtube.com/watch?v=GEcYHZ35UxM",
+   "tipo": "video",
+   "nota": "Quando usar cada um, em português."
+  },
+  {
+   "titulo": "Vídeo: will ou going to, em inglês",
+   "url": "https://www.youtube.com/watch?v=MqBZmtf3mno",
+   "tipo": "video",
+   "nota": "A diferença, com exemplos."
+  },
+  {
+   "titulo": "Vídeo: entender will e going to",
+   "url": "https://www.youtube.com/watch?v=IWAS5aszaGo",
+   "tipo": "video",
+   "nota": "Em inglês: para firmar os futuros."
+  },
+  {
+   "titulo": "Vídeo: comparativo e superlativo",
+   "url": "https://www.youtube.com/watch?v=Qrv4PHrET-o",
+   "tipo": "video",
+   "nota": "Como formar os dois, em português."
+  },
+  {
+   "titulo": "Vídeo: more e most",
+   "url": "https://www.youtube.com/watch?v=rCkvK1GKoVw",
+   "tipo": "video",
+   "nota": "Comparar com as palavras compridas."
+  },
+  {
+   "titulo": "Vídeo: comparar com o futebol",
+   "url": "https://www.youtube.com/watch?v=UcQeFtrAVis",
+   "tipo": "video",
+   "nota": "Quem é melhor: better e the best."
+  },
+  {
+   "titulo": "Vídeo: o superlativo, com o Brasil Escola",
+   "url": "https://www.youtube.com/watch?v=ATZC_EAtJxE",
+   "tipo": "video",
+   "nota": "O mais de todos."
+  },
+  {
+   "titulo": "Vídeo: some e any",
+   "url": "https://www.youtube.com/watch?v=F3S6xca8fu8",
+   "tipo": "video",
+   "nota": "A diferença, em português."
+  },
+  {
+   "titulo": "Vídeo: some, any e no",
+   "url": "https://www.youtube.com/watch?v=7oRNaJ3faRM",
+   "tipo": "video",
+   "nota": "Os três juntos, com exemplos."
+  },
+  {
+   "titulo": "Vídeo: much, many, a few e a little",
+   "url": "https://www.youtube.com/watch?v=V4fy9xiQ1Xk",
+   "tipo": "video",
+   "nota": "Do Brasil Escola."
+  },
+  {
+   "titulo": "Vídeo: falar de quantidades",
+   "url": "https://www.youtube.com/watch?v=iUyGIivYmPs",
+   "tipo": "video",
+   "nota": "Many, much, few, little e lots of."
+  },
+  {
+   "titulo": "Vídeo: must, should e have to",
+   "url": "https://www.youtube.com/watch?v=uGfIzl1zpHc",
+   "tipo": "video",
+   "nota": "Quando usar cada um."
+  },
+  {
+   "titulo": "Vídeo: must ou have to",
+   "url": "https://www.youtube.com/watch?v=7tbrlaL7O7o",
+   "tipo": "video",
+   "nota": "A diferença, em português."
+  },
+  {
+   "titulo": "Vídeo: must e have to na negativa",
+   "url": "https://www.youtube.com/watch?v=ZcUbZczYOgM",
+   "tipo": "video",
+   "nota": "Proibido ou não precisa."
+  },
+  {
+   "titulo": "Vídeo: contar a última viagem",
+   "url": "https://www.youtube.com/watch?v=DOBkjAxG7V4",
+   "tipo": "video",
+   "nota": "O passado simples numa história sua."
+  },
+  {
+   "titulo": "Vídeo: quatro tempos para contar uma história",
+   "url": "https://www.youtube.com/watch?v=9tFJ2K6eagI",
+   "tipo": "video",
+   "nota": "Em inglês: um passo adiante."
+  },
+  {
+   "titulo": "Vídeo: check-in no aeroporto",
+   "url": "https://www.youtube.com/watch?v=CNpaJL8dmhI",
+   "tipo": "video",
+   "nota": "Frases lentas, do A1 ao A2."
+  },
+  {
+   "titulo": "Vídeo: aeroporto, imigração e hotel",
+   "url": "https://www.youtube.com/watch?v=UVzAzT0rZto",
+   "tipo": "video",
+   "nota": "As frases essenciais, em português."
+  },
+  {
+   "titulo": "Vídeo: no aeroporto, para iniciantes",
+   "url": "https://www.youtube.com/watch?v=OiwC9dQHx0U",
+   "tipo": "video",
+   "nota": "Em inglês: check-in, inspeção e embarque."
+  },
+  {
+   "titulo": "Vídeo: 8 perguntas da imigração",
+   "url": "https://www.youtube.com/watch?v=-ezyEU3lFP0",
+   "tipo": "video",
+   "nota": "As mais comuns nos Estados Unidos."
+  },
+  {
+   "titulo": "Vídeo: responder na imigração",
+   "url": "https://www.youtube.com/watch?v=7Csq4BE-V3I",
+   "tipo": "video",
+   "nota": "Uma aula rápida, em português."
+  },
+  {
+   "titulo": "Vídeo: 35 perguntas e respostas da imigração",
+   "url": "https://www.youtube.com/watch?v=qjQ_h4HWShU",
+   "tipo": "video",
+   "nota": "Em inglês: ouça, pause e responda."
+  },
+  {
+   "titulo": "Vídeo: 12 frases do check-in no hotel",
+   "url": "https://www.youtube.com/watch?v=qeTpe7o3bp8",
+   "tipo": "video",
+   "nota": "Feito para brasileiros."
+  },
+  {
+   "titulo": "Vídeo: conversa lenta no hotel",
+   "url": "https://www.youtube.com/watch?v=7SkoD00zZBo",
+   "tipo": "video",
+   "nota": "Em inglês: do A1 ao A2."
+  },
+  {
+   "titulo": "Vídeo: fazer o check-in",
+   "url": "https://www.youtube.com/watch?v=_f1kgzXlSjk",
+   "tipo": "video",
+   "nota": "Passo a passo, em português."
+  },
+  {
+   "titulo": "Vídeo: pedidos e problemas no hotel",
+   "url": "https://www.youtube.com/watch?v=FwC-17S6tx0",
+   "tipo": "video",
+   "nota": "Em inglês: uma conversa completa."
+  },
+  {
+   "titulo": "Vídeo: antes da próxima hospedagem",
+   "url": "https://www.youtube.com/watch?v=5MxTRMpVTD8",
+   "tipo": "video",
+   "nota": "Em inglês: frases para o hotel."
+  },
+  {
+   "titulo": "Vídeo: ônibus, táxi e carro alugado",
+   "url": "https://www.youtube.com/watch?v=cqT_yMu53Jk",
+   "tipo": "video",
+   "nota": "Como perguntar, em português."
+  },
+  {
+   "titulo": "Vídeo: na estação de trem",
+   "url": "https://www.youtube.com/watch?v=JUBGSPpOwkc",
+   "tipo": "video",
+   "nota": "Bilhete, plataforma e informação."
+  },
+  {
+   "titulo": "Vídeo: táxi e Uber",
+   "url": "https://www.youtube.com/watch?v=0-QBGXqojpE",
+   "tipo": "video",
+   "nota": "Frases prontas, em português."
+  },
+  {
+   "titulo": "Vídeo: 40 frases de viagem",
+   "url": "https://www.youtube.com/watch?v=xPk-BvFlxCA",
+   "tipo": "video",
+   "nota": "Em inglês: transporte e deslocamento."
+  },
+  {
+   "titulo": "Vídeo: na loja de roupas",
+   "url": "https://www.youtube.com/watch?v=cncuBLE1TK4",
+   "tipo": "video",
+   "nota": "Tamanho, provador e desconto."
+  },
+  {
+   "titulo": "Vídeo: comprar roupa",
+   "url": "https://www.youtube.com/watch?v=-LDE6amWyfM",
+   "tipo": "video",
+   "nota": "Em inglês: a conversa com o vendedor."
+  },
+  {
+   "titulo": "Vídeo: uma conversa na loja",
+   "url": "https://www.youtube.com/watch?v=dqdUoM4gVrM",
+   "tipo": "video",
+   "nota": "Em inglês: ouvir e repetir."
+  },
+  {
+   "titulo": "Vídeo: comprar roupa, dia 6",
+   "url": "https://www.youtube.com/watch?v=LIO1hRDAGw8",
+   "tipo": "video",
+   "nota": "Em inglês: parte de uma série de 30 dias."
+  },
+  {
+   "titulo": "Vídeo: devolver um produto",
+   "url": "https://www.youtube.com/watch?v=7XRAVHLAh4o",
+   "tipo": "video",
+   "nota": "Em inglês: recibo, troca e reembolso."
+  },
+  {
+   "titulo": "Vídeo: trocar o que comprou",
+   "url": "https://www.youtube.com/watch?v=HwBO3zKLOz4",
+   "tipo": "video",
+   "nota": "As frases da troca, em português."
+  },
+  {
+   "titulo": "Vídeo: problema na conta",
+   "url": "https://www.youtube.com/watch?v=0MdHgwZrUKA",
+   "tipo": "video",
+   "nota": "Em inglês: uma conversa no restaurante."
+  },
+  {
+   "titulo": "Vídeo: o pedido veio errado",
+   "url": "https://www.youtube.com/watch?v=jHhS5wZKKt0",
+   "tipo": "video",
+   "nota": "Em inglês: como avisar."
+  },
+  {
+   "titulo": "Vídeo: inglês no restaurante",
+   "url": "https://www.youtube.com/watch?v=FHnuA5k8fVI",
+   "tipo": "video",
+   "nota": "Em inglês: do pedido ao engano."
+  },
+  {
+   "titulo": "Vídeo: sintomas, doenças e farmácia",
+   "url": "https://www.youtube.com/watch?v=biGHN_fqUNo",
+   "tipo": "video",
+   "nota": "Em português, com pronúncia."
+  },
+  {
+   "titulo": "Vídeo: no médico",
+   "url": "https://www.youtube.com/watch?v=Sk2hopcvOc8",
+   "tipo": "video",
+   "nota": "Em inglês: o vocabulário da consulta."
+  },
+  {
+   "titulo": "Vídeo: o que dizer na farmácia",
+   "url": "https://www.youtube.com/watch?v=ia5K8UMPD78",
+   "tipo": "video",
+   "nota": "Em português."
+  },
+  {
+   "titulo": "Vídeo: pedir um analgésico",
+   "url": "https://www.youtube.com/watch?v=rc688PYp8y4",
+   "tipo": "video",
+   "nota": "Uma frase útil, em português."
+  },
+  {
+   "titulo": "Vídeo: ligar para o 911",
+   "url": "https://www.youtube.com/watch?v=y4Cxv7SWc1I",
+   "tipo": "video",
+   "nota": "Em inglês: mesmo com inglês imperfeito."
+  },
+  {
+   "titulo": "Vídeo: uma ligação de emergência",
+   "url": "https://www.youtube.com/watch?v=AdeYHFTk4hk",
+   "tipo": "video",
+   "nota": "Em inglês: o que dizer primeiro."
+  },
+  {
+   "titulo": "Vídeo: ligar para o 911, passo a passo",
+   "url": "https://www.youtube.com/watch?v=73NPJs-Y7RI",
+   "tipo": "video",
+   "nota": "Em inglês: as perguntas do atendente."
+  },
+  {
+   "titulo": "Vídeo: por que did you vira didja",
+   "url": "https://www.youtube.com/watch?v=cFAgHfBxhIE",
+   "tipo": "video",
+   "nota": "Em inglês: como os sons se juntam."
+  },
+  {
+   "titulo": "Vídeo: didja",
+   "url": "https://www.youtube.com/watch?v=56jPEsd8vpg",
+   "tipo": "video",
+   "nota": "Em inglês: treino da fala rápida."
+  },
+  {
+   "titulo": "Vídeo: avisos de aeroporto do A2",
+   "url": "https://www.youtube.com/watch?v=weOyTySv1R8",
+   "tipo": "video",
+   "nota": "Em inglês: ouça e anote."
+  },
+  {
+   "titulo": "Vídeo: avisos de aeroporto, do A2 ao B1",
+   "url": "https://www.youtube.com/watch?v=TaCmWOSyNPA",
+   "tipo": "video",
+   "nota": "Em inglês: um pouco mais rápido."
+  },
+  {
+   "titulo": "Vídeo: na estação de trem, do A2 ao B1",
+   "url": "https://www.youtube.com/watch?v=hCflhiJeW8c",
+   "tipo": "video",
+   "nota": "Em inglês: ouvir e falar."
+  },
+  {
+   "titulo": "Vídeo: 45 frases de telefone",
+   "url": "https://www.youtube.com/watch?v=CKBIobXLrrc",
+   "tipo": "video",
+   "nota": "Em inglês: do alô ao tchau."
+  },
+  {
+   "titulo": "Vídeo: telefone para iniciantes",
+   "url": "https://www.youtube.com/watch?v=WstQyp3MEmA",
+   "tipo": "video",
+   "nota": "Em inglês: ligações simples."
+  },
+  {
+   "titulo": "Vídeo: contar algo que aconteceu",
+   "url": "https://www.youtube.com/watch?v=AxTys2C4t68",
+   "tipo": "video",
+   "nota": "Em inglês: como montar a história."
+  },
+  {
+   "titulo": "Vídeo: first, then, finally",
+   "url": "https://www.youtube.com/watch?v=sFrHK7cHzkA",
+   "tipo": "video",
+   "nota": "Em inglês: pôr a história em ordem."
+  },
+  {
+   "titulo": "Vídeo: palavras de ordem no tempo",
+   "url": "https://www.youtube.com/watch?v=5wz-bHJJQQY",
+   "tipo": "video",
+   "nota": "Em inglês: mais exemplos."
+  },
+  {
+   "titulo": "Vídeo: aceitar e recusar convites",
+   "url": "https://www.youtube.com/watch?v=uQOszzhMf_s",
+   "tipo": "video",
+   "nota": "Em inglês: com educação."
+  },
+  {
+   "titulo": "Vídeo: responder a um convite",
+   "url": "https://www.youtube.com/watch?v=qV3Hp7Ecpok",
+   "tipo": "video",
+   "nota": "Em inglês: sim e não."
+  },
+  {
+   "titulo": "Vídeo: 50 frases para concordar e discordar",
+   "url": "https://www.youtube.com/watch?v=o-nAbBeyWdA",
+   "tipo": "video",
+   "nota": "Em inglês: guarde só três."
+  },
+  {
+   "titulo": "Vídeo: concordar e discordar",
+   "url": "https://www.youtube.com/watch?v=vOPUDZ0fUf8",
+   "tipo": "video",
+   "nota": "Em inglês: frases do dia a dia."
+  },
+  {
+   "titulo": "Vídeo: frases de opinião",
+   "url": "https://www.youtube.com/watch?v=rpw14gLjmQo",
+   "tipo": "video",
+   "nota": "Em inglês: mais exemplos."
+  },
+  {
+   "titulo": "Vídeo: ouvir e ler uma história fácil",
+   "url": "https://www.youtube.com/watch?v=ThbcpAhVoRs",
+   "tipo": "video",
+   "nota": "Em inglês: devagar, com o texto na tela."
+  },
+  {
+   "titulo": "Vídeo: escrever uma avaliação",
+   "url": "https://www.youtube.com/watch?v=nimyH5eYbaM",
+   "tipo": "video",
+   "nota": "Em inglês: aula do nível A2."
+  },
+  {
+   "titulo": "Vídeo: e-mail no nível A2",
+   "url": "https://www.youtube.com/watch?v=KREHkP-N2aE",
+   "tipo": "video",
+   "nota": "Em inglês: a estrutura, passo a passo."
+  },
+  {
+   "titulo": "Vídeo: uma carta de reclamação",
+   "url": "https://www.youtube.com/watch?v=fuiXG1Ep33M",
+   "tipo": "video",
+   "nota": "Em inglês: o caso do ar-condicionado."
   }
  ],
  "mapas": [
@@ -6305,6 +9631,217 @@
        },
        {
         "texto": "Thank you, e o nome"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Inglês A2: que tempo usar",
+   "raiz": {
+    "texto": "Quando acontece?",
+    "filhos": [
+     {
+      "texto": "Já acabou",
+      "filhos": [
+       {
+        "texto": "Regular: worked, stopped"
+       },
+       {
+        "texto": "Irregular: went, had, saw"
+       },
+       {
+        "texto": "Não: didn't go"
+       },
+       {
+        "texto": "Pergunta: Did you go?"
+       },
+       {
+        "texto": "To be: was, were, sem did"
+       }
+      ]
+     },
+     {
+      "texto": "Estava no meio",
+      "filhos": [
+       {
+        "texto": "I was working"
+       },
+       {
+        "texto": "while + ação comprida"
+       },
+       {
+        "texto": "when + ação que interrompe"
+       },
+       {
+        "texto": "Sem -ing: know, want, like"
+       }
+      ]
+     },
+     {
+      "texto": "Vai acontecer",
+      "filhos": [
+       {
+        "texto": "Plano: I'm going to travel"
+       },
+       {
+        "texto": "Marcado: I'm meeting Ana at 7"
+       },
+       {
+        "texto": "Decidi agora: I'll have the fish"
+       },
+       {
+        "texto": "Na tabela: it leaves at 8"
+       }
+      ]
+     },
+     {
+      "texto": "Qual é melhor?",
+      "filhos": [
+       {
+        "texto": "Curta: cheaper than"
+       },
+       {
+        "texto": "Comprida: more expensive than"
+       },
+       {
+        "texto": "De todos: the cheapest, the most"
+       },
+       {
+        "texto": "Irregular: better, worse"
+       }
+      ]
+     },
+     {
+      "texto": "Quanto?",
+      "filhos": [
+       {
+        "texto": "Conta: many, a few"
+       },
+       {
+        "texto": "Não conta: much, a little"
+       },
+       {
+        "texto": "Demais: too big, too many"
+       },
+       {
+        "texto": "Bastante: big enough, enough money"
+       }
+      ]
+     },
+     {
+      "texto": "O que devo fazer?",
+      "filhos": [
+       {
+        "texto": "Conselho: you should"
+       },
+       {
+        "texto": "Obrigação: you have to"
+       },
+       {
+        "texto": "Proibido: you can't, must not"
+       },
+       {
+        "texto": "Não precisa: you don't have to"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Inglês A2: resolver um problema",
+   "raiz": {
+    "texto": "O que deu errado?",
+    "filhos": [
+     {
+      "texto": "No hotel",
+      "filhos": [
+       {
+        "texto": "It's under Rocha"
+       },
+       {
+        "texto": "The shower isn't working"
+       },
+       {
+        "texto": "Could I change rooms?"
+       }
+      ]
+     },
+     {
+      "texto": "No caminho",
+      "filhos": [
+       {
+        "texto": "My bag didn't arrive"
+       },
+       {
+        "texto": "Where do I get off?"
+       },
+       {
+        "texto": "Sorry, what did they say?"
+       }
+      ]
+     },
+     {
+      "texto": "Na loja",
+      "filhos": [
+       {
+        "texto": "It doesn't fit"
+       },
+       {
+        "texto": "Can I exchange it?"
+       },
+       {
+        "texto": "Can I get a refund?"
+       }
+      ]
+     },
+     {
+      "texto": "No restaurante",
+      "filhos": [
+       {
+        "texto": "I'm allergic to…"
+       },
+       {
+        "texto": "I think there's a mistake"
+       },
+       {
+        "texto": "Can we split the check?"
+       }
+      ]
+     },
+     {
+      "texto": "Com a saúde",
+      "filhos": [
+       {
+        "texto": "I have a headache"
+       },
+       {
+        "texto": "My knee hurts"
+       },
+       {
+        "texto": "It started last night"
+       },
+       {
+        "texto": "Do I need a prescription?"
+       }
+      ]
+     },
+     {
+      "texto": "Emergência",
+      "filhos": [
+       {
+        "texto": "Primeiro, onde: I'm at…"
+       },
+       {
+        "texto": "Call an ambulance!"
+       },
+       {
+        "texto": "Someone stole my bag"
+       },
+       {
+        "texto": "I need a police report"
        }
       ]
      }
