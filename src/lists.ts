@@ -50,7 +50,7 @@ export function normalizeListData(r: Rec) {
     : DEFAULT_LIST_CATEGORIES.map((c) => ({ ...c }));
   const item = (i: Rec): ListItem => ({
     id: i.id as string, text: str(i.text, 'Item'), qty: numOrNull(i.qty), unit: str(i.unit), aisle: str(i.aisle), productId: typeof i.productId === 'string' ? i.productId : null,
-    price: numOrNull(i.price), store: str(i.store), paid: numOrNull(i.paid), pack: normPack(i.pack), done: i.done === true, launched: i.launched === true, watch: normWatch(i.watch),
+    price: numOrNull(i.price), store: str(i.store), paid: numOrNull(i.paid), pack: normPack(i.pack), asked: i.asked === true, done: i.done === true, launched: i.launched === true, watch: normWatch(i.watch),
   });
   const lists: UserList[] = recs(r.lists).map((l) => ({
     id: l.id as string, name: str(l.name, 'Lista'), categoryId: str(l.categoryId, listCategories[0]?.id ?? ''), pinned: l.pinned === true,
@@ -179,8 +179,11 @@ export function itemCost(it: Pick<ListItem, 'qty' | 'unit'> & { pack?: ListItem[
   const measured = (u === 'kg' || u === 'g') && product?.unit === 'kg' ? true : (u === 'l' || u === 'ml') && product?.unit === 'L';
   // M41: com embalagem escolhida, a conta é por pacote ("2 kg" em pacote de 1 kg = 2 pacotes; arredonda para cima).
   if (it.pack && measured) return b.price * Math.max(1, Math.ceil(amount / (unitFactor(b.variant) || 1) - 1e-9));
-  return measured ? b.perUnit * amount : b.price * q;
+  return measured ? b.perUnit * amount : b.price * unitsOf(q, u);
 }
+
+/** Embalagens de um item que o produto não mede: "250 g" de um produto vendido por unidade é 1, não 250. */
+const unitsOf = (q: number, unit: string) => (unit === 'g' || unit === 'ml' ? 1 : q);
 
 /** Chave de busca: sem acento, sem maiúscula e sem plural ("Bananas" = "banana", "limões" = "limão"). */
 export function matchKey(s: string): string {
@@ -225,6 +228,158 @@ export function ensureProduct<T extends Pick<AppData, 'products'>>(d: T, name: s
   const clash = d.products.find((p) => p.id === product.id);
   if (clash) return { data: d, product: clash };
   return { data: { ...d, products: [...d.products, product] }, product };
+}
+
+// ---------- E79 (sessão 6): o item da lista ligado ao produto de Preços ----------
+
+/** Produtos com pelo menos um preço anotado. */
+export function pricedProducts(d: Pick<AppData, 'prices' | 'variants'>): Set<string> {
+  const vs = new Set(d.prices.map((p) => p.variantId));
+  return new Set(d.variants.filter((v) => vs.has(v.id)).map((v) => v.productId));
+}
+
+type Measure = { size: number; sizeUnit: ProductVariant['sizeUnit'] };
+/** kg e g são da mesma medida; L e ml também. */
+const dimOf = (u: string): Product['unit'] => (/^k?g$/i.test(u) ? 'kg' : /^m?l$/i.test(u) ? 'L' : 'un');
+const inBase = (m: Measure) => unitFactor({ id: '', productId: '', brand: '', ...m });
+const sameSize = (a: Measure, b: Measure) => dimOf(a.sizeUnit) === dimOf(b.sizeUnit) && Math.abs(inBase(a) - inBase(b)) < 1e-9;
+/** O tamanho escrito no item: no fim ("arroz 5 kg") ou, se for peso ou volume, no começo ("5 kg arroz"). */
+const measureOf = (p: ItemText): Measure | null => p.size ?? (p.qty && dimOf(p.unit) !== 'un' ? { size: p.qty, sizeUnit: p.unit as Measure['sizeUnit'] } : null);
+
+/** Corredor mais comum do catálogo para um nome genérico ("leite" → Laticínios, embora exista Leite condensado). */
+function usualAisle(key: string): string | null {
+  const n = new Map<string, number>();
+  for (const c of CATALOG) if (matchKey(c.name).startsWith(`${key} `)) n.set(c.aisle, (n.get(c.aisle) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+type LinkData = Pick<AppData, 'products' | 'prices' | 'variants' | 'lists' | 'listCategories'>;
+
+/**
+ * Qual produto com preço é este item? `sure` = liga sozinho; sem `sure`, `options` são as dúvidas ("Qual é?").
+ * - mesmo nome, ou a resposta que a pessoa já deu para este nome: certeza;
+ * - "Arroz" com só um produto que começa assim: certeza, se for do corredor de costume ou do tamanho escrito;
+ * - dois ou mais, ou só um parente distante (Leite → Leite condensado): dúvida.
+ */
+export function linkOptions(d: LinkData, p: ItemText, priced = pricedProducts(d)): { sure: Product | null; asked: boolean; options: Product[] } {
+  const key = matchKey(p.text);
+  const none = { sure: null, asked: false, options: [] };
+  if (!key) return none;
+  const exact = d.products.find((x) => priced.has(x.id) && matchKey(x.name) === key);
+  if (exact) return { sure: exact, asked: false, options: [exact] };
+  const market = new Set([MARKET_CAT, ...d.listCategories.filter((c) => c.kind === 'mercado').map((c) => c.id)]);
+  const before = d.lists
+    .filter((l) => market.has(l.categoryId))
+    .flatMap((l) => l.items)
+    .filter((i) => i.asked && matchKey(parseItemText(i.text).text) === key)
+    .pop();
+  const chosen = before && d.products.find((x) => x.id === before.productId);
+  if (chosen) return { sure: chosen, asked: true, options: priced.has(chosen.id) ? [chosen] : [] };
+  const known = findCatalog(p.text);
+  let options = d.products.filter((x) => priced.has(x.id) && market.has(x.categoryId) && matchKey(x.name).startsWith(`${key} `) && (!known || x.aisle === known.aisle));
+  const m = measureOf(p);
+  const has = (x: Product, ok: (v: ProductVariant) => boolean) => d.variants.some((v) => v.productId === x.id && ok(v));
+  // "leite 1 L" não é Leite condensado (vendido em gramas).
+  const fit = m ? options.filter((x) => has(x, (v) => dimOf(v.sizeUnit) === dimOf(m.sizeUnit))) : options;
+  if (fit.length) options = fit;
+  options.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const one = options.length === 1 && fit.length === 1 && !known ? options[0] : null;
+  if (!one) return { ...none, options };
+  const aisle = usualAisle(key);
+  const usual = !aisle || one.aisle === aisle || one.aisle === 'Outros';
+  return { sure: usual || (m && has(one, (v) => sameSize(v, m))) ? one : null, asked: false, options };
+}
+
+/** Quantidade e embalagem do item: o tamanho escrito vira a embalagem quando existe esse pacote com preço; senão, a quantidade. */
+function amountFor(d: Pick<AppData, 'prices' | 'variants'>, product: Product, p: ItemText): Pick<ListItem, 'qty' | 'unit' | 'pack'> {
+  const m = measureOf(p);
+  if (!m) return { qty: p.qty, unit: p.unit, pack: null };
+  const v = d.variants.find((x) => x.productId === product.id && sameSize(x, m) && d.prices.some((y) => y.variantId === x.id));
+  const pack = v ? { size: v.size, sizeUnit: v.sizeUnit } : null;
+  if (p.size && p.qty !== null) {
+    if (pack || dimOf(p.unit) !== 'un') return { qty: p.qty, unit: p.unit, pack };
+    return { qty: Math.round(p.qty * m.size * 1000) / 1000, unit: m.sizeUnit, pack: null };
+  }
+  // Pacote que o produto não mede ("ovos 12 un"): é 1 pacote de 12, não 12 pacotes.
+  if (pack && (m.sizeUnit === 'un' || dimOf(m.sizeUnit) !== product.unit)) return { qty: null, unit: '', pack };
+  return { qty: m.size, unit: m.sizeUnit, pack };
+}
+
+/**
+ * Lê o texto de um item de mercado: nome, quantidade, embalagem e o produto de Preços.
+ * `name`: a sugestão tocada (vale no lugar do nome digitado). `amount`: quem chama já sabe a quantidade, e o texto fica como está.
+ */
+export function readItem<T extends LinkData>(d: T, raw: string, o: { name?: string; amount?: { qty: number | null; unit: string } } = {}): { data: T; item: Pick<ListItem, 'text' | 'qty' | 'unit' | 'pack' | 'productId' | 'aisle' | 'asked'> } {
+  const priced = pricedProducts(d);
+  const whole = !o.name && !o.amount ? findProduct(d, raw) : undefined;
+  // Produto seu com número no nome ("Coca-cola 2 L"): vale o nome inteiro.
+  let p: ItemText = whole && priced.has(whole.id) ? { qty: null, unit: '', text: raw.trim().charAt(0).toUpperCase() + raw.trim().slice(1) } : parseItemText(raw, !o.amount);
+  if (o.amount) p = { ...p, ...o.amount };
+  if (o.name) p = { ...p, text: o.name };
+  const link = o.name ? null : linkOptions(d, p, priced);
+  const r = link?.sure ? { data: d, product: link.sure } : ensureProduct(d, p.text, p.size?.sizeUnit ?? p.unit);
+  const amount = o.amount ? { ...o.amount, pack: null } : amountFor(d, r.product, p);
+  return { data: r.data, item: { text: p.text, ...amount, productId: r.product.id, aisle: r.product.aisle, asked: link?.asked ?? false } };
+}
+
+/** O produto que o app ligou sozinho a um item com outro nome ("Arroz" → Arroz branco), para avisar com Desfazer. */
+export function autoLinked(d: Pick<AppData, 'lists' | 'products'>, listId: string, itemId: string): Product | null {
+  const it = d.lists.find((l) => l.id === listId)?.items.find((i) => i.id === itemId);
+  const p = it && !it.asked ? d.products.find((x) => x.id === it.productId) : undefined;
+  return it && p && matchKey(p.name) !== matchKey(it.text) ? p : null;
+}
+
+/** Produtos para o "Qual é?" de um item ainda sem preço. Já respondeu, já comprou ou já tem preço: nada a perguntar. */
+export function pendingLink(d: LinkData, it: ListItem, priced = pricedProducts(d)): Product[] {
+  if (it.asked || it.done || (it.productId && priced.has(it.productId))) return [];
+  return linkOptions(d, itemAsText(it), priced).options;
+}
+
+/** O item como texto lido: o antigo "Arroz 5 kg" (tudo no nome) e o novo (nome e quantidade separados). */
+const itemAsText = (it: ListItem): ItemText => (it.qty === null ? parseItemText(it.text) : { qty: it.qty, unit: it.unit, text: it.text });
+
+/** Responde "Qual é?" (ou troca o produto do item). `null` = nenhum desses: fica com o nome do item e o app não pergunta de novo. */
+export function chooseProduct(listId: string, itemId: string, productId: string | null) {
+  return (d: AppData): AppData => {
+    const it = d.lists.find((l) => l.id === listId)?.items.find((i) => i.id === itemId);
+    if (!it) return d;
+    const old = d.products.find((x) => x.id === it.productId);
+    const to = d.products.find((x) => x.id === productId);
+    if (!to) {
+      if (old && matchKey(old.name) === matchKey(it.text)) return updateItem(listId, itemId, { asked: true })(d);
+      let r = ensureProduct(d, it.text, it.unit);
+      // Produto que nasceu com este nome e foi renomeado: o recusado não pode voltar.
+      if (r.product.id === it.productId) {
+        const product = { ...r.product, id: uid(), name: it.text };
+        r = { data: { ...d, products: [...d.products, product] }, product };
+      }
+      return updateItem(listId, itemId, { productId: r.product.id, pack: null, asked: true })(r.data);
+    }
+    const p = itemAsText(it);
+    // Corredor escolhido à mão fica; o que veio do produto antigo (ou "Outros") passa para o do novo.
+    const free = !it.aisle || it.aisle === 'Outros' || it.aisle === old?.aisle || it.aisle.startsWith('Receita: ');
+    const next = updateItem(listId, itemId, { text: p.text, ...amountFor(d, to, p), productId: to.id, aisle: free ? to.aisle : it.aisle, asked: true })(d);
+    // O "Arroz 5 kg" que a própria lista criou em Preços, sem preço e sem mais ninguém usando, sai junto.
+    const leftover = old && old.id !== to.id && old.id === productIdFor(it.text) && !d.variants.some((v) => v.productId === old.id) && !next.lists.some((l) => l.items.some((i) => i.productId === old.id));
+    return leftover ? { ...next, products: next.products.filter((x) => x.id !== old.id) } : next;
+  };
+}
+
+/** Desfazer do "Qual é?": o item volta como era (e o produto dele, se tinha saído). */
+export function undoChoose(listId: string, item: ListItem, product?: Product) {
+  return (d: AppData): AppData => ({
+    ...updateItem(listId, item.id, item)(d),
+    products: product && !d.products.some((x) => x.id === product.id) ? [...d.products, product] : d.products,
+  });
+}
+
+/** Quantidade ao lado do nome: "5 kg", "2 un de 5 kg" ou, só com a embalagem, "12 un". */
+export function amountText(it: Pick<ListItem, 'qty' | 'unit' | 'pack'>): string {
+  const n = (x: number) => x.toLocaleString('pt-BR');
+  const pack = it.pack ? `${n(it.pack.size)} ${it.pack.sizeUnit}` : '';
+  if (it.qty === null) return pack;
+  const q = `${n(it.qty)} ${it.unit}`.trim();
+  return pack && dimOf(it.unit) === 'un' ? `${q} de ${pack}` : q;
 }
 
 /**
@@ -428,13 +583,28 @@ export function marketEstimate(d: Pick<AppData, 'prices' | 'variants' | 'stores'
   return { stores, combo, savings, unpriced: quotes.filter((q) => q.byStore.size === 0).map((q) => q.item), quotes: new Map(quotes.map((q) => [q.item.id, q])) };
 }
 
-/** "2 kg tomate" → 2, kg, Tomate · "Leite" → sem quantidade. */
-export function parseItemText(text: string): { qty: number | null; unit: string; text: string } {
-  const m = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml|un|pct|pacotes?|cx|caixas?|dz|duzias?)?\s+(.+)$/i);
+const AMOUNT = '(\\d+(?:[.,]\\d+)?)\\s*';
+const HEAD = new RegExp(`^${AMOUNT}(kg|g|l|ml|un|pct|pacotes?|cx|caixas?|dz|duzias?)?\\s+(.+)$`, 'i');
+const TAIL = new RegExp(`^(.*\\p{L}.*?)\\s+${AMOUNT}(kg|g|l|ml|un)$`, 'iu');
+const toNum = (s: string) => Number(s.replace(',', '.'));
+const toUnit = (s: string) => (s.toLowerCase() === 'l' ? 'L' : s.toLowerCase());
+
+export interface ItemText {
+  qty: number | null;
+  unit: string;
+  text: string;
+  /** E79: tamanho escrito no fim ("arroz 5 kg"). */
+  size?: { size: number; sizeUnit: ProductVariant['sizeUnit'] };
+}
+
+/** "2 kg tomate" → 2, kg, Tomate · "arroz 5 kg" → Arroz, tamanho 5 kg · "Leite" → sem quantidade. Com `tail` falso, só lê o começo. */
+export function parseItemText(text: string, tail = true): ItemText {
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  if (!m) return { qty: null, unit: '', text: cap(text.trim()) };
-  const unit = (m[2] ?? 'un').toLowerCase();
-  return { qty: Number(m[1].replace(',', '.')), unit: unit === 'l' ? 'L' : unit, text: cap(m[3].trim()) };
+  const m = text.trim().match(HEAD);
+  const rest = m ? m[3].trim() : text.trim();
+  const t = tail ? rest.match(TAIL) : null;
+  const size = t && toNum(t[2]) > 0 ? { size: toNum(t[2]), sizeUnit: toUnit(t[3]) as ProductVariant['sizeUnit'] } : undefined;
+  return { qty: m ? toNum(m[1]) : null, unit: m ? toUnit(m[2] ?? 'un') : '', text: cap(size ? t![1].trim() : rest), ...(size ? { size } : {}) };
 }
 
 /** Receita: quantidade nas porções escolhidas, arredondada (unidades inteiras; o resto em meias medidas). */
@@ -459,15 +629,17 @@ export function newList(name: string, categoryId: string): UserList {
 }
 
 export function newItem(p: Partial<ListItem> & { text: string }): ListItem {
-  return { id: uid(), qty: null, unit: '', aisle: '', productId: null, price: null, store: '', paid: null, pack: null, done: false, launched: false, watch: null, ...p };
+  return { id: uid(), qty: null, unit: '', aisle: '', productId: null, price: null, store: '', paid: null, pack: null, asked: false, done: false, launched: false, watch: null, ...p };
 }
 
-/** Mercado: adiciona um item a partir do texto ("2 kg tomate"), já ligado a um produto de Preços (o seu, do catálogo ou novo) e ao corredor. */
-export function addItemFromText(listId: string, text: string, extra: Partial<ListItem> = {}) {
+/**
+ * Mercado: adiciona um item a partir do texto ("2 kg tomate", "arroz 5 kg"), já ligado a um produto de Preços
+ * (o seu, do catálogo ou novo) e ao corredor. `name`: a sugestão tocada, no lugar do nome digitado.
+ */
+export function addItemFromText(listId: string, text: string, extra: Partial<ListItem> = {}, name?: string) {
   return (d: AppData): AppData => {
-    const p = parseItemText(text);
-    const { data, product } = ensureProduct(d, p.text, p.unit);
-    return patchList(listId, (l) => ({ ...l, items: [...l.items, newItem({ text: p.text, qty: p.qty, unit: p.unit, productId: product.id, aisle: product.aisle, ...extra })] }))(data);
+    const { data, item } = readItem(d, text, { name, amount: extra.qty !== undefined ? { qty: extra.qty, unit: extra.unit ?? '' } : undefined });
+    return patchList(listId, (l) => ({ ...l, items: [...l.items, newItem({ ...item, ...extra })] }))(data);
   };
 }
 
@@ -515,7 +687,7 @@ export function packCount(it: Pick<ListItem, 'qty' | 'unit'>, product: Product |
   const u = it.unit.toLowerCase();
   const amount = u === 'g' || u === 'ml' ? q / 1000 : q;
   const measured = (u === 'kg' || u === 'g') && product?.unit === 'kg' ? true : (u === 'l' || u === 'ml') && product?.unit === 'L';
-  if (!measured) return q;
+  if (!measured) return unitsOf(q, u);
   const f = unitFactor({ id: '', productId: '', brand: '', ...pack });
   return f > 0 ? Math.max(1, Math.round((amount / f) * 100) / 100) : 1;
 }
@@ -614,10 +786,11 @@ export function sendIngredients(fromId: string, toId: string, itemIds: string[])
     const items = from.items
       .filter((i) => itemIds.includes(i.id))
       .map((i) => {
-        const own = findProduct(next, i.text) ?? findCatalog(i.text);
-        const r = ensureProduct(next, i.text, i.unit);
+        const link = linkOptions(next, { qty: i.qty, unit: i.unit, text: i.text });
+        const own = link.sure ?? findProduct(next, i.text) ?? findCatalog(i.text);
+        const r = link.sure ? { data: next, product: link.sure } : ensureProduct(next, i.text, i.unit);
         next = r.data;
-        return newItem({ text: i.text, qty: i.qty ? scaledQty(i.qty, i.unit, f) : null, unit: i.unit, productId: r.product.id, aisle: own ? r.product.aisle : `Receita: ${from.name}` });
+        return newItem({ text: i.text, qty: i.qty ? scaledQty(i.qty, i.unit, f) : null, unit: i.unit, productId: r.product.id, aisle: own ? r.product.aisle : `Receita: ${from.name}`, asked: link.asked });
       });
     return patchList(toId, (l) => ({ ...l, items: [...l.items, ...items] }))(next);
   };

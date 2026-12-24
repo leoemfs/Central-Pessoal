@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { emptyData, normalize, seedCategories } from './data.ts';
 import { addExpense } from './finance.ts';
 import {
-  mergeProducts, oddPrice, addShopItem, cheapest, ensureCategoryProduct,
+  amountText, autoLinked, chooseProduct, pendingLink, undoChoose, mergeProducts, oddPrice, addShopItem, cheapest, ensureCategoryProduct,
   catalogByAisle, createListWithItems, deletePriceEntry, deleteProduct, itemCost, packLabel, priceCategories, updatePriceEntry, updateProduct,
   lastPurchase, packCount, paidTotal, payItem,
   ensureProduct, linkMarketItems, marketEstimate, matchKey, priceRange, productSuggestions, productsWithoutPrice, sizeOptions,
   addItemFromText, addListCategory, addPrice, bestPrice, deleteListCategory, finishShopping, kindOf, launchBought, listEstimate, newItem, newList, purchaseHistory,
   normalizeListData, parseItemText, priceCheck, qtyText, scaledQty, sendIngredients, toggleItem, uncheckAll, updateListCategory,
 } from './lists.ts';
-import type { AppData, UserList } from './types.ts';
+import type { AppData, ListItem, UserList } from './types.ts';
 
 const TODAY = '2026-11-18';
 
@@ -455,4 +455,122 @@ test('M25: avisa preço 3 vezes acima ou abaixo do normal, com 2 ou mais anterio
   assert.deepEqual(oddPrice(d, id, L, 4490), { normal: 4.49, high: true });
   assert.deepEqual(oddPrice(d, id, L, 4490, d.prices[2].id), { normal: 4.49, high: true }, 'ao corrigir, o próprio preço não conta');
   assert.equal(oddPrice({ ...d, prices: d.prices.slice(1) }, id, L, 4.49, d.prices[1].id), null);
+});
+
+// ---------- E79 (sessão 6): item da lista ligado ao produto de Preços ----------
+
+/** Uma lista de mercado com os textos adicionados, em cima dos preços de exemplo. */
+function withList(texts: string[], more: Parameters<typeof addPrice>[0][] = []): { d: AppData; l: UserList } {
+  let d = withPrices();
+  for (const p of more) d = addPrice(p)(d);
+  const l = newList('Mercado', 'lc-mercado');
+  d = { ...d, lists: [l] };
+  for (const t of texts) d = addItemFromText(l.id, t)(d);
+  return { d, l: d.lists[0] };
+}
+const nameOf = (d: AppData, i: ListItem) => d.products.find((p) => p.id === i.productId)?.name;
+const INTEGRAL = { storeName: 'Assaí', productName: 'Arroz integral', aisle: 'Mercearia', unit: 'kg' as const, brand: 'Camil', size: 1, sizeUnit: 'kg' as const, price: 8.9 };
+const CONDENSADO = { storeName: 'Assaí', productName: 'Leite condensado', aisle: 'Mercearia', unit: 'kg' as const, brand: 'Moça', size: 395, sizeUnit: 'g' as const, price: 7.5 };
+
+test('E79: o tamanho no fim do texto é lido ("arroz 5 kg", "leite 1L", "2 arroz 5 kg")', () => {
+  assert.deepEqual(parseItemText('arroz 5 kg'), { qty: null, unit: '', text: 'Arroz', size: { size: 5, sizeUnit: 'kg' } });
+  assert.deepEqual(parseItemText('leite 1L').size, { size: 1, sizeUnit: 'L' });
+  assert.deepEqual(parseItemText('2 arroz 5 kg'), { qty: 2, unit: 'un', text: 'Arroz', size: { size: 5, sizeUnit: 'kg' } });
+  for (const t of ['Álcool 70%', 'Pizza 4 queijos', 'Vitamina B12']) assert.deepEqual(parseItemText(t), { qty: null, unit: '', text: t });
+});
+
+test('E79: com um produto só, liga sozinho e usa o preço do pacote', () => {
+  const { d, l } = withList(['arroz 5 kg', 'arroz', 'arroz branco 5kg', '2 arroz 5 kg', 'leite 1 L']);
+  assert.deepEqual(l.items.map((i) => nameOf(d, i)), ['Arroz branco', 'Arroz branco', 'Arroz branco', 'Arroz branco', 'leite integral']);
+  assert.deepEqual(l.items.map(amountText), ['5 kg', '', '5 kg', '2 un de 5 kg', '1 L']);
+  assert.equal(l.items[0].aisle, 'Mercearia');
+  // 24,90 + 24,90 + 24,90 + 2 × 24,90 + 4,59
+  assert.equal(marketEstimate(d, l).combo, 129.09);
+  assert.equal(d.products.length, 3, 'nenhum produto repetido em Preços');
+  assert.equal(autoLinked(d, l.id, l.items[0].id)?.name, 'Arroz branco');
+  assert.equal(autoLinked(d, l.id, withList(['arroz branco']).l.items[0].id), null);
+});
+
+test('E79: dois possíveis ou um parente distante: pergunta, não liga', () => {
+  const two = withList(['arroz 5 kg'], [INTEGRAL]);
+  assert.deepEqual(pendingLink(two.d, two.l.items[0]).map((p) => p.name), ['Arroz branco', 'Arroz integral']);
+  assert.equal(marketEstimate(two.d, two.l).combo, 0);
+  // Só Leite condensado com preço: "leite" não vira condensado sozinho; "leite 1 L" nem de longe.
+  let d = addPrice(CONDENSADO)(seedCategories(emptyData()));
+  const l = newList('M', 'lc-mercado');
+  d = addItemFromText(l.id, 'leite 1 L')(addItemFromText(l.id, 'leite')({ ...d, lists: [l] }));
+  for (const i of d.lists[0].items) {
+    assert.equal(nameOf(d, i), 'Leite');
+    assert.deepEqual(pendingLink(d, i).map((p) => p.name), ['Leite condensado']);
+  }
+  // Nome que já é um produto do catálogo não procura parente de outro corredor.
+  assert.deepEqual(pendingLink(...(((x) => [x.d, x.l.items[0]]) (withList(['batata'], [{ ...INTEGRAL, productName: 'Batata frita congelada', aisle: 'Congelados' }])) as [AppData, ListItem])), []);
+});
+
+test('E79: responder "Qual é?" liga, e a resposta vale para as próximas vezes', () => {
+  const { d, l } = withList(['arroz 5 kg'], [INTEGRAL]);
+  const branco = d.products.find((p) => p.name === 'Arroz branco')!;
+  let e = chooseProduct(l.id, l.items[0].id, branco.id)(d);
+  const it = e.lists[0].items[0];
+  assert.deepEqual([it.text, it.productId, it.pack, it.asked], ['Arroz', branco.id, { size: 5, sizeUnit: 'kg' }, true]);
+  assert.equal(marketEstimate(e, e.lists[0]).combo, 24.9);
+  assert.equal(e.products.some((p) => p.name === 'Arroz'), false, 'o "Arroz" sem preço que a lista criou sai');
+  e = addItemFromText(l.id, 'arroz')(e);
+  assert.equal(nameOf(e, e.lists[0].items[1]), 'Arroz branco');
+  assert.equal(autoLinked(e, l.id, e.lists[0].items[1].id), null, 'já respondeu: sem aviso');
+  // Desfazer devolve o item e o produto.
+  const back = undoChoose(l.id, l.items[0], d.products.find((p) => p.name === 'Arroz'))(chooseProduct(l.id, l.items[0].id, branco.id)(d));
+  assert.deepEqual(back.lists, d.lists);
+  assert.deepEqual(back.products, d.products);
+});
+
+test('E79: Nenhum (ou Desfazer a ligação) não pergunta nem liga de novo', () => {
+  const { d, l } = withList(['arroz 5 kg']);
+  let e = chooseProduct(l.id, l.items[0].id, null)(d);
+  assert.deepEqual([nameOf(e, e.lists[0].items[0]), e.lists[0].items[0].pack], ['Arroz', null]);
+  assert.deepEqual(pendingLink(e, e.lists[0].items[0]), []);
+  e = addItemFromText(l.id, 'arroz')(e);
+  assert.equal(nameOf(e, e.lists[0].items[1]), 'Arroz');
+  assert.deepEqual(pendingLink(e, e.lists[0].items[1]), []);
+  // Produto que nasceu "Arroz" e foi renomeado: recusar cria outro, em vez de voltar para ele.
+  let r: AppData = { ...d, products: d.products.map((p) => (p.name === 'Arroz branco' ? { ...p, id: 'prod-arroz' } : p)), variants: d.variants.map((v) => (v.productId === l.items[0].productId ? { ...v, productId: 'prod-arroz' } : v)), lists: [{ ...l, items: [{ ...l.items[0], productId: 'prod-arroz' }] }] };
+  r = chooseProduct(l.id, l.items[0].id, null)(r);
+  assert.equal(nameOf(r, r.lists[0].items[0]), 'Arroz');
+});
+
+test('E79: item antigo "Arroz 5 kg" não muda sozinho; só ganha a sugestão', () => {
+  const l = { ...newList('M', 'lc-mercado'), items: [newItem({ id: 'i', text: 'Arroz 5 kg', aisle: 'Outros' })] };
+  const { asked: _, ...old } = l.items[0];
+  const d = normalize({ ...withPrices(), lists: [{ ...l, items: [old] }] });
+  const it = d.lists[0].items[0];
+  assert.deepEqual([it.text, it.asked, nameOf(d, it)], ['Arroz 5 kg', false, 'Arroz 5 kg']);
+  assert.deepEqual(pendingLink(d, it).map((p) => p.name), ['Arroz branco']);
+  const e = chooseProduct(l.id, 'i', pendingLink(d, it)[0].id)(d);
+  const now = e.lists[0].items[0];
+  assert.deepEqual([now.text, amountText(now), now.aisle, nameOf(e, now)], ['Arroz', '5 kg', 'Mercearia', 'Arroz branco']);
+  assert.equal(e.products.some((p) => p.name === 'Arroz 5 kg'), false);
+  // Comprado ou com preço próprio: nada a perguntar.
+  assert.deepEqual(pendingLink(d, { ...it, done: true }), []);
+});
+
+test('E79: pacote por unidade e produto com número no nome', () => {
+  const { d, l } = withList(['ovos 12 un', 'morango 250 g', 'coca-cola 2 l'], [
+    { storeName: 'Assaí', productName: 'Ovos', aisle: 'Hortifrúti', unit: 'un', size: 12, sizeUnit: 'un', price: 12 },
+    { storeName: 'Assaí', productName: 'Morango', aisle: 'Hortifrúti', unit: 'un', size: 1, sizeUnit: 'un', price: 9 },
+    { storeName: 'Assaí', productName: 'Coca-cola 2 L', aisle: 'Bebidas', unit: 'L', size: 2, sizeUnit: 'L', price: 10 },
+  ]);
+  assert.deepEqual(l.items.map((i) => [i.text, amountText(i)]), [['Ovos', '12 un'], ['Morango', '250 g'], ['Coca-cola 2 l', '']]);
+  // 12 ovos = 1 caixa (e não 12); 250 g de morango = 1 bandeja (e não 250).
+  assert.equal(marketEstimate(d, l).combo, 31);
+  assert.equal(packCount(l.items[1], d.products.find((p) => p.name === 'Morango'), { size: 1, sizeUnit: 'un' }), 1);
+});
+
+test('E79: ingrediente da receita e item da dieta seguem a mesma ligação', () => {
+  const { d, l } = withList([]);
+  const rec = { ...newList('Risoto', 'lc-receitas'), items: [newItem({ id: 'a', text: 'Arroz', qty: 500, unit: 'g' }), newItem({ id: 'b', text: 'Açafrão', qty: 1, unit: 'colher' })] };
+  let e = sendIngredients(rec.id, l.id, ['a', 'b'])({ ...d, lists: [...d.lists, rec] });
+  assert.deepEqual(e.lists[0].items.map((i) => [nameOf(e, i), i.aisle]), [['Arroz branco', 'Mercearia'], ['Açafrão', 'Receita: Risoto']]);
+  // Quem manda a quantidade pronta (dieta) mantém o texto como veio.
+  e = addItemFromText(l.id, 'Iogurte 170 g', { qty: 2, unit: 'un' })(e);
+  assert.deepEqual([e.lists[0].items[2].text, amountText(e.lists[0].items[2])], ['Iogurte 170 g', '2 un']);
 });

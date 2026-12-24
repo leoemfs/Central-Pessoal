@@ -3997,6 +3997,25 @@ h2.left {
   flex: 1;
   min-width: 0;
 }
+/* E79: "Qual é?" embaixo do item (produto de Preços), alinhado ao nome. */
+.check-row.has-below {
+  flex-wrap: wrap;
+}
+.which {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 40px;
+}
+.which .chip-btn {
+  max-width: 100%;
+  color: var(--text);
+}
+.which .which-no {
+  color: var(--muted);
+}
 .check-row.done .row-title {
   color: var(--muted);
   text-decoration: line-through;

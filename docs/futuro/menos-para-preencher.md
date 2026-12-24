@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 e sessão 5 (Diário e Humor) na v0.319.0 (24/12).** Próxima: sessão 6, Listas (P).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 , sessão 5 (Diário e Humor) na v0.319.0 e sessão 6 (Listas) na v0.321.0 (24/12).** Próxima: sessão 7, Agenda e Pessoas (P, só conferir).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -67,6 +67,21 @@ Aprovado em 24/12, com prévia simples (`docs/previas/e79-fechar-o-dia.png`). Re
 - **Não mudou:** Humor de 1 toque, Três coisas boas em Mente e a Revisão.
 - **Custo:** escrever uma atualização pelo + do Diário ganhou 1 toque, porque o + virou menu.
 
+## Como ficou a sessão 6 (v0.321.0)
+Aprovado na conversa em 24/12 ("sozinho; na dúvida, pergunta"), sem prévia. Regras em `src/lists.ts` (`parseItemText`, `linkOptions`, `readItem`, `chooseProduct`).
+
+- **O defeito:** o app só lia a quantidade no **começo** ("5 kg arroz") e só ligava com o nome **igual**. "arroz 5 kg" virava um produto novo, em Outros e sem preço.
+- **Liga sozinho** quando só um produto seu com preço começa com aquele nome, com aviso e **Desfazer**. O nome do produto aparece antes do preço ("Arroz branco · Melhor: R$ 27,90").
+- **Tamanho no fim:** "arroz 5 kg" usa o preço do pacote de 5 kg; sem esse pacote, vira a quantidade. "2 arroz 5 kg" são 2 pacotes.
+- **Pergunta (Qual é?)** embaixo do item com dois ou mais possíveis, ou só um parente de outro corredor ("leite" com só Leite condensado anotado). **Nenhum** não pergunta de novo.
+- **Lembra da resposta** (`asked` no item): o próximo "arroz" entra ligado ao mesmo, sem aviso, enquanto o item respondido estiver em alguma lista de mercado.
+- **Itens antigos** não mudam sozinhos: ganham a pergunta. Ao responder, o "Arroz 5 kg" sem preço que a lista tinha criado em Preços sai.
+- **Trocar depois:** folha do item › **Produto em Preços**.
+- **Vale também** no widget de lista, na voz, nos ingredientes da receita e na dieta (nestes, sem o aviso; dá para trocar na folha do item).
+- **Quanto custou aqui?** já abre na embalagem do item.
+- **De quebra:** "250 g" de um produto vendido por unidade contava 250 unidades na soma; agora conta 1.
+- **Não mudou:** listas de compras (Roupas, Casa…) e a marca escrita no nome ("arroz Camil"), que ainda não é lida.
+
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
 - Os três mais caros: **ficha de treino** (20 toques), **água** (8) e **dieta** (7).
@@ -132,7 +147,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | ~~**3**~~ ✔️ v0.315.0 | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
 | ~~**4**~~ ✔️ v0.316.0 | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
 | ~~**5**~~ ✔️ v0.319.0 | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
-| **6** | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
+| ~~**6**~~ ✔️ v0.321.0 | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
 | **7** | **Agenda, Pessoas** | Já estão bons: só conferir | P |
 | **8** | **Carreira, Estudos, Jornada** | Por último | P |
 
