@@ -7,7 +7,12 @@ import { usePageMenu } from '../PageMenu';
 import type { BigGoal, CareerGoal } from '../types';
 import { formatDate, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
-import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, removeBigGoal, saveBigGoal, toggleLink } from '../grandes';
+import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, removeBigGoal, saveBigGoal, tasksOfGoal, toggleLink } from '../grandes';
+import { toggleTodo } from '../afazeres';
+import { TaskItem } from './Tarefas';
+import { useLocked } from '../Cadeado';
+import { isHidden } from '../setup';
+import { hideLocked } from '../trancados';
 import { setBudget } from '../budget';
 import { toggleCheck } from '../habits';
 import {
@@ -399,11 +404,22 @@ export function ConcluidosPage() {
 
 const PRIO_LABEL: Record<BigGoal['priority'], string> = { alta: 'prioridade alta', media: 'prioridade média', baixa: 'prioridade baixa' };
 
+/** 4C: tarefas à vista fora da Agenda: nenhuma com a Agenda guardada ou trancada com o PIN. */
+function useAgendaTasks() {
+  const { data } = useStore();
+  const locked = useLocked();
+  return useMemo(() => (isHidden(data, 'agenda') ? [] : hideLocked(data, locked).tasks), [data, locked]);
+}
+
+/** 4C: " · 2 tarefas" (só as abertas; sem nenhuma, nada). */
+const taskCount = (n: number) => (n ? ` · ${n} ${n === 1 ? 'tarefa' : 'tarefas'}` : '');
+
 /** Objetivos grandes (N10.2): juntam metas de qualquer módulo; o anel mostra a média das metas ligadas. */
 export function GrandesPage({ route }: ViewProps) {
   const { data } = useStore();
   const goals = useGoals();
   const list = openBigGoals(data, goals);
+  const tasks = useAgendaTasks();
   const [big, setBig] = useState<BigGoal | null>(null);
   useSubAction(route, 'grandes', { novo: () => setBig(newBigGoal()) });
   const done = data.bigGoals.filter((b) => b.doneAt).length;
@@ -422,6 +438,7 @@ export function GrandesPage({ route }: ViewProps) {
                     <span className="row-title">{v.goal.title}</span>
                     <span className="row-meta">
                       {v.linked.length ? `${v.linked.length} ${v.linked.length === 1 ? 'meta ligada' : 'metas ligadas'}` : 'Nenhuma meta ligada'}
+                      {taskCount(tasksOfGoal(tasks, v.goal.id).filter((t) => !t.done).length)}
                       {v.goal.deadline ? ` · até ${formatDate(v.goal.deadline)}` : ''}
                     </span>
                     <span className="muted small">{PRIO_LABEL[v.goal.priority]}{v.goal.source.startsWith('metamorfose:') ? ' · Metamorfose' : ''}</span>
@@ -452,6 +469,8 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
   const [g, setG] = useState<BigGoal>(goal);
   const [linking, setLinking] = useState(false);
   const v = bigGoalView(g, goals);
+  // 4C: tarefas ligadas pelo "Faz parte de" (só mostra e marca; não entram no progresso).
+  const tasks = tasksOfGoal(useAgendaTasks(), goal.id);
 
   function save(next: BigGoal = g) {
     if (!next.title.trim()) return notify('Dê um nome ao objetivo', 'Ex.: "Viajar em julho".');
@@ -507,6 +526,18 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
         <Icon name="link" size={18} /> Ligar uma meta
       </button>
 
+      {tasks.length > 0 && (
+        <>
+          <h3 className="section-title">Tarefas ({tasks.filter((t) => t.done).length} de {tasks.length})</h3>
+          <ul className="list">
+            {tasks.map((t) => (
+              <TaskItem key={t.id} task={t} onToggle={() => update(toggleTodo({ source: 'tarefa', parentId: t.id, itemId: t.id }))} />
+            ))}
+          </ul>
+          <p className="muted small">Não contam no progresso. Para ligar outra, use <b>Faz parte de</b> na tarefa.</p>
+        </>
+      )}
+
       {!isNew && (
         <div className="btn-row" style={{ marginTop: 16 }}>
           <button type="button" className="btn soft" onClick={() => save({ ...g, doneAt: g.doneAt ? null : todayISO() })}>
@@ -516,7 +547,7 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
             type="button"
             className="btn danger"
             onClick={async () => {
-              if (await ask(`Excluir o objetivo "${goal.title}"?`, { text: 'As metas ligadas continuam nos módulos delas.' })) {
+              if (await ask(`Excluir o objetivo "${goal.title}"?`, { text: 'As metas ligadas e as tarefas continuam nos módulos delas.' })) {
                 update(removeBigGoal(goal.id));
                 onClose();
               }

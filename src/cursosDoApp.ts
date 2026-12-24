@@ -18,6 +18,8 @@ export interface ParteDoCurso {
 export interface CursoDoApp {
   id: string;
   nome: string;
+  /** Nome curto, para o aviso no sino ("Parte nova do Inglês"). */
+  curto: string;
   icon: 'globe';
   /** Partes prontas, em ordem. */
   partes: ParteDoCurso[];
@@ -29,6 +31,7 @@ export const CURSOS_DO_APP: CursoDoApp[] = [
   {
     id: 'ingles-completo',
     nome: 'Inglês Completo',
+    curto: 'Inglês',
     icon: 'globe',
     total: 7,
     partes: [
@@ -48,10 +51,24 @@ export interface SituacaoDoCurso {
   faltam: string[];
 }
 
-/** O que a pessoa já tem do curso. Basta uma trilha da parte: quem excluiu só uma trilha não vê "Parte nova". */
-export function situacaoDoCurso(study: StudyData, curso: CursoDoApp): SituacaoDoCurso {
+/** Quais partes a pessoa já tem. Basta uma trilha da parte: quem excluiu só uma trilha não vê "Parte nova". */
+function partesQueTem(study: StudyData, curso: CursoDoApp): boolean[] {
   const ids = new Set(study.tracks.map((t) => t.id));
-  const tem = (p: ParteDoCurso) => p.trilhas.some((t) => ids.has(`pk-${slug(curso.id)}-tr-${slug(t)}`));
-  const faltam = curso.partes.filter((p) => !tem(p)).map((p) => p.nivel);
+  return curso.partes.map((p) => p.trilhas.some((t) => ids.has(`pk-${slug(curso.id)}-tr-${slug(t)}`)));
+}
+
+/** O que a pessoa já tem do curso (cartão do Importar curso). */
+export function situacaoDoCurso(study: StudyData, curso: CursoDoApp): SituacaoDoCurso {
+  const tem = partesQueTem(study, curso);
+  const faltam = curso.partes.filter((_, i) => !tem[i]).map((p) => p.nivel);
   return { estado: faltam.length === 0 ? 'completo' : faltam.length === curso.partes.length ? 'novo' : 'parte-nova', faltam };
+}
+
+/**
+ * M80: níveis que saíram depois da última parte que a pessoa tem (aviso no sino). Quem não tem o curso não recebe,
+ * e uma parte do meio que ela mesma excluiu não volta como novidade.
+ */
+export function partesNovas(study: StudyData, curso: CursoDoApp): string[] {
+  const ultima = partesQueTem(study, curso).lastIndexOf(true);
+  return ultima < 0 ? [] : curso.partes.slice(ultima + 1).map((p) => p.nivel);
 }

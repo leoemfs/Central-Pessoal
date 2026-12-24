@@ -25,6 +25,7 @@ export const TEMPO_STEPS: GuideStep[] = [
     title: 'Hoje vai chover',
     text: [
       'Quando a chance de chuva passa de **60%** no que resta do dia, o sino avisa uma vez, com o horário. **Ok, entendi** tira o aviso até amanhã.',
+      'Se você tem um **compromisso com hora** no mesmo período (manhã, tarde ou noite), o aviso diz qual é.',
       'Prefere só o widget, ou só o aviso? Configurações › Notificações › **Avisos dos módulos** › Hoje vai chover.',
     ],
   },

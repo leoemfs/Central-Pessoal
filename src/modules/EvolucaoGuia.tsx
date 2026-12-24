@@ -29,6 +29,7 @@ export const EVOLUCAO_STEPS: GuideStep[] = [
     title: 'Grandes e Concluídas',
     text: [
       '**Grandes**, à esquerda na barra, junta várias metas num objetivo só, e o anel mostra a média delas.',
+      'Uma **tarefa** também pode fazer parte de um objetivo grande: na tarefa, escolha em **Faz parte de**. Ela aparece no objetivo, sem mudar o anel.',
       '**Concluídas**, à direita, guarda o que você já alcançou, por ano.',
     ],
     to: 'Abrir os objetivos grandes',

@@ -46,7 +46,7 @@ Para cada módulo:
 3. **"Como usar <módulo>"** no ⋮ da casa do módulo (antes da busca).
 4. Entrar em `GUIDES` (`src/guias.ts`) para aparecer na central.
 
-Ordem combinada: ~~Finanças~~, ~~Diário~~, ~~Agenda~~, ~~Listas~~, ~~Núcleo~~, ~~Carreira~~, ~~Objetivos (em Evolução)~~ (feitos), depois Saúde, Notas, Você.
+Ordem combinada: ~~Finanças~~, ~~Diário~~, ~~Agenda~~, ~~Listas~~, ~~Núcleo~~, ~~Carreira~~, ~~Objetivos (em Evolução)~~, ~~Notas~~ (v0.338.0). **Todos feitos:** Saúde e Você entraram nos guias de Corpo e mente e de Evolução.
 
 ### Passos sugeridos para Finanças (6)
 1. **As quatro abas:** Despesas, Receitas, Cartões e Caixinhas; o mês fica logo abaixo (tocar no mês abre "Escolher mês").

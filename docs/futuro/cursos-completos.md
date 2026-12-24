@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, partes 1 a 6 de 7** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0 e v0.338.0), com o cartão "Curso do app". Próxima: **Inglês, parte 7 (C2), a última**.
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, partes 1 a 6 de 7** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0 e v0.339.0), com o cartão "Curso do app". Próxima: **Inglês, parte 7 (C2), a última**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -64,7 +64,7 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 
 ## No app (só para o Inglês): feito na v0.323.0
 - Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).
-- As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual.
+- As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual. Desde a v0.338.0 (M80), quem já tem o curso também recebe um **aviso no sino**, sozinho: basta a linha nova em `partes`.
 - O arquivo do curso é baixado só ao tocar, para não pesar a abertura do app.
 - Cursos pessoais **nunca** entram nessa lista.
 - Linha em `src/novidades.ts` e no guia "Como usar" de Estudos.

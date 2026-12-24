@@ -5,7 +5,14 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.338.0', date: '24/12', items: ['**Inglês Completo, parte nova (C1):** inglês avançado. As formas que dão **ênfase**, as **expressões** que o nativo usa sem perceber, **apresentar sem roteiro**, ler **textos longos** e responder a eles, e as provas de **Cambridge, IELTS e TOEFL**, com um plano de oito semanas. São **62 aulas** e **5 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
+  { version: '0.339.0', date: '24/12', items: ['**Inglês Completo, parte nova (C1):** inglês avançado. As formas que dão **ênfase**, as **expressões** que o nativo usa sem perceber, **apresentar sem roteiro**, ler **textos longos** e responder a eles, e as provas de **Cambridge, IELTS e TOEFL**, com um plano de oito semanas. São **62 aulas** e **5 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
+  { version: '0.338.0', date: '24/12', items: [
+    '**Sincronizar agora, no topo:** quando o acesso do Google vence, uma faixa aparece em **qualquer tela**. Um toque volta a sincronizar; o **X** fecha.',
+    '**Tarefa que faz parte de um objetivo:** na tarefa, escolha em **Faz parte de**. Ela aparece no objetivo, em **Evolução › Grandes**, sem mudar o progresso dele.',
+    '**Chuva junto com o compromisso:** o aviso **Hoje vai chover** agora diz qual compromisso cai no mesmo período.',
+    '**Parte nova do Inglês:** quem já tem o curso recebe um aviso no **sino**. Tocar nele abre **Importar curso**.',
+    '**Como usar Notas:** guia de 6 passos, no **⋮** de Notas e em **Como usar o app**.',
+  ] },
   { version: '0.337.0', date: '24/12', items: ['**MyKhaos também nos cursos:** em **Estudos**, os cursos sobre o app, o Claude e o GitHub agora dizem **MyKhaos**, até os que você já importou. Seu progresso e suas anotações continuam iguais.'] },
   { version: '0.336.0', date: '24/12', items: ['**Ícone novo do MyKhaos:** um **K** no fundo verde. A haste reta é a ordem, e o laço é o caos. No celular, ele pode demorar um pouco para aparecer.'] },
   { version: '0.334.0', date: '24/12', items: ['**Nome novo: MyKhaos**, meu caos organizado. Mudou no app inteiro, no **Compartilhar** do celular, no arquivo de backup e na sua **agenda e lista do Google**, que são renomeadas sozinhas. Seus dados continuam iguais. **Feche e abra o app em todos os aparelhos.** O nome embaixo do ícone pode demorar um pouco para mudar.'] },

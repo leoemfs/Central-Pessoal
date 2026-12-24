@@ -204,6 +204,7 @@ export function fixTask(r: Rec, now: string): Task {
   } as Task;
   if ('origin' in t && (typeof t.origin !== 'string' || !t.origin)) delete t.origin;
   if ('step' in t && (typeof t.step !== 'string' || !t.step)) delete t.step;
+  if ('goalId' in t && (typeof t.goalId !== 'string' || !t.goalId)) delete t.goalId;
   dropBadFrom(t);
   return t;
 }

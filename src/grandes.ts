@@ -2,9 +2,10 @@
  * Objetivos grandes (N10.2): juntam metas de qualquer módulo (ex.: "Viajar em julho" = caixinha + hábito + ciclo).
  * O objetivo grande só guarda os endereços das metas ligadas (`${kind}:${refId}`, os mesmos ids de `allGoals`);
  * a meta continua morando no módulo dela. O progresso é a média das metas ligadas.
+ * 4C: a tarefa pode "fazer parte de" um objetivo grande (`task.goalId`); aparece nele, sem mudar o progresso.
  * N13 (pacote 2c): os objetivos da proposta aceita da Metamorfose viram objetivos grandes (uma vez só).
  */
-import type { AppData, BigGoal, BigGoalPriority } from './types.ts';
+import type { AppData, BigGoal, BigGoalPriority, Task } from './types.ts';
 import type { GoalView } from './objetivos.ts';
 import { todayISO, uid } from './utils.ts';
 
@@ -73,6 +74,20 @@ export function removeBigGoal(id: string) {
 /** Liga ou desliga uma meta (`${kind}:${refId}`). */
 export function toggleLink(b: BigGoal, goalId: string): BigGoal {
   return { ...b, links: b.links.includes(goalId) ? b.links.filter((x) => x !== goalId) : [...b.links, goalId] };
+}
+
+/** 4C: tarefas que fazem parte do objetivo: as abertas primeiro (prazo mais perto antes), depois as feitas (mais novas antes). */
+export function tasksOfGoal(tasks: Task[], goalId: string): Task[] {
+  return tasks
+    .filter((t) => t.goalId === goalId)
+    .sort((a, b) =>
+      a.done !== b.done ? (a.done ? 1 : -1) : a.done ? (b.doneAt ?? '').localeCompare(a.doneAt ?? '') : (a.due ?? '9999').localeCompare(b.due ?? '9999'),
+    );
+}
+
+/** 4C: objetivos para o "Faz parte de": os em andamento, e o que a tarefa já tem mesmo se foi concluído. */
+export function goalChoices(d: Pick<AppData, 'bigGoals'>, current?: string): BigGoal[] {
+  return d.bigGoals.filter((b) => !b.doneAt || b.id === current);
 }
 
 // ---------- Metamorfose (N13, pacote 2c) ----------

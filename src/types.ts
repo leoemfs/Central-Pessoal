@@ -23,6 +23,8 @@ export interface Task {
   step?: string;
   /** I7: de onde veio ("nota/<id>", "diario/<id>", "combinado/<reunião>/<id>"; `veioDe.ts`). Ausente = criada direto. */
   from?: string;
+  /** 4C: faz parte deste objetivo grande (id em `bigGoals`). Só liga: não muda o % dele. Ausente = nenhum. */
+  goalId?: string;
 }
 
 export interface CalendarEvent {
