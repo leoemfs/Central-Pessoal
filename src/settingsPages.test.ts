@@ -35,6 +35,7 @@ test('E58: busca sem acento e por palavra parecida', () => {
   assert.ok(searchSettings('modulo').some((i) => i.key === 'vista'));
   assert.ok(searchSettings('esconder modulo').every((i) => i.key === 'vista'));
   assert.ok(searchSettings('BACKUP').some((i) => i.key === 'backup'));
+  assert.deepEqual(searchSettings('balde').map((i) => i.key), ['livre']);
   assert.deepEqual(searchSettings('   '), []);
   assert.deepEqual(searchSettings('xyzw'), []);
 });

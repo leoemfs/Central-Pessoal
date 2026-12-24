@@ -9,6 +9,7 @@ import type { AppData, FreeDay } from './types.ts';
 import { addDays } from './utils.ts';
 import { currentPause, pauseHabit, resumeHabit } from './habits.ts';
 import { FREE_ID } from './rotinas.ts';
+import type { CardLayouts } from './cardLayout.ts';
 
 export const isFreeDay = (d: Pick<AppData, 'freeDay'>, today: string): boolean => d.freeDay?.day === today;
 
@@ -21,6 +22,21 @@ export function normalizeFreeDay(raw: unknown): FreeDay | null {
     model: typeof r.model === 'string' ? r.model : null,
     habits: Array.isArray(r.habits) ? r.habits.filter((x): x is string => typeof x === 'string') : [],
   };
+}
+
+/**
+ * Chave "Dia livre (Chutar o balde)" de Configurações › Início. Instalação nova começa desligada (o convite de todo dia
+ * incitava a procrastinar); quem já usava segue como estava: ligado, ou desligado se tinha tirado o cartão do Início.
+ */
+export function normalizeFreeOn(raw: unknown, cards: CardLayouts, fresh: boolean): boolean {
+  if (typeof raw === 'boolean') return raw;
+  return !fresh && !cards.inicio?.hidden.includes('livre');
+}
+
+/** O cartão deixou de ser ligado e desligado na lista de widgets: tira o "escondido" antigo, para a chave nova valer sozinha. */
+export function freeOutOfLayout(cards: CardLayouts): CardLayouts {
+  const l = cards.inicio;
+  return l?.hidden.includes('livre') ? { ...cards, inicio: { ...l, hidden: l.hidden.filter((x) => x !== 'livre') } } : cards;
 }
 
 /** Depois de usar o dia livre, o convite fica fora do Início por 72h (só no ⋮). */
@@ -61,13 +77,13 @@ export function hideFreeCard(day: string) {
   return (d: AppData): AppData => ({ ...d, settings: { ...d.settings, freeCardHiddenOn: day } });
 }
 
-/** O convite "Hoje eu chuto o balde" aparece no Início? Não se foi arrastado hoje nem nas 72h depois de usar. */
+/** O convite "Hoje eu chuto o balde" aparece no Início? Só com a chave ligada, e não se foi arrastado hoje nem nas 72h depois de usar. */
 export const freeInviteShown = (d: Pick<AppData, 'settings'>, today: string, now: number): boolean =>
-  !freeCardHidden(d, today) && now - (d.settings.freeUsedAt || 0) >= FREE_REST_MS;
+  d.settings.freeDayOn && !freeCardHidden(d, today) && now - (d.settings.freeUsedAt || 0) >= FREE_REST_MS;
 
-/** "Chutar o balde" no ⋮ do Início: quando o convite não está no Início e o dia livre está desligado. */
+/** "Chutar o balde" no ⋮ do Início: com a chave ligada, quando o convite não está no Início e hoje não é dia livre. */
 export const freeInMenu = (d: Pick<AppData, 'settings' | 'freeDay'>, today: string, now: number): boolean =>
-  !isFreeDay(d, today) && !freeInviteShown(d, today, now);
+  d.settings.freeDayOn && !isFreeDay(d, today) && !freeInviteShown(d, today, now);
 
 /** Barra de percurso do dia livre: quanto do dia já passou (0 a 1) e quanto falta ("9h40", "25 min"). */
 export function freeDayProgress(now: Date): { done: number; left: string } {

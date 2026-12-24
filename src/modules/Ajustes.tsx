@@ -343,6 +343,10 @@ export function Ajustes({ route }: ViewProps) {
             />
           ))}
         </div>
+        <h3 className="set-block">Dia livre</h3>
+        <div className="set-group">
+          <SwitchLine id="livre" hit={hit} label="Dia livre (Chutar o balde)" desc="Por um dia, o app não cobra nada. Ligado, o Início mostra o convite. Desligado, ele some do Início e do ⋮." checked={data.settings.freeDayOn} onChange={(v) => setSetting({ freeDayOn: v })} />
+        </div>
         {!data.settings.hiddenModules.includes('diario') && (
           <>
             <h3 className="set-block">Frequência</h3>
