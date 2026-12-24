@@ -983,4 +983,20 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Desenhos por código:** cenário nas 4 horas e o pote (`cenario.ts`), mapa da Campanha (`arteMapa.ts`), fundos dos jogos (`arteJogos.ts`) e entradas das regiões (`entradas.ts`), com o pincel comum `pincel.ts`.
 - **Peso:** a arte fica em arquivos que só a Jornada (e o Destravar, no Fazer junto) carrega. O Início usa só `heroi.ts`, para o rosto no widget.
 - **Provisórios (desenhados pelo Claude até o Leonardo mandar imagem):** Mestra Lume, Nina e esquilo.
-- **Depois:** roupas com formato próprio, movimento nos botões da barra e o pet laranja (6E do plano geral).
+- **Depois:** a N2.20 (abaixo), movimento nos botões da barra e o pet laranja (6E do plano geral).
+
+### N2.20 Redesenhar 5 pontos (aprovado em 24/12, M, sessão nova)
+
+Vistos na comparação antes × depois do Arsenal, baús e casas. **Ordem:** desenhar → mandar **uma imagem simples** com o de agora e o novo, no tamanho real do celular → o Leonardo aprova → pôr no app, tudo numa versão só → trocar no catálogo e republicar no mesmo link.
+
+| Ponto | O que está ruim | Onde mexer (`docs/futuro/pixel-art-nova/v3/`) | Como deve ficar |
+|---|---|---|---|
+| **Botas** | As 5 saem do mesmo desenho (`final/botas.json`) e só trocam de cor; em tamanho pequeno vira um monte confuso | `ars1.py` (parte "botas") | Par de botas simples, reconhecível em 44 px, com um detalhe próprio em cada: sapato baixo, couro com fivela, ferro com placas, aladas, pântano |
+| **Roupas** | As 9 saem da túnica (`final/tunica.json`); armadura parece túnica no ícone | `ars1.py` (parte "roupas e armaduras") | O ícone segue o que se vê no corpo, onde cada roupa já tem o próprio detalhe (`src/jornada/heroi.ts`: ombros, placa, malha, cristais, folhas…). Placas, cristal, montanha e arena viram armadura; túnica, gibão e mantos continuam de pano |
+| **Baús de bronze e prata** | Os dois usam a mesma madeira (`WD=WOOD`); só muda a borda fina de metal | `baus/baus.py` | A cor do corpo inteiro separa os dois de longe, sem sair do modelo do baú da barra |
+| **Casa de pedra** | É a casinha com as cores trocadas: porta, janelas e telhado ficaram no mesmo roxo | `casas/casas.py` (`pedra`) | Porta de madeira e telhado que se separa da parede |
+| **Castelo** | Tem 90 pontos de largura (as outras, perto de 45) e começa fora da cena: a torre da esquerda sai cortada | `casas/casas.py` (`castelo()`) e a posição em `src/styles.css` (`.jn-home.castelo`, `.jn-fs-home.castelo`) | Castelo inteiro na cena e na tela cheia, ainda a maior de todas as casas |
+
+**Não muda:** nomes, preços, raridades, o que a pessoa já tem e a roupa no corpo. Se o Leonardo mandar as imagens da Mestra Lume, da Nina e do esquilo, entram na mesma versão.
+
+**Ligações:** Arsenal, Loja, Baús, Codex, Casa, Campanha, cena e tela cheia usam os mesmos desenhos, então trocar no lugar de origem basta. Nada de aviso, widget ou ação nova.
