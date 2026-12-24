@@ -7932,7 +7932,7 @@ button.row:disabled {
   bottom: calc(var(--u) * 21);
 }
 .jn-home.castelo {
-  left: calc(var(--u) * -14);
+  left: calc(var(--u) * 1);
 }
 .jn-home.torre {
   left: calc(var(--u) * 10);
@@ -9313,7 +9313,7 @@ img[src^='data:image/png'] {
   bottom: calc(var(--u) * 37);
 }
 .jn-fs-home.castelo {
-  left: calc(var(--u) * -8);
+  left: 0;
 }
 .jn-fs-home.torre {
   left: calc(var(--u) * 8);
