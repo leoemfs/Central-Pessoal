@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: Excel, partes 1 e 2 de 5 (v0.312.1). Próxima: **Excel, parte 3 (Trabalhando com dados)**.
+> Situação: **aprovado em 24/12, construindo**. Pronto: Excel, partes 1 e 2 de 5 (v0.313.1). Próxima: **Excel, parte 3 (Trabalhando com dados)**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.

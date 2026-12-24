@@ -6,7 +6,7 @@ import type { AppData, Habit, PracticeSession, PracticeType, Profile } from './t
 import { isArchived, isAuto, isPaused, isQuantity } from './habits.ts';
 import { addDays, todayISO, uid } from './utils.ts';
 import { weekStart } from './review.ts';
-import { markPracticeBlocks } from './rotinas.ts';
+import { markOf, markPracticeBlocks, practiceBlocks, setMarks } from './rotinas.ts';
 
 export interface Guided { title: string; minutes: number; steps: string[] }
 export const GUIDED: Record<string, Guided> = {
@@ -89,7 +89,10 @@ export interface NewSession {
   type: PracticeType;
   sub: string;
   title: string;
-  minutes: number;
+  /** null = não se sabe o tempo (Já treinei, ou Fiz tudo ao abrir a ficha). */
+  minutes: number | null;
+  /** E79: marcado sem abrir a ficha. */
+  quick?: boolean;
   km?: number | null;
   sets?: number | null;
   volume?: number | null;
@@ -99,17 +102,50 @@ export interface NewSession {
   loads?: Record<string, number>;
 }
 
-/** Guarda a sessão concluída e marca os hábitos ligados. */
+/** Guarda a sessão concluída e marca os hábitos ligados. Treino de verdade entra no lugar do "Já treinei" do dia (não conta dois). */
 export function recordSession(s: NewSession, day: string = todayISO()) {
   return (d: AppData): AppData => {
     const session: PracticeSession = {
-      id: s.id ?? uid(), date: day, type: s.type, sub: s.sub, title: s.title, minutes: Math.max(1, Math.round(s.minutes)),
+      id: s.id ?? uid(), date: day, type: s.type, sub: s.sub, title: s.title, minutes: s.minutes === null ? 0 : Math.max(1, Math.round(s.minutes)),
       km: s.km ?? null, sets: s.sets ?? null, volume: s.volume ?? null, feel: null, createdAt: new Date().toISOString(),
       ...(s.intervals ? { intervals: s.intervals } : {}),
       ...(s.route ? { route: s.route } : {}),
+      ...(s.quick ? { quick: true } : {}),
     };
-    const next: AppData = { ...d, sessions: [...d.sessions, session].slice(-2000), lastLoads: s.loads ? { ...d.lastLoads, ...s.loads } : d.lastLoads };
-    return markPracticeBlocks(s.type, s.sub, day)(markLinked(s.type, s.sub, day)(next));
+    const before = s.type === 'treino' ? d.sessions.filter((x) => !(x.quick && x.date === day)) : d.sessions;
+    const next: AppData = { ...d, sessions: [...before, session].slice(-2000), lastLoads: s.loads ? { ...d.lastLoads, ...s.loads } : d.lastLoads };
+    const marked = markLinked(s.type, s.sub, day)(next);
+    // "Já treinei": um toque só não dá XP pelo hábito e pelo bloco.
+    const paid = !!s.quick && marked.habits.some((h) => h.kind !== 'abandonar' && h.checks.includes(day) && linkMatches(h.link, s.type, s.sub));
+    return markPracticeBlocks(s.type, s.sub, day, paid)(marked);
+  };
+}
+
+// ---------- E79: "Já treinei" ----------
+
+/** Treinos do dia (pela ficha, em casa ou só marcados). */
+export const trainedOn = (d: Pick<AppData, 'sessions'>, day: string): PracticeSession[] => d.sessions.filter((x) => x.type === 'treino' && x.date === day);
+
+/** "Já treinei": conta 1 treino no dia, sem tempo nem carga, e marca o hábito e o bloco ligados. Já havia treino no dia: nada muda. */
+export function markTrained(day: string = todayISO(), sub = '') {
+  return (d: AppData): AppData => (trainedOn(d, day).length ? d : recordSession({ id: `treinei-${day}`, type: 'treino', sub, title: 'Treino', minutes: null, quick: true }, day)(d));
+}
+
+/**
+ * Desfaz uma prática marcada à mão: hábitos, blocos e o "Já treinei" do dia saem juntos.
+ * Prática feita de verdade (ficha, meditação guiada…) nunca é apagada: aí nada muda.
+ */
+export function undoPractice(type: string, sub: string, day: string) {
+  return (d: AppData): AppData => {
+    const mine = d.sessions.filter((x) => x.type === type && x.date === day);
+    if (mine.some((x) => !x.quick && linkMatches(sub ? `${type}:${sub}` : type, x.type, x.sub))) return d;
+    const next: AppData = {
+      ...d,
+      sessions: mine.some((x) => x.quick) ? d.sessions.filter((x) => !(x.quick && mine.includes(x))) : d.sessions,
+      habits: d.habits.map((h) => (h.kind !== 'abandonar' && !isQuantity(h) && h.checks.includes(day) && linkMatches(h.link, type, sub) ? { ...h, checks: h.checks.filter((c) => c !== day) } : h)),
+    };
+    const done = practiceBlocks(d.rotinas, type, sub, day).filter((b) => markOf(d.rotinas, day, b.id) === 'feito');
+    return done.length ? setMarks(day, done, undefined)(next) : next;
   };
 }
 

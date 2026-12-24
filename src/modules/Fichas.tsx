@@ -4,10 +4,11 @@ import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import { clampPlan, cleanPlan, copyName, exercisesFrom, moveExercise, newExercise, planError, PLAN_LIMITS, restFrom, workoutName } from '../fichas';
 import { PageMenuButton } from '../PageMenu';
-import { WORKOUTS } from '../practices';
+import { linkedToMark, markTrained, trainedOn, undoPractice, WORKOUTS } from '../practices';
+import { markOf, practiceBlocks } from '../rotinas';
 import type { PlanExercise, WorkoutPlan } from '../types';
-import { Field, Fullscreen, Icon, notify, Sheet } from '../ui';
-import { uid } from '../utils';
+import { Field, Fullscreen, Icon, notify, Pill, Sheet } from '../ui';
+import { todayISO, uid } from '../utils';
 import { PracticeList, PracticeRow } from './Praticas';
 
 /** Janela aberta: escolher como começar, ou montar/editar a ficha (`open`: exercício aberto). */
@@ -15,6 +16,40 @@ export type FichaUi = { step: 'nova' } | { step: 'editar'; draft: WorkoutPlan; o
 
 const num = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1, useGrouping: false });
 const count = (n: number) => `${n} ${n === 1 ? 'exercício' : 'exercícios'}`;
+
+/** E79: treinou sem abrir a ficha. Um toque conta na semana e marca o hábito e o bloco ligados a Treino. */
+function TrainedToday() {
+  const { data, update } = useStore();
+  const today = todayISO();
+  const done = trainedOn(data, today);
+  const undo = () => update(undoPractice('treino', '', today));
+  function mark() {
+    const also = [
+      ...linkedToMark(data.habits, 'treino', '', today).map((h) => `hábito ${h.name}`),
+      ...practiceBlocks(data.rotinas, 'treino', '', today).filter((b) => !markOf(data.rotinas, today, b.id)).map((b) => `bloco ${b.name}`),
+    ];
+    update(markTrained(today));
+    notify('Treino de hoje marcado', also.length ? `Marcou também: ${also.join(' e ')}.` : 'Já conta na semana.', { action: { label: 'Desfazer', fn: undo } });
+  }
+  if (!done.length)
+    return (
+      <button type="button" className="btn block fc-done" onClick={mark}>
+        <Icon name="check" size={16} /> Já treinei hoje
+      </button>
+    );
+  // Treino feito pela ficha: já está contado, não há o que marcar.
+  if (!done.some((x) => x.quick)) return null;
+  return (
+    <div className="fc-done on">
+      <Pill tone="green">
+        <Icon name="check" size={14} /> Treino de hoje marcado
+      </Pill>
+      <button type="button" className="btn small ghost" onClick={undo}>
+        Desfazer
+      </button>
+    </div>
+  );
+}
 
 export function FichasCard({ rec, workouts, onStart, onFicha }: { rec: string; workouts: number; onStart: (id: string) => void; onFicha: (u: FichaUi) => void }) {
   const { data, update } = useStore();
@@ -45,6 +80,7 @@ export function FichasCard({ rec, workouts, onStart, onFicha }: { rec: string; w
           {workouts} {workouts === 1 ? 'treino' : 'treinos'} esta semana
         </span>
       </div>
+      <TrainedToday />
       {mine.length > 0 && (
         <>
           <p className="fc-group">Suas fichas</p>

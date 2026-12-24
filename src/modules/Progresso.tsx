@@ -230,11 +230,11 @@ const TYPE: Record<PracticeType, { label: string; icon: IconName }> = {
 };
 
 function sessionMeta(s: PracticeSession): string {
-  const bits = [`${s.minutes} min`];
+  const bits = s.minutes ? [`${s.minutes} min`] : [];
   if (s.km) bits.push(`${s.km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`);
   if (s.sets) bits.push(`${s.sets} séries`);
   if (s.volume) bits.push(`${Math.round(s.volume).toLocaleString('pt-BR')} kg levantados`);
-  return bits.join(' · ');
+  return bits.join(' · ') || 'marcado sem abrir a ficha';
 }
 
 /** Práticas feitas (meditações, respirações, alongamentos, treinos e caminhadas), no fim do Progresso. */
@@ -280,7 +280,7 @@ function PracticesHistory() {
           <section key={day} className="card">
             <div className="card-head">
               <h2>{day === todayISO() ? 'Hoje' : formatDMY(day)}</h2>
-              <span className="muted small">{list.reduce((a, s) => a + s.minutes, 0)} min</span>
+              {list.some((s) => s.minutes) && <span className="muted small">{list.reduce((a, s) => a + s.minutes, 0)} min</span>}
             </div>
             <ul className="list">
               {list.map((s) => (
