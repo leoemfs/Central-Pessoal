@@ -462,6 +462,8 @@ export interface Settings {
   frostedGlass: boolean;
   /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */
   practiceSound: 'voz' | 'sino' | 'silencio';
+  /** M35.1: últimas escolhas da tela Preparar da caminhada. */
+  walkPrefs: WalkPrefs;
   /** E41: o balão "Mais opções aqui" do menu ⋮ já apareceu uma vez. */
   menuTipSeen: boolean;
   /** PE2 (15/12): Núcleo + Saúde viraram Corpo e mente. 'aviso' = mostrar o aviso único no Início; 'ok' = já visto (ou instalação nova). */
@@ -874,7 +876,20 @@ export interface PracticeSession {
   /** Treino: carga × repetições somadas, em kg. */
   volume: number | null;
   feel: 'calmo' | 'igual' | 'agitado' | null;
+  /** Caminhada com trote (M35.1): minutos de cada parte e quantos trechos de trote. */
+  intervals?: { walk: number; jog: number; rounds: number } | null;
   createdAt: string;
+}
+
+/** M35.1: como vai ser a caminhada. */
+export type WalkMode = 'caminhada' | 'trote' | 'corrida';
+/** Últimas escolhas da tela Preparar (minutos em `walk`, `jog` e `goal`; meta 0 = sem meta). */
+export interface WalkPrefs {
+  mode: WalkMode;
+  walk: number;
+  jog: number;
+  goal: number;
+  warmup: boolean;
 }
 
 // ---------- Estudos e Carreira ----------

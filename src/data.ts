@@ -1,5 +1,6 @@
 import { BEFORE_NEWS, LATEST } from './novidades.ts';
 import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession, RitualAnswer } from './types.ts';
+import { defaultWalkPrefs, normalizeWalkPrefs } from './walk.ts';
 import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
 import { stableId, toISO, uid, todayISO } from './utils.ts';
@@ -82,7 +83,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, barLayout: 'fixo', tapToFavorites: true, moduleTools: {}, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', practiceView: 'grade', asList: [], journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, barLayout: 'fixo', tapToFavorites: true, moduleTools: {}, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', walkPrefs: defaultWalkPrefs(), menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', practiceView: 'grade', asList: [], journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     desafios: [],
@@ -256,6 +257,7 @@ export function normalize(raw: unknown): AppData {
       midPanel: settings.midPanel === 'menu' || settings.midPanel === 'nenhum' ? settings.midPanel : 'avisos',
       frostedGlass: settings.frostedGlass === true,
       practiceSound: settings.practiceSound === 'sino' || settings.practiceSound === 'silencio' ? settings.practiceSound : 'voz',
+      walkPrefs: normalizeWalkPrefs(settings.walkPrefs),
       menuTipSeen: settings.menuTipSeen === true,
       // PE2: quem já usava (dados sem o campo) vê o aviso único de Corpo e mente.
       enxuto2: settings.enxuto2 === 'ok' || (settings.enxuto2 !== 'aviso' && Object.keys(r).length === 0) ? 'ok' : 'aviso',

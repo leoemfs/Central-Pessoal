@@ -3,11 +3,12 @@ import { webUrl } from '../links';
 import { useStore } from '../store';
 import { upsert } from '../actions';
 import {
-  BREATH, breathRounds, GUIDED, linkedToMark, markLinked, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, weekPractice, WORKOUTS, type NewSession,
+  BREATH, breathRounds, GUIDED, linkedToMark, markLinked, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
 } from '../practices';
-import type { PracticeSession } from '../types';
+import { INTERVALS, jogStats, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle } from '../walk';
+import type { PracticeSession, WalkPrefs } from '../types';
 import { todayISO, uid } from '../utils';
-import { Chips, Fullscreen, Icon, notify, Pill, type IconName } from '../ui';
+import { ask, Chips, Fullscreen, Icon, keepOpenAfterBack, notify, Pill, Toggle, type IconName } from '../ui';
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
@@ -133,8 +134,18 @@ interface Done {
 }
 
 /** Tela cheia de uma prática. Ao concluir, mostra o resumo e "Como você está agora?". */
-export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => void }) {
+export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClose: () => void }) {
   const { data, update } = useStore();
+  /** M35.1: o alongamento que vem depois da caminhada, na mesma tela. */
+  const [after, setAfter] = useState<Practice | null>(null);
+  const p = after ?? first;
+  /** Caminhada em andamento ou ainda não salva: sair (X, voltar ou Descartar) pergunta antes. */
+  const unsaved = useRef(false);
+  async function onClose() {
+    if (!unsaved.current) return exit();
+    keepOpenAfterBack();
+    if (await ask('Sair sem salvar?', { text: 'O tempo desta caminhada não fica guardado.', yes: 'Sair sem salvar', no: 'Voltar' })) exit();
+  }
   const [done, setDone] = useState<Done | null>(null);
   const [feel, setFeelState] = useState<PracticeSession['feel']>(null);
   const [sound, setSound] = useState<PracticeSound>(() => (mode = data.settings.practiceSound));
@@ -198,7 +209,20 @@ export function PracticeScreen({ p, onClose }: { p: Practice; onClose: () => voi
   else if (p.kind === 'workout') screen = <WorkoutRun id={p.id} finish={finish} onCancel={onClose} />;
   else if (p.kind === 'home') screen = <HomeRun id={p.id} finish={finish} onCancel={onClose} />;
   else if (p.kind === 'yoga') screen = <YogaRun id={p.id} finish={finish} onCancel={onClose} />;
-  else screen = <Walk finish={finish} onCancel={onClose} />;
+  else {
+    screen = (
+      <Walk
+        finish={finish}
+        onCancel={onClose}
+        unsaved={unsaved}
+        onStretch={(s) => {
+          update(recordSession(s));
+          notify('Caminhada salva', 'Agora, o alongamento.');
+          setAfter({ kind: 'stretch', id: 'depois-caminhada' });
+        }}
+      />
+    );
+  }
 
   return (
     <Fullscreen onClose={onClose} label="Prática" className={`practice${mind ? ' mind' : ''}`}>
@@ -330,6 +354,18 @@ function Breathe({ id, finish, onCancel }: RunProps & { id: string }) {
 
 function StretchRun({ id, finish }: RunProps & { id: string }) {
   const x = STRETCH[id];
+  return (
+    <MovesRun
+      x={x}
+      label={`Alongamento · ${x.title}`}
+      endCue="Alongamento concluído. O corpo agradece."
+      onEnd={(minutes) => finish({ type: 'alongamento', sub: id, title: `Alongamento · ${x.title}`, minutes }, x.title, `${x.moves.length} movimentos. O corpo agradece.`)}
+    />
+  );
+}
+
+/** Um movimento por vez, com boneco e tempo: alongamentos e o aquecimento da caminhada. */
+function MovesRun({ x, label, endCue, onEnd, onSkipAll }: { x: Stretch; label: string; endCue: string; onEnd: (minutes: number) => void; onSkipAll?: () => void }) {
   const [idx, setIdx] = useState(0);
   const [left, setLeft] = useState(x.moves[0][1]);
   const [paused, setPaused] = useState(false);
@@ -340,8 +376,8 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
       if (ended.current) return;
       ended.current = true;
       bell();
-      say('Alongamento concluído. O corpo agradece.');
-      finish({ type: 'alongamento', sub: id, title: `Alongamento · ${x.title}`, minutes: (Date.now() - start.current) / 60000 }, x.title, `${x.moves.length} movimentos. O corpo agradece.`);
+      say(endCue);
+      onEnd((Date.now() - start.current) / 60000);
       return;
     }
     if (n > 0) bell(true);
@@ -367,7 +403,7 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
   return (
     <>
       <div className="pr-body">
-        <span className="pr-label">Alongamento · {x.title}</span>
+        <span className="pr-label">{label}</span>
         <div className="pr-dots" aria-label={`Movimento ${idx + 1} de ${x.moves.length}`}>
           {x.moves.map((_, i) => (
             <i key={i} className={i <= idx ? 'on' : ''} />
@@ -383,6 +419,11 @@ function StretchRun({ id, finish }: RunProps & { id: string }) {
         </div>
         <p className="pr-guide">{m[2]}</p>
         <span className="muted small">{x.moves[idx + 1] ? `Depois: ${x.moves[idx + 1][0]}` : 'Último movimento'}</span>
+        {onSkipAll && (
+          <button type="button" className="link" onClick={onSkipAll}>
+            Pular aquecimento
+          </button>
+        )}
       </div>
       <div className="pr-foot">
         <button type="button" className="btn" onClick={() => idx > 0 && go(idx - 1)} disabled={idx === 0}>
@@ -604,51 +645,321 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
   );
 }
 
-function Walk({ finish, onCancel }: RunProps) {
-  const sw = useStopwatch();
-  const [kind, setKind] = useState<'Caminhada' | 'Corrida'>('Caminhada');
-  const [stopped, setStopped] = useState<number | null>(null);
-  const [km, setKm] = useState('');
-  if (stopped !== null) {
-    const save = () => {
-      const n = parseFloat(km.replace(',', '.'));
-      finish({ type: 'caminhada', sub: kind === 'Corrida' ? 'corrida' : '', title: kind, minutes: stopped / 60, km: n > 0 ? n : null }, kind, `${minText(stopped / 60)}${n > 0 ? ` · ${km.replace('.', ',')} km` : ''}.`);
-    };
-    return (
-      <>
-        <div className="pr-body">
-          <span className="pr-label">{kind} concluída</span>
-          <h2 className="tabular">{minText(stopped / 60)}</h2>
-          <label className="field pr-feel">
-            <span className="field-label">Distância em km (opcional)</span>
-            <input className="input" inputMode="decimal" value={km} onChange={(e) => setKm(e.target.value)} placeholder="Ex.: 2,5" autoFocus />
-          </label>
-        </div>
-        <div className="pr-foot">
-          <button type="button" className="btn ghost" onClick={onCancel}>
-            Descartar
-          </button>
-          <button type="button" className="btn primary" onClick={save}>
-            Salvar
-          </button>
-        </div>
-      </>
-    );
+// ---------- Caminhada e corrida (M35.1) ----------
+
+const vibrate = (pattern: number | number[]) => {
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    /* sem vibração */
   }
+};
+
+/** Mantém a tela acesa enquanto `on`. O navegador solta ao trocar de app; ao voltar, pede de novo. Devolve se está acesa. */
+function useAwake(on: boolean): boolean {
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    if (!on || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | null = null;
+    let gone = false;
+    const hold = async () => {
+      if (gone || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+      try {
+        const next = await navigator.wakeLock.request('screen');
+        if (gone) return void next.release();
+        lock = next;
+        setAwake(true);
+        next.addEventListener('release', () => !gone && setAwake(false));
+      } catch {
+        /* bateria fraca ou sem permissão: segue sem */
+      }
+    };
+    void hold();
+    document.addEventListener('visibilitychange', hold);
+    return () => {
+      gone = true;
+      document.removeEventListener('visibilitychange', hold);
+      void lock?.release();
+      setAwake(false);
+    };
+  }, [on]);
+  return awake;
+}
+
+type WalkProps = RunProps & { unsaved: RefObject<boolean>; onStretch: (s: NewSession) => void };
+
+/** Preparar → aquecer (opcional) → 3, 2, 1 → caminhar → resumo. Nada conta antes do 3, 2, 1. */
+function Walk({ finish, onCancel, unsaved, onStretch }: WalkProps) {
+  const { data, update } = useStore();
+  const [prefs, setPrefs] = useState<WalkPrefs>(data.settings.walkPrefs);
+  const [step, setStep] = useState<'prep' | 'warm' | 'count' | 'run' | 'done'>('prep');
+  const [seconds, setSeconds] = useState(0);
+  const awake = useAwake(step === 'warm' || step === 'count' || step === 'run');
+  useEffect(() => {
+    unsaved.current = step === 'run' || step === 'done';
+    return () => {
+      unsaved.current = false;
+    };
+  }, [step, unsaved]);
+
+  function begin() {
+    update((d) => ({ ...d, settings: { ...d.settings, walkPrefs: prefs } }));
+    setStep(prefs.warmup ? 'warm' : 'count');
+  }
+  function stop(s: number) {
+    if (s < 30) {
+      unsaved.current = false;
+      notify('Caminhada não salva', 'Durou menos de 30 segundos.');
+      return onCancel();
+    }
+    setSeconds(s);
+    setStep('done');
+  }
+
+  if (step === 'prep') return <WalkPrep prefs={prefs} onChange={setPrefs} onStart={begin} />;
+  if (step === 'warm') return <MovesRun x={WARMUP} label="Aquecimento" endCue="Aquecimento concluído." onEnd={() => setStep('count')} onSkipAll={() => setStep('count')} />;
+  if (step === 'count') return <WalkCount onEnd={() => setStep('run')} />;
+  if (step === 'run') return <WalkRun prefs={prefs} awake={awake} onStop={stop} />;
+  return (
+    <WalkDone
+      prefs={prefs}
+      seconds={seconds}
+      onCancel={onCancel}
+      onSave={(s, lines) => {
+        unsaved.current = false;
+        finish(s, s.title, lines);
+      }}
+      onStretch={(s) => {
+        unsaved.current = false;
+        onStretch(s);
+      }}
+    />
+  );
+}
+
+function WalkPrep({ prefs, onChange, onStart }: { prefs: WalkPrefs; onChange: (p: WalkPrefs) => void; onStart: () => void }) {
+  const { data } = useStore();
+  const care = data.profile.limits.some((l) => l === 'joelho' || l === 'costas');
+  const set = (x: Partial<WalkPrefs>) => onChange({ ...prefs, ...x });
   return (
     <>
+      <div className="pr-scroll">
+        <span className="pr-label left">Preparar</span>
+        <h2 className="left">Como vai ser hoje?</h2>
+        <div className="walk-modes" role="radiogroup" aria-label="Modo">
+          {WALK_MODES.map((m) => (
+            <button key={m.value} type="button" role="radio" aria-checked={prefs.mode === m.value} className={prefs.mode === m.value ? 'on' : ''} onClick={() => set({ mode: m.value })}>
+              <span aria-hidden="true">{m.emoji}</span>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {prefs.mode === 'trote' && (
+          <div className="ex-card">
+            <div>
+              <strong>Intervalo</strong>
+              <div className="muted small">Minutos caminhando + trotando, repetindo</div>
+            </div>
+            <Chips
+              label="Intervalo"
+              value={`${prefs.walk}+${prefs.jog}`}
+              onChange={(v) => {
+                const [walk, jog] = v.split('+').map(Number);
+                set({ walk, jog });
+              }}
+              options={INTERVALS.map(([w, j]) => ({ value: `${w}+${j}`, label: `${w} + ${j} min` }))}
+            />
+          </div>
+        )}
+        <div className="field">
+          <span className="field-label">Meta de tempo (opcional)</span>
+          <Chips label="Meta de tempo" value={String(prefs.goal)} onChange={(v) => set({ goal: Number(v) })} options={WALK_GOALS.map((g) => ({ value: String(g), label: g ? `${g} min` : 'Sem meta' }))} />
+        </div>
+        <div className="ex-card">
+          <div className="toggle-row">
+            <span>
+              <strong>Aquecer antes ({WARMUP.minutes} min)</strong>
+              <span className="muted small">Movimentos leves, sem ficar parado(a)</span>
+            </span>
+            <Toggle label="Aquecer antes" checked={prefs.warmup} onChange={(warmup) => set({ warmup })} />
+          </div>
+        </div>
+        {care && <p className="muted small">Respeite seus limites; na dúvida, fale com um profissional.</p>}
+      </div>
+      <div className="pr-foot">
+        <button type="button" className="btn primary" onClick={onStart}>
+          {prefs.warmup ? 'Aquecer e começar' : 'Começar'}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function WalkCount({ onEnd }: { onEnd: () => void }) {
+  const [n, setN] = useState(3);
+  useEffect(() => {
+    vibrate(80);
+    say(String(n));
+    const t = window.setTimeout(() => (n > 1 ? setN(n - 1) : onEnd()), 1000);
+    return () => window.clearTimeout(t);
+  }, [n]);
+  return (
+    <div className="pr-body">
+      <span className="pr-label">Prepare-se</span>
+      <strong key={n} className="walk-count tabular" role="timer" aria-live="assertive">
+        {n}
+      </strong>
+      <p className="muted small">Deixe o app aberto enquanto caminha.</p>
+    </div>
+  );
+}
+
+function WalkRun({ prefs, awake, onStop }: { prefs: WalkPrefs; awake: boolean; onStop: (seconds: number) => void }) {
+  const sw = useStopwatch();
+  const trot = prefs.mode === 'trote';
+  const ph = trot ? phaseAt(sw.elapsed, prefs.walk, prefs.jog) : null;
+  const goal = prefs.goal * 60;
+  const reached = goal > 0 && sw.elapsed >= goal;
+  useEffect(() => {
+    vibrate(ph?.jog ? [250, 100, 250] : 400);
+    bell(true);
+    if (ph) say(ph.jog ? `Trote por ${minText(prefs.jog)}.` : `Caminhe por ${minText(prefs.walk)}.`);
+    else say('Vamos lá!');
+  }, [ph?.index]);
+  useEffect(() => {
+    if (!reached) return;
+    vibrate([200, 100, 200, 100, 200]);
+    bell();
+    say('Meta alcançada. Muito bem!');
+    notify('Meta alcançada', `${minText(prefs.goal)}. Pode continuar, se quiser.`);
+  }, [reached]);
+  return (
+    <div className={`walk-run${ph?.jog ? ' jog' : ''}`}>
       <div className="pr-body">
-        <span className="pr-label">Caminhada e corrida</span>
-        <Chips label="Tipo" value={kind} onChange={setKind} options={[{ value: 'Caminhada', label: 'Caminhada' }, { value: 'Corrida', label: 'Corrida' }]} />
-        <span className="pr-clock big tabular">{mmss(sw.elapsed)}</span>
-        <p className="muted small">O GPS fica para uma próxima versão. No fim, anote a distância se quiser.</p>
+        <span className="pr-label">{walkTitle(prefs.mode)}</span>
+        {ph && (
+          <div className="walk-phase">
+            <span aria-live="polite">{ph.jog ? '🏃 Trote' : '🚶 Caminhe'}</span>
+            <b className="tabular">{mmss(ph.left)}</b>
+          </div>
+        )}
+        <span className="pr-clock walk-clock tabular" role="timer">
+          {mmss(Math.floor(sw.elapsed))}
+        </span>
+        {goal > 0 && (
+          <div className="walk-goal">
+            <div className="progress">
+              <div className="green" style={{ width: `${Math.min(100, (sw.elapsed / goal) * 100)}%` }} />
+            </div>
+            <span className="muted small">{reached ? `Meta de ${prefs.goal} min alcançada` : `Meta: ${prefs.goal} min`}</span>
+          </div>
+        )}
+        <p className="muted small">{sw.isPaused ? 'Em pausa' : `${awake ? 'Tela acesa. ' : ''}No fim, anote a distância se quiser.`}</p>
       </div>
       <div className="pr-foot">
         <button type="button" className="btn" onClick={sw.toggle}>
           {sw.isPaused ? 'Continuar' : 'Pausar'}
         </button>
-        <button type="button" className="btn primary" onClick={() => (sw.elapsed < 30 ? onCancel() : setStopped(sw.elapsed))}>
-          Parar
+        <HoldButton onHold={() => onStop(sw.elapsed)}>Segure para parar</HoldButton>
+      </div>
+    </div>
+  );
+}
+
+/** Botão que só age depois de segurar 1 segundo (dedo, mouse, Enter ou espaço). */
+function HoldButton({ onHold, children }: { onHold: () => void; children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  const act = useRef(onHold);
+  act.current = onHold;
+  useEffect(() => {
+    if (!on) return;
+    const t = window.setTimeout(() => {
+      vibrate(60);
+      act.current();
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [on]);
+  const up = () => setOn(false);
+  return (
+    <button
+      type="button"
+      className={`btn primary hold-btn${on ? ' on' : ''}`}
+      onPointerDown={(e) => e.button === 0 && setOn(true)}
+      onPointerUp={up}
+      onPointerLeave={up}
+      onPointerCancel={up}
+      onBlur={up}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOn(true)}
+      onKeyUp={up}
+    >
+      <i aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
+function WalkDone({ prefs, seconds, onCancel, onSave, onStretch }: { prefs: WalkPrefs; seconds: number; onCancel: () => void; onSave: (s: NewSession, lines: string) => void; onStretch: (s: NewSession) => void }) {
+  const [text, setText] = useState('');
+  const km = parseKm(text);
+  const rhythm = pace(seconds, km);
+  const title = walkTitle(prefs.mode);
+  const jogs = prefs.mode === 'trote' ? jogStats(seconds, prefs.walk, prefs.jog) : null;
+  const kmText = km ? km.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '';
+  const jogText = jogs ? `${jogs.rounds} ${jogs.rounds === 1 ? 'trecho' : 'trechos'} de trote` : '';
+  const session: NewSession = {
+    type: 'caminhada',
+    sub: prefs.mode === 'caminhada' ? '' : prefs.mode,
+    title,
+    minutes: seconds / 60,
+    km,
+    intervals: jogs ? { walk: prefs.walk, jog: prefs.jog, rounds: jogs.rounds } : null,
+  };
+  const lines = `${[minText(seconds / 60), km && `${kmText} km`, rhythm && `${rhythm} min/km`, jogText].filter(Boolean).join(' · ')}.`;
+  return (
+    <>
+      <div className="pr-scroll">
+        <span className="pr-label left">{title} concluída</span>
+        <h2 className="left">Muito bem!</h2>
+        <div className="walk-sum">
+          <div>
+            <b className="tabular">{mmss(Math.floor(seconds))}</b>
+            <span className="muted small">tempo</span>
+          </div>
+          <div>
+            <b className="tabular">{kmText || '—'}</b>
+            <span className="muted small">km</span>
+          </div>
+          <div>
+            <b className="tabular">{rhythm ?? '—'}</b>
+            <span className="muted small">min/km</span>
+          </div>
+        </div>
+        {jogs && jogs.rounds > 0 && (
+          <p className="muted small">
+            {jogText} · {mmss(jogs.seconds)} trotando
+          </p>
+        )}
+        <label className="field">
+          <span className="field-label">Distância em km (opcional)</span>
+          <input className="input" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: 2,5" />
+        </label>
+        <div className="ex-card walk-invite">
+          <div>
+            <strong>Alongar agora? ({STRETCH['depois-caminhada'].minutes} min)</strong>
+            <div className="muted small">Panturrilha, coxa e quadril, com o músculo ainda quente.</div>
+          </div>
+          <button type="button" className="btn" onClick={() => onStretch(session)}>
+            Salvar e alongar
+          </button>
+        </div>
+      </div>
+      <div className="pr-foot">
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Descartar
+        </button>
+        <button type="button" className="btn primary" onClick={() => onSave(session, lines)}>
+          Salvar
         </button>
       </div>
     </>
@@ -941,7 +1252,7 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
           <h2>Caminhada e corrida</h2>
         </div>
         <div className="practice-list">
-          <PracticeRow icon="timer" tone="var(--orange-text)" title="Começar cronômetro" meta="No fim, você anota a distância" onClick={() => open({ kind: 'walk' })} />
+          <PracticeRow icon="timer" tone="var(--orange-text)" title="Preparar e começar" meta="Caminhada, com trote ou corrida" onClick={() => open({ kind: 'walk' })} />
         </div>
         {walks.length > 0 && (
           <ul className="list" style={{ marginTop: 8 }}>
@@ -950,7 +1261,7 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
                 <div className="row-body">
                   <span className="row-title">{x.title}</span>
                   <span className="row-meta">
-                    {x.minutes} min{x.km ? ` · ${String(x.km).replace('.', ',')} km` : ''} · {x.date.split('-').reverse().slice(0, 2).join('/')}
+                    {x.minutes} min{x.km ? ` · ${String(x.km).replace('.', ',')} km` : ''}{x.intervals?.rounds ? ` · ${x.intervals.rounds} de trote` : ''} · {x.date.split('-').reverse().slice(0, 2).join('/')}
                   </span>
                 </div>
               </li>

@@ -107,6 +107,11 @@ export const FIGURES: Record<string, Figure> = {
   posterior: { A: { ...SIT, a: [-80, -80], b: [-78, -78] }, B: { ...SIT, t: -25, h: -15, a: [10, 10], b: [12, 12] } },
   'panturrilha-parede': { prop: 'parede-frente', A: { t: -75, a: [-10, -10], b: [-8, -8], l: [80, 100], r: [112, 112] }, B: { t: -60, a: [-20, -20], b: [-18, -18], l: [70, 105], r: [122, 122] } },
   peitoral: { A: { ...STAND, a: [180, 180] }, B: { ...STAND, t: -95, h: -95, a: [172, 176] } },
+  // ----- Antes e depois da caminhada (M35.1) -----
+  marcha: { A: { ...STAND, l: [5, 95], a: [115, 60], b: [65, 10] }, B: { ...STAND, r: [5, 95], a: [65, 10], b: [115, 60] } },
+  tornozelo: { A: { ...STAND, l: [55, 85], fl: -30 }, B: { ...STAND, l: [55, 85], fl: 60 } },
+  'balanco-perna': { A: { ...STAND, l: [125, 130], a: [60, 50] }, B: { ...STAND, l: [45, 40], a: [120, 110] } },
+  quadril: { A: LUNGE, B: { ...LUNGE, l: [25, 105], r: [135, 178] } },
   // ----- Yoga (M57) -----
   montanha: { front: true, A: FRONT, B: { ...FRONT, a: [104, 98], b: [76, 82] } },
   saudacao: { front: true, A: FRONT, B: { ...FRONT, a: [-135, -135], b: [-45, -45] } },
@@ -128,6 +133,7 @@ const STRETCH_FIGS: [string, string][] = [
   ['Braço cruzado', 'braco-cruzado'], ['Mãos atrás', 'maos-atras'], ['Joelhos ao peito', 'joelhos-peito'], ['Torção deitado', 'torcao-deitado'],
   ['Postura da criança', 'crianca'], ['Ponte', 'ponte'], ['Quadríceps', 'quadriceps'], ['Posterior da coxa', 'posterior'],
   ['Panturrilha', 'panturrilha-parede'], ['Peitoral', 'peitoral'],
+  ['Marcha no lugar', 'marcha'], ['Círculos de tornozelo', 'tornozelo'], ['Balanço de pernas', 'balanco-perna'], ['Braços em círculo', 'circulos'], ['Quadril', 'quadril'],
 ];
 export const stretchFigure = (move: string) => STRETCH_FIGS.find(([p]) => move.startsWith(p))?.[1] ?? 'respirar';
 
