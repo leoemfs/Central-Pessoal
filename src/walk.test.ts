@@ -32,8 +32,10 @@ test('distância digitada e ritmo', () => {
 test('escolhas lembradas: dados antigos ganham o padrão e valores estranhos são corrigidos', () => {
   assert.deepEqual(normalize({}).settings.walkPrefs, defaultWalkPrefs());
   assert.deepEqual(normalizeWalkPrefs({ mode: 'voar', walk: 9, jog: 1, goal: 7 }), defaultWalkPrefs());
-  const p = { mode: 'trote', walk: 4, jog: 2, goal: 30, warmup: false };
+  const p = { mode: 'trote', walk: 4, jog: 2, goal: 0, warmup: false, gps: true, goalKm: 3, saveRoute: true };
   assert.deepEqual(normalize(JSON.parse(JSON.stringify({ settings: { walkPrefs: p } }))).settings.walkPrefs, p);
+  assert.equal(normalizeWalkPrefs({ ...p, gps: false }).goalKm, 0, 'meta em km só com GPS');
+  assert.equal(normalizeWalkPrefs({ ...p, goal: 30 }).goalKm, 0, 'uma meta só');
 });
 
 test('sessão com trote guarda os intervalos e continua ligada ao hábito de caminhada', () => {

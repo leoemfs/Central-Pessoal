@@ -1,6 +1,7 @@
 import { BEFORE_NEWS, LATEST } from './novidades.ts';
 import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession, RitualAnswer } from './types.ts';
 import { defaultWalkPrefs, normalizeWalkPrefs } from './walk.ts';
+import { normalizeRoute } from './gps.ts';
 import { DEFAULT_SIDE_CARDS, normalizeSideCards } from './cardLayout.ts';
 import { DEFAULT_SIDE_SHORTCUTS, normalizeShortcuts } from './moduleBar.ts';
 import { stableId, toISO, uid, todayISO } from './utils.ts';
@@ -311,7 +312,7 @@ export function normalize(raw: unknown): AppData {
     moods: normalizeMoods(r.moods),
     budgets: isRec(r.budgets) ? Object.fromEntries(Object.entries(r.budgets).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > 0)) : {},
     ...normalizeListData(r),
-    sessions: list<PracticeSession>(r.sessions).filter((x) => typeof x.date === 'string' && typeof x.type === 'string' && typeof x.minutes === 'number'),
+    sessions: list<PracticeSession>(r.sessions).filter((x) => typeof x.date === 'string' && typeof x.type === 'string' && typeof x.minutes === 'number').map((x) => (x.route ? { ...x, route: normalizeRoute(x.route) } : x)),
     purchases: list<Record<string, unknown>>(r.purchases)
       .filter((p) => typeof p.id === 'string' && typeof p.date === 'string' && typeof p.total === 'number')
       .map((p) => ({ id: p.id as string, date: p.date as string, listId: String(p.listId ?? ''), listName: String(p.listName ?? ''), store: String(p.store ?? ''), total: p.total as number, items: typeof p.items === 'number' ? p.items : 0,
