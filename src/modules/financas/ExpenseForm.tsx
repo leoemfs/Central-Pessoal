@@ -13,6 +13,7 @@ import { ScopeSheet } from './ScopeSheet';
 import { AccountPicker, useBalanceHint, useCategoryOf } from './shared';
 import { voucherBalance } from '../../vouchers';
 import { ACCOUNT_METHODS, defaultAccount } from '../../accounts';
+import { expenseName, quickCategories } from '../../finWidgets';
 import type { Entendido } from '../../falar';
 
 const KINDS: { value: ExpenseKind; icon: IconName; hint: string }[] = [
@@ -30,6 +31,8 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const { data, update } = useStore();
   const categoryOf = useCategoryOf();
   const inSeries = Boolean(editing?.seriesId);
+  // E79: despesa nova pelo + já vem com a categoria do último gasto, logo abaixo do valor (editar e voz seguem como eram).
+  const isNew = !editing && !preset;
 
   const [cents, setCents] = useState(editing ? Math.round(editing.amount * 100) : (preset?.cents ?? 0));
   const [kind, setKind] = useState<ExpenseKind>(editing?.kind ?? (preset?.parcelas ? 'parcelada' : 'avulsa'));
@@ -44,7 +47,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const balanceHint = useBalanceHint();
   const [date, setDate] = useState(editing ? (editing.purchaseDate ?? editing.dueDate) : (preset?.date ?? initialDate ?? todayISO()));
   const [description, setDescription] = useState(editing?.description ?? preset?.description ?? '');
-  const [categoryId, setCategoryId] = useState<string | null>(editing?.categoryId ?? preset?.categoryId ?? null);
+  const [categoryId, setCategoryId] = useState<string | null>(() => (isNew ? quickCategories(data, todayISO()).last : (editing?.categoryId ?? preset?.categoryId ?? null)));
   const [paidNow, setPaidNow] = useState(!preset || PAID_ON_THE_SPOT.includes(preset.method));
   const [catListOpen, setCatListOpen] = useState(false);
   const [catSheet, setCatSheet] = useState(false);
@@ -61,6 +64,8 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const lockMethod = inSeries; // em séries, forma de pagamento e cartão não mudam
   const usesAccount = ACCOUNT_METHODS.includes(method);
   const lockDate = inSeries && Boolean(editing?.cardId);
+  // Conta fixa e parcelada precisam de nome: é ele que diz qual conta é qual nos meses seguintes.
+  const descOptional = isNew && kind === 'avulsa';
   const value = cents / 100;
   const amounts = kind === 'parcelada' ? (amountMode === 'total' ? splitAmount(value, count) : Array<number>(count).fill(value)) : [value];
 
@@ -101,7 +106,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   function validate(): boolean {
     if (cents <= 0) return fail('Informe o valor.');
     if (!date) return fail('Informe a data.');
-    if (!description.trim()) return fail('Descreva a despesa.');
+    if (!description.trim() && !descOptional) return fail('Descreva a despesa.');
     if (!categoryId) return fail('Escolha uma categoria.');
     if (isCard && !card) return fail('Escolha o cartão.');
     if (isVoucher && !voucher) return fail('Escolha o vale (ou cadastre um).');
@@ -121,7 +126,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
       update((d) =>
         addExpense(d, {
           kind,
-          description: description.trim(),
+          description: descOptional ? expenseName(d, categoryId, description) : description.trim(),
           categoryId: categoryId!,
           method,
           cardId: isCard ? cardId : null,
@@ -151,6 +156,45 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
 
   const selectedCat = categoryId ? categoryOf(categoryId) : null;
   const amountLabel = kind === 'parcelada' ? (amountMode === 'total' ? 'Valor total da compra' : 'Valor de cada parcela') : 'Valor da despesa';
+
+  const descField = (
+    <Field label={descOptional ? 'Descrição (opcional)' : 'Descrição'} hint={descOptional && selectedCat && !description.trim() ? `Se ficar vazia, entra como "${selectedCat.name}".` : undefined}>
+      <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Parcela da moto, internet…" />
+    </Field>
+  );
+  const catField = (
+    <div className="field">
+      <span className="field-label">Categoria</span>
+      <div className="select-list">
+        <button type="button" className="select-trigger" aria-expanded={catListOpen} onClick={() => setCatListOpen((o) => !o)}>
+          {selectedCat ? <CategoryBadge icon={selectedCat.icon} color={selectedCat.color} size={30} /> : null}
+          <span className={`grow${selectedCat ? '' : ' muted'}`}>{selectedCat ? selectedCat.name : 'Selecione uma categoria'}</span>
+          <Icon name={catListOpen ? 'up' : 'down'} size={18} />
+        </button>
+        {catListOpen && (
+          <>
+            {data.categories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={c.id === categoryId ? 'on' : ''}
+                onClick={() => {
+                  setCategoryId(c.id);
+                  setCatListOpen(false);
+                }}
+              >
+                <CategoryBadge icon={c.icon} color={c.color} size={30} />
+                <span>{c.name}</span>
+              </button>
+            ))}
+            <button type="button" className="add" onClick={() => setCatSheet(true)}>
+              <Icon name="plusCircle" /> Cadastrar nova categoria
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -239,6 +283,13 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
           </div>
         )}
 
+        {isNew && (
+          <>
+            {catField}
+            {descField}
+          </>
+        )}
+
         <div className="field">
           <span className="field-label">Pago com</span>
           {lockMethod ? (
@@ -319,41 +370,12 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
           </div>
         )}
 
-        <Field label="Descrição">
-          <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Parcela da moto, internet…" />
-        </Field>
-
-        <div className="field">
-          <span className="field-label">Categoria</span>
-          <div className="select-list">
-            <button type="button" className="select-trigger" aria-expanded={catListOpen} onClick={() => setCatListOpen((o) => !o)}>
-              {selectedCat ? <CategoryBadge icon={selectedCat.icon} color={selectedCat.color} size={30} /> : null}
-              <span className={`grow${selectedCat ? '' : ' muted'}`}>{selectedCat ? selectedCat.name : 'Selecione uma categoria'}</span>
-              <Icon name={catListOpen ? 'up' : 'down'} size={18} />
-            </button>
-            {catListOpen && (
-              <>
-                {data.categories.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={c.id === categoryId ? 'on' : ''}
-                    onClick={() => {
-                      setCategoryId(c.id);
-                      setCatListOpen(false);
-                    }}
-                  >
-                    <CategoryBadge icon={c.icon} color={c.color} size={30} />
-                    <span>{c.name}</span>
-                  </button>
-                ))}
-                <button type="button" className="add" onClick={() => setCatSheet(true)}>
-                  <Icon name="plusCircle" /> Cadastrar nova categoria
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+        {!isNew && (
+          <>
+            {descField}
+            {catField}
+          </>
+        )}
 
         {kind === 'avulsa' && !isCard && !isVoucher && !editing && (
           <div className="toggle-row">
