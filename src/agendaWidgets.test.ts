@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { lerTexto } from './textoLivre.ts';
 import { emptyData } from './data.ts';
 import { allNotices, noticeDone } from './notices.ts';
 import { dayTasks, dayWord, eventWhen, finishTask, nextEvent, quickEvent, quickTask, removeById, reopenTask, taskWhen, todayAndTomorrow, upcomingTasks } from './agendaWidgets.ts';
@@ -77,4 +78,22 @@ test('+ Tarefa entra para hoje e vira aviso; + Compromisso entra no dia tocado c
   const e = quickEvent(d, { title: 'Dentista', date: '2026-12-18', time: '15:00' });
   assert.deepEqual({ ...e.data.events[0], id: '' }, { id: '', title: 'Dentista', date: '2026-12-18', time: '15:00', location: '', description: '', remind: true });
   assert.equal(removeById(e.data, 'events', e.id).events.length, 0);
+});
+
+test('E79: as folhas curtas usam a frase: prazo da tarefa, local e repetição do compromisso; Desfazer tira a série', () => {
+  const d = withData({});
+  const t = lerTexto('pagar a internet sexta', TODAY);
+  const task = quickTask(d, t.title, t.date, now).data.tasks[0];
+  assert.deepEqual([task.title, task.due], ['Pagar a internet', t.date]);
+  assert.ok(t.date! > TODAY);
+  assert.equal(quickTask(d, 'Sem prazo', null, now).data.tasks[0].due, null);
+  const r = lerTexto('dentista sexta 15h na clínica Sorriso', TODAY, { local: true, repete: true });
+  const e = quickEvent(d, { title: r.title, date: r.date!, time: r.time, location: r.location, repeat: r.repeat }).data.events;
+  assert.deepEqual([e.length, e[0].title, e[0].date, e[0].time, e[0].location], [1, 'Dentista', r.date, '15:00', 'Clínica Sorriso']);
+  const w = lerTexto('academia toda segunda 7h', TODAY, { local: true, repete: true });
+  const s = quickEvent(d, { title: w.title, date: w.date!, time: w.time, repeat: w.repeat });
+  assert.equal(s.data.eventSeries.length, 1);
+  assert.ok(s.data.events.length > 40 && s.data.events.every((x) => x.serie === s.id && x.time === '07:00'));
+  const undone = removeById(s.data, 'events', s.id);
+  assert.deepEqual([undone.events.length, undone.eventSeries.length], [0, 0]);
 });

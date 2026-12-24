@@ -8,10 +8,12 @@
  * convite para mandar mensagem depois de uma sessão longa (no sino, como Toque do dia) e
  * "Com quem você esteve esta semana?" na Revisão.
  * N17.5b: widget "Faz tempo que não vê" no Início (com Vi hoje) e pessoas marcadas no Diário.
+ * E79: "Com quem foi o dia" (Diário) já conta como Vi naquele dia, e compromisso com a pessoa segura o
+ * aviso de contato, como a visita marcada.
  */
 import { oncePerSeries } from './repete.ts';
-import type { AppData, CalendarEvent, Person, PersonGroup } from './types.ts';
-import { addDays, fromISO, todayISO, uid } from './utils.ts';
+import type { AppData, CalendarEvent, JournalEntry, Person, PersonGroup } from './types.ts';
+import { addDays, fromISO, todayISO, toISO, uid } from './utils.ts';
 
 export const PERSON_GROUPS: { value: PersonGroup; label: string }[] = [
   { value: 'familia', label: 'Família' },
@@ -211,10 +213,22 @@ export function contactStatus(p: Person, today: string = todayISO()): ContactVie
   return { person: p, due, away: Math.max(0, daysBetween(base, today)), late: daysBetween(due, today) };
 }
 
-/** Quem passou do prazo, o mais atrasado primeiro. Visita marcada daqui para a frente segura o aviso. */
-export function overdueContacts(people: Person[], today: string = todayISO()): ContactView[] {
+/** Compromisso que se repete só segura o aviso perto do dia (senão o "todo ano" calaria o ano inteiro). */
+export const MEET_REPEAT_DAYS = 31;
+
+/** Quem já tem encontro marcado de hoje em diante: visita (na ficha) ou compromisso com a pessoa (na Agenda). */
+export function withMeeting(people: Person[], events: CalendarEvent[], today: string = todayISO()): Set<string> {
+  const near = addDays(today, MEET_REPEAT_DAYS);
+  const out = new Set(people.filter((p) => p.visit && p.visit.date >= today).map((p) => p.id));
+  for (const e of events) if (e.people?.length && e.date >= today && (!e.serie || e.date <= near)) e.people.forEach((id) => out.add(id));
+  return out;
+}
+
+/** Quem passou do prazo, o mais atrasado primeiro. Encontro marcado daqui para a frente segura o aviso. */
+export function overdueContacts(people: Person[], today: string = todayISO(), events: CalendarEvent[] = []): ContactView[] {
+  const soon = withMeeting(people, events, today);
   return people
-    .filter((p) => !(p.visit && p.visit.date >= today))
+    .filter((p) => !soon.has(p.id))
     .map((p) => contactStatus(p, today))
     .filter((c): c is ContactView => c !== null && c.late > 0)
     .sort((a, b) => b.late - a.late || a.person.name.localeCompare(b.person.name, 'pt-BR'));
@@ -398,9 +412,9 @@ export function offlinePhrase(people: Person[], today: string = todayISO()): str
 
 /** Alguém para mandar mensagem: quem passou do prazo primeiro, senão quem você não vê há mais tempo.
  *  Null sem pessoas ou se você já viu ou falou com alguém hoje (o convite já foi atendido). */
-export function messageInvite(people: Person[], today: string = todayISO()): Person | null {
+export function messageInvite(people: Person[], today: string = todayISO(), events: CalendarEvent[] = []): Person | null {
   if (!people.length || people.some((p) => p.seen.includes(today) || p.talked.includes(today))) return null;
-  return overdueContacts(people, today)[0]?.person ?? byLongestAway(people)[0];
+  return overdueContacts(people, today, events)[0]?.person ?? byLongestAway(people)[0];
 }
 
 export interface WeekCompany {
@@ -434,13 +448,14 @@ export interface MissView {
 }
 
 /** Quem faz tempo que você não vê: primeiro quem passou do prazo escolhido; depois, sem intervalo,
- *  quem está há 30 dias ou mais sem contato. Fica fora quem tem visita marcada, quem já foi visto
+ *  quem está há 30 dias ou mais sem contato. Fica fora quem tem encontro marcado, quem já foi visto
  *  ou falado hoje e quem está dentro do prazo. Tom carinhoso: só mostra, nunca cobra. */
-export function missingPeople(people: Person[], today: string = todayISO(), max = MISS_MAX): MissView[] {
+export function missingPeople(people: Person[], today: string = todayISO(), max = MISS_MAX, events: CalendarEvent[] = []): MissView[] {
+  const soon = withMeeting(people, events, today);
   const late: { v: MissView; late: number }[] = [];
   const quiet: MissView[] = [];
   for (const p of people) {
-    if (p.visit && p.visit.date >= today) continue;
+    if (soon.has(p.id)) continue;
     const last = lastSeen(p);
     const base = last ?? (isDay(p.createdAt.slice(0, 10)) ? p.createdAt.slice(0, 10) : today);
     const away = Math.max(0, daysBetween(base, today));
@@ -520,17 +535,34 @@ export function metAskTitle(a: MetAsk): string {
 /** Rótulo do botão: "Vi" para uma pessoa, "Vi os dois", "Vi todos". */
 export const metAskYes = (n: number): string => (n === 1 ? 'Vi' : n === 2 ? 'Vi os dois' : 'Vi todos');
 
+/** Marca "Vi" num dia para estas pessoas (só quem ainda não tem). Sem mudança, devolve o mesmo objeto. */
+export function seeOn(d: AppData, ids: string[], day: string): AppData {
+  const need = (p: Person) => ids.includes(p.id) && !p.seen.includes(day);
+  return d.people.some(need) ? { ...d, people: d.people.map((p) => (need(p) ? toggleSeen(p, day) : p)) } : d;
+}
+
+/** Desfazer do `seeOn`. */
+export function unseeOn(d: AppData, ids: string[], day: string): AppData {
+  return { ...d, people: d.people.map((p) => (ids.includes(p.id) && p.seen.includes(day) ? toggleSeen(p, day) : p)) };
+}
+
 /** Marca "Vi" no dia do compromisso para as pessoas dele (só quem ainda não tem). */
 export function markMet(d: AppData, eventId: string): AppData {
   const e = d.events.find((x) => x.id === eventId);
-  if (!e?.people?.length) return d;
-  let changed = false;
-  const people = d.people.map((p) => {
-    if (!e.people!.includes(p.id) || p.seen.includes(e.date)) return p;
-    changed = true;
-    return toggleSeen(p, e.date);
-  });
-  return changed ? { ...d, people } : d;
+  return e?.people?.length ? seeOn(d, e.people, e.date) : d;
+}
+
+/**
+ * E79: "Com quem foi o dia" conta como Vi no dia do registro. Devolve quem ainda não tinha o Vi.
+ * Ao editar, só vale para quem entrou agora (ou se o dia do registro mudou): corrigir um texto antigo
+ * não marca ninguém, nem volta um Vi que foi desfeito. Dia no futuro não conta.
+ */
+export function journalMet(d: AppData, e: JournalEntry, before?: JournalEntry, today: string = todayISO()): { day: string; people: Person[] } {
+  const dayOfEntry = (x: JournalEntry) => toISO(new Date(x.createdAt));
+  const day = dayOfEntry(e);
+  if (d.settings.hiddenModules.includes('pessoas') || day > today) return { day, people: [] };
+  const had = before && dayOfEntry(before) === day ? before.people ?? [] : [];
+  return { day, people: eventPeople(d.people, e.people).filter((p) => !had.includes(p.id) && !p.seen.includes(day) && toggleSeen(p, day).seen.includes(day)) };
 }
 
 /** O texto do Local é um link (http ou https)? */
