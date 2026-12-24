@@ -5,10 +5,12 @@
  * - Hábito, bloco e "Já treinei" ligados a Treino são o mesmo treino: contam 1 na semana e desfazem juntos.
  * - "Vou dormir" (ou registrar a noite) conclui o bloco do sono; Feito no bloco, à noite, grava a hora de deitar.
  * - Dieta do dia e hora de deitar marcam os hábitos ligados a elas (`saudeHabitos.ts`).
+ * - Noite fora do normal e treino marcam as fichas Sono e Exercício do Humor do dia (`mood.ts`).
  * O que foi feito de verdade (treino pela ficha, noite registrada, água bebida) nunca é apagado por um Desfazer.
  */
 import type { AppData, Habit, RoutineBlock } from './types.ts';
 import { isQuantity } from './habits.ts';
+import { syncAutoTags } from './mood.ts';
 import { linkMatches, markTrained, undoPractice } from './practices.ts';
 import { blocksFor, followBlock, habitBlocks, isExtraPiece, markKey, markOf, practiceBlocks, setMarks, toMin, type DayBlock } from './rotinas.ts';
 import { cancelNight, goToBed, openNight, wakeDayOpen } from './saude.ts';
@@ -109,7 +111,7 @@ function blockOff(d: AppData, b: DayBlock, day: string): AppData {
 
 /** Um passo: olha o que mudou de `prev` para `next` e leva para os outros lugares. */
 function step(prev: AppData, next: AppData, clock: Clock): AppData {
-  let d = syncHealthHabits(prev, next);
+  let d = syncAutoTags(prev, syncHealthHabits(prev, next));
   if (prev.habits !== next.habits) {
     const old = new Map(prev.habits.map((h) => [h.id, h]));
     for (const h of next.habits) {
