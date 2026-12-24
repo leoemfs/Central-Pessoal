@@ -11,15 +11,16 @@ import { ExpenseDetail } from './financas/ExpenseDetail';
 import {
   addItemFromText, addListCategory, addPrice, AISLES, bestPrice, categoryOf, deleteListCategory, finishShopping, kindOf, latestPrices, launchBought, LIST_COLORS,
   LIST_ICONS, LIST_KINDS, listEstimate, oddPrice, newItem, newList, perUnit, priceCheck, qtyText, removeItem, scaledQty, sendIngredients, sizeText, toggleItem, uncheckAll,
-  updateItem, updateList, updateListCategory, variantLabel, itemCost, purchaseHistory, ensureProduct, findCatalog, marketEstimate, matchKey, parseItemText,
+  amountText, chooseProduct, linkOptions, pendingLink, pricedProducts, readItem, updateItem, updateList, updateListCategory, variantLabel, itemCost, purchaseHistory, findCatalog, marketEstimate, matchKey, parseItemText,
   catalogByAisle, createListWithItems, MARKET_CAT, packLabel, priceCategories, updateProduct, deleteProduct, updatePriceEntry, deletePriceEntry, mergeProducts,
   priceRange, productSuggestions, addShopItem, cheapest, ensureCategoryProduct, productsWithoutPrice, sizeOptions, packCount, payItem, paidTotal, lastPurchase,
 } from '../lists';
 import { defaultAccount } from '../accounts';
-import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
+import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
+import { notifyLinked, WhichProduct } from './ligaProduto';
 import { WatchList, WatchSheet } from './Assistir';
 import { watchCounts, watchList } from '../assistir';
 import { forgetShared, sharedNow } from '../compartilhado';
@@ -718,23 +719,34 @@ function AddRow({ placeholder, onAdd, withValue }: { placeholder: string; onAdd:
   );
 }
 
-function CheckRow({ l, it, meta, end, onOpen, onCheck }: { l: UserList; it: ListItem; meta?: string; end?: ReactNode; onOpen: () => void; onCheck?: () => void }) {
+function CheckRow({ l, it, meta, end, below, onOpen, onCheck }: { l: UserList; it: ListItem; meta?: string; end?: ReactNode; below?: ReactNode; onOpen: () => void; onCheck?: () => void }) {
   const { update } = useStore();
+  const amount = it.unit === 'R$' ? '' : amountText(it);
   return (
-    <li className={`row check-row${it.done ? ' done' : ''}`}>
+    <li className={`row check-row${it.done ? ' done' : ''}${below ? ' has-below' : ''}`}>
       <button type="button" className={`check round${it.done ? ' on' : ''}`} aria-pressed={it.done} aria-label={`Marcar ${it.text}`} onClick={() => (onCheck && !it.done ? onCheck() : update(toggleItem(l.id, it.id)))}>
         {it.done && <Icon name="check" size={14} />}
       </button>
       <button type="button" className="row-body link-row" onClick={onOpen}>
         <span className="row-title">
           {it.text}
-          {it.qty !== null && it.unit !== 'R$' && <span className="muted"> · {fmtNum(it.qty)} {it.unit}</span>}
+          {amount && <span className="muted"> · {amount}</span>}
         </span>
         {meta && <span className="row-meta">{meta}</span>}
       </button>
       {end}
+      {below}
     </li>
   );
+}
+
+/** Produtos com preço que servem para o item: o que já está ligado (se tem outro nome) e os parecidos. */
+function productChoices(data: AppData, it: ListItem): Product[] {
+  const name = parseItemText(it.text).text;
+  const key = matchKey(name);
+  const cur = data.products.find((p) => p.id === it.productId);
+  const others = linkOptions({ ...data, lists: [] }, { qty: null, unit: '', text: name }).options.filter((p) => matchKey(p.name) !== key);
+  return cur && matchKey(cur.name) !== matchKey(it.text) && !others.some((p) => p.id === cur.id) ? [cur, ...others] : others;
 }
 
 function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () => void }) {
@@ -746,8 +758,11 @@ function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () 
   const [aisle, setAisle] = useState(it.aisle || 'Outros');
   const [price, setPrice] = useState(fmtNum(it.price));
   const [store, setStore] = useState(it.store);
-  const prod = data.products.find((p) => p.id === it.productId);
-  const packs = prod ? sizeOptions(data, prod) : [];
+  // E79: produto de Preços do item ('' = nenhum desses). `null` = a pessoa não mexeu.
+  const [link, setLink] = useState<string | null>(null);
+  const prod = data.products.find((p) => p.id === (link || it.productId));
+  const packs = prod && link !== '' ? sizeOptions(data, prod) : [];
+  const links = k === 'mercado' ? productChoices(data, it) : [];
   const best = k === 'compras' && it.productId ? cheapest(data, it.productId) : null;
   const [packKey, setPackKey] = useState(() => {
     const i = packs.findIndex((x) => it.pack && x.size === it.pack.size && x.sizeUnit === it.pack.sizeUnit);
@@ -774,9 +789,25 @@ function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () 
             className="btn primary"
             onClick={() => {
               const newText = text.trim() || it.text;
-              if ((k === 'mercado' || k === 'compras') && (matchKey(newText) !== matchKey(it.text) || !it.productId)) {
+              const renamed = matchKey(newText) !== matchKey(it.text) || !it.productId;
+              if (k === 'mercado' && link !== null) {
+                // Trocou o produto: o tamanho escrito no nome ou na quantidade é lido de novo para ele.
+                update((d) => chooseProduct(l.id, it.id, link || null)(updateItem(l.id, it.id, { text: newText, qty: parseNum(qty), unit })(d)));
+                update(updateItem(l.id, it.id, { aisle, store, ...(packKey !== '' ? { pack: packs[Number(packKey)] ?? null } : {}) }));
+                return onClose();
+              }
+              if (k === 'mercado' && renamed) {
+                // Nome novo: lê de novo o produto (e o tamanho, se a quantidade estiver vazia, como em "arroz 5 kg").
+                const amount = parseNum(qty) !== null ? { qty: parseNum(qty), unit } : undefined;
+                const patch = (item: ReturnType<typeof readItem>['item']) => ({ ...item, aisle: aisle === (it.aisle || 'Outros') ? item.aisle : aisle, store });
                 update((d) => {
-                  const r = k === 'compras' ? ensureCategoryProduct(d, newText, l.categoryId) : ensureProduct(d, newText, unit);
+                  const r = readItem(d, newText, { amount });
+                  return updateItem(l.id, it.id, patch(r.item))(r.data);
+                });
+                return onClose();
+              } else if (k === 'compras' && renamed) {
+                update((d) => {
+                  const r = ensureCategoryProduct(d, newText, l.categoryId);
                   return updateItem(l.id, it.id, { productId: r.product.id })(r.data);
                 });
               }
@@ -800,6 +831,23 @@ function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () 
           <Field label="Unidade">
             <input className="input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={k === 'receita' ? 'xícara, colher, un' : 'kg, L, un, pacote'} />
           </Field>
+        </div>
+      )}
+      {links.length > 0 && (
+        <div className="field">
+          <span className="field-label">Produto em Preços</span>
+          <Chips
+            label="Produto em Preços"
+            value={link ?? (links.some((p) => p.id === it.productId) ? (it.productId ?? '') : '')}
+            onChange={(id) => {
+              const to = data.products.find((p) => p.id === id);
+              setLink(id);
+              setPackKey('');
+              if (to) setAisle(to.aisle);
+            }}
+            options={[...links.map((p) => ({ value: p.id, label: p.name })), { value: '', label: 'Nenhum desses' }]}
+          />
+          <span className="field-hint">É daqui que sai o preço deste item.</span>
         </div>
       )}
       {k === 'mercado' && packs.length > 0 && (
@@ -870,7 +918,7 @@ function ListFooter({ l, children }: { l: UserList; children?: ReactNode }) {
 }
 
 function MarketList({ l }: { l: UserList }) {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const [item, setItem] = useState<ListItem | null>(null);
   const [product, setProduct] = useState<string | null>(null);
   const [finish, setFinish] = useState(false);
@@ -883,6 +931,7 @@ function MarketList({ l }: { l: UserList }) {
   };
   const latest = useMemo(() => latestPrices(data), [data]);
   const est = useMemo(() => marketEstimate(data, l), [data, l]);
+  const priced = useMemo(() => pricedProducts(data), [data]);
   const storeName = (id: string) => data.stores.find((s) => s.id === id)?.name ?? '';
   // M25: em cima só o que falta, por corredor; o que foi marcado desce para "No carrinho".
   const open = l.items.filter((i) => !i.done);
@@ -891,6 +940,9 @@ function MarketList({ l }: { l: UserList }) {
   const row = (it: ListItem) => {
     const b = it.productId ? bestPrice(data, it.productId, undefined, latest, it.pack) : null;
     const prod = data.products.find((p) => p.id === it.productId);
+    const which = pendingLink(data, it, priced);
+    // Ligado a um produto com outro nome: o nome dele aparece antes do preço.
+    const from = prod && matchKey(prod.name) !== matchKey(it.text) ? `${prod.name} · ` : '';
     return (
       <CheckRow
         key={it.id}
@@ -902,7 +954,7 @@ function MarketList({ l }: { l: UserList }) {
           it.done && it.paid
             ? `Pago: ${formatMoney(it.paid)}`
             : b
-            ? `Melhor: ${formatMoney(itemCost(it, b, prod))}${b.variant.brand ? ` ${b.variant.brand}` : ''} no ${storeName(b.storeId)}${isOld(b.date) ? ` · preço de ${formatDMY(b.date)}` : ''}`
+            ? `${from}Melhor: ${formatMoney(itemCost(it, b, prod))}${b.variant.brand ? ` ${b.variant.brand}` : ''} no ${storeName(b.storeId)}${isOld(b.date) ? ` · preço de ${formatDMY(b.date)}` : ''}`
             : 'Sem preço anotado'
         }
         end={
@@ -912,6 +964,7 @@ function MarketList({ l }: { l: UserList }) {
             </button>
           ) : undefined
         }
+        below={which.length > 0 ? <WhichProduct data={data} update={update} listId={l.id} it={it} options={which} /> : undefined}
       />
     );
   };
@@ -983,7 +1036,7 @@ function MarketList({ l }: { l: UserList }) {
       <MarketAddRow l={l} />
       {l.items.length === 0 ? (
         <section className="card">
-          <Empty>Adicione itens como "2 kg tomate" ou "leite". Os itens com preço anotado mostram onde sai mais barato.</Empty>
+          <Empty>Adicione itens como "2 kg tomate" ou "arroz 5 kg". Os itens com preço anotado mostram onde sai mais barato.</Empty>
         </section>
       ) : (
         aisles.map((a) => (
@@ -1077,7 +1130,8 @@ function PaySheet({ l, it, onClose, onStopAsking }: { l: UserList; it: ListItem;
   const [storeName, setStoreName] = useState('');
   const p = data.products.find((x) => x.id === it.productId);
   const sizes = p ? sizeOptions(data, p) : [{ size: 1, sizeUnit: 'un' as const }];
-  const [sizeKey, setSizeKey] = useState('0');
+  // Abre na embalagem do item ("arroz 5 kg"), se ele tiver uma.
+  const [sizeKey, setSizeKey] = useState(() => String(Math.max(0, sizes.findIndex((x) => x.size === it.pack?.size && x.sizeUnit === it.pack.sizeUnit))));
   const pack = sizes[Number(sizeKey)] ?? sizes[0];
   const [count, setCount] = useState(fmtNum(packCount(it, p, pack)));
   const [price, setPrice] = useState('');
@@ -1180,7 +1234,10 @@ function MarketAddRow({ l }: { l: UserList }) {
   const sugs = text.trim() ? productSuggestions(data, parsed.text) : [];
   const add = (name?: string) => {
     if (!text.trim()) return;
-    update(addItemFromText(l.id, name ? (parsed.qty !== null ? `${parsed.qty} ${parsed.unit} ${name}` : name) : text.trim()));
+    const id = uid();
+    const put = addItemFromText(l.id, text.trim(), { id }, name);
+    update(put);
+    if (!name) notifyLinked(update, put(data), l.id, id);
     setText('');
     input.current?.focus();
   };
@@ -1210,7 +1267,7 @@ function MarketAddRow({ l }: { l: UserList }) {
             if (e.key === 'Enter') add();
             if (e.key === 'Escape') setOpen(false);
           }}
-          placeholder='Adicionar: "2 kg tomate"'
+          placeholder='Adicionar: "arroz 5 kg"'
           aria-label="Novo item"
           aria-expanded={open && sugs.length > 0}
           autoComplete="off"

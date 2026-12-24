@@ -24,7 +24,8 @@ export const LISTAS_STEPS: GuideStep[] = [
     icon: 'bag',
     title: 'Lista de mercado',
     text: [
-      'Escreva na caixa **Adicionar** (ex.: "2 kg tomate"). Ao marcar, o item desce para **No carrinho** e o app pergunta quanto custou.',
+      'Escreva na caixa **Adicionar** (ex.: "arroz 5 kg"): o item já vem com o preço que você anotou em **Preços**. Na dúvida, ele pergunta **Qual é?**.',
+      'Ao marcar, o item desce para **No carrinho** e o app pergunta quanto custou.',
       'No fim, **Concluir compra** lança a despesa em Finanças.',
     ],
   },

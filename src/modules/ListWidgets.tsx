@@ -6,6 +6,7 @@ import { addToList, listView, quickListOptions, quickNewList, quickToList, remov
 import { Icon, notify, Sheet, useBackToClose } from '../ui';
 import { uid } from '../utils';
 import { W, WHead, WMeta } from '../widgetUi';
+import { notifyLinked } from './ligaProduto';
 
 /**
  * Widgets de lista (16/12, prévia simples https://claude.ai/artifact/X2bTG7guZMbfWoyiPx4DrM). Regras em `src/listWidgets.ts`.
@@ -30,7 +31,9 @@ export function ListWidget({ listId, size }: { listId: string; size: Z }) {
     e.preventDefault();
     const t = text.trim();
     if (!t) return setAdding(false);
-    update((d) => addToList(d, l.id, t, uid()));
+    const id = uid();
+    update((d) => addToList(d, l.id, t, id));
+    notifyLinked(update, addToList(data, l.id, t, id), l.id, id);
     setText('');
   };
 

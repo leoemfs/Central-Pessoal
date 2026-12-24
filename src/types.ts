@@ -655,6 +655,8 @@ export interface ListItem {
   paid: number | null;
   /** M41: embalagem escolhida (arroz 5 kg); null = a que sai mais barata por kg/L/un. */
   pack: { size: number; sizeUnit: 'g' | 'kg' | 'ml' | 'L' | 'un' } | null;
+  /** E79: a pessoa já respondeu "Qual é?" (ou desfez a ligação) neste item; o app não pergunta de novo. */
+  asked: boolean;
   done: boolean;
   /** Já virou despesa em Finanças. */
   launched: boolean;
