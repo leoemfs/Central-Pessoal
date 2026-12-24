@@ -36,6 +36,7 @@ export const CURSOS_DO_APP: CursoDoApp[] = [
       { nivel: 'A1', trilhas: ['Gramática do A1 em uso', 'Vocabulário do A1 por situação', 'Ouvir e falar no A1', 'Ler e escrever no A1'], topicos: 41 },
       { nivel: 'A2', trilhas: ['Gramática do A2 em uso', 'Viagem, compras e saúde no A2', 'Ouvir e falar no A2', 'Ler e escrever no A2'], topicos: 43 },
       { nivel: 'B1', trilhas: ['Gramática do B1 em uso', 'Trabalho e entrevista no B1', 'Ouvir e falar no B1', 'Ler e escrever no B1'], topicos: 48 },
+      { nivel: 'B2', trilhas: ['Gramática do B2 em uso', 'Reuniões e negociação no B2', 'Podcasts e palestras no B2', 'Relatórios e e-mails no B2'], topicos: 53 },
     ],
   },
 ];
