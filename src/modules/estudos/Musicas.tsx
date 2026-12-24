@@ -55,7 +55,7 @@ export function MusicasPage({ setExtra }: { setExtra: (x: Extra[] | undefined) =
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Músicas de estudo' }]} />
       <PageHeader
         title="Músicas de estudo"
-        tabs={study.music.length > 0 && study.musicCats.length > 0 ? <Chips<string> label="Categoria" value={cur} onChange={setCat} options={musicChips(study)} /> : undefined}
+        tabs={study.music.length > 0 && study.musicCats.length > 0 ? <Chips<string> filter label="Categoria" value={cur} onChange={setCat} options={musicChips(study)} /> : undefined}
       />
       {study.music.length === 0 && (
         <section className="card">

@@ -203,7 +203,7 @@ export function useLivros() {
 
   const chipsNode =
     books.length > 0 ? (
-      <Chips<'todos' | BookStatus> label="Situação" value={cur} onChange={setFilter} options={chips.filter((c) => c.value === 'todos' || c.count).map((c) => ({ value: c.value, label: c.label, count: c.count }))} />
+      <Chips<'todos' | BookStatus> filter label="Situação" value={cur} onChange={setFilter} options={chips.filter((c) => c.value === 'todos' || c.count).map((c) => ({ value: c.value, label: c.label, count: c.count }))} />
     ) : null;
 
   const body = (

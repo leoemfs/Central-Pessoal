@@ -198,6 +198,7 @@ export function TarefasPage({ route }: ViewProps) {
         title="Tarefas"
         tabs={
           <Chips<TodoFilter>
+            filter
             label="Filtro"
             value={filter}
             onChange={setFilter}

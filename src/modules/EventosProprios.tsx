@@ -70,6 +70,7 @@ export function EventosProprios({ meta, onNew }: { meta: Metamorfose | null; onN
       <CargaCard />
       {evs.length > 1 && own.pausados > 0 && (
         <Chips<Filtro>
+          filter
           label="Filtrar eventos"
           value={f}
           onChange={setF}

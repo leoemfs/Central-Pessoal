@@ -58,6 +58,7 @@ export function CodexView() {
       {/* E47 parte 3: categorias filtram a mesma coleção, então são fichas (com o que já é seu / o total). */}
       <HudTabs>
         <Chips<CodexCat>
+          filter
           label="Categoria do Codex"
           value={cat}
           onChange={setCat}

@@ -259,7 +259,7 @@ export function CalendarPage() {
       </section>
 
       <h3 className="set-block">O que vai para a agenda</h3>
-      <Chips<Filter> label="Tipo" value={filter} onChange={setFilter} options={chips.map((c) => ({ value: c.value, label: c.label, count: c.count }))} />
+      <Chips<Filter> filter label="Tipo" value={filter} onChange={setFilter} options={chips.map((c) => ({ value: c.value, label: c.label, count: c.count }))} />
       {shown.length === 0 ? (
         <p className="muted small center" style={{ marginTop: 14 }}>Nada indo para a agenda{filter === 'tudo' ? '' : ' deste tipo'} nos próximos dias.</p>
       ) : (
