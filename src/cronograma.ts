@@ -3,10 +3,12 @@
  * - Horários de estudo por dia, com o tópico de um ciclo ou "estudo livre".
  * - A rotina (dias, horário, duração) monta a semana sozinha com os próximos tópicos dos ciclos em andamento.
  * - Marcar estudado conclui o tópico no ciclo; desmarcar volta como estava.
+ * - E79: o Foco e o tópico concluído em outro lugar marcam o horário sozinhos (`syncSlots`, chamado em `umaVez.ts`).
  * - Horários com "Mostrar na Agenda" viram compromissos "de Estudos" (como Carreira faz), mantidos aqui.
  */
 import type { AppData, CalendarEvent, StudyCycle, StudyData, StudyRoutine, StudySchedule, StudySlot, StudyStatus } from './types.ts';
 import { setTopicStatus, type Library } from './estudos.ts';
+import { MIN_STUDY, studyFocus, studyKey } from './foco.ts';
 import { addDays, fromISO, mondayOf, weekLabel } from './utils.ts';
 
 export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -53,6 +55,7 @@ export function newSlot(p: { date: string; time: string; minutes: number; topicI
     title: (p.title ?? '').trim(),
     done: false,
     prevStatus: null,
+    byFocus: null,
     agenda: p.agenda ?? true,
     fromRoutine: p.fromRoutine ?? false,
   };
@@ -114,7 +117,63 @@ export function setSlotDone(s: StudyData, id: string, done: boolean, today: stri
       }
     }
   }
-  return { ...mapSlots(s, (x) => (x.id === id ? { ...x, done, prevStatus } : x)), cycles };
+  return { ...mapSlots(s, (x) => (x.id === id ? { ...x, done, prevStatus, byFocus: null } : x)), cycles };
+}
+
+// ---------- E79: marcar uma vez só ----------
+
+const topicStatuses = (cycles: StudyCycle[]) => new Map(cycles.flatMap((c) => c.topics.map((t): [string, StudyStatus] => [`${c.id}|${t.id}`, t.status])));
+
+/** Leva para a Semana os tópicos que mudaram: concluído fecha os horários dele; desfeito reabre os que ele fechou. */
+function followTopics(prev: StudyCycle[], next: StudyCycle[], slots: StudySlot[]): StudySlot[] {
+  const before = topicStatuses(prev);
+  let out = slots;
+  for (const [key, status] of topicStatuses(next)) {
+    const was = before.get(key);
+    if (!was || was === status || (was !== 'feito' && status !== 'feito')) continue;
+    const mine = (x: StudySlot) => `${x.cycleId}|${x.topicId}` === key && (status === 'feito' ? !x.done : x.done && x.prevStatus !== null);
+    if (!out.some(mine)) continue;
+    out = out.map((x) => (!mine(x) ? x : status === 'feito' ? { ...x, done: true, prevStatus: was } : { ...x, done: false, prevStatus: null }));
+  }
+  return out;
+}
+
+/**
+ * Leva o Foco para a Semana. Com 10 minutos ou mais do assunto no dia, o horário dele fica feito (o do dia; sem ele,
+ * o último que ficou para trás), sem concluir o tópico, que volta para a fila. Sessão apagada do histórico: reabre.
+ */
+function followFocus(prev: StudyData, next: StudyData, slots: StudySlot[]): StudySlot[] {
+  const a = studyFocus(prev.focus);
+  const b = studyFocus(next.focus);
+  let out = slots;
+  for (const day of new Set([...a.keys(), ...b.keys()])) {
+    for (const key of new Set([...(a.get(day)?.keys() ?? []), ...(b.get(day)?.keys() ?? [])])) {
+      const was = (a.get(day)?.get(key) ?? 0) >= MIN_STUDY;
+      const now = (b.get(day)?.get(key) ?? 0) >= MIN_STUDY;
+      if (was === now) continue;
+      const mine = out.filter((x) => studyKey(x.topicId, x.title) === key);
+      if (now) {
+        const open = mine.filter((x) => !x.done && x.date <= day).sort((x, y) => x.date.localeCompare(y.date) || x.time.localeCompare(y.time));
+        const pick = open.find((x) => x.date === day) ?? open[open.length - 1];
+        if (pick) out = out.map((x) => (x.id === pick.id ? { ...x, done: true, byFocus: day } : x));
+      } else {
+        const back = new Set(mine.filter((x) => x.byFocus === day).map((x) => x.id));
+        const status = topicStatuses(next.cycles);
+        // O tópico foi concluído depois: o horário continua feito, agora por causa dele.
+        if (back.size) out = out.map((x) => (!back.has(x.id) ? x : status.get(`${x.cycleId}|${x.topicId}`) === 'feito' ? { ...x, byFocus: null, prevStatus: 'andando' } : { ...x, done: false, byFocus: null }));
+      }
+    }
+  }
+  return out;
+}
+
+/** O que foi estudado (Foco ou tópico concluído, no widget, no ciclo ou no notebook) marca os horários da Semana. Sem mudança, devolve o próprio `next`. */
+export function syncSlots(prev: StudyData, next: StudyData): StudyData {
+  let slots = next.schedule.slots;
+  if (!slots.length) return next;
+  if (prev.cycles !== next.cycles) slots = followTopics(prev.cycles, next.cycles, slots);
+  if (prev.focus !== next.focus) slots = followFocus(prev, next, slots);
+  return slots === next.schedule.slots ? next : { ...next, schedule: { ...next.schedule, slots } };
 }
 
 export function updateSlot(s: StudyData, id: string, patch: Partial<Pick<StudySlot, 'date' | 'time' | 'minutes' | 'agenda' | 'title'>>): StudyData {
@@ -140,7 +199,10 @@ export interface WeekSummary {
   monday: string;
   days: { date: string; slots: StudySlot[]; minutes: number; state: DayState }[];
   plannedMinutes: number;
+  /** Tempo estudado: o do Foco; em horário marcado à mão, a duração dele (o mesmo assunto no dia não soma duas vezes). */
   doneMinutes: number;
+  /** Horários ainda abertos. */
+  openMinutes: number;
   goalMinutes: number;
   count: number;
   doneCount: number;
@@ -153,11 +215,20 @@ export function weekSummary(s: StudyData, monday: string, today: string): WeekSu
     return { date, slots, minutes: slots.reduce((n, x) => n + x.minutes, 0), state };
   });
   const all = days.flatMap((d) => d.slots);
+  const focus = studyFocus(s.focus);
+  const studied = days.map((d) => {
+    const per = new Map(focus.get(d.date));
+    const byHand = new Map<string, number>();
+    for (const x of d.slots) if (x.done && !x.byFocus) byHand.set(studyKey(x.topicId, x.title), (byHand.get(studyKey(x.topicId, x.title)) ?? 0) + x.minutes);
+    for (const [k, m] of byHand) per.set(k, Math.max(m, per.get(k) ?? 0));
+    return [...per.values()].reduce((n, m) => n + m, 0);
+  });
   return {
     monday,
     days,
     plannedMinutes: all.reduce((n, x) => n + x.minutes, 0),
-    doneMinutes: all.filter((x) => x.done).reduce((n, x) => n + x.minutes, 0),
+    doneMinutes: studied.reduce((n, m) => n + m, 0),
+    openMinutes: all.filter((x) => !x.done).reduce((n, x) => n + x.minutes, 0),
     goalMinutes: Math.round((s.schedule.routine?.goalHours ?? 0) * 60),
     count: all.length,
     doneCount: all.filter((x) => x.done).length,
@@ -254,6 +325,7 @@ export function normalizeSchedule(raw: unknown): StudySchedule {
       title: typeof x.title === 'string' ? x.title : '',
       done: x.done === true,
       prevStatus: STATUSES.includes(x.prevStatus as StudyStatus) ? (x.prevStatus as StudyStatus) : null,
+      byFocus: typeof x.byFocus === 'string' && DATE.test(x.byFocus) ? x.byFocus : null,
       agenda: x.agenda !== false,
       fromRoutine: x.fromRoutine === true,
     }));

@@ -5,17 +5,22 @@
  * - Hábito, bloco e "Já treinei" ligados a Treino são o mesmo treino: contam 1 na semana e desfazem juntos.
  * - "Vou dormir" (ou registrar a noite) conclui o bloco do sono; Feito no bloco, à noite, grava a hora de deitar.
  * - Dieta do dia e hora de deitar marcam os hábitos ligados a elas (`saudeHabitos.ts`).
+ * - Foco, tópico concluído e horário da Semana marcam o bloco Estudos e o hábito de estudar (`estudosDia.ts`), e uns aos outros (`cronograma.ts`).
+ * - Combinado de reunião e a tarefa que veio dele andam juntos (`veioDe.ts`).
  * - Noite fora do normal e treino marcam as fichas Sono e Exercício do Humor do dia (`mood.ts`).
  * O que foi feito de verdade (treino pela ficha, noite registrada, água bebida) nunca é apagado por um Desfazer.
  */
 import type { AppData, Habit, RoutineBlock } from './types.ts';
+import { syncSlots } from './cronograma.ts';
+import { STUDY_LINK, studyBlockOff, studyHabitOff, studyHabitOn, syncStudyDay } from './estudosDia.ts';
 import { isQuantity } from './habits.ts';
 import { syncAutoTags } from './mood.ts';
-import { linkMatches, markTrained, undoPractice } from './practices.ts';
+import { linkMatches, markLinked, markTrained, undoPractice } from './practices.ts';
 import { blocksFor, followBlock, habitBlocks, isExtraPiece, markKey, markOf, practiceBlocks, setMarks, toMin, type DayBlock } from './rotinas.ts';
 import { cancelNight, goToBed, openNight, wakeDayOpen } from './saude.ts';
 import { syncHealthHabits } from './saudeHabitos.ts';
 import { addDays, nowTime, todayISO } from './utils.ts';
+import { syncMeetingTodos } from './veioDe.ts';
 
 export interface Clock {
   today: string;
@@ -36,6 +41,7 @@ function habitOn(d: AppData, h: Habit, day: string): AppData {
     if (open.length) next = setMarks(day, open, 'feito', true)(next);
   }
   if (!h.link) return next;
+  if (h.link === STUDY_LINK) return studyHabitOn(next, day);
   const [type, sub] = linkParts(h.link);
   const blocks = practiceBlocks(next.rotinas, type, sub, day);
   if (blocks.length && !blocks.some((b) => isDone(next, day, b))) next = setMarks(day, blocks, 'feito', true)(next);
@@ -49,6 +55,7 @@ function habitOff(d: AppData, h: Habit, day: string): AppData {
   const back = isQuantity(h) && habitBlocks(d.rotinas, h.id, day).length > 1 ? mine.filter((b) => d.rotinas.auto[day]?.includes(markKey(b.id))) : mine;
   if (back.length) next = setMarks(day, back, undefined)(next);
   if (!h.link) return next;
+  if (h.link === STUDY_LINK) return studyHabitOff(next, day);
   const [type, sub] = linkParts(h.link);
   const other = next.habits.some((x) => x.id !== h.id && x.kind !== 'abandonar' && x.checks.includes(day) && linkMatches(x.link, type, sub));
   return other ? next : undoPractice(type, sub, day)(next);
@@ -89,6 +96,7 @@ function blockOn(d: AppData, b: DayBlock, day: string, { today, now }: Clock): A
     const next = followBlock(day, b, true)(d);
     return type === 'treino' ? markTrained(day, sub)(next) : next;
   }
+  if (b.link === STUDY_LINK) return markLinked(STUDY_LINK, '', day)(d);
   if (!isNight(b) || day !== today || openNight(d, today)) return d;
   const wake = wakeDayOf(b, day);
   if (d.health.sleep[wake]) return d;
@@ -103,6 +111,7 @@ function blockOff(d: AppData, b: DayBlock, day: string): AppData {
     const [type, sub] = linkParts(b.link.slice(8));
     return practiceBlocks(d.rotinas, type, sub, day).some((x) => isDone(d, day, x)) ? d : undoPractice(type, sub, day)(d);
   }
+  if (b.link === STUDY_LINK) return studyBlockOff(d, day);
   const open = d.health.sleepOpen;
   return isNight(b) && open && wakeDayOpen(open) === wakeDayOf(b, day) ? cancelNight()(d) : d;
 }
@@ -111,7 +120,12 @@ function blockOff(d: AppData, b: DayBlock, day: string): AppData {
 
 /** Um passo: olha o que mudou de `prev` para `next` e leva para os outros lugares. */
 function step(prev: AppData, next: AppData, clock: Clock): AppData {
-  let d = syncAutoTags(prev, syncHealthHabits(prev, next));
+  let d = syncAutoTags(prev, syncHealthHabits(prev, syncMeetingTodos(prev, next)));
+  if (prev.study !== next.study) {
+    const study = syncSlots(prev.study, next.study);
+    if (study !== next.study) d = { ...d, study };
+    d = syncStudyDay(prev, d, clock);
+  }
   if (prev.habits !== next.habits) {
     const old = new Map(prev.habits.map((h) => [h.id, h]));
     for (const h of next.habits) {

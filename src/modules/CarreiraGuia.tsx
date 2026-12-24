@@ -21,8 +21,8 @@ export const CARREIRA_STEPS: GuideStep[] = [
     icon: 'calendar',
     title: 'Reuniões e combinados',
     text: [
-      'Guarde pauta, anotações, arquivos e os **combinados**. A reunião pode se repetir e entra sozinha na **Agenda**.',
-      'No **⋮** de um combinado: **Virar tarefa** ou **Pôr na Agenda**.',
+      'Guarde pauta, anotações, arquivos e os **combinados**. Ela entra sozinha na **Agenda**. Se **repete**, a próxima aparece quando o dia passa, com os combinados em aberto.',
+      'No **⋮** de um combinado: **Virar tarefa** ou **Pôr na Agenda**. Concluir a tarefa marca o combinado também.',
     ],
     to: 'Criar uma reunião',
     go: 'carreira/reuniao',
@@ -39,7 +39,8 @@ export const CARREIRA_STEPS: GuideStep[] = [
     title: 'Vagas',
     text: [
       'Na barra de baixo, à direita da casa da Carreira. Cada vaga anda por etapas: **Interesse, Enviei, Entrevista e Proposta**.',
-      'Marque o **próximo passo** com data e ele vai para a Agenda.',
+      'Marque o **próximo passo** com data e ele vai para a Agenda. Ao **avançar a etapa**, o passo que já passou sai sozinho.',
+      'Encerrou como **Contratado**? O app abre o **Novo emprego** já preenchido.',
     ],
     to: 'Abrir as vagas',
     go: 'vagas',
