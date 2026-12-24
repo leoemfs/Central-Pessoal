@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.309.0', date: '24/12', items: ['**Metas, Pessoas e Meus notebooks em grade:** agora com **2 cartões por linha**, e o nome aparece inteiro. Prefere como era? No **⋮** de cada tela, toque em **Ver em lista**; cada uma guarda a sua escolha.'] },
   { version: '0.308.0', date: '24/12', items: ['**Treino e Mente em grade:** em **Corpo e mente**, as **fichas de treino**, os **alongamentos**, as aulas de **yoga**, as **meditações** e as **respirações** aparecem em **2 cartões por linha**. Prefere como era? No **⋮** da tela, toque em **Ver em lista**; vale para as duas abas.'] },
   { version: '0.307.0', date: '24/12', items: ['**Barra de cada módulo do seu jeito:** em **Configurações › Barras e navegação › Barra do módulo**, escolha o que fica à **esquerda** e à **direita** da casa do módulo (ex.: **Cartões** ou **Caixinhas** em Finanças, **Biblioteca** em Estudos). No celular, a ferramenta que sair da barra fica no **⋮** do módulo. **Voltar ao padrão** desfaz.'] },
   { version: '0.306.0', date: '23/12', items: ['**Backup com senha:** em **Configurações › Backup**, ligue **Proteger com senha**. Ao exportar, você cria a senha (e uma **dica**, se quiser), e o arquivo só abre com ela; vale também em **Exportar para o Drive**. **Guarde bem a senha:** sem ela, aquele arquivo não abre mais. Backups antigos continuam abrindo.', '**App mais protegido:** o app só roda o **próprio código** e o login do Google.'] },

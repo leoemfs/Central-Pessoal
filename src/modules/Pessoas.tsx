@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
+import { useListView } from '../listView';
 import { usePageMenu } from '../PageMenu';
 import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
@@ -77,15 +78,17 @@ export function PessoasPage({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   const { setOpen, sheet } = usePersonSheet();
   const today = todayISO();
+  const people = data.people;
   useOpenFromAddress(route, 'pessoas', setOpen);
   useSubAction(route, 'pessoas', { nova: () => setOpen(newPerson(group === 'todas' ? 'familia' : group)) });
   const guideOff = data.settings.guidesOff.includes('pessoas');
+  const view = useListView('pessoas');
   usePageMenu([
+    people.length > 0 && view.action,
     { id: 'guia', label: 'Como usar Pessoas', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'pessoas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'pessoas') } })) },
   ]);
 
-  const people = data.people;
   const shown = peopleOf(people, group);
   const next = upcomingBirthdays(people, today)[0];
   const groups = PERSON_GROUPS.filter((g) => people.some((p) => p.group === g.value));
@@ -121,7 +124,7 @@ export function PessoasPage({ route }: ViewProps) {
 
       <section className="card">
         {shown.length ? (
-          <ul className="list">
+          <ul className={view.cls}>
             {shown.map((p) => {
               const b = nextBirthday(p, today);
               const seen = lastSeen(p);

@@ -513,6 +513,8 @@ export interface Settings {
   notesView: 'grade' | 'lista';
   /** E71: práticas de Mente e Treino (Corpo e mente) em grade de 2 cartões por linha (padrão) ou em lista. */
   practiceView: 'grade' | 'lista';
+  /** E71: telas que o usuário trocou para lista (fora daqui, grade de 2 cartões por linha). */
+  asList: ListScreen[];
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
   /** Dia em que o cartão do Dia livre foi arrastado para fora do Início (volta no dia seguinte). */
@@ -2021,3 +2023,6 @@ export interface FreeDay {
   model: string | null;
   habits: string[];
 }
+
+/** E71: telas com a troca Ver em grade / Ver em lista no ⋮ (Treino e Mente usam `practiceView`; Notas, `notesView`). */
+export type ListScreen = 'metas' | 'pessoas' | 'notebooks';
