@@ -1,9 +1,23 @@
-# Plano geral: tudo o que falta (22/12/2026)
+# Plano geral: tudo o que falta (22/12/2026, conferido em 24/12)
 
 > Lista única do que está documentado e ainda não foi feito, na ordem recomendada. **A Jornada e a pixel art ficam por último** (Leonardo, 22/12).
 > O detalhe de cada item continua na `CENTRAL.md` (procure pelo código) e em `futuro/`. Terminou um item: marque aqui e mova na Central.
 
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
+
+## Placar (24/12)
+**Dos 41 pacotes: 24 prontos, 5 começados e 12 por começar.**
+
+| Etapa | Prontos | Começados | Por começar |
+|---|---|---|---|
+| 1. Correções | 6 de 6 | – | – |
+| 2. Já aprovados | 8 de 8 | – | – |
+| 3. Prontos para o seu OK | 6 de 9 | – | 3F, 3G, 3H |
+| 4. Ideias para detalhar | 1 de 10 | 4B, 4C, 4G | 4D, 4E, 4F, 4H, 4I, 4J |
+| 5. Estudos, cursos e Android | 0 de 3 | 5B | 5A, 5C |
+| 6. Jornada | 3 de 5 | 6E | 6C |
+
+Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotados na Central: **M77** tarefas que se repetem · **M80** aviso no sino de parte nova do Inglês.
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
@@ -17,9 +31,9 @@
 | ~~**1A Correções rápidas**~~ | **C25** editar valor soma os números ao antigo (campos de dinheiro) · **C28** toque do sono diz "Bom dia!" à noite · **C29** "Faltam 1 dia" · **C27** dica "puxe" encosta nas abas · **C30** lista aberta repete o nome e tem ícones soltos | P | ✔️ feito (v0.285.1, 22/12) |
 | **1B Agenda em dia** | ~~**I1** entrega marcada em Tarefas continua na Agenda até reabrir o app~~ (feito, v0.296.1) · ~~**I4** Revisão com Saúde e Carreira~~ (feito, v0.298.0) | P | ✔️ feito |
 | **1C Confirmar no estilo do app** | **C26** e parte do **M20**: trocar a janela do navegador ao excluir (39 lugares) pela do app | M | ✔️ feito (v0.300.0, 23/12) |
-| **1D Telas** | Nota aberta fica estreita no computador (15/12, conferir se continua) · ~~**E76** fichas de escolha quebrando linha~~ e ~~**M25** avisar preço fora do normal~~ (feitos, v0.298.0) · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · **toque perdido** ao abrir o app (22/12, a investigar) | P/M | 💡 |
+| ~~**1D Telas**~~ | ~~Nota aberta fica estreita no computador~~ (feito, v0.299.0) · ~~**E76** fichas de escolha quebrando linha~~ e ~~**M25** avisar preço fora do normal~~ (feitos, v0.298.0) · ~~widget **Para hoje** vira **Leitura do dia**~~ e ~~opções cortadas em Currículo › Exportar em PDF~~ (feitos, v0.296.1) · ~~**toque perdido** ao abrir o app~~ (feito, v0.299.0) | P/M | ✔️ feito |
 | **1E App leve** | ~~**C7** gravar só o que mudou (= I2)~~ (feito, v0.301.0) · ~~**C6** sequência de hábitos lenta~~ e ~~**C8** faturas numa passada só~~ (feitos, v0.298.0) · **M18** Início mais leve (medido e adiado em 23/12: ganho pequeno) · ~~**M19** carregar módulos só ao abrir~~ (feito, v0.299.0) · resto do **M20** (dividir arquivos grandes; medido e adiado em 23/12: sem ganho visível) | G, em 3 | encerrado: M18 e resto do M20 adiados |
-| **1F Segurança** | ~~**C9** conferir links~~ (v0.299.0), ~~**C33** bloqueio por PIN~~ (v0.304.0 e v0.305.0), ~~**C9** política de conteúdo e backup com senha~~ (v0.306.0) | M | ✅ |
+| **1F Segurança** | ~~**C9** conferir links~~ (v0.299.0), ~~**C33** bloqueio por PIN~~ (v0.304.0 e v0.305.0), ~~**C9** política de conteúdo e backup com senha~~ (v0.306.0) | M | ✔️ feito |
 
 ## Etapa 2. Já aprovados
 | Pacote | Itens | Tam. | Situação |
@@ -38,24 +52,24 @@
 |---|---|---|---|
 | ~~**3A**~~ | **E62** escolher as ferramentas da barra de cada módulo | M | ✔️ feito (v0.307.0, 24/12) |
 | **3B** | **E71** listas longas em grade: ~~parte 1 (Treino e Mente)~~ ✔️ v0.308.0 (24/12) · ~~parte 2 (Metas, Pessoas, Meus notebooks)~~ ✔️ v0.309.0 (24/12) | M + M | ✔️ feito |
-| **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); ~~E88~~ completo (partes 3 e 4, v0.294.0 e v0.295.0) | M + M | aprovado |
+| **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); ~~E88~~ completo (partes 3 e 4, v0.294.0 e v0.295.0) | M + M | ✔️ feito |
 | **3D** | **M34** Listas: filmes e séries ✔️ v0.310.0 (24/12) | M | ✔️ feito |
 | **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta ✔️ v0.311.0 (24/12) · M35.2 GPS com a tela ligada e meta de distância ✔️ v0.312.0 (24/12) | M + M | ✔️ feito |
 | **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |
 | **3G** | **M53** app mais inteligente: M53.0 Você ampliado (com as perguntas de carreira) · M53.1 perfil de uso · M53.2 e M53.3 sugestões | G, em 4 | 👀 |
 | **3H** | **M56.1** notas em áudio · **M56.3** voz nas Rotinas e transcrição | M + M | 👀 |
-| **3I** | **M38** excluir e arquivar no próprio curso (conferir o que o M71a já resolveu) | M | 👀 |
+| ~~**3I**~~ | **M38** excluir e arquivar no próprio curso (já estava no app desde a v0.124; conferido em 24/12) | M | ✔️ feito |
 
 ## Etapa 4. Ideias para detalhar
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **4A Menos para preencher** | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · ~~**3)** Início (P)~~ ✔️ v0.315.0 · ~~**4)** Finanças (P)~~ ✔️ v0.316.0 · ~~**5)** Diário e Humor (M, com I8 e I10)~~ ✔️ v0.319.0 (24/12) · **6)** Listas (P) · **7)** Agenda e Pessoas (P) · **8)** Carreira, Estudos e Jornada (P) | P + várias | ordem aprovada (24/12) |
+| ~~**4A Menos para preencher**~~ | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · ~~**3)** Início (P)~~ ✔️ v0.315.0 · ~~**4)** Finanças (P)~~ ✔️ v0.316.0 · ~~**5)** Diário e Humor (M, com I8 e I10)~~ ✔️ v0.319.0 (24/12) · ~~**6)** Listas (P)~~ ✔️ v0.321.0 · ~~**7)** Agenda e Pessoas (P)~~ ✔️ v0.322.0 · ~~**8)** Carreira, Estudos e Jornada (P)~~ ✔️ v0.324.0 | P + várias | ✔️ feito (24/12) |
 | **4B Saúde** | **M64** Plano de sono · remédio com ciclo e pausa (21 dias sim, 7 não) · estoque de remédios · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · lembrete das refeições | M + M | 💡 |
-| **4C Ligações** | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
+| **4C Ligações** | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · **falta** "faz parte de" (tarefa ligada a objetivo grande) | P/M | 💡 |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | chuva junto com o compromisso · nome do bairro · busca de lugares · **N17** Fotos juntos (hoje "Em breve") | P/M | 💡 |
 | **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |
-| **4G Ajuda** | **E43** guias "Como usar" de Carreira e Evolução (e conferir Notas) | P cada | 💡 |
+| **4G Ajuda** | **E43** ~~guias "Como usar" de Carreira e Evolução~~ (feitos, v0.299.0) · Saúde e Você já estão nos guias de Corpo e mente e de Evolução · **falta** o de Notas | P | 💡 |
 | **4H Sincronizar** | aviso "Sincronizar agora" no topo quando o acesso do Google vence (ideia de 17/11 que tinha ficado perdida num branch) | P | 💡 |
 | **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
 | **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
@@ -64,13 +78,13 @@
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | **5A Estudos** | **M73** organizar Meus notebooks · **M78** índice flutuante no Notebook · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
-| **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · **M39** Excel (partes 2 a 5) · **M79** Inglês Completo, para todos (7 partes). Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | 👀 |
+| **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · ~~**M39** Excel (partes 2 a 5)~~ ✔️ (v0.313.1 a v0.318.2) · **M79** Inglês Completo, para todos (7 partes; 1 a 5 ✔️, até a v0.332.0; a 6 está pronta no PR #727, esperando mesclar). **Feitas 9 de 18 sessões**; faltam Inglês 6 e 7, Claude (2), GitHub (2) e Central Pessoal (3). Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | ✅ aprovado, em andamento |
 | **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 
 ## Etapa 6. Jornada (por último)
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **6A Pequenos** | ~~missão "Começar 5 coisas com 2 minutos" (Destravar)~~ · ~~widget Missão do dia (E81)~~ · ~~pet Golem sem o "em breve"~~ (feitos, v0.318.0; os 4 pets de região agora chegam ao vencer o chefe) · **falta** o **N2.21**: topo da Jornada menor (com prévia simples), texto "em breve" da entrevista e as 3 imagens, se vierem | P | 👀 |
+| ~~**6A Pequenos**~~ | ~~missão "Começar 5 coisas com 2 minutos" (Destravar)~~ · ~~widget Missão do dia (E81)~~ · ~~pet Golem sem o "em breve"~~ (feitos, v0.318.0; os 4 pets de região agora chegam ao vencer o chefe) · ~~**N2.21** topo da Jornada menor e texto "em breve" da entrevista~~ (v0.325.0) · ~~as 3 imagens~~ (N2.22, v0.331.0: esquilo redesenhado; Mestra Lume e Nina ficam) | P | ✔️ feito |
 | ~~**6B Campanha**~~ | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✔️ feito (v0.318.0, 24/12) |
 | **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
 | ~~**6D Remasterização da pixel art (N2.19)**~~ | As 5 fases de uma vez: cena, personagem, casas, 16 pets, barra, baús, moedas, 49 itens, rostos, mapa, chefões, Bichinho e mini games. Sem desenhos provisórios desde a v0.331.0 (N2.22: esquilo redesenhado; Mestra Lume e Nina ficaram) | G | ✔️ feito (v0.318.0, 24/12) |
