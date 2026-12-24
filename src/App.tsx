@@ -35,6 +35,7 @@ import { isHidden, moduleOf, MODULES } from './setup';
 import { ModuleLock, Trancado, useLocked } from './Cadeado';
 import { FILTERED, gateOf, pinModuleOf } from './trancados';
 import { GOOGLE_CLIENT_ID, useCloud } from './cloud';
+import { FaixaSincronizar } from './FaixaSincronizar';
 import { Controle } from './modules/financas/Orcamento';
 import { Contas } from './modules/financas/Contas';
 import { ComprasPage, Listas, PrecosPage } from './modules/Listas';
@@ -665,6 +666,7 @@ export function App() {
       {search && <Trancado><SearchSheet onClose={() => setSearch(false)} scope={searchScope} /></Trancado>}
 
       <main className="main">
+        <FaixaSincronizar off={section.path === 'ajustes' && route.sub.split('/')[0] === 'conta'} />
         {saveError && (
           <div className="alert red" role="alert">
             {saveError === 'reserva'

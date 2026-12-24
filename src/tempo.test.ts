@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayShort, describe, hourIsDay, isStale, nextDays, nextHours, normalizeWeather, parseForecast, parsePlaces, rainDetail, rainLine, rainShort, rainToday, type Forecast } from './tempo.ts';
+import { dayShort, describe, eventsInRain, hourIsDay, isStale, nextDays, nextHours, normalizeWeather, parseForecast, parsePlaces, rainDetail, rainLine, rainShort, rainToday, type Forecast } from './tempo.ts';
 import { allNotices } from './notices.ts';
 import { emptyData } from './data.ts';
 import { tempoIntoGrid } from './homeCards.ts';
@@ -115,6 +115,26 @@ test('aviso "Hoje vai chover" no sino, uma vez por dia', () => {
   // Escolhido "Widget" em Avisos e widgets: não vai para o sino.
   const widgetOnly = { ...d, settings: { ...d.settings, notices: { ...d.settings.notices, modes: { chuva: 'widget' as const } } } };
   assert.ok(!allNotices(widgetOnly, '2026-12-15', at(9), { rain: rainToday(fc, at(9)) }).some((x) => x.kind === 'tempo'));
+});
+
+test('4E: o aviso de chuva cita o compromisso do mesmo período', () => {
+  const day = '2026-12-15';
+  const ev = (id: string, title: string, time: string, date = day) => ({ id, title, date, time, location: '', description: '' });
+  const rain = rainToday(fake(), at(9))!; // das 15h às 19h: tarde e noite
+  const events = [ev('a', 'Jantar', '20:00'), ev('b', 'Dentista', '16:30'), ev('c', 'Reunião', '10:00'), ev('d', 'Feriado', ''), ev('e', 'Cinema', '16:00', '2026-12-16')];
+  assert.deepEqual(eventsInRain(events, rain, day, at(9)).map((e) => e.title), ['Dentista', 'Jantar']);
+  assert.deepEqual(eventsInRain(events, rain, day, at(17)).map((e) => e.title), ['Jantar'], 'o que já passou não entra');
+  assert.equal(rainDetail(rain, [events[1]]), 'Chuva das 15h às 19h (80%). Você tem Dentista às 16:30: leve guarda-chuva.');
+  assert.equal(rainDetail(rain, [events[1], events[0]]), 'Chuva das 15h às 19h (80%). Você tem Dentista às 16:30 e mais 1: leve guarda-chuva.');
+  // Madrugada e noite são noites diferentes.
+  const night = { from: 20, to: 22, pct: 70, periods: ['noite' as const], now: false };
+  assert.deepEqual(eventsInRain([ev('f', 'Voo', '02:00')], night, day, at(1)), []);
+  assert.deepEqual(eventsInRain([ev('g', 'Show', '21:00')], { ...night, from: 2, to: 4 }, day, at(1)), []);
+
+  const d = { ...emptyData(), events };
+  const meta = (x: typeof d) => allNotices(x, day, at(9), { rain }).find((n) => n.kind === 'tempo')!.meta;
+  assert.match(meta(d), /Você tem Dentista às 16:30 e mais 1/);
+  assert.match(meta({ ...d, settings: { ...d.settings, hiddenModules: ['agenda'] } }), /\(80%\)\. Leve guarda-chuva\.$/, 'Agenda guardada: sem compromisso');
 });
 
 test('quem já usava o app ganha o Tempo no topo da grade (uma vez)', () => {

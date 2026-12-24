@@ -258,11 +258,31 @@ export function rainLine(r: Rain): string {
   return `Hoje vai chover ${periodText(r)}`;
 }
 
-/** Texto do aviso: "Chuva das 15h às 19h (80%). Leve guarda-chuva." */
-export function rainDetail(r: Rain): string {
+/**
+ * 4E: compromissos de hoje, com hora e que ainda não passaram, no mesmo período da chuva (manhã, tarde ou noite), por hora.
+ * A madrugada também é "noite", mas não é a mesma noite: a das 2h não cita a chuva das 20h, nem o contrário.
+ */
+export function eventsInRain<E extends { date: string; time: string }>(events: E[], r: Rain, todayISO: string, now: Date): E[] {
+  const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  return events
+    .filter((e) => {
+      if (e.date !== todayISO || !e.time || e.time < hm) return false;
+      const h = Number(e.time.slice(0, 2));
+      return r.periods.includes(periodOf(h)) && (h < 5 ? r.from < 5 : r.to > 5);
+    })
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+/**
+ * Texto do aviso: "Chuva das 15h às 19h (80%). Leve guarda-chuva."
+ * Com compromisso no período (4E): "… (80%). Você tem Dentista às 16:30: leve guarda-chuva."
+ */
+export function rainDetail(r: Rain, events: { title: string; time: string }[] = []): string {
   const end = r.to % 24;
   const span = r.to - r.from <= 1 ? `Chuva por volta das ${r.from}h` : r.now ? `Chuva agora, até as ${end}h` : `Chuva das ${r.from}h às ${end}h`;
-  return `${span} (${r.pct}%). Leve guarda-chuva.`;
+  const [e, ...rest] = events;
+  const more = rest.length ? ` e mais ${rest.length}` : '';
+  return `${span} (${r.pct}%). ${e ? `Você tem ${e.title} às ${e.time}${more}: leve guarda-chuva.` : 'Leve guarda-chuva.'}`;
 }
 
 const WEEK = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];

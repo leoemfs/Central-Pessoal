@@ -7,10 +7,13 @@ import { Card, Empty, Icon, notify, PageHeader, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import { W, WHead } from '../widgetUi';
 import {
-  dayHours, dayShort, describe, hourIsDay, hourLabel, nextDays, nextHours, placeName, rainDetail, rainLine, rainShort, rainToday, today as todayOf, weekdayShort,
+  dayHours, dayShort, describe, eventsInRain, hourIsDay, hourLabel, nextDays, nextHours, placeName, rainDetail, rainLine, rainShort, rainToday, today as todayOf, weekdayShort,
   type Place, type Sky, type WeatherSettings,
 } from '../tempo';
 import { askLocation, forgetWeather, refreshWeather, searchPlaces, useWeather } from '../tempoStore';
+import { useLocked } from '../Cadeado';
+import { isHidden } from '../setup';
+import { hideLocked } from '../trancados';
 import { TempoGuideCard, TempoGuideSheet } from './TempoGuia';
 import type { ViewProps } from '../App';
 
@@ -311,6 +314,9 @@ export function TempoPage({ route }: ViewProps) {
   ]);
 
   const rain = rainToday(fc, now);
+  // 4E: o aviso cita o compromisso do mesmo período (nunca com a Agenda guardada ou trancada com o PIN).
+  const seen = hideLocked(data, useLocked());
+  const events = rain && !isHidden(seen, 'agenda') ? eventsInRain(seen.events, rain, day, now) : [];
   const t = fc && todayOf(fc, day);
 
   return (
@@ -358,7 +364,7 @@ export function TempoPage({ route }: ViewProps) {
               <Icon name="rain" size={18} />
               <span>
                 <b>Hoje vai chover</b>
-                {rainDetail(rain)}
+                {rainDetail(rain, events)}
               </span>
             </div>
           )}

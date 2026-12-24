@@ -20,13 +20,14 @@ import { inviteFor } from './metamorfose.ts';
 import { markFor, markText } from './metaAcompanhamento.ts';
 import { closingNotice } from './metaEncerramento.ts';
 import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, markMet, metAsks, metAskTitle, metAskYes, overdueContacts, toggleTalked } from './pessoas.ts';
-import { rainDetail, type Rain } from './tempo.ts';
+import { eventsInRain, rainDetail, type Rain } from './tempo.ts';
+import { CURSOS_DO_APP, partesNovas } from './cursosDoApp.ts';
 import { reviewsToday } from './revisar.ts';
 import { guardarNoDesafio, lembretes } from './desafios.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio' | 'rituais';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio' | 'rituais' | 'curso';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -280,6 +281,25 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
     }
   }
 
+  // M80: saiu parte nova de um curso do app que a pessoa já tem. Some ao adicionar; dispensado, só volta na parte seguinte.
+  if (!hidden.has('estudos')) {
+    for (const c of CURSOS_DO_APP) {
+      const novas = partesNovas(d.study, c);
+      if (!novas.length) continue;
+      const lista = novas.length === 1 ? novas[0] : `${novas.slice(0, -1).join(', ')} e ${novas[novas.length - 1]}`;
+      out.push({
+        key: `${COURSE_KEY}${c.id}:${novas[novas.length - 1]}`,
+        group: 'hoje',
+        kind: 'curso',
+        title: `${novas.length === 1 ? 'Parte nova' : 'Partes novas'} do ${c.curto}`,
+        meta: `${lista} · o que você já fez fica igual`,
+        ref: c.id,
+        done: 'Ver',
+        edit: { to: 'estudos/importar-curso', label: 'Importar curso' },
+      });
+    }
+  }
+
   // Hora da revisão semanal (domingo e segunda).
   const wd = fromISO(today).getDay();
   if ((wd === 0 || wd === 1) && !hidden.has('diario')) {
@@ -358,14 +378,14 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
     });
   }
 
-  // N16: "Hoje vai chover", uma vez por dia (dispensado, só volta amanhã).
+  // N16: "Hoje vai chover", uma vez por dia (dispensado, só volta amanhã). 4E: cita o compromisso do mesmo período.
   if (env.rain && !hidden.has('tempo')) {
     out.push({
       key: `tempo:${today}`,
       group: 'hoje',
       kind: 'tempo',
       title: 'Hoje vai chover',
-      meta: rainDetail(env.rain),
+      meta: rainDetail(env.rain, hidden.has('agenda') ? [] : eventsInRain(d.events, env.rain, today, now)),
       ref: 'chuva',
       done: 'Ok, entendi',
       edit: { to: 'tempo', label: 'Tempo' },
@@ -418,6 +438,8 @@ export function badge(list: Notice[]): { count: number; urgent: boolean } {
 // ---------- Guardar dispensados e adiados ----------
 
 const KEEP_DAYS = 90;
+/** M80: o aviso de parte nova dispensado não volta (a marca dele não vence em 90 dias). */
+const COURSE_KEY = 'curso:';
 
 function withNotices(d: AppData, fn: (st: NoticeState) => NoticeState): AppData {
   return { ...d, settings: { ...d.settings, notices: fn(d.settings.notices) } };
@@ -430,7 +452,7 @@ export function dismissNotices(d: AppData, list: Notice[], today: string): AppDa
   const limit = addDays(today, -KEEP_DAYS);
   return withNotices(d, (st) => {
     const dismissed: Record<string, string> = {};
-    for (const [k, v] of Object.entries(st.dismissed)) if (v >= limit) dismissed[k] = v;
+    for (const [k, v] of Object.entries(st.dismissed)) if (v >= limit || k.startsWith(COURSE_KEY)) dismissed[k] = v;
     for (const k of keys) dismissed[k] = today;
     return { ...st, dismissed };
   });

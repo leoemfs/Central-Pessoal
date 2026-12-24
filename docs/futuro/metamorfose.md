@@ -38,7 +38,7 @@
 - **Regra de carga:** limite calculado pelo tempo livre informado, pela intensidade e pelo que já está ativo.
 - Tudo pode ser editado, trocado ou recusado antes do aceite definitivo.
 - **Hábitos e ciclos atuais:** para cada um, **Manter · Pausar · Integrar** (integrar = entra na Metamorfose). Pausar e arquivar hábito já existem (`habits.ts`); pausar ciclo de estudo precisa ser conferido.
-- Objetivos grandes usam o **N10.2** (Objetivos, v0.208.0): nome, prazo, prioridade, critério de conclusão, observações e metas ligadas de qualquer módulo. Faz o papel de "projeto". O campo opcional "faz parte de" nas tarefas da Agenda ficou **para depois** (decidido em 11/12; caixa de entrada da Central).
+- Objetivos grandes usam o **N10.2** (Objetivos, v0.208.0): nome, prazo, prioridade, critério de conclusão, observações e metas ligadas de qualquer módulo. Faz o papel de "projeto". O campo opcional **Faz parte de** nas tarefas da Agenda veio na v0.338.0 (só liga, sem mudar o %).
 
 ### 4. Compromisso
 - Texto assinado (nome e data), exemplo:

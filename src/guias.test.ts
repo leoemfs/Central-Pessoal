@@ -4,7 +4,7 @@ import { archiveGuide, GUIDES, markSeen, showGuideCard, visibleGuides } from './
 
 test('E43: guia de módulo guardado não aparece na central', () => {
   assert.deepEqual(visibleGuides(() => false).map((g) => g.id), GUIDES.map((g) => g.id));
-  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'tempo']);
+  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'arquivo', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'tempo']);
 });
 
 test('E43: marcar como visto não repete', () => {
@@ -33,6 +33,11 @@ test('E43: Agenda está na central, com 6 passos', () => {
 
 test('E43: Listas está na central, com 6 passos', () => {
   assert.equal(GUIDES.find((g) => g.id === 'listas')?.steps, 6);
+});
+
+test('E43: Notas está na central, com 6 passos; Notas guardado, o guia não aparece', () => {
+  assert.equal(GUIDES.find((g) => g.id === 'arquivo')?.steps, 6);
+  assert.ok(!visibleGuides((m) => m === 'arquivo').some((g) => g.id === 'arquivo'));
 });
 
 test('E43: Núcleo está na central, com 6 passos', () => {
