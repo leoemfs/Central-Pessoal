@@ -1,0 +1,67 @@
+# Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
+
+> Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
+> Situação: **especificado, aguardando o "aprovado"**. Nada construído ainda.
+
+## Quem vê o quê
+- **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
+- **De todos:** só o Inglês. Aparece como cartão **"Curso do app"** e cada um toca para adicionar. Não entra sozinho na Biblioteca de ninguém.
+
+## O que todo curso completo tem
+- **Três níveis:** básico, intermediário e avançado.
+- **Tópico:** Explicação, Exemplo, Exercício, dica, 2 ou 3 Perguntas (vão para o Revisar) e 3 questões de Questionário com o porquê da resposta.
+- **Trilha:** abertura (para que serve e o que a pessoa consegue fazer no fim) e **Prova** de 8 perguntas.
+- **Tema:** um **mapa mental** de consulta (não um resumo repetido do texto).
+- **Curso:** Materiais conferidos na hora de escrever (oficial primeiro, depois vídeo e artigo em português) e **Projeto** na última parte.
+- Formato e nomes: skill `curso-central-pessoal` (`docs/skills/`). Conferir com `readCourse` antes de entregar.
+
+## O que falta no que já está pronto
+As partes prontas são anteriores ao questionário (M72c) e **não têm Perguntas, Questionário nem Prova**: Excel parte 1 (23 tópicos), Claude (29) e GitHub (9). Ao completar cada curso, elas ganham os três. Quem já importou recebe **importando de novo**: o app preenche só o que falta e não mexe em anotações nem no progresso (`applyPack`, `fill`). Para isso, **não mudar** o `id` do curso nem os nomes das trilhas e dos tópicos já publicados. O texto de uma página já importada não é trocado.
+
+## Partes (uma sessão cada, nesta ordem)
+O Excel vem primeiro porque está pela metade (a regra é um curso por vez); depois o Inglês, o único que serve a todos.
+
+### Excel Completo (id `excel-completo`): passa de 4 para 5 partes
+1. ~~Primeiros passos~~ (pronta; ganha perguntas e provas junto com a parte 2)
+2. **Fórmulas e funções:** Fórmulas sem medo (operadores, `$`, SOMA, MÉDIA, porcentagem, outra aba, erros) · Funções do dia a dia (SE, SES, E/OU, SOMASES, CONT.SES, SEERRO, datas) · Buscar e tratar (PROCV, PROCX, ÍNDICE+CORRESP, textos, ÚNICO, FILTRO, CLASSIFICAR)
+3. **Trabalhando com dados:** Listas e tabelas · Regras visuais, validação e proteção · Tabela dinâmica
+4. **Análise e apresentação:** Gráficos · Painel (dashboard) · Imprimir e compartilhar
+5. **Avançado (nova):** Power Query · Simulações (Atingir Meta, Cenários, Solver), LET e LAMBDA · Macros e IA no Excel · **Projeto:** painel de gastos do zero
+
+### Inglês Completo (id `ingles-completo`, novo, `catalogo: idiomas`): 7 partes
+Explicado em português, pensado para quem fala português (sons, falsos amigos, erros comuns).
+
+1. **Método e sons:** Como aprender inglês de verdade · Os sons do inglês para brasileiros. Inclui "Descubra seu nível" e uma rotina de 15, 30 e 60 minutos.
+2. **A1, primeiras conversas:** Gramática em uso (to be, artigos, plural, there is, presente simples, can, perguntas) · Vocabulário por situação · Ouvir e falar · Ler e escrever
+3. **A2, dia a dia e viagem:** passado simples e contínuo, going to e will, comparações, some/any, should/must/have to · Viagem, compras e saúde · Ouvir e falar · Ler e escrever
+4. **B1, conversar com liberdade:** present perfect, condicionais 1 e 2, used to, passiva, orações relativas, gerúndio e infinitivo · Trabalho e entrevista · Ouvir e falar · Ler e escrever
+5. **B2, trabalhar em inglês:** perfeitos contínuos, condicionais 3 e mistas, discurso indireto, phrasal verbs, collocations · Reuniões e negociação · Podcasts e palestras · Relatórios e e-mails
+6. **C1, inglês avançado:** inversão, cleft sentences, orações reduzidas, nominalização, tom formal e informal · Expressões idiomáticas · Apresentar sem roteiro · Textos longos · Exames (IELTS, TOEFL, Cambridge)
+7. **C2, domínio:** nuance, ironia e humor, estilo, sotaques do mundo, resumir e mediar conversas, leitura literária · **Projeto:** 30 dias vivendo em inglês
+
+**Técnicas, usadas dentro das aulas e não só explicadas:** lembrar sem olhar e revisão espaçada (o Revisar do app já faz), input compreensível, shadowing (repetir junto), ditado, frases prontas (chunks), pares mínimos, leitura extensiva, frases tiradas da vida real (sentence mining), mistura de assuntos, caderno de erros e conversa com IA (um pedido pronto por trilha).
+
+**Limite de hoje:** as aulas não têm som próprio. A pronúncia vem com o símbolo do som, uma dica em português e links para ouvir. Botão de ouvir a frase na própria aula seria outro item (ideia, não incluída).
+
+### Claude (id `curso-claude`): mais 2 partes
+1. **Básico e intermediário:** Fundamentos · Conversar bem, mais perguntas e provas das 2 trilhas prontas
+2. **Avançado:** Construir com a API · Fluxo profissional · **Projeto.** Conferir tudo na documentação oficial na hora: muda rápido.
+
+### GitHub (id `curso-github`): mais 2 partes
+1. **Básico e intermediário:** GitHub e colaboração · Automação e publicação, mais perguntas e prova do "Git do zero"
+2. **Avançado:** Git avançado (stash, rebase, cherry-pick, tags e versões) · Segurança e boas práticas · GitHub com IA · **Projeto**
+
+### Como o Central Pessoal foi feito (M75): refeito em 3 partes
+As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas e navegação) · 6 e 7 (construir um módulo e publicar). Fica por último, para mostrar o app já mais estável.
+
+## No app (só para o Inglês)
+- Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).
+- As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual.
+- O arquivo do curso é baixado só ao tocar, para não pesar a abertura do app.
+- Cursos pessoais **nunca** entram nessa lista.
+- Linha em `src/novidades.ts` e no guia "Como usar" de Estudos.
+
+**Afeta:** Estudos (Importar, Biblioteca, Revisar). Pelas ligações que já existem, também Jornada (recompensas de estudo) e Carreira (projeto e ciclos no currículo). Sem campo novo previsto.
+
+## Tamanho
+**G**: 4 sessões do Excel, 7 do Inglês, 2 do Claude, 2 do GitHub e 3 do Central Pessoal = **18 sessões**. A primeira mostra quanto cada parte gasta do limite semanal; com esse número se decide o ritmo.
