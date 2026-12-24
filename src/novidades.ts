@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.331.0', date: '24/12', items: ['**Esquilo de cara nova:** na **Jornada**, ele ganhou **rabo curvo e peludo**, rosto maior e uma **noz** nas patas, nas 3 cores (**Ruivo**, **Cinza** e **Dourado**). O nome que você deu e a cor que escolheu continuam iguais.'] },
   { version: '0.330.0', date: '24/12', items: ['**Inglês Completo, parte nova (B1):** contar o que você já viveu, falar com **"se"**, ler uma vaga, montar o currículo e **ensaiar a entrevista de emprego**, entender podcasts, conversar por dez minutos e escrever um artigo. São **48 aulas** e **4 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.328.0', date: '24/12', items: ['**Inglês Completo, parte nova (A2):** contar o que aconteceu, falar de planos, **resolver problemas em viagem, lojas e na farmácia**, falar ao telefone, convidar, opinar e escrever um e-mail. São **43 aulas** e **4 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.327.0', date: '24/12', items: ['**Expandir as Notificações:** no computador, a seta ao lado do **»** abre as **Notificações** na coluna inteira, e **Sempre à vista** vira uma linha embaixo. Toque de novo, ou nessa linha, para voltar. O app lembra a sua escolha.'] },
