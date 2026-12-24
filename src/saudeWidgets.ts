@@ -3,12 +3,13 @@
  * Tocar no widget conclui no módulo (a mesma regra da tela de Saúde) e tira o toque do sino:
  * - Água: +passo grava a água do dia (no hábito ligado, se houver) e dispensa o toque "Beber água" que está à mostra.
  * - Sono: "Vou dormir" abre a noite e "Acordei" fecha (o toque "Registrar o sono" some sozinho, `toqueDone`).
- * - Remédios: "Tomei" marca a dose (a mesma de Saúde › Hoje, que também marca o hábito ligado).
+ *   De manhã, sem registro: "Foi assim" confirma os horários da última noite (E79).
+ * - Remédios: "Tomei" marca a dose, ou todas as da mesma hora (a mesma de Saúde › Hoje, que também marca o hábito ligado).
  * Tudo com Desfazer: cada ação devolve como estava.
  */
 import type { AppData, SleepEntry } from './types.ts';
 import { dosesOn, toggleTaken, type Dose } from './remedios.ts';
-import { addWater, goToBed, openNight, setWater, sleepMinutes, waterOn, waterSetup, wakeUp } from './saude.ts';
+import { addWater, goToBed, openNight, saveSleep, setWater, sleepDefaults, sleepMinutes, waterOn, waterSetup, wakeUp } from './saude.ts';
 import { dayToques, dismissToques } from './toques.ts';
 import { addDays } from './utils.ts';
 
@@ -86,6 +87,9 @@ export const tapBed = (d: AppData, today: string, now: string): AppData => goToB
 
 /** "Acordei" (hora de agora): fecha a noite em aberto no dia de hoje. */
 export const tapWake = (d: AppData, today: string, now: string): AppData => wakeUp(today, now)(d);
+
+/** "Foi assim" (E79): registra a noite de hoje com os horários sugeridos (os da última noite, ou os de Você). */
+export const confirmNight = (today: string) => (d: AppData): AppData => saveSleep(today, { ...sleepDefaults(d, d.profile.wake, d.profile.sleep), feel: null })(d);
 
 /** Últimas `n` noites (a mais antiga primeiro): minutos dormidos ou null sem registro. */
 export function sleepNights(d: AppData, today: string, n = 7): { day: string; min: number | null }[] {

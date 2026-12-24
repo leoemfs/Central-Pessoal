@@ -22,6 +22,8 @@ import {
 } from '../rotinas';
 import type { BlockFlex, BlockGen } from '../types';
 import { canEvent, generates, genLabel } from '../rotinaAgenda';
+import { doseGroups, doseNames, takeDoses, type Dose } from '../remedios';
+import { useTakeGroup } from './Saude';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
 const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
@@ -43,6 +45,25 @@ export function useNow(): number {
     return () => window.clearInterval(t);
   }, []);
   return n;
+}
+
+/** E79: "Tomei" na própria linha da rotina, para todos os remédios daquela hora. Tocar de novo desmarca. */
+function DoseCheck({ doses, day }: { doses: Dose[]; day: string }) {
+  const { update } = useStore();
+  const take = useTakeGroup(day);
+  const [g] = doseGroups(doses);
+  const done = !g.open.length;
+  const what = `${doseNames(done ? g.doses : g.open)} das ${g.time}`;
+  const untake = () => {
+    update(takeDoses(day, g.doses.map((x) => x.key), null));
+    // Desfazer devolve a hora em que cada um foi tomado.
+    notify('Desmarcado', what, { action: { label: 'Desfazer', fn: () => update((d) => g.doses.reduce((acc, x) => takeDoses(day, [x.key], x.taken)(acc), d)) } });
+  };
+  return (
+    <button type="button" className={`routine-check${done ? ' on' : ''}`} aria-pressed={done} aria-label={`${done ? 'Desfazer tomei' : 'Tomei'}: ${what}`} onClick={() => (done ? untake() : take(g))}>
+      <Icon name="check" size={16} />
+    </button>
+  );
 }
 
 /** Texto da ligação de um bloco ("Prática: Meditação", "Lista: Filmes"…). */
@@ -261,6 +282,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                           {o.meta} <span className="routine-src">de {o.source}</span>
                         </span>
                       </button>
+                      {o.doses && <DoseCheck doses={o.doses} day={today} />}
                     </li>
                   );
                 }

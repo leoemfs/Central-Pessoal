@@ -59,11 +59,18 @@ export function WSmallBtn({ label, onClick, children, ghost }: { label: string; 
 }
 
 /** Pílulas no pé do widget: a primeira cheia, as outras com contorno. */
-export function WBtns({ items }: { items: { label: string; onClick: () => void }[] }) {
+export interface WBtn {
+  label: string;
+  /** Nome completo para leitor de tela, quando o rótulo é curto. */
+  aria?: string;
+  onClick: () => void;
+}
+
+export function WBtns({ items }: { items: WBtn[] }) {
   return (
     <div className="wd-btns">
       {items.map((b, k) => (
-        <button key={b.label} type="button" className={k === 0 ? 'on' : ''} onClick={b.onClick}>
+        <button key={b.label} type="button" className={k === 0 ? 'on' : ''} aria-label={b.aria} onClick={b.onClick}>
           {b.label}
         </button>
       ))}

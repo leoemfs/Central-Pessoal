@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0 (24/12).** Próxima: sessão 2, Corpo e mente B.
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0 e sessão 2 (Corpo e mente B) na v0.314.0 (24/12).** Próxima: sessão 3, Início (P).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -17,6 +17,19 @@ Aprovado na conversa em 24/12, sem prévia. Regras em `src/umaVez.ts`; toda grav
 - **Conta nova:** o treino pela ficha cai de 20 para **6 toques**.
 
 **Precisa estar ligado:** o hábito só conta como treino com **Prática ligada: Treino** (editar o hábito).
+
+## Como ficou a sessão 2 (v0.314.0)
+Aprovado na conversa em 24/12, sem prévia. Tudo com **Desfazer**.
+
+- **Dieta, Segui tudo hoje:** marca "Segui" só nas refeições sem resposta; o que já estava marcado fica. Com alguma já marcada, o botão vira **Segui as outras 3**.
+- **Remédios, Tomei os das 08:00:** aparece com 2 ou mais doses na mesma hora. Vale em Corpo e mente › Hoje, no widget e na **rotina**, onde as doses da mesma hora viraram uma linha só, com o ✓ ao lado (tocar de novo desmarca). O botão de cada dose continua no Hoje e no widget G.
+- **Sono, Foi assim:** de manhã, sem registro, mostra os horários da última noite para confirmar, ou **Corrigir**. No widget P, o botão é **Sim**.
+- **Água, Bati a meta:** botão com nome, no lugar de tocar no "2.000 ml". No widget P, o botão é **Meta**.
+- **Do M64, os dois hábitos** (`src/saudeHabitos.ts`): **Seguir a dieta** (dia todo respondido, até 1 exceção; Em parte também conta como exceção) e **Dormir no horário** (até o horário do hábito, com 15 minutos de tolerância; vale para o dia em que a noite começou). Precisa **ligar**: a dieta em Saúde › Dieta, o sono no fim da aba Hoje. O cartão só aparece para quem já tem um hábito com esse nome. O que for marcado à mão no hábito continua valendo.
+- **Toque do sino:** Registrar o sono e Beber água agora abrem a aba Hoje (abriam a Dieta).
+- **Conta nova** (pela conta dos 57, sem medir de novo): água 8 → **1**, dieta 7 → **2**, remédios da mesma hora 4 → **2** (ou 1 no widget), sono 2 → **1**. Com o treino da sessão 1, o dia completo cai de 57 para cerca de **28** toques.
+
+**Ficou de fora:** o Plano de sono do M64 (meta com cochilos, faixas e duração), que pede uma sessão só dele.
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
@@ -79,7 +92,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | Ordem | Sessão | O que propor | Tam. |
 |---|---|---|---|
 | ~~**1**~~ ✔️ v0.313.0 | **Corpo e mente A: marcar uma vez só** | Hábito marcado conclui o bloco (e desfazer desfaz) · sono e meta de água concluem o bloco deles · **Já treinei** (conta na meta sem abrir a ficha) · **Fiz tudo** na ficha de treino. Resolve 1 a 4 | M |
-| **2** | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
+| ~~**2**~~ ✔️ v0.314.0 | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
 | **3** | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
 | **4** | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
 | **5** | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |

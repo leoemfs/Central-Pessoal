@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
@@ -11,14 +11,16 @@ import { fmtQty } from '../habits';
 import { newList } from '../lists';
 import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import { Cols } from '../Cols';
-import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Medicine } from '../types';
+import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Habit, Medicine } from '../types';
 import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
   saveAppt, saveBodyEntry, saveRoutine, setBodyShow, splitAppts, suggestRoutine,
 } from '../consultas';
-import { daysText, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, removeMed, saveMed, scheduleText, timesText, toggleTaken, totalDoses } from '../remedios';
+import { daysText, doseGroups, doseNames, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, removeMed, saveMed, scheduleText, takeDoses, timesText, toggleTaken, totalDoses, type DoseGroup } from '../remedios';
+import { bedTarget, dietCandidate, dietHabit, linkDietHabit, linkSleepHabit, SLEEP_SLACK, sleepCandidate, sleepHabit } from '../saudeHabitos';
+import { confirmNight, restoreSleep, sleepSnap } from '../saudeWidgets';
 import {
-  activePlan, allRecipes, dayLine, MARKS, marketLists, recipesOf, sendShopping, shoppingLines, toggleRecipe, weekRecipes, markMeal, mealsOf, newMeal, newPlan, pickOption, removePlan, savePlan, setDayVariant, setExtra, setSplit, toggleVariantDay, choosePlan,
+  activePlan, allRecipes, dayLine, MARKS, marketLists, recipesOf, sendShopping, shoppingLines, toggleRecipe, weekRecipes, markMeal, mealsOf, newMeal, newPlan, pickOption, removePlan, savePlan, setDayVariant, setExtra, setSplit, toggleVariantDay, choosePlan, followRest, pendingMeals, unfollow,
 } from '../dieta';
 import {
   addWater, dismissLink, FEELS, fmtDuration, healthWeek, weekDays, weekStart, diffOf, SLEEP_MIN, SLEEP_MAX, linkWaterHabit, removeSleep, saveSleep, setWater, setWaterGoal, shouldAskLink,
@@ -87,30 +89,28 @@ function LinkAsk() {
   );
 }
 
-/** M60: água com barra. − tira um toque, + soma (dois toques = o dobro), e a meta tocável marca o dia inteiro. */
+/** M60: água com barra. − tira um toque, + soma (dois toques = o dobro) e "Bati a meta" (E79) marca o dia inteiro. */
 function WaterBar({ day }: { day: string }) {
   const { data, update } = useStore();
   const { goal, step, unit } = waterSetup(data);
   const amt = waterOn(data, day);
   const met = amt >= goal;
+  const fill = () => {
+    update(fillWater(day));
+    notify('Meta de água batida', `${fmtQty(goal)} ${unit}`, { action: { label: 'Desfazer', fn: () => update(setWater(day, amt)) } });
+  };
   return (
     <>
-      <div className="water-bar">
-        <span className="tabular water-amount">
-          {fmtQty(amt)} de{' '}
-          <button
-            type="button"
-            className={`btn soft small water-goal${met ? ' met' : ''}`}
-            aria-label={met ? `Meta de ${fmtQty(goal)} ${unit} cumprida` : `Marcar a meta de ${fmtQty(goal)} ${unit} de uma vez`}
-            onClick={() => { if (!met) { update(fillWater(day)); notify('Meta de água marcada', `${fmtQty(goal)} ${unit} hoje.`); } }}
-          >
-            {fmtQty(goal)} {unit}{met && <Icon name="check" size={16} />}
-          </button>
-        </span>
-        <button type="button" className="btn soft water-minus" aria-label={`Menos ${fmtQty(step)} ${unit}`} disabled={amt <= 0} onClick={() => update(setWater(day, amt - step))}>−</button>
-        <button type="button" className="btn primary" onClick={() => update(addWater(day, step))}>+{fmtQty(step)} {unit}</button>
+      <div className="water-now">
+        <span className="tabular"><strong>{fmtQty(amt)}</strong> de {fmtQty(goal)} {unit}</span>
+        {met && <Pill tone="green">✓ meta batida</Pill>}
       </div>
       <Progress pct={(amt / goal) * 100} />
+      <div className="water-bar">
+        <button type="button" className="btn soft water-minus" aria-label={`Menos ${fmtQty(step)} ${unit}`} disabled={amt <= 0} onClick={() => update(setWater(day, amt - step))}>−</button>
+        <button type="button" className="btn primary" onClick={() => update(addWater(day, step))}>+{fmtQty(step)} {unit}</button>
+        {!met && <button type="button" className="btn soft" onClick={fill}>Bati a meta</button>}
+      </div>
     </>
   );
 }
@@ -129,7 +129,7 @@ function WaterCard({ day }: { day: string }) {
   );
 }
 
-/** M60: o botão do sono muda com a hora: "Vou dormir" à noite, "Acordei" com a noite em aberto, "Registrar a noite" de manhã. Mais o cochilo. */
+/** M60: o botão do sono muda com a hora: "Vou dormir" à noite, "Acordei" com a noite em aberto; de manhã, os horários da última noite para confirmar (E79). Mais o cochilo. */
 function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
   const { data, update } = useStore();
   const today = todayISO();
@@ -139,6 +139,12 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
   const s = data.health.sleep[today];
   const nap = data.health.napOpen;
   const naps = napMinutes(data, today);
+  const usual = sleepDefaults(data, data.profile.wake, data.profile.sleep);
+  const same = () => {
+    const snap = sleepSnap(data, today);
+    update(confirmNight(today));
+    notify('Sono registrado', `${usual.bed} → ${usual.wake} · ${fmtDuration(sleepMinutes(usual))}`, { action: { label: 'Desfazer', fn: () => update((d) => restoreSleep(d, snap)) } });
+  };
   const [fix, setFix] = useState(false);
   const [napSheet, setNapSheet] = useState(false);
   // M67: "Cochilo" começa agora; "Registrar cochilo" anota começo e fim depois, numa vez só.
@@ -178,10 +184,16 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
         </div>
       )}
       {mode === 'registrar' && (
-        <div className="btn-row">
-          <button type="button" className="btn soft sleep-main" onClick={() => onOpen(today)}><Icon name="moon" size={18} /> Registrar a noite</button>
-          {napBtn}
-        </div>
+        <>
+          <div className="sleep-box">
+            <span>Dormiu neste horário? <strong className="tabular sleep-usual">{usual.bed} → {usual.wake} · {fmtDuration(sleepMinutes(usual))}</strong></span>
+            <div className="btn-row">
+              <button type="button" className="btn primary" onClick={same}>Foi assim</button>
+              <button type="button" className="btn" onClick={() => onOpen(today)}>Corrigir</button>
+            </div>
+          </div>
+          {napBtn && <div className="btn-row">{napBtn}</div>}
+        </>
       )}
       {mode === 'feito' && s && (
         <>
@@ -317,6 +329,7 @@ export function SaudeHoje({ tabs, top, acts }: { tabs: ReactNode; top?: ReactNod
       <DietToday day={today} onCreate={createPlan} />
       <NextAppts onOpen={editAppt} />
       <WaterGoal />
+      <SleepHabit />
       <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
       </Cols>
     </>
@@ -403,7 +416,7 @@ function WaterGoal() {
           <p className="small">
             Ligada ao hábito <strong>{h.name}</strong> ({fmtQty(h.goal!)} {h.unit} por dia). Cada toque soma <strong>{fmtQty(step)} {unit}</strong>. Meta e toque mudam no hábito, na aba Hábitos (campo "Cada toque soma").
           </p>
-          {h.step !== step && <p className="muted small">O hábito está somando {fmtQty(h.step)} {h.unit} por toque; aqui cada toque soma {fmtQty(step)}. Para marcar tudo de uma vez, toque na meta.</p>}
+          {h.step !== step && <p className="muted small">O hábito está somando {fmtQty(h.step)} {h.unit} por toque; aqui cada toque soma {fmtQty(step)}. Para marcar tudo de uma vez, toque em <strong>Bati a meta</strong>.</p>}
           <div className="btn-row">
             <a className="btn soft" href="#/nucleo/rituais">Abrir o hábito</a>
             <button type="button" className="btn soft" onClick={() => { update(unlinkWaterHabit()); notify('Hábito desligado', 'A Saúde ficou com uma cópia do histórico.'); }}>Desligar</button>
@@ -428,6 +441,38 @@ function WaterGoal() {
       )}
     </section>
   );
+}
+
+/** Hábito que a Saúde marca sozinha: mostra o ligado (e desliga) ou oferece o que parece ser ele. */
+function HabitLink({ linked, cand, when, link }: { linked: Habit | null; cand: Habit | null; when: ReactNode; link: (id: string | null) => (d: AppData) => AppData }) {
+  const { update } = useStore();
+  if (!linked && !cand) return null;
+  return (
+    <section className="card" aria-label="Hábito ligado">
+      <div className="card-head"><h2>Hábito</h2></div>
+      {linked ? (
+        <>
+          <p className="small">O hábito <strong>{linked.name}</strong> é marcado sozinho quando {when}.</p>
+          <div className="btn-row"><button type="button" className="btn soft" onClick={() => update(link(null))}>Desligar</button></div>
+        </>
+      ) : cand ? (
+        <>
+          <p className="small">Quer que o hábito <strong>{cand.name}</strong> seja marcado sozinho quando {when}?</p>
+          <div className="btn-row"><button type="button" className="btn primary" onClick={() => { update(link(cand.id)); notify('Hábito ligado', `"${cand.name}" agora é marcado sozinho.`); }}>Ligar</button></div>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+/** Hábito "dormir no horário" (E79), com a hora que vale para ele. */
+function SleepHabit() {
+  const { data } = useStore();
+  const linked = sleepHabit(data);
+  const cand = sleepCandidate(data);
+  const h = linked ?? cand;
+  if (!h) return null;
+  return <HabitLink linked={linked} cand={cand} when={<>você deitar até <strong className="tabular">{bedTarget(data, h)}</strong> (com {SLEEP_SLACK} minutos de tolerância)</>} link={linkSleepHabit} />;
 }
 
 /** "+30 min" / "−1h 10" (diferença para a semana passada). */
@@ -636,6 +681,11 @@ function MealRow({ day, m }: { day: string; m: DietMeal }) {
 function DietToday({ day, onCreate }: { day: string; onCreate: () => void }) {
   const { data, update } = useStore();
   const t = mealsOf(data, day);
+  const rest = pendingMeals(data, day).map((m) => m.id);
+  const followAll = () => {
+    update(followRest(day));
+    notify('Dieta do dia marcada', rest.length === 1 ? '1 refeição como "Segui".' : `${rest.length} refeições como "Segui".`, { action: { label: 'Desfazer', fn: () => update(unfollow(day, rest)) } });
+  };
   const [extra, setExtraText] = useState(data.health.diet.extras[day] ?? '');
   if (!t) {
     return (
@@ -654,6 +704,9 @@ function DietToday({ day, onCreate }: { day: string; onCreate: () => void }) {
       </div>
       {t.plan.split && (
         <Chips<string> label="Variação do dia" value={t.variant.id} onChange={(v) => update(setDayVariant(day, v))} options={t.plan.variants.map((v) => ({ value: v.id, label: v.name }))} />
+      )}
+      {rest.length > 1 && (
+        <button type="button" className="btn primary block" onClick={followAll}>{rest.length === t.meals.length ? 'Segui tudo hoje' : `Segui as outras ${rest.length}`}</button>
       )}
       {t.meals.length ? (
         <ul className="list diet-list">{t.meals.map((m) => <MealRow key={m.id} day={day} m={m} />)}</ul>
@@ -741,6 +794,12 @@ function DietTab({ onEdit, onCreate }: { onEdit: (p: DietPlan) => void; onCreate
           </ul>
         </section>
       )}
+      <HabitLink
+        linked={dietHabit(data)}
+        cand={dietCandidate(data)}
+        when="você responder todas as refeições do dia, com no máximo 1 fora de &quot;Segui&quot;"
+        link={linkDietHabit}
+      />
       <p className="muted small">O app só registra. Para mudar a dieta, converse com a sua nutricionista.</p>
     </>
   );
@@ -1016,10 +1075,23 @@ function ShoppingSheet({ onClose }: { onClose: () => void }) {
 
 const nowHHMM = () => new Date().toTimeString().slice(0, 5);
 
-/** Hoje: as doses do dia em ordem de horário, com "Tomei". */
+/** E79: "Tomei" para as doses de uma hora que ainda faltam (uma ou várias), com Desfazer. Vale no Hoje, no widget e na rotina. */
+export function useTakeGroup(day: string): (g: DoseGroup) => void {
+  const { update } = useStore();
+  return (g) => {
+    const keys = g.open.map((x) => x.key);
+    const undo = { action: { label: 'Desfazer', fn: () => update(takeDoses(day, keys, null)) } };
+    update(takeDoses(day, keys, nowHHMM()));
+    if (keys.length > 1) notify(`Tomei os das ${g.time}`, doseNames(g.open), undo);
+    else notify('Tomei', `${doseNames(g.open)} · ${g.time}`, undo);
+  };
+}
+
+/** Hoje: as doses do dia em ordem de horário, com "Tomei" em cada uma e "Tomei os das 08:00" quando há mais de uma na mesma hora. */
 function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
   const { data, update } = useStore();
   const doses = dosesOn(data, day);
+  const takeAll = useTakeGroup(day);
   if (!data.health.meds.length) {
     return (
       <section className="card" aria-label="Remédios">
@@ -1032,6 +1104,9 @@ function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
   if (!doses.length) return null;
   const done = doses.filter((x) => x.taken).length;
   const next = doses.find((x) => !x.taken);
+  const groups = doseGroups(doses);
+  // Com o botão de todos à mostra, os de cada dose ficam mais discretos.
+  const many = groups.some((g) => g.open.length > 1);
   return (
     <section className="card" aria-label="Remédios">
       <div className="card-head">
@@ -1039,25 +1114,34 @@ function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
         <span className="muted small tabular">{done} de {doses.length}</span>
       </div>
       <ul className="list">
-        {doses.map((x) => (
-          <li key={x.key} className="row">
-            <span className="row-body">
-              <span className="row-title">{x.med.name}{x.med.dose ? <span className="muted small"> · {x.med.dose}</span> : null}</span>
-              <span className="row-meta tabular">
-                {x.time}
-                {x.taken ? ` · tomei às ${x.taken}` : x === next ? ' · próxima' : ''}
-              </span>
-            </span>
-            <button
-              type="button"
-              className={`btn small ${x.taken ? 'soft' : 'primary'}`}
-              aria-pressed={!!x.taken}
-              aria-label={x.taken ? `Desfazer: ${x.med.name} das ${x.time}` : `Tomei ${x.med.name} das ${x.time}`}
-              onClick={() => update(toggleTaken(day, x.med.id, x.time, nowHHMM()))}
-            >
-              {x.taken ? <><Icon name="check" size={14} /> Tomei</> : 'Tomei'}
-            </button>
-          </li>
+        {groups.map((g) => (
+          <Fragment key={g.time}>
+            {g.open.length > 1 && (
+              <li className="dose-all">
+                <button type="button" className="btn primary block" onClick={() => takeAll(g)}>Tomei os das {g.time} ({g.open.length})</button>
+              </li>
+            )}
+            {g.doses.map((x) => (
+              <li key={x.key} className="row">
+                <span className="row-body">
+                  <span className="row-title">{x.med.name}{x.med.dose ? <span className="muted small"> · {x.med.dose}</span> : null}</span>
+                  <span className="row-meta tabular">
+                    {x.time}
+                    {x.taken ? ` · tomei às ${x.taken}` : x === next ? ' · próxima' : ''}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className={`btn small ${x.taken || many ? 'soft' : 'primary'}`}
+                  aria-pressed={!!x.taken}
+                  aria-label={x.taken ? `Desfazer: ${x.med.name} das ${x.time}` : `Tomei ${x.med.name} das ${x.time}`}
+                  onClick={() => update(toggleTaken(day, x.med.id, x.time, nowHHMM()))}
+                >
+                  {x.taken ? <><Icon name="check" size={14} /> Tomei</> : 'Tomei'}
+                </button>
+              </li>
+            ))}
+          </Fragment>
         ))}
       </ul>
     </section>
@@ -1065,13 +1149,11 @@ function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
 }
 
 function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate: () => void }) {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const today = todayISO();
   const meds = [...data.health.meds].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const current = meds.filter((m) => m.end === null || m.end >= today);
   const ended = meds.filter((m) => m.end !== null && m.end < today);
-  const linked = medsHabit(data);
-  const cand = linked ? null : medHabitCandidate(data.habits);
   const row = (m: Medicine) => (
     <li key={m.id}>
       <button type="button" className="row" onClick={() => onEdit(m)}>
@@ -1092,22 +1174,7 @@ function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate
         {current.length ? <ul className="list">{current.map(row)}</ul> : <Empty>Nenhum remédio em uso.</Empty>}
         <button type="button" className="btn soft block" onClick={onCreate}><Icon name="plusCircle" size={18} /> Novo remédio</button>
       </section>
-      {(linked || cand) && (
-        <section className="card" aria-label="Hábito ligado">
-          <div className="card-head"><h2>Hábito</h2></div>
-          {linked ? (
-            <>
-              <p className="small">O hábito <strong>{linked.name}</strong> é marcado sozinho quando todas as doses do dia foram tomadas.</p>
-              <button type="button" className="btn soft" onClick={() => update(linkMedsHabit(null))}>Desligar</button>
-            </>
-          ) : cand ? (
-            <>
-              <p className="small">Quer que o hábito <strong>{cand.name}</strong> seja marcado sozinho quando todas as doses do dia forem tomadas?</p>
-              <button type="button" className="btn primary" onClick={() => { update(linkMedsHabit(cand.id)); notify('Hábito ligado', `"${cand.name}" agora segue os remédios.`); }}>Ligar</button>
-            </>
-          ) : null}
-        </section>
-      )}
+      <HabitLink linked={medsHabit(data)} cand={medHabitCandidate(data.habits)} when="todas as doses do dia forem tomadas" link={linkMedsHabit} />
       {ended.length > 0 && (
         <section className="card" aria-label="Tratamentos encerrados">
           <div className="card-head"><h2>Encerrados</h2></div>

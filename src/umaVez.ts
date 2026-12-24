@@ -4,13 +4,15 @@
  * - Hábito marcado conclui o bloco dele na rotina; desmarcado, reabre. Bater a meta de água entra aqui (o número mora no hábito).
  * - Hábito, bloco e "Já treinei" ligados a Treino são o mesmo treino: contam 1 na semana e desfazem juntos.
  * - "Vou dormir" (ou registrar a noite) conclui o bloco do sono; Feito no bloco, à noite, grava a hora de deitar.
+ * - Dieta do dia e hora de deitar marcam os hábitos ligados a elas (`saudeHabitos.ts`).
  * O que foi feito de verdade (treino pela ficha, noite registrada, água bebida) nunca é apagado por um Desfazer.
  */
-import type { AppData, Habit, RoutineBlock, SleepOpen } from './types.ts';
+import type { AppData, Habit, RoutineBlock } from './types.ts';
 import { isQuantity } from './habits.ts';
 import { linkMatches, markTrained, undoPractice } from './practices.ts';
 import { blocksFor, followBlock, habitBlocks, isExtraPiece, markKey, markOf, practiceBlocks, setMarks, toMin, type DayBlock } from './rotinas.ts';
-import { cancelNight, goToBed, openNight } from './saude.ts';
+import { cancelNight, goToBed, openNight, wakeDayOpen } from './saude.ts';
+import { syncHealthHabits } from './saudeHabitos.ts';
 import { addDays, nowTime, todayISO } from './utils.ts';
 
 export interface Clock {
@@ -63,8 +65,6 @@ function isNight(b: RoutineBlock): boolean {
 }
 /** O dia em que se acorda da noite deste bloco (é o dia em que o sono fica guardado). */
 const wakeDayOf = (b: RoutineBlock, day: string) => (b.flex === 'quando' || toMin(b.start) >= NOON ? addDays(day, 1) : day);
-/** O dia em que se acorda da noite em aberto (deitar depois da meia-noite já é o dia seguinte). */
-const wakeDayOpen = (o: SleepOpen) => (toMin(o.bed) >= NOON ? addDays(o.date, 1) : o.date);
 
 /** Conclui (ou reabre) os blocos do sono da noite que termina em `wake`. Bloco pulado continua pulado. */
 function nightBlocks(d: AppData, wake: string, on: boolean): AppData {
@@ -109,7 +109,7 @@ function blockOff(d: AppData, b: DayBlock, day: string): AppData {
 
 /** Um passo: olha o que mudou de `prev` para `next` e leva para os outros lugares. */
 function step(prev: AppData, next: AppData, clock: Clock): AppData {
-  let d = next;
+  let d = syncHealthHabits(prev, next);
   if (prev.habits !== next.habits) {
     const old = new Map(prev.habits.map((h) => [h.id, h]));
     for (const h of next.habits) {

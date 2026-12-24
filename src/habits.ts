@@ -72,8 +72,9 @@ export function autoSpans(auto: Habit['auto'], on: boolean, today: string): Habi
   return auto.map((p) => (p.to === null ? { ...p, to: addDays(today, -1) } : p)).filter((p) => p.to === null || p.to >= p.from);
 }
 
-/** Hábito ligado à Água ou aos Remédios da Saúde: quem marca é o registro de lá, então não entra no automático. */
-export const healthLinked = (d: Pick<AppData, 'health'>, id: string): boolean => d.health.water.habitId === id || d.health.medsHabitId === id;
+/** Hábito ligado à Água, aos Remédios, à Dieta ou ao Sono da Saúde: quem marca é o registro de lá, então não entra no automático. */
+export const healthLinked = (d: Pick<AppData, 'health'>, id: string): boolean =>
+  d.health.water.habitId === id || d.health.medsHabitId === id || d.health.dietHabitId === id || d.health.sleepHabitId === id;
 
 /** Liga ou desliga o automático de um ritual ("Marcar todo dia" é o contrário). */
 export function setAuto(id: string, on: boolean, today: string = todayISO()) {
