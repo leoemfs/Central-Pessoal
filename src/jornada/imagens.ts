@@ -53,7 +53,7 @@ export const FACES: Record<string, Face> = {
   coelho: { eyes: [[6, 22, 4, 4], [18, 22, 4, 4]], hat: [14, 20], bow: [21, 17], scarf: [14, 32], head: [0, 0, 34] },
   coruja: { eyes: [[9, 12, 3, 3], [21, 12, 3, 3]], hat: [17, 5], bow: [6, 6], scarf: [16, 18], head: [0, -4, 33] },
   beijaflor: { eyes: [[27, 7, 5, 4]], hat: [27, 6], bow: [23, 7], scarf: [24, 14], thin: true, head: [14, -4, 30] },
-  esquilo: { eyes: [[16, 13, 3, 4], [24, 13, 3, 4]], hat: [21, 10], bow: [15, 9], scarf: [22, 22], thin: true, head: [6, 0, 26] },
+  esquilo: { eyes: [[24, 13, 4, 5], [35, 13, 4, 5]], hat: [31, 9], bow: [23, 8], scarf: [30, 23], thin: true, head: [18, -1, 25] },
   tartaruga: { eyes: [[32, 10, 3, 5], [39, 11, 4, 4]], hat: [37, 5], bow: [29, 6], scarf: [35, 19], head: [22, -2, 27] },
   raposa: { eyes: [[16, 12, 5, 4], [26, 12, 4, 4]], hat: [23, 6], bow: [14, 5], scarf: [24, 20], head: [9, -2, 28] },
   lobo: { eyes: [[17, 12, 5, 4], [27, 12, 5, 4]], hat: [23, 6], bow: [15, 5], scarf: [25, 20], head: [9, -2, 28] },

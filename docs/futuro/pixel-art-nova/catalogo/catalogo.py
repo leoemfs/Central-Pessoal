@@ -35,8 +35,8 @@ S=[]
 S.append(('personagens','Personagens',3,[('Herói e rostos das falas',[
   ('Herói (sem equipamento)',J('final/personagem.json'),'',''),
   ('Tork, o ferreiro',J('rostos/tork.json'),'','rosto 50×50'),
-  ('Mestra Lume',m('f:lume'),'','provisório: falta a sua imagem'),
-  ('Nina, a mercadora',m('f:nina'),'','provisório: falta a sua imagem'),
+  ('Mestra Lume',m('f:lume'),'',''),
+  ('Nina, a mercadora',m('f:nina'),'',''),
   ('Boneco do Destravar',m('d:boneco'),'','')]),
   ('Personagem vestido, com as 9 roupas',[(n,app(v),'','') for n,v in APP['herois'].items()])]))
 # 2 Pets
@@ -45,7 +45,7 @@ G=[('Gatinho',[(n,d,'','') for n,d in gp.items()]+[('Carinha (barra)',J('gatinho
 for k in ('cao','raposa','lobo'): G.append((q[k]['nome'],[(n,d,'','') for n,d in q[k]['pel'].items()]))
 G.append(('Dragãozinho',[(n,d,'','') for n,d in dr.items()]))
 for k,n in (('coelho','Coelho'),('coruja','Coruja'),('tartaruga','Tartaruga'),('sapo','Sapinho do pântano'),('beija','Beija-flor')): G.append((n,[(a,d,'','') for a,d in p4[k].items()]))
-G.append(('Esquilo',[(n,d,'','provisório: falta a sua imagem') for n,d in J('pets2/esquilo.json').items()]))
+G.append(('Esquilo',[(n,d,'','') for n,d in J('pets2/esquilo.json').items()]))
 for k,n in (('golem','Golem de pedra'),('fenix','Fênix filhote'),('grifo','Grifo'),('cavalo','Cavalinho'),('unicornio','Unicórnio')): G.append((n,[(a,d,'','') for a,d in p3[k].items()]))
 G.append(('Dormindo (Bichinho virtual)',[(n,app(v),'','') for n,v in APP['dormindo'].items()]))
 S.append(('pets','Pets',2,G))
@@ -120,7 +120,7 @@ h3{{margin:16px 0 8px;font-size:14px;color:#a9a3bf;font-weight:600}}
 .leg{{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#a9a3bf}}.leg span:before{{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}}
 </style></head><body>
 <header><h1>Catálogo final da pixel art</h1><p>Só as artes finais da Jornada, uma vaga para cada peça. Serve de referência para colocar no app. Quando uma arte muda, o catálogo muda junto.</p>
-<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app (última troca na versão 0.320.0). Tracejado = a fazer.</p>
+<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app (última troca na versão 0.329.0). Tracejado = a fazer.</p>
 <div class="leg"><span style="--c:#a1a1aa">Comum</span><span style="--c:#60a5fa">Raro</span><span style="--c:#c084fc">Épico</span><span style="--c:#fde047">Místico</span></div></header>
 <nav>{nav}</nav><main>{''.join(s for *_,s in secs)}</main></body></html>'''
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'index.html'); open(out,'w').write(H); print(feito,'de',tot,'->',out,len(H)//1024,'KB')

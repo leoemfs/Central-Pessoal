@@ -982,8 +982,15 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Desenhos gerados:** `docs/futuro/pixel-art-nova/v3/` → `exportar.py` → `src/jornada/arteData.ts` (itens, pets, casas, baús, barra, chefões, regiões, rostos, objetos) e `arteHeroi.ts` (camadas do personagem). `arte.ts` transforma em PNG na hora.
 - **Desenhos por código:** cenário nas 4 horas e o pote (`cenario.ts`), mapa da Campanha (`arteMapa.ts`), fundos dos jogos (`arteJogos.ts`) e entradas das regiões (`entradas.ts`), com o pincel comum `pincel.ts`.
 - **Peso:** a arte fica em arquivos que só a Jornada (e o Destravar, no Fazer junto) carrega. O Início usa só `heroi.ts`, para o rosto no widget.
-- **Provisórios (desenhados pelo Claude até o Leonardo mandar imagem):** Mestra Lume, Nina e esquilo.
+- **Desenhados pelo Claude, sem imagem de referência:** Mestra Lume, Nina e esquilo (definitivos desde a N2.22, abaixo).
 - **Depois:** a N2.20 (abaixo, feita na v0.320.0), movimento nos botões da barra e o pet laranja (6E do plano geral).
+
+### N2.22 Esquilo redesenhado (feito, v0.329.0, 24/12)
+
+As 3 imagens que faltavam não existiam. O Leonardo decidiu: **Mestra Lume e Nina ficam** e o Claude redesenha **só o esquilo**, que tinha o rabo reto e duro. Prévia aprovada: `docs/previas/n2.22-esquilo-agora-e-novo.png`.
+
+- **Desenho:** sentado em 3/4, rabo curvo e peludo com a ponta clara, cabeça maior, noz nas patas; 43×43 (antes 31×40), nas 3 pelagens. Script: `v3/pets2/esquilo.py`.
+- **No app:** posição dos olhos (para dormir), chapéu, laço, cachecol e rosto da barra em `FACES`, de `src/jornada/imagens.ts`. Pet que mudar de pose ou de tamanho pede posição nova ali.
 
 ### N2.21 Topo menor, sempre numa linha (feito, v0.325.0, 24/12)
 
@@ -992,7 +999,7 @@ O que incomodava no topo era o **tamanho**. Prévia simples com dois jeitos (`do
 - **Faixa** (`JornadaHud`, em `src/modules/JornadaTopo.tsx`; `.jn-hud` no CSS): 44 de altura (antes 86), com rosto, nome, LV, 🔥, ouro, cristais e a barrinha do XP embaixo. Não há mais versão compacta: ao rolar, a barra de cima some e a mesma faixa sobe para o lugar dela, junto com as abas. Nome comprido termina em "…".
 - **Número do XP** (380/1.000): saiu da faixa e fica no cartão **Ficha**, ao lado da classe.
 - **Acertos:** o rosto (28×28 desde a v0.318.0) aparecia cortado na versão compacta; e "Sua campanha", na entrevista da Mestra Lume, não diz mais "em breve".
-- **Ficou para depois:** as imagens da Mestra Lume, da Nina e do esquilo (seguem provisórias).
+- Os desenhos da Mestra Lume, da Nina e do esquilo se resolveram na N2.22.
 
 ### N2.20 Redesenhar 5 pontos (feito, v0.320.0, 24/12)
 
