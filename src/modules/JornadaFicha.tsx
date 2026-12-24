@@ -8,6 +8,7 @@ import { todayISO } from '../utils';
 import { notify } from '../ui';
 import { ATTRIBUTES } from '../habits';
 import { weekStart } from '../review';
+import { journeyStats } from '../journey';
 import { ATTR_CODES, ITEMS, RARITY, type AttrCode } from '../jornada/catalog';
 import { GEM_ICON, itemIcon, medalIcon } from '../jornada/imagens';
 import { acquire, attributes, availability, CLASSES, classOf, HYBRIDS, recentAttributes, shopContext, titleProgress, TITLES, wallet } from '../jornada/rules';
@@ -22,6 +23,7 @@ export function AttrsCard({ gender }: { gender: 'f' | 'm' }) {
   const all = attributes(data, today);
   const week = attributes(data, today, weekStart(today));
   const cls = classOf(all, recentAttributes(data, today));
+  const xp = journeyStats(data, today);
   const max = Math.max(10, ...ATTR_CODES.map((c) => all[c]));
   const from = (code: AttrCode) => {
     const names = data.habits.filter((h) => h.attrs.includes(code) && !h.archivedAt).map((h) => h.name);
@@ -35,6 +37,15 @@ export function AttrsCard({ gender }: { gender: 'f' | 'm' }) {
       <div className="card-head">
         <h2>Ficha</h2>
         <span className="jn-px jn-class-tag">CLASSE: {cls[gender].toUpperCase()}</span>
+      </div>
+      <div className="jn-xp-line">
+        <span className="tabular">
+          {fmt(xp.xpInLevel)}/{fmt(xp.xpForNext)} XP
+        </span>
+        <div className="jn-xp-bar" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, (xp.xpInLevel / xp.xpForNext) * 100)}%` }} />
+        </div>
+        <span>LV {xp.level + 1}</span>
       </div>
       <p className="muted small">
         {cls.codes.length === 0
