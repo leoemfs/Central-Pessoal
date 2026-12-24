@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
+import { usePublishTab } from './openTab';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
 
@@ -849,6 +850,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
     latest.current.onChange(v);
     if (latest.current.swipe && window.scrollY > 0) window.scrollTo({ top: 0 });
   }
+  usePublishTab(!!swipe, value, () => pick(options[0].value));
 
   useEffect(() => {
     if (!swipe) return;

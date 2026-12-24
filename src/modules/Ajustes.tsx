@@ -9,6 +9,7 @@ import { SOUND_OPTIONS, soundLabel, type PracticeSound } from '../voz';
 import { formatDateTime, formatDMY, toISO, todayISO } from '../utils';
 import { ask, Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
 import { BarModules } from './Mais';
+import { BarraModulo } from './BarraModulo';
 import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
@@ -72,6 +73,8 @@ export function Ajustes({ route }: ViewProps) {
   const lineProps = { open: openLine, setOpen: setOpenLine, hit };
   /** E61: Contas e sincronização › Google Agenda (#/ajustes/conta/agenda). */
   const gcal = at === 'conta' && hit === 'agenda';
+  /** E62: Barras e navegação › Barra do módulo (#/ajustes/barras/modulo). */
+  const modBar = at === 'barras' && hit === 'modulo';
   usePageMenu([
     {
       id: 'busca',
@@ -201,7 +204,7 @@ export function Ajustes({ route }: ViewProps) {
       {page ? (
         <>
           {/* C21: sem "‹ Configurações" aqui: no computador o caminho do topo já leva de volta. */}
-          <PageHeader title={gcal ? 'Google Agenda' : page.label} />
+          {!modBar && <PageHeader title={gcal ? 'Google Agenda' : page.label} />}
         </>
       ) : (
         <PageHeader title="Configurações" />
@@ -423,13 +426,24 @@ export function Ajustes({ route }: ViewProps) {
       </>
       )}
 
-      {at === 'barras' && (
+      {modBar && <BarraModulo />}
+
+      {at === 'barras' && !modBar && (
       <>
         <section className={`card${hit === 'modulos' ? ' hit' : ''}`} id="aj-modulos">
           <h3 className="pz-title first">Módulos da barra de baixo</h3>
           <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
           <BarModules />
         </section>
+        <div className="set-group">
+          <a className="set-row gcal-link" href="#/ajustes/barras/modulo">
+            <span className="set-text">
+              <strong>Barra do módulo</strong>
+              <span className="set-desc">As duas ferramentas ao lado da casa de cada módulo.</span>
+            </span>
+            <Icon name="right" size={18} />
+          </a>
+        </div>
         <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
           <h3 className="pz-title first">Montar o app</h3>
           <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>

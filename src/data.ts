@@ -12,7 +12,7 @@ import { MOOD_TAGS, normalizeMoods } from './mood.ts';
 import { normalizeVoucher } from './vouchers.ts';
 import { normalizeAccount, normalizeTransfer } from './accounts.ts';
 import { normalizeAccent } from './theme.ts';
-import { DEFAULT_FAVORITES, normalizeFavorites } from './moduleBar.ts';
+import { DEFAULT_FAVORITES, normalizeFavorites, normalizeModuleTools } from './moduleBar.ts';
 import { normalizeLayouts } from './cardLayout.ts';
 import { normalizeGrid } from './widgetGrid.ts';
 import { DEFAULT_WEATHER, normalizeWeather } from './tempo.ts';
@@ -82,7 +82,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, barLayout: 'fixo', tapToFavorites: true, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, barLayout: 'fixo', tapToFavorites: true, moduleTools: {}, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     desafios: [],
@@ -238,6 +238,7 @@ export function normalize(raw: unknown): AppData {
       rotinaWidget: true,
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
+      moduleTools: normalizeModuleTools(settings.moduleTools),
       barShape: settings.barShape === 'quase' ? 'quase' : 'redondo',
       barReturn: settings.barReturn === 'centro' ? 'centro' : 'meio',
       hideOnScroll: settings.hideOnScroll !== false,

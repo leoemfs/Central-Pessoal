@@ -64,6 +64,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'aparencia', key: 'vidro', label: 'Vidro fosco', words: 'efeitos transparente embaçado fundo' },
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
   { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
+  { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo' },
   { page: 'barras', key: 'montar', label: 'Montar o app do seu jeito', words: 'começar escolher de novo' },
   { page: 'inicio', key: 'cartoes', label: 'Widgets do Início', words: 'cartões mostrar ocultar ligar desligar' },
   { page: 'barras', key: 'forma', label: 'Forma da casa e do +', words: 'redondo quase redondo botões' },

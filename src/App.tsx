@@ -51,7 +51,8 @@ import { MemoriasPage } from './modules/Memorias';
 import { useCardEditor } from './Cards';
 import { barDrag, openMenu, PullToMais } from './BarPull';
 import { settingsPage } from './settingsPages';
-import { activeIndex, barFor, barItems, crumb, favoriteItems, type BarItem } from './moduleBar';
+import { activeIndex, activeSlot, barFor, barItems, crumb, favoriteItems, toolsOffBar, type BarItem } from './moduleBar';
+import { firstTab, useOpenTab } from './openTab';
 import { GameBarItems } from './modules/JornadaBar';
 import { SideCards } from './SideCards';
 import { gameBarOn, journeyTab } from './jornada/tabs';
@@ -479,10 +480,12 @@ export function App() {
   const pageParent = useCurrentPageParent();
   const nearLevel = where?.page ?? where?.module ?? section.title ?? section.label;
   const innerTitle = route.sub && pageTitle && pageTitle !== nearLevel && pageTitle !== section.label ? pageTitle : null;
-  const innerParent = settingsSub ? section.label : (pageParent ?? nearLevel);
+  /** E62: Barras e navegação › Barra do módulo é um nível abaixo do tema. */
+  const settingsUp = settingsSub?.id === 'barras' && route.sub === 'barras/modulo' ? settingsSub : null;
+  const innerParent = settingsUp ? 'Barras' : settingsSub ? section.label : (pageParent ?? nearLevel);
   // E46: no celular, tocar no nível de cima do caminho ("Estudos / Ciclos") leva até ele.
   const pageCrumbs = useCurrentPageCrumbs();
-  const innerParentTo = settingsSub ? 'ajustes' : pageParent ? (pageCrumbs?.[pageCrumbs.length - 2]?.to ?? null) : section.path;
+  const innerParentTo = settingsUp ? `ajustes/${settingsUp.id}` : settingsSub ? 'ajustes' : pageParent ? (pageCrumbs?.[pageCrumbs.length - 2]?.to ?? null) : section.path;
   const moduleHomeTo = bar?.items[1]?.to ?? null;
   const up = (label: string, to: string | null) => (
     <span className="crumb">
@@ -497,8 +500,11 @@ export function App() {
     </span>
   );
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
-  const pageActions = useCurrentPageMenu();
+  const ownActions = useCurrentPageMenu();
   const wide = useDesktop();
+  // E62: no celular, a ferramenta que saiu da barra fica no ⋮ das telas do módulo (no computador, ela está no menu lateral).
+  const offBar = bar && !wide ? toolsOffBar(bar, data.settings.moduleTools).filter((t) => t.section !== section.path) : [];
+  const pageActions = [...ownActions, ...offBar.map((t) => ({ id: `barra-${t.id}`, label: t.label, icon: t.icon, run: () => navigate(t.to, 'switch') }))];
   const searchScope = moduleOf(section.path);
   const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
   const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
@@ -515,7 +521,9 @@ export function App() {
   // Tocar de novo no módulo em que você já está mostra os favoritos, para trocar de módulo sem passar pelo Início.
   const [showFavs, setShowFavs] = useState(false);
   useEffect(() => setShowFavs(false), [route.path, route.n]);
-  const placed = bar && !showFavs ? barItems(bar, data.settings.favorites, data.settings.barLayout) : null;
+  const placed = bar && !showFavs ? barItems(bar, data.settings.moduleTools) : null;
+  const openTab = useOpenTab();
+  const slot = placed ? activeSlot(placed.items, section.path, route.sub, openTab) : null;
   // E49: 3 espaços no retângulo do meio (o + entrou na barra).
   const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, 3);
   const tabbarRef = useRef<HTMLElement>(null);
@@ -534,10 +542,14 @@ export function App() {
     if (placed && bar) {
       const atHome = section.path === bar.items[1].section;
       if (i === placed.home) {
-        if (atHome) return () => setShowFavs(true); // E48: sem o ⭐, é assim que se troca de módulo
+        if (atHome && slot === i) return () => setShowFavs(true); // E48: sem o ⭐, é assim que se troca de módulo
+        if (atHome && placed.items[slot ?? i].tab) return firstTab; // E62: numa aba que está na barra (ex.: Caixinhas), volta à 1ª aba
         return () => navigate(it.to, 'switch'); // volta para a casa do módulo (sai da ferramenta)
       }
-      if (!it.section) return () => goReplace(it.to); // atalho (ex.: Hoje)
+      if (it.sub) return () => navigate(it.to); // parte com endereço próprio: entra em cima da casa
+      if (it.tab && !it.on?.includes(bar.items[1].section!)) return () => navigate(it.to, 'switch'); // aba de uma ferramenta (ex.: Cartões)
+      if (!it.section) return () => goReplace(it.to); // atalho (ex.: Hoje) ou aba da casa do módulo
+      if (it.section === section.path && slot !== i) return firstTab; // a outra aba também está na barra (Cartões e Contas)
       return () => navigate(it.to, 'switch'); // ferramenta: fica logo acima da casa do módulo
     }
     if (showFavs && bar) {
@@ -702,7 +714,7 @@ export function App() {
               icon={it.icon}
               mod={placed ? bar!.id : it.id}
               center={!!placed && i === placed.home}
-              active={placed ? i === barIndex : section.path === it.id || (!!bar && bar.id === it.id)}
+              active={placed ? i === slot : section.path === it.id || (!!bar && bar.id === it.id)}
               onTap={tapFor(it, i)}
             />
           ))}
