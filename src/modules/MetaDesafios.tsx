@@ -75,7 +75,7 @@ function BankList({ isPicked, onPick, group, setGroup, onEdit }: { isPicked?: (c
     {list.length === 0 ? (
       <p className="muted small">Nenhum desafio aqui. Toque no + para criar.</p>
     ) : (
-      <ul className="list meta-bank-list">
+      <ul className="duas list meta-bank-list">
         {list.map((c) => {
           const on = isPicked?.(c) ?? false;
           return (

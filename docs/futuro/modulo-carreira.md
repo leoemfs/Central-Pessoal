@@ -64,7 +64,7 @@ Pedido de 08/11: reuniões e projetos de carreira sincronizados com o **calendá
 Pedido de 15/11: adiar uma reunião sem mexer no dia fixo da reunião semanal (ou quinzenal).
 - Na ficha da reunião, botão **Adiar** com atalhos: **amanhã**, **+1 semana** e **escolher data** (e hora, se quiser).
 - Muda só **esta** reunião. A reunião guarda a **data original** (`originalDate`) e mostra "Adiada de sex 20/11".
-- **Marcar a próxima** conta a partir da data original, então a série continua no dia fixo.
+- **Marcar a próxima** conta a partir da data original, então a série continua no dia fixo. Desde a v0.324.0 (E79), a próxima também aparece sozinha quando o dia passa.
 - A Agenda acompanha sozinha (regra da N8.5).
 - Desfazer: "Voltar para a data original".
 - Mudar o **Dia** direto na ficha continua mudando a série (aviso na ficha quando a reunião repete).

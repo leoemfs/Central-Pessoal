@@ -15,7 +15,7 @@ import type { DayPeriod, Habit, HabitKind } from '../types';
 import { addDays, formatDMY, fromISO, todayISO, uid, WEEKDAYS } from '../utils';
 import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { Cols } from '../Cols';
-import { LINK_OPTIONS, linkLabel, recommended } from '../practices';
+import { HABIT_LINKS, linkLabel, recommended } from '../practices';
 import { suggestions } from '../profile';
 import { FichaFlow, type FichaUi } from './Fichas';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
@@ -202,6 +202,7 @@ export function Habitos({ route }: ViewProps) {
   });
 
   function start(link: string) {
+    if (link === 'estudos') return go('estudos');
     const p = practiceFromLink(link, recommended(data.profile));
     if (p === 'gratidao') {
       setTab('mente');
@@ -797,7 +798,7 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
             {h.link && (
               <div>
                 <dt>Ligado a</dt>
-                <dd>{linkLabel(h.link)} (marca sozinho ao concluir)</dd>
+                <dd>{linkLabel(h.link)} (marca sozinho ao {h.link === 'estudos' ? 'estudar' : 'concluir'})</dd>
               </div>
             )}
             {h.cue && (
@@ -1070,8 +1071,12 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
           )}
           <div className="field">
             <span className="field-label">Ligado a uma prática (opcional)</span>
-            <Chips label="Prática ligada" value={link.split(':')[0]} onChange={(v) => setLink(v === link.split(':')[0] ? link : v)} options={LINK_OPTIONS} />
-            <span className="field-hint">Ao concluir a prática (abas Mente ou Treino), este hábito é marcado sozinho.</span>
+            <Chips label="Prática ligada" value={link.split(':')[0]} onChange={(v) => setLink(v === link.split(':')[0] ? link : v)} options={HABIT_LINKS} />
+            <span className="field-hint">
+              {link === 'estudos'
+                ? 'Com 10 min de Foco, um tópico concluído ou um estudo marcado na Semana, este hábito é marcado sozinho.'
+                : 'Ao concluir a prática (abas Mente ou Treino), este hábito é marcado sozinho.'}
+            </span>
           </div>
           <div className="field">
             <span className="field-label">Período</span>

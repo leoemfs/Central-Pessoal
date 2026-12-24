@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useState } from 'react';
 import { useStore } from '../store';
 import { LembreteSheet } from '../LembreteToque';
@@ -107,6 +108,7 @@ export function ProximosPage() {
   return (
     <>
       <PageHeader title="Próximos" />
+      <Cols>
       {u.overdue.length > 0 && (
         <section className="card">
           <div className="card-head">
@@ -140,6 +142,7 @@ export function ProximosPage() {
           </section>
         ))
       )}
-    </>
+      </Cols>
+      </>
   );
 }

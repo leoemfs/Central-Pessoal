@@ -985,6 +985,15 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Provisórios (desenhados pelo Claude até o Leonardo mandar imagem):** Mestra Lume, Nina e esquilo.
 - **Depois:** a N2.20 (abaixo, feita na v0.320.0), movimento nos botões da barra e o pet laranja (6E do plano geral).
 
+### N2.21 Topo menor, sempre numa linha (feito, v0.325.0, 24/12)
+
+O que incomodava no topo era o **tamanho**. Prévia simples com dois jeitos (`docs/previas/n2.21-topo-hoje-e-novo.png`); o Leonardo escolheu o **A, uma linha sempre**.
+
+- **Faixa** (`JornadaHud`, em `src/modules/JornadaTopo.tsx`; `.jn-hud` no CSS): 44 de altura (antes 86), com rosto, nome, LV, 🔥, ouro, cristais e a barrinha do XP embaixo. Não há mais versão compacta: ao rolar, a barra de cima some e a mesma faixa sobe para o lugar dela, junto com as abas. Nome comprido termina em "…".
+- **Número do XP** (380/1.000): saiu da faixa e fica no cartão **Ficha**, ao lado da classe.
+- **Acertos:** o rosto (28×28 desde a v0.318.0) aparecia cortado na versão compacta; e "Sua campanha", na entrevista da Mestra Lume, não diz mais "em breve".
+- **Ficou para depois:** as imagens da Mestra Lume, da Nina e do esquilo (seguem provisórias).
+
 ### N2.20 Redesenhar 5 pontos (feito, v0.320.0, 24/12)
 
 **Como ficou:** 20 peças trocadas (9 roupas, 5 botas, baús de bronze e prata fechados e abertos, casa de pedra e castelo); as outras saíram idênticas. Roupas e botas agora nascem em `v3/arsenal/vestir.py`, uma função por peça, com as cores de `src/jornada/heroi.ts` (mudou a roupa no corpo: mudar lá também). O castelo tem 73 pontos de largura e encosta na borda esquerda sem cortar (`src/styles.css` e o quintal em `JornadaBichinho.tsx`). As janelas que acendem à noite têm posição fixa em `WINDOWS`, de `src/jornada/imagens.ts`: casa redesenhada pede posição nova ali. Prévia aprovada: `docs/previas/n2.20-agora-e-novo.png`.

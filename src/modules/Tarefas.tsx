@@ -48,7 +48,7 @@ export function TasksPanel({ filter, onEdit }: { filter: TodoFilter; onEdit: (t:
         {visible.length === 0 ? (
           <Empty>{all.length === 0 ? 'Nenhuma tarefa ainda.' : 'Nada por aqui.'}</Empty>
         ) : (
-          <ul className="list">
+          <ul className="duas list">
             {visible.map((it) => {
               if (it.source === 'tarefa') {
                 const t = data.tasks.find((x) => x.id === it.itemId)!;

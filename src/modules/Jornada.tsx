@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useStore } from '../store';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
 import { formatDMY, fromISO, todayISO, WEEKDAYS } from '../utils';
@@ -29,6 +30,7 @@ export function Jornada() {
     return (
       <>
         <PageHeader title="Jornada" />
+        <Cols>
         <section className="card raised journey-locked">
           <div className="journey-scene">
             <img alt="" src={LOCK_ICON} width={72} />
@@ -68,6 +70,7 @@ export function Jornada() {
             </div>
           </div>
         </section>
+        </Cols>
       </>
     );
   }
@@ -94,6 +97,7 @@ export function Jornada() {
   return (
     <>
       <PageHeader title="Jornada" />
+      <Cols>
       <section className="card raised journey-hero">
         <HeroScene phase="noite" />
         <div className="journey-info">
@@ -184,6 +188,7 @@ export function Jornada() {
           </>
         )}
       </section>
+      </Cols>
     </>
   );
 }

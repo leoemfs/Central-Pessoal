@@ -162,7 +162,7 @@ export function AniversariosPage({ route }: ViewProps) {
       <PageHeader title="Aniversários" />
       <section className="card">
         {list.length ? (
-          <ul className="list">
+          <ul className="duas list">
             {list.map((b) => (
               <PersonRow key={b.person.id} p={b.person} onOpen={setOpen} meta={`${dm(b.person.birthday!)} · ${inLabel(b.days)}${b.age ? ` · faz ${b.age}` : ''}`} />
             ))}
@@ -186,17 +186,18 @@ export function VisitasPage({ route }: ViewProps) {
   return (
     <>
       <PageHeader title="Visitas" />
+      <Cols>
       {planned.length > 0 && (
         <section className="card">
           <div className="card-head"><h2>Visitas marcadas</h2></div>
-          <ul className="list">
+          <ul className="duas list">
             {planned.map((p) => <PersonRow key={p.id} p={p} onOpen={setOpen} meta={visitLabel(p.visit!)} />)}
           </ul>
         </section>
       )}
       <section className="card">
         {list.length ? (
-          <ul className="list">
+          <ul className="duas list">
             {list.map((p) => {
               const c = contactStatus(p, today);
               const late = c !== null && c.late > 0;
@@ -229,6 +230,7 @@ export function VisitasPage({ route }: ViewProps) {
         )}
         {list.length > 0 && <p className="muted small" style={{ marginTop: 8 }}>Toque em "Vi" ou "Falei" quando encontrar ou falar com alguém hoje. Na ficha da pessoa você escolhe de quanto em quanto tempo quer ter contato e marca uma visita.</p>}
       </section>
+      </Cols>
       {sheet}
     </>
   );

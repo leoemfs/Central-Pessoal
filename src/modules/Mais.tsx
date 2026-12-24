@@ -254,7 +254,7 @@ export function Guardados() {
         </section>
       ) : (
         <section className="card">
-          <ul className="list">
+          <ul className="duas list">
             {kept.map((l) => {
               const s = SECTIONS.find((x) => x.path === l.path)!;
               return (

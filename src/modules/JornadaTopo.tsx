@@ -27,20 +27,11 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
  */
 export function HudTabs({ children }: { children: ReactNode }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const el = document.getElementById('jn-subtabs');
-    setSlot(el);
-    // A faixa encolhe subindo (sem mudar de altura); as abas sobem junto, pela altura dela.
-    const hud = document.querySelector<HTMLElement>('.jn-hud');
-    if (!el || !hud || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => el.style.setProperty('--jn-hud-h', `${hud.offsetHeight}px`));
-    ro.observe(hud);
-    return () => ro.disconnect();
-  }, []);
+  useEffect(() => setSlot(document.getElementById('jn-subtabs')), []);
   return slot ? createPortal(children, slot) : <>{children}</>;
 }
 
-/** Faixa presa no topo em todas as telas da Jornada: rosto, nome, LV · classe, 🔥, ouro, cristais e XP. */
+/** Faixa presa no topo em todas as telas da Jornada, sempre numa linha (N2.21): rosto, nome, LV, 🔥, ouro, cristais e a barrinha do XP. */
 export function JornadaHud() {
   const { data } = useStore();
   const state = data.journey;
@@ -48,69 +39,32 @@ export function JornadaHud() {
   const today = todayISO();
   const s = journeyStats(data, today);
   const w = wallet(data, state, today);
-  const cls = classOf(w.attrs, recentAttributes(data, today));
   const look = state.avatar;
   const flame = visitStats(data.settings.visitDays, today).streak;
-  const e = state.equipped;
-  const face = faceIcon(look, e);
+  const pct = Math.min(100, (s.xpInLevel / s.xpForNext) * 100);
   return (
     <div className="jn-hud">
-      <div className="jn-hud-row">
-        <button type="button" className="jn-hud-face" aria-label="Ver o personagem" onClick={() => go('jornada')}>
-          <img alt="" src={face} />
-        </button>
-        <div className="jn-hud-who">
-          <strong>{look.name || cls[look.gender]}</strong>
-          <span>
-            <b className="jn-px">LV {s.level}</b> · {cls[look.gender]}
-          </span>
-        </div>
-        <div className="jn-hud-purse">
-          <span className="f" aria-label={`${flame} ${flame === 1 ? 'dia seguido' : 'dias seguidos'} abrindo o app`}>
-            <img alt="" src={FLAME_ICON} />
-            <b>{flame}</b>
-          </span>
-          <span className="g" aria-label={`${fmt(w.gold)} de ouro`}>
-            <img alt="" src={COIN_ICON} />
-            <b>{fmt(w.gold)}</b>
-          </span>
-          <span className="c" aria-label={`${fmt(w.crystals)} ${w.crystals === 1 ? 'cristal' : 'cristais'}`}>
-            <img alt="" src={GEM_ICON} />
-            <b>{fmt(w.crystals)}</b>
-          </span>
-        </div>
-      </div>
-      <div className="jn-hud-xp">
-        <span className="tabular">
-          {fmt(s.xpInLevel)}/{fmt(s.xpForNext)} XP
+      <button type="button" className="jn-hud-face" aria-label="Ver o personagem" onClick={() => go('jornada')}>
+        <img alt="" src={faceIcon(look, state.equipped)} />
+      </button>
+      <strong className="jn-hud-name">{look.name || classOf(w.attrs, recentAttributes(data, today))[look.gender]}</strong>
+      <b className="jn-px jn-hud-lv">LV {s.level}</b>
+      <div className="jn-hud-purse">
+        <span className="f" aria-label={`${flame} ${flame === 1 ? 'dia seguido' : 'dias seguidos'} abrindo o app`}>
+          <img alt="" src={FLAME_ICON} />
+          <b>{flame}</b>
         </span>
-        <div className="jn-hud-bar" role="progressbar" aria-label="XP do nível" aria-valuenow={Math.round((s.xpInLevel / s.xpForNext) * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <i style={{ width: `${Math.min(100, (s.xpInLevel / s.xpForNext) * 100)}%` }} />
-        </div>
-        <span>LV {s.level + 1}</span>
-      </div>
-      <div className="jn-hud-compact" aria-hidden="true">
-        <span className="face">
-          <img alt="" src={face} />
+        <span className="g" aria-label={`${fmt(w.gold)} de ouro`}>
+          <img alt="" src={COIN_ICON} />
+          <b>{fmt(w.gold)}</b>
         </span>
-        <strong>{look.name || cls[look.gender]}</strong>
-        <div className="jn-hud-purse">
-          <span className="f">
-            <img alt="" src={FLAME_ICON} />
-            <b>{flame}</b>
-          </span>
-          <span className="g">
-            <img alt="" src={COIN_ICON} />
-            <b>{fmt(w.gold)}</b>
-          </span>
-          <span className="c">
-            <img alt="" src={GEM_ICON} />
-            <b>{fmt(w.crystals)}</b>
-          </span>
-        </div>
-        <div className="jn-hud-mini">
-          <i style={{ width: `${Math.min(100, (s.xpInLevel / s.xpForNext) * 100)}%` }} />
-        </div>
+        <span className="c" aria-label={`${fmt(w.crystals)} ${w.crystals === 1 ? 'cristal' : 'cristais'}`}>
+          <img alt="" src={GEM_ICON} />
+          <b>{fmt(w.crystals)}</b>
+        </span>
+      </div>
+      <div className="jn-hud-bar" role="progressbar" aria-label="XP do nível" aria-valuetext={`${fmt(s.xpInLevel)} de ${fmt(s.xpForNext)} XP`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+        <i style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

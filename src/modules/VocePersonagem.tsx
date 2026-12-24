@@ -3,6 +3,7 @@
  * - Seu personagem: o seu eu virtual da Jornada (ligada) ou uma tela-convite com "Ativar a Jornada" (desligada).
  * - Sua história: a ficha técnica geral (parte 2), montada sozinha por `fichaTecnica` em src/ficha.ts.
  */
+import { Cols } from '../Cols';
 import { useStore } from '../store';
 import { go } from '../router';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
@@ -30,6 +31,7 @@ export function VocePersonagem() {
     return (
       <>
         <PageHeader title="Seu personagem" />
+        <Cols>
         <section className="card raised persona-hero">
           <HeroScene phase={phaseAt(new Date())} look={state.avatar} outfit={state.equipped} alt={`Seu personagem: ${state.avatar.name || 'você'}`} />
           <strong className="persona-name">{state.avatar.name || data.profile.name || 'Seu personagem'}</strong>
@@ -54,6 +56,7 @@ export function VocePersonagem() {
           </button>
         </section>
         <AttrsCard gender={state.avatar.gender} />
+        </Cols>
       </>
     );
   }
@@ -133,6 +136,7 @@ export function VoceHistoria() {
   return (
     <>
       <PageHeader title="Sua história" />
+      <Cols>
       {!blocks.length && (
         <section className="card raised persona-invite">
           <span className="iv-logo">
@@ -182,6 +186,7 @@ export function VoceHistoria() {
           )}
         </section>
       ))}
-    </>
+      </Cols>
+      </>
   );
 }

@@ -16,11 +16,8 @@ function layer(): HTMLElement {
   return el;
 }
 
-/** O ouro visível na faixa do topo (a linha compacta quando ela está encolhida). */
-function goldTarget(): HTMLElement | null {
-  const list = [...document.querySelectorAll<HTMLElement>('.jn-hud-purse .g')];
-  return list.find((x) => x.getBoundingClientRect().height > 0 && getComputedStyle(x.closest('.jn-hud-compact, .jn-hud-row') ?? x).opacity !== '0') ?? list[0] ?? null;
-}
+/** O ouro na faixa do topo. */
+const goldTarget = () => document.querySelector<HTMLElement>('.jn-hud-purse .g');
 
 export function pulse(el: Element | null) {
   if (!el || reduced()) return;

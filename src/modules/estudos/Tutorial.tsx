@@ -19,7 +19,8 @@ export const STUDY_STEPS: GuideStep[] = [
     title: 'Estudar',
     text: [
       'Toque em **Estudar agora**, no cartão **Hoje** ou na página do curso: o app abre o texto do próximo tópico e liga o **Foco** em Pomodoro (25 min de foco e 5 de pausa).',
-      'Anote no próprio texto, como num caderno. O tempo de foco conta na Revisão e dá Inteligência na Jornada.',
+      'Anote no próprio texto, como num caderno. O tempo de foco conta na **meta da Semana**, na Revisão e dá Inteligência na Jornada.',
+      'Com **10 minutos** de Foco, o horário da Semana e o bloco **Estudos** da rotina ficam feitos sozinhos. Tem um hábito de estudar? Edite e escolha **Estudos** em Ligado a uma prática.',
     ],
     to: 'Abrir a Biblioteca',
     go: 'estudos/biblioteca',

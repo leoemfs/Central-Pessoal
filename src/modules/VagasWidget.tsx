@@ -1,8 +1,8 @@
 import { useStore } from '../store';
 import { go } from '../router';
 import type { JobApp } from '../types';
-import { advance, isBlankJob, jobNextText, jobTitle, nextStage, openJobs, saveJob, stageCounts, stageLabel, STAGES } from '../carreira';
-import { todayISO } from '../utils';
+import { advance, isBlankJob, jobNextText, jobTitle, nextStage, openJobs, saveJob, stageCounts, stageLabel, STAGES, undoStage } from '../carreira';
+import { nowTime, todayISO } from '../utils';
 import { notify } from '../ui';
 import { W, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
 
@@ -20,9 +20,9 @@ export function JobsWidget({ size }: { size: Z }) {
   const jobs = openJobs(data.career.jobs).filter((j) => !isBlankJob(j));
 
   const step = (j: JobApp) => {
-    const to = advance(j, today);
+    const to = advance(j, today, nowTime());
     update(saveJob(to));
-    notify(`${jobTitle(j)}: ${stageLabel(to.stage)}`, undefined, { action: { label: 'Desfazer', fn: () => update(saveJob(j)) } });
+    notify(`${jobTitle(j)}: ${stageLabel(to.stage)}`, j.nextDate && !to.nextDate ? 'O passo que já passou saiu.' : undefined, { action: { label: 'Desfazer', fn: () => update(undoStage(j)) } });
   };
   const open = (j: JobApp) => go(`carreira/abrir-j-${j.id}`);
 
