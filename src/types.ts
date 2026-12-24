@@ -578,6 +578,12 @@ export interface MoodEntry {
   note: string;
   /** Registro do Diário criado pela anotação do humor. */
   journalId: string | null;
+  /** E79: fichas (Sono, Exercício) que o app marcou e continuam por conta dele. Ausente = nenhuma. */
+  auto?: string[];
+  /** E79: fichas que a pessoa desmarcou: o app não marca de novo neste dia. */
+  off?: string[];
+  /** E79: o dia já foi fechado em "Fechar o dia". */
+  closed?: boolean;
 }
 
 // ---------- Listas e Preços ----------

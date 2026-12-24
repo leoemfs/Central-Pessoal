@@ -4,7 +4,7 @@
 import type { AppData, Expense, Habit, JournalEntry } from './types.ts';
 import { getInvoice, invoiceMonths, openBills, type Bill } from './finance.ts';
 import { attributeTotals, isDone, isScheduled } from './habits.ts';
-import { addDays, fromISO, sum, toISO, todayISO } from './utils.ts';
+import { addDays, formatDate, fromISO, sum, toISO, todayISO } from './utils.ts';
 import { weekPractice } from './practices.ts';
 import { voucherBalance } from './vouchers.ts';
 import { routineTips, routineWeek, type RoutineTip, type RoutineWeek } from './rotinas.ts';
@@ -66,6 +66,28 @@ export interface WeekReview {
 
 const inRange = (d: string | null | undefined, a: string, b: string) => !!d && d >= a && d <= b;
 
+/**
+ * Gasto de um período: contas fora do cartão que vencem nele + compras no cartão feitas nele
+ * (uma compra parcelada conta pelo total, no dia da compra). A mesma conta na Revisão e no resumo do dia (E79).
+ */
+export function spentBetween(d: Pick<AppData, 'expenses'>, start: string, end: string): { categoryId: string; amount: number }[] {
+  const seriesTotal = (e: Expense) => sum(d.expenses.filter((x) => x.seriesId === e.seriesId).map((x) => x.amount));
+  const out: { categoryId: string; amount: number }[] = [];
+  for (const e of d.expenses) {
+    if (!e.cardId && inRange(e.dueDate, start, end)) out.push({ categoryId: e.categoryId, amount: e.amount });
+    if (e.cardId && inRange(e.purchaseDate, start, end) && (e.kind !== 'parcelada' || e.installment === 1)) {
+      out.push({ categoryId: e.categoryId, amount: e.kind === 'parcelada' && e.seriesId ? seriesTotal(e) : e.amount });
+    }
+  }
+  return out;
+}
+
+/** Título do registro da Revisão no Diário (é por ele que se sabe se a semana já foi revisada). */
+export function reviewTitle(start: string): string {
+  const short = (day: string) => formatDate(day, { day: '2-digit', month: 'short' });
+  return `Revisão da semana ${short(start)} – ${short(addDays(start, 6))}`;
+}
+
 export function weekReview(d: AppData, start: string, today: string = todayISO()): WeekReview {
   const end = addDays(start, 6);
   const last = end < today ? end : today; // só conta dias que já passaram
@@ -83,16 +105,7 @@ export function weekReview(d: AppData, start: string, today: string = todayISO()
     .sort((a, b) => a.done / a.scheduled - b.done / b.scheduled);
   const quitting = d.habits.filter((h) => h.kind === 'abandonar' && h.startDate <= last && (!h.archivedAt || h.archivedAt >= start)).map((h) => ({ habit: h, slips: h.slips.filter((x) => inRange(x, start, last)).length }));
 
-  // Finanças: gasto = contas fora do cartão que vencem na semana + compras no cartão feitas na semana
-  // (uma compra parcelada conta pelo total, no dia da compra).
-  const seriesTotal = (e: Expense) => sum(d.expenses.filter((x) => x.seriesId === e.seriesId).map((x) => x.amount));
-  const spentItems: { categoryId: string; amount: number }[] = [];
-  for (const e of d.expenses) {
-    if (!e.cardId && inRange(e.dueDate, start, end)) spentItems.push({ categoryId: e.categoryId, amount: e.amount });
-    if (e.cardId && inRange(e.purchaseDate, start, end) && (e.kind !== 'parcelada' || e.installment === 1)) {
-      spentItems.push({ categoryId: e.categoryId, amount: e.kind === 'parcelada' && e.seriesId ? seriesTotal(e) : e.amount });
-    }
-  }
+  const spentItems = spentBetween(d, start, end);
   const cat = new Map<string, number>();
   for (const i of spentItems) cat.set(i.categoryId, (cat.get(i.categoryId) ?? 0) + i.amount);
   const invoicesPaid = d.cards.flatMap((c) => invoiceMonths(d, c.id).map((m) => getInvoice(d, c, m, today))).filter((i) => inRange(i.paidAt, start, end));

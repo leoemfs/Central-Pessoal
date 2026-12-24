@@ -6800,6 +6800,2027 @@
      ]
     }
    ]
+  },
+  {
+   "nome": "Avançado",
+   "trilhas": [
+    {
+     "nome": "Power Query",
+     "topicos": [
+      {
+       "nome": "O que o Power Query resolve",
+       "pagina": "# Explicação\nO Power Query é a parte do Excel que **busca, arruma e junta** dados. Ele já vem no programa: guia **Dados**, grupo **Obter e Transformar Dados**.\n\nO trabalho tem quatro fases:\n1. **conectar**: dizer de onde vêm os dados (tabela, arquivo, pasta, site);\n2. **transformar**: limpar, dividir, trocar, filtrar;\n3. **combinar**: juntar com outras tabelas, se precisar;\n4. **carregar**: entregar o resultado numa aba.\n\nEsse conjunto de passos se chama **consulta**. Duas coisas a tornam diferente de tudo o que você viu até aqui:\n- ela **nunca mexe no original**. O arquivo de onde os dados vieram fica como estava;\n- ela **se repete**. Mudou o arquivo? Um clique em Atualizar refaz todos os passos.\n\nO Excel para Windows tem o Power Query completo. No Mac e na web há uma parte dele, que vem crescendo.\n\n# Exemplo\nA mesma tarefa, \"tirar os espaços sobrando dos nomes\", em três jeitos:\n- **uma vez só**, em dez linhas: corrija à mão ou com Preenchimento Relâmpago;\n- **sempre**, numa coluna da sua planilha: fórmula **ARRUMAR**;\n- **todo mês**, num arquivo novo que vem de fora: **Power Query**.\n\nA pergunta que decide é: \"vou fazer isto de novo?\".\n\n# Exercício\nEscolha a ferramenta para cada caso:\n1. O banco manda um extrato por mês, sempre com cinco linhas de enfeite no alto.\n2. Você precisa separar nome e sobrenome de 12 convidados, uma vez.\n3. A coluna Total precisa ser quantidade vezes preço em cada linha.\n4. São 12 arquivos, um por loja, para virar uma lista só.\n\nRespostas: Power Query; Preenchimento Relâmpago ou Texto para Colunas; fórmula; Power Query.\n\n> Dica: se você já se pegou pensando \"todo mês é a mesma coisa\", anote os passos num papel. Essa lista é quase pronta a sua primeira consulta.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/about-power-query-in-excel",
+        "https://support.microsoft.com/pt-br/excel/power-query-for-excel-help",
+        "https://www.hashtagtreinamentos.com/power-query-excel",
+        "https://www.youtube.com/watch?v=GQZVD6aGEjU"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as quatro fases do Power Query?",
+         "resposta": "Conectar, transformar, combinar e carregar"
+        },
+        {
+         "pergunta": "O que acontece com o arquivo original?",
+         "resposta": "Nada; a consulta só lê"
+        },
+        {
+         "pergunta": "Qual pergunta indica que vale usar o Power Query?",
+         "resposta": "Vou fazer isto de novo?"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que é uma consulta no Power Query?",
+         "opcoes": [
+          "Uma busca na internet",
+          "Uma sequência de passos gravada, que pode ser repetida",
+          "Uma tabela dinâmica"
+         ],
+         "certa": 1,
+         "explicacao": "Ela guarda de onde vêm os dados e o que fazer com eles."
+        },
+        {
+         "pergunta": "Você apagou uma coluna dentro do Power Query. O que houve com o arquivo de origem?",
+         "opcoes": [
+          "Continua igual, com a coluna",
+          "Perdeu a coluna também",
+          "Ficou bloqueado"
+         ],
+         "certa": 0,
+         "explicacao": "A consulta lê a origem e trabalha numa versão própria dos dados."
+        },
+        {
+         "pergunta": "Qual destes trabalhos pede Power Query?",
+         "opcoes": [
+          "Somar uma coluna",
+          "Pintar um cabeçalho",
+          "Arrumar o mesmo relatório toda semana"
+         ],
+         "certa": 2,
+         "explicacao": "O ganho aparece quando a tarefa se repete."
+        }
+       ]
+      },
+      {
+       "nome": "A primeira consulta",
+       "pagina": "# Explicação\nA consulta mais simples parte de uma tabela que já está na planilha:\n1. clique em qualquer célula da tabela;\n2. guia **Dados › De Tabela/Intervalo**. Abre o **Editor do Power Query**, numa janela própria;\n3. à direita, em **Nome**, dê um nome à consulta;\n4. faça as mudanças que quiser;\n5. **Página Inicial › Fechar e Carregar**.\n\nO resultado aparece numa **aba nova**, como tabela, com o nome da consulta.\n\nNo editor, você vê uma **amostra** dos dados, e não as células. Não dá para digitar por cima de um valor: toda mudança é um comando que vale para a coluna inteira.\n\nPara reabrir uma consulta, clique no resultado e use a guia **Consulta › Editar**. Ou abra **Dados › Consultas e Conexões** e dê dois cliques no nome.\n\n# Exemplo\nUma lista só com os gastos no cartão:\n1. clique na tbGastos e em De Tabela/Intervalo;\n2. mude o nome para **Cartão**;\n3. clique na setinha da coluna **Forma** e deixe marcado só Cartão;\n4. a coluna Data mostra também a hora, `00:00:00`. Clique no ícone à esquerda do título, escolha **Data** e confirme **Substituir atual**;\n5. Fechar e Carregar.\n\nA aba nova tem **12 gastos**. Em qualquer célula livre, `=SOMA(Cartão[Valor])` dá **2.645,50**.\n\n# Exercício\n1. Monte a consulta Cartão.\n2. Na Base, acrescente uma linha no fim: 05/01/2027 | Livro | Lazer | 60,00 | Cartão.\n3. Olhe a soma da consulta. Mudou?\n4. Clique com o botão direito na tabela Cartão › **Atualizar**. E agora?\n5. Exclua a linha do Livro na Base e atualize de novo.\n\nResultados: no passo 3, continua 2.645,50. No passo 4, passa a 2.705,50. No fim, volta a 2.645,50.\n\n> Dica: dê o nome **antes** de carregar. É ele que vira o nome da aba e da tabela, e \"Cartão\" ajuda muito mais que \"tbGastos (2)\".",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/create-load-or-edit-a-query-in-excel-power-query",
+        "https://support.microsoft.com/pt-br/excel/get-started/import-from-an-excel-table",
+        "https://www.youtube.com/watch?v=dIMv4UwukCU"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Onde fica o comando que leva uma tabela para o Power Query?",
+         "resposta": "Dados › De Tabela/Intervalo"
+        },
+        {
+         "pergunta": "O resultado da consulta muda sozinho quando a origem muda?",
+         "resposta": "Não; é preciso atualizar"
+        },
+        {
+         "pergunta": "Como reabrir uma consulta pronta?",
+         "resposta": "Clicar no resultado e usar Consulta › Editar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você carregou uma consulta e depois incluiu dez linhas na tabela original. O que falta?",
+         "opcoes": [
+          "Refazer a consulta",
+          "Copiar as linhas para a aba nova",
+          "Atualizar a consulta"
+         ],
+         "certa": 2,
+         "explicacao": "Os passos são refeitos com os dados de agora."
+        },
+        {
+         "pergunta": "No editor, você quer corrigir só um valor clicando nele e digitando. O que acontece?",
+         "opcoes": [
+          "Não dá; o editor trabalha com comandos na coluna toda",
+          "O valor muda na origem",
+          "O valor muda só na aba nova"
+         ],
+         "certa": 0,
+         "explicacao": "Para um caso isolado, corrija na origem ou use Substituir Valores."
+        },
+        {
+         "pergunta": "Para onde vai o resultado de Fechar e Carregar?",
+         "opcoes": [
+          "Para a mesma tabela de origem",
+          "Para uma aba nova, como tabela",
+          "Para um arquivo de texto"
+         ],
+         "certa": 1,
+         "explicacao": "A origem fica intacta, e o resultado nasce ao lado."
+        }
+       ]
+      },
+      {
+       "nome": "Etapas Aplicadas: a receita",
+       "pagina": "# Explicação\nDo lado direito do editor fica a lista **Etapas Aplicadas**. Cada clique seu vira uma linha dela, de cima para baixo. É a receita da consulta.\n\nO que dá para fazer com ela:\n- **clicar numa etapa**: ver como os dados estavam naquele ponto;\n- **engrenagem**: abrir de novo a janela daquela etapa e mudar a escolha;\n- **X**: apagar a etapa;\n- **botão direito › Renomear**: trocar \"Linhas Filtradas\" por \"Só cartão\";\n- **arrastar**: mudar a ordem.\n\nNão existe Ctrl + Z aqui. Errou? Apague a última etapa no X.\n\nA **ordem importa**, porque cada etapa usa o resultado da anterior. Se você apaga uma coluna e, mais acima, tenta usá-la, dá erro. O mesmo vale para mexer no meio: o Excel avisa que as etapas de baixo podem quebrar.\n\nPor trás de cada etapa há uma fórmula numa linguagem chamada **M**. Você não precisa escrever nada nela para usar o Power Query.\n\n# Exemplo\nA consulta Cartão ficou assim:\n```\nFonte\nTipo Alterado\nLinhas Filtradas\nTipo Alterado1\n```\nClique em **Fonte**: aparecem os 24 gastos. Clique em **Linhas Filtradas**: são 12, ainda com a hora na data. Clique na última: 12, com a data limpa.\n\n# Exercício\n1. Abra a consulta Cartão e passe por cada etapa.\n2. Clique no X de **Linhas Filtradas**. Quantas linhas ficam?\n3. Filtre a Forma de novo, agora por **Pix**, e carregue. Qual é a soma?\n4. Volte ao editor e use a **engrenagem** ou a setinha da coluna para trocar para Cartão.\n5. Renomeie as etapas com palavras suas.\n\nResultados: 24 linhas; Pix também tem 12 gastos e soma 4.362,50; de volta ao Cartão, 2.645,50.\n\n> Dica: renomeie as etapas como se fosse explicar para outra pessoa. Daqui a seis meses, essa pessoa é você.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/review-the-applied-steps",
+        "https://support.microsoft.com/pt-br/excel/manage-queries-power-query",
+        "https://www.youtube.com/watch?v=zcnFPuTAn5s"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Onde fica a lista de tudo o que a consulta faz?",
+         "resposta": "Em Etapas Aplicadas, à direita do editor"
+        },
+        {
+         "pergunta": "Como desfazer no Power Query?",
+         "resposta": "Apagando a etapa no X"
+        },
+        {
+         "pergunta": "Para que serve a engrenagem de uma etapa?",
+         "resposta": "Para abrir a janela de novo e mudar a escolha"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O resultado saiu errado e você não sabe em qual passo. O que faz?",
+         "opcoes": [
+          "Apaga a consulta e recomeça",
+          "Clica em cada etapa e vê onde os dados mudaram",
+          "Atualiza várias vezes"
+         ],
+         "certa": 1,
+         "explicacao": "Cada etapa mostra o retrato dos dados naquele ponto."
+        },
+        {
+         "pergunta": "Você apagou uma etapa do meio e a seguinte deu erro. Por quê?",
+         "opcoes": [
+          "O arquivo foi corrompido",
+          "Falta memória",
+          "A etapa seguinte dependia do que a apagada fazia"
+         ],
+         "certa": 2,
+         "explicacao": "Cada etapa parte do resultado da anterior."
+        },
+        {
+         "pergunta": "O que é a linguagem M?",
+         "opcoes": [
+          "A linguagem em que as etapas são escritas por trás dos cliques",
+          "O nome da faixa de opções do editor",
+          "Um tipo de macro"
+         ],
+         "certa": 0,
+         "explicacao": "Os botões escrevem o M por você."
+        }
+       ]
+      },
+      {
+       "nome": "Trazer um arquivo de texto (CSV)",
+       "pagina": "# Explicação\nBancos, lojas e sistemas costumam exportar em **CSV**: um arquivo de texto com um registro por linha e um sinal separando as colunas. No Brasil, em geral, o sinal é o **ponto e vírgula**.\n\nPara trazer: **Dados › De Texto/CSV**, escolha o arquivo e olhe a prévia antes de seguir:\n- **acentos errados**, como \"DescriÃ§Ã£o\"? Troque a **Origem do Arquivo** para **65001: Unicode (UTF-8)**;\n- **tudo numa coluna só**? Troque o **Delimitador**;\n- depois, clique em **Transformar Dados**, e não em Carregar.\n\nMuitos relatórios começam com linhas de enfeite: nome da empresa, período, uma linha vazia. No editor:\n1. **Página Inicial › Remover Linhas › Remover Linhas Superiores** e digite quantas (em algumas versões, o nome é Linhas Principais);\n2. **Página Inicial › Usar a Primeira Linha como Cabeçalho**.\n\n# Exemplo\nAbra o Bloco de Notas, copie o texto abaixo e salve como **fatura-2027-01.csv**, numa pasta nova chamada **Faturas**:\n```\nCartao Exemplo;;\nFatura: janeiro/2027;;\nData;Descrição;Valor\n02/01/2027; SUPERMERCADO ;395,00\n06/01/2027;gasolina;188,00\n06/01/2027;gasolina;188,00\n11/01/2027;Restaurante;92,50\n18/01/2027; farmácia;57,30\n23/01/2027;CINEMA ;64,00\nTotal;;984,80\n```\nTraga o arquivo, chame a consulta de **Fatura**, remova as **2** linhas superiores e promova o cabeçalho. Sobram as colunas Data, Descrição e Valor, com **7 linhas**.\n\n# Exercício\n1. Faça o exemplo até o fim e use Fechar e Carregar.\n2. Quais problemas você ainda enxerga? Anote todos.\n3. Abra o arquivo no Bloco de Notas. Ele mudou?\n\nResultados: ainda há um Total no meio dos gastos, uma gasolina repetida, espaços sobrando e nomes em maiúsculas e minúsculas misturadas. O arquivo continua igual. Os próximos dois tópicos arrumam isso.\n\n> Dica: ao salvar no Bloco de Notas, mude o Tipo para **Todos os arquivos**. Senão, o nome pode virar fatura-2027-01.csv.txt, e o Excel não acha o arquivo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/import-or-export-text-txt-or-csv-files",
+        "https://support.microsoft.com/pt-br/excel/filter-data-power-query",
+        "https://support.microsoft.com/pt-br/excel/promote-or-demote-rows-and-column-headers-power-query"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que é um arquivo CSV?",
+         "resposta": "Texto com um registro por linha e um sinal separando as colunas"
+        },
+        {
+         "pergunta": "O que trocar quando os acentos aparecem errados?",
+         "resposta": "A Origem do Arquivo, para UTF-8"
+        },
+        {
+         "pergunta": "Qual botão leva ao editor, em vez de carregar direto?",
+         "resposta": "Transformar Dados"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A prévia mostra tudo numa coluna só, com ponto e vírgula no meio do texto. O que ajustar?",
+         "opcoes": [
+          "O delimitador",
+          "A largura da coluna",
+          "A origem do arquivo"
+         ],
+         "certa": 0,
+         "explicacao": "Ele diz ao Excel qual sinal separa as colunas."
+        },
+        {
+         "pergunta": "As três primeiras linhas do relatório são o logotipo e o período. O que fazer?",
+         "opcoes": [
+          "Apagar no arquivo todo mês",
+          "Mudar o tipo da coluna",
+          "Remover Linhas Superiores, com o número 3"
+         ],
+         "certa": 2,
+         "explicacao": "A etapa fica gravada e se repete no próximo arquivo."
+        },
+        {
+         "pergunta": "Os títulos das colunas viraram a primeira linha de dados. Qual comando resolve?",
+         "opcoes": [
+          "Transpor",
+          "Usar a Primeira Linha como Cabeçalho",
+          "Agrupar por"
+         ],
+         "certa": 1,
+         "explicacao": "Ele sobe a linha 1 para o lugar dos títulos."
+        }
+       ]
+      },
+      {
+       "nome": "Tipos: número e data do jeito certo",
+       "pagina": "# Explicação\nNo Power Query, **cada coluna tem um tipo**, mostrado no ícone à esquerda do título:\n- **ABC**: texto;\n- **1.2**: número decimal, e **123**: número inteiro;\n- **calendário**: data, com ou sem hora;\n- **ABC123**: sem tipo definido.\n\nO tipo não é enfeite. Texto não soma, e uma data guardada como texto não agrupa por mês. Clique no ícone para trocar.\n\nO Excel tenta adivinhar o tipo e cria sozinho a etapa **Tipo Alterado**. Confira sempre.\n\nSe um valor não couber no tipo, a célula vira **Error**. Clique ao lado da palavra para ler o motivo.\n\n**A ordem salva você:** primeiro tire o que não pertence à coluna (como a palavra Total numa coluna de datas), depois mude o tipo.\n\nArquivos de outros países pedem mais um cuidado. Em inglês, 1,250.50 é mil duzentos e cinquenta, e 03/04/2027 é 4 de março. Clique no ícone › **Usando a Localidade**, escolha o tipo e **Inglês (Estados Unidos)**.\n\n# Exemplo\nNa consulta Fatura, mude o tipo da coluna Data para **Data**. A última linha mostra **Error**, porque \"Total\" não é data.\n\nApague essa etapa no X. Agora, na setinha da coluna Data, desmarque **Total** e só então mude o tipo. Confira também se Valor está com o ícone **1.2**. Ficam **6 linhas**, sem erro.\n\n# Exercício\n1. Arrume a Fatura como no exemplo.\n2. Numa aba nova, crie uma tabela com as colunas **Dia** e **Preço**, formatadas como **Texto** antes de digitar:\n- 03/04/2027 | 1,250.50\n- 03/15/2027 | 89.90\n3. Leve ao Power Query e apague a etapa Tipo Alterado, se houver.\n4. Mude Dia para Data do jeito comum. O que acontece com cada linha?\n5. Apague essa etapa e use a localidade Inglês (Estados Unidos) nas duas colunas.\n\nResultados: no passo 4, a primeira vira 3 de abril, errada e **sem aviso**, e a segunda dá Error, porque não existe mês 15. No passo 5: 04/03/2027 e 15/03/2027, com 1.250,50 e 89,90. A soma é 1.340,40.\n\n> Dica: o erro que aparece é o menos perigoso. Desconfie da data que muda **sem reclamar**: quando dia e mês são até 12, os dois jeitos parecem certos.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/add-or-change-data-types-power-query",
+        "https://support.microsoft.com/pt-br/excel/set-a-locale-or-region-for-data-power-query",
+        "https://support.microsoft.com/pt-br/excel/remove-or-keep-rows-with-errors-power-query"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que mostra o ícone ao lado do título da coluna?",
+         "resposta": "O tipo dos dados"
+        },
+        {
+         "pergunta": "O que fazer antes de mudar uma coluna para Data?",
+         "resposta": "Tirar as linhas que não são data, como o Total"
+        },
+        {
+         "pergunta": "Como ler um arquivo com números no formato americano?",
+         "resposta": "Mudar o tipo usando a localidade Inglês (Estados Unidos)"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Depois de mudar o tipo, uma célula mostra Error. O que isso quer dizer?",
+         "opcoes": [
+          "O arquivo está com vírus",
+          "Aquele valor não cabe no tipo escolhido",
+          "A consulta precisa ser refeita"
+         ],
+         "certa": 1,
+         "explicacao": "Clique ao lado da palavra Error para ler o motivo."
+        },
+        {
+         "pergunta": "Um arquivo americano traz 05/08/2027. Lido como data brasileira, o que acontece?",
+         "opcoes": [
+          "Aparece Error",
+          "Vira texto",
+          "Vira 5 de agosto, quando era 8 de maio"
+         ],
+         "certa": 2,
+         "explicacao": "Os dois jeitos existem no calendário, então não há aviso."
+        },
+        {
+         "pergunta": "Por que filtrar a linha Total antes de mudar o tipo da coluna Data?",
+         "opcoes": [
+          "Porque a palavra Total não pode virar data e daria erro",
+          "Porque o filtro só funciona em texto",
+          "Porque o Total muda a soma do arquivo"
+         ],
+         "certa": 0,
+         "explicacao": "Limpe primeiro e mude o tipo depois."
+        }
+       ]
+      },
+      {
+       "nome": "Limpar textos e tirar repetidos",
+       "pagina": "# Explicação\nO Power Query diferencia maiúsculas de minúsculas e conta cada espaço. Para ele, \"CINEMA \", \"Cinema\" e \"cinema\" são três coisas. Por isso, a limpeza dos textos vem antes de comparar ou cruzar.\n\nSelecione a coluna e use:\n- **Transformar › Formato › Cortar**: tira espaços do começo e do fim;\n- **Transformar › Formato › Limpar**: tira sinais invisíveis;\n- **Transformar › Formato › Colocar Cada Palavra Em Maiúscula**: Supermercado, Gasolina;\n- **Transformar › Substituir Valores**: troca um texto por outro;\n- **Transformar › Preencher › Para Baixo**: repete o valor de cima nas células vazias (null).\n\nAtenção: **Cortar** não mexe nos espaços duplos do **meio**, como a ARRUMAR faz. Para eles, use Substituir Valores: dois espaços por um.\n\nE para as linhas:\n- **Página Inicial › Remover Linhas › Remover Linhas em Branco**;\n- **Página Inicial › Remover Linhas › Remover Duplicatas**, que olha só as **colunas selecionadas**.\n\n# Exemplo\nNa Fatura:\n1. na coluna Descrição, use Cortar e depois Colocar Cada Palavra Em Maiúscula;\n2. clique em Data, segure **Shift** e clique em Valor, para selecionar as três colunas;\n3. Remover Linhas › Remover Duplicatas.\n\nO resultado são **5 linhas**:\n- 02/01 | Supermercado | 395,00\n- 06/01 | Gasolina | 188,00\n- 11/01 | Restaurante | 92,50\n- 18/01 | Farmácia | 57,30\n- 23/01 | Cinema | 64,00\n\nA soma é **796,80**.\n\n# Exercício\n1. Faça o exemplo e carregue.\n2. Volte ao editor e clique na etapa das duplicatas. Se só a coluna **Descrição** estivesse selecionada, o que aconteceria com uma segunda ida ao supermercado?\n3. No arquivo, o Total era 984,80. Explique a diferença para 796,80.\n\nRespostas: a segunda compra seria apagada, embora fosse de verdade. A diferença é 188,00, a gasolina que veio duas vezes.\n\n> Dica: duplicata nem sempre é erro. Duas passagens de ônibus iguais no mesmo dia são dois gastos. Antes de remover, use **Manter Linhas › Manter Duplicatas** para ver o que sairia.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/replace-values-power-query",
+        "https://support.microsoft.com/pt-br/excel/keep-or-remove-duplicate-rows-power-query",
+        "https://support.microsoft.com/pt-br/excel/filter-data-power-query"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz o comando Cortar?",
+         "resposta": "Tira os espaços do começo e do fim do texto"
+        },
+        {
+         "pergunta": "O Remover Duplicatas compara o quê?",
+         "resposta": "Só as colunas selecionadas"
+        },
+        {
+         "pergunta": "Cinema e CINEMA são iguais para o Power Query?",
+         "resposta": "Não; ele diferencia maiúsculas de minúsculas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma coluna tem o nome da loja só na primeira linha de cada grupo, e as outras estão vazias. O que usa?",
+         "opcoes": [
+          "Remover Linhas em Branco",
+          "Preencher para baixo",
+          "Transpor"
+         ],
+         "certa": 1,
+         "explicacao": "O valor de cima se repete até aparecer outro."
+        },
+        {
+         "pergunta": "Você quer tirar clientes repetidos, mas selecionou só a coluna Cidade. O que acontece?",
+         "opcoes": [
+          "Sobra um cliente por cidade",
+          "Nada, porque falta o nome",
+          "Somem as cidades vazias"
+         ],
+         "certa": 0,
+         "explicacao": "A comparação usa apenas as colunas selecionadas."
+        },
+        {
+         "pergunta": "Por que limpar os textos antes de remover duplicatas?",
+         "opcoes": [
+          "Para o arquivo ficar menor",
+          "Porque o comando exige letras maiúsculas",
+          "Porque um espaço a mais faz dois iguais parecerem diferentes"
+         ],
+         "certa": 2,
+         "explicacao": "Limpe primeiro, compare depois."
+        }
+       ]
+      },
+      {
+       "nome": "Dividir, juntar e criar colunas",
+       "pagina": "# Explicação\nQuando a informação vem grudada, **divida**: Página Inicial › **Dividir Coluna › Por Delimitador**. O sinal pode ser vírgula, espaço, hífen ou o que você escrever em Personalizado. Se o sinal aparece mais de uma vez, escolha onde cortar: o da esquerda, o da direita ou **cada ocorrência**.\n\nPara o contrário, selecione as colunas e use **Transformar › Mesclar Colunas**.\n\nNa guia **Adicionar Coluna** há três atalhos que evitam fórmulas:\n- **Coluna Condicional**: o SE do Power Query, em frases. Se Valor é maior ou igual a 300, então Alto; senão...;\n- **Coluna de Exemplos**: você digita o resultado que quer na primeira linha, e o Excel descobre a regra;\n- **Data › Mês › Nome do Mês**: tira o mês, o dia da semana ou o ano de uma data.\n\nNa condicional, **a primeira condição verdadeira vence**. Comece pela mais exigente, como na SES.\n\n# Exemplo\nCrie outra consulta a partir da tbGastos, com o nome **Faixas**. Em Adicionar Coluna › Coluna Condicional, chame de **Faixa**:\n- Se Valor é maior ou igual a 300, Alto;\n- senão, se Valor é maior ou igual a 100, Médio;\n- senão, Baixo.\n\nSão **6** altos, **9** médios e **9** baixos. Os seis altos somam 4.660,00, quase dois terços de tudo.\n\n# Exercício\n1. Monte a consulta Faixas.\n2. Com a coluna Data selecionada, acrescente o **Nome do Mês**.\n3. Com **Coluna de Exemplos**, digite `Supermercado (Cartão)` na primeira linha. O Excel completa as outras?\n4. Numa aba nova, faça uma tabela com a coluna **Local** e estas linhas: Recife - PE - 3 dias; Olinda - PE - 2 dias; João Pessoa - PB - 5 dias.\n5. Leve ao editor, divida por ` - ` (espaço, hífen, espaço) e transforme os dias em número. Quanto dá a soma?\n\nResultados: no passo 3, sim: a segunda linha vira Táxi (Pix). No passo 5, depois de dividir, substitua \" dias\" por nada na terceira coluna e mude o tipo para número inteiro. A soma é 10.\n\n> Dica: na Coluna de Exemplos, se a regra não aparecer na primeira linha, preencha a segunda e a terceira. Com mais exemplos, ele acerta o padrão.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/split-a-column-of-text-power-query",
+        "https://support.microsoft.com/pt-br/excel/add-a-conditional-column-power-query",
+        "https://support.microsoft.com/pt-br/excel/get-started/create-a-column-from-an-example",
+        "https://support.microsoft.com/pt-br/excel/merge-columns-power-query"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual comando separa Recife - PE em duas colunas?",
+         "resposta": "Dividir Coluna › Por Delimitador"
+        },
+        {
+         "pergunta": "O que faz a Coluna de Exemplos?",
+         "resposta": "Descobre a regra a partir do resultado que você digita"
+        },
+        {
+         "pergunta": "Numa coluna condicional, qual condição vem primeiro?",
+         "resposta": "A mais exigente, porque a primeira verdadeira vence"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O texto é 2027-01-Loja-Centro, e você quer separar só o ano. Onde corta?",
+         "opcoes": [
+          "No delimitador mais à esquerda",
+          "No delimitador mais à direita",
+          "Em cada ocorrência"
+         ],
+         "certa": 0,
+         "explicacao": "Um corte só, no primeiro hífen, deixa 2027 de um lado e o resto do outro."
+        },
+        {
+         "pergunta": "Na condicional, a primeira regra é maior que 100 e a segunda é maior que 300. Como fica um valor de 500?",
+         "opcoes": [
+          "Na segunda regra",
+          "Na primeira regra",
+          "Nas duas"
+         ],
+         "certa": 1,
+         "explicacao": "500 já passa na primeira, e as outras nem são testadas."
+        },
+        {
+         "pergunta": "Você quer uma coluna com o nome do mês de cada data. Qual é o caminho mais curto?",
+         "opcoes": [
+          "Dividir a data pelas barras",
+          "Substituir 01 por janeiro, 02 por fevereiro...",
+          "Adicionar Coluna › Data › Mês › Nome do Mês"
+         ],
+         "certa": 2,
+         "explicacao": "Funciona quando a coluna está com o tipo Data."
+        }
+       ]
+      },
+      {
+       "nome": "Transformar colunas em linhas",
+       "pagina": "# Explicação\nMuita planilha vem **cruzada**: uma linha por mês e uma coluna por categoria. Bonita para ler, péssima para trabalhar. Não dá para filtrar uma categoria, nem fazer uma tabela dinâmica.\n\nO Power Query deita a tabela com um comando:\n1. selecione a coluna que **fica** (por exemplo, Mês);\n2. **Transformar**, seta ao lado de Transformar Colunas em Linhas › **Transformar Outras Colunas em Linhas**.\n\nAs outras colunas viram duas: **Atributo**, com o título antigo, e **Valor**, com o número. Renomeie Atributo para o que ela é.\n\nPor que \"Outras Colunas\"? Porque, se no mês que vem surgir uma categoria nova, ela entra sozinha. Com as colunas escolhidas uma a uma, ficaria de fora.\n\nUm detalhe: célula **vazia** some do resultado; célula com **zero** fica.\n\nO caminho de volta, de linhas para colunas, é a **Coluna Dinâmica**, também em Transformar. Quase nunca compensa: para ver cruzado, use uma tabela dinâmica.\n\n# Exemplo\nA tabela mês por categoria da aba Gráficos é cruzada. Copie Gráficos!E1:J4 e cole **como valores** em A1 de uma aba nova, **Cruzada**. Formate a coluna A como data.\n\nLeve ao Power Query com o nome **Deitada**, mude Mês para o tipo Data, selecione Mês e use Transformar Outras Colunas em Linhas:\n```\n01/10/2026  Alimentação    360,6\n01/10/2026  Lazer             90\n01/10/2026  Moradia       1348,4\n...\n```\nAs 3 linhas por 5 categorias viram **15 linhas**.\n\n# Exercício\n1. Faça o exemplo e renomeie Atributo para **Categoria**.\n2. Carregue e some a coluna Valor.\n3. Em Cruzada, escreva **Educação** em G1 e 120 em G4. Atualize a consulta. Quantas linhas há agora?\n4. Apague a coluna Educação e atualize.\n\nResultados: a soma é 7.008,00. Com Educação são 16 linhas, e não 18, porque as duas células vazias não entram. A Saúde de outubro, que é zero, está lá.\n\n> Dica: recebeu uma planilha com Janeiro, Fevereiro e Março como títulos de colunas? Deite antes de qualquer outra coisa. Metade dos problemas some.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/unpivot-columns-power-query",
+        "https://support.microsoft.com/pt-br/excel/pivot-columns-power-query",
+        "https://www.youtube.com/watch?v=JHPtj5iyGYg"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que é uma tabela cruzada?",
+         "resposta": "Uma em que as categorias ou os meses são títulos de colunas"
+        },
+        {
+         "pergunta": "Por que usar Transformar Outras Colunas em Linhas?",
+         "resposta": "Porque colunas novas entram sozinhas"
+        },
+        {
+         "pergunta": "O que acontece com as células vazias ao deitar a tabela?",
+         "resposta": "Não aparecem no resultado; os zeros ficam"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual destas tabelas precisa ser deitada?",
+         "opcoes": [
+          "Data, Descrição, Valor",
+          "Produto, Jan, Fev, Mar",
+          "Cliente, Cidade, Telefone"
+         ],
+         "certa": 1,
+         "explicacao": "Os meses são valores de uma mesma informação e deviam estar numa coluna só."
+        },
+        {
+         "pergunta": "Uma tabela tem 4 lojas nas linhas e 12 meses nas colunas, sem células vazias. Quantas linhas ela terá deitada?",
+         "resposta": "48",
+         "explicacao": "Cada encontro de loja e mês vira uma linha: 4 vezes 12."
+        },
+        {
+         "pergunta": "Depois de deitar, o título antigo das colunas vai para onde?",
+         "opcoes": [
+          "Some",
+          "Vira o nome da consulta",
+          "Vai para a coluna Atributo"
+         ],
+         "certa": 2,
+         "explicacao": "Renomeie Atributo para algo claro, como Mês ou Categoria."
+        }
+       ]
+      },
+      {
+       "nome": "Mesclar: trazer dados de outra tabela",
+       "pagina": "# Explicação\nA fatura diz \"Gasolina\", mas não diz \"Transporte\". Falta a categoria. Com fórmula, seria PROCX. No Power Query, é **Mesclar Consultas**.\n\nVocê precisa de duas consultas e de uma **coluna em comum**, a chave:\n1. abra a consulta principal e use **Página Inicial › Mesclar Consultas**;\n2. clique na coluna-chave em cima;\n3. escolha a outra consulta embaixo e clique na coluna-chave dela;\n4. deixe o tipo **Externa Esquerda**: ficam todas as linhas da principal, com o que for achado;\n5. OK. Surge uma coluna de tabelas. Clique no ícone de **duas setas** no título e marque só o que quer trazer.\n\nTrês cuidados:\n- as chaves precisam ser **iguais**, até nas maiúsculas, e do mesmo tipo;\n- quem não achar par fica com **null**, vazio;\n- se a chave se **repete** na segunda tabela, as linhas da principal também se repetem, e a soma cresce.\n\nO tipo **Anti-junção Esquerda** faz o contrário: mostra só quem **não** tem par. É ótimo para achar o que falta cadastrar.\n\n# Exemplo\nCrie a aba **Regras**. Copie Base!B1:C25 para A1, use **Dados › Remover Duplicatas** e transforme numa tabela **tbRegras**: são **13** descrições, cada uma com a categoria.\n\nLeve a tbRegras ao Power Query e use a seta de Fechar e Carregar › **Fechar e Carregar Para › Apenas Criar Conexão**. Ela não precisa aparecer em outra aba.\n\nAgora abra a **Fatura**, mescle com tbRegras pela **Descrição** e expanda só a **Categoria**, desmarcando \"Usar o nome da coluna original como prefixo\". As cinco compras ganham categoria.\n\n# Exercício\n1. Faça o exemplo e carregue a Fatura.\n2. Com SOMASES na tabela Fatura, quanto foi de Alimentação?\n3. Na tbRegras, acrescente no fim uma **segunda** linha Supermercado | Alimentação e atualize tudo com **Ctrl + Alt + F5**. O que houve com a soma da Fatura? Por quê?\n4. Exclua a linha repetida e atualize.\n\nResultados: Alimentação dá 487,50 (395,00 mais 92,50). No passo 3, a soma vai de 796,80 para 1.191,80, porque o supermercado casou com duas linhas e apareceu duas vezes.\n\n> Dica: depois de mesclar, compare o número de linhas com o de antes. Se cresceu, há chave repetida na segunda tabela.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/merge-queries-power-query",
+        "https://support.microsoft.com/pt-br/excel/get-started/merge-queries-and-join-tables",
+        "https://www.youtube.com/watch?v=c9bpOwNgYcA",
+        "https://www.youtube.com/watch?v=8K97ReHmM6I"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual comando do Power Query faz o papel do PROCX?",
+         "resposta": "Mesclar Consultas"
+        },
+        {
+         "pergunta": "O que mantém a junção Externa Esquerda?",
+         "resposta": "Todas as linhas da tabela principal, com ou sem par"
+        },
+        {
+         "pergunta": "Por que o total pode crescer depois de mesclar?",
+         "resposta": "Porque a chave se repete na segunda tabela"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Depois de mesclar, várias linhas ficaram com null na coluna nova. O que é mais provável?",
+         "opcoes": [
+          "O Excel travou",
+          "O tipo da junção não existe",
+          "As chaves não são iguais, por espaço ou maiúscula"
+         ],
+         "certa": 2,
+         "explicacao": "Limpe os textos das duas tabelas antes de mesclar."
+        },
+        {
+         "pergunta": "Você quer a lista de produtos vendidos que não estão no cadastro. Qual tipo de junção usa?",
+         "opcoes": [
+          "Anti-junção esquerda",
+          "Interna",
+          "Externa completa"
+         ],
+         "certa": 0,
+         "explicacao": "Ela mostra só as linhas da primeira tabela sem par na segunda."
+        },
+        {
+         "pergunta": "O que faz o ícone de duas setas no título da coluna mesclada?",
+         "opcoes": [
+          "Ordena a coluna",
+          "Abre a lista de colunas que podem ser trazidas",
+          "Desfaz a mesclagem"
+         ],
+         "certa": 1,
+         "explicacao": "Marque só o que precisa, para não encher a tabela."
+        }
+       ]
+      },
+      {
+       "nome": "Empilhar tabelas e arquivos de uma pasta",
+       "pagina": "# Explicação\nMesclar põe colunas **ao lado**. **Acrescentar** põe linhas **embaixo**. Use quando duas tabelas têm as mesmas colunas: janeiro e fevereiro, loja A e loja B.\n\n**Página Inicial › Acrescentar Consultas** junta outra consulta à que está aberta. A opção **como Novas** cria uma terceira. O encaixe é pelo **nome da coluna**, e não pela posição: \"Valor\" e \"valor\" viram duas colunas.\n\nCom um arquivo por mês, há um caminho melhor: **Dados › Obter Dados › De Arquivo › Da Pasta**. Escolha a pasta e clique em **Combinar › Combinar e Transformar Dados**. Todos os arquivos entram, e os que você puser lá depois também.\n\nO Excel cria sozinho a consulta **Transformar Arquivo de Exemplo**. A regra é:\n- o que é **de cada arquivo** (tirar as linhas do alto, promover o cabeçalho) vai **nela**;\n- o que vale **para tudo junto** (tipos, limpeza, duplicatas) vai na consulta principal.\n\nAo mexer na de exemplo, a principal pode reclamar que uma coluna **não foi encontrada**. É a etapa **Tipo Alterado**, que guardou os nomes antigos. Apague essa etapa e defina os tipos de novo.\n\n# Exemplo\nNa pasta Faturas, crie também **fatura-2027-02.csv**:\n```\nCartao Exemplo;;\nFatura: fevereiro/2027;;\nData;Descrição;Valor\n01/02/2027;supermercado;402,00\n09/02/2027; GASOLINA;191,00\n14/02/2027;Restaurante ;118,00\nTotal;;711,00\n```\nTraga a pasta e use o nome **Faturas** na consulta. Em Transformar Arquivo de Exemplo, remova 2 linhas superiores e promova o cabeçalho. Em Faturas, apague o Tipo Alterado, filtre o Total, defina os tipos, limpe a Descrição e remova as duplicatas.\n\nUma coluna a mais, **Source.Name**, diz de que arquivo veio cada linha.\n\n# Exercício\n1. Monte a consulta Faturas. Quantas linhas e qual soma?\n2. Por que o Remover Duplicatas não deve olhar só a Descrição?\n3. O que aconteceria se um arquivo da pasta tivesse o título **Preço** no lugar de Valor?\n\nResultados: 8 linhas e 1.507,80 (796,80 mais 711,00). No passo 2, porque sumiriam os supermercados de fevereiro. No passo 3, os valores daquele arquivo viriam vazios, porque o encaixe é pelo nome.\n\n> Dica: deixe na pasta **só** os arquivos que devem entrar. Um rascunho esquecido ali vai parar no relatório.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/append-queries-power-query",
+        "https://support.microsoft.com/pt-br/excel/import-data-from-a-folder-with-multiple-files-power-query",
+        "https://www.youtube.com/watch?v=ELRWKVOahbA"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre mesclar e acrescentar?",
+         "resposta": "Mesclar traz colunas; acrescentar empilha linhas"
+        },
+        {
+         "pergunta": "Como o Power Query encaixa as colunas ao empilhar?",
+         "resposta": "Pelo nome da coluna, e não pela posição"
+        },
+        {
+         "pergunta": "Onde ficam os passos que valem para cada arquivo da pasta?",
+         "resposta": "Em Transformar Arquivo de Exemplo"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você tem as vendas de três lojas em três tabelas, com as mesmas colunas. O que usa?",
+         "opcoes": [
+          "Mesclar Consultas",
+          "Acrescentar Consultas",
+          "Dividir Coluna"
+         ],
+         "certa": 1,
+         "explicacao": "São mais linhas do mesmo assunto, então empilhe."
+        },
+        {
+         "pergunta": "Depois de acrescentar, surgiram as colunas Valor e valor, cada uma com metade vazia. Por quê?",
+         "opcoes": [
+          "As tabelas têm tamanhos diferentes",
+          "Falta atualizar",
+          "Os nomes diferem na maiúscula, e o encaixe é pelo nome"
+         ],
+         "certa": 2,
+         "explicacao": "Renomeie antes de empilhar."
+        },
+        {
+         "pergunta": "Todo mês entra um arquivo novo na pasta. O que você faz para incluí-lo?",
+         "opcoes": [
+          "Salva o arquivo na pasta e clica em Atualizar",
+          "Cria uma consulta nova",
+          "Muda o caminho da pasta"
+         ],
+         "certa": 0,
+         "explicacao": "A consulta lê o que houver na pasta naquele momento."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: a fatura que se arruma sozinha",
+       "pagina": "# Explicação\nFalta ligar as peças: faturas da pasta, categorias da tbRegras e gastos da Base, numa lista só, com um resumo por mês.\n\nDois comandos novos:\n- **Referência** (botão direito na consulta): cria outra consulta que **começa onde a primeira termina**. Se a primeira mudar, a segunda acompanha;\n- **Página Inicial › Agrupar por**: junta as linhas iguais e faz uma conta, como soma ou contagem. É o SOMASES do Power Query.\n\nPara **atualizar**:\n- **Ctrl + Alt + F5** refaz todas as consultas;\n- em Consultas e Conexões, botão direito › **Propriedades**, marque **Atualizar dados ao abrir o arquivo**.\n\nSe a atualização falhar, os motivos comuns são:\n- o arquivo ou a pasta mudou de lugar: **Dados › Obter Dados › Configurações da Fonte de Dados**;\n- alguém trocou o nome de uma coluna na origem.\n\n# Exemplo\n1. Em **Faturas**: mescle com tbRegras e traga a Categoria. Remova a coluna Source.Name. Em Adicionar Coluna › **Coluna Personalizada**, crie **Forma** com `= \"Cartão\"`.\n2. Leve a tbGastos numa consulta **Gastos**, com a Data no tipo Data. Carregue como Apenas Criar Conexão.\n3. Em Gastos, use Acrescentar Consultas **como Novas**, com Faturas. Chame de **Tudo**.\n4. Botão direito em Tudo › Referência. Chame de **Por mês**. Selecione Data, use Adicionar Coluna › Data › Mês › **Início do Mês**, e agrupe por essa coluna, com a **Soma** de Valor.\n\nCarregue Tudo e Por mês:\n```\n01/10/2026   2.000,00\n01/11/2026   2.408,00\n01/12/2026   2.600,00\n01/01/2027     796,80\n01/02/2027     711,00\n```\n\n# Exercício\n1. Monte o exemplo. Quantas linhas tem Tudo, e quanto soma?\n2. Crie **fatura-2027-03.csv** na pasta:\n```\nCartao Exemplo;;\nFatura: março/2027;;\nData;Descrição;Valor\n03/03/2027;Supermercado;388,00\n12/03/2027; farmácia ;41,50\nTotal;;429,50\n```\n3. Aperte Ctrl + Alt + F5. O que mudou, sem você limpar nada?\n4. Confira se a Base continua com 7.008,00.\n\nResultados: 32 linhas e 8.515,80. Depois de março, 34 linhas, 8.945,30 e uma linha nova em Por mês, com 429,50. A Base não mudou: o painel da parte 4 segue igual.\n\n> Dica: se aparecer um aviso sobre **níveis de privacidade**, é porque a consulta junta fontes diferentes. Para arquivos seus, no seu computador, escolha o mesmo nível para todas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/group-rows-of-data-power-query",
+        "https://support.microsoft.com/pt-br/excel/refresh-an-external-data-connection-in-excel",
+        "https://support.microsoft.com/pt-br/excel/learn-to-combine-multiple-data-sources-power-query",
+        "https://www.youtube.com/watch?v=-LJpaUBfjio"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz o comando Referência?",
+         "resposta": "Cria uma consulta que começa onde a outra termina"
+        },
+        {
+         "pergunta": "Qual comando do Power Query soma por categoria ou por mês?",
+         "resposta": "Agrupar por"
+        },
+        {
+         "pergunta": "Como atualizar todas as consultas de uma vez?",
+         "resposta": "Ctrl + Alt + F5"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A atualização falhou com o aviso de que a pasta não foi encontrada. O que verificar?",
+         "opcoes": [
+          "A senha da planilha",
+          "O caminho, em Configurações da Fonte de Dados",
+          "O tipo das colunas"
+         ],
+         "certa": 1,
+         "explicacao": "A consulta guarda o endereço. Se a pasta mudou, corrija ali."
+        },
+        {
+         "pergunta": "Qual é a vantagem de criar Por mês como referência de Tudo?",
+         "opcoes": [
+          "Mudou Tudo, Por mês acompanha",
+          "O arquivo não precisa ser salvo",
+          "Ela aparece sem atualizar"
+         ],
+         "certa": 0,
+         "explicacao": "A segunda consulta parte do resultado da primeira."
+        },
+        {
+         "pergunta": "Uma consulta serve só de apoio para outras. Como carregar?",
+         "opcoes": [
+          "Numa aba oculta",
+          "Num arquivo separado",
+          "Como Apenas Criar Conexão"
+         ],
+         "certa": 2,
+         "explicacao": "Ela trabalha nos bastidores, sem encher a planilha de abas."
+        }
+       ]
+      }
+     ],
+     "descricao": "Limpe e junte dados uma vez e deixe o Excel repetir o trabalho sozinho nos meses seguintes.",
+     "pagina": "Todo mês chega o mesmo arquivo com os mesmos problemas: linhas de enfeite no alto, letras maiúsculas misturadas, um total no fim, um lançamento repetido. Você limpa à mão. No mês seguinte, começa de novo.\n\nO **Power Query** grava cada passo da limpeza. Quando o próximo arquivo chega, você clica em **Atualizar**, e ele refaz tudo.\n\nOs exemplos usam a tabela **tbGastos**, da aba Base, e uma fatura de cartão inventada, que você mesmo cria no Bloco de Notas. Antes de começar, confira se `=SOMA(tbGastos[Valor])` dá **7.008,00** e salve uma cópia da planilha de treino.\n\nAo terminar, você consegue trazer arquivos bagunçados, arrumar, cruzar com outra tabela, empilhar vários meses e atualizar tudo com um clique.",
+     "prova": [
+      {
+       "pergunta": "O relatório chega toda semana com o mesmo defeito. Qual é a vantagem de limpar com Power Query?",
+       "opcoes": [
+        "Ele corrige o arquivo original",
+        "Os passos ficam gravados e se repetem ao atualizar",
+        "Ele dispensa salvar a planilha"
+       ],
+       "certa": 1,
+       "explicacao": "Você limpa uma vez, e as outras saem com um clique."
+      },
+      {
+       "pergunta": "Como desfazer uma mudança errada dentro do editor?",
+       "opcoes": [
+        "Ctrl + Z",
+        "Fechando o Excel",
+        "Apagando a etapa em Etapas Aplicadas"
+       ],
+       "certa": 2,
+       "explicacao": "O editor não tem desfazer; a lista de etapas faz esse papel."
+      },
+      {
+       "pergunta": "Ao trazer um CSV, os acentos aparecem trocados. O que ajustar?",
+       "opcoes": [
+        "A origem do arquivo, para UTF-8",
+        "O delimitador",
+        "A fonte da letra"
+       ],
+       "certa": 0,
+       "explicacao": "É a tabela de caracteres com que o arquivo foi salvo."
+      },
+      {
+       "pergunta": "A coluna Data tem a palavra Total na última linha. Em que ordem você arruma?",
+       "opcoes": [
+        "Muda o tipo e depois filtra",
+        "Filtra o Total e depois muda o tipo",
+        "Tanto faz"
+       ],
+       "certa": 1,
+       "explicacao": "Total não pode virar data; tirando antes, não há erro."
+      },
+      {
+       "pergunta": "Uma tabela tem os meses como títulos de colunas. Qual comando a transforma numa lista?",
+       "opcoes": [
+        "Agrupar por",
+        "Mesclar Colunas",
+        "Transformar Outras Colunas em Linhas"
+       ],
+       "certa": 2,
+       "explicacao": "Os títulos viram valores de uma coluna só."
+      },
+      {
+       "pergunta": "Você precisa trazer o preço de cada produto a partir de outra tabela. O que usa?",
+       "opcoes": [
+        "Acrescentar Consultas",
+        "Mesclar Consultas",
+        "Coluna de Exemplos"
+       ],
+       "certa": 1,
+       "explicacao": "Mesclar procura pela chave e traz colunas, como o PROCX."
+      },
+      {
+       "pergunta": "Depois de mesclar, 200 linhas viraram 230. Qual é a causa?",
+       "opcoes": [
+        "Há chaves repetidas na segunda tabela",
+        "O Excel criou linhas de teste",
+        "A junção era anti-junção"
+       ],
+       "certa": 0,
+       "explicacao": "Cada par repetido gera uma linha a mais."
+      },
+      {
+       "pergunta": "Qual comando traz todos os arquivos de um lugar só, inclusive os que chegarem depois?",
+       "resposta": "Da Pasta, em Dados › Obter Dados › De Arquivo",
+       "explicacao": "A consulta lê o que estiver na pasta na hora de atualizar."
+      }
+     ]
+    },
+    {
+     "nome": "Simulações, LET e LAMBDA",
+     "topicos": [
+      {
+       "nome": "Separar o que muda do que se calcula",
+       "pagina": "# Explicação\nToda simulação tem três partes:\n- **premissas**: os números que você pode mudar, como renda e gastos;\n- **contas**: as fórmulas;\n- **resultado**: a célula que responde à pergunta.\n\nA regra é: **nenhum número escondido dentro de fórmula**. Se o rendimento é 0,8%, ele mora numa célula, com o nome ao lado. Só assim dá para trocar e ver o efeito.\n\nPara ler melhor, dê **nomes** às células. Selecione os nomes e os valores juntos e use **Fórmulas › Criar a partir da Seleção › Coluna esquerda**. Depois, dá para escrever `=Renda_do_mês-Total_de_gastos`. Para ver, corrigir ou apagar nomes: **Fórmulas › Gerenciador de Nomes**.\n\nVai aparecer também a função **VF**, valor futuro. Ela diz quanto você terá se guardar o mesmo valor todo mês:\n- `=VF(rendimento;meses;-depósito)`\n\nO sinal de menos indica dinheiro que **sai** do seu bolso.\n\n# Exemplo\nCrie a aba **Simulação**. Em A1, escreva **Plano do mês**. Depois, na coluna A os nomes e na B os valores:\n- A2 **Renda do mês** | B2 3200\n- A3 **Moradia** | B3 1360\n- A4 **Alimentação** | B4 600\n- A5 **Transporte** | B5 200\n- A6 **Lazer** | B6 150\n- A7 **Saúde** | B7 100\n- A8 **Total de gastos** | B8 `=SOMA(B3:B7)`\n- A9 **Sobra** | B9 `=B2-B8`\n- A10 **Meses** | B10 12\n- A11 **Rendimento** | B11 0,8%\n- A12 **No fim** | B12 `=VF(B11;B10;-B9)`\n\nA sobra é **790,00**, e no fim de doze meses há **9.908,45**.\n\n# Exercício\n1. Monte a aba e pinte as premissas (B2:B7, B10 e B11) de amarelo claro.\n2. Selecione A2:B12 e crie os nomes.\n3. Em A14, escreva `=Sobra*Meses`. Quanto do valor final é rendimento?\n4. Mude o rendimento para 0% e confira B12. Volte para 0,8%.\n5. Clique em B12 e veja a **Caixa de Nome**.\n\nResultados: guardando sem render, seriam 9.480,00. O rendimento soma 428,45. Com 0%, B12 dá 9.480,00. A Caixa de Nome mostra No_fim.\n\n> Dica: o Excel troca os espaços dos nomes por sublinhado: \"Renda do mês\" vira Renda_do_mês. Digite as três primeiras letras numa fórmula, e ele completa.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/introduction-to-what-if-analysis",
+        "https://support.microsoft.com/pt-br/excel/get-started/define-and-use-names-in-formulas",
+        "https://support.microsoft.com/pt-br/excel/use-the-name-manager-in-excel",
+        "https://support.microsoft.com/pt-br/excel/functions/fv-function"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que são premissas?",
+         "resposta": "Os números que você pode mudar numa simulação"
+        },
+        {
+         "pergunta": "Por que não escrever o rendimento dentro da fórmula?",
+         "resposta": "Porque fica escondido e difícil de trocar"
+        },
+        {
+         "pergunta": "O que calcula a função VF?",
+         "resposta": "Quanto haverá no futuro guardando o mesmo valor todo mês"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Numa planilha de empréstimo, a fórmula é =A2*1,035. Qual é o problema?",
+         "opcoes": [
+          "Falta um cifrão",
+          "A taxa está escondida dentro da fórmula",
+          "O Excel não aceita vírgula ali"
+         ],
+         "certa": 1,
+         "explicacao": "Ponha 3,5% numa célula com nome e use a célula."
+        },
+        {
+         "pergunta": "Para que servem os nomes de células?",
+         "opcoes": [
+          "Para proteger o valor",
+          "Para deixar a planilha mais rápida",
+          "Para ler a fórmula em palavras, em vez de endereços"
+         ],
+         "certa": 2,
+         "explicacao": "Sobra*Meses se entende sem procurar B9 e B10."
+        },
+        {
+         "pergunta": "Por que o depósito entra com sinal de menos na VF?",
+         "opcoes": [
+          "Porque é dinheiro que sai do seu bolso",
+          "Porque a função só aceita negativos",
+          "Porque o rendimento diminui"
+         ],
+         "certa": 0,
+         "explicacao": "Com o menos, o resultado aparece positivo."
+        }
+       ]
+      },
+      {
+       "nome": "Atingir Meta: começar pela resposta",
+       "pagina": "# Explicação\nNormalmente você muda a premissa e olha o resultado. O **Atingir Meta** faz o caminho contrário: você diz o resultado que quer, e ele descobre a premissa.\n\n**Dados › Análise de Hipóteses › Atingir Meta** tem três campos:\n- **Definir célula**: a que tem a **fórmula** do resultado;\n- **Para valor**: o número que você quer, digitado;\n- **Alternando célula**: a premissa que pode mudar. Uma só, e com **número**, não fórmula.\n\nEle vai tentando até chegar perto. O resultado entra na planilha: **OK** mantém, **Cancelar** devolve o valor antigo.\n\nEle faz conta, mas não pensa. Pode responder \"gaste −16 com lazer\" ou \"2,7 funcionários\". Conferir se a resposta **faz sentido** é com você.\n\n# Exemplo\nQuanto posso gastar com comida para ter **10.000** no fim do ano?\n- Definir célula: `B12`\n- Para valor: `10000`\n- Alternando célula: `B4`\n\nA resposta é cerca de **592,70**. Ou seja, bastam 7,30 a menos por mês. Clique em Cancelar para voltar a 600,00.\n\n# Exercício\nComece sempre com a planilha original e cancele no fim.\n1. Quanto pode ser a comida para chegar a **12.000**?\n2. E se, para os mesmos 12.000, só o **Lazer** puder mudar?\n3. Sem mudar gasto nenhum, em quantos **meses** se chega a 10.000?\n4. Tente alternar a célula B9, a Sobra. O que acontece?\n\nResultados: cerca de 433,24. No passo 2, daria −16,76: cortar só o lazer não basta. No passo 3, 12,1 meses, ou seja, no 13º depósito. No passo 4, o Excel recusa, porque B9 é fórmula.\n\n> Dica: a meta precisa ser digitada em Para valor. Se ela está numa célula, crie uma com a diferença (resultado menos meta) e peça para chegar a **0**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/use-goal-seek-to-find-the-result-you-want-by-adjusting-an-input-value",
+        "https://www.youtube.com/watch?v=h44SyyiTREU",
+        "https://www.youtube.com/watch?v=8lsAqE7kQf8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o Atingir Meta descobre?",
+         "resposta": "O valor de uma premissa que leva ao resultado desejado"
+        },
+        {
+         "pergunta": "Quantas células o Atingir Meta pode mudar?",
+         "resposta": "Uma só"
+        },
+        {
+         "pergunta": "O que a Definir célula precisa ter?",
+         "resposta": "Uma fórmula"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer saber o preço que dá lucro de 5.000. O que vai em Alternando célula?",
+         "opcoes": [
+          "O lucro",
+          "O número 5.000",
+          "O preço"
+         ],
+         "certa": 2,
+         "explicacao": "É a premissa que pode mudar. O lucro vai em Definir célula."
+        },
+        {
+         "pergunta": "O Atingir Meta respondeu -16,76 para um gasto. O que concluir?",
+         "opcoes": [
+          "O Excel errou a conta",
+          "A meta é impossível mudando só aquele gasto",
+          "É preciso repetir até dar positivo"
+         ],
+         "certa": 1,
+         "explicacao": "A conta está certa, mas a resposta não existe na vida real."
+        },
+        {
+         "pergunta": "A janela avisa que a célula deve conter um valor. O que aconteceu?",
+         "opcoes": [
+          "A célula escolhida para alternar tem uma fórmula",
+          "A meta é grande demais",
+          "Falta o cifrão"
+         ],
+         "certa": 0,
+         "explicacao": "Escolha uma premissa digitada."
+        }
+       ]
+      },
+      {
+       "nome": "Tabela de Dados: muitos \"e se\" de uma vez",
+       "pagina": "# Explicação\nTestar um valor por vez cansa, e no terceiro você já esqueceu o primeiro. A **Tabela de Dados** calcula todos e mostra lado a lado.\n\n**Com uma variável:**\n1. numa coluna, os valores que quer testar;\n2. na linha **de cima**, uma coluna à direita, a fórmula do resultado;\n3. selecione tudo, com a linha da fórmula;\n4. **Dados › Análise de Hipóteses › Tabela de Dados** e indique a **Célula de entrada da coluna**: a premissa que esses valores substituem.\n\n**Com duas variáveis**, uma fica na coluna e a outra na linha, e a fórmula vai no **canto** onde as duas se encontram. Preencha as duas entradas.\n\nRegras:\n- a premissa precisa estar **na mesma aba** que a tabela;\n- não dá para apagar só uma célula do resultado. Apague o bloco inteiro;\n- os valores se refazem quando as outras premissas mudam.\n\nNão confunda com a **tabela** do Ctrl + Alt + T, que é a lista com nome. O nome parecido só atrapalha.\n\n# Exemplo\nNa aba Simulação, em D1:F1, escreva os títulos **Comida**, **Sobra** e **No fim**. Em D3:D6, 500, 600, 700 e 800. Em E2, `=B9`, e em F2, `=B12`. Selecione **D2:F6** e abra a Tabela de Dados. Deixe a entrada da linha vazia e, na da coluna, use `B4`. Abaixo das fórmulas, aparece:\n```\nComida    Sobra    No fim\n500      890,00   11.162,68\n600      790,00    9.908,45\n700      690,00    8.654,21\n800      590,00    7.399,98\n```\n\n# Exercício\n1. Monte a tabela do exemplo.\n2. Agora com duas variáveis: em D9, `=B12`; em E9:G9, os meses 6, 12 e 24; em D10:D13, 500, 600, 700 e 800.\n3. Selecione D9:G13. Na entrada da **linha**, B10 (Meses); na da **coluna**, B4 (Alimentação).\n4. Quanto se tem em 24 meses com 700 de comida? E em 6 meses com 500?\n5. Mude o rendimento para 1% e veja as duas tabelas. Volte para 0,8%.\n\nResultados: 18.176,78 e 5.447,95. Com 1%, todos os valores finais mudam sozinhos.\n\n> Dica: a fórmula no canto atrapalha a leitura. Aplique nela o formato personalizado `;;;` e ela some da vista, sem deixar de funcionar.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/calculate-multiple-results-by-using-a-data-table",
+        "https://www.youtube.com/watch?v=5679VUWj_bE"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que uma Tabela de Dados mostra?",
+         "resposta": "O resultado para vários valores de uma ou duas premissas"
+        },
+        {
+         "pergunta": "Onde fica a fórmula numa tabela de duas variáveis?",
+         "resposta": "No canto, onde a linha e a coluna se encontram"
+        },
+        {
+         "pergunta": "Qual é o máximo de variáveis numa Tabela de Dados?",
+         "resposta": "Duas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Os valores que você quer testar estão numa coluna. Qual campo preenche?",
+         "opcoes": [
+          "Célula de entrada da linha",
+          "Célula de entrada da coluna",
+          "Os dois, com a mesma célula"
+         ],
+         "certa": 1,
+         "explicacao": "A entrada acompanha a posição dos valores testados."
+        },
+        {
+         "pergunta": "Todos os resultados da tabela saíram iguais. O que é mais provável?",
+         "opcoes": [
+          "A entrada aponta para uma célula que a fórmula não usa",
+          "Os valores são parecidos",
+          "Faltou formatar como moeda"
+         ],
+         "certa": 0,
+         "explicacao": "Sem ligação com a fórmula, trocar a premissa não muda nada."
+        },
+        {
+         "pergunta": "Você quer testar quatro premissas ao mesmo tempo. O que usa?",
+         "opcoes": [
+          "Quatro Tabelas de Dados",
+          "Atingir Meta",
+          "Cenários"
+         ],
+         "certa": 2,
+         "explicacao": "A Tabela de Dados vai até duas variáveis."
+        }
+       ]
+      },
+      {
+       "nome": "Cenários: guardar combinações com nome",
+       "pagina": "# Explicação\nUm mês de aperto não muda só a comida. Muda o lazer, a saúde, o transporte, tudo junto. Um **cenário** é um conjunto de premissas guardado com um nome.\n\n**Dados › Análise de Hipóteses › Gerenciador de Cenários**:\n1. **Adicionar** e dê um nome;\n2. em **Células variáveis**, aponte as premissas (com Ctrl, dá para pegar várias; o limite é 32);\n3. digite os valores daquele cenário;\n4. repita para os outros.\n\nDepois, selecione um deles e clique em **Mostrar**: os valores entram na planilha. O botão **Resumo** cria uma aba comparando todos.\n\nDois cuidados:\n- Mostrar **substitui** o que está nas células. Crie primeiro o cenário **Normal**, com os valores de hoje, para ter como voltar;\n- o Resumo é uma **foto**. Mudou algo? Gere outro.\n\nSe as células têm nome, o Resumo mostra \"Alimentação\" no lugar de $B$4.\n\n# Exemplo\nNa aba Simulação, com as variáveis **B4** (Alimentação) e **B6** (Lazer), crie:\n- **Normal**: 600 e 150;\n- **Apertado**: 450 e 50;\n- **Festas**: 800 e 300.\n\nEm Resumo, escolha **B9 e B12** como células de resultado. A aba nova mostra:\n```\n           Sobra     No fim\nNormal      790     9.908,45\nApertado  1.040    13.044,03\nFestas      440     5.518,63\n```\n\n# Exercício\n1. Crie os três cenários e o resumo.\n2. Mostre o Apertado e veja a Tabela de Dados do tópico anterior. O que mudou nela?\n3. Crie o cenário **Renda menor**, com B2 em 2.900, B4 em 600 e B6 em 150, e mostre. Quais são a sobra e o valor final?\n4. Volte ao Normal. A renda voltou?\n\nResultados: na primeira tabela, a comida testada não muda, mas a sobra sobe 100, por causa do lazer. No passo 3: sobra de 490 e 6.145,74 no fim. No passo 4, não: o Normal guarda só B4 e B6. Digite 3.200 em B2 de novo.\n\n> Dica: três cenários bastam para quase tudo: o esperado, um ruim e um bom. Dez cenários viram uma lista que ninguém lê.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/switch-between-various-sets-of-values-by-using-scenarios",
+        "https://www.hashtagtreinamentos.com/gerenciador-de-cenarios-excel",
+        "https://www.youtube.com/watch?v=jyy3mz3mw_0"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que é um cenário?",
+         "resposta": "Um conjunto de premissas guardado com um nome"
+        },
+        {
+         "pergunta": "Por que criar primeiro o cenário Normal?",
+         "resposta": "Porque Mostrar substitui os valores, e ele permite voltar"
+        },
+        {
+         "pergunta": "O resumo de cenários se atualiza sozinho?",
+         "resposta": "Não; é preciso gerar outro"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você mostrou o cenário Apertado e salvou. Agora quer os valores antigos, mas não criou o Normal. O que houve?",
+         "opcoes": [
+          "O Excel guarda os valores antigos sozinho",
+          "Os valores antigos foram substituídos",
+          "O cenário fica só na memória"
+         ],
+         "certa": 1,
+         "explicacao": "Por isso o primeiro cenário deve ser o de hoje."
+        },
+        {
+         "pergunta": "Quando um cenário é melhor que uma Tabela de Dados?",
+         "opcoes": [
+          "Quando só uma premissa muda",
+          "Quando se quer um gráfico",
+          "Quando várias premissas mudam juntas"
+         ],
+         "certa": 2,
+         "explicacao": "Um cenário aceita até 32 células variáveis."
+        },
+        {
+         "pergunta": "O resumo mostra $B$4 e $B$6, difíceis de entender. O que melhora?",
+         "opcoes": [
+          "Dar nome às células antes de gerar",
+          "Aumentar a letra",
+          "Gerar o resumo duas vezes"
+         ],
+         "certa": 0,
+         "explicacao": "Com nomes, aparecem Alimentação e Lazer."
+        }
+       ]
+      },
+      {
+       "nome": "Solver: a melhor combinação",
+       "pagina": "# Explicação\nO Atingir Meta muda uma célula. O **Solver** muda **várias**, respeita **limites** e procura o **maior** ou o **menor** resultado possível.\n\nEle vem com o Excel, mas desligado: **Arquivo › Opções › Suplementos**. Embaixo, em Gerenciar, escolha **Suplementos do Excel › Ir** e marque **Solver**. O botão aparece na guia Dados.\n\nA janela pede:\n- **Definir Objetivo**: a célula com a fórmula a melhorar;\n- **Para**: Máx., Mín. ou um valor;\n- **Alterando Células Variáveis**: as quantidades que ele pode mexer;\n- **Sujeito às Restrições**: os limites, um por vez, em Adicionar;\n- **Método**: use **LP Simplex** quando tudo é soma e multiplicação simples. Nos outros casos, GRG Não Linear.\n\nAntes de abrir o Solver, escreva o problema em português: o que quero aumentar, o que posso mudar, o que me limita.\n\n# Exemplo\nVocê monta cestas para vender. A grande dá 30 de lucro, leva 2 horas e 40 reais de material. A pequena dá 18, leva 1 hora e 30 reais. Há **20 horas** e **480 reais**. Quantas de cada?\n\nNa aba **Cestas**, na linha 1, os títulos em B1:E1: **Grande**, **Pequena**, **Usado** e **Limite**. Depois:\n- A2 **Quantidade** | B2 1 | C2 1\n- A3 **Lucro** | B3 30 | C3 18\n- A4 **Horas** | B4 2 | C4 1 | E4 20\n- A5 **Material** | B5 40 | C5 30 | E5 480\n- D4 `=B4*$B$2+C4*$C$2`, copiada para D5\n- A6 **Lucro total** | B6 `=B3*B2+C3*C2`\n\nNo Solver: objetivo **B6**, Máx., variáveis **B2:C2**, restrição **D4:D5 <= E4:E5**, LP Simplex, Resolver. A resposta é **6 grandes e 8 pequenas**, com lucro de **324,00**.\n\n# Exercício\n1. Monte e resolva. Compare com fazer só grandes e só pequenas.\n2. Com 2 horas a mais (22), quanto o lucro sobe?\n3. Volte a 20 horas e ponha 60 reais a mais de material (540). E agora?\n4. Com 21 horas e 480 reais, as quantidades saem inteiras?\n5. Acrescente uma restrição em B2:C2, com a opção de **número inteiro** (int), e resolva de novo.\n\nResultados: só grandes, 10 cestas e 300,00; só pequenas, 16 e 288,00. Com 22 horas: 9 e 4, lucro de 342,00. Com 540 reais: 3 e 14, também 342,00. No passo 4, 7,5 e 6. Com inteiros, 8 e 5, e lucro de 330,00.\n\n> Dica: o ganho dos passos 2 e 3 é a parte mais útil. Duas horas a mais valem 18 reais, e 60 reais de material também. Assim você sabe quanto vale a pena pagar por cada um.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/define-and-solve-a-problem-by-using-solver",
+        "https://support.microsoft.com/pt-br/excel/load-the-solver-add-in-in-excel",
+        "https://www.hashtagtreinamentos.com/solver-no-excel",
+        "https://www.youtube.com/watch?v=ryE28Cchpt8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o Solver faz que o Atingir Meta não faz?",
+         "resposta": "Muda várias células, respeita limites e busca o melhor resultado"
+        },
+        {
+         "pergunta": "Onde se liga o Solver?",
+         "resposta": "Arquivo › Opções › Suplementos"
+        },
+        {
+         "pergunta": "O que são restrições?",
+         "resposta": "Os limites que a solução precisa respeitar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O Solver respondeu 7,5 caminhões. O que faltou?",
+         "opcoes": [
+          "Escolher Máx.",
+          "Um método mais rápido",
+          "A restrição de número inteiro"
+         ],
+         "certa": 2,
+         "explicacao": "Sem ela, qualquer fração é válida para o Solver."
+        },
+        {
+         "pergunta": "O Solver avisa que não encontrou uma solução viável. O que isso quer dizer?",
+         "opcoes": [
+          "Os limites se contradizem, e nada atende a todos",
+          "O lucro é zero",
+          "O Excel está desatualizado"
+         ],
+         "certa": 0,
+         "explicacao": "Revise as restrições: alguma está apertada demais ou escrita ao contrário."
+        },
+        {
+         "pergunta": "Qual é o objetivo ao planejar uma dieta barata que cumpra os nutrientes?",
+         "opcoes": [
+          "Máximo de calorias",
+          "Mínimo de custo",
+          "Mínimo de alimentos"
+         ],
+         "certa": 1,
+         "explicacao": "O custo é o que se quer reduzir; os nutrientes entram como restrições."
+        }
+       ]
+      },
+      {
+       "nome": "Previsão: a linha não sabe da ceia",
+       "pagina": "# Explicação\nO Excel consegue continuar uma sequência. São duas ferramentas:\n- **PREVISÃO.LINEAR**: traça uma reta pelos pontos conhecidos e diz onde ela estará. `=PREVISÃO.LINEAR(novo x;valores y;valores x)`;\n- **Planilha de Previsão** (Dados › Planilha de Previsão): faz um gráfico com a continuação e uma **faixa de confiança**. Ela percebe repetições, como dezembro sempre alto, mas precisa de uma série comprida, com datas em intervalos iguais.\n\nAs duas partem da mesma aposta: **o futuro repete o passado**. Elas não sabem de aumento de aluguel, viagem ou festa.\n\nAntes de acreditar numa previsão, pergunte:\n1. quantos pontos há? Com três, qualquer reta serve;\n2. há algo **fora do comum** no período?\n3. até onde estou esticando? Um mês à frente é razoável; um ano, com três meses de dados, é chute.\n\n# Exemplo\nCrie a aba **Previsão**, com A1 **Nº**, B1 **Total** e C1 **Sem exceções**:\n- A2 1 | B2 2000 | C2 2000\n- A3 2 | B3 2408 | C3 2158\n- A4 3 | B4 2600 | C4 2010\n\nA coluna C tira o que não se repete todo mês: o dentista de novembro (250,00), a ceia e os presentes de dezembro (590,00).\n\nEm B5, `=PREVISÃO.LINEAR(4;B2:B4;$A$2:$A$4)` prevê **2.936,00** para janeiro. A mesma conta na coluna C dá **2.066,00**. São 870,00 de diferença, só por causa de três gastos.\n\n# Exercício\n1. Monte a aba e as duas previsões.\n2. Na coluna B, troque o 4 por **15**, que seria dezembro de 2027. O resultado faz sentido?\n3. Qual das duas previsões você usaria para janeiro? Por quê?\n\nResultados: 6.236,00, mais que o triplo de outubro. A reta continua subindo para sempre; a vida, não. Para janeiro, a de 2.066,00, perto da média de um mês comum, que é 2.056,00.\n\n> Dica: escreva a previsão com a condição junto: \"cerca de 2.070, **se** não houver gasto fora do comum\". Quem lê sabe em que ela se apoia.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/create-a-forecast-in-excel-for-windows",
+        "https://support.microsoft.com/pt-br/excel/functions/forecast-and-forecast-linear-functions"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Em que aposta toda previsão automática se apoia?",
+         "resposta": "Que o futuro vai repetir o passado"
+        },
+        {
+         "pergunta": "O que tirar dos dados antes de prever um mês comum?",
+         "resposta": "Os gastos fora do comum, como festa e dentista"
+        },
+        {
+         "pergunta": "O que a faixa de confiança mostra?",
+         "resposta": "Entre quais valores a previsão pode variar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma loja tem dados de três meses e quer prever o ano inteiro. Qual é a melhor resposta?",
+         "opcoes": [
+          "Usar PREVISÃO.LINEAR com 12 no lugar de 4",
+          "Dizer que os dados não bastam e prever só o próximo mês, com ressalva",
+          "Repetir o último mês doze vezes"
+         ],
+         "certa": 1,
+         "explicacao": "Quanto mais longe e com menos pontos, maior o erro."
+        },
+        {
+         "pergunta": "A previsão deu um valor muito alto. O que conferir primeiro?",
+         "opcoes": [
+          "O formato do número",
+          "A versão do Excel",
+          "Se há um valor fora do comum no período usado"
+         ],
+         "certa": 2,
+         "explicacao": "Um pico isolado inclina a reta inteira."
+        },
+        {
+         "pergunta": "O que a Planilha de Previsão precisa para funcionar bem?",
+         "opcoes": [
+          "Datas em intervalos iguais e uma série comprida",
+          "Um gráfico de pizza pronto",
+          "Uma macro"
+         ],
+         "certa": 0,
+         "explicacao": "Com poucos pontos, ela não consegue perceber repetição nenhuma."
+        }
+       ]
+      },
+      {
+       "nome": "LET: dar nome dentro da fórmula",
+       "pagina": "# Explicação\nFórmula comprida costuma repetir o mesmo pedaço duas ou três vezes. A **LET** calcula cada pedaço uma vez, dá um nome a ele e usa o nome no fim:\n```\n=LET(nome1;valor1;\n     nome2;valor2;\n     conta final)\n```\nOs nomes e os valores vêm em pares. O **último** pedaço, sem nome, é o resultado. Um nome pode usar os anteriores.\n\nVantagens:\n- dá para **ler** a fórmula, de cima para baixo;\n- o cálculo repetido é feito **uma vez só**;\n- para mudar um critério, você mexe num lugar.\n\nOs nomes valem só dentro daquela fórmula. Eles não podem ter espaço nem parecer uma célula, como V1. E evite uma letra só: **L** e **C** são reservadas para linha e coluna.\n\nUse **Alt + Enter** na barra de fórmulas para quebrar as linhas. O Excel ignora os espaços e as quebras.\n\n# Exemplo\nCrie a aba **Funções**, com A1 **Categoria** e B1 **Alimentação**. O gasto médio da categoria, em B2:\n```\n=LET(\n total;SOMASES(\n  tbGastos[Valor];\n  tbGastos[Categoria];B1);\n qtd;CONT.SES(\n  tbGastos[Categoria];B1);\n SE(qtd=0;0;total/qtd))\n```\nSão 1.580,60 em 7 gastos: **225,80**. Troque B1 para **Viagem** e aparece 0, sem erro.\n\n# Exercício\n1. Monte o exemplo e teste com Transporte.\n2. Em B3, escreva uma LET que dê a **parte** da categoria no total geral, com os nomes `cat` e `tudo`.\n3. Confira se o Painel está em dez/26. Em B4, refaça a frase do painel:\n```\n=LET(\n atual;Contas!B3;\n antes;Contas!B4;\n dif;atual-antes;\n SE(antes=0;\"Primeiro mês\";\n TEXTO(ABS(dif);\"#.##0,00\")&\n SE(dif>0;\" a mais\";\" a menos\")))\n```\n4. Onde você mexeria para comparar com outro mês?\n\nResultados: Transporte dá 120,90. No passo 2, `=LET(cat;SOMASES(tbGastos[Valor];tbGastos[Categoria];B1);tudo;SOMA(tbGastos[Valor]);cat/tudo)`, que dá 22,6% com Alimentação. No passo 3, \"192,00 a mais\". No passo 4, só na linha do `antes`.\n\n> Dica: a fórmula longa deu errado? Troque a conta final por um dos nomes, como `total`, e veja se aquele pedaço está certo. Assim você acha o trecho com problema.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/functions/let-function",
+        "https://www.hashtagtreinamentos.com/funcao-let-no-excel",
+        "https://www.youtube.com/watch?v=CbZXICy2q30",
+        "https://www.youtube.com/watch?v=eGBuuYu1yvU"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz a função LET?",
+         "resposta": "Dá nome a pedaços da conta dentro da fórmula"
+        },
+        {
+         "pergunta": "Qual parte da LET é o resultado?",
+         "resposta": "A última, sem nome"
+        },
+        {
+         "pergunta": "Onde valem os nomes criados na LET?",
+         "resposta": "Só dentro daquela fórmula"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Na fórmula =LET(a;10;b;a*2;b+1), qual é o resultado?",
+         "resposta": "21",
+         "explicacao": "O nome a vale 10, b vale 20, e a conta final soma 1."
+        },
+        {
+         "pergunta": "Qual destes nomes serve numa LET?",
+         "opcoes": [
+          "A1",
+          "valor_total",
+          "valor total"
+         ],
+         "certa": 1,
+         "explicacao": "A1 é uma célula, e nome não pode ter espaço."
+        },
+        {
+         "pergunta": "Uma fórmula repete o mesmo SOMASES três vezes. O que a LET melhora?",
+         "opcoes": [
+          "Ele é escrito e calculado uma vez só",
+          "O resultado sai arredondado",
+          "A fórmula deixa de precisar da tabela"
+         ],
+         "certa": 0,
+         "explicacao": "Menos texto, menos cálculo e um lugar só para corrigir."
+        }
+       ]
+      },
+      {
+       "nome": "LAMBDA: a sua própria função",
+       "pagina": "# Explicação\nVocê usa a mesma conta em dez lugares da planilha. Se ela mudar, são dez correções. Com a **LAMBDA**, a conta vira uma função com nome seu, e a correção é uma só.\n\nA forma é: primeiro o que a função **recebe**, por último a **conta**:\n- `=LAMBDA(antes;agora;agora/antes-1)`\n\nSão três passos:\n1. **teste numa célula**, com os valores entre parênteses no fim: `=LAMBDA(antes;agora;agora/antes-1)(2408;2600)`. Sem esses parênteses, a célula mostra **#CALC!**;\n2. **dê um nome**: Fórmulas › Gerenciador de Nomes › **Novo**. Em Nome, o da função; em **Refere-se a**, a LAMBDA sem os parênteses de teste; em Comentário, o que ela faz;\n3. **use** como qualquer outra: `=VARIACAO(2408;2600)`.\n\nA função mora **naquela pasta de trabalho**. Para levar a outra, copie para lá uma aba que a use: o nome vai junto.\n\nIsto não é macro. O arquivo continua .xlsx e não mostra aviso de segurança.\n\n# Exemplo\nCrie a função **VARIACAO**, que já trata o mês anterior igual a zero:\n```\n=LAMBDA(antes;agora;\n SE(antes=0;\"sem base\";\n agora/antes-1))\n```\nDepois, `=VARIACAO(2408;2600)` dá 0,0797, que é **8,0%** em porcentagem. E `=VARIACAO(0;500)` dá **sem base**.\n\n# Exercício\n1. Crie e teste a VARIACAO. Quanto dá de 2.000 para 2.408?\n2. Crie a função **GASTO**, que recebe uma categoria e devolve o total dela na tbGastos.\n3. Crie a **PARTE**, que usa a GASTO e divide pelo total geral.\n4. Teste `=GASTO(\"Lazer\")` e `=PARTE(\"Moradia\")`.\n5. Digite `=GAS` numa célula. O que aparece na lista?\n\nResultados: 20,4%. GASTO é `=LAMBDA(cat;SOMASES(tbGastos[Valor];tbGastos[Categoria];cat))`, e PARTE é `=LAMBDA(cat;GASTO(cat)/SOMA(tbGastos[Valor]))`. No passo 4, 398,00 e 58,0%. No passo 5, a sua função aparece junto com as do Excel, com o seu comentário.\n\n> Dica: preencha sempre o Comentário. Ele aparece quando alguém começa a digitar o nome da função, e é o único manual que ela tem.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/functions/lambda-function",
+        "https://www.hashtagtreinamentos.com/funcao-lambda-no-excel",
+        "https://www.youtube.com/watch?v=5RU2Vl_d5fY",
+        "https://www.youtube.com/watch?v=BJvTDbDZUZs"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a LAMBDA permite criar?",
+         "resposta": "Uma função própria, com nome escolhido por você"
+        },
+        {
+         "pergunta": "Onde se dá nome a uma LAMBDA?",
+         "resposta": "No Gerenciador de Nomes"
+        },
+        {
+         "pergunta": "O que indica o erro #CALC! numa célula com LAMBDA?",
+         "resposta": "Que faltam os valores entre parênteses no fim"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que dá =LAMBDA(x;x*3)(5)?",
+         "opcoes": [
+          "8",
+          "#CALC!",
+          "15"
+         ],
+         "certa": 2,
+         "explicacao": "O 5 entra no lugar de x, e a conta multiplica por 3."
+        },
+        {
+         "pergunta": "Você mudou a regra de uma conta usada em 30 células. Com uma LAMBDA nomeada, quantos lugares corrige?",
+         "opcoes": [
+          "Um, no Gerenciador de Nomes",
+          "Trinta, um por célula",
+          "Nenhum, ela se corrige sozinha"
+         ],
+         "certa": 0,
+         "explicacao": "Todas as células chamam a mesma função."
+        },
+        {
+         "pergunta": "Um arquivo com funções LAMBDA precisa ser salvo como .xlsm?",
+         "opcoes": [
+          "Sim, sempre",
+          "Não, continua .xlsx",
+          "Só se tiver mais de uma"
+         ],
+         "certa": 1,
+         "explicacao": "LAMBDA é fórmula, e não macro."
+        }
+       ]
+      },
+      {
+       "nome": "MAP, BYROW e AGRUPARPOR: a lista inteira",
+       "pagina": "# Explicação\nAlgumas funções, como E, OU, SOMA e MÁXIMO, juntam tudo num resultado só. Se você quer **uma resposta por linha**, precisa de alguém que percorra a lista. São as funções que recebem uma LAMBDA:\n- **MAP**: passa **valor por valor**. `=MAP(lista;LAMBDA(v;conta com v))`;\n- **BYROW**: passa **linha por linha** de uma tabela;\n- **BYCOL**: passa **coluna por coluna**.\n\nO resultado se espalha pelas células de baixo ou do lado, como na FILTRO. Deixe espaço, ou aparece **#DESPEJAR!**.\n\nNo Microsoft 365 há ainda a **AGRUPARPOR**, que faz um resumo por categoria numa fórmula só, com total no fim:\n- `=AGRUPARPOR(categorias;valores;SOMA)`\n\nEla se atualiza sozinha, sem Ctrl + Alt + F5. A tabela dinâmica continua melhor para explorar com o mouse.\n\n# Exemplo\nQuantos gastos no **cartão** passaram de **100**? A função E sozinha daria uma resposta para a lista toda. Com MAP, dá uma por gasto:\n```\n=SOMA(MAP(\n tbGastos[Valor];\n tbGastos[Forma];\n LAMBDA(valor;forma;\n SE(E(valor>100;\n forma=\"Cartão\");1;0))))\n```\nO resultado é **9**. Também sairia com CONT.SES; a MAP vale a pena quando a condição não cabe nela.\n\nE o maior valor de cada mês, na tabela da aba Gráficos:\n- `=BYROW(Gráficos!F2:J4;LAMBDA(linha;MÁXIMO(linha)))`\n\nAparecem 1.348,40, 1.356,60 e 1.362,50, um embaixo do outro.\n\n# Exercício\n1. Faça os dois exemplos na aba Funções, com espaço livre em volta.\n2. Troque MÁXIMO por **MÉDIA** na BYROW. O que aparece?\n3. Com BYCOL, ache o maior mês de cada categoria.\n4. Tem Microsoft 365? Escreva `=AGRUPARPOR(tbGastos[Categoria];tbGastos[Valor];SOMA)` e compare com a tabela dinâmica da parte 3.\n\nResultados: 400,00, 481,60 e 520,00. Na BYCOL: 740,00 | 260,00 | 1.362,50 | 314,90 | 208,50. A AGRUPARPOR mostra as cinco categorias em ordem alfabética e o total de 7.008,00.\n\n> Dica: antes de usar MAP, tente a conta direto na coluna. `=SE(tbGastos[Valor]>=300;\"Alto\";\"Normal\")` já responde linha por linha, sem LAMBDA nenhuma.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/functions/map-function",
+        "https://support.microsoft.com/pt-br/excel/functions/byrow-function",
+        "https://support.microsoft.com/pt-br/excel/functions/groupby-function",
+        "https://www.youtube.com/watch?v=Dm093LPpQDo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a MAP faz?",
+         "resposta": "Aplica uma conta a cada valor de uma lista"
+        },
+        {
+         "pergunta": "Qual é a diferença entre BYROW e BYCOL?",
+         "resposta": "BYROW dá um resultado por linha; BYCOL, um por coluna"
+        },
+        {
+         "pergunta": "O que a AGRUPARPOR substitui em casos simples?",
+         "resposta": "Uma tabela dinâmica com total por categoria"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você tem as notas de 30 alunos em quatro colunas e quer a maior de cada aluno. O que usa?",
+         "opcoes": [
+          "BYROW com MÁXIMO",
+          "BYCOL com MÁXIMO",
+          "MÁXIMO na tabela inteira"
+         ],
+         "certa": 0,
+         "explicacao": "Cada aluno é uma linha, então o resultado é por linha."
+        },
+        {
+         "pergunta": "A fórmula com MAP mostra #DESPEJAR!. O que fazer?",
+         "opcoes": [
+          "Trocar MAP por SOMA",
+          "Salvar como .xlsm",
+          "Liberar as células em volta, onde o resultado vai se espalhar"
+         ],
+         "certa": 2,
+         "explicacao": "Há algo escrito no caminho."
+        },
+        {
+         "pergunta": "Por que E(valores>100) não serve para testar cada linha?",
+         "opcoes": [
+          "Porque E só aceita texto",
+          "Porque E junta tudo numa resposta só",
+          "Porque falta um cifrão"
+         ],
+         "certa": 1,
+         "explicacao": "Ela responde se todos passam de 100. A MAP pergunta um por um."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: o simulador de cortes",
+       "pagina": "# Explicação\nUm simulador bom tem poucas entradas, uma resposta clara e nenhum número escondido. O roteiro serve para qualquer assunto:\n1. **a pergunta**, numa linha: \"quanto economizo se cortar um pouco desta categoria?\";\n2. **as entradas**: três células amarelas, com lista suspensa ou limite;\n3. **as contas**, uma por linha, usando as suas funções;\n4. **a frase** com a resposta;\n5. **a comparação**, com uma Tabela de Dados;\n6. **a trava**: só as entradas ficam desbloqueadas.\n\nE o teste final, de sempre: um caso comum, um extremo (corte de 0% e de 100%) e um que não existe.\n\nQual ferramenta para cada pergunta?\n- \"quanto dá se eu mudar isto?\": troque a premissa;\n- \"quanto preciso mudar para chegar lá?\": **Atingir Meta**;\n- \"como ficam vários valores?\": **Tabela de Dados**;\n- \"e se mudar tudo junto?\": **Cenários**;\n- \"qual é a melhor combinação?\": **Solver**.\n\n# Exemplo\nCrie a aba **Simulador**:\n- A1 **Categoria** | B1 Alimentação, com lista suspensa\n- A2 **Corte** | B2 15%\n- A3 **Meses** | B3 12\n- A5 **Média por mês** | B5 `=GASTO(B1)/CONT.NÚM(tbMeses[Mês])`\n- A6 **Economia por mês** | B6 `=B5*B2`\n- A7 **No período** | B7 `=B6*B3`\n\nE, em A9, a frase:\n```\n=\"Cortando \"&TEXTO(B2;\"0%\")&\n\" de \"&B1&\", sobram \"&\nTEXTO(B7;\"#.##0,00\")&\n\" em \"&B3&\" meses\"\n```\nA média é 526,87, a economia por mês é 79,03, e a frase termina em **sobram 948,36 em 12 meses**.\n\n# Exercício\n1. Monte o simulador. Sem LAMBDA no seu Excel, use SOMASES em B5.\n2. Teste com Lazer e 50%.\n3. Volte a Alimentação e use o Atingir Meta: que corte dá **1.200,00** em 12 meses?\n4. Em D1, escreva `=B7`. Em E1:G1, Alimentação, Lazer e Transporte. Em D2:D4, 10%, 20% e 30%. Faça a Tabela de Dados com a entrada da linha em B1 e a da coluna em B2.\n5. O que rende mais: 20% só na Alimentação, ou 30% em Lazer e Transporte juntos?\n\nResultados: Lazer com 50% dá 796,00. O corte é de cerca de 19,0%. Na tabela, 20% da Alimentação dão 1.264,48; 30% de Lazer (477,60) e de Transporte (725,40) somam 1.203,00. Um corte menor na categoria maior rende mais.\n\n> Dica: a Tabela de Dados também troca **textos**, como o nome da categoria. É um jeito rápido de comparar tudo sem escrever uma fórmula por coluna.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/introduction-to-what-if-analysis",
+        "https://support.microsoft.com/pt-br/excel/functions/let-function",
+        "https://support.microsoft.com/pt-br/excel/functions/lambda-function",
+        "https://www.youtube.com/watch?v=kGPVVyc5Rko"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as partes de um bom simulador?",
+         "resposta": "Pergunta, entradas, contas, frase, comparação e trava"
+        },
+        {
+         "pergunta": "Quais testes fazer antes de entregar um simulador?",
+         "resposta": "Um caso comum, um extremo e um que não existe"
+        },
+        {
+         "pergunta": "Qual ferramenta responde quanto preciso mudar para chegar lá?",
+         "resposta": "Atingir Meta"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Um simulador tem 14 entradas, e ninguém o usa. Qual é o primeiro passo?",
+         "opcoes": [
+          "Deixar à mostra só as que mudam a decisão",
+          "Pôr mais instruções",
+          "Trocar por uma macro"
+         ],
+         "certa": 0,
+         "explicacao": "O resto pode ficar com um valor padrão, em outra parte da aba."
+        },
+        {
+         "pergunta": "Qual ferramenta mostra o resultado de 10%, 20% e 30% em três categorias, tudo na tela?",
+         "opcoes": [
+          "Atingir Meta",
+          "Tabela de Dados com duas variáveis",
+          "Solver"
+         ],
+         "certa": 1,
+         "explicacao": "Os cortes ficam na coluna e as categorias, na linha."
+        },
+        {
+         "pergunta": "Por que testar o simulador com corte de 100%?",
+         "opcoes": [
+          "Porque é o caso mais comum",
+          "Para deixar o arquivo menor",
+          "Porque os extremos mostram erros que os casos comuns escondem"
+         ],
+         "certa": 2,
+         "explicacao": "Se cortar tudo não der a categoria inteira, há conta errada."
+        }
+       ]
+      }
+     ],
+     "descricao": "Pergunte \"e se?\" para a planilha, ache a melhor combinação e crie as suas próprias funções.",
+     "pagina": "Até aqui, a planilha contou o que **já aconteceu**. Agora ela responde ao que **pode acontecer**: e se a comida subir? Quanto preciso cortar para juntar dez mil? Qual combinação rende mais?\n\nNa primeira metade, você usa as ferramentas de simulação do Excel. Na segunda, aprende a escrever fórmulas longas que se leem bem, com **LET**, e a criar funções com nome seu, com **LAMBDA**.\n\nAtingir Meta, Cenários, Tabela de Dados e Solver ficam no **Excel para computador**. A LET pede Excel 2021 ou mais novo, Microsoft 365 ou a versão na web. A LAMBDA pede Excel 2024, Microsoft 365 ou web.\n\nAo terminar, você consegue montar um simulador que qualquer pessoa usa, mudando três células.",
+     "prova": [
+      {
+       "pergunta": "Onde deve ficar a taxa de juros de uma simulação?",
+       "opcoes": [
+        "Dentro da fórmula",
+        "Num comentário",
+        "Numa célula própria, com o nome ao lado"
+       ],
+       "certa": 2,
+       "explicacao": "Assim dá para trocar e ver o efeito."
+      },
+      {
+       "pergunta": "Você sabe o lucro que quer e precisa achar o preço. Qual ferramenta usa?",
+       "opcoes": [
+        "Atingir Meta",
+        "Cenários",
+        "Planilha de Previsão"
+       ],
+       "certa": 0,
+       "explicacao": "Ela parte do resultado e descobre uma premissa."
+      },
+      {
+       "pergunta": "O que o Atingir Meta exige da célula em Definir célula?",
+       "opcoes": [
+        "Que esteja vazia",
+        "Que tenha uma fórmula",
+        "Que tenha o número da meta"
+       ],
+       "certa": 1,
+       "explicacao": "É o resultado da fórmula que ele tenta levar à meta."
+      },
+      {
+       "pergunta": "Uma padaria quer o maior lucro, com limite de farinha, de horas e de forno. O que usa?",
+       "opcoes": [
+        "Tabela de Dados",
+        "PREVISÃO.LINEAR",
+        "Solver"
+       ],
+       "certa": 2,
+       "explicacao": "São várias quantidades, com restrições e um objetivo a aumentar."
+      },
+      {
+       "pergunta": "O que fazer antes de mostrar um cenário diferente?",
+       "opcoes": [
+        "Guardar os valores de hoje como um cenário",
+        "Proteger a planilha",
+        "Apagar as fórmulas"
+       ],
+       "certa": 0,
+       "explicacao": "Mostrar substitui as premissas da planilha."
+      },
+      {
+       "pergunta": "Uma previsão com três meses de dados aponta o dobro do gasto daqui a um ano. Como tratar?",
+       "opcoes": [
+        "Como certa, porque o Excel calculou",
+        "Como chute: há poucos pontos e a reta foi esticada demais",
+        "Como erro de fórmula"
+       ],
+       "certa": 1,
+       "explicacao": "A conta está certa, mas a aposta por trás dela é fraca."
+      },
+      {
+       "pergunta": "O que dá =LET(preco;50;qtd;4;preco*qtd)?",
+       "resposta": "200",
+       "explicacao": "O último pedaço é a conta, com os nomes já definidos."
+      },
+      {
+       "pergunta": "Qual é a vantagem de criar uma função com LAMBDA?",
+       "opcoes": [
+        "Ela roda mais rápido que uma macro",
+        "Ela funciona em qualquer versão do Excel",
+        "A regra fica num lugar só e pode ser usada em toda a planilha"
+       ],
+       "certa": 2,
+       "explicacao": "Mudou a regra? Corrija no Gerenciador de Nomes."
+      }
+     ]
+    },
+    {
+     "nome": "Macros e IA no Excel",
+     "topicos": [
+      {
+       "nome": "Macro, script ou IA: quem faz o quê",
+       "pagina": "# Explicação\nAntes de automatizar, escolha a ferramenta. Vá descendo a lista e pare na primeira que resolver:\n1. **o próprio Excel**: tabela, formatação condicional, tabela dinâmica;\n2. **fórmula**: quando o resultado precisa acompanhar os dados;\n3. **Power Query**: quando o trabalho é trazer e limpar dados;\n4. **macro**: quando o trabalho são **cliques**, sempre os mesmos;\n5. **IA**: quando você não sabe **como fazer** um dos anteriores.\n\nA **macro** é uma lista de comandos escrita numa linguagem chamada **VBA**. Você pode gravar os cliques, e o Excel escreve o código.\n\nOs **Scripts do Office** são os primos das macros que funcionam na web, na guia **Automatizar**. Dependem da assinatura e aparecem mais em contas de trabalho ou escola.\n\nA **IA** não substitui nenhum deles. Ela ajuda a escrever a fórmula, a macro ou os passos. Quem roda e responde pelo resultado é você.\n\n# Exemplo\nFechar o mês, passo a passo:\n- trazer a fatura e limpar: **Power Query**;\n- somar por categoria: **fórmula**, que já está na aba Contas;\n- pintar os gastos altos: **formatação condicional**;\n- conferir, gerar o PDF e dar o nome certo: **macro**;\n- descobrir como a macro escreve o nome do arquivo: **IA**.\n\n# Exercício\nEscolha a ferramenta mais simples:\n1. Destacar em vermelho as contas vencidas.\n2. Imprimir quatro abas, sempre com as mesmas margens, toda sexta.\n3. Juntar 30 arquivos CSV.\n4. Entender uma fórmula enorme que veio de outra pessoa.\n5. Somar as vendas de cada vendedor.\n\nRespostas: formatação condicional; macro; Power Query; IA, com conferência; SOMASES ou tabela dinâmica.\n\n> Dica: uma tarefa de dois minutos por mês não merece uma macro de três horas. Automatize o que é **frequente**, **chato** e **sempre igual**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/work-with-vba-macros-in-excel-for-the-web",
+        "https://support.microsoft.com/pt-br/excel/office-scripts/introduction-to-office-scripts-in-excel",
+        "https://www.youtube.com/watch?v=9LKFVa00MtQ"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quando uma macro é a escolha certa?",
+         "resposta": "Quando o trabalho são cliques, sempre os mesmos"
+        },
+        {
+         "pergunta": "O Excel na web executa macros?",
+         "resposta": "Não; ele abre o arquivo, mas não cria nem executa"
+        },
+        {
+         "pergunta": "Qual é o papel da IA nessa lista?",
+         "resposta": "Ajudar a escrever a fórmula, a macro ou os passos"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer que o total mude na hora quando um valor for corrigido. O que usa?",
+         "opcoes": [
+          "Uma fórmula",
+          "Uma macro",
+          "Uma IA"
+         ],
+         "certa": 0,
+         "explicacao": "A fórmula se refaz sozinha; a macro só age quando é chamada."
+        },
+        {
+         "pergunta": "Qual tarefa combina com macro?",
+         "opcoes": [
+          "Limpar um CSV que chega todo mês",
+          "Somar uma coluna",
+          "Repetir vinte cliques para montar a mesma impressão"
+         ],
+         "certa": 2,
+         "explicacao": "O Power Query cuida dos dados; a macro, dos cliques."
+        },
+        {
+         "pergunta": "O que são os Scripts do Office?",
+         "opcoes": [
+          "Um tipo de fórmula",
+          "Automações da guia Automatizar, que também rodam na web",
+          "Macros antigas"
+         ],
+         "certa": 1,
+         "explicacao": "Eles usam outra linguagem e dependem da assinatura."
+        }
+       ]
+      },
+      {
+       "nome": "Gravar a primeira macro",
+       "pagina": "# Explicação\nPrimeiro, faça aparecer a guia **Desenvolvedor**: Arquivo › Opções › **Personalizar Faixa de Opções** e marque Desenvolvedor, à direita. É uma vez só.\n\nPara gravar:\n1. **Desenvolvedor › Gravar Macro**;\n2. dê um **nome** sem espaços, começando por letra;\n3. em **Armazenar macro em**, deixe Esta pasta de trabalho;\n4. escreva na **Descrição** o que ela faz e clique em OK;\n5. faça os passos, com calma;\n6. **Desenvolvedor › Parar Gravação**.\n\nPara usar: **Alt + F8**, escolha a macro e clique em **Executar**.\n\nO gravador anota **tudo**, até o clique errado. Então ensaie uma vez antes. E anote também o que deve ficar **fora** da gravação, como a seleção das células, se a macro for servir para lugares diferentes.\n\nSe você quer a macro em qualquer arquivo seu, guarde na **Pasta de trabalho pessoal de macros**, que abre escondida junto com o Excel.\n\n# Exemplo\nCrie a aba **Rascunho** e cole nela, **como valores**, a Base inteira (A1:E25). Selecione A1:E1 **antes** de gravar.\n\nGrave a macro **Cabecalho**: Negrito, cor de preenchimento verde-escura, cor da fonte branca e Centralizar. Pare a gravação.\n\nAgora escreva qualquer coisa em G1:H1, selecione as duas células, aperte Alt + F8 e execute. O mesmo visual, em um segundo.\n\n# Exercício\n1. Mostre a guia Desenvolvedor e grave a Cabecalho.\n2. Teste em G1:H1.\n3. Tente Ctrl + Z. O que acontece?\n4. Grave uma segunda macro, **SemCor**, que tira o negrito e o preenchimento da seleção e devolve a letra automática. Teste em G1:H1.\n\nResultados: o Ctrl + Z não desfaz o que a macro fez. A SemCor serve como o seu desfazer.\n\n> Dica: enquanto grava, o Excel mostra um quadradinho na **barra de status**, embaixo à esquerda. Clicar nele também para a gravação.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/add-ins/show-the-developer-tab",
+        "https://support.microsoft.com/pt-br/excel/get-started-with-excel/quick-start-create-a-macro",
+        "https://support.microsoft.com/pt-br/excel/automate-tasks-with-the-macro-recorder",
+        "https://www.youtube.com/watch?v=UcojEKRV4n0"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Onde se liga a guia Desenvolvedor?",
+         "resposta": "Arquivo › Opções › Personalizar Faixa de Opções"
+        },
+        {
+         "pergunta": "Qual atalho abre a lista de macros?",
+         "resposta": "Alt + F8"
+        },
+        {
+         "pergunta": "O Ctrl + Z desfaz uma macro?",
+         "resposta": "Não"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O Excel recusou o nome Meu Relatório. Por quê?",
+         "opcoes": [
+          "É comprido demais",
+          "Nome de macro não pode ter espaço",
+          "Falta a senha"
+         ],
+         "certa": 1,
+         "explicacao": "Use MeuRelatorio ou Meu_Relatorio."
+        },
+        {
+         "pergunta": "Você quer usar a macro em qualquer planilha sua. Onde guarda?",
+         "opcoes": [
+          "Na Pasta de trabalho pessoal de macros",
+          "Nesta pasta de trabalho",
+          "Numa nova pasta de trabalho"
+         ],
+         "certa": 0,
+         "explicacao": "Ela abre escondida toda vez que o Excel abre."
+        },
+        {
+         "pergunta": "Você errou um clique durante a gravação e corrigiu. O que ficou gravado?",
+         "opcoes": [
+          "Só a versão certa",
+          "Nada",
+          "O erro e a correção"
+         ],
+         "certa": 2,
+         "explicacao": "O gravador anota tudo. Ensaie antes ou grave de novo."
+        }
+       ]
+      },
+      {
+       "nome": "Salvar, abrir e confiar",
+       "pagina": "# Explicação\nUm arquivo comum, **.xlsx**, não guarda macros. Se você salvar nele, elas somem. Use **Arquivo › Salvar Como** e o tipo **Pasta de Trabalho Habilitada para Macro do Excel (.xlsm)**.\n\nAo abrir um .xlsm, surge uma barra amarela com **Habilitar Conteúdo**. Pare um segundo antes de clicar. Uma macro pode apagar arquivos, enviar dados e instalar programas. É um dos caminhos preferidos dos vírus.\n\nA regra:\n- **foi você que fez**: habilite;\n- **veio de alguém conhecido, e você esperava**: confirme com a pessoa por outro meio;\n- **veio por e-mail, com pressa** (\"fatura vencida\", \"habilite para ver\"): não abra.\n\nArquivos baixados da internet têm as macros **bloqueadas**, sem botão de habilitar. Se você tem certeza da origem: feche o arquivo, clique nele com o botão direito › **Propriedades**, marque **Desbloquear** e dê OK.\n\nDeixe a configuração no padrão: Desenvolvedor › Segurança de Macro › **Desabilitar macros VBA com notificação**. Nunca escolha habilitar todas.\n\n# Exemplo\nCompare as duas situações:\n- a planilha de treino, com a macro Cabecalho: salve como **Treino_Excel.xlsm**, feche e abra. Aparece Habilitar Conteúdo, e você clica, porque a macro é sua;\n- um e-mail de \"cobrança\" com **boleto.xlsm** anexado: boleto de verdade não precisa de macro. Apague.\n\n# Exercício\n1. Salve a cópia da planilha de treino como .xlsm.\n2. Salve também como .xlsx, com outro nome. O que o Excel avisa?\n3. Abra o .xlsx e aperte Alt + F8. A Cabecalho está lá?\n4. No Explorador de Arquivos, compare os ícones dos dois.\n\nResultados: o Excel avisa que os recursos de VBA não podem ser salvos ali. No .xlsx, a lista está vazia. O ícone do .xlsm tem um sinal de exclamação.\n\n> Dica: ninguém precisa da sua macro para **ler** o relatório. Mande o PDF ou uma cópia em .xlsx, e poupe a pessoa do aviso amarelo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/save-a-macro",
+        "https://support.microsoft.com/pt-br/office/vba/enable-or-disable-macros-in-microsoft-365-files",
+        "https://support.microsoft.com/pt-br/excel/change-macro-security-settings-in-excel",
+        "https://support.microsoft.com/pt-br/excel/file-formats-that-are-supported-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual tipo de arquivo guarda macros?",
+         "resposta": "O .xlsm"
+        },
+        {
+         "pergunta": "O que fazer com um .xlsm inesperado que pede para habilitar o conteúdo?",
+         "resposta": "Não habilitar e confirmar a origem por outro meio"
+        },
+        {
+         "pergunta": "Como liberar um arquivo seu bloqueado por ter vindo da internet?",
+         "resposta": "Propriedades do arquivo › Desbloquear"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você gravou três macros, salvou como .xlsx e fechou. O que aconteceu com elas?",
+         "opcoes": [
+          "Foram perdidas",
+          "Ficaram ocultas",
+          "Foram para a pasta pessoal"
+         ],
+         "certa": 0,
+         "explicacao": "O formato .xlsx não aceita macros."
+        },
+        {
+         "pergunta": "Chegou um e-mail de um banco com uma planilha que só mostra os dados se você habilitar o conteúdo. O que faz?",
+         "opcoes": [
+          "Habilita, porque o remetente é um banco",
+          "Não habilita e procura o banco pelo canal oficial",
+          "Abre no computador do trabalho"
+         ],
+         "certa": 1,
+         "explicacao": "Pedir para habilitar macros é um golpe clássico."
+        },
+        {
+         "pergunta": "Qual configuração de segurança é a recomendada para o dia a dia?",
+         "opcoes": [
+          "Habilitar todas as macros",
+          "Desabilitar sem avisar",
+          "Desabilitar com notificação"
+         ],
+         "certa": 2,
+         "explicacao": "Você é avisado e decide caso a caso."
+        }
+       ]
+      },
+      {
+       "nome": "Relativa ou absoluta: onde a macro age",
+       "pagina": "# Explicação\nVocê gravou com o cursor em G2 e, ao executar em G10, a macro volta para G3. O motivo é o tipo de referência.\n\nO gravador tem dois modos:\n- **absoluto** (o normal): anota o **endereço**. \"Vá para G3\";\n- **relativo**: anota o **caminho**. \"Desça uma linha\".\n\nPara trocar, ligue **Desenvolvedor › Usar Referências Relativas** antes de gravar. O botão fica marcado até você desligar.\n\nQuando usar cada um:\n- a macro mexe **sempre no mesmo lugar**, como limpar B1:B3 do Simulador: absoluto;\n- a macro age **onde o cursor está**, como preencher uma linha e passar para a próxima: relativo.\n\nÉ a mesma ideia do cifrão nas fórmulas: `$G$3` fica, `G3` anda.\n\n# Exemplo\nNa aba Rascunho, clique em G2.\n\n**Teste 1**, modo normal: grave **MarcaFixa**, digite OK, aperte Enter e pare. Clique em G10 e execute. O OK entra em G10, mas o cursor pula para **G3**.\n\n**Teste 2**: ligue Usar Referências Relativas, clique em G2 e grave **Marca**, com os mesmos passos. Clique em G10 e execute. O OK entra em G10 e o cursor vai para **G11**. Execute de novo: G11, G12...\n\n# Exercício\n1. Faça os dois testes.\n2. Desligue as referências relativas e grave **LimparMarcas**: selecione G1:H30 e aperte Delete. Teste.\n3. Diga qual modo usaria para: formatar sempre a linha 1; copiar a linha atual para baixo; apagar as entradas de um formulário; numerar as próximas cinco células.\n\nRespostas do passo 3: absoluto, relativo, absoluto, relativo.\n\n> Dica: a macro está agindo no lugar errado? Antes de mexer no código, grave de novo no outro modo. Resolve na maioria das vezes.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/automate-tasks-with-the-macro-recorder",
+        "https://support.microsoft.com/pt-br/excel/run-a-macro-in-excel",
+        "https://www.youtube.com/watch?v=kfmZ6YISAW8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o modo absoluto grava?",
+         "resposta": "O endereço exato da célula"
+        },
+        {
+         "pergunta": "O que o modo relativo grava?",
+         "resposta": "O caminho a partir de onde o cursor está"
+        },
+        {
+         "pergunta": "Onde se troca o modo?",
+         "resposta": "Desenvolvedor › Usar Referências Relativas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma macro deve preencher a linha em que o cursor estiver. Como você grava?",
+         "opcoes": [
+          "No modo absoluto",
+          "Com referências relativas",
+          "Tanto faz"
+         ],
+         "certa": 1,
+         "explicacao": "Ela precisa partir do cursor, e não de um endereço fixo."
+        },
+        {
+         "pergunta": "Uma macro que limpa B1:B3 está limpando outro lugar. O que é mais provável?",
+         "opcoes": [
+          "O arquivo está em .xlsx",
+          "Falta o atalho",
+          "Foi gravada com referências relativas"
+         ],
+         "certa": 2,
+         "explicacao": "Para mexer sempre nas mesmas células, use o modo absoluto."
+        },
+        {
+         "pergunta": "Qual comparação está certa?",
+         "opcoes": [
+          "Absoluto é como $G$3, e relativo é como G3",
+          "Absoluto é como G3, e relativo é como $G$3",
+          "Os dois são como $G$3"
+         ],
+         "certa": 0,
+         "explicacao": "O cifrão trava o endereço, como o modo absoluto."
+        }
+       ]
+      },
+      {
+       "nome": "Ler e mudar o código",
+       "pagina": "# Explicação\n**Alt + F11** abre o editor. À esquerda fica a lista de arquivos; a sua macro está em **Módulos › Módulo1**. O código parece estranho, mas dá para ler:\n- `Sub Nome()` e `End Sub`: começo e fim da macro;\n- uma linha por comando, de cima para baixo;\n- o **apóstrofo** (`'`) inicia um comentário, que o Excel ignora;\n- o **ponto** quer dizer \"de\": `ActiveCell.Value` é o valor **da** célula ativa.\n\nO código é sempre em **inglês**, mesmo no Excel em português, e os decimais usam ponto: `0.5`.\n\nPara entender uma macro, clique dentro dela e aperte **F8**. Cada toque executa uma linha, pintada de amarelo. Ponha o editor e a planilha lado a lado, e veja o que cada linha faz.\n\nQuando dá erro, uma janela mostra o motivo. Clique em **Depurar**: a linha com problema fica amarela. Corrija e use o quadrado azul, **Redefinir**, para parar. O erro 9 quase sempre é um **nome de aba** escrito diferente.\n\n# Exemplo\nGrave uma macro que põe a data de hoje com **Ctrl + ;** e desce uma linha. No código, aparece uma data **fixa**, como `\"12/24/2026\"`: amanhã, ela continuaria carimbando hoje.\n\nTroque pela palavra `Date`, que é a data do dia. A macro limpa fica assim:\n```\nSub Carimbo()\n  ' data de hoje e desce uma\n  ActiveCell.Value = Date\n  ActiveCell.Offset(1, 0).Select\nEnd Sub\n```\n`Offset(1, 0)` quer dizer uma linha para baixo e nenhuma coluna para o lado.\n\n# Exercício\n1. No Módulo1, embaixo da última macro, digite a Carimbo.\n2. Teste com F8, linha por linha, a partir de G2 da aba Rascunho.\n3. Mude para o cursor ir uma coluna para o **lado**, em vez de descer.\n4. Mude `Date` para `Now`. O que aparece?\n5. Troque `ActiveCell` por `ActiveCel` numa linha e execute. Leia o erro, corrija e redefina.\n\nResultados: no passo 3, `Offset(0, 1)`. No passo 4, data e hora. No passo 5, a janela diz que o objeto é obrigatório, e a linha fica amarela.\n\n> Dica: antes de mudar uma macro que funciona, copie-a inteira para baixo com outro nome, como Carimbo2. Se estragar, a antiga está salva.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/edit-a-macro",
+        "https://support.microsoft.com/pt-br/office/vba/find-help-on-using-the-visual-basic-editor",
+        "https://www.youtube.com/watch?v=ZFdrlOlFE6Q"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual atalho abre o editor de macros?",
+         "resposta": "Alt + F11"
+        },
+        {
+         "pergunta": "O que faz o F8 no editor?",
+         "resposta": "Executa a macro uma linha por vez"
+        },
+        {
+         "pergunta": "Por que uma data gravada com Ctrl + ; é um problema?",
+         "resposta": "Porque fica fixa no código; use Date"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que faz ActiveCell.Offset(2, 0).Select?",
+         "opcoes": [
+          "Apaga duas linhas",
+          "Vai duas colunas para a direita",
+          "Desce o cursor duas linhas"
+         ],
+         "certa": 2,
+         "explicacao": "O primeiro número é de linhas e o segundo, de colunas."
+        },
+        {
+         "pergunta": "A macro parou com o erro 9 na linha Worksheets(\"Resumo\").Select. O que verificar?",
+         "opcoes": [
+          "Se existe uma aba com exatamente esse nome",
+          "Se a célula está vazia",
+          "Se o arquivo está em PDF"
+         ],
+         "certa": 0,
+         "explicacao": "Um espaço a mais no nome da aba já causa o erro."
+        },
+        {
+         "pergunta": "Para que serve o apóstrofo no começo de uma linha do código?",
+         "opcoes": [
+          "Para repetir a linha",
+          "Para marcar um comentário, que não é executado",
+          "Para transformar em texto"
+         ],
+         "certa": 1,
+         "explicacao": "Use para explicar o que a macro faz ou para desligar uma linha num teste."
+        }
+       ]
+      },
+      {
+       "nome": "Um botão, um atalho",
+       "pagina": "# Explicação\nAlt + F8 serve para você. Para outra pessoa, ponha um **botão**:\n1. **Inserir › Formas** e desenhe um retângulo;\n2. escreva nele o que faz, com um verbo: \"Limpar\", \"Gerar PDF\";\n3. clique com o botão direito › **Atribuir Macro** e escolha.\n\nDepois disso, clicar na forma executa. Para mover ou editar, segure **Ctrl** ao clicar.\n\nHá também o botão de **Desenvolvedor › Inserir › Botão**, em Controles de Formulário. Funciona igual, com visual mais antigo.\n\nPara um **atalho de teclado**: Alt + F8, selecione a macro › **Opções**. Use **Ctrl + Shift + letra**. Cuidado com o Ctrl + letra sozinho: se você escolher Ctrl + C, a macro toma o lugar do Copiar enquanto o arquivo estiver aberto.\n\nUm botão que apaga ou envia algo deve **perguntar antes**.\n\n# Exemplo\nNo Simulador, uma macro que devolve os valores iniciais, com uma pergunta:\n```\nSub Recomecar()\n  Dim r As Long\n  r = MsgBox(\"Limpar tudo?\", _\n    vbYesNo)\n  If r = vbNo Then Exit Sub\n  With Worksheets(\"Simulador\")\n    .Range(\"B1\") = \"Alimentação\"\n    .Range(\"B2\") = 0.15\n    .Range(\"B3\") = 12\n  End With\nEnd Sub\n```\nO sublinhado no fim de uma linha avisa que o comando **continua** na de baixo. Precisa de um espaço antes dele.\n\n# Exercício\n1. Digite a Recomecar no Módulo1.\n2. Desenhe uma forma no Simulador com o texto **Recomeçar** e ligue à macro.\n3. Mude as três entradas, clique no botão e responda **Não**. Depois, clique de novo e responda **Sim**.\n4. Dê à Cabecalho o atalho **Ctrl + Shift + H** e teste na aba Rascunho.\n\nResultados: com Não, nada muda. Com Sim, voltam Alimentação, 15% e 12, e a frase do simulador volta a mostrar 948,36.\n\n> Dica: numa aba protegida, a macro também esbarra na proteção. Deixe desbloqueadas as células que ela muda.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/assign-a-macro-to-a-button",
+        "https://support.microsoft.com/pt-br/excel/assign-a-macro-to-a-form-or-a-control-button",
+        "https://support.microsoft.com/pt-br/excel/run-a-macro-in-excel",
+        "https://www.youtube.com/watch?v=bMg8e9tQUl4"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como ligar uma forma a uma macro?",
+         "resposta": "Botão direito › Atribuir Macro"
+        },
+        {
+         "pergunta": "Por que evitar um atalho como Ctrl + C para uma macro?",
+         "resposta": "Porque ela toma o lugar do Copiar"
+        },
+        {
+         "pergunta": "O que um botão que apaga dados deve fazer primeiro?",
+         "resposta": "Perguntar se a pessoa tem certeza"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer mudar o texto de uma forma que já tem macro, mas clicar executa. O que faz?",
+         "opcoes": [
+          "Apaga a macro",
+          "Salva como .xlsx",
+          "Clica segurando Ctrl"
+         ],
+         "certa": 2,
+         "explicacao": "Com o Ctrl, a forma é selecionada sem executar."
+        },
+        {
+         "pergunta": "Qual é o melhor texto para um botão?",
+         "opcoes": [
+          "Macro1",
+          "Gerar PDF",
+          "Clique aqui"
+         ],
+         "certa": 1,
+         "explicacao": "Um verbo diz o que vai acontecer."
+        },
+        {
+         "pergunta": "O que faz If r = vbNo Then Exit Sub?",
+         "opcoes": [
+          "Encerra a macro se a pessoa responder Não",
+          "Apaga a resposta",
+          "Repete a pergunta"
+         ],
+         "certa": 0,
+         "explicacao": "As linhas de baixo não chegam a ser executadas."
+        }
+       ]
+      },
+      {
+       "nome": "Decidir e repetir",
+       "pagina": "# Explicação\nO gravador anota cliques, mas não sabe **pensar** nem **repetir**. Duas estruturas resolvem isso, e só se escrevem à mão.\n\n**Decidir**, com If:\n```\nIf valor > 300 Then\n  ' faz isto\nElse\n  ' faz aquilo\nEnd If\n```\n\n**Repetir**, com For Each. Leia como \"para cada célula da seleção\":\n```\nFor Each c In Selection\n  ' faz algo com c\nNext c\n```\n\nPara guardar um número ou uma célula no caminho, você cria uma **variável**, com `Dim`. É uma caixa com nome: `Dim n As Long` guarda um número inteiro.\n\n`MsgBox` mostra uma janelinha com um texto. Use no fim, para dizer o que foi feito.\n\nTodo If com várias linhas pede um **End If**, e todo For Each pede um **Next**. Recue as linhas de dentro com espaços: fica fácil ver o que falta fechar.\n\n# Exemplo\nA macro abaixo pinta os valores acima de 300 e conta quantos foram:\n```\nSub PintarAltos()\n Dim c As Range\n Dim n As Long\n For Each c In Selection\n   If IsNumeric(c.Value) Then\n     If c.Value > 300 Then\n       c.Interior.Color = vbYellow\n       n = n + 1\n     End If\n   End If\n Next c\n MsgBox n & \" gastos altos\"\nEnd Sub\n```\nNa aba Rascunho, selecione **D2:D25** e execute: **6 gastos altos**. O `IsNumeric` pula os textos, que dariam erro na comparação.\n\n# Exercício\n1. Digite, teste com F8 nas primeiras voltas e depois execute até o fim com **F5**.\n2. Mude o limite para **400** e execute de novo. Quantos são? Por que ainda há 6 células pintadas?\n3. Acrescente um **Else** que tire a cor das outras: `c.Interior.Pattern = xlNone`.\n4. A formatação condicional faria a mesma pintura. Quando a macro seria melhor?\n\nResultados: 4 gastos. As duas de 320,00 e 330,00 continuam pintadas da vez anterior, porque a macro só pinta, não limpa. No passo 4: quando, além de pintar, for preciso contar, copiar ou gerar algo.\n\n> Dica: não selecione a coluna D inteira. São mais de um milhão de células, e a macro passa por todas. Se ela não parar, aperte **Esc**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/edit-a-macro",
+        "https://support.microsoft.com/pt-br/excel/automate-tasks-with-the-macro-recorder",
+        "https://www.youtube.com/watch?v=HlkJpM4x74c"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual estrutura repete algo para cada célula?",
+         "resposta": "For Each, fechado com Next"
+        },
+        {
+         "pergunta": "O que é uma variável?",
+         "resposta": "Uma caixa com nome que guarda um valor durante a macro"
+        },
+        {
+         "pergunta": "O que faz o MsgBox?",
+         "resposta": "Mostra uma janelinha com um texto"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O editor avisa que há um For sem Next. O que faltou?",
+         "opcoes": [
+          "Fechar a repetição",
+          "Salvar o arquivo",
+          "Selecionar células"
+         ],
+         "certa": 0,
+         "explicacao": "Todo For Each termina com Next."
+        },
+        {
+         "pergunta": "Na macro PintarAltos, para que serve n = n + 1?",
+         "opcoes": [
+          "Para passar à próxima célula",
+          "Para somar os valores",
+          "Para contar quantas células foram pintadas"
+         ],
+         "certa": 2,
+         "explicacao": "A caixa n recebe um a mais a cada acerto."
+        },
+        {
+         "pergunta": "Uma macro de contar já rodou uma vez com limite 300 e agora roda com 400. As células antigas seguem amarelas. Como evitar?",
+         "opcoes": [
+          "Usar Ctrl + Z",
+          "Incluir um Else que tire a cor",
+          "Trocar a cor para verde"
+         ],
+         "certa": 1,
+         "explicacao": "A macro só faz o que está escrito, e limpar não estava."
+        }
+       ]
+      },
+      {
+       "nome": "Pedir fórmulas a uma IA",
+       "pagina": "# Explicação\nUm assistente de IA, como ChatGPT, Claude, Copilot ou Gemini, escreve fórmulas, macros e passos do Power Query. A qualidade da resposta depende do **pedido**. Um bom pedido tem cinco partes:\n1. **o ambiente**: \"Excel do Microsoft 365, em português, com ponto e vírgula\";\n2. **os dados**: nome da tabela e das colunas, com o tipo de cada uma;\n3. **um exemplo**: duas ou três linhas inventadas;\n4. **o resultado que você espera** para esse exemplo;\n5. **os limites**: \"sem macro\", \"que funcione no Excel 2019\".\n\nSem a primeira parte, é comum vir a fórmula em **inglês, com vírgulas**, que o seu Excel recusa. Peça a versão em português.\n\nQuando der errado, não recomece. Cole a fórmula, diga o que apareceu e o que você esperava. E peça para **explicar**: \"explique cada parte em uma linha\".\n\nA IA também serve para **ler**: cole uma fórmula enorme que veio de outra pessoa e peça a tradução.\n\n# Exemplo\nUm pedido pronto para adaptar:\n```\nUso Excel do Microsoft 365 em\nportuguês (separador ;).\nTabela tbGastos, com as colunas\nData (data), Categoria (texto)\ne Valor (número).\n\nQuero o total de uma categoria\nnum mês. A categoria está em B1\ne o primeiro dia do mês, em B2.\n\nExemplo: Lazer em dezembro de\n2026 deve dar 260,00.\nSem macro. Explique cada parte.\n```\nUma boa resposta usa SOMASES com três condições: categoria igual a B1, data maior ou igual a B2 e data menor ou igual a `FIMMÊS(B2;0)`.\n\n# Exercício\n1. Faça esse pedido a uma IA e teste a fórmula com Lazer e 01/12/2026.\n2. Repita o pedido só com a frase \"fórmula para somar gastos por mês\". Compare as duas respostas.\n3. Cole a fórmula LET do gasto médio e peça uma explicação em cinco linhas. Ela acertou?\n4. Traduza para o seu Excel: `=SUMIFS(tbGastos[Valor],tbGastos[Categoria],\"Lazer\")`.\n\nResultados: no passo 1, tem que dar 260,00. No passo 4, `=SOMASES(tbGastos[Valor];tbGastos[Categoria];\"Lazer\")`, que dá 398,00.\n\n> Dica: guarde o seu pedido padrão numa nota, com as partes 1 e 2 já escritas. Você só troca a pergunta.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/copilot/copilot-in-excel-tips",
+        "https://www.hashtagtreinamentos.com/chatgpt-no-excel",
+        "https://www.hashtagtreinamentos.com/macros-no-excel-com-chatgpt-excel",
+        "https://www.youtube.com/watch?v=QKYWiEnjeno"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as partes de um bom pedido de fórmula?",
+         "resposta": "Ambiente, dados, exemplo, resultado esperado e limites"
+        },
+        {
+         "pergunta": "Por que dizer que o Excel está em português?",
+         "resposta": "Para não receber a fórmula em inglês, com vírgulas"
+        },
+        {
+         "pergunta": "O que fazer quando a fórmula da IA dá erro?",
+         "resposta": "Mostrar o erro, dizer o que esperava e pedir a correção"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A IA respondeu =VLOOKUP(A2,B:C,2,FALSE), e o seu Excel recusou. Qual é o motivo?",
+         "opcoes": [
+          "A função não existe mais",
+          "Está em inglês e com vírgulas",
+          "Falta uma macro"
+         ],
+         "certa": 1,
+         "explicacao": "Em português: PROCV, ponto e vírgula e FALSO."
+        },
+        {
+         "pergunta": "Qual pedido tende a dar a melhor resposta?",
+         "opcoes": [
+          "Tabela tbVendas, colunas Data, Loja e Total; quero o total por loja em maio; para a loja Sul espero 1.200",
+          "Me ajuda com uma planilha de vendas",
+          "Qual é a melhor fórmula do Excel?"
+         ],
+         "certa": 0,
+         "explicacao": "Ele diz os dados, a pergunta e como conferir."
+        },
+        {
+         "pergunta": "Para que serve dar o resultado esperado no pedido?",
+         "opcoes": [
+          "Para a resposta ficar mais curta",
+          "Para a IA copiar o número",
+          "Para ter como conferir se a fórmula está certa"
+         ],
+         "certa": 2,
+         "explicacao": "Sem um caso conhecido, você não sabe se acertou."
+        }
+       ]
+      },
+      {
+       "nome": "Copilot dentro do Excel",
+       "pagina": "# Explicação\nO **Copilot** é a IA da Microsoft dentro do Excel. A diferença para um assistente comum é que ele **vê a planilha** e pode **mexer nela**: cria tabelas, fórmulas, gráficos e tabelas dinâmicas.\n\nO botão fica no **canto inferior direito**. Ele aparece em algumas assinaturas do Microsoft 365. Se você não vê o botão, o plano pode não incluir.\n\nSão três modos:\n- **editar**: ele muda a planilha direto. É o modo que abre primeiro;\n- **planejar**: ele mostra o plano antes de mexer;\n- **conversar**: ele só responde, sem mudar nada.\n\nComece pelo **planejar**. Leia o plano, corrija e só então deixe fazer.\n\nAntes de pedir uma edição, salve uma cópia. Depois, veja o que mudou em **Rever edições**, se aparecer no seu, ou volte pelo **Histórico de Versões**.\n\nA própria Microsoft avisa: o resultado pode ter erro e não deve ser a base de decisões em finanças, saúde ou direito sem conferência. E ela muda esses recursos com frequência. A função **=COPILOT()**, que rodava dentro da célula, foi testada e **desligada em setembro de 2026**. Se um vídeo antigo ensina a usá-la, pule essa parte.\n\n# Exemplo\nPedidos que funcionam bem com a tbGastos:\n- \"Na tabela tbGastos, qual categoria mais cresceu de outubro a dezembro? Mostre os números.\"\n- \"Crie numa aba nova uma tabela dinâmica com o total de tbGastos por categoria e mês.\"\n- \"Explique a fórmula da célula B3 da aba Contas.\"\n\nRepare que todos dizem **onde** estão os dados e **onde** pôr o resultado.\n\n# Exercício\nCom Copilot:\n1. Faça os três pedidos, o segundo no modo planejar.\n2. Confira a resposta do primeiro com a tabela da aba Gráficos.\n\nSem Copilot:\n3. Responda você: qual categoria mais cresceu, em reais?\n4. Escreva como pediria um gráfico dos três meses, dizendo onde estão os dados e onde pôr o gráfico.\n\nResultado: Alimentação, de 360,60 para 740,00, ou 379,40 a mais. Se a IA disser Lazer, veja o critério: em porcentagem, o Lazer cresceu mais (de 90,00 para 260,00, quase o triplo), e a Saúde nem tem conta, porque saiu do zero.\n\n> Dica: \"cresceu mais\" em reais ou em porcentagem? A pergunta vaga aceita as duas respostas. Diga a medida no pedido.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/copilot/get-started-with-copilot-in-excel",
+        "https://support.microsoft.com/pt-br/excel/copilot/frequently-asked-questions-about-copilot-in-excel",
+        "https://support.microsoft.com/pt-br/excel/functions/copilot-function",
+        "https://www.hashtagtreinamentos.com/copilot-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o Copilot do Excel faz que um chat comum não faz?",
+         "resposta": "Vê a planilha e pode mexer nela"
+        },
+        {
+         "pergunta": "Qual modo mostra o plano antes de mudar a planilha?",
+         "resposta": "O modo planejar"
+        },
+        {
+         "pergunta": "O que houve com a função =COPILOT()?",
+         "resposta": "Foi desligada em setembro de 2026"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer uma opinião sobre a planilha, sem risco de mudança. Qual modo usa?",
+         "opcoes": [
+          "Editar",
+          "Conversar",
+          "Nenhum, ele sempre muda algo"
+         ],
+         "certa": 1,
+         "explicacao": "Nesse modo, a resposta fica só na conversa."
+        },
+        {
+         "pergunta": "O Copilot mudou várias abas, e o resultado ficou ruim. Qual é o melhor caminho?",
+         "opcoes": [
+          "Voltar pelo Histórico de Versões ou pela cópia",
+          "Pedir para ele lembrar como era",
+          "Refazer tudo à mão"
+         ],
+         "certa": 0,
+         "explicacao": "Por isso a cópia vem antes do pedido."
+        },
+        {
+         "pergunta": "O botão do Copilot não aparece no seu Excel. O que é mais provável?",
+         "opcoes": [
+          "A planilha tem dados demais",
+          "Falta uma macro",
+          "A sua assinatura não inclui o recurso"
+         ],
+         "certa": 2,
+         "explicacao": "A disponibilidade depende do plano e, no trabalho, das regras da empresa."
+        }
+       ]
+      },
+      {
+       "nome": "Conferir antes de confiar",
+       "pagina": "# Explicação\nA IA erra **com confiança**. A fórmula vem bonita, explicada, sem aviso nenhum, e às vezes soma a coisa errada. Um erro que aparece, como #NOME?, é fácil. O perigoso é o **número plausível**.\n\nCinco conferências, em dois minutos:\n1. **o total bate?** Some as partes e compare com um número que você já conhece;\n2. **um caso à mão**: escolha uma linha e refaça a conta;\n3. **as beiradas**: primeiro e último dia do mês, zero, vazio, categoria que não existe;\n4. **a pergunta certa**: ela respondeu o que você perguntou ou algo parecido?\n5. **você entendeu?** Se não consegue explicar a fórmula, não use ainda.\n\nPeça sempre a **fórmula**, e não o número pronto. Fórmula se confere e se atualiza. Um número escrito numa conversa, não.\n\nE a **privacidade**: não cole nome, CPF, telefone, saúde ou salário de ninguém. Para a fórmula sair certa, bastam os títulos das colunas e duas linhas **inventadas**. No trabalho, siga a regra da empresa.\n\n# Exemplo\nDuas respostas de IA para a tbGastos, as duas erradas:\n\n**\"Quanto foi em dezembro?\"** A fórmula veio com data `\">01/12/2026\"` e `\"<=31/12/2026\"`. O resultado é **2.190,00**. O certo é 2.600,00. Faltou o supermercado do **dia 1º**, de 410,00: era `\">=\"`.\n\n**\"Qual é a média por mês?\"** Veio `=MÉDIA(tbGastos[Valor])`, que dá **292,00**. Isso é a média por **gasto**. Por mês, são 7.008,00 dividido por 3: **2.336,00**.\n\nNenhuma das duas mostrou erro.\n\n# Exercício\n1. Escreva as duas fórmulas erradas e veja os números.\n2. Corrija e confira com a tbMeses.\n3. Qual das cinco conferências pega cada erro?\n4. Uma IA sugere `=SOMASES(tbGastos[Valor];tbGastos[Categoria];\"Alimentacao\")`. Qual será o resultado, e por quê?\n5. Você quer ajuda com uma lista de pacientes. O que pode mandar?\n\nResultados: no passo 3, a primeira cai na conferência do total e na das beiradas; a segunda, na da pergunta certa. No passo 4, 0, porque faltam o cedilha e o til de Alimentação. No passo 5, só os títulos das colunas e linhas inventadas.\n\n> Dica: tenha uma \"pergunta de bolso\", cuja resposta você já sabe. Aqui, é o total de 7.008,00. Se a IA errar essa, o resto nem se olha.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/copilot/frequently-asked-questions-about-copilot-in-excel",
+        "https://support.microsoft.com/pt-br/excel/how-to-avoid-broken-formulas-in-excel",
+        "https://www.youtube.com/watch?v=HRwWG7UBDXA"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é o erro mais perigoso de uma IA?",
+         "resposta": "O número plausível, que não mostra aviso"
+        },
+        {
+         "pergunta": "O que pedir à IA: o número ou a fórmula?",
+         "resposta": "A fórmula, que dá para conferir e atualizar"
+        },
+        {
+         "pergunta": "O que não se deve colar numa conversa com IA?",
+         "resposta": "Dados pessoais, como nome, CPF, saúde e salário"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A IA diz que a média mensal é 292,00, mas os três meses passam de 2.000,00. O que houve?",
+         "opcoes": [
+          "O Excel arredondou",
+          "Ela calculou a média por gasto, e não por mês",
+          "Faltou um mês"
+         ],
+         "certa": 1,
+         "explicacao": "A conta está certa para outra pergunta."
+        },
+        {
+         "pergunta": "Qual teste pega um erro de maior que no lugar de maior ou igual?",
+         "opcoes": [
+          "Conferir a cor da célula",
+          "Trocar a categoria",
+          "Testar um registro no primeiro dia do período"
+         ],
+         "certa": 2,
+         "explicacao": "É nas beiradas que esses erros aparecem."
+        },
+        {
+         "pergunta": "Você precisa de uma fórmula para uma folha de pagamento. O que envia à IA?",
+         "opcoes": [
+          "Os títulos das colunas e duas linhas inventadas",
+          "A planilha inteira, com os nomes",
+          "Só os salários, sem os nomes"
+         ],
+         "certa": 0,
+         "explicacao": "A estrutura basta para escrever a fórmula."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: fechar o mês com um clique",
+       "pagina": "# Explicação\nAqui entram as duas metades da trilha: a IA ajuda a **escrever**, e você **lê, testa e decide**. O roteiro para qualquer automação:\n1. **escreva os passos** em português, como se ensinasse a alguém;\n2. **grave** o que der para gravar;\n3. **peça** à IA o que falta, com nomes exatos de abas e células;\n4. **leia** linha por linha. O que não entendeu, pergunte;\n5. **teste** com F8, numa cópia;\n6. **ponha um botão**, com uma conferência antes.\n\nAntes de executar o código de outra pessoa ou de uma IA, procure por comandos que mexem **fora** da planilha: `Kill` apaga arquivos, `Shell` abre programas, e endereços de internet enviam ou baixam coisas. Sem um bom motivo, não execute.\n\nE a macro deve **parar sozinha** quando algo está errado. É melhor não gerar o PDF do que gerar com o total errado.\n\n# Exemplo\nOs passos: se a conferência do painel não diz Confere, avisar e parar. Senão, salvar o Painel em PDF na pasta Downloads, com o mês no nome.\n```\nSub FecharMes()\n  Dim p As Worksheet\n  Dim mes As String\n  Dim arq As String\n  Set p = Worksheets(\"Painel\")\n\n  If Worksheets(\"Contas\") _\n    .Range(\"B11\").Value _\n    <> \"Confere\" Then\n    MsgBox \"Confira os totais\"\n    Exit Sub\n  End If\n\n  mes = Format( _\n    p.Range(\"C3\").Value, _\n    \"yyyy-mm\")\n  arq = Environ(\"USERPROFILE\") _\n    & \"\\Downloads\\Painel-\" _\n    & mes & \".pdf\"\n\n  p.ExportAsFixedFormat _\n    Type:=xlTypePDF, _\n    Filename:=arq\n  MsgBox \"Salvo em \" & arq\nEnd Sub\n```\nCom o seletor em dez/26, nasce o arquivo **Painel-2026-12.pdf**.\n\n# Exercício\n1. Leia o código e diga, em voz alta, o que cada bloco faz.\n2. Digite no Módulo1 e teste com F8.\n3. Na Base, acrescente 04/01/2027 | Supermercado | Alimentação | 380,00 | Cartão e execute. O que aparece? Depois, exclua a linha.\n4. Ponha um botão **Gerar PDF** no Painel.\n5. Peça a uma IA para incluir a data de hoje no fim do nome do arquivo. Leia a mudança antes de aceitar.\n\nResultados: no passo 3, \"Confira os totais\", e nenhum PDF, porque janeiro não está na tbMeses. No passo 5, uma boa resposta mexe só na linha do nome, com algo como `Format(Date, \"yyyy-mm-dd\")`.\n\n> Dica: se o PDF daquele mês estiver **aberto**, a macro dá erro, porque o Windows não deixa substituir. Feche o PDF e execute de novo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/assign-a-macro-to-a-button",
+        "https://support.microsoft.com/pt-br/office/vba/enable-or-disable-macros-in-microsoft-365-files",
+        "https://www.hashtagtreinamentos.com/como-fazer-macro-no-excel",
+        "https://www.youtube.com/watch?v=GRn7FZM3bEw"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que fazer antes de executar um código escrito por uma IA?",
+         "resposta": "Ler linha por linha e testar numa cópia"
+        },
+        {
+         "pergunta": "Quais comandos merecem desconfiança numa macro?",
+         "resposta": "Os que mexem fora da planilha, como Kill e Shell"
+        },
+        {
+         "pergunta": "O que uma boa macro faz quando a conferência falha?",
+         "resposta": "Avisa e para"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A IA mandou uma macro de 60 linhas, e você entendeu metade. O que faz?",
+         "opcoes": [
+          "Executa no arquivo original para ver",
+          "Pede a explicação da outra metade e testa numa cópia",
+          "Apaga as linhas que não entendeu"
+         ],
+         "certa": 1,
+         "explicacao": "Você responde pelo que executa."
+        },
+        {
+         "pergunta": "Por que a FecharMes testa a célula B11 antes de gerar o PDF?",
+         "opcoes": [
+          "Para o arquivo ficar menor",
+          "Porque o PDF exige isso",
+          "Para não entregar um painel com o total errado"
+         ],
+         "certa": 2,
+         "explicacao": "A conferência existe para impedir a entrega, e não só para enfeitar."
+        },
+        {
+         "pergunta": "No código, o que faz Exit Sub?",
+         "opcoes": [
+          "Encerra a macro naquele ponto",
+          "Fecha o Excel",
+          "Salva o arquivo"
+         ],
+         "certa": 0,
+         "explicacao": "Nada do que vem depois é executado."
+        }
+       ]
+      }
+     ],
+     "descricao": "Grave tarefas repetidas, entenda o código por trás delas e use a IA sem engolir erro.",
+     "pagina": "Tudo o que você aprendeu até aqui muda **dados**. Esta trilha muda o seu **trabalho**: em vez de repetir vinte cliques, você aperta um botão. E, em vez de procurar uma fórmula por meia hora, pede a uma IA e confere.\n\nAs macros funcionam no **Excel para computador**. A versão na web abre o arquivo, mas não cria nem executa macros.\n\nAntes de começar, crie uma cópia da planilha de treino. Uma macro faz o que você mandou, muito rápido, e **Ctrl + Z não desfaz** o que ela fez.\n\nAo terminar, você consegue gravar, ler e ajustar uma macro simples, pedir ajuda a uma IA do jeito certo e provar que a resposta dela está correta.",
+     "prova": [
+      {
+       "pergunta": "Qual tarefa é a melhor candidata a macro?",
+       "opcoes": [
+        "Somar valores por categoria",
+        "Repetir os mesmos vinte cliques toda semana",
+        "Limpar arquivos que chegam todo mês"
+       ],
+       "certa": 1,
+       "explicacao": "Somar é com fórmula, e limpar é com Power Query."
+      },
+      {
+       "pergunta": "Por que a macro sumiu depois de salvar e reabrir o arquivo?",
+       "opcoes": [
+        "O arquivo foi salvo como .xlsx",
+        "O nome tinha acento",
+        "Faltou o botão"
+       ],
+       "certa": 0,
+       "explicacao": "Só formatos como o .xlsm guardam macros."
+      },
+      {
+       "pergunta": "Chegou um .xlsm que você não esperava, pedindo para habilitar o conteúdo. O que faz?",
+       "opcoes": [
+        "Habilita e fecha rápido",
+        "Encaminha para um amigo testar",
+        "Não habilita e confirma a origem por outro meio"
+       ],
+       "certa": 2,
+       "explicacao": "Macros são um caminho comum para vírus."
+      },
+      {
+       "pergunta": "A macro precisa agir na linha em que o cursor estiver. O que liga antes de gravar?",
+       "resposta": "Usar Referências Relativas",
+       "explicacao": "Assim ela anota o caminho, e não o endereço."
+      },
+      {
+       "pergunta": "O que o F8 faz no editor de macros?",
+       "opcoes": [
+        "Apaga a macro",
+        "Executa uma linha por vez",
+        "Salva o código"
+       ],
+       "certa": 1,
+       "explicacao": "É o melhor jeito de entender e de achar um erro."
+      },
+      {
+       "pergunta": "Uma IA mandou a fórmula com SUMIFS e vírgulas. O que fazer?",
+       "opcoes": [
+        "Trocar o Excel para inglês",
+        "Desistir da fórmula",
+        "Pedir a versão em português, com ponto e vírgula"
+       ],
+       "certa": 2,
+       "explicacao": "O nome é SOMASES, e o separador muda."
+      },
+      {
+       "pergunta": "A fórmula da IA deu um número razoável, sem erro. Qual é o próximo passo?",
+       "opcoes": [
+        "Entregar o relatório",
+        "Conferir com um total conhecido e testar as beiradas",
+        "Arredondar o resultado"
+       ],
+       "certa": 1,
+       "explicacao": "O erro sem aviso é o mais perigoso."
+      },
+      {
+       "pergunta": "O que mandar a uma IA para pedir ajuda com uma planilha de clientes?",
+       "opcoes": [
+        "Os títulos das colunas e linhas inventadas",
+        "A lista completa, para ela entender melhor",
+        "Os nomes, sem os telefones"
+       ],
+       "certa": 0,
+       "explicacao": "A estrutura basta, e os dados das pessoas ficam com você."
+      }
+     ]
+    }
+   ]
   }
  ],
  "fontes": [
@@ -7960,6 +9981,594 @@
    "url": "https://www.youtube.com/watch?v=SgvEaPZMMJw",
    "tipo": "video",
    "nota": "Compartilhar pelo Excel na web."
+  },
+  {
+   "titulo": "Sobre o Power Query",
+   "url": "https://support.microsoft.com/pt-br/excel/about-power-query-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: o que é e as quatro fases."
+  },
+  {
+   "titulo": "Ajuda do Power Query para Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/power-query-for-excel-help",
+   "tipo": "doc",
+   "nota": "Oficial: o índice de tudo sobre o assunto."
+  },
+  {
+   "titulo": "Criar, carregar e editar uma consulta",
+   "url": "https://support.microsoft.com/pt-br/excel/create-load-or-edit-a-query-in-excel-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: do primeiro clique ao resultado na aba."
+  },
+  {
+   "titulo": "Importar de uma tabela do Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/import-from-an-excel-table",
+   "tipo": "doc",
+   "nota": "Oficial: o começo mais simples."
+  },
+  {
+   "titulo": "Examinar as etapas aplicadas",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/review-the-applied-steps",
+   "tipo": "doc",
+   "nota": "Oficial: ler e arrumar a receita."
+  },
+  {
+   "titulo": "Gerenciar consultas",
+   "url": "https://support.microsoft.com/pt-br/excel/manage-queries-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: renomear, duplicar, referenciar e agrupar."
+  },
+  {
+   "titulo": "Importar texto e CSV",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/import-or-export-text-txt-or-csv-files",
+   "tipo": "doc",
+   "nota": "Oficial: abrir com o Power Query e exportar."
+  },
+  {
+   "titulo": "Filtrar no Power Query",
+   "url": "https://support.microsoft.com/pt-br/excel/filter-data-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: tirar linhas do alto, do fim e em branco."
+  },
+  {
+   "titulo": "Promover a linha de cabeçalho",
+   "url": "https://support.microsoft.com/pt-br/excel/promote-or-demote-rows-and-column-headers-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: a primeira linha vira título."
+  },
+  {
+   "titulo": "Tipos de dados no Power Query",
+   "url": "https://support.microsoft.com/pt-br/excel/add-or-change-data-types-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: a lista de tipos e como trocar."
+  },
+  {
+   "titulo": "Localidade dos dados",
+   "url": "https://support.microsoft.com/pt-br/excel/set-a-locale-or-region-for-data-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: datas e números de outros países."
+  },
+  {
+   "titulo": "Linhas com erro",
+   "url": "https://support.microsoft.com/pt-br/excel/remove-or-keep-rows-with-errors-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: ver, manter ou remover."
+  },
+  {
+   "titulo": "Substituir valores",
+   "url": "https://support.microsoft.com/pt-br/excel/replace-values-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: trocar textos e números na coluna toda."
+  },
+  {
+   "titulo": "Duplicatas no Power Query",
+   "url": "https://support.microsoft.com/pt-br/excel/keep-or-remove-duplicate-rows-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: manter para ver ou remover."
+  },
+  {
+   "titulo": "Dividir uma coluna de texto",
+   "url": "https://support.microsoft.com/pt-br/excel/split-a-column-of-text-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: por sinal, por tamanho e por posição."
+  },
+  {
+   "titulo": "Mesclar colunas",
+   "url": "https://support.microsoft.com/pt-br/excel/merge-columns-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: juntar textos numa coluna."
+  },
+  {
+   "titulo": "Coluna condicional",
+   "url": "https://support.microsoft.com/pt-br/excel/add-a-conditional-column-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: o SE do Power Query."
+  },
+  {
+   "titulo": "Coluna a partir de um exemplo",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/create-a-column-from-an-example",
+   "tipo": "doc",
+   "nota": "Oficial: digite o resultado, e ele acha a regra."
+  },
+  {
+   "titulo": "Transformar colunas em linhas",
+   "url": "https://support.microsoft.com/pt-br/excel/unpivot-columns-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: deitar uma tabela cruzada."
+  },
+  {
+   "titulo": "Coluna dinâmica",
+   "url": "https://support.microsoft.com/pt-br/excel/pivot-columns-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: o caminho de volta, de linhas para colunas."
+  },
+  {
+   "titulo": "Mesclar consultas",
+   "url": "https://support.microsoft.com/pt-br/excel/merge-queries-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: os tipos de junção, um por um."
+  },
+  {
+   "titulo": "Unir tabelas, passo a passo",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/merge-queries-and-join-tables",
+   "tipo": "doc",
+   "nota": "Oficial: um exemplo curto de mesclagem."
+  },
+  {
+   "titulo": "Acrescentar consultas",
+   "url": "https://support.microsoft.com/pt-br/excel/append-queries-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: empilhar tabelas com as mesmas colunas."
+  },
+  {
+   "titulo": "Importar uma pasta de arquivos",
+   "url": "https://support.microsoft.com/pt-br/excel/import-data-from-a-folder-with-multiple-files-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: vários arquivos numa lista só."
+  },
+  {
+   "titulo": "Agrupar linhas",
+   "url": "https://support.microsoft.com/pt-br/excel/group-rows-of-data-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: somar e contar por grupo."
+  },
+  {
+   "titulo": "Combinar várias fontes",
+   "url": "https://support.microsoft.com/pt-br/excel/learn-to-combine-multiple-data-sources-power-query",
+   "tipo": "doc",
+   "nota": "Oficial: um tutorial completo, do começo ao fim."
+  },
+  {
+   "titulo": "Atualizar uma conexão",
+   "url": "https://support.microsoft.com/pt-br/excel/refresh-an-external-data-connection-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: à mão, ao abrir e de tempos em tempos."
+  },
+  {
+   "titulo": "Teste de hipóteses",
+   "url": "https://support.microsoft.com/pt-br/excel/introduction-to-what-if-analysis",
+   "tipo": "doc",
+   "nota": "Oficial: Cenários, Atingir Meta e Tabela de Dados, lado a lado."
+  },
+  {
+   "titulo": "Definir e usar nomes",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/define-and-use-names-in-formulas",
+   "tipo": "doc",
+   "nota": "Oficial: dar nome a células e usar nas fórmulas."
+  },
+  {
+   "titulo": "Gerenciador de Nomes",
+   "url": "https://support.microsoft.com/pt-br/excel/use-the-name-manager-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: criar, corrigir e apagar nomes."
+  },
+  {
+   "titulo": "Função VF",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/fv-function",
+   "tipo": "doc",
+   "nota": "Oficial: quanto se tem no futuro guardando todo mês."
+  },
+  {
+   "titulo": "Atingir Meta",
+   "url": "https://support.microsoft.com/pt-br/excel/use-goal-seek-to-find-the-result-you-want-by-adjusting-an-input-value",
+   "tipo": "doc",
+   "nota": "Oficial: com um exemplo de empréstimo."
+  },
+  {
+   "titulo": "Tabela de Dados",
+   "url": "https://support.microsoft.com/pt-br/excel/calculate-multiple-results-by-using-a-data-table",
+   "tipo": "doc",
+   "nota": "Oficial: com uma e com duas variáveis."
+  },
+  {
+   "titulo": "Cenários",
+   "url": "https://support.microsoft.com/pt-br/excel/switch-between-various-sets-of-values-by-using-scenarios",
+   "tipo": "doc",
+   "nota": "Oficial: criar, mostrar, mesclar e resumir."
+  },
+  {
+   "titulo": "Resolver com o Solver",
+   "url": "https://support.microsoft.com/pt-br/excel/define-and-solve-a-problem-by-using-solver",
+   "tipo": "doc",
+   "nota": "Oficial: objetivo, variáveis, restrições e métodos."
+  },
+  {
+   "titulo": "Ligar o Solver",
+   "url": "https://support.microsoft.com/pt-br/excel/load-the-solver-add-in-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: ativar o suplemento."
+  },
+  {
+   "titulo": "Planilha de Previsão",
+   "url": "https://support.microsoft.com/pt-br/excel/create-a-forecast-in-excel-for-windows",
+   "tipo": "doc",
+   "nota": "Oficial: o gráfico com a faixa de confiança."
+  },
+  {
+   "titulo": "PREVISÃO.LINEAR",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/forecast-and-forecast-linear-functions",
+   "tipo": "doc",
+   "nota": "Oficial: a reta que continua os pontos."
+  },
+  {
+   "titulo": "Função LET",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/let-function",
+   "tipo": "doc",
+   "nota": "Oficial: a forma e as regras dos nomes."
+  },
+  {
+   "titulo": "Função LAMBDA",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/lambda-function",
+   "tipo": "doc",
+   "nota": "Oficial: testar, dar nome e usar."
+  },
+  {
+   "titulo": "Função MAP",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/map-function",
+   "tipo": "doc",
+   "nota": "Oficial: uma conta para cada valor da lista."
+  },
+  {
+   "titulo": "Função BYROW",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/byrow-function",
+   "tipo": "doc",
+   "nota": "Oficial: um resultado por linha."
+  },
+  {
+   "titulo": "Função AGRUPARPOR",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/groupby-function",
+   "tipo": "doc",
+   "nota": "Oficial: o resumo por categoria numa fórmula."
+  },
+  {
+   "titulo": "Mostrar a guia Desenvolvedor",
+   "url": "https://support.microsoft.com/pt-br/office/add-ins/show-the-developer-tab",
+   "tipo": "doc",
+   "nota": "Oficial: o primeiro passo das macros."
+  },
+  {
+   "titulo": "Início rápido: criar uma macro",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started-with-excel/quick-start-create-a-macro",
+   "tipo": "doc",
+   "nota": "Oficial: gravar em poucos minutos."
+  },
+  {
+   "titulo": "Gravador de Macros",
+   "url": "https://support.microsoft.com/pt-br/excel/automate-tasks-with-the-macro-recorder",
+   "tipo": "doc",
+   "nota": "Oficial: todas as opções da gravação."
+  },
+  {
+   "titulo": "Executar uma macro",
+   "url": "https://support.microsoft.com/pt-br/excel/run-a-macro-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: lista, atalho, botão e ao abrir o arquivo."
+  },
+  {
+   "titulo": "Salvar uma macro",
+   "url": "https://support.microsoft.com/pt-br/excel/save-a-macro",
+   "tipo": "doc",
+   "nota": "Oficial: o formato .xlsm e a pasta pessoal."
+  },
+  {
+   "titulo": "Editar uma macro",
+   "url": "https://support.microsoft.com/pt-br/excel/edit-a-macro",
+   "tipo": "doc",
+   "nota": "Oficial: abrir o código no editor."
+  },
+  {
+   "titulo": "Ajuda no Editor do Visual Basic",
+   "url": "https://support.microsoft.com/pt-br/office/vba/find-help-on-using-the-visual-basic-editor",
+   "tipo": "doc",
+   "nota": "Oficial: onde achar cada comando."
+  },
+  {
+   "titulo": "Macro num botão",
+   "url": "https://support.microsoft.com/pt-br/excel/assign-a-macro-to-a-button",
+   "tipo": "doc",
+   "nota": "Oficial: na planilha e na faixa de opções."
+  },
+  {
+   "titulo": "Macro num controle de formulário",
+   "url": "https://support.microsoft.com/pt-br/excel/assign-a-macro-to-a-form-or-a-control-button",
+   "tipo": "doc",
+   "nota": "Oficial: o botão clássico."
+  },
+  {
+   "titulo": "Habilitar ou desabilitar macros",
+   "url": "https://support.microsoft.com/pt-br/office/vba/enable-or-disable-macros-in-microsoft-365-files",
+   "tipo": "doc",
+   "nota": "Oficial: o aviso amarelo e a Central de Confiabilidade."
+  },
+  {
+   "titulo": "Segurança de macros no Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/change-macro-security-settings-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: o que cada opção significa."
+  },
+  {
+   "titulo": "Formatos de arquivo do Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/file-formats-that-are-supported-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: .xlsx, .xlsm, .csv e os outros."
+  },
+  {
+   "titulo": "Macros no Excel para a Web",
+   "url": "https://support.microsoft.com/pt-br/excel/work-with-vba-macros-in-excel-for-the-web",
+   "tipo": "doc",
+   "nota": "Oficial: o que dá e o que não dá para fazer."
+  },
+  {
+   "titulo": "Scripts do Office",
+   "url": "https://support.microsoft.com/pt-br/excel/office-scripts/introduction-to-office-scripts-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: a automação que roda na web."
+  },
+  {
+   "titulo": "Introdução ao Copilot no Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/copilot/get-started-with-copilot-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: onde fica e o que faz."
+  },
+  {
+   "titulo": "Dicas do Copilot no Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/copilot/copilot-in-excel-tips",
+   "tipo": "doc",
+   "nota": "Oficial: como escrever bons pedidos."
+  },
+  {
+   "titulo": "Perguntas frequentes do Copilot no Excel",
+   "url": "https://support.microsoft.com/pt-br/excel/copilot/frequently-asked-questions-about-copilot-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: planos, idiomas e limites."
+  },
+  {
+   "titulo": "Fim da função COPILOT",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/copilot-function",
+   "tipo": "doc",
+   "nota": "Oficial: o aviso da retirada e o que usar no lugar."
+  },
+  {
+   "titulo": "Power Query (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/power-query-excel",
+   "tipo": "artigo",
+   "nota": "O que é e os primeiros passos."
+  },
+  {
+   "titulo": "Gerenciador de Cenários (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/gerenciador-de-cenarios-excel",
+   "tipo": "artigo",
+   "nota": "Com exemplo prático."
+  },
+  {
+   "titulo": "Solver (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/solver-no-excel",
+   "tipo": "artigo",
+   "nota": "Do suplemento à solução."
+  },
+  {
+   "titulo": "Função LET (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/funcao-let-no-excel",
+   "tipo": "artigo",
+   "nota": "Exemplos simples, em português."
+  },
+  {
+   "titulo": "Função LAMBDA (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/funcao-lambda-no-excel",
+   "tipo": "artigo",
+   "nota": "Criar a própria função."
+  },
+  {
+   "titulo": "Como fazer macro (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/como-fazer-macro-no-excel",
+   "tipo": "artigo",
+   "nota": "Gravar, editar e ligar a um botão."
+  },
+  {
+   "titulo": "Macros com ChatGPT (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/macros-no-excel-com-chatgpt-excel",
+   "tipo": "artigo",
+   "nota": "Pedir o código e testar."
+  },
+  {
+   "titulo": "ChatGPT no Excel (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/chatgpt-no-excel",
+   "tipo": "artigo",
+   "nota": "Fórmulas e explicações com IA."
+  },
+  {
+   "titulo": "Copilot no Excel (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/copilot-no-excel",
+   "tipo": "artigo",
+   "nota": "O assistente dentro da planilha."
+  },
+  {
+   "titulo": "Vídeo: o que é Power Query",
+   "url": "https://www.youtube.com/watch?v=GQZVD6aGEjU",
+   "tipo": "video",
+   "nota": "Uma apresentação rápida."
+  },
+  {
+   "titulo": "Vídeo: Power Query em uma aula",
+   "url": "https://www.youtube.com/watch?v=dIMv4UwukCU",
+   "tipo": "video",
+   "nota": "Do zero, para acompanhar junto."
+  },
+  {
+   "titulo": "Vídeo: automatizar com Power Query",
+   "url": "https://www.youtube.com/watch?v=zcnFPuTAn5s",
+   "tipo": "video",
+   "nota": "As etapas trabalhando sozinhas."
+  },
+  {
+   "titulo": "Vídeo: colunas em linhas",
+   "url": "https://www.youtube.com/watch?v=JHPtj5iyGYg",
+   "tipo": "video",
+   "nota": "Deitar uma tabela cruzada."
+  },
+  {
+   "titulo": "Vídeo: mesclar consultas",
+   "url": "https://www.youtube.com/watch?v=c9bpOwNgYcA",
+   "tipo": "video",
+   "nota": "O PROCX do Power Query."
+  },
+  {
+   "titulo": "Vídeo: projeto com mesclagem",
+   "url": "https://www.youtube.com/watch?v=8K97ReHmM6I",
+   "tipo": "video",
+   "nota": "Um caso completo."
+  },
+  {
+   "titulo": "Vídeo: juntar planilhas de uma pasta",
+   "url": "https://www.youtube.com/watch?v=ELRWKVOahbA",
+   "tipo": "video",
+   "nota": "Vários arquivos de uma vez."
+  },
+  {
+   "titulo": "Vídeo: Power Query com projeto",
+   "url": "https://www.youtube.com/watch?v=-LJpaUBfjio",
+   "tipo": "video",
+   "nota": "Da base suja ao resultado."
+  },
+  {
+   "titulo": "Vídeo: Atingir Meta",
+   "url": "https://www.youtube.com/watch?v=h44SyyiTREU",
+   "tipo": "video",
+   "nota": "Como usar, passo a passo."
+  },
+  {
+   "titulo": "Vídeo: Atingir Meta em dois exemplos",
+   "url": "https://www.youtube.com/watch?v=8lsAqE7kQf8",
+   "tipo": "video",
+   "nota": "Situações do dia a dia."
+  },
+  {
+   "titulo": "Vídeo: Tabela de Dados",
+   "url": "https://www.youtube.com/watch?v=5679VUWj_bE",
+   "tipo": "video",
+   "nota": "O teste de hipóteses numa tabela."
+  },
+  {
+   "titulo": "Vídeo: Gerenciador de Cenários",
+   "url": "https://www.youtube.com/watch?v=jyy3mz3mw_0",
+   "tipo": "video",
+   "nota": "Criar e comparar."
+  },
+  {
+   "titulo": "Vídeo: Solver descomplicado",
+   "url": "https://www.youtube.com/watch?v=ryE28Cchpt8",
+   "tipo": "video",
+   "nota": "Do problema à solução."
+  },
+  {
+   "titulo": "Vídeo: Solver e Atingir Meta",
+   "url": "https://www.youtube.com/watch?v=kGPVVyc5Rko",
+   "tipo": "video",
+   "nota": "Quando usar cada um."
+  },
+  {
+   "titulo": "Vídeo: função LET",
+   "url": "https://www.youtube.com/watch?v=CbZXICy2q30",
+   "tipo": "video",
+   "nota": "A explicação básica."
+  },
+  {
+   "titulo": "Vídeo: LET em três exemplos",
+   "url": "https://www.youtube.com/watch?v=eGBuuYu1yvU",
+   "tipo": "video",
+   "nota": "Fórmulas longas que ficam legíveis."
+  },
+  {
+   "titulo": "Vídeo: função LAMBDA",
+   "url": "https://www.youtube.com/watch?v=5RU2Vl_d5fY",
+   "tipo": "video",
+   "nota": "A sua primeira função."
+  },
+  {
+   "titulo": "Vídeo: LAMBDA para iniciantes",
+   "url": "https://www.youtube.com/watch?v=BJvTDbDZUZs",
+   "tipo": "video",
+   "nota": "O passo a passo, devagar."
+  },
+  {
+   "titulo": "Vídeo: três funções com LAMBDA",
+   "url": "https://www.youtube.com/watch?v=Dm093LPpQDo",
+   "tipo": "video",
+   "nota": "Percorrer listas inteiras."
+  },
+  {
+   "titulo": "Vídeo: o que são macros e VBA",
+   "url": "https://www.youtube.com/watch?v=9LKFVa00MtQ",
+   "tipo": "video",
+   "nota": "Para que servem, com exemplos."
+  },
+  {
+   "titulo": "Vídeo: criar macros em 10 minutos",
+   "url": "https://www.youtube.com/watch?v=UcojEKRV4n0",
+   "tipo": "video",
+   "nota": "A primeira gravação."
+  },
+  {
+   "titulo": "Vídeo: gravar macros em três exemplos",
+   "url": "https://www.youtube.com/watch?v=kfmZ6YISAW8",
+   "tipo": "video",
+   "nota": "Para repetir no seu arquivo."
+  },
+  {
+   "titulo": "Vídeo: macro passo a passo",
+   "url": "https://www.youtube.com/watch?v=bMg8e9tQUl4",
+   "tipo": "video",
+   "nota": "Da gravação ao botão."
+  },
+  {
+   "titulo": "Vídeo: VBA em uma aula",
+   "url": "https://www.youtube.com/watch?v=ZFdrlOlFE6Q",
+   "tipo": "video",
+   "nota": "Ler e escrever os primeiros códigos."
+  },
+  {
+   "titulo": "Vídeo: sair do zero no VBA",
+   "url": "https://www.youtube.com/watch?v=HlkJpM4x74c",
+   "tipo": "video",
+   "nota": "Decisões e repetições."
+  },
+  {
+   "titulo": "Vídeo: macros com exemplos reais",
+   "url": "https://www.youtube.com/watch?v=GRn7FZM3bEw",
+   "tipo": "video",
+   "nota": "Tarefas de escritório."
+  },
+  {
+   "titulo": "Vídeo: ChatGPT e fórmulas",
+   "url": "https://www.youtube.com/watch?v=QKYWiEnjeno",
+   "tipo": "video",
+   "nota": "Pedir a fórmula a partir da planilha."
+  },
+  {
+   "titulo": "Vídeo: Copilot dentro do Excel",
+   "url": "https://www.youtube.com/watch?v=HRwWG7UBDXA",
+   "tipo": "video",
+   "nota": "O painel em uso."
   }
  ],
  "mapas": [
@@ -8666,6 +11275,226 @@
      }
     ]
    }
+  },
+  {
+   "nome": "Excel: Power Query, do arquivo ao relatório",
+   "raiz": {
+    "texto": "O que você precisa fazer com os dados?",
+    "filhos": [
+     {
+      "texto": "Trazer",
+      "filhos": [
+       {
+        "texto": "Tabela da planilha: De Tabela/Intervalo"
+       },
+       {
+        "texto": "CSV: De Texto/CSV › Transformar Dados"
+       },
+       {
+        "texto": "Vários arquivos: Da Pasta › Combinar"
+       },
+       {
+        "texto": "Acentos errados: UTF-8"
+       }
+      ]
+     },
+     {
+      "texto": "Limpar",
+      "filhos": [
+       {
+        "texto": "Enfeite no alto: Remover Linhas Superiores"
+       },
+       {
+        "texto": "Títulos na linha 1: Usar como Cabeçalho"
+       },
+       {
+        "texto": "Espaços: Formato › Cortar"
+       },
+       {
+        "texto": "Repetidos: Remover Duplicatas"
+       }
+      ]
+     },
+     {
+      "texto": "Dar forma",
+      "filhos": [
+       {
+        "texto": "Meses em colunas: Transformar Outras Colunas em Linhas"
+       },
+       {
+        "texto": "Texto grudado: Dividir Coluna"
+       },
+       {
+        "texto": "Regra por faixa: Coluna Condicional"
+       },
+       {
+        "texto": "Tipo por último: ícone do título"
+       }
+      ]
+     },
+     {
+      "texto": "Combinar",
+      "filhos": [
+       {
+        "texto": "Mais linhas: Acrescentar"
+       },
+       {
+        "texto": "Mais colunas: Mesclar"
+       },
+       {
+        "texto": "Quem não tem par: Anti-junção"
+       },
+       {
+        "texto": "Resumir: Agrupar por"
+       }
+      ]
+     },
+     {
+      "texto": "Entregar",
+      "filhos": [
+       {
+        "texto": "Numa aba: Fechar e Carregar"
+       },
+       {
+        "texto": "Só de apoio: Apenas Criar Conexão"
+       },
+       {
+        "texto": "Atualizar tudo: Ctrl + Alt + F5"
+       }
+      ]
+     },
+     {
+      "texto": "Deu problema?",
+      "filhos": [
+       {
+        "texto": "Error: valor não cabe no tipo"
+       },
+       {
+        "texto": "null ao mesclar: chaves diferentes"
+       },
+       {
+        "texto": "Linhas a mais: chave repetida"
+       },
+       {
+        "texto": "Coluna não encontrada: apagar Tipo Alterado"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Excel: simular, automatizar e pedir ajuda",
+   "raiz": {
+    "texto": "O que você quer do Excel?",
+    "filhos": [
+     {
+      "texto": "Saber \"e se?\"",
+      "filhos": [
+       {
+        "texto": "Um valor novo: trocar a premissa"
+       },
+       {
+        "texto": "Chegar a um resultado: Atingir Meta"
+       },
+       {
+        "texto": "Vários valores: Tabela de Dados"
+       },
+       {
+        "texto": "Tudo muda junto: Cenários"
+       },
+       {
+        "texto": "Melhor combinação: Solver"
+       }
+      ]
+     },
+     {
+      "texto": "Fórmulas melhores",
+      "filhos": [
+       {
+        "texto": "Pedaço repetido: LET"
+       },
+       {
+        "texto": "Conta em vários lugares: LAMBDA"
+       },
+       {
+        "texto": "Uma resposta por linha: MAP e BYROW"
+       },
+       {
+        "texto": "Resumo numa fórmula: AGRUPARPOR"
+       }
+      ]
+     },
+     {
+      "texto": "Parar de repetir cliques",
+      "filhos": [
+       {
+        "texto": "Gravar: guia Desenvolvedor"
+       },
+       {
+        "texto": "Age onde estou: Referências Relativas"
+       },
+       {
+        "texto": "Executar: Alt + F8 ou botão"
+       },
+       {
+        "texto": "Ver o código: Alt + F11 e F8"
+       }
+      ]
+     },
+     {
+      "texto": "Macros com segurança",
+      "filhos": [
+       {
+        "texto": "Salvar em .xlsm"
+       },
+       {
+        "texto": "Origem duvidosa: não habilitar"
+       },
+       {
+        "texto": "Testar numa cópia"
+       },
+       {
+        "texto": "Ctrl + Z não desfaz"
+       }
+      ]
+     },
+     {
+      "texto": "Pedir a uma IA",
+      "filhos": [
+       {
+        "texto": "Dizer versão e idioma"
+       },
+       {
+        "texto": "Dar nomes de tabela e colunas"
+       },
+       {
+        "texto": "Dar um exemplo com o resultado"
+       },
+       {
+        "texto": "Pedir a fórmula, não o número"
+       }
+      ]
+     },
+     {
+      "texto": "Conferir a resposta",
+      "filhos": [
+       {
+        "texto": "Total que eu já conheço"
+       },
+       {
+        "texto": "Uma linha à mão"
+       },
+       {
+        "texto": "Primeiro dia, zero e vazio"
+       },
+       {
+        "texto": "Dados pessoais ficam de fora"
+       }
+      ]
+     }
+    ]
+   }
   }
  ],
  "ciclos": [
@@ -8673,5 +11502,17 @@
    "nome": "Ciclo 1: a tela do Excel",
    "trilha": "A tela do Excel"
   }
- ]
+ ],
+ "projeto": {
+  "nome": "Painel de gastos do zero",
+  "texto": "Você tem a planilha de treino pronta, feita com ajuda, passo a passo. Agora é a sua vez de montar uma, **sozinho e do zero**, num arquivo novo.\n\n**O problema:** alguém da sua casa quer saber, todo mês, quanto foi gasto, em quê, e se dá para juntar dinheiro até o fim do ano. Essa pessoa não usa Excel. Ela vai abrir o painel, escolher o mês e entender em cinco segundos.\n\n**Os dados:** três meses de gastos, com pelo menos 30 linhas. Podem ser os seus ou inventados. Se forem os seus, guarde o arquivo só com você.\n\n**As regras:**\n- nada de copiar abas da planilha de treino. Consultar as aulas pode;\n- pelo menos um dos meses entra por arquivo CSV, com Power Query;\n- nenhum total digitado à mão;\n- uma célula de conferência, à vista.\n\n**Como saber se ficou bom:** troque um valor da lista e atualize. Tudo o que depende dele muda? Mostre o painel a alguém, sem explicar nada, e pergunte o que a pessoa entendeu.\n\nVá por partes, uma entrega por dia. No fim, guarde uma cópia com a lista vazia: é o seu modelo para o ano que vem.",
+  "entregas": [
+   "A lista: uma tabela com nome, uma linha por gasto, categorias por lista suspensa e pelo menos 30 gastos de três meses",
+   "A entrada automática: uma consulta do Power Query que limpa um CSV e junta com o resto ao atualizar",
+   "As contas: total do mês, mês anterior, variação, total por categoria e a célula de conferência dizendo Confere",
+   "O painel: seletor de mês, três números grandes, dois gráficos e uma frase com a conclusão, tudo numa tela",
+   "A simulação: quanto cortar, e em qual categoria, para chegar a uma meta em 12 meses",
+   "A entrega: painel protegido, PDF de uma página e uma mensagem que começa pela conclusão"
+  ]
+ }
 }

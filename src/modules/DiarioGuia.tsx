@@ -1,6 +1,6 @@
 import { GuideCard, GuideSheet, type GuideStep } from './Guia';
 
-/** E43: os 6 passos do guia "Como usar Diário". */
+/** E43: os passos do guia "Como usar Diário". */
 export const DIARIO_STEPS: GuideStep[] = [
   {
     icon: 'journal',
@@ -11,9 +11,21 @@ export const DIARIO_STEPS: GuideStep[] = [
     ],
   },
   {
+    icon: 'moon',
+    title: 'Fechar o dia',
+    text: [
+      'No **+ › Fechar o dia**, no aviso das 21:30 ou, das 20h às 4h, no widget **Humor do dia**. O rosto e **Fechar o dia** já bastam: dois toques.',
+      'Se quiser, escreva uma linha ou **Três coisas boas**. Sem texto, só o humor é guardado. Até as 4h, ainda fecha o dia anterior.',
+      '**Seu dia** junta sozinho hábitos, tarefas, treino, sono, água e gastos, e aparece no registro mais recente de cada dia.',
+    ],
+    to: 'Fechar o dia',
+    go: 'diario/fechar',
+  },
+  {
     icon: 'plus',
     title: 'Escreva pelo botão +',
     text: [
+      'No **+ › Atualização no diário**.',
       'Data e hora entram sozinhas. Se quiser, ponha uma **etiqueta** e até fotos.',
       'A **pergunta do dia** ajuda a começar: "Outra pergunta" troca e "Responder" põe no título.',
     ],
@@ -55,6 +67,7 @@ export const DIARIO_STEPS: GuideStep[] = [
     text: [
       'Na barra de baixo, à esquerda da casa do Diário. Marque como foi o dia, de 😞 a 😄.',
       'A anotação do humor vira um registro no Diário.',
+      '**Exercício** e **Sono** são marcados pelo app: treino ou caminhada do dia, e noite com menos de 7h, mais de 9h ou em que você acordou cansado. Toque para tirar.',
     ],
     to: 'Abrir o Humor',
     go: 'humor',
@@ -77,5 +90,5 @@ export function DiarioGuideSheet({ onClose }: { onClose: () => void }) {
 
 /** Cartão da 1ª vez no Diário (arquivado em `settings.guidesOff`). */
 export function DiarioGuideCard() {
-  return <GuideCard id="diario" label="Diário" summary="Sete passos rápidos: feed, botão +, etiquetas, semana, memórias, humor e revisão." steps={DIARIO_STEPS} />;
+  return <GuideCard id="diario" label="Diário" summary="Oito passos rápidos: feed, Fechar o dia, botão +, etiquetas, semana, memórias, humor e revisão." steps={DIARIO_STEPS} />;
 }

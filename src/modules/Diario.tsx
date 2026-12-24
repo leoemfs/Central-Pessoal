@@ -7,7 +7,7 @@ import type { JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
-import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet } from '../ui';
+import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet, type IconName } from '../ui';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { entryStart, fromEntry } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -21,7 +21,15 @@ import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
 import { peopleNames } from '../pessoas';
 import { isHidden } from '../setup';
+import { lastOfDay } from '../fecharDia';
+import { DayFacts, FecharDia } from './FecharDia';
 import { currentStreak, dailyPrompt, mondayOf, weekDays, writtenDays } from '../journal';
+
+/** O + do Diário (E79). */
+const PLUS: { id: 'fechar' | 'nova'; label: string; hint: string; icon: IconName }[] = [
+  { id: 'fechar', label: 'Fechar o dia', hint: 'Humor, uma linha e o resumo pronto', icon: 'moon' },
+  { id: 'nova', label: 'Atualização no diário', hint: 'Acontecimento ou pensamento', icon: 'journal' },
+];
 
 /** Fotos por registro (N9.3). */
 const MAX_PHOTOS = 6;
@@ -67,6 +75,9 @@ export function Diario({ route }: ViewProps) {
   // M44: a ordem fica no menu ⋮ e é lembrada.
   const order = data.settings.journalOrder;
   const [guide, setGuide] = useState(false);
+  // E79: o + oferece Fechar o dia e Atualização; o aviso da noite abre a folha direto (#/diario/fechar).
+  const [menu, setMenu] = useState(false);
+  const [closing, setClosing] = useState(false);
   const { virar, node: virarNode } = useVirar();
   // I7: de volta da tarefa ou do compromisso: #/diario/abrir-<id> mostra o registro aberto, no mês dele.
   useEffect(() => {
@@ -87,6 +98,8 @@ export function Diario({ route }: ViewProps) {
   const guideOff = data.settings.guidesOff.includes('diario');
 
   useSubAction(route, 'diario', {
+    menu: () => setMenu(true),
+    fechar: () => setClosing(true),
     nova: () => setEditing('new'),
     buscar: () => {
       setSearching(true);
@@ -111,6 +124,7 @@ export function Diario({ route }: ViewProps) {
   ]);
 
   const sorted = useMemo(() => [...data.journal].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [data.journal]);
+  const lastIds = useMemo(() => lastOfDay(data.journal), [data.journal]);
   const counts = useMemo(() => monthCounts(data.journal), [data.journal]);
   const q = query.trim().toLowerCase();
   const pool = searching && q
@@ -216,6 +230,7 @@ export function Diario({ route }: ViewProps) {
                   ))}
                 </div>
               )}
+              {isOpen && lastIds.has(e.id) && <DayFacts day={localDate(e.createdAt)} />}
               <div className="entry-foot">
                 {isOpen ? (
                   <>
@@ -240,6 +255,20 @@ export function Diario({ route }: ViewProps) {
         {!searching && visible.length === 0 && <Empty>{tagFilter ? `Nenhum registro de ${tagFilter.toLowerCase()} em ${formatMonth(month).toLowerCase()}.` : `Nenhum registro em ${formatMonth(month).toLowerCase()}. Toque em + para escrever.`}</Empty>}
       </div>
 
+      {menu && (
+        <Sheet title="Adicionar no Diário" onClose={() => setMenu(false)}>
+          <div className="quick-list">
+            {PLUS.map((a) => (
+              <button key={a.id} type="button" className="tile" onClick={() => { setMenu(false); if (a.id === 'fechar') setClosing(true); else setEditing('new'); }}>
+                <span className="tile-icon"><Icon name={a.icon} /></span>
+                <span className="tile-text"><strong>{a.label}</strong><span className="muted">{a.hint}</span></span>
+                <Icon name="right" size={18} />
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {closing && <FecharDia onClose={() => setClosing(false)} />}
       {editing && <EntryForm entry={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={(e) => { changeMonth(monthKey(localDate(e.createdAt))); setOpen(new Set([e.id])); setSearching(false); }} />}
       {virarNode}
       {viewing && <PhotoViewer photos={viewing.photos} start={viewing.start} onClose={() => setViewing(null)} />}

@@ -2,10 +2,13 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useStore } from '../store';
 import { MOODS, moodInfo } from '../mood';
 import { entriesThisWeek, lastEntries, lastNotes, moodDays, moodSnap, moodToday, quickNote, restoreMood, tapMood, undoQuickNote } from '../diarioWidgets';
-import { fromISO, relativeDay, toISO, todayISO, uid } from '../utils';
+import { fromISO, nowTime, relativeDay, toISO, todayISO, uid } from '../utils';
 import { Icon, notify, Sheet } from '../ui';
 import { go } from '../router';
 import { W, WBig, WBtns, WHead, WMeta, WRow } from '../widgetUi';
+import { offerClose } from '../fecharDia';
+import { FecharDia } from './FecharDia';
+import { useNow } from './Rotinas';
 import { MoodCard } from './Humor';
 import { SaveToListMenu } from './ListWidgets';
 import { entryTitle } from './Diario';
@@ -29,6 +32,11 @@ export function MoodWidget({ size }: { size: Z }) {
   const today = todayISO();
   const [edit, setEdit] = useState(false);
   const m = moodToday(data, today);
+  // E79: à noite (das 20h às 4h), com o dia ainda aberto, o widget leva a Fechar o dia.
+  useNow();
+  const [closing, setClosing] = useState(false);
+  const night = offerClose(data, today, nowTime());
+  const closeSheet = closing && <FecharDia onClose={() => setClosing(false)} />;
 
   const pick = (v: MoodEntry['v']) => {
     const snap = moodSnap(data, today);
@@ -70,10 +78,23 @@ export function MoodWidget({ size }: { size: Z }) {
   if (!m) {
     return (
       <W to="humor" label="Humor do dia" size={size}>
-        <WHead right={avg}>HUMOR</WHead>
+        <WHead
+          right={
+            night ? (
+              <button type="button" className="wd-headbtn" aria-label="Fechar o dia" onClick={() => setClosing(true)}>
+                <Icon name="moon" size={13} />{size !== 'P' && ' Fechar o dia'}
+              </button>
+            ) : (
+              avg
+            )
+          }
+        >
+          HUMOR
+        </WHead>
         <div className="wd-title">{size === 'P' ? 'Como está?' : 'Como você está hoje?'}</div>
         {faces(size !== 'P')}
         {size === 'G' && weekRow}
+        {closeSheet}
       </W>
     );
   }
@@ -84,6 +105,13 @@ export function MoodWidget({ size }: { size: Z }) {
       <Icon name="edit" size={13} />{size !== 'P' && ' Editar'}
     </button>
   );
+  const closeBtn = night && (
+    <div className="wd-btns">
+      <button type="button" className="soft" onClick={() => setClosing(true)}>
+        Fechar o dia
+      </button>
+    </div>
+  );
   const detail = m.tags.length ? m.tags.join(' · ') : m.noted ? 'anotado no Diário' : 'Sem detalhes';
 
   if (size === 'P') {
@@ -93,8 +121,9 @@ export function MoodWidget({ size }: { size: Z }) {
         <div className="wd-moodnow">
           <span aria-hidden="true">{m.emoji}</span>
         </div>
-        <WMeta>Hoje: {m.label}</WMeta>
+        {closeBtn || <WMeta>Hoje: {m.label}</WMeta>}
         {sheet}
+        {closeSheet}
       </W>
     );
   }
@@ -112,8 +141,10 @@ export function MoodWidget({ size }: { size: Z }) {
           {size === 'G' && avg && <WMeta>{avg} na semana</WMeta>}
         </span>
       </div>
-      {weekRow}
+      {(size === 'G' || !night) && weekRow}
+      {closeBtn}
       {sheet}
+      {closeSheet}
     </W>
   );
 }

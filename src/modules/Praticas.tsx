@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { webUrl } from '../links';
 import { useStore } from '../store';
-import { upsert } from '../actions';
+import { addGratitude } from '../fecharDia';
 import {
-  BREATH, breathRounds, GUIDED, linkedToMark, markLinked, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
+  BREATH, breathRounds, GUIDED, linkedToMark, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
 } from '../practices';
 import { INTERVALS, jogStats, KM_GOALS, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle } from '../walk';
 import { slimRoute, trackKm, type Track } from '../gps';
@@ -1246,7 +1246,7 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
     if (!items.length) return gratRef.current?.focus();
     const now = new Date().toISOString();
     const marked = linkedToMark(data.habits, 'gratidao', '', todayISO()).map((h) => h.name).join(', ');
-    update((d) => markLinked('gratidao', '')(upsert('journal', { id: uid(), createdAt: now, updatedAt: now, title: 'Três coisas boas', summary: items.join(' · '), content: items.map((x) => `• ${x}`).join('\n'), tag: 'Gratidão', photos: [] })(d)));
+    update(addGratitude(items, todayISO(), now));
     setGrat(['', '', '']);
     notify('Salvo no Diário', `${items.length} ${items.length === 1 ? 'coisa boa' : 'coisas boas'}${marked ? ` · marcado: ${marked}` : ''}`);
   }

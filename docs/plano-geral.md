@@ -49,9 +49,9 @@
 ## Etapa 4. Ideias para detalhar
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **4A Menos para preencher** | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · **3)** Início (P) · **4)** Finanças (P) · **5)** Diário e Humor (M, com I8 e I10) · **6)** Listas (P) · **7)** Agenda e Pessoas (P) · **8)** Carreira, Estudos e Jornada (P) | P + várias | ordem aprovada (24/12) |
+| **4A Menos para preencher** | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · ~~**3)** Início (P)~~ ✔️ v0.315.0 · ~~**4)** Finanças (P)~~ ✔️ v0.316.0 · ~~**5)** Diário e Humor (M, com I8 e I10)~~ ✔️ v0.319.0 (24/12) · **6)** Listas (P) · **7)** Agenda e Pessoas (P) · **8)** Carreira, Estudos e Jornada (P) | P + várias | ordem aprovada (24/12) |
 | **4B Saúde** | **M64** Plano de sono · remédio com ciclo e pausa (21 dias sim, 7 não) · estoque de remédios · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · lembrete das refeições | M + M | 💡 |
-| **4C Ligações** | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · **I8** resumo do dia no Diário · **I10** sono no Humor · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
+| **4C Ligações** | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · "faz parte de" (tarefa ligada a objetivo) | P + M | 💡 |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | chuva junto com o compromisso · nome do bairro · busca de lugares · **N17** Fotos juntos (hoje "Em breve") | P/M | 💡 |
 | **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |

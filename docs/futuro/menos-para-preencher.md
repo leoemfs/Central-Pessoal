@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0 e sessão 4 (Finanças) na v0.316.0 (24/12).** Próxima: sessão 5, Diário e Humor (M).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 e sessão 5 (Diário e Humor) na v0.319.0 (24/12).** Próxima: sessão 6, Listas (P).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -52,6 +52,20 @@ Aprovado na conversa em 24/12, sem prévia. Mesmas regras do widget + Gasto (`qu
 - **Não mudou:** o pagamento começa em Pix; editar uma despesa e lançar por voz.
 - **Vale também** em Agenda › dia › Despesa, que usa a mesma janela.
 - **Conta nova (medida no app):** de 5 para **3 toques** (+, Despesa, Salvar) e de 2 textos para **1** (o valor).
+
+## Como ficou a sessão 5 (v0.319.0)
+Aprovado em 24/12, com prévia simples (`docs/previas/e79-fechar-o-dia.png`). Regras em `src/fecharDia.ts` e `src/mood.ts`.
+
+- **Fechar o dia:** uma folha com o rosto, as fichas, uma linha (ou **Três coisas boas**) e o resumo. **2 toques** bastam: rosto e **Fechar o dia**. Sem texto, não cria registro no Diário.
+- **Onde abre:** no aviso das 21:30 (era "Escrever no Diário"), no **+** do Diário e no widget Humor do dia, das 20h às 4h. Fechou, o aviso e o botão somem.
+- **Até as 4h** fecha o dia anterior, e o registro entra às 23:59 dele.
+- **Domingo:** o segundo botão fecha o dia e abre a Revisão daquela semana. Já revisada, ele não aparece.
+- **Seu dia (I8):** hábitos, tarefas, treino, sono, água e gastos, contados na hora. Também aparece no registro mais recente de cada dia do Diário. Módulo guardado ou trancado não entra. "Sem gastos" só para quem lançou despesa nos 30 dias anteriores.
+- **Gastos:** a mesma conta da Revisão, então os 7 dias somam o gasto da semana. Conta que vence no dia entra, mesmo ainda não paga.
+- **Fichas do app (I10):** **Exercício** com treino ou caminhada; **Sono** com menos de 7h, mais de 9h ou "Cansado". O motivo aparece embaixo. Desmarcou, não volta naquele dia (só se tocar em **Mudar**, que recomeça o humor do zero).
+- **Texto editado no Diário fica protegido:** trocar o rosto ou uma ficha não volta mais o texto antigo nem recria registro excluído. Registro com fotos ou formatação só se edita no Diário.
+- **Não mudou:** Humor de 1 toque, Três coisas boas em Mente e a Revisão.
+- **Custo:** escrever uma atualização pelo + do Diário ganhou 1 toque, porque o + virou menu.
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
@@ -117,7 +131,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | ~~**2**~~ ✔️ v0.314.0 | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
 | ~~**3**~~ ✔️ v0.315.0 | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
 | ~~**4**~~ ✔️ v0.316.0 | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
-| **5** | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
+| ~~**5**~~ ✔️ v0.319.0 | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
 | **6** | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
 | **7** | **Agenda, Pessoas** | Já estão bons: só conferir | P |
 | **8** | **Carreira, Estudos, Jornada** | Por último | P |

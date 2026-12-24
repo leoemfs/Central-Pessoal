@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
-import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, MOODS, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
+import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, moodJournal, MOODS, moodText, onlyInJournal, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
 import { todayISO, WEEKDAYS, fromISO } from '../utils';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
 import { Cols } from '../Cols';
+import { autoLine } from '../fecharDia';
+import { useVisible } from './FecharDia';
+import { go } from '../router';
 
 /** Início: "Como você está hoje?" Um toque; depois, opcionalmente, o que pesou ou ajudou e uma anotação. */
 export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: () => void } = {}) {
@@ -13,10 +16,10 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
   const m = data.moods[today];
   // E81: aberto pelo "Editar" do widget Humor do dia, já começa editando e o "Pronto" fecha a folha.
   const [editing, setEditing] = useState(!!editOnly);
-  const [adding, setAdding] = useState(false);
-  const [all, setAll] = useState(false);
-  const [note, setNote] = useState(m?.note ?? '');
-  useEffect(() => setNote(m?.note ?? ''), [m?.note]);
+  // O texto como está no Diário (pode ter sido editado lá).
+  const saved = moodText(data, today);
+  const [note, setNote] = useState(saved);
+  useEffect(() => setNote(saved), [saved]);
 
   if (!m) {
     return (
@@ -68,7 +71,7 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
   }
 
   const saveNote = () => {
-    if (note.trim() !== m.note) {
+    if (note.trim() !== saved.trim()) {
       update(setMoodNote(note, today));
       if (note.trim()) notify('Salvo no Diário', `${info.emoji} ${info.label}`);
     }
@@ -81,40 +84,19 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
           Mudar
         </button>
       </div>
-      <div className="moods small" role="group" aria-label="Humor de hoje">
-        {MOODS.map((x) => (
-          <button key={x.v} type="button" aria-pressed={x.v === m.v} className={x.v === m.v ? 'on' : ''} onClick={() => update(setMood(x.v, today))}>
-            <span aria-hidden="true">{x.emoji}</span>
-            <small>{x.label}</small>
-          </button>
-        ))}
-      </div>
-      <div className="field">
-        <span className="field-label">
-          O que mais pesou ou ajudou? <span className="muted">(opcional)</span>
-        </span>
-        <div className="chips wrap" role="group" aria-label="O que pesou ou ajudou">
-          {quickMoodTags(data, today).map((t) => (
-            <button key={t} type="button" aria-pressed={m.tags.includes(t)} className={`chip-btn${m.tags.includes(t) ? ' on' : ''}`} onClick={() => update(toggleMoodTag(t, today))}>
-              {t}
-            </button>
-          ))}
-          <button type="button" className="chip-btn chip-add" onClick={() => setAdding(true)}>
-            + Nova
-          </button>
-          <button type="button" className="chip-btn" onClick={() => setAll(true)}>
-            Ver todas ›
-          </button>
-        </div>
-        {adding && <NewMoodTag day={today} onDone={() => setAdding(false)} />}
-      </div>
-      {all && <AllMoodTags day={today} onClose={() => setAll(false)} />}
-      <label className="field">
-        <span className="field-label">
-          Quer anotar algo? <span className="muted">(vai para o Diário)</span>
-        </span>
-        <input className="input" value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} placeholder="Ex.: dia corrido, mas fechei o projeto" />
-      </label>
+      <MoodFaces day={today} value={m.v} />
+      <MoodTagsField day={today} />
+      {/* Texto de várias linhas, com formatação ou fotos: este campo de uma linha só estragaria; edita-se no Diário. */}
+      {saved.includes('\n') || onlyInJournal(data, today) ? (
+        <NotedInJournal day={today} />
+      ) : (
+        <label className="field">
+          <span className="field-label">
+            Quer anotar algo? <span className="muted">(vai para o Diário)</span>
+          </span>
+          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} placeholder="Ex.: dia corrido, mas fechei o projeto" />
+        </label>
+      )}
       <button
         type="button"
         className="btn primary block"
@@ -127,6 +109,73 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
         Pronto
       </button>
     </section>
+  );
+}
+
+/** Os 5 rostos, para escolher ou trocar. */
+export function MoodFaces({ day, value }: { day: string; value: number | null }) {
+  const { update } = useStore();
+  return (
+    <div className="moods small" role="group" aria-label="Humor do dia">
+      {MOODS.map((x) => (
+        <button key={x.v} type="button" aria-pressed={x.v === value} className={x.v === value ? 'on' : ''} onClick={() => update(setMood(x.v, day))}>
+          <span aria-hidden="true">{x.emoji}</span>
+          <small>{x.label}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "O que mais pesou ou ajudou?": as fichas do dia, com as que o app marcou (E79) e o motivo embaixo. */
+export function MoodTagsField({ day }: { day: string }) {
+  const { data, update } = useStore();
+  const [adding, setAdding] = useState(false);
+  const [all, setAll] = useState(false);
+  const tags = data.moods[day]?.tags ?? [];
+  const line = autoLine(useVisible(), day, todayISO());
+  return (
+    <div className="field">
+      <span className="field-label">
+        O que mais pesou ou ajudou? <span className="muted">(opcional)</span>
+      </span>
+      <div className="chips wrap" role="group" aria-label="O que pesou ou ajudou">
+        {quickMoodTags(data, day).map((t) => (
+          <button key={t} type="button" aria-pressed={tags.includes(t)} className={`chip-btn${tags.includes(t) ? ' on' : ''}`} onClick={() => update(toggleMoodTag(t, day))}>
+            {t}
+          </button>
+        ))}
+        <button type="button" className="chip-btn chip-add" onClick={() => setAdding(true)}>
+          + Nova
+        </button>
+        <button type="button" className="chip-btn" onClick={() => setAll(true)}>
+          Ver todas ›
+        </button>
+      </div>
+      {line && (
+        <p className="fd-auto">
+          <Icon name="check" size={15} /> <span>{line}</span>
+        </p>
+      )}
+      {adding && <NewMoodTag day={day} onDone={() => setAdding(false)} />}
+      {all && <AllMoodTags day={day} onClose={() => setAll(false)} />}
+    </div>
+  );
+}
+
+/** O que já foi escrito no dia, só para ler, com o caminho para editar. */
+export function NotedInJournal({ day }: { day: string }) {
+  const { data } = useStore();
+  const e = moodJournal(data, day);
+  if (!e) return null;
+  return (
+    <div className="field">
+      <span className="field-label">Já está no Diário</span>
+      <p className="fd-noted">{e.content}</p>
+      <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => go(`diario/abrir-${e.id}`)}>
+        Editar no Diário
+      </button>
+    </div>
   );
 }
 
