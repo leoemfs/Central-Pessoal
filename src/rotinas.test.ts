@@ -219,7 +219,7 @@ function syncData(): AppData {
       ev('Dia todo', ''),
       { ...ev('Outro dia', '19:00'), date: TUE },
     ],
-    health: { ...d.health, meds: [{ id: 'vd', name: 'Vitamina D', dose: '1 cápsula', times: ['18:15'], days: [0, 1, 2, 3, 4, 5, 6], start: '2026-01-01', end: null, notes: '', remind: true, every: null, first: '18:15', forDays: null, createdAt: '' }] },
+    health: { ...d.health, meds: [{ id: 'vd', name: 'Vitamina D', dose: '1 cápsula', times: ['18:15'], days: [0, 1, 2, 3, 4, 5, 6], start: '2026-01-01', end: null, notes: '', remind: true, every: null, first: '18:15', forDays: null, cycle: null, stock: null, createdAt: '' }] },
   };
 }
 

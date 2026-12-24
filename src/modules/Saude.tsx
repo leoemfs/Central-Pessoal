@@ -16,7 +16,7 @@ import {
   addBodyField, APPT_KINDS, apptTitle, bodyLatest, bodySeries, examRequests, followUp, intervalText, kindInfo, newAppt, removeAppt, removeBodyEntry, removeRoutine, routineStatus,
   saveAppt, saveBodyEntry, saveRoutine, setBodyShow, splitAppts, suggestRoutine,
 } from '../consultas';
-import { daysText, doseGroups, doseNames, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, removeMed, saveMed, scheduleText, takeDoses, timesText, toggleTaken, totalDoses, type DoseGroup } from '../remedios';
+import { CYCLE_MAX, cyclePhase, DEFAULT_CYCLE, doseGroups, doseNames, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, pausedOn, PER_DOSE, qtyText, removeMed, saveMed, scheduleText, stockLeft, stockText, takeDoses, timesText, toggleTaken, totalDoses, whenText, type DoseGroup } from '../remedios';
 import { bedTarget, dietCandidate, dietHabit, linkDietHabit, linkSleepHabit, SLEEP_SLACK, sleepCandidate, sleepHabit } from '../saudeHabitos';
 import { confirmNight, restoreSleep, sleepSnap } from '../saudeWidgets';
 import {
@@ -1101,7 +1101,19 @@ function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
       </section>
     );
   }
-  if (!doses.length) return null;
+  const paused = pausedOn(data, day);
+  const pauseLines = paused.map(({ med, back }) => (
+    <p key={med.id} className="muted small">{med.name}: em pausa, volta {formatDate(back, { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+  ));
+  if (!doses.length) {
+    if (!paused.length) return null;
+    return (
+      <section className="card" aria-label="Remédios">
+        <div className="card-head"><h2><Icon name="pill" size={18} /> Remédios</h2></div>
+        {pauseLines}
+      </section>
+    );
+  }
   const done = doses.filter((x) => x.taken).length;
   const next = doses.find((x) => !x.taken);
   const groups = doseGroups(doses);
@@ -1144,6 +1156,7 @@ function MedsToday({ day, onCreate }: { day: string; onCreate: () => void }) {
           </Fragment>
         ))}
       </ul>
+      {pauseLines}
     </section>
   );
 }
@@ -1160,8 +1173,10 @@ function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate
         <span className="tile-icon small"><Icon name="pill" size={18} /></span>
         <span className="row-body">
           <span className="row-title">{m.name}{m.dose ? <span className="muted small"> · {m.dose}</span> : null}</span>
-          <span className="row-meta tabular">{scheduleText(m)}{m.every ? '' : ` · ${daysText(m.days)}`}</span>
+          <span className="row-meta tabular">{scheduleText(m)}{m.every ? '' : ` · ${whenText(m)}`}</span>
           <span className="muted small">{m.end ? `${m.forDays ? `${m.forDays} ${m.forDays === 1 ? 'dia' : 'dias'}, ` : ''}até ${formatDate(m.end)}` : 'uso contínuo'}{m.remind ? ' · aviso no Google Agenda' : ''}</span>
+          {(m.end === null || m.end >= today) && cyclePhase(m, today)?.paused && <span className="muted small">Em pausa até {formatDate(cyclePhase(m, today)!.last)}</span>}
+          {m.stock && (m.end === null || m.end >= today) && <span className="muted small tabular">Estoque: {stockText(data, m, today)}</span>}
         </span>
         <Icon name="edit" size={16} />
       </button>
@@ -1186,21 +1201,47 @@ function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate
   );
 }
 
+/** "Tomo por − 21 dias +": quantos dias dura cada parte do ciclo. */
+function DaysStep({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="med-cycle">
+      <span>{label}</span>
+      <div className="qty-adjust med-days">
+        <button type="button" aria-label={`${label}: menos um dia`} disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button>
+        <span className="tabular" aria-label={`${label} ${value} dias`}>{value} {value === 1 ? 'dia' : 'dias'}</span>
+        <button type="button" aria-label={`${label}: mais um dia`} disabled={value >= CYCLE_MAX} onClick={() => onChange(value + 1)}>+</button>
+      </div>
+    </div>
+  );
+}
+
 function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void }) {
   const { data, update } = useStore();
   const [m, setM] = useState<Medicine>(initial);
   const isNew = !data.health.meds.some((x) => x.id === m.id);
   const google = data.settings.googleCalendar.on;
   const today = todayISO();
+  // Estoque: os campos são texto ('' = sem controle). Sem "Vêm na caixa", vale o que foi escrito em "Ainda tem".
+  const asText = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','));
+  const asQty = (t: string) => (t.trim() === '' ? null : Math.round(Number(t.replace(',', '.')) * 2) / 2);
+  const [left, setLeft] = useState(asText(initial.stock ? stockLeft(initial) : undefined));
+  const [box, setBox] = useState(asText(initial.stock?.box));
+  const [per, setPer] = useState(initial.stock?.per ?? 1);
+  const typed = asQty(left), boxed = asQty(box);
+  const badStock = (typed !== null && !(typed >= 0 && typed <= 9999)) || (typed !== null && boxed !== null && !(boxed > 0 && boxed <= 9999));
+  const stock = typed === null || badStock ? null : { left: typed, per, box: boxed ?? Math.max(1, typed) };
   const save = () => {
     if (!m.name.trim()) return notify('Falta o nome', 'Escreva o nome do remédio.');
-    update(saveMed({ ...m, name: m.name.trim(), dose: m.dose.trim() }));
+    if (badStock) return notify('Confira o estoque', 'Use só números, como 30 ou 12,5.');
+    update(saveMed({ ...m, name: m.name.trim(), dose: m.dose.trim(), stock }));
     notify(isNew ? 'Remédio cadastrado' : 'Remédio salvo', `${m.name.trim()} · ${scheduleText(preview)}`);
     onClose();
   };
   const everyDay = m.days.length === 7;
   // Prévia calculada (horários de "a cada X horas", fim de "por N dias" e total de doses).
-  const preview = normalizeMed({ ...m } as unknown as Record<string, unknown>);
+  const preview = normalizeMed({ ...m, stock } as unknown as Record<string, unknown>);
+  const phase = cyclePhase(preview, today < m.start ? m.start : today);
+  const setCycle = (patch: Partial<NonNullable<Medicine['cycle']>>) => setM({ ...m, cycle: { ...(m.cycle ?? DEFAULT_CYCLE), ...patch } });
   const total = totalDoses(preview);
   const duration: 'continuo' | 'dias' | 'data' = m.forDays ? 'dias' : m.end ? 'data' : 'continuo';
   return (
@@ -1248,8 +1289,23 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
       </div>
       {!m.every && <div className="field">
         <span className="field-label">Dias</span>
-        <Chips<string> label="Dias" value={everyDay ? 'todos' : 'alguns'} onChange={(v) => setM({ ...m, days: v === 'todos' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5] })} options={[{ value: 'todos', label: 'Todo dia' }, { value: 'alguns', label: 'Alguns dias' }]} />
-        {!everyDay && (
+        <Chips<string>
+          label="Dias"
+          value={m.cycle ? 'ciclo' : everyDay ? 'todos' : 'alguns'}
+          onChange={(v) => setM({ ...m, days: v === 'alguns' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6], cycle: v === 'ciclo' ? (m.cycle ?? { ...DEFAULT_CYCLE }) : null })}
+          options={[{ value: 'todos', label: 'Todo dia' }, { value: 'alguns', label: 'Alguns dias' }, { value: 'ciclo', label: 'Com pausa' }]}
+        />
+        {m.cycle && (
+          <>
+            <DaysStep label="Tomo por" value={m.cycle.on} onChange={(on) => setCycle({ on })} />
+            <DaysStep label="Pausa de" value={m.cycle.off} onChange={(off) => setCycle({ off })} />
+            <p className="muted small">
+              Em “Começa em”, ponha o primeiro dia da cartela atual.
+              {phase && <><br />{phase.paused ? 'Em pausa' : 'Tomando'} até {formatDate(phase.last, { weekday: 'short', day: 'numeric', month: 'short' })}</>}
+            </p>
+          </>
+        )}
+        {!m.cycle && !everyDay && (
           <div className="chips wrap" role="group" aria-label="Dias da semana">
             {DOW.map((l, d) => (
               <button key={d} type="button" aria-label={DOW_NAME[d]} aria-pressed={m.days.includes(d)} className={`chip-btn${m.days.includes(d) ? ' on' : ''}`} onClick={() => setM({ ...m, days: m.days.includes(d) ? m.days.filter((x) => x !== d) : [...m.days, d].sort() })}>
@@ -1285,6 +1341,27 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
             Termina em {formatDate(preview.end, { weekday: 'short', day: 'numeric', month: 'short' })}
             {total !== null ? ` · ${total} ${total === 1 ? 'dose' : 'doses'} no total` : ''}.
           </p>
+        )}
+      </div>
+      <div className="field">
+        <span className="field-label">Estoque (opcional)</span>
+        <div className="grid-2">
+          <Field label="Ainda tem">
+            <input className="input" inputMode="decimal" value={left} onChange={(e) => setLeft(e.target.value)} placeholder="Ex.: 12" />
+          </Field>
+          <Field label="Vêm na caixa">
+            <input className="input" inputMode="decimal" value={box} onChange={(e) => setBox(e.target.value)} placeholder="Ex.: 30" />
+          </Field>
+        </div>
+        {stock ? (
+          <>
+            <span className="field-label">Quantos por vez</span>
+            <Chips<string> label="Quantos por vez" value={String(per)} onChange={(v) => setPer(Number(v))} options={PER_DOSE.map((n) => ({ value: String(n), label: qtyText(n) }))} />
+            <p className="muted small tabular">Estoque: {stockText(data, preview, today)}</p>
+            {initial.stock && <button type="button" className="btn soft small" onClick={() => setLeft(asText(stock.left + stock.box))}>Comprei mais {qtyText(stock.box)}</button>}
+          </>
+        ) : (
+          <p className="muted small">Cada “Tomei” desconta sozinho, e o sino avisa 7 dias antes de faltar.</p>
         )}
       </div>
       <Field label="Observações (opcional)">

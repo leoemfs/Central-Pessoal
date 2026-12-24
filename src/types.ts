@@ -387,7 +387,7 @@ export interface CrescerState {
   days: Record<string, string>;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer';
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer' | 'refeicao';
 
 /** N14 parte 2: "Tornar lembrete". */
 export interface ToqueReminder {
@@ -1751,6 +1751,10 @@ export interface Medicine {
   first: string;
   /** "Por quantos dias": o fim é calculado (com `every`, o último dia completa as doses). null = usa `end`. */
   forDays: number | null;
+  /** 4B: ciclo com pausa ("21 dias sim, 7 não"), contado a partir de `start`. null = sem pausa. */
+  cycle: { on: number; off: number } | null;
+  /** 4B: estoque (opcional). `left` = quantos sobram, `per` = quantos vão por vez, `box` = quantos vieram na última compra. */
+  stock: { left: number; per: number; box: number } | null;
   createdAt: string;
 }
 

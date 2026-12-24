@@ -4,10 +4,12 @@
  * mostra só os que já chegaram na hora e **não lembra o que já foi feito**
  * (sono registrado, meta de água batida, Diário escrito hoje, Jornada visitada hoje, texto do dia lido).
  * Os textos variam por dia, sem repetir o mesmo em dias seguidos.
+ * Refeições (4B): segue os horários do plano da Dieta, desligado de início e fora do máximo por dia.
  * Parte 2: um toque pode virar **lembrete** (texto, dias e horários próprios), que também vai para o Google Agenda.
  */
 import { readMinutes, readToday, temaLabel, textOfDay } from './crescer.ts';
 import { isFreeDay } from './diaLivre.ts';
+import { mealDue, mealsOf, mealTimes } from './dieta.ts';
 import { LONG_SESSION_MIN, messageInvite } from './pessoas.ts';
 import type { AppData, ToqueId, ToqueReminder, ToquesSettings } from './types.ts';
 import { openNight, waterMet, waterOn, waterSetup } from './saude.ts';
@@ -27,6 +29,8 @@ export interface ToqueInfo {
 export const TOQUES: ToqueInfo[] = [
   { id: 'sono', label: 'Registrar o sono', mod: 'saude', time: '08:30', on: true },
   { id: 'agua', label: 'Beber água', mod: 'saude', time: '10:00', on: true },
+  // 4B: na hora de cada refeição do plano da Dieta; desligado de início.
+  { id: 'refeicao', label: 'Refeições', mod: 'saude', time: '', on: false },
   { id: 'diario', label: 'Fechar o dia', mod: 'diario', time: '21:30', on: true },
   { id: 'jornada', label: 'Visitar a Jornada', mod: 'jornada', time: '19:00', on: false },
   { id: 'frase', label: 'Frase do dia', mod: null, time: '', on: false },
@@ -36,8 +40,10 @@ export const TOQUES: ToqueInfo[] = [
   { id: 'pessoas', label: 'Mandar mensagem a alguém', mod: 'pessoas', time: '', on: true },
 ];
 
-/** Toques sem hora marcada (só a frase "ao abrir" e o da sessão longa). */
-const NO_TIME: ToqueId[] = ['frase', 'pessoas'];
+/** Toques sem hora própria (a frase "ao abrir", o da sessão longa e as refeições, que seguem o plano). */
+const NO_TIME: ToqueId[] = ['frase', 'pessoas', 'refeicao'];
+/** Toques fora do máximo por dia: têm a hora deles em `dayToques`. */
+const OUT_OF_MAX: ToqueId[] = ['pessoas', 'refeicao'];
 
 export const MAX_OPTIONS = [1, 2, 3, 4, 5];
 
@@ -131,6 +137,7 @@ const startOf = (time: string, q: ToquesSettings['quiet']) => time || (q.on ? q.
 
 export function toqueTimeLabel(id: ToqueId, time: string): string {
   if (id === 'pessoas') return `Depois de ${LONG_SESSION_MIN} min seguidos no app, uma vez por dia`;
+  if (id === 'refeicao') return 'Na hora de cada refeição do seu plano. Fica fora do máximo por dia';
   return id === 'frase' || !time ? 'Ao abrir o app' : time;
 }
 
@@ -157,6 +164,7 @@ const TEXTS: Record<ToqueId, string[]> = {
   sono: ['Vamos registrar sua noite de sono?', 'Como foi a noite? Registre o sono.', 'Que tal anotar como você dormiu?'],
   agua: ['Não se esqueça de beber água!', 'Hora de um copo de água?', 'Um gole de água agora faz bem.'],
   diario: ['Vamos fechar o dia?', 'Como foi o seu dia?', 'Que tal fechar o dia?'],
+  refeicao: ['Hora da refeição'],
   jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],
   pessoas: ['Que tal mandar uma mensagem para {pessoa}?', 'Um "oi" para {pessoa}?', '{pessoa} ia gostar de ter notícias suas.'],
   crescer: ['Texto de hoje: {texto}', 'Um minuto para ler: {texto}', 'Para hoje no Crescer: {texto}'],
@@ -185,6 +193,8 @@ export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
       return d.journey.lastSeen?.date === today;
     case 'pessoas':
       return !messageInvite(d.people, today, d.events);
+    case 'refeicao':
+      return !(mealsOf(d, today)?.meals ?? []).some((m) => m.time && !d.health.diet.log[today]?.[m.id]);
     case 'crescer':
       return readToday(d.crescer, today);
     default:
@@ -204,6 +214,7 @@ function available(d: AppData, t: ToqueInfo): boolean {
   if (t.mod && d.settings.hiddenModules.includes(t.mod)) return false;
   if (t.id === 'jornada') return !!d.journey.avatar;
   if (t.id === 'pessoas') return d.people.length > 0;
+  if (t.id === 'refeicao') return mealTimes(d).length > 0;
   return true;
 }
 
@@ -259,7 +270,7 @@ export const reminderLabel = (r: ToqueReminder) => [repeatLabel(r), ...r.times].
 export function draftReminder(d: AppData, id: ToqueId): ToqueReminder {
   const text =
     id === 'crescer' ? 'Ler o texto do dia no Crescer' : id === 'pessoas' ? 'Mandar uma mensagem para alguém querido' : TEXTS[id][0].replace('{nome}', heroName(d));
-  const times = cleanTimes(toqueTimes(d.settings.notices.toques, id));
+  const times = cleanTimes(id === 'refeicao' ? mealTimes(d) : toqueTimes(d.settings.notices.toques, id));
   return { text, date: null, days: [...EVERY_DAY], times: times.length ? times : [id === 'pessoas' ? '18:00' : '09:00'], google: true };
 }
 
@@ -283,9 +294,10 @@ const heroName = (d: AppData) => d.journey.avatar?.name?.trim() || 'Seu personag
 
 /** Os toques escolhidos para o dia, em ordem de hora (no máximo `max`), sem olhar o que já foi feito.
  *  Com `today`, saem os que viraram lembrete: seguem o próprio horário, fora do máximo.
- *  O de Pessoas (N17.4) não tem hora nem entra no máximo: aparece uma vez por dia, depois de uma sessão longa. */
+ *  O de Pessoas (N17.4) não tem hora nem entra no máximo: aparece uma vez por dia, depois de uma sessão longa.
+ *  O das refeições (4B) também fica de fora: segue os horários do plano. */
 export function plannedToques(d: AppData, st: ToquesSettings, today?: string): { id: ToqueId; time: string }[] {
-  return TOQUES.filter((t) => t.id !== 'pessoas' && st.items[t.id]?.on && available(d, t) && !(today && activeReminder(st, t.id, today)))
+  return TOQUES.filter((t) => !OUT_OF_MAX.includes(t.id) && st.items[t.id]?.on && available(d, t) && !(today && activeReminder(st, t.id, today)))
     .map((t) => ({ id: t.id, time: toqueTimes(st, t.id).find((x) => !x || !inQuiet(x, st.quiet)) ?? st.items[t.id].time }))
     .filter((t) => !t.time || !inQuiet(t.time, st.quiet))
     .sort((a, b) => startOf(a.time, st.quiet).localeCompare(startOf(b.time, st.quiet)))
@@ -315,8 +327,14 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
     const time = remindsOn(remind, today) ? remind.times.filter((x) => x <= now).pop() : undefined;
     if (!time) continue;
     const key = `toque:${id}:${today}:${time}`;
-    if (key in dismissed || toqueDone(d, id, today)) continue;
+    if (key in dismissed || toqueDone(d, id, today) || (id === 'refeicao' && !mealDue(d, today, now))) continue;
     out.push({ key, id, title: remind.text, meta: metaOf(d, id, today), time, ...WHERE[id], ...(id === 'crescer' ? { to: `leituras/${textOfDay(today).id}` } : {}), remind: true });
+  }
+  // 4B: a refeição da vez, no horário do plano (sem virar lembrete), até marcar ou dispensar.
+  const meal = st.items.refeicao?.on && available(d, TOQUES.find((t) => t.id === 'refeicao')!) && !activeReminder(st, 'refeicao', today) ? mealDue(d, today, now) : null;
+  if (meal && !inQuiet(meal.time, st.quiet)) {
+    const key = `toque:refeicao:${today}:${meal.time}`;
+    if (!(key in dismissed)) out.push({ key, id: 'refeicao', title: `${TEXTS.refeicao[0]}: ${meal.name}`, meta: meal.food.trim() || 'Depois, marque se seguiu o plano.', time: meal.time, ...WHERE.refeicao });
   }
   out.sort((a, b) => (a.time === 'Hoje' ? '' : a.time).localeCompare(b.time === 'Hoje' ? '' : b.time));
   // N17.4: uma vez por dia, só depois de uma sessão longa. Fica fora do máximo (senão, com sono, água e Diário, nunca caberia).
@@ -333,6 +351,7 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
 const WHERE: Record<ToqueId, { to: string; open: string }> = {
   sono: { to: 'saudehoje', open: 'Registrar' },
   agua: { to: 'saudehoje', open: 'Abrir' },
+  refeicao: { to: 'saudehoje', open: 'Marcar' },
   diario: { to: 'diario/fechar', open: 'Fechar o dia' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
   crescer: { to: 'crescer', open: 'Ler' },
@@ -348,6 +367,7 @@ function metaOf(d: AppData, id: ToqueId, today: string): string {
     if (unit === 'ml' && step > 0) return `Você está em ${Math.floor(v / step)} de ${Math.ceil(goal / step)} copos.`;
     return `Você está em ${v} de ${goal} ${unit}.`;
   }
+  if (id === 'refeicao') return 'Depois, marque se seguiu o plano.';
   if (id === 'diario') return 'Dois toques já valem; escrever é opcional.';
   if (id === 'jornada') return 'Evolua cumprindo o dia, sem pressão!';
   if (id === 'crescer') return `${temaLabel(textOfDay(today).tema)} · ${readMinutes(textOfDay(today))} min de leitura`;

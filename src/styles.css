@@ -14810,6 +14810,13 @@ button.set-row + button.set-row {
 .med-days > span {
   min-width: 5.5rem;
 }
+.med-cycle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
 
 /* ---------- E48: casa (Início) fixa e em destaque na barra de baixo ---------- */
 .tabbar a.tb.tb-home {
@@ -17979,8 +17986,6 @@ body:not(.no-glass) .mj-wins {
 .person-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .9rem; font-weight: 600; color: var(--muted); }
 .person-card p { margin: 0; white-space: pre-wrap; }
 .person-card .person-why { font-style: normal; }
-.person-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.person-photos span { aspect-ratio: 1; border-radius: 10px; border: 1px dashed var(--border); background: var(--raised); }
 /* N17.4: frase de vida fora do celular no Início */
 .offline-card > a {
   flex: 1;
