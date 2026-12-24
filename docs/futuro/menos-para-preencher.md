@@ -108,6 +108,33 @@ Lido no código e confirmado rodando as regras do app com dados fictícios, sem 
 - Início, Finanças, Humor, Agenda e Listas já têm registro de 1 a 3 toques pelos widgets.
 - O maior defeito não é o número de toques: é **marcar a mesma coisa duas vezes** (hábito, rotina e treino).
 
+## O que a sessão 8 achou (conferência, 24/12, v0.321.1)
+Carreira, Estudos e Jornada. Lido no código e confirmado rodando as regras do app com dados fictícios, sem abrir as telas nem contar toques. **Nada foi construído; esperando o OK.**
+
+**Jornada: não precisa de nada.** Missões, XP e ouro saem do que já foi registrado nos outros módulos, há **Abrir todos** para os baús, e o bichinho nunca adoece se ficar sem cuidado.
+
+**Já está bom (não mexer):** Concluí no widget Estudando agora · Estudar agora (abre o texto e liga o Foco) · Pular a explicação ao concluir · a rotina de estudos monta a semana sozinha · Etapa › no widget Vagas · combinados e entregas marcados em Agenda › Tarefas · reuniões, prazos e passos entram sozinhos na Agenda · currículo pelo LinkedIn ou pelos cursos concluídos.
+
+**Proposta (sem prévia, um PR só):**
+
+| # | Módulo | O que acontece hoje | O que propor | Tam. |
+|---|---|---|---|---|
+| 1 | Estudos | **Foco × Semana:** 45 min de Foco no tópico marcado para hoje, e a Semana segue em **0 min**, com o horário aberto. No dia seguinte ele "ficou para trás" | Foco de 10 min ou mais marca o horário daquele tópico no dia, **sem concluir o tópico** (ele volta para a fila). A meta da semana soma o tempo do Foco, sem contar duas vezes | M (1 a 3 juntos) |
+| 2 | Estudos | **Concluir × Semana:** concluir o tópico no widget, no ciclo ou no notebook deixa o horário dele aberto, e ele aparece como atrasado | Concluir em qualquer lugar conclui o horário; desfazer desfaz | |
+| 3 | Estudos | **Estudos × Rotina × Hábito:** nada do que se faz em Estudos marca o bloco **Estudos** da rotina nem um hábito de estudar | Foco de 10 min ou mais, horário marcado ou tópico concluído conclui o bloco do dia e o hábito com **Prática ligada: Estudos** (opção nova). O bloco **Feito** não conclui tópico | |
+| 4 | Carreira | **Reunião que se repete:** a próxima só existe se você abrir a reunião e tocar em **Marcar a próxima**. Esqueceu, ela some da Agenda. A tela promete que "já marcam a próxima" | Passou o dia, o app cria a próxima sozinho, com os combinados em aberto | P |
+| 5 | Carreira | **Avançar etapa** da vaga deixa o próximo passo antigo ("Entrevista · 20 de dez"), que fica como atrasado até apagar o texto, a data e a hora | Avançar limpa o passo que já passou, com **Desfazer** | P |
+| 6 | Carreira | **Combinado × Tarefa:** concluir a tarefa que veio de um combinado não marca o combinado na reunião | Concluir marca os dois; desmarcar reabre os dois | P |
+| 7 | Carreira | **Vaga Contratado:** só aparece "Parabéns!". Cargo, empresa e salário são digitados de novo em Trabalho atual, e o cargo outra vez no Currículo | Abrir **Novo emprego** já preenchido, com a opção de pôr no currículo | P |
+
+**Se for para escolher:** os três de Estudos primeiro. São os únicos de todo dia, e os cursos novos vão aumentar o uso. O 7 é o mais raro.
+
+**Fica como está, de propósito:**
+- Explicação e perguntas ao concluir um tópico: escrever é o exercício (e dá para pular).
+- Ler um livro no app não marca o hábito de leitura: o app sabe a página, não quanto tempo se leu.
+
+**Afeta:** Estudos (`cronograma.ts`, `foco.ts`), `umaVez.ts`, Corpo e mente (hábitos e Rotinas), Carreira (`carreira.ts`) e Agenda (cópias automáticas, Tarefas); conferir Início (widgets Estudando agora, Vagas e Rotina), Revisão e **Jornada** (o bloco concluído por outro registro não dá XP de novo).
+
 ## Quantos toques custa hoje
 Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no app num celular simulado, com dados fictícios. **Código** = lido no código, sem medir. "Texto" = campo que precisa digitar.
 
@@ -156,6 +183,9 @@ Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no 
 | 10 | **Onde anotar uma ideia** | Notas, Diário, Notebook, reuniões e Despejar (Destravar). O I7 já deixa virar tarefa ou compromisso | baixo |
 | 11 | **Diário × Pessoas** (sessão 7) | **Com quem foi o dia** não conta como **Vi**; o sino pergunta de novo | médio |
 | 12 | **Compromisso × Visita marcada** (sessão 7) | Compromisso com a pessoa não segura o aviso de contato atrasado; só a visita segura | baixo |
+| 13 | **Estudos × Semana × Rotina × Hábito** (sessão 8) | O Foco e o Concluí não marcam o horário da Semana, o bloco Estudos nem o hábito de estudar | alto |
+| 14 | **Combinado × Tarefa** (sessão 8) | Concluir a tarefa que veio do combinado não marca o combinado | baixo |
+| 15 | **Vaga × Trabalho atual × Currículo** (sessão 8) | Contratado: cargo, empresa e salário digitados de novo | baixo |
 
 **Já funciona sozinho (não mexer):** água ligada ao hábito · todas as doses do dia marcam o hábito de remédio · prática concluída marca hábito e bloco · ritual no automático · contas, consultas, carreira e estudos entram na Agenda.
 
