@@ -540,6 +540,8 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
   const [loads, setLoads] = useState<Record<string, number>>(() => Object.fromEntries(w.ex.map((e) => [e[0], data.lastLoads[e[0]] ?? e[3]])));
   const [sets, setSets] = useState<Set<string>>(new Set());
   const [rest, setRest] = useState<{ left: number; total: number } | null>(null);
+  /** E79: as séries de antes do "Fiz tudo", para o Desfazer. */
+  const [before, setBefore] = useState<Set<string> | null>(null);
   const start = useRef(Date.now());
   useEffect(() => {
     if (!rest) return;
@@ -561,8 +563,16 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
     }
     setSets(next);
   }
+  /** Todas as séries de uma vez, sem descanso; quem não fez alguma, desmarca. */
+  function all() {
+    setRest(null);
+    setBefore(before ? null : sets);
+    setSets(before ?? new Set(w.ex.flatMap((e, i) => Array.from({ length: e[1] }, (_, s) => `${i}:${s}`))));
+  }
   function end() {
     if (!sets.size) return onCancel();
+    // "Fiz tudo" logo ao abrir: o treino foi longe do app, então o tempo da tela não vale.
+    const minutes = (Date.now() - start.current) / 60000;
     let volume = 0;
     const used: Record<string, number> = {};
     for (const k of sets) {
@@ -574,7 +584,7 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
     }
     const n = sets.size;
     finish(
-      { type: 'treino', sub: id, title: workoutName(w), minutes: (Date.now() - start.current) / 60000, sets: n, volume: volume || null, loads: used },
+      { type: 'treino', sub: id, title: workoutName(w), minutes: before && minutes < 5 ? null : minutes, sets: n, volume: volume || null, loads: used },
       workoutName(w),
       `${n} ${n === 1 ? 'série' : 'séries'}${volume ? ` · ${volume.toLocaleString('pt-BR')} kg levantados no total` : ''}. As cargas ficam guardadas para a próxima vez.`,
     );
@@ -639,6 +649,9 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
         </div>
       )}
       <div className="pr-foot">
+        <button type="button" className="btn" onClick={all} aria-label={before ? 'Desfazer o Fiz tudo' : 'Fiz tudo: marcar todas as séries'}>
+          {before ? 'Desfazer' : <><Icon name="check" size={16} /> Fiz tudo</>}
+        </button>
         <button type="button" className="btn primary" onClick={end}>
           Terminar treino
         </button>

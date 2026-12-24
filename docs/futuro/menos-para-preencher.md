@@ -1,9 +1,22 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** parte 1 (levantamento) feita em 24/12/2026, na v0.312.0, sem mexer no app. **Nada construído.** Falta o OK do Leonardo na ordem abaixo.
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0 (24/12).** Próxima: sessão 2, Corpo e mente B.
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
+
+## Como ficou a sessão 1 (v0.313.0)
+Aprovado na conversa em 24/12, sem prévia. Regras em `src/umaVez.ts`; toda gravação passa por lá, então vale para qualquer lugar em que se toque (Início, sino, Rotinas, Corpo e mente, Jornada).
+
+- **Hábito ↔ bloco:** marcar um marca o outro; desfazer também. Dois blocos do mesmo hábito no dia: cada um é marcado no seu horário, e marcar pelo hábito conclui os dois.
+- **Água:** bater a meta conclui o bloco. **Feito** no bloco completa a água do dia (com vários blocos de água, cada um soma a sua parte); **Desfazer** tira só o que o Feito somou.
+- **Sono:** **Vou dormir** ou registrar a noite conclui o bloco daquela noite, mesmo depois da meia-noite. **Feito** no bloco, entre 18h e 4h, grava a hora de deitar. O cochilo da tarde não conta como noite. O hábito "dormir no horário" ficou para a sessão 2 (M64).
+- **Já treinei hoje:** botão em Corpo e mente › Treino, hábito ligado a Treino ou bloco de Treino. Os três são o mesmo treino: conta 1 na semana, sem tempo nem carga. Treino feito pela ficha entra no lugar dele e nunca é apagado por um Desfazer.
+- **Fiz tudo:** marca todas as séries com as cargas da tela, sem descanso; o **Desfazer** volta às séries de antes. Terminou em menos de 5 minutos: o tempo não é guardado, porque o treino foi fora do app.
+- **Jornada:** o bloco concluído por outro registro não dá XP de novo.
+- **Conta nova:** o treino pela ficha cai de 20 para **6 toques**.
+
+**Precisa estar ligado:** o hábito só conta como treino com **Prática ligada: Treino** (editar o hábito).
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
@@ -65,7 +78,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 
 | Ordem | Sessão | O que propor | Tam. |
 |---|---|---|---|
-| **1** | **Corpo e mente A: marcar uma vez só** | Hábito marcado conclui o bloco (e desfazer desfaz) · sono e meta de água concluem o bloco deles · **Já treinei** (conta na meta sem abrir a ficha) · **Fiz tudo** na ficha de treino. Resolve 1 a 4 | M |
+| ~~**1**~~ ✔️ v0.313.0 | **Corpo e mente A: marcar uma vez só** | Hábito marcado conclui o bloco (e desfazer desfaz) · sono e meta de água concluem o bloco deles · **Já treinei** (conta na meta sem abrir a ficha) · **Fiz tudo** na ficha de treino. Resolve 1 a 4 | M |
 | **2** | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
 | **3** | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
 | **4** | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |

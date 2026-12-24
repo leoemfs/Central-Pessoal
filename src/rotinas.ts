@@ -7,7 +7,7 @@
 import type { AppData, BlockMark, BlockPiece, Habit, NightOption, Rotinas, RoutineBlock, RoutineLight, DayModel } from './types.ts';
 import { dosesOn } from './remedios.ts';
 import { addDays, fromISO, todayISO } from './utils.ts';
-import { isAuto, isPaused, isQuantity, isScheduled } from './habits.ts';
+import { amountOn, isAuto, isPaused, isQuantity, isScheduled, setAmount } from './habits.ts';
 
 export const BASE_ID = 'rot-todos';
 /** N21B.1: começo da origem das tarefas criadas pelos blocos ('rotinas/<dia>/<bloco>/<n>'). */
@@ -98,7 +98,7 @@ export function defaultRotinas(habits: Habit[]): Rotinas {
   const models = [studyDayModel(), freeModel()];
   if (rituals.length) models.unshift({ id: BASE_ID, name: 'Todos os dias', color: '#22c55e', base: true, hideHabits: [], blocks: rituals, nights: [], nightAt: NIGHT_AT });
   // Exemplo do documento: seg e qua = estudos. O resto fica sem modelo até você escolher.
-  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false }, tips: [], made: {} };
+  return { models, week: ['', STUDY_ID, '', STUDY_ID, '', '', ''], overrides: {}, skipped: [], marks: {}, nights: {}, moves: {}, light: { since: todayISO(), anchors: [], off: false }, tips: [], made: {}, auto: {}, filled: {} };
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -177,7 +177,21 @@ export function normalizeRotinas(raw: unknown, habits: Habit[]): Rotinas {
   if (isRec(raw.made)) {
     for (const [day, ks] of Object.entries(raw.made)) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Array.isArray(ks)) made[day] = ks.filter((x): x is string => typeof x === 'string');
   }
-  return { models, week, overrides, skipped, marks, nights, moves, light, tips, made };
+  const auto: Rotinas['auto'] = {};
+  if (isRec(raw.auto)) {
+    for (const [day, ks] of Object.entries(raw.auto)) {
+      const ok = Array.isArray(ks) ? ks.filter((x): x is string => typeof x === 'string') : [];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && ok.length) auto[day] = ok;
+    }
+  }
+  const filled: Rotinas['filled'] = {};
+  if (isRec(raw.filled)) {
+    for (const [day, m] of Object.entries(raw.filled)) {
+      const ok = isRec(m) ? Object.entries(m).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > 0) : [];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && ok.length) filled[day] = Object.fromEntries(ok);
+    }
+  }
+  return { models, week, overrides, skipped, marks, nights, moves, light, tips, made, auto, filled };
 }
 
 export const baseModel = (r: Rotinas): DayModel | undefined => r.models.find((m) => m.base);
@@ -342,62 +356,115 @@ const practiceMatches = (link: string, type: string, sub: string): boolean => {
   return t === type && (!s || !sub || s === sub);
 };
 
+/** Blocos do dia que passam no filtro (um bloco dividido conta uma vez). */
+const dayBlocks = (r: Rotinas, day: string, ok: (b: DayBlock) => boolean): DayBlock[] => blocksFor(r, day).filter((b) => !isExtraPiece(b.id) && ok(b));
+/** Blocos do dia ligados a uma prática. */
+export const practiceBlocks = (r: Rotinas, type: string, sub: string, day: string): DayBlock[] => dayBlocks(r, day, (b) => practiceMatches(b.link, type, sub));
+/** Blocos do dia ligados a um hábito. */
+export const habitBlocks = (r: Rotinas, id: string, day: string): DayBlock[] => dayBlocks(r, day, (b) => b.link === `habito:${id}`);
+
+/** Guarda (ou tira, com vazio) o valor de um dia, sem deixar dia vazio para trás. */
+function withDay<T extends object>(map: Record<string, T>, day: string, value: T): Record<string, T> {
+  const out = { ...map };
+  if (Object.keys(value).length) out[day] = value;
+  else delete out[day];
+  return out;
+}
+
+/**
+ * Só a marca dos blocos (e as tarefas que eles criaram na Agenda, N21B.1), sem mexer em hábitos.
+ * `auto` (E79): ficou feito por outro registro, então não dá XP de novo.
+ */
+export function setMarks(day: string, blocks: Pick<RoutineBlock, 'id' | 'gen'>[], mark: BlockMark | undefined, auto = false): Up {
+  return (d) => {
+    const r = d.rotinas;
+    const dayMarks = { ...(r.marks[day] ?? {}) };
+    const autos = new Set(r.auto[day] ?? []);
+    let tasks = d.tasks;
+    for (const b of blocks) {
+      const key = markKey(b.id);
+      const before = dayMarks[key];
+      if (mark) dayMarks[key] = mark;
+      else delete dayMarks[key];
+      if (mark === 'feito' && auto) autos.add(key);
+      else autos.delete(key);
+      const pre = `${TASK_ORIGIN}${day}/${key}/`;
+      if (b.gen === 'tarefa' && (mark === 'feito' || before === 'feito') && tasks.some((t) => t.origin?.startsWith(pre))) {
+        const on = mark === 'feito';
+        const at = new Date().toISOString();
+        tasks = tasks.map((t) => (t.origin?.startsWith(pre) && t.done !== on ? { ...t, done: on, doneAt: on ? at : null } : t));
+      }
+    }
+    return { ...d, tasks, rotinas: { ...r, marks: withDay(r.marks, day, dayMarks), auto: withDay(r.auto, day, [...autos]) } };
+  };
+}
+
+/**
+ * O hábito do bloco acompanha o Feito e o Desfazer.
+ * - Hábito com quantidade (água): Feito completa a meta (dividida, se o dia tem mais de um bloco dele); Desfazer tira só o que o Feito somou.
+ * - Dois blocos do mesmo hábito: ele só desmarca quando nenhum deles está feito.
+ */
+function followHabit(day: string, b: RoutineBlock, on: boolean): Up {
+  return (d) => {
+    const h = d.habits.find((x) => x.id === b.link.slice(7));
+    if (!h || h.kind === 'abandonar') return d;
+    const mine = habitBlocks(d.rotinas, h.id, day);
+    const doneNow = mine.filter((x) => markOf(d.rotinas, day, x.id) === 'feito').length;
+    if (isQuantity(h)) {
+      const key = markKey(b.id);
+      const dayFilled = { ...(d.rotinas.filled[day] ?? {}) };
+      let delta = 0;
+      if (on) {
+        const target = Math.round((h.goal! * Math.min(doneNow, mine.length)) / Math.max(1, mine.length) * 100) / 100;
+        delta = isAuto(h, day) ? 0 : Math.max(0, target - amountOn(h, day));
+        if (delta) dayFilled[key] = delta;
+      } else {
+        delta = -(dayFilled[key] ?? 0);
+        delete dayFilled[key];
+      }
+      if (!delta) return d;
+      return setAmount(h.id, day, amountOn(h, day) + delta)({ ...d, rotinas: { ...d.rotinas, filled: withDay(d.rotinas.filled, day, dayFilled) } });
+    }
+    const has = h.checks.includes(day);
+    if (on ? has || isAuto(h, day) : !has || doneNow > 0) return d;
+    const checks = on ? [...h.checks, day].sort() : h.checks.filter((x) => x !== day);
+    return { ...d, habits: d.habits.map((x) => (x.id === h.id ? { ...x, checks } : x)) };
+  };
+}
+
+/** Os hábitos acompanham o bloco (ligado a um hábito ou a uma prática). Já em dia: devolve o mesmo objeto. */
+export function followBlock(day: string, b: RoutineBlock, on: boolean): Up {
+  return (d) => {
+    if (b.link.startsWith('habito:')) return followHabit(day, b, on)(d);
+    if (!on || !b.link.startsWith('pratica:')) return d;
+    const [t, s = ''] = b.link.slice(8).split(':');
+    const mark = (h: Habit) => {
+      const [ht, hs] = h.link.split(':');
+      return h.kind !== 'abandonar' && !isQuantity(h) && !h.checks.includes(day) && !isAuto(h, day) && !h.archivedAt && !!h.link && ht === t && (!s || !hs || hs === s);
+    };
+    return d.habits.some(mark) ? { ...d, habits: d.habits.map((h) => (mark(h) ? { ...h, checks: [...h.checks, day].sort() } : h)) } : d;
+  };
+}
+
 /**
  * Marca feito ✓ ou pulei (ou desfaz, com undefined).
  * Feito num bloco de hábito marca o hábito; desfazer desmarca. Bloco de prática marca os hábitos ligados àquela prática.
+ * O caminho de volta (hábito, água, sono e treino concluem o bloco) fica em `umaVez.ts`.
  */
 export function markBlock(day: string, b: RoutineBlock, mark: BlockMark | undefined): Up {
   return (d) => {
-    const key = markKey(b.id);
-    const dayMarks = { ...(d.rotinas.marks[day] ?? {}) };
-    const before = dayMarks[key];
-    if (mark) dayMarks[key] = mark;
-    else delete dayMarks[key];
-    const marks = { ...d.rotinas.marks };
-    if (Object.keys(dayMarks).length) marks[day] = dayMarks;
-    else delete marks[day];
-    let habits = d.habits;
-    if (b.link.startsWith('habito:')) {
-      const id = b.link.slice(7);
-      const on = mark === 'feito';
-      const was = before === 'feito';
-      if (on !== was) {
-        habits = habits.map((h) => {
-          if (h.id !== id || h.kind === 'abandonar' || isQuantity(h)) return h;
-          const has = h.checks.includes(day);
-          if (on && !has && !isAuto(h, day)) return { ...h, checks: [...h.checks, day].sort() };
-          if (!on && has) return { ...h, checks: h.checks.filter((x) => x !== day) };
-          return h;
-        });
-      }
-    } else if (mark === 'feito' && b.link.startsWith('pratica:')) {
-      const [t, s = ''] = b.link.slice(8).split(':');
-      habits = habits.map((h) =>
-        h.kind !== 'abandonar' && !isQuantity(h) && !h.checks.includes(day) && !isAuto(h, day) && !h.archivedAt && h.link && h.link.split(':')[0] === t && (!s || !h.link.split(':')[1] || h.link.split(':')[1] === s)
-          ? { ...h, checks: [...h.checks, day].sort() }
-          : h,
-      );
-    }
-    // N21B.1: as tarefas que o bloco criou acompanham o feito (desfazer o feito reabre).
-    const pre = `${TASK_ORIGIN}${day}/${key}/`;
-    let tasks = d.tasks;
-    if (b.gen === 'tarefa' && (mark === 'feito' || before === 'feito') && tasks.some((t) => t.origin?.startsWith(pre))) {
-      const on = mark === 'feito';
-      const at = new Date().toISOString();
-      tasks = tasks.map((t) => (t.origin?.startsWith(pre) && t.done !== on ? { ...t, done: on, doneAt: on ? at : null } : t));
-    }
-    return { ...d, habits, tasks, rotinas: { ...d.rotinas, marks } };
+    const was = markOf(d.rotinas, day, b.id) === 'feito';
+    const on = mark === 'feito';
+    const next = setMarks(day, [b], mark)(d);
+    return on === was ? next : followBlock(day, b, on)(next);
   };
 }
 
 /** Prática concluída (recordSession): os blocos de hoje ligados a ela ficam feitos. */
-export function markPracticeBlocks(type: string, sub: string, day: string): Up {
+export function markPracticeBlocks(type: string, sub: string, day: string, auto = false): Up {
   return (d) => {
-    const ids = blocksFor(d.rotinas, day).filter((b) => !isExtraPiece(b.id) && practiceMatches(b.link, type, sub) && !d.rotinas.marks[day]?.[b.id]).map((b) => b.id);
-    if (!ids.length) return d;
-    const dayMarks = { ...(d.rotinas.marks[day] ?? {}) };
-    for (const id of ids) dayMarks[id] = 'feito';
-    return { ...d, rotinas: { ...d.rotinas, marks: { ...d.rotinas.marks, [day]: dayMarks } } };
+    const open = practiceBlocks(d.rotinas, type, sub, day).filter((b) => !markOf(d.rotinas, day, b.id));
+    return open.length ? setMarks(day, open, 'feito', auto)(d) : d;
   };
 }
 
@@ -525,13 +592,13 @@ export function routineWeek(r: Rotinas, start: string, last: string, today: stri
  */
 export const missionBlocks = (r: Rotinas, day: string) => blocksFor(r, day).filter((b) => !isFreeBlock(b) && !isExtraPiece(b.id) && !b.link.startsWith('habito:'));
 
-/** Blocos feitos até `today` que dão XP na Jornada (livres não; os de hábito já contam pelo hábito). */
+/** Blocos feitos até `today` que dão XP na Jornada (livres não; os de hábito já contam pelo hábito; E79: os concluídos por outro registro também não). */
 export function doneBlocksForXp(r: Rotinas, today: string): number {
   const habitIds = new Set(r.models.flatMap((m) => [...m.blocks, ...m.nights.flatMap((n) => n.blocks)]).filter((b) => !b.link || b.link.startsWith('habito:')).map((b) => b.id));
   let n = 0;
   for (const [day, m] of Object.entries(r.marks)) {
     if (day > today) continue;
-    for (const [id, v] of Object.entries(m)) if (v === 'feito' && !habitIds.has(id)) n++;
+    for (const [id, v] of Object.entries(m)) if (v === 'feito' && !habitIds.has(id) && !r.auto[day]?.includes(id)) n++;
   }
   return n;
 }
