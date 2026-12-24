@@ -2,6 +2,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { go, useSubAction } from '../router';
 import { useStore } from '../store';
+import { useListView } from '../listView';
+import { usePageMenu } from '../PageMenu';
 import type { BigGoal, CareerGoal } from '../types';
 import { formatDate, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
@@ -64,6 +66,8 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
   const [menu, setMenu] = useState(false);
   const [career, setCareer] = useState<CareerGoal | null>(null);
   const { data } = useStore();
+  const view = useListView('metas');
+  usePageMenu([goals.some((g) => g.status !== 'concluida') && view.action]);
 
   useSubAction(route, 'objetivos', {
     menu: () => setMenu(true),
@@ -122,7 +126,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
 
       <section className="card">
         {shown.length ? (
-          <ul className="list">{shown.map((g) => <GoalRow key={g.id} g={g} onOpen={openGoal} />)}</ul>
+          <ul className={view.cls}>{shown.map((g) => <GoalRow key={g.id} g={g} onOpen={openGoal} />)}</ul>
         ) : (
           <Empty>
             {current.length

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
+import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
 import { courseView, listCourses } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
@@ -23,13 +24,15 @@ export function NotebooksPage() {
   const { study } = useStudy();
   const [nb, setNb] = useState(false);
   const list = [...study.notebooks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const view = useListView('notebooks');
+  usePageMenu([list.length > 0 && view.action]);
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Meus notebooks' }]} />
       <PageHeader title="Meus notebooks" />
       {list.length ? (
         <section className="card">
-          <ul className="list">
+          <ul className={view.cls}>
             {list.map((n) => (
               <li key={n.id}>
                 <a className="row" href={`#/estudos/notebook/${n.id}`}>

@@ -20046,3 +20046,37 @@ button.row-link {
   top: 4px;
   right: 4px;
 }
+
+/* E71 parte 2: Metas, Pessoas e Meus notebooks em grade de 2 por linha */
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.list-grid > li { min-width: 0; }
+.list-grid > li > .row,
+.list-grid > li:last-child > .row {
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.list-grid .tile-icon { background: var(--surface); }
+/* ícone em cima; texto na largura toda; etiqueta no pé */
+.list-grid .row-body {
+  order: 1;
+  flex: 1 0 100%;
+}
+.list-grid .row > .muted { order: 2; flex: 1 0 100%; margin-top: -6px; }
+.list-grid .row > .pill { order: 2; }
+.list-grid .row > svg:last-child { display: none; }
+.list-grid .row-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.list-grid .row-meta { display: block; overflow-wrap: anywhere; }
