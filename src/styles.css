@@ -13788,6 +13788,20 @@ body.icons-flat .st-shortcut {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
+/* M79: cartão "Curso do app" em Importar curso */
+.st-app-course .st-course-cta-text > div {
+  flex: 1;
+  min-width: 0;
+}
+.st-app-course-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-app-course p + p {
+  margin-top: 4px;
+}
 
 /* ---------- Sudoku dos mini games (18/11) ---------- */
 .jn-game-art.sudoku {
