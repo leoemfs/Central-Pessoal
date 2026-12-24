@@ -1,19 +1,19 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import { fmtQty } from '../habits';
-import { fmtDuration, napMinutes, sleepMinutes, sleepMode } from '../saude';
-import { doseLate, drinkWater, hasMeds, medsToday, minutesInBed, restoreSleep, sleepAverage, sleepNights, sleepSnap, tapBed, tapDose, tapWake, undoWater, waterDays, waterNow } from '../saudeWidgets';
+import { fmtDuration, napMinutes, sleepDefaults, sleepMinutes, sleepMode } from '../saude';
+import { confirmNight, doseLate, drinkWater, hasMeds, medsToday, minutesInBed, restoreSleep, sleepAverage, sleepNights, sleepSnap, tapBed, tapDose, tapWake, undoWater, waterDays, waterNow } from '../saudeWidgets';
 import { addDays, fromISO, nowTime, todayISO } from '../utils';
 import { notify } from '../ui';
-import { W, WBig, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
-import { SleepSheet } from './Saude';
-import type { Dose } from '../remedios';
+import { W, WBig, WBtns, WHead, WMeta, WRow, WSmallBtn, type WBtn } from '../widgetUi';
+import { SleepSheet, useTakeGroup } from './Saude';
+import { doseGroups, doseNames, type Dose } from '../remedios';
 
 /**
  * E81, Saúde: widgets do Início em P, M e G (catálogo https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf, jeito A).
- * - Água (id `saude`, era "Saúde (água e sono)"): anel com o dia, +passo e +2×passo; tira o toque "Beber água" do sino.
- * - Sono (novo, entra ao lado da Água): "Vou dormir" à noite, "Acordei" com a noite em aberto, depois as horas da noite.
- * - Remédios (novo, começa fora da grade): a próxima dose e "Tomei".
+ * - Água (id `saude`, era "Saúde (água e sono)"): anel com o dia, +passo, +2×passo e "Bati a meta" (E79); tira o toque "Beber água" do sino.
+ * - Sono (novo, entra ao lado da Água): "Vou dormir" à noite, "Acordei" com a noite em aberto, depois as horas da noite. De manhã, sem registro: "Foi assim" confirma os horários da última noite (E79).
+ * - Remédios (novo, começa fora da grade): a próxima dose e "Tomei"; as da mesma hora vão juntas, num toque (E79).
  * Tudo com Desfazer. Tocar fora dos botões abre Saúde › Hoje.
  */
 type Z = 'P' | 'M' | 'G';
@@ -56,8 +56,10 @@ export function WaterWidget({ size }: { size: Z }) {
     });
     notify(`+${water(ml, w.unit)} de água`, `${water(prev + ml, w.unit)} de ${water(w.goal, w.unit)}`, { action: { label: 'Desfazer', fn: () => update((d) => undoWater(d, today, prev, keys)) } });
   };
-  const btns = [{ label: `+${fmtQty(w.step)}`, onClick: () => drink(w.step) }];
+  const btns: WBtn[] = [{ label: `+${fmtQty(w.step)}`, onClick: () => drink(w.step) }];
   if (size !== 'P') btns.push({ label: `+${fmtQty(w.step * 2)}`, onClick: () => drink(w.step * 2) });
+  // E79: a meta à vista, num toque (soma só o que falta).
+  if (w.left) btns.push({ label: size === 'P' ? 'Meta' : 'Bati a meta', aria: 'Bati a meta de água', onClick: () => drink(w.left) });
   const left = w.left ? `faltam ${water(w.left, w.unit)}` : 'meta batida';
 
   if (size === 'P') {
@@ -142,7 +144,7 @@ export function SleepWidget({ size }: { size: Z }) {
 
   // O que o widget mostra agora: deitar, acordar, registrar a noite ou as horas da noite.
   let main: ReactNode;
-  let btns: { label: string; onClick: () => void }[] = [];
+  let btns: WBtn[] = [];
   if (mode === 'acordei' && open) {
     main = (
       <>
@@ -167,13 +169,25 @@ export function SleepWidget({ size }: { size: Z }) {
     );
     btns = [{ label: 'Vou dormir', onClick: () => act('bed') }];
   } else if (mode === 'registrar') {
+    // E79: os horários da última noite já prontos; um toque confirma.
+    const usual = sleepDefaults(data, data.profile.wake, data.profile.sleep);
     main = (
       <>
-        <div className="wd-title">Como foi a noite?</div>
-        <WMeta>Anote a hora de dormir e de acordar</WMeta>
+        <div className="wd-title">Dormiu neste horário?</div>
+        <WMeta>
+          {usual.bed} → {usual.wake} · {fmtDuration(sleepMinutes(usual))}
+        </WMeta>
       </>
     );
-    btns = [{ label: 'Registrar', onClick: () => setSheet(true) }];
+    const same = () => {
+      const snap = sleepSnap(data, today);
+      update(confirmNight(today));
+      notify('Sono registrado', `${usual.bed} → ${usual.wake} · ${fmtDuration(sleepMinutes(usual))}`, { action: { label: 'Desfazer', fn: () => update((d) => restoreSleep(d, snap)) } });
+    };
+    btns = [
+      { label: size === 'P' ? 'Sim' : 'Foi assim', aria: `Foi assim: ${usual.bed} a ${usual.wake}`, onClick: same },
+      { label: 'Corrigir', aria: 'Corrigir os horários do sono', onClick: () => setSheet(true) },
+    ];
   } else {
     const nap = napMinutes(data, today);
     main = (
@@ -239,6 +253,9 @@ export function MedsWidget({ size }: { size: Z }) {
   const today = todayISO();
   const now = nowTime();
   const t = medsToday(data, today);
+  const takeAll = useTakeGroup(today);
+  // As que faltam, juntas por horário.
+  const groups = doseGroups(t.doses).filter((g) => g.open.length > 0);
   const count = t.doses.length ? `${t.taken} de ${t.doses.length}` : undefined;
 
   const take = (x: Dose) => {
@@ -262,10 +279,19 @@ export function MedsWidget({ size }: { size: Z }) {
 
   if (size === 'P') {
     const x = t.next;
+    const g = groups[0];
     return (
       <W to="saudehoje" label="Remédios" size="P">
         <WHead right={count}>REMÉDIOS</WHead>
-        {x ? (
+        {g && g.open.length > 1 ? (
+          <>
+            <div className="wd-title">{g.open.length} remédios</div>
+            <WMeta>
+              <span className={doseLate(g.open[0], now) ? 'red' : ''}>{g.time}</span> · {doseNames(g.open)}
+            </WMeta>
+            <WBtns items={[{ label: `Tomei os ${g.open.length}`, aria: `Tomei os das ${g.time}`, onClick: () => takeAll(g) }]} />
+          </>
+        ) : x ? (
           <>
             <div className="wd-title">{x.med.name || 'Remédio'}</div>
             <WMeta>
@@ -284,12 +310,38 @@ export function MedsWidget({ size }: { size: Z }) {
     );
   }
 
-  // M: as próximas 2 por tomar; G: o dia inteiro (tomadas com ✓, tocar de novo desmarca).
-  const list = size === 'M' ? t.doses.filter((x) => x.taken === null).slice(0, 2) : t.doses.slice(0, 6);
+  // M: os próximos 2 horários por tomar, cada um numa linha (com os nomes juntos).
+  if (size === 'M' && groups.length) {
+    return (
+      <W to="saudehoje" label="Remédios" size="M">
+        <WHead right={count}>REMÉDIOS</WHead>
+        <div className="wd-list">
+          {groups.slice(0, 2).map((g) => (
+            <WRow
+              key={g.time}
+              alert={doseLate(g.open[0], now)}
+              detail={g.time}
+              action={
+                <WSmallBtn label={`Tomei: ${doseNames(g.open)} às ${g.time}`} onClick={() => takeAll(g)}>
+                  {g.open.length > 1 ? `Tomei os ${g.open.length}` : 'Tomei'}
+                </WSmallBtn>
+              }
+            >
+              {doseNames(g.open)}
+            </WRow>
+          ))}
+        </div>
+      </W>
+    );
+  }
+
+  // G: o dia inteiro (tomadas com ✓, tocar de novo desmarca), com um botão só para as da mesma hora.
+  const many = groups[0]?.open.length > 1 ? groups[0] : null;
+  const list = t.doses.slice(0, many ? 5 : 6);
   return (
     <W to="saudehoje" label="Remédios" size={size}>
       <WHead right={count}>{size === 'G' ? 'REMÉDIOS DE HOJE' : 'REMÉDIOS'}</WHead>
-      {list.length ? (
+      {size === 'G' ? (
         <div className="wd-list">
           {list.map((x) => (
             <WRow
@@ -305,7 +357,7 @@ export function MedsWidget({ size }: { size: Z }) {
               {x.med.name || 'Remédio'}
             </WRow>
           ))}
-          {size === 'G' && t.doses.length > list.length && <WMeta>e mais {t.doses.length - list.length}</WMeta>}
+          {t.doses.length > list.length && <WMeta>e mais {t.doses.length - list.length}</WMeta>}
         </div>
       ) : (
         <>
@@ -313,6 +365,7 @@ export function MedsWidget({ size }: { size: Z }) {
           <WMeta>Os de hoje estão em dia</WMeta>
         </>
       )}
+      {size === 'G' && many && <WBtns items={[{ label: `Tomei os das ${many.time} (${many.open.length})`, onClick: () => takeAll(many) }]} />}
     </W>
   );
 }

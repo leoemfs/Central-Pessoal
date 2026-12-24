@@ -186,18 +186,53 @@ function syncHabit(d: AppData, day: string): AppData {
   };
 }
 
-/** "Tomei" (ou desfazer). `at` = hora em que marcou. */
-export function toggleTaken(day: string, medId: string, time: string, at: string) {
+/** Marca (`at` = hora em que marcou) ou desmarca (`at` = null) uma ou mais doses do dia, pelas chaves. */
+export function takeDoses(day: string, keys: string[], at: string | null) {
   return (d: AppData): AppData => {
-    const key = doseKey(medId, time);
     const dayMap = { ...(d.health.taken[day] ?? {}) };
-    if (dayMap[key]) delete dayMap[key];
-    else dayMap[key] = HHMM.test(at) ? at : time;
+    for (const key of keys) {
+      if (at === null) delete dayMap[key];
+      else dayMap[key] = HHMM.test(at) ? at : key.slice(key.lastIndexOf('@') + 1);
+    }
     const taken = { ...d.health.taken };
     if (Object.keys(dayMap).length) taken[day] = dayMap;
     else delete taken[day];
     return syncHabit({ ...d, health: { ...d.health, taken } }, day);
   };
+}
+
+/** "Tomei" (ou desfazer) de uma dose só. */
+export function toggleTaken(day: string, medId: string, time: string, at: string) {
+  return (d: AppData): AppData => {
+    const key = doseKey(medId, time);
+    return takeDoses(day, [key], d.health.taken[day]?.[key] ? null : at)(d);
+  };
+}
+
+/** Doses da mesma hora, juntas (E79: "Tomei os das 08:00"). */
+export interface DoseGroup {
+  time: string;
+  doses: Dose[];
+  /** As que faltam tomar. */
+  open: Dose[];
+}
+
+/** Junta por horário as doses do dia (já em ordem). */
+export function doseGroups(doses: Dose[]): DoseGroup[] {
+  const out: DoseGroup[] = [];
+  for (const x of doses) {
+    let g = out[out.length - 1];
+    if (!g || g.time !== x.time) out.push((g = { time: x.time, doses: [], open: [] }));
+    g.doses.push(x);
+    if (x.taken === null) g.open.push(x);
+  }
+  return out;
+}
+
+/** "Losartana, Ômega 3 e Vitamina D". */
+export function doseNames(doses: Pick<Dose, 'med'>[]): string {
+  const l = doses.map((x) => x.med.name || 'Remédio');
+  return l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : (l[0] ?? '');
 }
 
 // ---------- Hábito ligado ----------

@@ -201,6 +201,35 @@ export function markMeal(day: string, mealId: string, mark: DietMark, option = 0
   };
 }
 
+/** Refeições do dia ainda sem resposta. */
+export function pendingMeals(d: Pick<AppData, 'health'>, day: string): DietMeal[] {
+  const log = d.health.diet.log[day] ?? {};
+  return (mealsOf(d, day)?.meals ?? []).filter((m) => !log[m.id]);
+}
+
+/** E79: "Segui tudo hoje": marca "segui" só nas refeições sem resposta; o que já foi marcado fica como está. */
+export function followRest(day: string) {
+  return (d: AppData): AppData => {
+    const rest = pendingMeals(d, day);
+    if (!rest.length) return d;
+    const diet = d.health.diet;
+    const dayLog = { ...(diet.log[day] ?? {}), ...Object.fromEntries(rest.map((m) => [m.id, { mark: 'segui', option: 0 } satisfies DietLog])) };
+    return { ...d, health: { ...d.health, diet: { ...diet, log: { ...diet.log, [day]: dayLog } } } };
+  };
+}
+
+/** Desfazer de "Segui tudo hoje": tira só as que o botão marcou (`ids`) e que ninguém mudou depois. */
+export function unfollow(day: string, ids: string[]) {
+  return (d: AppData): AppData => {
+    const diet = d.health.diet;
+    const kept = Object.entries(diet.log[day] ?? {}).filter(([id, v]) => !(ids.includes(id) && v.mark === 'segui' && v.option === 0));
+    const log = { ...diet.log };
+    if (kept.length) log[day] = Object.fromEntries(kept);
+    else delete log[day];
+    return { ...d, health: { ...d.health, diet: { ...diet, log } } };
+  };
+}
+
 /** Escolhe a opção comida sem mudar a marcação (se ainda não marcou, conta como "segui"). */
 export function pickOption(day: string, mealId: string, option: number) {
   return (d: AppData): AppData => {

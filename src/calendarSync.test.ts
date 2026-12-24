@@ -170,6 +170,6 @@ test('I5: todo aviso leva o link que abre a ficha certa', () => {
   assert.equal(link('t1'), 'tarefas/editar/t1');
   assert.equal(link('luz'), 'financas/editar/luz');
   assert.equal(link('vit'), 'saude/abrir-m-vit');
-  assert.equal(link('agua'), 'saude');
+  assert.equal(link('agua'), 'saudehoje');
   assert.ok(w.every((x) => x.description.includes('Abrir no app: ') && x.sig.includes('Abrir no app: ')));
 });

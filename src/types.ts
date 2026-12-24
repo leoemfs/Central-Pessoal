@@ -1800,6 +1800,10 @@ export interface HealthData {
   taken: Record<string, Record<string, string>>;
   /** Hábito "tomar remédio" ligado: marcado sozinho quando todas as doses do dia foram tomadas. */
   medsHabitId: string | null;
+  /** E79: hábito "seguir a dieta" ligado: marcado sozinho com o dia todo respondido e no máximo 1 exceção. */
+  dietHabitId: string | null;
+  /** E79: hábito "dormir no horário" ligado: marcado sozinho ao deitar até o horário dele. */
+  sleepHabitId: string | null;
   water: {
     /** Meta do dia e quanto soma cada toque (ml). Valem só sem hábito ligado. */
     goal: number;

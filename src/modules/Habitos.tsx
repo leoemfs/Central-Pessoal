@@ -88,10 +88,10 @@ export function qtyText(h: Habit, day: string): string | null {
   return isQuantity(h) ? `${fmtQty(amountOn(h, day))} / ${fmtQty(h.goal!)} ${h.unit}`.trim() : null;
 }
 
-/** Selo do hábito ligado à Saúde (N1.1): o mesmo número de água nos dois lugares. */
+/** Selo do hábito ligado à Saúde: o mesmo número de água nos dois lugares (N1.1), ou marcado sozinho por remédios, dieta ou sono (E79). */
 export function HealthSeal({ h }: { h: Habit }) {
   const { data } = useStore();
-  return data.health.water.habitId === h.id ? <Pill tone="green">💧 Saúde</Pill> : null;
+  return healthLinked(data, h.id) ? <Pill tone="green">{data.health.water.habitId === h.id ? '💧 Saúde' : 'Saúde'}</Pill> : null;
 }
 
 /** Aviso de "não falhe duas vezes". */
