@@ -1,0 +1,3829 @@
+{
+ "formato": "central-pessoal/pacote-de-estudo",
+ "versao": 1,
+ "id": "excel-completo",
+ "nome": "Excel Completo",
+ "area": {
+  "nome": "Produtividade",
+  "descricao": "Ferramentas e métodos para organizar informações, fazer cálculos e analisar dados com planilhas.",
+  "catalogo": "prod"
+ },
+ "notebook": {
+  "nome": "Caderno do Excel Completo"
+ },
+ "temas": [
+  {
+   "nome": "Primeiros passos no Excel",
+   "trilhas": [
+    {
+     "nome": "A tela do Excel",
+     "topicos": [
+      {
+       "nome": "Para que serve uma planilha",
+       "pagina": "# Explicação\nUma planilha é uma grade de linhas e colunas onde você guarda informações e faz contas com elas. A grande vantagem sobre papel ou bloco de notas é que **as contas se refazem sozinhas**: mudou um número, o total muda junto.\n\nO Excel serve para três coisas principais:\n- **Guardar listas organizadas**: contas, compras, contatos, tarefas.\n- **Calcular**: somar, tirar média, comparar com uma meta.\n- **Mostrar resultados**: resumos e gráficos.\n\n# Exemplo\nUma lista com três colunas, **Data**, **Descrição** e **Valor**, e uma linha por gasto do mês. No fim da coluna Valor, uma fórmula soma tudo. Quando você acrescenta um gasto, o total já aparece atualizado.\n\n# Exercício\n1. Escreva num papel três coisas da sua rotina que caberiam numa planilha.\n2. Para cada uma, anote quais seriam as colunas (ex.: Data, Descrição, Valor).\n\n> Dica: comece por algo que você já controla de outro jeito. Aprender com dados reais e pequenos é mais fácil do que com exemplos inventados.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a grande vantagem de uma planilha sobre o papel?",
+         "resposta": "As contas se refazem sozinhas quando um número muda"
+        },
+        {
+         "pergunta": "Quais são as três coisas principais que o Excel faz?",
+         "resposta": "Guardar listas, calcular e mostrar resultados"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você corrige um valor numa lista que tem um total com fórmula. O que acontece com o total?",
+         "opcoes": [
+          "Some e precisa ser digitado de novo",
+          "Continua igual até você refazer a conta",
+          "Muda sozinho"
+         ],
+         "certa": 2,
+         "explicacao": "A fórmula lê a célula: mudou o número, o resultado se refaz."
+        },
+        {
+         "pergunta": "Qual destes usos combina mais com uma planilha?",
+         "opcoes": [
+          "Escrever uma carta longa",
+          "Controlar os gastos do mês e ver o total",
+          "Editar uma foto"
+         ],
+         "certa": 1,
+         "explicacao": "Planilha é para listas e contas; texto longo e imagem têm programas próprios."
+        },
+        {
+         "pergunta": "Numa lista de gastos, o que costuma ser cada linha?",
+         "opcoes": [
+          "Um gasto",
+          "Um mês inteiro",
+          "Um tipo de informação, como Data ou Valor"
+         ],
+         "certa": 0,
+         "explicacao": "Cada linha é um registro; os tipos de informação ficam nas colunas."
+        }
+       ]
+      },
+      {
+       "nome": "Pasta de trabalho e abas",
+       "pagina": "# Explicação\nO arquivo do Excel se chama **pasta de trabalho**. Dentro dele podem existir várias **planilhas**, que aparecem como **abas** na parte de baixo da tela (Planilha1, Planilha2…).\n\nPense na pasta de trabalho como um fichário e nas abas como as divisórias. Para criar uma aba, clique no **+** ao lado das abas. Para renomear, dê dois cliques no nome dela.\n\n# Exemplo\nUm arquivo **Contas 2026.xlsx** com uma aba para cada mês (**Jan**, **Fev**, **Mar**) e uma aba **Resumo** que junta os totais.\n\n# Exercício\n1. Crie uma pasta de trabalho nova.\n2. Crie mais duas abas e renomeie as três para **Jan**, **Fev** e **Resumo**.\n3. Arraste a aba **Resumo** para ficar em primeiro lugar.\n\n> Dica: nomes curtos nas abas cabem melhor na tela, principalmente no celular. \"Jan\" é melhor que \"Janeiro de 2026 - gastos\".",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se chama o arquivo do Excel?",
+         "resposta": "Pasta de trabalho"
+        },
+        {
+         "pergunta": "Como renomear uma aba?",
+         "resposta": "Dois cliques no nome dela"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é a diferença entre pasta de trabalho e planilha?",
+         "opcoes": [
+          "A pasta de trabalho é o arquivo; as planilhas são as abas dentro dele",
+          "A planilha é o arquivo; a pasta de trabalho é uma aba",
+          "São dois nomes para a mesma coisa"
+         ],
+         "certa": 0,
+         "explicacao": "Pense no fichário (arquivo) e nas divisórias (abas)."
+        },
+        {
+         "pergunta": "Onde se cria uma aba nova?",
+         "opcoes": [
+          "Na caixa de nome",
+          "No + ao lado das abas, embaixo da tela",
+          "Na barra de fórmulas"
+         ],
+         "certa": 1,
+         "explicacao": "As abas e o botão + ficam na parte de baixo da tela."
+        },
+        {
+         "pergunta": "Qual nome de aba funciona melhor?",
+         "opcoes": [
+          "Planilha1",
+          "Janeiro de 2026 com todos os gastos da casa",
+          "Jan"
+         ],
+         "certa": 2,
+         "explicacao": "Nome curto cabe na tela e ainda diz o que há na aba."
+        }
+       ]
+      },
+      {
+       "nome": "Linhas, colunas e células",
+       "pagina": "# Explicação\nAs **colunas** têm letras (A, B, C…) e as **linhas** têm números (1, 2, 3…). O encontro de uma coluna com uma linha é uma **célula**, e o nome dela é a letra seguida do número: a célula da coluna B com a linha 3 é a **B3**. Esse nome também é chamado de **referência**.\n\nUm grupo de células vizinhas é um **intervalo**, escrito com dois-pontos: **A1:A10** são as dez primeiras células da coluna A; **A1:C5** é o retângulo que vai de A1 até C5.\n\n# Exemplo\nEm A1 escreva **Produto**, em B1 **Preço**. Em A2 escreva **Caderno** e em B2 **15**. O preço do caderno está na célula **B2**.\n\n# Exercício\n1. Preencha A1, B1, A2 e B2 como no exemplo.\n2. Clique em cada célula e confira o nome dela na caixa à esquerda da barra de fórmulas.\n3. Escreva o intervalo que vai de A1 até B2.\n\n> Dica: sempre diga primeiro a coluna e depois a linha: B2, nunca 2B. É assim que as fórmulas vão entender.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se lê o nome de uma célula?",
+         "resposta": "Primeiro a letra da coluna, depois o número da linha (B3)"
+        },
+        {
+         "pergunta": "O que é A1:C5?",
+         "resposta": "O intervalo que vai de A1 até C5"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é a célula da coluna D com a linha 7?",
+         "opcoes": [
+          "D:7",
+          "7D",
+          "D7"
+         ],
+         "certa": 2,
+         "explicacao": "Primeiro a coluna, depois a linha."
+        },
+        {
+         "pergunta": "Quantas células existem no intervalo A1:B3?",
+         "opcoes": [
+          "2",
+          "6",
+          "3",
+          "4"
+         ],
+         "certa": 1,
+         "explicacao": "São 2 colunas por 3 linhas."
+        },
+        {
+         "pergunta": "Como se escreve o intervalo das dez primeiras células da coluna C?",
+         "opcoes": [
+          "C10",
+          "C1:C10",
+          "C1;C10",
+          "C1-C10"
+         ],
+         "certa": 1,
+         "explicacao": "Os dois-pontos querem dizer \"até\"."
+        }
+       ]
+      },
+      {
+       "nome": "A faixa de opções",
+       "pagina": "# Explicação\nA **faixa de opções** é a barra de comandos no alto da tela. Ela é dividida em **guias**:\n- **Página Inicial**: o dia a dia (fonte, cores, alinhamento, formato de número, copiar e colar).\n- **Inserir**: tabelas, gráficos e imagens.\n- **Fórmulas**: a biblioteca de funções.\n- **Dados**: classificar, filtrar e ferramentas de dados.\n- **Exibir**: congelar painéis, zoom e modos de ver a planilha.\n\nDentro de cada guia, os comandos ficam em **grupos** (ex.: o grupo **Número** na Página Inicial).\n\n# Exemplo\nPara colocar um título em negrito: selecione a célula, abra **Página Inicial** e clique no **N** do grupo Fonte.\n\n# Exercício\n1. Passe por cada guia e encontre: o botão de negrito, o botão de inserir gráfico e o botão Congelar Painéis.\n\n> Dica: pare o ponteiro em cima de um botão por um segundo. O Excel mostra o nome e para que ele serve.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Em qual guia fica o formato de número?",
+         "resposta": "Página Inicial"
+        },
+        {
+         "pergunta": "Em qual guia fica Congelar Painéis?",
+         "resposta": "Exibir"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer inserir um gráfico. Qual guia abre?",
+         "opcoes": [
+          "Inserir",
+          "Dados",
+          "Exibir"
+         ],
+         "certa": 0,
+         "explicacao": "Tabelas, gráficos e imagens entram pela guia Inserir."
+        },
+        {
+         "pergunta": "Você quer classificar e filtrar uma lista. Em qual guia ficam essas ferramentas?",
+         "opcoes": [
+          "Dados",
+          "Inserir",
+          "Fórmulas"
+         ],
+         "certa": 0,
+         "explicacao": "A guia Dados reúne classificar, filtrar e as ferramentas de dados."
+        },
+        {
+         "pergunta": "Você não sabe para que serve um botão. Qual é o jeito mais rápido de descobrir?",
+         "opcoes": [
+          "Clicar e ver o que muda na planilha",
+          "Fechar e abrir o Excel",
+          "Parar o ponteiro em cima dele por um segundo"
+         ],
+         "certa": 2,
+         "explicacao": "O Excel mostra o nome e a função do botão, sem mudar nada."
+        }
+       ]
+      },
+      {
+       "nome": "Barra de fórmulas e caixa de nome",
+       "pagina": "# Explicação\nLogo acima da grade ficam duas coisas importantes:\n- A **caixa de nome**, à esquerda, mostra qual célula está selecionada (ex.: C5). Você pode digitar um endereço nela e apertar Enter para pular direto para lá.\n- A **barra de fórmulas** mostra o que está **de verdade** dentro da célula.\n\nIsso importa porque a célula mostra o **resultado**, mas a barra de fórmulas mostra a **fórmula**. Quando um número parecer estranho, olhe primeiro a barra de fórmulas.\n\n# Exemplo\nDigite `=2+3` em A1. A célula mostra **5**, mas a barra de fórmulas mostra `=2+3`.\n\n# Exercício\n1. Faça o exemplo acima.\n2. Digite **Z100** na caixa de nome e aperte Enter. Veja para onde o Excel levou você.\n\n> Dica: a caixa de nome é o jeito mais rápido de ir para uma célula distante numa planilha grande.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a barra de fórmulas mostra?",
+         "resposta": "O que está de verdade dentro da célula, como a fórmula"
+        },
+        {
+         "pergunta": "Para que serve digitar um endereço na caixa de nome?",
+         "resposta": "Para ir direto até aquela célula"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A célula mostra 5. Como saber se é um número digitado ou uma conta?",
+         "opcoes": [
+          "Olhar a barra de fórmulas",
+          "Olhar a cor da célula",
+          "Dar zoom na planilha"
+         ],
+         "certa": 0,
+         "explicacao": "A célula mostra o resultado; a barra mostra a fórmula."
+        },
+        {
+         "pergunta": "Você digita Z100 na caixa de nome e aperta Enter. O que acontece?",
+         "opcoes": [
+          "O texto Z100 entra na célula",
+          "O Excel leva você até a célula Z100",
+          "A célula atual passa a se chamar Z100"
+         ],
+         "certa": 1,
+         "explicacao": "A caixa de nome também serve para pular para um endereço."
+        },
+        {
+         "pergunta": "A célula A1 tem =2+3. O que aparece na barra de fórmulas?",
+         "resposta": "=2+3",
+         "explicacao": "A célula mostra 5, e a barra mostra a fórmula."
+        }
+       ]
+      },
+      {
+       "nome": "Mover e selecionar rápido",
+       "pagina": "# Explicação\nClicar e arrastar funciona, mas em listas grandes o teclado é muito mais rápido:\n- **Setas**: andam uma célula.\n- **Ctrl + seta**: pula até o fim dos dados naquela direção.\n- **Ctrl + Shift + seta**: seleciona até o fim dos dados.\n- **Ctrl + Home**: volta para a A1.\n- Clicar na **letra** da coluna seleciona a coluna inteira; clicar no **número** seleciona a linha inteira.\n\nPara selecionar células que não estão juntas, segure **Ctrl** enquanto clica nelas.\n\n# Exemplo\nNuma lista com 500 linhas na coluna A, clique em A1 e aperte **Ctrl + seta para baixo**: você chega na última linha preenchida na hora.\n\n# Exercício\n1. Digite números de 1 a 30 na coluna A (use o preenchimento ou digite alguns).\n2. Volte para A1, pule para o fim com Ctrl + seta para baixo e volte com Ctrl + Home.\n3. Selecione A1 até o fim com Ctrl + Shift + seta para baixo.\n\n> Dica: se o Ctrl + seta \"para no meio\", existe uma célula vazia ali. É um bom jeito de achar buracos na lista.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Accessibility/excel/keyboard-shortcuts-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual atalho pula até o fim dos dados?",
+         "resposta": "Ctrl + seta"
+        },
+        {
+         "pergunta": "Qual atalho volta para a célula A1?",
+         "resposta": "Ctrl + Home"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você está em A1, numa lista de 500 linhas sem buracos. Como selecionar a coluna até o fim?",
+         "opcoes": [
+          "Ctrl + Home",
+          "Shift + Tab",
+          "Ctrl + Shift + seta para baixo"
+         ],
+         "certa": 2,
+         "explicacao": "Ctrl pula até o fim, e o Shift junto seleciona o caminho."
+        },
+        {
+         "pergunta": "O Ctrl + seta para baixo parou no meio da lista. O que isso quer dizer?",
+         "opcoes": [
+          "Existe uma célula vazia ali",
+          "A lista está protegida",
+          "O Excel travou"
+         ],
+         "certa": 0,
+         "explicacao": "O atalho para no primeiro buraco, por isso também serve para achar falhas."
+        },
+        {
+         "pergunta": "Como selecionar células que não estão juntas?",
+         "opcoes": [
+          "Segurar Shift e clicar em cada uma",
+          "Segurar Ctrl e clicar em cada uma",
+          "Dar dois cliques em cada uma"
+         ],
+         "certa": 1,
+         "explicacao": "Shift pegaria tudo o que está entre elas; Ctrl soma uma por uma."
+        }
+       ]
+      },
+      {
+       "nome": "Salvar, abrir e onde guardar",
+       "pagina": "# Explicação\nO formato normal do Excel é **.xlsx**. Use **Salvar como** na primeira vez, para escolher o nome e a pasta; depois, **Salvar** só grava as mudanças.\n\nSe o arquivo estiver no OneDrive, o Excel pode ligar o **salvamento automático** (botão no canto de cima), e cada mudança é gravada sozinha. Também existe o **Excel na web**, gratuito com uma conta Microsoft, que abre os mesmos arquivos pelo navegador.\n\nDê nomes que digam o que é e de quando é: **Gastos_2026.xlsx**, não **Planilha1.xlsx**.\n\n# Exemplo\nSalve a lista de gastos como **Gastos_2026.xlsx** numa pasta **Planilhas**. Feche e abra de novo pelo menu **Arquivo › Abrir**.\n\n# Exercício\n1. Salve o arquivo dos exercícios com um nome claro numa pasta sua.\n2. Feche o Excel e abra o arquivo de novo.\n\n> Dica: antes de uma mudança grande, salve uma cópia com outro nome (ex.: **Gastos_2026_copia.xlsx**). É o seu botão de emergência.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é o formato normal de um arquivo do Excel?",
+         "resposta": ".xlsx"
+        },
+        {
+         "pergunta": "O que fazer antes de uma mudança grande no arquivo?",
+         "resposta": "Salvar uma cópia com outro nome"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Quando usar Salvar como?",
+         "opcoes": [
+          "Só para imprimir",
+          "Toda vez que você muda um número",
+          "Na primeira vez, ou para criar uma cópia com outro nome"
+         ],
+         "certa": 2,
+         "explicacao": "Depois da primeira vez, Salvar grava no mesmo arquivo."
+        },
+        {
+         "pergunta": "O que o salvamento automático precisa para funcionar?",
+         "opcoes": [
+          "Que o arquivo tenha uma aba só",
+          "Que o arquivo esteja no pendrive",
+          "Que o arquivo esteja no OneDrive"
+         ],
+         "certa": 2,
+         "explicacao": "Com o arquivo no OneDrive, o Excel pode gravar cada mudança sozinho."
+        },
+        {
+         "pergunta": "Qual nome de arquivo ajuda mais daqui a um ano?",
+         "opcoes": [
+          "Gastos_2026.xlsx",
+          "novo final 2.xlsx",
+          "Planilha1.xlsx"
+         ],
+         "certa": 0,
+         "explicacao": "O nome diz o que é e de quando é."
+        }
+       ]
+      }
+     ],
+     "descricao": "Reconheça as partes da tela e aprenda a se mover pela planilha sem se perder.",
+     "pagina": "Nesta trilha você vai entender como o Excel organiza as informações: o arquivo, as abas, as linhas, as colunas e as células. Também vai aprender a se localizar e a se mover rápido, com o mouse e com o teclado.\n\nAo terminar, você consegue abrir uma planilha qualquer, saber onde está cada coisa e salvar o seu próprio arquivo no lugar certo.",
+     "prova": [
+      {
+       "pergunta": "O que é uma célula?",
+       "opcoes": [
+        "Uma aba do arquivo",
+        "O encontro de uma coluna com uma linha",
+        "Um grupo de botões da faixa de opções"
+       ],
+       "certa": 1,
+       "explicacao": "O nome dela junta a letra da coluna e o número da linha."
+      },
+      {
+       "pergunta": "Qual intervalo cobre as colunas A, B e C, da linha 1 até a 4?",
+       "opcoes": [
+        "A4:C1:B",
+        "A1:C4",
+        "A1;C4",
+        "A:C4"
+       ],
+       "certa": 1,
+       "explicacao": "Canto de cima à esquerda, dois-pontos, canto de baixo à direita."
+      },
+      {
+       "pergunta": "Um arquivo tem as abas Jan, Fev e Resumo. Quantas pastas de trabalho são?",
+       "opcoes": [
+        "Três",
+        "Duas",
+        "Uma"
+       ],
+       "certa": 2,
+       "explicacao": "O arquivo é a pasta de trabalho; as abas são planilhas dentro dela."
+      },
+      {
+       "pergunta": "Onde você descobre se uma célula tem uma fórmula?",
+       "opcoes": [
+        "Na barra de fórmulas",
+        "Na guia Exibir",
+        "No nome da aba"
+       ],
+       "certa": 0,
+       "explicacao": "A célula só mostra o resultado."
+      },
+      {
+       "pergunta": "Qual é o jeito mais rápido de chegar à célula M250?",
+       "opcoes": [
+        "Digitar M250 na caixa de nome e apertar Enter",
+        "Rolar a tela até achar",
+        "Procurar na guia Dados"
+       ],
+       "certa": 0,
+       "explicacao": "A caixa de nome leva direto ao endereço."
+      },
+      {
+       "pergunta": "Você está no fim de uma lista enorme e quer voltar ao começo. Qual atalho usa?",
+       "opcoes": [
+        "Esc",
+        "Ctrl + Z",
+        "Ctrl + Home"
+       ],
+       "certa": 2,
+       "explicacao": "Ctrl + Home sempre volta para a A1."
+      },
+      {
+       "pergunta": "Em qual guia estão fonte, cores e formato de número?",
+       "opcoes": [
+        "Inserir",
+        "Página Inicial",
+        "Fórmulas",
+        "Dados"
+       ],
+       "certa": 1,
+       "explicacao": "É a guia do dia a dia."
+      },
+      {
+       "pergunta": "Qual é o formato (a extensão) normal de um arquivo do Excel?",
+       "resposta": ".xlsx",
+       "explicacao": "É o que aparece no fim do nome, como em Gastos_2026.xlsx."
+      }
+     ]
+    },
+    {
+     "nome": "Inserir e editar dados",
+     "topicos": [
+      {
+       "nome": "Texto, número e data: como o Excel entende",
+       "pagina": "# Explicação\nQuando você digita algo e aperta Enter, o Excel decide sozinho o tipo do dado:\n- **Texto** fica alinhado à **esquerda**.\n- **Número** fica alinhado à **direita** e pode entrar em contas.\n- **Data** também é um número por dentro (por isso também fica à direita).\n\nEsse alinhamento é a pista mais rápida para saber se o Excel entendeu certo. Um valor como **85,50** que aparece à esquerda provavelmente virou texto, e não vai somar.\n\nNo Brasil, a vírgula separa os decimais (**85,50**) e a data é dia/mês/ano (**17/11/2026**). Isso depende da configuração de idioma do computador.\n\n# Exemplo\nDigite **Mercado** em A1, **85,50** em B1 e **17/11/2026** em C1. O texto fica à esquerda; o valor e a data, à direita.\n\n# Exercício\n1. Faça o exemplo.\n2. Agora digite **85.50** (com ponto) em B2 e veja de que lado ele fica. Compare com B1.\n\n> Dica: um valor colado de outro lugar à esquerda da célula costuma ser texto disfarçado de número. Corrija antes de fazer contas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/enter-data-manually-in-worksheet-cells",
+        "https://support.microsoft.com/pt-br/excel/set-automatic-data-conversions"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "De que lado da célula fica um número?",
+         "resposta": "À direita"
+        },
+        {
+         "pergunta": "Um valor que aparece à esquerda da célula é sinal de quê?",
+         "resposta": "De que virou texto e não vai somar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você digitou 85,50 e o valor ficou à esquerda da célula. O que provavelmente aconteceu?",
+         "opcoes": [
+          "A coluna está estreita",
+          "O valor está negativo",
+          "O Excel entendeu como texto"
+         ],
+         "certa": 2,
+         "explicacao": "Texto fica à esquerda; número e data, à direita."
+        },
+        {
+         "pergunta": "Num Excel em português do Brasil, como se digita oitenta e cinco reais e cinquenta centavos?",
+         "opcoes": [
+          "85;50",
+          "85,50",
+          "85.50"
+         ],
+         "certa": 1,
+         "explicacao": "No Brasil, a vírgula separa os decimais."
+        },
+        {
+         "pergunta": "Por que uma data fica à direita da célula?",
+         "opcoes": [
+          "Porque por dentro ela é um número",
+          "Porque o Excel centraliza tudo",
+          "Porque ela é um texto especial"
+         ],
+         "certa": 0,
+         "explicacao": "O Excel guarda datas como números, por isso dá para fazer contas com elas."
+        }
+       ]
+      },
+      {
+       "nome": "Datas e horas sem susto",
+       "pagina": "# Explicação\nPor dentro, o Excel guarda uma data como um **número de dias**. Por isso dá para subtrair datas e descobrir quantos dias se passaram. Horas são **frações do dia** (meio-dia é 0,5).\n\nSe uma data aparecer como um número estranho (ex.: **46343**), ela não sumiu: só está com o formato errado. Selecione a célula e escolha o formato **Data Abreviada** em **Página Inicial › Número**.\n\nAtalhos úteis: **Ctrl + ;** insere a data de hoje; **Ctrl + Shift + ;** insere a hora atual.\n\n# Exemplo\nEm A1 digite **01/11/2026**, em A2 **17/11/2026**. Em A3 escreva `=A2-A1`. O resultado é **16**, os dias entre as duas datas.\n\n# Exercício\n1. Faça o exemplo.\n2. Mude o formato de A1 para **Geral** e veja o número que existe por trás da data. Depois volte para **Data Abreviada**.\n\n> Dica: sempre digite o ano com quatro dígitos. \"17/11/26\" pode ser entendido de um jeito que você não esperava.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/get-started/available-number-formats-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que uma data é por dentro do Excel?",
+         "resposta": "Um número de dias"
+        },
+        {
+         "pergunta": "Qual atalho insere a data de hoje?",
+         "resposta": "Ctrl + ;"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma data apareceu como 46343. O que fazer?",
+         "opcoes": [
+          "Apagar e digitar de novo como texto",
+          "Mudar o formato para Data Abreviada",
+          "Alargar a coluna"
+         ],
+         "certa": 1,
+         "explicacao": "A data não sumiu: só está com o formato errado."
+        },
+        {
+         "pergunta": "A1 tem 01/11/2026 e A2 tem 17/11/2026. Quanto dá =A2-A1?",
+         "opcoes": [
+          "17",
+          "01/16/2026",
+          "16"
+         ],
+         "certa": 2,
+         "explicacao": "Subtrair datas dá a quantidade de dias entre elas."
+        },
+        {
+         "pergunta": "Meio-dia, por dentro do Excel, é qual número?",
+         "opcoes": [
+          "0,5",
+          "12",
+          "1200"
+         ],
+         "certa": 0,
+         "explicacao": "Horas são frações do dia: meio-dia é metade."
+        }
+       ]
+      },
+      {
+       "nome": "Corrigir, apagar e cancelar",
+       "pagina": "# Explicação\nTrês jeitos de mexer numa célula:\n- **Substituir tudo**: selecione a célula e comece a digitar. O conteúdo antigo é trocado.\n- **Editar só um pedaço**: aperte **F2** (ou dê dois cliques) e o cursor entra na célula.\n- **Apagar o conteúdo**: selecione e aperte **Delete**.\n\nEnquanto está digitando, **Esc** cancela e deixa a célula como estava. **Enter** confirma e desce; **Tab** confirma e vai para a direita.\n\nApagar o conteúdo é diferente de **excluir a célula**: excluir puxa as outras células para ocupar o lugar e pode bagunçar a lista.\n\n# Exemplo\nEm A1 está **Transporte**. Aperte F2, vá para o fim e acrescente **por aplicativo**. Enter. Agora A1 diz **Transporte por aplicativo**.\n\n# Exercício\n1. Escreva três palavras em A1, A2 e A3.\n2. Troque A1 inteira, edite um pedaço de A2 com F2 e apague A3 com Delete.\n3. Comece a digitar em A1 e aperte Esc. Confira que nada mudou.\n\n> Dica: use Tab para preencher uma linha da esquerda para a direita e Enter no fim. O Excel volta sozinho para a primeira coluna da próxima linha.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/enter-data-manually-in-worksheet-cells"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual tecla edita só um pedaço da célula?",
+         "resposta": "F2"
+        },
+        {
+         "pergunta": "Qual tecla cancela o que você está digitando?",
+         "resposta": "Esc"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer trocar só uma palavra no meio de um texto longo. O que faz?",
+         "opcoes": [
+          "Começa a digitar por cima",
+          "Aperta Delete",
+          "Aperta F2 e edita o pedaço"
+         ],
+         "certa": 2,
+         "explicacao": "Digitar por cima troca a célula inteira."
+        },
+        {
+         "pergunta": "Você começou a digitar na célula errada e ainda não confirmou. O que faz?",
+         "opcoes": [
+          "Aperta Enter",
+          "Aperta Esc",
+          "Aperta Tab"
+         ],
+         "certa": 1,
+         "explicacao": "Esc devolve o conteúdo que estava lá."
+        },
+        {
+         "pergunta": "Qual é a diferença entre apagar o conteúdo e excluir a célula?",
+         "opcoes": [
+          "Excluir puxa as células vizinhas para o lugar dela",
+          "Nenhuma, são a mesma coisa",
+          "Apagar o conteúdo remove a linha inteira"
+         ],
+         "certa": 0,
+         "explicacao": "Por isso, para limpar um valor, use Delete."
+        }
+       ]
+      },
+      {
+       "nome": "Copiar, recortar e colar valores",
+       "pagina": "# Explicação\n- **Ctrl + C** copia (o original fica).\n- **Ctrl + X** recorta (o original sai quando você cola).\n- **Ctrl + V** cola tudo: valor, fórmula e formatação.\n\nÀs vezes você quer colar **só o resultado**, sem a fórmula, ou só o valor sem as cores de outro arquivo. Para isso existe a **Colar Especial**: clique com o botão direito no destino e escolha **Colar Valores** (o ícone com 123), ou use **Ctrl + Alt + V** e marque **Valores**.\n\n# Exemplo\nEm C2 existe a fórmula `=A2*B2` que mostra **30**. Copie C2 e use **Colar Valores** em D2: D2 recebe só o número 30, sem fórmula.\n\n# Exercício\n1. Monte a fórmula do exemplo.\n2. Cole em D2 normalmente e depois em E2 com Colar Valores. Compare as duas na barra de fórmulas.\n\n> Dica: ao trazer dados de um site ou de outro arquivo, cole como valores. Você evita formatações estranhas e links escondidos.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Accessibility/excel/keyboard-shortcuts-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que Colar Valores faz?",
+         "resposta": "Cola só o resultado, sem a fórmula nem o visual"
+        },
+        {
+         "pergunta": "Qual é a diferença entre Ctrl + C e Ctrl + X?",
+         "resposta": "Copiar deixa o original; recortar tira"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "C2 tem uma fórmula que mostra 30. Você quer só o número 30 em D2. Como cola?",
+         "opcoes": [
+          "Com Colar Valores",
+          "Com Ctrl + V",
+          "Com o Pincel de Formatação"
+         ],
+         "certa": 0,
+         "explicacao": "Ctrl + V levaria a fórmula, e o resultado poderia mudar."
+        },
+        {
+         "pergunta": "Você copiou uma lista de um site, cheia de cores. Qual é o melhor jeito de colar?",
+         "opcoes": [
+          "Recortando em vez de copiar",
+          "Com Ctrl + V, e depois limpar célula por célula",
+          "Como valores"
+         ],
+         "certa": 2,
+         "explicacao": "Colar valores evita formatações estranhas e links escondidos."
+        },
+        {
+         "pergunta": "Você aperta Ctrl + X e depois Ctrl + V em outro lugar. O que acontece com o original?",
+         "opcoes": [
+          "Vira texto",
+          "Sai do lugar antigo",
+          "Fica nos dois lugares"
+         ],
+         "certa": 1,
+         "explicacao": "Recortar move; copiar duplica."
+        }
+       ]
+      },
+      {
+       "nome": "Alça de preenchimento e séries",
+       "pagina": "# Explicação\nA **alça de preenchimento** é o quadradinho no canto de baixo à direita da célula selecionada. Arrastando por ela, o Excel:\n- **repete** um texto ou número;\n- **continua uma sequência** que ele reconhece: 1, 2, 3…; jan, fev, mar…; seg, ter, qua…; datas dia a dia;\n- **copia uma fórmula** ajustando as referências para cada linha.\n\nPara sequências de números, digite os dois primeiros (1 e 2, ou 5 e 10) e arraste os dois juntos: o Excel entende o passo. Dois cliques na alça preenchem até o fim da lista ao lado.\n\n# Exemplo\nDigite **jan** em A1 e arraste a alça até A12: aparecem os doze meses.\n\n# Exercício\n1. Crie os meses do ano em A1:A12.\n2. Em B1 e B2 digite 100 e 200; arraste para gerar 100, 200, 300… até B12.\n\n> Dica: segure **Ctrl** enquanto arrasta para trocar entre \"repetir\" e \"continuar a série\".",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/enter-data-manually-in-worksheet-cells"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que é a alça de preenchimento?",
+         "resposta": "O quadradinho no canto de baixo à direita da célula"
+        },
+        {
+         "pergunta": "Como criar uma sequência de 5 em 5?",
+         "resposta": "Digitar 5 e 10, selecionar os dois e arrastar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você digita jan em A1 e arrasta a alça até A12. O que aparece?",
+         "opcoes": [
+          "Os números de 1 a 12",
+          "Os doze meses",
+          "jan repetido doze vezes"
+         ],
+         "certa": 1,
+         "explicacao": "O Excel reconhece meses, dias da semana e datas."
+        },
+        {
+         "pergunta": "B1 tem 100 e B2 tem 200. Você seleciona os dois e arrasta até B4. O que aparece em B4?",
+         "opcoes": [
+          "200",
+          "300",
+          "400"
+         ],
+         "certa": 2,
+         "explicacao": "O passo é 100: 100, 200, 300, 400."
+        },
+        {
+         "pergunta": "O que faz dar dois cliques na alça?",
+         "opcoes": [
+          "Preenche até o fim da lista ao lado",
+          "Apaga a coluna",
+          "Abre a formatação da célula"
+         ],
+         "certa": 0,
+         "explicacao": "É o jeito mais rápido de levar uma fórmula até a última linha."
+        }
+       ]
+      },
+      {
+       "nome": "Preenchimento Relâmpago",
+       "pagina": "# Explicação\nO **Preenchimento Relâmpago** percebe um padrão nos exemplos que você digita e completa o resto da coluna. Ele é ótimo para separar ou juntar textos sem fórmula: tirar o primeiro nome de um nome completo, juntar nome e sobrenome, extrair o DDD de um telefone.\n\nComo usar: digite o resultado esperado na primeira linha (às vezes na segunda também) e vá em **Dados › Preenchimento Relâmpago**. Muitas vezes o Excel já sugere o resto em cinza enquanto você digita; basta apertar Enter.\n\nO resultado é texto fixo: se o nome original mudar, o resultado **não** muda junto.\n\n# Exemplo\nEm A2:A6 há nomes completos (ex.: **Ana Souza Lima**). Em B2 digite **Ana**, vá em B3 e use **Dados › Preenchimento Relâmpago**: a coluna B ganha todos os primeiros nomes.\n\n# Exercício\n1. Escreva cinco nomes completos na coluna A.\n2. Use o Preenchimento Relâmpago para tirar o primeiro nome na coluna B e o último sobrenome na coluna C.\n\n> Dica: se o resultado vier errado, dê mais um ou dois exemplos e rode de novo. Ele aprende com cada exemplo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Para que serve o Preenchimento Relâmpago?",
+         "resposta": "Separar ou juntar textos seguindo o padrão de um exemplo"
+        },
+        {
+         "pergunta": "O resultado do Preenchimento Relâmpago muda se o original mudar?",
+         "resposta": "Não, ele é um texto fixo"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Onde fica o Preenchimento Relâmpago?",
+         "opcoes": [
+          "Na guia Dados",
+          "Na guia Exibir",
+          "Na barra de fórmulas"
+         ],
+         "certa": 0,
+         "explicacao": "Dados › Preenchimento Relâmpago."
+        },
+        {
+         "pergunta": "O resultado veio errado em algumas linhas. O que fazer?",
+         "opcoes": [
+          "Mudar a cor da coluna",
+          "Dar mais um ou dois exemplos e rodar de novo",
+          "Congelar os painéis"
+         ],
+         "certa": 1,
+         "explicacao": "Com mais exemplos, o Excel entende melhor o padrão."
+        },
+        {
+         "pergunta": "Os nomes da coluna A mudam toda semana. O Preenchimento Relâmpago é a melhor escolha?",
+         "opcoes": [
+          "Sim, porque ele cria uma fórmula",
+          "Sim, porque ele se atualiza a cada mudança",
+          "Não, porque o resultado não se atualiza sozinho"
+         ],
+         "certa": 2,
+         "explicacao": "Para dados que mudam, use uma fórmula de texto (parte 2 do curso)."
+        }
+       ]
+      },
+      {
+       "nome": "Inserir e excluir linhas e colunas",
+       "pagina": "# Explicação\nPara abrir espaço, clique com o botão direito no **número da linha** (ou na **letra da coluna**) e escolha **Inserir**. A linha nova entra **acima** da selecionada; a coluna nova entra **à esquerda**.\n\nPara tirar, botão direito › **Excluir**. Cuidado: excluir uma linha apaga **tudo** o que existe nela, inclusive em colunas que você não está vendo na tela.\n\nFórmulas que usam aquelas células se ajustam sozinhas quando você insere ou exclui linhas e colunas.\n\n# Exemplo\nLista com as colunas Produto, Quantidade e Valor. Clique na letra da coluna Valor, botão direito › Inserir, e escreva **Unidade** na coluna nova.\n\n# Exercício\n1. Monte uma lista de cinco produtos.\n2. Insira uma linha no meio para um produto esquecido.\n3. Insira uma coluna de teste e depois exclua.\n\n> Dica: antes de excluir uma linha numa planilha larga, aperte Ctrl + seta para a direita nela para ver se não existe nada lá no fim.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Onde entra uma linha nova?",
+         "resposta": "Acima da linha selecionada"
+        },
+        {
+         "pergunta": "Onde entra uma coluna nova?",
+         "resposta": "À esquerda da coluna selecionada"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer uma coluna nova entre B e C. Em qual letra clica com o botão direito?",
+         "opcoes": [
+          "C",
+          "B",
+          "A"
+         ],
+         "certa": 0,
+         "explicacao": "A coluna nova entra à esquerda da selecionada."
+        },
+        {
+         "pergunta": "Qual é o perigo de excluir uma linha?",
+         "opcoes": [
+          "Perder a formatação do arquivo todo",
+          "Trocar o nome da aba",
+          "Apagar também dados em colunas que você não está vendo"
+         ],
+         "certa": 2,
+         "explicacao": "A linha sai inteira, até a última coluna."
+        },
+        {
+         "pergunta": "O que acontece com as fórmulas quando você insere uma linha no meio da lista?",
+         "opcoes": [
+          "Elas viram texto",
+          "Elas se ajustam sozinhas",
+          "Todas dão erro"
+         ],
+         "certa": 1,
+         "explicacao": "O Excel atualiza as referências das células que andaram."
+        }
+       ]
+      },
+      {
+       "nome": "Desfazer, refazer, localizar e substituir",
+       "pagina": "# Explicação\n- **Ctrl + Z** desfaz a última ação (pode apertar várias vezes).\n- **Ctrl + Y** refaz o que você desfez.\n\nPara achar algo numa planilha grande, use **Localizar** (Página Inicial › **Localizar e Selecionar**). **Substituir** troca um texto por outro em todas as células de uma vez, por exemplo \"Mercado\" por \"Supermercado\".\n\nOs atalhos de Localizar e Substituir mudam conforme o idioma do Excel; o caminho pela Página Inicial funciona em todos.\n\n# Exemplo\nNuma lista de gastos, use Substituir para trocar **Uber** por **Transporte** na coluna de categoria.\n\n# Exercício\n1. Faça três mudanças numa planilha e desfaça as três com Ctrl + Z. Refaça uma com Ctrl + Y.\n2. Use Localizar para achar uma palavra e Substituir para trocar uma categoria inteira.\n\n> Dica: antes de um \"Substituir tudo\", marque **Coincidir conteúdo da célula inteira** nas opções. Assim \"Mercado\" não vira \"Supersupermercado\" em células que já tinham a palavra dentro.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Accessibility/excel/keyboard-shortcuts-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual atalho desfaz a última ação?",
+         "resposta": "Ctrl + Z"
+        },
+        {
+         "pergunta": "Qual opção evita que Substituir mexa em pedaços de palavras?",
+         "resposta": "Coincidir conteúdo da célula inteira"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você desfez uma ação a mais. Como traz de volta?",
+         "opcoes": [
+          "Esc",
+          "Ctrl + X",
+          "Ctrl + Y"
+         ],
+         "certa": 2,
+         "explicacao": "Ctrl + Y refaz o que o Ctrl + Z desfez."
+        },
+        {
+         "pergunta": "Você quer trocar \"Táxi\" por \"Transporte\" em 200 linhas. O que usa?",
+         "opcoes": [
+          "Substituir",
+          "Localizar",
+          "Preenchimento Relâmpago"
+         ],
+         "certa": 0,
+         "explicacao": "Localizar só encontra; Substituir troca todas de uma vez."
+        },
+        {
+         "pergunta": "Por que marcar \"Coincidir conteúdo da célula inteira\" antes de Substituir tudo?",
+         "opcoes": [
+          "Para trocar também as fórmulas",
+          "Para trocar só as células que têm exatamente aquele texto",
+          "Para a troca ficar mais rápida"
+         ],
+         "certa": 1,
+         "explicacao": "Sem isso, a palavra é trocada também dentro de outros textos."
+        }
+       ]
+      }
+     ],
+     "descricao": "Digite, corrija, copie e preencha dados do jeito certo, sem retrabalho.",
+     "pagina": "Uma planilha só é útil se os dados entrarem do jeito certo. Nesta trilha você vai ver como o Excel entende textos, números e datas, como corrigir sem medo e como repetir informações sem digitar tudo de novo.\n\nO objetivo é ganhar velocidade e evitar os erros que mais atrapalham depois: número que virou texto, data que virou número e lista com buracos.",
+     "prova": [
+      {
+       "pergunta": "Qual é a pista mais rápida de que um número virou texto?",
+       "opcoes": [
+        "Ele aparece como #####",
+        "Ele aparece em vermelho",
+        "Ele aparece à esquerda da célula"
+       ],
+       "certa": 2,
+       "explicacao": "Número fica à direita; texto, à esquerda."
+      },
+      {
+       "pergunta": "Uma célula mostra 46343 no lugar de uma data. O que aconteceu?",
+       "opcoes": [
+        "A data foi apagada",
+        "O formato está errado, mas a data continua lá",
+        "A coluna está estreita"
+       ],
+       "certa": 1,
+       "explicacao": "Aplique o formato Data Abreviada."
+      },
+      {
+       "pergunta": "Você quer corrigir só o sobrenome numa célula com nome completo. Qual tecla usa?",
+       "opcoes": [
+        "F2",
+        "Delete",
+        "Tab",
+        "Esc"
+       ],
+       "certa": 0,
+       "explicacao": "F2 entra na célula sem apagar o resto."
+      },
+      {
+       "pergunta": "Você preenche uma lista da esquerda para a direita. Qual tecla confirma e anda para o lado?",
+       "opcoes": [
+        "Home",
+        "Enter",
+        "Tab"
+       ],
+       "certa": 2,
+       "explicacao": "No fim da linha, Enter volta para a primeira coluna da próxima."
+      },
+      {
+       "pergunta": "Você quer guardar o resultado de uma fórmula como número fixo. O que usa?",
+       "opcoes": [
+        "Colar Valores",
+        "Substituir",
+        "Ctrl + V"
+       ],
+       "certa": 0,
+       "explicacao": "Só o resultado é colado, sem a fórmula."
+      },
+      {
+       "pergunta": "Você precisa tirar o primeiro nome de 300 nomes completos, uma vez só. Qual é o jeito mais rápido?",
+       "opcoes": [
+        "Inserir uma linha entre cada nome",
+        "Preenchimento Relâmpago",
+        "Digitar um por um"
+       ],
+       "certa": 1,
+       "explicacao": "Ele percebe o padrão depois de um ou dois exemplos."
+      },
+      {
+       "pergunta": "Antes de excluir uma linha numa planilha larga, o que vale conferir?",
+       "opcoes": [
+        "Se a linha está em negrito",
+        "Se o arquivo tem mais de uma aba",
+        "Se existe algo no fim da linha, com Ctrl + seta para a direita"
+       ],
+       "certa": 2,
+       "explicacao": "A linha sai inteira, inclusive o que está fora da tela."
+      },
+      {
+       "pergunta": "Qual atalho desfaz a última ação?",
+       "resposta": "Ctrl + Z",
+       "explicacao": "Pode apertar várias vezes para voltar mais passos."
+      }
+     ]
+    },
+    {
+     "nome": "Organizar e formatar",
+     "topicos": [
+      {
+       "nome": "Largura de coluna e altura de linha",
+       "pagina": "# Explicação\nQuando o conteúdo não cabe, o Excel corta o texto ou mostra **#####** no lugar de um número ou data. O **#####** não é erro: só falta espaço.\n\nPara ajustar, arraste a divisa entre as letras das colunas. **Dois cliques** nessa divisa ajustam a largura ao maior conteúdo da coluna (**AutoAjuste**). Para várias colunas de uma vez, selecione todas e dê dois cliques numa das divisas.\n\n# Exemplo\nDigite **1500000** em A1 e formate como moeda: provavelmente aparece **#####**. Dois cliques na divisa entre A e B e o valor aparece.\n\n# Exercício\n1. Escreva descrições curtas e longas numa coluna.\n2. Ajuste a largura com dois cliques na divisa.\n3. Selecione as colunas A até D e ajuste todas juntas.\n\n> Dica: viu **#####**? Não apague nada. Só alargue a coluna.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que quer dizer ##### numa célula?",
+         "resposta": "Que falta largura na coluna"
+        },
+        {
+         "pergunta": "Como ajustar a largura ao maior conteúdo?",
+         "resposta": "Dois cliques na divisa entre as letras das colunas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma célula mostra #####. O que fazer?",
+         "opcoes": [
+          "Alargar a coluna",
+          "Corrigir a fórmula",
+          "Apagar e digitar de novo"
+         ],
+         "certa": 0,
+         "explicacao": "O número está certo; só não cabe."
+        },
+        {
+         "pergunta": "Como ajustar quatro colunas de uma vez?",
+         "opcoes": [
+          "Mesclar as quatro colunas",
+          "Selecionar as quatro e dar dois cliques numa das divisas",
+          "Dar dois cliques em cada célula"
+         ],
+         "certa": 1,
+         "explicacao": "O AutoAjuste vale para todas as colunas selecionadas."
+        },
+        {
+         "pergunta": "Como se chama o ajuste automático da largura?",
+         "opcoes": [
+          "AutoAjuste",
+          "Preenchimento Relâmpago",
+          "AutoSoma"
+         ],
+         "certa": 0,
+         "explicacao": "É o mesmo efeito dos dois cliques na divisa."
+        }
+       ]
+      },
+      {
+       "nome": "Fonte, alinhamento e quebra de texto",
+       "pagina": "# Explicação\nNa **Página Inicial** ficam fonte, tamanho, **negrito**, cor e alinhamento. Um padrão simples funciona bem:\n- cabeçalho em **negrito**;\n- textos alinhados à esquerda, números à direita (o padrão do Excel);\n- uma fonte só no arquivo todo.\n\n**Quebrar Texto Automaticamente** faz um texto longo ocupar várias linhas dentro da mesma célula, sem alargar a coluna.\n\nNo Excel em português, o atalho do negrito é **Ctrl + N** (no Excel em inglês, Ctrl + B).\n\n# Exemplo\nSelecione a linha 1 com os cabeçalhos, aplique negrito e centralize. Numa célula de observação longa, ligue **Quebrar Texto Automaticamente**.\n\n# Exercício\n1. Formate os cabeçalhos da sua lista com negrito.\n2. Escreva uma observação longa e use a quebra de texto.\n\n> Dica: resista à vontade de usar muitas fontes e cores. Planilha boa parece calma; o que importa são os números.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz Quebrar Texto Automaticamente?",
+         "resposta": "Mostra o texto longo em várias linhas na mesma célula"
+        },
+        {
+         "pergunta": "Qual é o alinhamento padrão de textos e de números?",
+         "resposta": "Texto à esquerda e número à direita"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma observação longa está cortada, e você não quer alargar a coluna. O que usa?",
+         "opcoes": [
+          "Mesclar e Centralizar",
+          "Quebrar Texto Automaticamente",
+          "Diminuir Casas Decimais"
+         ],
+         "certa": 1,
+         "explicacao": "O texto passa a ocupar mais linhas dentro da célula."
+        },
+        {
+         "pergunta": "No Excel em português, qual é o atalho do negrito?",
+         "opcoes": [
+          "Ctrl + P",
+          "Ctrl + B",
+          "Ctrl + N"
+         ],
+         "certa": 2,
+         "explicacao": "Ctrl + B é o do Excel em inglês."
+        },
+        {
+         "pergunta": "O que deixa uma planilha mais fácil de ler?",
+         "opcoes": [
+          "Tudo centralizado e em maiúsculas",
+          "Uma cor diferente para cada coluna",
+          "Uma fonte só e cabeçalho em negrito"
+         ],
+         "certa": 2,
+         "explicacao": "O visual calmo deixa os números aparecerem."
+        }
+       ]
+      },
+      {
+       "nome": "Formatos de número: moeda, porcentagem e decimais",
+       "pagina": "# Explicação\nO **formato** muda como o número aparece, não o valor guardado. Os mais usados ficam em **Página Inicial › Número**:\n- **Moeda** ou **Contábil**: mostram **R$** e duas casas decimais. O Contábil alinha o R$ na borda da célula.\n- **Porcentagem**: mostra o número vezes 100 com **%**. Por isso **0,15** vira **15%**. Se você digitar **15** e formatar, aparece **1500%**.\n- **Aumentar** e **Diminuir Casas Decimais**: mais ou menos dígitos depois da vírgula.\n\nComo o valor guardado não muda, uma célula que mostra **R$ 10,33** pode ter **10,3333** por dentro. As contas usam o valor completo.\n\n# Exemplo\nDigite **25** em A1 e aplique Moeda: **R$ 25,00**. Digite **0,15** em A2 e aplique Porcentagem: **15%**.\n\n# Exercício\n1. Faça uma coluna de preços e formate como Moeda.\n2. Faça uma coluna de descontos (0,1; 0,05; 0,2) e formate como Porcentagem.\n\n> Dica: para digitar porcentagem direto, digite o número já com o sinal: **15%**. O Excel guarda 0,15 e já formata.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/get-started/available-number-formats-in-excel",
+        "https://support.microsoft.com/pt-BR/Excel/format-numbers-as-percentages-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O formato muda o valor guardado na célula?",
+         "resposta": "Não, muda só como ele aparece"
+        },
+        {
+         "pergunta": "O que aparece ao formatar 0,15 como porcentagem?",
+         "resposta": "15%"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você digita 15 numa célula comum e depois aplica Porcentagem. O que aparece?",
+         "opcoes": [
+          "15%",
+          "1500%",
+          "0,15%"
+         ],
+         "certa": 1,
+         "explicacao": "O formato mostra o número vezes 100. Digite 15% direto."
+        },
+        {
+         "pergunta": "Uma célula mostra R$ 10,33, mas guarda 10,3333. Qual valor entra nas contas?",
+         "opcoes": [
+          "10,3333",
+          "10,33",
+          "10"
+         ],
+         "certa": 0,
+         "explicacao": "As contas usam o valor guardado, não o que aparece."
+        },
+        {
+         "pergunta": "Qual é a diferença entre Moeda e Contábil?",
+         "opcoes": [
+          "O Moeda arredonda o valor guardado",
+          "O Contábil não mostra centavos",
+          "O Contábil alinha o R$ na borda da célula"
+         ],
+         "certa": 2,
+         "explicacao": "Os dois mostram R$ e duas casas decimais."
+        }
+       ]
+      },
+      {
+       "nome": "Bordas e cores de preenchimento",
+       "pagina": "# Explicação\n**Bordas** desenham linhas em volta das células; **preenchimento** pinta o fundo. Os dois ficam no grupo Fonte da Página Inicial.\n\nUse com propósito:\n- uma cor suave no cabeçalho;\n- uma borda embaixo do cabeçalho ou em volta do total;\n- uma cor de destaque só para o que precisa de atenção.\n\nAs linhas cinzas da grade não aparecem na impressão; se precisar das linhas no papel, use bordas.\n\n# Exemplo\nNa lista de gastos, pinte a linha de cabeçalho de verde-claro e coloque **Bordas › Borda Inferior Espessa** na linha do total.\n\n# Exercício\n1. Aplique uma cor suave no cabeçalho.\n2. Coloque bordas em volta de toda a lista com **Todas as Bordas**.\n\n> Dica: cor sozinha não explica nada. Se vermelho significa \"atrasado\", escreva isso numa legenda ou numa coluna de status.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "As linhas cinzas da grade aparecem na impressão?",
+         "resposta": "Não; para isso, use bordas"
+        },
+        {
+         "pergunta": "O que falta quando uma cor tem um significado?",
+         "resposta": "Uma legenda ou uma coluna que explique"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer que as linhas da tabela saiam no papel. O que usa?",
+         "opcoes": [
+          "Bordas",
+          "A grade do Excel",
+          "Cor de preenchimento em tudo"
+         ],
+         "certa": 0,
+         "explicacao": "A grade cinza é só um guia na tela."
+        },
+        {
+         "pergunta": "Vermelho quer dizer \"atrasado\" na sua lista. O que mais fazer?",
+         "opcoes": [
+          "Usar vermelho também no cabeçalho",
+          "Nada, a cor se explica sozinha",
+          "Escrever isso numa legenda ou numa coluna de status"
+         ],
+         "certa": 2,
+         "explicacao": "Quem não conhece a sua regra não entende só pela cor."
+        },
+        {
+         "pergunta": "Onde a cor ajuda mais numa lista?",
+         "opcoes": [
+          "No cabeçalho e no que precisa de atenção",
+          "Em todas as linhas, uma cor para cada",
+          "Só nas células vazias"
+         ],
+         "certa": 0,
+         "explicacao": "Quando tudo tem destaque, nada tem."
+        }
+       ]
+      },
+      {
+       "nome": "Mesclar só nos títulos",
+       "pagina": "# Explicação\n**Mesclar e Centralizar** junta várias células numa só. Fica bonito num título em cima da tabela, mas **atrapalha** dentro da lista: classificar, filtrar, copiar e selecionar colunas passam a dar erro ou resultado estranho.\n\nAlternativa melhor para centralizar um título sobre várias colunas sem mesclar: selecione as células, abra **Formatar Células** (Ctrl + 1) › **Alinhamento** › Horizontal: **Centralizar seleção**.\n\n# Exemplo\nTítulo **Gastos de novembro** em A1, centralizado sobre A1:C1 com **Centralizar seleção**. A lista começa na linha 3, sem nenhuma célula mesclada.\n\n# Exercício\n1. Crie um título centralizado sobre três colunas com Centralizar seleção.\n2. Teste mesclar duas células dentro de uma lista e tente classificar. Depois desfaça.\n\n> Dica: regra de bolso: mesclar só fora da lista, nunca dentro dela.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por que não mesclar células dentro de uma lista?",
+         "resposta": "Atrapalha classificar, filtrar e selecionar"
+        },
+        {
+         "pergunta": "Qual é a alternativa para centralizar sem mesclar?",
+         "resposta": "Centralizar seleção, em Formatar Células › Alinhamento"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Onde mesclar células não atrapalha?",
+         "opcoes": [
+          "Entre duas linhas de dados",
+          "Num título fora da lista",
+          "No cabeçalho das colunas"
+         ],
+         "certa": 1,
+         "explicacao": "Fora da lista não há o que classificar nem filtrar."
+        },
+        {
+         "pergunta": "Qual atalho abre Formatar Células?",
+         "opcoes": [
+          "Ctrl + Home",
+          "Ctrl + 1",
+          "Ctrl + F"
+         ],
+         "certa": 1,
+         "explicacao": "Dali se chega à aba Alinhamento e a todos os formatos."
+        },
+        {
+         "pergunta": "A classificação da lista deu erro por causa de células mescladas. O que fazer?",
+         "opcoes": [
+          "Mesclar a coluna inteira",
+          "Desfazer a mesclagem dentro da lista",
+          "Mudar a cor das células"
+         ],
+         "certa": 1,
+         "explicacao": "Sem mescladas, cada linha volta a ter as suas próprias células."
+        }
+       ]
+      },
+      {
+       "nome": "Pincel de Formatação",
+       "pagina": "# Explicação\nO **Pincel de Formatação** (ícone de pincel na Página Inicial, grupo Área de Transferência) copia só a **aparência** de uma célula: fonte, cor, borda, formato de número. O conteúdo não muda.\n\nUm clique no pincel aplica uma vez. **Dois cliques** deixam o pincel ligado para aplicar em vários lugares; aperte **Esc** para desligar.\n\n# Exemplo\nA coluna B já está em Moeda com negrito. Selecione B2, clique no pincel e passe em D2:D10: a coluna D fica com o mesmo formato.\n\n# Exercício\n1. Formate uma célula com cor, borda e moeda.\n2. Use o pincel com dois cliques para aplicar o mesmo formato em três lugares diferentes.\n\n> Dica: o pincel também copia o formato de uma linha inteira. Selecione a linha modelo pelo número dela e passe o pincel no número da outra.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o Pincel de Formatação copia?",
+         "resposta": "Só a aparência, nunca o conteúdo"
+        },
+        {
+         "pergunta": "Como usar o pincel em vários lugares seguidos?",
+         "resposta": "Dois cliques nele; Esc desliga"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você passa o pincel de B2 em D2. O que acontece com o número que está em D2?",
+         "opcoes": [
+          "Vira o número de B2",
+          "É apagado",
+          "Continua o mesmo, só muda o visual"
+         ],
+         "certa": 2,
+         "explicacao": "O pincel leva fonte, cor, borda e formato de número."
+        },
+        {
+         "pergunta": "Você quer o mesmo visual em cinco lugares diferentes. O que faz?",
+         "opcoes": [
+          "Dá dois cliques no pincel e passa em cada um",
+          "Copia e cola com Ctrl + V",
+          "Dá um clique no pincel cinco vezes"
+         ],
+         "certa": 0,
+         "explicacao": "Dois cliques deixam o pincel ligado até você apertar Esc."
+        },
+        {
+         "pergunta": "Como copiar o formato de uma linha inteira?",
+         "opcoes": [
+          "Usar o Preenchimento Relâmpago",
+          "Mesclar as duas linhas",
+          "Selecionar a linha pelo número, clicar no pincel e passar no número da outra"
+         ],
+         "certa": 2,
+         "explicacao": "O pincel funciona com linhas e colunas inteiras."
+        }
+       ]
+      },
+      {
+       "nome": "Congelar painéis",
+       "pagina": "# Explicação\nNuma lista comprida, o cabeçalho some quando você rola para baixo. **Congelar Painéis** prende linhas ou colunas na tela. Fica em **Exibir › Congelar Painéis**, com três opções:\n- **Congelar Linha Superior**: prende a linha 1.\n- **Congelar Primeira Coluna**: prende a coluna A.\n- **Congelar Painéis**: prende tudo o que está **acima e à esquerda** da célula selecionada.\n\nPara soltar, volte em Exibir › Congelar Painéis › **Descongelar Painéis**.\n\n# Exemplo\nLista com cabeçalho na linha 1 e nomes na coluna A. Selecione **B2** e use **Congelar Painéis**: a linha 1 e a coluna A ficam paradas enquanto o resto rola.\n\n# Exercício\n1. Crie uma lista com pelo menos 40 linhas.\n2. Congele a linha superior e role até o fim.\n3. Descongele e teste congelar a partir de B2.\n\n> Dica: o título da planilha não precisa ficar congelado. Congele só a linha do cabeçalho, para sobrar mais espaço para os dados.",
+       "fontes": [
+        "https://www.hashtagtreinamentos.com/congelar-paineis-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Em qual célula clicar para congelar a linha 1 e a coluna A juntas?",
+         "resposta": "Em B2"
+        },
+        {
+         "pergunta": "Onde fica Congelar Painéis?",
+         "resposta": "Na guia Exibir"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você clica em C3 e usa Congelar Painéis. O que fica preso?",
+         "opcoes": [
+          "As linhas 1 e 2 e as colunas A e B",
+          "A linha 3 e a coluna C",
+          "Só a célula C3"
+         ],
+         "certa": 0,
+         "explicacao": "Fica preso tudo o que está acima e à esquerda da célula."
+        },
+        {
+         "pergunta": "O cabeçalho está na linha 1 e some quando você rola. Qual opção resolve mais rápido?",
+         "opcoes": [
+          "Congelar Primeira Coluna",
+          "Congelar Linha Superior",
+          "Ocultar a linha 1"
+         ],
+         "certa": 1,
+         "explicacao": "Ela prende a linha 1 com um clique."
+        },
+        {
+         "pergunta": "Como soltar o que está preso?",
+         "opcoes": [
+          "Excluir a linha congelada",
+          "Exibir › Congelar Painéis › Descongelar Painéis",
+          "Ctrl + Home"
+         ],
+         "certa": 1,
+         "explicacao": "O mesmo botão que prende também solta."
+        }
+       ]
+      },
+      {
+       "nome": "Ocultar e reexibir",
+       "pagina": "# Explicação\nDá para **ocultar** linhas, colunas e abas que atrapalham a visão, sem apagar nada: botão direito no número da linha, na letra da coluna ou na aba › **Ocultar**.\n\nPara trazer de volta: selecione as colunas (ou linhas) dos dois lados da que sumiu, botão direito › **Reexibir**. Para abas, botão direito em qualquer aba › **Reexibir**.\n\nA pista de que algo está oculto é a **letra ou número pulado** (ex.: de C para E) e uma linha dupla entre eles.\n\n# Exemplo\nUma coluna de cálculos auxiliares em D. Oculte D para a planilha ficar limpa; as fórmulas que usam D continuam funcionando.\n\n# Exercício\n1. Oculte uma coluna e veja a letra pulada.\n2. Reexiba selecionando as colunas vizinhas.\n3. Oculte e reexiba uma aba.\n\n> Dica: ocultar não protege nada. Qualquer pessoa reexibe em dois cliques, então não use para esconder dados sensíveis.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a pista de que uma coluna está oculta?",
+         "resposta": "A letra pulada, como de C para E"
+        },
+        {
+         "pergunta": "Ocultar protege os dados?",
+         "resposta": "Não, qualquer pessoa reexibe"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "As letras das colunas vão de C direto para E. Como trazer a D de volta?",
+         "opcoes": [
+          "Inserir uma coluna nova",
+          "Selecionar C e E juntas, botão direito e Reexibir",
+          "Apertar Ctrl + Z até ela voltar"
+         ],
+         "certa": 1,
+         "explicacao": "Selecione as vizinhas dos dois lados e reexiba."
+        },
+        {
+         "pergunta": "Uma fórmula usa uma coluna que você ocultou. O que acontece?",
+         "opcoes": [
+          "Continua funcionando",
+          "Mostra erro",
+          "Vira zero"
+         ],
+         "certa": 0,
+         "explicacao": "Ocultar só tira da vista; os dados seguem lá."
+        },
+        {
+         "pergunta": "Sua planilha tem salários que ninguém deve ver. Ocultar a coluna resolve?",
+         "opcoes": [
+          "Não, porque se reexibe em dois cliques",
+          "Sim, porque ninguém percebe",
+          "Sim, se a aba também tiver outro nome"
+         ],
+         "certa": 0,
+         "explicacao": "Para dado sensível, não envie o arquivo com ele dentro."
+        }
+       ]
+      }
+     ],
+     "descricao": "Deixe a planilha fácil de ler, com formatos certos para cada tipo de dado.",
+     "pagina": "Formatar não é enfeitar: é fazer a informação certa saltar aos olhos e evitar erros de leitura. Nesta trilha você vai ajustar tamanhos, escolher formatos de número, usar cores com moderação e travar o cabeçalho para ele não sumir quando a lista cresce.\n\nNo fim, você terá uma planilha de gastos limpa, com valores em reais, datas certas e cabeçalho sempre à vista.",
+     "prova": [
+      {
+       "pergunta": "Qual destes não é um erro de verdade?",
+       "opcoes": [
+        "Um número que virou texto",
+        "Uma linha excluída sem querer",
+        "#####"
+       ],
+       "certa": 2,
+       "explicacao": "É só falta de largura na coluna."
+      },
+      {
+       "pergunta": "Você digitou 20 e aplicou Porcentagem. Apareceu 2000%. Qual é o jeito certo de digitar?",
+       "opcoes": [
+        "2000",
+        "20,00",
+        "20%"
+       ],
+       "certa": 2,
+       "explicacao": "Com o sinal, o Excel guarda 0,2 e já formata."
+      },
+      {
+       "pergunta": "Uma célula mostra R$ 3,33, e a barra de fórmulas mostra 3,3333. O que isso quer dizer?",
+       "opcoes": [
+        "O Excel errou a conta",
+        "A célula está protegida",
+        "O formato só muda a aparência"
+       ],
+       "certa": 2,
+       "explicacao": "O valor guardado continua completo."
+      },
+      {
+       "pergunta": "Você quer um título centralizado sobre A1:D1, sem mesclar. O que usa?",
+       "opcoes": [
+        "Quebrar Texto Automaticamente",
+        "Congelar Painéis",
+        "Centralizar seleção",
+        "AutoAjuste"
+       ],
+       "certa": 2,
+       "explicacao": "Fica em Formatar Células (Ctrl + 1) › Alinhamento."
+      },
+      {
+       "pergunta": "Você quer repetir cor, borda e formato de moeda em outra coluna. O que usa?",
+       "opcoes": [
+        "Pincel de Formatação",
+        "Colar Valores",
+        "Substituir"
+       ],
+       "certa": 0,
+       "explicacao": "Ele copia só a aparência."
+      },
+      {
+       "pergunta": "Em qual célula clicar para congelar as duas primeiras linhas e a primeira coluna?",
+       "opcoes": [
+        "B2",
+        "B3",
+        "A1",
+        "C2"
+       ],
+       "certa": 1,
+       "explicacao": "Fica preso o que está acima (linhas 1 e 2) e à esquerda (coluna A)."
+      },
+      {
+       "pergunta": "As linhas da planilha vão de 8 para 12. O que aconteceu?",
+       "opcoes": [
+        "O arquivo está com defeito",
+        "As linhas 9, 10 e 11 estão ocultas",
+        "As linhas foram excluídas"
+       ],
+       "certa": 1,
+       "explicacao": "Linha excluída não deixa número pulado; linha oculta deixa."
+      },
+      {
+       "pergunta": "Em qual guia fica Congelar Painéis?",
+       "resposta": "Exibir",
+       "explicacao": "Exibir reúne o que muda o jeito de ver a planilha."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Fórmulas e funções",
+   "trilhas": [
+    {
+     "nome": "Fórmulas sem medo",
+     "topicos": [
+      {
+       "nome": "A primeira fórmula",
+       "pagina": "# Explicação\nToda fórmula começa com o sinal de **igual**. Sem ele, o Excel guarda o que você digitou como texto.\n\nO segredo está em usar o **endereço das células**, e não os números:\n- `=15*3` dá 45 e será 45 para sempre;\n- `=B2*C2` dá 45 agora e se refaz quando B2 ou C2 mudar.\n\nVocê não precisa digitar os endereços: depois do igual, **clique na célula** e o Excel escreve o endereço dela. Enter confirma.\n\nDuas regras do Excel em português:\n- a **vírgula** separa os decimais (**18,90**);\n- o **ponto e vírgula** separa as partes de uma função, como em `=SOMA(B2;C2)`.\n\n# Exemplo\nEm A2 escreva **Caderno**, em B2 **15** e em C2 **3**. Em D2 digite `=`, clique em B2, digite `*`, clique em C2 e aperte Enter. Aparece **45**. Troque B2 para **20**: D2 vira **60** sozinho.\n\n# Planilha de treino\nCrie um arquivo **Treino_Excel.xlsx** e chame a primeira aba de **Gastos**. Na linha 1, escreva os títulos nas colunas A até E: **Data**, **Descrição**, **Categoria**, **Valor** e **Forma**.\n\nDepois, um gasto por linha, com cada pedaço numa coluna:\n- 02/11/2026 | Supermercado | Alimentação | 320,00 | Cartão\n- 03/11/2026 | Táxi | Transporte | 28,50 | Pix\n- 05/11/2026 | Aluguel | Moradia | 1200,00 | Pix\n- 07/11/2026 | Farmácia | Saúde | 64,90 | Cartão\n- 10/11/2026 | Restaurante | Alimentação | 85,60 | Cartão\n- 12/11/2026 | Gasolina | Transporte | 180,00 | Cartão\n- 15/11/2026 | Cinema | Lazer | 48,00 | Pix\n- 18/11/2026 | Feira | Alimentação | 74,40 | Pix\n- 20/11/2026 | Luz | Moradia | 156,60 | Pix\n- 25/11/2026 | Dentista | Saúde | 250,00 | Cartão\n\nO último gasto fica na linha 11.\n\n# Exercício\n1. Faça o exemplo numa aba separada, só de rascunho.\n2. Monte a aba **Gastos** da planilha de treino e salve.\n3. Confira os alinhamentos: datas e valores à direita, textos à esquerda. Valor à esquerda virou texto e vai atrapalhar as contas.\n\n> Dica: viu um número solto dentro de uma fórmula, como em `=B2*0,1`? Pense se ele não merece uma célula própria, com nome ao lado. Fica mais fácil de achar e de mudar.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/vis%C3%A3o-geral-de-f%C3%B3rmulas-no-excel-ecfdc708-9162-49e8-b993-c311f47ca173"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Com qual sinal começa toda fórmula?",
+         "resposta": "O sinal de igual (=)"
+        },
+        {
+         "pergunta": "Por que usar o endereço da célula em vez do número?",
+         "resposta": "Para o resultado se refazer quando o valor mudar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que acontece se você digitar B2*C2 sem o sinal de igual?",
+         "opcoes": [
+          "O Excel guarda como texto",
+          "O Excel faz a conta do mesmo jeito",
+          "Aparece um erro #REF!"
+         ],
+         "certa": 0,
+         "explicacao": "É o igual que avisa que ali existe uma conta."
+        },
+        {
+         "pergunta": "D2 tem =B2*C2. Você troca o valor de B2. O que precisa fazer em D2?",
+         "opcoes": [
+          "Copiar e colar D2 nela mesma",
+          "Nada, o resultado muda sozinho",
+          "Digitar a fórmula de novo"
+         ],
+         "certa": 1,
+         "explicacao": "A fórmula lê o valor atual da célula."
+        },
+        {
+         "pergunta": "No Excel em português, o que separa as partes de uma função?",
+         "opcoes": [
+          "Ponto e vírgula",
+          "Vírgula",
+          "Dois-pontos"
+         ],
+         "certa": 0,
+         "explicacao": "A vírgula já é usada para os decimais, e os dois-pontos indicam um intervalo."
+        }
+       ]
+      },
+      {
+       "nome": "Operadores e a ordem das contas",
+       "pagina": "# Explicação\nOs sinais de conta:\n- `+` soma e `-` subtrai;\n- `*` multiplica e `/` divide;\n- `^` eleva (`=3^2` dá 9).\n\nOs sinais de **comparação** respondem **VERDADEIRO** ou **FALSO**:\n- `=` igual e `<>` diferente;\n- `>` maior e `<` menor;\n- `>=` maior ou igual e `<=` menor ou igual.\n\nO sinal `&` **junta textos**: `=\"Olá \"&A2`.\n\nO Excel segue a ordem da matemática, e não a da leitura:\n1. o que está entre **parênteses**;\n2. porcentagem e potência;\n3. multiplicação e divisão;\n4. soma e subtração;\n5. junção de texto com `&`;\n6. comparações.\n\nNa dúvida, use parênteses. Eles não custam nada e deixam a sua intenção clara.\n\n# Exemplo\n`=2+3*4` dá **14**, porque a multiplicação vem antes. `=(2+3)*4` dá **20**.\n\nO erro clássico é a média de duas notas: com 6 em A1 e 8 em B1, `=A1+B1/2` dá **10**, porque só o 8 foi dividido. O certo é `=(A1+B1)/2`, que dá **7**.\n\n# Exercício\n1. Antes de digitar, diga quanto dá `=10+20/2` e `=(10+20)/2`. Depois confira.\n2. Digite `=5>3` e `=5=3` e veja as respostas.\n3. Escreva uma fórmula que some 100 e 50 e tire a metade do total.\n\nResultados: 20 e 15; VERDADEIRO e FALSO; `=(100+50)/2`, que dá 75.\n\n> Dica: numa fórmula comprida, clique na barra de fórmulas. O Excel pinta cada par de parênteses de uma cor e mostra qual fecha qual.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/using-calculation-operators-in-excel-formulas",
+        "https://support.microsoft.com/pt-br/office/a-ordem-em-que-o-excel-efetua-opera%C3%A7%C3%B5es-em-f%C3%B3rmulas-28eaf0d7-7058-4eff-a8ea-0a835fafadb8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que o Excel calcula primeiro: a soma ou a multiplicação?",
+         "resposta": "A multiplicação"
+        },
+        {
+         "pergunta": "Como mudar a ordem das contas?",
+         "resposta": "Com parênteses"
+        },
+        {
+         "pergunta": "O que uma comparação como =5>3 devolve?",
+         "resposta": "VERDADEIRO ou FALSO"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Quanto dá =2+3*4?",
+         "opcoes": [
+          "24",
+          "20",
+          "14"
+         ],
+         "certa": 2,
+         "explicacao": "Primeiro 3 vezes 4, depois soma 2."
+        },
+        {
+         "pergunta": "Com 6 em A1 e 8 em B1, qual fórmula calcula a média certa?",
+         "opcoes": [
+          "=(A1+B1)/2",
+          "=A1+B1/2",
+          "=A1+(B1/2)"
+         ],
+         "certa": 0,
+         "explicacao": "Sem os parênteses, só o segundo número é dividido."
+        },
+        {
+         "pergunta": "Qual sinal quer dizer \"diferente de\"?",
+         "opcoes": [
+          "!=",
+          "><",
+          "<>",
+          "=/"
+         ],
+         "certa": 2,
+         "explicacao": "No Excel, o diferente é o menor seguido do maior."
+        }
+       ]
+      },
+      {
+       "nome": "SOMA e AutoSoma",
+       "pagina": "# Explicação\nUma **função** é uma conta pronta, com nome. Você entrega os dados entre parênteses e ela devolve o resultado.\n\n`=SOMA(D2:D11)` soma tudo de D2 até D11. Repare nos dois sinais:\n- **dois-pontos** quer dizer **até**: `=SOMA(D2:D5)` soma quatro células;\n- **ponto e vírgula** quer dizer **e**: `=SOMA(D2;D5)` soma só duas.\n\nO botão **AutoSoma** (na Página Inicial e na guia Fórmulas) escreve a SOMA para você: clique na célula logo abaixo dos números, clique em AutoSoma, confira o intervalo e aperte Enter. O atalho é **Alt + =**.\n\nA SOMA **ignora textos**. Se um valor virou texto, ele fica de fora do total sem nenhum aviso.\n\n# Exemplo\nNa aba Gastos, escreva **Total** em G1 e `=SOMA(D2:D11)` em H1. O resultado é **2.408,00**. Troque o Cinema de 48 para 58 e o total vira 2.418,00. Depois volte para 48.\n\n# Exercício\n1. Faça o total em H1, como no exemplo.\n2. Numa célula vazia, compare `=SOMA(D2:D5)` com `=SOMA(D2;D5)`.\n3. Selecione D2 até D11 e olhe a barra na parte de baixo da janela: ela mostra média, contagem e soma sem nenhuma fórmula.\n\nResultados: 2.408,00 no total; 1.613,40 e 384,90 no passo 2.\n\n> Dica: deixe os totais ao lado ou em cima da lista, e não grudados embaixo. Assim você acrescenta linhas sem esbarrar neles.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Excel/ways-to-add-values-in-an-excel-spreadsheet"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que quer dizer o dois-pontos em D2:D11?",
+         "resposta": "\"Até\": de D2 até D11"
+        },
+        {
+         "pergunta": "O que a SOMA faz com um número que virou texto?",
+         "resposta": "Ignora, sem avisar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é a diferença entre =SOMA(D2:D5) e =SOMA(D2;D5)?",
+         "opcoes": [
+          "A segunda dá erro",
+          "A primeira soma quatro células; a segunda, só duas",
+          "Nenhuma, dão o mesmo resultado"
+         ],
+         "certa": 1,
+         "explicacao": "Dois-pontos é \"até\"; ponto e vírgula é \"e\"."
+        },
+        {
+         "pergunta": "O total está menor do que deveria, e não aparece nenhum erro. O que verificar primeiro?",
+         "opcoes": [
+          "Se algum valor virou texto",
+          "Se o arquivo está salvo",
+          "Se a coluna está larga o bastante"
+         ],
+         "certa": 0,
+         "explicacao": "Número alinhado à esquerda é texto, e a SOMA pula."
+        },
+        {
+         "pergunta": "Qual é o atalho do teclado para a AutoSoma?",
+         "resposta": "Alt + =",
+         "explicacao": "Ele escreve a SOMA com os números vizinhos já selecionados."
+        }
+       ]
+      },
+      {
+       "nome": "MÉDIA, MÁXIMO, MÍNIMO e contagens",
+       "pagina": "# Explicação\nTodas funcionam como a SOMA, com o intervalo entre parênteses:\n- `=MÉDIA(D2:D11)`: o valor médio;\n- `=MÁXIMO(D2:D11)`: o maior;\n- `=MÍNIMO(D2:D11)`: o menor;\n- `=CONT.NÚM(D2:D11)`: quantas células têm **número**;\n- `=CONT.VALORES(B2:B11)`: quantas células têm **qualquer coisa**;\n- `=CONTAR.VAZIO(D2:D11)`: quantas estão vazias.\n\nA MÉDIA **pula as células vazias**, mas **conta os zeros**. Um dia sem gasto deixado em branco não entra na média; com zero digitado, entra e puxa a média para baixo.\n\nUm valor muito fora do comum também distorce a média. Nesse caso, a função **MED** (mediana) conta melhor a história: ela põe tudo em ordem e pega o valor do meio.\n\n# Exemplo\nNa aba Gastos, a média é **240,80**, mas só três dos dez gastos passam disso. O aluguel de 1.200,00 puxou a média para cima. A mediana, `=MED(D2:D11)`, é **121,10**, bem mais perto de um gasto comum.\n\n# Exercício\n1. Em G2:G5 escreva **Média**, **Maior**, **Menor** e **Quantos**.\n2. Em H2:H5 faça as quatro fórmulas para a coluna Valor.\n3. Apague o valor do Cinema e veja o que muda na média. Digite **0** no lugar e compare. Depois volte para 48.\n\nResultados: 240,80; 1.200,00; 28,50; 10. Sem o Cinema, a média é 262,22; com zero, 236,00.\n\n> Dica: antes de confiar numa média, olhe o maior e o menor. Se um deles estiver muito longe do resto, mostre a mediana também.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/statistical-functions-reference",
+        "https://support.microsoft.com/pt-br/office/maneiras-de-contar-valores-em-uma-planilha-81335b1b-d5e8-4f42-ae72-245b948c45bd"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "A MÉDIA conta células vazias?",
+         "resposta": "Não; conta os zeros, mas pula as vazias"
+        },
+        {
+         "pergunta": "Qual é a diferença entre CONT.NÚM e CONT.VALORES?",
+         "resposta": "A primeira conta só números; a segunda, qualquer coisa preenchida"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Em dois dias você não gastou nada e deixou as células em branco. O que a MÉDIA faz?",
+         "opcoes": [
+          "Pula esses dias",
+          "Conta como zero",
+          "Mostra um erro"
+         ],
+         "certa": 0,
+         "explicacao": "Se os dias sem gasto devem entrar, digite 0."
+        },
+        {
+         "pergunta": "Qual função conta quantas pessoas há numa lista de nomes?",
+         "opcoes": [
+          "CONT.NÚM",
+          "SOMA",
+          "CONT.VALORES"
+         ],
+         "certa": 2,
+         "explicacao": "Nome é texto, e a CONT.NÚM só conta números."
+        },
+        {
+         "pergunta": "Nove gastos ficam perto de 100 e um é de 5.000. O que descreve melhor um gasto comum?",
+         "opcoes": [
+          "A média",
+          "O máximo",
+          "A mediana (MED)"
+         ],
+         "certa": 2,
+         "explicacao": "Um valor muito alto puxa a média, mas quase não mexe na mediana."
+        }
+       ]
+      },
+      {
+       "nome": "Copiar fórmulas: referências que andam",
+       "pagina": "# Explicação\nVocê escreve a fórmula **uma vez** e copia para as outras linhas. Ao copiar, os endereços **andam junto**: é a **referência relativa**.\n\nPara o Excel, `=B2*C2` escrita em D2 quer dizer: \"a célula duas à esquerda vezes a célula uma à esquerda\". Por isso, copiada para D3, ela vira `=B3*C3`.\n- Desceu uma linha: os **números** aumentam 1.\n- Foi uma coluna para a direita: as **letras** avançam 1.\n\nTrês jeitos de copiar:\n- arrastar a **alça de preenchimento**;\n- dar **dois cliques** na alça, para descer até o fim da lista;\n- copiar com Ctrl + C e colar com Ctrl + V.\n\n**Recortar** (Ctrl + X) é diferente: a fórmula muda de lugar, mas os endereços ficam como estavam.\n\n# Exemplo\nCrie a aba **Compras** com os títulos Produto, Preço, Quantidade e Total na linha 1:\n```\nProduto  Preço   Quantidade\nCaderno  18,90   3\nCaneta   2,50    10\nMochila  149,90  1\nEstojo   32,00   2\n```\nEm D2, digite `=B2*C2` e dê dois cliques na alça. As quatro linhas ficam prontas.\n\n# Exercício\n1. Monte a aba Compras e preencha a coluna Total.\n2. Clique em D4 e leia a fórmula. Antes de olhar, diga qual deve ser.\n3. Some os totais em D7.\n\nResultados: 56,70; 25,00; 149,90 e 64,00. A fórmula de D4 é `=B4*C4`, e a soma é 295,60.\n\n> Dica: depois de copiar, confira sempre a **última** linha. Se a fórmula dela aponta para a própria linha, o resto quase sempre está certo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/alternar-entre-refer%C3%AAncias-relativas-absolutas-e-mistas-dfec08cd-ae65-4f56-839e-5f0d8d0baca9",
+        "https://support.microsoft.com/pt-br/office/usar-refer%C3%AAncias-de-c%C3%A9lula-em-uma-f%C3%B3rmula-fe137a0d-1c39-4d6e-a9e0-e5ca61fcba03"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que acontece com =B2*C2 copiada uma linha para baixo?",
+         "resposta": "Vira =B3*C3"
+        },
+        {
+         "pergunta": "O que muda quando você recorta a fórmula em vez de copiar?",
+         "resposta": "Os endereços ficam como estavam"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "E2 tem =C2+D2. Você copia para E10. Qual fórmula aparece lá?",
+         "opcoes": [
+          "=C2+D2",
+          "=C10+D10",
+          "=C11+D11"
+         ],
+         "certa": 1,
+         "explicacao": "Desceu oito linhas, e os números também subiram oito."
+        },
+        {
+         "pergunta": "B1 tem =A1*2. Você copia para C1. O que aparece?",
+         "opcoes": [
+          "=A2*2",
+          "=B1*2",
+          "=A1*2"
+         ],
+         "certa": 1,
+         "explicacao": "Andou uma coluna para a direita, então a letra avança."
+        },
+        {
+         "pergunta": "Qual é o jeito mais rápido de levar uma fórmula até o fim de uma lista longa?",
+         "opcoes": [
+          "Dois cliques na alça de preenchimento",
+          "Digitar de novo em cada linha",
+          "Recortar e colar"
+         ],
+         "certa": 0,
+         "explicacao": "O Excel desce até onde a coluna vizinha tem dados."
+        }
+       ]
+      },
+      {
+       "nome": "O cifrão ($): travar uma referência",
+       "pagina": "# Explicação\nÀs vezes um endereço **não pode andar**: um desconto, uma taxa ou um total que fica numa célula só. O **cifrão** trava o que vem logo depois dele:\n- `$G$1`: trava a coluna **e** a linha. É a referência **absoluta**;\n- `G$1`: trava só a linha;\n- `$G1`: trava só a coluna.\n\nAs duas últimas são as **mistas**, úteis em tabelas que você copia para baixo e para o lado.\n\nO atalho é a tecla **F4**: com o cursor em cima do endereço, cada toque muda o tipo (`$G$1`, `G$1`, `$G1`, `G1`). Em muitos notebooks é **Fn + F4**. No celular, digite o cifrão à mão.\n\nComo decidir: ao copiar a fórmula, **este endereço deve andar?** Se não, trave.\n\n# Exemplo\nNa aba Compras, escreva **Desconto** em F1 e **10%** em G1. Em E1 escreva **Com desconto** e em E2 `=D2*(1-$G$1)`. Copie até E5. Cada linha usa o seu próprio total, mas todas usam o mesmo desconto.\n\nSem o cifrão, E3 usaria G2, que está vazia, e o desconto sumiria sem nenhum erro na tela.\n\n# Exercício\n1. Faça o exemplo e confira os quatro valores.\n2. Troque G1 para **20%** e veja a coluna toda mudar. Volte para 10%.\n3. **Tabuada:** numa aba nova, ponha 1 a 10 em B1:K1 e 1 a 10 em A2:A11. Em B2 escreva `=$A2*B$1` e copie para a tabela inteira.\n\nResultados: 51,03; 22,50; 134,91 e 57,60. Na tabuada, K11 dá 100.\n\n> Dica: a primeira linha certa e o resto zerado ou estranho é sinal clássico de cifrão faltando.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/alternar-entre-refer%C3%AAncias-relativas-absolutas-e-mistas-dfec08cd-ae65-4f56-839e-5f0d8d0baca9",
+        "https://www.youtube.com/watch?v=8bz_XmHG_3c"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que $G$1 faz?",
+         "resposta": "Trava a coluna e a linha: o endereço não anda ao copiar"
+        },
+        {
+         "pergunta": "Qual tecla põe e tira os cifrões?",
+         "resposta": "F4"
+        },
+        {
+         "pergunta": "Em G$1, o que está travado?",
+         "resposta": "Só a linha"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O desconto está em G1 e vale para todas as linhas. Como escrever em E2 para copiar para baixo?",
+         "opcoes": [
+          "=D2*(1-G1)",
+          "=D2*(1-$G$1)",
+          "=$D$2*(1-G1)"
+         ],
+         "certa": 1,
+         "explicacao": "D2 deve andar; o desconto deve ficar parado."
+        },
+        {
+         "pergunta": "Você copiou a fórmula, a primeira linha ficou certa e as outras ficaram sem desconto. O que aconteceu?",
+         "opcoes": [
+          "Faltou travar a célula do desconto",
+          "O Excel não aceita porcentagem",
+          "A coluna está com o formato errado"
+         ],
+         "certa": 0,
+         "explicacao": "O endereço andou para células vazias, que valem zero."
+        },
+        {
+         "pergunta": "O que acontece com $A2 quando você copia a fórmula uma linha abaixo e uma coluna à direita?",
+         "opcoes": [
+          "Vira $B3",
+          "Vira $B2",
+          "Vira $A3",
+          "Continua $A2"
+         ],
+         "certa": 2,
+         "explicacao": "A coluna está travada; a linha não."
+        }
+       ]
+      },
+      {
+       "nome": "Porcentagem na prática",
+       "pagina": "# Explicação\nPara o Excel, **10%** e **0,1** são o mesmo número. Com isso em mente, quase tudo se resolve com quatro contas:\n- **Quanto é tantos por cento de um valor?** `=B2*10%`\n- **Quanto uma parte representa do total?** `=parte/total`, com o formato Porcentagem.\n- **Como aumentar ou dar desconto?** `=B2*(1+10%)` e `=B2*(1-10%)`\n- **Quanto mudou?** `=(novo-antigo)/antigo`\n\nO **1** é o valor inteiro (100%). Somar 10% é ficar com 110%; descontar 10% é ficar com 90%.\n\nPara achar o preço **antes** do desconto, divida: `=90/(1-10%)` dá **100**.\n\n# Exemplo\nNa aba Gastos, o Supermercado (320,00) sobre o total (2.408,00) é `=D2/$H$1`. No formato Porcentagem, aparece **13,29%**. O cifrão no total deixa copiar a fórmula para as outras linhas.\n\nUma conta que foi de 200 para 250 subiu `=(250-200)/200`, ou **25%**. Se voltar de 250 para 200, cai **20%**, e não 25%, porque agora a base é 250.\n\n# Exercício\n1. Em F1 da aba Gastos escreva **% do total** e preencha a coluna com `=D2/$H$1`.\n2. Some a coluna F: tem que dar 100%.\n3. Um produto de R$ 80,00 subiu 15% e depois teve 15% de desconto. Quanto custa agora?\n\nResultados: o Aluguel é 49,83% do total; o produto passa por 92,00 e termina em 78,20, e não em 80,00.\n\n> Dica: aumento e desconto do mesmo tamanho **não se cancelam**, porque o segundo é calculado sobre outro valor.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/multiplicar-por-uma-porcentagem-b7485923-00c1-4d2c-b567-d74d568c4e8f",
+        "https://support.microsoft.com/pt-BR/Excel/format-numbers-as-percentages-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como calcular quanto uma parte representa do total?",
+         "resposta": "Parte dividida pelo total, no formato Porcentagem"
+        },
+        {
+         "pergunta": "Como dar 10% de desconto no valor de B2?",
+         "resposta": "=B2*(1-10%)"
+        },
+        {
+         "pergunta": "Como calcular a variação entre dois valores?",
+         "resposta": "(novo menos antigo) dividido pelo antigo"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Um preço em B2 vai subir 8%. Qual fórmula dá o preço novo?",
+         "opcoes": [
+          "=B2+8%",
+          "=B2*(1+8%)",
+          "=B2*8%"
+         ],
+         "certa": 1,
+         "explicacao": "B2+8% somaria só 0,08; B2*8% daria apenas o valor do aumento."
+        },
+        {
+         "pergunta": "A conta de luz foi de 200 para 150. Qual foi a variação?",
+         "opcoes": [
+          "Queda de 50%",
+          "Queda de 33%",
+          "Queda de 25%"
+         ],
+         "certa": 2,
+         "explicacao": "(150-200)/200 = -0,25."
+        },
+        {
+         "pergunta": "Com 20% de desconto, um produto saiu por 80. Quanto custava antes?",
+         "opcoes": [
+          "96",
+          "104",
+          "100"
+         ],
+         "certa": 2,
+         "explicacao": "80 dividido por (1-20%). Somar 20% a 80 daria 96, que está errado."
+        }
+       ]
+      },
+      {
+       "nome": "Arredondar de verdade com ARRED",
+       "pagina": "# Explicação\nDiminuir casas decimais muda só a **aparência**. O número inteiro continua guardado e entra nas contas. Para mudar o **valor**, use uma função:\n- `=ARRED(A2;2)`: arredonda para 2 casas, pela regra comum;\n- `=ARREDONDAR.PARA.CIMA(A2;0)`: sempre para cima;\n- `=ARREDONDAR.PARA.BAIXO(A2;0)`: sempre para baixo.\n\nO segundo número é a quantidade de **casas decimais**. Zero dá um inteiro, e um negativo arredonda dezenas ou centenas: `=ARRED(1284;-2)` dá **1300**.\n\nUse quando o valor arredondado é o que vale no mundo real: dinheiro que será pago, caixas que serão compradas, pessoas.\n\n# Exemplo\nUma conta de R$ 100,00 dividida por 3 dá 33,3333… Com formato de moeda, cada parte mostra **33,33**, mas a soma das três mostra **100,00**. Parece errado para quem soma no papel.\n\nCom `=ARRED(100/3;2)`, cada parte vale exatamente 33,33 e a soma dá **99,99**. O centavo que falta fica visível, e você decide quem paga.\n\n# Exercício\n1. Divida 250 por 7 e mostre com duas casas, primeiro só com o formato e depois com ARRED.\n2. Você precisa de 50 lembrancinhas, e a caixa vem com 12. Quantas caixas comprar? Use ARREDONDAR.PARA.CIMA.\n3. Arredonde 2.408 para a centena mais próxima.\n\nResultados: 35,71 nos dois casos, mas só o ARRED guarda 35,71; 5 caixas; 2.400.\n\n> Dica: arredonde no **fim** da conta. Arredondar em cada etapa vai acumulando pequenas diferenças.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/round-a-number"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Diminuir casas decimais muda o valor guardado?",
+         "resposta": "Não, só a aparência; quem muda o valor é o ARRED"
+        },
+        {
+         "pergunta": "O que é o segundo número em =ARRED(A2;2)?",
+         "resposta": "A quantidade de casas decimais"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Cabem 12 itens por caixa e você tem 50 itens. Qual função dá o número de caixas?",
+         "opcoes": [
+          "ARREDONDAR.PARA.BAIXO",
+          "ARREDONDAR.PARA.CIMA",
+          "ARRED"
+         ],
+         "certa": 1,
+         "explicacao": "50/12 é 4,17. ARRED daria 4, e sobrariam itens sem caixa."
+        },
+        {
+         "pergunta": "Quanto dá =ARRED(2,345;1)?",
+         "opcoes": [
+          "2,3",
+          "2,4",
+          "2",
+          "2,35"
+         ],
+         "certa": 0,
+         "explicacao": "Uma casa decimal: o algarismo seguinte é 4, então não sobe."
+        },
+        {
+         "pergunta": "Três células mostram 33,33, mas a soma mostra 100,00. Por quê?",
+         "opcoes": [
+          "Uma das células virou texto",
+          "A SOMA errou por um centavo",
+          "O formato esconde as outras casas, que entram na soma"
+         ],
+         "certa": 2,
+         "explicacao": "Cada célula guarda 33,3333…"
+        }
+       ]
+      },
+      {
+       "nome": "Contas entre abas",
+       "pagina": "# Explicação\nUma fórmula pode usar células de **outra aba**. O endereço ganha o nome da aba e uma **exclamação** na frente:\n- `=Gastos!H1` traz o valor de H1 da aba Gastos;\n- `=SOMA(Gastos!D2:D11)` soma um intervalo de lá.\n\nSe o nome da aba tem espaço, ele vai entre **aspas simples**: `='Gastos de novembro'!H1`.\n\nO jeito mais seguro é **não digitar**: escreva `=`, clique na outra aba, clique na célula e aperte Enter. O Excel escreve tudo, com aspas e exclamação.\n\nPara somar a **mesma célula em várias abas**, use a primeira e a última com dois-pontos: `=SOMA(Jan:Dez!H1)`. Entram todas as abas que estiverem **entre** as duas, na ordem em que aparecem embaixo da tela.\n\n# Exemplo\nCrie a aba **Resumo**. Em A1 escreva **Total do mês** e em B1 `=Gastos!H1`. Aparece **2.408,00**. Mude um valor na aba Gastos e volte ao Resumo: ele já está atualizado.\n\n# Exercício\n1. Na aba Resumo, traga da aba Gastos o total, a média e o maior gasto (B1, B2 e B3).\n2. Renomeie a aba Gastos para **Gastos nov** e olhe a fórmula de B1. Depois volte o nome para **Gastos**.\n3. Crie as abas Jan, Fev e Mar, cada uma com um número em A1, e some as três com uma fórmula só.\n\nResultados: 2.408,00; 240,80 e 1.200,00. Com o nome novo, a fórmula vira `='Gastos nov'!H1` sozinha. A soma do passo 3 é `=SOMA(Jan:Mar!A1)`.\n\n> Dica: guarde os dados numa aba e os resultados em outra. Você mexe nos dados sem medo de estragar as contas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/create-or-change-a-cell-reference"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como se escreve a célula H1 da aba Gastos?",
+         "resposta": "Gastos!H1"
+        },
+        {
+         "pergunta": "O que muda quando o nome da aba tem espaço?",
+         "resposta": "Ele vai entre aspas simples"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é o jeito mais seguro de apontar para outra aba?",
+         "opcoes": [
+          "Digitar = e clicar na célula da outra aba",
+          "Copiar o valor e colar no Resumo",
+          "Decorar e digitar o endereço"
+         ],
+         "certa": 0,
+         "explicacao": "Clicando, o Excel escreve o nome com as aspas e a exclamação. Colar o valor não atualiza."
+        },
+        {
+         "pergunta": "O que faz =SOMA(Jan:Mar!B10)?",
+         "opcoes": [
+          "Soma as dez primeiras linhas de Jan e Mar",
+          "Soma a célula B10 de todas as abas entre Jan e Mar",
+          "Soma só a B10 de Jan e a de Mar, sem as do meio"
+         ],
+         "certa": 1,
+         "explicacao": "Entram a primeira, a última e todas as que estiverem entre elas."
+        },
+        {
+         "pergunta": "Você renomeou a aba Gastos. O que acontece com as fórmulas que apontam para ela?",
+         "opcoes": [
+          "Todas dão erro #REF!",
+          "Passam a apontar para a primeira aba",
+          "O Excel atualiza o nome nelas"
+         ],
+         "certa": 2,
+         "explicacao": "Renomear é seguro. Excluir a aba é que quebra as fórmulas."
+        }
+       ]
+      },
+      {
+       "nome": "Erros: o que cada um quer dizer",
+       "pagina": "# Explicação\nUm erro é um recado: cada nome aponta um tipo de problema.\n- **#DIV/0!**: divisão por zero ou por célula vazia.\n- **#VALOR!**: a conta recebeu texto onde esperava número.\n- **#NOME?**: nome de função errado ou texto sem aspas.\n- **#REF!**: a fórmula aponta para uma célula que foi excluída.\n- **#N/D**: a busca não achou o valor.\n- **#NÚM!**: número impossível, como a raiz de um negativo.\n- **#DESPEJAR!**: o resultado precisa de várias células e há algo no caminho.\n- **#####**: não é erro, só falta largura na coluna.\n\nComo investigar, nesta ordem:\n1. Clique na célula e leia a fórmula: as células usadas ficam coloridas.\n2. Confira cada uma delas. O erro pode ter vindo de longe.\n3. Se ainda não achou, use **Fórmulas › Avaliar Fórmula**, que faz a conta passo a passo.\n\nHá também o aviso de **referência circular**: a fórmula usa a própria célula onde está, como uma SOMA que inclui o próprio total.\n\n# Exemplo\nUma divisão `=B2/C2` mostra **#DIV/0!** porque C2 está vazia. O erro não está na fórmula, e sim no dado que falta. Preencheu C2, sumiu.\n\n# Exercício\nProvoque cada erro numa aba de rascunho e corrija:\n1. `=10/0`\n2. `=SOM(1;2)`\n3. `=\"abc\"+1`\n4. Escreva `=A1+B1`, exclua a coluna B inteira e veja o que acontece. Desfaça com Ctrl + Z.\n\nResultados: #DIV/0!; #NOME?; #VALOR!; #REF!.\n\n> Dica: quando dezenas de células mostram erro, procure a **primeira** da corrente. Corrigir uma costuma limpar todas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/how-to-avoid-broken-formulas-in-excel",
+        "https://support.microsoft.com/pt-br/excel/how-to-correct-a-value-error"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que quer dizer #REF!?",
+         "resposta": "A fórmula aponta para uma célula que foi excluída"
+        },
+        {
+         "pergunta": "O que o erro #NOME? indica?",
+         "resposta": "Nome de função errado ou texto sem aspas"
+        },
+        {
+         "pergunta": "O que quer dizer #N/D?",
+         "resposta": "A busca não achou o valor"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você digita =SOMAA(D2:D11). O que aparece?",
+         "opcoes": [
+          "#REF!",
+          "#VALOR!",
+          "#NOME?"
+         ],
+         "certa": 2,
+         "explicacao": "O Excel não conhece uma função com esse nome."
+        },
+        {
+         "pergunta": "Depois de excluir uma coluna, várias fórmulas mostraram #REF!. Qual é a primeira coisa a fazer?",
+         "opcoes": [
+          "Desfazer com Ctrl + Z",
+          "Alargar as colunas",
+          "Apagar as fórmulas com erro"
+         ],
+         "certa": 0,
+         "explicacao": "Desfazer traz a coluna e as referências de volta. Depois você ajusta as fórmulas com calma."
+        },
+        {
+         "pergunta": "Qual destes não é um erro de fórmula?",
+         "opcoes": [
+          "#N/D",
+          "#####",
+          "#DIV/0!"
+         ],
+         "certa": 1,
+         "explicacao": "É só a coluna estreita: alargue e o número aparece."
+        }
+       ]
+      }
+     ],
+     "descricao": "Escreva, copie e corrija fórmulas entendendo o que cada parte faz.",
+     "pagina": "Fórmula é só uma conta que o Excel refaz sozinho. Nesta trilha você começa do sinal de igual e chega às porcentagens, ao cifrão e às contas entre abas, que são a base de tudo o que vem depois.\n\nVocê vai montar uma **planilha de treino** no primeiro tópico e usar a mesma até o fim desta parte. Guarde o arquivo: cada exercício traz o resultado esperado, para você conferir sozinho.\n\nAo terminar, você consegue montar os totais de uma lista, copiar uma fórmula para cem linhas sem ela quebrar e entender qualquer mensagem de erro.",
+     "prova": [
+      {
+       "pergunta": "Qual destas entradas o Excel trata como fórmula?",
+       "opcoes": [
+        "\"B2*C2\"",
+        "=B2*C2",
+        "B2*C2"
+       ],
+       "certa": 1,
+       "explicacao": "Toda fórmula começa com o sinal de igual."
+      },
+      {
+       "pergunta": "Quanto dá =(10+20)/2+5?",
+       "opcoes": [
+        "20",
+        "25",
+        "17,5"
+       ],
+       "certa": 0,
+       "explicacao": "Primeiro o parêntese (30), depois a divisão (15) e no fim a soma."
+      },
+      {
+       "pergunta": "Qual fórmula soma só as células B2 e B9?",
+       "opcoes": [
+        "=SOMA(B2,B9)",
+        "=SOMA(B2;B9)",
+        "=SOMA(B2:B9)"
+       ],
+       "certa": 1,
+       "explicacao": "Ponto e vírgula é \"e\"; dois-pontos é \"até\"."
+      },
+      {
+       "pergunta": "Numa lista de notas, um aluno faltou e a célula ficou vazia. Como a MÉDIA trata essa nota?",
+       "opcoes": [
+        "Não conta",
+        "Mostra #DIV/0!",
+        "Conta como zero"
+       ],
+       "certa": 0,
+       "explicacao": "Se a falta vale zero, é preciso digitar 0."
+      },
+      {
+       "pergunta": "A taxa está em B1 e os valores começam em A4. Qual fórmula em B4 pode ser copiada para baixo?",
+       "opcoes": [
+        "=A4*$B$1",
+        "=A4*B1",
+        "=$A$4*B1"
+       ],
+       "certa": 0,
+       "explicacao": "O valor anda com a linha; a taxa fica parada."
+      },
+      {
+       "pergunta": "Um serviço foi de 80 para 100. Qual foi o aumento?",
+       "opcoes": [
+        "80%",
+        "20%",
+        "25%"
+       ],
+       "certa": 2,
+       "explicacao": "(100-80)/80 = 0,25. A base é sempre o valor antigo."
+      },
+      {
+       "pergunta": "Uma célula mostra #VALOR!. O que procurar?",
+       "opcoes": [
+        "Uma divisão por zero",
+        "Uma coluna excluída",
+        "Um texto no lugar de um número"
+       ],
+       "certa": 2,
+       "explicacao": "Divisão por zero é #DIV/0!, e célula excluída é #REF!."
+      },
+      {
+       "pergunta": "Como trazer, para outra aba, o valor da célula H1 da aba Gastos?",
+       "resposta": "=Gastos!H1",
+       "explicacao": "Nome da aba, exclamação e endereço da célula."
+      }
+     ]
+    },
+    {
+     "nome": "Funções do dia a dia",
+     "topicos": [
+      {
+       "nome": "SE: decidir com uma condição",
+       "pagina": "# Explicação\nA função **SE** faz uma pergunta de sim ou não e devolve uma resposta para cada caso:\n\n`=SE(pergunta; resposta se sim; resposta se não)`\n\nLeia em voz alta: \"**se** D2 for maior que 200, **então** Alto, **senão** Normal\":\n\n`=SE(D2>200;\"Alto\";\"Normal\")`\n\nTrês detalhes que evitam quase todos os erros:\n- **texto** vai sempre entre aspas; número e endereço, não;\n- `\"\"` (duas aspas juntas) deixa a célula **com cara de vazia**;\n- a resposta pode ser uma **conta**: `=SE(D2>200;D2*5%;0)`.\n\n# Exemplo\nNa aba Gastos, escreva **Situação** em I1 e `=SE(D2>200;\"Alto\";\"Normal\")` em I2. Copie até a linha 11. Saem como Alto: Supermercado, Aluguel e Dentista.\n\n# Exercício\n1. Faça a coluna Situação do exemplo.\n2. Escreva o limite **200** numa célula, como K1, e troque o número da fórmula por `$K$1`. Mude o limite para 100 e veja a coluna mudar. Volte para 200.\n3. Em J1 escreva **Aviso** e faça uma fórmula que mostre \"Pagar no Pix\" quando a forma for Pix e nada quando não for.\n\nResultados: 3 gastos altos com limite 200 e 5 com limite 100. No passo 3: `=SE(E2=\"Pix\";\"Pagar no Pix\";\"\")`, que aparece em 5 linhas.\n\n> Dica: se a fórmula não faz o que você quer, teste só a pergunta. Digite `=D2>200` numa célula vazia e veja se sai VERDADEIRO ou FALSO.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/Excel/functions/if-function",
+        "https://www.hashtagtreinamentos.com/funcao-se-excel",
+        "https://www.youtube.com/watch?v=0egFdBo5Vqc"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as três partes da função SE?",
+         "resposta": "A pergunta, a resposta se sim e a resposta se não"
+        },
+        {
+         "pergunta": "Como fazer o SE deixar a célula com cara de vazia?",
+         "resposta": "Com duas aspas juntas: \"\""
+        },
+        {
+         "pergunta": "O que precisa de aspas dentro do SE?",
+         "resposta": "Os textos; números e endereços, não"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A2 tem 7. O que mostra =SE(A2>=7;\"Aprovado\";\"Reprovado\")?",
+         "opcoes": [
+          "VERDADEIRO",
+          "Aprovado",
+          "Reprovado"
+         ],
+         "certa": 1,
+         "explicacao": "O sinal >= inclui o próprio 7."
+        },
+        {
+         "pergunta": "=SE(D2>200;Alto;Normal) mostra #NOME?. O que falta?",
+         "opcoes": [
+          "Um parêntese no fim",
+          "As aspas em \"Alto\" e \"Normal\"",
+          "Um cifrão em D2"
+         ],
+         "certa": 1,
+         "explicacao": "Sem aspas, o Excel procura uma função ou um nome chamado Alto."
+        },
+        {
+         "pergunta": "Qual fórmula dá 5% de taxa só quando D2 passa de 200?",
+         "opcoes": [
+          "=SE(D2*5%;D2>200;0)",
+          "=SE(D2>200;D2*5%;0)",
+          "=SE(D2>200;\"D2*5%\";0)"
+         ],
+         "certa": 1,
+         "explicacao": "Entre aspas, a conta viraria só um texto."
+        }
+       ]
+      },
+      {
+       "nome": "E, OU e NÃO: juntar condições",
+       "pagina": "# Explicação\nQuando uma pergunta só não basta, estas funções juntam várias:\n- `E(…)`: VERDADEIRO se **todas** forem verdadeiras;\n- `OU(…)`: VERDADEIRO se **pelo menos uma** for;\n- `NÃO(…)`: inverte a resposta.\n\nElas entram no lugar da **pergunta** do SE:\n\n`=SE(E(C2=\"Alimentação\";D2>80);\"Rever\";\"\")`\n\nCada condição é uma pergunta **completa**. Para saber se C2 é Moradia ou Saúde, repita o C2: `OU(C2=\"Moradia\";C2=\"Saúde\")`. Escrever `C2=\"Moradia\";\"Saúde\"` não funciona.\n\nAo comparar textos, o Excel não liga para maiúsculas: \"moradia\" e \"Moradia\" são iguais. Já um **espaço a mais** faz diferença.\n\n# Exemplo\nQuais gastos são essenciais? `=SE(OU(C2=\"Moradia\";C2=\"Saúde\");\"Essencial\";\"Outros\")` marca Aluguel, Farmácia, Luz e Dentista.\n\nE quais são de Alimentação **e** passam de 80? Com a fórmula do E, sobram Supermercado e Restaurante. A Feira, de 74,40, fica de fora.\n\n# Exercício\n1. Em L1 escreva **Tipo** e marque Essencial ou Outros, como no exemplo.\n2. Em M1 escreva **Rever** e marque os gastos no Cartão acima de 100.\n3. Diga em palavras o que faz `=SE(NÃO(E2=\"Pix\");\"Confere a fatura\";\"\")`.\n\nResultados: 4 essenciais; no passo 2, `=SE(E(E2=\"Cartão\";D2>100);\"Rever\";\"\")` marca Supermercado, Gasolina e Dentista. O passo 3 marca tudo o que não foi no Pix.\n\n> Dica: em português, \"quero os de Moradia **e** os de Saúde\" pede um **OU** na fórmula. Uma linha não pode ser das duas categorias ao mesmo tempo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/using-if-with-and-or-and-not-functions-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quando a função E devolve VERDADEIRO?",
+         "resposta": "Só quando todas as condições são verdadeiras"
+        },
+        {
+         "pergunta": "Quando a função OU devolve VERDADEIRO?",
+         "resposta": "Quando pelo menos uma condição é verdadeira"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer marcar os gastos de Lazer e também os de Transporte. Qual função usa?",
+         "opcoes": [
+          "OU",
+          "E",
+          "NÃO"
+         ],
+         "certa": 0,
+         "explicacao": "Nenhum gasto é das duas categorias ao mesmo tempo, então E nunca seria verdadeiro."
+        },
+        {
+         "pergunta": "D2 tem 90 e C2 tem Alimentação. Quanto dá =E(C2=\"Alimentação\";D2>100)?",
+         "opcoes": [
+          "VERDADEIRO",
+          "#VALOR!",
+          "FALSO"
+         ],
+         "certa": 2,
+         "explicacao": "A primeira condição passa, mas a segunda não. O E exige as duas."
+        },
+        {
+         "pergunta": "Qual destas está escrita do jeito certo?",
+         "opcoes": [
+          "OU(C2=\"Moradia\";C2=\"Saúde\")",
+          "C2=OU(\"Moradia\";\"Saúde\")",
+          "OU(C2=\"Moradia\";\"Saúde\")"
+         ],
+         "certa": 0,
+         "explicacao": "Cada condição precisa ser uma comparação completa."
+        }
+       ]
+      },
+      {
+       "nome": "SES e SE dentro de SE: várias faixas",
+       "pagina": "# Explicação\nPara mais de duas respostas, use a função **SES**. Ela recebe pares de **condição; resposta** e fica com o **primeiro** que for verdadeiro:\n\n`=SES(D2>=500;\"Muito alto\";D2>=200;\"Alto\";D2>=50;\"Médio\";VERDADEIRO;\"Baixo\")`\n\nO par final, `VERDADEIRO;\"Baixo\"`, é o \"senão\": pega tudo o que sobrou. Sem ele, um valor fora das faixas mostra **#N/D**.\n\n**A ordem importa.** Comece pela faixa mais alta e desça. Se `D2>=50` viesse primeiro, um gasto de 1.200 pararia ali e sairia como Médio.\n\nA SES existe do **Excel 2019** em diante, no Microsoft 365 e na web. Em versões antigas, coloca-se um SE dentro do outro:\n\n`=SE(D2>=500;\"Muito alto\";SE(D2>=200;\"Alto\";SE(D2>=50;\"Médio\";\"Baixo\")))`\n\n# Exemplo\nNa aba Gastos, a fórmula dá: Aluguel **Muito alto**; Supermercado e Dentista **Alto**; Táxi e Cinema **Baixo**; os outros cinco, **Médio**.\n\n# Exercício\n1. Em N1 escreva **Faixa** e aplique a fórmula do exemplo nas dez linhas.\n2. Troque a ordem, pondo `D2>=50` primeiro, e veja o que acontece. Depois desfaça.\n3. Monte uma fórmula de nota: 9 ou mais é \"Ótimo\", 7 ou mais é \"Bom\", 5 ou mais é \"Recuperação\" e o resto é \"Reprovado\".\n\nResultados: 1 Muito alto, 2 Alto, 5 Médio e 2 Baixo. No passo 2, Muito alto e Alto somem da coluna.\n\n> Dica: passou de quatro ou cinco faixas? Guarde as faixas numa tabelinha e use uma função de busca, que você vê na próxima trilha. Mudar uma tabela é mais fácil do que mudar uma fórmula longa.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-ses-36329a26-37b2-467c-972b-4a39bd951d45",
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-se-f%C3%B3rmulas-aninhadas-e-evitando-armadilhas-0b22ff44-f149-44ba-aeb5-4ef99da241c8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Na função SES, qual resposta vale quando duas condições são verdadeiras?",
+         "resposta": "A primeira da ordem"
+        },
+        {
+         "pergunta": "Para que serve o par final VERDADEIRO na SES?",
+         "resposta": "Para pegar tudo o que sobrou, como um \"senão\""
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "D2 tem 1200. O que mostra =SES(D2>=50;\"Médio\";D2>=500;\"Muito alto\")?",
+         "opcoes": [
+          "Muito alto",
+          "#N/D",
+          "Médio"
+         ],
+         "certa": 2,
+         "explicacao": "A SES para na primeira condição verdadeira, e 1200 já passa de 50."
+        },
+        {
+         "pergunta": "A SES mostrou #N/D numa linha. Qual é a causa mais provável?",
+         "opcoes": [
+          "Há um texto sem aspas",
+          "A coluna foi excluída",
+          "Nenhuma condição foi verdadeira"
+         ],
+         "certa": 2,
+         "explicacao": "Um par final com VERDADEIRO resolve."
+        },
+        {
+         "pergunta": "Seu Excel é o 2016 e não tem a SES. O que usar?",
+         "opcoes": [
+          "Um SE dentro do outro",
+          "A função E",
+          "A função SOMA"
+         ],
+         "certa": 0,
+         "explicacao": "Cada \"senão\" recebe um novo SE."
+        }
+       ]
+      },
+      {
+       "nome": "CONT.SE e CONT.SES: contar com critério",
+       "pagina": "# Explicação\nEstas funções respondem \"**quantos**?\":\n- `=CONT.SE(onde;critério)`: conta com **um** critério;\n- `=CONT.SES(onde1;critério1;onde2;critério2;…)`: conta com **vários**, e a linha só entra se atender a **todos**.\n\nQuantos gastos de Alimentação? `=CONT.SE(C2:C11;\"Alimentação\")`\n\nE de Alimentação no Cartão? `=CONT.SES(C2:C11;\"Alimentação\";E2:E11;\"Cartão\")`\n\nO critério pode estar numa **célula**, sem aspas: `=CONT.SE(C2:C11;P1)`. Assim você troca a palavra em P1 e a resposta muda.\n\nOs intervalos precisam ter o **mesmo tamanho**: C2:C11 com E2:E11. Se um deles for mais curto, a CONT.SES mostra **#VALOR!**.\n\n# Exemplo\nPara achar **repetidos** numa coluna, conte quantas vezes cada valor aparece: `=CONT.SE($B$2:$B$11;B2)`. Tudo o que der mais que 1 está repetido.\n\n# Exercício\n1. Conte os gastos de Alimentação e os de Transporte.\n2. Conte quantos foram pagos no Pix.\n3. Conte os de Alimentação pagos no Cartão.\n4. Repita o passo 1 com o critério numa célula.\n\nResultados: 3 e 2; 5; 2.\n\n> Dica: deu zero e você sabe que existe? Compare as duas palavras letra por letra. Costuma ser um espaço no fim ou um acento a menos.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-cont-ses-dda3dc6e-f74e-4aee-88bc-aa8c2a866842"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre CONT.SE e CONT.SES?",
+         "resposta": "A CONT.SE usa um critério; a CONT.SES, vários ao mesmo tempo"
+        },
+        {
+         "pergunta": "Como achar repetidos com CONT.SE?",
+         "resposta": "Contar cada valor na própria coluna: mais que 1 é repetido"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que conta =CONT.SES(C2:C11;\"Saúde\";E2:E11;\"Pix\")?",
+         "opcoes": [
+          "Gastos de Saúde pagos no Pix",
+          "Gastos de Saúde mais todos os do Pix",
+          "Gastos que não são de Saúde nem do Pix"
+         ],
+         "certa": 0,
+         "explicacao": "Na CONT.SES, a linha precisa atender a todos os critérios."
+        },
+        {
+         "pergunta": "O critério está escrito na célula P1. Como fica a fórmula?",
+         "opcoes": [
+          "=CONT.SE(C2:C11;\"P1\")",
+          "=CONT.SE(C2:C11;P1)",
+          "=CONT.SE(P1;C2:C11)"
+         ],
+         "certa": 1,
+         "explicacao": "Com aspas, o Excel procuraria o texto P1."
+        },
+        {
+         "pergunta": "A CONT.SES mostrou #VALOR!. O que verificar primeiro?",
+         "opcoes": [
+          "Se há números negativos",
+          "Se a coluna está larga",
+          "Se os intervalos têm o mesmo tamanho"
+         ],
+         "certa": 2,
+         "explicacao": "C2:C11 com E2:E10, por exemplo, não funciona."
+        }
+       ]
+      },
+      {
+       "nome": "SOMASE e SOMASES: somar por categoria",
+       "pagina": "# Explicação\nSe você aprender **uma** função desta trilha, que seja esta. A SOMASES responde \"**quanto**?\" com filtros:\n\n`=SOMASES(o que somar; onde procurar; critério)`\n\nQuanto foi para Alimentação? `=SOMASES(D2:D11;C2:C11;\"Alimentação\")`\n\nPara mais filtros, acrescente outros pares de onde e critério:\n\n`=SOMASES(D2:D11;C2:C11;\"Alimentação\";E2:E11;\"Cartão\")`\n\nExiste também a **SOMASE**, mais antiga, que aceita um critério só e tem a ordem **trocada**: o que somar vem **no fim**. Para não confundir, use sempre a SOMASES, mesmo com um critério.\n\n# Exemplo\nUm resumo por categoria, na aba **Resumo**. Em A5:A9 escreva as cinco categorias. Em B5:\n\n`=SOMASES(Gastos!$D$2:$D$11;Gastos!$C$2:$C$11;A5)`\n\nCopie até B9. Os intervalos ficam travados e só o critério anda.\n\n# Exercício\n1. Monte o resumo do exemplo com Alimentação, Transporte, Moradia, Saúde e Lazer.\n2. Some os cinco em B10 e compare com o total da aba Gastos.\n3. Em C5, some só o que foi no Cartão, e copie até C9.\n\nResultados: 480,00; 208,50; 1.356,60; 314,90 e 48,00. A soma é 2.408,00. No Cartão: 405,60; 180,00; 0; 314,90 e 0.\n\n> Dica: sempre confira se a soma do resumo bate com o total da lista. Se faltar valor, existe uma categoria escrita de outro jeito.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-somases-c9e748f5-7ea7-455d-9406-611cebce642b",
+        "https://support.microsoft.com/pt-br/excel/functions/sumif-function",
+        "https://www.youtube.com/watch?v=yi8mPjeyAis"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Na SOMASES, o que vem primeiro?",
+         "resposta": "O que somar"
+        },
+        {
+         "pergunta": "Qual é a diferença de ordem na SOMASE?",
+         "resposta": "O que somar vem no fim"
+        },
+        {
+         "pergunta": "Como conferir um resumo por categoria?",
+         "resposta": "Comparar a soma dele com o total da lista"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual fórmula soma o que foi gasto com Moradia?",
+         "opcoes": [
+          "=SOMASES(C2:C11;D2:D11;\"Moradia\")",
+          "=SOMASES(D2:D11;C2:C11;\"Moradia\")",
+          "=SOMASES(C2:C11;\"Moradia\";D2:D11)"
+         ],
+         "certa": 1,
+         "explicacao": "Primeiro o que somar, depois onde procurar e o critério."
+        },
+        {
+         "pergunta": "O resumo por categoria soma menos que o total da lista. O que deve ter acontecido?",
+         "opcoes": [
+          "A SOMASES só soma números inteiros",
+          "A SOMASES arredonda os valores",
+          "Há uma categoria escrita de outro jeito na lista"
+         ],
+         "certa": 2,
+         "explicacao": "\"Transporte\" e \"Transportes\", por exemplo, são textos diferentes."
+        },
+        {
+         "pergunta": "Ao copiar a SOMASES para baixo, o que deve andar?",
+         "opcoes": [
+          "Só o critério",
+          "Só o intervalo de soma",
+          "Tudo"
+         ],
+         "certa": 0,
+         "explicacao": "Os intervalos ficam travados com cifrão, sempre na mesma lista."
+        }
+       ]
+      },
+      {
+       "nome": "Critérios que funcionam: maior que, datas e curingas",
+       "pagina": "# Explicação\nO mesmo jeito de escrever critérios vale para CONT.SES, SOMASES, **MÉDIASES** (média), **MÁXIMOSES** (maior) e **MÍNIMOSES** (menor):\n- `\"Pix\"`: igual a Pix;\n- `\"<>Moradia\"`: diferente de Moradia;\n- `\">100\"`: maior que 100, com o sinal **dentro** das aspas;\n- `\">\"&K1`: maior que o valor de K1, com o sinal nas aspas e a célula **fora**, ligada por `&`;\n- `\"Super*\"`: começa com Super;\n- `\"*feira*\"`: tem feira em qualquer lugar.\n\nO `*` vale por qualquer quantidade de letras, e o `?` por uma letra só. São os **curingas**, e só funcionam com textos.\n\nPara um **período**, use a mesma coluna duas vezes, com início e fim. A função **DATA(ano;mês;dia)** monta a data sem depender do idioma do computador.\n\n# Exemplo\nQuanto foi gasto de 10 a 20 de novembro?\n\n`=SOMASES(D2:D11;A2:A11;\">=\"&DATA(2026;11;10);A2:A11;\"<=\"&DATA(2026;11;20))`\n\nO resultado é **544,60**: Restaurante, Gasolina, Cinema, Feira e Luz.\n\n# Exercício\n1. Some os gastos acima de 100.\n2. Some tudo, menos Moradia.\n3. Calcule a média dos gastos de Alimentação com MÉDIASES.\n4. Some os gastos cuja descrição começa com Super.\n\nResultados: 2.106,60; 1.051,40; 160,00; 320,00.\n\n> Dica: escreva as datas de início e fim em duas células e use `\">=\"&K2` e `\"<=\"&K3`. Você muda o período sem tocar na fórmula.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/somar-valores-com-base-em-v%C3%A1rias-condi%C3%A7%C3%B5es-e610ae0f-4d27-480c-9119-eb644f1e847e",
+        "https://support.microsoft.com/pt-br/office/m%C3%A9diases-fun%C3%A7%C3%A3o-m%C3%A9diases-48910c45-1fc0-4389-a028-f7c5c3001690"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como escrever o critério \"maior que o valor de K1\"?",
+         "resposta": "\">\"&K1"
+        },
+        {
+         "pergunta": "O que faz o asterisco num critério?",
+         "resposta": "Vale por qualquer quantidade de letras"
+        },
+        {
+         "pergunta": "Como filtrar um período na SOMASES?",
+         "resposta": "Usar a coluna de datas duas vezes: >= início e <= fim"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual critério encontra \"Supermercado\" e \"Super Feira\"?",
+         "opcoes": [
+          "\"Super?\"",
+          "\"Super*\"",
+          "\">Super\""
+         ],
+         "certa": 1,
+         "explicacao": "O ? vale por uma letra só."
+        },
+        {
+         "pergunta": "K1 tem 100. Qual critério quer dizer \"maior que K1\"?",
+         "opcoes": [
+          "\">K1\"",
+          ">K1",
+          "\">\"&K1"
+         ],
+         "certa": 2,
+         "explicacao": "Com K1 dentro das aspas, o Excel compararia com o texto K1."
+        },
+        {
+         "pergunta": "Qual critério deixa Moradia de fora?",
+         "opcoes": [
+          "\"<>Moradia\"",
+          "\"-Moradia\"",
+          "\"NÃO Moradia\""
+         ],
+         "certa": 0,
+         "explicacao": "O sinal <> quer dizer \"diferente de\"."
+        }
+       ]
+      },
+      {
+       "nome": "SEERRO sem esconder problema",
+       "pagina": "# Explicação\nA **SEERRO** troca uma mensagem de erro por algo que você escolhe:\n\n`=SEERRO(fórmula; o que mostrar se der erro)`\n\nServe para erros **esperados**: uma divisão em que o valor ainda não foi preenchido ou uma busca que pode não achar.\n\nO perigo é que ela esconde **qualquer** erro, até um nome de função digitado errado. Por isso:\n1. Faça a fórmula funcionar **sem** a SEERRO.\n2. Entenda quando o erro aparece.\n3. Só então envolva a fórmula.\n\nPrefira uma mensagem que explique, como \"Falta a quantidade\", a um zero. O **zero mente**: ele entra na soma e na média como se fosse um valor de verdade.\n\nPara buscas, existe a **SENÃODISP**, que troca só o **#N/D** e deixa os outros erros à mostra.\n\n# Exemplo\nO preço por unidade é `=B2/C2`. Enquanto C2 está vazia, aparece #DIV/0!. Com `=SEERRO(B2/C2;\"Falta a quantidade\")`, a célula diz o que fazer.\n\n# Exercício\n1. Numa aba de rascunho, faça a divisão do exemplo com C2 vazia.\n2. Envolva com SEERRO e preencha C2 para ver a mensagem sumir.\n3. Digite `=SEERRO(SOM(1;2);0)`. O resultado é 0. Por que isso é perigoso?\n\nResultado do passo 3: o nome certo é SOMA. A SEERRO escondeu o #NOME?, e o zero parece uma resposta válida.\n\n> Dica: quando for revisar uma planilha dos outros, procure SEERRO com 0 ou com \"\". É onde os problemas costumam estar escondidos.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Excel/iferror-function"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a SEERRO faz?",
+         "resposta": "Mostra outro valor quando a fórmula dá erro"
+        },
+        {
+         "pergunta": "Qual é o perigo da SEERRO?",
+         "resposta": "Esconder qualquer erro, até o de digitação"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é o melhor momento de colocar a SEERRO?",
+         "opcoes": [
+          "Antes de escrever a fórmula",
+          "Depois que a fórmula já funciona",
+          "Em todas as fórmulas, por garantia"
+         ],
+         "certa": 1,
+         "explicacao": "Primeiro entenda o erro; depois decida o que mostrar."
+        },
+        {
+         "pergunta": "Por que mostrar 0 no lugar do erro pode ser ruim?",
+         "opcoes": [
+          "Porque o Excel não aceita zero",
+          "Porque o zero deixa a planilha lenta",
+          "Porque o zero entra na soma e na média como valor de verdade"
+         ],
+         "certa": 2,
+         "explicacao": "Uma mensagem deixa claro que falta um dado."
+        },
+        {
+         "pergunta": "Qual função troca só o erro #N/D?",
+         "opcoes": [
+          "SENÃODISP",
+          "SEERRO",
+          "SES"
+         ],
+         "certa": 0,
+         "explicacao": "Os outros erros continuam aparecendo, o que é bom."
+        }
+       ]
+      },
+      {
+       "nome": "Datas: HOJE, DIA, MÊS e ANO",
+       "pagina": "# Explicação\nNa parte 1 você viu que uma data é um **número de dias**. Estas funções aproveitam isso:\n- `=HOJE()`: a data de hoje, que muda sozinha todo dia;\n- `=DIA(A2)`, `=MÊS(A2)` e `=ANO(A2)`: separam os pedaços;\n- `=DATA(2026;12;25)`: monta uma data a partir de ano, mês e dia;\n- `=DIA.DA.SEMANA(A2;2)`: de 1 (segunda) a 7 (domingo).\n\nQuantos dias **faltam**? `=A2-HOJE()`. Quantos **já passaram**? `=HOJE()-A2`.\n\nSe o resultado aparecer como uma data estranha, mude o formato da célula para **Geral** ou **Número**.\n\nO HOJE sempre se atualiza. Para registrar o dia em que algo aconteceu, use **Ctrl + ;**, que grava a data e não muda mais.\n\n# Exemplo\nUm aviso de vencimento, com a data em A2:\n\n`=SE(A2<HOJE();\"Vencida\";SE(A2-HOJE()<=5;\"Vence logo\";\"No prazo\"))`\n\n# Exercício\n1. Em O1 da aba Gastos escreva **Dia da semana** e use `=DIA.DA.SEMANA(A2;2)`. Quais gastos foram no fim de semana (6 ou 7)?\n2. Digite a data do seu próximo aniversário numa célula e calcule quantos dias faltam.\n3. Monte uma lista com três contas e vencimentos e aplique o aviso do exemplo.\n\nResultado do passo 1: Farmácia (07/11, sábado) e Cinema (15/11, domingo).\n\n> Dica: para ver o nome do dia, use `=TEXTO(A2;\"dddd\")`. Aparece \"segunda-feira\".",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%B5es-de-data-e-hora-refer%C3%AAncia-fd1b5961-c1ae-4677-be58-074152f97b81",
+        "https://www.hashtagtreinamentos.com/formulas-de-data-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre =HOJE() e Ctrl + ;?",
+         "resposta": "HOJE muda todo dia; Ctrl + ; grava a data fixa"
+        },
+        {
+         "pergunta": "Como calcular quantos dias faltam para a data em A2?",
+         "resposta": "=A2-HOJE()"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A conta =A2-HOJE() mostrou 12/01/1900 no lugar de um número. O que fazer?",
+         "opcoes": [
+          "Trocar a fórmula para =HOJE()-A2",
+          "Digitar a data de novo",
+          "Mudar o formato para Geral ou Número"
+         ],
+         "certa": 2,
+         "explicacao": "O resultado está certo (12 dias); só está formatado como data."
+        },
+        {
+         "pergunta": "Você quer anotar o dia em que uma encomenda chegou. O que usa?",
+         "opcoes": [
+          "Ctrl + ;",
+          "=HOJE()",
+          "=DIA(A2)"
+         ],
+         "certa": 0,
+         "explicacao": "Com HOJE, a data de chegada mudaria todos os dias."
+        },
+        {
+         "pergunta": "O que faz =DATA(2026;12;25)?",
+         "opcoes": [
+          "Conta os dias até o Natal",
+          "Monta a data 25/12/2026",
+          "Mostra só o ano"
+         ],
+         "certa": 1,
+         "explicacao": "A ordem é ano, mês e dia."
+        }
+       ]
+      },
+      {
+       "nome": "Prazos: dias úteis, vencimentos e idade",
+       "pagina": "# Explicação\nCinco funções resolvem quase todo prazo:\n- `=DIATRABALHO(início;dias;feriados)`: em que **data** caem tantos dias úteis depois;\n- `=DIATRABALHOTOTAL(início;fim;feriados)`: **quantos** dias úteis há entre duas datas, contando as duas;\n- `=DATAM(data;meses)`: a mesma data, tantos meses depois;\n- `=FIMMÊS(data;meses)`: o último dia do mês. Use 0 para o mês atual;\n- `=DATADIF(início;fim;\"Y\")`: **anos** completos. Com `\"M\"`, meses; com `\"D\"`, dias.\n\nSábados e domingos saem sozinhos da conta. Os **feriados** não: escreva as datas numa lista e passe esse intervalo no fim.\n\nA DATADIF não aparece nas sugestões enquanto você digita, mas funciona. Evite a opção `\"MD\"`, que a própria Microsoft avisa que pode errar.\n\n# Exemplo\nUm prazo de 5 dias úteis contado de 03/11/2026: `=DIATRABALHO(DATA(2026;11;3);5)` dá **10/11/2026**.\n\nUma parcela que vence um mês depois de 31/01/2026: `=DATAM(DATA(2026;1;31);1)` dá **28/02/2026**, porque fevereiro não tem dia 31.\n\n# Exercício\n1. Quantos dias úteis há de 02/11/2026 a 30/11/2026, sem contar feriados?\n2. Escreva 02/11/2026 e 20/11/2026 em duas células e refaça a conta com elas como feriados.\n3. Calcule a idade de quem nasceu em 15/05/1990, na data de 24/12/2026.\n4. Monte uma coluna com 6 vencimentos mensais a partir de uma data, usando DATAM.\n\nResultados: 21; 19; 36 anos.\n\n> Dica: se aparecer um número como 46336 no lugar da data, aplique o formato **Data Abreviada**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/diatrabalhototal-fun%C3%A7%C3%A3o-diatrabalhototal-48e717bf-a7a3-495f-969e-5005e3eb18e7",
+        "https://support.microsoft.com/pt-br/excel/functions/datedif-function",
+        "https://www.hashtagtreinamentos.com/datadif-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre DIATRABALHO e DIATRABALHOTOTAL?",
+         "resposta": "A primeira devolve uma data; a segunda, a quantidade de dias úteis"
+        },
+        {
+         "pergunta": "Os feriados saem sozinhos da conta de dias úteis?",
+         "resposta": "Não, é preciso passar uma lista de datas"
+        },
+        {
+         "pergunta": "Qual função dá a idade em anos completos?",
+         "resposta": "DATADIF, com \"Y\""
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Um boleto vence 10 dias úteis depois da compra. Qual função dá a data?",
+         "opcoes": [
+          "DIATRABALHOTOTAL",
+          "DIATRABALHO",
+          "DATAM"
+         ],
+         "certa": 1,
+         "explicacao": "Ela parte de uma data e devolve outra data."
+        },
+        {
+         "pergunta": "Qual fórmula dá o último dia do mês da data em A2?",
+         "opcoes": [
+          "=DATAM(A2;30)",
+          "=FIMMÊS(A2;0)",
+          "=FIMMÊS(A2;1)"
+         ],
+         "certa": 1,
+         "explicacao": "Zero é o próprio mês; 1 seria o fim do mês seguinte."
+        },
+        {
+         "pergunta": "Quanto dá =DATAM(DATA(2026;1;31);1)?",
+         "opcoes": [
+          "03/03/2026",
+          "31/02/2026",
+          "28/02/2026"
+         ],
+         "certa": 2,
+         "explicacao": "Se o dia não existe no mês, vale o último dia dele."
+        }
+       ]
+      }
+     ],
+     "descricao": "Faça a planilha decidir, contar e somar por critério, e calcule prazos e datas.",
+     "pagina": "Com as contas básicas na mão, chegou a hora de fazer a planilha **responder perguntas**: este gasto está alto? Quanto foi para Alimentação no cartão? Quantos dias faltam para vencer?\n\nTodos os exemplos usam a aba **Gastos** da planilha de treino, montada no primeiro tópico da trilha Fórmulas sem medo.\n\nAo terminar, você consegue montar um resumo por categoria que se atualiza sozinho e controlar vencimentos sem contar nos dedos.",
+     "prova": [
+      {
+       "pergunta": "C2 tem Lazer e D2 tem 48. O que mostra =SE(E(C2=\"Lazer\";D2>100);\"Rever\";\"Ok\")?",
+       "opcoes": [
+        "FALSO",
+        "Ok",
+        "Rever"
+       ],
+       "certa": 1,
+       "explicacao": "A segunda condição falha, então vale a resposta do \"senão\"."
+      },
+      {
+       "pergunta": "Na SES, por onde começar uma escala com \"maior ou igual\"?",
+       "opcoes": [
+        "Pela faixa mais alta",
+        "Pela faixa mais baixa",
+        "A ordem não importa"
+       ],
+       "certa": 0,
+       "explicacao": "Ela para na primeira condição verdadeira."
+      },
+      {
+       "pergunta": "Qual fórmula responde \"quantos gastos foram no Pix\"?",
+       "opcoes": [
+        "=CONT.SE(E2:E11;\"Pix\")",
+        "=SOMASES(D2:D11;E2:E11;\"Pix\")",
+        "=CONT.NÚM(E2:E11)"
+       ],
+       "certa": 0,
+       "explicacao": "CONT.SE conta; SOMASES soma os valores."
+      },
+      {
+       "pergunta": "Qual fórmula responde \"quanto foi gasto com Saúde no Cartão\"?",
+       "opcoes": [
+        "=SOMASES(C2:C11;\"Saúde\";E2:E11;\"Cartão\";D2:D11)",
+        "=CONT.SES(C2:C11;\"Saúde\";E2:E11;\"Cartão\")",
+        "=SOMASES(D2:D11;C2:C11;\"Saúde\";E2:E11;\"Cartão\")"
+       ],
+       "certa": 2,
+       "explicacao": "O que somar vem primeiro, seguido dos pares de onde e critério."
+      },
+      {
+       "pergunta": "O limite está em K1. Qual critério soma o que for maior ou igual a ele?",
+       "opcoes": [
+        "\">=\"&K1",
+        "\"=>\"&K1",
+        "\">=K1\""
+       ],
+       "certa": 0,
+       "explicacao": "O sinal vai entre aspas, e a célula fica fora, ligada pelo &."
+      },
+      {
+       "pergunta": "Uma planilha tem SEERRO com 0 em todas as fórmulas. Qual é o risco?",
+       "opcoes": [
+        "Erros de verdade ficam escondidos como zero",
+        "O arquivo não abre em outro computador",
+        "As fórmulas param de se atualizar"
+       ],
+       "certa": 0,
+       "explicacao": "O zero parece um resultado normal e entra nas somas."
+      },
+      {
+       "pergunta": "Quantos dias úteis há entre duas datas: qual função usar?",
+       "opcoes": [
+        "DATAM",
+        "DATADIF",
+        "DIATRABALHOTOTAL"
+       ],
+       "certa": 2,
+       "explicacao": "A DATADIF conta também os fins de semana."
+      },
+      {
+       "pergunta": "Qual fórmula mostra a data de hoje e se atualiza sozinha?",
+       "resposta": "=HOJE()",
+       "explicacao": "Os parênteses ficam vazios: ela não precisa de nenhum dado."
+      }
+     ]
+    },
+    {
+     "nome": "Buscar e tratar",
+     "topicos": [
+      {
+       "nome": "PROCV: buscar pela primeira coluna",
+       "pagina": "# Explicação\nO **PROCV** procura um valor na **primeira coluna** de uma tabela e traz o que está na mesma linha, em outra coluna:\n\n`=PROCV(o que procurar; tabela; número da coluna; FALSO)`\n\nÉ o que você faz num cardápio: desce o dedo pelos nomes até achar o prato e corre para a direita até o preço.\n\nOs quatro argumentos:\n1. **o que procurar**: normalmente uma célula, como o código do pedido;\n2. **a tabela**: travada com cifrão, para poder copiar;\n3. **o número da coluna**, contado **dentro da tabela** (1 é a primeira);\n4. **FALSO**: só aceita o valor exato. Escreva sempre.\n\nO PROCV funciona em todas as versões do Excel, e por isso aparece em tantas planilhas e testes de emprego.\n\n# Exemplo\nCrie a aba **Produtos** (colunas A até D):\n```\nCódigo  Produto  Preço   Estoque\n101     Caderno  18,90   40\n102     Caneta   2,50    200\n103     Mochila  149,90  12\n104     Estojo   32,00   0\n105     Agenda   45,00   25\n```\nE a aba **Pedidos**, com Código, Produto, Preço, Quantidade e Total. Na linha 2, o código **103**. Em B2:\n\n`=PROCV(A2;Produtos!$A$2:$D$6;2;FALSO)`\n\nAparece **Mochila**. Para o preço, troque o 2 por 3.\n\n# Exercício\n1. Monte as duas abas. Nos pedidos, use os códigos 103, 101 e 105, com quantidades 1, 4 e 2.\n2. Busque o produto e o preço com PROCV e calcule o Total.\n3. Digite o código 999 e veja o erro.\n\nResultados: totais de 149,90; 75,60 e 90,00, somando 315,50. O código 999 mostra #N/D.\n\n> Dica: leia a fórmula como uma frase: \"procure o A2 na tabela Produtos e me traga a coluna 2, exatamente\".",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-procv-0bbc8083-26fe-4963-8ab8-93a18ad188a1",
+        "https://www.hashtagtreinamentos.com/procv-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Em qual coluna da tabela o PROCV procura?",
+         "resposta": "Sempre na primeira"
+        },
+        {
+         "pergunta": "O que o FALSO faz no fim do PROCV?",
+         "resposta": "Aceita só o valor exato"
+        },
+        {
+         "pergunta": "O que é o terceiro argumento do PROCV?",
+         "resposta": "O número da coluna, contado dentro da tabela"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A tabela é B2:F50 e você quer trazer um dado da coluna D. Qual número usa?",
+         "opcoes": [
+          "2",
+          "3",
+          "4"
+         ],
+         "certa": 1,
+         "explicacao": "A contagem começa na primeira coluna da tabela: B é 1, C é 2 e D é 3."
+        },
+        {
+         "pergunta": "O PROCV mostrou #N/D. O que isso quer dizer?",
+         "opcoes": [
+          "Que falta um parêntese",
+          "Que o número da coluna é grande demais",
+          "Que o valor procurado não foi achado"
+         ],
+         "certa": 2,
+         "explicacao": "Número de coluna maior que a tabela dá #REF!."
+        },
+        {
+         "pergunta": "Por que travar a tabela com cifrão, como em $A$2:$D$6?",
+         "opcoes": [
+          "Para o PROCV ficar mais rápido",
+          "Para ela não andar ao copiar a fórmula para baixo",
+          "Para ninguém editar a tabela"
+         ],
+         "certa": 1,
+         "explicacao": "Sem o cifrão, as linhas de baixo procurariam numa tabela deslocada."
+        }
+       ]
+      },
+      {
+       "nome": "Quando a busca dá errado",
+       "pagina": "# Explicação\nO valor está lá, você está vendo, e a busca diz **#N/D**. As causas, da mais comum para a mais rara:\n- **Espaço sobrando**: \"Caneta \" com um espaço no fim não é igual a \"Caneta\".\n- **Número de um lado e texto do outro**: 103 e \"103\" parecem iguais, mas não são. Olhe o alinhamento.\n- **Tabela sem cifrão**: as primeiras linhas funcionam e as de baixo não.\n- **O valor não existe mesmo** na tabela.\n\nPior que o erro é o **resultado errado sem aviso**:\n- faltou o **FALSO**: o PROCV aceita um valor aproximado e traz outra linha;\n- alguém **inseriu uma coluna** no meio da tabela: o número 3 agora aponta para outra coisa.\n\n# Como corrigir\n- Espaços: `=PROCV(ARRUMAR(A2);…)` limpa o valor procurado. Se o problema está na tabela, limpe a tabela.\n- Texto que devia ser número: selecione a coluna, vá em **Dados › Texto para Colunas** e clique em **Concluir**.\n- Busca que pode não achar: `=SENÃODISP(PROCV(…);\"Código não existe\")`.\n\n# Exemplo\nPara testar se duas células são mesmo iguais, use `=A2=Produtos!A4`. Se der FALSO, compare o tamanho com `=NÚM.CARACT(A2)`: uma letra a mais costuma ser um espaço escondido.\n\n# Exercício\n1. Num pedido, digite o código com um apóstrofo na frente: `'103`. Veja o #N/D e o alinhamento à esquerda.\n2. Corrija com Texto para Colunas.\n3. Insira uma coluna entre Produto e Preço na aba Produtos e veja o que o PROCV do preço traz. Desfaça com Ctrl + Z.\n\nResultado do passo 3: a tabela cresce para E, mas o número continua 3, que agora é a coluna nova e vazia. O preço vira 0.\n\n> Dica: antes de mexer na fórmula, teste com um valor que você **sabe** que existe. Se funcionar, o problema está no dado, e não na fórmula.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/how-to-correct-a-n-a-error",
+        "https://support.microsoft.com/pt-br/office/corrija-n%C3%BAmeros-formatados-como-texto-aplicando-um-formato-de-n%C3%BAmero-6599c03a-954d-4d83-b78a-23af2c8845d0"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as duas causas mais comuns de #N/D numa busca?",
+         "resposta": "Espaço sobrando e número guardado como texto"
+        },
+        {
+         "pergunta": "O que pode acontecer se faltar o FALSO no PROCV?",
+         "resposta": "Ele pode trazer a linha errada sem nenhum aviso"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O código 103 está na tabela, mas a busca dá #N/D. No pedido, ele aparece à esquerda da célula. Qual é a causa?",
+         "opcoes": [
+          "No pedido, o código é um texto",
+          "Falta o FALSO na fórmula",
+          "A tabela está sem cifrão"
+         ],
+         "certa": 0,
+         "explicacao": "Número alinhado à esquerda é texto, e texto não é igual a número."
+        },
+        {
+         "pergunta": "Um PROCV trazia o preço e passou a trazer a cor do produto. O que deve ter acontecido?",
+         "opcoes": [
+          "O código foi apagado",
+          "Alguém inseriu uma coluna no meio da tabela",
+          "O arquivo foi salvo em outro formato"
+         ],
+         "certa": 1,
+         "explicacao": "O número da coluna é fixo e não acompanha a mudança."
+        },
+        {
+         "pergunta": "Como tirar um espaço que sobrou no fim do valor procurado?",
+         "opcoes": [
+          "Com a função ARRUMAR",
+          "Com a função ARRED",
+          "Com o Pincel de Formatação"
+         ],
+         "certa": 0,
+         "explicacao": "Ela tira os espaços do começo, do fim e os repetidos no meio."
+        }
+       ]
+      },
+      {
+       "nome": "PROCX: a busca mais fácil",
+       "pagina": "# Explicação\nO **PROCX** resolve os problemas do PROCV. Em vez de uma tabela e um número, você aponta **duas colunas**:\n\n`=PROCX(o que procurar; onde procurar; o que trazer; se não achar)`\n\nO que melhora:\n- já procura o valor **exato**, sem precisar do FALSO;\n- busca para **qualquer lado**, inclusive para a esquerda;\n- **não quebra** quando alguém insere uma coluna no meio;\n- a mensagem para \"não achei\" já vem **dentro** da função;\n- pode trazer **várias colunas** de uma vez.\n\nEle existe no **Excel 2021 ou mais novo**, no **Microsoft 365** e na **web**. Num Excel 2016 ou 2019, a célula mostra #NOME?. Se o arquivo vai para alguém com versão antiga, use PROCV ou ÍNDICE com CORRESP.\n\n# Exemplo\nNa aba Pedidos, o produto:\n\n`=PROCX(A2;Produtos!$A$2:$A$6;Produtos!$B$2:$B$6;\"Código não existe\")`\n\nPara trazer produto, preço e estoque juntos, peça as três colunas: `=PROCX(A2;Produtos!$A$2:$A$6;Produtos!$B$2:$D$6)`. O resultado ocupa três células.\n\nE o caminho contrário, do nome para o código: `=PROCX(\"Estojo\";Produtos!B2:B6;Produtos!A2:A6)` dá **104**. O PROCV não consegue fazer isso.\n\n# Exercício\n1. Refaça as buscas de produto e preço da aba Pedidos com PROCX.\n2. Digite o código 999 e veja a sua mensagem no lugar do erro.\n3. Insira uma coluna no meio da aba Produtos e confira que nada quebrou. Desfaça.\n4. Descubra o estoque da Agenda pelo nome.\n\nResultado do passo 4: 25.\n\n> Dica: as duas colunas precisam ter o **mesmo tamanho**. Se uma vai de 2 a 6 e a outra de 2 a 7, aparece #VALOR!.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/functions/xlookup-function",
+        "https://www.hashtagtreinamentos.com/formula-procx-excel",
+        "https://www.youtube.com/watch?v=0E149poHoVo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são os três primeiros argumentos do PROCX?",
+         "resposta": "O que procurar, onde procurar e o que trazer"
+        },
+        {
+         "pergunta": "O PROCX precisa do FALSO no fim?",
+         "resposta": "Não, ele já procura o valor exato"
+        },
+        {
+         "pergunta": "Em quais versões existe o PROCX?",
+         "resposta": "Excel 2021 ou mais novo, Microsoft 365 e web"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Por que o PROCX não quebra quando se insere uma coluna na tabela?",
+         "opcoes": [
+          "Porque ele trava a tabela para edição",
+          "Porque ele copia a tabela inteira",
+          "Porque ele aponta para as colunas, e não para um número"
+         ],
+         "certa": 2,
+         "explicacao": "As referências das colunas se ajustam sozinhas."
+        },
+        {
+         "pergunta": "Você abriu no Excel 2016 um arquivo com PROCX e apareceu #NOME?. Por quê?",
+         "opcoes": [
+          "O valor não foi encontrado",
+          "Faltam cifrões",
+          "Essa versão não conhece a função"
+         ],
+         "certa": 2,
+         "explicacao": "Para versões antigas, use PROCV ou ÍNDICE com CORRESP."
+        },
+        {
+         "pergunta": "Qual fórmula acha o código a partir do nome do produto?",
+         "opcoes": [
+          "=PROCX(\"Estojo\";A2:A6;B2:B6)",
+          "=PROCX(\"Estojo\";B2:B6;A2:A6)",
+          "=PROCV(\"Estojo\";A2:B6;1;FALSO)"
+         ],
+         "certa": 1,
+         "explicacao": "Primeiro onde procurar (nomes), depois o que trazer (códigos)."
+        }
+       ]
+      },
+      {
+       "nome": "ÍNDICE com CORRESP: funciona em todo Excel",
+       "pagina": "# Explicação\nAntes do PROCX, esta era a dupla para buscar em qualquer direção. Ela aparece em muitas planilhas prontas e funciona em **qualquer versão**.\n\nCada uma faz metade do trabalho:\n- `=CORRESP(valor;coluna;0)` responde **em que posição** está. O 0 pede o valor exato;\n- `=ÍNDICE(coluna;posição)` responde **o que há** naquela posição.\n\nJuntas, uma dentro da outra:\n\n`=ÍNDICE(o que trazer;CORRESP(o que procurar;onde procurar;0))`\n\n# Exemplo\nNa aba Produtos, `=CORRESP(\"Estojo\";B2:B6;0)` dá **4**: é o quarto da lista. E `=ÍNDICE(A2:A6;4)` dá **104**. Numa fórmula só:\n\n`=ÍNDICE(A2:A6;CORRESP(\"Estojo\";B2:B6;0))`\n\nCom dois CORRESP, dá para cruzar **linha e coluna**, como num mapa:\n\n`=ÍNDICE(A2:D6;CORRESP(103;A2:A6;0);CORRESP(\"Preço\";A1:D1;0))`\n\nO resultado é **149,90**: a linha do 103 com a coluna Preço.\n\n# Exercício\n1. Faça o CORRESP e o ÍNDICE do exemplo em células separadas e depois junte.\n2. Ache o preço da Agenda pelo nome.\n3. Em F1 escreva um código e em G1 o título de uma coluna. Faça a busca cruzada usando essas duas células.\n\nResultados: 4 e 104; 45,00. No passo 3, com 101 e Estoque, o resultado é 40.\n\n> Dica: diante de uma fórmula com funções uma dentro da outra, leia **de dentro para fora**. Aqui, primeiro o CORRESP, depois o ÍNDICE.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/look-up-values-with-vlookup-index-or-match",
+        "https://www.hashtagtreinamentos.com/indice-e-corresp-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a função CORRESP devolve?",
+         "resposta": "A posição do valor na lista"
+        },
+        {
+         "pergunta": "O que a função ÍNDICE devolve?",
+         "resposta": "O conteúdo que está numa posição"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A lista A2:A6 tem 101, 102, 103, 104 e 105. Quanto dá =CORRESP(103;A2:A6;0)?",
+         "opcoes": [
+          "103",
+          "4",
+          "3"
+         ],
+         "certa": 2,
+         "explicacao": "É a posição dentro do intervalo, e não o número da linha da planilha."
+        },
+        {
+         "pergunta": "O que o 0 faz no fim do CORRESP?",
+         "opcoes": [
+          "Começa a contar do zero",
+          "Mostra 0 se não achar",
+          "Pede o valor exato"
+         ],
+         "certa": 2,
+         "explicacao": "É o mesmo papel do FALSO no PROCV."
+        },
+        {
+         "pergunta": "Quando vale usar ÍNDICE com CORRESP no lugar do PROCX?",
+         "opcoes": [
+          "Quando o arquivo vai ser aberto em versões antigas do Excel",
+          "Quando a tabela tem poucas linhas",
+          "Quando a busca é pelo nome"
+         ],
+         "certa": 0,
+         "explicacao": "A dupla funciona em qualquer versão."
+        }
+       ]
+      },
+      {
+       "nome": "Limpar textos: ARRUMAR, maiúsculas e SUBSTITUIR",
+       "pagina": "# Explicação\nDados que vêm de sites, sistemas e formulários chegam bagunçados. A faxina usa poucas funções:\n- `=ARRUMAR(A2)`: tira espaços do começo, do fim e os repetidos no meio;\n- `=PRI.MAIÚSCULA(A2)`: Primeira Letra De Cada Palavra;\n- `=MAIÚSCULA(A2)` e `=MINÚSCULA(A2)`: tudo em maiúsculas ou em minúsculas;\n- `=SUBSTITUIR(A2;\"antigo\";\"novo\")`: troca um pedaço do texto;\n- `=VALOR(A2)`: transforma um texto como \"85,50\" em número.\n\nDá para juntar: `=PRI.MAIÚSCULA(ARRUMAR(A2))`.\n\nO roteiro de sempre:\n1. Crie uma coluna ao lado com a fórmula.\n2. Copie o resultado e use **Colar Valores** por cima da coluna original.\n3. Apague a coluna auxiliar.\n\n# Exemplo\nEm A2 está \"  ana   SOUZA \" com espaços sobrando. A fórmula `=PRI.MAIÚSCULA(ARRUMAR(A2))` devolve **Ana Souza**.\n\nUm CPF digitado com pontos e traço, como 123.456.789-00, fica só com os números usando uma troca dentro da outra: `=SUBSTITUIR(SUBSTITUIR(A2;\".\";\"\");\"-\";\"\")`.\n\n# Exercício\n1. Escreva três nomes bagunçados, com espaços e maiúsculas trocadas, e limpe com uma fórmula só.\n2. Tire os pontos e o traço do CPF do exemplo.\n3. Siga o roteiro para trocar a coluna original pela limpa.\n\nResultado do passo 2: 12345678900, que continua sendo um **texto**, com todos os dígitos.\n\n> Dica: o ARRUMAR não tirou o espaço? Texto copiado de site às vezes traz um espaço especial. Use `=ARRUMAR(SUBSTITUIR(A2;CARACT(160);\" \"))`.",
+       "fontes": [
+        "https://support.microsoft.com/pt-BR/Excel/top-ten-ways-to-clean-your-data",
+        "https://support.microsoft.com/pt-br/excel/text-functions-reference"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a função ARRUMAR tira?",
+         "resposta": "Espaços do começo, do fim e os repetidos no meio"
+        },
+        {
+         "pergunta": "Qual função troca um pedaço do texto por outro?",
+         "resposta": "SUBSTITUIR"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O que devolve =PRI.MAIÚSCULA(\"JOÃO da silva\")?",
+         "opcoes": [
+          "JOÃO DA SILVA",
+          "João Da Silva",
+          "João da silva"
+         ],
+         "certa": 1,
+         "explicacao": "Toda palavra ganha maiúscula, até o \"da\". Se incomodar, use SUBSTITUIR depois."
+        },
+        {
+         "pergunta": "Depois de limpar com uma fórmula, como trocar a coluna original pela limpa?",
+         "opcoes": [
+          "Copiar e colar com Ctrl + V na original",
+          "Copiar o resultado e usar Colar Valores na original",
+          "Apagar a coluna original"
+         ],
+         "certa": 1,
+         "explicacao": "Apagar a original quebraria a fórmula, que ainda depende dela."
+        },
+        {
+         "pergunta": "Como tirar todos os pontos do texto em A2?",
+         "opcoes": [
+          "=SUBSTITUIR(A2;\".\";\"\")",
+          "=ARRUMAR(A2;\".\")",
+          "=SUBSTITUIR(A2;\"\";\".\")"
+         ],
+         "certa": 0,
+         "explicacao": "Trocar por \"\" é o mesmo que apagar."
+        }
+       ]
+      },
+      {
+       "nome": "Separar textos: ESQUERDA, DIREITA e EXT.TEXTO",
+       "pagina": "# Explicação\nPara tirar um pedaço de um texto:\n- `=ESQUERDA(A2;4)`: os 4 primeiros caracteres;\n- `=DIREITA(A2;4)`: os 4 últimos;\n- `=EXT.TEXTO(A2;2;3)`: 3 caracteres, começando do 2º.\n\nQuando o tamanho varia, descubra a posição antes:\n- `=LOCALIZAR(\" \";A2)`: em que posição está o primeiro espaço;\n- `=NÚM.CARACT(A2)`: quantos caracteres o texto tem.\n\nO primeiro nome é tudo o que vem **antes do primeiro espaço**:\n\n`=ESQUERDA(A2;LOCALIZAR(\" \";A2)-1)`\n\nNo Excel 2024, no Microsoft 365 e na web há um atalho: `=TEXTOANTES(A2;\" \")` e `=TEXTODEPOIS(A2;\" \")`.\n\nO resultado é sempre **texto**, mesmo que pareça número. Para fazer contas, use VALOR.\n\n# Exemplo\nCom **(11) 99999-1234** em A2:\n- `=EXT.TEXTO(A2;2;2)` dá **11**, o DDD;\n- `=DIREITA(A2;4)` dá **1234**.\n\nCom **Ana Souza Lima** em A3, o LOCALIZAR acha o espaço na posição 4, e `=ESQUERDA(A3;4-1)` dá **Ana**.\n\n# Exercício\n1. Escreva três telefones no formato do exemplo e separe o DDD.\n2. Separe o primeiro nome de três nomes completos.\n3. O código de um produto é **CAD-2026-015**. Tire só o ano.\n4. Teste a fórmula do primeiro nome com um nome de uma palavra só.\n\nResultados: no passo 3, `=EXT.TEXTO(A2;5;4)` dá 2026. No passo 4 aparece #VALOR!, porque não há espaço. A saída é `=SEERRO(ESQUERDA(A2;LOCALIZAR(\" \";A2)-1);A2)`.\n\n> Dica: é uma tarefa de uma vez só? O **Preenchimento Relâmpago** (parte 1) é mais rápido. Fórmula vale a pena quando os dados mudam.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-ext-texto-d5f9e25c-d7d6-472e-b568-4ecb12433028",
+        "https://support.microsoft.com/pt-br/office/dividir-o-texto-em-colunas-diferentes-usando-fun%C3%A7%C3%B5es-49ec57f9-3d5a-44b2-82da-50dded6e4a68"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz =EXT.TEXTO(A2;5;4)?",
+         "resposta": "Pega 4 caracteres, começando do 5º"
+        },
+        {
+         "pergunta": "O que a função LOCALIZAR devolve?",
+         "resposta": "A posição de um texto dentro de outro"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A2 tem \"SP-0457\". Qual fórmula devolve \"SP\"?",
+         "opcoes": [
+          "=ESQUERDA(A2;2)",
+          "=EXT.TEXTO(A2;2;2)",
+          "=DIREITA(A2;2)"
+         ],
+         "certa": 0,
+         "explicacao": "São os dois primeiros caracteres."
+        },
+        {
+         "pergunta": "Por que há um -1 em =ESQUERDA(A2;LOCALIZAR(\" \";A2)-1)?",
+         "opcoes": [
+          "Para tirar a primeira letra",
+          "Para contar do fim para o começo",
+          "Para não levar o espaço junto"
+         ],
+         "certa": 2,
+         "explicacao": "O LOCALIZAR dá a posição do espaço; o nome termina uma antes."
+        },
+        {
+         "pergunta": "Você separou o número 2026 de um código, e ele não soma. O que falta?",
+         "opcoes": [
+          "Usar ARRED",
+          "Transformar em número com VALOR",
+          "Aumentar a largura da coluna"
+         ],
+         "certa": 1,
+         "explicacao": "As funções de texto sempre devolvem texto."
+        }
+       ]
+      },
+      {
+       "nome": "Juntar textos: &, UNIRTEXTO e TEXTO",
+       "pagina": "# Explicação\nO `&` junta pedaços. Os espaços e as vírgulas são por sua conta, entre aspas:\n\n`=A2&\" \"&B2`\n\nPara juntar uma **lista inteira** com um separador, use a **UNIRTEXTO** (Excel 2019 ou mais novo):\n\n`=UNIRTEXTO(\", \";VERDADEIRO;A2:A6)`\n\nO VERDADEIRO manda pular as células vazias.\n\nAo juntar um **número ou uma data** com texto, o formato se perde: 2.408,00 vira 2408 e a data vira 46328. A função **TEXTO** põe o formato de volta:\n- `=TEXTO(B1;\"R$ #.##0,00\")` dá R$ 2.408,00;\n- `=TEXTO(A2;\"dd/mm/aaaa\")` dá 02/11/2026;\n- `=TEXTO(A2;\"mmmm\")` dá novembro;\n- `=TEXTO(0,2;\"0%\")` dá 20%.\n\n# Exemplo\nUma frase pronta na aba Resumo, que muda com os dados:\n\n`=\"Total do mês: \"&TEXTO(B1;\"R$ #.##0,00\")`\n\nAparece **Total do mês: R$ 2.408,00**.\n\n# Exercício\n1. Junte nome e sobrenome de duas colunas com um espaço no meio.\n2. Junte os cinco produtos da aba Produtos numa célula só, separados por vírgula.\n3. Escreva uma frase com o maior gasto: \"O maior gasto foi de R$ 1.200,00\".\n\nResultados: no passo 2, Caderno, Caneta, Mochila, Estojo, Agenda. No passo 3, `=\"O maior gasto foi de \"&TEXTO(B3;\"R$ #.##0,00\")`.\n\n> Dica: TEXTO devolve um texto. Use só para **mostrar**, e guarde o número original numa célula para as contas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-unirtexto-357b449a-ec91-49d0-80c3-0e8fc845691c",
+        "https://support.microsoft.com/pt-br/office/texto-fun%C3%A7%C3%A3o-texto-20d5ac4d-7b94-49fd-bb38-93d29371225c"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual sinal junta textos?",
+         "resposta": "&"
+        },
+        {
+         "pergunta": "Para que serve a função TEXTO?",
+         "resposta": "Para mostrar número ou data com o formato certo dentro de um texto"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A2 tem Ana e B2 tem Lima. O que mostra =A2&B2?",
+         "opcoes": [
+          "AnaLima",
+          "Ana&Lima",
+          "Ana Lima"
+         ],
+         "certa": 0,
+         "explicacao": "O espaço precisa ser escrito: A2&\" \"&B2."
+        },
+        {
+         "pergunta": "=\"Vence em \"&A2 mostra \"Vence em 46343\". Como mostrar a data?",
+         "opcoes": [
+          "Mudar o formato da célula para Data",
+          "=\"Vence em \"&TEXTO(A2;\"dd/mm/aaaa\")",
+          "=\"Vence em \"&DATA(A2)"
+         ],
+         "certa": 1,
+         "explicacao": "O resultado é um texto, então o formato da célula não ajuda."
+        },
+        {
+         "pergunta": "O que faz o VERDADEIRO em =UNIRTEXTO(\", \";VERDADEIRO;A2:A6)?",
+         "opcoes": [
+          "Tira os repetidos",
+          "Põe a lista em ordem",
+          "Pula as células vazias"
+         ],
+         "certa": 2,
+         "explicacao": "Sem ele, sobrariam vírgulas seguidas."
+        }
+       ]
+      },
+      {
+       "nome": "ÚNICO e CLASSIFICAR: listas que se montam sozinhas",
+       "pagina": "# Explicação\nEstas funções devolvem **várias células** com uma fórmula só. O resultado se espalha para baixo e para o lado, e o Excel chama isso de **despejar**:\n- `=ÚNICO(C2:C11)`: cada valor uma vez só;\n- `=CLASSIFICAR(C2:C11)`: em ordem alfabética ou crescente;\n- `=CLASSIFICAR(ÚNICO(C2:C11))`: as duas coisas.\n\nPara classificar uma tabela inteira, diga a **coluna** e a **ordem** (1 crescente, -1 decrescente). Do maior gasto para o menor: `=CLASSIFICAR(A2:E11;4;-1)`.\n\nTrês coisas a saber:\n- a fórmula existe só na **primeira** célula; as outras são resultado;\n- se houver algo no caminho, aparece **#DESPEJAR!**. Libere as células e o erro some;\n- para usar a lista inteira em outra fórmula, ponha **#** depois do endereço: `=CONT.VALORES(A5#)`.\n\nExistem no **Excel 2021 ou mais novo**, no Microsoft 365 e na web.\n\n# Exemplo\nAssim ninguém precisa mais digitar as categorias à mão. Numa aba nova, em A2: `=CLASSIFICAR(ÚNICO(Gastos!C2:C11))`. Aparecem **Alimentação, Lazer, Moradia, Saúde e Transporte**.\n\nEm B2, some cada uma com `=SOMASES(Gastos!D2:D11;Gastos!C2:C11;A2#)`. Uma fórmula só preenche as cinco linhas.\n\n# Exercício\n1. Monte a lista e as somas do exemplo.\n2. Mude a categoria do Cinema para **Diversão** e veja a lista se refazer. Volte para Lazer.\n3. Escreva algo na célula A4 e veja o #DESPEJAR!. Apague para corrigir.\n4. Mostre a lista de gastos do maior para o menor.\n\nResultados: 480,00; 48,00; 1.356,60; 314,90 e 208,50. No passo 4, o primeiro é o Aluguel e o último é o Táxi.\n\n> Dica: deixe espaço livre embaixo e ao lado dessas fórmulas. A lista pode crescer quando os dados crescerem.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-%C3%BAnico-c5ab87fd-30a3-4ce9-9d1a-40204fb85e1e",
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-classificar-22f63bd0-ccc8-492f-953d-c20e8e44b86c",
+        "https://support.microsoft.com/pt-br/excel/how-to-correct-a-spill-error"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que a função ÚNICO faz?",
+         "resposta": "Mostra cada valor uma vez só"
+        },
+        {
+         "pergunta": "O que o erro #DESPEJAR! indica?",
+         "resposta": "Há algo no caminho do resultado"
+        },
+        {
+         "pergunta": "Para que serve o # depois do endereço, como em A2#?",
+         "resposta": "Para usar a lista inteira que saiu daquela fórmula"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual fórmula lista as categorias sem repetir e em ordem alfabética?",
+         "opcoes": [
+          "=ÚNICO(C2:C11;1)",
+          "=CLASSIFICAR(ÚNICO(C2:C11))",
+          "=CLASSIFICAR(C2:C11)"
+         ],
+         "certa": 1,
+         "explicacao": "De dentro para fora: primeiro tira os repetidos, depois ordena."
+        },
+        {
+         "pergunta": "O que faz o -1 em =CLASSIFICAR(A2:E11;4;-1)?",
+         "opcoes": [
+          "Ordena do maior para o menor",
+          "Conta as colunas de trás para a frente",
+          "Tira a última linha"
+         ],
+         "certa": 0,
+         "explicacao": "O 4 é a coluna usada para ordenar; o -1 é a ordem."
+        },
+        {
+         "pergunta": "Apareceu #DESPEJAR!. O que fazer?",
+         "opcoes": [
+          "Limpar as células que estão no caminho",
+          "Alargar a coluna",
+          "Trocar a fórmula por PROCV"
+         ],
+         "certa": 0,
+         "explicacao": "O resultado precisa de células livres para se espalhar."
+        }
+       ]
+      },
+      {
+       "nome": "FILTRO: só as linhas que interessam",
+       "pagina": "# Explicação\nO **FILTRO** devolve todas as linhas que atendem a uma condição. O PROCX traz **uma** linha; o FILTRO traz **todas**:\n\n`=FILTRO(tabela; condição; se não houver nada)`\n\nOs gastos de Alimentação: `=FILTRO(A2:E11;C2:C11=\"Alimentação\";\"Nada encontrado\")`\n\nRepare que a condição compara a **coluna inteira**, e não uma célula. Ela precisa ter as **mesmas linhas** da tabela.\n\nPara juntar condições, cada uma vai entre parênteses:\n- `*` funciona como **E**: `(C2:C11=\"Alimentação\")*(E2:E11=\"Cartão\")`\n- `+` funciona como **OU**: `(C2:C11=\"Lazer\")+(C2:C11=\"Saúde\")`\n\nAs funções E e OU não servem aqui, porque devolvem uma resposta só para a coluna toda.\n\nSem o terceiro argumento, um filtro que não acha nada mostra **#CALC!**. Existe no **Excel 2021 ou mais novo**, no Microsoft 365 e na web.\n\n# Exemplo\nEm outra aba, com a categoria escrita em B1:\n\n`=FILTRO(Gastos!A2:E11;Gastos!C2:C11=B1;\"Nada encontrado\")`\n\nTroque B1 e a lista muda na hora. Para ver do maior para o menor, envolva com CLASSIFICAR: `=CLASSIFICAR(FILTRO(…);4;-1)`.\n\n# Exercício\n1. Filtre os gastos de Alimentação.\n2. Filtre os de Alimentação pagos no Cartão.\n3. Filtre os de Lazer ou Saúde.\n4. Filtre uma categoria que não existe, com e sem o terceiro argumento.\n\nResultados: 3 linhas; 2 linhas; 3 linhas; a sua mensagem e #CALC!.\n\n> Dica: as datas podem aparecer como números. Selecione a coluna do resultado e aplique **Data Abreviada**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-filtro-f4f7cb66-82eb-4767-8f7c-4877ad80c759"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre PROCX e FILTRO?",
+         "resposta": "O PROCX traz uma linha; o FILTRO, todas as que atendem"
+        },
+        {
+         "pergunta": "No FILTRO, qual sinal faz o papel do E?",
+         "resposta": "O asterisco (*), com cada condição entre parênteses"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual condição pega Lazer ou Saúde?",
+         "opcoes": [
+          "OU(C2:C11=\"Lazer\";C2:C11=\"Saúde\")",
+          "(C2:C11=\"Lazer\")*(C2:C11=\"Saúde\")",
+          "(C2:C11=\"Lazer\")+(C2:C11=\"Saúde\")"
+         ],
+         "certa": 2,
+         "explicacao": "No FILTRO, + é OU e * é E."
+        },
+        {
+         "pergunta": "O FILTRO mostrou #CALC!. O que aconteceu?",
+         "opcoes": [
+          "A versão do Excel é antiga",
+          "Nada atendeu à condição, e faltou o terceiro argumento",
+          "A tabela tem células mescladas"
+         ],
+         "certa": 1,
+         "explicacao": "Escreva a mensagem no fim, como \"Nada encontrado\"."
+        },
+        {
+         "pergunta": "A tabela é A2:E11. Qual condição está no tamanho certo?",
+         "opcoes": [
+          "C2=\"Lazer\"",
+          "C1:C11=\"Lazer\"",
+          "C2:C11=\"Lazer\""
+         ],
+         "certa": 2,
+         "explicacao": "A condição precisa cobrir as mesmas linhas da tabela."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: uma consulta de gastos",
+       "pagina": "# Explicação\nAgora você junta tudo numa tela de **consulta**: escolhe uma categoria e a planilha responde quanto foi, quantas vezes e quais gastos.\n\nAntes de escrever qualquer fórmula, faça sempre três perguntas:\n1. O que a pessoa vai **escolher**? (a categoria)\n2. O que ela quer **saber**? (total, quantidade, média, maior e lista)\n3. De onde vêm os **dados**? (a aba Gastos)\n\nSó depois escolha a função:\n- quanto: **SOMASES**;\n- quantos: **CONT.SES**;\n- o maior com critério: **MÁXIMOSES**;\n- uma linha: **PROCX**, PROCV ou ÍNDICE com CORRESP;\n- várias linhas: **FILTRO**;\n- mostrar numa frase: **TEXTO** com `&`.\n\n# Exemplo\nAba **Consulta**, com a categoria escrita em **B1**:\n- Total, em B3: `=SOMASES(Gastos!D2:D11;Gastos!C2:C11;B1)`\n- Quantos, em B4: `=CONT.SES(Gastos!C2:C11;B1)`\n- Média, em B5: `=SE(B4=0;0;B3/B4)`\n- Maior, em B6: `=MÁXIMOSES(Gastos!D2:D11;Gastos!C2:C11;B1)`\n- Parte do total, em B7: `=B3/Gastos!H1`, em Porcentagem\n- Lista, em A10: `=FILTRO(Gastos!A2:E11;Gastos!C2:C11=B1;\"Nenhum gasto\")`\n\nA média usa SE no lugar de SEERRO: só a divisão por zero é tratada, e qualquer outro erro continua aparecendo.\n\n# Exercício\n1. Monte a aba Consulta com os títulos na coluna A.\n2. Teste com **Alimentação**, **Transporte** e **Viagem**, que não existe.\n3. Em A8, escreva uma fórmula que monte a frase \"Alimentação: R$ 480,00 em 3 gastos\".\n4. Sem Excel 2021 ou mais novo? Faça tudo no Excel na web.\n\nResultados: Alimentação dá 480,00; 3; 160,00; 320,00 e 19,93%. Transporte dá 208,50; 2; 104,25; 180,00 e 8,66%. Viagem dá zero em tudo e \"Nenhum gasto\". No passo 3: `=B1&\": \"&TEXTO(B3;\"R$ #.##0,00\")&\" em \"&B4&\" gastos\"`.\n\n> Dica: teste sempre com um caso comum, um caso pequeno e um que **não existe**. É no terceiro que as planilhas quebram.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/excel-functions-by-category",
+        "https://www.hashtagtreinamentos.com/exercicios-de-excel-guia-completo"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que definir antes de escolher a função?",
+         "resposta": "O que a pessoa escolhe, o que quer saber e de onde vêm os dados"
+        },
+        {
+         "pergunta": "Qual função dá o maior valor de uma categoria?",
+         "resposta": "MÁXIMOSES"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "\"Quais foram os gastos de Lazer?\" Qual função responde?",
+         "opcoes": [
+          "FILTRO",
+          "SOMASES",
+          "PROCX"
+         ],
+         "certa": 0,
+         "explicacao": "\"Quais\" pede uma lista. SOMASES daria o total; PROCX, só o primeiro."
+        },
+        {
+         "pergunta": "Por que =SE(B4=0;0;B3/B4) é melhor que =SEERRO(B3/B4;0) aqui?",
+         "opcoes": [
+          "Porque trata só a divisão por zero e deixa outros erros à mostra",
+          "Porque é mais curta",
+          "Porque funciona só no Excel na web"
+         ],
+         "certa": 0,
+         "explicacao": "A SEERRO esconderia também um nome digitado errado."
+        },
+        {
+         "pergunta": "Você terminou uma consulta. Qual teste não pode faltar?",
+         "opcoes": [
+          "Só a primeira categoria da lista",
+          "Uma categoria que não existe",
+          "Uma categoria com nome longo"
+         ],
+         "certa": 1,
+         "explicacao": "É o caso em que aparecem as divisões por zero e as buscas vazias."
+        }
+       ]
+      }
+     ],
+     "descricao": "Traga dados de outra tabela, limpe textos bagunçados e monte listas que se atualizam.",
+     "pagina": "Até aqui, os dados estavam sempre na mesma lista. Na vida real, o preço está numa tabela, o pedido em outra, e os nomes chegam com espaços sobrando.\n\nNesta trilha você aprende a **buscar** (PROCV, PROCX, ÍNDICE com CORRESP), a **limpar e montar textos** e a usar as funções novas, que devolvem uma **lista inteira** com uma fórmula só.\n\nAlgumas funções dependem da versão. PROCX, ÚNICO, CLASSIFICAR e FILTRO existem no **Excel 2021 ou mais novo**, no **Microsoft 365** e no **Excel na web**, que é gratuito. Cada tópico avisa quando for o caso.",
+     "prova": [
+      {
+       "pergunta": "Qual fórmula busca o preço (coluna C) do código que está em F1?",
+       "opcoes": [
+        "=PROCV(F1;$A$2:$D$6;C;FALSO)",
+        "=PROCV(F1;$A$2:$D$6;3;FALSO)",
+        "=PROCV($A$2:$D$6;F1;3;FALSO)"
+       ],
+       "certa": 1,
+       "explicacao": "O que procurar, a tabela, o número da coluna e FALSO."
+      },
+      {
+       "pergunta": "Um PROCV sem o FALSO trouxe o preço de outro produto. Por quê?",
+       "opcoes": [
+        "A tabela tem linhas demais",
+        "O preço estava em formato de moeda",
+        "Ele aceitou um valor aproximado"
+       ],
+       "certa": 2,
+       "explicacao": "Sem o FALSO, o PROCV não exige o valor exato."
+      },
+      {
+       "pergunta": "Qual busca funciona no Excel 2016 e consegue olhar para a esquerda?",
+       "opcoes": [
+        "PROCX",
+        "PROCV",
+        "ÍNDICE com CORRESP"
+       ],
+       "certa": 2,
+       "explicacao": "O PROCX não existe no 2016, e o PROCV só olha para a direita."
+      },
+      {
+       "pergunta": "A2 tem \"  maria  LIMA \". Qual fórmula devolve \"Maria Lima\"?",
+       "opcoes": [
+        "=MAIÚSCULA(ARRUMAR(A2))",
+        "=PRI.MAIÚSCULA(ARRUMAR(A2))",
+        "=PRI.MAIÚSCULA(A2)"
+       ],
+       "certa": 1,
+       "explicacao": "ARRUMAR tira os espaços, e PRI.MAIÚSCULA acerta as letras."
+      },
+      {
+       "pergunta": "A2 tem \"2026-NF-0088\". Qual fórmula devolve \"NF\"?",
+       "opcoes": [
+        "=EXT.TEXTO(A2;5;2)",
+        "=ESQUERDA(A2;6)",
+        "=EXT.TEXTO(A2;6;2)"
+       ],
+       "certa": 2,
+       "explicacao": "O N é o 6º caractere: quatro números, um traço e a letra."
+      },
+      {
+       "pergunta": "Como escrever \"Total: R$ 480,00\" com o valor em B3?",
+       "opcoes": [
+        "=\"Total: \"&TEXTO(B3;\"R$ #.##0,00\")",
+        "=\"Total: B3\"",
+        "=\"Total: \"&B3"
+       ],
+       "certa": 0,
+       "explicacao": "Só com o &, sairia \"Total: 480\", sem o formato."
+      },
+      {
+       "pergunta": "Qual fórmula mostra as linhas de Transporte pagas no Pix?",
+       "opcoes": [
+        "=FILTRO(A2:E11;(C2:C11=\"Transporte\")+(E2:E11=\"Pix\"))",
+        "=PROCX(\"Transporte\";C2:C11;A2:E11)",
+        "=FILTRO(A2:E11;(C2:C11=\"Transporte\")*(E2:E11=\"Pix\"))"
+       ],
+       "certa": 2,
+       "explicacao": "O asterisco exige as duas condições; o + aceitaria qualquer uma."
+      },
+      {
+       "pergunta": "Qual função mostra cada valor de uma lista uma vez só?",
+       "resposta": "ÚNICO",
+       "explicacao": "Com CLASSIFICAR em volta, a lista ainda sai em ordem."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Suporte do Excel (Microsoft)",
+   "url": "https://support.microsoft.com/pt-br/excel",
+   "tipo": "doc",
+   "nota": "Ajuda oficial da Microsoft em português, com tutoriais de todos os recursos."
+  },
+  {
+   "titulo": "Inserir dados manualmente nas células",
+   "url": "https://support.microsoft.com/pt-br/Excel/enter-data-manually-in-worksheet-cells",
+   "tipo": "doc",
+   "nota": "Oficial: digitar, editar e preencher células."
+  },
+  {
+   "titulo": "Atalhos de teclado no Excel",
+   "url": "https://support.microsoft.com/pt-BR/Accessibility/excel/keyboard-shortcuts-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: lista completa de atalhos, por tarefa."
+  },
+  {
+   "titulo": "Formatos de número disponíveis no Excel",
+   "url": "https://support.microsoft.com/pt-br/Excel/get-started/available-number-formats-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: moeda, contábil, data, porcentagem e personalizado."
+  },
+  {
+   "titulo": "Formatar números como percentuais",
+   "url": "https://support.microsoft.com/pt-BR/Excel/format-numbers-as-percentages-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: por que 15 vira 1500% e como evitar."
+  },
+  {
+   "titulo": "Definir conversões automáticas de dados",
+   "url": "https://support.microsoft.com/pt-br/excel/set-automatic-data-conversions",
+   "tipo": "doc",
+   "nota": "Oficial: quando o Excel transforma o que você digita em data ou número."
+  },
+  {
+   "titulo": "Congelar painéis no Excel (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/congelar-paineis-excel",
+   "tipo": "artigo",
+   "nota": "Passo a passo em português, com imagens."
+  },
+  {
+   "titulo": "Dicas básicas de Excel (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/dicas-basicas-de-excel",
+   "tipo": "artigo",
+   "nota": "Atalhos e truques do dia a dia para ganhar velocidade."
+  },
+  {
+   "titulo": "Curso gratuito de Excel básico (Cursa)",
+   "url": "https://cursa.app/pt/curso-gratuito/excel-basico-dihb",
+   "tipo": "curso",
+   "nota": "Aulas em vídeo, gratuitas, para rever os primeiros passos."
+  },
+  {
+   "titulo": "Funções do Excel por categoria",
+   "url": "https://support.microsoft.com/pt-br/excel/excel-functions-by-category",
+   "tipo": "doc",
+   "nota": "Oficial: a lista completa, para achar qualquer função pelo assunto."
+  },
+  {
+   "titulo": "Visão geral de fórmulas no Excel",
+   "url": "https://support.microsoft.com/pt-br/office/vis%C3%A3o-geral-de-f%C3%B3rmulas-no-excel-ecfdc708-9162-49e8-b993-c311f47ca173",
+   "tipo": "doc",
+   "nota": "Oficial: as partes de uma fórmula, do começo."
+  },
+  {
+   "titulo": "Usar operadores de cálculo",
+   "url": "https://support.microsoft.com/pt-br/excel/using-calculation-operators-in-excel-formulas",
+   "tipo": "doc",
+   "nota": "Oficial: todos os sinais, com exemplos."
+  },
+  {
+   "titulo": "A ordem das operações",
+   "url": "https://support.microsoft.com/pt-br/office/a-ordem-em-que-o-excel-efetua-opera%C3%A7%C3%B5es-em-f%C3%B3rmulas-28eaf0d7-7058-4eff-a8ea-0a835fafadb8",
+   "tipo": "doc",
+   "nota": "Oficial: o que o Excel calcula primeiro."
+  },
+  {
+   "titulo": "Maneiras de somar valores",
+   "url": "https://support.microsoft.com/pt-BR/Excel/ways-to-add-values-in-an-excel-spreadsheet",
+   "tipo": "doc",
+   "nota": "Oficial: SOMA, AutoSoma e outros jeitos de somar."
+  },
+  {
+   "titulo": "Funções estatísticas",
+   "url": "https://support.microsoft.com/pt-br/excel/statistical-functions-reference",
+   "tipo": "doc",
+   "nota": "Oficial: média, mediana, máximo, mínimo e contagens."
+  },
+  {
+   "titulo": "Maneiras de contar valores",
+   "url": "https://support.microsoft.com/pt-br/office/maneiras-de-contar-valores-em-uma-planilha-81335b1b-d5e8-4f42-ae72-245b948c45bd",
+   "tipo": "doc",
+   "nota": "Oficial: qual contagem usar em cada caso."
+  },
+  {
+   "titulo": "Usar referências de célula",
+   "url": "https://support.microsoft.com/pt-br/office/usar-refer%C3%AAncias-de-c%C3%A9lula-em-uma-f%C3%B3rmula-fe137a0d-1c39-4d6e-a9e0-e5ca61fcba03",
+   "tipo": "doc",
+   "nota": "Oficial: apontar para células e intervalos."
+  },
+  {
+   "titulo": "Referências relativas, absolutas e mistas",
+   "url": "https://support.microsoft.com/pt-br/office/alternar-entre-refer%C3%AAncias-relativas-absolutas-e-mistas-dfec08cd-ae65-4f56-839e-5f0d8d0baca9",
+   "tipo": "doc",
+   "nota": "Oficial: o cifrão e a tecla F4."
+  },
+  {
+   "titulo": "Criar ou mudar uma referência",
+   "url": "https://support.microsoft.com/pt-br/excel/create-or-change-a-cell-reference",
+   "tipo": "doc",
+   "nota": "Oficial: fórmulas que usam outras abas."
+  },
+  {
+   "titulo": "Multiplicar por uma porcentagem",
+   "url": "https://support.microsoft.com/pt-br/office/multiplicar-por-uma-porcentagem-b7485923-00c1-4d2c-b567-d74d568c4e8f",
+   "tipo": "doc",
+   "nota": "Oficial: aumento e desconto."
+  },
+  {
+   "titulo": "Arredondar um número",
+   "url": "https://support.microsoft.com/pt-br/excel/round-a-number",
+   "tipo": "doc",
+   "nota": "Oficial: arredondar para cima, para baixo e pela regra comum."
+  },
+  {
+   "titulo": "Como evitar fórmulas quebradas",
+   "url": "https://support.microsoft.com/pt-br/excel/how-to-avoid-broken-formulas-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: os erros mais comuns e como corrigir."
+  },
+  {
+   "titulo": "Como corrigir o erro #VALOR!",
+   "url": "https://support.microsoft.com/pt-br/excel/how-to-correct-a-value-error",
+   "tipo": "doc",
+   "nota": "Oficial: texto no lugar de número."
+  },
+  {
+   "titulo": "Função SE",
+   "url": "https://support.microsoft.com/pt-br/Excel/functions/if-function",
+   "tipo": "doc",
+   "nota": "Oficial: a função e exemplos simples."
+  },
+  {
+   "titulo": "SE com E, OU e NÃO",
+   "url": "https://support.microsoft.com/pt-br/excel/using-if-with-and-or-and-not-functions-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: juntar várias condições."
+  },
+  {
+   "titulo": "Função SES",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-ses-36329a26-37b2-467c-972b-4a39bd951d45",
+   "tipo": "doc",
+   "nota": "Oficial: várias faixas numa função só."
+  },
+  {
+   "titulo": "SE dentro de SE, sem armadilhas",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-se-f%C3%B3rmulas-aninhadas-e-evitando-armadilhas-0b22ff44-f149-44ba-aeb5-4ef99da241c8",
+   "tipo": "doc",
+   "nota": "Oficial: para versões sem a SES."
+  },
+  {
+   "titulo": "Função CONT.SES",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-cont-ses-dda3dc6e-f74e-4aee-88bc-aa8c2a866842",
+   "tipo": "doc",
+   "nota": "Oficial: contar com vários critérios."
+  },
+  {
+   "titulo": "Função SOMASES",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-somases-c9e748f5-7ea7-455d-9406-611cebce642b",
+   "tipo": "doc",
+   "nota": "Oficial: somar com vários critérios e erros comuns."
+  },
+  {
+   "titulo": "Função SOMASE",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/sumif-function",
+   "tipo": "doc",
+   "nota": "Oficial: a versão de um critério só."
+  },
+  {
+   "titulo": "Somar com várias condições",
+   "url": "https://support.microsoft.com/pt-br/office/somar-valores-com-base-em-v%C3%A1rias-condi%C3%A7%C3%B5es-e610ae0f-4d27-480c-9119-eb644f1e847e",
+   "tipo": "doc",
+   "nota": "Oficial: critérios com sinais, datas e curingas."
+  },
+  {
+   "titulo": "Função MÉDIASES",
+   "url": "https://support.microsoft.com/pt-br/office/m%C3%A9diases-fun%C3%A7%C3%A3o-m%C3%A9diases-48910c45-1fc0-4389-a028-f7c5c3001690",
+   "tipo": "doc",
+   "nota": "Oficial: média com critérios."
+  },
+  {
+   "titulo": "Função SEERRO",
+   "url": "https://support.microsoft.com/pt-BR/Excel/iferror-function",
+   "tipo": "doc",
+   "nota": "Oficial: trocar o erro por outro valor."
+  },
+  {
+   "titulo": "Funções de data e hora",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%B5es-de-data-e-hora-refer%C3%AAncia-fd1b5961-c1ae-4677-be58-074152f97b81",
+   "tipo": "doc",
+   "nota": "Oficial: a lista completa das funções de data."
+  },
+  {
+   "titulo": "Função DIATRABALHOTOTAL",
+   "url": "https://support.microsoft.com/pt-br/office/diatrabalhototal-fun%C3%A7%C3%A3o-diatrabalhototal-48e717bf-a7a3-495f-969e-5005e3eb18e7",
+   "tipo": "doc",
+   "nota": "Oficial: contar dias úteis com feriados."
+  },
+  {
+   "titulo": "Função DATADIF",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/datedif-function",
+   "tipo": "doc",
+   "nota": "Oficial: anos, meses e dias, e o aviso sobre a opção MD."
+  },
+  {
+   "titulo": "Função PROCV",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-procv-0bbc8083-26fe-4963-8ab8-93a18ad188a1",
+   "tipo": "doc",
+   "nota": "Oficial: argumentos, exemplos e problemas comuns."
+  },
+  {
+   "titulo": "Como corrigir um erro #N/D",
+   "url": "https://support.microsoft.com/pt-br/excel/how-to-correct-a-n-a-error",
+   "tipo": "doc",
+   "nota": "Oficial: por que a busca não acha."
+  },
+  {
+   "titulo": "Corrigir números que viraram texto",
+   "url": "https://support.microsoft.com/pt-br/office/corrija-n%C3%BAmeros-formatados-como-texto-aplicando-um-formato-de-n%C3%BAmero-6599c03a-954d-4d83-b78a-23af2c8845d0",
+   "tipo": "doc",
+   "nota": "Oficial: passo a passo da correção."
+  },
+  {
+   "titulo": "Função PROCX",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/xlookup-function",
+   "tipo": "doc",
+   "nota": "Oficial: a busca moderna, com exemplos."
+  },
+  {
+   "titulo": "Buscar com PROCV, ÍNDICE ou CORRESP",
+   "url": "https://support.microsoft.com/pt-br/excel/look-up-values-with-vlookup-index-or-match",
+   "tipo": "doc",
+   "nota": "Oficial: quando usar cada um."
+  },
+  {
+   "titulo": "Dez maneiras de limpar os dados",
+   "url": "https://support.microsoft.com/pt-BR/Excel/top-ten-ways-to-clean-your-data",
+   "tipo": "doc",
+   "nota": "Oficial: a faxina completa de uma lista."
+  },
+  {
+   "titulo": "Funções de texto",
+   "url": "https://support.microsoft.com/pt-br/excel/text-functions-reference",
+   "tipo": "doc",
+   "nota": "Oficial: a lista completa das funções de texto."
+  },
+  {
+   "titulo": "Função EXT.TEXTO",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-ext-texto-d5f9e25c-d7d6-472e-b568-4ecb12433028",
+   "tipo": "doc",
+   "nota": "Oficial: pegar um pedaço do meio."
+  },
+  {
+   "titulo": "Dividir texto com funções",
+   "url": "https://support.microsoft.com/pt-br/office/dividir-o-texto-em-colunas-diferentes-usando-fun%C3%A7%C3%B5es-49ec57f9-3d5a-44b2-82da-50dded6e4a68",
+   "tipo": "doc",
+   "nota": "Oficial: separar nome e sobrenome em vários formatos."
+  },
+  {
+   "titulo": "Função UNIRTEXTO",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-unirtexto-357b449a-ec91-49d0-80c3-0e8fc845691c",
+   "tipo": "doc",
+   "nota": "Oficial: juntar uma lista com separador."
+  },
+  {
+   "titulo": "Função TEXTO",
+   "url": "https://support.microsoft.com/pt-br/office/texto-fun%C3%A7%C3%A3o-texto-20d5ac4d-7b94-49fd-bb38-93d29371225c",
+   "tipo": "doc",
+   "nota": "Oficial: os códigos de formato para números e datas."
+  },
+  {
+   "titulo": "Função ÚNICO",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-%C3%BAnico-c5ab87fd-30a3-4ce9-9d1a-40204fb85e1e",
+   "tipo": "doc",
+   "nota": "Oficial: listas sem repetição."
+  },
+  {
+   "titulo": "Função CLASSIFICAR",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-classificar-22f63bd0-ccc8-492f-953d-c20e8e44b86c",
+   "tipo": "doc",
+   "nota": "Oficial: ordenar com fórmula."
+  },
+  {
+   "titulo": "Como corrigir o erro #DESPEJAR!",
+   "url": "https://support.microsoft.com/pt-br/excel/how-to-correct-a-spill-error",
+   "tipo": "doc",
+   "nota": "Oficial: o que está no caminho do resultado."
+  },
+  {
+   "titulo": "Função FILTRO",
+   "url": "https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-filtro-f4f7cb66-82eb-4767-8f7c-4877ad80c759",
+   "tipo": "doc",
+   "nota": "Oficial: filtros com uma ou mais condições."
+  },
+  {
+   "titulo": "Função SE: guia com exemplos (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/funcao-se-excel",
+   "tipo": "artigo",
+   "nota": "Em português, da condição simples às faixas."
+  },
+  {
+   "titulo": "Fórmulas de data (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/formulas-de-data-excel",
+   "tipo": "artigo",
+   "nota": "Contas com datas, passo a passo."
+  },
+  {
+   "titulo": "DATADIF para calcular idade (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/datadif-excel",
+   "tipo": "artigo",
+   "nota": "A função que o Excel não sugere."
+  },
+  {
+   "titulo": "PROCV: guia completo (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/procv-excel",
+   "tipo": "artigo",
+   "nota": "Exemplos comentados do PROCV."
+  },
+  {
+   "titulo": "Fórmula PROCX (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/formula-procx-excel",
+   "tipo": "artigo",
+   "nota": "O PROCX no lugar do PROCV."
+  },
+  {
+   "titulo": "ÍNDICE e CORRESP (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/indice-e-corresp-excel",
+   "tipo": "artigo",
+   "nota": "A dupla explicada em etapas."
+  },
+  {
+   "titulo": "Exercícios de Excel com resposta (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/exercicios-de-excel-guia-completo",
+   "tipo": "artigo",
+   "nota": "Para praticar mais, do básico ao avançado."
+  },
+  {
+   "titulo": "Vídeo: função SE simples",
+   "url": "https://www.youtube.com/watch?v=0egFdBo5Vqc",
+   "tipo": "video",
+   "nota": "Aula curta em português, com exemplos simples."
+  },
+  {
+   "titulo": "Vídeo: SE, referência relativa e absoluta",
+   "url": "https://www.youtube.com/watch?v=8bz_XmHG_3c",
+   "tipo": "video",
+   "nota": "Aula 4 de um curso passo a passo: SE e cifrão juntos."
+  },
+  {
+   "titulo": "Vídeo: SOMASE e SOMASES",
+   "url": "https://www.youtube.com/watch?v=yi8mPjeyAis",
+   "tipo": "video",
+   "nota": "Somas com critério na prática."
+  },
+  {
+   "titulo": "Vídeo: PROCX no lugar do PROCV",
+   "url": "https://www.youtube.com/watch?v=0E149poHoVo",
+   "tipo": "video",
+   "nota": "Apresentação da função e do que muda."
+  }
+ ],
+ "mapas": [
+  {
+   "nome": "Excel: onde fica e como fazer",
+   "raiz": {
+    "texto": "Excel: onde fica e como fazer",
+    "filhos": [
+     {
+      "texto": "Mover e selecionar",
+      "filhos": [
+       {
+        "texto": "Ctrl + seta: pula até o fim dos dados"
+       },
+       {
+        "texto": "Ctrl + Shift + seta: seleciona até o fim"
+       },
+       {
+        "texto": "Ctrl + Home: volta para A1"
+       },
+       {
+        "texto": "Caixa de nome: vai direto para a célula"
+       }
+      ]
+     },
+     {
+      "texto": "Editar",
+      "filhos": [
+       {
+        "texto": "F2: edita um pedaço da célula"
+       },
+       {
+        "texto": "Esc: cancela o que está digitando"
+       },
+       {
+        "texto": "Ctrl + Z desfaz, Ctrl + Y refaz"
+       },
+       {
+        "texto": "Ctrl + ; insere a data de hoje"
+       }
+      ]
+     },
+     {
+      "texto": "Colar",
+      "filhos": [
+       {
+        "texto": "Ctrl + V: cola tudo"
+       },
+       {
+        "texto": "Colar Valores: só o resultado"
+       },
+       {
+        "texto": "Pincel: só a aparência"
+       }
+      ]
+     },
+     {
+      "texto": "Página Inicial",
+      "filhos": [
+       {
+        "texto": "Fonte, cor e bordas"
+       },
+       {
+        "texto": "Número: moeda, %, data"
+       },
+       {
+        "texto": "Quebrar texto automaticamente"
+       }
+      ]
+     },
+     {
+      "texto": "Exibir e Dados",
+      "filhos": [
+       {
+        "texto": "Exibir: Congelar Painéis"
+       },
+       {
+        "texto": "Dados: Preenchimento Relâmpago"
+       }
+      ]
+     },
+     {
+      "texto": "Deu problema?",
+      "filhos": [
+       {
+        "texto": "##### : falta largura na coluna"
+       },
+       {
+        "texto": "Número à esquerda: virou texto"
+       },
+       {
+        "texto": "Data virou número: mude o formato"
+       },
+       {
+        "texto": "Letra pulada: coluna oculta"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Excel: qual função usar",
+   "raiz": {
+    "texto": "O que você quer saber?",
+    "filhos": [
+     {
+      "texto": "Quanto? (somar e calcular)",
+      "filhos": [
+       {
+        "texto": "Tudo: SOMA"
+       },
+       {
+        "texto": "Só uma parte: SOMASES"
+       },
+       {
+        "texto": "Valor típico: MÉDIA ou MED"
+       },
+       {
+        "texto": "Maior e menor: MÁXIMO e MÍNIMO"
+       },
+       {
+        "texto": "Valor redondo: ARRED"
+       }
+      ]
+     },
+     {
+      "texto": "Quantos? (contar)",
+      "filhos": [
+       {
+        "texto": "Números: CONT.NÚM"
+       },
+       {
+        "texto": "Qualquer coisa: CONT.VALORES"
+       },
+       {
+        "texto": "Com critério: CONT.SES"
+       }
+      ]
+     },
+     {
+      "texto": "Sim ou não? (decidir)",
+      "filhos": [
+       {
+        "texto": "Uma condição: SE"
+       },
+       {
+        "texto": "Todas valem: SE com E"
+       },
+       {
+        "texto": "Uma basta: SE com OU"
+       },
+       {
+        "texto": "Várias faixas: SES"
+       }
+      ]
+     },
+     {
+      "texto": "Onde está? (buscar)",
+      "filhos": [
+       {
+        "texto": "Uma linha, Excel novo: PROCX"
+       },
+       {
+        "texto": "Uma linha, qualquer Excel: PROCV ou ÍNDICE com CORRESP"
+       },
+       {
+        "texto": "Várias linhas: FILTRO"
+       },
+       {
+        "texto": "Sem repetir e em ordem: ÚNICO e CLASSIFICAR"
+       }
+      ]
+     },
+     {
+      "texto": "Quando? (datas)",
+      "filhos": [
+       {
+        "texto": "Hoje: HOJE"
+       },
+       {
+        "texto": "Dias úteis: DIATRABALHO e DIATRABALHOTOTAL"
+       },
+       {
+        "texto": "Mês que vem: DATAM"
+       },
+       {
+        "texto": "Fim do mês: FIMMÊS"
+       },
+       {
+        "texto": "Idade: DATADIF"
+       }
+      ]
+     },
+     {
+      "texto": "Como está escrito? (textos)",
+      "filhos": [
+       {
+        "texto": "Limpar: ARRUMAR e SUBSTITUIR"
+       },
+       {
+        "texto": "Separar: ESQUERDA, DIREITA e EXT.TEXTO"
+       },
+       {
+        "texto": "Juntar: & e UNIRTEXTO"
+       },
+       {
+        "texto": "Mostrar com formato: TEXTO"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Excel: erros e como corrigir",
+   "raiz": {
+    "texto": "Que erro apareceu?",
+    "filhos": [
+     {
+      "texto": "#N/D: não achou",
+      "filhos": [
+       {
+        "texto": "Tire espaços com ARRUMAR"
+       },
+       {
+        "texto": "Confira se é número ou texto"
+       },
+       {
+        "texto": "Trave a tabela com cifrão"
+       }
+      ]
+     },
+     {
+      "texto": "#VALOR!: texto na conta",
+      "filhos": [
+       {
+        "texto": "Veja o que está à esquerda da célula"
+       },
+       {
+        "texto": "Intervalos do mesmo tamanho"
+       }
+      ]
+     },
+     {
+      "texto": "#NOME?: nome desconhecido",
+      "filhos": [
+       {
+        "texto": "Confira o nome da função"
+       },
+       {
+        "texto": "Ponha aspas nos textos"
+       },
+       {
+        "texto": "A sua versão tem essa função?"
+       }
+      ]
+     },
+     {
+      "texto": "#REF!: célula excluída",
+      "filhos": [
+       {
+        "texto": "Ctrl + Z na hora"
+       },
+       {
+        "texto": "Aponte de novo para a célula"
+       }
+      ]
+     },
+     {
+      "texto": "#DIV/0! e #DESPEJAR!",
+      "filhos": [
+       {
+        "texto": "Dividiu por zero ou vazio: teste com SE"
+       },
+       {
+        "texto": "Algo no caminho: limpe as células"
+       }
+      ]
+     },
+     {
+      "texto": "Sem erro, mas errado",
+      "filhos": [
+       {
+        "texto": "Falta cifrão: só a primeira linha está certa"
+       },
+       {
+        "texto": "Falta FALSO no PROCV"
+       },
+       {
+        "texto": "Número virou texto e ficou fora da soma"
+       },
+       {
+        "texto": "SEERRO escondendo o problema"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "ciclos": [
+  {
+   "nome": "Ciclo 1: a tela do Excel",
+   "trilha": "A tela do Excel"
+  }
+ ]
+}
