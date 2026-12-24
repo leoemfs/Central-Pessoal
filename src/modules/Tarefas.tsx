@@ -5,6 +5,9 @@ import { remove, upsert } from '../actions';
 import type { Priority, Task } from '../types';
 import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
+import { goalChoices } from '../grandes';
+import { isHidden } from '../setup';
+import { useLocked } from '../Cadeado';
 import { VeioDe } from './VeioDe';
 import { keepRoutineLink } from '../rotinaAgenda';
 import { go, useEditLink, useSubAction } from '../router';
@@ -103,6 +106,10 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'media');
   const [tag, setTag] = useState(task?.tag ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
+  // 4C: objetivo grande de que a tarefa faz parte. Se ele não está à vista (excluído ou com PIN), a ligação fica como estava.
+  const [goalId, setGoalId] = useState(task?.goalId ?? '');
+  const locked = useLocked();
+  const goals = isHidden(data, 'objetivos') || locked.includes('objetivos') ? [] : goalChoices(data, goalId);
   const from = task ? task.from : preset?.from;
 
   function save() {
@@ -122,6 +129,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         createdAt: task?.createdAt ?? new Date().toISOString(),
         remind: remind && Boolean(due),
         ...(from ? { from } : {}),
+        goalId: goalId || undefined,
       })),
     );
     if (!task && from) notify('Tarefa criada', 'Está em Agenda › Tarefas.');
@@ -166,6 +174,16 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         <span className="field-label">Prioridade</span>
         <Chips label="Prioridade" value={priority} onChange={setPriority} options={(['alta', 'media', 'baixa'] as Priority[]).map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))} />
       </div>
+      {goals.length > 0 && (
+        <Field label="Faz parte de (opcional)" hint="A tarefa aparece no objetivo grande, sem mudar o progresso dele.">
+          <select className="input" value={goals.some((g) => g.id === goalId) ? goalId : ''} onChange={(e) => setGoalId(e.target.value)}>
+            <option value="">Nenhum objetivo</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id}>{g.title}</option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field label="Etiqueta (opcional)">
         <input className="input" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Ex.: casa, trabalho" />
       </Field>

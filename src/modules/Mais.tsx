@@ -12,7 +12,7 @@ import { cloudStatus, hasUnsaved, syncNow, useCloud, type CloudState } from '../
 import { go } from '../router';
 
 /** E51: um toque sincroniza com o Google (sem conta ligada, abre a tela da conta). */
-async function syncShortcut(connected: boolean) {
+export async function syncShortcut(connected: boolean) {
   if (!connected) return go('ajustes/conta');
   notify('Sincronizando…');
   await syncNow(true);

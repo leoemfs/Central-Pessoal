@@ -9,6 +9,7 @@ import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Shee
 import { usePageMenu } from '../PageMenu';
 import { fromNote, noteTitle } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
+import { NotasGuideCard, NotasGuideSheet } from './NotasGuia';
 import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
   addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
@@ -50,6 +51,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [bellPick, setBellPick] = useState(false);
   const { virar, node: virarNode } = useVirar();
   const [catPick, setCatPick] = useState(false);
+  const [guide, setGuide] = useState(false);
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
   const hist = useRef<{ id: string; at: number; stack: Partial<Note>[] }>({ id: '', at: 0, stack: [] });
   const [, setHistN] = useState(0);
@@ -63,6 +65,8 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     },
     // E85: Arquivados saiu da barra (o espaço virou Listas) e mora aqui no ⋮.
     mode !== 'arquivados' && { id: 'arquivados', label: 'Arquivados', icon: 'archive', run: () => go('notasarq') },
+    { id: 'guia', label: 'Como usar Notas', icon: 'info', run: () => setGuide(true) },
+    mode === 'notas' && data.settings.guidesOff.includes('arquivo') && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'arquivo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'arquivo') } })) },
   ]);
 
   const selected = data.notes.find((n) => n.id === selectedId) ?? null;
@@ -232,6 +236,9 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           )
         }
       />
+
+      {mode === 'notas' && !selected && <NotasGuideCard />}
+      {guide && <NotasGuideSheet onClose={() => setGuide(false)} />}
 
       <div className="notes-wrap">
       <div className={`notes${selected ? ' has-selection' : ''}`}>

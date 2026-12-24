@@ -25,7 +25,7 @@ import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat', curso: 'globe',
 };
 export const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
@@ -300,8 +300,9 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
   const groups = groupNotices(list);
 
   function done(n: Notice) {
-    if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || (!n.done && !n.ask)) {
-      if (n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose') {
+    const opens = n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || n.kind === 'curso';
+    if (opens || (!n.done && !n.ask)) {
+      if (opens) {
         if (n.kind === 'revisao' || n.kind === 'estudo' || n.ref === 'marco') act((d) => dismissNotices(d, [n], today), 'Aviso tirado');
         leave(() => go(n.edit.to));
         return;
@@ -358,7 +359,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
               )}
             </div>
             {g.items.map((n) => (
-              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => setMenu(n)} />
+              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => (n.kind === 'curso' ? done(n) : setMenu(n))} />
             ))}
           </section>
         );
