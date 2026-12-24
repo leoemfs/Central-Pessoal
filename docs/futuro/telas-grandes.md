@@ -45,3 +45,50 @@
 - **Jornada:** nenhuma ação ou missão nova. **Widgets:** só a grade do Início. **Avisos:** mesmos avisos e toques, outro lugar.
 - **Barra e abas:** sem mudança. **Módulos:** só o arranjo dos cartões; a ordem escolhida em Personalizar precisa valer nas 2 colunas.
 - **Código:** `styles.css` (`--mid-w`, `.shell.side-mini.at-home`, `.main`, `.wgrid`), `App.tsx`, `src/wide.ts`, `src/SideCards.tsx`, `src/Notices.tsx`.
+
+---
+
+# E89 · Uma largura só em todas as telas (24/12, Leonardo)
+
+**Situação:** revisão feita; **falta a prévia simples e a aprovação**. Substitui, no E88, a regra "Ficam como estão". No celular nada muda.
+**Pedido:** "fica em uma proporção em umas e em outras outra proporção, não gostei, precisamos padronizar urgente" (prints do Início e do Diário no computador).
+
+## Revisão (v0.321.0, medida no navegador em 50 endereços, dados fictícios)
+Largura do miolo, em px. Foram vistas as telas de entrada e as abas; telas de dentro e janelas não.
+
+| Computador | Telas largas | Telas estreitas | Início |
+|---|---|---|---|
+| 1920, menus recolhidos | 1170 | **810** | 1170 |
+| 1920, menus abertos | 1114 | **810** | **810** |
+| 1440, menus recolhidos | 1128 | **810** | 1128 |
+| 1440, menus abertos | 642 | 642 | 642 |
+
+- **22 telas estreitas:** Diário, Guardados, Como usar, Configurações, Jornada, Desafios, Compromisso, Seu personagem, Sua história, Rotinas, Tarefas, Próximos, Revisar, Grandes, Concluídas, Biblioteca, Destravar, Despejar, Travas, Tempo, Aniversários e Visitas.
+- **O que pula ao trocar de tela (1920, recolhido):** o começo do conteúdo e o título, 180 px para o lado; o **+**, 90 px.
+- **Início com a coluna da direita aberta** fica estreito, e os módulos não: a regra dele é separada (`.shell.side-mini.at-home`).
+- Nenhuma das telas medidas vaza para o lado.
+- **Menu recolhido:** ícones uns 5 px fora do centro (a barra de rolagem de `.side-scroll` ocupa espaço) e linha dupla entre os grupos (`.nav-section` tem borda embaixo e `.menu-mini .nav-section + .nav-section` tem em cima).
+
+## Proposta
+**Uma moldura só, de até 1180 px, em todas as telas:** caminho, título, ⋮, abas e + sempre no mesmo lugar. O que muda é só como o conteúdo preenche a moldura:
+
+| Tipo | Como preenche | Telas |
+|---|---|---|
+| Cartões e listas | 2 colunas (`<Cols>`, já pronto) | Tarefas, Próximos, Rotinas, Desafios, Biblioteca, Configurações, Como usar, Guardados, Sua história, Revisar, Grandes, Concluídas, Destravar, Travas, Aniversários, Visitas, Compromisso |
+| Texto | texto à esquerda, apoio à direita | Diário (registros à esquerda; Esta semana à direita), Despejar |
+| Especiais | desenho próprio na mesma moldura | Tempo, Jornada, Seu personagem |
+
+Tela vazia ou com um cartão só: o cartão ocupa a moldura toda.
+
+## Partes
+| Parte | O quê | Tam. |
+|---|---|---|
+| 0 | Prévia simples: Diário, Tarefas, Configurações e Tempo na moldura nova | P |
+| 1 | Moldura única + Início com a coluna aberta + telas de cartões e listas + conserto do menu recolhido | M |
+| 2 | Diário, Despejar, Tempo, Jornada e Seu personagem; conferir telas de dentro (Notebook, tópico, pessoa, lista aberta) | M |
+
+## Ligações
+- **Jornada, widgets, avisos:** nada novo. O Início com a coluna aberta passa a caber mais widgets por linha.
+- **Barra e abas:** sem mudança. **Personalizar cartões:** a ordem vale nas 2 colunas.
+- **Regras a atualizar ao terminar:** `docs/padrao-do-app.md` (Telas grandes: "Textos e formulários seguem estreitos").
+- **Código:** `styles.css` (`--mid-w`), `src/Cols.tsx` e as telas da lista.
