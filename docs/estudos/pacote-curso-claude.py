@@ -38,10 +38,10 @@ def topic(nome, fontes, *a):
 
 topic("O que é o Claude Code e onde usar", ['overview', 'web'],
  "O Claude Code é um assistente que **trabalha dentro do seu projeto**: lê os arquivos, edita, roda comandos e testes, e usa o Git. Você conversa em português e ele age, pedindo permissão quando precisa.",
- "- Funciona no **terminal**, no **VS Code** e no **JetBrains**, no **app de computador**, na **web** (claude.ai/code) e no **celular** (aba Code do app Claude).\n- Todos leem as mesmas instruções do projeto (`CLAUDE.md`), as mesmas configurações e as mesmas ferramentas conectadas (MCP).\n- No computador ele trabalha nos seus arquivos. Na web e no celular, ele trabalha numa **máquina na nuvem** com uma cópia do repositório do GitHub (é assim que o Central Pessoal é feito).",
+ "- Funciona no **terminal**, no **VS Code** e no **JetBrains**, no **app de computador**, na **web** (claude.ai/code) e no **celular** (aba Code do app Claude).\n- Todos leem as mesmas instruções do projeto (`CLAUDE.md`), as mesmas configurações e as mesmas ferramentas conectadas (MCP).\n- No computador ele trabalha nos seus arquivos. Na web e no celular, ele trabalha numa **máquina na nuvem** com uma cópia do repositório do GitHub (é assim que o MyKhaos é feito).",
  "Você escreve: \"rode os testes e corrija o que falhar\". Ele roda `npm test`, lê o erro, abre o arquivo, corrige, roda de novo e mostra o que mudou.",
  ["Ele erra: confira sempre o resultado (testes, prévia no navegador).", "Ele só sabe do projeto o que lê ou o que você conta: contexto bom = resultado bom.", "No celular, o trabalho fica na nuvem até virar commit e PR."],
- "Liste 3 tarefas do Central Pessoal que você já pediu e diga, para cada uma, que ferramentas o Claude Code precisou usar (ler arquivo, editar, rodar comando, GitHub).",
+ "Liste 3 tarefas do MyKhaos que você já pediu e diga, para cada uma, que ferramentas o Claude Code precisou usar (ler arquivo, editar, rodar comando, GitHub).",
  "Me explique a diferença entre conversar com o Claude no chat comum e usar o Claude Code num projeto. Use exemplos de um app pessoal em React e diga quando usar cada um.")
 
 topic("Instalar e a primeira sessão no computador", ['overview'],
@@ -49,7 +49,7 @@ topic("Instalar e a primeira sessão no computador", ['overview'],
  "- Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`. Mac/Linux: `curl -fsSL https://claude.ai/install.sh | bash`. Confira com `claude --version`.\n- No Windows, instale também o **Git for Windows**.\n- Entre na pasta do projeto e digite `claude`. Na primeira vez, ele pede o login da sua conta Claude.\n- Pedido único sem abrir conversa: `claude -p \"explique o src/store.tsx\"`.\n- `/help` mostra os comandos; `/exit` sai.",
  "```\ngit clone https://github.com/leoemfs/Central-Pessoal\ncd Central-Pessoal\nclaude\n```\nDepois: \"me dê um tour de 5 minutos por este projeto\".",
  ["Instale pela forma oficial: a instalação nativa se atualiza sozinha.", "Rode sempre dentro da pasta do projeto: é ela que ele enxerga.", "Comece só lendo e perguntando, antes de pedir mudanças."],
- "Instale, clone o Central Pessoal e peça o tour. Anote 3 coisas que você não sabia sobre o app.",
+ "Instale, clone o MyKhaos e peça o tour. Anote 3 coisas que você não sabia sobre o app.",
  "Sou iniciante e vou instalar o Claude Code no Windows pela primeira vez. Me guie passo a passo, dizendo o que devo ver em cada etapa e o que fazer se aparecer erro.")
 
 topic("Como pedir: explorar, planejar, fazer e conferir", ['workflows'],
@@ -61,11 +61,11 @@ topic("Como pedir: explorar, planejar, fazer e conferir", ['workflows'],
  "Vou te mandar um pedido que fiz para um assistente de código. Reescreva no melhor formato (contexto, objetivo, critério de pronto, limites) e explique cada mudança: [cole o pedido]")
 
 topic("CLAUDE.md: as instruções do projeto", ['memory'],
- "Guardar as regras do projeto num arquivo que o Claude lê **toda vez que começa**. É por isso que ele já sabe responder em português simples e seguir a Central no Central Pessoal.",
+ "Guardar as regras do projeto num arquivo que o Claude lê **toda vez que começa**. É por isso que ele já sabe responder em português simples e seguir a Central no MyKhaos.",
  "- `CLAUDE.md` na raiz do projeto (ou `.claude/CLAUDE.md`): regras do projeto, vão para o Git.\n- `~/.claude/CLAUDE.md`: suas regras para todos os projetos.\n- `CLAUDE.local.md`: notas pessoais do projeto (fora do Git).\n- `@arquivo` dentro do CLAUDE.md importa outro arquivo.\n- `.claude/rules/*.md`: regras por assunto, que podem valer só para certas pastas.\n- **Memória automática:** o próprio Claude anota aprendizados por projeto; `/memory` mostra e edita.\n- `/init` cria um CLAUDE.md inicial olhando o projeto.",
  "```\n# Regras técnicas\n- Rode `npm test` e `npm run build` antes do PR.\n- Todo campo novo precisa de padrão em `normalize()` (src/data.ts).\n```",
  ["Mantenha curto (até umas 200 linhas): longo demais, ele segue menos.", "Regras concretas e conferíveis (\"rode npm test\") funcionam; vagas (\"código bom\") não.", "É uma orientação, não uma trava: para algo que deve acontecer **sempre**, use um hook."],
- "Leia o `CLAUDE.md` do Central Pessoal e classifique cada regra em: jeito de conversar, fluxo de trabalho, regra técnica ou Git. Qual você mudaria?",
+ "Leia o `CLAUDE.md` do MyKhaos e classifique cada regra em: jeito de conversar, fluxo de trabalho, regra técnica ou Git. Qual você mudaria?",
  "Aqui está o CLAUDE.md do meu projeto. Aponte regras vagas, repetidas ou que se contradizem e proponha uma versão mais curta e clara: [cole o arquivo]")
 
 topic("Permissões e modos de trabalho", ['permissions', 'modes'],
@@ -73,14 +73,14 @@ topic("Permissões e modos de trabalho", ['permissions', 'modes'],
  "- Ler arquivos não pede permissão. Editar, rodar comandos e acessar a internet pedem, a não ser que você libere.\n- **Modos** (troque com Shift+Tab no terminal):\n- **Manual** (`default`): pergunta no primeiro uso de cada coisa.\n- **Aceitar edições** (`acceptEdits`): edita arquivos sem perguntar.\n- **Plano** (`plan`): só lê e planeja, não edita.\n- **Auto** (`auto`): segue sem perguntar o rotineiro; um verificador confere cada ação antes.\n- Regras fixas em `.claude/settings.json`, no bloco `permissions`, com listas `allow`, `ask` e `deny`. O `deny` sempre vence.",
  "```\n{\"permissions\": {\n  \"allow\": [\"Bash(npm run *)\", \"Bash(npm test)\"],\n  \"deny\": [\"Read(./.env)\"]\n}}\n```",
  ["\"Sim, não pergunte de novo\" grava uma regra em `.claude/settings.local.json`.", "Regras de permissão não são uma barreira de segurança completa: o isolamento (sandbox, nuvem) é que protege de verdade.", "Modos que pulam todas as permissões são só para máquinas isoladas."],
- "Escreva 3 regras `allow` e 1 `deny` que fariam sentido para o Central Pessoal, e explique cada uma.",
+ "Escreva 3 regras `allow` e 1 `deny` que fariam sentido para o MyKhaos, e explique cada uma.",
  "Explique os modos de permissão do Claude Code como se eu fosse iniciante, com um exemplo de quando usar cada um num projeto pessoal, e os riscos de cada um.")
 
 topic("Modo plano: pensar antes de mexer", ['workflows', 'modes'],
  "Ver e aprovar o plano **antes** de qualquer mudança. Evita retrabalho em tarefas médias e grandes.",
  "- Entre com Shift+Tab até aparecer \"plan mode\", com `/plan` ou abrindo com `claude --permission-mode plan`.\n- O Claude explora o projeto e apresenta o plano.\n- Você escolhe: aprovar e deixar ele seguir, aprovar e revisar cada edição, ou continuar planejando.\n- Ctrl+G abre o plano no seu editor para você ajustar.",
  "\"/plan adicionar repetição semanal na Agenda\" → ele lê `Agenda.tsx`, `types.ts` e `data.ts`, e propõe: campo novo, padrão no normalize, regra pura com teste, tela. Você aprova ou pede ajuste.",
- ["Use para tudo que mexe em mais de um arquivo.", "Leia o plano de verdade: é a hora mais barata de corrigir o rumo.", "No Central Pessoal, a Central e os documentos de `docs/futuro/` fazem o papel de plano aprovado."],
+ ["Use para tudo que mexe em mais de um arquivo.", "Leia o plano de verdade: é a hora mais barata de corrigir o rumo.", "No MyKhaos, a Central e os documentos de `docs/futuro/` fazem o papel de plano aprovado."],
  "Pegue um item da fila da Central e peça um plano no modo plano. Compare com o que está no documento do item.",
  "Antes de mexer em código, me mostre um plano para [tarefa]: arquivos afetados, passos, riscos e como vamos testar. Não edite nada até eu aprovar.")
 
@@ -113,20 +113,20 @@ topic("Subagentes: ajudantes com contexto próprio", ['agents'],
  "- Cada subagente tem as próprias instruções, ferramentas e modelo.\n- Prontos: **Explore** (busca no código, só leitura), **Plan** (pesquisa para o plano), **general-purpose** (tarefas com várias etapas).\n- Os seus: arquivos `.md` em `.claude/agents/` (projeto) ou `~/.claude/agents/`, com `name`, `description` e, se quiser, `tools` e `model`.\n- Use dizendo \"use o agente X para...\" ou com `@agent-nome`.",
  "```\n---\nname: revisor\ndescription: Revisa mudanças de código procurando bugs e regras do CLAUDE.md quebradas\ntools: Read, Glob, Grep\nmodel: sonnet\n---\nVocê é um revisor de código. Aponte problemas concretos, com arquivo e linha.\n```",
  ["Subagentes também gastam uso: use quando o trabalho é grande ou paralelo.", "Eles não veem a sua conversa: escreva o pedido completo.", "Sem `name` ou `description` o arquivo é ignorado."],
- "Escreva um subagente \"testador\" para o Central Pessoal (só leitura e rodar testes). Quais ferramentas ele deve ter?",
+ "Escreva um subagente \"testador\" para o MyKhaos (só leitura e rodar testes). Quais ferramentas ele deve ter?",
  "Explique quando vale usar um subagente no Claude Code e quando é melhor fazer na conversa principal, com 3 exemplos de um projeto React.")
 
 topic("Hooks: o que deve acontecer sempre", ['hooks'],
  "Rodar algo **automaticamente** em momentos certos (antes ou depois de uma edição, ao terminar), sem depender de o Claude lembrar.",
- "- Ficam em `.claude/settings.json`, no bloco `hooks`.\n- Momentos (eventos): `PreToolUse` (antes de uma ação), `PostToolUse` (depois), `Stop` (ao terminar a resposta), `SessionStart`, `Notification`, entre outros.\n- `matcher` escolhe a ferramenta (ex.: `Edit|Write`).\n- O hook recebe os dados da ação em JSON. Se sair com código **2**, a ação é **bloqueada** e o motivo volta para o Claude.\n- `/hooks` mostra os hooks ligados.\n- Nestas conversas do Central Pessoal, um hook avisa ao terminar se ficou algo sem enviar (push) para o GitHub.",
+ "- Ficam em `.claude/settings.json`, no bloco `hooks`.\n- Momentos (eventos): `PreToolUse` (antes de uma ação), `PostToolUse` (depois), `Stop` (ao terminar a resposta), `SessionStart`, `Notification`, entre outros.\n- `matcher` escolhe a ferramenta (ex.: `Edit|Write`).\n- O hook recebe os dados da ação em JSON. Se sair com código **2**, a ação é **bloqueada** e o motivo volta para o Claude.\n- `/hooks` mostra os hooks ligados.\n- Nestas conversas do MyKhaos, um hook avisa ao terminar se ficou algo sem enviar (push) para o GitHub.",
  "```\n{\"hooks\": {\"PostToolUse\": [{\n  \"matcher\": \"Edit|Write\",\n  \"hooks\": [{\"type\": \"command\", \"command\": \"npx prettier --write \\\"$(jq -r '.tool_input.file_path')\\\"\"}]\n}]}}\n```\nFormata cada arquivo logo depois que ele edita.",
  ["CLAUDE.md orienta; hook garante.", "Teste o hook com cuidado: um hook com erro pode travar o trabalho.", "O JSON das configurações não aceita comentários."],
- "Pense em uma regra do `CLAUDE.md` do Central Pessoal que deveria ser um hook. Descreva o evento, o matcher e o que o comando faria.",
+ "Pense em uma regra do `CLAUDE.md` do MyKhaos que deveria ser um hook. Descreva o evento, o matcher e o que o comando faria.",
  "Quero um hook do Claude Code que impeça editar arquivos .env e outro que rode os testes ao terminar. Escreva os dois, explique linha por linha e os riscos.")
 
 topic("MCP: conectar o Claude a outras ferramentas", ['mcp', 'mcpsite'],
  "Dar ao Claude acesso a serviços de fora (GitHub, Notion, Figma, bancos de dados, Google...) de um jeito padronizado.",
- "- MCP (Model Context Protocol) é um padrão aberto: cada **servidor MCP** oferece ferramentas que aparecem para o Claude.\n- Adicionar: `claude mcp add --transport http notion https://mcp.notion.com/mcp`.\n- Servidor local: `claude mcp add --transport stdio nome -- npx -y pacote`.\n- `claude mcp list` lista; `/mcp` mostra a situação e faz o login.\n- Para o projeto todo: arquivo `.mcp.json` na raiz.\n- Nestas conversas do Central Pessoal, o GitHub chega pelo MCP: é por ele que eu crio e mesclo PRs.",
+ "- MCP (Model Context Protocol) é um padrão aberto: cada **servidor MCP** oferece ferramentas que aparecem para o Claude.\n- Adicionar: `claude mcp add --transport http notion https://mcp.notion.com/mcp`.\n- Servidor local: `claude mcp add --transport stdio nome -- npx -y pacote`.\n- `claude mcp list` lista; `/mcp` mostra a situação e faz o login.\n- Para o projeto todo: arquivo `.mcp.json` na raiz.\n- Nestas conversas do MyKhaos, o GitHub chega pelo MCP: é por ele que eu crio e mesclo PRs.",
  None,
  ["Só conecte servidores em que você confia: o conteúdo que vem de fora pode tentar dar ordens ao Claude.", "Cada servidor ligado ocupa contexto: desligue o que não usa.", "Para bancos de dados, use um usuário só de leitura."],
  "Liste 3 serviços que você usa e que seriam úteis conectados ao Claude Code. Para um deles, procure se já existe servidor MCP.",
@@ -134,14 +134,14 @@ topic("MCP: conectar o Claude a outras ferramentas", ['mcp', 'mcpsite'],
 
 topic("Git, GitHub e PRs com o Claude", ['workflows', 'web'],
  "Trabalhar com segurança: cada mudança num branch, revisada num PR e só depois publicada.",
- "- **Commit:** um pacote de mudanças com uma mensagem.\n- **Branch:** uma linha de trabalho separada (aqui, um branch por conversa).\n- **PR:** pedido para juntar o branch ao `main`, com descrição e testes.\n- Ao mesclar no Central Pessoal, o GitHub Actions publica no GitHub Pages.\n- O Claude escreve commits e PRs, resolve conflitos e responde a comentários. `/code-review` revisa antes.\n- Regra deste projeto: sem force push e sem rebase. PR de código você mescla; de documentos, o Claude mescla.",
+ "- **Commit:** um pacote de mudanças com uma mensagem.\n- **Branch:** uma linha de trabalho separada (aqui, um branch por conversa).\n- **PR:** pedido para juntar o branch ao `main`, com descrição e testes.\n- Ao mesclar no MyKhaos, o GitHub Actions publica no GitHub Pages.\n- O Claude escreve commits e PRs, resolve conflitos e responde a comentários. `/code-review` revisa antes.\n- Regra deste projeto: sem force push e sem rebase. PR de código você mescla; de documentos, o Claude mescla.",
  None,
  ["Leia o resumo do PR antes de mesclar.", "Conflito = duas mudanças no mesmo lugar: peça para juntar sem perder nada dos dois lados.", "Nunca guarde senhas no repositório."],
- "Abra um PR antigo do Central Pessoal no GitHub e identifique: branch, commits, arquivos mudados e o resumo dos testes.",
+ "Abra um PR antigo do MyKhaos no GitHub e identifique: branch, commits, arquivos mudados e o resumo dos testes.",
  "Explique branch, commit, PR, merge e conflito usando o exemplo de duas pessoas editando a mesma receita, e depois o equivalente no Git.")
 
 topic("Sessões na nuvem: web e celular", ['web'],
- "Programar pelo celular, como você faz no Central Pessoal: o Claude trabalha numa máquina na nuvem que continua rodando mesmo com o celular bloqueado.",
+ "Programar pelo celular, como você faz no MyKhaos: o Claude trabalha numa máquina na nuvem que continua rodando mesmo com o celular bloqueado.",
  "- Comece em claude.ai/code, na aba Code do app ou com `claude --cloud \"tarefa\"` no terminal.\n- A sessão clona o repositório do GitHub. O que ficou só no seu computador (sem push) não vai.\n- O resultado volta como commits num branch e um PR.\n- `claude --teleport` traz uma sessão da nuvem para o terminal do computador.\n- `/autofix-pr` faz o Claude acompanhar o PR e corrigir falhas de teste e comentários.",
  None,
  ["A nuvem não lê as skills e configurações só do seu computador: o que precisa valer lá deve estar no repositório.", "A máquina é recolhida depois de um tempo parada: o que importa precisa virar commit.", "Usa o mesmo limite do seu plano."],
@@ -173,20 +173,20 @@ topic("O que gasta uso: tokens e contexto", ['costs'],
  "- O Claude lê e escreve em **tokens** (pedaços de palavras). O seu limite é contado em tokens.\n- **Contexto** é tudo o que ele está vendo: instruções (CLAUDE.md, descrições de skills e ferramentas), a conversa, os arquivos lidos e as saídas dos comandos.\n- A cada mensagem sua, e a cada vez que ele usa uma ferramenta, **o contexto inteiro é reenviado**. Por isso uma pergunta pequena numa conversa enorme custa caro.\n- O **cache** (uma memória de curto prazo) deixa mais barato o que se repete. Depois de uma pausa longa, a primeira mensagem relê tudo sem esse desconto.\n- O que ele **pensa** e **escreve** também conta.\n- Também gastam: subagentes, tarefas agendadas e o próprio resumo do `/compact`.",
  'Uma sessão aberta desde cedo, com 40 arquivos lidos: a pergunta "o teste passou?" reenvia tudo isso. A mesma pergunta numa conversa nova custa quase nada.',
  ["O gasto cresce com o tamanho da conversa, não com o tamanho da sua pergunta.", "Ler arquivos grandes inteiros enche o contexto rápido: peça o trecho exato.", "Saídas longas de comandos (testes, logs) também ficam no contexto."],
- "Pense na última conversa longa que você teve com o Claude no Central Pessoal. Liste o que ficou no contexto sem precisar (arquivos, testes, prévias).",
+ "Pense na última conversa longa que você teve com o Claude no MyKhaos. Liste o que ficou no contexto sem precisar (arquivos, testes, prévias).",
  "Me explique, com uma analogia do dia a dia, o que são tokens, contexto e cache no Claude Code, e por que uma conversa longa gasta mais mesmo com perguntas curtas.")
 
 topic("Ver o gasto: /usage e /context", ['costs', 'commands'],
  "Medir antes de cortar: você vê o que pesa e muda o hábito certo.",
  "- `/usage`: nas assinaturas, mostra as barras de uso do plano e uma **divisão do que consumiu** (skills, subagentes, servidores MCP), com **recomendações**. As teclas `d` e `w` trocam entre o último dia e a última semana.\n- Se aparecer `f to fix`, a tecla `f` aplica as recomendações que ele consegue.\n- `/context`: mostra o que está ocupando o contexto agora.\n- Enquanto ele trabalha, ao lado do indicador aparece quantos tokens a resposta atual já produziu.\n- `/insights`: um relatório de como você trabalha (pedidos mal entendidos, sugestões).\n- Na web e no celular, o uso do plano aparece em claude.ai, em Configurações › Uso.",
  'Você roda `/usage` e vê "25% Trim CLAUDE.md · 49k tokens per request": um quarto do seu uso recente carregava um CLAUDE.md enorme. Encurtar resolve.',
- ["Os números do `/usage` são estimativas feitas no seu aparelho: o uso de outros aparelhos não entra.", "A porcentagem de cada recomendação mostra a parte do uso a que ela se aplica, não quanto você vai economizar.", "No Central Pessoal, o número do dia vem de você: eu não vejo o medidor."],
+ ["Os números do `/usage` são estimativas feitas no seu aparelho: o uso de outros aparelhos não entra.", "A porcentagem de cada recomendação mostra a parte do uso a que ela se aplica, não quanto você vai economizar.", "No MyKhaos, o número do dia vem de você: eu não vejo o medidor."],
  "Se tiver o Claude Code no computador, rode `/context` no começo de uma sessão e de novo depois de ele ler 3 arquivos. Anote o que cresceu.",
  "Vou colar a saída do meu /usage (ou do /context). Me diga o que mais pesa e quais 3 mudanças de hábito trariam mais economia: [cole aqui]")
 
 topic("/clear, /compact e uma conversa por assunto", ['costs', 'commands'],
  "Manter a conversa curta. É o hábito que mais economiza.",
- "- `/clear`: começa do zero e **não custa nada**. Use ao trocar de assunto.\n- Antes de limpar, `/rename nome` dá um nome à sessão; depois, `/resume` volta nela.\n- `/compact`: resume a conversa para liberar espaço. Dá para dizer o que guardar: `/compact foque nos testes e no que mudou`.\n- O `/compact` lê a conversa toda para resumir, então é um pedido grande. Se você não precisa continuar o assunto, `/clear` é melhor.\n- Quando o contexto chega perto do limite, ele resume sozinho.\n- No CLAUDE.md dá para dizer o que guardar nos resumos (um bloco \"Compact instructions\").\n- Na web e no celular: **uma sessão nova por item**, como nos pacotes do Central Pessoal.",
+ "- `/clear`: começa do zero e **não custa nada**. Use ao trocar de assunto.\n- Antes de limpar, `/rename nome` dá um nome à sessão; depois, `/resume` volta nela.\n- `/compact`: resume a conversa para liberar espaço. Dá para dizer o que guardar: `/compact foque nos testes e no que mudou`.\n- O `/compact` lê a conversa toda para resumir, então é um pedido grande. Se você não precisa continuar o assunto, `/clear` é melhor.\n- Quando o contexto chega perto do limite, ele resume sozinho.\n- No CLAUDE.md dá para dizer o que guardar nos resumos (um bloco \"Compact instructions\").\n- Na web e no celular: **uma sessão nova por item**, como nos pacotes do MyKhaos.",
  'Terminou o curso de Excel e vai mexer nas Finanças? Sessão nova. A conversa da Agenda ficou longa, mas falta pouco? `/compact guarde o plano e os arquivos mudados`.',
  ["Depois do `/clear` ele esquece tudo: o que importa precisa estar num arquivo (a Central, o documento do item).", "Resumir várias vezes seguidas perde detalhes: é melhor começar de novo com um bom resumo.", "Na nuvem a conversa também é resumida sozinha quando enche; você percebe porque ele passa a lembrar menos detalhes."],
  "Escreva em 5 linhas o resumo que você daria para começar uma conversa nova sobre um item em andamento: o que é, o que já foi feito, o que falta e onde está anotado.",
@@ -202,10 +202,10 @@ topic("Pedidos que economizam", ['costs', 'workflows'],
 
 topic("CLAUDE.md enxuto e documentos lidos só quando precisa", ['memory', 'costs'],
  "O CLAUDE.md é carregado no começo de **toda** sessão e fica no contexto o tempo todo. Cada linha a mais é paga em todas as mensagens.",
- "- Mantenha abaixo de umas **200 linhas**, só com o essencial.\n- Regras de uma tarefa específica (revisar PR, criar curso) vão para **skills**: só carregam quando usadas.\n- Os detalhes ficam em documentos que ele abre **só quando precisa**. No Central Pessoal: \"leia `docs/CENTRAL.md`\" e \"abra só o documento do item\" em `docs/futuro/`.\n- Cuidado com `@arquivo` dentro do CLAUDE.md: ele importa o arquivo inteiro em todas as sessões. Para \"leia quando precisar\", escreva só o caminho, sem `@`.\n- O `/usage` avisa quando o CLAUDE.md está pesando.",
- "O CLAUDE.md do Central Pessoal manda ler a Central primeiro e abrir só o documento do item. Assim a história de todos os itens não entra em toda conversa.",
+ "- Mantenha abaixo de umas **200 linhas**, só com o essencial.\n- Regras de uma tarefa específica (revisar PR, criar curso) vão para **skills**: só carregam quando usadas.\n- Os detalhes ficam em documentos que ele abre **só quando precisa**. No MyKhaos: \"leia `docs/CENTRAL.md`\" e \"abra só o documento do item\" em `docs/futuro/`.\n- Cuidado com `@arquivo` dentro do CLAUDE.md: ele importa o arquivo inteiro em todas as sessões. Para \"leia quando precisar\", escreva só o caminho, sem `@`.\n- O `/usage` avisa quando o CLAUDE.md está pesando.",
+ "O CLAUDE.md do MyKhaos manda ler a Central primeiro e abrir só o documento do item. Assim a história de todos os itens não entra em toda conversa.",
  ["Regra repetida em dois lugares gasta em dobro e pode se contradizer.", "O que deve acontecer sempre (ex.: rodar testes) fica melhor num hook do que num texto longo.", "Releia de tempos em tempos: regra velha que ninguém usa só ocupa espaço."],
- "Conte as linhas do CLAUDE.md do Central Pessoal. Marque 3 trechos que poderiam virar skill ou ir para um documento lido só quando precisa.",
+ "Conte as linhas do CLAUDE.md do MyKhaos. Marque 3 trechos que poderiam virar skill ou ir para um documento lido só quando precisa.",
  "Aqui está meu CLAUDE.md. Separe o que precisa estar sempre carregado do que pode virar skill ou documento lido só quando necessário, e proponha uma versão com menos da metade do tamanho: [cole]")
 
 topic("Skills sob demanda: por que economizam", ['skills', 'costs'],
@@ -221,7 +221,7 @@ topic("Criar e organizar suas skills", ['skills', 'skillsrepo', 'web'],
  "- **Do projeto:** `.claude/skills/<nome>/SKILL.md`. Vai para o Git e funciona também na web e no celular.\n- **Suas:** `~/.claude/skills/<nome>/SKILL.md`. Valem em todos os projetos **do seu computador**; a nuvem não vê.\n- Na nuvem também carregam as skills que você **ativa no claude.ai**.\n- Mesmo nome nos dois lugares: a sua vence a do projeto.\n- Estrutura: um `SKILL.md` curto, com o roteiro, mais arquivos de apoio (`exemplos.md`, `scripts/`) citados no texto.\n- Campos úteis: `description` (quando usar), `argument-hint`, `disable-model-invocation`, `allowed-tools`, `model` e `effort` (modelo e esforço só para aquela tarefa) e `context: fork` (roda num subagente separado).\n- `$ARGUMENTS` (ou `$0`, `$1`...) recebe o que você escreve depois do comando.\n- Os comandos antigos em `.claude/commands/` continuam funcionando; para coisa nova, prefira skill.",
  "```\n.claude/skills/\n  fechar-item/\n    SKILL.md      (passos para mover o item para Feito)\n  curso/\n    SKILL.md      (como montar um curso)\n    modelo.md     (exemplo de curso, lido só quando precisa)\n```",
  ["Campo com nome errado é ignorado sem aviso.", "Uma skill, uma tarefa: skill que faz tudo nunca dispara na hora certa.", "Teste com `/nome` antes de confiar que ele vai usar sozinho."],
- "Desenhe (no mapa mental ou no notebook) as 3 skills que mais ajudariam no Central Pessoal e onde cada uma ficaria: no projeto ou só suas.",
+ "Desenhe (no mapa mental ou no notebook) as 3 skills que mais ajudariam no MyKhaos e onde cada uma ficaria: no projeto ou só suas.",
  "Quero organizar minhas skills do Claude Code. Para cada tarefa abaixo, diga se vira skill do projeto ou pessoal, o nome, a descrição e se precisa de arquivos de apoio: [liste as tarefas]")
 
 topic("Comandos que mais ajudam a economizar", ['commands', 'costs'],
@@ -245,26 +245,26 @@ topic("Modelo e esforço certos para cada tarefa", ['model', 'costs'],
  "- `/model` troca o modelo:\n- `haiku`: rápido e econômico, para tarefas simples;\n- `sonnet`: o dia a dia de programação;\n- `opus`: problemas difíceis e decisões grandes (é o padrão nas assinaturas);\n- `opusplan`: usa o opus para planejar e o sonnet para executar.\n- `/effort` muda o quanto ele pensa: `low`, `medium`, `high`, `xhigh` ou `max`. Pensar também gasta, então esforço menor gasta menos.\n- `/effort auto` volta ao padrão do modelo.\n- Subagentes e skills podem ter modelo próprio (ex.: `model: haiku` para tarefas simples).\n- Troque de modelo no começo de uma tarefa, não no meio: a troca faz perder o desconto do cache.",
  "Trocar um texto na tela: `sonnet` com `/effort low`. Planejar a Carreira inteira: `opus` com esforço alto, no modo plano.",
  ["Modelo fraco demais para a tarefa sai mais caro: erra e precisa refazer.", "O limite da sessão e o da semana valem para todos os modelos juntos: trocar de modelo não devolve o limite.", "Na nuvem, use o nome direto (`/model sonnet`)."],
- "Para 5 tarefas do Central Pessoal (corrigir um texto, módulo novo, curso, erro nas contas, ajuste de cor), escolha o modelo e o esforço e explique por quê.",
+ "Para 5 tarefas do MyKhaos (corrigir um texto, módulo novo, curso, erro nas contas, ajuste de cor), escolha o modelo e o esforço e explique por quê.",
  "Vou listar tarefas do meu projeto. Para cada uma, recomende o modelo (haiku, sonnet ou opus) e o esforço (low a max) no Claude Code, pensando em gastar menos sem perder qualidade: [liste]")
 
 topic("Subagentes: quando economizam e quando gastam", ['agents', 'costs'],
  "Saber quando vale a pena mandar um ajudante.",
- "- O subagente trabalha com **contexto próprio** e devolve só o resumo. A conversa principal fica limpa.\n- **Economiza** quando a tarefa gera muita saída: rodar testes, ler logs, procurar em muitos arquivos, ler documentação.\n- **Gasta mais** quando a tarefa é pequena: ele começa do zero, relê o que precisa e tem custo próprio.\n- Dá para escolher um modelo menor para ele (`model: haiku`).\n- Equipes de agentes (vários Claude trabalhando juntos) gastam muito mais: só para trabalhos grandes e bem separados.\n- No Central Pessoal, a regra é: subagente só quando você pedir.",
+ "- O subagente trabalha com **contexto próprio** e devolve só o resumo. A conversa principal fica limpa.\n- **Economiza** quando a tarefa gera muita saída: rodar testes, ler logs, procurar em muitos arquivos, ler documentação.\n- **Gasta mais** quando a tarefa é pequena: ele começa do zero, relê o que precisa e tem custo próprio.\n- Dá para escolher um modelo menor para ele (`model: haiku`).\n- Equipes de agentes (vários Claude trabalhando juntos) gastam muito mais: só para trabalhos grandes e bem separados.\n- No MyKhaos, a regra é: subagente só quando você pedir.",
  'Bom uso: "use um subagente para rodar todos os testes e me diga só o que falhou". Mau uso: um subagente para trocar uma palavra num arquivo que já está aberto.',
  ["Ele não vê a sua conversa: o pedido precisa ser completo.", "Vários subagentes ao mesmo tempo multiplicam o gasto.", "O `/usage` mostra quanto os subagentes consumiram."],
- "Liste 3 tarefas do Central Pessoal em que um subagente economizaria e 3 em que ele gastaria mais.",
+ "Liste 3 tarefas do MyKhaos em que um subagente economizaria e 3 em que ele gastaria mais.",
  "Explique quando um subagente do Claude Code economiza uso e quando gasta mais, e me ajude a escrever um subagente econômico (modelo pequeno, poucas ferramentas) para [tarefa].")
 
 topic("Ambientes na nuvem: rede, segredos e preparo", ['cloudenv', 'web'],
  "Entender a \"máquina\" onde o Claude trabalha quando você usa a web ou o celular, e configurar só o necessário.",
  "- Toda sessão na nuvem roda num **ambiente**. Se você não criou nenhum, ela usa o **Default**.\n- O ambiente guarda:\n- **Acesso à rede** (Network access): `None` (nada), `Limited` (o padrão: npm, GitHub e outros endereços já liberados, mais os domínios que você listar) ou `Full` (qualquer site).\n- **Variáveis de ambiente**: configurações no formato `NOME=valor`. Quem usa o ambiente consegue ler.\n- **Segredos de rede** (Network secrets): chaves de API que o Claude usa **sem ver**. A chave é colocada só nos pedidos para o endereço que você indicar.\n- **Script de preparo** (Setup script): instala ferramentas antes de o Claude começar. Ele não enxerga as variáveis nem os segredos.\n- O script roda na primeira sessão. Se terminar em até uns 5 minutos, a máquina pronta fica guardada e as próximas sessões já começam com tudo instalado. Ele roda de novo quando você muda o script ou a rede, e a cada uns 7 dias.\n- Onde mexer: em claude.ai/code, no seletor de ambiente embaixo da caixa de mensagem; numa sessão aberta, na setinha depois do título, em **Edit cloud environment**.\n- Vai junto o que está no repositório (`CLAUDE.md`, `.claude/skills`, `.claude/settings.json`). O que está só no seu computador não vai.",
- "O Central Pessoal usa o ambiente Default, com rede `Limited` e sem script de preparo: o npm e o GitHub já vêm liberados, e o navegador de testes já vem instalado.",
+ "O MyKhaos usa o ambiente Default, com rede `Limited` e sem script de preparo: o npm e o GitHub já vêm liberados, e o navegador de testes já vem instalado.",
  ["**Nunca cole chave ou senha no chat** nem numa variável de ambiente: use os Segredos de rede.", "Libere só os domínios de que a tarefa precisa; `Full` só se for mesmo necessário.", "Script de preparo com erro impede a sessão de começar: use `|| true` no que não for essencial."],
- "Abra o seletor de ambiente em claude.ai/code e confira qual ambiente o Central Pessoal usa e qual nível de rede ele tem.",
+ "Abra o seletor de ambiente em claude.ai/code e confira qual ambiente o MyKhaos usa e qual nível de rede ele tem.",
  "Me explique, como para um iniciante, o que é um ambiente na nuvem do Claude Code (rede, variáveis, segredos, script de preparo) e quando eu precisaria mudar cada um num projeto pessoal.")
 
-topic("A rotina econômica do Central Pessoal", ['costs', 'memory'],
+topic("A rotina econômica do MyKhaos", ['costs', 'memory'],
  "Juntar tudo numa rotina que você já usa, entendendo por que cada parte economiza.",
  "- **Orçamento por dia** (até 10% do limite semanal): o combinado do CLAUDE.md.\n- **A Central é a memória:** ideias e decisões ficam em `docs/CENTRAL.md`, não na conversa. Assim dá para limpar a conversa sem perder nada.\n- **Um documento por item** em `docs/futuro/`: o Claude abre só o do item.\n- **Anotar → especificar → aprovar → construir → testar:** aprovar antes evita construir errado.\n- **Uma sessão por pacote** e PRs pequenos: conversas curtas e fáceis de revisar.\n- **Tamanho P, M ou G** antes de construir: avisa o que é caro.\n- **Prévia visual só quando a tela muda bastante:** é das partes mais caras.\n- **Mensagem pronta** para a próxima sessão: começa sem reexplicar.",
  "Fim de um pacote: o Claude manda o link do PR e a mensagem pronta do próximo. Você mescla, abre uma sessão nova e cola a mensagem. A conversa nova começa leve e já sabe o que fazer.",
@@ -286,7 +286,7 @@ pack = {
   {
    "nome": "Usar o Claude gastando menos",
    "descricao": "Fazer mais com o mesmo limite: contexto, /usage, /clear e /compact, pedidos certeiros, CLAUDE.md enxuto, skills, comandos, atalhos, modelo e esforço, subagentes e ambientes na nuvem.",
-   "pagina": "## Sobre esta trilha\nPedida em 05/12 para usar o Claude no Central Pessoal gastando menos do limite semanal. Conferida com a documentação oficial em 06/12/2026.\n\nA ideia central: **o Claude relê a conversa inteira a cada mensagem**. Quase toda economia vem de manter essa conversa curta e focada, e de carregar instruções só quando precisa.\n\nCada página tem: **para que serve**, **como funciona**, exemplo, **cuidados**, um **exercício** e um **prompt para praticar**.",
+   "pagina": "## Sobre esta trilha\nPedida em 05/12 para usar o Claude no MyKhaos gastando menos do limite semanal. Conferida com a documentação oficial em 06/12/2026.\n\nA ideia central: **o Claude relê a conversa inteira a cada mensagem**. Quase toda economia vem de manter essa conversa curta e focada, e de carregar instruções só quando precisa.\n\nCada página tem: **para que serve**, **como funciona**, exemplo, **cuidados**, um **exercício** e um **prompt para praticar**.",
    "topicos": T2}]}],
  "notebook": {"nome": "Curso de Claude", "descricao": "Como trabalhar com o Claude em desenvolvimento de software."},
  "fontes": [{"titulo": v[0], "url": v[1], "tipo": v[2], "nota": v[3]} for v in F.values()],

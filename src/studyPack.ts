@@ -61,6 +61,7 @@ const str = (x: unknown) => typeof x === 'string' && x.trim().length > 0;
 
 export function slug(s: string): string {
   return s
+    .replaceAll('MyKhaos', 'Central Pessoal') // E92: os ids dos cursos já importados continuam os mesmos
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
