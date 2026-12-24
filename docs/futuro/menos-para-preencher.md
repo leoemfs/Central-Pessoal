@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 , sessão 5 (Diário e Humor) na v0.319.0 e sessão 6 (Listas) na v0.321.0 (24/12).** **Sessão 7 (Agenda e Pessoas) conferida em 24/12, sem mexer no app:** o dia a dia está bom, com 3 pontos para corrigir, **esperando o OK** (abaixo). Depois: sessão 8, Carreira, Estudos e Jornada (P).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 , sessão 5 (Diário e Humor) na v0.319.0 e sessão 6 (Listas) na v0.321.0 (24/12).** **Sessão 7 (Agenda e Pessoas) pronta na v0.322.0 (24/12).** Próxima e última: sessão 8, Carreira, Estudos e Jornada (P).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -82,31 +82,52 @@ Aprovado na conversa em 24/12 ("sozinho; na dúvida, pergunta"), sem prévia. Re
 - **De quebra:** "250 g" de um produto vendido por unidade contava 250 unidades na soma; agora conta 1.
 - **Não mudou:** listas de compras (Roupas, Casa…) e a marca escrita no nome ("arroz Camil"), que ainda não é lida.
 
-## O que a sessão 7 achou (conferência, 24/12, v0.321.0)
-Lido no código e confirmado rodando as regras do app com dados fictícios, sem abrir as telas. **Nada foi construído.**
+## Como ficou a sessão 7 (v0.322.0)
+Conferência e correções em 24/12, aprovadas na conversa, sem prévia. O dia a dia de Agenda e Pessoas já estava bom; foram 3 pontos.
 
-**Já está bom (não mexer):** tarefa e compromisso pelo **+** com **Escreva do seu jeito** ou por voz · ✓ da tarefa em 1 toque · **Vi** e **Falei** em 1 toque (Visitas, perfil e widget) · **Falei hoje** no sino · compromisso com pessoas pergunta "Você viu Pedro?" depois do dia · aniversários e visitas entram sozinhos na Agenda · pessoa nova só pede o nome.
+- **Diário × Vi:** salvar o registro com alguém em **Com quem foi o dia** marca **Vi** no dia dele, com aviso e **Desfazer** (tira só o Vi, o registro fica). O sino não pergunta "Você viu…?", o widget esquece a pessoa e a Revisão mostra o encontro. Serve para o encontro de ontem sem compromisso, que não tinha onde marcar.
+- **Ao editar**, só marca quem entrou agora, ou todos se o dia do registro mudou. Corrigir o texto não traz de volta um Vi desfeito. Tirar a pessoa do registro não tira o Vi. Dia no futuro não conta.
+- **Compromisso = visita marcada:** compromisso com a pessoa, de hoje em diante, segura o aviso de contato, o widget **Faz tempo que não vê** e a vez dela no convite para mandar mensagem. O que **se repete** só segura nos 31 dias antes, para um "todo ano" não calar o ano inteiro.
+- **Widgets da Agenda:** o **+ Tarefa** e o **+ Compromisso** ganharam **Escreva do seu jeito**. A tarefa mostra o **Prazo** (começa em hoje); o compromisso leva também o local e a repetição da frase ("academia toda segunda 7h"), e o Desfazer tira a série inteira. O Enter do teclado salva.
+- **Regras:** `journalMet`, `seeOn` e `withMeeting` em `src/pessoas.ts`; `quickTask` e `quickEvent` em `src/agendaWidgets.ts`.
 
-**Proposta (M, sem prévia, um PR só):**
-
-| # | O que acontece hoje | O que propor |
-|---|---|---|
-| 1 | **Diário × Vi:** marcar Pedro em **Com quem foi o dia** não conta como **Vi**. O sino ainda pergunta "Você viu Pedro?", o widget segue com "faz 2 meses" e a Revisão não mostra o encontro | Salvar o registro marca **Vi** no dia dele, com **Desfazer**. Serve também para o encontro de ontem, que sem compromisso na Agenda não tem onde marcar |
-| 2 | **Compromisso × Visita:** "Almoço com Pedro" no sábado não segura o aviso "Pedro: faz 2 meses sem contato". Só a **Visita marcada** da ficha segura | Compromisso de hoje em diante com a pessoa vale como visita marcada: o aviso e o widget esperam |
-| 3 | **+ Tarefa e + Compromisso dos widgets** não entendem a frase: "dentista sexta 15h" entra **hoje, o dia todo**, com a frase inteira no título; "pagar a internet sexta" vira tarefa de **hoje** | Pôr o mesmo **Escreva do seu jeito** da Agenda nas duas folhas curtas |
-
-**Fica como está, de propósito:**
+**Não mudou, de propósito:**
 - Nome de pessoa no **Humor** não vira **Vi**: pode ser só alguém em quem você pensou.
 - Compromisso com pessoa continua **perguntando** se você viu, sem marcar sozinho (decidido no N17.7).
 - Botão **Mensagem** não marca **Falei**: abrir a conversa não é o mesmo que falar.
-
-**Afeta:** Diário, Pessoas (`pessoas.ts`), sino (`notices.ts`), Agenda (widgets, `AgendaWidgets.tsx`); conferir a Revisão (Com quem você esteve) e a **Jornada** (o **Vi** vindo do Diário dá o mesmo XP do botão, uma vez por dia).
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
 - Os três mais caros: **ficha de treino** (20 toques), **água** (8) e **dieta** (7).
 - Início, Finanças, Humor, Agenda e Listas já têm registro de 1 a 3 toques pelos widgets.
 - O maior defeito não é o número de toques: é **marcar a mesma coisa duas vezes** (hábito, rotina e treino).
+
+## O que a sessão 8 achou (conferência, 24/12, v0.321.1)
+Carreira, Estudos e Jornada. Lido no código e confirmado rodando as regras do app com dados fictícios, sem abrir as telas nem contar toques. **Nada foi construído; esperando o OK.**
+
+**Jornada: não precisa de nada.** Missões, XP e ouro saem do que já foi registrado nos outros módulos, há **Abrir todos** para os baús, e o bichinho nunca adoece se ficar sem cuidado.
+
+**Já está bom (não mexer):** Concluí no widget Estudando agora · Estudar agora (abre o texto e liga o Foco) · Pular a explicação ao concluir · a rotina de estudos monta a semana sozinha · Etapa › no widget Vagas · combinados e entregas marcados em Agenda › Tarefas · reuniões, prazos e passos entram sozinhos na Agenda · currículo pelo LinkedIn ou pelos cursos concluídos.
+
+**Proposta (sem prévia, um PR só):**
+
+| # | Módulo | O que acontece hoje | O que propor | Tam. |
+|---|---|---|---|---|
+| 1 | Estudos | **Foco × Semana:** 45 min de Foco no tópico marcado para hoje, e a Semana segue em **0 min**, com o horário aberto. No dia seguinte ele "ficou para trás" | Foco de 10 min ou mais marca o horário daquele tópico no dia, **sem concluir o tópico** (ele volta para a fila). A meta da semana soma o tempo do Foco, sem contar duas vezes | M (1 a 3 juntos) |
+| 2 | Estudos | **Concluir × Semana:** concluir o tópico no widget, no ciclo ou no notebook deixa o horário dele aberto, e ele aparece como atrasado | Concluir em qualquer lugar conclui o horário; desfazer desfaz | |
+| 3 | Estudos | **Estudos × Rotina × Hábito:** nada do que se faz em Estudos marca o bloco **Estudos** da rotina nem um hábito de estudar | Foco de 10 min ou mais, horário marcado ou tópico concluído conclui o bloco do dia e o hábito com **Prática ligada: Estudos** (opção nova). O bloco **Feito** não conclui tópico | |
+| 4 | Carreira | **Reunião que se repete:** a próxima só existe se você abrir a reunião e tocar em **Marcar a próxima**. Esqueceu, ela some da Agenda. A tela promete que "já marcam a próxima" | Passou o dia, o app cria a próxima sozinho, com os combinados em aberto | P |
+| 5 | Carreira | **Avançar etapa** da vaga deixa o próximo passo antigo ("Entrevista · 20 de dez"), que fica como atrasado até apagar o texto, a data e a hora | Avançar limpa o passo que já passou, com **Desfazer** | P |
+| 6 | Carreira | **Combinado × Tarefa:** concluir a tarefa que veio de um combinado não marca o combinado na reunião | Concluir marca os dois; desmarcar reabre os dois | P |
+| 7 | Carreira | **Vaga Contratado:** só aparece "Parabéns!". Cargo, empresa e salário são digitados de novo em Trabalho atual, e o cargo outra vez no Currículo | Abrir **Novo emprego** já preenchido, com a opção de pôr no currículo | P |
+
+**Se for para escolher:** os três de Estudos primeiro. São os únicos de todo dia, e os cursos novos vão aumentar o uso. O 7 é o mais raro.
+
+**Fica como está, de propósito:**
+- Explicação e perguntas ao concluir um tópico: escrever é o exercício (e dá para pular).
+- Ler um livro no app não marca o hábito de leitura: o app sabe a página, não quanto tempo se leu.
+
+**Afeta:** Estudos (`cronograma.ts`, `foco.ts`), `umaVez.ts`, Corpo e mente (hábitos e Rotinas), Carreira (`carreira.ts`) e Agenda (cópias automáticas, Tarefas); conferir Início (widgets Estudando agora, Vagas e Rotina), Revisão e **Jornada** (o bloco concluído por outro registro não dá XP de novo).
 
 ## Quantos toques custa hoje
 Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no app num celular simulado, com dados fictícios. **Código** = lido no código, sem medir. "Texto" = campo que precisa digitar.
@@ -130,7 +151,7 @@ Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no 
 | | Atualização pelo **+** | 3 | 1 | medido | Já está bom |
 | | Revisão da semana | abrir e salvar | até 4 | código | Em parte: só 1 campo é obrigatório |
 | **Agenda** | Tarefa pelo **+** | 3 | 1 | medido | Já está bom (e por voz) |
-| | Compromisso pelo widget | 2 | título, data e hora | código | Sim: a folha do **+** entende "dentista sexta 15h", mas a do widget **não** (corrigido na sessão 7) |
+| | Compromisso pelo widget | 2 | título, data e hora | código | A folha entende "dentista sexta 15h" (no widget, desde a v0.322.0) |
 | **Notas e Listas** | Nota pelo **+** | 2 | 1 | medido | Já está bom (salva sozinha) |
 | | Marcar item da lista (widget) | 1 | 0 | código | Já está bom |
 | | Marcar item com preço | 2 | 1 (preço) | código | "Só marcar" pula o preço |
@@ -156,6 +177,9 @@ Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no 
 | 10 | **Onde anotar uma ideia** | Notas, Diário, Notebook, reuniões e Despejar (Destravar). O I7 já deixa virar tarefa ou compromisso | baixo |
 | 11 | **Diário × Pessoas** (sessão 7) | **Com quem foi o dia** não conta como **Vi**; o sino pergunta de novo | médio |
 | 12 | **Compromisso × Visita marcada** (sessão 7) | Compromisso com a pessoa não segura o aviso de contato atrasado; só a visita segura | baixo |
+| 13 | **Estudos × Semana × Rotina × Hábito** (sessão 8) | O Foco e o Concluí não marcam o horário da Semana, o bloco Estudos nem o hábito de estudar | alto |
+| 14 | **Combinado × Tarefa** (sessão 8) | Concluir a tarefa que veio do combinado não marca o combinado | baixo |
+| 15 | **Vaga × Trabalho atual × Currículo** (sessão 8) | Contratado: cargo, empresa e salário digitados de novo | baixo |
 
 **Já funciona sozinho (não mexer):** água ligada ao hábito · todas as doses do dia marcam o hábito de remédio · prática concluída marca hábito e bloco · ritual no automático · contas, consultas, carreira e estudos entram na Agenda.
 
@@ -170,7 +194,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | ~~**4**~~ ✔️ v0.316.0 | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
 | ~~**5**~~ ✔️ v0.319.0 | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
 | ~~**6**~~ ✔️ v0.321.0 | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
-| **7** conferida em 24/12 | **Agenda, Pessoas** | O dia a dia está bom; 3 correções propostas, esperando o OK. Resolve 11 e 12 | M |
+| ~~**7**~~ ✔️ v0.322.0 | **Agenda, Pessoas** | Diário marca Vi · compromisso segura o aviso de contato · Escreva do seu jeito nos widgets. Resolve 11 e 12 | M |
 | **8** | **Carreira, Estudos, Jornada** | Por último | P |
 
 As propostas são ideias: cada sessão começa detalhando a sua e pedindo o OK.
