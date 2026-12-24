@@ -1612,7 +1612,7 @@
        "nome": "O final -ed",
        "pagina": "# Explicação\nO passado da maioria dos verbos termina em **-ed**. A tentação é ler \"éd\" em todos: \"uôrkéd\", \"pleiéd\". Quase nunca é assim. São **três sons**, e quem decide é o **último som** do verbo:\n\n1. verbo que termina em som de **T ou D**: **/ɪd/**, e ganha uma sílaba. Ex.: wanted, needed, started;\n2. verbo que termina em som **sem voz** (p, k, f, s, sh, ch): **/t/**. Ex.: stopped, worked, laughed, watched;\n3. **todos os outros**, com voz: **/d/**. Ex.: played, called, lived, opened.\n\nSó o primeiro grupo aumenta a palavra. Nos outros dois, o **E é mudo**: worked tem **uma** sílaba.\n\nComo saber se tem voz? Mão na garganta. Em \"sss\" ela fica parada. Em \"zzz\", vibra.\n\nAlguns adjetivos fogem à regra e têm sempre /ɪd/: naked, wicked, sacred.\n\n# Exemplo\n```\n/t/        /d/        /ɪd/\nworked     played     wanted\nstopped    lived      needed\nasked      called     started\nwatched    loved      visited\nfinished   smiled     decided\n```\nCompare: `I work here` e `I worked here`. A diferença é só um T no fim, e muda de \"trabalho\" para \"trabalhei\".\n\nUm atalho: ligue com a palavra seguinte. `Worked in` soa como \"work-tin\", e `played it`, como \"play-dit\".\n\n# Exercício\n1. Separe em três grupos: cooked, rained, painted, kissed, traveled, waited, jumped, cleaned, added.\n2. Diga cada um contando as sílabas.\n3. Leia: `I walked home, cooked dinner and watched TV.`\n4. Leia: `She called, but nobody answered.`\n5. Conte o seu dia de ontem com cinco verbos em -ed.\n\nRespostas do passo 1: /t/, cooked, kissed e jumped; /d/, rained, traveled e cleaned; /ɪd/, painted, waited e added.\n\n> Dica: na dúvida entre /t/ e /d/, não pare para pensar. O importante é **não** criar a sílaba \"éd\" onde ela não existe.",
        "fontes": [
-        "https://dictionary.cambridge.org/pronunciation/english/worked",
+        "https://dictionary.cambridge.org/pronunciation/english/finished",
         "https://dictionary.cambridge.org/pronunciation/english/wanted",
         "https://www.youtube.com/watch?v=U29mBp_3hQ8",
         "https://www.youtube.com/watch?v=VxQjdVb1HQs"
@@ -2216,10 +2216,10 @@
    "nota": "Dicionário Cambridge: o L que não vira U."
   },
   {
-   "titulo": "Ouvir: worked",
-   "url": "https://dictionary.cambridge.org/pronunciation/english/worked",
+   "titulo": "Ouvir: finished",
+   "url": "https://dictionary.cambridge.org/pronunciation/english/finished",
    "tipo": "site",
-   "nota": "Dicionário Cambridge: uma sílaba, com T no fim."
+   "nota": "Dicionário Cambridge: T no fim; o E não aparece."
   },
   {
    "titulo": "Ouvir: wanted",

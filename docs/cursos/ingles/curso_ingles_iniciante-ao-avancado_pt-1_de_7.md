@@ -1784,7 +1784,7 @@ bowl  tigela     bow   laço
 > As letras NG formam o som do N de manga.
 
 ### Tópico: O final -ed
-Fontes: https://dictionary.cambridge.org/pronunciation/english/worked, https://dictionary.cambridge.org/pronunciation/english/wanted, https://www.youtube.com/watch?v=U29mBp_3hQ8, https://www.youtube.com/watch?v=VxQjdVb1HQs
+Fontes: https://dictionary.cambridge.org/pronunciation/english/finished, https://dictionary.cambridge.org/pronunciation/english/wanted, https://www.youtube.com/watch?v=U29mBp_3hQ8, https://www.youtube.com/watch?v=VxQjdVb1HQs
 
 #### Explicação
 O passado da maioria dos verbos termina em **-ed**. A tentação é ler "éd" em todos: "uôrkéd", "pleiéd". Quase nunca é assim. São **três sons**, e quem decide é o **último som** do verbo:
@@ -2211,7 +2211,7 @@ Resposta: Uma
 - [Ouvir: big](https://dictionary.cambridge.org/pronunciation/english/big) | site | Dicionário Cambridge: termina no G, sem i depois.
 - [Ouvir: some](https://dictionary.cambridge.org/pronunciation/english/some) | site | Dicionário Cambridge: lábios fechados no fim.
 - [Ouvir: feel](https://dictionary.cambridge.org/pronunciation/english/feel) | site | Dicionário Cambridge: o L que não vira U.
-- [Ouvir: worked](https://dictionary.cambridge.org/pronunciation/english/worked) | site | Dicionário Cambridge: uma sílaba, com T no fim.
+- [Ouvir: finished](https://dictionary.cambridge.org/pronunciation/english/finished) | site | Dicionário Cambridge: T no fim; o E não aparece.
 - [Ouvir: wanted](https://dictionary.cambridge.org/pronunciation/english/wanted) | site | Dicionário Cambridge: duas sílabas, com o som ɪd.
 - [Ouvir: books](https://dictionary.cambridge.org/pronunciation/english/books) | site | Dicionário Cambridge: S sem voz.
 - [Ouvir: prize](https://dictionary.cambridge.org/pronunciation/english/prize) | site | Dicionário Cambridge: Z no fim; compare com price.
