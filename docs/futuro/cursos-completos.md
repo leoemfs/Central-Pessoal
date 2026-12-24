@@ -64,7 +64,7 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 
 ## No app (só para o Inglês): feito na v0.323.0
 - Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).
-- As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual.
+- As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual. Desde a v0.338.0 (M80), quem já tem o curso também recebe um **aviso no sino**, sozinho: basta a linha nova em `partes`.
 - O arquivo do curso é baixado só ao tocar, para não pesar a abertura do app.
 - Cursos pessoais **nunca** entram nessa lista.
 - Linha em `src/novidades.ts` e no guia "Como usar" de Estudos.

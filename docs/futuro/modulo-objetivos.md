@@ -66,4 +66,5 @@ https://claude.ai/artifact/TEPSkVaKWYhuxBcoZvkZA4
 - **Concluir objetivo** manda para **Concluídos** (no ano da conclusão); Reabrir traz de volta. Excluir não mexe nas metas ligadas.
 - **Metamorfose (N13, 2c):** ao aceitar a proposta, cada objetivo principal vira objetivo grande (prazo 31/12 do ano da edição, o 1º com prioridade alta). Propostas aceitas antes ganham os objetivos ao abrir o app. Uma vez só: o id fica em `proposal.created`, então excluir não faz voltar.
 - Dados: lista `bigGoals` (`BigGoal` em `src/types.ts`, padrão no `normalize()`). Regras em `src/grandes.ts` (testes em `src/grandes.test.ts`); tela em `src/modules/Objetivos.tsx`.
-- **Depois:** tarefas da Agenda com campo "faz parte de" (caixa de entrada, 11/12); virar missão especial na Jornada (N2).
+- **Tarefas ligadas (v0.338.0):** campo opcional **Faz parte de** na tarefa (`goalId`), com os objetivos em andamento. No objetivo, a lista **Tarefas (1 de 3)** mostra e marca; não conta no %. Excluir o objetivo não mexe nas tarefas.
+- **Depois:** virar missão especial na Jornada (N2).
