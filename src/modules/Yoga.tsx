@@ -7,7 +7,7 @@ import { cleanVideoUrl } from '../treinos';
 import { classSeconds, FIRST_CLASS, POSES, poseSearch, poseVideoKey, YOGA } from '../yoga';
 import { Icon, notify, Pill, Progress, Sheet } from '../ui';
 import { Boneco } from './Boneco';
-import type { Practice } from './Praticas';
+import { PracticeList, type Practice } from './Praticas';
 
 /** Meta da semana de yoga (aulas). */
 const WEEK_GOAL = 3;
@@ -51,7 +51,7 @@ export function YogaCard({ open }: { open: (p: Practice) => void }) {
         </span>
         <Boneco fig="montanha" label="Montanha" slow className="yoga-first-fig" />
       </button>
-      <div className="practice-list">
+      <PracticeList>
         {others.map((k) => (
           <button key={k} type="button" className="practice-row" onClick={() => setCls(k)}>
             <span className="yoga-mini" aria-hidden="true">
@@ -67,7 +67,7 @@ export function YogaCard({ open }: { open: (p: Practice) => void }) {
             <Icon name="right" size={16} />
           </button>
         ))}
-      </div>
+      </PracticeList>
       <h3 className="yoga-sub">Posturas</h3>
       <div className="yoga-grid">
         {Object.entries(POSES).map(([k, p]) => (

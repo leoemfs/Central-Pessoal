@@ -8,7 +8,7 @@ import { WORKOUTS } from '../practices';
 import type { PlanExercise, WorkoutPlan } from '../types';
 import { Field, Fullscreen, Icon, notify, Sheet } from '../ui';
 import { uid } from '../utils';
-import { PracticeRow } from './Praticas';
+import { PracticeList, PracticeRow } from './Praticas';
 
 /** Janela aberta: escolher como começar, ou montar/editar a ficha (`open`: exercício aberto). */
 export type FichaUi = { step: 'nova' } | { step: 'editar'; draft: WorkoutPlan; open: number | null };
@@ -48,7 +48,7 @@ export function FichasCard({ rec, workouts, onStart, onFicha }: { rec: string; w
       {mine.length > 0 && (
         <>
           <p className="fc-group">Suas fichas</p>
-          <div className="practice-list">
+          <PracticeList>
             {mine.map((p) => (
               <div key={p.id} className="fc-mine">
                 <PracticeRow icon="dumbbell" tone="var(--accent-text)" title={p.name} meta={`${count(p.ex.length)} · descanso de ${p.rest} s`} onClick={() => onStart(p.id)} />
@@ -63,16 +63,16 @@ export function FichasCard({ rec, workouts, onStart, onFicha }: { rec: string; w
                 />
               </div>
             ))}
-          </div>
+          </PracticeList>
           <p className="fc-group">Prontas</p>
         </>
       )}
-      <div className="practice-list">
+      <PracticeList>
         {ready.map((k) => {
           const w = WORKOUTS[k];
           return <PracticeRow key={k} icon="dumbbell" tone="var(--accent-text)" title={workoutName(w)} meta={`${count(w.ex.length)} · descanso de ${w.rest} s`} rec={rec === k} onClick={() => onStart(k)} />;
         })}
-      </div>
+      </PracticeList>
     </section>
   );
 }
