@@ -4,9 +4,11 @@ import { go } from '../router';
 import { dayTasks, eventsOn, eventWhen, finishTask, nextEvent, quickEvent, quickTask, removeById, reopenTask, taskWhen, todayAndTomorrow, upcomingTasks } from '../agendaWidgets';
 import { agendaMonth, agendaWeek, type AgendaView } from '../widgets';
 import { formatMonth, fromISO, monthKey, pad, todayISO, uid, WEEKDAYS } from '../utils';
+import { repeatText } from '../repete';
+import { EscrevaRapido } from '../EscrevaRapido';
 import { Field, notify, RemindToggle, Sheet } from '../ui';
 import { W, WBig, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
-import type { AppData, CalendarEvent, Task } from '../types';
+import type { AppData, CalendarEvent, RepeatFreq, Task } from '../types';
 
 /**
  * E81, módulo 2: widgets da Agenda no Início, cada um com o seu P, M e G (catálogo https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf).
@@ -327,16 +329,17 @@ export function CalendarWidget({ size }: { size: Z }) {
 
 // ---------- Folhas curtas ----------
 
-/** + Tarefa: só o título, para hoje. */
+/** + Tarefa: título e prazo (começa em hoje), com "Escreva do seu jeito" (E79). */
 function QuickTaskSheet({ onClose }: { onClose: () => void }) {
   const { update } = useStore();
+  const today = todayISO();
   const [title, setTitle] = useState('');
+  const [due, setDue] = useState(today);
   const save = () => {
     if (!title.trim()) return;
     const id = uid();
-    const today = todayISO();
-    update((d) => quickTask(d, title, today, new Date(), id).data);
-    notify('Tarefa para hoje', title.trim(), { action: { label: 'Desfazer', fn: () => update((d) => removeById(d, 'tasks', id)) } });
+    update((d) => quickTask(d, title, due || null, new Date(), id).data);
+    notify(due === today ? 'Tarefa para hoje' : 'Tarefa criada', `${due && due !== today ? `${dayName(due)} · ` : ''}${title.trim()}`, { action: { label: 'Desfazer', fn: () => update((d) => removeById(d, 'tasks', id)) } });
     onClose();
   };
   return (
@@ -349,25 +352,40 @@ function QuickTaskSheet({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
+      <EscrevaRapido
+        exemplo="pagar a internet sexta"
+        onEnter={save}
+        onRead={(r) => {
+          setTitle(r.title);
+          setDue(r.date ?? today);
+        }}
+      />
       <Field label="Título">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="Ex.: Comprar presente" autoFocus />
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="Ex.: Comprar presente" />
       </Field>
-      <p className="muted small">Entra para hoje. Prazo, prioridade e detalhes em Tarefas.</p>
+      <Field label="Prazo">
+        <input type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />
+      </Field>
+      <p className="muted small">Prioridade e detalhes em Tarefas.</p>
     </Sheet>
   );
 }
 
-/** + Compromisso: título e horário no dia escolhido (a data pode mudar). */
+/** + Compromisso: título e horário no dia escolhido (a data pode mudar), com "Escreva do seu jeito" (E79). */
 function QuickEventSheet({ date: start, onClose }: { date: string; onClose: () => void }) {
   const { data, update } = useStore();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(start);
   const [time, setTime] = useState('');
   const [remind, setRemind] = useState(true);
+  // Só vêm da frase: "academia toda segunda 7h", "dentista sexta 15h na clínica Sorriso".
+  const [location, setLocation] = useState('');
+  const [repeat, setRepeat] = useState<RepeatFreq | undefined>();
+  const extra = [repeat && date ? repeatText(repeat, date) : '', location ? `Local: ${location}` : ''].filter(Boolean).join(' · ');
   const save = () => {
     if (!title.trim() || !date) return;
     const id = uid();
-    update((d) => quickEvent(d, { title, date, time, remind }, id).data);
+    update((d) => quickEvent(d, { title, date, time, remind, location, repeat }, id).data);
     notify('Compromisso marcado', `${dayName(date)}${time ? ` · ${time}` : ''} · ${title.trim()}`, { action: { label: 'Desfazer', fn: () => update((d) => removeById(d, 'events', id)) } });
     onClose();
   };
@@ -381,8 +399,20 @@ function QuickEventSheet({ date: start, onClose }: { date: string; onClose: () =
         </button>
       }
     >
+      <EscrevaRapido
+        local
+        exemplo="dentista sexta 15h"
+        onEnter={save}
+        onRead={(r) => {
+          setTitle(r.title);
+          setDate(r.date ?? start);
+          setTime(r.time);
+          setLocation(r.location);
+          setRepeat(r.repeat);
+        }}
+      />
       <Field label="Título">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" autoFocus />
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" />
       </Field>
       <div className="form-row">
         <Field label="Data">
@@ -392,6 +422,7 @@ function QuickEventSheet({ date: start, onClose }: { date: string; onClose: () =
           <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
         </Field>
       </div>
+      {extra && <p className="muted small">{extra}</p>}
       <RemindToggle checked={remind} onChange={setRemind} google={data.settings.googleCalendar.on} hint={time ? '30 min antes' : 'às 9h do dia'} />
     </Sheet>
   );

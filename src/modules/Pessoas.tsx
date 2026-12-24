@@ -447,7 +447,7 @@ export function MissHomeCard() {
   const { data, update } = useStore();
   const today = todayISO();
   if (isHidden(data, 'pessoas') || isFreeDay(data, today)) return null;
-  const list = missingPeople(data.people, today);
+  const list = missingPeople(data.people, today, undefined, data.events);
   if (!list.length) return null;
   return (
     <section className="card">

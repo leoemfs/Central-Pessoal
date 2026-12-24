@@ -2,7 +2,8 @@
  * E81, módulo 2: regras dos widgets da Agenda no Início (Próximo e hoje · Tarefas · Semana · Mês).
  * O ✓ do widget usa `finishTask`, a mesma regra do "Feita" do sino (`noticeDone`): concluir aqui tira o aviso.
  */
-import type { AppData, CalendarEvent, Task } from './types.ts';
+import { addRepeat } from './repete.ts';
+import type { AppData, CalendarEvent, RepeatFreq, Task } from './types.ts';
 import { addDays, fromISO, uid, WEEKDAYS } from './utils.ts';
 
 const PRIO: Record<string, number> = { alta: 0, media: 1, baixa: 2 };
@@ -91,19 +92,21 @@ export function reopenTask(d: AppData, id: string): AppData {
   return { ...d, tasks: d.tasks.map((t) => (t.id === id ? { ...t, done: false, doneAt: null } : t)) };
 }
 
-/** + Tarefa: só o título, para hoje. Devolve os dados e o id (para o Desfazer). */
-export function quickTask(d: AppData, title: string, today: string, now = new Date(), id = uid()): { data: AppData; id: string } {
-  const t: Task = { id, title: title.trim(), notes: '', due: today, priority: 'media', tag: '', done: false, createdAt: now.toISOString(), doneAt: null, remind: false };
+/** + Tarefa: título e prazo (null = sem prazo). Devolve os dados e o id (para o Desfazer). */
+export function quickTask(d: AppData, title: string, due: string | null, now = new Date(), id = uid()): { data: AppData; id: string } {
+  const t: Task = { id, title: title.trim(), notes: '', due, priority: 'media', tag: '', done: false, createdAt: now.toISOString(), doneAt: null, remind: false };
   return { data: { ...d, tasks: [...d.tasks, t] }, id };
 }
 
-/** + Compromisso: título, dia e horário (vazio = dia todo). "Me lembrar" ligado, como no módulo. */
-export function quickEvent(d: AppData, p: { title: string; date: string; time: string; remind?: boolean }, id = uid()): { data: AppData; id: string } {
-  const e: CalendarEvent = { id, title: p.title.trim(), date: p.date, time: p.time, location: '', description: '', remind: p.remind !== false };
-  return { data: { ...d, events: [...d.events, e] }, id };
+/** + Compromisso: título, dia e horário (vazio = dia todo). "Me lembrar" ligado, como no módulo.
+ *  Local e repetição vêm da frase ("academia toda segunda 7h"); com repetição, o id é o da série. */
+export function quickEvent(d: AppData, p: { title: string; date: string; time: string; remind?: boolean; location?: string; repeat?: RepeatFreq }, id = uid()): { data: AppData; id: string } {
+  const f = { title: p.title.trim(), date: p.date, time: p.time, location: p.location ?? '', description: '', remind: p.remind !== false };
+  if (p.repeat) return { data: addRepeat(d, { ...f, people: [] }, { freq: p.repeat, until: null }, undefined, id), id };
+  return { data: { ...d, events: [...d.events, { id, ...f }] }, id };
 }
 
-/** Desfazer de um + Tarefa ou + Compromisso. */
+/** Desfazer de um + Tarefa ou + Compromisso (se ele repete, sai a série inteira). */
 export function removeById(d: AppData, kind: 'tasks' | 'events', id: string): AppData {
-  return kind === 'tasks' ? { ...d, tasks: d.tasks.filter((t) => t.id !== id) } : { ...d, events: d.events.filter((e) => e.id !== id) };
+  return kind === 'tasks' ? { ...d, tasks: d.tasks.filter((t) => t.id !== id) } : { ...d, events: d.events.filter((e) => e.id !== id && e.serie !== id), eventSeries: d.eventSeries.filter((s) => s.id !== id) };
 }

@@ -7,7 +7,7 @@ import type { JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
-import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, PageHeader, Pill, Sheet, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { entryStart, fromEntry } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -19,7 +19,7 @@ import type { RichNode } from '../types';
 const RichEditor = lazy(() => import('./estudos/Editor'));
 import { DiarioGuideCard, DiarioGuideSheet } from './DiarioGuia';
 import { CardScreen, type CardDef } from '../Cards';
-import { peopleNames } from '../pessoas';
+import { journalMet, peopleNames, seeOn, unseeOn } from '../pessoas';
 import { isHidden } from '../setup';
 import { lastOfDay } from '../fecharDia';
 import { DayFacts, FecharDia } from './FecharDia';
@@ -357,7 +357,14 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
       people: withIds.filter((id) => data.people.some((p) => p.id === id)),
       updatedAt: new Date().toISOString(),
     };
-    update(upsert('journal', e));
+    // E79: quem foi marcado em "Com quem foi o dia" já conta como Vi naquele dia.
+    const met = journalMet(data, e, entry);
+    const ids = met.people.map((p) => p.id);
+    update((d) => seeOn(upsert('journal', e)(d), ids, met.day));
+    if (ids.length) {
+      const when = met.day === todayISO() ? 'hoje' : `em ${formatDMY(met.day).slice(0, 5)}`;
+      notify('Encontro anotado', `Vi ${when}: ${joinNames(met.people.map((p) => p.name.trim()))}`, { action: { label: 'Desfazer', fn: () => update((d) => unseeOn(d, ids, met.day)) } });
+    }
     onSaved?.(e);
     onClose();
   }

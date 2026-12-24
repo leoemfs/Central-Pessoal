@@ -184,7 +184,7 @@ export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
     case 'jornada':
       return d.journey.lastSeen?.date === today;
     case 'pessoas':
-      return !messageInvite(d.people, today);
+      return !messageInvite(d.people, today, d.events);
     case 'crescer':
       return readToday(d.crescer, today);
     default:
@@ -322,7 +322,7 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
   // N17.4: uma vez por dia, só depois de uma sessão longa. Fica fora do máximo (senão, com sono, água e Diário, nunca caberia).
   const pk = `toque:pessoas:${today}`;
   const pt = TOQUES.find((t) => t.id === 'pessoas')!;
-  const who = messageInvite(d.people, today);
+  const who = messageInvite(d.people, today, d.events);
   if (st.items.pessoas?.on && !activeReminder(st, 'pessoas', today) && available(d, pt) && who && sessionMin >= LONG_SESSION_MIN && !(pk in dismissed)) {
     const first = who.name.trim().split(/\s+/)[0] || 'alguém';
     out.push({ key: pk, id: 'pessoas', title: pickText(TEXTS.pessoas, today).replace('{pessoa}', first), meta: 'Você está há um tempo no app. Uma mensagem curta já aproxima.', time: 'Agora', ...WHERE.pessoas });
