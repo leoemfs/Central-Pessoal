@@ -70,17 +70,17 @@
 ## Etapa 6. Jornada (por último)
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **6A Pequenos** | ~~missão "Começar 5 coisas com 2 minutos" (Destravar)~~ · ~~widget Missão do dia (E81)~~ · ~~pet Golem sem o "em breve"~~ (feitos, v0.318.0; os 4 pets de região agora chegam ao vencer o chefe) · **falta** o topo da Jornada (E47 parte 3: dizer o que incomodou) | P | ❓ |
+| **6A Pequenos** | ~~missão "Começar 5 coisas com 2 minutos" (Destravar)~~ · ~~widget Missão do dia (E81)~~ · ~~pet Golem sem o "em breve"~~ (feitos, v0.318.0; os 4 pets de região agora chegam ao vencer o chefe) · **falta** o **N2.21**: topo da Jornada menor (com prévia simples), texto "em breve" da entrevista e as 3 imagens, se vierem | P | 👀 |
 | ~~**6B Campanha**~~ | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✔️ feito (v0.318.0, 24/12) |
 | **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
 | ~~**6D Remasterização da pixel art (N2.19)**~~ | As 5 fases de uma vez: cena, personagem, casas, 16 pets, barra, baús, moedas, 49 itens, rostos, mapa, chefões, Bichinho e mini games. Se o Leonardo mandar as imagens, trocar 3 desenhos provisórios: **Mestra Lume, Nina e esquilo** (P) | G | ✔️ feito (v0.318.0, 24/12) |
-| **6E Depois da remasterização** | ~~**N2.20** redesenhar 5 pontos: botas, roupas com formato próprio, baús de bronze e prata, casa de pedra e castelo~~ ✔️ v0.320.0 (24/12) · movimento nos botões da barra (💡) · pet laranja inspirado no Claude (💡) | M | ✅ em parte |
+| **6E Depois da remasterização** | ~~**N2.20** redesenhar 5 pontos: botas, roupas com formato próprio, baús de bronze e prata, casa de pedra e castelo~~ ✔️ v0.320.0 (24/12) · movimento nos botões da barra (💡) · pet laranja inspirado no Claude (💡) · decorar a casa com móveis (💡; a tela Casa já diz "vem depois") · temporadas: uma região nova por estação (💡) | M | ✅ em parte |
 
 ## O que preciso que você responda
 - ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
 - **N15 Push:** o Google Agenda continua como opção?
 - **E54** e **M26:** ainda quer?
-- **6A:** o que incomodou no topo da Jornada?
+- ~~**6A:** o que incomodou no topo da Jornada?~~ Respondido em 24/12: **o tamanho** (N2.21).
 
 ## Conferência de PRs e branches (22/12)
 - **PRs:** nenhum aberto. De todos, só o **#378** (M58, áudio guiado) foi fechado sem mesclar, e o recurso **entrou depois** (v0.197.0).
