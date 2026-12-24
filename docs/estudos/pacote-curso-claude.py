@@ -1,6 +1,9 @@
-"""Gera public/estudos/curso-claude.json: "Curso de Claude para desenvolvimento" (pacote pessoal).
+"""ANTIGO, NÃO USAR (24/12/2026): o curso agora é escrito em docs/cursos/claude/ e gerado por scripts/cursos.ts.
+Gerava public/estudos/curso-claude.json: "Curso de Claude para desenvolvimento" (pacote pessoal).
 Conferido com a documentação oficial do Claude Code em 15/11/2026 (trilha 1) e 06/12/2026 (trilha 2). Rode: python3 docs/estudos/pacote-curso-claude.py public/estudos/curso-claude.json"""
 import json, sys
+
+sys.exit('Arquivo antigo: rode node --experimental-strip-types scripts/cursos.ts')
 
 D = 'https://code.claude.com/docs/en/'
 F = {
