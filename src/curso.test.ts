@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { COURSE_END, courseView, coursePrompt, fixRequest, listCourses, mdCourseToPack, readCourse, mineReach, removeCourse, removeMine, startCourse } from './curso.ts';
 import { applyPack, type StudyPack } from './studyPack.ts';
 import { docText, emptyStudy, isHidden, library, normalizeStudy, setTopicStatus, shortDesc } from './estudos.ts';
+import type { StudyData } from './types.ts';
 
 const NOW = '2026-11-17T10:00:00.000Z';
 const md = `Aqui está o seu curso!
@@ -424,4 +425,25 @@ test('M72c: o prompt segue as marcas e o de formulário traz o formato do questi
   const pk = mdCourseToPack(sample);
   assert.ok(typeof pk !== 'string', String(pk));
   assert.equal(pk.temas[0].trilhas[0].topicos[0].questionario?.length, 2);
+});
+
+test('curso importado de novo: tópico já concluído manda as perguntas para o Revisar', () => {
+  const p = mdCourseToPack(md72c) as StudyPack;
+  const bare: StudyPack = { ...p, projeto: undefined, temas: p.temas.map((t) => ({ ...t, trilhas: t.trilhas.map((tr) => ({ ...tr, prova: undefined, topicos: tr.topicos.map((x) => ({ ...x, perguntas: undefined, questionario: undefined })) })) })) };
+  const started = startCourse(applyPack(emptyStudy(), bare, NOW).study, 'excel-procv', '2026-11-18', NOW);
+  const topicId = started.notebooks[0].pages.find((x) => x.name === 'PROCV')!.topicId;
+  const done = { ...started, cycles: started.cycles.map((c) => ({ ...c, topics: c.topics.map((t) => (t.id === topicId ? { ...t, status: 'feito' as const, doneAt: '2026-11-18' } : t)) })) };
+  const due = (s: StudyData) => s.notebooks[0].pages.find((x) => x.name === 'PROCV')!.questions.map((q) => q.due);
+  assert.ok(due(applyPack(started, p, NOW).study).every((d) => d === ''), 'ainda não concluído: seguem guardadas');
+  const on = due(applyPack(done, p, NOW).study);
+  assert.ok(on.length === 2 && on.every((d) => d > '2026-11-17'), 'concluído: já têm data para voltar');
+});
+
+test('materiais com endereços longos e parecidos ficam com ids diferentes', () => {
+  const url = (x: string) => `https://support.microsoft.com/pt-br/office/fun%C3%A7%C3%A3o-${x}-0bbc8083-26fe-4963-8ab8-93a18ad188a1`;
+  const p = mdCourseToPack(md72c) as StudyPack;
+  const pack: StudyPack = { ...p, fontes: ['cont-ses', 'corresp', 'cont-se'].map((x) => ({ titulo: x, url: url(x) })) };
+  const r = applyPack(emptyStudy(), pack, NOW);
+  assert.equal(new Set(r.study.sources.map((x) => x.id)).size, 3);
+  assert.equal(applyPack(r.study, pack, NOW).added.fontes, 0, 'importar de novo não repete');
 });

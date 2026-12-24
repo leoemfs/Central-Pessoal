@@ -4,7 +4,10 @@
  * Os ids saem do id do pacote, então importar de novo (ou uma parte nova do mesmo pacote)
  * só acrescenta o que falta e nunca apaga nem sobrescreve o que a pessoa já mudou.
  */
+import { topicState } from './estudos.ts';
 import { CATALOG } from './estudosCatalogo.ts';
+import { activateQuestions } from './revisar.ts';
+import { toISO } from './utils.ts';
 import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyQuizItem } from './types.ts';
 
 export const PACK_FORMAT = 'central-pessoal/pacote-de-estudo';
@@ -221,7 +224,10 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       sourceId.set(f.url, found.id);
       continue;
     }
-    const id = `pk-${pre}-f-${slug(f.url || f.titulo)}`;
+    // O id corta o endereço em 60 letras: endereços longos e parecidos ganham um número no fim para não se misturar.
+    const base = `pk-${pre}-f-${slug(f.url || f.titulo)}`;
+    let id = base;
+    for (let n = 2; s.sources.some((x) => x.id === id); n++) id = `${base}-${n}`;
     s.sources.push({ id, title: f.titulo.trim(), url: (f.url ?? '').trim(), kind: KINDS.includes(f.tipo as SourceKind) ? (f.tipo as SourceKind) : 'site', note: (f.nota ?? '').trim(), notebookIds: [], createdAt: now, watchedAt: null });
     sourceId.set(f.url, id);
     added.fontes++;
@@ -292,7 +298,9 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       if (quiz !== p.quiz) added.questionarios++;
       if (questions !== p.questions) added.perguntas += questions.length;
       changed = true;
-      return { ...p, quiz, questions };
+      const page = { ...p, quiz, questions };
+      // Tópico já concluído: as perguntas entram no Revisar agora (ele não vai ser concluído de novo).
+      return questions !== p.questions && p.topicId && topicState(s.cycles, p.topicId)?.status === 'feito' ? activateQuestions(page, toISO(new Date(now))) : page;
     });
     if (changed) nb = { ...nb, pages };
     if (changed && !newPages.length) s.notebooks = s.notebooks.map((n) => (n.id === nbId ? nb! : n));
