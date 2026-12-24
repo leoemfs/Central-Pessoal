@@ -51,10 +51,10 @@
 
 ## N17.6 Perfil da pessoa (feito, v0.242.0)
 - Pedido (15/12): ao tocar na pessoa, não abrir direto a edição. Prévia simples aprovada: https://claude.ai/artifact/Dv47shheYEA55tgszcCkz3
-- Tocar abre um **perfil** (ver e agir): inicial, o que é para você e grupo, aniversário e contato, Ligar · Mensagem · Vi hoje · Falei hoje; cartões **O que significa pra você**, **Contato** e **Fotos juntos** (era *Em breve*; feito na v0.339.0).
+- Tocar abre um **perfil** (ver e agir): inicial, o que é para você e grupo, aniversário e contato, Ligar · Mensagem · Vi hoje · Falei hoje; cartões **O que significa pra você**, **Contato** e **Fotos juntos** (era *Em breve*; feito na v0.341.0).
 - **Editar** fica no topo da ficha (ao lado do ✕); Salvar volta ao perfil. Pessoa nova abre direto no formulário.
 - "Por que importa" virou **"O que significa pra você"** (mesmo campo `why`, agora até 1000 letras).
-- **Fotos juntos (feito, v0.339.0):** são as fotos dos registros do **Diário** em que a pessoa foi marcada em **Com quem foi o dia** (`photosWith` em `pessoas.ts`), da mais nova para a mais antiga; 6 na ficha e o resto em tela cheia. Nada novo é guardado, então o backup não cresce. Com o Diário guardado ou trancado pelo PIN, o cartão não aparece.
+- **Fotos juntos (feito, v0.341.0):** são as fotos dos registros do **Diário** em que a pessoa foi marcada em **Com quem foi o dia** (`photosWith` em `pessoas.ts`), da mais nova para a mais antiga; 6 na ficha e o resto em tela cheia. Nada novo é guardado, então o backup não cresce. Com o Diário guardado ou trancado pelo PIN, o cartão não aparece.
 
 ## N17.7 Compromisso com pessoas (anotado 15/12)
 
