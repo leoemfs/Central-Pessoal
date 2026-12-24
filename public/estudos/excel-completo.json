@@ -4900,6 +4900,1906 @@
      ]
     }
    ]
+  },
+  {
+   "nome": "Análise e apresentação",
+   "trilhas": [
+    {
+     "nome": "Gráficos",
+     "topicos": [
+      {
+       "nome": "O primeiro gráfico",
+       "pagina": "# Explicação\nUm gráfico é um **desenho ligado às células**. Mudou o número, o desenho muda na hora.\n\nSelecione os dados **com os títulos** e **sem a linha de total**. Depois, escolha um caminho:\n- **Inserir › Gráficos Recomendados**: o Excel sugere alguns, com prévia;\n- **Alt + F1**: cria um gráfico de colunas ali mesmo;\n- **F11**: cria o gráfico numa aba só dele.\n\nAs partes que você vai usar sempre:\n- **série**: um conjunto de valores, em geral com a mesma cor;\n- **eixos**: a régua dos valores e a linha dos nomes;\n- **legenda**: diz que cor é cada série;\n- **rótulos de dados**: o número escrito em cada coluna, linha ou fatia.\n\nCom o gráfico selecionado, aparecem três botões ao lado: **+** (Elementos do Gráfico), **pincel** (Estilos) e **funil** (Filtros). Em cima, surgem as guias **Design do Gráfico** e **Formatar**.\n\n# Exemplo\nNa aba **Por categoria**, selecione A1:B6 e aperte **Alt + F1**. Surge um gráfico de colunas com o título **Total**, e a coluna da Moradia é bem maior que as outras.\n\nA linha 7, da soma, ficou de fora de propósito.\n\n# Exercício\n1. Faça o gráfico do exemplo.\n2. Na Base, troque o Cinema de 48,00 para **480,00** e olhe o gráfico. Quanto fica Lazer? Quem ele ultrapassa? Volte para 48,00.\n3. Faça outro gráfico com A1:B7, incluindo a soma. O que muda?\n4. Apague o segundo gráfico: clique na borda dele e aperte Delete.\n\nResultados: Lazer vai a 830,00 e passa o Transporte. No passo 3, a coluna de 7.008,00 vira a maior de todas e achata as outras.\n\n> Dica: para mover o gráfico, arraste pela **borda** ou por uma área vazia. Se arrastar pelo meio das colunas, você move só um pedaço dele.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/create-a-chart-from-start-to-finish",
+        "https://support.microsoft.com/pt-br/excel/create-a-chart-with-recommended-charts",
+        "https://www.youtube.com/watch?v=crjBlHBzDNQ"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que acontece com o gráfico quando um número da tabela muda?",
+         "resposta": "Ele se redesenha sozinho"
+        },
+        {
+         "pergunta": "O que deve ficar de fora da seleção?",
+         "resposta": "A linha de total"
+        },
+        {
+         "pergunta": "Qual atalho cria um gráfico na mesma aba?",
+         "resposta": "Alt + F1"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você fez um gráfico das vendas de cinco lojas e apareceu uma sexta coluna, enorme. O que houve?",
+         "opcoes": [
+          "O Excel somou duas vezes",
+          "A linha de total entrou na seleção",
+          "Falta uma legenda"
+         ],
+         "certa": 1,
+         "explicacao": "O total é maior que qualquer loja e esmaga a comparação."
+        },
+        {
+         "pergunta": "O que é uma série?",
+         "opcoes": [
+          "O título do gráfico",
+          "A régua da esquerda",
+          "Um conjunto de valores, como o total de cada categoria"
+         ],
+         "certa": 2,
+         "explicacao": "Num gráfico com dois anos lado a lado, há duas séries."
+        },
+        {
+         "pergunta": "Para que serve o F11?",
+         "opcoes": [
+          "Criar o gráfico numa aba só dele",
+          "Atualizar todos os gráficos",
+          "Trocar o tipo de gráfico"
+         ],
+         "certa": 0,
+         "explicacao": "Para deixar o gráfico na mesma aba, use Alt + F1."
+        }
+       ]
+      },
+      {
+       "nome": "Qual gráfico responde à pergunta",
+       "pagina": "# Explicação\nAntes de abrir a guia Inserir, escreva a **pergunta**. Ela já escolhe o gráfico:\n- **Quem é maior?** Colunas ou barras;\n- **O que mudou no tempo?** Linhas;\n- **Que parte do todo?** Pizza, com poucas fatias, ou colunas 100% empilhadas;\n- **Uma coisa acompanha a outra?** Dispersão, com um número em cada eixo;\n- **Valor e porcentagem juntos?** Combinação, com colunas e linha.\n\nNa dúvida, use **barras**. O olho compara comprimentos com muita facilidade e ângulos com muita dificuldade.\n\nTrês tipos para evitar no começo: **3D**, que esconde uma coluna atrás da outra; **radar**, que quase ninguém lê; e **pizza com muitas fatias**.\n\nE às vezes a resposta é **nenhum gráfico**. Se são só dois números, uma frase resolve: \"Dezembro custou 192,00 a mais que novembro.\"\n\n# Exemplo\nCom os mesmos gastos dá para fazer perguntas diferentes:\n- \"Qual categoria pesa mais?\" pede **barras**;\n- \"O gasto está subindo?\" pede **colunas por mês** ou **linhas**;\n- \"Moradia é que parte de cada mês?\" pede **100% empilhadas**.\n\nOs dados não mudaram. Mudou a pergunta, e o gráfico foi atrás.\n\n# Exercício\nDiga o gráfico para cada pergunta:\n1. Qual vendedor vendeu mais neste mês, entre doze?\n2. Como o peso de uma pessoa mudou em um ano?\n3. Dia mais quente vende mais sorvete?\n4. Quanto do orçamento foi para aluguel, em quatro itens?\n5. O gasto de hoje foi maior que o de ontem?\n\nRespostas: barras; linhas; dispersão; pizza ou barras; nenhum, uma frase basta.\n\n> Dica: se você não consegue escrever a pergunta em uma linha, o gráfico está tentando responder a duas. Faça dois.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/available-chart-types-in-office",
+        "https://www.hashtagtreinamentos.com/como-fazer-graficos-no-excel",
+        "https://www.youtube.com/watch?v=LPGCuRfbYKk"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual gráfico compara tamanhos?",
+         "resposta": "Colunas ou barras"
+        },
+        {
+         "pergunta": "Qual gráfico mostra mudança no tempo?",
+         "resposta": "Linhas"
+        },
+        {
+         "pergunta": "Qual gráfico mostra se dois números andam juntos?",
+         "resposta": "Dispersão"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer mostrar a evolução da conta de luz em 24 meses. Qual gráfico usa?",
+         "opcoes": [
+          "Linhas",
+          "Pizza",
+          "Dispersão"
+         ],
+         "certa": 0,
+         "explicacao": "O tempo corre para o lado, e a linha mostra subida e descida."
+        },
+        {
+         "pergunta": "Você quer saber se quem estuda mais horas tira notas maiores. Qual gráfico usa?",
+         "opcoes": [
+          "Pizza",
+          "Colunas empilhadas",
+          "Dispersão"
+         ],
+         "certa": 2,
+         "explicacao": "São dois números por pessoa: horas num eixo e nota no outro."
+        },
+        {
+         "pergunta": "Por que evitar os gráficos 3D?",
+         "opcoes": [
+          "Porque não podem ser impressos",
+          "Porque a perspectiva distorce e esconde valores",
+          "Porque não aceitam título"
+         ],
+         "certa": 1,
+         "explicacao": "O efeito enfeita, mas atrapalha a comparação."
+        }
+       ]
+      },
+      {
+       "nome": "Colunas e barras: comparar",
+       "pagina": "# Explicação\n**Colunas** ficam em pé e **barras** ficam deitadas. A conta é a mesma, mas a leitura não:\n- **colunas**: poucos itens, nomes curtos, ou meses em sequência;\n- **barras**: muitos itens ou nomes compridos, que cabem sem entortar.\n\nDois ajustes mudam tudo:\n\n**1. A ordem.** Ponha do maior para o menor. O gráfico segue a ordem da tabela, então ordene a tabela. Só não faça isso com meses e faixas de idade, que já têm uma ordem própria.\n\n**2. A largura.** Clique numa coluna com o botão direito › **Formatar Série de Dados** e diminua a **Largura do Espaçamento** para perto de **50%**. As colunas engordam e o gráfico fica mais firme.\n\nNas barras há uma surpresa: o primeiro item da tabela aparece **embaixo**. Para virar, clique com o botão direito nos nomes › **Formatar Eixo** › **Categorias em ordem inversa**.\n\n# Exemplo\nCrie a aba **Gráficos**. Em A1:B1, escreva **Categoria** e **Total**. Em A2:A6, nesta ordem: Moradia, Alimentação, Transporte, Lazer, Saúde. Em B2, e copie até B6:\n- `=SOMASES(tbGastos[Valor];tbGastos[Categoria];A2)`\n\nSelecione A1:B6 e use **Inserir › Inserir Gráfico de Colunas ou de Barras › Barras Agrupadas**. Com a ordem invertida, fica assim:\n```\nMoradia      █████████████ 4067,5\nAlimentação  █████ 1580,6\nTransporte   ██ 604,5\nLazer        █ 398\nSaúde        █ 357,4\n```\n\n# Exercício\n1. Monte a tabela e o gráfico do exemplo, com Moradia em cima.\n2. Diminua o espaçamento para 50%.\n3. Em **Design do Gráfico › Alterar Tipo de Gráfico**, mude para Colunas Agrupadas e depois volte.\n4. Quantas vezes Moradia é maior que Alimentação? Confira no olho e depois na conta.\n\nResultado: cerca de 2,6 vezes (4.067,50 dividido por 1.580,60).\n\n> Dica: mudou o tipo do gráfico e não gostou? Ctrl + Z. Alterar o tipo não mexe nos dados.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/available-chart-types-in-office",
+        "https://www.hashtagtreinamentos.com/grafico-de-barras-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quando barras são melhores que colunas?",
+         "resposta": "Com muitos itens ou nomes compridos"
+        },
+        {
+         "pergunta": "Como pôr o primeiro item da tabela no alto do gráfico de barras?",
+         "resposta": "Formatar Eixo › Categorias em ordem inversa"
+        },
+        {
+         "pergunta": "Quando não ordenar do maior para o menor?",
+         "resposta": "Quando já existe ordem própria, como a dos meses"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você vai comparar 15 bairros, com nomes longos. Qual é a melhor escolha?",
+         "opcoes": [
+          "Colunas, com os nomes na vertical",
+          "Pizza",
+          "Barras, do maior para o menor"
+         ],
+         "certa": 2,
+         "explicacao": "Os nomes ficam na horizontal, e a ordem mostra quem pesa mais."
+        },
+        {
+         "pergunta": "O gráfico de barras saiu com o maior item embaixo, embora a tabela comece por ele. Por quê?",
+         "opcoes": [
+          "As barras são desenhadas de baixo para cima",
+          "A tabela está com filtro",
+          "O valor virou texto"
+         ],
+         "certa": 0,
+         "explicacao": "Marque Categorias em ordem inversa."
+        },
+        {
+         "pergunta": "As colunas ficaram fininhas, com muito espaço no meio. O que ajustar?",
+         "opcoes": [
+          "O tamanho da letra",
+          "A Largura do Espaçamento",
+          "A altura das linhas da planilha"
+         ],
+         "certa": 1,
+         "explicacao": "Um espaçamento menor deixa as colunas mais largas."
+        }
+       ]
+      },
+      {
+       "nome": "Linhas: o que mudou no tempo",
+       "pagina": "# Explicação\nA linha liga um ponto ao outro. Por isso ela só faz sentido quando existe **sequência**: dias, meses, anos. Ligar Lazer a Moradia com uma linha não quer dizer nada.\n\nPara funcionar bem:\n- o tempo vai **embaixo**, da esquerda para a direita;\n- use **datas de verdade**, para o Excel respeitar a distância entre elas;\n- pare em **quatro ou cinco linhas**. Mais que isso vira um emaranhado;\n- com poucos pontos, escolha **Linha com Marcadores**, que mostra cada um.\n\nO Excel decide sozinho o que é série e o que vai no eixo. Se os meses não ficaram embaixo, use **Design do Gráfico › Alternar Linha/Coluna**.\n\nSe um mês não tem valor, a linha se quebra. Para escolher entre lacuna, zero ou ligar os pontos: **Selecionar Dados › Células Ocultas e Vazias**.\n\n# Exemplo\nNa aba Gráficos, em E1:J1, escreva **Mês**, **Alimentação**, **Lazer**, **Moradia**, **Saúde** e **Transporte**. Em E2:E4, as datas **01/10/2026**, **01/11/2026** e **01/12/2026**, no formato personalizado `mmm/aa`. Em F2:\n- `=SOMASES(tbGastos[Valor];tbGastos[Categoria];F$1;tbGastos[Data];\">=\"&$E2;tbGastos[Data];\"<=\"&FIMMÊS($E2;0))`\n\nCopie F2 e **cole** em F2:J4. Não arraste para o lado, ou os nomes das colunas mudam. O resultado:\n- out: 360,60 | 90,00 | 1.348,40 | 0,00 | 201,00\n- nov: 480,00 | 48,00 | 1.356,60 | 314,90 | 208,50\n- dez: 740,00 | 260,00 | 1.362,50 | 42,50 | 195,00\n\n# Exercício\n1. Monte a tabela. Em K1 escreva **Total** e em K2 `=SOMA(F2:J2)`, até K4.\n2. Selecione **E1:J4**, sem o Total, e insira **Linha com Marcadores**. Deixe os meses embaixo.\n3. A Moradia fica lá em cima e aperta as outras. Clique no **funil** ao lado do gráfico, desmarque Moradia e aplique.\n4. Agora responda: qual linha só sobe? Em que mês a Saúde passa o Transporte?\n\nResultados: os totais são 2.000,00, 2.408,00 e 2.600,00; Alimentação só sobe; Saúde passa em novembro (314,90 contra 208,50).\n\n> Dica: o funil esconde a série só no gráfico. A tabela continua inteira, e dá para marcar de novo quando quiser.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/present-your-data-in-a-scatter-chart-or-a-line-chart",
+        "https://www.hashtagtreinamentos.com/grafico-de-linha-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quando usar um gráfico de linhas?",
+         "resposta": "Quando os itens têm sequência, como dias e meses"
+        },
+        {
+         "pergunta": "O que faz Alternar Linha/Coluna?",
+         "resposta": "Troca o que está no eixo com o que está na legenda"
+        },
+        {
+         "pergunta": "Quantas linhas cabem num gráfico sem confundir?",
+         "resposta": "Quatro ou cinco, no máximo"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você fez um gráfico de linhas por mês e as categorias apareceram embaixo, no lugar dos meses. O que faz?",
+         "opcoes": [
+          "Digita os meses no gráfico",
+          "Usa Alternar Linha/Coluna",
+          "Apaga a legenda"
+         ],
+         "certa": 1,
+         "explicacao": "Um clique troca as séries com as categorias do eixo."
+        },
+        {
+         "pergunta": "Qual destes dados não combina com linhas?",
+         "opcoes": [
+          "Vendas por produto",
+          "Temperatura por dia",
+          "Seguidores por mês"
+         ],
+         "certa": 0,
+         "explicacao": "Produtos não têm sequência; use barras."
+        },
+        {
+         "pergunta": "Uma série é muito maior que as outras e aperta todas embaixo. Qual é a saída mais simples?",
+         "opcoes": [
+          "Aumentar a letra",
+          "Passar para 3D",
+          "Esconder essa série pelo filtro do gráfico"
+         ],
+         "certa": 2,
+         "explicacao": "Com ela fora, a régua se ajusta às que você quer comparar."
+        }
+       ]
+      },
+      {
+       "nome": "Pizza, rosca e 100%: partes de um todo",
+       "pagina": "# Explicação\nA pizza responde a uma pergunta só: **que parte do todo é cada um?** Ela funciona quando:\n- as fatias somam **100%** de alguma coisa;\n- são **poucas**, de preferência até cinco;\n- há uma fatia **claramente maior** para mostrar.\n\nEla falha quando as fatias são parecidas. Ninguém enxerga a diferença entre 23% e 26% num ângulo. Nesse caso, use barras.\n\nA **rosca** é a pizza com um buraco no meio. Serve para o mesmo, e o centro pode receber o total.\n\nPara comparar o todo **em vários momentos**, não faça três pizzas lado a lado. Use **Colunas 100% Empilhadas**: cada coluna vale 100%, e você vê as fatias crescerem ou encolherem.\n\nPara mostrar as porcentagens na pizza: **+ › Rótulos de Dados › Mais Opções**, marque **Porcentagem** e desmarque Valor. Marque também **Nome da Categoria** e apague a legenda.\n\n# Exemplo\nPizza com A1:B6 da aba Gráficos, com porcentagens:\n- Moradia: 58%\n- Alimentação: 23%\n- Transporte: 9%\n- Lazer: 6%\n- Saúde: 5%\n\nSome: dá **101%**. Não é erro. Cada fatia foi arredondada sozinha. Com uma casa decimal, volta a fechar em 100,0%.\n\n# Exercício\n1. Monte a pizza do exemplo.\n2. Em Formatar Rótulos de Dados › **Número**, escolha Porcentagem com **1** casa. Quais são os valores?\n3. Selecione E1:J4 e insira **Colunas 100% Empilhadas**, com os meses embaixo.\n4. A parte da Moradia cresceu ou encolheu de outubro para dezembro?\n\nResultados: 58,0%; 22,6%; 8,6%; 5,7%; 5,1%. Moradia encolheu, de cerca de 67% para cerca de 52%.\n\n> Dica: a parte da Moradia encolheu, mas o valor dela subiu. As outras é que cresceram mais. Diga isso no texto, ou alguém vai concluir que o aluguel baixou.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/available-chart-types-in-office",
+        "https://www.hashtagtreinamentos.com/grafico-de-pizza-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quantas fatias uma pizza aguenta bem?",
+         "resposta": "Até cinco, de preferência"
+        },
+        {
+         "pergunta": "O que usar para comparar as partes em vários meses?",
+         "resposta": "Colunas 100% empilhadas"
+        },
+        {
+         "pergunta": "Por que as porcentagens da pizza podem somar 101%?",
+         "resposta": "Porque cada uma é arredondada sozinha"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma pizza tem 14 fatias, muitas quase iguais. Qual é a melhor troca?",
+         "opcoes": [
+          "Uma rosca",
+          "Uma pizza 3D",
+          "Barras, da maior para a menor"
+         ],
+         "certa": 2,
+         "explicacao": "Comprimento se compara bem; ângulo, não."
+        },
+        {
+         "pergunta": "Qual destes dados pode virar pizza?",
+         "opcoes": [
+          "A temperatura de cinco cidades",
+          "A divisão de um orçamento em quatro itens",
+          "As notas de cinco alunos"
+         ],
+         "certa": 1,
+         "explicacao": "Só o orçamento é um todo repartido. Somar temperaturas não faz sentido."
+        },
+        {
+         "pergunta": "Num gráfico 100% empilhado, todas as colunas têm a mesma altura. O que isso esconde?",
+         "opcoes": [
+          "O total de cada mês",
+          "A parte de cada categoria",
+          "Os nomes dos meses"
+         ],
+         "certa": 0,
+         "explicacao": "Um mês de 2.000 e outro de 2.600 ficam iguais. Escreva o total perto."
+        }
+       ]
+      },
+      {
+       "nome": "Título que conclui e menos enfeite",
+       "pagina": "# Explicação\n\"Total por categoria\" é um rótulo. \"Moradia leva 58% dos gastos\" é uma **conclusão**. O segundo título faz a pessoa olhar para o lugar certo.\n\nDepois, **tire o que não informa**:\n- **legenda**, se há uma série só;\n- **linhas de grade**, se os números já estão nos rótulos;\n- **eixo dos valores**, pelo mesmo motivo;\n- sombra, contorno e fundo colorido.\n\nE **use a cor para apontar**. Pinte tudo de cinza e só o que importa com uma cor forte. Para pintar uma coluna só, clique nela, espere um instante e clique **de novo**: a segunda vez seleciona apenas aquela. Depois, Formatar › **Preenchimento da Forma**.\n\nDois cuidados com quem vai ler:\n- vermelho e verde se confundem para muita gente. Não deixe o sentido só na cor;\n- no botão direito, use **Exibir Texto Alt** e descreva o gráfico em uma frase, para leitores de tela.\n\n# Exemplo\nO título pode vir de uma célula e se atualizar sozinho. Na aba Gráficos, em A9:\n- `=\"Moradia leva \"&TEXTO(B2/SOMA(B2:B6);\"0%\")&\" dos gastos\"`\n\nClique no título do gráfico, digite `=` na **barra de fórmulas**, clique em A9 e aperte Enter. Aparece **Moradia leva 58% dos gastos**.\n\n# Exercício\n1. No gráfico de barras, ligue o título à célula A9.\n2. Ponha rótulos de dados e apague as linhas de grade e o eixo dos valores.\n3. Pinte as barras de cinza e só a Moradia de verde.\n4. Na Base, troque o Cinema para 480,00. O que acontece com o título? Volte para 48,00.\n\nResultado do passo 4: o título passa a dizer 55%, porque o total subiu para 7.440,00.\n\n> Dica: faça o teste dos cinco segundos. Mostre o gráfico a alguém, esconda e pergunte o que a pessoa entendeu. Se ela falar das cores, falta título.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/excelexp/add-or-remove-titles-in-a-chart",
+        "https://support.microsoft.com/pt-br/office/add-or-remove-data-labels-in-a-chart",
+        "https://support.microsoft.com/pt-br/excel/change-the-color-or-style-of-a-chart-in-office",
+        "https://support.microsoft.com/pt-br/excel/accessibility/video-create-more-accessible-charts-in-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que um bom título de gráfico diz?",
+         "resposta": "A conclusão, e não só o assunto"
+        },
+        {
+         "pergunta": "Como fazer o título mudar com os dados?",
+         "resposta": "Selecionar o título, digitar = na barra de fórmulas e clicar numa célula"
+        },
+        {
+         "pergunta": "Quando a legenda pode sair?",
+         "resposta": "Quando o gráfico tem uma série só"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é o melhor título?",
+         "opcoes": [
+          "Gráfico 1",
+          "Alimentação dobrou em três meses",
+          "Alimentação: outubro a dezembro"
+         ],
+         "certa": 1,
+         "explicacao": "Ele conta o que aconteceu, e o desenho serve de prova."
+        },
+        {
+         "pergunta": "O gráfico já tem o número em cada coluna. O que pode sair?",
+         "opcoes": [
+          "Os nomes embaixo",
+          "O título",
+          "As linhas de grade e o eixo dos valores"
+         ],
+         "certa": 2,
+         "explicacao": "Eles repetem uma informação que já está escrita."
+        },
+        {
+         "pergunta": "Como pintar só uma coluna?",
+         "opcoes": [
+          "Clicar nela duas vezes, devagar, e escolher a cor",
+          "Mudar a cor da célula na tabela",
+          "Criar um gráfico só para ela"
+         ],
+         "certa": 0,
+         "explicacao": "O primeiro clique pega a série inteira; o segundo, só aquela coluna."
+        }
+       ]
+      },
+      {
+       "nome": "Eixos: a escala que engana",
+       "pagina": "# Explicação\nNuma coluna, quem fala é o **comprimento**. Se o eixo não começa no **zero**, o comprimento mente.\n\nRegra: **colunas e barras começam em zero, sempre**. Linhas podem começar mais acima, porque nelas o que se lê é a inclinação. Mesmo assim, avise.\n\nOnde se muda: clique com o botão direito nos números do eixo › **Formatar Eixo** › **Opções de Eixo**:\n- **Limites**: Mínimo e Máximo;\n- **Unidades**: de quanto em quanto aparecem os números;\n- **Exibir unidades**: Milhares ou Milhões, para encurtar números grandes.\n\nO limite que você digita fica fixo. O botão **Redefinir**, ao lado, devolve o controle ao Excel.\n\nCuidado: quando os valores são muito parecidos, **o próprio Excel** pode começar o eixo acima de zero. Confira antes de mostrar a alguém.\n\n# Exemplo\nNa aba Gráficos, selecione E1:E4 e, com Ctrl, K1:K4. Insira Colunas Agrupadas: 2.000, 2.408 e 2.600.\n\nAgora ponha o Mínimo em **1.900**. A coluna de outubro sobra com 100 de altura, e a de dezembro, com 700. Dezembro parece **7 vezes** maior. Na verdade, é **1,3 vez**.\n\nOs números são os mesmos. Só a régua mudou.\n\n# Exercício\n1. Faça o gráfico do exemplo e a troca do mínimo.\n2. Clique em Redefinir e confira se voltou a começar em zero.\n3. Selecione E1:E4 e, com Ctrl, H1:H4, e faça um gráfico de colunas da Moradia. Em que número o eixo começou?\n4. Ponha o Mínimo em **0** e compare as duas impressões.\n\nResultado: o eixo costuma começar perto de 1.340, e parece que a Moradia disparou. De outubro a dezembro ela subiu só 14,10, cerca de 1%. Com zero, as três colunas ficam quase iguais.\n\n> Dica: viu um gráfico impressionante numa notícia ou reunião? Olhe primeiro onde a régua começa.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/change-the-scale-of-the-vertical-value-axis-in-a-chart",
+        "https://support.microsoft.com/pt-br/office/change-the-display-of-chart-axes",
+        "https://www.hashtagtreinamentos.com/truques-para-usar-com-graficos-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por que um gráfico de colunas deve começar em zero?",
+         "resposta": "Porque o que se compara é o comprimento"
+        },
+        {
+         "pergunta": "Onde se muda o começo do eixo?",
+         "resposta": "Formatar Eixo › Opções de Eixo › Limites › Mínimo"
+        },
+        {
+         "pergunta": "O que faz o botão Redefinir?",
+         "resposta": "Devolve o limite automático do Excel"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Num gráfico de colunas com eixo de 90 a 100, uma loja com 98 parece quatro vezes maior que outra com 92. O que concluir?",
+         "opcoes": [
+          "A diferença real é pequena; o eixo cortado exagera",
+          "Ela vende quatro vezes mais",
+          "O gráfico está sem legenda"
+         ],
+         "certa": 0,
+         "explicacao": "De 92 para 98 são menos de 7%."
+        },
+        {
+         "pergunta": "Em qual gráfico é aceitável começar o eixo acima de zero?",
+         "opcoes": [
+          "Barras",
+          "Linhas",
+          "Colunas empilhadas"
+         ],
+         "certa": 1,
+         "explicacao": "Na linha, lê-se a inclinação. Ainda assim, vale avisar."
+        },
+        {
+         "pergunta": "Os valores do eixo aparecem como 1000000, 2000000, 3000000. Qual é a melhor saída?",
+         "opcoes": [
+          "Diminuir a letra",
+          "Apagar o eixo e não dizer nada",
+          "Exibir unidades em Milhões"
+         ],
+         "certa": 2,
+         "explicacao": "O Excel mostra 1, 2, 3 e escreve Milhões ao lado."
+        }
+       ]
+      },
+      {
+       "nome": "Dois tipos num gráfico só",
+       "pagina": "# Explicação\nÀs vezes, duas informações combinam, mas têm **unidades diferentes**: reais e porcentagem, vendas e temperatura. Num eixo só, a menor some no chão do gráfico.\n\nA saída é a **combinação**: colunas para uma e linha para a outra, com um **eixo secundário** à direita.\n\nSelecione os dados e use **Inserir › Inserir Gráfico de Combinação › Coluna Agrupada – Linha no Eixo Secundário**. Num gráfico pronto: Design do Gráfico › Alterar Tipo de Gráfico › **Combinação**, e marque **Eixo Secundário** na série certa.\n\nO uso mais útil é o **Pareto**: valores do maior para o menor e uma linha com a **porcentagem acumulada**. Ele mostra quantos itens respondem pela maior parte do resultado.\n\nO cuidado: com dois eixos, dá para fazer as linhas se cruzarem onde você quiser, só mudando as réguas. Dê **título aos dois eixos** e nunca use o cruzamento como argumento.\n\n# Exemplo\nNa aba Gráficos, escreva **Acumulado** em C1. Em C2, no formato Porcentagem, e copie até C6:\n- `=SOMA(B$2:B2)/SOMA(B$2:B$6)`\n\nO resultado:\n- Moradia: 58,0%\n- Alimentação: 80,6%\n- Transporte: 89,2%\n- Lazer: 94,9%\n- Saúde: 100,0%\n\nSelecione A1:C6 e insira a combinação. **Duas** das cinco categorias já somam 80,6% de tudo.\n\n# Exercício\n1. Monte o Pareto do exemplo.\n2. No eixo da direita, ponha Mínimo **0** e Máximo **1**, que é 100%.\n3. Em **+ › Títulos dos Eixos**, escreva **Reais** à esquerda e **Acumulado** à direita.\n4. Escreva a conclusão no título.\n\nUma boa conclusão: \"Moradia e Alimentação são 81% dos gastos\".\n\n> Dica: o Excel tem o Pareto pronto em Inserir › Inserir Gráfico Estatístico. Ele ordena e acumula sozinho. Feito à mão, você controla as cores e os rótulos.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/excelexp/add-or-remove-a-secondary-axis-in-a-chart-in-excel",
+        "https://support.microsoft.com/pt-br/excel/create-a-pareto-chart",
+        "https://www.hashtagtreinamentos.com/grafico-com-eixo-secundario-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quando usar um eixo secundário?",
+         "resposta": "Quando as duas séries têm unidades ou tamanhos muito diferentes"
+        },
+        {
+         "pergunta": "O que o gráfico de Pareto mostra?",
+         "resposta": "Quantos itens respondem pela maior parte do total"
+        },
+        {
+         "pergunta": "Por que dar título aos dois eixos?",
+         "resposta": "Para a pessoa saber qual régua vale para cada série"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você pôs vendas em reais e margem em % no mesmo eixo. A margem sumiu. Por quê?",
+         "opcoes": [
+          "Porcentagem não pode ir em gráfico",
+          "Faltou a legenda",
+          "Os valores dela são pequenos demais perto dos reais"
+         ],
+         "certa": 2,
+         "explicacao": "Passe a margem para o eixo secundário."
+        },
+        {
+         "pergunta": "No Pareto, a linha chega a 80% no segundo item. O que isso quer dizer?",
+         "opcoes": [
+          "Os dois primeiros itens somam 80% do total",
+          "O segundo item vale 80%",
+          "Faltam 80% dos dados"
+         ],
+         "certa": 0,
+         "explicacao": "A linha é acumulada: soma cada item com os anteriores."
+        },
+        {
+         "pergunta": "Alguém mostra que a linha \"passou\" as colunas em maio, num gráfico com dois eixos. Isso prova algo?",
+         "opcoes": [
+          "Sim, sempre",
+          "Não, o cruzamento depende das réguas escolhidas",
+          "Só se houver rótulos"
+         ],
+         "certa": 1,
+         "explicacao": "Mude o máximo de um eixo e o cruzamento muda de lugar."
+        }
+       ]
+      },
+      {
+       "nome": "Consertar os dados do gráfico",
+       "pagina": "# Explicação\nQuase todo problema de gráfico se resolve em dois lugares.\n\n**1. Os contornos coloridos.** Clique no gráfico: os dados usados ganham um contorno na planilha. **Arraste o canto** para incluir ou tirar linhas e colunas.\n\n**2. Botão direito › Selecionar Dados.** Ali você:\n- **adiciona, edita ou remove** uma série;\n- troca o nome **Série1** pelo nome certo, em Editar;\n- muda a **ordem** das séries, com as setas;\n- abre **Células Ocultas e Vazias**.\n\nOs sintomas mais comuns:\n- **não mostra as linhas novas**: a fonte é um intervalo fixo. Use uma tabela como fonte;\n- **um pedaço sumiu**: há linha ou coluna **oculta** ou filtrada. O gráfico só desenha o que está visível;\n- **aparece Série1**: o título da coluna ficou fora da seleção;\n- **os anos viraram colunas**: o Excel tratou o ano como valor. Remova essa série e ponha os anos no eixo, em Editar.\n\nFez um gráfico do jeito que gosta? Botão direito › **Salvar como Modelo**. Ele fica em Todos os Gráficos › Modelos.\n\n# Exemplo\nCom E1:J4, insira **Colunas Agrupadas**. Com as categorias embaixo, o gráfico responde \"em cada categoria, como foram os meses?\". Use **Alternar Linha/Coluna**: agora os meses ficam embaixo e ele responde \"em cada mês, quem pesou mais?\".\n\n# Exercício\n1. Faça o gráfico do exemplo nas duas formas.\n2. Oculte a coluna **H** da planilha (Moradia). O que acontece no gráfico?\n3. Em Selecionar Dados › Células Ocultas e Vazias, marque **Mostrar dados em linhas e colunas ocultas**. E agora?\n4. Desmarque a opção e reexiba a coluna H.\n\nResultados: no passo 2, as colunas da Moradia somem e a régua encolhe. No passo 3, elas voltam, mesmo com a coluna oculta.\n\n> Dica: quer um gráfico igual com outros dados? Copie, cole e arraste os contornos para o novo intervalo. As cores e os títulos vão junto.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/select-data-for-a-chart",
+        "https://support.microsoft.com/pt-br/excel/get-started/update-the-data-in-an-existing-chart"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por que um pedaço do gráfico some quando você filtra a lista?",
+         "resposta": "Porque o gráfico só desenha o que está visível"
+        },
+        {
+         "pergunta": "Onde se troca o nome Série1?",
+         "resposta": "Botão direito › Selecionar Dados › Editar"
+        },
+        {
+         "pergunta": "Como fazer o gráfico pegar as linhas novas sozinho?",
+         "resposta": "Usando uma tabela como fonte"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O gráfico mostra janeiro a junho, e julho já está na planilha. Qual é o conserto mais rápido?",
+         "opcoes": [
+          "Apagar e refazer",
+          "Arrastar o canto do contorno colorido até julho",
+          "Digitar o valor de julho no gráfico"
+         ],
+         "certa": 1,
+         "explicacao": "E, para não repetir isso todo mês, transforme os dados em tabela."
+        },
+        {
+         "pergunta": "A legenda mostra \"Série1\". O que faltou?",
+         "opcoes": [
+          "Incluir o título da coluna na seleção",
+          "Escolher um estilo",
+          "Salvar o arquivo"
+         ],
+         "certa": 0,
+         "explicacao": "Dá para corrigir em Selecionar Dados, no botão Editar."
+        },
+        {
+         "pergunta": "Você ocultou uma coluna de rascunho e o gráfico ficou vazio. Por quê?",
+         "opcoes": [
+          "O gráfico foi apagado",
+          "As fórmulas pararam",
+          "Os dados dele estavam nessa coluna"
+         ],
+         "certa": 2,
+         "explicacao": "Marque a opção de mostrar dados de linhas e colunas ocultas."
+        }
+       ]
+      },
+      {
+       "nome": "Minigráficos: a tendência numa célula",
+       "pagina": "# Explicação\nO **minigráfico** cabe dentro de uma célula. Não tem título, eixo nem rótulo: mostra só o **jeito** dos números, se sobem, descem ou têm um pico.\n\nEle é ideal ao lado de uma tabela com muitas linhas, em que um gráfico grande para cada uma seria demais.\n\nComo criar: **Inserir › Minigráficos** e escolha:\n- **Linha**: a tendência;\n- **Coluna**: o tamanho de cada período;\n- **Ganhos/Perdas**: só se foi positivo ou negativo.\n\nInforme o **intervalo dos dados** e o **local**, que é a célula onde ele aparece. Depois, na guia **Minigráfico**, marque **Ponto Alto** e **Ponto Baixo**.\n\nA pegadinha: cada minigráfico tem a **própria régua**. Um que varia 14 reais e outro que varia 400 podem parecer iguais. Para comparar, abra **Eixo** e escolha a opção que vale **para todos os minigráficos**, no mínimo e no máximo.\n\nDelete não apaga um minigráfico. Use **Minigráfico › Limpar**.\n\n# Exemplo\nNa aba Gráficos, com o intervalo de dados **F2:J4** e o local **F5:J5**, insira minigráficos de **Coluna**. Aparece um embaixo de cada categoria. Marque o Ponto Alto.\n\n# Exercício\n1. Crie os cinco minigráficos do exemplo e aumente a altura da linha 5.\n2. Em que mês está o ponto alto de cada categoria?\n3. Compare Moradia e Alimentação. As duas parecem subir do mesmo jeito?\n4. Use a mesma régua para todos, com mínimo e máximo iguais. O que muda na Moradia?\n\nResultados: dezembro para Alimentação, Lazer e Moradia; novembro para Saúde e Transporte. No começo, as duas parecem disparar. Com a mesma régua, as três colunas da Moradia ficam altas e quase iguais: ela subiu só 14,10.\n\n> Dica: a célula do minigráfico aceita texto por cima. Escreva o valor do último mês nela e você tem número e tendência no mesmo lugar.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/analyze-trends-in-data-using-sparklines",
+        "https://support.microsoft.com/pt-br/excel/get-started/use-sparklines-to-show-data-trends",
+        "https://www.youtube.com/watch?v=nFDLEo-J1rY",
+        "https://www.youtube.com/watch?v=xcZidhHMtk4"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que é um minigráfico?",
+         "resposta": "Um gráfico pequeno dentro de uma célula"
+        },
+        {
+         "pergunta": "Como apagar um minigráfico?",
+         "resposta": "Guia Minigráfico › Limpar"
+        },
+        {
+         "pergunta": "Por que dois minigráficos podem enganar na comparação?",
+         "resposta": "Porque cada um tem a sua própria régua"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você tem 40 produtos com 12 meses de vendas cada. Como mostrar a tendência de todos?",
+         "opcoes": [
+          "Um gráfico de linhas com 40 linhas",
+          "Quarenta pizzas",
+          "Um minigráfico ao lado de cada produto"
+         ],
+         "certa": 2,
+         "explicacao": "A tabela continua legível e cada linha ganha a sua tendência."
+        },
+        {
+         "pergunta": "Você apertou Delete e o minigráfico continua lá. O que fazer?",
+         "opcoes": [
+          "Excluir a aba",
+          "Usar Limpar, na guia Minigráfico",
+          "Mudar a cor da letra para branco"
+         ],
+         "certa": 1,
+         "explicacao": "Delete apaga só o conteúdo da célula."
+        },
+        {
+         "pergunta": "Para comparar o tamanho entre minigráficos, o que ajustar?",
+         "opcoes": [
+          "O eixo igual para todos",
+          "A cor de cada um",
+          "A largura das colunas"
+         ],
+         "certa": 0,
+         "explicacao": "Sem isso, cada célula usa o seu próprio mínimo e máximo."
+        }
+       ]
+      }
+     ],
+     "descricao": "Escolha o gráfico certo para cada pergunta e faça com que ele seja entendido em cinco segundos.",
+     "pagina": "Uma tabela pede leitura. Um gráfico bem feito mostra a resposta antes de a pessoa ler qualquer número. Um gráfico mal escolhido faz o contrário: confunde, ou até engana.\n\nAqui você continua com a **planilha de treino** e a tabela **tbGastos**, da aba Base. Antes de começar, confira se `=SOMA(tbGastos[Valor])` dá **7.008,00**. No terceiro tópico nasce a aba **Gráficos**, com os resumos que os desenhos vão usar.\n\nAo terminar, você consegue montar os gráficos que resolvem quase tudo no dia a dia, deixar cada um limpo e perceber quando um gráfico está exagerando.",
+     "prova": [
+      {
+       "pergunta": "\"Qual das 20 filiais vendeu mais?\" Qual gráfico responde melhor?",
+       "opcoes": [
+        "Pizza",
+        "Barras, da maior para a menor",
+        "Linhas"
+       ],
+       "certa": 1,
+       "explicacao": "Muitos itens e nomes compridos pedem barras em ordem."
+      },
+      {
+       "pergunta": "O que não pode entrar na seleção de um gráfico de comparação?",
+       "opcoes": [
+        "A linha de total",
+        "Os títulos",
+        "Os nomes das categorias"
+       ],
+       "certa": 0,
+       "explicacao": "O total esmaga as outras colunas."
+      },
+      {
+       "pergunta": "Os meses foram para a legenda e as categorias, para o eixo. Você queria o contrário. O que usa?",
+       "opcoes": [
+        "Filtros do gráfico",
+        "Eixo secundário",
+        "Alternar Linha/Coluna"
+       ],
+       "certa": 2,
+       "explicacao": "Ele troca as séries com as categorias."
+      },
+      {
+       "pergunta": "Um gráfico de colunas tem o eixo começando em 1.900. Qual é o risco?",
+       "opcoes": [
+        "As colunas ficam sem cor",
+        "A diferença parece muito maior do que é",
+        "O total fica errado"
+       ],
+       "certa": 1,
+       "explicacao": "Em colunas, a régua começa em zero."
+      },
+      {
+       "pergunta": "Como fazer o título do gráfico acompanhar os dados?",
+       "opcoes": [
+        "Digitar de novo todo mês",
+        "Usar o F11",
+        "Ligar o título a uma célula com fórmula"
+       ],
+       "certa": 2,
+       "explicacao": "Selecione o título, digite = na barra de fórmulas e clique na célula."
+      },
+      {
+       "pergunta": "Reais e porcentagem no mesmo gráfico. O que ajuda?",
+       "opcoes": [
+        "Combinação com eixo secundário",
+        "Pizza de pizza",
+        "Gráfico 3D"
+       ],
+       "certa": 0,
+       "explicacao": "Cada unidade ganha a sua régua."
+      },
+      {
+       "pergunta": "Você filtrou a lista e o gráfico encolheu. O que houve?",
+       "opcoes": [
+        "O gráfico está com defeito",
+        "Ele desenha só as linhas visíveis",
+        "As linhas foram apagadas"
+       ],
+       "certa": 1,
+       "explicacao": "Limpe o filtro e ele volta."
+      },
+      {
+       "pergunta": "Como se chama o gráfico pequeno que fica dentro de uma célula?",
+       "resposta": "Minigráfico",
+       "explicacao": "Ele mostra a tendência ao lado dos números."
+      }
+     ]
+    },
+    {
+     "nome": "Painel",
+     "topicos": [
+      {
+       "nome": "Um painel começa no papel",
+       "pagina": "# Explicação\nO erro mais comum é abrir o Excel e sair pondo gráficos. O painel vira uma colcha de retalhos. Antes, responda no papel:\n1. **Quem** vai olhar?\n2. **Qual pergunta** essa pessoa faz toda vez?\n3. **O que ela decide** com a resposta?\n4. **De quanto em quanto tempo** ela olha?\n\nCom isso, escolha pouco:\n- de **3 a 5 números** grandes;\n- **2 ou 3 gráficos**;\n- **1 ou 2 filtros**.\n\nPara cada item, faça o teste: \"se este número mudar, alguém faz algo diferente?\". Se a resposta é não, ele sai.\n\nA posição também fala. O olho começa no **alto, à esquerda**: ponha ali o número principal. No meio, os gráficos que explicam. Embaixo, o detalhe.\n\nE tudo cabe **numa tela**, sem rolar. Se não coube, há coisa demais.\n\n# Exemplo\nO rascunho do painel desta trilha:\n```\nPAINEL DE GASTOS    mês: dez/26\n[ gasto ] [ variação ] [ maior ]\n[ por categoria ] [ mês a mês ]\n[ a conclusão em uma frase ]\n```\nA pergunta é: \"gastei mais do que no mês passado, e por quê?\". O número principal é o gasto do mês. A variação mostra a mudança, e o gráfico por categoria mostra o porquê.\n\n# Exercício\n1. Desenhe no papel um painel para algo seu: estudos, vendas, saúde ou casa.\n2. Escreva a pergunta em uma linha.\n3. Desta lista, escolha três números para o painel de gastos: gasto do mês, menor gasto, variação contra o mês anterior, número de linhas da planilha, maior categoria.\n\nResposta do passo 3: gasto do mês, variação e maior categoria. Os outros dois não mudam nenhuma decisão.\n\n> Dica: mostre o rascunho para quem vai usar antes de montar. Mudar um desenho no papel leva um minuto.",
+       "fontes": [
+        "https://www.hashtagtreinamentos.com/dashboard-excel",
+        "https://www.hashtagtreinamentos.com/como-melhorar-seu-dashboard"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que vem antes de montar um painel?",
+         "resposta": "A pergunta que ele precisa responder"
+        },
+        {
+         "pergunta": "Onde fica o número mais importante?",
+         "resposta": "No alto, à esquerda"
+        },
+        {
+         "pergunta": "Como decidir se um número merece ficar?",
+         "resposta": "Perguntando se alguém faria algo diferente quando ele mudar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Um painel tem 14 gráficos e precisa de rolagem. Qual é o primeiro passo?",
+         "opcoes": [
+          "Diminuir todos até caber",
+          "Trocar as cores",
+          "Voltar à pergunta e cortar o que não ajuda a decidir"
+         ],
+         "certa": 2,
+         "explicacao": "Encolher tudo só deixa a mesma confusão menor."
+        },
+        {
+         "pergunta": "O que define o que entra no painel?",
+         "opcoes": [
+          "A pergunta de quem vai usar",
+          "Os dados que existem na planilha",
+          "Os tipos de gráfico disponíveis"
+         ],
+         "certa": 0,
+         "explicacao": "Ter o dado não é motivo para mostrar."
+        },
+        {
+         "pergunta": "Onde os olhos costumam começar numa tela?",
+         "opcoes": [
+          "No centro",
+          "No alto, à esquerda",
+          "Embaixo, à direita"
+         ],
+         "certa": 1,
+         "explicacao": "É a ordem de leitura do português, e o painel aproveita isso."
+        }
+       ]
+      },
+      {
+       "nome": "Três abas: dados, contas e painel",
+       "pagina": "# Explicação\nUm painel fácil de manter separa três coisas:\n- **dados**: a lista crua, sem enfeite (a aba **Base**);\n- **contas**: as fórmulas que resumem (a aba **Contas**);\n- **painel**: só o que a pessoa vê (a aba **Painel**).\n\nAs setas andam num sentido só: Base › Contas › Painel. O painel **nunca calcula**: ele apenas mostra o que Contas já resolveu.\n\nA vantagem aparece quando algo quebra. Número errado? Olhe em Contas. Gráfico feio? Mexa no Painel, sem medo de estragar uma fórmula.\n\nAs contas por mês usam o **primeiro** e o **último dia**. Com a data inicial em B1, `=FIMMÊS(B1;0)` dá o fim do mês e `=DATAM(B1;-1)`, o começo do mês anterior.\n\n# Exemplo\nCrie a aba **Painel**. Em B2 escreva **Painel de gastos**, em B3 **Mês** e em C3 a data **01/12/2026**, no formato `mmm/aa`.\n\nCrie a aba **Contas**. Na coluna A, os nomes; na B, as fórmulas:\n- A1 **Início** | B1 `=Painel!C3`\n- A2 **Fim** | B2 `=FIMMÊS(B1;0)`\n- A3 **Gasto do mês** | B3 `=SOMASES(tbGastos[Valor];tbGastos[Data];\">=\"&B1;tbGastos[Data];\"<=\"&B2)`\n- A4 **Mês anterior** | B4 `=SOMASES(tbGastos[Valor];tbGastos[Data];\">=\"&DATAM(B1;-1);tbGastos[Data];\"<\"&B1)`\n\nCom dezembro, B3 dá **2.600,00** e B4, **2.408,00**.\n\n# Exercício\n1. Monte as duas abas. B1 e B2 precisam do formato Data.\n2. Em Contas, escreva **Mês** em G1 e **Total** em H1. Em G2:G4, as datas 01/10/2026, 01/11/2026 e 01/12/2026.\n3. Transforme G1:H4 numa tabela com o nome **tbMeses**.\n4. Em H2, escreva `=SOMASES(tbGastos[Valor];tbGastos[Data];\">=\"&G2;tbGastos[Data];\"<=\"&FIMMÊS(G2;0))`. Se as outras linhas não se preencherem, copie até H4.\n5. Troque a data do Painel para 01/11/2026 e veja B3 e B4. Depois, volte.\n\nResultados: tbMeses mostra 2.000,00, 2.408,00 e 2.600,00. Em novembro, B3 dá 2.408,00 e B4, 2.000,00.\n\n> Dica: se você clicar em G2 em vez de digitar, o Excel escreve `[@Mês]` no lugar. É a mesma coisa, com nome.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/functions/eomonth-function",
+        "https://support.microsoft.com/pt-br/excel/functions/edate-function",
+        "https://www.hashtagtreinamentos.com/dashboard-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as três abas de um painel organizado?",
+         "resposta": "Dados, contas e painel"
+        },
+        {
+         "pergunta": "O que a aba do painel não deve fazer?",
+         "resposta": "Calcular; ela só mostra o que a aba de contas resolveu"
+        },
+        {
+         "pergunta": "Como achar o último dia do mês de uma data?",
+         "resposta": "Com FIMMÊS(data;0)"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O total do painel está errado. Com as três abas, onde você olha primeiro?",
+         "opcoes": [
+          "No gráfico",
+          "Na aba de contas",
+          "Na cor da célula"
+         ],
+         "certa": 1,
+         "explicacao": "O painel só repete o que a conta diz."
+        },
+        {
+         "pergunta": "Com 01/03/2027 em B1, o que dá =DATAM(B1;-1)?",
+         "opcoes": [
+          "28/02/2027",
+          "01/04/2027",
+          "01/02/2027"
+         ],
+         "certa": 2,
+         "explicacao": "DATAM anda meses inteiros e mantém o dia."
+        },
+        {
+         "pergunta": "Por que o critério do mês anterior usa \"menor que o início\", e não \"menor ou igual\"?",
+         "opcoes": [
+          "Para o dia 1º do mês atual não entrar",
+          "Porque o Excel não aceita o sinal de igual",
+          "Para incluir o último dia duas vezes"
+         ],
+         "certa": 0,
+         "explicacao": "O dia 1º já pertence ao mês escolhido."
+        }
+       ]
+      },
+      {
+       "nome": "Um seletor que comanda tudo",
+       "pagina": "# Explicação\nDigitar a data toda vez dá trabalho e dá erro. Melhor uma **lista suspensa**: a pessoa escolhe o mês e o painel inteiro acompanha.\n\nIsso funciona porque **uma célula só** manda em tudo. O Painel guarda o mês em C3, Contas lê essa célula, e todas as fórmulas partem dela.\n\nPara criar: clique em C3 › **Dados › Validação de Dados** › Permitir **Lista** › em Fonte, selecione os meses da tbMeses.\n\nDois cuidados:\n- a lista mostra as datas **como aparecem na tabela**. Formate G2:G4 como `mmm/aa`;\n- deixe claro que ali se mexe: fundo amarelo claro e a palavra **Mês** ao lado.\n\nAgora complete Contas com o que falta: diferença, variação, quantidade, média e maior categoria.\n\n# Exemplo\nEm C3 do Painel, a fonte da lista é `=Contas!$G$2:$G$4`.\n\nEm Contas, D1:E1 recebem **Categoria** e **No mês**. Em D2:D6, as cinco categorias em ordem alfabética. Em E2, e copie até E6:\n- `=SOMASES(tbGastos[Valor];tbGastos[Categoria];D2;tbGastos[Data];\">=\"&$B$1;tbGastos[Data];\"<=\"&$B$2)`\n\nE na coluna B:\n- A5 **Diferença** | B5 `=B3-B4`\n- A6 **Variação** | B6 `=SE(B4=0;\"sem base\";B5/B4)`\n- A7 **Gastos** | B7 `=CONT.SES(tbGastos[Data];\">=\"&B1;tbGastos[Data];\"<=\"&B2)`\n- A8 **Gasto médio** | B8 `=SE(B7=0;0;B3/B7)`\n- A9 **Maior categoria** | B9 `=ÍNDICE(D2:D6;CORRESP(MÁXIMO(E2:E6);E2:E6;0))`\n\n# Exercício\n1. Crie a lista e as fórmulas do exemplo.\n2. Escolha **dez/26** e confira B5 a B9.\n3. Escolha **nov/26**. Quanto foi de Saúde?\n4. Escolha **out/26**. O que aparece na variação, e por quê?\n\nResultados: em dezembro, 192,00; 0,0797, que é 7,97%; 7; 371,43; Moradia. Em novembro, Saúde é 314,90. Em outubro aparece **sem base**, porque não há gastos em setembro.\n\n> Dica: a parte `SE(B4=0;...)` evita o #DIV/0! na cara do painel. Quem usa não precisa saber o que é um erro do Excel.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/create-a-drop-down-list",
+        "https://support.microsoft.com/pt-br/excel/functions/eomonth-function"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz um painel inteiro mudar com um clique?",
+         "resposta": "Todas as fórmulas partirem da mesma célula"
+        },
+        {
+         "pergunta": "Onde se cria a lista suspensa?",
+         "resposta": "Dados › Validação de Dados › Lista"
+        },
+        {
+         "pergunta": "Por que tratar o caso do mês anterior igual a zero?",
+         "resposta": "Para não aparecer o erro de divisão por zero"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você trocou o mês no painel, mas um número não mudou. O que é mais provável?",
+         "opcoes": [
+          "O Excel travou",
+          "A lista está vazia",
+          "Há uma data digitada direto dentro daquela fórmula"
+         ],
+         "certa": 2,
+         "explicacao": "Toda fórmula precisa olhar para a célula do seletor."
+        },
+        {
+         "pergunta": "A lista suspensa mostra 46357 no lugar de dez/26. O que corrigir?",
+         "opcoes": [
+          "A senha da planilha",
+          "O formato das datas na tabela de meses",
+          "A largura da coluna"
+         ],
+         "certa": 1,
+         "explicacao": "A lista exibe as células da fonte do jeito que elas aparecem."
+        },
+        {
+         "pergunta": "Qual é a vantagem de escolher em vez de digitar o mês?",
+         "opcoes": [
+          "Só entram meses que existem, no formato certo",
+          "O arquivo fica menor",
+          "As fórmulas ficam mais curtas"
+         ],
+         "certa": 0,
+         "explicacao": "Nada de 1/13 ou \"dezembro\" escrito de três jeitos."
+        }
+       ]
+      },
+      {
+       "nome": "Números grandes: os cartões",
+       "pagina": "# Explicação\nO **cartão** é um número grande com uma legenda pequena. É a primeira coisa que se lê no painel.\n\nO jeito mais simples usa **células**: a legenda numa linha, em cinza e letra pequena, e o número embaixo, em letra 24. Só isso já funciona, aceita cores automáticas e não sai do lugar.\n\nO outro jeito usa **formas**, com cantos arredondados:\n1. **Inserir › Formas** e desenhe um retângulo;\n2. com a forma selecionada, clique na **barra de fórmulas**;\n3. digite `=`, clique na célula com o valor e aperte **Enter**.\n\nA forma passa a mostrar a célula, já no **formato** dela. Duas limitações: cabe **uma célula por forma**, sem conta junto, e a cor da forma **não muda sozinha** com o valor.\n\nEm qualquer dos dois, encurte o número. Num cartão, **2.600** se lê melhor que 2.600,00. Os centavos ficam no detalhe.\n\n# Exemplo\nNo Painel, com células:\n- B5 **Gasto do mês** | B6 `=Contas!B3`\n- D5 **Contra o mês anterior** | D6 `=Contas!B6`\n- F5 **Maior categoria** | F6 `=Contas!B9`\n\nFormate B6 como `#.##0` e D6 como Porcentagem com uma casa. Ponha a linha 6 em letra 24 e negrito, e a linha 5 em cinza.\n\nCom dez/26, aparecem **2.600**, **8,0%** e **Moradia**.\n\n# Exercício\n1. Monte os três cartões do exemplo.\n2. Dê um fundo claro a B5:B6, D5:D6 e F5:F6. Deixe C e E estreitas, como respiro.\n3. Formate Contas!B8 com duas casas, desenhe uma forma no Painel e ligue a `=Contas!B8`. O que ela mostra?\n4. Troque para nov/26 e confira os quatro.\n\nResultados: a forma mostra o gasto médio, 371,43. Em novembro: 2.408, 20,4%, Moradia e 240,80.\n\n> Dica: apareceu ##### no cartão? A coluna está estreita para a letra 24. Alargue a coluna; o valor está certo.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/dynamically-display-the-contents-of-a-cell-or-range-in-a-graphic-object",
+        "https://www.hashtagtreinamentos.com/indicadores-de-desempenho-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Como fazer uma forma mostrar o valor de uma célula?",
+         "resposta": "Selecionar a forma, digitar = na barra de fórmulas e clicar na célula"
+        },
+        {
+         "pergunta": "Por que tirar os centavos de um cartão?",
+         "resposta": "Porque o número grande serve para leitura rápida"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer uma forma que mostre a soma de duas células. Como faz?",
+         "opcoes": [
+          "Escreve =A1+A2 na barra de fórmulas da forma",
+          "Faz a soma numa célula e liga a forma a ela",
+          "Não é possível"
+         ],
+         "certa": 1,
+         "explicacao": "A forma aceita só o endereço de uma célula."
+        },
+        {
+         "pergunta": "O cartão precisa ficar vermelho quando o valor passar do limite. O que é mais simples?",
+         "opcoes": [
+          "Uma forma ligada à célula",
+          "Trocar a cor à mão todo dia",
+          "Uma célula com formatação condicional"
+         ],
+         "certa": 2,
+         "explicacao": "A cor da forma não acompanha o valor."
+        },
+        {
+         "pergunta": "Qual conjunto funciona melhor num cartão?",
+         "opcoes": [
+          "Legenda pequena em cinza e número grande",
+          "Legenda e número do mesmo tamanho",
+          "Só o número, sem legenda"
+         ],
+         "certa": 0,
+         "explicacao": "O contraste de tamanho mostra o que ler primeiro, e a legenda diz o que é."
+        }
+       ]
+      },
+      {
+       "nome": "Subiu ou desceu: setas e cores",
+       "pagina": "# Explicação\n8,0% de quê, para cima ou para baixo? Uma **seta** responde sem texto. E ela pode sair do próprio **formato do número**, sem fórmula.\n\nUm formato personalizado tem até quatro partes, separadas por ponto e vírgula:\n1. números **positivos**;\n2. números **negativos**;\n3. **zero**;\n4. **texto**.\n\nCada parte pode ter uma cor entre colchetes, no começo, como **[Vermelho]** ou **[Verde]**.\n\nSelecione a célula, aperte **Ctrl + 1** › Número › **Personalizado** e escreva em Tipo.\n\nAtenção ao sentido. Em **vendas**, subir é bom: verde. Em **gastos**, subir é ruim: vermelho. O Excel não sabe disso; quem decide é você.\n\nO Excel na web mostra esses formatos, mas não cria novos. Se é o seu caso, use a formatação condicional com ícones de seta, que você viu na parte 3.\n\n# Exemplo\nEm D6 do Painel, o formato é:\n- `[Vermelho]▲ 0,0%;[Verde]▼ 0,0%;0,0%;@`\n\nA segunda parte não tem sinal de menos: a seta já diz que caiu. O **@**, no fim, deixa passar o texto \"sem base\".\n\nCom dez/26, aparece **▲ 8,0%** em vermelho.\n\n# Exercício\n1. Aplique o formato do exemplo. Copie as setas daqui ou use Inserir › Símbolo.\n2. Veja nov/26 e out/26.\n3. Para testar a queda, vá à Base e troque a Ceia de 330,00 para **30,00**. O que aparece em dez/26?\n4. Volte a Ceia para 330,00.\n\nResultados: ▲ 20,4%; sem base; e ▼ 4,5%, em verde, porque dezembro cairia para 2.300,00.\n\n> Dica: o verde do formato é bem forte. Se incomodar, use a formatação condicional para escolher um tom mais escuro, e deixe no formato só as setas.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/create-a-custom-number-format",
+        "https://support.microsoft.com/pt-br/excel/review-guidelines-for-customizing-a-number-format"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Quais são as quatro partes de um formato personalizado?",
+         "resposta": "Positivo, negativo, zero e texto"
+        },
+        {
+         "pergunta": "Para que serve o @ no formato?",
+         "resposta": "Para mostrar o texto da célula"
+        },
+        {
+         "pergunta": "Num painel de gastos, qual cor vai na subida?",
+         "resposta": "Vermelho, porque gastar mais é ruim"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "No formato [Verde]▲ 0%;[Vermelho]▼ 0%, o que a célula mostra quando vale -5%?",
+         "opcoes": [
+          "▲ 5% em verde",
+          "▼ 5% em vermelho",
+          "-5% sem cor"
+         ],
+         "certa": 1,
+         "explicacao": "A segunda parte vale para os negativos, e o sinal de menos só aparece se você o escrever."
+        },
+        {
+         "pergunta": "Um painel de vendas pinta de vermelho todo crescimento. O que está errado?",
+         "opcoes": [
+          "O sentido das cores está trocado para vendas",
+          "Faltam casas decimais",
+          "O formato não aceita cor"
+         ],
+         "certa": 0,
+         "explicacao": "Em vendas, crescer é bom. Troque as cores de lugar."
+        },
+        {
+         "pergunta": "O formato com setas muda o valor da célula?",
+         "opcoes": [
+          "Sim, vira texto",
+          "Sim, fica arredondado",
+          "Não, só a aparência"
+         ],
+         "certa": 2,
+         "explicacao": "A célula continua com o número inteiro e pode ser usada em contas."
+        }
+       ]
+      },
+      {
+       "nome": "Gráficos que obedecem ao seletor",
+       "pagina": "# Explicação\nO gráfico não precisa saber que existe um seletor. Ele lê a aba **Contas**, e é ela que muda com o mês. Por isso:\n1. crie o gráfico **em Contas**, onde estão os números;\n2. recorte com **Ctrl + X**;\n3. cole no **Painel** com Ctrl + V.\n\nO gráfico muda de aba e continua ligado aos mesmos dados.\n\nO título também acompanha: monte a frase numa célula de Contas e ligue o título a ela, como na trilha anterior.\n\nPara **destacar o mês escolhido** entre os outros, use uma segunda série: ela repete o valor só no mês do seletor e vale zero nos demais. Com a **Sobreposição de Séries** em **100%**, a coluna colorida cobre a cinza.\n\n# Exemplo\nEm Contas:\n- A10 **Título** | B10 `=\"Gastos de \"&TEXTO(B1;\"mmmm\")`\n\nNa tbMeses, crie a coluna **Escolhido** em I1 e, em I2, até I4:\n- `=SE(G2=$B$1;H2;0)`\n\nGráfico 1: barras com D1:E6, título ligado a B10. Gráfico 2: Colunas Agrupadas com G1:I4. Total em cinza, Escolhido em verde e sobreposição de 100%, em Formatar Série de Dados.\n\n# Exercício\n1. Monte os dois gráficos e passe os dois para o Painel, embaixo dos cartões.\n2. Tire legendas e linhas de grade e ponha rótulos no primeiro.\n3. Escolha nov/26. Qual é a terceira maior categoria?\n4. Escolha dez/26. E agora?\n\nResultados: em novembro, a Saúde (314,90); em dezembro, o Lazer (260,00). O título muda de \"Gastos de novembro\" para \"Gastos de dezembro\", e a coluna verde anda.\n\n> Dica: quer as barras sempre em ordem? No Microsoft 365, escreva em Contas, em D12, `=CLASSIFICAR(D2:E6;2;1)` e faça o gráfico com D12:E16. A ordem crescente põe a maior barra em cima.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/dynamically-display-the-contents-of-a-cell-or-range-in-a-graphic-object",
+        "https://support.microsoft.com/pt-br/excel/get-started/update-the-data-in-an-existing-chart",
+        "https://www.hashtagtreinamentos.com/grafico-de-linha-no-excel"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por que criar o gráfico na aba de contas e depois recortar?",
+         "resposta": "Porque ali estão os números, e a ligação continua depois de mudar de aba"
+        },
+        {
+         "pergunta": "Como destacar um mês entre os outros?",
+         "resposta": "Com uma segunda série que só tem valor no mês escolhido"
+        },
+        {
+         "pergunta": "O que faz a sobreposição de 100%?",
+         "resposta": "Põe uma coluna em cima da outra"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você recortou o gráfico e colou em outra aba. O que acontece com os dados dele?",
+         "opcoes": [
+          "Continuam vindo da aba de origem",
+          "São copiados para a aba nova",
+          "Ficam congelados"
+         ],
+         "certa": 0,
+         "explicacao": "O gráfico muda de lugar, e a ligação permanece."
+        },
+        {
+         "pergunta": "O gráfico não muda quando você troca o mês. O que verificar?",
+         "opcoes": [
+          "O tamanho do gráfico",
+          "Se ele usa a tabela que depende do seletor",
+          "A cor das barras"
+         ],
+         "certa": 1,
+         "explicacao": "Um gráfico ligado direto a números fixos não obedece a ninguém."
+        },
+        {
+         "pergunta": "O que faz =SE(G2=$B$1;H2;0) na coluna Escolhido?",
+         "opcoes": [
+          "Soma todos os meses",
+          "Apaga os outros meses",
+          "Repete o total só no mês do seletor"
+         ],
+         "certa": 2,
+         "explicacao": "Nos outros meses ela vale zero, e a coluna colorida não aparece."
+        }
+       ]
+      },
+      {
+       "nome": "O caminho rápido: gráfico dinâmico e botões",
+       "pagina": "# Explicação\nPrecisa do painel para daqui a dez minutos? Use tabela dinâmica. Ela resume, o **gráfico dinâmico** desenha e a **segmentação** vira os botões. Nenhuma fórmula.\n\nO roteiro:\n1. uma tabela dinâmica **para cada gráfico**, todas da tbGastos;\n2. em cada uma: Análise de Tabela Dinâmica › **Gráfico Dinâmico**;\n3. uma **segmentação** e, se quiser, uma linha do tempo;\n4. botão direito na segmentação › **Conexões de Relatório**, e marque todas as tabelas.\n\nO gráfico dinâmico e a tabela dele são **a mesma coisa**: filtrou um, filtrou o outro. Ele vem com botões cinza no meio do desenho; esconda em Análise de Gráfico Dinâmico › **Botões de Campo**.\n\nO limite: alguns tipos, como **dispersão**, não funcionam a partir de tabela dinâmica.\n\n**Fórmulas ou dinâmica?** Fórmulas quando cada número tem lugar certo e o visual precisa ser seu. Dinâmica quando a pessoa quer explorar e a velocidade importa.\n\n# Exemplo\nCrie a aba **Dinâmico** com duas tabelas dinâmicas: Categoria com Valor e Data, por Meses, com Valor. Faça um gráfico de barras da primeira e um de colunas da segunda.\n\nInsira a segmentação de **Forma**, ligue às duas e toque em **Cartão**. O gráfico dos meses passa a mostrar 550,00, 900,50 e 1.195,00.\n\n# Exercício\n1. Monte o painel do exemplo. Deixe umas dez linhas livres entre uma tabela e outra.\n2. Esconda os botões de campo e dê um título a cada gráfico.\n3. Toque em **Pix**. Qual mês foi o maior?\n4. Limpe a segmentação e confira se o total voltou.\n\nResultados: novembro, com 1.507,50, contra 1.450,00 em outubro e 1.405,00 em dezembro. Sem filtro, 7.008,00.\n\n> Dica: a segmentação pode ficar deitada, com um botão ao lado do outro. Na guia Segmentação de Dados, mude o número de **Colunas**.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/create-a-pivotchart",
+        "https://support.microsoft.com/pt-br/excel/get-started/use-slicers-to-filter-data",
+        "https://support.microsoft.com/pt-br/excel/create-and-share-a-dashboard-with-excel-and-microsoft-groups",
+        "https://www.youtube.com/watch?v=SSK27daiRwg"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que acontece com o gráfico dinâmico quando você filtra a tabela dele?",
+         "resposta": "Ele é filtrado junto"
+        },
+        {
+         "pergunta": "Como um botão controla dois gráficos dinâmicos?",
+         "resposta": "Pelas Conexões de Relatório"
+        },
+        {
+         "pergunta": "Quando preferir fórmulas à tabela dinâmica no painel?",
+         "resposta": "Quando cada número precisa de um lugar fixo e o visual é seu"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A segmentação filtra só um dos três gráficos. O que falta?",
+         "opcoes": [
+          "Atualizar o Excel",
+          "Copiar a segmentação três vezes",
+          "Marcar as outras tabelas em Conexões de Relatório"
+         ],
+         "certa": 2,
+         "explicacao": "Uma segmentação nasce ligada só à tabela em que foi criada."
+        },
+        {
+         "pergunta": "Você precisa de um gráfico de dispersão a partir de uma tabela dinâmica. O que faz?",
+         "opcoes": [
+          "Copia os valores para outro lugar e cria o gráfico ali",
+          "Usa Alternar Linha/Coluna",
+          "Muda o nome da tabela"
+         ],
+         "certa": 0,
+         "explicacao": "Dispersão não está entre os tipos do gráfico dinâmico."
+        },
+        {
+         "pergunta": "Como tirar os botões cinza de dentro do gráfico dinâmico?",
+         "opcoes": [
+          "Apagando os campos da tabela",
+          "Em Análise de Gráfico Dinâmico, Botões de Campo",
+          "Mudando para pizza"
+         ],
+         "certa": 1,
+         "explicacao": "Eles só somem do desenho; o filtro continua pela tabela ou pela segmentação."
+        }
+       ]
+      },
+      {
+       "nome": "Alinhar, agrupar e respirar",
+       "pagina": "# Explicação\nA diferença entre um painel amador e um profissional quase nunca é a cor. É o **alinhamento**.\n\n- **Alt + arrastar**: o objeto gruda nas bordas das células. É o truque que mais ajuda;\n- **Ctrl + clique** em vários objetos › guia Formatar ou Formato de Forma › **Alinhar**: pela esquerda, pelo topo, e **Distribuir**, que iguala os espaços;\n- mesma **altura e largura**: com todos selecionados, digite os números em Tamanho;\n- **Agrupar**: junta tudo numa peça só, para mover de uma vez.\n\nDepois, esconda a cara de planilha: guia **Exibir**, desmarque **Linhas de Grade** e **Títulos** (as letras e os números das bordas).\n\nE deixe **espaço vazio**. Uma margem igual em volta de cada bloco organiza mais do que qualquer moldura.\n\nCores: uma para o fundo, uma neutra e **uma de destaque**. Vermelho e verde ficam só para mau e bom.\n\n# Exemplo\nNo Painel, ajuste a largura das colunas e segure **Alt** ao arrastar os gráficos: o primeiro vai de B8 a D20 e o segundo, de F8 a J20. As bordas ficam na mesma linha, sem medir nada.\n\n# Exercício\n1. Alinhe os dois gráficos do Painel como no exemplo.\n2. Selecione os dois com Ctrl e deixe a mesma **altura**.\n3. Esconda as linhas de grade e os títulos.\n4. Abra Formatar Área do Gráfico › Tamanho e Propriedades › Propriedades e marque **Não mover ou dimensionar com células**. Alargue a coluna B. O que acontece?\n\nResultado do passo 4: os gráficos ficam parados. Antes, eles esticavam junto com a coluna. Desfaça a largura com Ctrl + Z.\n\n> Dica: perdeu um objeto atrás do outro? **Alt + F10** abre o Painel de Seleção, com a lista de tudo o que há na aba. Ali dá para dar nome, esconder e mudar a ordem.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/graphics-visuals/align-or-arrange-objects",
+        "https://support.microsoft.com/pt-br/office/graphics-visuals/group-or-ungroup-shapes-pictures-or-other-objects",
+        "https://support.microsoft.com/pt-br/excel/show-or-hide-gridlines-on-a-worksheet"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que faz o Alt ao arrastar um gráfico?",
+         "resposta": "Faz ele grudar nas bordas das células"
+        },
+        {
+         "pergunta": "Como igualar os espaços entre três cartões?",
+         "resposta": "Selecionar os três e usar Alinhar › Distribuir"
+        },
+        {
+         "pergunta": "Onde se escondem as linhas de grade?",
+         "resposta": "Na guia Exibir"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você tem quatro cartões com espaços diferentes entre eles. O que usa?",
+         "opcoes": [
+          "Distribuir na Horizontal",
+          "Agrupar",
+          "Girar"
+         ],
+         "certa": 0,
+         "explicacao": "Distribuir iguala os intervalos entre os objetos selecionados."
+        },
+        {
+         "pergunta": "Ao alargar uma coluna, os gráficos do painel se deformam. Como evitar?",
+         "opcoes": [
+          "Usar gráficos menores",
+          "Apagar a coluna",
+          "Marcar Não mover ou dimensionar com células"
+         ],
+         "certa": 2,
+         "explicacao": "O objeto deixa de seguir o tamanho das células."
+        },
+        {
+         "pergunta": "O que dá mais cara de painel a uma aba comum?",
+         "opcoes": [
+          "Molduras grossas em tudo",
+          "Esconder as linhas de grade e alinhar os blocos",
+          "Usar sete cores"
+         ],
+         "certa": 1,
+         "explicacao": "Menos linhas e mais ordem."
+        }
+       ]
+      },
+      {
+       "nome": "Um painel que não quebra",
+       "pagina": "# Explicação\nO painel está bonito hoje. E no mês que vem, com linhas novas e outra pessoa mexendo? Quatro cuidados:\n\n**1. Fontes que crescem.** Os gastos estão na tbGastos e os meses, na tbMeses. Linha nova entra sozinha nas somas, no gráfico e na lista.\n\n**2. Uma célula de conferência.** Ela compara o painel com a lista e avisa quando algo ficou de fora.\n\n**3. Atualizar.** Fórmulas se refazem sozinhas. Tabelas dinâmicas pedem **Ctrl + Alt + F5**.\n\n**4. Proteger.** Desbloqueie só o seletor: C3 › Ctrl + 1 › Proteção › desmarque **Bloqueadas**. Depois, Revisão › **Proteger Planilha**. Esconda a aba Contas com o botão direito › **Ocultar**.\n\nLembre que ocultar e proteger evitam **acidentes**, e não curiosos. Quem recebe o arquivo consegue reexibir.\n\n# Exemplo\nEm Contas:\n- A11 **Conferência** | B11 `=SE(ARRED(SOMA(tbMeses[Total])-SOMA(tbGastos[Valor]);2)=0;\"Confere\";\"Conferir\")`\n\nAgora aparece **Confere**. O ARRED está ali porque somas com centavos podem ter uma sobra minúscula, invisível, que faria a comparação falhar.\n\n# Exercício\n1. Crie a conferência e mostre o resultado num canto do Painel.\n2. Na Base, acrescente no fim o gasto 04/01/2027 | Supermercado | Alimentação | 380,00 | Cartão. O que diz a conferência?\n3. Na tbMeses, escreva **01/01/2027** embaixo do último mês. E agora?\n4. Escolha jan/27 no seletor e olhe os cartões.\n5. Exclua as duas linhas novas e volte para dez/26. Depois, proteja o Painel e teste se só o seletor aceita mudança.\n\nResultados: no passo 2, **Conferir**, porque janeiro não está na tbMeses. No passo 3, volta a **Confere**, e jan/27 já aparece na lista e no gráfico. No passo 4: 380 e ▼ 85,4%.\n\n> Dica: esse ▼ 85,4% não é economia. O mês tem quatro dias. Compare mês cheio com mês cheio, ou escreva \"até hoje\" no painel.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/protect-a-worksheet",
+        "https://support.microsoft.com/pt-br/excel/hide-or-unhide-worksheets",
+        "https://support.microsoft.com/pt-br/excel/refresh-pivottable-data"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Para que serve uma célula de conferência?",
+         "resposta": "Para avisar quando a soma do painel não bate com a da lista"
+        },
+        {
+         "pergunta": "Qual célula fica desbloqueada num painel protegido?",
+         "resposta": "A do seletor"
+        },
+        {
+         "pergunta": "Por que usar ARRED ao comparar somas?",
+         "resposta": "Porque sobras minúsculas de centavos fazem a comparação falhar"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você protegeu o painel e ninguém consegue trocar o mês. O que esqueceu?",
+         "opcoes": [
+          "De salvar",
+          "De desbloquear a célula do seletor antes",
+          "De esconder a aba Contas"
+         ],
+         "certa": 1,
+         "explicacao": "Toda célula nasce bloqueada, e a proteção liga essa trava."
+        },
+        {
+         "pergunta": "O painel mostra variação de -80% no dia 5 do mês. Qual é a leitura certa?",
+         "opcoes": [
+          "O gasto despencou",
+          "A fórmula está errada",
+          "O mês ainda está incompleto"
+         ],
+         "certa": 2,
+         "explicacao": "Cinco dias não se comparam com trinta."
+        },
+        {
+         "pergunta": "A aba Contas foi ocultada. Isso protege os dados dela?",
+         "opcoes": [
+          "Não, qualquer pessoa pode reexibir",
+          "Sim, só com senha se abre",
+          "Sim, ela é apagada do arquivo"
+         ],
+         "certa": 0,
+         "explicacao": "Ocultar arruma a vista. Segredo não vai no arquivo."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: o painel de gastos",
+       "pagina": "# Explicação\nFalta a última linha do rascunho: **a conclusão em uma frase**. Ela pode ser escrita por uma fórmula, que muda com o mês.\n\nDepois, passe o painel por esta lista de conferência:\n- a **pergunta** é respondida sem rolar a tela?\n- o número principal está no **alto, à esquerda**?\n- cada gráfico tem um **título** que faz sentido sozinho?\n- as cores têm **um significado** só?\n- trocar o mês muda **tudo**?\n- a **conferência** diz Confere?\n- alguém de fora entendeu em **cinco segundos**?\n\nE a regra mais difícil: o painel mostra **o quê**, mas não diz **por quê**. A fórmula sabe que dezembro custou mais. Que foi por causa da ceia e dos presentes, só você sabe. Deixe um espaço para esse comentário.\n\n# Exemplo\nEm Contas:\n- A12 **Frase** | B12 `=SE(B4=0;\"Primeiro mês da lista\";\"Custou \"&TEXTO(ABS(B5);\"#.##0,00\")&SE(B5>0;\" a mais\";\" a menos\"))`\n\nABS tira o sinal de menos. No Painel, B22 recebe `=Contas!B12`. Com dez/26, aparece **Custou 192,00 a mais**.\n\n# Exercício\n1. Antes de mexer: Revisão › **Desproteger Planilha** no Painel e, se ocultou a aba Contas, botão direito numa aba › **Reexibir**.\n2. Crie a frase e veja os três meses.\n3. Em B23, escreva à mão o motivo de dezembro. Consulte a Base, se precisar.\n4. Passe o painel pela lista de conferência e mostre a alguém por cinco segundos.\n5. Oculte Contas e proteja o Painel de novo.\n\nResultados: \"Primeiro mês da lista\", \"Custou 408,00 a mais\" e \"Custou 192,00 a mais\". Um bom motivo: \"Ceia, presentes e um supermercado maior; em compensação, não houve dentista.\"\n\n> Dica: guarde uma cópia do arquivo com o painel pronto e a Base vazia. É o seu modelo para o próximo controle.",
+       "fontes": [
+        "https://www.hashtagtreinamentos.com/dashboard-de-financas-pessoais-excel",
+        "https://www.hashtagtreinamentos.com/dashboard-interativo-excel",
+        "https://www.youtube.com/watch?v=9QoeEFTRQkk",
+        "https://www.youtube.com/watch?v=WZqP1hz1Hgs"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que um painel não consegue dizer sozinho?",
+         "resposta": "O porquê dos números"
+        },
+        {
+         "pergunta": "O que faz a função ABS?",
+         "resposta": "Tira o sinal de menos do número"
+        },
+        {
+         "pergunta": "Qual teste mostra se o painel é claro?",
+         "resposta": "Alguém de fora entender em cinco segundos"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O painel mostra que as vendas caíram 12%. O que falta para ele ajudar numa decisão?",
+         "opcoes": [
+          "Mais casas decimais",
+          "Um gráfico 3D",
+          "Um comentário com o motivo provável"
+         ],
+         "certa": 2,
+         "explicacao": "O número diz o que aconteceu; a decisão depende do porquê."
+        },
+        {
+         "pergunta": "Qual item da lista de conferência evita mostrar um total errado?",
+         "opcoes": [
+          "A célula que compara o painel com a lista",
+          "O título dos gráficos",
+          "A cor de destaque"
+         ],
+         "certa": 0,
+         "explicacao": "Ela avisa quando algum gasto ficou de fora."
+        },
+        {
+         "pergunta": "O que faz TEXTO(ABS(-108);\"#.##0,00\")?",
+         "opcoes": [
+          "Mostra -108",
+          "Mostra 108,00",
+          "Dá erro"
+         ],
+         "certa": 1,
+         "explicacao": "ABS tira o sinal e TEXTO aplica o formato."
+        }
+       ]
+      }
+     ],
+     "descricao": "Junte números, gráficos e botões numa tela que responde sozinha, sem ninguém rolar a planilha.",
+     "pagina": "Painel, ou **dashboard**, é uma tela só, com o que importa agora. Quem abre entende a situação sem procurar nada, troca um filtro e vê tudo se refazer.\n\nNesta trilha você monta o **painel de gastos** de dois jeitos: com fórmulas, que dão controle total, e com tabela dinâmica, que fica pronto em minutos. Os dados continuam na tabela **tbGastos**, com total de 7.008,00.\n\nAo terminar, você tem um painel com seletor de mês, números grandes, setas de subida e descida, gráficos que obedecem ao filtro e proteção contra acidentes.",
+     "prova": [
+      {
+       "pergunta": "Qual é o primeiro passo para montar um painel?",
+       "opcoes": [
+        "Escolher as cores",
+        "Inserir os gráficos",
+        "Escrever a pergunta que ele responde"
+       ],
+       "certa": 2,
+       "explicacao": "A pergunta decide o que entra e o que fica de fora."
+      },
+      {
+       "pergunta": "Por que separar dados, contas e painel em abas diferentes?",
+       "opcoes": [
+        "Para achar e corrigir problemas sem estragar o resto",
+        "Para o arquivo ficar menor",
+        "Porque o Excel exige"
+       ],
+       "certa": 0,
+       "explicacao": "Cada aba tem um papel, e o erro fica fácil de localizar."
+      },
+      {
+       "pergunta": "Uma célula guarda o mês escolhido. O que faz o painel inteiro mudar com ela?",
+       "opcoes": [
+        "Uma macro",
+        "Todas as fórmulas usarem essa célula",
+        "A proteção da planilha"
+       ],
+       "certa": 1,
+       "explicacao": "É uma célula só no comando."
+      },
+      {
+       "pergunta": "Num controle de gastos, a variação foi de +20%. Qual sinal combina?",
+       "opcoes": [
+        "Seta para cima em verde",
+        "Seta para baixo em vermelho",
+        "Seta para cima em vermelho"
+       ],
+       "certa": 2,
+       "explicacao": "O valor subiu, e em gastos isso é ruim."
+      },
+      {
+       "pergunta": "Três gráficos dinâmicos e uma segmentação. Como ela filtra os três?",
+       "opcoes": [
+        "Copiando a segmentação para perto de cada um",
+        "Pelas Conexões de Relatório",
+        "Agrupando os gráficos"
+       ],
+       "certa": 1,
+       "explicacao": "As tabelas precisam vir da mesma fonte."
+      },
+      {
+       "pergunta": "Qual tecla faz o gráfico grudar nas células ao ser arrastado?",
+       "opcoes": [
+        "Alt",
+        "Shift",
+        "Tab"
+       ],
+       "certa": 0,
+       "explicacao": "É o jeito mais rápido de alinhar."
+      },
+      {
+       "pergunta": "A conferência mostra \"Conferir\" depois que você lançou gastos de fevereiro. O que é mais provável?",
+       "opcoes": [
+        "A senha mudou",
+        "O gráfico está oculto",
+        "Falta o mês de fevereiro na tabela de meses"
+       ],
+       "certa": 2,
+       "explicacao": "O total da lista cresceu, e o dos meses não."
+      },
+      {
+       "pergunta": "Num formato personalizado, qual sinal deixa passar o texto da célula?",
+       "resposta": "@",
+       "explicacao": "É a quarta parte do formato, depois de positivo, negativo e zero."
+      }
+     ]
+    },
+    {
+     "nome": "Imprimir e compartilhar",
+     "topicos": [
+      {
+       "nome": "Ver antes de imprimir",
+       "pagina": "# Explicação\nA tela do Excel não tem fim, e o papel tem. Por isso, **Ctrl + P** vem sempre antes. À direita aparece a folha como ela vai sair; embaixo, quantas são.\n\nEm **Configurações**, escolha o que imprimir:\n- **Planilhas Ativas**: a aba aberta;\n- **Pasta de Trabalho Inteira**: todas as abas;\n- **Seleção**: só as células marcadas antes.\n\nOutros dois lugares para enxergar as folhas, na guia **Exibir** ou nos botões do canto de baixo, à direita:\n- **Layout da Página**: a planilha já dividida em folhas, com margens;\n- **Visualização da Quebra de Página**: tudo de longe, com linhas azuis onde cada folha acaba.\n\nSe saem folhas a mais, quase sempre há uma **célula perdida** lá longe. **Ctrl + End** leva até a última célula usada e mostra onde está o problema.\n\n# Exemplo\nCrie a aba **Teste de impressão**. Copie A1:E25 da Base e cole em A1. Depois, copie só as linhas de dados e cole embaixo mais **quatro** vezes, até a linha **121**.\n\nAperte Ctrl + P. Em papel A4, em pé, com as margens normais, costumam ser **3 folhas**.\n\n# Exercício\n1. Monte a aba do exemplo e veja quantas folhas aparecem.\n2. Escreva **fim** na célula N1 e abra a visualização de novo. O que mudou?\n3. Apague N1.\n4. Selecione A1:E25 e, em Ctrl + P, escolha imprimir só a **seleção**. Quantas folhas?\n\nResultados: com N1 preenchida, surgem folhas a mais só por causa dela. Com a seleção, sobra 1 folha.\n\n> Dica: a escolha Seleção vale até você mudar. Volte para Planilhas Ativas, ou da próxima vez vai sair só um pedaço.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/preview-worksheet-pages-before-you-print",
+        "https://support.microsoft.com/pt-br/excel/get-started/print-a-worksheet-or-workbook",
+        "https://www.youtube.com/watch?v=dU2Dth70VQA"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual atalho abre a visualização de impressão?",
+         "resposta": "Ctrl + P"
+        },
+        {
+         "pergunta": "O que costuma causar folhas a mais?",
+         "resposta": "Uma célula preenchida longe dos dados"
+        },
+        {
+         "pergunta": "Como imprimir só uma parte da aba uma vez?",
+         "resposta": "Selecionar as células e escolher imprimir a Seleção"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A impressão mostra 12 folhas, mas a tabela é pequena. O que fazer primeiro?",
+         "opcoes": [
+          "Trocar de impressora",
+          "Apertar Ctrl + End e procurar uma célula perdida",
+          "Diminuir a letra"
+         ],
+         "certa": 1,
+         "explicacao": "O Excel imprime até a última célula usada."
+        },
+        {
+         "pergunta": "Você quer imprimir todas as abas de uma vez. Qual opção usa?",
+         "opcoes": [
+          "Planilhas Ativas",
+          "Seleção",
+          "Pasta de Trabalho Inteira"
+         ],
+         "certa": 2,
+         "explicacao": "Confira o número de folhas antes: abas de apoio também saem."
+        },
+        {
+         "pergunta": "Onde você vê, de uma vez, onde cada folha termina?",
+         "opcoes": [
+          "Na Visualização da Quebra de Página",
+          "Na barra de fórmulas",
+          "No Painel de Seleção"
+         ],
+         "certa": 0,
+         "explicacao": "As linhas azuis mostram os limites de cada folha."
+        }
+       ]
+      },
+      {
+       "nome": "Caber na folha",
+       "pagina": "# Explicação\nA última coluna caiu sozinha na segunda folha? Tente nesta ordem, da solução mais leve para a mais pesada:\n1. **estreitar colunas** largas demais;\n2. **Orientação › Paisagem**, para tabelas largas;\n3. **Margens › Estreita**;\n4. **reduzir a escala**.\n\nA escala fica na guia **Layout da Página**, no grupo Dimensionar para Ajustar:\n- **Largura: 1 página** e **Altura: Automático** é a combinação que resolve quase tudo. As colunas cabem, e as linhas seguem para as folhas seguintes;\n- **1 página** nos dois só serve para coisa pequena, como um painel.\n\nEm Ctrl + P, a última opção faz o mesmo: **Ajustar Todas as Colunas em Uma Página**.\n\nOlhe sempre o número em **Escala**. Abaixo de uns **70%**, a letra fica difícil de ler. Nesse caso, imprima menos colunas.\n\n# Exemplo\nNa aba Teste de impressão, escreva **fim** em N1 outra vez. Com Largura em 1 página, as folhas do lado somem e a Escala cai.\n\nPonha também Altura em 1 página: as 121 linhas vão para uma folha só, com escala perto de **40%**. Coube, mas ninguém lê.\n\n# Exercício\n1. Faça o teste do exemplo e anote as duas escalas.\n2. Volte a Altura para Automático e apague N1.\n3. No **Painel**, use Paisagem, Largura 1 e Altura 1. Quantas folhas?\n4. Em Ctrl + P, ligue **Mostrar Margens**, no canto de baixo, e arraste uma delas.\n\nResultado do passo 3: 1 folha, com o painel inteiro.\n\n> Dica: em Configurar Página › Margens, marque **Centralizar na página: Horizontalmente**. Uma tabela pequena deixa de ficar encostada à esquerda.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/scale-a-worksheet",
+        "https://support.microsoft.com/pt-br/excel/print-an-excel-worksheet-in-landscape-or-portrait-orientation",
+        "https://support.microsoft.com/pt-br/excel/set-page-margins-before-printing-a-worksheet",
+        "https://www.youtube.com/watch?v=9v2hLRIx7w8"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual ajuste faz as colunas caberem sem espremer as linhas?",
+         "resposta": "Largura de 1 página e Altura em Automático"
+        },
+        {
+         "pergunta": "Quando usar Paisagem?",
+         "resposta": "Quando a tabela é mais larga que alta"
+        },
+        {
+         "pergunta": "Por que olhar o número da Escala?",
+         "resposta": "Para saber se a letra vai ficar legível"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Uma lista de 400 linhas tem uma coluna que escapa para a folha seguinte. Qual é o melhor ajuste?",
+         "opcoes": [
+          "Largura 1 e Altura 1",
+          "Largura 1 e Altura Automático",
+          "Altura 1 e Largura Automático"
+         ],
+         "certa": 1,
+         "explicacao": "Com altura 1, as 400 linhas virariam letras minúsculas."
+        },
+        {
+         "pergunta": "A escala ficou em 38%. O que isso indica?",
+         "opcoes": [
+          "Há coisa demais para uma folha",
+          "A impressora está sem tinta",
+          "As margens estão largas"
+         ],
+         "certa": 0,
+         "explicacao": "Tire colunas ou use mais folhas."
+        },
+        {
+         "pergunta": "O que tentar antes de reduzir a escala?",
+         "opcoes": [
+          "Mudar a fonte para vermelho",
+          "Apagar linhas da lista",
+          "Estreitar colunas e usar Paisagem"
+         ],
+         "certa": 2,
+         "explicacao": "A letra continua do tamanho normal."
+        }
+       ]
+      },
+      {
+       "nome": "Área de impressão e quebras",
+       "pagina": "# Explicação\nSe você imprime sempre o mesmo pedaço, guarde a escolha. Selecione as células e use **Layout da Página › Área de Impressão › Definir Área de Impressão**. Ela fica salva no arquivo e vale também para o PDF.\n\n- Para tirar: Área de Impressão › **Limpar**.\n- Com **Ctrl**, dá para marcar mais de uma área. Cada uma sai numa folha.\n\nA **quebra de página** decide onde uma folha acaba. O Excel põe as dele; você pode pôr as suas:\n1. selecione a **linha que vai começar** a folha nova;\n2. **Layout da Página › Quebras › Inserir Quebra de Página**.\n\nNa Visualização da Quebra de Página, as linhas **tracejadas** são as automáticas e as **cheias** são as suas. Dá para arrastar.\n\nSe a sua quebra não funciona, veja a escala. Com **Ajustar para 1 página**, o Excel ignora as quebras manuais.\n\n# Exemplo\nCom a Base em ordem de data, os meses ficam assim:\n- outubro: linhas 2 a 8;\n- novembro: linhas 9 a 18;\n- dezembro: linhas 19 a 25.\n\nSelecione a linha **9** e insira uma quebra. Faça o mesmo na linha **19**. Em Ctrl + P aparecem **3 folhas**, uma por mês.\n\n# Exercício\n1. Faça as quebras do exemplo. Quantos gastos há em cada folha?\n2. Abra a Visualização da Quebra de Página e veja as linhas cheias.\n3. No **Painel**, defina como área de impressão de B2 até o fim dos gráficos e da frase, em J23.\n4. Na aba Gráficos, marque A1:C6 e, com Ctrl, E1:K4, e defina a área. Quantas folhas?\n\nResultados: 7, 10 e 7 gastos; no passo 4, 2 folhas, uma para cada tabela.\n\n> Dica: para tirar todas as quebras de uma vez, use Quebras › **Redefinir Todas as Quebras de Página**. Guarde as da Base, que vamos usar no próximo tópico.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/set-or-clear-a-print-area-on-a-worksheet",
+        "https://support.microsoft.com/pt-br/excel/insert-move-or-delete-page-breaks-in-a-worksheet",
+        "https://www.youtube.com/watch?v=VN0wBVB5T9Q"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Para que serve a área de impressão?",
+         "resposta": "Para guardar no arquivo qual pedaço deve ser impresso"
+        },
+        {
+         "pergunta": "Qual linha se seleciona para criar uma quebra?",
+         "resposta": "A que vai começar a folha nova"
+        },
+        {
+         "pergunta": "Por que uma quebra manual pode ser ignorada?",
+         "resposta": "Porque a escala está em Ajustar para um número de páginas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você quer que o mês de março comece numa folha nova. Março começa na linha 40. O que faz?",
+         "opcoes": [
+          "Insere linhas vazias até a folha acabar",
+          "Seleciona a linha 39 e insere uma quebra",
+          "Seleciona a linha 40 e insere uma quebra"
+         ],
+         "certa": 2,
+         "explicacao": "A quebra entra acima da linha selecionada."
+        },
+        {
+         "pergunta": "Só metade da tabela sai na impressão, sempre a mesma metade. O que verificar?",
+         "opcoes": [
+          "Se há uma área de impressão definida",
+          "Se a tabela tem filtro",
+          "Se há papel na bandeja"
+         ],
+         "certa": 0,
+         "explicacao": "Limpe a área em Layout da Página e tente de novo."
+        },
+        {
+         "pergunta": "Duas áreas de impressão foram marcadas com Ctrl. Como elas saem?",
+         "opcoes": [
+          "Juntas na mesma folha",
+          "Cada uma numa folha",
+          "Só a primeira sai"
+         ],
+         "certa": 1,
+         "explicacao": "Para juntar numa folha só, monte uma aba com as duas tabelas."
+        }
+       ]
+      },
+      {
+       "nome": "Títulos em todas as folhas e rodapé",
+       "pagina": "# Explicação\nNa tela, você congela a primeira linha. No papel isso não vale: a segunda folha sai **sem os títulos**, e ninguém sabe o que é cada coluna.\n\nPara repetir: **Layout da Página › Imprimir Títulos**. Em **Linhas a repetir na parte superior**, clique na linha 1 da planilha. Aparece `$1:$1`.\n\nNo **rodapé**, ponha o que evita folha perdida: número da página, nome do arquivo e data. Abra a janela **Configurar Página**, pela setinha no canto do grupo, na guia **Cabeçalho/Rodapé**:\n- escolha um modelo pronto, como **Página 1 de ?**;\n- ou use **Personalizar Rodapé**, com três partes: esquerda, centro e direita.\n\nOs códigos se preenchem sozinhos: `&[Página]` de `&[Páginas]`.\n\nNa mesma janela, a guia **Planilha** tem mais duas opções úteis: imprimir **linhas de grade** e tirar os **erros** do papel, trocando por um traço.\n\nO botão Imprimir Títulos está apagado? Você está editando uma célula ou com um gráfico selecionado. Clique numa célula vazia.\n\n# Exemplo\nNa Base, com as quebras por mês, repita a linha 1 e ponha no rodapé, no centro, \"Página\" `&[Página]` \"de\" `&[Páginas]`.\n\nAs três folhas saem com **Data, Descrição, Categoria, Valor e Forma** no alto. A de novembro diz **Página 2 de 3**.\n\n# Exercício\n1. Faça o exemplo e confira as três folhas em Ctrl + P.\n2. No cabeçalho, à esquerda, escreva **Gastos por mês**.\n3. No rodapé, à direita, ponha a **data** pelo botão próprio.\n4. Repita os títulos também na aba Teste de impressão.\n\nTudo certo quando as 3 folhas da Base têm título, cabeçalho e número.\n\n> Dica: a data do rodapé é a do dia da impressão. Se o relatório é de dezembro, escreva \"dezembro de 2026\" no cabeçalho, para não confundir.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/repeat-specific-rows-or-columns-on-every-printed-page",
+        "https://support.microsoft.com/pt-br/excel/headers-and-footers-in-a-worksheet",
+        "https://support.microsoft.com/pt-br/excel/insert-page-numbers-on-worksheets",
+        "https://support.microsoft.com/pt-br/excel/print-gridlines-in-a-worksheet"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Congelar painéis repete os títulos no papel?",
+         "resposta": "Não, isso se faz em Imprimir Títulos"
+        },
+        {
+         "pergunta": "Onde se põe o número das páginas?",
+         "resposta": "No cabeçalho ou no rodapé, em Configurar Página"
+        },
+        {
+         "pergunta": "O que significa $1:$1 em Imprimir Títulos?",
+         "resposta": "A linha 1 inteira, repetida em todas as folhas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "A segunda folha da lista sai sem os nomes das colunas. Como resolver?",
+         "opcoes": [
+          "Copiar os títulos no meio da lista",
+          "Usar Imprimir Títulos e escolher a linha 1",
+          "Congelar a primeira linha"
+         ],
+         "certa": 1,
+         "explicacao": "Título no meio dos dados estraga a lista. Congelar vale só para a tela."
+        },
+        {
+         "pergunta": "Por que usar \"Página 2 de 3\", e não só \"2\"?",
+         "opcoes": [
+          "Porque o Excel exige",
+          "Para gastar menos tinta",
+          "Para saber se falta alguma folha"
+         ],
+         "certa": 2,
+         "explicacao": "Quem recebe percebe na hora se veio tudo."
+        },
+        {
+         "pergunta": "O comando Imprimir Títulos está apagado. Qual é a causa provável?",
+         "opcoes": [
+          "Há um gráfico selecionado ou uma célula em edição",
+          "A planilha tem mais de uma folha",
+          "A linha 1 está em negrito"
+         ],
+         "certa": 0,
+         "explicacao": "Aperte Esc, clique numa célula comum e tente de novo."
+        }
+       ]
+      },
+      {
+       "nome": "PDF: o arquivo que não muda",
+       "pagina": "# Explicação\nO PDF abre igual em qualquer celular ou computador, sem precisar do Excel. Ninguém mexe nos números sem querer, e as fórmulas não vão junto. É o formato certo para **entregar**.\n\nDois caminhos levam ao mesmo lugar:\n- **Arquivo › Salvar uma Cópia** (ou Salvar como) e tipo **PDF**;\n- **Arquivo › Exportar › Criar Documento PDF/XPS**.\n\nO PDF obedece às **regras de impressão**: área, orientação, escala, títulos e rodapé. Então a ordem é: arrumar em Ctrl + P e só depois salvar.\n\nEm **Opções**, você escolhe entre as abas ativas, a seleção e a pasta inteira.\n\nPara juntar só **algumas abas** num PDF, clique nas guias delas com **Ctrl** antes de salvar. Aparece **Grupo** no alto da janela. Quando acabar, clique numa outra aba para desfazer. Com o grupo ligado, o que você digita numa aba **vai para todas**.\n\nO que o PDF perde: botões, listas e filtros viram desenho. Se a pessoa precisa explorar, mande o link do arquivo.\n\n# Exemplo\nSelecione as guias **Painel** e **Base** com Ctrl e salve como PDF. O arquivo tem **4 páginas**: uma do painel e três da lista, uma por mês, com títulos e rodapé.\n\n# Exercício\n1. Gere o PDF do exemplo, com o nome **gastos-2026-out-a-dez.pdf**.\n2. Abra o arquivo no celular. Dá para ler o painel sem ampliar?\n3. Desfaça o grupo e confira se a palavra Grupo sumiu.\n4. Escolha nov/26 no Painel e gere outro PDF, só dele.\n\nTudo certo se o primeiro tem 4 páginas, e o segundo, 1.\n\n> Dica: ponha a data no nome, com o ano primeiro, como 2026-12-31. Os arquivos ficam em ordem sozinhos na pasta.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/save-or-convert-to-pdf",
+        "https://support.microsoft.com/pt-br/excel/page-setup"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por que entregar em PDF?",
+         "resposta": "Abre igual em todo lugar e ninguém altera os números sem querer"
+        },
+        {
+         "pergunta": "O que define como o PDF vai sair?",
+         "resposta": "As configurações de impressão"
+        },
+        {
+         "pergunta": "Qual é o risco de deixar abas em grupo?",
+         "resposta": "O que se digita numa vai para todas"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "O PDF saiu com a tabela cortada em duas folhas. Onde se corrige?",
+         "opcoes": [
+          "No leitor de PDF",
+          "No nome do arquivo",
+          "Na escala, em Layout da Página"
+         ],
+         "certa": 2,
+         "explicacao": "O PDF copia o que a impressão faria."
+        },
+        {
+         "pergunta": "Você precisa de um PDF com três das dez abas. Como faz?",
+         "opcoes": [
+          "Seleciona as três com Ctrl e salva como PDF",
+          "Apaga as outras sete",
+          "Salva a pasta inteira"
+         ],
+         "certa": 0,
+         "explicacao": "Só não esqueça de desfazer o grupo depois."
+        },
+        {
+         "pergunta": "O que um painel em PDF não faz mais?",
+         "opcoes": [
+          "Mostrar os gráficos",
+          "Trocar de mês pelo seletor",
+          "Aparecer no celular"
+         ],
+         "certa": 1,
+         "explicacao": "No PDF, tudo vira imagem parada."
+        }
+       ]
+      },
+      {
+       "nome": "O que vai escondido no arquivo",
+       "pagina": "# Explicação\nMandar o arquivo do Excel é mandar **tudo** o que há nele, inclusive o que não aparece:\n- **abas, linhas e colunas ocultas**, que qualquer um reexibe;\n- **tabelas dinâmicas**, que levam uma cópia de todos os dados;\n- **comentários e anotações**;\n- **nome do autor** e outras propriedades;\n- **vínculos** com outros arquivos, que pedem para atualizar e dão erro em quem não tem a fonte.\n\nO Excel ajuda a procurar: **Arquivo › Informações › Verificar Problemas › Inspecionar Documento**. Ele lista o que achou, e cada item tem um botão **Remover Tudo**.\n\nDuas regras de segurança:\n1. rode **numa cópia**, porque parte do que ele remove não volta;\n2. **não remova às cegas**. Se o Painel depende de uma aba oculta, tirar essa aba enche a tela de #REF!.\n\nPara ver os vínculos: **Dados › Links da Pasta de Trabalho**.\n\nA saída mais simples, quando a pessoa só precisa **ver**: mande o **PDF**.\n\n# Exemplo\nUm arquivo com o total de salários por setor foi enviado com a tabela dinâmica. Quem recebeu clicou duas vezes num total e viu o salário de cada pessoa. O remédio era colar os totais **como valores** num arquivo novo.\n\n# Exercício\n1. Salve uma cópia da planilha com o nome **Treino_envio.xlsx**. Trabalhe só nela.\n2. Rode o Inspecionar Documento e leia a lista, sem remover nada.\n3. A aba Contas está oculta. O inspetor avisou? O que aconteceria com o Painel se você removesse?\n4. Faça a versão segura: num arquivo novo, cole o resumo por categoria como valores.\n\nResultado: ele aponta as planilhas ocultas. Sem a aba Contas, os cartões do Painel mostram **#REF!**.\n\n> Dica: antes de enviar, faça três perguntas. Esta pessoa pode ver **tudo** isto? Ela precisa mexer? Se vazar, dá problema? A resposta diz se vai o arquivo, o link ou o PDF.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/office/collab-files/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks",
+        "https://support.microsoft.com/pt-br/excel/manage-workbook-links"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "O que viaja junto com uma tabela dinâmica?",
+         "resposta": "Uma cópia de todos os dados que ela resume"
+        },
+        {
+         "pergunta": "Onde fica o Inspecionar Documento?",
+         "resposta": "Arquivo › Informações › Verificar Problemas"
+        },
+        {
+         "pergunta": "Por que inspecionar uma cópia?",
+         "resposta": "Porque parte do que se remove não volta"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você ocultou a aba com os preços de custo e mandou o arquivo ao cliente. O que pode acontecer?",
+         "opcoes": [
+          "Nada, a aba oculta não vai junto",
+          "O cliente reexibe a aba e vê os custos",
+          "O arquivo pede uma senha"
+         ],
+         "certa": 1,
+         "explicacao": "Ocultar é arrumação, e não segredo."
+        },
+        {
+         "pergunta": "Alguém abre o seu arquivo e vê um aviso sobre atualizar links. De onde vem?",
+         "opcoes": [
+          "De fórmulas que buscam dados em outro arquivo",
+          "De um gráfico sem título",
+          "De um comentário resolvido"
+         ],
+         "certa": 0,
+         "explicacao": "Cole essas células como valores antes de enviar."
+        },
+        {
+         "pergunta": "A pessoa só precisa olhar o resultado. O que é mais seguro enviar?",
+         "opcoes": [
+          "O arquivo completo, com a aba protegida",
+          "O arquivo com as abas ocultas",
+          "Um PDF"
+         ],
+         "certa": 2,
+         "explicacao": "O PDF leva só o que se vê."
+        }
+       ]
+      },
+      {
+       "nome": "Compartilhar pelo link",
+       "pagina": "# Explicação\nMandar o arquivo por mensagem cria **cópias**. Em uma semana existem \"gastos final\", \"gastos final 2\" e \"gastos agora vai\", e ninguém sabe qual vale.\n\nCom o arquivo no **OneDrive** ou no **SharePoint**, você manda um **link**. Existe um arquivo só, e todos veem a versão atual.\n\nO caminho: botão **Compartilhar**, no canto direito, e duas decisões.\n\n**1. Quem abre?**\n- **pessoas escolhidas**, pelo e-mail: o mais seguro;\n- **qualquer pessoa com o link**: prático, mas o link pode ser repassado.\n\n**2. O que podem fazer?**\n- **exibir**: só olhar;\n- **editar**: mudar tudo.\n\nNa dúvida, comece com **exibir**. Dar mais acesso depois é fácil; desfazer um estrago, nem sempre.\n\nAcabou o projeto? Abra Compartilhar › **Gerenciar acesso** e retire quem não precisa mais. Contas de empresa podem ter regras próprias, que limitam as opções.\n\n# Exemplo\nA planilha de gastos da casa:\n- para quem lança gastos junto com você: link para **pessoas escolhidas**, com **edição**;\n- para quem só quer acompanhar: link de **exibição**.\n\nÉ o mesmo arquivo, com dois níveis de acesso.\n\n# Exercício\n1. Salve a planilha de treino no OneDrive.\n2. Crie um link de **exibição** e abra numa janela anônima do navegador. Dá para mudar um valor?\n3. Decida o acesso para cada caso: um contador que confere os números; um colega que preenche junto; um grupo de 50 pessoas que consulta uma tabela de horários.\n4. Remova o link que você criou.\n\nRespostas do passo 3: exibição, para a pessoa escolhida; edição, para a pessoa escolhida; exibição, com um link para o grupo.\n\n> Dica: o tipo de acesso já vem escolhido na janela, e às vezes é **editar para qualquer pessoa**. Leia essa linha antes de copiar o link.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/share-your-excel-workbook-with-others",
+        "https://support.microsoft.com/pt-br/excel/get-started/collaborate-on-excel-workbooks-at-the-same-time-with-co-authoring",
+        "https://www.youtube.com/watch?v=SgvEaPZMMJw"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a vantagem do link sobre o anexo?",
+         "resposta": "Existe um arquivo só, sempre na versão atual"
+        },
+        {
+         "pergunta": "Quais são as duas decisões ao compartilhar?",
+         "resposta": "Quem pode abrir e o que pode fazer"
+        },
+        {
+         "pergunta": "Como tirar o acesso de alguém depois?",
+         "resposta": "Em Compartilhar › Gerenciar acesso"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Quatro pessoas receberam a planilha por e-mail, e cada uma alterou a sua. Qual é o problema?",
+         "opcoes": [
+          "O arquivo ficou grande",
+          "As fórmulas pararam",
+          "Existem quatro versões diferentes"
+         ],
+         "certa": 2,
+         "explicacao": "Com um link, todas mexeriam no mesmo arquivo."
+        },
+        {
+         "pergunta": "Uma tabela de preços vai para todos os clientes. Qual acesso combina?",
+         "opcoes": [
+          "Exibir",
+          "Editar",
+          "Nenhum, mande a senha"
+         ],
+         "certa": 0,
+         "explicacao": "Eles precisam consultar, e não mudar."
+        },
+        {
+         "pergunta": "Por que \"qualquer pessoa com o link\" pede cuidado?",
+         "opcoes": [
+          "Porque o link expira em uma hora",
+          "Porque quem recebe pode repassar",
+          "Porque só abre no computador"
+         ],
+         "certa": 1,
+         "explicacao": "Para dados pessoais, escolha as pessoas pelo e-mail."
+        }
+       ]
+      },
+      {
+       "nome": "Trabalhar junto sem confusão",
+       "pagina": "# Explicação\nCom o arquivo compartilhado, várias pessoas editam **ao mesmo tempo**. É a **coautoria**: você vê a célula de cada uma com uma cor. Quatro recursos evitam atrito:\n\n**Comentário** é conversa. Botão direito › **Novo Comentário**. Tem resposta, pode ser marcado como **resolvido** e, com **@nome**, avisa a pessoa por e-mail.\n\n**Anotação** é lembrete. Fica na célula, sem resposta. Use para explicar de onde veio um número.\n\n**Exibição de Planilha** é o seu filtro particular. Em **Exibir › Exibição de Planilha › Nova**, você filtra e classifica sem mudar a tela dos outros.\n\n**Histórico de Versões** é a máquina do tempo. Clique no **nome do arquivo**, no alto, e escolha Histórico de Versões. Dá para abrir uma versão antiga e **restaurar**. Só existe para arquivos no OneDrive ou no SharePoint, e as versões ficam guardadas por tempo limitado.\n\nPara combinar com o grupo: quem mexe em quê, e nunca ordenar a lista inteira enquanto outra pessoa digita.\n\n# Exemplo\nNa Base, no Dentista de 250,00, crie o comentário \"Isso foi consulta ou tratamento? Muda a categoria?\". Outra pessoa responde ali mesmo, você corrige e marca como resolvido. A conversa fica junto do número, e não perdida no celular.\n\n# Exercício\n1. Crie um comentário no Aluguel de dezembro e responda a ele.\n2. Crie uma anotação no título **Valor**: \"valores em reais, já com desconto\". Qual a diferença na tela?\n3. Diga o recurso para cada caso: alguém apagou metade da lista ontem; você quer ver só Transporte enquanto outra pessoa digita; você precisa que alguém confira um valor.\n4. Apague o comentário e a anotação.\n\nRespostas do passo 3: Histórico de Versões; Exibição de Planilha; comentário com @nome.\n\n> Dica: antes de uma mudança grande, como apagar uma coluna, salve uma cópia com a data no nome. É mais rápido voltar por ela do que procurar no histórico.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/insert-comments-and-notes-in-excel",
+        "https://support.microsoft.com/pt-br/excel/the-difference-between-threaded-comments-and-notes",
+        "https://support.microsoft.com/pt-br/excel/create-and-manage-sheet-views-in-excel",
+        "https://support.microsoft.com/pt-br/office/collab-files/view-previous-versions-of-office-files",
+        "https://support.microsoft.com/pt-br/onedrive/restore-a-previous-version-of-a-file-stored-in-onedrive"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual é a diferença entre comentário e anotação?",
+         "resposta": "O comentário tem resposta; a anotação é só um lembrete"
+        },
+        {
+         "pergunta": "Como filtrar sem mudar a tela dos outros?",
+         "resposta": "Com uma Exibição de Planilha"
+        },
+        {
+         "pergunta": "Como voltar a uma versão de ontem?",
+         "resposta": "Pelo Histórico de Versões, com o arquivo no OneDrive ou no SharePoint"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você filtrou a lista compartilhada e um colega reclamou que as linhas dele sumiram. O que deveria ter usado?",
+         "opcoes": [
+          "Uma anotação",
+          "Uma Exibição de Planilha",
+          "A proteção da aba"
+         ],
+         "certa": 1,
+         "explicacao": "O filtro da exibição vale só para quem a está usando."
+        },
+        {
+         "pergunta": "O arquivo está só no seu computador e alguém pede a versão de terça-feira. O que você consegue pelo Histórico de Versões?",
+         "opcoes": [
+          "Qualquer versão antiga",
+          "A versão de terça, se houver senha",
+          "Nada, porque ele depende do OneDrive ou do SharePoint"
+         ],
+         "certa": 2,
+         "explicacao": "Por isso vale a pena salvar na nuvem o que é importante."
+        },
+        {
+         "pergunta": "Como avisar uma pessoa certa dentro da planilha?",
+         "opcoes": [
+          "Comentário com @ e o nome dela",
+          "Célula pintada de amarelo",
+          "Texto em maiúsculas no título"
+         ],
+         "certa": 0,
+         "explicacao": "A menção manda um aviso com o caminho para a célula."
+        }
+       ]
+      },
+      {
+       "nome": "Levar para o Word, o PowerPoint e a mensagem",
+       "pagina": "# Explicação\nCopiou o gráfico e colou no Word. Embaixo aparece o botão **Opções de Colagem**, e a escolha importa:\n- **inserir a pasta de trabalho**: o gráfico continua editável, mas o **arquivo inteiro** do Excel vai dentro do documento;\n- **vincular dados**: o gráfico fica ligado ao arquivo original e pode ser atualizado. Se o arquivo mudar de lugar, a ligação se perde;\n- **imagem**: um retrato. Não muda, não pesa e não leva dados.\n\nComo decidir:\n- relatório que vai para **fora**: **imagem**;\n- apresentação mensal, **sua**, com os mesmos gráficos: **vincular**;\n- documento que outra pessoa vai editar, com dados que ela **pode ver**: **inserir**.\n\nTabelas têm as mesmas opções. Colada com o estilo do documento, ela vira uma tabela normal do Word.\n\nPara mensagem ou rede social: botão direito no gráfico › **Salvar como Imagem**. Ou selecione as células e use Copiar › **Copiar como Imagem**.\n\n# Exemplo\nNo Painel com dez/26, copie o gráfico por categoria e cole num documento do Word como **imagem**. Escreva embaixo a conclusão: \"Moradia leva mais da metade do gasto de dezembro\". O leitor vê o desenho e a frase, e nenhum dado a mais. Se o gráfico não puder ser selecionado, desproteja a aba antes.\n\n# Exercício\n1. Cole o mesmo gráfico três vezes no Word: vinculado, inserido e como imagem.\n2. Troque o Cinema para 480,00 na Base, com o Painel em nov/26. Qual dos três pode acompanhar?\n3. Volte o Cinema para 48,00.\n4. Diga a melhor opção para um relatório que vai a um cliente.\n\nResultados: só o vinculado, às vezes depois de usar Atualizar Dados. Para o cliente, imagem.\n\n> Dica: Ctrl + V usa a opção padrão, que costuma vincular ou levar os dados junto. Crie o hábito de olhar o botão de colagem.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/word/copy-from-excel-to-another-office-program",
+        "https://support.microsoft.com/pt-br/office/graphics-visuals/save-a-picture-or-other-graphic-as-a-separate-file"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Qual opção de colagem não leva os dados?",
+         "resposta": "Imagem"
+        },
+        {
+         "pergunta": "Qual é o risco de vincular?",
+         "resposta": "A ligação se perde se o arquivo mudar de lugar"
+        },
+        {
+         "pergunta": "O que vai junto quando se insere a pasta de trabalho?",
+         "resposta": "O arquivo inteiro do Excel"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Você vai mandar uma proposta com um gráfico feito de dados internos. Como cola?",
+         "opcoes": [
+          "Inserindo a pasta de trabalho",
+          "Vinculando ao arquivo",
+          "Como imagem"
+         ],
+         "certa": 2,
+         "explicacao": "A imagem mostra o resultado e não carrega a planilha."
+        },
+        {
+         "pergunta": "Toda semana você refaz a mesma apresentação com números novos. O que poupa trabalho?",
+         "opcoes": [
+          "Gráficos vinculados à planilha",
+          "Imagens refeitas uma a uma",
+          "Digitar os números nos slides"
+         ],
+         "certa": 0,
+         "explicacao": "Atualize os dados na origem e depois os vínculos."
+        },
+        {
+         "pergunta": "O gráfico vinculado parou de atualizar. Qual é a causa mais provável?",
+         "opcoes": [
+          "O Word está em outro idioma",
+          "O arquivo do Excel mudou de pasta ou de nome",
+          "O gráfico tem cores demais"
+         ],
+         "certa": 1,
+         "explicacao": "O vínculo guarda o endereço do arquivo."
+        }
+       ]
+      },
+      {
+       "nome": "Tudo junto: a entrega do relatório",
+       "pagina": "# Explicação\nUma boa entrega tem três partes: **o arquivo certo**, **a mensagem certa** e **a conferência antes**.\n\n**Qual formato?**\n- a pessoa vai **ver**: PDF;\n- vai **explorar**: link de exibição;\n- vai **trabalhar junto**: link de edição;\n- vai usar em **outro sistema**: CSV, que é texto puro, sem fórmula, cor ou segunda aba.\n\n**A mensagem** começa pela conclusão, e não pelo anexo. Quem lê só a primeira linha já sabe o principal.\n\n**A conferência**, em um minuto:\n1. os dados foram atualizados (Ctrl + Alt + F5)?\n2. a conferência do painel diz Confere?\n3. nenhum filtro esquecido?\n4. Ctrl + P mostra o número certo de folhas?\n5. nada escondido que a pessoa não possa ver?\n6. o nome do arquivo diz o que é e de quando é?\n\n# Exemplo\nUma mensagem pronta:\n```\nDezembro custou 192,00 a mais\nque novembro (2.600,00).\n\nSubiram Alimentação e Lazer:\nceia, supermercado e presentes.\nSaúde caiu, sem o dentista.\n\nO PDF tem o painel e a lista\nde cada mês.\n```\n\n# Exercício\n1. Passe a planilha de treino pelas seis perguntas.\n2. Gere o PDF final, com o Painel em dez/26 e a Base por mês.\n3. Escreva a mensagem para **novembro**, começando pela conclusão.\n4. Escolha o formato: uma contadora que vai somar os gastos dela com os seus; um parente que quer só saber quanto foi.\n\nUma boa mensagem: \"Novembro custou 408,00 a mais que outubro. Saúde (314,90) e Alimentação puxaram.\" No passo 4: link com a permissão combinada, ou uma cópia só com o que ela pode ver; e uma frase, sem anexo nenhum.\n\n> Dica: guarde esta planilha. Na parte 5, ela ganha Power Query, simulações e o projeto final, que é montar tudo isto do zero, sozinho.",
+       "fontes": [
+        "https://support.microsoft.com/pt-br/excel/get-started/save-or-convert-to-pdf",
+        "https://support.microsoft.com/pt-br/excel/get-started/share-your-excel-workbook-with-others",
+        "https://support.microsoft.com/pt-br/excel/page-setup"
+       ],
+       "perguntas": [
+        {
+         "pergunta": "Por onde começa a mensagem de um relatório?",
+         "resposta": "Pela conclusão"
+        },
+        {
+         "pergunta": "Qual formato leva os dados para outro sistema?",
+         "resposta": "CSV"
+        },
+        {
+         "pergunta": "O que fazer com tabelas dinâmicas antes de enviar?",
+         "resposta": "Atualizar com Ctrl + Alt + F5"
+        }
+       ],
+       "questionario": [
+        {
+         "pergunta": "Qual é a melhor primeira linha para o e-mail de um relatório?",
+         "opcoes": [
+          "Segue em anexo o relatório solicitado",
+          "As vendas caíram 8% em maio, por falta de estoque",
+          "O arquivo tem três abas e dois gráficos"
+         ],
+         "certa": 1,
+         "explicacao": "A pessoa já sabe o que importa, mesmo sem abrir o anexo."
+        },
+        {
+         "pergunta": "O que se perde ao salvar em CSV?",
+         "opcoes": [
+          "Fórmulas, cores e as outras abas",
+          "Os valores",
+          "Os títulos das colunas"
+         ],
+         "certa": 0,
+         "explicacao": "CSV guarda só o texto de uma aba. Mantenha o original em Excel."
+        },
+        {
+         "pergunta": "Você vai enviar o relatório e vê os números das linhas em azul. O que isso quer dizer?",
+         "opcoes": [
+          "A planilha está protegida",
+          "O arquivo está na nuvem",
+          "Há um filtro ligado, e faltam linhas"
+         ],
+         "certa": 2,
+         "explicacao": "Limpe o filtro antes de imprimir ou gerar o PDF."
+        }
+       ]
+      }
+     ],
+     "descricao": "Entregue o trabalho no papel, em PDF ou por link, sem folha cortada e sem mandar o que não devia.",
+     "pagina": "A planilha está pronta, mas o trabalho só termina quando chega a outra pessoa. É aqui que aparecem a coluna sozinha na segunda folha, o arquivo com três versões diferentes e a aba oculta que ninguém deveria ter visto.\n\nVocê vai usar a **planilha de treino** inteira: a Base, o Painel e uma aba nova de teste. Não precisa ter impressora: a visualização mostra tudo, e o PDF usa as mesmas regras.\n\nAo terminar, você consegue imprimir qualquer lista com título em todas as folhas, gerar um PDF limpo, compartilhar com a permissão certa e voltar atrás quando alguém estragar algo.",
+     "prova": [
+      {
+       "pergunta": "A última coluna saiu sozinha na segunda folha. Qual ajuste resolve sem espremer as linhas?",
+       "opcoes": [
+        "Largura de 1 página e Altura em Automático",
+        "Altura de 1 página",
+        "Área de impressão com uma coluna"
+       ],
+       "certa": 0,
+       "explicacao": "Só a largura é ajustada, e as linhas seguem nas outras folhas."
+      },
+      {
+       "pergunta": "Como repetir os nomes das colunas em todas as folhas?",
+       "opcoes": [
+        "Congelar painéis",
+        "Imprimir Títulos",
+        "Copiar a linha 1 várias vezes"
+       ],
+       "certa": 1,
+       "explicacao": "Congelar vale só para a tela."
+      },
+      {
+       "pergunta": "A impressão tem 9 folhas quase vazias. O que procurar?",
+       "opcoes": [
+        "Um gráfico 3D",
+        "Uma senha",
+        "Uma célula preenchida longe da tabela"
+       ],
+       "certa": 2,
+       "explicacao": "Ctrl + End leva até ela."
+      },
+      {
+       "pergunta": "Qual formato entregar a quem só vai ler?",
+       "opcoes": [
+        "PDF",
+        "CSV",
+        "Arquivo do Excel com abas ocultas"
+       ],
+       "certa": 0,
+       "explicacao": "Abre em qualquer lugar e não leva fórmulas nem abas escondidas."
+      },
+      {
+       "pergunta": "O que o Inspecionar Documento faz?",
+       "opcoes": [
+        "Corrige as fórmulas erradas",
+        "Procura vírus",
+        "Mostra dados ocultos e informações pessoais do arquivo"
+       ],
+       "certa": 2,
+       "explicacao": "Rode numa cópia, porque parte do que ele remove não volta."
+      },
+      {
+       "pergunta": "Várias pessoas precisam lançar dados na mesma lista. Qual é o melhor caminho?",
+       "opcoes": [
+        "Um anexo para cada uma",
+        "Um link com permissão de edição",
+        "Um PDF"
+       ],
+       "certa": 1,
+       "explicacao": "Um arquivo só, com todos na versão atual."
+      },
+      {
+       "pergunta": "Alguém apagou dados de um arquivo que está no OneDrive. Como recuperar?",
+       "opcoes": [
+        "Refazer a lista",
+        "Restaurar pelo Histórico de Versões",
+        "Usar Imprimir Títulos"
+       ],
+       "certa": 1,
+       "explicacao": "Escolha uma versão de antes do estrago."
+      },
+      {
+       "pergunta": "Ao colar um gráfico no Word, qual opção não leva os dados da planilha?",
+       "resposta": "Imagem",
+       "explicacao": "Ela é só um retrato do gráfico."
+      }
+     ]
+    }
+   ]
   }
  ],
  "fontes": [
@@ -5616,6 +7516,450 @@
    "url": "https://www.youtube.com/watch?v=P9oMo6m9lWk",
    "tipo": "video",
    "nota": "Da lista ao relatório pronto."
+  },
+  {
+   "titulo": "Criar um gráfico do início ao fim",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/create-a-chart-from-start-to-finish",
+   "tipo": "doc",
+   "nota": "Oficial: do primeiro clique aos elementos do gráfico."
+  },
+  {
+   "titulo": "Gráficos recomendados",
+   "url": "https://support.microsoft.com/pt-br/excel/create-a-chart-with-recommended-charts",
+   "tipo": "doc",
+   "nota": "Oficial: deixar o Excel sugerir."
+  },
+  {
+   "titulo": "Tipos de gráficos disponíveis",
+   "url": "https://support.microsoft.com/pt-br/excel/available-chart-types-in-office",
+   "tipo": "doc",
+   "nota": "Oficial: todos os tipos e quando usar cada um."
+  },
+  {
+   "titulo": "Gráfico de dispersão ou de linhas",
+   "url": "https://support.microsoft.com/pt-br/excel/present-your-data-in-a-scatter-chart-or-a-line-chart",
+   "tipo": "doc",
+   "nota": "Oficial: a diferença entre os dois, com exemplos."
+  },
+  {
+   "titulo": "Títulos no gráfico",
+   "url": "https://support.microsoft.com/pt-br/office/excelexp/add-or-remove-titles-in-a-chart",
+   "tipo": "doc",
+   "nota": "Oficial: título do gráfico, dos eixos e ligado a uma célula."
+  },
+  {
+   "titulo": "Rótulos de dados",
+   "url": "https://support.microsoft.com/pt-br/office/add-or-remove-data-labels-in-a-chart",
+   "tipo": "doc",
+   "nota": "Oficial: mostrar valores e porcentagens no desenho."
+  },
+  {
+   "titulo": "Cor e estilo do gráfico",
+   "url": "https://support.microsoft.com/pt-br/excel/change-the-color-or-style-of-a-chart-in-office",
+   "tipo": "doc",
+   "nota": "Oficial: trocar cores com um clique."
+  },
+  {
+   "titulo": "Vídeo: gráficos mais acessíveis",
+   "url": "https://support.microsoft.com/pt-br/excel/accessibility/video-create-more-accessible-charts-in-excel",
+   "tipo": "video",
+   "nota": "Oficial: gráficos que todos conseguem ler."
+  },
+  {
+   "titulo": "Escala do eixo vertical",
+   "url": "https://support.microsoft.com/pt-br/office/change-the-scale-of-the-vertical-value-axis-in-a-chart",
+   "tipo": "doc",
+   "nota": "Oficial: mínimo, máximo e unidades."
+  },
+  {
+   "titulo": "Exibição dos eixos",
+   "url": "https://support.microsoft.com/pt-br/office/change-the-display-of-chart-axes",
+   "tipo": "doc",
+   "nota": "Oficial: mostrar, esconder e ajustar os nomes."
+  },
+  {
+   "titulo": "Eixo secundário",
+   "url": "https://support.microsoft.com/pt-br/office/excelexp/add-or-remove-a-secondary-axis-in-a-chart-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: duas réguas no mesmo gráfico."
+  },
+  {
+   "titulo": "Gráfico de Pareto",
+   "url": "https://support.microsoft.com/pt-br/excel/create-a-pareto-chart",
+   "tipo": "doc",
+   "nota": "Oficial: o tipo pronto, do maior para o menor."
+  },
+  {
+   "titulo": "Selecionar dados para um gráfico",
+   "url": "https://support.microsoft.com/pt-br/excel/select-data-for-a-chart",
+   "tipo": "doc",
+   "nota": "Oficial: como organizar a tabela para cada tipo."
+  },
+  {
+   "titulo": "Atualizar os dados de um gráfico",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/update-the-data-in-an-existing-chart",
+   "tipo": "doc",
+   "nota": "Oficial: mudar séries, ordem e linhas por colunas."
+  },
+  {
+   "titulo": "Analisar tendências com minigráficos",
+   "url": "https://support.microsoft.com/pt-br/excel/analyze-trends-in-data-using-sparklines",
+   "tipo": "doc",
+   "nota": "Oficial: criar, personalizar e ajustar o eixo."
+  },
+  {
+   "titulo": "Usar minigráficos",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/use-sparklines-to-show-data-trends",
+   "tipo": "doc",
+   "nota": "Oficial: o passo a passo curto."
+  },
+  {
+   "titulo": "Função FIMMÊS",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/eomonth-function",
+   "tipo": "doc",
+   "nota": "Oficial: o último dia de qualquer mês."
+  },
+  {
+   "titulo": "Função DATAM",
+   "url": "https://support.microsoft.com/pt-br/excel/functions/edate-function",
+   "tipo": "doc",
+   "nota": "Oficial: andar meses para a frente ou para trás."
+  },
+  {
+   "titulo": "Mostrar uma célula numa forma",
+   "url": "https://support.microsoft.com/pt-br/excel/dynamically-display-the-contents-of-a-cell-or-range-in-a-graphic-object",
+   "tipo": "doc",
+   "nota": "Oficial: cartões e títulos que mudam com os dados."
+  },
+  {
+   "titulo": "Criar um formato de número",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/create-a-custom-number-format",
+   "tipo": "doc",
+   "nota": "Oficial: onde fica e como escrever."
+  },
+  {
+   "titulo": "Regras do formato personalizado",
+   "url": "https://support.microsoft.com/pt-br/excel/review-guidelines-for-customizing-a-number-format",
+   "tipo": "doc",
+   "nota": "Oficial: todos os códigos, com cores e texto."
+  },
+  {
+   "titulo": "Criar um gráfico dinâmico",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/create-a-pivotchart",
+   "tipo": "doc",
+   "nota": "Oficial: a partir da lista ou da tabela dinâmica."
+  },
+  {
+   "titulo": "Criar e compartilhar um painel",
+   "url": "https://support.microsoft.com/pt-br/excel/create-and-share-a-dashboard-with-excel-and-microsoft-groups",
+   "tipo": "doc",
+   "nota": "Oficial: um dashboard completo, com arquivo para baixar."
+  },
+  {
+   "titulo": "Alinhar e organizar objetos",
+   "url": "https://support.microsoft.com/pt-br/office/graphics-visuals/align-or-arrange-objects",
+   "tipo": "doc",
+   "nota": "Oficial: alinhar e distribuir gráficos e formas."
+  },
+  {
+   "titulo": "Agrupar objetos",
+   "url": "https://support.microsoft.com/pt-br/office/graphics-visuals/group-or-ungroup-shapes-pictures-or-other-objects",
+   "tipo": "doc",
+   "nota": "Oficial: juntar várias peças numa só."
+  },
+  {
+   "titulo": "Linhas de grade na tela",
+   "url": "https://support.microsoft.com/pt-br/excel/show-or-hide-gridlines-on-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: mostrar e esconder."
+  },
+  {
+   "titulo": "Ocultar ou reexibir planilhas",
+   "url": "https://support.microsoft.com/pt-br/excel/hide-or-unhide-worksheets",
+   "tipo": "doc",
+   "nota": "Oficial: esconder a aba de contas."
+  },
+  {
+   "titulo": "Visualizar antes de imprimir",
+   "url": "https://support.microsoft.com/pt-br/excel/preview-worksheet-pages-before-you-print",
+   "tipo": "doc",
+   "nota": "Oficial: a visualização e as margens."
+  },
+  {
+   "titulo": "Imprimir uma planilha",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/print-a-worksheet-or-workbook",
+   "tipo": "doc",
+   "nota": "Oficial: uma aba, várias ou uma parte."
+  },
+  {
+   "titulo": "Dimensionar para caber",
+   "url": "https://support.microsoft.com/pt-br/excel/scale-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: largura, altura e escala."
+  },
+  {
+   "titulo": "Paisagem ou retrato",
+   "url": "https://support.microsoft.com/pt-br/excel/print-an-excel-worksheet-in-landscape-or-portrait-orientation",
+   "tipo": "doc",
+   "nota": "Oficial: a orientação da folha."
+  },
+  {
+   "titulo": "Margens",
+   "url": "https://support.microsoft.com/pt-br/excel/set-page-margins-before-printing-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: margens prontas, personalizadas e centralização."
+  },
+  {
+   "titulo": "Área de impressão",
+   "url": "https://support.microsoft.com/pt-br/excel/set-or-clear-a-print-area-on-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: definir, somar e limpar."
+  },
+  {
+   "titulo": "Quebras de página",
+   "url": "https://support.microsoft.com/pt-br/excel/insert-move-or-delete-page-breaks-in-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: pôr, mover e tirar."
+  },
+  {
+   "titulo": "Repetir títulos no papel",
+   "url": "https://support.microsoft.com/pt-br/excel/repeat-specific-rows-or-columns-on-every-printed-page",
+   "tipo": "doc",
+   "nota": "Oficial: linhas e colunas em todas as folhas."
+  },
+  {
+   "titulo": "Cabeçalhos e rodapés",
+   "url": "https://support.microsoft.com/pt-br/excel/headers-and-footers-in-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: textos, data e nome do arquivo."
+  },
+  {
+   "titulo": "Números de página",
+   "url": "https://support.microsoft.com/pt-br/excel/insert-page-numbers-on-worksheets",
+   "tipo": "doc",
+   "nota": "Oficial: em uma aba ou em várias."
+  },
+  {
+   "titulo": "Imprimir linhas de grade",
+   "url": "https://support.microsoft.com/pt-br/excel/print-gridlines-in-a-worksheet",
+   "tipo": "doc",
+   "nota": "Oficial: as linhas da planilha no papel."
+  },
+  {
+   "titulo": "Configurar Página",
+   "url": "https://support.microsoft.com/pt-br/excel/page-setup",
+   "tipo": "doc",
+   "nota": "Oficial: cada opção da janela, explicada."
+  },
+  {
+   "titulo": "Salvar em PDF",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/save-or-convert-to-pdf",
+   "tipo": "doc",
+   "nota": "Oficial: o passo a passo e as opções."
+  },
+  {
+   "titulo": "Remover dados ocultos",
+   "url": "https://support.microsoft.com/pt-br/office/collab-files/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks",
+   "tipo": "doc",
+   "nota": "Oficial: o Inspetor de Documento e o que ele encontra."
+  },
+  {
+   "titulo": "Links entre arquivos",
+   "url": "https://support.microsoft.com/pt-br/excel/manage-workbook-links",
+   "tipo": "doc",
+   "nota": "Oficial: achar, atualizar e quebrar vínculos."
+  },
+  {
+   "titulo": "Compartilhar a pasta de trabalho",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/share-your-excel-workbook-with-others",
+   "tipo": "doc",
+   "nota": "Oficial: permissões e convite."
+  },
+  {
+   "titulo": "Editar ao mesmo tempo",
+   "url": "https://support.microsoft.com/pt-br/excel/get-started/collaborate-on-excel-workbooks-at-the-same-time-with-co-authoring",
+   "tipo": "doc",
+   "nota": "Oficial: o que a coautoria precisa para funcionar."
+  },
+  {
+   "titulo": "Comentários e anotações",
+   "url": "https://support.microsoft.com/pt-br/excel/insert-comments-and-notes-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: criar, responder e resolver."
+  },
+  {
+   "titulo": "Comentário ou anotação?",
+   "url": "https://support.microsoft.com/pt-br/excel/the-difference-between-threaded-comments-and-notes",
+   "tipo": "doc",
+   "nota": "Oficial: a diferença, lado a lado."
+  },
+  {
+   "titulo": "Exibições de Planilha",
+   "url": "https://support.microsoft.com/pt-br/excel/create-and-manage-sheet-views-in-excel",
+   "tipo": "doc",
+   "nota": "Oficial: filtrar sem atrapalhar os outros."
+  },
+  {
+   "titulo": "Versões anteriores de um arquivo",
+   "url": "https://support.microsoft.com/pt-br/office/collab-files/view-previous-versions-of-office-files",
+   "tipo": "doc",
+   "nota": "Oficial: abrir e restaurar pelo Excel."
+  },
+  {
+   "titulo": "Restaurar uma versão no OneDrive",
+   "url": "https://support.microsoft.com/pt-br/onedrive/restore-a-previous-version-of-a-file-stored-in-onedrive",
+   "tipo": "doc",
+   "nota": "Oficial: o mesmo, pelo site."
+  },
+  {
+   "titulo": "Copiar do Excel para outro programa",
+   "url": "https://support.microsoft.com/pt-br/word/copy-from-excel-to-another-office-program",
+   "tipo": "doc",
+   "nota": "Oficial: cada opção de colagem."
+  },
+  {
+   "titulo": "Salvar um gráfico como imagem",
+   "url": "https://support.microsoft.com/pt-br/office/graphics-visuals/save-a-picture-or-other-graphic-as-a-separate-file",
+   "tipo": "doc",
+   "nota": "Oficial: para usar em mensagens e sites."
+  },
+  {
+   "titulo": "Como fazer gráficos (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/como-fazer-graficos-no-excel",
+   "tipo": "artigo",
+   "nota": "O caminho completo, com exemplos."
+  },
+  {
+   "titulo": "Gráfico de barras (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/grafico-de-barras-no-excel",
+   "tipo": "artigo",
+   "nota": "Criar e deixar dinâmico."
+  },
+  {
+   "titulo": "Gráfico de linha (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/grafico-de-linha-no-excel",
+   "tipo": "artigo",
+   "nota": "Com título automático."
+  },
+  {
+   "titulo": "Gráfico de pizza (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/grafico-de-pizza-no-excel",
+   "tipo": "artigo",
+   "nota": "Passo a passo, com rótulos."
+  },
+  {
+   "titulo": "Eixo secundário (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/grafico-com-eixo-secundario-no-excel",
+   "tipo": "artigo",
+   "nota": "Como criar e formatar."
+  },
+  {
+   "titulo": "Três truques para gráficos (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/truques-para-usar-com-graficos-no-excel",
+   "tipo": "artigo",
+   "nota": "Atalho, eixo e rótulos."
+  },
+  {
+   "titulo": "Tudo sobre dashboard (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/dashboard-excel",
+   "tipo": "artigo",
+   "nota": "O que é e o que não pode faltar."
+  },
+  {
+   "titulo": "Dashboard passo a passo (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/dashboard-no-excel",
+   "tipo": "artigo",
+   "nota": "Da base ao painel."
+  },
+  {
+   "titulo": "Dashboard interativo (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/dashboard-interativo-excel",
+   "tipo": "artigo",
+   "nota": "Cinco passos, com segmentação."
+  },
+  {
+   "titulo": "Melhorar o dashboard (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/como-melhorar-seu-dashboard",
+   "tipo": "artigo",
+   "nota": "Dicas de visual."
+  },
+  {
+   "titulo": "Indicadores de desempenho (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/indicadores-de-desempenho-excel",
+   "tipo": "artigo",
+   "nota": "Os números grandes do painel."
+  },
+  {
+   "titulo": "Dashboard de finanças pessoais (Hashtag Treinamentos)",
+   "url": "https://www.hashtagtreinamentos.com/dashboard-de-financas-pessoais-excel",
+   "tipo": "artigo",
+   "nota": "Um painel parecido com o desta parte."
+  },
+  {
+   "titulo": "Vídeo: como fazer qualquer gráfico",
+   "url": "https://www.youtube.com/watch?v=crjBlHBzDNQ",
+   "tipo": "video",
+   "nota": "Do gráfico vazio ao pronto."
+  },
+  {
+   "titulo": "Vídeo: coluna, barra, linha, pizza e rosca",
+   "url": "https://www.youtube.com/watch?v=LPGCuRfbYKk",
+   "tipo": "video",
+   "nota": "Os tipos básicos numa aula só."
+  },
+  {
+   "titulo": "Vídeo: minigráficos no Excel",
+   "url": "https://www.youtube.com/watch?v=nFDLEo-J1rY",
+   "tipo": "video",
+   "nota": "Os três tipos e os pontos de destaque."
+  },
+  {
+   "titulo": "Vídeo: como fazer minigráficos",
+   "url": "https://www.youtube.com/watch?v=xcZidhHMtk4",
+   "tipo": "video",
+   "nota": "Uma explicação mais curta."
+  },
+  {
+   "titulo": "Vídeo: gráfico e tabela dinâmica",
+   "url": "https://www.youtube.com/watch?v=SSK27daiRwg",
+   "tipo": "video",
+   "nota": "Os dois juntos, passo a passo."
+  },
+  {
+   "titulo": "Vídeo: dashboard com visual moderno",
+   "url": "https://www.youtube.com/watch?v=9QoeEFTRQkk",
+   "tipo": "video",
+   "nota": "Com planilha para baixar."
+  },
+  {
+   "titulo": "Vídeo: dashboard passo a passo",
+   "url": "https://www.youtube.com/watch?v=WZqP1hz1Hgs",
+   "tipo": "video",
+   "nota": "Um painel simples, para acompanhar junto."
+  },
+  {
+   "titulo": "Vídeo: ajustar a impressão",
+   "url": "https://www.youtube.com/watch?v=dU2Dth70VQA",
+   "tipo": "video",
+   "nota": "As opções principais, na prática."
+  },
+  {
+   "titulo": "Vídeo: imprimir em uma página",
+   "url": "https://www.youtube.com/watch?v=9v2hLRIx7w8",
+   "tipo": "video",
+   "nota": "O ajuste de largura."
+  },
+  {
+   "titulo": "Vídeo: área de impressão e PDF",
+   "url": "https://www.youtube.com/watch?v=VN0wBVB5T9Q",
+   "tipo": "video",
+   "nota": "Escolher o que sai."
+  },
+  {
+   "titulo": "Vídeo: editar junto em tempo real",
+   "url": "https://www.youtube.com/watch?v=SgvEaPZMMJw",
+   "tipo": "video",
+   "nota": "Compartilhar pelo Excel na web."
   }
  ],
  "mapas": [
@@ -6112,6 +8456,211 @@
        },
        {
         "texto": "Nome de campo inválido: coluna sem título"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Excel: qual gráfico usar",
+   "raiz": {
+    "texto": "Qual é a pergunta?",
+    "filhos": [
+     {
+      "texto": "Quem é maior?",
+      "filhos": [
+       {
+        "texto": "Poucos itens: colunas"
+       },
+       {
+        "texto": "Muitos itens ou nomes longos: barras"
+       },
+       {
+        "texto": "Sempre do maior para o menor"
+       },
+       {
+        "texto": "Eixo começa em zero"
+       }
+      ]
+     },
+     {
+      "texto": "O que mudou no tempo?",
+      "filhos": [
+       {
+        "texto": "Poucos meses: colunas ou linha com marcadores"
+       },
+       {
+        "texto": "Muitos meses: linhas"
+       },
+       {
+        "texto": "Muitas linhas de uma tabela: minigráficos"
+       }
+      ]
+     },
+     {
+      "texto": "Que parte do todo?",
+      "filhos": [
+       {
+        "texto": "Até cinco fatias: pizza ou rosca"
+       },
+       {
+        "texto": "Fatias parecidas: barras"
+       },
+       {
+        "texto": "Comparar vários meses: 100% empilhadas"
+       }
+      ]
+     },
+     {
+      "texto": "Duas medidas juntas?",
+      "filhos": [
+       {
+        "texto": "Reais e porcentagem: combinação com eixo secundário"
+       },
+       {
+        "texto": "Quem soma 80%: Pareto"
+       },
+       {
+        "texto": "Uma acompanha a outra: dispersão"
+       }
+      ]
+     },
+     {
+      "texto": "Deixar claro",
+      "filhos": [
+       {
+        "texto": "Título com a conclusão"
+       },
+       {
+        "texto": "Uma cor só para o que importa"
+       },
+       {
+        "texto": "Sem 3D, grade ou legenda sobrando"
+       }
+      ]
+     },
+     {
+      "texto": "Deu problema?",
+      "filhos": [
+       {
+        "texto": "Meses na legenda: Alternar Linha/Coluna"
+       },
+       {
+        "texto": "Sumiu um pedaço: linha oculta ou filtro"
+       },
+       {
+        "texto": "Série1: título fora da seleção"
+       },
+       {
+        "texto": "Coluna gigante: total na seleção"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "Excel: do painel à entrega",
+   "raiz": {
+    "texto": "Quem vai usar e para quê?",
+    "filhos": [
+     {
+      "texto": "Planejar",
+      "filhos": [
+       {
+        "texto": "Uma pergunta por painel"
+       },
+       {
+        "texto": "3 a 5 números, 2 ou 3 gráficos"
+       },
+       {
+        "texto": "Principal no alto, à esquerda"
+       }
+      ]
+     },
+     {
+      "texto": "Montar",
+      "filhos": [
+       {
+        "texto": "Base: só os dados"
+       },
+       {
+        "texto": "Contas: só as fórmulas"
+       },
+       {
+        "texto": "Painel: só o que se vê"
+       },
+       {
+        "texto": "Seletor: uma célula manda em tudo"
+       },
+       {
+        "texto": "Rápido: gráfico dinâmico e segmentação"
+       }
+      ]
+     },
+     {
+      "texto": "Conferir",
+      "filhos": [
+       {
+        "texto": "Soma do painel igual à da lista"
+       },
+       {
+        "texto": "Dinâmicas: Ctrl + Alt + F5"
+       },
+       {
+        "texto": "Mês incompleto não se compara"
+       },
+       {
+        "texto": "Só o seletor desbloqueado"
+       }
+      ]
+     },
+     {
+      "texto": "Imprimir",
+      "filhos": [
+       {
+        "texto": "Ver antes: Ctrl + P"
+       },
+       {
+        "texto": "Coluna que escapa: Largura 1 página"
+       },
+       {
+        "texto": "Títulos em todas as folhas: Imprimir Títulos"
+       },
+       {
+        "texto": "Folhas a mais: Ctrl + End"
+       }
+      ]
+     },
+     {
+      "texto": "Enviar",
+      "filhos": [
+       {
+        "texto": "Só ver: PDF"
+       },
+       {
+        "texto": "Explorar: link de exibição"
+       },
+       {
+        "texto": "Trabalhar junto: link de edição"
+       },
+       {
+        "texto": "Gráfico em documento: colar como imagem"
+       }
+      ]
+     },
+     {
+      "texto": "Proteger",
+      "filhos": [
+       {
+        "texto": "Oculto não é segredo: Inspecionar Documento"
+       },
+       {
+        "texto": "Dinâmica leva os dados: colar como valores"
+       },
+       {
+        "texto": "Estragou: Histórico de Versões"
        }
       ]
      }
