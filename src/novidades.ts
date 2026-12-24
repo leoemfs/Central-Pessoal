@@ -12,6 +12,8 @@ export const NOVIDADES: Novidade[] = [
     '**Hora da refeição:** ligue **Refeições** em **Configurações › Notificações** para o sino lembrar nos horários do seu plano de **Dieta**.',
     '**Como usar o app:** o número de passos de cada guia agora está certo.',
   ] },
+  { version: '0.340.0', date: '24/12', items: ['**Inglês Completo está completo (C2):** a última parte. A **palavra exata**, **ironia e humor**, escrever com a **sua voz**, entender **sotaques** da Escócia à Nigéria, ser a **pessoa do meio** entre duas línguas e **ler contos e poemas**. São **68 aulas** e **7 provas**, e um projeto no fim: **30 dias vivendo em inglês**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
+  { version: '0.339.0', date: '24/12', items: ['**Inglês Completo, parte nova (C1):** inglês avançado. As formas que dão **ênfase**, as **expressões** que o nativo usa sem perceber, **apresentar sem roteiro**, ler **textos longos** e responder a eles, e as provas de **Cambridge, IELTS e TOEFL**, com um plano de oito semanas. São **62 aulas** e **5 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.338.0', date: '24/12', items: [
     '**Sincronizar agora, no topo:** quando o acesso do Google vence, uma faixa aparece em **qualquer tela**. Um toque volta a sincronizar; o **X** fecha.',
     '**Tarefa que faz parte de um objetivo:** na tarefa, escolha em **Faz parte de**. Ela aparece no objetivo, em **Evolução › Grandes**, sem mudar o progresso dele.',

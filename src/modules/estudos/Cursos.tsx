@@ -198,7 +198,9 @@ export function ImportCoursePage() {
         </div>
         <p className="muted small">
           {fromApp
-            ? 'Quando sair uma parte nova, ela aparece no cartão do curso, em Importar curso. O que você já fez e anotou fica igual.'
+            ? CURSOS_DO_APP.some((c) => c.id === pack?.id && c.partes.length === c.total)
+              ? 'O curso está completo. O que você já fez e anotou fica igual.'
+              : 'Quando sair uma parte nova, ela aparece no cartão do curso, em Importar curso. O que você já fez e anotou fica igual.'
             : 'Curso grande em partes? Peça a próxima parte para a IA (com o mesmo id) e importe aqui de novo: só entra o que for novo.'}
         </p>
       </>
