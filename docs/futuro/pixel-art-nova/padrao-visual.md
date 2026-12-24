@@ -1,6 +1,6 @@
 # Padrão visual da Jornada (pixel art "Hi-Bit")
 
-Proposto pelo Gemini a partir do `inventario.md` e trazido pelo Leonardo em 06/12/2026. **Situação: aguardando aprovação** para virar regra (aí substitui a regra dos "24 pixels" no `CLAUDE.md`).
+Proposto pelo Gemini a partir do `inventario.md` e trazido pelo Leonardo em 06/12/2026. **Situação: em uso no app desde a v0.318.0** (24/12/2026), no lugar da regra dos "24 pixels". Os tamanhos finais seguiram as imagens do Leonardo e estão no catálogo (`catalogo/`): personagem num quadro de 60×86, gatinho 38×34, golem 54×55, cavalinho e unicórnio perto de 72×67, árvore 61×76, casas de 45×47 (casinha) a 90×86 (castelo), itens 32×32, rostos 50×50, regiões e chefões perto de 70×62.
 Imagem de referência do estilo: `referencia.jpg` (rei arqueiro, gato gordinho, cenário e ícones em molduras escuras).
 
 ## 1. Tamanho da grade por categoria

@@ -3,11 +3,11 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /**
- * M19: o app inicial não carrega mais Estudos, Carreira e Jornada. Para abrirem sem internet mesmo na primeira vez,
+ * M19: o app inicial não carrega mais Estudos, Carreira e Jornada (nem os desenhos do Fazer junto, do Destravar). Para abrirem sem internet mesmo na primeira vez,
  * a página leva a lista dos arquivos deles (e dos que o app já abre com ela), e `src/offline.ts` guarda todos no aparelho.
  * Só leitores e editores pesados (PDF, EPUB, editor de texto) seguem como antes: guardados quando usados.
  */
-const MODULOS = /\/modules\/(estudos\/(Estudos|Ciclos|Revisar)|Carreira|Jornada|VocePersonagem)\.tsx$/;
+const MODULOS = /\/(modules\/(estudos\/(Estudos|Ciclos|Revisar)|Carreira|Jornada|VocePersonagem)\.tsx|jornada\/junto\.ts)$/;
 function offlineList(): Plugin {
   return {
     name: 'offline-list',

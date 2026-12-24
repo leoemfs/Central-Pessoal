@@ -10,7 +10,9 @@ import { go } from '../router';
 import { todayISO } from '../utils';
 import { notify } from '../ui';
 import { journeyStats } from '../journey';
-import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, HOMES, itemById, itemIcon, ITEMS, medalIcon, PETS, petIcon, homeIcon, FLAME_ICON, STAR_ICON, jarIcon } from '../jornada/catalog';
+import { HOMES, itemById, ITEMS, PETS } from '../jornada/catalog';
+import { faceIcon } from '../jornada/heroi';
+import { chestIcon, COIN_ICON, GEM_ICON, itemIcon, medalIcon, petIcon, homeIcon, FLAME_ICON, STAR_ICON, jarIcon } from '../jornada/imagens';
 import { mainBox, quaseLa, streakDays, dayNumbers } from '../jornada/home';
 import { balance, planStatus, progress } from '../boxes';
 import { diffDays } from '../habits';
@@ -50,7 +52,7 @@ export function JornadaHud() {
   const look = state.avatar;
   const flame = visitStats(data.settings.visitDays, today).streak;
   const e = state.equipped;
-  const face = avatarIcon(look, { elmo: e.elmo, armadura: e.armadura, botas: e.botas, colar: e.colar });
+  const face = faceIcon(look, e);
   return (
     <div className="jn-hud">
       <div className="jn-hud-row">

@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { npcIcon } from '../jornada/catalog';
+import { npcIcon } from '../jornada/imagens';
 
 const NAMES = { lume: 'Mestra Lume', nina: 'Nina, a mercadora', tork: 'Tork, o ferreiro' } as const;
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

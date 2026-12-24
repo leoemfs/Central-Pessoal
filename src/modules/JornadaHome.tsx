@@ -9,11 +9,13 @@ import { journeyStats, unlockProgress, UNLOCK_DAYS, UNLOCK_WINDOW } from '../jou
 import { ATTRIBUTES } from '../habits';
 import { todayISO } from '../utils';
 import { Chips, notify, Segmented, Sheet, Toggle } from '../ui';
-import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, itemById, itemIcon, petIcon, PETS, RARITY, treeIcon, skyPalette, sunIcon, MOON_ICON, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
-import { HAIRS, SKINS } from '../jornada/artData';
+import { itemById, PETS, RARITY, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
+import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, homeW, itemIcon, npcIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
+import { HAIRS, HEROI_W, SKINS } from '../jornada/heroi';
 import { acquire, availability, equip, shopContext, wardrobeItems, type Availability, type EquipSlot } from '../jornada/rules';
 import type { Item, Slot } from '../jornada/catalog';
 import { classOf, recentAttributes, sinceLastVisit, snapshot, TITLES, wallet, welcomed, welcomeState, type JourneyState, type SinceVisit } from '../jornada/rules';
+import { mainBox } from '../jornada/home';
 import { skyAt, starPositions } from '../jornada/sky';
 import { MetaMissionsCard, MissionsCard, WeekCard } from './JornadaMissoes';
 import { BoxCard, HudTabs, Notices, QuaseLa, Stats3 } from './JornadaTopo';
@@ -25,6 +27,8 @@ import { go, useRoute } from '../router';
 import { journeyTab } from '../jornada/tabs';
 import { Entrevista } from './JornadaEntrevista';
 import { NpcDialog } from './JornadaFala';
+import { landscape, Pot, Px, Rainbow, Shadow, SkyArt, u } from './JornadaCena';
+import { progress } from '../boxes';
 import { TelaCheia } from './JornadaTelaCheia';
 import { GiftCard, HomesView, PetsView, ShopView } from './JornadaPets';
 import { CodexView } from './JornadaCodex';
@@ -33,7 +37,6 @@ import { AttrsCard, ClassesView, ForgeView, TitlesView, UnlocksCard } from './Jo
 
 type FichaTab = 'ficha' | 'titulos' | 'forja' | 'classes';
 import { HowToEarn, LevelUpScreen } from './JornadaPainel';
-import { npcIcon } from '../jornada/catalog';
 
 type Look = { gender: 'f' | 'm'; skin: string; hair: string; name: string };
 const fmt = (n: number) => n.toLocaleString('pt-BR');
@@ -212,10 +215,10 @@ function CreateStep({ look, setLook, step, onNext, nextLabel, onCancel }: { look
     <div className="jn-flow">
       {step && <Steps n={1} />}
       <h1 className="jn-px jn-h1">{onCancel ? 'Mudar aparência' : g(look, 'Crie sua personagem', 'Crie seu personagem')}</h1>
-      <div className="jn-pedestal">
-        <i className="jn-pcloud" style={{ left: '10%', top: '16%', width: 70 }} />
-        <i className="jn-pcloud" style={{ left: '62%', top: '30%', width: 90, animationDelay: '-5s' }} />
-        <img ref={hero} className="jn-hero" alt="Prévia do avatar" src={avatarIcon(look, {})} />
+      <div className="jn-pedestal" style={landscape('manha')}>
+        <SkyArt phase="manha" />
+        <Shadow w={34} />
+        <img ref={hero} className="jn-hero" alt="Prévia do avatar" src={avatarIcon(look, {})} style={{ width: u(HEROI_W) }} />
         {look.name.trim() && <span className="jn-tag">{look.name.trim()}</span>}
       </div>
       <div className="jn-field">
@@ -228,7 +231,7 @@ function CreateStep({ look, setLook, step, onNext, nextLabel, onCancel }: { look
           ))}
         </div>
       </div>
-      <Swatches label="Pele" names={SKIN_NAMES} colors={Object.fromEntries(Object.entries(SKINS).map(([k, v]) => [k, v[0]]))} value={look.skin} onChange={(skin) => change({ ...look, skin })} />
+      <Swatches label="Pele" names={SKIN_NAMES} colors={SKINS} value={look.skin} onChange={(skin) => change({ ...look, skin })} />
       <Swatches label="Cabelo" names={HAIR_NAMES} colors={HAIRS} value={look.hair} onChange={(hair) => change({ ...look, hair })} />
       <div className="jn-field">
         <label htmlFor="jn-nome">Nome</label>
@@ -340,8 +343,8 @@ function WelcomeStep({ onDone }: { onDone: (pet: 'gato' | 'cao') => void }) {
           <div className="jn-pet-pick">
             {(['gato', 'cao'] as const).map((id) => (
               <button key={id} type="button" aria-pressed={pet === id} onClick={() => setPet(id)}>
-                <span className="jn-meadow">
-                  <img alt="" src={petIcon(id)} />
+                <span className="jn-meadow" style={landscape('manha', { x: '0' })}>
+                  <Px src={petIcon(id)} w={petW(id)} />
                 </span>
                 <strong>{petName(id)}</strong>
               </button>
@@ -360,32 +363,26 @@ function WelcomeStep({ onDone }: { onDone: (pet: 'gato' | 'cao') => void }) {
 
 // ---------- Cena ----------
 
-export function JourneyScene({ look, state, activeDays, now }: { look: AvatarLook; state: JourneyState; activeDays: string[]; now: Date }) {
+export function JourneyScene({ look, state, activeDays, now, pot = null }: { look: AvatarLook; state: JourneyState; activeDays: string[]; now: Date; pot?: number | null }) {
   const sky = skyAt(now, activeDays, state.weather);
   const phase = sky.rain ? 'chuva' : sky.phase;
-  const t = skyPalette(phase);
-  const night = sky.phase === 'noite';
-  const outfit = { elmo: state.equipped.elmo, armadura: state.equipped.armadura, botas: state.equipped.botas, arma: state.equipped.arma, colar: state.equipped.colar };
-  const label = `${night ? 'Noite' : sky.phase === 'tarde' ? 'Fim de tarde' : 'Manhã'}${sky.rain ? ' com chuva' : ''}${sky.rainbow ? ' com arco-íris' : ''}${night ? `, ${sky.stars} ${sky.stars === 1 ? 'estrela' : 'estrelas'}` : ''}`;
+  const night = phase === 'noite';
+  const { elmo, armadura, botas, arma, colar, morada, pet } = state.equipped;
+  const label = `${sky.phase === 'noite' ? 'Noite' : sky.phase === 'tarde' ? 'Fim de tarde' : 'Manhã'}${sky.rain ? ' com chuva' : ''}${sky.rainbow ? ' com arco-íris' : ''}${night ? `, ${sky.stars} ${sky.stars === 1 ? 'estrela' : 'estrelas'}` : ''}`;
   return (
-    <div className="jn-scene" role="img" aria-label={`Cena da Jornada: ${label}`} style={{ background: `linear-gradient(${t.sky1}, ${t.sky2})` }}>
+    <div className="jn-scene" role="img" aria-label={`Cena da Jornada: ${label}`} style={landscape(phase)}>
       {night &&
         starPositions(sky.stars).map((s, i) => (
-          <span key={i} className={`jn-star${s.big ? ' big' : ''}`} style={{ left: `${s.x}%`, top: `${s.y * 0.7}%`, animationDelay: `${s.delay}s` }} />
+          <span key={i} className={`jn-star${s.big ? ' big' : ''}`} style={{ left: `${s.x}%`, top: `${s.y * 0.45}%`, animationDelay: `${s.delay}s` }} />
         ))}
-      {!sky.rain && <img className={`jn-sun${night ? ' moon' : ''}`} alt="" src={night ? MOON_ICON : sunIcon(t.sun)} />}
-      {!night && (
-        <>
-          <i className="jn-pcloud" style={{ background: t.cloud, left: '12%', top: '14%', width: 60 }} />
-          <i className="jn-pcloud" style={{ background: t.cloud, left: '56%', top: '26%', width: 80, animationDelay: '-5s' }} />
-        </>
-      )}
-      {sky.rainbow && <span className="jn-rainbow" />}
-      <div className="jn-ground" style={{ background: t.ground, borderTopColor: t.grass }} />
-      <img className={`jn-home${state.equipped.morada === 'torre' ? ' tall' : ''}`} src={homeIcon(state.equipped.morada, phase)} alt="" />
-      <img className="jn-tree" src={treeIcon(phase)} alt="" />
-      <img className="jn-avatar" src={avatarIcon(look, outfit)} alt="" />
-      {state.equipped.pet && <img className="jn-pet" src={petIcon(state.equipped.pet, state.petStyle[state.equipped.pet])} alt="" />}
+      <SkyArt phase={phase} />
+      {sky.rainbow && <Rainbow />}
+      <Px className={`jn-home ${morada}`} src={homeIcon(morada, phase)} w={homeW(morada)} />
+      <Px className="jn-tree" src={treeIcon(phase)} w={TREE_W} />
+      <Pot className="jn-pot" pct={pot} />
+      <Shadow w={32} />
+      <Px className="jn-avatar" src={avatarIcon(look, { elmo, armadura, botas, arma, colar })} w={HEROI_W} />
+      {pet && <Px className="jn-pet" src={petIcon(pet, state.petStyle[pet])} w={petW(pet)} style={{ left: `min(50% + ${u(22)}, 100% - ${u(petW(pet) + 2)})` }} />}
       {sky.rain && <div className="jn-rain" />}
     </div>
   );
@@ -503,6 +500,8 @@ export function JornadaHome() {
   const title = TITLES.find((x) => x.id === state.title);
   const gk = look.gender;
   const levelUp = state.levelSeen > 0 && s.level > state.levelSeen;
+  const box = mainBox(data);
+  const pot = box && progress(box);
 
   return (
     <>
@@ -529,7 +528,7 @@ export function JornadaHome() {
         />
       )}
       <button type="button" className="jn-scene-btn jn-scene-main" aria-label="Ver o personagem em tela cheia" onClick={() => setFull(true)}>
-        <JourneyScene look={look} state={state} activeDays={data.settings.activeDays} now={now} />
+        <JourneyScene look={look} state={state} activeDays={data.settings.activeDays} now={now} pot={pot} />
       </button>
       <div className="jn-nameplate">
         <span className="jn-title-tag jn-px">{(title ? title[gk] : 'Sem título').toUpperCase()}</span>
@@ -654,6 +653,7 @@ export function JornadaHome() {
           level={s.level}
           title={title ? title[gk] : null}
           cls={cls}
+          pot={pot}
           onSlot={(x) => {
             setFull(false);
             if (x === 'pet') go('jornada/pet');

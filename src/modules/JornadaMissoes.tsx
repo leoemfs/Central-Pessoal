@@ -15,7 +15,7 @@ import { Field, Icon, MoneyInput, notify, Sheet, type IconName } from '../ui';
 import { balance, deposit, progress, removeMove } from '../boxes';
 import { floatTexts, flyCoins } from './jornadaFx';
 import { campaign } from '../jornada/campaign';
-import { COIN_ICON, jarIcon } from '../jornada/catalog';
+import { COIN_ICON, jarIcon } from '../jornada/imagens';
 import { missionsToday, missionsWeek, type Mission } from '../jornada/missions';
 import { META_MISSION, metaMissions } from '../metaMissoes';
 import { blocksFor, markBlock } from '../rotinas';

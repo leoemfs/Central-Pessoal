@@ -9,17 +9,33 @@ import { useStore } from '../store';
 import { go } from '../router';
 import { todayISO } from '../utils';
 import { Fullscreen, Icon, notify } from '../ui';
-import { avatarIcon, chestIcon, homeIcon, itemById, itemIcon, medalIcon, npcIcon, bossIcon, regionIcon, FLAG_ICON, treeIcon } from '../jornada/catalog';
+import { itemById, PETS } from '../jornada/catalog';
+import { avatarIcon, chestIcon, homeIcon, itemIcon, medalIcon, npcIcon, petIcon, bossIcon, regionIcon, FLAG_ICON } from '../jornada/imagens';
+import { LAKE_W, lakeSrc, MAP_DECOR, MAP_TILE, mapDecorSrc, mapSrc, STEP_W, stepSrc, type MapDecor } from '../jornada/arteMapa';
 import { bossDays, bossMax, campaign, clearChapter, startBoss, type Chapter } from '../jornada/campaign';
-import { TITLES } from '../jornada/rules';
+import { BOSS_PETS, TITLES } from '../jornada/rules';
 import { NpcDialog } from './JornadaFala';
 import { confetti } from './jornadaFx';
 
 const NPC_NAMES = { lume: 'Mestra Lume', nina: 'Nina, a mercadora', tork: 'Tork, o ferreiro' } as const;
-const DECOR: [number, number][] = [[8, 45], [88, 60], [52, 40], [90, 33], [10, 18], [84, 90]];
+/** Enfeites do mapa (em %). Os que ficariam em cima do caminho não aparecem. */
+const DECOR: [number, number, MapDecor][] = [
+  [6, 44, 'arvore'],
+  [92, 57, 'pinheiro'],
+  [86, 60, 'pinheiro'],
+  [93, 27, 'arvore'],
+  [6, 15, 'pinheiro'],
+  [12, 18, 'pinheiro'],
+  [48, 33, 'arvore'],
+  [94, 80, 'arvore'],
+  [50, 92, 'pedra'],
+  [47, 63, 'pinheiro'],
+  [92, 9, 'pedra'],
+  [7, 68, 'pedra'],
+];
 
 /** Posições no mapa (de baixo para cima, alternando lados), como na prévia. */
-const pos = (i: number, n: number) => ({ x: i === n - 1 ? 44 : i % 2 === 0 ? 24 : 70, y: Math.round(90 - i * (83 / Math.max(1, n - 1))) });
+const pos = (i: number, n: number) => ({ x: i === n - 1 ? 44 : i % 2 === 0 ? 24 : 70, y: Math.round(89 - i * (78 / Math.max(1, n - 1))) });
 
 function titleOf(id: string, gender: 'f' | 'm') {
   const i = TITLES.findIndex((t) => t.id === id);
@@ -28,13 +44,15 @@ function titleOf(id: string, gender: 'f' | 'm') {
 }
 
 function Rewards({ ch, gender }: { ch: Chapter; gender: 'f' | 'm' }) {
+  const pet = PETS.find((p) => p.id === BOSS_PETS[ch.id]);
   const it = ch.reward.item ? itemById(ch.reward.item) : null;
   const t = titleOf(ch.reward.title, gender);
-  const parts = [it?.name, ch.reward.home ? 'Castelo' : null, `título ${t.name}`, `baú ${ch.reward.chest === 'prata' ? 'de prata' : ch.reward.chest === 'cristal' ? 'de cristal' : 'dourado'}`].filter(Boolean);
+  const parts = [pet?.name, it?.name, ch.reward.home ? 'Castelo' : null, `título ${t.name}`, `baú ${ch.reward.chest === 'prata' ? 'de prata' : ch.reward.chest === 'cristal' ? 'de cristal' : 'dourado'}`].filter(Boolean);
   return (
     <div className="jn-cp-rewards">
       <span className="muted small">Recompensas</span>
       <div>
+        {pet && <img alt={pet.name} src={petIcon(pet.id)} />}
         {it && <img alt={it.name} src={itemIcon(it)} />}
         {ch.reward.home && <img alt="Castelo" src={homeIcon(ch.reward.home)} />}
         <img alt="Título" src={t.icon} style={{ width: 22 }} />
@@ -76,19 +94,22 @@ export function CampanhaView() {
     const done = state.camp.cleared.some((c) => c.id === v.chapters[i].id);
     for (let k = 1; k < 9; k++) {
       const t = k / 9;
-      path.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 4, done });
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 4;
+      // Embaixo da região vem o nome dela: ali o caminho para, para não passar por trás das letras.
+      if (!(Math.abs(x - b.x) < 16 && y - b.y > 2 && y - b.y < 9)) path.push({ x, y, done });
     }
   }
-  const tree = treeIcon('manha');
+  const decor = DECOR.filter(([x, y]) => path.every((s) => Math.hypot((s.x - x) * 3.8, (s.y - y) * 5) > 24));
   return (
     <>
-      <div className="jn-cp-map" role="group" aria-label="Mapa da campanha">
-        <span className="jn-cp-lake" aria-hidden="true" />
-        {DECOR.map(([x, y], i) => (
-          <img key={i} className="jn-cp-decor" alt="" src={tree} style={{ left: `${x}%`, top: `${y}%` }} />
+      <div className="jn-cp-map" role="group" aria-label="Mapa da campanha" style={{ backgroundImage: `url(${mapSrc()})`, backgroundSize: MAP_TILE }}>
+        <img className="jn-cp-decor" alt="" src={lakeSrc()} width={LAKE_W} style={{ left: '84%', top: '94%' }} />
+        {decor.map(([x, y, id], i) => (
+          <img key={i} className="jn-cp-decor" alt="" src={mapDecorSrc(id)} width={MAP_DECOR[id]} style={{ left: `${x}%`, top: `${y}%` }} />
         ))}
         {path.map((s, i) => (
-          <i key={i} className={`jn-cp-step${s.done ? ' done' : ''}`} style={{ left: `${s.x.toFixed(1)}%`, top: `${s.y.toFixed(1)}%` }} />
+          <img key={i} className="jn-cp-decor" alt="" src={stepSrc(s.done)} width={STEP_W} style={{ left: `${s.x.toFixed(1)}%`, top: `${s.y.toFixed(1)}%` }} />
         ))}
         {v.chapters.map((c, i) => {
           const p = pos(i, n);

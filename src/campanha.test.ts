@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyData as emptyData0, normalizeHabit } from './data.ts';
 import type { AppData } from './types.ts';
 import { campaign, campaignIds, chapters, clearChapter } from './jornada/campaign.ts';
-import { defaultJourneyState, earnedChests, equip, normalizeJourney, titleProgress, attributes, type JourneyState } from './jornada/rules.ts';
+import { acquirePlace, BOSS_PETS, defaultJourneyState, earnedChests, equip, petGoals, placeAvailability, shopContext, normalizeJourney, titleProgress, attributes, type JourneyState } from './jornada/rules.ts';
 import { defaultProfile } from './jornada/interview.ts';
 
 // Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
@@ -79,4 +79,22 @@ test('N2.10b: chefe aparece, cada missão é um golpe, foge sem perda e, vencido
   const won = clearChapter(easy, v, '2026-11-15');
   assert.ok(won.owned.includes('mantoFloresta'));
   assert.equal(won.camp.boss, null);
+});
+
+test('campanha: vencer o chefe libera o pet da região, mesmo antes do nível ou dos dias pedidos', () => {
+  const s = arrived();
+  for (const [region, pet] of Object.entries(BOSS_PETS)) {
+    const won: JourneyState = { ...s, camp: { ...s.camp, cleared: [{ id: region, at: DAY }] } };
+    const before = { ...emptyData(), journey: s };
+    const after = { ...emptyData(), journey: won };
+    assert.equal(placeAvailability('pet', pet, s, shopContext(before, s, DAY)).status, 'bau', `${pet}: ainda não`);
+    assert.equal(placeAvailability('pet', pet, won, shopContext(after, won, DAY)).status, 'liberar', `${pet}: liberado`);
+    const got = acquirePlace('pet', pet, won, shopContext(after, won, DAY)) as JourneyState;
+    assert.ok(got.owned.includes(pet));
+    assert.equal(placeAvailability('pet', pet, got, shopContext(after, got, DAY)).status, 'tem');
+  }
+  // O Golem só vem pelo chefe: o Codex mostra 0 de 1 e, depois de vencer, 1 de 1.
+  const golem = (id: string[]) => petGoals({ ...emptyData(), journey: { ...s, camp: { ...s.camp, cleared: id.map((x) => ({ id: x, at: DAY })) } } }, DAY).golem;
+  assert.deepEqual([golem([]).have, golem(['floresta']).have, golem(['montanha']).have], [0, 0, 1]);
+  assert.ok(!golem([]).hint.includes('em breve'));
 });
