@@ -82,6 +82,8 @@ test('E74: menu e coluna abertos por padrão; escolha guardada', () => {
   const d = normalize({});
   assert.equal(d.settings.menuCollapsed, false);
   assert.equal(d.settings.sideCollapsed, false);
+  assert.equal(d.settings.noticesTall, false);
+  assert.equal(normalize({ settings: { noticesTall: true } }).settings.noticesTall, true);
   const s = normalize({ settings: { menuCollapsed: true, sideCollapsed: true } }).settings;
   assert.equal(s.menuCollapsed && s.sideCollapsed, true);
 });

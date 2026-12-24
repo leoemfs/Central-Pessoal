@@ -23,6 +23,7 @@
 
 ## Coluna de Notificações (E87)
 - **1280 px ou mais:** Notificações em cima (rolagem própria), "Sempre à vista" embaixo; um só » recolhe tudo. O sino sai do topo. Recolhida, o sino com o número é o primeiro ícone da faixa.
+- **Expandir (E91, v0.324.0):** a seta ao lado do » leva as Notificações à coluna inteira, e Sempre à vista vira uma linha embaixo.
 - **1000 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
 - **Menos de 1000 px:** sino no topo, como antes (entre 900 e 999 a coluna espremeria os widgets).
 

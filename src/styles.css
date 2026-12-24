@@ -19525,6 +19525,34 @@ button.row-link {
   .quick > .quick-head {
     padding-top: 14px;
   }
+  /* E91: Notificações expandidas: a coluna inteira, com Sempre à vista numa linha embaixo. */
+  .quick.tall > .ncol {
+    flex: 1;
+    max-height: none;
+  }
+  .quick-more {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 22px 0 16px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .quick-more:hover {
+    background: var(--raised);
+    color: var(--text);
+  }
+  .quick-more b {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
 }
 .ncol {
   display: flex;
