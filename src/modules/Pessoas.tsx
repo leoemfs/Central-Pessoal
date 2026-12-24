@@ -100,6 +100,7 @@ export function PessoasPage({ route }: ViewProps) {
         tabs={
           people.length > 0 && (
             <Chips<PersonGroup | 'todas'>
+              filter
               label="Grupo"
               value={group}
               onChange={setGroup}
