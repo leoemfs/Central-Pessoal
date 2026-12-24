@@ -8,10 +8,13 @@ import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Fullscreen } from '../ui';
 import { ATTRIBUTES } from '../habits';
-import { avatarIcon, homeIcon, HOMES, itemById, itemIcon, PETS, petIcon, RARITY, skyPalette, treeIcon, sunIcon, MOON_ICON, type AvatarLook, type Slot } from '../jornada/catalog';
+import { HOMES, itemById, PETS, RARITY, type AvatarLook, type Slot } from '../jornada/catalog';
+import { HEROI_W } from '../jornada/heroi';
+import { artW, avatarIcon, faceOf, HEART_ICON, homeIcon, homeW, itemIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
 import { classOf, equip, nextInSlot, type JourneyState } from '../jornada/rules';
 import { hash01 } from '../jornada/rules';
 import { skyAt, starPositions, starsTonight } from '../jornada/sky';
+import { landscape, Px, Shadow, SkyArt } from './JornadaCena';
 
 type Sky = 'auto' | 'manha' | 'tarde' | 'noite' | 'chuva';
 const SKY_NAMES: Record<Exclude<Sky, 'auto'>, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', chuva: 'Chuva' };
@@ -73,7 +76,6 @@ export function TelaCheia({
   const [jump, setJump] = useState(0);
   const real = skyAt(now, activeDays, state.weather);
   const phase = sky === 'auto' ? (real.rain ? 'chuva' : real.phase) : sky;
-  const t = skyPalette(phase);
   const night = phase === 'noite';
   const rain = phase === 'chuva';
   const stars = night ? starsTonight(activeDays, todayISO()) : 0;
@@ -86,45 +88,33 @@ export function TelaCheia({
   const floatId = state.equipped.magico ?? state.equipped.anel;
   const artifact = floatId ? itemById(floatId) : null;
   const pet = state.equipped.pet ? PETS.find((p) => p.id === state.equipped.pet) : null;
+  // Pet grande (cavalo, dragão…) fica atrás do personagem, parado; os pequenos passeiam na frente.
+  const big = !!pet && petW(pet.id) > 50;
   const home = HOMES.find((h) => h.id === state.equipped.morada) ?? HOMES[0];
   const outfit = { elmo: state.equipped.elmo, armadura: state.equipped.armadura, botas: state.equipped.botas, arma: state.equipped.arma, colar: state.equipped.colar };
   const drops = rain ? Array.from({ length: 46 }, (_, i) => ({ x: Math.round(hash01(`gota:${i}`, 1) * 100), d: (0.6 + hash01(`gota:${i}`, 2) * 0.6).toFixed(2), w: (hash01(`gota:${i}`, 3) * 1.2).toFixed(2) })) : [];
 
   return (
     <Fullscreen label="Personagem em tela cheia" className="jn-fs" onClose={onClose}>
-      <div className={`jn-fs-stage${rain ? ' rain' : ''}`} style={{ background: `linear-gradient(${t.sky1} 0%, ${t.sky2} 62%)` }}>
+      <div className={`jn-fs-stage${rain ? ' rain' : ''}`} style={landscape(phase, { ground: 44, sky: 150 })}>
         {night &&
           starPositions(stars).map((s, i) => (
             <span key={i} className={`jn-fs-star${s.big ? ' big' : ''}`} style={{ left: `${s.x}%`, top: `${s.y * 0.55}%`, animationDelay: `${s.delay}s` }} />
           ))}
-        {night && <img className="jn-fs-moon" alt="" src={MOON_ICON} />}
+        <SkyArt phase={phase} />
         {night && <span className="jn-fs-shoot" />}
-        {!night && !rain && <img className="jn-fs-sun" alt="" src={sunIcon(t.sun)} style={{ top: phase === 'tarde' ? '40%' : '33%' }} />}
-        {!night && (
-          <>
-            <i className="jn-fs-cloud" style={{ background: t.cloud, left: '8%', top: '14%', width: 84 }} />
-            <i className="jn-fs-cloud" style={{ background: t.cloud, left: '58%', top: '24%', width: 64, animationDelay: '-6s' }} />
-            <i className="jn-fs-cloud" style={{ background: t.cloud, left: '30%', top: '36%', width: 72, animationDelay: '-3s' }} />
-          </>
-        )}
-        <div className="jn-fs-hill" style={{ background: t.leafShade }} />
-        <img className={`jn-fs-home${home.id === 'torre' ? ' tall' : ''}`} src={homeIcon(home.id, phase)} alt={home.name} />
-        <img className="jn-fs-tree" src={treeIcon(phase)} alt="" />
-        <div className="jn-fs-ground" style={{ background: t.ground, borderTopColor: t.grass }} />
-        <div className="jn-fs-path" style={{ background: t.path }} />
+        <Px className={`jn-fs-home ${home.id}`} src={homeIcon(home.id, phase)} w={homeW(home.id)} alt={home.name} />
+        <Px className="jn-fs-tree" src={treeIcon(phase)} w={TREE_W} />
         {pet && (
-          <button type="button" className="jn-fs-pet" aria-label={`Fazer carinho em ${state.petNames[pet.id] || pet.name.toLowerCase()}`} onClick={() => setHearts((h) => h + 1)}>
-            <img src={petIcon(pet.id, state.petStyle[pet.id])} alt="" />
-            {hearts > 0 && (
-              <span key={hearts} className="jn-fs-heart" aria-hidden="true">
-                ♥
-              </span>
-            )}
+          <button type="button" className={`jn-fs-pet${big ? (faceOf(pet.id).left ? ' big left' : ' big') : ''}`} aria-label={`Fazer carinho em ${state.petNames[pet.id] || pet.name.toLowerCase()}`} onClick={() => setHearts((h) => h + 1)}>
+            <Px src={petIcon(pet.id, state.petStyle[pet.id])} w={petW(pet.id)} />
+            {hearts > 0 && <Px key={hearts} className="jn-fs-heart" src={HEART_ICON} w={artW('s:coracao')} />}
           </button>
         )}
         {artifact && <img className="jn-fs-artifact" src={itemIcon(artifact)} alt={artifact.name} style={{ filter: `drop-shadow(0 0 10px ${RARITY[artifact.rarity].color})` }} />}
+        <Shadow w={34} />
         <button type="button" className={`jn-fs-hero${jump ? ' jump' : ''}`} key={jump} aria-label={`${look.name || 'Personagem'}: tocar para pular`} onClick={() => setJump((j) => j + 1)}>
-          <img src={avatarIcon(look, outfit)} alt="" />
+          <Px src={avatarIcon(look, outfit)} w={HEROI_W} />
         </button>
         {rain && (
           <div className="jn-fs-rain" aria-hidden="true">

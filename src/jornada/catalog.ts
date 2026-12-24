@@ -1,16 +1,8 @@
 /**
- * Catálogo da Jornada: equipamentos, pets e moradas, com raridade, como obter e a arte de cada um.
- * Tudo aqui é dado fixo; as regras (quem pode ter o quê) ficam em rules.ts.
+ * Catálogo da Jornada: equipamentos, pets e moradas, com raridade e como obter.
+ * Tudo aqui é dado fixo; as regras (quem pode ter o quê) ficam em rules.ts e os desenhos, em imagens.ts
+ * (separados para o Início não carregar a arte toda).
  */
-import { grid, sprite, toSvg, type Grid, type Palette } from './art.ts';
-import { HAIRS, SKINS, SKY_PALETTES } from './artData.ts';
-import { PET_SPRITES } from './petsData.ts';
-import { PETS24 } from './pets24.ts';
-import { avatar24, hd24, itemIcon24 } from './avatar24.ts';
-import { avatarBust, DOLL_PAW, dollGrid, juntoScene } from './junto.ts';
-import { PX } from './px.ts';
-import { cabana24, casinha24, castelinho24, castelo24, moon24, sun24, torre24, tree24 } from './scene24.ts';
-
 export type AttrCode = 'FOR' | 'AGI' | 'INT' | 'RES' | 'SAB' | 'DIS';
 export const ATTR_CODES: AttrCode[] = ['FOR', 'AGI', 'INT', 'RES', 'SAB', 'DIS'];
 export type Attrs = Record<AttrCode, number>;
@@ -67,31 +59,58 @@ export interface Item {
   effect?: string;
 }
 
-// Catálogo da "Prévia da Jornada" (px.ts, 49 itens), com os preços e liberações por atributo da prévia (app.js).
-const PRICE: Record<string, number> = { perola: 500, anelFerro: 120, arcoCurto: 150, arcoLongo: 650, capuz: 150, elmo: 600, gibao: 200, malha: 700, couro: 120, ferro: 500, espada: 650, galho: 150, cajado: 650 };
-const UNLOCK: Record<string, Partial<Attrs>> = { denteLobo: { FOR: 60 }, anelFoco: { INT: 60 }, arcoElfico: { AGI: 80 }, chapeu: { INT: 50 }, manto: { SAB: 50 }, placas: { FOR: 80 }, rubi: { FOR: 100 }, pena: { AGI: 40 }, bracelete: { FOR: 40 }, grimorio: { INT: 40 }, gota: { RES: 40 }, lanterna: { SAB: 40 }, ampulheta: { DIS: 40 } };
-const STARTERS = ['aprendiz', 'sapatos', 'madeira'];
-/** +10% de XP nos hábitos de um atributo (o efeito diz "+10% XP em hábitos de ..."). */
-const BOOSTS: Record<string, AttrCode> = { pena: 'AGI', bracelete: 'FOR', grimorio: 'INT', gota: 'RES', lanterna: 'SAB', ampulheta: 'DIS', anelFoco: 'INT', denteLobo: 'FOR' };
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const ITEMS: Item[] = (PX.ITEMS as any[]).map((r) => {
-  const it: Item = { id: r.id, slot: r.slot, name: r.name, rarity: r.rarity };
-  if (r.kind) it.weapon = r.kind;
-  if (STARTERS.includes(r.id)) it.starter = true;
-  if (PRICE[r.id]) it.price = PRICE[r.id];
-  if (UNLOCK[r.id]) {
-    it.attrUnlock = UNLOCK[r.id];
-    it.chest = true;
-  }
-  if (r.req) it.req = r.req;
-  if (r.id === 'fenix') it.extra = { cleanAfterSlip: 30 };
-  if (r.crystals) it.crystals = r.crystals;
-  if (BOOSTS[r.id]) it.boosts = BOOSTS[r.id];
-  if (r.campaign) it.campaign = r.campaign;
-  if (r.effect) it.effect = r.effect;
-  return it;
-});
+/** Os 49 itens (nomes, raridades, preços e liberações vieram da "Prévia da Jornada"). O desenho de cada um fica em imagens.ts. */
+export const ITEMS: Item[] = [
+  { id: 'capuz', slot: 'elmo', name: 'Capuz de couro', rarity: 'comum', price: 150 },
+  { id: 'elmo', slot: 'elmo', name: 'Elmo de ferro', rarity: 'raro', price: 600 },
+  { id: 'chapeu', slot: 'elmo', name: 'Chapéu de mago', rarity: 'epico', attrUnlock: { INT: 50 }, chest: true },
+  { id: 'coroa', slot: 'elmo', name: 'Coroa de cristal', rarity: 'mistico', req: { DIS: 100 }, crystals: 3, effect: '+1 cristal por mês com todas as contas pagas no prazo.' },
+  { id: 'aprendiz', slot: 'armadura', name: 'Túnica de aprendiz', rarity: 'comum', starter: true },
+  { id: 'gibao', slot: 'armadura', name: 'Gibão de couro', rarity: 'comum', price: 200 },
+  { id: 'malha', slot: 'armadura', name: 'Cota de malha', rarity: 'raro', price: 700 },
+  { id: 'manto', slot: 'armadura', name: 'Manto arcano', rarity: 'raro', attrUnlock: { SAB: 50 }, chest: true },
+  { id: 'placas', slot: 'armadura', name: 'Armadura de placas', rarity: 'epico', attrUnlock: { FOR: 80 }, chest: true },
+  { id: 'cristal', slot: 'armadura', name: 'Armadura de cristal', rarity: 'mistico', req: { RES: 150 }, crystals: 5, effect: 'Uma vez por semana, um dia perdido não quebra a sequência da Jornada.' },
+  { id: 'sapatos', slot: 'botas', name: 'Sapatos simples', rarity: 'comum', starter: true },
+  { id: 'couro', slot: 'botas', name: 'Botas de couro', rarity: 'comum', price: 120 },
+  { id: 'ferro', slot: 'botas', name: 'Botas de ferro', rarity: 'raro', price: 500 },
+  { id: 'aladas', slot: 'botas', name: 'Botas aladas', rarity: 'mistico', req: { AGI: 100 }, crystals: 3, effect: 'O pet acompanha mais rápido e as caminhadas dão +10% de XP.' },
+  { id: 'madeira', slot: 'arma', name: 'Espada de madeira', rarity: 'comum', weapon: 'espada', starter: true },
+  { id: 'espada', slot: 'arma', name: 'Espada de ferro', rarity: 'raro', weapon: 'espada', price: 650 },
+  { id: 'rubi', slot: 'arma', name: 'Lâmina rubi', rarity: 'epico', weapon: 'espada', attrUnlock: { FOR: 100 }, chest: true },
+  { id: 'aurora', slot: 'arma', name: 'Espada da aurora', rarity: 'mistico', weapon: 'espada', req: { FOR: 150, DIS: 60 }, crystals: 5, effect: 'Subir de nível dá um baú raro extra.' },
+  { id: 'galho', slot: 'arma', name: 'Cajado de galho', rarity: 'comum', weapon: 'cajado', price: 150 },
+  { id: 'cajado', slot: 'arma', name: 'Cajado de cristal', rarity: 'raro', weapon: 'cajado', price: 650 },
+  { id: 'estelar', slot: 'arma', name: 'Cajado estelar', rarity: 'mistico', weapon: 'cajado', req: { INT: 150, SAB: 60 }, crystals: 5, effect: 'Cada página/estudo registrado dá +1 ouro extra.' },
+  { id: 'pena', slot: 'magico', name: 'Pena do vento', rarity: 'raro', attrUnlock: { AGI: 40 }, chest: true, boosts: 'AGI', effect: '+10% XP em hábitos de Agilidade.' },
+  { id: 'bracelete', slot: 'anel', name: 'Bracelete do titã', rarity: 'raro', attrUnlock: { FOR: 40 }, chest: true, boosts: 'FOR', effect: '+10% XP em hábitos de Força.' },
+  { id: 'grimorio', slot: 'magico', name: 'Grimório', rarity: 'raro', attrUnlock: { INT: 40 }, chest: true, boosts: 'INT', effect: '+10% XP em hábitos de Inteligência.' },
+  { id: 'gota', slot: 'colar', name: 'Amuleto da gota', rarity: 'raro', attrUnlock: { RES: 40 }, chest: true, boosts: 'RES', effect: '+10% XP em hábitos de Resistência.' },
+  { id: 'lanterna', slot: 'magico', name: 'Lanterna da sabedoria', rarity: 'raro', attrUnlock: { SAB: 40 }, chest: true, boosts: 'SAB', effect: '+10% XP em hábitos de Sabedoria.' },
+  { id: 'ampulheta', slot: 'magico', name: 'Ampulheta', rarity: 'raro', attrUnlock: { DIS: 40 }, chest: true, boosts: 'DIS', effect: '+10% XP em hábitos de Disciplina.' },
+  { id: 'coracao', slot: 'colar', name: 'Coração de cristal', rarity: 'mistico', req: { RES: 100, DIS: 100 }, crystals: 4, effect: 'Recaída não zera o progresso do baú de cristal.' },
+  { id: 'olho', slot: 'magico', name: 'Olho do oráculo', rarity: 'mistico', req: { SAB: 100, INT: 100 }, crystals: 4, effect: 'Cada revisão semanal dá +1 cristal.' },
+  { id: 'fenix', slot: 'magico', name: 'Pena da fênix', rarity: 'mistico', req: { AGI: 80 }, extra: { cleanAfterSlip: 30 }, crystals: 4, effect: 'Depois de uma recaída, os 7 dias seguintes valem XP em dobro.' },
+  { id: 'polar', slot: 'magico', name: 'Estrela polar', rarity: 'mistico', req: { FOR: 60, AGI: 60, INT: 60, RES: 60, SAB: 60, DIS: 60 }, crystals: 6, effect: '+10% de XP e ouro em tudo. O céu ganha uma constelação.' },
+  { id: 'mantoFloresta', slot: 'armadura', name: 'Manto da floresta', rarity: 'epico', campaign: 'floresta', effect: 'Só existe na campanha. Quem vestiu enfrentou o Lobo da Preguiça.' },
+  { id: 'braceleteMercador', slot: 'anel', name: 'Bracelete do mercador', rarity: 'epico', campaign: 'mercado', effect: '+5% de ouro em tudo.' },
+  { id: 'botasPantano', slot: 'botas', name: 'Botas do pântano', rarity: 'epico', campaign: 'pantano', effect: 'Só existe na campanha. Atravessaram o Pântano das Tentações.' },
+  { id: 'cajadoSaber', slot: 'arma', name: 'Cajado do saber', rarity: 'epico', weapon: 'cajado', campaign: 'torre', effect: '+10% de XP em leitura e estudo.' },
+  { id: 'armaduraMontanha', slot: 'armadura', name: 'Armadura da montanha', rarity: 'epico', campaign: 'montanha', effect: 'Só existe na campanha. Forjada por Tork no topo da montanha.' },
+  { id: 'laminaOrdem', slot: 'arma', name: 'Lâmina da ordem', rarity: 'mistico', weapon: 'espada', campaign: 'castelo', effect: 'Venceu o Senhor do Caos. +10% de XP e ouro em tudo.' },
+  { id: 'armaduraArena', slot: 'armadura', name: 'Armadura da arena', rarity: 'epico', campaign: 'arena', effect: 'Só existe na campanha. Ganha quem tira o Ogro do Sofá.' },
+  { id: 'lanternaCalma', slot: 'magico', name: 'Lanterna da calma', rarity: 'epico', campaign: 'jardim', effect: '+10% de XP em meditação e diário.' },
+  { id: 'perola', slot: 'colar', name: 'Colar de pérola', rarity: 'raro', price: 500, effect: '+10% de ouro nos dias com todas as missões feitas.' },
+  { id: 'denteLobo', slot: 'colar', name: 'Colar de dente de lobo', rarity: 'epico', attrUnlock: { FOR: 60 }, chest: true, boosts: 'FOR', effect: '+10% de XP em hábitos de Força.' },
+  { id: 'anelFerro', slot: 'anel', name: 'Anel de ferro', rarity: 'comum', price: 120, effect: 'Simples e firme. O primeiro anel de muita gente.' },
+  { id: 'anelFoco', slot: 'anel', name: 'Anel do foco', rarity: 'raro', attrUnlock: { INT: 60 }, chest: true, boosts: 'INT', effect: '+10% de XP em hábitos de Inteligência.' },
+  { id: 'anelAurora', slot: 'anel', name: 'Anel da aurora', rarity: 'mistico', req: { DIS: 120, INT: 80 }, crystals: 5, effect: 'O primeiro presente do dia vale o dobro.' },
+  { id: 'grimorioEstrelas', slot: 'magico', name: 'Grimório das estrelas', rarity: 'mistico', req: { INT: 150, SAB: 100 }, crystals: 6, effect: 'Cada registro no diário acende uma estrela extra no céu.' },
+  { id: 'arcoCurto', slot: 'arma', name: 'Arco curto', rarity: 'comum', weapon: 'arco', price: 150 },
+  { id: 'arcoLongo', slot: 'arma', name: 'Arco longo de teixo', rarity: 'raro', weapon: 'arco', price: 650 },
+  { id: 'arcoElfico', slot: 'arma', name: 'Arco élfico', rarity: 'epico', weapon: 'arco', attrUnlock: { AGI: 80 }, chest: true },
+  { id: 'arcoVento', slot: 'arma', name: 'Arco do vento', rarity: 'mistico', weapon: 'arco', req: { AGI: 150, RES: 60 }, crystals: 5, effect: 'As flechas voltam sozinhas: +1 ouro em cada missão de Agilidade.' },
+];
 
 /** Espaços que abrem mais tarde: o segundo anel no nível 20. */
 export const RING2_LEVEL = 20;
@@ -144,65 +163,14 @@ export const HOMES: Home[] = [
 export const STARTER_ITEMS = ITEMS.filter((i) => i.starter).map((i) => i.id);
 export const itemById = (id: string) => ITEMS.find((i) => i.id === id);
 
-// ---------- Arte ----------
+// ---------- Cena e personagem ----------
 
 export type SkyPhase = 'manha' | 'tarde' | 'noite' | 'chuva';
-export type SkyPalette = (typeof SKY_PALETTES)['manha'];
-export const skyPalette = (phase: SkyPhase): SkyPalette => SKY_PALETTES[phase];
-
-/** Ícone do item (arte da prévia). */
-export const itemIcon = (item: Item): string => {
-  // R4a: ícones com o dobro de pixels, do mesmo tamanho na tela.
-  const raw = PX.find(item.id);
-  const g = raw ? itemIcon24(raw) : null;
-  return g ? toSvg(g, 2) : PX.itemIcon(raw);
-};
-
-/** Pet com a pelagem escolhida (a primeira, se nenhuma). */
-export function petIcon(id: string, variant?: string | null): string {
-  const p = PET_SPRITES[id] ?? PET_SPRITES.gato;
-  const v = p.variants.find((x) => x.id === variant) ?? p.variants[0];
-  // R2: pets já redesenhados com o dobro de pixels saem do mesmo tamanho.
-  const hd = PETS24[id];
-  if (hd) return toSvg(grid(hd.rows, hd.pal(v.pal), p.w * 2), 2);
-  return sprite(p.rows, v.pal, p.w);
-}
-
-// ---------- Moradas ----------
-
-export function homeGrid(id: string, phase: SkyPhase): Grid {
-  const t = skyPalette(phase);
-  switch (id) {
-    case 'cabana':
-      return cabana24();
-    case 'casinha':
-      return casinha24(t, false);
-    case 'pedra':
-      return casinha24(t, true);
-    case 'torre':
-      return torre24(t);
-    case 'castelinho':
-      return castelinho24(t);
-    default:
-      return castelo24(t);
-  }
-}
-/** Desenhadas com o dobro de pixels (R1) e mostradas do mesmo tamanho de antes. */
-export const homeIcon = (id: string, phase: SkyPhase = 'manha') => toSvg(homeGrid(id, phase), 2);
-
-export function treeIcon(phase: SkyPhase): string {
-  return toSvg(tree24(skyPalette(phase)), 2);
-}
-/** Sol e lua de 24 pixels (R1). */
-export const sunIcon = (color: string) => toSvg(sun24(color), 2);
-export const MOON_ICON = toSvg(moon24(), 2);
-
-// ---------- Avatar ----------
 
 export interface AvatarLook {
   gender: 'f' | 'm';
-  skin: keyof typeof SKINS | string;
-  hair: keyof typeof HAIRS | string;
+  skin: string;
+  hair: string;
 }
 export interface Outfit {
   elmo?: string | null;
@@ -211,111 +179,3 @@ export interface Outfit {
   arma?: string | null;
   colar?: string | null;
 }
-
-/** Avatar vestido (32×30), igual ao da prévia: arco com aljava, colar no pescoço, ombreiras, asas, elmo e arma. */
-export const avatarIcon = (look: AvatarLook, outfit: Outfit): string => toSvg(avatarGrid(look, outfit), 2);
-const avatarGrid = (look: AvatarLook, outfit: Outfit): Grid =>
-  avatar24({
-    genero: look.gender === 'm' ? 'homem' : 'mulher',
-    pele: SKINS[look.skin] ? look.skin : 'media',
-    cabelo: HAIRS[look.hair] ? look.hair : 'castanho',
-    elmo: outfit.elmo || null,
-    armadura: outfit.armadura || 'aprendiz',
-    botas: outfit.botas || 'sapatos',
-    arma: outfit.arma || null,
-    colar: outfit.colar || null,
-  });
-
-// ---------- Fazer junto (N18): lendo na mesinha ao lado do cronômetro ----------
-
-const frames = (who: Grid, paw: string, lift = 0): [string, string] => [toSvg(juntoScene(who, paw, 0, lift)), toSvg(juntoScene(who, paw, 1, lift))];
-export const juntoDoll = () => frames(dollGrid(), DOLL_PAW);
-/** Sem arma: ninguém lê de espada na mão. */
-export const juntoAvatar = (look: AvatarLook, outfit: Outfit) =>
-  frames(avatarBust(avatarGrid(look, { ...outfit, arma: null }), !!outfit.elmo), (SKINS[look.skin] ?? SKINS.media)[0]);
-export function juntoPet(id: string, variant?: string | null) {
-  const p = PET_SPRITES[id] ?? PET_SPRITES.gato;
-  const v = p.variants.find((x) => x.id === variant) ?? p.variants[0];
-  const hd = PETS24[id] ?? PETS24.gato;
-  const g = grid(hd.rows, hd.pal(v.pal), Math.max(...hd.rows.map((r) => r.length)));
-  return frames(g, v.pal.C ?? v.pal.B ?? Object.values(v.pal)[0], g.length <= 22 ? 3 : 0);
-}
-
-// ---------- Baús, moeda e cristal (da prévia da Jornada) ----------
-
-const CHEST_CLOSED = ['..OOOOOOOOOOOO..', '.OLLLLLLLLLLLLO.', 'OLWLLLLLLLLLLLLO', 'OLLLLLLLLLLLLLLO', 'OMMMMMMMMMMMMMMO', 'OOOOOOOGGOOOOOOO', 'OBBBBBOGGOBBBBBO', 'OBbBBBOKKOBBBbBO', 'OBBBBBBOOBBBBBBO', 'OMMMMMMMMMMMMMMO', 'OBBBBBBBBBBBBBBO', 'ObbbbbbbbbbbbbbO', 'OOOOOOOOOOOOOOOO'];
-const CHEST_OPEN = ['..OOOOOOOOOOOO..', '.OLLLLLLLLLLLLO.', '.OLWLLLLLLLLLLO.', '.OMMMMMMMMMMMMO.', 'OOOOOOOOOOOOOOOO', 'OYYYWYYYYYYWYYYO', 'OBYYYYYYYYYYYYBO', 'OBBBBBOGGOBBBBBO', 'OBbBBBOKKOBBBbBO', 'OBBBBBBOOBBBBBBO', 'OMMMMMMMMMMMMMMO', 'OBBBBBBBBBBBBBBO', 'ObbbbbbbbbbbbbbO', 'OOOOOOOOOOOOOOOO'];
-const CHEST_PAL: Record<string, Palette> = {
-  bronze: { L: '#c2410c', B: '#9a3412', b: '#7c2d12', M: '#f59e0b', G: '#fde68a', K: '#1a1a1f', W: '#fdba74', Y: '#fde68a' },
-  prata: { L: '#cbd5e1', B: '#94a3b8', b: '#64748b', M: '#f1f5f9', G: '#facc15', K: '#1a1a1f', W: '#ffffff', Y: '#e0f2fe' },
-  dourado: { L: '#facc15', B: '#ca8a04', b: '#a16207', M: '#fef08a', G: '#fff7ed', K: '#1a1a1f', W: '#fffbeb', Y: '#fef9c3' },
-  cristal: { L: '#67e8f9', B: '#0891b2', b: '#0e7490', M: '#cffafe', G: '#f0abfc', K: '#1a1a1f', W: '#ecfeff', Y: '#f5d0fe' },
-};
-/** R4b: baús, moedas, cristal, ficha e medalhas com o dobro de pixels (mesmo tamanho na tela). */
-const up = (uri: string) => toSvg(hd24(uri), 2);
-const CHESTS = new Map<string, string>();
-export const chestIcon = (kind: string, open: boolean) => {
-  const k = `${kind}:${open}`;
-  if (!CHESTS.has(k)) CHESTS.set(k, up(sprite(open ? CHEST_OPEN : CHEST_CLOSED, CHEST_PAL[kind] ?? CHEST_PAL.bronze, 16)));
-  return CHESTS.get(k)!;
-};
-export const COIN_ICON = up(sprite(['..OOOO..', '.OYYYYO.', 'OYWYYyYO', 'OYYYYyYO', 'OYYYYyYO', 'OYyyyyYO', '.OYYYYO.', '..OOOO..'], { Y: '#facc15', y: '#ca8a04', W: '#fff7ed' }, 8));
-/** Ficha dos mini games (N2.18a): moeda só do bichinho virtual. */
-export const FICHA_ICON = up(sprite(['..OOOO..', '.OPPPPO.', 'OPWPPpPO', 'OPPHHpPO', 'OPPHHpPO', 'OPppppPO', '.OPPPPO.', '..OOOO..'], { P: '#f472b6', p: '#be185d', W: '#fff1f2', H: '#fff1f2' }, 8));
-export const GEM_ICON = up(sprite(['...OO...', '..OCWO..', '.OCCWcO.', 'OCCCWccO', '.OCCWcO.', '..OCcO..', '...OO...'], { C: '#67e8f9', c: '#0e7490', W: '#ecfeff' }, 8));
-
-// ---------- Personagens da campanha (da prévia da Jornada) ----------
-
-const NPC_FACE = ['......OOOO......', '.....OHHHHO.....', '...OOOHHHHOOO...', '..OHHHHHHHHHHO..', '.OHHHSSSSSSHHHO.', '.OHHSSSSSSSSHHO.', '.OHSGEGSSGEGSHO.', '.OHSSSSssSSSSHO.', '.OHHSSSSSSSSHHO.', '..OHSSOOOOSSHO..', '..OHHSSSSSSHHO..', '...OOSSSSSSOO...', '..OCCOSSSSOCCO..', '.OCCCCOOOOCCCCO.', 'OCCCCCCAACCCCCCO', 'OCCCCCCCCCCCCCCO'];
-const NPC_PAL: Record<string, Palette> = {
-  lume: { H: '#e5e7eb', S: '#d9a066', s: '#b77d48', G: '#facc15', E: '#1f2937', C: '#7c3aed', A: '#67e8f9' },
-  nina: { H: '#7c2d12', S: '#f6d2b0', s: '#e0b08a', G: '#f6d2b0', E: '#1f2937', C: '#16a34a', A: '#facc15' },
-  tork: { H: '#1f1f1f', S: '#8d5524', s: '#6b3e1a', G: '#8d5524', E: '#111827', C: '#78350f', A: '#94a3b8' },
-};
-export const npcIcon = (id: 'lume' | 'nina' | 'tork') => up(sprite(NPC_FACE, NPC_PAL[id], 16));
-
-// ---------- Medalhas dos títulos (da prévia "Jornada RPG", v3) ----------
-
-const MEDAL = ['OOO....OOO', 'ORRO..ORRO', '.ORRO.ORO.', '..ORROROO.', '...OROO...', '..OOMMOO..', '.OMMWMMMO.', 'OMMWMMMMdO', 'OMMMMMMMdO', 'OMMMMMMddO', '.OMMMMddO.', '..OOOOOO..'];
-const MEDAL_TONES: [string, string, string][] = [
-  ['#22c55e', '#facc15', '#a16207'],
-  ['#3b82f6', '#e5e7eb', '#9ca3af'],
-  ['#ef4444', '#facc15', '#a16207'],
-  ['#a855f7', '#67e8f9', '#0e7490'],
-  ['#f97316', '#d6a35c', '#78350f'],
-  ['#ec4899', '#fde68a', '#ca8a04'],
-];
-/** Medalha do título (cinza enquanto não foi conquistado). */
-export function medalIcon(index: number, earned: boolean): string {
-  const [r, m, d] = earned ? MEDAL_TONES[index % MEDAL_TONES.length] : ['#52525b', '#71717a', '#3f3f46'];
-  return up(sprite(MEDAL, { R: r, M: m, W: '#ffffff', d }, 10));
-}
-
-// ---------- Troféu das conquistas dos jogos (N2.16b; arte nova com o dobro de pixels) ----------
-
-const TROPHY = [
-  '....OOOOOOOOOOOOOOOO....', 'OOOOYWWYYYYYYYYYYYDYOOOO', 'OYYOYWYYYYYYYYYYYYDYOYYO', 'OYOOYWYYYYYYYYYYYYDYOOYO',
-  'OYO.OYYYYYYYYYYYYYDO.OYO', 'OYO.OYYYYYYSYYYYYYDO.OYO', '.OYO.OYYYYSSSYYYYDO.OYO.', '..OYOOYYYYYSYYYYYDOOYO..',
-  '...OOOOYYYYYYYYYDOOOO...', '......OOYYYYYYYDOO......', '........OOYYYDOO........', '..........OYDO..........',
-  '..........OYDO..........', '.........OYYDDO.........', '......OOOOOOOOOOOO......', '.....OBBBBBBBBBBBBO.....',
-  '.....OBbbbbbbbbbbBO.....', '.....OOOOOOOOOOOOOO.....',
-];
-/** Troféu dourado (conquistado) ou cinza (ainda não). */
-export const trophyIcon = (earned: boolean) =>
-  sprite(TROPHY, earned ? { Y: '#facc15', W: '#fef9c3', D: '#a16207', S: '#ffffff', B: '#7c4a2d', b: '#5b3410' } : { Y: '#52525b', W: '#71717a', D: '#3f3f46', S: '#71717a', B: '#3f3f46', b: '#27272a' }, 24);
-
-/** Chama, estrela e coração da Jornada com o dobro de pixels. */
-export const FLAME_ICON = up(PX.flame);
-export const STAR_ICON = up(PX.star);
-export const HEART_ICON = up(PX.heart);
-
-// ---------- R4c: chefes, regiões do mapa, bandeira e pote com o dobro de pixels ----------
-const memo = new Map<string, string>();
-const once = (k: string, f: () => string) => {
-  if (!memo.has(k)) memo.set(k, f());
-  return memo.get(k)!;
-};
-export const bossIcon = (id: string) => once(`boss:${id}`, () => up(PX.boss(id)));
-export const regionIcon = (id: string) => once(`region:${id}`, () => up(PX.region(id)));
-export const jarIcon = (pct: number) => once(`jar:${pct}`, () => up(PX.jar(pct)));
-export const FLAG_ICON = up(PX.flag);

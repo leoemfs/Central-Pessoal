@@ -1,59 +1,36 @@
 /**
  * Bichinho virtual (N2.18b), seguindo a prévia 2: cartão no Fliperama e tela cheia no estilo da tela
- * cheia do personagem. O quarto segue a moradia da Jornada; o gatinho tem mais pixels. Lugares:
- * Quarto (agora), Banheiro, Lá fora e Loja (próximas partes). O ✕ volta para o Fliperama.
+ * cheia do personagem. O quarto segue a moradia da Jornada (parede e piso de cada casa). Lugares:
+ * Quarto, Banheiro, Lá fora e Loja. O ✕ volta para o Fliperama. Arte do padrão novo (N2.19).
  */
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { Fullscreen, notify } from '../ui';
-import { sprite } from '../jornada/art';
-import { FICHA_ICON, homeIcon, MOON_ICON, PETS, petIcon, sunIcon, treeIcon, HEART_ICON } from '../jornada/catalog';
-import { PET_SPRITES } from '../jornada/petsData';
+import { PETS } from '../jornada/catalog';
+import { art, artW, faceOf, FICHA_ICON, HEART_ICON, homeIcon, homeW, petIcon, petSleepIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
 import { fichas } from '../jornada/games';
-import { buyPetItem, CAT_HD, CAT_HD_BACK, CAT_HD_SIDE, catHdPalette, PET_SHOP, SHOP_CATS, type ShopCat, moodNow, petAction, petWish, roomOf, SNACK_PRICE, type PetAction } from '../jornada/bichinho';
+import { buyPetItem, PET_SHOP, SHOP_CATS, type ShopCat, moodNow, petAction, petWish, roomExtras, SNACK_PRICE, type PetAction } from '../jornada/bichinho';
+import { starPositions } from '../jornada/sky';
+import { landscape, Px, roomBg, Shadow, SkyArt, u } from './JornadaCena';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** Desenho de cada objeto (as chaves são as da loja e das ações). */
 const OBJ = {
-  bed: sprite(['..OOOOOOOOOOOOOOOO..', '.ORRRRRRRRRRRRRRRRO.', 'ORWWWWWWWWWWWWWWWWRO', 'ORWWWWWWWWWWWWWWWWRO', 'ORRRRRRRRRRRRRRRRRRO', 'OBBBBBBBBBBBBBBBBBBO', '.OOOOOOOOOOOOOOOOOO.'], { R: '#ef4444', W: '#fecaca', B: '#7c2d12' }, 20),
-  win: sprite(['OOOOOOOOOOOO', 'OSSSSSOSSSSO', 'OSSWSSOSSSSO', 'OSSSSSOSSSSO', 'OOOOOOOOOOOO', 'OSSSSSOSSSSO', 'OSSSSSOSSSSO', 'OOOOOOOOOOOO', 'BBBBBBBBBBBB'], { S: '#7dd3fc', W: '#ffffff', B: '#7c4a2d' }, 12),
-  ball: sprite(['..OOOO..', '.ORRWRO.', 'ORWRRRRO', 'ORRRRWRO', 'OWRRRRRO', 'ORRWRRRO', '.ORRRRO.', '..OOOO..'], { R: '#3b82f6', W: '#fde047' }, 8),
-  bowl: sprite(['.OOOOOOOO.', 'OFFFFFFFFO', 'OBBBBBBBBO', '.OBBBBBBO.', '..OOOOOO..'], { F: '#d97706', B: '#ef4444' }, 10),
-  bowlE: sprite(['.OOOOOOOO.', 'OBBBBBBBBO', 'OBBBBBBBBO', '.OBBBBBBO.', '..OOOOOO..'], { B: '#ef4444' }, 10),
-  banner: sprite(['OOOOOOOO', 'ORRRRRRO', 'ORRYYRRO', 'ORYYYYRO', 'ORRYYRRO', 'ORRRRRRO', 'ORRRRRRO', '.ORRRRO.', '..ORRO..', '...OO...'], { R: '#b91c1c', Y: '#facc15' }, 8),
-  torch: sprite(['..Y..', '.YRY.', '.RRR.', '..B..', '..B..', '..B..', '.OOO.'], { Y: '#fde047', R: '#f97316', B: '#7c4a2d' }, 5),
-  snack: sprite(['..OOO...', '.OBBBO..', 'OBBWBBO.', 'OBBBBBO.', '.OBBBO..', '..OOO...'], { B: '#d97706', W: '#fde68a' }, 8),
-  tub: sprite(['O..................O', 'OWWWWWWWWWWWWWWWWWWO', 'OWBBBBBBBBBBBBBBBBWO', 'OWWWWWWWWWWWWWWWWWWO', '.OWWWWWWWWWWWWWWWWO.', '..OO............OO..'], { W: '#f1f5f9', B: '#7dd3fc' }, 20),
-  towel: sprite(['OOOOOO', 'OPPPPO', 'OPWPPO', 'OPPPPO', 'OPPWPO', 'OPPPPO', 'OOOOOO'], { P: '#f472b6', W: '#ffffff' }, 6),
-  soap: sprite(['.OOOOO.', 'OPPPPPO', 'OPWPPPO', 'OPPPPPO', '.OOOOO.'], { P: '#a78bfa', W: '#ede9fe' }, 7),
-  tooth: sprite(['.OOO.', 'OWWWO', 'OWWWO', '.OPO.', '.OPO.', '.OPO.', '.OOO.'], { W: '#ffffff', P: '#60a5fa' }, 5),
-  duck: sprite(['..OOO...', '.OYYYO..', '.OYEYOOO', '..OYYYOR', 'OOOYYYO.', 'OYYYYYO.', '.OOOOO..'], { Y: '#facc15', E: '#111111', R: '#f97316' }, 8),
-  sun: sunIcon('#fde047'),
-  moon: MOON_ICON,
-  flower: sprite(['.P.P.', 'PYPYP', '.PPP.', '..G..', '.GG..', '..G..'], { P: '#f472b6', Y: '#facc15', G: '#16a34a' }, 5),
-  bed2: sprite(['..OOOOOOOOOOOOOOOO..', '.OPPPPPPPPPPPPPPPPO.', 'OPLLLLWLLLLLLWLLLLPO', 'OPLLLLLLLLLLLLLLLLPO', 'OPPPPPPPPPPPPPPPPPPO', 'OYYYYYYYYYYYYYYYYYYO', '.OOOOOOOOOOOOOOOOOO.'], { P: '#a855f7', L: '#e9d5ff', W: '#ffffff', Y: '#facc15' }, 20),
-  mouse: sprite(['........OO', '..OOOOOOGO', '.OGGGGGGGO', 'OGGEGGGGGO', 'OGGGGGGGO.', '.OOOOOOO..'], { G: '#a1a1aa', E: '#111111' }, 10),
-  yarn: sprite(['..OOOO...', '.ORRrRO..', 'ORrRRrRO.', 'ORRrRRRO.', '.ORRrRO.O', '..OOOO.OO'], { R: '#f472b6', r: '#be185d' }, 9),
-  rug: sprite(['.OOOOOOOOOOOOOOOOOOOOOO.', 'OGYGYGYGYGYGYGYGYGYGYGYO', 'OYGGGGGGGGGGGGGGGGGGGGYO', 'OGYGYGYGYGYGYGYGYGYGYGYO', '.OOOOOOOOOOOOOOOOOOOOOO.'], { G: '#16a34a', Y: '#facc15' }, 24),
-  frame: sprite(['OOOOOOOOOO', 'OYYYYYYYYO', 'OYSSSSSSYO', 'OYSSMMSSYO', 'OYSMMMMSYO', 'OYGGGGGGYO', 'OYYYYYYYYO', 'OOOOOOOOOO'], { Y: '#ca8a04', S: '#7dd3fc', M: '#64748b', G: '#22c55e' }, 10),
-  bow: sprite(['OO..OO.', 'ORROORO', 'ORRORRO', 'ORROORO', 'OO..OO.'], { R: '#ef4444' }, 7),
-  hat: sprite(['...OO...', '..OYYO..', '.OYRYYO.', 'OYYYYRYO', 'OOOOOOOO'], { Y: '#facc15', R: '#ef4444' }, 8),
-  scarf: sprite(['OOOOOOOOOOOO', 'OGGGGGGGGGGO', '.OOOOOOOGGO.', '.......OGGO.', '.......OOOO.'], { G: '#22c55e' }, 12),
-  doghouse: sprite(['.....OO.....', '....ORRO....', '...ORRRRO...', '..ORRRRRRO..', '.ORRRRRRRRO.', 'OOOOOOOOOOOO', '.OWWWWWWWWO.', '.OWWOOOOWWO.', '.OWWO..OWWO.', '.OOOO..OOOO.'], { R: '#ef4444', W: '#fef3c7' }, 12),
-  brush: sprite(['OOOOOO..', 'OWWWWO..', 'OBBBBOOO', '.OOOOOBB', '......OO'], { W: '#e5e7eb', B: '#7c4a2d' }, 8),
-};
-
-/** O desenho do pet: o gatinho tem a versão com mais pixels; os outros usam o desenho de sempre, maior. */
-type View = 'frente' | 'costas' | 'lado';
-function petArt(id: string, variant: string | undefined, view: View = 'frente'): { src: string; hd: boolean; cols: number } {
-  if (id === 'gato') {
-    const v = PET_SPRITES.gato.variants.find((x) => x.id === variant) ?? PET_SPRITES.gato.variants[0];
-    const rows = view === 'lado' ? CAT_HD_SIDE : view === 'costas' ? CAT_HD_BACK : CAT_HD;
-    return { src: sprite(rows, catHdPalette(v.pal as { C: string; E: string; N: string }), rows[0].length), hd: true, cols: rows[0].length };
-  }
-  return { src: petIcon(id, variant), hd: false, cols: 0 };
+  bed: 'o:cama', bed2: 'o:cama2', ball: 'o:bola', mouse: 'o:ratinho', yarn: 'o:novelo', bowl: 'o:tigela', bowlE: 'o:tigelaV',
+  banner: 'o:estandarte', torch: 'o:tocha', snack: 'o:petisco', tub: 'o:banheira', towel: 'o:toalha', soap: 'o:sabonete', tooth: 'o:dentes',
+  duck: 'o:patinho', flower: 'o:flor', rug: 'o:tapete', frame: 'o:quadro', bow: 'o:laco', hat: 'o:chapeu', scarf: 'o:cachecol', scarfThin: 'o:cachecolP',
+  doghouse: 'o:casinhaPet', brush: 'o:escova', sun: 'e:sol', moon: 'e:lua',
+} as const;
+type ObjKey = keyof typeof OBJ;
+const obj = (k: string) => art(OBJ[k as ObjKey]);
+function Obj({ k, className, style }: { k: string; className?: string; style?: React.CSSProperties }) {
+  const id = OBJ[k as ObjKey];
+  return <Px className={`jn-vp-obj${className ? ` ${className}` : ''}`} src={art(id)} w={artW(id)} style={style} />;
 }
+/** Pets grandes (cavalo, dragão…) usam pixels menores, para caberem no quarto junto com os móveis. */
+const unitOf = (id: string) => (petW(id) > 50 ? 3 : 4);
 
 function Bars({ v }: { v: { joy: number; full: number; rest: number; clean: number } }) {
   const rows: [string, number, string][] = [
@@ -83,14 +60,15 @@ export function BichinhoCard({ onOpen }: { onOpen: () => void }) {
   const id = s.equipped.pet ?? 'gato';
   const pet = PETS.find((p) => p.id === id);
   const name = s.petNames[id]?.trim() || pet?.name || 'Seu pet';
-  const room = roomOf(s.equipped.morada);
-  const art = petArt(id, s.petStyle[id]);
   const v = moodNow(s.vpet, new Date());
   return (
     <button type="button" className="jn-vp-card" onClick={onOpen}>
-      <span className="jn-vp-thumb" style={{ background: room.wall }}>
-        <span className="jn-vp-thumb-floor" style={{ background: room.floor }} />
-        <img alt="" src={art.src} />
+      <span className="jn-vp-thumb" style={{ '--u': unitOf(id) === 3 ? '1.5px' : '2px' } as React.CSSProperties}>
+        <span className="jn-vp-room" style={roomBg(s.equipped.morada)} />
+        <Obj k={v.full > 60 ? 'bowl' : 'bowlE'} style={{ right: '7%', bottom: u(12) }} />
+        <Obj k={s.petRoom.bed} style={{ left: '5%', bottom: u(14) }} />
+        <Shadow w={Math.round(petW(id) * 0.7)} />
+        <Dressed id={id} variant={s.petStyle[id]} wear={s.petRoom.wear} />
       </span>
       <strong>Bichinho virtual</strong>
       <span className="muted small">
@@ -102,15 +80,19 @@ export function BichinhoCard({ onOpen }: { onOpen: () => void }) {
 
 type Place = 'quarto' | 'banheiro' | 'fora' | 'loja';
 const PLACE_NAME: Record<Place, string> = { quarto: 'QUARTO', banheiro: 'BANHEIRO', fora: 'LÁ FORA', loja: 'LOJA' };
-type ObjKey = keyof typeof OBJ;
 
-/** Roupinha no pet, conforme o ângulo (em pixels do desenho). */
-function Wear({ wear, view, scale }: { wear: string | null; view: View; scale: number }) {
-  if (!wear) return null;
-  const side = view === 'lado';
-  const p = ({ bow: side ? [23, -1, 7] : [16, -1, 7], hat: side ? [19, -3, 8] : [8, -3, 8], scarf: side ? [16, 8, 12] : [6, 13, 12] } as Record<string, number[]>)[wear];
-  if (!p) return null;
-  return <img alt="" src={OBJ[wear as ObjKey]} style={{ position: 'absolute', imageRendering: 'pixelated', left: p[0] * scale, top: p[1] * scale, width: p[2] * scale }} />;
+/** O pet com a roupinha dele. Cada pet tem o lugar certo do chapéu, do lacinho e do cachecol (`FACES`). */
+function Dressed({ id, variant, wear, asleep }: { id: string; variant?: string; wear: string | null; asleep?: boolean }) {
+  const f = faceOf(id);
+  const k = wear === 'scarf' && f.thin ? 'scarfThin' : wear;
+  const w = k ? artW(OBJ[k as ObjKey]) : 0;
+  const [x, y] = wear === 'hat' ? f.hat : wear === 'bow' ? f.bow : f.scarf;
+  return (
+    <span className="jn-vp-body">
+      <Px src={asleep ? petSleepIcon(id, variant) : petIcon(id, variant)} w={petW(id)} />
+      {k && <Obj k={k} style={{ left: u(x - Math.round(w / 2)), ...(wear === 'scarf' ? { top: u(y) } : wear === 'bow' ? { top: u(y - 5) } : { top: u(y - 19) }) }} />}
+    </span>
+  );
 }
 
 export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
@@ -119,16 +101,14 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
   const id = s.equipped.pet ?? 'gato';
   const pet = PETS.find((p) => p.id === id);
   const name = s.petNames[id]?.trim() || pet?.name || 'Seu pet';
-  const room = roomOf(s.equipped.morada);
+  const extras = roomExtras(s.equipped.morada);
   const [place, setPlace] = useState<Place>('quarto');
   const [lastPlace, setLastPlace] = useState<Exclude<Place, 'loja'>>('quarto');
   const [shopCat, setShopCat] = useState<ShopCat>('brinquedos');
   const scene = place === 'loja' ? lastPlace : place;
   const pr = s.petRoom;
   const has = (i: string) => pr.owned.includes(i);
-  const [view, setView] = useState<View>('frente');
   const [walk, setWalk] = useState<{ x: number; flip: boolean } | null>(null);
-  const art = petArt(id, s.petStyle[id], view);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 30_000);
@@ -137,6 +117,7 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
   const v = moodNow(s.vpet, now);
   const [sleeping, setSleeping] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [bathing, setBathing] = useState(false);
   const [hop, setHop] = useState(0);
   const [fx, setFx] = useState<{ id: number; kind: 'heart' | 'bubble' | 'sun' | 'star'; x: number }[]>([]);
   const [toyKick, setToyKick] = useState(0);
@@ -171,26 +152,22 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
     if (sleeping && a !== 'dormir') return notify(`Shh, ${name} está dormindo`, 'Toque em Acordar para brincar de novo.');
     if (a === 'dormir' && !sleeping) {
       setSleeping(true);
-      setView('costas');
       return;
     }
     if (!save(a)) return;
-    if (a === 'dormir') {
-      setSleeping(false);
-      setView('frente');
-    }
+    if (a === 'dormir') setSleeping(false);
     if (a === 'carinho') burst('heart', 3);
     if (a === 'petisco') burst('heart', 1);
     if (a === 'escovar' || a === 'dentes') burst('bubble', 4);
     if (a === 'brincar') setToyKick((k) => k + 1);
     if (a === 'sol') burst(night ? 'star' : 'sun', night ? 3 : 1);
     if (a === 'banho') {
-      // No banho ele fica de costas, dentro da banheira, com bolhas.
+      // No banho ele fecha os olhos, dentro da banheira, com bolhas.
       setBusy(true);
-      setView('costas');
+      setBathing(true);
       burst('bubble', 8);
       later(() => {
-        setView('frente');
+        setBathing(false);
         setBusy(false);
         notify('Cheirosinho!', 'Limpeza no máximo.');
       }, 1600);
@@ -199,7 +176,6 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
     if (a === 'passear' || a === 'bolinha') {
       // De lado: vai até a ponta do quintal e volta.
       setBusy(true);
-      setView('lado');
       if (a === 'bolinha') setToyKick((k) => k + 1);
       setWalk({ x: 50, flip: false });
       later(() => setWalk({ x: 78, flip: false }), 30);
@@ -207,7 +183,6 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
       later(() => setWalk({ x: 50, flip: true }), 1750);
       later(() => {
         setWalk(null);
-        setView('frente');
         setBusy(false);
         setHop((h) => h + 1);
       }, 3500);
@@ -220,7 +195,6 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
     if (p !== 'loja') setLastPlace(p);
     setPlace(p);
     setSleeping(false);
-    setView('frente');
   };
   const buy = (itemId: string) => {
     const it = PET_SHOP.find((x) => x.id === itemId)!;
@@ -237,107 +211,89 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
       return typeof x === 'string' ? d : { ...d, journey: x };
     });
     setLastPlace(it.place);
-    notify(was ? 'Pronto' : `Comprado: ${it.name}`, it.place === 'fora' ? 'Veja lá fora, no quintal.' : it.place === 'banheiro' ? 'Já está no banheiro.' : 'Já está no quarto.', { icon: OBJ[itemId as ObjKey] });
+    notify(was ? 'Pronto' : `Comprado: ${it.name}`, it.place === 'fora' ? 'Veja lá fora, no quintal.' : it.place === 'banheiro' ? 'Já está no banheiro.' : 'Já está no quarto.', { icon: obj(itemId) });
   };
-  const scale = 7;
-  const width = art.hd ? art.cols * scale : 160;
-  const flip = walk?.flip ?? false;
+  // Andando para a direita, o pet olha para a direita; voltando, para a esquerda (o dragão é desenhado ao contrário).
+  const flip = walk ? walk.flip !== !!faceOf(id).left : false;
 
   const ACTS: Record<Exclude<Place, 'loja'>, { id: PetAction; label: string; icon: string; cost?: number }[]> = {
     quarto: [
       { id: 'carinho', label: 'Carinho', icon: HEART_ICON },
-      { id: 'petisco', label: 'Petisco', icon: OBJ.snack, cost: SNACK_PRICE },
-      { id: 'brincar', label: 'Brincar', icon: OBJ[pr.toy as ObjKey] },
-      { id: 'dormir', label: sleeping ? 'Acordar' : 'Dormir', icon: OBJ[pr.bed as ObjKey] },
-      { id: 'escovar', label: 'Escovar', icon: OBJ.brush },
+      { id: 'petisco', label: 'Petisco', icon: obj('snack'), cost: SNACK_PRICE },
+      { id: 'brincar', label: 'Brincar', icon: obj(pr.toy) },
+      { id: 'dormir', label: sleeping ? 'Acordar' : 'Dormir', icon: obj(pr.bed) },
+      { id: 'escovar', label: 'Escovar', icon: obj('brush') },
     ],
     banheiro: [
-      { id: 'banho', label: 'Banho', icon: OBJ.soap },
-      { id: 'dentes', label: 'Dentes', icon: OBJ.tooth },
-      { id: 'secar', label: 'Secar', icon: OBJ.towel },
-      { id: 'patinho', label: 'Patinho', icon: OBJ.duck },
+      { id: 'banho', label: 'Banho', icon: obj('soap') },
+      { id: 'dentes', label: 'Dentes', icon: obj('tooth') },
+      { id: 'secar', label: 'Secar', icon: obj('towel') },
+      { id: 'patinho', label: 'Patinho', icon: obj('duck') },
     ],
     fora: [
-      { id: 'passear', label: 'Passear', icon: petArt(id, s.petStyle[id], 'lado').src },
-      { id: 'bolinha', label: 'Bolinha', icon: OBJ.ball },
+      { id: 'passear', label: 'Passear', icon: petIcon(id, s.petStyle[id]) },
+      { id: 'bolinha', label: 'Bolinha', icon: obj('ball') },
       // À noite, o mesmo descanso vira olhar as estrelas.
-      night ? { id: 'sol', label: 'Ver as estrelas', icon: OBJ.moon } : { id: 'sol', label: 'Tomar sol', icon: OBJ.sun },
-      { id: 'flores', label: 'Flores', icon: OBJ.flower },
+      night ? { id: 'sol', label: 'Ver as estrelas', icon: obj('moon') } : { id: 'sol', label: 'Tomar sol', icon: obj('sun') },
+      { id: 'flores', label: 'Flores', icon: obj('flower') },
     ],
   };
-  const sky = night ? 'linear-gradient(#0b1026, #1e1b4b 62%)' : phase === 'tarde' ? 'linear-gradient(#f59e0b, #fdba74 62%)' : 'linear-gradient(#38bdf8, #bae6fd 62%)';
 
   return (
     <Fullscreen label={`Bichinho virtual: ${name}`} className="jn-vp" onClose={onClose}>
-      <div className="jn-vp-stage">
+      <div className="jn-vp-stage" style={{ '--u': `${unitOf(id)}px`, ...(scene === 'fora' ? landscape(phase, { ground: 46, sky: 130 }) : roomBg(scene === 'banheiro' ? 'banheiro' : s.equipped.morada)) } as React.CSSProperties}>
         {scene === 'quarto' && (
           <>
-            <div className="jn-vp-wall" style={{ background: room.wall }} />
-            <div className="jn-vp-floor" style={{ background: room.floor }} />
-            <img className="jn-vp-obj" alt="" src={OBJ.win} style={{ left: '10%', top: '38%', width: 84, filter: night ? 'brightness(.55) hue-rotate(40deg)' : undefined }} />
-            {room.extra.includes('banner') && <img className="jn-vp-obj" alt="" src={OBJ.banner} style={{ left: '74%', top: '36%', width: 48 }} />}
-            {room.extra.includes('torch') && (
+            <Px className="jn-vp-obj" src={art(`o:janela:${phase}`)} w={artW('o:janela:manha')} style={{ left: '5%', bottom: u(68) }} />
+            {has('frame') && <Obj k="frame" style={{ left: '41%', bottom: u(74) }} />}
+            {extras.includes('banner') && <Obj k="banner" style={{ left: '74%', bottom: u(68) }} />}
+            {extras.includes('torch') && (
               <>
-                <img className="jn-vp-obj" alt="" src={OBJ.torch} style={{ left: '34%', top: '42%', width: 28 }} />
-                <img className="jn-vp-obj" alt="" src={OBJ.torch} style={{ left: '62%', top: '42%', width: 28 }} />
+                <Obj k="torch" className="jn-vp-torch" style={{ left: '43%', bottom: u(42) }} />
+                <Obj k="torch" className="jn-vp-torch" style={{ left: '88%', bottom: u(42) }} />
               </>
             )}
-            {has('frame') && <img className="jn-vp-obj" alt="" src={OBJ.frame} style={{ left: '44%', top: '38%', width: 64 }} />}
-            {has('rug') && <img className="jn-vp-obj" alt="" src={OBJ.rug} style={{ left: '26%', bottom: '4%', width: 200 }} />}
-            <img className="jn-vp-obj" alt="" src={OBJ[pr.bed as ObjKey]} style={{ left: '4%', bottom: '22%', width: 130 }} />
-            <img className="jn-vp-obj" alt="" src={v.full > 60 ? OBJ.bowl : OBJ.bowlE} style={{ left: '74%', bottom: '22%', width: 52 }} />
-            <img key={`toy${toyKick}`} className={`jn-vp-obj${toyKick ? ' jn-vp-roll' : ''}`} alt="" src={OBJ[pr.toy as ObjKey]} style={{ left: '80%', bottom: '8%', width: 40 }} />
+            {has('rug') && <Obj k="rug" style={{ left: `calc(50% - ${u(32)})`, bottom: u(3) }} />}
+            <Obj k={pr.bed} style={{ left: '3%', bottom: u(27) }} />
+            <Obj k={v.full > 60 ? 'bowl' : 'bowlE'} style={{ left: '74%', bottom: u(28) }} />
+            <Obj key={`toy${toyKick}`} k={pr.toy} className={toyKick ? 'jn-vp-roll' : ''} style={{ left: '78%', bottom: u(6) }} />
           </>
         )}
-        {scene === 'banheiro' && (
-          <>
-            <div className="jn-vp-wall jn-vp-tiles" />
-            <div className="jn-vp-floor jn-vp-bathfloor" />
-            <img className="jn-vp-obj" alt="" src={OBJ.towel} style={{ left: '8%', top: '40%', width: 48 }} />
-          </>
-        )}
+        {scene === 'banheiro' && <Obj k="towel" style={{ left: '7%', bottom: u(62) }} />}
         {scene === 'fora' && (
           <>
-            <div className="jn-vp-sky" style={{ background: sky }} />
-            <img className="jn-vp-obj" alt="" src={night ? OBJ.moon : OBJ.sun} style={{ left: '74%', top: '34%', width: 52 }} />
-            <div className="jn-vp-hill" style={{ background: phase === 'tarde' ? '#3f6212' : '#166534' }} />
-            <img className="jn-vp-obj" alt="" src={homeIcon(s.equipped.morada, phase)} style={{ left: '4%', bottom: '30%', width: s.equipped.morada === 'castelo' ? 170 : s.equipped.morada === 'torre' ? 70 : 140 }} />
-            <img className="jn-vp-obj" alt="" src={treeIcon(phase)} style={{ left: '80%', bottom: '28%', width: 70 }} />
-            <div className="jn-vp-grass" />
-            <div className="jn-vp-path" />
-            {has('doghouse') && <img className="jn-vp-obj" alt="" src={OBJ.doghouse} style={{ left: '2%', bottom: '3%', width: 76 }} />}
+            {night && starPositions(24).map((st, i) => <span key={i} className={`jn-star${st.big ? ' big' : ''}`} style={{ left: `${st.x}%`, top: `${st.y * 0.7}%`, animationDelay: `${st.delay}s` }} />)}
+            <SkyArt phase={phase} />
+            <Px className="jn-vp-obj" src={homeIcon(s.equipped.morada, phase)} w={homeW(s.equipped.morada)} style={{ left: homeW(s.equipped.morada) > 60 ? u(-20) : u(2), bottom: u(39) }} />
+            <Px className="jn-vp-obj" src={treeIcon(phase)} w={TREE_W} style={{ right: u(-14), bottom: u(40) }} />
+            {has('doghouse') && <Obj k="doghouse" style={{ left: u(2), bottom: u(14) }} />}
             {has('flower') && (
               <>
-                <img className="jn-vp-obj" alt="" src={OBJ.flower} style={{ left: '76%', bottom: '4%', width: 30 }} />
-                <img className="jn-vp-obj" alt="" src={OBJ.flower} style={{ left: '84%', bottom: '9%', width: 30 }} />
-                <img className="jn-vp-obj" alt="" src={OBJ.flower} style={{ left: '91%', bottom: '3%', width: 30 }} />
+                <Obj k="flower" style={{ right: u(18), bottom: u(12) }} />
+                <Obj k="flower" style={{ right: u(2), bottom: u(4) }} />
               </>
             )}
-            <img key={`ball${toyKick}`} className={`jn-vp-obj${toyKick ? ' jn-vp-throw' : ''}`} alt="" src={OBJ.ball} style={{ left: '30%', bottom: '6%', width: 34 }} />
+            <Obj key={`ball${toyKick}`} k="ball" className={toyKick ? 'jn-vp-throw' : ''} style={{ left: '20%', bottom: u(3) }} />
           </>
         )}
+        {!(sleeping && scene === 'quarto') && scene !== 'banheiro' && <Shadow w={Math.round(petW(id) * 0.7)} style={{ left: `calc(${walk ? walk.x : 50}% - ${u(Math.round(petW(id) * 0.35))})` }} />}
         <button
           key={`pet${hop}`}
           type="button"
-          className={`jn-vp-pet${hop ? ' hop' : ''}${flip ? ' flip' : ''}`}
+          className={`jn-vp-pet ${scene}${hop ? ' hop' : ''}${flip ? ' flip' : ''}${sleeping ? ' asleep' : ''}`}
           aria-label={`Fazer carinho em ${name}`}
-          style={{ width, left: walk ? `${walk.x}%` : undefined }}
+          style={{ width: u(petW(id)), left: walk ? `${walk.x}%` : undefined }}
           onClick={() => act('carinho')}
         >
-          <span style={{ position: 'relative', display: 'block' }}>
-            <img alt="" src={art.src} style={{ width }} />
-            {art.hd && <Wear wear={pr.wear} view={view} scale={scale} />}
-          </span>
+          <Dressed id={id} variant={s.petStyle[id]} wear={pr.wear} asleep={sleeping || bathing} />
         </button>
-        {scene === 'banheiro' && <img className="jn-vp-obj jn-vp-tub" alt="" src={OBJ.tub} />}
-        {scene === 'banheiro' && has('duck') && <img className="jn-vp-obj" alt="" src={OBJ.duck} style={{ left: '66%', bottom: '16%', width: 34, zIndex: 5 }} />}
+        {scene === 'banheiro' && <Obj k="tub" className="jn-vp-tub" />}
+        {scene === 'banheiro' && has('duck') && <Obj k="duck" style={{ left: '64%', bottom: u(30), zIndex: 5 }} />}
         {fx.map((f) =>
           f.kind === 'bubble' ? (
             <span key={f.id} className="jn-vp-fx bubble" style={{ left: `${f.x}%` }} aria-hidden="true" />
           ) : (
-            <span key={f.id} className="jn-vp-fx heart" style={{ left: `${f.x}%` }} aria-hidden="true">
-              {f.kind === 'sun' ? '☀' : f.kind === 'star' ? '✦' : '♥'}
-            </span>
+            <Px key={f.id} className="jn-vp-fx" src={art(f.kind === 'sun' ? 'e:sol' : f.kind === 'star' ? 's:estrela' : 's:coracao')} w={artW(f.kind === 'sun' ? 'e:sol' : f.kind === 'star' ? 's:estrela' : 's:coracao')} style={{ left: `${f.x}%` }} />
           ),
         )}
         {sleeping && (
@@ -348,7 +304,6 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
             </span>
           </>
         )}
-        {scene === 'fora' && night && <div className="jn-vp-dark" style={{ background: 'rgb(8 10 40 / .25)' }} />}
         <div className="jn-vp-top">
           <button type="button" className="jn-fs-close" aria-label="Fechar e voltar aos mini games" onClick={onClose}>
             ✕
@@ -392,7 +347,7 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
                 return (
                   <button key={it.id} type="button" className={`${own ? 'own' : ''}${!own && fichas(s) < it.price ? ' poor' : ''}`} onClick={() => buy(it.id)}>
                     <span className="sq">
-                      <img alt="" src={OBJ[it.id as ObjKey]} />
+                      <img alt="" src={obj(it.id)} />
                     </span>
                     {it.name}
                     <small>{own ? (using ? 'Usando' : 'Seu') : `${it.price} fichas`}</small>

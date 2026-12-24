@@ -8,8 +8,11 @@ import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Fullscreen, notify } from '../ui';
 import { recordSession } from '../practices';
-import { FICHA_ICON, ITEMS, itemById, itemIcon, petIcon } from '../jornada/catalog';
-import { OUTLINE, sprite, toSvg, type Grid } from '../jornada/art';
+import { ITEMS, itemById } from '../jornada/catalog';
+import { art, artW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
+import { PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
+import { hillsSrc, LAND_TOP, LAND_W, skySrc, trackSrc } from '../jornada/cenario';
+import { Px, u } from './JornadaCena';
 import { conflicts, isSolved, makeSudoku, SUDOKU_LEVELS, type SudokuLevel } from '../jornada/sudoku';
 import { BichinhoCard, BichinhoTelaCheia } from './JornadaBichinho';
 import { DAILY_MINUTES, fichas, finishGame, GAMES, minutesLeft, type GameId } from '../jornada/games';
@@ -46,6 +49,8 @@ export function Fliperama() {
   };
   const petId = state.equipped.pet ?? 'gato';
   const pet = petIcon(petId, state.petStyle[petId]);
+  // O dragão é desenhado olhando para a esquerda: nos jogos em que o pet anda, ele vira.
+  const petLeft = !!faceOf(petId).left;
   return (
     <>
       <section className="card jn-arcade-head">
@@ -70,7 +75,7 @@ export function Fliperama() {
         {GAMES.map((g) => (
           <button key={g.id} type="button" className={`jn-game${g.ready ? '' : ' locked'}`} onClick={() => (g.ready ? play(g.id) : notify(`${g.name}: em breve`, g.text))}>
             <span className={`jn-game-art ${g.id}`}>
-              <img alt="" src={g.id === 'memoria' ? itemIcon(itemById('espada')!) : g.id === 'pescaria' ? fishIcon('raro') : g.id === 'sudoku' ? SUDOKU_ICON : g.id === 'pulo' ? PULO_ICON : pet} />
+              <img alt="" src={g.id === 'memoria' ? itemIcon(itemById('espada')!) : g.id === 'pescaria' ? art('j:peixe:raro') : g.id === 'sudoku' ? art('j:sudoku') : g.id === 'pulo' ? art('j:pulo') : pet} />
             </span>
             <strong>{g.name}</strong>
             <span className="muted small">{g.text}</span>
@@ -80,12 +85,12 @@ export function Fliperama() {
           </button>
         ))}
       </div>
-      {playing === 'corrida' && <Corrida pet={pet} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
+      {playing === 'corrida' && <Corrida pet={pet} flip={petLeft} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
       {playing === 'memoria' && <Memoria owned={state.owned} record={state.games.records.memoria ?? 0} onFinish={(sc, marks) => done('memoria', sc, marks)} onClose={() => setPlaying(null)} />}
-      {playing === 'pescaria' && <Pescaria pet={pet} record={state.games.records.pescaria ?? 0} onFinish={(sc, marks) => done('pescaria', sc, marks)} onClose={() => setPlaying(null)} />}
-      {playing === 'pulo' && <Pulo pet={pet} record={state.games.records.pulo ?? 0} onFinish={(sc, marks) => done('pulo', sc, marks)} onClose={() => setPlaying(null)} />}
+      {playing === 'pescaria' && <Pescaria pet={pet} width={petW(petId)} record={state.games.records.pescaria ?? 0} onFinish={(sc, marks) => done('pescaria', sc, marks)} onClose={() => setPlaying(null)} />}
+      {playing === 'pulo' && <Pulo pet={pet} flip={petLeft} record={state.games.records.pulo ?? 0} onFinish={(sc, marks) => done('pulo', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'sudoku' && <Sudoku solvedToday={(state.games.sudokuDays ?? []).includes(today)} onFinish={(sc, marks) => done('sudoku', sc, marks)} onClose={() => setPlaying(null)} />}
-      {playing === 'respira' && <Respira pet={pet} onFinish={(ok) => done('respira', ok ? (state.games.records.respira ?? 0) + 1 : 0)} onClose={() => setPlaying(null)} />}
+      {playing === 'respira' && <Respira pet={petSleepIcon(petId, state.petStyle[petId])} onFinish={(ok) => done('respira', ok ? (state.games.records.respira ?? 0) + 1 : 0)} onClose={() => setPlaying(null)} />}
     </>
   );
 }
@@ -120,7 +125,14 @@ interface Obstacle {
   kind: 'tronco' | 'pedra';
 }
 
-function Corrida({ pet, record, onFinish, onClose }: { pet: string; record: number; onFinish: (score: number) => { fichas: number; record: boolean }; onClose: () => void }) {
+/** Imagem para os jogos em canvas (o desenho só entra depois de carregada). */
+const load = (src: string) => Object.assign(new Image(), { src });
+const ready = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
+
+/** Linhas de campo da pista (o resto da tela, embaixo). */
+const TRACK_ROWS = 200;
+
+function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: boolean; record: number; onFinish: (score: number) => { fichas: number; record: boolean }; onClose: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<'pronto' | 'jogando' | 'fim'>('pronto');
   const [result, setResult] = useState<{ score: number; fichas: number; record: boolean } | null>(null);
@@ -138,10 +150,19 @@ function Corrida({ pet, record, onFinish, onClose }: { pet: string; record: numb
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    const img = new Image();
-    img.src = pet;
+    // Um pixel do desenho = 1,5 pixel da tela, para tudo.
+    const U = 1.5;
+    const img = load(pet);
+    const sky = load(skySrc('manha', 220));
+    const hills = load(hillsSrc('manha'));
+    const track = load(trackSrc('manha', TRACK_ROWS));
+    const clouds = [load(art('e:nuvem1')), load(art('e:nuvem2')), load(art('e:nuvem3'))];
+    const OBS = { tronco: load(art('j:tronco')), pedra: load(art('j:pedra')) };
     const ground = Math.round(Math.min(H - 70, H * 0.58));
+    // O que conta para bater é um corpo de 30 px, igual para todos os pets; o desenho fica no meio dele.
     const P = { x: 46, y: ground, vy: 0, size: 54 };
+    /** Onde começa o campo (a pista passa embaixo dos pés do pet). */
+    const top = ground - 12 * U;
     let obs: Obstacle[] = [];
     let speed = 4.2;
     let dist = 0;
@@ -159,43 +180,47 @@ function Corrida({ pet, record, onFinish, onClose }: { pet: string; record: numb
     };
     jumpRef.current = jump;
     const draw = () => {
-      // Céu, morro, chão.
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#7dd3fc');
-      g.addColorStop(0.7, '#bae6fd');
-      ctx.fillStyle = g;
+      const strip = (i: HTMLImageElement, y: number, w: number, shift: number) => {
+        if (!ready(i)) return;
+        const h = i.naturalHeight * U;
+        for (let x = -(shift % w); x < W; x += w) ctx.drawImage(i, x, y, w, h);
+      };
+      // Céu, montanhas (devagar) e campo com a pista (na velocidade da corrida).
+      ctx.fillStyle = '#3a8fe0';
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#86efac';
-      for (let i = 0; i < 6; i++) {
-        const hx = ((i * 140 - (dist * 0.3) % 140) + W + 140) % (W + 140) - 70;
-        ctx.fillRect(hx, ground - 40 + (i % 2) * 12, 90, 60);
+      strip(sky, top - 220 * U, 4 * U, 0);
+      clouds.forEach((c, i) => ready(c) && ctx.drawImage(c, ((((i * 170 + 40 - dist * 0.06) % (W + 120)) + W + 120) % (W + 120)) - 100, 60 + ((i * 53) % 110), c.naturalWidth * U, c.naturalHeight * U));
+      strip(hills, top - LAND_TOP * U + U, LAND_W * U, dist * 0.18);
+      strip(track, top - 2 * U, LAND_W * U, dist);
+      if (top + TRACK_ROWS * U < H) {
+        ctx.fillStyle = '#22803c';
+        ctx.fillRect(0, top + TRACK_ROWS * U - 1, W, H);
       }
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(0, ground + P.size * 0 + 2, W, 10);
-      ctx.fillStyle = '#16a34a';
-      ctx.fillRect(0, ground + 12, W, H - ground);
-      ctx.fillStyle = '#15803d';
-      for (let x = -((dist * 1) % 24); x < W; x += 24) ctx.fillRect(x, ground + 22, 8, 4);
-      // Obstáculos.
+      const oval = (x: number, w: number) => {
+        ctx.fillStyle = 'rgb(20 16 32 / 0.28)';
+        ctx.fillRect(x - w / 2 + U, ground - U, w - U * 2, U * 3);
+        ctx.fillRect(x - w / 2, ground, w, U);
+      };
+      // Obstáculos: o tronco alto aparece inteiro; o baixo fica mais enterrado.
       for (const o of obs) {
-        if (o.kind === 'tronco') {
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(o.x, ground + 2 - o.h, o.w, o.h);
-          ctx.fillStyle = '#a16207';
-          ctx.fillRect(o.x + 4, ground + 2 - o.h + 4, o.w - 8, 4);
-          ctx.fillRect(o.x + 4, ground + 2 - o.h + 14, o.w - 8, 4);
-        } else {
-          ctx.fillStyle = '#57534e';
-          ctx.fillRect(o.x, ground + 2 - o.h + 6, o.w, o.h - 6);
-          ctx.fillRect(o.x + 6, ground + 2 - o.h, o.w - 12, 6);
-          ctx.fillStyle = '#a8a29e';
-          ctx.fillRect(o.x + 6, ground + 2 - o.h + 8, 8, 6);
-        }
+        const i = OBS[o.kind];
+        if (!ready(i)) continue;
+        const rows = Math.min(i.naturalHeight, Math.round((o.h + 8) / U));
+        oval(o.x + o.w / 2, i.naturalWidth * U * 0.9);
+        ctx.drawImage(i, 0, 0, i.naturalWidth, rows, Math.round(o.x + o.w / 2 - (i.naturalWidth * U) / 2), ground + 2 - rows * U, i.naturalWidth * U, rows * U);
       }
-      // Pet (com sombra).
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.fillRect(P.x + 6, ground + 4, P.size - 12, 5);
-      if (img.complete) ctx.drawImage(img, P.x, P.y - P.size * 0.82, P.size, P.size * 0.82);
+      // Pet, com sombra e um pulinho a cada passo.
+      if (ready(img)) {
+        const w = img.naturalWidth * U;
+        const h = img.naturalHeight * U;
+        const step = running && P.y >= ground - 0.5 && Math.floor(dist / 24) % 2 ? U : 0;
+        oval(P.x + P.size / 2, w * 0.7);
+        ctx.save();
+        ctx.translate(P.x + P.size / 2, P.y + 2 - h - step);
+        if (flip) ctx.scale(-1, 1);
+        ctx.drawImage(img, -w / 2, 0, w, h);
+        ctx.restore();
+      }
       // Placar.
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.fillRect(10, 10, 132, 28);
@@ -215,10 +240,10 @@ function Corrida({ pet, record, onFinish, onClose }: { pet: string; record: numb
         next -= speed;
         if (next <= 0) {
           const kind = Math.random() < 0.55 ? 'tronco' : 'pedra';
-          obs.push({ x: W + 10, w: kind === 'tronco' ? 22 : 30, h: kind === 'tronco' ? 30 + Math.random() * 14 : 22, kind });
+          obs.push({ x: W + 20, w: kind === 'tronco' ? 24 : 38, h: kind === 'tronco' ? 30 + Math.random() * 14 : 26, kind });
           next = 160 + Math.random() * 180 + speed * 12;
         }
-        obs = obs.map((o) => ({ ...o, x: o.x - speed })).filter((o) => o.x + o.w > -10);
+        obs = obs.map((o) => ({ ...o, x: o.x - speed })).filter((o) => o.x + o.w > -30);
         const hit = obs.some((o) => P.x + 12 < o.x + o.w && P.x + P.size - 12 > o.x && P.y - 6 > ground + 2 - o.h);
         if (hit || elapsed >= 60) {
           over = true;
@@ -232,7 +257,6 @@ function Corrida({ pet, record, onFinish, onClose }: { pet: string; record: numb
       draw();
       if (!over) raf = requestAnimationFrame(step);
     };
-    img.onload = draw;
     raf = requestAnimationFrame(step);
     const key = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') {
@@ -490,24 +514,13 @@ function Memoria({ owned, record, onFinish, onClose }: { owned: string[]; record
   );
 }
 
-// ---------- Pescaria (N2.16b; peixes com o dobro de pixels) ----------
+// ---------- Pescaria (N2.16b) ----------
 
-const FISH = [
-  '..........OOOO..........', '......OOOOFFFFOO.....OO.', '....OOFFFFFFFFFFOO..OFFO', '..OOFFWOFFFFFFFFFFOOFFFO',
-  '..OFFFOOFFFFFFFFFFFFFFO.', '.OFFFFFFFFFFLLFFFFFFFFO.', '.OFFFFFFFFFLLLFFFFFOOFFO', '..OOFFFFFFFFFFFFFOO..OFO',
-  '....OOFFFFFFFFFOO.....OO', '......OOOOOOOOO.........',
-];
-const FISH_PAL = {
-  comum: { F: '#60a5fa', L: '#bfdbfe', W: '#ffffff' },
-  raro: { F: '#a855f7', L: '#e9d5ff', W: '#ffffff' },
-  dourado: { F: '#facc15', L: '#fef9c3', W: '#ffffff' },
-} as const;
-type FishKind = keyof typeof FISH_PAL;
-const FISH_POINTS: Record<FishKind, number> = { comum: 1, raro: 3, dourado: 6 };
-export const fishIcon = (k: FishKind) => sprite(FISH, FISH_PAL[k], 24);
+const FISH_POINTS = { comum: 1, raro: 3, dourado: 6 };
+type FishKind = keyof typeof FISH_POINTS;
 const FISH_SECONDS = 40;
 
-function Pescaria({ pet, record, onFinish, onClose }: { pet: string; record: number; onFinish: (score: number, marks: Record<string, number>) => { fichas: number; record: boolean }; onClose: () => void }) {
+function Pescaria({ pet, width, record, onFinish, onClose }: { pet: string; width: number; record: number; onFinish: (score: number, marks: Record<string, number>) => { fichas: number; record: boolean }; onClose: () => void }) {
   const [phase, setPhase] = useState<'pronto' | 'jogando' | 'fim'>('pronto');
   const [left, setLeft] = useState(FISH_SECONDS);
   const [points, setPoints] = useState(0);
@@ -586,13 +599,16 @@ function Pescaria({ pet, record, onFinish, onClose }: { pet: string; record: num
         <span className="jn-px small">{phase === 'jogando' ? `${left} s · ${points} pts` : `Recorde: ${record}`}</span>
       </div>
       <button type="button" className="jn-fish-lake" aria-label="Puxar a linha" onClick={pull}>
-        <span className="jn-fish-sky" />
-        <span className="jn-fish-water" />
-        <span className="jn-fish-pier" aria-hidden="true" />
-        <img className="jn-fish-pet" alt="" src={pet} />
-        <span className="jn-fish-line" />
-        <span className={`jn-fish-bob${catchKind ? ' pulled' : ''}`} />
-        {catchKind && catchKind !== 'escapou' && <img className="jn-fish-catch" alt="" src={fishIcon(catchKind)} />}
+        <span className="jn-fish-sky" style={{ backgroundImage: `url(${hillsSrc('manha')}), url(${skySrc('manha', 170)})`, backgroundSize: `${u(LAND_W)} auto, ${u(4)} auto` }}>
+          <Px className="jn-cloud c1" src={art('e:nuvem1')} w={artW('e:nuvem1')} />
+          <Px className="jn-cloud c3" src={art('e:nuvem3')} w={artW('e:nuvem3')} />
+        </span>
+        <span className="jn-fish-water" style={{ backgroundImage: `url(${waterSrc()})`, backgroundSize: `${u(WATER_W)} auto` }} />
+        <Px className="jn-fish-pier" src={pierSrc()} w={PIER_W} />
+        <Px className="jn-fish-pet" src={pet} w={width} />
+        <Px className="jn-fish-rod" src={rodSrc()} w={ROD_W} />
+        <Px className={`jn-fish-bob${catchKind ? ' pulled' : ''}`} src={floatSrc()} w={9} />
+        {catchKind && catchKind !== 'escapou' && <img className="jn-fish-catch" alt="" src={art(`j:peixe:${catchKind}`)} />}
         {catchKind && (
           <span className="jn-fish-msg jn-px">{catchKind === 'escapou' ? 'ESCAPOU!' : `+${FISH_POINTS[catchKind]} ${catchKind === 'dourado' ? 'DOURADO!' : catchKind === 'raro' ? 'RARO!' : ''}`}</span>
         )}
@@ -638,26 +654,6 @@ function Pescaria({ pet, record, onFinish, onClose }: { pet: string; record: num
 }
 
 // ---------- Sudoku (18/11): 6×6, um desafio por dia, +2 de Inteligência por dia resolvido ----------
-
-/** Ícone do Sudoku, 24 pixels (arte nova já com o dobro de pixels). */
-const SUDOKU_ICON = (() => {
-  const g: Grid = Array.from({ length: 24 }, () => Array<string | null>(24).fill(null));
-  for (let y = 2; y < 22; y++)
-    for (let x = 2; x < 22; x++) {
-      const edge = x === 2 || y === 2 || x === 21 || y === 21;
-      const thick = x === 11 || y === 8 || y === 15;
-      const thin = (x - 2) % 3 === 0 || (y - 2) % 3 === 0 || x === 20 || y === 20;
-      g[y][x] = edge ? OUTLINE : thick ? '#57534e' : thin ? '#d6d3d1' : '#fafaf9';
-    }
-  const dots: [number, number, string][] = [[3, 3, '#7c3aed'], [6, 9, '#7c3aed'], [12, 3, '#22c55e'], [15, 12, '#7c3aed'], [18, 18, '#22c55e'], [9, 16, '#7c3aed'], [3, 12, '#22c55e'], [18, 6, '#7c3aed']];
-  for (const [x, y, c] of dots) {
-    g[y][x] = c;
-    g[y][x + 1] = c;
-    g[y + 1][x] = c;
-    g[y + 1][x + 1] = c;
-  }
-  return toSvg(g, 2);
-})();
 
 function Sudoku({ solvedToday, onFinish, onClose }: { solvedToday: boolean; onFinish: (score: number, marks: Record<string, number>) => { fichas: number; record: boolean }; onClose: () => void }) {
   const today = todayISO();
@@ -765,36 +761,7 @@ function Sudoku({ solvedToday, onFinish, onClose }: { solvedToday: boolean; onFi
 
 // ---------- Pulo nas nuvens (18/11): o pet pula sozinho; setas ← → levam para os lados ----------
 
-/** Plataforma do jogo (arte nova com o dobro de pixels): galho, pedra, nuvem ou nuvem que some. */
-type PlatKind = 'galho' | 'pedra' | 'nuvem' | 'some';
-const PLAT_PAL: Record<PlatKind, [string, string, string]> = { galho: ['#92400e', '#78350f', '#b45309'], pedra: ['#a8a29e', '#78716c', '#d6d3d1'], nuvem: ['#f1f5f9', '#cbd5e1', '#ffffff'], some: ['#f9a8d4', '#ec4899', '#fdf2f8'] };
-function platGrid(kind: PlatKind, w: number): Grid {
-  const [a, b, c] = PLAT_PAL[kind];
-  const g: Grid = Array.from({ length: 6 }, () => Array<string | null>(w).fill(null));
-  for (let y = 0; y < 6; y++)
-    for (let x = 0; x < w; x++) {
-      const corner = (y === 0 || y === 5) && (x === 0 || x === w - 1);
-      if (corner) continue;
-      const edge = y === 0 || y === 5 || x === 0 || x === w - 1;
-      g[y][x] = edge ? OUTLINE : y === 1 ? c : y === 4 ? b : a;
-    }
-  if (kind === 'galho') for (let x = 4; x < w - 3; x += 7) g[0][x] = g[0][x + 1] = '#16a34a';
-  return g;
-}
-const PULO_COIN = sprite(['..OOOO..', '.OYYYYO.', 'OYWYYyYO', 'OYYYYyYO', 'OYYYYyYO', 'OYyyyyYO', '.OYYYYO.', '..OOOO..'], { Y: '#facc15', y: '#ca8a04', W: '#fff7ed' }, 8);
-const PULO_SPRING = sprite(['.OOOOOO.', 'OSSSSSSO', '.OOOOOO.', '..OGGO..', '.OGOOGO.', '..OGGO..', '.OGOOGO.', 'OOOOOOOO'], { S: '#ef4444', G: '#cbd5e1' }, 8);
-/** Ícone do jogo: plataformas subindo e uma mola (24 pixels). */
-const PULO_ICON = (() => {
-  const g: Grid = Array.from({ length: 24 }, () => Array<string | null>(24).fill(null));
-  const put = (src: Grid, ox: number, oy: number) => src.forEach((r, y) => r.forEach((c, x) => c && (g[oy + y][ox + x] = c)));
-  put(platGrid('galho', 12), 1, 17);
-  put(platGrid('pedra', 10), 12, 10);
-  put(platGrid('nuvem', 10), 3, 3);
-  for (const [x, y] of [[15, 7], [16, 7], [17, 7], [18, 7], [16, 8], [17, 8], [15, 9], [18, 9]]) g[y][x] = y === 7 ? '#ef4444' : '#cbd5e1';
-  return toSvg(g, 2);
-})();
-
-function Pulo({ pet, record, onFinish, onClose }: { pet: string; record: number; onFinish: (score: number, marks: Record<string, number>) => { fichas: number; record: boolean }; onClose: () => void }) {
+function Pulo({ pet, flip, record, onFinish, onClose }: { pet: string; flip: boolean; record: number; onFinish: (score: number, marks: Record<string, number>) => { fichas: number; record: boolean }; onClose: () => void }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const keys = useRef({ left: false, right: false });
   const [phase, setPhase] = useState<'pronto' | 'jogando' | 'fim'>('pronto');
@@ -808,14 +775,18 @@ function Pulo({ pet, record, onFinish, onClose }: { pet: string; record: number;
     const canvas = cv.current!;
     const ctx = canvas.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
-    const img = (src: string) => Object.assign(new Image(), { src });
-    const petImg = img(pet);
-    const coinImg = img(PULO_COIN);
-    const springImg = img(PULO_SPRING);
+    // As contas usam 180 × 300; a tela tem o dobro, e cada pixel do desenho vale um pixel dela.
+    const Z = 2;
+    const petImg = load(pet);
+    const coinImg = load(art('j:moeda'));
+    const springImg = load(art('j:mola'));
+    const springUp = load(art('j:mola2'));
+    const skies = (['manha', 'tarde', 'noite'] as const).map((p) => load(skySrc(p, H * Z)));
+    const clouds = [load(art('e:nuvem1')), load(art('e:nuvem3')), load(art('e:nuvem2'))];
     const platImgs = new Map<string, HTMLImageElement>();
     const platImg = (k: PlatKind, w: number) => {
       const key = `${k}:${w}`;
-      if (!platImgs.has(key)) platImgs.set(key, img(toSvg(platGrid(k, w))));
+      if (!platImgs.has(key)) platImgs.set(key, load(platSrc(k, w * Z)));
       return platImgs.get(key)!;
     };
     interface P { x: number; y: number; w: number; kind: PlatKind; mv: number; gone?: boolean }
@@ -837,23 +808,6 @@ function Pulo({ pet, record, onFinish, onClose }: { pet: string; record: number;
       y0 -= 30 + Math.random() * 12;
       addPlat(y0);
     }
-    const SKIES: [number, string, string][] = [[0, '#7dd3fc', '#e0f2fe'], [150, '#fb923c', '#fde68a'], [300, '#4c1d95', '#f472b6'], [450, '#0b1026', '#1e1b4b']];
-    const mixC = (a: string, b: string, k: number) => {
-      const x = parseInt(a.slice(1), 16);
-      const z = parseInt(b.slice(1), 16);
-      const c = (s: number) => Math.round(((x >> s) & 255) * (1 - k) + ((z >> s) & 255) * k);
-      return `rgb(${c(16)} ${c(8)} ${c(0)})`;
-    };
-    const sky = (alt: number) => {
-      for (let i = SKIES.length - 1; i >= 0; i--)
-        if (alt >= SKIES[i][0]) {
-          const a = SKIES[i];
-          const b = SKIES[i + 1] ?? a;
-          const k = b === a ? 0 : Math.min(1, (alt - a[0]) / (b[0] - a[0]));
-          return [mixC(a[1], b[1], k), mixC(a[2], b[2], k)];
-        }
-      return ['#7dd3fc', '#e0f2fe'];
-    };
     const stars = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, Math.random() < 0.2 ? 2 : 1]);
     let raf = 0;
     let last = performance.now();
@@ -923,34 +877,40 @@ function Pulo({ pet, record, onFinish, onClose }: { pet: string; record: number;
       if (S.y > H + 10) end();
     };
     const draw = () => {
-      const [c1, c2] = sky(S.top);
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+      // Céu: da manhã à tarde e à noite conforme sobe, um por cima do outro aos poucos.
+      const p = Math.min(1.999, S.top / 220);
+      const paintSky = (i: HTMLImageElement, alpha: number) => {
+        if (!ready(i) || alpha <= 0) return;
+        ctx.globalAlpha = alpha;
+        for (let x = 0; x < W * Z; x += 4) ctx.drawImage(i, x, 0);
+        ctx.globalAlpha = 1;
+      };
+      paintSky(skies[Math.floor(p)], 1);
+      paintSky(skies[Math.floor(p) + 1], p % 1);
+      ctx.globalAlpha = Math.max(0, 0.55 - S.top / 900);
+      clouds.forEach((c, i) => ready(c) && ctx.drawImage(c, [18, 210, 120][i], ((([60, 300, 480][i] + S.cam * Z * 0.35) % (H * Z + 60)) | 0) - 40));
+      ctx.globalAlpha = 1;
       if (S.top > 330) {
         ctx.fillStyle = '#fef9c3';
         ctx.globalAlpha = Math.min(1, (S.top - 330) / 120);
-        for (const [x, y, z] of stars) ctx.fillRect(Math.round(x), Math.round(y), z, z);
+        for (const [x, y, z] of stars) ctx.fillRect(Math.round(x * Z), Math.round(y * Z), z + 1, z + 1);
         ctx.globalAlpha = 1;
       }
-      for (const p of S.plats) if (!p.gone) ctx.drawImage(platImg(p.kind, p.w), Math.round(p.x), Math.round(p.y));
+      const put = (i: HTMLImageElement, x: number, y: number) => ready(i) && ctx.drawImage(i, Math.round(x * Z), Math.round(y * Z));
+      for (const p of S.plats) if (!p.gone) put(platImg(p.kind, p.w), p.x, p.y - PLAT_TOP / Z);
       for (const it of S.items) {
-        if (it.kind === 'mola' && it.p) ctx.drawImage(springImg, Math.round(it.p.x + it.dx), Math.round(it.p.y - (it.used ? 10 : 7)), 8, 8);
-        else if (!it.taken) ctx.drawImage(coinImg, Math.round(it.x), Math.round(it.y), 8, 8);
+        if (it.kind === 'mola' && it.p) put(it.used ? springUp : springImg, it.p.x + it.dx - 1, it.p.y - (it.used ? 12.5 : 8.5));
+        else if (!it.taken) put(coinImg, it.x + 0.5, it.y + 0.5);
       }
-      // Pet com 24 de largura (a altura segue o desenho).
-      const ph = petImg.naturalWidth ? Math.round((24 * petImg.naturalHeight) / petImg.naturalWidth) : 20;
-      const px = Math.round(S.x);
-      const py = Math.round(S.y + 20 - ph);
-      ctx.save();
-      if (S.face < 0) {
-        ctx.translate(px + 24, py);
-        ctx.scale(-1, 1);
-        ctx.drawImage(petImg, 0, 0, 24, ph);
-      } else ctx.drawImage(petImg, px, py, 24, ph);
-      ctx.restore();
+      // Pet no tamanho do desenho, com os pés na plataforma.
+      if (ready(petImg)) {
+        const w = petImg.naturalWidth;
+        ctx.save();
+        ctx.translate(Math.round((S.x + 12) * Z), Math.round((S.y + 20) * Z) - petImg.naturalHeight + 1);
+        if (S.face < 0 !== flip) ctx.scale(-1, 1);
+        ctx.drawImage(petImg, -Math.round(w / 2), 0);
+        ctx.restore();
+      }
     };
     let lastHud = 0;
     const loop = (t: number) => {
@@ -1009,7 +969,7 @@ function Pulo({ pet, record, onFinish, onClose }: { pet: string; record: number;
       </div>
       <div className="jn-pulo">
         <div className="jn-pulo-stage">
-          <canvas ref={cv} width={180} height={300} aria-label="Pulo nas nuvens" />
+          <canvas ref={cv} width={360} height={600} aria-label="Pulo nas nuvens" />
           {phase === 'pronto' && (
             <div className="jn-game-over">
               <strong className="jn-px">PULO NAS NUVENS</strong>

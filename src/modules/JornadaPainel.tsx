@@ -5,7 +5,8 @@
  */
 import { Fullscreen } from '../ui';
 import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey';
-import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, HOMES, PETS, petIcon, type AvatarLook } from '../jornada/catalog';
+import { HOMES, PETS, type AvatarLook } from '../jornada/catalog';
+import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, petIcon } from '../jornada/imagens';
 import { levelRewards } from '../jornada/home';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');

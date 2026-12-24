@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { go } from '../router';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
 import { welcomed } from '../jornada/rules';
-import { avatarIcon } from '../jornada/catalog';
+import { avatarIcon } from '../jornada/heroi';
 import { useMemo, useState } from 'react';
 import { formatDMY, todayISO } from '../utils';
 import { fichaTecnica, type FichaBlockId } from '../ficha';

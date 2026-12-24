@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Icon, notify, type IconName } from '../ui';
-import { npcIcon } from '../jornada/catalog';
+import { npcIcon } from '../jornada/imagens';
 import { AREAS, campaignRegions, GOALS, LUME_LINES, PLANS, planLabel, goalName, prefill, steps, type Area, type PlanKey, type Profile } from '../jornada/interview';
 import { applyInterview, interviewPlan } from '../jornada/interviewApply';
 

@@ -2,7 +2,7 @@
  * Bichinho virtual (N2.18b), seguindo a prévia 2 (https://claude.ai/artifact/Q2pKUhPZ7jXtJpxxH8UYms).
  * O humor do bichinho desce devagar com o tempo e sobe com cuidado, mas nunca fica abaixo de 20:
  * ele nunca fica doente nem triste. O petisco custa fichas dos mini games.
- * Também ficam aqui o gatinho com mais pixels e as paredes e pisos de cada moradia.
+ * Parede e piso de cada moradia ficam em `cenario.ts`; os desenhos, em `imagens.ts`.
  */
 import { fichas } from './games.ts';
 import type { JourneyState } from './rules.ts';
@@ -106,59 +106,11 @@ export function petWish(v: VPet, name: string): string {
   return `${name} está feliz`;
 }
 
-// ---------- Gatinho com mais pixels (24 × 20) ----------
+// ---------- Quarto de cada moradia (parede e piso ficam em `cenario.ts`) ----------
 
-export const CAT_HD = [
-  '..OO................OO..', '.OCCO..............OCCO.', '.OCPCO............OCPCO.', '.OCPPCOOOOOOOOOOOOCPPCO.',
-  '.OCCCCCLLLLLLLLLLCCCCCO.', 'OCCCCLLLLLLLLLLLLLLCCCCO', 'OCCCLLLLLLLLLLLLLLLLCCCO', 'OCCLLOOOLLLLLLLLOOOLLCCO',
-  'OCCLOEWEOLLLLLLOEWEOLCCO', 'OCCLOEEEOLLLLLLOEEEOLCCO', 'OCCLLOOOLLLNNLLLOOOLLCCO', 'OCCCLLLLLLMNNMLLLLLLLCCO',
-  'ODCCCLLLLLLMMLLLLLLCCCDO', '.ODCCCCLLLLLLLLLLCCCCDO.', '..ODDCCCCCCCCCCCCCCDDO..', '..OCCCCCCCCCCCCCCCCCCO..',
-  '.OCCCLLCCCCCCCCCCLLCCCO.', '.OCCLLLCCOOOOOOCCLLLCCO.', '.ODCCCCDOO....OODCCCCDO.', '..OOOOOO........OOOOOO..',
-];
-
-/** De costas (banho, dormir) e de lado (passear): a cena escolhe, sem botão de girar. */
-export const CAT_HD_BACK = CAT_HD.map((r, i) => {
-  if (i >= 7 && i <= 11) return 'OCC' + 'L'.repeat(18) + 'CCO';
-  if (i === 12) return 'ODCCC' + 'L'.repeat(14) + 'CCCDO';
-  if (i === 17) return '.OCCLLLCCCCCCCCCCLLLCCOO';
-  if (i === 18) return '.ODCCCCDOO....OODCCCCDOC';
-  if (i === 19) return '..OOOOOO........OOOOOOO.';
-  return r;
-});
-export const CAT_HD_SIDE = [
-  '.....................OO..OO.', '....................OCCOOCCO', '....................OCPCCPCO', '..OO................OCCCCCCO',
-  '.OCCO..............OCCLLLLLO', '.OCO...............OCLOOLLLO', 'OCO................OCLOEWLLN', 'OCO................OCLLOOLLM',
-  'OCO...OOOOOOOOOOOOOCCLLLLLO.', '.OCOOOCCCCCCCCCCCCCCCLLLLO..', '..OCCCCCCCCCCCCCCCCCCCCCO...', '..OCLLLLLLLLLLLLLLLLLLLCO...',
-  '..OCCLLLLLLLLLLLLLLLLLCCO...', '..ODCCCCCCCCCCCCCCCCCCCDO...', '..OCCO.OCCO.....OCCO.OCCO...', '..OCCO.OCCO.....OCCO.OCCO...',
-  '..ODDO.ODDO.....ODDO.ODDO...', '..OOOO.OOOO.....OOOO.OOOO...',
-];
-
-function mix(hex: string, to: string, k: number): string {
-  const a = parseInt(hex.slice(1), 16);
-  const b = parseInt(to.slice(1), 16);
-  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
-  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`;
-}
-
-/** Paleta do gatinho com mais pixels a partir da cor escolhida (base, olhos e nariz). */
-export function catHdPalette(p: { C: string; E: string; N: string }): Record<string, string> {
-  return { C: p.C, D: mix(p.C, '#000000', 0.32), L: mix(p.C, '#ffffff', 0.38), E: p.E, W: '#ffffff', N: p.N, P: mix(p.N, '#ffffff', 0.35), M: mix(p.C, '#000000', 0.6) };
-}
-
-// ---------- Quarto de cada moradia ----------
-
-const bricks = (m: string, b: string) =>
-  `linear-gradient(${m} 2px, transparent 2px) 0 0/100% 24px, linear-gradient(90deg, ${m} 2px, transparent 2px) 0 0/48px 48px, linear-gradient(90deg, ${m} 2px, transparent 2px) 24px 24px/48px 48px, ${b}`;
-
-export const ROOMS: Record<string, { wall: string; floor: string; extra: ('banner' | 'torch' | 'stars')[] }> = {
-  cabana: { wall: 'repeating-linear-gradient(90deg, #d97706 0 18px, #b45309 18px 36px)', floor: 'repeating-linear-gradient(0deg, #65a30d 0 6px, #4d7c0f 6px 12px)', extra: [] },
-  casinha: { wall: 'radial-gradient(#fca5a5 2px, transparent 3px) 0 0/24px 24px, #fef3c7', floor: 'repeating-linear-gradient(90deg, #a16207 0 34px, #854d0e 34px 36px)', extra: [] },
-  pedra: { wall: bricks('#57534e', '#a8a29e'), floor: bricks('#44403c', '#78716c'), extra: [] },
-  torre: { wall: `${bricks('#334155', '#64748b')}`, floor: 'repeating-linear-gradient(90deg, #4c1d95 0 30px, #3b0764 30px 32px)', extra: ['stars'] },
-  castelinho: { wall: bricks('#57534e', '#78716c'), floor: 'repeating-linear-gradient(90deg, #7f1d1d 0 40px, #991b1b 40px 42px)', extra: ['banner'] },
-  castelo: { wall: bricks('#a8a29e', '#d6d3d1'), floor: 'linear-gradient(90deg, transparent 30%, #b91c1c 30% 70%, transparent 70%), repeating-linear-gradient(90deg, #78716c 0 40px, #57534e 40px 42px)', extra: ['banner', 'torch'] },
-};
-export const roomOf = (morada: string) => ROOMS[morada] ?? ROOMS.casinha;
+/** O que enfeita a parede de cada casa. */
+const EXTRAS: Record<string, ('banner' | 'torch')[]> = { torre: ['torch'], castelinho: ['banner'], castelo: ['banner', 'torch'] };
+export const roomExtras = (morada: string) => EXTRAS[morada] ?? [];
 
 // ---------- N2.18d: Loja do bichinho (itens que aparecem no cenário) ----------
 

@@ -7600,34 +7600,25 @@ button.row:disabled {
   background: var(--green);
 }
 .jn-pedestal {
+  --u: 2.5px;
   position: relative;
-  height: 250px;
+  height: calc(var(--u) * 106);
   border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(#7dd3fc, #bae6fd 70%);
+  image-rendering: pixelated;
 }
-.jn-pedestal::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 54px;
-  background: #16a34a;
-  border-top: 10px solid #22c55e;
+.jn-pedestal .jn-shadow {
+  bottom: calc(var(--u) * 7);
 }
 .jn-hero {
   position: absolute;
-  left: 50%;
-  bottom: 36px;
-  width: 224px;
-  margin-left: -100px;
+  left: calc(50% - var(--u) * 30);
+  bottom: calc(var(--u) * 9);
   z-index: 1;
-  image-rendering: pixelated;
-  animation: jn-bob 2.4s ease-in-out infinite;
+  animation: jn-breathe 2.4s step-end infinite;
 }
 .jn-hero.pop {
-  animation: jn-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), jn-bob 2.4s ease-in-out 0.4s infinite;
+  animation: jn-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), jn-breathe 2.4s step-end 0.4s infinite;
 }
 .jn-tag {
   position: absolute;
@@ -7641,21 +7632,6 @@ button.row:disabled {
   font-family: var(--jn-pixel);
   font-size: 14px;
   white-space: nowrap;
-}
-.jn-pcloud {
-  position: absolute;
-  height: 12px;
-  background: #fff;
-  animation: jn-drift 14s ease-in-out infinite alternate;
-}
-.jn-pcloud::before {
-  content: '';
-  position: absolute;
-  left: 22%;
-  top: -8px;
-  width: 45%;
-  height: 8px;
-  background: inherit;
 }
 @keyframes jn-drift {
   from {
@@ -7897,78 +7873,91 @@ button.row:disabled {
   transform: translateY(-3px);
 }
 .jn-meadow {
-  height: 120px;
+  --u: 2px;
+  height: 132px;
   display: grid;
   place-items: end center;
   padding-bottom: 12px;
-  background: linear-gradient(#bae6fd 0 64%, #22c55e 64% 70%, #16a34a 70%);
 }
 .jn-meadow img {
-  width: 96px;
-  image-rendering: pixelated;
-  animation: jn-bob 1s ease-in-out infinite;
+  animation: jn-breathe 0.8s step-end infinite;
   animation-play-state: paused;
 }
 .jn-pet-pick button[aria-pressed='true'] .jn-meadow img {
   animation-play-state: running;
 }
 
-/* Cena */
+/* Cena (N2.19): `--u` = quantos pixels da tela vale um pixel do desenho; tudo na cena usa a mesma medida. */
 .jn-scene {
+  --u: 2px;
   position: relative;
-  height: 210px;
+  height: calc(var(--u) * 116);
   overflow: hidden;
-}
-.jn-scene img {
-  position: absolute;
   image-rendering: pixelated;
 }
-.jn-ground {
+.jn-scene > img {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 40px;
-  border-top: 8px solid;
 }
 .jn-home {
-  left: 4%;
-  bottom: 34px;
-  width: 92px;
+  left: calc(var(--u) * 3);
+  bottom: calc(var(--u) * 21);
 }
-.jn-home.tall {
-  width: 50px;
+.jn-home.castelo {
+  left: calc(var(--u) * -14);
+}
+.jn-home.torre {
+  left: calc(var(--u) * 10);
 }
 .jn-tree {
-  right: 5%;
-  bottom: 36px;
-  width: 52px;
+  right: calc(var(--u) * -8);
+  bottom: calc(var(--u) * 22);
+}
+.jn-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 4);
+  transform: translateX(-50%);
 }
 .jn-avatar {
-  left: 50%;
-  bottom: 24px;
-  width: 120px;
-  margin-left: -54px;
-  animation: jn-bob 2.4s ease-in-out infinite;
+  left: calc(50% - var(--u) * 30);
+  bottom: calc(var(--u) * 6);
+  animation: jn-breathe 2.4s step-end infinite;
 }
 .jn-pet {
-  left: 50%;
-  bottom: 30px;
-  width: 48px;
-  margin-left: 70px;
-  animation: jn-bob 1s ease-in-out infinite;
+  bottom: calc(var(--u) * 3);
+  animation: jn-breathe 1.2s step-end infinite;
+}
+/* Respirar: sobe um pixel do desenho e volta. */
+@keyframes jn-breathe {
+  50% {
+    transform: translateY(calc(var(--u, 2px) * -1));
+  }
 }
 .jn-sun {
   position: absolute;
-  right: 12%;
-  top: 14%;
-  width: 30px;
-  height: 30px;
-  image-rendering: pixelated;
+  left: 7%;
+  top: calc(var(--u) * 5);
 }
-.jn-sun.moon {
-  width: 24px;
-  height: 24px;
+.jn-sun.tarde {
+  top: calc(var(--u) * 26);
+}
+.jn-cloud {
+  position: absolute;
+  animation: jn-drift 16s ease-in-out infinite alternate;
+}
+.jn-cloud.c1 {
+  left: 36%;
+  top: calc(var(--u) * 5);
+}
+.jn-cloud.c2 {
+  left: 25%;
+  top: calc(var(--u) * 24);
+  animation-duration: 22s;
+}
+.jn-cloud.c3 {
+  left: 76%;
+  top: calc(var(--u) * 2);
+  animation-duration: 28s;
 }
 .jn-star {
   position: absolute;
@@ -8001,13 +7990,8 @@ button.row:disabled {
 }
 .jn-rainbow {
   position: absolute;
-  left: 20%;
-  top: 30%;
-  width: 60%;
-  height: 120px;
-  border-radius: 50% 50% 0 0;
-  box-shadow: 0 0 0 4px #f87171, 0 0 0 8px #facc15, 0 0 0 12px #4ade80, 0 0 0 16px #60a5fa;
-  opacity: 0.45;
+  left: calc(50% - var(--u) * 66);
+  bottom: calc(var(--u) * 30);
 }
 .jn-attr-bar {
   height: 10px;
@@ -8019,7 +8003,7 @@ button.row:disabled {
 }
 @media (prefers-reduced-motion: reduce) {
   .jn-hero,
-  .jn-pcloud,
+  .jn-cloud,
   .jn-avatar,
   .jn-pet,
   .jn-star,
@@ -8248,7 +8232,7 @@ body.bar-labels .tabbar .tb-label {
   background: linear-gradient(#1e293b, #0f172a);
 }
 .jn-try-avatar {
-  height: 170px;
+  height: 172px;
   image-rendering: pixelated;
 }
 .jn-try-artifact {
@@ -9247,6 +9231,15 @@ body.bar-labels.bar-flat .tabbar .tb-label {
   }
 }
 
+/* N2.19: a arte da Jornada é toda em PNG de pixel art; nunca borrar ao aumentar. */
+img[src^='data:image/png'] {
+  image-rendering: pixelated;
+}
+/* Ícones da barra: menores que o desenho, ficam melhores suavizados. */
+.jn-gicon img[src] {
+  image-rendering: auto;
+}
+
 /* ---------- Jornada N2.12: personagem em tela cheia (prancha "v3 · Avatar em tela cheia") ---------- */
 .fullscreen.jn-fs {
   background: #000;
@@ -9256,13 +9249,23 @@ body.bar-labels.bar-flat .tabbar .tb-label {
   max-width: 560px;
 }
 .jn-fs-stage {
+  --u: 3px;
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-}
-.jn-fs-stage img {
   image-rendering: pixelated;
+}
+/* Tela baixa: pixels menores, para o personagem não encostar na placa do nome. */
+@media (max-height: 760px) {
+  .jn-fs-stage {
+    --u: 2.5px;
+  }
+}
+@media (max-height: 660px) {
+  .jn-fs-stage {
+    --u: 2px;
+  }
 }
 .jn-fs-star {
   position: absolute;
@@ -9284,14 +9287,6 @@ body.bar-labels.bar-flat .tabbar .tb-label {
   50% {
     opacity: 1;
   }
-}
-.jn-fs-moon {
-  position: absolute;
-  right: 40px;
-  top: 30%;
-  width: 48px;
-  height: 48px;
-  image-rendering: pixelated;
 }
 .jn-fs-shoot {
   position: absolute;
@@ -9316,99 +9311,58 @@ body.bar-labels.bar-flat .tabbar .tb-label {
     transform: translate(-240px, 130px);
   }
 }
-.jn-fs-sun {
-  position: absolute;
-  right: 44px;
-  width: 52px;
-  height: 52px;
-  image-rendering: pixelated;
+.jn-fs-stage > .jn-sun {
+  left: 8%;
+  top: 31%;
 }
-.jn-fs-cloud {
-  position: absolute;
-  height: 14px;
-  animation: jn-fs-drift 18s ease-in-out infinite alternate;
+.jn-fs-stage > .jn-sun.tarde {
+  top: 42%;
 }
-.jn-fs-cloud::before {
-  content: '';
-  position: absolute;
-  left: 20%;
-  top: -14px;
-  width: 55%;
-  height: 14px;
-  background: inherit;
+.jn-fs-stage > .jn-cloud.c1 {
+  left: 58%;
+  top: 27%;
 }
-@keyframes jn-fs-drift {
-  from {
-    transform: translateX(-30px);
-  }
-  to {
-    transform: translateX(30px);
-  }
+.jn-fs-stage > .jn-cloud.c2 {
+  left: 30%;
+  top: 25%;
 }
-.jn-fs-hill {
-  position: absolute;
-  left: -40px;
-  right: -40px;
-  bottom: 18%;
-  height: 22%;
-  border-radius: 50% 50% 0 0;
+.jn-fs-stage > .jn-cloud.c3 {
+  left: -8%;
+  top: 9%;
 }
-.jn-fs-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22%;
-  border-top: 12px solid;
-}
-.jn-fs-path {
-  position: absolute;
-  left: 41%;
-  width: 22%;
-  bottom: 0;
-  height: calc(22% - 12px);
+.jn-fs-stage > .jn-shadow {
+  bottom: calc(var(--u) * 14);
 }
 .jn-fs-home {
   position: absolute;
-  left: 3%;
-  bottom: calc(22% - 2px);
-  width: 34%;
-  max-width: 170px;
+  left: calc(var(--u) * 1);
+  bottom: calc(var(--u) * 37);
 }
-.jn-fs-home.tall {
-  width: 17%;
-  max-width: 84px;
+.jn-fs-home.castelo {
+  left: calc(var(--u) * -8);
+}
+.jn-fs-home.torre {
+  left: calc(var(--u) * 8);
 }
 .jn-fs-tree {
   position: absolute;
-  right: 3%;
-  bottom: calc(22% - 2px);
-  width: 16%;
-  max-width: 72px;
+  right: calc(var(--u) * -12);
+  bottom: calc(var(--u) * 38);
 }
 .jn-fs-hero {
   position: absolute;
-  left: 50%;
-  bottom: calc(22% - 30px);
-  width: 58%;
-  max-width: 260px;
-  margin-left: -26%;
+  left: calc(50% - var(--u) * 30);
+  bottom: calc(var(--u) * 16);
   padding: 0;
   border: 0;
   background: transparent;
-  animation: jn-fs-breathe 2.6s ease-in-out infinite;
+  animation: jn-breathe 2.6s step-end infinite;
 }
 .jn-fs-hero img {
-  width: 100%;
   display: block;
 }
 .jn-fs-hero.jump {
-  animation: jn-fs-jump 0.55s cubic-bezier(0.3, 1.4, 0.5, 1), jn-fs-breathe 2.6s ease-in-out 0.55s infinite;
-}
-@keyframes jn-fs-breathe {
-  50% {
-    transform: translateY(-3px);
-  }
+  animation: jn-fs-jump 0.55s cubic-bezier(0.3, 1.4, 0.5, 1), jn-breathe 2.6s step-end 0.55s infinite;
 }
 @keyframes jn-fs-jump {
   40% {
@@ -9417,24 +9371,34 @@ body.bar-labels.bar-flat .tabbar .tb-label {
 }
 .jn-fs-artifact {
   position: absolute;
-  left: 24%;
-  bottom: calc(22% + 150px);
-  width: 48px;
-  height: 48px;
-  animation: jn-bob 3s ease-in-out infinite;
+  left: calc(50% - var(--u) * 46);
+  bottom: calc(var(--u) * 72);
+  width: calc(var(--u) * 16);
+  animation: jn-float 3s ease-in-out infinite;
 }
 .jn-fs-pet {
   position: absolute;
-  left: 6%;
-  bottom: 8%;
+  left: 4%;
+  bottom: calc(var(--u) * 6);
+  z-index: 1;
   padding: 0;
   border: 0;
   background: transparent;
   animation: jn-fs-walk 9s linear infinite;
 }
 .jn-fs-pet img {
-  width: 64px;
   display: block;
+}
+.jn-fs-pet.big {
+  left: auto;
+  right: calc(var(--u) * -4);
+  bottom: calc(var(--u) * 24);
+  z-index: auto;
+  animation: jn-breathe 2s step-end infinite;
+}
+.jn-fs-pet.big.left {
+  left: calc(var(--u) * 2);
+  right: auto;
 }
 @keyframes jn-fs-walk {
   0%,
@@ -9453,15 +9417,13 @@ body.bar-labels.bar-flat .tabbar .tb-label {
 }
 .jn-fs-heart {
   position: absolute;
-  left: 50%;
-  top: -10px;
-  color: #f43f5e;
-  font-size: 22px;
+  left: calc(50% - var(--u) * 9);
+  top: calc(var(--u) * -12);
   animation: jn-fs-heart 0.9s ease-out forwards;
 }
 @keyframes jn-fs-heart {
   to {
-    transform: translate(-50%, -36px);
+    transform: translateY(-36px);
     opacity: 0;
   }
 }
@@ -9956,21 +9918,17 @@ body.bar-labels.bar-flat .tabbar .tb-label {
 .jn-pet-meadow {
   position: relative;
   width: 100%;
-  height: 92px;
+  --u: 1.5px;
+  height: 126px;
   display: grid;
   place-items: end center;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   margin-bottom: 4px;
-  background: linear-gradient(#bae6fd 0 62%, #22c55e 62% 68%, #16a34a 68%);
-}
-.jn-pet-meadow img {
-  height: 54px;
-  max-width: 80%;
-  object-fit: contain;
+  overflow: hidden;
   image-rendering: pixelated;
 }
 .jn-pet-card.has .jn-pet-meadow img {
-  animation: jn-bob 1.2s ease-in-out infinite;
+  animation: jn-breathe 1.2s step-end infinite;
 }
 .jn-pet-meadow b {
   position: absolute;
@@ -9983,11 +9941,9 @@ body.bar-labels.bar-flat .tabbar .tb-label {
   font-size: 10px;
 }
 .jn-pet-meadow.big {
-  height: 150px;
+  --u: 2.5px;
+  height: 200px;
   border-radius: 16px;
-}
-.jn-pet-meadow.big img {
-  height: 90px;
 }
 .jn-pet-edit {
   display: flex;
@@ -10011,8 +9967,8 @@ body.bar-labels.bar-flat .tabbar .tb-label {
   gap: 12px;
 }
 .jn-homes img {
-  width: 64px;
-  max-height: 64px;
+  width: 84px;
+  max-height: 84px;
   object-fit: contain;
   flex: none;
   image-rendering: pixelated;
@@ -10367,8 +10323,8 @@ body.bar-labels.jn-tall {
   margin-bottom: 4px;
 }
 .jn-game-art img {
-  width: 56px;
-  height: 46px;
+  width: 72px;
+  height: 62px;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -10495,8 +10451,8 @@ body.bar-labels.jn-tall {
   transition: transform 1s linear;
 }
 .jn-breath-ring img {
-  width: 80px;
-  height: 66px;
+  width: 92px;
+  height: 80px;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -12270,24 +12226,28 @@ body.bar-labels.jn-tall {
 }
 .jn-vp-thumb {
   position: relative;
-  height: 150px;
+  height: 156px;
   border-radius: 14px;
   overflow: hidden;
-  display: grid;
-  place-items: end center;
-}
-.jn-vp-thumb-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34%;
-}
-.jn-vp-thumb img {
-  position: relative;
-  width: 110px;
-  margin-bottom: 8px;
   image-rendering: pixelated;
+}
+/* O fundo desce um pouco: mostra mais parede do que chão no cartão. */
+.jn-vp-room {
+  position: absolute;
+  inset: 0 0 calc(var(--u) * -14) 0;
+}
+.jn-vp-thumb .jn-vp-body {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 6);
+  transform: translateX(-50%);
+}
+.jn-vp-body {
+  position: relative;
+  display: block;
+}
+.jn-vp-body > img {
+  display: block;
 }
 .fullscreen.jn-vp {
   background: #000;
@@ -12298,22 +12258,13 @@ body.bar-labels.jn-tall {
   flex: 1;
   overflow: hidden;
   min-height: 0;
-}
-.jn-vp-wall {
-  position: absolute;
-  inset: 0 0 30% 0;
-}
-.jn-vp-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 30%;
-  border-top: 6px solid rgb(0 0 0 / 0.35);
+  image-rendering: pixelated;
 }
 .jn-vp-obj {
   position: absolute;
-  image-rendering: pixelated;
+}
+.jn-vp-torch {
+  filter: drop-shadow(0 0 14px rgb(255 160 60 / 0.75));
 }
 .jn-vp-roll {
   animation: jn-vp-roll 0.9s ease;
@@ -12326,7 +12277,7 @@ body.bar-labels.jn-tall {
 .jn-vp-pet {
   position: absolute;
   left: 50%;
-  bottom: 8%;
+  bottom: calc(var(--u) * 7);
   transform: translateX(-50%);
   padding: 0;
   border: 0;
@@ -12334,9 +12285,13 @@ body.bar-labels.jn-tall {
   cursor: pointer;
   z-index: 3;
 }
-.jn-vp-pet img {
-  display: block;
-  image-rendering: pixelated;
+/* Dormindo, vai para a caminha; no banheiro, fica dentro da banheira. */
+.jn-vp-pet.quarto.asleep {
+  left: calc(3% + var(--u) * 22);
+  bottom: calc(var(--u) * 35);
+}
+.jn-vp-pet.banheiro {
+  bottom: calc(var(--u) * 17);
 }
 .jn-vp-pet.hop {
   animation: jn-vp-hop 0.5s ease;
@@ -12352,11 +12307,6 @@ body.bar-labels.jn-tall {
   z-index: 6;
   pointer-events: none;
   animation: jn-vp-up 1.2s ease-out both;
-}
-.jn-vp-fx.heart {
-  color: #f472b6;
-  font-size: 26px;
-  text-shadow: 0 2px 0 #000;
 }
 .jn-vp-fx.bubble {
   width: 18px;
@@ -12384,8 +12334,8 @@ body.bar-labels.jn-tall {
 }
 .jn-vp-zz {
   position: absolute;
-  left: 58%;
-  bottom: 36%;
+  left: 46%;
+  bottom: calc(var(--u) * 66);
   z-index: 5;
   color: #c4b5fd;
   font-size: 22px;
@@ -12533,53 +12483,15 @@ body.bar-labels.jn-tall {
   }
 }
 /* N2.18c: banheiro e lá fora */
-.jn-vp-tiles {
-  background: linear-gradient(#cbd5e1 2px, transparent 2px) 0 0/100% 30px, linear-gradient(90deg, #cbd5e1 2px, transparent 2px) 0 0/30px 30px, #f8fafc;
-}
-.jn-vp-bathfloor {
-  background: repeating-linear-gradient(90deg, #93c5fd 0 30px, #bfdbfe 30px 60px);
-  border-top-color: #60a5fa;
-}
 .jn-vp-tub {
-  left: 50%;
-  bottom: 4%;
-  width: 230px;
-  transform: translateX(-50%);
+  left: calc(50% - var(--u) * 34);
+  bottom: calc(var(--u) * 5);
   z-index: 4;
-}
-.jn-vp-sky {
-  position: absolute;
-  inset: 0;
-}
-.jn-vp-hill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52%;
-  height: 22%;
-  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
-}
-.jn-vp-grass {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 72%;
-  bottom: 0;
-  background: #65a30d;
-  border-top: 6px solid #84cc16;
-}
-.jn-vp-path {
-  position: absolute;
-  left: 40%;
-  right: 40%;
-  top: 72%;
-  bottom: 0;
-  background: #d6b48a;
 }
 .jn-vp-pet {
   transition: left 1.6s linear;
 }
-.jn-vp-pet.flip img {
+.jn-vp-pet.flip .jn-vp-body {
   transform: scaleX(-1);
 }
 .jn-vp-throw {
@@ -12827,6 +12739,8 @@ body.bar-labels.jn-tall {
   background: rgb(34 197 94 / 0.12);
 }
 .jn-fish-lake {
+  --u: 2px;
+  image-rendering: pixelated;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -12840,58 +12754,53 @@ body.bar-labels.jn-tall {
 .jn-fish-sky {
   position: absolute;
   inset: 0 0 45% 0;
-  background: linear-gradient(#38bdf8, #bae6fd);
+  background-color: #3a8fe0;
+  background-repeat: repeat-x;
+  background-position: center bottom, left bottom;
 }
 .jn-fish-water {
   position: absolute;
   inset: 55% 0 0 0;
-  background: repeating-linear-gradient(0deg, #0369a1 0 10px, #0284c7 10px 20px);
-  border-top: 6px solid #7dd3fc;
+  background-color: #0a3a6a;
+  background-repeat: repeat-x;
+  background-position: left top;
+}
+.jn-fish-pier {
+  position: absolute;
+  left: 0;
+  top: calc(55% - var(--u) * 7);
 }
 .jn-fish-pet {
   position: absolute;
-  left: 8%;
-  top: calc(55% - 92px);
-  width: 96px;
-  image-rendering: pixelated;
+  left: calc(var(--u) * 8);
+  bottom: calc(45% + var(--u) * 5);
 }
-.jn-fish-line {
+.jn-fish-rod {
   position: absolute;
-  left: calc(8% + 80px);
-  top: calc(55% - 70px);
-  width: 46%;
-  height: 76px;
-  border-top: 2px solid #1f2937;
-  border-right: 2px solid #1f2937;
-  border-radius: 0 60px 0 0;
+  left: calc(var(--u) * 74);
+  bottom: calc(45% - var(--u) * 12);
 }
 .jn-fish-bob {
   position: absolute;
-  left: calc(8% + 80px + 46% - 8px);
-  top: calc(55% - 2px);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(#ef4444 50%, #fff 50%);
-  border: 2px solid #111;
-  animation: jn-bob 1.4s ease-in-out infinite;
+  left: calc(var(--u) * 114);
+  top: calc(55% + var(--u) * 7);
+  animation: jn-fish-bob 1.4s step-end infinite;
 }
 .jn-fish-bob.pulled {
   animation: none;
   transform: translateY(-30px);
 }
-@keyframes jn-bob {
+@keyframes jn-fish-bob {
   50% {
-    transform: translateY(5px);
+    transform: translateY(var(--u));
   }
 }
 .jn-fish-catch {
   position: absolute;
   left: 50%;
   top: 30%;
-  width: 120px;
+  width: 136px;
   transform: translateX(-50%);
-  image-rendering: pixelated;
   animation: jn-loot-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 .jn-fish-msg {
@@ -12959,25 +12868,6 @@ body.bar-labels.jn-tall {
     transition: none;
     animation: none;
   }
-}
-.jn-fish-pier {
-  position: absolute;
-  left: 0;
-  top: calc(55% - 14px);
-  width: calc(8% + 120px);
-  height: 16px;
-  background: repeating-linear-gradient(90deg, #92400e 0 22px, #78350f 22px 24px);
-  border: 3px solid #451a03;
-  border-left: 0;
-}
-.jn-fish-pier::after {
-  content: '';
-  position: absolute;
-  left: 20%;
-  right: 12%;
-  top: 13px;
-  height: 46px;
-  background: linear-gradient(90deg, #451a03 0 10px, transparent 10px calc(100% - 10px), #451a03 calc(100% - 10px));
 }
 
 /* Abas da tela da Jornada presas logo abaixo da faixa do topo (17/11). */
@@ -19372,8 +19262,8 @@ button.dz-q {
 .ds-pair .fo-time b { font-size: 2.4rem; }
 .ds-buddy { flex: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
 button.ds-buddy { cursor: pointer; }
-.ds-buddy-art { position: relative; display: block; }
-.ds-buddy-art img { display: block; zoom: 3; image-rendering: pixelated; animation: ds-frame 1.6s step-end infinite; }
+.ds-buddy-art { position: relative; display: block; min-width: 132px; min-height: 152px; }
+.ds-buddy-art img { display: block; zoom: 2; image-rendering: pixelated; animation: ds-frame 1.6s step-end infinite; }
 .ds-buddy-art img + img { position: absolute; inset: 0; visibility: hidden; animation-name: ds-frame-2; }
 .ds-buddy-art.still img { animation: none; }
 @keyframes ds-frame { 50% { visibility: hidden; } }

@@ -1,0 +1,86 @@
+{
+ "gato": {
+  "cinza": "Cinza",
+  "laranja": "Laranja",
+  "preto": "Preto",
+  "branco": "Branco",
+  "siames": "Siamês",
+  "galaxia": "Galáctico"
+ },
+ "cao": {
+  "caramelo": "Caramelo",
+  "preto": "Preto",
+  "chocolate": "Chocolate",
+  "dourado": "Dourado",
+  "malhado": "Malhado",
+  "fogo": "Brasa"
+ },
+ "coelho": {
+  "branco": "Branco",
+  "cinza": "Cinza",
+  "marrom": "Marrom"
+ },
+ "coruja": {
+  "parda": "Parda",
+  "neve": "Das neves",
+  "noite": "Da noite"
+ },
+ "beijaflor": {
+  "esmeralda": "Esmeralda",
+  "safira": "Safira",
+  "ametista": "Ametista"
+ },
+ "esquilo": {
+  "ruivo": "Ruivo",
+  "cinza": "Cinza",
+  "dourado": "Dourado"
+ },
+ "tartaruga": {
+  "mata": "Da mata",
+  "mar": "Do mar",
+  "areia": "Da areia"
+ },
+ "raposa": {
+  "vermelha": "Vermelha",
+  "artica": "Do ártico",
+  "prateada": "Prateada"
+ },
+ "cavalo": {
+  "alazao": "Alazão",
+  "tordilho": "Tordilho",
+  "preto": "Preto"
+ },
+ "lobo": {
+  "cinza": "Cinzento",
+  "neve": "Da neve",
+  "sombra": "Sombra"
+ },
+ "sapinho": {
+  "verde": "Verde",
+  "azul": "Azul-veneno",
+  "dourado": "Dourado"
+ },
+ "golem": {
+  "pedra": "Pedra",
+  "lava": "Lava",
+  "cristal": "Cristal"
+ },
+ "fenix": {
+  "chama": "Chama",
+  "azul": "Chama azul"
+ },
+ "dragao": {
+  "verde": "Esmeralda",
+  "rubi": "Rubi",
+  "noite": "Noite",
+  "ouro": "Dourado"
+ },
+ "grifo": {
+  "real": "Real",
+  "tempestade": "Tempestade"
+ },
+ "unicornio": {
+  "perola": "Pérola",
+  "aurora": "Aurora"
+ }
+}

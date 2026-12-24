@@ -30,7 +30,7 @@ import { isHidden } from '../setup';
 import { useLocked } from '../Cadeado';
 import { cardLocked, pinModuleOf } from '../trancados';
 import { homeCard } from '../jornada/rules';
-import { avatarIcon } from '../jornada/catalog';
+import { avatarIcon } from '../jornada/heroi';
 import { homeCardOn } from '../widgets';
 import { ModesSheet } from '../AvisosWidgets';
 import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
