@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { formatMinutes } from '../../cronograma';
+import { formatMinutes, syncSlots } from '../../cronograma';
 import {
   addSession,
   clock,
@@ -201,8 +201,11 @@ export function FocoPage() {
     const s = finishRun(run, Date.now(), uid());
     writeRun(null);
     if (!s) return notify('Sessão descartada', 'Teve menos de 1 minuto de foco.');
+    // O horário da Semana é marcado na gravação (`umaVez.ts`); aqui só se confere, para contar no aviso.
+    const after = addSession(study, s);
+    const marked = syncSlots(study, after) !== after;
     set((st) => addSession(st, s));
-    notify('Sessão salva', `${formatMinutes(s.minutes)} em ${s.label}`);
+    notify('Sessão salva', `${formatMinutes(s.minutes)} em ${s.label}${marked ? '. O horário da Semana ficou feito.' : ''}`);
   }
 
   function choose(o: TopicOption) {
@@ -297,7 +300,7 @@ export function FocoPage() {
             ))}
           </ul>
         ) : (
-          <p className="muted">Nenhuma sessão hoje. O tempo de foco conta no tópico, na Revisão e dá Inteligência na Jornada.</p>
+          <p className="muted">Nenhuma sessão hoje. O tempo de foco conta no tópico, na meta da Semana, na Revisão e dá Inteligência na Jornada.</p>
         )}
       </section>
 

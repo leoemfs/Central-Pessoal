@@ -1,4 +1,5 @@
 import { syncAgendaCopies } from './agendaCopias';
+import { rollMeetings } from './carreira';
 import { syncPeopleEvents } from './pessoas';
 import { syncRoutineAgenda } from './rotinaAgenda';
 import { settle } from './umaVez';
@@ -24,7 +25,7 @@ const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('
 
 /** Gera as contas fixas que já deveriam existir (ex.: virou o mês com o app aberto) e registra a visita do dia. */
 const generate = (d: AppData) =>
-  syncRoutineAgenda(syncPeopleEvents(syncAgendaCopies(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(materializeEvents(d), addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD))))), todayISO()), todayISO()), todayISO());
+  syncRoutineAgenda(syncPeopleEvents(syncAgendaCopies(rollMeetings(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(materializeEvents(d), addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD))))), todayISO()), todayISO()), todayISO()), todayISO());
 /** Igual, registrando as datas de alteração e as exclusões (N9.0). */
 const catchUp = (d: AppData) => trackChanges(d, generate(d));
 

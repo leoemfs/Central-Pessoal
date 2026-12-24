@@ -1218,6 +1218,8 @@ export interface StudySlot {
   done: boolean;
   /** Situação do tópico antes de marcar estudado (para desmarcar voltar como estava). */
   prevStatus: StudyStatus | null;
+  /** E79: dia do Foco que marcou este horário (o tópico continua aberto). null = marcado à mão ou aberto. */
+  byFocus: string | null;
   agenda: boolean;
   /** Montado pela rotina (refeito quando a rotina muda). */
   fromRoutine: boolean;

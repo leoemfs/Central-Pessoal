@@ -19,6 +19,7 @@ import {
   WEEKDAYS,
   weekSummary,
 } from '../../cronograma';
+import { setTopicStatus } from '../../estudos';
 import type { StudyRoutine, StudySlot } from '../../types';
 import { Field, Icon, notify, Sheet, Toggle } from '../../ui';
 import { addDays, formatDMY, mondayOf, todayISO } from '../../utils';
@@ -44,7 +45,7 @@ export function WeekTab({ monday }: { monday: string }) {
   const late = monday === thisWeek ? lateSlots(study, today).filter((x) => mondayOf(x.date) === monday) : [];
   const goal = w.goalMinutes;
   const pctDone = goal ? Math.min(100, (w.doneMinutes / goal) * 100) : 0;
-  const pctPlan = goal ? Math.max(0, Math.min(100 - pctDone, ((w.plannedMinutes - w.doneMinutes) / goal) * 100)) : 0;
+  const pctPlan = goal ? Math.max(0, Math.min(100 - pctDone, (w.openMinutes / goal) * 100)) : 0;
   const streak = studyStreak(study, today);
   const slot = sheet && 'id' in sheet ? study.schedule.slots.find((x) => x.id === sheet.id) : undefined;
   const hasCycles = study.cycles.some((c) => !c.finishedAt);
@@ -140,6 +141,7 @@ export function WeekTab({ monday }: { monday: string }) {
                       <b>{t.title}</b>
                       <small>
                         {t.sub} · {formatMinutes(x.minutes)}
+                        {x.byFocus && ' · pelo Foco'}
                         {x.agenda && <span className="pill blue st-slot-tag">Agenda</span>}
                       </small>
                     </button>
@@ -180,6 +182,8 @@ function SlotSheet({ slot, onClose, onMove }: { slot: StudySlot; onClose: () => 
   const { study, lib, set } = useStudy();
   const today = todayISO();
   const t = slotTitle(study, lib, slot);
+  const cycle = study.cycles.find((c) => c.id === slot.cycleId);
+  const topic = cycle?.topics.find((x) => x.id === slot.topicId);
   const page = slot.topicId ? study.notebooks.flatMap((n) => n.pages.filter((p) => p.topicId === slot.topicId).map((p) => ({ nb: n.id, page: p.id })))[0] : undefined;
   const opt = (icon: Parameters<typeof Icon>[0]['name'], label: string, run: () => void, extra = '') => (
     <button type="button" className={`row st-menu-row ${extra}`} onClick={run}>
@@ -198,6 +202,13 @@ function SlotSheet({ slot, onClose, onMove }: { slot: StudySlot; onClose: () => 
           onClose();
           if (!slot.done) notify('Estudado!', slot.topicId ? 'O tópico ficou concluído no ciclo.' : undefined);
         })}
+        {/* E79: o Foco marca o horário, mas não conclui o tópico. */}
+        {slot.done && cycle && topic && topic.status !== 'feito' &&
+          opt('cap', 'Concluir o tópico', () => {
+            set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === cycle.id ? setTopicStatus(c, topic.id, 'feito', today) : c)) }));
+            onClose();
+            notify('Tópico concluído', t.title);
+          })}
         {(page || slot.cycleId) &&
           opt('note', page ? 'Abrir as anotações deste tópico' : 'Abrir o ciclo', () => {
             onClose();

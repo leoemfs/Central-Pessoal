@@ -207,6 +207,31 @@ const inDays = (iso: string, from: string, to: string) => {
   return d >= from && d <= to;
 };
 
+// ---------- E79: o Foco conta como estudo do dia ----------
+
+/** Minutos de Foco no dia que já valem como estudo (o mesmo mínimo da Inteligência na Jornada). */
+export const MIN_STUDY = 10;
+
+/** Sessão de estudo? As do Destravar (uma tarefa qualquer) moram no mesmo histórico, mas não são estudo. */
+export const isStudyFocus = (f: Pick<FocusSession, 'topicId' | 'label'>): boolean => !!f.topicId || !f.label.startsWith('Destravar: ');
+
+/** O que foi estudado: o tópico, ou o nome do estudo livre. A mesma chave nos horários da Semana e no Foco. */
+export const studyKey = (topicId: string | null, name: string): string => topicId ?? `livre:${name || 'Estudo livre'}`;
+
+/** Minutos de estudo no Foco por dia e assunto: dia → chave → minutos. */
+export function studyFocus(sessions: FocusSession[]): Map<string, Map<string, number>> {
+  const out = new Map<string, Map<string, number>>();
+  for (const f of sessions) {
+    if (!isStudyFocus(f)) continue;
+    const day = localDay(f.startedAt);
+    const per = out.get(day) ?? new Map<string, number>();
+    const key = studyKey(f.topicId, f.label);
+    per.set(key, (per.get(key) ?? 0) + f.minutes);
+    out.set(day, per);
+  }
+  return out;
+}
+
 /** Guarda a sessão em Estudos; um tópico ainda "A estudar" passa para "Estudando". */
 export function addSession(s: StudyData, f: FocusSession): StudyData {
   const cycles = f.topicId
