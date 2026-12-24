@@ -39,3 +39,7 @@ test('E81: dados antigos ficam sem grade salva (sai do layout); backup com grade
   assert.deepEqual(normalize({ version: 2, settings: { homeGrid: g, rotinaWidget: true } }).settings.homeGrid, [{ tamanho: 'M', semCor: false, widgets: ['tempo'], girar: false }, ...g]);
   assert.deepEqual(normalize({ version: 2, settings: { homeGrid: g, weather: { mode: null, city: null }, rotinaWidget: true } }).settings.homeGrid, g);
 });
+
+test('Dia livre tem chave própria: fora da lista de widgets de Configurações', () => {
+  assert.equal(homeToggles(null, undefined, []).some((c) => c.id === 'livre'), false);
+});

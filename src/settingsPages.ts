@@ -79,6 +79,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'notificacoes', key: 'avisos', label: 'Avisos dos módulos', words: 'avisos widgets sino contas tarefas hábitos compromissos desligar' },
   { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },
   { page: 'notificacoes', key: 'silencio', label: 'Silêncio e máximo por dia', words: 'noite dormir quieto limite toques' },
+  { page: 'inicio', key: 'livre', label: 'Dia livre (Chutar o balde)', words: 'chuto convite folga descanso pausa procrastinar cobrança ligar desligar' },
   { page: 'inicio', key: 'ritmo', label: 'Convite do Diário (ritmo)', words: 'diário convite escrever' },
   { page: 'seguranca', key: 'pin', label: 'Pedir PIN para abrir', words: 'senha bloqueio bloquear trancar cadeado código' },
   { page: 'seguranca', key: 'pin-modulos', label: 'Bloquear só alguns módulos', words: 'pin senha bloqueio trancar cadeado' },
