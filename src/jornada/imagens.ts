@@ -148,8 +148,6 @@ export const FLAG_ICON = art('s:bandeira');
 export const LOCK_ICON = art('u:cadeado');
 /** Ícones da barra do jogo. */
 export const navIcon = (id: string) => art(`n:${id}`);
-/** Objetos do Bichinho virtual e dos mini games. */
-export const objIcon = (id: string) => art(hasArt(`o:${id}`) ? `o:${id}` : id);
 
 const FULL = 34;
 /** Pote da caixinha: as moedas sobem conforme a meta (0 a 1). */

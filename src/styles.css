@@ -2757,9 +2757,6 @@ button.row {
 
 /* ---------- Jornada (bloqueio e prévia) ---------- */
 
-.pixels {
-  display: grid;
-}
 .pixel-num {
   font-family: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace;
   font-weight: 800;
@@ -9539,7 +9536,6 @@ img[src^='data:image/png'] {
 @media (prefers-reduced-motion: reduce) {
   .jn-fs-star,
   .jn-fs-shoot,
-  .jn-fs-cloud,
   .jn-fs-hero,
   .jn-fs-artifact,
   .jn-fs-pet,
@@ -10235,10 +10231,10 @@ body.bar-labels.jn-tall {
 /* ---------- Jornada N2.16a: Fliperama, Corrida do pet e Respira com o pet ---------- */
 .jn-arcade-head {
   border-color: rgb(124 58 237 / 0.5);
-  background: linear-gradient(160deg, #1e1b4b, var(--raised) 70%);
+  background: linear-gradient(160deg, color-mix(in srgb, #6366f1 26%, var(--raised)), var(--raised) 70%);
 }
 .jn-arcade-head > span:first-child {
-  color: #c4b5fd;
+  color: color-mix(in srgb, #8b5cf6 62%, var(--text));
   letter-spacing: 0.1em;
 }
 .jn-arcade-head p {
@@ -10663,6 +10659,11 @@ body.bar-labels.jn-tall {
 /* ---------- N2.17c: baús como na prévia ---------- */
 .jn-open-fs {
   background: radial-gradient(circle at 50% 35%, #1e1b2e, #050506 70%);
+}
+/* Nas telas de comemoração os botões ficam embaixo: o aviso sobe para não cobrir. */
+body:has(.jn-open-fs) .toasts {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
 }
 .jn-open-center {
   position: relative;
@@ -11978,6 +11979,9 @@ body.bar-labels.jn-tall {
 .jn-cp-rewards img {
   width: 30px;
   image-rendering: pixelated;
+}
+.jn-open-center .jn-cp-rewards > div {
+  justify-content: center;
 }
 .jn-campcard {
   flex-direction: row;

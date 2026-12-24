@@ -2,8 +2,7 @@
  * Campanha da Jornada (N2.10a / N2.17g2), seguindo a "Prévia da Jornada".
  * As regiões saem da entrevista (Vila no começo, uma por área, Montanha e Castelo no fim). Cada região
  * tem objetivos medidos pelos dados reais, contados a partir do dia em que ela abriu. Guardado só o que
- * foi concluído (`journey.camp`); o resto é calculado. Chefes chegam na N2.10b: até lá, região com chefe
- * fica em "chefe em breve" depois dos objetivos.
+ * foi concluído (`journey.camp`); o resto é calculado. O chefe de cada região aparece depois dos objetivos (N2.10b).
  */
 import type { AppData } from '../types.ts';
 import { addDays, todayISO, toISO } from '../utils.ts';
