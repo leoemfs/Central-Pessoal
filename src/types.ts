@@ -431,6 +431,8 @@ export interface Settings {
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */
   tapToFavorites: boolean;
+  /** E62: ferramentas da barra de cada módulo [esquerda, direita]; sem o módulo aqui, vale o padrão (moduleBar.ts). */
+  moduleTools: Record<string, [string, string]>;
   /** E49: forma da casa e do + na barra de baixo (botões separados): redondo ou quase redondo. */
   barShape: 'redondo' | 'quase';
   /** E57: como a barra de baixo volta ao fechar o menu: desce do meio da tela ou abre do centro da barra. */

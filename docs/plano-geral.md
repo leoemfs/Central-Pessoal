@@ -36,7 +36,7 @@
 ## Etapa 3. Prontos para o seu OK
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **3A** | **E62** escolher as ferramentas da barra de cada módulo | M | 👀 |
+| ~~**3A**~~ | **E62** escolher as ferramentas da barra de cada módulo | M | ✔️ feito (v0.307.0, 24/12) |
 | **3B** | **E71** listas longas em grade | M/G | 👀 |
 | **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); ~~E88~~ completo (partes 3 e 4, v0.294.0 e v0.295.0) | M + M | aprovado |
 | **3D** | **M34** Listas: filmes e séries | M | 👀 |

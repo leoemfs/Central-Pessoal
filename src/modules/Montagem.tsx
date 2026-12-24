@@ -8,7 +8,7 @@ import { useStore } from '../store';
 import type { AppData, JournalRhythm } from '../types';
 import { Fullscreen, Icon, notify, type IconName } from '../ui';
 import { ACCENTS } from '../theme';
-import { barFor, FAVORITABLE } from '../moduleBar';
+import { barFor, barItems, FAVORITABLE } from '../moduleBar';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { setProfile } from '../profile';
 import { todayISO } from '../utils';
@@ -536,7 +536,7 @@ export function JournalRhythmCard() {
 const TUTORIAL: { title: string; text: string; focus: string }[] = [
   // E49–E53 (07/12): barra de 3 peças (casa · 3 espaços · +), módulo no meio, + na barra e voltar com aviso.
   { title: 'Estes são seus favoritos', text: 'No Início, os 3 ícones do meio levam aos módulos que você mais usa. Toque em um. Para trocar, Configurações › Barras e navegação.', focus: 'favs' },
-  { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, ele fica no meio, em destaque, com uma ferramenta de cada lado. Toque numa ferramenta.', focus: 'tools' },
+  { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, ele fica no meio, em destaque, com uma ferramenta de cada lado. Toque numa ferramenta. Para escolher quais, Configurações › Barras e navegação › Barra do módulo.', focus: 'tools' },
   { title: 'Voltar leva ao módulo', text: 'Use o voltar do celular, a seta ‹ no topo ou toque no módulo do meio: você volta para a casa do módulo. Dali, o voltar do celular avisa "Volte novamente para ir ao Início" antes de sair do módulo.', focus: 'home' },
   { title: 'Trocar de módulo direto', text: 'Já na casa do módulo, toque nele de novo (o do meio): aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início. A casa, na ponta esquerda, leva sempre ao Início.', focus: 'home' },
   { title: 'O botão +', text: 'O + na ponta direita cria algo novo na tela em que você está: despesa, tarefa, nota… O último item, separado, é Categorias. Nas telas sem nada para criar, ele abre o + do Início.', focus: 'plus' },
@@ -560,17 +560,20 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
     return () => void openers.tutorial.delete(f);
   }, []);
 
+  const { data } = useStore();
   const bar = barFor(path);
   useEffect(() => {
     if (step === null) return;
     const h = location.hash;
+    // Atalho ou aba que fica na barra (ex.: Hoje, Caixinhas): não conta como estar na casa do módulo.
+    const onTool = !!bar && barItems(bar, data.settings.moduleTools).items.some((t, i) => i !== 1 && h === `#/${t.to}`);
     if (step === 0 && bar) {
       setMod(bar.id);
       setHash(h);
       setStep(1);
     } else if (step === 1 && bar && bar.id === mod && h !== hash) {
-      setStep(path === bar.items[1].section && !h.includes('/hoje') ? 1 : 2);
-    } else if (step === 2 && bar && path === bar.items[1].section && !h.includes('/hoje')) {
+      setStep(path === bar.items[1].section && !onTool ? 1 : 2);
+    } else if (step === 2 && bar && path === bar.items[1].section && !onTool) {
       setStep(3);
     } else if (step === 3 && (showFavs || (bar && bar.id !== mod) || path === 'inicio')) {
       setStep(4);

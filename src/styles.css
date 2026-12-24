@@ -4591,6 +4591,29 @@ h2.left {
   font: inherit;
   cursor: pointer;
 }
+.bar-draw .bd-slot.idle,
+.bar-draw .bd-slot.fixed {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.bar-draw .bd-slot.fixed {
+  border-color: transparent;
+  cursor: default;
+}
+/* E62: grade de ferramentas em Barra do módulo. */
+.tool-grid {
+  margin-top: 12px;
+}
+.tool-grid .mg-cell {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.tool-grid .mg-cell.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .bar-draw .bd-slot small {
   font-size: 0.7rem;
   font-weight: 600;

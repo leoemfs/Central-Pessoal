@@ -111,6 +111,8 @@ test('E29: ícones começam monocromáticos (valores estranhos também)', () => 
   assert.equal(normalize(undefined).settings.barShape, 'redondo');
   assert.equal(normalize({ version: 2, settings: { barShape: 'quase' } }).settings.barShape, 'quase');
   assert.equal(normalize({ version: 2, settings: { barShape: 'x' } }).settings.barShape, 'redondo');
+  assert.deepEqual(normalize(undefined).settings.moduleTools, {});
+  assert.deepEqual(normalize({ version: 2, settings: { moduleTools: { financas: ['caixinhas', 'contas'], x: 1 } } }).settings.moduleTools, { financas: ['caixinhas', 'contas'] });
   assert.equal(normalize(undefined).settings.barReturn, 'meio');
   assert.equal(normalize({ version: 2, settings: { barReturn: 'centro' } }).settings.barReturn, 'centro');
   assert.equal(normalize({ version: 2, settings: { barReturn: 'x' } }).settings.barReturn, 'meio');

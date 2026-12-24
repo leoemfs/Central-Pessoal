@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeIndex, barItems, menuModules, placeFavorite, swapIntoBar, barFor, crumb, DEFAULT_FAVORITES, FAVORITABLE, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
+import { activeIndex, activeSlot, barItems, normalizeModuleTools, placeTool, toolOptions, toolsOffBar, menuModules, placeFavorite, swapIntoBar, barFor, crumb, DEFAULT_FAVORITES, FAVORITABLE, favoriteItems, MODULE_BARS, normalizeFavorites, normalizeShortcuts, DEFAULT_SIDE_SHORTCUTS } from './moduleBar.ts';
 
 test('favoritos: sempre 3, válidos e sem repetir (quem tinha 4 fica com os 3 primeiros)', () => {
   assert.deepEqual(normalizeFavorites(undefined), DEFAULT_FAVORITES);
@@ -82,12 +82,11 @@ test('regra: cada item da barra é uma tela diferente, e nenhuma tela se repete 
 });
 
 test('E21: dentro do módulo, a casa fica sempre no centro (o jeito antigo da barra é ignorado)', () => {
-  const favs = ['financas', 'diario', 'agenda', 'listas'];
   const ids = (x: { items: { id: string }[]; home: number }) => [x.items.map((i) => i.id), x.home];
-  assert.deepEqual(ids(barItems(barFor('financas')!, favs)), [['controle', 'financas', 'contas'], 1]);
-  assert.deepEqual(ids(barItems(barFor('contas')!, favs, 'fixo')), [['controle', 'financas', 'contas'], 1]);
-  assert.deepEqual(ids(barItems(barFor('agenda')!, favs, 'lado')), [['tarefas', 'agenda', 'proximos'], 1]);
-  assert.deepEqual(ids(barItems(barFor('listas')!, favs)), [['ideias', 'arquivo', 'listas'], 1]);
+  assert.deepEqual(ids(barItems(barFor('financas')!)), [['controle', 'financas', 'contas'], 1]);
+  assert.deepEqual(ids(barItems(barFor('contas')!)), [['controle', 'financas', 'contas'], 1]);
+  assert.deepEqual(ids(barItems(barFor('agenda')!)), [['tarefas', 'agenda', 'proximos'], 1]);
+  assert.deepEqual(ids(barItems(barFor('listas')!)), [['ideias', 'arquivo', 'listas'], 1]);
 });
 
 test('atalhos da coluna do computador: padrão e só módulos válidos', () => {
@@ -141,4 +140,42 @@ test('PE2: Eventos é módulo com barra Desafios · Eventos · Compromisso; Temp
   assert.ok(FAVORITABLE.some((f) => f.id === 'eventos'));
   assert.ok(!FAVORITABLE.some((f) => f.id === 'tempo'));
   assert.deepEqual(normalizeFavorites(['tempo', 'eventos']), ['eventos', 'financas', 'diario']);
+});
+
+test('E62: ferramentas da barra de cada módulo', () => {
+  const fin = barFor('financas')!;
+  const ids = (t = {}) => barItems(fin, t).items.map((i) => i.id);
+  // Sem escolha, o padrão; escolha estragada, repetida ou de outro módulo também.
+  assert.deepEqual(ids(), ['controle', 'financas', 'contas']);
+  assert.deepEqual(normalizeModuleTools({ financas: ['cartoes', 'cartoes'], agenda: ['tarefas', 'xyz'], diario: 'lixo', nada: ['a', 'b'] }), {});
+  assert.deepEqual(normalizeModuleTools(undefined), {});
+  assert.deepEqual(normalizeModuleTools({ financas: ['controle', 'contas'] }), {}); // igual ao padrão não é guardado
+  // Trocar um lado só mexe nele; a que está do outro lado troca as duas.
+  let r = placeTool({}, 'financas', 1, 'cartoes');
+  assert.deepEqual([ids(r.tools), r.swapped], [['controle', 'financas', 'cartoes'], false]);
+  assert.deepEqual(toolsOffBar(fin, r.tools).map((t) => t.id), ['contas']);
+  r = placeTool(r.tools, 'financas', 0, 'cartoes');
+  assert.deepEqual([ids(r.tools), r.swapped], [['cartoes', 'financas', 'controle'], true]);
+  assert.deepEqual(placeTool({}, 'financas', 0, 'financas').tools, {}); // a casa nunca vai para o lado
+  // Opções sem repetir e sem a casa, em todos os módulos.
+  for (const b of MODULE_BARS) {
+    const o = toolOptions(b).map((x) => x.id);
+    assert.equal(new Set(o).size, o.length, b.id);
+    assert.ok(!o.includes(b.items[1].id), b.id);
+  }
+});
+
+test('E62: a barra marca a parte aberta, e a tela inteira quando a parte não está na barra', () => {
+  const fin = barFor('financas')!;
+  const both = barItems(fin, { financas: ['cartoes', 'contas'] }).items;
+  assert.equal(activeSlot(both, 'contas', '', 'cartoes'), 0);
+  assert.equal(activeSlot(both, 'contas', '', 'contas'), 2);
+  assert.equal(activeSlot(both, 'controle', '', 'orcamento'), null);
+  assert.equal(activeSlot(barItems(fin).items, 'contas', '', 'cartoes'), 2);
+  const est = barItems(barFor('estudos')!, { estudos: ['ciclos', 'biblioteca'] }).items;
+  assert.equal(activeSlot(est, 'estudos', 'biblioteca/livros', 'livros'), 2);
+  assert.equal(activeSlot(est, 'estudos', '', null), 1);
+  const notas = barFor('arquivo')!;
+  assert.equal(activeSlot(barItems(notas).items, 'compras', '', 'compras'), 2);
+  assert.equal(activeSlot(barItems(notas, { arquivo: ['compras', 'listas'] }).items, 'compras', '', 'compras'), 0);
 });
