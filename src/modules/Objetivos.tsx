@@ -96,6 +96,7 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
           <>
           {tabs}
           <Chips<Filter>
+            filter
             label="Área"
             value={area}
             onChange={setArea}
@@ -538,6 +539,7 @@ function LinkSheet({ goals, linked, onPick, onClose }: { goals: GoalView[]; link
     <Sheet title="Ligar uma meta" onClose={onClose} footer={<button type="button" className="btn primary block" onClick={onClose}>Pronto</button>}>
       {open.length > 0 && (
         <Chips<Filter>
+          filter
           label="Área"
           value={area}
           onChange={setArea}

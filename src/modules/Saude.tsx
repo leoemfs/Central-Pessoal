@@ -379,7 +379,7 @@ export function SaudePartes({ route, tabs, acts }: { route: ViewProps['route']; 
         tabs={
           <>
             {tabs}
-            <Chips<Tab> label="Parte da Saúde" value={tab} onChange={setTab} options={[{ value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />
+            <Chips<Tab> filter label="Parte da Saúde" value={tab} onChange={setTab} options={[{ value: 'dieta', label: 'Dieta' }, { value: 'remedios', label: 'Remédios' }, { value: 'consultas', label: 'Consultas' }, { value: 'medidas', label: 'Medidas' }]} />
           </>
         }
       />

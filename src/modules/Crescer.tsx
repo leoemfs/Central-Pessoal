@@ -164,6 +164,7 @@ export function LeiturasPage({ route }: ViewProps) {
         tabs={
           <div className="cr-filter">
             <Chips<TemaId | 'todos'>
+              filter
               label="Tema"
               value={tema}
               onChange={setTema}
@@ -300,6 +301,7 @@ export function MetodosPage({ route }: ViewProps) {
         title="Métodos"
         tabs={
           <Chips<GrupoId | 'todos'>
+            filter
             label="Tipo de método"
             value={grupo}
             onChange={setGrupo}

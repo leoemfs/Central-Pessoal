@@ -24,6 +24,7 @@ export function useMateriais() {
   const chips =
     study.sources.length > 0 && kinds.length > 1 ? (
       <Chips<string>
+        filter
         label="Tipo"
         value={cur}
         onChange={(v) => setFilter(v as typeof filter)}

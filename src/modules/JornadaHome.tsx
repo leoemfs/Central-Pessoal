@@ -582,7 +582,7 @@ export function JornadaHome() {
           </span>
         </div>
         {/* E47 parte 3: os espaços filtram a mesma lista de itens, então são fichas (com quantos itens seus há em cada). */}
-        <HudTabs><Chips<Slot> label="Espaço" value={slot} onChange={setSlot} options={SLOTS.map((x) => ({ value: x, label: SLOT_NAMES[x], count: wardrobeItems(x, state, shopContext(data, state, today)).length }))} /></HudTabs>
+        <HudTabs><Chips<Slot> filter label="Espaço" value={slot} onChange={setSlot} options={SLOTS.map((x) => ({ value: x, label: SLOT_NAMES[x], count: wardrobeItems(x, state, shopContext(data, state, today)).length }))} /></HudTabs>
         <div className="jn-arsenal">
           {wardrobeItems(slot, state, shopContext(data, state, today)).map(({ item: it, isNew }) => {
             const on = Object.values(state.equipped).includes(it.id);
