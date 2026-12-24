@@ -42,7 +42,7 @@ export function routineView(d: Pick<AppData, 'rotinas' | 'events' | 'health'>, d
   const blocks = blocksFor(r, day);
   if (!blocks.length) return null;
   const cur = currentBlock(blocks, now);
-  const later = blocks.filter((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur);
+  const later = blocks.filter((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur && !markOf(r, day, b.id));
   const time = cur ? blockTime(cur, now) : { left: 0, pct: 0 };
   const soon = model?.id === FREE_ID ? [] : outsideSoon(outsideFor(d, day), now);
   const clash = cur ? conflictsFor([cur], soon, r.marks[day])[0] : undefined;

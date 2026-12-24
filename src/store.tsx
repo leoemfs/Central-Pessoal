@@ -1,6 +1,7 @@
 import { syncAgendaCopies } from './agendaCopias';
 import { syncPeopleEvents } from './pessoas';
 import { syncRoutineAgenda } from './rotinaAgenda';
+import { settle } from './umaVez';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AppData } from './types';
 import { normalize } from './data';
@@ -172,7 +173,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
         // N21B.1: a rotina e a Agenda andam juntas (feito num lugar vale no outro).
         // I1: Carreira, Saúde e Estudos também: a cópia na Agenda muda na hora, venha a mudança de onde vier.
         const today = todayISO();
-        return next === d ? d : trackChanges(d, syncRoutineAgenda(syncAgendaCopies(checkUnlock(markActive(next)), today), today));
+        if (next === d) return d;
+        // E79: marcar uma vez só (hábito, bloco da rotina, sono e treino), antes e depois das tarefas da rotina.
+        const once = settle(d, next);
+        return trackChanges(d, settle(once, syncRoutineAgenda(syncAgendaCopies(checkUnlock(markActive(once)), today), today)));
       }),
     [],
   );

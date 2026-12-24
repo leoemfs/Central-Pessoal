@@ -675,7 +675,7 @@ export function RoutineNowCard() {
   const blocks = blocksFor(data.rotinas, today);
   if (!blocks.length) return null;
   const cur = currentBlock(blocks, now);
-  const next = blocks.find((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur);
+  const next = blocks.find((b) => !isAnytime(b) && toMin(b.start) > now && b !== cur && !markOf(data.rotinas, today, b.id));
   const model = modelFor(data.rotinas, today);
   const mark = cur && markOf(data.rotinas, today, cur.id);
   return (

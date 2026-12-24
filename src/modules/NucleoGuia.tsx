@@ -27,6 +27,7 @@ export const NUCLEO_STEPS: GuideStep[] = [
     text: [
       'Toque no círculo para marcar. A sequência só conta os dias da rotina, e o app avisa para **não falhar duas vezes**.',
       'Tocar no nome abre os detalhes: **pausar**, **arquivar** ou editar.',
+      '**Marcar uma vez só**: hábito, água e sono já concluem o bloco ligado a eles na **rotina**, e **Feito** no bloco marca o hábito. Desfazer vale nos dois.',
       '**Ritual no automático**: hábito que virou ritual não precisa mais ser marcado; conta como feito e a **Revisão semanal** pergunta se ainda está firme. Para voltar a marcar, ligue **Marcar todo dia** nos detalhes.',
     ],
   },
@@ -37,7 +38,8 @@ export const NUCLEO_STEPS: GuideStep[] = [
       '**Mente**: meditação, respiração e "Três coisas boas". **Treino**: treino em casa, fichas, alongamentos, yoga e caminhada. No **⋮**, **Ver em lista** ou **Ver em grade** muda o jeito das práticas nas duas abas.',
       '**Caminhada com GPS**: na tela **Preparar**, ligue **Medir com GPS** para ver km e ritmo. Só mede com a **tela acesa**; na esteira, deixe desligado e anote os km no fim.',
       'Hábito ligado a uma prática ganha o botão **Iniciar** e é marcado sozinho ao concluir.',
-      '**Suas fichas de treino**: crie no **+ › Ficha de treino**, em branco ou copiando uma pronta. No **⋮** da ficha dá para editar, duplicar ou excluir.',
+      '**Suas fichas de treino**: crie no **+ › Ficha de treino**, em branco ou copiando uma pronta. No **⋮** da ficha dá para editar, duplicar ou excluir. Na ficha aberta, **Fiz tudo** marca todas as séries.',
+      '**Já treinei hoje**: treinou sem abrir a ficha? Um toque conta na semana e marca o hábito e o bloco ligados a **Treino**.',
     ],
     to: 'Ver as práticas de Mente',
     go: 'nucleo/mente',

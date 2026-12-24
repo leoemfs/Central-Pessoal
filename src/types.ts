@@ -870,6 +870,7 @@ export interface PracticeSession {
   /** Qual prática (ex.: "dormir", "478", "lombar", "A"). */
   sub: string;
   title: string;
+  /** 0 = não se sabe o tempo. */
   minutes: number;
   km: number | null;
   sets: number | null;
@@ -880,6 +881,8 @@ export interface PracticeSession {
   intervals?: { walk: number; jog: number; rounds: number } | null;
   /** Caminho do GPS (M35.2), só com "Guardar o caminho" ligado: pedaços de [latitude, longitude]. */
   route?: [number, number][][] | null;
+  /** E79: "Já treinei", marcado sem abrir a ficha (sem tempo nem carga; `minutes` = 0). */
+  quick?: boolean;
   createdAt: string;
 }
 
@@ -2043,6 +2046,10 @@ export interface Rotinas {
   tips: string[];
   /** N21B.1: o que a rotina já criou na Agenda hoje (dia → chaves), para não recriar o que você apagou. */
   made: Record<string, string[]>;
+  /** E79: blocos que ficaram feitos por outro registro (hábito, água, Já treinei), por dia. Não dão XP de novo. */
+  auto: Record<string, string[]>;
+  /** E79: quanto o Feito somou no hábito com quantidade (dia → bloco → quantidade), para o Desfazer tirar só isso. */
+  filled: Record<string, Record<string, number>>;
 }
 
 /** Começo leve: desde quando, os nomes dos blocos âncora (minúsculos) e se foi encerrado antes. */

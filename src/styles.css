@@ -19787,6 +19787,17 @@ button.row-link {
 .card-head + .fc-group {
   margin-top: 0;
 }
+/* E79: Já treinei hoje */
+.fc-done {
+  margin-bottom: 12px;
+}
+.fc-done.on {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
 .fc-mine {
   display: flex;
   align-items: center;
