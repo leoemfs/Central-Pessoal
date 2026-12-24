@@ -99,10 +99,10 @@ const inLight = (g: Grid, phase: SkyPhase) => (LIGHT[phase] ? tint(g, ...LIGHT[p
 /** Janelas que acendem à noite e na chuva: [x, y, largura, altura]. */
 const WINDOWS: Record<string, [number, number, number, number][]> = {
   casinha: [[10, 29, 6, 7], [31, 29, 6, 7]],
-  pedra: [[10, 29, 6, 7], [31, 29, 6, 7]],
+  pedra: [[11, 37, 7, 6], [36, 37, 7, 6]],
   torre: [[11, 37, 6, 7]],
   castelinho: [[21, 24, 2, 2], [6, 32, 3, 3], [31, 31, 3, 3]],
-  castelo: [[9, 42, 4, 5], [77, 42, 4, 5], [9, 57, 4, 5], [77, 57, 4, 5], [43, 30, 4, 5]],
+  castelo: [[9, 46, 4, 5], [62, 46, 4, 5], [9, 61, 4, 5], [62, 61, 4, 5], [35, 34, 4, 5]],
   cabana: [[33, 24, 7, 10]],
 };
 export function homeGrid(id: string, phase: SkyPhase): Grid {

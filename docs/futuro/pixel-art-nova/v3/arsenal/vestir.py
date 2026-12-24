@@ -185,3 +185,6 @@ if __name__=='__main__':
     A=json.load(open(os.path.join(AQUI,'ars1.json')))
     for k,f in PECAS.items(): A[k]['d']=f().data()
     json.dump(A,open(saida,'w')); print(len(PECAS),'peças ->',saida)
+    sys.path.insert(0,os.path.join(AQUI,'..')); from sheet import sheet
+    for nome,titulo,ks in (('s-roupas.png','Roupas e armaduras',list(PECAS)[:9]),('s-botas.png','Botas',list(PECAS)[9:])):
+        sheet([(A[k]['nome'],A[k]['rar'],A[k]['d']) for k in ks],os.path.join(AQUI,nome),titulo,z=4,cols=5,cell=170)
