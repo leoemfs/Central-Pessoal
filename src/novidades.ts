@@ -5,6 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.336.0', date: '24/12', items: ['**Ícone novo do MyKhaos:** um **K** no fundo verde. A haste reta é a ordem, e o laço é o caos. No celular, ele pode demorar um pouco para aparecer.'] },
   { version: '0.334.0', date: '24/12', items: ['**Nome novo: MyKhaos**, meu caos organizado. Mudou no app inteiro, no **Compartilhar** do celular, no arquivo de backup e na sua **agenda e lista do Google**, que são renomeadas sozinhas. Seus dados continuam iguais. **Feche e abra o app em todos os aparelhos.** O nome embaixo do ícone pode demorar um pouco para mudar.'] },
   { version: '0.333.0', date: '24/12', items: ['**Humor do dia fica no Início com o Diário trancado:** com o PIN no **Diário**, o widget mostra só os **5 rostos**, para marcar num toque. Depois ele diz só **Anotado**, com **Mudar** e **Desfazer**. O humor marcado, a semana e a média aparecem quando você digita o PIN.'] },
   { version: '0.332.0', date: '24/12', items: ['**Inglês Completo, parte nova (B2):** trabalhar em inglês. Conduzir uma **reunião**, discordar com jeito, **negociar**, apresentar slides, entender **podcasts e palestras**, e escrever **e-mails e relatórios**. Na gramática, o que podia ter sido, recontar conversas e os verbos do escritório. São **53 aulas** e **4 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
