@@ -95,7 +95,7 @@ export function mdCourseToPack(md: string): StudyPack | string {
     const m = /^\s*([a-z_]+)\s*:\s*(.*)$/i.exec(l);
     if (m) head[m[1].toLowerCase()] = m[2].trim().replace(/^["']|["']$/g, '');
   }
-  if (head.formato && head.formato !== COURSE_FORMAT) return 'Este arquivo não é um curso do Central Pessoal (o "formato" do cabeçalho está diferente).';
+  if (head.formato && head.formato !== COURSE_FORMAT) return 'Este arquivo não é um curso do MyKhaos (o "formato" do cabeçalho está diferente).';
   if (!head.nome) return 'Falta o "nome" do curso no cabeçalho.';
   if (!head.area) return 'Falta a "area" do curso no cabeçalho.';
 
@@ -293,7 +293,7 @@ export function readCourse(text: string): StudyPack | string {
 
 /** Mensagem para colar na IA quando o arquivo vem com problema. */
 export const fixRequest = (error: string) =>
-  `O app Central Pessoal não conseguiu importar o curso. Motivo: ${error}\n\nGere de novo o arquivo curso.md completo, no mesmo formato combinado, terminando com a linha ${COURSE_END}`;
+  `O app MyKhaos não conseguiu importar o curso. Motivo: ${error}\n\nGere de novo o arquivo curso.md completo, no mesmo formato combinado, terminando com a linha ${COURSE_END}`;
 
 // ---------- Prompt para a IA ----------
 
@@ -361,7 +361,7 @@ export function coursePrompt(tema: string, nivel: CourseLevel, tamanho: CourseSi
     `A ÚLTIMA linha do arquivo tem que ser exatamente: ${COURSE_END}`,
     'Se o curso não couber numa resposta, faça a parte 1 (com "parte: 1") e me avise. Depois eu peço a parte 2: use o MESMO id e "parte: 2", trazendo só os temas novos.',
   ];
-  return `Crie um curso para eu importar no app "Central Pessoal" (módulo Estudos).
+  return `Crie um curso para eu importar no app "MyKhaos" (Central Pessoal, módulo Estudos).
 
 TEMA DO CURSO: ${tema.trim() || '(escreva aqui o tema)'}
 NÍVEL: ${lv}
@@ -424,7 +424,7 @@ ${rules.map((r, i) => `${i + 1}. ${r}`).join('\n')}`;
  */
 export function formPrompt(nome: string): string {
   const n = nome.trim() || 'Formulário';
-  return `Vou colar abaixo um formulário (texto, print ou PDF). Transforme-o num arquivo para eu importar no app "Central Pessoal" (módulo Estudos), onde ele vira um questionário preenchível.
+  return `Vou colar abaixo um formulário (texto, print ou PDF). Transforme-o num arquivo para eu importar no app "MyKhaos" (Central Pessoal, módulo Estudos), onde ele vira um questionário preenchível.
 
 ENTREGA: crie um ARQUIVO chamado formulario.md para eu baixar. Se você não conseguir criar arquivos, mostre o conteúdo inteiro num único bloco de código markdown, sem nada fora dele.
 

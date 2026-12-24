@@ -1,12 +1,13 @@
 /**
- * N9.5: chamadas à API do Google Agenda (v3), só na agenda "Central Pessoal" criada pelo app
+ * N9.5: chamadas à API do Google Agenda (v3), só na agenda "MyKhaos" criada pelo app
  * (permissão `calendar.app.created`: o app não vê as outras agendas).
  */
 import { DriveError } from './drive.ts';
 import { reminderMinutes, type ExistingEvent, type WantedEvent } from './calendarSync.ts';
 
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
-export const CALENDAR_NAME = 'CP Hub';
+export const CALENDAR_NAME = 'MyKhaos';
+const CALENDAR_DESCRIPTION = 'Lembretes do MyKhaos (compromissos, contas e tarefas). Mude pelo app.';
 const API = 'https://www.googleapis.com/calendar/v3';
 
 type Fetch = typeof fetch;
@@ -26,7 +27,7 @@ export async function calendarExists(token: string, id: string, f: Fetch = fetch
     const res = await call(f, token, `${API}/calendars/${encodeURIComponent(id)}?fields=id,summary`);
     const { summary } = (await res.json()) as { summary?: string };
     if (summary !== undefined && summary !== CALENDAR_NAME) {
-      await call(f, token, `${API}/calendars/${encodeURIComponent(id)}?fields=id`, { method: 'PATCH', body: JSON.stringify({ summary: CALENDAR_NAME }) }).catch(() => undefined);
+      await call(f, token, `${API}/calendars/${encodeURIComponent(id)}?fields=id`, { method: 'PATCH', body: JSON.stringify({ summary: CALENDAR_NAME, description: CALENDAR_DESCRIPTION }) }).catch(() => undefined);
     }
     return true;
   } catch (e) {
@@ -38,7 +39,7 @@ export async function calendarExists(token: string, id: string, f: Fetch = fetch
 export async function createCalendar(token: string, timeZone: string, f: Fetch = fetch): Promise<string> {
   const res = await call(f, token, `${API}/calendars?fields=id`, {
     method: 'POST',
-    body: JSON.stringify({ summary: CALENDAR_NAME, description: 'Lembretes do CP Hub (compromissos, contas e tarefas). Mude pelo app.', timeZone }),
+    body: JSON.stringify({ summary: CALENDAR_NAME, description: CALENDAR_DESCRIPTION, timeZone }),
   });
   return String(((await res.json()) as { id: string }).id);
 }

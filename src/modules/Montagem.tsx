@@ -241,7 +241,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
             <Icon name="grid" size={32} />
           </span>
           <h2>{fresh ? 'Vamos montar o app do seu jeito' : 'Monte o app do seu jeito'}</h2>
-          <p className="muted">{fresh ? 'Uns 2 minutos, só com toques. Você escolhe o que quer ver, os 3 favoritos da barra e a cor.' : 'Já está tudo preenchido com o que você usa hoje. É só ajustar.'}</p>
+          <p className="muted">{fresh ? 'MyKhaos: meu caos organizado. Uns 2 minutos, só com toques. Você escolhe o que quer ver, os 3 favoritos da barra e a cor.' : 'Já está tudo preenchido com o que você usa hoje. É só ajustar.'}</p>
           <ul className="iv-points">
             <li>
               <Icon name="lock" size={18} /> Módulo desligado fica em Guardados, no menu (puxe a barra para cima). Nada é apagado.

@@ -1,7 +1,7 @@
 /**
- * N9.6: tarefas do app ↔ lista "CP Hub" do Google Tarefas (ida e volta). Regras puras, com testes.
+ * N9.6: tarefas do app ↔ lista "MyKhaos" do Google Tarefas (ida e volta). Regras puras, com testes.
  *
- * - Cada tarefa no Google leva no fim das notas a marca `CP Hub #<id do app>`; é ela que liga as
+ * - Cada tarefa no Google leva no fim das notas a marca `MyKhaos #<id do app>`; é ela que liga as
  *   duas (não precisa guardar o id do Google nos dados, e dois aparelhos não duplicam).
  * - Mesmo conteúdo dos dois lados: nada a fazer. Diferente: vale o lado que mudou por último
  *   (data de alteração do app × `updated` do Google).
@@ -42,17 +42,23 @@ export interface TasksPlan {
   deleteInApp: { id: string; at: string }[];
 }
 
-const MARK = /\n*CP Hub #([\w-]+)\s*$/;
+/** A marca leva o nome do app. A antiga (até a v0.333) continua sendo lida para sempre: é ela que evita duplicar tarefas. */
+const MARK = /\n*(MyKhaos|CP Hub) #([\w-]+)\s*$/; // nome antigo só aqui, em gtasks.ts e em backupSenha.ts
+/**
+ * Dia em que a marca nova começa a ser escrita (E92). Um aparelho ainda com a versão antiga aberta não
+ * conhece a marca nova e duplicaria as tarefas; a espera dá tempo de todos se atualizarem.
+ */
+export const MARK_SWITCH = '2026-12-28T03:00:00.000Z';
 
 /** Separa as notas da marca do app. */
-export function readMark(notes: string): { body: string; appId: string | null } {
+export function readMark(notes: string): { body: string; appId: string | null; old?: boolean } {
   const m = notes.match(MARK);
-  return m ? { body: notes.slice(0, m.index).trim(), appId: m[1] } : { body: notes.trim(), appId: null };
+  return m ? { body: notes.slice(0, m.index).trim(), appId: m[2], ...(m[1] === 'MyKhaos' ? {} : { old: true }) } : { body: notes.trim(), appId: null };
 }
 
-export const withMark = (body: string, appId: string) => `${body.trim() ? `${body.trim()}\n\n` : ''}CP Hub #${appId}`;
+export const withMark = (body: string, appId: string, now: string = new Date().toISOString()) => `${body.trim() ? `${body.trim()}\n\n` : ''}${now >= MARK_SWITCH ? 'MyKhaos' : 'CP Hub'} #${appId}`;
 
-const toWrite = (t: Task): GTaskWrite => ({ title: t.title, notes: withMark(t.notes, t.id), due: t.due, done: t.done });
+const toWrite = (t: Task, now: string): GTaskWrite => ({ title: t.title, notes: withMark(t.notes, t.id, now), due: t.due, done: t.done });
 const sameContent = (t: Task, g: GTask) => t.title === g.title && t.notes.trim() === readMark(g.notes).body && t.due === g.due && t.done === g.done;
 
 export function planTasks(d: AppData, google: GTask[], now: string = new Date().toISOString()): TasksPlan {
@@ -75,20 +81,24 @@ export function planTasks(d: AppData, google: GTask[], now: string = new Date().
     const g = byApp.get(t.id);
     const appAt = d.stamps[t.id] ?? t.createdAt ?? '';
     if (!g) {
-      if (!t.done) plan.create.push(toWrite(t));
+      if (!t.done) plan.create.push(toWrite(t, now));
       continue;
     }
     if (g.deleted) {
       // Excluída no Google depois da última mudança no app: sai do app. Senão, volta para o Google.
       if (g.updated >= appAt) plan.deleteInApp.push({ id: t.id, at: g.updated });
-      else if (!t.done) plan.create.push(toWrite(t));
+      else if (!t.done) plan.create.push(toWrite(t, now));
       continue;
     }
-    if (sameContent(t, g)) continue;
+    if (sameContent(t, g)) {
+      // E92: troca a marca antiga pela nova, uma vez só.
+      if (now >= MARK_SWITCH && readMark(g.notes).old) plan.update.push({ id: g.id, task: toWrite(t, now) });
+      continue;
+    }
     if (g.updated > appAt) {
       const body = readMark(g.notes).body;
       plan.toApp.push({ task: keepRoutineLink({ ...t, title: g.title, notes: body, due: g.due, done: g.done, doneAt: g.done ? (t.doneAt ?? g.updated) : null }), at: g.updated });
-    } else plan.update.push({ id: g.id, task: toWrite(t) });
+    } else plan.update.push({ id: g.id, task: toWrite(t, now) });
   }
 
   for (const [appId, g] of byApp) {
@@ -112,7 +122,7 @@ export function planTasks(d: AppData, google: GTask[], now: string = new Date().
       doneAt: g.done ? g.updated : null,
     };
     plan.toApp.push({ task, at: g.updated });
-    plan.update.push({ id: g.id, task: toWrite(task) });
+    plan.update.push({ id: g.id, task: toWrite(task, now) });
   }
   return plan;
 }

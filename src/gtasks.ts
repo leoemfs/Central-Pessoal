@@ -1,12 +1,14 @@
 /**
- * N9.6: chamadas à API do Google Tarefas (v1), só na lista "CP Hub".
+ * N9.6: chamadas à API do Google Tarefas (v1), só na lista "MyKhaos".
  * O Google guarda só a data da tarefa (a hora é descartada pela própria API).
  */
 import { DriveError } from './drive.ts';
 import type { GTask, GTaskWrite } from './tasksSync.ts';
 
 export const TASKS_SCOPE = 'https://www.googleapis.com/auth/tasks';
-export const TASKS_LIST_NAME = 'CP Hub';
+export const TASKS_LIST_NAME = 'MyKhaos';
+/** Nome até a v0.333: a lista que já existe é renomeada (E92). */
+const OLD_LIST_NAME = 'CP Hub';
 const API = 'https://tasks.googleapis.com/tasks/v1';
 
 type Fetch = typeof fetch;
@@ -21,12 +23,17 @@ async function call(f: Fetch, token: string, url: string, init: RequestInit = {}
 }
 const gone = (e: unknown) => e instanceof DriveError && (e.status === 404 || e.status === 410);
 
-/** Acha a lista "CP Hub" (pela id guardada ou pelo nome) ou cria. */
+/** Acha a lista "MyKhaos" (pela id guardada ou pelo nome) ou cria. */
 export async function ensureList(token: string, savedId: string | null, f: Fetch = fetch): Promise<string> {
   const res = await call(f, token, `${API}/users/@me/lists?maxResults=100`);
   const items = ((await res.json()) as { items?: { id: string; title: string }[] }).items ?? [];
-  const found = items.find((l) => l.id === savedId) ?? items.find((l) => l.title === TASKS_LIST_NAME);
-  if (found) return found.id;
+  const found = items.find((l) => l.id === savedId) ?? items.find((l) => l.title === TASKS_LIST_NAME) ?? items.find((l) => l.title === OLD_LIST_NAME);
+  if (found) {
+    if (found.title === OLD_LIST_NAME) {
+      await call(f, token, `${API}/users/@me/lists/${encodeURIComponent(found.id)}`, { method: 'PATCH', body: JSON.stringify({ title: TASKS_LIST_NAME }) }).catch(() => undefined);
+    }
+    return found.id;
+  }
   const created = await call(f, token, `${API}/users/@me/lists`, { method: 'POST', body: JSON.stringify({ title: TASKS_LIST_NAME }) });
   return String(((await created.json()) as { id: string }).id);
 }

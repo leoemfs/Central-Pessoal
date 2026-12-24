@@ -1,4 +1,6 @@
-# Instruções para o Claude: Central Pessoal
+# Instruções para o Claude: MyKhaos (Central Pessoal)
+
+**Nome do app: MyKhaos** (frase: *Meu caos organizado*). Em telas e textos, sempre MyKhaos; "Central Pessoal" fica só no repositório, no endereço, no banco de dados e na pasta do Drive. O nome visual antigo (sigla de duas letras + "Hub") não volta a aparecer em lugar nenhum.
 
 App pessoal em português, mobile-first (PWA), publicado em https://leoemfs.github.io/Central-Pessoal/.
 O dono, Leonardo, **não é desenvolvedor**: ele usa, testa, encontra problemas e imagina melhorias. Responda sempre em **português simples e curto**.

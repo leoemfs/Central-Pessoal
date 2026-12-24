@@ -131,7 +131,7 @@ export function Ajustes({ route }: ViewProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cp-hub-backup-${todayISO()}.json`;
+    a.download = `mykhaos-backup-${todayISO()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -161,7 +161,7 @@ export function Ajustes({ route }: ViewProps) {
       const bad = discardedCount(imported) - broken;
       setMessage({ tone: 'green', text: `Backup importado: ${n} item(ns).${bad > 0 ? ` ${bad} registro(s) com defeito ficaram guardados à parte.` : ''}` });
     } catch {
-      setMessage({ tone: 'red', text: 'Arquivo inválido. Escolha um backup .json exportado pelo CP Hub.' });
+      setMessage({ tone: 'red', text: 'Arquivo inválido. Escolha um backup .json exportado pelo MyKhaos.' });
     }
   }
 
@@ -620,7 +620,7 @@ export function Ajustes({ route }: ViewProps) {
       </section>
       )}
 
-      {!page && <p className="muted small center">CP Hub · {cloud ? 'seus dados ficam no aparelho e no seu Google Drive' : 'seus dados não saem do seu aparelho'}</p>}
+      {!page && <p className="muted small center">MyKhaos · Meu caos organizado<br />{cloud ? 'seus dados ficam no aparelho e no seu Google Drive' : 'seus dados não saem do seu aparelho'}</p>}
       </Cols>
 
     </>

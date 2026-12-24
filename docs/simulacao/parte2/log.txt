@@ -260,7 +260,7 @@
   ✓ sino: tarefa de hoje
   = Dados: tarefa "Renovar a CNH" feita: app true · esperado true
   ✓ concluir a tarefa pelo sino ("Feita")
-  = Backup: nome do arquivo: app cp-hub-backup-2027-01-08.json · esperado cp-hub-backup-2027-01-08.json
+  = Backup: nome do arquivo: app mykhaos-backup-2027-01-08.json · esperado mykhaos-backup-2027-01-08.json
   = Backup × aparelho: despesas iguais: app iguais · esperado iguais
   = Backup × aparelho: receitas iguais: app iguais · esperado iguais
   = Backup × aparelho: cartoes iguais: app iguais · esperado iguais
@@ -284,7 +284,7 @@
   ✓ marcar o hábito pelo sino ("Fiz")
 
 === Dia 13 (2027-01-09) · Sábado: celular novo com o backup; apaga tudo por engano e desfaz
-  [confirmação do navegador, outro celular] Importar 16 item(ns) de "backup-cp-hub-backup-2027-01-08.json"? Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).
+  [confirmação do navegador, outro celular] Importar 16 item(ns) de "backup-mykhaos-backup-2027-01-08.json"? Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).
   · celular novo, depois de importar: Backup importado: 16 item(ns).
   = Celular novo × arquivo do backup: despesas iguais: app iguais · esperado iguais
   = Celular novo × arquivo do backup: receitas iguais: app iguais · esperado iguais

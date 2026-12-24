@@ -5,7 +5,9 @@
  * Três linhas: marca, cabeçalho (JSON) e conteúdo (base64). A marca não é JSON de propósito:
  * uma versão antiga do app recusa o arquivo em vez de importar vazio.
  */
-const MARK = 'CPHUB-BACKUP-COM-SENHA';
+const MARK = 'MYKHAOS-BACKUP-COM-SENHA';
+/** Marca até a v0.333: os backups antigos continuam abrindo (E92). */
+const OLD_MARK = 'CPHUB-BACKUP-COM-SENHA';
 const ROUNDS = 600_000;
 export const MIN_PASSWORD = 8;
 export const MAX_HINT = 80;
@@ -46,7 +48,7 @@ export function passwordProblem(password: string, again: string, hint: string): 
   return null;
 }
 
-export const isProtected = (text: string) => text.startsWith(MARK);
+export const isProtected = (text: string) => text.startsWith(MARK) || text.startsWith(OLD_MARK);
 
 export async function protect(text: string, password: string, hint = '', rounds = ROUNDS): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -59,7 +61,7 @@ export async function protect(text: string, password: string, hint = '', rounds 
 
 function parse(text: string): { head: Head; body: string } | null {
   const [mark, line, body] = text.split(/\r?\n/);
-  if (mark !== MARK || !line || !body) return null;
+  if ((mark !== MARK && mark !== OLD_MARK) || !line || !body) return null;
   try {
     const h = JSON.parse(line) as Partial<Head>;
     // O limite de voltas evita que um arquivo estragado trave o aparelho.

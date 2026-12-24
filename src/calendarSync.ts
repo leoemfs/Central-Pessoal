@@ -59,7 +59,7 @@ const plusMinutes = (day: string, time: string, minutes: number) => {
   return `${d}T${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}:00`;
 };
 
-const FOOTER = 'Criado pelo CP Hub: mude pelo app (o que mudar aqui não volta para o app).';
+const FOOTER = 'Criado pelo MyKhaos: mude pelo app (o que mudar aqui não volta para o app).';
 /** I5: o link que abre a ficha certa no app. */
 const openLine = (to: string) => `Abrir no app: ${appLink(to)}`;
 

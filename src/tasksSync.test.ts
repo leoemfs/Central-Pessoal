@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyToApp, planTasks, readMark, withMark, type GTask } from './tasksSync.ts';
+import { ensureList } from './gtasks.ts';
 import { emptyData } from './data.ts';
 import { mergeData } from './sync.ts';
 import { syncRoutineAgenda } from './rotinaAgenda.ts';
@@ -15,7 +16,7 @@ const g = (id: string, appId: string | null, p: Partial<GTask> = {}): GTask => (
 const data = (tasks: Task[], stamps: Record<string, string> = {}, deleted: Record<string, string> = {}): AppData => ({ ...emptyData(), tasks, stamps, deleted });
 
 test('marca: separa as notas do id do app', () => {
-  assert.deepEqual(readMark(withMark('levar RG', 'abc-1')), { body: 'levar RG', appId: 'abc-1' });
+  assert.deepEqual(readMark(withMark('levar RG', 'abc-1', '2027-01-01')), { body: 'levar RG', appId: 'abc-1' });
   assert.deepEqual(readMark('só notas'), { body: 'só notas', appId: null });
 });
 
@@ -83,4 +84,31 @@ test('tarefa da rotina com a data mudada no Google não some, nem hoje nem na vi
     assert.equal(t?.due, '2026-11-15');
     assert.equal('origin' in t, false);
   }
+});
+
+test('E92: a marca antiga continua sendo lida e é trocada pela nova só a partir do dia combinado', () => {
+  const antes = '2026-12-24T12:00:00.000Z';
+  const depois = '2026-12-28T12:00:00.000Z';
+  const old = withMark('levar RG', 'a', antes);
+  assert.deepEqual(readMark(old), { body: 'levar RG', appId: 'a', old: true });
+  assert.equal(withMark('levar RG', 'a', depois), 'levar RG\n\nMyKhaos #a');
+  const d = data([task('a', { notes: 'levar RG' })], { a: T1 });
+  assert.equal(planTasks(d, [g('g1', 'a', { notes: old })], antes).update.length, 0);
+  const p = planTasks(d, [g('g1', 'a', { notes: old })], depois);
+  assert.deepEqual([p.create.length, p.toApp.length, p.remove.length], [0, 0, 0]);
+  assert.deepEqual(p.update.map((u) => [u.id, u.task.notes]), [['g1', 'levar RG\n\nMyKhaos #a']]);
+  // Já trocada: nada a fazer.
+  assert.equal(planTasks(d, [g('g1', 'a', { notes: p.update[0].task.notes })], depois).update.length, 0);
+});
+
+test('E92: a lista do Google com o nome antigo é renomeada, sem criar outra', async () => {
+  const calls: string[] = [];
+  const fake = (async (_url: string, init: RequestInit = {}) => {
+    calls.push(`${init.method ?? 'GET'} ${String(init.body ?? '')}`);
+    return new Response(JSON.stringify({ items: [{ id: 'L1', title: 'CP Hub' }] }), { status: 200 });
+  }) as typeof fetch;
+  assert.equal(await ensureList('t', 'L1', fake), 'L1');
+  assert.equal(await ensureList('t', null, fake), 'L1');
+  assert.deepEqual(calls.filter((c) => c.startsWith('PATCH')), Array(2).fill('PATCH {"title":"MyKhaos"}'));
+  assert.equal(calls.some((c) => c.startsWith('POST')), false);
 });

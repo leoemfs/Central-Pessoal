@@ -167,7 +167,7 @@ export function ModuleLock({ title, leaveLabel, onLeave }: { title: string; leav
   return <LockScreen title={title} onUnlock={() => setUnlocked(true)} leaveLabel={leaveLabel} onLeave={onLeave} />;
 }
 
-function LockScreen({ title = 'CP Hub', onUnlock, leaveLabel, onLeave }: { title?: string; onUnlock: () => void; leaveLabel?: string; onLeave?: () => void }) {
+function LockScreen({ title = 'MyKhaos', onUnlock, leaveLabel, onLeave }: { title?: string; onUnlock: () => void; leaveLabel?: string; onLeave?: () => void }) {
   const cloud = useCloud();
   const [mode, setMode] = useState<'pin' | 'esqueci' | 'criar'>('pin');
   const [error, setError] = useState('');

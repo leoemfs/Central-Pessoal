@@ -413,7 +413,7 @@ async function exportarBackup(r) {
   await dl.saveAs(arq);
   await r.p.waitForTimeout(500);
   const json = JSON.parse(fs.readFileSync(arq, 'utf8'));
-  r.conferir('Backup: nome do arquivo', dl.suggestedFilename(), `cp-hub-backup-${r.iso(r.n)}.json`);
+  r.conferir('Backup: nome do arquivo', dl.suggestedFilename(), `mykhaos-backup-${r.iso(r.n)}.json`);
   r.caderno.extras.backup = arq;
   compararResumos(r, 'Backup × aparelho', resumoDados(await r.dados()), resumoDados(json));
   const t = await r.p.locator('main').innerText();

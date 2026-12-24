@@ -103,7 +103,7 @@ export function GoogleCard({ onMessage }: { onMessage: (m: Message) => void }) {
   );
 }
 
-/** N9.5: lembretes pelo Google Agenda (agenda "CP Hub", só de ida). */
+/** N9.5: lembretes pelo Google Agenda (agenda "MyKhaos", só de ida). */
 function CalendarSection({ settings, status, count, onMessage }: { settings: { on: boolean }; status: 'ok' | 'permissao' | 'erro' | undefined; count: number; onMessage: (m: Message) => void }) {
   const [working, setWorking] = useState(false);
 
@@ -111,18 +111,18 @@ function CalendarSection({ settings, status, count, onMessage }: { settings: { o
     setWorking(true);
     const r = await enableCalendar();
     setWorking(false);
-    if (r === 'ok') onMessage({ tone: 'green', text: 'Lembretes ligados: veja a agenda "CP Hub" no seu Google Agenda. O celular avisa pelo app Google Agenda.' });
+    if (r === 'ok') onMessage({ tone: 'green', text: 'Lembretes ligados: veja a agenda "MyKhaos" no seu Google Agenda. O celular avisa pelo app Google Agenda.' });
     else if (r === 'cancelado') onMessage({ tone: 'red', text: 'Sem a permissão da agenda, os lembretes não podem ser ligados. Na janela do Google, deixe marcada a opção da agenda.' });
     else onMessage({ tone: 'red', text: 'Não deu para ligar os lembretes agora. Tente de novo.' });
   }
 
   async function turnOff() {
     if (!(await ask('Desligar os lembretes no Google Agenda?', { yes: 'Desligar', safe: true }))) return;
-    const remove = await ask('Apagar também o que já está no Google?', { text: 'A agenda "CP Hub" do Google Agenda e a lista "CP Hub" do Google Tarefas. Os lembretes são desligados de qualquer jeito.', yes: 'Apagar', no: 'Manter lá' });
+    const remove = await ask('Apagar também o que já está no Google?', { text: 'A agenda "MyKhaos" do Google Agenda e a lista "MyKhaos" do Google Tarefas. Os lembretes são desligados de qualquer jeito.', yes: 'Apagar', no: 'Manter lá' });
     setWorking(true);
     await disableCalendar(remove);
     setWorking(false);
-    onMessage({ tone: 'green', text: remove ? 'Lembretes desligados; agenda e lista "CP Hub" apagadas.' : 'Lembretes desligados.' });
+    onMessage({ tone: 'green', text: remove ? 'Lembretes desligados; agenda e lista "MyKhaos" apagadas.' : 'Lembretes desligados.' });
   }
 
   return (
@@ -130,7 +130,7 @@ function CalendarSection({ settings, status, count, onMessage }: { settings: { o
       <div className="toggle-row">
         <div>
           <strong>Google Agenda e Tarefas</strong>
-          <span className="muted small">Compromissos e contas vão para a agenda "CP Hub" do Google Agenda (o celular avisa; só de ida), e as tarefas para a lista "CP Hub" do Google Tarefas (ida e volta).</span>
+          <span className="muted small">Compromissos e contas vão para a agenda "MyKhaos" do Google Agenda (o celular avisa; só de ida), e as tarefas para a lista "MyKhaos" do Google Tarefas (ida e volta).</span>
         </div>
         <Toggle checked={settings.on} onChange={(v) => void (v ? turnOn() : turnOff())} label="Google Agenda e Tarefas" />
       </div>

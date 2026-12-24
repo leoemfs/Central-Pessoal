@@ -22,6 +22,22 @@ self.addEventListener('fetch', (event) => {
   // Pacotes de estudo mudam sem trocar de nome: sempre da rede.
   if (/\/estudos\/[^/]+\.json$/.test(new URL(req.url).pathname)) return;
 
+  // Nome e ícone do app: rede primeiro, senão o celular nunca vê a troca (E92).
+  if (/\/(manifest\.webmanifest|icon[^/]*\.(svg|png))$/.test(new URL(req.url).pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreVary: true })),
+    );
+    return;
+  }
+
   // Páginas: rede primeiro (para pegar atualizações), cache se estiver offline.
   if (req.mode === 'navigate') {
     event.respondWith(

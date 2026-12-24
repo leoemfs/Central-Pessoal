@@ -119,7 +119,7 @@ export function WatchList({ l }: { l: UserList }) {
         ))}
         {sections.length === 0 && (
           <section className="card">
-            <Empty>{l.items.length ? 'Nada aqui com este filtro.' : 'Guarde o que você quer ver: toque no + e escreva o nome. No Android, com o app instalado, também dá para usar Compartilhar no Instagram, no TikTok ou no YouTube e escolher CP Hub.'}</Empty>
+            <Empty>{l.items.length ? 'Nada aqui com este filtro.' : 'Guarde o que você quer ver: toque no + e escreva o nome. No Android, com o app instalado, também dá para usar Compartilhar no Instagram, no TikTok ou no YouTube e escolher MyKhaos.'}</Empty>
             {l.items.length === 0 && (
               <button type="button" className="btn primary block" style={{ marginTop: 12 }} onClick={() => setSheet('')}>
                 <Icon name="plus" size={18} /> Filme ou série
