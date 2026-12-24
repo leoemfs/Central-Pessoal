@@ -96,5 +96,5 @@
 
 ### I7 "Virar tarefa ou compromisso" (P): feito na v0.299.0
 - No ⋮ de uma nota, ideia, registro do Diário e combinado de reunião: **Virar tarefa** e **Pôr na Agenda**, com o título já preenchido e um link de volta para a origem.
-- **Como ficou:** o original continua no lugar; a tarefa ou o compromisso guarda `from` (`src/veioDe.ts`) e mostra o link de volta. Combinado que virou tarefa aparece uma vez só em Tarefas; concluir a tarefa não marca o combinado na reunião.
+- **Como ficou:** o original continua no lugar; a tarefa ou o compromisso guarda `from` (`src/veioDe.ts`) e mostra o link de volta. Combinado que virou tarefa aparece uma vez só em Tarefas; desde a v0.324.0 (E79), concluir a tarefa marca o combinado, e vice-versa.
 - **Afeta:** Notas, Diário, Carreira, Agenda.

@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 , sessão 5 (Diário e Humor) na v0.319.0 e sessão 6 (Listas) na v0.321.0 (24/12).** **Sessão 7 (Agenda e Pessoas) pronta na v0.322.0 (24/12).** Próxima e última: sessão 8, Carreira, Estudos e Jornada (P).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0, sessão 4 (Finanças) na v0.316.0 , sessão 5 (Diário e Humor) na v0.319.0 e sessão 6 (Listas) na v0.321.0 (24/12).** **Sessão 7 (Agenda e Pessoas) pronta na v0.322.0 (24/12).** **Sessão 8, a última (Carreira, Estudos e Jornada), pronta na v0.324.0 (24/12). E79 concluído.**
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -102,32 +102,28 @@ Conferência e correções em 24/12, aprovadas na conversa, sem prévia. O dia a
 - Início, Finanças, Humor, Agenda e Listas já têm registro de 1 a 3 toques pelos widgets.
 - O maior defeito não é o número de toques: é **marcar a mesma coisa duas vezes** (hábito, rotina e treino).
 
-## O que a sessão 8 achou (conferência, 24/12, v0.321.1)
-Carreira, Estudos e Jornada. Lido no código e confirmado rodando as regras do app com dados fictícios, sem abrir as telas nem contar toques. **Nada foi construído; esperando o OK.**
+## Como ficou a sessão 8 (v0.324.0)
+Conferência e 7 correções em 24/12, aprovadas na conversa, sem prévia. **Jornada não precisou de nada:** missões, XP e ouro saem do que já foi registrado, há **Abrir todos** para os baús, e o bichinho nunca adoece se ficar sem cuidado.
 
-**Jornada: não precisa de nada.** Missões, XP e ouro saem do que já foi registrado nos outros módulos, há **Abrir todos** para os baús, e o bichinho nunca adoece se ficar sem cuidado.
+**Estudos** (regras em `src/estudosDia.ts` e `syncSlots`, em `src/cronograma.ts`)
+- **Foco × Semana:** 10 minutos ou mais do mesmo tópico no dia (somando as sessões) marcam o horário dele, com **pelo Foco** ao lado. Sem horário no dia, vale o último que ficou para trás. O tópico **não** é concluído: volta para a fila, e a folha do horário ganhou **Concluir o tópico**.
+- **Meta da semana:** soma o tempo real do Foco. Em horário marcado à mão, vale a duração dele. O mesmo assunto no mesmo dia não soma duas vezes.
+- **Concluir × Semana:** concluir o tópico no widget, no ciclo ou no notebook fecha os horários dele, também os dos próximos dias. Desfazer reabre.
+- **Rotina e hábito:** Foco de 10 minutos, tópico concluído ou estudo livre marcado conclui o bloco **Estudos** do dia e o hábito com **Ligado a uma prática: Estudos** (opção nova, precisa ligar). Com dois blocos no dia, só o que já começou. O bloco não dá XP de novo.
+- **Bloco e hábito entre si:** um marca o outro. Nenhum dos dois conclui tópico nem horário.
+- **Apagar a sessão do histórico** desfaz só o que ela marcou. O que foi marcado à mão no bloco fica.
+- **Destravar** uma tarefa não conta como estudo, mesmo aparecendo no histórico do Foco.
 
-**Já está bom (não mexer):** Concluí no widget Estudando agora · Estudar agora (abre o texto e liga o Foco) · Pular a explicação ao concluir · a rotina de estudos monta a semana sozinha · Etapa › no widget Vagas · combinados e entregas marcados em Agenda › Tarefas · reuniões, prazos e passos entram sozinhos na Agenda · currículo pelo LinkedIn ou pelos cursos concluídos.
+**Carreira** (regras em `src/carreira.ts` e `src/veioDe.ts`)
+- **Reunião que se repete:** passou o dia, a próxima aparece ao abrir o app, no dia fixo da série e com os combinados em aberto (`rollMeetings`). Dias sem abrir o app: só a próxima, sem encher o passado. Série parada há mais de 60 dias não volta. Excluiu a próxima: a série acaba.
+- **Combinado levado adiante** aparece uma vez só nas listas (antes, depois de Marcar a próxima, aparecia nas duas reuniões).
+- **Combinado × Tarefa:** concluir um conclui o outro; desmarcar reabre os dois.
+- **Avançar etapa** (ficha e widget) tira o passo que já passou, com **Desfazer**. Passo de hoje com hora só sai depois dela.
+- **Contratado** abre **Novo emprego** com cargo, empresa e salário da vaga, e pode ir junto para o Currículo. Faixa ("7 a 9 mil"), valor por hora ou "a combinar" não é adivinhado: aparece embaixo do campo para você digitar.
 
-**Proposta (sem prévia, um PR só):**
-
-| # | Módulo | O que acontece hoje | O que propor | Tam. |
-|---|---|---|---|---|
-| 1 | Estudos | **Foco × Semana:** 45 min de Foco no tópico marcado para hoje, e a Semana segue em **0 min**, com o horário aberto. No dia seguinte ele "ficou para trás" | Foco de 10 min ou mais marca o horário daquele tópico no dia, **sem concluir o tópico** (ele volta para a fila). A meta da semana soma o tempo do Foco, sem contar duas vezes | M (1 a 3 juntos) |
-| 2 | Estudos | **Concluir × Semana:** concluir o tópico no widget, no ciclo ou no notebook deixa o horário dele aberto, e ele aparece como atrasado | Concluir em qualquer lugar conclui o horário; desfazer desfaz | |
-| 3 | Estudos | **Estudos × Rotina × Hábito:** nada do que se faz em Estudos marca o bloco **Estudos** da rotina nem um hábito de estudar | Foco de 10 min ou mais, horário marcado ou tópico concluído conclui o bloco do dia e o hábito com **Prática ligada: Estudos** (opção nova). O bloco **Feito** não conclui tópico | |
-| 4 | Carreira | **Reunião que se repete:** a próxima só existe se você abrir a reunião e tocar em **Marcar a próxima**. Esqueceu, ela some da Agenda. A tela promete que "já marcam a próxima" | Passou o dia, o app cria a próxima sozinho, com os combinados em aberto | P |
-| 5 | Carreira | **Avançar etapa** da vaga deixa o próximo passo antigo ("Entrevista · 20 de dez"), que fica como atrasado até apagar o texto, a data e a hora | Avançar limpa o passo que já passou, com **Desfazer** | P |
-| 6 | Carreira | **Combinado × Tarefa:** concluir a tarefa que veio de um combinado não marca o combinado na reunião | Concluir marca os dois; desmarcar reabre os dois | P |
-| 7 | Carreira | **Vaga Contratado:** só aparece "Parabéns!". Cargo, empresa e salário são digitados de novo em Trabalho atual, e o cargo outra vez no Currículo | Abrir **Novo emprego** já preenchido, com a opção de pôr no currículo | P |
-
-**Se for para escolher:** os três de Estudos primeiro. São os únicos de todo dia, e os cursos novos vão aumentar o uso. O 7 é o mais raro.
-
-**Fica como está, de propósito:**
+**Não mudou, de propósito:**
 - Explicação e perguntas ao concluir um tópico: escrever é o exercício (e dá para pular).
 - Ler um livro no app não marca o hábito de leitura: o app sabe a página, não quanto tempo se leu.
-
-**Afeta:** Estudos (`cronograma.ts`, `foco.ts`), `umaVez.ts`, Corpo e mente (hábitos e Rotinas), Carreira (`carreira.ts`) e Agenda (cópias automáticas, Tarefas); conferir Início (widgets Estudando agora, Vagas e Rotina), Revisão e **Jornada** (o bloco concluído por outro registro não dá XP de novo).
 
 ## Quantos toques custa hoje
 Contados a partir do Início, com os widgets de fábrica. **Medido** = feito no app num celular simulado, com dados fictícios. **Código** = lido no código, sem medir. "Texto" = campo que precisa digitar.
@@ -195,7 +191,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | ~~**5**~~ ✔️ v0.319.0 | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
 | ~~**6**~~ ✔️ v0.321.0 | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
 | ~~**7**~~ ✔️ v0.322.0 | **Agenda, Pessoas** | Diário marca Vi · compromisso segura o aviso de contato · Escreva do seu jeito nos widgets. Resolve 11 e 12 | M |
-| **8** | **Carreira, Estudos, Jornada** | Por último | P |
+| ~~**8**~~ ✔️ v0.324.0 | **Carreira, Estudos, Jornada** | Foco e Concluí marcam a Semana, a rotina e o hábito · próxima reunião sozinha · combinado e tarefa juntos · vaga com menos digitação. Resolve 13 a 15 | M |
 
 As propostas são ideias: cada sessão começa detalhando a sua e pedindo o OK.
 
