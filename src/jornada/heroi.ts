@@ -65,7 +65,8 @@ const has = (map: object, id: string | null | undefined): id is string => !!id &
 
 /** Personagem inteiro (60×86). Aparência ou item desconhecido cai no padrão. */
 export function heroGrid(look: AvatarLook, outfit: Outfit): Grid {
-  const { elmo, arma, colar } = outfit;
+  const { arma, colar } = outfit;
+  const elmo = has(HEROI_POS, outfit.elmo) ? outfit.elmo : null;
   const c = CLOTHES[has(CLOTHES, outfit.armadura) ? outfit.armadura : 'aprendiz'];
   const b = BOOTS[has(BOOTS, outfit.botas) ? outfit.botas : 'sapatos'];
   const pal: Tones = { ...FIXED, ...SKIN[has(SKIN, look.skin) ? look.skin : 'media'], ...HAIR[has(HAIR, look.hair) ? look.hair : 'castanho'], ...c.tones, ...b.tones };
@@ -85,7 +86,7 @@ export function heroGrid(look: AvatarLook, outfit: Outfit): Grid {
   put('testa');
   if (look.gender !== 'm') put('rostoF');
   if (!elmo || !COVERS.includes(elmo)) put(look.gender === 'm' ? 'cabeloM' : 'cabeloF', elmo ? 24 : 0);
-  if (has(HEROI_POS, elmo)) put(elmo);
+  if (elmo) put(elmo);
   if (has(HEROI_POS, `a_${arma}`)) {
     put(`a_${arma}`);
     put('mao');
@@ -95,3 +96,10 @@ export function heroGrid(look: AvatarLook, outfit: Outfit): Grid {
 
 export const avatarIcon = (look: AvatarLook, outfit: Outfit): string =>
   once(`heroi:${look.gender}:${look.skin}:${look.hair}:${outfit.elmo}:${outfit.armadura}:${outfit.botas}:${outfit.arma}:${outfit.colar}`, () => heroGrid(look, outfit));
+/** Só o rosto (28×28), para o topo da Jornada. */
+export const faceIcon = (look: AvatarLook, outfit: Outfit): string =>
+  once(`rosto:${look.gender}:${look.skin}:${look.hair}:${outfit.elmo}:${outfit.armadura}:${outfit.colar}`, () =>
+    heroGrid(look, { ...outfit, arma: null })
+      .slice(17, 45)
+      .map((r) => r.slice(12, 40)),
+  );

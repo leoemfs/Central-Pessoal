@@ -909,14 +909,3 @@ export function Progress({ pct, tone = 'green' }: { pct: number; tone?: 'green' 
     </div>
   );
 }
-
-/** Desenho em pixel art a partir de linhas de caracteres (cada caractere = um pixel da paleta). */
-export function Pixels({ rows, pal, size = 6 }: { rows: string[]; pal: Record<string, string>; size?: number }) {
-  return (
-    <div className="pixels" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${rows[0].length}, ${size}px)`, gridAutoRows: `${size}px` }}>
-      {rows.join('').split('').map((ch, i) => (
-        <span key={i} style={{ background: pal[ch] ?? 'transparent' }} />
-      ))}
-    </div>
-  );
-}

@@ -5,6 +5,7 @@
  */
 import { Fullscreen } from '../ui';
 import { PEOPLE_WEEK_BONUS, REWARDS } from '../journey';
+import { START_WEEK_BONUS, START_WEEK_GOAL } from '../destravar';
 import { HOMES, PETS, type AvatarLook } from '../jornada/catalog';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, petIcon } from '../jornada/imagens';
 import { levelRewards } from '../jornada/home';
@@ -91,6 +92,7 @@ export function HowToEarn() {
         ['Tarefa concluída', `+${R.tarefa.xp}`, `+${R.tarefa.gold} ouro`],
         ['Começar 2 min no Destravar (até 3 por dia)', `+${R.comecar.xp}`, `+${R.comecar.gold} ouro`],
         ['Continuar mais 10 min', `+${R.continuar.xp}`, `+${R.continuar.gold} ouro`],
+        [`Começar ${START_WEEK_GOAL} coisas na semana`, `+${START_WEEK_BONUS}`, '—'],
       ],
     },
     {

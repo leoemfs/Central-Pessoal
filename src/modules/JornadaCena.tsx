@@ -3,8 +3,9 @@
  * tela vale um pixel do desenho) e tudo dentro dela usa a mesma, para os pixels terem todos o mesmo tamanho.
  */
 import type { CSSProperties } from 'react';
-import type { SkyPhase } from '../jornada/catalog';
-import { LAND_W, landSrc, RAINBOW_W, rainbowSrc, ROOM_FLOOR, ROOM_W, floorSrc, shadowSrc, skySrc, skyTop, wallSrc } from '../jornada/cenario';
+import type { AvatarLook, Outfit, SkyPhase } from '../jornada/catalog';
+import { LAND_W, landSrc, POT_W, potSrc, RAINBOW_W, rainbowSrc, ROOM_FLOOR, ROOM_W, floorSrc, shadowSrc, skySrc, skyTop, wallSrc } from '../jornada/cenario';
+import { avatarIcon, HEROI_W } from '../jornada/heroi';
 import { cloudIcon, cloudW, MOON_ICON, sunIcon } from '../jornada/imagens';
 
 /** `n` pixels do desenho, na medida da cena. */
@@ -47,5 +48,18 @@ export function SkyArt({ phase }: { phase: SkyPhase }) {
     </>
   );
 }
+/** Pote da caixinha, com as moedas na altura da meta (`null` = sem caixinha). */
+export const Pot = ({ pct, className }: { pct: number | null; className: string }) => pct === null ? null : <Px className={className} src={potSrc(pct)} w={POT_W} />;
 export const Rainbow = () => <Px className="jn-rainbow" src={rainbowSrc()} w={RAINBOW_W} />;
 export const Shadow = ({ w, className, style }: { w: number; className?: string; style?: CSSProperties }) => <Px className={`jn-shadow${className ? ` ${className}` : ''}`} src={shadowSrc(w)} w={w} style={style} />;
+
+/** Só o personagem na paisagem (Você › Seu personagem). Sem `look`: a vitrine de quem ainda não criou o seu. */
+export function HeroScene({ phase, look = { gender: 'm', skin: 'media', hair: 'castanho' }, outfit = { elmo: 'capuz', armadura: 'gibao', botas: 'couro', arma: 'madeira' }, alt = '', off }: { phase: SkyPhase; look?: AvatarLook; outfit?: Outfit; alt?: string; off?: boolean }) {
+  return (
+    <div className={`jn-pedestal small${off ? ' off' : ''}`} style={landscape(phase)}>
+      <SkyArt phase={phase} />
+      <Shadow w={34} />
+      <Px className="jn-hero" alt={alt} src={avatarIcon(look, outfit)} w={HEROI_W} />
+    </div>
+  );
+}

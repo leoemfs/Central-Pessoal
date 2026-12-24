@@ -314,7 +314,8 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
         </div>
         <section className="jn-vp-plate">
           <strong>
-            {name} · {pet?.name ?? ''}
+            {name}
+            {pet && pet.name !== name && ` · ${pet.name}`}
           </strong>
           <span className="jn-fichas-pill">
             <img alt="" src={FICHA_ICON} />

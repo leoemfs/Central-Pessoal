@@ -15,6 +15,7 @@ import { HAIRS, HEROI_W, SKINS } from '../jornada/heroi';
 import { acquire, availability, equip, shopContext, wardrobeItems, type Availability, type EquipSlot } from '../jornada/rules';
 import type { Item, Slot } from '../jornada/catalog';
 import { classOf, recentAttributes, sinceLastVisit, snapshot, TITLES, wallet, welcomed, welcomeState, type JourneyState, type SinceVisit } from '../jornada/rules';
+import { mainBox } from '../jornada/home';
 import { skyAt, starPositions } from '../jornada/sky';
 import { MetaMissionsCard, MissionsCard, WeekCard } from './JornadaMissoes';
 import { BoxCard, HudTabs, Notices, QuaseLa, Stats3 } from './JornadaTopo';
@@ -26,7 +27,8 @@ import { go, useRoute } from '../router';
 import { journeyTab } from '../jornada/tabs';
 import { Entrevista } from './JornadaEntrevista';
 import { NpcDialog } from './JornadaFala';
-import { landscape, Px, Rainbow, Shadow, SkyArt, u } from './JornadaCena';
+import { landscape, Pot, Px, Rainbow, Shadow, SkyArt, u } from './JornadaCena';
+import { progress } from '../boxes';
 import { TelaCheia } from './JornadaTelaCheia';
 import { GiftCard, HomesView, PetsView, ShopView } from './JornadaPets';
 import { CodexView } from './JornadaCodex';
@@ -361,7 +363,7 @@ function WelcomeStep({ onDone }: { onDone: (pet: 'gato' | 'cao') => void }) {
 
 // ---------- Cena ----------
 
-export function JourneyScene({ look, state, activeDays, now }: { look: AvatarLook; state: JourneyState; activeDays: string[]; now: Date }) {
+export function JourneyScene({ look, state, activeDays, now, pot = null }: { look: AvatarLook; state: JourneyState; activeDays: string[]; now: Date; pot?: number | null }) {
   const sky = skyAt(now, activeDays, state.weather);
   const phase = sky.rain ? 'chuva' : sky.phase;
   const night = phase === 'noite';
@@ -377,6 +379,7 @@ export function JourneyScene({ look, state, activeDays, now }: { look: AvatarLoo
       {sky.rainbow && <Rainbow />}
       <Px className={`jn-home ${morada}`} src={homeIcon(morada, phase)} w={homeW(morada)} />
       <Px className="jn-tree" src={treeIcon(phase)} w={TREE_W} />
+      <Pot className="jn-pot" pct={pot} />
       <Shadow w={32} />
       <Px className="jn-avatar" src={avatarIcon(look, { elmo, armadura, botas, arma, colar })} w={HEROI_W} />
       {pet && <Px className="jn-pet" src={petIcon(pet, state.petStyle[pet])} w={petW(pet)} style={{ left: `min(50% + ${u(22)}, 100% - ${u(petW(pet) + 2)})` }} />}
@@ -497,6 +500,8 @@ export function JornadaHome() {
   const title = TITLES.find((x) => x.id === state.title);
   const gk = look.gender;
   const levelUp = state.levelSeen > 0 && s.level > state.levelSeen;
+  const box = mainBox(data);
+  const pot = box && progress(box);
 
   return (
     <>
@@ -523,7 +528,7 @@ export function JornadaHome() {
         />
       )}
       <button type="button" className="jn-scene-btn jn-scene-main" aria-label="Ver o personagem em tela cheia" onClick={() => setFull(true)}>
-        <JourneyScene look={look} state={state} activeDays={data.settings.activeDays} now={now} />
+        <JourneyScene look={look} state={state} activeDays={data.settings.activeDays} now={now} pot={pot} />
       </button>
       <div className="jn-nameplate">
         <span className="jn-title-tag jn-px">{(title ? title[gk] : 'Sem título').toUpperCase()}</span>
@@ -648,6 +653,7 @@ export function JornadaHome() {
           level={s.level}
           title={title ? title[gk] : null}
           cls={cls}
+          pot={pot}
           onSlot={(x) => {
             setFull(false);
             if (x === 'pet') go('jornada/pet');

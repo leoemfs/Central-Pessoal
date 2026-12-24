@@ -3,22 +3,41 @@
  * Partidas curtas; dão fichas (só do bichinho virtual) nos primeiros 30 min do dia; recorde pessoal.
  * A Respira com o pet, completa, conta como prática de respiração 4-7-8 no Núcleo.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Fullscreen, notify } from '../ui';
 import { recordSession } from '../practices';
 import { ITEMS, itemById } from '../jornada/catalog';
-import { art, artW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
+import { art, artW, cloudIcon, cloudW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
 import { PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
 import { hillsSrc, LAND_TOP, LAND_W, skySrc, trackSrc } from '../jornada/cenario';
-import { Px, u } from './JornadaCena';
+import { landscape, Px, u } from './JornadaCena';
 import { conflicts, isSolved, makeSudoku, SUDOKU_LEVELS, type SudokuLevel } from '../jornada/sudoku';
 import { BichinhoCard, BichinhoTelaCheia } from './JornadaBichinho';
 import { DAILY_MINUTES, fichas, finishGame, GAMES, minutesLeft, type GameId } from '../jornada/games';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** Fundo do cartão de cada jogo: um pedaço do cenário dele. */
+function cardBg(id: GameId): CSSProperties | undefined {
+  if (id === 'corrida') return landscape('manha', { ground: 16, sky: 46, x: '22%' });
+  if (id === 'pescaria')
+    return {
+      backgroundImage: `url(${waterSrc()}), url(${hillsSrc('manha')}), url(${skySrc('manha', 46)})`,
+      backgroundRepeat: 'repeat-x',
+      backgroundPosition: `left top ${u(30)}, 30% bottom ${u(30)}, left top`,
+      backgroundSize: `${u(WATER_W)} auto, ${u(LAND_W)} auto, ${u(4)} auto`,
+    };
+  if (id === 'pulo')
+    return {
+      backgroundImage: `url(${cloudIcon(1, 'tarde')}), url(${cloudIcon(3, 'tarde')}), url(${skySrc('tarde', 60)})`,
+      backgroundRepeat: 'no-repeat, no-repeat, repeat-x',
+      backgroundPosition: `${u(-6)} ${u(30)}, right ${u(-8)} top ${u(6)}, left top`,
+      backgroundSize: `${u(cloudW(1))} auto, ${u(cloudW(3))} auto, ${u(4)} auto`,
+    };
+}
 
 export function Fliperama() {
   const { data, update } = useStore();
@@ -74,7 +93,7 @@ export function Fliperama() {
       <div className="jn-games">
         {GAMES.map((g) => (
           <button key={g.id} type="button" className={`jn-game${g.ready ? '' : ' locked'}`} onClick={() => (g.ready ? play(g.id) : notify(`${g.name}: em breve`, g.text))}>
-            <span className={`jn-game-art ${g.id}`}>
+            <span className={`jn-game-art ${g.id}`} style={cardBg(g.id)}>
               <img alt="" src={g.id === 'memoria' ? itemIcon(itemById('espada')!) : g.id === 'pescaria' ? art('j:peixe:raro') : g.id === 'sudoku' ? art('j:sudoku') : g.id === 'pulo' ? art('j:pulo') : pet} />
             </span>
             <strong>{g.name}</strong>
@@ -968,7 +987,7 @@ function Pulo({ pet, flip, record, onFinish, onClose }: { pet: string; flip: boo
         <span className="jn-px small">{phase === 'jogando' ? `${hud.m} m · ● ${hud.coins}` : `Recorde: ${record} m`}</span>
       </div>
       <div className="jn-pulo">
-        <div className="jn-pulo-stage">
+        <div className="jn-pulo-stage" style={landscape('manha', { ground: 40, sky: 280 })}>
           <canvas ref={cv} width={360} height={600} aria-label="Pulo nas nuvens" />
           {phase === 'pronto' && (
             <div className="jn-game-over">

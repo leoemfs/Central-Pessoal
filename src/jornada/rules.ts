@@ -21,7 +21,7 @@ import { monthBalance } from '../incomes.ts';
 import { defaultReviewWeek, weekReview, weekStart } from '../review.ts';
 import { addDays, addMonths, monthKey, pad, sum, toISO, todayISO } from '../utils.ts';
 import { normalizeProfile, type Profile } from './interview.ts';
-import { defaultCamp, normalizeCamp, type CampState } from './campaign.ts';
+import { defaultCamp, normalizeCamp, type CampState, type RegionId } from './campaign.ts';
 import { defaultPetRoom, defaultVPet, normalizePetRoom, normalizeVPet, type PetRoom, type VPet } from './bichinho.ts';
 import { ATTR_CODES, HOMES, ITEMS, PETS, RING2_LEVEL, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type Slot } from './catalog.ts';
 
@@ -754,11 +754,16 @@ export function equip(state: JourneyState, slot: EquipSlot, id: string | null, l
   return { ...state, equipped, equippedAt, ...(dressed ? { camp: { ...state.camp, dressed: true } } : {}) };
 }
 
+/** N2.10b: vencer o chefe da região também libera o pet dela (antes do nível ou dos dias pedidos). */
+export const BOSS_PETS: Partial<Record<RegionId, string>> = { floresta: 'lobo', pantano: 'sapinho', montanha: 'golem', castelo: 'dragao' };
+const wonPet = (state: JourneyState, id: string) => state.camp.cleared.some((c) => BOSS_PETS[c.id as RegionId] === id);
+
 /** Pets e moradas: liberados por nível (e atributo); algumas moradas também custam ouro. */
 export function placeAvailability(kind: 'pet' | 'morada', id: string, state: JourneyState, c: ShopContext): Availability {
   if (state.owned.includes(id)) return { status: 'tem' };
   const def = kind === 'pet' ? PETS.find((p) => p.id === id) : HOMES.find((h) => h.id === id);
   if (!def) return { status: 'bau', unlock: [] };
+  if (kind === 'pet' && wonPet(state, id)) return { status: 'liberar' };
   const goal = kind === 'pet' ? c.petGoals?.[id] : undefined;
   const ready = c.level >= def.level && meets(c.attrs, def.attrUnlock) && (!goal || goal.have >= goal.need);
   const price = kind === 'morada' ? (def as Home).price : undefined;
@@ -860,32 +865,32 @@ export function welcomeState(state: JourneyState, avatar: { gender: 'f' | 'm'; s
 export interface HomeCard {
   name: string;
   level: number;
-  /** Barra fina de XP (0–100). */
-  pct: number;
-  /** Uma linha só, com a coisa mais importante agora. */
+  /** Personagem já criado (antes disso, o widget só convida). */
+  ready: boolean;
+  /** Baús esperando. */
+  chests: number;
+  /** Uma linha só: novidades desde a última visita (N2.3) ou quanto falta para o próximo nível. */
   status: string;
-  /** Pede atenção (baú esperando ou personagem por criar): ponto verde. */
-  dot: boolean;
 }
 
 /**
- * O cartão da Jornada no Início (Anexo E.1). Só aparece com a Jornada desbloqueada, o Modo Jornada ligado
- * ("Quero a Jornada") e "Mostrar a Jornada no Início" ligado. Por enquanto o status mostra, nesta ordem:
- * personagem por criar, novidades desde a última visita (N2.3), baús esperando, quanto falta para o próximo nível. O chefe entra com a campanha.
+ * A Jornada no Início (Anexo E.1; widget da E81). Só aparece com a Jornada desbloqueada, o Modo Jornada ligado
+ * ("Quero a Jornada") e "Mostrar a Jornada no Início" ligado.
  */
 export function homeCard(d: AppData, today: string = todayISO()): HomeCard | null {
   if (!unlockProgress(d, today).unlocked) return null;
   if (d.settings.journeyChoice !== 'quero' || !d.settings.journeyCard) return null;
   const s = journeyStats(d, today);
   const state = d.journey;
-  const base = { name: state.avatar?.name.trim() ?? '', level: s.level, pct: Math.round((s.xpInLevel / s.xpForNext) * 100) };
-  if (!welcomed(state)) return { ...base, status: 'Crie seu personagem para começar', dot: true };
-  const news = sinceLastVisit(state.lastSeen, snapshot(d, state, today));
-  if (news) return { ...base, status: newsLine(news), dot: true };
-  const chests = pendingChests(d, state, today, s.level).length;
-  if (chests) return { ...base, status: chests === 1 ? '1 baú esperando' : `${chests} baús esperando`, dot: true };
-  const left = s.xpForNext - s.xpInLevel;
-  return { ...base, status: `Faltam ${left.toLocaleString('pt-BR')} XP para o nível ${s.level + 1}`, dot: false };
+  const ready = welcomed(state);
+  const news = ready ? sinceLastVisit(state.lastSeen, snapshot(d, state, today)) : null;
+  return {
+    name: state.avatar?.name.trim() ?? '',
+    level: s.level,
+    ready,
+    chests: ready ? pendingChests(d, state, today, s.level).length : 0,
+    status: news ? newsLine(news) : `Faltam ${(s.xpForNext - s.xpInLevel).toLocaleString('pt-BR')} XP para o nível ${s.level + 1}`,
+  };
 }
 
 // ---------- N2.3: "Desde a sua última visita" ----------
@@ -988,7 +993,7 @@ export function petGoals(d: AppData, today: string = todayISO()): Record<string,
     cavalo: { hint: 'Nível 12 e Agilidade 50', have: 0, need: 0 },
     lobo: { hint: 'Chegar ao nível 15 (ou vencer o Lobo da Preguiça na Campanha)', have: 0, need: 0 },
     sapinho: { hint: '60 dias abrindo o app (ou vencer a Serpente do Vício)', have: visits.total, need: 60 },
-    golem: { hint: 'Vencer o Gigante da Desordem na Campanha (em breve)', have: 0, need: 1 },
+    golem: { hint: 'Vencer o Gigante da Desordem na Campanha', have: wonPet(d.journey, 'golem') ? 1 : 0, need: 1 },
     fenix: { hint: '30 dias limpo depois de uma recaída', have: cleanAfterSlip(d, today), need: 30 },
     dragao: { hint: 'Chegar ao nível 50 (ou vencer o Senhor do Caos)', have: 0, need: 0 },
     grifo: { hint: '365 dias abrindo o app', have: visits.total, need: 365 },

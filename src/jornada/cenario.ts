@@ -5,6 +5,7 @@
  */
 import { blank, once, type Grid } from './arte.ts';
 import type { SkyPhase } from './catalog.ts';
+import { dither, INK, rnd, shape } from './pincel.ts';
 
 interface Tones {
   /** Céu, de cima para o horizonte. */
@@ -58,15 +59,6 @@ const TONES: Record<SkyPhase, Tones> = {
   },
 };
 export const skyTop = (phase: SkyPhase) => TONES[phase].sky[0];
-
-/** Pontilhado 4×4, para passar de uma cor para outra sem degradê liso. */
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const dither = (x: number, y: number) => (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-/** Sorteio estável (o cenário é sempre o mesmo). */
-const rnd = (a: number, b = 0) => {
-  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
 
 /** Céu: `rows` linhas de altura, para repetir na largura. */
 export const skySrc = (phase: SkyPhase, rows: number) =>
@@ -215,6 +207,24 @@ export const shadowSrc = (w: number) =>
     const h = Math.max(3, Math.round(w / 7)) | 1;
     return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => (((x + 0.5 - w / 2) / (w / 2)) ** 2 + ((y + 0.5 - h / 2) / (h / 2)) ** 2 <= 1 ? '#14102050' : null)));
   });
+
+/** Pote da caixinha no gramado: as moedas sobem conforme a meta (0 a 1). */
+export const POT_W = 17;
+export const potSrc = (pct: number) => {
+  const level = Math.round(Math.max(0, Math.min(1, pct)) * 11);
+  return once(`pote-cena:${level}`, () => {
+    const lid = (x: number, y: number) => y >= 0 && y < 5 && x > 2 && x < 14;
+    const body = (x: number, y: number) => y > 3 && y < 21 && (y < 7 ? x > 3 && x < 13 : x >= (y === 7 || y === 20 ? 2 : y === 8 || y === 19 ? 1 : 0) && x <= (y === 7 || y === 20 ? 14 : y === 8 || y === 19 ? 15 : 16));
+    return shape(POT_W, 21, (x, y) => lid(x, y) || body(x, y), (x, y) => {
+      if (y < 4) return y === 1 ? '#a86e3c' : x > 10 ? '#5c3218' : '#8a5428';
+      if (y === 4) return INK;
+      if (x === 3 && y > 8 && y < 15) return '#f4fbff';
+      const top = 20 - level;
+      if (level && y >= top) return y === top ? '#ffea79' : x > 12 ? '#9f4b05' : (x + (y % 2) * 2) % 4 === 0 ? '#ffea79' : (x + y) % 5 === 0 ? '#d08a1c' : '#f5b027';
+      return y < 7 ? (x < 8 ? '#c6e8fb' : '#8cbbe0') : x + y > 24 ? '#4a6aa0' : x > 12 ? '#5b82b4' : '#7ba6d0';
+    });
+  });
+};
 
 /** Arco-íris depois da chuva (meio transparente). */
 export const RAINBOW_W = 132;

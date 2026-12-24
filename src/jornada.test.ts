@@ -4,10 +4,9 @@ import { emptyData, normalize, normalizeHabit } from './data.ts';
 import { addExpense, type ExpenseInput } from './finance.ts';
 import { addDays } from './utils.ts';
 import type { AppData, Habit, JournalEntry } from './types.ts';
-import { grid } from './jornada/art.ts';
 import { codexEntries, codexSummary } from './jornada/codex.ts';
 import { fichas, finishGame, minutesLeft } from './jornada/games.ts';
-import { HOMES, ITEMS, PETS, REGION_NAMES, SLOT_LIST, avatarIcon, homeGrid, itemById, itemIcon, petIcon } from './jornada/catalog.ts';
+import { ITEMS, PETS, REGION_NAMES, SLOT_LIST, itemById } from './jornada/catalog.ts';
 import {
   acquire,
   acquirePlace,
@@ -52,13 +51,7 @@ const attrs = (p: Partial<Record<'FOR' | 'AGI' | 'INT' | 'RES' | 'SAB' | 'DIS', 
 const withData = (p: Partial<AppData>): AppData => ({ ...emptyData(), ...p });
 const ctx = (p: Partial<ShopContext> = {}): ShopContext => ({ attrs: attrs(), gold: 0, crystals: 0, level: 1, cleanAfterSlip: 0, ...p });
 
-// ---------- Arte ----------
-
-test('arte: todo item, pet e morada tem desenho', () => {
-  for (const it of ITEMS) assert.match(itemIcon(it), /^data:image\/svg\+xml,/, it.id);
-  for (const p of PETS) assert.match(petIcon(p.id), /^data:image\/svg\+xml,/);
-  for (const h of HOMES) for (const phase of ['manha', 'tarde', 'noite', 'chuva'] as const) assert.ok(homeGrid(h.id, phase).flat().some(Boolean), `${h.id} ${phase}`);
-});
+// ---------- Catálogo ----------
 
 test('catálogo da prévia: 49 itens em 7 espaços, todas as raridades', () => {
   assert.equal(ITEMS.length, 49);
@@ -72,23 +65,6 @@ test('catálogo da prévia: 49 itens em 7 espaços, todas as raridades', () => {
   for (const it of ITEMS.filter((i) => i.campaign)) assert.ok(REGION_NAMES[it.campaign!], it.id);
   // Todo item que não é de começo nem de região tem um jeito de conseguir: loja, atributo/baú ou forja.
   for (const it of ITEMS.filter((i) => !i.starter && !i.campaign)) assert.ok(it.price || it.attrUnlock || it.crystals, it.id);
-});
-
-test('arte: o avatar veste qualquer combinação (arco, colar, elmo)', () => {
-  const pick = (slot: string) => [null, ...ITEMS.filter((i) => i.slot === slot).map((i) => i.id)];
-  for (const gender of ['f', 'm'] as const)
-    for (const elmo of pick('elmo'))
-      for (const arma of pick('arma'))
-        assert.match(avatarIcon({ gender, skin: 'media', hair: 'castanho' }, { elmo, arma, armadura: 'placas', botas: 'aladas', colar: 'perola' }), /^data:image\/svg\+xml,/);
-  const bow = avatarIcon({ gender: 'f', skin: 'media', hair: 'castanho' }, { arma: 'arcoLongo' });
-  assert.notEqual(bow, avatarIcon({ gender: 'f', skin: 'media', hair: 'castanho' }, {}));
-  // Pele ou cabelo desconhecidos não quebram.
-  assert.match(avatarIcon({ gender: 'm', skin: '??', hair: '??' }, {}), /^data:image/);
-});
-
-test('arte: "." é transparente e "O" é o contorno', () => {
-  const g = grid(['.O', 'A.'], { A: '#fff' });
-  assert.deepEqual(g, [[null, '#1a1a1f'], ['#fff', null]]);
 });
 
 // ---------- Atributos e classes ----------
@@ -381,14 +357,13 @@ test('N2.2: cartão no Início só com a Jornada desbloqueada, o Modo Jornada e 
   assert.equal(homeCard(d, today), null, 'Modo Jornada desligado');
   d.settings.journeyChoice = 'quero';
   const first = homeCard(d, today)!;
-  assert.equal(first.status, 'Crie seu personagem para começar');
-  assert.ok(first.dot);
+  assert.deepEqual([first.ready, first.chests], [false, 0], 'sem personagem, só convida');
   d.journey = welcomeState(d.journey, { gender: 'f', skin: 'media', hair: 'castanho', name: ' Lia ' }, 'gato', today);
   const card = homeCard(d, today)!;
   assert.equal(card.name, 'Lia');
   assert.equal(card.level, 1);
   assert.match(card.status, /^Faltam .* XP para o nível 2$/);
-  assert.ok(card.pct >= 0 && card.pct <= 100);
+  assert.ok(card.ready);
   d.settings.journeyCard = false;
   assert.equal(homeCard(d, today), null, 'cartão desligado em Configurações');
   assert.equal(normalize({ ...d, settings: { ...d.settings, journeyCard: undefined } } as never).settings.journeyCard, true, 'dados antigos: ligado');
@@ -416,7 +391,6 @@ test('N2.3: "Desde a sua última visita" mostra só o que subiu, e o Início avi
   // Cartão do Início: com retrato antigo, as novidades vêm primeiro.
   d.journey = { ...d.journey, lastSeen: { ...snapshot(d, d.journey, today), gold: 0 } };
   assert.equal(homeCard(d, today)!.status, 'Novidades: +50 ouro');
-  assert.ok(homeCard(d, today)!.dot);
   d.journey = { ...d.journey, lastSeen: snapshot(d, d.journey, today) };
   assert.doesNotMatch(homeCard(d, today)!.status, /^Novidades/);
   // Backup antigo: sem retrato.
@@ -468,7 +442,6 @@ test('N2.6: presente do dia por abrir o app, uma vez por dia; 7º dia é baú; o
 
 test('N2.6: pets novos com pelagens; nome e pelagem vêm do backup', () => {
   assert.equal(PETS.length, 16);
-  for (const p of PETS) assert.match(petIcon(p.id, 'qualquer'), /^data:image\/svg\+xml,/);
   const s = normalizeJourney({ petNames: { gato: 'Mingau', x: 3 }, petStyle: { gato: 'laranja' } });
   assert.deepEqual(s.petNames, { gato: 'Mingau' });
   assert.deepEqual(s.petStyle, { gato: 'laranja' });

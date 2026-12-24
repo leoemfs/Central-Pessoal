@@ -14,7 +14,7 @@ import { artW, avatarIcon, faceOf, HEART_ICON, homeIcon, homeW, itemIcon, petIco
 import { classOf, equip, nextInSlot, type JourneyState } from '../jornada/rules';
 import { hash01 } from '../jornada/rules';
 import { skyAt, starPositions, starsTonight } from '../jornada/sky';
-import { landscape, Px, Shadow, SkyArt } from './JornadaCena';
+import { landscape, Pot, Px, Shadow, SkyArt } from './JornadaCena';
 
 type Sky = 'auto' | 'manha' | 'tarde' | 'noite' | 'chuva';
 const SKY_NAMES: Record<Exclude<Sky, 'auto'>, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', chuva: 'Chuva' };
@@ -39,6 +39,7 @@ export function TelaCheia({
   level,
   title,
   cls,
+  pot,
   onSlot,
   onClose,
 }: {
@@ -49,6 +50,7 @@ export function TelaCheia({
   level: number;
   title: string | null;
   cls: ReturnType<typeof classOf>;
+  pot: number | null;
   onSlot: (s: Slot | 'pet' | 'morada') => void;
   onClose: () => void;
 }) {
@@ -105,6 +107,7 @@ export function TelaCheia({
         {night && <span className="jn-fs-shoot" />}
         <Px className={`jn-fs-home ${home.id}`} src={homeIcon(home.id, phase)} w={homeW(home.id)} alt={home.name} />
         <Px className="jn-fs-tree" src={treeIcon(phase)} w={TREE_W} />
+        <Pot className={`jn-fs-pot${big && !faceOf(pet.id).left ? ' left' : ''}`} pct={pot} />
         {pet && (
           <button type="button" className={`jn-fs-pet${big ? (faceOf(pet.id).left ? ' big left' : ' big') : ''}`} aria-label={`Fazer carinho em ${state.petNames[pet.id] || pet.name.toLowerCase()}`} onClick={() => setHearts((h) => h + 1)}>
             <Px src={petIcon(pet.id, state.petStyle[pet.id])} w={petW(pet.id)} />

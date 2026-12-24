@@ -2796,13 +2796,6 @@ button.row {
   border-radius: var(--radius-md);
   background: var(--raised-2);
 }
-.journey-scene.night {
-  height: 150px;
-  background: #0b1020;
-  border-bottom: 18px solid #14532d;
-  box-sizing: border-box;
-  align-items: end;
-}
 .journey-count {
   display: flex;
   align-items: baseline;
@@ -2811,9 +2804,6 @@ button.row {
 .journey-hero {
   padding: 0;
   overflow: hidden;
-}
-.journey-hero .journey-scene {
-  border-radius: 0;
 }
 .journey-info {
   padding: 16px;
@@ -7607,6 +7597,16 @@ button.row:disabled {
   overflow: hidden;
   image-rendering: pixelated;
 }
+.jn-pedestal.small {
+  --u: 2px;
+  width: 100%;
+}
+.jn-pedestal.off {
+  filter: grayscale(1) brightness(0.55);
+}
+.journey-hero .jn-pedestal {
+  border-radius: 0;
+}
 .jn-pedestal .jn-shadow {
   bottom: calc(var(--u) * 7);
 }
@@ -7912,6 +7912,10 @@ button.row:disabled {
   right: calc(var(--u) * -8);
   bottom: calc(var(--u) * 22);
 }
+.jn-pot {
+  left: calc(var(--u) * 8);
+  bottom: calc(var(--u) * 4);
+}
 .jn-shadow {
   position: absolute;
   left: 50%;
@@ -8039,65 +8043,6 @@ body.scrolling .fab {
     transform: none;
   }
 }
-/* N2.2: cartão da Jornada no Início */
-.journey-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  text-decoration: none;
-  color: inherit;
-}
-.journey-card-face {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--raised-2);
-  color: var(--accent-text);
-  overflow: hidden;
-}
-.journey-card-face img {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-  object-fit: contain;
-}
-.journey-card-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.xp-bar.thin {
-  display: block;
-  height: 6px;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-}
-.xp-bar.thin > span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-.journey-card-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.dot-new {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--green);
-}
-
 /* N2.3: baús e "Desde a sua última visita" */
 .jn-since {
   border-color: var(--accent);
@@ -9349,6 +9294,15 @@ img[src^='data:image/png'] {
   right: calc(var(--u) * -12);
   bottom: calc(var(--u) * 38);
 }
+.jn-fs-pot {
+  position: absolute;
+  right: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 14);
+}
+.jn-fs-pot.left {
+  right: auto;
+  left: calc(var(--u) * 6);
+}
 .jn-fs-hero {
   position: absolute;
   left: calc(50% - var(--u) * 30);
@@ -9391,7 +9345,7 @@ img[src^='data:image/png'] {
 }
 .jn-fs-pet.big {
   left: auto;
-  right: calc(var(--u) * -4);
+  right: calc(var(--u) * 1);
   bottom: calc(var(--u) * 24);
   z-index: auto;
   animation: jn-breathe 2s step-end infinite;
@@ -10316,7 +10270,9 @@ body.bar-labels.jn-tall {
   opacity: 0.6;
 }
 .jn-game-art {
+  --u: 1.5px;
   height: 90px;
+  image-rendering: pixelated;
   display: grid;
   place-items: end center;
   padding-bottom: 10px;
@@ -10328,9 +10284,6 @@ body.bar-labels.jn-tall {
   object-fit: contain;
   image-rendering: pixelated;
 }
-.jn-game-art.corrida {
-  background: linear-gradient(#7dd3fc 0 64%, #22c55e 64% 70%, #16a34a 70%);
-}
 .jn-game-art.respira {
   background: radial-gradient(circle at 50% 60%, #a7f3d0 0 22%, #134e4a 60%);
   place-items: center;
@@ -10338,9 +10291,6 @@ body.bar-labels.jn-tall {
 }
 .jn-game-art.memoria {
   background: repeating-linear-gradient(90deg, #312e81 0 30px, #1e1b4b 30px 34px);
-}
-.jn-game-art.pescaria {
-  background: linear-gradient(#bae6fd 0 45%, #0284c7 45%);
 }
 .jn-game.locked .jn-game-art img {
   filter: brightness(0) opacity(0.5);
@@ -10379,14 +10329,14 @@ body.bar-labels.jn-tall {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   border: 0;
   background: rgb(0 0 0 / 0.35);
   color: #fff;
   font: inherit;
   text-align: center;
-  padding: 20px;
+  padding: 32% 20px 20px;
 }
 .jn-game-start strong {
   font-size: 20px;
@@ -10498,13 +10448,7 @@ body.bar-labels.jn-tall {
   background: linear-gradient(#7dd3fc, #bae6fd);
   cursor: pointer;
 }
-.jn-hud-face img {
-  position: absolute;
-  width: 96px;
-  left: -18px;
-  top: -10px;
-  image-rendering: pixelated;
-}
+.jn-hud-face img,
 .jn-hud-who {
   flex: 1;
   min-width: 0;
@@ -11884,49 +11828,16 @@ body.bar-labels.jn-tall {
 /* ---------- N2.17g2: Campanha (mapa da prévia) ---------- */
 .jn-cp-map {
   position: relative;
-  height: 470px;
+  height: 500px;
   border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(60% 40% at 30% 20%, rgb(255 255 255 / 0.06), transparent 70%), linear-gradient(#14532d, #166534 35%, #15803d 70%, #166534);
+  background-color: #1b5e33;
+  image-rendering: pixelated;
   border: 3px solid #0f3d22;
-  box-shadow: inset 0 0 0 3px #1f6b3a;
-}
-.jn-cp-map::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.05) 1px, transparent 1px);
-  background-size: 12px 12px;
-  pointer-events: none;
-}
-.jn-cp-lake {
-  position: absolute;
-  left: 46%;
-  top: 56%;
-  width: 70px;
-  height: 34px;
-  background: #38bdf8;
-  border: 3px solid #0c4a6e;
-  border-radius: 40% 60% 50% 50%;
-  box-shadow: inset -8px -4px 0 #0284c7;
 }
 .jn-cp-decor {
   position: absolute;
-  width: 22px;
   transform: translate(-50%, -50%);
-  opacity: 0.85;
-  image-rendering: pixelated;
-}
-.jn-cp-step {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  transform: translate(-50%, -50%);
-  background: #a8a29e;
-  box-shadow: 1px 1px 0 rgb(0 0 0 / 0.4);
-}
-.jn-cp-step.done {
-  background: #fde68a;
 }
 .jn-cp-node {
   position: absolute;
@@ -11943,17 +11854,12 @@ body.bar-labels.jn-tall {
 }
 .jn-cp-node .pic {
   position: relative;
-  width: 70px;
-  height: 52px;
+  min-height: 52px;
   display: grid;
   place-items: end center;
 }
 .jn-cp-node .pic > img:first-child {
-  width: 66px;
-  height: 48px;
-  object-fit: contain;
-  object-position: center bottom;
-  image-rendering: pixelated;
+  display: block;
 }
 .jn-cp-node .lbl {
   font-size: 11px;
@@ -11984,17 +11890,13 @@ body.bar-labels.jn-tall {
 }
 .jn-cp-node .flag {
   position: absolute;
-  right: -2px;
-  top: -6px;
-  width: 22px;
-  image-rendering: pixelated;
+  right: -4px;
+  top: -8px;
 }
 .jn-cp-node .me {
   position: absolute;
-  left: -30px;
-  bottom: -4px;
-  width: 48px;
-  image-rendering: pixelated;
+  left: -38px;
+  bottom: -6px;
   animation: jn-hop 1.6s ease-in-out infinite;
 }
 .jn-cp-node.current .pic::before {
@@ -13916,9 +13818,6 @@ body.icons-flat .st-shortcut {
 }
 
 /* ---------- Pulo nas nuvens (18/11) ---------- */
-.jn-game-art.pulo {
-  background: linear-gradient(#fb923c, #7dd3fc);
-}
 .jn-game-art.pulo img {
   width: 52px;
   height: 52px;
@@ -13941,7 +13840,7 @@ body.icons-flat .st-shortcut {
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid #27272a;
-  background: linear-gradient(#7dd3fc, #e0f2fe);
+  image-rendering: pixelated;
 }
 .jn-pulo-stage canvas {
   display: block;
@@ -16176,11 +16075,6 @@ button.about-part {
   text-align: center;
   gap: 8px;
 }
-.persona-img {
-  width: 128px;
-  height: 128px;
-  image-rendering: pixelated;
-}
 .persona-name {
   font-size: 18px;
 }
@@ -16192,9 +16086,6 @@ button.about-part {
 }
 .persona-invite p {
   margin: 0;
-}
-.persona-off {
-  filter: grayscale(1) brightness(0.5);
 }
 .persona-feats {
   list-style: none;
@@ -17664,6 +17555,11 @@ body:not(.no-glass) .mj-wins {
 .wd-brow .wd-bar { margin: 0 0 6px; }
 /* 2D: linha no pé do widget (Desfazer da rotina, etapas das vagas). */
 .wd-foot { margin-top: auto; }
+.wd-hero { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wd-hero > div { min-width: 0; }
+.wd-hero .wd-title, .wd-hero .wd-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd-face { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; background: linear-gradient(#7dd3fc, #bae6fd); }
+.wd-face img { width: 100%; height: 100%; }
 .wd-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .wd-btns button {
   flex: 1;

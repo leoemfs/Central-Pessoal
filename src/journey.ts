@@ -7,10 +7,10 @@
 import type { AppData } from './types.ts';
 import { addDays, sum, toISO, todayISO } from './utils.ts';
 import { diffDays, lostAt } from './habits.ts';
-import { peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
+import { peopleDays, peopleWeekBonus, startWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { REVIEW_WEEK_BONUS, studyWeekBonus, TOPICS_WEEK_BONUS } from './estudosJornada.ts';
 import { doneBlocksForXp } from './rotinas.ts';
-import { rewardedStarts } from './destravar.ts';
+import { rewardedStarts, START_WEEK_BONUS, START_WEEK_GOAL } from './destravar.ts';
 import { marcosDesafios, vezesGuardadas } from './desafios.ts';
 import { metaMissionsXp } from './metaMissoes.ts';
 import { metaBossXp } from './metaChefe.ts';
@@ -159,6 +159,9 @@ export function baseStats(d: AppData, today: string = todayISO()) {
   // N17.5a: semanas em que viu alguém da lista (missão "Encontrar uma pessoa da lista").
   const pw = peopleWeekBonus(d, today);
   sources.push({ id: 'semana-pessoas', label: 'Semanas com alguém querido', rule: `${PEOPLE_WEEK_BONUS} XP por semana em que viu alguém da lista`, count: pw.weeks, xp: pw.xp, gold: 0 });
+  // N18: semanas com a missão "Começar 5 coisas com 2 minutos" cumprida.
+  const bw = startWeekBonus(d, today);
+  sources.push({ id: 'semana-comecar', label: `Semanas com ${START_WEEK_GOAL} começos`, rule: `${START_WEEK_BONUS} XP por semana com ${START_WEEK_GOAL} começos no Destravar`, count: bw.weeks, xp: bw.xp, gold: 0 });
   // M72d: missões de Estudos da semana (revisar em 5 dias; concluir 3 tópicos explicando).
   const sw = d.study ? studyWeekBonus(d.study, d.settings.journeyUnlockedAt, today) : { weeks: 0, xp: 0 };
   sources.push({ id: 'semana-estudos', label: 'Missões de Estudos da semana', rule: `${REVIEW_WEEK_BONUS} XP (revisar em 5 dias) · ${TOPICS_WEEK_BONUS} XP (3 tópicos explicando)`, count: sw.weeks, xp: sw.xp, gold: 0 });

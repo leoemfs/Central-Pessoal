@@ -1,21 +1,6 @@
 /** Desenhos dos mini games feitos por código no padrão novo (N2.19): lago, trapiche, vara e as plataformas do Pulo. */
 import { blank, once, type Grid } from './arte.ts';
-
-const INK = '#141020';
-const rnd = (a: number, b = 0) => {
-  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
-/** Pinta o que está dentro da forma, com contorno escuro em volta. */
-function shape(w: number, h: number, inside: (x: number, y: number) => boolean, tone: (x: number, y: number) => string): Grid {
-  return Array.from({ length: h }, (_, y) =>
-    Array.from({ length: w }, (_, x) => {
-      if (!inside(x, y)) return null;
-      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
-      return edge ? INK : tone(x, y);
-    }),
-  );
-}
+import { dither, INK, rnd, shape } from './pincel.ts';
 
 // ---------- Pescaria ----------
 
@@ -25,12 +10,11 @@ export const WATER_H = 120;
 export const waterSrc = () =>
   once('agua', () => {
     const c = ['#0a3a6a', '#0f5490', '#1a72b4', '#2e92cc', '#62b8e4', '#a8e0f8'];
-    const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     const g: Grid = Array.from({ length: WATER_H }, (_, y) => {
       const p = Math.max(0, Math.min(4.99, 5 - (y / WATER_H) * 5.6));
       const i = Math.floor(p);
       const k = Math.max(0, (p - i - 0.4) / 0.6);
-      return Array.from({ length: WATER_W }, (_, x) => (y < 1 ? '#e8f8ff' : k > (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16 ? c[i + 1] : c[i]));
+      return Array.from({ length: WATER_W }, (_, x) => (y < 1 ? '#e8f8ff' : k > dither(x, y) ? c[i + 1] : c[i]));
     });
     for (let n = 0; n < 110; n++) {
       const y = 3 + Math.floor(rnd(n, 1) ** 1.4 * (WATER_H - 5));
