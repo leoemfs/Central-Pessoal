@@ -33,6 +33,11 @@ export const STRETCH: Record<string, Stretch> = {
   ombros: { title: 'Pescoço e ombros', minutes: 5, moves: [['Cabeça à direita', 30, 'Orelha em direção ao ombro direito. Ombros soltos.'], ['Cabeça à esquerda', 30, 'Agora para o outro lado.'], ['Queixo ao peito', 30, 'Deixe o peso da cabeça alongar a nuca.'], ['Rotação de ombros', 40, 'Círculos lentos para trás.'], ['Braço cruzado · direito', 30, 'Puxe o braço direito na frente do peito.'], ['Braço cruzado · esquerdo', 30, 'Agora o esquerdo.'], ['Mãos atrás das costas', 40, 'Entrelace os dedos e abra o peito.']] },
   lombar: { title: 'Lombar', minutes: 6, moves: [['Joelhos ao peito', 45, 'Deitado(a), abrace os joelhos e balance de leve.'], ['Torção deitado · direita', 40, 'Joelhos para a direita, olhar para a esquerda.'], ['Torção deitado · esquerda', 40, 'Agora para o outro lado.'], ['Postura da criança', 60, 'Sente nos calcanhares e estenda os braços à frente.'], ['Gato e vaca', 45, 'Arredonde e afunde as costas, bem devagar.'], ['Ponte', 40, 'Deitado(a), suba o quadril e desça devagar.']] },
   pos: { title: 'Depois do treino', minutes: 6, moves: [['Quadríceps · direito', 30, 'Segure o pé direito atrás, joelhos juntos.'], ['Quadríceps · esquerdo', 30, 'Agora o esquerdo.'], ['Posterior da coxa', 45, 'Perna estendida, incline o tronco à frente.'], ['Panturrilha · direita', 30, 'Mãos na parede, perna direita atrás esticada.'], ['Panturrilha · esquerda', 30, 'Agora a esquerda.'], ['Peitoral', 40, 'Mão na parede, gire o corpo para o lado oposto.'], ['Respirar', 30, 'Respire fundo e solte os ombros.']] },
+  'depois-caminhada': { title: 'Depois da caminhada', minutes: 5, moves: [['Panturrilha · direita', 30, 'Mãos na parede, perna direita atrás esticada, calcanhar no chão.'], ['Panturrilha · esquerda', 30, 'Agora a esquerda.'], ['Quadríceps · direito', 30, 'Segure o pé direito atrás, joelhos juntos. Apoie-se se precisar.'], ['Quadríceps · esquerdo', 30, 'Agora o esquerdo.'], ['Posterior da coxa', 60, 'Pernas estendidas, incline o tronco à frente sem forçar.'], ['Quadril · direito', 30, 'Um passo largo à frente, joelho direito no chão. Leve o quadril para a frente.'], ['Quadril · esquerdo', 30, 'Agora com o joelho esquerdo no chão.'], ['Respirar', 30, 'Respire fundo e solte os ombros.']] },
+};
+/** M35.1: aquecimento em movimento, antes da caminhada (fora da lista de alongamentos). */
+export const WARMUP: Stretch = {
+  title: 'Antes de sair', minutes: 3, moves: [['Marcha no lugar', 45, 'Joelhos para cima, braços soltos.'], ['Círculos de tornozelo', 45, 'Tire um pé do chão e gire. Na metade do tempo, troque de pé.'], ['Balanço de pernas', 45, 'Para a frente e para trás, segurando num apoio. Na metade, troque de perna.'], ['Braços em círculo', 45, 'Círculos grandes e lentos, para trás.']],
 };
 
 /** Exercício: [nome, séries, repetições, carga inicial em kg (0 = sem carga)] */
@@ -88,6 +93,7 @@ export interface NewSession {
   km?: number | null;
   sets?: number | null;
   volume?: number | null;
+  intervals?: PracticeSession['intervals'];
   /** Treino: cargas usadas nos exercícios feitos. */
   loads?: Record<string, number>;
 }
@@ -98,6 +104,7 @@ export function recordSession(s: NewSession, day: string = todayISO()) {
     const session: PracticeSession = {
       id: s.id ?? uid(), date: day, type: s.type, sub: s.sub, title: s.title, minutes: Math.max(1, Math.round(s.minutes)),
       km: s.km ?? null, sets: s.sets ?? null, volume: s.volume ?? null, feel: null, createdAt: new Date().toISOString(),
+      ...(s.intervals ? { intervals: s.intervals } : {}),
     };
     const next: AppData = { ...d, sessions: [...d.sessions, session].slice(-2000), lastLoads: s.loads ? { ...d.lastLoads, ...s.loads } : d.lastLoads };
     return markPracticeBlocks(s.type, s.sub, day)(markLinked(s.type, s.sub, day)(next));

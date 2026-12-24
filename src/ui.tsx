@@ -454,6 +454,14 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/** O "voltar" chegou, mas a janela de cima continua aberta (ex.: caminhada em andamento): devolve a entrada dela ao histórico. */
+export function keepOpenAfterBack() {
+  const top = overlays[overlays.length - 1];
+  if (!top?.closedByBack) return;
+  top.closedByBack = false;
+  history.pushState({ overlay: top.id }, '');
+}
+
 /** Para a navegação (router): o último "voltar" foi só para fechar uma janela? (lê e zera) */
 export function popWasOverlay(): boolean {
   const v = lastPopWasOverlay;

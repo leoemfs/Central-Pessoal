@@ -1,9 +1,16 @@
 # Caminhada e corrida 2.0 (M35)
 
-> Situação: **especificado (17/11)**, aguardando aprovação. **Prévia (18/11):** https://claude.ai/artifact/UwQgWrPi55NMAUHV5MhnV2. Pedido do Leonardo: o cronômetro começa sozinho ao tocar, falta preparar (aquecimento), escolher caminhada com trote e saber quantos km foram feitos (GPS).
+> Situação: **M35.1 pronto (v0.311.0, 24/12)**; falta o **M35.2** (GPS e meta de distância). **Prévia (18/11):** https://claude.ai/artifact/UwQgWrPi55NMAUHV5MhnV2. Pedido do Leonardo: o cronômetro começa sozinho ao tocar, falta preparar (aquecimento), escolher caminhada com trote e saber quantos km foram feitos (GPS).
 > **Afeta:** Núcleo › Corpo (tela da prática), hábitos ligados à caminhada (marcam sozinhos), Início ("Esta semana"), Revisão semanal, Jornada (Agilidade e XP), backup (campo novo da sessão).
 
-## Como é hoje (`src/modules/Praticas.tsx`, função `Walk`)
+## Como ficou o M35.1 (v0.311.0)
+- Telas em `src/modules/Praticas.tsx` (`Walk`, `WalkPrep`, `WalkCount`, `WalkRun`, `WalkDone`); regras em `src/walk.ts`.
+- Meta só de **tempo** (20, 30, 45 ou 60 min). A de **distância** entra no M35.2, porque sem GPS o app não sabe os km no caminho.
+- Dados: `settings.walkPrefs` (últimas escolhas) e `intervals` na sessão com trote. O modo fica no `sub` da sessão (vazio, `trote` ou `corrida`), sem campo `mode`.
+- O aquecimento (`WARMUP`) não conta como prática. O alongamento "Depois da caminhada" conta como alongamento, à parte, e também aparece na lista de alongamentos.
+- X, voltar do celular e Descartar perguntam antes de perder a caminhada. Menos de 30 segundos não salva.
+
+## Como era antes (até a v0.310.0)
 - Tocar em "Caminhada e corrida" abre a tela **com o cronômetro já contando**.
 - Só dá para escolher Caminhada ou Corrida (com o tempo já correndo).
 - Pausar e Parar. No fim, a distância é digitada à mão (opcional).
@@ -44,7 +51,7 @@
 - **Privacidade:** o caminho fica **só no aparelho** (e no backup). Opção "Guardar só o total de km, sem o caminho". O navegador pede permissão de localização na primeira vez.
 - **Mapa:** o resumo mostra o **desenho do caminho** (a linha), sem mapa de fundo. Mapa de verdade depende de um serviço de mapas externo e fica para depois.
 
-## Dados (rascunho)
+## Dados (rascunho; o que valeu no M35.1 está em "Como ficou")
 Sessão `caminhada` ganha campos opcionais (padrões em `normalize()`):
 ```ts
 mode: 'caminhada' | 'trote' | 'corrida';   // padrão: 'caminhada' (ou 'corrida' se sub === 'corrida')

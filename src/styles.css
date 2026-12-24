@@ -20188,3 +20188,135 @@ button.row-link {
 .wt-rate button.on {
   color: #fbbf24;
 }
+
+/* ---------- Caminhada e corrida (M35.1) ---------- */
+.walk-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.walk-modes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 14px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.walk-modes button span {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.walk-modes button.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+.walk-count {
+  font-size: 8.5rem;
+  line-height: 1;
+  color: var(--accent-text);
+  animation: walk-pop 0.9s ease both;
+}
+@keyframes walk-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+.walk-run {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.4s;
+}
+.walk-run.jog {
+  background: linear-gradient(var(--orange-soft), var(--orange-soft)), var(--bg);
+}
+.walk-phase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--green);
+  background: var(--green-soft);
+  color: var(--green-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.walk-run.jog .walk-phase {
+  border-color: var(--orange);
+  background: var(--orange-soft);
+  color: var(--orange-text);
+}
+.walk-clock {
+  font-size: 5.4rem;
+}
+.walk-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+}
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold-btn i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: rgb(255 255 255 / 0.4);
+}
+.hold-btn.on i {
+  width: 100%;
+  transition: width 1s linear;
+}
+.hold-btn span {
+  position: relative;
+}
+.walk-sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.walk-sum > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.walk-sum b {
+  font-size: 1.3rem;
+}
+.walk-invite {
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-count {
+    animation: none;
+  }
+}
