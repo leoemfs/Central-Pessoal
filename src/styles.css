@@ -10465,70 +10465,69 @@ body.bar-labels.jn-tall {
   }
 }
 
-/* ---------- N2.17b: faixa do topo e tela principal (Prévia da Jornada) ---------- */
+/* ---------- N2.17b: faixa do topo e tela principal (Prévia da Jornada) ----------
+   N2.21: a faixa tem sempre uma linha, igual com a tela parada ou rolando. */
 .jn-hud {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: 18px;
+  height: 44px;
+  padding: 0 12px 6px;
+  border-radius: 14px;
   background: var(--raised);
   border: 1px solid var(--border);
 }
-.jn-hud-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .jn-hud-face {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   flex: none;
-  overflow: hidden;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 9px;
   background: linear-gradient(#7dd3fc, #bae6fd);
   cursor: pointer;
 }
-.jn-hud-face img,
-.jn-hud-who {
-  flex: 1;
+/* Área de toque maior que o desenho. */
+.jn-hud-face::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+/* O rosto tem 28×28 pontos: no tamanho certo, sem esticar. */
+.jn-hud-face img {
+  position: absolute;
+  left: 1px;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 0 0 8px 8px;
+  image-rendering: pixelated;
+}
+.jn-hud-name {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.jn-hud-who strong {
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.jn-hud-who span {
+.jn-hud-lv {
+  flex: none;
   font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.jn-hud-who b {
-  color: var(--green-text);
   font-weight: 400;
+  color: var(--green-text);
 }
 .jn-hud-purse {
   display: flex;
-  gap: 5px;
+  gap: 10px;
   flex: none;
+  margin-left: auto;
 }
 .jn-hud-purse span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--raised-2);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -10553,21 +10552,43 @@ body.bar-labels.jn-tall {
 .jn-hud-purse .c {
   color: var(--jn-crystal);
 }
-.jn-hud-xp {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--muted);
+@media (max-width: 359px) {
+  .jn-hud,
+  .jn-hud-purse {
+    gap: 6px;
+  }
+  .jn-hud-purse span {
+    gap: 2px;
+    font-size: 12px;
+  }
 }
 .jn-hud-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--raised-2);
+  overflow: hidden;
+}
+.jn-xp-line {
+  display: flex;
+  margin-bottom: 6px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.jn-xp-bar {
   flex: 1;
   height: 6px;
   border-radius: 999px;
   background: var(--raised-2);
   overflow: hidden;
 }
-.jn-hud-bar i {
+.jn-hud-bar i,
+.jn-xp-bar i {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -10893,92 +10914,14 @@ body:has(.jn-open-fs) .toasts {
   white-space: nowrap;
 }
 
-/* ---------- Jornada: faixa e barra que encolhem ao rolar (prévia "Barra que encolhe", jeito A, 16/11) ----------
-   A faixa não muda de altura (mudar a altura faria o navegador ajustar a rolagem e a faixa ficaria presa):
-   ela sobe e deixa à mostra só a parte de baixo, onde aparece a linha compacta. */
-.jn-hud {
-  position: relative;
-  transition: transform 0.22s ease;
-}
-.jn-hud-row,
-.jn-hud-xp {
-  transition: opacity 0.18s ease;
-}
-.jn-hud-compact {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
-}
-.jn-hud-compact .face {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 7px;
-  background: linear-gradient(#7dd3fc, #bae6fd);
-}
-.jn-hud-compact .face img {
-  position: absolute;
-  width: 60px;
-  left: -11px;
-  top: -6px;
-  image-rendering: pixelated;
-}
-.jn-hud-compact strong {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.jn-hud-compact .jn-hud-purse span {
-  min-height: 22px;
-  padding: 0 4px;
-  background: transparent;
-  font-size: 12px;
-}
-.jn-hud-mini {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--raised-2);
-  overflow: hidden;
-}
-.jn-hud-mini i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, var(--jn-xp));
-}
+/* ---------- Jornada: barra que encolhe ao rolar (prévia "Barra que encolhe", jeito A, 16/11) ----------
+   A barra de cima some e a faixa do topo sobe para o lugar dela, sem mudar de tamanho (N2.21). */
 .tabbar.jn-gamebar {
   transition: height 0.22s ease, transform 0.22s ease;
 }
 @media (max-width: 899px) {
   .bars-hidden .sticky-head:has(.jn-hud) {
     transform: translateY(-62px);
-  }
-  .bars-hidden .jn-hud {
-    transform: translateY(calc(-100% + 40px));
-  }
-  .bars-hidden .jn-hud-row,
-  .bars-hidden .jn-hud-xp {
-    opacity: 0;
-  }
-  .bars-hidden .jn-hud-compact {
-    opacity: 1;
-    pointer-events: auto;
   }
   /* Barra do jogo encolhida: só a fileira da tela atual, sem nomes (puxar para cima continua abrindo o menu). */
   .tabbar.jn-gamebar.jn-compact {
@@ -10996,24 +10939,14 @@ body:has(.jn-open-fs) .toasts {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jn-hud,
-  .jn-hud *,
+  .jn-hud-bar i,
+  .jn-xp-bar i,
   .tabbar.jn-gamebar {
     transition: none !important;
   }
 }
 .tabbar.jn-gamebar.jn-compact {
   overflow: hidden;
-}
-@media (max-width: 899px) {
-  .bars-hidden .sticky-head:has(.jn-hud),
-  .bars-hidden .sticky-head.stuck:has(.jn-hud) {
-    background: transparent;
-    box-shadow: none;
-  }
-  .bars-hidden .jn-hud {
-    box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.8);
-  }
 }
 
 /* ---------- Avisos com ícone e botão (N2.17d) ---------- */
@@ -12826,16 +12759,9 @@ body:has(.jn-open-fs) .toasts {
 
 /* Abas da tela da Jornada presas logo abaixo da faixa do topo (17/11). */
 .jn-subtabs {
-  margin-top: 8px;
   padding-bottom: 6px;
   background: var(--bg);
   box-shadow: 0 -12px 0 var(--bg);
-  transition: transform 0.22s ease;
-}
-@media (max-width: 899px) {
-  .bars-hidden .jn-subtabs {
-    transform: translateY(calc(26px - var(--jn-hud-h, 98px)));
-  }
 }
 .jn-subtabs:empty {
   display: none;
@@ -13059,8 +12985,7 @@ body:has(.jn-open-fs) .toasts {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-/* E36 (correção 17/11): a Jornada tem a própria faixa que encolhe ao rolar; ali o bloco preso volta ao fundo sólido,
-   sem a faixa de vidro por trás (ela não acompanhava a faixa encolhida e deixava um vão escuro). */
+/* E36 (correção 17/11): na Jornada, o bloco preso (faixa e abas) tem fundo sólido, sem a faixa de vidro por trás. */
 .sticky-head:has(.jn-hud) {
   background: var(--bg);
 }

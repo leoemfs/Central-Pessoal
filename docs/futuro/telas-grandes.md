@@ -23,7 +23,7 @@
 
 ## Coluna de Notificações (E87)
 - **1280 px ou mais:** Notificações em cima (rolagem própria), "Sempre à vista" embaixo; um só » recolhe tudo. O sino sai do topo. Recolhida, o sino com o número é o primeiro ícone da faixa.
-- **Expandir (E91, v0.326.0):** a seta ao lado do » leva as Notificações à coluna inteira, e Sempre à vista vira uma linha embaixo.
+- **Expandir (E91, v0.327.0):** a seta ao lado do » leva as Notificações à coluna inteira, e Sempre à vista vira uma linha embaixo.
 - **1000 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
 - **Menos de 1000 px:** sino no topo, como antes (entre 900 e 999 a coluna espremeria os widgets).
 
@@ -51,7 +51,7 @@
 
 # E89 · Uma largura só em todas as telas (24/12, Leonardo)
 
-**Situação:** **feito na v0.325.0** (24/12), sem prévia, a pedido do Leonardo ("não precisa de prévia, só correção"). Substitui, no E88, a regra "Ficam como estão". No celular nada muda.
+**Situação:** **feito na v0.326.0** (24/12), sem prévia, a pedido do Leonardo ("não precisa de prévia, só correção"). Substitui, no E88, a regra "Ficam como estão". No celular nada muda.
 **Pedido:** "fica em uma proporção em umas e em outras outra proporção, não gostei, precisamos padronizar urgente" (prints do Início e do Diário no computador).
 
 ## Revisão (v0.321.0, medida no navegador em 50 endereços, dados fictícios)

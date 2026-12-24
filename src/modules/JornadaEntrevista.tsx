@@ -234,7 +234,7 @@ export function Entrevista({ onDone, onCancel }: { onDone: () => void; onCancel:
           <section className="card">
             <div className="card-head">
               <h2>Sua campanha</h2>
-              <span className="muted small">{plan.regions.length} regiões · em breve</span>
+              <span className="muted small">{plan.regions.length} regiões</span>
             </div>
             <ol className="jn-route">
               {plan.regions.map((r) => (
