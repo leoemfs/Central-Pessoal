@@ -38,7 +38,7 @@ async function despesa(r, d) {
   if (d.cartao) await r.tocar(d.cartao, f);
   await f.locator('input[type=date]').first().fill(d.data);
   await f.getByPlaceholder('Ex.: Parcela da moto, internet…').fill(d.desc);
-  await r.tocar('Selecione uma categoria', f);
+  await f.locator('.select-trigger').click(); // já vem com a do último gasto (E79)
   await r.tocar(d.cat, f);
   const paga = f.getByRole('switch', { name: 'Já está paga' });
   if (await paga.count()) await ligar(paga, !!d.paga);

@@ -59,10 +59,15 @@ export function payWay(d: AppData, categoryId: string) {
   return { method, cardId: null, accountId };
 }
 
+/** Nome de um gasto novo: a descrição ou, se ficou vazia, o nome da categoria (widget e formulário do +). */
+export function expenseName(d: AppData, categoryId: string | null, description = ''): string {
+  return description.trim() || d.categories.find((c) => c.id === categoryId)?.name || 'Gasto';
+}
+
 /** "+ Gasto" do widget: valor e categoria; o nome é o da categoria; fora do cartão já nasce pago hoje. */
 export function quickExpense(d: AppData, p: { amount: number; categoryId: string; description?: string }, today: string): AppData {
   const way = payWay(d, p.categoryId);
-  const name = p.description?.trim() || d.categories.find((c) => c.id === p.categoryId)?.name || 'Gasto';
+  const name = expenseName(d, p.categoryId, p.description);
   return addExpense(
     d,
     { kind: 'avulsa', description: name, categoryId: p.categoryId, method: way.method, cardId: way.cardId, date: today, amounts: [p.amount], paidAt: way.cardId ? null : today, accountId: way.accountId },
