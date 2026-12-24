@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import { useStore } from '../store';
 import { upsert } from '../actions';
-import { careerReview, defaultReviewWeek, healthReview, weekReview, weekStart } from '../review';
+import { careerReview, defaultReviewWeek, healthReview, reviewTitle, weekReview, weekStart } from '../review';
 import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
@@ -44,8 +44,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
   const company = useMemo(() => weekCompany(data.people, r.start, r.end), [data.people, r.start, r.end]);
   // N18: quantas vezes começou com 2 minutos (só soma, nunca aparece como falha).
   const began = data.settings.hiddenModules.includes('destravar') ? 0 : startsBetween(data, r.start, r.end);
-  const label = `${short(start)} – ${short(r.end)}`;
-  const title = `Revisão da semana ${label}`;
+  const title = reviewTitle(start);
   const existing = data.journal.find((j) => j.tag === 'Revisão' && j.title === title);
   const [worked, setWorked] = useState('');
   const [didnt, setDidnt] = useState('');
@@ -99,7 +98,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
   return (
     <>
       {/* E47 parte 2: a semana tem linha própria no topo, igual à do mês (tocar escolhe, deslizar troca). */}
-      <PageHeader title="Evolução" tabs={tabs} actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === `Revisão da semana ${short(w)} – ${short(addDays(w, 6))}`) ? 'revisada' : null)} />} />
+      <PageHeader title="Evolução" tabs={tabs} actions={<WeekNav monday={start} onChange={changeWeek} badge={(w) => (data.journal.some((j) => j.tag === 'Revisão' && j.title === reviewTitle(w)) ? 'revisada' : null)} />} />
       <Cols>
       <ReviewCalendar week={start} today={today} onPick={changeWeek} />
       <div className="review-week-head">

@@ -97,7 +97,10 @@ test('dispensar vale só por hoje e cada toque leva à área certa', () => {
   d = dismissToques(d, [sono.key], TODAY);
   assert.deepEqual(ids(d, '21:45'), ['diario']);
   assert.equal(dayToques(d, '2026-12-13', '21:45', d.settings.notices.dismissed).length, 2);
-  assert.equal(dayToques(d, TODAY, '21:45').find((t) => t.id === 'diario')!.to, 'diario/nova');
+  assert.equal(dayToques(d, TODAY, '21:45').find((t) => t.id === 'diario')!.to, 'diario/fechar');
+  // E79: dia fechado sem texto também conta como feito.
+  const fechado = { ...d, moods: { [TODAY]: { v: 4 as const, tags: [], note: '', journalId: null, closed: true } } };
+  assert.deepEqual(ids(fechado, '21:45'), []);
 });
 
 test('água várias vezes ao dia: vale o último horário, conta como um e para ao bater a meta', () => {

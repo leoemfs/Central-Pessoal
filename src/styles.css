@@ -20222,3 +20222,15 @@ button.row-link {
     animation: none;
   }
 }
+
+/* E79: Fechar o dia (folha) e "Seu dia" (também no registro do Diário). */
+.fd-box { background: var(--raised); border-radius: 14px; padding: 12px 14px; }
+.fd-box h3 { margin: 0 0 10px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.fd-day { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.fd-day span { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.fd-day .icon { flex: none; color: var(--accent-text); }
+.entry .fd-box { margin-top: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.fd-auto { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 0.8rem; color: var(--muted); }
+.fd-auto .icon { flex: none; margin-top: 1px; color: var(--accent-text); }
+.fd-noted { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 0.92rem; }
+.wd-btns button.soft { border-color: transparent; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--accent-text); }

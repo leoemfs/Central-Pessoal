@@ -213,6 +213,7 @@ async function nota(r, titulo, texto) {
 async function diario(r, titulo, texto) {
   await r.ir('diario');
   await r.mais();
+  await r.tocar('Atualização no diário', r.folha()); // E79: o + do Diário virou menu
   const f = r.folha();
   await f.getByPlaceholder('Dê um título para sua atualização…').fill(titulo);
   await f.getByLabel('Descrição completa').fill(texto); // o editor único (E82), sem placeholder de campo

@@ -27,7 +27,7 @@ export interface ToqueInfo {
 export const TOQUES: ToqueInfo[] = [
   { id: 'sono', label: 'Registrar o sono', mod: 'saude', time: '08:30', on: true },
   { id: 'agua', label: 'Beber água', mod: 'saude', time: '10:00', on: true },
-  { id: 'diario', label: 'Escrever no Diário', mod: 'diario', time: '21:30', on: true },
+  { id: 'diario', label: 'Fechar o dia', mod: 'diario', time: '21:30', on: true },
   { id: 'jornada', label: 'Visitar a Jornada', mod: 'jornada', time: '19:00', on: false },
   { id: 'frase', label: 'Frase do dia', mod: null, time: '', on: false },
   // N17.4: depois de um tempo seguido no app, convite para mandar mensagem a alguém da lista.
@@ -156,7 +156,7 @@ export const pickText = (list: string[], today: string) => list[((dayIndex(today
 const TEXTS: Record<ToqueId, string[]> = {
   sono: ['Vamos registrar sua noite de sono?', 'Como foi a noite? Registre o sono.', 'Que tal anotar como você dormiu?'],
   agua: ['Não se esqueça de beber água!', 'Hora de um copo de água?', 'Um gole de água agora faz bem.'],
-  diario: ['Escrever faz bem: que tal anotar seu dia no Diário?', 'Duas linhas sobre o seu dia?', 'O Diário está aberto para você.'],
+  diario: ['Vamos fechar o dia?', 'Como foi o seu dia?', 'Que tal fechar o dia?'],
   jornada: ['{nome} espera por você na Jornada', '{nome} evolui quando você cumpre as atividades do dia, sem pressão!', '{nome} quer saber como foi seu dia'],
   pessoas: ['Que tal mandar uma mensagem para {pessoa}?', 'Um "oi" para {pessoa}?', '{pessoa} ia gostar de ter notícias suas.'],
   crescer: ['Texto de hoje: {texto}', 'Um minuto para ler: {texto}', 'Para hoje no Crescer: {texto}'],
@@ -179,7 +179,8 @@ export function toqueDone(d: AppData, id: ToqueId, today: string): boolean {
     case 'agua':
       return waterMet(d, today);
     case 'diario':
-      return d.journal.some((e) => localDay(e.createdAt) === today);
+      // E79: fechou o dia (mesmo sem texto) ou já escreveu hoje.
+      return !!d.moods[today]?.closed || d.journal.some((e) => localDay(e.createdAt) === today);
     case 'jornada':
       return d.journey.lastSeen?.date === today;
     case 'pessoas':
@@ -332,7 +333,7 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
 const WHERE: Record<ToqueId, { to: string; open: string }> = {
   sono: { to: 'saudehoje', open: 'Registrar' },
   agua: { to: 'saudehoje', open: 'Abrir' },
-  diario: { to: 'diario/nova', open: 'Escrever' },
+  diario: { to: 'diario/fechar', open: 'Fechar o dia' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
   crescer: { to: 'crescer', open: 'Ler' },
   frase: { to: 'nucleo', open: 'Abrir' },
@@ -347,7 +348,7 @@ function metaOf(d: AppData, id: ToqueId, today: string): string {
     if (unit === 'ml' && step > 0) return `Você está em ${Math.floor(v / step)} de ${Math.ceil(goal / step)} copos.`;
     return `Você está em ${v} de ${goal} ${unit}.`;
   }
-  if (id === 'diario') return 'Sem regra de tamanho: uma linha já vale.';
+  if (id === 'diario') return 'Dois toques já valem; escrever é opcional.';
   if (id === 'jornada') return 'Evolua cumprindo o dia, sem pressão!';
   if (id === 'crescer') return `${temaLabel(textOfDay(today).tema)} · ${readMinutes(textOfDay(today))} min de leitura`;
   if (id === 'pessoas') return 'Uma mensagem curta já aproxima.';

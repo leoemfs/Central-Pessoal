@@ -96,7 +96,7 @@ interface Section {
 export const SECTIONS: Section[] = [
   { path: 'inicio', label: 'Início', icon: 'home', view: Dashboard, fab: 'rapido' },
   { path: 'financas', label: 'Finanças', icon: 'wallet', view: Financas, fab: 'financas/menu' },
-  { path: 'diario', label: 'Diário', icon: 'journal', view: Diario, fab: 'diario/nova', title: 'Meu diário', search: 'diario/buscar' },
+  { path: 'diario', label: 'Diário', icon: 'journal', view: Diario, fab: 'diario/menu', title: 'Meu diário', search: 'diario/buscar' },
   { path: 'agenda', label: 'Agenda', icon: 'calendar', view: Agenda, fab: 'agenda/novo' },
   { path: 'guardados', label: 'Guardados', icon: 'archive', view: Guardados },
   { path: 'ajuda', label: 'Como usar o app', icon: 'info', view: AjudaPage },

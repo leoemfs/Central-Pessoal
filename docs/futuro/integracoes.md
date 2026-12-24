@@ -48,9 +48,9 @@
 | I5 | **Abrir pelo aviso**: todo item com data (tarefa, conta, consulta, dose) com endereço de origem, como já têm Carreira e Saúde | No APK, tocar na notificação abre a ficha certa | P |
 | I6 | ~~Estudos → Agenda~~: **feito no M48** (cronograma de estudos, aba Semana) | — | — |
 | I7 | **"Virar tarefa / compromisso"** a partir de nota, ideia, registro do Diário e combinado de reunião | Menos digitação; tudo nasce de onde se pensou | P |
-| I8 | **Resumo do dia no Diário** (humor, hábitos, tarefas, gastos do dia), já na caixa de entrada | Diário como "visão do dia" de todos os módulos | M |
+| I8 | ~~Resumo do dia no Diário~~: **feito na v0.319.0** ("Seu dia", E79 sessão 5) | Diário como "visão do dia" de todos os módulos | M |
 | I9 | **Receber do celular** (compartilhar link ou texto de outro app para Notas ou Estudos) | Imersão no APK: o app aparece no "Compartilhar" do Android | P |
-| I10 | Treino e sono no **Humor** ("o que pesou ou ajudou" já sabe dos treinos; falta sono) | Ligar Saúde ao Humor | P |
+| I10 | ~~Treino e sono no Humor~~: **feito na v0.319.0** (fichas marcadas pelo app, E79 sessão 5) | Ligar Saúde ao Humor | P |
 
 ## Recomendação para o APK (PWA no celular + site no PC)
 - **Substituído em 23/12: o Leonardo escolheu o Capacitor** (ver `futuro/app-android.md`). A recomendação antiga era:
