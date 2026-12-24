@@ -14,7 +14,7 @@
 
 `exportar.py` escreve `src/jornada/arteData.ts` e `arteHeroi.ts` (gerados: não editar à mão). Mudou qualquer desenho: rodar também `catalogo/catalogo.py` (refaz o catálogo com tudo o que o app usa) e publicar de novo no mesmo endereço: https://claude.ai/artifact/VYBzGRmR8cG6eya5K2vETo
 
-**Nenhum desenho é provisório** desde a v0.329.0 (N2.22): Mestra Lume e Nina (`v3/mundo/rostos.py`) ficaram como estavam e o esquilo foi redesenhado.
+**Nenhum desenho é provisório** desde a v0.331.0 (N2.22): Mestra Lume e Nina (`v3/mundo/rostos.py`) ficaram como estavam e o esquilo foi redesenhado.
 
 ## Scripts das primeiras prévias (histórico)
 

@@ -985,7 +985,7 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Desenhados pelo Claude, sem imagem de referência:** Mestra Lume, Nina e esquilo (definitivos desde a N2.22, abaixo).
 - **Depois:** a N2.20 (abaixo, feita na v0.320.0), movimento nos botões da barra e o pet laranja (6E do plano geral).
 
-### N2.22 Esquilo redesenhado (feito, v0.329.0, 24/12)
+### N2.22 Esquilo redesenhado (feito, v0.331.0, 24/12)
 
 As 3 imagens que faltavam não existiam. O Leonardo decidiu: **Mestra Lume e Nina ficam** e o Claude redesenha **só o esquilo**, que tinha o rabo reto e duro. Prévia aprovada: `docs/previas/n2.22-esquilo-agora-e-novo.png`.
 
