@@ -18153,6 +18153,19 @@ body:not(.no-glass) .mj-wins {
 .wd-quick input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); background: color-mix(in srgb, var(--text) 6%, transparent); color: inherit; font: inherit; font-size: 16px; }
 .wd-G .wd-moodweek b { font-size: 1.5rem; }
 .wd-moodweek .today { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; }
+/* E90: Humor do dia com o Diário trancado (cadeado no canto, "Anotado" sem o rosto; no G, rostos maiores). */
+.wd-moodlock .wd-head > span:last-child { display: inline-flex; flex: none; color: var(--muted); }
+.wd-moodlock .wd-btns { margin-top: 0; }
+.wd-noted { display: flex; align-items: center; gap: 10px; margin: auto 0; }
+.wd-noted i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent-text); }
+.wd-P .wd-noted { gap: 8px; }
+.wd-P .wd-noted i { width: 34px; height: 34px; }
+.wd-G .wd-noted { flex-direction: column; text-align: center; }
+.wd-G .wd-noted i { width: 72px; height: 72px; }
+.wd-G.wd-moodlock .wd-moods { margin: auto 0; }
+.wd-G.wd-moodlock .wd-moods button { min-height: 104px; justify-content: flex-start; gap: 8px; padding-top: 18px; border-radius: 16px; }
+.wd-G.wd-moodlock .wd-moods button span { font-size: 2.2rem; }
+.wd-G.wd-moodlock .wd-moods button small { font-size: 0.7rem; line-height: 1.15; }
 /* Botão pequeno no canto do rótulo (Editar do Humor do dia, 16/12). */
 .wd-head > span:has(> .wd-headbtn) { overflow: visible; flex: none; }
 .wd-headbtn { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 600; letter-spacing: 0; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); border: 1px solid transparent; border-radius: 999px; padding: 2px 10px; margin: -3px 0; cursor: pointer; }

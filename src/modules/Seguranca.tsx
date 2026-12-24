@@ -75,6 +75,7 @@ export function SegurancaPage({ hit }: { hit: string | null }) {
                   ? 'O conteúdo deles também some do Início, da Agenda, da Busca e dos avisos até você digitar o PIN. O Backup também passa a pedir. Digitou uma vez, abre todos.'
                   : 'Escolha pelo menos um módulo. Sem nenhum, o app não pede o PIN.'}
               </p>
+              {pin.modules.includes('diario') && <p className="muted small pin-note">No Início, o widget Humor do dia continua, só com os rostos: dá para marcar sem o PIN, mas não para ver o que já foi anotado.</p>}
               {pin.modules.length > 0 && <p className="muted small pin-note">Outros módulos ainda podem mostrar um resumo deles: a revisão da semana, em Evolução, mostra os gastos. Se quiser esconder, ligue esse módulo também.</p>}
             </>
           )}

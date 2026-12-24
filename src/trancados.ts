@@ -42,9 +42,12 @@ export function gateOf(locked: string[], path: string, sub: string): string | nu
   return m && locked.includes(m) ? m : null;
 }
 
-/** O cartão do Início é de um módulo trancado? */
+/** E90: ficam no Início mesmo trancados, porque o próprio widget esconde o que já foi registrado (Humor do dia: só os rostos). */
+const STAYS = new Set(['humor']);
+
+/** O cartão do Início some, por ser de um módulo trancado? */
 export function cardLocked(locked: string[], id: string): boolean {
-  if (!locked.length) return false;
+  if (!locked.length || STAYS.has(id)) return false;
   const mod = isListWidget(id) ? 'arquivo' : HOME_CARDS.find((c) => c.id === id)?.mod;
   return !!mod && locked.includes(mod);
 }
