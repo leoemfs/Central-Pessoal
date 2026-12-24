@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { usePageMenu } from '../PageMenu';
 import { referencedFiles } from '../attachments';
@@ -216,6 +217,8 @@ export function Ajustes({ route }: ViewProps) {
         </div>
       )}
 
+      {modBar && <BarraModulo />}
+      <Cols key={`${at}`}>
       {!page && <SettingsList summaries={summaries} email={cloud?.email ?? null} />}
 
       {at === 'aparencia' && (
@@ -430,7 +433,6 @@ export function Ajustes({ route }: ViewProps) {
       </>
       )}
 
-      {modBar && <BarraModulo />}
 
       {at === 'barras' && !modBar && (
       <>
@@ -619,6 +621,7 @@ export function Ajustes({ route }: ViewProps) {
       )}
 
       {!page && <p className="muted small center">CP Hub · {cloud ? 'seus dados ficam no aparelho e no seu Google Drive' : 'seus dados não saem do seu aparelho'}</p>}
+      </Cols>
 
     </>
   );
@@ -666,7 +669,7 @@ function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, 
   };
   return (
     <>
-      <label className="set-search">
+      <label className="set-search" data-full>
         <Icon name="search" size={18} />
         <input ref={input} id="aj-busca" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar ajuste (ex.: cor, backup)" aria-label="Buscar ajuste" enterKeyHint="search" />
         {q && (

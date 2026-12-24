@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useEffect, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
 import { SwipeOut } from '../Cards';
@@ -573,6 +574,7 @@ export function TravasPage({ route }: ViewProps) {
   return (
     <>
       <PageHeader title="Travas" actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth }} />} />
+      <Cols>
       {list.length > 0 && (
         <section className="card ds-pattern">
           <h2>O que mais travou</h2>
@@ -606,6 +608,7 @@ export function TravasPage({ route }: ViewProps) {
           </>
         )}
       </section>
+      </Cols>
       {module}
     </>
   );

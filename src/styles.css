@@ -31,8 +31,8 @@
   --raised-border: transparent;
   --shadow: none;
   --sidebar-w: 248px;
-  /* E35.1: largura do meio no computador (toda tela cabe nela). */
-  --mid-w: 820px;
+  /* E89: a mesma largura do meio em todas as telas do computador. Tela nova não muda este valor. */
+  --mid-w: 1180px;
   /* E35.2: coluna "Sempre à vista" (janela de 1280 px ou mais). */
   --quick-w: 300px;
   --tabbar-h: 64px;
@@ -2004,9 +2004,6 @@ button.row {
 @media (min-width: 900px) {
   .notes-wrap {
     container-type: inline-size;
-  }
-  .shell:has(.notes-wrap) {
-    --mid-w: 1180px;
   }
 }
 @container (min-width: 880px) {
@@ -14500,6 +14497,7 @@ body.kb-open .fab {
 .mood-all .mood-x { color: var(--danger, #ff8a8a); font-weight: 700; padding-left: 4px; }
 
 /* Linha de lista (formato das Configurações) feita com botão: Como usar o app. */
+button.set-row,
 .pin-change {
   width: 100%;
   border: 0;
@@ -16815,13 +16813,17 @@ body:not(.no-glass) .mj-wins {
     padding-left: 0;
     padding-right: 0;
   }
+  /* Sem barra de rolagem à vista: ela tirava os ícones do centro da faixa (E89). */
   .menu-mini .side-scroll {
     padding: 0 10px 10px;
+    scrollbar-width: none;
+  }
+  .menu-mini .side-scroll::-webkit-scrollbar {
+    display: none;
   }
   .menu-mini .nav-section + .nav-section {
-    margin-top: 8px;
+    margin-top: 2px;
     padding-top: 8px;
-    border-top: 1px solid var(--border);
   }
   .menu-mini .sidebar li > a {
     justify-content: center;
@@ -16928,9 +16930,6 @@ body:not(.no-glass) .mj-wins {
   /* E74: coluna recolhida numa faixa fina com os atalhos; os cartões voltam ao Início, que vai a 2 colunas. */
   .shell.side-mini {
     --quick-w: 76px;
-  }
-  .shell.side-mini.at-home {
-    --mid-w: 1180px;
   }
   .quick.mini {
     align-items: center;
@@ -19458,9 +19457,9 @@ button.row-link {
     }
   }
 }
-/* Tablet em pé: o Início usa a largura da tela. */
+/* Tablet em pé: todas as telas usam a largura da tela (E89). */
 @media (min-width: 700px) and (max-width: 899.98px) and (min-height: 500px) {
-  .shell.at-home .main {
+  .shell .main {
     max-width: none;
     padding-left: 24px;
     padding-right: 24px;
@@ -19603,17 +19602,53 @@ button.row-link {
   gap: 16px;
   min-width: 0;
 }
-@media (min-width: 900px) {
-  .shell:has(.cols2) {
-    --mid-w: 1180px;
+/* E89: lista comprida de um cartão só, em 2 colunas quando cabem (a partir de 4 itens). */
+@media (min-width: 700px) and (min-height: 500px), (min-width: 1000px) {
+  .duas:has(> :nth-child(4)) {
+    display: block;
+    columns: 2 400px;
+    column-gap: 32px;
+  }
+  .duas > * {
+    break-inside: avoid;
   }
 }
-/* Tablet em pé: usa a largura da tela, como o Início. */
-@media (min-width: 700px) and (max-width: 899.98px) and (min-height: 500px) {
-  .shell:has(.cols2) .main {
-    max-width: none;
-    padding-left: 24px;
-    padding-right: 24px;
+/* E89: conteúdo à esquerda e apoio à direita (Diário). No celular, os invólucros não têm caixa. */
+.lado,
+.lado-in,
+.lado-apoio {
+  display: contents;
+}
+@media (min-width: 900px) {
+  .lado {
+    display: block;
+    container-type: inline-size;
+  }
+  .lado-in,
+  .lado-apoio {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .lado-apoio:empty {
+    display: none;
+  }
+  @container (min-width: 880px) {
+    .lado-in:has(> .lado-apoio:not(:empty)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: start;
+    }
+    .lado-in > .feed {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+    }
+    .lado-in > .lado-apoio {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
 }
 

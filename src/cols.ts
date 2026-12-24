@@ -35,3 +35,13 @@ export function placeCols(items: ColItem[], gap: number, keep?: ColSpot['col'][]
   });
   return { spots, height: Math.max(0, Math.max(end[0], end[1]) - gap) };
 }
+
+/** Título de parte e nota de apoio (`head`) andam colados ao cartão que vem depois: cada grupo ocupa um lugar só (E89). */
+export function groupHeads(head: boolean[]): number[][] {
+  const out: number[][] = [];
+  head.forEach((_, i) => {
+    if (i > 0 && head[i - 1]) out[out.length - 1].push(i);
+    else out.push([i]);
+  });
+  return out;
+}

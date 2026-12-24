@@ -195,10 +195,15 @@ export function Diario({ route }: ViewProps) {
         </label>
       )}
 
-      {!searching && <DiarioGuideCard />}
       {guide && <DiarioGuideSheet onClose={() => setGuide(false)} />}
 
-      {cards.length > 0 && <CardScreen screen="diario" cards={cards} />}
+      {/* E89: em tela grande, os registros ficam à esquerda e o apoio (guia e Esta semana) à direita. */}
+      <div className="lado">
+      <div className="lado-in">
+      <div className="lado-apoio">
+        {!searching && <DiarioGuideCard />}
+        {cards.length > 0 && <CardScreen screen="diario" cards={cards} />}
+      </div>
 
       <div className="feed">
         {searching && q && visible.length === 0 && <Empty>Nenhum registro encontrado.</Empty>}
@@ -253,6 +258,8 @@ export function Diario({ route }: ViewProps) {
         })}
 
         {!searching && visible.length === 0 && <Empty>{tagFilter ? `Nenhum registro de ${tagFilter.toLowerCase()} em ${formatMonth(month).toLowerCase()}.` : `Nenhum registro em ${formatMonth(month).toLowerCase()}. Toque em + para escrever.`}</Empty>}
+      </div>
+      </div>
       </div>
 
       {menu && (

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { placeCols, widen } from './cols.ts';
+import { groupHeads, placeCols, widen } from './cols.ts';
 
 const card = (h: number) => ({ full: false, h });
 
@@ -34,4 +34,9 @@ test('cartão sozinho entre títulos fica na largura toda', () => {
 
 test('nada na tela: altura zero', () => {
   assert.equal(placeCols([], 16).height, 0);
+});
+
+test('título e nota andam colados ao cartão seguinte', () => {
+  assert.deepEqual(groupHeads([true, false, true, true, false, false, true]), [[0, 1], [2, 3, 4], [5], [6]]);
+  assert.deepEqual(groupHeads([]), []);
 });

@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
@@ -106,7 +107,7 @@ export function RotinasPage({ route }: ViewProps) {
           />
         }
       />
-      {tab === 'hoje' ? <TodayTab onEdit={setEditing} /> : tab === 'semana' ? <WeekTab /> : <ModelsTab onEdit={setEditing} onNew={() => setEditing(newModel())} />}
+      <Cols key={tab}>{tab === 'hoje' ? <TodayTab onEdit={setEditing} /> : tab === 'semana' ? <WeekTab /> : <ModelsTab onEdit={setEditing} onNew={() => setEditing(newModel())} />}</Cols>
       {editing && <ModelSheet model={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -740,7 +741,7 @@ function WeekTab() {
         <div className="card-head">
           <h2>Modelo de cada dia</h2>
         </div>
-        <ul className="list">
+        <ul className="duas list">
           {WEEK_ORDER.map((wd) => (
             <li key={wd} className="row">
               <div className="row-body">
@@ -792,7 +793,7 @@ function ModelsTab({ onEdit, onNew }: { onEdit: (m: DayModel) => void; onNew: ()
         </section>
       ) : (
         <section className="card">
-          <ul className="list">
+          <ul className="duas list">
             {r.models.map((m) => (
               <li key={m.id}>
                 <button type="button" className="row" onClick={() => onEdit(m)}>
