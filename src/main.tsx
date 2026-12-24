@@ -10,6 +10,10 @@ import { initHScroll } from './hscroll';
 import { initKeyboard } from './keyboard';
 import { startNavigation } from './router';
 import { keepOffline } from './offline';
+import { catchShared } from './compartilhado';
+
+// M34: o que veio do Compartilhar do celular vira endereço do app, antes da navegação.
+catchShared();
 
 // Voltar que sobe um nível (E20): precisa estar ligado antes da primeira tela.
 startNavigation();

@@ -1,11 +1,12 @@
 /**
  * Listas (por categoria) e Preços.
  * Cada categoria escolhe como as listas dela funcionam: mercado (corredores + preços), compras (valor por item),
- * receita (ingredientes, porções e preparo) ou checklist.
+ * receita (ingredientes, porções e preparo), checklist ou assistir (filmes e séries, regras em `assistir.ts`).
  */
 import type { AppData, ListCategory, ListItem, ListKind, PriceEntry, Product, ProductVariant, Purchase, Store, UserList } from './types.ts';
 import { addExpense } from './finance.ts';
 import { CATALOG, type CatalogProduct } from './precosCatalogo.ts';
+import { applyWatch, normWatch } from './assistir.ts';
 import { todayISO, uid } from './utils.ts';
 
 export const LIST_KINDS: Record<ListKind, { label: string; hint: string }> = {
@@ -13,6 +14,7 @@ export const LIST_KINDS: Record<ListKind, { label: string; hint: string }> = {
   compras: { label: 'Compras', hint: 'Valor de cada item, total e lançar em Finanças' },
   receita: { label: 'Receita', hint: 'Ingredientes, porções e modo de preparo' },
   checklist: { label: 'Checklist', hint: 'Só marcar o que já foi' },
+  assistir: { label: 'Filmes e séries', hint: 'Quero ver, vendo e visto, com onde assistir, episódio e nota' },
 };
 
 export const DEFAULT_LIST_CATEGORIES: ListCategory[] = [
@@ -21,8 +23,9 @@ export const DEFAULT_LIST_CATEGORIES: ListCategory[] = [
   { id: 'lc-roupas', name: 'Roupas', icon: 'shirt', color: '#ec4899', kind: 'compras' },
   { id: 'lc-casa', name: 'Casa', icon: 'home', color: '#3b82f6', kind: 'compras' },
   { id: 'lc-viagem', name: 'Viagem', icon: 'plane', color: '#06b6d4', kind: 'checklist' },
+  { id: 'lc-assistir', name: 'Filmes e séries', icon: 'play', color: '#ef4444', kind: 'assistir' },
 ];
-export const LIST_ICONS = ['cart', 'pot', 'shirt', 'home', 'plane', 'gift', 'bag', 'book', 'heart', 'paw', 'tasks', 'tag'];
+export const LIST_ICONS = ['cart', 'pot', 'shirt', 'home', 'plane', 'gift', 'bag', 'book', 'heart', 'paw', 'tasks', 'tag', 'play'];
 export const LIST_COLORS = ['#f97316', '#8b5cf6', '#ec4899', '#3b82f6', '#06b6d4', '#22c55e', '#eab308', '#ef4444'];
 export const AISLES = ['Hortifrúti', 'Mercearia', 'Carnes', 'Laticínios', 'Padaria', 'Bebidas', 'Limpeza', 'Higiene', 'Congelados', 'Pet', 'Outros'];
 
@@ -47,7 +50,7 @@ export function normalizeListData(r: Rec) {
     : DEFAULT_LIST_CATEGORIES.map((c) => ({ ...c }));
   const item = (i: Rec): ListItem => ({
     id: i.id as string, text: str(i.text, 'Item'), qty: numOrNull(i.qty), unit: str(i.unit), aisle: str(i.aisle), productId: typeof i.productId === 'string' ? i.productId : null,
-    price: numOrNull(i.price), store: str(i.store), paid: numOrNull(i.paid), pack: normPack(i.pack), done: i.done === true, launched: i.launched === true,
+    price: numOrNull(i.price), store: str(i.store), paid: numOrNull(i.paid), pack: normPack(i.pack), done: i.done === true, launched: i.launched === true, watch: normWatch(i.watch),
   });
   const lists: UserList[] = recs(r.lists).map((l) => ({
     id: l.id as string, name: str(l.name, 'Lista'), categoryId: str(l.categoryId, listCategories[0]?.id ?? ''), pinned: l.pinned === true,
@@ -456,7 +459,7 @@ export function newList(name: string, categoryId: string): UserList {
 }
 
 export function newItem(p: Partial<ListItem> & { text: string }): ListItem {
-  return { id: uid(), qty: null, unit: '', aisle: '', productId: null, price: null, store: '', paid: null, pack: null, done: false, launched: false, ...p };
+  return { id: uid(), qty: null, unit: '', aisle: '', productId: null, price: null, store: '', paid: null, pack: null, done: false, launched: false, watch: null, ...p };
 }
 
 /** Mercado: adiciona um item a partir do texto ("2 kg tomate"), já ligado a um produto de Preços (o seu, do catálogo ou novo) e ao corredor. */
@@ -475,10 +478,10 @@ export function removeItem(listId: string, itemId: string) {
   return patchList(listId, (l) => ({ ...l, items: l.items.filter((i) => i.id !== itemId) }));
 }
 export function toggleItem(listId: string, itemId: string) {
-  return patchList(listId, (l) => ({ ...l, items: l.items.map((i) => (i.id === itemId ? { ...i, done: !i.done, launched: i.done ? false : i.launched, paid: i.done ? null : i.paid } : i)) }));
+  return patchList(listId, (l) => ({ ...l, items: l.items.map((i) => (i.id !== itemId ? i : i.watch ? applyWatch(i, { status: i.done ? 'quero' : 'visto' }) : { ...i, done: !i.done, launched: i.done ? false : i.launched, paid: i.done ? null : i.paid })) }));
 }
 export function uncheckAll(listId: string) {
-  return patchList(listId, (l) => ({ ...l, items: l.items.map((i) => ({ ...i, done: false, launched: false, paid: null })) }));
+  return patchList(listId, (l) => ({ ...l, items: l.items.map((i) => (i.watch ? applyWatch(i, { status: 'quero' }) : { ...i, done: false, launched: false, paid: null })) }));
 }
 export function updateList(id: string, patch: Partial<UserList>) {
   return patchList(id, (l) => ({ ...l, ...patch }));
@@ -668,8 +671,8 @@ export function deleteListCategory(id: string) {
 
 // ---------- M4: categorias de Preços e edição ----------
 
-/** Categorias de Preços: as mesmas das Listas, menos Cozinha (receitas). */
-export const priceCategories = (d: Pick<AppData, 'listCategories'>) => d.listCategories.filter((c) => c.kind !== 'receita');
+/** Categorias de Preços: as mesmas das Listas, menos Cozinha (receitas) e Filmes e séries. */
+export const priceCategories = (d: Pick<AppData, 'listCategories'>) => d.listCategories.filter((c) => c.kind !== 'receita' && c.kind !== 'assistir');
 
 export function updateProduct(id: string, patch: Partial<Pick<Product, 'name' | 'aisle' | 'unit' | 'categoryId'>>) {
   return (d: AppData): AppData => ({ ...d, products: d.products.map((p) => (p.id === id ? { ...p, ...patch, name: (patch.name ?? p.name).trim() || p.name } : p)) });

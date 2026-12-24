@@ -1,12 +1,12 @@
 import { GuideCard, GuideSheet, type GuideStep } from './Guia';
 
-/** E43: os 6 passos do guia "Como usar Listas". */
+/** E43: os 7 passos do guia "Como usar Listas". */
 export const LISTAS_STEPS: GuideStep[] = [
   {
     icon: 'cart',
     title: 'Listas por categoria',
     text: [
-      'As fichas no topo separam as categorias: **Mercado**, **Cozinha**, **Roupas**, **Casa**, **Viagem** e as que você criar.',
+      'As fichas no topo separam as categorias: **Mercado**, **Cozinha**, **Roupas**, **Casa**, **Viagem**, **Filmes e séries** e as que você criar.',
       'Cada categoria tem o seu jeito (mercado, compras, receita ou checklist). Lista fixada aparece no Início.',
     ],
   },
@@ -14,7 +14,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     icon: 'plus',
     title: 'Crie pelo botão +',
     text: [
-      'O + cria uma **lista nova** ou uma **receita**.',
+      'O + cria uma **lista nova**, uma **receita** ou guarda um **filme ou série**.',
       'Por último, separado, ficam as **Categorias**: crie, mude a cor ou apague.',
     ],
     to: 'Criar uma lista',
@@ -37,6 +37,16 @@ export const LISTAS_STEPS: GuideStep[] = [
     ],
     to: 'Ver as receitas',
     go: 'listas/cozinha',
+  },
+  {
+    icon: 'play',
+    title: 'Filmes e séries',
+    text: [
+      'Guarde o que quer ver, com **onde assistir**, link, nota e quem indicou. Em série, o **+1 ep** marca onde você parou.',
+      'No Android, com o app instalado: **Compartilhar › CP Hub** no Instagram, no TikTok ou no YouTube já traz o link.',
+    ],
+    to: 'Guardar um filme ou série',
+    go: 'listas/filme',
   },
   {
     icon: 'receipt',
@@ -66,5 +76,5 @@ export function ListasGuideSheet({ onClose }: { onClose: () => void }) {
 
 /** Cartão da 1ª vez em Listas (arquivado em `settings.guidesOff`). */
 export function ListasGuideCard() {
-  return <GuideCard id="listas" label="Listas" summary="Seis passos rápidos: categorias, botão +, mercado, receitas, Compras e Preços." steps={LISTAS_STEPS} />;
+  return <GuideCard id="listas" label="Listas" summary="Sete passos rápidos: categorias, botão +, mercado, receitas, filmes e séries, Compras e Preços." steps={LISTAS_STEPS} />;
 }

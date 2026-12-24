@@ -20080,3 +20080,111 @@ button.row-link {
   overflow-wrap: anywhere;
 }
 .list-grid .row-meta { display: block; overflow-wrap: anywhere; }
+
+/* ---------- M34: Filmes e séries (Listas) ---------- */
+.fab.wt-fab {
+  display: none;
+}
+.wt-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wt-filters .cat-chips {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 -16px;
+  padding: 0 0 2px 16px;
+}
+.wt-where {
+  flex: none;
+  max-width: 38%;
+}
+.wt-where > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wt-pop {
+  overflow-y: auto;
+}
+.wt-pop button {
+  justify-content: space-between;
+  flex: none;
+}
+.wt-pop button.on {
+  color: var(--accent-text);
+}
+.wt-pop em {
+  font-style: normal;
+  color: var(--muted);
+}
+.wt-row {
+  gap: 8px;
+}
+.wt-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wt-poster {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 62px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.wt-poster .vc-thumb {
+  position: absolute;
+  inset: 0;
+  background: none;
+}
+.wt-stars {
+  color: #fbbf24;
+  letter-spacing: 1px;
+}
+.wt-plus {
+  flex: none;
+  white-space: nowrap;
+}
+.wt-link {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  margin-right: -8px;
+  color: var(--accent-text);
+}
+.wt-rate {
+  display: flex;
+  gap: 4px;
+}
+.wt-rate button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.wt-rate button.on {
+  color: #fbbf24;
+}
