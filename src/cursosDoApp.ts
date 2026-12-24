@@ -34,6 +34,7 @@ export const CURSOS_DO_APP: CursoDoApp[] = [
     partes: [
       { nivel: 'Método e sons', trilhas: ['Como aprender inglês de verdade', 'Os sons do inglês para brasileiros'], topicos: 32 },
       { nivel: 'A1', trilhas: ['Gramática do A1 em uso', 'Vocabulário do A1 por situação', 'Ouvir e falar no A1', 'Ler e escrever no A1'], topicos: 41 },
+      { nivel: 'A2', trilhas: ['Gramática do A2 em uso', 'Viagem, compras e saúde no A2', 'Ouvir e falar no A2', 'Ler e escrever no A2'], topicos: 43 },
     ],
   },
 ];
