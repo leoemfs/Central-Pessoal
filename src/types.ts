@@ -577,7 +577,28 @@ export interface MoodEntry {
 // ---------- Listas e Preços ----------
 
 /** Como as listas de uma categoria funcionam. */
-export type ListKind = 'mercado' | 'compras' | 'receita' | 'checklist';
+export type ListKind = 'mercado' | 'compras' | 'receita' | 'checklist' | 'assistir';
+
+/** M34: situação de um filme ou série. */
+export type WatchStatus = 'quero' | 'vendo' | 'visto';
+/** M34: detalhes de um filme ou série (itens das listas do tipo `assistir`). */
+export interface WatchInfo {
+  type: 'filme' | 'serie';
+  status: WatchStatus;
+  /** Netflix, Cinema… (vazio = não informado). */
+  where: string;
+  /** Série: último episódio visto. */
+  season: number | null;
+  episode: number | null;
+  /** 1 a 5. */
+  rating: number | null;
+  /** Quem indicou. */
+  by: string;
+  link: string;
+  note: string;
+  /** AAAA-MM-DD em que foi visto. */
+  seenAt: string | null;
+}
 
 /** Uma compra concluída a partir de uma lista. */
 export interface Purchase {
@@ -625,6 +646,8 @@ export interface ListItem {
   done: boolean;
   /** Já virou despesa em Finanças. */
   launched: boolean;
+  /** M34: detalhes do filme ou série; null nos outros itens. */
+  watch: WatchInfo | null;
 }
 
 export interface UserList {

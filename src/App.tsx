@@ -579,7 +579,10 @@ export function App() {
   }
 
   function fab() {
-    if (section.fab === 'rapido') setQuickOpen(true);
+    // M34: no computador, o + também usa o da tela, quando ela tem um.
+    const own = document.querySelector<HTMLButtonElement>('.main .fab');
+    if (own) own.click();
+    else if (section.fab === 'rapido') setQuickOpen(true);
     else if (section.fab) goReplace(section.fab);
   }
 

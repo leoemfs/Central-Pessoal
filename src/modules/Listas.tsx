@@ -20,6 +20,9 @@ import type { ListCategory, ListItem, ListKind, Product, ProductVariant, UserLis
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
+import { WatchList, WatchSheet } from './Assistir';
+import { watchCounts, watchList } from '../assistir';
+import { forgetShared, sharedNow } from '../compartilhado';
 
 const money0 = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 const parseNum = (t: string) => {
@@ -30,10 +33,11 @@ const fmtNum = (n: number | null) => (n === null ? '' : n.toLocaleString('pt-BR'
 const DAY_STORE_KEY = 'central-pessoal:mercado-de-hoje';
 
 export function Listas({ route }: ViewProps) {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const [newOpen, setNewOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [cats, setCats] = useState(false);
+  const [film, setFilm] = useState<'novo' | 'compartilhado' | null>(null); // M34
   const [guide, setGuide] = useState(false);
   const guideOff = data.settings.guidesOff.includes('listas');
   const recipeCat = data.listCategories.find((c) => c.kind === 'receita')?.id ?? null;
@@ -41,17 +45,20 @@ export function Listas({ route }: ViewProps) {
     nova: () => setNewOpen(''),
     menu: () => setMenu(true),
     categorias: () => setCats(true),
+    filme: () => setFilm('novo'),
+    compartilhado: () => setFilm('compartilhado'),
   });
   // Endereço antigo (Preços era uma aba de Listas): leva para a tela de Preços.
   useEffect(() => {
     if (route.sub === 'precos') goReplace('precos');
   }, [route.n, route.sub]);
   const list = data.lists.find((l) => l.id === route.sub);
-  useListasMenu(!list, () => setGuide(true), guideOff, update);
+  useListasMenu(!list, () => setGuide(true), guideOff);
   if (list) return <ListPage list={list} />;
   const ADD = [
     { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'cart' as IconName, run: () => setNewOpen('') },
     ...(recipeCat ? [{ id: 'receita', label: 'Nova receita', hint: 'Ingredientes, porções e preparo', icon: 'pot' as IconName, run: () => setNewOpen(recipeCat) }] : []),
+    { id: 'filme', label: 'Filme ou série', hint: 'Quero ver, vendo ou visto', icon: 'play' as IconName, run: () => setFilm('novo') },
   ];
   return (
     <>
@@ -95,13 +102,25 @@ export function Listas({ route }: ViewProps) {
             </span>
             <span className="tile-text">
               <strong>Categorias</strong>
-              <span className="muted">Mercado, Cozinha, Roupas, Casa e as suas</span>
+              <span className="muted">Mercado, Cozinha, Filmes e séries e as suas</span>
             </span>
             <Icon name="right" size={18} />
           </button>
         </Sheet>
       )}
       {cats && <CategoriesSheet onClose={() => setCats(false)} />}
+      {film && (
+        <WatchSheet
+          key={film}
+          listId={null}
+          shared={film === 'compartilhado' ? sharedNow() : null}
+          openAfter
+          onClose={() => {
+            if (film === 'compartilhado') forgetShared();
+            setFilm(null);
+          }}
+        />
+      )}
       {guide && <ListasGuideSheet onClose={() => setGuide(false)} />}
     </>
   );
@@ -126,12 +145,15 @@ function ListasTabs({ tab }: { tab: ListasTab }) {
   );
 }
 
-/** ⋮ das abas de Listas: Receitas e o guia (a busca entra sozinha, por último). */
-function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean, update: ReturnType<typeof useStore>['update']) {
+/** ⋮ das abas de Listas: Receitas, Filmes e séries e o guia (a busca entra sozinha, por último). */
+function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean) {
+  const { data, update } = useStore();
+  const films = watchList(data);
   usePageMenu(
     on
       ? [
           { id: 'receitas', label: 'Receitas', icon: 'pot', run: () => go('listas/receitas') },
+          { id: 'filmes', label: 'Filmes e séries', icon: 'play', run: () => go(films ? `listas/${films.id}` : 'listas/filme') },
           { id: 'guia', label: 'Como usar Listas', icon: 'info', run: openGuide },
           guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'listas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'listas') } })) },
         ]
@@ -141,9 +163,9 @@ function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean, up
 
 /** Menu ⋮ e guia nas abas Compras e Preços. */
 function TabExtras() {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const [guide, setGuide] = useState(false);
-  useListasMenu(true, () => setGuide(true), data.settings.guidesOff.includes('listas'), update);
+  useListasMenu(true, () => setGuide(true), data.settings.guidesOff.includes('listas'));
   return guide ? <ListasGuideSheet onClose={() => setGuide(false)} /> : null;
 }
 
@@ -249,6 +271,10 @@ function listMeta(d: ReturnType<typeof useStore>['data'], l: UserList): string {
   const k = kindOf(d, l);
   const done = l.items.filter((i) => i.done).length;
   if (k === 'receita') return [`${l.items.length} ingredientes`, l.minutes ? `${l.minutes} min` : '', `${l.serves} porções`].filter(Boolean).join(' · ');
+  if (k === 'assistir') {
+    const n = watchCounts(l);
+    return [n.vendo ? `${n.vendo} vendo` : '', `${n.quero} quero ver`, n.visto ? `${n.visto} ${n.visto === 1 ? 'visto' : 'vistos'}` : ''].filter(Boolean).join(' · ');
+  }
   if (k === 'compras') {
     const total = l.items.reduce((a, i) => a + (i.price ?? 0), 0);
     const bought = l.items.filter((i) => i.done).reduce((a, i) => a + (i.price ?? 0), 0);
@@ -271,7 +297,7 @@ export function ListCard({ l }: { l: UserList }) {
           {l.name} {l.pinned && <Icon name="pin" size={13} />}
         </strong>
         <span className="muted small">{listMeta(data, l)}</span>
-        {k !== 'receita' && l.items.length > 0 && <Progress pct={(done / l.items.length) * 100} />}
+        {k !== 'receita' && k !== 'assistir' && l.items.length > 0 && <Progress pct={(done / l.items.length) * 100} />}
         {est && <span className="muted small">Mais barato: {data.stores.find((s) => s.id === est.storeId)?.name} · {est.missing ? '≈ ' : ''}{money0(est.total + (est.estMin + est.estMax) / 2)}</span>}
       </span>
       <Icon name="right" size={16} />
@@ -296,7 +322,7 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
             <span className="dot" style={{ background: c.color }} />
             {c.name}
           </h2>
-          <span className="muted small">{LIST_KINDS[c.kind].label}</span>
+          {LIST_KINDS[c.kind].label !== c.name && <span className="muted small">{LIST_KINDS[c.kind].label}</span>}
         </div>
         {ls.length ? (
           <div className="lcards">
@@ -475,7 +501,7 @@ function CategoriesSheet({ onClose }: { onClose: () => void }) {
   if (edit) return <CategorySheet cat={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />;
   return (
     <Sheet title="Categorias de listas" onClose={onClose} footer={<button type="button" className="btn primary block" onClick={() => setEdit('new')}><Icon name="plus" size={18} /> Nova categoria</button>}>
-      <p className="muted small">Organize do seu jeito. Cada categoria tem um jeito de funcionar: mercado, compras, receita ou checklist.</p>
+      <p className="muted small">Organize do seu jeito. Cada categoria tem um jeito de funcionar: mercado, compras, receita, checklist ou filmes e séries.</p>
       <ul className="list">
         {data.listCategories.map((c) => {
           const n = data.lists.filter((l) => l.categoryId === c.id).length;
@@ -600,12 +626,12 @@ function ListPage({ list: l }: { list: UserList }) {
   ]);
   return (
     <>
-      <div className={`list-head${c ? '' : ' desk-only'}`}>
+      <div className={`list-head${c && c.name !== l.name ? '' : ' desk-only'}`}>
         {/* C21: o voltar daqui saiu; no computador o caminho do topo já leva às listas. */}
         <div className="list-head-title">
           {/* C30: no celular o nome já está na barra de cima. */}
           <h2 className="desk-only">{l.name}</h2>
-          {c && (
+          {c && c.name !== l.name && (
             <span className="muted small">
               {c.name}
               {c.name !== LIST_KINDS[k].label ? ` · ${LIST_KINDS[k].label}` : ''}
@@ -617,6 +643,7 @@ function ListPage({ list: l }: { list: UserList }) {
       {k === 'compras' && <ShoppingList l={l} />}
       {k === 'receita' && <RecipeList l={l} />}
       {k === 'checklist' && <Checklist l={l} />}
+      {k === 'assistir' && <WatchList l={l} />}
       {menu && <ListEditSheet l={l} onClose={() => setMenu(false)} />}
     </>
   );

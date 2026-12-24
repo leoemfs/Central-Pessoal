@@ -115,17 +115,17 @@ test('receita: porções arredondadas e ingredientes para a lista de mercado', (
 
 test('categorias: criar, não mudar o jeito com listas dentro, não excluir com listas', () => {
   let d = seedCategories(emptyData());
-  assert.equal(d.listCategories.length, 5);
+  assert.equal(d.listCategories.length, 6);
   d = addListCategory({ name: 'Presentes', icon: 'gift', color: '#22c55e', kind: 'compras' })(d);
-  const pres = d.listCategories[5];
+  const pres = d.listCategories[6];
   d = { ...d, lists: [newList('Natal', pres.id)] };
   d = updateListCategory(pres.id, { name: 'Presentes de Natal', kind: 'checklist' })(d);
-  assert.equal(d.listCategories[5].name, 'Presentes de Natal');
-  assert.equal(d.listCategories[5].kind, 'compras');
+  assert.equal(d.listCategories[6].name, 'Presentes de Natal');
+  assert.equal(d.listCategories[6].kind, 'compras');
   d = deleteListCategory(pres.id)(d);
-  assert.equal(d.listCategories.length, 6);
+  assert.equal(d.listCategories.length, 7);
   d = deleteListCategory('lc-viagem')(d);
-  assert.equal(d.listCategories.length, 5);
+  assert.equal(d.listCategories.length, 6);
 });
 
 test('texto do item e backup', () => {
@@ -138,9 +138,9 @@ test('texto do item e backup', () => {
   const back = normalize(JSON.parse(JSON.stringify(d)));
   assert.equal(back.lists[0].items[0].productId, d.products[0].id);
   assert.equal(back.prices.length, 7);
-  assert.equal(back.listCategories.length, 5);
+  assert.equal(back.listCategories.length, 6);
   // Backup antigo (sem listas): ganha as categorias padrão.
-  assert.equal(normalize({ version: 2 }).listCategories.length, 5);
+  assert.equal(normalize({ version: 2 }).listCategories.length, 6);
 });
 
 test('compras: as de antes do histórico vêm das despesas de mercado; backup guarda', () => {
