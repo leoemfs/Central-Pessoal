@@ -264,7 +264,7 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
           <>
             {night && starPositions(24).map((st, i) => <span key={i} className={`jn-star${st.big ? ' big' : ''}`} style={{ left: `${st.x}%`, top: `${st.y * 0.7}%`, animationDelay: `${st.delay}s` }} />)}
             <SkyArt phase={phase} />
-            <Px className="jn-vp-obj" src={homeIcon(s.equipped.morada, phase)} w={homeW(s.equipped.morada)} style={{ left: homeW(s.equipped.morada) > 60 ? u(-20) : u(2), bottom: u(39) }} />
+            <Px className="jn-vp-obj" src={homeIcon(s.equipped.morada, phase)} w={homeW(s.equipped.morada)} style={{ left: u(2), bottom: u(39) }} />
             <Px className="jn-vp-obj" src={treeIcon(phase)} w={TREE_W} style={{ right: u(-14), bottom: u(40) }} />
             {has('doghouse') && <Obj k="doghouse" style={{ left: u(2), bottom: u(14) }} />}
             {has('flower') && (
