@@ -1,5 +1,5 @@
 from flat import *
-import json,sys; sys.path.insert(0,'../ref')
+import json,sys; sys.path.insert(0,'..')
 from sheet import sheet
 def rr(x0,y0,x1,y1,r):  # retângulo de cantos arredondados (em pixels inteiros)
   def t(x,y):
@@ -40,8 +40,9 @@ def bau(WD,MT,LK,aberto=False,inside=('#1a1028','#2a1a3a','#3a2650','#4a3466'),t
   return c.finish()
 WOOD=['#5a2a14','#8a4420','#b8622c','#d8844a']
 T={
- 'Bronze':dict(WD=WOOD,MT=['#4a2a10','#8a5424','#c07a38','#e8a868'],LK=['#6a3a10','#a86a20','#d89a40','#ffd080']),
- 'Prata':dict(WD=WOOD,MT=['#3a3a4a','#7a7a8c','#b4b4c4','#eeeef8'],LK=['#8a6010','#d0a020','#f5c838','#fff0a0']),
+ # Bronze e Prata (N2.20): o corpo inteiro muda de cor, não só a borda
+ 'Bronze':dict(WD=['#4a1c10','#7a3218','#a84a22','#cf6e36'],MT=['#5a2e0c','#a8621c','#e09238','#ffc878'],LK=['#5a2e0c','#a8621c','#e8a040','#ffe0a0']),
+ 'Prata':dict(WD=['#2c3450','#46536f','#66768f','#93a5ba'],MT=['#4a5068','#8a96ac','#ccd6e2','#ffffff'],LK=['#8a6010','#d0a020','#f5c838','#fff0a0']),
  'Dourado':dict(WD=['#4a1a3a','#7a2a5a','#a8407a','#d06aa0'],MT=['#8a5a10','#d09020','#f5c838','#fff4a0'],LK=['#8a5a10','#d09020','#f5c838','#fff4a0'],gema=['#8a1020','#d02030','#ff5060','#ffb0b8']),
  'Cristal':dict(WD=['#2a5a8a','#4a90c8','#80c8f0','#c8f0ff'],MT=['#4a4a7a','#9a9ad0','#d0d0f8','#ffffff'],LK=['#7a3a9a','#b060d0','#e090f8','#ffd0ff'],gema=['#a02080','#e040b0','#ff80d8','#ffd0f0']),
 }
@@ -51,6 +52,6 @@ for n,kw in T.items():
   k2=dict(kw)
   if n=='Cristal': k2['tesouro']=('#2a6a9a','#60b0f0','#a0e8ff','#ffffff')
   B[n+' aberto']=bau(aberto=True,**k2)
-json.dump(B,open('baus.json','w'))
+json.dump(B,open(sys.argv[1] if len(sys.argv)>1 else 'baus.json','w'))
 rar={'Bronze':'Comum','Prata':'Raro','Dourado':'Épico','Cristal':'Místico'}
 sheet([(k,rar[k.split()[0]],v) for k,v in B.items()],'s-baus.png','Baús (4 × fechado e aberto)',z=5,cols=4,cell=230)

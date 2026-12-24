@@ -983,9 +983,13 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Desenhos por código:** cenário nas 4 horas e o pote (`cenario.ts`), mapa da Campanha (`arteMapa.ts`), fundos dos jogos (`arteJogos.ts`) e entradas das regiões (`entradas.ts`), com o pincel comum `pincel.ts`.
 - **Peso:** a arte fica em arquivos que só a Jornada (e o Destravar, no Fazer junto) carrega. O Início usa só `heroi.ts`, para o rosto no widget.
 - **Provisórios (desenhados pelo Claude até o Leonardo mandar imagem):** Mestra Lume, Nina e esquilo.
-- **Depois:** a N2.20 (abaixo), movimento nos botões da barra e o pet laranja (6E do plano geral).
+- **Depois:** a N2.20 (abaixo, feita na v0.320.0), movimento nos botões da barra e o pet laranja (6E do plano geral).
 
-### N2.20 Redesenhar 5 pontos (aprovado em 24/12, M, sessão nova)
+### N2.20 Redesenhar 5 pontos (feito, v0.320.0, 24/12)
+
+**Como ficou:** 20 peças trocadas (9 roupas, 5 botas, baús de bronze e prata fechados e abertos, casa de pedra e castelo); as outras saíram idênticas. Roupas e botas agora nascem em `v3/arsenal/vestir.py`, uma função por peça, com as cores de `src/jornada/heroi.ts` (mudou a roupa no corpo: mudar lá também). O castelo tem 73 pontos de largura e encosta na borda esquerda sem cortar (`src/styles.css` e o quintal em `JornadaBichinho.tsx`). As janelas que acendem à noite têm posição fixa em `WINDOWS`, de `src/jornada/imagens.ts`: casa redesenhada pede posição nova ali. Prévia aprovada: `docs/previas/n2.20-agora-e-novo.png`.
+
+**Pedido original:**
 
 Vistos na comparação antes × depois do Arsenal, baús e casas. **Ordem:** desenhar → mandar **uma imagem simples** com o de agora e o novo, no tamanho real do celular → o Leonardo aprova → pôr no app, tudo numa versão só → trocar no catálogo e republicar no mesmo link.
 
