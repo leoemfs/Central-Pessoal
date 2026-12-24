@@ -54,6 +54,7 @@
 ## Caixa de entrada
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
+- 24/12: **E79 sessão 8 (Carreira, Estudos e Jornada) conferida**, sem mexer no app: Jornada está boa; 7 correções propostas, **esperando o OK**. As de todo dia são de Estudos (M): Foco e Concluí marcarem o horário da Semana, o bloco Estudos e o hábito de estudar. As 4 de Carreira são P. Detalhe em [`menos-para-preencher.md`](futuro/menos-para-preencher.md).
 - 24/12: **Redesenhar 5 pontos da arte nova da Jornada** (botas, roupas, baús de bronze e prata, casa de pedra e castelo), apontados na comparação antes × depois (Leonardo: "pode preparar nova sessão para esses redesenhos"). Anotado como **N2.20**. Feito na **v0.320.0**.
 - 24/12: **Melhorias da Jornada com a pixel art nova** (Leonardo: "preciso da conclusão o mais rápido possível"). Plano em 5 pacotes aprovado na conversa e feito de uma vez na **v0.318.0**. Ficam com ele: as imagens de **Mestra Lume, Nina e esquilo** (hoje com desenho provisório) e ~~dizer o que incomodou no topo da Jornada~~ (24/12: **o tamanho**; ver **N2.21**).
 - 24/12: **Desligar o "Chutar o balde" (Dia livre) nas Configurações** (Leonardo: aparece todo dia e "incita muito a procrastinar"). Aprovado em 24/12, desligado para quem instalar. Feito na **v0.317.0**.
