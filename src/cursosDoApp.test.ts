@@ -29,14 +29,14 @@ test('só o Inglês é curso do app: os pessoais nunca aparecem no cartão', () 
 
 test('situação: novo, parte nova, completo e novo outra vez depois de excluir', () => {
   const vazio = emptyStudy();
-  assert.deepEqual(situacaoDoCurso(vazio, ingles), { estado: 'novo', faltam: ['Método e sons', 'A1', 'A2', 'B1', 'B2', 'C1'] });
+  assert.deepEqual(situacaoDoCurso(vazio, ingles), { estado: 'novo', faltam: ['Método e sons', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] });
 
   const parte1 = applyPack(vazio, pronto.arquivos[0].pack, NOW).study;
-  assert.deepEqual(situacaoDoCurso(parte1, ingles), { estado: 'parte-nova', faltam: ['A1', 'A2', 'B1', 'B2', 'C1'] });
+  assert.deepEqual(situacaoDoCurso(parte1, ingles), { estado: 'parte-nova', faltam: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] });
 
   const r = applyPack(parte1, pronto.pack, NOW);
-  assert.equal(r.added.trilhas, 21);
-  assert.equal(r.added.topicos, 41 + 43 + 48 + 53 + 62);
+  assert.equal(r.added.trilhas, 28);
+  assert.equal(r.added.topicos, 41 + 43 + 48 + 53 + 62 + 68);
   assert.deepEqual(situacaoDoCurso(r.study, ingles), { estado: 'completo', faltam: [] });
 
   // Excluir só uma trilha não faz o cartão dizer que há parte nova.
