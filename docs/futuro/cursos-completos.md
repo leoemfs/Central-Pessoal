@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **especificado, aguardando o "aprovado"**. Nada construído ainda.
+> Situação: **aprovado em 24/12, construindo**. Pronto: Excel, partes 1 e 2 de 5 (v0.312.1). Próxima: **Excel, parte 3 (Trabalhando com dados)**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -16,14 +16,14 @@
 - Formato e nomes: skill `curso-central-pessoal` (`docs/skills/`). Conferir com `readCourse` antes de entregar.
 
 ## O que falta no que já está pronto
-As partes prontas são anteriores ao questionário (M72c) e **não têm Perguntas, Questionário nem Prova**: Excel parte 1 (23 tópicos), Claude (29) e GitHub (9). Ao completar cada curso, elas ganham os três. Quem já importou recebe **importando de novo**: o app preenche só o que falta e não mexe em anotações nem no progresso (`applyPack`, `fill`). Para isso, **não mudar** o `id` do curso nem os nomes das trilhas e dos tópicos já publicados. O texto de uma página já importada não é trocado.
+As partes prontas são anteriores ao questionário (M72c) e **não têm Perguntas, Questionário nem Prova**: Claude (29 tópicos) e GitHub (9). O Excel parte 1 já ganhou os três (24/12). Ao completar cada curso, os outros ganham também. Quem já importou recebe **importando de novo**: o app preenche só o que falta e não mexe em anotações nem no progresso (`applyPack`, `fill`). Para isso, **não mudar** o `id` do curso nem os nomes das trilhas e dos tópicos já publicados. O texto de uma página já importada não é trocado.
 
 ## Partes (uma sessão cada, nesta ordem)
 O Excel vem primeiro porque está pela metade (a regra é um curso por vez); depois o Inglês, o único que serve a todos.
 
 ### Excel Completo (id `excel-completo`): passa de 4 para 5 partes
-1. ~~Primeiros passos~~ (pronta; ganha perguntas e provas junto com a parte 2)
-2. **Fórmulas e funções:** Fórmulas sem medo (operadores, `$`, SOMA, MÉDIA, porcentagem, outra aba, erros) · Funções do dia a dia (SE, SES, E/OU, SOMASES, CONT.SES, SEERRO, datas) · Buscar e tratar (PROCV, PROCX, ÍNDICE+CORRESP, textos, ÚNICO, FILTRO, CLASSIFICAR)
+1. ~~Primeiros passos~~ (pronta, com perguntas, questionários e 3 provas desde 24/12)
+2. ~~**Fórmulas e funções**~~ (pronta em 24/12: 3 trilhas, 29 tópicos, 3 provas, 54 materiais e 2 mapas): Fórmulas sem medo (operadores, `$`, SOMA, MÉDIA, porcentagem, outra aba, erros) · Funções do dia a dia (SE, SES, E/OU, SOMASES, CONT.SES, SEERRO, datas) · Buscar e tratar (PROCV, PROCX, ÍNDICE+CORRESP, textos, ÚNICO, FILTRO, CLASSIFICAR)
 3. **Trabalhando com dados:** Listas e tabelas · Regras visuais, validação e proteção · Tabela dinâmica
 4. **Análise e apresentação:** Gráficos · Painel (dashboard) · Imprimir e compartilhar
 5. **Avançado (nova):** Power Query · Simulações (Atingir Meta, Cenários, Solver), LET e LAMBDA · Macros e IA no Excel · **Projeto:** painel de gastos do zero
@@ -53,6 +53,13 @@ Explicado em português, pensado para quem fala português (sons, falsos amigos,
 
 ### Como o Central Pessoal foi feito (M75): refeito em 3 partes
 As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas e navegação) · 6 e 7 (construir um módulo e publicar). Fica por último, para mostrar o app já mais estável.
+
+## Como construir uma parte
+1. Escrever em `docs/cursos/<curso>/curso_<tema>_<nivel>_pt-X_de_Y.md` (formato na skill `docs/skills/curso-central-pessoal`).
+2. Rodar `node --experimental-strip-types scripts/cursos.ts`: junta as partes em `public/estudos/<id>.json`, o arquivo do link direto.
+3. Rodar `src/cursosProntos.test.ts`: confere perguntas, questionários, provas, materiais e se o arquivo do link está em dia.
+4. **Excel:** todas as contas usam a **planilha de treino** (abas Gastos, Compras, Resumo, Produtos e Pedidos, montadas na parte 2). As partes 3 a 5 continuam com ela, e cada resultado prometido na aula é calculado de verdade antes de entregar.
+5. Bloco de código com no máximo 34 letras por linha, para não quebrar no celular. Tabela mais larga vira lista.
 
 ## No app (só para o Inglês)
 - Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).

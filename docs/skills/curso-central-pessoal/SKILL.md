@@ -118,6 +118,13 @@ O problema real a resolver e o que entregar no fim.
 12. `# Projeto:` (um por curso, na última parte): enunciado em texto e 3 a 6 entregas `- [ ]`. Concluído no app, vai para Carreira › Currículo.
 13. Formulário pronto (o usuário cola um formulário para converter): arquivo com `area: Formulários`, uma trilha e um tópico com o nome do formulário, e `#### Questionário` com TODAS as perguntas na ordem, sem inventar; pergunta aberta vira `Resposta: (livre)` se não houver resposta certa.
 
+14. O questionário e as perguntas aparecem como texto puro: sem **negrito** nem `código` neles. A posição da opção certa varia ao longo do curso.
+15. Bloco de código com até 34 letras por linha, para caber no celular.
+
+## No repositório do Central Pessoal
+
+- As partes ficam em `docs/cursos/<curso>/`. Depois de escrever: `node --experimental-strip-types scripts/cursos.ts` (gera o arquivo do link direto) e `node --test --experimental-strip-types src/cursosProntos.test.ts` (confere tudo).
+
 ## Verificação antes de entregar
 
 - Cabeçalho completo e `id` igual ao das outras partes.
