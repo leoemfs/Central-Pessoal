@@ -174,7 +174,7 @@ function ExportDocView({ doc }: { doc: ExportDoc }) {
           <div className="pr-cover-foot">
             {doc.name && <b>{doc.name}</b>}
             <span>{doc.date}</span>
-            <span className="pr-app">Central Pessoal · Estudos</span>
+            <span className="pr-app">MyKhaos · Estudos</span>
           </div>
         </section>
       )}

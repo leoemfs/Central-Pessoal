@@ -30,7 +30,7 @@ export function AjudaPage() {
   const guides = visibleGuides((m) => isHidden(data, m));
   return (
     <>
-      <PageHeader title="Como usar o app" subtitle="O jeito de andar pelo app e um guia rápido de cada módulo." />
+      <PageHeader title="Como usar o app" subtitle="MyKhaos, meu caos organizado: o jeito de andar pelo app e um guia rápido de cada módulo." />
       <Cols>
       <section className="card">
         <div className="card-head">

@@ -11153,7 +11153,7 @@ body:has(.jn-open-fs) .toasts {
   width: 72px;
 }
 
-/* ---------- E35.1: computador em faixas (menu | meio). Prévia "CP Hub no computador", 16/11 ---------- */
+/* ---------- E35.1: computador em faixas (menu | meio). Prévia "MyKhaos no computador", 16/11 ---------- */
 @media (min-width: 900px) {
   /* Menu: topo fixo (marca + busca), lista que rola, pé fixo (conta + Configurações). */
   .side-top {

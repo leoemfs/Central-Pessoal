@@ -102,7 +102,7 @@ quando ela está vazia (certo); o app lembra a última aba de Finanças; com um 
 - **Cartão:** a compra no dia do fechamento (Uber, 05/01) foi para a fatura de **fevereiro**, como manda
   a regra. Fevereiro mostra R$ 1.832 (aluguel fixo R$ 1.800 que se repete + Uber R$ 32).
 - **Hábito:** o dia esquecido (06/01) fica cinza e a sequência recomeça: 🔥 4 no dia 14 (07 a 10/01). Certo.
-- **Backup:** o arquivo `cp-hub-backup-2027-01-08.json` tem exatamente o que está no aparelho
+- **Backup:** o arquivo `mykhaos-backup-2027-01-08.json` tem exatamente o que está no aparelho
   (despesas, receitas, cartão, caixinha, hábito, notas, diário, agenda, tarefa, lista, preços,
   estudos, humor e dias de uso). A tela mostra "Último: 08/01/2027".
 - **Celular novo:** importando o backup num aparelho vazio, tudo ficou igual ao arquivo, e Finanças de

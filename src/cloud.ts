@@ -333,7 +333,7 @@ function withCalendar(d: AppData, p: Partial<AppData['settings']['googleCalendar
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
 
-/** Agenda "Central Pessoal": acha a guardada ou cria (e guarda o id nas configurações). */
+/** Agenda "MyKhaos": acha a guardada ou cria (e guarda o id nas configurações). */
 async function ensureCalendar(token: string, d: AppData): Promise<string> {
   const saved = d.settings.googleCalendar.calendarId;
   if (saved && (await calendarExists(token, saved))) return saved;
@@ -342,7 +342,7 @@ async function ensureCalendar(token: string, d: AppData): Promise<string> {
   return id;
 }
 
-/** N9.5 + N9.6: agenda "CP Hub" (só de ida) e lista "CP Hub" do Google Tarefas (ida e volta). */
+/** N9.5 + N9.6: agenda "MyKhaos" (só de ida) e lista "MyKhaos" do Google Tarefas (ida e volta). */
 async function syncCalendar(token: string, d: AppData) {
   const g = d.settings.googleCalendar;
   if (!g.on) return;
@@ -370,7 +370,7 @@ async function syncTasks(token: string, d: AppData) {
   if (fromGoogle) mergeSink(fromGoogle);
 }
 
-/** N9.5: deixa a agenda "CP Hub" igual ao que o app tem (só de ida). */
+/** N9.5: deixa a agenda "MyKhaos" igual ao que o app tem (só de ida). */
 async function syncEvents(token: string, d: AppData) {
   const calId = await ensureCalendar(token, d);
   const today = todayISO();
@@ -408,7 +408,7 @@ export async function enableCalendar(): Promise<'ok' | 'cancelado' | 'erro'> {
   }
 }
 
-/** Desliga os lembretes; com `removeCalendar`, apaga a agenda "Central Pessoal" do Google. */
+/** Desliga os lembretes; com `removeCalendar`, apaga a agenda "MyKhaos" do Google. */
 export async function disableCalendar(removeCalendar: boolean): Promise<void> {
   const d = getData();
   if (!d) return;

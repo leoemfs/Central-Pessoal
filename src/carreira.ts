@@ -556,7 +556,7 @@ export function normalizeResumeItem(x: Record<string, unknown>): ResumeItem {
     id: x.id as string,
     kind: RESUME_IDS.includes(x.kind as ResumeKind) ? (x.kind as ResumeKind) : 'conquista',
     title: str(x.title),
-    org: str(x.org),
+    org: (str(x.org)).replace('(CP Hub)', '(MyKhaos)'),
     from: month(x.from),
     to: month(x.to),
     note: str(x.note),
