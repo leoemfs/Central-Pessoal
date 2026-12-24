@@ -1,11 +1,7 @@
 {
   "name": "central-pessoal",
   "private": true,
-<<<<<<< HEAD
   "version": "0.334.0",
-=======
-  "version": "0.333.0",
->>>>>>> origin/main
   "type": "module",
   "description": "Central Pessoal — finanças, diário, agenda e organização pessoal em um só lugar.",
   "scripts": {
