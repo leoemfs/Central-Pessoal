@@ -8,6 +8,7 @@ export const STUDY_STEPS: GuideStep[] = [
     title: 'Escolher',
     text: [
       'Tudo começa por um **curso**. Em **Importar curso**, o app monta um pedido para você colar numa IA; ela devolve um arquivo e o app cria o curso inteiro: trilhas, tópicos, textos, perguntas e projeto.',
+      'Para começar já, toque em **Adicionar** no **Curso do app: Inglês Completo**, no topo da mesma tela: do zero ao A1, com perguntas e provas. Quando sair uma parte nova, o cartão avisa.',
       'Os cursos ficam na **Biblioteca**. Abra um e toque em **Começar**: o app cria o ciclo com os tópicos na ordem do curso.',
     ],
     to: 'Importar um curso',
@@ -18,7 +19,8 @@ export const STUDY_STEPS: GuideStep[] = [
     title: 'Estudar',
     text: [
       'Toque em **Estudar agora**, no cartão **Hoje** ou na página do curso: o app abre o texto do próximo tópico e liga o **Foco** em Pomodoro (25 min de foco e 5 de pausa).',
-      'Anote no próprio texto, como num caderno. O tempo de foco conta na Revisão e dá Inteligência na Jornada.',
+      'Anote no próprio texto, como num caderno. O tempo de foco conta na **meta da Semana**, na Revisão e dá Inteligência na Jornada.',
+      'Com **10 minutos** de Foco, o horário da Semana e o bloco **Estudos** da rotina ficam feitos sozinhos. Tem um hábito de estudar? Edite e escolha **Estudos** em Ligado a uma prática.',
     ],
     to: 'Abrir a Biblioteca',
     go: 'estudos/biblioteca',

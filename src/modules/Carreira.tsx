@@ -5,7 +5,7 @@ import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
-import { addDays, formatDate, formatMoney, relativeDay, todayISO, uid } from '../utils';
+import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
@@ -36,6 +36,7 @@ import {
   postponeMeeting,
   restoreMeetingDate,
   openTodos,
+  todoHomes,
   REPEAT_OPTIONS,
   salaryChanges,
   salaryIncomeFrom,
@@ -53,7 +54,10 @@ import {
   openJobs,
   OUTCOMES,
   reopenJob,
-  setStage,
+  jobSalary,
+  moveStage,
+  removeTodo,
+  undoStage,
   stageCounts,
   stageIndex,
   stageLabel,
@@ -462,7 +466,9 @@ function removeChange(id: string) {
 }
 
 function MeetingRow({ m, past, onOpen }: { m: Meeting; past?: boolean; onOpen: () => void }) {
-  const open = m.todos.filter((t) => !t.done).length;
+  // Combinado levado para a próxima da série conta só nela.
+  const home = todoHomes(useStore().data.career.meetings);
+  const open = m.todos.filter((t) => !t.done && home.get(t.id) === m.id).length;
   return (
     <li>
       <button type="button" className={`row career-plain${past ? ' career-past' : ''}`} onClick={onOpen}>
@@ -483,16 +489,20 @@ function MeetingRow({ m, past, onOpen }: { m: Meeting; past?: boolean; onOpen: (
   );
 }
 
-/** Registrar entrada, promoção, aumento ou novo emprego. Pergunta antes de mexer em Finanças. */
-function ChangeSheet({ onClose }: { onClose: () => void }) {
+/**
+ * Registrar entrada, promoção, aumento ou novo emprego. Pergunta antes de mexer em Finanças.
+ * E79: com `job` (vaga encerrada como Contratado), já vem com cargo, empresa e salário dela, e pode ir junto para o currículo.
+ */
+function ChangeSheet({ job, onClose }: { job?: JobApp; onClose: () => void }) {
   const { data, update } = useStore();
   const work = currentWork(data.career.changes);
-  const [kind, setKind] = useState<CareerChangeKind>(work ? 'aumento' : 'entrada');
+  const [kind, setKind] = useState<CareerChangeKind>(job && work ? 'novoemprego' : work ? 'aumento' : 'entrada');
   const [date, setDate] = useState(todayISO());
-  const [role, setRole] = useState(work?.role ?? '');
-  const [company, setCompany] = useState(work?.company ?? '');
-  const [cents, setCents] = useState(Math.round((work?.salary ?? 0) * 100));
+  const [role, setRole] = useState(job ? job.role : (work?.role ?? ''));
+  const [company, setCompany] = useState(job ? job.company : (work?.company ?? ''));
+  const [cents, setCents] = useState(Math.round((job ? (jobSalary(job.salary) ?? 0) : (work?.salary ?? 0)) * 100));
   const [note, setNote] = useState('');
+  const [toResume, setToResume] = useState(true);
   const [toFinance, setToFinance] = useState(true);
   const salary = cents / 100;
   const salaryChanged = salary > 0 && salary !== (work?.salary ?? 0);
@@ -502,7 +512,11 @@ function ChangeSheet({ onClose }: { onClose: () => void }) {
   function save() {
     const c: CareerChange = { id: uid(), date, kind, role: role.trim(), company: company.trim(), salary, note: note.trim() };
     update((d) => {
-      const next = { ...d, career: { ...d.career, changes: [...d.career.changes, c] } };
+      const saved = { ...d, career: { ...d.career, changes: [...d.career.changes, c] } };
+      const next =
+        job && toResume && c.role
+          ? upsertResume({ id: uid(), kind: 'experiencia', title: c.role, org: c.company, from: date.slice(0, 7), to: '', note: '', cycleId: null, createdAt: new Date().toISOString() })(saved)
+          : saved;
       return income && toFinance ? applySalaryToFinance(next, salary, date) : next;
     });
     notify('Registrado', income && toFinance ? 'Entrada de salário atualizada em Finanças.' : CHANGE_LABEL[kind]);
@@ -511,7 +525,7 @@ function ChangeSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title={work ? 'Registrar mudança' : 'Cargo atual'}
+      title={job ? 'Novo emprego' : work ? 'Registrar mudança' : 'Cargo atual'}
       onClose={onClose}
       footer={
         <button type="button" className="btn primary block" onClick={save} disabled={!role.trim() && !company.trim() && !salary}>
@@ -520,6 +534,7 @@ function ChangeSheet({ onClose }: { onClose: () => void }) {
       }
     >
       <div className="stack">
+        {job && <p className="muted small" style={{ margin: 0 }}>Parabéns! A vaga já está encerrada. Confira os dados e salve para atualizar o seu Trabalho atual.</p>}
         <Group label="O que mudou">
           <Chips label="O que mudou" options={(Object.keys(CHANGE_LABEL) as CareerChangeKind[]).map((k) => ({ value: k, label: CHANGE_LABEL[k] }))} value={kind} onChange={setKind} />
         </Group>
@@ -532,12 +547,17 @@ function ChangeSheet({ onClose }: { onClose: () => void }) {
         <Field label="Empresa">
           <input className="input" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Onde você trabalha" />
         </Field>
-        <Field label="Salário mensal" hint={pct !== null ? `${pct >= 0 ? '+' : ''}${pct}% sobre o anterior` : 'Opcional. Fica escondido na tela até você tocar.'}>
+        <Field label="Salário mensal" hint={pct !== null ? `${pct >= 0 ? '+' : ''}${pct}% sobre o anterior` : job?.salary.trim() && !cents ? `Na vaga: ${job.salary.trim()}` : 'Opcional. Fica escondido na tela até você tocar.'}>
           <MoneyInput cents={cents} onChange={setCents} label="Salário mensal" />
         </Field>
         <Field label="Observação">
           <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: dissídio + mérito" />
         </Field>
+        {job && (
+          <div className="job-ask">
+            <Toggle checked={toResume} onChange={setToResume} label="Pôr também no Currículo, em Experiência" />
+          </div>
+        )}
         {income && (
           <div className="job-ask">
             <Toggle checked={toFinance} onChange={setToFinance} label={`Atualizar também a receita "${income.description}" em Finanças a partir de ${formatDate(income.date)}`} />
@@ -705,7 +725,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                 <PageMenuButton
                   label={`Opções de ${t.text || 'combinado'}`}
                   items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
-                  onPick={(a) => (a === 'remover' ? set({ todos: m.todos.filter((x) => x.id !== t.id) }) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                  onPick={(a) => (a === 'remover' ? update(removeTodo(t.id)) : virar(a, t.text, fromTodo(m.id, t.id)))}
                 />
               </li>
             ))}
@@ -932,6 +952,7 @@ export function VagasPage({ route }: ViewProps) {
 function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const { data, update } = useStore();
   const [closing, setClosing] = useState(false);
+  const [hired, setHired] = useState(false);
   const j = data.career.jobs.find((x) => x.id === id);
   if (!j) return null;
   const today = todayISO();
@@ -951,7 +972,15 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
     }
   }
 
+  /** Muda a etapa; se o passo antigo saiu junto, avisa, com Desfazer. */
+  function move(next: JobApp) {
+    if (!j) return;
+    update(saveJob(next));
+    if (j.nextDate && !next.nextDate) notify(stageLabel(next.stage), `Saiu o passo que já passou: ${j.next.trim() || 'sem nome'}, ${formatDate(j.nextDate)}.`, { action: { label: 'Desfazer', fn: () => update(undoStage(j)) } });
+  }
+
   const outcome = OUTCOMES.find((o) => o.id === j.outcome);
+  if (hired) return <ChangeSheet job={j} onClose={onClose} />;
 
   return (
     <Sheet title={isBlankJob(j) ? 'Nova vaga' : jobTitle(j)} onClose={close} badge={outcome ? <Pill tone={outcome.tone}>{outcome.label}</Pill> : undefined}>
@@ -981,7 +1010,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
             <Group label="Etapa">
               <div className="job-steps" role="radiogroup" aria-label="Etapa">
                 {STAGES.map((s) => (
-                  <button key={s.id} type="button" role="radio" aria-checked={j.stage === s.id} className={stageIndex(s.id) < stageIndex(j.stage) ? 'done' : j.stage === s.id ? 'cur' : ''} onClick={() => update(saveJob(setStage(j, s.id, today)))}>
+                  <button key={s.id} type="button" role="radio" aria-checked={j.stage === s.id} className={stageIndex(s.id) < stageIndex(j.stage) ? 'done' : j.stage === s.id ? 'cur' : ''} onClick={() => move(moveStage(j, s.id, today, nowTime()))}>
                     <i />
                     {s.label}
                   </button>
@@ -990,7 +1019,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
             </Group>
             <div className="btn-row">
               {j.stage !== 'proposta' && (
-                <button type="button" className="btn primary" onClick={() => update(saveJob(advance(j, today)))}>
+                <button type="button" className="btn primary" onClick={() => move(advance(j, today, nowTime()))}>
                   Avançar etapa
                 </button>
               )}
@@ -1008,7 +1037,8 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
                   onChange={(o) => {
                     update(saveJob(closeJob(j, o, today)));
                     setClosing(false);
-                    notify('Vaga encerrada', o === 'contratado' ? 'Parabéns!' : 'Ela fica guardada em Encerradas.');
+                    if (o === 'contratado') setHired(true);
+                    else notify('Vaga encerrada', 'Ela fica guardada em Encerradas.');
                   }}
                 />
               </div>

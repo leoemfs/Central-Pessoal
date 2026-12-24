@@ -3,6 +3,7 @@ import { go } from '../../router';
 import { ALL_INCLUDES, coursePrompt, fixRequest, formPrompt, INCLUDES, LEVELS, listCourses, readCourse, SIZES, type CourseInclude, type CourseLevel, type CourseSize } from '../../curso';
 import { applyPack, slug, type PackResult, type StudyPack } from '../../studyPack';
 import { CATALOG, type CatTrack } from '../../estudosCatalogo';
+import { CURSOS_DO_APP, situacaoDoCurso, type CursoDoApp } from '../../cursosDoApp';
 import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { nowISO, Path, useStudy } from './shared';
 
@@ -44,6 +45,71 @@ export function CourseCta() {
   );
 }
 
+/** M79: curso escrito no projeto, para todos. O arquivo só é baixado ao tocar em Adicionar. */
+function AppCourseCard({ curso, onLoad }: { curso: CursoDoApp; onLoad: (pack: StudyPack) => void }) {
+  const { study } = useStudy();
+  const [busy, setBusy] = useState(false);
+  const { estado, faltam } = situacaoDoCurso(study, curso);
+  const trilhas = curso.partes.reduce((s, p) => s + p.trilhas.length, 0);
+  const topicos = curso.partes.reduce((s, p) => s + p.topicos, 0);
+  const add = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch(new URL(`estudos/${curso.id}.json`, document.baseURI).href, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const pack = readCourse(await res.text());
+      if (typeof pack === 'string') throw new Error(pack);
+      onLoad(pack);
+    } catch {
+      notify('Não deu para baixar o curso', 'Confira a internet e toque de novo.');
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card st-course-cta st-app-course" aria-label={`Curso do app: ${curso.nome}`}>
+      <div className="st-course-cta-text">
+        <span className="tile-icon st-green">
+          <Icon name={curso.icon} />
+        </span>
+        <div>
+          <div className="st-app-course-top">
+            <span className="muted small">Curso do app</span>
+            {estado === 'completo' && <span className="pill green">Adicionado</span>}
+            {estado === 'parte-nova' && <span className="pill orange">Parte nova</span>}
+          </div>
+          <h2>{curso.nome}</h2>
+          {estado === 'parte-nova' ? (
+            <p className="muted small">
+              Tem {faltam.length === 1 ? 'parte nova' : 'partes novas'}: <b>{faltam.join(', ')}</b>. O que você já fez e anotou fica igual.
+            </p>
+          ) : (
+            <p className="muted small">
+              Do zero ao <b>{curso.partes[curso.partes.length - 1].nivel}</b> · {curso.partes.length} de {curso.total} partes prontas
+            </p>
+          )}
+          {estado === 'novo' && (
+            <p className="muted small">
+              {plural(trilhas, 'trilha', 'trilhas')} · {plural(topicos, 'tópico', 'tópicos')}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="btn-row">
+        {estado !== 'completo' && (
+          <button type="button" className="btn primary small" disabled={busy} onClick={add}>
+            {busy ? 'Adicionando…' : estado === 'novo' ? 'Adicionar' : faltam.length === 1 ? 'Adicionar parte nova' : 'Adicionar partes novas'}
+          </button>
+        )}
+        {estado !== 'novo' && (
+          <a className="btn soft small" href={`#/estudos/curso/${slug(curso.id)}`}>
+            Abrir o curso
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** #/estudos/importar-curso: 1) copiar o prompt, 2) trazer o arquivo da IA, 3) conferir e importar. */
 export function ImportCoursePage() {
   const { study, set } = useStudy();
@@ -60,6 +126,7 @@ export function ImportCoursePage() {
   const [pack, setPack] = useState<StudyPack | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState<PackResult | null>(null);
+  const [fromApp, setFromApp] = useState(false);
   const prompt = coursePrompt(tema, nivel, tamanho, inc);
   const promptBox = useRef<HTMLTextAreaElement>(null);
 
@@ -73,6 +140,13 @@ export function ImportCoursePage() {
       setError('');
       setPack(r);
     }
+  };
+  const doImport = (p: StudyPack) => {
+    const now = nowISO();
+    setDone(applyPack(study, p, now));
+    // Aplica sobre o estudo de agora: o curso do app leva um instante para baixar, e algo pode ter mudado nesse meio-tempo.
+    set((cur) => applyPack(cur, p, now).study);
+    window.scrollTo({ top: 0 });
   };
   const existing = pack ? listCourses(study).find((c) => c.id === pack.id.toLowerCase() || `pk-${c.id}-nb` === `pk-${pack.id}-nb`) : undefined;
   const count = pack
@@ -122,7 +196,11 @@ export function ImportCoursePage() {
             Abrir o curso
           </button>
         </div>
-        <p className="muted small">Curso grande em partes? Peça a próxima parte para a IA (com o mesmo id) e importe aqui de novo: só entra o que for novo.</p>
+        <p className="muted small">
+          {fromApp
+            ? 'Quando sair uma parte nova, ela aparece no cartão do curso, em Importar curso. O que você já fez e anotou fica igual.'
+            : 'Curso grande em partes? Peça a próxima parte para a IA (com o mesmo id) e importe aqui de novo: só entra o que for novo.'}
+        </p>
       </>
     );
   }
@@ -131,6 +209,19 @@ export function ImportCoursePage() {
     <>
       <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: 'Importar curso' }]} />
       <PageHeader title="Importar um curso" subtitle="Uma IA monta o curso; o app transforma em trilhas, notebook, links e mapas." />
+
+      {CURSOS_DO_APP.map((c) => (
+        <AppCourseCard
+          key={c.id}
+          curso={c}
+          onLoad={(p) => {
+            setFromApp(true);
+            setPack(p);
+            setError('');
+            doImport(p);
+          }}
+        />
+      ))}
 
       <section className="card st-step">
         <div className="card-head">
@@ -301,12 +392,7 @@ export function ImportCoursePage() {
                 <button
                   type="button"
                   className="btn primary block"
-                  onClick={() => {
-                    const r = applyPack(study, pack, nowISO());
-                    set(() => r.study);
-                    setDone(r);
-                    window.scrollTo({ top: 0 });
-                  }}
+                  onClick={() => doImport(pack)}
                 >
                   Importar "{pack.nome}"
                 </button>

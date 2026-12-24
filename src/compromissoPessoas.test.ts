@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { eventsWith, isMapLink, joinNames, locationLabel, mapUrl, markMet, metAsks, metAskTitle, metAskYes } from './pessoas.ts';
+import { eventsWith, isMapLink, joinNames, journalMet, locationLabel, mapUrl, markMet, messageInvite, metAsks, metAskTitle, metAskYes, missingPeople, overdueContacts, seeOn, unseeOn, weekCompany } from './pessoas.ts';
 import { allNotices, noticeDone } from './notices.ts';
 import { normalize } from './data.ts';
-import type { AppData, CalendarEvent, Person } from './types.ts';
+import type { AppData, CalendarEvent, JournalEntry, Person } from './types.ts';
 
 const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', address: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
 const E = (o: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'TCC do Pedro', date: '2026-12-17', time: '19:00', location: '', description: '', ...o });
@@ -52,4 +52,59 @@ test('N17.7: Ver no mapa abre o link ou busca o texto', () => {
   assert.equal(isMapLink('https://maps.app.goo.gl/x7Kq'), true);
   assert.equal(locationLabel('https://maps.app.goo.gl/x7Kq'), 'Google Maps');
   assert.equal(locationLabel('Rua A, 10'), 'Rua A, 10');
+});
+
+const J = (o: Partial<JournalEntry> & { day: string }): JournalEntry => {
+  const { day, ...rest } = o;
+  return { ...normalize({ journal: [{ id: 'j', title: 'Dia', content: 'x', createdAt: new Date(`${day}T21:00:00`).toISOString() }] }).journal[0], ...rest };
+};
+
+test('E79: "Com quem foi o dia" conta como Vi no dia do registro; some a pergunta do sino e entra na Revisão', () => {
+  const d = base([P({ id: 'p', name: 'Pedro' }), P({ id: 'a', name: 'Ana' })], [E({ id: 'almoco', people: ['p'] })]);
+  const e = J({ day: '2026-12-17', people: ['p'] });
+  const met = journalMet(d, e, undefined, '2026-12-18');
+  assert.deepEqual([met.day, met.people.map((p) => p.id)], ['2026-12-17', ['p']]);
+  assert.equal(metAsks(d, '2026-12-18').length, 1);
+  const after = seeOn(d, ['p'], met.day);
+  assert.equal(metAsks(after, '2026-12-18').length, 0);
+  assert.deepEqual(weekCompany(after.people, '2026-12-14', '2026-12-20').map((c) => c.person.name), ['Pedro']);
+  // Marcar de novo não muda nada; Desfazer volta ao que era.
+  assert.equal(seeOn(after, ['p'], met.day), after);
+  assert.equal(journalMet(after, e, undefined, '2026-12-18').people.length, 0);
+  assert.deepEqual(unseeOn(after, ['p'], met.day).people, d.people);
+});
+
+test('E79: editar o registro só marca quem entrou agora; dia futuro e Pessoas escondido não marcam', () => {
+  const d = base([P({ id: 'p', name: 'Pedro' }), P({ id: 'a', name: 'Ana' })], []);
+  const before = J({ day: '2026-12-17', people: ['p'] });
+  const ids = (e: JournalEntry, b?: JournalEntry, x = d) => journalMet(x, e, b, '2026-12-18').people.map((p) => p.id);
+  assert.deepEqual(ids({ ...before, content: 'corrigido' }, before), []);
+  assert.deepEqual(ids({ ...before, people: ['p', 'a'] }, before), ['a']);
+  // O registro era de outro dia: o Vi vale no dia certo.
+  assert.deepEqual(ids(J({ day: '2026-12-16', people: ['p'] }), before), ['p']);
+  assert.deepEqual(ids(J({ day: '2026-12-19', people: ['p'] })), []);
+  assert.deepEqual(ids(before, undefined, { ...d, settings: { ...d.settings, hiddenModules: ['pessoas'] } }), []);
+});
+
+test('E79: compromisso com a pessoa segura o aviso de contato, como a visita marcada', () => {
+  const pedro = P({ id: 'p', name: 'Pedro', every: 7, createdAt: '2026-10-01T10:00:00.000Z' });
+  const ana = P({ id: 'a', name: 'Ana', createdAt: '2026-10-01T10:00:00.000Z' });
+  const today = '2026-12-18';
+  const late = (events: CalendarEvent[]) => overdueContacts([pedro, ana], today, events).map((c) => c.person.id);
+  const miss = (events: CalendarEvent[]) => missingPeople([pedro, ana], today, undefined, events).map((m) => m.person.id);
+  assert.deepEqual([late([]), miss([])], [['p'], ['p', 'a']]);
+  const lunch = E({ date: '2026-12-26', people: ['p'] });
+  assert.deepEqual([late([lunch]), miss([lunch])], [[], ['a']]);
+  assert.deepEqual(late([E({ date: today, people: ['p'] })]), []);
+  // Já passou, ou é com outra pessoa: o aviso continua.
+  assert.deepEqual(late([E({ date: '2026-12-17', people: ['p'] })]), ['p']);
+  assert.deepEqual(late([E({ date: '2026-12-26', people: ['a'] })]), ['p']);
+  // O que se repete só segura perto do dia: "todo ano" não cala o ano inteiro.
+  assert.deepEqual(late([E({ date: '2027-06-10', people: ['p'], serie: 's', serieDay: '2027-06-10' })]), ['p']);
+  assert.deepEqual(late([E({ date: '2026-12-24', people: ['p'], serie: 's', serieDay: '2026-12-24' })]), []);
+  assert.equal(messageInvite([pedro, ana], today, [lunch])?.id, 'a');
+  // Pelo sino, de ponta a ponta.
+  const kinds = (d: AppData) => allNotices(d, today, new Date(2026, 11, 18, 9)).filter((n) => n.kind === 'contato').length;
+  assert.equal(kinds(base([pedro], [])), 1);
+  assert.equal(kinds(base([pedro], [lunch])), 0);
 });

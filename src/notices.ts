@@ -212,7 +212,7 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
       });
     }
     // N17.3: contato atrasado (aviso leve). Dispensar vale até o próximo prazo; "Falei hoje" já marca o contato.
-    for (const c of overdueContacts(d.people, today)) {
+    for (const c of overdueContacts(d.people, today, d.events)) {
       const p = c.person;
       const last = lastContact(p);
       out.push({

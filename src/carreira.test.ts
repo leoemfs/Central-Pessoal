@@ -4,7 +4,7 @@ import { applySalaryToFinance, currentWork, nextMeeting, newMeeting, openTodos, 
 import { addIncome } from './incomes.ts';
 import { newProject, postponeMeeting, projectProgress, restoreMeetingDate, syncCareerEvents } from './carreira.ts';
 import { advance, closeJob, closedJobs, newJob, normalizeCareer, openJobs, reopenJob, setStage, stageCounts, waitingDays } from './carreira.ts';
-import { nextStage, saveJob } from './carreira.ts';
+import { jobSalary, moveStage, nextStage, removeTodo, rollMeetings, saveJob, undoStage } from './carreira.ts';
 import { normalize } from './data.ts';
 
 const TODAY = '2026-11-08';
@@ -192,4 +192,52 @@ test('2D widget Vagas: Etapa › avança e para na proposta; salvar mantém a Ag
   assert.equal(up.career.jobs.length, 1);
   assert.equal(up.career.jobs[0].stage, 'enviei');
   assert.deepEqual(saveJob(j)(up).career.jobs, [j]);
+});
+
+test('E79: avançar tira o passo que já passou; o que ainda vem fica; desfazer devolve sem perder o resto', () => {
+  const past = job('a', { stage: 'entrevista', next: 'Entrevista', nextDate: '2026-11-05', nextTime: '10:00' });
+  const to = advance(past, TODAY, '15:00');
+  assert.deepEqual([to.stage, to.next, to.nextDate, to.nextTime], ['proposta', '', null, '']);
+  // Hoje: só depois da hora. Sem hora, o dia já conta.
+  assert.equal(advance({ ...past, nextDate: TODAY, nextTime: '16:00' }, TODAY, '15:00').nextDate, TODAY);
+  assert.equal(advance({ ...past, nextDate: TODAY, nextTime: '14:00' }, TODAY, '15:00').nextDate, null);
+  assert.equal(advance({ ...past, nextDate: TODAY, nextTime: '' }, TODAY, '15:00').nextDate, null);
+  assert.equal(advance({ ...past, nextDate: '2026-11-20' }, TODAY, '15:00').nextDate, '2026-11-20');
+  // Voltar uma etapa não mexe no passo.
+  assert.equal(moveStage(past, 'enviei', TODAY).nextDate, '2026-11-05');
+  let d = saveJob({ ...to, notes: 'anotado depois' })(normalize({ career: { jobs: [past] } }));
+  assert.equal(d.events.length, 0);
+  d = undoStage(past)(d);
+  assert.deepEqual([d.career.jobs[0].stage, d.career.jobs[0].next, d.career.jobs[0].notes, d.events.length], ['entrevista', 'Entrevista', 'anotado depois', 1]);
+});
+
+test('E79: salário da vaga só entra quando é um valor mensal claro', () => {
+  const cases: [string, number | null][] = [['R$ 8.000', 8000], ['8000', 8000], ['R$ 8.500,50 CLT', 8500.5], ['8,5 mil', 8500], ['7k', 7000], ['8.5k', 8500], ['', null], ['A combinar', null], ['R$ 7.000 a R$ 9.000', null], ['R$ 50/hora', null], ['R$ 120 mil por ano', null], ['13', null]];
+  for (const [text, want] of cases) assert.equal(jobSalary(text), want, text);
+});
+
+test('E79: a próxima reunião da série nasce sozinha quando o dia passa', () => {
+  const m = { ...newMeeting('m1', '2026-11-02'), title: '1:1', repeatDays: 7, todos: [{ id: 'a', text: 'Planilha', done: false }, { id: 'b', text: 'Feito', done: true }] };
+  const of = (...ms: object[]) => normalize({ career: { meetings: ms } });
+  // No próprio dia, ainda não.
+  assert.equal(rollMeetings(of(m), '2026-11-02').career.meetings.length, 1);
+  const d = rollMeetings(of(m), '2026-11-03');
+  assert.deepEqual(d.career.meetings.map((x) => [x.id, x.date, x.nextCreated]), [['m1-r2026-11-09', '2026-11-09', false], ['m1', '2026-11-02', true]]);
+  assert.deepEqual(d.career.meetings[0].todos.map((t) => t.id), ['a']);
+  // O combinado levado aparece uma vez só, na mais nova.
+  assert.deepEqual(openTodos(d.career.meetings).map((x) => [x.meeting.id, x.todo.id]), [['m1-r2026-11-09', 'a']]);
+  // Rodar de novo não cria outra; semanas sem abrir o app: só a próxima, no dia fixo.
+  assert.equal(rollMeetings(d, '2026-11-03'), d);
+  const later = rollMeetings(d, '2026-11-25');
+  assert.deepEqual(later.career.meetings.map((x) => x.id), ['m1-r2026-11-30', 'm1-r2026-11-09', 'm1']);
+  // Adiada: conta do dia fixo. Série parada há muito tempo, sem repetição ou já marcada: nada.
+  assert.equal(rollMeetings(of({ ...m, date: '2026-11-04', originalDate: '2026-11-02' }), '2026-11-05').career.meetings[0].date, '2026-11-09');
+  for (const x of [{ ...m, date: '2026-08-01' }, { ...m, repeatDays: 0 }, { ...m, nextCreated: true }]) {
+    const e = of(x);
+    assert.equal(rollMeetings(e, '2026-11-20'), e);
+  }
+  // Excluiu a próxima: não volta. Remover o combinado tira das duas.
+  const gone = { ...d, career: { ...d.career, meetings: d.career.meetings.slice(1) } };
+  assert.equal(rollMeetings(gone, '2026-11-20').career.meetings.length, 1);
+  assert.equal(openTodos(removeTodo('a')(d).career.meetings).length, 0);
 });

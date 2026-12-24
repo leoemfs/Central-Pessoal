@@ -985,7 +985,7 @@ Substitui o redesenho acima: os arquivos `px.ts`, `art.ts`, `artData.ts`, `avata
 - **Provisórios (desenhados pelo Claude até o Leonardo mandar imagem):** Mestra Lume, Nina e esquilo.
 - **Depois:** a N2.20 (abaixo, feita na v0.320.0), movimento nos botões da barra e o pet laranja (6E do plano geral).
 
-### N2.21 Topo menor, sempre numa linha (feito, v0.323.0, 24/12)
+### N2.21 Topo menor, sempre numa linha (feito, v0.325.0, 24/12)
 
 O que incomodava no topo era o **tamanho**. Prévia simples com dois jeitos (`docs/previas/n2.21-topo-hoje-e-novo.png`); o Leonardo escolheu o **A, uma linha sempre**.
 

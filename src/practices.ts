@@ -178,4 +178,6 @@ export const LINK_OPTIONS: { value: string; label: string }[] = [
   { value: 'treino', label: 'Treino' },
   { value: 'caminhada', label: 'Caminhada ou corrida' },
 ];
-export const linkLabel = (link: string) => LINK_OPTIONS.find((o) => o.value === link.split(':')[0])?.label ?? '';
+/** No hábito, além das práticas, dá para ligar a Estudos (E79; `estudosDia.ts`). Na rotina, Estudos é um tipo de bloco à parte. */
+export const HABIT_LINKS = [...LINK_OPTIONS, { value: 'estudos', label: 'Estudos' }];
+export const linkLabel = (link: string) => HABIT_LINKS.find((o) => o.value === link.split(':')[0])?.label ?? '';

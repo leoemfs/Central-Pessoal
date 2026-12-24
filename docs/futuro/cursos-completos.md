@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, parte 1 de 7** (v0.321.1). Próxima: **Inglês, parte 2 (A1)**, junto com o cartão "Curso do app".
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, partes 1 e 2 de 7** (v0.321.1 e v0.323.0), com o cartão "Curso do app". Próxima: **Inglês, parte 3 (A2)**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -32,7 +32,7 @@ O Excel vem primeiro porque está pela metade (a regra é um curso por vez); dep
 Explicado em português, pensado para quem fala português (sons, falsos amigos, erros comuns).
 
 1. ~~**Método e sons**~~ (pronta em 24/12: 2 trilhas, 32 tópicos, 2 provas, 111 materiais e 2 mapas): Como aprender inglês de verdade · Os sons do inglês para brasileiros. Inclui "Descubra seu nível" e uma rotina de 15, 30 e 60 minutos.
-2. **A1, primeiras conversas:** Gramática em uso (to be, artigos, plural, there is, presente simples, can, perguntas) · Vocabulário por situação · Ouvir e falar · Ler e escrever
+2. ~~**A1, primeiras conversas**~~ (pronta em 24/12: 4 trilhas, 41 tópicos, 4 provas, 114 materiais e 2 mapas): Gramática em uso (to be, artigos, plural, there is, presente simples, can, perguntas) · Vocabulário por situação · Ouvir e falar · Ler e escrever
 3. **A2, dia a dia e viagem:** passado simples e contínuo, going to e will, comparações, some/any, should/must/have to · Viagem, compras e saúde · Ouvir e falar · Ler e escrever
 4. **B1, conversar com liberdade:** present perfect, condicionais 1 e 2, used to, passiva, orações relativas, gerúndio e infinitivo · Trabalho e entrevista · Ouvir e falar · Ler e escrever
 5. **B2, trabalhar em inglês:** perfeitos contínuos, condicionais 3 e mistas, discurso indireto, phrasal verbs, collocations · Reuniões e negociação · Podcasts e palestras · Relatórios e e-mails
@@ -59,15 +59,16 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 2. Rodar `node --experimental-strip-types scripts/cursos.ts`: junta as partes em `public/estudos/<id>.json`, o arquivo do link direto.
 3. Rodar `src/cursosProntos.test.ts`: confere perguntas, questionários, provas, materiais e se o arquivo do link está em dia.
 4. **Excel:** todas as contas usam a **planilha de treino** (abas Gastos, Compras, Resumo, Produtos e Pedidos, montadas na parte 2; **Base**, Por categoria, Listas, Dinâmica e Relatório 3 meses, na parte 3; Gráficos, Painel, Contas com a tabela `tbMeses`, Dinâmico e Teste de impressão, na parte 4; Simulação, Cestas, Previsão, Funções, Simulador e Rascunho, na parte 5). A Base é a tabela `tbGastos`: 24 gastos, out 2.000,00 · nov 2.408,00 · dez 2.600,00 = 7.008,00. Cada resultado prometido na aula é calculado de verdade antes de entregar (vale para os outros cursos com contas).
-5. **Inglês:** a referência é o **inglês americano**, com os símbolos de som do dicionário Cambridge (ensinados na parte 1) e uma dica em português. Diferença britânica só quando atrapalha. Lista numerada recomeça do 1 depois de um bloco ou título: numerar cada bloco por conta própria e dar o gabarito por bloco.
+5. **Inglês:** a referência é o **inglês americano**, com os símbolos de som do dicionário Cambridge (ensinados na parte 1) e uma dica em português. Diferença britânica só quando atrapalha. Lista numerada recomeça do 1 depois de um bloco ou título: numerar cada bloco por conta própria e dar o gabarito por bloco. **Nome de trilha leva o nível** ("Ouvir e falar no A1"), porque o app identifica a trilha pelo nome e ele não pode se repetir entre as partes. **Parte nova pronta:** acrescentar uma linha em `partes`, em `src/cursosDoApp.ts` (nível, trilhas e número de tópicos), para o cartão avisar "Parte nova"; `src/cursosDoApp.test.ts` confere.
 6. Bloco de código com no máximo 34 letras por linha, para não quebrar no celular. Tabela mais larga vira lista.
 
-## No app (só para o Inglês)
+## No app (só para o Inglês): feito na v0.323.0
 - Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).
 - As partes novas aparecem no mesmo cartão ("Tem parte nova: adicionar"), usando o importador atual.
 - O arquivo do curso é baixado só ao tocar, para não pesar a abertura do app.
 - Cursos pessoais **nunca** entram nessa lista.
 - Linha em `src/novidades.ts` e no guia "Como usar" de Estudos.
+- **Como ficou:** `AppCourseCard` em `src/modules/estudos/Cursos.tsx`, com a lista em `src/cursosDoApp.ts`. "Parte nova" aparece quando falta **uma parte inteira**; quem excluiu só uma trilha não é incomodado.
 
 **Afeta:** Estudos (Importar, Biblioteca, Revisar). Pelas ligações que já existem, também Jornada (recompensas de estudo) e Carreira (projeto e ciclos no currículo). Sem campo novo previsto.
 
