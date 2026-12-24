@@ -70,10 +70,10 @@
 ## Etapa 6. Jornada (por último)
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **6A Pequenos** | missão "Comece 5 coisas com 2 minutos" (Destravar) · widget Missão do dia (E81) · tirar o "em breve" do pet Golem (o chefe dele já existe; conferir) · topo da Jornada (E47 parte 3: dizer o que incomodou) | P | 💡 ❓ |
-| **6B Campanha** | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✅ |
+| **6A Pequenos** | ~~missão "Começar 5 coisas com 2 minutos" (Destravar)~~ · ~~widget Missão do dia (E81)~~ · ~~pet Golem sem o "em breve"~~ (feitos, v0.316.0; os 4 pets de região agora chegam ao vencer o chefe) · **falta** o topo da Jornada (E47 parte 3: dizer o que incomodou) | P | ❓ |
+| ~~**6B Campanha**~~ | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✔️ feito (v0.316.0, 24/12) |
 | **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
-| **6D Remasterização da pixel art (N2.19)** | 1) prévia 3, telas montadas · 2) Fase 1 cena, personagem, casas e gatinho · 3) Fase 2 barra, baús e moedas · 4) Fase 3 os 49 itens · 5) Fase 4 rostos, mapa e chefões · 6) Fase 5 os outros 15 pets, mini games e Bichinho. Falta a imagem do **esquilo**. Muitas peças já estão desenhadas em `futuro/pixel-art-nova/` | G, em 6 | 👀 |
+| ~~**6D Remasterização da pixel art (N2.19)**~~ | As 5 fases de uma vez: cena, personagem, casas, 16 pets, barra, baús, moedas, 49 itens, rostos, mapa, chefões, Bichinho e mini games. Se o Leonardo mandar as imagens, trocar 3 desenhos provisórios: **Mestra Lume, Nina e esquilo** (P) | G | ✔️ feito (v0.316.0, 24/12) |
 | **6E Depois da remasterização** | roupas com formato próprio · movimento nos botões da barra · pet laranja inspirado no Claude | M | 💡 |
 
 ## O que preciso que você responda
