@@ -74,7 +74,7 @@
 | ~~**6B Campanha**~~ | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✔️ feito (v0.318.0, 24/12) |
 | **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
 | ~~**6D Remasterização da pixel art (N2.19)**~~ | As 5 fases de uma vez: cena, personagem, casas, 16 pets, barra, baús, moedas, 49 itens, rostos, mapa, chefões, Bichinho e mini games. Se o Leonardo mandar as imagens, trocar 3 desenhos provisórios: **Mestra Lume, Nina e esquilo** (P) | G | ✔️ feito (v0.318.0, 24/12) |
-| **6E Depois da remasterização** | roupas com formato próprio · movimento nos botões da barra · pet laranja inspirado no Claude | M | 💡 |
+| **6E Depois da remasterização** | **N2.20** redesenhar 5 pontos: botas, roupas com formato próprio, baús de bronze e prata, casa de pedra e castelo (✅ aprovado em 24/12, sessão nova) · movimento nos botões da barra (💡) · pet laranja inspirado no Claude (💡) | M | ✅ em parte |
 
 ## O que preciso que você responda
 - ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
