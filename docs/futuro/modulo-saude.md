@@ -61,8 +61,8 @@ A ideia é ter a dieta **dentro** do módulo, para seguir no dia a dia.
 ## Divisão para construir
 Ordem sugerida (cada parte com versão, testes e PR próprios):
 1. **N1.0 Prévia visual:** versão P feita em 11/11 (Hoje, Consultas e check-ups, Dieta): https://claude.ai/artifact/LJRc3AgwWsTmuA8ymQCqEv. Aprovada pelo Leonardo; o resto (Histórico, menu do +, cartão no Início, Remédios, Medidas e selo no hábito) segue o documento.
-2. **N1.1 Água e Sono:** pronto na v0.66 (15/11). Barra Hoje · Saúde · Histórico; + registra sono. Ficou para depois: hábito "dormir no horário" marcado pelo sono e cartão da Saúde no Início.
-3. **N1.2 Dieta:** pronto na v0.67 (15/11). Ficou para depois: hábito "Seguir a dieta" marcado sozinho, linha na Revisão semanal, lista de compras em Listas, lembretes das refeições e ponto na Jornada.
+2. **N1.1 Água e Sono:** pronto na v0.66 (15/11). Barra Hoje · Saúde · Histórico; + registra sono. Ficou para depois: ~~hábito "dormir no horário" marcado pelo sono~~ (v0.314.0) e cartão da Saúde no Início.
+3. **N1.2 Dieta:** pronto na v0.67 (15/11). Ficou para depois: ~~hábito "Seguir a dieta" marcado sozinho~~ (v0.314.0), linha na Revisão semanal, lista de compras em Listas, lembretes das refeições e ponto na Jornada.
 4. **N1.3 Remédios:** pronto na v0.70 (15/11). Lembrete = aviso no Google Agenda na hora de cada dose (próximos 14 dias), enquanto não há notificações próprias (N3). "Na hora" ficou como "todas as doses do dia" para a Jornada (mais gentil). Ficou para depois: estoque (quantos comprimidos sobram) e aviso de recompra. **05/12 (v0.157.0):** \"a cada X horas\" (primeira dose + intervalo que divide o dia) e \"por N dias\" (fim e total calculados; o último dia completa as doses). Ciclo com pausa (21/7) anotado para depois.
 5. **N1.4 Consultas, exames e check-ups:** pronto na v0.71 (16/11, junto com N1.5). Agenda sozinha (`syncHealthEvents`, origem `saude/`); "Já fui" com retorno, pedidos de exame e repetir; check-up vencido sem consulta marcada vira "Marcar: …" hoje na Agenda. Abas da casa passaram a ser Dia (água e sono) · Dieta · Remédios · Consultas · Medidas (6 abas não cabiam).
 6. **N1.5 Peso e medidas:** pronto na v0.71. Escondidos por padrão (Mostrar/Esconder na aba), gráfico de linha sem cor de bom/ruim, medidas próprias; nunca no Início e sem pontos na Jornada.
@@ -96,9 +96,9 @@ Saúde é um **módulo próprio**, não uma aba do Núcleo nem da Agenda:
 | Hábito (Núcleo) | Dado mora em | Como se ligam |
 |---|---|---|
 | Beber água (meta em ml) | Saúde › Água | o mesmo número: tocar "+250 ml" no cartão do hábito soma em Saúde, e somar em Saúde enche o anel do hábito |
-| Dormir no horário | Saúde › Sono | marcado sozinho quando o sono registrado começa até o horário do hábito |
+| Dormir no horário | Saúde › Sono | marcado sozinho ao deitar até o horário do hábito, com 15 min de tolerância; sem horário no hábito, vale o de Você (v0.314.0) |
 | Tomar remédio | Saúde › Remédios | marcado sozinho quando todos os "tomei" do dia estão feitos |
-| Seguir a dieta | Saúde › Dieta | marcado sozinho quando as refeições "segui" chegam à meta do dia (ex.: 4 de 5) |
+| Seguir a dieta | Saúde › Dieta | marcado sozinho com todas as refeições do dia respondidas e no máximo 1 exceção (v0.314.0) |
 | Treinar | Núcleo › Corpo (fichas) | já é assim: concluir a ficha marca o hábito. Saúde só **mostra** os dias com treino no resumo, sem guardar nada |
 
 **Como fica para quem usa:**

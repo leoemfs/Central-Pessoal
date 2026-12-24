@@ -5,7 +5,7 @@
  * - O modelo "Todos os dias" (base) soma os blocos dele aos de qualquer dia (é para onde vão os rituais com horário).
  */
 import type { AppData, BlockMark, BlockPiece, Habit, NightOption, Rotinas, RoutineBlock, RoutineLight, DayModel } from './types.ts';
-import { dosesOn } from './remedios.ts';
+import { doseGroups, doseNames, dosesOn, type Dose } from './remedios.ts';
 import { addDays, fromISO, todayISO } from './utils.ts';
 import { amountOn, isAuto, isPaused, isQuantity, isScheduled, setAmount } from './habits.ts';
 
@@ -621,11 +621,13 @@ export interface OutsideBlock {
   /** Endereço que abre a origem. */
   to: string;
   meta: string;
+  /** Remédio: as doses desse horário, para marcar "Tomei" na própria linha (E79). */
+  doses?: Dose[];
 }
 
 /**
  * Blocos de fora do dia: compromissos com horário da Agenda, consultas da Saúde, reuniões e entregas da Carreira
- * (todos em `events`) e as doses de remédio com horário. Os horários de estudo do cronograma ficam de fora:
+ * (todos em `events`) e as doses de remédio com horário (as da mesma hora numa linha só). Os horários de estudo do cronograma ficam de fora:
  * o bloco de Estudos da rotina já cuida deles. Lembretes de notas também ficam de fora.
  */
 export function outsideFor(d: Pick<AppData, 'events' | 'health'>, day: string): OutsideBlock[] {
@@ -637,8 +639,12 @@ export function outsideFor(d: Pick<AppData, 'events' | 'health'>, day: string): 
     if (!source || o.startsWith(STUDY_SLOT)) continue;
     out.push({ id: `ev-${e.id}`, start: e.time, end: fromMin(toMin(e.time) + OUTSIDE_MIN), name: e.title, source, kind: 'evento', to: o || 'agenda/hoje', meta: e.location ? `Compromisso · ${e.location}` : 'Compromisso' });
   }
-  for (const dose of dosesOn(d, day)) {
-    out.push({ id: `rm-${dose.key}`, start: dose.time, end: dose.time, name: dose.med.name || 'Remédio', source: 'Saúde', kind: 'remedio', to: 'saude', meta: dose.taken ? `Tomei às ${dose.taken}` : dose.med.dose || 'Remédio' });
+  for (const { time, doses, open } of doseGroups(dosesOn(d, day))) {
+    const [one] = doses;
+    const many = doses.length > 1;
+    const taken = doses.length - open.length;
+    const meta = !open.length ? `Tomei às ${doses[doses.length - 1].taken}` : many ? `${taken ? `${taken} de ${doses.length} tomados · falta ` : ''}${doseNames(open)}` : one.med.dose || 'Remédio';
+    out.push({ id: `rm-${many ? time : one.key}`, start: time, end: time, name: many ? `${doses.length} remédios` : doseNames(doses), source: 'Saúde', kind: 'remedio', to: 'saudehoje', meta, doses });
   }
   return out.sort((a, b) => toMin(a.start) - toMin(b.start) || a.name.localeCompare(b.name));
 }

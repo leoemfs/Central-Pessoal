@@ -27,6 +27,7 @@ import { ListWidget } from './ListWidgets';
 import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
 import { JournalRhythmCard, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
+import { WidgetHintCard } from './SugestaoWidgets';
 import { isHidden } from '../setup';
 import { useLocked } from '../Cadeado';
 import { cardLocked, pinModuleOf } from '../trancados';
@@ -50,7 +51,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer', agora: 'destravar', jornada: 'jornada' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer', agora: 'destravar', sugestao: 'nucleo', jornada: 'jornada' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -116,6 +117,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />
+    ) },
+    { id: 'sugestao', label: 'Sugestão de widgets', node: (
+      <WidgetHintCard />
     ) },
     { id: 'ritmo', label: 'Convite do Diário', node: (
       <JournalRhythmCard />

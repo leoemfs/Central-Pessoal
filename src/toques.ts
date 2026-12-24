@@ -330,8 +330,8 @@ export function dayToques(d: AppData, today: string, now: string, dismissed: Rec
 }
 
 const WHERE: Record<ToqueId, { to: string; open: string }> = {
-  sono: { to: 'saude', open: 'Registrar' },
-  agua: { to: 'saude', open: 'Abrir' },
+  sono: { to: 'saudehoje', open: 'Registrar' },
+  agua: { to: 'saudehoje', open: 'Abrir' },
   diario: { to: 'diario/nova', open: 'Escrever' },
   jornada: { to: 'jornada', open: 'Ir à Jornada' },
   crescer: { to: 'crescer', open: 'Ler' },

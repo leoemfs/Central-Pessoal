@@ -6584,6 +6584,38 @@ a.row {
 .setup-invite .card-head {
   margin-bottom: 4px;
 }
+/* E79: sugestão de widgets no Início */
+.whint .card-head {
+  margin-bottom: 4px;
+}
+.whint > p {
+  margin: 0;
+}
+.whint-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.whint-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.whint-list li > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.whint-list .btn {
+  flex: none;
+}
+.whint-skip {
+  display: flex;
+  margin: 8px 0 0 auto;
+}
 .rhythm-card {
   display: flex;
   align-items: center;
@@ -15894,36 +15926,34 @@ body:not(.no-glass) .mj-wins.zooming {
 }
 
 /* M60 Saúde rápida: água com barra, sono em dois toques e cochilo. */
+.water-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
 .water-bar {
+  margin-top: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.water-bar > .btn.primary {
+.water-bar > .btn {
+  flex: 1;
   padding-inline: 12px;
   white-space: nowrap;
 }
-.water-amount {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-.water-goal {
-  min-height: 32px;
-  padding: 4px 8px;
-  gap: 2px;
-  white-space: nowrap;
-}
-.water-goal.met {
-  color: var(--green-text);
-}
-.water-minus {
+.water-bar > .water-minus {
   width: 44px;
   padding-inline: 0;
   flex: none;
+}
+.sleep-usual {
+  white-space: nowrap;
+}
+.dose-all {
+  padding-block: 8px;
 }
 .sleep-quick {
   display: flex;

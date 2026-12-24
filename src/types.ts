@@ -427,6 +427,8 @@ export interface Settings {
   sonoWidget: boolean;
   /** E81 (2D): a Rotina de agora já entrou na grade (uma vez; tirar depois não a traz de volta). */
   rotinaWidget: boolean;
+  /** E79: widgets já sugeridos no Início (aceitos ou "Agora não"); não são sugeridos de novo. */
+  widgetHints: string[];
   /** Barra de baixo dentro do módulo: 'fixo' = o favorito fica no lugar dele; 'lado' = o módulo vai para o lado do Início; 'centro' = o módulo vai para o centro. */
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */
@@ -1800,6 +1802,10 @@ export interface HealthData {
   taken: Record<string, Record<string, string>>;
   /** Hábito "tomar remédio" ligado: marcado sozinho quando todas as doses do dia foram tomadas. */
   medsHabitId: string | null;
+  /** E79: hábito "seguir a dieta" ligado: marcado sozinho com o dia todo respondido e no máximo 1 exceção. */
+  dietHabitId: string | null;
+  /** E79: hábito "dormir no horário" ligado: marcado sozinho ao deitar até o horário dele. */
+  sleepHabitId: string | null;
   water: {
     /** Meta do dia e quanto soma cada toque (ml). Valem só sem hábito ligado. */
     goal: number;

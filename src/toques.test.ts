@@ -93,7 +93,7 @@ test('textos: nome do personagem, copos de água e sem repetir em dias seguidos'
 test('dispensar vale só por hoje e cada toque leva à área certa', () => {
   let d = base(['diario', 'sono']);
   const [sono] = dayToques(d, TODAY, '21:00');
-  assert.equal(sono.to, 'saude');
+  assert.equal(sono.to, 'saudehoje');
   d = dismissToques(d, [sono.key], TODAY);
   assert.deepEqual(ids(d, '21:45'), ['diario']);
   assert.equal(dayToques(d, '2026-12-13', '21:45', d.settings.notices.dismissed).length, 2);

@@ -28,6 +28,8 @@ export const NUCLEO_STEPS: GuideStep[] = [
       'Toque no círculo para marcar. A sequência só conta os dias da rotina, e o app avisa para **não falhar duas vezes**.',
       'Tocar no nome abre os detalhes: **pausar**, **arquivar** ou editar.',
       '**Marcar uma vez só**: hábito, água e sono já concluem o bloco ligado a eles na **rotina**, e **Feito** no bloco marca o hábito. Desfazer vale nos dois.',
+      '**Saúde em 1 toque** (aba **Hoje**): **Segui tudo hoje** na dieta (depois mude só as exceções), **Tomei os das 08:00** nos remédios da mesma hora (também na **rotina**), **Foi assim** no sono e **Bati a meta** na água.',
+      '**Hábitos que se marcam sozinhos**: ligue o da **dieta** em **Saúde › Dieta** e o de **dormir no horário** no fim da aba **Hoje**.',
       '**Ritual no automático**: hábito que virou ritual não precisa mais ser marcado; conta como feito e a **Revisão semanal** pergunta se ainda está firme. Para voltar a marcar, ligue **Marcar todo dia** nos detalhes.',
     ],
   },

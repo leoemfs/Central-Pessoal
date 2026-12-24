@@ -5,7 +5,7 @@
  * - Sono: uma noite por dia em que acordou (hora de dormir, de acordar e como acordou).
  * O app só registra: nada de diagnóstico.
  */
-import type { AppData, Habit, HealthData, Nap, SleepEntry, SleepFeel } from './types.ts';
+import type { AppData, Habit, HealthData, Nap, SleepEntry, SleepFeel, SleepOpen } from './types.ts';
 import { setAmount, setAuto } from './habits.ts';
 import { addDays } from './utils.ts';
 import { dietCount, emptyDiet, normalizeDiet, type DietCount } from './dieta.ts';
@@ -22,7 +22,7 @@ export const FEELS: { id: SleepFeel; label: string }[] = [
 ];
 
 export function emptyHealth(): HealthData {
-  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {}, sleepOpen: null, naps: {}, napOpen: null };
+  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, dietHabitId: null, sleepHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {}, sleepOpen: null, naps: {}, napOpen: null };
 }
 
 type Rec = Record<string, unknown>;
@@ -61,6 +61,8 @@ export function normalizeHealth(raw: unknown): HealthData {
     meds: normalizeMeds(raw.meds),
     taken: normalizeTaken(raw.taken),
     medsHabitId: typeof raw.medsHabitId === 'string' && raw.medsHabitId ? raw.medsHabitId : null,
+    dietHabitId: typeof raw.dietHabitId === 'string' && raw.dietHabitId ? raw.dietHabitId : null,
+    sleepHabitId: typeof raw.sleepHabitId === 'string' && raw.sleepHabitId ? raw.sleepHabitId : null,
     water: {
       goal: posNum(w.goal, WATER_GOAL),
       step: posNum(w.step, WATER_STEP),
@@ -97,7 +99,7 @@ export function fairStep(step: number, goal: number): number {
   return step > 0 && step < goal ? step : Math.min(WATER_STEP, goal);
 }
 
-/** M60: tocar na meta marca o dia inteiro de uma vez. */
+/** "Bati a meta" (M60, com nome desde o E79): marca o dia inteiro de uma vez. */
 export function fillWater(day: string) {
   return (d: AppData): AppData => (waterOn(d, day) >= waterSetup(d).goal ? d : setWater(day, waterSetup(d).goal)(d));
 }
@@ -241,6 +243,9 @@ export function openNight(d: Pick<AppData, 'health'>, today: string): { date: st
   const o = d.health.sleepOpen;
   return o && o.date >= addDays(today, -1) && o.date <= today ? o : null;
 }
+
+/** O dia em que se acorda da noite em aberto (deitar depois da meia-noite já é o dia seguinte). É o dia em que o sono fica guardado. */
+export const wakeDayOpen = (o: SleepOpen): string => (Number(o.bed.slice(0, 2)) >= 12 ? addDays(o.date, 1) : o.date);
 
 /** "Vou dormir": grava a hora de deitar. */
 export function goToBed(date: string, time: string) {
