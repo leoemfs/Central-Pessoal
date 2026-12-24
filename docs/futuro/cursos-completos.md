@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: Excel, partes 1 a 4 de 5 (v0.318.1). Próxima: **Excel, parte 5 (Avançado)**.
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2). Próxima: **Inglês, parte 1 (Método e sons)**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -26,7 +26,7 @@ O Excel vem primeiro porque está pela metade (a regra é um curso por vez); dep
 2. ~~**Fórmulas e funções**~~ (pronta em 24/12: 3 trilhas, 29 tópicos, 3 provas, 54 materiais e 2 mapas): Fórmulas sem medo (operadores, `$`, SOMA, MÉDIA, porcentagem, outra aba, erros) · Funções do dia a dia (SE, SES, E/OU, SOMASES, CONT.SES, SEERRO, datas) · Buscar e tratar (PROCV, PROCX, ÍNDICE+CORRESP, textos, ÚNICO, FILTRO, CLASSIFICAR)
 3. ~~**Trabalhando com dados**~~ (pronta em 24/12: 3 trilhas, 28 tópicos, 3 provas, 57 materiais e 2 mapas): Listas e tabelas · Regras visuais, validação e proteção · Tabela dinâmica
 4. ~~**Análise e apresentação**~~ (pronta em 24/12: 3 trilhas, 30 tópicos, 3 provas, 78 materiais e 2 mapas): Gráficos · Painel (dashboard) · Imprimir e compartilhar
-5. **Avançado (nova):** Power Query · Simulações (Atingir Meta, Cenários, Solver), LET e LAMBDA · Macros e IA no Excel · **Projeto:** painel de gastos do zero
+5. ~~**Avançado**~~ (pronta em 24/12: 3 trilhas, 32 tópicos, 3 provas, 99 materiais, 2 mapas e o projeto do curso): Power Query · Simulações (Atingir Meta, Cenários, Solver), LET e LAMBDA · Macros e IA no Excel · **Projeto:** painel de gastos do zero
 
 ### Inglês Completo (id `ingles-completo`, novo, `catalogo: idiomas`): 7 partes
 Explicado em português, pensado para quem fala português (sons, falsos amigos, erros comuns).
@@ -58,7 +58,7 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 1. Escrever em `docs/cursos/<curso>/curso_<tema>_<nivel>_pt-X_de_Y.md` (formato na skill `docs/skills/curso-central-pessoal`).
 2. Rodar `node --experimental-strip-types scripts/cursos.ts`: junta as partes em `public/estudos/<id>.json`, o arquivo do link direto.
 3. Rodar `src/cursosProntos.test.ts`: confere perguntas, questionários, provas, materiais e se o arquivo do link está em dia.
-4. **Excel:** todas as contas usam a **planilha de treino** (abas Gastos, Compras, Resumo, Produtos e Pedidos, montadas na parte 2; **Base**, Por categoria, Listas, Dinâmica e Relatório 3 meses, na parte 3; Gráficos, Painel, Contas com a tabela `tbMeses`, Dinâmico e Teste de impressão, na parte 4). A Base é a tabela `tbGastos`: 24 gastos, out 2.000,00 · nov 2.408,00 · dez 2.600,00 = 7.008,00. A parte 5 continua com ela, e cada resultado prometido na aula é calculado de verdade antes de entregar.
+4. **Excel:** todas as contas usam a **planilha de treino** (abas Gastos, Compras, Resumo, Produtos e Pedidos, montadas na parte 2; **Base**, Por categoria, Listas, Dinâmica e Relatório 3 meses, na parte 3; Gráficos, Painel, Contas com a tabela `tbMeses`, Dinâmico e Teste de impressão, na parte 4; Simulação, Cestas, Previsão, Funções, Simulador e Rascunho, na parte 5). A Base é a tabela `tbGastos`: 24 gastos, out 2.000,00 · nov 2.408,00 · dez 2.600,00 = 7.008,00. Cada resultado prometido na aula é calculado de verdade antes de entregar (vale para os outros cursos com contas).
 5. Bloco de código com no máximo 34 letras por linha, para não quebrar no celular. Tabela mais larga vira lista.
 
 ## No app (só para o Inglês)
