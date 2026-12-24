@@ -174,10 +174,42 @@ export function setStage(j: JobApp, stage: JobStage, today: string): JobApp {
   return { ...j, stage, outcome: null, closedAt: null, history: [...j.history, { stage, date: today }] };
 }
 
+/** O próximo passo marcado já aconteceu? Hoje com hora, só depois dela. */
+const stepIsPast = (j: JobApp, today: string, now: string) => j.nextDate !== null && (j.nextDate < today || (j.nextDate === today && (!j.nextTime || j.nextTime <= now)));
+
+/** Muda a etapa; indo para frente, o passo que já passou sai (E79), para não ficar como atrasado. */
+export function moveStage(j: JobApp, stage: JobStage, today: string, now = '23:59'): JobApp {
+  const next = setStage(j, stage, today);
+  return stageIndex(stage) > stageIndex(j.stage) && stepIsPast(j, today, now) ? { ...next, next: '', nextDate: null, nextTime: '' } : next;
+}
+
 /** Avança uma etapa; na última (proposta) não muda. */
-export function advance(j: JobApp, today: string): JobApp {
+export function advance(j: JobApp, today: string, now?: string): JobApp {
   const i = stageIndex(j.stage);
-  return i >= STAGE_IDS.length - 1 ? j : setStage(j, STAGE_IDS[i + 1], today);
+  return i >= STAGE_IDS.length - 1 ? j : moveStage(j, STAGE_IDS[i + 1], today, now);
+}
+
+/** Desfaz a mudança de etapa (e devolve o passo que saiu), sem mexer no resto da ficha. */
+export function undoStage(before: JobApp) {
+  return (d: AppData): AppData => {
+    const j = d.career.jobs.find((x) => x.id === before.id);
+    if (!j) return d;
+    const { stage, history, outcome, closedAt, next, nextDate, nextTime } = before;
+    return saveJob({ ...j, stage, history, outcome, closedAt, next, nextDate, nextTime })(d);
+  };
+}
+
+/** Salário mensal escrito na vaga ("R$ 8.000", "8,5 mil", "7k"). Faixa, por hora, por ano ou "a combinar": null (melhor digitar). */
+export function jobSalary(text: string): number | null {
+  const t = text.toLowerCase();
+  if (/hora|\/ ?h\b|\bano\b|anual|\bdia\b|di[áa]ria/.test(t)) return null;
+  const found = t.match(/\d+(?:[.,]\d+)*(?:\s*(?:k|mil)\b)?/g) ?? [];
+  if (found.length !== 1) return null;
+  const thousands = /k|mil/.test(found[0]);
+  const digits = found[0].replace(/[^\d.,]/g, '');
+  // Ponto com 3 casas é milhar ("8.000"); com 1 ou 2, decimal ("8.5 mil").
+  const value = Number(digits.replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.')) * (thousands ? 1000 : 1);
+  return Number.isFinite(value) && value >= 300 ? value : null;
 }
 
 /** A etapa seguinte; nulo na última (proposta). */
@@ -355,7 +387,17 @@ export function splitMeetings(ms: Meeting[], today: string) {
 }
 
 /** Combinados ainda abertos, de todas as reuniões. */
-export const openTodos = (ms: Meeting[]) => ms.flatMap((m) => m.todos.filter((t) => !t.done).map((t) => ({ meeting: m, todo: t })));
+/** O combinado que foi levado para a próxima da série mora na reunião mais nova (E79): aparece uma vez só nas listas. */
+export function todoHomes(ms: Meeting[]): Map<string, string> {
+  const home = new Map<string, Meeting>();
+  for (const m of ms) for (const t of m.todos) if (!home.has(t.id) || m.date > home.get(t.id)!.date) home.set(t.id, m);
+  return new Map([...home].map(([id, m]) => [id, m.id]));
+}
+
+export const openTodos = (ms: Meeting[]) => {
+  const home = todoHomes(ms);
+  return ms.flatMap((m) => m.todos.filter((t) => !t.done && home.get(t.id) === m.id).map((t) => ({ meeting: m, todo: t })));
+};
 
 /**
  * Próxima reunião da série: mesma pauta-base, N dias depois, sem anotações;
@@ -366,6 +408,34 @@ export function nextMeeting(m: Meeting, id: string): Meeting | null {
   // Adiada: a série continua no dia fixo (conta da data original).
   const base = m.originalDate ?? m.date;
   return { ...m, id, date: addDays(base, m.repeatDays), notes: '', files: [], todos: m.todos.filter((t) => !t.done), nextCreated: false, originalDate: null, eventId: null };
+}
+
+/** Série parada há mais tempo que isto não volta sozinha (duas vezes "A cada 4 semanas", com folga). */
+export const SERIES_DAYS = 60;
+
+/**
+ * E79: passou o dia de uma reunião que se repete, a próxima nasce sozinha (de hoje em diante, no dia fixo da série).
+ * Roda ao abrir o app (`store.tsx`). O id sai da série e da data: dois aparelhos criam a mesma reunião, não duas.
+ * Quem já tocou em "Marcar a próxima", ou excluiu a próxima, não recebe outra.
+ */
+export function rollMeetings(d: AppData, today: string): AppData {
+  const add: Meeting[] = [];
+  const done = new Set<string>();
+  for (const m of d.career.meetings) {
+    if (!m.repeatDays || m.nextCreated || m.date >= today || isBlankMeeting(m) || dayDiff(m.date, today) > SERIES_DAYS) continue;
+    let date = addDays(m.originalDate ?? m.date, m.repeatDays);
+    while (date < today) date = addDays(date, m.repeatDays);
+    const id = `${m.id.replace(/-r\d{4}-\d{2}-\d{2}$/, '')}-r${date}`;
+    done.add(m.id);
+    if (!d.deleted[id] && ![...d.career.meetings, ...add].some((x) => x.id === id)) add.push({ ...nextMeeting(m, id)!, date });
+  }
+  if (!done.size) return d;
+  return { ...d, career: { ...d.career, meetings: [...add, ...d.career.meetings.map((m) => (done.has(m.id) ? { ...m, nextCreated: true } : m))] } };
+}
+
+/** Tira o combinado de todas as reuniões da série em que ele está. */
+export function removeTodo(id: string) {
+  return (d: AppData): AppData => ({ ...d, career: { ...d.career, meetings: d.career.meetings.map((m) => (m.todos.some((t) => t.id === id) ? { ...m, todos: m.todos.filter((t) => t.id !== id) } : m)) } });
 }
 
 /** Adia só esta reunião (N8.7): guarda o dia fixo; voltar para ele desfaz o adiamento. */

@@ -33,3 +33,30 @@ export function cameFrom(d: AppData, from: string | undefined): { label: string;
   }
   return null;
 }
+
+/**
+ * E79: o combinado e a tarefa que veio dele são a mesma coisa: concluir um conclui o outro, e desmarcar reabre os dois.
+ * Vale também para o combinado levado para a próxima reunião da série (o mesmo id nas duas). Chamado em `umaVez.ts`.
+ */
+export function syncMeetingTodos(prev: AppData, next: AppData): AppData {
+  if (prev.tasks === next.tasks && prev.career.meetings === next.career.meetings) return next;
+  const moved = new Map<string, boolean>();
+  const todoOf = (from: string | undefined) => (from?.startsWith('combinado/') ? from.split('/')[2] : undefined);
+  const tasks = new Map(prev.tasks.map((t) => [t.id, t.done]));
+  for (const t of next.tasks) {
+    const id = todoOf(t.from);
+    if (id && tasks.has(t.id) && tasks.get(t.id) !== t.done) moved.set(id, t.done);
+  }
+  const todos = new Map(prev.career.meetings.flatMap((m) => m.todos.map((t): [string, boolean] => [`${m.id}/${t.id}`, t.done])));
+  for (const m of next.career.meetings) for (const t of m.todos) if (todos.has(`${m.id}/${t.id}`) && todos.get(`${m.id}/${t.id}`) !== t.done) moved.set(t.id, t.done);
+  if (!moved.size) return next;
+  const off = (id: string | undefined, done: boolean) => id !== undefined && moved.has(id) && moved.get(id) !== done;
+  let d = next;
+  if (next.career.meetings.some((m) => m.todos.some((t) => off(t.id, t.done))))
+    d = { ...d, career: { ...d.career, meetings: d.career.meetings.map((m) => (m.todos.some((t) => off(t.id, t.done)) ? { ...m, todos: m.todos.map((t) => (off(t.id, t.done) ? { ...t, done: !t.done } : t)) } : m)) } };
+  if (next.tasks.some((t) => off(todoOf(t.from), t.done))) {
+    const at = new Date().toISOString();
+    d = { ...d, tasks: d.tasks.map((t) => (off(todoOf(t.from), t.done) ? { ...t, done: !t.done, doneAt: t.done ? null : at } : t)) };
+  }
+  return d;
+}
