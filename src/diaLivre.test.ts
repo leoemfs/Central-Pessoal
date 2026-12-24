@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize } from './data.ts';
+import { emptyData, normalize } from './data.ts';
+import type { AppData } from './types.ts';
 import { endFreeDay, FREE_REST_MS, freeCardHidden, freeDayProgress, freeInMenu, freeInviteShown, hideFreeCard, isFreeDay, startFreeDay } from './diaLivre.ts';
 import { habitStreak, isScheduled } from './habits.ts';
 import { allNotices } from './notices.ts';
@@ -95,4 +96,27 @@ test('barra de percurso: quanto passou e quanto falta', () => {
   assert.equal(p.left, '9h40');
   assert.ok(Math.abs(p.done - 860 / 1440) < 1e-9);
   assert.equal(freeDayProgress(new Date(2026, 10, 10, 23, 35)).left, '25 min');
+});
+
+test('chave do Dia livre: instalação nova desligada; quem já usava segue como estava', () => {
+  assert.equal(normalize(undefined).settings.freeDayOn, false);
+  assert.equal(normalize(emptyData()).settings.freeDayOn, false);
+  assert.equal(base().settings.freeDayOn, true);
+  // Quem tinha tirado o cartão do Início continua sem ele, agora pela chave; religar mostra o convite de novo.
+  const old = normalize({ version: 2, settings: { cards: { inicio: { order: ['perfil'], hidden: ['livre', 'ritmo'] } } } });
+  assert.equal(old.settings.freeDayOn, false);
+  assert.deepEqual(old.settings.cards.inicio.hidden, ['ritmo']);
+  const on = normalize({ ...old, settings: { ...old.settings, freeDayOn: true } });
+  assert.equal(on.settings.freeDayOn, true);
+  assert.equal(freeInviteShown(on, T, Date.now()), true);
+});
+
+test('chave desligada: sem convite no Início e sem opção no ⋮, mesmo arrastado ou nas 72h; dia livre já ligado continua', () => {
+  const at = Date.parse('2026-11-10T10:00:00');
+  const off = (d: AppData): AppData => normalize({ ...d, settings: { ...d.settings, freeDayOn: false } });
+  for (const d of [base(), hideFreeCard(T)(base()), endFreeDay(T)(startFreeDay(T, at)(base()))]) {
+    assert.equal(freeInviteShown(off(d), T, at + 1), false);
+    assert.equal(freeInMenu(off(d), T, at + 1), false);
+  }
+  assert.equal(isFreeDay(off(startFreeDay(T, at)(base())), T), true);
 });

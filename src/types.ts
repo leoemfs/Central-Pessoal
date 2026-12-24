@@ -521,6 +521,8 @@ export interface Settings {
   asList: ListScreen[];
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
+  /** Dia livre (Chutar o balde) ligado em Configurações › Início. Desligado: sem convite no Início e sem a opção no ⋮. */
+  freeDayOn: boolean;
   /** Dia em que o cartão do Dia livre foi arrastado para fora do Início (volta no dia seguinte). */
   freeCardHiddenOn: string;
   /** Quando o dia livre foi ligado pela última vez (ms): o convite some do Início por 72h. 0 = nunca. */

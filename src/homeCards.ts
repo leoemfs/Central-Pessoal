@@ -15,10 +15,12 @@ export const HOME_SCREEN = 'inicio';
 export interface HomeCard extends WidgetInfo {
   /** Convite que aparece só às vezes: fica em cima da grade, fora dela. */
   invite?: boolean;
+  /** Tem chave própria em Configurações › Início: não entra na lista de widgets. */
+  ownSwitch?: boolean;
 }
 
 export const HOME_CARDS: HomeCard[] = [
-  { id: 'livre', label: 'Dia livre', invite: true },
+  { id: 'livre', label: 'Dia livre', invite: true, ownSwitch: true },
   { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
   // E79: sugere os widgets Hábitos de hoje e Remédios a quem usa cada um (`widgetSugestao.ts`).
@@ -92,7 +94,7 @@ export function homeToggles(
 ): { id: string; label: string; on: boolean }[] {
   const g = homeGrid(grid, layout);
   const hidden = new Set(layout?.hidden ?? []);
-  return HOME_CARDS.filter((c) => !c.lock && !(c.mod && hiddenModules.includes(c.mod)) && homeCardOn(modes, c.id)).map((c) => ({
+  return HOME_CARDS.filter((c) => !c.lock && !c.ownSwitch && !(c.mod && hiddenModules.includes(c.mod)) && homeCardOn(modes, c.id)).map((c) => ({
     id: c.id,
     label: c.label,
     on: c.invite ? !hidden.has(c.id) : inGrid(g, c.id),
