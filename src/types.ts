@@ -511,6 +511,8 @@ export interface Settings {
   journalOrder: 'recentes' | 'antigos';
   /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
   notesView: 'grade' | 'lista';
+  /** E71: práticas de Mente e Treino (Corpo e mente) em grade de 2 cartões por linha (padrão) ou em lista. */
+  practiceView: 'grade' | 'lista';
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
   /** Dia em que o cartão do Dia livre foi arrastado para fora do Início (volta no dia seguinte). */

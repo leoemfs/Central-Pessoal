@@ -794,6 +794,12 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
 
 // ---------- Abas Mente e Corpo do Núcleo ----------
 
+/** E71: lista de práticas em grade de 2 por linha ou em lista; a troca fica no ⋮ de Corpo e mente. */
+export function PracticeList({ children }: { children: ReactNode }) {
+  const { data } = useStore();
+  return <div className={`practice-list${data.settings.practiceView === 'lista' ? '' : ' as-grid'}`}>{children}</div>;
+}
+
 export function PracticeRow({ icon, tone, title, meta, rec, onClick }: { icon: IconName; tone: string; title: string; meta: string; rec?: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`practice-row${rec ? ' rec' : ''}`} onClick={onClick}>
@@ -852,11 +858,11 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
         <div className="card-head">
           <h2>Meditações guiadas</h2>
         </div>
-        <div className="practice-list">
+        <PracticeList>
           {Object.entries(GUIDED).map(([k, g]) => (
             <PracticeRow key={k} icon="heart" tone="var(--blue-text)" title={g.title} meta={`${g.minutes} min · ${g.steps.length} passos`} rec={rec.guided === k} onClick={() => open({ kind: 'guided', id: k })} />
           ))}
-        </div>
+        </PracticeList>
       </section>
         ) },
         { id: 'respiracao', label: 'Respiração', node: (
@@ -865,11 +871,11 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           <h2>Respiração</h2>
           <span className="muted small">uns 2 minutos</span>
         </div>
-        <div className="practice-list">
+        <PracticeList>
           {Object.entries(BREATH).map(([k, b]) => (
             <PracticeRow key={k} icon="repeat" tone="var(--blue-text)" title={b.title} meta={b.sub} rec={rec.breath === k} onClick={() => open({ kind: 'breath', id: k })} />
           ))}
-        </div>
+        </PracticeList>
       </section>
         ) },
         { id: 'gratidao', label: 'Três coisas boas de hoje', node: (
@@ -921,11 +927,11 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
         <div className="card-head">
           <h2>Alongamentos guiados</h2>
         </div>
-        <div className="practice-list">
+        <PracticeList>
           {Object.entries(STRETCH).map(([k, x]) => (
             <PracticeRow key={k} icon="smile" tone="var(--accent-text)" title={x.title} meta={`${x.minutes} min · ${x.moves.length} movimentos`} rec={rec.stretch === k} onClick={() => open({ kind: 'stretch', id: k })} />
           ))}
-        </div>
+        </PracticeList>
       </section>
         ) },
         { id: 'yoga', label: 'Yoga', node: <YogaCard open={open} /> },

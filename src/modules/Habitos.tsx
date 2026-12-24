@@ -174,7 +174,14 @@ export function Habitos({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   const guideOff = data.settings.guidesOff.includes('nucleo');
   // E43: "Como usar Núcleo" no ⋮ (a busca entra por último sozinha).
+  const practiceGrid = data.settings.practiceView !== 'lista';
   usePageMenu([
+    (tab === 'mente' || tab === 'corpo') && {
+      id: 'vista',
+      label: practiceGrid ? 'Ver em lista' : 'Ver em grade',
+      icon: practiceGrid ? 'list' : 'grid',
+      run: () => update((d) => ({ ...d, settings: { ...d.settings, practiceView: practiceGrid ? 'lista' : 'grade' } })),
+    },
     { id: 'guia', label: 'Como usar Corpo e mente', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'nucleo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'nucleo') } })) },
   ]);
