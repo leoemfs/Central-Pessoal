@@ -104,6 +104,7 @@ for sid,tit,z,grupos in S:
   secs.append((sid,tit,f,n,f'<section id="{sid}"><h2>{html.escape(tit)} <small>{f} de {n}</small></h2>{body}</section>'))
 nav=''.join(f'<a href="#{sid}">{html.escape(t)} <small>{f}/{n}</small></a>' for sid,t,f,n,_ in secs)
 H=f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo final da pixel art</title>
+<meta name="claude:search" content="Catálogo com todas as artes em pixel art de um jogo de RPG: personagem vestido, pets e suas cores, itens, casas, cenário, mapa, chefões, baús, ícones e objetos. Cada peça aparece num cartão com nome e tamanho, sobre fundo escuro, com um menu de seções no topo. Também chamado de galeria ou folha de sprites.">
 <style>
 :root{{color-scheme:dark}}*{{box-sizing:border-box}}body{{margin:0;background:#0b0a10;color:#ece8f7;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 header{{padding:20px 16px 8px;max-width:1100px;margin:auto}}h1{{margin:0 0 4px;font-size:24px}}header p{{margin:4px 0;color:#a9a3bf}}

@@ -18,6 +18,7 @@ import { NpcDialog } from './JornadaFala';
 import { confetti } from './jornadaFx';
 
 const NPC_NAMES = { lume: 'Mestra Lume', nina: 'Nina, a mercadora', tork: 'Tork, o ferreiro' } as const;
+/** Enfeites do mapa (em %). Os que ficariam em cima do caminho não aparecem. */
 const DECOR: [number, number, MapDecor][] = [
   [6, 44, 'arvore'],
   [92, 57, 'pinheiro'],
@@ -26,9 +27,9 @@ const DECOR: [number, number, MapDecor][] = [
   [6, 15, 'pinheiro'],
   [12, 18, 'pinheiro'],
   [48, 33, 'arvore'],
-  [88, 91, 'arvore'],
+  [94, 80, 'arvore'],
   [50, 92, 'pedra'],
-  [55, 72, 'pinheiro'],
+  [47, 63, 'pinheiro'],
   [92, 9, 'pedra'],
   [7, 68, 'pedra'],
 ];
@@ -93,14 +94,18 @@ export function CampanhaView() {
     const done = state.camp.cleared.some((c) => c.id === v.chapters[i].id);
     for (let k = 1; k < 9; k++) {
       const t = k / 9;
-      path.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 4, done });
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 4;
+      // Embaixo da região vem o nome dela: ali o caminho para, para não passar por trás das letras.
+      if (!(Math.abs(x - b.x) < 16 && y - b.y > 2 && y - b.y < 9)) path.push({ x, y, done });
     }
   }
+  const decor = DECOR.filter(([x, y]) => path.every((s) => Math.hypot((s.x - x) * 3.8, (s.y - y) * 5) > 24));
   return (
     <>
       <div className="jn-cp-map" role="group" aria-label="Mapa da campanha" style={{ backgroundImage: `url(${mapSrc()})`, backgroundSize: MAP_TILE }}>
-        <img className="jn-cp-decor" alt="" src={lakeSrc()} width={LAKE_W} style={{ left: '47%', top: '53%' }} />
-        {DECOR.map(([x, y, id], i) => (
+        <img className="jn-cp-decor" alt="" src={lakeSrc()} width={LAKE_W} style={{ left: '84%', top: '94%' }} />
+        {decor.map(([x, y, id], i) => (
           <img key={i} className="jn-cp-decor" alt="" src={mapDecorSrc(id)} width={MAP_DECOR[id]} style={{ left: `${x}%`, top: `${y}%` }} />
         ))}
         {path.map((s, i) => (
