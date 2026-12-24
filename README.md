@@ -1,6 +1,6 @@
 # MyKhaos (Central Pessoal)
 
-**Nome do app: MyKhaos**, com a frase *Meu caos organizado* (desde a v0.334.0, E92). O nome visual anterior foi aposentado e não deve voltar a aparecer; ele só existe no código para ler dados antigos (`tasksSync.ts`, `gtasks.ts`, `backupSenha.ts`, `carreira.ts`). O endereço, o repositório e os nomes internos (banco de dados, arquivos no Drive) continuam "Central Pessoal" / `central-pessoal`.
+**Nome do app: MyKhaos**, com a frase *Meu caos organizado* (desde a v0.334.0, E92). **Ícone:** um K preto no fundo verde (v0.336.0). O nome visual anterior foi aposentado e não deve voltar a aparecer; ele só existe no código para ler dados antigos (`tasksSync.ts`, `gtasks.ts`, `backupSenha.ts`, `carreira.ts`). O endereço, o repositório e os nomes internos (banco de dados, arquivos no Drive) continuam "Central Pessoal" / `central-pessoal`.
 
 Aplicativo pessoal para organizar a vida num lugar só: **finanças, diário, agenda, tarefas, hábitos e anotações**.
 O usuário registra; o app organiza, calcula e mostra o que importa no Início.
