@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0 e sessão 2 (Corpo e mente B) na v0.314.0 (24/12).** Próxima: sessão 3, Início (P).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0 e sessão 3 (Início) na v0.315.0 (24/12).** Próxima: sessão 4, Finanças (P).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -30,6 +30,17 @@ Aprovado na conversa em 24/12, sem prévia. Tudo com **Desfazer**.
 - **Conta nova** (pela conta dos 57, sem medir de novo): água 8 → **1**, dieta 7 → **2**, remédios da mesma hora 4 → **2** (ou 1 no widget), sono 2 → **1**. Com o treino da sessão 1, o dia completo cai de 57 para cerca de **28** toques.
 
 **Ficou de fora:** o Plano de sono do M64 (meta com cochilos, faixas e duração), que pede uma sessão só dele.
+
+## Como ficou a sessão 3 (v0.315.0)
+Aprovado na conversa em 24/12 (cartão no topo do Início), sem prévia. Regras em `src/widgetSugestao.ts`.
+
+- **Cartão Marcar com 1 toque**, junto dos outros convites do Início: **Pôr no Início** em cada widget e **Agora não** para fechar. Os dois têm **Desfazer**.
+- **Hábitos de hoje:** sugerido a quem marcou algum hábito nos últimos 7 dias. Rituais no automático não contam, porque não pedem toque. Ao aceitar, a escolha vira **Os dois**: widget no Início e aviso no sino.
+- **Remédios:** sugerido a quem tem remédio em uso (sem fim, ou com fim de hoje em diante).
+- **Onde entra:** logo depois da Água e do Sono (ou da Rotina). Widget que já está numa pilha não sai dela.
+- **Não aparece** para quem já tem o widget (no Início ou na coluna do computador), para quem desligou os hábitos em Avisos e widgets, nem com Corpo e mente guardado ou trancado.
+- **Cada widget é sugerido uma vez só** (`widgetHints` nas configurações). Quem disse Agora não aos hábitos ainda pode receber a sugestão de Remédios, se começar um tratamento.
+- Dá para desligar em Configurações › Início › **Sugestão de widgets**.
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
@@ -93,7 +104,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 |---|---|---|---|
 | ~~**1**~~ ✔️ v0.313.0 | **Corpo e mente A: marcar uma vez só** | Hábito marcado conclui o bloco (e desfazer desfaz) · sono e meta de água concluem o bloco deles · **Já treinei** (conta na meta sem abrir a ficha) · **Fiz tudo** na ficha de treino. Resolve 1 a 4 | M |
 | ~~**2**~~ ✔️ v0.314.0 | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
-| **3** | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
+| ~~**3**~~ ✔️ v0.315.0 | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
 | **4** | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
 | **5** | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
 | **6** | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
@@ -106,5 +117,6 @@ As propostas são ideias: cada sessão começa detalhando a sua e pedindo o OK.
 
 ## Dá para fazer hoje, sem construir nada
 - **Água:** em Corpo e mente › Hoje, tocar na **meta** (o "2.000 ml") marca o dia inteiro.
+- **Hábitos e remédios:** desde a v0.315.0, o Início sugere os dois widgets sozinho. À mão:
 - **Hábitos:** no Início, ⋮ › **Avisos e widgets**, pôr Hábitos de hoje como **Widget**: cada um vira 1 toque no Início.
 - **Remédios:** no Início, ⋮ › Personalizar › **+ Adicionar widget** › Remédios: 1 toque por dose.
