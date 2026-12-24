@@ -4,6 +4,7 @@
  * - Ciclo = seleção pessoal de tópicos de uma trilha. Criar, mudar ou concluir um ciclo nunca mexe na trilha.
  * - Recomendações ("estude X antes") são só avisos.
  */
+import { renameCourses } from './nomeCursos.ts';
 import { normalizeFiles } from './attachments.ts';
 import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyProject, StudyQuestion, StudyQuizItem, StudyStatus } from './types.ts';
 import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } from './foco.ts';
@@ -426,7 +427,7 @@ function normalizeProject(raw: unknown): StudyProject | null {
 }
 
 export function normalizeStudy(raw: unknown): StudyData {
-  const r = isRec(raw) ? raw : {};
+  const r = renameCourses(isRec(raw) ? raw : {});
   const now = new Date().toISOString();
   return {
     archived: strs(r.archived),

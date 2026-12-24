@@ -12,13 +12,13 @@ F = {
  'undo': ('Pro Git: desfazendo coisas', 'https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-coisas', 'livro', ''),
  'lgb': ('Learn Git Branching (jogo interativo)', 'https://learngitbranching.js.org/?locale=pt_BR', 'curso', 'Aprende jogando, em português.'),
  'commits': ('Conventional Commits', 'https://www.conventionalcommits.org/pt-br/v1.0.0/', 'site', 'Um padrão para mensagens de commit.'),
- 'repo': ('O repositório do Central Pessoal', 'https://github.com/leoemfs/Central-Pessoal', 'site', 'O seu próprio projeto, para praticar lendo.'),
+ 'repo': ('O repositório do MyKhaos', 'https://github.com/leoemfs/Central-Pessoal', 'site', 'O seu próprio projeto, para praticar lendo. No GitHub, ele se chama Central-Pessoal.'),
 }
 
 def page(serve, como, exemplo, cuidados, exercicio, prompt):
     md = "## Para que serve\n" + serve + "\n## Como funciona\n" + como
     if exemplo:
-        md += "\n## No Central Pessoal\n" + exemplo
+        md += "\n## No MyKhaos\n" + exemplo
     md += "\n## Cuidados\n" + "\n".join("- " + c for c in cuidados)
     md += "\n## Exercício\n" + exercicio + "\n## Prompt para praticar\n> " + prompt + "\n"
     return md
@@ -30,15 +30,15 @@ def topic(nome, fontes, *a):
 topic("Controle de versão: o que é Git e o que é GitHub", ['progit1', 'ghdocs'],
  "Guardar **cada versão** do projeto, saber o que mudou, quem mudou e por quê, e poder voltar atrás. É o \"Ctrl+Z\" do projeto inteiro, com histórico para sempre.",
  "- **Git** é o programa que guarda as versões. Roda no seu computador (ou na máquina do Claude na nuvem).\n- **GitHub** é o site que guarda uma cópia do repositório na internet e acrescenta colaboração: PRs, revisão, issues, automações (Actions) e sites (Pages).\n- Cada versão salva é um **commit**: uma foto do projeto com uma mensagem.\n- O Git é **distribuído**: cada cópia tem o histórico inteiro.",
- "O Central Pessoal tem centenas de commits. Cada versão do app (v0.16, v0.17... v0.64) virou um ou mais commits e um PR no GitHub. Ao mesclar, o GitHub publica o app sozinho.",
+ "O MyKhaos tem centenas de commits. Cada versão do app (v0.16, v0.17... v0.64) virou um ou mais commits e um PR no GitHub. Ao mesclar, o GitHub publica o app sozinho.",
  ["Git ≠ GitHub: dá para usar Git sem GitHub, mas não o contrário.", "O histórico é público num repositório público: nada de senhas ou dados pessoais.", "Commits pequenos e frequentes contam a história melhor do que um commit gigante."],
- "Abra o repositório do Central Pessoal no GitHub e encontre: quantos commits ele tem, o último commit e quem fez.",
+ "Abra o repositório do MyKhaos no GitHub e encontre: quantos commits ele tem, o último commit e quem fez.",
  "Explique a diferença entre Git e GitHub com uma analogia do dia a dia e depois com um exemplo real de um app pessoal publicado no GitHub Pages.")
 
 topic("Instalar e configurar o Git", ['install', 'progit1'],
  "Deixar o Git pronto no seu computador, com o seu nome e e-mail nos commits.",
  "1. Instale pelo site oficial (no Windows, o Git for Windows já traz o Git Bash).\n2. Confira: `git --version`.\n3. Diga quem você é (vale para todos os projetos):\n```\ngit config --global user.name \"Leonardo\"\ngit config --global user.email \"seu-email@exemplo.com\"\n```\n4. Nome padrão do ramo principal: `git config --global init.defaultBranch main`.\n5. Veja tudo: `git config --list`.",
- "Nos commits do Central Pessoal você vê dois autores: você (quando mescla pelo GitHub) e o Claude (`Co-Authored-By`), porque as conversas na nuvem configuram o autor assim.",
+ "Nos commits do MyKhaos você vê dois autores: você (quando mescla pelo GitHub) e o Claude (`Co-Authored-By`), porque as conversas na nuvem configuram o autor assim.",
  ["Use no `user.email` o mesmo e-mail da conta do GitHub, para os commits aparecerem no seu perfil.", "O GitHub permite um e-mail \"noreply\" para esconder o seu e-mail real.", "Configuração `--global` vale para todos os projetos; sem ela, só para o projeto atual."],
  "Instale o Git, configure nome e e-mail e mostre o resultado de `git config --list`.",
  "Vou instalar o Git no Windows pela primeira vez. Me guie passo a passo, incluindo as opções do instalador que um iniciante deve escolher e como conferir se deu certo.")
@@ -48,7 +48,7 @@ topic("O repositório: criar, clonar e a pasta .git", ['progit2', 'repo'],
  "- `git init`: transforma a pasta atual num repositório (cria a pasta escondida `.git`).\n- `git clone <endereço>`: baixa um repositório inteiro, com todo o histórico.\n- A pasta `.git` é o \"cofre\": guarda todas as versões. **Não mexa nela à mão.**\n- `git status`: o comando que você mais vai usar. Mostra o que mudou.",
  "```\ngit clone https://github.com/leoemfs/Central-Pessoal.git\ncd Central-Pessoal\ngit status\n```\nCada conversa do Claude na nuvem começa exatamente assim: clonando o repositório.",
  ["Apagar a pasta `.git` apaga o histórico local.", "Não crie um repositório dentro de outro.", "Clone por HTTPS no começo: é o mais simples."],
- "Clone o Central Pessoal, rode `git status` e `git log --oneline -5` e anote o que aparece.",
+ "Clone o MyKhaos, rode `git status` e `git log --oneline -5` e anote o que aparece.",
  "Me explique o que existe dentro da pasta .git de um repositório (em alto nível, sem detalhes internos demais) e por que clonar traz o histórico inteiro.")
 
 topic("As três áreas: trabalho, preparação e histórico", ['progit2', 'lgb'],
@@ -62,9 +62,9 @@ topic("As três áreas: trabalho, preparação e histórico", ['progit2', 'lgb']
 topic("Commits e boas mensagens", ['commits', 'repo'],
  "Salvar versões que contam uma história fácil de entender depois, por você ou por outra pessoa.",
  "- Um commit = uma mudança com sentido completo (\"corrige o total da fatura\", não \"várias coisas\").\n- Mensagem: uma primeira linha curta dizendo **o que** mudou; se precisar, uma linha em branco e depois o **porquê**.\n- Padrão comum (Conventional Commits): `feat:`, `fix:`, `docs:`.\n- `git commit --amend` corrige o último commit, mas **só antes de enviar**.",
- "O Central Pessoal usa o código do item e a versão: \"N2.4 (v0.60): Arsenal, provador, loja...\". Assim, o histórico conversa com a Central.",
+ "O MyKhaos usa o código do item e a versão: \"N2.4 (v0.60): Arsenal, provador, loja...\". Assim, o histórico conversa com a Central.",
  ["Mensagens como \"ajustes\" ou \"wip\" não ajudam ninguém.", "Não misture assuntos num commit só.", "Não use `--amend` em commits que já foram enviados."],
- "Leia os últimos 20 commits do Central Pessoal (`git log --oneline -20`) e escolha o melhor e o pior título. Reescreva o pior.",
+ "Leia os últimos 20 commits do MyKhaos (`git log --oneline -20`) e escolha o melhor e o pior título. Reescreva o pior.",
  "Aqui estão 5 mensagens de commit minhas. Reescreva cada uma num formato bom e explique a regra que você usou: [cole as mensagens]")
 
 topic("Ver o histórico e as diferenças", ['progit2'],
@@ -86,12 +86,12 @@ topic("Desfazer com segurança", ['undo', 'lgb'],
 topic(".gitignore: o que não entra no Git", ['ignore', 'gitignore'],
  "Manter fora do Git o que não é código: bibliotecas baixadas, arquivos gerados, senhas e arquivos pessoais.",
  "- O arquivo `.gitignore`, na raiz, lista padrões a ignorar:\n```\nnode_modules/\ndist/\n.env\n*.log\n```\n- `node_modules/`: as bibliotecas (o `npm install` baixa de novo).\n- `dist/`: o app montado (o GitHub Actions gera na hora de publicar).\n- `.env`: chaves e senhas, **nunca** no Git.",
- "Abra o `.gitignore` do Central Pessoal e veja o que ele deixa de fora. Por isso o repositório é leve, mesmo o app usando várias bibliotecas.",
+ "Abra o `.gitignore` do MyKhaos e veja o que ele deixa de fora. Por isso o repositório é leve, mesmo o app usando várias bibliotecas.",
  ["O `.gitignore` não tira do Git o que já foi commitado: aí precisa de `git rm --cached arquivo`.", "Se uma senha já foi commitada, troque a senha: o histórico guarda tudo.", "Use os modelos prontos do GitHub para cada linguagem."],
  "Escreva um `.gitignore` para um projeto Node com React e compare com o modelo oficial do GitHub.",
  "Explique o que deve e o que não deve ir para o Git num projeto React com Vite, com um .gitignore comentado linha por linha.")
 
-topic("O caminho de uma mudança no Central Pessoal", ['repo', 'ghdocs'],
+topic("O caminho de uma mudança no MyKhaos", ['repo', 'ghdocs'],
  "Juntar tudo da trilha e ver o fluxo real, do pedido até o app atualizado no seu celular.",
  "1. A conversa clona o repositório (`git clone`) e trabalha num **ramo** próprio.\n2. Antes de começar, traz o que há de novo no `main` (`git fetch` e `git merge`).\n3. Edita, testa e faz commits (`git add`, `git commit`).\n4. Envia o ramo ao GitHub (`git push`).\n5. Abre um **PR** do ramo para o `main`.\n6. Você revisa e **mescla**.\n7. O GitHub Actions monta e publica no GitHub Pages.\n8. O app no celular se atualiza ao fechar e abrir.",
  "Os passos 5 a 7 são o assunto da próxima trilha (GitHub e colaboração) e da trilha de Actions e Pages.",
@@ -106,9 +106,9 @@ pack = {
  "temas": [{"nome": "Curso de GitHub completo", "trilhas": [{
    "nome": "Git do zero",
    "descricao": "Controle de versão na prática: instalar, commits, histórico, desfazer com segurança e o caminho de uma mudança.",
-   "pagina": "## Sobre esta trilha\nA base de tudo: o Git no seu computador. Cada página tem **para que serve**, **como funciona**, um exemplo **do próprio Central Pessoal**, cuidados, um **exercício** e um **prompt para praticar**.\n\n> Dica: o jogo **Learn Git Branching** (nas fontes) ajuda muito a visualizar.\n\n> Próximas trilhas: GitHub e colaboração, Automação e publicação, Segurança e boas práticas, GitHub com IA. Chegam pelo mesmo link.",
+   "pagina": "## Sobre esta trilha\nA base de tudo: o Git no seu computador. Cada página tem **para que serve**, **como funciona**, um exemplo **do próprio MyKhaos**, cuidados, um **exercício** e um **prompt para praticar**.\n\n> Dica: o jogo **Learn Git Branching** (nas fontes) ajuda muito a visualizar.\n\n> Próximas trilhas: GitHub e colaboração, Automação e publicação, Segurança e boas práticas, GitHub com IA. Chegam pelo mesmo link.",
    "topicos": T}]}],
- "notebook": {"nome": "Curso de GitHub", "descricao": "Git e GitHub do zero ao fluxo usado no Central Pessoal."},
+ "notebook": {"nome": "Curso de GitHub", "descricao": "Git e GitHub do zero ao fluxo usado no MyKhaos."},
  "fontes": [{"titulo": v[0], "url": v[1], "tipo": v[2], "nota": v[3]} for v in F.values()],
  "mapas": [{"nome": "Git e GitHub", "raiz": {"texto": "Git e GitHub", "filhos": [
    {"texto": "Git (no computador)", "filhos": [{"texto": "Trabalho → preparação → histórico"}, {"texto": "commit, log, diff"}, {"texto": "restore, revert, stash"}, {"texto": ".gitignore"}]},

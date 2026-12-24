@@ -1,11 +1,11 @@
 ---
 name: "curso-central-pessoal"
-description: "Cria cursos em .md para importar no app Central Pessoal (módulo Estudos), no formato central-pessoal/curso, dividido em partes numeradas."
+description: "Cria cursos em .md para importar no app MyKhaos (Central Pessoal, módulo Estudos), no formato central-pessoal/curso, dividido em partes numeradas."
 ---
 
-# Cursos para o Central Pessoal (módulo Estudos)
+# Cursos para o MyKhaos (módulo Estudos)
 
-Use esta skill quando o usuário pedir um curso para importar no app Central Pessoal / MyKhaos.
+Use esta skill quando o usuário pedir um curso para importar no app MyKhaos (Central Pessoal).
 
 ## Regras de controle da sessão (sempre)
 

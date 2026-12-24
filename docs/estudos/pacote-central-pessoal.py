@@ -19,15 +19,15 @@ src = lambda *k: [F[x][1] for x in k]
 
 PROMPT = "\n## Prompt para estudar com IA\n> {}\n"
 def page(serve, no_app, ideias, exercicio, prompt):
-    md = "## Para que serve\n" + serve + "\n## No Central Pessoal\n" + no_app + "\n## Ideias-chave\n" + "\n".join("- " + i for i in ideias) + "\n## Exercício\n" + exercicio + PROMPT.format(prompt)
+    md = "## Para que serve\n" + serve + "\n## No MyKhaos\n" + no_app + "\n## Ideias-chave\n" + "\n".join("- " + i for i in ideias) + "\n## Exercício\n" + exercicio + PROMPT.format(prompt)
     return md
 
 topicos = [
- ("Mapa do app: o que é o Central Pessoal por dentro", page(
+ ("Mapa do app: o que é o MyKhaos por dentro", page(
    "Ter a visão de cima antes de mergulhar em cada peça. Quem entende o mapa sabe onde procurar quando algo quebra.",
-   "O Central Pessoal é um **site que funciona como app** (PWA). Não tem servidor próprio: tudo roda no navegador do celular e os dados ficam **no aparelho** (IndexedDB), com cópia opcional no Google Drive.\n\nO caminho de uma ação, do toque até ficar salvo:\n1. Você toca num botão de uma tela (`src/modules/...`).\n2. A tela chama uma **regra pura** (`src/finance.ts`, `src/habits.ts`...) que calcula o resultado.\n3. O resultado vira o novo estado em `src/store.tsx` (`update`).\n4. O `store` grava tudo no IndexedDB (`src/db.ts`) com um pequeno atraso, para agrupar mudanças seguidas.\n5. O React redesenha só o que mudou.\n\nPublicação: o código fica no GitHub; ao mesclar um PR, o GitHub Actions (`.github/workflows/deploy.yml`) monta o app e publica no GitHub Pages.",
+   "O MyKhaos é um **site que funciona como app** (PWA). Não tem servidor próprio: tudo roda no navegador do celular e os dados ficam **no aparelho** (IndexedDB), com cópia opcional no Google Drive.\n\nO caminho de uma ação, do toque até ficar salvo:\n1. Você toca num botão de uma tela (`src/modules/...`).\n2. A tela chama uma **regra pura** (`src/finance.ts`, `src/habits.ts`...) que calcula o resultado.\n3. O resultado vira o novo estado em `src/store.tsx` (`update`).\n4. O `store` grava tudo no IndexedDB (`src/db.ts`) com um pequeno atraso, para agrupar mudanças seguidas.\n5. O React redesenha só o que mudou.\n\nPublicação: o código fica no GitHub; ao mesclar um PR, o GitHub Actions (`.github/workflows/deploy.yml`) monta o app e publica no GitHub Pages.",
    ["Sem servidor: menos custo e mais privacidade, mas tudo precisa caber no aparelho.", "Telas (React) e regras (TypeScript puro) ficam separadas.", "Um único objeto de dados (`AppData`, em `src/types.ts`) guarda o app inteiro.", "Cada mudança vira uma versão nova (`package.json`) e um PR."],
-   "Abra o mapa mental \"Arquitetura do Central Pessoal\" deste notebook e acrescente um ramo com o caminho de **uma** ação que você usa todo dia (ex.: marcar um hábito). Escreva os 5 passos com as suas palavras.",
+   "Abra o mapa mental \"Arquitetura do MyKhaos\" deste notebook e acrescente um ramo com o caminho de **uma** ação que você usa todo dia (ex.: marcar um hábito). Escreva os 5 passos com as suas palavras.",
    "Explique, como para um iniciante, o caminho de um toque num botão até o dado ficar salvo num app React que guarda tudo no IndexedDB, sem servidor. Use um exemplo de lista de tarefas e me faça 3 perguntas no fim para eu checar se entendi.")),
  ("HTML, CSS e JavaScript: a base de tudo", page(
    "Todo app web é feito dessas três coisas: **HTML** diz o que existe na tela, **CSS** diz como fica, **JavaScript** diz o que acontece.",
@@ -81,16 +81,16 @@ topicos = [
 
 pack = {
  "formato": "central-pessoal/pacote-de-estudo", "versao": 1,
- "id": "cp-como-foi-feito", "nome": "Como o Central Pessoal foi feito",
+ "id": "cp-como-foi-feito", "nome": "Como o MyKhaos foi feito",
  "area": {"nome": "Desenvolvimento de software", "catalogo": "dev"},
- "temas": [{"nome": "Como o Central Pessoal foi feito", "trilhas": [{
+ "temas": [{"nome": "Como o MyKhaos foi feito", "trilhas": [{
    "nome": "Parte 1: fundamentos e arquitetura",
    "descricao": "O app por dentro: do toque na tela até o dado salvo e publicado.",
    "pagina": "## Sobre esta trilha\nO app que você usa todo dia, explicado por dentro: do toque na tela até o dado salvo e publicado. Cada página tem **para que serve**, **onde ver no código** (github.com/leoemfs/Central-Pessoal), ideias-chave, um **exercício** e um **prompt** para estudar com IA.\n\n> Próximas partes: Parte 2, tecnologias e APIs (Google, GitHub, testes); Parte 3, desenvolver com IA (Claude Code, CLAUDE.md, prompts). Importe o pacote de novo quando saírem: só o que é novo entra.",
    "topicos": [{"nome": n, "pagina": md} for n, md in topicos]}]}],
- "notebook": {"nome": "Como o Central Pessoal foi feito", "descricao": "Estudo pessoal do próprio app: arquitetura, tecnologias e desenvolvimento com IA."},
+ "notebook": {"nome": "Como o MyKhaos foi feito", "descricao": "Estudo pessoal do próprio app: arquitetura, tecnologias e desenvolvimento com IA."},
  "fontes": [{"titulo": v[0], "url": v[1], "tipo": v[2], "nota": v[3]} for v in F.values()],
- "mapas": [{"nome": "Arquitetura do Central Pessoal", "raiz": {"texto": "Central Pessoal", "filhos": [
+ "mapas": [{"nome": "Arquitetura do MyKhaos", "raiz": {"texto": "MyKhaos", "filhos": [
    {"texto": "Telas (React)", "filhos": [{"texto": "src/modules"}, {"texto": "src/ui.tsx (peças)"}, {"texto": "App.tsx (rotas e barras)"}]},
    {"texto": "Regras (TypeScript)", "filhos": [{"texto": "finance, habits, estudos..."}, {"texto": "Testes node:test"}]},
    {"texto": "Dados", "filhos": [{"texto": "AppData (types.ts)"}, {"texto": "store.tsx (estado)"}, {"texto": "IndexedDB (db.ts)"}, {"texto": "normalize() e backup"}]},
@@ -98,7 +98,7 @@ pack = {
    {"texto": "Integrações", "filhos": [{"texto": "Google Drive"}, {"texto": "Google Agenda e Tarefas"}]},
    {"texto": "Como é feito", "filhos": [{"texto": "Claude Code"}, {"texto": "CLAUDE.md e Central"}, {"texto": "anotar → aprovar → construir → testar"}]},
  ]}}],
- "ciclos": [{"nome": "Ciclo 1: fundamentos do Central Pessoal", "trilha": "Parte 1: fundamentos e arquitetura"}],
+ "ciclos": [{"nome": "Ciclo 1: fundamentos do MyKhaos", "trilha": "Parte 1: fundamentos e arquitetura"}],
 }
 # fontes por tópico
 links = [src('mdn_web','git'), src('mdn_web','mdn_js'), src('ts','ts5'), src('react','react_state'), src('vite','npm'), src('mdn_js'), src('idb'), src('hash'), src('pwa','sw','manifest')]
