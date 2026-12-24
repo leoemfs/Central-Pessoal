@@ -48,3 +48,9 @@ test('conferência da senha', () => {
   assert.match(passwordProblem('senha-boa-1', 'senha-boa-1', 'é SENHA-boa-1')!, /dica/);
   assert.equal(passwordProblem('senha-boa-1', 'senha-boa-1', 'cachorro'), null);
 });
+
+test('E92: backup com senha feito com a marca antiga continua abrindo', async () => {
+  const old = (await protect('{"a":1}', 'segredo-123', '', 1000)).replace('MYKHAOS-', 'CPHUB-');
+  assert.equal(isProtected(old), true);
+  assert.deepEqual(await unprotect(old, 'segredo-123'), { ok: true, text: '{"a":1}' });
+});

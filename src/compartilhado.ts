@@ -1,7 +1,7 @@
 import { readShared, type Shared } from './assistir';
 
 /**
- * M34: Compartilhar do celular › CP Hub (Android, app instalado; `share_target` no manifest).
+ * M34: Compartilhar do celular › MyKhaos (Android, app instalado; `share_target` no manifest).
  * O Android abre o app com ?titulo=&texto=&link=. Isso vira a tela "Novo filme ou série", e o endereço fica limpo.
  */
 const KEY = 'cp-compartilhado';

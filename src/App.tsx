@@ -560,7 +560,7 @@ export function App() {
   }
 
   useEffect(() => {
-    document.title = section.path === 'inicio' ? 'CP Hub' : `${section.title ?? section.label} · CP Hub`;
+    document.title = section.path === 'inicio' ? 'MyKhaos' : `${section.title ?? section.label} · MyKhaos`;
   }, [section]);
 
   /**
@@ -643,9 +643,9 @@ export function App() {
       <nav className="sidebar" aria-label="Seções">
         <div className="side-top">
           <div className="brand-row">
-            <a className="brand" href="#/inicio" title="CP Hub">
+            <a className="brand" href="#/inicio" title="MyKhaos">
               <img src="./icon.svg" alt="" width={30} height={30} />
-              <span>CP Hub</span>
+              <span>MyKhaos</span>
             </a>
             <button type="button" className="rail-toggle" onClick={toggleMenu} aria-label={menuMini ? 'Abrir o menu' : 'Recolher o menu'} title={menuMini ? 'Abrir o menu' : 'Recolher o menu'}>
               <Icon name={menuMini ? 'dright' : 'dleft'} size={18} />

@@ -122,7 +122,7 @@ export const saveData = (data: AppData): Promise<Saved> =>
         if (disk.raw !== undefined) d = mergeData(d, normalize(disk.raw));
       }
     } catch (e) {
-      console.warn('Central Pessoal: o banco do aparelho falhou; gravando na reserva', e);
+      console.warn('MyKhaos: o banco do aparelho falhou; gravando na reserva', e);
     }
     dbReserve.set(SINGLE, d);
     return { where: 'reserva', changed: true, data: d };

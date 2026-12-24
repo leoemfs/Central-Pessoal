@@ -44,7 +44,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     title: 'Filmes e séries',
     text: [
       'Guarde o que quer ver, com **onde assistir**, link, nota e quem indicou. Em série, o **+1 ep** marca onde você parou.',
-      'No Android, com o app instalado: **Compartilhar › CP Hub** no Instagram, no TikTok ou no YouTube já traz o link.',
+      'No Android, com o app instalado: **Compartilhar › MyKhaos** no Instagram, no TikTok ou no YouTube já traz o link.',
     ],
     to: 'Guardar um filme ou série',
     go: 'listas/filme',

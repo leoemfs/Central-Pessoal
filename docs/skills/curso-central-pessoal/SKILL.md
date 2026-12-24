@@ -5,7 +5,7 @@ description: "Cria cursos em .md para importar no app Central Pessoal (módulo E
 
 # Cursos para o Central Pessoal (módulo Estudos)
 
-Use esta skill quando o usuário pedir um curso para importar no app Central Pessoal / CP Hub.
+Use esta skill quando o usuário pedir um curso para importar no app Central Pessoal / MyKhaos.
 
 ## Regras de controle da sessão (sempre)
 

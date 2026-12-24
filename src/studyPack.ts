@@ -78,7 +78,7 @@ export function parsePack(raw: unknown): StudyPack | string {
       return 'O arquivo não é um pacote de estudo (não deu para ler).';
     }
   }
-  if (!isRec(raw) || raw.formato !== PACK_FORMAT) return 'Este arquivo não é um pacote de estudo do Central Pessoal.';
+  if (!isRec(raw) || raw.formato !== PACK_FORMAT) return 'Este arquivo não é um pacote de estudo do MyKhaos.';
   if (raw.versao !== 1) return 'Pacote de uma versão mais nova. Atualize o app e tente de novo.';
   if (!str(raw.id) || !str(raw.nome) || !isRec(raw.area) || !str(raw.area.nome)) return 'Pacote incompleto: falta o nome ou a área.';
   if (!Array.isArray(raw.temas) || !raw.temas.length) return 'Pacote sem temas.';

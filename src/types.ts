@@ -549,15 +549,15 @@ export interface Settings {
 
 export interface GoogleCalendarSettings {
   on: boolean;
-  /** O que vai para a agenda "Central Pessoal". */
+  /** O que vai para a agenda "MyKhaos". */
   events: boolean;
   bills: boolean;
   tasks: boolean;
   /** E61: avisos dos remédios com lembrete. */
   meds: boolean;
-  /** Id da agenda "CP Hub" no Google (criada pelo app). */
+  /** Id da agenda "MyKhaos" no Google (criada pelo app). */
   calendarId: string | null;
-  /** N9.6: id da lista "CP Hub" no Google Tarefas (`tasks` liga a ida e volta das tarefas). */
+  /** N9.6: id da lista "MyKhaos" no Google Tarefas (`tasks` liga a ida e volta das tarefas). */
   tasksList: string | null;
 }
 
