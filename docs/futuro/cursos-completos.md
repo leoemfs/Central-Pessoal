@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, partes 1 a 3 de 7** (v0.321.1, v0.323.0 e v0.328.0), com o cartão "Curso do app". Próxima: **Inglês, parte 4 (B1)**.
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, partes 1 a 4 de 7** (v0.321.1, v0.323.0, v0.328.0 e v0.330.0), com o cartão "Curso do app". Próxima: **Inglês, parte 5 (B2)**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -34,8 +34,8 @@ Explicado em português, pensado para quem fala português (sons, falsos amigos,
 1. ~~**Método e sons**~~ (pronta em 24/12: 2 trilhas, 32 tópicos, 2 provas, 111 materiais e 2 mapas): Como aprender inglês de verdade · Os sons do inglês para brasileiros. Inclui "Descubra seu nível" e uma rotina de 15, 30 e 60 minutos.
 2. ~~**A1, primeiras conversas**~~ (pronta em 24/12: 4 trilhas, 41 tópicos, 4 provas, 114 materiais e 2 mapas): Gramática em uso (to be, artigos, plural, there is, presente simples, can, perguntas) · Vocabulário por situação · Ouvir e falar · Ler e escrever
 3. ~~**A2, dia a dia e viagem**~~ (pronta em 24/12: 4 trilhas, 43 tópicos, 4 provas, 114 materiais e 2 mapas): passado simples e contínuo, going to e will, comparações, some/any, should/must/have to · Viagem, compras e saúde · Ouvir e falar · Ler e escrever
-4. **B1, conversar com liberdade:** present perfect, condicionais 1 e 2, used to, passiva, orações relativas, gerúndio e infinitivo · Trabalho e entrevista · Ouvir e falar · Ler e escrever
-5. **B2, trabalhar em inglês:** perfeitos contínuos, condicionais 3 e mistas, discurso indireto, phrasal verbs, collocations · Reuniões e negociação · Podcasts e palestras · Relatórios e e-mails
+4. ~~**B1, conversar com liberdade**~~ (pronta em 24/12: 4 trilhas, 48 tópicos, 4 provas, 176 materiais e 2 mapas): present perfect, past perfect, condicionais 1 e 2, used to, passiva, orações relativas, gerúndio e infinitivo, might/must/can't · Trabalho e entrevista · Ouvir e falar · Ler e escrever
+5. **B2, trabalhar em inglês** (retomar a gravação "a sua vida até aqui", prometida na parte 4): perfeitos contínuos, condicionais 3 e mistas, discurso indireto, phrasal verbs, collocations · Reuniões e negociação · Podcasts e palestras · Relatórios e e-mails
 6. **C1, inglês avançado:** inversão, cleft sentences, orações reduzidas, nominalização, tom formal e informal · Expressões idiomáticas · Apresentar sem roteiro · Textos longos · Exames (IELTS, TOEFL, Cambridge)
 7. **C2, domínio:** nuance, ironia e humor, estilo, sotaques do mundo, resumir e mediar conversas, leitura literária · **Projeto:** 30 dias vivendo em inglês
 
