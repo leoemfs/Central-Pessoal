@@ -43,6 +43,7 @@ export const INICIO_STEPS: GuideStep[] = [
     text: [
       'Em ⋮ › **Avisos e widgets** (ou no botão da central), escolha para contas, tarefas, compromissos, hábitos, orçamento e revisão: **Aviso** (no sino), **Widget** (no Início), **Os dois** (no Início e no sino) ou **Desligado**.',
       'Só aparece ali o que pode ser os dois.',
+      'Usa hábitos ou remédios e ainda não os vê no Início? O cartão **Marcar com 1 toque** oferece **Pôr no Início**; **Agora não** fecha de vez.',
     ],
   },
   {

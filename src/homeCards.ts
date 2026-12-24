@@ -21,6 +21,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'livre', label: 'Dia livre', invite: true },
   { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
+  // E79: sugere os widgets Hábitos de hoje e Remédios a quem usa cada um (`widgetSugestao.ts`).
+  { id: 'sugestao', label: 'Sugestão de widgets', mod: 'nucleo', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
   { id: 'fora', label: 'Vida fora do celular', mod: 'pessoas', invite: true },
   { id: 'perfil', label: 'Complete seu perfil', invite: true },

@@ -427,6 +427,8 @@ export interface Settings {
   sonoWidget: boolean;
   /** E81 (2D): a Rotina de agora já entrou na grade (uma vez; tirar depois não a traz de volta). */
   rotinaWidget: boolean;
+  /** E79: widgets já sugeridos no Início (aceitos ou "Agora não"); não são sugeridos de novo. */
+  widgetHints: string[];
   /** Barra de baixo dentro do módulo: 'fixo' = o favorito fica no lugar dele; 'lado' = o módulo vai para o lado do Início; 'centro' = o módulo vai para o centro. */
   barLayout: 'fixo' | 'lado' | 'centro';
   /** Tocar de novo no módulo aberto mostra os favoritos. */
