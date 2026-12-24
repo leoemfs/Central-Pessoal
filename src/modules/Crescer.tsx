@@ -179,7 +179,7 @@ export function LeiturasPage({ route }: ViewProps) {
       {groups.map((g) => (
         <section key={g.id} className="card">
           <p className="cr-theme">{g.label}</p>
-          <ul className="list">
+          <ul className="duas list">
             {base.filter((t) => t.tema === g.id).map((t) => (
               <TextoRow key={t.id} t={t} today={t.id === todayId} />
             ))}

@@ -395,7 +395,7 @@ function ClearAll({ list, toques }: { list: Notice[]; toques: Toque[] }) {
 }
 
 /** E87: Notificações sempre à vista na coluna da direita (tela de 1000 px ou mais). O sino do topo some: os avisos já estão aqui. */
-export function NoticeColumn({ onCollapse }: { onCollapse: () => void }) {
+export function NoticeColumn({ onCollapse, tall, onTall }: { onCollapse: () => void; tall?: boolean; onTall?: () => void }) {
   const list = useNotices();
   const toques = useToques();
   return (
@@ -405,6 +405,11 @@ export function NoticeColumn({ onCollapse }: { onCollapse: () => void }) {
         <button type="button" className="link small nc-modes" onClick={() => go('ajustes/notificacoes')}>
           Ajustes
         </button>
+        {onTall && (
+          <button type="button" className="rail-toggle" onClick={onTall} aria-expanded={!!tall} aria-label={tall ? 'Diminuir as Notificações' : 'Expandir as Notificações'} title={tall ? 'Diminuir' : 'Expandir'}>
+            <Icon name={tall ? 'up' : 'down'} size={18} />
+          </button>
+        )}
         <button type="button" className="rail-toggle" onClick={onCollapse} aria-label="Recolher a coluna" title="Recolher a coluna">
           <Icon name="dright" size={18} />
         </button>

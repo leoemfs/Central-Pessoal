@@ -19,10 +19,11 @@
 ## Quais telas alargam (proposta)
 - **Largura toda, em 2 colunas:** Finanças, Contas, Controle, Agenda, Corpo e mente, Progresso, Humor, Memórias, Listas, Compras, Preços, Evolução (as 3 abas), Eventos, Estudos (casa), Ciclos, Carreira, Vagas, Pessoas, Crescer e Métodos.
 - **Largura toda, lista ao lado do texto:** Notas e Ideias (já é assim; o texto mantém a largura de leitura).
-- **Ficam como estão:** Diário, Notebook, Tarefas, Próximos, Rotinas, Desafios, Biblioteca, Revisar, Destravar, Despejar, Travas, Tempo, Aniversários, Visitas, Grandes, Concluídas, Compromisso, Arquivados, Guardados, Como usar, Configurações, formulários e Jornada (com Seu personagem e Sua história).
+- **Ficam como estão (regra trocada pelo E89, abaixo):** Diário, Notebook, Tarefas, Próximos, Rotinas, Desafios, Biblioteca, Revisar, Destravar, Despejar, Travas, Tempo, Aniversários, Visitas, Grandes, Concluídas, Compromisso, Arquivados, Guardados, Como usar, Configurações, formulários e Jornada (com Seu personagem e Sua história).
 
 ## Coluna de Notificações (E87)
 - **1280 px ou mais:** Notificações em cima (rolagem própria), "Sempre à vista" embaixo; um só » recolhe tudo. O sino sai do topo. Recolhida, o sino com o número é o primeiro ícone da faixa.
+- **Expandir (E91, v0.327.0):** a seta ao lado do » leva as Notificações à coluna inteira, e Sempre à vista vira uma linha embaixo.
 - **1000 a 1279 px (tablet deitado):** coluna só com Notificações e menu em ícones; abrir o menu inteiro recolhe a coluna, para sobrar espaço.
 - **Menos de 1000 px:** sino no topo, como antes (entre 900 e 999 a coluna espremeria os widgets).
 
@@ -50,7 +51,7 @@
 
 # E89 · Uma largura só em todas as telas (24/12, Leonardo)
 
-**Situação:** revisão feita; **falta a prévia simples e a aprovação**. Substitui, no E88, a regra "Ficam como estão". No celular nada muda.
+**Situação:** **feito na v0.326.0** (24/12), sem prévia, a pedido do Leonardo ("não precisa de prévia, só correção"). Substitui, no E88, a regra "Ficam como estão". No celular nada muda.
 **Pedido:** "fica em uma proporção em umas e em outras outra proporção, não gostei, precisamos padronizar urgente" (prints do Início e do Diário no computador).
 
 ## Revisão (v0.321.0, medida no navegador em 50 endereços, dados fictícios)
@@ -69,7 +70,15 @@ Largura do miolo, em px. Foram vistas as telas de entrada e as abas; telas de de
 - Nenhuma das telas medidas vaza para o lado.
 - **Menu recolhido:** ícones uns 5 px fora do centro (a barra de rolagem de `.side-scroll` ocupa espaço) e linha dupla entre os grupos (`.nav-section` tem borda embaixo e `.menu-mini .nav-section + .nav-section` tem em cima).
 
-## Proposta
+## Como ficou (vale para telas novas)
+- A largura vem de `--mid-w` (1180 px) em `styles.css`, igual para todas; **nenhuma tela muda esse valor**.
+- **Vários cartões:** `<Cols>`. Título (`h3.set-block`) e nota (`.set-note`) andam colados ao cartão seguinte.
+- **Um cartão com lista comprida:** classe `duas` na lista (2 colunas a partir de 4 itens, quando cabem).
+- **Texto com apoio (Diário):** `.lado` › `.lado-in` › `.lado-apoio` + `.feed`; o apoio vai para a direita a partir de 880 px de miolo.
+- Leitura (texto da Biblioteca, método, Notebook), Destravar e Despejar usam a moldura toda, em 1 coluna.
+- Conferido em 1920 (menus abertos e recolhidos), 1440, tablet deitado e em pé e celular.
+
+## Proposta (histórico)
 **Uma moldura só, de até 1180 px, em todas as telas:** caminho, título, ⋮, abas e + sempre no mesmo lugar. O que muda é só como o conteúdo preenche a moldura:
 
 | Tipo | Como preenche | Telas |

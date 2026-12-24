@@ -60,6 +60,13 @@ function SideColumn() {
     (d, target) => save(placeSide(ids, d.id, target === 'fim' ? null : target)),
   );
 
+  // E91: Notificações na coluna inteira. Ao arrastar um cartão do Início, a lista volta para receber o cartão.
+  const tall = data.settings.noticesTall && !drop.ok;
+  const setTall = (noticesTall: boolean) => {
+    setEditing(false);
+    update((d) => ({ ...d, settings: { ...d.settings, noticesTall } }));
+  };
+
   if (data.settings.sideCollapsed)
     return (
       <aside className="quick mini" aria-label="Sempre à vista (recolhida)">
@@ -80,9 +87,21 @@ function SideColumn() {
       </aside>
     );
 
+  if (tall)
+    return (
+      <aside className="quick tall" aria-label="Notificações">
+        <NoticeColumn onCollapse={() => collapse(true)} tall onTall={() => setTall(false)} />
+        <button type="button" className="quick-more" onClick={() => setTall(false)} aria-label="Mostrar Sempre à vista">
+          <b>Sempre à vista</b>
+          <Icon name="up" size={18} />
+        </button>
+        {extra}
+      </aside>
+    );
+
   return (
     <aside className={`quick${editing ? ' editing' : ''}`} aria-label="Sempre à vista">
-      <NoticeColumn onCollapse={() => collapse(true)} />
+      <NoticeColumn onCollapse={() => collapse(true)} onTall={() => setTall(true)} />
       <div className="quick-head">
         <b>Sempre à vista</b>
         <button type="button" className="quick-edit" aria-pressed={editing} onClick={() => setEditing(!editing)}>

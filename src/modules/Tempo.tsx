@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { useSubAction } from '../router';
@@ -315,6 +316,7 @@ export function TempoPage({ route }: ViewProps) {
   return (
     <>
       <PageHeader title="Tempo" />
+      <Cols>
       <TempoGuideCard />
 
       {!ws.mode ? (
@@ -399,7 +401,7 @@ export function TempoPage({ route }: ViewProps) {
           </p>
         </>
       )}
-
+      </Cols>
       {pick && (
         <Sheet title="De onde vem a previsão?" onClose={() => setPick(false)}>
           <CityPicker onDone={() => setPick(false)} />

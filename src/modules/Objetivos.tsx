@@ -373,6 +373,7 @@ export function ConcluidosPage() {
   return (
     <>
       <PageHeader title="Concluídas" />
+      <Cols>
       {goals.length === 0 && (
         <section className="card">
           <Empty>Quando você alcançar uma meta (caixinha cheia, hábito que virou ritual, ciclo terminado…), ela fica guardada aqui.</Empty>
@@ -381,13 +382,14 @@ export function ConcluidosPage() {
       {[...byYear].map(([year, list]) => (
         <section key={year} className="card">
           <div className="card-head"><h2>{year}</h2><span className="muted small">{list.length}</span></div>
-          <ul className="list">
+          <ul className="duas list">
             {list.map((g) => (
               <GoalRow key={g.id} g={g} onOpen={openDone} />
             ))}
           </ul>
         </section>
       ))}
+      </Cols>
       {open && <GoalSheet g={open} onClose={() => setOpen(null)} />}
       {career && <CareerGoalSheet goal={career} onClose={() => setCareer(null)} />}
       {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
@@ -411,7 +413,7 @@ export function GrandesPage({ route }: ViewProps) {
       <PageHeader title="Grandes" />
       <section className="card">
         {list.length ? (
-          <ul className="list">
+          <ul className="duas list">
             {list.map((v) => (
               <li key={v.goal.id}>
                 <button type="button" className="row big-goal" onClick={() => setBig(v.goal)}>

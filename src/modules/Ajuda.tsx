@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { useState } from 'react';
 import { SECTIONS } from '../App';
 import { useStore } from '../store';
@@ -30,6 +31,7 @@ export function AjudaPage() {
   return (
     <>
       <PageHeader title="Como usar o app" subtitle="O jeito de andar pelo app e um guia rápido de cada módulo." />
+      <Cols>
       <section className="card">
         <div className="card-head">
           <h2>A barra e o menu</h2>
@@ -52,7 +54,7 @@ export function AjudaPage() {
       </section>
       {/* Mesmo formato da lista das Configurações: linhas com divisor (pedido de 20/11). */}
       <h2 className="section-title">Guia de cada módulo</h2>
-      <div className="set-group">
+      <div className="set-group duas">
         {guides.map((g) => {
           const seen = data.settings.guidesSeen.includes(g.id);
           return (
@@ -71,6 +73,7 @@ export function AjudaPage() {
         })}
       </div>
       <p className="muted small">Os guias dos outros módulos chegam aos poucos.</p>
+      </Cols>
       {open === 'inicio' && <InicioGuideSheet onClose={() => setOpen(null)} />}
       {open === 'financas' && <FinGuideSheet onClose={() => setOpen(null)} />}
       {open === 'diario' && <DiarioGuideSheet onClose={() => setOpen(null)} />}
