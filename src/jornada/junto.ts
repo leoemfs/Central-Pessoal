@@ -1,53 +1,80 @@
 /**
- * N18 parte 2: "Fazer junto". Quem acompanha (pet, avatar ou o bonequinho neutro) lê um livro na mesinha,
- * ao lado do cronômetro do Destravar. Um pixel do desenho = um pixel dos desenhos novos (24 de largura).
- * Cada cena tem dois quadros (a pessoa ou o bicho sobe e desce 1 pixel, como quem respira).
+ * N18 parte 2: "Fazer junto". Quem acompanha (pet, personagem ou o bonequinho neutro) lê um livro na mesinha,
+ * ao lado do cronômetro do Destravar. Cada cena tem dois quadros (quem lê sobe e desce 1 pixel, como quem respira,
+ * e o vapor da caneca muda). Arte do padrão novo (N2.19).
  */
-import { blank, grid, paint, type Grid } from './art.ts';
-
-const mirror = (half: string[]) => half.map((r) => r + [...r].reverse().join(''));
-
-/** Bonequinho neutro, 24×24: sem cabelo, sem roupa, só um cachecol verde. */
-export const DOLL = mirror([
-  '.....OOOOOOO', '...OOLLLLLLL', '..OLLLLCCCCC', '..OLLCCCCCCC', '.OLLCCCCCCCC', '.OLCCCCCCCCC', '.OCCCCCCCCCC', '.OCCCCEWCCCC',
-  '.OCCCCEECCCC', '.OCCCCEECCCC', '.OCCPPCCCCCC', '.OCCPPCCCCCM', '..OCCCCCCCCC', '..ODCCCCCCCC', '...ODDCCCCCC', '....OOGGGGGG',
-  '....OGGGGGGG', '...OOggggggg', '..OCCCCCCCCC', '..OCCCCCCCCC', '..OCCDCCCCCC', '..ODCDCCCCCC', '..ODCDCCCCCC', '..ODCDCCCCCC',
-]);
-const DOLL_PAL = { C: '#d4d4d8', L: '#f4f4f5', D: '#a1a1aa', E: '#27272a', W: '#ffffff', P: '#f9a8b4', M: '#52525b', G: '#22c55e', g: '#15803d' };
-export const DOLL_PAW = DOLL_PAL.C;
-export const dollGrid = (): Grid => grid(DOLL, DOLL_PAL, 24);
-
-const desk = (w: number) => [
-  'O'.repeat(w), `O${'l'.repeat(w - 2)}O`, `O${'m'.repeat(w - 2)}O`, 'O'.repeat(w),
-  ...['OmmO', 'OmmO', 'OOOO'].map((leg) => `..${leg}${'.'.repeat(w - 12)}${leg}..`),
-];
-const BOOK = [
-  '.OOOOOOOO..OOOOOOOO.', 'OWWWWWWWWOOWWWWWWWWO', 'OGGGGGGGGggGGGGGGGGO', 'OGLLLLLLGggGLLLLLLGO',
-  'OGGGGGGGGggGGGGGGGGO', 'OGGGGGGGGggGGGGGGGGO', 'OGGGGGGGGggGGGGGGGGO', 'OOOOOOOOOOOOOOOOOOOO',
-];
-const MUG = ['OOOOO.', 'OwwwOO', 'OwwwwO', 'OwwwOO', 'OOOOO.'];
-const PAW = ['OOO', 'OCC', 'OCC', 'OOO'];
+import { blank, light, once, paint, type Grid } from './arte.ts';
+import type { AvatarLook, Outfit } from './catalog.ts';
+import { heroGrid, SKINS } from './heroi.ts';
+import { artGrid, faceOf, petGrid, petKey } from './imagens.ts';
 
 /** Tamanho mínimo da cena, para não pular ao trocar de companhia (cavalo e unicórnio pedem mesa maior). */
-const MIN_W = 40;
-const MIN_TOP = 39;
+const MIN_W = 66;
+const MIN_TOP = 56;
+const BOOK_H = 15;
 
-/** `who` atrás da mesa, lendo. `paw` = cor da mão ou pata; `lift` = quanto sobe (bichos baixinhos). */
-export function juntoScene(who: Grid, paw: string, frame: 0 | 1 = 0, lift = 0): Grid {
-  const top = Math.max(MIN_TOP, who.length + lift);
-  const w = Math.max(MIN_W, who[0].length + (who[0].length % 2));
-  const mid = w / 2;
-  const table = desk(w);
-  const g = blank(w, top + table.length);
-  paint(g, who, Math.round((w - who[0].length) / 2), top - who.length - lift + frame);
+/** Mesa na largura pedida: repete o meio do tampo. */
+function table(w: number): Grid {
+  const g = artGrid('d:mesa');
+  const half = g[0].length >> 1;
+  return g.map((r) => Array.from({ length: w }, (_, x) => (x < half ? r[x] : x >= w - half ? r[r.length - (w - x)] : r[half])));
+}
+
+/** Patinha ou mão segurando o livro. */
+function paw(color: string): Grid {
+  const o = '#141020';
+  return [
+    [null, o, o, o, null],
+    [o, color, color, color, o],
+    [o, color, color, color, o],
+    [o, color, color, color, o],
+    [null, o, o, o, null],
+  ];
+}
+
+/** `who` atrás da mesa, lendo. `cx` = meio do rosto; `chin` = linha do queixo; `color` = cor da mão ou pata. */
+export function juntoScene(who: Grid, cx: number, chin: number, color: string, frame: 0 | 1 = 0): Grid {
+  const ox = Math.max(1, (MIN_W >> 1) - cx);
+  const mid = ox + cx;
+  const book = artGrid('d:livro');
+  const w = Math.max(MIN_W, mid + (book[0].length >> 1) + 2, ox + who[0].length + 1);
+  const top = Math.max(MIN_TOP, chin + BOOK_H - 2);
+  const desk = table(w);
+  const g = blank(w, top + desk.length);
+  paint(g, who, ox, top - BOOK_H + 2 - chin + frame);
   for (let y = top; y < g.length; y++) g[y].fill(null);
-  paint(g, grid(table, { l: '#c08a55', m: '#8a5a34' }, w), 0, top);
-  paint(g, grid(BOOK, { W: '#f5f5f7', G: '#22c55e', g: '#15803d', L: '#86efac' }, 20), mid - 10, top - 8);
-  paint(g, grid(PAW, { C: paw }, 3), mid - 12, top - 5);
-  paint(g, grid(PAW.map((r) => [...r].reverse().join('')), { C: paw }, 3), mid + 9, top - 5);
-  paint(g, grid(MUG, { w: '#e4e4e7' }, 6), 1, top - 5);
+  paint(g, desk, 0, top - 1);
+  const bx = mid - (book[0].length >> 1);
+  const by = top + 1 - book.length + 1;
+  paint(g, book, bx, by);
+  paint(g, paw(color), bx - 3, by + 7);
+  paint(g, paw(color), bx + book[0].length - 2, by + 7);
+  const mug = artGrid('d:caneca');
+  const mx = mid < w - 30 ? w - mug[0].length - 2 : 2;
+  const my = top + 2 - mug.length;
+  paint(g, mug, mx, my);
+  for (const [x, y] of frame ? [[4, -2], [3, -3], [3, -4], [6, -3], [6, -4]] : [[3, -2], [4, -3], [4, -4], [6, -2], [7, -3]]) if (g[my + y] && !g[my + y][mx + x]) g[my + y][mx + x] = '#e8ecf8';
   return g;
 }
 
-/** Só cabeça e peito do avatar (64×60), que é o que aparece atrás da mesa. Com elmo, começa mais em cima. */
-export const avatarBust = (g: Grid, helmet: boolean): Grid => g.slice(helmet ? 0 : 10, 44).map((r) => r.slice(4, 44));
+/** A cor de pelo que mais aparece (sem contar o contorno e as sombras). */
+export function mainColor(g: Grid): string {
+  const n = new Map<string, number>();
+  for (const r of g) for (const c of r) if (c && light(c) > 60) n.set(c, (n.get(c) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '#d8d4e4';
+}
+
+const frames = (key: string, who: () => Grid, cx: number, chin: number, color: (g: Grid) => string): [string, string] => {
+  let g: Grid | null = null;
+  const one = (f: 0 | 1) => once(`junto:${key}:${f}`, () => ((g ??= who()), juntoScene(g, cx, chin, color(g), f)));
+  return [one(0), one(1)];
+};
+export const juntoDoll = () => frames('boneco', () => artGrid('d:boneco'), 21, 32, () => '#dcdaea');
+/** Sem arma: ninguém lê de espada na mão. */
+export const juntoAvatar = (look: AvatarLook, outfit: Outfit) =>
+  frames(`eu:${look.gender}:${look.skin}:${look.hair}:${outfit.elmo}:${outfit.armadura}:${outfit.colar}`, () => heroGrid(look, { ...outfit, arma: null }), 30, 42, () => SKINS[look.skin] ?? SKINS.media);
+export function juntoPet(id: string, variant?: string | null) {
+  const f = faceOf(id);
+  const cx = Math.round(f.eyes.reduce((s, e) => s + e[0] + e[2] / 2, 0) / f.eyes.length);
+  return frames(petKey(id, variant), () => petGrid(id, variant), cx, f.scarf[1] - 2, mainColor);
+}

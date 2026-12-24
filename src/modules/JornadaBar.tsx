@@ -3,41 +3,33 @@
  * Puxar a barra para cima continua abrindo o menu do app (PullToMais, em App.tsx).
  * O que ainda não existe (Codex, Campanha) aparece apagado, com cadeado.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { journeyStats } from '../journey';
 import { todayISO } from '../utils';
 import { notify } from '../ui';
-import { chestIcon, homeIcon, itemById, itemIcon, petIcon } from '../jornada/catalog';
-import { sprite } from '../jornada/art';
 import { pendingChests } from '../jornada/rules';
 import { GAME_TABS, type JourneyTab } from '../jornada/tabs';
 
-const PAD = sprite(['....OOOOOOOO....', '..OOGGGGGGGGOO..', '.OGGGGGGGGGGGGO.', 'OGGWGGGGGGGRRGGO', 'OGWWWGGGGGRGGRGO', 'OGGWGGGGGGGRRGGO', 'OGGGGGOOOOGGGGGO', '.OGGGOO..OOGGGO.', '..OOO......OOO..'], { G: '#7c3aed', W: '#ffffff', R: '#facc15' }, 16);
-const BAG = sprite(['.....OOOO.....', '....OBBBBO....', '.....OBBO.....', '...OOOBBOOO...', '..OBBBBBBBBO..', '.OBBBYYYYBBBO.', 'OBBBYBBBBYBBBO', 'OBBBBYYYYBBBBO', 'OBBBBBBBBYBBBO', 'OBBBYYYYYBBBBO', '.OBBBBYYBBBBO.', '..OOOOOOOOOO..'], { B: '#a16207', Y: '#facc15' }, 14);
-const LOCK = sprite(['..OOOO..', '.OAAAAO.', '.OA..AO.', 'OOOOOOOO', 'OYYYYYYO', 'OYYOOYYO', 'OYYOOYYO', 'OYYYYYYO', 'OOOOOOOO'], { A: '#a1a1aa', Y: '#facc15' }, 8);
+/** Os desenhos chegam junto com a Jornada: a barra faz parte do app inicial, que fica leve sem eles. */
+type Kit = typeof import('../jornada/imagens');
+let kit: Kit | null = null;
+function useKit(): Kit | null {
+  const [k, setK] = useState(kit);
+  useEffect(() => {
+    if (!k) void import('../jornada/imagens').then((m) => setK((kit = m)));
+  }, [k]);
+  return k;
+}
 
 export function GameBarItems({ current }: { current: JourneyTab }) {
   const { data } = useStore();
   const today = todayISO();
   const pet = data.journey.equipped.pet;
   const petStyle = pet ? data.journey.petStyle[pet] : undefined;
-  const home = data.journey.equipped.morada;
-  const icons = useMemo(
-    () => ({
-      inicio: homeIcon('cabana', 'manha'),
-      campanha: homeIcon('castelo', 'manha'),
-      arsenal: itemIcon(itemById('espada')!),
-      baus: chestIcon('bronze', false),
-      ficha: itemIcon(itemById('grimorio')!),
-      pet: petIcon(pet ?? 'gato', petStyle),
-      casa: homeIcon(home === 'cabana' ? 'casinha' : home, 'manha'),
-      codex: itemIcon(itemById('olho')!),
-      jogos: PAD,
-      loja: BAG,
-    }),
-    [pet, petStyle, home],
-  );
+  // O ícone do Pet é o rosto do seu pet, com a pelagem escolhida.
+  const k = useKit();
+  const face = useMemo(() => k?.petFace(pet ?? 'gato', petStyle), [k, pet, petStyle]);
   const chests = pendingChests(data, data.journey, today, journeyStats(data, today).level).length;
   // Barra encolhida (ao rolar): fica só a fileira da tela atual, sem os nomes.
   const activeRow = GAME_TABS.findIndex((t) => !t.locked && t.id === current) >= 5 ? 2 : 1;
@@ -63,8 +55,8 @@ export function GameBarItems({ current }: { current: JourneyTab }) {
             }}
           >
             <span className="jn-gicon">
-              <img alt="" src={icons[t.id]} />
-              {t.locked && <img className="jn-glock" alt="" src={LOCK} />}
+              <img alt="" src={t.id === 'pet' ? face : k?.navIcon(t.id)} />
+              {t.locked && <img className="jn-glock" alt="" src={k?.LOCK_ICON} />}
               {t.id === 'baus' && chests > 0 && <b className="jn-gbadge">{chests}</b>}
             </span>
             <span className="jn-glabel">{t.label}</span>

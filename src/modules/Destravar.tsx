@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
 import { SwipeOut } from '../Cards';
 import {
@@ -7,7 +7,7 @@ import {
 } from '../destravar';
 import { addSession, clock, elapsed, finishRun, pauseRun, resumeRun, unlockId, unlockMore, unlockReached, type FocusRun } from '../foco';
 import { textoById } from '../crescer';
-import { juntoAvatar, juntoDoll, juntoPet, PETS } from '../jornada/catalog';
+import { PETS } from '../jornada/catalog';
 import { REWARDS } from '../journey';
 import { metodoById } from '../metodos';
 import { usePageMenu } from '../PageMenu';
@@ -324,17 +324,21 @@ function useBuddy(running: boolean) {
   const { avatar, equipped, petStyle, petNames } = data.journey;
   const pet = who === 'pet' ? equipped.pet : null;
   const style = pet ? petStyle[pet] : null;
-  const frames = useMemo(() => {
-    if (!who) return null;
-    if (pet) return juntoPet(pet, style);
-    return who === 'avatar' && avatar ? juntoAvatar(avatar, equipped) : juntoDoll();
+  // Os desenhos só são baixados aqui, com o cronômetro aberto: o app inicial fica leve.
+  const [frames, setFrames] = useState<[string, string] | null>(null);
+  useEffect(() => {
+    if (!who) return;
+    let on = true;
+    void import('../jornada/junto').then((j) => on && setFrames(pet ? j.juntoPet(pet, style) : who === 'avatar' && avatar ? j.juntoAvatar(avatar, equipped) : j.juntoDoll()));
+    return () => {
+      on = false;
+    };
   }, [who, pet, style, avatar, equipped]);
-  if (!frames) return null;
+  if (!who) return null;
   const name = pet ? petNames[pet]?.trim() || PETS.find((p) => p.id === pet)?.name || 'Seu pet' : who === 'avatar' ? 'Seu personagem' : 'O bonequinho';
   const art = (
     <span className={`ds-buddy-art${running ? '' : ' still'}`}>
-      <img src={frames[0]} alt="" />
-      <img src={frames[1]} alt="" />
+      {frames?.map((f) => <img key={f} src={f} alt="" />)}
     </span>
   );
   return {

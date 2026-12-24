@@ -1,21 +1,19 @@
 import { useStore } from '../store';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
 import { formatDMY, fromISO, todayISO, WEEKDAYS } from '../utils';
-import { Icon, PageHeader, Pill, Pixels, Progress } from '../ui';
+import { Icon, PageHeader, Pill, Progress } from '../ui';
 import { JornadaHome, JornadaUnlock } from './JornadaHome';
 import { JornadaPortal } from './JornadaPortal';
 import { JornadaHud } from './JornadaTopo';
 import { JornadaEventos } from './JornadaEventos';
+import { HeroScene } from './JornadaCena';
+import { LOCK_ICON } from '../jornada/imagens';
 import { welcomed } from '../jornada/rules';
 import { journeyTab } from '../jornada/tabs';
 import { useRoute } from '../router';
 
 const TAB_TITLES = { inicio: 'Jornada', campanha: 'Campanha', arsenal: 'Arsenal', baus: 'Baús', ficha: 'Ficha', pet: 'Pet', casa: 'Casa', loja: 'Loja', codex: 'Codex', jogos: 'Mini games' } as const;
 
-export const HERO = ['....HHHH....', '...HHHHHH...', '...HSSSSH...', '...SESSES...', '...SSSSSS...', '....SSSS....', '..DGGGGGGD..', '.SDGGGGGGDS.', '.S.GGBBGG.S.', '...GGGGGG...', '...PPPPPP...', '...PP..PP...', '...PP..PP...', '..KKK..KKK..'];
-export const HERO_PAL = { H: '#7c4a2d', S: '#f1c27d', E: '#141414', G: '#22c55e', D: '#15803d', B: '#8b5a2b', P: '#3b3f5c', K: '#27272a' };
-const LOCK = ['..AAAA..', '.A....A.', '.A....A.', 'BBBBBBBB', 'BBBYYBBB', 'BBBYYBBB', 'BBBBBBBB', 'BBBBBBBB'];
-const LOCK_PAL = { A: '#a1a1aa', B: '#a16207', Y: '#facc15' };
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
 export function Jornada() {
@@ -33,7 +31,7 @@ export function Jornada() {
         <PageHeader title="Jornada" />
         <section className="card raised journey-locked">
           <div className="journey-scene">
-            <Pixels rows={LOCK} pal={LOCK_PAL} size={9} />
+            <img alt="" src={LOCK_ICON} width={72} />
           </div>
           <h2>Jornada bloqueada</h2>
           <p className="muted">Registre algo em {UNLOCK_DAYS} dias dentro de 3 semanas para desbloquear. Faltar um dia não zera nada.</p>
@@ -97,9 +95,7 @@ export function Jornada() {
     <>
       <PageHeader title="Jornada" />
       <section className="card raised journey-hero">
-        <div className="journey-scene night">
-          <Pixels rows={HERO} pal={HERO_PAL} size={8} />
-        </div>
+        <HeroScene phase="noite" />
         <div className="journey-info">
           <div className="toggle-row">
             <div>

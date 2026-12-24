@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAT_HD, catHdPalette, moodNow, petAction, petWish, roomOf } from './jornada/bichinho.ts';
+import { moodNow, petAction, petWish, roomExtras } from './jornada/bichinho.ts';
 import { finishGame } from './jornada/games.ts';
 import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 
@@ -32,26 +32,17 @@ test('bichinho: ações sobem o humor; petisco custa 2 fichas', () => {
   assert.deepEqual(normalizeJourney({}).vpet, { joy: 70, full: 60, rest: 80, clean: 60, at: '' });
 });
 
-test('bichinho: gatinho com mais pixels e quarto de cada moradia', () => {
-  assert.equal(CAT_HD.length, 20);
-  assert.ok(CAT_HD.every((r) => r.length === 24));
-  const p = catHdPalette({ C: '#f59e0b', E: '#16a34a', N: '#f472b6' });
-  assert.match(p.D, /^#[0-9a-f]{6}$/);
-  assert.notEqual(p.D, p.C);
-  assert.ok(roomOf('castelo').extra.includes('torch'));
-  assert.equal(roomOf('nada'), roomOf('casinha'));
+test('bichinho: enfeites do quarto de cada moradia', () => {
+  assert.ok(roomExtras('castelo').includes('torch'));
+  assert.deepEqual(roomExtras('nada'), []);
 });
 
-test('N2.18c: banheiro e lá fora; desenhos de lado e de costas', async () => {
-  const { CAT_HD_BACK, CAT_HD_SIDE } = await import('./jornada/bichinho.ts');
+test('N2.18c: banheiro e lá fora', () => {
   const s = { ...defaultJourneyState(), vpet: { joy: 50, full: 50, rest: 50, clean: 30, at: T0.toISOString() } };
   assert.equal((petAction(s, 'banho', T0) as typeof s).vpet.clean, 100);
   assert.equal((petAction(s, 'dentes', T0) as typeof s).vpet.clean, 40);
   assert.deepEqual([(petAction(s, 'passear', T0) as typeof s).vpet.joy, (petAction(s, 'passear', T0) as typeof s).vpet.rest], [60, 42]);
   assert.equal((petAction(s, 'sol', T0) as typeof s).vpet.rest, 65);
-  assert.ok(CAT_HD_BACK.every((r) => r.length === 24));
-  assert.ok(CAT_HD_SIDE.every((r) => r.length === 28));
-  assert.ok(!CAT_HD_BACK.join('').includes('E'), 'de costas não tem olhos');
 });
 
 test('N2.18d: loja do bichinho gasta fichas; o que é seu fica e passa a ser usado', async () => {

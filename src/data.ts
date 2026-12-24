@@ -25,7 +25,7 @@ import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 import { emptyCareer, normalizeCareer } from './carreira.ts';
 import { emptyHealth, normalizeHealth } from './saude.ts';
 import { defaultRotinas, normalizeRotinas } from './rotinas.ts';
-import { normalizeFreeDay } from './diaLivre.ts';
+import { freeOutOfLayout, normalizeFreeDay, normalizeFreeOn } from './diaLivre.ts';
 import { DEFAULT_RHYTHM, MODULES, normalizeRhythm, SETUP_AREAS } from './setup.ts';
 import { cleanNames, DEFAULT_IDEA_TAGS, DEFAULT_NOTE_CATEGORIES } from './notas.ts';
 import { DEFAULT_CHALLENGES, normalizeChallenges } from './metaDesafios.ts';
@@ -84,7 +84,7 @@ export function emptyData(): AppData {
     incomes: [],
     incomeSeries: [],
     incomeSources: [],
-    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, widgetHints: [], barLayout: 'fixo', tapToFavorites: true, moduleTools: {}, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', walkPrefs: defaultWalkPrefs(), menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', practiceView: 'grade', asList: [], journalMemoHiddenOn: '', freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
+    settings: { theme: 'dark', accent: null, favorites: [...DEFAULT_FAVORITES], cards: {}, homeGrid: null, sonoWidget: true, rotinaWidget: true, widgetHints: [], barLayout: 'fixo', tapToFavorites: true, moduleTools: {}, barShape: 'redondo', barReturn: 'meio', hideOnScroll: true, hideBarLabels: false, drawerView: 'misto', multiWindows: false, iconColors: 'mono', iconStyle: 'classico', sideCards: [...DEFAULT_SIDE_CARDS], sideShortcuts: [...DEFAULT_SIDE_SHORTCUTS], menuCollapsed: false, sideCollapsed: false, midPanel: 'avisos', frostedGlass: false, practiceSound: 'voz', walkPrefs: defaultWalkPrefs(), menuTipSeen: false, enxuto2: 'ok', evolucao: 'ok', tempoEventos: 'ok', listasNotas: 'ok', newsSeen: LATEST, guidesSeen: [], guidesOff: [], iconSize: 'm', seededCategories: false, seededIncomeSources: false, lastBackupAt: null, activeDays: [], visitDays: [], journeyUnlockedAt: null, journeyChoice: null, journeyCard: true, specialEvents: true, hiddenModules: [], setup: 'novo', tutorialSeen: false, setupAreas: [], journeyWanted: null, journalRhythm: { ...DEFAULT_RHYTHM }, journalOrder: 'recentes', notesView: 'grade', practiceView: 'grade', asList: [], journalMemoHiddenOn: '', freeDayOn: false, freeCardHiddenOn: '', freeUsedAt: 0, noteCategories: [...DEFAULT_NOTE_CATEGORIES], ideaTags: [...DEFAULT_IDEA_TAGS], moodTags: [], moodPinned: [...MOOD_TAGS], googleCalendar: { on: false, events: true, bills: true, tasks: true, meds: true, calendarId: null, tasksList: null }, notices: { dismissed: {}, snoozed: {}, tipSeen: false, modes: {}, agendaView: 'semana', toques: defaultToques() }, weather: { ...DEFAULT_WEATHER }, lastQuickList: null },
     profile: emptyProfile('novo'),
     boxes: [],
     desafios: [],
@@ -232,7 +232,7 @@ export function normalize(raw: unknown): AppData {
       favorites: normalizeFavorites(settings.favorites),
       // E64: o antigo "Mostrar no Início" da Jornada virou o cartão desligado no Início (um lugar só).
       // E81 (2D): a Rotina de agora deixou de ser fixa e entra em primeiro, uma vez.
-      cards: rotinaIntoLayout(tempoIntoLayout(journeyCardOff(normalizeLayouts(settings.cards), settings.journeyCard === false), settings.weather === undefined && !Array.isArray(settings.homeGrid)), settings.rotinaWidget === true),
+      cards: rotinaIntoLayout(tempoIntoLayout(journeyCardOff(freeOutOfLayout(normalizeLayouts(settings.cards)), settings.journeyCard === false), settings.weather === undefined && !Array.isArray(settings.homeGrid)), settings.rotinaWidget === true),
       // N16: quem já usava o app ganha o widget Tempo no topo, uma vez (antes de existir o ajuste do Tempo).
       // E81 Saúde: o Sono entra logo depois da Água (o antigo cartão de Saúde), uma vez.
       homeGrid: rotinaIntoGrid(sonoOnce(settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid), settings.sonoWidget === true), settings.rotinaWidget === true),
@@ -295,6 +295,7 @@ export function normalize(raw: unknown): AppData {
       practiceView: settings.practiceView === 'lista' ? 'lista' : 'grade',
       asList: (['metas', 'pessoas', 'notebooks'] as const).filter((x) => strings(settings.asList).includes(x)),
       journalMemoHiddenOn: typeof settings.journalMemoHiddenOn === 'string' ? settings.journalMemoHiddenOn : '',
+      freeDayOn: normalizeFreeOn(settings.freeDayOn, normalizeLayouts(settings.cards), Object.keys(r).length === 0),
       freeCardHiddenOn: typeof settings.freeCardHiddenOn === 'string' ? settings.freeCardHiddenOn : '',
       freeUsedAt: typeof settings.freeUsedAt === 'number' && settings.freeUsedAt > 0 ? settings.freeUsedAt : 0,
       noteCategories: cleanNames(settings.noteCategories, DEFAULT_NOTE_CATEGORIES),

@@ -12,6 +12,9 @@ export const MIN_START = 2;
 export const MIN_MORE = 10;
 /** Começos por dia que dão XP e ouro na Jornada. */
 export const START_CAP = 3;
+/** Missão da semana da Jornada: "Comece 5 coisas com 2 minutos". */
+export const START_WEEK_GOAL = 5;
+export const START_WEEK_BONUS = 25;
 export const DUMP_MAX = 200;
 
 export const STEP_IDEAS = ['Abrir', 'Separar o que precisa', 'Escrever a 1ª frase', 'Ligar o computador', 'Só olhar por 2 min'];

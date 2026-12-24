@@ -6,11 +6,8 @@ import {
   addDump, blocksOfMonth, buddyOf, candidates, canSwapBuddy, chooseTask, chooseText, chosenNow, current, destsFor, finishNow, guessDest, isRewarded, leader, notNow, readFor, REASONS, recordBlock, recordStart, rewardedStarts, sendDump, setStep, startPeriods, startsOn, swapBuddy, toggleBuddy, topReasons, undoSend,
 } from './destravar.ts';
 import { defaultFocusPrefs, elapsed, finishRun, parseRun, startUnlock, unlockId, unlockMore, unlockReached, unlockTick } from './foco.ts';
-import { grid } from './jornada/art.ts';
-import { juntoPet, PETS } from './jornada/catalog.ts';
-import { DOLL, juntoScene } from './jornada/junto.ts';
-import { PETS24 } from './jornada/pets24.ts';
-import { PET_SPRITES } from './jornada/petsData.ts';
+import { PETS } from './jornada/catalog.ts';
+import { juntoAvatar, juntoDoll, juntoPet, juntoScene } from './jornada/junto.ts';
 import { baseStats } from './journey.ts';
 import { metodoById } from './metodos.ts';
 import { moduleOf } from './setup.ts';
@@ -191,13 +188,13 @@ test('Fazer junto: pet, avatar ou bonequinho; trocar e tirar', () => {
   assert.equal(normalize({ destravar: { buddy: 'avatar' } }).destravar.buddy, 'avatar');
 });
 
-test('cena do Fazer junto: todos os pets cabem, com dois quadros diferentes', () => {
-  assert.ok(DOLL.every((r) => r.length === 24));
-  for (const p of PETS) {
-    const [a, b2] = juntoPet(p.id);
-    assert.notEqual(a, b2, p.id);
-    const g = grid(PETS24[p.id].rows, { ...PETS24[p.id].pal(PET_SPRITES[p.id].variants[0].pal) });
-    const s = juntoScene(g, '#ffffff');
-    assert.ok(s[0].length >= g[0].length && s.every((r) => r.length === s[0].length), p.id);
+test('cena do Fazer junto: todos cabem na mesa, com dois quadros diferentes', () => {
+  for (const [a, b] of [juntoDoll(), juntoAvatar({ gender: 'f', skin: 'media', hair: 'castanho' }, {}), ...PETS.map((p) => juntoPet(p.id))]) {
+    assert.match(a, /^data:image\/png;base64,/);
+    assert.notEqual(a, b);
   }
+  const who = Array.from({ length: 34 }, () => Array<string>(30).fill('#ff0000'));
+  const s = juntoScene(who, 15, 22, '#ffffff');
+  assert.ok(s.length >= who.length && s.every((r) => r.length === s[0].length));
+  assert.ok(s.flat().includes('#ff0000'), 'quem faz junto aparece');
 });

@@ -7,10 +7,11 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Chips, Icon, Sheet, Toggle } from '../ui';
-import { chestIcon, homeIcon, itemById, itemIcon, medalIcon, petIcon, PETS, RARITY, trophyIcon } from '../jornada/catalog';
+import { itemById, PETS, RARITY } from '../jornada/catalog';
+import { chestIcon, homeIcon, itemIcon, medalIcon, petIcon, trophyIcon } from '../jornada/imagens';
 import { TITLES } from '../jornada/rules';
 import { CODEX_CATS, codexEntries, codexSummary, type CodexCat, type CodexEntry } from '../jornada/codex';
-import { PET_SPRITES } from '../jornada/petsData';
+import { PET_VARIANTS } from '../jornada/petsData';
 import { PetEditor } from './JornadaPets';
 import { HudTabs } from './JornadaTopo';
 
@@ -116,7 +117,7 @@ export function CodexView() {
 function CodexDetail({ e, icon, onClose, onEdit }: { e: CodexEntry; icon: string; onClose: () => void; onEdit: () => void }) {
   const { data } = useStore();
   const it = itemById(e.id);
-  const spr = e.cat === 'pet' ? PET_SPRITES[e.id] : null;
+  const variants = e.cat === 'pet' ? PET_VARIANTS[e.id] : null;
   // Pet seu: mostra o nome que você deu e permite editar nome e cor dali mesmo.
   const petName = e.cat === 'pet' && e.owned ? data.journey.petNames[e.id]?.trim() : '';
   const baseName = PETS.find((p) => p.id === e.id)?.name ?? e.name;
@@ -140,9 +141,9 @@ function CodexDetail({ e, icon, onClose, onEdit }: { e: CodexEntry; icon: string
             </span>
           ) : null}
         </div>
-        {spr && (
+        {variants && (
           <div className="jn-cx-variants">
-            {spr.variants.map((v) => (
+            {variants.map((v) => (
               <span key={v.id} title={v.name}>
                 <img alt="" src={petIcon(e.id, v.id)} style={e.owned ? undefined : { filter: 'brightness(0) opacity(0.5)' }} />
                 <small>{v.name}</small>
@@ -150,7 +151,7 @@ function CodexDetail({ e, icon, onClose, onEdit }: { e: CodexEntry; icon: string
             ))}
           </div>
         )}
-        {spr && e.owned && (
+        {variants && e.owned && (
           <button type="button" className="btn soft block" onClick={onEdit}>
             <Icon name="edit" size={18} /> Editar nome e cor
           </button>

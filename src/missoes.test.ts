@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData as emptyData0, normalizeHabit } from './data.ts';
 import type { AppData, Habit, JournalEntry, Task } from './types.ts';
-import { missionsToday, missionsWeek, mondayOf, peopleDays, peopleWeekBonus, weeklyBonus } from './jornada/missions.ts';
+import { missionsToday, missionsWeek, mondayOf, peopleDays, peopleWeekBonus, startWeekBonus, weeklyBonus } from './jornada/missions.ts';
 import { newPerson } from './pessoas.ts';
 import { journeyStats, PEOPLE_WEEK_BONUS, REWARDS } from './journey.ts';
+import { START_WEEK_BONUS } from './destravar.ts';
 
 // Sem rotina na semana: os blocos do "Dia de estudos" (M54.3) não entram nestas contas.
 const emptyData = () => { const d = emptyData0(); return { ...d, rotinas: { ...d.rotinas, week: ['', '', '', '', '', '', ''] } }; };
@@ -66,12 +67,13 @@ test('missões de hoje: conta que vence hoje e diário no ritmo', () => {
 
 test('missões da semana: diário no ritmo (dias certos contam só nesses dias) e revisão', () => {
   const d = withData({ journal: [entry('2026-11-17'), entry('2026-11-18'), entry('2026-11-19'), entry('2026-11-22', 'Revisão')] }, { mode: 'dias', days: [2, 4, 0] });
-  const [diario, revisao] = missionsWeek(d, '2026-11-22');
+  const week = missionsWeek(d, '2026-11-22');
+  const [diario, revisao] = [week.find((m) => m.id === 'diario')!, week.find((m) => m.id === 'revisao')!];
   assert.equal(diario.goal, 3);
   assert.equal(diario.done, 2, 'quarta (18) não é dia combinado');
   assert.equal(diario.bonus, 30);
   assert.equal(revisao.done, 1);
-  assert.equal(missionsWeek(withData({}, { mode: 'livre' }), MON).length, 1, '"quando der" não tem meta do diário');
+  assert.deepEqual(missionsWeek(withData({}, { mode: 'livre' }), MON).map((m) => m.id), ['comecar', 'revisao'], '"quando der" não tem meta do diário');
 });
 
 test('bônus da semana: 10 XP por vez combinada, só desde o desbloqueio, e entra no XP total', () => {
@@ -111,4 +113,22 @@ test('pessoas: XP uma vez por dia, missão da semana "Encontrar uma pessoa da li
   // Sem ninguém na lista ou com o módulo escondido: sem missão.
   assert.equal(missionsWeek({ ...d, people: [] }, MON).some((m) => m.id === 'pessoas'), false);
   assert.equal(missionsWeek({ ...d, settings: { ...d.settings, hiddenModules: ['pessoas'] } }, MON).some((m) => m.id === 'pessoas'), false);
+});
+
+// N18: Destravar na Jornada (missão da semana "Começar 5 coisas com 2 minutos").
+test('Destravar: missão da semana e bônus de XP, só com o módulo à mostra', () => {
+  const start = (id: string, date: string) => ({ id, date, at: `${date}T09:00:00`, minutes: 2, label: 'x', taskId: null });
+  const base = withData({}, { mode: 'livre' });
+  const days = ['2026-11-10', '2026-11-16', '2026-11-16', '2026-11-16', '2026-11-16', '2026-11-18', '2026-11-22', '2026-11-23'];
+  const d: AppData = { ...base, destravar: { ...base.destravar, starts: days.map((x, i) => start(`s${i}`, x)) } };
+  const mission = (x: AppData, day: string) => missionsWeek(x, day).find((m) => m.id === 'comecar');
+  assert.equal(mission(d, '2026-11-17')!.done, 4, 'só até hoje');
+  assert.deepEqual([mission(d, '2026-11-22')!.done, mission(d, '2026-11-22')!.goal], [5, 5], 'para na meta');
+  assert.equal(mission(d, '2026-11-23')!.done, 1, 'recomeça na segunda');
+  assert.equal(mission({ ...d, settings: { ...d.settings, hiddenModules: ['destravar'] } }, MON), undefined);
+  assert.deepEqual(startWeekBonus(d, '2026-11-23'), { weeks: 0, xp: 0 }, 'sem desbloqueio, sem bônus');
+  const u: AppData = { ...d, settings: { ...d.settings, journeyUnlockedAt: '2026-11-12T10:00:00' } };
+  assert.equal(startWeekBonus(u, '2026-11-17').weeks, 0);
+  assert.deepEqual(startWeekBonus(u, '2026-11-23'), { weeks: 1, xp: START_WEEK_BONUS });
+  assert.equal(journeyStats(u, '2026-11-23').sources.find((s) => s.id === 'semana-comecar')?.xp, START_WEEK_BONUS);
 });

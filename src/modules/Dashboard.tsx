@@ -12,6 +12,7 @@ import { habitsOfDay } from '../habits';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { RoutineWidget } from './RotinaWidgets';
 import { JobsWidget } from './VagasWidget';
+import { JourneyWidget } from './JornadaWidget';
 import { openBills } from '../finance';
 import { addDays, formatLongDate, greeting, relativeDay, toISO, todayISO } from '../utils';
 import { Icon, type IconName } from '../ui';
@@ -30,8 +31,6 @@ import { WidgetHintCard } from './SugestaoWidgets';
 import { isHidden } from '../setup';
 import { useLocked } from '../Cadeado';
 import { cardLocked, pinModuleOf } from '../trancados';
-import { homeCard } from '../jornada/rules';
-import { avatarIcon } from '../jornada/catalog';
 import { homeCardOn } from '../widgets';
 import { ModesSheet } from '../AvisosWidgets';
 import { CalendarWidget, NextTodayWidget, TasksWidget } from './AgendaWidgets';
@@ -52,7 +51,7 @@ function greetingEmoji(): string {
 }
 
 /** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer', agora: 'destravar', sugestao: 'nucleo' };
+const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer', agora: 'destravar', sugestao: 'nucleo', jornada: 'jornada' };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -155,9 +154,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     // E69 parte 2: widget Agenda (Semana · Mês). E81: o "Atalhos dos módulos" saiu.
     // E81, módulo 2: widgets da Agenda com desenho próprio em P, M e G (o G também serve à coluna do computador).
     { id: 'agenda', label: 'Semana · Mês', node: <CalendarWidget size="G" />, sizes: { P: <CalendarWidget size="P" />, M: <CalendarWidget size="M" />, G: <CalendarWidget size="G" /> } },
-    { id: 'jornada', label: 'Jornada', node: (
-      !off('jornada') && <JourneyCard />
-    ) },
+    // E81 (6A): Jornada com a missão do dia e os baús (o cartão antigo saiu).
+    { id: 'jornada', label: 'Jornada', node: <JourneyWidget size="G" />, sizes: { P: <JourneyWidget size="P" />, M: <JourneyWidget size="M" />, G: <JourneyWidget size="G" /> } },
     // E81, Finanças parte 2: Orçamento, Vale e Guardar hoje com desenho próprio em P, M e G (os cartões antigos saíram).
     { id: 'orcamento', label: 'Orçamento', node: null, sizes: { P: <BudgetWidget size="P" />, M: <BudgetWidget size="M" />, G: <BudgetWidget size="G" /> } },
     { id: 'vale', label: 'Vale', node: null, sizes: { P: <VoucherWidget size="P" />, M: <VoucherWidget size="M" />, G: <VoucherWidget size="G" /> } },
@@ -239,7 +237,7 @@ export function Dashboard() {
   // ⋮ do Início: ajuda a um toque, para quem ainda não se acostumou a puxar a barra (19/11).
   usePageMenu([
     { id: 'avisos', label: 'Avisos e widgets', icon: 'bell', run: () => setModes(true) },
-    // Dia livre: sem o convite no Início (arrastado hoje ou nas 72h depois de usar), "Chutar o balde" fica aqui.
+    // Dia livre (só com a chave ligada em Configurações › Início): sem o convite no Início (arrastado hoje ou nas 72h depois de usar), "Chutar o balde" fica aqui.
     freeInMenu(data, today, Date.now()) && { id: 'balde', label: 'Chutar o balde', icon: 'sun', run: () => setFree(true) },
     { id: 'novidades', label: 'Novidades', icon: 'star', run: () => setNews(true) },
     { id: 'guia', label: 'Como usar o Início', icon: 'info', run: () => setGuide(true) },
@@ -356,31 +354,3 @@ export function Dashboard() {
   );
 }
 
-/** N2.2: cartão compacto da Jornada (Anexo E.1). Só com a Jornada desbloqueada e o Modo Jornada ligado. */
-function JourneyCard() {
-  const { full: data } = useStore(); // C33: o nível conta tudo, mesmo com módulo trancado (o cartão só mostra números do jogo)
-  const card = homeCard(data, todayISO());
-  if (!card) return null;
-  const look = data.journey.avatar;
-  const eq = data.journey.equipped;
-  return (
-    <a className="card journey-card" href="#/jornada">
-      <span className="journey-card-face">
-        {look ? <img src={avatarIcon(look, { elmo: eq.elmo, armadura: eq.armadura, botas: eq.botas, arma: eq.arma, colar: eq.colar })} alt="" /> : <Icon name="sword" size={24} />}
-      </span>
-      <span className="journey-card-body">
-        <strong>
-          Jornada{card.name ? ` · ${card.name}` : ''} · nível {card.level}
-        </strong>
-        <span className="xp-bar thin" aria-hidden="true">
-          <span style={{ width: `${card.pct}%` }} />
-        </span>
-        <span className="muted small journey-card-status">
-          {card.dot && <i className="dot-new" aria-hidden="true" />}
-          {card.status}
-        </span>
-      </span>
-      <Icon name="right" size={18} />
-    </a>
-  );
-}

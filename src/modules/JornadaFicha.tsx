@@ -8,7 +8,8 @@ import { todayISO } from '../utils';
 import { notify } from '../ui';
 import { ATTRIBUTES } from '../habits';
 import { weekStart } from '../review';
-import { ATTR_CODES, GEM_ICON, ITEMS, itemIcon, medalIcon, RARITY, type AttrCode } from '../jornada/catalog';
+import { ATTR_CODES, ITEMS, RARITY, type AttrCode } from '../jornada/catalog';
+import { GEM_ICON, itemIcon, medalIcon } from '../jornada/imagens';
 import { acquire, attributes, availability, CLASSES, classOf, HYBRIDS, recentAttributes, shopContext, titleProgress, TITLES, wallet } from '../jornada/rules';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');

@@ -118,7 +118,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 | Estudos | **Estudando agora** | ciclo e tópico de agora; G com as horas de foco da semana | **Continuar** · **✓ Concluí** (16/12: o Revisar volta quando existir revisão de cartões) | — (feito, v0.257.0) |
 | Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
 | Objetivos | **Objetivo** | barra e "faltam 3"; P = a mais perto de acabar (atrasada → prazo → maior %), M com 2, G com 4 e o resumo do ano (16/12) | **+1** (metas com número: quantidade do hábito, hábito a construir, passos de Carreira/Você), com Desfazer | — (feito, v0.258.0) |
-| Jornada | **Missão do dia** | missão e progresso | **Abrir baú** quando houver | missão/baú |
+| Jornada | **Jornada** (missão do dia) | nível, "2 de 5" missões e a próxima; M com o rosto e a barra; G com a lista do dia | **o botão da missão** (Fiz · Feita · Paguei · Guardei · Feito, com a regra do módulo de onde ela vem; Escrever e Abrir levam até lá), com Desfazer · **Abrir baú** quando houver | missão/baú (feito, v0.318.0) |
 | Tempo (N16) | **Tempo** | **igual à prévia aprovada** (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu): P, M e G (G com as horas e os 4 dias), sem mudar o desenho | — | "Hoje vai chover" |
 | — | **Agora** (opcional) | pilha que muda com a hora (manhã: Sono e Água; tarde: Gasto e Tarefas; noite: Como foi o dia) | os botões do widget mostrado | os mesmos |
 
@@ -126,7 +126,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 
 **Saem ou mudam:** "Atalhos dos módulos" sai (E81); "Humor do dia" vira o widget **Como foi o dia**; "Contas a vencer", "Tarefas", "Hábitos de hoje" e "Compromissos" deixam de ser só listas e ganham os botões acima.
 
-**O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada. Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
+**O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada (**todos feitos**; a Jornada fechou a lista na v0.318.0). Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
 
 ### Visual de referência e pilhas (15/12, Leonardo)
 - **Visual dos widgets:** o da prévia https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA (jeito A) "ficou perfeito": fundo escuro na cor do módulo, rótulo pequeno em cima, número grande, botões em pílula (cheio = ação principal, contorno = secundária), hábitos em fichas tocáveis. A prévia de um toque (https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d) vale para **o que os botões fazem**, não para o desenho.
@@ -148,7 +148,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Grade** de 2 colunas com **alturas fixas, como no iPhone** (15/12, Leonardo): **P = quadrado pequeno** (meia largura), **M = largura toda com a altura do P**, **G = quadrado grande** (largura toda, o dobro da altura). Cada widget desenha o seu P, M e G (`sizes` no `CardDef`, ligado em `Dashboard.tsx`). **Até ser remodelado, o cartão antigo aparece só como G, inteiro e sem altura fixa**; no Personalizar, o P e o M dele ficam apagados ("em breve"). A escolha da pessoa fica guardada e vale sozinha quando o módulo ganhar a versão (`shownSize` em `widgetGrid.ts`).
 - **Regra (15/12, Leonardo):** **P = resumido e simples** (cabe bem no quadrado), **M = mais conteúdo e ações diretas**, **G = ainda mais ações, contadores e marcadores** (aproveita o desenho do cartão atual). Cada tamanho pode ter **conteúdo próprio** (um widget novo para o P, outro para o G), não só o mesmo conteúdo esticado ou encolhido. Vale para as sessões dos módulos.
 - **Personalizar:** segurar (0,45 s) entra no modo e já levanta o widget; no modo, segurar um instante (0,16 s) e arrastar; a tela rola sozinha perto das bordas. × (com Desfazer), P · M · G, botão de cor ("sem cor") e "+ Adicionar widget" (por módulo, mostrando o widget no tamanho escolhido). "Restaurar padrão" volta à grade padrão.
-- **Convites** (Rotina, Dia livre, Metamorfose, Monte o app, Convite do Diário, Perfil) ficam fora da grade, em cima; ligar e desligar segue em Configurações › Início.
+- **Convites** (Rotina, Dia livre, Metamorfose, Monte o app, Convite do Diário, Perfil) ficam fora da grade, em cima; ligar e desligar segue em Configurações › Início. **Dia livre tem chave própria desde a v0.317.0** (Configurações › Início › Dia livre).
 - **Dados:** `settings.homeGrid` (nulo até a primeira mudança: sai da ordem antiga de `settings.cards.inicio`). Regras em `src/widgetGrid.ts`; tela em `src/WidgetGrid.tsx`.
 - **Saiu:** o widget Atalhos dos módulos e o deslizar para a esquerda no Início (o × do Personalizar faz isso).
 - **Computador:** a alça ⋮⋮ e a coluna "Sempre à vista" continuam.

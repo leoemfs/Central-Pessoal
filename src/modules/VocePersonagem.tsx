@@ -6,14 +6,14 @@
 import { useStore } from '../store';
 import { go } from '../router';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
-import { welcomed } from '../jornada/rules';
-import { avatarIcon } from '../jornada/catalog';
+import { TITLES, welcomed } from '../jornada/rules';
+import { phaseAt } from '../jornada/sky';
 import { useMemo, useState } from 'react';
 import { formatDMY, todayISO } from '../utils';
 import { fichaTecnica, type FichaBlockId } from '../ficha';
-import { Icon, PageHeader, Pixels, type IconName } from '../ui';
+import { Icon, PageHeader, type IconName } from '../ui';
 import { AttrsCard } from './JornadaFicha';
-import { HERO, HERO_PAL } from './Jornada';
+import { HeroScene } from './JornadaCena';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
@@ -26,16 +26,16 @@ export function VocePersonagem() {
 
   if (on && welcomed(state) && state.avatar) {
     const st = journeyStats(data, today);
-    const e = state.equipped;
+    const title = TITLES.find((t) => t.id === state.title);
     return (
       <>
         <PageHeader title="Seu personagem" />
         <section className="card raised persona-hero">
-          <img className="persona-img" alt={`Seu personagem: ${state.avatar.name || 'você'}`} src={avatarIcon(state.avatar, { elmo: e.elmo, armadura: e.armadura, botas: e.botas, arma: e.arma, colar: e.colar })} />
+          <HeroScene phase={phaseAt(new Date())} look={state.avatar} outfit={state.equipped} alt={`Seu personagem: ${state.avatar.name || 'você'}`} />
           <strong className="persona-name">{state.avatar.name || data.profile.name || 'Seu personagem'}</strong>
           <span className="muted small">
             Nível {st.level}
-            {state.title ? ` · ${state.title}` : ''}
+            {title && ` · ${title[state.avatar.gender]}`}
           </span>
           <div className="persona-xp">
             <div className="toggle-row small muted">
@@ -63,9 +63,7 @@ export function VocePersonagem() {
       <>
         <PageHeader title="Seu personagem" />
         <section className="card raised persona-invite">
-          <div className="journey-scene night">
-            <Pixels rows={HERO} pal={HERO_PAL} size={8} />
-          </div>
+          <HeroScene phase="noite" />
           <h2>Falta criar o seu personagem</h2>
           <p className="muted">A Jornada está ligada. Escolha o visual e o nome, e ele começa a crescer com o que você já faz no app.</p>
           <button type="button" className="btn primary" onClick={() => go('jornada')}>
@@ -98,9 +96,7 @@ export function VocePersonagem() {
     <>
       <PageHeader title="Seu personagem" />
       <section className="card raised persona-invite">
-        <div className="journey-scene night persona-off">
-          <Pixels rows={HERO} pal={HERO_PAL} size={8} />
-        </div>
+        <HeroScene phase="noite" off />
         <h2>Quem você seria num jogo?</h2>
         <p className="muted">Seu eu virtual está esperando. Ele cresce com o que você já faz no app.</p>
         <ul className="persona-feats">

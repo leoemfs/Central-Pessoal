@@ -7,7 +7,8 @@ import { useStore } from '../store';
 import { formatDMY, todayISO } from '../utils';
 import { Fullscreen, notify } from '../ui';
 import { journeyStats } from '../journey';
-import { chestIcon, COIN_ICON, GEM_ICON, itemById, itemIcon, RARITY, RING2_LEVEL, SLOT_NAMES, type Item } from '../jornada/catalog';
+import { itemById, RARITY, RING2_LEVEL, SLOT_NAMES, type Item } from '../jornada/catalog';
+import { chestIcon, COIN_ICON, GEM_ICON, itemIcon } from '../jornada/imagens';
 import { equip, openChest, openChests, pendingChests, snapshot, wallet, type Chest, type ChestKind, type ChestRecord, type EquipSlot } from '../jornada/rules';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');

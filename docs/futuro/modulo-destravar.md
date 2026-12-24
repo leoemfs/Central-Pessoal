@@ -38,7 +38,7 @@ Abrir o Destravar mostra **uma coisa só** e um botão grande **"Começar 2 minu
 - Regras puras em `src/destravar.ts` (escolher a próxima sugestão, contar começos, resumo das travas), com `src/destravar.test.ts`.
 
 ## Ligações (padrão de 10/12)
-1. **Jornada:** **+XP e +ouro por começar** (2 minutos feitos, até 3 vezes por dia para não virar farm), XP extra se continuou 10 minutos; tarefa concluída segue dando a recompensa de tarefa que já existe. Missão da semana possível: "Comece 5 coisas com 2 minutos". Exclusivo (parte 2): o pet/avatar no Fazer junto. Com a Jornada desligada: só animação e frase.
+1. **Jornada:** **+XP e +ouro por começar** (2 minutos feitos, até 3 vezes por dia para não virar farm), XP extra se continuou 10 minutos; tarefa concluída segue dando a recompensa de tarefa que já existe. Missão da semana **"Começar 5 coisas com 2 minutos"** (feita, v0.318.0: +25 XP, não precisa terminar). Exclusivo (parte 2): o pet/avatar no Fazer junto. Com a Jornada desligada: só animação e frase.
 2. **Widgets:** **"Agora só isso"** no Início, P e M: a coisa de agora + o passo + botão **Começar 2 min** (abre o cronômetro direto). P só o nome e o botão. Sem nada escolhido: "Despejar a cabeça" (abre o despejo).
 3. **Avisos e notificações:** **não tem** na parte 1, de propósito: aviso de cobrança aumenta a culpa e a trava. Fica só um convite **opcional** (desligado por padrão) no sino: "Despejo com 5 coisas esperando destino". Para a lista "Avisos e widgets": só widget.
 4. **Barra e subabas:** barra do módulo **Despejar · Agora (casa) · Travas** (na parte 1, Travas mostra só a lista do que travou; os padrões chegam na parte 2). **Sem abas e sem fichas** na casa (uma coisa só na tela). No **+**: Coisa para agora · Despejar · Tarefa (Agenda). ⋮: Como usar Destravar · busca por último. Entra nos favoritos possíveis (`FAVORITABLE`), na gaveta e na barra lateral, **fechando o 3x3 do menu** (ícone sugerido: `bolt` ou cadeado aberto, a definir na prévia).
@@ -77,7 +77,7 @@ O Crescer (N20) ensina; o Destravar faz começar. Três ligações, sem tela nov
 - **Crescer:** no meio dos 2 minutos, **Fazer agora** não troca nada (avisa e mostra **Ver**). Tocar em **Ler 1 min** também anota a trava. O endereço de cada leitura fica em `readFor` (`src/destravar.ts`); os atalhos dos métodos viraram lista (`atalhos`).
 - **Coisa escrita na hora** que sai do agora volta para o Despejo, sem se perder.
 - **Dados além do plano:** `destravar.later` (tarefas descansando) e `id` em cada registro, para sincronizar.
-- **Ficou de fora:** o convite opcional no sino (combinado: sem avisos) e a missão da semana "Comece 5 coisas". Podem entrar na parte 2, se o Leonardo quiser.
+- **Ficou de fora:** o convite opcional no sino (combinado: sem avisos). A missão da semana "Começar 5 coisas com 2 minutos" entrou na v0.318.0 (`startWeekBonus` em `src/jornada/missions.ts`).
 - **Para a parte 2:** `destravar.blocks` e `destravar.starts` já guardam motivo e data; o começo guarda também a hora (`at`).
 
 ## Como ficou a parte 2 (v0.285.0)

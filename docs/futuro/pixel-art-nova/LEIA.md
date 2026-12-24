@@ -1,4 +1,19 @@
-# Pixel art nova (N2.19): desenhos das prévias
+# Pixel art nova (N2.19): os desenhos da Jornada
+
+**No app desde a v0.318.0.** O que o app usa sai daqui:
+
+| Quero mudar | Mexer em | Depois rodar (dentro de `v3/`) |
+|---|---|---|
+| Chefão, região, rosto, objeto do Bichinho, peça de jogo | `v3/mundo/` (`chefes.py`, `regioes.py`, `rostos.py`, `objetos.py`; pincel em `kit.py`) | `cd mundo && python3 mundo.py && cd .. && python3 exportar.py` |
+| Personagem, roupa, botas, elmo ou arma no corpo | `v3/heroi/` | `cd heroi && python3 heroi.py && cd .. && python3 exportar.py` |
+| Item do Arsenal, pet, casa, baú, barra, moedas | o `.json` da peça em `v3/arsenal`, `pets`, `pets2`, `pets3`, `casas`, `baus`, `barra` ou `icones` | `python3 exportar.py` |
+| Céu, chão, pote, quarto, mapa, plataformas, entradas das regiões | direto no app: `src/jornada/cenario.ts`, `arteMapa.ts`, `arteJogos.ts`, `entradas.ts` | nada |
+
+`exportar.py` escreve `src/jornada/arteData.ts` e `arteHeroi.ts` (gerados: não editar à mão). Mudou qualquer desenho: rodar também `catalogo/catalogo.py` (refaz o catálogo com tudo o que o app usa) e publicar de novo no mesmo endereço: https://claude.ai/artifact/VYBzGRmR8cG6eya5K2vETo
+
+**Desenhos provisórios**, para trocar quando o Leonardo mandar a imagem: Mestra Lume e Nina (`v3/mundo/rostos.py`) e o esquilo (`v3/pets2/esquilo.json`).
+
+## Scripts das primeiras prévias (histórico)
 
 Scripts em Python (Pillow) que desenham as artes das prévias, guardados para a construção reaproveitar.
 Cada um gera PNGs e um JSON com `rows` (grade de letras) e `pal` (cor de cada letra), o mesmo jeito das grades da Jornada.

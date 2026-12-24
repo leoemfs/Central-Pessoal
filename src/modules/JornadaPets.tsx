@@ -6,9 +6,11 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Icon, notify, Sheet } from '../ui';
-import { chestIcon, COIN_ICON, homeIcon, HOMES, itemIcon, PETS, petIcon, RARITY, type Item } from '../jornada/catalog';
-import { PET_SPRITES } from '../jornada/petsData';
+import { HOMES, PETS, RARITY, type Item } from '../jornada/catalog';
+import { chestIcon, COIN_ICON, homeIcon, itemIcon, petIcon, petW } from '../jornada/imagens';
+import { PET_VARIANTS } from '../jornada/petsData';
 import { acquirePlace, equip, pendingGifts, petGoals, placeAvailability, RARE_VARIANTS, shopContext, shopList, visitGift, visitStats, VISIT_GIFTS } from '../jornada/rules';
+import { landscape, Px } from './JornadaCena';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
@@ -50,8 +52,8 @@ export function PetsView({ mine = false }: { mine?: boolean }) {
             const on = state.equipped.pet === p.id;
             return (
               <button key={p.id} type="button" className={`jn-pet-card${has ? ' has' : ''}${on ? ' on' : ''}`} onClick={() => (has ? setOpen(p.id) : ready ? take(p.id) : notify(p.name, g.hint))}>
-                <span className="jn-pet-meadow">
-                  <img alt="" src={petIcon(p.id, state.petStyle[p.id])} style={has || ready ? undefined : { filter: 'brightness(0) opacity(0.55)' }} />
+                <span className="jn-pet-meadow" style={landscape('manha', { x: '0' })}>
+                  <Px src={petIcon(p.id, state.petStyle[p.id])} w={petW(p.id)} style={has || ready ? undefined : { filter: 'brightness(0) opacity(0.55)' }} />
                   {on && <b className="jn-px">NA CENA</b>}
                 </span>
                 <strong>{has ? state.petNames[p.id] || p.name : p.name}</strong>
@@ -83,9 +85,9 @@ export function PetEditor({ id, onClose }: { id: string; onClose: () => void }) 
   const { data, update } = useStore();
   const state = data.journey;
   const pet = PETS.find((p) => p.id === id)!;
-  const spr = PET_SPRITES[id];
+  const variants = PET_VARIANTS[id];
   const [name, setName] = useState(state.petNames[id] ?? '');
-  const [style, setStyle] = useState(state.petStyle[id] ?? spr.variants[0].id);
+  const [style, setStyle] = useState(state.petStyle[id] ?? variants[0].id);
   const best = visitStats(data.settings.visitDays, todayISO()).best;
   const [pop, setPop] = useState(0);
   const save = (alsoEquip: boolean) => {
@@ -102,8 +104,8 @@ export function PetEditor({ id, onClose }: { id: string; onClose: () => void }) 
   return (
     <Sheet title={name.trim() || pet.name} onClose={onClose}>
       <div className="jn-pet-edit">
-        <span className="jn-pet-meadow big">
-          <img key={pop} className={pop ? 'jn-pop' : undefined} alt="" src={petIcon(id, style)} />
+        <span className="jn-pet-meadow big" style={landscape('manha', { x: '0' })}>
+          <Px key={pop} className={pop ? 'jn-pop' : undefined} src={petIcon(id, style)} w={petW(id)} />
         </span>
         <div className="jn-field">
           <label htmlFor="jn-pet-name">Nome</label>
@@ -112,7 +114,7 @@ export function PetEditor({ id, onClose }: { id: string; onClose: () => void }) 
         <div className="jn-field">
           <span>Cor</span>
           <div className="jn-variants" role="group" aria-label="Cor">
-            {spr.variants.map((v) => {
+            {variants.map((v) => {
               const need = v.rare ? RARE_VARIANTS[v.rare] : 0;
               const locked = need > 0 && best < need;
               return (
