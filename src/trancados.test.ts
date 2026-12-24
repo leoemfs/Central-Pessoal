@@ -60,3 +60,10 @@ test('cartões do Início do módulo trancado', () => {
   assert.ok(cardLocked(['financas'], 'mes') && cardLocked(['diario'], 'diario') && cardLocked(['arquivo'], 'lista:1'));
   assert.ok(!cardLocked(['financas'], 'tempo') && !cardLocked([], 'mes'));
 });
+
+test('E90: Humor do dia fica no Início com o Diário trancado, e a cópia não leva nenhum humor', () => {
+  assert.ok(!cardLocked(['diario'], 'humor') && cardLocked(['diario'], 'diario'));
+  const d = { ...base(), moods: { [today]: { v: 2, tags: ['Sono'], note: '', journalId: null } } } as AppData;
+  assert.deepEqual(hideLocked(d, ['diario']).moods, {});
+  assert.equal(d.moods[today].v, 2);
+});

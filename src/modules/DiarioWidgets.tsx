@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useStore } from '../store';
+import { useLocked } from '../Cadeado';
 import { MOODS, moodInfo } from '../mood';
 import { entriesThisWeek, lastEntries, lastNotes, moodDays, moodSnap, moodToday, quickNote, restoreMood, tapMood, undoQuickNote } from '../diarioWidgets';
 import { fromISO, nowTime, relativeDay, toISO, todayISO, uid } from '../utils';
@@ -17,6 +18,7 @@ import type { MoodEntry, NoteKind } from '../types';
 /**
  * E81, Diário: widgets do Início em P, M e G (catálogo https://claude.ai/artifact/FAEvNGSdtx54kGGYq5pZgf, jeito A).
  * - Humor do dia (id `humor`, era o cartão "Como você está hoje?"): os rostos num toque; marcado, "Hoje: Ótimo" e Editar; G com a semana.
+ *   E90: com o Diário trancado pelo PIN, só os rostos e, marcado, "Anotado" (`LockedMood`).
  * - Meu diário (id `diario`): os últimos registros e "Nova atualização".
  * - Anotar (id `anotar`, novo, começa fora da grade): uma linha que vira Nota, item de Lista (menu "Salvar em") ou Ideia.
  * Tudo com Desfazer. Tocar fora dos botões abre o módulo.
@@ -28,6 +30,73 @@ const LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 // ---------- Humor do dia ----------
 
 export function MoodWidget({ size }: { size: Z }) {
+  return useLocked().includes('diario') ? <LockedMood size={size} /> : <OpenMood size={size} />;
+}
+
+/** Os 5 rostos; `on` = o marcado (trancado, nenhum aparece marcado). */
+function Faces({ labels, on, onPick }: { labels: boolean; on?: MoodEntry['v']; onPick: (v: MoodEntry['v']) => void }) {
+  return (
+    <div className={`wd-moods${labels ? '' : ' compact'}`} role="group" aria-label="Humor de hoje">
+      {MOODS.map((x) => (
+        <button key={x.v} type="button" aria-label={x.label} aria-pressed={on === x.v} className={on === x.v ? 'on' : ''} onClick={() => onPick(x.v)}>
+          <span aria-hidden="true">{x.emoji}</span>
+          {labels && <small>{x.label}</small>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * E90: o Diário está trancado. Dá para marcar, mas nada do que foi registrado aparece (nem no aviso do Desfazer).
+ * `data` vem sem os humores: saber se já marcou hoje e a fotografia do Desfazer saem de `full`, senão ele apagaria o humor que já havia.
+ */
+function LockedMood({ size }: { size: Z }) {
+  const { full, update } = useStore();
+  const [change, setChange] = useState(false);
+  useNow(); // vira o dia com o app aberto: os rostos voltam
+  const today = todayISO();
+
+  const pick = (v: MoodEntry['v']) => {
+    const snap = moodSnap(full, today);
+    update((d) => tapMood(d, today, v));
+    setChange(false);
+    notify('Anotado', 'Salvo no Humor do Diário', { action: { label: 'Desfazer', fn: () => update((d) => restoreMood(d, snap)) } });
+  };
+
+  const lock = <Icon name="lock" size={13} />;
+  if (full.moods[today] && !change) {
+    return (
+      <W to="humor" label="Humor do dia" size={size} className="wd-moodlock">
+        <WHead right={lock}>HUMOR</WHead>
+        <div className="wd-noted">
+          <i aria-hidden="true">
+            <Icon name="check" size={size === 'G' ? 32 : size === 'M' ? 24 : 20} />
+          </i>
+          <div>
+            <div className="wd-title">Anotado</div>
+            {size !== 'P' && <WMeta>Para ver, abra o Diário com o PIN.</WMeta>}
+          </div>
+        </div>
+        <div className="wd-btns">
+          <button type="button" aria-label="Mudar o humor de hoje" onClick={() => setChange(true)}>
+            Mudar
+          </button>
+        </div>
+      </W>
+    );
+  }
+  return (
+    <W to="humor" label="Humor do dia" size={size} className="wd-moodlock">
+      <WHead right={lock}>HUMOR</WHead>
+      <div className="wd-title">{size === 'P' ? 'Como está?' : 'Como você está hoje?'}</div>
+      {size === 'G' && <WMeta>A semana e a média aparecem depois do PIN.</WMeta>}
+      <Faces labels={size !== 'P'} onPick={pick} />
+    </W>
+  );
+}
+
+function OpenMood({ size }: { size: Z }) {
   const { data, update } = useStore();
   const today = todayISO();
   const [edit, setEdit] = useState(false);
@@ -44,17 +113,6 @@ export function MoodWidget({ size }: { size: Z }) {
     const info = moodInfo(v);
     notify(`Hoje: ${info.label}`, 'Salvo no Humor do Diário', { action: { label: 'Desfazer', fn: () => update((d) => restoreMood(d, snap)) } });
   };
-
-  const faces = (labels: boolean) => (
-    <div className={`wd-moods${labels ? '' : ' compact'}`} role="group" aria-label="Humor de hoje">
-      {MOODS.map((x) => (
-        <button key={x.v} type="button" aria-label={x.label} aria-pressed={data.moods[today]?.v === x.v} className={data.moods[today]?.v === x.v ? 'on' : ''} onClick={() => pick(x.v)}>
-          <span aria-hidden="true">{x.emoji}</span>
-          {labels && <small>{x.label}</small>}
-        </button>
-      ))}
-    </div>
-  );
 
   const sheet = edit && (
     <Sheet title="Humor de hoje" onClose={() => setEdit(false)}>
@@ -92,7 +150,7 @@ export function MoodWidget({ size }: { size: Z }) {
           HUMOR
         </WHead>
         <div className="wd-title">{size === 'P' ? 'Como está?' : 'Como você está hoje?'}</div>
-        {faces(size !== 'P')}
+        <Faces labels={size !== 'P'} on={data.moods[today]?.v} onPick={pick} />
         {size === 'G' && weekRow}
         {closeSheet}
       </W>
