@@ -1,6 +1,6 @@
 # Menos coisa para preencher (E79)
 
-> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0 e sessão 3 (Início) na v0.315.0 (24/12).** Próxima: sessão 4, Finanças (P).
+> **Situação:** levantamento feito em 24/12/2026 (v0.312.0) e **ordem aprovada**. **Sessão 1 (Corpo e mente A) pronta na v0.313.0, sessão 2 (Corpo e mente B) na v0.314.0, sessão 3 (Início) na v0.315.0 e sessão 4 (Finanças) na v0.316.0 (24/12).** Próxima: sessão 5, Diário e Humor (M).
 > Depois: **um módulo por sessão** (P ou M), sempre com a pergunta *"dá para registrar com 1 toque ou sozinho?"*.
 
 **O que deu preguiça de preencher (Leonardo, 24/12):** hábitos, rotina e treino · água, sono e Saúde. Tudo isso é **Corpo e mente**.
@@ -41,6 +41,17 @@ Aprovado na conversa em 24/12 (cartão no topo do Início), sem prévia. Regras 
 - **Não aparece** para quem já tem o widget (no Início ou na coluna do computador), para quem desligou os hábitos em Avisos e widgets, nem com Corpo e mente guardado ou trancado.
 - **Cada widget é sugerido uma vez só** (`widgetHints` nas configurações). Quem disse Agora não aos hábitos ainda pode receber a sugestão de Remédios, se começar um tratamento.
 - Dá para desligar em Configurações › Início › **Sugestão de widgets**.
+
+## Como ficou a sessão 4 (v0.316.0)
+Aprovado na conversa em 24/12, sem prévia. Mesmas regras do widget + Gasto (`quickCategories` e `expenseName` em `src/finWidgets.ts`).
+
+- **Categoria já marcada:** a do último gasto avulso dos últimos 90 dias; sem nenhum, a primeira da lista. Contas fixas e parcelas não contam como "último gasto".
+- **Descrição opcional** na despesa avulsa: vazia, entra o nome da categoria, e o campo avisa isso antes de salvar.
+- **Ordem da janela:** Categoria e Descrição subiram para logo abaixo do valor (na Parcelada, depois da quantidade de parcelas), para uma categoria errada não passar sem ser vista.
+- **Conta fixa e Parcelada:** a categoria também vem marcada, mas a descrição continua obrigatória, porque é o nome que diz qual conta é qual nos meses seguintes.
+- **Não mudou:** o pagamento começa em Pix; editar uma despesa e lançar por voz.
+- **Vale também** em Agenda › dia › Despesa, que usa a mesma janela.
+- **Conta nova (medida no app):** de 5 para **3 toques** (+, Despesa, Salvar) e de 2 textos para **1** (o valor).
 
 ## Resumo
 - Num dia fictício com tudo registrado, são **no mínimo 57 toques**; **44 deles (3 em cada 4) são de Corpo e mente**. Combina com a preguiça anotada.
@@ -105,7 +116,7 @@ Mudou em relação à sugestão de 14/12: **Corpo e mente passa na frente**, em 
 | ~~**1**~~ ✔️ v0.313.0 | **Corpo e mente A: marcar uma vez só** | Hábito marcado conclui o bloco (e desfazer desfaz) · sono e meta de água concluem o bloco deles · **Já treinei** (conta na meta sem abrir a ficha) · **Fiz tudo** na ficha de treino. Resolve 1 a 4 | M |
 | ~~**2**~~ ✔️ v0.314.0 | **Corpo e mente B: Saúde em 1 toque** | Dieta **Segui tudo hoje** · remédio **Tomei os das 08:00**, também pela rotina · sono: confirmar os horários no widget · água: a meta à vista. Resolve 5. Fazer junto com o que couber do **M64** (hábitos da dieta e do sono, 4 e 6) | M |
 | ~~**3**~~ ✔️ v0.315.0 | **Início** | Sugerir os widgets Hábitos de hoje e Remédios a quem usa os dois (hoje vêm desligados) | P |
-| **4** | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
+| ~~**4**~~ ✔️ v0.316.0 | **Finanças** | Despesa pelo **+** com a categoria já marcada e a descrição opcional, igual ao widget | P |
 | **5** | **Diário e Humor** | Fichas Sono e Exercício marcadas pelo app · um caminho só para fechar o dia (**I8** + **I10**). Resolve 7 e 8 | M |
 | **6** | **Listas** | Ligar o item da lista ao produto de Preços. Resolve 9 | P |
 | **7** | **Agenda, Pessoas** | Já estão bons: só conferir | P |

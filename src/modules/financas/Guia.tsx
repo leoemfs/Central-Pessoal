@@ -15,6 +15,7 @@ export const FIN_STEPS: GuideStep[] = [
     title: 'Lance pelo botão +',
     text: [
       'O **+** lança uma despesa (conta, compra ou parcela), uma entrada, uma caixinha, uma conta ou um cartão.',
+      'Na despesa, a **categoria do último gasto** já vem marcada e a descrição é opcional: basta o valor.',
       'Por último, separado, fica **Categorias**, para criar e arrumar as suas.',
     ],
     to: 'Abrir o +',

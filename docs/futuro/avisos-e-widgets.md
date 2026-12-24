@@ -118,7 +118,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 | Estudos | **Estudando agora** | ciclo e tópico de agora; G com as horas de foco da semana | **Continuar** · **✓ Concluí** (16/12: o Revisar volta quando existir revisão de cartões) | — (feito, v0.257.0) |
 | Listas | **Lista fixada** | itens por comprar | **✓** em cada item · **+ item** (só o nome) | — |
 | Objetivos | **Objetivo** | barra e "faltam 3"; P = a mais perto de acabar (atrasada → prazo → maior %), M com 2, G com 4 e o resumo do ano (16/12) | **+1** (metas com número: quantidade do hábito, hábito a construir, passos de Carreira/Você), com Desfazer | — (feito, v0.258.0) |
-| Jornada | **Jornada** (missão do dia) | nível, "2 de 5" missões e a próxima; M com o rosto e a barra; G com a lista do dia | **o botão da missão** (Fiz · Feita · Paguei · Guardei · Feito, com a regra do módulo de onde ela vem; Escrever e Abrir levam até lá), com Desfazer · **Abrir baú** quando houver | missão/baú (feito, v0.316.0) |
+| Jornada | **Jornada** (missão do dia) | nível, "2 de 5" missões e a próxima; M com o rosto e a barra; G com a lista do dia | **o botão da missão** (Fiz · Feita · Paguei · Guardei · Feito, com a regra do módulo de onde ela vem; Escrever e Abrir levam até lá), com Desfazer · **Abrir baú** quando houver | missão/baú (feito, v0.318.0) |
 | Tempo (N16) | **Tempo** | **igual à prévia aprovada** (https://claude.ai/artifact/3uEDQgPbFDDpviQGfnnnqu): P, M e G (G com as horas e os 4 dias), sem mudar o desenho | — | "Hoje vai chover" |
 | — | **Agora** (opcional) | pilha que muda com a hora (manhã: Sono e Água; tarde: Gasto e Tarefas; noite: Como foi o dia) | os botões do widget mostrado | os mesmos |
 
@@ -126,7 +126,7 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 
 **Saem ou mudam:** "Atalhos dos módulos" sai (E81); "Humor do dia" vira o widget **Como foi o dia**; "Contas a vencer", "Tarefas", "Hábitos de hoje" e "Compromissos" deixam de ser só listas e ganham os botões acima.
 
-**O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada (**todos feitos**; a Jornada fechou a lista na v0.316.0). Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
+**O que muda na construção:** a base (P/M/G, Personalizar, cores) não muda. Cada sessão de módulo constrói os widgets dele com esta tabela: 1) Finanças 2) Agenda 3) Núcleo + Saúde (são pequenos) 4) Tempo 5) Diário, Estudos, Listas, Objetivos, Jornada (**todos feitos**; a Jornada fechou a lista na v0.318.0). Teste de cada ação: o widget conclui → o aviso some (`notices.test.ts`).
 
 ### Visual de referência e pilhas (15/12, Leonardo)
 - **Visual dos widgets:** o da prévia https://claude.ai/artifact/26jsiXEAwxzrqWaiMBhHpA (jeito A) "ficou perfeito": fundo escuro na cor do módulo, rótulo pequeno em cima, número grande, botões em pílula (cheio = ação principal, contorno = secundária), hábitos em fichas tocáveis. A prévia de um toque (https://claude.ai/artifact/EQz9rzjuqDaub2WgFo1r8d) vale para **o que os botões fazem**, não para o desenho.

@@ -119,7 +119,7 @@ h3{{margin:16px 0 8px;font-size:14px;color:#a9a3bf;font-weight:600}}
 .leg{{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#a9a3bf}}.leg span:before{{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}}
 </style></head><body>
 <header><h1>Catálogo final da pixel art</h1><p>Só as artes finais da Jornada, uma vaga para cada peça. Serve de referência para colocar no app. Quando uma arte muda, o catálogo muda junto.</p>
-<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app desde a versão 0.316.0. Tracejado = a fazer.</p>
+<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app desde a versão 0.318.0. Tracejado = a fazer.</p>
 <div class="leg"><span style="--c:#a1a1aa">Comum</span><span style="--c:#60a5fa">Raro</span><span style="--c:#c084fc">Épico</span><span style="--c:#fde047">Místico</span></div></header>
 <nav>{nav}</nav><main>{''.join(s for *_,s in secs)}</main></body></html>'''
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'index.html'); open(out,'w').write(H); print(feito,'de',tot,'->',out,len(H)//1024,'KB')

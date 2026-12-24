@@ -1,6 +1,6 @@
 # Pixel art nova (N2.19): os desenhos da Jornada
 
-**No app desde a v0.316.0.** O que o app usa sai daqui:
+**No app desde a v0.318.0.** O que o app usa sai daqui:
 
 | Quero mudar | Mexer em | Depois rodar (dentro de `v3/`) |
 |---|---|---|

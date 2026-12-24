@@ -5,7 +5,7 @@ import { addExpense, getInvoice } from './finance.ts';
 import { addIncome } from './incomes.ts';
 import { allNotices, snoozeNotice, snoozeUntil, visibleNotices } from './notices.ts';
 import { unreceiveIncome } from './incomes.ts';
-import { budgetTight, confirmIncome, incomesToConfirm, savePlans, saveNow, undoSave, vouchersInfo, balances, billsDue, leftover, payBill, quickCategories, quickExpense, quickIncome, recentExpenses, repeatExpense, unpayBill } from './finWidgets.ts';
+import { budgetTight, confirmIncome, incomesToConfirm, savePlans, saveNow, undoSave, vouchersInfo, balances, billsDue, expenseName, leftover, payBill, quickCategories, quickExpense, quickIncome, recentExpenses, repeatExpense, unpayBill } from './finWidgets.ts';
 import type { AppData, CreditCard } from './types.ts';
 
 const TODAY = '2026-12-15';
@@ -64,6 +64,23 @@ test('+ Gasto: nasce pago hoje, com o nome da categoria e o jeito de pagar do ú
   assert.equal(t.method, 'pix');
   assert.equal(t.paidAt, TODAY);
   assert.equal(t.accountId, 'a1');
+});
+
+test('Despesa pelo +: sem descrição, entra com o nome da categoria; com descrição, ela vale', () => {
+  assert.equal(expenseName(base(), 'tra'), 'Transporte');
+  assert.equal(expenseName(base(), 'tra', '   '), 'Transporte');
+  assert.equal(expenseName(base(), 'tra', ' Uber '), 'Uber');
+  assert.equal(expenseName(base(), 'apagada'), 'Gasto');
+});
+
+test('Categoria marcada: só gastos avulsos dos últimos 90 dias contam; categoria apagada é pulada', () => {
+  const fixa = addExpense(base(), { kind: 'fixa', description: 'Internet', categoryId: 'out', method: 'pix', cardId: null, date: TODAY, amounts: [100], paidAt: null, accountId: 'a1' }, TODAY);
+  assert.equal(quickCategories(fixa, TODAY).last, 'mer');
+  const at = (d: AppData, createdAt: string) => ({ ...d, expenses: d.expenses.map((e) => ({ ...e, createdAt })) });
+  const tra = spend(base(), { cat: 'tra', amount: 10 });
+  assert.equal(quickCategories(at(tra, '2026-12-01T10:00:00Z'), TODAY).last, 'tra');
+  assert.equal(quickCategories(at(tra, '2026-08-01T10:00:00Z'), TODAY).last, 'mer');
+  assert.equal(quickCategories(at(spend(base(), { cat: 'apagada', amount: 10 }), '2026-12-01T10:00:00Z'), TODAY).last, 'mer');
 });
 
 test('↺ repetir: lança o mesmo gasto hoje e ele vira o mais recente', () => {
