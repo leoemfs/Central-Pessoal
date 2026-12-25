@@ -1029,6 +1029,12 @@ export interface StudyNotebook {
   desc: string;
   /** Trilha de referência (opcional). Um notebook pode ter páginas de várias trilhas e áreas. */
   trackId: string | null;
+  /** M73: categoria (nome em `StudyData.nbCats`); '' = sem categoria. */
+  cat?: string;
+  /** M73: cor da capa (id de NB_COLORS); '' = sem cor. */
+  color?: string;
+  /** M73: ícone da capa (id de NB_ICONS); '' = caderno. */
+  icon?: string;
   pages: StudyPage[];
   log: { at: string; text: string }[];
   createdAt: string;
@@ -1135,6 +1141,10 @@ export interface StudyData {
   bookCats: string[];
   /** M71c: prateleiras de livros recolhidas (nome da categoria; '' = Sem categoria). */
   bookShut: string[];
+  /** M73: categorias de Meus notebooks (prateleiras), na ordem da tela. */
+  nbCats: string[];
+  /** M73: prateleiras de notebooks recolhidas (ids de `nbShelves`). */
+  nbShut: string[];
 }
 
 export type BookStatus = 'quero' | 'lendo' | 'lido';

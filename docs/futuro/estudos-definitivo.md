@@ -135,7 +135,7 @@ Quem quer estudar sem curso continua podendo: **Meus notebooks** e **Estudo livr
 | **M72e** ✅ v0.265.0 | Tutorial novo (5 passos) e limpeza da casa | P |
 | **M71b** ✅ v0.266.0 | Materiais com Fontes: Fontes virou a aba Materiais da Biblioteca; atalho da casa virou Materiais | M |
 | M71c | Leitor de livros (como já planejado) **Feito (v0.267.0)** | M |
-| **M73** | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |
+| **M73** ✅ v0.343.0 | **Organizar Meus notebooks** (16/12, Leonardo): categorias em prateleiras (mesmo jeito da Biblioteca, M71a), grade ou lista pelo ⋮, capa do notebook (cor + ícone; foto a decidir). Depois do **M72a**, quando Meus notebooks fica só com anotações livres. Ver detalhe abaixo | M |
 
 ## M73 Organizar Meus notebooks (16/12, Leonardo, print da tela)
 Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar capa do notebook".
@@ -144,7 +144,14 @@ Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar cap
 - **Capa:** cor + ícone escolhidos em "Editar notebook"; aparece no cartão e no topo do notebook. **Em aberto:** foto/imagem de capa (pesa no backup).
 - **Ordem:** depois do M72a (o notebook do curso passa a abrir pela página do curso).
 - **Dados:** campos novos (`category`, `cover`) com padrão em `normalize()`; preferência grade/lista guardada.
-- **Prévia:** simples ou navegável, perguntar antes.
+- **Prévia:** dispensada pelo Leonardo em 24/12.
+
+**Feito na v0.343.0 (24/12).** Como ficou:
+- **Capa:** 8 cores (ou sem cor, o visual de antes) e 24 ícones, em Novo e em Editar notebook. No cartão, na lista (miniatura), na faixa do topo do notebook e em "Continuar" (casa de Estudos).
+- **Categorias próprias** dos notebooks (`study.nbCats`), separadas das dos cursos e dos livros. Notebook de curso sem categoria vai para a prateleira automática **Dos cursos**; sem nenhuma categoria criada, os outros ficam em **Anotações livres**. Só com um grupo, a tela fica sem prateleira e sem fichas.
+- **Grade ou lista:** já existia (E71, v0.309.0).
+- **Foto na capa:** de fora, para não pesar no backup.
+- **Dados:** no notebook, `cat`, `color` e `icon` (ids; '' = padrão); em `study`, `nbCats` e `nbShut` (prateleiras recolhidas). Regras em `src/notebooks.ts`; folhas em `NotebooksCats.tsx`.
 
 ## Decidido (16/12, "pode seguir recomendações")
 1. **Roadmaps sai e Revisar entra na barra.**

@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.343.0', date: '24/12', items: [
+    '**Capa do notebook:** em **Estudos › Meus notebooks**, abra um notebook e toque em **⋮ › Editar notebook** para escolher a **cor** e o **ícone** da capa.',
+    '**Categorias dos notebooks:** no **+** de **Meus notebooks**, crie categorias. Cada uma vira uma prateleira que abre e fecha, e os notebooks dos **cursos** ficam separados dos seus.',
+  ] },
   { version: '0.342.0', date: '24/12', items: [
     '**Meta de sono:** no cartão **Sono**, em **Corpo e mente › Hoje**, a noite e os **cochilos** enchem a mesma barra. A meta muda no fim da tela.',
     '**Plano de sono:** no **+** de **Corpo e mente**, programe horários de dormir e cochilar por alguns dias. O **sino** lembra meia hora antes, e no fim você vê o **planejado** e o **registrado**.',

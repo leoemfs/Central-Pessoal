@@ -6,7 +6,7 @@
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
 
 ## Placar (24/12)
-**Dos 41 pacotes: 28 prontos, 3 começados e 10 por começar.**
+**Dos 41 pacotes: 28 prontos, 4 começados e 9 por começar.**
 
 | Etapa | Prontos | Começados | Por começar |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | 2. Já aprovados | 8 de 8 | – | – |
 | 3. Prontos para o seu OK | 6 de 9 | – | 3F, 3G, 3H |
 | 4. Ideias para detalhar | 5 de 10 | 4E | 4D, 4F, 4I, 4J |
-| 5. Estudos, cursos e Android | 0 de 3 | 5B | 5A, 5C |
+| 5. Estudos, cursos e Android | 0 de 3 | 5A, 5B | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
 Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Central: **M77** tarefas que se repetem. (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
@@ -77,7 +77,7 @@ Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Cen
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **5A Estudos** | **M73** organizar Meus notebooks · **M78** índice flutuante no Notebook · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
+| **5A Estudos** | ~~**M73** organizar Meus notebooks~~ (feito, v0.343.0) · **M78** índice flutuante no Notebook · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
 | **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (4 trilhas) · **M33** GitHub (4 trilhas) · ~~**M39** Excel (partes 2 a 5)~~ ✔️ (v0.313.1 a v0.318.2) · ~~**M79** Inglês Completo, para todos (7 partes)~~ ✔️ (v0.321.1 a v0.340.0). **Feitas 11 de 18 sessões**; faltam Claude (2), GitHub (2) e Central Pessoal (3). Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | ✅ aprovado, em andamento |
 | **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 

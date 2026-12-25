@@ -12,6 +12,8 @@ import { appName, parseVideoLink } from '../../videoLink';
 import { useVideoTitle, VideoCard } from '../../VideoCard';
 import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
 import { readCourse } from '../../curso';
+import { addCat } from '../../livros';
+import { coverOf, NB_COLORS, NB_ICONS, sameCat } from '../../notebooks';
 import { BookSheet } from './Livros';
 
 /** Dados de Estudos + biblioteca montada + atalho para alterar só a parte de estudos. */
@@ -166,22 +168,37 @@ export function TrackSelect({ lib, value, onChange, archived }: { lib: Library; 
   );
 }
 
+/** M73: capa do notebook em miniatura (listas, atalho e a ficha). Sem cor, fica o ícone azul de sempre. */
+export function NbTile({ nb, size = 20 }: { nb: Pick<StudyNotebook, 'color' | 'icon'>; size?: number }) {
+  const { hex, icon } = coverOf(nb);
+  return (
+    <span className={hex ? 'nb-mini' : 'tile-icon st-blue'} style={hex ? { ['--nb' as string]: hex } : undefined}>
+      <Icon name={icon as IconName} size={size} />
+    </span>
+  );
+}
+
 export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => void; notebook?: StudyNotebook; trackId?: string }) {
   const { study, lib, set } = useStudy();
   const [name, setName] = useState(notebook?.name ?? (trackId ? (lib.track(trackId)?.name ?? '') : ''));
   const [track, setTrack] = useState(notebook?.trackId ?? trackId ?? '');
   const [desc, setDesc] = useState(notebook?.desc ?? '');
+  const [cat, setCat] = useState(notebook?.cat && study.nbCats.includes(notebook.cat) ? notebook.cat : '');
+  const [newCat, setNewCat] = useState('');
+  const [color, setColor] = useState(notebook?.color ?? '');
+  const [icon, setIcon] = useState(notebook?.icon ?? '');
   const [confirm, setConfirm] = useState(false);
   function save() {
     if (!name.trim()) return notify('Dê um nome ao notebook');
     const now = nowISO();
+    const look = { cat: newCat.trim() ? sameCat(study.nbCats, newCat) : cat, color, icon };
     if (notebook) {
-      set((s) => ({ ...s, notebooks: s.notebooks.map((n) => (n.id === notebook.id ? touch({ ...n, name: name.trim(), desc: desc.trim(), trackId: track || null }, 'Notebook editado', now) : n)) }));
+      set((s) => ({ ...s, nbCats: addCat(s.nbCats, look.cat), notebooks: s.notebooks.map((n) => (n.id === notebook.id ? touch({ ...n, ...look, name: name.trim(), desc: desc.trim(), trackId: track || null }, 'Notebook editado', now) : n)) }));
       onClose();
       return;
     }
-    const nb = newNotebook(name, track ? (lib.track(track) ?? null) : null, null, now, desc);
-    set((s) => ({ ...s, notebooks: [nb, ...s.notebooks] }));
+    const nb = { ...newNotebook(name, track ? (lib.track(track) ?? null) : null, null, now, desc), ...look };
+    set((s) => ({ ...s, nbCats: addCat(s.nbCats, look.cat), notebooks: [nb, ...s.notebooks] }));
     onClose();
     notify('Notebook criado', track ? 'Cada tópico da trilha virou uma página.' : undefined);
     go(`estudos/notebook/${nb.id}`);
@@ -218,15 +235,57 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
       }
     >
       <div className="form">
-        <Field label="Nome">
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Inglês A1, Estudos de IA…" autoFocus={!notebook} />
-        </Field>
+        <div className="card-form-head nb-form-head">
+          <NbTile nb={{ color, icon }} size={26} />
+          <Field label="Nome">
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Inglês A1, Estudos de IA…" autoFocus={!notebook} />
+          </Field>
+        </div>
         <Field label="Descrição (opcional)">
           <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Para que serve este notebook" />
         </Field>
         <Field label="Trilha de referência (opcional)" hint={notebook ? 'Só muda a referência; as páginas continuam as mesmas.' : 'Com uma trilha, cada tópico vira uma página. Sem trilha, você organiza do seu jeito. Depois dá para juntar tópicos de outras áreas.'}>
           <TrackSelect lib={lib} value={track} onChange={setTrack} archived={study.archived} />
         </Field>
+        <div className="field">
+          <span className="field-label">Categoria (opcional)</span>
+          {study.nbCats.length > 0 && (
+            <div className="chips wrap" role="radiogroup" aria-label="Categoria">
+              {['', ...study.nbCats].map((c) => (
+                <button key={c || '-'} type="button" role="radio" aria-checked={cat === c && !newCat.trim()} className={`chip-btn${cat === c && !newCat.trim() ? ' on' : ''}`} onClick={() => (setCat(c), setNewCat(''))}>
+                  {c || 'Sem categoria'}
+                </button>
+              ))}
+            </div>
+          )}
+          <input className="input" style={study.nbCats.length ? { marginTop: 8 } : undefined} value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label="Categoria nova" placeholder={study.nbCats.length ? 'Ou crie uma categoria nova' : 'Crie uma: Idiomas, Trabalho, Ideias…'} />
+        </div>
+        <div className="field">
+          <span className="field-label">Cor da capa</span>
+          <div className="swatches" role="radiogroup" aria-label="Cor da capa">
+            <button type="button" role="radio" aria-checked={!color} aria-label="Sem cor" className={`swatch nb-none${color ? '' : ' on'}`} onClick={() => setColor('')}>
+              <Icon name="x" size={18} />
+            </button>
+            {NB_COLORS.map((c) => (
+              <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.name} className={`swatch${color === c.id ? ' on' : ''}`} style={{ background: c.hex }} onClick={() => setColor(c.id)}>
+                {color === c.id && <Icon name="check" size={18} />}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="field">
+          <span className="field-label">Ícone da capa</span>
+          <div className="icon-grid" role="radiogroup" aria-label="Ícone da capa">
+            {NB_ICONS.map((i, k) => {
+              const on = k === 0 ? !icon : icon === i.id;
+              return (
+                <button key={i.id} type="button" role="radio" aria-checked={on} aria-label={i.name} className={on ? 'on' : ''} onClick={() => setIcon(k === 0 ? '' : i.id)}>
+                  <Icon name={i.id as IconName} size={20} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </Sheet>
   );

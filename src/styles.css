@@ -20343,3 +20343,102 @@ button.row-link {
 .fd-auto .icon { flex: none; margin-top: 1px; color: var(--accent-text); }
 .fd-noted { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 0.92rem; }
 .wd-btns button.soft { border-color: transparent; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--accent-text); }
+
+/* M73: Meus notebooks com capa (cor + ícone). --nb = cor da capa; .plain = sem cor. */
+.nb-cover,
+.nb-mini,
+.nb-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--nb, #3b82f6) 62%, #0b0b12), color-mix(in srgb, var(--nb, #3b82f6) 34%, #0b0b12));
+  color: #fff;
+}
+/* Só o ícone por cima: a cor pode ser mais viva do que na faixa do topo, que leva texto. */
+.nb-cover:not(.plain),
+.nb-mini {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--nb) 74%, #0b0b12), color-mix(in srgb, var(--nb) 48%, #0b0b12));
+}
+.nb-cover.plain,
+.nb-hero.plain {
+  background: var(--raised);
+  color: var(--blue-text);
+}
+.nb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+}
+.nb-cover {
+  display: grid;
+  place-items: center;
+  height: 88px;
+  box-shadow: inset 6px 0 0 rgb(0 0 0 / 0.22);
+}
+.nb-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px 13px;
+}
+.nb-card-text b {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.nb-card-text small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nb-mini {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: inset 4px 0 0 rgb(0 0 0 / 0.22);
+}
+.nb-form-head > .nb-mini,
+.nb-form-head > .tile-icon {
+  width: 56px;
+  height: 64px;
+}
+.nb-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 20px;
+  border-radius: 8px var(--radius) var(--radius) 8px;
+  box-shadow: inset 6px 0 0 rgb(0 0 0 / 0.22);
+  font-size: 0.86rem;
+}
+.nb-hero > .icon {
+  flex: none;
+}
+.nb-hero > span {
+  flex: 1;
+  min-width: 0;
+}
+.nb-hero.plain > span {
+  color: var(--muted);
+}
+.nb-hero:not(.plain) .link {
+  color: #fff;
+  text-decoration: underline;
+}
+.swatch.nb-none {
+  background: var(--raised);
+  color: var(--muted);
+}
+.nb-shelf-empty {
+  margin: 0;
+}
