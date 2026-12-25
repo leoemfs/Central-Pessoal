@@ -22,12 +22,13 @@ import { closingNotice } from './metaEncerramento.ts';
 import { birthdayNotices, birthdayNoticeTitle, contactNoticeTitle, everyLabel, lastContact, markMet, metAsks, metAskTitle, metAskYes, overdueContacts, toggleTalked } from './pessoas.ts';
 import { eventsInRain, rainDetail, type Rain } from './tempo.ts';
 import { CURSOS_DO_APP, partesNovas } from './cursosDoApp.ts';
+import { lowStock, restock, stockText } from './remedios.ts';
 import { reviewsToday } from './revisar.ts';
 import { guardarNoDesafio, lembretes } from './desafios.ts';
 import { addDays, formatDMY, formatMoney, fromISO, monthKey, pad } from './utils.ts';
 
 export type NoticeGroup = 'vencidos' | 'atrasados' | 'hoje' | 'proximos';
-export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio' | 'rituais' | 'curso';
+export type NoticeKind = 'conta' | 'tarefa' | 'compromisso' | 'habito' | 'receita' | 'orcamento' | 'vale' | 'revisao' | 'backup' | 'nuvem' | 'metamorfose' | 'aniversario' | 'contato' | 'encontro' | 'tempo' | 'estudo' | 'desafio' | 'rituais' | 'curso' | 'remedio';
 
 export const GROUPS: { id: NoticeGroup; label: string }[] = [
   { id: 'vencidos', label: 'Vencidos' },
@@ -260,6 +261,22 @@ export function allNotices(d: AppData, today: string, now: Date, env: NoticeEnv 
         ref: h.id,
         done: 'Fiz',
         edit: { to: `nucleo/editar/${h.id}`, label: 'Corpo e mente' },
+      });
+    }
+  }
+
+  // 4B: remédio com estoque anotado que falta em até 7 dias. "Comprei" soma a mesma quantidade da última compra.
+  if (!hidden.has('nucleo')) {
+    for (const { med, out: day } of lowStock(d, today)) {
+      out.push({
+        key: `remedio:${med.id}:${day}`,
+        group: 'hoje',
+        kind: 'remedio',
+        title: `${med.name} está acabando`,
+        meta: stockText(d, med, today).replace(/^./, (c) => c.toUpperCase()),
+        ref: med.id,
+        done: 'Comprei',
+        edit: { to: `saude/abrir-m-${med.id}`, label: 'Remédios' },
       });
     }
   }
@@ -517,6 +534,8 @@ export function noticeDone(d: AppData, n: Notice, today: string): AppData {
       const i = d.incomes.find((x) => x.id === n.ref);
       return i ? receiveIncome(d, i.id, today, i.amount) : d;
     }
+    case 'remedio':
+      return restock(n.ref)(d);
     case 'encontro':
       return dismissNotices(markMet(d, n.ref), [n], today);
     case 'desafio': {

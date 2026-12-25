@@ -207,6 +207,17 @@ export function pendingMeals(d: Pick<AppData, 'health'>, day: string): DietMeal[
   return (mealsOf(d, day)?.meals ?? []).filter((m) => !log[m.id]);
 }
 
+/** 4B: a refeição da vez: a última com horário que já chegou, se ainda sem resposta (as anteriores não são cobradas). */
+export function mealDue(d: Pick<AppData, 'health'>, day: string, now: string): DietMeal | null {
+  const m = (mealsOf(d, day)?.meals ?? []).filter((x) => x.time && x.time <= now).pop();
+  return m && !d.health.diet.log[day]?.[m.id] ? m : null;
+}
+
+/** 4B: horários das refeições do plano em uso (todas as variações), em ordem e sem repetir. */
+export function mealTimes(d: Pick<AppData, 'health'>): string[] {
+  return [...new Set((activePlan(d)?.variants ?? []).flatMap((v) => v.meals.map((m) => m.time)).filter(Boolean))].sort();
+}
+
 /** E79: "Segui tudo hoje": marca "segui" só nas refeições sem resposta; o que já foi marcado fica como está. */
 export function followRest(day: string) {
   return (d: AppData): AppData => {

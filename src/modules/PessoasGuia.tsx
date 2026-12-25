@@ -8,6 +8,7 @@ export const PESSOAS_STEPS: GuideStep[] = [
     text: [
       'Toque no **+** e anote o nome, **o que a pessoa é para você** (mãe, melhor amigo…) e o grupo: Família, Amigos, Trabalho ou Outros.',
       'Tocar na pessoa abre o **perfil**; **Editar** no topo muda os dados. Escreva **o que ela significa pra você**: ajuda a lembrar do que vale a pena.',
+      '**Fotos juntos**: as fotos do **Diário** aparecem no perfil quando a pessoa é marcada em **Com quem foi o dia**.',
     ],
     to: 'Adicionar uma pessoa',
     go: 'pessoas/nova',

@@ -5,6 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.341.0', date: '24/12', items: [
+    '**Remédio com pausa:** em **Corpo e mente › Saúde › Remédios**, escolha **Com pausa** para a cartela de 21 dias com 7 de descanso. Na pausa, nada é cobrado.',
+    '**Estoque de remédios:** anote **quantos ainda tem**. Cada **Tomei** desconta sozinho, e o **sino** avisa 7 dias antes de faltar.',
+    '**Fotos juntos:** no perfil de cada pessoa, em **Pessoas**, aparecem as fotos do **Diário** em que ela foi marcada.',
+    '**Hora da refeição:** ligue **Refeições** em **Configurações › Notificações** para o sino lembrar nos horários do seu plano de **Dieta**.',
+    '**Como usar o app:** o número de passos de cada guia agora está certo.',
+  ] },
   { version: '0.340.0', date: '24/12', items: ['**Inglês Completo está completo (C2):** a última parte. A **palavra exata**, **ironia e humor**, escrever com a **sua voz**, entender **sotaques** da Escócia à Nigéria, ser a **pessoa do meio** entre duas línguas e **ler contos e poemas**. São **68 aulas** e **7 provas**, e um projeto no fim: **30 dias vivendo em inglês**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.339.0', date: '24/12', items: ['**Inglês Completo, parte nova (C1):** inglês avançado. As formas que dão **ênfase**, as **expressões** que o nativo usa sem perceber, **apresentar sem roteiro**, ler **textos longos** e responder a eles, e as provas de **Cambridge, IELTS e TOEFL**, com um plano de oito semanas. São **62 aulas** e **5 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.338.0', date: '24/12', items: [

@@ -8,13 +8,15 @@ import type { Person, PersonGroup } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Segmented, Sheet, Toggle } from '../ui';
 import {
-  agoLabel, avatarOf, eventsWith, locationLabel, mapUrl, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, relationOptions,
+  agoLabel, avatarOf, eventsWith, locationLabel, mapUrl, byLongestAway, contactStatus, EVERY, everyLabel, inLabel, lastContact, lastSeen, missingPeople, missLabel, newPerson, nextBirthday, offlinePhrase, peopleOf, PERSON_GROUPS, photosWith, relationOptions,
   removePerson, savePerson, telHref, toggleSeen, toggleTalked, upcomingBirthdays, validBirthday, whatsHref,
 } from '../pessoas';
 import { PessoasGuideCard, PessoasGuideSheet } from './PessoasGuia';
 import { isFreeDay } from '../diaLivre';
 import { isHidden } from '../setup';
 import { dismissToques } from '../toques';
+import { useLocked } from '../Cadeado';
+import { PhotoThumb, PhotoViewer } from './Fotos';
 import { Cols } from '../Cols';
 
 /**
@@ -238,9 +240,12 @@ export function VisitasPage({ route }: ViewProps) {
 
 /**
  * Ficha da pessoa. N17.6: abre como **perfil** (ver e agir: contato rápido, Vi/Falei hoje,
- * "O que significa pra você", contato, "Fotos juntos" em breve); **Editar** abre o formulário.
+ * "O que significa pra você", contato, "Fotos juntos" vindas do Diário, 4E); **Editar** abre o formulário.
  * Pessoa nova abre direto no formulário.
  */
+/** Quantas fotos aparecem na ficha; as outras abrem na tela cheia. */
+const PHOTOS_SHOWN = 6;
+
 function PersonSheet({ person, onClose }: { person: Person; onClose: () => void }) {
   const { data, update } = useStore();
   const isNew = !data.people.some((p) => p.id === person.id);
@@ -262,6 +267,11 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   const talked = p.talked[0] === today;
   const c = contactStatus(p, today);
   const soon = isNew ? [] : eventsWith(data.events, p.id, today, 3);
+  // 4E: as fotos são do Diário; com ele guardado ou trancado pelo PIN, o cartão não aparece.
+  const locked = useLocked();
+  const diary = !isHidden(data, 'diario') && !locked.includes('diario');
+  const photos = isNew || !diary ? [] : photosWith(data.journal, p.id);
+  const [viewing, setViewing] = useState<number | null>(null);
   const markNow = (next: Person) => {
     setP(next);
     update(savePerson(next));
@@ -277,6 +287,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   }
 
   return (
+    <>
     <Sheet
       title={isNew ? 'Nova pessoa' : p.name || 'Pessoa'}
       onClose={onClose}
@@ -338,10 +349,21 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
               </>
             )}
           </div>
-          <div className="card person-card">
-            <h3>Fotos juntos <span className="pill green">Em breve</span></h3>
-            <div className="person-photos" aria-hidden="true"><span /><span /><span /></div>
-          </div>
+          {diary && (
+            <div className="card person-card">
+              <h3>Fotos juntos{photos.length > 0 && <span className="muted small"> · {photos.length}</span>}</h3>
+              {photos.length === 0 ? (
+                <p className="muted small">No Diário, ponha uma foto no registro e marque {p.name.trim().split(/\s+/)[0] || 'a pessoa'} em “Com quem foi o dia”. Ela aparece aqui.</p>
+              ) : (
+                <div className="photo-grid">
+                  {photos.slice(0, PHOTOS_SHOWN).map((x, i) => (
+                    <PhotoThumb key={x.id} photo={x} onClick={() => setViewing(i)} />
+                  ))}
+                </div>
+              )}
+              {photos.length > PHOTOS_SHOWN && <button type="button" className="btn soft small" style={{ marginTop: 10 }} onClick={() => setViewing(PHOTOS_SHOWN)}>Ver as outras {photos.length - PHOTOS_SHOWN}</button>}
+            </div>
+          )}
         </>
       )}
       {editing && (<>
@@ -409,6 +431,8 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
       )}
       </>)}
     </Sheet>
+    {viewing !== null && photos[viewing] && <PhotoViewer photos={photos} start={viewing} onClose={() => setViewing(null)} />}
+    </>
   );
 }
 

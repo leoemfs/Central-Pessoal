@@ -10,14 +10,14 @@ export interface GuideInfo {
 }
 
 export const GUIDES: GuideInfo[] = [
-  { id: 'inicio', label: 'Início', steps: 6 },
-  { id: 'financas', label: 'Finanças', steps: 6 },
-  { id: 'diario', label: 'Diário', steps: 6 },
+  { id: 'inicio', label: 'Início', steps: 7 },
+  { id: 'financas', label: 'Finanças', steps: 5 },
+  { id: 'diario', label: 'Diário', steps: 8 },
   { id: 'agenda', label: 'Agenda', steps: 6 },
   { id: 'arquivo', label: 'Notas', steps: 6 },
-  { id: 'listas', label: 'Listas', steps: 6 },
+  { id: 'listas', label: 'Listas', steps: 7 },
   { id: 'nucleo', label: 'Corpo e mente', steps: 6 },
-  { id: 'estudos', label: 'Estudos', steps: 6 },
+  { id: 'estudos', label: 'Estudos', steps: 5 },
   { id: 'carreira', label: 'Carreira', steps: 6 },
   { id: 'objetivos', label: 'Evolução', steps: 6 },
   { id: 'pessoas', label: 'Pessoas', steps: 4 },

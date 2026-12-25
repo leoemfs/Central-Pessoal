@@ -6,7 +6,7 @@ import { wantedEvents } from './calendarSync.ts';
 import { healthWeeks } from './saude.ts';
 import {
   allTaken, daysText, dosesOn, endFor, intervalTimes, scheduleText, timesOn, totalDoses, endMed, isActiveOn, linkMedsHabit, medCount, medFullDays, medHabitCandidate, newMed, normalizeMeds, removeMed, saveMed,
-  timesText, toggleTaken,
+  timesText, toggleTaken, cyclePhase, lowStock, pausedOn, qtyText, restock, stockLeft, stockOut, stockText, takeDoses, whenText,
 } from './remedios.ts';
 import type { AppData, Medicine } from './types.ts';
 
@@ -136,4 +136,99 @@ test('Google Agenda: com "a cada X horas", os avisos seguem as doses do tratamen
   const on = { ...d, settings: { ...d.settings, googleCalendar: { ...d.settings.googleCalendar, on: true } } };
   const evs = wantedEvents(on, SUN).filter((e) => e.summary.startsWith('💊')).map((e) => e.start);
   assert.deepEqual(evs, [`${SUN}T20:00:00`, `${MON}T08:00:00`]);
+});
+
+// ---------- 4B: ciclo com pausa ----------
+
+test('ciclo com pausa: 21 dias sim, 7 não, contado do começo', () => {
+  const pill = med({ start: '2026-11-01', cycle: { on: 21, off: 7 }, days: [1] });
+  const d = withMeds(pill);
+  const m = d.health.meds[0];
+  assert.deepEqual(m.days, [0, 1, 2, 3, 4, 5, 6]); // com pausa, os dias são os do ciclo
+  assert.equal(dosesOn(d, '2026-11-21').length, 1); // 21º dia
+  assert.equal(dosesOn(d, '2026-11-22').length, 0); // 1º da pausa
+  assert.equal(dosesOn(d, '2026-11-28').length, 0); // último da pausa
+  assert.equal(dosesOn(d, '2026-11-29').length, 1); // cartela nova
+  assert.equal(dosesOn(d, '2026-10-31').length, 0); // antes do começo
+  assert.deepEqual(cyclePhase(m, '2026-11-10'), { paused: false, last: '2026-11-21' });
+  assert.deepEqual(cyclePhase(m, '2026-11-25'), { paused: true, last: '2026-11-28' });
+  assert.equal(whenText(m), '21 dias sim, 7 não');
+  // A pausa não conta como falta: 28 dias, 21 doses.
+  assert.equal(medCount(d, '2026-11-01', '2026-11-28').planned, 21);
+});
+
+test('ciclo com pausa: em pausa, diz quando volta; tratamento que acaba antes não volta', () => {
+  const pill = med({ start: '2026-11-01', cycle: { on: 21, off: 7 } });
+  assert.deepEqual(pausedOn(withMeds(pill), '2026-11-22').map((x) => [x.med.id, x.back]), [['m1', '2026-11-29']]);
+  assert.equal(pausedOn(withMeds(pill), '2026-11-21').length, 0);
+  assert.equal(pausedOn(withMeds({ ...pill, end: '2026-11-24' }), '2026-11-22').length, 0);
+});
+
+test('ciclo com pausa: dados antigos ficam sem pausa, lixo é limpo e "a cada X horas" não tem ciclo', () => {
+  const get = (extra: object) => normalizeMeds([{ id: 'a', ...extra }])[0].cycle;
+  assert.equal(get({}), null);
+  assert.equal(get({ cycle: { on: 0, off: 7 } }), null);
+  assert.equal(get({ cycle: { on: 21 } }), null);
+  assert.equal(get({ cycle: { on: 21, off: 7 }, every: 8 }), null);
+  assert.deepEqual(get({ cycle: { on: 21, off: 7 } }), { on: 21, off: 7 });
+});
+
+test('ciclo com pausa: o Google Agenda não avisa nos dias de pausa', () => {
+  const base = withMeds(med({ start: '2026-11-01', cycle: { on: 21, off: 7 } }));
+  const d = { ...base, settings: { ...base.settings, googleCalendar: { ...base.settings.googleCalendar, on: true, meds: true } } };
+  const days = wantedEvents(d, '2026-11-20').filter((e) => e.kind === 'remedio').map((e) => e.start.slice(0, 10));
+  assert.deepEqual(days.slice(0, 3), ['2026-11-20', '2026-11-21', '2026-11-29']);
+});
+
+// ---------- 4B: estoque ----------
+
+test('estoque: "Tomei" desconta, desfazer devolve e marcar de novo não desconta duas vezes', () => {
+  let d = withMeds(med({ times: ['08:00', '20:00'], stock: { left: 10, per: 2, box: 30 } }), med({ id: 'm2', name: 'Sem estoque' }));
+  const left = () => d.health.meds[0].stock!.left;
+  d = toggleTaken(SUN, 'm1', '08:00', '08:05')(d);
+  assert.equal(left(), 8);
+  d = takeDoses(SUN, ['m1@08:00', 'm1@20:00', 'm2@08:00'], '20:01')(d);
+  assert.equal(left(), 6);
+  d = takeDoses(SUN, ['m1@08:00', 'm1@20:00'], null)(d);
+  assert.equal(left(), 10);
+  assert.equal(takeDoses(SUN, ['m1@08:00'], null)(d).health.meds[0].stock!.left, 10); // já estava desmarcada
+  assert.equal(d.health.meds[1].stock, null);
+});
+
+test('estoque: até quando dá, contando só as doses que faltam hoje, a pausa e o fim do tratamento', () => {
+  const s = (left: number, per = 1) => ({ left, per, box: 30 });
+  const of = (extra: Partial<Medicine>) => { const d = withMeds(med(extra)); return { d, out: stockOut(d, d.health.meds[0], SUN) }; };
+  assert.equal(of({ stock: s(3) }).out, '2026-11-18'); // 15, 16 e 17
+  assert.equal(of({ stock: s(0) }).out, SUN);
+  assert.equal(of({ stock: s(1.5, 0.5) }).out, '2026-11-18'); // meio por vez
+  assert.equal(of({ stock: s(5), end: '2026-11-19' }).out, null); // dá até o fim
+  assert.equal(of({}).out, null); // sem estoque anotado
+  // Cartela de 21 que acaba junto com a pausa: só falta na cartela nova.
+  assert.equal(of({ start: '2026-11-01', cycle: { on: 21, off: 7 }, stock: s(7) }).out, '2026-11-29');
+  // Tomou a última hoje: falta só amanhã.
+  const d = toggleTaken(SUN, 'm1', '08:00', '08:00')(withMeds(med({ stock: s(1) })));
+  assert.equal(stockOut(d, d.health.meds[0], SUN), MON);
+  assert.equal(stockText(d, d.health.meds[0], SUN), 'acabou · falta a partir de 16/11');
+});
+
+test('estoque: avisa 7 dias antes de faltar, do mais urgente para o menos', () => {
+  const s = (left: number) => ({ left, per: 1, box: 30 });
+  const d = withMeds(med({ id: 'a', name: 'A', stock: s(7) }), med({ id: 'b', name: 'B', stock: s(8) }), med({ id: 'c', name: 'C', stock: s(0) }), med({ id: 'e', name: 'E' }));
+  assert.deepEqual(lowStock(d, SUN).map((x) => x.med.id), ['c', 'a']);
+});
+
+test('estoque: Comprei soma a última quantidade, sem levar o que ficou negativo', () => {
+  const d = withMeds(med({ stock: { left: -2, per: 1, box: 30 } }));
+  assert.equal(stockLeft(d.health.meds[0]), 0);
+  assert.equal(restock('m1')(d).health.meds[0].stock!.left, 30);
+  assert.equal(restock('m1')(withMeds(med())).health.meds[0].stock, null);
+});
+
+test('estoque: dados antigos ficam sem estoque e lixo é limpo', () => {
+  const get = (stock: unknown) => normalizeMeds([{ id: 'a', stock }])[0].stock;
+  assert.equal(get(undefined), null);
+  assert.equal(get({ left: 'x' }), null);
+  assert.deepEqual(get({ left: 30 }), { left: 30, per: 1, box: 30 });
+  assert.deepEqual(get({ left: 12.3, per: 0, box: -1 }), { left: 12.5, per: 1, box: 12.5 });
+  assert.deepEqual([0, 0.5, 1, 12.5].map(qtyText), ['0', '½', '1', '12½']);
 });

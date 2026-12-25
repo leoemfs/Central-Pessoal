@@ -12,7 +12,7 @@
  * aviso de contato, como a visita marcada.
  */
 import { oncePerSeries } from './repete.ts';
-import type { AppData, CalendarEvent, JournalEntry, Person, PersonGroup } from './types.ts';
+import type { AppData, CalendarEvent, JournalEntry, Person, PersonGroup, Photo } from './types.ts';
 import { addDays, fromISO, todayISO, toISO, uid } from './utils.ts';
 
 export const PERSON_GROUPS: { value: PersonGroup; label: string }[] = [
@@ -500,6 +500,14 @@ export function eventsWith(events: CalendarEvent[], personId: string, today: str
     .filter((e) => e.date >= today && e.people?.includes(personId))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '00:00').localeCompare(b.time || '00:00')))
     .slice(0, max);
+}
+
+/** 4E: "Fotos juntos": as fotos dos registros do Diário em que a pessoa foi marcada, da mais nova para a mais antiga. */
+export function photosWith(journal: JournalEntry[], personId: string): Photo[] {
+  return journal
+    .filter((e) => e.photos.length > 0 && e.people?.includes(personId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .flatMap((e) => e.photos);
 }
 
 /** Quantos dias depois do compromisso a pergunta "Você viu…?" ainda aparece. */
