@@ -2,6 +2,7 @@ import { Cols } from '../Cols';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { usePageMenu } from '../PageMenu';
 import { referencedFiles } from '../attachments';
+import { isStudyFile } from '../estudosArquivo';
 import { useStore } from '../store';
 import { discardedCount, emptyData, normalize } from '../data';
 import { dbGet, dbSet } from '../db';
@@ -152,7 +153,10 @@ export function Ajustes({ route }: ViewProps) {
 
   async function importBackup(name: string, text: string) {
     try {
-      const imported = normalize(JSON.parse(text));
+      const raw = JSON.parse(text);
+      // N11.4: o arquivo só de Estudos não é um backup (importar aqui apagaria o resto do app).
+      if (isStudyFile(raw)) return setMessage({ tone: 'red', text: 'Este arquivo é só de Estudos. Abra em Estudos › ⋮ › Exportar e importar Estudos.' });
+      const imported = normalize(raw);
       const n = imported.expenses.length + imported.journal.length + imported.tasks.length + imported.events.length + imported.notes.length + imported.habits.length;
       const synced = cloud ? ' Com a conta Google ligada, o backup também vale para os outros aparelhos.' : '';
       if (!(await ask(`Importar ${n} item(ns) de "${name}"?`, { text: `Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`, yes: 'Importar' }))) return;
