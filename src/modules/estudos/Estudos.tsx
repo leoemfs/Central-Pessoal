@@ -14,7 +14,7 @@ import { AreaPage, BibliotecaPage, CursoPage, NivelPage, TemaPage, TrilhaPage } 
 import { NotebookPage, NotebooksPage } from './Notebooks';
 import { FocoPage, focusOn } from './Foco';
 import { MapaPage, MapasPage } from './Mapas';
-import { CreateMenu, PackSheet, useCreate, useStudy } from './shared';
+import { CreateMenu, NbTile, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
 import { ExportPage } from './Exportar';
 import { MusicasPage } from './Musicas';
@@ -60,7 +60,7 @@ export function Estudos({ route }: ViewProps) {
       fab = false;
       break;
     case 'notebooks':
-      page = <NotebooksPage />;
+      page = <NotebooksPage setExtra={setExtra} />;
       break;
     case 'notebook':
       page = <NotebookPage key={a} id={a} pageId={b} setExtra={setExtra} />;
@@ -117,7 +117,7 @@ export function Estudos({ route }: ViewProps) {
           <Icon name="plus" size={26} />
         </button>
       )}
-      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'musicas' ? extra : undefined} />}
+      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'notebooks' || kind === 'musicas' ? extra : undefined} />}
       {create.sheet}
     </>
   );
@@ -237,9 +237,7 @@ function Home() {
     { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
     { id: 'continuar', label: 'Continuar o último notebook', node: lastNb && (
         <a className="tile" href={`#/estudos/notebook/${lastNb.id}`}>
-          <span className="tile-icon st-blue">
-            <Icon name="notebook" />
-          </span>
+          <NbTile nb={lastNb} size={22} />
           <span className="tile-text">
             <strong>Continuar: {lastNb.name}</strong>
             <span className="muted">Editado em {formatDateTime(lastNb.updatedAt)}</span>

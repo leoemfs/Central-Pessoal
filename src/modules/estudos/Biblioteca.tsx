@@ -470,7 +470,7 @@ function NameSheet({ col, onClose, onSave }: { col?: StudyCollection; onClose: (
 }
 
 /** Marcar o que fica na categoria. Item que está em outra categoria muda para esta (um lugar só). */
-function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollection; items: ColItem[]; owner: (k: string) => StudyCollection | undefined; onClose: () => void; onSave: (keys: string[]) => void }) {
+export function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollection; items: ColItem[]; owner: (k: string) => StudyCollection | undefined; onClose: () => void; onSave: (keys: string[]) => void }) {
   const [sel, setSel] = useState<string[]>(col.items.filter((k) => items.some((i) => i.key === k)));
   return (
     <Sheet

@@ -49,6 +49,7 @@ export const STUDY_STEPS: GuideStep[] = [
     text: [
       'No fim da página do curso fica o **Projeto**: marque as entregas conforme faz. Cada trilha pode ter uma **Prova**.',
       'Projeto concluído pode ir para o currículo, em **Carreira**. Notebooks livres, Materiais (na Biblioteca) e Mapas mentais continuam à mão para o que for seu.',
+      'Em **Meus notebooks**, organize por **categorias** (no **+**) e dê uma **capa** a cada notebook: cor e ícone, em **⋮ › Editar notebook**.',
       'Em **Biblioteca › Livros**, anexe livros em **PDF ou EPUB** e leia no app: ele guarda a página onde você parou, as **marcas** e o progresso. Os livros ficam em prateleiras por categoria. O arquivo fica só no aparelho; o backup guarda onde você parou.',
       'Apostila, exercício ou imagem de um assunto: anexe em **Arquivos desta página**, no notebook. Com a conta Google ligada, aparecem nos outros aparelhos.',
     ],
