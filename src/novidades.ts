@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.344.0', date: '24/12', items: [
+    '**Índice no notebook:** ao lado do texto aparecem as **páginas** e os **títulos**, com um traço em **onde você está**. Toque para pular até o trecho. Vale também nos textos dos **cursos**.',
+    'No computador ele fica à esquerda e dá para recolher; no tablet, é o botão **Índice**; no celular, fica em **⋮ › Índice**. Os títulos vêm do menu **Estilo**, na barra do texto.',
+  ] },
   { version: '0.343.0', date: '24/12', items: [
     '**Capa do notebook:** em **Estudos › Meus notebooks**, abra um notebook e toque em **⋮ › Editar notebook** para escolher a **cor** e o **ícone** da capa.',
     '**Categorias dos notebooks:** no **+** de **Meus notebooks**, crie categorias. Cada uma vira uma prateleira que abre e fecha, e os notebooks dos **cursos** ficam separados dos seus.',

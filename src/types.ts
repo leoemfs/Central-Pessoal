@@ -464,6 +464,8 @@ export interface Settings {
   noticesTall: boolean;
   /** E87: no tablet deitado (1000 a 1279 px) só cabe uma coluna aberta por vez: as notificações, o menu ou nenhuma. */
   midPanel: 'avisos' | 'menu' | 'nenhum';
+  /** M78: índice do Notebook recolhido no computador (vira o botão "Índice"). */
+  nbIndexOff: boolean;
   /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
   frostedGlass: boolean;
   /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */
