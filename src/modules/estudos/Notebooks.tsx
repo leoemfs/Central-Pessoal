@@ -156,7 +156,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
   const index = useNotebookIndex(nb, page, () => setEdit({ kind: 'page', page: null, parentId: null }));
   usePageMenu([
     !!page && !!index.openMenu && { id: 'indice', label: 'Índice', icon: 'list', run: index.openMenu },
-    cover && { id: 'pdf', label: 'Exportar em PDF', icon: 'download', run: () => go(`estudos/exportar/${id}`) },
+    cover && { id: 'exportar', label: 'Exportar (PDF ou Word)', icon: 'download', run: () => go(`estudos/exportar/${id}`) },
     cover && { id: 'biblioteca', label: 'Adicionar da Biblioteca', icon: 'library', run: () => go('estudos/biblioteca') },
     cover && (nb?.pages.length ?? 0) > 1 && { id: 'organizar', label: 'Organizar páginas', icon: 'list', run: () => setSorting(true) },
     cover && { id: 'editar', label: 'Editar notebook', icon: 'edit', run: () => setEdit({ kind: 'notebook' }) },

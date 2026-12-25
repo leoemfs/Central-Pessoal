@@ -527,7 +527,7 @@ export function CursoPage({ id }: { id: string }) {
       ? [
           ...(v.notebookId ? [{ id: 'nb', label: 'Abrir o notebook do curso', icon: 'notebook' as IconName, run: () => go(`estudos/notebook/${v.notebookId}`) }] : []),
           ...(v.started ? [{ id: 'ciclos', label: 'Ver os ciclos', icon: 'repeat' as IconName, run: () => go('ciclos') }] : []),
-          ...(v.notebookId ? [{ id: 'pdf', label: 'Exportar em PDF', icon: 'download' as IconName, run: () => go(`estudos/exportar/${v.notebookId}`) }] : []),
+          ...(v.notebookId ? [{ id: 'exportar', label: 'Exportar (PDF ou Word)', icon: 'download' as IconName, run: () => go(`estudos/exportar/${v.notebookId}`) }] : []),
         ]
       : [],
   );

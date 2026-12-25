@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { webUrl } from '../../links';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../store';
@@ -14,11 +14,14 @@ import { Path, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** #/estudos/exportar/:notebook: escolher o que vai e salvar em PDF (M37a). */
+/** #/estudos/exportar/:notebook: escolher o que vai e salvar em PDF (M37a) ou Word (M37b). */
 export function ExportPage({ id }: { id: string }) {
   const { data } = useStore();
   const { study, lib } = useStudy();
   const nb = study.notebooks.find((n) => n.id === id);
+  const [format, setFormat] = useState<'pdf' | 'word'>('pdf');
+  const [busy, setBusy] = useState(false);
+  const paper = useRef<HTMLDivElement>(null);
   const [opts, setOpts] = useState<ExportOptions>(() => defaultOptions(data.profile.name ?? ''));
   const doc = useMemo(() => buildExport(study, lib, id, opts, todayISO()), [study, lib, id, opts]);
   const set = <K extends keyof ExportOptions>(k: K, v: ExportOptions[K]) => setOpts((o) => ({ ...o, [k]: v }));
@@ -47,6 +50,24 @@ export function ExportPage({ id }: { id: string }) {
       document.title = old;
     }, 50);
   }
+  async function word() {
+    if (busy || !paper.current) return;
+    setBusy(true);
+    try {
+      const { wordFile } = await import('./wordMedia');
+      const url = URL.createObjectURL(await wordFile(doc!, paper.current));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${fileName(doc!)}.docx`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      notify('Arquivo do Word pronto', 'Está nos downloads do aparelho.');
+    } catch {
+      notify('Não consegui montar o arquivo do Word', navigator.onLine ? 'Tente de novo. Se continuar, salve em PDF.' : 'Na primeira vez, precisa de internet.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const chk = (k: 'cover' | 'toc' | 'status' | 'maps' | 'refs' | 'emptyPages', label: string, hint?: string) => (
     <div className="toggle-row st-export-opt">
@@ -67,12 +88,16 @@ export function ExportPage({ id }: { id: string }) {
         <div className="field">
           <span className="field-label">Formato</span>
           <div className="chips wrap" role="radiogroup" aria-label="Formato">
-            <button type="button" role="radio" aria-checked="true" className="chip-btn on">
-              PDF
-            </button>
-            <button type="button" role="radio" aria-checked="false" className="chip-btn" onClick={() => notify('Word em breve', 'É a próxima parte (M37b). Por enquanto, o PDF.')}>
-              Word (em breve)
-            </button>
+            {(
+              [
+                ['pdf', 'PDF'],
+                ['word', 'Word'],
+              ] as const
+            ).map(([v, l]) => (
+              <button key={v} type="button" role="radio" aria-checked={format === v} className={`chip-btn${format === v ? ' on' : ''}`} onClick={() => setFormat(v)}>
+                {l}
+              </button>
+            ))}
           </div>
         </div>
         <Field label="O que exportar">
@@ -138,16 +163,24 @@ export function ExportPage({ id }: { id: string }) {
         </p>
       )}
 
-      <button type="button" className="btn primary block" onClick={print} disabled={pending}>
-        <Icon name="download" size={18} /> Salvar em PDF
+      <button type="button" className="btn primary block" onClick={format === 'pdf' ? print : word} disabled={pending || busy} aria-busy={busy}>
+        <Icon name="download" size={18} /> {busy ? 'Montando o arquivo…' : format === 'pdf' ? 'Salvar em PDF' : 'Salvar em Word'}
       </button>
       <p className="muted small" style={{ margin: 0 }}>
-        Abre a tela de imprimir do aparelho: escolha <b>Salvar como PDF</b> (no iPhone, pelo botão Compartilhar).{' '}
+        {format === 'pdf' ? (
+          <>
+            Abre a tela de imprimir do aparelho: escolha <b>Salvar como PDF</b> (no iPhone, pelo botão Compartilhar).
+          </>
+        ) : (
+          <>
+            Baixa um arquivo <b>.docx</b>, que dá para mudar no Word ou no Google Docs. Nele, a letra e as quebras de folha mudam um pouco em relação à prévia.
+          </>
+        )}{' '}
         {plural(doc.sections.length, 'seção', 'seções')}, {plural(doc.maps.length, 'mapa', 'mapas')} e {plural(doc.refs.length, 'referência', 'referências')}.
       </p>
 
       <h2 className="section-title">Como vai ficar</h2>
-      <div className="pr-preview" aria-label="Prévia do documento">
+      <div ref={paper} className="pr-preview" aria-label="Prévia do documento">
         <ExportDocView doc={doc} />
       </div>
       {createPortal(
@@ -234,7 +267,7 @@ function ExportDocView({ doc }: { doc: ExportDoc }) {
             {m.trimmed && <small> · resumido (no app tem mais ideias)</small>}
             {m.orientation === 'paisagem' && <small> · gire a folha para ler</small>}
           </h3>
-          <MapPaper root={m.root} name={m.name} turned={m.orientation === 'paisagem'} />
+          <MapPaper id={m.id} root={m.root} name={m.name} turned={m.orientation === 'paisagem'} />
         </section>
       ))}
       {doc.refs.length > 0 && (
@@ -265,11 +298,11 @@ function ExportDocView({ doc }: { doc: ExportDoc }) {
 }
 
 /** Mapa no papel. `turned`: mapa largo, girado 90° para caber deitado na folha em pé. */
-function MapPaper({ root, name, turned }: { root: ExportDoc['maps'][number]['root']; name: string; turned?: boolean }) {
+function MapPaper({ id, root, name, turned }: { id: string; root: ExportDoc['maps'][number]['root']; name: string; turned?: boolean }) {
   const layout = useMemo(() => layoutMap(root), [root]);
   const pad = 24;
   const svg = (
-    <svg className="pr-mapsvg" viewBox={`${layout.minX - pad} ${layout.minY - pad} ${layout.maxX - layout.minX + pad * 2} ${layout.maxY - layout.minY + pad * 2}`} role="img" aria-label={`Mapa mental: ${name}`} preserveAspectRatio="xMidYMid meet">
+    <svg className="pr-mapsvg" data-map={id} viewBox={`${layout.minX - pad} ${layout.minY - pad} ${layout.maxX - layout.minX + pad * 2} ${layout.maxY - layout.minY + pad * 2}`} role="img" aria-label={`Mapa mental: ${name}`} preserveAspectRatio="xMidYMid meet">
       <MapShapes layout={layout} />
     </svg>
   );
