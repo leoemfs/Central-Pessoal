@@ -12,6 +12,7 @@ import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
 import { ConcluirSheet } from './Concluir';
 import { activateQuestions, concludePage, isActive } from '../../revisar';
+import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
 import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
@@ -151,7 +152,10 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
   const [showLog, setShowLog] = useState(false);
   // E41: na capa do notebook, as ações secundárias ficam no menu ⋮ da barra de cima.
   const cover = !!nb && !page;
+  // M78: páginas e títulos ao lado do texto; no celular, uma janela em ⋮ › Índice.
+  const index = useNotebookIndex(nb, page, () => setEdit({ kind: 'page', page: null, parentId: null }));
   usePageMenu([
+    !!page && !!index.openMenu && { id: 'indice', label: 'Índice', icon: 'list', run: index.openMenu },
     cover && { id: 'pdf', label: 'Exportar em PDF', icon: 'download', run: () => go(`estudos/exportar/${id}`) },
     cover && { id: 'biblioteca', label: 'Adicionar da Biblioteca', icon: 'library', run: () => go('estudos/biblioteca') },
     cover && (nb?.pages.length ?? 0) > 1 && { id: 'organizar', label: 'Organizar páginas', icon: 'list', run: () => setSorting(true) },
@@ -268,6 +272,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           }
         />
         <PageHeader title={page.name} />
+        {index.wrap(
+          <>
         {origin && topic && (
           <div className="st-origin">
             <Icon name="library" size={16} />
@@ -373,7 +379,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           )}
         </section>
 
-        {!page.parentId && (
+        {!page.parentId && !index.beside && (
           <section className="card">
             <div className="card-head">
               <h2>Subpáginas</h2>
@@ -422,6 +428,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
               <span />
             )}
           </div>
+        )}
+          </>,
         )}
         {sheets}
       </>
