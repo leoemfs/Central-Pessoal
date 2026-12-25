@@ -29,7 +29,7 @@ Aprovado na conversa em 24/12, sem prévia. Tudo com **Desfazer**.
 - **Toque do sino:** Registrar o sono e Beber água agora abrem a aba Hoje (abriam a Dieta).
 - **Conta nova** (pela conta dos 57, sem medir de novo): água 8 → **1**, dieta 7 → **2**, remédios da mesma hora 4 → **2** (ou 1 no widget), sono 2 → **1**. Com o treino da sessão 1, o dia completo cai de 57 para cerca de **28** toques.
 
-**Ficou de fora:** o Plano de sono do M64 (meta com cochilos, faixas e duração), que pede uma sessão só dele.
+**Ficou de fora:** o Plano de sono do M64 (meta com cochilos, faixas e duração). **Feito na v0.342.0.**
 
 ## Como ficou a sessão 3 (v0.315.0)
 Aprovado na conversa em 24/12 (cartão no topo do Início), sem prévia. Regras em `src/widgetSugestao.ts`.

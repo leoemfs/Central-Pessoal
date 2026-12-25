@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import { fmtQty } from '../habits';
-import { fmtDuration, napMinutes, sleepDefaults, sleepMinutes, sleepMode } from '../saude';
+import { bandsLeft, sleepGoalOn, sleptOn } from '../planoSono';
+import { fmtDuration, fmtNap, sleepDefaults, sleepMinutes, sleepMode } from '../saude';
 import { confirmNight, doseLate, drinkWater, hasMeds, medsToday, minutesInBed, restoreSleep, sleepAverage, sleepNights, sleepSnap, tapBed, tapDose, tapWake, undoWater, waterDays, waterNow } from '../saudeWidgets';
 import { addDays, fromISO, nowTime, todayISO } from '../utils';
 import { notify } from '../ui';
@@ -142,6 +143,11 @@ export function SleepWidget({ size }: { size: Z }) {
     else notify('Bom dia', open ? `Dormiu ${fmtDuration(sleepMinutes({ bed: open.bed, wake: t }))}.` : 'Noite registrada.', undo);
   };
 
+  // M64: o dia soma a noite e os cochilos; com um plano, a hora de deitar dele.
+  const slept = sleptOn(data, today);
+  const goal = <small>de {fmtDuration(sleepGoalOn(data, today))}</small>;
+  const plan = bandsLeft(data, today, today).find((b) => b.kind === 'noite')?.start;
+
   // O que o widget mostra agora: deitar, acordar, registrar a noite ou as horas da noite.
   let main: ReactNode;
   let btns: WBtn[] = [];
@@ -158,13 +164,13 @@ export function SleepWidget({ size }: { size: Z }) {
   } else if (mode === 'dormir') {
     main = s ? (
       <>
-        <WBig>{fmtDuration(sleepMinutes(s))}</WBig>
-        <WMeta>na última noite</WMeta>
+        <WBig>{fmtDuration(slept.total)} {goal}</WBig>
+        <WMeta>{plan ? `plano: deitar às ${plan}` : slept.naps ? 'noite e cochilo de hoje' : 'na última noite'}</WMeta>
       </>
     ) : (
       <>
         <div className="wd-title">Hora de descansar?</div>
-        <WMeta>{avg !== null ? `média ${fmtDuration(avg)}` : 'Toque ao deitar'}</WMeta>
+        <WMeta>{plan ? `plano: deitar às ${plan}` : avg !== null ? `média ${fmtDuration(avg)}` : 'Toque ao deitar'}</WMeta>
       </>
     );
     btns = [{ label: 'Vou dormir', onClick: () => act('bed') }];
@@ -189,13 +195,12 @@ export function SleepWidget({ size }: { size: Z }) {
       { label: 'Corrigir', aria: 'Corrigir os horários do sono', onClick: () => setSheet(true) },
     ];
   } else {
-    const nap = napMinutes(data, today);
     main = (
       <>
-        <WBig>{s ? fmtDuration(sleepMinutes(s)) : '—'}</WBig>
+        <WBig>{fmtDuration(slept.total)} {goal}</WBig>
         <WMeta>
           {s ? `${s.bed} → ${s.wake}` : ''}
-          {nap ? ` · cochilo ${fmtDuration(nap)}` : ''}
+          {slept.naps ? ` · cochilo ${fmtNap(slept.naps)}` : ''}
         </WMeta>
       </>
     );

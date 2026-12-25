@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.342.0', date: '24/12', items: [
+    '**Meta de sono:** no cartão **Sono**, em **Corpo e mente › Hoje**, a noite e os **cochilos** enchem a mesma barra. A meta muda no fim da tela.',
+    '**Plano de sono:** no **+** de **Corpo e mente**, programe horários de dormir e cochilar por alguns dias. O **sino** lembra meia hora antes, e no fim você vê o **planejado** e o **registrado**.',
+  ] },
   { version: '0.341.0', date: '24/12', items: [
     '**Remédio com pausa:** em **Corpo e mente › Saúde › Remédios**, escolha **Com pausa** para a cartela de 21 dias com 7 de descanso. Na pausa, nada é cobrado.',
     '**Estoque de remédios:** anote **quantos ainda tem**. Cada **Tomei** desconta sozinho, e o **sino** avisa 7 dias antes de faltar.',
