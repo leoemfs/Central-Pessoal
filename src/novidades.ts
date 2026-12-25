@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.345.0', date: '25/12', items: [
+    '**Exportar em Word:** no notebook, em **⋮ › Exportar (PDF ou Word)**, escolha **Word** e baixe um arquivo que dá para mudar. Vai com capa, sumário com as páginas, listas, caixinhas de marcar, imagens, mapas e fontes. Vale também para os **cursos**.',
+  ] },
   { version: '0.344.0', date: '24/12', items: [
     '**Índice no notebook:** ao lado do texto aparecem as **páginas** e os **títulos**, com um traço em **onde você está**. Toque para pular até o trecho. Vale também nos textos dos **cursos**.',
     'No computador ele fica à esquerda e dá para recolher; no tablet, é o botão **Índice**; no celular, fica em **⋮ › Índice**. Os títulos vêm do menu **Estilo**, na barra do texto.',

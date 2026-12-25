@@ -70,4 +70,6 @@ function csp(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), offlineList(), csp()],
+  // O Word é montado em segundo plano (`word.worker.ts`), com a biblioteca carregada só na hora.
+  worker: { format: 'es' },
 });
