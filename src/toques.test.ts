@@ -19,7 +19,7 @@ const ids = (d: AppData, now: string) => dayToques(d, TODAY, now, d.settings.not
 
 test('padrão: sono, água, Diário e Pessoas (N17.4) ligados; máximo 3; silêncio 22:00 às 07:00', () => {
   const st = emptyData().settings.notices.toques;
-  assert.deepEqual(TOQUES.filter((t) => st.items[t.id].on).map((t) => t.id), ['sono', 'agua', 'diario', 'pessoas']);
+  assert.deepEqual(TOQUES.filter((t) => st.items[t.id].on).map((t) => t.id), ['sono', 'agua', 'planosono', 'diario', 'pessoas']);
   assert.equal(st.max, 3);
   assert.deepEqual(st.quiet, { on: true, from: '22:00', to: '07:00' });
 });

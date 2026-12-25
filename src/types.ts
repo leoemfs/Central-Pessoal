@@ -387,7 +387,7 @@ export interface CrescerState {
   days: Record<string, string>;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer' | 'refeicao';
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer' | 'refeicao' | 'planosono';
 
 /** N14 parte 2: "Tornar lembrete". */
 export interface ToqueReminder {
@@ -1808,6 +1808,30 @@ export interface BodyData {
   entries: BodyEntry[];
 }
 
+/** M64: faixa de um plano de sono (HH:MM; o fim pode passar da meia-noite). */
+export type SleepBandKind = 'noite' | 'cochilo' | 'outro';
+export interface SleepBand {
+  kind: SleepBandKind;
+  start: string;
+  end: string;
+}
+
+/** M64: plano de sono. Começa na noite de `start` e conta os `days` dias seguintes. */
+export interface SleepPlan {
+  id: string;
+  name: string;
+  /** Primeira noite (AAAA-MM-DD). */
+  start: string;
+  days: number;
+  bands: SleepBand[];
+  note: string;
+  /** Encerrado antes da hora (`days` vira os dias que contaram). */
+  ended: boolean;
+  /** Já viu o resultado (sai do Hoje). */
+  seen: boolean;
+  createdAt: string;
+}
+
 export interface HealthData {
   /** Consultas, exames e check-ups (N1.4). */
   appts: Appointment[];
@@ -1845,6 +1869,10 @@ export interface HealthData {
   naps: Record<string, Nap[]>;
   /** M60: cochilo em andamento (dia e hora de começo). */
   napOpen: { date: string; start: string } | null;
+  /** M64: meta de sono por dia em minutos (noite + cochilos). Nos dias de um plano, vale o total dele. */
+  sleepGoal: number;
+  /** M64: planos de sono (o em andamento e os que acabaram). */
+  sleepPlans: SleepPlan[];
 }
 
 export type Collection = 'tasks' | 'events' | 'habits' | 'notes' | 'journal' | 'categories' | 'cards' | 'incomeSources' | 'boxes' | 'lists' | 'listCategories' | 'stores' | 'vouchers' | 'workoutPlans';

@@ -2,6 +2,7 @@
  * E79, sessão 2: hábitos que a Saúde marca sozinha (parte do M64).
  * - "Seguir a dieta": o dia todo respondido, com no máximo 1 refeição fora de "Segui".
  * - "Dormir no horário": deitou até o horário do hábito (ou o de Você), com 15 minutos de tolerância.
+ *   Nos dias de um plano de sono (M64), vale a hora de deitar do plano.
  *   Vale para o dia em que a noite começou, mesmo deitando depois da meia-noite.
  * A gravação (`umaVez.ts`) passa por aqui. Só mexe no hábito quando o registro muda de lado:
  * o que a pessoa marcou ou desmarcou à mão no hábito continua valendo.
@@ -9,6 +10,7 @@
 import type { AppData, Habit } from './types.ts';
 import { healthLinked, isArchived, setAuto } from './habits.ts';
 import { mealsOf } from './dieta.ts';
+import { planBed } from './planoSono.ts';
 import { wakeDayOpen } from './saude.ts';
 import { addDays } from './utils.ts';
 
@@ -38,6 +40,9 @@ export function bedOnTime(bed: string, target: string): boolean {
 
 /** Hora de deitar que vale para o hábito: a dele, ou a de Você. */
 export const bedTarget = (d: Pick<AppData, 'profile'>, h: Pick<Habit, 'time'>): string => (HHMM.test(h.time) ? h.time : d.profile.sleep);
+
+/** A hora que vale para a noite que termina em `wake`: a do plano de sono, se houver, ou a do hábito. */
+export const nightTarget = (d: Pick<AppData, 'health' | 'profile'>, h: Pick<Habit, 'time'>, wake: string): string => planBed(d, wake) ?? bedTarget(d, h);
 
 /** A noite que termina em `wake` começou no horário? Vale já no "Vou dormir". */
 function nightOnTime(d: AppData, wake: string, target: string): boolean {
@@ -89,7 +94,7 @@ export function linkSleepHabit(id: string | null) {
     const next: AppData = { ...d, health: { ...d.health, sleepHabitId: id } };
     const h = sleepHabit(next);
     if (!h) return next;
-    const nights = Object.keys(d.health.sleep).filter((wake) => nightOnTime(d, wake, bedTarget(d, h))).map((wake) => addDays(wake, -1));
+    const nights = Object.keys(d.health.sleep).filter((wake) => nightOnTime(d, wake, nightTarget(d, h, wake))).map((wake) => addDays(wake, -1));
     return put(setAuto(h.id, false)(next), h.id, nights.filter((day) => day >= since(h)), true);
   };
 }
@@ -114,10 +119,10 @@ export function syncHealthHabits(prev: AppData, next: AppData): AppData {
   }
   const sleep = sleepHabit(next);
   if (sleep) {
-    const target = bedTarget(next, sleep);
     const nights = new Set(changed(a.sleep, b.sleep));
     if (a.sleepOpen !== b.sleepOpen) for (const o of [a.sleepOpen, b.sleepOpen]) if (o) nights.add(wakeDayOpen(o));
     for (const wake of nights) {
+      const target = nightTarget(next, sleep, wake);
       const now = nightOnTime(next, wake, target);
       if (now !== nightOnTime(prev, wake, target)) d = put(d, sleep.id, [addDays(wake, -1)], now);
     }

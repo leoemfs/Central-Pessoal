@@ -15954,6 +15954,59 @@ body:not(.no-glass) .mj-wins.zooming {
 .nap-line {
   color: var(--orange-text, var(--orange));
 }
+/* M64: meta de sono (noite + cochilos) e plano de sono. */
+.sleep-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sleep-total {
+  color: var(--green-text);
+}
+.sleep-note {
+  white-space: pre-wrap;
+}
+.sleep-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sleep-band-head > :first-child {
+  min-width: 0;
+}
+.sleep-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleep-plan > * {
+  margin-block: 0;
+}
+.sleep-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sleep-times .input {
+  min-width: 0;
+}
+.sleep-vs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sleep-vs > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+.sleep-vs strong {
+  font-size: 1.3rem;
+}
 
 /* ---------- M63 + M61: Você (cliques rápidos, Conte sobre você, Seu personagem) ---------- */
 .quick-grid {

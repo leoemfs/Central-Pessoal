@@ -58,6 +58,15 @@ A ideia é ter a dieta **dentro** do módulo, para seguir no dia a dia.
 
 **Partes:** N1.2a ligar e abrir receita (P) · N1.2b lista de compras da semana (M, junta com o "Depois" da Dieta). **Afeta:** Listas (receitas e lista de mercado).
 
+## Meta e plano de sono (M64, feito na v0.342.0)
+- **Regras** em `src/planoSono.ts` (testes em `planoSono.test.ts`), telas em `src/modules/PlanoSono.tsx`. Dados: `health.sleepGoal` (minutos, 420 de início) e `health.sleepPlans`.
+- **Um dia só:** a noite em que se acordou nele mais os cochilos dele. Vale igual na barra, em Progresso e no resultado do plano. A média das noites continua sem cochilos.
+- **Plano:** começa na **primeira noite** escolhida e conta os N dias seguintes (os dias em que se acorda). Até 90 dias e 6 faixas; duas faixas no mesmo horário não salvam. Um plano por vez: o + abre o que está em andamento.
+- **Meta:** nos dias do plano vale o total dele, também ao olhar para trás.
+- **Resultado:** média só dos dias anotados; hoje só entra quando bate a meta (ainda pode ter cochilo). **Encerrar hoje** guarda os dias que contaram; **Entendi** tira do Hoje e deixa em Progresso › Saúde, com **Repetir**.
+- **Aviso:** toque **Plano de sono** (ligado de início, só existe com plano), de meia hora antes até o fim da faixa (a noite, até 3 horas depois); some ao tocar em Vou dormir, Acordei ou Cochilo. Passa por cima do silêncio, porque a hora de deitar costuma cair nele.
+- **Ligações:** hábito Dormir no horário (`nightTarget`), widget Sono, Google Agenda (`bandsLeft`). **De fora:** criar bloco na Rotina, Jornada e Revisão.
+
 ## Divisão para construir
 Ordem sugerida (cada parte com versão, testes e PR próprios):
 1. **N1.0 Prévia visual:** versão P feita em 11/11 (Hoje, Consultas e check-ups, Dieta): https://claude.ai/artifact/LJRc3AgwWsTmuA8ymQCqEv. Aprovada pelo Leonardo; o resto (Histórico, menu do +, cartão no Início, Remédios, Medidas e selo no hábito) segue o documento.
@@ -126,7 +135,7 @@ Dia (água e sono) · **Saúde** (abas Dieta · Remédios · Consultas · Medida
 
 ## Hoje · Saúde · Registros (M66 + M67, v0.219.0, 14/12)
 - **Barra:** Hoje (`#/saudehoje`: água, sono, remédios, dieta, próximas consultas e meta de água) · **Saúde** · **Registros** (`#/saudereg`). `#/saudedia` abre o Hoje; `#/saudehist` abre Registros.
-- **Registros:** uma semana por vez com `WeekNav` (setas, deslizar, "Escolher semana"). Análise: água (dias na meta e média × meta), sono (média × recomendado de 7 a 9 h, `SLEEP_MIN`/`SLEEP_MAX`; noites abaixo de 7h), remédios, dieta e diferença para a semana passada. Dia a dia em linhas (sono, água, remédio, dieta), do mais novo ao mais antigo; abaixo da meta em laranja. Tocar no dia abre a janela do dia: água, noite e cochilos (corrigir ou anotar). Regras: `healthWeek`, `weekDays`, `diffOf` em `src/saude.ts`. Meta de sono própria fica para o M64.
+- **Registros:** uma semana por vez com `WeekNav` (setas, deslizar, "Escolher semana"). Análise: água (dias na meta e média × meta), sono (média × recomendado de 7 a 9 h, `SLEEP_MIN`/`SLEEP_MAX`; dias na meta, com os cochilos, desde a v0.342.0), remédios, dieta e diferença para a semana passada. Dia a dia em linhas (sono, água, remédio, dieta), do mais novo ao mais antigo; abaixo da meta em laranja. Tocar no dia abre a janela do dia: água, noite e cochilos (corrigir ou anotar). Regras: `healthWeek`, `weekDays`, `diffOf` em `src/saude.ts`. Meta de sono própria fica para o M64.
 - **Cochilo (M67):** no cartão do sono, ao lado de **Cochilo** (começa agora), **Registrar cochilo** abre a janela com Começou e Acordou.
 - Prévia: https://claude.ai/artifact/1eHFWcde8t6U7FV9uJBG3i
 

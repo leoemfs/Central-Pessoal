@@ -6,14 +6,14 @@
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
 
 ## Placar (24/12)
-**Dos 41 pacotes: 27 prontos, 4 começados e 10 por começar.**
+**Dos 41 pacotes: 28 prontos, 3 começados e 10 por começar.**
 
 | Etapa | Prontos | Começados | Por começar |
 |---|---|---|---|
 | 1. Correções | 6 de 6 | – | – |
 | 2. Já aprovados | 8 de 8 | – | – |
 | 3. Prontos para o seu OK | 6 de 9 | – | 3F, 3G, 3H |
-| 4. Ideias para detalhar | 4 de 10 | 4B, 4E | 4D, 4F, 4I, 4J |
+| 4. Ideias para detalhar | 5 de 10 | 4E | 4D, 4F, 4I, 4J |
 | 5. Estudos, cursos e Android | 0 de 3 | 5B | 5A, 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
@@ -64,7 +64,7 @@ Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Cen
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | ~~**4A Menos para preencher**~~ | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · ~~**3)** Início (P)~~ ✔️ v0.315.0 · ~~**4)** Finanças (P)~~ ✔️ v0.316.0 · ~~**5)** Diário e Humor (M, com I8 e I10)~~ ✔️ v0.319.0 (24/12) · ~~**6)** Listas (P)~~ ✔️ v0.321.0 · ~~**7)** Agenda e Pessoas (P)~~ ✔️ v0.322.0 · ~~**8)** Carreira, Estudos e Jornada (P)~~ ✔️ v0.324.0 | P + várias | ✔️ feito (24/12) |
-| **4B Saúde** | **M64** Plano de sono · ~~remédio com ciclo e pausa (21 dias sim, 7 não)~~ · ~~estoque de remédios~~ (feitos, v0.341.0) · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · ~~lembrete das refeições~~ (feito, v0.341.0) · **falta** só o Plano de sono | M | 💡 |
+| ~~**4B Saúde**~~ | ~~**M64** Plano de sono~~ (feito, v0.342.0) · ~~remédio com ciclo e pausa (21 dias sim, 7 não)~~ · ~~estoque de remédios~~ (feitos, v0.341.0) · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · ~~lembrete das refeições~~ (feito, v0.341.0) | M | ✔️ v0.342.0 |
 | ~~**4C Ligações**~~ | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · ~~"faz parte de" (tarefa ligada a objetivo grande)~~ (feito, v0.338.0) | P/M | ✔️ feito |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | ~~chuva junto com o compromisso~~ (feito, v0.338.0) · **falta** nome do bairro · busca de lugares · ~~**N17** Fotos juntos~~ (feito, v0.341.0) | P/M | 💡 |

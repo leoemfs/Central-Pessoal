@@ -17,7 +17,9 @@ import {
   saveAppt, saveBodyEntry, saveRoutine, setBodyShow, splitAppts, suggestRoutine,
 } from '../consultas';
 import { CYCLE_MAX, cyclePhase, DEFAULT_CYCLE, doseGroups, doseNames, dosesOn, endMed, EVERY, linkMedsHabit, medHabitCandidate, medsHabit, newMed, normalizeMed, pausedOn, PER_DOSE, qtyText, removeMed, saveMed, scheduleText, stockLeft, stockText, takeDoses, timesText, toggleTaken, totalDoses, whenText, type DoseGroup } from '../remedios';
-import { bedTarget, dietCandidate, dietHabit, linkDietHabit, linkSleepHabit, SLEEP_SLACK, sleepCandidate, sleepHabit } from '../saudeHabitos';
+import { sleepGoalOn, sleptOn } from '../planoSono';
+import { PastSleepPlans, SleepBar, SleepGoal, SleepPlanCard, useSleepPlanSheet } from './PlanoSono';
+import { dietCandidate, dietHabit, linkDietHabit, linkSleepHabit, nightTarget, SLEEP_SLACK, sleepCandidate, sleepHabit } from '../saudeHabitos';
 import { confirmNight, restoreSleep, sleepSnap } from '../saudeWidgets';
 import {
   activePlan, allRecipes, dayLine, MARKS, marketLists, recipesOf, sendShopping, shoppingLines, toggleRecipe, weekRecipes, markMeal, mealsOf, newMeal, newPlan, pickOption, removePlan, savePlan, setDayVariant, setExtra, setSplit, toggleVariantDay, choosePlan, followRest, pendingMeals, unfollow,
@@ -25,14 +27,14 @@ import {
 import {
   addWater, dismissLink, FEELS, fmtDuration, healthWeek, weekDays, weekStart, diffOf, SLEEP_MIN, SLEEP_MAX, linkWaterHabit, removeSleep, saveSleep, setWater, setWaterGoal, shouldAskLink,
   sleepDefaults, sleepMinutes, unlinkWaterHabit, waterCandidate, waterHabit, waterOn, waterSetup,
-  addNap, cancelNight, endNap, fillWater, fmtNap, fixBed, goToBed, napLength, napMinutes, openNight, removeNap, setSleepFeel, sleepMode, startNap, wakeUp,
+  addNap, cancelNight, endNap, fillWater, fmtNap, fixBed, goToBed, napLength, openNight, removeNap, setSleepFeel, sleepMode, startNap, wakeUp,
 } from '../saude';
 
 /**
  * Saúde (N1.1), dentro de Corpo e mente desde o PE2 (15/12). Endereços:
  * #/saudehoje (aba Hoje) · #/saude (aba Saúde: Dieta · Remédios · Consultas · Medidas) · #/saudereg (Progresso, parte Saúde: uma semana por vez, M66).
  * Endereços antigos: #/saudedia abre o Hoje; #/saudehist abre o Progresso na parte Saúde.
- * #/<tela>/sono · cochilo · dieta · remedio · consulta (o + fica em Corpo e mente, Habitos.tsx).
+ * #/<tela>/sono · cochilo · planosono (M64, ver PlanoSono.tsx) · dieta · remedio · consulta (o + fica em Corpo e mente, Habitos.tsx).
  * Dieta (N1.2): plano em uso na aba Dieta; refeições do dia no Hoje (segui · em parte · fugi).
  * Água com hábito ligado: o número mora no hábito (aba Hábitos) (o mesmo anel).
  */
@@ -54,7 +56,8 @@ export function useSaudeActions(route: ViewProps['route'], base: string) {
   const startRoutine = () => setRoutine({ id: uid(), label: '', kind: 'dentista', months: 6, last: null });
   const startBody = () => setBody({ id: uid(), date: todayISO(), values: {} });
   const [nap, setNap] = useState<string | null>(null);
-  useSubAction(route, base, { sono: () => setDay(todayISO()), cochilo: () => setNap(todayISO()), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
+  const sleepPlan = useSleepPlanSheet();
+  useSubAction(route, base, { planosono: sleepPlan.start, sono: () => setDay(todayISO()), cochilo: () => setNap(todayISO()), dieta: () => setPickSource(true), remedio: startMed, consulta: () => startAppt() });
   const sheet = (
     <>
       {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
@@ -65,9 +68,10 @@ export function useSaudeActions(route: ViewProps['route'], base: string) {
       {appt && <ApptSheet initial={appt} onClose={() => setAppt(null)} onRoutine={(r) => { setAppt(null); setRoutine(r); }} />}
       {routine && <RoutineSheet initial={routine} onClose={() => setRoutine(null)} onBook={(r) => { setRoutine(null); startAppt(r.kind, { title: r.kind === 'consulta' || r.kind === 'checkup' ? r.label : '', routineId: r.id }); }} />}
       {body && <BodySheet initial={body} onClose={() => setBody(null)} />}
+      {sleepPlan.sheet}
     </>
   );
-  return { nap: () => setNap(todayISO()), open: (d: string) => setDay(d), editPlan: (p: DietPlan) => setPlan(p), newPlan: () => setPickSource(true), editMed: (m: Medicine) => setMed(m), newMed: startMed, editAppt: (a: Appointment) => setAppt(a), newAppt: startAppt, editRoutine: (r: CheckupRoutine) => setRoutine(r), newRoutine: startRoutine, editBody: (e: BodyEntry) => setBody(e), newBody: startBody, sheet };
+  return { newSleepPlan: sleepPlan.start, editSleepPlan: sleepPlan.edit, nap: () => setNap(todayISO()), open: (d: string) => setDay(d), editPlan: (p: DietPlan) => setPlan(p), newPlan: () => setPickSource(true), editMed: (m: Medicine) => setMed(m), newMed: startMed, editAppt: (a: Appointment) => setAppt(a), newAppt: startAppt, editRoutine: (r: CheckupRoutine) => setRoutine(r), newRoutine: startRoutine, editBody: (e: BodyEntry) => setBody(e), newBody: startBody, sheet };
 }
 
 /** Pergunta, uma vez só, se quer ligar o hábito de água que já existe. */
@@ -138,7 +142,6 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
   const open = openNight(data, today);
   const s = data.health.sleep[today];
   const nap = data.health.napOpen;
-  const naps = napMinutes(data, today);
   const usual = sleepDefaults(data, data.profile.wake, data.profile.sleep);
   const same = () => {
     const snap = sleepSnap(data, today);
@@ -158,6 +161,7 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
   );
   return (
     <div className="sleep-quick">
+      <SleepBar day={today} />
       {mode === 'dormir' && (
         <div className="btn-row">
           <button type="button" className="btn primary sleep-main" onClick={() => { const t = nowTime(); update(goToBed(today, t)); notify('Boa noite', `Deitou às ${t}. De manhã, toque em "Acordei".`); }}>
@@ -220,7 +224,6 @@ function SleepQuick({ onOpen }: { onOpen: (d: string) => void }) {
           <button type="button" className="btn primary" onClick={() => { const t = nowTime(); update(endNap(t)); notify('Cochilo registrado', `${nap.start} → ${t}`); }}>Acordei do cochilo</button>
         </div>
       )}
-      {naps > 0 && <span className="muted small">+ cochilo {fmtNap(naps)} hoje</span>}
       {napSheet && <NapSheet day={today} onClose={() => setNapSheet(false)} />}
     </div>
   );
@@ -255,7 +258,7 @@ function NapSheet({ day, onClose }: { day: string; onClose: () => void }) {
           <input className="input" type="time" value={n.end} onChange={(ev) => ev.target.value && setN({ ...n, end: ev.target.value })} />
         </Field>
       </div>
-      <p className="muted small tabular">Cochilou {fmtNap(napLength(n))}. Cochilos ficam separados da noite e não entram na média.</p>
+      <p className="muted small tabular">Cochilou {fmtNap(napLength(n))}. Conta para a meta de sono do dia e fica fora da média das noites.</p>
     </Sheet>
   );
 }
@@ -325,10 +328,12 @@ export function SaudeHoje({ tabs, top, acts }: { tabs: ReactNode; top?: ReactNod
       <LinkAsk />
       <WaterCard day={today} />
       <SleepCard onOpen={open} />
+      <SleepPlanCard onEdit={acts.editSleepPlan} />
       <MedsToday day={today} onCreate={createMed} />
       <DietToday day={today} onCreate={createPlan} />
       <NextAppts onOpen={editAppt} />
       <WaterGoal />
+      <SleepGoal />
       <SleepHabit />
       <p className="muted small">O app só registra. Para dúvidas sobre o seu sono, fale com um profissional de saúde.</p>
       </Cols>
@@ -472,7 +477,7 @@ function SleepHabit() {
   const cand = sleepCandidate(data);
   const h = linked ?? cand;
   if (!h) return null;
-  return <HabitLink linked={linked} cand={cand} when={<>você deitar até <strong className="tabular">{bedTarget(data, h)}</strong> (com {SLEEP_SLACK} minutos de tolerância)</>} link={linkSleepHabit} />;
+  return <HabitLink linked={linked} cand={cand} when={<>você deitar até <strong className="tabular">{nightTarget(data, h, addDaysISO(todayISO(), 1))}</strong> (com {SLEEP_SLACK} minutos de tolerância)</>} link={linkSleepHabit} />;
 }
 
 /** "+30 min" / "−1h 10" (diferença para a semana passada). */
@@ -498,7 +503,7 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
   const today = todayISO();
   const [monday, setMonday] = useState(() => weekStart(today));
   const [day, setDay] = useState<string | null>(null);
-  const { sheet } = useSaudeActions(route, route.path);
+  const { sheet, editSleepPlan } = useSaudeActions(route, route.path);
   const w = healthWeek(data, monday, today);
   const prev = healthWeek(data, addDaysISO(monday, -7), today);
   const rows = weekDays(data, monday, today);
@@ -507,6 +512,8 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
   const dWater = diffOf(w.waterAvg, prev.waterAvg);
   const dSleep = diffOf(w.sleepAvg, prev.sleepAvg);
   const vsPrev = (d: number | null, fmt: (x: number) => string) => (d === null ? null : d === 0 ? 'igual à semana passada' : `${signed(d, fmt)} que a semana passada`);
+  const slept = rows.map((r) => sleptOn(data, r.day).total >= sleepGoalOn(data, r.day));
+  const sleptDays = rows.filter((r) => r.sleep !== null || r.nap > 0).length;
   const any = rows.some((r) => r.sleep !== null || r.water > 0 || r.nap > 0 || r.meds.taken || r.diet.segui);
   return (
     <>
@@ -532,8 +539,8 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
                 value={w.sleepAvg === null ? 'Sem registro' : `média de ${fmtDuration(w.sleepAvg)} · recomendado de ${SLEEP_MIN / 60} a ${SLEEP_MAX / 60} h`}
                 low={w.sleepAvg !== null && w.sleepAvg < SLEEP_MIN}
                 note={
-                  w.nights
-                    ? [`${w.short} de ${w.nights} ${w.nights === 1 ? 'noite' : 'noites'} abaixo de 7h`, vsPrev(dSleep, fmtDuration)].filter(Boolean).join(' · ')
+                  sleptDays
+                    ? [`meta em ${slept.filter(Boolean).length} de ${sleptDays} ${sleptDays === 1 ? 'dia' : 'dias'}, com os cochilos`, vsPrev(dSleep, fmtDuration)].filter(Boolean).join(' · ')
                     : null
                 }
               />
@@ -548,21 +555,21 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
                 />
               )}
             </ul>
-            <span className="muted small">O app só registra. Cochilos ficam no dia e não entram na média do sono.</span>
+            <span className="muted small">O app só registra. Os cochilos contam para a meta, mas não para a média das noites.</span>
           </section>
           <div className="stack junto">
           <h2 className="section-title">Dia a dia</h2>
           <section className="card" aria-label="Dia a dia">
             <div className="hreg-head muted small" aria-hidden="true"><span /><span>Sono</span><span>Água</span><span>Remédio</span><span>Dieta</span></div>
             <ul className="list">
-              {rows.map((r) => (
+              {rows.map((r, i) => (
                 <li key={r.day}>
                   <button type="button" className="row hreg-day" onClick={() => setDay(r.day)} aria-label={`${relativeDay(r.day)}: corrigir ou anotar`}>
                     <span className="hreg-date">
                       <strong>{r.day === today ? 'Hoje' : formatDate(r.day, { weekday: 'short' })}</strong>
                       <span className="muted small tabular">{formatDate(r.day, { day: 'numeric' })}</span>
                     </span>
-                    <span className={`tabular${r.sleep !== null && r.sleep < SLEEP_MIN ? ' hreg-low' : ''}`}>
+                    <span className={`tabular${r.sleep !== null && !slept[i] ? ' hreg-low' : ''}`}>
                       {r.sleep !== null ? fmtDuration(r.sleep) : '—'}
                       {r.nap > 0 && <small className="nap-line">+{fmtNap(r.nap)}</small>}
                     </span>
@@ -578,6 +585,7 @@ export function SaudeRegistros({ route, tabs }: { route: ViewProps['route']; tab
           </div>
         </>
       )}
+      <PastSleepPlans onEdit={editSleepPlan} />
       </Cols>
       {day && <DaySheet day={day} onClose={() => setDay(null)} />}
       {sheet}
@@ -599,6 +607,7 @@ function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
         <span className="field-label">Água</span>
         <WaterBar day={day} />
         <span className="field-label">Sono</span>
+        <SleepBar day={day} />
         <ul className="list">
           <li>
             <button type="button" className="row" onClick={() => setSleep(true)}>
