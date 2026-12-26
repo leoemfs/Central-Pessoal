@@ -56,7 +56,7 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | **3D** | **M34** Listas: filmes e séries ✔️ v0.310.0 (24/12) | M | ✔️ feito |
 | **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta ✔️ v0.311.0 (24/12) · M35.2 GPS com a tela ligada e meta de distância ✔️ v0.312.0 (24/12) | M + M | ✔️ feito |
 | **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |
-| **3G** | **M53** app mais inteligente: M53.0 Você ampliado (com as perguntas de carreira) · M53.1 perfil de uso · M53.2 e M53.3 sugestões | G, em 4 | 👀 |
+| **3G** | **M53** app mais inteligente: ~~M53.0 Você ampliado~~ (v0.352.0; as perguntas de carreira ficaram para decidir no M53.3) · M53.1 perfil de uso · M53.2 e M53.3 sugestões | G, em 4 | 👀 |
 | **3H** | **M56.1** notas em áudio · **M56.3** voz nas Rotinas e transcrição | M + M | 👀 |
 | ~~**3I**~~ | **M38** excluir e arquivar no próprio curso (já estava no app desde a v0.124; conferido em 24/12) | M | ✔️ feito |
 

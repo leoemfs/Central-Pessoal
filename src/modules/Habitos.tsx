@@ -203,7 +203,7 @@ export function Habitos({ route }: ViewProps) {
 
   function start(link: string) {
     if (link === 'estudos') return go('estudos');
-    const p = practiceFromLink(link, recommended(data.profile));
+    const p = practiceFromLink(link, recommended(data.profile, data.sessions));
     if (p === 'gratidao') {
       setTab('mente');
       window.setTimeout(() => {

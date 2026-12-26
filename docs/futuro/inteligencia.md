@@ -1,6 +1,6 @@
 # App mais inteligente (M53 + M55)
 
-> Situação: **ideia especificada (06/12)**, aguardando aprovação. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
+> Situação: **M53.0 feito (v0.352.0, 26/12)**; M53.1 a M53.3 especificados (06/12), aguardando aprovação. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
 > **Afeta:** todos os módulos (lê os dados), Início (cartão Sugestões), Rotinas (M54), Revisão semanal, Configurações (privacidade).
 
 ## Dois níveis de inteligência
@@ -40,6 +40,15 @@ O app guarda um **perfil de uso** calculado dos seus próprios registros (nunca 
 Nota com lista de compras → "Levar para Listas?"; nota com data → "Criar compromisso?"; gasto que se repete todo mês → "Virar conta fixa?"; hábito esquecido 3 dias → lembrete gentil; categoria acima do normal → aviso.
 
 ## Você ampliado: mais formas de o app conhecer você (M53.0, 06/12)
+> **Como ficou (v0.352.0, 26/12).** O M61 (Conte sobre você) veio depois desta especificação e já cobria boa parte. Para não repetir pergunta, entrou só o que faltava. Prévia: `docs/previas/m53-voce-ampliado.png`.
+> - **Partes novas em Conte sobre você (12 perguntas, 8 partes):** **Meu ritmo** (`about.rhythm`: rendo melhor, dias mais cheios, chego em casa às) e **Corpo e descanso** (`about.rest`, `about.fitness`). "O que descansa" mostra primeiro o que já foi marcado em Do que eu gosto.
+> - **Não criadas, porque já existem:** O que te motiva (= O que funciona comigo), Gostos (= Do que eu gosto; gênero de filme e comida ainda não seriam usados em nada) e Como quer ser lembrado (= silêncio e máximo por dia em Notificações). **"O dia foi leve, ok ou pesado"** também não: o Fechar o dia já pergunta "Como foi o dia?".
+> - **Efeito nas sugestões** (`src/profile.ts`): `trainDays` desvia dos dias cheios; hora do treino = 30 min depois de acordar (rende de manhã) ou de chegar em casa, senão 19h (noite) ou 15h (tarde); parado há um tempo = 2× por semana e 10 min; treina sempre = 30 min. Novas: `s-melhor-hora` e `s-descanso` (dias cheios + o que descansa; o celular nunca é sugerido).
+> - **Gostou desta prática?** (`profile.practiceLikes`): uma vez por prática (mesmo sem resposta), no máximo uma por dia, só práticas do app (ficha montada pela pessoa não), com "Não perguntar mais" (dá para religar na tela O que o app sabe). 👎 sai das sugestões e das "indicadas para você"; 👍 passa à frente.
+> - **O que o app sabe sobre você** (`#/voce/sabe`, `src/sabe.ts` e `src/modules/VoceSabe.tsx`; abre pela linha no cartão do nome): **O app percebeu** (4 ou mais respostas de "Como você está agora?" com 60% iguais; humor com e sem treino; etiqueta em 3 ou mais dias e metade dos dias bons ou difíceis, em 2 semanas) e **Você contou**, com o uso real de cada resposta (o que ainda não muda nada diz "Guardado no seu perfil"). ⋮: Corrigir · Apagar, ou "Não é bem assim" (`profile.notSo`), e o app deixa de contar com aquilo. "Desfazer" devolve só o que aquela ação mudou.
+> - **Ligações:** Corpo e mente (práticas indicadas e hábitos sugeridos), Diário (humor; não aparece com ele trancado), Início (Para você). Sem aviso no sino, widget ou Jornada: a pergunta só aparece no fim da prática.
+> - **Para o M53.1:** acrescentar as descobertas de horário em `learnedFacts` e usar os ids de `notSo`. O "Não perguntar mais" pode ganhar chave em Configurações › Inteligência.
+
 Pedido do Leonardo: "expandir o Você e dar mais opções para o app aprender sobre o usuário". Regra: **nada de entrevista longa** e **nenhuma pergunta repetida** (o Você já tem nome, horário de acordar e dormir, como é o dia, tempo livre, gostos, áreas, metas, o que quer largar, limitações, dinheiro e anotações).
 
 ### 0. Duas entrevistas, cada uma no seu lugar (06/12, Leonardo)
@@ -86,7 +95,7 @@ Cada linha dá para **corrigir** ("não é bem assim") ou **apagar**. Corrigir t
 ## Divisão
 | Parte | O que entra | Tam. |
 |---|---|---|
-| M53.0 | Você ampliado: novas seções, perguntas no momento certo (👍 👎, como foi o dia) e "O que o app sabe sobre você" | M |
+| ~~M53.0~~ (v0.352.0) | Você ampliado: novas seções, perguntas no momento certo (👍 👎, como foi o dia) e "O que o app sabe sobre você" | M |
 | M53.1 | Perfil de uso (horários reais, o que mais faz, o que pula, humor por atividade) e a tela Configurações › Inteligência | M |
 | M53.2 | Cartão Sugestões no Início + sugestões de Rotinas (horário, troca de dia, bloco novo) | M |
 | M53.3 | Sugestões dos outros módulos (Notas, Finanças, Hábitos) e "O que o app percebeu" na Revisão | M |

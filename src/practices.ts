@@ -6,6 +6,7 @@ import type { AppData, Habit, PracticeSession, PracticeType, Profile } from './t
 import { isArchived, isAuto, isPaused, isQuantity } from './habits.ts';
 import { addDays, todayISO, uid } from './utils.ts';
 import { weekStart } from './review.ts';
+import { practiceKey } from './profile.ts';
 import { markOf, markPracticeBlocks, practiceBlocks, setMarks } from './rotinas.ts';
 
 export interface Guided { title: string; minutes: number; steps: string[] }
@@ -51,14 +52,45 @@ export const WORKOUTS: Record<string, Workout> = {
 
 export const MED_DURATIONS = [3, 5, 10, 15, 20];
 
-/** Práticas que combinam com o perfil (aparecem com "indicada para você"). */
-export function recommended(p: Profile) {
+/** M53.0: como a pessoa costuma terminar cada prática ("Como você está agora?"), da mais feita para a menos. */
+export function feelings(sessions: PracticeSession[]) {
+  const by = new Map<string, { key: string; type: PracticeType; title: string; total: number; calmo: number; agitado: number }>();
+  for (const x of sessions) {
+    if (!x.feel) continue;
+    const key = practiceKey(x.type, x.sub);
+    const f = by.get(key) ?? { key, type: x.type, title: x.title, total: 0, calmo: 0, agitado: 0 };
+    f.title = x.title;
+    f.total++;
+    if (x.feel !== 'igual') f[x.feel]++;
+    by.set(key, f);
+  }
+  return [...by.values()].sort((a, b) => b.total - a.total);
+}
+/** Vezes com resposta para o app concluir alguma coisa, e a parte delas que precisa concordar. */
+export const FEEL_MIN = 4;
+export const FEEL_SHARE = 0.6;
+export const calms = (f: { total: number; calmo: number }) => f.total >= FEEL_MIN && f.calmo / f.total >= FEEL_SHARE;
+/** Id de "O app percebeu" para uma prática (em `profile.notSo`, quando a pessoa disse "não é bem assim"). */
+export const feelId = (key: string) => `sentiu:${key}`;
+
+/**
+ * Práticas que combinam com o perfil (aparecem com "indicada para você"). M53.0: na frente, as que a pessoa disse
+ * que gostou; depois o que ela contou no perfil; por último, as que costumam deixá-la bem. "Não é para mim" nunca é indicada.
+ */
+export function recommended(p: Profile, sessions: PracticeSession[] = []) {
   const has = (list: 'day' | 'limits' | 'likes', k: string) => p[list].includes(k);
+  const liked = Object.entries(p.practiceLikes.items).filter(([, v]) => v.like).sort((a, b) => b[1].date.localeCompare(a[1].date)).map(([k]) => k);
+  const good = feelings(sessions).filter((f) => calms(f) && !p.notSo.includes(feelId(f.key))).map((f) => f.key);
+  const pick = (type: PracticeType, catalog: Record<string, unknown>, byProfile: string[]) => {
+    const subs = (keys: string[]) => keys.filter((k) => k.startsWith(`${type}:`)).map((k) => k.slice(type.length + 1));
+    return [...subs(liked), ...byProfile, ...subs(good)].find((id) => id && id in catalog && p.practiceLikes.items[practiceKey(type, id)]?.like !== false) ?? '';
+  };
+  const when = (...xs: [boolean, string][]) => xs.filter((x) => x[0]).map((x) => x[1]);
   return {
-    guided: has('limits', 'sono') ? 'dormir' : has('limits', 'ansiedade') ? 'consciente' : '',
-    breath: has('limits', 'ansiedade') || has('limits', 'sono') ? '478' : p.areas.includes('mente') ? 'caixa' : '',
-    stretch: has('day', 'sentado') ? 'ombros' : has('limits', 'costas') ? 'lombar' : p.areas.includes('corpo') ? 'acordar' : '',
-    workout: has('limits', 'semacademia') || has('likes', 'casa') ? 'casa' : p.areas.includes('corpo') ? 'A' : '',
+    guided: pick('meditacao', GUIDED, when([has('limits', 'sono'), 'dormir'], [has('limits', 'ansiedade'), 'consciente'])),
+    breath: pick('respiracao', BREATH, when([has('limits', 'ansiedade') || has('limits', 'sono'), '478'], [p.areas.includes('mente'), 'caixa'])),
+    stretch: pick('alongamento', STRETCH, when([has('day', 'sentado'), 'ombros'], [has('limits', 'costas'), 'lombar'], [p.areas.includes('corpo'), 'acordar'])),
+    workout: pick('treino', WORKOUTS, when([has('limits', 'semacademia') || has('likes', 'casa'), 'casa'], [p.areas.includes('corpo'), 'A'])),
   };
 }
 

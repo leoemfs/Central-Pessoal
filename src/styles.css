@@ -16237,6 +16237,26 @@ body:not(.no-glass) .mj-wins.zooming {
   width: 64px;
   flex: none;
 }
+.about-lines.wide .about-line em {
+  width: 96px;
+}
+/* M53.0: O que o app sabe sobre você (linha no cartão do nome e a tela). */
+.know-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin: 12px 0 -8px;
+  border-top: 1px solid var(--border);
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+.know-list .row-title,
+.know-list .row-meta {
+  white-space: normal;
+}
 .about-line b.warn {
   color: var(--orange-text);
 }

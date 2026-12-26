@@ -123,8 +123,8 @@ test('M61: notas atuais, histórico por dia e partes respondidas', () => {
   d = setAboutScore('sono', 3, TODAY)(d);
   assert.equal(d.profile.about.checks.length, 2); // mesmo dia substitui
   assert.ok(needsCare('estresse', 5) && !needsCare('estresse', 2) && needsCare('sono', 2) && !needsCare('sono', 3));
-  assert.deepEqual(aboutParts(d.profile.about), { done: 1, total: 6 });
-  assert.deepEqual(aboutParts({ ...d.profile.about, enjoys: ['ler'], story: 'oi' }), { done: 3, total: 6 });
+  assert.deepEqual(aboutParts(d.profile.about), { done: 1, total: 8 });
+  assert.deepEqual(aboutParts({ ...d.profile.about, enjoys: ['ler'], story: 'oi' }), { done: 3, total: 8 });
 });
 
 test('M61: sono da Saúde vira nota de 1 a 5', () => {

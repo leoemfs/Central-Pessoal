@@ -9,7 +9,9 @@ import {
 import type { AppData, Goal, Profile } from '../types';
 import { formatMoney, uid } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
+import type { QuickKey } from '../sabe';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
+import { VoceSabe } from './VoceSabe';
 import { Cols } from '../Cols';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -434,32 +436,60 @@ export function Interview({ start, onClose }: { start: number; onClose: () => vo
 
 // ---------- Página Você (M63: casa do Você) ----------
 
-type QuickKey = 'sobre' | 'dia' | 'livre' | 'prefiro' | 'areas' | 'dinheiro' | 'largar' | 'cuidados' | 'mais';
+const QUICK_TITLE: Record<QuickKey, string> = {
+  sobre: 'Acordo e durmo', livre: 'Tempo livre', areas: 'Prioridade', dia: 'Dia a dia', dinheiro: 'Dinheiro', cuidados: 'Cuidados', largar: 'Quero largar', prefiro: 'Prefiro', mais: 'Algo mais',
+};
 
 /** Resumo curto de uma lista ("Corpo e saúde +1"). */
 const brief = (list: [string, string][], vals: string[], none = '—') => (vals.length ? `${labelOf(list, vals[0])}${vals.length > 1 ? ` +${vals.length - 1}` : ''}` : none);
 
 /** M63: cliques rápidos. Cada quadrinho mostra a resposta; tocar abre só aquela parte, com as fichas de um toque. */
 function QuickClicks() {
-  const { data, update } = useStore();
+  const { data } = useStore();
   const p = data.profile;
   const [open, setOpen] = useState<QuickKey | null>(null);
+  const moneyText = p.money.challenge ? labelOf(MONEY, p.money.challenge) : p.money.saveFor ? `Juntar: ${labelOf(SAVE, p.money.saveFor)}` : '—';
+  const tiles: [QuickKey, string][] = [
+    ['sobre', `${p.wake} · ${p.sleep}`],
+    ['livre', `${labelOf(strOpts(FREE), String(p.free))} por dia`],
+    ['areas', brief(AREAS, p.areas)],
+    ['dia', brief(DAY, p.day)],
+    ['dinheiro', moneyText],
+    ['cuidados', p.noLimit ? 'Nenhum' : brief(LIMITS, p.limits)],
+    ['largar', p.noQuit ? 'Nada' : brief(QUITS, p.quits)],
+    ['prefiro', brief(LIKES, p.likes)],
+    ['mais', p.notes.trim() ? p.notes.trim() : '—'],
+  ];
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Cliques rápidos</h2>
+        <span className="muted small">toque para mudar</span>
+      </div>
+      <div className="quick-grid">
+        {tiles.map(([k, value]) => (
+          <button key={k} type="button" className="quick-tile" onClick={() => setOpen(k)}>
+            <em>{QUICK_TITLE[k]}</em>
+            <span>{value}</span>
+          </button>
+        ))}
+        <a className="quick-tile" href="#/objetivos/area-voce">
+          <em>Metas</em>
+          <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Evolução` : 'Criar uma meta'; })()}</span>
+        </a>
+      </div>
+      {open && <QuickSheet key={open} open={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+/** A janela de uma parte dos cliques rápidos (também abre em "Corrigir", na tela O que o app sabe). */
+export function QuickSheet({ open, onClose }: { open: QuickKey; onClose: () => void }) {
+  const { data, update } = useStore();
+  const p = data.profile;
   const [notes, setNotes] = useState(p.notes);
   const [amount, setAmount] = useState(p.money.amount ? String(p.money.amount) : '');
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
-  const moneyText = p.money.challenge ? labelOf(MONEY, p.money.challenge) : p.money.saveFor ? `Juntar: ${labelOf(SAVE, p.money.saveFor)}` : '—';
-  const tiles: [QuickKey, string, string][] = [
-    ['sobre', 'Acordo e durmo', `${p.wake} · ${p.sleep}`],
-    ['livre', 'Tempo livre', `${labelOf(strOpts(FREE), String(p.free))} por dia`],
-    ['areas', 'Prioridade', brief(AREAS, p.areas)],
-    ['dia', 'Dia a dia', brief(DAY, p.day)],
-    ['dinheiro', 'Dinheiro', moneyText],
-    ['cuidados', 'Cuidados', p.noLimit ? 'Nenhum' : brief(LIMITS, p.limits)],
-    ['largar', 'Quero largar', p.noQuit ? 'Nada' : brief(QUITS, p.quits)],
-    ['prefiro', 'Prefiro', brief(LIKES, p.likes)],
-    ['mais', 'Algo mais', p.notes.trim() ? p.notes.trim() : '—'],
-  ];
-  const title = tiles.find((t) => t[0] === open)?.[1] ?? '';
   let body: ReactNode = null;
   if (open === 'sobre')
     body = (
@@ -519,30 +549,14 @@ function QuickClicks() {
         <textarea className="input" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== p.notes && set((x) => ({ ...x, notes }))} placeholder="Ex.: tenho dois filhos pequenos, trabalho de casa às sextas" />
       </label>
     );
+  const close = () => {
+    if (open === 'mais' && notes !== p.notes) set((x) => ({ ...x, notes }));
+    onClose();
+  };
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>Cliques rápidos</h2>
-        <span className="muted small">toque para mudar</span>
-      </div>
-      <div className="quick-grid">
-        {tiles.map(([k, label, value]) => (
-          <button key={k} type="button" className="quick-tile" onClick={() => setOpen(k)}>
-            <em>{label}</em>
-            <span>{value}</span>
-          </button>
-        ))}
-        <a className="quick-tile" href="#/objetivos/area-voce">
-          <em>Metas</em>
-          <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Evolução` : 'Criar uma meta'; })()}</span>
-        </a>
-      </div>
-      {open && (
-        <Sheet title={title} onClose={() => { if (open === 'mais' && notes !== p.notes) set((x) => ({ ...x, notes })); setOpen(null); }} footer={<button type="button" className="btn primary block" onClick={() => setOpen(null)}>Pronto</button>}>
-          {body}
-        </Sheet>
-      )}
-    </section>
+    <Sheet title={QUICK_TITLE[open]} onClose={close} footer={<button type="button" className="btn primary block" onClick={close}>Pronto</button>}>
+      {body}
+    </Sheet>
   );
 }
 
@@ -571,6 +585,8 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
       </>
     );
 
+  if (route.sub === 'sabe') return <VoceSabe />;
+
   return (
     <>
       <PageHeader title="Evolução" tabs={tabs} />
@@ -589,6 +605,10 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
         <button type="button" className={`btn small ${st.state === 'feito' ? '' : 'primary'}`} onClick={() => setIv(st.state === 'feito' ? 0 : st.step)}>
           <Icon name="edit" size={16} /> {ivLabel}
         </button>
+        <a className="know-link" href="#/voce/sabe">
+          O que o app sabe sobre você
+          <Icon name="right" size={18} />
+        </a>
       </section>
 
       <QuickClicks />

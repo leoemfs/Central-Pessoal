@@ -1,0 +1,178 @@
+/**
+ * M53.0: "O que o app sabe sobre você" (#/voce/sabe). Regra pura, sem interface, sem internet e sem IA.
+ * - `toldFacts`: o que a pessoa contou (perfil, Conte sobre você e "Gostou?"), com o uso de verdade de cada resposta
+ *   (as regras ficam em `profile.ts` e `practices.ts`; resposta que ainda não muda nada diz "Guardado no seu perfil").
+ * - `learnedFacts`: o que os registros mostram. "Não é bem assim" guarda o id em `profile.notSo`, e o app deixa de contar com aquilo.
+ */
+import { moodInsights } from './mood.ts';
+import { calms, FEEL_MIN, FEEL_SHARE, feelId, feelings } from './practices.ts';
+import {
+  ABOUT_SCORES, AREAS, currentScores, DAY, daysText, ENJOYS, labelOf, LIKES, listText, MONEY, QUITS, restLabel, SAVE, setAbout, setLike, setProfile, type AboutStep,
+} from './profile.ts';
+import type { AppData, Profile } from './types.ts';
+import { addDays, todayISO } from './utils.ts';
+
+/** Partes de um toque da casa do Você (Cliques rápidos). */
+export type QuickKey = 'sobre' | 'dia' | 'livre' | 'prefiro' | 'areas' | 'dinheiro' | 'largar' | 'cuidados' | 'mais';
+
+type Change = (d: AppData) => AppData;
+export interface ToldFact {
+  id: string;
+  text: string;
+  /** Para que o app usa. */
+  use: string;
+  /** Onde se corrige: um clique rápido, uma pergunta do Conte sobre você, as 5 notas ou a própria resposta (gostou ou não). */
+  edit: { quick: QuickKey } | { about: AboutStep } | { scores: true } | { run: Change };
+  erase: Change;
+}
+export interface LearnedFact {
+  id: string;
+  text: string;
+  /** De onde saiu ("6 de 8 vezes"). */
+  from: string;
+}
+
+const KEPT = 'Guardado no seu perfil';
+const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const LIMIT_TEXT: Record<string, [text: string, use: string]> = {
+  joelho: ['Tem dor no joelho', 'Usado para não sugerir corrida'],
+  costas: ['Tem dor nas costas', 'Usado para sugerir o alongamento da lombar'],
+  tempo: ['Tem pouco tempo', 'Usado para encurtar as sugestões'],
+  ansiedade: ['Sente ansiedade', 'Usado para sugerir respiração'],
+  sono: ['Dorme mal', 'Usado para sugerir desligar as telas'],
+  semacademia: ['Não tem academia perto', 'Usado para sugerir treino em casa'],
+  orcamento: ['Está com o orçamento apertado', 'Usado nas sugestões de dinheiro'],
+};
+const WORK_TEXT: Record<string, [text: string, use: string]> = {
+  pequenas: ['Metas pequenas funcionam com você', 'Usado para encurtar as sugestões'],
+  noite: ['Lembrete à noite funciona com você', 'Usado no horário de planejar o dia'],
+  manha: ['Lembrete de manhã funciona com você', 'Usado no horário de planejar o dia'],
+  desafios: ['Desafios funcionam com você', 'Usado para sugerir desafios de 7 dias'],
+  progresso: ['Ver o progresso funciona com você', KEPT],
+  junto: ['Fazer junto com alguém funciona com você', KEPT],
+};
+
+/** Tudo o que a pessoa contou, do que mais muda as sugestões para o que só fica guardado. */
+export function toldFacts(d: Pick<AppData, 'profile'>): ToldFact[] {
+  const p = d.profile;
+  const a = p.about;
+  const { best, busy, home } = a.rhythm;
+  const out: ToldFact[] = [];
+  const add = (on: unknown, f: ToldFact) => on && out.push(f);
+  const set = (fn: (p: Profile) => Profile): Change => setProfile(fn);
+  const names = (list: [string, string][], ks: string[]) => listText(ks.map((k) => low(labelOf(list, k))));
+
+  add(best, {
+    id: 'melhor', text: best === 'varia' ? 'A sua melhor hora varia' : `Rende melhor ${best === 'manha' ? 'de manhã' : best === 'tarde' ? 'à tarde' : 'à noite'}`, use: best === 'varia' ? KEPT : 'Usado no horário das sugestões',
+    edit: { about: 'ritmo' }, erase: setAbout((x) => ({ ...x, rhythm: { ...x.rhythm, best: '' } })),
+  });
+  add(busy.length, {
+    id: 'cheios', text: busy.length === 1 ? `${cap(daysText(busy))} é o dia mais cheio` : `${cap(daysText(busy))} são os dias mais cheios`, use: 'Usado para deixar esses dias mais leves',
+    edit: { about: 'ritmo' }, erase: setAbout((x) => ({ ...x, rhythm: { ...x.rhythm, busy: [] } })),
+  });
+  add(home, { id: 'chega', text: `Chega em casa às ${home}`, use: 'Usado no horário do treino sugerido', edit: { about: 'ritmo' }, erase: setAbout((x) => ({ ...x, rhythm: { ...x.rhythm, home: '' } })) });
+  for (const k of p.limits) {
+    const [text, use] = LIMIT_TEXT[k] ?? [k, KEPT];
+    add(true, { id: `cuidado:${k}`, text, use, edit: { quick: 'cuidados' }, erase: set((x) => ({ ...x, limits: x.limits.filter((y) => y !== k) })) });
+  }
+  add(a.fitness, {
+    id: 'corpo', text: a.fitness === 'parado' ? 'O corpo está parado há um tempo' : a.fitness === 'sempre' ? 'Treina sempre' : 'Se mexe às vezes', use: a.fitness === 'asvezes' ? KEPT : 'Usado no tamanho do treino sugerido',
+    edit: { about: 'corpo' }, erase: setAbout((x) => ({ ...x, fitness: '' })),
+  });
+  add(a.rest.length, {
+    id: 'descanso', text: `Descansa com ${listText(a.rest.map((k) => low(restLabel(k))))}`, use: a.rest.some((k) => k !== 'celular') ? 'Usado para sugerir descanso nos dias cheios' : KEPT,
+    edit: { about: 'corpo' }, erase: setAbout((x) => ({ ...x, rest: [] })),
+  });
+  for (const k of a.works) {
+    const [text, use] = WORK_TEXT[k] ?? [k, KEPT];
+    add(true, { id: `funciona:${k}`, text, use, edit: { about: 'funciona' }, erase: setAbout((x) => ({ ...x, works: x.works.filter((y) => y !== k) })) });
+  }
+  for (const [k, v] of Object.entries(p.practiceLikes.items))
+    add(true, {
+      id: `gostou:${k}`, text: `${v.like ? 'Gostou' : 'Não gostou'} de ${v.title}`, use: v.like ? 'Usado para indicar de novo' : 'Usado para não sugerir de novo',
+      edit: { run: setLike(k, !v.like, v.title) }, erase: setLike(k, null, v.title),
+    });
+  const sc = currentScores(a);
+  const scores = ABOUT_SCORES.filter((x) => sc[x.key] !== null);
+  add(scores.length, {
+    id: 'notas', text: `Como está: ${listText(scores.map((x) => `${low(x.label)} ${sc[x.key]}`))}`, use: 'Usado para sugerir pausas, sono e cuidados',
+    edit: { scores: true }, erase: setAbout((x) => ({ ...x, checks: [], notes: {} })),
+  });
+  add(p.areas.length, { id: 'areas', text: `Quer melhorar: ${p.areas.map((k) => low(labelOf(AREAS, k))).join(', ')}`, use: 'Usado na ordem das sugestões', edit: { quick: 'areas' }, erase: set((x) => ({ ...x, areas: [] })) });
+  // Os horários já nascem preenchidos: só contam como resposta depois da entrevista ou de mudar.
+  add(p.onboarding.state === 'feito' || p.onboarding.step > 0 || p.wake !== '07:00' || p.sleep !== '23:00', {
+    id: 'horarios', text: `Acorda às ${p.wake} e dorme às ${p.sleep}`, use: 'Usado nos horários das sugestões', edit: { quick: 'sobre' }, erase: set((x) => ({ ...x, wake: '07:00', sleep: '23:00' })),
+  });
+  add(p.free !== 20, { id: 'livre', text: `Tem ${p.free === 60 ? '1 hora livre' : `${p.free} min livres`} por dia`, use: p.free <= 10 ? 'Usado para encurtar as sugestões' : KEPT, edit: { quick: 'livre' }, erase: set((x) => ({ ...x, free: 20 })) });
+  add(p.day.length, {
+    id: 'dia', text: `Dia a dia: ${names(DAY, p.day)}`, use: p.day.includes('sentado') || p.day.includes('cuido') ? 'Usado para sugerir pausas' : KEPT, edit: { quick: 'dia' }, erase: set((x) => ({ ...x, day: [] })),
+  });
+  add(p.quits.length, { id: 'largar', text: `Quer largar: ${names(QUITS, p.quits)}`, use: 'Usado para sugerir trocas', edit: { quick: 'largar' }, erase: set((x) => ({ ...x, quits: [] })) });
+  add(p.likes.length, { id: 'prefere', text: `Prefere: ${names(LIKES, p.likes)}`, use: p.likes.includes('casa') ? 'Usado para sugerir treino em casa' : KEPT, edit: { quick: 'prefiro' }, erase: set((x) => ({ ...x, likes: [] })) });
+  add(p.money.challenge, {
+    id: 'dinheiro', text: `Dinheiro: ${low(labelOf(MONEY, p.money.challenge))}`, use: p.money.challenge === 'ok' ? KEPT : 'Usado nas sugestões de dinheiro',
+    edit: { quick: 'dinheiro' }, erase: set((x) => ({ ...x, money: { ...x.money, challenge: '' } })),
+  });
+  add(p.money.saveFor && p.money.saveFor !== 'nada', {
+    id: 'juntar', text: `Quer juntar para: ${low(labelOf(SAVE, p.money.saveFor))}`, use: 'Usado para sugerir a caixinha', edit: { quick: 'dinheiro' }, erase: set((x) => ({ ...x, money: { ...x.money, saveFor: '', amount: null } })),
+  });
+  add(a.enjoys.length, {
+    id: 'gostos', text: `Gosta de ${names(ENJOYS, a.enjoys)}`, use: a.enjoys.some((k) => ['caminhar', 'natureza', 'musica'].includes(k)) ? 'Usado para juntar às sugestões' : KEPT, edit: { about: 'gostos' }, erase: setAbout((x) => ({ ...x, enjoys: [] })),
+  });
+  add(a.wishes.length, { id: 'desejos', text: `Quer trazer para a vida: ${listText(a.wishes.map(low))}`, use: 'Usado para sugerir metas', edit: { about: 'desejos' }, erase: setAbout((x) => ({ ...x, wishes: [] })) });
+  add(p.name.trim(), { id: 'nome', text: `Gosta de ser chamado(a) de ${p.name.trim()}`, use: 'Usado no "Bom dia" do Início', edit: { quick: 'sobre' }, erase: set((x) => ({ ...x, name: '' })) });
+  add(a.routine.manha || a.routine.tarde || a.routine.noite, {
+    id: 'rotina', text: 'Contou como é a sua rotina', use: a.routine.noite ? 'A noite é usada na sugestão de desligar as telas' : KEPT, edit: { about: 'rotina' }, erase: setAbout((x) => ({ ...x, routine: { manha: '', tarde: '', noite: '' } })),
+  });
+  add(p.notes.trim(), { id: 'mais', text: `Algo mais: ${p.notes.trim()}`, use: KEPT, edit: { quick: 'mais' }, erase: set((x) => ({ ...x, notes: '' })) });
+  add(a.story.trim(), { id: 'historia', text: 'Escreveu a sua história', use: 'Só você lê: não entra nas sugestões', edit: { about: 'historia' }, erase: setAbout((x) => ({ ...x, story: '' })) });
+  return out;
+}
+
+const times = (n: number, of: number) => `${n} de ${of} vezes`;
+const dec = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Etiqueta do humor: em quantos dias precisa aparecer para virar frase. */
+const TAG_MIN = 3;
+const MOOD_SPAN = 14;
+
+/** O que os registros mostram. `d` já vem sem os módulos trancados com o PIN (o humor não aparece com o Diário trancado). */
+export function learnedFacts(d: AppData, today: string = todayISO()): LearnedFact[] {
+  const out: LearnedFact[] = [];
+  for (const f of feelings(d.sessions)) {
+    const mind = f.type === 'meditacao' || f.type === 'respiracao';
+    if (calms(f)) out.push({ id: feelId(f.key), text: mind ? `${f.title} te deixa mais calmo(a)` : `${f.title}: você costuma terminar bem`, from: times(f.calmo, f.total) });
+    else if (f.total >= FEEL_MIN && f.agitado / f.total >= FEEL_SHARE) out.push({ id: feelId(f.key), text: mind ? `${f.title} não costuma te acalmar` : `${f.title}: você costuma terminar cansado(a)`, from: times(f.agitado, f.total) });
+  }
+  const ins = moodInsights(d, today, MOOD_SPAN).withTraining;
+  if (ins && Math.abs(ins.yes - ins.no) >= 0.3)
+    out.push({ id: 'humor:treino', text: `Nos dias com treino ou caminhada, seu humor é ${ins.yes > ins.no ? 'melhor' : 'mais baixo'}`, from: `Média ${dec(ins.yes)} com e ${dec(ins.no)} sem, em 2 semanas` });
+  const moods = Array.from({ length: MOOD_SPAN }, (_, i) => d.moods[addDays(today, -i)]).filter(Boolean);
+  for (const [id, days, where] of [['dificil', moods.filter((m) => m.v <= 2), 'difíceis'], ['bom', moods.filter((m) => m.v >= 4), 'bons']] as const) {
+    const count = new Map<string, number>();
+    for (const m of days) for (const t of m.tags) count.set(t, (count.get(t) ?? 0) + 1);
+    const [tag, n] = [...count].sort((x, y) => y[1] - x[1])[0] ?? ['', 0];
+    if (n >= TAG_MIN && n / days.length >= 0.5) out.push({ id: `humor:${id}:${tag}`, text: `${tag} aparece nos dias ${where}`, from: `${n} dos ${days.length} dias com humor ${id === 'bom' ? 'bom' : 'baixo'}, em 2 semanas` });
+  }
+  return out.filter((f) => !d.profile.notSo.includes(f.id));
+}
+
+/** "Não é bem assim": a frase sai e o app deixa de contar com ela. */
+export const notSo = (id: string): Change => setProfile((p) => ({ ...p, notSo: p.notSo.includes(id) ? p.notSo : [...p.notSo, id] }));
+export const allSo: Change = setProfile((p) => ({ ...p, notSo: [] }));
+
+type Obj = Record<string, unknown>;
+const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+/** Volta só o que mudou de `before` para `after`, em cima de `now` (o que foi respondido depois continua). */
+function mend(now: unknown, before: unknown, after: unknown): unknown {
+  if (before === after) return now;
+  if (!isObj(now) || !isObj(before) || !isObj(after)) return before;
+  return Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(before)])].map((k) => [k, mend(now[k], before[k], after[k])]));
+}
+/** O Desfazer de uma mudança no perfil. O aviso fica um tempo na tela: ele não pode levar embora o que veio depois. */
+export function undoOf(d: AppData, change: Change): Change {
+  const before = d.profile;
+  const after = change(d).profile;
+  return (x) => ({ ...x, profile: mend(x.profile, before, after) as Profile });
+}

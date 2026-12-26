@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.352.0', date: '26/12', items: [
+    '**Conte sobre você ganhou duas partes:** **Meu ritmo** (quando você rende melhor, dias mais cheios e a hora que chega em casa) e **Corpo e descanso** (o que te descansa e como anda o corpo). As sugestões de **Para você** passam a cair no dia, na hora e no tamanho certos. Fica em **Evolução › Perfil**.',
+    '**O que o app sabe sobre você:** tela nova, no cartão do seu nome em **Evolução › Perfil**. Mostra o que o app **percebeu** nos seus registros e o que você **contou**, com o uso de cada resposta. No **⋮** da linha dá para corrigir ou apagar.',
+    '**Gostou desta prática?** No fim de uma prática, o app pergunta **uma vez só**, no máximo uma por dia. Com **👎 Não é para mim**, ela sai das sugestões.',
+  ] },
   { version: '0.351.0', date: '26/12', items: [
     '**No tablet deitado e no computador, treino e práticas em dois lados:** em **Corpo e mente › Treino** e **Mente**, a figura fica grande de um lado, e o tempo, a explicação e os botões do outro. Vale para treino em casa, alongamento, yoga, caminhada, respiração e meditação.',
     '**Ficha de treino:** o **descanso** fica grande ao lado dos exercícios, com quantas séries você já fez e qual exercício vem a seguir.',
