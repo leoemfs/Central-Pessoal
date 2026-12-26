@@ -2,6 +2,7 @@
 
 **Situação:** prévia **aprovada em 22/12**. **Feito: partes 1 e 2 (v0.293.0), 3 (v0.294.0) e 4 (v0.295.0).**
 **Prévia:** `docs/previas/e88-telas-grandes.png` (substitui a do E87). No celular nada muda.
+**Continuação:** janelas, menus, toque, teclado e telas de dentro estão no **E93** ([`telas-grandes-2.md`](telas-grandes-2.md)).
 
 ## Levantamento (antes da v0.293.0, dados fictícios do robô)
 49 telas em 4 formatos de hoje (computador 1440 aberto e recolhido, tablet deitado 1180, tablet em pé 820), mais um teste com a largura toda. Nenhum erro e nada saindo da tela. Foi vista a tela de entrada de cada endereço; **telas de dentro e janelas não entraram**, e várias estavam com poucos dados.

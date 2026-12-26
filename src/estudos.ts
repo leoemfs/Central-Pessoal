@@ -12,6 +12,7 @@ import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './est
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
 import { normalizeCollections } from './colecoes.ts';
 import { normalizeBooks } from './livros.ts';
+import { fixNbColor, fixNbIcon } from './notebooks.ts';
 import { emptySchedule, normalizeSchedule } from './cronograma.ts';
 import { todayISO, uid } from './utils.ts';
 
@@ -35,7 +36,7 @@ export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'an
 export const MUSIC_CATS = ['Foco', 'Leitura', 'Aulas'];
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [] };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [], nbCats: [], nbShut: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -454,6 +455,9 @@ export function normalizeStudy(raw: unknown): StudyData {
         name: str(n.name, 'Notebook'),
         desc: str(n.desc),
         trackId: typeof n.trackId === 'string' ? n.trackId : null,
+        cat: str(n.cat).trim(),
+        color: fixNbColor(n.color),
+        icon: fixNbIcon(n.icon),
         pages: raw.map((s) => ({
           id: s.id as string,
           parentId: typeof s.parentId === 'string' && tops.has(s.parentId) && s.parentId !== s.id ? s.parentId : null,
@@ -504,6 +508,8 @@ export function normalizeStudy(raw: unknown): StudyData {
     books: normalizeBooks(r.books),
     bookCats: [...new Set(strs(r.bookCats).map((c) => c.trim()).filter(Boolean))],
     bookShut: [...new Set(strs(r.bookShut))],
+    nbCats: [...new Set(strs(r.nbCats).map((c) => c.trim()).filter(Boolean))],
+    nbShut: [...new Set(strs(r.nbShut))],
   };
 }
 

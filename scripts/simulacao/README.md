@@ -1,3 +1,7 @@
+# Robôs que usam o app
+
+Dois robôs: o da **simulação de 2 semanas** (C24, logo abaixo) e o de **Estudos** (N11.5, no fim).
+
 # Robô da simulação de uso (C24)
 
 Um robô que usa o app como uma pessoa fictícia (Marina), dia a dia, num celular simulado
@@ -36,3 +40,17 @@ Cada rodada apaga a `saida/` da anterior. O `--de=N` usa o que ficou guardado em
   e a Jornada. O dia 15 é extra: mostra que só abrir o app não conta e a Jornada abrindo.
 - `r.hora('11:00')` avança o relógio no mesmo dia e recarrega a página (o sino só recalcula a cada minuto).
 - `r.outroCelular()` abre um segundo aparelho vazio com o mesmo relógio do dia.
+
+# Robô de Estudos (N11.5)
+
+Usa Estudos do começo ao fim em **7 cenários**, no celular (Pixel 7) e no computador ao mesmo tempo. Resultado e achados em `docs/futuro/estudos-testes-de-uso.md`.
+```
+npm run build
+node scripts/simulacao/estudos.cjs               # tudo, cerca de 1 minuto
+node scripts/simulacao/estudos.cjs celular 1     # só o celular, cenários 1 a 5
+node scripts/simulacao/estudos.cjs computador 6  # só o computador, cenários 6 e 7
+```
+- Cenários **1 a 5** são a mesma pessoa em dois dias (escolher, estudar, explicar, lembrar, praticar); **6 e 7** são outra pessoa, com dois aparelhos (anotar, levar).
+- A saída fica em `saida/estudos/` (fora do Git): `log.txt` e uma foto por passo.
+- Um passo que falha para aquele cenário, com foto; tela de "Algo deu errado" também conta como falha.
+- O curso de teste está no começo do arquivo (`CURSO`): no celular ele chega com o ciclo da 1ª trilha; no computador, sem ciclo.

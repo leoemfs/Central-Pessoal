@@ -5,6 +5,36 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.347.0', date: '25/12', items: [
+    '**Estudos revisado de ponta a ponta:** no **curso**, dá para seguir para a próxima trilha e tocar em **Concluí este tópico** sem precisar incluir nada no ciclo antes.',
+    '**Importar Estudos:** a tela não mostra mais **"Algo deu errado"** depois de importar, e o **Desfazer** aparece.',
+    '**Materiais da página:** o material que você cria ali já volta marcado. "Fontes" agora se chama **Materiais** em todo o módulo.',
+  ] },
+  { version: '0.346.0', date: '25/12', items: [
+    '**Exportar e importar Estudos:** em **Estudos › ⋮**, baixe um arquivo só com os seus estudos e traga para outro aparelho. Ele **junta** com o que já está lá, sem apagar nada; onde o texto é diferente nos dois lados, você escolhe com qual ficar (ou com os dois). Dá para **desfazer**.',
+  ] },
+  { version: '0.345.0', date: '25/12', items: [
+    '**Exportar em Word:** no notebook, em **⋮ › Exportar (PDF ou Word)**, escolha **Word** e baixe um arquivo que dá para mudar. Vai com capa, sumário com as páginas, listas, caixinhas de marcar, imagens, mapas e fontes. Vale também para os **cursos**.',
+  ] },
+  { version: '0.344.0', date: '24/12', items: [
+    '**Índice no notebook:** ao lado do texto aparecem as **páginas** e os **títulos**, com um traço em **onde você está**. Toque para pular até o trecho. Vale também nos textos dos **cursos**.',
+    'No computador ele fica à esquerda e dá para recolher; no tablet, é o botão **Índice**; no celular, fica em **⋮ › Índice**. Os títulos vêm do menu **Estilo**, na barra do texto.',
+  ] },
+  { version: '0.343.0', date: '24/12', items: [
+    '**Capa do notebook:** em **Estudos › Meus notebooks**, abra um notebook e toque em **⋮ › Editar notebook** para escolher a **cor** e o **ícone** da capa.',
+    '**Categorias dos notebooks:** no **+** de **Meus notebooks**, crie categorias. Cada uma vira uma prateleira que abre e fecha, e os notebooks dos **cursos** ficam separados dos seus.',
+  ] },
+  { version: '0.342.0', date: '24/12', items: [
+    '**Meta de sono:** no cartão **Sono**, em **Corpo e mente › Hoje**, a noite e os **cochilos** enchem a mesma barra. A meta muda no fim da tela.',
+    '**Plano de sono:** no **+** de **Corpo e mente**, programe horários de dormir e cochilar por alguns dias. O **sino** lembra meia hora antes, e no fim você vê o **planejado** e o **registrado**.',
+  ] },
+  { version: '0.341.0', date: '24/12', items: [
+    '**Remédio com pausa:** em **Corpo e mente › Saúde › Remédios**, escolha **Com pausa** para a cartela de 21 dias com 7 de descanso. Na pausa, nada é cobrado.',
+    '**Estoque de remédios:** anote **quantos ainda tem**. Cada **Tomei** desconta sozinho, e o **sino** avisa 7 dias antes de faltar.',
+    '**Fotos juntos:** no perfil de cada pessoa, em **Pessoas**, aparecem as fotos do **Diário** em que ela foi marcada.',
+    '**Hora da refeição:** ligue **Refeições** em **Configurações › Notificações** para o sino lembrar nos horários do seu plano de **Dieta**.',
+    '**Como usar o app:** o número de passos de cada guia agora está certo.',
+  ] },
   { version: '0.340.0', date: '24/12', items: ['**Inglês Completo está completo (C2):** a última parte. A **palavra exata**, **ironia e humor**, escrever com a **sua voz**, entender **sotaques** da Escócia à Nigéria, ser a **pessoa do meio** entre duas línguas e **ler contos e poemas**. São **68 aulas** e **7 provas**, e um projeto no fim: **30 dias vivendo em inglês**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.339.0', date: '24/12', items: ['**Inglês Completo, parte nova (C1):** inglês avançado. As formas que dão **ênfase**, as **expressões** que o nativo usa sem perceber, **apresentar sem roteiro**, ler **textos longos** e responder a eles, e as provas de **Cambridge, IELTS e TOEFL**, com um plano de oito semanas. São **62 aulas** e **5 provas**. Em **Estudos › Biblioteca › ⋮ › Importar curso**, toque em **Adicionar parte nova**; o que você já fez fica igual.'] },
   { version: '0.338.0', date: '24/12', items: [

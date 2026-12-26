@@ -43,6 +43,8 @@ Ideia do Leonardo: separar as notificações em dois tipos.
 |---|---|
 | "Vamos registrar sua noite de sono?" | Saúde › sono |
 | "Não se esqueça de beber água!" | Saúde › água |
+| "Hora da refeição: Almoço" (v0.341.0; desligado de início, nos horários do plano da Dieta, fora do máximo por dia) | Corpo e mente › Hoje, dieta |
+| "Deitar às 23:30" (v0.342.0; só com um plano de sono, meia hora antes, também no silêncio) | Corpo e mente › Hoje, sono |
 | "Escrever faz bem: que tal anotar seu dia no Diário?" | Diário, entrada de hoje |
 | "(personagem) espera por você na Jornada" | Jornada |
 | "(personagem) evolui quando você cumpre as atividades do dia, sem pressão!" | Jornada |

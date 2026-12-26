@@ -3,6 +3,8 @@
  * - Cada remédio tem dose (texto livre), horários, dias da semana e período (fim vazio = uso contínuo).
  * - "Tomei" é marcado por dose (remédio + horário) em cada dia, com a hora em que marcou.
  * - Hábito ligado ("Tomar remédio"): marcado sozinho quando todas as doses do dia foram tomadas.
+ * - Ciclo com pausa (4B): "21 dias sim, 7 não", contado do começo. Na pausa não há dose, aviso nem conta como falta.
+ * - Estoque (4B, opcional): "Tomei" desconta sozinho; perto do fim, o sino avisa para comprar.
  * O app só registra: nada de dose sugerida nem conselho médico.
  */
 import type { AppData, Habit, Medicine } from './types.ts';
@@ -37,8 +39,12 @@ export function normalizeMed(raw: Rec): Medicine {
     every,
     first,
     forDays,
+    cycle: every ? null : normalizeCycle(raw.cycle),
+    stock: normalizeStock(raw.stock),
     createdAt: str(raw.createdAt),
   };
+  // Com pausa, os dias são os do ciclo (não os da semana).
+  if (base.cycle) base.days = [...ALL_DAYS];
   // A cada X horas: horários calculados e todo dia. Por quantos dias: o fim é calculado.
   if (every) {
     base.times = intervalTimes(first, every);
@@ -46,6 +52,108 @@ export function normalizeMed(raw: Rec): Medicine {
   }
   if (forDays) base.end = endFor(base);
   return base;
+}
+
+// ---------- Ciclo com pausa (4B) ----------
+
+/** O mais comum: 21 dias tomando e 7 de pausa. */
+export const DEFAULT_CYCLE = { on: 21, off: 7 };
+export const CYCLE_MAX = 180;
+
+const cycleDays = (x: unknown) => (Number.isInteger(x) && (x as number) >= 1 && (x as number) <= CYCLE_MAX ? (x as number) : null);
+
+export function normalizeCycle(raw: unknown): Medicine['cycle'] {
+  if (!isRec(raw)) return null;
+  const on = cycleDays(raw.on), off = cycleDays(raw.off);
+  return on && off ? { on, off } : null;
+}
+
+/** Em que parte do ciclo o dia cai: tomando ou em pausa, e o último dia dessa parte. null = sem ciclo, ou antes do começo. */
+export function cyclePhase(m: Pick<Medicine, 'start' | 'cycle'>, day: string): { paused: boolean; last: string } | null {
+  if (!m.cycle || day < m.start) return null;
+  const { on, off } = m.cycle;
+  const at = Math.round((Date.parse(day) - Date.parse(m.start)) / 864e5) % (on + off);
+  return at < on ? { paused: false, last: addDays(day, on - 1 - at) } : { paused: true, last: addDays(day, on + off - 1 - at) };
+}
+
+/** Remédios em uso que estão na pausa do ciclo neste dia, com o dia em que voltam (some se o tratamento acaba antes). */
+export function pausedOn(d: Pick<AppData, 'health'>, day: string): { med: Medicine; back: string }[] {
+  return d.health.meds.flatMap((med) => {
+    const p = cyclePhase(med, day);
+    if (!p?.paused) return [];
+    const back = addDays(p.last, 1);
+    return med.end !== null && med.end < back ? [] : [{ med, back }];
+  });
+}
+
+/** "todo dia", "seg, qua e sex" ou "21 dias sim, 7 não". */
+export const whenText = (m: Pick<Medicine, 'days' | 'cycle'>): string => (m.cycle ? `${m.cycle.on} ${m.cycle.on === 1 ? 'dia' : 'dias'} sim, ${m.cycle.off} não` : daysText(m.days));
+
+// ---------- Estoque (4B) ----------
+
+/** Quantos dias antes de faltar o sino avisa. */
+export const STOCK_WARN_DAYS = 7;
+/** Quantos vão por vez (½ = meio comprimido). */
+export const PER_DOSE = [0.5, 1, 2, 3];
+
+const amount = (x: unknown, min: number, max: number) => (typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? Math.round(x * 2) / 2 : null);
+
+export function normalizeStock(raw: unknown): Medicine['stock'] {
+  if (!isRec(raw)) return null;
+  const left = amount(raw.left, -9999, 9999);
+  if (left === null) return null;
+  return { left, per: amount(raw.per, 0.5, 20) ?? 1, box: amount(raw.box, 0.5, 9999) ?? Math.max(1, left) };
+}
+
+/** Quantos sobram, para mostrar (nunca abaixo de zero). */
+export const stockLeft = (m: Pick<Medicine, 'stock'>): number => Math.max(0, m.stock?.left ?? 0);
+
+/** 0,5 → "½"; 12,5 → "12½"; 30 → "30". */
+export const qtyText = (n: number): string => `${Math.floor(n) || (n % 1 ? '' : '0')}${n % 1 ? '½' : ''}`;
+
+/**
+ * Primeiro dia em que o estoque não cobre as doses (contando só as que faltam hoje).
+ * null = sem estoque anotado, ou dá até o fim do tratamento (olha até 1 ano à frente).
+ */
+export function stockOut(d: Pick<AppData, 'health'>, m: Medicine, today: string): string | null {
+  if (!m.stock) return null;
+  let left = stockLeft(m);
+  for (let i = 0; i <= 365; i++) {
+    const day = addDays(today, i);
+    if (m.end !== null && day > m.end) return null;
+    const taken = i === 0 ? (d.health.taken[day] ?? {}) : {};
+    const need = timesOn(m, day).filter((t) => !taken[doseKey(m.id, t)]).length * m.stock.per;
+    if (need > left) return day;
+    left -= need;
+  }
+  return null;
+}
+
+/** "restam 12 · falta a partir de 30/12" (`dm` = dia/mês). */
+export function stockText(d: Pick<AppData, 'health'>, m: Medicine, today: string): string {
+  const out = stockOut(d, m, today);
+  const n = stockLeft(m);
+  const left = n === 0 ? 'acabou' : n <= 1 ? `resta ${qtyText(n)}` : `restam ${qtyText(n)}`;
+  return out ? `${left} · ${out === today ? 'falta para hoje' : `falta a partir de ${out.slice(8)}/${out.slice(5, 7)}`}` : left;
+}
+
+/** Remédios que vão faltar nos próximos dias (para o aviso no sino), do mais urgente para o menos. */
+export function lowStock(d: Pick<AppData, 'health'>, today: string): { med: Medicine; out: string }[] {
+  const limit = addDays(today, STOCK_WARN_DAYS);
+  return d.health.meds
+    .flatMap((med) => {
+      const out = stockOut(d, med, today);
+      return out && out <= limit ? [{ med, out }] : [];
+    })
+    .sort((a, b) => a.out.localeCompare(b.out) || a.med.name.localeCompare(b.med.name, 'pt-BR'));
+}
+
+/** "Comprei": soma ao que sobrou a mesma quantidade da última compra. */
+export function restock(id: string) {
+  return (d: AppData): AppData => ({
+    ...d,
+    health: { ...d.health, meds: d.health.meds.map((m) => (m.id === id && m.stock ? { ...m, stock: { ...m.stock, left: stockLeft(m) + m.stock.box } } : m)) },
+  });
 }
 
 // ---------- A cada X horas e por quantos dias ----------
@@ -114,7 +222,7 @@ export function normalizeTaken(raw: unknown): Record<string, Record<string, stri
 }
 
 export function newMed(id: string, today: string, createdAt: string): Medicine {
-  return { id, name: '', dose: '', times: ['08:00'], days: [...ALL_DAYS], start: today, end: null, notes: '', remind: true, every: null, first: '08:00', forDays: null, createdAt };
+  return { id, name: '', dose: '', times: ['08:00'], days: [...ALL_DAYS], start: today, end: null, notes: '', remind: true, every: null, first: '08:00', forDays: null, cycle: null, stock: null, createdAt };
 }
 
 // ---------- Editar ----------
@@ -142,7 +250,7 @@ export function endMed(id: string, today: string) {
 const dow = (day: string) => new Date(`${day}T12:00:00`).getDay();
 
 export function isActiveOn(m: Medicine, day: string): boolean {
-  return day >= m.start && (m.end === null || day <= m.end) && m.days.includes(dow(day));
+  return day >= m.start && (m.end === null || day <= m.end) && m.days.includes(dow(day)) && !cyclePhase(m, day)?.paused;
 }
 
 export const doseKey = (medId: string, time: string) => `${medId}@${time}`;
@@ -186,18 +294,23 @@ function syncHabit(d: AppData, day: string): AppData {
   };
 }
 
-/** Marca (`at` = hora em que marcou) ou desmarca (`at` = null) uma ou mais doses do dia, pelas chaves. */
+/** Marca (`at` = hora em que marcou) ou desmarca (`at` = null) uma ou mais doses do dia, pelas chaves. O estoque anda junto. */
 export function takeDoses(day: string, keys: string[], at: string | null) {
   return (d: AppData): AppData => {
     const dayMap = { ...(d.health.taken[day] ?? {}) };
+    /** Doses que mudaram, por remédio: + desmarcada (volta ao estoque), − tomada. */
+    const moved: Record<string, number> = {};
     for (const key of keys) {
+      const id = key.slice(0, key.lastIndexOf('@'));
+      if (!!dayMap[key] === (at === null)) moved[id] = (moved[id] ?? 0) + (at === null ? 1 : -1);
       if (at === null) delete dayMap[key];
       else dayMap[key] = HHMM.test(at) ? at : key.slice(key.lastIndexOf('@') + 1);
     }
     const taken = { ...d.health.taken };
     if (Object.keys(dayMap).length) taken[day] = dayMap;
     else delete taken[day];
-    return syncHabit({ ...d, health: { ...d.health, taken } }, day);
+    const meds = d.health.meds.map((m) => (m.stock && moved[m.id] ? { ...m, stock: { ...m.stock, left: m.stock.left + moved[m.id] * m.stock.per } } : m));
+    return syncHabit({ ...d, health: { ...d.health, meds, taken } }, day);
   };
 }
 

@@ -256,13 +256,14 @@ export function Habitos({ route }: ViewProps) {
   const plus: { id: string; label: string; hint: string; icon: IconName; run: () => void; sep?: boolean }[] = [
     { id: 'agua', label: 'Água', hint: `Somar ${fmtQty(step)} ${waterSetup(data).unit} ao dia de hoje`, icon: 'drop', run: () => { update(addWater(today, step)); notify('Água anotada', `+${fmtQty(step)} ${waterSetup(data).unit}`); } },
     { id: 'sono', label: 'Sono', hint: 'Hora de dormir, de acordar e como acordou', icon: 'moon', run: () => health.open(today) },
-    { id: 'cochilo', label: 'Cochilo', hint: 'Com horário; fica separado da noite', icon: 'sun', run: health.nap },
+    { id: 'cochilo', label: 'Cochilo', hint: 'Com horário; soma na meta de sono do dia', icon: 'sun', run: health.nap },
     ...(data.health.body.show ? [{ id: 'medicao', label: 'Medição', hint: 'Peso e medidas', icon: 'scale' as IconName, run: health.newBody }] : []),
     { id: 'habito', label: 'Hábito', hint: 'Começar um hábito novo', icon: 'sprout', sep: true, run: () => { setTab('habitos'); setForm({ kind: 'construir' }); } },
     { id: 'deixar', label: 'Deixar um hábito', hint: 'Algo que você quer parar de fazer', icon: 'x', run: () => { setTab('habitos'); setForm({ kind: 'abandonar' }); } },
     { id: 'rotina', label: 'Rotina', hint: 'Modelo de dia: blocos com horário', icon: 'clock', run: () => go('rotinas/novo') },
     { id: 'ficha', label: 'Ficha de treino', hint: 'Exercícios, séries, repetições e carga', icon: 'dumbbell', run: () => { setTab('corpo'); setFicha({ step: 'nova' }); } },
     { id: 'remedio', label: 'Remédio', hint: 'Nome, dose, horários e por quanto tempo', icon: 'pill', run: health.newMed },
+    { id: 'planosono', label: 'Plano de sono', hint: 'Horários de dormir e cochilar por alguns dias', icon: 'moon', run: health.newSleepPlan },
     { id: 'dieta', label: 'Plano de dieta', hint: 'Da nutricionista ou montado por você', icon: 'list', run: health.newPlan },
     { id: 'consulta', label: 'Consulta ou exame', hint: 'Médico, dentista, exame ou check-up; entra na Agenda', icon: 'stethoscope', run: () => health.newAppt() },
   ];

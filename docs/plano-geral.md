@@ -6,18 +6,18 @@
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
 
 ## Placar (24/12)
-**Dos 41 pacotes: 27 prontos, 4 começados e 10 por começar.**
+**Dos 41 pacotes: 28 prontos, 4 começados e 9 por começar.**
 
 | Etapa | Prontos | Começados | Por começar |
 |---|---|---|---|
 | 1. Correções | 6 de 6 | – | – |
 | 2. Já aprovados | 8 de 8 | – | – |
 | 3. Prontos para o seu OK | 6 de 9 | – | 3F, 3G, 3H |
-| 4. Ideias para detalhar | 4 de 10 | 4B, 4E | 4D, 4F, 4I, 4J |
-| 5. Estudos, cursos e Android | 0 de 3 | 5B | 5A, 5C |
+| 4. Ideias para detalhar | 5 de 10 | 4E | 4D, 4F, 4I, 4J |
+| 5. Estudos, cursos e Android | 0 de 3 | 5A, 5B | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Central: **M77** tarefas que se repetem. (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
+Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes; vistoria e prévia prontas, partes 1 a 4 a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
@@ -64,10 +64,10 @@ Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Cen
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | ~~**4A Menos para preencher**~~ | **E79** ~~levantamento (P)~~ ✔️ feito (24/12), ver [`menos-para-preencher.md`](futuro/menos-para-preencher.md) · depois, uma sessão cada: ~~**1)** Corpo e mente A, marcar uma vez só (M)~~ ✔️ v0.313.0 (24/12) · ~~**2)** Corpo e mente B, Saúde em 1 toque (M, com parte do M64)~~ ✔️ v0.314.0 (24/12) · ~~**3)** Início (P)~~ ✔️ v0.315.0 · ~~**4)** Finanças (P)~~ ✔️ v0.316.0 · ~~**5)** Diário e Humor (M, com I8 e I10)~~ ✔️ v0.319.0 (24/12) · ~~**6)** Listas (P)~~ ✔️ v0.321.0 · ~~**7)** Agenda e Pessoas (P)~~ ✔️ v0.322.0 · ~~**8)** Carreira, Estudos e Jornada (P)~~ ✔️ v0.324.0 | P + várias | ✔️ feito (24/12) |
-| **4B Saúde** | **M64** Plano de sono · remédio com ciclo e pausa (21 dias sim, 7 não) · estoque de remédios · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · lembrete das refeições | M + M | 💡 |
+| ~~**4B Saúde**~~ | ~~**M64** Plano de sono~~ (feito, v0.342.0) · ~~remédio com ciclo e pausa (21 dias sim, 7 não)~~ · ~~estoque de remédios~~ (feitos, v0.341.0) · ~~hábitos "Seguir a dieta" e "dormir no horário"~~ ✔️ v0.314.0 · ~~lembrete das refeições~~ (feito, v0.341.0) | M | ✔️ v0.342.0 |
 | ~~**4C Ligações**~~ | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · ~~"faz parte de" (tarefa ligada a objetivo grande)~~ (feito, v0.338.0) | P/M | ✔️ feito |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
-| **4E Tempo, Agenda e Pessoas** | ~~chuva junto com o compromisso~~ (feito, v0.338.0) · **falta** nome do bairro · busca de lugares · **N17** Fotos juntos (hoje "Em breve") | P/M | 💡 |
+| **4E Tempo, Agenda e Pessoas** | ~~chuva junto com o compromisso~~ (feito, v0.338.0) · **falta** nome do bairro · busca de lugares · ~~**N17** Fotos juntos~~ (feito, v0.341.0) | P/M | 💡 |
 | **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |
 | ~~**4G Ajuda**~~ | **E43** ~~guias "Como usar" de Carreira e Evolução~~ (feitos, v0.299.0) · Saúde e Você já estão nos guias de Corpo e mente e de Evolução · ~~o de Notas~~ (feito, v0.338.0) | P | ✔️ feito |
 | ~~**4H Sincronizar**~~ | ~~aviso "Sincronizar agora" no topo quando o acesso do Google vence~~ | P | ✔️ feito (v0.338.0, 24/12) |
@@ -77,8 +77,8 @@ Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotado na Cen
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
-| **5A Estudos** | **M73** organizar Meus notebooks · **M78** índice flutuante no Notebook · **M37b** exportar em Word · **N11.4** exportar e importar só Estudos · **N11.5** 7 testes de uso · **N11.7** textos da Biblioteca | M cada | 💡 |
-| **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (parte 1 de 2 ✔️ v0.340.1; falta o Avançado) · **M33** GitHub (4 trilhas) · ~~**M39** Excel (partes 2 a 5)~~ ✔️ (v0.313.1 a v0.318.2) · ~~**M79** Inglês Completo, para todos (7 partes)~~ ✔️ (v0.321.1 a v0.340.0). **Feitas 12 de 18 sessões**; faltam Claude (1), GitHub (2) e Central Pessoal (3). Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | ✅ aprovado, em andamento |
+| **5A Estudos** | ~~**M73** organizar Meus notebooks~~ (feito, v0.343.0) · ~~**M78** índice flutuante no Notebook~~ (feito, v0.344.0) · ~~**M37b** exportar em Word~~ (feito, v0.345.0) · ~~**N11.4** exportar e importar só Estudos~~ (feito, v0.346.0) · ~~**N11.5** 7 testes de uso~~ (feito, v0.347.0) · **N11.7** textos da Biblioteca | M cada | 💡 |
+| **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude (parte 1 de 2 ✔️ v0.347.2; falta o Avançado) · **M33** GitHub (4 trilhas) · ~~**M39** Excel (partes 2 a 5)~~ ✔️ (v0.313.1 a v0.318.2) · ~~**M79** Inglês Completo, para todos (7 partes)~~ ✔️ (v0.321.1 a v0.340.0). **Feitas 12 de 18 sessões**; faltam Claude (1), GitHub (2) e Central Pessoal (3). Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | ✅ aprovado, em andamento |
 | **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 
 ## Etapa 6. Jornada (por último)

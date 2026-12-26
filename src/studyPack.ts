@@ -11,6 +11,8 @@ import { toISO } from './utils.ts';
 import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyQuizItem } from './types.ts';
 
 export const PACK_FORMAT = 'central-pessoal/pacote-de-estudo';
+/** N11.4: arquivo com Estudos inteiro (`estudosArquivo.ts`). */
+export const STUDY_FILE = 'mykhaos/estudos';
 
 export interface PackTopic {
   nome: string;
@@ -79,6 +81,7 @@ export function parsePack(raw: unknown): StudyPack | string {
       return 'O arquivo não é um pacote de estudo (não deu para ler).';
     }
   }
+  if (isRec(raw) && raw.formato === STUDY_FILE) return 'Este arquivo é a sua cópia de Estudos, não um curso. Abra em Estudos › ⋮ › Exportar e importar Estudos.';
   if (!isRec(raw) || raw.formato !== PACK_FORMAT) return 'Este arquivo não é um pacote de estudo do MyKhaos.';
   if (raw.versao !== 1) return 'Pacote de uma versão mais nova. Atualize o app e tente de novo.';
   if (!str(raw.id) || !str(raw.nome) || !isRec(raw.area) || !str(raw.area.nome)) return 'Pacote incompleto: falta o nome ou a área.';

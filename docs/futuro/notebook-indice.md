@@ -1,6 +1,17 @@
 # M78 · Índice flutuante no Notebook (Estudos)
 
-**Situação:** ideia anotada (23/12, Leonardo, com print do painel de abas do Claude Docs). Nada construído.
+**Situação:** ✅ **feito na v0.344.0 (24/12)**, as três partes juntas, sem prévia (dispensada pelo Leonardo). Ideia de 23/12, com print do painel de abas do Claude Docs.
+
+## Como ficou
+- **Conteúdo:** páginas + títulos (como no print), traço em "onde estou" e **+ Nova página**. Nome comprido corta com "…".
+- **Quem decide é o espaço que sobra, não o aparelho:** com 740 px ou mais no meio da tela, o painel fica **fixo** à esquerda e recolhe com « (guardado em `settings.nbIndexOff`). Com menos, aparece o botão **Índice** flutuando, e o painel abre por cima do texto (tocar fora, Esc ou voltar fecham). No celular, **⋮ › Índice**.
+- **Medido:** computador de 1280 px com menu e Notificações abertos sobra 594 px (botão); tablet deitado de 1180 px, 756 (fixo); tablet em pé de 820 px, 772 (fixo).
+- **Cursos:** acima de 15 páginas (`INDEX_ALL`), só a trilha aberta mostra os tópicos; as outras mostram quantos têm.
+- **Repetição:** com o painel fixo, o cartão **Subpáginas** some; os botões ‹ anterior · próxima › ficam, porque servem para seguir a leitura.
+- **Código:** regras em `src/indice.ts` (com teste), tela em `src/modules/estudos/Indice.tsx`. O editor não mudou.
+
+*O que vem abaixo é o plano original.*
+
 **Tamanho:** M (partes 1 e 2 juntas); a parte 3 (celular) é P/M. **Prévia:** muda a tela, então perguntar antes: navegável ou simples.
 **Afeta:** Estudos (Notebook e páginas de curso). O editor é o mesmo de Notas e Diário: o índice fica **fora** dele, para não mudar os outros dois.
 

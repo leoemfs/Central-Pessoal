@@ -9,6 +9,8 @@ import { LembreteSheet } from '../LembreteToque';
 import { todayISO } from '../utils';
 import { Icon, Segmented, Toggle } from '../ui';
 import { ModesList } from '../AvisosWidgets';
+import { mealTimes } from '../dieta';
+import { currentPlan } from '../planoSono';
 import { activeReminder, cleanMore, MAX_OPTIONS, reminderLabel, TOQUES, toqueTimeLabel, WATER_MAX_TIMES } from '../toques';
 import type { AppData, ToqueId, ToquesSettings } from '../types';
 
@@ -59,7 +61,7 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
             <div key={t.id} className="set-line set-switch nf-toque">
               <div className="set-text">
                 <strong>{t.label}</strong>
-                {rem ? null : t.id === 'frase' || t.id === 'pessoas' ? (
+                {rem ? null : t.id === 'frase' || t.id === 'pessoas' || t.id === 'refeicao' || t.id === 'planosono' ? (
                   <span className="set-desc">{toqueTimeLabel(t.id, '')}</span>
                 ) : (
                   <input type="time" className="nf-time" value={it.time} aria-label={`Horário: ${t.label}`} onChange={(e) => e.target.value && (t.id === 'agua' ? setWater(e.target.value, more) : setItem(t.id, { time: e.target.value }))} />
@@ -83,6 +85,8 @@ export function NotificacoesPage({ hit }: { hit: string | null }) {
                   </div>
                 )}
                 {t.id === 'jornada' && !data.journey.avatar && <span className="set-desc">Aparece depois de criar o personagem.</span>}
+                {t.id === 'refeicao' && !mealTimes(data).length && <span className="set-desc">Aparece depois de criar um plano em Corpo e mente › Dieta.</span>}
+                {t.id === 'planosono' && !currentPlan(data, todayISO()) && <span className="set-desc">Aparece depois de criar um plano: Corpo e mente › + › Plano de sono.</span>}
                 <button type="button" className={`nf-remind${rem ? ' on' : ''}`} onClick={() => setRemind(t.id)}>
                   <Icon name="bell" size={14} /> {rem ? reminderLabel(rem) : 'Tornar lembrete'}
                 </button>

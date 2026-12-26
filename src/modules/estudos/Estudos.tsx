@@ -14,9 +14,10 @@ import { AreaPage, BibliotecaPage, CursoPage, NivelPage, TemaPage, TrilhaPage } 
 import { NotebookPage, NotebooksPage } from './Notebooks';
 import { FocoPage, focusOn } from './Foco';
 import { MapaPage, MapasPage } from './Mapas';
-import { CreateMenu, PackSheet, useCreate, useStudy } from './shared';
+import { CreateMenu, NbTile, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
 import { ExportPage } from './Exportar';
+import { ArquivoPage } from './Arquivo';
 import { MusicasPage } from './Musicas';
 import { TutorialCard, TutorialSheet } from './Tutorial';
 import { usePageMenu } from '../../PageMenu';
@@ -28,7 +29,7 @@ import { Cols } from '../../Cols';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16) · /musicas (M70)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
@@ -60,7 +61,7 @@ export function Estudos({ route }: ViewProps) {
       fab = false;
       break;
     case 'notebooks':
-      page = <NotebooksPage />;
+      page = <NotebooksPage setExtra={setExtra} />;
       break;
     case 'notebook':
       page = <NotebookPage key={a} id={a} pageId={b} setExtra={setExtra} />;
@@ -87,6 +88,11 @@ export function Estudos({ route }: ViewProps) {
       break;
     case 'exportar':
       page = <ExportPage key={a} id={a} />;
+      fab = false;
+      break;
+    case 'arquivo':
+      // N11.4: levar e trazer só Estudos num arquivo.
+      page = <ArquivoPage />;
       fab = false;
       break;
     case 'importar-curso':
@@ -117,7 +123,7 @@ export function Estudos({ route }: ViewProps) {
           <Icon name="plus" size={26} />
         </button>
       )}
-      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'musicas' ? extra : undefined} />}
+      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'notebooks' || kind === 'musicas' ? extra : undefined} />}
       {create.sheet}
     </>
   );
@@ -129,6 +135,7 @@ function Home() {
   // E41: o passo a passo (e trazer o cartão de volta) fica no menu ⋮ da barra de cima.
   usePageMenu([
     { id: 'musicas', label: 'Músicas de estudo', icon: 'music', run: () => go('estudos/musicas') },
+    { id: 'arquivo', label: 'Exportar e importar Estudos', icon: 'swap', run: () => go('estudos/arquivo') },
     { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
     study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
   ]);
@@ -237,9 +244,7 @@ function Home() {
     { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
     { id: 'continuar', label: 'Continuar o último notebook', node: lastNb && (
         <a className="tile" href={`#/estudos/notebook/${lastNb.id}`}>
-          <span className="tile-icon st-blue">
-            <Icon name="notebook" />
-          </span>
+          <NbTile nb={lastNb} size={22} />
           <span className="tile-text">
             <strong>Continuar: {lastNb.name}</strong>
             <span className="muted">Editado em {formatDateTime(lastNb.updatedAt)}</span>

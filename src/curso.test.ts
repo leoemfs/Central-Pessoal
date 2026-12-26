@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSE_END, courseView, coursePrompt, fixRequest, listCourses, mdCourseToPack, readCourse, mineReach, removeCourse, removeMine, startCourse } from './curso.ts';
+import { COURSE_END, courseView, coursePrompt, fixRequest, listCourses, markCourseTopic, mdCourseToPack, readCourse, mineReach, removeCourse, removeMine, startCourse } from './curso.ts';
 import { applyPack, type StudyPack } from './studyPack.ts';
 import { docText, emptyStudy, isHidden, library, normalizeStudy, setTopicStatus, shortDesc } from './estudos.ts';
 import type { StudyData } from './types.ts';
@@ -248,6 +248,32 @@ test('descrição curta de trilha: sem marcas de texto (C17)', () => {
   assert.equal(shortDesc('## Sobre esta trilha\nO app por dentro: **para que serve** e `código`.\n> Próximas partes: Parte 2.'), 'O app por dentro: para que serve e código. Próximas partes: Parte 2.');
   assert.equal(shortDesc('## Sobre esta trilha O app que você usa. Cada página tem **para que serve**, **onde ver**.'), 'O app que você usa. Cada página tem para que serve, onde ver.');
   assert.equal(shortDesc('Frase simples.'), 'Frase simples.');
+});
+
+test('N11.5: tópico fora do ciclo entra no ciclo da trilha dele ao estudar ou concluir', () => {
+  // O curso chega com o ciclo da 1ª trilha; a 2ª está fora.
+  const s0 = applyPack(emptyStudy(), mdCourseToPack(md) as StudyPack, NOW).study;
+  const fora = courseView(s0, 'excel-basico').tracks[1].topics[0];
+  assert.equal(fora.status, null);
+  const s1 = markCourseTopic(s0, 'excel-basico', fora.id, 'feito', '2026-12-28', NOW);
+  const v1 = courseView(s1, 'excel-basico');
+  assert.equal(v1.tracks[1].topics[0].status, 'feito');
+  assert.equal(s1.cycles.length, s0.cycles.length + 1);
+  assert.equal(s1.cycles[0].trackId, v1.tracks[1].id);
+  assert.equal(s1.cycles[0].notebookId, 'pk-excel-basico-nb');
+  // Quem já está num ciclo só muda de situação; os outros ciclos ficam como estavam.
+  assert.equal(s1.cycles[1], s0.cycles[0]);
+  const s2 = markCourseTopic(s1, 'excel-basico', fora.id, 'andando', '2026-12-28', NOW);
+  assert.equal(s2.cycles.length, s1.cycles.length);
+  assert.equal(courseView(s2, 'excel-basico').tracks[1].topics[0].status, 'andando');
+
+  // Sem nenhum ciclo, entra só a trilha do tópico, não o curso inteiro.
+  const nada = { ...s0, cycles: [] };
+  const s3 = markCourseTopic(nada, 'excel-basico', courseView(nada, 'excel-basico').tracks[0].topics[0].id, 'andando', '2026-12-28', NOW);
+  assert.equal(s3.cycles.length, 1);
+  assert.equal(courseView(s3, 'excel-basico').outside, courseView(nada, 'excel-basico').tracks[1].topics.length);
+  // Tópico que não é do curso: nada muda.
+  assert.equal(markCourseTopic(nada, 'excel-basico', 'outro', 'feito', '2026-12-28', NOW), nada);
 });
 
 test('M72a: página do curso, Começar cria o ciclo e Estudar agora acha o próximo', () => {

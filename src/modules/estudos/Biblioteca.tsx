@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
-import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, setTopicStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
+import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
 import type { StudyCollection, StudyQuizItem, StudySource } from '../../types';
 import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
 import { Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
 import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
-import { courseView, listCourses, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
+import { courseView, listCourses, markCourseTopic, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
 import { focusOn } from './Foco';
 import { questionsByTopic, reviewDay } from '../../revisar';
 import { CourseCta, DeleteSheet } from './Cursos';
@@ -30,7 +30,7 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
         name={item.name}
         what="o curso"
         keep={item.hasLibrary ? 'Sai da Biblioteca com as trilhas, os ciclos e os mapas do curso. O notebook e as suas anotações ficam.' : null}
-        all={`Também apaga o notebook do curso, com o que você escreveu nele${item.pages ? ` (${plural(item.pages, 'página', 'páginas')})` : ''}. Fontes usadas em outros notebooks ficam.`}
+        all={`Também apaga o notebook do curso, com o que você escreveu nele${item.pages ? ` (${plural(item.pages, 'página', 'páginas')})` : ''}. Materiais usados em outros notebooks ficam.`}
         pages={item.pages}
         onClose={onClose}
         onConfirm={(tudo) => {
@@ -51,7 +51,7 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
       name={item.name}
       what={what}
       keep={keep}
-      all={r.notebooks ? `Também apaga ${plural(r.notebooks, 'notebook ligado', 'notebooks ligados')} (${plural(r.pages, 'página', 'páginas')}) e os mapas deles. As fontes ficam.` : null}
+      all={r.notebooks ? `Também apaga ${plural(r.notebooks, 'notebook ligado', 'notebooks ligados')} (${plural(r.pages, 'página', 'páginas')}) e os mapas deles. Os materiais ficam.` : null}
       pages={r.pages}
       onClose={onClose}
       onConfirm={(tudo) => {
@@ -470,7 +470,7 @@ function NameSheet({ col, onClose, onSave }: { col?: StudyCollection; onClose: (
 }
 
 /** Marcar o que fica na categoria. Item que está em outra categoria muda para esta (um lugar só). */
-function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollection; items: ColItem[]; owner: (k: string) => StudyCollection | undefined; onClose: () => void; onSave: (keys: string[]) => void }) {
+export function ItemsSheet({ col, items, owner, onClose, onSave }: { col: StudyCollection; items: ColItem[]; owner: (k: string) => StudyCollection | undefined; onClose: () => void; onSave: (keys: string[]) => void }) {
   const [sel, setSel] = useState<string[]>(col.items.filter((k) => items.some((i) => i.key === k)));
   return (
     <Sheet
@@ -527,7 +527,7 @@ export function CursoPage({ id }: { id: string }) {
       ? [
           ...(v.notebookId ? [{ id: 'nb', label: 'Abrir o notebook do curso', icon: 'notebook' as IconName, run: () => go(`estudos/notebook/${v.notebookId}`) }] : []),
           ...(v.started ? [{ id: 'ciclos', label: 'Ver os ciclos', icon: 'repeat' as IconName, run: () => go('ciclos') }] : []),
-          ...(v.notebookId ? [{ id: 'pdf', label: 'Exportar em PDF', icon: 'download' as IconName, run: () => go(`estudos/exportar/${v.notebookId}`) }] : []),
+          ...(v.notebookId ? [{ id: 'exportar', label: 'Exportar (PDF ou Word)', icon: 'download' as IconName, run: () => go(`estudos/exportar/${v.notebookId}`) }] : []),
         ]
       : [],
   );
@@ -557,18 +557,17 @@ export function CursoPage({ id }: { id: string }) {
 
   function begin() {
     set((s) => startCourse(s, id, todayISO(), nowISO()));
-    notify(v.started ? 'Tópicos incluídos no ciclo' : 'Curso começado', 'O ciclo tem os tópicos na ordem do curso. Toque em Estudar agora.');
+    notify(v.started ? 'Tópicos incluídos no ciclo' : 'Curso começado', 'Os tópicos seguem a ordem do curso. Toque em Estudar agora.');
   }
   function studyNow(t: CourseTopic) {
-    if (t.cycleId && t.status === 'afazer') set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === t.cycleId ? setTopicStatus(c, t.id, 'andando', todayISO()) : c)) }));
+    if (t.status === null || t.status === 'afazer') set((s) => markCourseTopic(s, id, t.id, 'andando', todayISO(), nowISO()));
     const fresh = focusOn(t.id, t.name, study.focusPrefs);
     notify(fresh ? 'Foco ligado' : 'Foco neste tópico', `Pomodoro em ${t.name}.`);
     go(t.pageId && v.notebookId ? `estudos/notebook/${v.notebookId}/${t.pageId}` : 'estudos/foco');
   }
   function toggle(t: CourseTopic) {
-    if (!t.cycleId || !t.status) return notify('Este tópico está fora do ciclo', 'Toque em Começar para incluir.');
-    const to = nextStatus(t.status);
-    set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === t.cycleId ? setTopicStatus(c, t.id, to, todayISO()) : c)) }));
+    // Fora do ciclo: a trilha dele entra num ciclo e o tópico fica Estudando.
+    set((s) => markCourseTopic(s, id, t.id, nextStatus(t.status ?? 'afazer'), todayISO(), nowISO()));
   }
   const meta = (t: CourseTopic) => {
     if (t.status === 'andando') {
@@ -602,7 +601,7 @@ export function CursoPage({ id }: { id: string }) {
             <button type="button" className="btn primary block" onClick={begin}>
               <Icon name="cap" size={18} /> Começar o curso
             </button>
-            <span className="muted small">Cria o ciclo com todos os tópicos, na ordem do curso.</span>
+            <span className="muted small">{v.tracks.length > 1 ? 'Cria um ciclo para cada trilha, na ordem do curso.' : 'Cria o ciclo com os tópicos, na ordem do curso.'}</span>
           </>
         ) : v.next ? (
           <button type="button" className="btn primary block st-course-go" onClick={() => studyNow(v.next!)}>
@@ -951,7 +950,7 @@ export function TrilhaPage({ id }: { id: string }) {
       {tr.sources.length > 0 && (
         <section className="card">
           <div className="card-head">
-            <h2>Fontes sugeridas</h2>
+            <h2>Materiais sugeridos</h2>
           </div>
           <div className="st-res-list">
             {tr.sources.map((s) => {
@@ -962,7 +961,7 @@ export function TrilhaPage({ id }: { id: string }) {
                   s={s}
                   extra={
                     <button type="button" className={`btn small ${saved ? 'ghost' : 'soft'}`} disabled={saved} onClick={() => saveSource(s)}>
-                      {saved ? 'Guardada' : 'Guardar'}
+                      {saved ? 'Guardado' : 'Guardar'}
                     </button>
                   }
                 />

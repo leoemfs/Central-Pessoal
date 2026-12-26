@@ -1,6 +1,6 @@
 # Estudos 2.0: notebooks com páginas, editor, mapas e sincronização (N11)
 
-> Situação: **N11.1 (v0.26), N11.2a/b (v0.27) e N11.3 (v0.28) prontas**; as outras partes aguardam aprovação, uma de cada vez. Documento do Leonardo "Módulo Estudos: evolução funcional e experiência de uso" recebido na conversa; aqui ficam o resumo, as recomendações e a divisão em partes.
+> Situação: **N11.1 (v0.26), N11.2a/b (v0.27), N11.3 (v0.28), N11.4 (v0.346.0) e N11.5 (v0.347.0) prontas**; falta só o N11.7 (textos da Biblioteca). Documento do Leonardo "Módulo Estudos: evolução funcional e experiência de uso" recebido na conversa; aqui ficam o resumo, as recomendações e a divisão em partes.
 > Nada aqui está construído. Base atual: `modulo-estudos.md` (v0.21).
 
 ## Objetivo
@@ -30,8 +30,8 @@ E uma quarta, do editor: **o celular pode ter menos botões, nunca menos conteú
 | **N11.2a Editor, base** | Blocos: texto, H1/H2/H3, lista, lista numerada, checklist, citação, divisor; negrito, itálico, sublinhado, destaque, link; transformar um bloco em outro; mover blocos (botões no celular, arrastar no computador). Barra simples no celular, completa no computador | M |
 | **N11.2b Editor, extras** | Alternantes (recolher/expandir), cores de texto, imagens (junto com M14, por causa do tamanho do backup) | M |
 | **N11.3 Mapas mentais** (absorve o M15) | Árvore com sub-ramos, criar/editar/excluir/mover nós, recolher, cores por nível, zoom e arrastar (pinça no celular), "ajustar à tela", salvar sozinho, alvos de toque grandes; mapa dentro do notebook, ligado a páginas | M a G |
-| **N11.4 Sincronização manual** | Exportar e importar só Estudos; juntar por item usando a data de alteração; lista de conflitos com "ficar com este aparelho / com o arquivo / com os dois"; registro do que foi excluído para não "ressuscitar" itens | M |
-| **N11.5 Tutorial e testes de uso** (tutorial pronto na v0.125, `src/modules/estudos/Tutorial.tsx`; faltam os 7 cenários de teste) | Tutorial contextual de 6 passos (reabrível). **Pedido em 17/11:** cartão "Como usar Estudos" na tela de Estudos, logo antes de "Estudando agora", que abre o passo a passo (Biblioteca → escolher uma trilha → ciclo → notebook → mapas e fontes → importar curso); botão **Arquivar** esconde o cartão, e um link discreto no fim da tela traz de volta; os 7 cenários de teste do documento, simulados em computador e celular; correções | M |
+| **N11.4 Sincronização manual** ✅ v0.346.0 | Exportar e importar só Estudos; juntar por item usando a data de alteração; lista de conflitos com "ficar com este aparelho / com o arquivo / com os dois"; registro do que foi excluído para não "ressuscitar" itens | M |
+| **N11.5 Tutorial e testes de uso** ✅ v0.347.0 (tutorial na v0.125, `src/modules/estudos/Tutorial.tsx`; os 7 cenários em [estudos-testes-de-uso.md](estudos-testes-de-uso.md)) | Tutorial contextual de 6 passos (reabrível). **Pedido em 17/11:** cartão "Como usar Estudos" na tela de Estudos, logo antes de "Estudando agora", que abre o passo a passo (Biblioteca → escolher uma trilha → ciclo → notebook → mapas e fontes → importar curso); botão **Arquivar** esconde o cartão, e um link discreto no fim da tela traz de volta; os 7 cenários de teste do documento, simulados em computador e celular; correções | M |
 | **N11.6 Preparar a conta** | Passou para o **N9.0** (`futuro/sincronizar-google.md`) | — |
 | **N11.7 Conteúdo da Biblioteca** | Textos dos tópicos (introdução, conceitos, exemplos, exercícios). Começar por uma trilha-piloto (Inglês A1 › Primeiros contatos) e crescer aos poucos | P por trilha |
 
@@ -47,6 +47,17 @@ E uma quarta, do editor: **o celular pode ter menos botões, nunca menos conteú
 1. **Ciclos continuam.** A barra da trilha tem "Notebook" e "Montar ciclo".
 2. **Editor com biblioteca pronta** (Tiptap), na N11.2.
 3. **Subpáginas: um nível.**
+
+## O que foi construído (v0.346.0, N11.4)
+- **Onde:** Estudos › ⋮ › **Exportar e importar Estudos** (`#/estudos/arquivo`, `src/modules/estudos/Arquivo.tsx`). Regras em `src/estudosArquivo.ts`, com teste.
+- **Exportar:** `mykhaos-estudos-AAAA-MM-DD.json` (formato `mykhaos/estudos`), com Estudos inteiro e a data de alteração de cada item; baixa no aparelho ou vai para o Drive. Os arquivos anexados (PDFs, livros) não vão.
+- **Importar:** aceita esse arquivo ou um **backup do app** (com ou sem senha; só a parte de Estudos entra). Antes, o cartão **Conferir** diz o que entra e o que muda. Usa a mesma junção da conta Google (`mergeData`): o que só existe de um lado fica, no resto vale a alteração mais nova, **nada daqui é apagado** (nem o que foi excluído no outro aparelho).
+- **Texto diferente nos dois lados** (página ou mapa): escolher **Deste aparelho**, **Do arquivo** ou **As duas** (a do arquivo entra logo depois, com "(do arquivo)" no nome). A mais nova já vem marcada; com 3 ou mais, dá para escolher para todas de uma vez. Alternante aberto ou ramo recolhido não conta como diferença.
+- **Excluído aqui** não volta sozinho: uma chave mostra os nomes e deixa trazer de volta. Se mudou no outro aparelho depois da exclusão, volta.
+- **Semana:** duas rotinas não se misturam; do arquivo vêm só os horários feitos e os marcados à mão (num aparelho sem horários, vem tudo).
+- **Desfazer a importação** fica na tela até sair dela.
+- **Proteção:** abrir esse arquivo em Configurações › Backup não substitui o app; avisa onde abrir. Em Importar curso, também.
+- Decisão: a ordem de cursos, preferências do Foco e da tela ficam as deste aparelho.
 
 ## O que foi construído (v0.28, N11.3)
 - **Árvore:** ideia central → ramos → sub-ramos (até 6 níveis). Dados em `StudyMap.root` (`MapNode`: texto, cor, recolhido, filhos); mapas antigos (centro + ramos + detalhes) convertidos em `normalize()` sem perda. Regras em `src/mapas.ts`, 5 testes em `src/mapas.test.ts`.

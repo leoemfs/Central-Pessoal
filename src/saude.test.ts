@@ -181,7 +181,6 @@ test('M66: semana com noites abaixo de 7h e dia a dia do mais novo ao mais antig
   d = addNap('2026-11-11', { start: '14:00', end: '14:30' })(d);
   const w = healthWeek(d, mon, '2026-11-12');
   assert.equal(w.nights, 2);
-  assert.equal(w.short, 1);
   assert.equal(w.waterMet, 1);
   const rows = weekDays(d, mon, '2026-11-12');
   assert.deepEqual(rows.map((r) => r.day), ['2026-11-12', '2026-11-11', '2026-11-10', '2026-11-09']);

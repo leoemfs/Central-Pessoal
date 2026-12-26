@@ -387,7 +387,7 @@ export interface CrescerState {
   days: Record<string, string>;
 }
 
-export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer';
+export type ToqueId = 'sono' | 'agua' | 'diario' | 'jornada' | 'frase' | 'pessoas' | 'crescer' | 'refeicao' | 'planosono';
 
 /** N14 parte 2: "Tornar lembrete". */
 export interface ToqueReminder {
@@ -464,6 +464,8 @@ export interface Settings {
   noticesTall: boolean;
   /** E87: no tablet deitado (1000 a 1279 px) só cabe uma coluna aberta por vez: as notificações, o menu ou nenhuma. */
   midPanel: 'avisos' | 'menu' | 'nenhum';
+  /** M78: índice do Notebook recolhido no computador (vira o botão "Índice"). */
+  nbIndexOff: boolean;
   /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
   frostedGlass: boolean;
   /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */
@@ -1029,6 +1031,12 @@ export interface StudyNotebook {
   desc: string;
   /** Trilha de referência (opcional). Um notebook pode ter páginas de várias trilhas e áreas. */
   trackId: string | null;
+  /** M73: categoria (nome em `StudyData.nbCats`); '' = sem categoria. */
+  cat?: string;
+  /** M73: cor da capa (id de NB_COLORS); '' = sem cor. */
+  color?: string;
+  /** M73: ícone da capa (id de NB_ICONS); '' = caderno. */
+  icon?: string;
   pages: StudyPage[];
   log: { at: string; text: string }[];
   createdAt: string;
@@ -1135,6 +1143,10 @@ export interface StudyData {
   bookCats: string[];
   /** M71c: prateleiras de livros recolhidas (nome da categoria; '' = Sem categoria). */
   bookShut: string[];
+  /** M73: categorias de Meus notebooks (prateleiras), na ordem da tela. */
+  nbCats: string[];
+  /** M73: prateleiras de notebooks recolhidas (ids de `nbShelves`). */
+  nbShut: string[];
 }
 
 export type BookStatus = 'quero' | 'lendo' | 'lido';
@@ -1751,6 +1763,10 @@ export interface Medicine {
   first: string;
   /** "Por quantos dias": o fim é calculado (com `every`, o último dia completa as doses). null = usa `end`. */
   forDays: number | null;
+  /** 4B: ciclo com pausa ("21 dias sim, 7 não"), contado a partir de `start`. null = sem pausa. */
+  cycle: { on: number; off: number } | null;
+  /** 4B: estoque (opcional). `left` = quantos sobram, `per` = quantos vão por vez, `box` = quantos vieram na última compra. */
+  stock: { left: number; per: number; box: number } | null;
   createdAt: string;
 }
 
@@ -1804,6 +1820,30 @@ export interface BodyData {
   entries: BodyEntry[];
 }
 
+/** M64: faixa de um plano de sono (HH:MM; o fim pode passar da meia-noite). */
+export type SleepBandKind = 'noite' | 'cochilo' | 'outro';
+export interface SleepBand {
+  kind: SleepBandKind;
+  start: string;
+  end: string;
+}
+
+/** M64: plano de sono. Começa na noite de `start` e conta os `days` dias seguintes. */
+export interface SleepPlan {
+  id: string;
+  name: string;
+  /** Primeira noite (AAAA-MM-DD). */
+  start: string;
+  days: number;
+  bands: SleepBand[];
+  note: string;
+  /** Encerrado antes da hora (`days` vira os dias que contaram). */
+  ended: boolean;
+  /** Já viu o resultado (sai do Hoje). */
+  seen: boolean;
+  createdAt: string;
+}
+
 export interface HealthData {
   /** Consultas, exames e check-ups (N1.4). */
   appts: Appointment[];
@@ -1841,6 +1881,10 @@ export interface HealthData {
   naps: Record<string, Nap[]>;
   /** M60: cochilo em andamento (dia e hora de começo). */
   napOpen: { date: string; start: string } | null;
+  /** M64: meta de sono por dia em minutos (noite + cochilos). Nos dias de um plano, vale o total dele. */
+  sleepGoal: number;
+  /** M64: planos de sono (o em andamento e os que acabaram). */
+  sleepPlans: SleepPlan[];
 }
 
 export type Collection = 'tasks' | 'events' | 'habits' | 'notes' | 'journal' | 'categories' | 'cards' | 'incomeSources' | 'boxes' | 'lists' | 'listCategories' | 'stores' | 'vouchers' | 'workoutPlans';

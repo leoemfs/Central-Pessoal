@@ -19,7 +19,7 @@ const ids = (d: AppData, now: string) => dayToques(d, TODAY, now, d.settings.not
 
 test('padrão: sono, água, Diário e Pessoas (N17.4) ligados; máximo 3; silêncio 22:00 às 07:00', () => {
   const st = emptyData().settings.notices.toques;
-  assert.deepEqual(TOQUES.filter((t) => st.items[t.id].on).map((t) => t.id), ['sono', 'agua', 'diario', 'pessoas']);
+  assert.deepEqual(TOQUES.filter((t) => st.items[t.id].on).map((t) => t.id), ['sono', 'agua', 'planosono', 'diario', 'pessoas']);
   assert.equal(st.max, 3);
   assert.deepEqual(st.quiet, { on: true, from: '22:00', to: '07:00' });
 });
@@ -186,4 +186,46 @@ test('lembrete: dados inválidos saem, válidos sobrevivem ao backup, tirar volt
   assert.equal(repeatLabel({ date: null, days: [0, 1, 6] }), 'Seg, Sáb, Dom');
   assert.equal(nextReminderTime(['10:00', '20:00']), '07:00');
   assert.deepEqual(draftReminder(base(), 'agua').times, ['10:00', '14:00', '17:00']);
+});
+
+// ---------- 4B: refeições ----------
+
+function withDiet(d: AppData): AppData {
+  const meal = (id: string, name: string, time: string, food = '') => ({ id, name, time, food, alts: [], recipes: [] });
+  const plan = { id: 'p', name: 'Minha dieta', source: 'eu' as const, nutri: '', consultDate: null, notes: '', split: false, createdAt: '', variants: [{ id: 'v', name: 'Todos os dias', days: [0, 1, 2, 3, 4, 5, 6], meals: [meal('c', 'Café da manhã', '07:30'), meal('a', 'Almoço', '12:30', 'Arroz, feijão e frango'), meal('x', 'Ceia', '')] }] };
+  return { ...d, health: { ...d.health, diet: { ...d.health.diet, plans: [plan], activeId: 'p' } } };
+}
+const eat = (d: AppData, id: string): AppData => ({ ...d, health: { ...d.health, diet: { ...d.health.diet, log: { [TODAY]: { ...d.health.diet.log[TODAY], [id]: { mark: 'segui', option: 0 } } } } } });
+const shown = (d: AppData, now: string) => dayToques(d, TODAY, now, d.settings.notices.dismissed).filter((t) => t.id === 'refeicao');
+
+test('refeições: desligado de início; ligado, avisa a refeição da vez até marcar', () => {
+  assert.equal(emptyData().settings.notices.toques.items.refeicao.on, false);
+  assert.equal(shown(withDiet(base()), '12:40').length, 0);
+  const d = withDiet(base(['refeicao']));
+  assert.equal(shown(d, '07:10').length, 0);
+  assert.deepEqual(shown(d, '12:29').map((t) => t.title), ['Hora da refeição: Café da manhã']);
+  const [t] = shown(d, '12:30');
+  assert.deepEqual([t.title, t.meta, t.time, t.to], ['Hora da refeição: Almoço', 'Arroz, feijão e frango', '12:30', 'saudehoje']); // o café não é mais cobrado
+  assert.equal(shown(eat(d, 'a'), '13:00').length, 0);
+  assert.equal(shown(dismissToques(d, [t.key], TODAY), '13:00').length, 0);
+  assert.equal(shown(d, '22:30').length, 0); // silêncio
+  assert.equal(shown(base(['refeicao']), '12:40').length, 0); // sem plano
+});
+
+test('refeições: ficam fora do máximo por dia e não tiram outro toque', () => {
+  const d = withDiet(base(['sono', 'agua', 'diario', 'refeicao']));
+  d.settings.notices.toques.max = 3;
+  assert.deepEqual(plannedToques(d, d.settings.notices.toques, TODAY).map((t) => t.id), ['sono', 'agua', 'diario']);
+  assert.equal(shown(d, '12:40').length, 1);
+});
+
+test('refeições: Tornar lembrete já vem com os horários do plano e para quando a refeição é marcada', () => {
+  const d0 = withDiet(base(['refeicao']));
+  const r = draftReminder(d0, 'refeicao');
+  assert.deepEqual([r.text, r.times], ['Hora da refeição', ['07:30', '12:30']]);
+  const d = setReminder(d0, 'refeicao', r);
+  assert.equal(shown(d, '12:40').length, 1);
+  assert.equal(shown(eat(d, 'a'), '12:40').length, 0);
+  assert.deepEqual(reminderEvents(d, TODAY, 1).map((e) => e.time), ['07:30', '12:30']);
+  assert.equal(reminderEvents(eat(eat(d, 'a'), 'c'), TODAY, 1).length, 0);
 });

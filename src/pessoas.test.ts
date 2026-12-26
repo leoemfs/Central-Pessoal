@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agoLabel, avatarOf, byLongestAway, inLabel, nextBirthday, normalizePeople, peopleOf, relationOptions, telHref, toggleSeen, toggleTalked, lastContact, lastSeen, contactStatus, overdueContacts, contactNoticeTitle, visitEvents, syncVisitEvents, upcomingBirthdays, validBirthday, whatsHref } from './pessoas.ts';
+import { agoLabel, avatarOf, byLongestAway, inLabel, nextBirthday, normalizePeople, peopleOf, relationOptions, telHref, toggleSeen, toggleTalked, lastContact, lastSeen, contactStatus, overdueContacts, photosWith, contactNoticeTitle, visitEvents, syncVisitEvents, upcomingBirthdays, validBirthday, whatsHref } from './pessoas.ts';
 import { normalize } from './data.ts';
-import type { Person } from './types.ts';
+import type { JournalEntry, Person } from './types.ts';
 
 const P = (o: Partial<Person>): Person => ({ id: o.name ?? 'x', name: '', relation: '', group: 'familia', emoji: '', birthday: null, birthYear: null, why: '', phone: '', address: '', seen: [], talked: [], every: 0, visit: null, createdAt: '', ...o });
 
@@ -298,4 +298,11 @@ test('N17.8: endereço é guardado, e dados antigos ganham o campo vazio', () =>
   const [a, b] = normalizePeople([{ id: 'a', name: 'Ana', address: 'Rua das Flores, 10' }, { id: 'b', name: 'Bia' }]);
   assert.equal(a.address, 'Rua das Flores, 10');
   assert.equal(b.address, '');
+});
+
+test('4E: Fotos juntos vêm dos registros do Diário com a pessoa marcada, da mais nova para a mais antiga', () => {
+  const e = (id: string, day: string, photos: string[], people?: string[]) => ({ id, createdAt: `${day}T12:00:00.000Z`, photos: photos.map((p) => ({ id: p, type: 'image/jpeg', w: 1, h: 1 })), people }) as unknown as JournalEntry;
+  const journal = [e('1', '2026-12-01', ['a', 'b'], ['ana']), e('2', '2026-12-10', ['c'], ['bia', 'ana']), e('3', '2026-12-11', ['d'], ['bia']), e('4', '2026-12-12', ['f']), e('5', '2026-12-13', [], ['ana'])];
+  assert.deepEqual(photosWith(journal, 'ana').map((p) => p.id), ['c', 'a', 'b']);
+  assert.deepEqual(photosWith(journal, 'zeca'), []);
 });

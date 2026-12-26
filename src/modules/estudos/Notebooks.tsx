@@ -3,73 +3,134 @@ import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
 import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
-import { courseView, listCourses } from '../../curso';
+import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
-import { Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { countNodes } from '../../mapas';
+import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
 import { ConcluirSheet } from './Concluir';
 import { activateQuestions, concludePage, isActive } from '../../revisar';
+import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
+import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
-import { DualProgress, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
+import { DualProgress, NbTile, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
 // O editor é pesado: só é baixado quando uma página é aberta.
 const RichEditor = lazy(() => import('./Editor'));
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function NotebooksPage() {
-  const { study } = useStudy();
+/** #/estudos/notebooks. M73: prateleiras por categoria, fichas de filtro, grade ou lista e a capa de cada notebook. */
+export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) => void }) {
+  const { study, set } = useStudy();
   const [nb, setNb] = useState(false);
-  const list = [...study.notebooks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [filter, setFilter] = useState('todos');
+  const [sheet, setSheet] = useState<NbCatSheet | null>(null);
   const view = useListView('notebooks');
-  usePageMenu([list.length > 0 && view.action]);
+  usePageMenu([study.notebooks.length > 0 && view.action]);
+  // As categorias desta tela ficam por último no +.
+  useEffect(() => {
+    setExtra([{ label: 'Categorias dos notebooks', hint: 'As prateleiras desta tela', icon: 'tag', run: () => setSheet({ kind: 'cats' }), cats: true }]);
+    return () => setExtra(undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const all = nbShelves(study.notebooks, study.nbCats, study.nbShut);
+  const chips = nbChips(all);
+  const cur = chips.some((c) => c.value === filter) ? filter : 'todos';
+  const shelves = cur === 'todos' ? all : nbShelves(study.notebooks, study.nbCats, study.nbShut, cur);
+  const toggle = (id: string) => set((s) => ({ ...s, nbShut: s.nbShut.includes(id) ? s.nbShut.filter((x) => x !== id) : [...s.nbShut, id] }));
+  const meta = (n: StudyNotebook) => `${plural(n.pages.length, 'página', 'páginas')}${n.desc ? ` · ${n.desc}` : ''}`;
+  const content = (items: StudyNotebook[]) =>
+    view.grid ? (
+      <div className="st-lib-grid">
+        {items.map((n) => {
+          const { hex, icon } = coverOf(n);
+          return (
+            <a key={n.id} className="card nb-card" href={`#/estudos/notebook/${n.id}`}>
+              <span className={`nb-cover${hex ? '' : ' plain'}`} style={hex ? { ['--nb' as string]: hex } : undefined}>
+                <Icon name={icon as IconName} size={30} />
+              </span>
+              <span className="nb-card-text">
+                <b>{n.name}</b>
+                <small>{meta(n)}</small>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    ) : (
+      <section className="card">
+        <ul className="list">
+          {items.map((n) => (
+            <li key={n.id}>
+              <a className="row" href={`#/estudos/notebook/${n.id}`}>
+                <NbTile nb={n} />
+                <div className="row-body">
+                  <span className="row-title">{n.name}</span>
+                  <span className="row-meta">{meta(n)}</span>
+                </div>
+                <Icon name="right" size={18} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  // Sem categorias e sem o que separar: só os cartões, sem prateleira.
+  const bare = study.nbCats.length === 0 && all.length === 1;
   return (
     <>
       <Path items={[{ label: 'Estudos', to: 'estudos' }, { label: 'Meus notebooks' }]} />
-      <PageHeader title="Meus notebooks" />
-      {list.length ? (
-        <section className="card">
-          <ul className={view.cls}>
-            {list.map((n) => (
-              <li key={n.id}>
-                <a className="row" href={`#/estudos/notebook/${n.id}`}>
-                  <span className="tile-icon st-blue">
-                    <Icon name="notebook" size={20} />
-                  </span>
-                  <div className="row-body">
-                    <span className="row-title">{n.name}</span>
-                    <span className="row-meta">
-                      {plural(n.pages.length, 'página', 'páginas')}
-                      {n.desc && ` · ${n.desc}`}
-                    </span>
-                  </div>
-                  <Icon name="right" size={18} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
+      <PageHeader title="Meus notebooks" tabs={chips.length > 0 ? <Chips<string> filter label="Categoria" value={cur} onChange={setFilter} options={chips} /> : undefined} />
+      {study.notebooks.length === 0 ? (
         <section className="card">
           <div className="st-empty">
             <p className="muted">
-              Um notebook é o seu caderno: páginas e subpáginas com anotações, listas de termos e fontes. A Biblioteca é a referência do app; o notebook é seu. Comece do zero ou leve tópicos da Biblioteca para ele.
+              Um notebook é o seu caderno: páginas e subpáginas com anotações, materiais e mapas. Comece do zero ou leve tópicos da Biblioteca para ele.
             </p>
             <button type="button" className="btn primary" onClick={() => setNb(true)}>
               Criar o primeiro notebook
             </button>
           </div>
         </section>
+      ) : bare ? (
+        content(all[0].items)
+      ) : (
+        shelves.map((s) => (
+          <section key={s.id} className={`st-shelf${s.open ? ' open' : ''}`}>
+            <div className="st-col-head">
+              <button type="button" className="st-col-toggle" disabled={cur !== 'todos'} aria-expanded={s.open} onClick={() => toggle(s.id)}>
+                {cur === 'todos' && (
+                  <span className="st-col-chev">
+                    <Icon name="right" size={18} />
+                  </span>
+                )}
+                <span className="st-col-title">
+                  <b>{s.name}</b>
+                  {!s.open && <small>{s.items.map((n) => n.name).join(' · ') || 'Vazia'}</small>}
+                </span>
+                <span className="pill">{s.items.length}</span>
+              </button>
+              {s.cat !== null && (
+                <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', name: s.cat! })} aria-label={`Opções de ${s.name}`}>
+                  <Icon name="more" size={20} />
+                </button>
+              )}
+            </div>
+            {s.open && (s.items.length ? content(s.items) : <p className="muted small nb-shelf-empty">Categoria vazia. Toque em ⋯ › Pôr ou tirar notebooks.</p>)}
+          </section>
+        ))
       )}
       {nb && <NotebookSheet onClose={() => setNb(false)} />}
+      {sheet && <NbCatSheets sheet={sheet} setSheet={setSheet} />}
     </>
   );
 }
 
-type Extra = { label: string; hint: string; icon: IconName; run: () => void }[];
+type Extra = { label: string; hint: string; icon: IconName; run: () => void; cats?: boolean }[];
 type Edit = { kind: 'concluir'; editing: boolean } | { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
 
 /** #/estudos/notebook/:id (capa: páginas, fontes, mapas…) e #/estudos/notebook/:id/:pagina (uma página). */
@@ -91,8 +152,11 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
   const [showLog, setShowLog] = useState(false);
   // E41: na capa do notebook, as ações secundárias ficam no menu ⋮ da barra de cima.
   const cover = !!nb && !page;
+  // M78: páginas e títulos ao lado do texto; no celular, uma janela em ⋮ › Índice.
+  const index = useNotebookIndex(nb, page, () => setEdit({ kind: 'page', page: null, parentId: null }));
   usePageMenu([
-    cover && { id: 'pdf', label: 'Exportar em PDF', icon: 'download', run: () => go(`estudos/exportar/${id}`) },
+    !!page && !!index.openMenu && { id: 'indice', label: 'Índice', icon: 'list', run: index.openMenu },
+    cover && { id: 'exportar', label: 'Exportar (PDF ou Word)', icon: 'download', run: () => go(`estudos/exportar/${id}`) },
     cover && { id: 'biblioteca', label: 'Adicionar da Biblioteca', icon: 'library', run: () => go('estudos/biblioteca') },
     cover && (nb?.pages.length ?? 0) > 1 && { id: 'organizar', label: 'Organizar páginas', icon: 'list', run: () => setSorting(true) },
     cover && { id: 'editar', label: 'Editar notebook', icon: 'edit', run: () => setEdit({ kind: 'notebook' }) },
@@ -117,6 +181,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     });
   };
   const href = (pid?: string) => `#/estudos/notebook/${nb.id}${pid ? `/${pid}` : ''}`;
+
+  const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
+  const courseOf = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
 
   const sheets = (
     <>
@@ -163,16 +230,17 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             // M72c: "Pular" também leva ao Revisar as perguntas que vieram do curso.
             else if (page.questions.some((x) => !isActive(x))) savePage(page.id, (x) => activateQuestions(x, todayISO()), `Perguntas do curso de ${page.name}`);
             const st = page.topicId ? topicState(study.cycles, page.topicId) : null;
-            if (!edit.editing && st && page.topicId) {
+            if (!edit.editing && page.topicId && (st || courseOf)) {
               const tid = page.topicId;
-              set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
+              if (courseOf) set((s) => markCourseTopic(s, courseOf.id, tid, 'feito', todayISO(), nowISO()));
+              else set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st!.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
               notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) || page.questions.length ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
             }
           }}
         />
       )}
       {edit?.kind === 'sources' && page && (
-        <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Fontes de ${page.name}`)} />
+        <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Materiais de ${page.name}`)} />
       )}
     </>
   );
@@ -190,8 +258,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     const pageMaps = study.maps.filter((x) => x.notebookId === nb.id && x.pageId === page.id);
     const pageSources = page.sourceIds.map((sid) => study.sources.find((x) => x.id === sid)).filter((x): x is NonNullable<typeof x> => !!x);
     // M72a: o notebook de um curso abre por dentro da página do curso (o caminho sobe para o curso).
-    const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
-    const course = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
+    const course = courseOf;
     const upcoming = course && state ? courseView(study, course.id).next : null;
     const setStatus = (to: 'andando') => {
       if (!state || !page.topicId) return;
@@ -208,6 +275,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           }
         />
         <PageHeader title={page.name} />
+        {index.wrap(
+          <>
         {origin && topic && (
           <div className="st-origin">
             <Icon name="library" size={16} />
@@ -232,9 +301,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </Suspense>
         </section>
 
-        {state && (
+        {(state || (course && topic)) && (
           <section className="card st-course-cta">
-            {state.status === 'feito' ? (
+            {state?.status === 'feito' ? (
               <>
                 <span className="st-ok">
                   <Icon name="check" size={16} /> Tópico concluído
@@ -261,7 +330,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 
         <section className="card">
           <div className="card-head">
-            <h2>Fontes desta página</h2>
+            <h2>Materiais desta página</h2>
             <button type="button" className="link" onClick={() => setEdit({ kind: 'sources' })}>
               Escolher
             </button>
@@ -313,7 +382,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           )}
         </section>
 
-        {!page.parentId && (
+        {!page.parentId && !index.beside && (
           <section className="card">
             <div className="card-head">
               <h2>Subpáginas</h2>
@@ -363,6 +432,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             )}
           </div>
         )}
+          </>,
+        )}
         {sheets}
       </>
     );
@@ -373,13 +444,14 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
   const maps = study.maps.filter((m) => m.notebookId === nb.id);
   const sources = study.sources.filter((s) => s.notebookIds.includes(nb.id));
   const tr = nb.trackId ? lib.track(nb.trackId) : undefined;
+  const look = coverOf(nb);
   const areas = [...new Set(nb.pages.map((p) => (p.topicId ? lib.topic(p.topicId) : undefined)).map((t) => (t ? lib.area(lib.track(t.trackId)?.areaId ?? '')?.name : undefined)).filter((x): x is string => !!x))];
   return (
     <>
       <Path items={[{ label: 'Meus notebooks', to: 'estudos/notebooks' }, { label: nb.name }]} />
       <PageHeader title={nb.name} subtitle={nb.desc || undefined} />
-      <div className="st-origin">
-        <Icon name="library" size={16} />
+      <div className={`nb-hero${look.hex ? '' : ' plain'}`} style={look.hex ? { ['--nb' as string]: look.hex } : undefined}>
+        <Icon name={look.icon as IconName} size={34} />
         <span>
           {areas.length ? (
             <>Reúne tópicos de {areas.join(', ')}.</>
@@ -495,9 +567,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 
       <section className="card">
         <div className="card-head">
-          <h2>Fontes deste notebook</h2>
+          <h2>Materiais deste notebook</h2>
           <button type="button" className="link" onClick={() => setEdit({ kind: 'source' })}>
-            Nova
+            Novo
           </button>
         </div>
         {sources.length ? (
@@ -508,7 +580,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </div>
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            Links, vídeos, livros e PDFs que você usa aqui. A mesma fonte pode servir a outros notebooks.
+            Links, vídeos, livros e PDFs que você usa aqui. O mesmo material pode servir a outros notebooks.
           </p>
         )}
       </section>
@@ -625,14 +697,14 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
   );
 }
 
-/** Escolher as fontes ligadas à página (e cadastrar uma nova sem sair). */
+/** Escolher os materiais ligados à página (e criar um novo sem sair: ele já volta marcado). */
 function PageSources({ notebookId, value, onClose, onSave }: { notebookId: string; value: string[]; onClose: () => void; onSave: (ids: string[]) => void }) {
   const { study } = useStudy();
   const [ids, setIds] = useState(value);
   const [newSource, setNewSource] = useState(false);
   return (
     <Sheet
-      title="Fontes desta página"
+      title="Materiais desta página"
       onClose={onClose}
       footer={
         <button
@@ -649,17 +721,17 @@ function PageSources({ notebookId, value, onClose, onSave }: { notebookId: strin
     >
       <div className="form">
         {study.sources.length ? (
-          <MultiChips options={study.sources.map((s) => [s.id, s.title])} value={ids} onToggle={(id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))} label="Fontes" />
+          <MultiChips options={study.sources.map((s) => [s.id, s.title])} value={ids} onToggle={(id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))} label="Materiais" />
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            Você ainda não tem fontes guardadas.
+            Você ainda não tem materiais guardados.
           </p>
         )}
         <button type="button" className="btn soft small" onClick={() => setNewSource(true)}>
           <Icon name="plus" size={15} /> Novo material
         </button>
       </div>
-      {newSource && <SourceSheet notebookId={notebookId} onClose={() => setNewSource(false)} />}
+      {newSource && <SourceSheet notebookId={notebookId} onSaved={(id) => setIds((v) => [...v, id])} onClose={() => setNewSource(false)} />}
     </Sheet>
   );
 }

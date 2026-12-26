@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData } from './data.ts';
 import { allNotices, badge, dismissNotices, groupNotices, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices } from './notices.ts';
+import { newMed } from './remedios.ts';
 import { syncRoutineAgenda } from './rotinaAgenda.ts';
 import type { AppData, Expense } from './types.ts';
 
@@ -131,4 +132,18 @@ test('nova data pelo sino: a tarefa de rotina vira tarefa sua e não some na vir
   assert.equal(syncRoutineAgenda(d, '2026-12-09').tasks.length, 0); // sem adiar, a de ontem sai
   d = noticeNewDate(d, n, '2026-12-10');
   assert.deepEqual(syncRoutineAgenda(d, '2026-12-09').tasks.map((t) => [t.id, t.due]), [['rt', '2026-12-10']]);
+});
+
+test('4B: remédio acabando avisa para comprar; Comprei soma e tira o aviso; módulo guardado não avisa', () => {
+  const d0 = base();
+  const med = { ...newMed('m', '2026-12-01', ''), name: 'Losartana', stock: { left: 3, per: 1, box: 30 } };
+  const d: AppData = { ...d0, health: { ...d0.health, meds: [med] } };
+  const find = (x: AppData) => allNotices(x, today, now).find((n) => n.kind === 'remedio');
+  const n = find(d)!;
+  assert.deepEqual([n.title, n.meta, n.done, n.group], ['Losartana está acabando', 'Restam 3 · falta a partir de 11/12', 'Comprei', 'hoje']);
+  const after = noticeDone(d, n, today);
+  assert.equal(after.health.meds[0].stock!.left, 33);
+  assert.equal(find(after), undefined);
+  assert.equal(find({ ...d, settings: { ...d.settings, hiddenModules: ['nucleo'] } }), undefined);
+  assert.equal(find({ ...d, health: { ...d.health, meds: [{ ...med, stock: null }] } }), undefined);
 });

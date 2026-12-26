@@ -13284,6 +13284,39 @@ body.icons-flat .st-shortcut {
   border-top: 1px solid var(--border);
 }
 
+/* N11.4: exportar e importar só Estudos */
+.st-arq {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-arq p,
+.st-arq .card-head {
+  margin: 0;
+}
+.st-arq-check {
+  scroll-margin-top: 76px;
+}
+.st-arq-conf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.st-arq-conf b {
+  overflow-wrap: anywhere;
+}
+.st-arq .toggle-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.st-arq .toggle-row small {
+  display: block;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
 /* O documento: sempre papel branco, na fonte do app (tela e impressão). */
 .pr-doc {
   --pr-ink: #1a1a1a;
@@ -14810,6 +14843,13 @@ button.set-row + button.set-row {
 .med-days > span {
   min-width: 5.5rem;
 }
+.med-cycle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
 
 /* ---------- E48: casa (Início) fixa e em destaque na barra de baixo ---------- */
 .tabbar a.tb.tb-home {
@@ -15946,6 +15986,59 @@ body:not(.no-glass) .mj-wins.zooming {
 }
 .nap-line {
   color: var(--orange-text, var(--orange));
+}
+/* M64: meta de sono (noite + cochilos) e plano de sono. */
+.sleep-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sleep-total {
+  color: var(--green-text);
+}
+.sleep-note {
+  white-space: pre-wrap;
+}
+.sleep-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sleep-band-head > :first-child {
+  min-width: 0;
+}
+.sleep-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleep-plan > * {
+  margin-block: 0;
+}
+.sleep-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sleep-times .input {
+  min-width: 0;
+}
+.sleep-vs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sleep-vs > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+.sleep-vs strong {
+  font-size: 1.3rem;
 }
 
 /* ---------- M63 + M61: Você (cliques rápidos, Conte sobre você, Seu personagem) ---------- */
@@ -17979,8 +18072,6 @@ body:not(.no-glass) .mj-wins {
 .person-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .9rem; font-weight: 600; color: var(--muted); }
 .person-card p { margin: 0; white-space: pre-wrap; }
 .person-card .person-why { font-style: normal; }
-.person-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.person-photos span { aspect-ratio: 1; border-radius: 10px; border: 1px dashed var(--border); background: var(--raised); }
 /* N17.4: frase de vida fora do celular no Início */
 .offline-card > a {
   flex: 1;
@@ -20285,3 +20376,322 @@ button.row-link {
 .fd-auto .icon { flex: none; margin-top: 1px; color: var(--accent-text); }
 .fd-noted { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 0.92rem; }
 .wd-btns button.soft { border-color: transparent; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--accent-text); }
+
+/* M73: Meus notebooks com capa (cor + ícone). --nb = cor da capa; .plain = sem cor. */
+.nb-cover,
+.nb-mini,
+.nb-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--nb, #3b82f6) 62%, #0b0b12), color-mix(in srgb, var(--nb, #3b82f6) 34%, #0b0b12));
+  color: #fff;
+}
+/* Só o ícone por cima: a cor pode ser mais viva do que na faixa do topo, que leva texto. */
+.nb-cover:not(.plain),
+.nb-mini {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--nb) 74%, #0b0b12), color-mix(in srgb, var(--nb) 48%, #0b0b12));
+}
+.nb-cover.plain,
+.nb-hero.plain {
+  background: var(--raised);
+  color: var(--blue-text);
+}
+.nb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+}
+.nb-cover {
+  display: grid;
+  place-items: center;
+  height: 88px;
+  box-shadow: inset 6px 0 0 rgb(0 0 0 / 0.22);
+}
+.nb-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px 13px;
+}
+.nb-card-text b {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.nb-card-text small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nb-mini {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: inset 4px 0 0 rgb(0 0 0 / 0.22);
+}
+.nb-form-head > .nb-mini,
+.nb-form-head > .tile-icon {
+  width: 56px;
+  height: 64px;
+}
+.nb-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 20px;
+  border-radius: 8px var(--radius) var(--radius) 8px;
+  box-shadow: inset 6px 0 0 rgb(0 0 0 / 0.22);
+  font-size: 0.86rem;
+}
+.nb-hero > .icon {
+  flex: none;
+}
+.nb-hero > span {
+  flex: 1;
+  min-width: 0;
+}
+.nb-hero.plain > span {
+  color: var(--muted);
+}
+.nb-hero:not(.plain) .link {
+  color: #fff;
+  text-decoration: underline;
+}
+.swatch.nb-none {
+  background: var(--raised);
+  color: var(--muted);
+}
+.nb-shelf-empty {
+  margin: 0;
+}
+
+/* M78: índice do Notebook (painel ao lado do texto, botão flutuante ou janela no celular). */
+.nbx,
+.nbx-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.nbx.beside {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.nbx-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.nbx-side {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - var(--nbx-y, 12px) - max(12px, var(--nbx-end, 0px)));
+}
+.nbx-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 0 14px;
+}
+.nbx-top b {
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nbx-top .icon-btn {
+  color: var(--muted);
+}
+.nbx-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.nbx-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nbx-page,
+.nbx-head,
+.nbx-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.nbx-page span,
+.nbx-head span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nbx-page small {
+  flex: none;
+  color: var(--faint);
+  font-size: 0.74rem;
+}
+.nbx-page.sub {
+  padding-left: 22px;
+}
+.nbx-page.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.nbx-page:not(.on):hover,
+.nbx-head:hover,
+.nbx-new:hover {
+  background: var(--raised);
+}
+/* Os títulos ficam numa linha vertical; o traço forte marca onde a pessoa está. */
+.nbx-list .nbx-heads {
+  margin: 4px 0 6px 14px;
+  border-left: 1px solid var(--border-strong, var(--border));
+}
+.nbx-list .nbx-heads.sub {
+  margin-left: 28px;
+}
+.nbx-head {
+  position: relative;
+  min-height: 30px;
+  padding: 4px 8px 4px 12px;
+  border-radius: 0 9px 9px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.nbx-head.d1 {
+  padding-left: 24px;
+}
+.nbx-head.d2 {
+  padding-left: 36px;
+}
+.nbx-head.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.nbx-head.on::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.nbx-new {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  margin: 0 6px 6px;
+  color: var(--accent-text);
+}
+.nbx-float {
+  position: sticky;
+  bottom: 24px;
+  z-index: 12;
+  align-self: flex-start;
+}
+.nbx-float.open {
+  z-index: 30;
+}
+.nbx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+}
+.nbx-scrim {
+  position: fixed;
+  inset: 0;
+}
+.nbx-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: 300px;
+  max-height: min(62vh, 560px);
+  background: var(--raised);
+  border-color: var(--border-strong, var(--border));
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.42);
+}
+.nbx-pop .nbx-page:not(.on):hover,
+.nbx-pop .nbx-head:hover,
+.nbx-pop .nbx-new:hover {
+  background: var(--raised-2);
+}
+.nbx-sheet .nbx-list {
+  overflow: visible;
+  padding: 0;
+}
+.nbx-sheet .nbx-new {
+  margin: 6px 0 0;
+}
+/* Dedo: alvos maiores. */
+@media (pointer: coarse) {
+  .nbx-page,
+  .nbx-head,
+  .nbx-new {
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  .nbx-head {
+    font-size: 0.88rem;
+  }
+}
+/* Tablet em pé: abaixo da barra de cima e acima da barra de baixo. */
+@media (max-width: 899.98px) {
+  .nbx-side {
+    top: 68px;
+    max-height: calc(100vh - var(--nbx-y, 68px) - max(var(--tabbar-h) + 40px, var(--nbx-end, 0px)));
+  }
+  .nbx-float {
+    bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+  }
+  body:has(.ed.editing) .nbx-float {
+    display: none;
+  }
+}

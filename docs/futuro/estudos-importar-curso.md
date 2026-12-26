@@ -238,6 +238,15 @@ Pedido: exportar um notebook (ou o curso inteiro) em PDF ou Word, mantendo a for
   - nome na capa.
 - **Ideias extras:** cabeçalho com o nome do curso; rodapé "página X de Y"; data de exportação nas referências; lembrar as últimas escolhas.
 
+### O que foi construído (v0.345.0, M37b Word)
+- Na mesma tela do PDF, a ficha **Word** troca o botão para **Salvar em Word** e baixa `<título> - <data>.docx`. As opções e o aviso de mapa grande são os mesmos.
+- **Estrutura:** a mesma do PDF (`buildExport`). Página = Título 1, subpágina = Título 2, títulos do texto = Títulos 3 a 5. Estilos próprios: Alternante, Código, Origem e situação.
+- **Sumário:** é o automático do Word, já escrito com os números das páginas (`docx/layout` calcula). Conferido no LibreOffice com o curso de inglês inteiro: 184 de 188 iguais e 4 com diferença de uma página. Para acertar no Word: tocar no sumário › **Atualizar tabela**.
+- **Diferenças para o PDF:** mapa largo vai em folha deitada (e não girado); a situação do tópico fica embaixo do nome da página, e não no sumário (o Word apagaria ao atualizar); letra Calibri.
+- **Por dentro:** `src/word.ts` (monta o documento, 7 testes), `estudos/wordMedia.ts` (imagens e mapas em PNG, tirados da prévia da tela) e `estudos/word.worker.ts` (segundo plano). Caracteres que corromperiam o arquivo são tirados (`cleanText`).
+- **Sem internet:** funciona depois do primeiro uso (a biblioteca, ~1,3 MB, só baixa ao exportar).
+- **Falta conferir** no Word e no Google Docs de verdade: aqui só há LibreOffice.
+
 ### O que foi construído (v0.127, M37a PDF)
 - Botão **Exportar em PDF** na capa do notebook (vale para o notebook de um curso importado). Tela `#/estudos/exportar/<notebook>`:
   - formato: PDF, com Word marcado "em breve";

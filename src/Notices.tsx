@@ -16,6 +16,7 @@ import {
 } from './notices';
 import type { AppData } from './types';
 import { todayISO } from './utils';
+import { qtyText } from './remedios';
 import { dayToques, dismissToques, type Toque } from './toques';
 import { LembreteSheet } from './LembreteToque';
 import { sessionMinutes } from './sessao';
@@ -25,11 +26,13 @@ import type { ToqueId } from './types';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
-  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat', curso: 'globe',
+  orcamento: 'pie', vale: 'card', revisao: 'calendarCheck', backup: 'download', nuvem: 'cloud', metamorfose: 'star', aniversario: 'cake', contato: 'people', encontro: 'people', tempo: 'weather', estudo: 'restore', desafio: 'coins', rituais: 'repeat', curso: 'globe', remedio: 'pill',
 };
 export const TOQUE_ICON: Record<ToqueId, { icon: IconName; tone: string }> = {
   sono: { icon: 'moon', tone: 'purple' }, agua: { icon: 'drop', tone: 'blue' }, diario: { icon: 'journal', tone: 'green' }, jornada: { icon: 'sword', tone: 'green' }, frase: { icon: 'spark', tone: 'orange' }, pessoas: { icon: 'people', tone: 'blue' },
   crescer: { icon: 'grow', tone: 'green' },
+  refeicao: { icon: 'utensils', tone: 'orange' },
+  planosono: { icon: 'moon', tone: 'purple' },
 };
 const GROUP_TONE: Record<NoticeGroup, string> = { vencidos: 'red', atrasados: 'orange', hoje: 'green', proximos: 'blue' };
 
@@ -310,6 +313,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
       return dismiss(n);
     }
     const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado', encontro: 'Marcado como visto', desafio: 'Guardado no desafio' };
+    if (n.kind === 'remedio') return act((d) => noticeDone(d, n, today), `Somado ao estoque: +${qtyText(data.health.meds.find((m) => m.id === n.ref)?.stock?.box ?? 0)}`);
     act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
   }
   function dismiss(n: Notice) {

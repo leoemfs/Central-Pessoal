@@ -5,7 +5,7 @@
  * - Sono: uma noite por dia em que acordou (hora de dormir, de acordar e como acordou).
  * O app só registra: nada de diagnóstico.
  */
-import type { AppData, Habit, HealthData, Nap, SleepEntry, SleepFeel, SleepOpen } from './types.ts';
+import type { AppData, Habit, HealthData, Nap, SleepBand, SleepEntry, SleepFeel, SleepOpen, SleepPlan } from './types.ts';
 import { setAmount, setAuto } from './habits.ts';
 import { addDays } from './utils.ts';
 import { dietCount, emptyDiet, normalizeDiet, type DietCount } from './dieta.ts';
@@ -22,7 +22,7 @@ export const FEELS: { id: SleepFeel; label: string }[] = [
 ];
 
 export function emptyHealth(): HealthData {
-  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, dietHabitId: null, sleepHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {}, sleepOpen: null, naps: {}, napOpen: null };
+  return { appts: [], routines: [], body: emptyBody(), diet: emptyDiet(), meds: [], taken: {}, medsHabitId: null, dietHabitId: null, sleepHabitId: null, water: { goal: WATER_GOAL, step: WATER_STEP, days: {}, habitId: null, asked: false }, sleep: {}, sleepOpen: null, naps: {}, napOpen: null, sleepGoal: SLEEP_MIN, sleepPlans: [] };
 }
 
 type Rec = Record<string, unknown>;
@@ -30,6 +30,31 @@ const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const posNum = (x: unknown, fallback: number) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : fallback);
+
+/** M64: no máximo quantos dias e quantas faixas tem um plano de sono. */
+export const PLAN_MAX_DAYS = 90;
+export const PLAN_MAX_BANDS = 6;
+
+/** Plano de sono guardado; sem início ou sem nenhuma faixa válida, não há plano. */
+export function cleanPlan(raw: unknown): SleepPlan | null {
+  if (!isRec(raw) || typeof raw.id !== 'string' || !raw.id || typeof raw.start !== 'string' || !DAY.test(raw.start)) return null;
+  const bands = (Array.isArray(raw.bands) ? raw.bands : [])
+    .filter((b): b is SleepBand => isRec(b) && typeof b.start === 'string' && typeof b.end === 'string' && HHMM.test(b.start) && HHMM.test(b.end) && b.start !== b.end)
+    .slice(0, PLAN_MAX_BANDS)
+    .map((b): SleepBand => ({ kind: b.kind === 'cochilo' || b.kind === 'outro' ? b.kind : 'noite', start: b.start, end: b.end }));
+  if (!bands.length) return null;
+  return {
+    id: raw.id,
+    name: (typeof raw.name === 'string' && raw.name.trim()) || 'Plano de sono',
+    start: raw.start,
+    days: Math.min(PLAN_MAX_DAYS, Math.max(1, Math.round(posNum(raw.days, 10)))),
+    bands,
+    note: typeof raw.note === 'string' ? raw.note.trim() : '',
+    ended: raw.ended === true,
+    seen: raw.seen === true,
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
+  };
+}
 
 /** Dados antigos e backups: tudo com valor padrão. */
 export function normalizeHealth(raw: unknown): HealthData {
@@ -74,6 +99,8 @@ export function normalizeHealth(raw: unknown): HealthData {
     sleepOpen: so,
     naps,
     napOpen: no,
+    sleepGoal: posNum(raw.sleepGoal, SLEEP_MIN),
+    sleepPlans: Array.isArray(raw.sleepPlans) ? raw.sleepPlans.map(cleanPlan).filter((p): p is SleepPlan => p !== null) : [],
   };
 }
 
@@ -332,7 +359,7 @@ export function nightsAverage(d: Pick<AppData, 'health'>, days: string[]): numbe
 
 // ---------- Semanas (Registros, M66) ----------
 
-/** Recomendado para adultos: de 7 a 9 horas por noite (em minutos). Meta própria fica para o M64. */
+/** Recomendado para adultos: de 7 a 9 horas por noite (em minutos). A meta própria (M64) fica em `planoSono.ts`. */
 export const SLEEP_MIN = 7 * 60;
 export const SLEEP_MAX = 9 * 60;
 
@@ -347,8 +374,6 @@ export interface HealthWeek {
   /** Média de sono nas noites registradas. */
   sleepAvg: number | null;
   nights: number;
-  /** M66: noites abaixo de 7 horas. */
-  short: number;
   feels: Record<SleepFeel, number>;
   /** Dieta da semana (até hoje). */
   diet: DietCount;
@@ -367,7 +392,7 @@ export function healthWeek(d: Pick<AppData, 'health' | 'habits'>, monday: string
   const goal = waterSetup(d).goal;
   const start = monday;
   const end = addDays(start, 6);
-  let wSum = 0, wDays = 0, wMet = 0, sSum = 0, nights = 0, short = 0;
+  let wSum = 0, wDays = 0, wMet = 0, sSum = 0, nights = 0;
   const feels: Record<SleepFeel, number> = { bem: 0, medio: 0, cansado: 0 };
   for (let k = 0; k < 7; k++) {
     const day = addDays(start, k);
@@ -380,10 +405,8 @@ export function healthWeek(d: Pick<AppData, 'health' | 'habits'>, monday: string
     }
     const s = d.health.sleep[day];
     if (s) {
-      const m = sleepMinutes(s);
-      sSum += m;
+      sSum += sleepMinutes(s);
       nights++;
-      if (m < SLEEP_MIN) short++;
       if (s.feel) feels[s.feel]++;
     }
   }
@@ -392,7 +415,7 @@ export function healthWeek(d: Pick<AppData, 'health' | 'habits'>, monday: string
   return {
     meds: future ? { planned: 0, taken: 0, fullDays: 0 } : medCount(d, start, last),
     diet: future ? { segui: 0, parte: 0, fugi: 0, planned: 0 } : dietCount(d, start, last),
-    start, end, waterAvg: wDays ? Math.round(wSum / wDays) : null, waterDays: wDays, waterMet: wMet, sleepAvg: nights ? Math.round(sSum / nights) : null, nights, short, feels,
+    start, end, waterAvg: wDays ? Math.round(wSum / wDays) : null, waterDays: wDays, waterMet: wMet, sleepAvg: nights ? Math.round(sSum / nights) : null, nights, feels,
   };
 }
 
