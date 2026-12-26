@@ -154,7 +154,7 @@ src/
   repete.ts          Compromissos que se repetem (M5): série, dias, só este dia ou os próximos
   upcoming.ts        Agenda › Próximos (compromissos, tarefas e contas por dia)
   cardLayout.ts      Ordem e cartões ocultos de cada tela (lápis)
-  Cols.tsx           Cartões em 2 colunas nas telas grandes (E88; a largura é a mesma em todas, E89); a conta fica em cols.ts
+  Cols.tsx           Cartões em 2 colunas nas telas grandes (E88; a largura é a mesma em todas, E89); a conta fica em cols.ts. `apoio`: texto ou lista à esquerda e o que tem `data-apoio` à direita (E93)
   Cards.tsx          Tela com cartões personalizáveis e o modo de edição
   lists.ts           Listas por categoria e Preços
   assistir.ts        Filmes e séries (Listas)

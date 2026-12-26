@@ -7,6 +7,8 @@ export interface ColItem {
   full: boolean;
   /** Altura em pixels. */
   h: number;
+  /** Coluna fixa, no modo texto e apoio (E93): 0 = conteúdo, 1 = apoio. */
+  pin?: 0 | 1;
 }
 export interface ColSpot {
   col: 0 | 1 | 'full';
@@ -28,7 +30,7 @@ export function placeCols(items: ColItem[], gap: number, keep?: ColSpot['col'][]
       return { col: 'full', top };
     }
     const kept = keep?.[i];
-    const col = kept === 0 || kept === 1 ? kept : end[1] < end[0] ? 1 : 0;
+    const col = it.pin ?? (kept === 0 || kept === 1 ? kept : end[1] < end[0] ? 1 : 0);
     const top = end[col];
     end[col] = top + it.h + gap;
     return { col, top };

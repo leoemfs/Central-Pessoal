@@ -33,6 +33,7 @@ import { VideoCard } from '../../VideoCard';
 import type { Library } from '../../estudos';
 import { useStore } from '../../store';
 import { recordStart } from '../../destravar';
+import { Cols } from '../../Cols';
 
 // ---------- Sessão em andamento (só neste aparelho) ----------
 
@@ -235,6 +236,7 @@ export function FocoPage() {
           />
         }
       />
+      <Cols apoio>
       <section className="card fo-main">
         <span className="fo-label muted small">No que vou focar</span>
         <button type="button" className="fo-pick" onClick={() => setSheet('topico')}>
@@ -274,6 +276,7 @@ export function FocoPage() {
         </div>
       </section>
 
+      <div className="cols-group" data-apoio>
       <PlayCard />
 
       {run && (
@@ -303,6 +306,8 @@ export function FocoPage() {
           <p className="muted">Nenhuma sessão hoje. O tempo de foco conta no tópico, na meta da Semana, na Revisão e dá Inteligência na Jornada.</p>
         )}
       </section>
+      </div>
+      </Cols>
 
       {sheet === 'topico' && <TopicSheet options={options} current={current} lib={lib} onPick={choose} onClose={() => setSheet(null)} />}
       {sheet === 'tempos' && <PrefsSheet prefs={prefs} running={!!run} onClose={() => setSheet(null)} onSave={(p) => set((s) => ({ ...s, focusPrefs: p }))} />}
