@@ -118,7 +118,7 @@ O problema real a resolver e o que entregar no fim.
 12. `# Projeto:` (um por curso, na última parte): enunciado em texto e 3 a 6 entregas `- [ ]`. Concluído no app, vai para Carreira › Currículo.
 13. Formulário pronto (o usuário cola um formulário para converter): arquivo com `area: Formulários`, uma trilha e um tópico com o nome do formulário, e `#### Questionário` com TODAS as perguntas na ordem, sem inventar; pergunta aberta vira `Resposta: (livre)` se não houver resposta certa.
 
-14. O questionário e as perguntas aparecem como texto puro: sem **negrito** nem `código` neles. A posição da opção certa varia ao longo do curso.
+14. O questionário e as perguntas aparecem como texto puro: sem **negrito** nem `código` neles. A posição da opção certa varia ao longo do curso. O tamanho dela também: nem quase sempre a mais comprida, nem quase sempre a mais curta.
 15. Bloco de código com até 34 letras por linha, para caber no celular.
 
 ## No repositório do Central Pessoal

@@ -687,7 +687,7 @@ export function PackSheet({ onClose, url: start = '' }: { onClose: () => void; u
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   if (done) {
     const a = done.added;
-    const total = Object.values(a).reduce((s, n) => s + n, done.links);
+    const total = Object.values(a).reduce((s, n) => s + n, done.links + done.renewed);
     return (
       <Sheet
         title="Pacote importado"
@@ -718,11 +718,12 @@ export function PackSheet({ onClose, url: start = '' }: { onClose: () => void; u
             {a.perguntas > 0 && <li className="row">{count(a.perguntas, 'pergunta', 'perguntas')} para revisar</li>}
             {a.questionarios > 0 && <li className="row">{count(a.questionarios, 'questionário', 'questionários')} (na folha Concluí e nas provas das trilhas)</li>}
             {a.projeto > 0 && <li className="row">Projeto do curso, no fim da página do curso</li>}
+            {done.renewed > 0 && <li className="row">{count(done.renewed, 'questionário', 'questionários')} com perguntas reescritas (o que você mudou ficou igual)</li>}
             {done.links > 0 && <li className="row">{count(done.links, 'link consertado', 'links consertados')} (o site mudou o endereço)</li>}
           </ul>
         )}
         <p className="muted small" style={{ marginTop: 10 }}>
-          Importar de novo nunca apaga nem muda o que você editou: só acrescenta o que for novo.
+          Importar de novo nunca apaga nem muda o que você editou: acrescenta o que for novo e troca perguntas e links que o curso melhorou.
         </p>
       </Sheet>
     );

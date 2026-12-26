@@ -1,7 +1,8 @@
 /** Lê e junta as partes dos cursos de docs/cursos (usado por scripts/cursos.ts e por src/cursosProntos.test.ts). */
 import { readdirSync, readFileSync } from 'node:fs';
 import { mdCourseToPack } from '../src/curso.ts';
-import type { StudyPack } from '../src/studyPack.ts';
+import { emptyStudy } from '../src/estudos.ts';
+import { applyPack, quizMark, type StudyPack } from '../src/studyPack.ts';
 
 const RAIZ = new URL('../docs/cursos/', import.meta.url);
 
@@ -18,6 +19,20 @@ export function juntarPartes(packs: StudyPack[]): StudyPack {
     if (p.projeto) out.projeto = p.projeto;
   }
   return out;
+}
+
+/** Marcas de todas as perguntas de questionário e de prova do curso, como ficam no app de quem importa. */
+export function marcas(pack: StudyPack): string[] {
+  const nb = applyPack(emptyStudy(), pack, '2026-01-01T00:00:00.000Z').study.notebooks[0];
+  return nb.pages.flatMap((p) => p.quiz.map(quizMark));
+}
+
+/** Junta ao curso as marcas das perguntas que já foram publicadas e mudaram: é por elas que o app troca as de quem já importou. */
+export function comTrocadas(pack: StudyPack, publicado: StudyPack | null): StudyPack {
+  if (!publicado) return pack;
+  const atuais = new Set(marcas(pack));
+  const trocadas = [...new Set([...(publicado.trocadas ?? []), ...marcas(publicado)])].filter((m) => !atuais.has(m));
+  return trocadas.length ? { ...pack, trocadas } : pack;
 }
 
 export interface CursoPronto {

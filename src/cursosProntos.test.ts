@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cursosProntos } from '../scripts/cursosLib.ts';
+import { cursosProntos, marcas } from '../scripts/cursosLib.ts';
 import { emptyStudy } from './estudos.ts';
-import { applyPack, mdToDoc, projectDoc, type PackQuiz } from './studyPack.ts';
+import { applyPack, mdToDoc, projectDoc, type PackQuiz, type StudyPack } from './studyPack.ts';
 import type { RichNode } from './types.ts';
 
 const NOW = '2026-12-24T12:00:00.000Z';
@@ -76,9 +76,26 @@ for (const c of cursosProntos()) {
     }
   });
 
+  // Certa quase sempre mais comprida, ou mais curta, entrega o gabarito (ao acaso, uns 33%). Excel e Inglês: conserto anotado na Central.
+  if (!['excel', 'ingles'].includes(c.pasta)) {
+    test(`curso ${c.pasta}: o tamanho da alternativa não entrega a resposta`, () => {
+      for (const { nome, pack } of c.arquivos) {
+        const choice = pack.temas.flatMap((t) => t.trilhas).flatMap((t) => [...t.prova!, ...t.topicos.flatMap((x) => x.questionario!)]).filter((q) => q.opcoes);
+        const share = (extreme: (other: number, right: number) => boolean) =>
+          choice.filter((q) => q.opcoes!.every((o, i) => i === q.certa || extreme(o.length, q.opcoes![q.certa!].length))).length / choice.length;
+        const longest = share((o, right) => o < right);
+        const shortest = share((o, right) => o > right);
+        assert.ok(longest <= 0.36, `${nome}: a certa é a mais comprida em ${Math.round(longest * 100)}%`);
+        assert.ok(shortest <= 0.45, `${nome}: a certa é a mais curta em ${Math.round(shortest * 100)}%`);
+      }
+    });
+  }
+
   test(`curso ${c.pasta}: o arquivo do link direto está em dia e importa inteiro`, () => {
-    const published = JSON.parse(readFileSync(new URL(`../public/estudos/${c.pack.id}.json`, import.meta.url), 'utf8'));
+    const { trocadas = [], ...published } = JSON.parse(readFileSync(new URL(`../public/estudos/${c.pack.id}.json`, import.meta.url), 'utf8')) as StudyPack;
     assert.deepEqual(published, JSON.parse(JSON.stringify(c.pack)), 'rode: node --experimental-strip-types scripts/cursos.ts');
+    const atuais = new Set(marcas(c.pack));
+    assert.ok(!trocadas.some((m) => atuais.has(m)), 'pergunta de hoje não pode estar na lista das trocadas');
     const r = applyPack(emptyStudy(), c.pack, NOW);
     const tracks = c.pack.temas.flatMap((t) => t.trilhas);
     const topics = tracks.flatMap((t) => t.topicos);
