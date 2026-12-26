@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.348.3', date: '26/12', items: [
+    '**Cursos:** o texto do **Projeto**, no fim da página do curso, agora aparece **formatado**, com negrito e listas no lugar dos asteriscos.',
+  ] },
   { version: '0.348.1', date: '26/12', items: [
     '**Cursos:** importar um curso de novo também **conserta os links** dos materiais que mudaram de endereço, sem repetir nada e sem mexer no que você escreveu.',
   ] },

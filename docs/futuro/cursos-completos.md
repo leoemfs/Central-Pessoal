@@ -63,8 +63,10 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 6. Bloco de código com no máximo 34 letras por linha, para não quebrar no celular. Tabela mais larga vira lista.
 7. **Link que mudou de endereço:** troque só o endereço em `# Materiais` e nas `Fontes:` do tópico, **sem mudar o nome do material**. Quem já importou recebe o link novo ao importar de novo, sem duplicar (`applyPack`, v0.348.1). Aconteceu com o livro Pro Git em 25/12.
 8. **GitHub:** os números das actions (`checkout@v7`…) e os preços são de 25/12/2026, conferidos na documentação oficial; conferir de novo na parte 2. Os comandos do Git citados nas aulas foram rodados de verdade antes de entregar.
-9. **Texto do `# Projeto:` sem `**` nem crase:** o app mostra esse texto sem formatação (visto em 26/12; conserto anotado na Central).
-10. **A resposta certa não pode ser quase sempre a mais comprida:** entrega o gabarito. Alvo: até uns 35% das questões. Alternativa errada também precisa ser convincente.
+9. **Marcas nos textos:** só `**negrito**` e `` `código` ``, um **fora** do outro (código dentro do negrito deixa as crases à vista), e nada de itálico com um asterisco. O teste dos cursos barra. O texto do `# Projeto:` aceita as mesmas marcas e listas desde a v0.348.3.
+10. **A resposta certa não pode ser quase sempre a mais comprida:** entrega o gabarito. Alvo: até uns 35% das questões. Alternativa errada também precisa ser convincente. Medida em 26/12: Claude 26%, Inglês 49%, Excel 61%, GitHub 74% (conserto dos três anotado na Central).
+11. **Links do Claude Code:** usar o endereço em português, `code.claude.com/docs/pt/` (31 páginas conferidas em 26/12). Só o registro de novidades (`changelog`) é em inglês.
+12. **Antes de começar uma parte,** olhar os PRs abertos e as sessões em andamento: em 26/12 a parte 2 do Claude foi escrita duas vezes, em duas sessões ao mesmo tempo.
 
 ## No app (só para o Inglês): feito na v0.323.0
 - Cartão **"Curso do app: Inglês Completo"** na tela Importar curso, com nível e número de tópicos; tocar adiciona. Tamanho **M**, feito na mesma sessão da parte 2 (Método + A1 já dá para estudar).

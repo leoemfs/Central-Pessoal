@@ -161,6 +161,21 @@ export function mdToDoc(md: string): RichNode {
   return { type: 'doc', content: content.length ? content : [{ type: 'paragraph' }] };
 }
 
+/** Texto do projeto de um curso. Igual ao da página, mas linhas soltas seguidas viram parágrafos: há projetos que separam os assuntos só com a quebra de linha. */
+export function projectDoc(text: string): RichNode {
+  const lines = text.replace(/\r/g, '').split('\n');
+  const loose = (l?: string) => !!l?.trim() && !/^(```|#{1,3}\s|>|[-*]\s|\d+\.\s)/.test(l);
+  let code = false;
+  return mdToDoc(
+    lines
+      .flatMap((l, i) => {
+        if (l.startsWith('```')) code = !code;
+        return !code && loose(l) && loose(lines[i + 1]) ? [l, ''] : [l];
+      })
+      .join('\n'),
+  );
+}
+
 /** Texto corrido, sem marcas de markdown (para descrições curtas). */
 export function plainText(md: string): string {
   return md

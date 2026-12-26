@@ -10,6 +10,8 @@ import { todayISO, uid } from '../../utils';
 import { courseView, listCourses, markCourseTopic, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
 import { focusOn } from './Foco';
 import { questionsByTopic, reviewDay } from '../../revisar';
+import { projectDoc } from '../../studyPack';
+import { RichView } from '../RichView';
 import { CourseCta, DeleteSheet } from './Cursos';
 import { ProvaSheet } from './Quiz';
 import { useMateriais } from './Materiais';
@@ -674,12 +676,12 @@ export function CursoPage({ id }: { id: string }) {
         <section className="card">
           <div className="card-head">
             <h2>Projeto: {project.name}</h2>
-            <span className={`small tabular${project.doneAt ? ' st-ok' : ' muted'}`}>
+            <span className={`small tabular nowrap${project.doneAt ? ' st-ok' : ' muted'}`}>
               {projectDone} de {project.items.length}
               {project.doneAt && ' ✓'}
             </span>
           </div>
-          {project.text && <p className="st-project-text muted small">{project.text}</p>}
+          {project.text && <RichView doc={projectDoc(project.text)} className="st-project-text muted small" />}
           {project.items.length > 0 && (
             <ul className="st-project-items">
               {project.items.map((x) => (

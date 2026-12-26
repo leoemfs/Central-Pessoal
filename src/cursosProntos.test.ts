@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { cursosProntos } from '../scripts/cursosLib.ts';
 import { emptyStudy } from './estudos.ts';
-import { applyPack, type PackQuiz } from './studyPack.ts';
+import { applyPack, mdToDoc, projectDoc, type PackQuiz } from './studyPack.ts';
+import type { RichNode } from './types.ts';
 
 const NOW = '2026-12-24T12:00:00.000Z';
 
@@ -20,6 +21,13 @@ function checkQuiz(quiz: PackQuiz[], where: string) {
     // O questionário mostra o texto puro: marcas de negrito e de código apareceriam na tela.
     for (const t of [q.pergunta, q.explicacao!, q.resposta ?? '', ...(q.opcoes ?? [])]) assert.ok(!/\*\*|`/.test(t), `${at} tem marca de formatação`);
   }
+}
+
+/** Textos da página em que sobrou marca à vista: **, crase ou *itálico* (o app só entende **negrito** e `código`, um fora do outro). */
+function leftovers(n: RichNode): string[] {
+  if (n.type === 'codeBlock' || n.marks?.some((m) => m.type === 'code')) return [];
+  const own = n.text && /\*\*|`|(^|[^\w*])\*[^\s*]([^*]*[^\s*])?\*(?!\w)/.test(n.text) ? [n.text] : [];
+  return [...own, ...(n.content ?? []).flatMap(leftovers)];
 }
 
 for (const c of cursosProntos()) {
@@ -46,6 +54,16 @@ for (const c of cursosProntos()) {
           checkQuiz(x.questionario!, x.nome);
         }
       }
+    }
+  });
+
+  test(`curso ${c.pasta}: nenhuma marca de formatação sobra na tela`, () => {
+    for (const tr of c.pack.temas.flatMap((t) => t.trilhas)) {
+      for (const [nome, md] of [[tr.nome, tr.pagina], ...tr.topicos.map((x) => [x.nome, x.pagina])]) assert.deepEqual(leftovers(mdToDoc(md ?? '')), [], `${nome}`);
+    }
+    if (c.pack.projeto) {
+      assert.deepEqual(leftovers(projectDoc(c.pack.projeto.texto ?? '')), [], 'texto do projeto');
+      for (const e of c.pack.projeto.entregas ?? []) assert.ok(!/\*\*|`/.test(e), `entrega com marca: ${e}`);
     }
   });
 

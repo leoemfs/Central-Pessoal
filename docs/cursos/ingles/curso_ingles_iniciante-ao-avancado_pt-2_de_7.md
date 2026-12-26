@@ -1612,7 +1612,7 @@ watch TV          ver televisão
 go to bed         ir deitar
 fall asleep       pegar no sono
 ```
-Três verbos trabalham muito e quase não têm tradução fixa: **get**, **have** e **take**. Não tente explicar por que é *take* a shower. É assim, e pronto: guarde o par.
+Três verbos trabalham muito e quase não têm tradução fixa: **get**, **have** e **take**. Não tente explicar por que é `take a shower`. É assim, e pronto: guarde o par.
 
 A pronúncia de **breakfast** engana: é "BRÉK-fâst", e não "breik".
 

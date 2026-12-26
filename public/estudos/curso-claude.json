@@ -2191,8 +2191,8 @@
        "nome": "O que é o Claude Code e onde usar",
        "pagina": "# Explicação\nO Claude Code é um assistente que **trabalha dentro do seu projeto**: lê os arquivos, edita, roda comandos e testes, e usa o Git. Você conversa em português e ele age, pedindo permissão quando precisa.\n\n- Funciona no **terminal**, no **VS Code** e no **JetBrains**, no **app de computador**, na **web** (claude.ai/code) e no **celular** (aba Code do app Claude).\n- Todos leem as mesmas instruções do projeto (`CLAUDE.md`), as mesmas configurações e as mesmas ferramentas conectadas (MCP).\n- No computador ele trabalha nos seus arquivos. Na web e no celular, ele trabalha numa **máquina na nuvem** com uma cópia do repositório do GitHub, e é assim que o MyKhaos é feito.\n\n# Exemplo\nVocê escreve: \"rode os testes e corrija o que falhar\". Ele roda `npm test`, lê o erro, abre o arquivo, corrige, roda de novo e mostra o que mudou.\n\n# Cuidados\n- Ele erra: confira sempre o resultado (testes, prévia no navegador).\n- Ele só sabe do projeto o que lê ou o que você conta: contexto bom = resultado bom.\n- No celular, o trabalho fica na nuvem até virar commit e PR.\n\n# Exercício\nListe 3 tarefas do MyKhaos que você já pediu e diga, para cada uma, que ferramentas o Claude Code precisou usar (ler arquivo, editar, rodar comando, GitHub).\n\n> Dica: na dúvida entre o chat e o Claude Code, pergunte se o resultado precisa **mudar arquivos**. Se precisa, é Claude Code.\n\n# Prompt para praticar\n> Me explique a diferença entre conversar com o Claude no chat comum e usar o Claude Code num projeto. Use exemplos de um app pessoal em React e diga quando usar cada um.",
        "fontes": [
-        "https://code.claude.com/docs/en/overview",
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/overview",
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -2245,7 +2245,7 @@
        "nome": "Instalar e a primeira sessão no computador",
        "pagina": "# Explicação\nTer o Claude Code no seu computador para estudar e mexer no projeto com calma, vendo cada passo.\n\n- Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`. Mac/Linux: `curl -fsSL https://claude.ai/install.sh | bash`. Confira com `claude --version`.\n- No Windows, o **Git for Windows** é recomendado: sem ele o Claude Code funciona, mas usa o PowerShell para rodar os comandos.\n- Entre na pasta do projeto e digite `claude`. Na primeira vez, ele pede o login da sua conta Claude.\n- Pedido único sem abrir conversa: `claude -p \"explique o src/store.tsx\"`.\n- `/help` mostra os comandos; `/exit` sai.\n\n# Exemplo\n```\ngit clone https://github.com/leoemfs/Central-Pessoal\ncd Central-Pessoal\nclaude\n```\nDepois: \"me dê um tour de 5 minutos por este projeto\".\n\n# Cuidados\n- Instale pela forma oficial: a instalação nativa se atualiza sozinha.\n- Rode sempre dentro da pasta do projeto: é ela que ele enxerga.\n- Comece só lendo e perguntando, antes de pedir mudanças.\n\n# Exercício\nInstale, clone o MyKhaos e peça o tour. Anote 3 coisas que você não sabia sobre o app.\n\n> Dica: na primeira sessão, só pergunte. \"O que este projeto faz?\" e \"onde fica a tela inicial?\" ensinam mais do que uma mudança às pressas.\n\n# Prompt para praticar\n> Sou iniciante e vou instalar o Claude Code no Windows pela primeira vez. Me guie passo a passo, dizendo o que devo ver em cada etapa e o que fazer se aparecer erro.",
        "fontes": [
-        "https://code.claude.com/docs/en/overview"
+        "https://code.claude.com/docs/pt/overview"
        ],
        "perguntas": [
         {
@@ -2298,7 +2298,7 @@
        "nome": "Como pedir: explorar, planejar, fazer e conferir",
        "pagina": "# Explicação\nConseguir bons resultados de primeira. O jeito de pedir muda tudo.\n\n1. **Explorar:** \"leia X e me explique como funciona Y\" (sem mudar nada).\n2. **Planejar:** \"proponha um plano para Z\" (ou use o modo plano).\n3. **Fazer:** aprove o plano e deixe ele construir.\n4. **Conferir:** \"rode os testes\", \"abra no navegador e me mostre\".\n\nAjuda muito:\n- citar arquivos com `@caminho/arquivo`;\n- colar prints e mensagens de erro;\n- dizer **o que é sucesso** (\"pronto quando o teste X passar\");\n- dar exemplos do que você quer.\n\n# Exemplo\nPedido fraco: \"melhora a lista de compras\". Pedido bom: \"na lista de mercado, os itens marcados devem descer para 'No carrinho'. Pronto quando: marcar desce, desmarcar volta ao corredor, e os testes de `src/lists.test.ts` passam\".\n\n# Cuidados\n- Um pedido por vez: tarefas misturadas viram resultados misturados.\n- Se ele foi para o caminho errado, interrompa (Esc) e corrija cedo.\n- Peça para ele perguntar quando não tiver certeza.\n\n# Exercício\nReescreva um pedido antigo seu ao Claude no formato: o que, onde, por que e \"pronto quando\".\n\n> Dica: se você só puder escrever uma frase a mais, escreva o \"pronto quando\". Com ela, ele sabe a hora de parar e consegue conferir sozinho.\n\n# Prompt para praticar\n> Vou te mandar um pedido que fiz para um assistente de código. Reescreva no melhor formato (contexto, objetivo, critério de pronto, limites) e explique cada mudança: [cole o pedido]",
        "fontes": [
-        "https://code.claude.com/docs/en/common-workflows"
+        "https://code.claude.com/docs/pt/common-workflows"
        ],
        "perguntas": [
         {
@@ -2351,7 +2351,7 @@
        "nome": "CLAUDE.md: as instruções do projeto",
        "pagina": "# Explicação\nGuardar as regras do projeto num arquivo que o Claude lê **toda vez que começa**. É por isso que ele já sabe responder em português simples e seguir a Central no MyKhaos.\n\n- `CLAUDE.md` na raiz do projeto (ou `.claude/CLAUDE.md`): regras do projeto, vão para o Git.\n- `~/.claude/CLAUDE.md`: suas regras para todos os projetos.\n- `CLAUDE.local.md`: notas pessoais do projeto (fora do Git).\n- `@arquivo` dentro do CLAUDE.md importa outro arquivo.\n- `.claude/rules/*.md`: regras por assunto, que podem valer só para certas pastas.\n- **Memória automática:** o próprio Claude anota aprendizados por projeto; `/memory` mostra e edita.\n- `/init` cria um CLAUDE.md inicial olhando o projeto.\n- Alguns projetos usam um arquivo chamado `AGENTS.md`, que serve para vários assistentes. O Claude Code também consegue ler esse arquivo no lugar do CLAUDE.md.\n\n# Exemplo\n```\n# Regras técnicas\n- Rode `npm test` antes do PR.\n- Rode `npm run build` também.\n- Campo novo tem valor padrão.\n```\n\n# Cuidados\n- Mantenha curto (até umas 200 linhas): longo demais, ele segue menos.\n- Regras concretas e conferíveis (\"rode npm test\") funcionam; vagas (\"código bom\") não.\n- É uma orientação, não uma trava: para algo que deve acontecer **sempre**, use um hook.\n\n# Exercício\nLeia o `CLAUDE.md` do MyKhaos e classifique cada regra em: jeito de conversar, fluxo de trabalho, regra técnica ou Git. Qual você mudaria?\n\n> Dica: quando ele errar a mesma coisa pela segunda vez, é sinal de que falta uma linha no `CLAUDE.md`. Peça: \"anote essa regra\".\n\n# Prompt para praticar\n> Aqui está o CLAUDE.md do meu projeto. Aponte regras vagas, repetidas ou que se contradizem e proponha uma versão mais curta e clara: [cole o arquivo]",
        "fontes": [
-        "https://code.claude.com/docs/en/memory"
+        "https://code.claude.com/docs/pt/memory"
        ],
        "perguntas": [
         {
@@ -2404,8 +2404,8 @@
        "nome": "Permissões e modos de trabalho",
        "pagina": "# Explicação\nDecidir o quanto o Claude pode fazer sozinho, com segurança.\n\n- Ler arquivos não pede permissão. Editar, rodar comandos e acessar a internet pedem, a não ser que você libere.\n\nOs **modos** mudam o quanto ele pergunta. Troque com Shift+Tab no terminal:\n- **Manual** (`default`): pergunta no primeiro uso de cada coisa.\n- **Aceitar edições** (`acceptEdits`): edita arquivos sem perguntar.\n- **Plano** (`plan`): só lê e planeja, não edita.\n- **Auto** (`auto`): segue sem perguntar o rotineiro; um verificador confere cada ação antes. Nas versões novas, o terminal e o VS Code já começam nele.\n\nAs regras fixas ficam em `.claude/settings.json`, no bloco `permissions`, com listas `allow`, `ask` e `deny`. O `deny` sempre vence.\n\n# Exemplo\n```\n{\"permissions\": {\n  \"allow\": [\n    \"Bash(npm run *)\",\n    \"Bash(npm test)\"\n  ],\n  \"deny\": [\"Read(./.env)\"]\n}}\n```\n\n# Cuidados\n- \"Sim, não pergunte de novo\" grava uma regra em `.claude/settings.local.json`.\n- Regras de permissão não são uma barreira de segurança completa: o isolamento (sandbox, nuvem) é que protege de verdade.\n- Modos que pulam todas as permissões são só para máquinas isoladas.\n\n# Exercício\nEscreva 3 regras `allow` e 1 `deny` que fariam sentido para o MyKhaos, e explique cada uma.\n\n> Dica: comece num modo que pergunta. Quando notar que aprova sempre a mesma coisa, como rodar os testes, crie uma regra `allow` só para ela.\n\n# Prompt para praticar\n> Explique os modos de permissão do Claude Code como se eu fosse iniciante, com um exemplo de quando usar cada um num projeto pessoal, e os riscos de cada um.",
        "fontes": [
-        "https://code.claude.com/docs/en/permissions",
-        "https://code.claude.com/docs/en/permission-modes"
+        "https://code.claude.com/docs/pt/permissions",
+        "https://code.claude.com/docs/pt/permission-modes"
        ],
        "perguntas": [
         {
@@ -2458,8 +2458,8 @@
        "nome": "Modo plano: pensar antes de mexer",
        "pagina": "# Explicação\nVer e aprovar o plano **antes** de qualquer mudança. Evita retrabalho em tarefas médias e grandes.\n\n- Entre com Shift+Tab até aparecer \"plan mode\", com `/plan` ou abrindo com `claude --permission-mode plan`.\n- O Claude explora o projeto e apresenta o plano.\n- Você escolhe: aprovar e deixar ele seguir, aprovar e revisar cada edição, ou continuar planejando.\n- Ctrl+G abre o plano no seu editor para você ajustar.\n\n# Exemplo\n\"/plan adicionar repetição semanal na Agenda\" → ele lê `Agenda.tsx`, `types.ts` e `data.ts`, e propõe: campo novo, padrão no normalize, regra pura com teste, tela. Você aprova ou pede ajuste.\n\n# Cuidados\n- Use para tudo que mexe em mais de um arquivo.\n- Leia o plano de verdade: é a hora mais barata de corrigir o rumo.\n- No MyKhaos, a Central e os documentos de `docs/futuro/` fazem o papel de plano aprovado.\n\n# Exercício\nPegue um item da fila da Central e peça um plano no modo plano. Compare com o que está no documento do item.\n\n> Dica: peça que o plano tenha uma parte chamada \"o que **não** vou mexer\". É ali que aparecem os mal-entendidos.\n\n# Prompt para praticar\n> Antes de mexer em código, me mostre um plano para [tarefa]: arquivos afetados, passos, riscos e como vamos testar. Não edite nada até eu aprovar.",
        "fontes": [
-        "https://code.claude.com/docs/en/common-workflows",
-        "https://code.claude.com/docs/en/permission-modes"
+        "https://code.claude.com/docs/pt/common-workflows",
+        "https://code.claude.com/docs/pt/permission-modes"
        ],
        "perguntas": [
         {
@@ -2512,7 +2512,7 @@
        "nome": "Comandos com barra (/) mais úteis",
        "pagina": "# Explicação\nAtalhos para controlar a sessão sem ter que explicar em texto.\n\n- `/init`: cria o CLAUDE.md.\n- `/memory`: edita as memórias e instruções.\n- `/plan`: entra no modo plano.\n- `/clear`: começa do zero (use entre tarefas diferentes).\n- `/compact`: resume a conversa para liberar espaço.\n- `/context`: mostra o que está ocupando o contexto.\n- `/rewind`: volta a um ponto anterior.\n- `/model` e `/effort`: trocam o modelo e o quanto ele pensa.\n- `/code-review` e `/security-review`: revisão do que mudou.\n- `/usage`: mostra quanto você usou.\n- `/mcp`, `/hooks` e `/skills`: mostram o que está ligado. Para criar ou mudar um subagente, peça ao próprio Claude.\n- `/help`: lista tudo.\n\n# Exemplo\nTerminou uma tarefa e vai começar outra? `/clear`. Conversa longa e ele começou a esquecer coisas? `/compact foque na tarefa da Agenda`.\n\n# Cuidados\n- Os comandos só funcionam no começo da mensagem.\n- Na nuvem, alguns comandos funcionam diferente (ex.: `/model sonnet` com o nome, sem menu).\n- Uma skill com o mesmo nome de um comando substitui o comando.\n\n# Exercício\nNuma sessão, use `/context` antes e depois de `/compact` e anote a diferença.\n\n> Dica: não decore. Digite só `/` e a lista aparece; continue digitando para filtrar.\n\n# Prompt para praticar\n> Liste os 10 comandos com / do Claude Code que mais ajudam um iniciante e dê uma situação real para cada um.",
        "fontes": [
-        "https://code.claude.com/docs/en/commands"
+        "https://code.claude.com/docs/pt/commands"
        ],
        "perguntas": [
         {
@@ -2565,7 +2565,7 @@
        "nome": "Skills: o que são e como funcionam",
        "pagina": "# Explicação\nEnsinar ao Claude um **jeito de fazer** que você repete (uma receita) e que ele carrega **só quando precisa**. Economiza explicação e uso.\n\n- Uma skill é uma pasta com um arquivo `SKILL.md`: um cabeçalho (YAML) e as instruções em texto.\n- Onde ficam: `.claude/skills/<nome>/SKILL.md` (do projeto, vai para o Git) ou `~/.claude/skills/<nome>/SKILL.md` (suas, em todos os projetos).\n- O campo `description` diz **quando** usar: o Claude lê só as descrições e abre a skill inteira quando o pedido combina.\n- Você também chama direto: `/nome-da-skill`.\n- Campos úteis: `disable-model-invocation: true` (só você chama), `allowed-tools`, `argument-hint`.\n- `$ARGUMENTS` recebe o que você escreve depois do comando.\n- Arquivos de apoio (exemplos, scripts) ficam na mesma pasta.\n- Já vêm algumas prontas: `/code-review`, `/simplify`, `/loop`.\n\n# Exemplo\nSem skill, toda semana você escreve: \"monte a ata com decisões, tarefas e dúvidas, em até uma página, sem inventar responsável\".\n\nCom uma skill chamada `ata`, isso fica guardado. Você cola as anotações e escreve `/ata`. Ou nem isso: se a descrição diz \"Use quando houver anotações de reunião\", ele reconhece a situação e abre a receita sozinho.\n\n# Cuidados\n- Descrição vaga = a skill nunca é usada sozinha. Diga quando usar.\n- Campo com nome errado é ignorado em silêncio.\n- Sessões na nuvem (web e celular) não leem as skills do seu computador: as do projeto precisam estar no Git.\n\n# Exercício\nAbra o repositório de exemplos de skills da Anthropic, escolha uma e explique o cabeçalho e as instruções.\n\n> Dica: escreva a descrição com as palavras que **você** usa ao pedir. Se você fala \"ata\", a palavra \"ata\" precisa estar lá.\n\n# Prompt para praticar\n> Me explique como as skills do Claude Code são carregadas (descrição primeiro, conteúdo só quando usada) e por que isso economiza contexto. Compare skill, CLAUDE.md e comando com /.",
        "fontes": [
-        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/pt/skills",
         "https://github.com/anthropics/skills"
        ],
        "perguntas": [
@@ -2619,7 +2619,7 @@
        "nome": "Criar sua primeira skill",
        "pagina": "# Explicação\nTransformar um pedido que você faz sempre num comando seu.\n\n1. Crie a pasta `.claude/skills/nova-versao/`.\n2. Crie o `SKILL.md` com o cabeçalho e as instruções.\n3. Use com `/nova-versao` (não precisa reiniciar).\n4. Ajuste a descrição até ele usar sozinho na hora certa.\n\n# Exemplo\n```\n---\ndescription: >\n  Fecha um item da Central.\n  Use quando eu disser que um\n  item foi testado e aprovado.\ndisable-model-invocation: true\nargument-hint: [id do item]\n---\nPara o item $ARGUMENTS:\n1. Mova-o para Feito na Central,\n   com a versão e o PR.\n2. Atualize o README.md e o\n   documento do item.\n3. Rode npm test e npm run build.\n```\n\n# Cuidados\n- Uma skill, uma tarefa.\n- Escreva como para uma pessoa nova no projeto: passos claros e o que é \"pronto\".\n- Teste com um caso real antes de confiar.\n\n# Exercício\nEscreva (no notebook) uma skill para uma tarefa sua do dia a dia no projeto. Depois peça ao Claude para revisar.\n\n> Dica: faça a tarefa uma vez na conversa, corrigindo até ficar boa. Depois peça: \"transforme o que fizemos numa skill\". Sai melhor do que escrever do zero.\n\n# Prompt para praticar\n> Quero criar uma skill do Claude Code para [tarefa]. Me ajude a escrever o SKILL.md: descrição que dispare na hora certa, passos, critério de pronto e o que ela não deve fazer.",
        "fontes": [
-        "https://code.claude.com/docs/en/skills"
+        "https://code.claude.com/docs/pt/skills"
        ],
        "perguntas": [
         {
@@ -2672,7 +2672,7 @@
        "nome": "Subagentes: ajudantes com contexto próprio",
        "pagina": "# Explicação\nMandar uma parte do trabalho para um ajudante que trabalha **em separado** e volta só com o resumo. A conversa principal fica limpa.\n\n- Cada subagente tem as próprias instruções, ferramentas e modelo.\n- Prontos: **Explore** (busca no código, só leitura), **Plan** (pesquisa para o plano), **general-purpose** (tarefas com várias etapas).\n- Os seus: arquivos `.md` em `.claude/agents/` (projeto) ou `~/.claude/agents/`, com `name`, `description` e, se quiser, `tools` e `model`.\n- Use dizendo \"use o agente X para...\" ou com `@agent-nome`.\n\n# Exemplo\n```\n---\nname: revisor\ndescription: >\n  Revisa mudanças de código e\n  procura erros e regras do\n  CLAUDE.md quebradas\ntools: Read, Glob, Grep\nmodel: sonnet\n---\nVocê é um revisor de código.\nAponte problemas concretos,\ncom arquivo e linha.\n```\n\n# Cuidados\n- Subagentes também gastam uso: use quando o trabalho é grande ou paralelo.\n- Eles não veem a sua conversa: escreva o pedido completo.\n- Sem `name` ou `description` o arquivo é ignorado.\n\n# Exercício\nEscreva um subagente \"testador\" para o MyKhaos (só leitura e rodar testes). Quais ferramentas ele deve ter?\n\n> Dica: termine o pedido ao subagente com o formato da volta: \"responda em até dez linhas, com o arquivo e a linha de cada problema\".\n\n# Prompt para praticar\n> Explique quando vale usar um subagente no Claude Code e quando é melhor fazer na conversa principal, com 3 exemplos de um projeto React.",
        "fontes": [
-        "https://code.claude.com/docs/en/sub-agents"
+        "https://code.claude.com/docs/pt/sub-agents"
        ],
        "perguntas": [
         {
@@ -2725,7 +2725,7 @@
        "nome": "Hooks: o que deve acontecer sempre",
        "pagina": "# Explicação\nRodar algo **automaticamente** em momentos certos (antes ou depois de uma edição, ao terminar), sem depender de o Claude lembrar.\n\n- Ficam em `.claude/settings.json`, no bloco `hooks`.\n- Momentos (eventos): `PreToolUse` (antes de uma ação), `PostToolUse` (depois), `Stop` (ao terminar a resposta), `SessionStart`, `Notification`, entre outros.\n- `matcher` escolhe a ferramenta (ex.: `Edit|Write`).\n- O hook recebe os dados da ação em JSON. Se sair com código **2**, a ação é **bloqueada** e o motivo volta para o Claude.\n- `/hooks` mostra os hooks ligados.\n- Nestas conversas do MyKhaos, um hook avisa ao terminar se ficou algo sem enviar (push) para o GitHub.\n\n# Exemplo\n```\n{\"hooks\": {\"PostToolUse\": [{\n  \"matcher\": \"Edit|Write\",\n  \"hooks\": [{\n    \"type\": \"command\",\n    \"command\": \"npx prettier --write \\\"$(jq -r '.tool_input.file_path')\\\"\"\n  }]\n}]}}\n```\nFormata cada arquivo logo depois que ele edita.\n\n# Cuidados\n- CLAUDE.md orienta; hook garante.\n- Teste o hook com cuidado: um hook com erro pode travar o trabalho.\n- O JSON das configurações não aceita comentários.\n\n# Exercício\nPense em uma regra do `CLAUDE.md` do MyKhaos que deveria ser um hook. Descreva o evento, o matcher e o que o comando faria.\n\n> Dica: antes de escrever um hook, complete a frase \"sempre que ___ acontecer, rode ___\". Se não couber nela, talvez seja uma regra do `CLAUDE.md`.\n\n# Prompt para praticar\n> Quero um hook do Claude Code que impeça editar arquivos .env e outro que rode os testes ao terminar. Escreva os dois, explique linha por linha e os riscos.",
        "fontes": [
-        "https://code.claude.com/docs/en/hooks-guide"
+        "https://code.claude.com/docs/pt/hooks-guide"
        ],
        "perguntas": [
         {
@@ -2778,7 +2778,7 @@
        "nome": "MCP: conectar o Claude a outras ferramentas",
        "pagina": "# Explicação\nDar ao Claude acesso a serviços de fora (GitHub, Notion, Figma, bancos de dados, Google...) de um jeito padronizado.\n\n- MCP (Model Context Protocol) é um padrão aberto: cada **servidor MCP** oferece ferramentas que aparecem para o Claude.\n- Adicionar: `claude mcp add --transport http notion https://mcp.notion.com/mcp`.\n- Servidor local: `claude mcp add --transport stdio nome -- npx -y pacote`.\n- `claude mcp list` lista; `/mcp` mostra a situação e faz o login.\n- Para o projeto todo: arquivo `.mcp.json` na raiz.\n- Serviços que você já ligou como conector no claude.ai também aparecem no Claude Code.\n\n# Exemplo\nPense numa **tomada padrão**. Antes, cada aparelho tinha o seu plugue. Com o MCP, o serviço oferece um plugue só, e qualquer assistente compatível encaixa.\n\nNa prática: você conecta o Notion uma vez. Depois pede \"leia a página Ideias do app e transforme cada ideia numa tarefa\". Ele usa a ferramenta de ler do Notion, sem você copiar e colar nada.\n\n# Cuidados\n- Só conecte servidores em que você confia: o conteúdo que vem de fora pode tentar dar ordens ao Claude.\n- Cada servidor ligado ocupa contexto: desligue o que não usa.\n- Para bancos de dados, use um usuário só de leitura.\n\n# Exercício\nListe 3 serviços que você usa e que seriam úteis conectados ao Claude Code. Para um deles, procure se já existe servidor MCP.\n\n> Dica: comece com **um** servidor e use por uma semana. Se não fez falta nos outros dias, desligue.\n\n# Prompt para praticar\n> Explique o que é MCP com uma analogia simples, como um servidor MCP expõe ferramentas para o Claude e quais cuidados de segurança tomar.",
        "fontes": [
-        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/pt/mcp",
         "https://modelcontextprotocol.io"
        ],
        "perguntas": [
@@ -2832,8 +2832,8 @@
        "nome": "Git, GitHub e PRs com o Claude",
        "pagina": "# Explicação\nTrabalhar com segurança: cada mudança num branch, revisada num PR e só depois publicada.\n\n- **Commit:** um pacote de mudanças com uma mensagem.\n- **Branch:** uma linha de trabalho separada (aqui, um branch por conversa).\n- **PR:** pedido para juntar o branch ao `main`, com descrição e testes.\n- Ao mesclar no MyKhaos, o GitHub Actions publica no GitHub Pages.\n- O Claude escreve commits e PRs, resolve conflitos e responde a comentários. `/code-review` revisa antes.\n- No MyKhaos, a regra é não forçar o envio nem reescrever o histórico. O PR de código é você quem mescla; o de documentos, o Claude mescla.\n\n# Exemplo\nUm pedido inteiro, do começo ao fim:\n\n1. \"Crie um branch para a correção do calendário.\"\n2. Ele muda dois arquivos, roda os testes e faz o **commit** \"Corrige o mês errado no calendário\".\n3. \"Abra um PR.\" Ele escreve o resumo e como testar.\n4. Você lê, experimenta e **mescla**.\n\nSe der errado depois, dá para voltar atrás, porque a mudança inteira está num lugar só.\n\n# Cuidados\n- Leia o resumo do PR antes de mesclar.\n- Conflito = duas mudanças no mesmo lugar: peça para juntar sem perder nada dos dois lados.\n- Nunca guarde senhas no repositório.\n\n# Exercício\nAbra um PR antigo do MyKhaos no GitHub e identifique: branch, commits, arquivos mudados e o resumo dos testes.\n\n> Dica: leia primeiro a lista de **arquivos mudados** do PR. Se aparecer um que não tem nada a ver com o pedido, pergunte por quê.\n\n# Prompt para praticar\n> Explique branch, commit, PR, merge e conflito usando o exemplo de duas pessoas editando a mesma receita, e depois o equivalente no Git.",
        "fontes": [
-        "https://code.claude.com/docs/en/common-workflows",
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/common-workflows",
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -2886,7 +2886,7 @@
        "nome": "Sessões na nuvem: web e celular",
        "pagina": "# Explicação\nProgramar pelo celular, como você faz no MyKhaos: o Claude trabalha numa máquina na nuvem que continua rodando mesmo com o celular bloqueado.\n\n- Comece em claude.ai/code, na aba Code do app ou com `claude --cloud \"tarefa\"` no terminal.\n- A sessão clona o repositório do GitHub. O que ficou só no seu computador (sem push) não vai.\n- O resultado volta como commits num branch e um PR.\n- `claude --teleport` traz uma sessão da nuvem para o terminal do computador.\n- `/autofix-pr` abre uma sessão na nuvem que acompanha o PR e corrige falhas de teste e comentários. `/steward` faz o mesmo na sessão em que você está, e `/ship` envia o trabalho, revisa e acompanha.\n\n# Exemplo\nNo ônibus, pelo celular: \"na lista de compras, some o total no rodapé. Pronto quando o total mudar ao marcar um item. Abra um PR\".\n\nVocê guarda o celular. A máquina na nuvem clona o repositório, muda, testa e envia. Quando chega a notificação, você abre o PR, lê o resumo e mescla.\n\nÀ noite, no computador, `claude --teleport` traz aquela mesma sessão para o terminal, se quiser continuar ali.\n\n# Cuidados\n- A nuvem não lê as skills e configurações só do seu computador: o que precisa valer lá deve estar no repositório.\n- A máquina faz uma pausa depois de alguns minutos parada e, mais tarde, pode ser recolhida: o que importa precisa virar commit enviado.\n- Usa o mesmo limite do seu plano.\n\n# Exercício\nCompare: o que você faz pelo celular hoje e o que faria no computador com o Claude Code no terminal. Quando cada um é melhor?\n\n> Dica: antes de fechar uma sessão da nuvem, pergunte: \"ficou algo sem enviar para o GitHub?\". O que não foi enviado pode se perder.\n\n# Prompt para praticar\n> Explique como funciona uma sessão do Claude Code na nuvem: de onde vem o código, onde ele roda, como o resultado volta e o que se perde quando a sessão termina.",
        "fontes": [
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -2939,7 +2939,7 @@
        "nome": "Economizar uso e manter o contexto limpo",
        "pagina": "# Explicação\nFazer mais com o seu limite. É o mesmo motivo do combinado de \"até 10% por dia\" na Central.\n\n- **Contexto** é tudo o que o Claude está \"vendo\": conversa, arquivos lidos, instruções. A cada mensagem, tudo isso é reenviado.\n- `/clear` entre tarefas diferentes; `/compact` para resumir uma conversa longa.\n- Escolha o modelo: os médios para o dia a dia e o maior só para problemas difíceis (`/model`). `/effort` diminui o quanto ele pensa.\n- CLAUDE.md curto e receitas em **skills** (só carregam quando precisa).\n- Desligue servidores MCP que não usa.\n- Modo plano evita trabalho jogado fora.\n- `/usage` mostra o gasto e dá dicas.\n\n# Exemplo\nO mesmo dia, de dois jeitos:\n\n- **Caro**: uma conversa aberta de manhã à noite, com o curso, um erro das Finanças e uma dúvida de cor. Às 20h, a pergunta sobre a cor ainda leva junto tudo o que veio antes.\n- **Barato**: três conversas curtas, cada uma com o seu assunto. A dúvida da cor vai sozinha.\n\nForam os mesmos três pedidos. O que mudou foi a bagagem.\n\n# Cuidados\n- Sessão aberta o dia todo fica cara até para perguntas pequenas: comece uma nova para cada assunto.\n- Prévias visuais e testes no navegador consomem bastante: peça só quando vale a pena.\n- Subagentes e tarefas agendadas também contam.\n\n# Exercício\nOlhe uma conversa longa sua e aponte 3 momentos em que um `/clear` ou uma conversa nova teria economizado.\n\n> Dica: ao trocar de assunto, troque de conversa. Se só um hábito desta aula ficar, que seja este.\n\n# Prompt para praticar\n> Me dê um checklist de 10 hábitos para usar o Claude Code gastando menos, do mais importante para o menos importante, explicando o porquê de cada um.",
        "fontes": [
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -2992,8 +2992,8 @@
        "nome": "Configurações: settings.json",
        "pagina": "# Explicação\nSaber onde ficam e como mudar as configurações sem quebrar nada.\n\n- `~/.claude/settings.json`: suas, em todos os projetos.\n- `.claude/settings.json`: do projeto, vai para o Git.\n- `.claude/settings.local.json`: suas, só neste projeto.\n- Ordem de força: da empresa > linha de comando > local > projeto > suas.\n- Listas (como `permissions.allow`) se somam; valores únicos, o mais forte vence.\n- `/config` muda pelo menu; `/status` mostra quais arquivos foram lidos.\n\n# Exemplo\n```\n{\n  \"model\": \"sonnet\",\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm run test *)\"\n    ],\n    \"deny\": [\"Read(./.env)\"]\n  }\n}\n```\n\n# Cuidados\n- JSON não aceita comentários nem vírgula sobrando: um erro invalida o arquivo.\n- Na nuvem, só valem as configurações que estão no repositório.\n- Prefira mudar pelo `/config` quando estiver começando.\n\n# Exercício\nDesenhe (no mapa mental) os 3 arquivos de configuração e o que você colocaria em cada um.\n\n> Dica: antes de mexer num arquivo de configuração, peça: \"mostre como ficaria e explique cada linha, sem gravar\". Só depois autorize.\n\n# Prompt para praticar\n> Explique os níveis de configuração do Claude Code (usuário, projeto, local, empresa) com um exemplo de conflito entre eles e qual valor vence.",
        "fontes": [
-        "https://code.claude.com/docs/en/settings",
-        "https://code.claude.com/docs/en/permissions"
+        "https://code.claude.com/docs/pt/settings",
+        "https://code.claude.com/docs/pt/permissions"
        ],
        "perguntas": [
         {
@@ -3135,7 +3135,7 @@
        "nome": "O que gasta uso: tokens e contexto",
        "pagina": "# Explicação\nEntender de onde vem o gasto, para saber onde economizar.\n\n- O Claude lê e escreve em **tokens** (pedaços de palavras). O seu limite é contado em tokens.\n- **Contexto** é tudo o que ele está vendo: instruções (CLAUDE.md, descrições de skills e ferramentas), a conversa, os arquivos lidos e as saídas dos comandos.\n- A cada mensagem sua, e a cada vez que ele usa uma ferramenta, **o contexto inteiro é reenviado**. Por isso uma pergunta pequena numa conversa enorme custa caro.\n- O **cache** (uma memória de curto prazo) deixa mais barato o que se repete. Depois de uma pausa longa, a primeira mensagem relê tudo sem esse desconto.\n- O que ele **pensa** e **escreve** também conta.\n- Também gastam: subagentes, tarefas agendadas e o próprio resumo do `/compact`.\n\n# Exemplo\nUma sessão aberta desde cedo, com 40 arquivos lidos: a pergunta \"o teste passou?\" reenvia tudo isso. A mesma pergunta numa conversa nova custa quase nada.\n\n# Cuidados\n- O gasto cresce com o tamanho da conversa, não com o tamanho da sua pergunta.\n- Ler arquivos grandes inteiros enche o contexto rápido: peça o trecho exato.\n- Saídas longas de comandos (testes, logs) também ficam no contexto.\n\n# Exercício\nPense na última conversa longa que você teve com o Claude no MyKhaos. Liste o que ficou no contexto sem precisar (arquivos, testes, prévias).\n\n> Dica: pense na conversa como uma mochila. Tudo o que entra nela é carregado em **cada** passo, até você esvaziar.\n\n# Prompt para praticar\n> Me explique, com uma analogia do dia a dia, o que são tokens, contexto e cache no Claude Code, e por que uma conversa longa gasta mais mesmo com perguntas curtas.",
        "fontes": [
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3188,8 +3188,8 @@
        "nome": "Ver o gasto: /usage e /context",
        "pagina": "# Explicação\nMedir antes de cortar: você vê o que pesa e muda o hábito certo.\n\n- `/usage`: nas assinaturas, mostra as barras de uso do plano e uma **divisão do que consumiu** (skills, subagentes, servidores MCP), com **recomendações**. As teclas `d` e `w` trocam entre o último dia e a última semana.\n- Se aparecer `f to fix`, a tecla `f` aplica as recomendações que ele consegue.\n- `/context`: mostra o que está ocupando o contexto agora.\n- Enquanto ele trabalha, ao lado do indicador aparece quantos tokens a resposta atual já produziu.\n- `/insights`: um relatório de como você trabalha (pedidos mal entendidos, sugestões).\n- Na web e no celular, o uso do plano aparece em claude.ai, em Configurações › Uso.\n\n# Exemplo\nVocê roda `/usage` e vê \"25% Trim CLAUDE.md · 49k tokens per request\": um quarto do seu uso recente carregava um CLAUDE.md enorme. Encurtar resolve.\n\n# Cuidados\n- Os números do `/usage` são estimativas feitas no seu aparelho: o uso de outros aparelhos não entra.\n- A porcentagem de cada recomendação mostra a parte do uso a que ela se aplica, não quanto você vai economizar.\n- No MyKhaos, o número do dia vem de você: eu não vejo o medidor.\n\n# Exercício\nSe tiver o Claude Code no computador, rode `/context` no começo de uma sessão e de novo depois de ele ler 3 arquivos. Anote o que cresceu.\n\n> Dica: olhe o `/context` logo no começo de uma sessão nova. O que aparece ali, antes de você pedir qualquer coisa, é o peso fixo de **todas** as conversas.\n\n# Prompt para praticar\n> Vou colar a saída do meu /usage (ou do /context). Me diga o que mais pesa e quais 3 mudanças de hábito trariam mais economia: [cole aqui]",
        "fontes": [
-        "https://code.claude.com/docs/en/costs",
-        "https://code.claude.com/docs/en/commands"
+        "https://code.claude.com/docs/pt/costs",
+        "https://code.claude.com/docs/pt/commands"
        ],
        "perguntas": [
         {
@@ -3242,8 +3242,8 @@
        "nome": "/clear, /compact e uma conversa por assunto",
        "pagina": "# Explicação\nManter a conversa curta. É o hábito que mais economiza.\n\n- `/clear`: começa do zero e **não custa nada**. Use ao trocar de assunto.\n- Antes de limpar, `/rename nome` dá um nome à sessão; depois, `/resume` volta nela.\n- `/compact`: resume a conversa para liberar espaço. Dá para dizer o que guardar: `/compact foque nos testes e no que mudou`.\n- O `/compact` lê a conversa toda para resumir, então é um pedido grande. Se você não precisa continuar o assunto, `/clear` é melhor.\n- Quando o contexto chega perto do limite, ele resume sozinho.\n- No CLAUDE.md dá para dizer o que guardar nos resumos (um bloco \"Compact instructions\").\n- Na web e no celular: **uma sessão nova por item**, como nos pacotes do MyKhaos.\n\n# Exemplo\nTerminou o curso de Excel e vai mexer nas Finanças? Sessão nova. A conversa da Agenda ficou longa, mas falta pouco? `/compact guarde o plano e os arquivos mudados`.\n\n# Cuidados\n- Depois do `/clear` ele esquece tudo: o que importa precisa estar num arquivo (a Central, o documento do item).\n- Resumir várias vezes seguidas perde detalhes: é melhor começar de novo com um bom resumo.\n- Na nuvem a conversa também é resumida sozinha quando enche; você percebe porque ele passa a lembrar menos detalhes.\n\n# Exercício\nEscreva em 5 linhas o resumo que você daria para começar uma conversa nova sobre um item em andamento: o que é, o que já foi feito, o que falta e onde está anotado.\n\n> Dica: antes do `/clear`, pergunte: \"o que desta conversa ainda não está anotado em lugar nenhum?\". Anote e limpe sem medo.\n\n# Prompt para praticar\n> Resuma esta conversa em até 10 linhas para eu começar uma sessão nova sem perder nada importante: objetivo, decisões, arquivos mudados, o que falta e onde está anotado.",
        "fontes": [
-        "https://code.claude.com/docs/en/costs",
-        "https://code.claude.com/docs/en/commands"
+        "https://code.claude.com/docs/pt/costs",
+        "https://code.claude.com/docs/pt/commands"
        ],
        "perguntas": [
         {
@@ -3296,8 +3296,8 @@
        "nome": "Pedidos que economizam",
        "pagina": "# Explicação\nPedido vago faz o Claude procurar no projeto todo. Pedido certeiro vai direto ao ponto.\n\n- Diga **onde**: o arquivo, a tela ou o módulo (`@src/modules/estudos/Biblioteca.tsx`).\n- Diga **o que é pronto**: \"pronto quando o teste X passar\". Ele confere sozinho e erra menos.\n- **Um assunto por pedido.**\n- **Mande um print** do problema: vale mais que um parágrafo.\n- Corrija cedo: **Esc** interrompe; `/rewind` (ou Esc duas vezes) volta a um ponto anterior.\n- Junte perguntas pequenas numa mensagem só: cada mensagem reenvia o contexto.\n- Peça respostas curtas quando não precisa de explicação.\n\n# Exemplo\nCaro: \"melhora o Estudos\". Barato: \"na Biblioteca, o curso de Excel não aparece na lista (print). Ache o motivo em Biblioteca.tsx e corrija. Pronto quando o curso aparecer e o npm test passar\".\n\n# Cuidados\n- Pedido curto demais também sai caro: ele adivinha, erra e você pede de novo.\n- \"Faça uma análise geral do código\" é um dos pedidos mais caros que existem.\n- Se ele começou pelo caminho errado, pare logo: cada passo errado é uso jogado fora.\n\n# Exercício\nPegue 3 pedidos seus recentes e reescreva cada um com: onde, o que fazer e pronto quando.\n\n> Dica: antes de enviar, olhe se o pedido tem **onde**, **o quê** e **pronto quando**. São dez segundos que evitam uma rodada inteira.\n\n# Prompt para praticar\n> Reescreva este pedido para gastar menos uso: deixe claro onde mexer, o que fazer, o critério de pronto e o que não fazer. Explique o que mudou: [cole o pedido]",
        "fontes": [
-        "https://code.claude.com/docs/en/costs",
-        "https://code.claude.com/docs/en/common-workflows"
+        "https://code.claude.com/docs/pt/costs",
+        "https://code.claude.com/docs/pt/common-workflows"
        ],
        "perguntas": [
         {
@@ -3350,8 +3350,8 @@
        "nome": "CLAUDE.md enxuto e documentos lidos só quando precisa",
        "pagina": "# Explicação\nO CLAUDE.md é carregado no começo de **toda** sessão e fica no contexto o tempo todo. Cada linha a mais é paga em todas as mensagens.\n\n- Mantenha abaixo de umas **200 linhas**, só com o essencial.\n- Regras de uma tarefa específica (revisar PR, criar curso) vão para **skills**: só carregam quando usadas.\n- Os detalhes ficam em documentos que ele abre **só quando precisa**. No MyKhaos: \"leia `docs/CENTRAL.md`\" e \"abra só o documento do item\" em `docs/futuro/`.\n- Cuidado com `@arquivo` dentro do CLAUDE.md: ele importa o arquivo inteiro em todas as sessões. Para \"leia quando precisar\", escreva só o caminho, sem `@`.\n- O `/usage` avisa quando o CLAUDE.md está pesando.\n\n# Exemplo\nO CLAUDE.md do MyKhaos manda ler a Central primeiro e abrir só o documento do item. Assim a história de todos os itens não entra em toda conversa.\n\n# Cuidados\n- Regra repetida em dois lugares gasta em dobro e pode se contradizer.\n- O que deve acontecer sempre (ex.: rodar testes) fica melhor num hook do que num texto longo.\n- Releia de tempos em tempos: regra velha que ninguém usa só ocupa espaço.\n\n# Exercício\nConte as linhas do CLAUDE.md do MyKhaos. Marque 3 trechos que poderiam virar skill ou ir para um documento lido só quando precisa.\n\n> Dica: para cada linha do arquivo, pergunte: \"se eu apagar, ele vai errar?\". Se a resposta for não, apague.\n\n# Prompt para praticar\n> Aqui está meu CLAUDE.md. Separe o que precisa estar sempre carregado do que pode virar skill ou documento lido só quando necessário, e proponha uma versão com menos da metade do tamanho: [cole]",
        "fontes": [
-        "https://code.claude.com/docs/en/memory",
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/memory",
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3404,8 +3404,8 @@
        "nome": "Skills sob demanda: por que economizam",
        "pagina": "# Explicação\nTer receitas prontas sem pagar por elas o tempo todo.\n\n- No começo da sessão, só o **nome e a descrição** de cada skill entram no contexto.\n- O conteúdo inteiro só carrega quando a skill é usada: por você, com `/nome`, ou pelo Claude, quando o pedido combina com a descrição.\n- Depois de carregada, ela fica na conversa até o fim (ou até o `/clear`).\n- A descrição tem limite: na lista, o texto de `description` (mais `when_to_use`) é cortado em 1.536 caracteres.\n- Arquivos de apoio na pasta da skill (exemplos, referências) só são lidos quando ela manda.\n- `disable-model-invocation: true` faz só você chamar a skill, e a descrição sai da lista que o Claude vê.\n- Uma skill de \"visão geral do projeto\" evita que ele leia vários arquivos para se localizar.\n\n# Exemplo\nA skill que cria cursos para o app ocupa só uma linha de descrição até você pedir um curso. Aí ela carrega as regras completas.\n\n# Cuidados\n- Skill grande demais (mais de 500 linhas) pesa quando carrega: divida em arquivos de apoio.\n- Muitas skills com descrições longas também somam: escreva descrições curtas e certeiras.\n- Uma skill usada no começo de uma conversa longa continua ocupando espaço: `/clear` quando terminar.\n\n# Exercício\nEscolha uma regra do CLAUDE.md que só vale para uma tarefa e escreva a descrição (1 ou 2 frases) da skill que a substituiria.\n\n> Dica: na descrição, ponha o mais importante nas **primeiras palavras**. Se a lista precisar cortar alguma coisa, ela corta o fim.\n\n# Prompt para praticar\n> Me explique como as skills do Claude Code entram no contexto (descrição, conteúdo, arquivos de apoio) e me ajude a decidir o que do meu projeto deveria virar skill: [descreva as tarefas que você repete]",
        "fontes": [
-        "https://code.claude.com/docs/en/skills",
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/skills",
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3458,9 +3458,9 @@
        "nome": "Criar e organizar suas skills",
        "pagina": "# Explicação\nMontar sua caixa de receitas no lugar certo, para funcionar no computador e na nuvem.\n\n- **Do projeto:** `.claude/skills/<nome>/SKILL.md`. Vai para o Git e funciona também na web e no celular.\n- **Suas:** `~/.claude/skills/<nome>/SKILL.md`. Valem em todos os projetos **do seu computador**; a nuvem não vê.\n- Na nuvem também carregam as skills que você **ativa no claude.ai**.\n- Mesmo nome nos dois lugares: a sua vence a do projeto.\n- Estrutura: um `SKILL.md` curto, com o roteiro, mais arquivos de apoio (`exemplos.md`, `scripts/`) citados no texto.\n- Campos úteis: `description` (quando usar), `argument-hint`, `disable-model-invocation`, `allowed-tools`, `model` e `effort` (modelo e esforço só para aquela tarefa) e `context: fork` (roda num subagente separado).\n- `$ARGUMENTS` (ou `$0`, `$1`...) recebe o que você escreve depois do comando.\n- Os comandos antigos em `.claude/commands/` continuam funcionando; para coisa nova, prefira skill.\n\n# Exemplo\n```\n.claude/skills/\n  fechar-item/\n    SKILL.md   (os passos)\n  curso/\n    SKILL.md   (como montar)\n    modelo.md  (um exemplo)\n```\nO `modelo.md` só é lido quando a skill precisa dele.\n\n# Cuidados\n- Campo com nome errado é ignorado sem aviso.\n- Uma skill, uma tarefa: skill que faz tudo nunca dispara na hora certa.\n- Teste com `/nome` antes de confiar que ele vai usar sozinho.\n\n# Exercício\nDesenhe (no mapa mental ou no notebook) as 3 skills que mais ajudariam no MyKhaos e onde cada uma ficaria: no projeto ou só suas.\n\n> Dica: comece com **três** skills, das tarefas que você mais repete. Uma gaveta com trinta receitas dá mais trabalho para achar do que para cozinhar.\n\n# Prompt para praticar\n> Quero organizar minhas skills do Claude Code. Para cada tarefa abaixo, diga se vira skill do projeto ou pessoal, o nome, a descrição e se precisa de arquivos de apoio: [liste as tarefas]",
        "fontes": [
-        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/pt/skills",
         "https://github.com/anthropics/skills",
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -3513,8 +3513,8 @@
        "nome": "Comandos que mais ajudam a economizar",
        "pagina": "# Explicação\nOs comandos certos na hora certa, sem gastar texto explicando.\n\n- `/clear`: conversa nova (troca de assunto).\n- `/compact [o que guardar]`: resume a conversa.\n- `/rename` e `/resume`: dão nome e voltam a uma sessão.\n- `/rewind`: volta a conversa e o código a um ponto anterior.\n- `/context`: o que está ocupando espaço.\n- `/usage`: uso do plano e recomendações.\n- `/model` troca o modelo; `/effort` troca o esforço.\n- `/plan`: planeja antes de mexer (evita retrabalho).\n- `/mcp`: desliga servidores de ferramentas que você não está usando.\n- `/skills` e `/hooks`: mostram o que está ligado.\n\n# Exemplo\nRotina de uma tarefa: `/plan` → aprovar → construir → testar → `/clear`.\n\n# Cuidados\n- O comando só funciona no começo da mensagem.\n- Na web e no celular alguns comandos não aparecem ou funcionam diferente; para trocar de assunto, abra uma sessão nova.\n- Uma skill com o mesmo nome de um comando toma o lugar dele.\n\n# Exercício\nMonte a sua \"cola\" com 5 comandos e a situação de uso de cada um, e guarde no notebook.\n\n> Dica: escreva os seus cinco comandos num papel ao lado da tela. Em uma semana você não precisa mais dele.\n\n# Prompt para praticar\n> Monte uma cola de bolso com os comandos com / do Claude Code que mais ajudam a gastar menos, com uma linha de quando usar cada um, para eu consultar no dia a dia.",
        "fontes": [
-        "https://code.claude.com/docs/en/commands",
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/commands",
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3567,7 +3567,7 @@
        "nome": "Atalhos do teclado no terminal",
        "pagina": "# Explicação\nControlar o Claude sem digitar: interromper, voltar e mudar de modo.\n\n- **Esc**: interrompe a resposta na hora (ele guarda o que já fez). Use assim que ele for pelo caminho errado.\n- **Esc Esc**: com o campo vazio, abre o menu para voltar a um ponto anterior; com texto, limpa o rascunho.\n- **Shift+Tab**: troca o modo (Manual, Aceitar edições, Plano...).\n- **Ctrl+C**: interrompe; com o campo vazio, apertar duas vezes sai.\n- **Ctrl+R**: procura pedidos antigos.\n- **Ctrl+O**: mostra os detalhes do que ele fez.\n- **Ctrl+B**: manda um comando demorado para o segundo plano.\n- **Ctrl+T**: mostra ou esconde a lista de tarefas dele.\n- **Ctrl+G**: abre o pedido no seu editor de texto (bom para pedidos longos).\n- **Ctrl+V**: cola uma imagem (print). No Windows, use **Alt+V**.\n- No começo da mensagem: `/` chama comando ou skill; `!` roda um comando do terminal direto; `@` cita um arquivo.\n\n# Exemplo\nEle começou a reescrever o arquivo inteiro e você queria só uma linha: **Esc** e escreva \"só a linha 42\". Errou feio? **Esc Esc** e volte ao ponto antes do erro.\n\n# Cuidados\n- Os atalhos variam conforme o terminal (no Mac, os que usam Alt precisam de um ajuste no terminal).\n- Na web e no celular não há esses atalhos: lá você usa os botões da tela.\n- `!` roda o comando de verdade no seu computador: confira antes de apertar Enter.\n\n# Exercício\nNuma sessão de teste, use Esc para interromper uma resposta e Esc Esc para voltar. Anote o que aconteceu com os arquivos.\n\n> Dica: aprenda primeiro o **Esc**. É o atalho que mais economiza, porque para o erro no começo.\n\n# Prompt para praticar\n> Me ensine os 8 atalhos de teclado mais úteis do Claude Code no terminal, em ordem de importância, com uma situação real para cada um.",
        "fontes": [
-        "https://code.claude.com/docs/en/interactive-mode"
+        "https://code.claude.com/docs/pt/interactive-mode"
        ],
        "perguntas": [
         {
@@ -3620,8 +3620,8 @@
        "nome": "Modelo e esforço certos para cada tarefa",
        "pagina": "# Explicação\nNão usar um caminhão para levar um envelope.\n\n`/model` troca o modelo e guarda a escolha para as próximas sessões:\n- `haiku`: rápido e econômico, para tarefas simples;\n- `sonnet`: o dia a dia de programação;\n- `opus`: problemas difíceis e decisões grandes (é o padrão nas assinaturas);\n- `opusplan`: usa o opus para planejar e o sonnet para executar;\n- `fable`: o mais forte, para o trabalho mais longo e difícil. Gasta mais.\n\nO esforço e o resto:\n- `/effort` muda o quanto ele pensa: `low`, `medium`, `high`, `xhigh` ou `max`. Pensar também gasta, então esforço menor gasta menos.\n- `/effort auto` volta ao padrão do modelo.\n- Subagentes e skills podem ter modelo próprio (ex.: `model: haiku` para tarefas simples).\n- Troque de modelo no começo de uma tarefa, não no meio: a troca faz perder o desconto do cache.\n\n# Exemplo\nTrocar um texto na tela: `sonnet` com `/effort low`. Planejar a Carreira inteira: `opus` com esforço alto, no modo plano.\n\n# Cuidados\n- Modelo fraco demais para a tarefa sai mais caro: erra e precisa refazer.\n- O limite da sessão e o da semana valem para todos os modelos juntos: trocar de modelo não devolve o limite. Alguns planos têm ainda um limite semanal separado só para o Fable.\n- Na nuvem, use o nome direto (`/model sonnet`).\n\n# Exercício\nPara 5 tarefas do MyKhaos (corrigir um texto, módulo novo, curso, erro nas contas, ajuste de cor), escolha o modelo e o esforço e explique por quê.\n\n> Dica: suba um degrau por vez. Se o resultado não serviu, aumente **ou** o esforço **ou** o modelo, e veja qual dos dois resolveu.\n\n# Prompt para praticar\n> Vou listar tarefas do meu projeto. Para cada uma, recomende o modelo (haiku, sonnet ou opus) e o esforço (low a max) no Claude Code, pensando em gastar menos sem perder qualidade: [liste]",
        "fontes": [
-        "https://code.claude.com/docs/en/model-config",
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/model-config",
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3674,8 +3674,8 @@
        "nome": "Subagentes: quando economizam e quando gastam",
        "pagina": "# Explicação\nSaber quando vale a pena mandar um ajudante.\n\n- O subagente trabalha com **contexto próprio** e devolve só o resumo. A conversa principal fica limpa.\n- **Economiza** quando a tarefa gera muita saída: rodar testes, ler logs, procurar em muitos arquivos, ler documentação.\n- **Gasta mais** quando a tarefa é pequena: ele começa do zero, relê o que precisa e tem custo próprio.\n- Dá para escolher um modelo menor para ele (`model: haiku`).\n- Equipes de agentes (vários Claude trabalhando juntos) gastam muito mais: só para trabalhos grandes e bem separados.\n- No MyKhaos, a regra é: subagente só quando você pedir.\n\n# Exemplo\nBom uso: \"use um subagente para rodar todos os testes e me diga só o que falhou\". Mau uso: um subagente para trocar uma palavra num arquivo que já está aberto.\n\n# Cuidados\n- Ele não vê a sua conversa: o pedido precisa ser completo.\n- Vários subagentes ao mesmo tempo multiplicam o gasto.\n- O `/usage` mostra quanto os subagentes consumiram.\n\n# Exercício\nListe 3 tarefas do MyKhaos em que um subagente economizaria e 3 em que ele gastaria mais.\n\n> Dica: a conta é simples. Se o que ele vai **ler** é muito maior do que o que você quer **receber**, o subagente compensa.\n\n# Prompt para praticar\n> Explique quando um subagente do Claude Code economiza uso e quando gasta mais, e me ajude a escrever um subagente econômico (modelo pequeno, poucas ferramentas) para [tarefa].",
        "fontes": [
-        "https://code.claude.com/docs/en/sub-agents",
-        "https://code.claude.com/docs/en/costs"
+        "https://code.claude.com/docs/pt/sub-agents",
+        "https://code.claude.com/docs/pt/costs"
        ],
        "perguntas": [
         {
@@ -3728,8 +3728,8 @@
        "nome": "Ambientes na nuvem: rede, segredos e preparo",
        "pagina": "# Explicação\nEntender a \"máquina\" onde o Claude trabalha quando você usa a web ou o celular, e configurar só o necessário.\n\n- Toda sessão na nuvem roda num **ambiente**. Se você não criou nenhum, ela usa o **Default**.\n\nO ambiente guarda:\n- **Acesso à rede** (Network access): `None` (nada), `Limited` (o padrão: npm, GitHub e outros endereços já liberados, mais os domínios que você listar) ou `Full` (qualquer site).\n- **Variáveis de ambiente**: configurações no formato `NOME=valor`. Quem usa o ambiente consegue ler.\n- **Segredos de rede** (Network secrets): chaves de API que o Claude usa **sem ver**. A chave é colocada só nos pedidos para o endereço que você indicar.\n- **Script de preparo** (Setup script): instala ferramentas antes de o Claude começar. Ele não enxerga as variáveis nem os segredos.\n\nComo isso se comporta:\n- O script roda na primeira sessão. Se terminar em até uns 5 minutos, a máquina pronta fica guardada e as próximas sessões já começam com tudo instalado. Ele roda de novo quando você muda o script ou a rede, e quando a cópia guardada vence, o que leva uns 2 dias.\n- Onde mexer: em claude.ai/code, no seletor de ambiente embaixo da caixa de mensagem; numa sessão aberta, na setinha depois do título, em **Edit cloud environment**.\n- Vai junto o que está no repositório (`CLAUDE.md`, `.claude/skills`, `.claude/settings.json`). O que está só no seu computador não vai.\n\n# Exemplo\nO MyKhaos usa o ambiente Default, com rede `Limited` e sem script de preparo: o npm e o GitHub já vêm liberados, e o navegador de testes já vem instalado.\n\n# Cuidados\n- **Nunca cole chave ou senha no chat** nem numa variável de ambiente: use os Segredos de rede.\n- Libere só os domínios de que a tarefa precisa; `Full` só se for mesmo necessário.\n- Script de preparo com erro impede a sessão de começar: use `|| true` no que não for essencial.\n\n# Exercício\nAbra o seletor de ambiente em claude.ai/code e confira qual ambiente o MyKhaos usa e qual nível de rede ele tem.\n\n> Dica: se um site necessário for recusado, libere **só aquele** domínio. É mais seguro do que abrir a rede inteira.\n\n# Prompt para praticar\n> Me explique, como para um iniciante, o que é um ambiente na nuvem do Claude Code (rede, variáveis, segredos, script de preparo) e quando eu precisaria mudar cada um num projeto pessoal.",
        "fontes": [
-        "https://code.claude.com/docs/en/cloud-environments",
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/cloud-environments",
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -3782,8 +3782,8 @@
        "nome": "A rotina econômica do MyKhaos",
        "pagina": "# Explicação\nJuntar tudo numa rotina que você já usa, entendendo por que cada parte economiza.\n\n- **Orçamento por dia** (até 10% do limite semanal): o combinado do CLAUDE.md.\n- **A Central é a memória:** ideias e decisões ficam em `docs/CENTRAL.md`, não na conversa. Assim dá para limpar a conversa sem perder nada.\n- **Um documento por item** em `docs/futuro/`: o Claude abre só o do item.\n- **Anotar → especificar → aprovar → construir → testar:** aprovar antes evita construir errado.\n- **Uma sessão por pacote** e PRs pequenos: conversas curtas e fáceis de revisar.\n- **Tamanho P, M ou G** antes de construir: avisa o que é caro.\n- **Prévia visual só quando a tela muda bastante:** é das partes mais caras.\n- **Mensagem pronta** para a próxima sessão: começa sem reexplicar.\n\n# Exemplo\nFim de um pacote: o Claude manda o link do PR e a mensagem pronta do próximo. Você mescla, abre uma sessão nova e cola a mensagem. A conversa nova começa leve e já sabe o que fazer.\n\n# Cuidados\n- Conversa que mistura vários assuntos fica cara: separe em itens na Central.\n- Se a sessão ficou longa, peça um resumo e comece outra.\n- Teste no celular você mesmo quando puder: os testes no navegador feitos pelo Claude gastam bastante.\n\n# Exercício\nEscreva a mensagem que você colaria para começar uma sessão nova sobre o próximo item da sua fila.\n\n> Dica: no fim de cada sessão, peça: \"escreva a mensagem que eu devo colar para continuar isto amanhã\". É a ponte entre duas conversas curtas.\n\n# Prompt para praticar\n> Revise a minha rotina de trabalho com o Claude (vou descrever) e aponte onde ainda estou gastando uso sem necessidade, com uma sugestão prática para cada ponto: [descreva]",
        "fontes": [
-        "https://code.claude.com/docs/en/costs",
-        "https://code.claude.com/docs/en/memory"
+        "https://code.claude.com/docs/pt/costs",
+        "https://code.claude.com/docs/pt/memory"
        ],
        "perguntas": [
         {
@@ -4743,7 +4743,7 @@
        "fontes": [
         "https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/how-tool-use-works",
         "https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/tool-runner",
-        "https://code.claude.com/docs/en/agent-sdk/overview",
+        "https://code.claude.com/docs/pt/agent-sdk/overview",
         "https://platform.claude.com/docs/pt-BR/managed-agents/overview"
        ],
        "perguntas": [
@@ -5158,8 +5158,8 @@
        "nome": "O caminho de uma mudança",
        "pagina": "# Explicação\nToda mudança séria passa pelas mesmas estações. O tamanho muda, a ordem não:\n\n1. **Ideia:** o que incomoda e para quem.\n2. **Especificação:** o que é \"pronto\", por escrito.\n3. **Construção:** num branch separado, em pedaços pequenos.\n4. **Conferência:** testes e a tela funcionando.\n5. **Revisão:** alguém que **não** construiu olha o resultado.\n6. **Publicação:** o PR é aprovado e vai para o ar.\n7. **Acompanhamento:** está funcionando para quem usa?\n\nO que muda com o tamanho é quanto tempo você fica em cada estação. Trocar uma cor passa por todas em cinco minutos. Um módulo novo leva dias.\n\nE há dois tipos de controle. Vale saber qual você está usando:\n\n- **Pedido:** a conversa, o `CLAUDE.md`, uma skill. Ele costuma seguir.\n- **Trava:** teste automático, permissão negada, hook, proteção do branch. Acontece sempre, com ou sem a boa vontade dele.\n\n# Exemplo\n\"Quero ver quanto falta para a meta no Início\", no MyKhaos:\n\n1. Ideia: hoje preciso abrir duas telas.\n2. Especificação: um cartão com a meta do mês e o que falta. Sem meta, o cartão não aparece.\n3. Construção: branch novo; primeiro a conta, depois o cartão.\n4. Conferência: teste da conta e um print no tamanho do celular.\n5. Revisão: outra conversa lê o diff contra a especificação.\n6. Publicação: PR, testes do GitHub verdes, merge.\n7. Acompanhamento: abrir o app no celular no dia seguinte.\n\n# Cuidados\n- Pular a estação 2 é o erro mais caro. O tempo volta em dobro, em correção.\n- \"Funcionou aqui\" não é a estação 4. Conferência deixa prova: teste, print, número.\n- Processo pesado em mudança pequena também é erro. Uma palavra errada na tela não precisa de especificação.\n\n# Exercício\nPense na última mudança que deu errado num projeto seu. Em que estação o problema nasceu e em que estação ele foi descoberto?\n\nPista: quanto mais longe uma da outra, mais caro ficou.\n\n> Dica: escreva as sete estações no `CLAUDE.md` em uma linha cada. O Claude passa a dizer em qual está, e você percebe quando ele pula uma.\n\n# Prompt para praticar\n> Quero fazer esta mudança no meu projeto: [descreva]. Antes de mexer, me diga o tamanho dela (pequena, média ou grande) e o que vamos fazer em cada etapa: especificar, construir, conferir, revisar e publicar. Corte o que for exagero para esse tamanho.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
-        "https://code.claude.com/docs/en/common-workflows",
+        "https://code.claude.com/docs/pt/best-practices",
+        "https://code.claude.com/docs/pt/common-workflows",
         "https://www.youtube.com/watch?v=gv0WHhKelSE",
         "https://www.youtube.com/watch?v=6eBSHbLKuN0"
        ],
@@ -5214,7 +5214,7 @@
        "nome": "A entrevista que vira especificação",
        "pagina": "# Explicação\nQuase todo retrabalho nasce de uma coisa que você **sabia e não disse**. O jeito mais fácil de tirar isso da cabeça é ser entrevistado.\n\nO método tem três tempos:\n\n1. **Entrevista.** Você conta a ideia e pede que ele pergunte até conseguir escrever a especificação.\n2. **Documento.** Ele grava tudo num arquivo, o `SPEC.md`. Você lê e corrige. É a hora mais barata de mudar de ideia.\n3. **Conversa nova.** A construção começa numa sessão limpa, só com o documento.\n\nPor que conversa nova? Porque a entrevista ficou cheia de opções descartadas. Quem constrói precisa da decisão, não da discussão.\n\nUma boa especificação cabe em uma página:\n\n- **Problema:** o que incomoda hoje.\n- **O que faz:** em frases que dá para ver acontecendo.\n- **Casos estranhos:** vazio, erro, valor enorme, sem internet.\n- **Fora do escopo:** o que **não** vamos fazer agora.\n- **Pronto quando:** a lista que você vai conferir.\n\n# Exemplo\n```\n# Cartão \"Falta para a meta\"\n\nProblema: abro 2 telas para saber\nquanto ainda posso gastar.\n\nO que faz\n- Mostra a meta e quanto falta.\n- Passou da meta: mostra quanto.\n\nCasos estranhos\n- Sem meta: o cartão não aparece.\n- Meta zero: conta como sem meta.\n\nFora do escopo\n- Criar meta pelo cartão.\n\nPronto quando\n- Teste da conta cobre os 4 casos.\n- Print no celular aprovado.\n```\n\n# Cuidados\n- Se ele perguntou só o óbvio, diga: \"pergunte sobre os casos que eu esqueci\".\n- \"Bonito\", \"rápido\" e \"fácil\" não são conferíveis. Troque por algo que se vê: \"abre em um toque\".\n- Especificação de dez páginas ninguém lê, nem ele. Se cresceu, são duas mudanças.\n\n# Exercício\nTransforme em frase conferível:\n1. \"O app tem que ser rápido.\"\n2. \"O formulário tem que ser simples.\"\n3. \"Não pode perder dados.\"\n\nRespostas possíveis: 1. \"A lista aparece em até um segundo com mil itens.\" 2. \"Dá para salvar preenchendo só dois campos.\" 3. \"Fechar o app no meio e abrir de novo mantém o que foi digitado.\"\n\n> Dica: a parte \"Fora do escopo\" é a que mais economiza. Ela segura a vontade dele, e a sua, de aproveitar para mexer em mais uma coisinha.\n\n# Prompt para praticar\n> Quero isto no meu projeto: [ideia em uma frase]. Ainda não pensei nos detalhes. Me entreviste, poucas perguntas por vez, até você conseguir escrever a especificação. Pergunte principalmente sobre casos estranhos e sobre o que fica de fora. No fim, grave em SPEC.md, com no máximo uma página, e pare.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices"
+        "https://code.claude.com/docs/pt/best-practices"
        ],
        "perguntas": [
         {
@@ -5267,8 +5267,8 @@
        "nome": "Fatias pequenas: uma entrega por vez",
        "pagina": "# Explicação\nImagine 40 arquivos mudados de uma vez e um erro no meio. Onde está? Agora imagine 3 arquivos. Pronto: achou.\n\nTrabalhe em **fatias**. Cada fatia é uma mudança pequena que **funciona sozinha** e pode ser publicada.\n\nO erro comum é fatiar por camada: primeiro todo o banco, depois toda a lógica, depois toda a tela. Assim, nada funciona até o último dia.\n\nFatie por **uso**: a menor coisa que já ajuda alguém, de ponta a ponta. Depois a próxima.\n\nSinais de que a fatia está grande demais:\n\n- Você precisa da palavra \"e\" duas vezes para descrever.\n- A lista de conferência passa de cinco itens.\n- Ele precisa resumir a conversa no meio do trabalho.\n\n# Exemplo\n\"Metas de gasto por categoria\" em fatias:\n\n1. Cadastrar uma meta e ver na lista. **Já dá para usar.**\n2. Mostrar quanto falta em cada uma.\n3. Avisar quando passar de 80%.\n4. Repetir a meta no mês seguinte.\n\nCada linha vira um branch e um PR. Se você enjoar na fatia 2, ficou com algo que funciona.\n\n# Cuidados\n- Não misture arrumação com novidade. Um PR arruma, outro PR acrescenta. Misturado, ninguém sabe o que quebrou.\n- Um commit por passo que funciona. É o seu ponto de volta.\n- Fatia pequena não é fatia malfeita. Ela tem teste e revisão como qualquer outra.\n\n# Exercício\nFatie em três entregas, cada uma útil sozinha: \"quero exportar meus gastos para planilha, escolhendo o período, e mandar por e-mail\".\n\nResposta possível: 1. Baixar tudo num arquivo. 2. Escolher o período. 3. Mandar por e-mail.\n\n> Dica: pergunte \"o que eu publicaria se só tivesse hoje?\". A resposta é a primeira fatia.\n\n# Prompt para praticar\n> Leia o SPEC.md. Divida a construção em fatias que funcionem sozinhas e possam ser publicadas uma a uma, da mais útil para a menos útil. Para cada fatia, diga o que a pessoa passa a conseguir fazer e como conferir. Não comece a construir.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
-        "https://code.claude.com/docs/en/common-workflows"
+        "https://code.claude.com/docs/pt/best-practices",
+        "https://code.claude.com/docs/pt/common-workflows"
        ],
        "perguntas": [
         {
@@ -5321,8 +5321,8 @@
        "nome": "Dê a ele um jeito de conferir",
        "pagina": "# Explicação\nSe só você consegue ver que está errado, **você** é o teste. Ele faz, você olha, reclama, ele refaz. Cansa e gasta.\n\nQuando ele tem uma conferência que diz **passou ou falhou**, ele mesmo roda, lê o erro e conserta antes de chamar você. É a mudança que mais melhora o resultado.\n\nConferências que ele consegue usar sozinho:\n\n- Testes automáticos: `npm test`.\n- Montagem do projeto: `npm run build`.\n- Um print da tela, comparado com a imagem que você aprovou.\n- Uma conta com resposta conhecida: \"com estes três gastos, o total tem que dar 153,40\".\n\nDois comandos ajudam:\n\n- `/verify` pede que ele **abra e use** o programa, em vez de confiar só nos testes.\n- `/goal` define uma condição de chegada. Ele continua trabalhando até ela ser verdade.\n\n# Exemplo\nPedido fraco: \"arrume o filtro de datas\".\n\nPedido com conferência:\n```\nO filtro \"este mês\" deixa de fora\nos gastos do dia 31.\n\n1. Escreva um teste que mostre\n   o erro. Rode e veja falhar.\n2. Corrija.\n3. Rode npm test e npm run build.\n4. Me mostre a saída dos dois.\n```\nCom chegada definida:\n```\n/goal todos os testes passam e\no build termina sem erro, ou\npare depois de 10 tentativas\n```\n\n# Cuidados\n- Peça a **evidência**, não a opinião: a saída do teste, o print, o número.\n- No `/goal`, quem julga lê a conversa; não roda nada por conta própria. Por isso a condição precisa aparecer na tela, como o resultado do teste.\n- Sempre ponha um limite, como \"ou pare depois de 10 tentativas\". Meta impossível também gasta.\n- Olho vivo no atalho: teste apagado ou afrouxado também \"passa\". Diga que os testes não podem mudar.\n\n# Exercício\nInvente uma conferência de passou ou falhou para cada pedido:\n1. \"Deixe o botão maior no celular.\"\n2. \"A busca precisa ignorar acento.\"\n3. \"O app tem que abrir sem internet.\"\n\nRespostas possíveis: 1. Print no tamanho do celular com o botão de pelo menos 44 pontos. 2. Teste: buscar \"pao\" acha \"pão\". 3. Desligar a rede no navegador de teste e abrir a tela inicial.\n\n> Dica: guarde os comandos de conferência no `CLAUDE.md`. Uma linha (\"antes de dizer que terminou, rode X e Y\") rende em todas as conversas.\n\n# Prompt para praticar\n> Quero esta mudança: [descreva]. Antes de começar, proponha como você vai provar que ficou certo, com conferências que deem passou ou falhou e que você mesmo consiga rodar. Espere o meu ok. No fim, me mostre a saída de cada uma, sem resumir.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
-        "https://code.claude.com/docs/en/goal"
+        "https://code.claude.com/docs/pt/best-practices",
+        "https://code.claude.com/docs/pt/goal"
        ],
        "perguntas": [
         {
@@ -5375,7 +5375,7 @@
        "nome": "Teste primeiro, código depois",
        "pagina": "# Explicação\nTeste automático é um programa pequeno que usa o seu programa e confere a resposta. Escrito uma vez, ele vigia **para sempre**.\n\nA ordem que funciona melhor com o Claude é a contrária da intuição:\n\n1. **Escrever o teste** com o resultado que você quer.\n2. **Rodar e ver falhar.** Sim, ver falhar: isso prova que o teste testa.\n3. **Escrever o código** até passar.\n4. **Arrumar** o código, com o teste vigiando.\n\nPor que é tão bom com o Claude? Porque o teste é a sua especificação escrita de um jeito que ele não consegue interpretar errado.\n\nE você não precisa ler código para participar: você dá os **casos**. \"Se eu digitar 1.234,50, tem que dar mil duzentos e trinta e quatro e cinquenta.\"\n\n# Exemplo\nArquivo `valor.test.js`, escrito primeiro:\n```\nimport test from \"node:test\";\nimport assert\n  from \"node:assert/strict\";\nimport { lerValor }\n  from \"./valor.js\";\n\ntest(\"vírgula: centavos\", () => {\n  const v = lerValor(\"23,90\");\n  assert.equal(v, 23.9);\n});\n\ntest(\"ponto: milhar\", () => {\n  const v = lerValor(\"1.234,50\");\n  assert.equal(v, 1234.5);\n});\n```\nArquivo `valor.js`, escrito depois:\n```\nexport function lerValor(texto) {\n  const limpo = texto\n    .replaceAll(\".\", \"\")\n    .replace(\",\", \".\");\n  return Number(limpo);\n}\n```\nPara rodar todos os testes da pasta:\n```\nnode --test\n```\n\n# Cuidados\n- Teste que nunca falhou é suspeito. Peça para ver a falha antes do conserto.\n- Teste o que importa: dinheiro, datas, dados que não podem sumir. Cor de botão, não.\n- Mudou a regra de propósito? Aí o teste muda junto, e isso precisa estar **dito** no PR.\n\n# Exercício\nCom o código acima, o que acontece se alguém digitar \"23.90\", com ponto? O que você faria?\n\nResposta: vira 2.390. O ponto foi tratado como milhar. Escreva mais um teste com esse caso, veja falhar e só então peça o conserto.\n\n> Dica: quando ele perguntar \"o que mais devo testar?\", responda com a sua vida: o dia 31, o mês virando, o valor zero, o texto vazio, o emoji.\n\n# Prompt para praticar\n> Quero uma função que faça isto: [descreva]. Antes do código, escreva os testes com estes casos: [três casos com a resposta certa]. Acrescente os casos estranhos que eu esqueci e me explique cada um em uma linha. Rode para eu ver falhar. Só então escreva a função, sem mudar os testes.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
+        "https://code.claude.com/docs/pt/best-practices",
         "https://nodejs.org/api/test.html"
        ],
        "perguntas": [
@@ -5429,8 +5429,8 @@
        "nome": "Investigar um defeito sem chutar",
        "pagina": "# Explicação\nO pior jeito de consertar é pedir \"arruma aí\". Ele vai mudar alguma coisa plausível, o sintoma some por uns dias e volta.\n\nO jeito certo parece trabalho de médico:\n\n1. **Sintoma:** o que você viu, com as palavras exatas do erro.\n2. **Repetir:** os passos que fazem acontecer. Sem isso, ninguém sabe se curou.\n3. **Causa:** por que acontece. Peça que ele **prove**, mostrando a linha e o porquê.\n4. **Teste:** um teste que falha por causa do defeito.\n5. **Conserto:** a menor mudança que resolve a causa.\n6. **Vizinhos:** o mesmo erro existe em outro lugar?\n\n\"Funcionava na semana passada\"? Então a pergunta é **qual mudança** quebrou. O Git tem uma busca pronta para isso, o `git bisect`: ele testa versões no meio do caminho até sobrar uma. Peça ao Claude para conduzir.\n\n# Exemplo\nPedido fraco: \"o total está errado, conserta\".\n\nPedido bom:\n```\nSintoma: em dezembro, o total do\nInício mostra 230 e a lista\nde gastos soma 275.\n\nComo repetir: abrir o Início com\num gasto no dia 31.\n\nAche a causa e me mostre a linha.\nNão mude nada ainda.\n```\n\n# Cuidados\n- Duas correções seguidas falharam? **Pare.** A conversa está cheia de hipóteses erradas. Comece outra, contando só o sintoma e o que já foi descartado.\n- Desconfie de \"por garantia, também mudei\". Conserto tem uma causa e uma mudança.\n- Mensagem de erro se **cola inteira**. Resumida, ela perde a pista.\n\n# Exercício\nReescreva como um bom relato: \"o app travou ontem\".\n\nResposta possível: \"Ontem, no celular, toquei em salvar no Diário com a internet desligada. A tela ficou branca. Repeti três vezes e sempre acontece. Com internet, salva normal.\"\n\n> Dica: \"funciona em A, mas não em B\" vale ouro. A diferença entre os dois costuma ser a causa.\n\n# Prompt para praticar\n> Tenho um defeito. Sintoma: [o que vi, com o texto do erro]. Como repetir: [passos]. Quando começou: [data ou \"não sei\"]. Levante três hipóteses, diga como descartar cada uma e investigue. Quando achar a causa, mostre a prova e pare: quero aprovar antes do conserto.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
-        "https://code.claude.com/docs/en/common-workflows",
+        "https://code.claude.com/docs/pt/best-practices",
+        "https://code.claude.com/docs/pt/common-workflows",
         "https://git-scm.com/docs/git-bisect"
        ],
        "perguntas": [
@@ -5484,8 +5484,8 @@
        "nome": "Mexer em código antigo com segurança",
        "pagina": "# Explicação\nCódigo antigo guarda decisões que ninguém lembra. Aquela linha estranha pode ser bobagem. Ou pode ser o conserto de um problema de dois anos atrás.\n\nPor isso a ordem é: **entender, proteger, mudar**.\n\n1. **Entender.** Peça a explicação e o histórico: \"por que isto é assim? Procure no Git quando entrou\".\n2. **Proteger.** Antes de mudar, escreva testes que registram o que ele faz **hoje**, mesmo o que parece esquisito.\n3. **Mudar.** Em passos pequenos, com os testes passando a cada um.\n\nArrumar o código sem mudar o que ele faz tem nome: **refatorar**. Se o comportamento mudou, não é refatorar, é outra coisa, e precisa ser dito.\n\nE a pergunta mais importante vem antes de todas: **precisa mesmo mexer?** Código feio que funciona, que ninguém toca, pode ficar em paz.\n\n# Exemplo\n```\nLeia src/finance.ts, sem mudar.\n\n1. O que cada parte faz, em\n   português simples.\n2. Quem usa este arquivo.\n3. O que parece estranho e a\n   razão provável, olhando o\n   histórico do Git.\n4. O que não tem teste hoje.\n```\nSó depois da resposta você decide se vale arrumar, e o quê.\n\n# Cuidados\n- \"Aproveitei e modernizei\" num arquivo de dinheiro é pedido de confusão. Uma mudança, um motivo.\n- Apagou código que \"ninguém usa\"? Peça a prova: a busca que mostra zero usos.\n- Dados salvos por versões antigas continuam existindo. Mudou o formato, precisa de conversão.\n\n# Exercício\nEle achou uma linha que soma 1 ao mês e diz que é erro. Que duas coisas você pede antes de deixar apagar?\n\nResposta: o motivo no histórico do Git e um teste que mostre o que muda sem a linha. Em JavaScript os meses começam no zero, então a linha pode estar certíssima.\n\n> Dica: peça para ele escrever o que descobriu num comentário curto ou no documento do módulo. A próxima pessoa que vai se perguntar \"por que isto é assim?\" é você.\n\n# Prompt para praticar\n> Preciso mexer neste arquivo antigo: [arquivo], por este motivo: [motivo]. Primeiro explique o que ele faz e quem depende dele. Depois escreva testes que registrem o comportamento de hoje, sem julgar se é bonito. Me mostre os dois e espere. A mudança vem depois, no menor número de linhas possível.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
-        "https://code.claude.com/docs/en/common-workflows"
+        "https://code.claude.com/docs/pt/best-practices",
+        "https://code.claude.com/docs/pt/common-workflows"
        ],
        "perguntas": [
         {
@@ -5536,9 +5536,9 @@
       },
       {
        "nome": "Três jeitos de voltar atrás",
-       "pagina": "# Explicação\nQuem sabe voltar tem coragem de tentar. Há três redes, uma para cada altura da queda:\n\n1. **Agora há pouco, na conversa: `/rewind`** (ou a tecla Esc duas vezes). Volta a conversa, os arquivos ou os dois para um ponto anterior. É o desfazer do dia a dia.\n2. **Antes de publicar: o Git.** Cada commit é um ponto de volta. O branch inteiro pode ser jogado fora, e o `main` nem fica sabendo.\n3. **Depois de publicar: `git revert`.** Cria um commit novo que **desfaz** o antigo. O histórico fica inteiro, com o erro e o conserto.\n\nO `/rewind` tem limites que você precisa conhecer. Ele acompanha os arquivos que o **Claude editou** com as ferramentas dele. Arquivo que só foi mexido por um comando do terminal não volta. E ele guarda os 100 pontos mais recentes, por cerca de 30 dias.\n\nPor isso a regra: `/rewind` é conforto, **o Git é a segurança**.\n\n# Exemplo\n- \"Essa última ideia ficou ruim\": `/rewind` e escolha o ponto.\n- \"Este branch inteiro não presta\": abandone o branch e comece outro.\n- \"Publiquei e quebrou\": reverta o PR no GitHub, com o botão **Revert**, e respire. Depois investigue com calma.\n\nUm pedido que serve para o terceiro caso:\n```\nO PR 214 quebrou a tela de Notas.\nCrie um PR que só desfaz ele, com\ngit revert. Não conserte nada\njunto.\n```\n\n# Cuidados\n- Voltar o código **não volta os dados**. Se a versão ruim gravou algo errado, isso continua lá.\n- Desconfie de `git reset --hard` e de \"force push\": eles apagam histórico. Peça sempre a alternativa que preserva.\n- Reverter não é derrota. É a resposta mais rápida para quem está usando.\n\n# Exercício\nQual rede você usa?\n1. O Claude mudou três arquivos e você não gostou, há dois minutos.\n2. O site publicado está com a tela branca.\n3. Há dois dias você experimenta uma ideia num branch e desistiu.\n\nRespostas: 1. `/rewind`. 2. `git revert` pelo PR. 3. Abandonar o branch.\n\n> Dica: antes de um pedido arriscado, faça um commit. Custa dez segundos e transforma qualquer desastre em \"volta para o último commit\".\n\n# Prompt para praticar\n> Quero treinar como voltar atrás, num repositório de teste. Crie três situações: uma mudança feita agora, um branch que não presta e um commit já publicado que quebrou algo. Em cada uma, me deixe escolher a saída e depois diga se acertei e o que eu perderia com as outras.",
+       "pagina": "# Explicação\nQuem sabe voltar tem coragem de tentar. Há três redes, uma para cada altura da queda:\n\n1. **Agora há pouco, na conversa:** `/rewind` (ou a tecla Esc duas vezes). Volta a conversa, os arquivos ou os dois para um ponto anterior. É o desfazer do dia a dia.\n2. **Antes de publicar:** o Git. Cada commit é um ponto de volta. O branch inteiro pode ser jogado fora, e o `main` nem fica sabendo.\n3. **Depois de publicar:** `git revert`. Cria um commit novo que **desfaz** o antigo. O histórico fica inteiro, com o erro e o conserto.\n\nO `/rewind` tem limites que você precisa conhecer. Ele acompanha os arquivos que o **Claude editou** com as ferramentas dele. Arquivo que só foi mexido por um comando do terminal não volta. E ele guarda os 100 pontos mais recentes, por cerca de 30 dias.\n\nPor isso a regra: `/rewind` é conforto, **o Git é a segurança**.\n\n# Exemplo\n- \"Essa última ideia ficou ruim\": `/rewind` e escolha o ponto.\n- \"Este branch inteiro não presta\": abandone o branch e comece outro.\n- \"Publiquei e quebrou\": reverta o PR no GitHub, com o botão **Revert**, e respire. Depois investigue com calma.\n\nUm pedido que serve para o terceiro caso:\n```\nO PR 214 quebrou a tela de Notas.\nCrie um PR que só desfaz ele, com\ngit revert. Não conserte nada\njunto.\n```\n\n# Cuidados\n- Voltar o código **não volta os dados**. Se a versão ruim gravou algo errado, isso continua lá.\n- Desconfie de `git reset --hard` e de \"force push\": eles apagam histórico. Peça sempre a alternativa que preserva.\n- Reverter não é derrota. É a resposta mais rápida para quem está usando.\n\n# Exercício\nQual rede você usa?\n1. O Claude mudou três arquivos e você não gostou, há dois minutos.\n2. O site publicado está com a tela branca.\n3. Há dois dias você experimenta uma ideia num branch e desistiu.\n\nRespostas: 1. `/rewind`. 2. `git revert` pelo PR. 3. Abandonar o branch.\n\n> Dica: antes de um pedido arriscado, faça um commit. Custa dez segundos e transforma qualquer desastre em \"volta para o último commit\".\n\n# Prompt para praticar\n> Quero treinar como voltar atrás, num repositório de teste. Crie três situações: uma mudança feita agora, um branch que não presta e um commit já publicado que quebrou algo. Em cada uma, me deixe escolher a saída e depois diga se acertei e o que eu perderia com as outras.",
        "fontes": [
-        "https://code.claude.com/docs/en/checkpointing",
+        "https://code.claude.com/docs/pt/checkpointing",
         "https://git-scm.com/docs/git-revert/pt_BR"
        ],
        "perguntas": [
@@ -5593,7 +5593,7 @@
        "pagina": "# Explicação\nO diff mostra o que mudou: linha **verde** entrou, linha **vermelha** saiu. Você não precisa entender cada uma para fazer uma revisão útil.\n\nLeia de longe para perto, com cinco perguntas:\n\n1. **Quantos arquivos?** Pedi uma cor e mudaram doze? Pare e pergunte.\n2. **Quais arquivos?** Os nomes contam muito. Por que mexeu em `data.ts`, onde ficam os dados, se o pedido era um botão?\n3. **Algo sumiu?** Muita linha vermelha sem explicação, principalmente em arquivo de **teste**, é alerta.\n4. **Entrou algo perigoso?** Procure chave, senha, endereço de site desconhecido, pacote novo.\n5. **Bate com o que foi dito?** Leia a descrição do PR e veja se há mudança que ela não conta.\n\nNo Claude Code, `/diff` mostra as mudanças atuais. No GitHub, é a aba de arquivos alterados do PR.\n\nE você pode pedir a tradução: \"explique este diff como se eu nunca tivesse programado\".\n\n# Exemplo\nO pedido foi \"trocar o texto do botão Salvar\". O PR traz:\n\n- `Botao.tsx`: 1 linha vermelha e 1 verde. **Esperado.**\n- `package.json`: um pacote novo. **Por quê?**\n- `salvar.test.ts`: 14 linhas vermelhas. **Por que o teste sumiu?**\n\nVocê não leu uma linha de código e já tem duas perguntas excelentes.\n\n# Cuidados\n- Diff gigante ninguém revisa de verdade. Peça para dividir.\n- Arquivos gerados, como o `package-lock.json`, mudam muito e costumam ser inofensivos. Pergunte quais são eles.\n- A explicação dele ajuda, mas quem explica é quem fez. Para o que importa, use a revisão da próxima aula.\n\n# Exercício\nAbra um PR antigo de um projeto seu no GitHub e responda às cinco perguntas. Leva menos de dez minutos.\n\n> Dica: comece pelos testes do diff. O nome de cada um diz, em português ou inglês simples, o que a mudança promete.\n\n# Prompt para praticar\n> Explique este PR para quem não programa: [link ou número]. Diga o que a pessoa que usa o app vai notar, o que cada arquivo mudado faz, qual é a mudança mais arriscada e se existe algo no diff que não está na descrição. Não diga se está bom: me dê as perguntas que eu deveria fazer.",
        "fontes": [
         "https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
-        "https://code.claude.com/docs/en/interactive-mode"
+        "https://code.claude.com/docs/pt/interactive-mode"
        ],
        "perguntas": [
         {
@@ -5644,11 +5644,11 @@
       },
       {
        "nome": "Um Claude revisa o outro",
-       "pagina": "# Explicação\nQuem escreveu um texto não vê os próprios erros. Com o Claude é igual: a conversa que construiu está cheia dos motivos dela e tende a achar tudo certo.\n\nA saída é revisar com **olhos novos**: outra conversa ou um subagente, que recebe só o resultado e a especificação.\n\nAs opções, da mais leve para a mais pesada:\n\n- **Pedido simples:** \"use um subagente para comparar o diff com o SPEC.md\". Barato e direto ao ponto.\n- **`/code-review`:** procura defeitos nas mudanças do seu branch, num contexto separado. Funciona em qualquer plano e conta no seu uso. Com `--fix`, ele aplica os consertos.\n- **`/simplify`:** não procura defeito. Procura código repetido e complicado demais.\n- **`/code-review ultra`:** revisão pesada, na nuvem, para mudança arriscada. Mostra o custo antes de começar: passadas as rodadas grátis, costuma ficar entre 5 e 25 dólares.\n\nDiga **o que importa** na revisão. Sem isso, ela volta com vinte detalhes de estilo e esconde o defeito de verdade no meio.\n\n# Exemplo\n```\nUse um subagente para revisar o\ndiff deste branch contra o\nSPEC.md.\n\n- Todo item de \"Pronto quando\"\n  foi feito?\n- Os casos estranhos têm teste?\n- Algo pode perder dados?\n\nIgnore estilo. Só aponte o que\nmuda o resultado, com arquivo e\nlinha.\n```\n\n# Cuidados\n- Revisor também erra, para os dois lados. Peça que ele **prove** cada achado, com o caso que quebra.\n- Revisão limpa não é garantia de que não há defeito. Ela diminui o risco; o teste e o seu uso completam.\n- Não faça revisão sem fim. Uma rodada, conserta o que importa, confere e publica.\n\n# Exercício\nA revisão trouxe quatro achados. Em que ordem você resolve?\n1. O nome de uma variável podia ser melhor.\n2. Salvar duas vezes seguidas cria dois gastos.\n3. Falta um comentário.\n4. Com a lista vazia, a tela quebra.\n\nResposta: 2 e 4 agora (dados repetidos e tela quebrada). 1 e 3 podem esperar ou nem precisam.\n\n> Dica: em mudança que mexe com dinheiro ou dados, faça a revisão **antes** de olhar você mesmo. Seu tempo vai para o que sobrou.\n\n# Prompt para praticar\n> Aja como revisor que não participou da construção. Compare as mudanças deste branch com o SPEC.md. Para cada problema, mostre o arquivo, a linha e um passo a passo que faz o erro aparecer. Se não conseguir montar o passo a passo, não inclua. Ordene do mais grave para o menos grave e ignore estilo.",
+       "pagina": "# Explicação\nQuem escreveu um texto não vê os próprios erros. Com o Claude é igual: a conversa que construiu está cheia dos motivos dela e tende a achar tudo certo.\n\nA saída é revisar com **olhos novos**: outra conversa ou um subagente, que recebe só o resultado e a especificação.\n\nAs opções, da mais leve para a mais pesada:\n\n- **Pedido simples:** \"use um subagente para comparar o diff com o SPEC.md\". Barato e direto ao ponto.\n- `/code-review`: procura defeitos nas mudanças do seu branch, num contexto separado. Funciona em qualquer plano e conta no seu uso. Com `--fix`, ele aplica os consertos.\n- `/simplify`: não procura defeito. Procura código repetido e complicado demais.\n- `/code-review ultra`: revisão pesada, na nuvem, para mudança arriscada. Mostra o custo antes de começar: passadas as rodadas grátis, costuma ficar entre 5 e 25 dólares.\n\nDiga **o que importa** na revisão. Sem isso, ela volta com vinte detalhes de estilo e esconde o defeito de verdade no meio.\n\n# Exemplo\n```\nUse um subagente para revisar o\ndiff deste branch contra o\nSPEC.md.\n\n- Todo item de \"Pronto quando\"\n  foi feito?\n- Os casos estranhos têm teste?\n- Algo pode perder dados?\n\nIgnore estilo. Só aponte o que\nmuda o resultado, com arquivo e\nlinha.\n```\n\n# Cuidados\n- Revisor também erra, para os dois lados. Peça que ele **prove** cada achado, com o caso que quebra.\n- Revisão limpa não é garantia de que não há defeito. Ela diminui o risco; o teste e o seu uso completam.\n- Não faça revisão sem fim. Uma rodada, conserta o que importa, confere e publica.\n\n# Exercício\nA revisão trouxe quatro achados. Em que ordem você resolve?\n1. O nome de uma variável podia ser melhor.\n2. Salvar duas vezes seguidas cria dois gastos.\n3. Falta um comentário.\n4. Com a lista vazia, a tela quebra.\n\nResposta: 2 e 4 agora (dados repetidos e tela quebrada). 1 e 3 podem esperar ou nem precisam.\n\n> Dica: em mudança que mexe com dinheiro ou dados, faça a revisão **antes** de olhar você mesmo. Seu tempo vai para o que sobrou.\n\n# Prompt para praticar\n> Aja como revisor que não participou da construção. Compare as mudanças deste branch com o SPEC.md. Para cada problema, mostre o arquivo, a linha e um passo a passo que faz o erro aparecer. Se não conseguir montar o passo a passo, não inclua. Ordene do mais grave para o menos grave e ignore estilo.",
        "fontes": [
-        "https://code.claude.com/docs/en/code-review-local",
-        "https://code.claude.com/docs/en/ultrareview",
-        "https://code.claude.com/docs/en/best-practices"
+        "https://code.claude.com/docs/pt/code-review-local",
+        "https://code.claude.com/docs/pt/ultrareview",
+        "https://code.claude.com/docs/pt/best-practices"
        ],
        "perguntas": [
         {
@@ -5701,8 +5701,8 @@
        "nome": "Segurança antes de publicar",
        "pagina": "# Explicação\nAntes de cada publicação importante, passe por cinco portas:\n\n1. **Segredos.** Há chave, senha ou token no código ou no histórico? O GitHub ajuda: a proteção de push barra vários tipos de chave antes de entrar.\n2. **Dados pessoais.** Nome, e-mail, valores reais em exemplo, print ou teste. Repositório público é público para sempre.\n3. **O que vem de fora.** Tudo o que alguém digita, importa ou cola pode estar errado ou ser malicioso. O programa confere antes de usar?\n4. **Pacotes novos.** Quem fez, é usado por muita gente, precisa mesmo?\n5. **Permissões.** O que cada chave, robô ou aplicativo pode fazer? Menos é melhor.\n\nO comando `/security-review` faz essa leitura nas mudanças do seu branch: procura entrada sem conferência, falha de acesso e dado exposto.\n\nTambém existe a segurança **do próprio trabalho**. O Claude Code lê páginas, documentos e comentários que podem trazer ordens escondidas. Por isso comandos arriscados pedem a sua aprovação, e o `/sandbox` cerca o que os comandos alcançam no computador.\n\n# Exemplo\n```\n/security-review\n```\nE um pedido para o que o comando não olha:\n```\nProcure no repositório inteiro,\nincluindo o histórico do Git:\n- chaves, senhas e tokens\n- e-mails e telefones reais\n- prints com dados de alguém\n\nSó liste onde está. Não copie o\nsegredo na resposta.\n```\n\n# Cuidados\n- Achou um segredo que já foi para o GitHub? Primeiro **invalide a chave** no serviço dela. Limpar o histórico vem depois.\n- Aprovar comando sem ler é o buraco mais comum. Não entendeu? Pergunte \"o que isto faz e o que pode dar errado?\".\n- Nenhuma ferramenta pega tudo. Ela diminui o risco; não assina embaixo.\n\n# Exercício\nO que está errado em cada caso?\n1. Um teste usa o seu extrato real como exemplo.\n2. O app importa um arquivo de backup sem conferir o que há dentro.\n3. O robô de publicação tem permissão para apagar o repositório.\n\nRespostas: 1. Dado pessoal exposto: use valores inventados. 2. Entrada sem conferência: um arquivo estragado pode quebrar tudo. 3. Permissão demais: ele só precisa publicar.\n\n> Dica: dados de exemplo inventados desde o primeiro dia. Trocar depois dá trabalho, e o histórico guarda os antigos.\n\n# Prompt para praticar\n> Faça uma revisão de segurança deste projeto antes de publicar, pensando em cinco portas: segredos, dados pessoais, entradas de fora, pacotes e permissões. Para cada porta, diga o que verificou, o que achou e o risco real para um app pequeno. Não exagere: separe o que preciso resolver hoje do que pode esperar.",
        "fontes": [
-        "https://code.claude.com/docs/en/security",
-        "https://code.claude.com/docs/en/commands",
+        "https://code.claude.com/docs/pt/security",
+        "https://code.claude.com/docs/pt/commands",
         "https://docs.github.com/pt/code-security/concepts/secret-security/push-protection"
        ],
        "perguntas": [
@@ -5756,8 +5756,8 @@
        "nome": "Regras que não podem falhar",
        "pagina": "# Explicação\n\"Nunca publique com teste falhando\" no `CLAUDE.md` é um **pedido**. Na maioria das vezes, basta. Para o que não pode falhar nenhuma vez, use uma **trava**.\n\nVocê tem três lugares para travar:\n\n- **Permissão negada (deny):** o Claude Code nem consegue usar aquela ferramenta daquele jeito. Boa para arquivos secretos e comandos perigosos.\n- **Hook:** um programa seu roda num momento certo. Você já conhece o básico. Aqui, o mais valioso é o hook **Stop**: ele roda quando o Claude quer terminar e pode dizer \"ainda não\".\n- **GitHub:** proteção do branch `main`. Só entra por PR, e só com os testes verdes. Vale para qualquer pessoa ou robô.\n\nA do GitHub é a mais forte, porque não depende do computador nem da ferramenta de ninguém.\n\nComo escolher: comece pelo pedido. Se ele falhou **duas vezes** em algo que importa, transforme em trava.\n\n# Exemplo\n\"Só termina se os testes passarem\", em `.claude/settings.json`:\n```\n{\n  \"hooks\": {\n    \"Stop\": [{\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\":\n        \"node .claude/pronto.mjs\"\n      }]\n    }]\n  }\n}\n```\nArquivo `pronto.mjs`, dentro da pasta `.claude`:\n```\nimport { spawnSync }\n  from \"node:child_process\";\n\nconst t = spawnSync(\"npm test\", {\n  shell: true,\n  encoding: \"utf8\"\n});\n\nif (t.status !== 0) {\n  console.error(\n    \"Os testes falharam:\\n\" +\n    t.stdout.slice(-1500)\n  );\n  process.exit(2);\n}\n```\nO número 2 na saída quer dizer \"bloqueado\". O texto do erro volta para o Claude, que continua consertando.\n\n# Cuidados\n- Trava lenta irrita e gasta. Deixe no hook os testes rápidos; a bateria completa fica no GitHub.\n- Depois de oito bloqueios seguidos, sem nenhuma ação no meio, o Claude Code libera, para não rodar sem fim. A última palavra continua sendo do GitHub.\n- Negar `Read(./.env)` barra a leitura direta, mas não é um cofre: um comando pode chegar lá por outro caminho. Para cercar de verdade, use o `/sandbox`.\n\n# Exercício\nPedido ou trava?\n1. \"Prefira nomes em português.\"\n2. \"Nunca envie direto para o main.\"\n3. \"Não leia o arquivo de segredos.\"\n4. \"Explique em frases curtas.\"\n\nRespostas: 1. Pedido. 2. Trava, no GitHub. 3. Trava, com deny. 4. Pedido.\n\n> Dica: peça ao próprio Claude Code para montar a trava e **testar que ela trava**. Quebre um teste de propósito e veja se ele é impedido de terminar.\n\n# Prompt para praticar\n> Leia o CLAUDE.md deste projeto e separe as regras em duas listas: as que podem continuar como pedido e as que deviam ser trava, porque uma falha custa caro. Para cada trava, diga o melhor lugar (permissão, hook ou GitHub) e por quê. Proponha só as três mais importantes e não aplique nada ainda.",
        "fontes": [
-        "https://code.claude.com/docs/en/hooks-guide",
-        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/pt/hooks-guide",
+        "https://code.claude.com/docs/pt/permissions",
         "https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
        ],
        "perguntas": [
@@ -5811,7 +5811,7 @@
        "nome": "O Claude dentro do GitHub",
        "pagina": "# Explicação\nAté agora você abre o Claude Code e pede. Dá para fazer o contrário: ele fica **no repositório** e responde quando alguém escreve `@claude` numa issue ou num PR.\n\nFunciona pelo **GitHub Actions**, o robô do GitHub que já roda testes e publica sites. Ele liga uma máquina, chama o Claude, e a resposta aparece no próprio comentário.\n\nPara instalar, dentro do Claude Code:\n\n`/install-github-app`\n\nEle conduz o resto: instala o aplicativo, guarda a credencial como **segredo** do repositório e abre um PR com os arquivos. Você precisa ser administrador do repositório.\n\nA credencial pode ser de dois tipos: uma **chave da API** (cobrada por uso) ou um **token do seu plano** (conta no uso do plano).\n\nUsos que rendem:\n\n- \"`@claude` por que este teste falhou?\" num PR.\n- \"`@claude` faça esta issue\", quando ela está bem escrita.\n- Revisão automática a cada PR aberto.\n\n# Exemplo\nUma issue que ele consegue fazer sozinho:\n```\nTítulo: Busca ignora acento\n\nHoje buscar \"pao\" não acha \"pão\".\n\nPronto quando:\n- \"pao\" acha \"pão\" e \"PÃO\"\n- teste cobre os dois casos\n\n@claude faça e abra um PR\n```\nUma que ele não consegue: \"melhorar a busca\".\n\n# Cuidados\n- São **duas contas**: os minutos do GitHub Actions e o uso do Claude. Ponha limite de voltas (`--max-turns`) e de tempo.\n- Em issues e PRs, por padrão só quem pode escrever no repositório aciona o Claude. Não afrouxe isso em repositório público.\n- Quem aprova o merge continua sendo **você**.\n\n# Exercício\nReescreva esta issue para o Claude conseguir fazer: \"o calendário está estranho no celular\".\n\nResposta possível: \"No celular, os dias 29 a 31 ficam cortados na tela Agenda. Pronto quando: os 31 dias aparecem inteiros numa tela de 360 pontos de largura; há um print no PR.\"\n\n> Dica: comece só com o `@claude` por menção. A revisão automática em todo PR é ótima, mas gasta em todo PR, até nos de uma linha.\n\n# Prompt para praticar\n> Quero usar o Claude pelo GitHub neste repositório. Explique o que o /install-github-app vai mudar, que permissões ele pede e quanto pode custar por mês, com [número] PRs. Compare chave da API com o token do meu plano para o meu caso. Não instale nada: quero decidir antes.",
        "fontes": [
-        "https://code.claude.com/docs/en/github-actions",
+        "https://code.claude.com/docs/pt/github-actions",
         "https://docs.github.com/pt/billing/concepts/product-billing/github-actions"
        ],
        "perguntas": [
@@ -5865,8 +5865,8 @@
        "nome": "O Claude em scripts: claude -p",
        "pagina": "# Explicação\nScript é uma lista de comandos que roda sozinha. Com `claude -p`, o Claude Code entra nela: recebe um pedido, responde e sai, sem abrir conversa.\n\nComo não há ninguém para apertar \"sim\", você decide **antes** o que ele pode fazer:\n\n- `--allowedTools \"Read\"`: o que está liberado.\n- `--permission-mode dontAsk`: o que não foi liberado é negado, em vez de esperar resposta.\n- `--max-turns 5`: o máximo de voltas.\n- `--max-budget-usd 0.50`: para quando o gasto estimado chega aqui.\n- `--output-format json`: a resposta em campos, para outro programa ler.\n\nDá para **entregar material** pelo cano (o sinal `|`), como o resultado de outro comando.\n\nQual a diferença para a API da outra trilha? O `claude -p` já vem com as mãos: lê arquivos, roda comandos, segue o `CLAUDE.md`. A API pura só recebe e devolve. Para trabalho **no projeto**, `claude -p`. Para um recurso **dentro do seu app**, API.\n\n# Exemplo\nExplicar mudanças em português, sem abrir conversa:\n```\ngit diff main | claude -p \\\n  \"Explique para leigo, curto\"\n```\nConferir os textos do app toda sexta:\n```\nclaude -p \\\n  \"Ache erros de texto em src\" \\\n  --allowedTools \"Read,Grep\" \\\n  --permission-mode dontAsk \\\n  --max-turns 15\n```\n\n# Cuidados\n- Rode primeiro **com você olhando**. Só depois ponha para rodar sozinho.\n- Numa pasta de estranhos, cuidado: o `-p` não pergunta se você confia nela e pode rodar os hooks que vieram junto.\n- Existe o modo `--bare`, mais previsível: ignora hooks, skills e `CLAUDE.md`. Ele exige chave da API, com cobrança por uso.\n- Se `ANTHROPIC_API_KEY` estiver ligada no terminal, o `-p` usa a chave, e não o seu plano.\n\n# Exercício\nMonte o comando: um resumo do README em três linhas, só com permissão de leitura e no máximo 3 voltas.\n\nResposta:\n```\nclaude -p \\\n  \"Resuma o README em 3 linhas\" \\\n  --allowedTools \"Read\" \\\n  --max-turns 3\n```\n\n> Dica: pediu a mesma coisa três vezes na semana? Se ela precisa de conversa, vire skill. Se não precisa, vire script.\n\n# Prompt para praticar\n> Toda semana eu faço esta tarefa no meu projeto: [tarefa]. Diga se ela combina com claude -p, com uma skill ou com código comum. Se for claude -p, escreva o comando com o mínimo de permissões e com limite de voltas, e explique cada parte. Diga também como eu testo sem risco.",
        "fontes": [
-        "https://code.claude.com/docs/en/headless",
-        "https://code.claude.com/docs/en/cli-reference"
+        "https://code.claude.com/docs/pt/headless",
+        "https://code.claude.com/docs/pt/cli-reference"
        ],
        "perguntas": [
         {
@@ -5917,10 +5917,10 @@
       },
       {
        "nome": "Trabalho com hora marcada",
-       "pagina": "# Explicação\nAlgumas tarefas não precisam de você, só de um **relógio**. O Claude Code tem três jeitos de agendar:\n\n- **Na nuvem:** roda numa máquina da Anthropic, com o computador desligado. Trabalha numa cópia do repositório. No mínimo de hora em hora. Cria com `/schedule` ou em claude.ai/code/routines. Planos Pro para cima; ainda em fase de testes.\n- **No app de computador:** roda na sua máquina, com os seus arquivos. O computador precisa estar ligado.\n- **`/loop`:** repete dentro da conversa aberta. Bom para vigiar algo por uma hora: `/loop 5m veja se os testes do PR terminaram`.\n\nNa nuvem, o relógio não é o único gatilho. A tarefa também pode começar quando algo acontece no GitHub, como um PR aberto.\n\nBoa tarefa agendada tem três marcas: é **repetida**, tem **resultado claro** e, se der errado, **não estraga nada**.\n\n# Exemplo\n```\n/schedule toda segunda de manhã\n```\nE o pedido da tarefa:\n```\nVeja os PRs juntados na última\nsemana. Confira se o README ainda\nestá certo.\n\n- Nada mudou: não faça nada.\n- Mudou: abra um PR só com o\n  README, explicando em 5 linhas.\n\nNão mexa em código. Não junte o\nPR: eu decido.\n```\n\n# Cuidados\n- A tarefa age **como você**: os commits e PRs saem no seu nome. Proteja o `main`.\n- O pedido precisa ser completo. Ela começa do zero, sem lembrar das conversas.\n- Ela gasta o uso do plano igual a uma conversa. Diária é sete vezes a semanal: pergunte se precisa mesmo.\n- Os conectores ligados (e-mail, agenda) entram por padrão. Tire os que a tarefa não usa.\n\n# Exercício\nBoa ou má tarefa para agendar?\n1. Toda sexta, listar os textos com erro de português.\n2. Todo dia, melhorar o app.\n3. Toda noite, apagar os branches antigos.\n\nRespostas: 1. Boa. 2. Má: sem resultado claro. 3. Má: apaga sozinha. Troque por \"listar os que podem ser apagados\".\n\n> Dica: sempre escreva o que fazer quando **não há nada a fazer**. Sem isso, ele procura serviço e inventa mudança.\n\n# Prompt para praticar\n> Tenho esta tarefa repetida: [tarefa e frequência]. Diga se vale agendar e em qual dos três jeitos: nuvem, app de computador ou /loop. Escreva o pedido completo, supondo que quem lê não sabe nada do projeto. Inclua o que é proibido, o que fazer quando não houver novidade e como eu fico sabendo do resultado.",
+       "pagina": "# Explicação\nAlgumas tarefas não precisam de você, só de um **relógio**. O Claude Code tem três jeitos de agendar:\n\n- **Na nuvem:** roda numa máquina da Anthropic, com o computador desligado. Trabalha numa cópia do repositório. No mínimo de hora em hora. Cria com `/schedule` ou em claude.ai/code/routines. Planos Pro para cima; ainda em fase de testes.\n- **No app de computador:** roda na sua máquina, com os seus arquivos. O computador precisa estar ligado.\n- **Na conversa aberta:** o `/loop` repete o pedido dentro dela. Bom para vigiar algo por uma hora: `/loop 5m veja se os testes do PR terminaram`.\n\nNa nuvem, o relógio não é o único gatilho. A tarefa também pode começar quando algo acontece no GitHub, como um PR aberto.\n\nBoa tarefa agendada tem três marcas: é **repetida**, tem **resultado claro** e, se der errado, **não estraga nada**.\n\n# Exemplo\n```\n/schedule toda segunda de manhã\n```\nE o pedido da tarefa:\n```\nVeja os PRs juntados na última\nsemana. Confira se o README ainda\nestá certo.\n\n- Nada mudou: não faça nada.\n- Mudou: abra um PR só com o\n  README, explicando em 5 linhas.\n\nNão mexa em código. Não junte o\nPR: eu decido.\n```\n\n# Cuidados\n- A tarefa age **como você**: os commits e PRs saem no seu nome. Proteja o `main`.\n- O pedido precisa ser completo. Ela começa do zero, sem lembrar das conversas.\n- Ela gasta o uso do plano igual a uma conversa. Diária é sete vezes a semanal: pergunte se precisa mesmo.\n- Os conectores ligados (e-mail, agenda) entram por padrão. Tire os que a tarefa não usa.\n\n# Exercício\nBoa ou má tarefa para agendar?\n1. Toda sexta, listar os textos com erro de português.\n2. Todo dia, melhorar o app.\n3. Toda noite, apagar os branches antigos.\n\nRespostas: 1. Boa. 2. Má: sem resultado claro. 3. Má: apaga sozinha. Troque por \"listar os que podem ser apagados\".\n\n> Dica: sempre escreva o que fazer quando **não há nada a fazer**. Sem isso, ele procura serviço e inventa mudança.\n\n# Prompt para praticar\n> Tenho esta tarefa repetida: [tarefa e frequência]. Diga se vale agendar e em qual dos três jeitos: nuvem, app de computador ou /loop. Escreva o pedido completo, supondo que quem lê não sabe nada do projeto. Inclua o que é proibido, o que fazer quando não houver novidade e como eu fico sabendo do resultado.",
        "fontes": [
-        "https://code.claude.com/docs/en/routines",
-        "https://code.claude.com/docs/en/scheduled-tasks"
+        "https://code.claude.com/docs/pt/routines",
+        "https://code.claude.com/docs/pt/scheduled-tasks"
        ],
        "perguntas": [
         {
@@ -5973,9 +5973,9 @@
        "nome": "Várias frentes ao mesmo tempo",
        "pagina": "# Explicação\nDuas conversas mexendo **na mesma pasta** brigam: uma apaga o que a outra acabou de escrever.\n\nPara trabalhar em paralelo, cada conversa precisa da sua cópia. Há dois jeitos:\n\n- **Worktree:** o Git cria outra pasta com o mesmo projeto, em outro branch. O Claude Code faz isso com `claude --worktree nome`.\n- **Sessões na nuvem:** cada uma já nasce com a própria cópia do repositório.\n\nE dois comandos para acompanhar ou dividir:\n\n- `claude agents` mostra as sessões que estão rodando em segundo plano.\n- `/batch` divide uma mudança **grande e repetitiva** em partes e dá uma para cada ajudante, cada um na sua cópia. Mostra o plano antes.\n\nMas a pergunta honesta é: **vale a pena?** Quem confere tudo é você. Três frentes abertas são três coisas para revisar, e o uso do plano anda três vezes mais rápido.\n\n# Exemplo\nEm dois terminais:\n```\nclaude --worktree cartao-meta\n```\n```\nclaude --worktree corrige-busca\n```\nUma constrói o cartão, a outra conserta a busca. Pastas diferentes, branches diferentes, dois PRs.\n\nBom uso do `/batch`: \"troque o componente de data antigo pelo novo nas 30 telas\". Mau uso: \"refaça o módulo de Finanças\".\n\n# Cuidados\n- Só paralelize o que **não se toca**. Duas frentes no mesmo arquivo viram conflito na hora de juntar.\n- Arquivo que muda em todo PR, como a versão ou a lista de novidades, dá conflito sempre. Combine que só uma frente mexe nele.\n- A cópia nova vem sem o que o Git ignora, como o `.env`. Se a tarefa precisa, liste no arquivo `.worktreeinclude`.\n\n# Exercício\nDá para fazer em paralelo?\n1. Corrigir a busca de Notas e trocar um ícone da Agenda.\n2. Mudar o formato dos gastos e criar um relatório de gastos.\n3. Traduzir 20 textos de ajuda, um arquivo cada.\n\nRespostas: 1. Sim. 2. Não: o relatório depende do formato. 3. Sim, ótimo para dividir.\n\n> Dica: a melhor segunda frente é a que **não muda arquivos**. Enquanto uma sessão constrói, a outra pesquisa, planeja ou revisa.\n\n# Prompt para praticar\n> Tenho estas tarefas para esta semana: [lista]. Diga quais mexem nos mesmos arquivos e quais são independentes. Monte uma ordem com no máximo duas frentes ao mesmo tempo, explicando o que fazer primeiro e onde haveria conflito. Se for melhor uma de cada vez, diga sem rodeios.",
        "fontes": [
-        "https://code.claude.com/docs/en/worktrees",
-        "https://code.claude.com/docs/en/commands",
-        "https://code.claude.com/docs/en/claude-code-on-the-web"
+        "https://code.claude.com/docs/pt/worktrees",
+        "https://code.claude.com/docs/pt/commands",
+        "https://code.claude.com/docs/pt/claude-code-on-the-web"
        ],
        "perguntas": [
         {
@@ -6026,11 +6026,11 @@
       },
       {
        "nome": "O que o projeto ensina sozinho",
-       "pagina": "# Explicação\nSe você explica a mesma coisa em toda conversa, essa explicação devia morar **no repositório**. Assim, qualquer sessão, no computador ou no celular, começa sabendo.\n\nVocê já conhece as peças. O profissional sabe **quando** cada uma entra:\n\n- Ele errou a mesma convenção duas vezes: uma linha no **`CLAUDE.md`**.\n- A regra só vale para uma parte do projeto: um arquivo em **`.claude/rules/`**, com o caminho a que se aplica.\n- Você colou o mesmo passo a passo pela terceira vez: uma **skill**.\n- Uma tarefa lê muita coisa e só importa a conclusão: um **subagente**.\n- Precisa acontecer **sempre**: um **hook**.\n- Você quer o mesmo conjunto em outro projeto: um **plugin**, que é um pacote com tudo isso, instalado pelo `/plugin`.\n\nNão monte tudo no primeiro dia. Cada peça entra quando a dor aparece.\n\n# Exemplo\nArquivo `.claude/rules/dinheiro.md`, lido só quando ele mexe nesses arquivos:\n```\n---\npaths:\n  - \"src/finance*.ts\"\n---\n- Toda conta tem teste.\n- Nunca some valores em texto.\n- Regra nova: explicar no README.\n```\nNo `CLAUDE.md`, essas linhas pesariam em todas as conversas, até nas de trocar uma cor.\n\n# Cuidados\n- Instrução também envelhece. Regra que cita tela que não existe mais confunde.\n- Duas regras que se contradizem: ele escolhe uma, e você não sabe qual.\n- Plugin e skill de estranhos podem trazer comandos. Leia antes de instalar, como faria com qualquer programa.\n\n# Exercício\nPara onde vai cada uma?\n1. \"No calendário, a semana começa na segunda.\"\n2. O passo a passo de publicar uma versão.\n3. \"Responda em português.\"\n4. \"Nunca deixe terminar com teste quebrado.\"\n\nRespostas: 1. Regra com caminho, para os arquivos do calendário. 2. Skill. 3. CLAUDE.md. 4. Hook.\n\n> Dica: ele ignorou uma instrução? Antes de brigar, digite `/context` e veja se o arquivo **foi carregado**. Muitas vezes o problema é o lugar, não a frase.\n\n# Prompt para praticar\n> Analise como este projeto ensina o Claude: CLAUDE.md, regras, skills, hooks e documentos. Diga o que está repetido, o que está velho, o que se contradiz e o que devia mudar de lugar. Olhe também o histórico recente: que correção eu precisei fazer mais de uma vez? Proponha até cinco mudanças, da mais útil para a menos útil.",
+       "pagina": "# Explicação\nSe você explica a mesma coisa em toda conversa, essa explicação devia morar **no repositório**. Assim, qualquer sessão, no computador ou no celular, começa sabendo.\n\nVocê já conhece as peças. O profissional sabe **quando** cada uma entra:\n\n- Ele errou a mesma convenção duas vezes: uma linha no `CLAUDE.md`.\n- A regra só vale para uma parte do projeto: um arquivo em `.claude/rules/`, com o caminho a que se aplica.\n- Você colou o mesmo passo a passo pela terceira vez: uma **skill**.\n- Uma tarefa lê muita coisa e só importa a conclusão: um **subagente**.\n- Precisa acontecer **sempre**: um **hook**.\n- Você quer o mesmo conjunto em outro projeto: um **plugin**, que é um pacote com tudo isso, instalado pelo `/plugin`.\n\nNão monte tudo no primeiro dia. Cada peça entra quando a dor aparece.\n\n# Exemplo\nArquivo `.claude/rules/dinheiro.md`, lido só quando ele mexe nesses arquivos:\n```\n---\npaths:\n  - \"src/finance*.ts\"\n---\n- Toda conta tem teste.\n- Nunca some valores em texto.\n- Regra nova: explicar no README.\n```\nNo `CLAUDE.md`, essas linhas pesariam em todas as conversas, até nas de trocar uma cor.\n\n# Cuidados\n- Instrução também envelhece. Regra que cita tela que não existe mais confunde.\n- Duas regras que se contradizem: ele escolhe uma, e você não sabe qual.\n- Plugin e skill de estranhos podem trazer comandos. Leia antes de instalar, como faria com qualquer programa.\n\n# Exercício\nPara onde vai cada uma?\n1. \"No calendário, a semana começa na segunda.\"\n2. O passo a passo de publicar uma versão.\n3. \"Responda em português.\"\n4. \"Nunca deixe terminar com teste quebrado.\"\n\nRespostas: 1. Regra com caminho, para os arquivos do calendário. 2. Skill. 3. CLAUDE.md. 4. Hook.\n\n> Dica: ele ignorou uma instrução? Antes de brigar, digite `/context` e veja se o arquivo **foi carregado**. Muitas vezes o problema é o lugar, não a frase.\n\n# Prompt para praticar\n> Analise como este projeto ensina o Claude: CLAUDE.md, regras, skills, hooks e documentos. Diga o que está repetido, o que está velho, o que se contradiz e o que devia mudar de lugar. Olhe também o histórico recente: que correção eu precisei fazer mais de uma vez? Proponha até cinco mudanças, da mais útil para a menos útil.",
        "fontes": [
-        "https://code.claude.com/docs/en/features-overview",
-        "https://code.claude.com/docs/en/memory",
-        "https://code.claude.com/docs/en/plugins/overview"
+        "https://code.claude.com/docs/pt/features-overview",
+        "https://code.claude.com/docs/pt/memory",
+        "https://code.claude.com/docs/pt/plugins/overview"
        ],
        "perguntas": [
         {
@@ -6083,7 +6083,7 @@
        "nome": "Publicar, olhar e voltar a versão",
        "pagina": "# Explicação\nPublicar não é o fim. É quando a mudança encontra a vida real.\n\nTrês momentos, três perguntas:\n\n- **Antes: dá para voltar?** A versão anterior está marcada, e você sabe qual PR reverter. Se a mudança mexe em **dados**, existe um backup.\n- **Durante: o que vou olhar?** Escolha **antes** as duas ou três coisas que provam que está bem: a tela abre, o gasto salva, o total bate.\n- **Depois: e amanhã?** Alguns erros só aparecem com o uso, na virada do dia ou do mês.\n\nE tenha uma regra combinada consigo mesmo: se o essencial quebrou, **volta primeiro e investiga depois**.\n\nMudança grande pode sair aos poucos. Publique escondida atrás de uma opção desligada, ligue só para você, use alguns dias e só então ligue para todos.\n\n# Exemplo\nUma lista curta, que fica no projeto:\n```\nAntes\n- [ ] Testes verdes no GitHub\n- [ ] Backup, se mexe em dados\n- [ ] Sei qual PR reverter\n\nDepois, no celular\n- [ ] O app abre\n- [ ] Salvar um gasto funciona\n- [ ] O total do mês bate\n\nAmanhã\n- [ ] Abrir de novo e olhar\n```\nOs três minutos dessa lista valem mais do que uma hora de conserto às pressas.\n\n# Cuidados\n- Teste no **aparelho de verdade**. O celular guarda a versão antiga do app por um tempo; confira o número da versão.\n- Não publique antes de viajar ou de dormir. Publique quando puder olhar.\n- Muitas mudanças numa publicação só: se quebrar, você não sabe qual foi.\n\n# Exercício\nEscreva a sua lista de \"depois\" para um projeto seu: três ações que, se funcionarem, dizem que o app está vivo.\n\n> Dica: anote num arquivo cada problema que passou por todas as etapas e chegou em você. Um ao mês já mostra qual estação está fraca.\n\n# Prompt para praticar\n> Vou publicar esta mudança: [descreva ou link do PR]. Monte uma lista de conferência curta para antes, logo depois e no dia seguinte, só com o que esta mudança pode quebrar. Diga exatamente como eu volto a versão se der errado e se há algum dado que não volta junto.",
        "fontes": [
-        "https://code.claude.com/docs/en/best-practices",
+        "https://code.claude.com/docs/pt/best-practices",
         "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request"
        ],
        "perguntas": [
@@ -6138,7 +6138,7 @@
        "pagina": "# Explicação\nProjeto parado também muda: os modelos são aposentados, os pacotes ganham correções e as suas instruções envelhecem. Uma revisão por mês, de meia hora, evita a bola de neve.\n\n**Modelos.** Todo modelo da API passa por fases: ativo, legado, descontinuado e **aposentado**. Aposentado para de responder, e o seu programa quebra. A Anthropic publica as datas e avisa por e-mail quem usa. Antes de trocar, rode os seus **casos de teste** no modelo novo.\n\n**Pacotes.** Atualize poucos por vez, com os testes rodando. Correção de segurança tem prioridade.\n\n**Instruções.** `/doctor` faz um exame da instalação e das configurações. `/doctor prompt-audit` procura instruções velhas ou escritas para modelos antigos. Truques antigos, como escrever a regra em maiúsculas ou pedir \"pense muito\", perderam o efeito: hoje vale a frase clara, e quem regula o pensamento é o esforço.\n\n**Você.** As novidades do Claude Code saem no registro de mudanças. Leia uma vez por mês, e só o que toca no seu trabalho.\n\n# Exemplo\nA revisão do mês, num pedido só:\n```\nRevisão mensal, sem mudar nada:\n\n1. Algum modelo que uso na API\n   tem data para acabar?\n2. Que pacotes têm correção de\n   segurança?\n3. O CLAUDE.md cita algo que não\n   existe mais?\n4. Que teste vive falhando à toa?\n\nMe dê uma lista por importância,\ncom o tamanho de cada item.\n```\n\n# Cuidados\n- Não atualize tudo no mesmo dia. Uma atualização, um teste, um commit.\n- Novidade não é obrigação. Se o que você tem resolve, anote e siga.\n- Trocar de modelo sem rodar os casos é trocar o motor com o carro andando.\n\n# Exercício\nMarque no seu calendário a primeira revisão do mês e escreva as três perguntas que **o seu** projeto precisa responder nela.\n\n> Dica: faça uma limpeza junto. Um item que você nunca usou, uma regra que ninguém segue, um teste repetido. Projeto saudável também **perde** peso.\n\n# Prompt para praticar\n> Faça a revisão mensal deste projeto sem mudar nada. Olhe modelos da API com data para acabar, pacotes com correção de segurança, instruções velhas no CLAUDE.md e testes instáveis. Confira as datas nas páginas oficiais. Entregue uma lista curta, com o que é urgente, o que pode esperar e o que dá para apagar.",
        "fontes": [
         "https://platform.claude.com/docs/pt-BR/about-claude/model-deprecations",
-        "https://code.claude.com/docs/en/commands",
+        "https://code.claude.com/docs/pt/commands",
         "https://code.claude.com/docs/en/changelog"
        ],
        "perguntas": [
@@ -6574,68 +6574,68 @@
   },
   {
    "titulo": "Claude Code: visão geral",
-   "url": "https://code.claude.com/docs/en/overview",
+   "url": "https://code.claude.com/docs/pt/overview",
    "tipo": "doc",
    "nota": "Instalação e o que ele faz."
   },
   {
    "titulo": "Claude Code: fluxos comuns (inclui modo plano)",
-   "url": "https://code.claude.com/docs/en/common-workflows",
+   "url": "https://code.claude.com/docs/pt/common-workflows",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: memória e CLAUDE.md",
-   "url": "https://code.claude.com/docs/en/memory",
+   "url": "https://code.claude.com/docs/pt/memory",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: permissões",
-   "url": "https://code.claude.com/docs/en/permissions",
+   "url": "https://code.claude.com/docs/pt/permissions",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: modos de permissão",
-   "url": "https://code.claude.com/docs/en/permission-modes",
+   "url": "https://code.claude.com/docs/pt/permission-modes",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: lista de comandos",
-   "url": "https://code.claude.com/docs/en/commands",
+   "url": "https://code.claude.com/docs/pt/commands",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: skills",
-   "url": "https://code.claude.com/docs/en/skills",
+   "url": "https://code.claude.com/docs/pt/skills",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: subagentes",
-   "url": "https://code.claude.com/docs/en/sub-agents",
+   "url": "https://code.claude.com/docs/pt/sub-agents",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: guia de hooks",
-   "url": "https://code.claude.com/docs/en/hooks-guide",
+   "url": "https://code.claude.com/docs/pt/hooks-guide",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: MCP",
-   "url": "https://code.claude.com/docs/en/mcp",
+   "url": "https://code.claude.com/docs/pt/mcp",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code na web e no celular",
-   "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+   "url": "https://code.claude.com/docs/pt/claude-code-on-the-web",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: custos e uso",
-   "url": "https://code.claude.com/docs/en/costs",
+   "url": "https://code.claude.com/docs/pt/costs",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: configurações",
-   "url": "https://code.claude.com/docs/en/settings",
+   "url": "https://code.claude.com/docs/pt/settings",
    "tipo": "doc"
   },
   {
@@ -6651,17 +6651,17 @@
   },
   {
    "titulo": "Claude Code: atalhos do teclado e modo interativo",
-   "url": "https://code.claude.com/docs/en/interactive-mode",
+   "url": "https://code.claude.com/docs/pt/interactive-mode",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: modelo e esforço",
-   "url": "https://code.claude.com/docs/en/model-config",
+   "url": "https://code.claude.com/docs/pt/model-config",
    "tipo": "doc"
   },
   {
    "titulo": "Claude Code: ambientes na nuvem",
-   "url": "https://code.claude.com/docs/en/cloud-environments",
+   "url": "https://code.claude.com/docs/pt/cloud-environments",
    "tipo": "doc",
    "nota": "Rede, variáveis, segredos de rede e script de preparo."
   },
@@ -6792,9 +6792,9 @@
   },
   {
    "titulo": "Agent SDK",
-   "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+   "url": "https://code.claude.com/docs/pt/agent-sdk/overview",
    "tipo": "doc",
-   "nota": "Em inglês. O motor do Claude Code no seu programa."
+   "nota": "Em português. O motor do Claude Code no seu programa."
   },
   {
    "titulo": "Managed Agents",
@@ -6842,87 +6842,87 @@
   },
   {
    "titulo": "Boas práticas do Claude Code",
-   "url": "https://code.claude.com/docs/en/best-practices",
+   "url": "https://code.claude.com/docs/pt/best-practices",
    "tipo": "doc",
-   "nota": "Em inglês. A base da trilha Fluxo profissional."
+   "nota": "Em português. A base da trilha Fluxo profissional."
   },
   {
    "titulo": "O comando /goal",
-   "url": "https://code.claude.com/docs/en/goal",
+   "url": "https://code.claude.com/docs/pt/goal",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Pontos de volta (checkpoints)",
-   "url": "https://code.claude.com/docs/en/checkpointing",
+   "url": "https://code.claude.com/docs/pt/checkpointing",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Revisão com /code-review",
-   "url": "https://code.claude.com/docs/en/code-review-local",
+   "url": "https://code.claude.com/docs/pt/code-review-local",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Revisão pesada na nuvem",
-   "url": "https://code.claude.com/docs/en/ultrareview",
+   "url": "https://code.claude.com/docs/pt/ultrareview",
    "tipo": "doc",
-   "nota": "Em inglês. Custo e rodadas grátis."
+   "nota": "Em português. Custo e rodadas grátis."
   },
   {
    "titulo": "Segurança no Claude Code",
-   "url": "https://code.claude.com/docs/en/security",
+   "url": "https://code.claude.com/docs/pt/security",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Claude no GitHub Actions",
-   "url": "https://code.claude.com/docs/en/github-actions",
+   "url": "https://code.claude.com/docs/pt/github-actions",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Claude Code sem conversa (claude -p)",
-   "url": "https://code.claude.com/docs/en/headless",
+   "url": "https://code.claude.com/docs/pt/headless",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Opções da linha de comando",
-   "url": "https://code.claude.com/docs/en/cli-reference",
+   "url": "https://code.claude.com/docs/pt/cli-reference",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Tarefas agendadas na nuvem",
-   "url": "https://code.claude.com/docs/en/routines",
+   "url": "https://code.claude.com/docs/pt/routines",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Agendar e repetir com /loop",
-   "url": "https://code.claude.com/docs/en/scheduled-tasks",
+   "url": "https://code.claude.com/docs/pt/scheduled-tasks",
    "tipo": "doc",
-   "nota": "Em inglês. Compara os três jeitos."
+   "nota": "Em português. Compara os três jeitos."
   },
   {
    "titulo": "Worktrees",
-   "url": "https://code.claude.com/docs/en/worktrees",
+   "url": "https://code.claude.com/docs/pt/worktrees",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Que peça usar em cada caso",
-   "url": "https://code.claude.com/docs/en/features-overview",
+   "url": "https://code.claude.com/docs/pt/features-overview",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Plugins",
-   "url": "https://code.claude.com/docs/en/plugins/overview",
+   "url": "https://code.claude.com/docs/pt/plugins/overview",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "Em português."
   },
   {
    "titulo": "Novidades do Claude Code",
@@ -7533,7 +7533,7 @@
  ],
  "projeto": {
   "nome": "O ajudante de gastos, da ideia à versão 1",
-  "texto": "O PROBLEMA\nAnotar gasto dá preguiça: abrir o formulário, escolher a categoria, acertar a data. Você quer escrever \"mercado 45 reais ontem\" e receber o gasto pronto, só para confirmar.\n\nO QUE VOCÊ VAI CONSTRUIR\nUm programa pequeno que roda no terminal do seu computador, num repositório privado de treino, separado do MyKhaos. Ele junta as duas trilhas: a API faz o trabalho, e o fluxo profissional garante que o trabalho é bom.\n\nAS REGRAS\n- A frase entra, o gasto sai com quatro campos: descrição, valor, categoria e data.\n- As categorias são uma lista fechada. Na dúvida, outros.\n- Sem valor na frase, o valor sai zero. O programa nunca inventa.\n- Antes de guardar, ele mostra o gasto e pergunta se está certo.\n- Os gastos confirmados ficam num arquivo da pasta, com dados inventados.\n- Se a API falhar, a frase não se perde: ele oferece o preenchimento à mão.\n\nOS LIMITES\n- Limite de gasto baixo no Console, posto antes do primeiro pedido.\n- A chave só no arquivo .env, que o Git ignora.\n- Nada de página na internet. Isso pediria servidor e login, e fica para outro projeto.\n\nVÁ POR PARTES\n1. Faça a entrevista e grave o SPEC.md. Leia e corrija.\n2. Em conversa nova, divida em fatias. A primeira: uma frase fixa vira um gasto na tela.\n3. Escreva os casos de teste antes de melhorar a instrução.\n4. Meça a nota e o custo. Compare dois modelos e escolha com número, não com palpite.\n5. Peça a revisão de um Claude que não construiu.\n6. Junte o PR, marque a versão 1 e use por uma semana.\n\nCOMO SABER SE FICOU BOM\n- Pelo menos 18 de 20 casos com valor e categoria certos.\n- Você sabe dizer quanto custam mil gastos.\n- Você desligou a internet, tentou anotar e não perdeu a frase.\n- Uma pessoa que nunca viu o projeto entende o README.\n\nNão consegue terminar uma parte? Diminua a parte, não a qualidade. Uma versão que só entende \"mercado 45\" e tem teste vale mais do que uma completa que ninguém conferiu.",
+  "texto": "**O problema:** anotar gasto dá preguiça: abrir o formulário, escolher a categoria, acertar a data. Você quer escrever \"mercado 45 reais ontem\" e receber o gasto pronto, só para confirmar.\n\n**O que você vai construir:** um programa pequeno que roda no terminal do seu computador, num repositório privado de treino, separado do MyKhaos. Ele junta as duas trilhas: a API faz o trabalho, e o fluxo profissional garante que o trabalho é bom.\n\n**As regras:**\n- A frase entra, o gasto sai com quatro campos: descrição, valor, categoria e data.\n- As categorias são uma lista fechada. Na dúvida, outros.\n- Sem valor na frase, o valor sai zero. O programa nunca inventa.\n- Antes de guardar, ele mostra o gasto e pergunta se está certo.\n- Os gastos confirmados ficam num arquivo da pasta, com dados inventados.\n- Se a API falhar, a frase não se perde: ele oferece o preenchimento à mão.\n\n**Os limites:**\n- Limite de gasto baixo no Console, posto antes do primeiro pedido.\n- A chave só no arquivo .env, que o Git ignora.\n- Nada de página na internet. Isso pediria servidor e login, e fica para outro projeto.\n\n**Vá por partes:**\n1. Faça a entrevista e grave o SPEC.md. Leia e corrija.\n2. Em conversa nova, divida em fatias. A primeira: uma frase fixa vira um gasto na tela.\n3. Escreva os casos de teste antes de melhorar a instrução.\n4. Meça a nota e o custo. Compare dois modelos e escolha com número, não com palpite.\n5. Peça a revisão de um Claude que não construiu.\n6. Junte o PR, marque a versão 1 e use por uma semana.\n\n**Como saber se ficou bom:**\n- Pelo menos 18 de 20 casos com valor e categoria certos.\n- Você sabe dizer quanto custam mil gastos.\n- Você desligou a internet, tentou anotar e não perdeu a frase.\n- Uma pessoa que nunca viu o projeto entende o README.\n\nNão consegue terminar uma parte? Diminua a parte, não a qualidade. Uma versão que só entende \"mercado 45\" e tem teste vale mais do que uma completa que ninguém conferiu.",
   "entregas": [
    "SPEC.md de uma página, com casos estranhos e o que fica de fora",
    "Limite de gasto no Console, chave no .env e .gitignore conferido",

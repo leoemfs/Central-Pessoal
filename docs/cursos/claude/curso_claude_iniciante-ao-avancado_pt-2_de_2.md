@@ -1441,7 +1441,7 @@ Respostas: 1. Sim. 2. Não: só gasta. 3. Sim, limitada ao site do governo.
 > Basta devolver a resposta como veio para ele seguir.
 
 ### Tópico: Agente: quando ele decide os passos
-Fontes: https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/how-tool-use-works, https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/tool-runner, https://code.claude.com/docs/en/agent-sdk/overview, https://platform.claude.com/docs/pt-BR/managed-agents/overview
+Fontes: https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/how-tool-use-works, https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/tool-runner, https://code.claude.com/docs/pt/agent-sdk/overview, https://platform.claude.com/docs/pt-BR/managed-agents/overview
 
 #### Explicação
 Você já viu um agente por dentro: é aquele laço da aula de ferramentas. Ele olha, decide, usa uma ferramenta, olha o resultado e decide de novo, até terminar.
@@ -2124,7 +2124,7 @@ Conferido na documentação oficial em 26/12/2026.
 > Os comandos com barra (/) são digitados dentro do Claude Code. Os que começam com `claude`, `git` ou `npm` são do terminal.
 
 ### Tópico: O caminho de uma mudança
-Fontes: https://code.claude.com/docs/en/best-practices, https://code.claude.com/docs/en/common-workflows, https://www.youtube.com/watch?v=gv0WHhKelSE, https://www.youtube.com/watch?v=6eBSHbLKuN0
+Fontes: https://code.claude.com/docs/pt/best-practices, https://code.claude.com/docs/pt/common-workflows, https://www.youtube.com/watch?v=gv0WHhKelSE, https://www.youtube.com/watch?v=6eBSHbLKuN0
 
 #### Explicação
 Toda mudança séria passa pelas mesmas estações. O tamanho muda, a ordem não:
@@ -2193,7 +2193,7 @@ Pista: quanto mais longe uma da outra, mais caro ficou.
 > Afirmação não é evidência.
 
 ### Tópico: A entrevista que vira especificação
-Fontes: https://code.claude.com/docs/en/best-practices
+Fontes: https://code.claude.com/docs/pt/best-practices
 
 #### Explicação
 Quase todo retrabalho nasce de uma coisa que você **sabia e não disse**. O jeito mais fácil de tirar isso da cabeça é ser entrevistado.
@@ -2278,7 +2278,7 @@ Respostas possíveis: 1. "A lista aparece em até um segundo com mil itens." 2. 
 > Mudança que cresce no meio demora mais e é difícil de conferir.
 
 ### Tópico: Fatias pequenas: uma entrega por vez
-Fontes: https://code.claude.com/docs/en/best-practices, https://code.claude.com/docs/en/common-workflows
+Fontes: https://code.claude.com/docs/pt/best-practices, https://code.claude.com/docs/pt/common-workflows
 
 #### Explicação
 Imagine 40 arquivos mudados de uma vez e um erro no meio. Onde está? Agora imagine 3 arquivos. Pronto: achou.
@@ -2343,7 +2343,7 @@ Resposta possível: 1. Baixar tudo num arquivo. 2. Escolher o período. 3. Manda
 > Muito para conferir quer dizer muito para dar errado.
 
 ### Tópico: Dê a ele um jeito de conferir
-Fontes: https://code.claude.com/docs/en/best-practices, https://code.claude.com/docs/en/goal
+Fontes: https://code.claude.com/docs/pt/best-practices, https://code.claude.com/docs/pt/goal
 
 #### Explicação
 Se só você consegue ver que está errado, **você** é o teste. Ele faz, você olha, reclama, ele refaz. Cansa e gasta.
@@ -2425,7 +2425,7 @@ Respostas possíveis: 1. Print no tamanho do celular com o botão de pelo menos 
 > O limite devolve o controle para você.
 
 ### Tópico: Teste primeiro, código depois
-Fontes: https://code.claude.com/docs/en/best-practices, https://nodejs.org/api/test.html
+Fontes: https://code.claude.com/docs/pt/best-practices, https://nodejs.org/api/test.html
 
 #### Explicação
 Teste automático é um programa pequeno que usa o seu programa e confere a resposta. Escrito uma vez, ele vigia **para sempre**.
@@ -2512,7 +2512,7 @@ Resposta: vira 2.390. O ponto foi tratado como milhar. Escreva mais um teste com
 > O teste está avisando. Primeiro entenda o recado.
 
 ### Tópico: Investigar um defeito sem chutar
-Fontes: https://code.claude.com/docs/en/best-practices, https://code.claude.com/docs/en/common-workflows, https://git-scm.com/docs/git-bisect
+Fontes: https://code.claude.com/docs/pt/best-practices, https://code.claude.com/docs/pt/common-workflows, https://git-scm.com/docs/git-bisect
 
 #### Explicação
 O pior jeito de consertar é pedir "arruma aí". Ele vai mudar alguma coisa plausível, o sintoma some por uns dias e volta.
@@ -2582,7 +2582,7 @@ Resposta possível: "Ontem, no celular, toquei em salvar no Diário com a intern
 > O histórico do Git guarda a resposta.
 
 ### Tópico: Mexer em código antigo com segurança
-Fontes: https://code.claude.com/docs/en/best-practices, https://code.claude.com/docs/en/common-workflows
+Fontes: https://code.claude.com/docs/pt/best-practices, https://code.claude.com/docs/pt/common-workflows
 
 #### Explicação
 Código antigo guarda decisões que ninguém lembra. Aquela linha estranha pode ser bobagem. Ou pode ser o conserto de um problema de dois anos atrás.
@@ -2649,14 +2649,14 @@ Resposta: o motivo no histórico do Git e um teste que mostre o que muda sem a l
 > Mexer sem motivo só traz risco.
 
 ### Tópico: Três jeitos de voltar atrás
-Fontes: https://code.claude.com/docs/en/checkpointing, https://git-scm.com/docs/git-revert/pt_BR
+Fontes: https://code.claude.com/docs/pt/checkpointing, https://git-scm.com/docs/git-revert/pt_BR
 
 #### Explicação
 Quem sabe voltar tem coragem de tentar. Há três redes, uma para cada altura da queda:
 
-1. **Agora há pouco, na conversa: `/rewind`** (ou a tecla Esc duas vezes). Volta a conversa, os arquivos ou os dois para um ponto anterior. É o desfazer do dia a dia.
-2. **Antes de publicar: o Git.** Cada commit é um ponto de volta. O branch inteiro pode ser jogado fora, e o `main` nem fica sabendo.
-3. **Depois de publicar: `git revert`.** Cria um commit novo que **desfaz** o antigo. O histórico fica inteiro, com o erro e o conserto.
+1. **Agora há pouco, na conversa:** `/rewind` (ou a tecla Esc duas vezes). Volta a conversa, os arquivos ou os dois para um ponto anterior. É o desfazer do dia a dia.
+2. **Antes de publicar:** o Git. Cada commit é um ponto de volta. O branch inteiro pode ser jogado fora, e o `main` nem fica sabendo.
+3. **Depois de publicar:** `git revert`. Cria um commit novo que **desfaz** o antigo. O histórico fica inteiro, com o erro e o conserto.
 
 O `/rewind` tem limites que você precisa conhecer. Ele acompanha os arquivos que o **Claude editou** com as ferramentas dele. Arquivo que só foi mexido por um comando do terminal não volta. E ele guarda os 100 pontos mais recentes, por cerca de 30 dias.
 
@@ -2716,7 +2716,7 @@ Respostas: 1. `/rewind`. 2. `git revert` pelo PR. 3. Abandonar o branch.
 > Os outros dois podem apagar trabalho.
 
 ### Tópico: Ler um diff sem ser programador
-Fontes: https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request, https://code.claude.com/docs/en/interactive-mode
+Fontes: https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request, https://code.claude.com/docs/pt/interactive-mode
 
 #### Explicação
 O diff mostra o que mudou: linha **verde** entrou, linha **vermelha** saiu. Você não precisa entender cada uma para fazer uma revisão útil.
@@ -2778,7 +2778,7 @@ Abra um PR antigo de um projeto seu no GitHub e responda às cinco perguntas. Le
 > Os nomes e o tamanho já contam boa parte da história.
 
 ### Tópico: Um Claude revisa o outro
-Fontes: https://code.claude.com/docs/en/code-review-local, https://code.claude.com/docs/en/ultrareview, https://code.claude.com/docs/en/best-practices
+Fontes: https://code.claude.com/docs/pt/code-review-local, https://code.claude.com/docs/pt/ultrareview, https://code.claude.com/docs/pt/best-practices
 
 #### Explicação
 Quem escreveu um texto não vê os próprios erros. Com o Claude é igual: a conversa que construiu está cheia dos motivos dela e tende a achar tudo certo.
@@ -2788,9 +2788,9 @@ A saída é revisar com **olhos novos**: outra conversa ou um subagente, que rec
 As opções, da mais leve para a mais pesada:
 
 - **Pedido simples:** "use um subagente para comparar o diff com o SPEC.md". Barato e direto ao ponto.
-- **`/code-review`:** procura defeitos nas mudanças do seu branch, num contexto separado. Funciona em qualquer plano e conta no seu uso. Com `--fix`, ele aplica os consertos.
-- **`/simplify`:** não procura defeito. Procura código repetido e complicado demais.
-- **`/code-review ultra`:** revisão pesada, na nuvem, para mudança arriscada. Mostra o custo antes de começar: passadas as rodadas grátis, costuma ficar entre 5 e 25 dólares.
+- `/code-review`: procura defeitos nas mudanças do seu branch, num contexto separado. Funciona em qualquer plano e conta no seu uso. Com `--fix`, ele aplica os consertos.
+- `/simplify`: não procura defeito. Procura código repetido e complicado demais.
+- `/code-review ultra`: revisão pesada, na nuvem, para mudança arriscada. Mostra o custo antes de começar: passadas as rodadas grátis, costuma ficar entre 5 e 25 dólares.
 
 Diga **o que importa** na revisão. Sem isso, ela volta com vinte detalhes de estilo e esconde o defeito de verdade no meio.
 
@@ -2852,7 +2852,7 @@ Resposta: 2 e 4 agora (dados repetidos e tela quebrada). 1 e 3 podem esperar ou 
 > Ausência de achado não é prova de perfeição.
 
 ### Tópico: Segurança antes de publicar
-Fontes: https://code.claude.com/docs/en/security, https://code.claude.com/docs/en/commands, https://docs.github.com/pt/code-security/concepts/secret-security/push-protection
+Fontes: https://code.claude.com/docs/pt/security, https://code.claude.com/docs/pt/commands, https://docs.github.com/pt/code-security/concepts/secret-security/push-protection
 
 #### Explicação
 Antes de cada publicação importante, passe por cinco portas:
@@ -2924,7 +2924,7 @@ Respostas: 1. Dado pessoal exposto: use valores inventados. 2. Entrada sem confe
 > Tudo o que vem de fora é suspeito até prova em contrário.
 
 ### Tópico: Regras que não podem falhar
-Fontes: https://code.claude.com/docs/en/hooks-guide, https://code.claude.com/docs/en/permissions, https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+Fontes: https://code.claude.com/docs/pt/hooks-guide, https://code.claude.com/docs/pt/permissions, https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
 
 #### Explicação
 "Nunca publique com teste falhando" no `CLAUDE.md` é um **pedido**. Na maioria das vezes, basta. Para o que não pode falhar nenhuma vez, use uma **trava**.
@@ -3016,7 +3016,7 @@ Respostas: 1. Pedido. 2. Trava, no GitHub. 3. Trava, com deny. 4. Pedido.
 > Trava é para o que não pode falhar.
 
 ### Tópico: O Claude dentro do GitHub
-Fontes: https://code.claude.com/docs/en/github-actions, https://docs.github.com/pt/billing/concepts/product-billing/github-actions
+Fontes: https://code.claude.com/docs/pt/github-actions, https://docs.github.com/pt/billing/concepts/product-billing/github-actions
 
 #### Explicação
 Até agora você abre o Claude Code e pede. Dá para fazer o contrário: ele fica **no repositório** e responde quando alguém escreve `@claude` numa issue ou num PR.
@@ -3090,7 +3090,7 @@ Resposta possível: "No celular, os dias 29 a 31 ficam cortados na tela Agenda. 
 > Aberto a todos, estranhos gastariam na sua conta e tentariam enganá-lo.
 
 ### Tópico: O Claude em scripts: claude -p
-Fontes: https://code.claude.com/docs/en/headless, https://code.claude.com/docs/en/cli-reference
+Fontes: https://code.claude.com/docs/pt/headless, https://code.claude.com/docs/pt/cli-reference
 
 #### Explicação
 Script é uma lista de comandos que roda sozinha. Com `claude -p`, o Claude Code entra nela: recebe um pedido, responde e sai, sem abrir conversa.
@@ -3167,14 +3167,14 @@ claude -p \
 > O claude -p é ferramenta de trabalho, não parte do app.
 
 ### Tópico: Trabalho com hora marcada
-Fontes: https://code.claude.com/docs/en/routines, https://code.claude.com/docs/en/scheduled-tasks
+Fontes: https://code.claude.com/docs/pt/routines, https://code.claude.com/docs/pt/scheduled-tasks
 
 #### Explicação
 Algumas tarefas não precisam de você, só de um **relógio**. O Claude Code tem três jeitos de agendar:
 
 - **Na nuvem:** roda numa máquina da Anthropic, com o computador desligado. Trabalha numa cópia do repositório. No mínimo de hora em hora. Cria com `/schedule` ou em claude.ai/code/routines. Planos Pro para cima; ainda em fase de testes.
 - **No app de computador:** roda na sua máquina, com os seus arquivos. O computador precisa estar ligado.
-- **`/loop`:** repete dentro da conversa aberta. Bom para vigiar algo por uma hora: `/loop 5m veja se os testes do PR terminaram`.
+- **Na conversa aberta:** o `/loop` repete o pedido dentro dela. Bom para vigiar algo por uma hora: `/loop 5m veja se os testes do PR terminaram`.
 
 Na nuvem, o relógio não é o único gatilho. A tarefa também pode começar quando algo acontece no GitHub, como um PR aberto.
 
@@ -3240,7 +3240,7 @@ Respostas: 1. Boa. 2. Má: sem resultado claro. 3. Má: apaga sozinha. Troque po
 > Assim, o pior que acontece é um PR ruim, que você fecha.
 
 ### Tópico: Várias frentes ao mesmo tempo
-Fontes: https://code.claude.com/docs/en/worktrees, https://code.claude.com/docs/en/commands, https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/worktrees, https://code.claude.com/docs/pt/commands, https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 Duas conversas mexendo **na mesma pasta** brigam: uma apaga o que a outra acabou de escrever.
@@ -3310,15 +3310,15 @@ Respostas: 1. Sim. 2. Não: o relatório depende do formato. 3. Sim, ótimo para
 > Produzir rápido não adianta se ninguém consegue conferir.
 
 ### Tópico: O que o projeto ensina sozinho
-Fontes: https://code.claude.com/docs/en/features-overview, https://code.claude.com/docs/en/memory, https://code.claude.com/docs/en/plugins/overview
+Fontes: https://code.claude.com/docs/pt/features-overview, https://code.claude.com/docs/pt/memory, https://code.claude.com/docs/pt/plugins/overview
 
 #### Explicação
 Se você explica a mesma coisa em toda conversa, essa explicação devia morar **no repositório**. Assim, qualquer sessão, no computador ou no celular, começa sabendo.
 
 Você já conhece as peças. O profissional sabe **quando** cada uma entra:
 
-- Ele errou a mesma convenção duas vezes: uma linha no **`CLAUDE.md`**.
-- A regra só vale para uma parte do projeto: um arquivo em **`.claude/rules/`**, com o caminho a que se aplica.
+- Ele errou a mesma convenção duas vezes: uma linha no `CLAUDE.md`.
+- A regra só vale para uma parte do projeto: um arquivo em `.claude/rules/`, com o caminho a que se aplica.
 - Você colou o mesmo passo a passo pela terceira vez: uma **skill**.
 - Uma tarefa lê muita coisa e só importa a conclusão: um **subagente**.
 - Precisa acontecer **sempre**: um **hook**.
@@ -3381,7 +3381,7 @@ Respostas: 1. Regra com caminho, para os arquivos do calendário. 2. Skill. 3. C
 > Peça sem dor para resolver vira peso.
 
 ### Tópico: Publicar, olhar e voltar a versão
-Fontes: https://code.claude.com/docs/en/best-practices, https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request
+Fontes: https://code.claude.com/docs/pt/best-practices, https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request
 
 #### Explicação
 Publicar não é o fim. É quando a mudança encontra a vida real.
@@ -3450,7 +3450,7 @@ Escreva a sua lista de "depois" para um projeto seu: três ações que, se funci
 > Confira o número da versão antes de procurar defeito.
 
 ### Tópico: Manter o projeto em dia
-Fontes: https://platform.claude.com/docs/pt-BR/about-claude/model-deprecations, https://code.claude.com/docs/en/commands, https://code.claude.com/docs/en/changelog
+Fontes: https://platform.claude.com/docs/pt-BR/about-claude/model-deprecations, https://code.claude.com/docs/pt/commands, https://code.claude.com/docs/en/changelog
 
 #### Explicação
 Projeto parado também muda: os modelos são aposentados, os pacotes ganham correções e as suas instruções envelhecem. Uma revisão por mês, de meia hora, evita a bola de neve.
@@ -3558,13 +3558,11 @@ Marque no seu calendário a primeira revisão do mês e escreva as três pergunt
 > Elas não se tocam, então não dão conflito.
 
 # Projeto: O ajudante de gastos, da ideia à versão 1
-O PROBLEMA
-Anotar gasto dá preguiça: abrir o formulário, escolher a categoria, acertar a data. Você quer escrever "mercado 45 reais ontem" e receber o gasto pronto, só para confirmar.
+**O problema:** anotar gasto dá preguiça: abrir o formulário, escolher a categoria, acertar a data. Você quer escrever "mercado 45 reais ontem" e receber o gasto pronto, só para confirmar.
 
-O QUE VOCÊ VAI CONSTRUIR
-Um programa pequeno que roda no terminal do seu computador, num repositório privado de treino, separado do MyKhaos. Ele junta as duas trilhas: a API faz o trabalho, e o fluxo profissional garante que o trabalho é bom.
+**O que você vai construir:** um programa pequeno que roda no terminal do seu computador, num repositório privado de treino, separado do MyKhaos. Ele junta as duas trilhas: a API faz o trabalho, e o fluxo profissional garante que o trabalho é bom.
 
-AS REGRAS
+**As regras:**
 - A frase entra, o gasto sai com quatro campos: descrição, valor, categoria e data.
 - As categorias são uma lista fechada. Na dúvida, outros.
 - Sem valor na frase, o valor sai zero. O programa nunca inventa.
@@ -3572,12 +3570,12 @@ AS REGRAS
 - Os gastos confirmados ficam num arquivo da pasta, com dados inventados.
 - Se a API falhar, a frase não se perde: ele oferece o preenchimento à mão.
 
-OS LIMITES
+**Os limites:**
 - Limite de gasto baixo no Console, posto antes do primeiro pedido.
 - A chave só no arquivo .env, que o Git ignora.
 - Nada de página na internet. Isso pediria servidor e login, e fica para outro projeto.
 
-VÁ POR PARTES
+**Vá por partes:**
 1. Faça a entrevista e grave o SPEC.md. Leia e corrija.
 2. Em conversa nova, divida em fatias. A primeira: uma frase fixa vira um gasto na tela.
 3. Escreva os casos de teste antes de melhorar a instrução.
@@ -3585,7 +3583,7 @@ VÁ POR PARTES
 5. Peça a revisão de um Claude que não construiu.
 6. Junte o PR, marque a versão 1 e use por uma semana.
 
-COMO SABER SE FICOU BOM
+**Como saber se ficou bom:**
 - Pelo menos 18 de 20 casos com valor e categoria certos.
 - Você sabe dizer quanto custam mil gastos.
 - Você desligou a internet, tentou anotar e não perdeu a frase.
@@ -3625,7 +3623,7 @@ Não consegue terminar uma parte? Diminua a parte, não a qualidade. Uma versão
 - [Responder a um pedido de ferramenta](https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/handle-tool-calls) | doc
 - [Busca na web pela API](https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/web-search-tool) | doc
 - [Tool runner](https://platform.claude.com/docs/pt-BR/agents-and-tools/tool-use/tool-runner) | doc | O laço pronto do SDK, em fase de testes.
-- [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) | doc | Em inglês. O motor do Claude Code no seu programa.
+- [Agent SDK](https://code.claude.com/docs/pt/agent-sdk/overview) | doc | Em português. O motor do Claude Code no seu programa.
 - [Managed Agents](https://platform.claude.com/docs/pt-BR/managed-agents/overview) | doc | Agentes na nuvem da Anthropic, em fase de testes.
 - [Erros da API](https://platform.claude.com/docs/pt-BR/api/errors) | doc | O que cada número quer dizer.
 - [Cache de prompt](https://platform.claude.com/docs/pt-BR/build-with-claude/prompt-caching) | doc
@@ -3634,27 +3632,27 @@ Não consegue terminar uma parte? Diminua a parte, não a qualidade. Uma versão
 - [Dados e retenção na API](https://platform.claude.com/docs/pt-BR/manage-claude/api-and-data-retention) | doc
 - [Criar avaliações](https://platform.claude.com/docs/pt-BR/test-and-evaluate/develop-tests) | doc | Metas e casos de teste.
 - [Fim de vida dos modelos](https://platform.claude.com/docs/pt-BR/about-claude/model-deprecations) | doc | A tabela de datas.
-- [Boas práticas do Claude Code](https://code.claude.com/docs/en/best-practices) | doc | Em inglês. A base da trilha Fluxo profissional.
-- [Fluxos comuns de trabalho](https://code.claude.com/docs/en/common-workflows) | doc | Em inglês.
-- [O comando /goal](https://code.claude.com/docs/en/goal) | doc | Em inglês.
-- [Pontos de volta (checkpoints)](https://code.claude.com/docs/en/checkpointing) | doc | Em inglês.
-- [Modo interativo e /diff](https://code.claude.com/docs/en/interactive-mode) | doc | Em inglês.
-- [Revisão com /code-review](https://code.claude.com/docs/en/code-review-local) | doc | Em inglês.
-- [Revisão pesada na nuvem](https://code.claude.com/docs/en/ultrareview) | doc | Em inglês. Custo e rodadas grátis.
-- [Segurança no Claude Code](https://code.claude.com/docs/en/security) | doc | Em inglês.
-- [Comandos do Claude Code](https://code.claude.com/docs/en/commands) | doc | Em inglês. A lista completa.
-- [Guia de hooks](https://code.claude.com/docs/en/hooks-guide) | doc | Em inglês.
-- [Permissões](https://code.claude.com/docs/en/permissions) | doc | Em inglês.
-- [Claude no GitHub Actions](https://code.claude.com/docs/en/github-actions) | doc | Em inglês.
-- [Claude Code sem conversa (claude -p)](https://code.claude.com/docs/en/headless) | doc | Em inglês.
-- [Opções da linha de comando](https://code.claude.com/docs/en/cli-reference) | doc | Em inglês.
-- [Tarefas agendadas na nuvem](https://code.claude.com/docs/en/routines) | doc | Em inglês.
-- [Agendar e repetir com /loop](https://code.claude.com/docs/en/scheduled-tasks) | doc | Em inglês. Compara os três jeitos.
-- [Worktrees](https://code.claude.com/docs/en/worktrees) | doc | Em inglês.
-- [Claude Code na web](https://code.claude.com/docs/en/claude-code-on-the-web) | doc | Em inglês.
-- [Que peça usar em cada caso](https://code.claude.com/docs/en/features-overview) | doc | Em inglês.
-- [CLAUDE.md e regras por pasta](https://code.claude.com/docs/en/memory) | doc | Em inglês.
-- [Plugins](https://code.claude.com/docs/en/plugins/overview) | doc | Em inglês.
+- [Boas práticas do Claude Code](https://code.claude.com/docs/pt/best-practices) | doc | Em português. A base da trilha Fluxo profissional.
+- [Fluxos comuns de trabalho](https://code.claude.com/docs/pt/common-workflows) | doc | Em português.
+- [O comando /goal](https://code.claude.com/docs/pt/goal) | doc | Em português.
+- [Pontos de volta (checkpoints)](https://code.claude.com/docs/pt/checkpointing) | doc | Em português.
+- [Modo interativo e /diff](https://code.claude.com/docs/pt/interactive-mode) | doc | Em português.
+- [Revisão com /code-review](https://code.claude.com/docs/pt/code-review-local) | doc | Em português.
+- [Revisão pesada na nuvem](https://code.claude.com/docs/pt/ultrareview) | doc | Em português. Custo e rodadas grátis.
+- [Segurança no Claude Code](https://code.claude.com/docs/pt/security) | doc | Em português.
+- [Comandos do Claude Code](https://code.claude.com/docs/pt/commands) | doc | Em português. A lista completa.
+- [Guia de hooks](https://code.claude.com/docs/pt/hooks-guide) | doc | Em português.
+- [Permissões](https://code.claude.com/docs/pt/permissions) | doc | Em português.
+- [Claude no GitHub Actions](https://code.claude.com/docs/pt/github-actions) | doc | Em português.
+- [Claude Code sem conversa (claude -p)](https://code.claude.com/docs/pt/headless) | doc | Em português.
+- [Opções da linha de comando](https://code.claude.com/docs/pt/cli-reference) | doc | Em português.
+- [Tarefas agendadas na nuvem](https://code.claude.com/docs/pt/routines) | doc | Em português.
+- [Agendar e repetir com /loop](https://code.claude.com/docs/pt/scheduled-tasks) | doc | Em português. Compara os três jeitos.
+- [Worktrees](https://code.claude.com/docs/pt/worktrees) | doc | Em português.
+- [Claude Code na web](https://code.claude.com/docs/pt/claude-code-on-the-web) | doc | Em português.
+- [Que peça usar em cada caso](https://code.claude.com/docs/pt/features-overview) | doc | Em português.
+- [CLAUDE.md e regras por pasta](https://code.claude.com/docs/pt/memory) | doc | Em português.
+- [Plugins](https://code.claude.com/docs/pt/plugins/overview) | doc | Em português.
 - [Novidades do Claude Code](https://code.claude.com/docs/en/changelog) | doc | Em inglês. O registro de mudanças.
 - [Revisar mudanças num PR](https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request) | doc | GitHub, em português.
 - [Reverter um PR](https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request) | doc | GitHub, em português.

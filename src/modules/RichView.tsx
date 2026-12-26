@@ -5,6 +5,7 @@ import type { RichNode } from '../types';
 /**
  * E82: mostra (só leitura) um texto com formatação, sem carregar o editor.
  * Cobre o que a barra de Notas e do Diário cria: negrito, itálico, realce, sublinhado, listas, caixinhas, títulos e citação.
+ * Mostra também o texto do projeto de um curso (que pode trazer bloco de código).
  */
 function marks(text: ReactNode, list: RichNode['marks'], key: number): ReactNode {
   let out = text;
@@ -50,6 +51,12 @@ function node(n: RichNode, key: number): ReactNode {
       );
     case 'blockquote':
       return <blockquote key={key}>{kids}</blockquote>;
+    case 'codeBlock':
+      return (
+        <pre key={key}>
+          <code>{kids}</code>
+        </pre>
+      );
     case 'horizontalRule':
       return <hr key={key} />;
     default:
