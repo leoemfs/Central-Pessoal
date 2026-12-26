@@ -1,7 +1,7 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, as 7 partes** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0, v0.339.0 e v0.340.0), com o cartão "Curso do app"; e **GitHub, parte 1 de 2** (v0.347.1). **Claude, parte 1 de 2**, está pronta no PR #734, esperando o merge. Próxima: **Claude, parte 2 de 2** (depois do #734) ou **GitHub, parte 2 de 2**.
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, as 7 partes** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0, v0.339.0 e v0.340.0), com o cartão "Curso do app"; **Claude, parte 1 de 2** (v0.347.2); **GitHub, parte 1 de 2** (v0.347.3). Próxima: **Claude, parte 2 de 2**; depois, **GitHub, parte 2 de 2**.
 
 ## Quem vê o quê
 - **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
@@ -16,7 +16,7 @@
 - Formato e nomes: skill `curso-central-pessoal` (`docs/skills/`). Conferir com `readCourse` antes de entregar.
 
 ## O que falta no que já está pronto
-As partes prontas são anteriores ao questionário (M72c) e **não têm Perguntas, Questionário nem Prova**: Claude (29 tópicos; os três já estão escritos no PR #734). O Excel parte 1 (24/12) e o GitHub (25/12) já ganharam. Ao completar cada curso, os outros ganham também. Quem já importou recebe **importando de novo**: o app preenche só o que falta e não mexe em anotações nem no progresso (`applyPack`, `fill`). Para isso, **não mudar** o `id` do curso nem os nomes das trilhas e dos tópicos já publicados. O texto de uma página já importada não é trocado.
+As partes feitas antes do questionário (M72c) não tinham Perguntas, Questionário nem Prova. **Todas já ganharam os três:** Excel parte 1 e as 2 trilhas do Claude (24/12) e Git do zero (25/12). Quem já importou recebe **importando de novo**: o app preenche só o que falta e não mexe em anotações nem no progresso (`applyPack`, `fill`). Para isso, **não mudar** o `id` do curso nem os nomes das trilhas e dos tópicos já publicados. O texto de uma página já importada não é trocado.
 
 ## Partes (uma sessão cada, nesta ordem)
 O Excel vem primeiro porque está pela metade (a regra é um curso por vez); depois o Inglês, o único que serve a todos.
@@ -44,8 +44,8 @@ Explicado em português, pensado para quem fala português (sons, falsos amigos,
 **Limite de hoje:** as aulas não têm som próprio. A pronúncia vem com o símbolo do som, uma dica em português e links para ouvir. Botão de ouvir a frase na própria aula seria outro item (ideia, não incluída).
 
 ### Claude (id `curso-claude`): mais 2 partes
-1. **Básico e intermediário:** Fundamentos · Conversar bem, mais perguntas e provas das 2 trilhas prontas
-2. **Avançado:** Construir com a API · Fluxo profissional · **Projeto.** Conferir tudo na documentação oficial na hora: muda rápido.
+1. ~~**Básico e intermediário**~~ (pronta em 24/12: 4 trilhas, 65 tópicos, 4 provas, 72 materiais e 4 mapas): Fundamentos · Conversar bem, mais perguntas, questionários e provas das 2 trilhas prontas. São 2 temas no mesmo arquivo: o novo, **Claude: do zero à boa conversa**, e o publicado, que guarda as trilhas do Claude Code
+2. **Avançado:** Construir com a API · Fluxo profissional · **Projeto.** Conferir tudo na documentação oficial na hora: muda rápido. As trilhas novas entram no tema **Curso de Claude para desenvolvimento** (repetir o nome do tema na parte 2). A abertura de "Claude Code na prática" já avisa que elas chegam pelo mesmo link. As páginas oficiais em português abrem em `support.claude.com/pt` e `platform.claude.com/docs/pt-BR`
 
 ### GitHub (id `curso-github`): mais 2 partes
 1. ~~**Básico e intermediário**~~ (pronta em 25/12: 2 trilhas novas, 24 tópicos, 3 provas, 73 materiais e 2 mapas novos; a trilha "Git do zero" ganhou perguntas, questionário, dica e prova): GitHub e colaboração · Automação e publicação. Exemplos e exercícios usam o próprio repositório do MyKhaos e um projeto de treino, **treino-github**, que a parte 2 deve continuar. A abertura do curso promete a parte 2 pelo mesmo link.
@@ -61,7 +61,7 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 4. **Excel:** todas as contas usam a **planilha de treino** (abas Gastos, Compras, Resumo, Produtos e Pedidos, montadas na parte 2; **Base**, Por categoria, Listas, Dinâmica e Relatório 3 meses, na parte 3; Gráficos, Painel, Contas com a tabela `tbMeses`, Dinâmico e Teste de impressão, na parte 4; Simulação, Cestas, Previsão, Funções, Simulador e Rascunho, na parte 5). A Base é a tabela `tbGastos`: 24 gastos, out 2.000,00 · nov 2.408,00 · dez 2.600,00 = 7.008,00. Cada resultado prometido na aula é calculado de verdade antes de entregar (vale para os outros cursos com contas).
 5. **Inglês:** a referência é o **inglês americano**, com os símbolos de som do dicionário Cambridge (ensinados na parte 1) e uma dica em português. Diferença britânica só quando atrapalha. Lista numerada recomeça do 1 depois de um bloco ou título: numerar cada bloco por conta própria e dar o gabarito por bloco. **Nome de trilha leva o nível** ("Ouvir e falar no A1"), porque o app identifica a trilha pelo nome e ele não pode se repetir entre as partes. **Parte nova pronta:** acrescentar uma linha em `partes`, em `src/cursosDoApp.ts` (nível, trilhas e número de tópicos), para o cartão avisar "Parte nova"; `src/cursosDoApp.test.ts` confere.
 6. Bloco de código com no máximo 34 letras por linha, para não quebrar no celular. Tabela mais larga vira lista.
-7. **Link que mudou de endereço:** troque só o endereço em `# Materiais` e nas `Fontes:` do tópico, **sem mudar o nome do material**. Quem já importou recebe o link novo ao importar de novo, sem duplicar (`applyPack`, v0.347.1). Aconteceu com o livro Pro Git em 25/12.
+7. **Link que mudou de endereço:** troque só o endereço em `# Materiais` e nas `Fontes:` do tópico, **sem mudar o nome do material**. Quem já importou recebe o link novo ao importar de novo, sem duplicar (`applyPack`, v0.347.3). Aconteceu com o livro Pro Git em 25/12.
 8. **GitHub:** os números das actions (`checkout@v7`…) e os preços são de 25/12/2026, conferidos na documentação oficial; conferir de novo na parte 2. Os comandos do Git citados nas aulas foram rodados de verdade antes de entregar.
 
 ## No app (só para o Inglês): feito na v0.323.0
