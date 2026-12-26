@@ -21,7 +21,7 @@ Ao terminar, você consegue salvar versões com sentido, descobrir quando algo m
 
 > O jogo **Learn Git Branching** (nos materiais) ajuda muito a visualizar.
 
-> Depois desta trilha vêm **GitHub e colaboração** e **Automação e publicação**. Git avançado, Segurança e boas práticas e GitHub com IA chegam na parte 2, pelo mesmo link.
+> Depois desta trilha vêm **GitHub e colaboração**, **Automação e publicação**, **Git avançado**, **Segurança e boas práticas** e **GitHub com IA**. O curso termina com um projeto.
 
 ### Tópico: Controle de versão: o que é Git e o que é GitHub
 Fontes: https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o, https://docs.github.com/pt/get-started/getting-started-with-git
@@ -58,17 +58,17 @@ Abra o repositório do MyKhaos no GitHub e encontre: quantos commits ele tem, o 
 #### Questionário
 1. O GitHub saiu do ar por uma hora. O que você ainda consegue fazer no seu computador?
 - [x] Fazer commits e ver o histórico
-- [ ] Nada, porque o histórico fica só no site
-- [ ] Só abrir os arquivos, sem salvar versões
+- [ ] Abrir os arquivos, mas sem salvar versões até ele voltar
+- [ ] Fazer commits, mas sem ver o histórico, que fica no site
 > O Git roda no computador e tem o histórico completo. Só o envio espera o site voltar.
 2. O que o GitHub acrescenta ao Git?
-- [ ] A possibilidade de salvar versões
-- [ ] O histórico do projeto
+- [ ] A possibilidade de voltar a uma versão antiga
+- [ ] O histórico de quem mudou cada arquivo
 - [x] Pull requests, issues, automações e publicação de sites
 > Versões e histórico já são do Git. O GitHub junta a colaboração em volta.
 3. Você apagou uma senha de um arquivo num repositório público e fez um commit. Ela sumiu?
-- [ ] Sim, o commit apaga o que saiu
-- [ ] Sim, depois de um dia
+- [ ] Sim, o commit novo tira a senha também das versões antigas
+- [ ] Sim, mas só depois de enviar o commit com git push
 - [x] Não, ela continua nas versões antigas
 > O histórico guarda tudo. Senha que entrou no Git precisa ser trocada.
 
@@ -114,19 +114,19 @@ Instale o Git, configure nome e e-mail e mostre o resultado de `git config --lis
 
 #### Questionário
 1. Os seus commits aparecem no GitHub sem ligação com o seu perfil. Qual é a causa mais provável?
-- [x] O e-mail do Git não está na sua conta do GitHub
-- [ ] O nome tem acento
-- [ ] Faltou instalar o Git Bash
+- [x] O e-mail do Git não está na sua conta
+- [ ] O nome no Git está diferente do nome da sua conta
+- [ ] Faltou entrar no site do GitHub antes de fazer o commit
 > O GitHub liga o commit à pessoa pelo e-mail.
 2. Você quer usar outro e-mail só no projeto do trabalho. Como?
-- [ ] Instalar o Git de novo
+- [ ] Criar outra conta no computador só para ele
 - [x] Rodar o git config sem --global, dentro da pasta dele
-- [ ] Trocar o e-mail global toda vez
+- [ ] Trocar o e-mail global antes de cada commit
 > Sem --global, a escolha fica guardada só naquele projeto e ganha da geral.
 3. Para que serve o e-mail noreply do GitHub?
-- [ ] Receber avisos dos projetos
+- [ ] Juntar num só lugar os avisos de todos os projetos
 - [x] Assinar commits sem mostrar o seu e-mail real
-- [ ] Entrar na conta sem senha
+- [ ] Entrar na conta quando você esquece a senha
 > Num repositório público, qualquer pessoa vê o e-mail dos commits.
 
 ### Tópico: O repositório: criar, clonar e a pasta .git
@@ -168,19 +168,19 @@ Clone o MyKhaos, rode `git status` e `git log --oneline -5` e anote o que aparec
 
 #### Questionário
 1. Você baixou o projeto pelo botão Download ZIP. O que falta nele?
-- [ ] As imagens
-- [ ] Os arquivos de texto
+- [ ] Os arquivos que começam com ponto
+- [ ] As mudanças feitas na última semana
 - [x] O histórico, porque a pasta .git não vem junto
 > O ZIP é só a foto de hoje. Para ter o histórico, use git clone.
 2. Qual é o comando que você roda para saber o que mudou?
 - [x] git status
+- [ ] git commit
 - [ ] git init
-- [ ] git clone
 > Ele mostra os arquivos mudados e o que já está preparado.
 3. Alguém apagou a pasta .git do computador para liberar espaço. O que se perdeu ali?
-- [x] O histórico daquela cópia e os commits ainda não enviados
-- [ ] Os arquivos do projeto
-- [ ] O repositório no GitHub
+- [x] O histórico dali e os commits não enviados
+- [ ] Os arquivos do projeto, que ficam guardados dentro dela
+- [ ] O histórico inteiro, inclusive o que já estava no GitHub
 > Os arquivos ficam e o GitHub tem a cópia dele. O que não foi enviado se foi.
 
 ### Tópico: As três áreas: trabalho, preparação e histórico
@@ -225,7 +225,7 @@ Num projeto de teste, crie 2 arquivos, prepare só um, faça o commit e confira 
 1. Você editou dois arquivos, preparou só um e fez o commit. Onde está a mudança do outro?
 - [ ] No commit, junto com o primeiro
 - [x] Na área de trabalho, fora do commit
-- [ ] Perdida
+- [ ] Perdida: o commit a descartou
 > O commit leva só o que foi preparado com git add.
 2. Você preparou um arquivo e depois mudou mais uma linha nele. O que entra no commit?
 - [ ] A versão mais nova, com a linha extra
@@ -234,8 +234,8 @@ Num projeto de teste, crie 2 arquivos, prepare só um, faça o commit e confira 
 > A preparação é uma foto. Para incluir a linha nova, rode git add de novo.
 3. Um arquivo acabou de ser criado e nunca entrou no Git. O que o git status diz dele?
 - [x] Que ele não é acompanhado (untracked)
-- [ ] Que ele foi apagado
-- [ ] Que ele já está no histórico
+- [ ] Que ele mudou desde o último commit (modified)
+- [ ] Que ele já está pronto para o commit (staged)
 > Arquivo novo só passa a ser acompanhado depois do primeiro git add.
 
 ### Tópico: Commits e boas mensagens
@@ -272,8 +272,8 @@ Leia os últimos 20 commits do MyKhaos (`git log --oneline -20`) e escolha o mel
 
 #### Questionário
 1. Qual título conta melhor o que aconteceu?
-- [ ] Ajustes finais
-- [ ] Mudei umas coisas no arquivo
+- [ ] Ajustes finais depois da conversa de ontem, agora vai
+- [ ] Mudei umas coisas no arquivo da fatura
 - [x] Corrige a soma da fatura quando há estorno
 > Quem lê daqui a seis meses entende sem abrir o código.
 2. Você corrigiu um erro e aproveitou para trocar as cores da tela. Como salvar?
@@ -330,13 +330,13 @@ Use `git log -p -- src/boxes.ts` e descubra qual commit criou as Caixinhas.
 > O git diff sozinho mostra só o que ainda não foi preparado.
 2. Uma linha do código parece estranha. Como descobrir de que mudança ela veio?
 - [x] Com git blame no arquivo
-- [ ] Com git clone
-- [ ] Com git init
+- [ ] Com git status na pasta do projeto
+- [ ] Com git diff antes do próximo commit
 > O blame mostra, linha por linha, o último commit que mexeu nela.
 3. Num diff, o que quer dizer uma linha em vermelho com sinal de menos?
-- [ ] Ela tem um erro
+- [ ] Ela tem um erro que precisa ser corrigido
 - [x] Ela existia e foi tirada
-- [ ] Ela é nova
+- [ ] Ela é nova e ainda não foi salva
 > Verde com sinal de mais é o que entrou.
 
 ### Tópico: Desfazer com segurança
@@ -374,9 +374,9 @@ Num projeto de teste: faça 3 commits, desfaça o do meio com `git revert` e vej
 
 #### Questionário
 1. Um commit enviado ontem quebrou o app. Qual caminho é o mais seguro?
-- [ ] git reset --hard e enviar à força
+- [ ] git reset --hard para o dia anterior e enviar à força
 - [ ] Apagar o repositório e clonar de novo
-- [x] git revert, que cria um commit novo desfazendo o antigo
+- [x] git revert no commit que quebrou
 > O revert não reescreve o histórico que os outros já têm.
 2. Você preparou um arquivo por engano, mas quer manter a edição. O que usar?
 - [ ] git restore no arquivo
@@ -385,8 +385,8 @@ Num projeto de teste: faça 3 commits, desfaça o do meio com `git revert` e vej
 > Com --staged, ele só sai da preparação. Sem isso, a edição se perde.
 3. Qual destes comandos apaga edições que você não salvou?
 - [x] git reset --hard
-- [ ] git log
-- [ ] git revert
+- [ ] git log --oneline -20
+- [ ] git revert no último commit
 > O --hard deixa os arquivos iguais ao commit escolhido, sem perguntar.
 
 ### Tópico: .gitignore: o que não entra no Git
@@ -430,8 +430,8 @@ Escreva um `.gitignore` para um projeto Node com React e compare com o modelo of
 #### Questionário
 1. Você pôs uma pasta no .gitignore, mas ela continua aparecendo no GitHub. Por quê?
 - [x] Ela já tinha sido commitada antes
-- [ ] O .gitignore só vale no celular
-- [ ] Falta reiniciar o computador
+- [ ] O .gitignore vale para arquivos, não para pastas
+- [ ] Falta enviar o .gitignore sozinho, num PR separado
 > O .gitignore não tira o que já está no Git. É preciso git rm --cached.
 2. Uma chave de acesso foi enviada por engano. Qual é a primeira coisa a fazer?
 - [ ] Apagar a linha e fazer outro commit
@@ -439,10 +439,10 @@ Escreva um `.gitignore` para um projeto Node com React e compare com o modelo of
 - [ ] Pôr o arquivo no .gitignore
 > Ela continua no histórico, e alguém pode já ter copiado.
 3. O que a linha *.log faz no .gitignore?
-- [x] Ignora todos os arquivos que terminam em .log
-- [ ] Ignora só um arquivo chamado log
-- [ ] Guarda um registro dos commits
-> O asterisco vale por qualquer nome.
+- [x] Ignora os arquivos que terminam em .log
+- [ ] Ignora os arquivos .log só na pasta principal do projeto
+- [ ] Guarda num registro os arquivos que ficaram de fora
+> O asterisco vale por qualquer nome, em qualquer pasta do projeto.
 
 ### Tópico: O caminho de uma mudança no MyKhaos
 Fontes: https://github.com/leoemfs/Central-Pessoal, https://docs.github.com/pt/get-started/getting-started-with-git, https://docs.github.com/pt/pull-requests/reference/pull-requests
@@ -482,13 +482,13 @@ Desenhe este fluxo no mapa mental do curso, com um ramo para cada passo.
 
 #### Questionário
 1. Você mesclou o PR e o app no celular continua igual. O que olhar primeiro?
-- [ ] Se o celular tem espaço
+- [ ] Se o celular tem espaço para a versão nova
 - [x] Se a publicação na aba Actions terminou sem erro
 - [ ] Se o commit tem uma mensagem boa
 > Depois do merge, a publicação ainda leva alguns minutos. Depois, feche e abra o app.
 2. Por que o trabalho é feito num ramo, e não direto no main?
-- [ ] Porque o main não aceita commits
-- [ ] Porque o ramo é mais rápido
+- [ ] Porque o GitHub só aceita commits feitos em ramos
+- [ ] Porque o ramo guarda o histórico, e o main não
 - [x] Porque o main é o que vai para o ar
 > O ramo deixa testar e revisar sem mexer no que está publicado.
 3. Qual é a ordem certa?
@@ -500,18 +500,18 @@ Desenhe este fluxo no mapa mental do curso, com um ramo para cada passo.
 # Prova: Git do zero
 1. Qual frase está certa?
 - [ ] O Git e o GitHub são o mesmo programa
-- [ ] O GitHub funciona sem o Git
+- [ ] O GitHub guarda versões; o Git só mostra
 - [x] O Git funciona sem internet; o GitHub é um site
 > O Git roda no computador. O GitHub guarda e mostra repositórios Git.
 2. Você quer mandar para o próximo commit só o arquivo conta.ts. O que faz?
-- [ ] git commit, e ele pergunta qual
+- [ ] git commit, e escolhe o arquivo na lista que aparece
 - [ ] git add -A e depois git commit
 - [x] git add conta.ts e depois git commit
 > O git add escolhe o que entra. O -A levaria tudo.
 3. O que o git clone traz?
 - [x] Os arquivos e o histórico inteiro
-- [ ] Só os arquivos de hoje
-- [ ] Só o último commit
+- [ ] Os arquivos de hoje, sem as versões antigas
+- [ ] Os arquivos e só os commits do último mês
 > Cada cópia é completa.
 4. Um commit já está no GitHub e precisa ser desfeito. Qual comando?
 - [ ] git commit --amend
@@ -523,8 +523,8 @@ Resposta: git status
 > É o comando para rodar sempre que estiver em dúvida.
 6. Qual arquivo não deveria estar no repositório?
 - [x] O .env com a chave de um serviço
-- [ ] O package.json
-- [ ] O README.md
+- [ ] O package.json com a lista de bibliotecas
+- [ ] O README.md com a explicação do projeto
 > Chaves e senhas ficam fora do Git.
 7. Para que serve um commit pequeno?
 - [x] Para entender e desfazer uma mudança de cada vez
@@ -532,9 +532,9 @@ Resposta: git status
 - [ ] Para o GitHub aceitar mais rápido
 > Um commit gigante mistura assuntos e não dá para desfazer só uma parte.
 8. O git diff não mostra nada, mas você editou um arquivo. Qual é a causa mais provável?
-- [ ] O Git está quebrado
+- [ ] O arquivo é grande demais para o git diff
 - [x] Ele já foi preparado com git add
-- [ ] O arquivo é grande demais
+- [ ] Falta enviar com git push para comparar
 > Depois do add, a diferença aparece em git diff --staged.
 
 ## Trilha: GitHub e colaboração
@@ -585,13 +585,13 @@ Você troca de celular e o aplicativo de códigos não veio junto. Na tela de en
 #### Questionário
 1. Alguém descobriu a sua senha do GitHub. O que ainda protege a conta?
 - [x] A verificação em duas etapas
-- [ ] O endereço noreply
+- [ ] O endereço noreply usado nos commits
 - [ ] O repositório ser privado
 > Sem o código ou a passkey, a senha sozinha não abre a conta.
 2. Por que usar o endereço noreply nos commits?
-- [ ] Porque o GitHub não aceita outro
+- [ ] Porque o GitHub recusa commits com e-mail comum
 - [ ] Porque ele deixa o envio mais rápido
-- [x] Porque o e-mail do commit fica visível num projeto público
+- [x] Porque o e-mail do commit fica visível
 > Quem abre o histórico consegue ver o e-mail de cada autor.
 3. Qual é o pior lugar para guardar os códigos de recuperação?
 - [ ] Num papel guardado em casa
@@ -647,13 +647,13 @@ Resultado do passo 2: `src/boxes.ts`, as regras das caixinhas, e `src/boxes.test
 > As automações, inclusive a de publicar, mostram o resultado ali.
 2. Você abriu o projeto de outra pessoa e não achou Settings. Por quê?
 - [x] Só quem administra o repositório vê
-- [ ] O projeto não tem configurações
-- [ ] A página carregou errado
+- [ ] O projeto é público, e projeto público não tem essa aba
+- [ ] A pessoa ainda não configurou o projeto
 > A aba depende da sua permissão, não do projeto.
 3. Você mandou o link de uma linha e, um mês depois, ele mostra outra coisa. O que faltou?
 - [ ] Copiar o link pelo celular
 - [x] Apertar Y antes de copiar o endereço
-- [ ] Usar o botão Raw
+- [ ] Abrir o arquivo pelo botão Raw
 > Sem isso, o link aponta para a versão mais nova do arquivo, que muda.
 
 ### Tópico: Conectar o computador: HTTPS, chave SSH e gh
@@ -697,12 +697,12 @@ Resultado do passo 3: uma é o endereço de onde o Git busca, a outra é para on
 #### Questionário
 1. Você digitou a senha certa do site e o terminal recusou o envio. Por quê?
 - [x] O GitHub não aceita a senha da conta no Git
-- [ ] A senha tem letras maiúsculas
-- [ ] O repositório está cheio
+- [ ] No terminal, a senha precisa ser digitada duas vezes
+- [ ] O repositório é público, e aí não se usa senha
 > Desde 2021 é preciso token, chave ou o login pelo navegador.
 2. Um tutorial pede para você colar a chave privada num site. O que fazer?
 - [ ] Colar, se o site for conhecido
-- [ ] Colar e apagar depois
+- [ ] Colar e trocar a chave no dia seguinte
 - [x] Não colar: a privada nunca sai do computador
 > Quem tem a chave privada envia commits como se fosse você. Só a pública vai para a conta.
 3. O endereço do remoto é https://github.com/ana/treino.git. Que tipo de conexão é essa?
@@ -767,16 +767,16 @@ Resultado do passo 2: ainda não. O fetch só avisa que há novidade.
 1. Você quer ver se há novidade no GitHub sem mudar nada nos seus arquivos. Qual comando?
 - [x] git fetch
 - [ ] git pull
-- [ ] git push
-> O fetch atualiza só a lembrança do que está lá.
+- [ ] git status
+> O fetch busca a novidade e não mexe na pasta. O status só compara com o que já foi buscado.
 2. O push foi recusado com a mensagem rejected. O que fazer?
 - [x] Trazer com git pull e enviar de novo
-- [ ] Usar git push --force
-- [ ] Apagar o repositório do GitHub
+- [ ] Usar git push --force, que passa por cima
+- [ ] Apagar o ramo do GitHub e enviar tudo de novo
 > Há commits lá que você não tem. Forçar apagaria o trabalho que está no GitHub.
 3. Você fez três commits e desligou o computador sem dar push. O que há no GitHub?
-- [ ] Os três commits
-- [ ] Só o último commit
+- [ ] Os três commits, porque o GitHub salva sozinho
+- [ ] Só o último commit, com as mudanças dos três
 - [x] A versão de antes dos três commits
 > Commit salva no seu computador. Quem envia é o push.
 
@@ -822,20 +822,20 @@ Resultado do passo 3: não está. Ela aparece de novo no passo 4, porque o Git t
 
 #### Questionário
 1. Você está no meio de uma tela nova e aparece um erro urgente no app. O que o ramo permite?
-- [x] Guardar a tela no ramo dela e corrigir o erro em outro, saindo do main
-- [ ] Corrigir direto na tela pela metade
-- [ ] Esperar a tela ficar pronta
+- [x] Corrigir em outro ramo, criado do main
+- [ ] Corrigir na própria tela nova e publicar as duas juntas
+- [ ] Guardar o erro para quando a tela ficar pronta
 > Cada assunto no seu ramo: o erro vai para o ar sem levar a tela incompleta.
 2. Você criou um arquivo, fez o commit num ramo e voltou ao main. O arquivo sumiu da pasta. O que houve?
-- [ ] O Git apagou o arquivo
-- [ ] O commit falhou
+- [ ] O Git apagou o arquivo ao trocar de ramo
+- [ ] O commit falhou e precisa ser refeito
 - [x] Nada de errado: ele está guardado no outro ramo
 > A pasta mostra os arquivos do ramo em que você está.
 3. Qual é o melhor nome para um ramo que corrige o total da fatura?
-- [ ] Meu Ramo Novo
-- [ ] teste2
+- [ ] Correção do total da fatura
+- [ ] ramo-novo-2
 - [x] corrige-total-fatura
-> Diz o assunto, sem espaço e sem acento.
+> Diz o assunto, sem espaço e sem acento. Nome de ramo não aceita espaço.
 
 ### Tópico: O pull request: propor uma mudança
 Fontes: https://docs.github.com/pt/pull-requests/reference/pull-requests, https://docs.github.com/pt/pull-requests/how-tos/create-pull-requests/creating-a-pull-request, https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged, https://www.youtube.com/watch?v=glUSV7MSDo4
@@ -889,8 +889,8 @@ Quem lê sabe o que era, o que mudou e no que confiar, sem abrir o código.
 #### Questionário
 1. Você abriu um PR e achou um erro nele. Qual é o caminho?
 - [x] Corrigir no mesmo ramo e dar push
-- [ ] Fechar e abrir outro PR
-- [ ] Mesclar e corrigir depois
+- [ ] Fechar este PR e abrir outro já com a correção
+- [ ] Mesclar e corrigir no próximo PR
 > O PR acompanha o ramo: o commit novo entra sozinho.
 2. Um PR está com os ramos trocados no topo: base é o seu ramo e compare é o main. O que ele faria?
 - [ ] Publicaria o app mais rápido
@@ -947,16 +947,16 @@ Um PR diz "muda a cor do botão", mas a lista de arquivos mostra `src/data.ts`, 
 1. Um PR sobre a tela de sono muda também um arquivo de Finanças. O que você faz?
 - [ ] Aprova, porque os testes passaram
 - [x] Pergunta, na linha, por que ele mudou
-- [ ] Fecha o PR
+- [ ] Fecha o PR e pede outro
 > Pode ter motivo, mas mudança fora do assunto sempre merece uma pergunta.
 2. Você gostou da mudança, mas tem uma dúvida pequena que não impede nada. O que escolher?
-- [ ] Request changes
-- [ ] Fechar o PR
-- [x] Comment, com a dúvida, ou Approve com o comentário
+- [ ] Request changes, para garantir que alguém responda
+- [ ] Fechar o PR até a dúvida ser resolvida
+- [x] Comment ou Approve, com a dúvida escrita
 > Request changes segura o PR. Guarde para o que realmente precisa mudar.
 3. Para que serve marcar Viewed num arquivo?
-- [ ] Aprovar o arquivo
-- [ ] Avisar o autor
+- [ ] Aprovar só aquele arquivo
+- [ ] Avisar ao autor que o arquivo está certo
 - [x] Lembrar o que você já olhou
 > Se o arquivo mudar depois, a marca sai sozinha.
 
@@ -1008,8 +1008,8 @@ Resultado: com squash entra um commit. Com merge commit entram os três e mais o
 - [ ] Rebase and merge
 > O squash espreme o ramo todo num commit.
 2. Um item publicado ontem deu problema. Qual é o caminho mais simples no GitHub?
-- [ ] Apagar o ramo do item
-- [ ] Apagar o PR da lista
+- [ ] Apagar o ramo do item e publicar
+- [ ] Tirar o PR da lista
 - [x] Usar o Revert no PR dele e mesclar o novo
 > O Revert cria a mudança contrária, que passa pelos mesmos testes.
 3. Um PR com 4 commits foi mesclado com merge commit. Quantos commits entraram no main?
@@ -1079,14 +1079,14 @@ Duas conversas do Claude mudaram a primeira linha da lista de novidades. A solu�
 - [x] O Git junta sozinho
 > Só há conflito quando as mudanças se encontram no mesmo trecho.
 2. O PR mostra conflito. O que se perdeu até agora?
-- [ ] A versão do main
-- [ ] A versão do ramo
+- [ ] A versão do main, que foi coberta pela do ramo
+- [ ] A versão do ramo, que espera ser reescrita
 - [x] Nada, as duas versões estão guardadas
 > O Git parou justamente para não escolher por você.
 3. Você resolveu, enviou, e a tela mostra a linha com vários sinais de menor. O que faltou?
-- [ ] Fazer mais um push
+- [ ] Fazer mais um push para o site atualizar
 - [x] Apagar as marcas do conflito
-- [ ] Apagar o ramo
+- [ ] Rodar git merge --abort depois de resolver
 > As marcas são texto comum: se ficarem, vão junto para o app.
 
 ### Tópico: Issues: anotar, organizar e fechar sozinho
@@ -1137,17 +1137,17 @@ O MyKhaos usa a **Central** (`docs/CENTRAL.md`) no lugar das issues. A ideia é 
 #### Questionário
 1. Você escreveu só #12 na descrição do PR e a issue continuou aberta depois do merge. Por quê?
 - [x] Faltou a palavra Closes, Fixes ou Resolves
-- [ ] O número estava errado
-- [ ] A issue tinha etiqueta
+- [ ] A issue tinha mais de uma etiqueta
+- [ ] Issue só fecha à mão
 > Sozinho, o número só cria um link entre os dois.
 2. Qual título ajuda mais quem vai corrigir?
 - [x] Botão Salvar não responde na tela de sono
-- [ ] Urgente!!!
-- [ ] Problema no app
+- [ ] Urgente!!! O app parou e eu preciso dele hoje
+- [ ] Problema no app depois da última atualização
 > Diz o que e onde, sem precisar abrir.
 3. Você tem 40 issues e quer ver o que está a fazer, fazendo e feito. O que usar?
-- [ ] A aba Insights
-- [ ] Um PR em rascunho
+- [ ] A aba Insights, com os gráficos de atividade
+- [ ] Uma etiqueta com o nome do mês
 - [x] Um quadro do Projects
 > O Projects mostra as mesmas issues em colunas.
 
@@ -1204,14 +1204,14 @@ Este curso também é Markdown: os títulos, as listas e as caixas de dica que v
 - [x] Um traço e colchetes com um espaço dentro
 > O x marca a tarefa como feita. O sinal de maior faz uma citação.
 2. Onde o README aparece no site?
-- [ ] Só dentro de Settings
+- [ ] Dentro de Settings, na parte de descrição
 - [x] Logo abaixo da lista de arquivos
-- [ ] Na aba Actions
+- [ ] Numa aba própria, ao lado de Pull requests
 > Por isso ele é a porta de entrada do projeto.
 3. Você quer que outras pessoas possam usar o seu código. O que falta num repositório que já é público?
-- [ ] Mais commits
+- [ ] Um README em inglês explicando o projeto
 - [x] Um arquivo de licença
-- [ ] Um PR aberto
+- [ ] Um convite para cada pessoa que pedir
 > Público quer dizer que dá para ler. Quem permite usar é a licença.
 
 ### Tópico: Fork: participar do projeto dos outros
@@ -1261,25 +1261,25 @@ Resultado do passo 2: logo abaixo do nome do repositório, em "forked from".
 #### Questionário
 1. Você quer corrigir um projeto que não é seu. Por que precisa do fork?
 - [ ] Porque o clone não traz o histórico
-- [ ] Porque o original é pago
+- [ ] Porque o original só aceita issues
 - [x] Porque você não pode enviar ramos para o original
 > No seu fork você tem permissão. De lá sai o PR.
 2. Qual é a diferença entre clone e fork?
-- [ ] O clone é pago; o fork é grátis
-- [x] O clone fica no computador; o fork, na sua conta do GitHub
-- [ ] Nenhuma, são o mesmo
+- [ ] O clone traz só os arquivos; o fork traz também o histórico
+- [x] O clone fica no computador; o fork, na sua conta
+- [ ] Nenhuma: são dois nomes para a mesma cópia do projeto
 > Muitas vezes você usa os dois: fork no site e clone do seu fork.
 3. Quem decide se o seu PR entra no projeto original?
-- [ ] Você, depois dos testes
-- [ ] O GitHub, sozinho
+- [ ] Você, assim que os testes ficarem verdes
+- [ ] O GitHub, se não houver conflito
 - [x] Quem cuida daquele projeto
 > O PR é um pedido. Pode ser aceito, comentado ou recusado.
 
 # Prova: GitHub e colaboração
 1. O que protege a conta quando alguém descobre a senha?
 - [x] A verificação em duas etapas
-- [ ] Ter muitos repositórios
-- [ ] Usar HTTPS
+- [ ] Ter só repositórios privados na conta
+- [ ] Usar SSH no lugar de HTTPS
 > Falta o código ou a passkey para entrar.
 2. Você fez commits no computador e eles não aparecem no GitHub. O que faltou?
 - [x] git push
@@ -1288,7 +1288,7 @@ Resultado do passo 2: logo abaixo do nome do repositório, em "forked from".
 > O commit fica no computador até ser enviado.
 3. O envio foi recusado porque há commits novos no GitHub. Qual é a saída certa?
 - [ ] git push --force
-- [ ] Apagar o ramo do GitHub
+- [ ] Apagar o ramo do GitHub e enviar outro
 - [x] git pull e depois git push
 > Primeiro você traz, depois envia. Forçar apagaria o trabalho que está lá.
 4. Num PR do ramo tela-sono para o main, qual é a base?
@@ -1302,9 +1302,9 @@ Resultado do passo 2: logo abaixo do nome do repositório, em "forked from".
 - [ ] Fechar e abrir de novo
 > Os testes só conferem o que alguém lembrou de testar.
 6. Dois ramos mudaram a mesma linha e surgiu um conflito. O que você faz?
-- [ ] Refaz o trabalho do zero
+- [ ] Refaz o trabalho num ramo novo
 - [x] Escolhe o texto final e apaga as marcas
-- [ ] Força o envio
+- [ ] Força o envio do seu ramo
 > As duas versões estão no arquivo, esperando a sua decisão.
 7. Que palavra em inglês, antes de #30, faz o PR fechar a issue 30 ao ser mesclado?
 Resposta: Closes (também valem Fixes e Resolves)
@@ -1377,13 +1377,13 @@ Resultado do passo 2: dois, **build** e **deploy**.
 - [ ] Decidir qual ideia fazer primeiro
 > Automação serve para o que é sempre igual. Escolher é com você.
 2. O que é um evento?
-- [ ] Um erro no log
+- [ ] Um erro que aparece no log
 - [x] Aquilo que dispara o workflow
-- [ ] A máquina do GitHub
+- [ ] A máquina do GitHub que faz as tarefas
 > Push, abertura de PR e horário marcado são eventos.
 3. Você apagou o arquivo de testes da pasta de workflows. O que muda?
 - [x] Os PRs deixam de ser testados sozinhos
-- [ ] Nada, o GitHub lembra dele
+- [ ] Nada, o GitHub guarda uma cópia
 - [ ] O app sai do ar
 > A receita vale enquanto o arquivo existir no repositório.
 
@@ -1455,14 +1455,14 @@ jobs:
 - [x] on
 > O on lista os eventos que disparam a receita.
 2. Você copiou um workflow e ele nem aparece para rodar, com aviso de erro no arquivo. O que olhar primeiro?
-- [ ] O nome do repositório
-- [x] O recuo das linhas e se há Tab no lugar de espaços
-- [ ] A sua senha
+- [ ] O nome do repositório, que precisa estar no arquivo
+- [x] O recuo das linhas, feito com espaços
+- [ ] A versão do Git instalada no computador
 > Um espaço a mais muda o sentido do arquivo inteiro.
 3. Por que o primeiro step costuma ser o actions/checkout?
 - [x] Porque a máquina começa vazia, sem o seu projeto
 - [ ] Porque ele instala o Git na sua conta
-- [ ] Porque ele aprova o PR
+- [ ] Porque ele confere se há conflito no PR
 > Sem baixar o projeto, não há o que testar.
 
 ### Tópico: Gatilhos: quando ele roda
@@ -1531,7 +1531,7 @@ Resultados:
 - [x] 9h
 > Sem timezone, o horário está em UTC. Tire três horas.
 3. A tarefa marcada para meio-dia em ponto roda às 12h10. O que houve?
-- [ ] Erro no arquivo
+- [ ] Erro na conta do fuso
 - [ ] Falta de permissão
 - [x] Atraso normal em horário cheio
 > O GitHub não garante o minuto exato. Marcar 12h17, por exemplo, costuma atrasar menos.
@@ -1584,13 +1584,13 @@ No MyKhaos, o `deploy.yml` tem `concurrency` com `cancel-in-progress: true`. Se 
 #### Questionário
 1. O job build criou a pasta dist e o job deploy não a encontra. Por quê?
 - [x] Cada job tem a sua máquina, que começa vazia
-- [ ] A pasta tem o nome errado
+- [ ] A pasta dist está no .gitignore
 - [ ] Falta espaço em disco
 > Para passar arquivos entre jobs, guarde um artefato.
 2. Uma publicação aparece como cancelada logo depois de outro merge. O que significa?
-- [ ] O app saiu do ar
+- [ ] O app saiu do ar até alguém publicar de novo
 - [x] A mais nova tomou o lugar dela
-- [ ] O código tem erro
+- [ ] O teste falhou e o GitHub parou no meio
 > Com cancel-in-progress, só a última execução importa.
 3. Um teste travou e ficou rodando por horas. O que teria evitado isso?
 - [x] timeout-minutes
@@ -1650,9 +1650,9 @@ Resultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos 
 
 #### Questionário
 1. Por que desconfiar de uma action de um desconhecido?
-- [ ] Ela sempre é paga
-- [ ] Ela só funciona no Windows
-- [x] Ela roda dentro do seu projeto e pode ler o que há nele
+- [ ] Ela costuma ser cobrada depois do primeiro mês
+- [ ] Ela só funciona no repositório de quem a fez
+- [x] Ela pode ler o que há no seu projeto
 > O que ela faz tem o mesmo alcance do seu workflow.
 2. Na linha actions/setup-node@v7, o que é o v7?
 - [x] A versão da action
@@ -1660,9 +1660,9 @@ Resultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos 
 - [ ] O número de máquinas
 > A versão do Node vai no with, em node-version.
 3. Apareceu um aviso amarelo de deprecated, mas tudo funcionou. O que fazer?
-- [ ] Ignorar para sempre
+- [ ] Ignorar: amarelo não é erro
 - [x] Planejar a troca para a versão nova
-- [ ] Apagar o workflow
+- [ ] Apagar o workflow e refazer
 > Um dia a versão antiga para de funcionar, e o aviso é a chance de trocar com calma.
 
 ### Tópico: O primeiro teste automático
@@ -1720,19 +1720,19 @@ O MyKhaos tem mais de mil testes. Eles conferem, por exemplo, que a fatura do ca
 
 #### Questionário
 1. O teste passou e o build falhou. O que isso mostra?
-- [x] Que o app não consegue ser montado, mesmo com as contas certas
-- [ ] Que os testes estão errados
-- [ ] Que o GitHub está fora do ar
+- [x] Que o app não consegue ser montado
+- [ ] Que os testes estão errados e precisam ser refeitos
+- [ ] Que o build não era necessário para publicar
 > Cada step pega um tipo de problema.
 2. Um PR está com a bolinha amarela. O que fazer?
-- [ ] Fechar o PR
+- [ ] Fechar o PR e abrir outro
 - [x] Esperar, os testes ainda estão rodando
 - [ ] Mesclar, amarelo é quase verde
 > Em um ou dois minutos ela vira verde ou vermelha.
 3. Você corrigiu um erro de soma. O que evita que ele volte daqui a três meses?
-- [ ] Um comentário no código
+- [ ] Um comentário no código avisando do problema
 - [x] Um teste que confere aquela soma
-- [ ] Um ramo com o nome do erro
+- [ ] Um ramo separado, guardado com a correção
 > O teste roda em todo PR, mesmo quando ninguém lembra do problema.
 
 ### Tópico: Ler um erro sem pânico
@@ -1782,9 +1782,9 @@ Em português: o teste 12, "soma da fatura", esperava 60 e recebeu 80. Está na 
 
 #### Questionário
 1. O log mostra 15 erros seguidos. Por onde começar?
-- [ ] Pelo último
-- [ ] Pelo mais comprido
-- [x] Pelo primeiro, porque os outros podem ser consequência
+- [ ] Pelo último, que é o mais recente
+- [ ] Pelo mais comprido, que tem mais detalhes
+- [x] Pelo primeiro da lista
 > Muitas vezes, resolvido o primeiro, os demais somem.
 2. O log diz expected 100 e actual 0. O que aconteceu?
 - [x] O teste esperava 100 e o app devolveu 0
@@ -1792,9 +1792,9 @@ Em português: o teste 12, "soma da fatura", esperava 60 e recebeu 80. Está na 
 - [ ] O teste não rodou
 > Expected é o esperado. Actual é o que veio.
 3. O npm ci falhou por falta de conexão. O que fazer primeiro?
-- [ ] Reescrever o código
+- [ ] Atualizar as bibliotecas
 - [x] Rodar de novo só o que falhou
-- [ ] Apagar os testes
+- [ ] Tirar o npm ci do arquivo
 > Erro de rede costuma passar na segunda vez.
 
 ### Tópico: Segredos e permissões
@@ -1864,9 +1864,9 @@ Resultado: três asteriscos.
 - [ ] Apaga o GITHUB_TOKEN
 > Se algo der errado, a permissão menor limita o estrago.
 3. O endereço público do site muda de um ambiente para outro. Onde guardar?
-- [ ] Em Secrets, como tudo
+- [ ] Em Secrets, como tudo o que o workflow usa
 - [x] Em Variables, porque não é secreto
-- [ ] No nome do ramo
+- [ ] Escrito em cada arquivo que precisa dele
 > Variables é para configuração comum, que pode aparecer no log.
 
 ### Tópico: Cache e artefatos
@@ -1924,7 +1924,7 @@ A publicação do MyKhaos usa um artefato especial, o `upload-pages-artifact`. O
 > Cache só guarda o que pode ser baixado de novo.
 3. Você quer ver a foto da tela no momento em que o teste falhou. Onde guardar?
 - [x] Num artefato
-- [ ] Num segredo
+- [ ] Numa variável do repositório
 - [ ] No cache
 > Assim ela aparece no fim da página da execução, para baixar.
 
@@ -1979,8 +1979,8 @@ O MyKhaos está em `leoemfs.github.io/Central-Pessoal/`. O começo é o usuário
 - [ ] github.com/ana/receitas
 > O último é a página do código, não o site.
 2. Você quer um site com cadastro e senha das pessoas. O Pages sozinho resolve?
-- [ ] Sim, basta criar um segredo
-- [ ] Sim, no plano gratuito
+- [ ] Sim, basta guardar as senhas em Secrets
+- [ ] Sim, mas só no plano pago
 - [x] Não, falta um servidor com banco de dados
 > Ele só entrega arquivos. Para contas de usuário é preciso outro serviço.
 3. Onde ficam os dados que você anota no MyKhaos?
@@ -2048,18 +2048,18 @@ Resultados: no passo 2, o deploy ainda esperaria o build inteiro, então um test
 #### Questionário
 1. O teste falhou depois de um merge. O que as pessoas veem no app?
 - [x] A versão anterior, funcionando
-- [ ] Uma tela de erro
-- [ ] A versão nova pela metade
+- [ ] A versão nova, só sem a parte que falhou
+- [ ] Uma tela de erro até a correção chegar
 > O deploy não começou, então nada mudou no ar.
 2. A publicação falhou com um erro de permissão. Onde olhar?
-- [ ] No arquivo README
+- [ ] No arquivo README do projeto
 - [x] No bloco permissions do workflow
 - [ ] Na pasta dist
 > Faltando pages: write ou id-token: write, o Pages recusa.
 3. Uma versão ruim já foi publicada. Qual é o jeito mais seguro de voltar?
-- [ ] Apagar o repositório
-- [x] Reverter o PR e mesclar, para publicar de novo
-- [ ] Desligar o Pages
+- [ ] Apagar do histórico o commit que causou o problema
+- [x] Reverter o PR e mesclar
+- [ ] Desligar o Pages até a correção ficar pronta
 > O caminho de volta passa pelos mesmos testes da ida.
 
 ### Tópico: O endereço do site: base, 404 e domínio próprio
@@ -2105,8 +2105,8 @@ Resultado do passo 3: `leoemfs.github.io/mykhaos/`.
 #### Questionário
 1. O app funciona no seu computador e abre em branco no Pages. O que conferir primeiro?
 - [x] A opção base do Vite
-- [ ] A cor do fundo
-- [ ] O número de commits
+- [ ] O número de visitas do mês
+- [ ] A versão do navegador do celular
 > No computador ele fica na raiz. No Pages, dentro da pasta do repositório.
 2. Você renomeou o repositório. O que muda no site?
 - [ ] O conteúdo
@@ -2116,7 +2116,7 @@ Resultado do passo 3: `leoemfs.github.io/mykhaos/`.
 3. Para que serve o Enforce HTTPS?
 - [x] Fazer o site abrir sempre com o cadeado
 - [ ] Pedir senha a quem visita
-- [ ] Deixar o site privado
+- [ ] Deixar o site visível só para você
 > Ele protege o caminho entre o visitante e o site. O site continua público.
 
 # Prova: Automação e publicação
@@ -2136,8 +2136,8 @@ Resultado do passo 3: `leoemfs.github.io/mykhaos/`.
 - [x] needs
 > Com needs, ele espera o outro dar certo.
 4. O log mostra vários erros. Qual ler primeiro?
-- [ ] O último
-- [ ] O maior
+- [ ] O último, que é o mais recente
+- [ ] O mais comprido
 - [x] O primeiro
 > Os seguintes costumam ser consequência dele.
 5. Onde guardar a chave de um serviço usada na automação?
@@ -2149,8 +2149,8 @@ Resultado do passo 3: `leoemfs.github.io/mykhaos/`.
 Resposta: dist
 > Ela guarda o app montado e pronto para o navegador.
 7. O teste falhou no workflow de publicação. O que acontece com o site?
-- [ ] Sai do ar
-- [ ] Publica mesmo assim
+- [ ] Sai do ar até o teste ficar verde
+- [ ] Publica mesmo assim, com um aviso
 - [x] Continua na versão anterior
 > O deploy só começa quando o build termina bem.
 8. O site abre em branco e o console mostra 404 nos arquivos .js. O que ajustar?

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyStudy, library, normalizeStudy } from './estudos.ts';
-import { applyPack, mdToDoc, parsePack, projectDoc, PACK_FORMAT, type StudyPack } from './studyPack.ts';
+import { emptyStudy, library, normalizeQuiz, normalizeStudy } from './estudos.ts';
+import { applyPack, mdToDoc, parsePack, projectDoc, quizMark, PACK_FORMAT, type StudyPack } from './studyPack.ts';
 import { readFileSync } from 'node:fs';
 
 const pack: StudyPack = {
@@ -129,7 +129,39 @@ test('pacote Curso de GitHub: o arquivo publicado é válido', () => {
   const p = parsePack(readFileSync(new URL('../public/estudos/curso-github.json', import.meta.url), 'utf8'));
   assert.equal(typeof p, 'object', String(p));
   const r = applyPack(emptyStudy(), p as StudyPack, '2026-11-16T10:00:00.000Z');
-  assert.equal(r.added.topicos, 33);
+  assert.equal(r.added.topicos, 69);
   assert.ok(r.study.tracks.some((t) => t.name === 'Git do zero' && t.topics.length === 9), 'a trilha antiga continua igual');
   assert.equal(r.study.themes[0].areaId, 'dev');
+});
+
+test('pacote Curso de GitHub: importar de novo troca as perguntas reescritas e respeita as editadas', () => {
+  const curso = parsePack(readFileSync(new URL('../public/estudos/curso-github.json', import.meta.url), 'utf8')) as StudyPack;
+  // Como estava publicado até a v0.348.3 (as duas primeiras questões da primeira aula).
+  const antigas = [
+    { q: 'O GitHub saiu do ar por uma hora. O que você ainda consegue fazer no seu computador?', options: ['Fazer commits e ver o histórico', 'Nada, porque o histórico fica só no site', 'Só abrir os arquivos, sem salvar versões'], right: 0, why: 'O Git roda no computador e tem o histórico completo. Só o envio espera o site voltar.' },
+    { q: 'O que o GitHub acrescenta ao Git?', options: ['A possibilidade de salvar versões', 'O histórico do projeto', 'Pull requests, issues, automações e publicação de sites'], right: 2, why: 'Versões e histórico já são do Git. O GitHub junta a colaboração em volta.' },
+  ];
+  const novo = applyPack(emptyStudy(), curso, '2026-12-26T10:00:00.000Z').study;
+  const alvo = (s: typeof novo) => s.notebooks[0].pages.find((p) => p.name.startsWith('Controle de versão'))!;
+  const quiz = alvo(novo).quiz;
+  const pagina = { ...alvo(novo), quizDone: '2026-12-01', quiz: [{ ...quiz[0], ...antigas[0] }, { ...quiz[1], ...antigas[1], why: 'Anotei do meu jeito.' }, quiz[2]] };
+  const antes = { ...novo, notebooks: novo.notebooks.map((n) => ({ ...n, pages: n.pages.map((p) => (p.id === pagina.id ? pagina : p)) })) };
+
+  const r = applyPack(normalizeStudy(JSON.parse(JSON.stringify(antes))), curso, '2026-12-26T11:00:00.000Z');
+  assert.equal(r.renewed, 1);
+  assert.deepEqual(alvo(r.study).quiz[0], quiz[0], 'a que veio do curso foi trocada');
+  assert.equal(alvo(r.study).quiz[1].why, 'Anotei do meu jeito.', 'a editada ficou');
+  assert.deepEqual(alvo(r.study).quiz[1].options, antigas[1].options);
+  assert.equal(alvo(r.study).quizDone, '2026-12-01', 'o questionário feito continua feito');
+
+  const outra = applyPack(r.study, curso, '2026-12-26T12:00:00.000Z');
+  assert.equal(outra.renewed, 0, 'na segunda vez não há o que trocar');
+  assert.ok(Object.values(outra.added).every((n) => n === 0));
+});
+
+test('pacote: a marca da pergunta sobrevive a guardar e abrir, e muda com qualquer letra', () => {
+  const x = { id: 'a-z0', q: 'Pergunta?', options: ['Sim', 'Não'], right: 1, answer: '', why: 'Porque sim.' };
+  assert.equal(quizMark(normalizeQuiz(JSON.parse(JSON.stringify([x])))[0]), quizMark(x));
+  assert.notEqual(quizMark({ ...x, why: 'Porque sim' }), quizMark(x));
+  assert.notEqual(quizMark({ ...x, right: 0 }), quizMark(x));
 });

@@ -3,6 +3,8 @@
  * um notebook com uma página por tópico, fontes, mapas mentais e ciclos.
  * Os ids saem do id do pacote, então importar de novo (ou uma parte nova do mesmo pacote)
  * só acrescenta o que falta e nunca apaga nem sobrescreve o que a pessoa já mudou.
+ * Duas correções chegam a quem já importou: link que mudou de endereço e pergunta de questionário
+ * reescrita no curso (`trocadas`), sempre só no que continua como veio do curso.
  */
 import { topicState } from './estudos.ts';
 import { CATALOG } from './estudosCatalogo.ts';
@@ -55,6 +57,8 @@ export interface StudyPack {
   mapas?: { nome: string; raiz: PackNode; pagina?: string }[];
   /** Ciclos com todos os tópicos de uma trilha (pelo nome). */
   ciclos?: { nome: string; trilha: string }[];
+  /** Marcas (`quizMark`) das perguntas de questionário já publicadas que foram reescritas. Preenchido por scripts/cursos.ts. */
+  trocadas?: string[];
 }
 
 const KINDS: SourceKind[] = ['site', 'video', 'artigo', 'livro', 'pdf', 'doc', 'curso', 'podcast', 'outro'];
@@ -200,6 +204,21 @@ export function toQuiz(list: PackQuiz[] | undefined, base: string): StudyQuizIte
     .filter((x) => x.options.length >= 2 || x.answer);
 }
 
+/** Marca curta do conteúdo de uma pergunta de questionário: muda se qualquer letra mudar (é como se sabe que ninguém a editou). */
+export function quizMark(x: StudyQuizItem): string {
+  const text = JSON.stringify([x.id, x.q, x.options, x.right, x.answer, x.why]);
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+
 /** M72c: perguntas do pacote, guardadas até o tópico ser concluído (`due` vazio). */
 function toQuestions(list: PackTopic['perguntas'], base: string): StudyQuestion[] {
   return (list ?? []).filter((x) => isRec(x) && str(x.pergunta)).slice(0, 3).map((x, i) => ({ id: `${base}-r${i}`, q: x.pergunta.trim(), a: (x.resposta ?? '').trim(), step: 0, due: '', seen: null }));
@@ -211,6 +230,8 @@ export interface PackResult {
   added: { trilhas: number; topicos: number; paginas: number; fontes: number; mapas: number; ciclos: number; perguntas: number; questionarios: number; projeto: number };
   /** Materiais que a pessoa já tinha e cujo link mudou de endereço: passaram a abrir o novo. */
   links: number;
+  /** Questionários que a pessoa já tinha e que receberam as perguntas reescritas do curso. */
+  renewed: number;
   /** Id do notebook do pacote (para abrir depois de importar). */
   notebookId: string | null;
 }
@@ -223,11 +244,11 @@ const toMapNode = (n: PackNode, id: string): MapNode => ({
   children: (n.filhos ?? []).map((c, i) => toMapNode(c, `${id}.${i}`)),
 });
 
-/** Acrescenta ao Estudos tudo o que o pacote traz e ainda não existe. Não mexe no que já existe. */
+/** Acrescenta ao Estudos tudo o que o pacote traz e ainda não existe. No que já existe, só conserta link e pergunta que continuam como vieram do curso. */
 export function applyPack(study: StudyData, pack: StudyPack, now: string): PackResult {
   const pre = slug(pack.id);
   const added = { trilhas: 0, topicos: 0, paginas: 0, fontes: 0, mapas: 0, ciclos: 0, perguntas: 0, questionarios: 0, projeto: 0 };
-  // M72c: página que já existia ganha questionário e perguntas do curso só se ainda não tem (nada do que a pessoa fez muda).
+  // M72c: página que já existia ganha questionário e perguntas do curso se ainda não tem (nada do que a pessoa fez muda).
   const fill = new Map<string, { quiz: StudyQuizItem[]; questions: StudyQuestion[] }>();
   const s: StudyData = { ...study, areas: [...study.areas], themes: [...study.themes], tracks: [...study.tracks], sources: [...study.sources], maps: [...study.maps], cycles: [...study.cycles], notebooks: [...study.notebooks], packs: [...(study.packs ?? [])], collections: study.collections ?? [] };
 
@@ -329,15 +350,23 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
       });
     }
   }
+  // Pergunta reescrita no curso: troca a que continua igual à publicada. A que a pessoa mudou não bate com a marca e fica.
+  const outdated = new Set(Array.isArray(pack.trocadas) ? pack.trocadas : []);
+  const renew = (mine: StudyQuizItem[], fresh: StudyQuizItem[]) => {
+    const next = mine.map((x) => (outdated.has(quizMark(x)) && fresh.find((y) => y.id === x.id)) || x);
+    return next.some((x, i) => x !== mine[i]) ? next : mine;
+  };
+  let renewed = 0;
   if (nb && fill.size) {
     let changed = false;
     const pages = nb.pages.map((p) => {
       const f = fill.get(p.id);
       if (!f) return p;
-      const quiz = !p.quiz.length && f.quiz.length ? f.quiz : p.quiz;
+      const quiz = p.quiz.length ? (outdated.size ? renew(p.quiz, f.quiz) : p.quiz) : f.quiz.length ? f.quiz : p.quiz;
       const questions = !p.questions.length && f.questions.length ? f.questions : p.questions;
       if (quiz === p.quiz && questions === p.questions) return p;
-      if (quiz !== p.quiz) added.questionarios++;
+      if (quiz !== p.quiz && p.quiz.length) renewed++;
+      else if (quiz !== p.quiz) added.questionarios++;
       if (questions !== p.questions) added.perguntas += questions.length;
       changed = true;
       const page = { ...p, quiz, questions };
@@ -403,5 +432,5 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
     ? s.packs.map((x) => (x.id === pre ? { ...x, name: pack.nome.trim(), parts: x.parts + 1, project: x.project ?? project } : x))
     : [...s.packs, { id: pre, name: pack.nome.trim(), importedAt: now, parts: 1, project }];
 
-  return { study: s, added, links, notebookId: nbId };
+  return { study: s, added, links, renewed, notebookId: nbId };
 }
