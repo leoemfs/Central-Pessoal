@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.353.0', date: '26/12', items: [
+    '**O app percebeu mais coisas sobre você:** em **Evolução › Perfil › O que o app sabe sobre você**, agora ele mostra a que horas você costuma praticar, estudar e dormir, o que você **mais faz**, o que **fica para trás** e como fica o seu **humor** com cada atividade. Cada frase diz de onde saiu, e só aparece quando há registro suficiente.',
+    '**Configurações › Inteligência:** escolha **o que o app pode observar**, com uma chave para cada assunto. **Esquecer o que percebeu** faz a conta recomeçar hoje, sem apagar nada seu.',
+    '**Gostou desta prática?** Para o app voltar a perguntar (ou parar), a chave agora fica em **Configurações › Inteligência**.',
+  ] },
   { version: '0.352.0', date: '26/12', items: [
     '**Conte sobre você ganhou duas partes:** **Meu ritmo** (quando você rende melhor, dias mais cheios e a hora que chega em casa) e **Corpo e descanso** (o que te descansa e como anda o corpo). As sugestões de **Para você** passam a cair no dia, na hora e no tamanho certos. Fica em **Evolução › Perfil**.',
     '**O que o app sabe sobre você:** tela nova, no cartão do seu nome em **Evolução › Perfil**. Mostra o que o app **percebeu** nos seus registros e o que você **contou**, com o uso de cada resposta. No **⋮** da linha dá para corrigir ou apagar.',

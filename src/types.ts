@@ -855,6 +855,17 @@ export interface Profile {
   practiceLikes: PracticeLikes;
   /** M53.0: o que o app percebeu e a pessoa disse "não é bem assim" (ids de `src/sabe.ts`). */
   notSo: string[];
+  /** M53.1: o que o app pode observar (Configurações › Inteligência). */
+  learn: LearnPrefs;
+}
+
+/** M53.1: os grupos de "O app percebeu". */
+export type LearnKind = 'horarios' | 'mais' | 'falta' | 'humor' | 'sentiu';
+export interface LearnPrefs {
+  /** Grupos desligados. */
+  off: LearnKind[];
+  /** "Esquecer o que percebeu": só conta o que veio deste dia em diante (AAAA-MM-DD; '' = sem corte). */
+  since: string;
 }
 
 /** Resposta a "Gostou desta prática?". A chave é "tipo:qual" (ex.: "respiracao:478"). */

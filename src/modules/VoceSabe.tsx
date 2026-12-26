@@ -1,11 +1,11 @@
 /**
- * M53.0: "O que o app sabe sobre você" (#/voce/sabe): em cima, o que o app percebeu nos registros; embaixo, o que a pessoa contou,
+ * M53.0: "O que o app sabe sobre você" (#/voce/sabe): em cima, o que o app percebeu nos registros (M53.1: em grupos); embaixo, o que a pessoa contou,
  * com o uso de cada resposta. O ⋮ de cada linha corrige ou apaga. As regras ficam em `src/sabe.ts`.
  */
-import { useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Cols } from '../Cols';
 import { PageMenuButton } from '../PageMenu';
-import { ABOUT_STEPS, setLikeOff } from '../profile';
+import { ABOUT_STEPS, LEARN_KINDS } from '../profile';
 import { allSo, learnedFacts, notSo, toldFacts, undoOf, type QuickKey, type ToldFact } from '../sabe';
 import { useStore } from '../store';
 import type { AppData } from '../types';
@@ -20,13 +20,14 @@ const FIRST = 8;
 export function VoceSabe() {
   const { data, update } = useStore();
   const visible = useVisible();
-  const learned = learnedFacts(visible);
+  const learned = useMemo(() => learnedFacts(visible), [visible]);
   const told = toldFacts(data);
   const [all, setAll] = useState(false);
   const [quick, setQuick] = useState<QuickKey | null>(null);
   const [about, setAbout] = useState<{ start: number; onlyScores?: boolean } | null>(null);
   const profile = data.profile;
   const hidden = profile.notSo.length;
+  const off = LEARN_KINDS.filter((k) => profile.learn.off.includes(k.id));
 
   function fix(f: ToldFact) {
     const e = f.edit;
@@ -51,23 +52,38 @@ export function VoceSabe() {
             {learned.length > 0 && <span className="muted small">{learned.length}</span>}
           </div>
           {learned.length ? (
-            <ul className="list know-list">
-              {learned.map((f) => (
-                <li key={f.id} className="row">
-                  <div className="row-body">
-                    <span className="row-title">{f.text}</span>
-                    <span className="row-meta">{f.from}</span>
-                  </div>
-                  <PageMenuButton
-                    label={`Opções: ${f.text}`}
-                    items={[{ id: 'nao', label: 'Não é bem assim', icon: 'x' }]}
-                    onPick={() => change(notSo(f.id), 'Certo, o app não conta mais com isso', f.text)}
-                  />
-                </li>
-              ))}
-            </ul>
+            LEARN_KINDS.map((k) => {
+              const list = learned.filter((f) => f.kind === k.id);
+              return (
+                list.length > 0 && (
+                  <Fragment key={k.id}>
+                    <h3 className="know-kind">{k.label}</h3>
+                    <ul className="list know-list">
+                      {list.map((f) => (
+                        <li key={f.id} className="row">
+                          <div className="row-body">
+                            <span className="row-title">{f.text}</span>
+                            <span className="row-meta">{f.from}</span>
+                          </div>
+                          <PageMenuButton
+                            label={`Opções: ${f.text}`}
+                            items={[{ id: 'nao', label: 'Não é bem assim', icon: 'x' }]}
+                            onPick={() => change(notSo(f.id), 'Certo, o app não conta mais com isso', f.text)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </Fragment>
+                )
+              );
+            })
           ) : (
-            <p className="muted small">Ainda é cedo. Com alguns dias de humor, e respondendo "Como você está agora?" no fim das práticas, as descobertas aparecem aqui.</p>
+            off.length < LEARN_KINDS.length && <p className="muted small">Ainda é cedo. Com alguns dias de hábitos, práticas, sono e humor registrados, as descobertas aparecem aqui.</p>
+          )}
+          {off.length > 0 && (
+            <p className="muted small know-off">
+              {off.length === LEARN_KINDS.length ? 'As observações estão desligadas' : `Desligado: ${off.map((k) => k.label).join(', ')}`}. <a href="#/ajustes/inteligencia">Mudar</a>
+            </p>
           )}
           {hidden > 0 && (
             <button type="button" className="link" onClick={() => update(allSo)}>
@@ -106,11 +122,6 @@ export function VoceSabe() {
           {!all && told.length > FIRST && (
             <button type="button" className="btn ghost small block" onClick={() => setAll(true)}>
               Ver todas ({told.length})
-            </button>
-          )}
-          {profile.practiceLikes.off && (
-            <button type="button" className="link" onClick={() => { update(setLikeOff(false)); notify('Combinado', 'O app volta a perguntar se você gostou, uma vez por prática.'); }}>
-              Voltar a perguntar se gostei das práticas
             </button>
           )}
         </section>

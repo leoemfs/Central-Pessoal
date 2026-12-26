@@ -2,7 +2,7 @@
  * Você: o perfil da pessoa e o motor de sugestões.
  * Regras fixas, sem internet e sem IA. Toda sugestão diz o porquê, citando o que a pessoa contou.
  */
-import type { AboutCheck, AboutMe, AboutScore, AppData, BestTime, CalendarEvent, DayPeriod, Fitness, Goal, Habit, MoneyChallenge, Onboarding, PracticeLikes, Profile } from './types.ts';
+import type { AboutCheck, AboutMe, AboutScore, AppData, BestTime, CalendarEvent, DayPeriod, Fitness, Goal, Habit, LearnKind, LearnPrefs, MoneyChallenge, Onboarding, PracticeLikes, Profile } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
 import { suggestAttributes } from './habits.ts';
 import { BOX_COLORS, newBox } from './boxes.ts';
@@ -45,7 +45,7 @@ export function emptyProfile(state: Onboarding['state'] = 'novo'): Profile {
     quits: [], noQuit: false, limits: [], noLimit: false, notes: '',
     money: { challenge: '', saveFor: '', amount: null },
     onboarding: { state, step: 0, askHiddenUntil: null, askDismissals: 0 },
-    dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(), practiceLikes: { items: {}, asked: {}, off: false }, notSo: [],
+    dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(), practiceLikes: { items: {}, asked: {}, off: false }, notSo: [], learn: { off: [], since: '' },
   };
 }
 
@@ -97,7 +97,13 @@ export function normalizeProfile(raw: unknown, existingUser: boolean): Profile {
     about: normalizeAbout(raw.about),
     practiceLikes: normalizeLikes(raw.practiceLikes),
     notSo: strs(raw.notSo),
+    learn: normalizeLearn(raw.learn),
   };
+}
+
+function normalizeLearn(raw: unknown): LearnPrefs {
+  const r = isRec(raw) ? raw : {};
+  return { off: LEARN_KINDS.map((k) => k.id).filter((id) => strs(r.off).includes(id)), since: /^\d{4}-\d{2}-\d{2}$/.test(str(r.since)) ? str(r.since) : '' };
 }
 
 function normalizeLikes(raw: unknown): PracticeLikes {
@@ -602,3 +608,26 @@ export const setLike = (key: string, like: boolean | null, title: string, today:
     else items[key] = { like, title, date: today };
     return { ...l, items };
   });
+
+// ---------- M53.1: o que o app pode observar ----------
+
+/** Grupos de "O app percebeu", na ordem da tela, com o que cada chave de Configurações › Inteligência explica. */
+export const LEARN_KINDS: { id: LearnKind; label: string; desc: string }[] = [
+  { id: 'horarios', label: 'Horários', desc: 'A que horas você pratica, estuda e dorme' },
+  { id: 'mais', label: 'O que você mais faz', desc: 'Hábitos e práticas com mais constância' },
+  { id: 'falta', label: 'O que fica para trás', desc: 'Blocos pulados e hábitos esquecidos' },
+  { id: 'humor', label: 'Humor', desc: 'Como ficam os dias com cada atividade' },
+  { id: 'sentiu', label: 'Depois das práticas', desc: 'Pela resposta de "Como você está agora?"' },
+];
+/** As contas olham as últimas 8 semanas. */
+export const LEARN_DAYS = 56;
+export const learnOn = (p: Pick<Profile, 'learn'>, kind: LearnKind): boolean => !p.learn.off.includes(kind);
+/** Primeiro dia que conta: 8 semanas atrás, ou o dia de "Esquecer o que percebeu", o que for mais novo. */
+export function learnFrom(p: Pick<Profile, 'learn'>, today: string = todayISO()): string {
+  const start = addDays(today, 1 - LEARN_DAYS);
+  return p.learn.since > start ? p.learn.since : start;
+}
+export const setLearn = (kind: LearnKind, on: boolean) =>
+  setProfile((p) => ({ ...p, learn: { ...p.learn, off: on ? p.learn.off.filter((k) => k !== kind) : [...p.learn.off.filter((k) => k !== kind), kind] } }));
+/** Volta a contar a partir de hoje. Os registros e o que a pessoa contou não mudam. */
+export const forgetLearned = (today: string = todayISO()) => setProfile((p) => ({ ...p, learn: { ...p.learn, since: today } }));

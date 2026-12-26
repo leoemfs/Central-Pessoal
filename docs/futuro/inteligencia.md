@@ -1,6 +1,6 @@
 # App mais inteligente (M53 + M55)
 
-> Situação: **M53.0 feito (v0.352.0, 26/12)**; M53.1 a M53.3 especificados (06/12), aguardando aprovação. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
+> Situação: **M53.0 (v0.352.0) e M53.1 (v0.353.0) feitos em 26/12**; M53.2 e M53.3 especificados (06/12), aguardando aprovação. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
 > **Afeta:** todos os módulos (lê os dados), Início (cartão Sugestões), Rotinas (M54), Revisão semanal, Configurações (privacidade).
 
 ## Dois níveis de inteligência
@@ -14,6 +14,17 @@
 **Recomendação:** começar pelo Nível 1. Ele já resolve "ir conhecendo e se ajustando", sem custo e sem mandar nada para fora. O Nível 2 vem depois, como um extra.
 
 ## Nível 1: o que o app aprende
+> **Como ficou o M53.1 (v0.353.0, 26/12).** Prévia: `docs/previas/m53-inteligencia.png`.
+> - **Contas** em `src/perfilUso.ts` (regra pura, com teste), juntadas por `learnedFacts` em `src/sabe.ts`. Janela: últimas 8 semanas (`LEARN_DAYS`), ou desde "Esquecer" (`profile.learn.since`). Hoje só conta pelo que já foi feito.
+> - **Horários** (`hora:<prática>`, `hora:estudo`, `hora:dormir`): 4 ou mais vezes, com 60% até 1 hora do horário; arredonda de 15 em 15 min e dá a volta na meia-noite. A hora da prática é a do começo (fim menos a duração); "Já treinei" e prática sem tempo não contam. **Hábito marcado com um toque não guarda a hora**, então não entra. Longe do bloco da rotina (mais de 1 h) ou do perfil (mais de 30 min), a linha mostra os dois.
+> - **O que mais faz** (`firme:<hábito>`, `faz:<prática>`): hábito com 8 ou mais dias programados e 80% feitos; prática com 4 ou mais vezes, sem empate.
+> - **O que fica para trás** (`pula:<bloco>`, `pula:<bloco>:<dia>`, `depois:<hábito>`): bloco com 3 ou mais "Pulei" e metade das vezes (60% quando é um dia da semana só); hábito com 30% ou menos. No máximo 2 de cada. Pausa, dia livre, dia no automático e bloco opcional do começo leve ficam fora.
+> - **Humor** (`humor:<atividade>`, `humor:habito:<id>`): 4 dias com e 4 sem, diferença de 0,5 ou mais, só as 2 maiores; e a etiqueta dos dias bons e difíceis, que passou de 2 para 8 semanas.
+> - **Configurações › Inteligência** (`src/modules/Inteligencia.tsx`): uma chave por grupo (`profile.learn.off`), a pergunta "Gostou desta prática?" e "Esquecer o que percebeu". Ver, corrigir e "Não é bem assim" continuam só em O que o app sabe. Com "Depois das práticas" desligado, as práticas indicadas também deixam de usar aquelas respostas.
+> - **Fora, de propósito:** "Ajustar sozinho o que é pequeno" (decidir depois do M53.2 e M53.3; o app ainda não anota quais cartões do Início são usados) e **Ritmo da semana** (dias mais cheios pelos registros).
+> - **Ligações:** só lê Corpo e mente, Rotinas, Sono, Foco e Humor. Sem aviso no sino, widget ou Jornada.
+> - **Para o M53.2:** os ids `hora:*` e `pula:*` são a base das sugestões de horário e de troca de dia. A Revisão já tem uma sugestão parecida (`routineTips`: bloco pulado 2 vezes na semana, 30 min depois): juntar as duas, para não perguntar a mesma coisa em dois lugares.
+
 O app guarda um **perfil de uso** calculado dos seus próprios registros (nunca precisa preencher):
 - **Horários reais:** a que horas você costuma meditar, estudar, caminhar, jantar (pelas práticas e marcações).
 - **O que você mais faz:** hábitos e práticas com mais constância.
@@ -96,7 +107,7 @@ Cada linha dá para **corrigir** ("não é bem assim") ou **apagar**. Corrigir t
 | Parte | O que entra | Tam. |
 |---|---|---|
 | ~~M53.0~~ (v0.352.0) | Você ampliado: novas seções, perguntas no momento certo (👍 👎, como foi o dia) e "O que o app sabe sobre você" | M |
-| M53.1 | Perfil de uso (horários reais, o que mais faz, o que pula, humor por atividade) e a tela Configurações › Inteligência | M |
+| ~~M53.1~~ (v0.353.0) | Perfil de uso (horários reais, o que mais faz, o que pula, humor por atividade) e a tela Configurações › Inteligência | M |
 | M53.2 | Cartão Sugestões no Início + sugestões de Rotinas (horário, troca de dia, bloco novo) | M |
 | M53.3 | Sugestões dos outros módulos (Notas, Finanças, Hábitos) e "O que o app percebeu" na Revisão | M |
 | M55 | Assistente com IA (Claude), opcional | G (dividir) |

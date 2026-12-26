@@ -2,15 +2,16 @@
  * M53.0: "O que o app sabe sobre você" (#/voce/sabe). Regra pura, sem interface, sem internet e sem IA.
  * - `toldFacts`: o que a pessoa contou (perfil, Conte sobre você e "Gostou?"), com o uso de verdade de cada resposta
  *   (as regras ficam em `profile.ts` e `practices.ts`; resposta que ainda não muda nada diz "Guardado no seu perfil").
- * - `learnedFacts`: o que os registros mostram. "Não é bem assim" guarda o id em `profile.notSo`, e o app deixa de contar com aquilo.
+ * - `learnedFacts`: o que os registros mostram nas últimas 8 semanas (M53.1; as contas de horário, constância e humor ficam em `perfilUso.ts`).
+ *   "Não é bem assim" guarda o id em `profile.notSo`, e o app deixa de contar com aquilo. Cada grupo tem a sua chave em Configurações › Inteligência.
  */
-import { moodInsights } from './mood.ts';
+import { behindFacts, moodFacts, mostFacts, periodText, timeFacts, type LearnedFact } from './perfilUso.ts';
 import { calms, FEEL_MIN, FEEL_SHARE, feelId, feelings } from './practices.ts';
 import {
-  ABOUT_SCORES, AREAS, currentScores, DAY, daysText, ENJOYS, labelOf, LIKES, listText, MONEY, QUITS, restLabel, SAVE, setAbout, setLike, setProfile, type AboutStep,
+  ABOUT_SCORES, AREAS, currentScores, DAY, daysText, ENJOYS, labelOf, learnFrom, learnOn, LEARN_KINDS, LIKES, listText, MONEY, QUITS, restLabel, SAVE, setAbout, setLike, setProfile, type AboutStep,
 } from './profile.ts';
-import type { AppData, Profile } from './types.ts';
-import { addDays, todayISO } from './utils.ts';
+import type { AppData, LearnKind, Profile } from './types.ts';
+import { todayISO } from './utils.ts';
 
 /** Partes de um toque da casa do Você (Cliques rápidos). */
 export type QuickKey = 'sobre' | 'dia' | 'livre' | 'prefiro' | 'areas' | 'dinheiro' | 'largar' | 'cuidados' | 'mais';
@@ -25,12 +26,7 @@ export interface ToldFact {
   edit: { quick: QuickKey } | { about: AboutStep } | { scores: true } | { run: Change };
   erase: Change;
 }
-export interface LearnedFact {
-  id: string;
-  text: string;
-  /** De onde saiu ("6 de 8 vezes"). */
-  from: string;
-}
+export type { LearnedFact };
 
 const KEPT = 'Guardado no seu perfil';
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -132,30 +128,45 @@ export function toldFacts(d: Pick<AppData, 'profile'>): ToldFact[] {
 }
 
 const times = (n: number, of: number) => `${n} de ${of} vezes`;
-const dec = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** Etiqueta do humor: em quantos dias precisa aparecer para virar frase. */
 const TAG_MIN = 3;
-const MOOD_SPAN = 14;
 
-/** O que os registros mostram. `d` já vem sem os módulos trancados com o PIN (o humor não aparece com o Diário trancado). */
-export function learnedFacts(d: AppData, today: string = todayISO()): LearnedFact[] {
-  const out: LearnedFact[] = [];
-  for (const f of feelings(d.sessions)) {
+/** Como a pessoa costuma terminar cada prática. */
+function feelFacts(d: AppData, today: string): LearnedFact[] {
+  const from = learnFrom(d.profile, today);
+  return feelings(d.sessions.filter((s) => s.date >= from)).flatMap((f): LearnedFact[] => {
     const mind = f.type === 'meditacao' || f.type === 'respiracao';
-    if (calms(f)) out.push({ id: feelId(f.key), text: mind ? `${f.title} te deixa mais calmo(a)` : `${f.title}: você costuma terminar bem`, from: times(f.calmo, f.total) });
-    else if (f.total >= FEEL_MIN && f.agitado / f.total >= FEEL_SHARE) out.push({ id: feelId(f.key), text: mind ? `${f.title} não costuma te acalmar` : `${f.title}: você costuma terminar cansado(a)`, from: times(f.agitado, f.total) });
-  }
-  const ins = moodInsights(d, today, MOOD_SPAN).withTraining;
-  if (ins && Math.abs(ins.yes - ins.no) >= 0.3)
-    out.push({ id: 'humor:treino', text: `Nos dias com treino ou caminhada, seu humor é ${ins.yes > ins.no ? 'melhor' : 'mais baixo'}`, from: `Média ${dec(ins.yes)} com e ${dec(ins.no)} sem, em 2 semanas` });
-  const moods = Array.from({ length: MOOD_SPAN }, (_, i) => d.moods[addDays(today, -i)]).filter(Boolean);
-  for (const [id, days, where] of [['dificil', moods.filter((m) => m.v <= 2), 'difíceis'], ['bom', moods.filter((m) => m.v >= 4), 'bons']] as const) {
+    const base = { id: feelId(f.key), kind: 'sentiu' as const };
+    if (calms(f)) return [{ ...base, text: mind ? `${f.title} te deixa mais calmo(a)` : `${f.title}: você costuma terminar bem`, from: times(f.calmo, f.total) }];
+    if (f.total >= FEEL_MIN && f.agitado / f.total >= FEEL_SHARE) return [{ ...base, text: mind ? `${f.title} não costuma te acalmar` : `${f.title}: você costuma terminar cansado(a)`, from: times(f.agitado, f.total) }];
+    return [];
+  });
+}
+
+/** A etiqueta que mais aparece nos dias difíceis e nos dias bons. */
+function tagFacts(d: AppData, today: string): LearnedFact[] {
+  const from = learnFrom(d.profile, today);
+  const moods = Object.entries(d.moods).filter(([day]) => day >= from && day <= today).map(([, m]) => m);
+  return ([['dificil', moods.filter((m) => m.v <= 2), 'difíceis'], ['bom', moods.filter((m) => m.v >= 4), 'bons']] as const).flatMap(([id, days, where]): LearnedFact[] => {
     const count = new Map<string, number>();
     for (const m of days) for (const t of m.tags) count.set(t, (count.get(t) ?? 0) + 1);
     const [tag, n] = [...count].sort((x, y) => y[1] - x[1])[0] ?? ['', 0];
-    if (n >= TAG_MIN && n / days.length >= 0.5) out.push({ id: `humor:${id}:${tag}`, text: `${tag} aparece nos dias ${where}`, from: `${n} dos ${days.length} dias com humor ${id === 'bom' ? 'bom' : 'baixo'}, em 2 semanas` });
-  }
-  return out.filter((f) => !d.profile.notSo.includes(f.id));
+    if (n < TAG_MIN || n / days.length < 0.5) return [];
+    return [{ id: `humor:${id}:${tag}`, kind: 'humor', text: `${tag} aparece nos dias ${where}`, from: `${n} dos ${days.length} dias com humor ${id === 'bom' ? 'bom' : 'baixo'}, ${periodText(from, today)}` }];
+  });
+}
+
+const LEARN: Record<LearnKind, (d: AppData, today: string) => LearnedFact[]> = {
+  horarios: timeFacts,
+  mais: mostFacts,
+  falta: behindFacts,
+  humor: (d, today) => [...moodFacts(d, today), ...tagFacts(d, today)],
+  sentiu: feelFacts,
+};
+
+/** O que os registros mostram, na ordem dos grupos. `d` já vem sem os módulos trancados com o PIN (o humor não aparece com o Diário trancado). */
+export function learnedFacts(d: AppData, today: string = todayISO()): LearnedFact[] {
+  return LEARN_KINDS.filter((k) => learnOn(d.profile, k.id)).flatMap((k) => LEARN[k.id](d, today)).filter((f) => !d.profile.notSo.includes(f.id));
 }
 
 /** "Não é bem assim": a frase sai e o app deixa de contar com ela. */

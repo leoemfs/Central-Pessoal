@@ -16,9 +16,11 @@ import { ACCENTS, accentById } from '../theme';
 import { fitFavorites, hiddenFrom, MIN_VISIBLE, MODULES, rhythmLabel, toggleModule, visibleFrom } from '../setup';
 import { RhythmPicker, openSetup } from './Montagem';
 import { HOME_SCREEN, homeToggles, setHomeCard } from '../homeCards';
+import { InteligenciaPage } from './Inteligencia';
 import { NotificacoesPage } from './Notificacoes';
 import { CityPicker } from './Tempo';
 import { placeName } from '../tempo';
+import { LEARN_KINDS } from '../profile';
 import { toquesOnCount } from '../toques';
 import { SegurancaPage } from './Seguranca';
 import { usePin } from '../Cadeado';
@@ -191,6 +193,7 @@ export function Ajustes({ route }: ViewProps) {
     ['Anotações', data.notes.length],
   ];
   const backupSummary = data.settings.lastBackupAt ? `Último: ${formatDMY(toISO(new Date(data.settings.lastBackupAt)))}` : 'Nenhum backup ainda';
+  const learning = LEARN_KINDS.length - data.profile.learn.off.length;
   /** Valor curto à direita de cada tema da lista (vazio quando não há um valor só). */
   const summaries: Record<SettingsPageId, string> = {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
@@ -199,6 +202,7 @@ export function Ajustes({ route }: ViewProps) {
     barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
+    inteligencia: learning === LEARN_KINDS.length ? 'Ligada' : learning ? `${learning} de ${LEARN_KINDS.length} ligadas` : 'Desligada',
     seguranca: !pin ? 'PIN desligado' : pin.mode === 'app' ? 'PIN ligado' : `PIN em ${pin.modules.length} ${pin.modules.length === 1 ? 'módulo' : 'módulos'}`,
     backup: data.settings.lastBackupAt ? formatDMY(toISO(new Date(data.settings.lastBackupAt))).slice(0, 5) : 'Nunca',
     armazenamento: persisted ? 'Protegido' : 'Sem proteção',
@@ -369,6 +373,7 @@ export function Ajustes({ route }: ViewProps) {
       )}
 
       {at === 'notificacoes' && <NotificacoesPage hit={hit} />}
+      {at === 'inteligencia' && <InteligenciaPage hit={hit} />}
 
       {at === 'modulos' && (
       <>
