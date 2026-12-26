@@ -36,6 +36,11 @@
 > - **Para o M53.3:** acrescentar os assuntos em `SUGGEST_AREAS` (cada um ganha a sua chave) e reaproveitar `snoozed`, `snoozeSug`, `homeSugsLeft` e `undoOf`. `RoutineSugCard` tem a etiqueta "Rotina" fixa: passar a receber o nome do assunto. Decidir a ordem entre assuntos no Início e se as perguntas de carreira entram.
 > - **Ideia para depois:** quem faz a prática quase todo dia recebe o bloco novo num dia só; daria para sugerir em "Todos os dias".
 
+> **M53.3, decidido em 26/12** (prévia simples `docs/previas/m53-notas-financas-habitos.png`, esperando aprovação).
+> - **5 sugestões primeiro:** nota curta com dia marcado → compromisso; nota que é lista de compras → Listas; gasto avulso repetido em 3 meses → conta fixa; categoria acima do normal **e sem limite** → limite (com limite, o sino já avisa); hábito → tirar o dia que nunca dá certo ou pausar 1 semana.
+> - **Ordem no Início:** o que tem data primeiro; depois, uma de cada assunto, sem repetir assunto no dia se houver outro esperando.
+> - **Recomendado pelo Claude, a confirmar com a prévia:** perguntas de carreira ficam fora (vão com N8/N10); "Ajustar sozinho o que é pequeno" só depois de umas 2 semanas de uso das sugestões.
+
 O app guarda um **perfil de uso** calculado dos seus próprios registros (nunca precisa preencher):
 - **Horários reais:** a que horas você costuma meditar, estudar, caminhar, jantar (pelas práticas e marcações).
 - **O que você mais faz:** hábitos e práticas com mais constância.
