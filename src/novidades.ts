@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.349.0', date: '26/12', items: [
+    '**Teclado no computador:** **N** abre o +, **← e →** trocam o mês ou a semana, **Ctrl + Enter** salva a janela aberta e **?** mostra a lista de atalhos. As letras não valem enquanto você escreve. O **Tab** agora fica dentro da janela aberta.',
+    '**Tablet:** todo botão pequeno ficou **mais fácil de acertar com o dedo**, sem mudar o desenho, e nenhum fica com o **fundo aceso** depois do toque.',
+    '**Lista de mercado:** o cartão **Quanto vai sair** não aparece mais com o pé cortado.',
+  ] },
   { version: '0.348.4', date: '26/12', items: [
     '**Cursos:** importar um curso de novo também **troca as perguntas dos questionários** que foram melhoradas. As que você editou ficam como estão, e o que já foi feito continua feito.',
   ] },

@@ -732,7 +732,7 @@ function BellSheet({ current, onPick, onClose }: { current: string; onPick: (at:
         <div className="form-row" style={{ marginTop: 10 }}>
           <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Data" />
           <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Hora" />
-          <button type="button" className="btn primary" disabled={!date || !time} onClick={() => onPick(`${date}T${time}`)}>Salvar</button>
+          <button type="button" className="btn primary" data-salvar="" disabled={!date || !time} onClick={() => onPick(`${date}T${time}`)}>Salvar</button>
         </div>
       )}
       {current && (

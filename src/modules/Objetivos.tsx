@@ -264,7 +264,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
               <input className="input" type="number" inputMode="numeric" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
             </Field>
           )}
-          <button type="button" className="btn primary block" onClick={save}>Salvar meta</button>
+          <button type="button" className="btn primary block" data-salvar="" onClick={save}>Salvar meta</button>
         </div>
       )}
       {move && box && <MoveSheet id={box.id} kind="guardar" onClose={() => setMove(false)} />}
