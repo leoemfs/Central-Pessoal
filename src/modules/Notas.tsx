@@ -10,6 +10,7 @@ import { usePageMenu } from '../PageMenu';
 import { fromNote, noteTitle } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
 import { NotasGuideCard, NotasGuideSheet } from './NotasGuia';
+import { AreaSugs } from './Sugestoes';
 import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
   addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
@@ -238,6 +239,8 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
       />
 
       {mode === 'notas' && !selected && <NotasGuideCard />}
+      {/* M53.3: nota com dia marcado ou com lista de compras. */}
+      {mode === 'notas' && !selected && !active && <AreaSugs area="notas" />}
       {guide && <NotasGuideSheet onClose={() => setGuide(false)} />}
 
       <div className="notes-wrap">

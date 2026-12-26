@@ -1,6 +1,6 @@
 # App mais inteligente (M53 + M55)
 
-> Situação: **M53.0 (v0.352.0), M53.1 (v0.353.0) e M53.2 (v0.354.0) feitos em 26/12**; M53.3 especificado (06/12), em sessão própria. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
+> Situação: **M53 pronto em 26/12**: M53.0 (v0.352.0), M53.1 (v0.353.0), M53.2 (v0.354.0) e M53.3 (v0.355.0). Falta o M55 (assistente com IA), só uma ideia. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
 > **Afeta:** todos os módulos (lê os dados), Início (cartão Sugestões), Rotinas (M54), Revisão semanal, Configurações (privacidade).
 
 ## Dois níveis de inteligência
@@ -35,6 +35,18 @@
 > - **Ligações:** Início, Rotinas, Revisão, Perfil e Configurações. Sem aviso no sino, widget novo ou Jornada.
 > - **Para o M53.3:** acrescentar os assuntos em `SUGGEST_AREAS` (cada um ganha a sua chave) e reaproveitar `snoozed`, `snoozeSug`, `homeSugsLeft` e `undoOf`. `RoutineSugCard` tem a etiqueta "Rotina" fixa: passar a receber o nome do assunto. Decidir a ordem entre assuntos no Início e se as perguntas de carreira entram.
 > - **Ideia para depois:** quem faz a prática quase todo dia recebe o bloco novo num dia só; daria para sugerir em "Todos os dias".
+
+> **Como ficou o M53.3 (v0.355.0, 26/12).** Prévia: `docs/previas/m53-notas-financas-habitos.png`.
+> - **Regras** em `src/sugestoesModulos.ts` (`noteSugs`, `moneySugs`, `habitSugs`, juntas em `allSugs`; regra pura, com teste), no mesmo formato das da rotina. Cartão `SugCard` e cartão do módulo `AreaSugs` em `src/modules/Sugestoes.tsx`.
+> - **Notas** (só nota comum, não ideia, sem lembrete): até 4 linhas e 160 letras, com **um** dia marcado, lido por `entender` (`falar.ts`) a partir do dia em que a nota foi escrita. Coisa a fazer ("Pagar o IPVA dia 10") vira **tarefa** com prazo. Fora: o que já passou, repetição ("toda segunda"), dois dias na mesma nota e o que já está na Agenda. **Lista:** 3 ou mais itens e 60% do catálogo de mercado; item já marcado não vai. A nota vai para Arquivados, com o atalho.
+> - **Finanças** (cartão só no mês atual): **conta fixa** com 1 lançamento em cada um dos 3 últimos meses, até 6 dias de diferença e até 15% no valor, a partir do mês seguinte (vale não entra); **limite** quando o mês passa 25% e R$ 50 da média dos 3 de antes, só em categoria sem limite (com limite, o sino já avisa).
+> - **Hábitos:** **tirar o dia** com 4 ou mais vezes e no máximo 1 em 4 feita, se os outros dias passam de 60%; **pausar 1 semana** depois de 5 vezes seguidas de fora (a conta recomeça depois de uma pausa). Dia acrescentado no hábito guarda a data (`habit.daysFrom`), para não contar como falta. Uma pergunta por hábito, no mesmo cartão das que vêm do perfil.
+> - **Ordem no Início** (`inOrder`): com data primeiro; depois, uma de cada assunto, e o já respondido no dia vai para o fim (`suggest.answered.areas`). O assunto que começa muda a cada dia. As do perfil continuam por último.
+> - **Desfazer** (`undoBetween` em `src/sabe.ts`): item por item, em qualquer parte do app; o que veio depois fica.
+> - **O que o app percebeu, na Revisão** (`src/semanaPercebeu.ts`): a semana contra as 8 de antes (3 no mínimo), até 5 linhas: hábito, prática, gasto do dia a dia por categoria e sono. O humor ficou no cartão dele. Na semana em andamento, só o que já passou do normal. A linha "N sugestões esperando" fica nesse cartão; sem ele, a da rotina continua no cartão Rotinas.
+> - **Calam as sugestões:** a chave do assunto, módulo guardado ou trancado, "Agora não" (7 e 30 dias) e "Esquecer". Nos hábitos, também O que fica para trás e o dia livre.
+> - **Ligações:** Início, Notas, Agenda, Listas, Finanças, Corpo e mente, Revisão, Perfil e Configurações. Sem aviso no sino, widget novo ou Jornada.
+> - **Ficou fora (Leonardo, 26/12):** perguntas de carreira (vão com N8 e N10) e "Ajustar sozinho o que é pequeno" (decidir depois de umas 2 semanas usando as sugestões).
 
 O app guarda um **perfil de uso** calculado dos seus próprios registros (nunca precisa preencher):
 - **Horários reais:** a que horas você costuma meditar, estudar, caminhar, jantar (pelas práticas e marcações).
@@ -120,5 +132,5 @@ Cada linha dá para **corrigir** ("não é bem assim") ou **apagar**. Corrigir t
 | ~~M53.0~~ (v0.352.0) | Você ampliado: novas seções, perguntas no momento certo (👍 👎, como foi o dia) e "O que o app sabe sobre você" | M |
 | ~~M53.1~~ (v0.353.0) | Perfil de uso (horários reais, o que mais faz, o que pula, humor por atividade) e a tela Configurações › Inteligência | M |
 | ~~M53.2~~ (v0.354.0) | Sugestões de Rotinas (horário, troca de dia, bloco pulado e bloco novo) no "Para você" do Início e em Rotinas › Semana | M |
-| M53.3 | Sugestões dos outros módulos (Notas, Finanças, Hábitos) e "O que o app percebeu" na Revisão | M |
+| ~~M53.3~~ (v0.355.0) | Sugestões dos outros módulos (Notas, Finanças, Hábitos) e "O que o app percebeu" na Revisão | M |
 | M55 | Assistente com IA (Claude), opcional | G (dividir) |

@@ -11,7 +11,7 @@ import { formatMoney, uid } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
 import type { QuickKey } from '../sabe';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
-import { RoutineSugCard, useRoutineSugs, Why } from './Sugestoes';
+import { SugCard, useSugs, Why } from './Sugestoes';
 import { VoceSabe } from './VoceSabe';
 import { Cols } from '../Cols';
 
@@ -69,10 +69,10 @@ export function SuggestionCard({ s, home = false }: { s: Suggestion; home?: bool
   );
 }
 
-/** Início: "Para você". No máximo 2 por dia: primeiro o que vem do uso (M53.2), depois o que vem do perfil. */
+/** Início: "Para você". No máximo 2 por dia: primeiro o que vem do uso (com data na frente e uma de cada assunto, M53.3), depois o que vem do perfil. */
 export function ForYou() {
   const { data } = useStore();
-  const used = useRoutineSugs();
+  const used = useSugs();
   const told = suggestions(data);
   const left = homeSugsLeft(data.profile);
   const total = used.length + told.length;
@@ -86,7 +86,7 @@ export function ForYou() {
       </div>
       <div className="sug-list">
         {first.map((s) => (
-          <RoutineSugCard key={s.id} s={s} home />
+          <SugCard key={s.id} s={s} home />
         ))}
         {told.slice(0, left - first.length).map((s) => (
           <SuggestionCard key={s.id} s={s} home />
@@ -566,7 +566,7 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
   const [iv, setIv] = useState<number | null>(null);
   const [about, setAboutOpen] = useState<{ start: number; onlyScores?: boolean } | null>(null);
   const list = suggestions(data);
-  const used = useRoutineSugs();
+  const used = useSugs();
   const pc = completeness(p, voceGoals(data).length);
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
   const st = p.onboarding;
@@ -624,7 +624,7 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
         {used.length + list.length ? (
           <div className="sug-list">
             {used.map((s) => (
-              <RoutineSugCard key={s.id} s={s} />
+              <SugCard key={s.id} s={s} />
             ))}
             {list.map((s) => (
               <SuggestionCard key={s.id} s={s} />

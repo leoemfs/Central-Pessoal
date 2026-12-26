@@ -19,6 +19,7 @@ import { DesafioTela } from './Desafio';
 import { FinGuideCard, FinGuideSheet } from './Guia';
 import { usePageMenu } from '../../PageMenu';
 import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
+import { AreaSugs } from '../Sugestoes';
 
 type Tab = 'mes' | 'receitas' | 'caixinhas';
 type BillFilter = 'todas' | 'pagas' | 'abertas';
@@ -126,6 +127,8 @@ export function Financas({ route }: ViewProps) {
         <ReceitasTab month={month} />
       ) : (
         <Cols>
+          {/* M53.3: conta fixa e limite; falam do mês de agora. */}
+          {month === monthKey(today) && <AreaSugs area="financas" />}
           <CardScreen
             screen="financas"
             cards={[

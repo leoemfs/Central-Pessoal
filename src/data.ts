@@ -445,6 +445,9 @@ export function normalizeHabit(h: Record<string, unknown>): Habit {
           .filter((x): x is Rec => isRec(x) && typeof x.week === 'string' && ['firme', 'falhei', 'perdi'].includes(x.answer as string))
           .map((x) => ({ week: x.week as string, answer: x.answer as RitualAnswer, at: typeof x.at === 'string' ? x.at : (x.week as string) }))
       : [],
+    ...(isRec(h.daysFrom) && Object.keys(h.daysFrom).length
+      ? { daysFrom: Object.fromEntries(Object.entries(h.daysFrom).filter((e): e is [string, string] => /^[0-6]$/.test(e[0]) && typeof e[1] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e[1]))) }
+      : {}),
   };
 }
 

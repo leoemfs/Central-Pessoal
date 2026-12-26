@@ -122,6 +122,8 @@ export interface Habit {
   auto: { from: string; to: string | null }[];
   /** M76: conferência semanal ("ainda está firme?"), uma resposta por semana (`week` = segunda-feira; `at` = dia da resposta). */
   autoChecks: { week: string; answer: RitualAnswer; at: string }[];
+  /** M53.3: dia da semana acrescentado depois (0 a 6 → AAAA-MM-DD). Antes disso, o app não conta aquele dia como falta. */
+  daysFrom?: Record<string, string>;
 }
 
 /** M76: resposta da conferência semanal de um ritual no automático. */
@@ -862,14 +864,14 @@ export interface Profile {
 }
 
 /** M53.2: assuntos das sugestões, cada um com a sua chave em Configurações › Inteligência. */
-export type SuggestArea = 'rotina';
+export type SuggestArea = 'rotina' | 'notas' | 'financas' | 'habitos';
 export interface SuggestPrefs {
   /** Assuntos desligados. */
   off: SuggestArea[];
   /** "Agora não" por sugestão: quantas vezes e o dia (AAAA-MM-DD) em que ela pode voltar. */
   no: Record<string, { n: number; until: string }>;
   /** Respondidas no cartão "Para você" do Início neste dia (no máximo 2 por dia, somando uso e perfil). */
-  answered: { day: string; n: number };
+  answered: { day: string; n: number; /** M53.3: assuntos já respondidos no dia, para o próximo ser de outro. */ areas: string[] };
 }
 
 /** M53.1: os grupos de "O app percebeu". */
