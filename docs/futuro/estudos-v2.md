@@ -1,6 +1,6 @@
 # Estudos 2.0: notebooks com páginas, editor, mapas e sincronização (N11)
 
-> Situação: **N11.1 (v0.26), N11.2a/b (v0.27), N11.3 (v0.28) e N11.4 (v0.346.0) prontas**; as outras partes aguardam aprovação, uma de cada vez. Documento do Leonardo "Módulo Estudos: evolução funcional e experiência de uso" recebido na conversa; aqui ficam o resumo, as recomendações e a divisão em partes.
+> Situação: **N11.1 (v0.26), N11.2a/b (v0.27), N11.3 (v0.28), N11.4 (v0.346.0) e N11.5 (v0.347.0) prontas**; falta só o N11.7 (textos da Biblioteca). Documento do Leonardo "Módulo Estudos: evolução funcional e experiência de uso" recebido na conversa; aqui ficam o resumo, as recomendações e a divisão em partes.
 > Nada aqui está construído. Base atual: `modulo-estudos.md` (v0.21).
 
 ## Objetivo
@@ -31,7 +31,7 @@ E uma quarta, do editor: **o celular pode ter menos botões, nunca menos conteú
 | **N11.2b Editor, extras** | Alternantes (recolher/expandir), cores de texto, imagens (junto com M14, por causa do tamanho do backup) | M |
 | **N11.3 Mapas mentais** (absorve o M15) | Árvore com sub-ramos, criar/editar/excluir/mover nós, recolher, cores por nível, zoom e arrastar (pinça no celular), "ajustar à tela", salvar sozinho, alvos de toque grandes; mapa dentro do notebook, ligado a páginas | M a G |
 | **N11.4 Sincronização manual** ✅ v0.346.0 | Exportar e importar só Estudos; juntar por item usando a data de alteração; lista de conflitos com "ficar com este aparelho / com o arquivo / com os dois"; registro do que foi excluído para não "ressuscitar" itens | M |
-| **N11.5 Tutorial e testes de uso** (tutorial pronto na v0.125, `src/modules/estudos/Tutorial.tsx`; faltam os 7 cenários de teste) | Tutorial contextual de 6 passos (reabrível). **Pedido em 17/11:** cartão "Como usar Estudos" na tela de Estudos, logo antes de "Estudando agora", que abre o passo a passo (Biblioteca → escolher uma trilha → ciclo → notebook → mapas e fontes → importar curso); botão **Arquivar** esconde o cartão, e um link discreto no fim da tela traz de volta; os 7 cenários de teste do documento, simulados em computador e celular; correções | M |
+| **N11.5 Tutorial e testes de uso** ✅ v0.347.0 (tutorial na v0.125, `src/modules/estudos/Tutorial.tsx`; os 7 cenários em [estudos-testes-de-uso.md](estudos-testes-de-uso.md)) | Tutorial contextual de 6 passos (reabrível). **Pedido em 17/11:** cartão "Como usar Estudos" na tela de Estudos, logo antes de "Estudando agora", que abre o passo a passo (Biblioteca → escolher uma trilha → ciclo → notebook → mapas e fontes → importar curso); botão **Arquivar** esconde o cartão, e um link discreto no fim da tela traz de volta; os 7 cenários de teste do documento, simulados em computador e celular; correções | M |
 | **N11.6 Preparar a conta** | Passou para o **N9.0** (`futuro/sincronizar-google.md`) | — |
 | **N11.7 Conteúdo da Biblioteca** | Textos dos tópicos (introdução, conceitos, exemplos, exercícios). Começar por uma trilha-piloto (Inglês A1 › Primeiros contatos) e crescer aos poucos | P por trilha |
 

@@ -6,7 +6,7 @@
  * - `listCourses` e `removeCourse` são o "Gerenciar cursos" da Biblioteca.
  */
 import type { StudyCycle, StudyData, StudyStatus } from './types.ts';
-import { newCycle, topicState } from './estudos.ts';
+import { newCycle, setTopicStatus, topicState } from './estudos.ts';
 import { PACK_FORMAT, parsePack, slug, type PackNode, type PackQuiz, type PackTopic, type StudyPack } from './studyPack.ts';
 
 export const COURSE_FORMAT = 'central-pessoal/curso';
@@ -653,16 +653,32 @@ export function courseView(study: StudyData, id: string): CourseView {
  * "Começar" (M72a): um ciclo por trilha do curso, com todos os tópicos que ainda não estão em nenhum ciclo,
  * na ordem do curso e ligado ao notebook do curso. Ciclos que já existem não mudam.
  */
-export function startCourse(study: StudyData, id: string, today: string, now: string): StudyData {
+export function startCourse(study: StudyData, id: string, today: string, now: string, trackId?: string): StudyData {
   const view = courseView(study, id);
   const made: StudyCycle[] = [];
   for (const t of view.tracks) {
+    if (trackId && t.id !== trackId) continue;
     const free = t.topics.filter((x) => x.status === null).map((x) => x.id);
     if (!free.length) continue;
     const c = newCycle({ trackId: t.id, topicIds: free, name: t.name, notebookId: view.notebookId, today, now });
     made.push(c);
   }
   return made.length ? { ...study, cycles: [...made, ...study.cycles] } : study;
+}
+
+/**
+ * Muda a situação de um tópico do curso (N11.5). Se ele ainda está fora de qualquer ciclo, a trilha dele entra
+ * num ciclo antes: o curso que já chega com o ciclo da 1ª trilha não para quando ela termina.
+ */
+export function markCourseTopic(study: StudyData, id: string, topicId: string, status: StudyStatus, today: string, now: string): StudyData {
+  let s = study;
+  if (!topicState(s.cycles, topicId)) {
+    const trackId = courseView(s, id).tracks.find((t) => t.topics.some((x) => x.id === topicId))?.id;
+    if (!trackId) return study;
+    s = startCourse(s, id, today, now, trackId);
+  }
+  const st = topicState(s.cycles, topicId);
+  return st ? { ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, topicId, status, today) : c)) } : study;
 }
 
 // ---------- Projeto do curso (M72c) ----------

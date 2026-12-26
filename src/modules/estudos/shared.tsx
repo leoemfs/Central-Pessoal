@@ -214,7 +214,7 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
       maps: s.maps.map((m) => (m.notebookId === notebook.id ? { ...m, notebookId: null, pageId: null } : m)),
     }));
     onClose();
-    notify('Notebook excluído', 'Fontes, mapas e ciclos continuam guardados.');
+    notify('Notebook excluído', 'Materiais, mapas e ciclos continuam guardados.');
     go('estudos/notebooks');
   }
   return (
@@ -291,7 +291,7 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
   );
 }
 
-export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: () => void; source?: StudySource; preset?: { title: string; url: string; kind: SourceKind }; notebookId?: string }) {
+export function SourceSheet({ onClose, onSaved, source, preset, notebookId }: { onClose: () => void; onSaved?: (id: string) => void; source?: StudySource; preset?: { title: string; url: string; kind: SourceKind }; notebookId?: string }) {
   const { study, set } = useStudy();
   const [title, setTitle] = useState(source?.title ?? preset?.title ?? '');
   const [url, setUrl] = useState(source?.url ?? preset?.url ?? '');
@@ -308,12 +308,13 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto]);
   function save() {
-    if (!title.trim()) return notify('Dê um título à fonte');
+    if (!title.trim()) return notify('Dê um título ao material');
     let link = url.trim();
     if (video) link = video.url;
     else if (link && !/^https?:\/\//i.test(link) && /\.[a-z]{2,}/i.test(link)) link = `https://${link}`;
     const item: StudySource = { id: source?.id ?? uid(), title: title.trim(), url: link, kind, note: note.trim(), notebookIds: nbs, createdAt: source?.createdAt ?? nowISO(), watchedAt: video ? watched : null };
     set((s) => ({ ...s, sources: source ? s.sources.map((x) => (x.id === item.id ? item : x)) : [item, ...s.sources] }));
+    onSaved?.(item.id);
     onClose();
     if (!source) notify('Material guardado', nbs.length ? 'Ligado ao notebook.' : 'Está em Biblioteca › Materiais.');
   }
@@ -372,7 +373,7 @@ export function SourceSheet({ onClose, source, preset, notebookId }: { onClose: 
         )}
         <div className="field">
           <span className="field-label">Tipo</span>
-          <div className="chips wrap" role="radiogroup" aria-label="Tipo da fonte">
+          <div className="chips wrap" role="radiogroup" aria-label="Tipo do material">
             {SOURCE_KINDS.map((k) => (
               <button key={k.value} type="button" role="radio" aria-checked={kind === k.value} className={`chip-btn${kind === k.value ? ' on' : ''}`} onClick={() => setKind(k.value)}>
                 {k.label}
@@ -735,7 +736,7 @@ export function PackSheet({ onClose, url: start = '' }: { onClose: () => void; u
         </button>
       }
     >
-      <p className="muted small">Um pacote traz trilhas, um notebook com páginas, fontes, mapas e um ciclo pronto. Fica só no seu aparelho.</p>
+      <p className="muted small">Um pacote traz trilhas, um notebook com páginas, materiais, mapas e um ciclo pronto. Fica só no seu aparelho.</p>
       <Field label="Endereço do pacote">
         <input className="input" type="url" inputMode="url" value={url} placeholder="https://…/pacote.json" onChange={(e) => setUrl(e.target.value)} />
       </Field>

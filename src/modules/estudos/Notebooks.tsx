@@ -3,7 +3,7 @@ import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
 import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
-import { courseView, listCourses } from '../../curso';
+import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
 import { Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { countNodes } from '../../mapas';
@@ -89,7 +89,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
         <section className="card">
           <div className="st-empty">
             <p className="muted">
-              Um notebook é o seu caderno: páginas e subpáginas com anotações, listas de termos e fontes. A Biblioteca é a referência do app; o notebook é seu. Comece do zero ou leve tópicos da Biblioteca para ele.
+              Um notebook é o seu caderno: páginas e subpáginas com anotações, materiais e mapas. Comece do zero ou leve tópicos da Biblioteca para ele.
             </p>
             <button type="button" className="btn primary" onClick={() => setNb(true)}>
               Criar o primeiro notebook
@@ -182,6 +182,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
   };
   const href = (pid?: string) => `#/estudos/notebook/${nb.id}${pid ? `/${pid}` : ''}`;
 
+  const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
+  const courseOf = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
+
   const sheets = (
     <>
       {edit?.kind === 'notebook' && <NotebookSheet notebook={nb} onClose={() => setEdit(null)} />}
@@ -227,16 +230,17 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             // M72c: "Pular" também leva ao Revisar as perguntas que vieram do curso.
             else if (page.questions.some((x) => !isActive(x))) savePage(page.id, (x) => activateQuestions(x, todayISO()), `Perguntas do curso de ${page.name}`);
             const st = page.topicId ? topicState(study.cycles, page.topicId) : null;
-            if (!edit.editing && st && page.topicId) {
+            if (!edit.editing && page.topicId && (st || courseOf)) {
               const tid = page.topicId;
-              set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
+              if (courseOf) set((s) => markCourseTopic(s, courseOf.id, tid, 'feito', todayISO(), nowISO()));
+              else set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st!.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
               notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) || page.questions.length ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
             }
           }}
         />
       )}
       {edit?.kind === 'sources' && page && (
-        <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Fontes de ${page.name}`)} />
+        <PageSources notebookId={nb.id} value={page.sourceIds} onClose={() => setEdit(null)} onSave={(ids) => savePage(page.id, (x) => ({ ...x, sourceIds: ids }), `Materiais de ${page.name}`)} />
       )}
     </>
   );
@@ -254,8 +258,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     const pageMaps = study.maps.filter((x) => x.notebookId === nb.id && x.pageId === page.id);
     const pageSources = page.sourceIds.map((sid) => study.sources.find((x) => x.id === sid)).filter((x): x is NonNullable<typeof x> => !!x);
     // M72a: o notebook de um curso abre por dentro da página do curso (o caminho sobe para o curso).
-    const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
-    const course = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
+    const course = courseOf;
     const upcoming = course && state ? courseView(study, course.id).next : null;
     const setStatus = (to: 'andando') => {
       if (!state || !page.topicId) return;
@@ -298,9 +301,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </Suspense>
         </section>
 
-        {state && (
+        {(state || (course && topic)) && (
           <section className="card st-course-cta">
-            {state.status === 'feito' ? (
+            {state?.status === 'feito' ? (
               <>
                 <span className="st-ok">
                   <Icon name="check" size={16} /> Tópico concluído
@@ -327,7 +330,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 
         <section className="card">
           <div className="card-head">
-            <h2>Fontes desta página</h2>
+            <h2>Materiais desta página</h2>
             <button type="button" className="link" onClick={() => setEdit({ kind: 'sources' })}>
               Escolher
             </button>
@@ -564,9 +567,9 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 
       <section className="card">
         <div className="card-head">
-          <h2>Fontes deste notebook</h2>
+          <h2>Materiais deste notebook</h2>
           <button type="button" className="link" onClick={() => setEdit({ kind: 'source' })}>
-            Nova
+            Novo
           </button>
         </div>
         {sources.length ? (
@@ -577,7 +580,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </div>
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            Links, vídeos, livros e PDFs que você usa aqui. A mesma fonte pode servir a outros notebooks.
+            Links, vídeos, livros e PDFs que você usa aqui. O mesmo material pode servir a outros notebooks.
           </p>
         )}
       </section>
@@ -694,14 +697,14 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
   );
 }
 
-/** Escolher as fontes ligadas à página (e cadastrar uma nova sem sair). */
+/** Escolher os materiais ligados à página (e criar um novo sem sair: ele já volta marcado). */
 function PageSources({ notebookId, value, onClose, onSave }: { notebookId: string; value: string[]; onClose: () => void; onSave: (ids: string[]) => void }) {
   const { study } = useStudy();
   const [ids, setIds] = useState(value);
   const [newSource, setNewSource] = useState(false);
   return (
     <Sheet
-      title="Fontes desta página"
+      title="Materiais desta página"
       onClose={onClose}
       footer={
         <button
@@ -718,17 +721,17 @@ function PageSources({ notebookId, value, onClose, onSave }: { notebookId: strin
     >
       <div className="form">
         {study.sources.length ? (
-          <MultiChips options={study.sources.map((s) => [s.id, s.title])} value={ids} onToggle={(id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))} label="Fontes" />
+          <MultiChips options={study.sources.map((s) => [s.id, s.title])} value={ids} onToggle={(id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))} label="Materiais" />
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            Você ainda não tem fontes guardadas.
+            Você ainda não tem materiais guardados.
           </p>
         )}
         <button type="button" className="btn soft small" onClick={() => setNewSource(true)}>
           <Icon name="plus" size={15} /> Novo material
         </button>
       </div>
-      {newSource && <SourceSheet notebookId={notebookId} onClose={() => setNewSource(false)} />}
+      {newSource && <SourceSheet notebookId={notebookId} onSaved={(id) => setIds((v) => [...v, id])} onClose={() => setNewSource(false)} />}
     </Sheet>
   );
 }

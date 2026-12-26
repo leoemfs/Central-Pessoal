@@ -334,7 +334,7 @@ export function ImportCoursePage() {
             </button>
           </div>
         )}
-        {fileName && !error && pack && <p className="muted small">Arquivo: {fileName}</p>}
+        {fileName && !error && pack && <p className="muted small" style={{ margin: '10px 0 0' }}>Arquivo: {fileName}</p>}
       </section>
 
       {(error || pack) && (
