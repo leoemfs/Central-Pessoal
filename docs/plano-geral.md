@@ -17,7 +17,7 @@
 | 5. Estudos, cursos e Android | 1 de 3 | 5B | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprovada da `CENTRAL.md`; o 1/10 e o 2/10 estão feitos, os outros esperam o OK). Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes; partes 0 e 1 feitas na v0.348.0, parte 2 na v0.349.0, parte 3 na v0.350.0, parte 4 a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
+Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprovada da `CENTRAL.md`; o 1/10, o 2/10 e o 3/10 estão feitos, os outros esperam o OK). Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes; partes 0 e 1 feitas na v0.348.0, parte 2 na v0.349.0, parte 3 na v0.350.0, parte 4 a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.

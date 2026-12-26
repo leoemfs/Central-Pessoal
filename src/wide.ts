@@ -47,6 +47,21 @@ export function useNoticeColumn(): boolean {
   );
 }
 
+/** E93 (parte 4): telas cheias em dois lados, no tablet deitado e no computador. Igual ao CSS ("telas cheias em dois lados"); o celular deitado fica de fora. */
+const twoMq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 900px) and (min-height: 500px), (min-width: 1000px)') : null);
+export function useTwoSides(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = twoMq();
+      if (!m) return () => {};
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => twoMq()?.matches ?? false,
+    () => false,
+  );
+}
+
 /**
  * E72: no computador, o sino e o ⋮ do Início ficam na linha do "Bom dia" (sem a faixa vazia de cima).
  * O Início marca o lugar (`setHeadSlot`) e a moldura do app desenha os botões lá dentro.

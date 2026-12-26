@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
-import { cleanPlan, copyName, exercisesFrom, moveExercise, newExercise, normalizePlans, planError, restFrom, workoutById, workoutName } from './fichas.ts';
+import { cleanPlan, copyName, exercisesFrom, moveExercise, newExercise, normalizePlans, planError, restFrom, setsDone, workoutById, workoutName } from './fichas.ts';
 import { recordSession, WORKOUTS } from './practices.ts';
 import { mergeData, trackChanges } from './sync.ts';
 import type { WorkoutPlan } from './types.ts';
@@ -21,6 +21,18 @@ test('copiar uma ficha pronta não muda a original', () => {
 test('nome da cópia não se repete', () => {
   assert.equal(copyName('Peito', []), 'Peito (cópia)');
   assert.equal(copyName('Peito (cópia)', [plan('1', 'Peito (cópia)')]), 'Peito (cópia 2)');
+});
+
+test('séries feitas, total e o próximo exercício', () => {
+  const ex = WORKOUTS.A.ex;
+  const total = ex.reduce((n, e) => n + e[1], 0);
+  assert.deepEqual(setsDone(ex, new Set()), { done: 0, total, next: ex[0][0] });
+  const first = Array.from({ length: ex[0][1] }, (_, s) => `0:${s}`);
+  assert.deepEqual(setsDone(ex, new Set(first)), { done: ex[0][1], total, next: ex[1][0] });
+  // Pulou uma série do primeiro: ele continua sendo o próximo.
+  assert.equal(setsDone(ex, new Set([...first.slice(1), '1:0'])).next, ex[0][0]);
+  const all = ex.flatMap((e, i) => Array.from({ length: e[1] }, (_, s) => `${i}:${s}`));
+  assert.deepEqual(setsDone(ex, new Set(all)), { done: total, total, next: null });
 });
 
 test('subir e descer um exercício', () => {

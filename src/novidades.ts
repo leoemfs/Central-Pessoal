@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.351.0', date: '26/12', items: [
+    '**No tablet deitado e no computador, treino e práticas em dois lados:** em **Corpo e mente › Treino** e **Mente**, a figura fica grande de um lado, e o tempo, a explicação e os botões do outro. Vale para treino em casa, alongamento, yoga, caminhada, respiração e meditação.',
+    '**Ficha de treino:** o **descanso** fica grande ao lado dos exercícios, com quantas séries você já fez e qual exercício vem a seguir.',
+    '**Treino em casa:** antes de começar, toque num exercício para ver como fazer e o vídeo **ao lado da lista**. **Respiração:** a contagem agora fica dentro do círculo.',
+  ] },
   { version: '0.350.0', date: '26/12', items: [
     '**No computador e no tablet deitado, texto mais fácil de ler:** os textos e métodos do **Crescer**, as **notas** e o **Notebook** ficam com a linha mais curta. No Crescer, **Marcar como lido** e **Para fazer hoje** vão para o lado do texto; no Notebook, recolha o índice e os materiais também vão.',
     '**Listas abertas em duas partes:** no **mercado**, os itens de um lado e **Quanto vai sair**, **Concluir compra** e **No carrinho** do outro; na **receita**, o preparo ao lado dos ingredientes. **Trilha, ciclo e Foco** seguem o mesmo jeito.',
