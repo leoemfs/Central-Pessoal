@@ -53,6 +53,8 @@ interface Store {
   full: AppData;
   update: (fn: Updater) => void;
   replace: (d: AppData) => void;
+  /** N11.4: dados juntados de um arquivo, já com as datas de alteração certas (como o que chega da nuvem). */
+  absorb: (fn: Updater) => void;
   /** C4: 'reserva' = salvo só na cópia de reserva; 'falhou' = não salvou em lugar nenhum. */
   saveError: SaveProblem;
   persisted: boolean;
@@ -183,6 +185,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   );
   // Backup restaurado: o que não está nele conta como excluído; o que está, como alterado agora.
   const replace = useCallback((d: AppData) => setData((prev) => (prev ? trackChanges(prev, generate({ ...d, deleted: { ...prev.deleted, ...d.deleted } })) : catchUp(d))), []);
+  const absorb = useCallback((fn: Updater) => setData((prev) => (prev ? catchUp(fn(prev)) : prev)), []);
 
   // Os dados não abriram: a rede de proteção (ErrorBoundary) mostra a saída.
   if (loadError) throw loadError;
@@ -193,7 +196,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <StoreContext.Provider value={{ data, full: data, update, replace, saveError, persisted }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ data, full: data, update, replace, absorb, saveError, persisted }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore(): Store {

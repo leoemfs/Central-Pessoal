@@ -17,6 +17,7 @@ import { MapaPage, MapasPage } from './Mapas';
 import { CreateMenu, NbTile, PackSheet, useCreate, useStudy } from './shared';
 import { CourseCta, ImportCoursePage } from './Cursos';
 import { ExportPage } from './Exportar';
+import { ArquivoPage } from './Arquivo';
 import { MusicasPage } from './Musicas';
 import { TutorialCard, TutorialSheet } from './Tutorial';
 import { usePageMenu } from '../../PageMenu';
@@ -28,7 +29,7 @@ import { Cols } from '../../Cols';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /foco (M16) · /musicas (M70)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
@@ -89,6 +90,11 @@ export function Estudos({ route }: ViewProps) {
       page = <ExportPage key={a} id={a} />;
       fab = false;
       break;
+    case 'arquivo':
+      // N11.4: levar e trazer só Estudos num arquivo.
+      page = <ArquivoPage />;
+      fab = false;
+      break;
     case 'importar-curso':
       page = <ImportCoursePage />;
       fab = false;
@@ -129,6 +135,7 @@ function Home() {
   // E41: o passo a passo (e trazer o cartão de volta) fica no menu ⋮ da barra de cima.
   usePageMenu([
     { id: 'musicas', label: 'Músicas de estudo', icon: 'music', run: () => go('estudos/musicas') },
+    { id: 'arquivo', label: 'Exportar e importar Estudos', icon: 'swap', run: () => go('estudos/arquivo') },
     { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
     study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
   ]);

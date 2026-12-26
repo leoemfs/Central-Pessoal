@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.346.0', date: '25/12', items: [
+    '**Exportar e importar Estudos:** em **Estudos › ⋮**, baixe um arquivo só com os seus estudos e traga para outro aparelho. Ele **junta** com o que já está lá, sem apagar nada; onde o texto é diferente nos dois lados, você escolhe com qual ficar (ou com os dois). Dá para **desfazer**.',
+  ] },
   { version: '0.345.0', date: '25/12', items: [
     '**Exportar em Word:** no notebook, em **⋮ › Exportar (PDF ou Word)**, escolha **Word** e baixe um arquivo que dá para mudar. Vai com capa, sumário com as páginas, listas, caixinhas de marcar, imagens, mapas e fontes. Vale também para os **cursos**.',
   ] },

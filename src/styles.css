@@ -13284,6 +13284,39 @@ body.icons-flat .st-shortcut {
   border-top: 1px solid var(--border);
 }
 
+/* N11.4: exportar e importar só Estudos */
+.st-arq {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-arq p,
+.st-arq .card-head {
+  margin: 0;
+}
+.st-arq-check {
+  scroll-margin-top: 76px;
+}
+.st-arq-conf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.st-arq-conf b {
+  overflow-wrap: anywhere;
+}
+.st-arq .toggle-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.st-arq .toggle-row small {
+  display: block;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
 /* O documento: sempre papel branco, na fonte do app (tela e impressão). */
 .pr-doc {
   --pr-ink: #1a1a1a;
