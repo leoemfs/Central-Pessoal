@@ -7,7 +7,7 @@ import { isStudyFocus, localDay, MIN_STUDY, studyFocus } from './foco.ts';
 import { isArchived, isAuto, isPaused, isScheduled, startOf, weekday } from './habits.ts';
 import { learnFrom, LEARN_DAYS, practiceKey } from './profile.ts';
 import { blocksFor, fromMin, isAnytime, isExtraPiece, isFreeBlock, isOptional, toMin } from './rotinas.ts';
-import type { AppData, Habit, LearnKind, PracticeType, RoutineBlock } from './types.ts';
+import type { AppData, DayModel, Habit, LearnKind, PracticeType, Rotinas, RoutineBlock } from './types.ts';
 import { addDays } from './utils.ts';
 
 export interface LearnedFact {
@@ -28,7 +28,7 @@ const HABIT_MIN = 8;
 const FIRM = 0.8;
 const FORGOT = 0.3;
 /** Vezes marcadas "Pulei" para falar de um bloco; num dia da semana só, a parte pulada precisa ser maior. */
-const SKIP_MIN = 3;
+export const SKIP_MIN = 3;
 /** Dias com e sem a atividade (os dois com humor), e a diferença entre as médias. */
 const MOOD_MIN = 4;
 const MOOD_DIFF = 0.5;
@@ -66,15 +66,17 @@ export function usualTime(mins: number[]): { at: number; hits: number; total: nu
 const ofHour = (min: number) => `${[1, 13].includes(Math.floor(min / 60)) ? 'da' : 'das'} ${fromMin(min)}`;
 const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-const DOING: Record<PracticeType, string> = {
+export const DOING: Record<PracticeType, string> = {
   meditacao: 'meditar', respiracao: 'fazer a respiração', alongamento: 'alongar', yoga: 'fazer yoga', treino: 'treinar', caminhada: 'caminhar',
 };
 
-/** " · na rotina está 17:45", quando nenhum bloco ligado àquilo cai perto da hora real. */
-function planned(d: AppData, at: number, ok: (link: string) => boolean): string {
-  const r = d.rotinas;
-  const blocks = r.models
-    .filter((m) => !m.off && (m.base || !!m.evento || r.week.includes(m.id)))
+/** Os modelos que valem na semana: "Todos os dias", os de evento ativo e os que têm algum dia. */
+export const activeModels = (r: Rotinas): DayModel[] => r.models.filter((m) => !m.off && (m.base || !!m.evento || r.week.includes(m.id)));
+export const isPracticeLink = (link: string, type: string): boolean => link.split(':')[0] === 'pratica' && link.split(':')[1] === type;
+
+/** O bloco com hora mais perto da hora real, quando nem ele cai perto dela (undefined = bate, ou não está na rotina). */
+export function farBlock(d: Pick<AppData, 'rotinas'>, at: number, ok: (link: string) => boolean): RoutineBlock | undefined {
+  const blocks = activeModels(d.rotinas)
     .flatMap((m) => [...m.blocks, ...m.nights.flatMap((n) => n.blocks)])
     .filter((b) => !isAnytime(b) && ok(b.link));
   // Bloco "entre X e Y": qualquer hora dentro dele vale.
@@ -84,27 +86,57 @@ function planned(d: AppData, at: number, ok: (link: string) => boolean): string 
     return (g + 1440) % 1440 <= len ? 0 : Math.abs(g);
   };
   const [near] = [...blocks].sort((a, b) => far(a) - far(b));
-  return near && far(near) > NEAR ? ` · na rotina está ${near.start}` : '';
+  return near && far(near) > NEAR ? near : undefined;
+}
+
+export interface TimedPractice {
+  type: PracticeType;
+  date: string;
+  /** Hora do começo (fim menos a duração), em minutos. */
+  start: number;
+  minutes: number;
+}
+/** As práticas com hora confiável. Sem tempo ("Já treinei", "Fiz tudo") a hora é a do toque, não a da prática. */
+export function timedPractices(d: Pick<AppData, 'sessions'>, from: string, today: string): TimedPractice[] {
+  return d.sessions.flatMap((s): TimedPractice[] => {
+    if (s.date < from || s.date > today || s.quick || !s.minutes || !s.createdAt) return [];
+    const end = new Date(s.createdAt);
+    if (Number.isNaN(end.getTime()) || localDay(s.createdAt) !== s.date) return [];
+    return [{ type: s.type, date: s.date, start: (minutesOf(end) - s.minutes + 1440) % 1440, minutes: s.minutes }];
+  });
+}
+
+export interface UsualTime {
+  key: PracticeType | 'estudo';
+  at: number;
+  hits: number;
+  total: number;
+  /** O bloco da rotina ligado àquilo, quando está longe da hora real. */
+  far?: RoutineBlock;
+}
+/** A hora de costume de cada prática (da mais feita para a menos) e do estudo no Foco. */
+export function usualTimes(d: AppData, today: string): UsualTime[] {
+  const from = learnFrom(d.profile, today);
+  const by = new Map<PracticeType, number[]>();
+  for (const s of timedPractices(d, from, today)) by.set(s.type, [...(by.get(s.type) ?? []), s.start]);
+  const out = [...by].sort((a, b) => b[1].length - a[1].length).flatMap(([type, mins]): UsualTime[] => {
+    const t = usualTime(mins);
+    return t ? [{ key: type, ...t, far: farBlock(d, t.at, (l) => isPracticeLink(l, type)) }] : [];
+  });
+  const focus = d.study.focus.filter((f) => isStudyFocus(f) && f.minutes >= MIN_STUDY && localDay(f.startedAt) >= from && localDay(f.startedAt) <= today);
+  const study = usualTime(focus.map((f) => minutesOf(new Date(f.startedAt))));
+  if (study) out.push({ key: 'estudo', ...study, far: farBlock(d, study.at, (l) => l === 'estudos') });
+  return out;
 }
 
 export function timeFacts(d: AppData, today: string): LearnedFact[] {
   const from = learnFrom(d.profile, today);
-  const out: LearnedFact[] = [];
-  const by = new Map<PracticeType, number[]>();
-  for (const s of d.sessions) {
-    // Sem tempo ("Já treinei", "Fiz tudo") a hora é a do toque, não a da prática.
-    if (s.date < from || s.date > today || s.quick || !s.minutes || !s.createdAt) continue;
-    const end = new Date(s.createdAt);
-    if (Number.isNaN(end.getTime()) || localDay(s.createdAt) !== s.date) continue;
-    by.set(s.type, [...(by.get(s.type) ?? []), (minutesOf(end) - s.minutes + 1440) % 1440]);
-  }
-  for (const [type, mins] of [...by].sort((a, b) => b[1].length - a[1].length)) {
-    const t = usualTime(mins);
-    if (t) out.push({ id: `hora:${type}`, kind: 'horarios', text: `Costuma ${DOING[type]} por volta ${ofHour(t.at)}`, from: `${t.hits} de ${t.total} vezes${planned(d, t.at, (l) => l.split(':')[0] === 'pratica' && l.split(':')[1] === type)}` });
-  }
-  const focus = d.study.focus.filter((f) => isStudyFocus(f) && f.minutes >= MIN_STUDY && localDay(f.startedAt) >= from && localDay(f.startedAt) <= today);
-  const study = usualTime(focus.map((f) => minutesOf(new Date(f.startedAt))));
-  if (study) out.push({ id: 'hora:estudo', kind: 'horarios', text: `Costuma estudar por volta ${ofHour(study.at)}`, from: `${study.hits} de ${study.total} sessões de Foco${planned(d, study.at, (l) => l === 'estudos')}` });
+  const out = usualTimes(d, today).map((t): LearnedFact => ({
+    id: `hora:${t.key}`,
+    kind: 'horarios',
+    text: `Costuma ${t.key === 'estudo' ? 'estudar' : DOING[t.key]} por volta ${ofHour(t.at)}`,
+    from: `${t.hits} de ${t.total} ${t.key === 'estudo' ? 'sessões de Foco' : 'vezes'}${t.far ? ` · na rotina está ${t.far.start}` : ''}`,
+  }));
   const nights = Object.entries(d.health.sleep).filter(([day]) => day >= from && day <= today);
   const bed = usualTime(nights.map(([, e]) => toMin(e.bed)));
   if (bed) {
@@ -162,8 +194,8 @@ export function mostFacts(d: AppData, today: string): LearnedFact[] {
   return out;
 }
 
-const ON_DAY = ['no domingo', 'na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado'];
-const DAYS = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'];
+export const ON_DAY = ['no domingo', 'na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado'];
+export const DAYS = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'];
 
 /** Blocos marcados "Pulei" (só com marca vira conta; bloco de hábito fica com o hábito). No máximo 2. */
 function skippedBlocks(d: AppData, days: string[], today: string): LearnedFact[] {

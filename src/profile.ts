@@ -2,7 +2,7 @@
  * Você: o perfil da pessoa e o motor de sugestões.
  * Regras fixas, sem internet e sem IA. Toda sugestão diz o porquê, citando o que a pessoa contou.
  */
-import type { AboutCheck, AboutMe, AboutScore, AppData, BestTime, CalendarEvent, DayPeriod, Fitness, Goal, Habit, LearnKind, LearnPrefs, MoneyChallenge, Onboarding, PracticeLikes, Profile } from './types.ts';
+import type { AboutCheck, AboutMe, AboutScore, AppData, BestTime, CalendarEvent, DayPeriod, Fitness, Goal, Habit, LearnKind, LearnPrefs, MoneyChallenge, Onboarding, PracticeLikes, Profile, SuggestArea, SuggestPrefs } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
 import { suggestAttributes } from './habits.ts';
 import { BOX_COLORS, newBox } from './boxes.ts';
@@ -46,6 +46,7 @@ export function emptyProfile(state: Onboarding['state'] = 'novo'): Profile {
     money: { challenge: '', saveFor: '', amount: null },
     onboarding: { state, step: 0, askHiddenUntil: null, askDismissals: 0 },
     dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(), practiceLikes: { items: {}, asked: {}, off: false }, notSo: [], learn: { off: [], since: '' },
+    suggest: { off: [], no: {}, answered: { day: '', n: 0 } },
   };
 }
 
@@ -98,7 +99,17 @@ export function normalizeProfile(raw: unknown, existingUser: boolean): Profile {
     practiceLikes: normalizeLikes(raw.practiceLikes),
     notSo: strs(raw.notSo),
     learn: normalizeLearn(raw.learn),
+    suggest: normalizeSuggest(raw.suggest),
   };
+}
+
+const isDay = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+const count = (x: unknown) => (typeof x === 'number' && x > 0 ? Math.floor(x) : 0);
+function normalizeSuggest(raw: unknown): SuggestPrefs {
+  const r = isRec(raw) ? raw : {};
+  const a = isRec(r.answered) ? r.answered : {};
+  const no = Object.entries(isRec(r.no) ? r.no : {}).flatMap(([id, x]) => (isRec(x) && isDay(x.until) && count(x.n) ? [[id, { n: count(x.n), until: x.until }] as const] : []));
+  return { off: SUGGEST_AREAS.map((x) => x.id).filter((id) => strs(r.off).includes(id)), no: Object.fromEntries(no), answered: { day: isDay(a.day) ? a.day : '', n: count(a.n) } };
 }
 
 function normalizeLearn(raw: unknown): LearnPrefs {
@@ -631,3 +642,27 @@ export const setLearn = (kind: LearnKind, on: boolean) =>
   setProfile((p) => ({ ...p, learn: { ...p.learn, off: on ? p.learn.off.filter((k) => k !== kind) : [...p.learn.off.filter((k) => k !== kind), kind] } }));
 /** Volta a contar a partir de hoje. Os registros e o que a pessoa contou não mudam. */
 export const forgetLearned = (today: string = todayISO()) => setProfile((p) => ({ ...p, learn: { ...p.learn, since: today } }));
+
+// ---------- M53.2: sugestões tiradas do uso ----------
+
+/** Assuntos das sugestões, com o que cada chave de Configurações › Inteligência explica. */
+export const SUGGEST_AREAS: { id: SuggestArea; label: string; desc: string }[] = [
+  { id: 'rotina', label: 'Sugestões da rotina', desc: 'Mudar horário, trocar o dia e pôr bloco novo' },
+];
+export const suggestOn = (p: Pick<Profile, 'suggest'>, area: SuggestArea): boolean => !p.suggest.off.includes(area);
+const setSuggest = (fn: (s: SuggestPrefs) => SuggestPrefs) => (d: AppData): AppData => ({ ...d, profile: { ...d.profile, suggest: fn(d.profile.suggest) } });
+export const setSuggestOn = (area: SuggestArea, on: boolean) => setSuggest((s) => ({ ...s, off: on ? s.off.filter((x) => x !== area) : [...s.off.filter((x) => x !== area), area] }));
+
+/** "Agora não": na 1ª vez a sugestão pode voltar em 7 dias; da 2ª em diante, em 30. */
+export const NO_DAYS = [7, 30] as const;
+export const snoozed = (p: Pick<Profile, 'suggest'>, id: string, today: string): boolean => today < (p.suggest.no[id]?.until ?? '');
+export const snoozeSug = (id: string, today: string = todayISO()) =>
+  setSuggest((s) => {
+    const n = (s.no[id]?.n ?? 0) + 1;
+    return { ...s, no: { ...s.no, [id]: { n, until: addDays(today, n === 1 ? NO_DAYS[0] : NO_DAYS[1]) } } };
+  });
+
+/** Início: no máximo 2 sugestões por dia. Cada resposta (sim ou não) gasta uma. */
+export const HOME_SUGS = 2;
+export const homeSugsLeft = (p: Pick<Profile, 'suggest'>, today: string = todayISO()): number => Math.max(0, HOME_SUGS - (p.suggest.answered.day === today ? p.suggest.answered.n : 0));
+export const countHomeSug = (today: string = todayISO()) => setSuggest((s) => ({ ...s, answered: { day: today, n: (s.answered.day === today ? s.answered.n : 0) + 1 } }));

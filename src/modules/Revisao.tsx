@@ -14,7 +14,7 @@ import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '..
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
 import { entryTitle } from './Diario';
-import { applyTip, dismissTip } from '../rotinas';
+import { useRoutineSugs } from './Sugestoes';
 import { activeEdition, metaHabits, metaWeek } from '../metaAcompanhamento';
 import { archiveHabit } from '../habits';
 import { answerCheck, checkOpen, RITUAL_ANSWERS, weekChecks } from '../rituais';
@@ -32,6 +32,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
   const today = todayISO();
   const [start, setStart] = useState(week ? weekStart(week) : defaultReviewWeek(today));
   const r = useMemo(() => weekReview(data, start, today), [data, start, today]);
+  const sugs = useRoutineSugs();
   // M11: Estudos na revisão (só se o módulo está à vista e tem algo para mostrar).
   const study = useMemo(() => {
     if (data.settings.hiddenModules.includes('estudos')) return null;
@@ -260,31 +261,14 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
                 </li>
               )}
             </ul>
-            {r.routineTips.map((t) => (
-              <div key={t.key} className="routine-tip" style={{ borderLeftColor: t.color }}>
-                <span className="row-meta">Sugestão</span>
-                <p className="routine-tip-text">{t.text}</p>
-                <p className="muted small">
-                  Fica {t.newStart} a {t.newEnd} no modelo, de hoje em diante.
-                </p>
-                <div className="btn-row">
-                  <button
-                    type="button"
-                    className="btn primary"
-                    onClick={() => {
-                      update(applyTip(t, today));
-                      notify('Horário mudado', `${t.name} agora é ${t.newStart} a ${t.newEnd}.`);
-                    }}
-                  >
-                    Mudar para {t.newStart}
-                  </button>
-                  <button type="button" className="btn ghost" onClick={() => update(dismissTip(t.key))}>
-                    Agora não
-                  </button>
-                </div>
-              </div>
-            ))}
             <p className="muted small">Sem culpa: tempo livre não entra na conta. Se um bloco vive sendo pulado, talvez o horário é que não serve.</p>
+            {/* M53.2: a pergunta mora em Rotinas › Semana (e no Início); aqui só o caminho, e só na semana de agora ou na passada. */}
+            {sugs.length > 0 && r.end >= addDays(today, -7) && (
+              <a className="know-link" href="#/rotinas/semana">
+                {sugs.length === 1 ? '1 sugestão' : `${sugs.length} sugestões`} para a sua rotina
+                <Icon name="right" size={18} />
+              </a>
+            )}
           </section>
         )}
 

@@ -1,9 +1,9 @@
 /**
- * M53.1: Configurações › Inteligência (#/ajustes/inteligencia): o que o app pode observar, a pergunta "Gostou desta prática?"
+ * M53.1: Configurações › Inteligência (#/ajustes/inteligencia): o que o app pode observar, o que ele sugere (M53.2), a pergunta "Gostou desta prática?"
  * e "Esquecer o que percebeu". Ver e corrigir fica em Você › O que o app sabe (`VoceSabe.tsx`); aqui só tem o caminho até lá.
  */
 import { useMemo } from 'react';
-import { forgetLearned, LEARN_KINDS, learnOn, setLearn, setLikeOff } from '../profile';
+import { forgetLearned, LEARN_KINDS, learnOn, setLearn, setLikeOff, setSuggestOn, SUGGEST_AREAS, suggestOn } from '../profile';
 import { learnedFacts, toldFacts, undoOf } from '../sabe';
 import { useStore } from '../store';
 import { Icon, notify, Toggle } from '../ui';
@@ -51,6 +51,9 @@ export function InteligenciaPage({ hit }: { hit: string | null }) {
         O que o app pode observar
       </h3>
       <div className={`set-group${hit === 'observar' ? ' hit' : ''}`}>{LEARN_KINDS.map((k) => line(k.id, k.label, k.desc, learnOn(p, k.id), (v) => update(setLearn(k.id, v))))}</div>
+
+      <h3 className="set-block">Sugestões</h3>
+      <div className="set-group">{SUGGEST_AREAS.map((a) => line(`sugere-${a.id}`, a.label, a.desc, suggestOn(p, a.id), (v) => update(setSuggestOn(a.id, v))))}</div>
 
       <h3 className="set-block">Perguntas</h3>
       <div className="set-group">{line('gostou', 'Perguntar se gostei da prática', 'Uma vez por prática, no máximo uma por dia', !p.practiceLikes.off, (v) => update(setLikeOff(!v)))}</div>

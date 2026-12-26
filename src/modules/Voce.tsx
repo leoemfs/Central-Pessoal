@@ -3,7 +3,7 @@ import { go } from '../router';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import {
-  acceptSuggestion, AREAS, completeness, DAY, dismissSuggestion, EX_LONG, EX_SHORT, FREE, interviewQuestions, LIKES, questionsLeft, LIMITS, MONEY, QUITS, SAVE,
+  acceptSuggestion, AREAS, completeness, countHomeSug, DAY, dismissSuggestion, EX_LONG, EX_SHORT, FREE, homeSugsLeft, interviewQuestions, LIKES, questionsLeft, LIMITS, MONEY, QUITS, SAVE,
   labelOf, setProfile, showAsk, snoozeAsk, suggestions, voceGoals, type Suggestion,
 } from '../profile';
 import type { AppData, Goal, Profile } from '../types';
@@ -11,30 +11,23 @@ import { formatMoney, uid } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
 import type { QuickKey } from '../sabe';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
+import { RoutineSugCard, useRoutineSugs, Why } from './Sugestoes';
 import { VoceSabe } from './VoceSabe';
 import { Cols } from '../Cols';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const strOpts = (xs: [number, string][]) => xs.map(([v, l]) => [String(v), l] as [string, string]);
 
-/** "**destaque**" vira negrito. */
-function Why({ text }: { text: string }) {
-  return (
-    <p className="sug-why">
-      {text.split('**').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
-    </p>
-  );
-}
-
 const KIND_TONE: Record<Suggestion['kind'], PillTone> = { Hábito: 'green', Ritual: 'green', Prática: 'blue', Troca: 'orange', Abandonar: 'orange', Agenda: 'blue', Caixinha: 'orange', Meta: 'blue', Dica: 'gray' };
 
-export function SuggestionCard({ s }: { s: Suggestion }) {
+/** `home`: no Início, a resposta gasta uma das 2 do dia (M53.2). */
+export function SuggestionCard({ s, home = false }: { s: Suggestion; home?: boolean }) {
   const { update } = useStore();
   const [leaving, setLeaving] = useState(false);
   const after = (fn: (d: AppData) => AppData, msg?: [string, string]) => {
     setLeaving(true);
     window.setTimeout(() => {
-      update(fn);
+      update((d) => (home ? countHomeSug()(fn(d)) : fn(d)));
       if (msg) notify(...msg);
     }, 200);
   };
@@ -76,25 +69,32 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
   );
 }
 
-/** Início: "Para você", com as 2 sugestões principais. */
+/** Início: "Para você". No máximo 2 por dia: primeiro o que vem do uso (M53.2), depois o que vem do perfil. */
 export function ForYou() {
   const { data } = useStore();
-  const list = suggestions(data);
-  if (!list.length) return null;
+  const used = useRoutineSugs();
+  const told = suggestions(data);
+  const left = homeSugsLeft(data.profile);
+  const total = used.length + told.length;
+  if (!left || !total) return null;
+  const first = used.slice(0, left);
   return (
     <section className="card">
       <div className="card-head">
         <h2>Para você</h2>
-        <span className="muted small">com base no seu perfil</span>
+        <span className="muted small">pelo seu uso e perfil</span>
       </div>
       <div className="sug-list">
-        {list.slice(0, 2).map((s) => (
-          <SuggestionCard key={s.id} s={s} />
+        {first.map((s) => (
+          <RoutineSugCard key={s.id} s={s} home />
+        ))}
+        {told.slice(0, left - first.length).map((s) => (
+          <SuggestionCard key={s.id} s={s} home />
         ))}
       </div>
-      {list.length > 2 && (
+      {total > left && (
         <a className="btn ghost small block" href="#/voce/sugestoes" style={{ marginTop: 12 }}>
-          Ver todas as sugestões ({list.length})
+          Ver todas as sugestões ({total})
         </a>
       )}
     </section>
@@ -566,6 +566,7 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
   const [iv, setIv] = useState<number | null>(null);
   const [about, setAboutOpen] = useState<{ start: number; onlyScores?: boolean } | null>(null);
   const list = suggestions(data);
+  const used = useRoutineSugs();
   const pc = completeness(p, voceGoals(data).length);
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
   const st = p.onboarding;
@@ -618,10 +619,13 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
       <section className="card" id="sugestoes" ref={sugRef}>
         <div className="card-head">
           <h2>Para você</h2>
-          <span className="muted small">{list.length}</span>
+          <span className="muted small">{used.length + list.length}</span>
         </div>
-        {list.length ? (
+        {used.length + list.length ? (
           <div className="sug-list">
+            {used.map((s) => (
+              <RoutineSugCard key={s.id} s={s} />
+            ))}
             {list.map((s) => (
               <SuggestionCard key={s.id} s={s} />
             ))}

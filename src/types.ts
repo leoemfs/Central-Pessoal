@@ -857,6 +857,19 @@ export interface Profile {
   notSo: string[];
   /** M53.1: o que o app pode observar (Configurações › Inteligência). */
   learn: LearnPrefs;
+  /** M53.2: sugestões tiradas do uso (`src/sugestoes.ts`). */
+  suggest: SuggestPrefs;
+}
+
+/** M53.2: assuntos das sugestões, cada um com a sua chave em Configurações › Inteligência. */
+export type SuggestArea = 'rotina';
+export interface SuggestPrefs {
+  /** Assuntos desligados. */
+  off: SuggestArea[];
+  /** "Agora não" por sugestão: quantas vezes e o dia (AAAA-MM-DD) em que ela pode voltar. */
+  no: Record<string, { n: number; until: string }>;
+  /** Respondidas no cartão "Para você" do Início neste dia (no máximo 2 por dia, somando uso e perfil). */
+  answered: { day: string; n: number };
 }
 
 /** M53.1: os grupos de "O app percebeu". */
@@ -2147,7 +2160,10 @@ export interface Rotinas {
   moves: Record<string, Record<string, BlockPiece[]>>;
   /** Ajustes do M54: começo leve (2 primeiras semanas, só os blocos âncora cobram). */
   light: RoutineLight;
-  /** Ajustes do M54 (aprender com o uso): sugestões da Revisão já respondidas ("<id do bloco>@<HH:MM>"), para não voltar. */
+  /**
+   * Ajustes do M54 (aprender com o uso): "<id do bloco>><dia>" = mudou de horário por uma sugestão (só conta o que veio depois);
+   * "<id do bloco>@<HH:MM>" = "Agora não" de antes do M53.2 (hoje fica em `profile.suggest.no`).
+   */
   tips: string[];
   /** N21B.1: o que a rotina já criou na Agenda hoje (dia → chaves), para não recriar o que você apagou. */
   made: Record<string, string[]>;

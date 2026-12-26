@@ -243,8 +243,9 @@ export function currentBlock<T extends RoutineBlock>(blocks: T[], nowMin: number
     if (e <= s) e += 1440; // passa da meia-noite
     return nowMin >= s && nowMin < e;
   };
-  // Hora marcada primeiro; bloco "entre X e Y" só quando não há outro; "quando der" nunca é o de agora.
-  return blocks.find((b) => !b.flex && inside(b)) ?? blocks.find((b) => b.flex === 'janela' && inside(b));
+  // Hora marcada primeiro (um bloco com ligação passa na frente do tempo livre em que ele cai, M53.2);
+  // bloco "entre X e Y" só quando não há outro; "quando der" nunca é o de agora.
+  return blocks.find((b) => !b.flex && !isFreeBlock(b) && inside(b)) ?? blocks.find((b) => !b.flex && inside(b)) ?? blocks.find((b) => b.flex === 'janela' && inside(b));
 }
 
 // ── Ajustes do M54: blocos flexíveis ────────────────────────────────────────
@@ -839,7 +840,7 @@ export const endLight = (): Up => set((r) => ({ ...r, light: { ...r.light, off: 
 /** Recomeça o começo leve hoje (mais 2 semanas). */
 export const restartLight = (today: string): Up => set((r) => ({ ...r, light: { ...r.light, since: today, off: false } }));
 
-// ── Ajustes do M54: aprender com o uso (sugestões na Revisão) ────────────────
+// ── Ajustes do M54: aprender com o uso (quem junta e mostra é `sugestoes.ts`, M53.2) ──
 
 /** Quantas vezes um bloco precisa ser marcado "pulei" na semana para virar sugestão. */
 export const TIP_SKIPS = 2;
@@ -847,7 +848,7 @@ export const TIP_SKIPS = 2;
 export const TIP_SHIFT = 30;
 
 export interface RoutineTip {
-  /** "<id do bloco>@<HH:MM>": "Agora não" guarda isto e a sugestão não volta nesse horário. */
+  /** "<id do bloco>@<HH:MM>". Antes do M53.2, o "Agora não" da Revisão guardava isto: a sugestão não volta nesse horário. */
   key: string;
   blockId: string;
   name: string;
@@ -859,8 +860,6 @@ export interface RoutineTip {
   newEnd: string;
   skipped: number;
   total: number;
-  /** "Estudos foi pulado 3 vezes às 18:30. Quer mudar para 19:00?" */
-  text: string;
 }
 
 const lenMin = (start: string, end: string): number => {
@@ -869,7 +868,7 @@ const lenMin = (start: string, end: string): number => {
 };
 
 /** Onde o bloco mora (modelo ou noite) e o bloco que vem logo depois dele ali. */
-function findBlock(r: Rotinas, id: string): { b: RoutineBlock; next?: RoutineBlock } | undefined {
+export function findBlock(r: Rotinas, id: string): { b: RoutineBlock; next?: RoutineBlock } | undefined {
   for (const m of r.models) {
     for (const list of [m.blocks, ...m.nights.map((n) => n.blocks)]) {
       const b = list.find((x) => x.id === id);
@@ -928,8 +927,6 @@ export function routineTips(r: Rotinas, start: string, last: string, today: stri
     if (r.tips.includes(key)) continue;
     const t = tipTime(f.b, f.next);
     if (!t) continue;
-    const at = f.b.flex === 'janela' ? `entre ${f.b.start} e ${f.b.end}` : `às ${f.b.start}`;
-    const to = f.b.flex === 'janela' ? `entre ${t.start} e ${t.end}` : `para ${t.start}`;
     out.push({
       key,
       blockId: id,
@@ -941,7 +938,6 @@ export function routineTips(r: Rotinas, start: string, last: string, today: stri
       newEnd: t.end,
       skipped: c.skipped,
       total: c.total,
-      text: `${f.b.name} foi pulado ${c.skipped} vezes ${at}. Quer mudar ${to}?`,
     });
   }
   return out.sort((a, b) => b.skipped - a.skipped || toMin(a.start) - toMin(b.start)).slice(0, 2);
@@ -957,6 +953,3 @@ export const applyTip = (t: Pick<RoutineTip, 'blockId' | 'newStart' | 'newEnd'>,
       tips: [...r.tips.filter((x) => !x.startsWith(`${t.blockId}>`)), `${t.blockId}>${today}`],
     };
   });
-
-/** Agora não: a sugestão some (volta só se o horário do bloco mudar). */
-export const dismissTip = (key: string): Up => set((r) => ({ ...r, tips: [...new Set([...r.tips, key])] }));

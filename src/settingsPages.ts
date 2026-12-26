@@ -81,6 +81,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },
   { page: 'notificacoes', key: 'silencio', label: 'Silêncio e máximo por dia', words: 'noite dormir quieto limite toques' },
   { page: 'inteligencia', key: 'observar', label: 'O que o app pode observar', words: 'inteligência aprender percebeu horários humor hábitos desligar privacidade' },
+  { page: 'inteligencia', key: 'sugere-rotina', label: 'Sugestões da rotina', words: 'sugerir sugestão rotina horário bloco dia para você desligar' },
   { page: 'inteligencia', key: 'gostou', label: 'Perguntar se gostei da prática', words: 'gostou perguntas não perguntar mais' },
   { page: 'inteligencia', key: 'esquecer', label: 'Esquecer o que percebeu', words: 'apagar aprendeu zerar recomeçar' },
   { page: 'inicio', key: 'livre', label: 'Dia livre (Chutar o balde)', words: 'chuto convite folga descanso pausa procrastinar cobrança ligar desligar' },

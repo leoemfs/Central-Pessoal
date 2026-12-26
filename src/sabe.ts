@@ -10,7 +10,7 @@ import { calms, FEEL_MIN, FEEL_SHARE, feelId, feelings } from './practices.ts';
 import {
   ABOUT_SCORES, AREAS, currentScores, DAY, daysText, ENJOYS, labelOf, learnFrom, learnOn, LEARN_KINDS, LIKES, listText, MONEY, QUITS, restLabel, SAVE, setAbout, setLike, setProfile, type AboutStep,
 } from './profile.ts';
-import type { AppData, LearnKind, Profile } from './types.ts';
+import type { AppData, LearnKind, Profile, Rotinas } from './types.ts';
 import { todayISO } from './utils.ts';
 
 /** Partes de um toque da casa do Você (Cliques rápidos). */
@@ -181,9 +181,8 @@ function mend(now: unknown, before: unknown, after: unknown): unknown {
   if (!isObj(now) || !isObj(before) || !isObj(after)) return before;
   return Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(before)])].map((k) => [k, mend(now[k], before[k], after[k])]));
 }
-/** O Desfazer de uma mudança no perfil. O aviso fica um tempo na tela: ele não pode levar embora o que veio depois. */
+/** O Desfazer de uma mudança no perfil ou na rotina. O aviso fica um tempo na tela: ele não pode levar embora o que veio depois. */
 export function undoOf(d: AppData, change: Change): Change {
-  const before = d.profile;
-  const after = change(d).profile;
-  return (x) => ({ ...x, profile: mend(x.profile, before, after) as Profile });
+  const after = change(d);
+  return (x) => ({ ...x, profile: mend(x.profile, d.profile, after.profile) as Profile, rotinas: mend(x.rotinas, d.rotinas, after.rotinas) as Rotinas });
 }
