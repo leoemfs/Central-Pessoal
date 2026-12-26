@@ -2194,7 +2194,7 @@ Cada aula tem a explicação, um **exemplo**, **cuidados**, um **exercício**, u
 
 Conferido na documentação oficial em 24/12/2026.
 
-> Se você nunca conversou com o Claude, faça antes **Fundamentos** e **Conversar bem**. As trilhas Construir com a API e Fluxo profissional chegam na parte 2, pelo mesmo link.
+> Se você nunca conversou com o Claude, faça antes **Fundamentos** e **Conversar bem**. Depois desta, siga com **Usar o Claude gastando menos**, **Construir com a API** e **Fluxo profissional**.
 
 ### Tópico: O que é o Claude Code e onde usar
 Fontes: https://code.claude.com/docs/en/overview, https://code.claude.com/docs/en/claude-code-on-the-web
