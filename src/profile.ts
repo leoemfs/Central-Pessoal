@@ -2,7 +2,7 @@
  * Você: o perfil da pessoa e o motor de sugestões.
  * Regras fixas, sem internet e sem IA. Toda sugestão diz o porquê, citando o que a pessoa contou.
  */
-import type { AboutCheck, AboutMe, AboutScore, AppData, CalendarEvent, DayPeriod, Goal, Habit, MoneyChallenge, Onboarding, Profile } from './types.ts';
+import type { AboutCheck, AboutMe, AboutScore, AppData, BestTime, CalendarEvent, DayPeriod, Fitness, Goal, Habit, MoneyChallenge, Onboarding, PracticeLikes, Profile } from './types.ts';
 import { addDays, fromISO, todayISO, uid } from './utils.ts';
 import { suggestAttributes } from './habits.ts';
 import { BOX_COLORS, newBox } from './boxes.ts';
@@ -45,7 +45,7 @@ export function emptyProfile(state: Onboarding['state'] = 'novo'): Profile {
     quits: [], noQuit: false, limits: [], noLimit: false, notes: '',
     money: { challenge: '', saveFor: '', amount: null },
     onboarding: { state, step: 0, askHiddenUntil: null, askDismissals: 0 },
-    dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(),
+    dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(), practiceLikes: { items: {}, asked: {}, off: false }, notSo: [],
   };
 }
 
@@ -95,6 +95,20 @@ export function normalizeProfile(raw: unknown, existingUser: boolean): Profile {
     accepted: strs(raw.accepted),
     updatedAt: str(raw.updatedAt),
     about: normalizeAbout(raw.about),
+    practiceLikes: normalizeLikes(raw.practiceLikes),
+    notSo: strs(raw.notSo),
+  };
+}
+
+function normalizeLikes(raw: unknown): PracticeLikes {
+  const r = isRec(raw) ? raw : {};
+  const entries = (x: unknown) => (isRec(x) ? Object.entries(x) : []);
+  return {
+    items: Object.fromEntries(
+      entries(r.items).flatMap(([k, v]) => (isRec(v) && typeof v.like === 'boolean' ? [[k, { like: v.like, title: str(v.title) || k, date: str(v.date) }]] : [])),
+    ),
+    asked: Object.fromEntries(entries(r.asked).filter((e): e is [string, string] => typeof e[1] === 'string')),
+    off: r.off === true,
   };
 }
 
@@ -111,12 +125,25 @@ export const ABOUT_SCORES: { key: AboutScore; label: string; question: string; l
 export const ENJOYS: Opt[] = [['caminhar', 'Caminhar'], ['cozinhar', 'Cozinhar'], ['musica', 'Música'], ['ler', 'Ler'], ['natureza', 'Natureza'], ['esportes', 'Esportes'], ['filmes', 'Filmes e séries'], ['jogos', 'Jogos'], ['arte', 'Arte e desenho'], ['amigos', 'Estar com amigos'], ['cafe', 'Café']];
 export const WORKS: Opt[] = [['pequenas', 'Metas pequenas'], ['noite', 'Lembrete à noite'], ['manha', 'Lembrete de manhã'], ['desafios', 'Desafios'], ['progresso', 'Ver o progresso'], ['junto', 'Fazer junto com alguém']];
 export const WISH_EX = ['Aprender violão', 'Viajar mais', 'Ler mais livros', 'Aprender inglês', 'Cozinhar melhor'];
+/** M53.0, Meu ritmo e Corpo e descanso. */
+export const BEST: [BestTime, string][] = [['manha', 'De manhã'], ['tarde', 'À tarde'], ['noite', 'À noite'], ['varia', 'Varia']];
+export const FITNESS: [Fitness, string][] = [['parado', 'Parado há um tempo'], ['asvezes', 'Me mexo às vezes'], ['sempre', 'Treino sempre']];
+/** O que descansa e não é um gosto (os gostos vêm de `ENJOYS`, sem perguntar de novo). */
+export const RESTS: Opt[] = [['banho', 'Banho demorado'], ['silencio', 'Silêncio'], ['cochilo', 'Cochilo'], ['celular', 'Celular']];
+const RESTFUL = ['musica', 'caminhar', 'filmes', 'ler'];
+/** Opções de "o que te descansa?": primeiro o que já foi marcado em Do que eu gosto, depois o resto. */
+export function restOptions(a: Pick<AboutMe, 'enjoys' | 'rest'>): Opt[] {
+  const keys = [...new Set([...a.enjoys, ...RESTFUL, ...RESTS.map((x) => x[0]), ...a.rest])];
+  return keys.map((k) => [k, restLabel(k)]);
+}
+export const restLabel = (k: string) => labelOf(RESTS, labelOf(ENJOYS, k));
+
 /** As partes do "Conte sobre você" (uma pergunta por tela): as 5 notas e depois o resto. */
-export const ABOUT_STEPS = ['sono', 'estresse', 'saude', 'energia', 'financas', 'rotina', 'gostos', 'desejos', 'funciona', 'historia'] as const;
+export const ABOUT_STEPS = ['sono', 'estresse', 'saude', 'energia', 'financas', 'rotina', 'ritmo', 'gostos', 'corpo', 'desejos', 'funciona', 'historia'] as const;
 export type AboutStep = (typeof ABOUT_STEPS)[number];
 
 export function emptyAbout(): AboutMe {
-  return { checks: [], notes: {}, routine: { manha: '', tarde: '', noite: '' }, enjoys: [], wishes: [], works: [], story: '', updatedAt: '' };
+  return { checks: [], notes: {}, routine: { manha: '', tarde: '', noite: '' }, rhythm: { best: '', busy: [], home: '' }, rest: [], fitness: '', enjoys: [], wishes: [], works: [], story: '', updatedAt: '' };
 }
 
 const score = (x: unknown) => (typeof x === 'number' && x >= 1 && x <= 5 ? Math.round(x) : null);
@@ -127,6 +154,7 @@ export function normalizeAbout(raw: unknown): AboutMe {
   if (!isRec(raw)) return base;
   const r = isRec(raw.routine) ? raw.routine : {};
   const n = isRec(raw.notes) ? raw.notes : {};
+  const rh = isRec(raw.rhythm) ? raw.rhythm : {};
   const checks: AboutCheck[] = Array.isArray(raw.checks)
     ? raw.checks
         .filter((c): c is Rec => isRec(c) && typeof c.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.date))
@@ -140,6 +168,13 @@ export function normalizeAbout(raw: unknown): AboutMe {
     checks: checks.slice(-36),
     notes: Object.fromEntries(SCORE_KEYS.filter((k) => typeof n[k] === 'string' && (n[k] as string).trim()).map((k) => [k, (n[k] as string).slice(0, 200)])),
     routine: { manha: str(r.manha), tarde: str(r.tarde), noite: str(r.noite) },
+    rhythm: {
+      best: BEST.find((x) => x[0] === rh.best)?.[0] ?? '',
+      busy: Array.isArray(rh.busy) ? [...new Set(rh.busy.filter((x): x is number => Number.isInteger(x) && x >= 0 && x <= 6))].sort((a, b) => a - b) : [],
+      home: hhmm(rh.home, ''),
+    },
+    rest: strs(raw.rest),
+    fitness: FITNESS.find((x) => x[0] === raw.fitness)?.[0] ?? '',
     enjoys: strs(raw.enjoys),
     wishes: strs(raw.wishes),
     works: strs(raw.works),
@@ -176,13 +211,16 @@ export function setAbout(fn: (a: AboutMe) => AboutMe) {
   return setProfile((p) => ({ ...p, about: { ...fn(p.about), updatedAt: new Date().toISOString() } }));
 }
 
-/** Quantas das 6 partes já têm resposta: como estou, rotina, gostos, desejos, o que funciona e história. */
+export const hasRhythm = (a: Pick<AboutMe, 'rhythm'>) => !!(a.rhythm.best || a.rhythm.busy.length || a.rhythm.home);
+export const hasBody = (a: Pick<AboutMe, 'rest' | 'fitness'>) => !!(a.rest.length || a.fitness);
+
+/** Quantas das 8 partes já têm resposta: como estou, rotina, ritmo, gostos, corpo e descanso, desejos, o que funciona e história. */
 export function aboutParts(a: AboutMe): { done: number; total: number } {
   const sc = currentScores(a);
   const parts = [
     SCORE_KEYS.some((k) => sc[k] !== null),
     !!(a.routine.manha.trim() || a.routine.tarde.trim() || a.routine.noite.trim()),
-    a.enjoys.length > 0, a.wishes.length > 0, a.works.length > 0, !!a.story.trim(),
+    hasRhythm(a), a.enjoys.length > 0, hasBody(a), a.wishes.length > 0, a.works.length > 0, !!a.story.trim(),
   ];
   return { done: parts.filter(Boolean).length, total: parts.length };
 }
@@ -264,7 +302,7 @@ export interface Suggestion {
   /** Texto com **destaques** (o que a pessoa contou). */
   why: string;
   /** M61: a parte do "Conte sobre você" que gerou (ou mudou) esta sugestão, para mostrar o efeito na pergunta. */
-  from?: AboutStep;
+  from?: AboutStep | AboutStep[];
   act:
     | { type: 'habit'; habit: HabitSpec }
     | { type: 'events'; events: { title: string; date: string; time: string }[] }
@@ -272,6 +310,9 @@ export interface Suggestion {
     | { type: 'goal'; goal: { title: string } }
     | { type: 'none' };
 }
+
+/** A sugestão veio (ou mudou) por causa desta parte do "Conte sobre você"? */
+export const cameFrom = (s: Suggestion, step: AboutStep) => (Array.isArray(s.from) ? s.from.includes(step) : s.from === step);
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 const WEEKDAYS_ONLY = [1, 2, 3, 4, 5];
@@ -290,6 +331,28 @@ const periodOf = (t: string): DayPeriod => {
 };
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const DAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const mondayFirst = (days: number[]) => [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+/** "a, b e c" */
+export const listText = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : (xs[0] ?? ''));
+/** [2, 4, 6] → "terça, quinta e sábado"; de segunda a sexta e a semana toda têm nome próprio. */
+export function daysText(days: number[]): string {
+  if (days.length === 7) return 'todos os dias';
+  const list = mondayFirst(days);
+  return list.join() === '1,2,3,4,5' ? 'segunda a sexta' : listText(list.map((x) => DAY_NAMES[x]));
+}
+
+/** M53.0: `n` dias da semana (2 ou 3), desviando dos mais cheios. Sem dia cheio no caminho, segunda, quarta e sexta. */
+export function trainDays(n: 2 | 3, busy: number[]): number[] {
+  const bases = n === 3 ? [MWF, [2, 4, 6]] : [[2, 4], [1, 3], [3, 5], [2, 6]];
+  const clean = bases.find((b) => !b.some((x) => busy.includes(x)));
+  if (clean) return clean;
+  const free = mondayFirst(ALL.filter((x) => !busy.includes(x)));
+  if (free.length < n) return bases[0];
+  const step = (free.length - 1) / (n - 1);
+  return Array.from({ length: n }, (_, i) => free[Math.round(i * step)]).sort((a, b) => a - b);
+}
 
 /** Próximas datas (a partir de amanhã) que caem nestes dias da semana. */
 function nextDates(today: string, weekdays: number[], n: number): string[] {
@@ -322,6 +385,21 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   const screensAtNight = /celular|serie|tv|tela|insta|rede/.test(nightText);
   const small = works('pequenas');
   const short = p.free <= 10 || has('limits', 'tempo') || small;
+  // M53.0: Meu ritmo e Corpo e descanso mudam o dia, a hora e o tamanho do treino sugerido.
+  const { best, busy, home } = ab.rhythm;
+  const still = ab.fitness === 'parado';
+  const times = still ? 2 : 3;
+  const days = trainDays(times, busy);
+  const trainAt = best === 'manha' ? shiftTime(p.wake, 30) : home ? shiftTime(home, 30) : best === 'noite' ? '19:00' : best === 'tarde' ? '15:00' : '';
+  const moved = busy.length > 0 && daysText(days) !== daysText(trainDays(times, []));
+  const trainWhen = trainAt || moved ? `${trainAt ? ` às ${trainAt}` : ''}, ${daysText(days)}` : ` ${times}× por semana`;
+  const about = [home ? `chega em casa às **${home}**` : '', best === 'manha' ? 'rende melhor **de manhã**' : best === 'tarde' ? 'rende melhor **à tarde**' : best === 'noite' ? 'rende melhor **à noite**' : ''].filter(Boolean);
+  const trainWhy = [
+    still ? 'Você contou que está **parado(a) há um tempo**: começar leve ajuda a não largar.' : '',
+    trainAt ? `Você ${listText(about)}.` : '',
+    moved ? (busy.length === 1 ? `Seu dia mais cheio é **${daysText(busy)}**.` : `Seus dias mais cheios são **${daysText(busy)}**.`) : '',
+  ].filter(Boolean).map((t) => ` ${t}`).join('');
+  const trainFrom = ([['ritmo', !!trainAt || moved], ['corpo', !!ab.fitness]] as [AboutStep, boolean][]).filter((x) => x[1]).map((x) => x[0]);
   const habit = (name: string, days: number[], time: string, extra: Partial<HabitSpec> = {}): Suggestion['act'] => ({
     type: 'habit',
     habit: { name, kind: 'construir', days, time, period: time ? periodOf(time) : 'livre', link: '', ...extra },
@@ -355,12 +433,12 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
   if (sc.saude !== null && sc.saude <= 2)
     add({ id: 's-saude-consulta', kind: 'Dica', area: 'corpo', icon: 'stethoscope', title: 'Marcar uma consulta de rotina', from: 'saude', why: `Você deu **${sc.saude} para a saúde**. Um check-up tira dúvidas; em Saúde › Consultas dá para guardar a consulta e os exames.`, act: { type: 'none' } });
   if (area('corpo')) {
-    if (has('limits', 'joelho')) add({ id: 's-bike', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: 'Bike ou natação 3× por semana', why: 'Você quer cuidar do **corpo** e tem **dor no joelho**. Bike e natação poupam a articulação.', act: habit('Bike ou natação', MWF, '', { link: 'caminhada' }) });
-    else if (has('limits', 'semacademia') || has('likes', 'casa')) add({ id: 's-casa', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: `Treino em casa 3× por semana (${short ? 10 : 20} min)`, why: `Você quer cuidar do **corpo** e ${has('limits', 'semacademia') ? 'não tem **academia perto**' : 'prefere **ficar em casa**'}. Não precisa de equipamento.`, act: habit('Treino em casa', MWF, '', { link: 'treino:casa' }) });
-    else add({ id: 's-academia', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: 'Academia 3× por semana (treinos A, B e C)', why: 'Você quer cuidar do **corpo**. As fichas A, B e C já estão em Corpo e mente, na aba Corpo.', act: habit('Academia', MWF, '', { link: 'treino' }) });
+    if (has('limits', 'joelho')) add({ id: 's-bike', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: `Bike ou natação${trainWhen}`, from: trainFrom, why: `Você quer cuidar do **corpo** e tem **dor no joelho**. Bike e natação poupam a articulação.${trainWhy}`, act: habit('Bike ou natação', days, trainAt, { link: 'caminhada' }) });
+    else if (has('limits', 'semacademia') || has('likes', 'casa')) add({ id: 's-casa', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: `Treino em casa${trainWhen} (${short || still ? 10 : ab.fitness === 'sempre' ? 30 : 20} min)`, from: trainFrom, why: `Você quer cuidar do **corpo** e ${has('limits', 'semacademia') ? 'não tem **academia perto**' : 'prefere **ficar em casa**'}. Não precisa de equipamento.${trainWhy}`, act: habit('Treino em casa', days, trainAt, { link: 'treino:casa' }) });
+    else add({ id: 's-academia', kind: 'Hábito', area: 'corpo', icon: 'dumbbell', title: `Academia${trainWhen} (treinos ${still ? 'A e B' : 'A, B e C'})`, from: trainFrom, why: `Você quer cuidar do **corpo**. As fichas A, B e C já estão em Corpo e mente, na aba Corpo.${trainWhy}`, act: habit('Academia', days, trainAt, { link: 'treino' }) });
     if (/corr|5 ?km/.test(goalsText)) {
       const walk = has('limits', 'joelho');
-      add({ id: 's-corrida', kind: 'Agenda', area: 'corpo', icon: 'calendar', title: walk ? 'Agendar 3 caminhadas rápidas' : 'Agendar 3 corridas leves', why: walk ? 'Sua meta é **correr**. Com o joelho, comece caminhando rápido e aumente aos poucos.' : 'Sua meta é **correr**. Alternar 2 min correndo e 1 min andando é um bom começo.', act: { type: 'events', events: nextDates(today, MWF, 3).map((date) => ({ title: walk ? 'Caminhada rápida (30 min)' : 'Corrida leve: 2 min correndo, 1 min andando', date, time: shiftTime(p.wake, 30) })) } });
+      add({ id: 's-corrida', kind: 'Agenda', area: 'corpo', icon: 'calendar', title: walk ? 'Agendar 3 caminhadas rápidas' : 'Agendar 3 corridas leves', why: walk ? 'Sua meta é **correr**. Com o joelho, comece caminhando rápido e aumente aos poucos.' : 'Sua meta é **correr**. Alternar 2 min correndo e 1 min andando é um bom começo.', act: { type: 'events', events: nextDates(today, trainDays(3, busy), 3).map((date) => ({ title: walk ? 'Caminhada rápida (30 min)' : 'Corrida leve: 2 min correndo, 1 min andando', date, time: shiftTime(p.wake, 30) })) } });
     }
   }
   // Mente e bem-estar
@@ -420,6 +498,20 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
     if (t && !goalTitles.has(plain(t))) add({ id: `s-desejo-${plain(t).replace(/[^a-z0-9]+/g, '-')}`, kind: 'Meta', area: 'desejos', icon: 'target', title: `Transformar "${t}" em meta`, from: 'desejos', why: `Você quer trazer **${t.toLowerCase()}** para a sua vida. Como meta em Objetivos, dá para dividir em passos pequenos.`, act: { type: 'goal', goal: { title: t } } });
   });
   if (works('desafios')) add({ id: 's-desafio', kind: 'Dica', area: 'rotina', icon: 'flame', title: 'Um desafio de 7 dias', from: 'funciona', why: 'Você contou que **desafios** funcionam com você. Escolha um hábito de Corpo e mente e tente 7 dias seguidos: a sequência aparece no próprio hábito.', act: { type: 'none' } });
+  // M53.0: a tarefa difícil na melhor hora, e descanso de verdade nos dias cheios.
+  if (best && best !== 'varia') {
+    const when = best === 'manha' ? 'a manhã' : best === 'tarde' ? 'a tarde' : 'a noite';
+    add({ id: 's-melhor-hora', kind: 'Dica', area: 'rotina', icon: 'clock', title: `Deixar a tarefa mais difícil para ${when}`, from: 'ritmo', why: `Você contou que rende melhor **${best === 'manha' ? 'de manhã' : best === 'tarde' ? 'à tarde' : 'à noite'}**. O que é rápido cabe nas outras horas.`, act: { type: 'none' } });
+  }
+  const calm = ab.rest.find((k) => k !== 'celular');
+  if (calm && busy.length) {
+    const what = restLabel(calm).toLowerCase();
+    add({
+      id: 's-descanso', kind: 'Hábito', area: 'bemestar', icon: 'moon', title: `20 min de descanso: ${daysText(busy)}`, from: ['ritmo', 'corpo'],
+      why: `${busy.length === 1 ? 'É o seu dia **mais cheio**' : 'São os seus dias **mais cheios**'}, e você marcou **${what}** como descanso.`,
+      act: habit(`Descanso: ${what}`, busy, home ? shiftTime(home, 30) : shiftTime(p.sleep, -90)),
+    });
+  }
   if (area('mente') && enjoys('musica') && !d.habits.some((h) => plain(h.name).includes('musica'))) add({ id: 's-musica', kind: 'Hábito', area: 'mente', icon: 'spark', title: '15 min de música sem fazer outra coisa', from: 'gostos', why: 'Você gosta de **música** e quer cuidar da **mente**. Ouvir com atenção, sem tela, descansa a cabeça.', act: habit('Ouvir música com atenção', [0, 6], '') });
   if (has('day', 'cuido')) add({ id: 's-cuido', kind: 'Hábito', area: 'bemestar', icon: 'heart', title: 'Guardar 15 min só seus por dia', why: 'Você **cuida de alguém**. Quem cuida também precisa de um tempo que seja só seu.', act: habit('15 min só para mim', ALL, '') });
 
@@ -431,6 +523,7 @@ export function suggestions(d: Pick<AppData, 'profile' | 'habits' | 'boxes' | 'c
     .filter((s) => {
       if (p.dismissed.includes(s.id) || p.accepted.includes(s.id)) return false;
       if (s.act.type === 'habit') {
+        if (dislikes(p, s.act.habit.link)) return false; // M53.0: "Não é para mim"
         const key = plain(s.act.habit.name);
         if (names.has(key) || seen.has(key) || (s.act.habit.link && links.has(s.act.habit.link))) return false;
         seen.add(key);
@@ -485,3 +578,27 @@ export function setProfile(fn: (p: Profile) => Profile) {
 export function snoozeAsk(today: string = todayISO()) {
   return setProfile((p) => ({ ...p, onboarding: { ...p.onboarding, askHiddenUntil: addDays(today, ASK_SNOOZE_DAYS), askDismissals: p.onboarding.askDismissals + 1 } }));
 }
+
+// ---------- M53.0: "Gostou desta prática?" ----------
+
+export const practiceKey = (type: string, sub: string) => `${type}:${sub}`;
+/** A pessoa disse "Não é para mim" para esta prática? (`link` = "respiracao:478" ou só "meditacao") */
+export const dislikes = (p: Pick<Profile, 'practiceLikes'>, link: string): boolean => !!link && p.practiceLikes.items[link.includes(':') ? link : `${link}:`]?.like === false;
+
+/** Pergunta agora? Uma vez por prática, no máximo uma por dia, e nunca depois de "Não perguntar mais". */
+export function askLike(p: Pick<Profile, 'practiceLikes'>, key: string, today: string = todayISO()): boolean {
+  const l = p.practiceLikes;
+  return !l.off && !(key in l.asked) && !(key in l.items) && !Object.values(l.asked).includes(today);
+}
+
+const setLikes = (fn: (l: PracticeLikes) => PracticeLikes) => (d: AppData): AppData => ({ ...d, profile: { ...d.profile, practiceLikes: fn(d.profile.practiceLikes) } });
+export const markAsked = (key: string, today: string = todayISO()) => setLikes((l) => ({ ...l, asked: { ...l.asked, [key]: today } }));
+export const setLikeOff = (off: boolean) => setLikes((l) => ({ ...l, off }));
+/** Guarda a resposta (null = apagar). */
+export const setLike = (key: string, like: boolean | null, title: string, today: string = todayISO()) =>
+  setLikes((l) => {
+    const items = { ...l.items };
+    if (like === null) delete items[key];
+    else items[key] = { like, title, date: today };
+    return { ...l, items };
+  });

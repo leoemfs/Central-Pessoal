@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { webUrl } from '../links';
 import { useStore } from '../store';
 import { addGratitude } from '../fecharDia';
+import { askLike, markAsked, practiceKey, setLike, setLikeOff } from '../profile';
 import {
   BREATH, breathRounds, GUIDED, linkedToMark, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
 } from '../practices';
@@ -134,6 +135,8 @@ interface Done {
   lines: string;
   marked: string;
   sessionId: string;
+  /** M53.0: pergunta "Gostou desta prática?" (chave e nome); null = não pergunta. */
+  like: { key: string; title: string } | null;
 }
 
 /** Tela cheia de uma prática. Ao concluir, mostra o resumo e "Como você está agora?". */
@@ -151,6 +154,7 @@ export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClo
   }
   const [done, setDone] = useState<Done | null>(null);
   const [feel, setFeelState] = useState<PracticeSession['feel']>(null);
+  const [liked, setLiked] = useState<'sim' | 'nao' | null>(null);
   const [sound, setSound] = useState<PracticeSound>(() => (mode = data.settings.practiceSound));
   useEffect(() => hush, []);
   const mind = p.kind === 'med' || p.kind === 'guided' || p.kind === 'breath';
@@ -159,7 +163,12 @@ export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClo
     const id = uid();
     const marked = linkedToMark(data.habits, s.type, s.sub, todayISO()).map((h) => h.name).join(', ');
     update(recordSession({ ...s, id }));
-    setDone({ title, lines, marked, sessionId: id });
+    // Só práticas do app: a ficha montada pela pessoa não é perguntada.
+    const key = practiceKey(s.type, s.sub);
+    const own = s.type === 'treino' && !WORKOUTS[s.sub];
+    const like = !own && askLike(data.profile, key) ? { key, title: s.type === 'treino' && s.sub === 'casa' ? 'Treino em casa' : s.title } : null;
+    if (like) update(markAsked(key));
+    setDone({ title, lines, marked, sessionId: id, like });
   }
   function toggleSound() {
     const n = nextSound(sound);
@@ -198,6 +207,41 @@ export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClo
               ]}
             />
           </div>
+          {done.like && (
+            <>
+              <div className="field pr-feel">
+                <span className="field-label">Gostou desta prática?</span>
+                <Chips
+                  label="Gostou desta prática?"
+                  value={liked}
+                  onChange={(v) => {
+                    const next = liked === v ? null : v;
+                    setLiked(next);
+                    update(setLike(done.like!.key, next && next === 'sim', done.like!.title));
+                  }}
+                  options={[
+                    { value: 'sim', label: '👍 Gostei' },
+                    { value: 'nao', label: '👎 Não é para mim' },
+                  ]}
+                />
+              </div>
+              {liked === null ? (
+                <button
+                  type="button"
+                  className="link small"
+                  onClick={() => {
+                    update(setLikeOff(true));
+                    setDone({ ...done, like: null });
+                    notify('Certo, não pergunto mais', 'Para voltar atrás: Você › O que o app sabe sobre você.');
+                  }}
+                >
+                  Não perguntar mais
+                </button>
+              ) : (
+                <p className="muted small">{liked === 'sim' ? 'O app vai indicar de novo.' : 'O app não vai mais sugerir esta prática.'}</p>
+              )}
+            </>
+          )}
         </div>
         <div className="pr-foot">
           <button type="button" className="btn primary" onClick={onClose}>
@@ -1277,7 +1321,7 @@ export function PracticeRow({ icon, tone, title, meta, rec, onClick }: { icon: I
 
 export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRef: RefObject<HTMLInputElement | null> }) {
   const { data, update } = useStore();
-  const rec = recommended(data.profile);
+  const rec = recommended(data.profile, data.sessions);
   const [dur, setDur] = useState(5);
   const [grat, setGrat] = useState(['', '', '']);
   const week = weekPractice(data.sessions);
@@ -1360,7 +1404,7 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
   const { data, update } = useStore();
   const [home, setHome] = useState(false);
   const [routeOf, setRouteOf] = useState<PracticeSession | null>(null);
-  const rec = recommended(data.profile);
+  const rec = recommended(data.profile, data.sessions);
   const week = weekPractice(data.sessions);
   const walks = data.sessions.filter((x) => x.type === 'caminhada').slice(-3).reverse();
   return (

@@ -13,6 +13,8 @@ export const ROOT = 'inicio';
 const MAX = 8;
 /** N20A: ferramentas com telas de dentro (um texto, um método): elas entram em cima da tela atual, e o voltar leva para onde a pessoa estava. */
 const DEEP = new Set(['metodos', 'leituras']);
+/** M53.0: telas de dentro com um nível próprio acima: o voltar passa por ele (Evolução › Perfil › O que o app sabe). */
+const PARENT: Record<string, string> = { 'voce/conte': 'voce', 'voce/sabe': 'voce' };
 
 export const clean = (to: string): string => to.replace(/^#?\/?/, '') || ROOT;
 export const pathOf = (route: string): string => route.split('/')[0] || ROOT;
@@ -33,6 +35,7 @@ export function nextStack(stack: string[], to: string, kind: NavKind, homeOf: (p
   const toolOf = home && home !== p ? home : null;
   if (toolOf) {
     const j = stack.lastIndexOf(toolOf);
+    if (PARENT[t]) return cap([...(j >= 0 ? stack.slice(0, j + 1) : kind === 'switch' ? [ROOT, toolOf] : [...stack, toolOf]), PARENT[t], t]);
     if (j >= 0 && kind === 'open' && DEEP.has(p) && t !== p) return cap([...stack, t]);
     if (j >= 0) return cap([...stack.slice(0, j + 1), t]);
     return kind === 'switch' ? [ROOT, toolOf, t] : cap([...stack, toolOf, t]);

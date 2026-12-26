@@ -851,7 +851,30 @@ export interface Profile {
   updatedAt: string;
   /** M61: Conte sobre você (biografia e manual do usuário; tudo opcional). */
   about: AboutMe;
+  /** M53.0: "Gostou desta prática?" (uma vez por prática, no máximo uma por dia). */
+  practiceLikes: PracticeLikes;
+  /** M53.0: o que o app percebeu e a pessoa disse "não é bem assim" (ids de `src/sabe.ts`). */
+  notSo: string[];
 }
+
+/** Resposta a "Gostou desta prática?". A chave é "tipo:qual" (ex.: "respiracao:478"). */
+export interface PracticeLike {
+  like: boolean;
+  title: string;
+  /** AAAA-MM-DD */
+  date: string;
+}
+export interface PracticeLikes {
+  items: Record<string, PracticeLike>;
+  /** Práticas em que a pergunta já apareceu (respondida ou não) e o dia. */
+  asked: Record<string, string>;
+  /** "Não perguntar mais". */
+  off: boolean;
+}
+
+/** M53.0: quando a pessoa rende melhor e como anda o corpo ('' = não respondeu). */
+export type BestTime = '' | 'manha' | 'tarde' | 'noite' | 'varia';
+export type Fitness = '' | 'parado' | 'asvezes' | 'sempre';
 
 /** M61: notas de 1 a 5 de "Como estou agora" (null = não respondeu). No estresse, 5 = muito estresse. */
 export type AboutScore = 'sono' | 'estresse' | 'saude' | 'energia' | 'financas';
@@ -866,6 +889,11 @@ export interface AboutMe {
   /** Nota opcional de cada item, da última vez. */
   notes: Partial<Record<AboutScore, string>>;
   routine: { manha: string; tarde: string; noite: string };
+  /** M53.0, Meu ritmo: quando rende melhor, dias mais cheios (0 = domingo) e a hora em que chega em casa ('' = não respondeu). */
+  rhythm: { best: BestTime; busy: number[]; home: string };
+  /** M53.0, Corpo e descanso: o que descansa (chaves de Do que eu gosto ou de RESTS) e como anda o corpo. */
+  rest: string[];
+  fitness: Fitness;
   /** Do que eu gosto (chaves fixas ou texto livre). */
   enjoys: string[];
   /** O que quero trazer para a minha vida (texto). */

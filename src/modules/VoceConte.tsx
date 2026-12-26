@@ -5,18 +5,21 @@
 import { useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import {
-  ABOUT_SCORES, ABOUT_STEPS, aboutParts, currentScores, ENJOYS, labelOf, needsCare, setAbout, setAboutScore, sleepScore, suggestions, WISH_EX, WORKS,
+  ABOUT_SCORES, ABOUT_STEPS, aboutParts, BEST, cameFrom, currentScores, daysText, ENJOYS, FITNESS, hasBody, hasRhythm, labelOf, listText, needsCare, restLabel, restOptions, setAbout, setAboutScore, sleepScore,
+  suggestions, WISH_EX, WORKS,
   type AboutStep,
 } from '../profile';
 import { fmtDuration, lastDays, nightsAverage } from '../saude';
 import type { AboutMe, AboutScore, AppData } from '../types';
-import { addDays, formatDMY, todayISO } from '../utils';
+import { addDays, formatDMY, todayISO, WEEKDAYS } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader } from '../ui';
 import { SuggestionCard } from './Voce';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const isScore = (s: AboutStep): s is AboutScore => ABOUT_SCORES.some((x) => x.key === s);
 const SCORE_STEPS = ABOUT_SCORES.length;
+/** De segunda a domingo, para marcar os dias mais cheios. */
+const WEEK_OPTIONS = [1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), WEEKDAYS[n]] as [string, string]);
 
 /** Há quantos dias foi a última atualização ("hoje", "ontem", "há 12 dias"). */
 export function updatedAgo(iso: string, today: string = todayISO()): string {
@@ -57,7 +60,9 @@ export function firstOpenStep(a: AboutMe): number {
   const open = (s: AboutStep) =>
     isScore(s) ? sc[s] === null
     : s === 'rotina' ? !(a.routine.manha || a.routine.tarde || a.routine.noite)
+    : s === 'ritmo' ? !hasRhythm(a)
     : s === 'gostos' ? !a.enjoys.length
+    : s === 'corpo' ? !hasBody(a)
     : s === 'desejos' ? !a.wishes.length
     : s === 'funciona' ? !a.works.length
     : !a.story.trim();
@@ -156,7 +161,30 @@ export function AboutOverview({ onOpen }: { onOpen: (start: number, onlyScores?:
         ),
         'Manhã, tarde e noite, em poucas palavras.',
       )}
+      {part(
+        'ritmo',
+        'Meu ritmo',
+        hasRhythm(a) && (
+          <div className="about-lines wide">
+            {a.rhythm.best && <Line label="Rendo melhor">{labelOf(BEST, a.rhythm.best)}</Line>}
+            {a.rhythm.busy.length > 0 && <Line label="Dias cheios">{daysText(a.rhythm.busy)}</Line>}
+            {a.rhythm.home && <Line label="Em casa às">{a.rhythm.home}</Line>}
+          </div>
+        ),
+        'Quando rende melhor, os dias mais cheios e a hora que chega em casa.',
+      )}
       {part('gostos', 'Do que eu gosto', enjoys.length > 0 && <Tags items={enjoys} />, 'Caminhar, música, cozinhar…')}
+      {part(
+        'corpo',
+        'Corpo e descanso',
+        hasBody(a) && (
+          <div className="about-lines wide">
+            {a.rest.length > 0 && <Line label="Me descansa">{listText(a.rest.map(restLabel))}</Line>}
+            {a.fitness && <Line label="O corpo">{labelOf(FITNESS, a.fitness)}</Line>}
+          </div>
+        ),
+        'O que te descansa e como anda o corpo.',
+      )}
       {part('desejos', 'O que quero trazer para a minha vida', a.wishes.length > 0 && <Tags items={a.wishes} />, 'Aprender violão, viajar mais…')}
       {part('funciona', 'O que funciona comigo', works.length > 0 && <Tags items={works} />, 'Metas pequenas, lembrete à noite, desafios…')}
       {part('historia', 'Minha história', a.story.trim() && <p className="about-story">{a.story}</p>, 'Texto livre, como uma biografia.')}
@@ -164,6 +192,15 @@ export function AboutOverview({ onOpen }: { onOpen: (start: number, onlyScores?:
         <Icon name="lock" size={16} /> Fica só neste aparelho e entra no backup.
       </p>
     </>
+  );
+}
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="about-line">
+      <em>{label}</em>
+      <span>{children}</span>
+    </div>
   );
 }
 
@@ -179,12 +216,12 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
-/** As perguntas, uma por tela. `onlyScores` = "Como estou hoje" (só as 5 notas). */
-export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyScores?: boolean; onClose: () => void }) {
+/** As perguntas, uma por tela. `onlyScores` = "Como estou hoje" (só as 5 notas); `single` = só a pergunta `start` (corrigir uma resposta). */
+export function AboutFlow({ start, onlyScores, single, onClose }: { start: number; onlyScores?: boolean; single?: boolean; onClose: () => void }) {
   const { data, update } = useStore();
   const a = data.profile.about;
-  const steps = onlyScores ? ABOUT_STEPS.slice(0, SCORE_STEPS) : ABOUT_STEPS;
-  const [i, setI] = useState(Math.min(start, steps.length - 1));
+  const steps = single ? ABOUT_STEPS.slice(start, start + 1) : onlyScores ? ABOUT_STEPS.slice(0, SCORE_STEPS) : ABOUT_STEPS;
+  const [i, setI] = useState(single ? 0 : Math.min(start, steps.length - 1));
   const step = steps[i];
   const sc = currentScores(a);
   const [note, setNote] = useState(isScore(step) ? (a.notes[step] ?? '') : '');
@@ -208,6 +245,7 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
     if (save) keep();
     if (n >= steps.length) {
       onClose();
+      if (single) return;
       notify('Obrigado por contar', 'As sugestões em "Para você" já levam isso em conta.');
       return;
     }
@@ -222,7 +260,7 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
     onClose();
   }
 
-  const effect = suggestions(data).filter((s) => s.from === step).slice(0, 2);
+  const effect = suggestions(data).filter((s) => cameFrom(s, step)).slice(0, 2);
   let body: ReactNode;
   if (isScore(step)) {
     const q = ABOUT_SCORES.find((x) => x.key === step)!;
@@ -275,6 +313,42 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
             <input className="input" value={routine[k]} maxLength={120} onChange={(e) => setRoutine({ ...routine, [k]: e.target.value })} placeholder={k === 'manha' ? 'Ex.: café rápido, trânsito, trabalho' : k === 'tarde' ? 'Ex.: trabalho, almoço na mesa' : 'Ex.: série e celular até tarde'} />
           </label>
         ))}
+      </>
+    );
+  } else if (step === 'ritmo') {
+    const { best, busy, home } = a.rhythm;
+    const setRhythm = (patch: Partial<AboutMe['rhythm']>) => update(setAbout((x) => ({ ...x, rhythm: { ...x.rhythm, ...patch } })));
+    body = (
+      <>
+        <h2>Qual é o seu ritmo?</h2>
+        <p className="muted">O app usa isso para sugerir no dia e na hora certos.</p>
+        <div className="field">
+          <span className="field-label">Rendo melhor</span>
+          <MultiChips label="Rendo melhor" options={BEST} value={best ? [best] : []} onToggle={(k) => setRhythm({ best: best === k ? '' : (k as typeof best) })} />
+        </div>
+        <div className="field">
+          <span className="field-label">Dias mais cheios</span>
+          <MultiChips label="Dias mais cheios" options={WEEK_OPTIONS} value={busy.map(String)} onToggle={(k) => setRhythm({ busy: toggle(busy.map(String), k).map(Number).sort((x, y) => x - y) })} />
+        </div>
+        <label className="field">
+          <span className="field-label">Nos dias de trabalho, chego em casa às</span>
+          <input type="time" className="input" value={home} onChange={(e) => setRhythm({ home: e.target.value })} />
+        </label>
+      </>
+    );
+  } else if (step === 'corpo') {
+    body = (
+      <>
+        <h2>Corpo e descanso</h2>
+        <p className="muted">Ajuda a sugerir pausas e treinos do tamanho certo.</p>
+        <div className="field">
+          <span className="field-label">Depois de um dia cheio, o que te descansa?</span>
+          <MultiChips label="O que me descansa" options={restOptions(a)} value={a.rest} onToggle={(k) => update(setAbout((x) => ({ ...x, rest: toggle(x.rest, k) })))} />
+        </div>
+        <div className="field">
+          <span className="field-label">E o corpo, como anda?</span>
+          <MultiChips label="Como anda o corpo" options={FITNESS} value={a.fitness ? [a.fitness] : []} onToggle={(k) => update(setAbout((x) => ({ ...x, fitness: x.fitness === k ? '' : (k as AboutMe['fitness']) })))} />
+        </div>
       </>
     );
   } else if (step === 'gostos') {
@@ -340,17 +414,23 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
         <button type="button" className="icon-btn" aria-label="Voltar" onClick={() => (i === 0 ? later() : goTo(i - 1, true))}>
           <Icon name="left" />
         </button>
-        <div className="progress" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={steps.length}>
-          <div className="green" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
-        </div>
-        <button type="button" className="btn ghost small" onClick={later}>
-          Terminar depois
-        </button>
+        {!single && (
+          <>
+            <div className="progress" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={steps.length}>
+              <div className="green" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
+            </div>
+            <button type="button" className="btn ghost small" onClick={later}>
+              Terminar depois
+            </button>
+          </>
+        )}
       </div>
       <div className="iv-body" key={step}>
-        <span className="iv-step">
-          {i + 1} de {steps.length}
-        </span>
+        {!single && (
+          <span className="iv-step">
+            {i + 1} de {steps.length}
+          </span>
+        )}
         {body}
         {effect.length > 0 && (
           <>
@@ -364,11 +444,13 @@ export function AboutFlow({ start, onlyScores, onClose }: { start: number; onlyS
         )}
       </div>
       <div className="iv-foot">
-        <button type="button" className="btn ghost" onClick={() => goTo(i + 1, false)}>
-          Pular
-        </button>
+        {!single && (
+          <button type="button" className="btn ghost" onClick={() => goTo(i + 1, false)}>
+            Pular
+          </button>
+        )}
         <button type="button" className="btn primary" onClick={() => goTo(i + 1, true)}>
-          {i + 1 >= steps.length ? 'Concluir' : 'Próxima'}
+          {single ? 'Pronto' : i + 1 >= steps.length ? 'Concluir' : 'Próxima'}
         </button>
       </div>
     </Fullscreen>
