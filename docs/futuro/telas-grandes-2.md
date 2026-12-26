@@ -1,6 +1,6 @@
 # E93 · Telas grandes, 2ª fase: componentes e telas de dentro
 
-**Situação:** **Parte 0 feita em 26/12** (vistoria e prévia). Partes 1 a 4 **a aprovar**. Nenhum código do app mudou.
+**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0). **Parte 2 aprovada em 26/12**, junto com as correções rápidas (pacote 1/10, ver Fila aprovada na Central). Partes 3 e 4 **a aprovar**.
 **Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta).
 **Pedido (26/12, Leonardo):** "projeto para telas grandes, PC e tablet, otimização de telas e componentes".
 **1ª fase, pronta:** E86 a E89 e E91 ([`telas-grandes.md`](telas-grandes.md)). Ela arrumou a **moldura**: uma largura só, 2 colunas e a coluna de Notificações. **Essa moldura não muda aqui**, e no celular nada muda.
