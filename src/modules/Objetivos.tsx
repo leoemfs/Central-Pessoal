@@ -44,7 +44,7 @@ function useGoals() {
 function GoalRow({ g, onOpen }: { g: GoalView; onOpen: (g: GoalView) => void }) {
   return (
     <li>
-      <button type="button" className="row goal-row" onClick={() => onOpen(g)}>
+      <button type="button" className="row goal-row" data-item={g.id} onClick={() => onOpen(g)}>
         <span className="tile-icon small"><Icon name={KIND_ICON[g.kind]} size={18} /></span>
         <span className="row-body">
           <span className="row-title">{g.title}</span>
@@ -150,8 +150,8 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
       </Cols>
 
       {menu && <NewMenu onClose={() => setMenu(false)} onOwn={(a) => { setMenu(false); setCareer(newCareerGoal(undefined, a)); }} />}
-      {open && <GoalSheet g={open} onClose={() => setOpen(null)} />}
-      {career && <CareerGoalSheet goal={career} onClose={() => setCareer(null)} />}
+      {open && <GoalSheet key={open.id} g={open} onClose={() => setOpen(null)} />}
+      {career && <CareerGoalSheet key={career.id} goal={career} onClose={() => setCareer(null)} />}
     </>
   );
 }
@@ -206,6 +206,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
   const [qty, setQty] = useState(String(habit?.goal ?? ''));
   const [move, setMove] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [start] = useState(() => JSON.stringify([money, deadline, days, qty]));
 
   function save() {
     if (box) update(setBoxGoal(box.id, money / 100, deadline || null));
@@ -219,7 +220,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
   const editable = !!box || !!habit || g.kind === 'orcamento';
 
   return (
-    <Sheet title={g.title} onClose={onClose}>
+    <Sheet size="side" item={g.id} dirty={editing && JSON.stringify([money, deadline, days, qty]) !== start} title={g.title} onClose={onClose}>
       <p className="muted small">Mora em {g.where}</p>
       <Progress pct={g.pct} tone={g.status === 'atrasada' ? 'red' : 'green'} />
       <p className="row-meta" style={{ marginBottom: 12 }}>
@@ -293,6 +294,9 @@ function CareerGoalSheet({ goal, onClose }: { goal: CareerGoal; onClose: () => v
 
   return (
     <Sheet
+      size="side"
+      item={`${goal.area}:${goal.id}`}
+      dirty={!!step.trim() || JSON.stringify(g) !== JSON.stringify(goal)}
       title={isNew ? 'Nova meta' : g.area === 'voce' ? 'Meta pessoal' : 'Meta de carreira'}
       onClose={onClose}
       footer={<button type="button" className="btn primary block" onClick={() => save()}>Salvar</button>}
@@ -395,9 +399,9 @@ export function ConcluidosPage() {
         </section>
       ))}
       </Cols>
-      {open && <GoalSheet g={open} onClose={() => setOpen(null)} />}
-      {career && <CareerGoalSheet goal={career} onClose={() => setCareer(null)} />}
-      {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
+      {open && <GoalSheet key={open.id} g={open} onClose={() => setOpen(null)} />}
+      {career && <CareerGoalSheet key={career.id} goal={career} onClose={() => setCareer(null)} />}
+      {big && <BigGoalSheet key={big.id} goal={big} onClose={() => setBig(null)} />}
     </>
   );
 }
@@ -432,7 +436,7 @@ export function GrandesPage({ route }: ViewProps) {
           <ul className="duas list">
             {list.map((v) => (
               <li key={v.goal.id}>
-                <button type="button" className="row big-goal" onClick={() => setBig(v.goal)}>
+                <button type="button" className="row big-goal" data-item={`grande:${v.goal.id}`} onClick={() => setBig(v.goal)}>
                   <Ring pct={v.pct} size={54} />
                   <span className="row-body">
                     <span className="row-title">{v.goal.title}</span>
@@ -456,7 +460,7 @@ export function GrandesPage({ route }: ViewProps) {
         </button>
         {done > 0 && <a className="link small" href="#/concluidos" style={{ display: 'block', marginTop: 10, textAlign: 'center' }}>{done} {done === 1 ? 'concluído' : 'concluídos'} (ver em Concluídas)</a>}
       </section>
-      {big && <BigGoalSheet goal={big} onClose={() => setBig(null)} />}
+      {big && <BigGoalSheet key={big.id} goal={big} onClose={() => setBig(null)} />}
     </>
   );
 }
@@ -480,6 +484,9 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
 
   return (
     <Sheet
+      size="side"
+      item={`grande:${goal.id}`}
+      dirty={JSON.stringify(g) !== JSON.stringify(goal)}
       title={isNew ? 'Novo objetivo grande' : 'Objetivo grande'}
       onClose={onClose}
       footer={<button type="button" className="btn primary block" onClick={() => save()}>Salvar</button>}

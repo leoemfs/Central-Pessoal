@@ -138,6 +138,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
 
   return (
     <Sheet
+      size="two"
       title={task ? 'Editar tarefa' : 'Nova tarefa'}
       onClose={onClose}
       footer={
@@ -163,6 +164,8 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         />
       )}
       {task && <VeioDe from={from} onLeave={onClose} />}
+      <div className="sheet-cols">
+      <div className="sheet-col">
       <Field label="O que precisa ser feito?">
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Renovar documento" />
       </Field>
@@ -174,6 +177,8 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
         <span className="field-label">Prioridade</span>
         <Chips label="Prioridade" value={priority} onChange={setPriority} options={(['alta', 'media', 'baixa'] as Priority[]).map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))} />
       </div>
+      </div>
+      <div className="sheet-col">
       {goals.length > 0 && (
         <Field label="Faz parte de (opcional)" hint="A tarefa aparece no objetivo grande, sem mudar o progresso dele.">
           <select className="input" value={goals.some((g) => g.id === goalId) ? goalId : ''} onChange={(e) => setGoalId(e.target.value)}>
@@ -190,6 +195,8 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
       <Field label="Observações (opcional)">
         <textarea className="input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
+      </div>
+      </div>
     </Sheet>
   );
 }

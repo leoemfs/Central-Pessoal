@@ -221,8 +221,9 @@ src/
   store.tsx          estado global e salvamento automático
   router.ts          navegação por #endereço e o voltar que sobe um nível
   navStack.ts        regra do voltar (trilha de telas), com testes
-  ui.tsx             ícones e componentes (janelas, campo de valor, status…); as janelas de baixo fecham puxando para baixo (E56)
+  ui.tsx             ícones e componentes (janelas, campo de valor, status…); as janelas de baixo fecham puxando para baixo (E56); em telas grandes, painel pela direita e formulário em 2 colunas (`size` de `Sheet`, E93)
   sheetDrag.ts       regra de quando o puxão fecha a janela de baixo (E56)
+  sheetPanel.ts      telas grandes: clicar fora do painel da direita fecha, troca de item ou pergunta antes (E93)
   nav.ts             menu agrupado de módulos
   Search.tsx         busca em todos os módulos
   App.tsx            barra inferior, barra lateral e botão +

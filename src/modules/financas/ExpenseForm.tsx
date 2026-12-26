@@ -196,100 +196,8 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
     </div>
   );
 
-  return (
+  const payFields = (
     <>
-      <Sheet
-        title={editing ? 'Editar despesa' : 'Nova despesa'}
-        onClose={onClose}
-        footer={
-          <>
-            {error && <p className="form-error">{error}</p>}
-            <button type="button" className="btn primary block" onClick={submit}>
-              {editing ? 'Salvar alterações' : 'Salvar despesa'}
-            </button>
-          </>
-        }
-      >
-        {!editing ? (
-          <div className="option-cards" role="radiogroup" aria-label="Tipo de despesa">
-            {KINDS.map((k) => (
-              <button
-                key={k.value}
-                type="button"
-                role="radio"
-                aria-checked={kind === k.value}
-                className={`option-card${kind === k.value ? ' on' : ''}`}
-                onClick={() => {
-                  setKind(k.value);
-                  if (k.value !== 'avulsa' && isVoucher) setMethod('pix');
-                }}
-              >
-                <span className="opt-icon">
-                  <Icon name={k.icon} />
-                </span>
-                <strong>{KIND_LABEL[k.value]}</strong>
-                <span className="muted">{k.hint}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          kind !== 'avulsa' && (
-            <p className="muted small">
-              {KIND_LABEL[kind]}
-              {editing.installment && editing.installments ? ` · parcela ${editing.installment} de ${editing.installments}` : ''}. Ao salvar, você escolhe se a alteração vale só para esta ou também para as outras.
-            </p>
-          )
-        )}
-
-        <Field label={amountLabel}>
-          <MoneyInput cents={cents} onChange={setCents} label={amountLabel} large autoFocus={!editing && !preset?.cents} />
-        </Field>
-
-        {kind === 'parcelada' && !editing && (
-          <div className="field">
-            <span className="field-label">Quantidade de parcelas</span>
-            <div className="toggle-row">
-              <div className="stepper">
-                <button type="button" aria-label="Menos uma parcela" onClick={() => setCount((c) => Math.max(2, c - 1))}>
-                  −
-                </button>
-                <output aria-live="polite">{count} vezes</output>
-                <button type="button" aria-label="Mais uma parcela" onClick={() => setCount((c) => Math.min(120, c + 1))}>
-                  +
-                </button>
-              </div>
-            </div>
-            <Chips
-              label="Valor informado"
-              value={amountMode}
-              onChange={setAmountMode}
-              options={[
-                { value: 'parcela', label: 'Informei a parcela' },
-                { value: 'total', label: 'Informei o total' },
-              ]}
-            />
-            {cents > 0 && (
-              <div className="preview-box">
-                <span className="muted small">Serão gerados {count} lançamentos</span>
-                <strong>
-                  {count}x de {formatMoney(amounts[0])}
-                </strong>
-                <span className="muted small">
-                  Total {formatMoney(amounts.reduce((a, b) => a + b, 0))}
-                  {amounts[count - 1] !== amounts[0] ? ` · última parcela ${formatMoney(amounts[count - 1])}` : ''}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {isNew && (
-          <>
-            {catField}
-            {descField}
-          </>
-        )}
-
         <div className="field">
           <span className="field-label">Pago com</span>
           {lockMethod ? (
@@ -349,7 +257,109 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
             }
           />
         )}
+    </>
+  );
 
+  return (
+    <>
+      <Sheet
+        size="two"
+        title={editing ? 'Editar despesa' : 'Nova despesa'}
+        onClose={onClose}
+        footer={
+          <>
+            {error && <p className="form-error">{error}</p>}
+            <button type="button" className="btn primary block" onClick={submit}>
+              {editing ? 'Salvar alterações' : 'Salvar despesa'}
+            </button>
+          </>
+        }
+      >
+        {!editing ? (
+          <div className="option-cards" role="radiogroup" aria-label="Tipo de despesa">
+            {KINDS.map((k) => (
+              <button
+                key={k.value}
+                type="button"
+                role="radio"
+                aria-checked={kind === k.value}
+                className={`option-card${kind === k.value ? ' on' : ''}`}
+                onClick={() => {
+                  setKind(k.value);
+                  if (k.value !== 'avulsa' && isVoucher) setMethod('pix');
+                }}
+              >
+                <span className="opt-icon">
+                  <Icon name={k.icon} />
+                </span>
+                <strong>{KIND_LABEL[k.value]}</strong>
+                <span className="muted">{k.hint}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          kind !== 'avulsa' && (
+            <p className="muted small">
+              {KIND_LABEL[kind]}
+              {editing.installment && editing.installments ? ` · parcela ${editing.installment} de ${editing.installments}` : ''}. Ao salvar, você escolhe se a alteração vale só para esta ou também para as outras.
+            </p>
+          )
+        )}
+
+        <div className="sheet-cols">
+        <div className="sheet-col">
+        <Field label={amountLabel}>
+          <MoneyInput cents={cents} onChange={setCents} label={amountLabel} large autoFocus={!editing && !preset?.cents} />
+        </Field>
+
+        {kind === 'parcelada' && !editing && (
+          <div className="field">
+            <span className="field-label">Quantidade de parcelas</span>
+            <div className="toggle-row">
+              <div className="stepper">
+                <button type="button" aria-label="Menos uma parcela" onClick={() => setCount((c) => Math.max(2, c - 1))}>
+                  −
+                </button>
+                <output aria-live="polite">{count} vezes</output>
+                <button type="button" aria-label="Mais uma parcela" onClick={() => setCount((c) => Math.min(120, c + 1))}>
+                  +
+                </button>
+              </div>
+            </div>
+            <Chips
+              label="Valor informado"
+              value={amountMode}
+              onChange={setAmountMode}
+              options={[
+                { value: 'parcela', label: 'Informei a parcela' },
+                { value: 'total', label: 'Informei o total' },
+              ]}
+            />
+            {cents > 0 && (
+              <div className="preview-box">
+                <span className="muted small">Serão gerados {count} lançamentos</span>
+                <strong>
+                  {count}x de {formatMoney(amounts[0])}
+                </strong>
+                <span className="muted small">
+                  Total {formatMoney(amounts.reduce((a, b) => a + b, 0))}
+                  {amounts[count - 1] !== amounts[0] ? ` · última parcela ${formatMoney(amounts[count - 1])}` : ''}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {isNew && (
+          <>
+            {catField}
+            {descField}
+          </>
+        )}
+        {!isNew && payFields}
+        </div>
+        <div className="sheet-col">
+        {isNew && payFields}
         <Field label={dateLabel} hint={lockDate ? 'A data da compra fica; a fatura dá para trocar logo abaixo.' : dateHint}>
           <input type="date" className="input" value={date} disabled={lockDate} onChange={(e) => setDate(e.target.value)} />
         </Field>
@@ -386,6 +396,8 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
             <Toggle checked={paidNow} onChange={setPaidNow} label="Já está paga" />
           </div>
         )}
+        </div>
+        </div>
       </Sheet>
 
       {catSheet && (

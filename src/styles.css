@@ -1681,6 +1681,58 @@ button.row {
     display: none;
   }
 }
+/* E93: tipos de janela em telas grandes. No celular e no tablet em pé, tudo igual à janela de sempre. */
+.sheet-cols,
+.sheet-col {
+  display: contents;
+}
+@media (min-width: 900px) {
+  /* Painel de detalhe: entra pela direita, na altura toda, com a lista à vista (e rolando). */
+  .sheet-backdrop.sheet-side {
+    align-items: stretch;
+    justify-content: flex-end;
+    background: rgb(0 0 0 / 0.18);
+  }
+  .sheet-backdrop.sheet-side > .sheet {
+    width: 440px;
+    max-width: 440px;
+    height: 100%;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 22px 0 0 22px;
+    box-shadow: -18px 0 44px rgb(0 0 0 / 0.45);
+    animation: side-in 0.2s ease-out;
+  }
+  .sheet-backdrop.sheet-side.swapped,
+  .sheet-backdrop.sheet-side.swapped > .sheet {
+    animation: none;
+  }
+  body.sheet-open:has(> .sheet-side):not(:has(> .fullscreen, > .sheet-backdrop:not(.sheet-side))) {
+    overflow: visible;
+  }
+  /* Formulário comprido: o essencial à esquerda, o opcional à direita. */
+  .sheet.sheet-two {
+    max-width: 780px;
+  }
+  .sheet-two .sheet-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+  .sheet-two .sheet-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+}
+@keyframes side-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;
@@ -13990,7 +14042,8 @@ body.icons-flat .st-shortcut {
 }
 .page-menu-tip {
   position: fixed;
-  z-index: 59;
+  /* Abaixo das janelas (50): a dica não tapa os botões delas (E93). */
+  z-index: 49;
   padding: 7px 12px;
   border-radius: 10px;
   background: var(--accent);
@@ -15087,88 +15140,102 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   body.bar-labels.bar-flat .tabbar.split .tb-mid .tb-pill {
     height: var(--ic-flat-bar);
   }
+}
 
-  /* Menu do + compacto (E49): sobe colado em cima do +, no estilo do ⋮. Só para menus (lista de opções);
-     formulários abertos pelo + continuam na janela de baixo. */
+/* Menu do + compacto (E49; no computador e no tablet desde o E93): sobe colado em cima do +, no estilo do ⋮. Só para menus (lista de opções);
+   formulários abertos pelo + continuam na janela de baixo. */
+.sheet-backdrop.pop:has(.quick-list) {
+  background: rgb(0 0 0 / 0.35);
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 var(--pop-right, 12px) var(--pop-bottom, 96px);
+}
+.sheet-backdrop.pop:has(.quick-list) .sheet {
+  width: min(270px, 100%);
+  max-height: min(70vh, 520px);
+  border-radius: 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2, var(--surface));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: pop-in 0.15s ease-out;
+}
+.sheet-backdrop.pop:has(.quick-list) .sheet-head {
+  display: none;
+}
+.sheet-backdrop.pop:has(.quick-list) .sheet-body {
+  padding: 0;
+  gap: 0;
+}
+.sheet-backdrop.pop .quick-list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+}
+.sheet-backdrop.pop:has(.quick-list) .tile {
+  min-height: 48px;
+  padding: 0 16px;
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.sheet-backdrop.pop:has(.quick-list) .tile + .tile,
+.sheet-backdrop.pop .quick-list + .tile {
+  border-top: 1px solid var(--border);
+}
+.sheet-backdrop.pop:has(.quick-list) .tile:active {
+  background: var(--raised);
+}
+.sheet-backdrop.pop:has(.quick-list) .tile-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--muted);
+}
+.sheet-backdrop.pop:has(.quick-list) .tile-icon > svg {
+  width: 21px;
+  height: 21px;
+}
+.sheet-backdrop.pop:has(.quick-list) .tile-text strong {
+  font-weight: 500;
+}
+.sheet-backdrop.pop:has(.quick-list) .tile-text .muted,
+.sheet-backdrop.pop:has(.quick-list) .tile > .icon:last-child {
+  display: none;
+}
+/* Categorias (e o que vem depois da separação) fica por último, numa faixa, na cor de destaque. */
+.sheet-backdrop.pop:has(.quick-list) .add-menu-sep,
+.sheet-backdrop.pop:has(.quick-list) .st-sep {
+  height: 6px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: rgb(0 0 0 / 0.35);
+}
+.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
+.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile,
+.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile .tile-icon,
+.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile .tile-icon {
+  color: var(--accent-text);
+}
+.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
+.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 900px) {
   .sheet-backdrop.pop:has(.quick-list) {
-    background: rgb(0 0 0 / 0.35);
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 0 12px var(--pop-bottom, 96px);
+    background: rgb(0 0 0 / 0.2);
   }
   .sheet-backdrop.pop:has(.quick-list) .sheet {
-    width: min(270px, 100%);
-    max-height: min(70vh, 520px);
-    border-radius: 18px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-2, var(--surface));
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
-    overflow: hidden;
-    transform-origin: bottom right;
-    animation: pop-in 0.15s ease-out;
+    width: 270px;
   }
-  .sheet-backdrop.pop:has(.quick-list) .sheet-head {
-    display: none;
-  }
-  .sheet-backdrop.pop:has(.quick-list) .sheet-body {
-    padding: 0;
-    gap: 0;
-  }
-  .sheet-backdrop.pop .quick-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile {
-    min-height: 48px;
-    padding: 0 16px;
-    gap: 14px;
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile + .tile,
-  .sheet-backdrop.pop .quick-list + .tile {
-    border-top: 1px solid var(--border);
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile:active {
+  .sheet-backdrop.pop:has(.quick-list) .tile:hover {
     background: var(--raised);
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile-icon {
-    width: auto;
-    height: auto;
-    background: none;
-    color: var(--muted);
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile-icon > svg {
-    width: 21px;
-    height: 21px;
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile-text strong {
-    font-weight: 500;
-  }
-  .sheet-backdrop.pop:has(.quick-list) .tile-text .muted,
-  .sheet-backdrop.pop:has(.quick-list) .tile > .icon:last-child {
-    display: none;
-  }
-  /* Categorias (e o que vem depois da separação) fica por último, numa faixa, na cor de destaque. */
-  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep,
-  .sheet-backdrop.pop:has(.quick-list) .st-sep {
-    height: 6px;
-    margin: 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-    background: rgb(0 0 0 / 0.35);
-  }
-  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
-  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile,
-  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile .tile-icon,
-  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile .tile-icon {
-    color: var(--accent-text);
-  }
-  .sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
-  .sheet-backdrop.pop:has(.quick-list) .st-sep + .tile {
-    border-top: 1px solid var(--border);
   }
 }
 @keyframes pop-in {
@@ -19565,8 +19632,21 @@ button.row-link {
     left: calc(var(--sidebar-w) + var(--gap-m));
     right: calc(var(--quick-w) + var(--gap-m));
   }
+  /* E93: o + mora no pé da coluna de Notificações, numa faixa só dele, e não tapa mais o conteúdo. */
   .fab {
-    right: calc(var(--quick-w) + 24px);
+    right: min(20px, calc((var(--quick-w) - 58px) / 2));
+    bottom: 18px;
+  }
+  .shell:has(.fab) > .quick::after {
+    content: '';
+    flex: none;
+    align-self: stretch;
+    height: 94px;
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+  }
+  .shell:has(.fab) > .quick.mini {
+    padding-bottom: 0;
   }
   .toasts {
     right: 312px;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
@@ -55,14 +55,14 @@ export function Avatar({ p, big }: { p: Pick<Person, 'emoji' | 'name'>; big?: bo
 /** Abre a ficha de uma pessoa (ou de uma nova) em qualquer tela do módulo. */
 function usePersonSheet() {
   const [open, setOpen] = useState<Person | null>(null);
-  const sheet = open && <PersonSheet person={open} onClose={() => setOpen(null)} />;
+  const sheet = open && <PersonSheet key={open.id} person={open} onClose={() => setOpen(null)} />;
   return { setOpen, sheet };
 }
 
 function PersonRow({ p, meta, onOpen }: { p: Person; meta?: string; onOpen: (p: Person) => void }) {
   return (
     <li>
-      <button type="button" className="row" onClick={() => onOpen(p)}>
+      <button type="button" className="row" data-item={`pessoa:${p.id}`} onClick={() => onOpen(p)}>
         <Avatar p={p} />
         <span className="row-body">
           <span className="row-title">{p.name || 'Sem nome'}</span>
@@ -207,7 +207,7 @@ export function VisitasPage({ route }: ViewProps) {
               const talked = p.talked[0] === today;
               return (
                 <li key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <button type="button" className="row" style={{ flex: 1, minWidth: 0, padding: 0 }} onClick={() => setOpen(p)}>
+                  <button type="button" className="row" data-item={`pessoa:${p.id}`} style={{ flex: 1, minWidth: 0, padding: 0 }} onClick={() => setOpen(p)}>
                     <Avatar p={p} />
                     <span className="row-body">
                       <span className="row-title">{p.name || 'Sem nome'}</span>
@@ -272,7 +272,10 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   const diary = !isHidden(data, 'diario') && !locked.includes('diario');
   const photos = isNew || !diary ? [] : photosWith(data.journal, p.id);
   const [viewing, setViewing] = useState<number | null>(null);
+  // E93: o que já está guardado, para o painel perguntar antes de perder o que foi escrito.
+  const saved = useRef(JSON.stringify(person));
   const markNow = (next: Person) => {
+    saved.current = JSON.stringify(next);
     setP(next);
     update(savePerson(next));
   };
@@ -282,6 +285,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
     const next = { ...p, name: p.name.trim(), relation: p.relation.trim(), why: p.why.trim(), address: p.address.trim() };
     update(savePerson(next));
     if (isNew) return onClose();
+    saved.current = JSON.stringify(next);
     setP(next);
     setEditing(false);
   }
@@ -289,6 +293,9 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
   return (
     <>
     <Sheet
+      size="side"
+      item={`pessoa:${p.id}`}
+      dirty={editing && JSON.stringify(p) !== saved.current}
       title={isNew ? 'Nova pessoa' : p.name || 'Pessoa'}
       onClose={onClose}
       badge={!editing && <button type="button" className="btn soft small" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> Editar</button>}
