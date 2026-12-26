@@ -51,6 +51,33 @@ test('pacote: importar de novo não duplica nem sobrescreve; parte nova só acre
   assert.equal(b.study.notebooks.length, 1);
 });
 
+test('pacote: link que mudou de endereço é consertado ao importar de novo, sem duplicar o material', () => {
+  const now = '2026-12-25T10:00:00.000Z';
+  const novo: StudyPack = { ...pack, fontes: [{ titulo: 'web.dev', url: 'https://web.dev/learn/pwa', tipo: 'site' }], temas: [{ nome: 'Base', trilhas: [{ ...pack.temas[0].trilhas[0], topicos: [{ nome: 'PWA', fontes: ['https://web.dev/learn/pwa'] }, { nome: 'Offline', fontes: ['https://web.dev/learn/pwa'] }] }] }] };
+  const a = applyPack(emptyStudy(), pack, now);
+  assert.equal(a.links, 0);
+  const visto = { ...a.study, sources: a.study.sources.map((x) => ({ ...x, note: 'minha nota', watchedAt: now })) };
+  const b = applyPack(visto, novo, now);
+  assert.deepEqual([b.links, b.added.fontes, b.study.sources.length], [1, 0, 1]);
+  assert.deepEqual([b.study.sources[0].id, b.study.sources[0].url, b.study.sources[0].note, b.study.sources[0].watchedAt], [a.study.sources[0].id, 'https://web.dev/learn/pwa', 'minha nota', now]);
+  // A página antiga e a nova abrem o mesmo material.
+  const ids = (n: string) => b.study.notebooks[0].pages.find((p) => p.name === n)!.sourceIds;
+  assert.deepEqual(ids('PWA'), [a.study.sources[0].id]);
+  assert.deepEqual(ids('Offline'), ids('PWA'));
+  // Importar mais uma vez não muda nada.
+  assert.deepEqual([applyPack(b.study, novo, now).links, applyPack(b.study, novo, now).added.fontes], [0, 0]);
+  // Link trocado pela pessoa fica como está, e material de outro lugar com o mesmo nome também.
+  const dela = { ...a.study, sources: a.study.sources.map((x) => ({ ...x, url: 'https://exemplo.org/meu' })) };
+  const c = applyPack(dela, novo, now);
+  assert.deepEqual([c.links, c.study.sources.map((x) => x.url)], [0, ['https://exemplo.org/meu', 'https://web.dev/learn/pwa']]);
+  const solto = { ...emptyStudy(), sources: [{ ...a.study.sources[0], id: 'criado-por-mim' }] };
+  assert.equal(applyPack(solto, novo, now).links, 0);
+  // Outra parte do curso, com um material de mesmo nome e outro link: são dois materiais.
+  const parte2: StudyPack = { ...pack, fontes: [{ titulo: 'web.dev', url: 'https://web.dev/outra', tipo: 'site' }], temas: [{ nome: 'Base', trilhas: [{ nome: 'Avançado', topicos: [{ nome: 'Cache', fontes: ['https://web.dev/outra'] }] }] }], mapas: [], ciclos: [] };
+  const d = applyPack(a.study, parte2, now);
+  assert.deepEqual([d.links, d.added.fontes, d.study.sources.map((x) => x.url)], [0, 1, ['https://web.dev/pwa', 'https://web.dev/outra']]);
+});
+
 test('pacote: markdown simples vira o documento do editor', () => {
   const d = mdToDoc('# Título\nlinha 1\nlinha 2\n\n- a\n- b\n1. um\n> dica\n```\ncode()\n```');
   assert.deepEqual(d.content!.map((n) => n.type), ['heading', 'paragraph', 'bulletList', 'orderedList', 'blockquote', 'codeBlock']);
@@ -89,6 +116,7 @@ test('pacote Curso de GitHub: o arquivo publicado é válido', () => {
   const p = parsePack(readFileSync(new URL('../public/estudos/curso-github.json', import.meta.url), 'utf8'));
   assert.equal(typeof p, 'object', String(p));
   const r = applyPack(emptyStudy(), p as StudyPack, '2026-11-16T10:00:00.000Z');
-  assert.equal(r.added.topicos, 9);
+  assert.equal(r.added.topicos, 33);
+  assert.ok(r.study.tracks.some((t) => t.name === 'Git do zero' && t.topics.length === 9), 'a trilha antiga continua igual');
   assert.equal(r.study.themes[0].areaId, 'dev');
 });

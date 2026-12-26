@@ -67,7 +67,7 @@
 ### Anotado ou especificado (aguardando aprovação)
 - **Android:** N4 app Android (preparo conferido), N3/N3.3 **notificações** com níveis baixa/média/alta, N3.1 lembrar no celular, N3.2 resumo do dia.
 - **Listas e Preços:** M34 Filmes e séries, M42 juntar produtos duplicados, M25 aviso de preço fora do normal, M26 caixa de adicionar no topo em todas as listas, N5 código de barras e nota fiscal.
-- **Estudos:** N11.7 (resto do Estudos 2.0), M38 excluir e arquivar no próprio curso, M32 e M33 cursos de Claude e GitHub (partes prontas), N7 Estudos × Jornada.
+- **Estudos:** M38 excluir e arquivar no próprio curso, M32 e M33 cursos de Claude e GitHub (falta a parte 2 de cada um), N7 Estudos × Jornada.
 - **Núcleo e Saúde:** M35 Caminhada e corrida 2.0 (prévia feita), M16 Foco (temporizador).
 - **Agenda e Notas:** M27 escrever do seu jeito ("dentista sexta 15h"), M17 Banco de ideias, E42 histórico por ano e mês em outros módulos.
 - **Carreira:** M22 currículo em PDF.

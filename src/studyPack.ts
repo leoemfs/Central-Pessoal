@@ -8,7 +8,7 @@ import { topicState } from './estudos.ts';
 import { CATALOG } from './estudosCatalogo.ts';
 import { activateQuestions } from './revisar.ts';
 import { toISO } from './utils.ts';
-import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyQuizItem } from './types.ts';
+import type { MapNode, RichNode, SourceKind, StudyData, StudyMap, StudyNotebook, StudyPage, StudyQuestion, StudyQuizItem, StudySource } from './types.ts';
 
 export const PACK_FORMAT = 'central-pessoal/pacote-de-estudo';
 /** N11.4: arquivo com Estudos inteiro (`estudosArquivo.ts`). */
@@ -194,6 +194,8 @@ export interface PackResult {
   study: StudyData;
   /** M72c: `perguntas` para revisar, `questionarios` (de tópico e provas de trilha) e `projeto` (0 ou 1). */
   added: { trilhas: number; topicos: number; paginas: number; fontes: number; mapas: number; ciclos: number; perguntas: number; questionarios: number; projeto: number };
+  /** Materiais que a pessoa já tinha e cujo link mudou de endereço: passaram a abrir o novo. */
+  links: number;
   /** Id do notebook do pacote (para abrir depois de importar). */
   notebookId: string | null;
 }
@@ -219,13 +221,36 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
   if (!inCatalog && !s.areas.some((a) => a.id === areaId)) s.areas.push({ id: areaId, name: pack.area.nome.trim(), desc: (pack.area.descricao ?? '').trim() });
   s.archived = s.archived.filter((x) => x !== areaId);
 
+  const nbId = `pk-${pre}-nb`;
+  let nb: StudyNotebook | undefined = s.notebooks.find((n) => n.id === nbId);
+
   // Fontes: reaproveita a que já tem o mesmo endereço.
   const sourceId = new Map<string, string>();
+  // Link que mudou de endereço: o mesmo material (nome igual), na mesma página do curso, agora vem com outro link.
+  // Conferir pela página evita trocar o link de um material de outra parte do curso que só tem o nome igual.
+  const packUrls = new Set((pack.fontes ?? []).map((f) => f.url));
+  const pageUrls = new Map<string, string[]>(pack.temas.flatMap((t) => t.trilhas.flatMap((tr) => tr.topicos.map((x): [string, string[]] => [`pk-${pre}-pg-${slug(tr.nome)}-${slug(x.nome)}`, x.fontes ?? []]))));
+  const oldPages = nb?.pages ?? [];
+  /** O material veio deste pacote e a pessoa não trocou o link (o id guarda o endereço de origem). */
+  const untouched = (x: StudySource) => {
+    const own = `pk-${pre}-f-${slug(x.url)}`;
+    return x.id === own || (x.id.startsWith(`${own}-`) && /^\d+$/.test(x.id.slice(own.length + 1)));
+  };
+  let links = 0;
   for (const f of pack.fontes ?? []) {
     if (!str(f.titulo)) continue;
     const found = s.sources.find((x) => (f.url ? x.url === f.url : x.title === f.titulo));
     if (found) {
       sourceId.set(f.url, found.id);
+      continue;
+    }
+    const moved = f.url
+      ? s.sources.findIndex((x) => x.title === f.titulo.trim() && !packUrls.has(x.url) && untouched(x) && oldPages.some((p) => p.sourceIds.includes(x.id) && pageUrls.get(p.id)?.includes(f.url)))
+      : -1;
+    if (moved >= 0) {
+      s.sources[moved] = { ...s.sources[moved], url: f.url.trim() };
+      sourceId.set(f.url, s.sources[moved].id);
+      links++;
       continue;
     }
     // O id corta o endereço em 60 letras: endereços longos e parecidos ganham um número no fim para não se misturar.
@@ -238,8 +263,6 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
   }
 
   // Notebook do pacote: uma página por tópico (só as que ainda não existem).
-  const nbId = `pk-${pre}-nb`;
-  let nb: StudyNotebook | undefined = s.notebooks.find((n) => n.id === nbId);
   const newPages: StudyPage[] = [];
 
   const trackIdByName = new Map<string, string>();
@@ -365,5 +388,5 @@ export function applyPack(study: StudyData, pack: StudyPack, now: string): PackR
     ? s.packs.map((x) => (x.id === pre ? { ...x, name: pack.nome.trim(), parts: x.parts + 1, project: x.project ?? project } : x))
     : [...s.packs, { id: pre, name: pack.nome.trim(), importedAt: now, parts: 1, project }];
 
-  return { study: s, added, notebookId: nbId };
+  return { study: s, added, links, notebookId: nbId };
 }

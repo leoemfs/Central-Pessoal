@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.348.1', date: '26/12', items: [
+    '**Cursos:** importar um curso de novo também **conserta os links** dos materiais que mudaram de endereço, sem repetir nada e sem mexer no que você escreveu.',
+  ] },
   { version: '0.348.0', date: '26/12', items: [
     '**No computador e no tablet deitado:** abrir uma **vaga, reunião, projeto, pessoa, meta, remédio ou consulta** agora mostra um **painel pela direita**. A lista continua à vista: clique em outro item e o painel troca. Se houver algo não salvo, ele pergunta antes.',
     '**Compromisso, tarefa, despesa e remédio novo** abrem em **duas colunas**, com menos rolagem.',
