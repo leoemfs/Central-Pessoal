@@ -22,7 +22,7 @@
        "nome": "Controle de versão: o que é Git e o que é GitHub",
        "pagina": "# Explicação\nGuardar **cada versão** do projeto, saber o que mudou, quem mudou e por quê, e poder voltar atrás. É o \"Ctrl+Z\" do projeto inteiro, com histórico para sempre.\n\n- **Git** é o programa que guarda as versões. Roda no seu computador (ou na máquina do Claude na nuvem).\n- **GitHub** é o site que guarda uma cópia do repositório na internet e acrescenta colaboração: PRs, revisão, issues, automações (Actions) e sites (Pages).\n- Cada versão salva é um **commit**: uma foto do projeto com uma mensagem.\n- O Git é **distribuído**: cada cópia tem o histórico inteiro.\n\n# Exemplo\nO MyKhaos tem centenas de commits. Cada versão do app (v0.16, v0.17… até a de hoje) virou um ou mais commits e um PR no GitHub. Ao mesclar, o GitHub publica o app sozinho.\n\n# Cuidados\n- Git ≠ GitHub: dá para usar Git sem GitHub, mas não o contrário.\n- O histórico é público num repositório público: nada de senhas ou dados pessoais.\n- Commits pequenos e frequentes contam a história melhor do que um commit gigante.\n\n# Exercício\nAbra o repositório do MyKhaos no GitHub e encontre: quantos commits ele tem, o último commit e quem fez.\n\n> Dica: na dúvida, pense assim: o **Git** é o caderno com todas as versões; o **GitHub** é a estante na internet onde o caderno fica guardado e outras pessoas podem ler.\n\n# Prompt para praticar\n> Explique a diferença entre Git e GitHub com uma analogia do dia a dia e depois com um exemplo real de um app pessoal publicado no GitHub Pages.",
        "fontes": [
-        "https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o",
+        "https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o",
         "https://docs.github.com/pt/get-started/getting-started-with-git"
        ],
        "perguntas": [
@@ -77,7 +77,7 @@
        "pagina": "# Explicação\nDeixar o Git pronto no seu computador, com o seu nome e e-mail nos commits.\n\n1. Instale pelo site oficial (no Windows, o Git for Windows já traz o Git Bash).\n2. Confira: `git --version`.\n3. Diga quem você é (vale para todos os projetos):\n```\ngit config --global \\\n  user.name \"Ana Souza\"\ngit config --global \\\n  user.email \"ana@exemplo.com\"\n```\nDepois, mais duas coisas:\n- Nome padrão do ramo principal: `git config --global init.defaultBranch main`.\n- Veja tudo: `git config --list`.\n\n# Exemplo\nNos commits do MyKhaos você vê dois autores: você (quando mescla pelo GitHub) e o Claude (`Co-Authored-By`), porque as conversas na nuvem configuram o autor assim.\n\n# Cuidados\n- Use no `user.email` o mesmo e-mail da conta do GitHub, para os commits aparecerem no seu perfil.\n- O GitHub permite um e-mail \"noreply\" para esconder o seu e-mail real.\n- Configuração `--global` vale para todos os projetos; sem ela, só para o projeto atual.\n\n# Exercício\nInstale o Git, configure nome e e-mail e mostre o resultado de `git config --list`.\n\n> Dica: se um dia o commit aparecer no GitHub com um boneco cinza no lugar da sua foto, o e-mail do `git config` é diferente do e-mail da conta.\n\n# Prompt para praticar\n> Vou instalar o Git no Windows pela primeira vez. Me guie passo a passo, incluindo as opções do instalador que um iniciante deve escolher e como conferir se deu certo.",
        "fontes": [
         "https://git-scm.com/downloads",
-        "https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o"
+        "https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o"
        ],
        "perguntas": [
         {
@@ -130,7 +130,7 @@
        "nome": "O repositório: criar, clonar e a pasta .git",
        "pagina": "# Explicação\nTer um projeto sob controle do Git, seja começando do zero ou copiando um que já existe.\n\n- `git init`: transforma a pasta atual num repositório (cria a pasta escondida `.git`).\n- `git clone <endereço>`: baixa um repositório inteiro, com todo o histórico.\n- A pasta `.git` é o \"cofre\": guarda todas as versões. **Não mexa nela à mão.**\n- `git status`: o comando que você mais vai usar. Mostra o que mudou.\n\n# Exemplo\n```\ngit clone <endereço do MyKhaos>\ncd Central-Pessoal\ngit status\n```\nCada conversa do Claude na nuvem começa exatamente assim: clonando o repositório.\n\n# Cuidados\n- Apagar a pasta `.git` apaga o histórico local.\n- Não crie um repositório dentro de outro.\n- Clone por HTTPS no começo: é o mais simples.\n\n# Exercício\nClone o MyKhaos, rode `git status` e `git log --oneline -5` e anote o que aparece.\n\n> Dica: rode `git status` antes e depois de cada comando, até virar costume. Ele diz onde você está e quase sempre sugere o próximo passo.\n\n# Prompt para praticar\n> Me explique o que existe dentro da pasta .git de um repositório (em alto nível, sem detalhes internos demais) e por que clonar traz o histórico inteiro.",
        "fontes": [
-        "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git",
+        "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git",
         "https://github.com/leoemfs/Central-Pessoal"
        ],
        "perguntas": [
@@ -184,7 +184,7 @@
        "nome": "As três áreas: trabalho, preparação e histórico",
        "pagina": "# Explicação\nEntender o caminho de uma mudança até virar versão. É a ideia mais importante do Git.\n\n1. **Área de trabalho:** os arquivos como estão na pasta. Você edita aqui.\n2. **Área de preparação** (staging): o que vai entrar no próximo commit. Você escolhe com `git add`.\n3. **Histórico** (repositório): as versões salvas, com `git commit`.\n\n```\ngit status          # o que mudou\ngit add conta.ts    # um arquivo\ngit add -A          # prepara tudo\ngit commit -m \"mensagem\"\n```\n\n# Exemplo\nQuando o Claude termina um item, ele faz `git add -A` e `git commit` com uma mensagem como \"M30 (v0.62): mapa mental em tela cheia\".\n\n# Cuidados\n- `git add .` prepara tudo da pasta atual: confira com `git status` antes.\n- Dá para preparar só parte das mudanças e deixar o resto para outro commit.\n- Arquivo novo só entra no Git depois do primeiro `git add`.\n\n# Exercício\nNum projeto de teste, crie 2 arquivos, prepare só um, faça o commit e confira com `git status` que o outro ficou de fora.\n\n> Dica: pense numa caixa de correio: você junta as coisas na mesa (trabalho), põe na caixa só o que vai (preparação) e lacra com uma etiqueta (commit).\n\n# Prompt para praticar\n> Explique as três áreas do Git (trabalho, preparação e histórico) com a analogia de preparar uma caixa para mandar pelo correio, e me dê um exercício de 10 minutos.",
        "fontes": [
-        "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git",
+        "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git",
         "https://learngitbranching.js.org/?locale=pt_BR"
        ],
        "perguntas": [
@@ -292,7 +292,7 @@
        "nome": "Ver o histórico e as diferenças",
        "pagina": "# Explicação\nInvestigar: o que mudou, quando e por quê. Ajuda a achar quando um bug apareceu.\n\n- `git log --oneline`: uma linha por commit.\n- `git log --oneline --graph --all`: o desenho dos ramos.\n- `git diff`: o que mudou e ainda não foi preparado.\n- `git diff --staged`: o que já foi preparado.\n- `git show <commit>`: o que um commit mudou.\n- `git log -p -- src/finance.ts`: a história de um arquivo.\n- `git blame arquivo`: quem mudou cada linha por último.\n\n# Exemplo\nNo GitHub, a aba **Commits** e a visão de cada PR (aba \"Files changed\") mostram as mesmas diferenças, em verde (acrescentado) e vermelho (removido).\n\n# Cuidados\n- Para sair do `git log` comprido, aperte `q`.\n- O `blame` não serve para culpar ninguém: ele mostra o contexto da mudança.\n- Diferença grande demais? Olhe arquivo por arquivo.\n\n# Exercício\nUse `git log -p -- src/boxes.ts` e descubra qual commit criou as Caixinhas.\n\n> Dica: no site do GitHub, abra um arquivo e toque em **History** (ou Histórico): é o mesmo que `git log -p` daquele arquivo, sem decorar comando.\n\n# Prompt para praticar\n> Me ensine a investigar quando um bug apareceu usando git log, git diff e git show, com um passo a passo para um projeto React.",
        "fontes": [
-        "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git",
+        "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git",
         "https://docs.github.com/pt/repositories/working-with-files/using-files/getting-permanent-links-to-files"
        ],
        "perguntas": [
@@ -346,7 +346,7 @@
        "nome": "Desfazer com segurança",
        "pagina": "# Explicação\nCorrigir erros sem medo e sem perder trabalho.\n\n- **Mudança não preparada:** `git restore arquivo` volta ao último commit (perde a edição).\n- **Tirar da preparação:** `git restore --staged arquivo`.\n- **Commit já enviado:** `git revert <commit>` cria um commit novo que desfaz o antigo. O histórico continua honesto. **É o jeito seguro.**\n- **`git reset`:** volta o ramo para trás. Com `--hard`, apaga mudanças. Use só em commits que **ninguém mais tem**.\n- **Salvar para depois:** `git stash` guarda as mudanças e `git stash pop` traz de volta.\n\n# Exemplo\nA regra do projeto é \"sem force push e sem rebase\": nada que reescreva a história já enviada ao GitHub. Para desfazer algo publicado, o caminho é um commit novo (revert ou correção).\n\n# Cuidados\n- `restore` e `reset --hard` apagam edições não salvas: confira antes.\n- Nunca reescreva commits que já estão no GitHub.\n- Na dúvida, crie um ramo de segurança antes de mexer: `git branch backup`.\n\n# Exercício\nNum projeto de teste: faça 3 commits, desfaça o do meio com `git revert` e veja o histórico.\n\n> Dica: antes de qualquer comando de desfazer, rode `git status`. Se houver algo que você não quer perder, faça um commit ou um `git stash` primeiro.\n\n# Prompt para praticar\n> Explique a diferença entre git restore, git revert e git reset com exemplos, e me diga qual usar em cada situação, do mais seguro para o mais perigoso.",
        "fontes": [
-        "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-coisas",
+        "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Desfazendo-Coisas",
         "https://learngitbranching.js.org/?locale=pt_BR"
        ],
        "perguntas": [
@@ -456,7 +456,7 @@
        "fontes": [
         "https://github.com/leoemfs/Central-Pessoal",
         "https://docs.github.com/pt/get-started/getting-started-with-git",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"
+        "https://docs.github.com/pt/pull-requests/reference/pull-requests"
        ],
        "perguntas": [
         {
@@ -593,9 +593,9 @@
        "nome": "Sua conta: e-mail, senha e verificação em duas etapas",
        "pagina": "# Explicação\nA conta do GitHub guarda os seus projetos e **assina** o que você faz. Quem entra nela pode mudar o app que você publica, então vale cuidar dela como cuida da conta do banco.\n\nTrês ajustes, todos em **Settings** (Configurações), no menu da sua foto:\n- **Verificação em duas etapas (2FA)**: além da senha, o GitHub pede um código do celular ou uma chave de acesso (**passkey**). O próprio GitHub exige isso de quem contribui com código.\n- **Códigos de recuperação**: uma lista de códigos para usar se você perder o celular. Guarde **fora** do celular.\n- **E-mail dos commits**: em **Emails**, marque a opção de manter o endereço privado. O GitHub cria um endereço \"noreply\" para você usar no Git.\n\nUma **passkey** é o jeito mais simples: você entra com a digital ou o rosto, sem digitar código.\n\n# Exemplo\nVocê troca de celular e o aplicativo de códigos não veio junto. Na tela de entrada, escolha usar um **código de recuperação**, digite um da lista e entre. Depois, configure o aplicativo no celular novo. Sem a lista, recuperar a conta pode ser impossível.\n\n# Exercício\n1. Abra **Settings › Password and authentication** e veja se a verificação em duas etapas está ligada.\n2. Baixe os códigos de recuperação e guarde num lugar que não seja o seu celular.\n3. Em **Settings › Emails**, veja qual é o seu endereço noreply.\n\n> Dica: cada código de recuperação vale **uma vez só**. Se usar vários, gere uma lista nova.\n\n# Prompt para praticar\n> Quero deixar a minha conta do GitHub segura. Me faça perguntas, uma de cada vez, sobre como ela está hoje e, no fim, me dê uma lista do que falta, em ordem de importância.",
        "fontes": [
-        "https://docs.github.com/pt/get-started/start-your-journey/creating-an-account-on-github",
+        "https://docs.github.com/pt/account-and-profile/how-tos/account-management/creating-an-account-on-github",
         "https://docs.github.com/pt/authentication/securing-your-account-with-two-factor-authentication-2fa",
-        "https://docs.github.com/pt/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address"
+        "https://docs.github.com/pt/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address"
        ],
        "perguntas": [
         {
@@ -646,7 +646,7 @@
       },
       {
        "nome": "A página do repositório, parte por parte",
-       "pagina": "# Explicação\nA página de um repositório parece cheia de botões, mas quase tudo está em **sete lugares**:\n- **Code**: os arquivos, o README e o número de commits;\n- **Issues**: a lista de problemas e ideias;\n- **Pull requests**: as mudanças propostas, abertas e já aceitas;\n- **Actions**: as automações e o resultado de cada uma;\n- **Projects**: quadros de tarefas;\n- **Insights**: gráficos de atividade;\n- **Settings**: configurações. Só aparece para quem manda no repositório.\n\nAo abrir um arquivo, três botões resolvem quase tudo:\n- **Raw**: o texto puro, para copiar;\n- **Blame**: quem mudou cada linha por último;\n- **History**: todas as versões daquele arquivo.\n\nNo computador, a tecla **T** abre a busca de arquivos pelo nome. No celular, o aplicativo GitHub mostra as mesmas partes numa lista.\n\n# Exemplo\nNo repositório do MyKhaos, abra `src/finance.ts` e toque em **History**. Cada linha é um commit que mexeu nas contas do app, com a data e a mensagem. Toque numa delas para ver, em verde e vermelho, o que mudou.\n\n# Exercício\n1. Crie o seu repositório de treino: no **+** do alto do site, escolha **New repository**, dê o nome `treino-github`, deixe **público**, ligue a opção de criar um README e confirme. Todas as próximas aulas usam ele.\n2. Abra o repositório do MyKhaos, aperte **T** e procure `boxes`. Que arquivos aparecem?\n3. Abra um deles, toque no número de uma linha e veja que o endereço da página muda.\n\nResultado do passo 2: `src/boxes.ts`, as regras das caixinhas, e `src/boxes.test.ts`, os testes delas.\n\n> Dica: para mandar a alguém o link de uma linha que **não vai mudar com o tempo**, toque no número dela e aperte **Y**. O endereço passa a apontar para aquela versão do arquivo.\n\n# Prompt para praticar\n> Sou iniciante no GitHub. Monte uma caça ao tesouro com 8 perguntas para eu responder só navegando na página de um repositório público, da mais fácil para a mais difícil. No fim, dê o gabarito.",
+       "pagina": "# Explicação\nA página de um repositório parece cheia de botões, mas quase tudo está em **sete lugares**:\n- **Code**: os arquivos, o README e o número de commits;\n- **Issues**: a lista de problemas e ideias;\n- **Pull requests**: as mudanças propostas, abertas e já aceitas;\n- **Actions**: as automações e o resultado de cada uma;\n- **Projects**: quadros de tarefas;\n- **Insights**: gráficos de atividade;\n- **Settings**: configurações. Só aparece para quem manda no repositório.\n\nAo abrir um arquivo, três botões resolvem quase tudo:\n- **Raw**: o texto puro, para copiar;\n- **Blame**: quem mudou cada linha por último;\n- **History**: todas as versões daquele arquivo.\n\nNo computador, a tecla **T** abre a busca de arquivos pelo nome. Em tela estreita, as últimas abas ficam escondidas num menu. No celular, o aplicativo GitHub mostra as mesmas partes numa lista.\n\n# Exemplo\nNo repositório do MyKhaos, abra `src/finance.ts` e toque em **History**. Cada linha é um commit que mexeu nas contas do app, com a data e a mensagem. Toque numa delas para ver, em verde e vermelho, o que mudou.\n\n# Exercício\n1. Crie o seu repositório de treino: no **+** do alto do site, escolha **New repository**, dê o nome `treino-github`, deixe **público**, ligue a opção de criar um README e confirme. Todas as próximas aulas usam ele.\n2. Abra o repositório do MyKhaos, aperte **T** e procure `boxes`. Que arquivos aparecem?\n3. Abra um deles, toque no número de uma linha e veja que o endereço da página muda.\n\nResultado do passo 2: `src/boxes.ts`, as regras das caixinhas, e `src/boxes.test.ts`, os testes delas.\n\n> Dica: para mandar a alguém o link de uma linha que **não vai mudar com o tempo**, toque no número dela e aperte **Y**. O endereço passa a apontar para aquela versão do arquivo.\n\n# Prompt para praticar\n> Sou iniciante no GitHub. Monte uma caça ao tesouro com 8 perguntas para eu responder só navegando na página de um repositório público, da mais fácil para a mais difícil. No fim, dê o gabarito.",
        "fontes": [
         "https://docs.github.com/pt/repositories/creating-and-managing-repositories/about-repositories",
         "https://docs.github.com/pt/get-started/accessibility/keyboard-shortcuts",
@@ -702,12 +702,12 @@
       },
       {
        "nome": "Conectar o computador: HTTPS, chave SSH e gh",
-       "pagina": "# Explicação\nPara enviar commits, o seu computador precisa provar que é você. **A senha da conta não serve** para isso: o GitHub parou de aceitá-la no Git em 2021.\n\nHá três jeitos:\n- **HTTPS com gerenciador de credenciais**: o endereço começa com `https://`. No primeiro envio, abre uma janela do navegador, você entra e o computador lembra. O Git for Windows já vem com ele. É o melhor para começar.\n- **GitHub CLI (gh)**: um programa do GitHub para o terminal. O comando `gh auth login` faz as perguntas e deixa tudo pronto.\n- **SSH**: o endereço começa com `git@github.com:`. Você cria um par de chaves e põe a **pública** na conta. A **privada** nunca sai do computador.\n\nO nome do endereço guardado no projeto é **remoto**. O principal se chama **origin**.\n\n# Exemplo\n```\ngit remote -v\ngh auth login\ngh auth status\n```\nO primeiro comando mostra para onde o projeto envia. O segundo conecta a conta. O terceiro confirma com que usuário você está.\n\n# Exercício\n1. No projeto que você clonou, rode `git remote -v`. O endereço é HTTPS ou SSH?\n2. Escolha um dos três jeitos e conecte a sua conta.\n3. Rode de novo `git remote -v`: por que aparecem duas linhas, **fetch** e **push**?\n\nResultado do passo 3: uma é o endereço de onde o Git busca, a outra é para onde ele envia. Quase sempre são iguais.\n\n> Dica: se um programa pedir \"password\" no terminal, ele quer um **token**, não a senha do site. Prefira o `gh auth login`, que cuida disso sozinho.\n\n# Prompt para praticar\n> Vou conectar o meu computador com Windows ao GitHub pela primeira vez. Compare HTTPS com gerenciador de credenciais, GitHub CLI e SSH para o meu caso, recomende um e me guie passo a passo, esperando eu confirmar cada etapa.",
+       "pagina": "# Explicação\nPara enviar commits, o seu computador precisa provar que é você. **A senha da conta não serve** para isso: o GitHub parou de aceitá-la no Git em 2021.\n\nHá três jeitos:\n- **HTTPS com gerenciador de credenciais** (Git Credential Manager): o endereço começa com `https://`. No primeiro envio, abre uma janela do navegador, você entra e o computador lembra. O Git for Windows já vem com ele. É o melhor para começar.\n- **GitHub CLI (gh)**: um programa do GitHub para o terminal, instalado à parte. O comando `gh auth login` faz as perguntas e deixa tudo pronto.\n- **SSH**: o endereço começa com `git@github.com:`. Você cria um par de chaves e põe a **pública** na conta. A **privada** nunca sai do computador.\n\nO nome do endereço guardado no projeto é **remoto**. O principal se chama **origin**.\n\n# Exemplo\n```\ngit remote -v\ngh auth login\ngh auth status\n```\nO primeiro comando mostra para onde o projeto envia. O segundo conecta a conta. O terceiro confirma com que usuário você está.\n\n# Exercício\n1. No projeto que você clonou, rode `git remote -v`. O endereço é HTTPS ou SSH?\n2. Escolha um dos três jeitos e conecte a sua conta.\n3. Rode de novo `git remote -v`: por que aparecem duas linhas, **fetch** e **push**?\n\nResultado do passo 3: uma é o endereço de onde o Git busca, a outra é para onde ele envia. Quase sempre são iguais.\n\n> Dica: se um programa pedir \"password\" no terminal, ele quer um **token**, não a senha do site. Prefira o `gh auth login`, que cuida disso sozinho.\n\n# Prompt para praticar\n> Vou conectar o meu computador com Windows ao GitHub pela primeira vez. Compare HTTPS com gerenciador de credenciais, GitHub CLI e SSH para o meu caso, recomende um e me guie passo a passo, esperando eu confirmar cada etapa.",
        "fontes": [
-        "https://docs.github.com/pt/get-started/getting-started-with-git/about-remote-repositories",
+        "https://docs.github.com/pt/get-started/git-basics/about-remote-repositories",
         "https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/about-ssh",
-        "https://docs.github.com/pt/get-started/getting-started-with-git/caching-your-github-credentials-in-git",
-        "https://cli.github.com/manual/gh_auth_login"
+        "https://docs.github.com/pt/get-started/git-basics/caching-your-github-credentials-in-git",
+        "https://docs.github.com/pt/github-cli/github-cli/quickstart"
        ],
        "perguntas": [
         {
@@ -762,7 +762,7 @@
        "fontes": [
         "https://docs.github.com/pt/get-started/using-git/pushing-commits-to-a-remote-repository",
         "https://docs.github.com/pt/get-started/using-git/getting-changes-from-a-remote-repository",
-        "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Trabalhando-de-Forma-Remota"
+        "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Trabalhando-com-Reposit%C3%B3rios-Remotos"
        ],
        "perguntas": [
         {
@@ -815,8 +815,8 @@
        "nome": "Ramos: trabalhar sem mexer no que está no ar",
        "pagina": "# Explicação\nUm **ramo** (branch) é uma linha de trabalho separada. Você muda o que quiser nele e o **main** continua igual até você juntar.\n\nOs comandos do dia a dia:\n- `git switch -c cores-novas`: cria um ramo e entra nele;\n- `git switch main`: volta para o main;\n- `git branch`: lista os ramos, com um asterisco no atual;\n- `git branch -d cores-novas`: apaga um ramo que já foi juntado.\n\nPor dentro, um ramo é só uma **etiqueta** que aponta para um commit. Por isso criar um é instantâneo e não duplica os arquivos.\n\nMuitos tutoriais usam `git checkout -b`. Faz a mesma coisa: o `switch` é o comando mais novo e mais claro.\n\n## Bons nomes\nCurtos, sem espaço e sem acento, dizendo o assunto: `corrige-total-fatura`, `tela-de-sono`.\n\n# Exemplo\nCada conversa do Claude no MyKhaos cria um ramo que começa com `claude/`. Duas conversas podem trabalhar ao mesmo tempo, cada uma no seu, sem uma ver o meio do trabalho da outra.\n\n# Exercício\n1. No treino-github, crie o ramo `teste-cores`.\n2. Mude uma linha do README e faça o commit.\n3. Volte para o main com `git switch main` e abra o README. A sua mudança está lá?\n4. Volte para o ramo e confira de novo.\n\nResultado do passo 3: não está. Ela aparece de novo no passo 4, porque o Git troca os arquivos da pasta quando você troca de ramo.\n\n> Dica: antes de criar um ramo, vá para o main e atualize com `git pull`. Assim ele nasce da versão mais nova.\n\n# Prompt para praticar\n> Me ensine ramos do Git com um desenho feito de texto, mostrando o main e dois ramos com commits. Depois mostre como o desenho fica quando um deles é juntado ao main.",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches",
-        "https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge",
+        "https://docs.github.com/pt/pull-requests/reference/branches",
+        "https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas",
         "https://learngitbranching.js.org/?locale=pt_BR"
        ],
        "perguntas": [
@@ -870,8 +870,8 @@
        "nome": "O pull request: propor uma mudança",
        "pagina": "# Explicação\nUm **pull request**, ou PR, é um pedido: \"olhem o que mudei neste ramo; posso juntar ao main?\". Ele não muda nada sozinho. Fica aberto para conversa, testes e revisão até alguém **mesclar** ou **fechar**.\n\nTodo PR tem quatro abas:\n- **Conversation**: a explicação, os comentários e o resultado dos testes;\n- **Commits**: as versões que estão nele;\n- **Checks**: os testes automáticos, em detalhe;\n- **Files changed**: tudo o que muda, em verde e vermelho.\n\nPara abrir um: envie o ramo com `git push`, entre no site e toque em **Compare & pull request**. Confira os dois ramos no topo: **base** é quem recebe, **compare** é quem traz as mudanças.\n\n## Uma boa descrição responde\n- o que muda para quem usa;\n- por que mudou;\n- como foi conferido;\n- o que ficou de fora.\n\nAinda não está pronto? Abra como **rascunho** (Draft). Ele mostra o trabalho, mas não deixa mesclar.\n\n# Exemplo\nUm PR do MyKhaos costuma ter este começo:\n\n> Importar Estudos mostrava \"Algo deu errado\" no Chrome novo. Os dados entravam certos, mas o Desfazer sumia. Conferido: testes, build e importação no navegador.\n\nQuem lê sabe o que era, o que mudou e no que confiar, sem abrir o código.\n\n# Cuidados\n- Enquanto o PR está aberto, cada push no ramo **entra nele**. Não precisa abrir outro.\n- PR com vários assuntos é difícil de revisar e de desfazer.\n- **Fechar** não é mesclar: a mudança não entra, mas o ramo continua lá.\n\n# Exercício\n1. No treino-github, crie um ramo, mude duas linhas do README, faça o commit e envie.\n2. Abra o PR pelo site e escreva a descrição com os quatro pontos.\n3. Faça mais um commit no mesmo ramo, envie e veja a aba **Commits** do PR.\n\n> Dica: antes de pedir para alguém olhar, abra você mesmo a aba **Files changed**. Metade dos esquecimentos aparece aí.\n\n# Prompt para praticar\n> Vou colar o resumo das mudanças que fiz. Escreva a descrição de um pull request com: o que muda para quem usa, por que mudou, como conferi e o que ficou de fora. Texto curto e sem termos técnicos. [cole o resumo]",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request",
+        "https://docs.github.com/pt/pull-requests/reference/pull-requests",
+        "https://docs.github.com/pt/pull-requests/how-tos/create-pull-requests/creating-a-pull-request",
         "https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged",
         "https://www.youtube.com/watch?v=glUSV7MSDo4"
        ],
@@ -926,8 +926,8 @@
        "nome": "Revisar um PR com calma",
        "pagina": "# Explicação\nRevisar é responder a duas perguntas: **isso faz o que prometeu?** e **isso quebra alguma coisa?** Você não precisa saber programar para fazer uma boa revisão.\n\nUma ordem que funciona:\n1. Leia a **descrição**. Se não entendeu o objetivo, pergunte antes de tudo.\n2. Veja os **testes** no fim da conversa: verde, vermelho ou ainda rodando.\n3. Passe pela aba **Files changed**. Marque **Viewed** em cada arquivo já visto.\n4. Compare com o pedido: há arquivo mudado que não tem nada a ver?\n5. **Experimente** a mudança, se der.\n\nPara comentar numa linha, toque no **+** que aparece ao lado dela. No fim, em **Submit review** (Enviar revisão), escolha:\n- **Comment**: só uma observação;\n- **Approve**: por mim, pode juntar;\n- **Request changes**: precisa mudar antes.\n\n# Exemplo\nUm PR diz \"muda a cor do botão\", mas a lista de arquivos mostra `src/data.ts`, que cuida dos seus dados. Vale perguntar na linha: \"por que este arquivo mudou?\". Pode haver um bom motivo. Se não houver, você evitou um problema.\n\n# Cuidados\n- Teste verde quer dizer que **os testes que existem** passaram, não que tudo está certo.\n- Num PR seu, o GitHub não deixa você aprovar a si mesmo. Ainda assim, vale reler tudo.\n\n# Exercício\n1. Abra a lista de PRs já mesclados do MyKhaos e escolha um pequeno.\n2. Leia só a descrição e escreva, em uma frase, o que você espera ver mudado.\n3. Abra **Files changed** e compare. Teve surpresa?\n\n> Dica: em mudança grande, comece pelos arquivos de **teste**. Eles contam, em frases curtas, o que o código promete fazer.\n\n# Prompt para praticar\n> Vou colar a descrição de um pull request e a lista de arquivos mudados. Aja como revisor: diga o que combina com o objetivo, o que parece fora do assunto e que três perguntas eu devo fazer antes de aceitar. [cole aqui]",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request",
+        "https://docs.github.com/pt/pull-requests/reference/pull-request-reviews",
+        "https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request",
         "https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged"
        ],
        "perguntas": [
@@ -981,9 +981,9 @@
        "nome": "Mesclar: os três jeitos",
        "pagina": "# Explicação\nMesclar (merge) é aceitar o PR: as mudanças entram na base. O botão verde tem uma setinha com até três opções:\n- **Create a merge commit**: junta todos os commits do ramo e cria mais um, que marca a junção. O histórico mostra tudo como aconteceu.\n- **Squash and merge**: espreme os commits do ramo em **um só**. O main fica com uma linha por PR.\n- **Rebase and merge**: recoloca os commits, um a um, no fim do main, sem marca de junção.\n\nPara a maioria dos projetos pequenos, os dois primeiros bastam. **Merge commit** guarda a história completa. **Squash** deixa a lista mais limpa.\n\nDepois do merge, o GitHub oferece **Delete branch**. Pode apagar: os commits já estão no main.\n\n## E se deu errado?\nO PR mesclado ganha um botão **Revert**. Ele abre um **PR novo** que desfaz tudo aquilo. Nada some do histórico.\n\n# Exemplo\nNo MyKhaos, os PRs entram com **merge commit**. No histórico aparecem linhas como \"Merge pull request #742\", e dentro delas os commits daquele item. Se um item der problema, um Revert desfaz o item inteiro.\n\n# Cuidados\n- Mesclou pelo site? O seu computador ainda não sabe. Volte para o main e rode `git pull`.\n- Depois de um **squash**, o `git branch -d` se recusa a apagar o ramo do computador, porque os commits dele viraram outro. Confira que o PR foi mesclado e use `git branch -D`.\n\n# Exercício\n1. No treino-github, faça um PR com três commits pequenos.\n2. Mescle com **Squash and merge** e veja a lista de commits do main. Quantos entraram?\n3. Faça outro PR igual e mescle com **Create a merge commit**. O que mudou na lista?\n4. Use o **Revert** num deles.\n\nResultado: com squash entra um commit. Com merge commit entram os três e mais o da junção.\n\n> Dica: combine **um jeito só** para o projeto e fique nele. Histórico misturado é mais difícil de ler do que qualquer um dos três.\n\n# Prompt para praticar\n> Compare merge commit, squash e rebase para um projeto pessoal com um dono e um assistente de IA abrindo os PRs. Mostre como fica o histórico em cada caso, com um desenho de texto, e recomende um.",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request",
-        "https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge"
+        "https://docs.github.com/pt/pull-requests/reference/pull-request-merges",
+        "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request",
+        "https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas"
        ],
        "perguntas": [
         {
@@ -1034,11 +1034,11 @@
       },
       {
        "nome": "Conflitos: entender e resolver",
-       "pagina": "# Explicação\nConflito acontece quando **a mesma parte** do mesmo arquivo mudou nos dois ramos. O Git não sabe qual versão vale e pergunta. Não é erro, e nada se perdeu.\n\nEle marca o arquivo assim:\n```\n<<<<<<< HEAD\nTotal do mês\n=======\nTotal de dezembro\n>>>>>>> tela-nova\n```\n- Entre `<<<<<<<` e `=======` está a versão do ramo em que você está.\n- Entre `=======` e `>>>>>>>` está a versão que está chegando.\n\nResolver é **escolher o texto final** e apagar as três linhas de marca. Pode ser um lado, o outro ou uma mistura.\n\n## Dois caminhos\n- **No site**: conflito simples ganha o botão **Resolve conflicts** no PR.\n- **No terminal**: no seu ramo, traga o main, arrume, prepare e salve.\n```\ngit switch tela-nova\ngit fetch\ngit merge origin/main\n# arrume os arquivos marcados\ngit add -A\ngit commit\ngit push\n```\nQuer desistir no meio? `git merge --abort` volta para antes do merge.\n\n# Exemplo\nDuas conversas do Claude mudaram a primeira linha da lista de novidades. A solução não é escolher uma: as **duas** linhas ficam, a mais nova em cima. Ler o que cada lado queria é mais importante do que saber o comando.\n\n# Exercício\n1. No treino-github, crie o ramo `titulo-a`, mude a primeira linha do README e abra um PR.\n2. No main, pelo site, mude **a mesma linha** para outro texto.\n3. Volte ao PR e veja o aviso de conflito.\n4. Resolva pelo site, juntando as duas ideias, e mescle.\n\n> Dica: antes do commit, procure por `<<<<` no projeto inteiro. Marca esquecida quebra o app.\n\n# Prompt para praticar\n> Vou colar um trecho com as marcas de conflito do Git. Explique, em português simples, o que cada lado queria, sugira o texto final e diga em que caso a sua sugestão estaria errada. [cole o trecho]",
+       "pagina": "# Explicação\nConflito acontece quando **a mesma parte** do mesmo arquivo mudou nos dois ramos. O Git não sabe qual versão vale e pergunta. Não é erro, e nada se perdeu.\n\nEle marca o arquivo assim:\n```\n<<<<<<< HEAD\nTotal do mês\n=======\nTotal de dezembro\n>>>>>>> tela-nova\n```\n- Entre `<<<<<<<` e `=======` está a versão do ramo em que você está.\n- Entre `=======` e `>>>>>>>` está a versão que está chegando.\n\nNo site, no lugar de **HEAD** pode aparecer o nome do ramo. O sentido é o mesmo.\n\nResolver é **escolher o texto final** e apagar as três linhas de marca. Pode ser um lado, o outro ou uma mistura.\n\n## Dois caminhos\n- **No site**: conflito simples ganha o botão **Resolve conflicts** no PR.\n- **No terminal**: no seu ramo, traga o main, arrume, prepare e salve.\n```\ngit switch tela-nova\ngit fetch\ngit merge origin/main\n# arrume os arquivos marcados\ngit add -A\ngit commit\ngit push\n```\nQuer desistir no meio? `git merge --abort` volta para antes do merge.\n\n# Exemplo\nDuas conversas do Claude mudaram a primeira linha da lista de novidades. A solução não é escolher uma: as **duas** linhas ficam, a mais nova em cima. Ler o que cada lado queria é mais importante do que saber o comando.\n\n# Exercício\n1. No treino-github, crie o ramo `titulo-a`, mude a primeira linha do README e abra um PR.\n2. No main, pelo site, mude **a mesma linha** para outro texto.\n3. Volte ao PR e veja o aviso de conflito.\n4. Resolva pelo site, juntando as duas ideias, e mescle.\n\n> Dica: antes do commit, procure por `<<<<` no projeto inteiro. Marca esquecida quebra o app.\n\n# Prompt para praticar\n> Vou colar um trecho com as marcas de conflito do Git. Explique, em português simples, o que cada lado queria, sugira o texto final e diga em que caso a sua sugestão estaria errada. [cole o trecho]",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line",
+        "https://docs.github.com/pt/pull-requests/reference/merge-conflicts",
+        "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-on-github",
+        "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line",
         "https://www.youtube.com/watch?v=PsKJbdGtQYc"
        ],
        "perguntas": [
@@ -1092,7 +1092,7 @@
        "nome": "Issues: anotar, organizar e fechar sozinho",
        "pagina": "# Explicação\nUma **issue** é um cartão: um defeito, uma ideia ou uma tarefa, com conversa e histórico. É a memória do projeto, para nada depender de lembrar.\n\nO que cada uma pode ter:\n- **etiquetas** (labels): `bug`, `ideia`, `urgente`;\n- **responsável** (assignee): quem vai cuidar;\n- **marco** (milestone): um grupo com prazo, como \"versão 2\";\n- **subtarefas** (sub-issues): uma issue grande dividida em partes.\n\nEscreva **Closes #12** na descrição de um PR e a issue 12 se fecha sozinha quando ele for mesclado no ramo principal. Também valem `Fixes` e `Resolves`. Só `#12`, sem a palavra, cria um link e não fecha nada.\n\nPara enxergar tudo junto existe o **Projects**: as mesmas issues num quadro com colunas (a fazer, fazendo, feito), numa tabela ou numa linha do tempo.\n\n## Uma boa issue de defeito\n1. O que você fez, passo a passo.\n2. O que esperava.\n3. O que aconteceu, com uma foto da tela.\n4. Aparelho e versão.\n\n# Exemplo\nTítulo ruim: \"não funciona\".\n\nTítulo bom: **\"Importar Estudos mostra erro no Chrome novo\"**. No texto: os passos, o que devia aparecer, a foto e a versão v0.346.0. Com isso, quem corrige começa pela causa e não pelas perguntas.\n\nO MyKhaos usa a **Central** (`docs/CENTRAL.md`) no lugar das issues. A ideia é a mesma: cada item com código, situação e o PR que resolveu.\n\n# Exercício\n1. No treino-github, crie uma issue com um defeito inventado, seguindo os quatro pontos.\n2. Ponha uma etiqueta.\n3. Faça um PR com **Closes #** e o número dela na descrição e mescle.\n4. Volte à issue: quem a fechou?\n\n> Dica: uma issue por assunto. Se no meio da conversa surgir outra ideia, abra outra e deixe o link.\n\n# Prompt para praticar\n> Vou descrever, do meu jeito, um problema num app. Transforme em uma issue com título claro, passos para repetir, o que eu esperava, o que aconteceu e o que falta saber. Se faltar algo importante, me pergunte antes. [descreva]",
        "fontes": [
-        "https://docs.github.com/pt/issues/tracking-your-work-with-issues/about-issues",
+        "https://docs.github.com/pt/issues/tracking-your-work-with-issues/learning-about-issues/about-issues",
         "https://docs.github.com/pt/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue",
         "https://docs.github.com/pt/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects"
        ],
@@ -1202,8 +1202,8 @@
        "nome": "Fork: participar do projeto dos outros",
        "pagina": "# Explicação\nNum projeto que não é seu, você não pode enviar um ramo. O caminho é o **fork**: uma cópia do repositório inteiro **na sua conta**, onde você manda.\n\nO passo a passo:\n1. Toque em **Fork** na página do projeto.\n2. Clone a **sua** cópia e crie um ramo.\n3. Faça a mudança, o commit e o push para a sua cópia.\n4. Abra um PR do seu fork para o projeto original.\n5. Quem cuida do projeto revisa, comenta e decide.\n\nFork, clone e ramo confundem no começo:\n- **clone**: cópia no seu computador;\n- **fork**: cópia na sua conta do GitHub;\n- **ramo**: linha de trabalho dentro de um repositório.\n\nO fork **não se atualiza sozinho**. O botão **Sync fork** traz o que há de novo no original.\n\n## Antes de contribuir\nLeia o arquivo `CONTRIBUTING.md`, procure uma issue parecida e comece pequeno: um erro de digitação ou uma explicação melhor já são uma boa primeira contribuição. A etiqueta **good first issue** marca tarefas para iniciantes.\n\n# Exemplo\nVocê achou uma palavra errada na documentação de uma biblioteca. No site, abra o arquivo e toque no **lápis**. O GitHub cria o fork e o ramo para você, e no fim oferece abrir o PR. Tudo sem instalar nada.\n\n# Exercício\n1. Faça um fork de um repositório público pequeno, seu ou de um amigo.\n2. Descubra, na sua cópia, onde está escrito de que projeto ela veio.\n3. Toque em **Sync fork**. O que ele diz?\n4. Procure, em qualquer projeto conhecido, uma issue com a etiqueta **good first issue**.\n\nResultado do passo 2: logo abaixo do nome do repositório, em \"forked from\".\n\n> Dica: um fork de projeto público também é **público**. Não ponha nele nada que você não mostraria.\n\n# Prompt para praticar\n> Quero fazer a minha primeira contribuição num projeto aberto e não sou programador. Sugira 5 tipos de contribuição que não precisam de código, diga como encontrar um projeto que aceite cada uma e escreva um comentário educado para eu me apresentar.",
        "fontes": [
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks",
-        "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo",
+        "https://docs.github.com/pt/pull-requests/reference/forks",
+        "https://docs.github.com/pt/pull-requests/how-tos/work-with-forks/fork-a-repo",
         "https://docs.github.com/pt/get-started/exploring-projects-on-github/contributing-to-a-project",
         "https://www.youtube.com/watch?v=b32O0dJkUHE"
        ],
@@ -1396,7 +1396,7 @@
       },
       {
        "nome": "Anatomia de um workflow",
-       "pagina": "# Explicação\nUm workflow é um arquivo **YAML**: texto em que o **recuo** (os espaços no começo da linha) diz o que está dentro do quê. São sempre espaços, nunca Tab.\n```\nname: Testes\non:\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n    - uses: actions/checkout@v4\n    - run: npm ci\n    - run: npm test\n```\nLendo de cima para baixo:\n- `name`: o nome que aparece na aba Actions;\n- `on`: quando roda;\n- `jobs`: os trabalhos. Aqui há um, chamado `testes`;\n- `runs-on`: em que máquina;\n- `steps`: as tarefas, na ordem. Cada traço é uma.\n\nUm step é de um destes dois tipos:\n- `uses`: usa uma **action pronta**, feita por alguém;\n- `run`: roda um **comando**, igual ao que você digitaria no terminal.\n\nSe um step falha, os seguintes não rodam e o job fica vermelho.\n\n# Exemplo\nO arquivo acima é quase o `testes.yml` do MyKhaos. Em português: \"em todo PR, pegue uma máquina Linux, baixe o projeto, instale as bibliotecas e rode os testes\".\n\n# Exercício\n1. Abra `.github/workflows/testes.yml` no MyKhaos. Quais linhas ele tem a mais do que o exemplo?\n2. No treino-github, crie `.github/workflows/ola.yml` pelo site, com `on: push` e um step `run: echo \"Olá\"`.\n3. Salve e veja a execução na aba **Actions**.\n\nO arquivo do passo 2, para conferir:\n```\nname: Olá\non: push\njobs:\n  ola:\n    runs-on: ubuntu-latest\n    steps:\n    - run: echo \"Olá\"\n```\n\n> Dica: erro de recuo é o defeito mais comum. Editando pelo site do GitHub, ele sublinha a linha com problema antes de você salvar.\n\n# Prompt para praticar\n> Vou colar um workflow do GitHub Actions. Explique cada linha em português simples, diga em que momento ele roda e o que aconteceria se eu apagasse cada bloco. [cole o arquivo]",
+       "pagina": "# Explicação\nUm workflow é um arquivo **YAML**: texto em que o **recuo** (os espaços no começo da linha) diz o que está dentro do quê. São sempre espaços, nunca Tab.\n```\nname: Testes\non:\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n    - uses: actions/checkout@v7\n    - run: npm ci\n    - run: npm test\n```\nLendo de cima para baixo:\n- `name`: o nome que aparece na aba Actions;\n- `on`: quando roda;\n- `jobs`: os trabalhos. Aqui há um, chamado `testes`;\n- `runs-on`: em que máquina;\n- `steps`: as tarefas, na ordem. Cada traço é uma.\n\nUm step é de um destes dois tipos:\n- `uses`: usa uma **action pronta**, feita por alguém;\n- `run`: roda um **comando**, igual ao que você digitaria no terminal.\n\nSe um step falha, os seguintes não rodam e o job fica vermelho.\n\nO `@v7` é a versão da action. Ela muda com o tempo: a aula **Actions prontas** mostra como conferir.\n\n# Exemplo\nO arquivo acima é quase o `testes.yml` do MyKhaos, com uma versão mais nova da action. Em português: \"em todo PR, pegue uma máquina Linux, baixe o projeto, instale as bibliotecas e rode os testes\".\n\n# Exercício\n1. Abra `.github/workflows/testes.yml` no MyKhaos. Quais linhas ele tem a mais do que o exemplo?\n2. No treino-github, crie `.github/workflows/ola.yml` pelo site, com `on: push` e um step `run: echo \"Olá\"`.\n3. Salve e veja a execução na aba **Actions**.\n\nO arquivo do passo 2, para conferir:\n```\nname: Olá\non: push\njobs:\n  ola:\n    runs-on: ubuntu-latest\n    steps:\n    - run: echo \"Olá\"\n```\n\n> Dica: erro de recuo é o defeito mais comum. Editando pelo site do GitHub, ele sublinha a linha com problema antes de você salvar.\n\n# Prompt para praticar\n> Vou colar um workflow do GitHub Actions. Explique cada linha em português simples, diga em que momento ele roda e o que aconteceria se eu apagasse cada bloco. [cole o arquivo]",
        "fontes": [
         "https://docs.github.com/pt/actions/reference/workflows-and-actions/workflow-syntax",
         "https://docs.github.com/pt/actions/get-started/quickstart",
@@ -1451,7 +1451,7 @@
       },
       {
        "nome": "Gatilhos: quando ele roda",
-       "pagina": "# Explicação\nO bloco `on` escolhe os momentos. Os mais usados:\n- `push`: quando chegam commits. Dá para limitar a um ramo;\n- `pull_request`: quando um PR abre ou recebe commits;\n- `workflow_dispatch`: cria o botão **Run workflow**, para rodar à mão;\n- `schedule`: em horário marcado, como todo dia de manhã.\n```\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  schedule:\n    - cron: '30 11 * * 1'\n```\nO `cron` tem cinco partes: **minuto, hora, dia do mês, mês e dia da semana**. O asterisco quer dizer \"todos\". O horário padrão é o **UTC**, três horas à frente de Brasília. O exemplo roda toda segunda, às 11h30 UTC, ou 8h30 em Brasília.\n\nDá para filtrar por arquivo com `paths`. Assim, mudar só um texto não dispara os testes.\n\n# Exemplo\nO workflow de publicar do MyKhaos usa `push` no `main` e `workflow_dispatch`. O primeiro publica depois de cada merge. O segundo permite publicar de novo à mão, se algo falhar no meio.\n\n# Cuidados\n- O horário marcado pode **atrasar** quando o GitHub está cheio. Fuja da hora cheia.\n- Num repositório público parado há 60 dias, o GitHub desliga os horários marcados.\n- O menor intervalo é de 5 minutos.\n\n# Exercício\n1. Escreva o cron para rodar todo dia às 7h15 de Brasília.\n2. Escreva outro para o dia 1 de cada mês, às 9h de Brasília.\n3. No treino-github, acrescente `workflow_dispatch` ao `ola.yml` e rode pelo botão.\n\nResultados: `15 10 * * *` e `0 12 1 * *`.\n\n> Dica: ponha `workflow_dispatch` em quase todo workflow. Um dia você vai querer rodar de novo sem precisar inventar um commit.\n\n# Prompt para praticar\n> Vou dizer em português quando quero que uma tarefa rode. Escreva o bloco on do GitHub Actions, com o cron em UTC para o horário de Brasília, e explique cada parte. Quero: [descreva o horário]",
+       "pagina": "# Explicação\nO bloco `on` escolhe os momentos. Os mais usados:\n- `push`: quando chegam commits. Dá para limitar a um ramo;\n- `pull_request`: quando um PR abre ou recebe commits;\n- `workflow_dispatch`: cria o botão **Run workflow**, para rodar à mão;\n- `schedule`: em horário marcado, como toda segunda de manhã.\n```\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  schedule:\n  - cron: '30 8 * * 1'\n    timezone: America/Sao_Paulo\n```\nO `cron` tem cinco partes: **minuto, hora, dia do mês, mês e dia da semana** (0 é domingo). O asterisco quer dizer \"todos\". O exemplo roda toda segunda, às 8h30 de Brasília.\n\nA linha `timezone` diz em que fuso a hora está escrita. **Sem ela, vale o UTC**, três horas à frente de Brasília: para rodar às 8h30, você escreveria 11h30.\n\nDá para filtrar por arquivo com `paths`. Assim, mudar só um texto não dispara os testes.\n\n# Exemplo\nO workflow de publicar do MyKhaos usa `push` no `main` e `workflow_dispatch`. O primeiro publica depois de cada merge. O segundo permite publicar de novo à mão, se algo falhar no meio.\n\n# Cuidados\n- O horário marcado pode **atrasar**, ou até não rodar, quando o GitHub está cheio. Fuja da hora cheia.\n- Num repositório público parado há 60 dias, o GitHub desliga os horários marcados.\n- O menor intervalo é de 5 minutos.\n- O horário marcado e o botão **Run workflow** só valem quando o arquivo está no ramo principal.\n\n# Exercício\n1. Escreva o cron para rodar todo dia às 7h15 de Brasília, com a linha `timezone`.\n2. Escreva o mesmo horário **sem** a linha `timezone`.\n3. Escreva outro para o dia 1 de cada mês, às 9h, com a linha `timezone`.\n4. No treino-github, abra o `ola.yml`, troque `on: push` por um `on:` com duas linhas embaixo, `push:` e `workflow_dispatch:`, e rode pelo botão.\n\nResultados:\n- passo 1: `15 7 * * *`\n- passo 2: `15 10 * * *`\n- passo 3: `0 9 1 * *`\n\n> Dica: ponha `workflow_dispatch` em quase todo workflow. Um dia você vai querer rodar de novo sem precisar inventar um commit.\n\n# Prompt para praticar\n> Vou dizer em português quando quero que uma tarefa rode. Escreva o bloco on do GitHub Actions, com o cron e a linha timezone para o horário de Brasília, e explique cada parte. Quero: [descreva o horário]",
        "fontes": [
         "https://docs.github.com/pt/actions/reference/workflows-and-actions/events-that-trigger-workflows",
         "https://docs.github.com/pt/actions/reference/workflows-and-actions/workflow-syntax",
@@ -1463,7 +1463,7 @@
          "resposta": "Um botão para rodar à mão"
         },
         {
-         "pergunta": "Em que fuso o cron conta por padrão?",
+         "pergunta": "Em que fuso o cron conta sem a linha timezone?",
          "resposta": "UTC, três horas à frente de Brasília"
         },
         {
@@ -1483,14 +1483,14 @@
          "explicacao": "No push do main, a mudança já entrou."
         },
         {
-         "pergunta": "Um cron diz 0 12 * * *. Que horas são em Brasília?",
+         "pergunta": "Um cron diz 0 12 * * *, sem a linha timezone. Que horas são em Brasília?",
          "opcoes": [
           "12h",
           "15h",
           "9h"
          ],
          "certa": 2,
-         "explicacao": "O horário está em UTC. Tire três horas."
+         "explicacao": "Sem timezone, o horário está em UTC. Tire três horas."
         },
         {
          "pergunta": "A tarefa marcada para meio-dia em ponto roda às 12h10. O que houve?",
@@ -1506,7 +1506,7 @@
       },
       {
        "nome": "Jobs e máquinas",
-       "pagina": "# Explicação\nCada job roda numa **máquina nova e vazia**, que some no fim. O que um job cria, o outro não vê, a não ser que você guarde.\n\nJobs rodam **ao mesmo tempo**. Para pôr em ordem, use `needs`:\n```\njobs:\n  build:\n    runs-on: ubuntu-latest\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n```\nO `deploy` só começa se o `build` der certo.\n\nAs máquinas mais usadas são três: `ubuntu-latest` (Linux), `windows-latest` e `macos-latest`. Use Linux, a não ser que precise das outras: é a mais rápida para começar e a mais barata.\n\n## Quanto custa\n- **Repositório público**: as máquinas comuns são gratuitas.\n- **Repositório privado**: a conta gratuita tem uma cota de minutos por mês. Passou, para ou cobra, conforme o limite que você definiu.\n\nDois ajustes evitam desperdício:\n- `timeout-minutes: 10` derruba um job travado. Sem ele, o limite é de 6 horas;\n- `concurrency` cancela a execução antiga quando chega outra mais nova.\n\n# Exemplo\nNo MyKhaos, o `deploy.yml` tem `concurrency` com `cancel-in-progress: true`. Se você mescla dois PRs seguidos, a primeira publicação é cancelada e só a segunda termina. É por isso que às vezes aparece uma execução **cinza**, cancelada. Não é erro.\n\n# Exercício\n1. Abra uma execução de **Publicar no GitHub Pages** e veja o desenho dos jobs. Qual linha do arquivo cria a seta entre eles?\n2. No treino-github, faça um workflow com dois jobs sem `needs` e veja se começam juntos.\n3. Acrescente `needs` e rode de novo.\n\n> Dica: um job por **motivo de falha**. Testar e publicar separados deixam claro, só pela cor, em que parte deu errado.\n\n# Prompt para praticar\n> Explique jobs, steps, needs e concurrency do GitHub Actions usando uma cozinha de restaurante como comparação. Depois, me dê um caso para eu montar no papel e corrija a minha resposta.",
+       "pagina": "# Explicação\nCada job roda numa **máquina nova e vazia**, que some no fim. O que um job cria, o outro não vê, a não ser que você guarde.\n\nJobs rodam **ao mesmo tempo**. Para pôr em ordem, use `needs`:\n```\njobs:\n  build:\n    runs-on: ubuntu-latest\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n```\nO `deploy` só começa se o `build` der certo.\n\nAs máquinas mais usadas são três: `ubuntu-latest` (Linux), `windows-latest` e `macos-latest`. Use Linux, a não ser que precise das outras: é a mais rápida para começar e a mais barata.\n\n## Quanto custa\n- **Repositório público**: as máquinas comuns são gratuitas.\n- **Repositório privado**: a conta gratuita tem uma cota por mês, contada em dólares. Em dezembro de 2026 eram 12 dólares, uns 2.000 minutos de Linux. Windows gasta mais, e Mac, dez vezes mais. Acabou a cota, os jobs param. Só há cobrança se você cadastrou um cartão.\n\nDois ajustes evitam desperdício:\n- `timeout-minutes: 10` derruba um job travado. Sem ele, o limite é de 6 horas;\n- `concurrency` cancela a execução antiga quando chega outra mais nova.\n\n# Exemplo\nNo MyKhaos, o `deploy.yml` tem `concurrency` com `cancel-in-progress: true`. Se você mescla dois PRs seguidos, a primeira publicação é cancelada e só a segunda termina. É por isso que às vezes aparece uma execução **cinza**, cancelada. Não é erro.\n\n# Exercício\n1. Abra uma execução de **Publicar no GitHub Pages** e veja o desenho dos jobs. Qual linha do arquivo cria a seta entre eles?\n2. No treino-github, faça um workflow com dois jobs sem `needs` e veja se começam juntos.\n3. Acrescente `needs` e rode de novo.\n\n> Dica: um job por **motivo de falha**. Testar e publicar separados deixam claro, só pela cor, em que parte deu errado.\n\n# Prompt para praticar\n> Explique jobs, steps, needs e concurrency do GitHub Actions usando uma cozinha de restaurante como comparação. Depois, me dê um caso para eu montar no papel e corrija a minha resposta.",
        "fontes": [
         "https://docs.github.com/pt/actions/concepts/runners/github-hosted-runners",
         "https://docs.github.com/pt/actions/reference/workflows-and-actions/workflow-syntax",
@@ -1561,7 +1561,7 @@
       },
       {
        "nome": "Actions prontas: usar sem susto",
-       "pagina": "# Explicação\nUma **action** é uma peça pronta que você encaixa com `uses`. O endereço tem três partes: `dono/nome@versão`.\n```\n- uses: actions/checkout@v4\n- uses: actions/setup-node@v4\n  with:\n    node-version: 22\n    cache: npm\n```\nO bloco `with` passa as opções. Cada action tem uma página que lista as que aceita.\n\nAs que você mais vai ver, todas do próprio GitHub:\n- `actions/checkout`: baixa o seu projeto na máquina;\n- `actions/setup-node`: instala o Node;\n- `actions/cache`: guarda downloads para a próxima vez;\n- `actions/upload-artifact`: guarda arquivos do resultado.\n\n## Cuidado com quem escreve\nUma action roda **dentro do seu projeto** e pode ler o que está nele. Antes de usar uma de fora, veja quem fez, quantas pessoas usam e quando foi atualizada.\n\nA versão `@v4` é uma etiqueta, e o dono pode movê-la. Para travar de verdade, use o código completo do commit no lugar dela. Nas do GitHub, a etiqueta costuma bastar. Nas de desconhecidos, prefira o código.\n\n# Exemplo\nOs dois workflows do MyKhaos só usam actions de `actions/`, o dono oficial. São quatro ao todo: `checkout`, `setup-node`, `upload-pages-artifact` e `deploy-pages`. Nenhuma de terceiros.\n\n# Exercício\n1. Conte as linhas `uses` dos dois workflows do MyKhaos. Quantas são? E quantas actions **diferentes**?\n2. Abra a página do `actions/checkout` e veja qual é a versão mais nova.\n3. Procure no **Marketplace** uma action que comente em PRs. Você confiaria nela? Diga por quê.\n\nResultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos dois arquivos.\n\n> Dica: um aviso amarelo de \"deprecated\" no resumo da execução quer dizer que uma action está velha. Funciona hoje, mas trocar a versão agora evita uma quebra depois.\n\n# Prompt para praticar\n> Vou colar uma linha uses de uma action do GitHub que não conheço. Diga o que preciso verificar antes de confiar nela, o que ela poderia fazer de ruim no meu projeto e como travar a versão com segurança. [cole a linha]",
+       "pagina": "# Explicação\nUma **action** é uma peça pronta que você encaixa com `uses`. O endereço tem três partes: `dono/nome@versão`.\n```\n- uses: actions/checkout@v7\n- uses: actions/setup-node@v7\n  with:\n    node-version: 22\n    cache: npm\n```\nO bloco `with` passa as opções. Cada action tem uma página que lista as que aceita.\n\nAs que você mais vai ver, todas do próprio GitHub:\n- `actions/checkout`: baixa o seu projeto na máquina;\n- `actions/setup-node`: instala o Node;\n- `actions/cache`: guarda downloads para a próxima vez;\n- `actions/upload-artifact`: guarda arquivos do resultado.\n\n## Cuidado com quem escreve\nUma action roda **dentro do seu projeto** e pode ler o que está nele. Antes de usar uma de fora, veja quem fez, quantas pessoas usam e quando foi atualizada.\n\nA versão `@v7` é uma etiqueta, e o dono pode movê-la. Para travar de verdade, use o código completo do commit no lugar dela. Nas do GitHub, a etiqueta costuma bastar. Nas de desconhecidos, prefira o código.\n\n## Qual versão usar\nOs números desta trilha são de dezembro de 2026. Na página de cada action, em **Releases**, está o mais novo. Copiou um workflow antigo da internet? Confira os números antes de usar.\n\n# Exemplo\nOs dois workflows do MyKhaos só usam actions de `actions/`, o dono oficial. São quatro ao todo: `checkout`, `setup-node`, `upload-pages-artifact` e `deploy-pages`. Nenhuma de terceiros.\n\nEm dezembro de 2026, cada execução mostrava um aviso amarelo: **Node.js 20 is deprecated**. O motivo: `checkout` e `setup-node` ainda estavam na versão 4, feita para um Node antigo. Tudo funcionava, mas era hora de trocar o número.\n\n# Exercício\n1. Conte as linhas `uses` dos dois workflows do MyKhaos. Quantas são? E quantas actions **diferentes**?\n2. Abra a página do `actions/checkout`, em **Releases**, e veja a versão mais nova. É a mesma que o MyKhaos usa?\n3. Procure no **Marketplace** uma action que comente em PRs. Você confiaria nela? Diga por quê.\n\nResultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos dois arquivos.\n\n> Dica: um aviso amarelo de \"deprecated\" no resumo da execução quer dizer que uma action está velha. Funciona hoje, mas trocar a versão agora evita uma quebra depois.\n\n# Prompt para praticar\n> Vou colar uma linha uses de uma action do GitHub que não conheço. Diga o que preciso verificar antes de confiar nela, o que ela poderia fazer de ruim no meu projeto e como travar a versão com segurança. [cole a linha]",
        "fontes": [
         "https://github.com/marketplace?type=actions",
         "https://docs.github.com/pt/actions/reference/security/secure-use",
@@ -1593,7 +1593,7 @@
          "explicacao": "O que ela faz tem o mesmo alcance do seu workflow."
         },
         {
-         "pergunta": "Na linha actions/setup-node@v4, o que é o v4?",
+         "pergunta": "Na linha actions/setup-node@v7, o que é o v7?",
          "opcoes": [
           "A versão da action",
           "A versão do Node",
@@ -1616,7 +1616,7 @@
       },
       {
        "nome": "O primeiro teste automático",
-       "pagina": "# Explicação\nUm teste automático é um programa que confere outro: \"some estes três gastos; o resultado tem de ser 60\". Rodando a cada PR, ele pega o erro **antes** de chegar ao seu celular.\n\nA receita para um projeto com Node:\n```\nname: Testes\non:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n    - uses: actions/checkout@v4\n    - uses: actions/setup-node@v4\n      with:\n        node-version: 22\n        cache: npm\n    - run: npm ci\n    - run: npm test\n    - run: npm run build\n```\n- `npm ci` instala **exatamente** as versões anotadas no `package-lock.json`. O `npm install` pode mudar versões.\n- `npm test` roda os testes.\n- `npm run build` monta o app. Pega erros que os testes não veem.\n\nO resultado aparece no PR: bolinha amarela rodando, ✓ verde certo, ✗ vermelho falhou.\n\n## Impedir o merge no vermelho\nPor padrão, o GitHub **avisa, mas deixa** mesclar. Para bloquear, crie uma regra em **Settings › Rules** exigindo que o teste passe.\n\n# Exemplo\nO MyKhaos tem mais de mil testes. Eles conferem, por exemplo, que a fatura do cartão soma certo e que um backup antigo ainda abre. Levam cerca de um minuto por PR.\n\n# Exercício\n1. Abra o último PR mesclado do MyKhaos e ache o resultado do teste. Quanto tempo levou?\n2. Abra os detalhes: qual step demorou mais?\n3. Explique, com as suas palavras, por que o `npm run build` está ali se já existem testes.\n\n> Dica: um teste novo para cada defeito corrigido. Assim, o mesmo erro nunca volta calado.\n\n# Prompt para praticar\n> Sou dono de um app pessoal e não programo. Liste as 8 coisas mais importantes que os testes automáticos deveriam conferir num app de finanças e hábitos, em português simples, da mais grave para a menos grave.",
+       "pagina": "# Explicação\nUm teste automático é um programa que confere outro: \"some estes três gastos; o resultado tem de ser 60\". Rodando a cada PR, ele pega o erro **antes** de chegar ao seu celular.\n\nA receita para um projeto com Node:\n```\nname: Testes\non:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n    - uses: actions/checkout@v7\n    - uses: actions/setup-node@v7\n      with:\n        node-version: 22\n        cache: npm\n    - run: npm ci\n    - run: npm test\n    - run: npm run build\n```\n- `npm ci` instala **exatamente** as versões anotadas no `package-lock.json`. O `npm install` pode mudar versões.\n- `npm test` roda os testes.\n- `npm run build` monta o app. Pega erros que os testes não veem.\n\nO resultado aparece no PR: bolinha amarela rodando, ✓ verde certo, ✗ vermelho falhou.\n\n## Impedir o merge no vermelho\nPor padrão, o GitHub **avisa, mas deixa** mesclar. Para bloquear, crie uma regra em **Settings › Rules** exigindo que o teste passe.\n\n# Exemplo\nO MyKhaos tem mais de mil testes. Eles conferem, por exemplo, que a fatura do cartão soma certo e que um backup antigo ainda abre. Levam cerca de um minuto por PR.\n\n# Exercício\n1. Abra o último PR mesclado do MyKhaos e ache o resultado do teste. Quanto tempo levou?\n2. Abra os detalhes: qual step demorou mais?\n3. Explique, com as suas palavras, por que o `npm run build` está ali se já existem testes.\n\n> Dica: um teste novo para cada defeito corrigido. Assim, o mesmo erro nunca volta calado.\n\n# Prompt para praticar\n> Sou dono de um app pessoal e não programo. Liste as 8 coisas mais importantes que os testes automáticos deveriam conferir num app de finanças e hábitos, em português simples, da mais grave para a menos grave.",
        "fontes": [
         "https://docs.github.com/pt/actions/tutorials/build-and-test-code/nodejs",
         "https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
@@ -1671,7 +1671,7 @@
       },
       {
        "nome": "Ler um erro sem pânico",
-       "pagina": "# Explicação\nExecução vermelha assusta pelo tamanho do texto. Mas quase sempre o motivo está em **uma linha**.\n\nO caminho:\n1. Abra a execução e clique no **job** vermelho.\n2. O **step** que falhou já vem aberto, com um ✗.\n3. Procure a **primeira** palavra \"error\" ou \"fail\". As linhas de baixo costumam ser consequência.\n4. Leia o nome do arquivo e o número da linha.\n5. Pergunte: **isso já falhava antes?** Compare com a última execução verde.\n\nOs motivos mais comuns:\n- um teste falhou: a mudança quebrou algo, ou o teste precisa acompanhar a mudança;\n- `npm ci` reclamou: o `package-lock.json` não combina com o `package.json`;\n- \"permission denied\" ou 403: falta permissão;\n- \"timeout\" ou erro de rede: problema passageiro.\n\nSó no último caso vale **Re-run failed jobs**, que roda de novo só o que falhou. Repetir um teste que falhou de verdade dá o mesmo resultado.\n\n# Exemplo\n```\nnot ok 12 - soma da fatura\n  expected: 60\n  actual: 80\n  at src/finance.test.ts:41\n```\nEm português: o teste 12, \"soma da fatura\", esperava 60 e recebeu 80. Está na linha 41 de `src/finance.test.ts`. A pergunta agora é: por que somou 20 a mais?\n\n# Exercício\n1. No treino-github, faça um step com `run: exit 1` e veja o vermelho.\n2. Abra o log e ache a linha que diz o código de saída.\n3. Troque por `exit 0`, salve e veja o verde.\n\n> Dica: ao pedir ajuda, mande **a linha do erro, as 10 de cima e o que você mudou por último**. Só a foto do ✗ não ajuda ninguém.\n\n# Prompt para praticar\n> Vou colar o final do log de uma execução que falhou no GitHub Actions. Diga em uma frase o que deu errado, qual é a linha que prova isso, a causa mais provável e o primeiro passo para corrigir. [cole o log]",
+       "pagina": "# Explicação\nExecução vermelha assusta pelo tamanho do texto. Mas quase sempre o motivo está em **uma linha**.\n\nO caminho:\n1. Abra a execução e clique no **job** vermelho.\n2. O **step** que falhou já vem aberto, com um ✗.\n3. Procure a **primeira** palavra \"error\" ou \"fail\". As linhas de baixo costumam ser consequência.\n4. Leia o nome do arquivo e o número da linha.\n5. Pergunte: **isso já falhava antes?** Compare com a última execução verde.\n\nOs motivos mais comuns:\n- um teste falhou: a mudança quebrou algo, ou o teste precisa acompanhar a mudança;\n- `npm ci` reclamou: o `package-lock.json` não combina com o `package.json`;\n- \"permission denied\" ou 403: falta permissão;\n- \"timeout\" ou erro de rede: problema passageiro.\n\nSó no último caso vale **Re-run failed jobs**, que roda de novo só o que falhou, até 30 dias depois. Repetir um teste que falhou de verdade dá o mesmo resultado.\n\n# Exemplo\n```\nnot ok 12 - soma da fatura\n  expected: 60\n  actual: 80\n  at src/finance.test.ts:41\n```\nEm português: o teste 12, \"soma da fatura\", esperava 60 e recebeu 80. Está na linha 41 de `src/finance.test.ts`. A pergunta agora é: por que somou 20 a mais?\n\n# Exercício\n1. No treino-github, faça um step com `run: exit 1` e veja o vermelho.\n2. Abra o log e ache a linha que diz o código de saída.\n3. Troque por `exit 0`, salve e veja o verde.\n\n> Dica: ao pedir ajuda, mande **a linha do erro, as 10 de cima e o que você mudou por último**. Só a foto do ✗ não ajuda ninguém.\n\n# Prompt para praticar\n> Vou colar o final do log de uma execução que falhou no GitHub Actions. Diga em uma frase o que deu errado, qual é a linha que prova isso, a causa mais provável e o primeiro passo para corrigir. [cole o log]",
        "fontes": [
         "https://docs.github.com/pt/actions/how-tos/monitor-workflows/use-workflow-run-logs",
         "https://docs.github.com/pt/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs",
@@ -1781,7 +1781,7 @@
       },
       {
        "nome": "Cache e artefatos",
-       "pagina": "# Explicação\nA máquina some no fim do job. Há dois jeitos de guardar coisas, com motivos diferentes.\n\n**Cache**: guarda o que dá para baixar de novo, para a próxima execução ser **mais rápida**. No Node, uma linha resolve: `cache: npm` no `setup-node`. Se o cache sumir, nada quebra. Só demora mais.\n\n**Artefato**: guarda o **resultado**, para você baixar ou para outro job usar.\n```\n- uses: actions/upload-artifact@v4\n  with:\n    name: app-montado\n    path: dist\n    retention-days: 7\n```\nEle aparece no fim da página da execução e pode ser baixado. Por padrão, dura 90 dias. O `retention-days` diminui.\n\nNa dúvida, pergunte: **se isto sumir, eu perco algo?** Se sim, artefato. Se só fica mais lento, cache.\n\n# Exemplo\nA publicação do MyKhaos usa um artefato especial, o `upload-pages-artifact`. O job **build** monta o app e guarda a pasta `dist`. O job **deploy**, em outra máquina, pega esse pacote e põe no ar. É a ponte entre os dois.\n\n# Cuidados\n- O artefato de um repositório **público** pode ser baixado por quem tem conta no GitHub. Nada de dados pessoais.\n- O cache que passa 7 dias sem uso é apagado.\n\n# Exercício\n1. Abra uma execução de **Publicar no GitHub Pages** e ache a parte **Artifacts**. Qual é o tamanho do pacote?\n2. No treino-github, crie um arquivo num step com `run: date > hora.txt` e guarde como artefato.\n3. Baixe e abra.\n\n> Dica: quando um teste de tela falhar, guarde a **foto da tela** como artefato. Ver o que o robô viu vale mais do que dez linhas de log.\n\n# Prompt para praticar\n> Me dê 8 situações de um projeto e pergunte, uma por vez, se eu usaria cache, artefato ou nenhum dos dois. Corrija a minha resposta com uma frase de motivo.",
+       "pagina": "# Explicação\nA máquina some no fim do job. Há dois jeitos de guardar coisas, com motivos diferentes.\n\n**Cache**: guarda o que dá para baixar de novo, para a próxima execução ser **mais rápida**. No Node, uma linha resolve: `cache: npm` no `setup-node`. Se o cache sumir, nada quebra. Só demora mais.\n\n**Artefato**: guarda o **resultado**, para você baixar ou para outro job usar.\n```\n- uses: actions/upload-artifact@v7\n  with:\n    name: app-montado\n    path: dist\n    retention-days: 7\n```\nEle aparece no fim da página da execução e pode ser baixado. Por padrão, dura 90 dias. O `retention-days` diminui.\n\nNa dúvida, pergunte: **se isto sumir, eu perco algo?** Se sim, artefato. Se só fica mais lento, cache.\n\n# Exemplo\nA publicação do MyKhaos usa um artefato especial, o `upload-pages-artifact`. O job **build** monta o app e guarda a pasta `dist`. O job **deploy**, em outra máquina, pega esse pacote e põe no ar. É a ponte entre os dois.\n\n# Cuidados\n- O artefato de um repositório **público** pode ser baixado por quem tem conta no GitHub. Nada de dados pessoais.\n- O cache que passa 7 dias sem uso é apagado.\n\n# Exercício\n1. Abra uma execução de **Publicar no GitHub Pages** e ache a parte **Artifacts**. Qual é o tamanho do pacote?\n2. No treino-github, crie um arquivo num step com `run: date > hora.txt` e guarde como artefato.\n3. Baixe e abra.\n\n> Dica: quando um teste de tela falhar, guarde a **foto da tela** como artefato. Ver o que o robô viu vale mais do que dez linhas de log.\n\n# Prompt para praticar\n> Me dê 8 situações de um projeto e pergunte, uma por vez, se eu usaria cache, artefato ou nenhum dos dois. Corrija a minha resposta com uma frase de motivo.",
        "fontes": [
         "https://docs.github.com/pt/actions/concepts/workflows-and-actions/workflow-artifacts",
         "https://docs.github.com/pt/actions/reference/workflows-and-actions/dependency-caching",
@@ -1891,7 +1891,7 @@
       },
       {
        "nome": "Publicar com Actions, linha por linha",
-       "pagina": "# Explicação\nEste é o caminho completo, o mesmo do MyKhaos, em dois jobs.\n\n## 1. Montar\n```\nbuild:\n  runs-on: ubuntu-latest\n  steps:\n  - uses: actions/checkout@v4\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 22\n      cache: npm\n  - run: npm ci\n  - run: npm test\n  - run: npm run build\n```\nO `npm run build` cria a pasta `dist` com o app pronto. Falta um step, o último: `uses: actions/upload-pages-artifact@v3`, com `path: dist`. Ele guarda essa pasta para o outro job.\n\n## 2. Pôr no ar\n```\ndeploy:\n  needs: build\n  runs-on: ubuntu-latest\n  environment:\n    name: github-pages\n  steps:\n  - uses: actions/deploy-pages@v4\n```\nO `needs: build` garante que só publica se tudo passou. O `environment` registra cada publicação, com data e endereço.\n\nNo alto do arquivo ficam as permissões, `pages: write` e `id-token: write`. Sem elas, a publicação é recusada.\n\n# Exemplo\nUm merge com um teste quebrado: o **build** para no `npm test`, o **deploy** nem começa e o app no ar continua sendo o **anterior**, funcionando. A ordem dos passos é a sua proteção.\n\n# Exercício\n1. Abra o `deploy.yml` do MyKhaos e marque: quando roda, o que confere, o que guarda e o que publica.\n2. O que aconteceria se `npm test` viesse **depois** do `upload-pages-artifact`?\n3. Em que página do repositório você vê a lista de todas as publicações?\n\nResultados: no passo 2, o deploy ainda esperaria o build inteiro, então um teste vermelho continuaria impedindo a publicação. No passo 3, em **Deployments**, na coluna da direita da página inicial.\n\n> Dica: para voltar rápido a uma versão boa, use o **Revert** no PR que quebrou e mescle. A publicação roda sozinha com a versão anterior.\n\n# Prompt para praticar\n> Vou colar o meu workflow de publicação no GitHub Pages. Confira se ele testa antes de publicar, se as permissões estão no mínimo e o que acontece se cada passo falhar. Sugira no máximo 3 melhorias. [cole o arquivo]",
+       "pagina": "# Explicação\nEste é o caminho completo, em dois jobs. É o mesmo do MyKhaos, só que com versões mais novas das actions.\n\n## 1. Montar\n```\nbuild:\n  runs-on: ubuntu-latest\n  steps:\n  - uses: actions/checkout@v7\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 22\n      cache: npm\n  - run: npm ci\n  - run: npm test\n  - run: npm run build\n```\nO `npm run build` cria a pasta `dist` com o app pronto. Falta um step, o último: `uses: actions/upload-pages-artifact@v5`, com `path: dist`. Ele guarda essa pasta para o outro job.\n\n## 2. Pôr no ar\n```\ndeploy:\n  needs: build\n  runs-on: ubuntu-latest\n  environment:\n    name: github-pages\n  steps:\n  - uses: actions/deploy-pages@v5\n```\nO `needs: build` garante que só publica se tudo passou. O `environment` registra cada publicação, com data e endereço.\n\nNo alto do arquivo ficam as permissões, `pages: write` e `id-token: write`. Sem elas, a publicação é recusada.\n\n# Exemplo\nUm merge com um teste quebrado: o **build** para no `npm test`, o **deploy** nem começa e o app no ar continua sendo o **anterior**, funcionando. A ordem dos passos é a sua proteção.\n\n# Exercício\n1. Abra o `deploy.yml` do MyKhaos e marque: quando roda, o que confere, o que guarda e o que publica.\n2. O que aconteceria se `npm test` viesse **depois** do `upload-pages-artifact`?\n3. Em que página do repositório você vê a lista de todas as publicações?\n\nResultados: no passo 2, o deploy ainda esperaria o build inteiro, então um teste vermelho continuaria impedindo a publicação. No passo 3, em **Deployments**, na coluna da direita da página inicial.\n\n> Dica: para voltar rápido a uma versão boa, use o **Revert** no PR que quebrou e mescle. A publicação roda sozinha com a versão anterior.\n\n# Prompt para praticar\n> Vou colar o meu workflow de publicação no GitHub Pages. Confira se ele testa antes de publicar, se as permissões estão no mínimo e o que acontece se cada passo falhar. Sugira no máximo 3 melhorias. [cole o arquivo]",
        "fontes": [
         "https://docs.github.com/pt/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages",
         "https://github.com/leoemfs/Central-Pessoal/tree/main/.github/workflows",
@@ -2087,13 +2087,13 @@
  "fontes": [
   {
    "titulo": "Pro Git, cap. 1: Começando",
-   "url": "https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o",
+   "url": "https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o",
    "tipo": "livro",
    "nota": "Livro oficial e gratuito, em português."
   },
   {
    "titulo": "Pro Git, cap. 2: Fundamentos de Git",
-   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git",
+   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git",
    "tipo": "livro"
   },
   {
@@ -2119,7 +2119,7 @@
   },
   {
    "titulo": "Pro Git: desfazendo coisas",
-   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-coisas",
+   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Desfazendo-Coisas",
    "tipo": "livro"
   },
   {
@@ -2142,7 +2142,7 @@
   },
   {
    "titulo": "GitHub Docs: criar uma conta",
-   "url": "https://docs.github.com/pt/get-started/start-your-journey/creating-an-account-on-github",
+   "url": "https://docs.github.com/pt/account-and-profile/how-tos/account-management/creating-an-account-on-github",
    "tipo": "doc",
    "nota": "O começo, passo a passo."
   },
@@ -2154,7 +2154,7 @@
   },
   {
    "titulo": "GitHub Docs: e-mail dos commits",
-   "url": "https://docs.github.com/pt/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address",
+   "url": "https://docs.github.com/pt/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address",
    "tipo": "doc",
    "nota": "Como usar o endereço noreply."
   },
@@ -2188,7 +2188,7 @@
   },
   {
    "titulo": "GitHub Docs: repositórios remotos",
-   "url": "https://docs.github.com/pt/get-started/getting-started-with-git/about-remote-repositories",
+   "url": "https://docs.github.com/pt/get-started/git-basics/about-remote-repositories",
    "tipo": "doc",
    "nota": "HTTPS ou SSH."
   },
@@ -2199,14 +2199,14 @@
   },
   {
    "titulo": "GitHub Docs: guardar o login no Git",
-   "url": "https://docs.github.com/pt/get-started/getting-started-with-git/caching-your-github-credentials-in-git",
+   "url": "https://docs.github.com/pt/get-started/git-basics/caching-your-github-credentials-in-git",
    "tipo": "doc"
   },
   {
-   "titulo": "GitHub CLI: manual do gh auth login",
-   "url": "https://cli.github.com/manual/gh_auth_login",
+   "titulo": "GitHub Docs: começar com o GitHub CLI",
+   "url": "https://docs.github.com/pt/github-cli/github-cli/quickstart",
    "tipo": "doc",
-   "nota": "Em inglês."
+   "nota": "O gh auth login e os primeiros comandos."
   },
   {
    "titulo": "GitHub Docs: enviar commits",
@@ -2221,70 +2221,70 @@
   },
   {
    "titulo": "Pro Git: trabalhando com remotos",
-   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Trabalhando-de-Forma-Remota",
+   "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Trabalhando-com-Reposit%C3%B3rios-Remotos",
    "tipo": "livro",
    "nota": "Em português."
   },
   {
    "titulo": "GitHub Docs: sobre ramos",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches",
+   "url": "https://docs.github.com/pt/pull-requests/reference/branches",
    "tipo": "doc"
   },
   {
    "titulo": "Pro Git: ramificação e mesclagem",
-   "url": "https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge",
+   "url": "https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas",
    "tipo": "livro",
    "nota": "Em português."
   },
   {
    "titulo": "GitHub Docs: sobre pull requests",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+   "url": "https://docs.github.com/pt/pull-requests/reference/pull-requests",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: criar um pull request",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/create-pull-requests/creating-a-pull-request",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: sobre revisões de PR",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+   "url": "https://docs.github.com/pt/pull-requests/reference/pull-request-reviews",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: comentar num PR",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: sobre merge de PR",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges",
+   "url": "https://docs.github.com/pt/pull-requests/reference/pull-request-merges",
    "tipo": "doc",
    "nota": "Os três jeitos."
   },
   {
    "titulo": "GitHub Docs: reverter um PR",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: sobre conflitos",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts",
+   "url": "https://docs.github.com/pt/pull-requests/reference/merge-conflicts",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: resolver conflito no site",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-on-github",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: resolver conflito no terminal",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: sobre issues",
-   "url": "https://docs.github.com/pt/issues/tracking-your-work-with-issues/about-issues",
+   "url": "https://docs.github.com/pt/issues/tracking-your-work-with-issues/learning-about-issues/about-issues",
    "tipo": "doc"
   },
   {
@@ -2312,12 +2312,12 @@
   },
   {
    "titulo": "GitHub Docs: sobre forks",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks",
+   "url": "https://docs.github.com/pt/pull-requests/reference/forks",
    "tipo": "doc"
   },
   {
    "titulo": "GitHub Docs: fazer um fork",
-   "url": "https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo",
+   "url": "https://docs.github.com/pt/pull-requests/how-tos/work-with-forks/fork-a-repo",
    "tipo": "doc"
   },
   {
@@ -2668,7 +2668,7 @@
         "texto": "push no main: publicar"
        },
        {
-        "texto": "schedule: hora marcada, em UTC"
+        "texto": "schedule: hora marcada, com timezone"
        },
        {
         "texto": "workflow_dispatch: botão"

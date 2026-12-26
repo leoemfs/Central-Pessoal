@@ -164,7 +164,7 @@ export function ImportCoursePage() {
 
   if (done) {
     const a = done.added;
-    const nothing = a.trilhas + a.topicos + a.paginas + a.fontes + a.mapas + a.ciclos + a.perguntas + a.questionarios + a.projeto === 0;
+    const nothing = a.trilhas + a.topicos + a.paginas + a.fontes + a.mapas + a.ciclos + a.perguntas + a.questionarios + a.projeto + done.links === 0;
     return (
       <>
         <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: 'Importar curso' }]} />
@@ -185,6 +185,7 @@ export function ImportCoursePage() {
               {a.perguntas > 0 && <li className="row">{plural(a.perguntas, 'pergunta', 'perguntas')} para revisar (entram no Revisar ao concluir cada tópico)</li>}
               {a.questionarios > 0 && <li className="row">{plural(a.questionarios, 'questionário', 'questionários')} (na folha Concluí e nas provas das trilhas)</li>}
               {a.projeto > 0 && <li className="row">Projeto do curso, no fim da página do curso</li>}
+              {done.links > 0 && <li className="row">{plural(done.links, 'link consertado', 'links consertados')} (o site mudou o endereço)</li>}
             </ul>
           )}
         </section>

@@ -13,7 +13,7 @@
 ## O que o importador já aceita (requisitos de entrada)
 | Peça do curso | Onde entra no app | Obrigatório? |
 |---|---|---|
-| `id` | Base de todos os ids. Importar de novo o mesmo `id` só **acrescenta** o que falta | sim |
+| `id` | Base de todos os ids. Importar de novo o mesmo `id` só **acrescenta** o que falta (e, desde a v0.347.1, atualiza o link de material que mudou de endereço) | sim |
 | `nome` | Nome do curso | sim |
 | `area` (`nome`, `descricao`, `catalogo`) | Área nova na Biblioteca, ou dentro de uma área do app (`catalogo`: `idiomas`, `dev`, `ia`, `prod`, `carreira`) | sim (`nome`) |
 | `temas[]` → `trilhas[]` → `topicos[]` | Biblioteca: tema › trilha › tópicos (pelo menos 1 tema, 1 trilha e 1 tópico) | sim |

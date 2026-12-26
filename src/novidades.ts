@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.347.1', date: '25/12', items: [
+    '**Cursos:** importar um curso de novo também **conserta os links** dos materiais que mudaram de endereço, sem repetir nada e sem mexer no que você escreveu.',
+  ] },
   { version: '0.347.0', date: '25/12', items: [
     '**Estudos revisado de ponta a ponta:** no **curso**, dá para seguir para a próxima trilha e tocar em **Concluí este tópico** sem precisar incluir nada no ciclo antes.',
     '**Importar Estudos:** a tela não mostra mais **"Algo deu errado"** depois de importar, e o **Desfazer** aparece.',

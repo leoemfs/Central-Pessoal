@@ -252,7 +252,7 @@ src/
 
 ## Análises
 
-- **Cursos escritos no projeto:** as partes ficam em `docs/cursos/`; `scripts/cursos.ts` junta tudo no arquivo do link direto (`public/estudos/<id>.json`). Os que todos podem adicionar (hoje, só o Inglês Completo) ficam em `src/cursosDoApp.ts` e aparecem no cartão **Curso do app**, em Importar curso. Plano: [cursos completos](docs/futuro/cursos-completos.md).
+- **Cursos escritos no projeto:** as partes ficam em `docs/cursos/`; `scripts/cursos.ts` junta tudo no arquivo do link direto (`public/estudos/<id>.json`). Os que todos podem adicionar (hoje, só o Inglês Completo) ficam em `src/cursosDoApp.ts` e aparecem no cartão **Curso do app**, em Importar curso. Site que mudou de endereço: corrige-se o link no arquivo do curso, e quem importa de novo recebe o link novo no material que já tem. Plano: [cursos completos](docs/futuro/cursos-completos.md).
 - [Simulação de uso de 2 semanas](docs/simulacao-2-semanas.md) (C24): um robô (`scripts/simulacao/`, Playwright no celular simulado) usa o app como uma pessoa fictícia, dia a dia, e confere as contas; para repetir depois de mudanças grandes: `npm run build && node scripts/simulacao/robo.cjs 15` (dias 1 a 15, uns 15 minutos).
 - [Projeto Enxuto](docs/futuro/app-enxuto.md): plano aprovado em 18/11 para tirar repetições do app (pacotes E1 a E6, custo e como acionar).
 - [Estrutura do app](docs/estrutura-do-app.md): retrato de todos os módulos, telas, funcionalidades e números (18/11/2026), com o que ainda não está implementado.

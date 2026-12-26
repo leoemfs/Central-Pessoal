@@ -24,7 +24,7 @@ Ao terminar, você consegue salvar versões com sentido, descobrir quando algo m
 > Depois desta trilha vêm **GitHub e colaboração** e **Automação e publicação**. Git avançado, Segurança e boas práticas e GitHub com IA chegam na parte 2, pelo mesmo link.
 
 ### Tópico: Controle de versão: o que é Git e o que é GitHub
-Fontes: https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o, https://docs.github.com/pt/get-started/getting-started-with-git
+Fontes: https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o, https://docs.github.com/pt/get-started/getting-started-with-git
 
 #### Explicação
 Guardar **cada versão** do projeto, saber o que mudou, quem mudou e por quê, e poder voltar atrás. É o "Ctrl+Z" do projeto inteiro, com histórico para sempre.
@@ -73,7 +73,7 @@ Abra o repositório do MyKhaos no GitHub e encontre: quantos commits ele tem, o 
 > O histórico guarda tudo. Senha que entrou no Git precisa ser trocada.
 
 ### Tópico: Instalar e configurar o Git
-Fontes: https://git-scm.com/downloads, https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o
+Fontes: https://git-scm.com/downloads, https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o
 
 #### Explicação
 Deixar o Git pronto no seu computador, com o seu nome e e-mail nos commits.
@@ -130,7 +130,7 @@ Instale o Git, configure nome e e-mail e mostre o resultado de `git config --lis
 > Num repositório público, qualquer pessoa vê o e-mail dos commits.
 
 ### Tópico: O repositório: criar, clonar e a pasta .git
-Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://github.com/leoemfs/Central-Pessoal
+Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://github.com/leoemfs/Central-Pessoal
 
 #### Explicação
 Ter um projeto sob controle do Git, seja começando do zero ou copiando um que já existe.
@@ -184,7 +184,7 @@ Clone o MyKhaos, rode `git status` e `git log --oneline -5` e anote o que aparec
 > Os arquivos ficam e o GitHub tem a cópia dele. O que não foi enviado se foi.
 
 ### Tópico: As três áreas: trabalho, preparação e histórico
-Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://learngitbranching.js.org/?locale=pt_BR
+Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://learngitbranching.js.org/?locale=pt_BR
 
 #### Explicação
 Entender o caminho de uma mudança até virar versão. É a ideia mais importante do Git.
@@ -288,7 +288,7 @@ Leia os últimos 20 commits do MyKhaos (`git log --oneline -20`) e escolha o mel
 > feat é novidade e docs é documentação.
 
 ### Tópico: Ver o histórico e as diferenças
-Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://docs.github.com/pt/repositories/working-with-files/using-files/getting-permanent-links-to-files
+Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git, https://docs.github.com/pt/repositories/working-with-files/using-files/getting-permanent-links-to-files
 
 #### Explicação
 Investigar: o que mudou, quando e por quê. Ajuda a achar quando um bug apareceu.
@@ -340,7 +340,7 @@ Use `git log -p -- src/boxes.ts` e descubra qual commit criou as Caixinhas.
 > Verde com sinal de mais é o que entrou.
 
 ### Tópico: Desfazer com segurança
-Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-coisas, https://learngitbranching.js.org/?locale=pt_BR
+Fontes: https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Desfazendo-Coisas, https://learngitbranching.js.org/?locale=pt_BR
 
 #### Explicação
 Corrigir erros sem medo e sem perder trabalho.
@@ -445,7 +445,7 @@ Escreva um `.gitignore` para um projeto Node com React e compare com o modelo of
 > O asterisco vale por qualquer nome.
 
 ### Tópico: O caminho de uma mudança no MyKhaos
-Fontes: https://github.com/leoemfs/Central-Pessoal, https://docs.github.com/pt/get-started/getting-started-with-git, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+Fontes: https://github.com/leoemfs/Central-Pessoal, https://docs.github.com/pt/get-started/getting-started-with-git, https://docs.github.com/pt/pull-requests/reference/pull-requests
 
 #### Explicação
 Juntar tudo da trilha e ver o fluxo real, do pedido até o app atualizado no seu celular.
@@ -552,7 +552,7 @@ Ao terminar, você consegue abrir um pull request, entender o que ele muda, revi
 > Para praticar, você vai criar um repositório só seu, o **treino-github** (na segunda aula). Pode errar à vontade nele: ninguém depende desse projeto.
 
 ### Tópico: Sua conta: e-mail, senha e verificação em duas etapas
-Fontes: https://docs.github.com/pt/get-started/start-your-journey/creating-an-account-on-github, https://docs.github.com/pt/authentication/securing-your-account-with-two-factor-authentication-2fa, https://docs.github.com/pt/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address
+Fontes: https://docs.github.com/pt/account-and-profile/how-tos/account-management/creating-an-account-on-github, https://docs.github.com/pt/authentication/securing-your-account-with-two-factor-authentication-2fa, https://docs.github.com/pt/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address
 
 #### Explicação
 A conta do GitHub guarda os seus projetos e **assina** o que você faz. Quem entra nela pode mudar o app que você publica, então vale cuidar dela como cuida da conta do banco.
@@ -617,7 +617,7 @@ Ao abrir um arquivo, três botões resolvem quase tudo:
 - **Blame**: quem mudou cada linha por último;
 - **History**: todas as versões daquele arquivo.
 
-No computador, a tecla **T** abre a busca de arquivos pelo nome. No celular, o aplicativo GitHub mostra as mesmas partes numa lista.
+No computador, a tecla **T** abre a busca de arquivos pelo nome. Em tela estreita, as últimas abas ficam escondidas num menu. No celular, o aplicativo GitHub mostra as mesmas partes numa lista.
 
 #### Exemplo
 No repositório do MyKhaos, abra `src/finance.ts` e toque em **History**. Cada linha é um commit que mexeu nas contas do app, com a data e a mensagem. Toque numa delas para ver, em verde e vermelho, o que mudou.
@@ -657,14 +657,14 @@ Resultado do passo 2: `src/boxes.ts`, as regras das caixinhas, e `src/boxes.test
 > Sem isso, o link aponta para a versão mais nova do arquivo, que muda.
 
 ### Tópico: Conectar o computador: HTTPS, chave SSH e gh
-Fontes: https://docs.github.com/pt/get-started/getting-started-with-git/about-remote-repositories, https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/about-ssh, https://docs.github.com/pt/get-started/getting-started-with-git/caching-your-github-credentials-in-git, https://cli.github.com/manual/gh_auth_login
+Fontes: https://docs.github.com/pt/get-started/git-basics/about-remote-repositories, https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/about-ssh, https://docs.github.com/pt/get-started/git-basics/caching-your-github-credentials-in-git, https://docs.github.com/pt/github-cli/github-cli/quickstart
 
 #### Explicação
 Para enviar commits, o seu computador precisa provar que é você. **A senha da conta não serve** para isso: o GitHub parou de aceitá-la no Git em 2021.
 
 Há três jeitos:
-- **HTTPS com gerenciador de credenciais**: o endereço começa com `https://`. No primeiro envio, abre uma janela do navegador, você entra e o computador lembra. O Git for Windows já vem com ele. É o melhor para começar.
-- **GitHub CLI (gh)**: um programa do GitHub para o terminal. O comando `gh auth login` faz as perguntas e deixa tudo pronto.
+- **HTTPS com gerenciador de credenciais** (Git Credential Manager): o endereço começa com `https://`. No primeiro envio, abre uma janela do navegador, você entra e o computador lembra. O Git for Windows já vem com ele. É o melhor para começar.
+- **GitHub CLI (gh)**: um programa do GitHub para o terminal, instalado à parte. O comando `gh auth login` faz as perguntas e deixa tudo pronto.
 - **SSH**: o endereço começa com `git@github.com:`. Você cria um par de chaves e põe a **pública** na conta. A **privada** nunca sai do computador.
 
 O nome do endereço guardado no projeto é **remoto**. O principal se chama **origin**.
@@ -712,7 +712,7 @@ Resultado do passo 3: uma é o endereço de onde o Git busca, a outra é para on
 > O de SSH começaria com git@github.com.
 
 ### Tópico: Enviar e receber: push, fetch e pull
-Fontes: https://docs.github.com/pt/get-started/using-git/pushing-commits-to-a-remote-repository, https://docs.github.com/pt/get-started/using-git/getting-changes-from-a-remote-repository, https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Trabalhando-de-Forma-Remota
+Fontes: https://docs.github.com/pt/get-started/using-git/pushing-commits-to-a-remote-repository, https://docs.github.com/pt/get-started/using-git/getting-changes-from-a-remote-repository, https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Trabalhando-com-Reposit%C3%B3rios-Remotos
 
 #### Explicação
 O seu computador e o GitHub têm **duas cópias** do projeto. Elas só se falam quando você manda:
@@ -781,7 +781,7 @@ Resultado do passo 2: ainda não. O fetch só avisa que há novidade.
 > Commit salva no seu computador. Quem envia é o push.
 
 ### Tópico: Ramos: trabalhar sem mexer no que está no ar
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches, https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge, https://learngitbranching.js.org/?locale=pt_BR
+Fontes: https://docs.github.com/pt/pull-requests/reference/branches, https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas, https://learngitbranching.js.org/?locale=pt_BR
 
 #### Explicação
 Um **ramo** (branch) é uma linha de trabalho separada. Você muda o que quiser nele e o **main** continua igual até você juntar.
@@ -838,7 +838,7 @@ Resultado do passo 3: não está. Ela aparece de novo no passo 4, porque o Git t
 > Diz o assunto, sem espaço e sem acento.
 
 ### Tópico: O pull request: propor uma mudança
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request, https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged, https://www.youtube.com/watch?v=glUSV7MSDo4
+Fontes: https://docs.github.com/pt/pull-requests/reference/pull-requests, https://docs.github.com/pt/pull-requests/how-tos/create-pull-requests/creating-a-pull-request, https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged, https://www.youtube.com/watch?v=glUSV7MSDo4
 
 #### Explicação
 Um **pull request**, ou PR, é um pedido: "olhem o que mudei neste ramo; posso juntar ao main?". Ele não muda nada sozinho. Fica aberto para conversa, testes e revisão até alguém **mesclar** ou **fechar**.
@@ -904,7 +904,7 @@ Quem lê sabe o que era, o que mudou e no que confiar, sem abrir o código.
 > É a aba mais importante para quem revisa.
 
 ### Tópico: Revisar um PR com calma
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request, https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged
+Fontes: https://docs.github.com/pt/pull-requests/reference/pull-request-reviews, https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request, https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged
 
 #### Explicação
 Revisar é responder a duas perguntas: **isso faz o que prometeu?** e **isso quebra alguma coisa?** Você não precisa saber programar para fazer uma boa revisão.
@@ -961,7 +961,7 @@ Um PR diz "muda a cor do botão", mas a lista de arquivos mostra `src/data.ts`, 
 > Se o arquivo mudar depois, a marca sai sozinha.
 
 ### Tópico: Mesclar: os três jeitos
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request, https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge
+Fontes: https://docs.github.com/pt/pull-requests/reference/pull-request-merges, https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request, https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas
 
 #### Explicação
 Mesclar (merge) é aceitar o PR: as mudanças entram na base. O botão verde tem uma setinha com até três opções:
@@ -1019,7 +1019,7 @@ Resultado: com squash entra um commit. Com merge commit entram os três e mais o
 > Os quatro do ramo e mais um, que marca a junção.
 
 ### Tópico: Conflitos: entender e resolver
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line, https://www.youtube.com/watch?v=PsKJbdGtQYc
+Fontes: https://docs.github.com/pt/pull-requests/reference/merge-conflicts, https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-on-github, https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line, https://www.youtube.com/watch?v=PsKJbdGtQYc
 
 #### Explicação
 Conflito acontece quando **a mesma parte** do mesmo arquivo mudou nos dois ramos. O Git não sabe qual versão vale e pergunta. Não é erro, e nada se perdeu.
@@ -1034,6 +1034,8 @@ Total de dezembro
 ```
 - Entre `<<<<<<<` e `=======` está a versão do ramo em que você está.
 - Entre `=======` e `>>>>>>>` está a versão que está chegando.
+
+No site, no lugar de **HEAD** pode aparecer o nome do ramo. O sentido é o mesmo.
 
 Resolver é **escolher o texto final** e apagar as três linhas de marca. Pode ser um lado, o outro ou uma mistura.
 
@@ -1088,7 +1090,7 @@ Duas conversas do Claude mudaram a primeira linha da lista de novidades. A solu�
 > As marcas são texto comum: se ficarem, vão junto para o app.
 
 ### Tópico: Issues: anotar, organizar e fechar sozinho
-Fontes: https://docs.github.com/pt/issues/tracking-your-work-with-issues/about-issues, https://docs.github.com/pt/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue, https://docs.github.com/pt/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
+Fontes: https://docs.github.com/pt/issues/tracking-your-work-with-issues/learning-about-issues/about-issues, https://docs.github.com/pt/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue, https://docs.github.com/pt/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
 
 #### Explicação
 Uma **issue** é um cartão: um defeito, uma ideia ou uma tarefa, com conversa e histórico. É a memória do projeto, para nada depender de lembrar.
@@ -1213,7 +1215,7 @@ Este curso também é Markdown: os títulos, as listas e as caixas de dica que v
 > Público quer dizer que dá para ler. Quem permite usar é a licença.
 
 ### Tópico: Fork: participar do projeto dos outros
-Fontes: https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks, https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo, https://docs.github.com/pt/get-started/exploring-projects-on-github/contributing-to-a-project, https://www.youtube.com/watch?v=b32O0dJkUHE
+Fontes: https://docs.github.com/pt/pull-requests/reference/forks, https://docs.github.com/pt/pull-requests/how-tos/work-with-forks/fork-a-repo, https://docs.github.com/pt/get-started/exploring-projects-on-github/contributing-to-a-project, https://www.youtube.com/watch?v=b32O0dJkUHE
 
 #### Explicação
 Num projeto que não é seu, você não pode enviar um ramo. O caminho é o **fork**: uma cópia do repositório inteiro **na sua conta**, onde você manda.
@@ -1398,7 +1400,7 @@ jobs:
   testes:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - run: npm ci
     - run: npm test
 ```
@@ -1415,8 +1417,10 @@ Um step é de um destes dois tipos:
 
 Se um step falha, os seguintes não rodam e o job fica vermelho.
 
+O `@v7` é a versão da action. Ela muda com o tempo: a aula **Actions prontas** mostra como conferir.
+
 #### Exemplo
-O arquivo acima é quase o `testes.yml` do MyKhaos. Em português: "em todo PR, pegue uma máquina Linux, baixe o projeto, instale as bibliotecas e rode os testes".
+O arquivo acima é quase o `testes.yml` do MyKhaos, com uma versão mais nova da action. Em português: "em todo PR, pegue uma máquina Linux, baixe o projeto, instale as bibliotecas e rode os testes".
 
 #### Exercício
 1. Abra `.github/workflows/testes.yml` no MyKhaos. Quais linhas ele tem a mais do que o exemplo?
@@ -1469,16 +1473,19 @@ O bloco `on` escolhe os momentos. Os mais usados:
 - `push`: quando chegam commits. Dá para limitar a um ramo;
 - `pull_request`: quando um PR abre ou recebe commits;
 - `workflow_dispatch`: cria o botão **Run workflow**, para rodar à mão;
-- `schedule`: em horário marcado, como todo dia de manhã.
+- `schedule`: em horário marcado, como toda segunda de manhã.
 ```
 on:
   push:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '30 11 * * 1'
+  - cron: '30 8 * * 1'
+    timezone: America/Sao_Paulo
 ```
-O `cron` tem cinco partes: **minuto, hora, dia do mês, mês e dia da semana**. O asterisco quer dizer "todos". O horário padrão é o **UTC**, três horas à frente de Brasília. O exemplo roda toda segunda, às 11h30 UTC, ou 8h30 em Brasília.
+O `cron` tem cinco partes: **minuto, hora, dia do mês, mês e dia da semana** (0 é domingo). O asterisco quer dizer "todos". O exemplo roda toda segunda, às 8h30 de Brasília.
+
+A linha `timezone` diz em que fuso a hora está escrita. **Sem ela, vale o UTC**, três horas à frente de Brasília: para rodar às 8h30, você escreveria 11h30.
 
 Dá para filtrar por arquivo com `paths`. Assim, mudar só um texto não dispara os testes.
 
@@ -1486,25 +1493,30 @@ Dá para filtrar por arquivo com `paths`. Assim, mudar só um texto não dispara
 O workflow de publicar do MyKhaos usa `push` no `main` e `workflow_dispatch`. O primeiro publica depois de cada merge. O segundo permite publicar de novo à mão, se algo falhar no meio.
 
 #### Cuidados
-- O horário marcado pode **atrasar** quando o GitHub está cheio. Fuja da hora cheia.
+- O horário marcado pode **atrasar**, ou até não rodar, quando o GitHub está cheio. Fuja da hora cheia.
 - Num repositório público parado há 60 dias, o GitHub desliga os horários marcados.
 - O menor intervalo é de 5 minutos.
+- O horário marcado e o botão **Run workflow** só valem quando o arquivo está no ramo principal.
 
 #### Exercício
-1. Escreva o cron para rodar todo dia às 7h15 de Brasília.
-2. Escreva outro para o dia 1 de cada mês, às 9h de Brasília.
-3. No treino-github, acrescente `workflow_dispatch` ao `ola.yml` e rode pelo botão.
+1. Escreva o cron para rodar todo dia às 7h15 de Brasília, com a linha `timezone`.
+2. Escreva o mesmo horário **sem** a linha `timezone`.
+3. Escreva outro para o dia 1 de cada mês, às 9h, com a linha `timezone`.
+4. No treino-github, abra o `ola.yml`, troque `on: push` por um `on:` com duas linhas embaixo, `push:` e `workflow_dispatch:`, e rode pelo botão.
 
-Resultados: `15 10 * * *` e `0 12 1 * *`.
+Resultados:
+- passo 1: `15 7 * * *`
+- passo 2: `15 10 * * *`
+- passo 3: `0 9 1 * *`
 
 > Dica: ponha `workflow_dispatch` em quase todo workflow. Um dia você vai querer rodar de novo sem precisar inventar um commit.
 
 #### Prompt para praticar
-> Vou dizer em português quando quero que uma tarefa rode. Escreva o bloco on do GitHub Actions, com o cron em UTC para o horário de Brasília, e explique cada parte. Quero: [descreva o horário]
+> Vou dizer em português quando quero que uma tarefa rode. Escreva o bloco on do GitHub Actions, com o cron e a linha timezone para o horário de Brasília, e explique cada parte. Quero: [descreva o horário]
 
 #### Perguntas
 - O que o workflow_dispatch cria? | Um botão para rodar à mão
-- Em que fuso o cron conta por padrão? | UTC, três horas à frente de Brasília
+- Em que fuso o cron conta sem a linha timezone? | UTC, três horas à frente de Brasília
 - Quais são as cinco partes do cron? | Minuto, hora, dia do mês, mês e dia da semana
 
 #### Questionário
@@ -1513,11 +1525,11 @@ Resultados: `15 10 * * *` e `0 12 1 * *`.
 - [ ] push no main
 - [ ] schedule
 > No push do main, a mudança já entrou.
-2. Um cron diz 0 12 * * *. Que horas são em Brasília?
+2. Um cron diz 0 12 * * *, sem a linha timezone. Que horas são em Brasília?
 - [ ] 12h
 - [ ] 15h
 - [x] 9h
-> O horário está em UTC. Tire três horas.
+> Sem timezone, o horário está em UTC. Tire três horas.
 3. A tarefa marcada para meio-dia em ponto roda às 12h10. O que houve?
 - [ ] Erro no arquivo
 - [ ] Falta de permissão
@@ -1545,7 +1557,7 @@ As máquinas mais usadas são três: `ubuntu-latest` (Linux), `windows-latest` e
 
 ##### Quanto custa
 - **Repositório público**: as máquinas comuns são gratuitas.
-- **Repositório privado**: a conta gratuita tem uma cota de minutos por mês. Passou, para ou cobra, conforme o limite que você definiu.
+- **Repositório privado**: a conta gratuita tem uma cota por mês, contada em dólares. Em dezembro de 2026 eram 12 dólares, uns 2.000 minutos de Linux. Windows gasta mais, e Mac, dez vezes mais. Acabou a cota, os jobs param. Só há cobrança se você cadastrou um cartão.
 
 Dois ajustes evitam desperdício:
 - `timeout-minutes: 10` derruba um job travado. Sem ele, o limite é de 6 horas;
@@ -1592,8 +1604,8 @@ Fontes: https://github.com/marketplace?type=actions, https://docs.github.com/pt/
 #### Explicação
 Uma **action** é uma peça pronta que você encaixa com `uses`. O endereço tem três partes: `dono/nome@versão`.
 ```
-- uses: actions/checkout@v4
-- uses: actions/setup-node@v4
+- uses: actions/checkout@v7
+- uses: actions/setup-node@v7
   with:
     node-version: 22
     cache: npm
@@ -1609,14 +1621,19 @@ As que você mais vai ver, todas do próprio GitHub:
 ##### Cuidado com quem escreve
 Uma action roda **dentro do seu projeto** e pode ler o que está nele. Antes de usar uma de fora, veja quem fez, quantas pessoas usam e quando foi atualizada.
 
-A versão `@v4` é uma etiqueta, e o dono pode movê-la. Para travar de verdade, use o código completo do commit no lugar dela. Nas do GitHub, a etiqueta costuma bastar. Nas de desconhecidos, prefira o código.
+A versão `@v7` é uma etiqueta, e o dono pode movê-la. Para travar de verdade, use o código completo do commit no lugar dela. Nas do GitHub, a etiqueta costuma bastar. Nas de desconhecidos, prefira o código.
+
+##### Qual versão usar
+Os números desta trilha são de dezembro de 2026. Na página de cada action, em **Releases**, está o mais novo. Copiou um workflow antigo da internet? Confira os números antes de usar.
 
 #### Exemplo
 Os dois workflows do MyKhaos só usam actions de `actions/`, o dono oficial. São quatro ao todo: `checkout`, `setup-node`, `upload-pages-artifact` e `deploy-pages`. Nenhuma de terceiros.
 
+Em dezembro de 2026, cada execução mostrava um aviso amarelo: **Node.js 20 is deprecated**. O motivo: `checkout` e `setup-node` ainda estavam na versão 4, feita para um Node antigo. Tudo funcionava, mas era hora de trocar o número.
+
 #### Exercício
 1. Conte as linhas `uses` dos dois workflows do MyKhaos. Quantas são? E quantas actions **diferentes**?
-2. Abra a página do `actions/checkout` e veja qual é a versão mais nova.
+2. Abra a página do `actions/checkout`, em **Releases**, e veja a versão mais nova. É a mesma que o MyKhaos usa?
 3. Procure no **Marketplace** uma action que comente em PRs. Você confiaria nela? Diga por quê.
 
 Resultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos dois arquivos.
@@ -1637,7 +1654,7 @@ Resultado do passo 1: seis linhas, quatro actions diferentes. Duas aparecem nos 
 - [ ] Ela só funciona no Windows
 - [x] Ela roda dentro do seu projeto e pode ler o que há nele
 > O que ela faz tem o mesmo alcance do seu workflow.
-2. Na linha actions/setup-node@v4, o que é o v4?
+2. Na linha actions/setup-node@v7, o que é o v7?
 - [x] A versão da action
 - [ ] A versão do Node
 - [ ] O número de máquinas
@@ -1665,8 +1682,8 @@ jobs:
   testes:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version: 22
         cache: npm
@@ -1737,7 +1754,7 @@ Os motivos mais comuns:
 - "permission denied" ou 403: falta permissão;
 - "timeout" ou erro de rede: problema passageiro.
 
-Só no último caso vale **Re-run failed jobs**, que roda de novo só o que falhou. Repetir um teste que falhou de verdade dá o mesmo resultado.
+Só no último caso vale **Re-run failed jobs**, que roda de novo só o que falhou, até 30 dias depois. Repetir um teste que falhou de verdade dá o mesmo resultado.
 
 #### Exemplo
 ```
@@ -1862,7 +1879,7 @@ A máquina some no fim do job. Há dois jeitos de guardar coisas, com motivos di
 
 **Artefato**: guarda o **resultado**, para você baixar ou para outro job usar.
 ```
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: app-montado
     path: dist
@@ -1976,15 +1993,15 @@ O MyKhaos está em `leoemfs.github.io/Central-Pessoal/`. O começo é o usuário
 Fontes: https://docs.github.com/pt/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages, https://github.com/leoemfs/Central-Pessoal/tree/main/.github/workflows, https://github.com/actions/deploy-pages, https://www.youtube.com/watch?v=vh4XtEmOp8k
 
 #### Explicação
-Este é o caminho completo, o mesmo do MyKhaos, em dois jobs.
+Este é o caminho completo, em dois jobs. É o mesmo do MyKhaos, só que com versões mais novas das actions.
 
 ##### 1. Montar
 ```
 build:
   runs-on: ubuntu-latest
   steps:
-  - uses: actions/checkout@v4
-  - uses: actions/setup-node@v4
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
     with:
       node-version: 22
       cache: npm
@@ -1992,7 +2009,7 @@ build:
   - run: npm test
   - run: npm run build
 ```
-O `npm run build` cria a pasta `dist` com o app pronto. Falta um step, o último: `uses: actions/upload-pages-artifact@v3`, com `path: dist`. Ele guarda essa pasta para o outro job.
+O `npm run build` cria a pasta `dist` com o app pronto. Falta um step, o último: `uses: actions/upload-pages-artifact@v5`, com `path: dist`. Ele guarda essa pasta para o outro job.
 
 ##### 2. Pôr no ar
 ```
@@ -2002,7 +2019,7 @@ deploy:
   environment:
     name: github-pages
   steps:
-  - uses: actions/deploy-pages@v4
+  - uses: actions/deploy-pages@v5
 ```
 O `needs: build` garante que só publica se tudo passou. O `environment` registra cada publicação, com data e endereço.
 
@@ -2143,49 +2160,49 @@ Resposta: dist
 > O app está procurando os arquivos na pasta errada.
 
 # Materiais
-- [Pro Git, cap. 1: Começando](https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o) | livro | Livro oficial e gratuito, em português.
-- [Pro Git, cap. 2: Fundamentos de Git](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Obtendo-um-Reposit%C3%B3rio-Git) | livro
+- [Pro Git, cap. 1: Começando](https://git-scm.com/book/pt-br/v2/Primeiros-Passos-Sobre-Controle-de-Vers%C3%A3o) | livro | Livro oficial e gratuito, em português.
+- [Pro Git, cap. 2: Fundamentos de Git](https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Obtendo-um-Reposit%C3%B3rio-Git) | livro
 - [Git: download e instalação](https://git-scm.com/downloads) | site
 - [GitHub Docs: começar com o Git](https://docs.github.com/pt/get-started/getting-started-with-git) | doc | Documentação oficial, em português.
 - [GitHub Docs: ignorar arquivos](https://docs.github.com/pt/get-started/getting-started-with-git/ignoring-files) | doc
 - [Modelos de .gitignore](https://github.com/github/gitignore) | site
-- [Pro Git: desfazendo coisas](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-coisas) | livro
+- [Pro Git: desfazendo coisas](https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Desfazendo-Coisas) | livro
 - [Learn Git Branching (jogo interativo)](https://learngitbranching.js.org/?locale=pt_BR) | curso | Aprende jogando, em português.
 - [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) | site | Um padrão para mensagens de commit.
 - [O repositório do MyKhaos](https://github.com/leoemfs/Central-Pessoal) | site | O seu próprio projeto, para praticar lendo. No GitHub, ele se chama Central-Pessoal.
-- [GitHub Docs: criar uma conta](https://docs.github.com/pt/get-started/start-your-journey/creating-an-account-on-github) | doc | O começo, passo a passo.
+- [GitHub Docs: criar uma conta](https://docs.github.com/pt/account-and-profile/how-tos/account-management/creating-an-account-on-github) | doc | O começo, passo a passo.
 - [GitHub Docs: verificação em duas etapas](https://docs.github.com/pt/authentication/securing-your-account-with-two-factor-authentication-2fa) | doc | Aplicativo, passkey e códigos de recuperação.
-- [GitHub Docs: e-mail dos commits](https://docs.github.com/pt/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address) | doc | Como usar o endereço noreply.
+- [GitHub Docs: e-mail dos commits](https://docs.github.com/pt/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) | doc | Como usar o endereço noreply.
 - [GitHub Docs: sobre repositórios](https://docs.github.com/pt/repositories/creating-and-managing-repositories/about-repositories) | doc
 - [GitHub Docs: atalhos do teclado](https://docs.github.com/pt/get-started/accessibility/keyboard-shortcuts) | doc | T, Y e muitos outros.
 - [GitHub Docs: link que não muda](https://docs.github.com/pt/repositories/working-with-files/using-files/getting-permanent-links-to-files) | doc
 - [PRs já mesclados do MyKhaos](https://github.com/leoemfs/Central-Pessoal/pulls?q=is%3Apr+is%3Amerged) | site | Para treinar a leitura e a revisão.
 - [Os workflows do MyKhaos](https://github.com/leoemfs/Central-Pessoal/tree/main/.github/workflows) | site | Os dois arquivos usados como exemplo na trilha.
-- [GitHub Docs: repositórios remotos](https://docs.github.com/pt/get-started/getting-started-with-git/about-remote-repositories) | doc | HTTPS ou SSH.
+- [GitHub Docs: repositórios remotos](https://docs.github.com/pt/get-started/git-basics/about-remote-repositories) | doc | HTTPS ou SSH.
 - [GitHub Docs: sobre SSH](https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/about-ssh) | doc
-- [GitHub Docs: guardar o login no Git](https://docs.github.com/pt/get-started/getting-started-with-git/caching-your-github-credentials-in-git) | doc
-- [GitHub CLI: manual do gh auth login](https://cli.github.com/manual/gh_auth_login) | doc | Em inglês.
+- [GitHub Docs: guardar o login no Git](https://docs.github.com/pt/get-started/git-basics/caching-your-github-credentials-in-git) | doc
+- [GitHub Docs: começar com o GitHub CLI](https://docs.github.com/pt/github-cli/github-cli/quickstart) | doc | O gh auth login e os primeiros comandos.
 - [GitHub Docs: enviar commits](https://docs.github.com/pt/get-started/using-git/pushing-commits-to-a-remote-repository) | doc
 - [GitHub Docs: buscar mudanças](https://docs.github.com/pt/get-started/using-git/getting-changes-from-a-remote-repository) | doc | fetch, merge e pull.
-- [Pro Git: trabalhando com remotos](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Trabalhando-de-Forma-Remota) | livro | Em português.
-- [GitHub Docs: sobre ramos](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches) | doc
-- [Pro Git: ramificação e mesclagem](https://git-scm.com/book/pt-br/v2/Branches-no-Git-O-b%C3%A1sico-de-Ramifica%C3%A7%C3%A3o-Branch-e-Mesclagem-Merge) | livro | Em português.
-- [GitHub Docs: sobre pull requests](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) | doc
-- [GitHub Docs: criar um pull request](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request) | doc
-- [GitHub Docs: sobre revisões de PR](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews) | doc
-- [GitHub Docs: comentar num PR](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request) | doc
-- [GitHub Docs: sobre merge de PR](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) | doc | Os três jeitos.
-- [GitHub Docs: reverter um PR](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request) | doc
-- [GitHub Docs: sobre conflitos](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts) | doc
-- [GitHub Docs: resolver conflito no site](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github) | doc
-- [GitHub Docs: resolver conflito no terminal](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line) | doc
-- [GitHub Docs: sobre issues](https://docs.github.com/pt/issues/tracking-your-work-with-issues/about-issues) | doc
+- [Pro Git: trabalhando com remotos](https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Trabalhando-com-Reposit%C3%B3rios-Remotos) | livro | Em português.
+- [GitHub Docs: sobre ramos](https://docs.github.com/pt/pull-requests/reference/branches) | doc
+- [Pro Git: ramificação e mesclagem](https://git-scm.com/book/pt-br/v2/Ramifica%C3%A7%C3%A3o-Branching-no-Git-Ramifica%C3%A7%C3%A3o-Branching-e-Mesclagem-Merging-B%C3%A1sicas) | livro | Em português.
+- [GitHub Docs: sobre pull requests](https://docs.github.com/pt/pull-requests/reference/pull-requests) | doc
+- [GitHub Docs: criar um pull request](https://docs.github.com/pt/pull-requests/how-tos/create-pull-requests/creating-a-pull-request) | doc
+- [GitHub Docs: sobre revisões de PR](https://docs.github.com/pt/pull-requests/reference/pull-request-reviews) | doc
+- [GitHub Docs: comentar num PR](https://docs.github.com/pt/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request) | doc
+- [GitHub Docs: sobre merge de PR](https://docs.github.com/pt/pull-requests/reference/pull-request-merges) | doc | Os três jeitos.
+- [GitHub Docs: reverter um PR](https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request) | doc
+- [GitHub Docs: sobre conflitos](https://docs.github.com/pt/pull-requests/reference/merge-conflicts) | doc
+- [GitHub Docs: resolver conflito no site](https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-on-github) | doc
+- [GitHub Docs: resolver conflito no terminal](https://docs.github.com/pt/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line) | doc
+- [GitHub Docs: sobre issues](https://docs.github.com/pt/issues/tracking-your-work-with-issues/learning-about-issues/about-issues) | doc
 - [GitHub Docs: ligar um PR a uma issue](https://docs.github.com/pt/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue) | doc | Closes, Fixes e Resolves.
 - [GitHub Docs: sobre o Projects](https://docs.github.com/pt/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) | doc | Quadro, tabela e linha do tempo.
 - [GitHub Docs: sobre o README](https://docs.github.com/pt/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) | doc
 - [GitHub Docs: Markdown básico](https://docs.github.com/pt/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) | doc | Todos os sinais, com exemplos.
-- [GitHub Docs: sobre forks](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks) | doc
-- [GitHub Docs: fazer um fork](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) | doc
+- [GitHub Docs: sobre forks](https://docs.github.com/pt/pull-requests/reference/forks) | doc
+- [GitHub Docs: fazer um fork](https://docs.github.com/pt/pull-requests/how-tos/work-with-forks/fork-a-repo) | doc
 - [GitHub Docs: contribuir com um projeto](https://docs.github.com/pt/get-started/exploring-projects-on-github/contributing-to-a-project) | doc | Do fork ao PR.
 - [GitHub Docs: entender o Actions](https://docs.github.com/pt/actions/get-started/understand-github-actions) | doc | As peças e como se encaixam.
 - [GitHub Docs: começo rápido do Actions](https://docs.github.com/pt/actions/get-started/quickstart) | doc | O primeiro workflow, pelo site.
@@ -2270,7 +2287,7 @@ Resposta: dist
   - Quando roda (on)
     - pull_request: testar antes
     - push no main: publicar
-    - schedule: hora marcada, em UTC
+    - schedule: hora marcada, com timezone
     - workflow_dispatch: botão
   - Como roda
     - job: uma máquina nova
