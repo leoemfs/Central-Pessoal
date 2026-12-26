@@ -2145,9 +2145,9 @@ mutter    resmungar
 
 Nem todo advérbio é culpado. `She smiled sadly` fica: sorriso triste é uma surpresa, e nenhum verbo diz isso.
 
-**E `said` é seu amigo.** Em diálogo, ele some, e é para sumir. `"Hello," he exclaimed joyfully` chama mais atenção que o "hello".
+**E "said" é seu amigo.** Em diálogo, ele some, e é para sumir. `"Hello," he exclaimed joyfully` chama mais atenção que o "hello".
 
-**O outro ladrão é o `there was`.** `There was a dog in the garden` só informa. `A dog owned the garden` já começou a história.
+**O outro ladrão é o "there was".** `There was a dog in the garden` só informa. `A dog owned the garden` já começou a história.
 
 #### Exemplo
 ```
@@ -2469,7 +2469,7 @@ Respostas possíveis da segunda: `as cold as a hospital floor`; `as busy as a ph
 Fontes: https://dictionary.cambridge.org/dictionary/english/pastiche, https://www.youtube.com/watch?v=k7NEI7ELFv4, https://www.youtube.com/watch?v=y4O2jkqS7RU, https://www.youtube.com/watch?v=fkwKFhZpDY4
 
 #### Explicação
-Boston, por volta de 1720. Um rapaz de uns quinze anos, aprendiz de gráfica, quer escrever bem e não tem professor. Compra um volume de uma revista inglesa, a *Spectator*, e inventa um método. O nome dele era **Benjamin Franklin**, e ele contou tudo na autobiografia:
+Boston, por volta de 1720. Um rapaz de uns quinze anos, aprendiz de gráfica, quer escrever bem e não tem professor. Compra um volume de uma revista inglesa, a "Spectator", e inventa um método. O nome dele era **Benjamin Franklin**, e ele contou tudo na autobiografia:
 
 1. leu um texto de que gostava e anotou **uma pista por frase**, bem curta
 2. guardou por uns dias
@@ -3241,7 +3241,7 @@ Fontes: https://dictionary.cambridge.org/dictionary/english/arvo, https://www.yo
 #### Explicação
 **Austrália.** Três chaves:
 
-**1. A vogal de `day` abre:** "dái". `Mate` é quase "máit". Achou essa, achou metade.
+**1. A vogal de "day" abre:** "dái". `Mate` é quase "máit". Achou essa, achou metade.
 
 **2. Tudo ganha diminutivo:**
 ```

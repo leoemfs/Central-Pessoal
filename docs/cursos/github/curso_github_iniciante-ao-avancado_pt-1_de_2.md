@@ -348,7 +348,7 @@ Corrigir erros sem medo e sem perder trabalho.
 - **Mudança não preparada:** `git restore arquivo` volta ao último commit (perde a edição).
 - **Tirar da preparação:** `git restore --staged arquivo`.
 - **Commit já enviado:** `git revert <commit>` cria um commit novo que desfaz o antigo. O histórico continua honesto. **É o jeito seguro.**
-- **`git reset`:** volta o ramo para trás. Com `--hard`, apaga mudanças. Use só em commits que **ninguém mais tem**.
+- **Voltar o ramo:** `git reset` leva o ramo para trás. Com `--hard`, apaga mudanças. Use só em commits que **ninguém mais tem**.
 - **Salvar para depois:** `git stash` guarda as mudanças e `git stash pop` traz de volta.
 
 #### Exemplo

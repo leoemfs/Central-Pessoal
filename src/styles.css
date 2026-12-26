@@ -6102,20 +6102,23 @@ a.row {
   color: var(--accent-text);
   text-decoration: underline;
 }
-.ed-content code {
+.ed-content code,
+.rich-view code {
   font-family: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace;
   font-size: 0.9em;
   background: var(--raised);
   border-radius: 5px;
   padding: 1px 5px;
 }
-.ed-content pre {
+.ed-content pre,
+.rich-view pre {
   background: var(--raised);
   border-radius: var(--radius-sm);
   padding: 12px;
   overflow-x: auto;
 }
-.ed-content pre code {
+.ed-content pre code,
+.rich-view pre code {
   background: none;
   padding: 0;
 }
@@ -18616,14 +18619,14 @@ body:not(.no-glass) .mj-wins {
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  padding: 6px 0;
 }
 .st-project-items li.done span {
   text-decoration: line-through;
   color: var(--muted);
 }
-.st-project-text {
-  white-space: pre-line;
-  margin: 0;
+.st-project-text strong {
+  color: var(--text);
 }
 .st-rev-head {
   display: flex;

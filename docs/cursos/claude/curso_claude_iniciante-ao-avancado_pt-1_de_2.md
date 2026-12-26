@@ -2194,10 +2194,10 @@ Cada aula tem a explicação, um **exemplo**, **cuidados**, um **exercício**, u
 
 Conferido na documentação oficial em 24/12/2026.
 
-> Se você nunca conversou com o Claude, faça antes **Fundamentos** e **Conversar bem**. As trilhas Construir com a API e Fluxo profissional chegam na parte 2, pelo mesmo link.
+> Se você nunca conversou com o Claude, faça antes **Fundamentos** e **Conversar bem**. Depois desta, siga com **Usar o Claude gastando menos**, **Construir com a API** e **Fluxo profissional**.
 
 ### Tópico: O que é o Claude Code e onde usar
-Fontes: https://code.claude.com/docs/en/overview, https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/overview, https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 O Claude Code é um assistente que **trabalha dentro do seu projeto**: lê os arquivos, edita, roda comandos e testes, e usa o Git. Você conversa em português e ele age, pedindo permissão quando precisa.
@@ -2245,7 +2245,7 @@ Liste 3 tarefas do MyKhaos que você já pediu e diga, para cada uma, que ferram
 > Ele erra. A prova é o teste passar e a tela funcionar.
 
 ### Tópico: Instalar e a primeira sessão no computador
-Fontes: https://code.claude.com/docs/en/overview
+Fontes: https://code.claude.com/docs/pt/overview
 
 #### Explicação
 Ter o Claude Code no seu computador para estudar e mexer no projeto com calma, vendo cada passo.
@@ -2300,7 +2300,7 @@ Instale, clone o MyKhaos e peça o tour. Anote 3 coisas que você não sabia sob
 > Ler e perguntar não quebra nada.
 
 ### Tópico: Como pedir: explorar, planejar, fazer e conferir
-Fontes: https://code.claude.com/docs/en/common-workflows
+Fontes: https://code.claude.com/docs/pt/common-workflows
 
 #### Explicação
 Conseguir bons resultados de primeira. O jeito de pedir muda tudo.
@@ -2355,7 +2355,7 @@ Reescreva um pedido antigo seu ao Claude no formato: o que, onde, por que e "pro
 > Tarefas misturadas viram resultados misturados.
 
 ### Tópico: CLAUDE.md: as instruções do projeto
-Fontes: https://code.claude.com/docs/en/memory
+Fontes: https://code.claude.com/docs/pt/memory
 
 #### Explicação
 Guardar as regras do projeto num arquivo que o Claude lê **toda vez que começa**. É por isso que ele já sabe responder em português simples e seguir a Central no MyKhaos.
@@ -2413,7 +2413,7 @@ Leia o `CLAUDE.md` do MyKhaos e classifique cada regra em: jeito de conversar, f
 > O ideal é ficar perto de 200 linhas.
 
 ### Tópico: Permissões e modos de trabalho
-Fontes: https://code.claude.com/docs/en/permissions, https://code.claude.com/docs/en/permission-modes
+Fontes: https://code.claude.com/docs/pt/permissions, https://code.claude.com/docs/pt/permission-modes
 
 #### Explicação
 Decidir o quanto o Claude pode fazer sozinho, com segurança.
@@ -2475,7 +2475,7 @@ Escreva 3 regras `allow` e 1 `deny` que fariam sentido para o MyKhaos, e expliqu
 > Sem perguntas, um erro só é inofensivo se não houver o que estragar.
 
 ### Tópico: Modo plano: pensar antes de mexer
-Fontes: https://code.claude.com/docs/en/common-workflows, https://code.claude.com/docs/en/permission-modes
+Fontes: https://code.claude.com/docs/pt/common-workflows, https://code.claude.com/docs/pt/permission-modes
 
 #### Explicação
 Ver e aprovar o plano **antes** de qualquer mudança. Evita retrabalho em tarefas médias e grandes.
@@ -2524,7 +2524,7 @@ Pegue um item da fila da Central e peça um plano no modo plano. Compare com o q
 > Com isso dá para aprovar sabendo o que vem.
 
 ### Tópico: Comandos com barra (/) mais úteis
-Fontes: https://code.claude.com/docs/en/commands
+Fontes: https://code.claude.com/docs/pt/commands
 
 #### Explicação
 Atalhos para controlar a sessão sem ter que explicar em texto.
@@ -2581,7 +2581,7 @@ Numa sessão, use `/context` antes e depois de `/compact` e anote a diferença.
 > Comando só funciona no início da mensagem.
 
 ### Tópico: Skills: o que são e como funcionam
-Fontes: https://code.claude.com/docs/en/skills, https://github.com/anthropics/skills
+Fontes: https://code.claude.com/docs/pt/skills, https://github.com/anthropics/skills
 
 #### Explicação
 Ensinar ao Claude um **jeito de fazer** que você repete (uma receita) e que ele carrega **só quando precisa**. Economiza explicação e uso.
@@ -2636,7 +2636,7 @@ Abra o repositório de exemplos de skills da Anthropic, escolha uma e explique o
 > O CLAUDE.md inteiro entra em toda conversa.
 
 ### Tópico: Criar sua primeira skill
-Fontes: https://code.claude.com/docs/en/skills
+Fontes: https://code.claude.com/docs/pt/skills
 
 #### Explicação
 Transformar um pedido que você faz sempre num comando seu.
@@ -2700,7 +2700,7 @@ Escreva (no notebook) uma skill para uma tarefa sua do dia a dia no projeto. Dep
 > Em /fechar M32, o M32 chega por ali.
 
 ### Tópico: Subagentes: ajudantes com contexto próprio
-Fontes: https://code.claude.com/docs/en/sub-agents
+Fontes: https://code.claude.com/docs/pt/sub-agents
 
 #### Explicação
 Mandar uma parte do trabalho para um ajudante que trabalha **em separado** e volta só com o resumo. A conversa principal fica limpa.
@@ -2762,7 +2762,7 @@ Escreva um subagente "testador" para o MyKhaos (só leitura e rodar testes). Qua
 > Sem ferramenta de editar, ele não edita.
 
 ### Tópico: Hooks: o que deve acontecer sempre
-Fontes: https://code.claude.com/docs/en/hooks-guide
+Fontes: https://code.claude.com/docs/pt/hooks-guide
 
 #### Explicação
 Rodar algo **automaticamente** em momentos certos (antes ou depois de uma edição, ao terminar), sem depender de o Claude lembrar.
@@ -2822,7 +2822,7 @@ Pense em uma regra do `CLAUDE.md` do MyKhaos que deveria ser um hook. Descreva o
 > Com Edit e Write, por exemplo, ele só age em edições.
 
 ### Tópico: MCP: conectar o Claude a outras ferramentas
-Fontes: https://code.claude.com/docs/en/mcp, https://modelcontextprotocol.io
+Fontes: https://code.claude.com/docs/pt/mcp, https://modelcontextprotocol.io
 
 #### Explicação
 Dar ao Claude acesso a serviços de fora (GitHub, Notion, Figma, bancos de dados, Google...) de um jeito padronizado.
@@ -2875,7 +2875,7 @@ Liste 3 serviços que você usa e que seriam úteis conectados ao Claude Code. P
 > Se algo der errado, nada é apagado.
 
 ### Tópico: Git, GitHub e PRs com o Claude
-Fontes: https://code.claude.com/docs/en/common-workflows, https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/common-workflows, https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 Trabalhar com segurança: cada mudança num branch, revisada num PR e só depois publicada.
@@ -2933,7 +2933,7 @@ Abra um PR antigo do MyKhaos no GitHub e identifique: branch, commits, arquivos 
 > Apagar o arquivo não apaga o passado. Troque a senha.
 
 ### Tópico: Sessões na nuvem: web e celular
-Fontes: https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 Programar pelo celular, como você faz no MyKhaos: o Claude trabalha numa máquina na nuvem que continua rodando mesmo com o celular bloqueado.
@@ -2987,7 +2987,7 @@ Compare: o que você faz pelo celular hoje e o que faria no computador com o Cla
 > O que está no repositório vai junto.
 
 ### Tópico: Economizar uso e manter o contexto limpo
-Fontes: https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Fazer mais com o seu limite. É o mesmo motivo do combinado de "até 10% por dia" na Central.
@@ -3044,7 +3044,7 @@ Olhe uma conversa longa sua e aponte 3 momentos em que um `/clear` ou uma conver
 > Tarefa simples não precisa da ferramenta mais pesada.
 
 ### Tópico: Configurações: settings.json
-Fontes: https://code.claude.com/docs/en/settings, https://code.claude.com/docs/en/permissions
+Fontes: https://code.claude.com/docs/pt/settings, https://code.claude.com/docs/pt/permissions
 
 #### Explicação
 Saber onde ficam e como mudar as configurações sem quebrar nada.
@@ -3158,7 +3158,7 @@ Cada aula tem a explicação, um **exemplo**, **cuidados**, um **exercício**, u
 Conferido na documentação oficial em 24/12/2026.
 
 ### Tópico: O que gasta uso: tokens e contexto
-Fontes: https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Entender de onde vem o gasto, para saber onde economizar.
@@ -3209,7 +3209,7 @@ Pense na última conversa longa que você teve com o Claude no MyKhaos. Liste o 
 > Pensar e escrever também são tokens.
 
 ### Tópico: Ver o gasto: /usage e /context
-Fontes: https://code.claude.com/docs/en/costs, https://code.claude.com/docs/en/commands
+Fontes: https://code.claude.com/docs/pt/costs, https://code.claude.com/docs/pt/commands
 
 #### Explicação
 Medir antes de cortar: você vê o que pesa e muda o hábito certo.
@@ -3260,7 +3260,7 @@ Se tiver o Claude Code no computador, rode `/context` no começo de uma sessão 
 > Sem medir, é fácil economizar no lugar errado.
 
 ### Tópico: /clear, /compact e uma conversa por assunto
-Fontes: https://code.claude.com/docs/en/costs, https://code.claude.com/docs/en/commands
+Fontes: https://code.claude.com/docs/pt/costs, https://code.claude.com/docs/pt/commands
 
 #### Explicação
 Manter a conversa curta. É o hábito que mais economiza.
@@ -3312,7 +3312,7 @@ Escreva em 5 linhas o resumo que você daria para começar uma conversa nova sob
 > Resumo de resumo vai perdendo detalhe.
 
 ### Tópico: Pedidos que economizam
-Fontes: https://code.claude.com/docs/en/costs, https://code.claude.com/docs/en/common-workflows
+Fontes: https://code.claude.com/docs/pt/costs, https://code.claude.com/docs/pt/common-workflows
 
 #### Explicação
 Pedido vago faz o Claude procurar no projeto todo. Pedido certeiro vai direto ao ponto.
@@ -3364,7 +3364,7 @@ Pegue 3 pedidos seus recentes e reescreva cada um com: onde, o que fazer e pront
 > Cada passo errado é uso jogado fora.
 
 ### Tópico: CLAUDE.md enxuto e documentos lidos só quando precisa
-Fontes: https://code.claude.com/docs/en/memory, https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/memory, https://code.claude.com/docs/pt/costs
 
 #### Explicação
 O CLAUDE.md é carregado no começo de **toda** sessão e fica no contexto o tempo todo. Cada linha a mais é paga em todas as mensagens.
@@ -3414,7 +3414,7 @@ Conte as linhas do CLAUDE.md do MyKhaos. Marque 3 trechos que poderiam virar ski
 > Uma regra, um lugar.
 
 ### Tópico: Skills sob demanda: por que economizam
-Fontes: https://code.claude.com/docs/en/skills, https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/skills, https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Ter receitas prontas sem pagar por elas o tempo todo.
@@ -3466,7 +3466,7 @@ Escolha uma regra do CLAUDE.md que só vale para uma tarefa e escreva a descriç
 > São a parte mais barata, porque só entram se fizerem falta.
 
 ### Tópico: Criar e organizar suas skills
-Fontes: https://code.claude.com/docs/en/skills, https://github.com/anthropics/skills, https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/skills, https://github.com/anthropics/skills, https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 Montar sua caixa de receitas no lugar certo, para funcionar no computador e na nuvem.
@@ -3527,7 +3527,7 @@ Desenhe (no mapa mental ou no notebook) as 3 skills que mais ajudariam no MyKhao
 > Uma skill, uma tarefa: assim ela dispara na hora certa.
 
 ### Tópico: Comandos que mais ajudam a economizar
-Fontes: https://code.claude.com/docs/en/commands, https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/commands, https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Os comandos certos na hora certa, sem gastar texto explicando.
@@ -3582,7 +3582,7 @@ Monte a sua "cola" com 5 comandos e a situação de uso de cada um, e guarde no 
 > Um troca o modelo, o outro diminui o quanto ele pensa.
 
 ### Tópico: Atalhos do teclado no terminal
-Fontes: https://code.claude.com/docs/en/interactive-mode
+Fontes: https://code.claude.com/docs/pt/interactive-mode
 
 #### Explicação
 Controlar o Claude sem digitar: interromper, voltar e mudar de modo.
@@ -3638,7 +3638,7 @@ Numa sessão de teste, use Esc para interromper uma resposta e Esc Esc para volt
 > No editor, dá para revisar antes de mandar.
 
 ### Tópico: Modelo e esforço certos para cada tarefa
-Fontes: https://code.claude.com/docs/en/model-config, https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/model-config, https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Não usar um caminhão para levar um envelope.
@@ -3695,7 +3695,7 @@ Para 5 tarefas do MyKhaos (corrigir um texto, módulo novo, curso, erro nas cont
 > Um plano errado sai mais caro do que o modelo.
 
 ### Tópico: Subagentes: quando economizam e quando gastam
-Fontes: https://code.claude.com/docs/en/sub-agents, https://code.claude.com/docs/en/costs
+Fontes: https://code.claude.com/docs/pt/sub-agents, https://code.claude.com/docs/pt/costs
 
 #### Explicação
 Saber quando vale a pena mandar um ajudante.
@@ -3746,7 +3746,7 @@ Liste 3 tarefas do MyKhaos em que um subagente economizaria e 3 em que ele gasta
 > Cada um tem o próprio contexto para pagar.
 
 ### Tópico: Ambientes na nuvem: rede, segredos e preparo
-Fontes: https://code.claude.com/docs/en/cloud-environments, https://code.claude.com/docs/en/claude-code-on-the-web
+Fontes: https://code.claude.com/docs/pt/cloud-environments, https://code.claude.com/docs/pt/claude-code-on-the-web
 
 #### Explicação
 Entender a "máquina" onde o Claude trabalha quando você usa a web ou o celular, e configurar só o necessário.
@@ -3803,7 +3803,7 @@ Abra o seletor de ambiente em claude.ai/code e confira qual ambiente o MyKhaos u
 > Sem isso, a falha impede a sessão de começar.
 
 ### Tópico: A rotina econômica do MyKhaos
-Fontes: https://code.claude.com/docs/en/costs, https://code.claude.com/docs/en/memory
+Fontes: https://code.claude.com/docs/pt/costs, https://code.claude.com/docs/pt/memory
 
 #### Explicação
 Juntar tudo numa rotina que você já usa, entendendo por que cada parte economiza.
@@ -3952,24 +3952,24 @@ Escreva a mensagem que você colaria para começar uma sessão nova sobre o pró
 - [Vídeo: Prompting 101](https://www.youtube.com/watch?v=ysPbXH0LpIE) | video | Oficial, em inglês: um pedido montado passo a passo.
 - [Vídeo: dicas de pedidos para o Claude](https://www.youtube.com/watch?v=OfUn6HjwXhI) | video | Oficial, em inglês.
 - [Vídeo: conversa sobre engenharia de prompt](https://www.youtube.com/watch?v=T9aRN5JkmL8) | video | Oficial, em inglês, longo.
-- [Claude Code: visão geral](https://code.claude.com/docs/en/overview) | doc | Instalação e o que ele faz.
-- [Claude Code: fluxos comuns (inclui modo plano)](https://code.claude.com/docs/en/common-workflows) | doc
-- [Claude Code: memória e CLAUDE.md](https://code.claude.com/docs/en/memory) | doc
-- [Claude Code: permissões](https://code.claude.com/docs/en/permissions) | doc
-- [Claude Code: modos de permissão](https://code.claude.com/docs/en/permission-modes) | doc
-- [Claude Code: lista de comandos](https://code.claude.com/docs/en/commands) | doc
-- [Claude Code: skills](https://code.claude.com/docs/en/skills) | doc
-- [Claude Code: subagentes](https://code.claude.com/docs/en/sub-agents) | doc
-- [Claude Code: guia de hooks](https://code.claude.com/docs/en/hooks-guide) | doc
-- [Claude Code: MCP](https://code.claude.com/docs/en/mcp) | doc
-- [Claude Code na web e no celular](https://code.claude.com/docs/en/claude-code-on-the-web) | doc
-- [Claude Code: custos e uso](https://code.claude.com/docs/en/costs) | doc
-- [Claude Code: configurações](https://code.claude.com/docs/en/settings) | doc
+- [Claude Code: visão geral](https://code.claude.com/docs/pt/overview) | doc | Instalação e o que ele faz.
+- [Claude Code: fluxos comuns (inclui modo plano)](https://code.claude.com/docs/pt/common-workflows) | doc
+- [Claude Code: memória e CLAUDE.md](https://code.claude.com/docs/pt/memory) | doc
+- [Claude Code: permissões](https://code.claude.com/docs/pt/permissions) | doc
+- [Claude Code: modos de permissão](https://code.claude.com/docs/pt/permission-modes) | doc
+- [Claude Code: lista de comandos](https://code.claude.com/docs/pt/commands) | doc
+- [Claude Code: skills](https://code.claude.com/docs/pt/skills) | doc
+- [Claude Code: subagentes](https://code.claude.com/docs/pt/sub-agents) | doc
+- [Claude Code: guia de hooks](https://code.claude.com/docs/pt/hooks-guide) | doc
+- [Claude Code: MCP](https://code.claude.com/docs/pt/mcp) | doc
+- [Claude Code na web e no celular](https://code.claude.com/docs/pt/claude-code-on-the-web) | doc
+- [Claude Code: custos e uso](https://code.claude.com/docs/pt/costs) | doc
+- [Claude Code: configurações](https://code.claude.com/docs/pt/settings) | doc
 - [Model Context Protocol (site oficial)](https://modelcontextprotocol.io) | site
 - [Exemplos de skills da Anthropic](https://github.com/anthropics/skills) | site | Skills prontas para estudar o formato.
-- [Claude Code: atalhos do teclado e modo interativo](https://code.claude.com/docs/en/interactive-mode) | doc
-- [Claude Code: modelo e esforço](https://code.claude.com/docs/en/model-config) | doc
-- [Claude Code: ambientes na nuvem](https://code.claude.com/docs/en/cloud-environments) | doc | Rede, variáveis, segredos de rede e script de preparo.
+- [Claude Code: atalhos do teclado e modo interativo](https://code.claude.com/docs/pt/interactive-mode) | doc
+- [Claude Code: modelo e esforço](https://code.claude.com/docs/pt/model-config) | doc
+- [Claude Code: ambientes na nuvem](https://code.claude.com/docs/pt/cloud-environments) | doc | Rede, variáveis, segredos de rede e script de preparo.
 
 # Mapa: Claude: que recurso usar
 - Do que você precisa?

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyStudy, library, normalizeStudy } from './estudos.ts';
-import { applyPack, mdToDoc, parsePack, PACK_FORMAT, type StudyPack } from './studyPack.ts';
+import { applyPack, mdToDoc, parsePack, projectDoc, PACK_FORMAT, type StudyPack } from './studyPack.ts';
 import { readFileSync } from 'node:fs';
 
 const pack: StudyPack = {
@@ -82,6 +82,19 @@ test('pacote: markdown simples vira o documento do editor', () => {
   const d = mdToDoc('# Título\nlinha 1\nlinha 2\n\n- a\n- b\n1. um\n> dica\n```\ncode()\n```');
   assert.deepEqual(d.content!.map((n) => n.type), ['heading', 'paragraph', 'bulletList', 'orderedList', 'blockquote', 'codeBlock']);
   assert.equal(d.content![1].content![0].text, 'linha 1 linha 2');
+});
+
+test('projeto do curso: negrito, listas e linhas soltas separadas', () => {
+  const tipos = (t: string) => projectDoc(t).content!.map((n) => `${n.type}:${n.content?.length ?? 0}`);
+  // Texto com marcas: o negrito vira negrito e a lista fica inteira.
+  const d = projectDoc('**As regras:**\n- a\n- b\n\n1. um\n2. dois');
+  assert.deepEqual(d.content![0].content![0], { type: 'text', text: 'As regras:', marks: [{ type: 'bold' }] });
+  assert.deepEqual(tipos('**As regras:**\n- a\n- b\n\n1. um\n2. dois'), ['paragraph:1', 'bulletList:2', 'orderedList:2']);
+  // Texto antigo, só com quebra de linha: cada linha é um parágrafo, sem grudar o título no texto.
+  assert.deepEqual(tipos('O PROBLEMA\r\nAnotar dá preguiça.\nOutra linha.\n\nAS REGRAS\n- a\n- b'), ['paragraph:1', 'paragraph:1', 'paragraph:1', 'paragraph:1', 'bulletList:2']);
+  // Dentro de um bloco de código, nada muda.
+  assert.equal(projectDoc('```\num\ndois\n```').content![0].content![0].text, 'um\ndois');
+  assert.equal(projectDoc('').content!.length, 1);
 });
 
 test('pacote do Central Pessoal: o arquivo publicado é válido', () => {
