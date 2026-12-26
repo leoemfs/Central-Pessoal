@@ -1,7 +1,7 @@
 # E93 · Telas grandes, 2ª fase: componentes e telas de dentro
 
-**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0), **parte 2 feita** (26/12, v0.349.0) e **parte 3 feita** (26/12, v0.350.0). Parte 4 **a aprovar** (pacote 3/10).
-**Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta).
+**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0), **parte 2 feita** (26/12, v0.349.0) **parte 3 feita** (26/12, v0.350.0) e **parte 4 feita** (26/12, v0.351.0). **Projeto pronto.**
+**Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta) e, da parte 4, `docs/previas/e93-parte4-telas-cheias.png`.
 **Pedido (26/12, Leonardo):** "projeto para telas grandes, PC e tablet, otimização de telas e componentes".
 **1ª fase, pronta:** E86 a E89 e E91 ([`telas-grandes.md`](telas-grandes.md)). Ela arrumou a **moldura**: uma largura só, 2 colunas e a coluna de Notificações. **Essa moldura não muda aqui**, e no celular nada muda.
 
@@ -63,7 +63,7 @@
 | 1 ✅ v0.348.0 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
 | 2 ✅ v0.349.0 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
 | 3 ✅ v0.350.0 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
-| 4 | **Telas cheias** (item 6): treino, práticas e fichas | M | tablet |
+| 4 ✅ v0.351.0 | **Telas cheias** (item 6): treino, práticas, caminhada e fichas | M | tablet |
 
 **Por que esta ordem:** a janela é um componente só e aparece no app inteiro; é onde uma mudança rende mais.
 
@@ -114,6 +114,20 @@ Vale a partir de **900 px** de janela. No celular, no tablet em pé e no PC com 
 | Nova lista de mercado, em alturas de janela | 25 a 33 | 14 a 16 no total; 4 num corredor |
 
 - **No tablet deitado com as Notificações abertas**, o Crescer segue numa coluna (756 px, de 88 a 110 letras), porque ao lado o texto ficaria apertado; recolhendo a coluna, o apoio vai para o lado.
+- **Não testado em aparelho de verdade:** tablet simulado.
+
+## Como ficou a Parte 4 (v0.351.0, 26/12)
+Prévia simples aprovada pelo Leonardo em 26/12, com a caminhada junto. Vale no tablet deitado e no computador: 900 px ou mais de largura com 500 ou mais de altura, ou 1000 px de largura (`useTwoSides` em `src/wide.ts`, a mesma medida do CSS). Celular (em pé e deitado) e tablet em pé ficaram iguais, comparados pixel a pixel com a versão anterior.
+- **Dois jeitos, no CSS (fim de `styles.css`), com a ordem do celular mantida no código:**
+  - **`pr-fig`** na figura, dentro de `pr-body`: ela vai grande para a esquerda, e o resto fica à direita, com os botões embaixo. Usado em alongamento, aquecimento, yoga, treino em casa, respiração, meditação e no relógio da caminhada.
+  - **`fs-lados`** com dois **`fs-lado`** dentro: duas colunas, cada uma rolando sozinha, e os botões no pé da direita. Usado na ficha durante o treino, em montar e editar ficha, no treino em casa e em preparar e concluir a caminhada.
+- **Ficha durante o treino:** painel com o descanso grande, +15 s, Pular, séries feitas e o próximo exercício (`setsDone` em `src/fichas.ts`, com teste). Sem descanso, o círculo mostra as séries feitas. A carga e as séries ficam na mesma linha.
+- **Treino em casa:** o exercício tocado aparece ao lado da lista (`ExerciseInfo`, o mesmo conteúdo da janela do celular), com o campo do link só ao pedir.
+- **Editar ficha:** Adicionar exercício fica à esquerda, sempre à vista, e a direita rola até o exercício aberto.
+- **Respiração:** a contagem fica dentro do círculo, embaixo da palavra.
+- **Janela baixa (até 680 px de altura):** o círculo do tempo encolhe para sobrar lugar ao texto.
+- **Seguem no centro:** "Sessão concluída", o 3, 2, 1 da caminhada e as entrevistas. Jornada fora.
+- **Conferido no navegador:** tablet deitado (claro e escuro), PC 1440, 1920 e 1280 × 600, janela de 900 e 1024 × 520; treino até o fim, link do vídeo, descanso, Fiz tudo, salvar ficha, voltar, `Esc` e girar o tablet no meio do treino. Sem erro do app.
 - **Não testado em aparelho de verdade:** tablet simulado.
 
 ## Decidido com a prévia (aprovado em 26/12)

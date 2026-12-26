@@ -14,7 +14,8 @@ import { ask, Chips, Fullscreen, Icon, keepOpenAfterBack, notify, Pill, Sheet, T
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
 import { Boneco } from './Boneco';
-import { workoutById, workoutName } from '../fichas';
+import { setsDone, workoutById, workoutName } from '../fichas';
+import { useTwoSides } from '../wide';
 import { FichasCard, type FichaUi } from './Fichas';
 import { HomeCard, HomeWorkouts } from './TreinoCasa';
 import { CardScreen } from '../Cards';
@@ -272,7 +273,7 @@ function Meditate({ p, finish, onCancel }: RunProps & { p: Extract<Practice, { k
       <div className="pr-body">
         <span className="pr-label">{g ? 'Meditação guiada' : 'Meditação'}</span>
         <h2>{g ? g.title : `${Math.round(total / 60)} minutos`}</h2>
-        <div className={`orb calm${sw.isPaused ? ' paused' : ''}`}>
+        <div className={`orb calm pr-fig${sw.isPaused ? ' paused' : ''}`}>
           <i />
           <b className="tabular">{mmss(total - sw.elapsed)}</b>
         </div>
@@ -338,11 +339,11 @@ function Breathe({ id, finish, onCancel }: RunProps & { id: string }) {
       <div className="pr-body">
         <span className="pr-label">Respiração</span>
         <h2>{b.title}</h2>
-        <div className="orb">
+        <div className="orb pr-fig">
           <i style={{ transform: `scale(${scale})`, transitionDuration: `${dur}s` } as CSSProperties} />
           <b>{ph ? ph[0] : 'Prepare-se'}</b>
         </div>
-        <p className="pr-count tabular">{pos.left > 0 ? pos.left : ''}</p>
+        <p className="pr-count pr-in-orb tabular">{pos.left > 0 ? pos.left : ''}</p>
         <span className="muted small">{pos.phase >= 0 ? `Ciclo ${Math.min(rounds, pos.round + 1)} de ${rounds}` : 'Começa em instantes'}</span>
       </div>
       <div className="pr-foot">
@@ -412,7 +413,7 @@ function MovesRun({ x, label, endCue, onEnd, onSkipAll }: { x: Stretch; label: s
           ))}
         </div>
         <h2>{m[0]}</h2>
-        <Boneco fig={stretchFigure(m[0])} label={m[0]} slow play={!paused} className="pr-boneco" />
+        <Boneco fig={stretchFigure(m[0])} label={m[0]} slow play={!paused} className="pr-boneco pr-fig" />
         <div className="ring-timer small" style={{ '--p': pct } as CSSProperties}>
           <div>
             <span className="pr-clock tabular">{Math.max(0, left)}</span>
@@ -497,7 +498,7 @@ function YogaRun({ id, finish }: RunProps & { id: string }) {
           ))}
         </div>
         <h2>{p.name}</h2>
-        <Boneco fig={p.fig} label={p.name} slow play={!paused} className="pr-boneco" />
+        <Boneco fig={p.fig} label={p.name} slow play={!paused} className="pr-boneco pr-fig" />
         <div className="ring-timer small" style={{ '--p': pct } as CSSProperties}>
           <div>
             <span className="pr-clock tabular">{mmss(Math.max(0, left))}</span>
@@ -543,6 +544,8 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
   /** E79: as séries de antes do "Fiz tudo", para o Desfazer. */
   const [before, setBefore] = useState<Set<string> | null>(null);
   const start = useRef(Date.now());
+  const two = useTwoSides();
+  const prog = setsDone(w.ex, sets);
   useEffect(() => {
     if (!rest) return;
     const t = window.setTimeout(() => {
@@ -591,47 +594,76 @@ function WorkoutRun({ id, finish, onCancel }: RunProps & { id: string }) {
   }
   return (
     <>
-      <div className="pr-scroll">
-        <span className="pr-label left">{w.sub ? w.title : 'Sua ficha'}</span>
-        <h2 className="left">{w.sub || w.title}</h2>
-        {w.ex.map((e, i) => {
-          const prev = data.lastLoads[e[0]];
-          return (
-            <div key={e[0]} className="ex-card">
-              <div className="ex-top">
-                <strong>{e[0]}</strong>
-                <span className="muted small tabular">
-                  {e[1]} × {e[2]}
-                </span>
-              </div>
-              {e[3] > 0 && (
-                <div className="ex-load">
-                  <button type="button" aria-label={`Menos carga em ${e[0]}`} onClick={() => setLoads({ ...loads, [e[0]]: Math.max(0, loads[e[0]] - 2.5) })}>
-                    −
-                  </button>
-                  <b className="tabular">{kg(loads[e[0]])} kg</b>
-                  <button type="button" aria-label={`Mais carga em ${e[0]}`} onClick={() => setLoads({ ...loads, [e[0]]: loads[e[0]] + 2.5 })}>
-                    +
-                  </button>
-                  <span className="muted small">{prev != null ? `Última vez: ${kg(prev)} kg` : 'Primeira vez com esta carga'}</span>
+      <div className="pr-scroll fs-lados">
+        <div className="fs-lado">
+          <span className="pr-label left">{w.sub ? w.title : 'Sua ficha'}</span>
+          <h2 className="left">{w.sub || w.title}</h2>
+          {w.ex.map((e, i) => {
+            const prev = data.lastLoads[e[0]];
+            return (
+              <div key={e[0]} className="ex-card ex-run">
+                <div className="ex-top">
+                  <strong>{e[0]}</strong>
+                  <span className="muted small tabular">
+                    {e[1]} × {e[2]}
+                    {two && e[3] > 0 && (prev != null ? ` · última vez: ${kg(prev)} kg` : ' · primeira vez')}
+                  </span>
                 </div>
-              )}
-              <div className="ex-sets">
-                {Array.from({ length: e[1] }, (_, s) => {
-                  const k = `${i}:${s}`;
-                  const on = sets.has(k);
-                  return (
-                    <button key={k} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => toggleSet(k)}>
-                      {on && <Icon name="check" size={14} />} Série {s + 1}
+                {e[3] > 0 && (
+                  <div className="ex-load">
+                    <button type="button" aria-label={`Menos carga em ${e[0]}`} onClick={() => setLoads({ ...loads, [e[0]]: Math.max(0, loads[e[0]] - 2.5) })}>
+                      −
                     </button>
-                  );
-                })}
+                    <b className="tabular">{kg(loads[e[0]])} kg</b>
+                    <button type="button" aria-label={`Mais carga em ${e[0]}`} onClick={() => setLoads({ ...loads, [e[0]]: loads[e[0]] + 2.5 })}>
+                      +
+                    </button>
+                    {!two && <span className="muted small">{prev != null ? `Última vez: ${kg(prev)} kg` : 'Primeira vez com esta carga'}</span>}
+                  </div>
+                )}
+                <div className="ex-sets">
+                  {Array.from({ length: e[1] }, (_, s) => {
+                    const k = `${i}:${s}`;
+                    const on = sets.has(k);
+                    return (
+                      <button key={k} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => toggleSet(k)}>
+                        {on && <Icon name="check" size={14} />} Série {s + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {two && (
+          <div className="fs-lado ex-side">
+            <span className="pr-label">{rest ? 'Descanso' : 'Séries feitas'}</span>
+            <div className="ring-timer" role={rest ? 'timer' : undefined} style={{ '--p': rest ? ((rest.total - rest.left) / rest.total) * 100 : (prog.done / prog.total) * 100 } as CSSProperties}>
+              <div>
+                <span className="pr-clock tabular">{rest ? mmss(rest.left) : `${prog.done}/${prog.total}`}</span>
               </div>
             </div>
-          );
-        })}
+            {/* Sem descanso, os botões só guardam o lugar: o círculo não pula. */}
+            <div className="ex-side-acts" style={{ visibility: rest ? undefined : 'hidden' }}>
+              <button type="button" className="btn" onClick={() => rest && setRest({ left: rest.left + 15, total: rest.total + 15 })}>
+                +15 s
+              </button>
+              <button type="button" className="btn" onClick={() => setRest(null)}>
+                Pular
+              </button>
+            </div>
+            <p className="muted">
+              {!prog.next
+                ? 'Todas as séries feitas.'
+                : !prog.done
+                  ? `Marque cada série ao terminar. O descanso de ${w.rest} s começa sozinho.`
+                  : `${rest ? `${prog.done} de ${prog.total} séries · a` : 'A'} seguir: ${prog.next}`}
+            </p>
+          </div>
+        )}
       </div>
-      {rest && (
+      {rest && !two && (
         <div className="ex-rest" role="timer">
           <div className="grow">
             <span className="muted small">Descanso</span>
@@ -781,77 +813,81 @@ function WalkPrep({ prefs, signal, onChange, onStart }: { prefs: WalkPrefs; sign
   const set = (x: Partial<WalkPrefs>) => onChange({ ...prefs, ...x });
   return (
     <>
-      <div className="pr-scroll">
-        <span className="pr-label left">Preparar</span>
-        <h2 className="left">Como vai ser hoje?</h2>
-        <div className="walk-modes" role="radiogroup" aria-label="Modo">
-          {WALK_MODES.map((m) => (
-            <button key={m.value} type="button" role="radio" aria-checked={prefs.mode === m.value} className={prefs.mode === m.value ? 'on' : ''} onClick={() => set({ mode: m.value })}>
-              <span aria-hidden="true">{m.emoji}</span>
-              {m.label}
-            </button>
-          ))}
-        </div>
-        {prefs.mode === 'trote' && (
-          <div className="ex-card">
-            <div>
-              <strong>Intervalo</strong>
-              <div className="muted small">Minutos caminhando + trotando, repetindo</div>
+      <div className="pr-scroll fs-lados">
+        <div className="fs-lado">
+          <span className="pr-label left">Preparar</span>
+          <h2 className="left">Como vai ser hoje?</h2>
+          <div className="walk-modes" role="radiogroup" aria-label="Modo">
+            {WALK_MODES.map((m) => (
+              <button key={m.value} type="button" role="radio" aria-checked={prefs.mode === m.value} className={prefs.mode === m.value ? 'on' : ''} onClick={() => set({ mode: m.value })}>
+                <span aria-hidden="true">{m.emoji}</span>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          {prefs.mode === 'trote' && (
+            <div className="ex-card">
+              <div>
+                <strong>Intervalo</strong>
+                <div className="muted small">Minutos caminhando + trotando, repetindo</div>
+              </div>
+              <Chips
+                label="Intervalo"
+                value={`${prefs.walk}+${prefs.jog}`}
+                onChange={(v) => {
+                  const [walk, jog] = v.split('+').map(Number);
+                  set({ walk, jog });
+                }}
+                options={INTERVALS.map(([w, j]) => ({ value: `${w}+${j}`, label: `${w} + ${j} min` }))}
+              />
             </div>
+          )}
+          <div className="field">
+            <span className="field-label">Meta (opcional)</span>
             <Chips
-              label="Intervalo"
-              value={`${prefs.walk}+${prefs.jog}`}
+              label="Meta"
+              value={prefs.goalKm ? `${prefs.goalKm} km` : `${prefs.goal} min`}
               onChange={(v) => {
-                const [walk, jog] = v.split('+').map(Number);
-                set({ walk, jog });
+                const n = parseInt(v, 10);
+                set(v.endsWith('km') ? { goal: 0, goalKm: n } : { goal: n, goalKm: 0 });
               }}
-              options={INTERVALS.map(([w, j]) => ({ value: `${w}+${j}`, label: `${w} + ${j} min` }))}
+              options={[...WALK_GOALS.map((g) => ({ value: `${g} min`, label: g ? `${g} min` : 'Sem meta' })), ...(prefs.gps ? KM_GOALS : []).map((g) => ({ value: `${g} km`, label: `${g} km` }))]}
             />
           </div>
-        )}
-        <div className="field">
-          <span className="field-label">Meta (opcional)</span>
-          <Chips
-            label="Meta"
-            value={prefs.goalKm ? `${prefs.goalKm} km` : `${prefs.goal} min`}
-            onChange={(v) => {
-              const n = parseInt(v, 10);
-              set(v.endsWith('km') ? { goal: 0, goalKm: n } : { goal: n, goalKm: 0 });
-            }}
-            options={[...WALK_GOALS.map((g) => ({ value: `${g} min`, label: g ? `${g} min` : 'Sem meta' })), ...(prefs.gps ? KM_GOALS : []).map((g) => ({ value: `${g} km`, label: `${g} km` }))]}
-          />
         </div>
-        <div className="ex-card">
-          <div className="toggle-row">
-            <span>
-              <strong>Medir com GPS</strong>
-              <span className="muted small">Km e ritmo, com a tela acesa. Na esteira, deixe desligado.</span>
-            </span>
-            <Toggle label="Medir com GPS" checked={prefs.gps} onChange={(on) => set({ gps: on, goalKm: 0 })} />
+        <div className="fs-lado fs-desce">
+          <div className="ex-card">
+            <div className="toggle-row">
+              <span>
+                <strong>Medir com GPS</strong>
+                <span className="muted small">Km e ritmo, com a tela acesa. Na esteira, deixe desligado.</span>
+              </span>
+              <Toggle label="Medir com GPS" checked={prefs.gps} onChange={(on) => set({ gps: on, goalKm: 0 })} />
+            </div>
+            {prefs.gps && (
+              <>
+                <Signal signal={signal} extra={signal === 'negado' ? '. Permita nas configurações do navegador, ou siga sem GPS.' : ''} />
+                <div className="toggle-row">
+                  <span>
+                    <strong>Guardar o caminho</strong>
+                    <span className="muted small">{prefs.saveRoute ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Você vê o desenho no fim, mas só os km ficam salvos.'}</span>
+                  </span>
+                  <Toggle label="Guardar o caminho" checked={prefs.saveRoute} onChange={(saveRoute) => set({ saveRoute })} />
+                </div>
+              </>
+            )}
           </div>
-          {prefs.gps && (
-            <>
-              <Signal signal={signal} extra={signal === 'negado' ? '. Permita nas configurações do navegador, ou siga sem GPS.' : ''} />
-              <div className="toggle-row">
-                <span>
-                  <strong>Guardar o caminho</strong>
-                  <span className="muted small">{prefs.saveRoute ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Você vê o desenho no fim, mas só os km ficam salvos.'}</span>
-                </span>
-                <Toggle label="Guardar o caminho" checked={prefs.saveRoute} onChange={(saveRoute) => set({ saveRoute })} />
-              </div>
-            </>
-          )}
-        </div>
-        <div className="ex-card">
-          <div className="toggle-row">
-            <span>
-              <strong>Aquecer antes ({WARMUP.minutes} min)</strong>
-              <span className="muted small">Movimentos leves, sem ficar parado(a)</span>
-            </span>
-            <Toggle label="Aquecer antes" checked={prefs.warmup} onChange={(warmup) => set({ warmup })} />
+          <div className="ex-card">
+            <div className="toggle-row">
+              <span>
+                <strong>Aquecer antes ({WARMUP.minutes} min)</strong>
+                <span className="muted small">Movimentos leves, sem ficar parado(a)</span>
+              </span>
+              <Toggle label="Aquecer antes" checked={prefs.warmup} onChange={(warmup) => set({ warmup })} />
+            </div>
           </div>
+          {care && <p className="muted small">Respeite seus limites; na dúvida, fale com um profissional.</p>}
         </div>
-        {care && <p className="muted small">Respeite seus limites; na dúvida, fale com um profissional.</p>}
       </div>
       <div className="pr-foot">
         <button type="button" className="btn primary" onClick={onStart}>
@@ -918,7 +954,7 @@ function WalkRun({ prefs, awake, gps, onStop }: { prefs: WalkPrefs; awake: boole
             <b className="tabular">{mmss(ph.left)}</b>
           </div>
         )}
-        <span className="pr-clock walk-clock tabular" role="timer">
+        <span className="pr-clock walk-clock pr-fig tabular" role="timer">
           {mmss(Math.floor(sw.elapsed))}
         </span>
         {prefs.gps && (
@@ -1012,52 +1048,56 @@ function WalkDone({ prefs, seconds, track, onCancel, onSave, onStretch }: { pref
   const lines = `${[minText(seconds / 60), km && `${kmText} km`, rhythm && `${rhythm} min/km`, jogText].filter(Boolean).join(' · ')}.`;
   return (
     <>
-      <div className="pr-scroll">
-        <span className="pr-label left">{title} concluída</span>
-        <h2 className="left">Muito bem!</h2>
-        <div className="walk-sum">
-          <div>
-            <b className="tabular">{mmss(Math.floor(seconds))}</b>
-            <span className="muted small">tempo</span>
+      <div className="pr-scroll fs-lados">
+        <div className="fs-lado">
+          <span className="pr-label left">{title} concluída</span>
+          <h2 className="left">Muito bem!</h2>
+          <div className="walk-sum">
+            <div>
+              <b className="tabular">{mmss(Math.floor(seconds))}</b>
+              <span className="muted small">tempo</span>
+            </div>
+            <div>
+              <b className="tabular">{kmText || '—'}</b>
+              <span className="muted small">km</span>
+            </div>
+            <div>
+              <b className="tabular">{rhythm ?? '—'}</b>
+              <span className="muted small">min/km</span>
+            </div>
           </div>
-          <div>
-            <b className="tabular">{kmText || '—'}</b>
-            <span className="muted small">km</span>
-          </div>
-          <div>
-            <b className="tabular">{rhythm ?? '—'}</b>
-            <span className="muted small">min/km</span>
-          </div>
+          {jogs && jogs.rounds > 0 && (
+            <p className="muted small">
+              {jogText} · {mmss(jogs.seconds)} trotando
+            </p>
+          )}
+          {gpsKm && (
+            <div>
+              <RouteMap route={track.pieces} />
+              {!prefs.saveRoute && <p className="muted small">Só os km ficam salvos, sem este desenho.</p>}
+            </div>
+          )}
         </div>
-        {jogs && jogs.rounds > 0 && (
-          <p className="muted small">
-            {jogText} · {mmss(jogs.seconds)} trotando
-          </p>
-        )}
-        {gpsKm && (
-          <div>
-            <RouteMap route={track.pieces} />
-            {!prefs.saveRoute && <p className="muted small">Só os km ficam salvos, sem este desenho.</p>}
+        <div className="fs-lado fs-desce">
+          {track && !gpsKm && <p className="walk-note small">O GPS não conseguiu medir desta vez. Se souber, anote a distância.</p>}
+          {gpsKm && lost && (
+            <p className="walk-note small">
+              {lost} sem sinal de GPS. {track.estimated ? 'A distância desse trecho foi estimada em linha reta' : 'A distância pode estar incompleta'}; corrija abaixo se precisar.
+            </p>
+          )}
+          <label className="field">
+            <span className="field-label">{gpsKm ? 'Distância em km (do GPS, dá para corrigir)' : 'Distância em km (opcional)'}</span>
+            <input className="input" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: 2,5" />
+          </label>
+          <div className="ex-card walk-invite">
+            <div>
+              <strong>Alongar agora? ({STRETCH['depois-caminhada'].minutes} min)</strong>
+              <div className="muted small">Panturrilha, coxa e quadril, com o músculo ainda quente.</div>
+            </div>
+            <button type="button" className="btn" onClick={() => onStretch(session)}>
+              Salvar e alongar
+            </button>
           </div>
-        )}
-        {track && !gpsKm && <p className="walk-note small">O GPS não conseguiu medir desta vez. Se souber, anote a distância.</p>}
-        {gpsKm && lost && (
-          <p className="walk-note small">
-            {lost} sem sinal de GPS. {track.estimated ? 'A distância desse trecho foi estimada em linha reta' : 'A distância pode estar incompleta'}; corrija abaixo se precisar.
-          </p>
-        )}
-        <label className="field">
-          <span className="field-label">{gpsKm ? 'Distância em km (do GPS, dá para corrigir)' : 'Distância em km (opcional)'}</span>
-          <input className="input" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: 2,5" />
-        </label>
-        <div className="ex-card walk-invite">
-          <div>
-            <strong>Alongar agora? ({STRETCH['depois-caminhada'].minutes} min)</strong>
-            <div className="muted small">Panturrilha, coxa e quadril, com o músculo ainda quente.</div>
-          </div>
-          <button type="button" className="btn" onClick={() => onStretch(session)}>
-            Salvar e alongar
-          </button>
         </div>
       </div>
       <div className="pr-foot">
@@ -1150,14 +1190,14 @@ function HomeRun({ id, finish, onCancel }: RunProps & { id: string }) {
               </div>
             </div>
             <span className="muted small">A seguir</span>
-            <Boneco fig={st.ex.fig} label={st.ex.name} className="pr-boneco small" />
+            <Boneco fig={st.ex.fig} label={st.ex.name} className="pr-boneco small pr-fig" />
             <h2>
               {st.ex.name} <span className="muted tabular">{amountText(st)}</span>
             </h2>
           </>
         ) : (
           <>
-            <Boneco fig={st.ex.fig} label={st.ex.name} play={!paused} className="pr-boneco" />
+            <Boneco fig={st.ex.fig} label={st.ex.name} play={!paused} className="pr-boneco pr-fig" />
             <h2>{st.ex.name}</h2>
             {st.ex.kind === 'reps' ? (
               <p className="pr-count tabular">×{st.amount}</p>

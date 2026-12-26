@@ -45,6 +45,20 @@ export function moveExercise(ex: PlanExercise[], i: number, dir: -1 | 1): PlanEx
   return next;
 }
 
+/** Durante o treino: séries feitas (marcadas como "exercício:série"), o total e o primeiro exercício com série por fazer (null = tudo feito). */
+export function setsDone(ex: Workout['ex'], marked: ReadonlySet<string>): { done: number; total: number; next: string | null } {
+  let done = 0;
+  let total = 0;
+  let next: string | null = null;
+  ex.forEach(([name, sets], i) => {
+    const n = Array.from({ length: sets }, (_, s) => marked.has(`${i}:${s}`)).filter(Boolean).length;
+    done += n;
+    total += sets;
+    if (next === null && n < sets) next = name;
+  });
+  return { done, total, next };
+}
+
 /** O que falta para salvar (e em qual exercício). A carga anterior é guardada pelo nome, por isso ele não se repete. */
 export function planError(p: Pick<WorkoutPlan, 'name' | 'ex'>): { text: string; at: number | null } | null {
   if (!p.name.trim()) return { text: 'Dê um nome à ficha.', at: null };
