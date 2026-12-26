@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.354.0', date: '26/12', items: [
+    '**Sugestões para a sua rotina:** o app compara o que está na rotina com o que você faz e sugere **mudar um horário**, **trocar o dia**, empurrar um **bloco pulado** ou pôr um **bloco novo**. Cada uma mostra como vai ficar. Nada muda sem você tocar, e dá para **Desfazer**.',
+    '**Onde ficam:** no **Início**, no cartão **Para você** (no máximo 2 sugestões por dia, somando com as do perfil), e todas em **Corpo e mente › Rotinas › Semana**. Na **Revisão da semana** fica só o caminho até lá.',
+    '**Agora não:** a sugestão da rotina some por 7 dias. Na segunda vez, por 30. Para desligar todas, **Configurações › Inteligência › Sugestões da rotina**.',
+  ] },
   { version: '0.353.0', date: '26/12', items: [
     '**O app percebeu mais coisas sobre você:** em **Evolução › Perfil › O que o app sabe sobre você**, agora ele mostra a que horas você costuma praticar, estudar e dormir, o que você **mais faz**, o que **fica para trás** e como fica o seu **humor** com cada atividade. Cada frase diz de onde saiu, e só aparece quando há registro suficiente.',
     '**Configurações › Inteligência:** escolha **o que o app pode observar**, com uma chave para cada assunto. **Esquecer o que percebeu** faz a conta recomeçar hoje, sem apagar nada seu.',

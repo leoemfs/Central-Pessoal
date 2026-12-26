@@ -25,6 +25,7 @@ import type { BlockFlex, BlockGen } from '../types';
 import { canEvent, generates, genLabel } from '../rotinaAgenda';
 import { doseGroups, doseNames, takeDoses, type Dose } from '../remedios';
 import { useTakeGroup } from './Saude';
+import { RoutineSugs } from './Sugestoes';
 
 type Tab = 'hoje' | 'semana' | 'modelos';
 const nBlocks = (n: number) => `${n} ${n === 1 ? 'bloco' : 'blocos'}`;
@@ -737,6 +738,7 @@ function WeekTab() {
   const base = r.models.find((m) => m.base);
   return (
     <>
+      <RoutineSugs />
       <section className="card">
         <div className="card-head">
           <h2>Modelo de cada dia</h2>

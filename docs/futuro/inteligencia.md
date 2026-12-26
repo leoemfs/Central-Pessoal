@@ -1,6 +1,6 @@
 # App mais inteligente (M53 + M55)
 
-> Situação: **M53.0 (v0.352.0) e M53.1 (v0.353.0) feitos em 26/12**; M53.2 e M53.3 especificados (06/12), aguardando aprovação. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
+> Situação: **M53.0 (v0.352.0), M53.1 (v0.353.0) e M53.2 (v0.354.0) feitos em 26/12**; M53.3 especificado (06/12), em sessão própria. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
 > **Afeta:** todos os módulos (lê os dados), Início (cartão Sugestões), Rotinas (M54), Revisão semanal, Configurações (privacidade).
 
 ## Dois níveis de inteligência
@@ -24,6 +24,17 @@
 > - **Fora, de propósito:** "Ajustar sozinho o que é pequeno" (decidir depois do M53.2 e M53.3; o app ainda não anota quais cartões do Início são usados) e **Ritmo da semana** (dias mais cheios pelos registros).
 > - **Ligações:** só lê Corpo e mente, Rotinas, Sono, Foco e Humor. Sem aviso no sino, widget ou Jornada.
 > - **Para o M53.2:** os ids `hora:*` e `pula:*` são a base das sugestões de horário e de troca de dia. A Revisão já tem uma sugestão parecida (`routineTips`: bloco pulado 2 vezes na semana, 30 min depois): juntar as duas, para não perguntar a mesma coisa em dois lugares.
+
+> **Como ficou o M53.2 (v0.354.0, 26/12).** Prévia: `docs/previas/m53-sugestoes.png`.
+> - **Regras** em `src/sugestoes.ts` (`routineSugs`, regra pura, com teste) e cartão em `src/modules/Sugestoes.tsx`. Usa `usualTimes`, `timedPractices` e `activeModels` de `src/perfilUso.ts`.
+> - **Ordem:** **horário** (hora real a mais de 1 h do bloco; prática e estudo, sem o sono) → **troca de dia** (3 ou mais dias da semana com 2/3 dos blocos pulados, ou a rotina do dia pulada, em 60% das vezes; vai para o próximo dia sem rotina que não é cheio em Meu ritmo) → **bloco pulado** (a antiga `routineTips`, últimos 7 dias) → **bloco novo** (prática 4 ou mais vezes e 60% dos dias, e fora de toda a rotina). Num modelo que vale em vários dias, o bloco novo só entra se a prática acontece em todos eles; em dia sem rotina, cria um modelo ("Dia de caminhada").
+> - **Não sugere:** em cima de outro bloco com ligação (tempo livre pode), entre 0h e 4h, nem o bloco pulado quando já há sugestão de horário para ele ou de troca do dia dele. Quando um bloco cai no meio do tempo livre, a Rotina de agora mostra o bloco (`currentBlock`).
+> - **Onde:** cartão **Para você** do Início (não um cartão novo, porque ele já existia), no máximo 2 respostas por dia somando uso e perfil; **Rotinas › Semana** e a lista do Perfil, sem limite. A Revisão perdeu a pergunta e ganhou a linha "N sugestões para a sua rotina".
+> - **"Agora não"** (`profile.suggest.no`): 7 dias na 1ª vez, 30 da 2ª em diante. O id do horário é o do bloco (`bloco:<id>`), então recusar vale para os dois tipos de mudança de horário. As sugestões do perfil continuam como eram (dispensada não volta).
+> - **Calam as sugestões:** a chave Sugestões da rotina (`profile.suggest.off`), os grupos Horários e O que fica para trás, "Não é bem assim", Corpo e mente guardado ou trancado, e o dia livre.
+> - **Ligações:** Início, Rotinas, Revisão, Perfil e Configurações. Sem aviso no sino, widget novo ou Jornada.
+> - **Para o M53.3:** acrescentar os assuntos em `SUGGEST_AREAS` (cada um ganha a sua chave) e reaproveitar `snoozed`, `snoozeSug`, `homeSugsLeft` e `undoOf`. `RoutineSugCard` tem a etiqueta "Rotina" fixa: passar a receber o nome do assunto. Decidir a ordem entre assuntos no Início e se as perguntas de carreira entram.
+> - **Ideia para depois:** quem faz a prática quase todo dia recebe o bloco novo num dia só; daria para sugerir em "Todos os dias".
 
 O app guarda um **perfil de uso** calculado dos seus próprios registros (nunca precisa preencher):
 - **Horários reais:** a que horas você costuma meditar, estudar, caminhar, jantar (pelas práticas e marcações).
@@ -108,6 +119,6 @@ Cada linha dá para **corrigir** ("não é bem assim") ou **apagar**. Corrigir t
 |---|---|---|
 | ~~M53.0~~ (v0.352.0) | Você ampliado: novas seções, perguntas no momento certo (👍 👎, como foi o dia) e "O que o app sabe sobre você" | M |
 | ~~M53.1~~ (v0.353.0) | Perfil de uso (horários reais, o que mais faz, o que pula, humor por atividade) e a tela Configurações › Inteligência | M |
-| M53.2 | Cartão Sugestões no Início + sugestões de Rotinas (horário, troca de dia, bloco novo) | M |
+| ~~M53.2~~ (v0.354.0) | Sugestões de Rotinas (horário, troca de dia, bloco pulado e bloco novo) no "Para você" do Início e em Rotinas › Semana | M |
 | M53.3 | Sugestões dos outros módulos (Notas, Finanças, Hábitos) e "O que o app percebeu" na Revisão | M |
 | M55 | Assistente com IA (Claude), opcional | G (dividir) |

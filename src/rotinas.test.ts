@@ -400,12 +400,12 @@ test('começo leve: âncoras cobram, os outros blocos são opcionais (só contam
   assert.equal(normalizeRotinas({ models: [] }, []).light.off, false);
 });
 
-// ── Aprender com o uso (sugestões na Revisão) ──
-import { applyTip, dismissTip, routineTips, tipTime } from './rotinas.ts';
+// ── Aprender com o uso (bloco pulado) ──
+import { applyTip, routineTips, tipTime } from './rotinas.ts';
 
 const E4 = normalize({}).rotinas.models.find((m) => m.id === STUDY_ID)!.blocks.find((b) => b.id === 'rot-e4')!;
 
-test('bloco pulado 2 vezes no mesmo horário vira sugestão de +30 min; Mudar muda o modelo e Agora não esconde', () => {
+test('bloco pulado 2 vezes no mesmo horário vira sugestão de +30 min; Mudar muda o modelo e o Agora não antigo esconde', () => {
   const WED2 = '2026-12-09';
   let d = normalize({});
   d = markBlock(MON, E4, 'pulei')(d);
@@ -415,14 +415,14 @@ test('bloco pulado 2 vezes no mesmo horário vira sugestão de +30 min; Mudar mu
   const t = tips[0];
   // Estudos 18:30–20:00: o Descanso começa às 20:00, então o fim fica e o bloco encurta.
   assert.deepEqual([t.start, t.newStart, t.newEnd], ['18:30', '19:00', '20:00']);
-  assert.equal(t.text, 'Estudos, pesquisas, sem pressão foi pulado 2 vezes às 18:30. Quer mudar para 19:00?');
+  assert.deepEqual([t.name, t.skipped, t.total], ['Estudos, pesquisas, sem pressão', 2, 2]);
   // Mudar: o modelo passa a 19:00 e a sugestão não volta.
   const after = applyTip(t, '2026-12-13')(d);
   const b = after.rotinas.models.find((m) => m.id === STUDY_ID)!.blocks.find((x) => x.id === 'rot-e4')!;
   assert.deepEqual([b.start, b.end], ['19:00', '20:00']);
   assert.equal(routineTips(after.rotinas, MON, '2026-12-13', '2026-12-14').length, 0);
-  // Agora não: some também.
-  assert.equal(routineTips(dismissTip(t.key)(d).rotinas, MON, '2026-12-13', '2026-12-14').length, 0);
+  // "Agora não" de antes do M53.2 (guardado na rotina) continua valendo.
+  assert.equal(routineTips({ ...d.rotinas, tips: [t.key] }, MON, '2026-12-13', '2026-12-14').length, 0);
   // Volta normalizado (backup).
   assert.deepEqual(normalize(JSON.parse(JSON.stringify(after))).rotinas.tips, ['rot-e4>2026-12-13']);
   // Pulado de novo depois da mudança: volta a contar (a partir de 19:00).

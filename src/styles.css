@@ -15691,19 +15691,28 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 }
 
 /* M54 (aprender com o uso): sugestão de horário no cartão Rotinas da Revisão. */
-.routine-tip {
-  margin: 10px 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border-left: 4px solid var(--green-text);
-  background: rgba(255, 255, 255, 0.04);
+/* M53.2: como fica depois de aceitar a sugestão da rotina. */
+.sug-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
-.routine-tip-text {
-  margin: 2px 0 4px;
+.sug-change .where {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.sug-change .was {
+  color: var(--muted);
+}
+.sug-change .will {
+  color: var(--green-text);
   font-weight: 600;
-}
-.routine-tip .btn-row {
-  margin-top: 8px;
 }
 
 /* Tutorial da barra: o + também ganha destaque no passo dele. */
