@@ -82,7 +82,7 @@ export function ExportPage({ id }: { id: string }) {
   return (
     <>
       <Path items={[{ label: 'Meus notebooks', to: 'estudos/notebooks' }, { label: nb.name, to: `estudos/notebook/${nb.id}` }, { label: 'Exportar' }]} />
-      <PageHeader title="Exportar" subtitle="Um documento com capa, sumário, as suas páginas, os mapas e as fontes." />
+      <PageHeader title="Exportar" subtitle="Um documento com capa, sumário, as suas páginas, os mapas e os materiais." />
 
       <section className="card st-export-form">
         <div className="field">
@@ -118,7 +118,7 @@ export function ExportPage({ id }: { id: string }) {
           {chk('toc', 'Sumário')}
           {chk('status', 'Situação dos tópicos', 'Estudado, estudando ou a estudar')}
           {chk('maps', 'Mapas mentais (anexos)')}
-          {chk('refs', 'Referências (fontes)')}
+          {chk('refs', 'Referências (materiais)')}
           {chk('emptyPages', 'Páginas sem anotações')}
         </div>
       </section>

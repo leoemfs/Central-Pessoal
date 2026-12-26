@@ -171,7 +171,7 @@ export default function RichEditor({
       TextStyle,
       Color,
       TaskList,
-      TaskItem.configure({ nested: true }),
+      TaskItem.configure({ nested: true, a11y: { checkboxLabel: (n, on) => `${n.firstChild?.textContent || 'Item vazio'}: ${on ? 'feito' : 'a fazer'}` } }),
       Image.configure({ allowBase64: true }),
       VideoCardNode,
       Details.configure({ persist: true, HTMLAttributes: { class: 'ed-details' } }),

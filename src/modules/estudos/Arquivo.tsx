@@ -159,7 +159,10 @@ function Conferir({ name, file, undone, onCancel, onImport }: { name: string; fi
   const restore = back || undone;
   // No celular, o cartão nasce abaixo do que está na tela.
   const top = useRef<HTMLElement>(null);
-  useEffect(() => top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), []);
+  // Com chaves: no Chrome novo a rolagem devolve uma promessa, e o React a chamaria ao fechar o cartão (N11.5).
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
   const conflicts = useMemo(() => findConflicts(full, file), [full, file]);
   const gone = useMemo(() => deletedHere({ ...full, deleted: withoutIds(full.deleted, undone) }, file), [full, file, undone]);
   const { added, updated } = useMemo(() => mergeStudyFile(full, file, choices, restore), [full, file, choices, restore]);

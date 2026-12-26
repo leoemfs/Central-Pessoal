@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.347.0', date: '25/12', items: [
+    '**Estudos revisado de ponta a ponta:** no **curso**, dá para seguir para a próxima trilha e tocar em **Concluí este tópico** sem precisar incluir nada no ciclo antes.',
+    '**Importar Estudos:** a tela não mostra mais **"Algo deu errado"** depois de importar, e o **Desfazer** aparece.',
+    '**Materiais da página:** o material que você cria ali já volta marcado. "Fontes" agora se chama **Materiais** em todo o módulo.',
+  ] },
   { version: '0.346.0', date: '25/12', items: [
     '**Exportar e importar Estudos:** em **Estudos › ⋮**, baixe um arquivo só com os seus estudos e traga para outro aparelho. Ele **junta** com o que já está lá, sem apagar nada; onde o texto é diferente nos dois lados, você escolhe com qual ficar (ou com os dois). Dá para **desfazer**.',
   ] },
