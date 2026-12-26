@@ -1,21 +1,29 @@
 /**
- * M53.2: sugestões da rotina tiradas do uso (`src/sugestoes.ts`): o cartão de cada uma, igual no Início, em Rotinas › Semana e no Perfil.
- * Nada muda sem tocar em aceitar, e o aviso tem Desfazer.
+ * M53.2 e M53.3: sugestões tiradas do uso (`src/sugestoes.ts` e `src/sugestoesModulos.ts`): o cartão de cada uma, igual no Início,
+ * dentro do módulo e no Perfil. Nada muda sem tocar em aceitar, e o aviso tem Desfazer.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { countHomeSug, snoozeSug } from '../profile';
-import { undoOf } from '../sabe';
+import { undoBetween } from '../sabe';
 import { useStore } from '../store';
-import { routineSugs, type RoutineSug } from '../sugestoes';
-import type { AppData } from '../types';
-import { Icon, notify, Pill, type IconName } from '../ui';
+import { allSugs, type Sug } from '../sugestoesModulos';
+import type { AppData, SuggestArea } from '../types';
+import { Icon, notify, Pill, type IconName, type PillTone } from '../ui';
 import { todayISO } from '../utils';
 import { useVisible } from './FecharDia';
 
-export function useRoutineSugs(): RoutineSug[] {
+const TAG: Record<SuggestArea, { label: string; tone: PillTone }> = {
+  rotina: { label: 'Rotina', tone: 'blue' },
+  notas: { label: 'Notas', tone: 'orange' },
+  financas: { label: 'Finanças', tone: 'green' },
+  habitos: { label: 'Hábitos', tone: 'purple' },
+};
+
+/** Todas as que valem agora, na ordem do Início, sem as dos módulos trancados. */
+export function useSugs(): Sug[] {
   const visible = useVisible();
   const today = todayISO();
-  return useMemo(() => routineSugs(visible, today), [visible, today]);
+  return useMemo(() => allSugs(visible, today), [visible, today]);
 }
 
 /** "**destaque**" vira negrito. */
@@ -28,18 +36,20 @@ export function Why({ text }: { text: string }) {
 }
 
 /** `home`: no Início, a resposta gasta uma das 2 do dia. */
-export function RoutineSugCard({ s, home = false }: { s: RoutineSug; home?: boolean }) {
-  const { data, update } = useStore();
+export function SugCard({ s, home = false }: { s: Sug; home?: boolean }) {
+  const { update } = useStore();
   const [leaving, setLeaving] = useState(false);
   const answer = (fn: (d: AppData) => AppData, msg?: [string, string]) => {
-    const change = (d: AppData) => (home ? countHomeSug()(fn(d)) : fn(d));
+    // O Desfazer sai do que mudou de verdade: o que é criado (compromisso, lista, conta fixa) ganha um id novo a cada vez.
+    let undo = (d: AppData) => d;
     setLeaving(true);
     window.setTimeout(() => {
-      update(change);
-      if (msg) {
-        const undo = undoOf(data, change);
-        notify(...msg, { action: { label: 'Desfazer', fn: () => update(undo) } });
-      }
+      update((d) => {
+        const next = home ? countHomeSug(todayISO(), s.area)(fn(d)) : fn(d);
+        undo = undoBetween(d, next);
+        return next;
+      });
+      if (msg) notify(...msg, { action: { label: 'Desfazer', fn: () => update((d) => undo(d)) } });
     }, 200);
   };
   return (
@@ -49,7 +59,7 @@ export function RoutineSugCard({ s, home = false }: { s: RoutineSug; home?: bool
           <Icon name={s.icon as IconName} size={18} />
         </span>
         <div className="sug-title">
-          <Pill tone="blue">Rotina</Pill>
+          <Pill tone={TAG[s.area].tone}>{TAG[s.area].label}</Pill>
           <strong>{s.title}</strong>
         </div>
       </div>
@@ -79,20 +89,21 @@ export function RoutineSugCard({ s, home = false }: { s: RoutineSug; home?: bool
   );
 }
 
-/** Rotinas › Semana: todas as da rotina. */
-export function RoutineSugs() {
-  const list = useRoutineSugs();
-  if (!list.length) return null;
+/** Dentro do módulo: todas as do assunto, num cartão só. `children`: as que vêm do perfil, com quantas são em `more`. */
+export function AreaSugs({ area, more = 0, children }: { area: SuggestArea; more?: number; children?: ReactNode }) {
+  const list = useSugs().filter((s) => s.area === area);
+  if (!list.length && !more) return null;
   return (
-    <section className="card" aria-label="Sugestões para a rotina">
+    <section className="card" aria-label="Sugestões">
       <div className="card-head">
         <h2>Sugestões</h2>
-        <span className="muted small">{list.length}</span>
+        <span className="muted small">{list.length + more}</span>
       </div>
       <div className="sug-list">
         {list.map((s) => (
-          <RoutineSugCard key={s.id} s={s} />
+          <SugCard key={s.id} s={s} />
         ))}
+        {children}
       </div>
     </section>
   );

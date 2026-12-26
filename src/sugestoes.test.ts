@@ -113,7 +113,7 @@ test('"Agora não": 7 dias na 1ª vez, 30 na 2ª; volta igual do backup', () => 
   const twice = snoozeSug(id, addDays(TODAY, 7))(once);
   assert.deepEqual([ids(twice, addDays(TODAY, 36)), ids(twice, addDays(TODAY, 37))], [[], [id]]);
   assert.deepEqual(normalize(JSON.parse(JSON.stringify(twice))).profile.suggest, twice.profile.suggest);
-  assert.deepEqual(normalize({ profile: { suggest: { off: ['x'], no: { a: 1, b: { n: 1, until: 'x' } }, answered: 3 } } }).profile.suggest, { off: [], no: {}, answered: { day: '', n: 0 } });
+  assert.deepEqual(normalize({ profile: { suggest: { off: ['x'], no: { a: 1, b: { n: 1, until: 'x' } }, answered: 3 } } }).profile.suggest, { off: [], no: {}, answered: { day: '', n: 0, areas: [] } });
 });
 
 test('chaves, "Não é bem assim", módulo guardado e dia livre calam as sugestões', () => {

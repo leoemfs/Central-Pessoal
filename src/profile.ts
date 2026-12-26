@@ -46,7 +46,7 @@ export function emptyProfile(state: Onboarding['state'] = 'novo'): Profile {
     money: { challenge: '', saveFor: '', amount: null },
     onboarding: { state, step: 0, askHiddenUntil: null, askDismissals: 0 },
     dismissed: [], accepted: [], updatedAt: '', about: emptyAbout(), practiceLikes: { items: {}, asked: {}, off: false }, notSo: [], learn: { off: [], since: '' },
-    suggest: { off: [], no: {}, answered: { day: '', n: 0 } },
+    suggest: { off: [], no: {}, answered: { day: '', n: 0, areas: [] } },
   };
 }
 
@@ -109,7 +109,7 @@ function normalizeSuggest(raw: unknown): SuggestPrefs {
   const r = isRec(raw) ? raw : {};
   const a = isRec(r.answered) ? r.answered : {};
   const no = Object.entries(isRec(r.no) ? r.no : {}).flatMap(([id, x]) => (isRec(x) && isDay(x.until) && count(x.n) ? [[id, { n: count(x.n), until: x.until }] as const] : []));
-  return { off: SUGGEST_AREAS.map((x) => x.id).filter((id) => strs(r.off).includes(id)), no: Object.fromEntries(no), answered: { day: isDay(a.day) ? a.day : '', n: count(a.n) } };
+  return { off: SUGGEST_AREAS.map((x) => x.id).filter((id) => strs(r.off).includes(id)), no: Object.fromEntries(no), answered: { day: isDay(a.day) ? a.day : '', n: count(a.n), areas: strs(a.areas) } };
 }
 
 function normalizeLearn(raw: unknown): LearnPrefs {
@@ -648,6 +648,9 @@ export const forgetLearned = (today: string = todayISO()) => setProfile((p) => (
 /** Assuntos das sugestões, com o que cada chave de Configurações › Inteligência explica. */
 export const SUGGEST_AREAS: { id: SuggestArea; label: string; desc: string }[] = [
   { id: 'rotina', label: 'Sugestões da rotina', desc: 'Mudar horário, trocar o dia e pôr bloco novo' },
+  { id: 'notas', label: 'Sugestões das notas', desc: 'Levar para a Agenda ou para Listas' },
+  { id: 'financas', label: 'Sugestões das finanças', desc: 'Conta fixa e limite por categoria' },
+  { id: 'habitos', label: 'Sugestões dos hábitos', desc: 'Tirar o dia que não dá certo e pausar' },
 ];
 export const suggestOn = (p: Pick<Profile, 'suggest'>, area: SuggestArea): boolean => !p.suggest.off.includes(area);
 const setSuggest = (fn: (s: SuggestPrefs) => SuggestPrefs) => (d: AppData): AppData => ({ ...d, profile: { ...d.profile, suggest: fn(d.profile.suggest) } });
@@ -662,7 +665,11 @@ export const snoozeSug = (id: string, today: string = todayISO()) =>
     return { ...s, no: { ...s.no, [id]: { n, until: addDays(today, n === 1 ? NO_DAYS[0] : NO_DAYS[1]) } } };
   });
 
-/** Início: no máximo 2 sugestões por dia. Cada resposta (sim ou não) gasta uma. */
+/** Início: no máximo 2 sugestões por dia. Cada resposta (sim ou não) gasta uma, e o assunto dela vai para o fim da fila. */
 export const HOME_SUGS = 2;
 export const homeSugsLeft = (p: Pick<Profile, 'suggest'>, today: string = todayISO()): number => Math.max(0, HOME_SUGS - (p.suggest.answered.day === today ? p.suggest.answered.n : 0));
-export const countHomeSug = (today: string = todayISO()) => setSuggest((s) => ({ ...s, answered: { day: today, n: (s.answered.day === today ? s.answered.n : 0) + 1 } }));
+export const countHomeSug = (today: string = todayISO(), area = '') =>
+  setSuggest((s) => {
+    const now = s.answered.day === today ? s.answered : { n: 0, areas: [] as string[] };
+    return { ...s, answered: { day: today, n: now.n + 1, areas: area && !now.areas.includes(area) ? [...now.areas, area] : now.areas } };
+  });

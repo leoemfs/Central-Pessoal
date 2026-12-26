@@ -373,7 +373,7 @@ function MonthPickSheet({ month, onPick, onToday, badge, title = 'Escolher mês'
   );
 }
 
-export type PillTone = 'green' | 'orange' | 'red' | 'blue' | 'gray';
+export type PillTone = 'green' | 'orange' | 'red' | 'blue' | 'purple' | 'gray';
 export function Pill({ tone = 'gray', children }: { tone?: PillTone; children: ReactNode }) {
   return <span className={`pill ${tone}`}>{children}</span>;
 }

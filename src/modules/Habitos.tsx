@@ -21,6 +21,7 @@ import { FichaFlow, type FichaUi } from './Fichas';
 import { BodyTab, MindTab, PracticeScreen, practiceFromLink, type Practice } from './Praticas';
 import { lastCheck, lateChecks } from '../rituais';
 import { SuggestionCard } from './Voce';
+import { AreaSugs } from './Sugestoes';
 import { RoutineNowCard } from './Rotinas';
 import { SaudeHoje, SaudePartes, useSaudeActions } from './Saude';
 import { addWater, waterSetup } from '../saude';
@@ -304,6 +305,12 @@ export function Habitos({ route }: ViewProps) {
         <BodyTab open={setPractice} onFicha={setFicha} />
       ) : (
         <>
+            {/* M53.3: pelo uso (tirar um dia, pausar) e pelo perfil (hábito novo), num cartão só. */}
+            <AreaSugs area="habitos" more={habitSugs.length}>
+              {habitSugs.map((s) => (
+                <SuggestionCard key={s.id} s={s} />
+              ))}
+            </AreaSugs>
             {/* M54.1: a aba Rituais saiu; os rituais ficam aqui (os com horário também viraram blocos das Rotinas). */}
             <CardScreen
               screen="nucleo"
@@ -412,21 +419,6 @@ export function Habitos({ route }: ViewProps) {
             ) },
               ]}
             />
-          {habitSugs.length > 0 && (
-            <section className="card">
-              <div className="card-head">
-                <h2>Sugeridos para você</h2>
-                <a className="link" href="#/voce/sugestoes">
-                  Ver todos
-                </a>
-              </div>
-              <div className="sug-list">
-                {habitSugs.map((s) => (
-                  <SuggestionCard key={s.id} s={s} />
-                ))}
-              </div>
-            </section>
-          )}
           <div className="section-head">
             <h2 className="section-title">Construindo</h2>
             <button type="button" className="link" onClick={() => setForm({ kind: 'construir' })}>
@@ -944,6 +936,8 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
       attrs,
       link: quit ? '' : link,
       createdAt: habit?.createdAt ?? new Date().toISOString(),
+      // M53.3: dia acrescentado agora só conta daqui para a frente nas sugestões.
+      ...(habit && !quit ? { daysFrom: { ...habit.daysFrom, ...Object.fromEntries(days.filter((x) => !habit.days.includes(x)).map((x) => [x, todayISO()])) } } : {}),
     };
     update(upsert('habits', h));
     onClose();

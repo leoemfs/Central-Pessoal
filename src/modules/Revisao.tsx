@@ -9,12 +9,14 @@ import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
-import { ask, CategoryBadge, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
+import { ask, CategoryBadge, Empty, Field, Icon, type IconName, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
 import { useCategoryOf } from './financas/shared';
 import { entryTitle } from './Diario';
-import { useRoutineSugs } from './Sugestoes';
+import { useSugs } from './Sugestoes';
+import { useVisible } from './FecharDia';
+import { weekFacts } from '../semanaPercebeu';
 import { activeEdition, metaHabits, metaWeek } from '../metaAcompanhamento';
 import { archiveHabit } from '../habits';
 import { answerCheck, checkOpen, RITUAL_ANSWERS, weekChecks } from '../rituais';
@@ -32,7 +34,10 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
   const today = todayISO();
   const [start, setStart] = useState(week ? weekStart(week) : defaultReviewWeek(today));
   const r = useMemo(() => weekReview(data, start, today), [data, start, today]);
-  const sugs = useRoutineSugs();
+  const visible = useVisible();
+  const sugs = useSugs();
+  // M53.3: a semana contra o normal de antes.
+  const facts = useMemo(() => weekFacts(visible, start, today), [visible, start, today]);
   // M11: Estudos na revisão (só se o módulo está à vista e tem algo para mostrar).
   const study = useMemo(() => {
     if (data.settings.hiddenModules.includes('estudos')) return null;
@@ -57,6 +62,9 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
   const mWeek = useMemo(() => (meta ? metaWeek(data, start, today) : null), [data, meta, start, today]);
   const [saved, setSaved] = useState(false);
   const inProgress = today >= start && today < r.end;
+  /** Sugestão é de agora: só aparece na semana atual e na passada. */
+  const recent = r.end >= addDays(today, -7);
+  const routineSugs = sugs.filter((s) => s.area === 'rotina').length;
   const routinePct = r.routineScheduled ? Math.round((r.routineDone / r.routineScheduled) * 100) : null;
 
   function changeWeek(s: string) {
@@ -131,6 +139,34 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
           </div>
         </div>
       </section>
+
+      {facts.length > 0 && (
+        <section className="card">
+          <div className="card-head">
+            <h2>O que o app percebeu</h2>
+            <span className="muted small">{facts.length}</span>
+          </div>
+          <ul className="list">
+            {facts.map((f) => (
+              <li key={f.id} className="row">
+                <span className="sug-icon">
+                  <Icon name={f.icon as IconName} size={18} />
+                </span>
+                <div className="row-body">
+                  <span className="row-title">{f.text}</span>
+                  <span className="row-meta">{f.sub}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {sugs.length > 0 && recent && (
+            <a className="know-link" href="#/voce/sugestoes">
+              {sugs.length === 1 ? '1 sugestão' : `${sugs.length} sugestões`} esperando
+              <Icon name="right" size={18} />
+            </a>
+          )}
+        </section>
+      )}
 
       <RitualChecks week={start} today={today} />
 
@@ -262,10 +298,10 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
               )}
             </ul>
             <p className="muted small">Sem culpa: tempo livre não entra na conta. Se um bloco vive sendo pulado, talvez o horário é que não serve.</p>
-            {/* M53.2: a pergunta mora em Rotinas › Semana (e no Início); aqui só o caminho, e só na semana de agora ou na passada. */}
-            {sugs.length > 0 && r.end >= addDays(today, -7) && (
+            {/* M53.2: a pergunta mora em Rotinas › Semana (e no Início); aqui só o caminho, quando ele não está em "O que o app percebeu". */}
+            {!facts.length && recent && routineSugs > 0 && (
               <a className="know-link" href="#/rotinas/semana">
-                {sugs.length === 1 ? '1 sugestão' : `${sugs.length} sugestões`} para a sua rotina
+                {routineSugs === 1 ? '1 sugestão' : `${routineSugs} sugestões`} para a sua rotina
                 <Icon name="right" size={18} />
               </a>
             )}

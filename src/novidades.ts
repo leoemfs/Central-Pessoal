@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.355.0', date: '26/12', items: [
+    '**Sugestões em mais lugares:** em **Notas**, uma nota curta como "Dentista terça 15h" pode ir para a **Agenda**, e uma lista de compras, para **Listas**. Em **Finanças › Despesas**, o gasto que se repete 3 meses pode virar **conta fixa**, e a categoria acima do normal, ganhar um **limite**. Em **Corpo e mente › Hábitos**, dá para **tirar o dia que não dá certo** ou **pausar por 1 semana**. Nada muda sem você tocar, e dá para **Desfazer**.',
+    '**No Início**, continuam no máximo 2 por dia. O que tem dia marcado vem primeiro; depois, uma de cada assunto.',
+    '**O que o app percebeu**, na **Revisão da semana:** a semana comparada com o seu normal, em hábitos, práticas, gastos e sono. Sem nada diferente, o cartão não aparece.',
+    '**Para desligar um assunto**, vá em **Configurações › Inteligência › Sugestões**.',
+  ] },
   { version: '0.354.0', date: '26/12', items: [
     '**Sugestões para a sua rotina:** o app compara o que está na rotina com o que você faz e sugere **mudar um horário**, **trocar o dia**, empurrar um **bloco pulado** ou pôr um **bloco novo**. Cada uma mostra como vai ficar. Nada muda sem você tocar, e dá para **Desfazer**.',
     '**Onde ficam:** no **Início**, no cartão **Para você** (no máximo 2 sugestões por dia, somando com as do perfil), e todas em **Corpo e mente › Rotinas › Semana**. Na **Revisão da semana** fica só o caminho até lá.',

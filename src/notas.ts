@@ -144,11 +144,14 @@ export function transformNote(d: AppData, noteId: string, o: BecomeOptions, id: 
     made = g.id;
     out = { ...d, career: { ...d.career, goals: [g, ...d.career.goals] } };
   }
-  return {
-    ...out,
-    notes: out.notes.map((x) => (x.id === noteId ? { ...x, archived: true, pinned: false, became: { kind: o.kind, id: made }, updatedAt: now } : x)),
-  };
+  return markBecame(out, noteId, o.kind, made, now);
 }
+
+/** A nota virou outra coisa: vai para Arquivados, com o atalho para o que foi criado. */
+export const markBecame = (d: AppData, noteId: string, kind: BecomeKind, made: string, now: string): AppData => ({
+  ...d,
+  notes: d.notes.map((x) => (x.id === noteId ? { ...x, archived: true, pinned: false, became: { kind, id: made }, updatedAt: now } : x)),
+});
 
 /** Endereço para abrir o que a nota virou; null se já foi apagado lá. */
 export function becameRoute(d: AppData, b: NonNullable<Note['became']>): string | null {

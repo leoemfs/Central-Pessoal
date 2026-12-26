@@ -175,11 +175,27 @@ export const allSo: Change = setProfile((p) => ({ ...p, notSo: [] }));
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+type Keyed = { id: string };
+const keyed = (x: unknown): x is Keyed[] => Array.isArray(x) && x.every((i) => isObj(i) && typeof i.id === 'string');
+/** Em listas, item por item: sai o que foi criado, volta o que saiu, e o que veio depois fica. */
+function mendList(now: Keyed[], before: Keyed[], after: Keyed[]): Keyed[] {
+  const [old, made] = [new Map(before.map((x) => [x.id, x])), new Map(after.map((x) => [x.id, x]))];
+  const out = now.filter((x) => old.has(x.id) || !made.has(x.id)).map((x) => (old.has(x.id) && made.has(x.id) ? (mend(x, old.get(x.id), made.get(x.id)) as Keyed) : x));
+  before.forEach((x, i) => {
+    if (!made.has(x.id) && !out.some((o) => o.id === x.id)) out.splice(Math.min(i, out.length), 0, x);
+  });
+  return out;
+}
 /** Volta só o que mudou de `before` para `after`, em cima de `now` (o que foi respondido depois continua). */
 function mend(now: unknown, before: unknown, after: unknown): unknown {
   if (before === after) return now;
+  if (keyed(now) && keyed(before) && keyed(after)) return mendList(now, before, after);
   if (!isObj(now) || !isObj(before) || !isObj(after)) return before;
-  return Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(before)])].map((k) => [k, mend(now[k], before[k], after[k])]));
+  return Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(before)])].map((k) => [k, mend(now[k], before[k], after[k])]).filter(([, v]) => v !== undefined));
+}
+/** M53.3: o Desfazer entre dois momentos dos dados, em qualquer parte do app. */
+export function undoBetween(before: AppData, after: AppData): Change {
+  return (x) => mend(x, before, after) as AppData;
 }
 /** O Desfazer de uma mudança no perfil ou na rotina. O aviso fica um tempo na tela: ele não pode levar embora o que veio depois. */
 export function undoOf(d: AppData, change: Change): Change {

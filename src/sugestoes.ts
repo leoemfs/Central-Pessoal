@@ -179,8 +179,8 @@ function skipSugs(d: AppData, today: string): RoutineSug[] {
 
 // ---------- 4. Bloco novo ----------
 
-const NAME: Record<PracticeType, string> = { meditacao: 'meditação', respiracao: 'respiração', alongamento: 'alongamento', yoga: 'yoga', treino: 'treino', caminhada: 'caminhada' };
-const DID: Record<PracticeType, string> = { meditacao: 'meditou', respiracao: 'fez a respiração', alongamento: 'alongou', yoga: 'fez yoga', treino: 'treinou', caminhada: 'caminhou' };
+export const NAME: Record<PracticeType, string> = { meditacao: 'meditação', respiracao: 'respiração', alongamento: 'alongamento', yoga: 'yoga', treino: 'treino', caminhada: 'caminhada' };
+export const DID: Record<PracticeType, string> = { meditacao: 'meditou', respiracao: 'fez a respiração', alongamento: 'alongou', yoga: 'fez yoga', treino: 'treinou', caminhada: 'caminhou' };
 const SHE: PracticeType[] = ['meditacao', 'respiracao', 'caminhada'];
 /** Vezes, a parte dos dias do grupo e a parte de cada dia da semana dele. */
 const NEW_MIN = 4;
