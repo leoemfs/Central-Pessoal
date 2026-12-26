@@ -579,6 +579,25 @@ export function App() {
     else setQuickOpen(true);
   }
 
+  // E93: no computador e no tablet, o menu do + também abre compacto, colado no + (o da tela ou o do app).
+  useEffect(() => {
+    const mark = (e: MouseEvent) => {
+      const plus = (e.target as Element | null)?.closest?.('.fab');
+      if (!plus || !wide) return;
+      const r = plus.getBoundingClientRect();
+      const root = document.documentElement;
+      // Medido pelo corpo da tela: ele não conta o espaço reservado para a barra de rolagem.
+      root.style.setProperty('--pop-right', `${Math.round(document.body.getBoundingClientRect().right - r.right)}px`);
+      root.style.setProperty('--pop-bottom', `${Math.round(window.innerHeight - r.top + 12)}px`);
+      document.body.dataset.plusPop = String(performance.now());
+    };
+    document.addEventListener('click', mark, true);
+    return () => {
+      document.removeEventListener('click', mark, true);
+      document.documentElement.style.removeProperty('--pop-right');
+    };
+  }, [wide]);
+
   function fab() {
     // M34: no computador, o + também usa o da tela, quando ela tem um.
     const own = document.querySelector<HTMLButtonElement>('.main .fab');

@@ -64,8 +64,8 @@ export function useSaudeActions(route: ViewProps['route'], base: string) {
       {nap && <NapSheet day={nap} onClose={() => setNap(null)} />}
       {pickSource && <SourceSheet onClose={() => setPickSource(false)} onPick={(src) => { setPickSource(false); setPlan(newPlan(uid, src, new Date().toISOString())); }} />}
       {plan && <PlanEditor initial={plan} onClose={() => setPlan(null)} />}
-      {med && <MedSheet initial={med} onClose={() => setMed(null)} />}
-      {appt && <ApptSheet initial={appt} onClose={() => setAppt(null)} onRoutine={(r) => { setAppt(null); setRoutine(r); }} />}
+      {med && <MedSheet key={med.id} initial={med} onClose={() => setMed(null)} />}
+      {appt && <ApptSheet key={appt.id} initial={appt} onClose={() => setAppt(null)} onRoutine={(r) => { setAppt(null); setRoutine(r); }} />}
       {routine && <RoutineSheet initial={routine} onClose={() => setRoutine(null)} onBook={(r) => { setRoutine(null); startAppt(r.kind, { title: r.kind === 'consulta' || r.kind === 'checkup' ? r.label : '', routineId: r.id }); }} />}
       {body && <BodySheet initial={body} onClose={() => setBody(null)} />}
       {sleepPlan.sheet}
@@ -1178,7 +1178,7 @@ function MedsTab({ onEdit, onCreate }: { onEdit: (m: Medicine) => void; onCreate
   const ended = meds.filter((m) => m.end !== null && m.end < today);
   const row = (m: Medicine) => (
     <li key={m.id}>
-      <button type="button" className="row" onClick={() => onEdit(m)}>
+      <button type="button" className="row" data-item={`remedio:${m.id}`} onClick={() => onEdit(m)}>
         <span className="tile-icon small"><Icon name="pill" size={18} /></span>
         <span className="row-body">
           <span className="row-title">{m.name}{m.dose ? <span className="muted small"> · {m.dose}</span> : null}</span>
@@ -1246,6 +1246,8 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
     notify(isNew ? 'Remédio cadastrado' : 'Remédio salvo', `${m.name.trim()} · ${scheduleText(preview)}`);
     onClose();
   };
+  const [start] = useState(() => JSON.stringify([m, left, box, per]));
+  const dirty = JSON.stringify([m, left, box, per]) !== start;
   const everyDay = m.days.length === 7;
   // Prévia calculada (horários de "a cada X horas", fim de "por N dias" e total de doses).
   const preview = normalizeMed({ ...m, stock } as unknown as Record<string, unknown>);
@@ -1254,7 +1256,9 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
   const total = totalDoses(preview);
   const duration: 'continuo' | 'dias' | 'data' = m.forDays ? 'dias' : m.end ? 'data' : 'continuo';
   return (
-    <Sheet title={isNew ? 'Novo remédio' : 'Editar remédio'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
+    <Sheet size={isNew ? 'two' : 'side'} item={`remedio:${m.id}`} dirty={dirty} title={isNew ? 'Novo remédio' : 'Editar remédio'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
+      <div className="sheet-cols">
+      <div className="sheet-col">
       <Field label="Nome">
         <input className="input" value={m.name} onChange={(e) => setM({ ...m, name: e.target.value })} placeholder="Ex.: Vitamina D" />
       </Field>
@@ -1324,6 +1328,8 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
           </div>
         )}
       </div>}
+      </div>
+      <div className="sheet-col">
       <Field label="Começa em">
         <input className="input" type="date" value={m.start} onChange={(e) => e.target.value && setM({ ...m, start: e.target.value })} />
       </Field>
@@ -1383,6 +1389,8 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
         </span>
         <Toggle label="Aviso no Google Agenda" checked={m.remind} onChange={(remind) => setM({ ...m, remind })} />
       </div>
+      </div>
+      </div>
       {!isNew && (
         <div className="btn-row">
           {(m.end === null || m.end >= today) && (
@@ -1411,7 +1419,7 @@ function ApptRow({ a, onOpen }: { a: Appointment; onOpen: (a: Appointment) => vo
   const k = kindInfo(a.kind);
   return (
     <li>
-      <button type="button" className="row" onClick={() => onOpen(a)}>
+      <button type="button" className="row" data-item={`consulta:${a.id}`} onClick={() => onOpen(a)}>
         <span className="tile-icon small"><Icon name={k.icon as IconName} size={18} /></span>
         <span className="row-body">
           <span className="row-title">{apptTitle(a)}</span>
@@ -1533,7 +1541,7 @@ function ApptSheet({ initial, onClose, onRoutine }: { initial: Appointment; onCl
     onClose();
   };
   return (
-    <Sheet title={isNew ? 'Nova consulta ou exame' : apptTitle(initial)} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
+    <Sheet size="side" item={`consulta:${a.id}`} dirty={retorno || !!exams.trim() || JSON.stringify(a) !== JSON.stringify(initial)} title={isNew ? 'Nova consulta ou exame' : apptTitle(initial)} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <div className="field">
         <span className="field-label">Tipo</span>
         <Chips<ApptKind> label="Tipo" value={a.kind} onChange={(kind) => setA({ ...a, kind })} options={APPT_KINDS.map((x) => ({ value: x.id, label: x.label }))} />

@@ -317,6 +317,7 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
 
   return (
     <Sheet
+      size="two"
       title={event ? 'Editar compromisso' : 'Novo compromisso'}
       onClose={onClose}
       footer={
@@ -346,6 +347,8 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
         />
       )}
       {event && <VeioDe from={from} onLeave={onClose} />}
+      <div className="sheet-cols">
+      <div className="sheet-col">
       <Field label="Título">
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Dentista" />
       </Field>
@@ -373,6 +376,8 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
         </div>
       )}
       <RemindToggle checked={remind} onChange={setRemind} google={data.settings.googleCalendar.on} hint={time ? '30 min antes' : 'às 9h do dia'} />
+      </div>
+      <div className="sheet-col">
       <Field label="Local (opcional)" hint="Endereço, nome do lugar ou link do Google Maps">
         <div className="loc-row">
           {isLink(location) ? (
@@ -401,6 +406,11 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
           <Icon name="right" size={18} />
         </button>
       )}
+      <Field label="Descrição (opcional)">
+        <textarea className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </Field>
+      </div>
+      </div>
       {picking && <PeoplePicker ids={peopleIds} onClose={() => setPicking(false)} onDone={(ids) => { setPeopleIds(ids); setPicking(false); }} />}
       {asking && event && serie && (
         <ScopeSheet
@@ -412,9 +422,6 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
           onClose={() => setAsking(null)}
         />
       )}
-      <Field label="Descrição (opcional)">
-        <textarea className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </Field>
     </Sheet>
   );
 }

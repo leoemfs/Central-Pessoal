@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { usePublishTab } from './openTab';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
+import { outsideClick } from './sheetPanel';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -476,6 +477,25 @@ export function releaseOverlays(): number {
 }
 
 /**
+ * E93: troca uma janela por outra na mesma hora (clicar em outro item da lista com o painel aberto).
+ * A nova herda a entrada do histórico da antiga; sem isso, o "voltar" pediria um toque a mais.
+ */
+let swapping = false;
+let inherited: string | null = null;
+export function swapSheet(run: () => void) {
+  swapping = true;
+  // Fecha uma e abre a outra num passo só (com os efeitos), para a entrada passar de mão em mão.
+  flushSync(run);
+  swapping = false;
+  // Nada abriu no lugar: a entrada que sobrou sai do histórico.
+  if (inherited) {
+    inherited = null;
+    ignorePops++;
+    history.back();
+  }
+}
+
+/**
  * Enquanto o componente está aberto, o "voltar" do celular (ou do navegador) fecha só ele,
  * em vez de sair da página. Fechado pelo X ou ao salvar, remove a entrada extra do histórico.
  */
@@ -483,13 +503,18 @@ export function useBackToClose(onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const entry: Overlay = { id: Math.random().toString(36).slice(2), close: () => close.current(), closedByBack: false };
-    history.pushState({ overlay: entry.id }, '');
+    const entry: Overlay = { id: inherited ?? Math.random().toString(36).slice(2), close: () => close.current(), closedByBack: false };
+    if (inherited) inherited = null;
+    else history.pushState({ overlay: entry.id }, '');
     overlays.push(entry);
     return () => {
       overlays.splice(overlays.indexOf(entry), 1);
       // Se ainda estamos na entrada desta janela (não houve navegação no meio), volta uma posição.
       if (!entry.closedByBack && (history.state as { overlay?: string } | null)?.overlay === entry.id) {
+        if (swapping) {
+          inherited = entry.id;
+          return;
+        }
         ignorePops++;
         history.back();
       }
@@ -501,7 +526,42 @@ export function useBackToClose(onClose: () => void) {
 
 const openSheets: symbol[] = [];
 
-export function Sheet({ title, badge, onClose, children, footer, size, noX }: { title: ReactNode; badge?: ReactNode; onClose: () => void; children?: ReactNode; footer?: ReactNode; size?: 'wide'; noX?: boolean }) {
+/** E93: a partir daqui (computador e tablet deitado) valem o painel pela direita e o formulário em duas colunas. Igual ao CSS. */
+const DESK = '(min-width: 900px)';
+const isDesk = () => !!window.matchMedia?.(DESK).matches;
+
+/** O item da lista (`data-item`) que está embaixo do painel, no ponto clicado. */
+function itemUnder(x: number, y: number, backdrop: Element): HTMLElement | null {
+  const el = document.elementsFromPoint(x, y).find((e) => !backdrop.contains(e));
+  return el?.closest<HTMLElement>('[data-item]') ?? null;
+}
+
+/** Contorno no item aberto. Nas linhas de lista ele ganha uma folga para os lados, sem mexer no conteúdo. */
+function markItem(item: string): string {
+  const it = `[data-item="${CSS.escape(item)}"]`;
+  return `@media ${DESK}{${it}{outline:2px solid var(--accent);outline-offset:-1px}.list:not(.list-grid)>li>${it}{width:calc(100% + 20px);margin-inline:-10px;padding-inline:10px!important;border-radius:var(--radius-sm)}}`;
+}
+
+interface SheetProps {
+  title: ReactNode;
+  badge?: ReactNode;
+  onClose: () => void;
+  children?: ReactNode;
+  footer?: ReactNode;
+  /**
+   * Só muda telas grandes (E93); no celular é sempre a janela de baixo.
+   * `side`: painel pela direita, com a lista à vista (abrir um item). `two`: formulário comprido em duas colunas,
+   * com as partes em `<div className="sheet-cols"><div className="sheet-col">…`. `wide`: 640 px no centro.
+   */
+  size?: 'wide' | 'side' | 'two';
+  /** Com `side`: o `data-item` da linha que abriu o painel. Ela fica marcada, e clicar em outra troca o painel. */
+  item?: string;
+  /** Com `side`: há algo escrito e não salvo; clicar fora pergunta antes. */
+  dirty?: boolean;
+  noX?: boolean;
+}
+
+export function Sheet({ title, badge, onClose, children, footer, size, item, dirty, noX }: SheetProps) {
   const close = useRef(onClose);
   close.current = onClose;
   const [me] = useState(() => Symbol('sheet'));
@@ -511,6 +571,8 @@ export function Sheet({ title, badge, onClose, children, footer, size, noX }: { 
     delete document.body.dataset.plusPop;
     return at > 0 && performance.now() - at < 1000;
   });
+  // E93: entrou no lugar de outro painel: aparece sem a animação de abrir.
+  const [swapped] = useState(() => swapping);
   useBackToClose(onClose);
   const born = useRef(performance.now());
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -530,13 +592,32 @@ export function Sheet({ title, badge, onClose, children, footer, size, noX }: { 
     };
   }, [me]);
 
+  async function outside(e: ReactMouseEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget) return;
+    // O menu compacto do + deixa o fundo embaixo do dedo: o "encostar" que vem logo depois do toque não fecha.
+    if (pop && performance.now() - born.current < 500) return;
+    const panel = size === 'side' && isDesk();
+    const next = panel ? itemUnder(e.clientX, e.clientY, e.currentTarget) : null;
+    const { act, ask: check } = outsideClick({ panel, button: e.button, item, next: next?.dataset.item, dirty });
+    if (act === 'nada') return;
+    if (check && !(await ask('Sair sem salvar?', { text: 'O que você mudou aqui ainda não foi salvo.', yes: 'Sair sem salvar', no: 'Continuar editando' }))) return;
+    if (next?.isConnected) {
+      swapSheet(() => {
+        close.current();
+        next.click();
+      });
+    } else close.current();
+  }
+
   return createPortal(
     <div
-      className={`sheet-backdrop${pop ? ' pop' : ''}`}
-      // O menu compacto do + deixa o fundo embaixo do dedo: o "encostar" que vem logo depois do toque não fecha.
-      onMouseDown={(e) => e.target === e.currentTarget && !(pop && performance.now() - born.current < 500) && close.current()}
+      className={`sheet-backdrop${pop ? ' pop' : ''}${size === 'side' ? ' sheet-side' : ''}${swapped ? ' swapped' : ''}`}
+      onMouseDown={outside}
+      // O cursor de "clicável" continua valendo nos itens da lista, embaixo do painel.
+      onMouseMove={size === 'side' ? (e) => { e.currentTarget.style.cursor = e.target === e.currentTarget && itemUnder(e.clientX, e.clientY, e.currentTarget) ? 'pointer' : ''; } : undefined}
     >
-      <div ref={sheetRef} className={`sheet${size === 'wide' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+      {size === 'side' && item && <style>{markItem(item)}</style>}
+      <div ref={sheetRef} className={`sheet${size === 'wide' ? ' wide' : ''}${size === 'two' ? ' sheet-two' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <div className="sheet-grip" aria-hidden="true" />
         <header className="sheet-head">
           <h2>{title}</h2>
@@ -577,7 +658,9 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
     };
     const onStart = (e: TouchEvent) => {
       const t = e.target as Element;
-      if (e.touches.length !== 1 || t.closest(NO_DRAG) || scrolled(t)) { state = 'idle'; return; }
+      // E93: o painel da direita não desce; puxar ali só rola.
+      const side = backdrop.classList.contains('sheet-side') && isDesk();
+      if (side || e.touches.length !== 1 || t.closest(NO_DRAG) || scrolled(t)) { state = 'idle'; return; }
       y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX;
       lastT = performance.now(); dy = 0; v = 0; state = 'wait';
     };

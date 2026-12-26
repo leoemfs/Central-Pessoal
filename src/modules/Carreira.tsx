@@ -6,7 +6,7 @@ import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
 import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
-import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, Toggle, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, swapSheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { fromTodo } from '../veioDe';
@@ -87,7 +87,7 @@ function JobCard({ j, onOpen }: { j: JobApp; onOpen: () => void }) {
   const next = jobNextText(j, today);
   const late = j.nextDate !== null && j.nextDate < today;
   return (
-    <button type="button" className="card job-card" onClick={onOpen}>
+    <button type="button" className="card job-card" data-item={`vaga:${j.id}`} onClick={onOpen}>
       <span className="job-top">
         <span className="job-name">
           <span className="row-title">{jobTitle(j)}</span>
@@ -260,7 +260,7 @@ export function CarreiraPage({ route }: ViewProps) {
               const late = (pr.deadline && pr.deadline < today) || (g.next?.date && g.next.date < today);
               return (
                 <li key={pr.id}>
-                  <button type="button" className="row career-plain career-project" onClick={() => setProjectId(pr.id)}>
+                  <button type="button" className="row career-plain career-project" data-item={`projeto:${pr.id}`} onClick={() => setProjectId(pr.id)}>
                     <span className="row-body">
                       <span className="row-title">{projectName(pr)}</span>
                       <span className="muted small">
@@ -299,7 +299,7 @@ export function CarreiraPage({ route }: ViewProps) {
               <ul className="list">
                 {projects.done.map((pr) => (
                   <li key={pr.id}>
-                    <button type="button" className="row career-plain career-past" onClick={() => setProjectId(pr.id)}>
+                    <button type="button" className="row career-plain career-past" data-item={`projeto:${pr.id}`} onClick={() => setProjectId(pr.id)}>
                       <span className="row-body">
                         <span className="row-title">{projectName(pr)}</span>
                         <span className="muted small">{pr.area}</span>
@@ -423,9 +423,9 @@ export function CarreiraPage({ route }: ViewProps) {
       )}
       {changeOpen && <ChangeSheet onClose={() => setChangeOpen(false)} />}
       {resumeEdit && <ResumeSheet item={typeof resumeEdit === 'string' ? null : resumeEdit} kind={typeof resumeEdit === 'string' ? resumeEdit : resumeEdit.kind} onClose={() => setResumeEdit(null)} />}
-      {meetingId && <MeetingSheet id={meetingId} onClose={() => setMeetingId(null)} onOpen={setMeetingId} onOpenProject={(pid) => { setMeetingId(null); setProjectId(pid); }} />}
-      {projectId && <ProjectSheet id={projectId} onClose={() => setProjectId(null)} onOpenMeeting={(mid) => { setProjectId(null); setMeetingId(mid); }} />}
-      {openId && <JobSheet id={openId} onClose={() => setOpenId(null)} />}
+      {meetingId && <MeetingSheet key={meetingId} id={meetingId} onClose={() => setMeetingId(null)} onOpen={(mid) => swapSheet(() => setMeetingId(mid))} onOpenProject={(pid) => swapSheet(() => { setMeetingId(null); setProjectId(pid); })} />}
+      {projectId && <ProjectSheet key={projectId} id={projectId} onClose={() => setProjectId(null)} onOpenMeeting={(mid) => swapSheet(() => { setProjectId(null); setMeetingId(mid); })} />}
+      {openId && <JobSheet key={openId} id={openId} onClose={() => setOpenId(null)} />}
     </>
   );
 }
@@ -471,7 +471,7 @@ function MeetingRow({ m, past, onOpen }: { m: Meeting; past?: boolean; onOpen: (
   const open = m.todos.filter((t) => !t.done && home.get(t.id) === m.id).length;
   return (
     <li>
-      <button type="button" className={`row career-plain${past ? ' career-past' : ''}`} onClick={onOpen}>
+      <button type="button" className={`row career-plain${past ? ' career-past' : ''}`} data-item={`reuniao:${m.id}`} onClick={onOpen}>
         <Icon name={m.kind === 'apresentacao' ? 'bars' : m.kind === 'umum' ? 'user' : 'calendar'} />
         <span className="row-body">
           <span className="row-title">{meetingTitle(m)}</span>
@@ -608,7 +608,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
   }
 
   return (
-    <Sheet title={isBlankMeeting(m) ? 'Nova reunião' : meetingTitle(m)} onClose={close}>
+    <Sheet size="side" item={`reuniao:${m.id}`} title={isBlankMeeting(m) ? 'Nova reunião' : meetingTitle(m)} onClose={close}>
       <div className="stack">
         <Group label="Tipo">
           <Chips label="Tipo" options={MEETING_KINDS_UI.map((k) => ({ value: k.id, label: k.label }))} value={m.kind} onChange={(kind) => set({ kind })} />
@@ -777,7 +777,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
   const sorted = pr.deliveries.slice().sort((a, b) => Number(a.done) - Number(b.done) || (a.date ?? '9999').localeCompare(b.date ?? '9999'));
 
   return (
-    <Sheet title={isBlankProject(pr) ? 'Novo projeto' : projectName(pr)} onClose={close}>
+    <Sheet size="side" item={`projeto:${pr.id}`} title={isBlankProject(pr) ? 'Novo projeto' : projectName(pr)} onClose={close}>
       <div className="stack">
         <Field label="Nome">
           <input className="input" value={pr.name} onChange={(e) => set({ name: e.target.value })} placeholder="Ex.: Revisão dos contratos de prestadores" autoFocus={isBlankProject(pr)} />
@@ -925,7 +925,7 @@ export function VagasPage({ route }: ViewProps) {
                 const o = OUTCOMES.find((x) => x.id === j.outcome)!;
                 return (
                   <li key={j.id}>
-                    <button type="button" className="row job-closed-row" onClick={() => setOpenId(j.id)}>
+                    <button type="button" className="row job-closed-row" data-item={`vaga:${j.id}`} onClick={() => setOpenId(j.id)}>
                       <span className="row-body">
                         <span className="row-title">{jobTitle(j)}</span>
                         <span className="muted small">
@@ -943,7 +943,7 @@ export function VagasPage({ route }: ViewProps) {
         </section>
       )}
       </Cols>
-      {openId && <JobSheet id={openId} onClose={() => setOpenId(null)} />}
+      {openId && <JobSheet key={openId} id={openId} onClose={() => setOpenId(null)} />}
     </>
   );
 }
@@ -983,7 +983,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
   if (hired) return <ChangeSheet job={j} onClose={onClose} />;
 
   return (
-    <Sheet title={isBlankJob(j) ? 'Nova vaga' : jobTitle(j)} onClose={close} badge={outcome ? <Pill tone={outcome.tone}>{outcome.label}</Pill> : undefined}>
+    <Sheet size="side" item={`vaga:${j.id}`} title={isBlankJob(j) ? 'Nova vaga' : jobTitle(j)} onClose={close} badge={outcome ? <Pill tone={outcome.tone}>{outcome.label}</Pill> : undefined}>
       <div className="stack">
         <Field label="Cargo">
           <input className="input" value={j.role} onChange={(e) => set({ role: e.target.value })} placeholder="Ex.: Analista de Dados Pleno" autoFocus={isBlankJob(j)} />
