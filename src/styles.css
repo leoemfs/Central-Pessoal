@@ -16257,6 +16257,18 @@ body:not(.no-glass) .mj-wins.zooming {
 .know-list .row-meta {
   white-space: normal;
 }
+/* M53.1: grupos de "O app percebeu". */
+.know-kind {
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+}
+.know-off {
+  margin: 12px 0 0;
+}
 .about-line b.warn {
   color: var(--orange-text);
 }

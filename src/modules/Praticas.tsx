@@ -232,7 +232,7 @@ export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClo
                   onClick={() => {
                     update(setLikeOff(true));
                     setDone({ ...done, like: null });
-                    notify('Certo, não pergunto mais', 'Para voltar atrás: Você › O que o app sabe sobre você.');
+                    notify('Certo, não pergunto mais', 'Para voltar atrás: Configurações › Inteligência.');
                   }}
                 >
                   Não perguntar mais

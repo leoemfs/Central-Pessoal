@@ -6,7 +6,7 @@ import type { AppData, Habit, PracticeSession, PracticeType, Profile } from './t
 import { isArchived, isAuto, isPaused, isQuantity } from './habits.ts';
 import { addDays, todayISO, uid } from './utils.ts';
 import { weekStart } from './review.ts';
-import { practiceKey } from './profile.ts';
+import { learnFrom, learnOn, practiceKey } from './profile.ts';
 import { markOf, markPracticeBlocks, practiceBlocks, setMarks } from './rotinas.ts';
 
 export interface Guided { title: string; minutes: number; steps: string[] }
@@ -77,10 +77,12 @@ export const feelId = (key: string) => `sentiu:${key}`;
  * Práticas que combinam com o perfil (aparecem com "indicada para você"). M53.0: na frente, as que a pessoa disse
  * que gostou; depois o que ela contou no perfil; por último, as que costumam deixá-la bem. "Não é para mim" nunca é indicada.
  */
-export function recommended(p: Profile, sessions: PracticeSession[] = []) {
+export function recommended(p: Profile, sessions: PracticeSession[] = [], today: string = todayISO()) {
   const has = (list: 'day' | 'limits' | 'likes', k: string) => p[list].includes(k);
   const liked = Object.entries(p.practiceLikes.items).filter(([, v]) => v.like).sort((a, b) => b[1].date.localeCompare(a[1].date)).map(([k]) => k);
-  const good = feelings(sessions).filter((f) => calms(f) && !p.notSo.includes(feelId(f.key))).map((f) => f.key);
+  // M53.1: a mesma janela de "O app percebeu", e nada quando "Depois das práticas" está desligado.
+  const from = learnFrom(p, today);
+  const good = !learnOn(p, 'sentiu') ? [] : feelings(sessions.filter((s) => s.date >= from)).filter((f) => calms(f) && !p.notSo.includes(feelId(f.key))).map((f) => f.key);
   const pick = (type: PracticeType, catalog: Record<string, unknown>, byProfile: string[]) => {
     const subs = (keys: string[]) => keys.filter((k) => k.startsWith(`${type}:`)).map((k) => k.slice(type.length + 1));
     return [...subs(liked), ...byProfile, ...subs(good)].find((id) => id && id in catalog && p.practiceLikes.items[practiceKey(type, id)]?.like !== false) ?? '';

@@ -95,27 +95,28 @@ test('M53.0: "Não é para mim" tira a prática das sugestões e das indicadas; 
 test('M53.0: o que o app percebeu nas práticas, e "não é bem assim"', () => {
   const sessions = [...Array.from({ length: 6 }, (_, i) => session(i, 'calmo')), session(6, 'igual'), session(7, 'agitado'), session(8, null)];
   let d = make({}, {}, { sessions });
-  const [f] = learnedFacts(d, TODAY);
+  const felt = (x: AppData) => learnedFacts(x, TODAY).filter((f) => f.kind === 'sentiu');
+  const [f] = felt(d);
   assert.equal(f.text, 'Respiração 4-7-8 te deixa mais calmo(a)');
   assert.equal(f.from, '6 de 8 vezes');
-  assert.equal(recommended(d.profile, d.sessions).breath, '478'); // passa a indicar
+  assert.equal(recommended(d.profile, d.sessions, TODAY).breath, '478'); // passa a indicar
   d = notSo(f.id)(d);
-  assert.deepEqual(learnedFacts(d, TODAY), []);
-  assert.equal(recommended(d.profile, d.sessions).breath, ''); // e deixa de contar com isso
-  assert.equal(learnedFacts(allSo(d), TODAY).length, 1);
+  assert.deepEqual(felt(d), []);
+  assert.equal(recommended(d.profile, d.sessions, TODAY).breath, ''); // e deixa de contar com isso
+  assert.equal(felt(allSo(d)).length, 1);
   assert.deepEqual(learnedFacts(make({}, {}, { sessions: sessions.slice(0, 3) }), TODAY), []); // poucas respostas: nada
 });
 
 test('M53.0: o que o app percebeu no humor', () => {
   const moods: Record<string, MoodEntry> = {};
-  [4, 5, 4].forEach((v, i) => (moods[addDays(TODAY, -i)] = mood(v as 4 | 5)));
-  [2, 1, 2, 2].forEach((v, i) => (moods[addDays(TODAY, -3 - i)] = mood(v as 1 | 2, i < 3 ? ['Trabalho'] : [])));
-  const sessions = [0, 1, 2].map((i) => session(i, null, 'treino', 'A', 'Treino A'));
-  const facts = learnedFacts(make({}, {}, { moods, sessions }), TODAY);
+  [4, 5, 4, 4].forEach((v, i) => (moods[addDays(TODAY, -i)] = mood(v as 4 | 5)));
+  [2, 1, 2, 2].forEach((v, i) => (moods[addDays(TODAY, -4 - i)] = mood(v as 1 | 2, i < 3 ? ['Trabalho'] : [])));
+  const sessions = [0, 1, 2, 3].map((i) => session(i, null, 'treino', 'A', 'Treino A'));
+  const facts = learnedFacts(make({}, {}, { moods, sessions }), TODAY).filter((f) => f.kind === 'humor');
   assert.deepEqual(facts.map((f) => f.id), ['humor:treino', 'humor:dificil:Trabalho']);
   assert.match(facts[0].from, /Média 4,3 com e 1,8 sem/);
-  assert.equal(facts[1].from, '3 dos 4 dias com humor baixo, em 2 semanas');
-  assert.deepEqual(learnedFacts(make({}, {}, { sessions }), TODAY), []); // Diário trancado: sem humor, sem frase
+  assert.equal(facts[1].from, '3 dos 4 dias com humor baixo, em 8 semanas');
+  assert.ok(!learnedFacts(make({}, {}, { sessions }), TODAY).some((f) => f.kind === 'humor')); // Diário trancado: sem humor, sem frase
 });
 
 test('M53.0: o que a pessoa contou, com o uso; apagar tira só aquela resposta', () => {
