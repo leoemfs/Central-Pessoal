@@ -1,6 +1,9 @@
-"""Gera public/estudos/curso-github.json: "Curso de GitHub completo" (pacote pessoal).
+"""ANTIGO, NÃO USAR (25/12/2026): o curso agora é escrito em docs/cursos/github/ e gerado por scripts/cursos.ts.
+Gerava public/estudos/curso-github.json: "Curso de GitHub completo" (pacote pessoal).
 Rode: python3 docs/estudos/pacote-curso-github.py public/estudos/curso-github.json"""
 import json, sys
+
+sys.exit('Arquivo antigo: rode node --experimental-strip-types scripts/cursos.ts')
 
 F = {
  'progit1': ('Pro Git, cap. 1: Começando', 'https://git-scm.com/book/pt-br/v2/Come%C3%A7ando-Sobre-Controle-de-Vers%C3%A3o', 'livro', 'Livro oficial e gratuito, em português.'),

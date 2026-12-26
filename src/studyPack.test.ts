@@ -89,6 +89,7 @@ test('pacote Curso de GitHub: o arquivo publicado é válido', () => {
   const p = parsePack(readFileSync(new URL('../public/estudos/curso-github.json', import.meta.url), 'utf8'));
   assert.equal(typeof p, 'object', String(p));
   const r = applyPack(emptyStudy(), p as StudyPack, '2026-11-16T10:00:00.000Z');
-  assert.equal(r.added.topicos, 9);
+  assert.equal(r.added.topicos, 33);
+  assert.ok(r.study.tracks.some((t) => t.name === 'Git do zero' && t.topics.length === 9), 'a trilha antiga continua igual');
   assert.equal(r.study.themes[0].areaId, 'dev');
 });
