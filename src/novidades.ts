@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.350.0', date: '26/12', items: [
+    '**No computador e no tablet deitado, texto mais fácil de ler:** os textos e métodos do **Crescer**, as **notas** e o **Notebook** ficam com a linha mais curta. No Crescer, **Marcar como lido** e **Para fazer hoje** vão para o lado do texto; no Notebook, recolha o índice e os materiais também vão.',
+    '**Listas abertas em duas partes:** no **mercado**, os itens de um lado e **Quanto vai sair**, **Concluir compra** e **No carrinho** do outro; na **receita**, o preparo ao lado dos ingredientes. **Trilha, ciclo e Foco** seguem o mesmo jeito.',
+    '**Exportar:** as opções ficam à vista enquanto você rola a prévia. **Nova lista de mercado:** itens em duas colunas e **fichas por corredor**.',
+  ] },
   { version: '0.349.0', date: '26/12', items: [
     '**Teclado no computador:** **N** abre o +, **← e →** trocam o mês ou a semana, **Ctrl + Enter** salva a janela aberta e **?** mostra a lista de atalhos. As letras não valem enquanto você escreve. O **Tab** agora fica dentro da janela aberta.',
     '**Tablet:** todo botão pequeno ficou **mais fácil de acertar com o dedo**, sem mudar o desenho, e nenhum fica com o **fundo aceso** depois do toque.',

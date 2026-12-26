@@ -15,6 +15,13 @@ test('trocar a ordem em Personalizar troca os lugares', () => {
   assert.deepEqual(spots.map((s) => s.col), [0, 1, 1]);
 });
 
+test('texto e apoio: cada um na sua coluna, na ordem da tela, sem olhar a altura', () => {
+  const pin = (h: number, col: 0 | 1) => ({ full: false, h, pin: col });
+  const { spots, height } = placeCols([pin(80, 1), pin(400, 0), pin(60, 0), pin(100, 1)], 16);
+  assert.deepEqual(spots, [{ col: 1, top: 0 }, { col: 0, top: 0 }, { col: 0, top: 416 }, { col: 1, top: 96 }]);
+  assert.equal(height, 476);
+});
+
 test('título ocupa a largura toda e recomeça as colunas embaixo da mais alta', () => {
   const { spots } = placeCols([card(100), card(200), { full: true, h: 20 }, card(50), card(50)], 10);
   assert.deepEqual(spots[2], { col: 'full', top: 210 });

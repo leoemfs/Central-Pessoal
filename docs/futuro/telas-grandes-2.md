@@ -1,6 +1,6 @@
 # E93 · Telas grandes, 2ª fase: componentes e telas de dentro
 
-**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0) e **parte 2 feita** (26/12, v0.349.0). Partes 3 e 4 **a aprovar** (pacotes 2/10 e 3/10).
+**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0), **parte 2 feita** (26/12, v0.349.0) e **parte 3 feita** (26/12, v0.350.0). Parte 4 **a aprovar** (pacote 3/10).
 **Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta).
 **Pedido (26/12, Leonardo):** "projeto para telas grandes, PC e tablet, otimização de telas e componentes".
 **1ª fase, pronta:** E86 a E89 e E91 ([`telas-grandes.md`](telas-grandes.md)). Ela arrumou a **moldura**: uma largura só, 2 colunas e a coluna de Notificações. **Essa moldura não muda aqui**, e no celular nada muda.
@@ -62,7 +62,7 @@
 | 0 ✅ | **Vistoria no navegador** das telas de dentro e das janelas mais usadas (PC 1440 e 1280, tablet deitado 1180 e em pé 820) + **prévia simples**: painel de detalhe, menu do +, formulário em pares e texto com apoio | P/M | — |
 | 1 ✅ v0.348.0 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
 | 2 ✅ v0.349.0 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
-| 3 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
+| 3 ✅ v0.350.0 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
 | 4 | **Telas cheias** (item 6): treino, práticas e fichas | M | tablet |
 
 **Por que esta ordem:** a janela é um componente só e aparece no app inteiro; é onde uma mudança rende mais.
@@ -93,6 +93,28 @@ Prévia aprovada pelo Leonardo em 26/12. Vale a partir de **900 px**; no celular
 - **`Tab`** dá a volta dentro da janela ou tela cheia; ao fechar, o foco volta para onde estava.
 - **Onde aprender:** `?` em qualquer tela, o cartão em Como usar o app (só no computador com mouse) e o nome do + ao parar o mouse.
 - **Não testado em aparelho de verdade:** o toque foi medido num tablet simulado.
+
+## Como ficou a Parte 3 (v0.350.0, 26/12)
+Vale a partir de **900 px** de janela. No celular, no tablet em pé e no PC com menos de 700 px de miolo, as telas ficaram iguais: 10 comparadas pixel a pixel nos três, mais Exportar e Nova lista no celular.
+- **Peça nova, dentro da que já existia:** `<Cols apoio>` (`src/Cols.tsx`). O conteúdo fica à esquerda e o que tem `data-apoio` vai para a direita, na proporção 1,6 para 1 (uns 700 e 430 px na moldura cheia; o apoio nunca tem menos de 300). A ordem no código é a do celular. `data-full` fica na largura toda, em cima.
+- **A partir de quanto:** listas e telas de Estudos, 700 px de miolo (já vale no tablet deitado com as Notificações abertas); texto do Crescer e Notebook, 800 px.
+- **Crescer:** texto e método à esquerda. À direita, no texto: Marcar como lido, Salvar, Para fazer hoje e o método que combina; no método: Erro comum, evento, Virar desafio e atalhos.
+- **Notebook e nota:** a linha para em 680 px, e a área toda continua clicável. No Notebook, com o **índice aberto** o apoio segue embaixo (três colunas apertariam o texto); com ele **recolhido**, concluir, materiais, arquivos e mapas vão para o lado.
+- **Listas:** mercado com itens à esquerda e, à direita, Quanto vai sair, a pergunta do preço, os botões e No carrinho; compras com o total ao lado; receita com o preparo à esquerda e porções e ingredientes à direita; checklist em 2 colunas a partir de 4 itens.
+- **Estudos:** trilha (tópicos | explicação, materiais e notebooks), ciclo (tópicos | números, progresso e notebook), Foco (relógio | playlist, sessão e hoje).
+- **Exportar:** prévia à esquerda; opções e botão presos à direita enquanto a prévia rola (`cols-stick`).
+- **Nova lista:** janela de 780 px, itens em 2 colunas e **fichas por corredor** (só em tela grande).
+
+| Medida | Antes | Agora |
+|---|---|---|
+| Letras na linha mais comprida de cada parágrafo (PC 1440 e 1920): texto do Crescer | 135 a 143 | 77 a 100 |
+| Método, igual | 137 a 140 | 81 a 87 |
+| Notebook, igual | 101 a 109 | 80 a 85 |
+| Exportar, igual | 182 a 195 | 81 a 96 |
+| Nova lista de mercado, em alturas de janela | 25 a 33 | 14 a 16 no total; 4 num corredor |
+
+- **No tablet deitado com as Notificações abertas**, o Crescer segue numa coluna (756 px, de 88 a 110 letras), porque ao lado o texto ficaria apertado; recolhendo a coluna, o apoio vai para o lado.
+- **Não testado em aparelho de verdade:** tablet simulado.
 
 ## Decidido com a prévia (aprovado em 26/12)
 - Painel de detalhe pela direita, cobrindo as Notificações (recomendado). No tablet deitado ele cobre também uma faixa da 2ª coluna de cartões.

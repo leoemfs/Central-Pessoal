@@ -158,6 +158,8 @@ function CicloPage({ id }: { id: string }) {
           )
         }
       />
+      <Cols apoio>
+      <div className="cols-group" data-apoio>
       <div className="st-stats">
         <div>
           <b className="tabular">{n.done}</b>
@@ -189,6 +191,7 @@ function CicloPage({ id }: { id: string }) {
           </span>
         </div>
       </div>
+      </div>
       <section className="card st-cycle-topics">
         <ul className="list">
           {c.topics.map((t, i) => {
@@ -217,6 +220,7 @@ function CicloPage({ id }: { id: string }) {
         Toque na situação para mudar: a estudar → estudando → concluído.
       </p>
 
+      <div className="cols-group" data-apoio>
       {nb ? (
         <a className="tile" href={`#/estudos/notebook/${nb.id}`}>
           <span className="tile-icon st-blue">
@@ -264,6 +268,8 @@ function CicloPage({ id }: { id: string }) {
           <Icon name="edit" size={18} /> Editar ciclo
         </button>
       )}
+      </div>
+      </Cols>
       {edit && <CycleEdit cycle={c} onClose={() => setEdit(false)} />}
     </>
   );

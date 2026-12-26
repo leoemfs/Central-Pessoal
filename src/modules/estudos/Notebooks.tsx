@@ -16,6 +16,7 @@ import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
 import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
+import { Cols } from '../../Cols';
 import { DualProgress, NbTile, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
 // O editor é pesado: só é baixado quando uma página é aberta.
@@ -275,10 +276,11 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           }
         />
         <PageHeader title={page.name} />
+        {/* E93: com o índice recolhido, sobra largura e o apoio da página vai para o lado do texto. */}
         {index.wrap(
-          <>
+          <Cols apoio min={index.beside ? Infinity : 800}>
         {origin && topic && (
-          <div className="st-origin">
+          <div className="st-origin" data-full>
             <Icon name="library" size={16} />
             <span>
               Da Biblioteca:{' '}
@@ -301,6 +303,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </Suspense>
         </section>
 
+        <div className="cols-group" data-apoio>
         {(state || (course && topic)) && (
           <section className="card st-course-cta">
             {state?.status === 'feito' ? (
@@ -414,6 +417,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           </section>
         )}
 
+        </div>
+
         {(prev || next) && (
           <div className="st-pager">
             {prev ? (
@@ -432,7 +437,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             )}
           </div>
         )}
-          </>,
+          </Cols>,
         )}
         {sheets}
       </>

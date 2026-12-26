@@ -210,7 +210,25 @@ function TextoView({ t }: { t: Texto }) {
   usePageTitle(t.titulo);
   const read = readMarked(data.crescer, t.id, todayISO());
   const note = careNote(t.tema);
+  const todo = (
+    <>
+      <strong>Para fazer hoje</strong>
+      <p>{t.hoje}</p>
+      {!isHidden(data, 'destravar') && <DoNow t={t} />}
+    </>
+  );
+  const actions = (
+    <>
+      <button type="button" className={`btn ${read ? 'soft' : 'primary'}`} aria-pressed={read} onClick={() => update((d) => toggleRead(d, t.id, todayISO()))}>
+        {read && <Icon name="check" size={18} />} {read ? 'Lido' : 'Marcar como lido'}
+      </button>
+      <SaveButton id={t.id} />
+    </>
+  );
+  // E93: em tela grande, o texto fica com largura de leitura e o resto vai para o lado; no celular, um cartão só.
   return (
+    <Cols apoio min={800}>
+      {(side) => (
     <>
       <article className="card cr-text">
         <p className="cr-theme">{temaLabel(t.tema)} · {readMinutes(t)} min</p>
@@ -221,21 +239,22 @@ function TextoView({ t }: { t: Texto }) {
             <Rich text={p} />
           </p>
         ))}
-        <div className="cr-do">
-          <strong>Para fazer hoje</strong>
-          <p>{t.hoje}</p>
-          {!isHidden(data, 'destravar') && <DoNow t={t} />}
-        </div>
+        {!side && <div className="cr-do">{todo}</div>}
         {note && <p className="muted small">{note}</p>}
-        <div className="cr-actions">
-          <button type="button" className={`btn ${read ? 'soft' : 'primary'}`} aria-pressed={read} onClick={() => update((d) => toggleRead(d, t.id, todayISO()))}>
-            {read && <Icon name="check" size={18} />} {read ? 'Lido' : 'Marcar como lido'}
-          </button>
-          <SaveButton id={t.id} />
-        </div>
+        {!side && <div className="cr-actions">{actions}</div>}
       </article>
-      <MetodoLink m={metodoById(t.metodo)!} meta="Método que combina com este texto" />
+      <div className="cols-group" data-apoio>
+        {side && (
+          <>
+            <div className="cr-actions">{actions}</div>
+            <section className="card cr-do">{todo}</section>
+          </>
+        )}
+        <MetodoLink m={metodoById(t.metodo)!} meta="Método que combina com este texto" />
+      </div>
     </>
+      )}
+    </Cols>
   );
 }
 
@@ -327,8 +346,8 @@ function MetodoView({ m }: { m: Metodo }) {
   const atalhos = (m.atalhos ?? []).filter((a) => !isHidden(data, a.to));
   usePageTitle(m.nome);
   return (
-    <>
-      <header className="cr-method-head">
+    <Cols apoio min={800}>
+      <header className="cr-method-head" data-full>
         <span className="tile-icon">
           <Icon name={m.icone as IconName} size={22} />
         </span>
@@ -356,6 +375,7 @@ function MetodoView({ m }: { m: Metodo }) {
           ))}
         </ol>
       </section>
+      <div className="cols-group" data-apoio>
       <section className="card">
         <h2>Erro comum</h2>
         <p className="cr-error">{m.erro}</p>
@@ -384,7 +404,8 @@ function MetodoView({ m }: { m: Metodo }) {
           ))}
         </div>
       )}
-    </>
+      </div>
+    </Cols>
   );
 }
 

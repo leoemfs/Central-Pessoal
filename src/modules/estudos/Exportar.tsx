@@ -11,6 +11,7 @@ import { Missing } from './Biblioteca';
 import { MapShapes } from './Mapas';
 import { RichView } from './RichView';
 import { Path, useStudy } from './shared';
+import { Cols } from '../../Cols';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -84,6 +85,8 @@ export function ExportPage({ id }: { id: string }) {
       <Path items={[{ label: 'Meus notebooks', to: 'estudos/notebooks' }, { label: nb.name, to: `estudos/notebook/${nb.id}` }, { label: 'Exportar' }]} />
       <PageHeader title="Exportar" subtitle="Um documento com capa, sumário, as suas páginas, os mapas e os materiais." />
 
+      <Cols apoio>
+      <div className="cols-group cols-stick" data-apoio>
       <section className="card st-export-form">
         <div className="field">
           <span className="field-label">Formato</span>
@@ -179,10 +182,12 @@ export function ExportPage({ id }: { id: string }) {
         {plural(doc.sections.length, 'seção', 'seções')}, {plural(doc.maps.length, 'mapa', 'mapas')} e {plural(doc.refs.length, 'referência', 'referências')}.
       </p>
 
+      </div>
       <h2 className="section-title">Como vai ficar</h2>
       <div ref={paper} className="pr-preview" aria-label="Prévia do documento">
         <ExportDocView doc={doc} />
       </div>
+      </Cols>
       {createPortal(
         <div className="pr-host">
           <ExportDocView doc={doc} />

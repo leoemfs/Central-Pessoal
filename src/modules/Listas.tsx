@@ -20,6 +20,7 @@ import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
+import { useDesktop } from '../wide';
 import { notifyLinked, WhichProduct } from './ligaProduto';
 import { WatchList, WatchSheet } from './Assistir';
 import { watchCounts, watchList } from '../assistir';
@@ -405,7 +406,11 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const market = c?.kind === 'mercado';
-  const groups = useMemo(() => (market ? catalogByAisle(q) : []), [market, q]);
+  // E93: em tela grande, fichas por corredor; no celular, o catálogo segue inteiro, um corredor embaixo do outro.
+  const desk = useDesktop();
+  const [aisle, setAisle] = useState('todos');
+  const all = useMemo(() => (market ? catalogByAisle(q) : []), [market, q]);
+  const groups = desk && all.some((g) => g.aisle === aisle) ? all.filter((g) => g.aisle === aisle) : all;
   const toggle = (n: string) => setPicked((xs) => (xs.includes(n) ? xs.filter((x) => x !== n) : [...xs, n]));
   const addManual = () => {
     const t = q.trim();
@@ -420,9 +425,10 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
     onClose();
     go(`listas/${l.id}`);
   }
-  const extra = picked.filter((n) => !groups.some((g) => g.names.includes(n)) && !q);
+  const extra = picked.filter((n) => !all.some((g) => g.names.includes(n)) && !q);
   return (
     <Sheet
+      size="two"
       title="Nova lista"
       onClose={onClose}
       footer={
@@ -431,6 +437,7 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
         </button>
       }
     >
+      <div className="sheet-cols">
       <Field label="Nome">
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="Ex.: Churrasco de sábado" autoFocus />
       </Field>
@@ -438,6 +445,7 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
         <span className="field-label">Categoria</span>
         <CategoryChips value={cat} onChange={setCat} />
         {c && <span className="field-hint">{LIST_KINDS[c.kind].hint}.</span>}
+      </div>
       </div>
       {market && (
         <>
@@ -457,8 +465,17 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
               <div className="card-head">
                 <h2>Escritos por você</h2>
               </div>
-              <ul className="list">{extra.map((n) => <PickRow key={n} name={n} on onToggle={() => toggle(n)} />)}</ul>
+              <ul className="list pick-list">{extra.map((n) => <PickRow key={n} name={n} on onToggle={() => toggle(n)} />)}</ul>
             </section>
+          )}
+          {desk && all.length > 0 && (
+            <Chips
+              filter
+              label="Corredor"
+              value={all.some((g) => g.aisle === aisle) ? aisle : 'todos'}
+              onChange={setAisle}
+              options={[{ value: 'todos', label: 'Todos', count: all.reduce((n, g) => n + g.names.length, 0) }, ...all.map((g) => ({ value: g.aisle, label: g.aisle, count: g.names.length }))]}
+            />
           )}
           {groups.map((g) => {
             const n = g.names.filter((x) => picked.includes(x)).length;
@@ -468,7 +485,7 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
                   <h2>{g.aisle}</h2>
                   {n > 0 && <span className="muted small">{n} {n === 1 ? 'escolhido' : 'escolhidos'}</span>}
                 </div>
-                <ul className="list">
+                <ul className="list pick-list">
                   {g.names.map((x) => (
                     <PickRow key={x} name={x} on={picked.includes(x)} onToggle={() => toggle(x)} />
                   ))}
@@ -972,8 +989,9 @@ function MarketList({ l }: { l: UserList }) {
   const unpricedIds = [...new Set(est.unpriced.map((i) => i.productId).filter((x): x is string => !!x))];
   return (
     <>
+      <Cols apoio>
       {(est.stores.length > 0 || est.unpriced.length > 0) && (
-        <section className="card raised">
+        <section className="card raised" data-apoio>
           <div className="card-head">
             <h2>Quanto vai sair</h2>
             <span className="muted small">pelos seus preços</span>
@@ -1053,6 +1071,7 @@ function MarketList({ l }: { l: UserList }) {
           <Empty>Tudo no carrinho. Toque em "Concluir compra".</Empty>
         </section>
       )}
+      <div className="cols-group" data-apoio>
       <div className="toggle-row">
         <div>
           <strong>Perguntar o preço ao marcar</strong>
@@ -1074,6 +1093,8 @@ function MarketList({ l }: { l: UserList }) {
           <ul className="list">{bought.map(row)}</ul>
         </section>
       )}
+      </div>
+      </Cols>
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
       {product && <ProductSheet productId={product} onClose={() => setProduct(null)} />}
       {finish && <FinishSheet l={l} onClose={() => setFinish(false)} />}
@@ -1600,7 +1621,8 @@ function ShoppingList({ l }: { l: UserList }) {
   const pending = l.items.filter((i) => i.done && !i.launched && (i.price ?? 0) > 0);
   return (
     <>
-      <section className="card raised">
+      <Cols apoio>
+      <section className="card raised" data-apoio>
         <div className="card-head">
           <h2>{c?.name}</h2>
           <span className="muted small">
@@ -1628,6 +1650,7 @@ function ShoppingList({ l }: { l: UserList }) {
         )}
       </section>
       <AddRow placeholder="Ex.: tênis de corrida" withValue onAdd={(t, v) => update(addShopItem(l.id, t, v))} />
+      <div className="cols-group" data-apoio>
       <ListFooter l={l}>
         {pending.length > 0 && (
           <button type="button" className="btn primary" onClick={() => setLaunch(true)}>
@@ -1636,6 +1659,8 @@ function ShoppingList({ l }: { l: UserList }) {
         )}
       </ListFooter>
       <p className="muted small center">Cada item comprado vira uma despesa paga hoje, na categoria que você escolher.</p>
+      </div>
+      </Cols>
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
       {launch && <LaunchSheet l={l} count={pending.length} value={pending.reduce((a, i) => a + (i.price ?? 0), 0)} onClose={() => setLaunch(false)} />}
     </>
@@ -1691,7 +1716,8 @@ function RecipeList({ l }: { l: UserList }) {
   };
   return (
     <>
-      <section className="card raised">
+      <Cols apoio>
+      <section className="card raised" data-apoio>
         <div className="tags-row">
           {l.minutes && (
             <Pill tone="blue">
@@ -1723,7 +1749,7 @@ function RecipeList({ l }: { l: UserList }) {
           </span>
         )}
       </section>
-      <section className="card">
+      <section className="card" data-apoio>
         <div className="card-head">
           <h2>Ingredientes</h2>
         </div>
@@ -1772,6 +1798,7 @@ function RecipeList({ l }: { l: UserList }) {
           <Empty>Toque em "Editar tempo, porções e preparo" para escrever os passos.</Empty>
         )}
       </section>
+      </Cols>
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
       {edit && <RecipeEditSheet l={l} onClose={() => setEdit(false)} />}
       {send && <SendSheet l={l} onClose={() => setSend(false)} />}
@@ -1872,7 +1899,7 @@ function Checklist({ l }: { l: UserList }) {
         {l.items.length === 0 ? (
           <Empty>Lista vazia. Adicione o primeiro item abaixo.</Empty>
         ) : (
-          <ul className="list">
+          <ul className="list duas">
             {l.items.map((it) => (
               <CheckRow key={it.id} l={l} it={it} onOpen={() => setItem(it)} />
             ))}

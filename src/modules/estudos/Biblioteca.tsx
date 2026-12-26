@@ -17,6 +17,7 @@ import { ProvaSheet } from './Quiz';
 import { useMateriais } from './Materiais';
 import { useLivros } from './Livros';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
+import { Cols } from '../../Cols';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -890,7 +891,8 @@ export function TrilhaPage({ id }: { id: string }) {
     <>
       <Path items={[...trackCrumbs(lib, tr), { label: tr.name }]} />
       <PageHeader title={tr.name} subtitle={shortDesc(tr.desc) || undefined} />
-      <div className="info-box">
+      <Cols apoio>
+      <div className="info-box" data-apoio>
         <Icon name="info" size={18} />
         <span>
           <strong>Trilha de referência</strong>
@@ -898,7 +900,7 @@ export function TrilhaPage({ id }: { id: string }) {
         </span>
       </div>
       {prog.done > 0 && (
-        <p className="muted small tabular" style={{ margin: 0 }}>
+        <p className="muted small tabular" style={{ margin: 0 }} data-apoio>
           Você já estudou {prog.done} de {prog.total} tópicos desta trilha.
         </p>
       )}
@@ -949,6 +951,7 @@ export function TrilhaPage({ id }: { id: string }) {
         </ol>
       </section>
 
+      <div className="cols-group" data-apoio>
       {tr.sources.length > 0 && (
         <section className="card">
           <div className="card-head">
@@ -1009,6 +1012,8 @@ export function TrilhaPage({ id }: { id: string }) {
           <Icon name="edit" size={18} /> Editar esta trilha
         </button>
       )}
+      </div>
+      </Cols>
 
       <div className="st-actionbar">
         <div className="st-actionbar-text">
