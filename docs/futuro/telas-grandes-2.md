@@ -60,14 +60,25 @@
 | Parte | O quê | Tam. | Aparelho que mais ganha |
 |---|---|---|---|
 | 0 ✅ | **Vistoria no navegador** das telas de dentro e das janelas mais usadas (PC 1440 e 1280, tablet deitado 1180 e em pé 820) + **prévia simples**: painel de detalhe, menu do +, formulário em pares e texto com apoio | P/M | — |
-| 1 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
+| 1 ✅ v0.348.0 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
 | 2 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
 | 3 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
 | 4 | **Telas cheias** (item 6): treino, práticas e fichas | M | tablet |
 
 **Por que esta ordem:** a janela é um componente só e aparece no app inteiro; é onde uma mudança rende mais.
 
-## A decidir com a prévia
+## Como ficou a Parte 1 (v0.348.0, 26/12)
+Prévia aprovada pelo Leonardo em 26/12. Vale a partir de **900 px**; no celular e no tablet em pé nada mudou.
+- **Tipos em `Sheet`** (`src/ui.tsx`): `size="side"` (painel de 440 px pela direita, altura toda), `size="two"` (780 px, com as partes em `sheet-cols` › duas `sheet-col`) e o comum. Abaixo de 900 px, os três são a janela de sempre, na mesma ordem.
+- **Painel em:** vaga, reunião, projeto (Carreira e Vagas), pessoa (Pessoas, Aniversários e Visitas), meta, meta própria e objetivo grande, remédio que já existe e consulta. **Duas colunas em:** compromisso, tarefa, despesa (nova e editar) e remédio novo.
+- **Trocar de item:** a linha da lista tem `data-item`; o painel recebe o mesmo valor em `item`, marca a linha com contorno e, ao clicar em outra, troca. `swapSheet` passa a entrada do histórico de uma janela para a outra: um "voltar" fecha tudo. A lista de trás continua rolando.
+- **Não salvo (acrescentado na construção):** com a lista à vista ficou fácil clicar fora sem querer. Nas fichas com botão Salvar (pessoa, metas, remédio, consulta), clicar fora ou em outro item **pergunta antes** se algo mudou (`dirty`; regra em `src/sheetPanel.ts`, com testes). `Esc`, X e voltar seguem como eram.
+- **Menu do +:** o compacto do celular vale em qualquer tela, colado no + (`--pop-right` e `--pop-bottom`, medidos no clique em `App.tsx`; vale também para o + próprio da tela).
+- **+ no tablet deitado (1000 a 1279 px):** no pé da coluna de Notificações, numa faixa só dele, também com a coluna recolhida.
+- **Etiqueta "Mais opções aqui":** fica atrás das janelas.
+- **Conferido no navegador:** PC 1920, 1440 (claro e escuro) e 1280, janela de 920, tablet deitado (coluna aberta e recolhida) e em pé, e celular; sem erro do app.
+
+## Decidido com a prévia (aprovado em 26/12)
 - Painel de detalhe pela direita, cobrindo as Notificações (recomendado). No tablet deitado ele cobre também uma faixa da 2ª coluna de cartões.
 - O + no pé da coluna de Notificações, no tablet deitado (recomendado). Abrir espaço ao lado dos cartões faria Finanças e outras telas voltarem a uma coluna só.
 - Tablet em pé (menos de 900 px): a janela continua no centro, porque o painel taparia quase tudo.
