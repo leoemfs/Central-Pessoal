@@ -1,5 +1,5 @@
 /** M6: fichas de treino em Corpo e mente › Treino: a lista (suas e prontas), a ficha nova e a edição. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import { clampPlan, cleanPlan, copyName, exercisesFrom, moveExercise, newExercise, planError, PLAN_LIMITS, restFrom, workoutName } from '../fichas';
@@ -9,6 +9,7 @@ import { markOf, practiceBlocks } from '../rotinas';
 import type { PlanExercise, WorkoutPlan } from '../types';
 import { Field, Fullscreen, Icon, notify, Pill, Sheet } from '../ui';
 import { todayISO, uid } from '../utils';
+import { useTwoSides } from '../wide';
 import { PracticeList, PracticeRow } from './Praticas';
 
 /** Janela aberta: escolher como começar, ou montar/editar a ficha (`open`: exercício aberto). */
@@ -165,6 +166,12 @@ function EditFicha({ ui, setUi }: { ui: Extract<FichaUi, { step: 'editar' }>; se
   const [draft, setDraft] = useState(ui.draft);
   const [open, setOpen] = useState<number | null>(ui.open);
   const [error, setError] = useState('');
+  const two = useTwoSides();
+  const list = useRef<HTMLDivElement>(null);
+  // Exercício aberto ou novo: a coluna da direita rola até ele.
+  useEffect(() => {
+    if (two) list.current?.querySelector('.fc-open')?.scrollIntoView({ block: 'nearest' });
+  }, [two, open]);
   const saved = data.workoutPlans.find((p) => p.id === draft.id);
   const change = (p: Partial<WorkoutPlan>) => {
     setDraft({ ...draft, ...p });
@@ -198,6 +205,16 @@ function EditFicha({ ui, setUi }: { ui: Extract<FichaUi, { step: 'editar' }>; se
     setOpen(i + dir);
   }
 
+  // Em dois lados, adicionar fica à esquerda, sempre à vista; no celular, no fim da lista.
+  const add = (
+    <>
+      <button type="button" className="btn soft" onClick={() => { change({ ex: [...draft.ex, newExercise()] }); setOpen(draft.ex.length); }}>
+        <Icon name="plus" size={18} /> Adicionar exercício
+      </button>
+      <p className="muted small">A carga é o ponto de partida. Depois do primeiro treino, o app sugere a última que você usou.</p>
+    </>
+  );
+
   return (
     <Fullscreen onClose={close} label={saved ? 'Editar ficha' : 'Montar ficha'} className="tc fc-edit">
       <div className="iv-top tc-top">
@@ -206,54 +223,56 @@ function EditFicha({ ui, setUi }: { ui: Extract<FichaUi, { step: 'editar' }>; se
         </button>
         <strong>{saved ? 'Editar ficha' : 'Montar ficha'}</strong>
       </div>
-      <div className="tc-body">
-        <Field label="Nome">
-          <input className="input" value={draft.name} maxLength={60} onChange={(e) => change({ name: e.target.value })} />
-        </Field>
-        <div className="ex-card">
-          <Step label="Descanso (segundos)" kind="rest" by={15} value={draft.rest} onChange={(rest) => change({ rest })} />
+      <div className="tc-body fs-lados">
+        <div className="fs-lado">
+          <Field label="Nome">
+            <input className="input" value={draft.name} maxLength={60} onChange={(e) => change({ name: e.target.value })} />
+          </Field>
+          <div className="ex-card">
+            <Step label="Descanso (segundos)" kind="rest" by={15} value={draft.rest} onChange={(rest) => change({ rest })} />
+          </div>
+          {two && add}
         </div>
-        <span className="field-label">Exercícios ({draft.ex.length})</span>
-        {draft.ex.map((e, i) =>
-          open === i ? (
-            <div key={i} className="ex-card fc-open">
-              <input className="input" list="fc-known" aria-label="Nome do exercício" placeholder="Nome do exercício" value={e.name} maxLength={80} onChange={(ev) => setEx(i, { name: ev.target.value })} />
-              <Step label="Séries" kind="sets" by={1} value={e.sets} onChange={(sets) => setEx(i, { sets })} />
-              <Step label="Repetições" kind="reps" by={1} value={e.reps} onChange={(reps) => setEx(i, { reps })} />
-              <Step label="Carga (kg)" kind="load" by={2.5} value={e.load} onChange={(load) => setEx(i, { load })} />
-              <div className="fc-acts">
-                <button type="button" className="btn small" disabled={i === 0} onClick={() => move(i, -1)}>
-                  <Icon name="up" size={16} /> Subir
-                </button>
-                <button type="button" className="btn small" disabled={i === draft.ex.length - 1} onClick={() => move(i, 1)}>
-                  <Icon name="down" size={16} /> Descer
-                </button>
-                <button type="button" className="btn small danger" onClick={() => { change({ ex: draft.ex.filter((_, j) => j !== i) }); setOpen(null); }}>
-                  Tirar
-                </button>
+        <div className="fs-lado" ref={list}>
+          <span className="field-label">Exercícios ({draft.ex.length})</span>
+          {draft.ex.map((e, i) =>
+            open === i ? (
+              <div key={i} className="ex-card fc-open">
+                <input className="input" list="fc-known" aria-label="Nome do exercício" placeholder="Nome do exercício" value={e.name} maxLength={80} onChange={(ev) => setEx(i, { name: ev.target.value })} />
+                <Step label="Séries" kind="sets" by={1} value={e.sets} onChange={(sets) => setEx(i, { sets })} />
+                <Step label="Repetições" kind="reps" by={1} value={e.reps} onChange={(reps) => setEx(i, { reps })} />
+                <Step label="Carga (kg)" kind="load" by={2.5} value={e.load} onChange={(load) => setEx(i, { load })} />
+                <div className="fc-acts">
+                  <button type="button" className="btn small" disabled={i === 0} onClick={() => move(i, -1)}>
+                    <Icon name="up" size={16} /> Subir
+                  </button>
+                  <button type="button" className="btn small" disabled={i === draft.ex.length - 1} onClick={() => move(i, 1)}>
+                    <Icon name="down" size={16} /> Descer
+                  </button>
+                  <button type="button" className="btn small danger" onClick={() => { change({ ex: draft.ex.filter((_, j) => j !== i) }); setOpen(null); }}>
+                    Tirar
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <button key={i} type="button" className="practice-row" onClick={() => setOpen(i)}>
-              <span className="row-body">
-                <span className="row-title">{e.name || 'Exercício sem nome'}</span>
-                <span className="row-meta">
-                  {e.sets} × {e.reps} · {e.load ? `${num(e.load)} kg` : 'sem carga'}
+            ) : (
+              <button key={i} type="button" className="practice-row" onClick={() => setOpen(i)}>
+                <span className="row-body">
+                  <span className="row-title">{e.name || 'Exercício sem nome'}</span>
+                  <span className="row-meta">
+                    {e.sets} × {e.reps} · {e.load ? `${num(e.load)} kg` : 'sem carga'}
+                  </span>
                 </span>
-              </span>
-              <Icon name="down" size={16} />
-            </button>
-          ),
-        )}
-        <datalist id="fc-known">
-          {known.map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
-        <button type="button" className="btn soft" onClick={() => { change({ ex: [...draft.ex, newExercise()] }); setOpen(draft.ex.length); }}>
-          <Icon name="plus" size={18} /> Adicionar exercício
-        </button>
-        <p className="muted small">A carga é o ponto de partida. Depois do primeiro treino, o app sugere a última que você usou.</p>
+                <Icon name="down" size={16} />
+              </button>
+            ),
+          )}
+          <datalist id="fc-known">
+            {known.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+          {!two && add}
+        </div>
       </div>
       <div className="pr-foot fc-foot">
         {error && <p className="form-error" role="alert">{error}</p>}
