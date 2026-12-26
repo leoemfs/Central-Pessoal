@@ -49,7 +49,7 @@ Explicado em português, pensado para quem fala português (sons, falsos amigos,
 
 ### GitHub (id `curso-github`): mais 2 partes
 1. ~~**Básico e intermediário**~~ (pronta em 25/12: 2 trilhas novas, 24 tópicos, 3 provas, 73 materiais e 2 mapas novos; a trilha "Git do zero" ganhou perguntas, questionário, dica e prova): GitHub e colaboração · Automação e publicação. Exemplos e exercícios usam o próprio repositório do MyKhaos e um projeto de treino, **treino-github**, que a parte 2 deve continuar. A abertura do curso promete a parte 2 pelo mesmo link.
-2. **Avançado:** Git avançado (stash, rebase, cherry-pick, tags e versões) · Segurança e boas práticas · GitHub com IA · **Projeto**
+2. **Avançado:** Git avançado (stash, rebase, cherry-pick, tags e versões) · Segurança e boas práticas · GitHub com IA · **Projeto**. **Junto, aprovado em 26/12:** reescrever as perguntas da parte 1 (a certa é a mais comprida em 74%; alvo da regra 10: até uns 35%) e fazer o app trocar, ao importar de novo, o questionário de quem já importou (`applyPack`, em `src/studyPack.ts`, hoje só preenche o que falta), sem mexer no que a pessoa editou
 
 ### Como o Central Pessoal foi feito (M75): refeito em 3 partes
 As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas e navegação) · 6 e 7 (construir um módulo e publicar). Fica por último, para mostrar o app já mais estável.
