@@ -17,7 +17,7 @@
 | 5. Estudos, cursos e Android | 0 de 3 | 5A, 5B | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes, a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
+Só o **5B (cursos)** está aprovado para construir. Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes; vistoria e prévia prontas, partes 1 a 4 a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.

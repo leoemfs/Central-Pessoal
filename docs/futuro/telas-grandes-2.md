@@ -1,12 +1,34 @@
 # E93 · Telas grandes, 2ª fase: componentes e telas de dentro
 
-**Situação:** especificado em 26/12, **a aprovar**. Nada construído.
+**Situação:** **Parte 0 feita em 26/12** (vistoria e prévia). Partes 1 a 4 **a aprovar**. Nenhum código do app mudou.
+**Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta).
 **Pedido (26/12, Leonardo):** "projeto para telas grandes, PC e tablet, otimização de telas e componentes".
 **1ª fase, pronta:** E86 a E89 e E91 ([`telas-grandes.md`](telas-grandes.md)). Ela arrumou a **moldura**: uma largura só, 2 colunas e a coluna de Notificações. **Essa moldura não muda aqui**, e no celular nada muda.
 
 **O que falta, em uma frase:** as janelas, os menus, o texto longo e o jeito de tocar ou clicar ainda são os do celular, só que centralizados numa tela grande.
 
-## O que foi visto (só lendo o código, v0.346.0; falta conferir no navegador)
+## Vistoria no navegador (26/12, v0.346.0, dados fictícios)
+27 telas de dentro, 20 janelas e 3 telas cheias, em computador 1440 e 1280, tablet deitado (1180) e em pé (820). Parte delas também em 1920 e com os menus recolhidos. **Nenhum erro do app e nada saindo da tela para o lado.** O toque foi medido pelo tamanho dos botões, não num tablet de verdade.
+
+| Achado | Medida | Vai para |
+|---|---|---|
+| **Janelas:** todas com 520 px no centro | 14 das 20 precisam rolar no PC de 1280 (vaga 2,1 vezes a altura, pessoa nova 3,1, reunião 2,8) | Parte 1 |
+| **Menu do +** no meio da tela | sempre, a partir de 700 px | Parte 1 |
+| **O + cobre o conteúdo no tablet deitado** (novo) | o botão inteiro (58 px) fica em cima de valores e botões: Finanças, Tarefas, Listas, Vagas, Pessoas, Notas, Diário e Notebook | Parte 1 |
+| **Etiqueta "Mais opções aqui" por cima da janela** (novo) | nos primeiros 6 segundos, na 1ª vez; no tablet e no PC com menus abertos tapa o "Editar" da pessoa | Parte 1 |
+| **Tab foge da janela** | 14 de 14 toques foram para a tela de trás | Parte 2 |
+| **Botões pequenos no tablet** | 923 de 1331 têm menos de 40 px (conta repetida entre telas); os mais comuns: ícones com 38, ⋮ com 36, caixinhas de marcar com 24 a 28 | Parte 2 |
+| **Linhas compridas** nas telas largas (o confortável é 60 a 80 letras) | Exportar 182 a 195, texto do Crescer 135 a 143, método 137 a 140, Notebook 101 a 109, nota 93 a 99 | Parte 3 |
+| **Uma coluna só na tela toda** | lista aberta (mercado e receita), trilha, ciclo, Foco e Exportar | Parte 3 |
+| **Nova lista** | o catálogo do mercado dá 25 a 33 alturas de janela numa coluna | Parte 3 |
+| **Telas cheias** (treino, alongamento, respiração) | sempre 560 px no centro | Parte 4 |
+| **Miolo estreito no PC de 1440 com os menus abertos** | 642 px de 1440; por isso o painel de detalhe cobre a coluna, e não o conteúdo | Parte 1 |
+
+**Está bom, não mexer:** Notebook com o índice ao lado, Notas com a lista ao lado, Vagas e Pessoas em 2 colunas, mapa mental em tela larga, tablet em pé.
+**Correção do que eu tinha escrito:** data e hora (e salário e link) **já** ficam lado a lado; o ganho está em pôr o formulário inteiro em duas colunas.
+**Fora deste projeto, achado no caminho:** em lista de mercado aberta, o pé do cartão "Quanto vai sair" aparece cortado (a sombra de `.market-add` passa por cima). Anotado na Central.
+
+## Como era antes da vistoria (lendo o código)
 
 | # | Componente | Como é hoje em tela grande | Efeito |
 |---|---|---|---|
@@ -22,12 +44,12 @@
 
 1. **Dois tipos de janela, no mesmo componente:**
    - **Rápida** (criar ou mudar pouca coisa, confirmar): no centro, como hoje.
-   - **De detalhe** (vaga, reunião, projeto, pessoa, meta, remédio, consulta): **painel que entra pela direita**, na altura toda. A lista continua à vista, e clicar em outro item troca o painel. Cobre a coluna de Notificações enquanto está aberto.
-   - **Formulário comprido:** janela de 640 px com campos curtos em pares (data e hora, valor e conta).
-2. **Menu do + colado no +**, igual ao do celular e ao ⋮.
+   - **De detalhe** (vaga, reunião, projeto, pessoa, meta, remédio, consulta): **painel que entra pela direita**, com uns 440 px, na altura toda. O item aberto fica marcado na lista. A lista continua à vista, e clicar em outro item troca o painel. Cobre a coluna de Notificações enquanto está aberto.
+   - **Formulário comprido:** janela de uns 780 px em duas colunas, o essencial à esquerda e o opcional à direita.
+2. **Menu do + colado no +**, igual ao do celular e ao ⋮. **No tablet deitado, o + vai para o pé da coluna de Notificações**, numa faixa só dele.
 3. **Teclado no computador:** `N` abre o +, `Ctrl + Enter` salva, `←` e `→` trocam o mês ou a semana, `?` mostra a lista de atalhos. O `Tab` fica dentro da janela aberta. Os atalhos de letra não valem enquanto se digita.
 4. **Tablet:** 44 px de área de toque quando o aparelho é de dedo, sem fundo preso em nenhum botão. Com mouse, fica como está.
-5. **Texto longo:** a moldura e o título não saem do lugar (regra do E89). Dentro dela, o texto fica com uns 700 px e o **apoio vai para o lado** (índice, tarefas da aula, anotações), como já é no Diário e no Notebook.
+5. **Texto longo:** a moldura e o título não saem do lugar (regra do E89). Dentro dela, o texto fica com uns 720 px (umas 85 letras por linha) e o **apoio vai para o lado** (índice, tarefas da aula, anotações), como já é no Diário e no Notebook.
 6. **Telas cheias no tablet deitado e no PC:** figura ou vídeo de um lado, passos e botões do outro. Entrevistas seguem numa coluna.
 
 **Fica de fora:** Jornada (tem desenho próprio), celular e a moldura do E89.
@@ -37,17 +59,18 @@
 
 | Parte | O quê | Tam. | Aparelho que mais ganha |
 |---|---|---|---|
-| 0 | **Vistoria no navegador** das telas de dentro e das janelas mais usadas (PC 1440 e 1280, tablet deitado 1180 e em pé 820) + **prévia simples**: painel de detalhe, menu do +, formulário em pares e texto com apoio | P/M | — |
-| 1 | **Janelas e menu do +** (itens 1 e 2): os dois tipos em `Sheet`; ligar o painel em Carreira, Pessoas, Metas e Saúde | M | PC e tablet |
+| 0 ✅ | **Vistoria no navegador** das telas de dentro e das janelas mais usadas (PC 1440 e 1280, tablet deitado 1180 e em pé 820) + **prévia simples**: painel de detalhe, menu do +, formulário em pares e texto com apoio | P/M | — |
+| 1 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
 | 2 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
 | 3 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
 | 4 | **Telas cheias** (item 6): treino, práticas e fichas | M | tablet |
 
 **Por que esta ordem:** a janela é um componente só e aparece no app inteiro; é onde uma mudança rende mais.
 
-## A decidir na prévia
-- Painel de detalhe: pela direita, cobrindo as Notificações (recomendado), ou no meio, ao lado da lista.
-- Tablet em pé (menos de 900 px): recomendado manter a janela no centro, porque o painel taparia quase tudo.
+## A decidir com a prévia
+- Painel de detalhe pela direita, cobrindo as Notificações (recomendado). No tablet deitado ele cobre também uma faixa da 2ª coluna de cartões.
+- O + no pé da coluna de Notificações, no tablet deitado (recomendado). Abrir espaço ao lado dos cartões faria Finanças e outras telas voltarem a uma coluna só.
+- Tablet em pé (menos de 900 px): a janela continua no centro, porque o painel taparia quase tudo.
 
 ## Ligações
 - **Jornada, widgets, avisos:** nada novo. Avisos que abrem um item passam a abrir o painel de detalhe.
