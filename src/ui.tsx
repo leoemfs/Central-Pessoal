@@ -6,6 +6,7 @@ import { usePublishTab } from './openTab';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
 import { outsideClick } from './sheetPanel';
+import { devolverFoco, useSetas } from './teclas';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -246,6 +247,7 @@ export function MonthNav({ label, onPrev, onNext, onLabel, pick }: { label: stri
   const tap = pick ? () => setOpen(true) : onLabel;
   // E45: deslizar a linha do mês para o lado também troca o mês.
   const line = useSwipeMonth(onPrev, onNext);
+  useSetas(onPrev, onNext); // E93: ← e → no teclado
   return (
     <div className="month-nav" ref={line}>
       <IconButton icon="left" label="Mês anterior" onClick={onPrev} />
@@ -269,6 +271,7 @@ export function MonthNav({ label, onPrev, onNext, onLabel, pick }: { label: stri
 export function WeekNav({ monday, onChange, badge }: { monday: string; onChange: (monday: string) => void; badge?: (monday: string) => string | null }) {
   const [open, setOpen] = useState(false);
   const line = useSwipeMonth(() => onChange(addDays(monday, -7)), () => onChange(addDays(monday, 7)));
+  useSetas(() => onChange(addDays(monday, -7)), () => onChange(addDays(monday, 7)));
   const now = mondayOf(todayISO());
   return (
     <div className="month-nav week-nav" ref={line}>
@@ -581,6 +584,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
   useEffect(() => {
     openSheets.push(me);
     document.body.classList.add('sheet-open');
+    const box = sheetRef.current?.parentElement;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && openSheets[openSheets.length - 1] === me) close.current();
     };
@@ -589,6 +593,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
       openSheets.splice(openSheets.indexOf(me), 1);
       if (!openSheets.length) document.body.classList.remove('sheet-open');
       window.removeEventListener('keydown', onKey);
+      devolverFoco(box);
     };
   }, [me]);
 
@@ -714,18 +719,21 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
 export function Fullscreen({ onClose, label, className = '', children }: { onClose: () => void; label: string; className?: string; children: ReactNode }) {
   const close = useRef(onClose);
   close.current = onClose;
+  const boxRef = useRef<HTMLDivElement>(null);
   useBackToClose(onClose);
   useEffect(() => {
     document.body.classList.add('sheet-open');
+    const box = boxRef.current;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.sheet-backdrop') && close.current();
     window.addEventListener('keydown', onKey);
     return () => {
       if (!document.querySelector('.sheet-backdrop')) document.body.classList.remove('sheet-open');
       window.removeEventListener('keydown', onKey);
+      devolverFoco(box);
     };
   }, []);
   return createPortal(
-    <div className={`fullscreen ${className}`} role="dialog" aria-modal="true" aria-label={label}>
+    <div ref={boxRef} className={`fullscreen ${className}`} role="dialog" aria-modal="true" aria-label={label}>
       {children}
     </div>,
     document.body,

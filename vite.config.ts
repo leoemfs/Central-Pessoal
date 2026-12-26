@@ -66,10 +66,25 @@ function csp(): Plugin {
   };
 }
 
+/**
+ * E93 parte 2: no tablet usado com o dedo (`html.tablet`, `src/toque.ts`), o estilo de "mouse por cima" (`:hover`) só vale
+ * enquanto o dedo encosta; sem isto, ele ficava preso no botão depois do toque. Vale para todo `:hover` do app, também os novos.
+ * O `:where` não muda a força da regra. No computador e no celular, nada muda.
+ */
+const hoverSoComDedo = {
+  postcssPlugin: 'hover-so-com-dedo',
+  Once(root: { walkRules: (f: (r: { selector: string }) => void) => void }) {
+    root.walkRules((r) => {
+      if (r.selector.includes(':hover')) r.selector = r.selector.replace(/:hover\b/g, ':hover:where(:root:not(.tablet) *, :active)');
+    });
+  },
+};
+
 // base relativa: o build funciona em qualquer subpasta (ex.: GitHub Pages).
 export default defineConfig({
   base: './',
   plugins: [react(), offlineList(), csp()],
+  css: { postcss: { plugins: [hoverSoComDedo] } },
   // O Word é montado em segundo plano (`word.worker.ts`), com a biblioteca carregada só na hora.
   worker: { format: 'es' },
 });

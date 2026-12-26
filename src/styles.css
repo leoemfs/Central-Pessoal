@@ -7183,7 +7183,7 @@ button.row:disabled {
 /* M24: caixa de adicionar da lista de mercado no topo, presa ao rolar, com sugestões flutuantes */
 .market-add {
   position: sticky;
-  top: 66px;
+  top: 64px;
   z-index: 12;
   padding: 8px 0;
   margin: -8px 0;
@@ -7214,7 +7214,8 @@ button.row:disabled {
 }
 .market-add {
   transition: top 0.22s ease;
-  box-shadow: 0 -10px 0 16px var(--bg);
+  /* Tapa o que passa por trás quando está presa: só os 8 px até o cartão de cima, para não cobrir o pé dele. */
+  box-shadow: 0 -8px 0 var(--bg), 0 6px 0 var(--bg), -16px 0 0 var(--bg), 16px 0 0 var(--bg);
 }
 @media (min-width: 900px) {
   .market-add {
@@ -17397,7 +17398,7 @@ body:not(.no-glass) .mj-wins {
     transform: none;
   }
   .bars-hidden:has(> .tabbar.split) .market-add {
-    top: 66px;
+    top: 64px;
   }
   .tabbar.split.hidden {
     transform: none;
@@ -20777,4 +20778,87 @@ button.row-link {
   body:has(.ed.editing) .nbx-float {
     display: none;
   }
+}
+
+/* ---------- E93 parte 2: dedo no tablet e teclado no computador (26/12) ---------- */
+/* `html.tablet` = tela grande usada com o dedo (`src/toque.ts`). Com mouse e no celular, nada disto vale.
+   O desenho não muda de tamanho: uma camada invisível leva a área de toque de cada botão a pelo menos 44 px.
+   O `:where` deixa a regra sem força: qualquer `position` ou `::after` próprio do botão ganha dela. */
+:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-'])) {
+  position: relative;
+}
+:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-']))::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+/* Campo não aceita camada: cresce. */
+:where(html.tablet) :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, .search, .set-search) {
+  min-height: 44px;
+}
+/* Onde a camada seria cortada (fileira que rola) ou encostaria na do vizinho. */
+html.tablet .chip-btn {
+  min-height: 44px;
+}
+html.tablet .month-nav,
+html.tablet .row-actions {
+  gap: 6px;
+}
+html.tablet .nc-toque-acts {
+  row-gap: 12px;
+}
+html.tablet .nc-group-head .link {
+  z-index: 1;
+}
+html.tablet .menu-mini .brand-row {
+  row-gap: 14px;
+}
+html.tablet .nc-sect {
+  padding-bottom: 4px;
+}
+html.tablet .wd-head span:has(> .wd-seg) {
+  overflow: visible;
+}
+html.tablet .topbar-title {
+  padding-block: 10px;
+  margin-block: -10px;
+}
+/* Janela "Atalhos do teclado" (?) */
+.atalhos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.atalhos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+}
+.atalhos li + li {
+  border-top: 1px solid var(--border);
+}
+.atalho-teclas {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.atalhos kbd {
+  min-width: 28px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--raised);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+html.tablet .so-mouse {
+  display: none;
 }

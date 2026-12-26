@@ -58,6 +58,7 @@ import { GameBarItems } from './modules/JornadaBar';
 import { SideCards } from './SideCards';
 import { gameBarOn, journeyTab } from './jornada/tabs';
 import { VozHost } from './VozMais';
+import { Atalhos } from './Atalhos';
 import { welcomed } from './jornada/rules';
 
 // M19: Estudos, Carreira e Jornada só são carregados ao abrir (os arquivos já ficam guardados para uso sem internet: `src/offline.ts`).
@@ -444,18 +445,6 @@ export function App() {
   const barIndex = bar ? activeIndex(bar, section.path) : null;
   useScrollingClass();
   // E26: nome embaixo dos ícones da barra (opcional).
-  // E35.1: no computador, "/" abre a busca (fora de campos de texto).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      e.preventDefault();
-      setSearch(true);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
   const deskIcons = useDesktop();
   useEffect(() => {
     document.body.classList.toggle('bar-labels', !data.settings.hideBarLabels);
@@ -606,6 +595,15 @@ export function App() {
     else if (section.fab) goReplace(section.fab);
   }
 
+  /** E93: a tecla N. O mesmo + da tela; se ela não tem um, abre o do Início (como na barra do celular). */
+  function plusKey() {
+    if (gameBar) return; // na Jornada não há +
+    if (!wide) return barPlus();
+    const plus = document.querySelector<HTMLButtonElement>('.main .fab') ?? document.querySelector<HTMLButtonElement>('.fab');
+    if (plus) plus.click();
+    else setQuickOpen(true);
+  }
+
   // E72: no Início do computador, sino e ⋮ vão para a linha do "Bom dia" (sem a faixa vazia de cima).
   const headSlot = useHeadSlot();
   // E87: com a coluna de Notificações (ou a faixa dela), o sino não aparece também no topo.
@@ -717,7 +715,7 @@ export function App() {
       )}
 
       {section.fab && (
-        <button type="button" className="fab" onClick={fab} aria-label="Adicionar">
+        <button type="button" className="fab" onClick={fab} aria-label="Adicionar" title={wide ? 'Adicionar (N)' : undefined}>
           <Icon name="plus" size={26} />
         </button>
       )}
@@ -758,6 +756,7 @@ export function App() {
       <VozHost home={section.path === 'inicio'} screen={`${section.path}:${route.n}`} />
       <Toasts />
       <Confirms />
+      <Atalhos novo={plusKey} busca={() => setSearch(true)} />
 
       {quickOpen && (
         <Sheet title="Registrar" onClose={() => setQuickOpen(false)}>

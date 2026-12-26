@@ -6,6 +6,7 @@ import { isHidden } from '../setup';
 import { visibleGuides } from '../guias';
 import { Icon, PageHeader, Pill } from '../ui';
 import { openTutorial } from './Montagem';
+import { openAtalhos } from '../Atalhos';
 import { TutorialSheet } from './estudos/Tutorial';
 import { FinGuideSheet } from './financas/Guia';
 import { DiarioGuideSheet } from './DiarioGuia';
@@ -52,6 +53,15 @@ export function AjudaPage() {
         <p className="muted small" style={{ marginBottom: 0 }}>
           <strong>Multijanelas</strong> (Configurações › Barras e navegação, desligado de início): com o menu aberto, suba de novo para ver as telas recentes, uma por módulo. Abaixe devagar para voltar ao menu, ou forte para fechar tudo.
         </p>
+      </section>
+      <section className="card desk-only so-mouse">
+        <div className="card-head">
+          <h2>Atalhos do teclado</h2>
+        </div>
+        <p className="muted small"><strong>N</strong> abre o +, <strong>←</strong> e <strong>→</strong> trocam o mês ou a semana, <strong>Ctrl + Enter</strong> salva. Em qualquer tela, <strong>?</strong> mostra todos.</p>
+        <button type="button" className="btn soft block" style={{ marginTop: 12 }} onClick={openAtalhos}>
+          Ver os atalhos
+        </button>
       </section>
       {/* Mesmo formato da lista das Configurações: linhas com divisor (pedido de 20/11). */}
       <h2 className="section-title">Guia de cada módulo</h2>

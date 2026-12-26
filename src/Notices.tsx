@@ -647,7 +647,7 @@ function NoticeMenu({ n, onClose, onLeave }: { n: Notice; onClose: () => void; o
       {mode === 'data' && (
         <div className="nc-date">
           <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Nova data" />
-          <button type="button" className="btn primary" onClick={saveDate} disabled={!date}>
+          <button type="button" className="btn primary" data-salvar="" onClick={saveDate} disabled={!date}>
             Salvar
           </button>
         </div>

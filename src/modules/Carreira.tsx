@@ -1255,7 +1255,7 @@ function ResumeSheet({ item, kind: initialKind, onClose }: { item: ResumeItem | 
         <textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="btn-row">
-        <button type="button" className="btn primary" onClick={save}>
+        <button type="button" className="btn primary" data-salvar="" onClick={save}>
           Salvar
         </button>
         {item && <CopyToLinkedIn item={item} />}

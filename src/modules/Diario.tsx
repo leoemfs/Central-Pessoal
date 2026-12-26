@@ -377,7 +377,7 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
       footer={
         <>
           {error && <p className="form-error">{error}</p>}
-          <button type="button" className="btn block" onClick={() => void save()} disabled={busy}>
+          <button type="button" className="btn block" data-salvar="" onClick={() => void save()} disabled={busy}>
             <Icon name="send" size={18} />
             <span className="green">{entry ? 'Salvar registro' : 'Publicar atualização'}</span>
           </button>

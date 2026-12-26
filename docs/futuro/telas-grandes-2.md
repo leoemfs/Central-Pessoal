@@ -1,6 +1,6 @@
 # E93 · Telas grandes, 2ª fase: componentes e telas de dentro
 
-**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0). **Parte 2 aprovada em 26/12**, junto com as correções rápidas (pacote 1/10, ver Fila aprovada na Central). Partes 3 e 4 **a aprovar**.
+**Situação:** **partes 0 e 1 feitas** (26/12, v0.348.0) e **parte 2 feita** (26/12, v0.349.0). Partes 3 e 4 **a aprovar** (pacotes 2/10 e 3/10).
 **Prévia:** `docs/previas/e93-telas-grandes-2.png` (agora × proposta).
 **Pedido (26/12, Leonardo):** "projeto para telas grandes, PC e tablet, otimização de telas e componentes".
 **1ª fase, pronta:** E86 a E89 e E91 ([`telas-grandes.md`](telas-grandes.md)). Ela arrumou a **moldura**: uma largura só, 2 colunas e a coluna de Notificações. **Essa moldura não muda aqui**, e no celular nada muda.
@@ -61,7 +61,7 @@
 |---|---|---|---|
 | 0 ✅ | **Vistoria no navegador** das telas de dentro e das janelas mais usadas (PC 1440 e 1280, tablet deitado 1180 e em pé 820) + **prévia simples**: painel de detalhe, menu do +, formulário em pares e texto com apoio | P/M | — |
 | 1 ✅ v0.348.0 | **Janelas e +** (itens 1 e 2): os tipos em `Sheet`; painel em Carreira, Pessoas, Metas e Saúde; duas colunas em compromisso, tarefa, despesa e remédio; menu do + colado; + no pé da coluna no tablet deitado; etiqueta do ⋮ atrás da janela | M | PC e tablet |
-| 2 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
+| 2 ✅ v0.349.0 | **Toque e teclado** (itens 3 e 4) | M | tablet e PC |
 | 3 | **Texto longo e telas de dentro** (itens 5 e 7), com o que a vistoria achar | M | PC e tablet |
 | 4 | **Telas cheias** (item 6): treino, práticas e fichas | M | tablet |
 
@@ -77,6 +77,22 @@ Prévia aprovada pelo Leonardo em 26/12. Vale a partir de **900 px**; no celular
 - **+ no tablet deitado (1000 a 1279 px):** no pé da coluna de Notificações, numa faixa só dele, também com a coluna recolhida.
 - **Etiqueta "Mais opções aqui":** fica atrás das janelas.
 - **Conferido no navegador:** PC 1920, 1440 (claro e escuro) e 1280, janela de 920, tablet deitado (coluna aberta e recolhida) e em pé, e celular; sem erro do app.
+
+## Como ficou a Parte 2 (v0.349.0, 26/12)
+**Tablet**
+- **Quem é tablet:** `html.tablet`, posta por `src/toque.ts`: tela com o lado menor de 600 px ou mais, usada com o dedo. Com mouse e no celular, nada muda.
+- **44 px:** uma camada invisível (`::after`) leva a área de toque de todo botão e link de ação a pelo menos 44 px; o desenho não cresce. Exceções: campos (não aceitam camada) e fichas (a fileira que rola cortaria) passaram a ter 44 px de altura. Regra no fim de `styles.css`; botão novo já entra nela.
+- **Medida (42 telas, deitado e em pé, dados fictícios):** alvos abaixo de 44 px, de **2.782 para 84** em cerca de 6.000 (contando repetidos). Os que sobraram são quase todos botões cortados pela borda da tela ou da lista no instante da medida.
+- **Fundo preso:** o `vite.config.ts` faz todo `:hover` do app valer, no tablet, só enquanto o dedo encosta. Vale sozinho para estilo novo.
+- **Fora:** Jornada (desenho próprio).
+
+**Teclado**
+- **Regras** em `src/atalhos.ts` (com testes), **escuta** em `src/teclas.ts` e `src/Atalhos.tsx` (uma vez só, no App). `←` e `→` moram em `MonthNav` e `WeekNav`: tela nova com mês ou semana já ganha. Com duas linhas dessas na tela, vale a do cabeçalho.
+- **`N`** usa o + da própria tela; se ela não tem, abre o do Início. Não vale com janela aberta nem com a barra do jogo da Jornada.
+- **`Ctrl + Enter`** aperta o botão verde do pé da janela. Salvar em outro lugar (no corpo da janela ou em tela cheia) leva `data-salvar`. Em pergunta de confirmação ele **não** faz nada, de propósito: apagar é só no clique.
+- **`Tab`** dá a volta dentro da janela ou tela cheia; ao fechar, o foco volta para onde estava.
+- **Onde aprender:** `?` em qualquer tela, o cartão em Como usar o app (só no computador com mouse) e o nome do + ao parar o mouse.
+- **Não testado em aparelho de verdade:** o toque foi medido num tablet simulado.
 
 ## Decidido com a prévia (aprovado em 26/12)
 - Painel de detalhe pela direita, cobrindo as Notificações (recomendado). No tablet deitado ele cobre também uma faixa da 2ª coluna de cartões.

@@ -1064,7 +1064,7 @@ function WalkDone({ prefs, seconds, track, onCancel, onSave, onStretch }: { pref
         <button type="button" className="btn ghost" onClick={onCancel}>
           Descartar
         </button>
-        <button type="button" className="btn primary" onClick={() => onSave(session, lines)}>
+        <button type="button" className="btn primary" data-salvar="" onClick={() => onSave(session, lines)}>
           Salvar
         </button>
       </div>

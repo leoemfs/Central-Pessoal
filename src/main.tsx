@@ -8,6 +8,7 @@ import '@fontsource/pixelify-sans/latin-600.css'; // também usada fora da Jorna
 import './styles.css';
 import { initHScroll } from './hscroll';
 import { initKeyboard } from './keyboard';
+import { initToque } from './toque';
 import { startNavigation } from './router';
 import { keepOffline } from './offline';
 import { catchShared } from './compartilhado';
@@ -45,6 +46,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 initHScroll();
 initKeyboard();
+initToque();
 
 // Rotação: no celular, o app instalado fica sempre em pé; em tablet (tela com o lado menor de 600 px ou mais)
 // a rotação fica livre. Só funciona no app instalado (Android); na aba do navegador, vale a configuração do celular.

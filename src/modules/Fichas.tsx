@@ -257,7 +257,7 @@ function EditFicha({ ui, setUi }: { ui: Extract<FichaUi, { step: 'editar' }>; se
       </div>
       <div className="pr-foot fc-foot">
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="button" className="btn primary" onClick={save}>
+        <button type="button" className="btn primary" data-salvar="" onClick={save}>
           Salvar ficha
         </button>
       </div>
