@@ -136,7 +136,7 @@ Resultados: os três aluguéis de 1.200,00, o Supermercado de 410,00 e a Ceia de
 > O primeiro nível forma os grupos, e o segundo põe ordem dentro deles.
 2. O que acontece se você ordenar só a coluna Valor, sem expandir a seleção?
 - [ ] Nada, a lista fica igual
-- [ ] O Excel ordena a lista toda
+- [ ] O Excel leva as outras colunas junto, e a lista inteira fica em ordem
 - [x] Os valores trocam de linha e deixam de combinar com as descrições
 > É o jeito mais rápido de estragar uma lista. Desfaça com Ctrl + Z.
 3. Uma coluna de datas foi ordenada e o 10/12 veio antes do 02/10. Qual é a causa mais provável?
@@ -241,12 +241,12 @@ Resultados: a média é 292,00 e **6** gastos passam dela: três aluguéis, dois
 > O filtro por faixa também pega os valores novos, depois de reaplicar.
 2. Você corrigiu um valor de 90 para 300, mas ele continua na lista filtrada por "menor que 100". Por quê?
 - [ ] O filtro está com defeito
-- [ ] O valor virou texto
+- [ ] O filtro guarda o primeiro valor digitado em cada célula
 - [x] O filtro só se refaz quando você reaplica
 > O filtro olha os dados na hora em que é aplicado.
 3. Qual pergunta as setinhas não respondem de uma vez?
 - [x] Gastos de Lazer ou qualquer gasto acima de 300
-- [ ] Gastos de Lazer acima de 100
+- [ ] Gastos de Lazer acima de 100 pagos no Pix em novembro
 - [ ] Gastos de novembro no Pix
 > Colunas diferentes sempre valem como E. Para OU entre colunas, use FILTRO ou Filtro Avançado.
 
@@ -291,7 +291,7 @@ Resultados: saem 2 e ficam 24; no passo 3 ficam 13. Seriam 11 gastos perdidos, c
 1. Numa lista de vendas, você marca só a coluna Cliente e remove duplicatas. O que acontece?
 - [x] Fica uma venda por cliente e as outras são apagadas
 - [ ] Só saem as vendas idênticas
-- [ ] O Excel junta as vendas de cada cliente
+- [ ] O Excel junta as vendas de cada cliente e soma os valores
 > Só a coluna marcada é comparada. As vendas diferentes do mesmo cliente se perdem.
 2. Como tirar apenas as linhas digitadas duas vezes?
 - [ ] Marcar só a coluna Valor
@@ -352,7 +352,7 @@ Resultados: a soma é 57,05. Sem o formato Texto, o código vira 457. No passo 3
 > Há um sinal separando os pedaços: o ponto e vírgula.
 2. Por que deixar colunas vazias à direita antes de separar?
 - [ ] Para a planilha ficar mais bonita
-- [ ] Porque o Excel exige três colunas
+- [ ] Porque o Excel exige três colunas livres para fazer a separação
 - [x] Porque o resultado ocupa esse espaço e pode cobrir dados
 > Se houver algo ali, ele será substituído.
 3. Todo mês chega um extrato novo no mesmo formato. O que vale mais a pena aprender depois?
@@ -399,7 +399,7 @@ No passo 2 nasce uma linha nova, pronta para digitar. É o jeito mais rápido de
 #### Questionário
 1. Qual é a maior vantagem da tabela sobre uma lista comum?
 - [ ] Ela ocupa menos espaço no arquivo
-- [ ] Ela impede que alguém mude os dados
+- [ ] Ela impede que alguém mude os dados sem permissão
 - [x] Ela cresce sozinha, e as fórmulas acompanham
 > Cor bonita é o de menos. O que ajuda no dia a dia é não precisar corrigir intervalos.
 2. Qual nome de tabela o Excel aceita?
@@ -512,7 +512,7 @@ Resultados: sem filtro, média de 292,00 e 24 gastos. Com Transporte, 120,90 e 5
 
 #### Questionário
 1. A lista está filtrada em Lazer, mas o =SOMA(D2:D25) não mudou. Por quê?
-- [ ] O filtro está errado
+- [ ] A SOMA só se refaz quando o filtro é limpo
 - [x] A SOMA inclui as linhas escondidas
 - [ ] Falta apertar F9
 > Para acompanhar o filtro, use SUBTOTAL ou a Linha de Totais.
@@ -530,11 +530,11 @@ Resultados: sem filtro, média de 292,00 e 24 gastos. Com Transporte, 120,90 e 5
 # Prova: Listas e tabelas
 1. Qual destas listas está pronta para filtrar e resumir?
 - [x] Uma linha de títulos e um gasto por linha, com a data
-- [ ] Um bloco para cada mês, com o total embaixo
+- [ ] Um bloco para cada mês, com título e o total do mês embaixo
 - [ ] Uma coluna para cada mês
 > Uma linha por registro e uma coluna por tipo de informação servem para qualquer resumo.
 2. Você quer a lista em ordem de categoria e, em cada uma, do maior para o menor valor. O que faz?
-- [ ] Classifica por Valor e pronto
+- [ ] Classifica por Categoria e, depois, de novo só por Valor
 - [x] Usa Classificar com dois níveis: Categoria e Valor
 - [ ] Filtra uma categoria de cada vez
 > O segundo nível põe ordem dentro de cada grupo.
@@ -544,14 +544,14 @@ Resultados: sem filtro, média de 292,00 e 24 gastos. Com Transporte, 120,90 e 5
 - [x] Só o que é Transporte e foi no Pix
 > Filtros em colunas diferentes valem como E.
 4. Qual é o cuidado mais importante antes de Remover Duplicatas?
-- [ ] Pintar a lista de amarelo
+- [ ] Tirar a formatação da lista, para a comparação dar certo
 - [ ] Fechar as outras abas
 - [x] Copiar a lista, porque as linhas são apagadas
 > Conferir numa cópia evita perder registros bons.
 5. O código 00812 virou 812 ao separar uma coluna. Como evitar?
 - [x] Marcar a coluna como Texto no último passo
 - [ ] Escolher Largura Fixa
-- [ ] Classificar antes de separar
+- [ ] Aumentar as casas decimais depois de separar
 > Número não guarda zeros à esquerda; texto guarda.
 6. Qual fórmula soma os gastos de Saúde e continua certa quando a tabela crescer?
 - [ ] =SOMASES(D2:D25;C2:C25;"Saúde")
@@ -616,13 +616,13 @@ Resultados: 12 no Cartão; os 5 primeiros são os três aluguéis, o Supermercad
 - [ ] Aparece um erro
 > A condição deixou de ser verdadeira, então o formato sai.
 2. Como destacar os três menores valores de uma coluna?
-- [ ] Realçar Regras das Células, É Menor do que 3
+- [ ] Realçar Regras das Células, É Menor do que, com 3 no lugar do valor
 - [ ] Classificar e pintar à mão
 - [x] Regras de Primeiros/Últimos, 10 Últimos Itens, trocando 10 por 3
 > O número da regra pode ser mudado na janela.
 3. Por que não vale a pena usar muitas cores?
 - [x] Porque, se tudo se destaca, nada se destaca
-- [ ] Porque o Excel aceita só duas
+- [ ] Porque o Excel aceita só duas cores por planilha
 - [ ] Porque as fórmulas ficam erradas
 > A cor serve para guiar o olho até o que importa.
 
@@ -669,7 +669,7 @@ Resultados: no passo 2, só os três aluguéis ficam verdes, e todo o resto, ver
 2. O semáforo deixou quase tudo vermelho, embora os valores estejam bons. O que verificar?
 - [x] Os limites da regra, que saíram do menor e do maior valor
 - [ ] A largura da coluna
-- [ ] Se há uma linha de totais
+- [ ] A ordem das linhas, porque o semáforo pinta de cima para baixo
 > Um valor fora do comum puxa os limites. Troque para Número e defina os seus.
 3. Num controle de gastos, o semáforo mostra verde nos gastos altos. Como resolver?
 - [ ] Trocar os valores por negativos
@@ -726,12 +726,12 @@ Resultados: 6; 6; 8, que viram 15 com o limite de 100; 5 no fim de semana. Limpe
 - [ ] =$E$2="Pix"
 > Com a linha travada, todas olhariam só para E2.
 2. A regra pintou as linhas erradas, sempre uma abaixo da certa. Qual é a causa provável?
-- [ ] A cor escolhida é clara demais
+- [ ] A fórmula usa o cifrão antes da letra da coluna, e isso desce a regra uma linha
 - [x] A seleção começou na linha 2, mas a fórmula foi escrita para a linha 1
 - [ ] Falta uma linha de totais
 > A fórmula vale para a primeira linha selecionada e anda a partir dela.
 3. Por que pôr o limite numa célula em vez de escrever 250 na regra?
-- [ ] Porque a regra não aceita números
+- [ ] Porque a regra não aceita números digitados na fórmula
 - [ ] Porque deixa a planilha mais leve
 - [x] Porque dá para mudar o limite sem abrir a regra
 > É a mesma ideia do número solto na fórmula: ele merece uma célula própria.
@@ -775,7 +775,7 @@ Resultados: no passo 2, os aluguéis ficam verdes **e** em negrito, porque os ef
 
 #### Questionário
 1. Você criou uma regra nova. Em que posição ela entra?
-- [ ] No fim da lista
+- [ ] No fim da lista, valendo menos que as outras
 - [ ] Em ordem alfabética
 - [x] No topo, valendo mais que as outras
 > Se ela atrapalhar uma regra antiga, desça com a setinha.
@@ -828,7 +828,7 @@ Resultados: Viagem é recusada; Educação aparece sozinha; a linha nova já vem
 
 #### Questionário
 1. As opções de uma lista mudam todo mês. Qual fonte é melhor?
-- [ ] Digitar as opções na janela
+- [ ] Digitar as opções na janela, separadas por ponto e vírgula
 - [x] Apontar para uma tabela com as opções
 - [ ] Escrever as opções num comentário
 > Basta mudar a tabela, sem abrir a validação de cada coluna.
@@ -839,7 +839,7 @@ Resultados: Viagem é recusada; Educação aparece sozinha; a linha nova já vem
 > É o mesmo separador das funções.
 3. A validação existe, mas a setinha não aparece na célula. O que conferir?
 - [x] Se Menu suspenso na célula está marcado
-- [ ] Se a coluna está classificada
+- [ ] Se a coluna está classificada em ordem alfabética
 - [ ] Se há filtro ligado
 > Sem essa opção, a regra vale, mas a pessoa não vê a lista.
 
@@ -947,7 +947,7 @@ Resultado do passo 2: B2 continua com Cinema. A segunda lista não se limpa sozi
 > INDIRETO lê o texto e o usa como nome ou endereço.
 2. A primeira lista tem a opção "Casa e jardim". Por que =INDIRETO(A2) falha?
 - [x] Porque nomes de grupo não aceitam espaço
-- [ ] Porque o texto é longo demais
+- [ ] Porque o texto é longo demais para virar nome
 - [ ] Porque falta o cifrão
 > O nome vira Casa_e_jardim; troque os espaços com SUBSTITUIR.
 3. Onde se vê e se apaga um nome criado por engano?
@@ -1000,19 +1000,19 @@ Resultados: no passo 2 não dá nem para clicar; no passo 3, B3 mostra o total, 
 
 #### Questionário
 1. Você protegeu a aba e agora ninguém consegue digitar em lugar nenhum. O que faltou?
-- [ ] Criar uma senha
+- [ ] Criar uma senha para cada pessoa que vai preencher
 - [x] Desbloquear antes as células de preenchimento
 - [ ] Salvar em outro formato
 > Desproteja, libere as células em Ctrl + 1 › Proteção e proteja de novo.
 2. Para que serve proteger sem senha?
-- [ ] Para nada
-- [ ] Para esconder a aba
+- [ ] Para dividir a aba entre várias pessoas
+- [ ] Para esconder a aba de quem não deve ver os dados
 - [x] Para evitar acidentes, como apagar uma fórmula
 > Quem quiser mudar consegue, mas não por engano.
 3. Em qual aba a proteção costuma atrapalhar?
 - [x] Na que tem a tabela onde você lança dados
 - [ ] Na de consulta
-- [ ] Na de resumo
+- [ ] Na de resumo, onde só existem fórmulas prontas
 > A tabela protegida para de crescer com as linhas novas.
 
 ### Tópico: Senhas: aba, estrutura e arquivo
@@ -1060,7 +1060,7 @@ Resultados do passo 5: aba, arquivo e estrutura, nessa ordem.
 > Só a senha do arquivo impede a leitura. Coluna oculta aparece com dois cliques.
 2. Uma pessoa vive apagando abas sem querer. O que resolve?
 - [ ] Proteger a planilha
-- [ ] Criar uma lista suspensa
+- [ ] Criar uma lista suspensa com o nome das abas
 - [x] Proteger a estrutura da pasta de trabalho
 > Com a estrutura protegida, as opções de excluir e renomear abas ficam apagadas.
 3. Qual é o risco de pôr senha para abrir um arquivo?
@@ -1078,7 +1078,7 @@ Resultados do passo 5: aba, arquivo e estrutura, nessa ordem.
 2. As barras de dados estão quase todas iguais, e uma enche a célula. O que fazer?
 - [x] Editar a regra e definir o máximo com um Número
 - [ ] Apagar o maior valor
-- [ ] Aumentar a largura da coluna
+- [ ] Aumentar a largura da coluna até as barras mudarem
 > Um valor fora do comum estica a régua; um máximo fixo resolve.
 3. Dados em A2:E25. Qual regra pinta a linha inteira dos gastos de Lazer (coluna C)?
 - [ ] =C$2="Lazer"
@@ -1086,13 +1086,13 @@ Resultados do passo 5: aba, arquivo e estrutura, nessa ordem.
 - [x] =$C2="Lazer"
 > O cifrão prende a coluna C, e a linha continua andando.
 4. Duas regras pintam a mesma célula, uma de verde e outra de vermelho. Qual aparece?
-- [ ] A mais antiga
+- [ ] A mais antiga, porque foi criada primeiro na célula
 - [x] A que está mais acima em Gerenciar Regras
 - [ ] As duas, meio a meio
 > A ordem da lista é a ordem de importância.
 5. Como garantir que a coluna Categoria só receba nomes combinados?
 - [ ] Proteger a aba
-- [ ] Usar Remover Duplicatas todo mês
+- [ ] Usar Remover Duplicatas todo mês na coluna Categoria
 - [x] Criar uma lista suspensa com a Validação de Dados
 > Escolher em vez de digitar acaba com os nomes parecidos.
 6. A coluna tem validação "maior que zero", mas há um valor negativo nela. O que explica?
@@ -1101,7 +1101,7 @@ Resultados do passo 5: aba, arquivo e estrutura, nessa ordem.
 - [ ] O negativo conta como maior que zero
 > A regra só confere o que é digitado depois dela.
 7. Qual é a ordem certa para proteger uma aba de preenchimento?
-- [ ] Proteger e depois desbloquear as células
+- [ ] Proteger a aba e depois desbloquear as células de preenchimento
 - [x] Desbloquear as células de preenchimento e depois proteger
 - [ ] Ocultar as fórmulas e salvar
 > Com a proteção ligada, não dá mais para mudar quem está bloqueado.
@@ -1170,7 +1170,7 @@ Resultados: Pix 4.362,50 e Cartão 2.645,50; Supermercado 1.020,00.
 - [ ] Se a lista tem mais de 100 linhas
 > Cada coluna vira um campo, e campo precisa de nome.
 2. Qual é a vantagem sobre as fórmulas SOMASES?
-- [ ] Ela é a única que soma por categoria
+- [ ] Ela é a única que soma por categoria e por mês
 - [x] Dá para mudar a pergunta sem reescrever nada
 - [ ] Ela apaga as linhas repetidas
 > Trocar Categoria por Forma leva um clique.
@@ -1289,7 +1289,7 @@ Resultados: 195,00; o Pix, com 363,54, contra 220,46 do Cartão, porque o alugue
 - [ ] Máx.
 > Contagem dá o número de linhas de cada grupo.
 2. A média do Total Geral não é a média das médias. Por quê?
-- [ ] Porque o Excel arredonda
+- [ ] Porque o Excel arredonda as médias antes de somar tudo
 - [ ] Porque falta uma categoria
 - [x] Porque ela é calculada com todas as linhas juntas
 > São 24 gastos no cálculo, e não cinco números.
@@ -1351,7 +1351,7 @@ Resultados: 93,24%; 90,83%.
 > O mês está na coluna, e ele é que deve dar 100%.
 2. A mesma tabela em % do Total da Linha mostra o quê?
 - [ ] A parte de cada categoria no ano
-- [ ] O crescimento de um mês para o outro
+- [ ] Quanto o gasto de cada categoria cresceu de um mês para o outro
 - [x] Como o gasto de cada categoria se dividiu entre os meses
 > Cada linha é uma categoria e soma 100% para o lado.
 3. Como desfazer a porcentagem e ver os reais de novo?
@@ -1412,9 +1412,9 @@ Resultados: Alimentação, com 260,00 a mais; uma linha só, porque os três mes
 
 #### Questionário
 1. A lista vai de 2025 a 2027 e você agrupou só por Meses. O que a linha "mar" mostra?
-- [ ] Só março de 2027
+- [ ] Só março de 2027, que é o ano mais recente da lista
 - [x] A soma dos meses de março de todos os anos
-- [ ] Um erro
+- [ ] Um erro, porque os anos são diferentes
 > Marque também Anos para separar.
 2. O Excel diz que não é possível agrupar. O que procurar na lista?
 - [x] Uma data digitada como texto
@@ -1422,7 +1422,7 @@ Resultados: Alimentação, com 260,00 a mais; uma linha só, porque os três mes
 - [ ] Uma categoria repetida
 > Basta uma célula fora do padrão para impedir o agrupamento.
 3. Precisa criar uma coluna Mês na lista para resumir por mês?
-- [ ] Sim, sempre
+- [ ] Sim, porque a dinâmica só aceita textos nas linhas
 - [ ] Só no Excel na web
 - [x] Não, a tabela dinâmica agrupa a coluna Data
 > A data completa já contém dia, mês, trimestre e ano.
@@ -1476,12 +1476,12 @@ Resultados: **4** (Teatro, Restaurante, Táxi e Cinema); 6.252,60.
 > A condição é sobre o resultado calculado, e não sobre o nome.
 2. O chefe viu o total de 5.962,50 e disse que está diferente do seu relatório de 7.008,00. O que explica?
 - [x] A tabela está mostrando só os 5 maiores
-- [ ] A soma está errada
+- [ ] A tabela deixou de fora os centavos de cada gasto
 - [ ] Faltou agrupar por mês
 > Com filtro, o total acompanha o que aparece. Avise no título.
 3. Você quer Moradia sempre em primeiro lugar, sem depender do valor. Como faz?
 - [ ] Escreve 1 na frente do nome na lista
-- [ ] Não dá para fazer
+- [ ] Não dá, porque a ordem é sempre alfabética ou por valor
 - [x] Arrasta o item ou usa o botão direito › Mover
 > A ordem manual também fica guardada.
 
@@ -1585,7 +1585,7 @@ Resultado do passo 2: 7.050,00. A linha entrou porque a fonte é a tabela tbGast
 > A tabela cresce com os dados; basta atualizar.
 3. O que faz a opção Atualizar dados ao abrir o arquivo?
 - [ ] Baixa a versão mais nova do Excel
-- [ ] Salva o arquivo sozinho
+- [ ] Salva o arquivo sozinho sempre que a lista muda de tamanho
 - [x] Refaz o resumo com os dados atuais quando você abre
 > Evita mostrar um número velho por esquecimento.
 
@@ -1633,7 +1633,7 @@ Resultados: no passo 3, Moradia no Cartão; no passo 4, 5 linhas.
 2. Você mandou só a aba da tabela dinâmica, com salários por setor. Qual é o risco?
 - [ ] O arquivo não abre
 - [x] Quem recebe pode abrir os salários de cada pessoa
-- [ ] Os totais somem
+- [ ] Os totais somem, porque a lista ficou no outro arquivo
 > Os dados vão junto. Cole como valores num arquivo novo.
 3. Você corrigiu um valor na aba de detalhes e atualizou, mas o total não mudou. Por quê?
 - [ ] Faltou salvar
@@ -1697,20 +1697,20 @@ Resultados do passo 3: 651,60; 1.051,40 e 1.237,50. No passo 5, uma boa resposta
 > A fórmula fica parada no lugar; a tabela dinâmica muda de tamanho.
 3. Qual destas frases é uma boa conclusão de relatório?
 - [x] Dezembro custou 192,00 a mais, por causa da ceia e dos presentes
-- [ ] A tabela tem cinco linhas e três colunas
+- [ ] A tabela tem cinco linhas e três colunas, com os totais no fim de cada uma
 - [ ] Os dados estão na aba Base
 > Ela diz o que mudou, quanto e por quê.
 
 # Prova: Tabela dinâmica
 1. "Quanto vendi por loja em cada mês?" Como montar?
-- [ ] Loja em Valores e Data em Filtros
+- [ ] Loja em Valores, Data por mês em Linhas e Valor em Colunas
 - [x] Loja em Linhas, Data por mês em Colunas e Valor em Valores
 - [ ] Valor em Linhas e Loja em Colunas
 > O que se calcula vai em Valores; o resto organiza linhas e colunas.
 2. O campo Preço entrou como Contagem, e não como Soma. O que isso sugere?
 - [x] Há texto ou células vazias na coluna Preço
 - [ ] A lista tem poucas linhas
-- [ ] O preço está em ordem errada
+- [ ] A coluna Preço está fora de ordem ou com filtro
 > Coluna só de números entra como Soma.
 3. Meses nas colunas. Você quer que cada mês some 100%. Qual opção usa?
 - [ ] % do Total da Linha

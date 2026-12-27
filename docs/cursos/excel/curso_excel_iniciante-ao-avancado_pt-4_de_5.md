@@ -68,7 +68,7 @@ Resultados: Lazer vai a 830,00 e passa o Transporte. No passo 3, a coluna de 7.0
 > O total é maior que qualquer loja e esmaga a comparação.
 2. O que é uma série?
 - [ ] O título do gráfico
-- [ ] A régua da esquerda
+- [ ] A régua da esquerda, com os números de baixo até em cima
 - [x] Um conjunto de valores, como o total de cada categoria
 > Num gráfico com dois anos lado a lado, há duas séries.
 3. Para que serve o F11?
@@ -131,7 +131,7 @@ Respostas: barras; linhas; dispersão; pizza ou barras; nenhum, uma frase basta.
 - [x] Dispersão
 > São dois números por pessoa: horas num eixo e nota no outro.
 3. Por que evitar os gráficos 3D?
-- [ ] Porque não podem ser impressos
+- [ ] Porque o Excel não deixa imprimir nem copiar esse tipo
 - [x] Porque a perspectiva distorce e esconde valores
 - [ ] Porque não aceitam título
 > O efeito enfeita, mas atrapalha a comparação.
@@ -188,7 +188,7 @@ Resultado: cerca de 2,6 vezes (4.067,50 dividido por 1.580,60).
 > Os nomes ficam na horizontal, e a ordem mostra quem pesa mais.
 2. O gráfico de barras saiu com o maior item embaixo, embora a tabela comece por ele. Por quê?
 - [x] As barras são desenhadas de baixo para cima
-- [ ] A tabela está com filtro
+- [ ] A tabela está com filtro e inverteu a ordem dos itens
 - [ ] O valor virou texto
 > Marque Categorias em ordem inversa.
 3. As colunas ficaram fininhas, com muito espaço no meio. O que ajustar?
@@ -249,7 +249,7 @@ Resultados: os totais são 2.000,00, 2.408,00 e 2.600,00; Alimentação só sobe
 - [ ] Seguidores por mês
 > Produtos não têm sequência; use barras.
 3. Uma série é muito maior que as outras e aperta todas embaixo. Qual é a saída mais simples?
-- [ ] Aumentar a letra
+- [ ] Aumentar a altura do gráfico até tudo aparecer
 - [ ] Passar para 3D
 - [x] Esconder essa série pelo filtro do gráfico
 > Com ela fora, a régua se ajusta às que você quer comparar.
@@ -303,7 +303,7 @@ Resultados: 58,0%; 22,6%; 8,6%; 5,7%; 5,1%. Moradia encolheu, de cerca de 67% pa
 - [x] Barras, da maior para a menor
 > Comprimento se compara bem; ângulo, não.
 2. Qual destes dados pode virar pizza?
-- [ ] A temperatura de cinco cidades
+- [ ] A temperatura média de cinco cidades em julho
 - [x] A divisão de um orçamento em quatro itens
 - [ ] As notas de cinco alunos
 > Só o orçamento é um todo repartido. Somar temperaturas não faz sentido.
@@ -359,13 +359,13 @@ Resultado do passo 4: o título passa a dizer 55%, porque o total subiu para 7.4
 - [ ] Alimentação: outubro a dezembro
 > Ele conta o que aconteceu, e o desenho serve de prova.
 2. O gráfico já tem o número em cada coluna. O que pode sair?
-- [ ] Os nomes embaixo
+- [ ] Os nomes das categorias, embaixo das colunas
 - [ ] O título
 - [x] As linhas de grade e o eixo dos valores
 > Eles repetem uma informação que já está escrita.
 3. Como pintar só uma coluna?
 - [x] Clicar nela duas vezes, devagar, e escolher a cor
-- [ ] Mudar a cor da célula na tabela
+- [ ] Mudar a cor da célula desse valor na tabela de origem
 - [ ] Criar um gráfico só para ela
 > O primeiro clique pega a série inteira; o segundo, só aquela coluna.
 
@@ -411,7 +411,7 @@ Resultado: o eixo costuma começar perto de 1.340, e parece que a Moradia dispar
 #### Questionário
 1. Num gráfico de colunas com eixo de 90 a 100, uma loja com 98 parece quatro vezes maior que outra com 92. O que concluir?
 - [x] A diferença real é pequena; o eixo cortado exagera
-- [ ] Ela vende quatro vezes mais
+- [ ] Ela vende quatro vezes mais, porque a coluna é a prova
 - [ ] O gráfico está sem legenda
 > De 92 para 98 são menos de 7%.
 2. Em qual gráfico é aceitável começar o eixo acima de zero?
@@ -469,17 +469,17 @@ Uma boa conclusão: "Moradia e Alimentação são 81% dos gastos".
 
 #### Questionário
 1. Você pôs vendas em reais e margem em % no mesmo eixo. A margem sumiu. Por quê?
-- [ ] Porcentagem não pode ir em gráfico
+- [ ] Porcentagem não pode ir em gráfico junto com dinheiro
 - [ ] Faltou a legenda
 - [x] Os valores dela são pequenos demais perto dos reais
 > Passe a margem para o eixo secundário.
 2. No Pareto, a linha chega a 80% no segundo item. O que isso quer dizer?
 - [x] Os dois primeiros itens somam 80% do total
-- [ ] O segundo item vale 80%
+- [ ] O segundo item, sozinho, representa 80% do total
 - [ ] Faltam 80% dos dados
 > A linha é acumulada: soma cada item com os anteriores.
 3. Alguém mostra que a linha "passou" as colunas em maio, num gráfico com dois eixos. Isso prova algo?
-- [ ] Sim, sempre
+- [ ] Sim, a linha passou a valer mais do que as colunas
 - [x] Não, o cruzamento depende das réguas escolhidas
 - [ ] Só se houver rótulos
 > Mude o máximo de um eixo e o cruzamento muda de lugar.
@@ -528,7 +528,7 @@ Resultados: no passo 2, as colunas da Moradia somem e a régua encolhe. No passo
 1. O gráfico mostra janeiro a junho, e julho já está na planilha. Qual é o conserto mais rápido?
 - [ ] Apagar e refazer
 - [x] Arrastar o canto do contorno colorido até julho
-- [ ] Digitar o valor de julho no gráfico
+- [ ] Digitar o valor de julho direto na coluna do gráfico
 > E, para não repetir isso todo mês, transforme os dados em tabela.
 2. A legenda mostra "Série1". O que faltou?
 - [x] Incluir o título da coluna na seleção
@@ -537,7 +537,7 @@ Resultados: no passo 2, as colunas da Moradia somem e a régua encolhe. No passo
 > Dá para corrigir em Selecionar Dados, no botão Editar.
 3. Você ocultou uma coluna de rascunho e o gráfico ficou vazio. Por quê?
 - [ ] O gráfico foi apagado
-- [ ] As fórmulas pararam
+- [ ] As fórmulas pararam de calcular na coluna oculta
 - [x] Os dados dele estavam nessa coluna
 > Marque a opção de mostrar dados de linhas e colunas ocultas.
 
@@ -580,8 +580,8 @@ Resultados: dezembro para Alimentação, Lazer e Moradia; novembro para Saúde e
 
 #### Questionário
 1. Você tem 40 produtos com 12 meses de vendas cada. Como mostrar a tendência de todos?
-- [ ] Um gráfico de linhas com 40 linhas
-- [ ] Quarenta pizzas
+- [ ] Um gráfico de linhas com os 40 produtos juntos
+- [ ] Uma pizza para cada mês do ano
 - [x] Um minigráfico ao lado de cada produto
 > A tabela continua legível e cada linha ganha a sua tendência.
 2. Você apertou Delete e o minigráfico continua lá. O que fazer?
@@ -597,7 +597,7 @@ Resultados: dezembro para Alimentação, Lazer e Moradia; novembro para Saúde e
 
 # Prova: Gráficos
 1. "Qual das 20 filiais vendeu mais?" Qual gráfico responde melhor?
-- [ ] Pizza
+- [ ] Pizza, com uma cor para cada filial
 - [x] Barras, da maior para a menor
 - [ ] Linhas
 > Muitos itens e nomes compridos pedem barras em ordem.
@@ -614,16 +614,16 @@ Resultados: dezembro para Alimentação, Lazer e Moradia; novembro para Saúde e
 4. Um gráfico de colunas tem o eixo começando em 1.900. Qual é o risco?
 - [ ] As colunas ficam sem cor
 - [x] A diferença parece muito maior do que é
-- [ ] O total fica errado
+- [ ] O total fica errado, porque falta a parte de baixo
 > Em colunas, a régua começa em zero.
 5. Como fazer o título do gráfico acompanhar os dados?
-- [ ] Digitar de novo todo mês
+- [ ] Digitar o título de novo sempre que o mês mudar
 - [ ] Usar o F11
 - [x] Ligar o título a uma célula com fórmula
 > Selecione o título, digite = na barra de fórmulas e clique na célula.
 6. Reais e porcentagem no mesmo gráfico. O que ajuda?
 - [x] Combinação com eixo secundário
-- [ ] Pizza de pizza
+- [ ] Duas pizzas, uma para cada unidade
 - [ ] Gráfico 3D
 > Cada unidade ganha a sua régua.
 7. Você filtrou a lista e o gráfico encolheu. O que houve?
@@ -691,7 +691,7 @@ Resposta do passo 3: gasto do mês, variação e maior categoria. Os outros dois
 
 #### Questionário
 1. Um painel tem 14 gráficos e precisa de rolagem. Qual é o primeiro passo?
-- [ ] Diminuir todos até caber
+- [ ] Diminuir todos os gráficos até eles caberem numa tela só
 - [ ] Trocar as cores
 - [x] Voltar à pergunta e cortar o que não ajuda a decidir
 > Encolher tudo só deixa a mesma confusão menor.
@@ -812,7 +812,7 @@ Resultados: em dezembro, 192,00; 0,0797, que é 7,97%; 7; 371,43; Moradia. Em no
 #### Questionário
 1. Você trocou o mês no painel, mas um número não mudou. O que é mais provável?
 - [ ] O Excel travou
-- [ ] A lista está vazia
+- [ ] A lista de gastos está vazia ou com linhas repetidas
 - [x] Há uma data digitada direto dentro daquela fórmula
 > Toda fórmula precisa olhar para a célula do seletor.
 2. A lista suspensa mostra 46357 no lugar de dez/26. O que corrigir?
@@ -823,7 +823,7 @@ Resultados: em dezembro, 192,00; 0,0797, que é 7,97%; 7; 371,43; Moradia. Em no
 3. Qual é a vantagem de escolher em vez de digitar o mês?
 - [x] Só entram meses que existem, no formato certo
 - [ ] O arquivo fica menor
-- [ ] As fórmulas ficam mais curtas
+- [ ] As fórmulas ficam mais curtas e calculam mais rápido
 > Nada de 1/13 ou "dezembro" escrito de três jeitos.
 
 ### Tópico: Números grandes: os cartões
@@ -874,7 +874,7 @@ Resultados: a forma mostra o gasto médio, 371,43. Em novembro: 2.408, 20,4%, Mo
 - [ ] Não é possível
 > A forma aceita só o endereço de uma célula.
 2. O cartão precisa ficar vermelho quando o valor passar do limite. O que é mais simples?
-- [ ] Uma forma ligada à célula
+- [ ] Uma forma desenhada e ligada à célula do valor
 - [ ] Trocar a cor à mão todo dia
 - [x] Uma célula com formatação condicional
 > A cor da forma não acompanha o valor.
@@ -936,7 +936,7 @@ Resultados: ▲ 20,4%; sem base; e ▼ 4,5%, em verde, porque dezembro cairia pa
 2. Um painel de vendas pinta de vermelho todo crescimento. O que está errado?
 - [x] O sentido das cores está trocado para vendas
 - [ ] Faltam casas decimais
-- [ ] O formato não aceita cor
+- [ ] O formato não aceita cor em números que crescem
 > Em vendas, crescer é bom. Troque as cores de lugar.
 3. O formato com setas muda o valor da célula?
 - [ ] Sim, vira texto
@@ -990,7 +990,7 @@ Resultados: em novembro, a Saúde (314,90); em dezembro, o Lazer (260,00). O tí
 - [ ] Ficam congelados
 > O gráfico muda de lugar, e a ligação permanece.
 2. O gráfico não muda quando você troca o mês. O que verificar?
-- [ ] O tamanho do gráfico
+- [ ] Se o gráfico está na mesma aba que a lista de gastos
 - [x] Se ele usa a tabela que depende do seletor
 - [ ] A cor das barras
 > Um gráfico ligado direto a números fixos não obedece a ninguém.
@@ -1041,16 +1041,16 @@ Resultados: novembro, com 1.507,50, contra 1.450,00 em outubro e 1.405,00 em dez
 #### Questionário
 1. A segmentação filtra só um dos três gráficos. O que falta?
 - [ ] Atualizar o Excel
-- [ ] Copiar a segmentação três vezes
+- [ ] Copiar a segmentação e colar uma ao lado de cada gráfico
 - [x] Marcar as outras tabelas em Conexões de Relatório
 > Uma segmentação nasce ligada só à tabela em que foi criada.
 2. Você precisa de um gráfico de dispersão a partir de uma tabela dinâmica. O que faz?
 - [x] Copia os valores para outro lugar e cria o gráfico ali
 - [ ] Usa Alternar Linha/Coluna
-- [ ] Muda o nome da tabela
+- [ ] Muda o tipo dentro do gráfico dinâmico, em Alterar Tipo de Gráfico
 > Dispersão não está entre os tipos do gráfico dinâmico.
 3. Como tirar os botões cinza de dentro do gráfico dinâmico?
-- [ ] Apagando os campos da tabela
+- [ ] Apagando da tabela dinâmica os campos que eles mostram
 - [x] Em Análise de Gráfico Dinâmico, Botões de Campo
 - [ ] Mudando para pizza
 > Eles só somem do desenho; o filtro continua pela tabela ou pela segmentação.
@@ -1097,12 +1097,12 @@ Resultado do passo 4: os gráficos ficam parados. Antes, eles esticavam junto co
 - [ ] Girar
 > Distribuir iguala os intervalos entre os objetos selecionados.
 2. Ao alargar uma coluna, os gráficos do painel se deformam. Como evitar?
-- [ ] Usar gráficos menores
+- [ ] Usar gráficos menores, que cabem dentro da coluna
 - [ ] Apagar a coluna
 - [x] Marcar Não mover ou dimensionar com células
 > O objeto deixa de seguir o tamanho das células.
 3. O que dá mais cara de painel a uma aba comum?
-- [ ] Molduras grossas em tudo
+- [ ] Pôr molduras grossas e uma cor forte em cada bloco
 - [x] Esconder as linhas de grade e alinhar os blocos
 - [ ] Usar sete cores
 > Menos linhas e mais ordem.
@@ -1149,7 +1149,7 @@ Resultados: no passo 2, **Conferir**, porque janeiro não está na tbMeses. No p
 1. Você protegeu o painel e ninguém consegue trocar o mês. O que esqueceu?
 - [ ] De salvar
 - [x] De desbloquear a célula do seletor antes
-- [ ] De esconder a aba Contas
+- [ ] De esconder a aba Contas antes de pôr a senha
 > Toda célula nasce bloqueada, e a proteção liga essa trava.
 2. O painel mostra variação de -80% no dia 5 do mês. Qual é a leitura certa?
 - [ ] O gasto despencou
@@ -1203,13 +1203,13 @@ Resultados: "Primeiro mês da lista", "Custou 408,00 a mais" e "Custou 192,00 a 
 
 #### Questionário
 1. O painel mostra que as vendas caíram 12%. O que falta para ele ajudar numa decisão?
-- [ ] Mais casas decimais
+- [ ] Mais casas decimais e um número maior no cartão
 - [ ] Um gráfico 3D
 - [x] Um comentário com o motivo provável
 > O número diz o que aconteceu; a decisão depende do porquê.
 2. Qual item da lista de conferência evita mostrar um total errado?
 - [x] A célula que compara o painel com a lista
-- [ ] O título dos gráficos
+- [ ] O título dos gráficos, com a conclusão escrita
 - [ ] A cor de destaque
 > Ela avisa quando algum gasto ficou de fora.
 3. O que faz TEXTO(ABS(-108);"#.##0,00")?
@@ -1221,18 +1221,18 @@ Resultados: "Primeiro mês da lista", "Custou 408,00 a mais" e "Custou 192,00 a 
 # Prova: Painel
 1. Qual é o primeiro passo para montar um painel?
 - [ ] Escolher as cores
-- [ ] Inserir os gráficos
+- [ ] Inserir os gráficos e ver quais ficam melhores
 - [x] Escrever a pergunta que ele responde
 > A pergunta decide o que entra e o que fica de fora.
 2. Por que separar dados, contas e painel em abas diferentes?
 - [x] Para achar e corrigir problemas sem estragar o resto
-- [ ] Para o arquivo ficar menor
+- [ ] Para o arquivo ficar menor e abrir mais rápido no celular
 - [ ] Porque o Excel exige
 > Cada aba tem um papel, e o erro fica fácil de localizar.
 3. Uma célula guarda o mês escolhido. O que faz o painel inteiro mudar com ela?
 - [ ] Uma macro
 - [x] Todas as fórmulas usarem essa célula
-- [ ] A proteção da planilha
+- [ ] A proteção da planilha, com a célula desbloqueada
 > É uma célula só no comando.
 4. Num controle de gastos, a variação foi de +20%. Qual sinal combina?
 - [ ] Seta para cima em verde
@@ -1251,7 +1251,7 @@ Resultados: "Primeiro mês da lista", "Custou 408,00 a mais" e "Custou 192,00 a 
 > É o jeito mais rápido de alinhar.
 7. A conferência mostra "Conferir" depois que você lançou gastos de fevereiro. O que é mais provável?
 - [ ] A senha mudou
-- [ ] O gráfico está oculto
+- [ ] O gráfico de fevereiro está oculto em outra aba
 - [x] Falta o mês de fevereiro na tabela de meses
 > O total da lista cresceu, e o dos meses não.
 8. Num formato personalizado, qual sinal deixa passar o texto da célula?
@@ -1308,7 +1308,7 @@ Resultados: com N1 preenchida, surgem folhas a mais só por causa dela. Com a se
 1. A impressão mostra 12 folhas, mas a tabela é pequena. O que fazer primeiro?
 - [ ] Trocar de impressora
 - [x] Apertar Ctrl + End e procurar uma célula perdida
-- [ ] Diminuir a letra
+- [ ] Diminuir a letra e as margens até caber em uma folha
 > O Excel imprime até a última célula usada.
 2. Você quer imprimir todas as abas de uma vez. Qual opção usa?
 - [ ] Planilhas Ativas
@@ -1473,7 +1473,7 @@ Tudo certo quando as 3 folhas da Base têm título, cabeçalho e número.
 
 #### Questionário
 1. A segunda folha da lista sai sem os nomes das colunas. Como resolver?
-- [ ] Copiar os títulos no meio da lista
+- [ ] Copiar os títulos no meio da lista, na linha certa
 - [x] Usar Imprimir Títulos e escolher a linha 1
 - [ ] Congelar a primeira linha
 > Título no meio dos dados estraga a lista. Congelar vale só para a tela.
@@ -1484,7 +1484,7 @@ Tudo certo quando as 3 folhas da Base têm título, cabeçalho e número.
 > Quem recebe percebe na hora se veio tudo.
 3. O comando Imprimir Títulos está apagado. Qual é a causa provável?
 - [x] Há um gráfico selecionado ou uma célula em edição
-- [ ] A planilha tem mais de uma folha
+- [ ] A planilha tem mais de uma folha e o arquivo não foi salvo
 - [ ] A linha 1 está em negrito
 > Aperte Esc, clique numa célula comum e tente de novo.
 
@@ -1526,14 +1526,14 @@ Tudo certo se o primeiro tem 4 páginas, e o segundo, 1.
 
 #### Questionário
 1. O PDF saiu com a tabela cortada em duas folhas. Onde se corrige?
-- [ ] No leitor de PDF
+- [ ] No leitor de PDF, na opção Ajustar à página
 - [ ] No nome do arquivo
 - [x] Na escala, em Layout da Página
 > O PDF copia o que a impressão faria.
 2. Você precisa de um PDF com três das dez abas. Como faz?
 - [x] Seleciona as três com Ctrl e salva como PDF
 - [ ] Apaga as outras sete
-- [ ] Salva a pasta inteira
+- [ ] Seleciona as três e escolhe Pasta de Trabalho Inteira
 > Só não esqueça de desfazer o grupo depois.
 3. O que um painel em PDF não faz mais?
 - [ ] Mostrar os gráficos
@@ -1582,14 +1582,14 @@ Resultado: ele aponta as planilhas ocultas. Sem a aba Contas, os cartões do Pai
 
 #### Questionário
 1. Você ocultou a aba com os preços de custo e mandou o arquivo ao cliente. O que pode acontecer?
-- [ ] Nada, a aba oculta não vai junto
+- [ ] Nada, porque a aba oculta não vai junto no arquivo
 - [x] O cliente reexibe a aba e vê os custos
 - [ ] O arquivo pede uma senha
 > Ocultar é arrumação, e não segredo.
 2. Alguém abre o seu arquivo e vê um aviso sobre atualizar links. De onde vem?
 - [x] De fórmulas que buscam dados em outro arquivo
 - [ ] De um gráfico sem título
-- [ ] De um comentário resolvido
+- [ ] De um comentário resolvido que ficou guardado no arquivo
 > Cole essas células como valores antes de enviar.
 3. A pessoa só precisa olhar o resultado. O que é mais seguro enviar?
 - [ ] O arquivo completo, com a aba protegida
@@ -1643,7 +1643,7 @@ Respostas do passo 3: exibição, para a pessoa escolhida; edição, para a pess
 
 #### Questionário
 1. Quatro pessoas receberam a planilha por e-mail, e cada uma alterou a sua. Qual é o problema?
-- [ ] O arquivo ficou grande
+- [ ] O arquivo ficou grande demais para o e-mail
 - [ ] As fórmulas pararam
 - [x] Existem quatro versões diferentes
 > Com um link, todas mexeriam no mesmo arquivo.
@@ -1699,7 +1699,7 @@ Respostas do passo 3: Histórico de Versões; Exibição de Planilha; comentári
 - [ ] A proteção da aba
 > O filtro da exibição vale só para quem a está usando.
 2. O arquivo está só no seu computador e alguém pede a versão de terça-feira. O que você consegue pelo Histórico de Versões?
-- [ ] Qualquer versão antiga
+- [ ] Qualquer versão antiga, porque o Excel guarda todas sozinho
 - [ ] A versão de terça, se houver senha
 - [x] Nada, porque ele depende do OneDrive ou do SharePoint
 > Por isso vale a pena salvar na nuvem o que é importante.
@@ -1759,7 +1759,7 @@ Resultados: só o vinculado, às vezes depois de usar Atualizar Dados. Para o cl
 3. O gráfico vinculado parou de atualizar. Qual é a causa mais provável?
 - [ ] O Word está em outro idioma
 - [x] O arquivo do Excel mudou de pasta ou de nome
-- [ ] O gráfico tem cores demais
+- [ ] O gráfico tem cores que o Word não consegue mostrar
 > O vínculo guarda o endereço do arquivo.
 
 ### Tópico: Tudo junto: a entrega do relatório
@@ -1815,7 +1815,7 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 
 #### Questionário
 1. Qual é a melhor primeira linha para o e-mail de um relatório?
-- [ ] Segue em anexo o relatório solicitado
+- [ ] Segue em anexo o relatório solicitado, conforme combinado
 - [x] As vendas caíram 8% em maio, por falta de estoque
 - [ ] O arquivo tem três abas e dois gráficos
 > A pessoa já sabe o que importa, mesmo sem abrir o anexo.
@@ -1826,7 +1826,7 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 > CSV guarda só o texto de uma aba. Mantenha o original em Excel.
 3. Você vai enviar o relatório e vê os números das linhas em azul. O que isso quer dizer?
 - [ ] A planilha está protegida
-- [ ] O arquivo está na nuvem
+- [ ] O arquivo está na nuvem e tem outra pessoa editando
 - [x] Há um filtro ligado, e faltam linhas
 > Limpe o filtro antes de imprimir ou gerar o PDF.
 
@@ -1834,7 +1834,7 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 1. A última coluna saiu sozinha na segunda folha. Qual ajuste resolve sem espremer as linhas?
 - [x] Largura de 1 página e Altura em Automático
 - [ ] Altura de 1 página
-- [ ] Área de impressão com uma coluna
+- [ ] Área de impressão só com a última coluna da tabela
 > Só a largura é ajustada, e as linhas seguem nas outras folhas.
 2. Como repetir os nomes das colunas em todas as folhas?
 - [ ] Congelar painéis
@@ -1842,8 +1842,8 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 - [ ] Copiar a linha 1 várias vezes
 > Congelar vale só para a tela.
 3. A impressão tem 9 folhas quase vazias. O que procurar?
-- [ ] Um gráfico 3D
-- [ ] Uma senha
+- [ ] Um gráfico com muitas séries e fundo colorido
+- [ ] Uma aba protegida com senha
 - [x] Uma célula preenchida longe da tabela
 > Ctrl + End leva até ela.
 4. Qual formato entregar a quem só vai ler?
@@ -1852,7 +1852,7 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 - [ ] Arquivo do Excel com abas ocultas
 > Abre em qualquer lugar e não leva fórmulas nem abas escondidas.
 5. O que o Inspecionar Documento faz?
-- [ ] Corrige as fórmulas erradas
+- [ ] Corrige as fórmulas erradas e apaga as linhas repetidas
 - [ ] Procura vírus
 - [x] Mostra dados ocultos e informações pessoais do arquivo
 > Rode numa cópia, porque parte do que ele remove não volta.
@@ -1862,7 +1862,7 @@ Uma boa mensagem: "Novembro custou 408,00 a mais que outubro. Saúde (314,90) e 
 - [ ] Um PDF
 > Um arquivo só, com todos na versão atual.
 7. Alguém apagou dados de um arquivo que está no OneDrive. Como recuperar?
-- [ ] Refazer a lista
+- [ ] Apertar Ctrl + Z depois de abrir o arquivo
 - [x] Restaurar pelo Histórico de Versões
 - [ ] Usar Imprimir Títulos
 > Escolha uma versão de antes do estrago.

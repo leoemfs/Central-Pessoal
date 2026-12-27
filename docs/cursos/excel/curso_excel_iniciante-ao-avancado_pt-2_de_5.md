@@ -446,7 +446,7 @@ Resultados: 35,71 nos dois casos, mas só o ARRED guarda 35,71; 5 caixas; 2.400.
 - [ ] 2,35
 > Uma casa decimal: o algarismo seguinte é 4, então não sobe.
 3. Três células mostram 33,33, mas a soma mostra 100,00. Por quê?
-- [ ] Uma das células virou texto
+- [ ] Uma das células virou texto, e a SOMA arredondou o resultado
 - [ ] A SOMA errou por um centavo
 - [x] O formato esconde as outras casas, que entram na soma
 > Cada célula guarda 33,3333…
@@ -850,7 +850,7 @@ Resultados: 480,00; 208,50; 1.356,60; 314,90 e 48,00. A soma é 2.408,00. No Car
 - [ ] =SOMASES(C2:C11;"Moradia";D2:D11)
 > Primeiro o que somar, depois onde procurar e o critério.
 2. O resumo por categoria soma menos que o total da lista. O que deve ter acontecido?
-- [ ] A SOMASES só soma números inteiros
+- [ ] A SOMASES só soma números inteiros e deixa os centavos de fora
 - [ ] A SOMASES arredonda os valores
 - [x] Há uma categoria escrita de outro jeito na lista
 > "Transporte" e "Transportes", por exemplo, são textos diferentes.
@@ -958,7 +958,7 @@ Resultado do passo 3: o nome certo é SOMA. A SEERRO escondeu o #NOME?, e o zero
 > Primeiro entenda o erro; depois decida o que mostrar.
 2. Por que mostrar 0 no lugar do erro pode ser ruim?
 - [ ] Porque o Excel não aceita zero
-- [ ] Porque o zero deixa a planilha lenta
+- [ ] Porque o zero deixa a planilha lenta e aumenta o tamanho do arquivo
 - [x] Porque o zero entra na soma e na média como valor de verdade
 > Uma mensagem deixa claro que falta um dado.
 3. Qual função troca só o erro #N/D?
@@ -1279,7 +1279,7 @@ Resultado do passo 4: 25.
 
 #### Questionário
 1. Por que o PROCX não quebra quando se insere uma coluna na tabela?
-- [ ] Porque ele trava a tabela para edição
+- [ ] Porque ele trava a tabela e não deixa ninguém inserir colunas
 - [ ] Porque ele copia a tabela inteira
 - [x] Porque ele aponta para as colunas, e não para um número
 > As referências das colunas se ajustam sozinhas.
@@ -1345,8 +1345,8 @@ Resultados: 4 e 104; 45,00. No passo 3, com 101 e Estoque, o resultado é 40.
 > É o mesmo papel do FALSO no PROCV.
 3. Quando vale usar ÍNDICE com CORRESP no lugar do PROCX?
 - [x] Quando o arquivo vai ser aberto em versões antigas do Excel
-- [ ] Quando a tabela tem poucas linhas
-- [ ] Quando a busca é pelo nome
+- [ ] Quando a tabela tem poucas linhas e a busca é sempre pelo nome
+- [ ] Quando os dados estão em outra aba
 > A dupla funciona em qualquer versão.
 
 ### Tópico: Limpar textos: ARRUMAR, maiúsculas e SUBSTITUIR
@@ -1392,7 +1392,7 @@ Resultado do passo 2: 12345678900, que continua sendo um **texto**, com todos os
 - [ ] João da silva
 > Toda palavra ganha maiúscula, até o "da". Se incomodar, use SUBSTITUIR depois.
 2. Depois de limpar com uma fórmula, como trocar a coluna original pela limpa?
-- [ ] Copiar e colar com Ctrl + V na original
+- [ ] Copiar o resultado e colar com Ctrl + V em cima da original
 - [x] Copiar o resultado e usar Colar Valores na original
 - [ ] Apagar a coluna original
 > Apagar a original quebraria a fórmula, que ainda depende dela.
@@ -1623,7 +1623,7 @@ Resultados: 3 linhas; 2 linhas; 3 linhas; a sua mensagem e #CALC!.
 2. O FILTRO mostrou #CALC!. O que aconteceu?
 - [ ] A versão do Excel é antiga
 - [x] Nada atendeu à condição, e faltou o terceiro argumento
-- [ ] A tabela tem células mescladas
+- [ ] A coluna da condição tem datas, e o FILTRO só aceita texto
 > Escreva a mensagem no fim, como "Nada encontrado".
 3. A tabela é A2:E11. Qual condição está no tamanho certo?
 - [ ] C2="Lazer"
@@ -1683,7 +1683,7 @@ Resultados: Alimentação dá 480,00; 3; 160,00; 320,00 e 19,93%. Transporte dá
 > "Quais" pede uma lista. SOMASES daria o total; PROCX, só o primeiro.
 2. Por que =SE(B4=0;0;B3/B4) é melhor que =SEERRO(B3/B4;0) aqui?
 - [x] Porque trata só a divisão por zero e deixa outros erros à mostra
-- [ ] Porque é mais curta
+- [ ] Porque a SEERRO só funciona com texto, e aqui a conta é com números
 - [ ] Porque funciona só no Excel na web
 > A SEERRO esconderia também um nome digitado errado.
 3. Você terminou uma consulta. Qual teste não pode faltar?
@@ -1721,7 +1721,7 @@ Resultados: Alimentação dá 480,00; 3; 160,00; 320,00 e 19,93%. Transporte dá
 6. Como escrever "Total: R$ 480,00" com o valor em B3?
 - [x] ="Total: "&TEXTO(B3;"R$ #.##0,00")
 - [ ] ="Total: B3"
-- [ ] ="Total: "&B3
+- [ ] =TEXTO("Total: "&B3;"R$ #.##0,00")
 > Só com o &, sairia "Total: 480", sem o formato.
 7. Qual fórmula mostra as linhas de Transporte pagas no Pix?
 - [ ] =FILTRO(A2:E11;(C2:C11="Transporte")+(E2:E11="Pix"))
