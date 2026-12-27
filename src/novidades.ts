@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.363.0', date: '27/12', items: [
+    '**Entre na sua casa:** na **Jornada**, toque no personagem e depois na **casa** (ou em **Casa › Entrar**). A sala abre com você, o seu pet e **9 lugares** para decorar.',
+    '**Móveis na Loja:** são **12**, comprados com ouro, em **Loja › Móveis**. Dá para ver como fica na sua casa antes de comprar. São só enfeite, sem bônus, e vão junto quando você muda de casa.',
+    'Na sala, **toque num lugar para trocar** o móvel e **segure** para ir à Loja. Os móveis também aparecem no **Codex**.',
+    '**Pet Fênix corrigido:** ganhar o pet marcava também a **Pena da fênix** como sua, com o efeito dela. Agora são separados: quem forjou a pena continua com ela; os outros voltam a ver a pena na **Forja**.',
+  ] },
   { version: '0.362.0', date: '27/12', items: [
     '**Notas em áudio**, no **+** de **Notas:** grave até 10 minutos, pause, ouça antes de salvar e escolha título e categoria. Na nota, dá para avançar e ouvir em **1x**, **1,5x** ou **2x**, e escrever embaixo.',
     '**Também no Diário e nos notebooks:** no registro, **Gravar áudio** fica embaixo das fotos; na página do notebook, em **Áudios desta página**, cabem vários, cada um com nome.',

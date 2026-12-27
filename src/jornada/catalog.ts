@@ -90,7 +90,7 @@ export const ITEMS: Item[] = [
   { id: 'ampulheta', slot: 'magico', name: 'Ampulheta', rarity: 'raro', attrUnlock: { DIS: 40 }, chest: true, boosts: 'DIS', effect: '+10% XP em hábitos de Disciplina.' },
   { id: 'coracao', slot: 'colar', name: 'Coração de cristal', rarity: 'mistico', req: { RES: 100, DIS: 100 }, crystals: 4, effect: 'Recaída não zera o progresso do baú de cristal.' },
   { id: 'olho', slot: 'magico', name: 'Olho do oráculo', rarity: 'mistico', req: { SAB: 100, INT: 100 }, crystals: 4, effect: 'Cada revisão semanal dá +1 cristal.' },
-  { id: 'fenix', slot: 'magico', name: 'Pena da fênix', rarity: 'mistico', req: { AGI: 80 }, extra: { cleanAfterSlip: 30 }, crystals: 4, effect: 'Depois de uma recaída, os 7 dias seguintes valem XP em dobro.' },
+  { id: 'penaFenix', slot: 'magico', name: 'Pena da fênix', rarity: 'mistico', req: { AGI: 80 }, extra: { cleanAfterSlip: 30 }, crystals: 4, effect: 'Depois de uma recaída, os 7 dias seguintes valem XP em dobro.' },
   { id: 'polar', slot: 'magico', name: 'Estrela polar', rarity: 'mistico', req: { FOR: 60, AGI: 60, INT: 60, RES: 60, SAB: 60, DIS: 60 }, crystals: 6, effect: '+10% de XP e ouro em tudo. O céu ganha uma constelação.' },
   { id: 'mantoFloresta', slot: 'armadura', name: 'Manto da floresta', rarity: 'epico', campaign: 'floresta', effect: 'Só existe na campanha. Quem vestiu enfrentou o Lobo da Preguiça.' },
   { id: 'braceleteMercador', slot: 'anel', name: 'Bracelete do mercador', rarity: 'epico', campaign: 'mercado', effect: '+5% de ouro em tudo.' },
@@ -159,6 +159,46 @@ export const HOMES: Home[] = [
   { id: 'castelinho', name: 'Castelinho', rarity: 'epico', level: 30, price: 2000 },
   { id: 'castelo', name: 'Castelo', rarity: 'mistico', level: 50, attrUnlock: { FOR: 100, AGI: 100, INT: 100, RES: 100, SAB: 100, DIS: 100 } },
 ];
+
+// ---------- Móveis da sala (N2.23) ----------
+
+/** Os 9 lugares da sala, na ordem do painel. */
+export type RoomPlace = 'estante' | 'lareira' | 'parede' | 'prateleira' | 'canto' | 'assento' | 'tapete' | 'mesa' | 'teto';
+export const ROOM_PLACES: { id: RoomPlace; label: string }[] = [
+  { id: 'estante', label: 'Estante' },
+  { id: 'lareira', label: 'Lareira' },
+  { id: 'parede', label: 'Parede' },
+  { id: 'prateleira', label: 'Prateleira' },
+  { id: 'canto', label: 'Canto' },
+  { id: 'assento', label: 'Assento' },
+  { id: 'tapete', label: 'Tapete' },
+  { id: 'mesa', label: 'Mesa' },
+  { id: 'teto', label: 'Teto' },
+];
+/** Móvel: só aparência, sem bônus. Comprado com ouro na Loja, vale para todas as casas. O id não pode repetir o de item, pet ou casa. */
+export interface Furniture {
+  id: string;
+  place: RoomPlace;
+  name: string;
+  rarity: Rarity;
+  price: number;
+}
+export const FURNITURE: Furniture[] = [
+  { id: 'estante', place: 'estante', name: 'Estante de livros', rarity: 'raro', price: 500 },
+  { id: 'lareira', place: 'lareira', name: 'Lareira de pedra', rarity: 'epico', price: 1000 },
+  { id: 'quadro', place: 'parede', name: 'Quadro da montanha', rarity: 'comum', price: 130 },
+  { id: 'trofeus', place: 'prateleira', name: 'Prateleira de troféus', rarity: 'epico', price: 800 },
+  { id: 'cavaleiro', place: 'canto', name: 'Armadura de pé', rarity: 'raro', price: 700 },
+  { id: 'relogio', place: 'canto', name: 'Relógio de pé', rarity: 'raro', price: 600 },
+  { id: 'poltrona', place: 'assento', name: 'Poltrona verde', rarity: 'raro', price: 400 },
+  { id: 'planta', place: 'assento', name: 'Planta', rarity: 'comum', price: 150 },
+  { id: 'cama', place: 'assento', name: 'Cama estrelada', rarity: 'raro', price: 450 },
+  { id: 'tapete', place: 'tapete', name: 'Tapete verde', rarity: 'comum', price: 100 },
+  { id: 'mesinha', place: 'mesa', name: 'Mesinha', rarity: 'comum', price: 120 },
+  { id: 'lustre', place: 'teto', name: 'Lustre de velas', rarity: 'epico', price: 900 },
+];
+export const furnitureById = (id: string) => FURNITURE.find((f) => f.id === id);
+export const placeLabel = (p: RoomPlace) => ROOM_PLACES.find((x) => x.id === p)!.label;
 
 export const STARTER_ITEMS = ITEMS.filter((i) => i.starter).map((i) => i.id);
 export const itemById = (id: string) => ITEMS.find((i) => i.id === id);

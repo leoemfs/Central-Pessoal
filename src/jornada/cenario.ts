@@ -365,12 +365,14 @@ const FLOORS: Record<string, { base: string[]; make: (w: number, h: number) => G
 };
 /** Linhas de chão do quarto e do banheiro. */
 export const ROOM_FLOOR = 46;
+/** Linhas de chão da sala (N2.23): mais fundo, para caber quem está na frente. */
+export const SALA_FLOOR = 82;
 export const ROOM_W = 160;
 export const wallSrc = (room: string) => once(`parede:${room}`, () => (WALLS[room] ?? WALLS.casinha)());
-export const floorSrc = (room: string) =>
-  once(`chao:${room}`, () => {
+export const floorSrc = (room: string, rows = ROOM_FLOOR) =>
+  once(`chao:${room}:${rows}`, () => {
     const { base, make } = FLOORS[room] ?? FLOORS.casinha;
-    const g = make(ROOM_W, ROOM_FLOOR);
+    const g = make(ROOM_W, rows);
     for (let x = 0; x < ROOM_W; x++) {
       g[0][x] = base[0];
       g[1][x] = base[1];

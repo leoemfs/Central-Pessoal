@@ -19,6 +19,10 @@ export const artW = (id: string) => SHAPES[SPRITES[id][0]][0];
 
 export const itemIcon = (item: Item): string => art(`i:${item.id}`);
 
+/** Móvel da sala (N2.23). */
+export const furnitureIcon = (id: string): string => art(`m:${id}`);
+export const furnitureW = (id: string) => artW(`m:${id}`);
+
 // ---------- Pets ----------
 
 /** Pet com a pelagem escolhida (a primeira, se nenhuma; o gatinho, se o pet não existir). */

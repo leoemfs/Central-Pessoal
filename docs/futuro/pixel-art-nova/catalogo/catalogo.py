@@ -83,6 +83,9 @@ ob=['Caminha','Caminha real','Janela','Bolinha','Pote de comida','Bandeira (cast
 oi=['cama','cama2','janela:manha','bola','tigela','estandarte','tocha','petisco','banheira','toalha','sabonete','dentes','patinho','flor','ratinho','novelo','tapete','quadro','laco','chapeu','cachecol','casinhaPet','escova']
 qn={'cabana':'Barraca','casinha':'Casinha','pedra':'Casa de pedra','torre':'Torre do mago','castelinho':'Castelinho','castelo':'Castelo'}
 S.append(('bichinho','Bichinho virtual',3,[('Objetos do quarto',[(n,m('o:'+i),'','') for n,i in zip(ob,oi)]),('Quarto conforme a casa',[(qn[k],app(pilha(*v,128)),'','') for k,v in APP['quartos'].items()])]))
+# Móveis da sala (N2.23)
+mv=[('Estante de livros','estante','Raro'),('Lareira de pedra','lareira','Épico'),('Quadro da montanha','quadro','Comum'),('Prateleira de troféus','trofeus','Épico'),('Armadura de pé','cavaleiro','Raro'),('Relógio de pé','relogio','Raro'),('Poltrona verde','poltrona','Raro'),('Planta','planta','Comum'),('Cama estrelada','cama','Raro'),('Tapete verde','tapete','Comum'),('Mesinha','mesinha','Comum'),('Lustre de velas','lustre','Épico')]
+S.append(('moveis','Móveis da casa',2,[('Loja › Móveis',[(n,m('m:'+i),r,'') for n,i,r in mv])]))
 # 11 Mini games
 mi={'Peixe comum':'j:peixe:comum','Peixe raro':'j:peixe:raro','Peixe dourado':'j:peixe:dourado','Ícone do Sudoku':'j:sudoku','Ícone do Pulo nas nuvens':'j:pulo','Moeda do Pulo':'j:moeda','Mola do Pulo':'j:mola'}
 S.append(('minigames','Mini games e Fazer junto',3,[('Peças dos jogos',[(n,m(i),'','') for n,i in mi.items()]+[('Tronco da Corrida',m('j:tronco'),'',''),('Pedra da Corrida',m('j:pedra'),'','')]+[(n,app(v),'','') for n,v in APP['jogos'].items()]),('Fazer junto (Destravar)',[('Mesa',m('d:mesa'),'',''),('Livro',m('d:livro'),'',''),('Caneca',m('d:caneca'),'','')])]))
@@ -120,7 +123,7 @@ h3{{margin:16px 0 8px;font-size:14px;color:#a9a3bf;font-weight:600}}
 .leg{{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#a9a3bf}}.leg span:before{{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}}
 </style></head><body>
 <header><h1>Catálogo final da pixel art</h1><p>Só as artes finais da Jornada, uma vaga para cada peça. Serve de referência para colocar no app. Quando uma arte muda, o catálogo muda junto.</p>
-<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app (última troca na versão 0.331.0). Tracejado = a fazer.</p>
+<div class="bar"><i style="width:{round(100*feito/tot)}%"></i></div><p><b>{feito} de {tot}</b> peças prontas, todas no app (última troca na versão 0.363.0). Tracejado = a fazer.</p>
 <div class="leg"><span style="--c:#a1a1aa">Comum</span><span style="--c:#60a5fa">Raro</span><span style="--c:#c084fc">Épico</span><span style="--c:#fde047">Místico</span></div></header>
 <nav>{nav}</nav><main>{''.join(s for *_,s in secs)}</main></body></html>'''
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'index.html'); open(out,'w').write(H); print(feito,'de',tot,'->',out,len(H)//1024,'KB')

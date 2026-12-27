@@ -6,11 +6,12 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Icon, notify, Sheet } from '../ui';
-import { HOMES, PETS, RARITY, type Item } from '../jornada/catalog';
-import { chestIcon, COIN_ICON, homeIcon, itemIcon, petIcon, petW } from '../jornada/imagens';
+import { furnitureById, HOMES, PETS, placeLabel, RARITY, type Item } from '../jornada/catalog';
+import { chestIcon, COIN_ICON, furnitureIcon, furnitureW, homeIcon, itemIcon, petIcon, petW } from '../jornada/imagens';
 import { PET_VARIANTS } from '../jornada/petsData';
-import { acquirePlace, equip, pendingGifts, petGoals, placeAvailability, RARE_VARIANTS, shopContext, shopList, visitGift, visitStats, VISIT_GIFTS } from '../jornada/rules';
-import { landscape, Px } from './JornadaCena';
+import { acquirePlace, buyFurniture, equip, pendingGifts, petGoals, placeAvailability, RARE_VARIANTS, shopContext, shopList, visitGift, visitStats, VISIT_GIFTS } from '../jornada/rules';
+import { landscape, Px, roomBg } from './JornadaCena';
+import { Sala } from './JornadaSala';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
@@ -150,6 +151,7 @@ export function PetEditor({ id, onClose }: { id: string; onClose: () => void }) 
 
 export function HomesView({ mine = false }: { mine?: boolean }) {
   const { data, update } = useStore();
+  const [inside, setInside] = useState(false);
   const today = todayISO();
   const state = data.journey;
   const ctx = shopContext(data, state, today);
@@ -177,7 +179,7 @@ export function HomesView({ mine = false }: { mine?: boolean }) {
       <div className="card-head">
         <h2>{mine ? 'Suas casas' : 'Casas'}</h2>
       </div>
-      {mine && <p className="muted small">Novas casas chegam por nível ou se compram na Loja. Decorar com móveis vem depois.</p>}
+      {mine && <p className="muted small">Novas casas chegam por nível ou se compram na Loja. Entre para arrumar os móveis da sala.</p>}
       <ul className="jn-homes">
         {HOMES.filter((h) => !mine || ['tem', 'liberar'].includes(placeAvailability('morada', h.id, state, ctx).status)).map((h) => {
           const a = placeAvailability('morada', h.id, state, ctx);
@@ -195,9 +197,9 @@ export function HomesView({ mine = false }: { mine?: boolean }) {
                 <span className="muted small">{has ? (on ? 'Você mora aqui' : 'Sua') : a.status === 'comprar' ? `${fmt(a.price)} ouro` : a.status === 'liberar' ? 'Liberada' : `Nível ${h.level}${req ? ` · ${req}` : ''}${h.price ? ` · ${fmt(h.price)} ouro` : ''}`}</span>
               </div>
               {on ? (
-                <span className="small" style={{ color: 'var(--green-text)' }}>
-                  Em uso
-                </span>
+                <button type="button" className="btn small primary" onClick={() => setInside(true)}>
+                  Entrar
+                </button>
               ) : has || a.status === 'liberar' ? (
                 <button type="button" className="btn small primary" onClick={() => act(h.id, has)}>
                   Morar aqui
@@ -211,6 +213,7 @@ export function HomesView({ mine = false }: { mine?: boolean }) {
           );
         })}
       </ul>
+      {inside && <Sala onClose={() => setInside(false)} />}
     </section>
   );
 }
@@ -267,7 +270,8 @@ export function ShopView({ onTry }: { onTry: (it: Item) => void }) {
   const today = todayISO();
   const state = data.journey;
   const ctx = shopContext(data, state, today);
-  const { items, homes } = shopList(state, ctx);
+  const { items, homes, furniture } = shopList(state, ctx);
+  const [piece, setPiece] = useState<string | null>(null);
   const buyHome = (id: string) =>
     update((d) => {
       const r = acquirePlace('morada', id, d.journey, shopContext(d, d.journey, todayISO()));
@@ -285,6 +289,35 @@ export function ShopView({ onTry }: { onTry: (it: Item) => void }) {
         <span className="jn-px jn-shop-gold">
           <img alt="" src={COIN_ICON} /> {fmt(ctx.gold)} ouro
         </span>
+      </section>
+      {/* N2.23: móveis primeiro, para quem chega segurando um lugar da sala. */}
+      <section className="card">
+        <div className="card-head">
+          <h2>Móveis</h2>
+        </div>
+        {furniture.length === 0 ? (
+          <p className="muted small">Todos os móveis já são seus. Para trocar, entre na sala em Casa.</p>
+        ) : (
+          <div className="jn-arsenal">
+            {furniture.map(({ item, price, missing }) => (
+              <button key={item.id} type="button" className={`jn-item movel${missing > 0 ? ' locked' : ''}`} onClick={() => setPiece(item.id)}>
+                <img alt="" src={furnitureIcon(item.id)} />
+                <strong>{item.name}</strong>
+                <span style={{ color: RARITY[item.rarity].color }}>{RARITY[item.rarity].label}</span>
+                <span className="jn-item-status">
+                  {missing > 0 ? (
+                    `faltam ${fmt(missing)} de ouro`
+                  ) : (
+                    <>
+                      <img alt="" src={COIN_ICON} className="jn-inline-icon" /> {fmt(price)}
+                    </>
+                  )}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="muted small">Decoram a sala da sua casa e vão junto na mudança. São só aparência, sem bônus.</p>
       </section>
       <section className="card">
         <div className="card-head">
@@ -338,6 +371,50 @@ export function ShopView({ onTry }: { onTry: (it: Item) => void }) {
           </ul>
         </section>
       )}
+      {piece && <FurnitureSheet id={piece} gold={ctx.gold} onClose={() => setPiece(null)} />}
     </>
+  );
+}
+
+/** Um móvel da Loja (N2.23): como fica na sua casa, onde vai e o botão de comprar. */
+function FurnitureSheet({ id, gold, onClose }: { id: string; gold: number; onClose: () => void }) {
+  const { data, update } = useStore();
+  const f = furnitureById(id)!;
+  const missing = Math.max(0, f.price - gold);
+  const place = placeLabel(f.place);
+  const now = data.journey.room[f.place];
+  const onWall = f.place === 'parede' || f.place === 'prateleira' || f.place === 'teto';
+  const buy = () => {
+    update((d) => {
+      const r = buyFurniture(d.journey, id, shopContext(d, d.journey, todayISO()).gold);
+      if (typeof r === 'string') {
+        notify('Ainda não', r);
+        return d;
+      }
+      notify('Móvel novo!', `${f.name} já está na sala, em ${place}.`, { icon: furnitureIcon(id) });
+      return { ...d, journey: r };
+    });
+    onClose();
+  };
+  return (
+    <Sheet
+      title={f.name}
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn primary block" disabled={missing > 0} onClick={buy}>
+          {missing > 0 ? `Faltam ${fmt(missing)} de ouro` : `Comprar por ${fmt(f.price)} ouro`}
+        </button>
+      }
+    >
+      <div className="jn-try">
+        <div className={`jn-try-stage movel${onWall ? ' parede' : ''}`} style={roomBg(data.journey.equipped.morada)}>
+          <Px src={furnitureIcon(id)} w={furnitureW(id)} alt={f.name} />
+        </div>
+        <p>
+          <strong style={{ color: RARITY[f.rarity].color }}>{RARITY[f.rarity].label}</strong> · {place}
+        </p>
+        <p className="muted small">{now ? `Entra no lugar de ${furnitureById(now)!.name}, que continua seu.` : 'Vai direto para a sala.'}</p>
+      </div>
+    </Sheet>
   );
 }

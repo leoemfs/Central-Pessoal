@@ -2,19 +2,21 @@
  * Jornada (N2.12): personagem em tela cheia, seguindo a prancha "v3 · Avatar em tela cheia"
  * da prévia "Jornada RPG". A cena ocupa a tela toda; por cima, nome · nível, título em placa,
  * classe e estrelas; embaixo, o céu para escolher e os 7 espaços (moldura na cor da raridade).
+ * Tocar na casa abre a sala (N2.23).
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Fullscreen } from '../ui';
 import { ATTRIBUTES } from '../habits';
-import { HOMES, itemById, PETS, RARITY, type AvatarLook, type Slot } from '../jornada/catalog';
+import { FURNITURE, HOMES, itemById, PETS, RARITY, type AvatarLook, type Slot } from '../jornada/catalog';
 import { HEROI_W } from '../jornada/heroi';
 import { artW, avatarIcon, faceOf, HEART_ICON, homeIcon, homeW, itemIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
 import { classOf, equip, nextInSlot, type JourneyState } from '../jornada/rules';
 import { hash01 } from '../jornada/rules';
 import { skyAt, starPositions, starsTonight } from '../jornada/sky';
-import { landscape, Pot, Px, Shadow, SkyArt } from './JornadaCena';
+import { landscape, Pot, Px, Shadow, SkyArt, useTapHold } from './JornadaCena';
+import { Sala } from './JornadaSala';
 
 type Sky = 'auto' | 'manha' | 'tarde' | 'noite' | 'chuva';
 const SKY_NAMES: Record<Exclude<Sky, 'auto'>, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', chuva: 'Chuva' };
@@ -56,17 +58,6 @@ export function TelaCheia({
 }) {
   const [sky, setSky] = useState<Sky>('auto');
   const { update } = useStore();
-  const timer = useRef<number | undefined>(undefined);
-  const held = useRef(false);
-  const holdStart = (id: Slot | 'pet' | 'morada') => {
-    held.current = false;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      held.current = true;
-      onSlot(id);
-    }, 550);
-  };
-  const holdEnd = () => window.clearTimeout(timer.current);
   // Tocar troca na hora: passa pelos itens que você tem e, quando o espaço pode, fica sem nada.
   const cycle = (id: Slot | 'pet' | 'morada') =>
     update((d) => {
@@ -74,6 +65,8 @@ export function TelaCheia({
       const r = equip(d.journey, id, next, 999);
       return typeof r === 'string' ? d : { ...d, journey: r };
     });
+  const hold = useTapHold(cycle, onSlot);
+  const [inside, setInside] = useState(false);
   const [hearts, setHearts] = useState(0);
   const [jump, setJump] = useState(0);
   const real = skyAt(now, activeDays, state.weather);
@@ -105,7 +98,11 @@ export function TelaCheia({
           ))}
         <SkyArt phase={phase} />
         {night && <span className="jn-fs-shoot" />}
-        <Px className={`jn-fs-home ${home.id}`} src={homeIcon(home.id, phase)} w={homeW(home.id)} alt={home.name} />
+        <button type="button" className={`jn-fs-home ${home.id}`} aria-label={`Entrar em casa (${home.name})`} onClick={() => setInside(true)}>
+          {/* Só até o primeiro móvel: depois disso a pessoa já conhece o caminho. */}
+          {!FURNITURE.some((f) => state.owned.includes(f.id)) && <span className="jn-fs-enter">Toque para entrar</span>}
+          <Px src={homeIcon(home.id, phase)} w={homeW(home.id)} />
+        </button>
         <Px className="jn-fs-tree" src={treeIcon(phase)} w={TREE_W} />
         <Pot className={`jn-fs-pot${big && !faceOf(pet.id).left ? ' left' : ''}`} pct={pot} />
         {pet && (
@@ -161,12 +158,7 @@ export function TelaCheia({
                 key={s.id}
                 type="button"
                 aria-label={`${s.label}: ${name ?? 'vazio'}. Toque para trocar; segure para abrir o Arsenal`}
-                onPointerDown={() => holdStart(s.id)}
-                onPointerUp={holdEnd}
-                onPointerLeave={holdEnd}
-                onPointerCancel={holdEnd}
-                onContextMenu={(e) => e.preventDefault()}
-                onClick={() => (held.current ? (held.current = false) : cycle(s.id))}
+                {...hold(s.id)}
               >
                 <span className="jn-fs-slot" style={{ borderColor: rarity ? RARITY[rarity].color : '#3f3f46' }}>
                   {icon ? <img src={icon} alt="" /> : <b aria-hidden="true">+</b>}
@@ -178,6 +170,7 @@ export function TelaCheia({
         </div>
         <span className="jn-fs-hint">Toque num espaço para trocar · segure para abrir o Arsenal</span>
       </section>
+      {inside && <Sala onClose={() => setInside(false)} onLeave={onClose} />}
     </Fullscreen>
   );
 }

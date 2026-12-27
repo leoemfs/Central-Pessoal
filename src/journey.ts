@@ -220,7 +220,7 @@ export function itemXp(d: AppData, today: string = todayISO()): number {
     if (since) bonus += xpBetween(d, since, today) * 0.1;
   }
   // Pena da fênix: depois de uma recaída, os 7 dias seguintes valem XP em dobro.
-  const fenix = itemSince(d, 'fenix', today);
+  const fenix = itemSince(d, 'penaFenix', today);
   if (fenix) {
     const starts = d.habits.filter((h) => h.kind === 'abandonar').flatMap((h) => h.slips.filter((s) => s >= fenix && s <= today)).sort();
     let end = '';

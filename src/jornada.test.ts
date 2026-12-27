@@ -6,7 +6,7 @@ import { addDays } from './utils.ts';
 import type { AppData, Habit, JournalEntry } from './types.ts';
 import { codexEntries, codexSummary } from './jornada/codex.ts';
 import { fichas, finishGame, minutesLeft } from './jornada/games.ts';
-import { ITEMS, PETS, REGION_NAMES, SLOT_LIST, itemById } from './jornada/catalog.ts';
+import { FURNITURE, HOMES, ITEMS, PETS, REGION_NAMES, ROOM_PLACES, SLOT_LIST, itemById } from './jornada/catalog.ts';
 import {
   acquire,
   acquirePlace,
@@ -38,7 +38,10 @@ import {
   nextInSlot,
   wardrobeItems,
   shopList,
+  buyFurniture,
+  nextInPlace,
   CODEX_IDS,
+  type JourneyState,
   type ShopContext,
 } from './jornada/rules.ts';
 import { phaseAt, rainWindow, skyAt, starPositions, starsTonight } from './jornada/sky.ts';
@@ -195,7 +198,7 @@ test('loja: compra com ouro, libera pelo atributo e forja místicos com cristais
   const forged = acquire(s, 'coroa', ctx({ attrs: attrs({ DIS: 104 }), crystals: 3 }));
   assert.ok(typeof forged !== 'string' && forged.crystalsSpent === 3 && forged.owned.includes('coroa'));
   // Pena da fênix também pede 30 dias limpo depois de uma recaída.
-  const fenix = availability(itemById('fenix')!, s, ctx({ attrs: attrs({ AGI: 90 }), crystals: 9, cleanAfterSlip: 12 }));
+  const fenix = availability(itemById('penaFenix')!, s, ctx({ attrs: attrs({ AGI: 90 }), crystals: 9, cleanAfterSlip: 12 }));
   assert.ok(fenix.status === 'forja' && !fenix.ready);
 });
 
@@ -605,7 +608,7 @@ test('N2.8b: bônus de XP e ouro dos itens vestidos, desde o dia em que foram ve
   const { mysticExtras } = await import('./jornada/rules.ts');
   const ag = habit({ id: 'ag', name: 'Correr', kind: 'construir', attrs: ['AGI'], days: [0, 1, 2, 3, 4, 5, 6], checks: days('2026-11-24', 10) });
   const vicio = habit({ id: 'v', name: 'Doce', kind: 'abandonar', startDate: '2026-11-01', slips: ['2026-11-20'] });
-  const owned = [...defaultJourneyState().owned, 'pena', 'polar', 'fenix', 'arcoVento', 'braceleteMercador', 'anelAurora'];
+  const owned = [...defaultJourneyState().owned, 'pena', 'polar', 'penaFenix', 'arcoVento', 'braceleteMercador', 'anelAurora'];
   const st0 = { ...defaultJourneyState(), owned };
   const d0 = withData({ habits: [ag, vicio] });
   assert.equal(itemXp({ ...d0, journey: st0 }, TODAY), 0, 'sem itens, sem bônus');
@@ -618,7 +621,7 @@ test('N2.8b: bônus de XP e ouro dos itens vestidos, desde o dia em que foram ve
   assert.ok(s.sources.some((x) => x.id === 'itens' && x.xp === 10), 'aparece em "de onde veio"');
 
   // Pena da fênix vestida antes da recaída de 20/11: de 20 a 24/11 (5 dias de 20 XP) vale o dobro → +100.
-  const fenix = equip(st0, 'magico', 'fenix', 1, '2026-11-19') as typeof st0;
+  const fenix = equip(st0, 'magico', 'penaFenix', 1, '2026-11-19') as typeof st0;
   assert.equal(itemXp({ ...d0, journey: fenix }, TODAY), 100);
 
   // Estrela polar: +10% de tudo desde que vestiu.
@@ -676,4 +679,74 @@ test('Pulo nas nuvens: fichas pela altura, recorde e conquistas no Codex', () =>
   assert.equal(st.games.records.pulo_moedas, 12);
   const e = codexEntries({ ...withData({}), journey: st }, '2026-11-18').filter((x) => x.id.startsWith('jogo:pulo'));
   assert.deepEqual(e.map((x) => [x.id, x.owned]), [['jogo:pulo100', true], ['jogo:pulo500', false], ['jogo:pulo10', true]]);
+});
+
+test('N2.23: móveis se compram com ouro, vão para o lugar deles e cada lugar troca só entre os seus', () => {
+  const ids = [...ITEMS, ...PETS, ...HOMES, ...FURNITURE].map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length, 'nenhum id repetido: todos dividem o mesmo `owned`');
+  for (const p of ROOM_PLACES) assert.ok(FURNITURE.some((f) => f.place === p.id), `${p.label} tem móvel`);
+  let st = defaultJourneyState();
+  assert.ok(ROOM_PLACES.every((p) => st.room[p.id] === null), 'a sala começa vazia');
+  assert.equal(nextInPlace(st, 'canto'), null, 'sem móvel do lugar, continua vazio');
+  assert.equal(buyFurniture(st, 'relogio', 599), 'Faltam 1 de ouro');
+  assert.equal(typeof buyFurniture(st, 'nada', 9999), 'string');
+  st = buyFurniture(st, 'relogio', 600) as JourneyState;
+  assert.equal(st.goldSpent, 600);
+  assert.equal(st.room.canto, 'relogio', 'já fica no lugar');
+  assert.equal(typeof buyFurniture(st, 'relogio', 9999), 'string', 'não compra duas vezes');
+  assert.equal(nextInPlace(st, 'canto'), null, 'um só: depois dele, vazio');
+  st = buyFurniture(st, 'cavaleiro', 700) as JourneyState;
+  assert.equal(st.room.canto, 'cavaleiro');
+  assert.equal(nextInPlace(st, 'canto'), 'relogio');
+  assert.equal(nextInPlace({ ...st, room: { ...st.room, canto: null } }, 'canto'), 'cavaleiro', 'do vazio, volta ao primeiro');
+  // Loja: só o que falta, do mais barato ao mais caro, com quanto falta.
+  const shop = shopList(st, ctx({ gold: 640 }));
+  assert.ok(!shop.furniture.some((f) => f.item.id === 'relogio'));
+  assert.deepEqual(shop.furniture.map((f) => f.price), shop.furniture.map((f) => f.price).sort((a, b) => a - b));
+  assert.equal(shop.furniture.find((f) => f.item.id === 'lustre')!.missing, 260);
+  assert.equal(shop.furniture.find((f) => f.item.id === 'planta')!.missing, 0);
+});
+
+test('N2.23: a sala volta igual do backup; móvel desconhecido, de outro lugar ou que não é seu sai', () => {
+  assert.deepEqual(normalizeJourney({}).room, defaultJourneyState().room, 'dados antigos: sala vazia');
+  const st = buyFurniture(defaultJourneyState(), 'planta', 999) as JourneyState;
+  assert.deepEqual(normalizeJourney(JSON.parse(JSON.stringify(st))).room, st.room);
+  const bad = normalizeJourney({ owned: ['planta', 'relogio'], room: { assento: 'relogio', canto: 'relogio', teto: 'lustre', mesa: 'xyz', outro: 'planta' } }).room;
+  assert.deepEqual(bad, { ...defaultJourneyState().room, canto: 'relogio' });
+  assert.deepEqual(normalizeJourney({ room: 'quebrado' }).room, defaultJourneyState().room);
+});
+
+test('N2.23: móveis no Codex com a dica da Loja, sem mexer na porcentagem de descoberta nem dar bônus', () => {
+  const d = withData({});
+  const owned = [...d.journey.owned, 'mesinha'];
+  const list = codexEntries({ ...d, journey: { ...d.journey, owned } }, '2026-12-27').filter((e) => e.cat === 'movel');
+  assert.equal(list.length, FURNITURE.length);
+  assert.ok(list.find((e) => e.id === 'mesinha')!.owned);
+  assert.match(list.find((e) => e.id === 'lustre')!.hint, /^Loja · 900 ouro/);
+  assert.equal(new Set(list.map((e) => e.lore)).size, list.length, 'cada um com a sua frase');
+  assert.equal(codexSummary([...d.journey.owned, ...FURNITURE.map((f) => f.id)]).have, codexSummary(d.journey.owned).have);
+  const st = { ...defaultJourneyState(), owned: FURNITURE.map((f) => f.id), room: { ...defaultJourneyState().room, canto: 'cavaleiro' } };
+  assert.deepEqual(equipmentBonus(st), equipmentBonus(defaultJourneyState()));
+});
+
+test('C37: ganhar o pet Fênix não dá a Pena da fênix, nem o efeito dela', async () => {
+  const { itemXp } = await import('./journey.ts');
+  const vicio = habit({ id: 'v', name: 'Doce', kind: 'abandonar', startDate: '2026-11-01', slips: ['2026-11-20'] });
+  const ag = habit({ id: 'ag', name: 'Correr', kind: 'construir', days: [0, 1, 2, 3, 4, 5, 6], checks: days('2026-11-24', 10) });
+  const st = equip({ ...defaultJourneyState(), owned: [...defaultJourneyState().owned, 'fenix'] }, 'pet', 'fenix', 1, '2026-11-19') as ReturnType<typeof defaultJourneyState>;
+  assert.equal(availability(itemById('penaFenix')!, st, ctx({ attrs: attrs({ AGI: 90 }), crystals: 9, cleanAfterSlip: 12 })).status, 'forja');
+  assert.equal(itemXp({ ...withData({ habits: [ag, vicio] }), journey: st }, TODAY), 0, 'andar com o pet não dá XP em dobro');
+});
+
+test('C37: dados antigos: a pena fica com quem forjou (gastou os cristais); os outros ficam só com o pet', () => {
+  const old = { owned: ['fenix', 'coroa'], equipped: { magico: 'fenix', pet: 'fenix' }, equippedAt: { fenix: '2026-11-19' }, crystalsSpent: 3 };
+  const pet = normalizeJourney(old);
+  assert.ok(pet.owned.includes('fenix') && !pet.owned.includes('penaFenix'));
+  assert.deepEqual([pet.equipped.pet, pet.equipped.magico], ['fenix', null]);
+  const forged = normalizeJourney({ ...old, crystalsSpent: 7 });
+  assert.ok(forged.owned.includes('fenix') && forged.owned.includes('penaFenix'));
+  assert.deepEqual([forged.equipped.pet, forged.equipped.magico], ['fenix', 'penaFenix']);
+  assert.equal(forged.equippedAt.penaFenix, '2026-11-19', 'o efeito conta desde o mesmo dia');
+  assert.deepEqual(normalizeJourney(forged), forged, 'abrir de novo não muda nada');
+  assert.deepEqual(normalizeJourney(pet), pet);
 });
