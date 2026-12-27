@@ -993,6 +993,10 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 **Pet Fênix e Pena da fênix (C37, v0.363.0):** os dois usavam o id `fenix` em `owned`. O id ficou só para o pet; a pena é `penaFenix`. Dados antigos passam por `splitFenix` (`rules.ts`): a pena fica com quem a forjou, visto pelos cristais gastos (só a Forja gasta cristais). Um teste garante que nenhum id se repete entre itens, pets, casas e móveis.
 
+**Fichas das partidas antigas (C38, v0.367.1):** `games.plays` guarda só as últimas 600 partidas. Toda troca da lista passa por `withPlays` (`games.ts`), que soma em `fichasBefore` as fichas das que saem. Na leitura dos dados, se o gasto for maior que o ganho, a diferença entra em `fichasBefore` (ninguém gasta mais do que tem). Com teste em `jornada.test.ts`.
+
+**Dia de fliperama (C39, v0.367.2):** o mesmo `withPlays` guarda os segundos do dia mais jogado em `records.maratona`, antes de cortar a lista; a conquista lê só esse recorde. **Regra para jogos novos:** nada que vale para sempre pode ser contado a partir de `plays`.
+
 ### N2.24 Mais interação com o bichinho (feito, v0.364.0 e v0.365.0, 27/12)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
@@ -1020,6 +1024,38 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 | **Trio de cristais** | Troque pedras de lugar e junte 3 iguais; 20 jogadas por partida | 2 |
 
 Mesmas regras dos outros: fichas só nos primeiros 30 minutos do dia, recorde pessoal e 2 conquistas por jogo no Codex. Prévia antes de cada parte.
+
+**Parte 1, como ficou (feito, v0.366.0, 27/12).** Prévia simples aprovada: `docs/previas/n2.25-chuva-e-ratinho.png`. Contas em `src/jornada/arcade.ts` (teste em `src/arcade.test.ts`), telas em `src/modules/JornadaArcade.tsx`.
+
+| | Chuva de petiscos | Pega o ratinho |
+|---|---|---|
+| Pontos | biscoito e osso 1, coxinha 2, estrela 5, pedra −2 (nunca fica negativo) | ratinho 1, com queijo 3 (mais raro e mais rápido), ouriço −2; toca vazia não perde nada |
+| Ritmo (começo → fim) | cai um a cada 0,75 → 0,42 s; pedras 16% → 32% | sai um a cada 0,8 → 0,45 s; fica 1,3 → 0,8 s; até 2 → 4 de uma vez |
+| Fichas | 1 + uma a cada 12 pontos (até 5) | 1 + uma a cada 10 pontos (até 5) |
+| Conquistas | **Boca cheia** (40 pontos), **Nem um arranhão** (20 pontos sem pedrada) | **Patinha rápida** (30 ratinhos), **Amigo do ouriço** (20 ratinhos sem tocar no ouriço) |
+| Computador | setas ← → ou arrastar com o mouse | clique ou teclas 1 a 9 |
+
+- **Pedrada:** 1 segundo tonto (não anda, mas ainda pega o que cair nele) e meio segundo de folga sem outra pedra. O corpo que conta é igual para os 16 pets.
+- **Para ajustar a dificuldade:** `rainPace` e `micePace`, em `arcade.ts`.
+- **Desenhos:** osso, coxinha, pedrinha, toca (atrás e na frente), ratinho (3) e ouriço (2), em `v3/mundo/objetos.py`.
+
+### N2.26 Ordem dos cartões dos Mini games (feito, v0.366.0, 27/12)
+
+Segurar um cartão meio segundo solta; arrastar muda o lugar; toque curto continua abrindo o jogo. É o mesmo `useHoldDrag` da gaveta (E84); fora dela, o dedo perto da borda rola a página. A ordem fica em `settings.cards.miniGames` (vai no backup); jogo novo entra no fim. O Bichinho virtual continua fixo no topo.
+
+### N2.27 2048 (feito, v0.367.0, 27/12)
+
+Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/g2048.ts` (com teste), partida guardada e fichas em `src/jornada/games.ts`, tela em `src/modules/Jornada2048.tsx`. **Afeta:** Jornada (Mini games, fichas, Codex) e backup (a partida guardada).
+
+- **Jogo:** tabuleiro 4×4; deslizar o dedo (ou as setas do teclado) move todas as peças; duas iguais viram a próxima. O pet assiste embaixo.
+- **Peças, com desenhos que já existem:** 2 biscoito, 4 osso, 8 coxinha, 16 peixe, 32 moeda, 64 estrela, 128 coração, 256 cristal, 512 troféu, 1024 baú dourado, 2048 coroa. O número vai na letra normal do app, porque o 2 e o 5 da letra de pixel se confundem.
+- **Regras:** sem tempo (acaba quando não há jogada); dá para sair no meio e continuar depois; 3 desfazer por partida; depois do 2048 dá para seguir jogando.
+- **Fichas:** 1 a cada 1.000 pontos, até 5 por partida, só nos 30 minutos do dia.
+- **Conquistas:** **Mestre das somas** (chegar na peça 512) e **Coroa do 2048** (chegar na 2048). Valem na hora, mesmo com a partida no meio.
+- **Partida guardada:** `journey.games.g2048` (vai no backup e na nuvem), gravada meio segundo depois da última jogada, ao sair do jogo e ao trocar de app. O cartão mostra **Continuar partida** e abre direto no tabuleiro.
+- **Fichas sem repetir:** cada milhar de pontos conta uma vez por partida; desfazer e refazer, ou voltar no dia seguinte, não dá de novo. O milhar feito depois dos 30 minutos não dá ficha.
+- **Tempo do dia:** conta entre uma jogada e outra, no máximo 15 segundos por jogada; deixar o jogo aberto não gasta os 30 minutos.
+- **Decidido na construção:** botão **Nova** ao lado do Desfazer (pergunta antes; a partida atual termina e conta para o recorde); travou com desfazer sobrando, o jogo oferece **Desfazer** ou **Encerrar**; a peça que acabou de se juntar brilha em amarelo por um instante; depois da coroa (4096 em diante), a coroa se repete em outra cor.
 
 ## Redesenho com o dobro de pixels (17/11)
 

@@ -5,6 +5,24 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.367.2', date: '27/12', items: [
+    '**Dia de fliperama não se apaga mais:** a conquista dos 30 minutos num dia, em **Codex › Jogos**, sumia depois de muitas partidas. Agora, conquistou, fica.',
+  ] },
+  { version: '0.367.1', date: '27/12', items: [
+    '**Fichas dos mini games corrigidas:** depois de **600 partidas**, as fichas das mais antigas sumiam da carteira. Agora ficam guardadas, e as novas voltam a somar para quem estava preso no zero.',
+  ] },
+  { version: '0.367.0', date: '27/12', items: [
+    '**2048 com peças da Jornada**, em **Jornada › Mini games**: deslize o dedo e junte duas iguais. O biscoito vira osso, o osso vira coxinha, e assim **até a coroa**.',
+    '**Sem tempo:** saia quando quiser e toque em **Continuar partida** outro dia. São **3 desfazer** por partida, e depois da coroa dá para seguir jogando.',
+    '**Fichas:** 1 a cada 1.000 pontos, até 5 por partida, nos 30 minutos do dia.',
+    '**2 conquistas novas** no **Codex › Jogos**: Mestre das somas (peça 512) e Coroa do 2048.',
+  ] },
+  { version: '0.366.0', date: '27/12', items: [
+    '**Dois mini games novos**, em **Jornada › Mini games**. **Chuva de petiscos:** arraste o dedo e o seu pet pega o que cai. A estrela vale 5; a pedra tira 2 e deixa ele tonto por um instante.',
+    '**Pega o ratinho:** toque nos ratinhos que saem das tocas. O que leva **queijo** vale 3. No **ouriço**, não: ele tira 2.',
+    '**Seus jogos favoritos em cima:** **segure um cartão** dos Mini games e **arraste** para mudar a ordem.',
+    '**4 conquistas novas** no **Codex › Jogos**: Boca cheia, Nem um arranhão, Patinha rápida e Amigo do ouriço.',
+  ] },
   { version: '0.365.0', date: '27/12', items: [
     '**O bichinho agora tem vontade própria**, em **Jornada › Mini games › Bichinho virtual**: ele anda, senta, se espreguiça e mexe no brinquedo sozinho.',
     '**Ele pede num balão** o que quer (petisco, brincar, dormir, banho, carinho). Toque no balão ou atenda com o dedo. Se não der agora, tudo bem: o balão some.',

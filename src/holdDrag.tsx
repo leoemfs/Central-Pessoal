@@ -7,6 +7,7 @@ import { reorder } from './cardLayout';
  * - Arrastando, os outros abrem espaço deslizando (sem tremer, sem mudar tamanho ou cor).
  * - Soltar fixa a posição (`onDrop` recebe a ordem nova). Toque rápido continua abrindo, como hoje.
  * Cada item do grupo precisa de `data-drag-id`; o grupo é o elemento do `ref`.
+ * Também nos cartões dos Mini games (N2.26), onde quem rola perto da borda é a página.
  */
 export const HOLD_MS = 450;
 const SLOP = 8;
@@ -64,6 +65,17 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
       drag.float.style.left = `${x - drag.ox - r.left}px`;
       drag.float.style.top = `${y - drag.oy - r.top}px`;
     };
+    // Fora da gaveta: dedo parado perto da borda da tela rola a página, e o item solto continua embaixo dele.
+    const finger = { x: 0, y: 0 };
+    let edge = 0;
+    const edgeScroll = () => {
+      const top = 90;
+      const bottom = window.innerHeight - 110;
+      const by = finger.y < top ? finger.y - top : finger.y > bottom ? finger.y - bottom : 0;
+      if (!by) return;
+      window.scrollBy(0, Math.max(-9, Math.min(9, by / 6)));
+      place(finger.x, finger.y);
+    };
     const start = () => {
       if (!press) return;
       const { el, id, x, y } = press;
@@ -79,6 +91,8 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
       box.appendChild(float);
       drag = { id, float, ox: x - r.left, oy: y - r.top };
       place(x, y);
+      Object.assign(finger, { x, y });
+      if (!box.closest('.pull-body')) edge = window.setInterval(edgeScroll, 16);
       holdDrag.active = true;
       setDragId(id);
       setLive([...orderRef.current]);
@@ -100,6 +114,7 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
         press = null;
       }
       if (!drag) return;
+      Object.assign(finger, { x: e.clientX, y: e.clientY });
       place(e.clientX, e.clientY);
       const t = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drag-id]');
       const tid = t?.dataset.dragId;
@@ -123,6 +138,7 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
         window.clearTimeout(press.timer);
         press = null;
       }
+      window.clearInterval(edge);
       if (!drag) return;
       const d = drag;
       drag = null;
@@ -165,6 +181,7 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
     box.addEventListener('contextmenu', menu);
     return () => {
       if (press) window.clearTimeout(press.timer);
+      window.clearInterval(edge);
       drag?.float.remove();
       holdDrag.active = false;
       box.removeEventListener('pointerdown', down);

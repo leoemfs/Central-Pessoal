@@ -23,6 +23,8 @@ import { addDays, addMonths, monthKey, pad, sum, toISO, todayISO } from '../util
 import { normalizeProfile, type Profile } from './interview.ts';
 import { defaultCamp, normalizeCamp, type CampState, type RegionId } from './campaign.ts';
 import { defaultBond, normalizeBond, type Bond } from './amizade.ts';
+import { normalize2048, type Saved2048 } from './g2048.ts';
+import { sumFichas, withPlays } from './games.ts';
 import { defaultPetRoom, defaultVPet, normalizePetRoom, normalizeVPet, type PetRoom, type VPet } from './bichinho.ts';
 import { ATTR_CODES, FURNITURE, furnitureById, HOMES, ITEMS, PETS, RING2_LEVEL, ROOM_PLACES, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type RoomPlace, type Slot } from './catalog.ts';
 
@@ -41,12 +43,16 @@ export interface GamesState {
   records: Record<string, number>;
   /** Ouro que os jogos deram antes das fichas (até a v0.100). Continua na carteira. */
   prizes: { day: string; game: string; gold: number }[];
-  /** N2.18a: cada partida (dia, jogo, segundos jogados, fichas ganhas). */
+  /** N2.18a: cada partida (dia, jogo, segundos jogados, fichas ganhas). Só as últimas 600 (`withPlays`). */
   plays: { day: string; game: string; seconds: number; fichas: number }[];
   /** Dias com Sudoku resolvido (dão +2 de Inteligência por dia). */
   sudokuDays: string[];
+  /** C38: fichas ganhas nas partidas que já saíram de `plays`. */
+  fichasBefore: number;
   /** Fichas gastas no bichinho virtual. */
   fichasSpent: number;
+  /** N2.27: partida do 2048 guardada para continuar (`null` = nenhuma). */
+  g2048: Saved2048 | null;
 }
 
 /** Presente de um dia de visita, já recebido. */
@@ -137,7 +143,7 @@ export function defaultJourneyState(): JourneyState {
     petNames: {},
     petStyle: {},
     gifts: [],
-    games: { records: {}, prizes: [], plays: [], fichasSpent: 0, sudokuDays: [] },
+    games: { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null },
     profile: null,
   };
 }
@@ -147,10 +153,13 @@ function normalizeGames(x: unknown): GamesState {
   const g = (x && typeof x === 'object' ? x : {}) as Partial<GamesState>;
   const records = g.records && typeof g.records === 'object' ? Object.fromEntries(Object.entries(g.records).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] >= 0)) : {};
   const prizes = Array.isArray(g.prizes) ? g.prizes.filter((p) => p && typeof p.day === 'string' && typeof p.game === 'string' && typeof p.gold === 'number').map((p) => ({ day: p.day, game: p.game, gold: Math.max(0, Math.min(20, p.gold)) })).slice(-400) : [];
-  const plays = Array.isArray(g.plays) ? g.plays.filter((p) => p && typeof p.day === 'string' && typeof p.game === 'string' && typeof p.seconds === 'number' && typeof p.fichas === 'number').map((p) => ({ day: p.day, game: p.game, seconds: Math.max(0, Math.min(600, p.seconds)), fichas: Math.max(0, Math.min(10, p.fichas)) })).slice(-600) : [];
+  const plays = Array.isArray(g.plays) ? g.plays.filter((p) => p && typeof p.day === 'string' && typeof p.game === 'string' && typeof p.seconds === 'number' && typeof p.fichas === 'number').map((p) => ({ day: p.day, game: p.game, seconds: Math.max(0, Math.min(600, p.seconds)), fichas: Math.max(0, Math.min(10, p.fichas)) })) : [];
   const fichasSpent = typeof g.fichasSpent === 'number' && Number.isFinite(g.fichasSpent) && g.fichasSpent > 0 ? g.fichasSpent : 0;
   const sudokuDays = Array.isArray(g.sudokuDays) ? Array.from(new Set(g.sudokuDays.filter((x): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)))).sort().slice(-400) : [];
-  return { records, prizes, plays, fichasSpent, sudokuDays };
+  // Ninguém gasta mais do que ganhou: se o gasto passa do ganho, a diferença são fichas que sumiram antes do C38.
+  const before = typeof g.fichasBefore === 'number' && Number.isFinite(g.fichasBefore) ? Math.max(0, g.fichasBefore) : 0;
+  const fichasBefore = Math.max(before, fichasSpent - sumFichas(plays));
+  return withPlays({ records, prizes, plays, fichasBefore, fichasSpent, sudokuDays, g2048: normalize2048(g.g2048) }, plays);
 }
 
 const strMap = (x: unknown, max: number): Record<string, string> =>

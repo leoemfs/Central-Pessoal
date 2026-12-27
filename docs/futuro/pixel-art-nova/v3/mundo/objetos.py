@@ -147,6 +147,48 @@ def pulo():
     c.cola(dict(zip(('rows','pal'),dado(moeda()))),19,3); c.px([(26,30),(27,29),(28,28),(29,27),(29,26),(30,28)],'#ffd84a'); c.layer(poly([(28,22),(33,29),(29.6,29),(29.6,33),(26.4,33),(26.4,29),(23,29)]),VERDE,'s',r=6); return c.end()
 def dado(c):
     d=Cv.data(c); return d['rows'],d['pal']
+# --- N2.25: Chuva de petiscos e Pega o ratinho ---
+def osso():
+    c=T(24,14); c.layer(U(thick((6,7),(18,7),5),ell(4.4,4.2,3.6,3.4),ell(4.4,9.8,3.6,3.4),ell(19.6,4.2,3.6,3.4),ell(19.6,9.8,3.6,3.4)),OSSO,'o',r=11,bias=.15); c.px([(3,3),(4,2),(18,3),(19,2),(9,5),(10,5),(11,5)],'#ffffff'); c.px([(13,8),(14,8)],OSSO[1]); return c.end()
+def coxinha():
+    c=T(23,22); c.layer(U(thick((12,12),(19,18.6),3.4),ell(20.6,17.4,2.2,2.2),ell(18.6,20,2.2,2.2)),OSSO,'o',r=5,bias=.2); c.layer(U(ell(8.6,8.4,8,7.8),poly([(10,15),(15.6,9),(16.4,14.6),(14.4,16.4)])),['#5a2410','#9a4a1c','#d47a30','#f8b868'],'c',r=9)
+    c.px([(5,4),(6,3),(4,5),(5,5)],'#ffe2b0'); c.px([(10,6),(6,10),(11,11),(8,13)],'#9a4a1c'); return c.end()
+def pedrinha():
+    c=T(19,17); c.layer(poly([(2,12),(0.6,7),(5,1.6),(12,0.4),(17.4,4.4),(18.6,10.6),(14,16),(6,16.4)]),PEDRA,'p',r=9); c.px([(8,5),(9,6),(9,7),(10,8),(13,10),(12,11),(5,11),(6,12)],PEDRA[0]); c.px([(5,4),(6,3),(7,3)],'#ece9f0'); return c.end()
+TERRA=['#2a160e','#5a3420','#8a5836','#b98556']
+def toca():   # o buraco (o bicho sai da frente dele) e a borda de trás
+    c=T(54,20); c.layer(ell(27,10.5,26,9.4),TERRA,'t',r=26); c.layer(ell(27,10,21,6.6),['#0c0710','#160c14','#20121a'],'b',r=20,bias=-.5,rim=False); c.px([(8,5),(14,3),(40,3),(46,6),(27,1)],TERRA[3]); return c.end()
+def tocaf():   # a borda da frente, por cima do bicho: tapa o corpo
+    c=T(54,24); c.layer(D(U(ell(27,10.5,26,9.4),ell(27,14,24,8)),U(ell(27,8,21.4,7),rect(0,-4,54,8))),TERRA,'t',r=22,bias=.1)
+    c.layer(U(ell(8,19,6,2.8),ell(19,21,6,2.4),ell(33,21,7,2.4),ell(46,19,6,2.8)),VERDE,'g',r=8); c.px([(6,14),(5,15),(24,18),(25,17),(40,17),(41,16)],VERDE[3]); c.px([(14,16),(20,17),(30,17),(36,16)],TERRA[1]); return c.end()
+def rato(pego=False,queijo=False):
+    G=['#47405a','#7a7490','#aeaac0','#dcdae8']; c=T(34,36)
+    c.both(ell(7,8,6.4,6.6),G,'o',17,r=7); c.both(ell(7.4,8.6,3.6,3.9),ROSA,'oi',17,r=4)
+    c.layer(U(ell(17,28,9.6,11)),G,'c',r=11); c.layer(ell(17,30,5.6,8),['#aeaac0','#dcdae8','#f4f2fa','#ffffff'],'b',r=7)
+    c.layer(U(ell(17,14.6,10.4,8.6),ell(17,18.6,6.4,5)),G,'h',r=11,bias=.1); c.layer(ell(17,19,4.6,3.6),['#aeaac0','#dcdae8','#f4f2fa','#ffffff'],'f',r=4)
+    if pego:
+        c.bpx([(9,13),(10,14),(11,15),(10,16),(9,17)],'#24121a',17); c.px([(15,20),(16,21),(17,21),(18,20),(16,22),(17,22)],'#24121a'); c.px([(16,22),(17,22)],'#f080b0')
+    else:
+        c.bpx([(x,y) for x in (10,11,12) for y in (12,13,14,15)],'#24121a',17); c.px([(10,12),(11,12),(10,13),(21,12),(22,12),(21,13)],'#ffffff'); c.px([(15,20),(16,20),(17,20),(18,20)],'#7a7490')
+        c.px([(16,21),(17,21)],'#ffffff')
+    c.px([(16,17),(17,17),(15,17),(18,17),(16,18),(17,18)],'#f080b0'); c.px([(16,17)],'#ffc8de'); c.bpx([(6,18),(5,18),(4,17),(6,20),(5,20),(4,21)],'#dcdae8',17)
+    if queijo:
+        c.layer(poly([(8,31),(25,24.6),(27,27),(27,33),(8,33)]),['#a86a10','#e0a020','#ffd84a','#fff2a0'],'q',r=10); c.px([(13,31),(14,31),(13,32),(20,29),(21,29),(20,30),(21,30),(24,31)],'#c07e14')
+        c.both(ell(8.4,30,2.4,2.2),G,'p',17,r=3)
+    else: c.both(ell(8.4,29,2.6,2.6),G,'p',17,r=3); c.bpx([(7,30),(8,30)],'#f080b0',17)
+    return c.end()
+def ourico(bravo=False):
+    E=['#2e1a14','#5a3626','#8a5a3a','#c89a68']; P=['#a87848','#dcb07c','#f6dcae','#fff4d8']; c=T(40,36)
+    pts=[]
+    for i in range(23):   # espinhos em volta
+        a=math.pi*(1.0+(i-1.5)/19.0); R=19 if i%2 else 14.6; pts.append((20+R*math.cos(a),19+R*math.sin(a)))
+    c.layer(U(poly(pts+[(34,34),(6,34)]),ell(20,24,15,13)),E,'e',r=17)
+    for x,y in ((9,12),(14,7),(20,5),(26,7),(31,12),(7,19),(33,19),(12,15),(28,15),(17,10),(23,10)): c.px([(x,y),(x,y+1)],E[3]); c.px([(x+1,y+1),(x+1,y+2)],E[0])
+    c.both(ell(10.4,16.4,3,3),P,'o',20,r=3); c.layer(U(ell(20,22,9.8,7.8),ell(20,30,8.4,8)),P,'f',r=11)
+    if bravo: c.bpx([(13,18),(14,19),(15,19),(16,20)],'#2e1a14',20)
+    c.bpx([(x,y) for x in (14,15) for y in (20,21,22)],'#24121a',20); c.px([(14,20),(24,20)],'#ffffff')
+    c.px([(19,23),(20,23),(18,23),(21,23),(19,24),(20,24)],'#24121a'); c.px([(18,23)],'#7a6a8a'); c.bpx([(12,24),(13,24),(12,25)],'#f0a088',20)
+    c.px([(18,26),(19,27),(20,27),(21,26)] if not bravo else [(18,27),(19,26),(20,26),(21,27)],'#8a5a3a'); c.both(ell(11.6,30,2.6,2.4),P,'p',20,r=3); return c.end()
 # --- mesinha do Fazer junto ---
 def mesa(w=64):
     c=T(w,18,1); c.layer(rect(4,6,8,17),MARR,'p1',r=6); c.layer(rect(w-9,6,w-5,17),MARR,'p2',r=6); c.layer(rect(6,5,w-7,8),['#2d1610','#3f2016','#532c1b'],'s',r=w/2,rim=False); c.layer(rect(0,0,w-1,5),['#6a3a1a','#a86a34','#d08e4c','#f0bc7c'],'t',r=w/2,bias=.05); c.px([(x,3) for x in range(6,w-6) if x%11 not in (0,1,2)],'#b87a40'); return c.end()
@@ -168,5 +210,6 @@ def caneca():
 OBJ={'o:cama':cama,'o:cama2':lambda:cama(ROXO,['#8a5a8a','#c8a8d8','#eedcff','#ffffff'],True),'o:janela:manha':lambda:janela('dia'),'o:janela:tarde':lambda:janela('tarde'),'o:janela:noite':lambda:janela('noite'),'o:bola':bola,'o:tigela':lambda:tigela(True),'o:tigelaV':lambda:tigela(False),'o:estandarte':estandarte,'o:tocha':tocha,'o:petisco':petisco,'o:banheira':banheira,'o:toalha':toalha,'o:sabonete':sabonete,'o:chuveirinho':chuveirinho,'o:espuma1':lambda:espuma(1),'o:espuma2':lambda:espuma(2),'o:espuma3':lambda:espuma(3),'o:dentes':dentes,'o:patinho':patinho,'o:flor':flor,'o:ratinho':ratinho,'o:novelo':novelo,'o:tapete':tapete,'o:quadro':quadro,'o:laco':laco,'o:chapeu':chapeu,'o:cachecol':cachecol,'o:cachecolP':cachecolp,'o:casinhaPet':casinhapet,'o:escova':escova,
 'e:lua':lua,'e:nuvem1':lambda:nuvem(1),'e:nuvem2':lambda:nuvem(2),'e:nuvem3':lambda:nuvem(3),'u:cadeado':cadeado,'u:jarra':lambda:jarra(True),'u:jarraV':lambda:jarra(False),
 'j:peixe:comum':lambda:peixe(['#10305a','#2a6ab8','#5cb0f0','#c0ecff']),'j:peixe:raro':lambda:peixe(ROXO),'j:peixe:dourado':lambda:peixe(OURO),'j:tronco':tronco,'j:pedra':rocha,'j:moeda':moeda,'j:mola':lambda:mola(False),'j:mola2':lambda:mola(True),'j:sudoku':sudoku,'j:pulo':pulo,
+'j:osso':osso,'j:coxinha':coxinha,'j:pedrinha':pedrinha,'j:toca':toca,'j:tocaF':tocaf,'j:rato':rato,'j:ratoQ':lambda:rato(queijo=True),'j:ratoP':lambda:rato(pego=True),'j:ourico':ourico,'j:ouricoB':lambda:ourico(True),
 'd:mesa':mesa,'d:livro':capa,'d:caneca':caneca,'d:boneco':boneco}
 if __name__=='__main__': mostra({k:f() for k,f in OBJ.items()},sys.argv[1],4,7,(108,150,140,255))
