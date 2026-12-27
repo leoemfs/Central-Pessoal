@@ -193,7 +193,7 @@ function settle(d: Pick<AppData, 'study'>, f: StudyFileData, choices: Record<str
         if (!y || !c || c === 'aqui') return p;
         if (c === 'arquivo') return { ...p, ...text(y), updatedAt: y.updatedAt };
         // "As duas": a do arquivo entra logo depois, como página comum (sem repetir tópico, perguntas nem anexos).
-        copies.set(p.id, { ...p, ...text(y), id: uid(), name: `${y.name} (do arquivo)`, topicId: null, questions: [], quiz: [], quizDone: null, files: [], updatedAt: y.updatedAt });
+        copies.set(p.id, { ...p, ...text(y), id: uid(), name: `${y.name} (do arquivo)`, topicId: null, questions: [], quiz: [], quizDone: null, files: [], audios: [], updatedAt: y.updatedAt });
         return p;
       }),
     })),

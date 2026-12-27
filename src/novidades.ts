@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.362.0', date: '27/12', items: [
+    '**Notas em áudio**, no **+** de **Notas:** grave até 10 minutos, pause, ouça antes de salvar e escolha título e categoria. Na nota, dá para avançar e ouvir em **1x**, **1,5x** ou **2x**, e escrever embaixo.',
+    '**Também no Diário e nos notebooks:** no registro, **Gravar áudio** fica embaixo das fotos; na página do notebook, em **Áudios desta página**, cabem vários, cada um com nome.',
+    '**Segurou o + sem internet?** Em vez de só avisar, o app oferece gravar uma nota em áudio.',
+    'Os áudios ficam no aparelho e no seu **Google Drive**, como as fotos. Fechar sem salvar pergunta antes.',
+  ] },
   { version: '0.361.0', date: '27/12', items: [
     '**Escrever pelo +:** todo menu do **+** começa com **Escreva qualquer coisa…** Digite "32 mercado", "dentista sexta 15h" ou "comprar leite e ovos": o app mostra o que entendeu enquanto você escreve, e é só **Salvar**. **Trocar** muda o tipo, **Corrigir** abre a janela completa, e depois ainda dá para **Desfazer**.',
     '**Jeito curto:** "uber 18,50", "salário 3000" e "500 ml de água" agora são entendidos sem "gastei" nem "reais", escrevendo ou falando no **+**.',
