@@ -12,6 +12,7 @@ import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './est
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
 import { normalizeCollections } from './colecoes.ts';
 import { normalizeBooks } from './livros.ts';
+import { normalizeWishCats, normalizeWishes, WISH_CATS } from './queroAprender.ts';
 import { fixNbColor, fixNbIcon } from './notebooks.ts';
 import { emptySchedule, normalizeSchedule } from './cronograma.ts';
 import { todayISO, uid } from './utils.ts';
@@ -36,7 +37,7 @@ export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'an
 export const MUSIC_CATS = ['Foco', 'Leitura', 'Aulas'];
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [], nbCats: [], nbShut: [] };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], wishes: [], wishCats: [...WISH_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [], nbCats: [], nbShut: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -488,6 +489,8 @@ export function normalizeStudy(raw: unknown): StudyData {
     })),
     music: recs(r.music).map((m) => ({ id: m.id as string, title: str(m.title, 'Música'), url: str(m.url), cat: typeof m.cat === 'string' && m.cat.trim() ? m.cat.trim() : null, createdAt: str(m.createdAt, now) })),
     musicCats: Array.isArray(r.musicCats) ? [...new Set(strs(r.musicCats).map((c) => c.trim()).filter(Boolean))] : [...MUSIC_CATS],
+    wishes: normalizeWishes(r.wishes, now),
+    wishCats: normalizeWishCats(r.wishCats),
     maps: recs(r.maps).map((m) => ({
       id: m.id as string,
       name: str(m.name, 'Mapa'),

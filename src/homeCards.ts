@@ -23,6 +23,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'livre', label: 'Dia livre', invite: true, ownSwitch: true },
   { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
+  // E94: para quem começou só com o essencial, quando a Jornada pode ser liberada (some ao responder).
+  { id: 'jornadaligar', label: 'Convite da Jornada', invite: true, ownSwitch: true },
   // E79: sugere os widgets Hábitos de hoje e Remédios a quem usa cada um (`widgetSugestao.ts`).
   { id: 'sugestao', label: 'Sugestão de widgets', mod: 'nucleo', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
@@ -75,6 +77,12 @@ export const HOME_WIDGETS = HOME_CARDS.filter((c) => !c.invite);
 export const HOME_INVITES = HOME_CARDS.filter((c) => c.invite);
 const INVITE_IDS = new Set(HOME_INVITES.map((c) => c.id));
 export const isInvite = (id: string) => INVITE_IDS.has(id);
+
+/** O cartão é de um módulo guardado? (Some do Início e da coluna; volta sozinho quando o módulo volta.) */
+export function cardOfHidden(hiddenModules: string[], id: string): boolean {
+  const mod = isListWidget(id) ? 'arquivo' : HOME_CARDS.find((c) => c.id === id)?.mod;
+  return !!mod && hiddenModules.includes(mod);
+}
 
 /** A grade do Início que vale agora (a salva ou, sem nada salvo, a que sai do layout antigo de cartões). */
 export function homeGrid(grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {

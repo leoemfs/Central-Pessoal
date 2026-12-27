@@ -1,6 +1,6 @@
 import { type CardDef } from '../Cards';
 import { WidgetGrid } from '../WidgetGrid';
-import { HOME_INVITES, HOME_WIDGETS, homeGrid, isInvite } from '../homeCards';
+import { cardOfHidden, HOME_INVITES, HOME_WIDGETS, homeGrid, isInvite } from '../homeCards';
 import { addWidget, type WSlot } from '../widgetGrid';
 import { go } from '../router';
 import { usePageMenu } from '../PageMenu';
@@ -24,8 +24,8 @@ import { GoalsWidget } from './ObjetivosWidgets';
 import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
 import { ListWidget } from './ListWidgets';
-import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
-import { JournalRhythmCard, SetupInvite } from './Montagem';
+import { listWidgetId, widgetLists } from '../listWidgets';
+import { JournalRhythmCard, JourneyInvite, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { WidgetHintCard } from './SugestaoWidgets';
 import { isHidden } from '../setup';
@@ -50,9 +50,6 @@ function greetingEmoji(): string {
   return h >= 5 && h < 12 ? '☀️' : h >= 12 && h < 18 ? '🌤️' : '🌙';
 }
 
-/** Cartões do Início que pertencem a um módulo (somem se ele estiver guardado). */
-const OF_MODULE: Record<string, string> = { objetivos: 'objetivos', estudos: 'estudos', guardar: 'financas', orcamento: 'financas', vale: 'financas', listas: 'arquivo', ritmo: 'diario', revisao: 'objetivos', anotar: 'arquivo', paravoce: 'objetivos', saude: 'saude', agenda: 'agenda', aniversario: 'pessoas', crescer: 'crescer', agora: 'destravar', sugestao: 'nucleo', jornada: 'jornada' };
-
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
@@ -60,7 +57,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * Devolve os cartões já sem os de módulos guardados e a entrevista (quando aberta pelo cartão "Complete seu perfil").
  */
 export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
-  const { data } = useStore();
+  const { data, full } = useStore();
   const locked = useLocked(); // C33: os cartões dos módulos trancados saem
   const [interview, setInterview] = useState(false);
   const p = data.profile;
@@ -94,7 +91,6 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
   // N2.2: com o Modo Jornada ligado, a Jornada tem o próprio cartão; desligado, nada de jogo no Início.
   const journeyRow = !journey.unlocked || data.settings.journeyChoice === null;
   const day = allDay.filter((d) => !isHidden(data, d.to) && !locked.includes(pinModuleOf(d.to) ?? '') && (d.to !== 'jornada' || journeyRow));
-  const off = (mod: string) => isHidden(data, mod);
 
   // E69 parte 2: backup e sincronização viraram só aviso (no sino).
 
@@ -117,6 +113,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />
+    ) },
+    { id: 'jornadaligar', label: 'Convite da Jornada', node: (
+      <JourneyInvite />
     ) },
     { id: 'sugestao', label: 'Sugestão de widgets', node: (
       <WidgetHintCard />
@@ -217,10 +216,8 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
 
   return {
     // E69: o que está como aviso (ou desligado) em "Avisos e widgets" não aparece como cartão.
-    cards: cards.filter((c) => {
-      const mod = isListWidget(c.id) ? 'arquivo' : OF_MODULE[c.id];
-      return !cardLocked(locked, c.id) && (!mod || !off(mod)) && homeCardOn(data.settings.notices.modes, c.id);
-    }),
+    // `full`: módulo trancado com o PIN não é módulo guardado (o Humor do dia fica, E90).
+    cards: cards.filter((c) => !cardLocked(locked, c.id) && !cardOfHidden(full.settings.hiddenModules, c.id) && homeCardOn(data.settings.notices.modes, c.id)),
     extra: interview ? <Interview start={p.onboarding.step} onClose={() => setInterview(false)} /> : null,
   };
 }

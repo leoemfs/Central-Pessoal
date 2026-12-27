@@ -37,11 +37,11 @@ function useLocalBooks(): [Set<string> | undefined, () => void] {
   return [ids, load];
 }
 
-/** Ficha de novo livro e de editar livro. */
-export function BookSheet({ book, onClose, onSaved }: { book?: StudyBook; onClose: () => void; onSaved?: (id: string) => void }) {
+/** Ficha de novo livro e de editar livro. `name`: título já escrito (livro indicado de um tema, M83). */
+export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; name?: string; onClose: () => void; onSaved?: (id: string) => void }) {
   const { study, set } = useStudy();
   const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState(book?.title ?? '');
+  const [title, setTitle] = useState(book?.title ?? name ?? '');
   const [author, setAuthor] = useState(book?.author ?? '');
   const [cat, setCat] = useState(book?.cat ?? '');
   const [newCat, setNewCat] = useState('');

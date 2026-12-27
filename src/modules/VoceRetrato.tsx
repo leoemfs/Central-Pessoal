@@ -1,21 +1,26 @@
 /**
- * M62a: Seu retrato. O cartão no Perfil (até 3 frases) e a tela (#/voce/retrato), com Humor e Hábitos. As regras ficam em `src/retrato.ts`.
+ * M62: Seu retrato. O cartão no Perfil (até 3 frases, no máximo 1 de cada assunto) e a tela (#/voce/retrato), com Humor, Hábitos,
+ * Conquistas e Desejado × vivido. As regras ficam em `src/retrato.ts` e `src/retratoVivido.ts`.
  * O ⋮ de cada frase tira ela ("Não é bem assim"), como em O que o app sabe.
  */
 import { useMemo } from 'react';
 import { Cols } from '../Cols';
 import { PageMenuButton } from '../PageMenu';
-import { emptyReason, RETRATO, retratoBlocks, retratoCard, retratoFacts, retratoPeriod, type RetratoBlock, type RetratoFact } from '../retrato';
+import { blockPeriod, emptyReason, RETRATO, retratoBlocks, retratoCard, retratoFacts, type RetratoBlock, type RetratoFact } from '../retrato';
 import { notSo, showAgain, undoOf } from '../sabe';
 import { useStore } from '../store';
 import { Icon, notify, PageHeader } from '../ui';
 import { useVisible } from './FecharDia';
 
-const TITLE: Record<RetratoBlock, string> = { humor: 'Humor', habitos: 'Hábitos' };
+const TITLE: Record<RetratoBlock, string> = { humor: 'Humor', habitos: 'Hábitos', conquistas: 'Conquistas', desejado: 'Desejado × vivido' };
 const EMPTY: Record<RetratoBlock, { cedo: string; nada: string }> = {
   humor: { cedo: 'Ainda é cedo. Com umas 3 semanas de humor anotado, as frases aparecem aqui.', nada: 'Nenhum padrão claro por enquanto. Quando algo se repetir, a frase aparece aqui.' },
   habitos: { cedo: 'Ainda é cedo. Com umas 4 semanas de hábitos ou práticas, as frases aparecem aqui.', nada: 'Nenhuma mudança que chame a atenção. Quando algo virar costume ou parar, a frase aparece aqui.' },
+  conquistas: { cedo: 'Ainda é cedo. Com 3 metas, caixinhas ou estudos concluídos, as frases aparecem aqui.', nada: 'Nenhum padrão claro por enquanto. Quando algo se repetir, a frase aparece aqui.' },
+  desejado: { cedo: '', nada: 'Nada claro por enquanto. Quando os seus registros mostrarem algo sobre o que você quer, a frase aparece aqui.' },
 };
+/** Nos dois primeiros, quantas frases; nos outros, o período (que não é o mesmo). */
+const COUNTED: RetratoBlock[] = ['humor', 'habitos'];
 
 function useFacts(): RetratoFact[] {
   const visible = useVisible();
@@ -39,14 +44,12 @@ function Fact({ f, onRemove }: { f: RetratoFact; onRemove?: () => void }) {
 
 /** O cartão no Perfil: sem nenhuma frase, não aparece. */
 export function RetratoCard() {
-  const { data } = useStore();
   const facts = useFacts();
   if (!facts.length) return null;
   return (
     <section className="card">
       <div className="card-head">
         <h2>Seu retrato</h2>
-        <span className="muted small">{retratoPeriod(data)}</span>
       </div>
       <ul className="list">
         {retratoCard(facts).map((f) => (
@@ -85,14 +88,25 @@ export function VoceRetrato() {
             <section key={b} className="card">
               <div className="card-head">
                 <h2>{TITLE[b]}</h2>
-                {list.length > 0 && <span className="muted small">{list.length}</span>}
+                {list.length > 0 && <span className="muted small">{COUNTED.includes(b) ? list.length : blockPeriod(data, b)}</span>}
               </div>
               {why === null ? (
-                <ul className="list">
-                  {list.map((f) => (
-                    <Fact key={f.id} f={f} onRemove={() => remove(f)} />
-                  ))}
-                </ul>
+                <>
+                  <ul className="list">
+                    {list.map((f) => (
+                      <Fact key={f.id} f={f} onRemove={() => remove(f)} />
+                    ))}
+                  </ul>
+                  {b === 'conquistas' && (
+                    <a className="btn small block" style={{ marginTop: 12 }} href="#/historia">
+                      Ver em Sua história
+                    </a>
+                  )}
+                </>
+              ) : why === 'contar' ? (
+                <p className="muted small">
+                  Conte o que você quer melhorar e o app compara com o que você fez. <a href="#/voce">Responder</a>
+                </p>
               ) : why === 'desligado' ? (
                 <p className="muted small">
                   As observações deste assunto estão desligadas. <a href="#/ajustes/inteligencia">Mudar</a>
@@ -105,7 +119,7 @@ export function VoceRetrato() {
         })}
         {!blocks.length && (
           <section className="card">
-            <p className="muted small">O retrato usa o Diário e Corpo e mente, que agora estão guardados ou trancados.</p>
+            <p className="muted small">O retrato usa módulos que agora estão guardados ou trancados.</p>
           </section>
         )}
         {hidden > 0 && (

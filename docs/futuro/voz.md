@@ -31,7 +31,7 @@
 - Sem internet: só avisa (a nota em áudio é o M56.1). Práticas e rotinas por voz: M56.3.
 - Código: `src/VozMais.tsx` (gesto e cartão), `src/falar.ts`, `src/textoLivre.ts`, `src/vozHold.ts`. (`src/voz.ts` é outra coisa: a voz do áudio guiado, M58.)
 
-### Escrever pelo + (M81, v0.358.0, 27/12)
+### Escrever pelo + (M81, v0.361.0, 27/12)
 Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevendo.
 - **Linha "Escreva qualquer coisa…"** no topo dos 12 menus do + (`EscreverLinha.tsx`). Telas em que o + abre direto um formulário (Agenda, Tarefas) não têm menu, então não têm a linha; as duas já têm o "Escreva do seu jeito".
 - **Folha Escrever** (`Entendi` sem `frase`, em `VozMais.tsx`): o campo fica embaixo, colado no teclado (`--kb` e `--vvh` em `keyboard.ts`), e o que o app entendeu aparece em cima a cada letra. Enter salva. Faltou categoria ou cartão: **Completar** abre a janela completa.

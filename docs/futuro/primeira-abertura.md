@@ -66,10 +66,10 @@ settings: {
 - Os "Três jeitos da barra" e a cor usam os mesmos componentes da Personalização.
 - **Ficou para depois:** escolher a ordem dos módulos no Mais (E1) e o horário preferido do Diário.
 
-## E94: Começo leve para quem é novo (27/12, a aprovar)
+## E94: Começo leve para quem é novo (27/12; parte 1 pronta na v0.358.0)
 Pedido do Leonardo: só os módulos essenciais no começo, para não confundir.
 
-**Como é hoje (conferido no código):**
+**Como era antes (conferido no código):**
 - **Pular** (`skip()` em `Montagem.tsx`): os **13 módulos** à vista e **24 cartões** ligados no Início (`homeToggles`; vários só aparecem quando há dados).
 - **Entrevista sem escolher nada** (`modulesFromAreas([])`): Finanças, Diário, Agenda, Evolução, Notas e **Eventos**; falta Corpo e mente.
 
@@ -84,7 +84,15 @@ Pedido do Leonardo: só os módulos essenciais no começo, para não confundir.
 
 ### Cuidados
 - **Quem já usa não muda:** nada em `normalize()`; a regra nova só roda na primeira abertura (`setup: 'novo'`).
-- **Aparelho novo de quem já usa:** na sincronização vale o ajuste mais recente (`mergeData`), então pular no celular novo e depois entrar no Google esconderia módulos em todos os aparelhos. Ao juntar com uma conta que já tem dados, valem os módulos, os favoritos e o Início **da conta**. Precisa de teste.
+- **Aparelho novo de quem já usa:** na sincronização vale o ajuste mais recente (`mergeData`), então pular no celular novo e depois entrar no Google esconderia módulos em todos os aparelhos. Ao juntar com uma conta que já tem dados, valem os módulos, os favoritos e o Início **da conta**.
 
 ### Ligações
 Início (widgets e convites), gaveta (Guardados), Configurações › Ajustes dos módulos, avisos e busca (já respeitam módulo guardado), sincronização, Como usar o app (textos).
+
+### Como ficou a parte 1 (v0.358.0)
+- **Regras:** `src/comeco.ts` (testes em `src/comeco.test.ts`); `ESSENCIAIS` e `modulesFromAreas` em `src/setup.ts`; telas em `src/modules/Montagem.tsx`.
+- **Início:** Hábitos de hoje, Contas a vencer e Tarefas nascem só como aviso; para quem é novo entram como **Os dois** (Início e sino). Widget de módulo guardado não aparece e volta com o módulo (v0.360.1, `cardOfHidden` em `src/homeCards.ts`).
+- **Sincronização:** campo novo `settings.startedAt` (quando o começo foi montado; nulo para quem já usava). Dois começos diferentes: vale o **mais antigo** (`keepOldestStart` em `src/sync.ts`) para tudo o que a montagem grava. Depois de juntados, volta a valer a mudança mais recente. "Apagar tudo" mantém o `startedAt`, para o recomeço valer na conta inteira.
+- **Jornada:** convite `jornadaligar` no Início, uma vez, com a Jornada já liberada, guardada e sem resposta.
+- **Guardados:** para quem começou leve, o botão é **Ligar** (nos outros, continua "Trazer de volta").
+- **Falta:** parte 2 (apresentar os módulos aos poucos), a aprovar.

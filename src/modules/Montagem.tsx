@@ -12,8 +12,10 @@ import { barFor, barItems, FAVORITABLE } from '../moduleBar';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { setProfile } from '../profile';
 import { todayISO } from '../utils';
+import { journeyInviteOn, lightStart, turnOnJourney } from '../comeco';
 import {
   currentSetup,
+  ESSENCIAIS,
   fitFavorites,
   hiddenFrom,
   journalInvite,
@@ -174,12 +176,13 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
   const [journey, setJourney] = useState<boolean | null>(fresh ? null : data.settings.journeyWanted ?? !data.settings.hiddenModules.includes('jornada'));
   const [touchedModules, setTouchedModules] = useState(!fresh);
 
-  const steps: StepId[] = ['boas', 'nome', 'areas', 'modulos', 'favoritos', ...(visible.includes('diario') ? (['ritmo'] as StepId[]) : []), 'barra', 'jornada', 'pronto'];
+  // E94: quem é novo não responde sobre a Jornada; o convite vem quando ela puder ser liberada.
+  const steps: StepId[] = ['boas', 'nome', 'areas', 'modulos', 'favoritos', ...(visible.includes('diario') ? (['ritmo'] as StepId[]) : []), 'barra', ...(fresh ? [] : (['jornada'] as StepId[])), 'pronto'];
   const [at, setAt] = useState<StepId>('boas');
   const idx = steps.indexOf(at);
   const asked = steps.length - 2; // sem boas-vindas e "pronto"
 
-  const finalVisible = journey === false ? visible.filter((m) => m !== 'jornada') : [...visible.filter((m) => m !== 'jornada'), 'jornada'];
+  const finalVisible = fresh || journey === false ? visible.filter((m) => m !== 'jornada') : [...visible.filter((m) => m !== 'jornada'), 'jornada'];
   const favChoices = FAVORITABLE.filter((f) => finalVisible.includes(f.id));
   const favorites = fitFavorites(picked, finalVisible);
 
@@ -200,7 +203,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
       areas: profileAreas,
       onboarding: { ...p.onboarding, state: p.onboarding.state === 'novo' ? 'pulou' : p.onboarding.state },
     }))(d);
-    return {
+    const done: AppData = {
       ...withProfile,
       settings: {
         ...withProfile.settings,
@@ -214,6 +217,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
         setup: 'feito',
       },
     };
+    return fresh ? lightStart(done, finalVisible) : done;
   }
 
   function finish(tutorial: boolean) {
@@ -223,14 +227,18 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
     if (tutorial) window.setTimeout(openTutorial, 250);
   }
 
-  /** Pular: quem é novo fica com o padrão (tudo à vista); quem já usa fica como estava. */
+  /** Pular: quem é novo fica com o começo leve (E94: só os essenciais); quem já usa fica como estava. */
   function skip() {
-    update((d) => ({
-      ...setProfile((p) => ({ ...p, onboarding: { ...p.onboarding, state: p.onboarding.state === 'novo' ? 'pulou' : p.onboarding.state } }))(d),
-      settings: { ...d.settings, setup: 'feito' },
-    }));
+    update((d) => {
+      const next: AppData = {
+        ...setProfile((p) => ({ ...p, onboarding: { ...p.onboarding, state: p.onboarding.state === 'novo' ? 'pulou' : p.onboarding.state } }))(d),
+        settings: { ...d.settings, setup: 'feito' },
+      };
+      return fresh ? lightStart(next) : next;
+    });
     onClose();
-    notify('Tudo certo', 'Dá para montar o app quando quiser, em Configurações › Montar o app do seu jeito.');
+    if (fresh) notify('Tudo certo', 'O app começa com o essencial. Os outros módulos ficam em Guardados, no menu.');
+    else notify('Tudo certo', 'Dá para montar o app quando quiser, em Configurações › Montar o app do seu jeito.');
   }
 
   if (at === 'boas') {
@@ -244,7 +252,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
           <p className="muted">{fresh ? 'MyKhaos: meu caos organizado. Uns 2 minutos, só com toques. Você escolhe o que quer ver, os 3 favoritos da barra e a cor.' : 'Já está tudo preenchido com o que você usa hoje. É só ajustar.'}</p>
           <ul className="iv-points">
             <li>
-              <Icon name="lock" size={18} /> Módulo desligado fica em Guardados, no menu (puxe a barra para cima). Nada é apagado.
+              <Icon name="lock" size={18} /> {fresh ? 'Você começa com o essencial. Os outros módulos ficam em Guardados, no menu, para ligar quando quiser.' : 'Módulo desligado fica em Guardados, no menu (puxe a barra para cima). Nada é apagado.'}
             </li>
             <li>
               <Icon name="right" size={18} /> Dá para pular a qualquer momento.
@@ -297,12 +305,14 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
                 </div>
               </li>
             )}
-            <li className="row">
-              <div className="row-body">
-                <span className="row-title">Jornada</span>
-                <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Ajustes dos módulos)' : 'Quero: libera com 14 dias com registro'}</span>
-              </div>
-            </li>
+            {!fresh && (
+              <li className="row">
+                <div className="row-body">
+                  <span className="row-title">Jornada</span>
+                  <span className="row-meta">{journey === false ? 'Agora não (liga depois em Configurações › Ajustes dos módulos)' : 'Quero: libera com 14 dias com registro'}</span>
+                </div>
+              </li>
+            )}
           </ul>
         </div>
         <div className="iv-foot col">
@@ -343,10 +353,12 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
     );
   } else if (at === 'modulos') {
     title = 'Seus módulos';
-    sub = `Toque para ligar ou desligar (pelo menos ${MIN_VISIBLE}). Os desligados ficam em Guardados, no menu, sem apagar nada.`;
-    body = (
+    sub = fresh
+      ? `Comece com o essencial. Toque para ligar ou desligar (pelo menos ${MIN_VISIBLE}).`
+      : `Toque para ligar ou desligar (pelo menos ${MIN_VISIBLE}). Os desligados ficam em Guardados, no menu, sem apagar nada.`;
+    const rows = (list: typeof MODULES) => (
       <ul className="list setup-mods">
-        {MODULES.filter((m) => m.id !== 'jornada').map((m) => {
+        {list.map((m) => {
           const on = visible.includes(m.id);
           return (
             <li key={m.id}>
@@ -374,6 +386,18 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
           );
         })}
       </ul>
+    );
+    const all = MODULES.filter((m) => m.id !== 'jornada');
+    // E94: os essenciais em cima; os outros à parte, desligados, para quem quiser já ligar.
+    body = fresh ? (
+      <>
+        {rows(ESSENCIAIS.flatMap((id) => all.find((m) => m.id === id) ?? []))}
+        <h3 className="setup-more">Outros módulos</h3>
+        <p className="muted small">Ficam em Guardados, no menu. Dá para ligar quando quiser.</p>
+        {rows(all.filter((m) => !ESSENCIAIS.includes(m.id)))}
+      </>
+    ) : (
+      rows(all)
     );
   } else if (at === 'favoritos') {
     title = 'Seus 3 favoritos';
@@ -497,6 +521,44 @@ export function SetupInvite() {
         </button>
         <button type="button" className="btn ghost small" onClick={() => close(true)}>
           Só o tutorial da barra
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// ---------- Convite da Jornada (E94) ----------
+
+/** Para quem começou só com o essencial: aparece uma vez, quando a Jornada pode ser liberada. */
+export function JourneyInvite() {
+  const { full, update } = useStore(); // `full`: módulo trancado com o PIN não é módulo guardado
+  if (!journeyInviteOn(full.settings)) return null;
+  const no = () => {
+    update((d) => ({ ...d, settings: { ...d.settings, journeyWanted: false } }));
+    notify('Tudo bem', 'A Jornada fica em Guardados, no menu, se mudar de ideia.');
+  };
+  return (
+    <section className="card raised setup-invite" aria-label="Convite da Jornada">
+      <div className="card-head">
+        <h2>A Jornada já pode começar</h2>
+        <button type="button" className="icon-btn" aria-label="Agora não" onClick={no}>
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      <p className="muted small">Você já tem {UNLOCK_DAYS} dias com registro. É um modo jogo, opcional: hábitos, contas pagas e registros viram XP e ouro. Nunca tira pontos.</p>
+      <div className="btn-row" style={{ marginTop: 12 }}>
+        <button
+          type="button"
+          className="btn primary small"
+          onClick={() => {
+            update(turnOnJourney);
+            go('jornada');
+          }}
+        >
+          Quero a Jornada
+        </button>
+        <button type="button" className="btn ghost small" onClick={no}>
+          Agora não
         </button>
       </div>
     </section>

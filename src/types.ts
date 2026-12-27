@@ -511,6 +511,8 @@ export interface Settings {
   hiddenModules: string[];
   /** Montagem do app (E14): novo = abre sozinha; convite = quem já usava vê um cartão no Início; feito = já montou ou dispensou. */
   setup: 'novo' | 'convite' | 'feito';
+  /** E94: quando o começo leve foi montado (ISO). Nulo = quem já usava antes dele. */
+  startedAt: string | null;
   /** O tutorial da barra já foi visto (ou pulado). */
   tutorialSeen: boolean;
   /** O que a pessoa quer organizar (ids de SETUP_AREAS em setup.ts). */
@@ -1119,6 +1121,24 @@ export interface StudyMusic {
   createdAt: string;
 }
 
+/** M83: tema da lista Quero aprender. Não depende de curso, trilha nem livro anexado. */
+export interface StudyWish {
+  id: string;
+  title: string;
+  /** Motivo (nome em `StudyData.wishCats`); '' = sem motivo. */
+  cat: string;
+  /** Por que chamou a atenção. */
+  why: string;
+  /** Livro indicado, só o nome (o arquivo entra pela aba Livros). */
+  book: string;
+  url: string;
+  /** Notebook aberto a partir do tema. */
+  notebookId: string | null;
+  /** Dia (AAAA-MM-DD) em que marcou "Já aprendi". */
+  doneAt: string | null;
+  createdAt: string;
+}
+
 /** Uma ideia do mapa mental. */
 export interface MapNode {
   id: string;
@@ -1174,6 +1194,10 @@ export interface StudyData {
   music: StudyMusic[];
   /** M70: categorias das músicas (fichas de filtro). */
   musicCats: string[];
+  /** M83: Quero aprender (temas soltos), do mais novo para o mais antigo. */
+  wishes: StudyWish[];
+  /** M83: motivos dos temas (fichas de filtro). */
+  wishCats: string[];
   maps: StudyMap[];
   /** Cursos importados (M36), para o "Gerenciar cursos" da Biblioteca. */
   packs: StudyPackRecord[];
