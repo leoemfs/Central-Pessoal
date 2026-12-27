@@ -5,8 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.358.1', date: '27/12', items: [
+  { version: '0.359.1', date: '27/12', items: [
     '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
+  ] },
+  { version: '0.359.0', date: '27/12', items: [
+    '**Quero aprender**, em **Estudos** e na **Biblioteca:** uma lista para guardar temas soltos, separados pelo motivo: **Curiosidade**, **Profissional**, **Pessoal** ou um que você criar. Só o nome é preciso; livro e link são opcionais.',
+    '**Quando quiser começar**, abra o tema: **criar um curso** com o pedido já pronto, **abrir um notebook** ou **marcar um horário na Semana**. Terminou? Toque em **Já aprendi**. Nenhum tema gera aviso.',
+    '**Já vem com sugestões** das suas imagens: Geopolítica, Neuroplasticidade, Epigenética, Vendas e Educação financeira. Toque em **Guardar todos** ou escolha só alguns.',
   ] },
   { version: '0.357.0', date: '27/12', items: [
     '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',

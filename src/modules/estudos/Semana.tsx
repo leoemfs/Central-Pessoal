@@ -247,6 +247,23 @@ function DayPick({ value, onChange, monday }: { value: string; onChange: (d: str
   );
 }
 
+/** Troca a semana dos dias acima (setas). */
+function WeekMini({ week, onChange }: { week: string; onChange: (monday: string) => void }) {
+  return (
+    <div className="st-week-mini">
+      <button type="button" className="icon-btn" onClick={() => onChange(addDays(week, -7))} aria-label="Semana anterior">
+        <Icon name="left" size={18} />
+      </button>
+      <span className="muted small">
+        {dm(week)} a {dm(addDays(week, 6))}
+      </span>
+      <button type="button" className="icon-btn" onClick={() => onChange(addDays(week, 7))} aria-label="Próxima semana">
+        <Icon name="right" size={18} />
+      </button>
+    </div>
+  );
+}
+
 function MoveSheet({ slot, onClose }: { slot: StudySlot; onClose: () => void }) {
   const { set } = useStudy();
   const [date, setDate] = useState(slot.date);
@@ -272,17 +289,7 @@ function MoveSheet({ slot, onClose }: { slot: StudySlot; onClose: () => void }) 
       }
     >
       <div className="form">
-        <div className="st-week-mini">
-          <button type="button" className="icon-btn" onClick={() => setWeek(addDays(week, -7))} aria-label="Semana anterior">
-            <Icon name="left" size={18} />
-          </button>
-          <span className="muted small">
-            {dm(week)} a {dm(addDays(week, 6))}
-          </span>
-          <button type="button" className="icon-btn" onClick={() => setWeek(addDays(week, 7))} aria-label="Próxima semana">
-            <Icon name="right" size={18} />
-          </button>
-        </div>
+        <WeekMini week={week} onChange={setWeek} />
         <DayPick value={date} onChange={setDate} monday={week} />
         <div className="form-row">
           <Field label="Horário">
@@ -303,14 +310,16 @@ function MoveSheet({ slot, onClose }: { slot: StudySlot; onClose: () => void }) 
   );
 }
 
-function AddSheet({ date: start, onClose }: { date: string; onClose: () => void }) {
+/** Marcar um estudo. `name`: estudo livre já com o nome, em qualquer semana (vem de Quero aprender, M83). */
+export function AddSheet({ date: start, name, onClose }: { date: string; name?: string; onClose: () => void }) {
   const { study, lib, set } = useStudy();
   const today = todayISO();
   const r = study.schedule.routine ?? defaultRoutine();
   const queue = studyQueue(study, today);
   const [date, setDate] = useState(start);
-  const [what, setWhat] = useState(queue.length ? '0' : 'livre');
-  const [title, setTitle] = useState('');
+  const [what, setWhat] = useState(queue.length && !name ? '0' : 'livre');
+  const [title, setTitle] = useState(name ?? '');
+  const [week, setWeek] = useState(mondayOf(start));
   const [time, setTime] = useState(r.time);
   const [minutes, setMinutes] = useState(r.minutes);
   const [agenda, setAgenda] = useState(r.agenda);
@@ -326,7 +335,7 @@ function AddSheet({ date: start, onClose }: { date: string; onClose: () => void 
             const q = what === 'livre' ? null : queue[Number(what)];
             set((s) => ({ ...s, schedule: { ...s.schedule, slots: [...s.schedule.slots, newSlot({ date, time, minutes, topicId: q?.topicId ?? null, cycleId: q?.cycleId ?? null, title: q ? '' : title.trim() || 'Estudo livre', agenda })] } }));
             onClose();
-            notify('Estudo marcado', agenda ? 'Também está na Agenda.' : undefined);
+            notify('Estudo marcado', name ? `Em Ciclos › Semana${agenda ? ' e na Agenda' : ''}.` : agenda ? 'Também está na Agenda.' : undefined);
           }}
         >
           Pôr no cronograma
@@ -334,7 +343,8 @@ function AddSheet({ date: start, onClose }: { date: string; onClose: () => void 
       }
     >
       <div className="form">
-        <DayPick value={date} onChange={setDate} monday={mondayOf(start)} />
+        {name && <WeekMini week={week} onChange={setWeek} />}
+        <DayPick value={date} onChange={setDate} monday={week} />
         <Field label="O quê" hint={queue.length ? 'Os próximos tópicos dos seus ciclos, na ordem.' : 'Sem tópicos na fila: comece um ciclo na Biblioteca ou marque um estudo livre.'}>
           <select className="input" value={what} onChange={(e) => setWhat(e.target.value)}>
             {queue.map((q, i) => (
