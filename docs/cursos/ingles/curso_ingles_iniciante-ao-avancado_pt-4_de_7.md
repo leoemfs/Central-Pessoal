@@ -102,7 +102,7 @@ Respostas da terceira: `Have you ever eaten Japanese food?`, `I've never been to
 - [x] I've never eaten snails.
 > Never já nega, então o have fica afirmativo.
 3. "Where's your sister?" "She's gone to the store." Onde ela está?
-- [ ] Em casa, já voltou
+- [ ] Em casa, já voltou do mercado com as compras
 - [x] No mercado, ou a caminho dele
 - [ ] Nunca foi ao mercado
 > Gone mostra que ela saiu e ainda não voltou.
@@ -595,7 +595,7 @@ Resposta da terceira: `When I called, she had already left`.
 - [x] I was happy because I had passed the test.
 > Had com a terceira forma: passed.
 3. Precisa de had em "I woke up, took a shower and left"?
-- [ ] Sim, em todas as ações
+- [ ] Sim, em todas as ações, porque são passadas
 - [x] Não, a sequência já mostra a ordem
 - [ ] Sim, só na última
 > Contando em ordem, o passado simples basta.
@@ -674,7 +674,7 @@ Respostas da terceira: `If I have time, I'll go to the market`; `As soon as she 
 - [ ] If she call, I tell you will.
 > Depois de if, presente. O will fica do outro lado.
 2. "Unless you hurry, you'll miss the bus." O que quer dizer?
-- [ ] Se você correr, vai perder o ônibus
+- [ ] Se você correr demais, vai perder o ônibus
 - [ ] Você já perdeu o ônibus
 - [x] Se você não correr, vai perder o ônibus
 > Unless vale por "se não".
@@ -840,7 +840,7 @@ Respostas da segunda: is, were, was.
 > Só vale dizer quem fez quando isso acrescenta algo.
 3. Uma placa diz "Credit cards are not accepted". O que quer dizer?
 - [x] Não se aceita cartão de crédito
-- [ ] O cartão não foi entregue
+- [ ] O cartão de crédito não foi entregue
 - [ ] O cartão de crédito acabou
 > É o jeito do inglês de dizer "não se aceita".
 
@@ -926,7 +926,7 @@ Respostas da terceira: `I got fired`, `We got invited`.
 > Made fica parado; is, was e will be é que andam.
 3. "The road is being repaired." O que fazer?
 - [x] Procurar outro caminho, porque a obra é agora
-- [ ] Passar tranquilo, porque a obra acabou
+- [ ] Passar tranquilo, porque a obra já acabou faz tempo
 - [ ] Esperar o ano que vem
 > Is being mostra que está acontecendo neste momento.
 
@@ -1077,7 +1077,7 @@ Respostas da terceira: `The movie we saw yesterday was long`; `The woman I talke
 2. "I have a friend whose brother is an actor." Quem é ator?
 - [ ] O amigo
 - [x] O irmão do amigo
-- [ ] Eu
+- [ ] Eu, que falo do amigo
 > Whose liga o amigo ao que é dele.
 3. Qual frase está certa?
 - [ ] This is the hotel where we stayed in it.
@@ -1331,7 +1331,7 @@ Respostas da segunda: `You must be tired`, `I might not go`, `That can't be righ
 #### Questionário
 1. "That can't be Maria. She's in Paris." Quem fala…
 - [x] tem quase certeza de que não é a Maria
-- [ ] proíbe a Maria de estar ali
+- [ ] proíbe a Maria de estar ali naquele momento
 - [ ] acha que talvez seja a Maria
 > Can't be é dedução forte de que não.
 2. Qual frase está certa?
@@ -1476,7 +1476,7 @@ Meu texto:
 > Conselho imaginado: passado do lado do if, would do outro.
 5. "Your car is being washed." O que acontece com o carro?
 - [ ] Já foi lavado
-- [ ] Vai ser lavado amanhã
+- [ ] Vai ser lavado amanhã cedo
 - [x] Está sendo lavado agora
 > Is being, mais a terceira forma, é o que está em andamento.
 6. "Quero que ela leia este livro."
@@ -1582,7 +1582,7 @@ Respostas da segunda: `I'm in charge of social media`, `I'm self-employed`.
 - [ ] Quero trabalhar com sites
 > Work on é mexer em algo, neste momento.
 3. Qual frase está certa?
-- [ ] I have many works today.
+- [ ] I have so many works to do today.
 - [ ] I have much jobs today.
 - [x] I have a lot of work today.
 > Work, no sentido de trabalho, não tem plural.
@@ -1671,7 +1671,7 @@ Respostas da primeira parte: não, é remoto; sim, espanhol é só um ponto a ma
 > Required é exigido.
 2. "Hybrid, two days on-site." Como é o trabalho?
 - [ ] Tudo de casa
-- [ ] Tudo no escritório
+- [ ] Tudo no escritório, com dois dias de folga
 - [x] Dois dias no escritório, o resto de casa
 > On-site é no local da empresa.
 3. Você tem quase tudo, menos um item "nice to have". O que fazer?
@@ -1767,7 +1767,7 @@ Respostas possíveis da segunda: `Sold 30 phones a month`; `Helped 50 customers 
 
 #### Questionário
 1. Qual linha é a mais forte?
-- [ ] Responsible for the kitchen
+- [ ] Responsible for the kitchen and for many other tasks
 - [ ] I was a very good cook
 - [x] Prepared 150 meals a day with a team of four
 > Verbo, o quê e número.
@@ -1864,7 +1864,7 @@ Respostas da segunda: `I'm writing to apply for the job`; `I've attached my resu
 1. Qual é a melhor segunda frase?
 - [ ] I am a very good and nice person.
 - [x] I have five years of experience in customer service.
-- [ ] I need this job urgently.
+- [ ] I need this job urgently, because I have many bills to pay.
 > Diz quem você é, com algo que interessa à vaga.
 2. Para uma mulher, sem saber mais nada, qual título usar?
 - [ ] Mrs.
@@ -1873,7 +1873,7 @@ Respostas da segunda: `I'm writing to apply for the job`; `I've attached my resu
 > Ms. não diz se ela é casada.
 3. O que a mensagem traz que o currículo não traz?
 - [x] Por que você combina com esta vaga
-- [ ] A lista de todos os empregos
+- [ ] A lista de todos os empregos, com as datas
 - [ ] A sua data de nascimento
 > O currículo é o mesmo; a mensagem é feita para cada vaga.
 
@@ -1937,7 +1937,7 @@ Challenge é "desafio". Procure os três blocos: I'm, I started e I've, I'd like
 
 #### Questionário
 1. Qual é o melhor começo?
-- [ ] Well, I was born in 1990, in a small town…
+- [ ] Well, I was born in 1990, in a small town near the mountains…
 - [ ] I don't know, what do you want to know?
 - [x] I'm a receptionist at a hotel, and I train new staff.
 > Comece pelo que você faz hoje.
@@ -1949,7 +1949,7 @@ Challenge é "desafio". Procure os três blocos: I'm, I started e I've, I'd like
 3. Por que terminar contando que organizou um evento?
 - [ ] Para encher o tempo
 - [x] Para puxar uma pergunta que você sabe responder
-- [ ] Para mostrar que não gosta do trabalho atual
+- [ ] Para mostrar que você não gosta do trabalho atual
 > É o gancho: a próxima pergunta já está preparada.
 
 ### Tópico: Pontos fortes e o ponto fraco
@@ -2034,12 +2034,12 @@ Respostas da última: sensible, polite.
 2. "She's reliable." O que quer dizer?
 - [ ] Ela é religiosa
 - [x] Dá para confiar nela
-- [ ] Ela é relaxada
+- [ ] Ela é relaxada com o trabalho
 > Rely on é contar com alguém.
 3. Qual frase traz prova?
 - [x] I'm good with numbers. I found an error of 3,000 dollars last year.
 - [ ] I'm good with numbers, really very good.
-- [ ] Everybody says I'm good with numbers.
+- [ ] Everybody at work says I'm good with numbers, even my boss and my friends.
 > O fato fala mais alto que o elogio.
 
 ### Tópico: Conte uma vez em que…
@@ -2112,18 +2112,18 @@ Respostas da primeira parte: R, T, S, A.
 
 #### Questionário
 1. "Describe a situation where you made a mistake." O que contar?
-- [ ] Que você nunca erra
+- [ ] Que você nunca erra, porque confere tudo duas vezes
 - [x] Um erro seu, como consertou e o que aprendeu
 - [ ] Um erro do seu chefe
 > É a história três: erro e aprendizado.
 2. Por que dizer I em vez de we na parte da ação?
 - [ ] Porque we é informal
-- [ ] Porque we é erro de gramática
+- [ ] Porque we é erro de gramática nesse tipo de frase
 - [x] Porque querem saber o que você fez
 > O time pode aparecer na situação; a ação é sua.
 3. Qual frase é o R?
 - [x] In the end, the customer came back the next week.
-- [ ] The customer was very angry.
+- [ ] The customer was very angry because the phone was broken.
 - [ ] I listened and offered a new product.
 > Result é como acabou.
 
@@ -2294,7 +2294,7 @@ Respostas da terceira: `Could I have a day to think about it?`, `Is there any fl
 > O valor é por ano: 60 dividido por 12.
 2. "Three months' notice" quer dizer…
 - [ ] três meses de férias
-- [ ] três meses de experiência
+- [ ] três meses de experiência antes do contrato
 - [x] avisar três meses antes de sair
 > Notice, no contrato, é o aviso prévio.
 3. Qual é o jeito mais educado de pedir mais?
@@ -2373,7 +2373,7 @@ Respostas da segunda: `I've just joined the sales team`; `Sorry, I didn't catch 
 
 #### Questionário
 1. "Well, I'll let you go." O que a pessoa está dizendo?
-- [ ] Você está demitido
+- [ ] Você está demitido, mas sem ressentimento
 - [x] Vamos encerrar a conversa, com simpatia
 - [ ] Pode sair do prédio
 > É uma despedida gentil, inclusive ao telefone.
@@ -2384,7 +2384,7 @@ Respostas da segunda: `I've just joined the sales team`; `Sorry, I didn't catch 
 > Fim de semana é terreno seguro.
 3. "It took me a month to learn this." O que quer dizer?
 - [ ] Peguei um mês de folga
-- [ ] Aprendi isso no mês passado
+- [ ] Aprendi isso só no fim do mês passado
 - [x] Levei um mês para aprender isso
 > It took me mais tempo é "levei".
 
@@ -2463,7 +2463,7 @@ Resposta possível da última: `So, if I understood correctly, the text is for F
 #### Questionário
 1. "I'm behind schedule." O que quer dizer?
 - [x] Estou atrasado em relação ao prazo
-- [ ] Estou adiantado
+- [ ] Estou adiantado e vou terminar antes
 - [ ] Estou sentado atrás
 > Behind é atrás; schedule, o cronograma.
 2. Complete: I … the photos yet.
@@ -2538,7 +2538,7 @@ Resposta da segunda: `Not at all` ou `No problem`.
 
 #### Questionário
 1. "Would you mind waiting?" "Not at all." A pessoa vai esperar?
-- [ ] Não, ela recusou
+- [ ] Não, ela recusou com educação
 - [x] Sim, ela não se importa
 - [ ] Ela não entendeu
 > A pergunta é se incomoda, e ela diz que não.
@@ -2549,7 +2549,7 @@ Resposta da segunda: `Not at all` ou `No problem`.
 > O foco sai da pessoa e vai para a coisa.
 3. O chefe pede mais uma tarefa, e a sua agenda está cheia. O que dizer?
 - [x] I can do it, but the report will be late. Which is more important?
-- [ ] Yes, of course!, e não dormir
+- [ ] Yes, of course!, e ficar até de madrugada para dar conta das duas coisas
 - [ ] That's not my job.
 > Você mostra o preço e deixa a escolha com ele.
 
@@ -2655,10 +2655,10 @@ Você passou desta trilha se:
 2. Numa vaga, "French is a plus" quer dizer que o francês…
 - [ ] é obrigatório
 - [x] ajuda, mas não é obrigatório
-- [ ] vai ser ensinado
+- [ ] vai ser ensinado nos primeiros dias
 > A plus é um ponto a mais.
 3. Qual linha fica melhor num currículo?
-- [ ] I was responsible for many things
+- [ ] I was responsible for many important things
 - [ ] Good worker, very motivated
 - [x] Trained 12 new employees in one year
 > Verbo de ação, o quê e número.
@@ -2669,7 +2669,7 @@ Você passou desta trilha se:
 > O verbo é attach, e o currículo está attached.
 5. Na resposta sobre ponto fraco, o que não pode faltar?
 - [ ] Uma piada
-- [ ] A opinião do seu chefe
+- [ ] A opinião do seu chefe sobre você
 - [x] O que você faz para melhorar
 > Verdade pequena, com conserto em andamento.
 6. No método STAR, qual parte merece mais tempo?
@@ -3002,15 +3002,15 @@ Fuel é combustível. **Commute** é o trajeto de casa ao trabalho. As duas da �
 1. Na primeira vez, o que fazer ao perder uma palavra?
 - [ ] Parar e voltar
 - [x] Deixar passar e seguir o assunto
-- [ ] Ligar a legenda em português
+- [ ] Ligar a legenda em português até o fim
 > A primeira volta é só para o assunto.
 2. Você não reconheceu "used to", que já sabia ler. Qual é o remédio?
 - [x] Ditado e repetição daquele trecho
-- [ ] Mais listas de vocabulário
+- [ ] Mais listas de vocabulário, com tradução
 - [ ] Trocar de podcast
 > O problema é de ouvido, e não de palavra.
 3. Por que evitar a legenda em português?
-- [ ] Porque ela tem erros
+- [ ] Porque ela tem erros e corta metade das falas
 - [ ] Porque cansa a vista
 - [x] Porque o cérebro lê em vez de ouvir
 > Quem lê em português descansa o ouvido.
@@ -3349,7 +3349,7 @@ Lido com calma, dá quase um minuto. Com mais um exemplo, dois.
 
 #### Questionário
 1. Você ficou sem assunto aos 20 segundos. Qual degrau ajuda mais?
-- [ ] Repetir a opinião
+- [ ] Repetir a opinião com outras palavras
 - [x] Contar um exemplo da sua vida
 - [ ] Mudar de tema
 > A história curta enche o tempo e convence.
@@ -3447,7 +3447,7 @@ Você passou desta trilha se:
 > Speaking of liga o assunto velho ao novo.
 3. O que é fluência, nesta trilha?
 - [ ] Falar rápido
-- [ ] Falar sem nenhum erro
+- [ ] Falar sem nenhum erro e sem sotaque
 - [x] Seguir falando, mesmo quando erra
 > Quem conserta e segue mantém a conversa viva.
 
@@ -3577,7 +3577,7 @@ Respostas da segunda: pelo microchip; o abrigo.
 #### Questionário
 1. "Singer to marry in July." O que quer dizer?
 - [x] A cantora ou o cantor vai se casar em julho
-- [ ] Casou-se em julho
+- [ ] A cantora ou o cantor se casou em julho passado
 - [ ] Casa-se todo mês de julho
 > To com o verbo, na manchete, é futuro.
 2. Onde está o principal de uma notícia?
@@ -3670,7 +3670,7 @@ Respostas da segunda: esgotada; volumosa.
 - [ ] Cantar
 > Ninguém entendeu nada: a frase dá a pista.
 3. Quando vale abrir o dicionário?
-- [ ] A cada palavra nova
+- [ ] A cada palavra nova, para não perder nenhum detalhe
 - [x] Quando a palavra se repete ou trava o texto
 - [ ] Nunca
 > Consultar tudo quebra a leitura; não consultar nada também perde.
@@ -3832,11 +3832,11 @@ Resposta da segunda: 2, 3, 1.
 > Diz a ideia, e o leitor já sabe o que esperar.
 2. O que está errado em "It was late, we took a taxi"?
 - [x] Duas frases emendadas só com vírgula
-- [ ] O verbo take
+- [ ] O verbo take, que devia estar no presente
 - [ ] A palavra late
 > Use ponto, ou so: it was late, so we took a taxi.
 3. Quando começar um parágrafo novo?
-- [ ] A cada três linhas
+- [ ] A cada três linhas, mais ou menos
 - [x] Quando muda a ideia
 - [ ] Só no fim do texto
 > Um parágrafo, uma ideia.
@@ -4105,7 +4105,7 @@ Respostas possíveis da primeira parte: `Many teenagers spend too much time on t
 1. Por que mostrar o outro lado?
 - [ ] Para mudar de opinião no fim
 - [x] Porque responder a ele deixa o texto mais convincente
-- [ ] Para o texto ficar mais longo
+- [ ] Para o texto ficar mais longo e chegar ao número de palavras
 > Quem entende o contrário e responde parece justo.
 2. Qual frase está no volume certo?
 - [x] Working from home can make some people lonely.
@@ -4114,7 +4114,7 @@ Respostas possíveis da primeira parte: `Many teenagers spend too much time on t
 > Can e some deixam espaço para exceções.
 3. O que sobra em "In my opinion, I think it's wrong"?
 - [ ] A vírgula
-- [ ] A palavra wrong
+- [ ] A palavra wrong, que repete a opinião
 - [x] Uma das duas formas de dar opinião
 > In my opinion e I think dizem a mesma coisa.
 
@@ -4339,7 +4339,7 @@ Respostas da segunda: I used to buy; I had never been; can be cut, can't be rush
 
 # Prova: Ler e escrever no B1
 1. "Five rescued from river." O que a manchete diz?
-- [ ] Cinco pessoas salvaram um rio
+- [ ] Cinco pessoas salvaram um rio da poluição
 - [x] Cinco pessoas foram resgatadas de um rio
 - [ ] Cinco pessoas vão ao rio
 > A terceira forma sozinha é passiva: were rescued.
@@ -4349,7 +4349,7 @@ Respostas da segunda: I used to buy; I had never been; can be cut, can't be rush
 - [ ] sem fim
 > Un, believe, able: não dá para acreditar.
 3. "The hotel is modern, but it has no soul." O autor…
-- [ ] adorou o hotel
+- [ ] adorou o hotel por ser moderno
 - [ ] não foi ao hotel
 - [x] não gostou tanto do hotel
 > O recado vem depois do but.

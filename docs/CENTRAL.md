@@ -55,7 +55,7 @@
 *Ideias e problemas ainda sem classificar. Uma linha cada, com a data.*
 
 - 27/12: **Faixa "O acesso ao Google venceu" aparece demais** (Leonardo, print: "mostra uma vez a cada tela sempre que eu abro o app"). Conferido no navegador: ela fica em **todas as telas** até tocar no X, e o X só vale até fechar o app; como o acesso do Google dura 1 hora, volta em quase toda abertura. Aprovado em 27/12 e feito como **C34** (v0.355.2): só no **Início**, no máximo **1 vez por dia**. Para depois: renovar o acesso sozinho pede um servidor pequeno (o mesmo do N15).
-- 26/12: **Questionários que entregam a resposta pelo tamanho** (achado do Claude ao comparar os cursos): a alternativa certa é a mais comprida em **74%** das questões do GitHub, **61%** do Excel e **49%** do Inglês (84% em Podcasts e palestras no B2); ao acaso seriam uns 33%. O do Claude está bom (26%). **GitHub: feito na v0.348.4** (30%), e o app já troca as perguntas de quem importou, em qualquer curso. **Excel: feito na v0.355.1** (28%, nas 5 partes). Falta o **Inglês** (pacote 8/10, **G**, a aprovar).
+- 26/12: **Questionários que entregam a resposta pelo tamanho** (achado do Claude ao comparar os cursos): a alternativa certa é a mais comprida em **74%** das questões do GitHub, **61%** do Excel e **49%** do Inglês (84% em Podcasts e palestras no B2); ao acaso seriam uns 33%. O do Claude está bom (26%). **GitHub: feito na v0.348.4** (30%), e o app já troca as perguntas de quem importou, em qualquer curso. **Excel: feito na v0.355.1** (28%, nas 5 partes). **Inglês: feito na v0.355.3** (30%, nas 7 partes). Assunto encerrado: o teste barra os quatro cursos.
 - 26/12: **Projeto para telas grandes, PC e tablet: otimizar telas e componentes** (Leonardo). A moldura já está pronta (E86 a E89); faltam janelas, menus, toque, teclado e telas de dentro. Virou o **E93**.
 - 24/12: **Número de passos errado em Como usar o app** (achado do Claude ao fazer o guia de Notas): a lista diz 6 passos em Início e Listas (são 7), em Diário (8), em Finanças e em Estudos (5). Só o número da lista está errado; os guias estão certos. P. Fica em `src/guias.ts`. **Feito na v0.341.0**; um teste agora conta os passos de cada guia.
 - 24/12: **Aviso no sino quando sai parte nova do curso** (sugestão do Claude, Leonardo pediu para anotar): depois de mesclar a parte 4 do Inglês, ele não sabia como trazê-la para o app nem se aparecia sozinha. Virou o **M80**, **feito** (v0.338.0).
@@ -441,7 +441,7 @@
 **Depende de outra coisa:** N3 fica melhor junto com N4 (notificações de verdade no Android). N2 e N5 dependem de decisões e integrações.
 
 ## Fila aprovada
-**Os 10 pacotes (26/12)**, o que falta fora do curso M75, **uma sessão cada**, com o número no nome da sessão ("Pacote 1/10 …"). **O 1/10 (v0.349.0), o 2/10 (v0.350.0), o 3/10 (v0.351.0), o 4/10 (v0.352.0), o 5/10 (v0.353.0), o 6/10 (v0.354.0 e v0.355.0) e o 7/10 (v0.355.1) estão feitos**; os outros esperam o OK. Divisão e ordem sugeridas pelo Claude:
+**Os 10 pacotes (26/12)**, o que falta fora do curso M75, **uma sessão cada**, com o número no nome da sessão ("Pacote 1/10 …"). **O 1/10 (v0.349.0), o 2/10 (v0.350.0), o 3/10 (v0.351.0), o 4/10 (v0.352.0), o 5/10 (v0.353.0), o 6/10 (v0.354.0 e v0.355.0), o 7/10 (v0.355.1) e o 8/10 (v0.355.3) estão feitos**; os outros esperam o OK. Divisão e ordem sugeridas pelo Claude:
 
 | Pacote | O que entra | Tam. | Situação |
 |---|---|---|---|
@@ -452,7 +452,7 @@
 | **5/10** | **M53.1** perfil de uso e Configurações › Inteligência | M | ✅ feito (v0.353.0) |
 | **6/10** | **M53.2** sugestões da rotina · **M53.3** sugestões de Notas, Finanças e Hábitos, e "O que o app percebeu" na Revisão | M + M | ✅ feito (v0.354.0 e v0.355.0) |
 | **7/10** | Questionários do **Excel** sem entregar a resposta pelo tamanho | G | ✅ feito (v0.355.1) |
-| 8/10 | Questionários do **Inglês**, o mesmo. Medido em 26/12 (certa é a mais comprida): partes 1 a 7 com 47%, 34%, 32%, 51%, 59%, 52% e 59%; mínimo a trocar 14, 0, 0, 28, 46, 38 e 61 questões (187 de 1.251). As partes 2 e 3 já passam | G | a aprovar |
+| **8/10** | Questionários do **Inglês**, o mesmo | G | ✅ feito (v0.355.3) |
 | 9/10 | **M62** Seu retrato (3 partes) | G | a aprovar |
 | 10/10 | **M56.1 + M56.3** notas em áudio, voz nas Rotinas e transcrição | M + M | a aprovar |
 
@@ -522,6 +522,7 @@
 ## Feito
 | Versão | O que entrou | PR |
 |---|---|---|
+| v0.355.3 | **Pacote 8/10: questionários do Inglês sem entregar a resposta pelo tamanho** (27/12): 246 das 1.251 questões ganharam uma alternativa errada mais convincente, nas partes 1 (21), 4 (42), 5 (58), 6 (55) e 7 (70); as partes 2 e 3 já passavam. A certa era a mais comprida em 49% das questões; agora em 30% (de 27% a 34% em cada parte), e é a mais curta em até 22%. As respostas certas e as explicações não mudaram. O teste dos cursos agora barra todos os cursos, sem exceção. Quem já tem o curso importa de novo por `#/estudos/importar/ingles-completo` e as perguntas são trocadas, sem mexer no que foi estudado. Sem linha em Novidades: o curso é só do Leonardo | #761 |
 | v0.355.2 | **C34: faixa do Google aparece menos** (27/12, Leonardo, sem prévia): a faixa **O acesso ao Google venceu** saiu de todas as telas e fica só no **Início**, no máximo **uma vez por dia** em cada aparelho; vista hoje, com ou sem o X, só volta amanhã. Depois de 1 dia sem sincronizar, o sino continua avisando (`src/FaixaSincronizar.tsx`) | #760 |
 | v0.355.1 | **Pacote 7/10: questionários do Excel sem entregar a resposta pelo tamanho** (26/12): 178 das 527 questões ganharam alternativas erradas mais convincentes, nas 5 partes. A certa era a mais comprida em 61% das questões; agora em 28% (27% ou 28% em cada parte), e é a mais curta em até 16%. As respostas certas e as explicações não mudaram, só uma certa ficou mais curta (copiar o formato de uma linha). O teste dos cursos agora barra o Excel também; só o Inglês segue fora. Quem já tem o curso importa de novo por `#/estudos/importar/excel-completo` e as perguntas são trocadas, sem mexer no que foi estudado. Sem linha em Novidades: o curso é só do Leonardo | #759 |
 | v0.355.0 | **Pacote 6/10, 2ª parte: M53.3 sugestões de Notas, Finanças e Hábitos** (26/12, prévia simples aprovada): **nota curta com dia** vai para a Agenda (compromisso, ou tarefa com prazo quando é algo a fazer) e **lista de compras** vai para Listas; **gasto repetido 3 meses** vira conta fixa e **categoria acima do normal, sem limite,** ganha um; **hábito** perde o dia que não dá certo ou pausa por 1 semana. Cartão **Sugestões** no topo de cada módulo; no Início, ainda no máximo 2 por dia, com o que tem data primeiro e depois uma de cada assunto. **O que o app percebeu** na Revisão (a semana contra o normal, até 5 linhas) e uma chave por assunto em Configurações › Inteligência. Código: `src/sugestoesModulos.ts`, `src/semanaPercebeu.ts` | #758 |
