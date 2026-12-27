@@ -16286,6 +16286,49 @@ body:not(.no-glass) .mj-wins.zooming {
 .know-off {
   margin: 12px 0 0;
 }
+/* M62a: Seu retrato (cartão no Perfil e a tela). */
+.rt-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rt-fact:last-child {
+  border-bottom: none;
+}
+.rt-fact .row-meta {
+  display: block;
+}
+.rt-text {
+  line-height: 1.4;
+  font-weight: 500;
+}
+.rt-text b {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.rt-icon {
+  background: var(--accent-soft);
+}
+.rt-icon.warn {
+  --tone: var(--orange);
+  background: var(--orange-soft);
+  color: var(--orange-text);
+}
+.rt-again {
+  margin: 0;
+}
+.rt-fact > .row-body + * {
+  align-self: center;
+}
+/* O laranja avisa que a frase pede atenção: continua laranja também nos ícones de uma cor só. */
+body.icons-mono:not(.icons-flat) .rt-icon.warn {
+  color: var(--orange-text) !important;
+}
+body.icons-flat.icons-mono .rt-icon.warn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--orange) 65%, #fff), var(--orange));
+}
 .about-line b.warn {
   color: var(--orange-text);
 }

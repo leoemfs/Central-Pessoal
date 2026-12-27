@@ -13,6 +13,7 @@ import type { QuickKey } from '../sabe';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
 import { SugCard, useSugs, Why } from './Sugestoes';
 import { VoceSabe } from './VoceSabe';
+import { RetratoCard, VoceRetrato } from './VoceRetrato';
 import { Cols } from '../Cols';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -587,6 +588,7 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
     );
 
   if (route.sub === 'sabe') return <VoceSabe />;
+  if (route.sub === 'retrato') return <VoceRetrato />;
 
   return (
     <>
@@ -611,6 +613,8 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
           <Icon name="right" size={18} />
         </a>
       </section>
+
+      <RetratoCard />
 
       <QuickClicks />
 

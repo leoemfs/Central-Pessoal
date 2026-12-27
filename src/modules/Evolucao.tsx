@@ -12,14 +12,14 @@ import { EvolucaoGuideSheet } from './EvolucaoGuia';
 /**
  * PE2 (15/12): Objetivos + Você + Revisão = Evolução (id interno `objetivos`).
  * Abas Metas · Revisões · Perfil. Endereços: #/objetivos (Metas), #/objetivos/revisoes, #/objetivos/perfil;
- * os antigos #/revisao e #/voce (com /conte, /sabe e /sugestoes) abrem a aba certa.
+ * os antigos #/revisao e #/voce (com /conte, /sabe, /retrato e /sugestoes) abrem a aba certa.
  */
 type Tab = 'metas' | 'revisoes' | 'perfil';
 const METAS_SUBS = ['menu', 'carreira', 'voce', 'area-carreira', 'area-voce', 'area-todas'];
 
 export function evolucaoTab(path: string, sub: string): Tab | null {
   if (path === 'revisao' || sub === 'revisoes' || sub.startsWith('revisoes/')) return 'revisoes';
-  if (path === 'voce' || sub === 'perfil' || sub === 'conte' || sub === 'sabe' || sub === 'sugestoes') return 'perfil';
+  if (path === 'voce' || sub === 'perfil' || sub === 'conte' || sub === 'sabe' || sub === 'retrato' || sub === 'sugestoes') return 'perfil';
   if (METAS_SUBS.includes(sub) || (path === 'objetivos' && !sub)) return 'metas';
   return null;
 }
