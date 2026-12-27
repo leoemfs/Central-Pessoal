@@ -5,7 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.358.0', date: '27/12', items: [
+  { version: '0.359.0', date: '27/12', items: [
     '**Quero aprender**, em **Estudos** e na **Biblioteca:** uma lista para guardar temas soltos, separados pelo motivo: **Curiosidade**, **Profissional**, **Pessoal** ou um que você criar. Só o nome é preciso; livro e link são opcionais.',
     '**Quando quiser começar**, abra o tema: **criar um curso** com o pedido já pronto, **abrir um notebook** ou **marcar um horário na Semana**. Terminou? Toque em **Já aprendi**. Nenhum tema gera aviso.',
     '**Já vem com sugestões** das suas imagens: Geopolítica, Neuroplasticidade, Epigenética, Vendas e Educação financeira. Toque em **Guardar todos** ou escolha só alguns.',

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
 import { fitFavorites, isHidden, MODULES, journalInvite, modulesFromAreas, moduleOf, normalizeRhythm, tapFavorite, toggleModule } from './setup.ts';
 
-test('áreas marcam os módulos; sempre pelo menos 3 além de Notas e Você', () => {
-  // E85: "Casa e compras" liga Notas (Listas mora lá).
-  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo', 'eventos']);
-  assert.deepEqual(modulesFromAreas([]), ['financas', 'diario', 'agenda', 'objetivos', 'arquivo', 'eventos']);
-  assert.ok(modulesFromAreas(['estudos', 'carreira', 'rotina']).includes('nucleo'));
+test('E94: quem é novo começa com os 6 essenciais, mais os das áreas marcadas', () => {
+  const six = ['financas', 'diario', 'agenda', 'nucleo', 'objetivos', 'arquivo'];
+  assert.deepEqual(modulesFromAreas([]), six);
+  assert.deepEqual(modulesFromAreas(['dinheiro', 'casa']), six);
+  assert.deepEqual(modulesFromAreas(['estudos', 'carreira']), ['financas', 'diario', 'agenda', 'nucleo', 'estudos', 'carreira', 'objetivos', 'arquivo']);
 });
 
 test('desligar módulo nunca deixa menos de 3 à vista', () => {

@@ -33,6 +33,9 @@ export const MODULES: ModuleInfo[] = [
 const MODULE_IDS = new Set(MODULES.map((m) => m.id));
 export const MIN_VISIBLE = 3;
 
+/** E94: o que quem é novo vê no começo; os outros ficam em Guardados. */
+export const ESSENCIAIS = ['financas', 'agenda', 'diario', 'arquivo', 'nucleo', 'objetivos'];
+
 /** O que a pessoa quer organizar → módulos que já vêm marcados. */
 export const SETUP_AREAS: { id: string; label: string; icon: string; modules: string[] }[] = [
   { id: 'dinheiro', label: 'Dinheiro', icon: 'wallet', modules: ['financas'] },
@@ -50,14 +53,10 @@ export const SETUP_AREAS: { id: string; label: string; icon: string; modules: st
 /** Áreas da entrevista do Você que correspondem às escolhas daqui (para não perguntar duas vezes). */
 export const PROFILE_AREA: Record<string, string> = { dinheiro: 'dinheiro', rotina: 'rotina', mente: 'corpo', estudos: 'mente', saude: 'corpo' };
 
-/** Módulos marcados pelas áreas, sempre com Notas e Evolução (o perfil mora lá). Completa até 3 com os padrões. */
+/** Módulos de quem é novo (E94): os essenciais e os das áreas marcadas (Estudos, Carreira). */
 export function modulesFromAreas(areas: string[]): string[] {
-  const on = new Set<string>();
+  const on = new Set<string>(ESSENCIAIS);
   for (const a of SETUP_AREAS) if (areas.includes(a.id)) a.modules.forEach((m) => on.add(m));
-  on.add('arquivo');
-  on.add('objetivos'); // PE2: o perfil (antes Você) mora em Evolução
-  on.add('eventos'); // PE2: eventos especiais vêm ligados, como a chave de antes
-  for (const id of DEFAULT_FAVORITES) if ([...on].filter((m) => m !== 'arquivo' && m !== 'objetivos' && m !== 'eventos').length < 3) on.add(id);
   return MODULES.map((m) => m.id).filter((id) => on.has(id));
 }
 

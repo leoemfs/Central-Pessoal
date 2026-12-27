@@ -158,6 +158,32 @@ const maxMap = (a: Record<string, string>, b: Record<string, string>) => {
 };
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
 
+/** E94: o que a montagem grava na primeira abertura. */
+const START_FIELDS = ['setup', 'startedAt', 'hiddenModules', 'favorites', 'homeGrid', 'barLayout', 'accent', 'journalRhythm', 'setupAreas', 'journeyWanted'] as const;
+
+/** Quando estes dados começaram: vazio = antes do E94; aparelho que ainda não montou o app = o mais novo de todos. */
+const originOf = (d: AppData) => (d.settings.setup === 'novo' && !d.stamps['@settings.setup'] ? '\uffff' : d.settings.startedAt ?? '');
+
+/**
+ * E94: dois começos diferentes (o app aberto pela primeira vez num aparelho novo e depois ligado à conta de quem já usa).
+ * O que a montagem gravou vale do começo mais antigo; senão, pular a montagem no celular novo esconderia módulos em todos.
+ */
+function keepOldestStart(merged: AppData, local: AppData, remote: AppData): AppData {
+  const a = originOf(local);
+  const b = originOf(remote);
+  if (a === b) return merged;
+  const old = a < b ? local : remote;
+  const settings = { ...merged.settings, notices: { ...merged.settings.notices, modes: old.settings.notices.modes } };
+  const stamps = { ...merged.stamps };
+  for (const k of START_FIELDS) {
+    (settings as Rec)[k] = old.settings[k];
+    const at = old.stamps[`@settings.${k}`];
+    if (at) stamps[`@settings.${k}`] = at;
+    else delete stamps[`@settings.${k}`];
+  }
+  return { ...merged, settings, stamps };
+}
+
 /**
  * Junta os dados deste aparelho (`local`) com os da nuvem (`remote`), item por item.
  * Nada some sem motivo: o que foi criado num aparelho entra no outro; no mesmo item, vale a
@@ -197,5 +223,5 @@ export function mergeData(local: AppData, remote: AppData): AppData {
   for (const key of Object.keys(out)) if (!SKIP.has(key)) collect(out[key], present);
   merged.deleted = Object.fromEntries(Object.entries(ctx.deleted).filter(([id]) => !present.has(id)));
   for (const id of Object.keys(merged.deleted)) delete merged.stamps[id];
-  return merged;
+  return keepOldestStart(merged, local, remote);
 }

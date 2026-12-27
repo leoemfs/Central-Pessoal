@@ -1,6 +1,6 @@
 # M83 · Quero aprender (Estudos)
 
-**Situação:** pronto (v0.358.0, 27/12). **Tamanho:** M. **Prévia aprovada:** `docs/previas/estudos-quero-aprender.png`.
+**Situação:** pronto (v0.359.0, 27/12). **Tamanho:** M. **Prévia aprovada:** `docs/previas/estudos-quero-aprender.png`.
 
 ## De onde veio
 O Leonardo queria um lugar para temas "que despertam a curiosidade", "para a melhoria profissional" e "que eu quero estudar", sem saber se era Estudos ou Crescer. Regra combinada: *jeito de pensar, aprender ou agir → Crescer; assunto do mundo para conhecer → Estudos*.
