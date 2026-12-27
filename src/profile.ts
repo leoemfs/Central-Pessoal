@@ -625,7 +625,7 @@ export const setLike = (key: string, like: boolean | null, title: string, today:
 /** Grupos de "O app percebeu", na ordem da tela, com o que cada chave de Configurações › Inteligência explica. */
 export const LEARN_KINDS: { id: LearnKind; label: string; desc: string }[] = [
   { id: 'horarios', label: 'Horários', desc: 'A que horas você pratica, estuda e dorme' },
-  { id: 'mais', label: 'O que você mais faz', desc: 'Hábitos e práticas com mais constância' },
+  { id: 'mais', label: 'O que você mais faz', desc: 'Hábitos e práticas com mais constância, e as suas conquistas' },
   { id: 'falta', label: 'O que fica para trás', desc: 'Blocos pulados e hábitos esquecidos' },
   { id: 'humor', label: 'Humor', desc: 'Como ficam os dias com cada atividade' },
   { id: 'sentiu', label: 'Depois das práticas', desc: 'Pela resposta de "Como você está agora?"' },

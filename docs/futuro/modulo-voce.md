@@ -141,7 +141,7 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 - **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
 - Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
 
-## Seu retrato: um analista de você (M62, ideia de 08/12; M62a feito na v0.357.0)
+## Seu retrato: um analista de você (M62, ideia de 08/12; feito: M62a na v0.357.0, M62b e M62c na v0.358.0)
 > **Como ficou o M62a (v0.357.0, 27/12).** Prévia: `docs/previas/m62a-seu-retrato.png` (substitui a de 08/12 nessa parte).
 > - **Onde:** cartão **Seu retrato** em Evolução › Perfil, abaixo do nome (até 3 frases, as mais fortes, com pelo menos uma de cada bloco; sem frase, não aparece), e a tela `#/voce/retrato`, com **Humor** e **Hábitos**. Regras em `src/retrato.ts` (com teste), tela em `src/modules/VoceRetrato.tsx`.
 > - **Janela:** últimos 3 meses (`RETRATO_DAYS`), ou desde "Esquecer o que percebeu".
@@ -152,7 +152,19 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 > - **Parou:** 14 dias ou mais sem fazer e 3 faltas, depois de 4 semanas em que era frequente. Pausado, arquivado e no automático ficam fora; prática com hábito ligado fala só pelo hábito; sem nenhum registro no app há 2 semanas, não fala nada.
 > - **Fora, de propósito:** hábito mais firme e humor por atividade (já estão em O app percebeu); hora em que mais conclui (hábito com um toque não guarda a hora); o motivo de ter parado (o app não sabe).
 > - **Ligações:** só lê Humor, Sono, Finanças, hábitos e práticas; sem aviso no sino, widget ou Jornada. Valem as chaves de Inteligência (Humor; O que você mais faz; O que fica para trás; Sugestões das finanças, para o gasto) e módulo guardado ou trancado não aparece. "Não é bem assim" guarda o id em `profile.notSo`, com o começo `retrato:`.
-> - **Para o M62b e o M62c:** a linha do tempo das conquistas já existe em **Sua história** (v0.196.0). Ficaria pequeno: juntar as duas partes numa sessão.
+
+> **Como ficaram o M62b e o M62c (v0.358.0, 27/12).** Prévia: `docs/previas/m62bc-seu-retrato.png`. Regras em `src/retratoVivido.ts` (com teste).
+> - **Conquistas** (desde o começo, ou desde "Esquecer"): metas alcançadas, caixinhas completas e estudos terminados, os mesmos de Sua história (`conquests` em `src/ficha.ts`). A lista e os totais ficam só lá, com o botão **Ver em Sua história**. Três frases, cada uma com 3 ou mais:
+>   - **Tempo até a meta:** o do meio, se 60% levam entre metade e o dobro dele. Meta criada no dia em que ficou pronta não conta.
+>   - **No prazo:** metas e caixinhas com prazo; a que passou da data sem ficar pronta entra na conta. Só fala com 60% ou mais a tempo (abaixo disso, fica quieto).
+>   - **Período mais forte:** mês com 3 ou mais, em 2 dias ou mais, sem empate e com outro mês para comparar.
+> - **Desejado × vivido** (3 meses): até 3 frases das áreas, na ordem da pessoa, e até 2 dos desejos escritos.
+>   - **Áreas:** Corpo (práticas e hábitos de movimento), Calma (meditação, respiração, yoga), Mente (Estudos e hábitos de leitura ou estudo), Rotina (tarefas e blocos feitos), Dinheiro (dias com gasto anotado, sem a conta fixa) e Largar (dias sem recaída, a partir de 14; recaída não vira frase).
+>   - **Fez:** 8 dos últimos 30 dias (12 em Rotina e Dinheiro).
+>   - **Não fez** (laranja): 3 semanas ou mais sem, de quem tinha feito em 4 dias ou mais nos 3 meses. Fica quieto se Hábitos já disse que parou (ou a pessoa tirou essa frase), se há hábito da área pausado ou no automático, se algum módulo usado está guardado ou trancado, ou sem nenhum registro no app há 2 semanas.
+>   - **Desejo escrito:** só com meta ou estudo do mesmo assunto (`sameSubject`: as palavras de um cabem no outro, sem contar "aprender", "curso", "mais"…). Meta alcançada, 3 dias ou mais de estudo, ou passos feitos.
+> - **Cartão do Perfil:** até 3 frases, no máximo 1 de cada assunto.
+> - **Ligações:** só lê; sem aviso, widget ou Jornada. Chaves de Inteligência: **O que você mais faz** (conquistas e o que fez), **O que fica para trás** (o que não fez) e **Sugestões das finanças** (gastos).
 
 Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a partir dos dados do app (regras fixas, sem IA). Só aparece frase quando há dados suficientes (ex.: 3 semanas).
 1. **Humor:** "Seus melhores dias costumam ser sábado e terça"; "Nos dias em que caminhou, o humor foi melhor em 7 de 10"; "Noites com menos de 6 h vieram antes de 4 dos seus 5 piores dias"; humor × gastos.
@@ -161,7 +173,7 @@ Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a
 4. **Desejado × vivido:** o que contou na entrevista e no M61 comparado aos dados ("Você quis cuidar do dinheiro: anotou gastos em 22 de 30 dias").
 5. **Seu jeito:** manhã ou noite, constância, o que costuma largar e depois de quanto tempo.
 Prévia: https://claude.ai/artifact/FrUbmGJ9PF6FEuHiTNLfpw
-Partes: M62a humor + hábitos · M62b conquistas e linha do tempo · M62c desejado × vivido (depois do M61).
+Partes: M62a humor + hábitos · M62b conquistas · M62c desejado × vivido (todas feitas).
 Afeta: Você, Diário, Núcleo, Saúde, Finanças, Objetivos, Estudos.
 
 ## Atalhos na barra: Seu personagem · Você · Sua história (M63; parte 1 feita na v0.195.0)

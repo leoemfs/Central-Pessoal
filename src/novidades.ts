@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.358.0', date: '27/12', items: [
+    '**Seu retrato ganhou 2 cartões**, em **Evolução › Perfil › Ver o retrato**. **Conquistas:** quanto tempo você leva para alcançar uma meta, quantas ficam prontas no prazo e o seu período mais forte. A lista completa continua em **Sua história**.',
+    '**Desejado × vivido:** o que você contou na entrevista e em **Conte sobre você**, comparado com o que fez nos últimos 3 meses. Um desejo escrito por você só ganha frase se houver uma **meta** ou um **estudo** com nome parecido.',
+    '**No Perfil**, o cartão mostra até 3 frases, agora **no máximo 1 de cada assunto**.',
+  ] },
   { version: '0.357.0', date: '27/12', items: [
     '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',
     '**Só aparece com registro suficiente:** sem nenhuma frase, o cartão não aparece. Não concorda com uma? No **⋮** dela, em **Ver o retrato**, toque em **Não é bem assim**. As chaves de **Configurações › Inteligência** também valem aqui.',
