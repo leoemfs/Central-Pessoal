@@ -9462,7 +9462,9 @@ img[src^='data:image/png'] {
 .jn-fs-enter {
   position: absolute;
   left: 4px;
-  bottom: calc(100% + 4px);
+  /* Na frente do item mágico e do pet, que passam por ali; nas casas altas, não sobe até a placa do nome. */
+  z-index: 2;
+  bottom: min(100% + 4px, var(--u) * 52);
   padding: 6px 10px;
   border-radius: 10px;
   background: #22c55e;

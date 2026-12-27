@@ -188,10 +188,25 @@ function normalizeRoom(raw: unknown, owned: string[]): Room {
   return out;
 }
 
+/**
+ * Até a v0.362.0, o pet Fênix e a Pena da fênix tinham o mesmo id ("fenix"): quem ganhava um aparecia com os dois.
+ * "fenix" ficou só para o pet. A pena vira "penaFenix" para quem a forjou: cristais só se gastam na Forja, então
+ * o gasto passa do custo dos outros místicos que a pessoa tem.
+ */
+function splitFenix(r: Partial<JourneyState>): Partial<JourneyState> {
+  if (!Array.isArray(r.owned) || !r.owned.includes('fenix') || r.owned.includes('penaFenix')) return r;
+  const { owned } = r;
+  const others = ITEMS.reduce((n, i) => n + (owned.includes(i.id) ? i.crystals ?? 0 : 0), 0);
+  if ((Number(r.crystalsSpent) || 0) - others < (itemById('penaFenix')?.crystals ?? 0)) return r;
+  const equipped = Object.fromEntries(Object.entries(r.equipped ?? {}).map(([k, v]) => [k, k !== 'pet' && v === 'fenix' ? 'penaFenix' : v]));
+  const at = r.equippedAt?.fenix;
+  return { ...r, owned: [...owned, 'penaFenix'], equipped: equipped as JourneyState['equipped'], equippedAt: { ...r.equippedAt, ...(at ? { penaFenix: at } : {}) } };
+}
+
 export function normalizeJourney(raw: unknown): JourneyState {
   const base = defaultJourneyState();
   if (!raw || typeof raw !== 'object') return base;
-  const r = raw as Partial<JourneyState>;
+  const r = splitFenix(raw as Partial<JourneyState>);
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
   const owned = Array.from(new Set([...base.owned, ...(Array.isArray(r.owned) ? r.owned.filter((x): x is string => typeof x === 'string') : [])]));
   return {

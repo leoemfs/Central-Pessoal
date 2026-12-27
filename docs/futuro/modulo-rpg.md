@@ -967,7 +967,7 @@ Prévias: v1 https://claude.ai/artifact/HVXga55DMVo9m3jyRgtKA2 e v2 (modelo) htt
 
 **Banheiro (C35, v0.360.2, 27/12):** a banheira fica no fundo e o pet, na frente, à esquerda. No banho ele pula para dentro: `tubPetY` (`imagens.ts`) calcula a altura pelo rosto de cada pet (`FACES`), para os olhos ficarem acima da espuma. Pet novo só precisa entrar em `FACES`.
 
-### N2.23 Entrar na casa e decorar (aprovado em 27/12, construído, esperando liberar)
+### N2.23 Entrar na casa e decorar (feito, v0.363.0, 27/12)
 
 Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-art-nova/v3/mundo/moveis.py`.
 
@@ -990,6 +990,8 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 - **Ligações:** Codex (categoria Móveis, com silhueta do que falta; **fora da porcentagem de descoberta**, para não dar baú por móvel nem baixar a conta de quem já tem); carteira de ouro; backup. Sem aviso, widget nem missão nova.
 - **Dados:** os móveis comprados entram em `owned`, como as casas (o id não pode repetir o de item, pet ou casa); em uso, `journey.room: Record<lugar, id | null>`, vazio por padrão em `normalizeJourney`.
+
+**Pet Fênix e Pena da fênix (C37, v0.363.0):** os dois usavam o id `fenix` em `owned`. O id ficou só para o pet; a pena é `penaFenix`. Dados antigos passam por `splitFenix` (`rules.ts`): a pena fica com quem a forjou, visto pelos cristais gastos (só a Forja gasta cristais). Um teste garante que nenhum id se repete entre itens, pets, casas e móveis.
 
 ### N2.24 Mais interação com o bichinho (aprovado em 27/12)
 

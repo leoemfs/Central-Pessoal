@@ -48,7 +48,7 @@ const RARITY_LORE: Record<Rarity, string> = {
   epico: 'Peça de quem já percorreu um bom caminho.',
   mistico: 'Dizem que só aparece para quem treinou muito.',
 };
-const lore = (id: string, r: Rarity) => LORE[id] ?? (id === 'fenix' ? LORE.fenix : LORE[`${id}_pena`]) ?? RARITY_LORE[r];
+const lore = (id: string, r: Rarity) => LORE[id] ?? RARITY_LORE[r];
 
 export function codexEntries(d: AppData, today: string): CodexEntry[] {
   const state = d.journey;

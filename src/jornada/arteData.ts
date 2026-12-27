@@ -242,7 +242,7 @@ export const SPRITES: Record<string, [number, string]> = {
   'i:perola': [36, '141020 9a90a8 5a5068 ffffff f8f4ff e0d8e8 a8a0b0'],
   'i:denteLobo': [37, '141020 976e3c 451409 6a3a1a ffffff f8ecc8 e0d0a8 a89880'],
   'i:pena': [38, '141020 baf0f4 a8e0f0 63849c 293448'],
-  'i:fenix': [38, '141020 ffe066 ff9a20 e04010 8a1a08'],
+  'i:penaFenix': [38, '141020 ffe066 ff9a20 e04010 8a1a08'],
   'i:grimorio': [39, '141020 a24d51 7a2a3a 4f132c 250519 f8d951 f5b027 9f4b05 4a1200 f2dcb4 c8b088'],
   'i:grimorioEstrelas': [40, '141020 5a4da2 2a2a7a 20134f ffe066 ffffff 0f0525 f2dcb4 c8b088'],
   'i:lanterna': [41, '141020 bdcbd8 a8b4c8 6f748c 3d3c50 7b788c 4a4a5a 302d3b 16141b 8a6a20 fff8c8 ffe680 fff0a0 ffffff ffd040 ff9a20'],

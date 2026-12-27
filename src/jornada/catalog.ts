@@ -90,7 +90,7 @@ export const ITEMS: Item[] = [
   { id: 'ampulheta', slot: 'magico', name: 'Ampulheta', rarity: 'raro', attrUnlock: { DIS: 40 }, chest: true, boosts: 'DIS', effect: '+10% XP em hábitos de Disciplina.' },
   { id: 'coracao', slot: 'colar', name: 'Coração de cristal', rarity: 'mistico', req: { RES: 100, DIS: 100 }, crystals: 4, effect: 'Recaída não zera o progresso do baú de cristal.' },
   { id: 'olho', slot: 'magico', name: 'Olho do oráculo', rarity: 'mistico', req: { SAB: 100, INT: 100 }, crystals: 4, effect: 'Cada revisão semanal dá +1 cristal.' },
-  { id: 'fenix', slot: 'magico', name: 'Pena da fênix', rarity: 'mistico', req: { AGI: 80 }, extra: { cleanAfterSlip: 30 }, crystals: 4, effect: 'Depois de uma recaída, os 7 dias seguintes valem XP em dobro.' },
+  { id: 'penaFenix', slot: 'magico', name: 'Pena da fênix', rarity: 'mistico', req: { AGI: 80 }, extra: { cleanAfterSlip: 30 }, crystals: 4, effect: 'Depois de uma recaída, os 7 dias seguintes valem XP em dobro.' },
   { id: 'polar', slot: 'magico', name: 'Estrela polar', rarity: 'mistico', req: { FOR: 60, AGI: 60, INT: 60, RES: 60, SAB: 60, DIS: 60 }, crystals: 6, effect: '+10% de XP e ouro em tudo. O céu ganha uma constelação.' },
   { id: 'mantoFloresta', slot: 'armadura', name: 'Manto da floresta', rarity: 'epico', campaign: 'floresta', effect: 'Só existe na campanha. Quem vestiu enfrentou o Lobo da Preguiça.' },
   { id: 'braceleteMercador', slot: 'anel', name: 'Bracelete do mercador', rarity: 'epico', campaign: 'mercado', effect: '+5% de ouro em tudo.' },

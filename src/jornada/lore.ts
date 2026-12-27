@@ -33,7 +33,7 @@ export const LORE: Record<string, string> = {
   "estelar": "Brilha com o que você aprendeu.",
   "coracao": "Bate firme mesmo depois de uma recaída.",
   "olho": "Vê a semana inteira de uma vez.",
-  "fenix_pena": "",
+  "penaFenix": "Continua quente. Serve para lembrar que dá para recomeçar.",
   "polar": "Aponta o caminho de quem está equilibrado.",
   "estante": "Os livros que você terminou e os que ainda vai começar.",
   "lareira": "Fica acesa mesmo nos dias em que você não vem.",
