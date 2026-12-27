@@ -1039,6 +1039,24 @@ Mesmas regras dos outros: fichas só nos primeiros 30 minutos do dia, recorde pe
 - **Para ajustar a dificuldade:** `rainPace` e `micePace`, em `arcade.ts`.
 - **Desenhos:** osso, coxinha, pedrinha, toca (atrás e na frente), ratinho (3) e ouriço (2), em `v3/mundo/objetos.py`.
 
+**Parte 2, como ficou (feito, v0.368.0, 27/12).** Prévia simples aprovada: `docs/previas/n2.25-brilho-e-trio.png`. Contas em `src/jornada/brilho.ts` e `src/jornada/trio.ts` (teste em `src/cristais.test.ts`), telas em `src/modules/JornadaCristais.tsx`. **Afeta:** Jornada (Mini games, fichas, Codex).
+
+| | Siga o brilho | Trio de cristais |
+|---|---|---|
+| Como é | 4 cristais (cor e forma próprias); a sequência começa com 2 e ganha 1 a cada acerto; o mesmo nunca acende 3 vezes seguidas | tabuleiro 6×7, 5 pedras, 20 jogadas; arrastar uma pedra, ou tocar em duas vizinhas |
+| Pontos | tamanho da maior sequência repetida | 3 iguais 30, 4 valem 80, 5 ou mais 150; cada leva seguida multiplica (×2, ×3…) |
+| Erro | o primeiro passa a sequência de novo (coração); o segundo acaba | troca que não junta volta e não gasta jogada |
+| Ritmo | cristal aceso 0,6 → 0,28 s (na sequência de 12) | sem tempo; dica depois de 8 s; sem troca possível, embaralha as mesmas pedras |
+| Fichas | 1 a cada 2 cristais (até 5) | 1 a cada 600 pontos (até 5); a partida típica faz uns 2.000 |
+| Conquistas | **Olho de cristal** (8 cristais), **Sem piscar** (10 sem errar) | **Joalheiro** (3.000 pontos), **Reação em cadeia** (cadeia de 5) |
+| Computador | clique ou teclas 1 a 4 | arrastar com o mouse; ou setas, Enter para pegar e a seta seguinte troca |
+
+- **Tempo do dia:** os dois não têm relógio; conta entre um toque e outro, no máximo 15 segundos por vez (`usePlayTime`).
+- **O que vale para sempre** fica em `records`: `brilho`, `brilho_limpo`, `trio`, `trio_cadeia` (regra do C39).
+- **Para ajustar a dificuldade:** `glowPace` em `brilho.ts`; `GEMS`, `TRIO_MOVES` e `linePoints` em `trio.ts`; `GLOWS_PER_FICHA` e `TRIO_PER_FICHA` em `games.ts`.
+- **Desenhos:** 4 cristais (apagado e aceso) e 5 pedras lapidadas em `v3/mundo/objetos.py`; a luz em volta é `glowSrc`, em `arteJogos.ts`.
+- **Corrida do pet (C40):** as contas saíram da tela para `src/jornada/corrida.ts` e andam em segundos; antes eram por quadro, e em 120 Hz ela andava o dobro. Em 60 Hz, distância e pulo são os mesmos.
+
 ### N2.26 Ordem dos cartões dos Mini games (feito, v0.366.0, 27/12)
 
 Segurar um cartão meio segundo solta; arrastar muda o lugar; toque curto continua abrindo o jogo. É o mesmo `useHoldDrag` da gaveta (E84); fora dela, o dedo perto da borda rola a página. A ordem fica em `settings.cards.miniGames` (vai no backup); jogo novo entra no fim. O Bichinho virtual continua fixo no topo.
@@ -1055,6 +1073,7 @@ Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/
 - **Partida guardada:** `journey.games.g2048` (vai no backup e na nuvem), gravada meio segundo depois da última jogada, ao sair do jogo e ao trocar de app. O cartão mostra **Continuar partida** e abre direto no tabuleiro.
 - **Fichas sem repetir:** cada milhar de pontos conta uma vez por partida; desfazer e refazer, ou voltar no dia seguinte, não dá de novo. O milhar feito depois dos 30 minutos não dá ficha.
 - **Tempo do dia:** conta entre uma jogada e outra, no máximo 15 segundos por jogada; deixar o jogo aberto não gasta os 30 minutos.
+- **Mouse (C41, v0.368.1):** as peças não têm toque próprio (`pointer-events: none`); sem isso o navegador do computador arrasta a imagem.
 - **Decidido na construção:** botão **Nova** ao lado do Desfazer (pergunta antes; a partida atual termina e conta para o recorde); travou com desfazer sobrando, o jogo oferece **Desfazer** ou **Encerrar**; a peça que acabou de se juntar brilha em amarelo por um instante; depois da coroa (4096 em diante), a coroa se repete em outra cor.
 
 ## Redesenho com o dobro de pixels (17/11)

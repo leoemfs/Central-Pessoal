@@ -189,6 +189,40 @@ def ourico(bravo=False):
     c.bpx([(x,y) for x in (14,15) for y in (20,21,22)],'#24121a',20); c.px([(14,20),(24,20)],'#ffffff')
     c.px([(19,23),(20,23),(18,23),(21,23),(19,24),(20,24)],'#24121a'); c.px([(18,23)],'#7a6a8a'); c.bpx([(12,24),(13,24),(12,25)],'#f0a088',20)
     c.px([(18,26),(19,27),(20,27),(21,26)] if not bravo else [(18,27),(19,26),(20,26),(21,27)],'#8a5a3a'); c.both(ell(11.6,30,2.6,2.4),P,'p',20,r=3); return c.end()
+# --- N2.25 parte 2: Siga o brilho e Trio de cristais ---
+def face(c,pts,col):   # uma face lapidada: cor chapada, sem borda de volume
+    f=poly(pts); q=c.pad; c.px([(x,y) for y in range(-q,c.h-q) for x in range(-q,c.w-q) if f(x+.5,y+.5)],col)
+def gema(pts,R,k=.52,brilho=((7,6),(8,6),(7,7)),w=22,h=22):   # pedra lapidada: a mesa no meio e uma face para cada lado, com luz do alto à esquerda
+    c=T(w,h); n=len(pts); cx=sum(p[0] for p in pts)/n; cy=sum(p[1] for p in pts)/n
+    M=[(cx+(x-cx)*k,cy+(y-cy)*k-.4) for x,y in pts]; face(c,pts,R[1])
+    for i in range(n):
+        (x0,y0),(x1,y1)=pts[i],pts[(i+1)%n]; mx,my=(x0+x1)/2-cx,(y0+y1)/2-cy; L=math.hypot(mx,my) or 1; luz=-(mx*.6+my*.8)/L
+        face(c,[pts[i],pts[(i+1)%n],M[(i+1)%n],M[i]],R[3] if luz>.55 else R[2] if luz>-.05 else R[1] if luz>-.75 else R[0])
+    face(c,M,R[2]); f=poly(M); q=c.pad
+    c.px([(x,y) for y in range(-q,h+q) for x in range(-q,w+q) if f(x+.5,y+.5) and (x-cx)*.6+(y-cy)*.8<-1.6],R[3]); c.px(brilho,'#ffffff'); return c.end()
+RUBI=['#6a0a2c','#b8163c','#f0405a','#ffa0a4']; SAFIRA=['#142a78','#2054c8','#3f92f4','#a4dcff']; ESMER=['#0a4a30','#14884a','#30c860','#a8f8a0']; TOPAZ=['#7a4408','#d08414','#ffc832','#fff0a0']; AMET=['#3a1670','#6a30c0','#a464f4','#dcb8ff']
+def rubi(): return gema([(11,0),(22,11),(11,22),(0,11)],RUBI,brilho=((9,7),(8,8),(9,8)))
+def safira(): return gema([(11,0),(15,5),(19.4,11),(19.4,16),(15.4,20.6),(11,22),(6.6,20.6),(2.6,16),(2.6,11),(7,5)],SAFIRA,k=.5,brilho=((8,11),(9,10),(8,12)))
+def esmeralda(): return gema([(7,0),(15,0),(19.4,4.4),(19.4,17.6),(15,22),(7,22),(2.6,17.6),(2.6,4.4)],ESMER,k=.55,brilho=((8,7),(9,7),(8,8)))
+def topazio(): return gema([(6,3),(16,3),(22,9),(11,21.6),(0,9)],TOPAZ,k=.5,brilho=((7,7),(8,7),(7,8)))
+def ametista(): return gema([(11,0),(20.6,5.5),(20.6,16.5),(11,22),(1.4,16.5),(1.4,5.5)],AMET,k=.55,brilho=((8,7),(9,7),(8,8)))
+def prisma(c,x,y,w,h,R,dx=0,ponta=.34):   # cristal em pé: 3 faces e a ponta; dx = quanto ele inclina
+    t=h*ponta; X=lambda px,py: px+dx*(y-py)/h   # x do pé em cada altura
+    e,d=x-w/2,x+w/2; a,b=x-w*.16,x+w*.26; o=y-h+t; tip=(x+dx-w*.04,y-h)
+    face(c,[(X(e,o),o),(X(a,o+t*.28),o+t*.28),(a,y),(e,y)],R[3]); face(c,[(X(a,o+t*.28),o+t*.28),(X(b,o+t*.28),o+t*.28),(b,y),(a,y)],R[2]); face(c,[(X(b,o+t*.28),o+t*.28),(X(d,o),o),(d,y),(b,y)],R[1])
+    face(c,[(X(e,o),o),tip,(X(a,o+t*.28),o+t*.28)],R[4]); face(c,[tip,(X(b,o+t*.28),o+t*.28),(X(a,o+t*.28),o+t*.28)],R[3]); face(c,[tip,(X(d,o),o),(X(b,o+t*.28),o+t*.28)],R[2])
+    for k in range(int(h*.3),int(h*.62)): yy=y-h+k+t*.4; c.px([(X(e,yy)+2,yy)],R[4])
+def cristal(n,aceso=False):   # os 4 cristais: cada um com cor e forma próprias; o apagado tem a mesma grade, só mais escuro
+    R={1:['#0a5a34','#1a9a4a','#3cd86a','#9cf8a0','#eafff0'],2:['#8a4a08','#dc8c14','#ffcc3a','#fff09a','#fffce8'],3:['#7a1450','#c83488','#ff6cb8','#ffb8e0','#fff0fa'],4:['#143c8a','#2470d8','#4cb0ff','#aae4ff','#f0fbff']}[n]
+    if not aceso: R=[mist(v,'#1c1436',.52) for v in R]
+    c=T(58,64,4)
+    if n==1: prisma(c,29,56,20,54,R,2); prisma(c,14,57,13,30,R,-5); prisma(c,45,57,12,26,R,5)
+    if n==2: prisma(c,20,56,18,42,R,-6); prisma(c,39,57,18,42,R,6); prisma(c,29,58,11,20,R,0)
+    if n==3: prisma(c,13,56,12,24,R,-3); prisma(c,46,56,13,34,R,3); prisma(c,29,57,28,44,R,0,.46)
+    if n==4: prisma(c,41,56,20,50,R,5); prisma(c,23,57,16,36,R,-3); prisma(c,9,57,10,20,R,-4)
+    c.layer(U(ell(12,58,11,5),ell(29,59,17,6),ell(47,58,10,5)),PEDRA,'r',r=16); c.layer(U(ell(8,61,7,2.4),ell(26,62,9,2.2),ell(46,61,9,2.4)),VERDE,'g',r=9)
+    c.px([(16,56),(17,56),(33,57),(34,57),(48,56)],PEDRA[3]); c.px([(6,60),(24,61),(44,60),(45,60)],VERDE[3]); return c.end()
+def mist(a,b,k): return '#'+''.join('%02x'%round(int(a[i:i+2],16)*(1-k)+int(b[i:i+2],16)*k) for i in (1,3,5))
 # --- mesinha do Fazer junto ---
 def mesa(w=64):
     c=T(w,18,1); c.layer(rect(4,6,8,17),MARR,'p1',r=6); c.layer(rect(w-9,6,w-5,17),MARR,'p2',r=6); c.layer(rect(6,5,w-7,8),['#2d1610','#3f2016','#532c1b'],'s',r=w/2,rim=False); c.layer(rect(0,0,w-1,5),['#6a3a1a','#a86a34','#d08e4c','#f0bc7c'],'t',r=w/2,bias=.05); c.px([(x,3) for x in range(6,w-6) if x%11 not in (0,1,2)],'#b87a40'); return c.end()
@@ -211,5 +245,6 @@ OBJ={'o:cama':cama,'o:cama2':lambda:cama(ROXO,['#8a5a8a','#c8a8d8','#eedcff','#f
 'e:lua':lua,'e:nuvem1':lambda:nuvem(1),'e:nuvem2':lambda:nuvem(2),'e:nuvem3':lambda:nuvem(3),'u:cadeado':cadeado,'u:jarra':lambda:jarra(True),'u:jarraV':lambda:jarra(False),
 'j:peixe:comum':lambda:peixe(['#10305a','#2a6ab8','#5cb0f0','#c0ecff']),'j:peixe:raro':lambda:peixe(ROXO),'j:peixe:dourado':lambda:peixe(OURO),'j:tronco':tronco,'j:pedra':rocha,'j:moeda':moeda,'j:mola':lambda:mola(False),'j:mola2':lambda:mola(True),'j:sudoku':sudoku,'j:pulo':pulo,
 'j:osso':osso,'j:coxinha':coxinha,'j:pedrinha':pedrinha,'j:toca':toca,'j:tocaF':tocaf,'j:rato':rato,'j:ratoQ':lambda:rato(queijo=True),'j:ratoP':lambda:rato(pego=True),'j:ourico':ourico,'j:ouricoB':lambda:ourico(True),
+'j:rubi':rubi,'j:safira':safira,'j:esmeralda':esmeralda,'j:topazio':topazio,'j:ametista':ametista,**{'j:cristal%d%s'%(n,'A' if a else ''):(lambda n=n,a=a:cristal(n,a)) for n in (1,2,3,4) for a in (False,True)},
 'd:mesa':mesa,'d:livro':capa,'d:caneca':caneca,'d:boneco':boneco}
 if __name__=='__main__': mostra({k:f() for k,f in OBJ.items()},sys.argv[1],4,7,(108,150,140,255))

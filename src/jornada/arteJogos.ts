@@ -108,3 +108,17 @@ export function platGrid(kind: PlatKind, w: number): Grid {
   return g;
 }
 export const platSrc = (kind: PlatKind, w: number) => once(`plataforma:${kind}:${w}`, () => platGrid(kind, w));
+
+// ---------- Siga o brilho ----------
+
+/** Luz em volta do cristal aceso: anéis pontilhados, mais ralos para fora. */
+export const GLOW_W = 92;
+export const glowSrc = (color: string) =>
+  once(`brilho:${color}`, () =>
+    Array.from({ length: GLOW_W }, (_, y) =>
+      Array.from({ length: GLOW_W }, (_, x) => {
+        const d = Math.hypot(x - GLOW_W / 2 + 0.5, y - GLOW_W / 2 + 0.5) / (GLOW_W / 2);
+        return (1 - d) * 1.35 > dither(x, y) ? color : null;
+      }),
+    ),
+  );

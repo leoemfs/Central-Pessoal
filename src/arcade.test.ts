@@ -102,5 +102,5 @@ test('N2.26: a ordem dos cartões fica como a pessoa deixou e jogo novo entra no
   const cards = GAMES.map((g) => ({ id: g.id, label: g.name }));
   assert.deepEqual(normalizeLayout(cards, undefined).order, GAMES.map((g) => g.id));
   const antes = ['sudoku', 'pulo', 'corrida', 'respira', 'memoria', 'pescaria'];
-  assert.deepEqual(normalizeLayout(cards, { order: antes, hidden: [] }).order, [...antes, 'chuva', 'ratinho', 'g2048']);
+  assert.deepEqual(normalizeLayout(cards, { order: antes, hidden: [] }).order, [...antes, 'chuva', 'ratinho', 'g2048', 'brilho', 'trio']);
 });

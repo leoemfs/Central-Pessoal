@@ -14734,8 +14734,10 @@ body.icons-flat .st-shortcut {
   background: #2a2247;
   transform: translate(calc((100% + var(--gap)) * var(--c)), calc((100% + var(--gap)) * var(--r)));
 }
+/* Sem toque próprio: no computador, o navegador arrastaria a imagem em vez da peça. */
 .jn-2048-cell.on {
   background: none;
+  pointer-events: none;
   transition: transform 0.11s ease-out;
 }
 .jn-2048 .jn-peca.nova {
@@ -14892,6 +14894,270 @@ body.icons-flat .st-shortcut {
   .jn-2048-pet .hop,
   .jn-2048-tip .jn-2048-won {
     animation: none !important;
+  }
+}
+
+/* ---------- N2.25 parte 2 (27/12): Siga o brilho e Trio de cristais ---------- */
+.jn-game-art.brilho {
+  --u: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.jn-game-art.trio {
+  --u: 2px;
+  position: relative;
+}
+.jn-game-art .jn-game-piece.glow {
+  opacity: 0.45;
+}
+.jn-brilho {
+  --u: 2px;
+  container-type: size;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.jn-brilho-moon {
+  position: absolute;
+  right: 9%;
+  top: 17%;
+}
+.jn-brilho-chance {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgb(20 26 52 / 0.82);
+  --u: 1px;
+}
+.jn-brilho-chance.off img {
+  filter: grayscale(1) brightness(0.55);
+}
+.jn-brilho-status {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: calc(100% - 130px);
+  padding: 8px 16px 10px;
+  border-radius: 14px;
+  background: rgb(20 26 52 / 0.82);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+.jn-brilho-status.on b {
+  color: #fde047;
+}
+.jn-brilho-status .dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.jn-brilho-status .dots i {
+  width: 8px;
+  height: 8px;
+  background: #4b4475;
+}
+.jn-brilho-status .dots i.on {
+  background: #fde047;
+}
+.jn-brilho-field {
+  position: absolute;
+  inset: auto 0 calc(148px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 18px;
+}
+.jn-cristal {
+  position: relative;
+  height: calc(var(--u) * 70);
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jn-cristal img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.jn-cristal .glow {
+  bottom: calc(var(--u) * -12);
+  animation: jn-cristal-luz 0.16s steps(3) both;
+}
+@keyframes jn-cristal-luz {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+/* Tela baixa: tudo um pouco menor; celular deitado: os 4 numa linha só, sem o pet. */
+@container (max-height: 590px) {
+  .jn-brilho-field {
+    --u: 1.5px;
+  }
+  .jn-brilho-moon {
+    display: none;
+  }
+}
+@container (max-height: 420px) {
+  .jn-brilho-field {
+    bottom: 40px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .jn-brilho .jn-2048-pet {
+    display: none;
+  }
+}
+.jn-trio .jn-2048-hud,
+.jn-trio-board {
+  width: min(100cqw - 24px, 440px, max((100cqh - 210px) * 0.857, 230px));
+}
+.jn-trio .jn-2048-pill.pts {
+  flex: 1;
+  margin-right: 0;
+}
+.jn-trio .jn-2048-pill.moves {
+  flex: none;
+}
+.jn-trio-grid {
+  position: relative;
+  aspect-ratio: 6 / 7;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.jn-trio-cell,
+.jn-trio-gem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / 6);
+  height: calc(100% / 7);
+  transform: translate(calc(100% * var(--c)), calc(100% * var(--r)));
+}
+.jn-trio-cell::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 10px;
+  background: #2a2247;
+}
+.jn-trio-cell.win::before {
+  background: #7a6620;
+}
+.jn-trio-cell.sel::before {
+  background: #4a3f7c;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.jn-trio-cell.cur::before {
+  outline: 3px solid var(--jn-gold);
+  outline-offset: -3px;
+}
+/* Sem toque próprio: o navegador do computador tentaria arrastar a imagem em vez da pedra. */
+.jn-trio-gem {
+  transition: transform 0.16s ease-in;
+  pointer-events: none;
+}
+.jn-trio-gem > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.jn-trio-gem > .fall {
+  animation: jn-trio-fall 0.22s ease-in backwards;
+}
+@keyframes jn-trio-fall {
+  from {
+    transform: translateY(calc(-100% * var(--d)));
+  }
+}
+.jn-trio-gem.gone img {
+  animation: jn-trio-gone 0.24s ease-in both;
+}
+@keyframes jn-trio-gone {
+  35% {
+    transform: scale(1.14);
+    filter: brightness(1.35);
+  }
+  to {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+}
+.jn-trio-gem.hint img {
+  animation: jn-trio-hint 0.9s ease-in-out infinite;
+}
+@keyframes jn-trio-hint {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45% {
+    transform: rotate(-9deg);
+  }
+  30% {
+    transform: rotate(9deg);
+  }
+}
+.jn-trio-note {
+  bottom: calc(130px + env(safe-area-inset-bottom));
+}
+/* Sem espaço em cima do pet: o aviso vai para a linha da dica. Casas pequenas: pedra menor. */
+@container (max-height: 760px) {
+  .jn-trio-note {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+@container (max-width: 350px) or (max-height: 600px) {
+  .jn-trio-board {
+    --u: 1.5px;
+  }
+}
+@container (max-height: 400px) {
+  .jn-trio .jn-2048-hud {
+    width: 150px;
+  }
+  .jn-trio-board {
+    --u: 1.25px;
+    width: min(100cqw - 186px, (100cqh - 16px) * 0.857);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jn-cristal .glow {
+    opacity: 0.5;
+    animation: none;
+  }
+  .jn-trio-gem {
+    transition: none;
+  }
+  .jn-trio-gem > .fall,
+  .jn-trio-gem.gone img,
+  .jn-trio-gem.hint img {
+    animation: none;
+  }
+  .jn-trio-gem.hint img {
+    outline: 2px solid #fff;
   }
 }
 
