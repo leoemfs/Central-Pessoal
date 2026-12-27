@@ -956,6 +956,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| M62a **Seu retrato, humor e hábitos** (simples, 27/12, esperando o OK): cartão no Perfil, tela Seu retrato, começo sem dados e o ⋮ da frase; substitui a de 08/12 nessa parte | `docs/previas/m62a-seu-retrato.png` |
 | M53.3 **Sugestões de Notas, Finanças e Hábitos** (simples, 26/12, **aprovada**, construída na v0.355.0): Para você no Início, os três módulos, O que o app percebeu na Revisão e as chaves | `docs/previas/m53-notas-financas-habitos.png` |
 | M53.2 **Sugestões da rotina** (simples, 26/12, **aprovada**, construída na v0.354.0): Para você no Início, Rotinas › Semana, Revisão e Configurações › Inteligência | `docs/previas/m53-sugestoes.png` |
 | M53.1 **Inteligência** (simples, 26/12, **aprovada**, construída na v0.353.0): O app percebeu em grupos e Configurações › Inteligência | `docs/previas/m53-inteligencia.png` |
