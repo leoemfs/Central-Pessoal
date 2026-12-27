@@ -15,6 +15,10 @@ import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
   addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
 } from '../notas';
+import { audioTime } from '../audios';
+import { GravarNota } from '../Gravador';
+import { Player } from '../Player';
+import { tirarAudio } from './Audios';
 import { docFor, docToPlain } from '../richText';
 import { Btn, EditBar } from './estudos/EditBar';
 
@@ -23,7 +27,7 @@ const RichEditor = lazy(() => import('./estudos/Editor'));
 
 /**
  * Notas e Banco de ideias (M17). Telas: #/arquivo (Notas, fichas de categoria) · #/ideias (situação e etiqueta)
- * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /ideia, /categorias, /abrir-<id> (busca).
+ * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /audio, /ideia, /categorias, /abrir-<id> (busca).
  */
 
 type Mode = 'notas' | 'ideias' | 'arquivados';
@@ -47,6 +51,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [menu, setMenu] = useState(false);
   const [cats, setCats] = useState(false);
   const [quick, setQuick] = useState('');
+  const [gravar, setGravar] = useState(false);
   const [transform, setTransform] = useState(false);
   const [noteMenu, setNoteMenu] = useState(false);
   const [bellPick, setBellPick] = useState(false);
@@ -78,6 +83,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   useSubAction(route, base, {
     menu: () => setMenu(true),
     nova: () => create('nota'),
+    audio: () => setGravar(true),
     ideia: () => create('ideia'),
     categorias: () => setCats(true),
   });
@@ -183,6 +189,15 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     }
   }
 
+  /** Espera o menu do + sair do histórico: sem isso, o voltar do celular sairia da tela com a gravação aberta. */
+  const recordSoon = () => void window.setTimeout(() => setGravar(true), 140);
+
+  async function tirarAudios() {
+    const list = selected?.audios ?? [];
+    if (!selected || !list.length || !(await tirarAudio(list[0]))) return;
+    change({ audios: [] });
+  }
+
   function addQuick(e: FormEvent) {
     e.preventDefault();
     const title = quick.trim();
@@ -274,6 +289,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                         </span>
                         {n.content.trim() && <span className="note-preview">{(n.checklist ? fromChecklist(n.content) : n.content).trim().slice(0, 90)}</span>}
                         <span className="note-meta">
+                          {!!n.audios?.length && <Pill tone="green"><Icon name="mic" size={12} /> {audioTime(n.audios)}</Pill>}
                           {n.category && <Pill tone={n.kind === 'ideia' ? 'green' : 'gray'}>{n.category}</Pill>}
                           {n.kind === 'ideia' && mode === 'arquivados' && <Pill>{IDEA_STATUSES.find((x) => x.value === n.status)?.label}</Pill>}
                           {n.remindAt && <Pill tone="blue">🔔 {formatRemind(n.remindAt, todayISO())}</Pill>}
@@ -320,6 +336,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 </div>
               )}
               {selected.became && <BecameBanner note={selected} />}
+              {!!selected.audios?.length && <div className="note-audios">{selected.audios.map((a) => <Player key={a.id} audio={a} />)}</div>}
               {(() => {
                 // E82: a barra única (cor · N · I · realce · lista · caixinhas | desfazer | Transformar).
                 const card = { value: selected.color, onPick: (color: string) => change({ color }) };
@@ -379,6 +396,12 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               <span className="tile-icon"><Icon name="list" /></span>
               <span className="tile-text"><strong>Copiar texto</strong></span>
             </button>
+            {!!selected.audios?.length && (
+              <button type="button" className="tile" onClick={() => { setNoteMenu(false); void tirarAudios(); }}>
+                <span className="tile-icon"><Icon name="mic" /></span>
+                <span className="tile-text"><strong>Tirar o áudio</strong><span className="muted">O texto da nota continua</span></span>
+              </button>
+            )}
             <button type="button" className="tile" onClick={() => { setNoteMenu(false); del(); }}>
               <span className="tile-icon"><Icon name="trash" /></span>
               <span className="tile-text"><strong>Excluir</strong></span>
@@ -416,9 +439,10 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           <div className="quick-list">
             {([
               { kind: 'nota', icon: 'note', title: 'Nova nota', hint: 'Texto livre, com categoria' },
+              { kind: 'audio', icon: 'mic', title: 'Nota em áudio', hint: 'Até 10 minutos' },
               { kind: 'ideia', icon: 'bulb', title: 'Nova ideia', hint: 'Vai para o Banco de ideias' },
             ] as const).map((it) => (
-              <button key={it.kind} type="button" className="tile" onClick={() => { setMenu(false); create(it.kind); }}>
+              <button key={it.kind} type="button" className="tile" onClick={() => { setMenu(false); if (it.kind === 'audio') recordSoon(); else create(it.kind); }}>
                 <span className="tile-icon"><Icon name={it.icon} /></span>
                 <span className="tile-text"><strong>{it.title}</strong><span className="muted">{it.hint}</span></span>
                 <Icon name="right" size={18} />
@@ -434,6 +458,17 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         </Sheet>
       )}
       {cats && <CategoriesSheet onClose={() => setCats(false)} />}
+      {gravar && (
+        <GravarNota
+          category={mode === 'notas' ? active : ''}
+          onClose={() => setGravar(false)}
+          onSaved={(id) => {
+            notify('Nota em áudio guardada');
+            if (mode === 'notas') select(id);
+            else go(`arquivo/abrir-${id}`);
+          }}
+        />
+      )}
       {transform && selected && (
         <TransformSheet
           note={selected}
@@ -632,9 +667,10 @@ function NoteCard({ note: n, onOpen }: { note: Note; onOpen: () => void }) {
         <span key={i} className="note-card-item"><span className="note-card-box" aria-hidden /> {t}</span>
       ))}
       {p.done > 0 && <span className="note-card-more">+ {p.done} {p.done > 1 ? 'itens marcados' : 'item marcado'}</span>}
-      {!p.text && !p.open.length && !p.done && !n.title.trim() && <span className="note-card-text muted">Nota vazia</span>}
-      {(n.remindAt || n.category) && (
+      {!p.text && !p.open.length && !p.done && !n.title.trim() && !n.audios?.length && <span className="note-card-text muted">Nota vazia</span>}
+      {(n.remindAt || n.category || !!n.audios?.length) && (
         <span className="note-card-foot">
+          {!!n.audios?.length && <span className="note-card-chip"><Icon name="mic" size={11} /> {audioTime(n.audios)}</span>}
           {n.remindAt && <span className="note-card-chip"><Icon name="bell" size={11} /> {formatRemind(n.remindAt, todayISO())}</span>}
           {n.category && <span className="note-card-chip">{n.category}</span>}
         </span>

@@ -7030,6 +7030,181 @@ details.kept[open] > summary {
   max-width: none;
 }
 
+/* M56.1: notas em áudio (gravar e ouvir) */
+.onda {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 30px;
+}
+.onda i {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.onda i.on {
+  background: var(--accent);
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+/* No Diário, o cartão já tem o fundo do player. */
+.entry .player {
+  background: var(--surface);
+}
+.player.vazio {
+  min-height: 64px;
+  color: var(--muted);
+}
+.player-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.player-mid {
+  flex: 1;
+  min-width: 0;
+}
+.player-barra {
+  padding: 6px 0 2px;
+  cursor: pointer;
+  touch-action: none;
+}
+.player-tempo {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.player-vel {
+  flex: none;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raised-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.player-vel.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.note-audios {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.audios {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.audio-nome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.audio-nome b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-linha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.diario-extras {
+  display: flex;
+  gap: 10px;
+}
+.diario-extras .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 10px;
+}
+.gv p {
+  margin: 0;
+}
+.gv .field {
+  margin-top: 16px;
+}
+.gv-fase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.gv-fase.on {
+  color: var(--red-text);
+}
+.gv-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.gv-fase.on .gv-dot {
+  animation: gv-pisca 1.4s ease-in-out infinite;
+}
+@keyframes gv-pisca {
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gv-fase.on .gv-dot { animation: none; }
+}
+.gv .gv-tempo {
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.gv-max {
+  text-align: center;
+}
+.gv-onda {
+  height: 64px;
+  margin: 18px 0;
+}
+.gv-erro {
+  display: grid;
+  gap: 6px;
+  padding: 18px 0;
+  text-align: center;
+}
+
 /* N9.5: lembretes no Google Agenda (dentro do cartão Conta Google) */
 .google-calendar {
   margin-top: 14px;

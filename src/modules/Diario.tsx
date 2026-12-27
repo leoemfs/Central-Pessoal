@@ -3,8 +3,11 @@ import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { cleanAddress, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
-import type { JournalEntry, Photo } from '../types';
+import type { AudioRef, JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
+import { guardarAudio, Gravador } from '../Gravador';
+import { Player } from '../Player';
+import { tirarAudio } from './Audios';
 import { PhotoThumb, PhotoViewer } from './Fotos';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
@@ -228,6 +231,7 @@ export function Diario({ route }: ViewProps) {
                   <Icon name="people" size={14} /> Com {joinNames(peopleNames(data.people, e.people))}
                 </p>
               )}
+              {isOpen && !!e.audios?.length && <div className="note-audios">{e.audios.map((a) => <Player key={a.id} audio={a} />)}</div>}
               {isOpen && e.photos.length > 0 && (
                 <div className="photo-grid">
                   {e.photos.map((p, i) => (
@@ -249,7 +253,7 @@ export function Diario({ route }: ViewProps) {
                   </>
                 ) : (
                   <button type="button" className="expand-btn" onClick={() => toggle(e.id)}>
-                    Expandir registro{e.photos.length > 0 && <span className="muted small"> · {e.photos.length} foto{e.photos.length > 1 ? 's' : ''}</span>} <Icon name="down" size={18} />
+                    Expandir registro{e.photos.length > 0 && <span className="muted small"> · {e.photos.length} foto{e.photos.length > 1 ? 's' : ''}</span>}{!!e.audios?.length && <span className="muted small"> · {e.audios.length} áudio{e.audios.length > 1 ? 's' : ''}</span>} <Icon name="down" size={18} />
                   </button>
                 )}
               </div>
@@ -309,6 +313,10 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
   const [fresh, setFresh] = useState<Record<string, { blob: Blob; url: string }>>({});
   const [busy, setBusy] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
+  // M56.1: áudios. Os novos ficam só na tela até salvar, como as fotos.
+  const [audios, setAudios] = useState<AudioRef[]>(entry?.audios ?? []);
+  const [freshAudio, setFreshAudio] = useState<Record<string, { blob: Blob; url: string }>>({});
+  const [gravar, setGravar] = useState(false);
 
   async function addPhotos(ev: ChangeEvent<HTMLInputElement>) {
     const files = [...(ev.target.files ?? [])].slice(0, MAX_PHOTOS - photos.length);
@@ -335,12 +343,13 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
   async function save() {
     const doc = docRef.current;
     const content = docToPlain(doc);
-    if (!title.trim() && !content.trim() && !photos.length) return setError('Escreva um título ou o texto do registro.');
+    if (!title.trim() && !content.trim() && !photos.length && !audios.length) return setError('Escreva um título ou o texto do registro.');
     try {
       for (const p of photos) if (fresh[p.id]) await saveFile(p.id, fresh[p.id].blob);
     } catch {
       return setError('Não deu para guardar as fotos neste aparelho.');
     }
+    for (const a of audios) if (freshAudio[a.id] && !(await guardarAudio({ ref: a, blob: freshAudio[a.id].blob }))) return;
     // Novo registro: usa o horário exato da criação. Na edição, o horário pode ser ajustado.
     const createdAt = entry ? new Date(`${date}T${time || '00:00'}:00`).toISOString() : now;
     const e: JournalEntry = {
@@ -351,6 +360,7 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
       content: content.trim(),
       tag,
       photos,
+      audios,
       prompt: answered,
       color,
       doc: hasFormat(doc) ? doc : null,
@@ -466,7 +476,7 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
         <Chips label="Etiqueta" value={tag} onChange={(v) => setTag(v === tag ? '' : v)} options={JOURNAL_TAGS.map((t) => ({ value: t, label: t }))} />
       </div>
       <div className="field">
-        <span className="field-label">Fotos {photos.length > 0 && <span className="muted small">({photos.length} de {MAX_PHOTOS})</span>}</span>
+        <span className="field-label">Fotos e áudio {photos.length > 0 && <span className="muted small">({photos.length} de {MAX_PHOTOS} fotos)</span>}</span>
         {photos.length > 0 && (
           <div className="photo-grid">
             {photos.map((p) => (
@@ -474,10 +484,39 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
             ))}
           </div>
         )}
-        {photos.length < MAX_PHOTOS && (
-          <button type="button" className="btn block" style={{ marginTop: photos.length ? 10 : 0 }} onClick={() => pick.current?.click()} disabled={busy}>
-            <Icon name="image" size={18} /> {busy ? 'Preparando fotos…' : 'Adicionar fotos'}
+        {audios.length > 0 && (
+          <ul className="audios" style={{ marginTop: photos.length ? 10 : 0 }}>
+            {audios.map((a) => (
+              <li key={a.id} className="audio-linha">
+                <Player audio={a} src={freshAudio[a.id]?.url} />
+                <IconButton icon="x" label="Tirar o áudio" onClick={async () => (await tirarAudio(a)) && setAudios((x) => x.filter((y) => y.id !== a.id))} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="diario-extras" style={{ marginTop: photos.length || audios.length ? 10 : 0 }}>
+          {photos.length < MAX_PHOTOS && (
+            <button type="button" className="btn" onClick={() => pick.current?.click()} disabled={busy}>
+              <Icon name="image" size={18} /> {busy ? 'Preparando…' : 'Adicionar fotos'}
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => setGravar(true)}>
+            <Icon name="mic" size={18} /> Gravar áudio
           </button>
+        </div>
+        {gravar && (
+          <Gravador
+            title="Áudio do registro"
+            semTitulo
+            saveLabel="Pôr no registro"
+            onClose={() => setGravar(false)}
+            onSave={(g) => {
+              setFreshAudio((x) => ({ ...x, [g.ref.id]: { blob: g.blob, url: URL.createObjectURL(g.blob) } }));
+              setAudios((x) => [...x, g.ref]);
+              setGravar(false);
+              return true;
+            }}
+          />
         )}
         <input ref={pick} type="file" accept="image/*" multiple hidden onChange={addPhotos} />
       </div>

@@ -1,5 +1,5 @@
 /**
- * N9.3: fotos do Diário e anexos (PDF e imagem, N9.3b) guardados à parte dos dados.
+ * N9.3: fotos do Diário, anexos (PDF e imagem, N9.3b) e áudios (M56.1, `audios.ts`) guardados à parte dos dados.
  * Os dados só têm a referência (`{ id, type, w, h }`); o arquivo fica no aparelho (IndexedDB) e,
  * com a conta Google ligada, no Drive (pasta escondida, `arquivo-<id>`).
  * Como a referência é um item com id, apagar a foto (ou o registro) entra nas exclusões e a
@@ -39,8 +39,9 @@ export function normalizeFiles(raw: unknown): FileRef[] {
 export function referencedFiles(d: AppData): Set<string> {
   const ids = new Set<string>();
   for (const e of d.journal) for (const p of e.photos) ids.add(p.id);
-  const add = (files?: FileRef[]) => files?.forEach((f) => ids.add(f.id));
-  for (const n of d.study.notebooks) for (const p of n.pages) add(p.files);
+  const add = (files?: { id: string }[]) => files?.forEach((f) => ids.add(f.id));
+  for (const n of d.study.notebooks) for (const p of n.pages) (add(p.files), add(p.audios));
+  for (const x of [...d.notes, ...d.journal]) add(x.audios);
   for (const m of d.career.meetings) add(m.files);
   for (const j of d.career.jobs) add(j.files);
   return ids;

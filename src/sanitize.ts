@@ -4,6 +4,7 @@
  * ou separado quando falta o essencial (ex.: despesa sem valor ou sem data).
  * Os separados não somem: ficam guardados em `legacy.descartados` e vão junto no backup.
  */
+import { normalizeAudios } from './audios.ts';
 import { fixColor } from './noteColors.ts';
 import { fixDoc } from './richText.ts';
 import type { CalendarEvent, Category, CreditCard, Expense, EventSeries, ExpenseSeries, Income, IncomeSeries, JournalEntry, Note, Task } from './types.ts';
@@ -156,6 +157,7 @@ export function fixNote(r: Rec, now: string): Note {
     checklist: r.checklist === true,
     remindAt: typeof r.remindAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.remindAt) ? r.remindAt : '',
     doc: fixDoc(r.doc),
+    audios: normalizeAudios(r.audios),
   } as Note;
 }
 
@@ -178,6 +180,7 @@ export function fixJournal(r: Rec, now: string): JournalEntry {
           .filter((p): p is Rec => typeof p === 'object' && p !== null && typeof (p as Rec).id === 'string' && (p as Rec).id !== '')
           .map((p) => ({ id: p.id as string, type: str(p.type) || 'image/jpeg', w: Number(p.w) || 0, h: Number(p.h) || 0 }))
       : [],
+    audios: normalizeAudios(r.audios),
     doc: fixDoc(r.doc),
     updatedAt: stamp(r.updatedAt, createdAt),
   } as JournalEntry;

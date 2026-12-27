@@ -11,6 +11,7 @@ import { slimRoute, trackKm, type Track } from '../gps';
 import { RouteMap, useGps, type Gps, type GpsSignal } from './Caminho';
 import type { PracticeSession, WalkPrefs } from '../types';
 import { todayISO, uid } from '../utils';
+import { useAwake } from '../awake';
 import { ask, Chips, Fullscreen, Icon, keepOpenAfterBack, notify, Pill, Sheet, Toggle, type IconName } from '../ui';
 import { stretchFigure } from '../bonecos';
 import { amountText, homeWorkout } from '../treinos';
@@ -745,37 +746,6 @@ const vibrate = (pattern: number | number[]) => {
     /* sem vibração */
   }
 };
-
-/** Mantém a tela acesa enquanto `on`. O navegador solta ao trocar de app; ao voltar, pede de novo. Devolve se está acesa. */
-function useAwake(on: boolean): boolean {
-  const [awake, setAwake] = useState(false);
-  useEffect(() => {
-    if (!on || !navigator.wakeLock) return;
-    let lock: WakeLockSentinel | null = null;
-    let gone = false;
-    const hold = async () => {
-      if (gone || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
-      try {
-        const next = await navigator.wakeLock.request('screen');
-        if (gone) return void next.release();
-        lock = next;
-        setAwake(true);
-        next.addEventListener('release', () => !gone && setAwake(false));
-      } catch {
-        /* bateria fraca ou sem permissão: segue sem */
-      }
-    };
-    void hold();
-    document.addEventListener('visibilitychange', hold);
-    return () => {
-      gone = true;
-      document.removeEventListener('visibilitychange', hold);
-      void lock?.release();
-      setAwake(false);
-    };
-  }, [on]);
-  return awake;
-}
 
 type WalkProps = RunProps & { unsaved: RefObject<boolean>; onStretch: (s: NewSession) => void };
 

@@ -22,7 +22,7 @@ export function ArquivoPage() {
   // Itens de uma importação desfeita: escolher o arquivo de novo traz todos, sem tratá-los como excluídos.
   const [undone, setUndone] = useState<string[]>([]);
   const mine = useMemo(() => countText(studyCounts(full.study)), [full.study]);
-  const attached = full.study.books.length > 0 || full.study.notebooks.some((n) => n.pages.some((p) => !!p.files?.length));
+  const attached = full.study.books.length > 0 || full.study.notebooks.some((n) => n.pages.some((p) => !!p.files?.length || !!p.audios?.length));
   const make = () => new Blob([studyFile(full, nowISO())], { type: 'application/json' });
 
   function save() {
@@ -76,7 +76,7 @@ export function ArquivoPage() {
                 Pronto: está nos downloads. No outro aparelho, abra esta mesma tela e escolha o arquivo.
               </p>
             )}
-            {attached && <p className="muted small">Os PDFs, livros e outros arquivos anexados não vão junto: ficam neste aparelho e no seu Drive, se a conta Google estiver ligada.</p>}
+            {attached && <p className="muted small">Os PDFs, livros, áudios e outros arquivos anexados não vão junto: ficam neste aparelho e no seu Drive, se a conta Google estiver ligada.</p>}
           </>
         )}
       </section>

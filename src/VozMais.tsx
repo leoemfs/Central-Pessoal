@@ -11,8 +11,10 @@ import { repeatText } from './repete';
 import { EventForm } from './modules/Agenda';
 import { EntryForm } from './modules/Diario';
 import { TaskForm } from './modules/Tarefas';
+import { GravarNota, podeGravar } from './Gravador';
 import { ExpenseForm } from './modules/financas/ExpenseForm';
 import { IncomeForm } from './modules/financas/Receitas';
+import { go } from './router';
 import { useStore } from './store';
 import type { AppData } from './types';
 import { Icon, notify, Sheet, type IconName } from './ui';
@@ -79,6 +81,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const [plus, setPlus] = useState<DOMRect | null>(null);
   const [frase, setFrase] = useState<string | null>(null);
   const [form, setForm] = useState<Entendido | null>(null);
+  const [gravar, setGravar] = useState(false);
   const ctl = useRef<{ pronto: () => void; cancelar: () => void } | null>(null);
 
   useEffect(() => {
@@ -125,10 +128,13 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     };
     ctl.current = { pronto, cancelar };
 
+    // M56.1: sem internet não dá para entender a fala, mas dá para gravar.
+    const semFala = (t: string, d: string) => (podeGravar() ? notify(t, 'Mas dá para gravar uma nota em áudio.', { action: { label: 'Gravar', fn: () => setGravar(true) } }) : notify(t, d));
+
     const comeca = (el: HTMLElement) => {
       const Motor = motor();
-      if (!Motor) return notify('Este navegador não entende a fala', 'Use o Chrome, ou toque no + para escrever.');
-      if (!navigator.onLine) return notify(...ERROS.network);
+      if (!Motor) return semFala('Este navegador não entende a fala', 'Use o Chrome, ou toque no + para escrever.');
+      if (!navigator.onLine) return semFala(...ERROS.network);
       const rec = new Motor();
       rec.lang = 'pt-BR';
       rec.continuous = true;
@@ -145,6 +151,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       rec.onerror = (e) => {
         if (s.fim || e.error === 'aborted' || e.error === 'no-speech') return;
         encerra();
+        if (e.error === 'network') return semFala(...ERROS.network);
         const [t, d] = ERROS[e.error] ?? ['Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.'];
         notify(t, d);
       };
@@ -314,6 +321,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
           }}
         />
       )}
+      {gravar && <GravarNota onClose={() => setGravar(false)} onSaved={(id) => notify('Nota em áudio guardada', 'Está em Notas.', { action: { label: 'Abrir', fn: () => go(`arquivo/abrir-${id}`) } })} />}
       {form?.tipo === 'despesa' && <ExpenseForm preset={form} onClose={fecha} />}
       {form?.tipo === 'receita' && <IncomeForm preset={form} onClose={fecha} />}
       {form?.tipo === 'tarefa' && <TaskForm preset={form} onClose={fecha} />}

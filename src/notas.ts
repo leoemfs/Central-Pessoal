@@ -32,7 +32,7 @@ export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<
   return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, ...extra };
 }
 
-export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim();
+export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim() && !n.audios?.length;
 
 const byPinThenDate = (a: Note, b: Note) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt);
 

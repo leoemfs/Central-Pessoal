@@ -229,10 +229,10 @@ export function moodJournal(d: Pick<AppData, 'moods' | 'journal'>, day: string):
 /** O texto de hoje como está no Diário (pode ter sido editado lá). */
 export const moodText = (d: Pick<AppData, 'moods' | 'journal'>, day: string): string => moodJournal(d, day)?.content ?? (d.moods[day]?.journalId ? '' : (d.moods[day]?.note ?? ''));
 
-/** O registro ganhou formatação ou fotos no Diário: só se edita lá (um campo simples apagaria isso). */
+/** O registro ganhou formatação, fotos ou áudio no Diário: só se edita lá (um campo simples apagaria isso). */
 export function onlyInJournal(d: Pick<AppData, 'moods' | 'journal'>, day: string): boolean {
   const e = moodJournal(d, day);
-  return !!e && (hasFormat(e.doc) || e.photos.length > 0);
+  return !!e && (hasFormat(e.doc) || e.photos.length > 0 || !!e.audios?.length);
 }
 
 /** Anotação do humor: cria (ou atualiza) um registro no Diário com a etiqueta "Humor". `at`: data e hora do registro novo. */

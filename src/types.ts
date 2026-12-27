@@ -158,6 +158,8 @@ export interface Note {
   remindAt: string;
   /** E82: formatação do texto (negrito, listas…); `content` segue como texto simples. null = sem. */
   doc: RichNode | null;
+  /** M56.1: áudios gravados na nota. */
+  audios?: AudioRef[];
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */
@@ -180,6 +182,20 @@ export interface FileRef {
   size: number;
 }
 
+/** M56.1: áudio gravado no app, guardado como as fotos (aparelho e Drive); aqui só a referência. */
+export interface AudioRef {
+  id: string;
+  name: string;
+  /** audio/webm (Android e computador) ou audio/mp4 (iPhone). */
+  type: string;
+  /** Tamanho em bytes. */
+  size: number;
+  /** Duração em segundos (o arquivo gravado não traz). */
+  secs: number;
+  /** Desenho da onda: um algarismo de 0 a 9 por barrinha. */
+  peaks: string;
+}
+
 export interface JournalEntry {
   id: string;
   /** Data e hora do registro (ISO). Preenchida automaticamente. */
@@ -191,6 +207,8 @@ export interface JournalEntry {
   tag: string;
   /** Fotos do registro (N9.3). */
   photos: Photo[];
+  /** M56.1: áudios gravados no registro. */
+  audios?: AudioRef[];
   /** M44: pergunta do dia respondida ('' = escrito livre). */
   prompt?: string;
   /** M51: cor do registro (id de NOTE_COLORS); '' = sem cor. */
@@ -1035,6 +1053,8 @@ export interface StudyPage {
   quizDone: string | null;
   /** N9.3b: PDFs e imagens anexados à página. */
   files?: FileRef[];
+  /** M56.1: áudios gravados na página. */
+  audios?: AudioRef[];
   updatedAt: string;
 }
 

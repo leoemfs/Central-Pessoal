@@ -16,6 +16,7 @@ import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
 import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
+import { AudiosCard } from '../Audios';
 import { Cols } from '../../Cols';
 import { DualProgress, NbTile, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
@@ -350,6 +351,12 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             </p>
           )}
         </section>
+
+        <AudiosCard
+          key={`a-${page.id}`}
+          audios={page.audios ?? []}
+          onChange={(fn, log) => savePage(page.id, (p) => ({ ...p, audios: fn(p.audios ?? []) }), `${log} em ${page.name}`)}
+        />
 
         <AnexosCard
           key={page.id}
