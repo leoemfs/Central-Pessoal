@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.360.2', date: '27/12', items: [
+    '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
+  ] },
   { version: '0.360.1', date: '27/12', items: [
     '**Menu do celular:** com **Guardados** à mostra, os nomes dos atalhos não quebram mais no meio (Sincronizar e Guardados).',
     '**Início:** ao guardar um módulo em **Configurações › Ajustes dos módulos**, todos os widgets dele somem do Início. Voltou o módulo, eles voltam no mesmo lugar.',
