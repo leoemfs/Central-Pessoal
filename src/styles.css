@@ -19698,6 +19698,146 @@ button.row-link {
 .voz-rows dd.miss {
   color: var(--orange, #f97316);
 }
+/* M56.1: notas em áudio (player, gravador e a linha nos cartões). */
+.au-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--raised-border);
+  border-radius: 16px;
+  background: var(--raised);
+}
+.au-player.wait { color: var(--muted); }
+.au-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.au-mid { flex: 1; min-width: 0; }
+.au-track { position: relative; display: block; height: 30px; }
+.au-track input {
+  position: absolute;
+  inset: -7px 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.au-track:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.au-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+.au-wave i {
+  flex: 1;
+  min-width: 1px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.au-wave i.on { background: var(--accent); }
+.au-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.au-speed {
+  flex: none;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.au-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.au-line > .icon { flex: none; color: var(--accent-text); }
+.au-line .au-wave { flex: 1; height: 14px; }
+.note-card[class*='nc-'] .au-line,
+.note-card[class*='nc-'] .au-line > .icon { color: inherit; }
+.au-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.au-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.au-name > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 0.93rem; }
+.au-name + .au-player { margin-top: 2px; }
+.au-edit { display: flex; align-items: center; gap: 4px; }
+.au-edit .au-player { flex: 1; min-width: 0; margin: 0; }
+.au-rec { display: grid; justify-items: center; gap: 6px; padding: 8px 0 14px; }
+.au-time { font-size: 3.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.au-state { margin: 0; }
+.au-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: au-blink 1.4s ease-in-out infinite;
+}
+@keyframes au-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .au-dot { animation: none; } }
+.au-live {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  height: 72px;
+  margin: 12px 0;
+}
+.au-live i { flex: 1; border-radius: 2px; background: var(--accent); }
+.au-live.off i { background: var(--border-strong); }
+.au-ctl { display: flex; justify-content: space-around; width: 100%; max-width: 360px; }
+.au-ctl button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.au-ctl button > span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid var(--raised-border);
+  background: var(--raised);
+  color: var(--text);
+}
+.au-ctl button.ok > span { background: var(--accent); color: var(--on-accent); }
+.au-ctl button:disabled { opacity: 0.45; }
+
 /* M81: "Escreva qualquer coisa…", a primeira linha dos menus do +. */
 .esc-open {
   display: flex;

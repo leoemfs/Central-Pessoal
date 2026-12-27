@@ -23,6 +23,7 @@ import { CardScreen } from '../Cards';
 import { FIRST_CLASS, POSES, poseVideoKey, SWITCH_SIDE, switchSide, YOGA, yogaCue } from '../yoga';
 import { YogaCard } from './Yoga';
 import { exerciseCue, nextSound, restCue, soundLabel, spoken, stretchCue, TEN_LEFT, tenLeft, type PracticeSound } from '../voz';
+import { useAwake } from '../useAwake';
 
 export type Practice =
   | { kind: 'med'; minutes: number }
@@ -745,37 +746,6 @@ const vibrate = (pattern: number | number[]) => {
     /* sem vibração */
   }
 };
-
-/** Mantém a tela acesa enquanto `on`. O navegador solta ao trocar de app; ao voltar, pede de novo. Devolve se está acesa. */
-function useAwake(on: boolean): boolean {
-  const [awake, setAwake] = useState(false);
-  useEffect(() => {
-    if (!on || !navigator.wakeLock) return;
-    let lock: WakeLockSentinel | null = null;
-    let gone = false;
-    const hold = async () => {
-      if (gone || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
-      try {
-        const next = await navigator.wakeLock.request('screen');
-        if (gone) return void next.release();
-        lock = next;
-        setAwake(true);
-        next.addEventListener('release', () => !gone && setAwake(false));
-      } catch {
-        /* bateria fraca ou sem permissão: segue sem */
-      }
-    };
-    void hold();
-    document.addEventListener('visibilitychange', hold);
-    return () => {
-      gone = true;
-      document.removeEventListener('visibilitychange', hold);
-      void lock?.release();
-      setAwake(false);
-    };
-  }, [on]);
-  return awake;
-}
 
 type WalkProps = RunProps & { unsaved: RefObject<boolean>; onStretch: (s: NewSession) => void };
 

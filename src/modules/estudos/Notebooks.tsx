@@ -16,6 +16,7 @@ import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
 import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
+import { AudiosCard } from '../Audio';
 import { Cols } from '../../Cols';
 import { DualProgress, NbTile, NewMapSheet, NotebookSheet, nowISO, Path, SourceCard, SourceSheet, StatusPill, trackCrumbs, useStudy } from './shared';
 
@@ -358,6 +359,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           files={page.files ?? []}
           onChange={(fn, log) => savePage(page.id, (p) => ({ ...p, files: fn(p.files ?? []) }), `${log} em ${page.name}`)}
         />
+        {/* M56.1 */}
+        <AudiosCard key={`au-${page.id}`} audios={page.audios ?? []} onChange={(fn, log) => savePage(page.id, (p) => ({ ...p, audios: fn(p.audios ?? []) }), `${log} em ${page.name}`)} />
 
         <section className="card">
           <div className="card-head">

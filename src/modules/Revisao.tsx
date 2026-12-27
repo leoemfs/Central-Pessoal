@@ -94,6 +94,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
       content: existing ? `${existing.content}\n\n${parts.join('\n\n')}` : parts.join('\n\n'),
       tag: 'Revisão',
       photos: existing?.photos ?? [],
+      audios: existing?.audios ?? [],
       updatedAt: now,
     };
     update(upsert('journal', entry));
