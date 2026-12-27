@@ -178,7 +178,7 @@ export function Ajustes({ route }: ViewProps) {
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();
       removePin(); // sem a conta, um PIN esquecido não teria volta
-      replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme } });
+      replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme, startedAt: data.settings.startedAt } });
       setMessage({ tone: 'green', text: 'Todos os dados foram apagados.' });
     }
   }

@@ -29,7 +29,7 @@ import { Cols } from '../../Cols';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /biblioteca/aprender[/:tema] (M83) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {
@@ -42,7 +42,7 @@ export function Estudos({ route }: ViewProps) {
   let fab = true;
   switch (kind) {
     case 'biblioteca':
-      page = <BibliotecaPage key={k} start={a === 'materiais' || a === 'livros' ? a : 'cursos'} />;
+      page = <BibliotecaPage key={k} start={a === 'materiais' || a === 'livros' || a === 'aprender' ? a : 'cursos'} ask={a === 'aprender' ? b : ''} askN={route.n} setExtra={setExtra} />;
       break;
     case 'area':
       page = <AreaPage key={k} id={a} />;
@@ -68,7 +68,7 @@ export function Estudos({ route }: ViewProps) {
       break;
     case 'fontes':
       // M71b: Fontes virou a aba Materiais da Biblioteca; o endereço antigo abre lá.
-      page = <BibliotecaPage start="materiais" />;
+      page = <BibliotecaPage start="materiais" setExtra={setExtra} />;
       break;
     case 'musicas':
       // M70: Músicas de estudo.
@@ -96,12 +96,12 @@ export function Estudos({ route }: ViewProps) {
       fab = false;
       break;
     case 'importar-curso':
-      page = <ImportCoursePage />;
+      page = <ImportCoursePage key={k} wishId={a.startsWith('tema-') ? a.slice(5) : ''} />;
       fab = false;
       break;
     case 'cursos':
       // A antiga tela "Meus cursos" (M36) virou ícones na própria Biblioteca (M38).
-      page = <BibliotecaPage />;
+      page = <BibliotecaPage setExtra={setExtra} />;
       break;
     case 'importar':
       // Link direto para um pacote publicado com o app: #/estudos/importar/<nome>.
@@ -123,7 +123,7 @@ export function Estudos({ route }: ViewProps) {
           <Icon name="plus" size={26} />
         </button>
       )}
-      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={kind === 'notebook' || kind === 'notebooks' || kind === 'musicas' ? extra : undefined} />}
+      {menu && <CreateMenu onClose={() => setMenu(false)} onPick={create.pick} extra={['notebook', 'notebooks', 'musicas', 'biblioteca', 'fontes', 'cursos'].includes(kind) ? extra : undefined} />}
       {create.sheet}
     </>
   );
@@ -145,6 +145,7 @@ function Home() {
   const revs = useMemo(() => reviewsToday(study, today), [study, today]);
   const lastNb = [...study.notebooks].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
   const todayFocus = focusMinutes(study.focus, todayISO());
+  const wishes = study.wishes.filter((w) => !w.doneAt).length;
   /** "Estudar agora" (M72e): como na página do curso: marca Estudando, liga o Foco e abre o texto do tópico. */
   function studyNow() {
     if (!next?.topicId || !next.topic) return;
@@ -180,11 +181,18 @@ function Home() {
           </a>
         </div>
         <div className="st-shortcuts">
-          <a className="st-shortcut wide" href="#/estudos/foco">
+          <a className="st-shortcut" href="#/estudos/foco">
             <Icon name="timer" size={22} />
             <span>
               <strong>Foco</strong>
               <small>{todayFocus ? `${formatMinutes(todayFocus)} hoje` : 'Pomodoro e cronômetro'}</small>
+            </span>
+          </a>
+          <a className="st-shortcut" href="#/estudos/biblioteca/aprender">
+            <Icon name="bulb" size={22} />
+            <span>
+              <strong>Quero aprender</strong>
+              <small>{wishes ? `${wishes} ${wishes === 1 ? 'tema' : 'temas'}` : 'Temas para depois'}</small>
             </span>
           </a>
           <a className="st-shortcut" href="#/estudos/biblioteca/materiais">

@@ -25,7 +25,7 @@ import { MedsWidget, SleepWidget, WaterWidget } from './SaudeWidgets';
 import { PinnedLists } from './Listas';
 import { ListWidget } from './ListWidgets';
 import { isListWidget, listWidgetId, widgetLists } from '../listWidgets';
-import { JournalRhythmCard, SetupInvite } from './Montagem';
+import { JournalRhythmCard, JourneyInvite, SetupInvite } from './Montagem';
 import { OfflineCard } from './Pessoas';
 import { WidgetHintCard } from './SugestaoWidgets';
 import { isHidden } from '../setup';
@@ -117,6 +117,9 @@ export function useHomeCards(): { cards: CardDef[]; extra: ReactNode } {
     ) },
     { id: 'montagem', label: 'Monte o app do seu jeito', node: (
       <SetupInvite />
+    ) },
+    { id: 'jornadaligar', label: 'Convite da Jornada', node: (
+      <JourneyInvite />
     ) },
     { id: 'sugestao', label: 'Sugestão de widgets', node: (
       <WidgetHintCard />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { go } from '../../router';
 import { usePageMenu } from '../../PageMenu';
 import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
@@ -16,6 +16,7 @@ import { CourseCta, DeleteSheet } from './Cursos';
 import { ProvaSheet } from './Quiz';
 import { useMateriais } from './Materiais';
 import { useLivros } from './Livros';
+import { useQueroAprender, type WishExtra } from './QueroAprender';
 import { AreasSheet, NotebookSheet, nowISO, Path, SourceCard, StatusPill, TrackSheet, trackCrumbs, useStudy } from './shared';
 import { Cols } from '../../Cols';
 
@@ -85,16 +86,23 @@ function RowActions({ name, archived, onArchive, onDelete }: { name: string; arc
   );
 }
 
-type LibTab = 'cursos' | 'livros' | 'materiais';
+type LibTab = 'cursos' | 'livros' | 'materiais' | 'aprender';
 
 /** Um cartão de curso ou área na Biblioteca (M71a). */
 type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; done: number; total: number; onDelete?: () => void };
 
-export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
+/** `ask`/`askN`: tema de Quero aprender pedido pelo endereço. `setExtra`: o que o + ganha na aba aberta. */
+export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra }: { start?: LibTab; ask?: string; askN?: number; setExtra: (x: WishExtra[] | undefined) => void }) {
   const { study, lib, set } = useStudy();
   const [tab, setTab] = useState<LibTab>(start);
   const mat = useMateriais();
   const livros = useLivros();
+  const quero = useQueroAprender(ask, askN);
+  useEffect(() => {
+    setExtra(tab === 'aprender' ? quero.extra : undefined);
+    return () => setExtra(undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
   const [filter, setFilter] = useState('todas');
   const [areas, setAreas] = useState(false);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
@@ -231,7 +239,7 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
         title="Biblioteca"
         tabs={
           <>
-            <Segmented label="Biblioteca" swipe value={tab} onChange={setTab} options={[{ value: 'cursos', label: 'Cursos' }, { value: 'livros', label: 'Livros' }, { value: 'materiais', label: 'Materiais' }]} />
+            <Segmented label="Biblioteca" swipe value={tab} onChange={setTab} options={[{ value: 'cursos', label: 'Cursos' }, { value: 'livros', label: 'Livros' }, { value: 'materiais', label: 'Materiais' }, { value: 'aprender', label: 'Quero aprender' }]} />
             {tab === 'cursos' && chips.length > 1 && (
               <div className="chips cat-chips" role="group" aria-label="Categorias">
                 {chips.map((c) => (
@@ -243,6 +251,7 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
             )}
             {tab === 'livros' && livros.chips}
             {tab === 'materiais' && mat.chips}
+            {tab === 'aprender' && quero.chips}
           </>
         }
       />
@@ -250,6 +259,8 @@ export function BibliotecaPage({ start = 'cursos' }: { start?: LibTab }) {
       {tab === 'livros' && livros.body}
       {livros.sheets}
       {tab === 'materiais' && mat.body}
+      {tab === 'aprender' && quero.body}
+      {quero.sheets}
 
       {tab === 'cursos' && (
         <>

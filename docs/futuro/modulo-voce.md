@@ -141,7 +141,7 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 - **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
 - Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
 
-## Seu retrato: um analista de você (M62, ideia de 08/12; feito: M62a na v0.357.0, M62b e M62c na v0.358.0)
+## Seu retrato: um analista de você (M62, ideia de 08/12; feito: M62a na v0.357.0, M62b e M62c na v0.360.0)
 > **Como ficou o M62a (v0.357.0, 27/12).** Prévia: `docs/previas/m62a-seu-retrato.png` (substitui a de 08/12 nessa parte).
 > - **Onde:** cartão **Seu retrato** em Evolução › Perfil, abaixo do nome (até 3 frases, as mais fortes, com pelo menos uma de cada bloco; sem frase, não aparece), e a tela `#/voce/retrato`, com **Humor** e **Hábitos**. Regras em `src/retrato.ts` (com teste), tela em `src/modules/VoceRetrato.tsx`.
 > - **Janela:** últimos 3 meses (`RETRATO_DAYS`), ou desde "Esquecer o que percebeu".
@@ -153,7 +153,7 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 > - **Fora, de propósito:** hábito mais firme e humor por atividade (já estão em O app percebeu); hora em que mais conclui (hábito com um toque não guarda a hora); o motivo de ter parado (o app não sabe).
 > - **Ligações:** só lê Humor, Sono, Finanças, hábitos e práticas; sem aviso no sino, widget ou Jornada. Valem as chaves de Inteligência (Humor; O que você mais faz; O que fica para trás; Sugestões das finanças, para o gasto) e módulo guardado ou trancado não aparece. "Não é bem assim" guarda o id em `profile.notSo`, com o começo `retrato:`.
 
-> **Como ficaram o M62b e o M62c (v0.358.0, 27/12).** Prévia: `docs/previas/m62bc-seu-retrato.png`. Regras em `src/retratoVivido.ts` (com teste).
+> **Como ficaram o M62b e o M62c (v0.360.0, 27/12).** Prévia: `docs/previas/m62bc-seu-retrato.png`. Regras em `src/retratoVivido.ts` (com teste).
 > - **Conquistas** (desde o começo, ou desde "Esquecer"): metas alcançadas, caixinhas completas e estudos terminados, os mesmos de Sua história (`conquests` em `src/ficha.ts`). A lista e os totais ficam só lá, com o botão **Ver em Sua história**. Três frases, cada uma com 3 ou mais:
 >   - **Tempo até a meta:** o do meio, se 60% levam entre metade e o dobro dele. Meta criada no dia em que ficou pronta não conta.
 >   - **No prazo:** metas e caixinhas com prazo; a que passou da data sem ficar pronta entra na conta. Só fala com 60% ou mais a tempo (abaixo disso, fica quieto).
