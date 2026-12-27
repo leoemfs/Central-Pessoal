@@ -3,6 +3,7 @@
  * - `body.kb-open` enquanto um campo de texto está em uso com o teclado aberto: a barra de baixo e o + somem.
  * - `--kb`: altura do teclado que fica por cima da página (0 quando o navegador já encolhe a tela),
  *   para a barra de formatação do editor ficar colada em cima do teclado.
+ * - `--vvh`: altura que sobra à vista (M81: a folha Escrever cabe inteira acima do teclado).
  */
 const EDITABLE = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=color]):not([type=file]), textarea, select, [contenteditable="true"]';
 
@@ -23,6 +24,7 @@ export function initKeyboard() {
     const open = tallest - (vv ? vv.height : window.innerHeight) > 150;
     const typing = open && isEditable(document.activeElement);
     document.documentElement.style.setProperty('--kb', `${covered}px`);
+    document.documentElement.style.setProperty('--vvh', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
     document.body.classList.toggle('kb-open', typing);
   };
   vv?.addEventListener('resize', update);

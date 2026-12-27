@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import type { JournalEntry, SpecialDate } from '../types';
@@ -188,6 +189,7 @@ function NewMenu({ onClose, onSpecial }: { onClose: () => void; onSpecial: () =>
   return (
     <Sheet title="Criar" onClose={onClose}>
       <div className="quick-list">
+        <EscreverLinha onOpen={onClose} />
         {items.map((it) => (
           <button key={it.title} type="button" className="tile" onClick={() => { onClose(); it.run(); }}>
             <span className="tile-icon"><Icon name={it.icon} /></span>

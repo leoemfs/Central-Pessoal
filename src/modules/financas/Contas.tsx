@@ -3,6 +3,7 @@
  * Contas: bancos, contas digitais e carteira, com saldo, extrato, ajuste e transferência.
  * Cartões: crédito (faturas) e vales (VR/VA), que antes moravam numa aba da casa de Finanças.
  */
+import { EscreverLinha } from '../../EscreverLinha';
 import { useMemo, useState } from 'react';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
@@ -63,6 +64,7 @@ export function Contas({ route }: ViewProps) {
       {addMenu && (
         <Sheet title="Adicionar em Contas" onClose={() => setAddMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setAddMenu(false)} />
             {ADD.map((a) => (
               <button key={a.id} type="button" className="tile" onClick={() => (setAddMenu(false), a.run())}>
                 <span className="tile-icon">

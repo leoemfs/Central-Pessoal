@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.361.0', date: '27/12', items: [
+    '**Escrever pelo +:** todo menu do **+** começa com **Escreva qualquer coisa…** Digite "32 mercado", "dentista sexta 15h" ou "comprar leite e ovos": o app mostra o que entendeu enquanto você escreve, e é só **Salvar**. **Trocar** muda o tipo, **Corrigir** abre a janela completa, e depois ainda dá para **Desfazer**.',
+    '**Jeito curto:** "uber 18,50", "salário 3000" e "500 ml de água" agora são entendidos sem "gastei" nem "reais", escrevendo ou falando no **+**.',
+    '**Segure o ícone do app** no celular (Android): atalhos **Escrever**, **Gasto** e **Fechar o dia**. Podem levar alguns dias para aparecer, até o celular atualizar o app.',
+    '**Compartilhar › MyKhaos** agora pergunta onde guardar: **Nota**, **Tarefa**, **Lista** ou **Filme ou série**. O mais provável já vem marcado, e o app lembra a sua última escolha em cada site.',
+  ] },
   { version: '0.360.2', date: '27/12', items: [
     '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
   ] },

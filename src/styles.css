@@ -19698,6 +19698,97 @@ button.row-link {
 .voz-rows dd.miss {
   color: var(--orange, #f97316);
 }
+/* M81: "Escreva qualquer coisa…", a primeira linha dos menus do +. */
+.esc-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--muted);
+  text-align: left;
+}
+.esc-open .icon {
+  flex: none;
+  color: var(--accent-text);
+}
+.sheet-backdrop.pop .quick-list .esc-open {
+  flex: none;
+  margin: 10px;
+  white-space: nowrap;
+}
+.sheet-backdrop.pop:has(.esc-open) .sheet {
+  width: min(290px, 100%);
+}
+/* Frase de ajuda em cima da lista (Nova meta): com folga da borda. */
+.sheet-backdrop.pop:has(.esc-open) .sheet-body > p {
+  margin: 0 !important;
+  padding: 12px 16px 0;
+}
+.sheet-backdrop.pop:has(.quick-list) .esc-open + .tile {
+  border-top: 1px solid var(--border);
+}
+/* M81: folha Escrever: o que entendi em cima, o campo colado no teclado. */
+.esc-line {
+  display: flex;
+  gap: 10px;
+}
+.esc-line .input {
+  flex: 1;
+  min-width: 0;
+  border-color: var(--accent);
+}
+.esc-line .btn {
+  flex: none;
+}
+.esc-ex {
+  margin: 0;
+}
+.sheet:has(.esc-line) .sheet-body {
+  gap: 10px;
+}
+@media (max-width: 699px) {
+  .sheet-backdrop:has(.esc-line) {
+    padding-bottom: var(--kb, 0px);
+  }
+  .sheet:has(.esc-line) {
+    max-height: calc(var(--vvh, 94vh) - 12px);
+  }
+  .sheet:has(.esc-line) .sheet-head {
+    display: none;
+  }
+  .sheet:has(.esc-line) .sheet-body {
+    padding: 20px 16px 8px;
+  }
+  .sheet:has(.esc-line) .sheet-foot {
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 0;
+  }
+  body.kb-open .sheet:has(.esc-line) .sheet-foot {
+    padding-bottom: 12px;
+  }
+}
+/* M81: o que veio do Compartilhar do celular. */
+.gd-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.gd-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  color: var(--muted);
+}
 /* M27: o que o app entendeu da frase, embaixo do campo. */
 .er-read {
   font-size: 0.85rem;

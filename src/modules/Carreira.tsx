@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { useEffect, useState, type ReactNode } from 'react';
 import { webUrl } from '../links';
 import { CardScreen } from '../Cards';
@@ -393,6 +394,7 @@ export function CarreiraPage({ route }: ViewProps) {
       {menu && (
         <Sheet title="Criar em Carreira" onClose={() => setMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setMenu(false)} />
             <button type="button" className="tile" onClick={() => { setMenu(false); go('vagas/nova'); }}>
               <span className="tile-icon"><Icon name="send" /></span>
               <span className="tile-text"><strong>Nova vaga</strong><span className="muted">Empresa, cargo, etapa e próximo passo</span></span>

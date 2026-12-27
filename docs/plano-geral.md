@@ -73,14 +73,14 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | ~~**4H Sincronizar**~~ | ~~aviso "Sincronizar agora" no topo quando o acesso do Google vence~~ | P | ✔️ feito (v0.338.0, 24/12) |
 | **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
 | **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
-| **4K Rapidão e estudar com o Claude** | **M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app · **M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga (antes do **M55**) | M + M | 💡 |
+| **4K Rapidão e estudar com o Claude** | ~~**M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app~~ ✔️ v0.361.0 (27/12) · falta **M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga (antes do **M55**) | M + M | 💡 |
 
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |
 |---|---|---|---|
 | **5A Estudos** ✔️ | ~~**M73** organizar Meus notebooks~~ (feito, v0.343.0) · ~~**M78** índice flutuante no Notebook~~ (feito, v0.344.0) · ~~**M37b** exportar em Word~~ (feito, v0.345.0) · ~~**N11.4** exportar e importar só Estudos~~ (feito, v0.346.0) · ~~**N11.5** 7 testes de uso~~ (feito, v0.347.0) · ~~**N11.7** textos da Biblioteca~~ (encerrado em 25/12: o catálogo do app saiu da Biblioteca na v0.260.0, e os textos vêm dos cursos completos, 5B) | M cada | ✔️ feito |
 | **5B Cursos** | **M75** "Como o Central Pessoal foi feito" refeito (substitui o que faltava do **M31**) · **M32** Claude ✔️ (v0.347.2 e v0.348.2) · **M33** GitHub ✔️ (v0.348.1 e v0.348.4) · ~~**M39** Excel (partes 2 a 5)~~ ✔️ (v0.313.1 a v0.318.2) · ~~**M79** Inglês Completo, para todos (7 partes)~~ ✔️ (v0.321.1 a v0.340.0). **Feitas 15 de 18 sessões**; faltam as 3 do Central Pessoal. Ordem: Excel, Inglês, Claude, GitHub, Central Pessoal; ver [`cursos-completos.md`](futuro/cursos-completos.md) | uma parte por sessão (18) | ✅ aprovado, em andamento |
-| **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: **I9** receber do "Compartilhar" · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
+| **5C Android** | antes: C7 (Etapa 1; o I1 já foi feito) (o **I5** abrir pelo aviso já foi feito, v0.298.0) · **N4** o app · depois: ~~**I9** receber do "Compartilhar"~~ (feito sem o APK, no M81, v0.361.0) · **N4.1** gasto pela notificação do banco · **M35.3** caminhada com a tela apagada · Saúde do Google | G | ❓ |
 
 ## Etapa 6. Jornada (por último)
 | Pacote | Itens | Tam. | Situação |

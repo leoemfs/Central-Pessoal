@@ -1,10 +1,12 @@
 /**
  * M47 + M56.2: segurar o botão + e falar. Soltou, o app entende e mostra "O que entendi" para conferir;
  * arrastar até o ✕ cancela; tocar no + continua abrindo o menu. As regras da frase ficam em `falar.ts`.
+ * M81: a mesma folha serve para escrever (linha no topo dos menus do +, `EscreverLinha`), lendo a cada letra.
  * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
+import { ESCREVER } from './EscreverLinha';
 import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
 import { PAYMENT_LABEL } from './finance';
 import { repeatText } from './repete';
@@ -79,6 +81,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const [plus, setPlus] = useState<DOMRect | null>(null);
   const [frase, setFrase] = useState<string | null>(null);
   const [form, setForm] = useState<Entendido | null>(null);
+  const [escrever, setEscrever] = useState(false);
   const ctl = useRef<{ pronto: () => void; cancelar: () => void } | null>(null);
 
   useEffect(() => {
@@ -249,6 +252,12 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     };
   }, []);
 
+  useEffect(() => {
+    const abre = () => setEscrever(true);
+    window.addEventListener(ESCREVER, abre);
+    return () => window.removeEventListener(ESCREVER, abre);
+  }, []);
+
   // Trocou de tela (voltar do celular) no meio da fala: cancela.
   useEffect(() => () => ctl.current?.cancelar(), [screen]);
 
@@ -303,12 +312,14 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
           )}
         </div>
       )}
-      {frase !== null && (
+      {(frase !== null || escrever) && (
         <Entendi
+          key={frase === null ? 'escrever' : 'voz'}
           frase={frase}
-          onClose={() => setFrase(null)}
+          onClose={() => (setFrase(null), setEscrever(false))}
           onForm={(e) => {
             setFrase(null);
+            setEscrever(false);
             // Espera o cartão sair do histórico (voltar do celular) antes de abrir a janela seguinte.
             window.setTimeout(() => setForm(e), 140);
           }}
@@ -365,9 +376,11 @@ function linhas(d: AppData, e: Entendido): [string, string][] {
 /** Tipos corrigidos na janela completa; os outros corrigem a frase ali mesmo. */
 const TEM_JANELA: TipoVoz[] = ['despesa', 'receita', 'tarefa', 'compromisso', 'diario'];
 
-function Entendi({ frase: ouvida, onClose, onForm }: { frase: string; onClose: () => void; onForm: (e: Entendido) => void }) {
+/** `frase`: a que foi falada; null = a pessoa vai escrever, com o campo embaixo, colado no teclado. */
+function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onClose: () => void; onForm: (e: Entendido) => void }) {
   const { data, update } = useStore();
-  const [frase, setFrase] = useState(ouvida);
+  const escrevendo = ouvida === null;
+  const [frase, setFrase] = useState(ouvida ?? '');
   const [tipo, setTipo] = useState<TipoVoz | undefined>(undefined);
   const [trocar, setTrocar] = useState(false);
   const [editar, setEditar] = useState(false);
@@ -376,6 +389,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string; onClose: (
   const t = TIPOS.find((x) => x.id === e.tipo)!;
   const falha = falta(e);
   const janela = TEM_JANELA.includes(e.tipo);
+  const vazia = !frase.trim();
 
   const salvar = () => {
     const now = new Date().toISOString();
@@ -397,6 +411,83 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string; onClose: (
   };
   const corrigir = () => (janela ? onForm(e) : setEditar(true));
 
+  const tipos = (
+    <>
+      <div className="voz-got">
+        <Icon name={t.icon as IconName} size={20} />
+        <strong>{t.label}</strong>
+        {escrevendo && janela && !falha && (
+          <button type="button" className="btn soft small" onClick={corrigir}>Corrigir</button>
+        )}
+        <button type="button" className="btn soft small" aria-expanded={trocar} onClick={() => setTrocar((x) => !x)}>Trocar</button>
+      </div>
+      {trocar && (
+        <div className="chips wrap" role="radiogroup" aria-label="Tipo">
+          {TIPOS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={x.id === e.tipo} className={`chip-btn${x.id === e.tipo ? ' on' : ''}`} onClick={() => { setTipo(x.id); setTrocar(false); }}>
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+  const campos = (
+    <dl className="voz-rows">
+      {linhas(data, e).map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd className={v ? undefined : 'miss'}>{v || 'Falta'}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
+  if (escrevendo) {
+    const vai = () => (vazia ? undefined : !falha ? salvar() : janela ? corrigir() : undefined);
+    return (
+      <Sheet
+        title="Escrever"
+        onClose={onClose}
+        footer={
+          <form
+            className="esc-line"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              vai();
+            }}
+          >
+            <input
+              className="input"
+              value={frase}
+              autoFocus
+              autoComplete="off"
+              enterKeyHint="done"
+              aria-label="Escreva qualquer coisa"
+              placeholder="Escreva qualquer coisa…"
+              onChange={(ev) => {
+                setFrase(ev.target.value);
+                // Apagou tudo: o app volta a decidir o tipo.
+                if (!ev.target.value.trim()) setTipo(undefined);
+              }}
+            />
+            <button type="submit" className="btn primary" disabled={vazia || Boolean(falha && !janela)}>{!vazia && falha && janela ? 'Completar' : 'Salvar'}</button>
+          </form>
+        }
+      >
+        {vazia ? (
+          <p className="muted small esc-ex">"32 mercado" · "dentista sexta 15h" · "comprar leite e ovos" · "500 ml de água". O que não couber em nada vira nota.</p>
+        ) : (
+          <>
+            {tipos}
+            {campos}
+            {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+          </>
+        )}
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet
       title="O que entendi"
@@ -415,35 +506,13 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string; onClose: (
         </div>
       }
     >
-      <div className="voz-got">
-        <Icon name={t.icon as IconName} size={20} />
-        <strong>{t.label}</strong>
-        <button type="button" className="btn soft small" aria-expanded={trocar} onClick={() => setTrocar((x) => !x)}>Trocar</button>
-      </div>
-      {trocar && (
-        <div className="chips wrap" role="radiogroup" aria-label="Tipo">
-          {TIPOS.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={x.id === e.tipo} className={`chip-btn${x.id === e.tipo ? ' on' : ''}`} onClick={() => { setTipo(x.id); setTrocar(false); }}>
-              {x.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {tipos}
       {editar ? (
         <textarea className="input" rows={3} value={frase} autoFocus aria-label="Frase" onChange={(ev) => { setTipo(e.tipo); setFrase(ev.target.value); }} />
       ) : (
         <p className="voz-heard">"{frase}"</p>
       )}
-      {!(editar && e.tipo === 'nota') && (
-        <dl className="voz-rows">
-          {linhas(data, e).map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd className={v ? undefined : 'miss'}>{v || 'Falta'}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {!(editar && e.tipo === 'nota') && campos}
       {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
     </Sheet>
   );

@@ -31,6 +31,15 @@
 - Sem internet: só avisa (a nota em áudio é o M56.1). Práticas e rotinas por voz: M56.3.
 - Código: `src/VozMais.tsx` (gesto e cartão), `src/falar.ts`, `src/textoLivre.ts`, `src/vozHold.ts`. (`src/voz.ts` é outra coisa: a voz do áudio guiado, M58.)
 
+### Escrever pelo + (M81, v0.361.0, 27/12)
+Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevendo.
+- **Linha "Escreva qualquer coisa…"** no topo dos 12 menus do + (`EscreverLinha.tsx`). Telas em que o + abre direto um formulário (Agenda, Tarefas) não têm menu, então não têm a linha; as duas já têm o "Escreva do seu jeito".
+- **Folha Escrever** (`Entendi` sem `frase`, em `VozMais.tsx`): o campo fica embaixo, colado no teclado (`--kb` e `--vvh` em `keyboard.ts`), e o que o app entendeu aparece em cima a cada letra. Enter salva. Faltou categoria ou cartão: **Completar** abre a janela completa.
+- **Jeito curto** (`tipoCurto` em `falar.ts`, vale para a voz também): número numa ponta e, no resto, palavra conhecida, categoria da pessoa ou gasto que já existe; com centavos, basta o número. Dois números soltos, dia no futuro, mais de 7 palavras ou nada conhecido ("sala 12", "7 receitas rápidas"): continua nota.
+- **Atalhos do ícone** (Android): `#/inicio/escrever`, `#/financas/nova` e `#/diario/fechar`. O Chrome mostra só os 3 primeiros do `manifest.webmanifest`.
+- **Guardar no MyKhaos** (`guardar.ts`, `Guardar.tsx`, `compartilhado.ts`): o que vem do Compartilhar abre em `#/inicio/guardar`. Marcado de saída: a última escolha naquele site (só no aparelho); trailer, filme ou site de streaming → Filme; Instagram e TikTok, na 1ª vez → Filme (como era); 3 linhas curtas ou mais → Lista; coisa a fazer ou com dia → Tarefa; resto → Nota. A lista não guarda o link (a folha avisa).
+- **Ligações:** Finanças, Agenda, Tarefas, Notas, Diário, Listas e Água, pelos mesmos caminhos da voz. Sem aviso no sino, widget ou Jornada novos.
+
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).

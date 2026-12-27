@@ -132,7 +132,40 @@ export function lerAgua(texto: string): number | null {
   return Math.round(n * por);
 }
 
-export function qualTipo(frase: string, hoje: string): TipoVoz {
+/** Entradas que não se confundem com outra coisa ("salário 3000"); "projeto 2" e "presente 50" ficam de fora. */
+const ENTRADA_CURTA = /\b(?:salario|freela|freelas|freelance|bico|plantao|decimo|plr|dividendos?|rendimentos?)\b/;
+/** Só a quantidade e a palavra água: "500 ml de água", "água 2 copos". */
+const SO_AGUA = /^(?:(?:de|agua|hoje|mais|\s|[.,])+)$/;
+
+/**
+ * M81: o jeito curto de quem escreve com pressa, sem verbo nem "reais": "32 mercado", "uber 18,50", "salário 3000".
+ * O número fica numa ponta e o resto precisa dizer do que é (palavra conhecida, categoria sua ou gasto que já existe);
+ * com centavos, basta o número. "7 receitas rápidas" e "sala 12" continuam sendo nota.
+ */
+function tipoCurto(frase: string, hoje: string, d?: AppData): TipoVoz | null {
+  const t = semAcento(frase).trim();
+  const qtd = QTD_AGUA.exec(t);
+  if (qtd && /\bagua\b/.test(t) && SO_AGUA.test(t.replace(qtd[0], ' '))) return 'agua';
+  const pista = (x: string) => PISTAS.some(([re]) => re.test(x));
+  // "Uber" e "jantar" terminam como verbo, mas são gasto.
+  if (t.split(/\s+/).length > 7 || (FAZER.test(t) && !pista(t.split(/\s+/)[0]))) return null;
+  const data = acharData(frase, hoje, true);
+  if (data && data.date > hoje) return null;
+  const semData = data ? semTrechos(frase, [data.span]).trim() : frase.trim();
+  const u = semAcento(semData);
+  const valor = /^(?:r\$\s*)?\d/.test(u) || /\d$/.test(u.replace(PAGO, ' ').trim()) ? lerValor(semData, true) : null;
+  if (!valor || valor.cents <= 0) return null;
+  const nome = limpar(semArtigo(semTrechos(semData, [valor.span])));
+  // Sem nome, ou com outro número solto ("curso 2 aula 5"): não dá para ter certeza.
+  if (!/[a-z]{2}/.test(semAcento(nome)) || /(?:^|\s)\d+(?:\s|$)/.test(nome)) return null;
+  if (ENTRADA_CURTA.test(u)) return 'receita';
+  const centavos = /\d,\d{2}(?!\d)/.test(u);
+  const conhecido = pista(u) || (d ? categoriaDe(d, semData, nome) !== null : false);
+  return centavos || conhecido ? 'despesa' : null;
+}
+
+/** `d`: com os dados da pessoa, o jeito curto reconhece também as categorias e os gastos dela. */
+export function qualTipo(frase: string, hoje: string, d?: AppData): TipoVoz {
   const t = semAcento(frase.normalize('NFC'));
   const livre = lerTexto(frase, hoje);
   const comeco = COMECO.find(([, re]) => re.test(t))?.[0];
@@ -146,6 +179,8 @@ export function qualTipo(frase: string, hoje: string): TipoVoz {
   if (VERBO_GASTO.test(t) && (lerValor(frase, true) || /^\s*(?:eu\s+)?(?:gastei|paguei)\b/.test(t))) return 'despesa';
   if (DIARIO.test(t)) return 'diario';
   if (livre.time) return 'compromisso';
+  const curto = tipoCurto(frase, hoje, d);
+  if (curto) return curto;
   if (livre.date) return FAZER.test(t) ? 'tarefa' : 'compromisso';
   if (lerValor(frase, false) && !FAZER.test(t)) return 'despesa';
   return 'nota'; // nada se perde
@@ -329,7 +364,7 @@ function lerCompras(d: AppData, frase: string): Entendido {
 /** Lê a frase. `tipo`: escolhido pela pessoa em "Trocar"; sem ele, o app decide. */
 export function entender(d: AppData, bruta: string, hoje: string, tipo?: TipoVoz): Entendido {
   const frase = bruta.normalize('NFC').trim().replace(/\s+/g, ' ');
-  const k = tipo ?? qualTipo(frase, hoje);
+  const k = tipo ?? qualTipo(frase, hoje, d);
   switch (k) {
     case 'despesa':
       return lerDespesa(d, frase, hoje);
