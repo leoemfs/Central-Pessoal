@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.355.2', date: '27/12', items: [
+    '**Menos aviso do Google:** a faixa **O acesso ao Google venceu** agora aparece só no **Início**, no máximo **uma vez por dia**. Fechou no **X**, só volta amanhã. Para sincronizar a qualquer hora, puxe a barra de baixo para cima e toque em **Sincronizar**.',
+  ] },
   { version: '0.355.0', date: '26/12', items: [
     '**Sugestões em mais lugares:** em **Notas**, uma nota curta como "Dentista terça 15h" pode ir para a **Agenda**, e uma lista de compras, para **Listas**. Em **Finanças › Despesas**, o gasto que se repete 3 meses pode virar **conta fixa**, e a categoria acima do normal, ganhar um **limite**. Em **Corpo e mente › Hábitos**, dá para **tirar o dia que não dá certo** ou **pausar por 1 semana**. Nada muda sem você tocar, e dá para **Desfazer**.',
     '**No Início**, continuam no máximo 2 por dia. O que tem dia marcado vem primeiro; depois, uma de cada assunto.',

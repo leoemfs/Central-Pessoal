@@ -489,7 +489,7 @@ button {
   background: var(--orange-soft);
   color: var(--orange-text);
 }
-/* 4H: faixa "Sincronizar agora" no topo de qualquer tela. */
+/* 4H: faixa "Sincronizar agora" no topo do Início. */
 .sync-strip {
   display: flex;
   align-items: center;
