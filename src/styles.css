@@ -14613,6 +14613,288 @@ body.icons-flat .st-shortcut {
   }
 }
 
+/* ---------- N2.27 (27/12): 2048 ---------- */
+.jn-peca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 18px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--pc);
+  box-shadow:
+    inset 0 2px rgb(255 255 255 / 0.18),
+    inset 0 -4px rgb(0 0 0 / 0.28);
+}
+.jn-peca.big {
+  --u: 1.5px;
+}
+.jn-peca img {
+  height: auto;
+  image-rendering: pixelated;
+}
+.jn-peca b {
+  position: absolute;
+  inset: auto 0 6px;
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+}
+.jn-game-art.g2048 {
+  --u: 1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+}
+.jn-game-art.g2048 .jn-peca {
+  width: 48px;
+  height: 48px;
+  padding-bottom: 14px;
+}
+.jn-game-art.g2048 .jn-peca b {
+  bottom: 5px;
+  font-size: 12px;
+}
+.jn-game-art.g2048 img {
+  width: auto;
+  height: auto;
+}
+.jn-2048 {
+  --u: 2px;
+  container-type: size;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: hidden;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.jn-2048-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100cqw - 24px, 440px, max(100cqh - 170px, 240px));
+  margin: 12px auto;
+}
+.jn-2048-pill {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(20 26 52 / 0.76);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.jn-2048-pill.pts {
+  display: grid;
+  min-width: 88px;
+  margin-right: auto;
+}
+.jn-2048-pill.pts small {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #c4b5fd;
+}
+.jn-2048-pill.pts b {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.jn-2048-pill:disabled {
+  color: rgb(255 255 255 / 0.55);
+}
+.jn-2048-board {
+  width: min(100cqw - 24px, 440px, max(100cqh - 170px, 240px));
+  margin-inline: auto;
+  padding: 8px;
+  border: 3px solid #3b2f63;
+  border-radius: 20px;
+  background: #1a1430;
+}
+.jn-2048-grid {
+  --gap: 7px;
+  position: relative;
+  aspect-ratio: 1;
+}
+.jn-2048-cell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc((100% - var(--gap) * 3) / 4);
+  height: calc((100% - var(--gap) * 3) / 4);
+  border-radius: 12px;
+  background: #2a2247;
+  transform: translate(calc((100% + var(--gap)) * var(--c)), calc((100% + var(--gap)) * var(--r)));
+}
+.jn-2048-cell.on {
+  background: none;
+  transition: transform 0.11s ease-out;
+}
+.jn-2048 .jn-peca.nova {
+  animation: jn-peca-nova 0.14s 0.09s ease-out backwards;
+}
+/* A que acabou de nascer de duas iguais dá um pulinho e brilha por um instante. */
+.jn-2048 .jn-peca.junta {
+  animation:
+    jn-peca-junta 0.18s 0.08s ease-out backwards,
+    jn-peca-brilho 0.7s 0.08s ease-out;
+}
+@keyframes jn-peca-nova {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes jn-peca-junta {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes jn-peca-brilho {
+  0%,
+  60% {
+    outline: 3px solid #fde047;
+  }
+  100% {
+    outline: 3px solid transparent;
+  }
+}
+.jn-2048-pet {
+  position: absolute;
+  left: 50%;
+  bottom: calc(52px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: end center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.jn-2048-pet .jn-shadow {
+  bottom: calc(var(--u) * -2);
+}
+.jn-2048-pet .hop {
+  animation: jn-rato-hop 0.25s steps(4);
+}
+.jn-2048-tip {
+  position: absolute;
+  inset: auto 0 calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.jn-2048-tip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(10 24 20 / 0.66);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.jn-2048-tip .jn-2048-won {
+  color: var(--jn-gold);
+  animation: jn-2048-won 2.4s ease-out both;
+}
+.jn-2048-won img {
+  width: 18px;
+}
+@keyframes jn-2048-won {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.jn-peca.long b {
+  font-size: 14px;
+}
+@container (max-width: 400px) {
+  .jn-2048-pill {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .jn-2048-pill.pts {
+    min-width: 76px;
+  }
+  .jn-2048-pill.pts b {
+    font-size: 19px;
+  }
+}
+/* Casas menores que o desenho de 2 px: tudo passa para 1,5 px (baú e coroa, para 1). */
+@container (max-width: 350px) {
+  .jn-2048-board {
+    --u: 1.5px;
+  }
+  .jn-2048-board .jn-peca.big {
+    --u: 1px;
+  }
+}
+/* Celular deitado: placar à esquerda, tabuleiro à direita. */
+@container (max-height: 400px) {
+  .jn-2048-hud {
+    position: absolute;
+    left: 12px;
+    top: 0;
+    width: 150px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jn-2048-pill.pts {
+    margin-right: 0;
+  }
+  .jn-2048-board {
+    --u: 1.5px;
+    width: min(100cqw - 186px, 100cqh - 16px);
+    margin: 8px 12px 0 auto;
+  }
+  .jn-2048-board .jn-peca.big {
+    --u: 1px;
+  }
+  .jn-2048-tip > span {
+    flex: none;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  .jn-2048-pet,
+  .jn-2048-tip {
+    right: auto;
+    left: 12px;
+    width: 150px;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jn-2048-cell.on {
+    transition: none;
+  }
+  .jn-2048 .jn-peca,
+  .jn-2048-pet .hop,
+  .jn-2048-tip .jn-2048-won {
+    animation: none !important;
+  }
+}
+
 /* ---------- E40/E41: menu ⋮ (lupa só no Início) ---------- */
 .page-menu-shade {
   position: fixed;

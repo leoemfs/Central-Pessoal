@@ -2,7 +2,7 @@
  * Jornada (N2.16a): Fliperama, Corrida do pet e Respira com o pet (decididos em 16/11).
  * Partidas curtas; dão fichas (só do bichinho virtual) nos primeiros 30 min do dia; recorde pessoal.
  * A Respira com o pet, completa, conta como prática de respiração 4-7-8 no Núcleo.
- * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`. Segurar um cartão muda a ordem (N2.26).
+ * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`. Segurar um cartão muda a ordem (N2.26).
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { normalizeLayout } from '../cardLayout';
@@ -20,7 +20,9 @@ import { conflicts, isSolved, makeSudoku, SUDOKU_LEVELS, type SudokuLevel } from
 import { BichinhoCard, BichinhoTelaCheia } from './JornadaBichinho';
 import { load, ready, reduced, Result } from './JornadaJogoBase';
 import { Chuva, Ratinho, Toca } from './JornadaArcade';
-import { DAILY_MINUTES, fichas, finishGame, GAMES, minutesLeft, type GameId } from '../jornada/games';
+import { Jogo2048, Peca } from './Jornada2048';
+import { DAILY_MINUTES, end2048, fichas, finishGame, GAMES, keep2048, minutesLeft, type GameId, type QuickGame } from '../jornada/games';
+import type { Board } from '../jornada/g2048';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
@@ -28,6 +30,7 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 function cardBg(id: GameId): CSSProperties | undefined {
   if (id === 'corrida' || id === 'chuva') return landscape('manha', { ground: 16, sky: 46, x: id === 'chuva' ? '62%' : '22%' });
   if (id === 'ratinho') return landscape('manha', { ground: 26, sky: 40, x: '40%' });
+  if (id === 'g2048') return landscape('manha', { ground: 18, sky: 44, x: '55%' });
   if (id === 'pescaria')
     return {
       backgroundImage: `url(${waterSrc()}), url(${hillsSrc('manha')}), url(${skySrc('manha', 46)})`,
@@ -53,6 +56,7 @@ function CardArt({ id, pet }: { id: GameId; pet: string }) {
         <Toca hole={{ kind: 'rato', phase: 'fora', left: 1 }} />
       </span>
     );
+  if (id === 'g2048') return [4, 4, 8].map((v, i) => <Peca key={i} v={v} />);
   return (
     <>
       {id === 'chuva' && (
@@ -83,7 +87,18 @@ export function Fliperama() {
     started.current = Date.now();
     setPlaying(g);
   };
-  const done = (game: GameId, score: number, marks: Record<string, number> = {}) => {
+  // 2048: a partida fica guardada; o tempo vem do próprio jogo (só o que foi jogado de verdade).
+  const keep = (b: Board, secs: number) => {
+    const won = keep2048(state, b, secs, todayISO()).fichas;
+    update((d) => ({ ...d, journey: keep2048(d.journey, b, secs, todayISO()).state }));
+    return won;
+  };
+  const end = (b: Board, secs: number) => {
+    const { fichas: won, record } = end2048(state, b, secs, todayISO());
+    update((d) => ({ ...d, journey: end2048(d.journey, b, secs, todayISO()).state }));
+    return { fichas: won, record };
+  };
+  const done = (game: QuickGame, score: number, marks: Record<string, number> = {}) => {
     // Tempo jogado desde o início desta partida (conta para os 30 minutos do dia).
     const secs = (Date.now() - started.current) / 1000;
     started.current = Date.now();
@@ -134,7 +149,7 @@ export function Fliperama() {
             <strong>{g.name}</strong>
             <span className="muted small">{g.text}</span>
             <span className="jn-px small" style={{ color: g.ready ? '#f472b6' : 'var(--faint)' }}>
-              {g.ready ? (g.id === 'pulo' && state.games.records.pulo ? `Recorde: ${fmt(state.games.records.pulo)} m` : g.id === 'sudoku' ? ((state.games.sudokuDays ?? []).includes(today) ? 'Resolvido hoje ✓' : 'Desafio de hoje') : state.games.records[g.id] ? `Recorde: ${fmt(state.games.records[g.id])}${g.id === 'corrida' ? ' m' : g.id === 'respira' ? ' sessões' : ''}` : 'Jogar') : 'EM BREVE'}
+              {g.ready ? (g.id === 'g2048' && state.games.g2048 ? 'Continuar partida' : g.id === 'pulo' && state.games.records.pulo ? `Recorde: ${fmt(state.games.records.pulo)} m` : g.id === 'sudoku' ? ((state.games.sudokuDays ?? []).includes(today) ? 'Resolvido hoje ✓' : 'Desafio de hoje') : state.games.records[g.id] ? `Recorde: ${fmt(state.games.records[g.id])}${g.id === 'corrida' ? ' m' : g.id === 'respira' ? ' sessões' : ''}` : 'Jogar') : 'EM BREVE'}
             </span>
           </button>
         ))}
@@ -142,6 +157,7 @@ export function Fliperama() {
       <p className="muted small jn-games-tip">Segure um cartão e arraste para mudar a ordem.</p>
       {playing === 'chuva' && <Chuva pet={pet} flip={petLeft} record={state.games.records.chuva ?? 0} onFinish={(sc, marks) => done('chuva', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'ratinho' && <Ratinho pet={pet} width={petW(petId)} record={state.games.records.ratinho ?? 0} onFinish={(sc, marks) => done('ratinho', sc, marks)} onClose={() => setPlaying(null)} />}
+      {playing === 'g2048' && <Jogo2048 pet={pet} width={petW(petId)} saved={state.games.g2048} record={state.games.records.g2048 ?? 0} onKeep={keep} onEnd={end} onClose={() => setPlaying(null)} />}
       {playing === 'corrida' && <Corrida pet={pet} flip={petLeft} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
       {playing === 'memoria' && <Memoria owned={state.owned} record={state.games.records.memoria ?? 0} onFinish={(sc, marks) => done('memoria', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'pescaria' && <Pescaria pet={pet} width={petW(petId)} record={state.games.records.pescaria ?? 0} onFinish={(sc, marks) => done('pescaria', sc, marks)} onClose={() => setPlaying(null)} />}

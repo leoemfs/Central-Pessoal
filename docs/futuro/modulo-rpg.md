@@ -1039,15 +1039,19 @@ Mesmas regras dos outros: fichas só nos primeiros 30 minutos do dia, recorde pe
 
 Segurar um cartão meio segundo solta; arrastar muda o lugar; toque curto continua abrindo o jogo. É o mesmo `useHoldDrag` da gaveta (E84); fora dela, o dedo perto da borda rola a página. A ordem fica em `settings.cards.miniGames` (vai no backup); jogo novo entra no fim. O Bichinho virtual continua fixo no topo.
 
-### N2.27 2048 (pedido em 27/12, prévia esperando aprovação)
+### N2.27 2048 (feito, v0.367.0, 27/12)
 
-Prévia simples: `docs/previas/n2.27-2048.png`. **Afeta:** Jornada (Mini games, fichas, Codex) e backup (a partida guardada).
+Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/g2048.ts` (com teste), partida guardada e fichas em `src/jornada/games.ts`, tela em `src/modules/Jornada2048.tsx`. **Afeta:** Jornada (Mini games, fichas, Codex) e backup (a partida guardada).
 
 - **Jogo:** tabuleiro 4×4; deslizar o dedo (ou as setas do teclado) move todas as peças; duas iguais viram a próxima. O pet assiste embaixo.
 - **Peças, com desenhos que já existem:** 2 biscoito, 4 osso, 8 coxinha, 16 peixe, 32 moeda, 64 estrela, 128 coração, 256 cristal, 512 troféu, 1024 baú dourado, 2048 coroa. O número vai na letra normal do app, porque o 2 e o 5 da letra de pixel se confundem.
-- **Regras propostas:** sem tempo (acaba quando não há jogada); dá para sair no meio e continuar depois; 3 desfazer por partida; depois do 2048 dá para seguir jogando.
+- **Regras:** sem tempo (acaba quando não há jogada); dá para sair no meio e continuar depois; 3 desfazer por partida; depois do 2048 dá para seguir jogando.
 - **Fichas:** 1 a cada 1.000 pontos, até 5 por partida, só nos 30 minutos do dia.
-- **Conquistas:** **Mestre das somas** (chegar na peça 512) e **Coroa do 2048** (chegar na 2048).
+- **Conquistas:** **Mestre das somas** (chegar na peça 512) e **Coroa do 2048** (chegar na 2048). Valem na hora, mesmo com a partida no meio.
+- **Partida guardada:** `journey.games.g2048` (vai no backup e na nuvem), gravada meio segundo depois da última jogada, ao sair do jogo e ao trocar de app. O cartão mostra **Continuar partida** e abre direto no tabuleiro.
+- **Fichas sem repetir:** cada milhar de pontos conta uma vez por partida; desfazer e refazer, ou voltar no dia seguinte, não dá de novo. O milhar feito depois dos 30 minutos não dá ficha.
+- **Tempo do dia:** conta entre uma jogada e outra, no máximo 15 segundos por jogada; deixar o jogo aberto não gasta os 30 minutos.
+- **Decidido na construção:** botão **Nova** ao lado do Desfazer (pergunta antes; a partida atual termina e conta para o recorde); travou com desfazer sobrando, o jogo oferece **Desfazer** ou **Encerrar**; a peça que acabou de se juntar brilha em amarelo por um instante; depois da coroa (4096 em diante), a coroa se repete em outra cor.
 
 ## Redesenho com o dobro de pixels (17/11)
 

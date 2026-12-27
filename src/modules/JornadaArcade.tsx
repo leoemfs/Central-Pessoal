@@ -7,39 +7,13 @@ import { Fullscreen } from '../ui';
 import { art, artW } from '../jornada/imagens';
 import { BODY, HOLES, miceStep, miceTap, MOUSE_SECONDS, newMice, newRain, RAIN_POINTS, RAIN_SECONDS, rainStep, type Critter, type DropKind, type Hole } from '../jornada/arcade';
 import { landscape, Px, Shadow } from './JornadaCena';
-import { load, ready, reduced, Result } from './JornadaJogoBase';
+import { Intro, load, ready, reduced, Result, Top } from './JornadaJogoBase';
 
 type Finish = (score: number, marks: Record<string, number>) => { fichas: number; record: boolean };
 type Phase = 'pronto' | 'jogando' | 'fim';
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 /** Segundos seguidos no máximo por quadro: voltar ao app não faz o jogo pular. */
 const MAX_STEP = 0.05;
-
-function Top({ title, info, onClose }: { title: string; info: string; onClose: () => void }) {
-  return (
-    <div className="jn-game-top">
-      <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-        ✕
-      </button>
-      <strong className="jn-px">{title}</strong>
-      <span className="jn-px small">{info}</span>
-    </div>
-  );
-}
-
-function Intro({ title, text, onStart }: { title: string; text: string; onStart: () => void }) {
-  return (
-    <div className="jn-game-over">
-      <strong className="jn-px">{title}</strong>
-      <span>{text}</span>
-      <div className="btn-row">
-        <button type="button" className="btn primary" onClick={onStart}>
-          Começar
-        </button>
-      </div>
-    </div>
-  );
-}
 
 // ---------- Chuva de petiscos ----------
 

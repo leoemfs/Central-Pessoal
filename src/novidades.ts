@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.367.0', date: '27/12', items: [
+    '**2048 com peças da Jornada**, em **Jornada › Mini games**: deslize o dedo e junte duas iguais. O biscoito vira osso, o osso vira coxinha, e assim **até a coroa**.',
+    '**Sem tempo:** saia quando quiser e toque em **Continuar partida** outro dia. São **3 desfazer** por partida, e depois da coroa dá para seguir jogando.',
+    '**Fichas:** 1 a cada 1.000 pontos, até 5 por partida, nos 30 minutos do dia.',
+    '**2 conquistas novas** no **Codex › Jogos**: Mestre das somas (peça 512) e Coroa do 2048.',
+  ] },
   { version: '0.366.0', date: '27/12', items: [
     '**Dois mini games novos**, em **Jornada › Mini games**. **Chuva de petiscos:** arraste o dedo e o seu pet pega o que cai. A estrela vale 5; a pedra tira 2 e deixa ele tonto por um instante.',
     '**Pega o ratinho:** toque nos ratinhos que saem das tocas. O que leva **queijo** vale 3. No **ouriço**, não: ele tira 2.',

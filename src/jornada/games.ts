@@ -6,9 +6,12 @@
  */
 import { bestTricks, petsWithTrick } from './amizade.ts';
 import type { Rarity } from './catalog.ts';
+import { MAX_FICHAS, POINTS_PER_FICHA, topTile, type Board } from './g2048.ts';
 import type { JourneyState } from './rules.ts';
 
-export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho';
+export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho' | 'g2048';
+/** Jogos de uma sentada só (o 2048 fica guardado e continua outro dia: `keep2048` e `end2048`). */
+export type QuickGame = Exclude<GameId, 'g2048'>;
 import { sudokuStreak } from './sudoku.ts';
 /** Minutos de jogo por dia que dão fichas. */
 export const DAILY_MINUTES = 30;
@@ -22,6 +25,7 @@ export const GAMES: { id: GameId; name: string; text: string; ready: boolean }[]
   { id: 'sudoku', name: 'Sudoku', text: 'Um desafio 6×6 por dia. Resolver dá +2 de Inteligência.', ready: true },
   { id: 'chuva', name: 'Chuva de petiscos', text: 'Arraste o pet: pegue os petiscos e desvie das pedras. 45 s.', ready: true },
   { id: 'ratinho', name: 'Pega o ratinho', text: 'Toque nos ratinhos que saem das tocas, não no ouriço. 40 s.', ready: true },
+  { id: 'g2048', name: '2048', text: 'Deslize e junte peças iguais até chegar na coroa.', ready: true },
 ];
 
 /** Segundos jogados no dia (todas as partidas, com ou sem fichas). */
@@ -34,7 +38,7 @@ export const minutesLeft = (state: JourneyState, today: string) => Math.max(0, M
  * Fichas da partida (1 a 5): Corrida pela distância; Respira, 2 ao completar; Memória pelos pontos
  * (10 por par + segundos que sobraram); Pescaria pelos pontos (comum 1, raro 3, dourado 6); Chuva e Ratinho pelos pontos.
  */
-export function fichasFor(game: GameId, score: number): number {
+export function fichasFor(game: QuickGame, score: number): number {
   if (score <= 0) return 0;
   if (game === 'respira') return 2;
   const per = game === 'memoria' ? 25 : game === 'pescaria' ? 5 : game === 'sudoku' ? 10 : game === 'pulo' ? 100 : game === 'chuva' ? 12 : game === 'ratinho' ? 10 : 150;
@@ -45,7 +49,7 @@ export function fichasFor(game: GameId, score: number): number {
 export const fichas = (state: JourneyState) => Math.max(0, state.games.plays.reduce((a, p) => a + p.fichas, 0) - state.games.fichasSpent);
 
 /** Guarda a partida: tempo jogado, recorde e, se ainda estiver nos 30 minutos do dia, as fichas. */
-export function finishGame(state: JourneyState, game: GameId, score: number, seconds: number, today: string, extra: Record<string, number> = {}): { state: JourneyState; fichas: number; record: boolean } {
+export function finishGame(state: JourneyState, game: QuickGame, score: number, seconds: number, today: string, extra: Record<string, number> = {}): { state: JourneyState; fichas: number; record: boolean } {
   const prev = state.games.records[game] ?? 0;
   const record = score > prev;
   // Marcas extras da partida (ex.: pares achados, peixe dourado): guarda a melhor de cada.
@@ -70,6 +74,43 @@ export function finishGame(state: JourneyState, game: GameId, score: number, sec
   };
 }
 
+// ---------- 2048 (N2.27) ----------
+
+/** Cada partida em `plays` guarda até 10 minutos. */
+const PLAY_SECONDS = 600;
+
+/**
+ * Guarda a partida do 2048 no meio: o tabuleiro, o tempo jogado desde a última vez, a maior peça e as fichas.
+ * Cada 1.000 pontos novos valem 1 ficha (até 5 por partida), só se ainda estiver nos 30 minutos do dia. Os milhares
+ * já contados ficam em `mile`: desfazer e refazer não dá ficha de novo, nem voltar no dia seguinte.
+ */
+export function keep2048(state: JourneyState, board: Board, seconds: number, today: string): { state: JourneyState; fichas: number } {
+  const g = state.games;
+  const { mile, paid } = g.g2048 ?? { mile: 0, paid: 0 };
+  const reached = Math.max(mile, Math.floor(board.score / POINTS_PER_FICHA));
+  const won = playedToday(state, today) < DAILY_MINUTES * 60 ? Math.min(MAX_FICHAS - paid, reached - mile) : 0;
+  let left = Math.max(0, Math.round(seconds));
+  const plays = [...g.plays];
+  // A mesma sentada continua na última linha enquanto cabe, para não encher a lista de partidas.
+  const last = plays.at(-1);
+  if (last?.game === 'g2048' && last.day === today && last.seconds < PLAY_SECONDS) {
+    const more = Math.min(left, PLAY_SECONDS - last.seconds);
+    plays[plays.length - 1] = { ...last, seconds: last.seconds + more, fichas: last.fichas + won };
+    left -= more;
+    if (left) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: 0 });
+  } else if (left || won) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: won });
+  const records = { ...g.records, g2048_peca: Math.max(g.records.g2048_peca ?? 0, topTile(board.cells)) };
+  return { state: { ...state, games: { ...g, records, plays: plays.slice(-600), g2048: { ...board, mile: reached, paid: paid + won } } }, fichas: won };
+}
+
+/** Fim da partida: conta o que faltava, vale o recorde e tira a partida guardada. `fichas` = as da partida inteira. */
+export function end2048(state: JourneyState, board: Board, seconds: number, today: string): { state: JourneyState; fichas: number; record: boolean } {
+  const kept = keep2048(state, board, seconds, today).state;
+  const prev = kept.games.records.g2048 ?? 0;
+  const record = board.score > prev;
+  return { state: { ...kept, games: { ...kept.games, records: { ...kept.games.records, g2048: Math.max(prev, board.score) }, g2048: null } }, fichas: kept.games.g2048!.paid, record };
+}
+
 // ---------- Conquistas dos jogos (aparecem no Codex) ----------
 
 export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: number; rarity?: Rarity; have: (s: JourneyState) => number }[] = [
@@ -89,6 +130,8 @@ export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: 
   { id: 'chuvaLimpa', name: 'Nem um arranhão', rule: 'Fazer 20 pontos na Chuva de petiscos sem levar pedrada', need: 20, have: (s) => s.games.records.chuva_limpa ?? 0 },
   { id: 'ratinho30', name: 'Patinha rápida', rule: 'Pegar 30 ratinhos numa partida do Pega o ratinho', need: 30, have: (s) => s.games.records.ratinho_pegos ?? 0 },
   { id: 'ouricoAmigo', name: 'Amigo do ouriço', rule: 'Pegar 20 ratinhos numa partida sem tocar no ouriço', need: 20, have: (s) => s.games.records.ratinho_limpo ?? 0 },
+  { id: 'soma512', name: 'Mestre das somas', rule: 'Chegar na peça 512 do 2048', need: 512, have: (s) => s.games.records.g2048_peca ?? 0 },
+  { id: 'coroa2048', name: 'Coroa do 2048', rule: 'Chegar na peça 2048 do 2048', need: 2048, have: (s) => s.games.records.g2048_peca ?? 0 },
   { id: 'respira7', name: 'Fôlego de monge', rule: 'Respirar com o pet 7 vezes', need: 7, have: (s) => s.games.records.respira ?? 0 },
   {
     id: 'maratona',

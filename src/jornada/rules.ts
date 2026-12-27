@@ -23,6 +23,7 @@ import { addDays, addMonths, monthKey, pad, sum, toISO, todayISO } from '../util
 import { normalizeProfile, type Profile } from './interview.ts';
 import { defaultCamp, normalizeCamp, type CampState, type RegionId } from './campaign.ts';
 import { defaultBond, normalizeBond, type Bond } from './amizade.ts';
+import { normalize2048, type Saved2048 } from './g2048.ts';
 import { defaultPetRoom, defaultVPet, normalizePetRoom, normalizeVPet, type PetRoom, type VPet } from './bichinho.ts';
 import { ATTR_CODES, FURNITURE, furnitureById, HOMES, ITEMS, PETS, RING2_LEVEL, ROOM_PLACES, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type RoomPlace, type Slot } from './catalog.ts';
 
@@ -47,6 +48,8 @@ export interface GamesState {
   sudokuDays: string[];
   /** Fichas gastas no bichinho virtual. */
   fichasSpent: number;
+  /** N2.27: partida do 2048 guardada para continuar (`null` = nenhuma). */
+  g2048: Saved2048 | null;
 }
 
 /** Presente de um dia de visita, já recebido. */
@@ -137,7 +140,7 @@ export function defaultJourneyState(): JourneyState {
     petNames: {},
     petStyle: {},
     gifts: [],
-    games: { records: {}, prizes: [], plays: [], fichasSpent: 0, sudokuDays: [] },
+    games: { records: {}, prizes: [], plays: [], fichasSpent: 0, sudokuDays: [], g2048: null },
     profile: null,
   };
 }
@@ -150,7 +153,7 @@ function normalizeGames(x: unknown): GamesState {
   const plays = Array.isArray(g.plays) ? g.plays.filter((p) => p && typeof p.day === 'string' && typeof p.game === 'string' && typeof p.seconds === 'number' && typeof p.fichas === 'number').map((p) => ({ day: p.day, game: p.game, seconds: Math.max(0, Math.min(600, p.seconds)), fichas: Math.max(0, Math.min(10, p.fichas)) })).slice(-600) : [];
   const fichasSpent = typeof g.fichasSpent === 'number' && Number.isFinite(g.fichasSpent) && g.fichasSpent > 0 ? g.fichasSpent : 0;
   const sudokuDays = Array.isArray(g.sudokuDays) ? Array.from(new Set(g.sudokuDays.filter((x): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)))).sort().slice(-400) : [];
-  return { records, prizes, plays, fichasSpent, sudokuDays };
+  return { records, prizes, plays, fichasSpent, sudokuDays, g2048: normalize2048(g.g2048) };
 }
 
 const strMap = (x: unknown, max: number): Record<string, string> =>
