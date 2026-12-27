@@ -683,7 +683,7 @@ export function App() {
       {search && <Trancado><SearchSheet onClose={() => setSearch(false)} scope={searchScope} /></Trancado>}
 
       <main className="main">
-        <FaixaSincronizar off={section.path === 'ajustes' && route.sub.split('/')[0] === 'conta'} />
+        {section.path === 'inicio' && <FaixaSincronizar />}
         {saveError && (
           <div className="alert red" role="alert">
             {saveError === 'reserva'
