@@ -7,6 +7,7 @@ import { Cols } from '../Cols';
 import { useStore } from '../store';
 import { go } from '../router';
 import { journeyStats, UNLOCK_DAYS, unlockProgress } from '../journey';
+import { turnOnJourney } from '../comeco';
 import { TITLES, welcomed } from '../jornada/rules';
 import { phaseAt } from '../jornada/sky';
 import { useMemo, useState } from 'react';
@@ -79,15 +80,7 @@ export function VocePersonagem() {
   const prog = unlockProgress(data, today);
   const left = Math.max(0, UNLOCK_DAYS - prog.active);
   const activate = () => {
-    update((d) => ({
-      ...d,
-      settings: {
-        ...d.settings,
-        hiddenModules: d.settings.hiddenModules.filter((m) => m !== 'jornada'),
-        journeyWanted: true,
-        journeyChoice: d.settings.journeyUnlockedAt ? 'quero' : d.settings.journeyChoice,
-      },
-    }));
+    update(turnOnJourney);
     go('jornada');
   };
   const feats: [IconName, string, string][] = [

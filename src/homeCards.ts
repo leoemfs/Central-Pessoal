@@ -23,6 +23,8 @@ export const HOME_CARDS: HomeCard[] = [
   { id: 'livre', label: 'Dia livre', invite: true, ownSwitch: true },
   { id: 'metamorfose', label: 'Convite da Metamorfose', mod: 'eventos', invite: true },
   { id: 'montagem', label: 'Monte o app do seu jeito', invite: true },
+  // E94: para quem começou só com o essencial, quando a Jornada pode ser liberada (some ao responder).
+  { id: 'jornadaligar', label: 'Convite da Jornada', invite: true, ownSwitch: true },
   // E79: sugere os widgets Hábitos de hoje e Remédios a quem usa cada um (`widgetSugestao.ts`).
   { id: 'sugestao', label: 'Sugestão de widgets', mod: 'nucleo', invite: true },
   { id: 'ritmo', label: 'Convite do Diário', mod: 'diario', invite: true },
