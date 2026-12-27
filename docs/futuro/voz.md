@@ -1,6 +1,6 @@
 # Voz: comandos rápidos e notas em áudio (M56)
 
-> Situação: **M56.2 pronto (v0.290.0, 22/12)**, junto com o M47 e o M27. **M56.1 pronto (v0.362.0, 27/12)**, pela prévia simples `docs/previas/m56-notas-em-audio.png`. Falta a parte 2, o **M56.3**. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
+> Situação: **M56.2 pronto (v0.290.0, 22/12)**, junto com o M47 e o M27. **M56.1 pronto (v0.362.0, 27/12)**, pela prévia simples `docs/previas/m56-notas-em-audio.png`. **M56.3 pronto (v0.369.0, 27/12)**, sem prévia, com as frases aprovadas na conversa. **O M56 está completo**; falta o Leonardo testar a transcrição no computador. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
 > **Afeta:** botão + (todas as telas), Notas, Finanças, Agenda, Núcleo, Saúde, Listas, Rotinas (M54), Sincronizar (áudios no Drive), backup.
 
 ## 1. Comandos por voz no botão +
@@ -28,8 +28,26 @@
 - Cartão **O que entendi**: tipo (com **Trocar**), a frase e os campos. **Corrigir** abre a janela completa já preenchida (despesa, entrada, tarefa, compromisso, diário) ou deixa editar a frase (nota, água, lista). Faltou valor, categoria, fonte ou cartão, ou é parcelado: o botão vira **Completar**. Depois de salvar, **Desfazer**.
 - Na 1ª vez, o navegador pede o microfone e o dedo sai do +: a escuta segue com **Pronto · Cancelar**.
 - Gasto: categoria do último gasto com o mesmo nome, ou o nome dela na frase, ou palavras conhecidas (mercado, luz, uber…); forma de pagamento dita ou a do último gasto da categoria. "Comprar" com dia vira tarefa. "Às 3", sem dizer o período, vira 15h.
-- Sem internet: oferece gravar uma nota em áudio (M56.1, v0.362.0). Práticas e rotinas por voz: M56.3.
+- Sem internet: oferece gravar uma nota em áudio (M56.1, v0.362.0). Práticas e rotinas por voz: M56.3 (abaixo).
 - Código: `src/VozMais.tsx` (gesto e cartão), `src/falar.ts`, `src/textoLivre.ts`, `src/vozHold.ts`. (`src/voz.ts` é outra coisa: a voz do áudio guiado, M58.)
+
+### Rotinas e práticas (M56.3, v0.369.0, 27/12)
+Vale ao segurar o + e no "Escreva qualquer coisa…". Só responde ao que antes viraria nota: gasto, tarefa, compromisso e o resto continuam na frente ("fazer yoga sexta às 15h" segue compromisso).
+
+| Você fala | O app faz |
+|---|---|
+| "Começar meditação", "meditar", "fazer alongamento da lombar", "começar treino A", "começar caminhada", "fazer três coisas boas" | Abre a prática **direto** (falando, sem cartão; escrevendo, botão **Começar**) |
+| "Começar o bloco de estudos", "começar este bloco" | Abre o que está ligado ao bloco; sem nada ligado, vai para Rotinas |
+| "Pular o bloco de estudos", "pular este bloco", "leitura pulada" | Cartão com bloco, horário e **Pulei** |
+| "Terminei a leitura", "já terminei de meditar", "treino feito" | Cartão com bloco, horário e **Feito** (o hábito ligado acompanha, como em Rotinas) |
+| "Atrasar tudo 30 minutos", "empurrar a rotina meia hora", "atrasar tudo 1h30" | Cartão com os blocos que mudam (o mesmo do Empurrar tudo; até 3 horas) |
+
+- **Qual bloco:** pelo nome, senão pelo que está ligado a ele (prática, hábito, Estudos). Com mais de um igual: o que ainda não foi marcado, depois o de agora, depois o mais perto.
+- **Sem o bloco hoje:** vira nota. Se a pessoa disse "bloco", o cartão explica o motivo.
+- Bloco já marcado não troca por voz: o cartão pede para desfazer em Rotinas. Tempo livre não se pula.
+- **Trocar** muda para outro tipo e volta para Rotina. Depois de salvar, **Desfazer** (o de atrasar devolve os horários de antes, sem perder um ajuste que o dia já tinha).
+- **Ligações:** Rotinas, práticas, hábito ligado e tarefas do bloco, pelos mesmos caminhos dos botões da tela. Sem aviso no sino, widget ou Jornada novos.
+- Código: `src/falarRotina.ts` (com teste) e o cartão em `src/VozMais.tsx`.
 
 ### Escrever pelo + (M81, v0.361.0, 27/12)
 Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevendo.
@@ -44,6 +62,14 @@ Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevend
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).
 - **Transcrição (parte 2, revista em 27/12): só no computador**, com um botão **Transcrever** na nota, que serve também para os áudios gravados no celular (a testar antes de prometer). No celular a nota guarda só o áudio: há relatos de que o Chrome do Android não grava e reconhece a fala ao mesmo tempo (o áudio sai mudo; sem confirmação oficial), e o reconhecimento a partir de um áudio pronto (`start(audioTrack)`) não aparece como suportado lá. Para texto no celular, segurar o + e dizer "anotar…".
+
+### Transcrever (M56.3, v0.369.0, 27/12)
+- Botão **Transcrever** embaixo do áudio, só na nota (Notas, Ideias e Arquivados), **só no Chrome e no Edge do computador, versão 135 ou mais nova**. No Android o navegador só ouve o microfone, então o botão não aparece (nem em tablet).
+- O áudio toca em silêncio para o reconhecimento de fala do navegador: **leva o tempo do áudio**. O texto vai surgindo; **Parar aqui** fica com o que já saiu. No fim, corrigir e **Colocar na nota**: entra no fim, sem mexer no que já estava (nas caixinhas, cada linha vira um item). O áudio continua.
+- Se o reconhecimento para no meio (pausa longa ou limite dele), o áudio espera e segue do mesmo ponto. Se der erro, o texto que já saiu fica na tela. Fechar com texto pergunta antes.
+- O áudio passa pelo serviço de fala do navegador (no Chrome, o do Google), como ao segurar o +. A janela avisa.
+- Código: `src/transcrever.ts` (regras, com teste), `src/transcreverAudio.ts` (quem ouve), `src/modules/Transcrever.tsx` (janela), `src/motorFala.ts`.
+- **Falta conferir de verdade no computador:** aqui o som chega ao reconhecimento, mas as palavras foram simuladas. O texto costuma sair com pouca pontuação.
 
 ### Como ficou (v0.362.0)
 - **Um** áudio por nota e por registro do Diário; **vários**, com nome, por página de notebook (cartão **Áudios desta página**, ⋮ para mudar o nome ou tirar).
@@ -69,4 +95,4 @@ O microfone do teclado do Google (🎤 no teclado) já escreve por voz em qualqu
 |---|---|---|
 | ~~M56.1~~ feito (v0.362.0) | Notas em áudio: gravar, ouvir, guardar no aparelho e no Drive, no Diário e nos notebooks | M |
 | ~~M56.2~~ feito (v0.290.0) | Comandos por voz no + com o cartão "o que entendi" (despesa, receita, tarefa, compromisso, água, lista, nota) | M |
-| M56.3 | Comandos das Rotinas e das práticas, transcrição das notas em áudio | P a M |
+| ~~M56.3~~ feito (v0.369.0) | Comandos das Rotinas e das práticas, transcrição das notas em áudio | M |

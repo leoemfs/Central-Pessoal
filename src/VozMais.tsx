@@ -4,13 +4,16 @@
  * M81: a mesma folha serve para escrever (linha no topo dos menus do +, `EscreverLinha`), lendo a cada letra.
  * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
  * Sem internet, oferece gravar uma nota em áudio (M56.1).
+ * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { ESCREVER } from './EscreverLinha';
+import { aplicarRotina, faltaRotina, ouvirRotina, type ComandoRotina } from './falarRotina';
 import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
 import { PAYMENT_LABEL } from './finance';
 import { repeatText } from './repete';
+import { motor, type Fala } from './motorFala';
 import { NotaEmAudio } from './modules/Audio';
 import { EventForm } from './modules/Agenda';
 import { EntryForm } from './modules/Diario';
@@ -18,30 +21,21 @@ import { TaskForm } from './modules/Tarefas';
 import { ExpenseForm } from './modules/financas/ExpenseForm';
 import { IncomeForm } from './modules/financas/Receitas';
 import { go } from './router';
+import { blockWhen } from './rotinas';
 import { useStore } from './store';
 import type { AppData } from './types';
 import { Icon, notify, Sheet, swapSheet, type IconName } from './ui';
 import { formatDate, formatMoney, relativeDay, todayISO, uid } from './utils';
 import { vozHold } from './vozHold';
 
-// ---------- Reconhecimento de voz do navegador ----------
+// ---------- Segurar o + ----------
 
-interface Fala {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onstart: (() => void) | null;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
+const agoraMin = () => new Date().getHours() * 60 + new Date().getMinutes();
+/** Abre a prática ou a ferramenta do bloco. Bloco sem nada ligado: vai para Rotinas. */
+function abrir(c: Extract<ComandoRotina, { acao: 'abrir' }>) {
+  go(c.to || 'rotinas');
+  if (!c.to) notify(c.label, 'Este bloco não tem nada ligado para abrir.');
 }
-const motor = (): (new () => Fala) | null => {
-  const w = window as unknown as { SpeechRecognition?: new () => Fala; webkitSpeechRecognition?: new () => Fala };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-};
 
 const HOLD_MS = 420;
 /** Mexeu mais que isto antes da hora: é rolagem ou puxar a barra, não segurar. */
@@ -77,6 +71,8 @@ type Fase = 'ouvindo' | 'livre' | 'fechando';
 
 export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const { data } = useStore();
+  const dados = useRef(data);
+  dados.current = data;
   const [fase, setFase] = useState<Fase | null>(null);
   const [texto, setTexto] = useState('');
   const [cancela, setCancela] = useState(false);
@@ -120,7 +116,9 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const rec = ses.rec;
       encerra();
       rec.abort();
-      if (t) setFrase(t);
+      const c = t ? ouvirRotina(dados.current, t, todayISO(), agoraMin()) : null;
+      if (c?.acao === 'abrir') abrir(c); // nada é salvo: não precisa do cartão
+      else if (t) setFrase(t);
       else notify('Não ouvi nada', 'Segure o + e fale perto do celular. Exemplo: "gastei 35 no mercado".');
     };
     const cancelar = () => {
@@ -416,6 +414,19 @@ function linhas(d: AppData, e: Entendido): [string, string][] {
       return [[e.tipo === 'nota' ? 'Nota' : 'Diário', e.text]];
   }
 }
+/** M56.3: as linhas do cartão para os comandos de rotina. */
+function linhasRotina(c: ComandoRotina): [string, string][] {
+  if (c.acao === 'marcar') return [['Bloco', c.block.name], ['Horário', blockWhen(c.block)], ['Marcar como', c.mark === 'feito' ? 'Feito' : 'Pulei']];
+  if (c.acao === 'abrir') return [['Abrir', c.label]];
+  if (c.acao !== 'atrasar') return [];
+  const mais = c.blocks.length - 5;
+  return [
+    ['Atrasar', c.minutes ? `${c.minutes} min, só hoje` : ''],
+    ...(c.minutes ? c.blocks.slice(0, 5).map((b): [string, string] => [b.name, `${b.de} → ${b.para}`]) : []),
+    ...(c.minutes && mais > 0 ? [['E mais', `${mais} ${mais === 1 ? 'bloco' : 'blocos'}`] as [string, string]] : []),
+  ];
+}
+
 /** Tipos corrigidos na janela completa; os outros corrigem a frase ali mesmo. */
 const TEM_JANELA: TipoVoz[] = ['despesa', 'receita', 'tarefa', 'compromisso', 'diario'];
 
@@ -429,12 +440,31 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
   const [editar, setEditar] = useState(false);
   const today = todayISO();
   const e = useMemo(() => entender(data, frase, today, tipo), [data, frase, today, tipo]);
-  const t = TIPOS.find((x) => x.id === e.tipo)!;
-  const falha = falta(e);
-  const janela = TEM_JANELA.includes(e.tipo);
+  // M56.3: o comando de rotina vem na frente, até a pessoa escolher outro tipo em "Trocar".
+  const [agora] = useState(agoraMin);
+  const cmd = useMemo(() => ouvirRotina(data, frase, today, agora), [data, frase, today, agora]);
+  const comando = cmd && cmd.acao !== 'nada' ? cmd : null;
+  const rot = tipo ? null : comando;
+  const t = rot ? (rot.acao === 'abrir' ? { icon: 'right', label: 'Começar' } : { icon: 'clock', label: 'Rotina' }) : TIPOS.find((x) => x.id === e.tipo)!;
+  const falha = rot ? null : falta(e);
+  const avisoRotina = rot ? faltaRotina(rot) : cmd?.acao === 'nada' && !tipo ? cmd.aviso : null;
+  const janela = !rot && TEM_JANELA.includes(e.tipo);
   const vazia = !frase.trim();
+  /** Não dá para salvar: falta algo que só a frase resolve. */
+  const preso = Boolean((falha && !janela) || (rot && avisoRotina));
 
+  const salvarRotina = (c: ComandoRotina) => {
+    onClose();
+    if (c.acao === 'abrir') return void window.setTimeout(() => abrir(c), 140); // depois de o cartão sair do histórico
+    const { fn, undo } = aplicarRotina(c, today, agora);
+    const volta = undo(data);
+    update(fn);
+    const action = { label: 'Desfazer', fn: () => update(volta) };
+    if (c.acao === 'marcar') notify(`${c.mark === 'feito' ? 'Feito' : 'Pulei'}: ${c.block.name}`, undefined, { action });
+    else if (c.acao === 'atrasar') notify(`Empurrado +${c.minutes} min`, 'Vale só hoje.', { action });
+  };
   const salvar = () => {
+    if (rot) return salvarRotina(rot);
     const now = new Date().toISOString();
     const ids = Array.from({ length: 1 + (e.tipo === 'compras' ? e.items.length : 0) }, uid);
     // Os mesmos ids nas duas contas (a gravação e o desfazer).
@@ -466,8 +496,13 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
       </div>
       {trocar && (
         <div className="chips wrap" role="radiogroup" aria-label="Tipo">
+          {comando && (
+            <button type="button" role="radio" aria-checked={!!rot} className={`chip-btn${rot ? ' on' : ''}`} onClick={() => { setTipo(undefined); setTrocar(false); }}>
+              {comando.acao === 'abrir' ? 'Começar' : 'Rotina'}
+            </button>
+          )}
           {TIPOS.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={x.id === e.tipo} className={`chip-btn${x.id === e.tipo ? ' on' : ''}`} onClick={() => { setTipo(x.id); setTrocar(false); }}>
+            <button key={x.id} type="button" role="radio" aria-checked={!rot && x.id === e.tipo} className={`chip-btn${!rot && x.id === e.tipo ? ' on' : ''}`} onClick={() => { setTipo(x.id); setTrocar(false); }}>
               {x.label}
             </button>
           ))}
@@ -477,8 +512,8 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
   );
   const campos = (
     <dl className="voz-rows">
-      {linhas(data, e).map(([k, v]) => (
-        <div key={k}>
+      {(rot ? linhasRotina(rot) : linhas(data, e)).map(([k, v], i) => (
+        <div key={`${i}-${k}`}>
           <dt>{k}</dt>
           <dd className={v ? undefined : 'miss'}>{v || 'Falta'}</dd>
         </div>
@@ -486,8 +521,16 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
     </dl>
   );
 
+  const avisos = (
+    <>
+      {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+      {avisoRotina && <p className="muted small">{avisoRotina}</p>}
+    </>
+  );
+  const acaoSalvar = rot?.acao === 'abrir' ? 'Começar' : 'Salvar';
+
   if (escrevendo) {
-    const vai = () => (vazia ? undefined : !falha ? salvar() : janela ? corrigir() : undefined);
+    const vai = () => (vazia || preso ? undefined : !falha ? salvar() : corrigir());
     return (
       <Sheet
         title="Escrever"
@@ -514,7 +557,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
                 if (!ev.target.value.trim()) setTipo(undefined);
               }}
             />
-            <button type="submit" className="btn primary" disabled={vazia || Boolean(falha && !janela)}>{!vazia && falha && janela ? 'Completar' : 'Salvar'}</button>
+            <button type="submit" className="btn primary" disabled={vazia || preso}>{!vazia && falha && janela ? 'Completar' : acaoSalvar}</button>
           </form>
         }
       >
@@ -524,7 +567,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
           <>
             {tipos}
             {campos}
-            {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+            {avisos}
           </>
         )}
       </Sheet>
@@ -544,19 +587,19 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
           {falha && janela ? (
             <button type="button" className="btn primary" onClick={corrigir}>Completar</button>
           ) : (
-            <button type="button" className="btn primary" disabled={Boolean(falha)} onClick={salvar}>Salvar</button>
+            <button type="button" className="btn primary" disabled={preso} onClick={salvar}>{acaoSalvar}</button>
           )}
         </div>
       }
     >
       {tipos}
       {editar ? (
-        <textarea className="input" rows={3} value={frase} autoFocus aria-label="Frase" onChange={(ev) => { setTipo(e.tipo); setFrase(ev.target.value); }} />
+        <textarea className="input" rows={3} value={frase} autoFocus aria-label="Frase" onChange={(ev) => { if (!cmd || tipo) setTipo(e.tipo); setFrase(ev.target.value); }} />
       ) : (
         <p className="voz-heard">"{frase}"</p>
       )}
-      {!(editar && e.tipo === 'nota') && campos}
-      {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+      {!(editar && !rot && e.tipo === 'nota') && campos}
+      {avisos}
     </Sheet>
   );
 }
