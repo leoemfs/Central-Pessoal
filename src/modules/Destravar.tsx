@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { Cols } from '../Cols';
 import { useEffect, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
@@ -57,6 +58,7 @@ function useModule(route: ViewProps['route'], section: string, actions: Record<s
       {open === 'menu' && (
         <Sheet title="Criar" onClose={() => setOpen(null)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setOpen(null)} />
             {items.map((it) => (
               <button key={it.to} type="button" className="tile" onClick={() => (setOpen(null), go(it.to))}>
                 <span className="tile-icon"><Icon name={it.icon} /></span>

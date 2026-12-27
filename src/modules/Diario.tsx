@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
@@ -267,6 +268,7 @@ export function Diario({ route }: ViewProps) {
       {menu && (
         <Sheet title="Adicionar no Diário" onClose={() => setMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setMenu(false)} />
             {PLUS.map((a) => (
               <button key={a.id} type="button" className="tile" onClick={() => { setMenu(false); if (a.id === 'fechar') setClosing(true); else setEditing('new'); }}>
                 <span className="tile-icon"><Icon name={a.icon} /></span>

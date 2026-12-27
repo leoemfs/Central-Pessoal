@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
@@ -273,6 +274,7 @@ export function Habitos({ route }: ViewProps) {
       {menu && (
         <Sheet title="Adicionar em Corpo e mente" onClose={() => setMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setMenu(false)} />
             {plus.map((a) => (
               <Fragment key={a.id}>
                 {a.sep && <div className="add-menu-sep" />}

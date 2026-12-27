@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
@@ -420,6 +421,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
       {menu && (
         <Sheet title="Criar" onClose={() => setMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setMenu(false)} />
             {([
               { kind: 'nota', icon: 'note', title: 'Nova nota', hint: 'Texto livre, com categoria' },
               { kind: 'ideia', icon: 'bulb', title: 'Nova ideia', hint: 'Vai para o Banco de ideias' },

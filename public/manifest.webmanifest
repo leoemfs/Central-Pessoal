@@ -13,6 +13,11 @@
     "method": "GET",
     "params": { "title": "titulo", "text": "texto", "url": "link" }
   },
+  "shortcuts": [
+    { "name": "Escrever", "short_name": "Escrever", "url": "./#/inicio/escrever", "icons": [{ "src": "icon-atalho-escrever.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Gasto", "short_name": "Gasto", "url": "./#/financas/nova", "icons": [{ "src": "icon-atalho-gasto.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Fechar o dia", "short_name": "Fechar o dia", "url": "./#/diario/fechar", "icons": [{ "src": "icon-atalho-dia.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

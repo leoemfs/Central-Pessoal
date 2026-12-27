@@ -12280,13 +12280,10 @@ body:has(.jn-open-fs) .toasts {
   cursor: pointer;
   z-index: 3;
 }
-/* Dormindo, vai para a caminha; no banheiro, fica dentro da banheira. */
+/* Dormindo, vai para a caminha. */
 .jn-vp-pet.quarto.asleep {
   left: calc(3% + var(--u) * 22);
   bottom: calc(var(--u) * 35);
-}
-.jn-vp-pet.banheiro {
-  bottom: calc(var(--u) * 17);
 }
 .jn-vp-pet.hop {
   animation: jn-vp-hop 0.5s ease;
@@ -12478,13 +12475,14 @@ body:has(.jn-open-fs) .toasts {
   }
 }
 /* N2.18c: banheiro e lá fora */
-.jn-vp-tub {
-  left: calc(50% - var(--u) * 34);
-  bottom: calc(var(--u) * 5);
-  z-index: 4;
-}
 .jn-vp-pet {
   transition: left 1.6s linear;
+}
+/* O pulo para dentro e para fora da banheira. */
+.jn-vp-pet.banheiro {
+  transition:
+    left 0.35s ease-out,
+    bottom 0.35s ease-out;
 }
 .jn-vp-pet.flip .jn-vp-body {
   transform: scaleX(-1);
@@ -12502,6 +12500,7 @@ body:has(.jn-open-fs) .toasts {
 }
 @media (prefers-reduced-motion: reduce) {
   .jn-vp-pet,
+  .jn-vp-pet.banheiro,
   .jn-vp-throw {
     transition: none;
     animation: none;
@@ -16027,12 +16026,15 @@ body:not(.no-glass) .mj-wins.zooming {
 }
 
 /* E66: atalhos do Menu do celular numa linha só, em cartões com contorno, como os módulos (também no Flat) */
+/* Com Guardados são 6: o nome comprido alarga o próprio cartão, sem quebrar no meio (letra grande demais: passa para outra linha). */
 .mg-grid.mg-short {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .mg-short .mg-cell {
   flex: 1 1 0;
+  min-width: min-content;
   padding: 10px 2px 9px;
   gap: 6px;
 }
@@ -16044,6 +16046,19 @@ body:not(.no-glass) .mj-wins.zooming {
 .mg-short .mg-name {
   font-size: 0.72rem;
   font-weight: 500;
+  overflow-wrap: normal;
+}
+@media (max-width: 389px) {
+  .mg-grid.mg-short {
+    gap: 4px;
+  }
+  .mg-short .mg-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .mg-short .mg-name {
+    font-size: 0.66rem;
+  }
 }
 
 /* E64 (08/12): ajustes sempre à mostra (sem abrir e fechar) e Estilo/Cor dos ícones em cartões lado a lado. */
@@ -19823,6 +19838,97 @@ button.row-link {
 .au-ctl button.ok > span { background: var(--accent); color: var(--on-accent); }
 .au-ctl button:disabled { opacity: 0.45; }
 
+/* M81: "Escreva qualquer coisa…", a primeira linha dos menus do +. */
+.esc-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--muted);
+  text-align: left;
+}
+.esc-open .icon {
+  flex: none;
+  color: var(--accent-text);
+}
+.sheet-backdrop.pop .quick-list .esc-open {
+  flex: none;
+  margin: 10px;
+  white-space: nowrap;
+}
+.sheet-backdrop.pop:has(.esc-open) .sheet {
+  width: min(290px, 100%);
+}
+/* Frase de ajuda em cima da lista (Nova meta): com folga da borda. */
+.sheet-backdrop.pop:has(.esc-open) .sheet-body > p {
+  margin: 0 !important;
+  padding: 12px 16px 0;
+}
+.sheet-backdrop.pop:has(.quick-list) .esc-open + .tile {
+  border-top: 1px solid var(--border);
+}
+/* M81: folha Escrever: o que entendi em cima, o campo colado no teclado. */
+.esc-line {
+  display: flex;
+  gap: 10px;
+}
+.esc-line .input {
+  flex: 1;
+  min-width: 0;
+  border-color: var(--accent);
+}
+.esc-line .btn {
+  flex: none;
+}
+.esc-ex {
+  margin: 0;
+}
+.sheet:has(.esc-line) .sheet-body {
+  gap: 10px;
+}
+@media (max-width: 699px) {
+  .sheet-backdrop:has(.esc-line) {
+    padding-bottom: var(--kb, 0px);
+  }
+  .sheet:has(.esc-line) {
+    max-height: calc(var(--vvh, 94vh) - 12px);
+  }
+  .sheet:has(.esc-line) .sheet-head {
+    display: none;
+  }
+  .sheet:has(.esc-line) .sheet-body {
+    padding: 20px 16px 8px;
+  }
+  .sheet:has(.esc-line) .sheet-foot {
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 0;
+  }
+  body.kb-open .sheet:has(.esc-line) .sheet-foot {
+    padding-bottom: 12px;
+  }
+}
+/* M81: o que veio do Compartilhar do celular. */
+.gd-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.gd-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  color: var(--muted);
+}
 /* M27: o que o app entendeu da frase, embaixo do campo. */
 .er-read {
   font-size: 0.85rem;

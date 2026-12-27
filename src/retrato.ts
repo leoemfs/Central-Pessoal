@@ -1,6 +1,7 @@
 /**
- * M62a: Seu retrato (#/voce/retrato), parte 1: humor e hábitos. Frases que explicam padrões dos últimos 3 meses,
- * no aparelho, sem internet e sem IA. Regra pura, sem interface.
+ * M62: Seu retrato (#/voce/retrato). Frases que explicam padrões, no aparelho, sem internet e sem IA. Regra pura, sem interface.
+ * Aqui ficam Humor e Hábitos (M62a), a ordem da tela e o cartão; Conquistas e Desejado × vivido (M62b e c), em `retratoVivido.ts`.
+ * Olha os últimos 3 meses (as conquistas, desde o começo).
  * Não repete "O app percebeu" (`perfilUso.ts`: hábito mais firme, humor por atividade, horários): aqui entram o dia da semana,
  * o sono e o gasto nos dias difíceis, o que virou costume e o que parou. Só fala com registro suficiente e diferença clara.
  */
@@ -8,17 +9,18 @@ import { isArchived, isAuto, isPaused, isScheduled, startOf, weekday, diffDays }
 import { learnOn, suggestOn } from './profile.ts';
 import { spentBetween } from './review.ts';
 import { sleepMinutes } from './saude.ts';
+import { conquestFacts, hasWishes, wins, wishFacts, WINS_MIN } from './retratoVivido.ts';
 import { isHidden } from './setup.ts';
 import { NAME } from './sugestoes.ts';
 import { whole } from './sugestoesModulos.ts';
 import type { AppData, Habit, LearnKind, PracticeType } from './types.ts';
 import { addDays, mondayOf, sum, todayISO } from './utils.ts';
 
-export type RetratoBlock = 'humor' | 'habitos';
+export type RetratoBlock = 'humor' | 'habitos' | 'conquistas' | 'desejado';
 export interface RetratoFact {
   id: string;
   block: RetratoBlock;
-  icon: 'smile' | 'moon' | 'wallet' | 'check' | 'pause';
+  icon: 'smile' | 'moon' | 'wallet' | 'check' | 'pause' | 'clock' | 'flag' | 'trophy' | 'heartPulse' | 'book' | 'tasks' | 'shield';
   /** Pede atenção (ícone laranja). */
   warn: boolean;
   /** Com **negrito** no que importa. */
@@ -75,6 +77,9 @@ function windowFrom(d: Pick<AppData, 'profile'>, today: string): string {
   const start = addDays(today, 1 - RETRATO_DAYS);
   return d.profile.learn.since > start ? d.profile.learn.since : start;
 }
+/** O período de um cartão da tela: as conquistas são poucas em 3 meses, então contam desde o começo. */
+export const blockPeriod = (d: Pick<AppData, 'profile'>, block: RetratoBlock, today: string = todayISO()): string =>
+  block !== 'conquistas' ? retratoPeriod(d, today) : d.profile.learn.since ? `desde ${short(d.profile.learn.since)}` : 'desde o começo';
 export const retratoPeriod = (d: Pick<AppData, 'profile'>, today: string = todayISO()): string => {
   const from = windowFrom(d, today);
   return from > addDays(today, 1 - RETRATO_DAYS) ? `desde ${short(from)}` : 'últimos 3 meses';
@@ -262,15 +267,21 @@ function inUse(d: AppData, today: string): boolean {
 
 // ---------- A tela ----------
 
-const BLOCK_MODULE: Record<RetratoBlock, string> = { humor: 'diario', habitos: 'nucleo' };
+const BLOCKS: RetratoBlock[] = ['humor', 'habitos', 'conquistas', 'desejado'];
+/** De onde cada bloco tira as frases: com um destes módulos à vista, o bloco aparece. */
+const BLOCK_MODULES: Record<RetratoBlock, string[]> = {
+  humor: ['diario'], habitos: ['nucleo'], conquistas: ['objetivos', 'carreira', 'financas', 'estudos'], desejado: ['nucleo', 'estudos', 'financas', 'agenda', 'objetivos', 'carreira'],
+};
 /** As chaves de Configurações › Inteligência que valem em cada bloco. */
-const BLOCK_KINDS: Record<RetratoBlock, LearnKind[]> = { humor: ['humor'], habitos: ['mais', 'falta'] };
+const BLOCK_KINDS: Record<RetratoBlock, LearnKind[]> = { humor: ['humor'], habitos: ['mais', 'falta'], conquistas: ['mais'], desejado: ['mais', 'falta'] };
 /** Os blocos que aparecem: módulo à vista (guardado ou trancado com o PIN não aparece). */
-export const retratoBlocks = (d: Pick<AppData, 'settings'>): RetratoBlock[] => (['humor', 'habitos'] as const).filter((b) => !isHidden(d, BLOCK_MODULE[b]));
+export const retratoBlocks = (d: Pick<AppData, 'settings'>): RetratoBlock[] => BLOCKS.filter((b) => BLOCK_MODULES[b].some((m) => !isHidden(d, m)));
 
-/** Por que o bloco está vazio: desligado em Inteligência, ainda sem registro suficiente, ou sem nada que chame a atenção. */
-export function emptyReason(d: AppData, block: RetratoBlock, today: string = todayISO()): 'desligado' | 'cedo' | 'nada' {
+/** Por que o bloco está vazio: desligado em Inteligência, ainda sem registro suficiente, sem nada que chame a atenção, ou (em Desejado) a pessoa ainda não contou o que quer. */
+export function emptyReason(d: AppData, block: RetratoBlock, today: string = todayISO()): 'desligado' | 'cedo' | 'nada' | 'contar' {
   if (!BLOCK_KINDS[block].some((k) => learnOn(d.profile, k))) return 'desligado';
+  if (block === 'conquistas') return wins(d, today).length < WINS_MIN ? 'cedo' : 'nada';
+  if (block === 'desejado') return hasWishes(d) ? 'nada' : 'contar';
   if (block === 'humor') return moodDays(d, today).length < MOOD_DAYS ? 'cedo' : 'nada';
   const old = addDays(today, -FIRM_DAYS);
   if (d.profile.learn.since > old) return 'cedo';
@@ -290,19 +301,27 @@ export function retratoFacts(d: AppData, today: string = todayISO()): RetratoFac
     // O dinheiro tem a própria chave (a mesma que vale na Revisão).
     if (!isHidden(d, 'financas') && suggestOn(d.profile, 'financas')) out.push(...spentFact(d, days, today));
   }
+  const shown = (f: RetratoFact) => !d.profile.notSo.includes(f.id);
+  const using = on('falta') && inUse(d, today);
+  /** O que Hábitos já disse que parou (ou a pessoa disse que não é bem assim): Desejado × vivido não repete. */
+  const told = new Set<string>();
   if (blocks.includes('habitos')) {
     const strong = (xs: RetratoFact[]) => xs.sort((a, b) => b.force - a.force);
-    const shown = (f: RetratoFact) => !d.profile.notSo.includes(f.id);
     if (on('mais')) out.push(...strong(liveHabits(d, today).flatMap((h) => becameFact(d, h, today, from)).filter(shown)).slice(0, 2));
-    if (on('falta') && inUse(d, today)) out.push(...strong([...habitStops(d, today, from), ...practiceStops(d, today, from)].map((x) => stopFact(x, today)).filter(shown)).slice(0, 2));
+    if (using) {
+      const stops = [...habitStops(d, today, from), ...practiceStops(d, today, from)].map((x) => ({ key: x.key, f: stopFact(x, today) })).sort((a, b) => b.f.force - a.f.force);
+      const said = stops.filter((x) => shown(x.f)).slice(0, 2);
+      out.push(...said.map((x) => x.f));
+      for (const x of stops) if (said.includes(x) || !shown(x.f)) told.add(x.key);
+    }
   }
+  if (blocks.includes('conquistas') && on('mais')) out.push(...conquestFacts(d, today));
+  if (blocks.includes('desejado')) out.push(...wishFacts(d, today, from, told, (f) => shown(f) && (f.warn ? using : on('mais'))));
   return out.filter((f) => !d.profile.notSo.includes(f.id));
 }
 
-/** As mais fortes, com pelo menos uma de cada bloco quando os dois têm. */
+/** As mais fortes, no máximo uma de cada bloco. */
 export function retratoCard(facts: RetratoFact[]): RetratoFact[] {
   const sorted = [...facts].sort((a, b) => b.force - a.force);
-  const out = sorted.slice(0, RETRATO_CARD);
-  const other = sorted.find((f) => !out.some((x) => x.block === f.block));
-  return other ? [...out.slice(0, RETRATO_CARD - 1), other] : out;
+  return sorted.filter((f, i) => sorted.findIndex((x) => x.block === f.block) === i).slice(0, RETRATO_CARD);
 }

@@ -9,7 +9,7 @@ import { chapters, type RegionId } from './jornada/campaign.ts';
 import { ENTRADAS, entradaDe, telaDe } from './jornada/entradas.ts';
 import { floorSrc, landSrc, skySrc, wallSrc } from './jornada/cenario.ts';
 import { avatarIcon, faceIcon, heroGrid, HAIRS, HEROI_H, HEROI_W, SKINS } from './jornada/heroi.ts';
-import { art, artGrid, artW, bossIcon, chestIcon, FACES, hasArt, homeGrid, homeIcon, itemIcon, medalIcon, navIcon, npcIcon, petAsleep, petFace, petGrid, petIcon, petKey, regionIcon, trophyIcon } from './jornada/imagens.ts';
+import { art, artGrid, artW, bossIcon, chestIcon, FACES, FOAM_Y, hasArt, homeGrid, homeIcon, itemIcon, medalIcon, navIcon, npcIcon, petAsleep, petFace, petGrid, petIcon, petKey, regionIcon, trophyIcon, TUB_Y, tubPetY } from './jornada/imagens.ts';
 import { PET_VARIANTS } from './jornada/petsData.ts';
 import { GAME_TABS } from './jornada/tabs.ts';
 
@@ -138,4 +138,13 @@ test('entradas: cada região cobre a tela antes de mostrar a cena e some no fim'
   assert.equal(entradaDe(v), ENTRADAS.vila);
   assert.equal(entradaDe({ ...v, current: v.chapters.length - 1 }), ENTRADAS.castelo);
   assert.equal(entradaDe({ ...v, current: v.chapters.length - 1, done: true }), ENTRADAS.vila, 'campanha concluída: a padrão');
+});
+
+test('banheiro do bichinho: no banho, o rosto de todo pet fica acima da espuma e os pés não aparecem embaixo da banheira', () => {
+  for (const { id } of PETS) {
+    const y = tubPetY(id);
+    const eyes = Math.max(...FACES[id].eyes.map(([, top, , h]) => top + h));
+    assert.ok(y + petGrid(id).length - eyes > FOAM_Y, `${id}: olhos atrás da espuma`);
+    assert.ok(y > TUB_Y && y < FOAM_Y, `${id}: pés fora da banheira`);
+  }
 });

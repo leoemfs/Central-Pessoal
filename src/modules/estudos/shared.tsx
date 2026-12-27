@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../../EscreverLinha';
 import { useEffect, useState, type ReactNode } from 'react';
 import { webUrl } from '../../links';
 import { usePagePath, usePageCrumbs } from '../../pageTitle';
@@ -603,6 +604,7 @@ export function CreateMenu({ onClose, onPick, extra }: { onClose: () => void; on
   return (
     <Sheet title="Criar em Estudos" onClose={onClose}>
       <div className="quick-list">
+        <EscreverLinha onOpen={onClose} />
         {extra?.filter((e) => !e.cats).map((e) => tile(e.label, e.label, e.hint, e.icon, e.run))}
         {CREATE.filter((c) => !extra?.some((e) => e.label === c.label)).map((c) => tile(c.id, c.label, c.hint, c.icon, () => onPick(c.id)))}
         <hr className="st-sep" />

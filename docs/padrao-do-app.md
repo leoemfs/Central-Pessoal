@@ -29,7 +29,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 
 ### Barra de baixo e menu
 - [ ] Módulo novo: barra **casa (Início) · ferramenta, casa do módulo no meio, ferramenta · +** (E49; as 2 ferramentas em `items` de `src/moduleBar.ts`; outras telas ou abas que podem ir para os lados, em `more`, E62); o + da barra abre o + da tela (ou o do Início, se a tela não tiver); tocar de novo na casa do módulo mostra os favoritos. Também entra na gaveta e na barra lateral do computador.
-- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**. O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra.
+- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**. O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra. A **primeira linha** é sempre `<EscreverLinha onOpen={fechar o menu} />` ("Escreva qualquer coisa…", M81, 27/12).
 
 ### Abas, filtros e seletores
 - [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.

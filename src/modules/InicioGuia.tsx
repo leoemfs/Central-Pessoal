@@ -12,13 +12,14 @@ export const INICIO_STEPS: GuideStep[] = [
     ],
   },
   {
-    icon: 'mic',
-    title: 'Segure o + e fale',
+    icon: 'edit',
+    title: 'Escreva ou fale pelo +',
     text: [
+      '**Toque no +** e em **Escreva qualquer coisa…**: "32 mercado", "dentista sexta 15h", "500 ml de água". O app mostra o que entendeu enquanto você digita; depois, **Salvar**. No Android, **segurar o ícone do app** tem o atalho **Escrever**.',
       '**Segure o +**, fale e **solte**: "gastei 35 no mercado", "dentista sexta às 15h", "comprar leite e ovos". Vale em qualquer tela com o +. Para desistir, arraste até o **✕**.',
       'Sem internet, o app oferece gravar uma **nota em áudio**.',
-      'O app mostra **O que entendi** antes de salvar: **Salvar**, **Corrigir** ou **Cancelar**. **Trocar** muda o tipo (despesa, entrada, tarefa, compromisso, nota, diário, água ou lista).',
-      'Precisa de internet: quem transforma a fala em texto é o navegador (no Chrome, o serviço do Google). O app só ouve durante o gesto.',
+      'Falando, o app mostra **O que entendi** antes de salvar: **Salvar**, **Corrigir** ou **Cancelar**. **Trocar** muda o tipo (despesa, entrada, tarefa, compromisso, nota, diário, água ou lista).',
+      'Só falar precisa de internet: quem transforma a fala em texto é o navegador (no Chrome, o serviço do Google). O app só ouve durante o gesto.',
     ],
   },
   {
