@@ -993,6 +993,8 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 **Pet Fênix e Pena da fênix (C37, v0.363.0):** os dois usavam o id `fenix` em `owned`. O id ficou só para o pet; a pena é `penaFenix`. Dados antigos passam por `splitFenix` (`rules.ts`): a pena fica com quem a forjou, visto pelos cristais gastos (só a Forja gasta cristais). Um teste garante que nenhum id se repete entre itens, pets, casas e móveis.
 
+**Fichas das partidas antigas (C38, v0.367.1):** `games.plays` guarda só as últimas 600 partidas. Toda troca da lista passa por `withPlays` (`games.ts`), que soma em `fichasBefore` as fichas das que saem. Na leitura dos dados, se o gasto for maior que o ganho, a diferença entra em `fichasBefore` (ninguém gasta mais do que tem). Com teste em `jornada.test.ts`.
+
 ### N2.24 Mais interação com o bichinho (feito, v0.364.0 e v0.365.0, 27/12)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.

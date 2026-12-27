@@ -521,7 +521,7 @@ test('N2.18a: mini games dão fichas (não ouro), só nos primeiros 30 min do di
   const old = normalizeJourney({ games: { records: {}, prizes: [{ day: '2026-11-10', game: 'corrida', gold: 14 }] } });
   assert.equal(wallet({ ...d, journey: old }, old, '2026-11-16').gold - wallet(d, d.journey, '2026-11-16').gold, 14);
   assert.equal(fichas({ ...r4.state, games: { ...r4.state.games, fichasSpent: 4 } }), 8);
-  assert.deepEqual(normalizeJourney({}).games, { records: {}, prizes: [], plays: [], fichasSpent: 0, sudokuDays: [], g2048: null });
+  assert.deepEqual(normalizeJourney({}).games, { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null });
 });
 
 test('abrir todos: mesmo resultado que abrir um por um, sem abrir duas vezes', () => {
@@ -538,6 +538,28 @@ test('abrir todos: mesmo resultado que abrir um por um, sem abrir duas vezes', (
   const again = openChests(all.state, cs, '2026-11-16');
   assert.equal(again.records.length, 0);
   assert.equal(again.state, all.state);
+});
+
+test('C38: as fichas das partidas antigas não somem quando elas saem da lista', async () => {
+  const { keep2048 } = await import('./jornada/games.ts');
+  const { newBoard } = await import('./jornada/g2048.ts');
+  let s = defaultJourneyState();
+  for (let i = 0; i < 700; i++) s = finishGame(s, 'pulo', 400, 60, `2026-11-${String(1 + Math.floor(i / 25)).padStart(2, '0')}`).state;
+  assert.deepEqual([s.games.plays.length, s.games.fichasBefore, fichas(s)], [600, 500, 3500]);
+  s = { ...s, games: { ...s.games, fichasSpent: 3400 } };
+  // Mais partidas, sem ficha: a carteira não muda, nem jogando 2048, nem guardando e abrindo de novo.
+  for (let i = 0; i < 50; i++) s = finishGame(s, 'pulo', 0, 60, '2026-12-01').state;
+  assert.equal(fichas(s), 100);
+  s = keep2048({ ...s, games: { ...s.games, plays: s.games.plays.map((p) => ({ ...p, game: 'pulo' })) } }, newBoard(), 60, '2026-12-01').state;
+  assert.deepEqual([s.games.plays.length, fichas(s)], [600, 100]);
+  s = normalizeJourney(JSON.parse(JSON.stringify(s)));
+  assert.equal(fichas(s), 100);
+  assert.deepEqual(normalizeJourney(s).games, s.games, 'abrir de novo não soma outra vez');
+  // Quem já tinha perdido fichas: o gasto passava do ganho e a carteira ficava presa no zero, comendo as fichas novas.
+  const { fichasBefore: _, ...antes } = { ...defaultJourneyState().games, plays: [{ day: '2026-12-01', game: 'pulo', seconds: 60, fichas: 5 }], fichasSpent: 80 };
+  const preso = normalizeJourney({ games: antes });
+  assert.equal(fichas(preso), 0);
+  assert.equal(fichas(finishGame(preso, 'pulo', 400, 60, '2026-12-02').state), 5);
 });
 
 test('N2.16b: Memória e Pescaria dão fichas; marcas extras e conquistas no Codex', async () => {

@@ -7,7 +7,7 @@
 import { bestTricks, petsWithTrick } from './amizade.ts';
 import type { Rarity } from './catalog.ts';
 import { MAX_FICHAS, POINTS_PER_FICHA, topTile, type Board } from './g2048.ts';
-import type { JourneyState } from './rules.ts';
+import type { GamesState, JourneyState } from './rules.ts';
 
 export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho' | 'g2048';
 /** Jogos de uma sentada só (o 2048 fica guardado e continua outro dia: `keep2048` e `end2048`). */
@@ -45,8 +45,18 @@ export function fichasFor(game: QuickGame, score: number): number {
   return Math.max(1, Math.min(5, 1 + Math.floor(score / per)));
 }
 
+/** Quantas partidas a lista guarda. */
+const KEEP_PLAYS = 600;
+export const sumFichas = (plays: GamesState['plays']) => plays.reduce((a, p) => a + p.fichas, 0);
+
+/** Troca a lista de partidas; as antigas que não cabem saem, mas as fichas delas ficam em `fichasBefore` (C38). */
+export function withPlays(g: GamesState, plays: GamesState['plays']): GamesState {
+  const out = plays.slice(0, -KEEP_PLAYS);
+  return { ...g, plays: plays.slice(-KEEP_PLAYS), fichasBefore: g.fichasBefore + sumFichas(out) };
+}
+
 /** Fichas na carteira: o que os jogos deram menos o que foi gasto no bichinho. */
-export const fichas = (state: JourneyState) => Math.max(0, state.games.plays.reduce((a, p) => a + p.fichas, 0) - state.games.fichasSpent);
+export const fichas = (state: JourneyState) => Math.max(0, state.games.fichasBefore + sumFichas(state.games.plays) - state.games.fichasSpent);
 
 /** Guarda a partida: tempo jogado, recorde e, se ainda estiver nos 30 minutos do dia, as fichas. */
 export function finishGame(state: JourneyState, game: QuickGame, score: number, seconds: number, today: string, extra: Record<string, number> = {}): { state: JourneyState; fichas: number; record: boolean } {
@@ -63,9 +73,8 @@ export function finishGame(state: JourneyState, game: QuickGame, score: number, 
     state: {
       ...state,
       games: {
-        ...state.games,
+        ...withPlays(state.games, [...state.games.plays, { day: today, game, seconds: secs, fichas: won }]),
         records: { ...state.games.records, ...best, ...(record ? { [game]: score } : {}) },
-        plays: [...state.games.plays, { day: today, game, seconds: secs, fichas: won }].slice(-600),
         sudokuDays,
       },
     },
@@ -100,7 +109,7 @@ export function keep2048(state: JourneyState, board: Board, seconds: number, tod
     if (left) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: 0 });
   } else if (left || won) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: won });
   const records = { ...g.records, g2048_peca: Math.max(g.records.g2048_peca ?? 0, topTile(board.cells)) };
-  return { state: { ...state, games: { ...g, records, plays: plays.slice(-600), g2048: { ...board, mile: reached, paid: paid + won } } }, fichas: won };
+  return { state: { ...state, games: { ...withPlays(g, plays), records, g2048: { ...board, mile: reached, paid: paid + won } } }, fichas: won };
 }
 
 /** Fim da partida: conta o que faltava, vale o recorde e tira a partida guardada. `fichas` = as da partida inteira. */
