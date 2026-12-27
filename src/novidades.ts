@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.358.0', date: '27/12', items: [
+    '**Escrever pelo +:** todo menu do **+** começa com **Escreva qualquer coisa…** Digite "32 mercado", "dentista sexta 15h" ou "comprar leite e ovos": o app mostra o que entendeu enquanto você escreve, e é só **Salvar**. **Trocar** muda o tipo, **Corrigir** abre a janela completa, e depois ainda dá para **Desfazer**.',
+    '**Jeito curto:** "uber 18,50", "salário 3000" e "500 ml de água" agora são entendidos sem "gastei" nem "reais", escrevendo ou falando no **+**.',
+    '**Segure o ícone do app** no celular (Android): atalhos **Escrever**, **Gasto** e **Fechar o dia**. Podem levar alguns dias para aparecer, até o celular atualizar o app.',
+    '**Compartilhar › MyKhaos** agora pergunta onde guardar: **Nota**, **Tarefa**, **Lista** ou **Filme ou série**. O mais provável já vem marcado, e o app lembra a sua última escolha em cada site.',
+  ] },
   { version: '0.357.0', date: '27/12', items: [
     '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',
     '**Só aparece com registro suficiente:** sem nenhuma frase, o cartão não aparece. Não concorda com uma? No **⋮** dela, em **Ver o retrato**, toque em **Não é bem assim**. As chaves de **Configurações › Inteligência** também valem aqui.',

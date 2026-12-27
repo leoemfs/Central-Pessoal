@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { go, useSubAction } from '../router';
@@ -170,6 +171,7 @@ function NewMenu({ onClose, onOwn }: { onClose: () => void; onOwn: (a: CareerGoa
     <Sheet title="Nova meta" onClose={onClose}>
       <p className="muted small" style={{ marginBottom: 10 }}>A meta mora no módulo dela e aparece aqui também.</p>
       <div className="quick-list">
+        <EscreverLinha onOpen={onClose} />
         {items.map((it) => (
           <button key={it.title} type="button" className="tile" onClick={() => { onClose(); it.run(); }}>
             <span className="tile-icon"><Icon name={it.icon} /></span>

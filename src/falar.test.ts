@@ -165,3 +165,27 @@ test('juntarFala: pedaços repetidos do Android não duplicam a frase', () => {
   assert.equal(juntarFala(['Gastei 35', ' no mercado']), 'Gastei 35 no mercado');
   assert.equal(juntarFala(['', 'dentista', 'dentista']), 'dentista');
 });
+
+test('M81: jeito curto, sem verbo nem "reais"', () => {
+  const d = base();
+  const tipo = (f: string) => entender(d, f, TER).tipo;
+  for (const f of ['32 mercado', 'mercado 32', 'uber 18,50', 'R$ 32 mercado', '32 no mercado no débito', 'mercado 32 pix', 'mercado 32 ontem', 'padaria 12', 'bolo 12,50', 'jantar 45', '1.200 aluguel']) assert.equal(tipo(f), 'despesa', f);
+  for (const f of ['salário 3000', '150 freela']) assert.equal(tipo(f), 'receita', f);
+  for (const f of ['500 ml de água', '2 copos de água', 'água 300 ml', 'meio litro de água']) assert.equal(tipo(f), 'agua', f);
+  for (const f of ['7 receitas rápidas', 'sala 12', 'quarto 203', '3 ideias para o projeto', 'o projeto podia ter duas telas', '32', '12,50', 'curso 2 aula 5', 'pagar luz 80', 'Mercado abre às segundas']) assert.equal(tipo(f), 'nota', f);
+  for (const f of ['dentista sexta 15h', 'cinema sábado', 'show 20h', 'dentista 15/01']) assert.equal(tipo(f), 'compromisso', f);
+  const e = entender(d, '32 mercado', TER);
+  assert.ok(e.tipo === 'despesa' && e.cents === 3200 && e.description === 'Mercado' && e.categoryId && e.date === TER);
+  const o = entender(d, 'mercado 32 ontem no débito', TER);
+  assert.ok(o.tipo === 'despesa' && o.cents === 3200 && o.date === '2026-12-21' && o.method === 'debito' && o.description === 'Mercado');
+  const a = entender(d, '500 ml de água', TER);
+  assert.ok(a.tipo === 'agua' && falta(a) === null);
+});
+
+test('M81: gasto que já existe ensina o jeito curto', () => {
+  const d = base();
+  assert.equal(entender(d, 'barbeiro 40', TER).tipo, 'nota');
+  const com = salvarVoz(d, { ...(entender(d, 'gastei 40 no barbeiro', TER) as Extract<ReturnType<typeof entender>, { tipo: 'despesa' }>), categoryId: d.categories[0].id }, TER, NOW).data;
+  const e = entender(com, 'barbeiro 45', TER);
+  assert.ok(e.tipo === 'despesa' && e.cents === 4500 && e.categoryId === d.categories[0].id);
+});

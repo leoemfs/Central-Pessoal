@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../../EscreverLinha';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
@@ -252,6 +253,7 @@ export function Financas({ route }: ViewProps) {
       {addMenu && (
         <Sheet title="Adicionar em Finanças" onClose={() => setAddMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setAddMenu(false)} />
             {ADD.map((a) => (
               <button
                 key={a.id}

@@ -1,3 +1,4 @@
+import { EscreverLinha } from '../EscreverLinha';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
@@ -69,6 +70,7 @@ export function Listas({ route }: ViewProps) {
       {menu && (
         <Sheet title="Adicionar em Listas" onClose={() => setMenu(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setMenu(false)} />
             {ADD.map((a) => (
               <button
                 key={a.id}
@@ -115,7 +117,7 @@ export function Listas({ route }: ViewProps) {
         <WatchSheet
           key={film}
           listId={null}
-          shared={film === 'compartilhado' ? sharedNow() : null}
+          shared={film === 'compartilhado' ? (sharedNow()?.film ?? null) : null}
           openAfter
           onClose={() => {
             if (film === 'compartilhado') forgetShared();

@@ -1,8 +1,12 @@
+import { abrirEscrever, EscreverLinha } from './EscreverLinha';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
-import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, type Route } from './router';
+import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, useSubAction, type Route } from './router';
+import { sharedNow } from './compartilhado';
+import type { Compartilhado } from './guardar';
+import { GuardarSheet } from './Guardar';
 import { buildCrumbs } from './crumbs';
 import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
@@ -435,6 +439,9 @@ export function App() {
     else if (openArea.current !== area) openArea.current = null;
   }, [gate, area]);
   const [quickOpen, setQuickOpen] = useState(false);
+  // M81: #/inicio/escrever (atalho do ícone do app) e #/inicio/guardar (Compartilhar do celular).
+  const [shared, setShared] = useState<Compartilhado | null>(null);
+  useSubAction(section.path === 'inicio' ? route : { ...route, sub: '' }, 'inicio', { escrever: abrirEscrever, guardar: () => setShared(sharedNow()) });
   const [search, setSearch] = useState(false);
   const scrollHidden = useHideOnScroll(`${section.path}:${route.n}`);
   const gameBar = section.path === 'jornada' && gameBarOn(data.settings, welcomed(data.journey));
@@ -758,9 +765,12 @@ export function App() {
       <Confirms />
       <Atalhos novo={plusKey} busca={() => setSearch(true)} />
 
+      {shared && <GuardarSheet item={shared} onClose={() => setShared(null)} />}
+
       {quickOpen && (
         <Sheet title="Registrar" onClose={() => setQuickOpen(false)}>
           <div className="quick-list">
+            <EscreverLinha onOpen={() => setQuickOpen(false)} />
             {QUICK.map((q) => (
               <button
                 key={q.to}
