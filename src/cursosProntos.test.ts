@@ -76,8 +76,8 @@ for (const c of cursosProntos()) {
     }
   });
 
-  // Certa quase sempre mais comprida, ou mais curta, entrega o gabarito (ao acaso, uns 33%). Excel e Inglês: conserto anotado na Central.
-  if (!['excel', 'ingles'].includes(c.pasta)) {
+  // Certa quase sempre mais comprida, ou mais curta, entrega o gabarito (ao acaso, uns 33%). Inglês: conserto anotado na Central.
+  if (c.pasta !== 'ingles') {
     test(`curso ${c.pasta}: o tamanho da alternativa não entrega a resposta`, () => {
       for (const { nome, pack } of c.arquivos) {
         const choice = pack.temas.flatMap((t) => t.trilhas).flatMap((t) => [...t.prova!, ...t.topicos.flatMap((x) => x.questionario!)]).filter((q) => q.opcoes);

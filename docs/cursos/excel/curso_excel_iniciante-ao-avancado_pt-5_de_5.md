@@ -67,7 +67,7 @@ Respostas: Power Query; Preenchimento Relâmpago ou Texto para Colunas; fórmula
 
 #### Questionário
 1. O que é uma consulta no Power Query?
-- [ ] Uma busca na internet
+- [ ] Uma busca que traz da internet os dados que você escolher
 - [x] Uma sequência de passos gravada, que pode ser repetida
 - [ ] Uma tabela dinâmica
 > Ela guarda de onde vêm os dados e o que fazer com eles.
@@ -133,7 +133,7 @@ Resultados: no passo 3, continua 2.645,50. No passo 4, passa a 2.705,50. No fim,
 > Os passos são refeitos com os dados de agora.
 2. No editor, você quer corrigir só um valor clicando nele e digitando. O que acontece?
 - [x] Não dá; o editor trabalha com comandos na coluna toda
-- [ ] O valor muda na origem
+- [ ] O valor muda também no arquivo de origem, que fica corrigido
 - [ ] O valor muda só na aba nova
 > Para um caso isolado, corrija na origem ou use Substituir Valores.
 3. Para onde vai o resultado de Fechar e Carregar?
@@ -191,16 +191,16 @@ Resultados: 24 linhas; Pix também tem 12 gastos e soma 4.362,50; de volta ao Ca
 1. O resultado saiu errado e você não sabe em qual passo. O que faz?
 - [ ] Apaga a consulta e recomeça
 - [x] Clica em cada etapa e vê onde os dados mudaram
-- [ ] Atualiza várias vezes
+- [ ] Atualiza a consulta várias vezes até o erro sumir
 > Cada etapa mostra o retrato dos dados naquele ponto.
 2. Você apagou uma etapa do meio e a seguinte deu erro. Por quê?
-- [ ] O arquivo foi corrompido
+- [ ] O arquivo de origem foi corrompido pela etapa apagada
 - [ ] Falta memória
 - [x] A etapa seguinte dependia do que a apagada fazia
 > Cada etapa parte do resultado da anterior.
 3. O que é a linguagem M?
 - [x] A linguagem em que as etapas são escritas por trás dos cliques
-- [ ] O nome da faixa de opções do editor
+- [ ] O conjunto de fórmulas que você digita nas células de uma planilha comum
 - [ ] Um tipo de macro
 > Os botões escrevem o M por você.
 
@@ -256,7 +256,7 @@ Resultados: ainda há um Total no meio dos gastos, uma gasolina repetida, espaç
 - [ ] A origem do arquivo
 > Ele diz ao Excel qual sinal separa as colunas.
 2. As três primeiras linhas do relatório são o logotipo e o período. O que fazer?
-- [ ] Apagar no arquivo todo mês
+- [ ] Apagar as três linhas no arquivo, todo mês
 - [ ] Mudar o tipo da coluna
 - [x] Remover Linhas Superiores, com o número 3
 > A etapa fica gravada e se repete no próximo arquivo.
@@ -313,16 +313,16 @@ Resultados: no passo 4, a primeira vira 3 de abril, errada e **sem aviso**, e a 
 1. Depois de mudar o tipo, uma célula mostra Error. O que isso quer dizer?
 - [ ] O arquivo está com vírus
 - [x] Aquele valor não cabe no tipo escolhido
-- [ ] A consulta precisa ser refeita
+- [ ] A consulta quebrou e precisa ser refeita do início
 > Clique ao lado da palavra Error para ler o motivo.
 2. Um arquivo americano traz 05/08/2027. Lido como data brasileira, o que acontece?
 - [ ] Aparece Error
-- [ ] Vira texto
+- [ ] Vira texto, e o Excel avisa que há um erro
 - [x] Vira 5 de agosto, quando era 8 de maio
 > Os dois jeitos existem no calendário, então não há aviso.
 3. Por que filtrar a linha Total antes de mudar o tipo da coluna Data?
 - [x] Porque a palavra Total não pode virar data e daria erro
-- [ ] Porque o filtro só funciona em texto
+- [ ] Porque o filtro só funciona enquanto a coluna ainda é texto
 - [ ] Porque o Total muda a soma do arquivo
 > Limpe primeiro e mude o tipo depois.
 
@@ -387,7 +387,7 @@ Respostas: a segunda compra seria apagada, embora fosse de verdade. A diferença
 > A comparação usa apenas as colunas selecionadas.
 3. Por que limpar os textos antes de remover duplicatas?
 - [ ] Para o arquivo ficar menor
-- [ ] Porque o comando exige letras maiúsculas
+- [ ] Porque o comando só compara textos escritos em letras maiúsculas
 - [x] Porque um espaço a mais faz dois iguais parecerem diferentes
 > Limpe primeiro, compare depois.
 
@@ -552,7 +552,7 @@ Resultados: Alimentação dá 487,50 (395,00 mais 92,50). No passo 3, a soma vai
 #### Questionário
 1. Depois de mesclar, várias linhas ficaram com null na coluna nova. O que é mais provável?
 - [ ] O Excel travou
-- [ ] O tipo da junção não existe
+- [ ] O tipo de junção escolhido não traz colunas de texto
 - [x] As chaves não são iguais, por espaço ou maiúscula
 > Limpe os textos das duas tabelas antes de mesclar.
 2. Você quer a lista de produtos vendidos que não estão no cadastro. Qual tipo de junção usa?
@@ -561,7 +561,7 @@ Resultados: Alimentação dá 487,50 (395,00 mais 92,50). No passo 3, a soma vai
 - [ ] Externa completa
 > Ela mostra só as linhas da primeira tabela sem par na segunda.
 3. O que faz o ícone de duas setas no título da coluna mesclada?
-- [ ] Ordena a coluna
+- [ ] Ordena a coluna da menor para a maior e vice-versa
 - [x] Abre a lista de colunas que podem ser trazidas
 - [ ] Desfaz a mesclagem
 > Marque só o que precisa, para não encher a tabela.
@@ -618,13 +618,13 @@ Resultados: 8 linhas e 1.507,80 (796,80 mais 711,00). No passo 2, porque sumiria
 - [ ] Dividir Coluna
 > São mais linhas do mesmo assunto, então empilhe.
 2. Depois de acrescentar, surgiram as colunas Valor e valor, cada uma com metade vazia. Por quê?
-- [ ] As tabelas têm tamanhos diferentes
+- [ ] As tabelas têm quantidades de linhas diferentes entre si
 - [ ] Falta atualizar
 - [x] Os nomes diferem na maiúscula, e o encaixe é pelo nome
 > Renomeie antes de empilhar.
 3. Todo mês entra um arquivo novo na pasta. O que você faz para incluí-lo?
 - [x] Salva o arquivo na pasta e clica em Atualizar
-- [ ] Cria uma consulta nova
+- [ ] Cria uma consulta nova e acrescenta à que já existe
 - [ ] Muda o caminho da pasta
 > A consulta lê o que houver na pasta naquele momento.
 
@@ -688,7 +688,7 @@ Resultados: 32 linhas e 8.515,80. Depois de março, 34 linhas, 8.945,30 e uma li
 1. A atualização falhou com o aviso de que a pasta não foi encontrada. O que verificar?
 - [ ] A senha da planilha
 - [x] O caminho, em Configurações da Fonte de Dados
-- [ ] O tipo das colunas
+- [ ] O tipo das colunas, que pode ter mudado no arquivo
 > A consulta guarda o endereço. Se a pasta mudou, corrija ali.
 2. Qual é a vantagem de criar Por mês como referência de Tudo?
 - [x] Mudou Tudo, Por mês acompanha
@@ -703,12 +703,12 @@ Resultados: 32 linhas e 8.515,80. Depois de março, 34 linhas, 8.945,30 e uma li
 
 # Prova: Power Query
 1. O relatório chega toda semana com o mesmo defeito. Qual é a vantagem de limpar com Power Query?
-- [ ] Ele corrige o arquivo original
+- [ ] Ele corrige o arquivo original, que já chega limpo depois
 - [x] Os passos ficam gravados e se repetem ao atualizar
 - [ ] Ele dispensa salvar a planilha
 > Você limpa uma vez, e as outras saem com um clique.
 2. Como desfazer uma mudança errada dentro do editor?
-- [ ] Ctrl + Z
+- [ ] Com Ctrl + Z, como em qualquer planilha
 - [ ] Fechando o Excel
 - [x] Apagando a etapa em Etapas Aplicadas
 > O editor não tem desfazer; a lista de etapas faz esse papel.
@@ -723,7 +723,7 @@ Resultados: 32 linhas e 8.515,80. Depois de março, 34 linhas, 8.945,30 e uma li
 - [ ] Tanto faz
 > Total não pode virar data; tirando antes, não há erro.
 5. Uma tabela tem os meses como títulos de colunas. Qual comando a transforma numa lista?
-- [ ] Agrupar por
+- [ ] Agrupar por, com o mês como coluna nova
 - [ ] Mesclar Colunas
 - [x] Transformar Outras Colunas em Linhas
 > Os títulos viram valores de uma coluna só.
@@ -734,7 +734,7 @@ Resultados: 32 linhas e 8.515,80. Depois de março, 34 linhas, 8.945,30 e uma li
 > Mesclar procura pela chave e traz colunas, como o PROCX.
 7. Depois de mesclar, 200 linhas viraram 230. Qual é a causa?
 - [x] Há chaves repetidas na segunda tabela
-- [ ] O Excel criou linhas de teste
+- [ ] O Excel criou linhas vazias entre as tabelas
 - [ ] A junção era anti-junção
 > Cada par repetido gera uma linha a mais.
 8. Qual comando traz todos os arquivos de um lugar só, inclusive os que chegarem depois?
@@ -804,13 +804,13 @@ Resultados: guardando sem render, seriam 9.480,00. O rendimento soma 428,45. Com
 
 #### Questionário
 1. Numa planilha de empréstimo, a fórmula é =A2*1,035. Qual é o problema?
-- [ ] Falta um cifrão
+- [ ] Falta um cifrão para travar a célula A2 na cópia
 - [x] A taxa está escondida dentro da fórmula
 - [ ] O Excel não aceita vírgula ali
 > Ponha 3,5% numa célula com nome e use a célula.
 2. Para que servem os nomes de células?
 - [ ] Para proteger o valor
-- [ ] Para deixar a planilha mais rápida
+- [ ] Para deixar a planilha mais rápida e o arquivo menor
 - [x] Para ler a fórmula em palavras, em vez de endereços
 > Sobra*Meses se entende sem procurar B9 e B10.
 3. Por que o depósito entra com sinal de menos na VF?
@@ -867,11 +867,11 @@ Resultados: cerca de 433,24. No passo 2, daria −16,76: cortar só o lazer não
 2. O Atingir Meta respondeu -16,76 para um gasto. O que concluir?
 - [ ] O Excel errou a conta
 - [x] A meta é impossível mudando só aquele gasto
-- [ ] É preciso repetir até dar positivo
+- [ ] É preciso repetir a busca até o número ficar positivo
 > A conta está certa, mas a resposta não existe na vida real.
 3. A janela avisa que a célula deve conter um valor. O que aconteceu?
 - [x] A célula escolhida para alternar tem uma fórmula
-- [ ] A meta é grande demais
+- [ ] A meta é grande demais para o valor que está na célula
 - [ ] Falta o cifrão
 > Escolha uma premissa digitada.
 
@@ -931,7 +931,7 @@ Resultados: 18.176,78 e 5.447,95. Com 1%, todos os valores finais mudam sozinhos
 2. Todos os resultados da tabela saíram iguais. O que é mais provável?
 - [x] A entrada aponta para uma célula que a fórmula não usa
 - [ ] Os valores são parecidos
-- [ ] Faltou formatar como moeda
+- [ ] Faltou formatar a tabela com o mesmo formato da premissa
 > Sem ligação com a fórmula, trocar a premissa não muda nada.
 3. Você quer testar quatro premissas ao mesmo tempo. O que usa?
 - [ ] Quatro Tabelas de Dados
@@ -995,7 +995,7 @@ Resultados: na primeira tabela, a comida testada não muda, mas a sobra sobe 100
 - [ ] O cenário fica só na memória
 > Por isso o primeiro cenário deve ser o de hoje.
 2. Quando um cenário é melhor que uma Tabela de Dados?
-- [ ] Quando só uma premissa muda
+- [ ] Quando só uma premissa muda, com muitos valores
 - [ ] Quando se quer um gráfico
 - [x] Quando várias premissas mudam juntas
 > Um cenário aceita até 32 células variáveis.
@@ -1059,7 +1059,7 @@ Resultados: só grandes, 10 cestas e 300,00; só pequenas, 16 e 288,00. Com 22 h
 > Sem ela, qualquer fração é válida para o Solver.
 2. O Solver avisa que não encontrou uma solução viável. O que isso quer dizer?
 - [x] Os limites se contradizem, e nada atende a todos
-- [ ] O lucro é zero
+- [ ] O lucro máximo é zero, e não vale a pena continuar
 - [ ] O Excel está desatualizado
 > Revise as restrições: alguma está apertada demais ou escrita ao contrário.
 3. Qual é o objetivo ao planejar uma dieta barata que cumpra os nutrientes?
@@ -1109,18 +1109,18 @@ Resultados: 6.236,00, mais que o triplo de outubro. A reta continua subindo para
 
 #### Questionário
 1. Uma loja tem dados de três meses e quer prever o ano inteiro. Qual é a melhor resposta?
-- [ ] Usar PREVISÃO.LINEAR com 12 no lugar de 4
+- [ ] Usar PREVISÃO.LINEAR com 12 no lugar de 4, porque a função aceita qualquer mês
 - [x] Dizer que os dados não bastam e prever só o próximo mês, com ressalva
 - [ ] Repetir o último mês doze vezes
 > Quanto mais longe e com menos pontos, maior o erro.
 2. A previsão deu um valor muito alto. O que conferir primeiro?
-- [ ] O formato do número
+- [ ] Se a coluna da previsão está com o formato de moeda
 - [ ] A versão do Excel
 - [x] Se há um valor fora do comum no período usado
 > Um pico isolado inclina a reta inteira.
 3. O que a Planilha de Previsão precisa para funcionar bem?
 - [x] Datas em intervalos iguais e uma série comprida
-- [ ] Um gráfico de pizza pronto
+- [ ] Um gráfico de linhas pronto, com título e legenda
 - [ ] Uma macro
 > Com poucos pontos, ela não consegue perceber repetição nenhuma.
 
@@ -1312,7 +1312,7 @@ Resultados: 400,00, 481,60 e 520,00. Na BYCOL: 740,00 | 260,00 | 1.362,50 | 314,
 - [ ] MÁXIMO na tabela inteira
 > Cada aluno é uma linha, então o resultado é por linha.
 2. A fórmula com MAP mostra #DESPEJAR!. O que fazer?
-- [ ] Trocar MAP por SOMA
+- [ ] Trocar a MAP pela SOMA, que mostra tudo numa célula só do mesmo jeito
 - [ ] Salvar como .xlsm
 - [x] Liberar as células em volta, onde o resultado vai se espalhar
 > Há algo escrito no caminho.
@@ -1380,7 +1380,7 @@ Resultados: Lazer com 50% dá 796,00. O corte é de cerca de 19,0%. Na tabela, 2
 #### Questionário
 1. Um simulador tem 14 entradas, e ninguém o usa. Qual é o primeiro passo?
 - [x] Deixar à mostra só as que mudam a decisão
-- [ ] Pôr mais instruções
+- [ ] Pôr mais instruções ao lado de cada entrada
 - [ ] Trocar por uma macro
 > O resto pode ficar com um valor padrão, em outra parte da aba.
 2. Qual ferramenta mostra o resultado de 10%, 20% e 30% em três categorias, tudo na tela?
@@ -1389,14 +1389,14 @@ Resultados: Lazer com 50% dá 796,00. O corte é de cerca de 19,0%. Na tabela, 2
 - [ ] Solver
 > Os cortes ficam na coluna e as categorias, na linha.
 3. Por que testar o simulador com corte de 100%?
-- [ ] Porque é o caso mais comum
+- [ ] Porque é o caso mais comum e mostra o resultado que vai acontecer
 - [ ] Para deixar o arquivo menor
 - [x] Porque os extremos mostram erros que os casos comuns escondem
 > Se cortar tudo não der a categoria inteira, há conta errada.
 
 # Prova: Simulações, LET e LAMBDA
 1. Onde deve ficar a taxa de juros de uma simulação?
-- [ ] Dentro da fórmula
+- [ ] Dentro da fórmula, para ninguém mudar sem querer
 - [ ] Num comentário
 - [x] Numa célula própria, com o nome ao lado
 > Assim dá para trocar e ver o efeito.
@@ -1418,10 +1418,10 @@ Resultados: Lazer com 50% dá 796,00. O corte é de cerca de 19,0%. Na tabela, 2
 5. O que fazer antes de mostrar um cenário diferente?
 - [x] Guardar os valores de hoje como um cenário
 - [ ] Proteger a planilha
-- [ ] Apagar as fórmulas
+- [ ] Apagar as fórmulas que dependem das premissas
 > Mostrar substitui as premissas da planilha.
 6. Uma previsão com três meses de dados aponta o dobro do gasto daqui a um ano. Como tratar?
-- [ ] Como certa, porque o Excel calculou
+- [ ] Como certa, porque o Excel usou todos os dados para calcular
 - [x] Como chute: há poucos pontos e a reta foi esticada demais
 - [ ] Como erro de fórmula
 > A conta está certa, mas a aposta por trás dela é fraca.
@@ -1430,7 +1430,7 @@ Resposta: 200
 > O último pedaço é a conta, com os nomes já definidos.
 8. Qual é a vantagem de criar uma função com LAMBDA?
 - [ ] Ela roda mais rápido que uma macro
-- [ ] Ela funciona em qualquer versão do Excel
+- [ ] Ela funciona em qualquer versão do Excel, mesmo nas mais antigas
 - [x] A regra fica num lugar só e pode ser usada em toda a planilha
 > Mudou a regra? Corrija no Gerenciador de Nomes.
 
@@ -1494,14 +1494,14 @@ Respostas: formatação condicional; macro; Power Query; IA, com conferência; S
 - [ ] Uma IA
 > A fórmula se refaz sozinha; a macro só age quando é chamada.
 2. Qual tarefa combina com macro?
-- [ ] Limpar um CSV que chega todo mês
+- [ ] Limpar e juntar os arquivos CSV que chegam todos os meses
 - [ ] Somar uma coluna
 - [x] Repetir vinte cliques para montar a mesma impressão
 > O Power Query cuida dos dados; a macro, dos cliques.
 3. O que são os Scripts do Office?
 - [ ] Um tipo de fórmula
 - [x] Automações da guia Automatizar, que também rodam na web
-- [ ] Macros antigas
+- [ ] Macros antigas, que só abrem no Excel instalado no computador
 > Eles usam outra linguagem e dependem da assinatura.
 
 ### Tópico: Gravar a primeira macro
@@ -1607,7 +1607,7 @@ Resultados: o Excel avisa que os recursos de VBA não podem ser salvos ali. No .
 - [ ] Foram para a pasta pessoal
 > O formato .xlsx não aceita macros.
 2. Chegou um e-mail de um banco com uma planilha que só mostra os dados se você habilitar o conteúdo. O que faz?
-- [ ] Habilita, porque o remetente é um banco
+- [ ] Habilita, porque o remetente é um banco e isso é seguro
 - [x] Não habilita e procura o banco pelo canal oficial
 - [ ] Abre no computador do trabalho
 > Pedir para habilitar macros é um golpe clássico.
@@ -1726,13 +1726,13 @@ Resultados: no passo 3, `Offset(0, 1)`. No passo 4, data e hora. No passo 5, a j
 > O primeiro número é de linhas e o segundo, de colunas.
 2. A macro parou com o erro 9 na linha Worksheets("Resumo").Select. O que verificar?
 - [x] Se existe uma aba com exatamente esse nome
-- [ ] Se a célula está vazia
+- [ ] Se a célula A1 da aba Resumo está vazia ou oculta
 - [ ] Se o arquivo está em PDF
 > Um espaço a mais no nome da aba já causa o erro.
 3. Para que serve o apóstrofo no começo de uma linha do código?
 - [ ] Para repetir a linha
 - [x] Para marcar um comentário, que não é executado
-- [ ] Para transformar em texto
+- [ ] Para transformar em texto o número que vem depois
 > Use para explicar o que a macro faz ou para desligar uma linha num teste.
 
 ### Tópico: Um botão, um atalho
@@ -1798,7 +1798,7 @@ Resultados: com Não, nada muda. Com Sim, voltam Alimentação, 15% e 12, e a fr
 3. O que faz If r = vbNo Then Exit Sub?
 - [x] Encerra a macro se a pessoa responder Não
 - [ ] Apaga a resposta
-- [ ] Repete a pergunta
+- [ ] Repete a pergunta até a pessoa responder Sim
 > As linhas de baixo não chegam a ser executadas.
 
 ### Tópico: Decidir e repetir
@@ -1870,7 +1870,7 @@ Resultados: 4 gastos. As duas de 320,00 e 330,00 continuam pintadas da vez anter
 - [ ] Selecionar células
 > Todo For Each termina com Next.
 2. Na macro PintarAltos, para que serve n = n + 1?
-- [ ] Para passar à próxima célula
+- [ ] Para passar à próxima célula da coluna escolhida
 - [ ] Para somar os valores
 - [x] Para contar quantas células foram pintadas
 > A caixa n recebe um a mais a cada acerto.
@@ -1939,11 +1939,11 @@ Resultados: no passo 1, tem que dar 260,00. No passo 4, `=SOMASES(tbGastos[Valor
 > Em português: PROCV, ponto e vírgula e FALSO.
 2. Qual pedido tende a dar a melhor resposta?
 - [x] Tabela tbVendas, colunas Data, Loja e Total; quero o total por loja em maio; para a loja Sul espero 1.200
-- [ ] Me ajuda com uma planilha de vendas
+- [ ] Me ajuda com uma planilha de vendas: ela tem várias colunas, e eu queria um jeito bom de somar tudo, pode ser?
 - [ ] Qual é a melhor fórmula do Excel?
 > Ele diz os dados, a pergunta e como conferir.
 3. Para que serve dar o resultado esperado no pedido?
-- [ ] Para a resposta ficar mais curta
+- [ ] Para a resposta vir mais curta e sem explicação
 - [ ] Para a IA copiar o número
 - [x] Para ter como conferir se a fórmula está certa
 > Sem um caso conhecido, você não sabe se acertou.
@@ -2001,7 +2001,7 @@ Resultado: Alimentação, de 360,60 para 740,00, ou 379,40 a mais. Se a IA disse
 > Nesse modo, a resposta fica só na conversa.
 2. O Copilot mudou várias abas, e o resultado ficou ruim. Qual é o melhor caminho?
 - [x] Voltar pelo Histórico de Versões ou pela cópia
-- [ ] Pedir para ele lembrar como era
+- [ ] Pedir para ele lembrar como era e desfazer tudo
 - [ ] Refazer tudo à mão
 > Por isso a cópia vem antes do pedido.
 3. O botão do Copilot não aparece no seu Excel. O que é mais provável?
@@ -2054,18 +2054,18 @@ Resultados: no passo 3, a primeira cai na conferência do total e na das beirada
 
 #### Questionário
 1. A IA diz que a média mensal é 292,00, mas os três meses passam de 2.000,00. O que houve?
-- [ ] O Excel arredondou
+- [ ] O Excel arredondou os três meses antes da conta
 - [x] Ela calculou a média por gasto, e não por mês
 - [ ] Faltou um mês
 > A conta está certa para outra pergunta.
 2. Qual teste pega um erro de maior que no lugar de maior ou igual?
 - [ ] Conferir a cor da célula
-- [ ] Trocar a categoria
+- [ ] Trocar a categoria e ver se o total muda junto
 - [x] Testar um registro no primeiro dia do período
 > É nas beiradas que esses erros aparecem.
 3. Você precisa de uma fórmula para uma folha de pagamento. O que envia à IA?
 - [x] Os títulos das colunas e duas linhas inventadas
-- [ ] A planilha inteira, com os nomes
+- [ ] A planilha inteira, para a IA entender o contexto
 - [ ] Só os salários, sem os nomes
 > A estrutura basta para escrever a fórmula.
 
@@ -2134,12 +2134,12 @@ Resultados: no passo 3, "Confira os totais", e nenhum PDF, porque janeiro não e
 
 #### Questionário
 1. A IA mandou uma macro de 60 linhas, e você entendeu metade. O que faz?
-- [ ] Executa no arquivo original para ver
+- [ ] Executa no arquivo original e confere se o resultado bate
 - [x] Pede a explicação da outra metade e testa numa cópia
 - [ ] Apaga as linhas que não entendeu
 > Você responde pelo que executa.
 2. Por que a FecharMes testa a célula B11 antes de gerar o PDF?
-- [ ] Para o arquivo ficar menor
+- [ ] Para o arquivo PDF ficar menor e mais fácil de enviar
 - [ ] Porque o PDF exige isso
 - [x] Para não entregar um painel com o total errado
 > A conferência existe para impedir a entrega, e não só para enfeitar.
@@ -2153,7 +2153,7 @@ Resultados: no passo 3, "Confira os totais", e nenhum PDF, porque janeiro não e
 1. Qual tarefa é a melhor candidata a macro?
 - [ ] Somar valores por categoria
 - [x] Repetir os mesmos vinte cliques toda semana
-- [ ] Limpar arquivos que chegam todo mês
+- [ ] Limpar e juntar os arquivos que chegam todo mês
 > Somar é com fórmula, e limpar é com Power Query.
 2. Por que a macro sumiu depois de salvar e reabrir o arquivo?
 - [x] O arquivo foi salvo como .xlsx
@@ -2161,7 +2161,7 @@ Resultados: no passo 3, "Confira os totais", e nenhum PDF, porque janeiro não e
 - [ ] Faltou o botão
 > Só formatos como o .xlsm guardam macros.
 3. Chegou um .xlsm que você não esperava, pedindo para habilitar o conteúdo. O que faz?
-- [ ] Habilita e fecha rápido
+- [ ] Habilita só para ver o que é e fecha logo em seguida
 - [ ] Encaminha para um amigo testar
 - [x] Não habilita e confirma a origem por outro meio
 > Macros são um caminho comum para vírus.
@@ -2175,11 +2175,11 @@ Resposta: Usar Referências Relativas
 > É o melhor jeito de entender e de achar um erro.
 6. Uma IA mandou a fórmula com SUMIFS e vírgulas. O que fazer?
 - [ ] Trocar o Excel para inglês
-- [ ] Desistir da fórmula
+- [ ] Trocar só as vírgulas e manter o nome SUMIFS como está
 - [x] Pedir a versão em português, com ponto e vírgula
 > O nome é SOMASES, e o separador muda.
 7. A fórmula da IA deu um número razoável, sem erro. Qual é o próximo passo?
-- [ ] Entregar o relatório
+- [ ] Entregar o relatório, já que o Excel não mostrou nenhum erro
 - [x] Conferir com um total conhecido e testar as beiradas
 - [ ] Arredondar o resultado
 > O erro sem aviso é o mais perigoso.

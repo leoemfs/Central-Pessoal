@@ -48,9 +48,9 @@
         {
          "pergunta": "Qual destes usos combina mais com uma planilha?",
          "opcoes": [
-          "Escrever uma carta longa",
+          "Escrever uma carta longa, com capa e parágrafos",
           "Controlar os gastos do mês e ver o total",
-          "Editar uma foto"
+          "Editar uma foto e tirar o fundo dela"
          ],
          "certa": 1,
          "explicacao": "Planilha é para listas e contas; texto longo e imagem têm programas próprios."
@@ -97,9 +97,9 @@
         {
          "pergunta": "Onde se cria uma aba nova?",
          "opcoes": [
-          "Na caixa de nome",
+          "Na caixa de nome, à esquerda da barra de fórmulas",
           "No + ao lado das abas, embaixo da tela",
-          "Na barra de fórmulas"
+          "Na guia Exibir, no alto da tela"
          ],
          "certa": 1,
          "explicacao": "As abas e o botão + ficam na parte de baixo da tela."
@@ -208,7 +208,7 @@
          "pergunta": "Você não sabe para que serve um botão. Qual é o jeito mais rápido de descobrir?",
          "opcoes": [
           "Clicar e ver o que muda na planilha",
-          "Fechar e abrir o Excel",
+          "Procurar o nome dele em todas as guias da faixa de opções",
           "Parar o ponteiro em cima dele por um segundo"
          ],
          "certa": 2,
@@ -280,7 +280,7 @@
         {
          "pergunta": "Você está em A1, numa lista de 500 linhas sem buracos. Como selecionar a coluna até o fim?",
          "opcoes": [
-          "Ctrl + Home",
+          "Ctrl + seta para baixo, sem o Shift",
           "Shift + Tab",
           "Ctrl + Shift + seta para baixo"
          ],
@@ -330,7 +330,7 @@
          "pergunta": "Quando usar Salvar como?",
          "opcoes": [
           "Só para imprimir",
-          "Toda vez que você muda um número",
+          "Toda vez que você muda um número, para não perder o trabalho",
           "Na primeira vez, ou para criar uma cópia com outro nome"
          ],
          "certa": 2,
@@ -365,7 +365,7 @@
       {
        "pergunta": "O que é uma célula?",
        "opcoes": [
-        "Uma aba do arquivo",
+        "Uma das abas que ficam embaixo da planilha",
         "O encontro de uma coluna com uma linha",
         "Um grupo de botões da faixa de opções"
        ],
@@ -407,7 +407,7 @@
        "pergunta": "Qual é o jeito mais rápido de chegar à célula M250?",
        "opcoes": [
         "Digitar M250 na caixa de nome e apertar Enter",
-        "Rolar a tela até achar",
+        "Rolar a tela até achar a linha 250 e depois a coluna M",
         "Procurar na guia Dados"
        ],
        "certa": 0,
@@ -720,7 +720,7 @@
         {
          "pergunta": "O resultado veio errado em algumas linhas. O que fazer?",
          "opcoes": [
-          "Mudar a cor da coluna",
+          "Transformar a coluna em texto e apertar Ctrl + E outra vez",
           "Dar mais um ou dois exemplos e rodar de novo",
           "Congelar os painéis"
          ],
@@ -731,7 +731,7 @@
          "pergunta": "Os nomes da coluna A mudam toda semana. O Preenchimento Relâmpago é a melhor escolha?",
          "opcoes": [
           "Sim, porque ele cria uma fórmula",
-          "Sim, porque ele se atualiza a cada mudança",
+          "Sim, porque ele refaz a coluna a cada mudança nos nomes",
           "Não, porque o resultado não se atualiza sozinho"
          ],
          "certa": 2,
@@ -769,7 +769,7 @@
         {
          "pergunta": "Qual é o perigo de excluir uma linha?",
          "opcoes": [
-          "Perder a formatação do arquivo todo",
+          "Perder as fórmulas e a formatação de todas as outras linhas",
           "Trocar o nome da aba",
           "Apagar também dados em colunas que você não está vendo"
          ],
@@ -828,7 +828,7 @@
         {
          "pergunta": "Por que marcar \"Coincidir conteúdo da célula inteira\" antes de Substituir tudo?",
          "opcoes": [
-          "Para trocar também as fórmulas",
+          "Para trocar também as fórmulas que usam aquele texto em outras abas",
           "Para trocar só as células que têm exatamente aquele texto",
           "Para a troca ficar mais rápida"
          ],
@@ -856,7 +856,7 @@
        "opcoes": [
         "A data foi apagada",
         "O formato está errado, mas a data continua lá",
-        "A coluna está estreita"
+        "A data virou texto quando a coluna ficou estreita"
        ],
        "certa": 1,
        "explicacao": "Aplique o formato Data Abreviada."
@@ -906,7 +906,7 @@
        "pergunta": "Antes de excluir uma linha numa planilha larga, o que vale conferir?",
        "opcoes": [
         "Se a linha está em negrito",
-        "Se o arquivo tem mais de uma aba",
+        "Se o arquivo tem mais de uma aba e qual delas está aberta no momento",
         "Se existe algo no fim da linha, com Ctrl + seta para a direita"
        ],
        "certa": 2,
@@ -954,7 +954,7 @@
          "opcoes": [
           "Mesclar as quatro colunas",
           "Selecionar as quatro e dar dois cliques numa das divisas",
-          "Dar dois cliques em cada célula"
+          "Dar dois cliques dentro de cada célula, uma coluna de cada vez"
          ],
          "certa": 1,
          "explicacao": "O AutoAjuste vale para todas as colunas selecionadas."
@@ -1061,7 +1061,7 @@
         {
          "pergunta": "Qual é a diferença entre Moeda e Contábil?",
          "opcoes": [
-          "O Moeda arredonda o valor guardado",
+          "O Moeda arredonda o valor guardado na célula",
           "O Contábil não mostra centavos",
           "O Contábil alinha o R$ na borda da célula"
          ],
@@ -1100,7 +1100,7 @@
         {
          "pergunta": "Vermelho quer dizer \"atrasado\" na sua lista. O que mais fazer?",
          "opcoes": [
-          "Usar vermelho também no cabeçalho",
+          "Usar vermelho também no cabeçalho, para chamar mais atenção",
           "Nada, a cor se explica sozinha",
           "Escrever isso numa legenda ou numa coluna de status"
          ],
@@ -1159,7 +1159,7 @@
         {
          "pergunta": "A classificação da lista deu erro por causa de células mescladas. O que fazer?",
          "opcoes": [
-          "Mesclar a coluna inteira",
+          "Mesclar também as outras células da coluna",
           "Desfazer a mesclagem dentro da lista",
           "Mudar a cor das células"
          ],
@@ -1199,7 +1199,7 @@
          "pergunta": "Você quer o mesmo visual em cinco lugares diferentes. O que faz?",
          "opcoes": [
           "Dá dois cliques no pincel e passa em cada um",
-          "Copia e cola com Ctrl + V",
+          "Copia a célula e cola com Ctrl + V em cada um dos lugares",
           "Dá um clique no pincel cinco vezes"
          ],
          "certa": 0,
@@ -1209,8 +1209,8 @@
          "pergunta": "Como copiar o formato de uma linha inteira?",
          "opcoes": [
           "Usar o Preenchimento Relâmpago",
-          "Mesclar as duas linhas",
-          "Selecionar a linha pelo número, clicar no pincel e passar no número da outra"
+          "Selecionar a linha, copiar com Ctrl + C e colar com Ctrl + V na outra",
+          "Selecionar a linha, clicar no pincel e passar no número da outra"
          ],
          "certa": 2,
          "explicacao": "O pincel funciona com linhas e colunas inteiras."
@@ -1257,7 +1257,7 @@
         {
          "pergunta": "Como soltar o que está preso?",
          "opcoes": [
-          "Excluir a linha congelada",
+          "Exibir › Congelar Painéis › Congelar Linha Superior",
           "Exibir › Congelar Painéis › Descongelar Painéis",
           "Ctrl + Home"
          ],
@@ -1288,7 +1288,7 @@
          "opcoes": [
           "Inserir uma coluna nova",
           "Selecionar C e E juntas, botão direito e Reexibir",
-          "Apertar Ctrl + Z até ela voltar"
+          "Selecionar só a coluna E, botão direito e Reexibir"
          ],
          "certa": 1,
          "explicacao": "Selecione as vizinhas dos dois lados e reexiba."
@@ -1384,7 +1384,7 @@
       {
        "pergunta": "As linhas da planilha vão de 8 para 12. O que aconteceu?",
        "opcoes": [
-        "O arquivo está com defeito",
+        "O arquivo está com defeito e perdeu três linhas",
         "As linhas 9, 10 e 11 estão ocultas",
         "As linhas foram excluídas"
        ],
@@ -1804,7 +1804,7 @@
         {
          "pergunta": "Três células mostram 33,33, mas a soma mostra 100,00. Por quê?",
          "opcoes": [
-          "Uma das células virou texto",
+          "Uma das células virou texto, e a SOMA arredondou o resultado",
           "A SOMA errou por um centavo",
           "O formato esconde as outras casas, que entram na soma"
          ],
@@ -2239,7 +2239,7 @@
         {
          "pergunta": "O resumo por categoria soma menos que o total da lista. O que deve ter acontecido?",
          "opcoes": [
-          "A SOMASES só soma números inteiros",
+          "A SOMASES só soma números inteiros e deixa os centavos de fora",
           "A SOMASES arredonda os valores",
           "Há uma categoria escrita de outro jeito na lista"
          ],
@@ -2343,7 +2343,7 @@
          "pergunta": "Por que mostrar 0 no lugar do erro pode ser ruim?",
          "opcoes": [
           "Porque o Excel não aceita zero",
-          "Porque o zero deixa a planilha lenta",
+          "Porque o zero deixa a planilha lenta e aumenta o tamanho do arquivo",
           "Porque o zero entra na soma e na média como valor de verdade"
          ],
          "certa": 2,
@@ -2680,7 +2680,7 @@
         {
          "pergunta": "Por que o PROCX não quebra quando se insere uma coluna na tabela?",
          "opcoes": [
-          "Porque ele trava a tabela para edição",
+          "Porque ele trava a tabela e não deixa ninguém inserir colunas",
           "Porque ele copia a tabela inteira",
           "Porque ele aponta para as colunas, e não para um número"
          ],
@@ -2751,8 +2751,8 @@
          "pergunta": "Quando vale usar ÍNDICE com CORRESP no lugar do PROCX?",
          "opcoes": [
           "Quando o arquivo vai ser aberto em versões antigas do Excel",
-          "Quando a tabela tem poucas linhas",
-          "Quando a busca é pelo nome"
+          "Quando a tabela tem poucas linhas e a busca é sempre pelo nome",
+          "Quando os dados estão em outra aba"
          ],
          "certa": 0,
          "explicacao": "A dupla funciona em qualquer versão."
@@ -2790,7 +2790,7 @@
         {
          "pergunta": "Depois de limpar com uma fórmula, como trocar a coluna original pela limpa?",
          "opcoes": [
-          "Copiar e colar com Ctrl + V na original",
+          "Copiar o resultado e colar com Ctrl + V em cima da original",
           "Copiar o resultado e usar Colar Valores na original",
           "Apagar a coluna original"
          ],
@@ -2996,7 +2996,7 @@
          "opcoes": [
           "A versão do Excel é antiga",
           "Nada atendeu à condição, e faltou o terceiro argumento",
-          "A tabela tem células mescladas"
+          "A coluna da condição tem datas, e o FILTRO só aceita texto"
          ],
          "certa": 1,
          "explicacao": "Escreva a mensagem no fim, como \"Nada encontrado\"."
@@ -3045,7 +3045,7 @@
          "pergunta": "Por que =SE(B4=0;0;B3/B4) é melhor que =SEERRO(B3/B4;0) aqui?",
          "opcoes": [
           "Porque trata só a divisão por zero e deixa outros erros à mostra",
-          "Porque é mais curta",
+          "Porque a SEERRO só funciona com texto, e aqui a conta é com números",
           "Porque funciona só no Excel na web"
          ],
          "certa": 0,
@@ -3122,7 +3122,7 @@
        "opcoes": [
         "=\"Total: \"&TEXTO(B3;\"R$ #.##0,00\")",
         "=\"Total: B3\"",
-        "=\"Total: \"&B3"
+        "=TEXTO(\"Total: \"&B3;\"R$ #.##0,00\")"
        ],
        "certa": 0,
        "explicacao": "Só com o &, sairia \"Total: 480\", sem o formato."
@@ -3236,7 +3236,7 @@
          "pergunta": "O que acontece se você ordenar só a coluna Valor, sem expandir a seleção?",
          "opcoes": [
           "Nada, a lista fica igual",
-          "O Excel ordena a lista toda",
+          "O Excel leva as outras colunas junto, e a lista inteira fica em ordem",
           "Os valores trocam de linha e deixam de combinar com as descrições"
          ],
          "certa": 2,
@@ -3339,7 +3339,7 @@
          "pergunta": "Você corrigiu um valor de 90 para 300, mas ele continua na lista filtrada por \"menor que 100\". Por quê?",
          "opcoes": [
           "O filtro está com defeito",
-          "O valor virou texto",
+          "O filtro guarda o primeiro valor digitado em cada célula",
           "O filtro só se refaz quando você reaplica"
          ],
          "certa": 2,
@@ -3349,7 +3349,7 @@
          "pergunta": "Qual pergunta as setinhas não respondem de uma vez?",
          "opcoes": [
           "Gastos de Lazer ou qualquer gasto acima de 300",
-          "Gastos de Lazer acima de 100",
+          "Gastos de Lazer acima de 100 pagos no Pix em novembro",
           "Gastos de novembro no Pix"
          ],
          "certa": 0,
@@ -3383,7 +3383,7 @@
          "opcoes": [
           "Fica uma venda por cliente e as outras são apagadas",
           "Só saem as vendas idênticas",
-          "O Excel junta as vendas de cada cliente"
+          "O Excel junta as vendas de cada cliente e soma os valores"
          ],
          "certa": 0,
          "explicacao": "Só a coluna marcada é comparada. As vendas diferentes do mesmo cliente se perdem."
@@ -3446,7 +3446,7 @@
          "pergunta": "Por que deixar colunas vazias à direita antes de separar?",
          "opcoes": [
           "Para a planilha ficar mais bonita",
-          "Porque o Excel exige três colunas",
+          "Porque o Excel exige três colunas livres para fazer a separação",
           "Porque o resultado ocupa esse espaço e pode cobrir dados"
          ],
          "certa": 2,
@@ -3492,7 +3492,7 @@
          "pergunta": "Qual é a maior vantagem da tabela sobre uma lista comum?",
          "opcoes": [
           "Ela ocupa menos espaço no arquivo",
-          "Ela impede que alguém mude os dados",
+          "Ela impede que alguém mude os dados sem permissão",
           "Ela cresce sozinha, e as fórmulas acompanham"
          ],
          "certa": 2,
@@ -3598,7 +3598,7 @@
         {
          "pergunta": "A lista está filtrada em Lazer, mas o =SOMA(D2:D25) não mudou. Por quê?",
          "opcoes": [
-          "O filtro está errado",
+          "A SOMA só se refaz quando o filtro é limpo",
           "A SOMA inclui as linhas escondidas",
           "Falta apertar F9"
          ],
@@ -3635,7 +3635,7 @@
        "pergunta": "Qual destas listas está pronta para filtrar e resumir?",
        "opcoes": [
         "Uma linha de títulos e um gasto por linha, com a data",
-        "Um bloco para cada mês, com o total embaixo",
+        "Um bloco para cada mês, com título e o total do mês embaixo",
         "Uma coluna para cada mês"
        ],
        "certa": 0,
@@ -3644,7 +3644,7 @@
       {
        "pergunta": "Você quer a lista em ordem de categoria e, em cada uma, do maior para o menor valor. O que faz?",
        "opcoes": [
-        "Classifica por Valor e pronto",
+        "Classifica por Categoria e, depois, de novo só por Valor",
         "Usa Classificar com dois níveis: Categoria e Valor",
         "Filtra uma categoria de cada vez"
        ],
@@ -3664,7 +3664,7 @@
       {
        "pergunta": "Qual é o cuidado mais importante antes de Remover Duplicatas?",
        "opcoes": [
-        "Pintar a lista de amarelo",
+        "Tirar a formatação da lista, para a comparação dar certo",
         "Fechar as outras abas",
         "Copiar a lista, porque as linhas são apagadas"
        ],
@@ -3676,7 +3676,7 @@
        "opcoes": [
         "Marcar a coluna como Texto no último passo",
         "Escolher Largura Fixa",
-        "Classificar antes de separar"
+        "Aumentar as casas decimais depois de separar"
        ],
        "certa": 0,
        "explicacao": "Número não guarda zeros à esquerda; texto guarda."
@@ -3742,7 +3742,7 @@
         {
          "pergunta": "Como destacar os três menores valores de uma coluna?",
          "opcoes": [
-          "Realçar Regras das Células, É Menor do que 3",
+          "Realçar Regras das Células, É Menor do que, com 3 no lugar do valor",
           "Classificar e pintar à mão",
           "Regras de Primeiros/Últimos, 10 Últimos Itens, trocando 10 por 3"
          ],
@@ -3753,7 +3753,7 @@
          "pergunta": "Por que não vale a pena usar muitas cores?",
          "opcoes": [
           "Porque, se tudo se destaca, nada se destaca",
-          "Porque o Excel aceita só duas",
+          "Porque o Excel aceita só duas cores por planilha",
           "Porque as fórmulas ficam erradas"
          ],
          "certa": 0,
@@ -3793,7 +3793,7 @@
          "opcoes": [
           "Os limites da regra, que saíram do menor e do maior valor",
           "A largura da coluna",
-          "Se há uma linha de totais"
+          "A ordem das linhas, porque o semáforo pinta de cima para baixo"
          ],
          "certa": 0,
          "explicacao": "Um valor fora do comum puxa os limites. Troque para Número e defina os seus."
@@ -3846,7 +3846,7 @@
         {
          "pergunta": "A regra pintou as linhas erradas, sempre uma abaixo da certa. Qual é a causa provável?",
          "opcoes": [
-          "A cor escolhida é clara demais",
+          "A fórmula usa o cifrão antes da letra da coluna, e isso desce a regra uma linha",
           "A seleção começou na linha 2, mas a fórmula foi escrita para a linha 1",
           "Falta uma linha de totais"
          ],
@@ -3856,7 +3856,7 @@
         {
          "pergunta": "Por que pôr o limite numa célula em vez de escrever 250 na regra?",
          "opcoes": [
-          "Porque a regra não aceita números",
+          "Porque a regra não aceita números digitados na fórmula",
           "Porque deixa a planilha mais leve",
           "Porque dá para mudar o limite sem abrir a regra"
          ],
@@ -3889,7 +3889,7 @@
         {
          "pergunta": "Você criou uma regra nova. Em que posição ela entra?",
          "opcoes": [
-          "No fim da lista",
+          "No fim da lista, valendo menos que as outras",
           "Em ordem alfabética",
           "No topo, valendo mais que as outras"
          ],
@@ -3945,7 +3945,7 @@
         {
          "pergunta": "As opções de uma lista mudam todo mês. Qual fonte é melhor?",
          "opcoes": [
-          "Digitar as opções na janela",
+          "Digitar as opções na janela, separadas por ponto e vírgula",
           "Apontar para uma tabela com as opções",
           "Escrever as opções num comentário"
          ],
@@ -3966,7 +3966,7 @@
          "pergunta": "A validação existe, mas a setinha não aparece na célula. O que conferir?",
          "opcoes": [
           "Se Menu suspenso na célula está marcado",
-          "Se a coluna está classificada",
+          "Se a coluna está classificada em ordem alfabética",
           "Se há filtro ligado"
          ],
          "certa": 0,
@@ -4066,7 +4066,7 @@
          "pergunta": "A primeira lista tem a opção \"Casa e jardim\". Por que =INDIRETO(A2) falha?",
          "opcoes": [
           "Porque nomes de grupo não aceitam espaço",
-          "Porque o texto é longo demais",
+          "Porque o texto é longo demais para virar nome",
           "Porque falta o cifrão"
          ],
          "certa": 0,
@@ -4111,7 +4111,7 @@
         {
          "pergunta": "Você protegeu a aba e agora ninguém consegue digitar em lugar nenhum. O que faltou?",
          "opcoes": [
-          "Criar uma senha",
+          "Criar uma senha para cada pessoa que vai preencher",
           "Desbloquear antes as células de preenchimento",
           "Salvar em outro formato"
          ],
@@ -4121,8 +4121,8 @@
         {
          "pergunta": "Para que serve proteger sem senha?",
          "opcoes": [
-          "Para nada",
-          "Para esconder a aba",
+          "Para dividir a aba entre várias pessoas",
+          "Para esconder a aba de quem não deve ver os dados",
           "Para evitar acidentes, como apagar uma fórmula"
          ],
          "certa": 2,
@@ -4133,7 +4133,7 @@
          "opcoes": [
           "Na que tem a tabela onde você lança dados",
           "Na de consulta",
-          "Na de resumo"
+          "Na de resumo, onde só existem fórmulas prontas"
          ],
          "certa": 0,
          "explicacao": "A tabela protegida para de crescer com as linhas novas."
@@ -4178,7 +4178,7 @@
          "pergunta": "Uma pessoa vive apagando abas sem querer. O que resolve?",
          "opcoes": [
           "Proteger a planilha",
-          "Criar uma lista suspensa",
+          "Criar uma lista suspensa com o nome das abas",
           "Proteger a estrutura da pasta de trabalho"
          ],
          "certa": 2,
@@ -4215,7 +4215,7 @@
        "opcoes": [
         "Editar a regra e definir o máximo com um Número",
         "Apagar o maior valor",
-        "Aumentar a largura da coluna"
+        "Aumentar a largura da coluna até as barras mudarem"
        ],
        "certa": 0,
        "explicacao": "Um valor fora do comum estica a régua; um máximo fixo resolve."
@@ -4233,7 +4233,7 @@
       {
        "pergunta": "Duas regras pintam a mesma célula, uma de verde e outra de vermelho. Qual aparece?",
        "opcoes": [
-        "A mais antiga",
+        "A mais antiga, porque foi criada primeiro na célula",
         "A que está mais acima em Gerenciar Regras",
         "As duas, meio a meio"
        ],
@@ -4244,7 +4244,7 @@
        "pergunta": "Como garantir que a coluna Categoria só receba nomes combinados?",
        "opcoes": [
         "Proteger a aba",
-        "Usar Remover Duplicatas todo mês",
+        "Usar Remover Duplicatas todo mês na coluna Categoria",
         "Criar uma lista suspensa com a Validação de Dados"
        ],
        "certa": 2,
@@ -4263,7 +4263,7 @@
       {
        "pergunta": "Qual é a ordem certa para proteger uma aba de preenchimento?",
        "opcoes": [
-        "Proteger e depois desbloquear as células",
+        "Proteger a aba e depois desbloquear as células de preenchimento",
         "Desbloquear as células de preenchimento e depois proteger",
         "Ocultar as fórmulas e salvar"
        ],
@@ -4316,7 +4316,7 @@
         {
          "pergunta": "Qual é a vantagem sobre as fórmulas SOMASES?",
          "opcoes": [
-          "Ela é a única que soma por categoria",
+          "Ela é a única que soma por categoria e por mês",
           "Dá para mudar a pergunta sem reescrever nada",
           "Ela apaga as linhas repetidas"
          ],
@@ -4423,7 +4423,7 @@
         {
          "pergunta": "A média do Total Geral não é a média das médias. Por quê?",
          "opcoes": [
-          "Porque o Excel arredonda",
+          "Porque o Excel arredonda as médias antes de somar tudo",
           "Porque falta uma categoria",
           "Porque ela é calculada com todas as linhas juntas"
          ],
@@ -4477,7 +4477,7 @@
          "pergunta": "A mesma tabela em % do Total da Linha mostra o quê?",
          "opcoes": [
           "A parte de cada categoria no ano",
-          "O crescimento de um mês para o outro",
+          "Quanto o gasto de cada categoria cresceu de um mês para o outro",
           "Como o gasto de cada categoria se dividiu entre os meses"
          ],
          "certa": 2,
@@ -4519,9 +4519,9 @@
         {
          "pergunta": "A lista vai de 2025 a 2027 e você agrupou só por Meses. O que a linha \"mar\" mostra?",
          "opcoes": [
-          "Só março de 2027",
+          "Só março de 2027, que é o ano mais recente da lista",
           "A soma dos meses de março de todos os anos",
-          "Um erro"
+          "Um erro, porque os anos são diferentes"
          ],
          "certa": 1,
          "explicacao": "Marque também Anos para separar."
@@ -4539,7 +4539,7 @@
         {
          "pergunta": "Precisa criar uma coluna Mês na lista para resumir por mês?",
          "opcoes": [
-          "Sim, sempre",
+          "Sim, porque a dinâmica só aceita textos nas linhas",
           "Só no Excel na web",
           "Não, a tabela dinâmica agrupa a coluna Data"
          ],
@@ -4581,7 +4581,7 @@
          "pergunta": "O chefe viu o total de 5.962,50 e disse que está diferente do seu relatório de 7.008,00. O que explica?",
          "opcoes": [
           "A tabela está mostrando só os 5 maiores",
-          "A soma está errada",
+          "A tabela deixou de fora os centavos de cada gasto",
           "Faltou agrupar por mês"
          ],
          "certa": 0,
@@ -4591,7 +4591,7 @@
          "pergunta": "Você quer Moradia sempre em primeiro lugar, sem depender do valor. Como faz?",
          "opcoes": [
           "Escreve 1 na frente do nome na lista",
-          "Não dá para fazer",
+          "Não dá, porque a ordem é sempre alfabética ou por valor",
           "Arrasta o item ou usa o botão direito › Mover"
          ],
          "certa": 2,
@@ -4700,7 +4700,7 @@
          "pergunta": "O que faz a opção Atualizar dados ao abrir o arquivo?",
          "opcoes": [
           "Baixa a versão mais nova do Excel",
-          "Salva o arquivo sozinho",
+          "Salva o arquivo sozinho sempre que a lista muda de tamanho",
           "Refaz o resumo com os dados atuais quando você abre"
          ],
          "certa": 2,
@@ -4746,7 +4746,7 @@
          "opcoes": [
           "O arquivo não abre",
           "Quem recebe pode abrir os salários de cada pessoa",
-          "Os totais somem"
+          "Os totais somem, porque a lista ficou no outro arquivo"
          ],
          "certa": 1,
          "explicacao": "Os dados vão junto. Cole como valores num arquivo novo."
@@ -4810,7 +4810,7 @@
          "pergunta": "Qual destas frases é uma boa conclusão de relatório?",
          "opcoes": [
           "Dezembro custou 192,00 a mais, por causa da ceia e dos presentes",
-          "A tabela tem cinco linhas e três colunas",
+          "A tabela tem cinco linhas e três colunas, com os totais no fim de cada uma",
           "Os dados estão na aba Base"
          ],
          "certa": 0,
@@ -4825,7 +4825,7 @@
       {
        "pergunta": "\"Quanto vendi por loja em cada mês?\" Como montar?",
        "opcoes": [
-        "Loja em Valores e Data em Filtros",
+        "Loja em Valores, Data por mês em Linhas e Valor em Colunas",
         "Loja em Linhas, Data por mês em Colunas e Valor em Valores",
         "Valor em Linhas e Loja em Colunas"
        ],
@@ -4837,7 +4837,7 @@
        "opcoes": [
         "Há texto ou células vazias na coluna Preço",
         "A lista tem poucas linhas",
-        "O preço está em ordem errada"
+        "A coluna Preço está fora de ordem ou com filtro"
        ],
        "certa": 0,
        "explicacao": "Coluna só de números entra como Soma."
@@ -4944,7 +4944,7 @@
          "pergunta": "O que é uma série?",
          "opcoes": [
           "O título do gráfico",
-          "A régua da esquerda",
+          "A régua da esquerda, com os números de baixo até em cima",
           "Um conjunto de valores, como o total de cada categoria"
          ],
          "certa": 2,
@@ -5008,7 +5008,7 @@
         {
          "pergunta": "Por que evitar os gráficos 3D?",
          "opcoes": [
-          "Porque não podem ser impressos",
+          "Porque o Excel não deixa imprimir nem copiar esse tipo",
           "Porque a perspectiva distorce e esconde valores",
           "Porque não aceitam título"
          ],
@@ -5053,7 +5053,7 @@
          "pergunta": "O gráfico de barras saiu com o maior item embaixo, embora a tabela comece por ele. Por quê?",
          "opcoes": [
           "As barras são desenhadas de baixo para cima",
-          "A tabela está com filtro",
+          "A tabela está com filtro e inverteu a ordem dos itens",
           "O valor virou texto"
          ],
          "certa": 0,
@@ -5116,7 +5116,7 @@
         {
          "pergunta": "Uma série é muito maior que as outras e aperta todas embaixo. Qual é a saída mais simples?",
          "opcoes": [
-          "Aumentar a letra",
+          "Aumentar a altura do gráfico até tudo aparecer",
           "Passar para 3D",
           "Esconder essa série pelo filtro do gráfico"
          ],
@@ -5160,7 +5160,7 @@
         {
          "pergunta": "Qual destes dados pode virar pizza?",
          "opcoes": [
-          "A temperatura de cinco cidades",
+          "A temperatura média de cinco cidades em julho",
           "A divisão de um orçamento em quatro itens",
           "As notas de cinco alunos"
          ],
@@ -5216,7 +5216,7 @@
         {
          "pergunta": "O gráfico já tem o número em cada coluna. O que pode sair?",
          "opcoes": [
-          "Os nomes embaixo",
+          "Os nomes das categorias, embaixo das colunas",
           "O título",
           "As linhas de grade e o eixo dos valores"
          ],
@@ -5227,7 +5227,7 @@
          "pergunta": "Como pintar só uma coluna?",
          "opcoes": [
           "Clicar nela duas vezes, devagar, e escolher a cor",
-          "Mudar a cor da célula na tabela",
+          "Mudar a cor da célula desse valor na tabela de origem",
           "Criar um gráfico só para ela"
          ],
          "certa": 0,
@@ -5262,7 +5262,7 @@
          "pergunta": "Num gráfico de colunas com eixo de 90 a 100, uma loja com 98 parece quatro vezes maior que outra com 92. O que concluir?",
          "opcoes": [
           "A diferença real é pequena; o eixo cortado exagera",
-          "Ela vende quatro vezes mais",
+          "Ela vende quatro vezes mais, porque a coluna é a prova",
           "O gráfico está sem legenda"
          ],
          "certa": 0,
@@ -5316,7 +5316,7 @@
         {
          "pergunta": "Você pôs vendas em reais e margem em % no mesmo eixo. A margem sumiu. Por quê?",
          "opcoes": [
-          "Porcentagem não pode ir em gráfico",
+          "Porcentagem não pode ir em gráfico junto com dinheiro",
           "Faltou a legenda",
           "Os valores dela são pequenos demais perto dos reais"
          ],
@@ -5327,7 +5327,7 @@
          "pergunta": "No Pareto, a linha chega a 80% no segundo item. O que isso quer dizer?",
          "opcoes": [
           "Os dois primeiros itens somam 80% do total",
-          "O segundo item vale 80%",
+          "O segundo item, sozinho, representa 80% do total",
           "Faltam 80% dos dados"
          ],
          "certa": 0,
@@ -5336,7 +5336,7 @@
         {
          "pergunta": "Alguém mostra que a linha \"passou\" as colunas em maio, num gráfico com dois eixos. Isso prova algo?",
          "opcoes": [
-          "Sim, sempre",
+          "Sim, a linha passou a valer mais do que as colunas",
           "Não, o cruzamento depende das réguas escolhidas",
           "Só se houver rótulos"
          ],
@@ -5372,7 +5372,7 @@
          "opcoes": [
           "Apagar e refazer",
           "Arrastar o canto do contorno colorido até julho",
-          "Digitar o valor de julho no gráfico"
+          "Digitar o valor de julho direto na coluna do gráfico"
          ],
          "certa": 1,
          "explicacao": "E, para não repetir isso todo mês, transforme os dados em tabela."
@@ -5391,7 +5391,7 @@
          "pergunta": "Você ocultou uma coluna de rascunho e o gráfico ficou vazio. Por quê?",
          "opcoes": [
           "O gráfico foi apagado",
-          "As fórmulas pararam",
+          "As fórmulas pararam de calcular na coluna oculta",
           "Os dados dele estavam nessa coluna"
          ],
          "certa": 2,
@@ -5426,8 +5426,8 @@
         {
          "pergunta": "Você tem 40 produtos com 12 meses de vendas cada. Como mostrar a tendência de todos?",
          "opcoes": [
-          "Um gráfico de linhas com 40 linhas",
-          "Quarenta pizzas",
+          "Um gráfico de linhas com os 40 produtos juntos",
+          "Uma pizza para cada mês do ano",
           "Um minigráfico ao lado de cada produto"
          ],
          "certa": 2,
@@ -5462,7 +5462,7 @@
       {
        "pergunta": "\"Qual das 20 filiais vendeu mais?\" Qual gráfico responde melhor?",
        "opcoes": [
-        "Pizza",
+        "Pizza, com uma cor para cada filial",
         "Barras, da maior para a menor",
         "Linhas"
        ],
@@ -5494,7 +5494,7 @@
        "opcoes": [
         "As colunas ficam sem cor",
         "A diferença parece muito maior do que é",
-        "O total fica errado"
+        "O total fica errado, porque falta a parte de baixo"
        ],
        "certa": 1,
        "explicacao": "Em colunas, a régua começa em zero."
@@ -5502,7 +5502,7 @@
       {
        "pergunta": "Como fazer o título do gráfico acompanhar os dados?",
        "opcoes": [
-        "Digitar de novo todo mês",
+        "Digitar o título de novo sempre que o mês mudar",
         "Usar o F11",
         "Ligar o título a uma célula com fórmula"
        ],
@@ -5513,7 +5513,7 @@
        "pergunta": "Reais e porcentagem no mesmo gráfico. O que ajuda?",
        "opcoes": [
         "Combinação com eixo secundário",
-        "Pizza de pizza",
+        "Duas pizzas, uma para cada unidade",
         "Gráfico 3D"
        ],
        "certa": 0,
@@ -5564,7 +5564,7 @@
         {
          "pergunta": "Um painel tem 14 gráficos e precisa de rolagem. Qual é o primeiro passo?",
          "opcoes": [
-          "Diminuir todos até caber",
+          "Diminuir todos os gráficos até eles caberem numa tela só",
           "Trocar as cores",
           "Voltar à pergunta e cortar o que não ajuda a decidir"
          ],
@@ -5674,7 +5674,7 @@
          "pergunta": "Você trocou o mês no painel, mas um número não mudou. O que é mais provável?",
          "opcoes": [
           "O Excel travou",
-          "A lista está vazia",
+          "A lista de gastos está vazia ou com linhas repetidas",
           "Há uma data digitada direto dentro daquela fórmula"
          ],
          "certa": 2,
@@ -5695,7 +5695,7 @@
          "opcoes": [
           "Só entram meses que existem, no formato certo",
           "O arquivo fica menor",
-          "As fórmulas ficam mais curtas"
+          "As fórmulas ficam mais curtas e calculam mais rápido"
          ],
          "certa": 0,
          "explicacao": "Nada de 1/13 ou \"dezembro\" escrito de três jeitos."
@@ -5733,7 +5733,7 @@
         {
          "pergunta": "O cartão precisa ficar vermelho quando o valor passar do limite. O que é mais simples?",
          "opcoes": [
-          "Uma forma ligada à célula",
+          "Uma forma desenhada e ligada à célula do valor",
           "Trocar a cor à mão todo dia",
           "Uma célula com formatação condicional"
          ],
@@ -5789,7 +5789,7 @@
          "opcoes": [
           "O sentido das cores está trocado para vendas",
           "Faltam casas decimais",
-          "O formato não aceita cor"
+          "O formato não aceita cor em números que crescem"
          ],
          "certa": 0,
          "explicacao": "Em vendas, crescer é bom. Troque as cores de lugar."
@@ -5842,7 +5842,7 @@
         {
          "pergunta": "O gráfico não muda quando você troca o mês. O que verificar?",
          "opcoes": [
-          "O tamanho do gráfico",
+          "Se o gráfico está na mesma aba que a lista de gastos",
           "Se ele usa a tabela que depende do seletor",
           "A cor das barras"
          ],
@@ -5889,7 +5889,7 @@
          "pergunta": "A segmentação filtra só um dos três gráficos. O que falta?",
          "opcoes": [
           "Atualizar o Excel",
-          "Copiar a segmentação três vezes",
+          "Copiar a segmentação e colar uma ao lado de cada gráfico",
           "Marcar as outras tabelas em Conexões de Relatório"
          ],
          "certa": 2,
@@ -5900,7 +5900,7 @@
          "opcoes": [
           "Copia os valores para outro lugar e cria o gráfico ali",
           "Usa Alternar Linha/Coluna",
-          "Muda o nome da tabela"
+          "Muda o tipo dentro do gráfico dinâmico, em Alterar Tipo de Gráfico"
          ],
          "certa": 0,
          "explicacao": "Dispersão não está entre os tipos do gráfico dinâmico."
@@ -5908,7 +5908,7 @@
         {
          "pergunta": "Como tirar os botões cinza de dentro do gráfico dinâmico?",
          "opcoes": [
-          "Apagando os campos da tabela",
+          "Apagando da tabela dinâmica os campos que eles mostram",
           "Em Análise de Gráfico Dinâmico, Botões de Campo",
           "Mudando para pizza"
          ],
@@ -5953,7 +5953,7 @@
         {
          "pergunta": "Ao alargar uma coluna, os gráficos do painel se deformam. Como evitar?",
          "opcoes": [
-          "Usar gráficos menores",
+          "Usar gráficos menores, que cabem dentro da coluna",
           "Apagar a coluna",
           "Marcar Não mover ou dimensionar com células"
          ],
@@ -5963,7 +5963,7 @@
         {
          "pergunta": "O que dá mais cara de painel a uma aba comum?",
          "opcoes": [
-          "Molduras grossas em tudo",
+          "Pôr molduras grossas e uma cor forte em cada bloco",
           "Esconder as linhas de grade e alinhar os blocos",
           "Usar sete cores"
          ],
@@ -6000,7 +6000,7 @@
          "opcoes": [
           "De salvar",
           "De desbloquear a célula do seletor antes",
-          "De esconder a aba Contas"
+          "De esconder a aba Contas antes de pôr a senha"
          ],
          "certa": 1,
          "explicacao": "Toda célula nasce bloqueada, e a proteção liga essa trava."
@@ -6054,7 +6054,7 @@
         {
          "pergunta": "O painel mostra que as vendas caíram 12%. O que falta para ele ajudar numa decisão?",
          "opcoes": [
-          "Mais casas decimais",
+          "Mais casas decimais e um número maior no cartão",
           "Um gráfico 3D",
           "Um comentário com o motivo provável"
          ],
@@ -6065,7 +6065,7 @@
          "pergunta": "Qual item da lista de conferência evita mostrar um total errado?",
          "opcoes": [
           "A célula que compara o painel com a lista",
-          "O título dos gráficos",
+          "O título dos gráficos, com a conclusão escrita",
           "A cor de destaque"
          ],
          "certa": 0,
@@ -6091,7 +6091,7 @@
        "pergunta": "Qual é o primeiro passo para montar um painel?",
        "opcoes": [
         "Escolher as cores",
-        "Inserir os gráficos",
+        "Inserir os gráficos e ver quais ficam melhores",
         "Escrever a pergunta que ele responde"
        ],
        "certa": 2,
@@ -6101,7 +6101,7 @@
        "pergunta": "Por que separar dados, contas e painel em abas diferentes?",
        "opcoes": [
         "Para achar e corrigir problemas sem estragar o resto",
-        "Para o arquivo ficar menor",
+        "Para o arquivo ficar menor e abrir mais rápido no celular",
         "Porque o Excel exige"
        ],
        "certa": 0,
@@ -6112,7 +6112,7 @@
        "opcoes": [
         "Uma macro",
         "Todas as fórmulas usarem essa célula",
-        "A proteção da planilha"
+        "A proteção da planilha, com a célula desbloqueada"
        ],
        "certa": 1,
        "explicacao": "É uma célula só no comando."
@@ -6151,7 +6151,7 @@
        "pergunta": "A conferência mostra \"Conferir\" depois que você lançou gastos de fevereiro. O que é mais provável?",
        "opcoes": [
         "A senha mudou",
-        "O gráfico está oculto",
+        "O gráfico de fevereiro está oculto em outra aba",
         "Falta o mês de fevereiro na tabela de meses"
        ],
        "certa": 2,
@@ -6195,7 +6195,7 @@
          "opcoes": [
           "Trocar de impressora",
           "Apertar Ctrl + End e procurar uma célula perdida",
-          "Diminuir a letra"
+          "Diminuir a letra e as margens até caber em uma folha"
          ],
          "certa": 1,
          "explicacao": "O Excel imprime até a última célula usada."
@@ -6360,7 +6360,7 @@
         {
          "pergunta": "A segunda folha da lista sai sem os nomes das colunas. Como resolver?",
          "opcoes": [
-          "Copiar os títulos no meio da lista",
+          "Copiar os títulos no meio da lista, na linha certa",
           "Usar Imprimir Títulos e escolher a linha 1",
           "Congelar a primeira linha"
          ],
@@ -6381,7 +6381,7 @@
          "pergunta": "O comando Imprimir Títulos está apagado. Qual é a causa provável?",
          "opcoes": [
           "Há um gráfico selecionado ou uma célula em edição",
-          "A planilha tem mais de uma folha",
+          "A planilha tem mais de uma folha e o arquivo não foi salvo",
           "A linha 1 está em negrito"
          ],
          "certa": 0,
@@ -6414,7 +6414,7 @@
         {
          "pergunta": "O PDF saiu com a tabela cortada em duas folhas. Onde se corrige?",
          "opcoes": [
-          "No leitor de PDF",
+          "No leitor de PDF, na opção Ajustar à página",
           "No nome do arquivo",
           "Na escala, em Layout da Página"
          ],
@@ -6426,7 +6426,7 @@
          "opcoes": [
           "Seleciona as três com Ctrl e salva como PDF",
           "Apaga as outras sete",
-          "Salva a pasta inteira"
+          "Seleciona as três e escolhe Pasta de Trabalho Inteira"
          ],
          "certa": 0,
          "explicacao": "Só não esqueça de desfazer o grupo depois."
@@ -6468,7 +6468,7 @@
         {
          "pergunta": "Você ocultou a aba com os preços de custo e mandou o arquivo ao cliente. O que pode acontecer?",
          "opcoes": [
-          "Nada, a aba oculta não vai junto",
+          "Nada, porque a aba oculta não vai junto no arquivo",
           "O cliente reexibe a aba e vê os custos",
           "O arquivo pede uma senha"
          ],
@@ -6480,7 +6480,7 @@
          "opcoes": [
           "De fórmulas que buscam dados em outro arquivo",
           "De um gráfico sem título",
-          "De um comentário resolvido"
+          "De um comentário resolvido que ficou guardado no arquivo"
          ],
          "certa": 0,
          "explicacao": "Cole essas células como valores antes de enviar."
@@ -6523,7 +6523,7 @@
         {
          "pergunta": "Quatro pessoas receberam a planilha por e-mail, e cada uma alterou a sua. Qual é o problema?",
          "opcoes": [
-          "O arquivo ficou grande",
+          "O arquivo ficou grande demais para o e-mail",
           "As fórmulas pararam",
           "Existem quatro versões diferentes"
          ],
@@ -6590,7 +6590,7 @@
         {
          "pergunta": "O arquivo está só no seu computador e alguém pede a versão de terça-feira. O que você consegue pelo Histórico de Versões?",
          "opcoes": [
-          "Qualquer versão antiga",
+          "Qualquer versão antiga, porque o Excel guarda todas sozinho",
           "A versão de terça, se houver senha",
           "Nada, porque ele depende do OneDrive ou do SharePoint"
          ],
@@ -6656,7 +6656,7 @@
          "opcoes": [
           "O Word está em outro idioma",
           "O arquivo do Excel mudou de pasta ou de nome",
-          "O gráfico tem cores demais"
+          "O gráfico tem cores que o Word não consegue mostrar"
          ],
          "certa": 1,
          "explicacao": "O vínculo guarda o endereço do arquivo."
@@ -6689,7 +6689,7 @@
         {
          "pergunta": "Qual é a melhor primeira linha para o e-mail de um relatório?",
          "opcoes": [
-          "Segue em anexo o relatório solicitado",
+          "Segue em anexo o relatório solicitado, conforme combinado",
           "As vendas caíram 8% em maio, por falta de estoque",
           "O arquivo tem três abas e dois gráficos"
          ],
@@ -6710,7 +6710,7 @@
          "pergunta": "Você vai enviar o relatório e vê os números das linhas em azul. O que isso quer dizer?",
          "opcoes": [
           "A planilha está protegida",
-          "O arquivo está na nuvem",
+          "O arquivo está na nuvem e tem outra pessoa editando",
           "Há um filtro ligado, e faltam linhas"
          ],
          "certa": 2,
@@ -6727,7 +6727,7 @@
        "opcoes": [
         "Largura de 1 página e Altura em Automático",
         "Altura de 1 página",
-        "Área de impressão com uma coluna"
+        "Área de impressão só com a última coluna da tabela"
        ],
        "certa": 0,
        "explicacao": "Só a largura é ajustada, e as linhas seguem nas outras folhas."
@@ -6745,8 +6745,8 @@
       {
        "pergunta": "A impressão tem 9 folhas quase vazias. O que procurar?",
        "opcoes": [
-        "Um gráfico 3D",
-        "Uma senha",
+        "Um gráfico com muitas séries e fundo colorido",
+        "Uma aba protegida com senha",
         "Uma célula preenchida longe da tabela"
        ],
        "certa": 2,
@@ -6765,7 +6765,7 @@
       {
        "pergunta": "O que o Inspecionar Documento faz?",
        "opcoes": [
-        "Corrige as fórmulas erradas",
+        "Corrige as fórmulas erradas e apaga as linhas repetidas",
         "Procura vírus",
         "Mostra dados ocultos e informações pessoais do arquivo"
        ],
@@ -6785,7 +6785,7 @@
       {
        "pergunta": "Alguém apagou dados de um arquivo que está no OneDrive. Como recuperar?",
        "opcoes": [
-        "Refazer a lista",
+        "Apertar Ctrl + Z depois de abrir o arquivo",
         "Restaurar pelo Histórico de Versões",
         "Usar Imprimir Títulos"
        ],
@@ -6834,7 +6834,7 @@
         {
          "pergunta": "O que é uma consulta no Power Query?",
          "opcoes": [
-          "Uma busca na internet",
+          "Uma busca que traz da internet os dados que você escolher",
           "Uma sequência de passos gravada, que pode ser repetida",
           "Uma tabela dinâmica"
          ],
@@ -6900,7 +6900,7 @@
          "pergunta": "No editor, você quer corrigir só um valor clicando nele e digitando. O que acontece?",
          "opcoes": [
           "Não dá; o editor trabalha com comandos na coluna toda",
-          "O valor muda na origem",
+          "O valor muda também no arquivo de origem, que fica corrigido",
           "O valor muda só na aba nova"
          ],
          "certa": 0,
@@ -6946,7 +6946,7 @@
          "opcoes": [
           "Apaga a consulta e recomeça",
           "Clica em cada etapa e vê onde os dados mudaram",
-          "Atualiza várias vezes"
+          "Atualiza a consulta várias vezes até o erro sumir"
          ],
          "certa": 1,
          "explicacao": "Cada etapa mostra o retrato dos dados naquele ponto."
@@ -6954,7 +6954,7 @@
         {
          "pergunta": "Você apagou uma etapa do meio e a seguinte deu erro. Por quê?",
          "opcoes": [
-          "O arquivo foi corrompido",
+          "O arquivo de origem foi corrompido pela etapa apagada",
           "Falta memória",
           "A etapa seguinte dependia do que a apagada fazia"
          ],
@@ -6965,7 +6965,7 @@
          "pergunta": "O que é a linguagem M?",
          "opcoes": [
           "A linguagem em que as etapas são escritas por trás dos cliques",
-          "O nome da faixa de opções do editor",
+          "O conjunto de fórmulas que você digita nas células de uma planilha comum",
           "Um tipo de macro"
          ],
          "certa": 0,
@@ -7009,7 +7009,7 @@
         {
          "pergunta": "As três primeiras linhas do relatório são o logotipo e o período. O que fazer?",
          "opcoes": [
-          "Apagar no arquivo todo mês",
+          "Apagar as três linhas no arquivo, todo mês",
           "Mudar o tipo da coluna",
           "Remover Linhas Superiores, com o número 3"
          ],
@@ -7056,7 +7056,7 @@
          "opcoes": [
           "O arquivo está com vírus",
           "Aquele valor não cabe no tipo escolhido",
-          "A consulta precisa ser refeita"
+          "A consulta quebrou e precisa ser refeita do início"
          ],
          "certa": 1,
          "explicacao": "Clique ao lado da palavra Error para ler o motivo."
@@ -7065,7 +7065,7 @@
          "pergunta": "Um arquivo americano traz 05/08/2027. Lido como data brasileira, o que acontece?",
          "opcoes": [
           "Aparece Error",
-          "Vira texto",
+          "Vira texto, e o Excel avisa que há um erro",
           "Vira 5 de agosto, quando era 8 de maio"
          ],
          "certa": 2,
@@ -7075,7 +7075,7 @@
          "pergunta": "Por que filtrar a linha Total antes de mudar o tipo da coluna Data?",
          "opcoes": [
           "Porque a palavra Total não pode virar data e daria erro",
-          "Porque o filtro só funciona em texto",
+          "Porque o filtro só funciona enquanto a coluna ainda é texto",
           "Porque o Total muda a soma do arquivo"
          ],
          "certa": 0,
@@ -7130,7 +7130,7 @@
          "pergunta": "Por que limpar os textos antes de remover duplicatas?",
          "opcoes": [
           "Para o arquivo ficar menor",
-          "Porque o comando exige letras maiúsculas",
+          "Porque o comando só compara textos escritos em letras maiúsculas",
           "Porque um espaço a mais faz dois iguais parecerem diferentes"
          ],
          "certa": 2,
@@ -7272,7 +7272,7 @@
          "pergunta": "Depois de mesclar, várias linhas ficaram com null na coluna nova. O que é mais provável?",
          "opcoes": [
           "O Excel travou",
-          "O tipo da junção não existe",
+          "O tipo de junção escolhido não traz colunas de texto",
           "As chaves não são iguais, por espaço ou maiúscula"
          ],
          "certa": 2,
@@ -7291,7 +7291,7 @@
         {
          "pergunta": "O que faz o ícone de duas setas no título da coluna mesclada?",
          "opcoes": [
-          "Ordena a coluna",
+          "Ordena a coluna da menor para a maior e vice-versa",
           "Abre a lista de colunas que podem ser trazidas",
           "Desfaz a mesclagem"
          ],
@@ -7336,7 +7336,7 @@
         {
          "pergunta": "Depois de acrescentar, surgiram as colunas Valor e valor, cada uma com metade vazia. Por quê?",
          "opcoes": [
-          "As tabelas têm tamanhos diferentes",
+          "As tabelas têm quantidades de linhas diferentes entre si",
           "Falta atualizar",
           "Os nomes diferem na maiúscula, e o encaixe é pelo nome"
          ],
@@ -7347,7 +7347,7 @@
          "pergunta": "Todo mês entra um arquivo novo na pasta. O que você faz para incluí-lo?",
          "opcoes": [
           "Salva o arquivo na pasta e clica em Atualizar",
-          "Cria uma consulta nova",
+          "Cria uma consulta nova e acrescenta à que já existe",
           "Muda o caminho da pasta"
          ],
          "certa": 0,
@@ -7384,7 +7384,7 @@
          "opcoes": [
           "A senha da planilha",
           "O caminho, em Configurações da Fonte de Dados",
-          "O tipo das colunas"
+          "O tipo das colunas, que pode ter mudado no arquivo"
          ],
          "certa": 1,
          "explicacao": "A consulta guarda o endereço. Se a pasta mudou, corrija ali."
@@ -7418,7 +7418,7 @@
       {
        "pergunta": "O relatório chega toda semana com o mesmo defeito. Qual é a vantagem de limpar com Power Query?",
        "opcoes": [
-        "Ele corrige o arquivo original",
+        "Ele corrige o arquivo original, que já chega limpo depois",
         "Os passos ficam gravados e se repetem ao atualizar",
         "Ele dispensa salvar a planilha"
        ],
@@ -7428,7 +7428,7 @@
       {
        "pergunta": "Como desfazer uma mudança errada dentro do editor?",
        "opcoes": [
-        "Ctrl + Z",
+        "Com Ctrl + Z, como em qualquer planilha",
         "Fechando o Excel",
         "Apagando a etapa em Etapas Aplicadas"
        ],
@@ -7458,7 +7458,7 @@
       {
        "pergunta": "Uma tabela tem os meses como títulos de colunas. Qual comando a transforma numa lista?",
        "opcoes": [
-        "Agrupar por",
+        "Agrupar por, com o mês como coluna nova",
         "Mesclar Colunas",
         "Transformar Outras Colunas em Linhas"
        ],
@@ -7479,7 +7479,7 @@
        "pergunta": "Depois de mesclar, 200 linhas viraram 230. Qual é a causa?",
        "opcoes": [
         "Há chaves repetidas na segunda tabela",
-        "O Excel criou linhas de teste",
+        "O Excel criou linhas vazias entre as tabelas",
         "A junção era anti-junção"
        ],
        "certa": 0,
@@ -7522,7 +7522,7 @@
         {
          "pergunta": "Numa planilha de empréstimo, a fórmula é =A2*1,035. Qual é o problema?",
          "opcoes": [
-          "Falta um cifrão",
+          "Falta um cifrão para travar a célula A2 na cópia",
           "A taxa está escondida dentro da fórmula",
           "O Excel não aceita vírgula ali"
          ],
@@ -7533,7 +7533,7 @@
          "pergunta": "Para que servem os nomes de células?",
          "opcoes": [
           "Para proteger o valor",
-          "Para deixar a planilha mais rápida",
+          "Para deixar a planilha mais rápida e o arquivo menor",
           "Para ler a fórmula em palavras, em vez de endereços"
          ],
          "certa": 2,
@@ -7589,7 +7589,7 @@
          "opcoes": [
           "O Excel errou a conta",
           "A meta é impossível mudando só aquele gasto",
-          "É preciso repetir até dar positivo"
+          "É preciso repetir a busca até o número ficar positivo"
          ],
          "certa": 1,
          "explicacao": "A conta está certa, mas a resposta não existe na vida real."
@@ -7598,7 +7598,7 @@
          "pergunta": "A janela avisa que a célula deve conter um valor. O que aconteceu?",
          "opcoes": [
           "A célula escolhida para alternar tem uma fórmula",
-          "A meta é grande demais",
+          "A meta é grande demais para o valor que está na célula",
           "Falta o cifrão"
          ],
          "certa": 0,
@@ -7643,7 +7643,7 @@
          "opcoes": [
           "A entrada aponta para uma célula que a fórmula não usa",
           "Os valores são parecidos",
-          "Faltou formatar como moeda"
+          "Faltou formatar a tabela com o mesmo formato da premissa"
          ],
          "certa": 0,
          "explicacao": "Sem ligação com a fórmula, trocar a premissa não muda nada."
@@ -7696,7 +7696,7 @@
         {
          "pergunta": "Quando um cenário é melhor que uma Tabela de Dados?",
          "opcoes": [
-          "Quando só uma premissa muda",
+          "Quando só uma premissa muda, com muitos valores",
           "Quando se quer um gráfico",
           "Quando várias premissas mudam juntas"
          ],
@@ -7753,7 +7753,7 @@
          "pergunta": "O Solver avisa que não encontrou uma solução viável. O que isso quer dizer?",
          "opcoes": [
           "Os limites se contradizem, e nada atende a todos",
-          "O lucro é zero",
+          "O lucro máximo é zero, e não vale a pena continuar",
           "O Excel está desatualizado"
          ],
          "certa": 0,
@@ -7796,7 +7796,7 @@
         {
          "pergunta": "Uma loja tem dados de três meses e quer prever o ano inteiro. Qual é a melhor resposta?",
          "opcoes": [
-          "Usar PREVISÃO.LINEAR com 12 no lugar de 4",
+          "Usar PREVISÃO.LINEAR com 12 no lugar de 4, porque a função aceita qualquer mês",
           "Dizer que os dados não bastam e prever só o próximo mês, com ressalva",
           "Repetir o último mês doze vezes"
          ],
@@ -7806,7 +7806,7 @@
         {
          "pergunta": "A previsão deu um valor muito alto. O que conferir primeiro?",
          "opcoes": [
-          "O formato do número",
+          "Se a coluna da previsão está com o formato de moeda",
           "A versão do Excel",
           "Se há um valor fora do comum no período usado"
          ],
@@ -7817,7 +7817,7 @@
          "pergunta": "O que a Planilha de Previsão precisa para funcionar bem?",
          "opcoes": [
           "Datas em intervalos iguais e uma série comprida",
-          "Um gráfico de pizza pronto",
+          "Um gráfico de linhas pronto, com título e legenda",
           "Uma macro"
          ],
          "certa": 0,
@@ -7969,7 +7969,7 @@
         {
          "pergunta": "A fórmula com MAP mostra #DESPEJAR!. O que fazer?",
          "opcoes": [
-          "Trocar MAP por SOMA",
+          "Trocar a MAP pela SOMA, que mostra tudo numa célula só do mesmo jeito",
           "Salvar como .xlsm",
           "Liberar as células em volta, onde o resultado vai se espalhar"
          ],
@@ -8016,7 +8016,7 @@
          "pergunta": "Um simulador tem 14 entradas, e ninguém o usa. Qual é o primeiro passo?",
          "opcoes": [
           "Deixar à mostra só as que mudam a decisão",
-          "Pôr mais instruções",
+          "Pôr mais instruções ao lado de cada entrada",
           "Trocar por uma macro"
          ],
          "certa": 0,
@@ -8035,7 +8035,7 @@
         {
          "pergunta": "Por que testar o simulador com corte de 100%?",
          "opcoes": [
-          "Porque é o caso mais comum",
+          "Porque é o caso mais comum e mostra o resultado que vai acontecer",
           "Para deixar o arquivo menor",
           "Porque os extremos mostram erros que os casos comuns escondem"
          ],
@@ -8051,7 +8051,7 @@
       {
        "pergunta": "Onde deve ficar a taxa de juros de uma simulação?",
        "opcoes": [
-        "Dentro da fórmula",
+        "Dentro da fórmula, para ninguém mudar sem querer",
         "Num comentário",
         "Numa célula própria, com o nome ao lado"
        ],
@@ -8093,7 +8093,7 @@
        "opcoes": [
         "Guardar os valores de hoje como um cenário",
         "Proteger a planilha",
-        "Apagar as fórmulas"
+        "Apagar as fórmulas que dependem das premissas"
        ],
        "certa": 0,
        "explicacao": "Mostrar substitui as premissas da planilha."
@@ -8101,7 +8101,7 @@
       {
        "pergunta": "Uma previsão com três meses de dados aponta o dobro do gasto daqui a um ano. Como tratar?",
        "opcoes": [
-        "Como certa, porque o Excel calculou",
+        "Como certa, porque o Excel usou todos os dados para calcular",
         "Como chute: há poucos pontos e a reta foi esticada demais",
         "Como erro de fórmula"
        ],
@@ -8117,7 +8117,7 @@
        "pergunta": "Qual é a vantagem de criar uma função com LAMBDA?",
        "opcoes": [
         "Ela roda mais rápido que uma macro",
-        "Ela funciona em qualquer versão do Excel",
+        "Ela funciona em qualquer versão do Excel, mesmo nas mais antigas",
         "A regra fica num lugar só e pode ser usada em toda a planilha"
        ],
        "certa": 2,
@@ -8164,7 +8164,7 @@
         {
          "pergunta": "Qual tarefa combina com macro?",
          "opcoes": [
-          "Limpar um CSV que chega todo mês",
+          "Limpar e juntar os arquivos CSV que chegam todos os meses",
           "Somar uma coluna",
           "Repetir vinte cliques para montar a mesma impressão"
          ],
@@ -8176,7 +8176,7 @@
          "opcoes": [
           "Um tipo de fórmula",
           "Automações da guia Automatizar, que também rodam na web",
-          "Macros antigas"
+          "Macros antigas, que só abrem no Excel instalado no computador"
          ],
          "certa": 1,
          "explicacao": "Eles usam outra linguagem e dependem da assinatura."
@@ -8276,7 +8276,7 @@
         {
          "pergunta": "Chegou um e-mail de um banco com uma planilha que só mostra os dados se você habilitar o conteúdo. O que faz?",
          "opcoes": [
-          "Habilita, porque o remetente é um banco",
+          "Habilita, porque o remetente é um banco e isso é seguro",
           "Não habilita e procura o banco pelo canal oficial",
           "Abre no computador do trabalho"
          ],
@@ -8387,7 +8387,7 @@
          "pergunta": "A macro parou com o erro 9 na linha Worksheets(\"Resumo\").Select. O que verificar?",
          "opcoes": [
           "Se existe uma aba com exatamente esse nome",
-          "Se a célula está vazia",
+          "Se a célula A1 da aba Resumo está vazia ou oculta",
           "Se o arquivo está em PDF"
          ],
          "certa": 0,
@@ -8398,7 +8398,7 @@
          "opcoes": [
           "Para repetir a linha",
           "Para marcar um comentário, que não é executado",
-          "Para transformar em texto"
+          "Para transformar em texto o número que vem depois"
          ],
          "certa": 1,
          "explicacao": "Use para explicar o que a macro faz ou para desligar uma linha num teste."
@@ -8454,7 +8454,7 @@
          "opcoes": [
           "Encerra a macro se a pessoa responder Não",
           "Apaga a resposta",
-          "Repete a pergunta"
+          "Repete a pergunta até a pessoa responder Sim"
          ],
          "certa": 0,
          "explicacao": "As linhas de baixo não chegam a ser executadas."
@@ -8497,7 +8497,7 @@
         {
          "pergunta": "Na macro PintarAltos, para que serve n = n + 1?",
          "opcoes": [
-          "Para passar à próxima célula",
+          "Para passar à próxima célula da coluna escolhida",
           "Para somar os valores",
           "Para contar quantas células foram pintadas"
          ],
@@ -8554,7 +8554,7 @@
          "pergunta": "Qual pedido tende a dar a melhor resposta?",
          "opcoes": [
           "Tabela tbVendas, colunas Data, Loja e Total; quero o total por loja em maio; para a loja Sul espero 1.200",
-          "Me ajuda com uma planilha de vendas",
+          "Me ajuda com uma planilha de vendas: ela tem várias colunas, e eu queria um jeito bom de somar tudo, pode ser?",
           "Qual é a melhor fórmula do Excel?"
          ],
          "certa": 0,
@@ -8563,7 +8563,7 @@
         {
          "pergunta": "Para que serve dar o resultado esperado no pedido?",
          "opcoes": [
-          "Para a resposta ficar mais curta",
+          "Para a resposta vir mais curta e sem explicação",
           "Para a IA copiar o número",
           "Para ter como conferir se a fórmula está certa"
          ],
@@ -8610,7 +8610,7 @@
          "pergunta": "O Copilot mudou várias abas, e o resultado ficou ruim. Qual é o melhor caminho?",
          "opcoes": [
           "Voltar pelo Histórico de Versões ou pela cópia",
-          "Pedir para ele lembrar como era",
+          "Pedir para ele lembrar como era e desfazer tudo",
           "Refazer tudo à mão"
          ],
          "certa": 0,
@@ -8654,7 +8654,7 @@
         {
          "pergunta": "A IA diz que a média mensal é 292,00, mas os três meses passam de 2.000,00. O que houve?",
          "opcoes": [
-          "O Excel arredondou",
+          "O Excel arredondou os três meses antes da conta",
           "Ela calculou a média por gasto, e não por mês",
           "Faltou um mês"
          ],
@@ -8665,7 +8665,7 @@
          "pergunta": "Qual teste pega um erro de maior que no lugar de maior ou igual?",
          "opcoes": [
           "Conferir a cor da célula",
-          "Trocar a categoria",
+          "Trocar a categoria e ver se o total muda junto",
           "Testar um registro no primeiro dia do período"
          ],
          "certa": 2,
@@ -8675,7 +8675,7 @@
          "pergunta": "Você precisa de uma fórmula para uma folha de pagamento. O que envia à IA?",
          "opcoes": [
           "Os títulos das colunas e duas linhas inventadas",
-          "A planilha inteira, com os nomes",
+          "A planilha inteira, para a IA entender o contexto",
           "Só os salários, sem os nomes"
          ],
          "certa": 0,
@@ -8710,7 +8710,7 @@
         {
          "pergunta": "A IA mandou uma macro de 60 linhas, e você entendeu metade. O que faz?",
          "opcoes": [
-          "Executa no arquivo original para ver",
+          "Executa no arquivo original e confere se o resultado bate",
           "Pede a explicação da outra metade e testa numa cópia",
           "Apaga as linhas que não entendeu"
          ],
@@ -8720,7 +8720,7 @@
         {
          "pergunta": "Por que a FecharMes testa a célula B11 antes de gerar o PDF?",
          "opcoes": [
-          "Para o arquivo ficar menor",
+          "Para o arquivo PDF ficar menor e mais fácil de enviar",
           "Porque o PDF exige isso",
           "Para não entregar um painel com o total errado"
          ],
@@ -8748,7 +8748,7 @@
        "opcoes": [
         "Somar valores por categoria",
         "Repetir os mesmos vinte cliques toda semana",
-        "Limpar arquivos que chegam todo mês"
+        "Limpar e juntar os arquivos que chegam todo mês"
        ],
        "certa": 1,
        "explicacao": "Somar é com fórmula, e limpar é com Power Query."
@@ -8766,7 +8766,7 @@
       {
        "pergunta": "Chegou um .xlsm que você não esperava, pedindo para habilitar o conteúdo. O que faz?",
        "opcoes": [
-        "Habilita e fecha rápido",
+        "Habilita só para ver o que é e fecha logo em seguida",
         "Encaminha para um amigo testar",
         "Não habilita e confirma a origem por outro meio"
        ],
@@ -8792,7 +8792,7 @@
        "pergunta": "Uma IA mandou a fórmula com SUMIFS e vírgulas. O que fazer?",
        "opcoes": [
         "Trocar o Excel para inglês",
-        "Desistir da fórmula",
+        "Trocar só as vírgulas e manter o nome SUMIFS como está",
         "Pedir a versão em português, com ponto e vírgula"
        ],
        "certa": 2,
@@ -8801,7 +8801,7 @@
       {
        "pergunta": "A fórmula da IA deu um número razoável, sem erro. Qual é o próximo passo?",
        "opcoes": [
-        "Entregar o relatório",
+        "Entregar o relatório, já que o Excel não mostrou nenhum erro",
         "Conferir com um total conhecido e testar as beiradas",
         "Arredondar o resultado"
        ],
@@ -11514,5 +11514,185 @@
    "A simulação: quanto cortar, e em qual categoria, para chegar a uma meta em 12 meses",
    "A entrega: painel protegido, PDF de uma página e uma mensagem que começa pela conclusão"
   ]
- }
+ },
+ "trocadas": [
+  "17w3bg7oggo",
+  "4zioos0gzs",
+  "5c61bkm46x",
+  "uhvxxxy9sg",
+  "ca0cwc54t5",
+  "1fpwle66cil",
+  "1rvjxfy887q",
+  "10v1oxxrml4",
+  "2ftba3xn0dm",
+  "okfowios7l",
+  "2cj1dl5yozh",
+  "dqlmbls8va",
+  "27cu9t53lgx",
+  "15iyahhb5a6",
+  "18pk25lrrvo",
+  "ap43dvzc8y",
+  "gnht2ocby1",
+  "3rbqfxw7q",
+  "wdro2kem4g",
+  "1k3vpi5ejvn",
+  "1efcvow5onu",
+  "1fy4mm14096",
+  "1t199iwojx6",
+  "21bdrrv21le",
+  "2buvj72vkwn",
+  "cvn95vqm6c",
+  "19yb0c46jot",
+  "mhx7w2em4i",
+  "1r03yxw9crs",
+  "27c5ukls57g",
+  "hciowgzo0p",
+  "1y6rjx3jp5p",
+  "1s2hm9v29pm",
+  "1ic8i5lucrq",
+  "2f2qwu7qtl8",
+  "1fcbfzslnn9",
+  "1lx9gbrq91a",
+  "16xb1lv28eq",
+  "w58vaadgx7",
+  "7de7b3gzos",
+  "1pnumt0dkbj",
+  "1trewenisqr",
+  "1emmm5flpze",
+  "1p4s60iy2i3",
+  "n0emdw009j",
+  "hqj9mq1459",
+  "25bq63rqopg",
+  "cg50vznp4j",
+  "24d34a32a3d",
+  "21ufcmfg9rn",
+  "2h8ot6rc4p",
+  "1jf52jw7yhx",
+  "22fwgz7bnon",
+  "wmjgry7p9l",
+  "11e3swdf41z",
+  "2fc6ol8gf0k",
+  "21f9xpatnq",
+  "1iilgc7767h",
+  "28lwt0c44jf",
+  "26k196pvlpw",
+  "2g12w985vjr",
+  "qlsr3mcp3c",
+  "1mhdhabgweu",
+  "2fbnb7o2517",
+  "1zmyqeny7ef",
+  "wlralmr8mr",
+  "1pjj2q4613o",
+  "1cd76c75nac",
+  "kdnv76ryka",
+  "1plddnpdamq",
+  "1ileoa28m4u",
+  "1ie6od02jn4",
+  "1kax024ramk",
+  "16jlpr3phrc",
+  "23hfhdj15ne",
+  "19aj5zycksf",
+  "w03pt1aqez",
+  "1rzjgs1v9ah",
+  "1sysbzcuxko",
+  "2bzdhoxz59j",
+  "29gqbf59g6e",
+  "25x1a1jdykx",
+  "jvt0v9h2o",
+  "2f9t6xmw271",
+  "xjklb0px97",
+  "fd23mscshk",
+  "8lv33nb534",
+  "t55m0rtvjt",
+  "2dtaii93pp6",
+  "1qg796z974o",
+  "x06n5useju",
+  "ulqido3yl3",
+  "1877s8hsv1n",
+  "nhcrnfgbeg",
+  "10cxq8sjab2",
+  "233bn2mwkru",
+  "tfm8nxxncp",
+  "1x6fun3ij6y",
+  "1m798oopd82",
+  "2a7wdtwq7yu",
+  "1rxd4nly55",
+  "rku0lmteuw",
+  "2bkgl3wr99v",
+  "2fiwjgxhpu8",
+  "cv33n2fkd9",
+  "1b9vnk8pux0",
+  "llkdxjzi8t",
+  "19rv94712mw",
+  "fdrhaiuutr",
+  "d73hb26z2o",
+  "4cd8d4d21d",
+  "14kves5mqa0",
+  "mfjzl669eq",
+  "xiihu1qp0o",
+  "s53hdwhx3x",
+  "1pmn9m4y9w0",
+  "zigzmhh4wc",
+  "29bzq91li9f",
+  "r3qz5qjt98",
+  "iqhijg1vhd",
+  "2bk61dg3d94",
+  "tikwzgxhjy",
+  "1izbbrgszrs",
+  "1v1qihgrmv9",
+  "1kcejgkb822",
+  "1eb6u98o4uo",
+  "ck9bnlbs2u",
+  "10g81di3duq",
+  "8jh7oq0gxl",
+  "7g35a1ssb9",
+  "1u741zjhivs",
+  "1vm70gctht6",
+  "z13uze8qo7",
+  "2f8e8zhsj7y",
+  "26pdfqd89ec",
+  "i3ny43u79o",
+  "2g9p5437m7n",
+  "2cfoh1v6as5",
+  "fwupubq2el",
+  "2257wgbkqsc",
+  "1z5cbp31vtv",
+  "griwmg68zb",
+  "2e7di37m761",
+  "xlbplgwzys",
+  "2f0qmzloewp",
+  "26u4mdtiqpc",
+  "15ts89qs0ts",
+  "x1ns3yc7il",
+  "1snv7v679fn",
+  "1t25of62unh",
+  "1kpdibo7jk9",
+  "1d5g2gz1tb7",
+  "1kkrdp3cwav",
+  "21casdn12mt",
+  "5x2bzv4g57",
+  "f0uychau53",
+  "1kewitav9u7",
+  "jx70lti7jn",
+  "2f8q752eeyw",
+  "1arfeazt27w",
+  "1u96dqppprs",
+  "9ig3v9lvvv",
+  "yqtlxhnmq7",
+  "1ldfzaj3kbj",
+  "x2siej99c5",
+  "kes1hrk86h",
+  "10bv83o30lv",
+  "1gn1thlp8k7",
+  "cww8o107b1",
+  "lwxjtzbwaw",
+  "1ewrjshbmz2",
+  "xd5oul4k14",
+  "1cv627enurt",
+  "2g80ufipafn",
+  "jvti5zhkji",
+  "a0c5ue7wih",
+  "wroziqijle",
+  "1ixhwlv4kjm"
+ ]
 }
