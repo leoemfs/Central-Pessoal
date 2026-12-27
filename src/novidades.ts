@@ -5,8 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.359.1', date: '27/12', items: [
+  { version: '0.360.2', date: '27/12', items: [
     '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
+  ] },
+  { version: '0.360.0', date: '27/12', items: [
+    '**Seu retrato ganhou 2 cartões**, em **Evolução › Perfil › Ver o retrato**. **Conquistas:** quanto tempo você leva para alcançar uma meta, quantas ficam prontas no prazo e o seu período mais forte. A lista completa continua em **Sua história**.',
+    '**Desejado × vivido:** o que você contou na entrevista e em **Conte sobre você**, comparado com o que fez nos últimos 3 meses. Um desejo escrito por você só ganha frase se houver uma **meta** ou um **estudo** com nome parecido.',
+    '**No Perfil**, o cartão mostra até 3 frases, agora **no máximo 1 de cada assunto**.',
   ] },
   { version: '0.359.0', date: '27/12', items: [
     '**Quero aprender**, em **Estudos** e na **Biblioteca:** uma lista para guardar temas soltos, separados pelo motivo: **Curiosidade**, **Profissional**, **Pessoal** ou um que você criar. Só o nome é preciso; livro e link são opcionais.',
