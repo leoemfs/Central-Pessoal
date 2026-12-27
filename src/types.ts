@@ -1119,7 +1119,7 @@ export interface StudyMusic {
   createdAt: string;
 }
 
-/** M81: tema da lista Quero aprender. Não depende de curso, trilha nem livro anexado. */
+/** M83: tema da lista Quero aprender. Não depende de curso, trilha nem livro anexado. */
 export interface StudyWish {
   id: string;
   title: string;
@@ -1192,9 +1192,9 @@ export interface StudyData {
   music: StudyMusic[];
   /** M70: categorias das músicas (fichas de filtro). */
   musicCats: string[];
-  /** M81: Quero aprender (temas soltos), do mais novo para o mais antigo. */
+  /** M83: Quero aprender (temas soltos), do mais novo para o mais antigo. */
   wishes: StudyWish[];
-  /** M81: motivos dos temas (fichas de filtro). */
+  /** M83: motivos dos temas (fichas de filtro). */
   wishCats: string[];
   maps: StudyMap[];
   /** Cursos importados (M36), para o "Gerenciar cursos" da Biblioteca. */

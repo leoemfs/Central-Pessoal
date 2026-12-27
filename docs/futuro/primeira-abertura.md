@@ -65,3 +65,26 @@ settings: {
 - O tutorial avança sozinho quando a pessoa faz o passo, mas "Próximo" e "Pular tutorial" sempre funcionam.
 - Os "Três jeitos da barra" e a cor usam os mesmos componentes da Personalização.
 - **Ficou para depois:** escolher a ordem dos módulos no Mais (E1) e o horário preferido do Diário.
+
+## E94: Começo leve para quem é novo (27/12, a aprovar)
+Pedido do Leonardo: só os módulos essenciais no começo, para não confundir.
+
+**Como é hoje (conferido no código):**
+- **Pular** (`skip()` em `Montagem.tsx`): os **13 módulos** à vista e **24 cartões** ligados no Início (`homeToggles`; vários só aparecem quando há dados).
+- **Entrevista sem escolher nada** (`modulesFromAreas([])`): Finanças, Diário, Agenda, Evolução, Notas e **Eventos**; falta Corpo e mente.
+
+### Parte 1: o começo (M)
+1. **6 essenciais:** Finanças, Agenda, Diário, Notas, Corpo e mente e Evolução. Vale para quem pula e já vem marcado na entrevista. Os outros 7 ficam em Guardados.
+2. **Entrevista:** quem marca "Estudos" ou "Trabalho e carreira" recebe também esse módulo (foi escolha da pessoa). No passo Seus módulos, os essenciais em cima e os outros embaixo, em "Outros módulos", desligados.
+3. **Jornada:** a pergunta sai da entrevista; a Jornada fica guardada e o convite aparece quando ela puder ser liberada (14 dias com registro).
+4. **Início mais leve:** só com os 6 módulos ainda sobram 18 cartões ligados. Proposta: começar com 6 widgets (Seu dia, Humor do dia, Semana · Mês, Hábitos de hoje, Contas a vencer e Tarefas); os outros entram pelo + Adicionar widget.
+
+### Parte 2: apresentar aos poucos (M, depois)
+- Depois de uns 7 dias de uso, um convite no Início apresenta **um** módulo guardado por vez, com "Ligar" e "Agora não", no máximo um por semana.
+
+### Cuidados
+- **Quem já usa não muda:** nada em `normalize()`; a regra nova só roda na primeira abertura (`setup: 'novo'`).
+- **Aparelho novo de quem já usa:** na sincronização vale o ajuste mais recente (`mergeData`), então pular no celular novo e depois entrar no Google esconderia módulos em todos os aparelhos. Ao juntar com uma conta que já tem dados, valem os módulos, os favoritos e o Início **da conta**. Precisa de teste.
+
+### Ligações
+Início (widgets e convites), gaveta (Guardados), Configurações › Ajustes dos módulos, avisos e busca (já respeitam módulo guardado), sincronização, Como usar o app (textos).

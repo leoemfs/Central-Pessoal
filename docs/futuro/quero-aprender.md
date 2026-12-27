@@ -1,4 +1,4 @@
-# M81 · Quero aprender (Estudos)
+# M83 · Quero aprender (Estudos)
 
 **Situação:** pronto (v0.358.0, 27/12). **Tamanho:** M. **Prévia aprovada:** `docs/previas/estudos-quero-aprender.png`.
 

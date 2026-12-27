@@ -310,7 +310,7 @@ function MoveSheet({ slot, onClose }: { slot: StudySlot; onClose: () => void }) 
   );
 }
 
-/** Marcar um estudo. `name`: estudo livre já com o nome, em qualquer semana (vem de Quero aprender, M81). */
+/** Marcar um estudo. `name`: estudo livre já com o nome, em qualquer semana (vem de Quero aprender, M83). */
 export function AddSheet({ date: start, name, onClose }: { date: string; name?: string; onClose: () => void }) {
   const { study, lib, set } = useStudy();
   const today = todayISO();

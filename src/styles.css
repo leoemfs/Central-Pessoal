@@ -15292,7 +15292,7 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   animation: coach-pulse 1.4s ease-in-out infinite;
 }
 
-/* M81: Quero aprender (aba da Biblioteca) */
+/* M83: Quero aprender (aba da Biblioteca) */
 .tile-icon.st-orange {
   --tone: #f97316;
   background: var(--orange-soft);

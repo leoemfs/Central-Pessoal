@@ -35,7 +35,7 @@ type Open = { kind: 'tema' | 'editar' | 'livro' | 'horario'; id: string } | { ki
 export type WishExtra = { label: string; hint: string; icon: IconName; run: () => void; cats?: boolean };
 
 /**
- * M81: aba Quero aprender da Biblioteca. Devolve as fichas dos motivos (bloco preso do topo), a lista, as janelas
+ * M83: aba Quero aprender da Biblioteca. Devolve as fichas dos motivos (bloco preso do topo), a lista, as janelas
  * e o que entra no + desta aba. `ask` = tema pedido pelo endereço (busca).
  */
 export function useQueroAprender(ask: string, askN: number) {

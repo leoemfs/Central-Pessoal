@@ -29,7 +29,7 @@ import { Cols } from '../../Cols';
 /**
  * Estudos. Endereços:
  * #/estudos · /biblioteca · /curso/:id · /area/:id · /tema/:id · /nivel/:tema/:id · /trilha/:id
- * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /biblioteca/aprender[/:tema] (M81) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
+ * /notebooks · /notebook/:id[/:assunto] · /biblioteca/livros (M71c) · /biblioteca/materiais (antes /fontes) · /biblioteca/aprender[/:tema] (M83) · /mapas · /mapa/:id · /arquivo (N11.4) · /foco (M16) · /musicas (M70)
  * Ciclos tem tela própria (#/ciclos), na barra de baixo. Roadmaps saiu (M72a): #/roadmaps leva à Biblioteca.
  */
 export function Estudos({ route }: ViewProps) {

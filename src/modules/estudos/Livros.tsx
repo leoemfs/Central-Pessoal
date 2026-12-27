@@ -37,7 +37,7 @@ function useLocalBooks(): [Set<string> | undefined, () => void] {
   return [ids, load];
 }
 
-/** Ficha de novo livro e de editar livro. `name`: título já escrito (livro indicado de um tema, M81). */
+/** Ficha de novo livro e de editar livro. `name`: título já escrito (livro indicado de um tema, M83). */
 export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; name?: string; onClose: () => void; onSaved?: (id: string) => void }) {
   const { study, set } = useStudy();
   const [file, setFile] = useState<File | null>(null);
