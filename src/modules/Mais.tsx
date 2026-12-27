@@ -237,16 +237,19 @@ export const keptCount = (data: AppData) => LINKS.filter((l) => isHidden(data, l
 export function Guardados() {
   const { data, update } = useStore();
   const kept = LINKS.filter((l) => isHidden(data, l.path));
+  const starter = data.settings.startedAt !== null; // E94: quem começou só com o essencial ainda não usou estes módulos
   function bringBack(path: string) {
     const next = toggleModule(visibleFrom(data.settings.hiddenModules), path);
     update((d) => ({ ...d, settings: { ...d.settings, hiddenModules: hiddenFrom(next), ...(path === 'jornada' ? { journeyWanted: true } : {}) } }));
-    notify(label(path), 'De volta à vista.');
+    notify(label(path), starter ? 'Ligado: já está no menu.' : 'De volta à vista.');
   }
   return (
     <>
       <PageHeader title="Guardados" />
       <p className="muted small" style={{ marginTop: 0 }}>
-        Módulos desligados. Continuam abrindo normalmente, com tudo o que você já registrou. "Trazer de volta" põe o módulo à vista de novo.
+        {starter
+          ? 'Módulos que não estão no seu menu. Toque no nome para conhecer e em Ligar para pôr no menu. Nada do que você registrar se perde.'
+          : 'Módulos desligados. Continuam abrindo normalmente, com tudo o que você já registrou. "Trazer de volta" põe o módulo à vista de novo.'}
       </p>
       {kept.length === 0 ? (
         <section className="card">
@@ -269,7 +272,7 @@ export function Guardados() {
                     </span>
                   </a>
                   <button type="button" className="btn soft small" onClick={() => bringBack(l.path)}>
-                    Trazer de volta
+                    {starter ? 'Ligar' : 'Trazer de volta'}
                   </button>
                 </li>
               );

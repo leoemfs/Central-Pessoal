@@ -6603,6 +6603,10 @@ a.row {
 .setup-mods .row {
   width: 100%;
 }
+.setup-more {
+  margin: 20px 0 0;
+  font-size: 1rem;
+}
 .setup-switch {
   flex: none;
   width: 42px;

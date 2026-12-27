@@ -5,7 +5,7 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.357.1', date: '27/12', items: [
+  { version: '0.358.1', date: '27/12', items: [
     '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
   ] },
   { version: '0.357.0', date: '27/12', items: [

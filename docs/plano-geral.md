@@ -73,6 +73,7 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | ~~**4H Sincronizar**~~ | ~~aviso "Sincronizar agora" no topo quando o acesso do Google vence~~ | P | ✔️ feito (v0.338.0, 24/12) |
 | **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
 | **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
+| **4K Rapidão e estudar com o Claude** | **M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app · **M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga (antes do **M55**) | M + M | 💡 |
 
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |

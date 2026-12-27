@@ -511,6 +511,8 @@ export interface Settings {
   hiddenModules: string[];
   /** Montagem do app (E14): novo = abre sozinha; convite = quem já usava vê um cartão no Início; feito = já montou ou dispensou. */
   setup: 'novo' | 'convite' | 'feito';
+  /** E94: quando o começo leve foi montado (ISO). Nulo = quem já usava antes dele. */
+  startedAt: string | null;
   /** O tutorial da barra já foi visto (ou pulado). */
   tutorialSeen: boolean;
   /** O que a pessoa quer organizar (ids de SETUP_AREAS em setup.ts). */
