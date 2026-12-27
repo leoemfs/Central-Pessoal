@@ -103,7 +103,7 @@ export function codexEntries(d: AppData, today: string): CodexEntry[] {
   // N2.16b: conquistas dos mini games.
   for (const a of GAME_ACHIEVEMENTS) {
     const have = a.have(state);
-    out.push({ id: `jogo:${a.id}`, cat: 'jogo', name: a.name, rarity: a.need >= 1000 || a.id === 'dourado' ? 'epico' : a.need >= 10 ? 'raro' : 'comum', owned: have >= a.need, hint: have >= a.need ? 'Conquistado' : a.rule, lore: a.rule, have: Math.min(have, a.need), need: a.need });
+    out.push({ id: `jogo:${a.id}`, cat: 'jogo', name: a.name, rarity: a.rarity ? a.rarity : a.need >= 1000 || a.id === 'dourado' ? 'epico' : a.need >= 10 ? 'raro' : 'comum', owned: have >= a.need, hint: have >= a.need ? 'Conquistado' : a.rule, lore: a.rule, have: Math.min(have, a.need), need: a.need });
   }
   return out;
 }

@@ -22,6 +22,7 @@ import { defaultReviewWeek, weekReview, weekStart } from '../review.ts';
 import { addDays, addMonths, monthKey, pad, sum, toISO, todayISO } from '../utils.ts';
 import { normalizeProfile, type Profile } from './interview.ts';
 import { defaultCamp, normalizeCamp, type CampState, type RegionId } from './campaign.ts';
+import { defaultBond, normalizeBond, type Bond } from './amizade.ts';
 import { defaultPetRoom, defaultVPet, normalizePetRoom, normalizeVPet, type PetRoom, type VPet } from './bichinho.ts';
 import { ATTR_CODES, FURNITURE, furnitureById, HOMES, ITEMS, PETS, RING2_LEVEL, ROOM_PLACES, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type RoomPlace, type Slot } from './catalog.ts';
 
@@ -85,6 +86,8 @@ export interface JourneyState {
   vpet: VPet;
   /** N2.18d: itens do bichinho (comprados com fichas) e o que está em uso. */
   petRoom: PetRoom;
+  /** N2.24: amizade de cada pet (só sobe) e pedidos atendidos. */
+  petBond: Bond;
   /** N2.23: o móvel em cada lugar da sala (os comprados ficam em `owned`). */
   room: Room;
   /** N2.6: nome dado a cada pet (id → nome) e pelagem escolhida (id → pelagem). */
@@ -129,6 +132,7 @@ export function defaultJourneyState(): JourneyState {
     camp: defaultCamp(),
     vpet: defaultVPet(),
     petRoom: defaultPetRoom(),
+    petBond: defaultBond(),
     room: defaultRoom(),
     petNames: {},
     petStyle: {},
@@ -228,6 +232,7 @@ export function normalizeJourney(raw: unknown): JourneyState {
     camp: normalizeCamp(r.camp),
     vpet: normalizeVPet(r.vpet),
     petRoom: normalizePetRoom(r.petRoom),
+    petBond: normalizeBond(r.petBond),
     room: normalizeRoom(r.room, owned),
     boxSeen: Array.isArray(r.boxSeen) ? r.boxSeen.filter((x): x is string => typeof x === 'string').slice(-200) : [],
     weekSeen: typeof r.weekSeen === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.weekSeen) ? r.weekSeen : '',

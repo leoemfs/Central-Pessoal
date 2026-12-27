@@ -12424,6 +12424,65 @@ body:has(.jn-open-fs) .toasts {
 .jn-vp-flip {
   transform-origin: 50% 50%;
 }
+/* Parte 2: gira e cai nos truques; a patinha acena encostada no peito. */
+.jn-vp-pose {
+  display: block;
+  position: relative;
+}
+.jn-vp-paw {
+  position: absolute;
+  animation: jn-vp-paw 0.5s steps(2) infinite alternate;
+}
+@keyframes jn-vp-paw {
+  to {
+    transform: translateY(calc(var(--u) * -3));
+  }
+}
+.jn-vp-move.treme {
+  animation: jn-vp-barriga 0.16s steps(2) 2;
+}
+/* O balão do pedido: anda junto com o pet. */
+.jn-vp-ask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 62px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 0 0 4px #141020;
+  cursor: pointer;
+  will-change: transform;
+}
+.jn-vp-ask::before,
+.jn-vp-ask::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 16px;
+  height: 12px;
+  margin-left: -8px;
+  background: #141020;
+}
+.jn-vp-ask::after {
+  bottom: -7px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: #fff;
+}
+.jn-vp-ask img {
+  width: 44px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: jn-vp-espera 0.45s steps(2) infinite alternate;
+}
 .jn-vp-move.calmo {
   animation: jn-breathe 1.4s step-end infinite;
 }
@@ -12608,6 +12667,12 @@ body:has(.jn-open-fs) .toasts {
   border: 2px solid #e0f2fe;
   background: rgb(224 242 254 / 0.25);
 }
+.jn-vp-fx.plus {
+  color: #ff8fc4;
+  font-size: 22px;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #141020, 2px 0 0 #141020, -2px 0 0 #141020, 0 -2px 0 #141020;
+}
 @keyframes jn-vp-up {
   from {
     transform: translateY(0) scale(0.7);
@@ -12670,6 +12735,31 @@ body:has(.jn-open-fs) .toasts {
 .jn-vp-plate strong {
   font-size: 20px;
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+}
+.jn-vp-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.jn-vp-pills > * {
+  padding: 0 10px;
+  font-size: 15px;
+}
+.jn-vp-love {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.jn-vp-love i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: #9d2f68;
+  transition: width 0.4s ease;
 }
 .jn-vp-moods {
   width: 100%;
@@ -12773,6 +12863,41 @@ body:has(.jn-open-fs) .toasts {
   cursor: grab;
   color: #e5e7eb;
 }
+/* Truques: os que ele já sabe em rosa; os que faltam, em silhueta. */
+.jn-vp-acts .sq {
+  position: relative;
+}
+.jn-vp-acts .sq > span {
+  font-size: 26px;
+  line-height: 1;
+  color: #e5e7eb;
+}
+.jn-vp-acts .sq i {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  font: 800 17px/1.1 inherit;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+.jn-vp-acts .sq img.back {
+  transform: rotate(180deg);
+}
+.jn-vp-acts .sq img.side {
+  transform: rotate(90deg);
+}
+.jn-vp-acts .trick .sq {
+  border-color: #f472b6;
+}
+.jn-vp-acts .trick small {
+  color: var(--green-text);
+}
+.jn-vp-acts .locked .sq img {
+  filter: brightness(0) invert(0.32);
+}
+.jn-vp-acts .locked .sq i {
+  color: #71717a;
+}
 /* A vez deste botão no banho. */
 .jn-vp-acts .now .sq {
   border-color: var(--green);
@@ -12805,6 +12930,13 @@ body:has(.jn-open-fs) .toasts {
     width: calc(100% - 150px);
     padding: 6px 10px;
   }
+  .jn-vp-pills > * {
+    min-height: 28px;
+    font-size: 13px;
+  }
+  .jn-vp-love b span {
+    display: none;
+  }
   .jn-vp-hint {
     min-height: 0;
     font-size: 13px;
@@ -12812,6 +12944,8 @@ body:has(.jn-open-fs) .toasts {
 }
 @media (prefers-reduced-motion: reduce) {
   .jn-vp-move,
+  .jn-vp-paw,
+  .jn-vp-ask img,
   .jn-vp-zz,
   .jn-vp-acts .now .sq {
     animation: none !important;
