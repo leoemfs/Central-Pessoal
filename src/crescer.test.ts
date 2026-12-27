@@ -10,11 +10,11 @@ import { addDays } from './utils.ts';
 import { nextStack } from './navStack.ts';
 import { barFor } from './moduleBar.ts';
 
-test('N20A: 5 temas com 6 textos cada, ids únicos e leitura de 1 a 2 minutos', () => {
-  assert.equal(TEXTOS.length, 30);
-  for (const t of TEMAS) assert.equal(TEXTOS.filter((x) => x.tema === t.id).length, 6, t.id);
-  assert.equal(new Set(TEXTOS.map((t) => t.id)).size, 30);
-  assert.equal(new Set(TEXTOS.map((t) => t.titulo)).size, 30);
+test('N20A: 34 textos em 5 temas, ids únicos e leitura de 1 a 2 minutos', () => {
+  assert.equal(TEXTOS.length, 34);
+  assert.deepEqual(TEMAS.map((t) => TEXTOS.filter((x) => x.tema === t.id).length), [8, 6, 8, 6, 6]);
+  assert.equal(new Set(TEXTOS.map((t) => t.id)).size, 34);
+  assert.equal(new Set(TEXTOS.map((t) => t.titulo)).size, 34);
   for (const t of TEXTOS) {
     assert.ok(readMinutes(t) <= 2, `${t.id}: ${readMinutes(t)} min`);
     assert.ok(metodoById(t.metodo), t.id);
@@ -22,21 +22,31 @@ test('N20A: 5 temas com 6 textos cada, ids únicos e leitura de 1 a 2 minutos', 
   }
 });
 
-test('N20A: 6 métodos, todos com passos e erro comum, e com ao menos um texto que combina', () => {
-  assert.equal(METODOS.length, 6);
-  assert.deepEqual(GRUPOS.map((g) => METODOS.filter((m) => m.grupo === g.id).length), [3, 2, 1]);
+test('N20A: 13 métodos, todos com passos e erro comum, e com ao menos um texto que combina', () => {
+  assert.equal(METODOS.length, 13);
+  assert.equal(new Set(METODOS.map((m) => m.id)).size, 13);
+  assert.deepEqual(GRUPOS.map((g) => METODOS.filter((m) => m.grupo === g.id).length), [7, 2, 2, 2]);
   for (const m of METODOS) {
     assert.ok(m.passos.length >= 4 && m.erro && m.resumo.length, m.id);
     assert.ok(TEXTOS.some((t) => t.metodo === m.id), m.id);
   }
 });
 
-test('N20A: cartão do dia passa pelos 30 textos sem repetir, trocando de tema todo dia', () => {
-  const days = Array.from({ length: 61 }, (_, i) => textOfDay(addDays('2026-12-22', i)));
-  assert.equal(new Set(days.slice(0, 30).map((t) => t.id)).size, 30);
-  assert.equal(days[30].id, days[0].id);
+test('N20A: cartão do dia passa pelos 34 textos sem repetir, trocando de tema todo dia', () => {
+  const days = Array.from({ length: 69 }, (_, i) => textOfDay(addDays('2026-12-22', i)));
+  assert.equal(new Set(days.slice(0, 34).map((t) => t.id)).size, 34);
+  assert.equal(days[34].id, days[0].id);
   for (let i = 1; i < days.length; i++) assert.notEqual(days[i].tema, days[i - 1].tema);
   assert.equal(DAILY_ORDER.length, TEXTOS.length);
+});
+
+test('Segunda leva (27/12): o texto do dia não pula nem repete; os 4 novos vêm depois dos 30 primeiros', () => {
+  // Valores de antes da leva: 22/12 e 27/12 continuam com o mesmo texto.
+  assert.equal(textOfDay('2026-12-22').id, 'dinheiro-anotar');
+  assert.equal(textOfDay('2026-12-27').id, 'dinheiro-divida');
+  assert.equal(textOfDay('2027-01-01').id, 'dinheiro-conversa');
+  assert.deepEqual(['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'].map((d) => textOfDay(d).id), ['foco-flow', 'mente-vieses', 'foco-parkinson', 'mente-anti-visao']);
+  assert.equal(textOfDay('2027-01-06').id, TEXTOS[0].id);
 });
 
 test('N20A: salvar e lido marcam com a data e desmarcam', () => {
@@ -95,9 +105,9 @@ test('N20C: ler o texto do dia vale 1 de SAB, uma vez por dia; outro texto não 
   assert.equal(sab(toggleRead(d, id, '2026-12-23')), 1);
 });
 
-test('N20C: 30 dias depois o texto volta e pode ser lido de novo', () => {
+test('N20C: depois de passar por todos, o texto volta e pode ser lido de novo', () => {
   const day = '2026-12-22';
-  const back = addDays(day, 30);
+  const back = addDays(day, TEXTOS.length);
   const id = textOfDay(day).id;
   assert.equal(textOfDay(back).id, id);
   let d = toggleRead(emptyData(), id, day);
