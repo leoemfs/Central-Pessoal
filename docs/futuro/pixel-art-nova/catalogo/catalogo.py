@@ -79,8 +79,8 @@ ic=['Moeda de ouro','Ficha','Cristal','Chama','Estrela','Coração','Bandeira (m
 ij=J('icones/icones.json')
 S.append(('icones','Ícones pequenos',4,[('Recompensas e marcas',[(n,ij.get(n),'','') for n in ic])]))
 # 10 Bichinho
-ob=['Caminha','Caminha real','Janela','Bolinha','Pote de comida','Bandeira (castelo)','Tocha','Petisco','Banheira','Toalha','Sabonete','Escova de dente','Patinho de borracha','Flores','Ratinho de brinquedo','Novelo','Tapete','Quadro','Lacinho','Chapéu','Cachecol','Casinha do pet','Escova']
-oi=['cama','cama2','janela:manha','bola','tigela','estandarte','tocha','petisco','banheira','toalha','sabonete','dentes','patinho','flor','ratinho','novelo','tapete','quadro','laco','chapeu','cachecol','casinhaPet','escova']
+ob=['Caminha','Caminha real','Janela','Bolinha','Pote de comida','Bandeira (castelo)','Tocha','Petisco','Banheira','Toalha','Sabonete','Chuveirinho','Espuma grande','Espuma média','Espuma pequena','Escova de dente','Patinho de borracha','Flores','Ratinho de brinquedo','Novelo','Tapete','Quadro','Lacinho','Chapéu','Cachecol','Casinha do pet','Escova']
+oi=['cama','cama2','janela:manha','bola','tigela','estandarte','tocha','petisco','banheira','toalha','sabonete','chuveirinho','espuma1','espuma2','espuma3','dentes','patinho','flor','ratinho','novelo','tapete','quadro','laco','chapeu','cachecol','casinhaPet','escova']
 qn={'cabana':'Barraca','casinha':'Casinha','pedra':'Casa de pedra','torre':'Torre do mago','castelinho':'Castelinho','castelo':'Castelo'}
 S.append(('bichinho','Bichinho virtual',3,[('Objetos do quarto',[(n,m('o:'+i),'','') for n,i in zip(ob,oi)]),('Quarto conforme a casa',[(qn[k],app(pilha(*v,128)),'','') for k,v in APP['quartos'].items()])]))
 # Móveis da sala (N2.23)

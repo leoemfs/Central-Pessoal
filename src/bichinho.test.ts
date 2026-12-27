@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { moodNow, petAction, petWish, roomExtras } from './jornada/bichinho.ts';
+import { onFur, petSound, petZone, stepBall, throwSpeed, type Ball } from './jornada/brincar.ts';
+import { PETS } from './jornada/catalog.ts';
+import { faceOf, petGrid } from './jornada/imagens.ts';
 import { finishGame } from './jornada/games.ts';
 import { defaultJourneyState, normalizeJourney } from './jornada/rules.ts';
 
@@ -64,4 +67,44 @@ test('N2.18d: loja do bichinho gasta fichas; o que é seu fica e passa a ser usa
   assert.ok(typeof petAction(s, 'patinho', T0) !== 'string');
   const n = normalizeJourney({ petRoom: { owned: ['bow', 'xx'], toy: 'mouse', bed: 'bed2', wear: 'bow' } }).petRoom;
   assert.deepEqual(n, { owned: ['bow'], toy: 'ball', bed: 'bed', wear: 'bow' }, 'só vale o que é seu');
+});
+
+test('N2.24: cada parte do pet reage de um jeito, e as três existem nos 16 pets', () => {
+  const at = (id: string, x: number, y: number) => petZone(id, x, y);
+  assert.deepEqual([at('gato', 27, 10), at('gato', 27, 26), at('gato', 6, 20)], ['cabeca', 'barriga', 'costas']);
+  assert.deepEqual([at('dragao', 15, 20), at('dragao', 16, 45), at('dragao', 40, 45)], ['cabeca', 'barriga', 'costas'], 'olha para a esquerda');
+  assert.deepEqual([at('cavalo', 25, 32), at('cavalo', 25, 45)], ['costas', 'barriga'], 'lombo e embaixo dele');
+  for (const { id } of PETS) {
+    const g = petGrid(id);
+    const zones = new Set<string>();
+    g.forEach((r, y) => r.forEach((c, x) => c && zones.add(petZone(id, x, y))));
+    assert.equal(zones.size, 3, `${id}: ${[...zones]}`);
+    const [mx, my] = faceOf(id).mouth;
+    assert.ok([-2, -1, 0, 1, 2].some((d) => onFur(id, mx + d, my) || onFur(id, mx, my + d)), `${id}: a boca fica no desenho`);
+    assert.equal(petZone(id, mx, my) !== 'costas', true, `${id}: a boca não fica nas costas`);
+    assert.ok(petSound(id), id);
+  }
+  assert.equal(onFur('gato', 0, 33), false, 'a espuma não gruda no ar');
+  assert.equal(onFur('gato', -3, 99), false);
+});
+
+test('N2.24: a bolinha sai com a força do dedo, cai, quica e para sempre dentro do cenário', () => {
+  assert.deepEqual(throwSpeed([[0, 10, 10]], 5), { vx: 0, vy: 0 }, 'soltou parado: só cai');
+  assert.deepEqual(throwSpeed([[0, 0, 0], [900, 50, 50]], 1000), { vx: 0, vy: 0 }, 'movimento antigo não conta');
+  const v = throwSpeed([[0, 0, 300], [50, 20, 280], [100, 40, 260]], 100);
+  assert.deepEqual([Math.round(v.vx), Math.round(v.vy)], [320, 320], 'para a direita e para cima');
+  const max = throwSpeed([[0, 0, 900], [20, 900, 0]], 20);
+  assert.deepEqual([max.vx, max.vy], [1100, 1150], 'força máxima');
+  const box = { r: 30, floor: 12, width: 390 };
+  for (const vx of [-1100, -200, 0, 500, 1100]) {
+    let b: Ball = { x: 200, y: 100, vx, vy: 900, rot: 0, t: 0 };
+    let top = 0;
+    for (let i = 0; i < 60 * 6; i++) {
+      b = stepBall(b, 1 / 60, box);
+      top = Math.max(top, b.y);
+      assert.ok(b.x >= box.r && b.x <= box.width - box.r && b.y >= box.floor, 'dentro do cenário');
+    }
+    assert.ok(top > 250, 'subiu antes de cair');
+    assert.ok(b.y === box.floor && Math.abs(b.vx) < 1 && b.vy === 0, 'parou no chão');
+  }
 });

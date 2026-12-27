@@ -44,6 +44,8 @@ interface Face {
   hat: [number, number];
   bow: [number, number];
   scarf: [number, number];
+  /** Boca (ou ponta do bico): até onde vai o petisco e onde ele segura a bolinha (N2.24). */
+  mouth: [number, number];
   /** Pescoço fino: cachecol menor. */
   thin?: boolean;
   /** O desenho olha para a esquerda (os outros olham para a direita). */
@@ -52,22 +54,22 @@ interface Face {
   head: [number, number, number];
 }
 export const FACES: Record<string, Face> = {
-  gato: { eyes: [[19, 12, 5, 4], [30, 12, 5, 4]], hat: [25, 7], bow: [14, 6], scarf: [27, 21], head: [9, 0, 29] },
-  cao: { eyes: [[17, 8, 4, 4], [26, 8, 5, 4]], hat: [22, 3], bow: [14, 5], scarf: [24, 16], head: [9, -4, 28] },
-  coelho: { eyes: [[6, 22, 4, 4], [18, 22, 4, 4]], hat: [14, 20], bow: [21, 17], scarf: [14, 32], head: [0, 0, 34] },
-  coruja: { eyes: [[9, 12, 3, 3], [21, 12, 3, 3]], hat: [17, 5], bow: [6, 6], scarf: [16, 18], head: [0, -4, 33] },
-  beijaflor: { eyes: [[27, 7, 5, 4]], hat: [27, 6], bow: [23, 7], scarf: [24, 14], thin: true, head: [14, -4, 30] },
-  esquilo: { eyes: [[24, 13, 4, 5], [35, 13, 4, 5]], hat: [31, 9], bow: [23, 8], scarf: [30, 23], thin: true, head: [18, -1, 25] },
-  tartaruga: { eyes: [[32, 10, 3, 5], [39, 11, 4, 4]], hat: [37, 5], bow: [29, 6], scarf: [35, 19], head: [22, -2, 27] },
-  raposa: { eyes: [[16, 12, 5, 4], [26, 12, 4, 4]], hat: [23, 6], bow: [14, 5], scarf: [24, 20], head: [9, -2, 28] },
-  lobo: { eyes: [[17, 12, 5, 4], [27, 12, 5, 4]], hat: [23, 6], bow: [15, 5], scarf: [25, 20], head: [9, -2, 28] },
-  sapinho: { eyes: [[8, 4, 7, 7], [28, 4, 7, 7]], hat: [21, 8], bow: [21, 7], scarf: [21, 18], head: [0, -6, 43] },
-  golem: { eyes: [[17, 10, 7, 4], [30, 10, 6, 4]], hat: [27, 2], bow: [17, 3], scarf: [27, 20], head: [11, -4, 31] },
-  cavalo: { eyes: [[53, 14, 6, 5]], hat: [56, 6], bow: [49, 8], scarf: [51, 28], head: [34, 0, 37] },
-  fenix: { eyes: [[31, 21, 8, 6]], hat: [35, 12], bow: [27, 13], scarf: [33, 33], head: [16, 0, 35] },
-  dragao: { eyes: [[13, 21, 6, 6]], hat: [15, 13], bow: [8, 14], scarf: [22, 33], left: true, head: [0, 0, 39] },
-  grifo: { eyes: [[46, 15, 6, 3]], hat: [47, 9], bow: [40, 7], scarf: [48, 29], head: [28, 0, 37] },
-  unicornio: { eyes: [[54, 19, 4, 5]], hat: [53, 15], bow: [49, 9], scarf: [50, 31], head: [36, 0, 35] },
+  gato: { eyes: [[19, 12, 5, 4], [30, 12, 5, 4]], hat: [25, 7], bow: [14, 6], scarf: [27, 21], mouth: [27, 19], head: [9, 0, 29] },
+  cao: { eyes: [[17, 8, 4, 4], [26, 8, 5, 4]], hat: [22, 3], bow: [14, 5], scarf: [24, 16], mouth: [24, 15], head: [9, -4, 28] },
+  coelho: { eyes: [[6, 22, 4, 4], [18, 22, 4, 4]], hat: [14, 20], bow: [21, 17], scarf: [14, 32], mouth: [14, 29], head: [0, 0, 34] },
+  coruja: { eyes: [[9, 12, 3, 3], [21, 12, 3, 3]], hat: [17, 5], bow: [6, 6], scarf: [16, 18], mouth: [17, 17], head: [0, -4, 33] },
+  beijaflor: { eyes: [[27, 7, 5, 4]], hat: [27, 6], bow: [23, 7], scarf: [24, 14], mouth: [42, 9], thin: true, head: [14, -4, 30] },
+  esquilo: { eyes: [[24, 13, 4, 5], [35, 13, 4, 5]], hat: [31, 9], bow: [23, 8], scarf: [30, 23], mouth: [32, 20], thin: true, head: [18, -1, 25] },
+  tartaruga: { eyes: [[32, 10, 3, 5], [39, 11, 4, 4]], hat: [37, 5], bow: [29, 6], scarf: [35, 19], mouth: [37, 18], head: [22, -2, 27] },
+  raposa: { eyes: [[16, 12, 5, 4], [26, 12, 4, 4]], hat: [23, 6], bow: [14, 5], scarf: [24, 20], mouth: [23, 19], head: [9, -2, 28] },
+  lobo: { eyes: [[17, 12, 5, 4], [27, 12, 5, 4]], hat: [23, 6], bow: [15, 5], scarf: [25, 20], mouth: [25, 19], head: [9, -2, 28] },
+  sapinho: { eyes: [[8, 4, 7, 7], [28, 4, 7, 7]], hat: [21, 8], bow: [21, 7], scarf: [21, 18], mouth: [21, 15], head: [0, -6, 43] },
+  golem: { eyes: [[17, 10, 7, 4], [30, 10, 6, 4]], hat: [27, 2], bow: [17, 3], scarf: [27, 20], mouth: [27, 18], head: [11, -4, 31] },
+  cavalo: { eyes: [[53, 14, 6, 5]], hat: [56, 6], bow: [49, 8], scarf: [51, 28], mouth: [67, 27], head: [34, 0, 37] },
+  fenix: { eyes: [[31, 21, 8, 6]], hat: [35, 12], bow: [27, 13], scarf: [33, 33], mouth: [48, 28], head: [16, 0, 35] },
+  dragao: { eyes: [[13, 21, 6, 6]], hat: [15, 13], bow: [8, 14], scarf: [22, 33], mouth: [4, 31], left: true, head: [0, 0, 39] },
+  grifo: { eyes: [[46, 15, 6, 3]], hat: [47, 9], bow: [40, 7], scarf: [48, 29], mouth: [58, 25], head: [28, 0, 37] },
+  unicornio: { eyes: [[54, 19, 4, 5]], hat: [53, 15], bow: [49, 9], scarf: [50, 31], mouth: [66, 32], head: [36, 0, 35] },
 };
 export const faceOf = (id: string) => FACES[id] ?? FACES.gato;
 

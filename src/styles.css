@@ -12402,44 +12402,204 @@ body:has(.jn-open-fs) .toasts {
 .jn-vp-torch {
   filter: drop-shadow(0 0 14px rgb(255 160 60 / 0.75));
 }
-.jn-vp-roll {
-  animation: jn-vp-roll 0.9s ease;
-}
-@keyframes jn-vp-roll {
-  50% {
-    transform: translate(-90px, -30px) rotate(-360deg);
-  }
-}
 .jn-vp-pet {
   position: absolute;
-  left: 50%;
-  bottom: calc(var(--u) * 7);
-  transform: translateX(-50%);
+  left: 0;
+  bottom: 0;
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: grab;
   z-index: 3;
+  touch-action: none;
+  will-change: transform;
 }
-/* Dormindo, vai para a caminha. */
-.jn-vp-pet.quarto.asleep {
-  left: calc(3% + var(--u) * 22);
-  bottom: calc(var(--u) * 35);
+/* N2.24: quem anda e pula é o `bichinhoPalco.ts`; aqui ficam as reações do corpo, em pixels do desenho. */
+.jn-vp-move,
+.jn-vp-flip {
+  display: block;
+  position: relative;
+  transform-origin: 50% 100%;
 }
-.jn-vp-pet.hop {
-  animation: jn-vp-hop 0.5s ease;
+.jn-vp-flip {
+  transform-origin: 50% 50%;
 }
-@keyframes jn-vp-hop {
-  40% {
-    transform: translateX(-50%) translateY(-26px);
+.jn-vp-move.calmo {
+  animation: jn-breathe 1.4s step-end infinite;
+}
+.jn-vp-move.cabeca {
+  animation: jn-vp-cabeca 0.5s steps(3) infinite alternate;
+}
+.jn-vp-move.barriga {
+  animation: jn-vp-barriga 0.22s steps(2) infinite;
+}
+.jn-vp-move.sacode {
+  animation: jn-vp-barriga 0.12s steps(2) 6;
+}
+.jn-vp-move.costas {
+  animation: jn-vp-costas 0.7s steps(4) infinite alternate;
+}
+.jn-vp-move.morde {
+  animation: jn-vp-morde 0.24s steps(2) 3;
+}
+.jn-vp-move.espera {
+  animation: jn-vp-espera 0.35s steps(2) infinite alternate;
+}
+@keyframes jn-vp-cabeca {
+  from {
+    transform: rotate(-2deg);
   }
+  to {
+    transform: rotate(3deg) translateY(var(--u));
+  }
+}
+@keyframes jn-vp-barriga {
+  0% {
+    transform: translateX(calc(var(--u) * -1)) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(var(--u)) rotate(3deg);
+  }
+}
+@keyframes jn-vp-costas {
+  to {
+    transform: scaleY(1.09) scaleX(0.97);
+  }
+}
+@keyframes jn-vp-morde {
+  50% {
+    transform: translateY(calc(var(--u) * 2)) scaleY(0.95);
+  }
+}
+@keyframes jn-vp-espera {
+  to {
+    transform: translateY(calc(var(--u) * -2));
+  }
+}
+.jn-vp-foams img {
+  position: absolute;
+  max-width: none;
+}
+.jn-vp-shadow {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+}
+/* A bolinha (ou o brinquedo do quarto): a área de toque é maior que o desenho. */
+.jn-vp-ball {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  touch-action: none;
+  cursor: grab;
+}
+.jn-vp-ball::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+.jn-vp-pet img,
+.jn-vp-ball img,
+.jn-vp-acts img,
+.jn-vp-hold img {
+  display: block;
+  pointer-events: none;
+}
+.fullscreen.jn-vp {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.jn-vp-fxs {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+.jn-vp-bit {
+  position: absolute;
+  width: var(--u);
+  height: var(--u);
+  background: #e0a04c;
+}
+.jn-vp-bit.gota {
+  height: calc(var(--u) * 2);
+  background: #38bdf8;
+}
+.jn-vp-bite {
+  position: absolute;
+}
+.jn-vp-say {
+  position: absolute;
+  z-index: 1;
+  padding: 4px 10px;
+  background: #fff;
+  color: #141020;
+  font-size: 17px;
+  box-shadow: 0 0 0 3px #141020;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+/* O que está na mão passa por cima do cenário e do painel. */
+.fullscreen > .jn-vp-hold {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.jn-vp-hold img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+.jn-vp-steps {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.jn-vp-steps li {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.jn-vp-steps li b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: #0e7490;
+}
+.jn-vp-steps .on {
+  color: #fff;
+  box-shadow: 0 0 0 2px #67e8f9;
+}
+.jn-vp-steps .ok {
+  color: #4ade80;
 }
 .jn-vp-fx {
   position: absolute;
-  bottom: 34%;
-  z-index: 6;
-  pointer-events: none;
-  animation: jn-vp-up 1.2s ease-out both;
+  animation: jn-vp-up 1.1s ease-out both;
 }
 .jn-vp-fx.bubble {
   width: 18px;
@@ -12450,11 +12610,11 @@ body:has(.jn-open-fs) .toasts {
 }
 @keyframes jn-vp-up {
   from {
-    transform: translateY(0) scale(0.6);
+    transform: translateY(0) scale(0.7);
     opacity: 1;
   }
   to {
-    transform: translateY(-70px) scale(1.2);
+    transform: translateY(-74px) scale(1.1);
     opacity: 0;
   }
 }
@@ -12608,43 +12768,53 @@ body:has(.jn-open-fs) .toasts {
   font-size: 10px;
   color: #f472b6;
 }
+.jn-vp-acts .drag {
+  touch-action: none;
+  cursor: grab;
+  color: #e5e7eb;
+}
+/* A vez deste botão no banho. */
+.jn-vp-acts .now .sq {
+  border-color: var(--green);
+  animation: jn-vp-now 1s ease-in-out infinite alternate;
+}
+.jn-vp-acts .out .sq img {
+  opacity: 0.2;
+}
+@keyframes jn-vp-now {
+  to {
+    box-shadow: 0 0 0 5px rgb(34 197 94 / 0.25);
+  }
+}
+.jn-vp-hint {
+  min-height: 40px;
+  margin: 0;
+  color: #d4d4d8;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Tela baixa: o cartão do nome sobe, para sobrar lugar para brincar. */
+@media (max-height: 640px) {
+  .jn-vp .jn-fs-clock {
+    display: none;
+  }
+  .jn-vp-plate {
+    top: calc(14px + env(safe-area-inset-top));
+    width: calc(100% - 150px);
+    padding: 6px 10px;
+  }
+  .jn-vp-hint {
+    min-height: 0;
+    font-size: 13px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .jn-vp-pet.hop,
-  .jn-vp-roll,
-  .jn-vp-zz {
-    animation: none;
-  }
-}
-/* N2.18c: banheiro e lá fora */
-.jn-vp-pet {
-  transition: left 1.6s linear;
-}
-/* O pulo para dentro e para fora da banheira. */
-.jn-vp-pet.banheiro {
-  transition:
-    left 0.35s ease-out,
-    bottom 0.35s ease-out;
-}
-.jn-vp-pet.flip .jn-vp-body {
-  transform: scaleX(-1);
-}
-.jn-vp-throw {
-  animation: jn-vp-throw 0.9s ease both;
-}
-@keyframes jn-vp-throw {
-  50% {
-    transform: translate(140px, -70px);
-  }
-  100% {
-    transform: translate(200px, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jn-vp-pet,
-  .jn-vp-pet.banheiro,
-  .jn-vp-throw {
-    transition: none;
-    animation: none;
+  .jn-vp-move,
+  .jn-vp-zz,
+  .jn-vp-acts .now .sq {
+    animation: none !important;
   }
 }
 /* N2.18d: loja do bichinho */

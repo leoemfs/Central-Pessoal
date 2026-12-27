@@ -9,7 +9,7 @@
 | Personagem, roupa, botas, elmo ou arma no corpo | `v3/heroi/` | `cd heroi && python3 heroi.py && cd .. && python3 exportar.py` |
 | Ícone de roupa ou de botas no Arsenal | `v3/arsenal/vestir.py` (uma função por peça; as cores seguem `src/jornada/heroi.ts`) | `cd arsenal && python3 vestir.py && cd .. && python3 exportar.py` |
 | Baú, casa de pedra, torre ou castelo | `v3/baus/baus.py` ou `v3/casas/casas.py`; casa com janela em outro lugar: acertar `WINDOWS` em `src/jornada/imagens.ts` | rodar o script na pasta dele e depois `python3 exportar.py` |
-| Esquilo | `v3/pets2/esquilo.py`; mudou a pose ou o tamanho: acertar `FACES` (olhos, chapéu, laço, cachecol e rosto) em `src/jornada/imagens.ts` | `cd pets2 && python3 esquilo.py && cd .. && python3 exportar.py` |
+| Esquilo | `v3/pets2/esquilo.py`; mudou a pose ou o tamanho: acertar `FACES` (olhos, boca, chapéu, laço, cachecol e rosto) em `src/jornada/imagens.ts` | `cd pets2 && python3 esquilo.py && cd .. && python3 exportar.py` |
 | Outro item do Arsenal, pet, casa, barra, moedas | o `.json` da peça em `v3/arsenal`, `pets`, `pets2`, `pets3`, `casas`, `baus`, `barra` ou `icones` | `python3 exportar.py` |
 | Céu, chão, pote, quarto, mapa, plataformas, entradas das regiões | direto no app: `src/jornada/cenario.ts`, `arteMapa.ts`, `arteJogos.ts`, `entradas.ts` | nada |
 
