@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.356.0', date: '27/12', items: [
+    '**7 métodos novos em Crescer › Métodos:** **Matriz de Eisenhower**, **Coma o sapo**, **3/3/3**, **Blocos de tempo**, **Tomada de decisão**, **Metacognição** e **P.A.R.A.** Todos podem **virar desafio**.',
+    '**Ficha nova, Aprender:** junta os métodos para estudar e organizar ideias, com atalho para o **Revisar**, as **Notas** e os seus **notebooks**.',
+    '**4 textos novos na Biblioteca do Crescer:** **Flow** e **Lei de Parkinson**, em Foco; **Viés cognitivo** e **Anti-visão**, em Mente. Eles entram também no texto do dia.',
+  ] },
   { version: '0.355.2', date: '27/12', items: [
     '**Menos aviso do Google:** a faixa **O acesso ao Google venceu** agora aparece só no **Início**, no máximo **uma vez por dia**. Fechou no **X**, só volta amanhã. Para sincronizar a qualquer hora, puxe a barra de baixo para cima e toque em **Sincronizar**.',
   ] },

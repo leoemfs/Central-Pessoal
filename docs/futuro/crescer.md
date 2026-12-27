@@ -86,6 +86,13 @@ Prévia simples: https://claude.ai/artifact/SK2VuURn2ERyeeZUYx8zYm
 - **Dado novo `crescer.days`** (dia → id do texto): os pontos ficam guardados por dia, então **textos novos em lotes não mudam os pontos já ganhos** (o cartão do dia é calculado pela lista atual). Quando o texto volta, 30 dias depois, dá para marcar de novo.
 - **Toque do dia** `crescer` (**Ler o texto do dia**), 12:30, desligado de início; some depois de lido e abre direto o texto.
 
+### Segunda leva pronta (v0.356.0, 27/12)
+- **De onde veio:** 14 imagens do Leonardo sobre temas de estudo. Regra combinada: *jeito de pensar, aprender ou agir → Crescer; assunto do mundo para conhecer → Estudos* (lista Quero aprender, ainda não construída). Textos escritos do zero, sem copiar as imagens; frase de autoria duvidosa ficou de fora.
+- **7 métodos** (13 no total): Eisenhower, Coma o sapo, 3/3/3 e Blocos de tempo (Foco); Tomada de decisão (Mente); Metacognição e P.A.R.A. na ficha nova **Aprender**. **20 desafios novos** no banco (62); o Coma o sapo usa também o `desafio-adia`, que já existia.
+- **4 textos** (34 no total): Flow e Lei de Parkinson (Foco); Viés cognitivo e Anti-visão (Mente). Quatro textos antigos passaram a apontar para métodos novos (`foco-dizer-nao`, `rotina-noite-antes`, `rotina-semana-olhada`, `dinheiro-24-horas`).
+- **Texto do dia:** `DAY_SHIFT` em `crescer.ts` faz a ordem continuar de onde estava; os novos saem de 02/01 a 05/01. **Próxima leva:** pôr o texto no fim do seu tema e acertar esse número, para o texto de hoje não mudar.
+- **Ligações:** Jornada, widget Leitura do dia, Busca e toque usam as mesmas listas e já mostram os novos; nada novo em avisos ou barra. Ícone novo `frog`.
+
 ### A confirmar
 - **Tamanho do menu:** hoje são 11 módulos; com 3 na barra, sobram 8 no menu 3 × 3. O Crescer completa os 9. O **Destravar (N18)**, já aprovado, contava com essa vaga: com os dois, o menu passa a ter uma 4ª linha. Decidir quando o N18 for construído.
 

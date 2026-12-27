@@ -1,13 +1,15 @@
 /**
  * N20A: os textos do Crescer (Biblioteca e cartão do dia). Escritos no app, sem IA e fora do backup.
- * - 5 temas com 6 textos cada; leitura de 1 a 2 minutos.
+ * - 5 temas (6 textos cada na 1ª leva; Foco e Mente com 8 desde 27/12); leitura de 1 a 2 minutos.
+ * - Texto novo entra no FIM do seu tema; depois, acertar `DAY_SHIFT` em `crescer.ts`.
  * - `abertura` é o que aparece no cartão do dia; "Ler tudo" mostra abertura + corpo + "Para hoje".
  * - O `id` fica guardado em salvos e lidos: nunca mudar o id de um texto que já saiu.
  * - **negrito** é a única marcação.
  * Cuidado no texto: dinheiro é educação geral (sem indicar investimento); mente e autocuidado não fazem diagnóstico.
  */
 export type TemaId = 'foco' | 'rotina' | 'mente' | 'autocuidado' | 'dinheiro';
-export type MetodoId = 'kaizen' | 'habitos-atomicos' | 'modo-caverna' | 'pomodoro' | 'estoicismo' | 'gtd';
+export type MetodoId = 'kaizen' | 'habitos-atomicos' | 'modo-caverna' | 'pomodoro' | 'estoicismo' | 'gtd'
+  | 'eisenhower' | 'sapo' | 'tres-tres-tres' | 'blocos' | 'decisao' | 'metacognicao' | 'para';
 
 export interface Texto {
   id: string;
@@ -92,7 +94,7 @@ export const TEXTOS: Texto[] = [
       'E existe o não para você mesmo: o projeto novo, o curso em promoção, mais um hábito. Ideia boa pode esperar numa lista. **Foco não é fazer mais: é deixar de lado coisas boas** para terminar as que você já escolheu.',
     ],
     hoje: 'Olhe a sua semana e ache um compromisso que você não aceitaria se fosse amanhã. Dá para desmarcar ou diminuir?',
-    metodo: 'gtd',
+    metodo: 'eisenhower',
   },
   {
     id: 'foco-pausa-de-verdade',
@@ -107,6 +109,36 @@ export const TEXTOS: Texto[] = [
     ],
     hoje: 'Faça uma pausa de cinco minutos sem tela nenhuma. De pé, com água e janela.',
     metodo: 'pomodoro',
+  },
+  {
+    id: 'foco-flow',
+    tema: 'foco',
+    titulo: 'Flow: quando o tempo some',
+    abertura: 'Sabe quando você começa uma coisa e, ao olhar o relógio, passaram duas horas? Isso tem nome: estado de flow.',
+    corpo: [
+      'Quem estudou o assunto foi o psicólogo Mihaly Csikszentmihalyi. Ele conversou com músicos, cirurgiões, alpinistas e operários, e todos contavam algo parecido: a atenção fica inteira no que se faz, e o resto do mundo abaixa o volume.',
+      'Não dá para ligar o flow num botão, mas dá para preparar o terreno. O principal é o tamanho do desafio: **um pouco acima do que você já faz bem**. Fácil demais dá tédio. Difícil demais dá aflição. No meio, a cabeça se interessa.',
+      'Ajuda também ter **um objetivo claro para agora** ("escrever a introdução", e não "fazer o trabalho") e perceber na hora se está indo bem, como quem toca uma música e ouve a nota errada.',
+      'E ajuda não ser interrompido. Entrar nesse estado leva um tempo, e uma notificação basta para sair dele. Por isso blocos de uma hora ou mais costumam funcionar melhor do que pedaços de dez minutos.',
+      'Se não vier, tudo bem. Trabalho bom também se faz sem flow, e correr atrás da sensação é um jeito certo de espantá-la. Cuide das condições e comece.',
+    ],
+    hoje: 'Escolha uma tarefa que seja um pouco difícil para você. Escreva o objetivo em uma linha e dê a ela uma hora sem notificação.',
+    metodo: 'blocos',
+  },
+  {
+    id: 'foco-parkinson',
+    tema: 'foco',
+    titulo: 'Lei de Parkinson: o prazo ajuda',
+    abertura: 'Dê uma semana para uma tarefa de duas horas, e ela vai levar uma semana. O trabalho cresce até ocupar o tempo que tem.',
+    corpo: [
+      'A frase nasceu quase como piada. Em 1955, o historiador inglês Cyril Parkinson escreveu um artigo brincando com a burocracia, que inventava serviço para encher o dia. Pegou, porque muita gente se reconheceu.',
+      'Sem limite, a tarefa engorda. Você revisa pela quinta vez, troca a cor do título, pesquisa mais um pouco. Parece capricho, e às vezes é **medo de dar por terminado**.',
+      'O remédio é um prazo curto, escolhido por você. Pense em quanto tempo a tarefa merece, e não em quanto tempo sobrou. "Este e-mail merece dez minutos." "Esta arrumação merece meia hora." Ligue o relógio e pare quando tocar.',
+      'Em coisa grande, divida. **Um prazo para cada pedaço** funciona melhor do que um prazo só, lá no fim do mês, que parece longe até a véspera.',
+      'Cuidado com o exagero: prazo apertado demais só traz pressa e erro. A gente costuma achar que tudo vai levar menos tempo do que leva. Se estourar, não é fracasso. Anote quanto levou e acerte melhor da próxima vez.',
+    ],
+    hoje: 'Pegue uma tarefa que está se arrastando e decida quanto tempo ela merece. Ligue o relógio e termine do jeito que der.',
+    metodo: 'tres-tres-tres',
   },
 
   // ---------- Rotina ----------
@@ -137,7 +169,7 @@ export const TEXTOS: Texto[] = [
       'Não transforme isso em mais uma obrigação enorme. Se a lista da noite passar de dez minutos, corte. Em dia muito cansado, faça só um item, o que mais atrapalha a sua manhã. **Pense nisso como um favor** que você de hoje faz para você de amanhã, que vai acordar com sono e vai agradecer.',
     ],
     hoje: 'Antes de deitar, resolva a decisão que mais atrasa a sua manhã. Só ela.',
-    metodo: 'gtd',
+    metodo: 'sapo',
   },
   {
     id: 'rotina-dia-ruim',
@@ -181,7 +213,7 @@ export const TEXTOS: Texto[] = [
       'Não precisa ficar bonito. Uma revisão torta feita toda semana vale mais do que uma perfeita feita em janeiro.',
     ],
     hoje: 'Marque na agenda 15 minutos para olhar a próxima semana. Trate como um compromisso.',
-    metodo: 'gtd',
+    metodo: 'para',
   },
   {
     id: 'rotina-menos-coisas',
@@ -289,6 +321,37 @@ export const TEXTOS: Texto[] = [
     ],
     hoje: 'Escolha a sua hora de se preocupar e anote nela a primeira preocupação que aparecer.',
     metodo: 'gtd',
+  },
+  {
+    id: 'mente-vieses',
+    tema: 'mente',
+    titulo: 'Viés cognitivo: os atalhos da cabeça',
+    abertura: 'A cabeça usa atalhos para decidir rápido. Quase sempre ajudam. De vez em quando, levam você para o lugar errado com toda a certeza do mundo.',
+    corpo: [
+      'Esses desvios têm nome: vieses cognitivos. Os psicólogos Daniel Kahneman e Amos Tversky passaram anos estudando como eles funcionam. Não é falta de inteligência; acontece com todo mundo, todo dia.',
+      '**Confirmação:** você procura o que concorda com você e pula o resto. Acha que um colega é preguiçoso e só repara nos dias em que ele atrasa.',
+      '**Âncora:** o primeiro número gruda. "De 300 por 180" parece barato por causa do 300, mesmo que ninguém nunca tenha pagado 300.',
+      '**Custo perdido:** continuar só porque já gastou. O filme ruim que você vê até o fim, o curso que não serve mais. O que foi gasto não volta, ficando ou saindo.',
+      '**O que vem fácil à memória:** depois de ver a notícia de um acidente, a estrada parece mais perigosa do que parecia ontem.',
+      'Conhecer a lista não deixa ninguém imune. O que ajuda é desacelerar quando a escolha importa e fazer uma pergunta incômoda: **"o que me faria mudar de ideia?"** Se a resposta for "nada", já não é opinião, é torcida. Para ir mais fundo, o livro de Kahneman é "Rápido e devagar".',
+    ],
+    hoje: 'Pegue uma opinião sua bem firme e procure, por cinco minutos, um bom argumento do outro lado.',
+    metodo: 'metacognicao',
+  },
+  {
+    id: 'mente-anti-visao',
+    tema: 'mente',
+    titulo: 'Anti-visão: o que você não quer',
+    abertura: 'Nem sempre a gente sabe o que quer da vida. O que não quer, quase todo mundo sabe responder na hora.',
+    corpo: [
+      'A anti-visão é esse retrato ao contrário. Em vez de sonhar com o futuro ideal, você descreve **o futuro que quer evitar**. A ideia ficou conhecida na internet com o escritor Dan Koe, e serve bem para quem trava diante da pergunta "onde você quer estar daqui a cinco anos?".',
+      'Funciona assim: imagine que nada muda. Os mesmos hábitos, as mesmas desculpas, por mais alguns anos. Como é uma terça-feira sua? Como está o corpo, o dinheiro, quem está por perto? Escreva com detalhe, sem enfeitar.',
+      'Depois vem a parte que importa. Para cada linha, **escreva o contrário**. "Não quero chegar em casa sem energia para ninguém" vira "quero sobrar para a minha família no fim do dia". O incômodo vira direção.',
+      'Por último, escolha uma linha só e pergunte qual é o menor passo na direção dela. Lista de vida nova inteira costuma durar até quinta.',
+      'Não use o exercício para se castigar nem para medir a vida dos outros. É um mapa, não uma sentença. E se escrever deixar você pior em vez de mais claro, pare e converse com alguém de confiança.',
+    ],
+    hoje: 'Escreva três coisas que você não quer na sua vida daqui a cinco anos. Ao lado de cada uma, o contrário.',
+    metodo: 'modo-caverna',
   },
 
   // ---------- Autocuidado ----------
@@ -411,7 +474,7 @@ export const TEXTOS: Texto[] = [
       'E se a promoção acabar? Outra virá. O desconto em algo de que você não precisava continua sendo um gasto.',
     ],
     hoje: 'Tire o cartão salvo de uma loja que você usa muito. Um passo a mais já esfria a pressa.',
-    metodo: 'estoicismo',
+    metodo: 'decisao',
   },
   {
     id: 'dinheiro-reserva',
