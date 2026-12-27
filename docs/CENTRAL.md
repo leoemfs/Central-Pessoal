@@ -474,7 +474,7 @@
 **Depende de outra coisa:** N3 fica melhor junto com N4 (notificações de verdade no Android). N2 e N5 dependem de decisões e integrações.
 
 ## Fila aprovada
-**Os 10 pacotes (26/12)**, o que falta fora do curso M75, **uma sessão cada**, com o número no nome da sessão ("Pacote 1/10 …"). **O 1/10 (v0.349.0), o 2/10 (v0.350.0), o 3/10 (v0.351.0), o 4/10 (v0.352.0), o 5/10 (v0.353.0), o 6/10 (v0.354.0 e v0.355.0), o 7/10 (v0.355.1), o 8/10 (v0.355.3) e o 9/10 (v0.357.0 e v0.360.0) estão feitos**; o **10/10** espera o OK. Divisão e ordem sugeridas pelo Claude:
+**Os 10 pacotes (26/12)**, o que falta fora do curso M75, **uma sessão cada**, com o número no nome da sessão ("Pacote 1/10 …"). **O 1/10 (v0.349.0), o 2/10 (v0.350.0), o 3/10 (v0.351.0), o 4/10 (v0.352.0), o 5/10 (v0.353.0), o 6/10 (v0.354.0 e v0.355.0), o 7/10 (v0.355.1), o 8/10 (v0.355.3), o 9/10 (v0.357.0 e v0.360.0) e o 10/10 (v0.362.0 e v0.369.0) estão feitos. Lista concluída.** Divisão e ordem sugeridas pelo Claude:
 
 | Pacote | O que entra | Tam. | Situação |
 |---|---|---|---|
