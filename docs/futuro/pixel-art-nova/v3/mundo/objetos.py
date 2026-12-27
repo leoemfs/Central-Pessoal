@@ -51,6 +51,12 @@ def sabonete():
     c=T(23,20); c.layer(U(ell(10,14,9.6,5),rect(3,11,17,17)),ROXO,'s',r=9,bias=.2); c.layer(ell(9.6,12.6,6,2.4),['#8c4feb','#b285ff','#e0ccff'],'s2',r=6)
     for x,y,r in ((17,6,4),(11,4,2.6),(21,12,1.8)): c.layer(ell(x,y,r,r),['#8fd0ff','#c8ecff','#f0fbff'],'b%d'%x,r=r); c.px([(int(x-r/2),int(y-r/2))],'#ffffff')
     return c.end(linha=False)
+def chuveirinho():   # N2.24: enxaguar com o dedo; a água sai da base (a ponta azul)
+    c=T(26,22); c.layer(thick((11,9),(23,2),4),['#47587a','#7da0c4','#cadcf2','#ffffff'],'cabo',r=9); c.layer(poly([(5,14),(8,7),(15,7),(18,14)]),NEVE,'cone',r=9,bias=.2); c.layer(rect(2,14,20,16),AZUL,'aro',r=12,bias=.2)
+    c.px([(x,17) for x in range(4,20,3)],'#a8f0ff'); c.px([(9,9),(9,10)],'#ffffff'); return c.end()
+def espuma(n):   # N2.24: 3 tamanhos, para grudar no pelo enquanto ensaboa
+    P=[(ell(5,6,4,3.6),ell(10,5,4.4,4.2),ell(14,7,3.4,3)),(ell(4,5,3.4,3.2),ell(8.4,4.4,3.6,3.6)),(ell(3.4,3.4,2.8,2.8),)][n-1]
+    c=T(18,11,2); c.layer(U(*P),['#8fb8e4','#cfe6fb','#f4fbff','#ffffff'],'e',r=9,bias=.35); return c.end('#7fa6d4',False)
 def dentes():
     c=T(23,23); c.layer(thick((3,20),(14,9),3.6),AZUL,'c',r=9); c.layer(thick((14,9),(19,4),4.4),NEVE,'h',r=5); c.layer(poly([(12,5),(17,0),(20,3),(15,8)]),NEVE,'p',r=4); c.px([(13,4),(15,2),(17,1)],'#8fb0d8'); c.layer(U(ell(13,3.4,2.2,1.8),ell(16,1.4,2,1.6)),['#1f8a8a','#4cd0c0','#b0fff0'],'g',r=3); c.px([(6,16),(7,15),(8,14)],'#8fd0ff'); return c.end()
 def patinho():
@@ -159,7 +165,7 @@ def boneco():   # companhia neutra de quem ainda não tem personagem nem pet
     c.px([(8,22),(9,22),(10,22),(9,23),(29,22),(30,22),(31,22),(30,23)],'#f5a8b8'); c.px([(17,23),(18,24),(19,24),(20,24),(21,24),(22,23)],'#4a3a5a'); return c.end()
 def caneca():
     c=T(12,11); c.layer(D(ell(9,6,3.4,3),ell(8.8,6,1.6,1.4)),AZUL,'a',r=4); c.layer(rect(0,1,7,9),AZUL,'c',r=6); c.layer(ell(4,1.4,3.6,1.4),['#3a1c14','#5a2e1c','#7a4426'],'l',r=4,rim=False); c.px([(3,5),(5,5),(3,6),(4,6),(5,6),(4,7)],'#ffd0dc'); return c.end()
-OBJ={'o:cama':cama,'o:cama2':lambda:cama(ROXO,['#8a5a8a','#c8a8d8','#eedcff','#ffffff'],True),'o:janela:manha':lambda:janela('dia'),'o:janela:tarde':lambda:janela('tarde'),'o:janela:noite':lambda:janela('noite'),'o:bola':bola,'o:tigela':lambda:tigela(True),'o:tigelaV':lambda:tigela(False),'o:estandarte':estandarte,'o:tocha':tocha,'o:petisco':petisco,'o:banheira':banheira,'o:toalha':toalha,'o:sabonete':sabonete,'o:dentes':dentes,'o:patinho':patinho,'o:flor':flor,'o:ratinho':ratinho,'o:novelo':novelo,'o:tapete':tapete,'o:quadro':quadro,'o:laco':laco,'o:chapeu':chapeu,'o:cachecol':cachecol,'o:cachecolP':cachecolp,'o:casinhaPet':casinhapet,'o:escova':escova,
+OBJ={'o:cama':cama,'o:cama2':lambda:cama(ROXO,['#8a5a8a','#c8a8d8','#eedcff','#ffffff'],True),'o:janela:manha':lambda:janela('dia'),'o:janela:tarde':lambda:janela('tarde'),'o:janela:noite':lambda:janela('noite'),'o:bola':bola,'o:tigela':lambda:tigela(True),'o:tigelaV':lambda:tigela(False),'o:estandarte':estandarte,'o:tocha':tocha,'o:petisco':petisco,'o:banheira':banheira,'o:toalha':toalha,'o:sabonete':sabonete,'o:chuveirinho':chuveirinho,'o:espuma1':lambda:espuma(1),'o:espuma2':lambda:espuma(2),'o:espuma3':lambda:espuma(3),'o:dentes':dentes,'o:patinho':patinho,'o:flor':flor,'o:ratinho':ratinho,'o:novelo':novelo,'o:tapete':tapete,'o:quadro':quadro,'o:laco':laco,'o:chapeu':chapeu,'o:cachecol':cachecol,'o:cachecolP':cachecolp,'o:casinhaPet':casinhapet,'o:escova':escova,
 'e:lua':lua,'e:nuvem1':lambda:nuvem(1),'e:nuvem2':lambda:nuvem(2),'e:nuvem3':lambda:nuvem(3),'u:cadeado':cadeado,'u:jarra':lambda:jarra(True),'u:jarraV':lambda:jarra(False),
 'j:peixe:comum':lambda:peixe(['#10305a','#2a6ab8','#5cb0f0','#c0ecff']),'j:peixe:raro':lambda:peixe(ROXO),'j:peixe:dourado':lambda:peixe(OURO),'j:tronco':tronco,'j:pedra':rocha,'j:moeda':moeda,'j:mola':lambda:mola(False),'j:mola2':lambda:mola(True),'j:sudoku':sudoku,'j:pulo':pulo,
 'd:mesa':mesa,'d:livro':capa,'d:caneca':caneca,'d:boneco':boneco}

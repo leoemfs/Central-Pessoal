@@ -5,6 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.364.0', date: '27/12', items: [
+    '**Brinque com o seu bichinho usando o dedo**, em **Jornada › Mini games › Bichinho virtual**. **Passe o dedo** nele: cabeça, barriga e costas reagem cada uma do seu jeito.',
+    '**Petisco na boca:** arraste do botão até ele. Se soltar longe, o petisco volta e **nenhuma ficha é gasta**.',
+    '**Banho de verdade:** arraste o **sabonete** e esfregue, tire a espuma com o **chuveirinho** e seque com a **toalha**.',
+    '**Jogue a bolinha** em **Lá fora** (ou o brinquedo do **Quarto**): ele corre, pega, às vezes no ar, e traz de volta.',
+    'Os **botões continuam**: tocar neles faz tudo sozinho, como antes.',
+  ] },
   { version: '0.363.0', date: '27/12', items: [
     '**Entre na sua casa:** na **Jornada**, toque no personagem e depois na **casa** (ou em **Casa › Entrar**). A sala abre com você, o seu pet e **9 lugares** para decorar.',
     '**Móveis na Loja:** são **12**, comprados com ouro, em **Loja › Móveis**. Dá para ver como fica na sua casa antes de comprar. São só enfeite, sem bônus, e vão junto quando você muda de casa.',

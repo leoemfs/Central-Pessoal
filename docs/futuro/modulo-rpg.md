@@ -993,9 +993,12 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 **Pet Fênix e Pena da fênix (C37, v0.363.0):** os dois usavam o id `fenix` em `owned`. O id ficou só para o pet; a pena é `penaFenix`. Dados antigos passam por `splitFenix` (`rules.ts`): a pena fica com quem a forjou, visto pelos cristais gastos (só a Forja gasta cristais). Um teste garante que nenhum id se repete entre itens, pets, casas e móveis.
 
-### N2.24 Mais interação com o bichinho (aprovado em 27/12)
+### N2.24 Mais interação com o bichinho (parte 1 feita, v0.364.0, 27/12; parte 2 aprovada)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
+  - **Como ficou:** arrastar o quadrinho faz com o dedo; tocar nele faz sozinho. O botão **Banho** vira **Enxaguar** (chuveirinho novo) depois da espuma. O brinquedo do quarto também é jogado. Sair no meio do banho não perde nada. Na primeira visita a cada lugar, o objeto faz o caminho sozinho (guardado só no aparelho, `cp-bichinho-dica`).
+  - **Valores:** os mesmos de antes (`petAction`): cada carinho +6 de alegria; a limpeza vai a 100 ao enxaguar; secar dá +4 de alegria. Sem dado novo no backup.
+  - **Código:** `src/jornada/brincar.ts` (partes do corpo, boca, som de cada pet e física da bolinha, com teste) e `src/modules/bichinhoPalco.ts` (gestos e movimento). A boca de cada pet é o campo `mouth` de `FACES`, em `src/jornada/imagens.ts`: pet novo ou redesenhado precisa dela.
 - **Parte 2, vontade própria e amizade (M):** ele anda pelo cenário sozinho e **pede** o que quer num balão (comer, brincar, dormir); cuidar dele aumenta a **amizade** (nunca desce), que ensina **truques**: sentar, girar, dar a patinha, fingir de morto. Conquistas no Codex.
 - **Regras que ficam:** nunca adoece nem fica triste; fichas continuam só dos mini games. Quem usa leitor de tela ou menos movimento continua com os botões de hoje.
 
