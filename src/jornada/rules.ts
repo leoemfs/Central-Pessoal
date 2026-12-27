@@ -23,7 +23,7 @@ import { addDays, addMonths, monthKey, pad, sum, toISO, todayISO } from '../util
 import { normalizeProfile, type Profile } from './interview.ts';
 import { defaultCamp, normalizeCamp, type CampState, type RegionId } from './campaign.ts';
 import { defaultPetRoom, defaultVPet, normalizePetRoom, normalizeVPet, type PetRoom, type VPet } from './bichinho.ts';
-import { ATTR_CODES, HOMES, ITEMS, PETS, RING2_LEVEL, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type Slot } from './catalog.ts';
+import { ATTR_CODES, FURNITURE, furnitureById, HOMES, ITEMS, PETS, RING2_LEVEL, ROOM_PLACES, STARTER_ITEMS, itemById, type AttrCode, type Attrs, type Home, type Item, type Rarity, type RoomPlace, type Slot } from './catalog.ts';
 
 // ---------- Estado guardado ----------
 
@@ -85,6 +85,8 @@ export interface JourneyState {
   vpet: VPet;
   /** N2.18d: itens do bichinho (comprados com fichas) e o que está em uso. */
   petRoom: PetRoom;
+  /** N2.23: o móvel em cada lugar da sala (os comprados ficam em `owned`). */
+  room: Room;
   /** N2.6: nome dado a cada pet (id → nome) e pelagem escolhida (id → pelagem). */
   petNames: Record<string, string>;
   petStyle: Record<string, string>;
@@ -93,6 +95,9 @@ export interface JourneyState {
   /** N2.16: mini games — recorde de cada jogo e prêmios recebidos (até 3 por dia). */
   games: GamesState;
 }
+
+/** N2.23: o que está em cada lugar da sala (null = vazio). Os mesmos móveis em todas as casas. */
+export type Room = Record<RoomPlace, string | null>;
 
 /** Retrato do que foi ganho até um momento (valores ganhos, não o que sobrou depois de gastar). */
 export interface JourneySnapshot {
@@ -124,6 +129,7 @@ export function defaultJourneyState(): JourneyState {
     camp: defaultCamp(),
     vpet: defaultVPet(),
     petRoom: defaultPetRoom(),
+    room: defaultRoom(),
     petNames: {},
     petStyle: {},
     gifts: [],
@@ -173,14 +179,24 @@ function normalizeEquipped(base: JourneyState['equipped'], raw: unknown): Journe
   return out;
 }
 
+const defaultRoom = () => Object.fromEntries(ROOM_PLACES.map((p) => [p.id, null])) as Room;
+/** Sala: só entra móvel que existe, é da pessoa e é daquele lugar. */
+function normalizeRoom(raw: unknown, owned: string[]): Room {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const out = defaultRoom();
+  for (const f of FURNITURE) if (r[f.place] === f.id && owned.includes(f.id)) out[f.place] = f.id;
+  return out;
+}
+
 export function normalizeJourney(raw: unknown): JourneyState {
   const base = defaultJourneyState();
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<JourneyState>;
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+  const owned = Array.from(new Set([...base.owned, ...(Array.isArray(r.owned) ? r.owned.filter((x): x is string => typeof x === 'string') : [])]));
   return {
     avatar: r.avatar && (r.avatar.gender === 'f' || r.avatar.gender === 'm') ? { gender: r.avatar.gender, skin: String(r.avatar.skin ?? 'media'), hair: String(r.avatar.hair ?? 'castanho'), name: typeof r.avatar.name === 'string' ? r.avatar.name.slice(0, 14) : '' } : null,
-    owned: Array.from(new Set([...base.owned, ...(Array.isArray(r.owned) ? r.owned.filter((x): x is string => typeof x === 'string') : [])])),
+    owned,
     equipped: normalizeEquipped(base.equipped, r.equipped),
     equippedAt: r.equippedAt && typeof r.equippedAt === 'object' ? Object.fromEntries(Object.entries(r.equippedAt).filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v))) : {},
     goldSpent: num(r.goldSpent),
@@ -197,6 +213,7 @@ export function normalizeJourney(raw: unknown): JourneyState {
     camp: normalizeCamp(r.camp),
     vpet: normalizeVPet(r.vpet),
     petRoom: normalizePetRoom(r.petRoom),
+    room: normalizeRoom(r.room, owned),
     boxSeen: Array.isArray(r.boxSeen) ? r.boxSeen.filter((x): x is string => typeof x === 'string').slice(-200) : [],
     weekSeen: typeof r.weekSeen === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.weekSeen) ? r.weekSeen : '',
     profile: normalizeProfile(r.profile),
@@ -1034,6 +1051,23 @@ export function nextInSlot(state: JourneyState, slot: Slot | 'pet' | 'morada'): 
   return cycle[(i + 1) % cycle.length];
 }
 
+// ---------- N2.23: sala da casa ----------
+
+/** O próximo móvel de um lugar da sala, entre os que a pessoa tem; depois do último vem "vazio" (null). */
+export function nextInPlace(state: JourneyState, place: RoomPlace): string | null {
+  const cycle: (string | null)[] = [...FURNITURE.filter((f) => f.place === place && state.owned.includes(f.id)).map((f) => f.id), null];
+  return cycle[(cycle.indexOf(state.room[place]) + 1) % cycle.length];
+}
+
+/** Compra um móvel com ouro. Ele já vai para o lugar dele na sala. */
+export function buyFurniture(state: JourneyState, id: string, gold: number): JourneyState | string {
+  const f = furnitureById(id);
+  if (!f) return 'Móvel desconhecido';
+  if (state.owned.includes(id)) return 'Você já tem este móvel';
+  if (gold < f.price) return `Faltam ${f.price - gold} de ouro`;
+  return { ...state, goldSpent: state.goldSpent + f.price, owned: [...state.owned, id], room: { ...state.room, [f.place]: id } };
+}
+
 // ---------- N2.15: cada lugar com uma função ----------
 
 /** Arsenal: só o que a pessoa tem naquele espaço, mais o que acabou de ser liberado pelo atributo ("Novo! Pegar"). */
@@ -1053,12 +1087,15 @@ export function shopList(state: JourneyState, c: ShopContext) {
     })
     .sort((a, b) => a.price - b.price);
   const homes = HOMES.filter((h) => h.price && !state.owned.includes(h.id)).map((h) => ({ home: h, price: h.price!, missing: Math.max(0, h.price! - c.gold), level: c.level >= h.level ? 0 : h.level }));
-  return { items, homes };
+  const furniture = FURNITURE.filter((f) => !state.owned.includes(f.id))
+    .map((f) => ({ item: f, price: f.price, missing: Math.max(0, f.price - c.gold) }))
+    .sort((a, b) => a.price - b.price);
+  return { items, homes, furniture };
 }
 
 // ---------- N2.7: Codex ----------
 
-/** Tudo o que se coleciona no Codex (itens, pets e casas). */
+/** O que conta na descoberta do Codex (itens, pets e casas). Móveis ficam de fora: são só aparência, e entrar na conta daria baús e baixaria a porcentagem de quem já tem. */
 export const CODEX_IDS: string[] = [...ITEMS.map((i) => i.id), ...PETS.map((p) => p.id), ...HOMES.map((h) => h.id)];
 
 /** Quanto do Codex já foi descoberto (0–100, arredondado para baixo). */

@@ -5,12 +5,12 @@
  */
 import type { AppData } from '../types.ts';
 import { ATTRIBUTES } from '../habits.ts';
-import { HOMES, ITEMS, PETS, REGION_NAMES, type AttrCode, type Rarity, type Slot } from './catalog.ts';
+import { FURNITURE, HOMES, ITEMS, PETS, REGION_NAMES, type AttrCode, type Rarity, type Slot } from './catalog.ts';
 import { LORE } from './lore.ts';
 import { GAME_ACHIEVEMENTS } from './games.ts';
 import { availability, petGoals, placeAvailability, shopContext, titleProgress, attributes, CODEX_IDS, codexPct } from './rules.ts';
 
-export type CodexCat = Slot | 'pet' | 'casa' | 'titulo' | 'jogo';
+export type CodexCat = Slot | 'pet' | 'casa' | 'movel' | 'titulo' | 'jogo';
 export const CODEX_CATS: { id: CodexCat; label: string }[] = [
   { id: 'pet', label: 'Pets' },
   { id: 'elmo', label: 'Elmos' },
@@ -21,6 +21,7 @@ export const CODEX_CATS: { id: CodexCat; label: string }[] = [
   { id: 'colar', label: 'Colares' },
   { id: 'magico', label: 'Mágicos' },
   { id: 'casa', label: 'Casas' },
+  { id: 'movel', label: 'Móveis' },
   { id: 'titulo', label: 'Títulos' },
   { id: 'jogo', label: 'Jogos' },
 ];
@@ -88,6 +89,12 @@ export function codexEntries(d: AppData, today: string): CodexEntry[] {
     const req = h.attrUnlock ? Object.entries(h.attrUnlock).map(([k, v]) => `${attrName(k as AttrCode)} ${v}`).join(' + ') : '';
     const hint = a.status === 'tem' ? 'Sua' : a.status === 'liberar' ? 'Liberada: é só escolher em Casa' : a.status === 'comprar' ? `Loja · ${fmt(a.price)} ouro` : `Nível ${h.level}${h.price ? ` · ${fmt(h.price)} ouro` : ''}${req ? ` · ${req}` : ''}`;
     out.push({ id: h.id, cat: 'casa', name: h.name, rarity: h.rarity, owned: a.status === 'tem', hint, lore: lore(h.id, h.rarity), have: Math.min(ctx.level, h.level), need: h.level });
+  }
+  // N2.23: móveis da sala, só na Loja.
+  for (const f of FURNITURE) {
+    const owned = state.owned.includes(f.id);
+    const hint = owned ? 'Seu' : `Loja · ${fmt(f.price)} ouro${ctx.gold >= f.price ? '' : ` (faltam ${fmt(f.price - ctx.gold)})`}`;
+    out.push({ id: f.id, cat: 'movel', name: f.name, rarity: f.rarity, owned, hint, lore: lore(f.id, f.rarity) });
   }
   const g = d.journey.avatar?.gender ?? 'f';
   for (const t of titleProgress({ d, today, attrs: attributes(d, today) })) {

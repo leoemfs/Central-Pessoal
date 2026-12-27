@@ -8,7 +8,7 @@ import { useStore } from '../store';
 import { todayISO } from '../utils';
 import { Chips, Icon, Sheet, Toggle } from '../ui';
 import { itemById, PETS, RARITY } from '../jornada/catalog';
-import { chestIcon, homeIcon, itemIcon, medalIcon, petIcon, trophyIcon } from '../jornada/imagens';
+import { chestIcon, furnitureIcon, homeIcon, itemIcon, medalIcon, petIcon, trophyIcon } from '../jornada/imagens';
 import { TITLES } from '../jornada/rules';
 import { CODEX_CATS, codexEntries, codexSummary, type CodexCat, type CodexEntry } from '../jornada/codex';
 import { PET_VARIANTS } from '../jornada/petsData';
@@ -20,6 +20,7 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 function iconOf(e: CodexEntry, petStyle: Record<string, string>): string {
   if (e.cat === 'pet') return petIcon(e.id, petStyle[e.id]);
   if (e.cat === 'casa') return homeIcon(e.id, 'manha');
+  if (e.cat === 'movel') return furnitureIcon(e.id);
   if (e.cat === 'jogo') return trophyIcon(e.owned);
   if (e.cat === 'titulo') return medalIcon(Math.max(0, TITLES.findIndex((t) => `titulo:${t.id}` === e.id)), e.owned);
   return itemIcon(itemById(e.id)!);
@@ -53,7 +54,7 @@ export function CodexView() {
             </span>
           ))}
         </div>
-        <p className="muted small">Tudo o que existe na Jornada. O que falta aparece em silhueta, com a dica de como conquistar. Ao descobrir 25%, 50% e 75% você ganha baús; com 100%, o título Lenda do Codex.</p>
+        <p className="muted small">Tudo o que existe na Jornada. O que falta aparece em silhueta, com a dica de como conquistar. Ao descobrir 25%, 50% e 75% você ganha baús; com 100%, o título Lenda do Codex. Móveis, títulos e jogos não entram nessa conta.</p>
       </section>
       {/* E47 parte 3: categorias filtram a mesma coleção, então são fichas (com o que já é seu / o total). */}
       <HudTabs>

@@ -5,6 +5,7 @@
 | Quero mudar | Mexer em | Depois rodar (dentro de `v3/`) |
 |---|---|---|
 | Chefão, região, rosto, objeto do Bichinho, peça de jogo | `v3/mundo/` (`chefes.py`, `regioes.py`, `rostos.py`, `objetos.py`; pincel em `kit.py`) | `cd mundo && python3 mundo.py && cd .. && python3 exportar.py` |
+| Móvel da sala (N2.23) | `v3/mundo/moveis.py`, já no tamanho final; móvel novo também entra em `FURNITURE` (`src/jornada/catalog.ts`) e ganha frase em `lore.ts` | `cd mundo && python3 mundo.py && cd .. && python3 exportar.py` |
 | Personagem, roupa, botas, elmo ou arma no corpo | `v3/heroi/` | `cd heroi && python3 heroi.py && cd .. && python3 exportar.py` |
 | Ícone de roupa ou de botas no Arsenal | `v3/arsenal/vestir.py` (uma função por peça; as cores seguem `src/jornada/heroi.ts`) | `cd arsenal && python3 vestir.py && cd .. && python3 exportar.py` |
 | Baú, casa de pedra, torre ou castelo | `v3/baus/baus.py` ou `v3/casas/casas.py`; casa com janela em outro lugar: acertar `WINDOWS` em `src/jornada/imagens.ts` | rodar o script na pasta dele e depois `python3 exportar.py` |

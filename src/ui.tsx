@@ -726,10 +726,11 @@ export function Fullscreen({ onClose, label, className = '', children }: { onClo
   useEffect(() => {
     document.body.classList.add('sheet-open');
     const box = boxRef.current;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.sheet-backdrop') && close.current();
+    // Uma tela cheia dentro da outra (a sala da casa, N2.23): o Esc fecha só a de cima.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.sheet-backdrop') && [...document.querySelectorAll('.fullscreen')].at(-1) === box && close.current();
     window.addEventListener('keydown', onKey);
     return () => {
-      if (!document.querySelector('.sheet-backdrop')) document.body.classList.remove('sheet-open');
+      if (!document.querySelector('.sheet-backdrop, .fullscreen')) document.body.classList.remove('sheet-open');
       window.removeEventListener('keydown', onKey);
       devolverFoco(box);
     };

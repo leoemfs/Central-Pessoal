@@ -2,7 +2,7 @@
  * Peças da cena da Jornada no padrão novo (N2.19). Cada cena escolhe a sua medida em `--u` (quantos pixels da
  * tela vale um pixel do desenho) e tudo dentro dela usa a mesma, para os pixels terem todos o mesmo tamanho.
  */
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import type { AvatarLook, Outfit, SkyPhase } from '../jornada/catalog';
 import { LAND_W, landSrc, POT_W, potSrc, RAINBOW_W, rainbowSrc, ROOM_FLOOR, ROOM_W, floorSrc, shadowSrc, skySrc, skyTop, wallSrc } from '../jornada/cenario';
 import { avatarIcon, HEROI_W } from '../jornada/heroi';
@@ -28,13 +28,38 @@ export function landscape(phase: SkyPhase, { ground = 28, sky = 96, x = 'center'
 }
 
 /** Fundo de dentro de casa: parede e piso da morada (ou o banheiro). */
-export function roomBg(room: string): CSSProperties {
+export function roomBg(room: string, floor = ROOM_FLOOR): CSSProperties {
   return {
-    backgroundImage: `url(${floorSrc(room)}), url(${wallSrc(room)})`,
+    backgroundImage: `url(${floorSrc(room, floor)}), url(${wallSrc(room)})`,
     backgroundRepeat: 'repeat-x, repeat',
-    backgroundPosition: `center bottom, center bottom ${u(ROOM_FLOOR)}`,
+    backgroundPosition: `center bottom, center bottom ${u(floor)}`,
     backgroundSize: `${u(ROOM_W)} auto, ${u(64)} auto`,
   };
+}
+
+/** Espaços das telas cheias: tocar faz uma coisa (trocar) e segurar, outra (abrir a tela do item). Uso: `<button {...hold(id)}>`. */
+export function useTapHold<T>(onTap: (id: T) => void, onHold: (id: T) => void) {
+  const timer = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const end = () => window.clearTimeout(timer.current);
+  return (id: T) => ({
+    onPointerDown: () => {
+      held.current = false;
+      end();
+      timer.current = window.setTimeout(() => {
+        held.current = true;
+        onHold(id);
+      }, 550);
+    },
+    onPointerUp: end,
+    onPointerLeave: end,
+    onPointerCancel: end,
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClick: () => {
+      if (held.current) held.current = false;
+      else onTap(id);
+    },
+  });
 }
 
 /** Sol ou lua e as nuvens (na chuva, só as nuvens). */

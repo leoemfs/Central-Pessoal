@@ -6,7 +6,7 @@ import { addDays } from './utils.ts';
 import type { AppData, Habit, JournalEntry } from './types.ts';
 import { codexEntries, codexSummary } from './jornada/codex.ts';
 import { fichas, finishGame, minutesLeft } from './jornada/games.ts';
-import { ITEMS, PETS, REGION_NAMES, SLOT_LIST, itemById } from './jornada/catalog.ts';
+import { FURNITURE, HOMES, ITEMS, PETS, REGION_NAMES, ROOM_PLACES, SLOT_LIST, itemById } from './jornada/catalog.ts';
 import {
   acquire,
   acquirePlace,
@@ -38,7 +38,10 @@ import {
   nextInSlot,
   wardrobeItems,
   shopList,
+  buyFurniture,
+  nextInPlace,
   CODEX_IDS,
+  type JourneyState,
   type ShopContext,
 } from './jornada/rules.ts';
 import { phaseAt, rainWindow, skyAt, starPositions, starsTonight } from './jornada/sky.ts';
@@ -676,4 +679,53 @@ test('Pulo nas nuvens: fichas pela altura, recorde e conquistas no Codex', () =>
   assert.equal(st.games.records.pulo_moedas, 12);
   const e = codexEntries({ ...withData({}), journey: st }, '2026-11-18').filter((x) => x.id.startsWith('jogo:pulo'));
   assert.deepEqual(e.map((x) => [x.id, x.owned]), [['jogo:pulo100', true], ['jogo:pulo500', false], ['jogo:pulo10', true]]);
+});
+
+test('N2.23: móveis se compram com ouro, vão para o lugar deles e cada lugar troca só entre os seus', () => {
+  const others = new Set([...ITEMS, ...PETS, ...HOMES].map((x) => x.id));
+  assert.ok(FURNITURE.every((f) => !others.has(f.id)), 'nenhum id repetido: todos dividem o mesmo `owned`');
+  assert.equal(new Set(FURNITURE.map((f) => f.id)).size, FURNITURE.length);
+  for (const p of ROOM_PLACES) assert.ok(FURNITURE.some((f) => f.place === p.id), `${p.label} tem móvel`);
+  let st = defaultJourneyState();
+  assert.ok(ROOM_PLACES.every((p) => st.room[p.id] === null), 'a sala começa vazia');
+  assert.equal(nextInPlace(st, 'canto'), null, 'sem móvel do lugar, continua vazio');
+  assert.equal(buyFurniture(st, 'relogio', 599), 'Faltam 1 de ouro');
+  assert.equal(typeof buyFurniture(st, 'nada', 9999), 'string');
+  st = buyFurniture(st, 'relogio', 600) as JourneyState;
+  assert.equal(st.goldSpent, 600);
+  assert.equal(st.room.canto, 'relogio', 'já fica no lugar');
+  assert.equal(typeof buyFurniture(st, 'relogio', 9999), 'string', 'não compra duas vezes');
+  assert.equal(nextInPlace(st, 'canto'), null, 'um só: depois dele, vazio');
+  st = buyFurniture(st, 'cavaleiro', 700) as JourneyState;
+  assert.equal(st.room.canto, 'cavaleiro');
+  assert.equal(nextInPlace(st, 'canto'), 'relogio');
+  assert.equal(nextInPlace({ ...st, room: { ...st.room, canto: null } }, 'canto'), 'cavaleiro', 'do vazio, volta ao primeiro');
+  // Loja: só o que falta, do mais barato ao mais caro, com quanto falta.
+  const shop = shopList(st, ctx({ gold: 640 }));
+  assert.ok(!shop.furniture.some((f) => f.item.id === 'relogio'));
+  assert.deepEqual(shop.furniture.map((f) => f.price), shop.furniture.map((f) => f.price).sort((a, b) => a - b));
+  assert.equal(shop.furniture.find((f) => f.item.id === 'lustre')!.missing, 260);
+  assert.equal(shop.furniture.find((f) => f.item.id === 'planta')!.missing, 0);
+});
+
+test('N2.23: a sala volta igual do backup; móvel desconhecido, de outro lugar ou que não é seu sai', () => {
+  assert.deepEqual(normalizeJourney({}).room, defaultJourneyState().room, 'dados antigos: sala vazia');
+  const st = buyFurniture(defaultJourneyState(), 'planta', 999) as JourneyState;
+  assert.deepEqual(normalizeJourney(JSON.parse(JSON.stringify(st))).room, st.room);
+  const bad = normalizeJourney({ owned: ['planta', 'relogio'], room: { assento: 'relogio', canto: 'relogio', teto: 'lustre', mesa: 'xyz', outro: 'planta' } }).room;
+  assert.deepEqual(bad, { ...defaultJourneyState().room, canto: 'relogio' });
+  assert.deepEqual(normalizeJourney({ room: 'quebrado' }).room, defaultJourneyState().room);
+});
+
+test('N2.23: móveis no Codex com a dica da Loja, sem mexer na porcentagem de descoberta nem dar bônus', () => {
+  const d = withData({});
+  const owned = [...d.journey.owned, 'mesinha'];
+  const list = codexEntries({ ...d, journey: { ...d.journey, owned } }, '2026-12-27').filter((e) => e.cat === 'movel');
+  assert.equal(list.length, FURNITURE.length);
+  assert.ok(list.find((e) => e.id === 'mesinha')!.owned);
+  assert.match(list.find((e) => e.id === 'lustre')!.hint, /^Loja · 900 ouro/);
+  assert.equal(new Set(list.map((e) => e.lore)).size, list.length, 'cada um com a sua frase');
+  assert.equal(codexSummary([...d.journey.owned, ...FURNITURE.map((f) => f.id)]).have, codexSummary(d.journey.owned).have);
+  const st = { ...defaultJourneyState(), owned: FURNITURE.map((f) => f.id), room: { ...defaultJourneyState().room, canto: 'cavaleiro' } };
+  assert.deepEqual(equipmentBonus(st), equipmentBonus(defaultJourneyState()));
 });

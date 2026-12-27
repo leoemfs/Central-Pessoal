@@ -8350,6 +8350,23 @@ body.bar-labels .tabbar .tb-label {
   }
 }
 
+/* N2.23: móveis na Loja e o móvel dentro da sua casa. */
+.jn-item.movel img:first-child {
+  width: 100%;
+  height: 56px;
+  object-fit: contain;
+}
+.jn-try-stage.movel {
+  --u: 2px;
+  height: 236px;
+  place-items: end center;
+  padding-bottom: calc(var(--u) * 14);
+  image-rendering: pixelated;
+}
+.jn-try-stage.movel.parede {
+  padding-bottom: calc(var(--u) * 62);
+}
+
 /* E25: sem menu ☰ — seta ‹ no topo e o menu inteiro na gaveta */
 .topbar-spacer {
   width: 8px;
@@ -9435,6 +9452,24 @@ img[src^='data:image/png'] {
   position: absolute;
   left: calc(var(--u) * 1);
   bottom: calc(var(--u) * 37);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.jn-fs-home img {
+  display: block;
+}
+.jn-fs-enter {
+  position: absolute;
+  left: 4px;
+  bottom: calc(100% + 4px);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #22c55e;
+  color: #04130a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .jn-fs-home.castelo {
   left: 0;
@@ -9449,6 +9484,7 @@ img[src^='data:image/png'] {
 }
 .jn-fs-pot {
   position: absolute;
+  pointer-events: none;
   right: calc(var(--u) * 6);
   bottom: calc(var(--u) * 14);
 }
@@ -9478,6 +9514,7 @@ img[src^='data:image/png'] {
 }
 .jn-fs-artifact {
   position: absolute;
+  pointer-events: none;
   left: calc(50% - var(--u) * 46);
   bottom: calc(var(--u) * 72);
   width: calc(var(--u) * 16);
@@ -9689,7 +9726,109 @@ img[src^='data:image/png'] {
   color: #71717a;
   text-align: center;
 }
+/* N2.23: a sala da casa. Tudo parte das bordas ou do meio, em pixels do desenho (195 de largura num celular comum). */
+.jn-fs-stage.jn-sala {
+  --u: 2px;
+  --teto: min(calc(var(--u) * 208), calc(100% - 134px - env(safe-area-inset-top) - var(--u) * 32));
+}
+@media (max-width: 379px), (max-height: 760px) {
+  .jn-fs-stage.jn-sala {
+    --u: 1.8px;
+  }
+}
+@media (max-height: 680px) {
+  .jn-fs-stage.jn-sala {
+    --u: 1.5px;
+  }
+}
+@media (min-width: 540px) and (min-height: 860px) {
+  .jn-fs-stage.jn-sala {
+    --u: 2.5px;
+  }
+}
+.jn-sala-luz,
+.jn-sala-fogo {
+  position: absolute;
+  pointer-events: none;
+}
+.jn-sala-luz {
+  inset: 0;
+}
+.jn-sala.tarde .jn-sala-luz {
+  background: linear-gradient(rgb(232 112 58 / 0.22), rgb(232 112 58 / 0.05) 70%);
+}
+.jn-sala.noite .jn-sala-luz {
+  background: linear-gradient(rgb(16 18 58 / 0.5), rgb(16 18 58 / 0.16) 65%, rgb(16 18 58 / 0.28));
+}
+/* Clarão da lareira na parede e no chão. */
+.jn-sala-fogo {
+  left: calc(50% + var(--u) * 6);
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 170);
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(255 176 72 / 0.42), rgb(255 176 72 / 0.14) 60%, transparent);
+  animation: jn-sala-fogo 1.8s steps(3, end) infinite alternate;
+}
+@keyframes jn-sala-fogo {
+  to {
+    opacity: 0.72;
+  }
+}
+.jn-sala-janela {
+  position: absolute;
+  right: calc(var(--u) * 9);
+  bottom: calc(var(--u) * 171);
+}
+.jn-sala-corda {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--u));
+  bottom: calc(var(--teto) + var(--u) * 28);
+  width: calc(var(--u) * 2);
+  background: linear-gradient(90deg, #b36b19 50%, #733e0c 50%);
+}
+.jn-sala .jn-fs-plate {
+  background: rgb(0 0 0 / 0.55);
+}
+.jn-sala-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.jn-sala-spot img {
+  display: block;
+}
+.jn-sala-spot.vazio {
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgb(250 204 21 / 0.6);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.32);
+}
+.jn-sala-spot.vazio b {
+  color: #facc15;
+  font-size: 15px;
+}
+.jn-fs-stage.jn-sala > .jn-shadow.heroi {
+  left: 67%;
+  bottom: calc(var(--u) * 25);
+}
+.jn-fs-stage.jn-sala > .jn-shadow.pet {
+  left: 43.5%;
+  bottom: calc(var(--u) * 21);
+}
+.jn-sala .jn-fs-hero {
+  left: calc(67% - var(--u) * 30);
+  bottom: calc(var(--u) * 27);
+}
+.jn-sala .jn-fs-pet {
+  bottom: calc(var(--u) * 23);
+  z-index: auto;
+  animation: jn-breathe 2s step-end infinite;
+}
 @media (prefers-reduced-motion: reduce) {
+  .jn-sala-fogo,
   .jn-fs-star,
   .jn-fs-shoot,
   .jn-fs-hero,

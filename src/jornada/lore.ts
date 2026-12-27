@@ -34,5 +34,17 @@ export const LORE: Record<string, string> = {
   "coracao": "Bate firme mesmo depois de uma recaída.",
   "olho": "Vê a semana inteira de uma vez.",
   "fenix_pena": "",
-  "polar": "Aponta o caminho de quem está equilibrado."
+  "polar": "Aponta o caminho de quem está equilibrado.",
+  "estante": "Os livros que você terminou e os que ainda vai começar.",
+  "lareira": "Fica acesa mesmo nos dias em que você não vem.",
+  "quadro": "A Montanha da Disciplina, vista de um dia bom.",
+  "trofeus": "Taça, cristal e um ovo de ninguém sabe o quê.",
+  "cavaleiro": "Não anda, não fala e nunca perdeu um turno de guarda.",
+  "relogio": "Atrasa um pouco de propósito, para você terminar com calma.",
+  "poltrona": "O pet já escolheu: a almofada é dele.",
+  "planta": "Só pede água e um bom-dia.",
+  "cama": "Quem dorme bem acorda com a barra de vida cheia.",
+  "tapete": "Macio o bastante para um cochilo no meio da tarde.",
+  "mesinha": "Dois livros, uma vela e lugar para mais um chá.",
+  "lustre": "Cinco velas que se acendem sozinhas ao anoitecer."
 };

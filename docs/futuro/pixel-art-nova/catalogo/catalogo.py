@@ -83,6 +83,9 @@ ob=['Caminha','Caminha real','Janela','Bolinha','Pote de comida','Bandeira (cast
 oi=['cama','cama2','janela:manha','bola','tigela','estandarte','tocha','petisco','banheira','toalha','sabonete','dentes','patinho','flor','ratinho','novelo','tapete','quadro','laco','chapeu','cachecol','casinhaPet','escova']
 qn={'cabana':'Barraca','casinha':'Casinha','pedra':'Casa de pedra','torre':'Torre do mago','castelinho':'Castelinho','castelo':'Castelo'}
 S.append(('bichinho','Bichinho virtual',3,[('Objetos do quarto',[(n,m('o:'+i),'','') for n,i in zip(ob,oi)]),('Quarto conforme a casa',[(qn[k],app(pilha(*v,128)),'','') for k,v in APP['quartos'].items()])]))
+# Móveis da sala (N2.23)
+mv=[('Estante de livros','estante','Raro'),('Lareira de pedra','lareira','Épico'),('Quadro da montanha','quadro','Comum'),('Prateleira de troféus','trofeus','Épico'),('Armadura de pé','cavaleiro','Raro'),('Relógio de pé','relogio','Raro'),('Poltrona verde','poltrona','Raro'),('Planta','planta','Comum'),('Cama estrelada','cama','Raro'),('Tapete verde','tapete','Comum'),('Mesinha','mesinha','Comum'),('Lustre de velas','lustre','Épico')]
+S.append(('moveis','Móveis da casa',2,[('Loja › Móveis',[(n,m('m:'+i),r,'') for n,i,r in mv])]))
 # 11 Mini games
 mi={'Peixe comum':'j:peixe:comum','Peixe raro':'j:peixe:raro','Peixe dourado':'j:peixe:dourado','Ícone do Sudoku':'j:sudoku','Ícone do Pulo nas nuvens':'j:pulo','Moeda do Pulo':'j:moeda','Mola do Pulo':'j:mola'}
 S.append(('minigames','Mini games e Fazer junto',3,[('Peças dos jogos',[(n,m(i),'','') for n,i in mi.items()]+[('Tronco da Corrida',m('j:tronco'),'',''),('Pedra da Corrida',m('j:pedra'),'','')]+[(n,app(v),'','') for n,v in APP['jogos'].items()]),('Fazer junto (Destravar)',[('Mesa',m('d:mesa'),'',''),('Livro',m('d:livro'),'',''),('Caneca',m('d:caneca'),'','')])]))

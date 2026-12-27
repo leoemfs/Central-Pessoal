@@ -967,17 +967,29 @@ Prévias: v1 https://claude.ai/artifact/HVXga55DMVo9m3jyRgtKA2 e v2 (modelo) htt
 
 **Banheiro (C35, v0.360.2, 27/12):** a banheira fica no fundo e o pet, na frente, à esquerda. No banho ele pula para dentro: `tubPetY` (`imagens.ts`) calcula a altura pelo rosto de cada pet (`FACES`), para os olhos ficarem acima da espuma. Pet novo só precisa entrar em `FACES`.
 
-### N2.23 Entrar na casa e decorar (aprovado em 27/12)
+### N2.23 Entrar na casa e decorar (aprovado em 27/12, construído, esperando liberar)
 
-Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Rascunho dos móveis: `pixel-art-nova/v3/mundo/moveis.py`.
+Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-art-nova/v3/mundo/moveis.py`.
 
-- **Entrar:** na tela cheia do personagem, tocar na casa abre a sala em tela cheia (✕ volta para fora). A aba Casa ganha o botão **Entrar**, e a frase "Decorar com móveis vem depois" sai.
-- **Sala:** parede e piso da casa em uso (os mesmos do quarto do Bichinho), janela com a hora do dia, personagem vestido e pet. Tocar no pet faz carinho.
-- **9 lugares fixos:** Estante, Lareira, Parede, Prateleira, Canto, Assento, Tapete, Mesa e Teto. Tocar troca pelos móveis que são seus (ou deixa vazio); segurar abre Loja › Móveis. **Mudar** troca de casa.
-- **Móveis:** comprados com **ouro**, só na Loja (o que falta fica apagado com "faltam X de ouro"). **Sem bônus**, só aparência. São os mesmos em todas as casas.
-- **Preços da prévia (exemplo):** Mesinha 120, Planta 150, Cama 450, Relógio de pé 600, Lustre 900.
-- **Ligações:** Codex (categoria Móveis, com silhueta do que falta); carteira de ouro; backup (`journey` ganha os móveis em uso, com padrão vazio em `normalizeJourney`). Sem aviso, widget nem missão nova.
-- **Dados:** os móveis comprados entram em `owned`, como as casas; em uso, `room: Record<lugar, id | null>`.
+- **Entrar:** na tela cheia do personagem, tocar na casa abre a sala em tela cheia (`JornadaSala.tsx`; ✕ ou voltar sai só da casa). O balão "Toque para entrar" fica em cima da casa até o primeiro móvel. A aba Casa ganhou o botão **Entrar** na casa em uso.
+- **Sala:** parede e piso da casa em uso (os mesmos do quarto do Bichinho, com chão mais fundo), janela e luz conforme a hora, clarão quando tem lareira, personagem vestido (sem a arma, que fica guardada) e pet. Tocar no pet faz carinho; no personagem, ele pula.
+- **9 lugares fixos:** Estante, Lareira, Parede, Prateleira, Canto, Assento, Tapete, Mesa e Teto. Tocar (no painel ou na cena) troca pelos móveis que são seus ou deixa vazio; segurar abre Loja › Móveis. Sem móvel para o lugar, um aviso leva à Loja. **Mudar** troca de casa; segurar abre a aba Casa.
+- **Móveis:** comprados com **ouro**, só na Loja (o que falta fica apagado com "faltam X de ouro"); a janela mostra o móvel na sua casa antes de comprar, e o comprado já vai para o lugar dele. **Sem bônus**, só aparência. São os mesmos em todas as casas.
+
+| Lugar | Móvel | Raridade | Ouro |
+|---|---|---|---|
+| Estante | Estante de livros | Raro | 500 |
+| Lareira | Lareira de pedra | Épico | 1.000 |
+| Parede | Quadro da montanha | Comum | 130 |
+| Prateleira | Prateleira de troféus | Épico | 800 |
+| Canto | Armadura de pé · Relógio de pé | Raro | 700 · 600 |
+| Assento | Poltrona verde · Planta · Cama estrelada | Raro · Comum · Raro | 400 · 150 · 450 |
+| Tapete | Tapete verde | Comum | 100 |
+| Mesa | Mesinha | Comum | 120 |
+| Teto | Lustre de velas | Épico | 900 |
+
+- **Ligações:** Codex (categoria Móveis, com silhueta do que falta; **fora da porcentagem de descoberta**, para não dar baú por móvel nem baixar a conta de quem já tem); carteira de ouro; backup. Sem aviso, widget nem missão nova.
+- **Dados:** os móveis comprados entram em `owned`, como as casas (o id não pode repetir o de item, pet ou casa); em uso, `journey.room: Record<lugar, id | null>`, vazio por padrão em `normalizeJourney`.
 
 ### N2.24 Mais interação com o bichinho (aprovado em 27/12)
 

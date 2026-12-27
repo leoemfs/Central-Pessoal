@@ -4,12 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { decode, mix, paint, tint, toPng, type Grid } from './jornada/arte.ts';
 import { LAKE_W, lakeSrc, MAP_DECOR, MAP_TILE, mapDecorSrc, mapSrc, stepSrc, type MapDecor } from './jornada/arteMapa.ts';
 import { PET_SHOP } from './jornada/bichinho.ts';
-import { HOMES, ITEMS, PETS, REGION_NAMES } from './jornada/catalog.ts';
+import { FURNITURE, HOMES, ITEMS, PETS, REGION_NAMES } from './jornada/catalog.ts';
 import { chapters, type RegionId } from './jornada/campaign.ts';
 import { ENTRADAS, entradaDe, telaDe } from './jornada/entradas.ts';
-import { floorSrc, landSrc, skySrc, wallSrc } from './jornada/cenario.ts';
+import { floorSrc, landSrc, SALA_FLOOR, skySrc, wallSrc } from './jornada/cenario.ts';
 import { avatarIcon, faceIcon, heroGrid, HAIRS, HEROI_H, HEROI_W, SKINS } from './jornada/heroi.ts';
-import { art, artGrid, artW, bossIcon, chestIcon, FACES, FOAM_Y, hasArt, homeGrid, homeIcon, itemIcon, medalIcon, navIcon, npcIcon, petAsleep, petFace, petGrid, petIcon, petKey, regionIcon, trophyIcon, TUB_Y, tubPetY } from './jornada/imagens.ts';
+import { art, artGrid, artW, bossIcon, chestIcon, FACES, furnitureIcon, furnitureW, FOAM_Y, hasArt, homeGrid, homeIcon, itemIcon, medalIcon, navIcon, npcIcon, petAsleep, petFace, petGrid, petIcon, petKey, regionIcon, trophyIcon, TUB_Y, tubPetY } from './jornada/imagens.ts';
 import { PET_VARIANTS } from './jornada/petsData.ts';
 import { GAME_TABS } from './jornada/tabs.ts';
 
@@ -41,6 +41,10 @@ test('arte: todo item, pet, pelagem, casa, baú, região, chefe e rosto tem dese
     for (const v of PET_VARIANTS[p.id]) assert.equal(petKey(p.id, v.id), `p:${p.id}:${v.id}`, 'cada pelagem tem o seu desenho');
     assert.equal(new Set(PET_VARIANTS[p.id].map((v) => petIcon(p.id, v.id))).size, PET_VARIANTS[p.id].length, `${p.id}: pelagens diferentes`);
     assert.equal(petIcon(p.id, 'qualquer'), petIcon(p.id), 'pelagem desconhecida cai na primeira');
+  }
+  for (const f of FURNITURE) {
+    assert.match(furnitureIcon(f.id), PNG, f.id);
+    assert.ok(furnitureW(f.id) <= 80, `${f.id} cabe na sala`);
   }
   for (const h of HOMES) {
     for (const phase of PHASES) assert.ok(homeGrid(h.id, phase).flat().some(Boolean), `${h.id} ${phase}`);
@@ -100,6 +104,7 @@ test('arte: objetos do bichinho e cenário', () => {
     assert.deepEqual(size(skySrc(phase, 60)), [4, 60]);
   }
   for (const h of [...HOMES.map((x) => x.id), 'banheiro']) assert.ok(PNG.test(wallSrc(h)) && PNG.test(floorSrc(h)), h);
+  for (const h of HOMES) assert.equal(size(floorSrc(h.id, SALA_FLOOR))[1], SALA_FLOOR, `${h.id}: chão da sala mais fundo que o do quarto`);
   assert.deepEqual(size(mapSrc()), [MAP_TILE, MAP_TILE]);
   assert.equal(size(lakeSrc())[0], LAKE_W);
   for (const [id, w] of Object.entries(MAP_DECOR)) assert.equal(size(mapDecorSrc(id as MapDecor))[0], w);
