@@ -1021,6 +1021,28 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 Mesmas regras dos outros: fichas só nos primeiros 30 minutos do dia, recorde pessoal e 2 conquistas por jogo no Codex. Prévia antes de cada parte.
 
+**Parte 1, como ficou (feito, v0.366.0, 27/12).** Prévia simples aprovada: `docs/previas/n2.25-chuva-e-ratinho.png`. Contas em `src/jornada/arcade.ts` (teste em `src/arcade.test.ts`), telas em `src/modules/JornadaArcade.tsx`.
+
+| | Chuva de petiscos | Pega o ratinho |
+|---|---|---|
+| Pontos | biscoito e osso 1, coxinha 2, estrela 5, pedra −2 (nunca fica negativo) | ratinho 1, com queijo 3 (mais raro e mais rápido), ouriço −2; toca vazia não perde nada |
+| Ritmo (começo → fim) | cai um a cada 0,75 → 0,42 s; pedras 16% → 32% | sai um a cada 0,8 → 0,45 s; fica 1,3 → 0,8 s; até 2 → 4 de uma vez |
+| Fichas | 1 + uma a cada 12 pontos (até 5) | 1 + uma a cada 10 pontos (até 5) |
+| Conquistas | **Boca cheia** (40 pontos), **Nem um arranhão** (20 pontos sem pedrada) | **Patinha rápida** (30 ratinhos), **Amigo do ouriço** (20 ratinhos sem tocar no ouriço) |
+| Computador | setas ← → ou arrastar com o mouse | clique ou teclas 1 a 9 |
+
+- **Pedrada:** 1 segundo tonto (não anda, mas ainda pega o que cair nele) e meio segundo de folga sem outra pedra. O corpo que conta é igual para os 16 pets.
+- **Para ajustar a dificuldade:** `rainPace` e `micePace`, em `arcade.ts`.
+- **Desenhos:** osso, coxinha, pedrinha, toca (atrás e na frente), ratinho (3) e ouriço (2), em `v3/mundo/objetos.py`.
+
+### N2.26 Ordem dos cartões dos Mini games (feito, v0.366.0, 27/12)
+
+Segurar um cartão meio segundo solta; arrastar muda o lugar; toque curto continua abrindo o jogo. É o mesmo `useHoldDrag` da gaveta (E84); fora dela, o dedo perto da borda rola a página. A ordem fica em `settings.cards.miniGames` (vai no backup); jogo novo entra no fim. O Bichinho virtual continua fixo no topo.
+
+### N2.27 2048 (pedido em 27/12)
+
+Deslizar o dedo move todas as peças; duas iguais viram uma, até chegar em 2048. Mesmas regras dos outros jogos (fichas, recorde e 2 conquistas). Prévia simples antes de construir. **Afeta:** Jornada (Mini games, fichas, Codex) e backup, se a partida ficar guardada para continuar depois.
+
 ## Redesenho com o dobro de pixels (17/11)
 
 Antes de terminar a Jornada, para ser o padrão das construções novas. Só a arte muda; as telas ficam iguais.

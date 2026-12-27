@@ -8,7 +8,7 @@ import { bestTricks, petsWithTrick } from './amizade.ts';
 import type { Rarity } from './catalog.ts';
 import type { JourneyState } from './rules.ts';
 
-export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo';
+export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho';
 import { sudokuStreak } from './sudoku.ts';
 /** Minutos de jogo por dia que dão fichas. */
 export const DAILY_MINUTES = 30;
@@ -20,6 +20,8 @@ export const GAMES: { id: GameId; name: string; text: string; ready: boolean }[]
   { id: 'pescaria', name: 'Pescaria', text: 'Toque quando o ponteiro estiver no verde para fisgar o peixe.', ready: true },
   { id: 'pulo', name: 'Pulo nas nuvens', text: 'O pet pula sozinho; segure as setas para ir de plataforma em plataforma.', ready: true },
   { id: 'sudoku', name: 'Sudoku', text: 'Um desafio 6×6 por dia. Resolver dá +2 de Inteligência.', ready: true },
+  { id: 'chuva', name: 'Chuva de petiscos', text: 'Arraste o pet: pegue os petiscos e desvie das pedras. 45 s.', ready: true },
+  { id: 'ratinho', name: 'Pega o ratinho', text: 'Toque nos ratinhos que saem das tocas, não no ouriço. 40 s.', ready: true },
 ];
 
 /** Segundos jogados no dia (todas as partidas, com ou sem fichas). */
@@ -30,12 +32,12 @@ export const minutesLeft = (state: JourneyState, today: string) => Math.max(0, M
 
 /**
  * Fichas da partida (1 a 5): Corrida pela distância; Respira, 2 ao completar; Memória pelos pontos
- * (10 por par + segundos que sobraram); Pescaria pelos pontos (comum 1, raro 3, dourado 6).
+ * (10 por par + segundos que sobraram); Pescaria pelos pontos (comum 1, raro 3, dourado 6); Chuva e Ratinho pelos pontos.
  */
 export function fichasFor(game: GameId, score: number): number {
   if (score <= 0) return 0;
   if (game === 'respira') return 2;
-  const per = game === 'memoria' ? 25 : game === 'pescaria' ? 5 : game === 'sudoku' ? 10 : game === 'pulo' ? 100 : 150;
+  const per = game === 'memoria' ? 25 : game === 'pescaria' ? 5 : game === 'sudoku' ? 10 : game === 'pulo' ? 100 : game === 'chuva' ? 12 : game === 'ratinho' ? 10 : 150;
   return Math.max(1, Math.min(5, 1 + Math.floor(score / per)));
 }
 
@@ -83,6 +85,10 @@ export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: 
   { id: 'sudoku1', name: 'Primeiro Sudoku', rule: 'Resolver um Sudoku', need: 1, have: (s) => Math.min(1, (s.games.sudokuDays ?? []).length) },
   { id: 'sudoku7', name: 'Mente afiada', rule: 'Resolver o Sudoku 7 dias seguidos', need: 7, have: (s) => s.games.records.sudoku_seq ?? 0 },
   { id: 'sudokuLimpo', name: 'Sem rasura', rule: 'Resolver um Sudoku difícil sem nenhum erro', need: 1, have: (s) => s.games.records.sudoku_limpo ?? 0 },
+  { id: 'chuva40', name: 'Boca cheia', rule: 'Fazer 40 pontos na Chuva de petiscos', need: 40, have: (s) => s.games.records.chuva ?? 0 },
+  { id: 'chuvaLimpa', name: 'Nem um arranhão', rule: 'Fazer 20 pontos na Chuva de petiscos sem levar pedrada', need: 20, have: (s) => s.games.records.chuva_limpa ?? 0 },
+  { id: 'ratinho30', name: 'Patinha rápida', rule: 'Pegar 30 ratinhos numa partida do Pega o ratinho', need: 30, have: (s) => s.games.records.ratinho_pegos ?? 0 },
+  { id: 'ouricoAmigo', name: 'Amigo do ouriço', rule: 'Pegar 20 ratinhos numa partida sem tocar no ouriço', need: 20, have: (s) => s.games.records.ratinho_limpo ?? 0 },
   { id: 'respira7', name: 'Fôlego de monge', rule: 'Respirar com o pet 7 vezes', need: 7, have: (s) => s.games.records.respira ?? 0 },
   {
     id: 'maratona',
