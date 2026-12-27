@@ -613,7 +613,7 @@ Respostas da segunda: went; switch; trains.
 - [ ] Having seen
 > A cidade é vista, ela não vê.
 2. "The goods ordered last week have arrived." O que ordered faz aqui?
-- [ ] É o verbo principal
+- [ ] É o verbo principal, no passado
 - [ ] É uma ordem
 - [x] Diz que mercadorias são essas
 > É o encolhido de that were ordered.
@@ -885,7 +885,7 @@ Respostas possíveis da segunda: `You should be there at eight`; `The neighbors 
 - [ ] We recommend him to be inform.
 > Depois de recommend that, o verbo fica puro.
 2. "Come what may, I'll be there." O que a pessoa promete?
-- [ ] Que vai em maio
+- [ ] Que vai em maio, se der tempo de chegar
 - [x] Que vai, aconteça o que acontecer
 - [ ] Que talvez vá
 > É uma frase fóssil, usada inteira.
@@ -968,7 +968,7 @@ Respostas possíveis da segunda: `I'd rather you didn't, at least for now`; `I'd
 1. "It's high time you apologized." A pessoa…
 - [ ] já pediu desculpa
 - [x] já devia ter pedido desculpa
-- [ ] vai pedir desculpa amanhã
+- [ ] vai pedir desculpa amanhã cedo
 > High time cobra algo atrasado.
 2. Complete: I'd rather you … anyone yet.
 - [x] didn't tell
@@ -1144,7 +1144,7 @@ Resposta possível da segunda: `This may be a problem`.
 
 #### Questionário
 1. Qual frase é a mais difícil de derrubar?
-- [ ] Dogs are always good for children.
+- [ ] Dogs are always good for children, whatever their age or home.
 - [ ] Everyone is happier with a dog.
 - [x] Having a dog seems to help some children feel calmer.
 > Seems e some dizem só o que dá para sustentar.
@@ -1156,7 +1156,7 @@ Resposta possível da segunda: `This may be a problem`.
 3. "He may well be right." O que quer dizer?
 - [x] É bem possível que ele tenha razão
 - [ ] Ele talvez esteja bem
-- [ ] Ele tem toda a razão
+- [ ] Ele tem toda a razão, sem nenhuma dúvida
 > May well é um "pode muito bem ser".
 
 ### Tópico: Kids, children, minors: o termômetro do tom
@@ -1251,7 +1251,7 @@ Respostas possíveis da terceira: `Can I get two tickets?`; `We couldn't find yo
 3. Na dúvida sobre o tom, o que fazer?
 - [x] Usar palavras neutras, como child e receive
 - [ ] Usar a palavra mais comprida
-- [ ] Usar gíria para parecer nativo
+- [ ] Usar gíria para parecer nativo e ganhar simpatia
 > O morno serve quase sempre.
 
 ### Tópico: Tudo junto: um recado, três tons
@@ -1489,7 +1489,7 @@ Respostas da segunda: an arm and a leg; the tip of the iceberg.
 
 #### Questionário
 1. Qual expressão entra primeiro na lista de usar?
-- [ ] A mais engraçada do livro
+- [ ] A mais engraçada do livro, para impressionar
 - [x] A que você já ouviu de várias pessoas
 - [ ] A mais antiga
 > Ouvir várias vezes mostra a situação e o tom.
@@ -1586,7 +1586,7 @@ Respostas possíveis da segunda: `I totally embarrassed myself at the party`; `H
 1. "That was the last straw. She quit." O que aconteceu antes?
 - [x] Muitas coisas a incomodaram, e essa foi a última
 - [ ] Ela perdeu um canudo
-- [ ] Foi o primeiro problema no emprego
+- [ ] Foi o primeiro problema no emprego, e ela não aguentou
 > É a palha que quebra as costas do camelo, a nossa gota d'água.
 2. Como dizer "paguei mico" a um americano?
 - [ ] I paid a monkey.
@@ -1673,7 +1673,7 @@ Respostas da segunda: tongue; eye, eye; chin.
 1. "We don't see eye to eye on money." Eles…
 - [ ] não se conhecem
 - [x] discordam sobre dinheiro
-- [ ] não têm dinheiro
+- [ ] não têm dinheiro para dividir
 > See eye to eye é pensar igual.
 2. No palco: "Let's give her a big hand!" O que fazer?
 - [ ] Ajudar a carregar o piano
@@ -1768,7 +1768,7 @@ Respostas possíveis da segunda: `Really? Thank you so much!`; `What a rip-off!`
 - [ ] Todo mês
 > Blue moon é coisa rara.
 3. "They're struggling to make ends meet." Qual é o problema?
-- [ ] Eles não se encontram
+- [ ] Eles não se encontram no fim do mês
 - [x] O dinheiro mal dá para o mês
 - [ ] O fim do filme é ruim
 > As duas pontas, o que entra e o que sai, precisam se encontrar.
@@ -1846,7 +1846,7 @@ Respostas da segunda: um número aproximado; dizer que economizaram onde não po
 #### Questionário
 1. "The ball is in your court." O que fazer?
 - [x] Agir, porque agora é a sua vez
-- [ ] Esperar o outro
+- [ ] Esperar o outro lado dar a resposta
 - [ ] Marcar um jogo
 > Como no tênis, quem está com a bola joga.
 2. "Let's touch base next week." A pessoa quer…
@@ -1933,7 +1933,7 @@ Respostas possíveis da segunda: `That's so kind, but opera isn't really my cup 
 - [ ] It's sunny here.
 > A pessoa está indisposta; não falou do tempo.
 2. "This song is growing on me." A pessoa…
-- [ ] odeia a música
+- [ ] odeia a música cada vez mais
 - [ ] sabe tocar a música
 - [x] gosta mais dela a cada dia
 > Grow on é conquistar aos poucos.
@@ -2018,7 +2018,7 @@ Respostas da segunda: It's the elephant in the room; I have to bite the bullet; 
 
 #### Questionário
 1. "Let's not open that can of worms." O que a pessoa propõe?
-- [ ] Ir pescar outro dia
+- [ ] Ir pescar outro dia, com mais calma
 - [ ] Jogar a lata fora
 - [x] Não mexer num assunto complicado
 > A lata aberta solta problema para todo lado.
@@ -2030,7 +2030,7 @@ Respostas da segunda: It's the elephant in the room; I have to bite the bullet; 
 3. "You're barking up the wrong tree. I wasn't even there." A pessoa…
 - [ ] pede silêncio ao cachorro
 - [x] diz que você culpou a pessoa errada
-- [ ] confessa
+- [ ] confessa, mas diz que não foi por mal
 > O bicho está em outra árvore.
 
 ### Tópico: Sick and tired: os pares que não se separam
@@ -2117,7 +2117,7 @@ Respostas da segunda: tired; sweet; sound.
 - [ ] sound and safe
 > Os pares têm ordem fixa.
 2. "She knows the ins and outs of the business." Ela…
-- [ ] entra e sai da empresa
+- [ ] entra e sai da empresa toda hora
 - [x] conhece tudo em detalhe
 - [ ] sabe onde é a porta
 > Ins and outs são os detalhes todos.
@@ -2202,13 +2202,13 @@ Respostas da segunda: If it ain't broke, don't fix it; Speak of the devil!; Rome
 
 #### Questionário
 1. "Should we try the snails?" "When in Rome!" O que a segunda pessoa acha?
-- [ ] Que é melhor ir a Roma
+- [ ] Que é melhor provar só em Roma
 - [x] Que sim, já que estamos aqui
 - [ ] Que é nojento
 > Em Roma, como os romanos.
 2. "Don't put all your eggs in one basket." Quando dizer?
 - [x] Quando alguém quer investir tudo num lugar só
-- [ ] Quando alguém vai ao mercado
+- [ ] Quando alguém vai ao mercado e compra mais do que precisa
 - [ ] Quando a cesta quebrou
 > É um conselho para dividir o risco.
 3. Alguém soltou um provérbio que você não conhece. O melhor é…
@@ -2296,7 +2296,7 @@ Respostas da segunda: I went down a rabbit hole; They moved the goalposts; He di
 > Red flag é sinal de alerta.
 2. "Every time I finish, they move the goalposts." Do que ela reclama?
 - [ ] Do campo de futebol
-- [ ] Do horário do jogo
+- [ ] Do horário do jogo, que muda toda semana
 - [x] De que mudam a exigência no meio
 > Mudar a trave de lugar é mudar a regra.
 3. Qual frase soa atual?
@@ -2374,7 +2374,7 @@ Resposta possível da terceira: `Cut to the chase, meaning get to the point?`
 #### Questionário
 1. "Prices went through the roof." Falam de aluguel, com cara feia. O que houve?
 - [ ] O telhado caiu
-- [ ] Os preços baixaram
+- [ ] Os preços baixaram de repente
 - [x] Os preços dispararam
 > A cena é subir além do teto, e a cara diz que é ruim.
 2. A expressão nova não atrapalha a conversa. O que fazer?
@@ -2385,7 +2385,7 @@ Resposta possível da terceira: `Cut to the chase, meaning get to the point?`
 3. Qual pergunta mostra melhor que você acompanhou?
 - [ ] What?
 - [x] Tighten our belts, meaning spend less?
-- [ ] Can you speak Portuguese?
+- [ ] Can you say all that again in Portuguese?
 > O palpite prova que você ouviu e pensou.
 
 ### Tópico: Tudo junto: cinco expressões, uma história
@@ -2628,11 +2628,11 @@ Uma falha, uma virada e uma cena engraçada. Nenhuma lição de moral no fim.
 > Falha contada com honestidade prende mais que sucesso.
 2. "I'd been meaning to do it for years." O que a frase diz?
 - [x] Fazia anos que queria fazer
-- [ ] Fez durante anos
+- [ ] Fez durante anos, sem desistir
 - [ ] Não sabe o que significa
 > Mean to é ter a intenção de.
 3. Travou no meio da fala. O que fazer?
-- [ ] Recomeçar do início
+- [ ] Recomeçar do início, com mais calma
 - [x] Olhar a próxima palavra e seguir
 - [ ] Pedir desculpa pelo inglês
 > Quem ouve não sabe o que você pulou.
@@ -2714,7 +2714,7 @@ Respostas possíveis da segunda parte: `So how much does it cost?`; `So what did
 > A pergunta puxa a próxima ideia.
 3. Qual é o risco de decorar palavra por palavra?
 - [x] Uma palavra esquecida derruba o resto
-- [ ] Falar com vocabulário bom demais
+- [ ] Falar com um vocabulário bom demais para a plateia
 - [ ] Acabar antes da hora
 > Quem conhece o caminho troca a palavra e segue.
 
@@ -2801,7 +2801,7 @@ Vinte segundos. O advogado do cereal é o que as pessoas vão lembrar.
 - [ ] Bad things happen with bags.
 > Um caso com data e número.
 3. Você enxerga os dois lados e não decidiu. O que dizer?
-- [ ] I have no opinion.
+- [ ] I have no opinion about this, so please ask someone else.
 - [x] I can see both sides. What worries me is the cost.
 - [ ] Next question.
 > Dizer o que preocupa já é tomar posição.
@@ -2878,7 +2878,7 @@ Respostas da primeira parte: so what (por que fecha, e o que isso muda para mim?
 > Diz por que o botão importa para a pessoa.
 2. Vão apresentar você a um grupo, e pedem para você apresentar a colega. Que ordem?
 - [x] Quem é, por que interessa a eles, o que perguntar a ela
-- [ ] Data de nascimento, endereço, cargo
+- [ ] Data de nascimento, endereço, cargo e todos os empregos antigos
 - [ ] Uma piada, e depois o nome
 > What, so what e now what, com gente.
 3. Pedem a sua opinião de surpresa. Que esqueleto?
@@ -2959,7 +2959,7 @@ Resposta possível da segunda: `I never found the watch. But I haven't been late
 > É uma cena, e todo mundo quer saber o resto.
 2. Por que não pedir desculpa pelo inglês?
 - [ ] Porque é falta de educação
-- [ ] Porque gasta tempo demais
+- [ ] Porque gasta tempo demais da apresentação
 - [x] Porque faz todos procurarem erros
 > Você muda o foco do assunto para a língua.
 3. Qual é o melhor último som de uma apresentação?
@@ -3035,7 +3035,7 @@ Respostas possíveis da primeira parte: `a map: it won't walk for you`; `a pump 
 
 #### Questionário
 1. Qual explicação serve para alguém de fora?
-- [ ] It's an asynchronous distributed ledger.
+- [ ] It's an asynchronous distributed ledger with a consensus mechanism built in.
 - [x] Think of it as a notebook that everyone can read and nobody can erase.
 - [ ] It's hard to explain.
 > Compara com algo que a pessoa conhece.
@@ -3217,7 +3217,7 @@ Resposta possível da terceira: `Let me put it another way: nobody knows who's i
 > Diz para que serve, e a pessoa completa.
 2. "What I'm trying to say is…" Quando usar?
 - [ ] Para mudar de assunto
-- [ ] Para acabar a conversa
+- [ ] Para acabar a conversa sem ofender ninguém
 - [x] Quando a frase anterior se embolou
 > É um recomeço limpo.
 3. Alguém completa: "A stapler?" O que dizer?
@@ -3305,7 +3305,7 @@ Respostas possíveis da terceira parte: `Where was I? Right, the cost.`; `I had 
 > Para a plateia, o silêncio parece ênfase.
 2. "I had a third point. It'll come back to me." O que a frase faz?
 - [x] Admite com leveza e segue
-- [ ] Encerra a apresentação
+- [ ] Encerra a apresentação mais cedo
 - [ ] Culpa a plateia
 > Sem drama, ninguém se incomoda.
 3. Sobre o "um", o que é verdade?
@@ -3390,7 +3390,7 @@ Resposta possível da segunda: `We're not a small school. We're a school where e
 1. "We looked in the car. We looked in the house. We didn't look in the fridge." Que forma é?
 - [x] Eco, quebrado na terceira
 - [ ] Pergunta e resposta
-- [ ] Comparação
+- [ ] Comparação entre dois lugares
 > We looked se repete, e a quebra acorda.
 2. Onde fica o item mais forte de uma lista de três?
 - [ ] No começo
@@ -3565,13 +3565,13 @@ Guarde esta gravação junto das outras duas, "a sua vida até aqui" e a segunda
 
 #### Questionário
 1. Você tem sete minutos e o slide não abre. O que vale mais?
-- [ ] Ler o texto no celular
+- [ ] Ler o texto no celular, sem pular nada
 - [x] O mapa com as viradas na cabeça
 - [ ] Pedir para remarcar
 > Quem conhece o caminho não depende da tela.
 2. A plateia repetiu o seu ponto errado. O que mudar?
 - [ ] A cor da camisa
-- [ ] O sotaque
+- [ ] O sotaque, que deve ter confundido as pessoas na plateia
 - [x] Dizer o ponto em uma frase, cedo, e repetir no fim
 > Se o ponto não volta, ele não foi dito com clareza.
 3. Depois da fala, você lembra de dez erros de gramática. O que fazer?
@@ -3582,7 +3582,7 @@ Guarde esta gravação junto das outras duas, "a sua vida até aqui" e a segunda
 
 # Prova: Apresentar sem roteiro no C1
 1. Falar sem roteiro é…
-- [ ] inventar tudo na hora
+- [ ] inventar tudo na hora, conforme a cara de quem está ouvindo
 - [ ] decorar cada palavra
 - [x] conhecer o caminho e escolher as palavras na hora
 > O preparo está no mapa, e não no texto.
@@ -3608,7 +3608,7 @@ Guarde esta gravação junto das outras duas, "a sua vida até aqui" e a segunda
 > Diga para que serve e siga.
 6. Deu branco. O que fazer primeiro?
 - [x] Parar em silêncio e repetir a última ideia
-- [ ] Voltar ao começo
+- [ ] Voltar ao começo e contar tudo de novo, mais devagar
 - [ ] Agradecer e sair
 > Repetir com outras palavras traz o caminho de volta.
 7. Escreva em inglês: deixe-me dizer de outro jeito.
@@ -3712,7 +3712,7 @@ Respostas da segunda parte: funda (um erro estraga o bolo); funda; larga.
 > A palavra importante volta; aí você anota.
 2. Qual primeiro livro tem mais chance de ir até o fim?
 - [x] Um que você já leu em português e amou
-- [ ] O clássico mais respeitado
+- [ ] O clássico mais respeitado pelos professores
 - [ ] O mais grosso da estante
 > Conhecer a história solta o olho.
 3. O que acontece com quem só faz leitura funda?
@@ -3789,12 +3789,12 @@ Respostas da primeira parte: no 2 (She is not alone); no 5, onde está a causa; 
 
 #### Questionário
 1. O artigo abre com a história de uma padeira. O que ela é, provavelmente?
-- [ ] O assunto principal
+- [ ] O assunto principal do artigo
 - [x] A cena que leva ao assunto
 - [ ] Um erro do jornal
 > A ideia maior costuma vir depois da cena.
 2. O que ler na volta de avião?
-- [ ] Todas as notas de rodapé
+- [ ] Todas as notas de rodapé, porque ali ficam os detalhes
 - [ ] Só o parágrafo do meio
 - [x] Começo, fim e a primeira frase de cada parágrafo
 > É onde o autor deixa o desenho.
@@ -4058,7 +4058,7 @@ Respostas da primeira parte: concedendo; acha; contando o que outros acham; acha
 
 #### Questionário
 1. "Some argue that homework builds discipline." Quem acha isso?
-- [ ] O autor, com certeza
+- [ ] O autor, que já deu a opinião dele
 - [ ] Ninguém
 - [x] Outras pessoas; espere a virada
 > Some argue costuma preparar o contrário.
@@ -4143,7 +4143,7 @@ Respostas da segunda: inferência; chute; chute.
 #### Questionário
 1. "He was honest that day." O que a frase sugere?
 - [x] Que nos outros dias nem sempre
-- [ ] Que ele é sempre honesto
+- [ ] Que ele é sempre honesto com todo mundo
 - [ ] Que era feriado
 > That day limita o elogio.
 2. Complete: I … from your face that it went badly.
@@ -4152,7 +4152,7 @@ Respostas da segunda: inferência; chute; chute.
 - [ ] suggest
 > Quem lê a pista infere.
 3. Qual conclusão tem pista? "Her suitcase was still by the door, unopened."
-- [ ] Ela odiou a viagem
+- [ ] Ela odiou a viagem e voltou antes
 - [ ] Ela perdeu o emprego
 - [x] Ela ainda não desfez a mala
 > As outras duas podem ser verdade, mas a frase não aponta para elas.
@@ -4701,7 +4701,7 @@ Respostas possíveis da segunda: `Incredibly, he forgot his own wedding`; `The w
 2. Um parágrafo tem oito frases e sete conectores. O que fazer?
 - [x] Tirar a metade e ver se fica de pé
 - [ ] Pôr mais um
-- [ ] Trocar todos por moreover
+- [ ] Trocar todos por moreover, que é mais formal
 > A ordem costura; o conector só ajuda.
 3. Depois de três frases compridas, o que cai bem?
 - [ ] Mais uma comprida
@@ -4829,7 +4829,7 @@ Respostas da primeira parte: no terceiro, com To be sure; Yet; irônico, com um 
 
 #### Questionário
 1. "I am not suggesting we throw our phones into the river." O que o autor faz aqui?
-- [ ] Muda de opinião
+- [ ] Muda de opinião no meio do parágrafo
 - [x] Impede que exagerem a ideia dele
 - [ ] Conta uma piada sem função
 > Ele fecha a porta ao espantalho.
@@ -4839,7 +4839,7 @@ Respostas da primeira parte: no terceiro, com To be sure; Yet; irônico, com um 
 - [ ] Uma estatística
 > Bonito, mas é uma pessoa só.
 3. Por onde começar a sua resposta?
-- [ ] Pela discordância mais dura
+- [ ] Pela discordância mais dura, para prender o leitor
 - [ ] Por um pedido de desculpas
 - [x] Pelo que o autor defende, com justiça
 > Quem resume bem ganha o direito de discordar.
@@ -4848,7 +4848,7 @@ Respostas da primeira parte: no terceiro, com To be sure; Yet; irônico, com um 
 
 1. Você precisa entender um artigo de dez páginas. O que fazer nos primeiros três minutos?
 - [ ] Traduzir o primeiro parágrafo
-- [ ] Ler da primeira à última linha
+- [ ] Ler da primeira à última linha, bem rápido, sem parar em nada
 - [x] Ler o começo, o fim e a primeira frase de cada parágrafo
 > Depois do mapa, o resto é conferir.
 2. Qual é o verbo principal? "The paintings stolen from the museum last spring have been found."
@@ -4877,7 +4877,7 @@ Respostas da primeira parte: no terceiro, com To be sure; Yet; irônico, com um 
 - [ ] interested
 > Nosy: curioso demais, intrometido.
 7. "Countries that eat more chocolate win more Nobel prizes, so chocolate makes you smart." O que há de errado?
-- [ ] O autor ataca uma pessoa
+- [ ] O autor ataca uma pessoa, e não a ideia
 - [x] Andar junto não prova a causa
 - [ ] Só há duas opções
 > Países ricos comem mais chocolate e pagam mais pesquisa.
@@ -4973,13 +4973,13 @@ Respostas da segunda parte: C1 Advanced (mas quem recebe pode pedir algo recente
 
 #### Questionário
 1. A universidade pede "7.0 overall, no band below 6.5". Você tirou 7.5 no total e 6.0 na escrita. Passou?
-- [ ] Sim, a média compensa
+- [ ] Sim, a média compensa a escrita
 - [x] Não, uma parte ficou abaixo
 - [ ] Só se for o Academic
 > Nada abaixo de 6.5 vale para cada parte.
 2. Quem decide até quando aceita um certificado de Cambridge?
 - [ ] O professor
-- [ ] Ninguém pode decidir
+- [ ] Ninguém, porque ele vale para sempre
 - [x] A instituição que recebe
 > O papel não vence, mas a exigência é de cada lugar.
 3. Você vai fazer mestrado fora. Que IELTS costuma ser pedido?
@@ -5056,7 +5056,7 @@ Respostas da segunda: a escrita, abaixo de 6.5; na escrita, e só nela.
 
 #### Questionário
 1. Quem tira 5.5 no IELTS está reprovado?
-- [ ] Sim
+- [ ] Sim, porque é preciso tirar pelo menos 6.0 para passar
 - [ ] Só na versão Academic
 - [x] Não: o IELTS dá um número, e quem pediu decide
 > Não existe reprovação no IELTS.
@@ -5179,7 +5179,7 @@ Resposta da segunda: a 2; such mistakes aponta para as datas erradas.
 3. Travou numa questão há dois minutos. O que fazer?
 - [ ] Ficar até resolver
 - [x] Marcar, seguir e voltar no fim
-- [ ] Reler o texto inteiro
+- [ ] Reler o texto inteiro com mais calma
 > Todas costumam valer o mesmo; a próxima pode ser fácil.
 
 ### Tópico: Use of English: a gramática em corrida
@@ -5350,7 +5350,7 @@ Respostas da segunda: Wednesday, de manhã cedo; thirty dollars.
 
 #### Questionário
 1. O áudio diz exatamente a palavra da opção B. O que pensar?
-- [ ] É a B, com certeza
+- [ ] É a B, com certeza, porque ouvi a palavra
 - [ ] A prova tem erro
 - [x] Pode ser isca; o sentido decide
 > A opção certa costuma vir com outras palavras.
@@ -5451,7 +5451,7 @@ Respostas da primeira parte: um serviço, com posição clara (pesa mais ou não
 #### Questionário
 1. "Discuss both views and give your opinion." O aluno escreveu só a opinião. O que acontece?
 - [x] Perde nota por não responder a tudo
-- [ ] Nada, se o inglês for bom
+- [ ] Nada, se o inglês for bom e a opinião for clara
 - [ ] Ganha por ser direto
 > Eram três serviços.
 2. Qual começo é melhor?
@@ -5754,17 +5754,17 @@ Respostas da última parte: cansa e não sobra tempo de corrigir; é para treina
 
 #### Questionário
 1. O simulado saiu com nota de B1. O que fazer?
-- [ ] Fazer a prova em oito semanas assim mesmo
+- [ ] Fazer a prova em oito semanas assim mesmo, com mais dicas
 - [x] Estudar inglês por mais tempo e marcar depois
 - [ ] Decorar respostas prontas
 > O plano mostra o que você sabe; não troca de nível.
 2. O que vale mais?
-- [ ] Cinco simulados sem correção
+- [ ] Cinco simulados seguidos, sem correção
 - [ ] Quarenta vídeos de dicas
 - [x] Um simulado corrigido com calma
 > O ponto novo nasce na correção.
 3. Durante o plano, o que fazer com livros e podcasts?
-- [ ] Parar até o dia da prova
+- [ ] Parar até o dia da prova, para focar
 - [x] Continuar um pouco, todo dia
 - [ ] Trocar por mais gramática
 > É o inglês de verdade que sustenta a nota.
@@ -5888,7 +5888,7 @@ E, agora, uma coisa que nenhuma prova mede. Lá no A1, você aprendeu a dizer o 
 1. Qual é a primeira coisa a fazer antes de pagar uma prova?
 - [ ] Comprar um livro de dicas
 - [x] Ver na página de quem pediu o que eles aceitam
-- [ ] Escolher a prova mais famosa
+- [ ] Escolher a prova mais famosa, que serve em qualquer lugar
 > Prova, nota, prazo e versão: quem recebe é que decide.
 2. Quem tira 170 na prova C1 Advanced recebe:
 - [x] um certificado de B2

@@ -54,7 +54,7 @@
         {
          "pergunta": "Qual atividade treina a memória?",
          "opcoes": [
-          "Reler a lista três vezes",
+          "Reler a lista três vezes, com toda a atenção",
           "Sublinhar as palavras novas",
           "Fechar o caderno e tentar dizer"
          ],
@@ -178,7 +178,7 @@
          "pergunta": "Quem lê bem e entende pouco do que ouve deve fazer o quê?",
          "opcoes": [
           "Ouvir áudios mais fáceis que a leitura, todos os dias",
-          "Parar de ler por um tempo",
+          "Parar de ler por um tempo, para o ouvido alcançar a leitura",
           "Ouvir só áudios difíceis, para acostumar"
          ],
          "certa": 0,
@@ -219,7 +219,7 @@
          "pergunta": "Você vai viajar em três meses. O que estudar primeiro?",
          "opcoes": [
           "Frases de aeroporto, hotel, comida e transporte",
-          "Todos os tempos verbais, em ordem",
+          "Todos os tempos verbais, em ordem, para não errar lá",
           "Vocabulário de negócios e de reuniões"
          ],
          "certa": 0,
@@ -266,7 +266,7 @@
          "opcoes": [
           "Pelo que cabe até no dia mais corrido",
           "Pelo que cabe no domingo",
-          "Pelo máximo que você aguenta"
+          "Pelo máximo que você aguenta, para render mais"
          ],
          "certa": 0,
          "explicacao": "A rotina que sobrevive aos dias ruins é a que continua."
@@ -274,7 +274,7 @@
         {
          "pergunta": "Você tem 30 minutos hoje. Qual divisão rende mais?",
          "opcoes": [
-          "30 minutos de gramática",
+          "30 minutos de gramática, sem trocar de assunto",
           "Revisar, um tópico novo, ouvir e falar",
           "30 minutos de lista de palavras"
          ],
@@ -377,7 +377,7 @@
          "pergunta": "Num texto de 100 palavras, você não conhecia 20. O que fazer?",
          "opcoes": [
           "Trocar por um texto mais fácil",
-          "Procurar as 20 no dicionário",
+          "Procurar as 20 no dicionário, uma por uma",
           "Ler em voz alta até entender"
          ],
          "certa": 0,
@@ -508,7 +508,7 @@
         {
          "pergunta": "Qual trecho serve para começar o shadowing?",
          "opcoes": [
-          "Um filme inteiro, sem legenda",
+          "Um filme inteiro, sem legenda, para pegar o ritmo",
           "30 segundos com o texto na frente",
           "Um noticiário ao vivo, no rádio"
          ],
@@ -545,7 +545,7 @@
          "opcoes": [
           "Diz the thing for the rain e segue",
           "Fala em português",
-          "Para e procura no dicionário"
+          "Para e procura a palavra certa no dicionário"
          ],
          "certa": 0,
          "explicacao": "A outra pessoa entende e ainda diz a palavra para você."
@@ -563,7 +563,7 @@
         {
          "pergunta": "Qual é um bom alvo para a pronúncia?",
          "opcoes": [
-          "Não ter nenhum sotaque",
+          "Não ter nenhum sotaque, como um nativo",
           "Ser entendido sem esforço",
           "Falar rápido"
          ],
@@ -598,7 +598,7 @@
         {
          "pergunta": "Qual erro merece ir para o caderno?",
          "opcoes": [
-          "Todos, para não perder nenhum",
+          "Todos, até os pequenos, para não perder nenhum",
           "Nenhum, para não desanimar",
           "O que se repete ou muda o sentido"
          ],
@@ -618,7 +618,7 @@
         {
          "pergunta": "O que fazer com os erros anotados?",
          "opcoes": [
-          "Reler a lista toda no fim do ano",
+          "Reler a lista toda no fim do ano, de uma vez só",
           "Transformar em perguntas e revisar",
           "Apagar assim que forem corrigidos"
          ],
@@ -663,7 +663,7 @@
         {
          "pergunta": "A IA explicou uma regra, e você achou estranho. O que faz?",
          "opcoes": [
-          "Acredita, porque ela sabe inglês",
+          "Acredita, porque ela sabe mais inglês do que você",
           "Nunca mais usa",
           "Confere num dicionário ou numa gramática"
          ],
@@ -786,7 +786,7 @@
        "pergunta": "O que é shadowing?",
        "opcoes": [
         "Ouvir o mesmo áudio antes de dormir",
-        "Traduzir em voz alta enquanto ouve",
+        "Traduzir em voz alta enquanto ouve, frase por frase",
         "Falar junto com o áudio, logo atrás dele"
        ],
        "certa": 2,
@@ -812,7 +812,7 @@
        "opcoes": [
         "O seu nome completo e a sua cidade",
         "O seu nível, a situação e quando corrigir",
-        "A lista de todas as regras que você sabe"
+        "A lista de todas as regras de gramática que você sabe"
        ],
        "certa": 1,
        "explicacao": "Com isso ela fala no ponto certo e não interrompe a cada frase."
@@ -984,7 +984,7 @@
          "opcoes": [
           "Ficam iguais às fortes",
           "Encolhem e perdem clareza",
-          "Ficam mais altas"
+          "Ficam mais altas, para compensar"
          ],
          "certa": 1,
          "explicacao": "É esse contraste que dá o ritmo da língua."
@@ -1093,7 +1093,7 @@
         {
          "pergunta": "Como achar o som de /ɪ/ a partir do português?",
          "opcoes": [
-          "Dizer o nosso i com mais força",
+          "Dizer o nosso i com mais força e a boca bem esticada",
           "Dizer o nosso i por mais tempo",
           "Parar no meio do caminho entre o ê e o i"
          ],
@@ -1319,7 +1319,7 @@
          "pergunta": "Como conferir se o TH está certo?",
          "opcoes": [
           "Ele sai igual a um F",
-          "A língua bate atrás dos dentes",
+          "A língua bate atrás dos dentes, como no nosso T",
           "Dá para ver a ponta da língua no espelho"
          ],
          "certa": 2,
@@ -1376,7 +1376,7 @@
          "opcoes": [
           "Enrolada para trás, sem encostar",
           "Entre os dentes, à mostra",
-          "Batendo atrás dos dentes"
+          "Batendo atrás dos dentes, como no R de caro"
          ],
          "certa": 0,
          "explicacao": "É o R caipira, com os lábios um pouco arredondados."
@@ -1486,7 +1486,7 @@
         {
          "pergunta": "Como achar o T limpo a partir do português?",
          "opcoes": [
-          "Dizer chá e trocar a vogal",
+          "Dizer chá e só trocar a vogal do fim",
           "Usar em tia o mesmo T de tua",
           "Morder a língua"
          ],
@@ -1769,7 +1769,7 @@
         {
          "pergunta": "Para que serve estudar as emendas, antes de tudo?",
          "opcoes": [
-          "Para falar mais rápido",
+          "Para falar tão rápido quanto um nativo",
           "Para escrever mensagens",
           "Para entender a fala real"
          ],
@@ -1863,7 +1863,7 @@
          "opcoes": [
           "Gravar uma leitura",
           "Entender a história",
-          "Decorar as frases"
+          "Decorar as frases mais difíceis"
          ],
          "certa": 1,
          "explicacao": "Sem entender, não dá para saber o que merece força."
@@ -7338,7 +7338,7 @@
         {
          "pergunta": "\"Where's your sister?\" \"She's gone to the store.\" Onde ela está?",
          "opcoes": [
-          "Em casa, já voltou",
+          "Em casa, já voltou do mercado com as compras",
           "No mercado, ou a caminho dele",
           "Nunca foi ao mercado"
          ],
@@ -7675,7 +7675,7 @@
         {
          "pergunta": "Precisa de had em \"I woke up, took a shower and left\"?",
          "opcoes": [
-          "Sim, em todas as ações",
+          "Sim, em todas as ações, porque são passadas",
           "Não, a sequência já mostra a ordem",
           "Sim, só na última"
          ],
@@ -7722,7 +7722,7 @@
         {
          "pergunta": "\"Unless you hurry, you'll miss the bus.\" O que quer dizer?",
          "opcoes": [
-          "Se você correr, vai perder o ônibus",
+          "Se você correr demais, vai perder o ônibus",
           "Você já perdeu o ônibus",
           "Se você não correr, vai perder o ônibus"
          ],
@@ -7845,7 +7845,7 @@
          "pergunta": "Uma placa diz \"Credit cards are not accepted\". O que quer dizer?",
          "opcoes": [
           "Não se aceita cartão de crédito",
-          "O cartão não foi entregue",
+          "O cartão de crédito não foi entregue",
           "O cartão de crédito acabou"
          ],
          "certa": 0,
@@ -7901,7 +7901,7 @@
          "pergunta": "\"The road is being repaired.\" O que fazer?",
          "opcoes": [
           "Procurar outro caminho, porque a obra é agora",
-          "Passar tranquilo, porque a obra acabou",
+          "Passar tranquilo, porque a obra já acabou faz tempo",
           "Esperar o ano que vem"
          ],
          "certa": 0,
@@ -8004,7 +8004,7 @@
          "opcoes": [
           "O amigo",
           "O irmão do amigo",
-          "Eu"
+          "Eu, que falo do amigo"
          ],
          "certa": 1,
          "explicacao": "Whose liga o amigo ao que é dele."
@@ -8163,7 +8163,7 @@
          "pergunta": "\"That can't be Maria. She's in Paris.\" Quem fala…",
          "opcoes": [
           "tem quase certeza de que não é a Maria",
-          "proíbe a Maria de estar ali",
+          "proíbe a Maria de estar ali naquele momento",
           "acha que talvez seja a Maria"
          ],
          "certa": 0,
@@ -8294,7 +8294,7 @@
        "pergunta": "\"Your car is being washed.\" O que acontece com o carro?",
        "opcoes": [
         "Já foi lavado",
-        "Vai ser lavado amanhã",
+        "Vai ser lavado amanhã cedo",
         "Está sendo lavado agora"
        ],
        "certa": 2,
@@ -8377,7 +8377,7 @@
         {
          "pergunta": "Qual frase está certa?",
          "opcoes": [
-          "I have many works today.",
+          "I have so many works to do today.",
           "I have much jobs today.",
           "I have a lot of work today."
          ],
@@ -8423,7 +8423,7 @@
          "pergunta": "\"Hybrid, two days on-site.\" Como é o trabalho?",
          "opcoes": [
           "Tudo de casa",
-          "Tudo no escritório",
+          "Tudo no escritório, com dois dias de folga",
           "Dois dias no escritório, o resto de casa"
          ],
          "certa": 2,
@@ -8467,7 +8467,7 @@
         {
          "pergunta": "Qual linha é a mais forte?",
          "opcoes": [
-          "Responsible for the kitchen",
+          "Responsible for the kitchen and for many other tasks",
           "I was a very good cook",
           "Prepared 150 meals a day with a team of four"
          ],
@@ -8524,7 +8524,7 @@
          "opcoes": [
           "I am a very good and nice person.",
           "I have five years of experience in customer service.",
-          "I need this job urgently."
+          "I need this job urgently, because I have many bills to pay."
          ],
          "certa": 1,
          "explicacao": "Diz quem você é, com algo que interessa à vaga."
@@ -8543,7 +8543,7 @@
          "pergunta": "O que a mensagem traz que o currículo não traz?",
          "opcoes": [
           "Por que você combina com esta vaga",
-          "A lista de todos os empregos",
+          "A lista de todos os empregos, com as datas",
           "A sua data de nascimento"
          ],
          "certa": 0,
@@ -8577,7 +8577,7 @@
         {
          "pergunta": "Qual é o melhor começo?",
          "opcoes": [
-          "Well, I was born in 1990, in a small town…",
+          "Well, I was born in 1990, in a small town near the mountains…",
           "I don't know, what do you want to know?",
           "I'm a receptionist at a hotel, and I train new staff."
          ],
@@ -8599,7 +8599,7 @@
          "opcoes": [
           "Para encher o tempo",
           "Para puxar uma pergunta que você sabe responder",
-          "Para mostrar que não gosta do trabalho atual"
+          "Para mostrar que você não gosta do trabalho atual"
          ],
          "certa": 1,
          "explicacao": "É o gancho: a próxima pergunta já está preparada."
@@ -8644,7 +8644,7 @@
          "opcoes": [
           "Ela é religiosa",
           "Dá para confiar nela",
-          "Ela é relaxada"
+          "Ela é relaxada com o trabalho"
          ],
          "certa": 1,
          "explicacao": "Rely on é contar com alguém."
@@ -8654,7 +8654,7 @@
          "opcoes": [
           "I'm good with numbers. I found an error of 3,000 dollars last year.",
           "I'm good with numbers, really very good.",
-          "Everybody says I'm good with numbers."
+          "Everybody at work says I'm good with numbers, even my boss and my friends."
          ],
          "certa": 0,
          "explicacao": "O fato fala mais alto que o elogio."
@@ -8686,7 +8686,7 @@
         {
          "pergunta": "\"Describe a situation where you made a mistake.\" O que contar?",
          "opcoes": [
-          "Que você nunca erra",
+          "Que você nunca erra, porque confere tudo duas vezes",
           "Um erro seu, como consertou e o que aprendeu",
           "Um erro do seu chefe"
          ],
@@ -8697,7 +8697,7 @@
          "pergunta": "Por que dizer I em vez de we na parte da ação?",
          "opcoes": [
           "Porque we é informal",
-          "Porque we é erro de gramática",
+          "Porque we é erro de gramática nesse tipo de frase",
           "Porque querem saber o que você fez"
          ],
          "certa": 2,
@@ -8707,7 +8707,7 @@
          "pergunta": "Qual frase é o R?",
          "opcoes": [
           "In the end, the customer came back the next week.",
-          "The customer was very angry.",
+          "The customer was very angry because the phone was broken.",
           "I listened and offered a new product."
          ],
          "certa": 0,
@@ -8806,7 +8806,7 @@
          "pergunta": "\"Three months' notice\" quer dizer…",
          "opcoes": [
           "três meses de férias",
-          "três meses de experiência",
+          "três meses de experiência antes do contrato",
           "avisar três meses antes de sair"
          ],
          "certa": 2,
@@ -8850,7 +8850,7 @@
         {
          "pergunta": "\"Well, I'll let you go.\" O que a pessoa está dizendo?",
          "opcoes": [
-          "Você está demitido",
+          "Você está demitido, mas sem ressentimento",
           "Vamos encerrar a conversa, com simpatia",
           "Pode sair do prédio"
          ],
@@ -8871,7 +8871,7 @@
          "pergunta": "\"It took me a month to learn this.\" O que quer dizer?",
          "opcoes": [
           "Peguei um mês de folga",
-          "Aprendi isso no mês passado",
+          "Aprendi isso só no fim do mês passado",
           "Levei um mês para aprender isso"
          ],
          "certa": 2,
@@ -8906,7 +8906,7 @@
          "pergunta": "\"I'm behind schedule.\" O que quer dizer?",
          "opcoes": [
           "Estou atrasado em relação ao prazo",
-          "Estou adiantado",
+          "Estou adiantado e vou terminar antes",
           "Estou sentado atrás"
          ],
          "certa": 0,
@@ -8960,7 +8960,7 @@
         {
          "pergunta": "\"Would you mind waiting?\" \"Not at all.\" A pessoa vai esperar?",
          "opcoes": [
-          "Não, ela recusou",
+          "Não, ela recusou com educação",
           "Sim, ela não se importa",
           "Ela não entendeu"
          ],
@@ -8981,7 +8981,7 @@
          "pergunta": "O chefe pede mais uma tarefa, e a sua agenda está cheia. O que dizer?",
          "opcoes": [
           "I can do it, but the report will be late. Which is more important?",
-          "Yes, of course!, e não dormir",
+          "Yes, of course!, e ficar até de madrugada para dar conta das duas coisas",
           "That's not my job."
          ],
          "certa": 0,
@@ -9064,7 +9064,7 @@
        "opcoes": [
         "é obrigatório",
         "ajuda, mas não é obrigatório",
-        "vai ser ensinado"
+        "vai ser ensinado nos primeiros dias"
        ],
        "certa": 1,
        "explicacao": "A plus é um ponto a mais."
@@ -9072,7 +9072,7 @@
       {
        "pergunta": "Qual linha fica melhor num currículo?",
        "opcoes": [
-        "I was responsible for many things",
+        "I was responsible for many important things",
         "Good worker, very motivated",
         "Trained 12 new employees in one year"
        ],
@@ -9093,7 +9093,7 @@
        "pergunta": "Na resposta sobre ponto fraco, o que não pode faltar?",
        "opcoes": [
         "Uma piada",
-        "A opinião do seu chefe",
+        "A opinião do seu chefe sobre você",
         "O que você faz para melhorar"
        ],
        "certa": 2,
@@ -9326,7 +9326,7 @@
          "opcoes": [
           "Parar e voltar",
           "Deixar passar e seguir o assunto",
-          "Ligar a legenda em português"
+          "Ligar a legenda em português até o fim"
          ],
          "certa": 1,
          "explicacao": "A primeira volta é só para o assunto."
@@ -9335,7 +9335,7 @@
          "pergunta": "Você não reconheceu \"used to\", que já sabia ler. Qual é o remédio?",
          "opcoes": [
           "Ditado e repetição daquele trecho",
-          "Mais listas de vocabulário",
+          "Mais listas de vocabulário, com tradução",
           "Trocar de podcast"
          ],
          "certa": 0,
@@ -9344,7 +9344,7 @@
         {
          "pergunta": "Por que evitar a legenda em português?",
          "opcoes": [
-          "Porque ela tem erros",
+          "Porque ela tem erros e corta metade das falas",
           "Porque cansa a vista",
           "Porque o cérebro lê em vez de ouvir"
          ],
@@ -9546,7 +9546,7 @@
         {
          "pergunta": "Você ficou sem assunto aos 20 segundos. Qual degrau ajuda mais?",
          "opcoes": [
-          "Repetir a opinião",
+          "Repetir a opinião com outras palavras",
           "Contar um exemplo da sua vida",
           "Mudar de tema"
          ],
@@ -9622,7 +9622,7 @@
          "pergunta": "O que é fluência, nesta trilha?",
          "opcoes": [
           "Falar rápido",
-          "Falar sem nenhum erro",
+          "Falar sem nenhum erro e sem sotaque",
           "Seguir falando, mesmo quando erra"
          ],
          "certa": 2,
@@ -9743,7 +9743,7 @@
          "pergunta": "\"Singer to marry in July.\" O que quer dizer?",
          "opcoes": [
           "A cantora ou o cantor vai se casar em julho",
-          "Casou-se em julho",
+          "A cantora ou o cantor se casou em julho passado",
           "Casa-se todo mês de julho"
          ],
          "certa": 0,
@@ -9819,7 +9819,7 @@
         {
          "pergunta": "Quando vale abrir o dicionário?",
          "opcoes": [
-          "A cada palavra nova",
+          "A cada palavra nova, para não perder nenhum detalhe",
           "Quando a palavra se repete ou trava o texto",
           "Nunca"
          ],
@@ -9921,7 +9921,7 @@
          "pergunta": "O que está errado em \"It was late, we took a taxi\"?",
          "opcoes": [
           "Duas frases emendadas só com vírgula",
-          "O verbo take",
+          "O verbo take, que devia estar no presente",
           "A palavra late"
          ],
          "certa": 0,
@@ -9930,7 +9930,7 @@
         {
          "pergunta": "Quando começar um parágrafo novo?",
          "opcoes": [
-          "A cada três linhas",
+          "A cada três linhas, mais ou menos",
           "Quando muda a ideia",
           "Só no fim do texto"
          ],
@@ -10080,7 +10080,7 @@
          "opcoes": [
           "Para mudar de opinião no fim",
           "Porque responder a ele deixa o texto mais convincente",
-          "Para o texto ficar mais longo"
+          "Para o texto ficar mais longo e chegar ao número de palavras"
          ],
          "certa": 1,
          "explicacao": "Quem entende o contrário e responde parece justo."
@@ -10099,7 +10099,7 @@
          "pergunta": "O que sobra em \"In my opinion, I think it's wrong\"?",
          "opcoes": [
           "A vírgula",
-          "A palavra wrong",
+          "A palavra wrong, que repete a opinião",
           "Uma das duas formas de dar opinião"
          ],
          "certa": 2,
@@ -10227,7 +10227,7 @@
       {
        "pergunta": "\"Five rescued from river.\" O que a manchete diz?",
        "opcoes": [
-        "Cinco pessoas salvaram um rio",
+        "Cinco pessoas salvaram um rio da poluição",
         "Cinco pessoas foram resgatadas de um rio",
         "Cinco pessoas vão ao rio"
        ],
@@ -10247,7 +10247,7 @@
       {
        "pergunta": "\"The hotel is modern, but it has no soul.\" O autor…",
        "opcoes": [
-        "adorou o hotel",
+        "adorou o hotel por ser moderno",
         "não foi ao hotel",
         "não gostou tanto do hotel"
        ],
@@ -10348,7 +10348,7 @@
          "opcoes": [
           "Se a mão está suja porque você mexeu na terra há pouco",
           "Se você gosta de jardim",
-          "Se você vai mexer na terra amanhã"
+          "Se você vai mexer na terra amanhã, já que gosta de jardim"
          ],
          "certa": 0,
          "explicacao": "A ação acabou de parar e deixou marca."
@@ -10413,7 +10413,7 @@
          "pergunta": "\"Who's been drinking my juice?\" O que a pessoa vê?",
          "opcoes": [
           "A garrafa com menos suco do que antes",
-          "A garrafa vazia, sem dúvida",
+          "A garrafa vazia, sem nenhuma gota de suco",
           "Uma garrafa nova"
          ],
          "certa": 0,
@@ -10461,7 +10461,7 @@
          "opcoes": [
           "Porque passou um tempo mexendo no carro",
           "Porque o carro caiu",
-          "Porque ia consertar o carro depois"
+          "Porque ia consertar o carro depois do almoço"
          ],
          "certa": 0,
          "explicacao": "Had been fixing é a atividade que explica o estado."
@@ -10517,7 +10517,7 @@
          "pergunta": "\"Will you be needing the printer?\" Por que perguntar assim?",
          "opcoes": [
           "Para saber o plano sem pressionar",
-          "Porque a impressora quebrou",
+          "Porque a impressora quebrou de novo hoje",
           "Para dar uma ordem"
          ],
          "certa": 0,
@@ -10564,7 +10564,7 @@
          "opcoes": [
           "Ele viu a placa e parou",
           "Ele não viu a placa e não parou",
-          "Ele ainda pode parar"
+          "Ele ainda pode parar, se vir a placa"
          ],
          "certa": 1,
          "explicacao": "As duas metades falam do que não aconteceu."
@@ -10618,7 +10618,7 @@
          "pergunta": "\"We could have taken the train.\" O que isso conta?",
          "opcoes": [
           "Dava para ir de trem, mas não fomos",
-          "Fomos de trem",
+          "Fomos de trem, porque era o jeito mais fácil",
           "É proibido ir de trem"
          ],
          "certa": 0,
@@ -10675,7 +10675,7 @@
          "opcoes": [
           "manda ela perder o trem",
           "tem quase certeza de que ela perdeu o trem",
-          "acha que ela vai perder o trem amanhã"
+          "acha que ela vai perder o trem amanhã de manhã"
          ],
          "certa": 1,
          "explicacao": "Must have é dedução forte sobre o que já aconteceu."
@@ -10694,7 +10694,7 @@
          "pergunta": "O arquivo sumiu, e você não quer acusar ninguém. O que diz?",
          "opcoes": [
           "It might have been deleted by mistake.",
-          "You must have deleted it.",
+          "You must have deleted it without checking.",
           "Who was it?"
          ],
          "certa": 0,
@@ -10750,7 +10750,7 @@
          "pergunta": "\"If she spoke Spanish, they would have hired her.\" Ela fala espanhol?",
          "opcoes": [
           "Não, e por isso não foi contratada",
-          "Sim, e foi contratada",
+          "Sim, e foi contratada por causa disso",
           "Vai aprender amanhã"
          ],
          "certa": 0,
@@ -10787,7 +10787,7 @@
          "pergunta": "\"I wish I had gone.\" A pessoa foi?",
          "opcoes": [
           "Não, e se arrepende",
-          "Sim, e gostou",
+          "Sim, e gostou do passeio",
           "Ainda vai"
          ],
          "certa": 0,
@@ -10863,7 +10863,7 @@
          "pergunta": "Numa ata, por que escrever \"He said the price was final\"?",
          "opcoes": [
           "Para mostrar que você concorda",
-          "Porque o preço mudou depois",
+          "Porque o preço mudou depois da reunião, e ele sabia",
           "Para deixar claro que a afirmação é dele"
          ],
          "certa": 2,
@@ -10965,7 +10965,7 @@
          "pergunta": "\"She denied taking the file.\" O que ela disse?",
          "opcoes": [
           "Que ia pegar o arquivo",
-          "Que pegou o arquivo",
+          "Que pegou o arquivo sem querer",
           "Que não pegou o arquivo"
          ],
          "certa": 2,
@@ -11010,7 +11010,7 @@
         {
          "pergunta": "\"We had our house painted.\" Quem pintou?",
          "opcoes": [
-          "Nós mesmos",
+          "Nós mesmos, num fim de semana",
           "Outra pessoa, a nosso pedido",
           "Ninguém, ainda"
          ],
@@ -11122,7 +11122,7 @@
          "pergunta": "\"I never got around to reading it.\" O que aconteceu?",
          "opcoes": [
           "Li dando voltas",
-          "Li muitas vezes",
+          "Li muitas vezes, sem me cansar",
           "Nunca achei tempo para ler"
          ],
          "certa": 2,
@@ -11198,7 +11198,7 @@
         {
          "pergunta": "O que anotar ao achar uma palavra nova?",
          "opcoes": [
-          "Só a tradução",
+          "Só a tradução, para a lista ficar curta",
           "A letra em que ela começa",
           "A palavra com a vizinha, numa frase"
          ],
@@ -11244,7 +11244,7 @@
          "pergunta": "\"If I hadn't met her, I wouldn't be here.\" Onde estão os tempos?",
          "opcoes": [
           "Condição no passado, resultado hoje",
-          "As duas coisas no passado",
+          "Condição no passado, resultado no passado",
           "As duas coisas no futuro"
          ],
          "certa": 0,
@@ -11253,7 +11253,7 @@
         {
          "pergunta": "Ao ouvir a gravação antiga, por que anotar também algo bom?",
          "opcoes": [
-          "Para não precisar gravar de novo",
+          "Para não precisar gravar de novo no mês que vem",
           "Porque o erro não importa",
           "Porque saber o que funciona ajuda a repetir"
          ],
@@ -11334,7 +11334,7 @@
       {
        "pergunta": "\"They called off the meeting and suggested a new date.\" O que aconteceu?",
        "opcoes": [
-        "Adiaram a reunião e recusaram outra data",
+        "Adiaram a reunião e recusaram qualquer outra data",
         "Cancelaram a reunião e sugeriram outra data",
         "Ligaram para a reunião na data nova"
        ],
@@ -11384,7 +11384,7 @@
          "pergunta": "Qual frase diz aonde a reunião quer chegar?",
          "opcoes": [
           "By the end of the call, I'd like us to have a decision.",
-          "Thanks for making the time.",
+          "Thanks for making the time to be here on such a busy Monday.",
           "Can you all hear me?"
          ],
          "certa": 0,
@@ -11450,7 +11450,7 @@
          "opcoes": [
           "OK, someone will do it soon.",
           "So, Leo will send the file by Monday.",
-          "We talked about many things today."
+          "We talked about many important things today."
          ],
          "certa": 1,
          "explicacao": "Tem quem, o quê e até quando."
@@ -11495,7 +11495,7 @@
          "opcoes": [
           "Para pedir que a Ana repita",
           "Para retomar um ponto que já passou",
-          "Para voltar ao começo da reunião"
+          "Para voltar ao começo da reunião com todos"
          ],
          "certa": 1,
          "explicacao": "Liga a sua ideia a uma fala anterior."
@@ -11503,7 +11503,7 @@
         {
          "pergunta": "Qual é o melhor momento para entrar?",
          "opcoes": [
-          "No meio de um número",
+          "No meio de um número, para corrigir a conta na hora",
           "Só no fim da reunião",
           "No fim de uma frase, quando a pessoa respira"
          ],
@@ -11539,7 +11539,7 @@
          "pergunta": "\"I'm not sure I agree.\" O que a pessoa está dizendo?",
          "opcoes": [
           "Que não entendeu",
-          "Que concorda, com sono",
+          "Que concorda, mas está com sono",
           "Que discorda, com educação"
          ],
          "certa": 2,
@@ -11559,7 +11559,7 @@
          "pergunta": "Por que começar repetindo a ideia do outro?",
          "opcoes": [
           "Porque quem se sente ouvido escuta melhor",
-          "Para ganhar a discussão no cansaço",
+          "Para ganhar a discussão vencendo o outro no cansaço",
           "Porque é regra de gramática"
          ],
          "certa": 0,
@@ -11595,7 +11595,7 @@
         {
          "pergunta": "O cliente inglês diz: \"We might want to rethink the title.\" O que fazer?",
          "opcoes": [
-          "Nada, ele só estava pensando alto",
+          "Nada, porque ele só estava pensando alto e não pediu nada",
           "Perguntar se ele gostou das cores",
           "Mudar o título, ou perguntar se é isso que ele quer"
          ],
@@ -11616,7 +11616,7 @@
          "pergunta": "Quando não amaciar?",
          "opcoes": [
           "Quando há perigo ou urgência",
-          "Quando se fala com o chefe",
+          "Quando se fala com o chefe em público",
           "Quando o e-mail é curto"
          ],
          "certa": 0,
@@ -11652,7 +11652,7 @@
          "opcoes": [
           "So, it all started three years ago…",
           "I'd recommend hiring a second driver.",
-          "I don't know if this is good, but…"
+          "I don't know if this is a good idea, but…"
          ],
          "certa": 1,
          "explicacao": "A resposta primeiro; a história, se precisar, depois."
@@ -11672,7 +11672,7 @@
          "opcoes": [
           "Could we try it for one month?",
           "So, yeah, that's it.",
-          "Think about it, maybe."
+          "Think about it, maybe, when you can."
          ],
          "certa": 0,
          "explicacao": "É pequeno, claro e dá para responder com sim ou não."
@@ -11706,7 +11706,7 @@
         {
          "pergunta": "Um e-mail diz \"$1.500\". O que fazer?",
          "opcoes": [
-          "Pagar mil e quinhentos sem perguntar",
+          "Pagar mil e quinhentos, porque o ponto separa os milhares",
           "Confirmar, porque em inglês o ponto separa os centavos",
           "Ignorar os zeros"
          ],
@@ -11838,7 +11838,7 @@
         {
          "pergunta": "Qual elogio ensina mais?",
          "opcoes": [
-          "Good job!",
+          "Good job! You always do a great job, really!",
           "You're the best!",
           "The summary on page one saved me an hour."
          ],
@@ -11875,7 +11875,7 @@
          "opcoes": [
           "No way!",
           "What matters most to you: price or delivery?",
-          "OK, how much?"
+          "OK, how much do you want? I can go down a lot."
          ],
          "certa": 1,
          "explicacao": "Descobrir o motivo abre outras saídas além do preço."
@@ -11929,7 +11929,7 @@
         {
          "pergunta": "\"If you ordered more, we'd consider a discount.\" O que ela prometeu?",
          "opcoes": [
-          "Um desconto",
+          "Um desconto no próximo pedido",
           "Um pedido maior",
           "Nada, ainda está sondando"
          ],
@@ -11986,7 +11986,7 @@
          "pergunta": "\"Could you meet us halfway?\" O que se pede?",
          "opcoes": [
           "Que cada lado ceda um pouco",
-          "Um encontro na estrada",
+          "Um encontro no meio da estrada",
           "A metade do preço"
          ],
          "certa": 0,
@@ -12005,7 +12005,7 @@
         {
          "pergunta": "Por que repetir tudo no fim?",
          "opcoes": [
-          "Para pedir mais um desconto",
+          "Para pedir mais um desconto antes do aperto de mão",
           "Para achar mal-entendidos antes de escrever",
           "Para treinar o sotaque"
          ],
@@ -12040,7 +12040,7 @@
         {
          "pergunta": "O comprador diz rápido \"fifteen\" ou \"fifty\", você não sabe. O que faz?",
          "opcoes": [
-          "Segue e confere no contrato",
+          "Segue e confere no contrato, para não interromper",
           "Escolhe o que é melhor para você",
           "Para e pergunta qual dos dois ele disse"
          ],
@@ -12141,7 +12141,7 @@
       {
        "pergunta": "\"We reached a compromise.\" O que aconteceu?",
        "opcoes": [
-        "Marcaram outra reunião",
+        "Marcaram um compromisso para outro dia",
         "Um lado ganhou tudo",
         "Os dois lados cederam um pouco"
        ],
@@ -12202,7 +12202,7 @@
         {
          "pergunta": "O que é ouvir com lupa?",
          "opcoes": [
-          "Ouvir meia hora lavando louça",
+          "Ouvir meia hora por dia, sem parar, lavando a louça",
           "Ouvir com o volume alto",
           "Trabalhar três minutos, com texto, várias vezes"
          ],
@@ -12304,7 +12304,7 @@
          "pergunta": "Você se perdeu no minuto quatro. O melhor é…",
          "opcoes": [
           "continuar e pegar a próxima placa",
-          "voltar ao começo",
+          "voltar ao começo e ouvir tudo de novo",
           "desistir e ler o resumo"
          ],
          "certa": 0,
@@ -12314,7 +12314,7 @@
          "pergunta": "\"So what does this mean?\" costuma avisar que…",
          "opcoes": [
           "o palestrante não sabe",
-          "vem mais um exemplo",
+          "vem mais um exemplo parecido",
           "a conclusão está chegando"
          ],
          "certa": 2,
@@ -12348,7 +12348,7 @@
         {
          "pergunta": "O que escrever na coluna da esquerda, no método Cornell?",
          "opcoes": [
-          "A tradução das notas",
+          "A tradução das notas, feita palavra por palavra",
           "Os desenhos",
           "Perguntas sobre as notas, feitas depois"
          ],
@@ -12370,7 +12370,7 @@
          "opcoes": [
           "Porque gasta papel",
           "Porque enquanto escreve você deixa de ouvir",
-          "Porque frase longa tem mais erro"
+          "Porque frase longa tem mais erro do que palavra solta"
          ],
          "certa": 1,
          "explicacao": "A nota é um lembrete, e não uma cópia."
@@ -12417,7 +12417,7 @@
          "pergunta": "Nos primeiros minutos com um sotaque novo, o que fazer?",
          "opcoes": [
           "Ouvir a melodia e achar um som trocado",
-          "Traduzir cada palavra",
+          "Traduzir cada palavra até o ouvido acostumar",
           "Pedir para trocarem de pessoa"
          ],
          "certa": 0,
@@ -12517,7 +12517,7 @@
         {
          "pergunta": "\"I hate Mondays.\" \"Tell me about it.\" O que você faz?",
          "opcoes": [
-          "Conta por que odeia segundas",
+          "Conta por que você odeia segundas",
           "Entende que a pessoa concorda",
           "Pede desculpas"
          ],
@@ -12528,7 +12528,7 @@
          "pergunta": "\"The so-called doctor gave her tea.\" Quem fala…",
          "opcoes": [
           "duvida de que ele seja médico",
-          "conhece o médico há anos",
+          "conhece o médico há muitos anos",
           "recomenda o médico"
          ],
          "certa": 0,
@@ -12537,7 +12537,7 @@
         {
          "pergunta": "Por que evitar ironia em e-mail de trabalho?",
          "opcoes": [
-          "Porque é proibido",
+          "Porque é proibido nas empresas",
           "Porque ocupa espaço",
           "Porque a voz não vai junto"
          ],
@@ -12583,7 +12583,7 @@
          "pergunta": "\"I ordered the BLUE one.\" O que a força diz?",
          "opcoes": [
           "Que o pedido chegou",
-          "Que fui eu, e não outro",
+          "Que quem pediu fui eu, e não outra pessoa",
           "Que o certo é o azul, e não outra cor"
          ],
          "certa": 2,
@@ -12648,7 +12648,7 @@
          "pergunta": "Como deixar a conversa viva no fim da sua fala?",
          "opcoes": [
           "Com uma pergunta para o outro",
-          "Repetindo a sua opinião",
+          "Repetindo a sua opinião com força",
           "Dizendo that's it"
          ],
          "certa": 0,
@@ -12685,7 +12685,7 @@
          "opcoes": [
           "Ouvir sem parar e achar a ideia",
           "Anotar cada palavra nova",
-          "Ligar a legenda em português"
+          "Ligar a legenda em português, só por garantia"
          ],
          "certa": 0,
          "explicacao": "A primeira volta é só para o desenho geral."
@@ -12695,7 +12695,7 @@
          "opcoes": [
           "Mudanças pequenas colam papel",
           "Mudanças pequenas têm mais chance de durar",
-          "Mudanças pequenas são inúteis"
+          "Mudanças pequenas são inúteis sem uma grande"
          ],
          "certa": 1,
          "explicacao": "Stick, com hábito, é permanecer."
@@ -13000,7 +13000,7 @@
         {
          "pergunta": "Por que evitar só \"Hi\" no chat?",
          "opcoes": [
-          "Porque é informal demais",
+          "Porque é informal demais para falar com quem é da equipe",
           "Porque hi é errado por escrito",
           "Porque a pessoa para e fica esperando o assunto"
          ],
@@ -13055,7 +13055,7 @@
          "pergunta": "Qual linha é um bom action item?",
          "opcoes": [
           "Leo to update the price list by Monday",
-          "Everyone to think about prices",
+          "Everyone to think about prices for next year",
           "Prices will be better soon"
          ],
          "certa": 0,
@@ -13064,7 +13064,7 @@
         {
          "pergunta": "Qual versão serve para a ata?",
          "opcoes": [
-          "Mark was really annoyed about October.",
+          "Mark was really annoyed about October and complained.",
           "Mark raised a concern about the October delays.",
           "Mark went on and on about October."
          ],
@@ -13347,7 +13347,7 @@
          "pergunta": "Uma frase sua tem 38 palavras. O que fazer?",
          "opcoes": [
           "Achar a segunda ideia e pôr um ponto antes dela",
-          "Trocar as palavras por outras mais formais",
+          "Trocar as palavras por outras mais formais e compridas",
           "Diminuir a letra"
          ],
          "certa": 0,
@@ -13391,7 +13391,7 @@
         {
          "pergunta": "\"The Buyer shall pay within 30 days.\" O comprador…",
          "opcoes": [
-          "pode pagar, se quiser",
+          "pode pagar em 30 dias, se quiser",
           "tem que pagar em até 30 dias",
           "vai receber em 30 dias"
          ],
@@ -13458,7 +13458,7 @@
         {
          "pergunta": "O que não colar numa IA?",
          "opcoes": [
-          "Um texto de estudo",
+          "Um texto de estudo, com as suas respostas e anotações",
           "Uma frase de podcast",
           "O contrato de um cliente, com nomes e valores"
          ],
@@ -13493,7 +13493,7 @@
         {
          "pergunta": "\"If we had had extra stock, six delays could have been avoided.\" Eles tinham estoque extra?",
          "opcoes": [
-          "Sim, e evitaram os atrasos",
+          "Sim, e evitaram seis dos atrasos",
           "Ainda não se sabe",
           "Não, e por isso houve atrasos"
          ],
@@ -13513,7 +13513,7 @@
         {
          "pergunta": "Qual é a primeira volta da revisão?",
          "opcoes": [
-          "Trocar palavras simples por difíceis",
+          "Trocar palavras simples por outras mais difíceis",
           "Ver se os números do texto batem com os dados",
           "Escolher a letra"
          ],
@@ -13541,7 +13541,7 @@
        "opcoes": [
         "Diz o próximo passo, caso não haja resposta",
         "Encerra a amizade",
-        "Pede para escolher a opção A"
+        "Pede para a pessoa escolher a opção A até o meio-dia"
        ],
        "certa": 0,
        "explicacao": "Informa em vez de ameaçar."
@@ -13984,7 +13984,7 @@
         {
          "pergunta": "\"The goods ordered last week have arrived.\" O que ordered faz aqui?",
          "opcoes": [
-          "É o verbo principal",
+          "É o verbo principal, no passado",
           "É uma ordem",
           "Diz que mercadorias são essas"
          ],
@@ -14153,7 +14153,7 @@
         {
          "pergunta": "\"Come what may, I'll be there.\" O que a pessoa promete?",
          "opcoes": [
-          "Que vai em maio",
+          "Que vai em maio, se der tempo de chegar",
           "Que vai, aconteça o que acontecer",
           "Que talvez vá"
          ],
@@ -14202,7 +14202,7 @@
          "opcoes": [
           "já pediu desculpa",
           "já devia ter pedido desculpa",
-          "vai pedir desculpa amanhã"
+          "vai pedir desculpa amanhã cedo"
          ],
          "certa": 1,
          "explicacao": "High time cobra algo atrasado."
@@ -14313,7 +14313,7 @@
         {
          "pergunta": "Qual frase é a mais difícil de derrubar?",
          "opcoes": [
-          "Dogs are always good for children.",
+          "Dogs are always good for children, whatever their age or home.",
           "Everyone is happier with a dog.",
           "Having a dog seems to help some children feel calmer."
          ],
@@ -14335,7 +14335,7 @@
          "opcoes": [
           "É bem possível que ele tenha razão",
           "Ele talvez esteja bem",
-          "Ele tem toda a razão"
+          "Ele tem toda a razão, sem nenhuma dúvida"
          ],
          "certa": 0,
          "explicacao": "May well é um \"pode muito bem ser\"."
@@ -14392,7 +14392,7 @@
          "opcoes": [
           "Usar palavras neutras, como child e receive",
           "Usar a palavra mais comprida",
-          "Usar gíria para parecer nativo"
+          "Usar gíria para parecer nativo e ganhar simpatia"
          ],
          "certa": 0,
          "explicacao": "O morno serve quase sempre."
@@ -14566,7 +14566,7 @@
         {
          "pergunta": "Qual expressão entra primeiro na lista de usar?",
          "opcoes": [
-          "A mais engraçada do livro",
+          "A mais engraçada do livro, para impressionar",
           "A que você já ouviu de várias pessoas",
           "A mais antiga"
          ],
@@ -14623,7 +14623,7 @@
          "opcoes": [
           "Muitas coisas a incomodaram, e essa foi a última",
           "Ela perdeu um canudo",
-          "Foi o primeiro problema no emprego"
+          "Foi o primeiro problema no emprego, e ela não aguentou"
          ],
          "certa": 0,
          "explicacao": "É a palha que quebra as costas do camelo, a nossa gota d'água."
@@ -14678,7 +14678,7 @@
          "opcoes": [
           "não se conhecem",
           "discordam sobre dinheiro",
-          "não têm dinheiro"
+          "não têm dinheiro para dividir"
          ],
          "certa": 1,
          "explicacao": "See eye to eye é pensar igual."
@@ -14752,7 +14752,7 @@
         {
          "pergunta": "\"They're struggling to make ends meet.\" Qual é o problema?",
          "opcoes": [
-          "Eles não se encontram",
+          "Eles não se encontram no fim do mês",
           "O dinheiro mal dá para o mês",
           "O fim do filme é ruim"
          ],
@@ -14789,7 +14789,7 @@
          "pergunta": "\"The ball is in your court.\" O que fazer?",
          "opcoes": [
           "Agir, porque agora é a sua vez",
-          "Esperar o outro",
+          "Esperar o outro lado dar a resposta",
           "Marcar um jogo"
          ],
          "certa": 0,
@@ -14853,7 +14853,7 @@
         {
          "pergunta": "\"This song is growing on me.\" A pessoa…",
          "opcoes": [
-          "odeia a música",
+          "odeia a música cada vez mais",
           "sabe tocar a música",
           "gosta mais dela a cada dia"
          ],
@@ -14899,7 +14899,7 @@
         {
          "pergunta": "\"Let's not open that can of worms.\" O que a pessoa propõe?",
          "opcoes": [
-          "Ir pescar outro dia",
+          "Ir pescar outro dia, com mais calma",
           "Jogar a lata fora",
           "Não mexer num assunto complicado"
          ],
@@ -14921,7 +14921,7 @@
          "opcoes": [
           "pede silêncio ao cachorro",
           "diz que você culpou a pessoa errada",
-          "confessa"
+          "confessa, mas diz que não foi por mal"
          ],
          "certa": 1,
          "explicacao": "O bicho está em outra árvore."
@@ -14965,7 +14965,7 @@
         {
          "pergunta": "\"She knows the ins and outs of the business.\" Ela…",
          "opcoes": [
-          "entra e sai da empresa",
+          "entra e sai da empresa toda hora",
           "conhece tudo em detalhe",
           "sabe onde é a porta"
          ],
@@ -15011,7 +15011,7 @@
         {
          "pergunta": "\"Should we try the snails?\" \"When in Rome!\" O que a segunda pessoa acha?",
          "opcoes": [
-          "Que é melhor ir a Roma",
+          "Que é melhor provar só em Roma",
           "Que sim, já que estamos aqui",
           "Que é nojento"
          ],
@@ -15022,7 +15022,7 @@
          "pergunta": "\"Don't put all your eggs in one basket.\" Quando dizer?",
          "opcoes": [
           "Quando alguém quer investir tudo num lugar só",
-          "Quando alguém vai ao mercado",
+          "Quando alguém vai ao mercado e compra mais do que precisa",
           "Quando a cesta quebrou"
          ],
          "certa": 0,
@@ -15078,7 +15078,7 @@
          "pergunta": "\"Every time I finish, they move the goalposts.\" Do que ela reclama?",
          "opcoes": [
           "Do campo de futebol",
-          "Do horário do jogo",
+          "Do horário do jogo, que muda toda semana",
           "De que mudam a exigência no meio"
          ],
          "certa": 2,
@@ -15124,7 +15124,7 @@
          "pergunta": "\"Prices went through the roof.\" Falam de aluguel, com cara feia. O que houve?",
          "opcoes": [
           "O telhado caiu",
-          "Os preços baixaram",
+          "Os preços baixaram de repente",
           "Os preços dispararam"
          ],
          "certa": 2,
@@ -15145,7 +15145,7 @@
          "opcoes": [
           "What?",
           "Tighten our belts, meaning spend less?",
-          "Can you speak Portuguese?"
+          "Can you say all that again in Portuguese?"
          ],
          "certa": 1,
          "explicacao": "O palpite prova que você ouviu e pensou."
@@ -15328,7 +15328,7 @@
          "pergunta": "\"I'd been meaning to do it for years.\" O que a frase diz?",
          "opcoes": [
           "Fazia anos que queria fazer",
-          "Fez durante anos",
+          "Fez durante anos, sem desistir",
           "Não sabe o que significa"
          ],
          "certa": 0,
@@ -15337,7 +15337,7 @@
         {
          "pergunta": "Travou no meio da fala. O que fazer?",
          "opcoes": [
-          "Recomeçar do início",
+          "Recomeçar do início, com mais calma",
           "Olhar a próxima palavra e seguir",
           "Pedir desculpa pelo inglês"
          ],
@@ -15394,7 +15394,7 @@
          "pergunta": "Qual é o risco de decorar palavra por palavra?",
          "opcoes": [
           "Uma palavra esquecida derruba o resto",
-          "Falar com vocabulário bom demais",
+          "Falar com um vocabulário bom demais para a plateia",
           "Acabar antes da hora"
          ],
          "certa": 0,
@@ -15449,7 +15449,7 @@
         {
          "pergunta": "Você enxerga os dois lados e não decidiu. O que dizer?",
          "opcoes": [
-          "I have no opinion.",
+          "I have no opinion about this, so please ask someone else.",
           "I can see both sides. What worries me is the cost.",
           "Next question."
          ],
@@ -15495,7 +15495,7 @@
          "pergunta": "Vão apresentar você a um grupo, e pedem para você apresentar a colega. Que ordem?",
          "opcoes": [
           "Quem é, por que interessa a eles, o que perguntar a ela",
-          "Data de nascimento, endereço, cargo",
+          "Data de nascimento, endereço, cargo e todos os empregos antigos",
           "Uma piada, e depois o nome"
          ],
          "certa": 0,
@@ -15551,7 +15551,7 @@
          "pergunta": "Por que não pedir desculpa pelo inglês?",
          "opcoes": [
           "Porque é falta de educação",
-          "Porque gasta tempo demais",
+          "Porque gasta tempo demais da apresentação",
           "Porque faz todos procurarem erros"
          ],
          "certa": 2,
@@ -15596,7 +15596,7 @@
         {
          "pergunta": "Qual explicação serve para alguém de fora?",
          "opcoes": [
-          "It's an asynchronous distributed ledger.",
+          "It's an asynchronous distributed ledger with a consensus mechanism built in.",
           "Think of it as a notebook that everyone can read and nobody can erase.",
           "It's hard to explain."
          ],
@@ -15720,7 +15720,7 @@
          "pergunta": "\"What I'm trying to say is…\" Quando usar?",
          "opcoes": [
           "Para mudar de assunto",
-          "Para acabar a conversa",
+          "Para acabar a conversa sem ofender ninguém",
           "Quando a frase anterior se embolou"
          ],
          "certa": 2,
@@ -15776,7 +15776,7 @@
          "pergunta": "\"I had a third point. It'll come back to me.\" O que a frase faz?",
          "opcoes": [
           "Admite com leveza e segue",
-          "Encerra a apresentação",
+          "Encerra a apresentação mais cedo",
           "Culpa a plateia"
          ],
          "certa": 0,
@@ -15823,7 +15823,7 @@
          "opcoes": [
           "Eco, quebrado na terceira",
           "Pergunta e resposta",
-          "Comparação"
+          "Comparação entre dois lugares"
          ],
          "certa": 0,
          "explicacao": "We looked se repete, e a quebra acorda."
@@ -15933,7 +15933,7 @@
         {
          "pergunta": "Você tem sete minutos e o slide não abre. O que vale mais?",
          "opcoes": [
-          "Ler o texto no celular",
+          "Ler o texto no celular, sem pular nada",
           "O mapa com as viradas na cabeça",
           "Pedir para remarcar"
          ],
@@ -15944,7 +15944,7 @@
          "pergunta": "A plateia repetiu o seu ponto errado. O que mudar?",
          "opcoes": [
           "A cor da camisa",
-          "O sotaque",
+          "O sotaque, que deve ter confundido as pessoas na plateia",
           "Dizer o ponto em uma frase, cedo, e repetir no fim"
          ],
          "certa": 2,
@@ -15969,7 +15969,7 @@
       {
        "pergunta": "Falar sem roteiro é…",
        "opcoes": [
-        "inventar tudo na hora",
+        "inventar tudo na hora, conforme a cara de quem está ouvindo",
         "decorar cada palavra",
         "conhecer o caminho e escolher as palavras na hora"
        ],
@@ -16020,7 +16020,7 @@
        "pergunta": "Deu branco. O que fazer primeiro?",
        "opcoes": [
         "Parar em silêncio e repetir a última ideia",
-        "Voltar ao começo",
+        "Voltar ao começo e contar tudo de novo, mais devagar",
         "Agradecer e sair"
        ],
        "certa": 0,
@@ -16084,7 +16084,7 @@
          "pergunta": "Qual primeiro livro tem mais chance de ir até o fim?",
          "opcoes": [
           "Um que você já leu em português e amou",
-          "O clássico mais respeitado",
+          "O clássico mais respeitado pelos professores",
           "O mais grosso da estante"
          ],
          "certa": 0,
@@ -16129,7 +16129,7 @@
         {
          "pergunta": "O artigo abre com a história de uma padeira. O que ela é, provavelmente?",
          "opcoes": [
-          "O assunto principal",
+          "O assunto principal do artigo",
           "A cena que leva ao assunto",
           "Um erro do jornal"
          ],
@@ -16139,7 +16139,7 @@
         {
          "pergunta": "O que ler na volta de avião?",
          "opcoes": [
-          "Todas as notas de rodapé",
+          "Todas as notas de rodapé, porque ali ficam os detalhes",
           "Só o parágrafo do meio",
           "Começo, fim e a primeira frase de cada parágrafo"
          ],
@@ -16295,7 +16295,7 @@
         {
          "pergunta": "\"Some argue that homework builds discipline.\" Quem acha isso?",
          "opcoes": [
-          "O autor, com certeza",
+          "O autor, que já deu a opinião dele",
           "Ninguém",
           "Outras pessoas; espere a virada"
          ],
@@ -16351,7 +16351,7 @@
          "pergunta": "\"He was honest that day.\" O que a frase sugere?",
          "opcoes": [
           "Que nos outros dias nem sempre",
-          "Que ele é sempre honesto",
+          "Que ele é sempre honesto com todo mundo",
           "Que era feriado"
          ],
          "certa": 0,
@@ -16370,7 +16370,7 @@
         {
          "pergunta": "Qual conclusão tem pista? \"Her suitcase was still by the door, unopened.\"",
          "opcoes": [
-          "Ela odiou a viagem",
+          "Ela odiou a viagem e voltou antes",
           "Ela perdeu o emprego",
           "Ela ainda não desfez a mala"
          ],
@@ -16696,7 +16696,7 @@
          "opcoes": [
           "Tirar a metade e ver se fica de pé",
           "Pôr mais um",
-          "Trocar todos por moreover"
+          "Trocar todos por moreover, que é mais formal"
          ],
          "certa": 0,
          "explicacao": "A ordem costura; o conector só ajuda."
@@ -16739,7 +16739,7 @@
         {
          "pergunta": "\"I am not suggesting we throw our phones into the river.\" O que o autor faz aqui?",
          "opcoes": [
-          "Muda de opinião",
+          "Muda de opinião no meio do parágrafo",
           "Impede que exagerem a ideia dele",
           "Conta uma piada sem função"
          ],
@@ -16759,7 +16759,7 @@
         {
          "pergunta": "Por onde começar a sua resposta?",
          "opcoes": [
-          "Pela discordância mais dura",
+          "Pela discordância mais dura, para prender o leitor",
           "Por um pedido de desculpas",
           "Pelo que o autor defende, com justiça"
          ],
@@ -16776,7 +16776,7 @@
        "pergunta": "Você precisa entender um artigo de dez páginas. O que fazer nos primeiros três minutos?",
        "opcoes": [
         "Traduzir o primeiro parágrafo",
-        "Ler da primeira à última linha",
+        "Ler da primeira à última linha, bem rápido, sem parar em nada",
         "Ler o começo, o fim e a primeira frase de cada parágrafo"
        ],
        "certa": 2,
@@ -16835,7 +16835,7 @@
       {
        "pergunta": "\"Countries that eat more chocolate win more Nobel prizes, so chocolate makes you smart.\" O que há de errado?",
        "opcoes": [
-        "O autor ataca uma pessoa",
+        "O autor ataca uma pessoa, e não a ideia",
         "Andar junto não prova a causa",
         "Só há duas opções"
        ],
@@ -16880,7 +16880,7 @@
         {
          "pergunta": "A universidade pede \"7.0 overall, no band below 6.5\". Você tirou 7.5 no total e 6.0 na escrita. Passou?",
          "opcoes": [
-          "Sim, a média compensa",
+          "Sim, a média compensa a escrita",
           "Não, uma parte ficou abaixo",
           "Só se for o Academic"
          ],
@@ -16891,7 +16891,7 @@
          "pergunta": "Quem decide até quando aceita um certificado de Cambridge?",
          "opcoes": [
           "O professor",
-          "Ninguém pode decidir",
+          "Ninguém, porque ele vale para sempre",
           "A instituição que recebe"
          ],
          "certa": 2,
@@ -16939,7 +16939,7 @@
         {
          "pergunta": "Quem tira 5.5 no IELTS está reprovado?",
          "opcoes": [
-          "Sim",
+          "Sim, porque é preciso tirar pelo menos 6.0 para passar",
           "Só na versão Academic",
           "Não: o IELTS dá um número, e quem pediu decide"
          ],
@@ -17018,7 +17018,7 @@
          "opcoes": [
           "Ficar até resolver",
           "Marcar, seguir e voltar no fim",
-          "Reler o texto inteiro"
+          "Reler o texto inteiro com mais calma"
          ],
          "certa": 1,
          "explicacao": "Todas costumam valer o mesmo; a próxima pode ser fácil."
@@ -17108,7 +17108,7 @@
         {
          "pergunta": "O áudio diz exatamente a palavra da opção B. O que pensar?",
          "opcoes": [
-          "É a B, com certeza",
+          "É a B, com certeza, porque ouvi a palavra",
           "A prova tem erro",
           "Pode ser isca; o sentido decide"
          ],
@@ -17165,7 +17165,7 @@
          "pergunta": "\"Discuss both views and give your opinion.\" O aluno escreveu só a opinião. O que acontece?",
          "opcoes": [
           "Perde nota por não responder a tudo",
-          "Nada, se o inglês for bom",
+          "Nada, se o inglês for bom e a opinião for clara",
           "Ganha por ser direto"
          ],
          "certa": 0,
@@ -17333,7 +17333,7 @@
         {
          "pergunta": "O simulado saiu com nota de B1. O que fazer?",
          "opcoes": [
-          "Fazer a prova em oito semanas assim mesmo",
+          "Fazer a prova em oito semanas assim mesmo, com mais dicas",
           "Estudar inglês por mais tempo e marcar depois",
           "Decorar respostas prontas"
          ],
@@ -17343,7 +17343,7 @@
         {
          "pergunta": "O que vale mais?",
          "opcoes": [
-          "Cinco simulados sem correção",
+          "Cinco simulados seguidos, sem correção",
           "Quarenta vídeos de dicas",
           "Um simulado corrigido com calma"
          ],
@@ -17353,7 +17353,7 @@
         {
          "pergunta": "Durante o plano, o que fazer com livros e podcasts?",
          "opcoes": [
-          "Parar até o dia da prova",
+          "Parar até o dia da prova, para focar",
           "Continuar um pouco, todo dia",
           "Trocar por mais gramática"
          ],
@@ -17427,7 +17427,7 @@
        "opcoes": [
         "Comprar um livro de dicas",
         "Ver na página de quem pediu o que eles aceitam",
-        "Escolher a prova mais famosa"
+        "Escolher a prova mais famosa, que serve em qualquer lugar"
        ],
        "certa": 1,
        "explicacao": "Prova, nota, prazo e versão: quem recebe é que decide."
@@ -17593,7 +17593,7 @@
          "opcoes": [
           "Com calma e admiração",
           "Com raiva",
-          "De passagem"
+          "De passagem, sem prestar atenção"
          ],
          "certa": 0,
          "explicacao": "Gaze é demorado, e quase sempre bom."
@@ -17668,7 +17668,7 @@
          "pergunta": "\"Your baby is utterly charming!\" Por que a frase funciona?",
          "opcoes": [
           "Porque a palavra pesada dá graça ao elogio",
-          "Porque utterly só acompanha coisa boa",
+          "Porque utterly só acompanha coisa boa e bonita",
           "Porque charming é um defeito"
          ],
          "certa": 0,
@@ -17888,7 +17888,7 @@
          "opcoes": [
           "certo: serve para uma pessoa que não conhecemos",
           "errado: devia ser his",
-          "errado: someone é plural"
+          "errado: someone é uma pessoa só, e their é plural"
          ],
          "certa": 0,
          "explicacao": "É o they para uma pessoa só, com séculos de uso."
@@ -18002,7 +18002,7 @@
          "pergunta": "Onde \"yellowish\" cairia mal?",
          "opcoes": [
           "Num contrato que define a cor exata",
-          "Numa conversa sobre tinta",
+          "Numa conversa sobre a tinta da parede da sala",
           "Num conto"
          ],
          "certa": 0,
@@ -18012,7 +18012,7 @@
          "pergunta": "\"She wolfed down the sandwich.\" Como ela comeu?",
          "opcoes": [
           "Com um lobo",
-          "Devagar, em pedacinhos",
+          "Devagar, em pedacinhos, com nojo",
           "Depressa e com muita fome"
          ],
          "certa": 2,
@@ -18056,7 +18056,7 @@
         {
          "pergunta": "Você ficou entre begin e start, e nada muda. Qual usar?",
          "opcoes": [
-          "A mais longa",
+          "A mais longa, que parece mais caprichada",
           "A mais simples para aquele leitor",
           "As duas, uma depois da outra"
          ],
@@ -18209,7 +18209,7 @@
          "opcoes": [
           "Porque dói",
           "Porque algo saiu errado e ninguém se machucou",
-          "Porque é raro"
+          "Porque é raro, e tudo o que é raro faz a gente rir"
          ],
          "certa": 1,
          "explicacao": "É o perigo sem perigo."
@@ -18263,7 +18263,7 @@
         {
          "pergunta": "Por que o diário do acampamento faz rir?",
          "opcoes": [
-          "Pelas exclamações",
+          "Pelas exclamações em cada linha",
           "Pela calma diante do desastre",
           "Porque nada aconteceu"
          ],
@@ -18312,7 +18312,7 @@
          "opcoes": [
           "Porque o outro responde com a exceção",
           "Porque está errado na gramática",
-          "Porque é engraçado demais"
+          "Porque é engraçado demais para uma conversa séria"
          ],
          "certa": 0,
          "explicacao": "Em reclamação séria, diga o fato, e não o sempre."
@@ -18322,7 +18322,7 @@
          "opcoes": [
           "Gritando e rindo",
           "Com voz calma e cara séria",
-          "Pedindo desculpa antes"
+          "Pedindo desculpa antes da piada"
          ],
          "certa": 1,
          "explicacao": "Deadpan: quanto mais sério, mais graça."
@@ -18434,7 +18434,7 @@
         {
          "pergunta": "Como achar o trocadilho escondido?",
          "opcoes": [
-          "Traduzir a frase inteira",
+          "Traduzir a frase inteira para o português, palavra por palavra",
           "Procurar a palavra que não combina com o resto",
           "Pedir para escreverem"
          ],
@@ -18491,7 +18491,7 @@
          "opcoes": [
           "Rir mais alto",
           "Perguntar, em particular, se está tudo bem",
-          "Contar a piada aos outros"
+          "Contar a piada aos outros, para ele se sentir querido"
          ],
          "certa": 1,
          "explicacao": "Às vezes, a piada é um recado."
@@ -18527,7 +18527,7 @@
          "pergunta": "O amigo inglês diz: \"Nice shoes. Did you win them?\" O que ele espera?",
          "opcoes": [
           "Uma resposta na mesma moeda",
-          "Um pedido de desculpas",
+          "Um pedido de desculpas pelo sapato",
           "Que você troque de sapato"
          ],
          "certa": 0,
@@ -18548,7 +18548,7 @@
          "opcoes": [
           "falta de respeito com o nome de brincadeira",
           "sinal de amizade",
-          "humor britânico normal"
+          "humor britânico normal, que a gente precisa aceitar"
          ],
          "certa": 0,
          "explicacao": "Quem brinca de verdade para quando dói."
@@ -18592,7 +18592,7 @@
         {
          "pergunta": "\"Sleep is the new luxury.\" O molde diz que…",
          "opcoes": [
-          "dormir ficou caro",
+          "dormir ficou caro nas cidades grandes",
           "o luxo dá sono",
           "dormir virou o que o luxo era"
          ],
@@ -18705,7 +18705,7 @@
         {
          "pergunta": "O que cortar primeiro de uma história engraçada?",
          "opcoes": [
-          "A pausa",
+          "A pausa antes do final, que atrasa",
           "O que não ajuda a virada",
           "O final"
          ],
@@ -18716,7 +18716,7 @@
          "pergunta": "\"You had to be there.\" Quando se diz isso?",
          "opcoes": [
           "Quando a história não fez ninguém rir",
-          "Para convidar alguém",
+          "Para convidar alguém que faltou da última vez",
           "Para marcar um lugar"
          ],
          "certa": 0,
@@ -18845,7 +18845,7 @@
         {
          "pergunta": "Um texto sem erros pode ser ruim?",
          "opcoes": [
-          "Não, texto certo é texto bom",
+          "Não, texto certo é sempre um texto bom",
           "Pode, se não houver ninguém dentro",
           "Só se for curto"
          ],
@@ -18856,7 +18856,7 @@
          "pergunta": "O que é ter voz em inglês?",
          "opcoes": [
           "Imitar um autor famoso para sempre",
-          "Usar palavras raras",
+          "Usar palavras raras que ninguém mais usa",
           "Trazer o seu jeito para a outra língua"
          ],
          "certa": 2,
@@ -19069,7 +19069,7 @@
         {
          "pergunta": "\"She had one wish: silence.\" O que os dois-pontos fazem?",
          "opcoes": [
-          "Separam duas frases irmãs",
+          "Separam duas frases irmãs, completas",
           "Cochicham um comentário",
           "Abrem a cortina para a resposta"
          ],
@@ -19137,7 +19137,7 @@
          "pergunta": "\"We planted the seeds of the project, and now it's sailing.\" O que mudar?",
          "opcoes": [
           "Ficar em um mundo só: plantas ou barcos",
-          "Pôr mais uma imagem",
+          "Pôr mais uma imagem, para a frase ficar rica",
           "Trocar seeds por flowers"
          ],
          "certa": 0,
@@ -19174,7 +19174,7 @@
          "opcoes": [
           "Para a revista chegar",
           "Para reconstruir, e não recitar de memória",
-          "Para esquecer o inglês"
+          "Para esquecer o assunto e escolher outro mais fácil"
          ],
          "certa": 1,
          "explicacao": "Lembrar da ideia sem lembrar da frase é o que treina."
@@ -19193,7 +19193,7 @@
          "pergunta": "Na comparação, o que procurar?",
          "opcoes": [
           "Uma coisa que o autor faz e eu não",
-          "Todos os erros de uma vez",
+          "Todos os erros de uma vez, do maior ao menor",
           "Só o que o autor errou"
          ],
          "certa": 0,
@@ -19239,7 +19239,7 @@
          "pergunta": "Qual passada vem por último?",
          "opcoes": [
           "A do s, do artigo e da vírgula",
-          "A do parágrafo que sobra",
+          "A do parágrafo que sobra no meio do texto",
           "A da voz alta"
          ],
          "certa": 0,
@@ -19295,7 +19295,7 @@
          "opcoes": [
           "Escrever, ouvir as perguntas e mexer eu mesmo",
           "Pedir pronto e trocar umas palavras",
-          "Pedir três versões e escolher a mais bonita"
+          "Pedir três versões e escolher a mais bonita de todas"
          ],
          "certa": 0,
          "explicacao": "O rascunho feio é onde você está."
@@ -19303,7 +19303,7 @@
         {
          "pergunta": "O texto do colega tem \"delve\" e listas de três. O que concluir?",
          "opcoes": [
-          "Que foi uma máquina",
+          "Que foi uma máquina, com certeza",
           "Que ele é nativo",
           "Nada, sozinho isso não prova"
          ],
@@ -19338,7 +19338,7 @@
         {
          "pergunta": "\"I just kept wondering who was washing the plates.\" O que a frase faz?",
          "opcoes": [
-          "Insulta o avô",
+          "Insulta o avô, que não ajudava em nada na cozinha",
           "Discorda com uma imagem, sem atacar o autor",
           "Muda de assunto"
          ],
@@ -19358,7 +19358,7 @@
         {
          "pergunta": "A versão nova ficou mais bonita e menos corajosa. O que fazer?",
          "opcoes": [
-          "Entregar assim mesmo",
+          "Entregar assim mesmo, porque beleza conta",
           "Trazer a coragem da antiga",
           "Desistir do tema"
          ],
@@ -19376,7 +19376,7 @@
        "opcoes": [
         "A soma das escolhas de quem escreve",
         "O sotaque do autor",
-        "O número de palavras raras"
+        "O número de palavras raras em cada parágrafo"
        ],
        "certa": 0,
        "explicacao": "Tamanho, palavra, distância, olhar e corte."
@@ -19435,7 +19435,7 @@
        "pergunta": "Na revisão, o que fazer primeiro?",
        "opcoes": [
         "Ver se o texto diz uma coisa só e o que sobra",
-        "Corrigir as vírgulas",
+        "Corrigir as vírgulas, porque são o erro mais fácil de ver",
         "Trocar palavras simples por difíceis"
        ],
        "certa": 0,
@@ -19500,7 +19500,7 @@
          "pergunta": "Por que não imitar o sotaque da pessoa na frente dela?",
          "opcoes": [
           "Porque é proibido",
-          "Porque é impossível",
+          "Porque é impossível de acertar",
           "Porque soa como deboche"
          ],
          "certa": 2,
@@ -19596,7 +19596,7 @@
          "opcoes": [
           "Acabou de ligar para ela",
           "Está atrás dela",
-          "Vai ligar mais tarde"
+          "Vai ligar para ela mais tarde"
          ],
          "certa": 0,
          "explicacao": "After com -ing, na Irlanda, é \"acabei de\"."
@@ -19614,7 +19614,7 @@
         {
          "pergunta": "\"Is he Scottish?\" \"He is.\" Por que sem yes?",
          "opcoes": [
-          "Ele está bravo",
+          "Ele está bravo com a pergunta e quer encerrar",
           "É gramática errada",
           "É comum na Irlanda responder com o verbo"
          ],
@@ -19732,7 +19732,7 @@
          "opcoes": [
           "Não: a melodia sobe para ver se você acompanha",
           "Sim, quer saber com quem falou",
-          "Sim, duvida da própria memória"
+          "Sim, duvida da própria memória e quer a sua ajuda"
          ],
          "certa": 0,
          "explicacao": "A subida no fim não faz pergunta."
@@ -19835,7 +19835,7 @@
          "pergunta": "O sul-africano diz que chega \"just now\". O melhor é…",
          "opcoes": [
           "sentar e esperar sem pressa",
-          "correr para a porta",
+          "correr para a porta, pois já chegou",
           "desistir"
          ],
          "certa": 0,
@@ -19844,7 +19844,7 @@
         {
          "pergunta": "O pidgin nigeriano é…",
          "opcoes": [
-          "inglês com erros",
+          "inglês com erros de quem estudou pouco",
           "uma gíria de jovens",
           "outra língua, com regras próprias"
          ],
@@ -19892,7 +19892,7 @@
          "pergunta": "Um colega chama o patois de \"broken English\". O que há de errado?",
          "opcoes": [
           "Nada",
-          "Devia dizer Old English",
+          "Devia dizer Old English, que é o nome correto",
           "Trata uma língua com regras como defeito"
          ],
          "certa": 2,
@@ -19939,7 +19939,7 @@
         {
          "pergunta": "O que consertar primeiro?",
          "opcoes": [
-          "A melodia brasileira",
+          "A melodia brasileira, que aparece muito",
           "A sílaba forte no lugar errado",
           "O jeito de dizer o seu nome"
          ],
@@ -20004,7 +20004,7 @@
         {
          "pergunta": "Na primeira vez, sem legenda, o que procurar?",
          "opcoes": [
-          "Todas as palavras",
+          "Todas as palavras, uma por uma, com pausa",
           "Os erros da pessoa",
           "A melodia e duas trocas de som"
          ],
@@ -20015,7 +20015,7 @@
          "pergunta": "A IA escreveu um diálogo cheio de gíria escocesa. O que fazer?",
          "opcoes": [
           "Conferir com vídeos de gente de lá",
-          "Decorar e usar em Glasgow",
+          "Decorar e usar na primeira noite em Glasgow",
           "Desistir da Escócia"
          ],
          "certa": 0,
@@ -20134,7 +20134,7 @@
         {
          "pergunta": "Ela fala irritada, e você passa tudo com um sorriso. O que se perdeu?",
          "opcoes": [
-          "Nada, foi gentileza",
+          "Nada, foi gentileza com os dois",
           "Uma parte da mensagem",
           "Só o vocabulário"
          ],
@@ -20145,7 +20145,7 @@
          "pergunta": "\"What he's getting at is…\" serve para…",
          "opcoes": [
           "pedir silêncio",
-          "discordar dele",
+          "discordar dele sem parecer mal-educado",
           "dizer aonde a pessoa quer chegar"
          ],
          "certa": 2,
@@ -20257,7 +20257,7 @@
          "opcoes": [
           "Mostra um buraco que só se vê lendo tudo",
           "Enche espaço",
-          "Critica o leitor"
+          "Critica o leitor, que devia ter feito a conta"
          ],
          "certa": 0,
          "explicacao": "O que falta também informa."
@@ -20311,7 +20311,7 @@
         {
          "pergunta": "\"He bent the rules\" fala de qual jeitinho?",
          "opcoes": [
-          "Do criativo e inocente",
+          "Do criativo, que não prejudica ninguém",
           "Do que passa por cima da regra",
           "Do carinho"
          ],
@@ -20321,7 +20321,7 @@
         {
          "pergunta": "A feijoada só passou de raspão na história. O que fazer?",
          "opcoes": [
-          "Dar a receita",
+          "Dar a receita, para ninguém ficar sem entender",
           "Parar e soletrar",
           "Dizer a big Saturday lunch e seguir"
          ],
@@ -20422,7 +20422,7 @@
         {
          "pergunta": "Por que tomar cuidado com mapas de cultura?",
          "opcoes": [
-          "São sempre falsos",
+          "São sempre falsos, feitos por quem nunca viajou",
           "São secretos",
           "Falam de costumes, e não de cada pessoa"
          ],
@@ -20478,7 +20478,7 @@
         {
          "pergunta": "Quando você não deve ser a pessoa do meio?",
          "opcoes": [
-          "Quando conhece o assunto",
+          "Quando conhece bem o assunto da conversa",
           "Quando fala as duas línguas",
           "Quando tem interesse no resultado"
          ],
@@ -20544,7 +20544,7 @@
          "pergunta": "Uma boa comparação deve…",
          "opcoes": [
           "vir com o aviso de onde ela falha",
-          "durar o texto inteiro",
+          "durar o texto inteiro, do começo ao fim",
           "ser engraçada"
          ],
          "certa": 0,
@@ -20727,7 +20727,7 @@
         {
          "pergunta": "Por que o começo de um romance é a parte mais difícil?",
          "opcoes": [
-          "O autor escreve pior no começo",
+          "O autor escreve pior no começo e melhora com as páginas",
           "As páginas são maiores",
           "Você ainda está aprendendo a língua daquele autor"
          ],
@@ -20905,7 +20905,7 @@
         {
          "pergunta": "Por que o tempo da frase fica no passado, \"When could she leave\"?",
          "opcoes": [
-          "Porque ela já saiu",
+          "Porque ela já saiu quando a frase começa",
           "Porque é erro de impressão",
           "Porque o narrador continua contando"
          ],
@@ -21072,7 +21072,7 @@
         {
          "pergunta": "Na primeira leitura de um poema, o que fazer?",
          "opcoes": [
-          "Procurar todas as palavras",
+          "Procurar todas as palavras no dicionário",
           "Achar a moral",
           "Ler em voz alta e ouvir o ritmo"
          ],
@@ -21185,7 +21185,7 @@
          "pergunta": "Por que usar pouco sotaque escrito nos seus textos?",
          "opcoes": [
           "É proibido",
-          "Ninguém fala assim",
+          "Ninguém fala assim na vida real, nem em casa",
           "O leitor começa a decifrar e para de ouvir"
          ],
          "certa": 2,
@@ -21239,7 +21239,7 @@
          "pergunta": "\"I could see what she was going for, but…\" serve para…",
          "opcoes": [
           "discordar com respeito pela tentativa",
-          "dizer que não leu",
+          "dizer que você não leu o livro até o fim",
           "contar o final"
          ],
          "certa": 0,
@@ -21275,7 +21275,7 @@
          "opcoes": [
           "Porque é feio",
           "Se ficar com ele, perde o motivo de voltar",
-          "Porque parou de chover"
+          "Porque parou de chover e ele não precisa mais dele"
          ],
          "certa": 1,
          "explicacao": "Lá fora continua chovendo, e ele sai assim mesmo."
@@ -21284,7 +21284,7 @@
          "pergunta": "\"Tuesday, then.\" O que Ines está fazendo?",
          "opcoes": [
           "Convidando-o a voltar, sem dizer isso",
-          "Marcando uma reunião",
+          "Marcando uma reunião de trabalho na terça",
           "Fechando a loja"
          ],
          "certa": 0,
@@ -21309,7 +21309,7 @@
       {
        "pergunta": "Quantas vezes uma palavra precisa aparecer para merecer o dicionário, na leitura larga?",
        "opcoes": [
-        "Uma, sempre",
+        "Uma, sempre, para não perder nada",
         "Mais de uma: as que se repetem",
         "Nunca"
        ],
@@ -21414,7 +21414,7 @@
         {
          "pergunta": "Você sabe a regra e continua errando há anos. O que ajuda mais?",
          "opcoes": [
-          "Ler a regra de novo",
+          "Ler a regra de novo, com mais atenção",
           "Um alarme para aquele erro só",
           "Aprender mais palavras"
          ],
@@ -21425,7 +21425,7 @@
          "pergunta": "\"Entendo tudo, mas falo sempre igual.\" A saída é…",
          "opcoes": [
           "proibir as palavras de sempre por uma semana",
-          "ouvir mais podcasts",
+          "ouvir mais podcasts, até as palavras novas saírem sozinhas",
           "voltar ao B1"
          ],
          "certa": 0,
@@ -21434,7 +21434,7 @@
         {
          "pergunta": "Qual é uma boa régua para o C2?",
          "opcoes": [
-          "O número de aulas feitas",
+          "O número de aulas feitas desde o começo do curso",
           "As palavras novas do dia",
           "Uma conversa que há um ano eu não teria"
          ],
@@ -21470,7 +21470,7 @@
          "pergunta": "Qual plano tem mais chance de durar?",
          "opcoes": [
           "Ouvir em inglês o podcast do café de todo dia",
-          "Acordar uma hora mais cedo para estudar",
+          "Acordar uma hora mais cedo para estudar, até no domingo",
           "Decorar cem palavras no domingo"
          ],
          "certa": 0,
@@ -21489,7 +21489,7 @@
         {
          "pergunta": "Preciso sonhar e pensar só em inglês para ser fluente?",
          "opcoes": [
-          "Sim, sempre",
+          "Sim, sempre, senão o português atrapalha",
           "Só no C1",
           "Não; cada língua cuida de umas coisas"
          ],
@@ -21591,7 +21591,7 @@
          "pergunta": "Você se sente mais direto em inglês do que em português. Isso é…",
          "opcoes": [
           "comum entre quem fala duas línguas",
-          "um erro de tradução",
+          "um erro de tradução que some com o tempo",
           "falta de educação"
          ],
          "certa": 0,
@@ -21657,7 +21657,7 @@
          "opcoes": [
           "Para reclamar",
           "Mostrar o lado difícil abre a porta da confiança",
-          "Para mudar de assunto"
+          "Para mudar de assunto quando a conversa está sem graça"
          ],
          "certa": 1,
          "explicacao": "Só com frases bonitas, todo mundo continua conhecido."
@@ -21752,7 +21752,7 @@
          "opcoes": [
           "Porque esqueceu",
           "Porque \"Looks like rain\" já mostra",
-          "Porque falta vocabulário"
+          "Porque falta vocabulário para explicar"
          ],
          "certa": 1,
          "explicacao": "É o subtexto, agora na sua própria história."
@@ -21807,7 +21807,7 @@
          "opcoes": [
           "fazer o dia de sexta, normalmente",
           "recomeçar do dia 1",
-          "fazer o dobro"
+          "fazer o dobro, para compensar a quinta"
          ],
          "certa": 0,
          "explicacao": "O que não pode é virar dois seguidos."
@@ -21816,7 +21816,7 @@
          "pergunta": "Por que ensinar entra na última semana?",
          "opcoes": [
           "Para ganhar dinheiro",
-          "Para descansar",
+          "Para descansar um pouco do próprio estudo no fim do mês",
           "Quem estuda para ensinar costuma aprender mais"
          ],
          "certa": 2,
@@ -21825,7 +21825,7 @@
         {
          "pergunta": "Nos trinta dias, o inglês é…",
          "opcoes": [
-          "a matéria da prova",
+          "a matéria da prova do fim do mês",
           "o lugar onde a vida acontece",
           "um castigo"
          ],
@@ -21842,7 +21842,7 @@
        "pergunta": "Você entende tudo, mas fala sempre com as mesmas palavras. O que tentar?",
        "opcoes": [
         "Proibir good, nice e thing por uma semana",
-        "Voltar ao começo do curso",
+        "Voltar ao começo do curso e refazer as trilhas",
         "Falar menos"
        ],
        "certa": 0,
@@ -21891,7 +21891,7 @@
       {
        "pergunta": "Na C2 Proficiency, a parte 1 da escrita pede…",
        "opcoes": [
-        "uma carta ao diretor",
+        "uma carta ao diretor da escola, em tom bem formal",
         "um poema",
         "um ensaio que resume e avalia dois textos"
        ],
@@ -21901,7 +21901,7 @@
       {
        "pergunta": "O que muda na terceira edição da sua vida?",
        "opcoes": [
-        "Tem mais verbos difíceis",
+        "Tem mais verbos difíceis e frases compridas que as outras",
         "Conta um momento só, e a vida aparece por trás",
         "É lida em voz alta"
        ],
@@ -30443,5 +30443,253 @@
    "Semana 4, as pessoas: uma conversa mediada ou resumida para outra pessoa e uma aula de dez minutos ensinada a alguém",
    "Dias 29 e 30: a terceira edição da sua vida, em cinco minutos, ouvida ao lado das outras, e a carta para você no começo do curso"
   ]
- }
+ },
+ "trocadas": [
+  "1ycxcdn7m7z",
+  "13njlobbvev",
+  "2569f648s5w",
+  "20lnn1gkf91",
+  "1rr86p89f5u",
+  "18zq5elmb92",
+  "ei8jzhjhxs",
+  "gm3ua93rxx",
+  "34fv17fphc",
+  "129dsv4muen",
+  "259c5do6ua2",
+  "1qvnm1rrn2g",
+  "1dxbapeao3",
+  "282bnn64prj",
+  "19pg986g7mz",
+  "14ah4ytjav7",
+  "mb6oiuejfd",
+  "v002i1wfsz",
+  "1arnkmsepqa",
+  "24w8mmdzr01",
+  "1mcum3lz9en",
+  "3bat2ycym9",
+  "1ibfuky9mon",
+  "1fkg3ofngqh",
+  "14a9556khmd",
+  "1rlpnmx760z",
+  "j583fmshvh",
+  "ht83j82uec",
+  "1nascvwtqqy",
+  "rnib7bvecj",
+  "21aqnuad7ef",
+  "1wuhvz590ji",
+  "2aeczc63q3s",
+  "1vi9sencmwm",
+  "16rrmdj3itv",
+  "2d4n9r0vkna",
+  "16j4kr4elrz",
+  "bticj9hk46",
+  "uwfazhg41q",
+  "k9mbnjribt",
+  "13hyb2xiqjh",
+  "10g7knpsh7v",
+  "11is5egjvgk",
+  "1evpbroyvdr",
+  "e69c0o5ete",
+  "296dtkudu42",
+  "1603iyuy682",
+  "1u3td2a6bp8",
+  "18ayrps0iv6",
+  "24fs0ykkbdw",
+  "or3qi07gk9",
+  "vfhqc82u2l",
+  "72xqm36zfm",
+  "297pkwii5al",
+  "k0re8jd7bw",
+  "17p3lx12fee",
+  "2fvekrmvfjt",
+  "ohkxzh9wop",
+  "dv9ca7tbhw",
+  "1ivt1y34i0v",
+  "2d86kz4axqb",
+  "1p6b5yls5bc",
+  "1a46ebj96u1",
+  "2bo21038a8d",
+  "ov3sh3qkk5",
+  "efa7mo7nhp",
+  "23j026o8muh",
+  "1uc79ql1l2f",
+  "238g95kp413",
+  "1f28mg0mrfl",
+  "128t9dnbpyl",
+  "238kjnoiqhe",
+  "106clibaknv",
+  "2asyzkwofyu",
+  "qfkwam3rf0",
+  "1hcp1uutsp",
+  "ep1c8rbewi",
+  "2fopl5wvt0d",
+  "28cuobgmwh6",
+  "1uersnac5uw",
+  "279s2qscfg9",
+  "bfl6a0vdm4",
+  "axe6seu2yt",
+  "130fgd9obvy",
+  "1zhl1k1tc4s",
+  "tkkwruqtwy",
+  "1nm7kqyr29n",
+  "taog9ccqym",
+  "1w9ou0u62dv",
+  "jogtmp1eye",
+  "2b1825hdw2j",
+  "2g6xgwwdmu",
+  "246vx58k81e",
+  "1sm8wpufo6g",
+  "1jr4wh251gx",
+  "1374qiu9cin",
+  "jynhqasev8",
+  "39o8j0jwsz",
+  "f2yi3dsvd5",
+  "1d99m860iye",
+  "hoqt3yo0op",
+  "4qf5dtrhc5",
+  "g0g32msjms",
+  "24oa3c599ti",
+  "1qxoyf656ej",
+  "1pwxq6eco49",
+  "219nu8p2mi3",
+  "rcnbjghxk3",
+  "nyt24go0a5",
+  "1wh48v3ubik",
+  "evoecw8w9t",
+  "rq3margj0u",
+  "um8zyosqzq",
+  "17snlhgtfsn",
+  "zre8mss539",
+  "ssws47exl0",
+  "7b745un87m",
+  "ca7vtib7c2",
+  "wml22m8opy",
+  "22i8g9ry2s3",
+  "me90rfa6zk",
+  "bz8ll9a47t",
+  "xitb899rvg",
+  "28rit5hu868",
+  "6t6sp1n2oo",
+  "8xzrvwg4c6",
+  "234z03p4d8i",
+  "13utqw8mwr1",
+  "16qpgbqnknx",
+  "lo10p3xfkx",
+  "unx4a24llg",
+  "ytrtc92pdl",
+  "7u71fyviu2",
+  "g7h7f4gz9x",
+  "uc3ufrslzs",
+  "qwnsxkeima",
+  "239kqt63syh",
+  "1siv3togh69",
+  "fe6imxm6x8",
+  "12pbe2o1tmb",
+  "1mhu8srcxkg",
+  "2z6lc7pvaa",
+  "4odl8ga41g",
+  "21aqhyixhpx",
+  "261p6wyskqz",
+  "kf3h7ullyy",
+  "1pa443yatfz",
+  "5sbii4np0m",
+  "1ai7myc59sd",
+  "q9df798ku",
+  "ouk18p8ytb",
+  "g0jsqve6gw",
+  "w7lfwqxfxv",
+  "850ky5avz7",
+  "1020k5swpjv",
+  "rba9wcnv7",
+  "293r2424oys",
+  "uilwty9isl",
+  "hym1ghno4w",
+  "1mmo6hd4h0k",
+  "298ibelc6us",
+  "2as35so6jz9",
+  "1p4kij1d2v7",
+  "ehtx4jczyz",
+  "29fnk197zcj",
+  "xeb5vory1t",
+  "ywb62fwgnq",
+  "2dm9w59gt45",
+  "2dxfjgajcts",
+  "ggsvz59cam",
+  "1719sx495hm",
+  "sm46tvoi1b",
+  "8zunidpfnc",
+  "g60edokctb",
+  "1rp2m7nukuw",
+  "1boovbwcnkt",
+  "xme6j3m620",
+  "1q886ek8i22",
+  "117z05w8b5w",
+  "1n37w2u7x5t",
+  "1uosx2b3ght",
+  "18hlqem2h40",
+  "1lv23kxn2y2",
+  "95rgx8ad2n",
+  "nkd661ivzx",
+  "2bkmvnovq9t",
+  "2b3uvcni6tl",
+  "jw10kv4nl8",
+  "1ns5v06qanl",
+  "tuifu4dp7z",
+  "224co0kcqmi",
+  "av5l4xjxfj",
+  "1l1io57kyl3",
+  "jjl292rh6x",
+  "1cz6lb2l7x3",
+  "19ca8ko1b8y",
+  "15ete3879gv",
+  "24hgc5z40gj",
+  "7283zcdw49",
+  "1doff9sqnte",
+  "2du7gc6dvy9",
+  "2cxajdxfruw",
+  "adtidx1lxp",
+  "mvkxniyc2v",
+  "w52kckwm3x",
+  "qftfkixu5k",
+  "1ujgun3pwtn",
+  "234jov9oed3",
+  "254f6bv034h",
+  "mv3brclvn1",
+  "156yvzu8kfn",
+  "522f4nj9x4",
+  "1sv61qn891",
+  "21c3uhq1m38",
+  "neusieed4y",
+  "1ytrftrywo8",
+  "zc0b29geyv",
+  "17kx81e5ba6",
+  "29kxw19y60i",
+  "frlqcbdjfi",
+  "dm1qcdnthf",
+  "15h37b8p16c",
+  "jxidiopnbb",
+  "1xxfo31lakf",
+  "1ci0xds8uc6",
+  "2a0jow63rso",
+  "msv666j1ae",
+  "2epgwpi885p",
+  "1y6l38qtyom",
+  "11376neeq3w",
+  "x5b3rlwjdn",
+  "6q1q7stc5z",
+  "2dbj5w3s653",
+  "8rn707me0r",
+  "2cszpop2mwo",
+  "1934xdhm8as",
+  "19ke8v32wqu",
+  "1ohqedtdngt",
+  "xf9es2bbe",
+  "1oqgahsveyu",
+  "1ri6mc97jje",
+  "n2ugdyeeso",
+  "zhttmttgny",
+  "6v1lbanqdl",
+  "yr6bdbvq8i",
+  "urmv7seaaj"
+ ]
 }

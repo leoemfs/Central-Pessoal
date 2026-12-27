@@ -69,7 +69,7 @@ Compare os números. Se o 4 ficou maior que os outros três, você já sabe o qu
 - [ ] Ter nascido com talento para línguas
 > A regra explica a língua; quem põe para conversar é o uso.
 2. Qual atividade treina a memória?
-- [ ] Reler a lista três vezes
+- [ ] Reler a lista três vezes, com toda a atenção
 - [ ] Sublinhar as palavras novas
 - [x] Fechar o caderno e tentar dizer
 > O esforço de lembrar é o que fixa.
@@ -226,7 +226,7 @@ Este curso segue os mesmos níveis: depois desta parte vêm o A1, o A2 e assim p
 > Com três opções, o chute acerta uma em cada três vezes.
 3. Quem lê bem e entende pouco do que ouve deve fazer o quê?
 - [x] Ouvir áudios mais fáceis que a leitura, todos os dias
-- [ ] Parar de ler por um tempo
+- [ ] Parar de ler por um tempo, para o ouvido alcançar a leitura
 - [ ] Ouvir só áudios difíceis, para acostumar
 > O ouvido cresce com o que ele consegue entender.
 
@@ -273,7 +273,7 @@ Esse áudio é a sua foto do "antes". Você vai voltar a ele.
 > Tem situação, ação e data, e dá para conferir.
 2. Você vai viajar em três meses. O que estudar primeiro?
 - [x] Frases de aeroporto, hotel, comida e transporte
-- [ ] Todos os tempos verbais, em ordem
+- [ ] Todos os tempos verbais, em ordem, para não errar lá
 - [ ] Vocabulário de negócios e de reuniões
 > A situação decide o que vem antes.
 3. Por que marcar 2 ou 3 meses, e não 3 anos?
@@ -339,10 +339,10 @@ Quando tudo dá errado, ela faz o **plano de 3 minutos**: só o Revisar. O hábi
 1. Como escolher o tamanho da rotina?
 - [x] Pelo que cabe até no dia mais corrido
 - [ ] Pelo que cabe no domingo
-- [ ] Pelo máximo que você aguenta
+- [ ] Pelo máximo que você aguenta, para render mais
 > A rotina que sobrevive aos dias ruins é a que continua.
 2. Você tem 30 minutos hoje. Qual divisão rende mais?
-- [ ] 30 minutos de gramática
+- [ ] 30 minutos de gramática, sem trocar de assunto
 - [x] Revisar, um tópico novo, ouvir e falar
 - [ ] 30 minutos de lista de palavras
 > Misturar atividades obriga a memória a trabalhar mais, e fixa melhor.
@@ -452,7 +452,7 @@ Um jeito de usar 3 minutos de vídeo: veja uma vez com legenda em inglês, volte
 #### Questionário
 1. Num texto de 100 palavras, você não conhecia 20. O que fazer?
 - [x] Trocar por um texto mais fácil
-- [ ] Procurar as 20 no dicionário
+- [ ] Procurar as 20 no dicionário, uma por uma
 - [ ] Ler em voz alta até entender
 > Com uma palavra nova em cada cinco, a história se perde.
 2. Você está no A2 e gosta de séries. Qual legenda ajuda mais?
@@ -585,7 +585,7 @@ O ditado achou três coisas: o **-ed** de worked, o **at** engolido e o **-s** d
 - [ ] Troca de áudio e começa outro
 > Depois de ver a palavra, o ouvido aprende a reconhecê-la.
 3. Qual trecho serve para começar o shadowing?
-- [ ] Um filme inteiro, sem legenda
+- [ ] Um filme inteiro, sem legenda, para pegar o ritmo
 - [x] 30 segundos com o texto na frente
 - [ ] Um noticiário ao vivo, no rádio
 > Curto e com texto: dá para repetir várias vezes com atenção.
@@ -640,7 +640,7 @@ Tomorrow I'm going to ...
 1. No meio da conversa, você esqueceu como se diz "guarda-chuva". O que faz?
 - [x] Diz the thing for the rain e segue
 - [ ] Fala em português
-- [ ] Para e procura no dicionário
+- [ ] Para e procura a palavra certa no dicionário
 > A outra pessoa entende e ainda diz a palavra para você.
 2. Quando começar a falar?
 - [ ] Depois de terminar a gramática
@@ -648,7 +648,7 @@ Tomorrow I'm going to ...
 - [x] Desde a primeira semana
 > Falar é uma habilidade à parte, e só melhora falando.
 3. Qual é um bom alvo para a pronúncia?
-- [ ] Não ter nenhum sotaque
+- [ ] Não ter nenhum sotaque, como um nativo
 - [x] Ser entendido sem esforço
 - [ ] Falar rápido
 > Sotaque todo mundo tem, inclusive os nativos.
@@ -708,7 +708,7 @@ Respostas do passo 3: `She has a car`, `I agree with you`, `It's late`.
 
 #### Questionário
 1. Qual erro merece ir para o caderno?
-- [ ] Todos, para não perder nenhum
+- [ ] Todos, até os pequenos, para não perder nenhum
 - [ ] Nenhum, para não desanimar
 - [x] O que se repete ou muda o sentido
 > Poucos e importantes: assim dá para resolver de verdade.
@@ -718,7 +718,7 @@ Respostas do passo 3: `She has a car`, `I agree with you`, `It's late`.
 - [ ] I am agreed you
 > Agree já é o verbo; não precisa de am.
 3. O que fazer com os erros anotados?
-- [ ] Reler a lista toda no fim do ano
+- [ ] Reler a lista toda no fim do ano, de uma vez só
 - [x] Transformar em perguntas e revisar
 - [ ] Apagar assim que forem corrigidos
 > Lembrar da forma certa, em dias diferentes, é o que troca o hábito.
@@ -786,7 +786,7 @@ Os três erros vão para o caderno. As três frases, para o Revisar.
 - [ ] Porque assim os erros pequenos nem aparecem
 > Primeiro a conversa anda; depois, com calma, você olha os erros.
 2. A IA explicou uma regra, e você achou estranho. O que faz?
-- [ ] Acredita, porque ela sabe inglês
+- [ ] Acredita, porque ela sabe mais inglês do que você
 - [ ] Nunca mais usa
 - [x] Confere num dicionário ou numa gramática
 > Ela acerta quase sempre, e às vezes erra com a mesma segurança.
@@ -880,7 +880,7 @@ Na quarta, só 3 minutos. E tudo bem: a semana dele foi um **sucesso**, com seis
 > Idade se diz com o verbo to be.
 5. O que é shadowing?
 - [ ] Ouvir o mesmo áudio antes de dormir
-- [ ] Traduzir em voz alta enquanto ouve
+- [ ] Traduzir em voz alta enquanto ouve, frase por frase
 - [x] Falar junto com o áudio, logo atrás dele
 > A boca e o ouvido treinam ao mesmo tempo.
 6. No teste de nível, uma pessoa acertou 4 no A1, 3 no A2 e 2 no B1. Qual é o ponto de partida?
@@ -894,7 +894,7 @@ Resposta: B1
 8. Uma IA vai treinar conversa com você. O que não pode faltar no pedido?
 - [ ] O seu nome completo e a sua cidade
 - [x] O seu nível, a situação e quando corrigir
-- [ ] A lista de todas as regras que você sabe
+- [ ] A lista de todas as regras de gramática que você sabe
 > Com isso ela fala no ponto certo e não interrompe a cada frase.
 
 ## Trilha: Os sons do inglês para brasileiros
@@ -1111,7 +1111,7 @@ Respostas do passo 2: PHOtograph, phoTOgrapher, photoGRAphic.
 3. O que acontece com as sílabas fracas em inglês?
 - [ ] Ficam iguais às fortes
 - [x] Encolhem e perdem clareza
-- [ ] Ficam mais altas
+- [ ] Ficam mais altas, para compensar
 > É esse contraste que dá o ritmo da língua.
 
 ### Tópico: A vogal apagada: o schwa
@@ -1235,7 +1235,7 @@ E há pares em que a troca vira palavrão, como em beach (praia) e sheet (folha,
 - [ ] people
 > I entre consoantes costuma ser curto.
 3. Como achar o som de /ɪ/ a partir do português?
-- [ ] Dizer o nosso i com mais força
+- [ ] Dizer o nosso i com mais força e a boca bem esticada
 - [ ] Dizer o nosso i por mais tempo
 - [x] Parar no meio do caminho entre o ê e o i
 > É um som intermediário, com a boca frouxa.
@@ -1476,7 +1476,7 @@ then   então     den   toca
 > Trocar o TH por S é a confusão mais comum.
 3. Como conferir se o TH está certo?
 - [ ] Ele sai igual a um F
-- [ ] A língua bate atrás dos dentes
+- [ ] A língua bate atrás dos dentes, como no nosso T
 - [x] Dá para ver a ponta da língua no espelho
 > Se a língua não aparece, saiu T, D, S ou F.
 
@@ -1534,7 +1534,7 @@ Uma frase para rir e nunca mais esquecer: `I'm going home` é ir para casa. `I'm
 3. Como fica a língua no R de rat?
 - [x] Enrolada para trás, sem encostar
 - [ ] Entre os dentes, à mostra
-- [ ] Batendo atrás dos dentes
+- [ ] Batendo atrás dos dentes, como no R de caro
 > É o R caipira, com os lábios um pouco arredondados.
 
 ### Tópico: Work ou walk: a vogal com R
@@ -1654,7 +1654,7 @@ Soletrar entra aqui: a letra **T** é /tiː/, a **D** é /diː/ e a **G** é /d�
 - [ ] D
 > O nome da letra G é que tem o som de dj.
 3. Como achar o T limpo a partir do português?
-- [ ] Dizer chá e trocar a vogal
+- [ ] Dizer chá e só trocar a vogal do fim
 - [x] Usar em tia o mesmo T de tua
 - [ ] Morder a língua
 > Antes de U o nosso T já é limpo.
@@ -1971,7 +1971,7 @@ Resposta do passo 3: a (a), com o verbo dormir: `I'm gonna sleep now`.
 - [ ] next to
 > O T some entre consoantes, e os dois S viram um.
 3. Para que serve estudar as emendas, antes de tudo?
-- [ ] Para falar mais rápido
+- [ ] Para falar tão rápido quanto um nativo
 - [ ] Para escrever mensagens
 - [x] Para entender a fala real
 > Quem conhece a emenda reconhece as palavras escondidas nela.
@@ -2117,7 +2117,7 @@ Respostas: /t/, walked, stopped, asked, laughed, looked e jumped; /d/, smiled; /
 1. Qual é o primeiro passo antes de ler um texto em voz alta?
 - [ ] Gravar uma leitura
 - [x] Entender a história
-- [ ] Decorar as frases
+- [ ] Decorar as frases mais difíceis
 > Sem entender, não dá para saber o que merece força.
 2. A gravação mostrou cinco sons para melhorar. O que fazer?
 - [ ] Treinar os cinco todos os dias, por igual
