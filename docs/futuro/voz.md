@@ -1,6 +1,6 @@
 # Voz: comandos rápidos e notas em áudio (M56)
 
-> Situação: **M56.2 pronto (v0.290.0, 22/12)**, junto com o M47 e o M27. M56.1 e M56.3 especificados, aguardando aprovação. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
+> Situação: **M56.2 pronto (v0.290.0, 22/12)**, junto com o M47 e o M27. **M56.1 aprovado em 27/12** (parte 1), com prévia simples em `docs/previas/m56-notas-em-audio.png`, esperando o OK dela. M56.3 é a parte 2. Pedido do Leonardo: "comandos rápidos por voz através do botão +, notas em áudio".
 > **Afeta:** botão + (todas as telas), Notas, Finanças, Agenda, Núcleo, Saúde, Listas, Rotinas (M54), Sincronizar (áudios no Drive), backup.
 
 ## 1. Comandos por voz no botão +
@@ -34,7 +34,8 @@
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).
-- **Transcrição (opcional):** enquanto grava, o app pode escrever o que você fala embaixo (quando houver internet), para dar para buscar depois. Se não der, a nota fica só com o áudio.
+- **Transcrição (parte 2, revista em 27/12): só no computador**, com um botão **Transcrever** na nota, que serve também para os áudios gravados no celular (a testar antes de prometer). No celular a nota guarda só o áudio: há relatos de que o Chrome do Android não grava e reconhece a fala ao mesmo tempo (o áudio sai mudo; sem confirmação oficial), e o reconhecimento a partir de um áudio pronto (`start(audioTrack)`) não aparece como suportado lá. Para texto no celular, segurar o + e dizer "anotar…".
+- **Proposto na prévia (27/12):** um áudio por nota e por registro do Diário, vários por página de notebook; fechar no ✕ com algo gravado pede confirmação; apagar a nota apaga o áudio também no Drive.
 - **Onde ficam os áudios:** no aparelho, como as fotos do Diário, e vão para o **Google Drive** pela sincronização (N9). Limite de 10 minutos por nota, para não pesar.
 - Também dá para gravar áudio **no Diário** (desabafo do dia) e **numa página de notebook** (explicar com as próprias palavras).
 
