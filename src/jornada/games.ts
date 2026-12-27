@@ -8,8 +8,9 @@ import { bestTricks, petsWithTrick } from './amizade.ts';
 import type { Rarity } from './catalog.ts';
 import { MAX_FICHAS, POINTS_PER_FICHA, topTile, type Board } from './g2048.ts';
 import type { GamesState, JourneyState } from './rules.ts';
+import { TRIO_MOVES } from './trio.ts';
 
-export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho' | 'g2048';
+export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo' | 'chuva' | 'ratinho' | 'g2048' | 'brilho' | 'trio';
 /** Jogos de uma sentada só (o 2048 fica guardado e continua outro dia: `keep2048` e `end2048`). */
 export type QuickGame = Exclude<GameId, 'g2048'>;
 import { sudokuStreak } from './sudoku.ts';
@@ -26,6 +27,8 @@ export const GAMES: { id: GameId; name: string; text: string; ready: boolean }[]
   { id: 'chuva', name: 'Chuva de petiscos', text: 'Arraste o pet: pegue os petiscos e desvie das pedras. 45 s.', ready: true },
   { id: 'ratinho', name: 'Pega o ratinho', text: 'Toque nos ratinhos que saem das tocas, não no ouriço. 40 s.', ready: true },
   { id: 'g2048', name: '2048', text: 'Deslize e junte peças iguais até chegar na coroa.', ready: true },
+  { id: 'brilho', name: 'Siga o brilho', text: 'Os cristais acendem em ordem: repita a sequência.', ready: true },
+  { id: 'trio', name: 'Trio de cristais', text: `Troque pedras de lugar e junte 3 iguais. ${TRIO_MOVES} jogadas.`, ready: true },
 ];
 
 /** Segundos jogados no dia (todas as partidas, com ou sem fichas). */
@@ -37,10 +40,14 @@ export const minutesLeft = (state: JourneyState, today: string) => Math.max(0, M
 /**
  * Fichas da partida (1 a 5): Corrida pela distância; Respira, 2 ao completar; Memória pelos pontos
  * (10 por par + segundos que sobraram); Pescaria pelos pontos (comum 1, raro 3, dourado 6); Chuva e Ratinho pelos pontos.
+ * Siga o brilho e Trio (N2.25 parte 2): 1 a cada tantos pontos, sem a primeira de graça.
  */
+export const GLOWS_PER_FICHA = 2;
+export const TRIO_PER_FICHA = 600;
 export function fichasFor(game: QuickGame, score: number): number {
   if (score <= 0) return 0;
   if (game === 'respira') return 2;
+  if (game === 'brilho' || game === 'trio') return Math.min(5, Math.floor(score / (game === 'trio' ? TRIO_PER_FICHA : GLOWS_PER_FICHA)));
   const per = game === 'memoria' ? 25 : game === 'pescaria' ? 5 : game === 'sudoku' ? 10 : game === 'pulo' ? 100 : game === 'chuva' ? 12 : game === 'ratinho' ? 10 : 150;
   return Math.max(1, Math.min(5, 1 + Math.floor(score / per)));
 }
@@ -147,6 +154,10 @@ export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: 
   { id: 'ouricoAmigo', name: 'Amigo do ouriço', rule: 'Pegar 20 ratinhos numa partida sem tocar no ouriço', need: 20, have: (s) => s.games.records.ratinho_limpo ?? 0 },
   { id: 'soma512', name: 'Mestre das somas', rule: 'Chegar na peça 512 do 2048', need: 512, have: (s) => s.games.records.g2048_peca ?? 0 },
   { id: 'coroa2048', name: 'Coroa do 2048', rule: 'Chegar na peça 2048 do 2048', need: 2048, have: (s) => s.games.records.g2048_peca ?? 0 },
+  { id: 'brilho8', name: 'Olho de cristal', rule: 'Repetir uma sequência de 8 cristais no Siga o brilho', need: 8, have: (s) => s.games.records.brilho ?? 0 },
+  { id: 'brilhoLimpo', name: 'Sem piscar', rule: 'Chegar a 10 cristais no Siga o brilho sem errar', need: 10, have: (s) => s.games.records.brilho_limpo ?? 0 },
+  { id: 'trio3000', name: 'Joalheiro', rule: 'Fazer 3.000 pontos no Trio de cristais', need: 3000, have: (s) => s.games.records.trio ?? 0 },
+  { id: 'trioCadeia', name: 'Reação em cadeia', rule: 'Fazer uma cadeia de 5 no Trio de cristais', need: 5, have: (s) => s.games.records.trio_cadeia ?? 0 },
   { id: 'respira7', name: 'Fôlego de monge', rule: 'Respirar com o pet 7 vezes', need: 7, have: (s) => s.games.records.respira ?? 0 },
   {
     id: 'maratona',

@@ -1,4 +1,5 @@
 /** Peças comuns dos mini games da Jornada: o resultado da partida e as imagens dos jogos em canvas. */
+import { useRef } from 'react';
 import { FICHA_ICON } from '../jornada/imagens';
 
 export const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -6,6 +7,24 @@ export const reduced = () => typeof window !== 'undefined' && !!window.matchMedi
 /** Imagem para os jogos em canvas (o desenho só entra depois de carregada). */
 export const load = (src: string) => Object.assign(new Image(), { src });
 export const ready = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
+
+/** Parado pensando conta no máximo isto por jogada (segundos), para não gastar os 30 minutos do dia. */
+const THINK = 15;
+/** Tempo jogado nos jogos sem relógio: soma entre um toque e outro. */
+export function usePlayTime() {
+  const t = useRef({ last: 0, secs: 0 });
+  return {
+    start: () => {
+      t.current = { last: Date.now(), secs: 0 };
+    },
+    tick: () => {
+      const now = Date.now();
+      t.current.secs += Math.min(THINK, Math.max(0, now - t.current.last) / 1000);
+      t.current.last = now;
+      return t.current.secs;
+    },
+  };
+}
 
 /** Barra de cima do jogo: sair, nome e placar. */
 export function Top({ title, info, onClose }: { title: string; info: string; onClose: () => void }) {

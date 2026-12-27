@@ -15,7 +15,7 @@ export interface Gem {
   key: number;
   gem: number;
 }
-/** Uma leva de pedras que se juntaram. `cells` já traz as novas no lugar; `born` = quantas casas acima do tabuleiro cada nova começa. */
+/** Uma leva de pedras que se juntaram (`gone`, casas). `cells` = o tabuleiro depois da queda, já com as novas. */
 export interface TrioStep {
   gone: number[];
   points: number;
@@ -47,7 +47,7 @@ export function lines(cells: Gem[]): number[][] {
 
 export const near = (a: number, b: number) => (Math.abs(a - b) === COLS ? true : Math.abs(a - b) === 1 && Math.floor(a / COLS) === Math.floor(b / COLS));
 
-const swapped = (cells: Gem[], a: number, b: number) => cells.map((g, i) => (i === a ? cells[b] : i === b ? cells[a] : g));
+export const swapped = (cells: Gem[], a: number, b: number) => cells.map((g, i) => (i === a ? cells[b] : i === b ? cells[a] : g));
 
 /** Trocas que juntam alguma coisa. */
 export function trioMoves(cells: Gem[]): [number, number][] {
@@ -55,6 +55,19 @@ export function trioMoves(cells: Gem[]): [number, number][] {
   for (let i = 0; i < cells.length; i++)
     for (const j of [i + 1, i + COLS]) if (j < cells.length && near(i, j) && lines(swapped(cells, i, j)).length) out.push([i, j]);
   return out;
+}
+
+/** Sem nenhuma troca possível: as mesmas pedras em outra ordem. */
+export function trioShuffle(cells: Gem[], rand: Rand = Math.random): Gem[] {
+  for (let n = 0; n < 200; n++) {
+    const next = [...cells];
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(rand() * (i + 1)));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    if (!lines(next).length && trioMoves(next).length) return next;
+  }
+  return newGems(rand);
 }
 
 /** Tabuleiro novo: sem nada já junto e com pelo menos uma troca possível. */

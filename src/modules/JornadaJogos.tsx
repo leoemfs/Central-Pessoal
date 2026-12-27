@@ -2,7 +2,7 @@
  * Jornada (N2.16a): Fliperama, Corrida do pet e Respira com o pet (decididos em 16/11).
  * Partidas curtas; dão fichas (só do bichinho virtual) nos primeiros 30 min do dia; recorde pessoal.
  * A Respira com o pet, completa, conta como prática de respiração 4-7-8 no Núcleo.
- * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`. Segurar um cartão muda a ordem (N2.26).
+ * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; Siga o brilho e Trio de cristais, em `JornadaCristais.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`. Segurar um cartão muda a ordem (N2.26).
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { normalizeLayout } from '../cardLayout';
@@ -13,14 +13,16 @@ import { Fullscreen, notify } from '../ui';
 import { recordSession } from '../practices';
 import { ITEMS, itemById } from '../jornada/catalog';
 import { art, artW, cloudIcon, cloudW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
-import { PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
+import { GLOW_W, glowSrc, PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
 import { hillsSrc, LAND_TOP, LAND_W, skySrc, trackSrc } from '../jornada/cenario';
 import { landscape, Px, u } from './JornadaCena';
+import { newRun, RUN_SECONDS, runJump, runMeters, runSpeed, runStep } from '../jornada/corrida';
 import { conflicts, isSolved, makeSudoku, SUDOKU_LEVELS, type SudokuLevel } from '../jornada/sudoku';
 import { BichinhoCard, BichinhoTelaCheia } from './JornadaBichinho';
 import { load, ready, reduced, Result } from './JornadaJogoBase';
 import { Chuva, Ratinho, Toca } from './JornadaArcade';
 import { Jogo2048, Peca } from './Jornada2048';
+import { Brilho, GLOW, Trio } from './JornadaCristais';
 import { DAILY_MINUTES, end2048, fichas, finishGame, GAMES, keep2048, minutesLeft, type GameId, type QuickGame } from '../jornada/games';
 import type { Board } from '../jornada/g2048';
 
@@ -31,6 +33,8 @@ function cardBg(id: GameId): CSSProperties | undefined {
   if (id === 'corrida' || id === 'chuva') return landscape('manha', { ground: 16, sky: 46, x: id === 'chuva' ? '62%' : '22%' });
   if (id === 'ratinho') return landscape('manha', { ground: 26, sky: 40, x: '40%' });
   if (id === 'g2048') return landscape('manha', { ground: 18, sky: 44, x: '55%' });
+  if (id === 'brilho') return landscape('noite', { ground: 30, sky: 70 });
+  if (id === 'trio') return landscape('tarde', { ground: 12, sky: 40, x: '55%' });
   if (id === 'pescaria')
     return {
       backgroundImage: `url(${waterSrc()}), url(${hillsSrc('manha')}), url(${skySrc('manha', 46)})`,
@@ -56,6 +60,16 @@ function CardArt({ id, pet }: { id: GameId; pet: string }) {
         <Toca hole={{ kind: 'rato', phase: 'fora', left: 1 }} />
       </span>
     );
+  if (id === 'brilho')
+    return (
+      <>
+        <Piece id="j:cristal1" x={-56} y={6} />
+        <Piece id="j:cristal4" x={56} y={6} />
+        <Px className="jn-game-piece glow" src={glowSrc(GLOW[2])} w={GLOW_W} style={{ left: `calc(50% - ${u(GLOW_W / 2)})`, bottom: u(-12) }} />
+        <Piece id="j:cristal3A" x={0} y={6} />
+      </>
+    );
+  if (id === 'trio') return ['j:rubi', 'j:topazio', 'j:safira'].map((g, i) => <Piece key={g} id={g} x={(i - 1) * 27} y={[7, 14, 7][i]} />);
   if (id === 'g2048') return [4, 4, 8].map((v, i) => <Peca key={i} v={v} />);
   return (
     <>
@@ -98,9 +112,9 @@ export function Fliperama() {
     update((d) => ({ ...d, journey: end2048(d.journey, b, secs, todayISO()).state }));
     return { fichas: won, record };
   };
-  const done = (game: QuickGame, score: number, marks: Record<string, number> = {}) => {
-    // Tempo jogado desde o início desta partida (conta para os 30 minutos do dia).
-    const secs = (Date.now() - started.current) / 1000;
+  const done = (game: QuickGame, score: number, marks: Record<string, number> = {}, played?: number) => {
+    // Tempo jogado desde o início desta partida (conta para os 30 minutos do dia); nos jogos sem relógio, vem do próprio jogo.
+    const secs = played ?? (Date.now() - started.current) / 1000;
     started.current = Date.now();
     // O resultado mostrado vem do estado de agora; a gravação refaz a conta sobre o estado mais novo.
     const now = finishGame(state, game, score, secs, todayISO(), marks);
@@ -149,7 +163,7 @@ export function Fliperama() {
             <strong>{g.name}</strong>
             <span className="muted small">{g.text}</span>
             <span className="jn-px small" style={{ color: g.ready ? '#f472b6' : 'var(--faint)' }}>
-              {g.ready ? (g.id === 'g2048' && state.games.g2048 ? 'Continuar partida' : g.id === 'pulo' && state.games.records.pulo ? `Recorde: ${fmt(state.games.records.pulo)} m` : g.id === 'sudoku' ? ((state.games.sudokuDays ?? []).includes(today) ? 'Resolvido hoje ✓' : 'Desafio de hoje') : state.games.records[g.id] ? `Recorde: ${fmt(state.games.records[g.id])}${g.id === 'corrida' ? ' m' : g.id === 'respira' ? ' sessões' : ''}` : 'Jogar') : 'EM BREVE'}
+              {g.ready ? (g.id === 'g2048' && state.games.g2048 ? 'Continuar partida' : g.id === 'pulo' && state.games.records.pulo ? `Recorde: ${fmt(state.games.records.pulo)} m` : g.id === 'sudoku' ? ((state.games.sudokuDays ?? []).includes(today) ? 'Resolvido hoje ✓' : 'Desafio de hoje') : state.games.records[g.id] ? `Recorde: ${fmt(state.games.records[g.id])}${g.id === 'corrida' ? ' m' : g.id === 'respira' ? ' sessões' : g.id === 'brilho' ? ' cristais' : ''}` : 'Jogar') : 'EM BREVE'}
             </span>
           </button>
         ))}
@@ -157,6 +171,8 @@ export function Fliperama() {
       <p className="muted small jn-games-tip">Segure um cartão e arraste para mudar a ordem.</p>
       {playing === 'chuva' && <Chuva pet={pet} flip={petLeft} record={state.games.records.chuva ?? 0} onFinish={(sc, marks) => done('chuva', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'ratinho' && <Ratinho pet={pet} width={petW(petId)} record={state.games.records.ratinho ?? 0} onFinish={(sc, marks) => done('ratinho', sc, marks)} onClose={() => setPlaying(null)} />}
+      {playing === 'brilho' && <Brilho pet={pet} width={petW(petId)} record={state.games.records.brilho ?? 0} onFinish={(sc, marks, secs) => done('brilho', sc, marks, secs)} onClose={() => setPlaying(null)} />}
+      {playing === 'trio' && <Trio pet={pet} width={petW(petId)} record={state.games.records.trio ?? 0} onFinish={(sc, marks, secs) => done('trio', sc, marks, secs)} onClose={() => setPlaying(null)} />}
       {playing === 'g2048' && <Jogo2048 pet={pet} width={petW(petId)} saved={state.games.g2048} record={state.games.records.g2048 ?? 0} onKeep={keep} onEnd={end} onClose={() => setPlaying(null)} />}
       {playing === 'corrida' && <Corrida pet={pet} flip={petLeft} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
       {playing === 'memoria' && <Memoria owned={state.owned} record={state.games.records.memoria ?? 0} onFinish={(sc, marks) => done('memoria', sc, marks)} onClose={() => setPlaying(null)} />}
@@ -209,26 +225,25 @@ function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: 
     const OBS = { tronco: load(art('j:tronco')), pedra: load(art('j:pedra')) };
     const ground = Math.round(Math.min(H - 70, H * 0.58));
     // O que conta para bater é um corpo de 30 px, igual para todos os pets; o desenho fica no meio dele.
-    const P = { x: 46, y: ground, vy: 0, size: 54 };
+    const P = { x: 46, size: 54 };
     /** Onde começa o campo (a pista passa embaixo dos pés do pet). */
     const top = ground - 12 * U;
     let obs: Obstacle[] = [];
-    let speed = 4.2;
-    let dist = 0;
+    const run = newRun();
     let next = 90;
-    let t0 = 0;
+    let last = 0;
     let raf = 0;
     let running = false;
     startRef.current = () => {
       running = true;
-      t0 = 0;
     };
     let over = false;
     const jump = () => {
-      if (P.y >= ground - 0.5 && running) P.vy = -11.5;
+      if (running) runJump(run);
     };
     jumpRef.current = jump;
     const draw = () => {
+      const { dist } = run;
       const strip = (i: HTMLImageElement, y: number, w: number, shift: number) => {
         if (!ready(i)) return;
         const h = i.naturalHeight * U;
@@ -262,10 +277,10 @@ function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: 
       if (ready(img)) {
         const w = img.naturalWidth * U;
         const h = img.naturalHeight * U;
-        const step = running && P.y >= ground - 0.5 && Math.floor(dist / 24) % 2 ? U : 0;
+        const step = running && run.y >= -0.5 && Math.floor(dist / 24) % 2 ? U : 0;
         oval(P.x + P.size / 2, w * 0.7);
         ctx.save();
-        ctx.translate(P.x + P.size / 2, P.y + 2 - h - step);
+        ctx.translate(P.x + P.size / 2, ground + run.y + 2 - h - step);
         if (flip) ctx.scale(-1, 1);
         ctx.drawImage(img, -w / 2, 0, w, h);
         ctx.restore();
@@ -275,29 +290,26 @@ function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: 
       ctx.fillRect(10, 10, 132, 28);
       ctx.fillStyle = '#fde047';
       ctx.font = '600 16px "Pixelify Sans", monospace';
-      ctx.fillText(`${Math.floor(dist / 10)} m`, 20, 30);
+      ctx.fillText(`${runMeters(run)} m`, 20, 30);
     };
     const step = (now: number) => {
-      if (running && !over && !t0) t0 = now;
-      const elapsed = t0 ? (now - t0) / 1000 : 0;
+      // O relógio é o da animação: mesma velocidade em 60 ou 120 Hz, e com o app fora da tela a partida espera.
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
       if (running && !over) {
-        speed = 4.2 + elapsed * 0.09;
-        dist += speed;
-        P.vy += 0.62;
-        P.y = Math.min(ground, P.y + P.vy);
-        if (P.y >= ground) P.vy = 0;
-        next -= speed;
+        const move = runStep(run, dt);
+        next -= move;
         if (next <= 0) {
           const kind = Math.random() < 0.55 ? 'tronco' : 'pedra';
           obs.push({ x: W + 20, w: kind === 'tronco' ? 24 : 38, h: kind === 'tronco' ? 30 + Math.random() * 14 : 26, kind });
-          next = 160 + Math.random() * 180 + speed * 12;
+          next = 160 + Math.random() * 180 + runSpeed(run.t) * 12;
         }
-        obs = obs.map((o) => ({ ...o, x: o.x - speed })).filter((o) => o.x + o.w > -30);
-        const hit = obs.some((o) => P.x + 12 < o.x + o.w && P.x + P.size - 12 > o.x && P.y - 6 > ground + 2 - o.h);
-        if (hit || elapsed >= 60) {
+        obs = obs.map((o) => ({ ...o, x: o.x - move })).filter((o) => o.x + o.w > -30);
+        const hit = obs.some((o) => P.x + 12 < o.x + o.w && P.x + P.size - 12 > o.x && run.y - 6 > 2 - o.h);
+        if (hit || run.t >= RUN_SECONDS) {
           over = true;
           running = false;
-          const score = Math.floor(dist / 10);
+          const score = runMeters(run);
           const r = onFinish(score);
           setResult({ score, fichas: r.fichas, record: r.record });
           setPhase('fim');
@@ -340,7 +352,7 @@ function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: 
             }}
           >
             <strong className="jn-px">TOQUE PARA COMEÇAR</strong>
-            <span>Toque na tela para pular troncos e pedras. Até 60 segundos.</span>
+            <span>Toque na tela para pular troncos e pedras. Até {RUN_SECONDS} segundos.</span>
           </button>
         )}
         {phase === 'fim' && result && (
