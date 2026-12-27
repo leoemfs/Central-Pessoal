@@ -562,6 +562,24 @@ test('C38: as fichas das partidas antigas não somem quando elas saem da lista',
   assert.equal(fichas(finishGame(preso, 'pulo', 400, 60, '2026-12-02').state), 5);
 });
 
+test('C39: a conquista Dia de fliperama não se apaga quando o dia sai da lista de partidas', async () => {
+  const { GAME_ACHIEVEMENTS } = await import('./jornada/games.ts');
+  const ach = GAME_ACHIEVEMENTS.find((a) => a.id === 'maratona')!;
+  let s = defaultJourneyState();
+  for (let i = 0; i < 3; i++) s = finishGame(s, 'pulo', 400, 590, '2026-11-20').state;
+  assert.equal(ach.have(s), 29, 'ainda não chegou nos 30 minutos');
+  s = finishGame(s, 'pulo', 400, 60, '2026-11-20').state;
+  assert.equal(ach.have(s), 30);
+  // Dados de antes do C39, com o dia ainda na lista: a marca é achada ao abrir o app.
+  const { maratona: _, ...records } = s.games.records;
+  s = normalizeJourney({ ...s, games: { ...s.games, records } });
+  for (let i = 0; i < 650; i++) s = finishGame(s, 'pulo', 0, 10, `2026-12-${String(1 + Math.floor(i / 25)).padStart(2, '0')}`).state;
+  assert.equal(s.games.plays.some((p) => p.day === '2026-11-20'), false);
+  assert.equal(ach.have(s), 30);
+  assert.equal(ach.have(normalizeJourney(JSON.parse(JSON.stringify(s)))), 30);
+  assert.equal(ach.have(normalizeJourney({})), 0);
+});
+
 test('N2.16b: Memória e Pescaria dão fichas; marcas extras e conquistas no Codex', async () => {
   const { GAME_ACHIEVEMENTS, fichasFor } = await import('./jornada/games.ts');
   assert.equal(fichasFor('memoria', 80 + 25), 5);

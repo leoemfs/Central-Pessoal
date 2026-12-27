@@ -995,6 +995,8 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 **Fichas das partidas antigas (C38, v0.367.1):** `games.plays` guarda só as últimas 600 partidas. Toda troca da lista passa por `withPlays` (`games.ts`), que soma em `fichasBefore` as fichas das que saem. Na leitura dos dados, se o gasto for maior que o ganho, a diferença entra em `fichasBefore` (ninguém gasta mais do que tem). Com teste em `jornada.test.ts`.
 
+**Dia de fliperama (C39, v0.367.2):** o mesmo `withPlays` guarda os segundos do dia mais jogado em `records.maratona`, antes de cortar a lista; a conquista lê só esse recorde. **Regra para jogos novos:** nada que vale para sempre pode ser contado a partir de `plays`.
+
 ### N2.24 Mais interação com o bichinho (feito, v0.364.0 e v0.365.0, 27/12)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.

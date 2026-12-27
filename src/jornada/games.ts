@@ -49,10 +49,17 @@ export function fichasFor(game: QuickGame, score: number): number {
 const KEEP_PLAYS = 600;
 export const sumFichas = (plays: GamesState['plays']) => plays.reduce((a, p) => a + p.fichas, 0);
 
-/** Troca a lista de partidas; as antigas que não cabem saem, mas as fichas delas ficam em `fichasBefore` (C38). */
+/**
+ * Troca a lista de partidas. As antigas que não cabem saem, mas fica o que elas valem: as fichas, em `fichasBefore`
+ * (C38), e os segundos do dia mais jogado, no recorde `maratona` (C39).
+ */
 export function withPlays(g: GamesState, plays: GamesState['plays']): GamesState {
   const out = plays.slice(0, -KEEP_PLAYS);
-  return { ...g, plays: plays.slice(-KEEP_PLAYS), fichasBefore: g.fichasBefore + sumFichas(out) };
+  const days: Record<string, number> = {};
+  for (const p of plays) days[p.day] = (days[p.day] ?? 0) + p.seconds;
+  const best = Math.max(0, ...Object.values(days));
+  const records = best > (g.records.maratona ?? 0) ? { ...g.records, maratona: best } : g.records;
+  return { ...g, records, plays: plays.slice(-KEEP_PLAYS), fichasBefore: g.fichasBefore + sumFichas(out) };
 }
 
 /** Fichas na carteira: o que os jogos deram menos o que foi gasto no bichinho. */
@@ -73,8 +80,7 @@ export function finishGame(state: JourneyState, game: QuickGame, score: number, 
     state: {
       ...state,
       games: {
-        ...withPlays(state.games, [...state.games.plays, { day: today, game, seconds: secs, fichas: won }]),
-        records: { ...state.games.records, ...best, ...(record ? { [game]: score } : {}) },
+        ...withPlays({ ...state.games, records: { ...state.games.records, ...best, ...(record ? { [game]: score } : {}) } }, [...state.games.plays, { day: today, game, seconds: secs, fichas: won }]),
         sudokuDays,
       },
     },
@@ -109,7 +115,7 @@ export function keep2048(state: JourneyState, board: Board, seconds: number, tod
     if (left) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: 0 });
   } else if (left || won) plays.push({ day: today, game: 'g2048', seconds: Math.min(PLAY_SECONDS, left), fichas: won });
   const records = { ...g.records, g2048_peca: Math.max(g.records.g2048_peca ?? 0, topTile(board.cells)) };
-  return { state: { ...state, games: { ...withPlays(g, plays), records, g2048: { ...board, mile: reached, paid: paid + won } } }, fichas: won };
+  return { state: { ...state, games: { ...withPlays({ ...g, records }, plays), g2048: { ...board, mile: reached, paid: paid + won } } }, fichas: won };
 }
 
 /** Fim da partida: conta o que faltava, vale o recorde e tira a partida guardada. `fichas` = as da partida inteira. */
@@ -147,11 +153,7 @@ export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: 
     name: 'Dia de fliperama',
     rule: `Jogar os ${DAILY_MINUTES} minutos de fichas num dia`,
     need: DAILY_MINUTES,
-    have: (s) => {
-      const by: Record<string, number> = {};
-      for (const p of s.games.plays) by[p.day] = (by[p.day] ?? 0) + p.seconds;
-      return Math.floor(Math.max(0, ...Object.values(by)) / 60);
-    },
+    have: (s) => Math.floor((s.games.records.maratona ?? 0) / 60),
   },
   // N2.24: amizade com o bichinho virtual.
   { id: 'truque1', name: 'Primeiro truque', rule: 'Ensinar um truque a um pet no Bichinho virtual', need: 1, have: (s) => Math.min(1, bestTricks(s)) },

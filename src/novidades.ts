@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.367.2', date: '27/12', items: [
+    '**Dia de fliperama não se apaga mais:** a conquista dos 30 minutos num dia, em **Codex › Jogos**, sumia depois de muitas partidas. Agora, conquistou, fica.',
+  ] },
   { version: '0.367.1', date: '27/12', items: [
     '**Fichas dos mini games corrigidas:** depois de **600 partidas**, as fichas das mais antigas sumiam da carteira. Agora ficam guardadas, e as novas voltam a somar para quem estava preso no zero.',
   ] },
