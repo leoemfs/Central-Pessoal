@@ -5038,9 +5038,9 @@ a.row {
 .st-shortcut {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 14px;
+  padding: 14px 12px;
   border-radius: var(--radius-md);
   background: var(--raised);
   border: 1px solid var(--raised-border);
@@ -5050,6 +5050,9 @@ a.row {
 .st-shortcut > .icon {
   flex: none;
   color: var(--accent-text);
+}
+.st-shortcut strong {
+  font-size: 0.94rem;
 }
 .st-shortcut span {
   min-width: 0;
@@ -8846,11 +8849,13 @@ body.icons-flat .tile-icon:not([data-mod]):not(.st-level) {
 }
 body.icons-flat.icons-color .sug-icon,
 body.icons-flat.icons-color .tile-icon.st-blue,
+body.icons-flat.icons-color .tile-icon.st-orange,
 body.icons-flat.icons-color .tile-icon.st-green {
   color: #fff !important;
 }
 body.icons-flat.icons-mono .sug-icon,
 body.icons-flat.icons-mono .tile-icon.st-blue,
+body.icons-flat.icons-mono .tile-icon.st-orange,
 body.icons-flat.icons-mono .tile-icon.st-green {
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 65%, #fff), var(--accent));
 }
@@ -15287,10 +15292,38 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
   animation: coach-pulse 1.4s ease-in-out infinite;
 }
 
-/* M16: Foco em Estudos (Pomodoro e Cronômetro) e o relógio flutuante */
-.st-shortcut.wide {
-  grid-column: 1 / -1;
+/* M81: Quero aprender (aba da Biblioteca) */
+.tile-icon.st-orange {
+  --tone: #f97316;
+  background: var(--orange-soft);
+  color: var(--orange-text);
 }
+.qa-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qa-view {
+  display: grid;
+  gap: 12px;
+}
+.qa-view h3,
+.qa-why {
+  margin: 0;
+}
+.qa-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.qa-top .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* M16: Foco em Estudos (Pomodoro e Cronômetro) e o relógio flutuante */
 .fo-main {
   display: flex;
   flex-direction: column;

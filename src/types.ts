@@ -1119,6 +1119,24 @@ export interface StudyMusic {
   createdAt: string;
 }
 
+/** M81: tema da lista Quero aprender. Não depende de curso, trilha nem livro anexado. */
+export interface StudyWish {
+  id: string;
+  title: string;
+  /** Motivo (nome em `StudyData.wishCats`); '' = sem motivo. */
+  cat: string;
+  /** Por que chamou a atenção. */
+  why: string;
+  /** Livro indicado, só o nome (o arquivo entra pela aba Livros). */
+  book: string;
+  url: string;
+  /** Notebook aberto a partir do tema. */
+  notebookId: string | null;
+  /** Dia (AAAA-MM-DD) em que marcou "Já aprendi". */
+  doneAt: string | null;
+  createdAt: string;
+}
+
 /** Uma ideia do mapa mental. */
 export interface MapNode {
   id: string;
@@ -1174,6 +1192,10 @@ export interface StudyData {
   music: StudyMusic[];
   /** M70: categorias das músicas (fichas de filtro). */
   musicCats: string[];
+  /** M81: Quero aprender (temas soltos), do mais novo para o mais antigo. */
+  wishes: StudyWish[];
+  /** M81: motivos dos temas (fichas de filtro). */
+  wishCats: string[];
   maps: StudyMap[];
   /** Cursos importados (M36), para o "Gerenciar cursos" da Biblioteca. */
   packs: StudyPackRecord[];
