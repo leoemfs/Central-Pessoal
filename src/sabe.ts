@@ -172,6 +172,8 @@ export function learnedFacts(d: AppData, today: string = todayISO()): LearnedFac
 /** "Não é bem assim": a frase sai e o app deixa de contar com ela. */
 export const notSo = (id: string): Change => setProfile((p) => ({ ...p, notSo: p.notSo.includes(id) ? p.notSo : [...p.notSo, id] }));
 export const allSo: Change = setProfile((p) => ({ ...p, notSo: [] }));
+/** M62a: volta só as frases tiradas de uma tela (as do Seu retrato começam com `retrato:`). */
+export const showAgain = (prefix: string): Change => setProfile((p) => ({ ...p, notSo: p.notSo.filter((id) => !id.startsWith(prefix)) }));
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);

@@ -141,7 +141,19 @@ Parte **adicional** do Você, como uma biografia e um manual do usuário para o 
 - **Uso:** as respostas entram nas regras de sugestão de `src/profile.ts` (sem IA, sem internet), sempre dizendo o porquê.
 - Afeta: Você, Início ("Para você"), Núcleo (sugeridos), Saúde (sono), Objetivos, `data.ts` (`normalize()`).
 
-## Seu retrato: um analista de você (M62, ideia de 08/12)
+## Seu retrato: um analista de você (M62, ideia de 08/12; M62a feito na v0.357.0)
+> **Como ficou o M62a (v0.357.0, 27/12).** Prévia: `docs/previas/m62a-seu-retrato.png` (substitui a de 08/12 nessa parte).
+> - **Onde:** cartão **Seu retrato** em Evolução › Perfil, abaixo do nome (até 3 frases, as mais fortes, com pelo menos uma de cada bloco; sem frase, não aparece), e a tela `#/voce/retrato`, com **Humor** e **Hábitos**. Regras em `src/retrato.ts` (com teste), tela em `src/modules/VoceRetrato.tsx`.
+> - **Janela:** últimos 3 meses (`RETRATO_DAYS`), ou desde "Esquecer o que percebeu".
+> - **Dia da semana:** 21 dias com humor, 3 ou mais daquele dia, 0,5 de diferença contra os outros dias e a maioria deles acima (ou abaixo) da média.
+> - **Noites curtas:** 5 dias difíceis (humor 1 ou 2) com o sono anotado, 60% depois de noite com menos de 6 h, e isso acontecer bem mais do que nos outros dias (quem dorme pouco sempre não ganha a frase).
+> - **Gasto:** só o do dia a dia (`avulsa`), 5 dias difíceis e 10 comuns, R$ 20 e 30% a mais por dia, também sem contar o dia mais caro. "Quase sempre em" só com a categoria em 7 de cada 10 daqueles dias e metade da diferença.
+> - **Virou costume:** semana a semana, de segunda a domingo: 4 semanas ou mais, nenhuma abaixo de 60% e 80% no total. Quem já era firme antes dos 3 meses não "virou". Ritual só vale se teve uma fase sem fazer.
+> - **Parou:** 14 dias ou mais sem fazer e 3 faltas, depois de 4 semanas em que era frequente. Pausado, arquivado e no automático ficam fora; prática com hábito ligado fala só pelo hábito; sem nenhum registro no app há 2 semanas, não fala nada.
+> - **Fora, de propósito:** hábito mais firme e humor por atividade (já estão em O app percebeu); hora em que mais conclui (hábito com um toque não guarda a hora); o motivo de ter parado (o app não sabe).
+> - **Ligações:** só lê Humor, Sono, Finanças, hábitos e práticas; sem aviso no sino, widget ou Jornada. Valem as chaves de Inteligência (Humor; O que você mais faz; O que fica para trás; Sugestões das finanças, para o gasto) e módulo guardado ou trancado não aparece. "Não é bem assim" guarda o id em `profile.notSo`, com o começo `retrato:`.
+> - **Para o M62b e o M62c:** a linha do tempo das conquistas já existe em **Sua história** (v0.196.0). Ficaria pequeno: juntar as duas partes numa sessão.
+
 Não é revisão nem barra de progresso: são **frases** que explicam a pessoa a partir dos dados do app (regras fixas, sem IA). Só aparece frase quando há dados suficientes (ex.: 3 semanas).
 1. **Humor:** "Seus melhores dias costumam ser sábado e terça"; "Nos dias em que caminhou, o humor foi melhor em 7 de 10"; "Noites com menos de 6 h vieram antes de 4 dos seus 5 piores dias"; humor × gastos.
 2. **O que está funcionando:** "Ler 10 min é seu hábito mais firme: 41 dias em 2 meses"; "Você conclui mais à noite, entre 20h e 22h"; "Treino caiu depois de 12/11".

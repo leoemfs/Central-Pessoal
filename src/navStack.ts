@@ -13,8 +13,8 @@ export const ROOT = 'inicio';
 const MAX = 8;
 /** N20A: ferramentas com telas de dentro (um texto, um método): elas entram em cima da tela atual, e o voltar leva para onde a pessoa estava. */
 const DEEP = new Set(['metodos', 'leituras']);
-/** M53.0: telas de dentro com um nível próprio acima: o voltar passa por ele (Evolução › Perfil › O que o app sabe). */
-const PARENT: Record<string, string> = { 'voce/conte': 'voce', 'voce/sabe': 'voce' };
+/** M53.0: telas de dentro com um nível próprio acima: o voltar passa por ele (Evolução › Perfil › O que o app sabe, Seu retrato). */
+const PARENT: Record<string, string> = { 'voce/conte': 'voce', 'voce/sabe': 'voce', 'voce/retrato': 'voce' };
 
 export const clean = (to: string): string => to.replace(/^#?\/?/, '') || ROOT;
 export const pathOf = (route: string): string => route.split('/')[0] || ROOT;

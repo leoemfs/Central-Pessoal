@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.357.0', date: '27/12', items: [
+    '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',
+    '**Só aparece com registro suficiente:** sem nenhuma frase, o cartão não aparece. Não concorda com uma? No **⋮** dela, em **Ver o retrato**, toque em **Não é bem assim**. As chaves de **Configurações › Inteligência** também valem aqui.',
+  ] },
   { version: '0.356.0', date: '27/12', items: [
     '**7 métodos novos em Crescer › Métodos:** **Matriz de Eisenhower**, **Coma o sapo**, **3/3/3**, **Blocos de tempo**, **Tomada de decisão**, **Metacognição** e **P.A.R.A.** Todos podem **virar desafio**.',
     '**Ficha nova, Aprender:** junta os métodos para estudar e organizar ideias, com atalho para o **Revisar**, as **Notas** e os seus **notebooks**.',
