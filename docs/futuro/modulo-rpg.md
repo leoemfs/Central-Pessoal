@@ -967,7 +967,7 @@ Prévias: v1 https://claude.ai/artifact/HVXga55DMVo9m3jyRgtKA2 e v2 (modelo) htt
 
 **Banheiro (C35, v0.360.2, 27/12):** a banheira fica no fundo e o pet, na frente, à esquerda. No banho ele pula para dentro: `tubPetY` (`imagens.ts`) calcula a altura pelo rosto de cada pet (`FACES`), para os olhos ficarem acima da espuma. Pet novo só precisa entrar em `FACES`.
 
-### N2.23 Entrar na casa e decorar (prévia de 27/12, esperando a aprovação)
+### N2.23 Entrar na casa e decorar (aprovado em 27/12)
 
 Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Rascunho dos móveis: `pixel-art-nova/v3/mundo/moveis.py`.
 
@@ -979,13 +979,13 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Rascunho dos móveis: `pixel-a
 - **Ligações:** Codex (categoria Móveis, com silhueta do que falta); carteira de ouro; backup (`journey` ganha os móveis em uso, com padrão vazio em `normalizeJourney`). Sem aviso, widget nem missão nova.
 - **Dados:** os móveis comprados entram em `owned`, como as casas; em uso, `room: Record<lugar, id | null>`.
 
-### N2.24 Mais interação com o bichinho (proposta de 27/12)
+### N2.24 Mais interação com o bichinho (proposta de 27/12, a aprovar)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
 - **Parte 2, vontade própria e amizade (M):** ele anda pelo cenário sozinho e **pede** o que quer num balão (comer, brincar, dormir); cuidar dele aumenta a **amizade** (nunca desce), que ensina **truques**: sentar, girar, dar a patinha, fingir de morto. Conquistas no Codex.
 - **Regras que ficam:** nunca adoece nem fica triste; fichas continuam só dos mini games. Quem usa leitor de tela ou menos movimento continua com os botões de hoje.
 
-### N2.25 Mais 4 mini games (proposta de 27/12)
+### N2.25 Mais 4 mini games (lista aprovada em 27/12)
 
 | Jogo | Como é | Parte |
 |---|---|---|

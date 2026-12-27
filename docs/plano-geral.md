@@ -89,7 +89,7 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | ~~**6B Campanha**~~ | **N2.10c** entrada animada de cada região e pote da caixinha na cena | M | ✔️ feito (v0.318.0, 24/12) |
 | **6C Estudos × Jornada** | **N7** o que sobrou depois do M72d (selos, Coruja, missões) | M | 💡 |
 | ~~**6D Remasterização da pixel art (N2.19)**~~ | As 5 fases de uma vez: cena, personagem, casas, 16 pets, barra, baús, moedas, 49 itens, rostos, mapa, chefões, Bichinho e mini games. Sem desenhos provisórios desde a v0.331.0 (N2.22: esquilo redesenhado; Mestra Lume e Nina ficaram) | G | ✔️ feito (v0.318.0, 24/12) |
-| **6E Depois da remasterização** | ~~**N2.20** redesenhar 5 pontos: botas, roupas com formato próprio, baús de bronze e prata, casa de pedra e castelo~~ ✔️ v0.320.0 (24/12) · movimento nos botões da barra (💡) · pet laranja inspirado no Claude (💡) · **N2.23** entrar na casa e decorar com móveis (prévia de 27/12, esperando a aprovação) · **N2.24** mais interação com o bichinho (💡) · **N2.25** mais 4 mini games (💡) · temporadas: uma região nova por estação (💡) | M | ✅ em parte |
+| **6E Depois da remasterização** | ~~**N2.20** redesenhar 5 pontos: botas, roupas com formato próprio, baús de bronze e prata, casa de pedra e castelo~~ ✔️ v0.320.0 (24/12) · movimento nos botões da barra (💡) · pet laranja inspirado no Claude (💡) · **N2.23** entrar na casa e decorar com móveis (✅ aprovado em 27/12) · **N2.24** mais interação com o bichinho (💡) · **N2.25** mais 4 mini games (✅ aprovado em 27/12, em 2 partes) · temporadas: uma região nova por estação (💡) | M | ✅ em parte |
 
 ## O que preciso que você responda
 - ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
