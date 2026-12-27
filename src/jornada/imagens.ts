@@ -67,6 +67,15 @@ export const FACES: Record<string, Face> = {
 };
 export const faceOf = (id: string) => FACES[id] ?? FACES.gato;
 
+/** Banheiro do bichinho: altura da banheira no chão e linha de cima da espuma, em pixels do desenho. */
+export const TUB_Y = 10;
+export const FOAM_Y = TUB_Y + 33;
+/** Altura do pet dentro da banheira: o rosto fica acima da espuma, e os pés, escondidos atrás dela. */
+export function tubPetY(id: string): number {
+  const chin = Math.max(...faceOf(id).eyes.map(([, y, , h]) => y + h)) + 6;
+  return Math.max(TUB_Y + 4, FOAM_Y - petGrid(id).length + chin);
+}
+
 /** Pet de olhos fechados (dormindo, no banho): o olho vira pelo, com uma linha curva. */
 export function petAsleep(id: string, variant?: string | null): Grid {
   const g = petGrid(id, variant).map((r) => [...r]);

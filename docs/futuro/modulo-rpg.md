@@ -965,6 +965,37 @@ Uma campanha fixa não serve para todo mundo. Por exemplo, "14 dias sem refriger
 Prévias: v1 https://claude.ai/artifact/HVXga55DMVo9m3jyRgtKA2 e v2 (modelo) https://claude.ai/artifact/Q2pKUhPZ7jXtJpxxH8UYms. Partes: **a) fichas e limite de 30 min (feito, v0.101)**: `src/jornada/games.ts` (`fichas`, `minutesLeft`, `finishGame` com segundos jogados; `games.plays` e `games.fichasSpent` no estado; o ouro antigo de `games.prizes` continua na carteira). **b) tela cheia do bichinho (feito, v0.103)**: `src/jornada/bichinho.ts` (humor `vpet` com descida por hora e piso de 20, `petAction`, gatinho com mais pixels `CAT_HD` e paleta pela cor, quartos por moradia) e `JornadaBichinho.tsx` (cartão e tela cheia). Os outros pets usam o desenho de sempre, maior, até ganharem a versão com mais pixels. **c) banheiro e lá fora (feito, v0.104)**: ações `banho`, `dentes`, `secar`, `passear`, `bolinha`, `sol` em `petAction`; `CAT_HD_SIDE` e `CAT_HD_BACK` (a cena escolhe o ângulo). **d) loja (feito, v0.105)**: `PET_SHOP`, `buyPetItem` e `petRoom` (itens, brinquedo, caminha e roupinha em uso) em `bichinho.ts`; os itens aparecem no cenário de cada lugar. Lado e costas do pet aparecem pela cena, sem botão de girar. O bichinho nunca fica doente nem triste.
 
 
+**Banheiro (C35, v0.357.1, 27/12):** a banheira fica no fundo e o pet, na frente, à esquerda. No banho ele pula para dentro: `tubPetY` (`imagens.ts`) calcula a altura pelo rosto de cada pet (`FACES`), para os olhos ficarem acima da espuma. Pet novo só precisa entrar em `FACES`.
+
+### N2.23 Entrar na casa e decorar (prévia de 27/12, esperando a aprovação)
+
+Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Rascunho dos móveis: `pixel-art-nova/v3/mundo/moveis.py`.
+
+- **Entrar:** na tela cheia do personagem, tocar na casa abre a sala em tela cheia (✕ volta para fora). A aba Casa ganha o botão **Entrar**, e a frase "Decorar com móveis vem depois" sai.
+- **Sala:** parede e piso da casa em uso (os mesmos do quarto do Bichinho), janela com a hora do dia, personagem vestido e pet. Tocar no pet faz carinho.
+- **9 lugares fixos:** Estante, Lareira, Parede, Prateleira, Canto, Assento, Tapete, Mesa e Teto. Tocar troca pelos móveis que são seus (ou deixa vazio); segurar abre Loja › Móveis. **Mudar** troca de casa.
+- **Móveis:** comprados com **ouro**, só na Loja (o que falta fica apagado com "faltam X de ouro"). **Sem bônus**, só aparência. São os mesmos em todas as casas.
+- **Preços da prévia (exemplo):** Mesinha 120, Planta 150, Cama 450, Relógio de pé 600, Lustre 900.
+- **Ligações:** Codex (categoria Móveis, com silhueta do que falta); carteira de ouro; backup (`journey` ganha os móveis em uso, com padrão vazio em `normalizeJourney`). Sem aviso, widget nem missão nova.
+- **Dados:** os móveis comprados entram em `owned`, como as casas; em uso, `room: Record<lugar, id | null>`.
+
+### N2.24 Mais interação com o bichinho (proposta de 27/12)
+
+- **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
+- **Parte 2, vontade própria e amizade (M):** ele anda pelo cenário sozinho e **pede** o que quer num balão (comer, brincar, dormir); cuidar dele aumenta a **amizade** (nunca desce), que ensina **truques**: sentar, girar, dar a patinha, fingir de morto. Conquistas no Codex.
+- **Regras que ficam:** nunca adoece nem fica triste; fichas continuam só dos mini games. Quem usa leitor de tela ou menos movimento continua com os botões de hoje.
+
+### N2.25 Mais 4 mini games (proposta de 27/12)
+
+| Jogo | Como é | Parte |
+|---|---|---|
+| **Chuva de petiscos** | Arraste o pet para os lados: pegue os petiscos que caem e desvie das pedras (45 s) | 1 |
+| **Pega o ratinho** | Ratinhos saem das tocas; toque rápido e não toque no ouriço (40 s) | 1 |
+| **Siga o brilho** | 4 cristais acendem em ordem; repita a sequência, que cresce a cada rodada | 2 |
+| **Trio de cristais** | Troque pedras de lugar e junte 3 iguais; 20 jogadas por partida | 2 |
+
+Mesmas regras dos outros: fichas só nos primeiros 30 minutos do dia, recorde pessoal e 2 conquistas por jogo no Codex. Prévia antes de cada parte.
+
 ## Redesenho com o dobro de pixels (17/11)
 
 Antes de terminar a Jornada, para ser o padrão das construções novas. Só a arte muda; as telas ficam iguais.

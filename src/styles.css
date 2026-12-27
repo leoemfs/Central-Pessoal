@@ -12271,13 +12271,10 @@ body:has(.jn-open-fs) .toasts {
   cursor: pointer;
   z-index: 3;
 }
-/* Dormindo, vai para a caminha; no banheiro, fica dentro da banheira. */
+/* Dormindo, vai para a caminha. */
 .jn-vp-pet.quarto.asleep {
   left: calc(3% + var(--u) * 22);
   bottom: calc(var(--u) * 35);
-}
-.jn-vp-pet.banheiro {
-  bottom: calc(var(--u) * 17);
 }
 .jn-vp-pet.hop {
   animation: jn-vp-hop 0.5s ease;
@@ -12469,13 +12466,14 @@ body:has(.jn-open-fs) .toasts {
   }
 }
 /* N2.18c: banheiro e lá fora */
-.jn-vp-tub {
-  left: calc(50% - var(--u) * 34);
-  bottom: calc(var(--u) * 5);
-  z-index: 4;
-}
 .jn-vp-pet {
   transition: left 1.6s linear;
+}
+/* O pulo para dentro e para fora da banheira. */
+.jn-vp-pet.banheiro {
+  transition:
+    left 0.35s ease-out,
+    bottom 0.35s ease-out;
 }
 .jn-vp-pet.flip .jn-vp-body {
   transform: scaleX(-1);
@@ -12493,6 +12491,7 @@ body:has(.jn-open-fs) .toasts {
 }
 @media (prefers-reduced-motion: reduce) {
   .jn-vp-pet,
+  .jn-vp-pet.banheiro,
   .jn-vp-throw {
     transition: none;
     animation: none;

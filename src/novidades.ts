@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.357.1', date: '27/12', items: [
+    '**Banheiro do bichinho arrumado:** em **Jornada › Mini games › Bichinho virtual**, a banheira não esconde mais o pet. Ele fica na frente dela e, ao tocar em **Banho**, pula para dentro com o rosto acima da espuma. A **sombra** dele também voltou para o lugar.',
+  ] },
   { version: '0.357.0', date: '27/12', items: [
     '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',
     '**Só aparece com registro suficiente:** sem nenhuma frase, o cartão não aparece. Não concorda com uma? No **⋮** dela, em **Ver o retrato**, toque em **Não é bem assim**. As chaves de **Configurações › Inteligência** também valem aqui.',

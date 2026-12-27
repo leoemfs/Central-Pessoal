@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { Fullscreen, notify } from '../ui';
 import { PETS } from '../jornada/catalog';
-import { art, artW, faceOf, FICHA_ICON, HEART_ICON, homeIcon, homeW, petIcon, petSleepIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
+import { art, artW, faceOf, FICHA_ICON, HEART_ICON, homeIcon, homeW, petIcon, petSleepIcon, petW, TREE_W, treeIcon, TUB_Y, tubPetY } from '../jornada/imagens';
 import { fichas } from '../jornada/games';
 import { buyPetItem, PET_SHOP, SHOP_CATS, type ShopCat, moodNow, petAction, petWish, roomExtras, SNACK_PRICE, type PetAction } from '../jornada/bichinho';
 import { starPositions } from '../jornada/sky';
@@ -129,9 +129,10 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
   const phase = hour >= 18 || hour < 6 ? 'noite' : hour >= 15 ? 'tarde' : 'manha';
   const night = phase === 'noite';
 
-  const burst = (kind: 'heart' | 'bubble' | 'sun' | 'star', n: number) => {
+  /** `from`: onde começam os corações e as bolhas (no banheiro, o pet fica à esquerda da banheira). */
+  const burst = (kind: 'heart' | 'bubble' | 'sun' | 'star', n: number, from = scene === 'banheiro' ? 17 : 40) => {
     if (reduced()) return;
-    const items = Array.from({ length: n }, (_, i) => ({ id: ++seq.current, kind, x: 40 + i * 5 }));
+    const items = Array.from({ length: n }, (_, i) => ({ id: ++seq.current, kind, x: from + i * 5 }));
     setFx((f) => [...f, ...items]);
     window.setTimeout(() => setFx((f) => f.filter((x) => !items.some((y) => y.id === x.id))), 1400);
   };
@@ -162,10 +163,10 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
     if (a === 'brincar') setToyKick((k) => k + 1);
     if (a === 'sol') burst(night ? 'star' : 'sun', night ? 3 : 1);
     if (a === 'banho') {
-      // No banho ele fecha os olhos, dentro da banheira, com bolhas.
+      // No banho ele pula para dentro da banheira e fecha os olhos, com bolhas.
       setBusy(true);
       setBathing(true);
-      burst('bubble', 8);
+      burst('bubble', 8, 42);
       later(() => {
         setBathing(false);
         setBusy(false);
@@ -215,6 +216,9 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
   };
   // Andando para a direita, o pet olha para a direita; voltando, para a esquerda (o dragão é desenhado ao contrário).
   const flip = walk ? walk.flip !== !!faceOf(id).left : false;
+  /** No banheiro, o pet fica na frente da banheira, à esquerda; só no banho vai para dentro dela. */
+  const TUB_X = 62;
+  const petX = walk ? walk.x : scene === 'banheiro' ? (bathing ? TUB_X : 27) : 50;
 
   const ACTS: Record<Exclude<Place, 'loja'>, { id: PetAction; label: string; icon: string; cost?: number }[]> = {
     quarto: [
@@ -259,7 +263,13 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
             <Obj key={`toy${toyKick}`} k={pr.toy} className={toyKick ? 'jn-vp-roll' : ''} style={{ left: '78%', bottom: u(6) }} />
           </>
         )}
-        {scene === 'banheiro' && <Obj k="towel" style={{ left: '7%', bottom: u(62) }} />}
+        {scene === 'banheiro' && (
+          <>
+            <Obj k="towel" style={{ left: '7%', bottom: u(62) }} />
+            <Obj k="tub" style={{ left: `calc(${TUB_X}% - ${u(34)})`, bottom: u(TUB_Y), zIndex: bathing ? 4 : 2 }} />
+            {has('duck') && <Obj k="duck" style={{ left: `calc(${TUB_X}% + ${u(10)})`, bottom: u(TUB_Y + 25), zIndex: bathing ? 5 : 2 }} />}
+          </>
+        )}
         {scene === 'fora' && (
           <>
             {night && starPositions(24).map((st, i) => <span key={i} className={`jn-star${st.big ? ' big' : ''}`} style={{ left: `${st.x}%`, top: `${st.y * 0.7}%`, animationDelay: `${st.delay}s` }} />)}
@@ -276,19 +286,17 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
             <Obj key={`ball${toyKick}`} k="ball" className={toyKick ? 'jn-vp-throw' : ''} style={{ left: '20%', bottom: u(3) }} />
           </>
         )}
-        {!(sleeping && scene === 'quarto') && scene !== 'banheiro' && <Shadow w={Math.round(petW(id) * 0.7)} style={{ left: `calc(${walk ? walk.x : 50}% - ${u(Math.round(petW(id) * 0.35))})` }} />}
+        {!(sleeping && scene === 'quarto') && !bathing && <Shadow w={Math.round(petW(id) * 0.7)} style={{ left: `${petX}%`, ...(scene === 'banheiro' ? { zIndex: 2 } : {}) }} />}
         <button
           key={`pet${hop}`}
           type="button"
           className={`jn-vp-pet ${scene}${hop ? ' hop' : ''}${flip ? ' flip' : ''}${sleeping ? ' asleep' : ''}`}
           aria-label={`Fazer carinho em ${name}`}
-          style={{ width: u(petW(id)), left: walk ? `${walk.x}%` : undefined }}
+          style={{ width: u(petW(id)), left: petX === 50 ? undefined : `${petX}%`, bottom: bathing ? u(tubPetY(id)) : undefined }}
           onClick={() => act('carinho')}
         >
           <Dressed id={id} variant={s.petStyle[id]} wear={pr.wear} asleep={sleeping || bathing} />
         </button>
-        {scene === 'banheiro' && <Obj k="tub" className="jn-vp-tub" />}
-        {scene === 'banheiro' && has('duck') && <Obj k="duck" style={{ left: '64%', bottom: u(30), zIndex: 5 }} />}
         {fx.map((f) =>
           f.kind === 'bubble' ? (
             <span key={f.id} className="jn-vp-fx bubble" style={{ left: `${f.x}%` }} aria-hidden="true" />
