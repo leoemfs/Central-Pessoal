@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.369.0', date: '27/12', items: [
+    '**Voz nas Rotinas:** segure o **+** e diga "pular o bloco de estudos", "terminei a leitura" ou "atrasar tudo 30 minutos". Você confere antes de salvar.',
+    '**Voz nas práticas:** "começar meditação", "fazer alongamento da lombar" ou "começar caminhada" abrem a prática direto. Vale também no **Escreva qualquer coisa…**.',
+    '**Transcrever, no computador:** embaixo do áudio, em **Notas**, a fala vira texto (Chrome ou Edge). Leva o tempo do áudio; você corrige e coloca na nota.',
+  ] },
   { version: '0.368.1', date: '27/12', items: [
     '**2048 no computador:** arrastar com o **mouse** em cima de uma peça agora move o tabuleiro. Antes, só as setas do teclado funcionavam bem.',
   ] },

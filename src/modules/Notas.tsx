@@ -4,7 +4,7 @@ import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import { remove, upsert } from '../actions';
-import type { BecomeKind, Note, NoteKind } from '../types';
+import type { AudioRef, BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
 import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, type IconName } from '../ui';
 import { usePageMenu } from '../PageMenu';
@@ -19,6 +19,9 @@ import {
 import { docFor, docToPlain } from '../richText';
 import { Btn, EditBar } from './estudos/EditBar';
 import { AudioLinha, AudioPlayer, NotaEmAudio } from './Audio';
+import { TranscreverSheet } from './Transcrever';
+import { comTranscricao } from '../transcrever';
+import { transcreveAqui } from '../transcreverAudio';
 import { clock } from '../audio';
 
 // E82: o editor de texto é o mesmo do Notebook (carrega só quando abre uma nota).
@@ -57,6 +60,10 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [catPick, setCatPick] = useState(false);
   const [guide, setGuide] = useState(false);
   const [gravar, setGravar] = useState(false);
+  // M56.3: Transcrever, só no computador. `textoNovo` refaz o editor, que só lê o texto ao abrir.
+  const [podeTexto] = useState(transcreveAqui);
+  const [transcrever, setTranscrever] = useState<AudioRef | null>(null);
+  const [textoNovo, setTextoNovo] = useState(0);
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
   const hist = useRef<{ id: string; at: number; stack: Partial<Note>[] }>({ id: '', at: 0, stack: [] });
   const [, setHistN] = useState(0);
@@ -326,7 +333,16 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 </div>
               )}
               {selected.became && <BecameBanner note={selected} />}
-              {selected.audios?.map((a) => <AudioPlayer key={a.id} audio={a} label="Áudio da nota" />)}
+              {selected.audios?.map((a) => (
+                <div key={a.id}>
+                  <AudioPlayer audio={a} label="Áudio da nota" />
+                  {podeTexto && (
+                    <button type="button" className="btn small au-to-text" onClick={() => setTranscrever(a)}>
+                      <Icon name="note" size={14} /> Transcrever
+                    </button>
+                  )}
+                </div>
+              ))}
               {(() => {
                 // E82: a barra única (cor · N · I · realce · lista · caixinhas | desfazer | Transformar).
                 const card = { value: selected.color, onPick: (color: string) => change({ color }) };
@@ -344,7 +360,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 ) : (
                   <Suspense fallback={<div className="note-body" />}>
                     <RichEditor
-                      key={selected.id}
+                      key={`${selected.id}-${textoNovo}`}
                       variant="notas"
                       label="Texto"
                       doc={docFor(selected.content, selected.doc)}
@@ -394,6 +410,17 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         </Sheet>
       )}
       {virarNode}
+      {transcrever && selected && (
+        <TranscreverSheet
+          audio={transcrever}
+          onClose={() => setTranscrever(null)}
+          onSave={(texto) => {
+            change(comTranscricao(selected, texto));
+            setTextoNovo((n) => n + 1);
+            notify('Texto colocado na nota');
+          }}
+        />
+      )}
       {bellPick && selected && <BellSheet current={selected.remindAt} onPick={remind} onClose={() => setBellPick(false)} />}
       {catPick && selected && (
         <Sheet title={selected.kind === 'ideia' ? 'Etiqueta da ideia' : 'Categoria da nota'} onClose={() => setCatPick(false)}>

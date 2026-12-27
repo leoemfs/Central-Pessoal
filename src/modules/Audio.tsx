@@ -44,6 +44,7 @@ export function Onda({ wave, done = 0 }: { wave: number[]; done?: number }) {
 
 /** Só um áudio toca por vez. */
 let tocando: HTMLAudioElement | null = null;
+export const pausarAudio = () => tocando?.pause();
 
 /** `src`: áudio que ainda não foi guardado (acabou de ser gravado). */
 export function AudioPlayer({ audio, src, label = 'Áudio' }: { audio: AudioRef; src?: string; label?: string }) {
@@ -313,14 +314,14 @@ function useGravacao() {
  * Fechar sem perder: com um áudio ainda não salvo, o ✕, o voltar do celular, o toque fora e o puxar para baixo
  * perguntam antes. `box`: algum elemento de dentro da janela. `ficou`: desistiu de fechar (ex.: voltar a gravar).
  */
-export function useNaoPerder(box: RefObject<HTMLElement | null>, onClose: () => void) {
+export function useNaoPerder(box: RefObject<HTMLElement | null>, onClose: () => void, pergunta = { titulo: 'Descartar o áudio?', texto: 'Ele ainda não foi salvo.' }) {
   const perguntando = useRef(false);
   return async (tem: boolean, ficou?: () => void) => {
     if (!tem) return onClose();
     keepOpenAfterBack();
     if (perguntando.current) return;
     perguntando.current = true;
-    const sair = await ask('Descartar o áudio?', { text: 'Ele ainda não foi salvo.', yes: 'Descartar', no: 'Continuar aqui' });
+    const sair = await ask(pergunta.titulo, { text: pergunta.texto, yes: 'Descartar', no: 'Continuar aqui' });
     perguntando.current = false;
     if (sair) return onClose();
     // Puxou a janela para baixo e desistiu: ela volta para o lugar.
