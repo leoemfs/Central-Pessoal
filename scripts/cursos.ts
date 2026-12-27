@@ -14,7 +14,10 @@ import { comTrocadas, cursosProntos } from './cursosLib.ts';
 function publicado(id: string): StudyPack | null {
   const arquivo = `public/estudos/${id}.json`;
   const git = (...args: string[]) => execFileSync('git', args, { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  return git('ls-tree', '--name-only', 'origin/main', arquivo).trim() ? JSON.parse(git('show', `origin/main:${arquivo}`)) : null;
+  if (!git('ls-tree', '--name-only', 'origin/main', arquivo).trim()) return null;
+  const pack: StudyPack = JSON.parse(git('show', `origin/main:${arquivo}`));
+  // O link pode ter trocado de curso (M75: central-pessoal.json trazia o cp-como-foi-feito): aí não há pergunta para trocar.
+  return pack.id === id ? pack : null;
 }
 
 for (const { pasta, partes, pack } of cursosProntos()) {

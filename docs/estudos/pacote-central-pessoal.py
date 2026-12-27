@@ -1,4 +1,9 @@
+"""ANTIGO, NÃO USAR (27/12/2026): o curso agora é escrito em docs/cursos/mykhaos/ e gerado por scripts/cursos.ts.
+Gerava public/estudos/central-pessoal.json: "Como o MyKhaos foi feito", parte 1 (id cp-como-foi-feito, v0.63)."""
 import json, sys
+
+sys.exit('Arquivo antigo: rode node --experimental-strip-types scripts/cursos.ts')
+
 F = {
  'mdn_web': ('MDN: Aprendendo desenvolvimento web', 'https://developer.mozilla.org/pt-BR/docs/Learn', 'curso', 'Base de HTML, CSS e JavaScript, em português.'),
  'mdn_js': ('MDN: Guia de JavaScript', 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide', 'doc', ''),

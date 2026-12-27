@@ -7,7 +7,8 @@ import { applyPack, parsePack, type StudyPack } from './studyPack.ts';
 const NOW = '2026-11-16T10:00:00.000Z';
 for (const file of ['central-pessoal', 'curso-claude', 'curso-github']) {
   test(`E92: ${file} importado com o nome antigo vira MyKhaos, com os mesmos ids, e importar de novo não duplica`, () => {
-    const raw = readFileSync(new URL(`../public/estudos/${file}.json`, import.meta.url), 'utf8');
+    // M75: o link central-pessoal trouxe um curso novo, com id novo; quem importou o antigo tem o id cp-como-foi-feito.
+    const raw = readFileSync(new URL(`../public/estudos/${file}.json`, import.meta.url), 'utf8').replace('"id": "central-pessoal"', '"id": "cp-como-foi-feito"');
     assert.ok(!raw.includes('Central Pessoal'));
     const neu = parsePack(raw) as StudyPack;
     const old = parsePack(raw.replaceAll('MyKhaos', 'Central Pessoal')) as StudyPack;

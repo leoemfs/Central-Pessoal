@@ -1,10 +1,10 @@
 # Cursos completos (M32, M33, M39, M75) e Inglês Completo (M79)
 
 > Pedido do Leonardo (24/12): completar os cursos que já existem, "muito bem desenvolvidos, com tudo o que tiver direito", **só no app dele** ("nem todos vão ter os mesmos interesses"); e criar um curso de **inglês em todos os níveis**, com as técnicas modernas de estudo, mapas mentais, referências e links, **para todos os usuários**.
-> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, as 7 partes** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0, v0.339.0 e v0.340.0), com o cartão "Curso do app"; **Claude, as 2 partes** (v0.347.2 e v0.348.2); **GitHub, as 2 partes** (v0.348.1 e v0.348.4). Próxima: **Central Pessoal** (M75).
+> Situação: **aprovado em 24/12, construindo**. Pronto: **Excel, as 5 partes** (v0.318.2) e **Inglês, as 7 partes** (v0.321.1, v0.323.0, v0.328.0, v0.330.0, v0.332.0, v0.339.0 e v0.340.0), com o cartão "Curso do app"; **Claude, as 2 partes** (v0.347.2 e v0.348.2); **GitHub, as 2 partes** (v0.348.1 e v0.348.4); **Como o MyKhaos foi feito, parte 1 de 3** (v0.369.1). Próxima: **a parte 2 dele** (M75, telas e navegação).
 
 ## Quem vê o quê
-- **Só do Leonardo:** Excel, Claude, GitHub e Central Pessoal. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
+- **Só do Leonardo:** Excel, Claude, GitHub e Como o MyKhaos foi feito. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
 - **De todos:** só o Inglês. Aparece como cartão **"Curso do app"** e cada um toca para adicionar. Não entra sozinho na Biblioteca de ninguém.
 
 ## O que todo curso completo tem
@@ -51,8 +51,20 @@ Explicado em português, pensado para quem fala português (sons, falsos amigos,
 1. ~~**Básico e intermediário**~~ (pronta em 25/12: 2 trilhas novas, 24 tópicos, 3 provas, 73 materiais e 2 mapas novos; a trilha "Git do zero" ganhou perguntas, questionário, dica e prova): GitHub e colaboração · Automação e publicação. Exemplos e exercícios usam o próprio repositório do MyKhaos e um projeto de treino, **treino-github**, que a parte 2 deve continuar. A abertura do curso promete a parte 2 pelo mesmo link.
 2. ~~**Avançado**~~ (pronta em 26/12: 3 trilhas, 36 tópicos, 3 provas, 68 materiais, 3 mapas e o projeto "O treino vira projeto de verdade"): Git avançado · Segurança e boas práticas · GitHub com IA · **Projeto.** Curso completo, com 6 trilhas e 69 tópicos. Na mesma entrega, 79 perguntas da parte 1 foram reescritas, e o app troca as de quem já importou
 
-### Como o Central Pessoal foi feito (M75): refeito em 3 partes
-As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas e navegação) · 6 e 7 (construir um módulo e publicar). Fica por último, para mostrar o app já mais estável.
+### Como o MyKhaos foi feito, bloco por bloco (M75, id `central-pessoal`): refeito em 3 partes
+Curso **novo no mesmo link** (`#/estudos/importar/central-pessoal`), decidido em 27/12. O antigo (id `cp-como-foi-feito`, v0.63) continua no app de quem importou, intacto, até a pessoa excluir. Escrito em `docs/cursos/mykhaos/`.
+
+1. ~~**O mapa, os dados e as regras**~~ (pronta em 27/12: 3 trilhas, 34 tópicos, 3 provas, 55 materiais e 3 mapas): O mapa do app e as ferramentas · Dados: guardar sem perder · Regras puras e testes. A abertura promete as partes 2 e 3 pelo mesmo link.
+2. **Telas e navegação** (trilhas 4 e 5): peças de `ui.tsx`, `PageHeader`, abas, ⋮, barra de baixo; `router.ts` e `navStack.ts`.
+3. **Um módulo do zero e publicar** (trilhas 6 e 7): regra → dados → tela → rota → aviso ou widget; PWA, publicação e o jeito de trabalhar com o Claude. Leva o **Projeto**.
+
+**O mini-khaos.** Ao lado do código real, a pessoa monta um app pequeno de gastos, em português (o MyKhaos é em inglês: assim nunca se confundem). A parte 1 termina com ele inteiro funcionando: `tipos.ts`, `dados.ts` (a porta), `banco.ts`, `loja.tsx`, `gravador.ts`, `Backup.tsx`, `util.ts`, `dinheiro.ts`, `regras.ts`, 4 arquivos de teste e as telas `Novo.tsx`, `Linha.tsx` e `App.tsx`. O último exercício manda guardar no Git com a mensagem "Parte 1". **A parte 2 começa daí:** deixar essa tela com cara de app.
+
+**Regras das partes 2 e 3:**
+- Todo tópico abre com a **Ficha do bloco** (É · Mora em · Liga com) e tem **Vamos construir**.
+- Bloco que começa com `// src/...` ou com o nome de um arquivo é **código real**: só quebra de linha e `// …` onde pulou. Bloco que começa com `// mini-khaos/...` é para digitar.
+- Conferir cada trecho real com o arquivo de hoje e **rodar de verdade** cada etapa do mini-khaos (montagem e testes) antes de entregar. Para remontar o mini-khaos, copiar os blocos `// mini-khaos/...` da parte 1.
+- Os sites oficiais usados (React, MDN, TypeScript, Vite, npm, web.dev) já estão liberados no ambiente.
 
 ## Como construir uma parte
 1. Escrever em `docs/cursos/<curso>/curso_<tema>_<nivel>_pt-X_de_Y.md` (formato na skill `docs/skills/curso-central-pessoal`).
@@ -64,7 +76,7 @@ As 7 trilhas do M75: 1 a 3 (mapa do app, dados, regras e testes) · 4 e 5 (telas
 7. **Link que mudou de endereço:** troque só o endereço em `# Materiais` e nas `Fontes:` do tópico, **sem mudar o nome do material**. Quem já importou recebe o link novo ao importar de novo, sem duplicar (`applyPack`, v0.348.1). Aconteceu com o livro Pro Git em 25/12.
 8. **GitHub:** os números das actions (`checkout@v7`…), os nomes dos menus e os recursos de IA são de 26/12/2026, conferidos na documentação oficial; mudam rápido, então reler as páginas de `# Materiais` ao revisar. Os comandos do Git citados nas aulas foram rodados de verdade antes de entregar.
 9. **Marcas nos textos:** só `**negrito**` e `` `código` ``, um **fora** do outro (código dentro do negrito deixa as crases à vista), e nada de itálico com um asterisco. O teste dos cursos barra. O texto do `# Projeto:` aceita as mesmas marcas e listas desde a v0.348.3.
-10. **O tamanho da alternativa não pode entregar a resposta:** a certa é a mais comprida em até uns 35% das questões, e também não pode virar quase sempre a **mais curta** (até 45%). Alternativa errada precisa ser convincente. O teste dos cursos barra, parte por parte, em todos os cursos. Medida em 27/12, mais comprida: Claude 26%, Excel 28% (era 61%, consertado na v0.355.1), GitHub 30%, Inglês 30% (era 49%, consertado na v0.355.3). Jeito que funcionou: alongar uma alternativa errada com um motivo plausível, em vez de encurtar a certa.
+10. **O tamanho da alternativa não pode entregar a resposta:** a certa é a mais comprida em até uns 35% das questões, e também não pode virar quase sempre a **mais curta** (até 45%). Alternativa errada precisa ser convincente. O teste dos cursos barra, parte por parte, em todos os cursos. Medida em 27/12, mais comprida: Claude 26%, Excel 28% (era 61%, consertado na v0.355.1), GitHub 30%, Inglês 30% (era 49%, consertado na v0.355.3), Como o MyKhaos foi feito 26% (e mais curta em 21%). Jeito que funcionou: alongar uma alternativa errada com um motivo plausível, em vez de encurtar a certa.
 11. **Links do Claude Code:** usar o endereço em português, `code.claude.com/docs/pt/` (31 páginas conferidas em 26/12). Só o registro de novidades (`changelog`) é em inglês.
 12. **Antes de começar uma parte,** olhar os PRs abertos e as sessões em andamento: em 26/12 a parte 2 do Claude foi escrita duas vezes, em duas sessões ao mesmo tempo.
 
