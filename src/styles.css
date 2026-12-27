@@ -14734,8 +14734,10 @@ body.icons-flat .st-shortcut {
   background: #2a2247;
   transform: translate(calc((100% + var(--gap)) * var(--c)), calc((100% + var(--gap)) * var(--r)));
 }
+/* Sem toque próprio: no computador, o navegador arrastaria a imagem em vez da peça. */
 .jn-2048-cell.on {
   background: none;
+  pointer-events: none;
   transition: transform 0.11s ease-out;
 }
 .jn-2048 .jn-peca.nova {

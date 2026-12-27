@@ -1073,6 +1073,7 @@ Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/
 - **Partida guardada:** `journey.games.g2048` (vai no backup e na nuvem), gravada meio segundo depois da última jogada, ao sair do jogo e ao trocar de app. O cartão mostra **Continuar partida** e abre direto no tabuleiro.
 - **Fichas sem repetir:** cada milhar de pontos conta uma vez por partida; desfazer e refazer, ou voltar no dia seguinte, não dá de novo. O milhar feito depois dos 30 minutos não dá ficha.
 - **Tempo do dia:** conta entre uma jogada e outra, no máximo 15 segundos por jogada; deixar o jogo aberto não gasta os 30 minutos.
+- **Mouse (C41, v0.368.1):** as peças não têm toque próprio (`pointer-events: none`); sem isso o navegador do computador arrasta a imagem.
 - **Decidido na construção:** botão **Nova** ao lado do Desfazer (pergunta antes; a partida atual termina e conta para o recorde); travou com desfazer sobrando, o jogo oferece **Desfazer** ou **Encerrar**; a peça que acabou de se juntar brilha em amarelo por um instante; depois da coroa (4096 em diante), a coroa se repete em outra cor.
 
 ## Redesenho com o dobro de pixels (17/11)

@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.368.1', date: '27/12', items: [
+    '**2048 no computador:** arrastar com o **mouse** em cima de uma peça agora move o tabuleiro. Antes, só as setas do teclado funcionavam bem.',
+  ] },
   { version: '0.368.0', date: '27/12', items: [
     '**Siga o brilho**, em **Jornada › Mini games**: os cristais acendem em ordem e você repete. A sequência cresce a cada acerto, e o primeiro erro tem **segunda chance**.',
     '**Trio de cristais:** arraste uma pedra para o lado e junte **3 iguais**. São 20 jogadas, sem tempo; o que cai e junta sozinho **multiplica os pontos**.',
