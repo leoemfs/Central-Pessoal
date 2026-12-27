@@ -25,7 +25,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     icon: 'book',
     title: 'Biblioteca',
     text: [
-      'Na barra de baixo, à direita da casa: os **30 textos** juntos por tema. As fichas filtram e o botão **Salvos** mostra só os que você guardou.',
+      'Na barra de baixo, à direita da casa: os **textos** juntos por tema. As fichas filtram e o botão **Salvos** mostra só os que você guardou.',
       'Os seus livros, cursos e materiais continuam na Biblioteca de **Estudos**.',
     ],
     to: 'Abrir a Biblioteca',
@@ -35,7 +35,7 @@ export const CRESCER_STEPS: GuideStep[] = [
     icon: 'steps',
     title: 'Métodos',
     text: [
-      'À esquerda da casa: **Kaizen, Hábitos atômicos, Modo Caverna, Pomodoro, Estoicismo e GTD**. Cada um traz o resumo, como aplicar passo a passo e o erro mais comum.',
+      'À esquerda da casa, em quatro tipos: **Foco** (como Pomodoro e Coma o sapo), **Hábitos** (como Kaizen), **Mente** (como Tomada de decisão) e **Aprender** (como P.A.R.A.). Cada um traz o resumo, como aplicar passo a passo e o erro mais comum.',
       'Escolha **um só** para experimentar. Alguns têm um atalho para a parte do app que já ajuda, como o Foco de Estudos.',
     ],
     to: 'Ver os métodos',

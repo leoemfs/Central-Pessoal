@@ -42,10 +42,17 @@ export const DAILY_ORDER: Texto[] = (() => {
   return out;
 })();
 
+/**
+ * Acerto da roda quando entram textos novos: sem ele, o texto do dia pularia e repetiria os recentes.
+ * Com 34 textos (27/12), 18 mantém a mesma ordem de antes, e os 4 novos vêm logo depois dos 30 primeiros.
+ * Leva nova: escolher o número em que o texto de hoje continua o mesmo.
+ */
+const DAY_SHIFT = 18;
+
 /** O texto do dia: calculado pela data (igual em todos os aparelhos); só repete depois de passar por todos. */
 export function textOfDay(today: string): Texto {
   const [y, m, d] = today.split('-').map(Number);
-  const n = Math.round(Date.UTC(y, m - 1, d) / 86400000);
+  const n = Math.round(Date.UTC(y, m - 1, d) / 86400000) + DAY_SHIFT;
   return DAILY_ORDER[((n % DAILY_ORDER.length) + DAILY_ORDER.length) % DAILY_ORDER.length];
 }
 

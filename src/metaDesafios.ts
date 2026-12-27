@@ -71,6 +71,27 @@ export const DEFAULT_CHALLENGES: MetaChallenge[] = [
   D('gtd-anote', 'Anote num lugar só tudo o que está na cabeça', 'mente', 'unico'),
   D('gtd-passo', 'Escreva o próximo passo das pendências', 'rotina', 'diario'),
   D('gtd-dois', 'Resolva na hora o que leva dois minutos', 'rotina', 'diario'),
+  // Segunda leva de métodos (27/12). O Coma o sapo usa também o `desafio-adia`, lá de cima.
+  D('eisen-separe', 'Separe as pendências em urgentes e importantes', 'rotina', 'unico'),
+  D('eisen-importante', 'Faça algo importante que não é urgente', 'rotina', 'diario'),
+  D('eisen-corte', 'Risque da lista algo que não importa', 'rotina', 'unico'),
+  D('sapo-vespera', 'À noite, escolha a tarefa mais difícil de amanhã', 'rotina', 'diario'),
+  D('sapo-mensagens', 'Comece a tarefa difícil antes de ver mensagens', 'rotina', 'diario'),
+  D('tres-projeto', 'Escolha o seu projeto mais importante de agora', 'rotina', 'unico'),
+  D('tres-dia', 'Monte o dia: 1 projeto, 3 curtas e 3 de manutenção', 'rotina', 'diario'),
+  D('tres-manutencao', 'Faça 3 tarefas de manutenção da casa ou da vida', 'rotina', 'diario'),
+  D('blocos-modelo', 'Desenhe os blocos de um dia comum', 'rotina', 'unico'),
+  D('blocos-foco', 'Cumpra um bloco de foco com hora marcada', 'rotina', 'diario'),
+  D('blocos-mensagens', 'Responda mensagens só nos horários marcados', 'rotina', 'diario'),
+  D('decisao-saidas', 'Escreva 3 saídas para uma decisão em aberto', 'mente', 'unico'),
+  D('decisao-anote', 'Anote uma decisão do dia e o motivo dela', 'mente', 'diario'),
+  D('decisao-prazo', 'Marque o dia de decidir algo que está parado', 'mente', 'unico'),
+  D('metacog-explique', 'Explique sem olhar o que você estudou ou leu', 'mente', 'diario'),
+  D('metacog-compare', 'Compare dois jeitos de estudar o mesmo assunto', 'mente', 'unico'),
+  D('metacog-duvida', 'Anote uma coisa que você ainda não entendeu', 'mente', 'diario'),
+  D('para-projetos', 'Liste os projetos que você está tocando agora', 'rotina', 'unico'),
+  D('para-frase', 'Guarde uma ideia do dia com uma frase sua', 'mente', 'diario'),
+  D('para-arquive', 'Arquive as notas que você não usa mais', 'rotina', 'unico'),
 ];
 
 export const kindLabel = (k: MetaChallengeKind) => KINDS.find((x) => x.id === k)!.label;
