@@ -979,7 +979,7 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Rascunho dos móveis: `pixel-a
 - **Ligações:** Codex (categoria Móveis, com silhueta do que falta); carteira de ouro; backup (`journey` ganha os móveis em uso, com padrão vazio em `normalizeJourney`). Sem aviso, widget nem missão nova.
 - **Dados:** os móveis comprados entram em `owned`, como as casas; em uso, `room: Record<lugar, id | null>`.
 
-### N2.24 Mais interação com o bichinho (proposta de 27/12, a aprovar)
+### N2.24 Mais interação com o bichinho (aprovado em 27/12)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
 - **Parte 2, vontade própria e amizade (M):** ele anda pelo cenário sozinho e **pede** o que quer num balão (comer, brincar, dormir); cuidar dele aumenta a **amizade** (nunca desce), que ensina **truques**: sentar, girar, dar a patinha, fingir de morto. Conquistas no Codex.
