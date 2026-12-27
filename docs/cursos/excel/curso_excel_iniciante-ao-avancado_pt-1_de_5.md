@@ -50,9 +50,9 @@ Uma lista com três colunas, **Data**, **Descrição** e **Valor**, e uma linha 
 - [x] Muda sozinho
 > A fórmula lê a célula: mudou o número, o resultado se refaz.
 2. Qual destes usos combina mais com uma planilha?
-- [ ] Escrever uma carta longa
+- [ ] Escrever uma carta longa, com capa e parágrafos
 - [x] Controlar os gastos do mês e ver o total
-- [ ] Editar uma foto
+- [ ] Editar uma foto e tirar o fundo dela
 > Planilha é para listas e contas; texto longo e imagem têm programas próprios.
 3. Numa lista de gastos, o que costuma ser cada linha?
 - [x] Um gasto
@@ -89,9 +89,9 @@ Um arquivo **Contas 2026.xlsx** com uma aba para cada mês (**Jan**, **Fev**, **
 - [ ] São dois nomes para a mesma coisa
 > Pense no fichário (arquivo) e nas divisórias (abas).
 2. Onde se cria uma aba nova?
-- [ ] Na caixa de nome
+- [ ] Na caixa de nome, à esquerda da barra de fórmulas
 - [x] No + ao lado das abas, embaixo da tela
-- [ ] Na barra de fórmulas
+- [ ] Na guia Exibir, no alto da tela
 > As abas e o botão + ficam na parte de baixo da tela.
 3. Qual nome de aba funciona melhor?
 - [ ] Planilha1
@@ -178,7 +178,7 @@ Para colocar um título em negrito: selecione a célula, abra **Página Inicial*
 > A guia Dados reúne classificar, filtrar e as ferramentas de dados.
 3. Você não sabe para que serve um botão. Qual é o jeito mais rápido de descobrir?
 - [ ] Clicar e ver o que muda na planilha
-- [ ] Fechar e abrir o Excel
+- [ ] Procurar o nome dele em todas as guias da faixa de opções
 - [x] Parar o ponteiro em cima dele por um segundo
 > O Excel mostra o nome e a função do botão, sem mudar nada.
 
@@ -249,7 +249,7 @@ Numa lista com 500 linhas na coluna A, clique em A1 e aperte **Ctrl + seta para 
 
 #### Questionário
 1. Você está em A1, numa lista de 500 linhas sem buracos. Como selecionar a coluna até o fim?
-- [ ] Ctrl + Home
+- [ ] Ctrl + seta para baixo, sem o Shift
 - [ ] Shift + Tab
 - [x] Ctrl + Shift + seta para baixo
 > Ctrl pula até o fim, e o Shift junto seleciona o caminho.
@@ -290,7 +290,7 @@ Salve a lista de gastos como **Gastos_2026.xlsx** numa pasta **Planilhas**. Fech
 #### Questionário
 1. Quando usar Salvar como?
 - [ ] Só para imprimir
-- [ ] Toda vez que você muda um número
+- [ ] Toda vez que você muda um número, para não perder o trabalho
 - [x] Na primeira vez, ou para criar uma cópia com outro nome
 > Depois da primeira vez, Salvar grava no mesmo arquivo.
 2. O que o salvamento automático precisa para funcionar?
@@ -306,7 +306,7 @@ Salve a lista de gastos como **Gastos_2026.xlsx** numa pasta **Planilhas**. Fech
 
 # Prova: A tela do Excel
 1. O que é uma célula?
-- [ ] Uma aba do arquivo
+- [ ] Uma das abas que ficam embaixo da planilha
 - [x] O encontro de uma coluna com uma linha
 - [ ] Um grupo de botões da faixa de opções
 > O nome dela junta a letra da coluna e o número da linha.
@@ -328,7 +328,7 @@ Salve a lista de gastos como **Gastos_2026.xlsx** numa pasta **Planilhas**. Fech
 > A célula só mostra o resultado.
 5. Qual é o jeito mais rápido de chegar à célula M250?
 - [x] Digitar M250 na caixa de nome e apertar Enter
-- [ ] Rolar a tela até achar
+- [ ] Rolar a tela até achar a linha 250 e depois a coluna M
 - [ ] Procurar na guia Dados
 > A caixa de nome leva direto ao endereço.
 6. Você está no fim de uma lista enorme e quer voltar ao começo. Qual atalho usa?
@@ -591,13 +591,13 @@ Em A2:A6 há nomes completos (ex.: **Ana Souza Lima**). Em B2 digite **Ana**, v�
 - [ ] Na barra de fórmulas
 > Dados › Preenchimento Relâmpago.
 2. O resultado veio errado em algumas linhas. O que fazer?
-- [ ] Mudar a cor da coluna
+- [ ] Transformar a coluna em texto e apertar Ctrl + E outra vez
 - [x] Dar mais um ou dois exemplos e rodar de novo
 - [ ] Congelar os painéis
 > Com mais exemplos, o Excel entende melhor o padrão.
 3. Os nomes da coluna A mudam toda semana. O Preenchimento Relâmpago é a melhor escolha?
 - [ ] Sim, porque ele cria uma fórmula
-- [ ] Sim, porque ele se atualiza a cada mudança
+- [ ] Sim, porque ele refaz a coluna a cada mudança nos nomes
 - [x] Não, porque o resultado não se atualiza sozinho
 > Para dados que mudam, use uma fórmula de texto (parte 2 do curso).
 
@@ -632,7 +632,7 @@ Lista com as colunas Produto, Quantidade e Valor. Clique na letra da coluna Valo
 - [ ] A
 > A coluna nova entra à esquerda da selecionada.
 2. Qual é o perigo de excluir uma linha?
-- [ ] Perder a formatação do arquivo todo
+- [ ] Perder as fórmulas e a formatação de todas as outras linhas
 - [ ] Trocar o nome da aba
 - [x] Apagar também dados em colunas que você não está vendo
 > A linha sai inteira, até a última coluna.
@@ -678,7 +678,7 @@ Numa lista de gastos, use Substituir para trocar **Uber** por **Transporte** na 
 - [ ] Preenchimento Relâmpago
 > Localizar só encontra; Substituir troca todas de uma vez.
 3. Por que marcar "Coincidir conteúdo da célula inteira" antes de Substituir tudo?
-- [ ] Para trocar também as fórmulas
+- [ ] Para trocar também as fórmulas que usam aquele texto em outras abas
 - [x] Para trocar só as células que têm exatamente aquele texto
 - [ ] Para a troca ficar mais rápida
 > Sem isso, a palavra é trocada também dentro de outros textos.
@@ -692,7 +692,7 @@ Numa lista de gastos, use Substituir para trocar **Uber** por **Transporte** na 
 2. Uma célula mostra 46343 no lugar de uma data. O que aconteceu?
 - [ ] A data foi apagada
 - [x] O formato está errado, mas a data continua lá
-- [ ] A coluna está estreita
+- [ ] A data virou texto quando a coluna ficou estreita
 > Aplique o formato Data Abreviada.
 3. Você quer corrigir só o sobrenome numa célula com nome completo. Qual tecla usa?
 - [x] F2
@@ -717,7 +717,7 @@ Numa lista de gastos, use Substituir para trocar **Uber** por **Transporte** na 
 > Ele percebe o padrão depois de um ou dois exemplos.
 7. Antes de excluir uma linha numa planilha larga, o que vale conferir?
 - [ ] Se a linha está em negrito
-- [ ] Se o arquivo tem mais de uma aba
+- [ ] Se o arquivo tem mais de uma aba e qual delas está aberta no momento
 - [x] Se existe algo no fim da linha, com Ctrl + seta para a direita
 > A linha sai inteira, inclusive o que está fora da tela.
 8. Qual atalho desfaz a última ação?
@@ -762,7 +762,7 @@ Digite **1500000** em A1 e formate como moeda: provavelmente aparece **#####**. 
 2. Como ajustar quatro colunas de uma vez?
 - [ ] Mesclar as quatro colunas
 - [x] Selecionar as quatro e dar dois cliques numa das divisas
-- [ ] Dar dois cliques em cada célula
+- [ ] Dar dois cliques dentro de cada célula, uma coluna de cada vez
 > O AutoAjuste vale para todas as colunas selecionadas.
 3. Como se chama o ajuste automático da largura?
 - [x] AutoAjuste
@@ -849,7 +849,7 @@ Digite **25** em A1 e aplique Moeda: **R$ 25,00**. Digite **0,15** em A2 e apliq
 - [ ] 10
 > As contas usam o valor guardado, não o que aparece.
 3. Qual é a diferença entre Moeda e Contábil?
-- [ ] O Moeda arredonda o valor guardado
+- [ ] O Moeda arredonda o valor guardado na célula
 - [ ] O Contábil não mostra centavos
 - [x] O Contábil alinha o R$ na borda da célula
 > Os dois mostram R$ e duas casas decimais.
@@ -887,7 +887,7 @@ Na lista de gastos, pinte a linha de cabeçalho de verde-claro e coloque **Borda
 - [ ] Cor de preenchimento em tudo
 > A grade cinza é só um guia na tela.
 2. Vermelho quer dizer "atrasado" na sua lista. O que mais fazer?
-- [ ] Usar vermelho também no cabeçalho
+- [ ] Usar vermelho também no cabeçalho, para chamar mais atenção
 - [ ] Nada, a cor se explica sozinha
 - [x] Escrever isso numa legenda ou numa coluna de status
 > Quem não conhece a sua regra não entende só pela cor.
@@ -930,7 +930,7 @@ Título **Gastos de novembro** em A1, centralizado sobre A1:C1 com **Centralizar
 - [ ] Ctrl + F
 > Dali se chega à aba Alinhamento e a todos os formatos.
 3. A classificação da lista deu erro por causa de células mescladas. O que fazer?
-- [ ] Mesclar a coluna inteira
+- [ ] Mesclar também as outras células da coluna
 - [x] Desfazer a mesclagem dentro da lista
 - [ ] Mudar a cor das células
 > Sem mescladas, cada linha volta a ter as suas próprias células.
@@ -964,13 +964,13 @@ A coluna B já está em Moeda com negrito. Selecione B2, clique no pincel e pass
 > O pincel leva fonte, cor, borda e formato de número.
 2. Você quer o mesmo visual em cinco lugares diferentes. O que faz?
 - [x] Dá dois cliques no pincel e passa em cada um
-- [ ] Copia e cola com Ctrl + V
+- [ ] Copia a célula e cola com Ctrl + V em cada um dos lugares
 - [ ] Dá um clique no pincel cinco vezes
 > Dois cliques deixam o pincel ligado até você apertar Esc.
 3. Como copiar o formato de uma linha inteira?
 - [ ] Usar o Preenchimento Relâmpago
-- [ ] Mesclar as duas linhas
-- [x] Selecionar a linha pelo número, clicar no pincel e passar no número da outra
+- [ ] Selecionar a linha, copiar com Ctrl + C e colar com Ctrl + V na outra
+- [x] Selecionar a linha, clicar no pincel e passar no número da outra
 > O pincel funciona com linhas e colunas inteiras.
 
 ### Tópico: Congelar painéis
@@ -1010,7 +1010,7 @@ Lista com cabeçalho na linha 1 e nomes na coluna A. Selecione **B2** e use **Co
 - [ ] Ocultar a linha 1
 > Ela prende a linha 1 com um clique.
 3. Como soltar o que está preso?
-- [ ] Excluir a linha congelada
+- [ ] Exibir › Congelar Painéis › Congelar Linha Superior
 - [x] Exibir › Congelar Painéis › Descongelar Painéis
 - [ ] Ctrl + Home
 > O mesmo botão que prende também solta.
@@ -1043,7 +1043,7 @@ Uma coluna de cálculos auxiliares em D. Oculte D para a planilha ficar limpa; a
 1. As letras das colunas vão de C direto para E. Como trazer a D de volta?
 - [ ] Inserir uma coluna nova
 - [x] Selecionar C e E juntas, botão direito e Reexibir
-- [ ] Apertar Ctrl + Z até ela voltar
+- [ ] Selecionar só a coluna E, botão direito e Reexibir
 > Selecione as vizinhas dos dois lados e reexiba.
 2. Uma fórmula usa uma coluna que você ocultou. O que acontece?
 - [x] Continua funcionando
@@ -1090,7 +1090,7 @@ Uma coluna de cálculos auxiliares em D. Oculte D para a planilha ficar limpa; a
 - [ ] C2
 > Fica preso o que está acima (linhas 1 e 2) e à esquerda (coluna A).
 7. As linhas da planilha vão de 8 para 12. O que aconteceu?
-- [ ] O arquivo está com defeito
+- [ ] O arquivo está com defeito e perdeu três linhas
 - [x] As linhas 9, 10 e 11 estão ocultas
 - [ ] As linhas foram excluídas
 > Linha excluída não deixa número pulado; linha oculta deixa.
