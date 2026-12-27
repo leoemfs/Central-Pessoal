@@ -122,9 +122,10 @@ test('M62a: o que parou e desde quando', () => {
   assert.ok(isScheduled(h, '2026-11-16'));
 });
 
-test('M62a: no máximo 3 no cartão, com os dois blocos, e "Não é bem assim"', () => {
+test('M62a: no máximo 3 no cartão, uma de cada bloco, e "Não é bem assim"', () => {
   const f = (id: string, block: RetratoFact['block'], force: number): RetratoFact => ({ id, block, icon: 'check', warn: false, text: id, from: '', force });
-  assert.deepEqual(retratoCard([f('a', 'humor', 3), f('b', 'humor', 2), f('c', 'humor', 1), f('d', 'habitos', 0.5)]).map((x) => x.id), ['a', 'b', 'd']);
+  assert.deepEqual(retratoCard([f('a', 'humor', 3), f('b', 'humor', 2), f('c', 'humor', 1), f('d', 'habitos', 0.5)]).map((x) => x.id), ['a', 'd']);
+  assert.deepEqual(retratoCard([f('a', 'humor', 1), f('b', 'habitos', 0.5), f('c', 'conquistas', 3), f('d', 'desejado', 2)]).map((x) => x.id), ['c', 'd', 'a']);
   assert.deepEqual(retratoCard([f('a', 'humor', 1), f('d', 'habitos', 2)]).map((x) => x.id), ['d', 'a']);
   const d = notSo('firme:x')(make({ habits: [habit('a', range(60))] }));
   const gone = notSo('retrato:virou:a')(d);
