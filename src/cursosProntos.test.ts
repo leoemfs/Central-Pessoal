@@ -76,20 +76,18 @@ for (const c of cursosProntos()) {
     }
   });
 
-  // Certa quase sempre mais comprida, ou mais curta, entrega o gabarito (ao acaso, uns 33%). Inglês: conserto anotado na Central.
-  if (c.pasta !== 'ingles') {
-    test(`curso ${c.pasta}: o tamanho da alternativa não entrega a resposta`, () => {
-      for (const { nome, pack } of c.arquivos) {
-        const choice = pack.temas.flatMap((t) => t.trilhas).flatMap((t) => [...t.prova!, ...t.topicos.flatMap((x) => x.questionario!)]).filter((q) => q.opcoes);
-        const share = (extreme: (other: number, right: number) => boolean) =>
-          choice.filter((q) => q.opcoes!.every((o, i) => i === q.certa || extreme(o.length, q.opcoes![q.certa!].length))).length / choice.length;
-        const longest = share((o, right) => o < right);
-        const shortest = share((o, right) => o > right);
-        assert.ok(longest <= 0.36, `${nome}: a certa é a mais comprida em ${Math.round(longest * 100)}%`);
-        assert.ok(shortest <= 0.45, `${nome}: a certa é a mais curta em ${Math.round(shortest * 100)}%`);
-      }
-    });
-  }
+  // Certa quase sempre mais comprida, ou mais curta, entrega o gabarito (ao acaso, uns 33%).
+  test(`curso ${c.pasta}: o tamanho da alternativa não entrega a resposta`, () => {
+    for (const { nome, pack } of c.arquivos) {
+      const choice = pack.temas.flatMap((t) => t.trilhas).flatMap((t) => [...t.prova!, ...t.topicos.flatMap((x) => x.questionario!)]).filter((q) => q.opcoes);
+      const share = (extreme: (other: number, right: number) => boolean) =>
+        choice.filter((q) => q.opcoes!.every((o, i) => i === q.certa || extreme(o.length, q.opcoes![q.certa!].length))).length / choice.length;
+      const longest = share((o, right) => o < right);
+      const shortest = share((o, right) => o > right);
+      assert.ok(longest <= 0.36, `${nome}: a certa é a mais comprida em ${Math.round(longest * 100)}%`);
+      assert.ok(shortest <= 0.45, `${nome}: a certa é a mais curta em ${Math.round(shortest * 100)}%`);
+    }
+  });
 
   test(`curso ${c.pasta}: o arquivo do link direto está em dia e importa inteiro`, () => {
     const { trocadas = [], ...published } = JSON.parse(readFileSync(new URL(`../public/estudos/${c.pack.id}.json`, import.meta.url), 'utf8')) as StudyPack;

@@ -182,7 +182,7 @@ Resposta da terceira: scent é boa, smell é neutra, stench é ruim.
 1. "He gazed at the mountains." Como ele olhou?
 - [x] Com calma e admiração
 - [ ] Com raiva
-- [ ] De passagem
+- [ ] De passagem, sem prestar atenção
 > Gaze é demorado, e quase sempre bom.
 2. Qual frase soa estranha?
 - [ ] She is a happy person.
@@ -286,7 +286,7 @@ Respostas da segunda: fraught; perfectly; utterly; steeped.
 > Rife with quase sempre vem com algo ruim.
 3. "Your baby is utterly charming!" Por que a frase funciona?
 - [x] Porque a palavra pesada dá graça ao elogio
-- [ ] Porque utterly só acompanha coisa boa
+- [ ] Porque utterly só acompanha coisa boa e bonita
 - [ ] Porque charming é um defeito
 > Quebrar a fama de propósito é estilo; sem querer, é tropeço.
 
@@ -642,7 +642,7 @@ Respostas possíveis da primeira parte: hopefully, `I hope the package arrives t
 2. "Someone forgot their umbrella." O their está…
 - [x] certo: serve para uma pessoa que não conhecemos
 - [ ] errado: devia ser his
-- [ ] errado: someone é plural
+- [ ] errado: someone é uma pessoa só, e their é plural
 > É o they para uma pessoa só, com séculos de uso.
 3. O colega diz "I literally exploded". O que fazer?
 - [ ] Corrigir na hora
@@ -826,12 +826,12 @@ Respostas possíveis da segunda: `dreamy`; `cat-proof`; `unreadable`; `bluish`.
 > -proof é o que resiste a algo.
 2. Onde "yellowish" cairia mal?
 - [x] Num contrato que define a cor exata
-- [ ] Numa conversa sobre tinta
+- [ ] Numa conversa sobre a tinta da parede da sala
 - [ ] Num conto
 > -ish é "mais ou menos", e contrato não gosta disso.
 3. "She wolfed down the sandwich." Como ela comeu?
 - [ ] Com um lobo
-- [ ] Devagar, em pedacinhos
+- [ ] Devagar, em pedacinhos, com nojo
 - [x] Depressa e com muita fome
 > O nome virou verbo e trouxe o jeito do lobo.
 
@@ -932,7 +932,7 @@ Resposta da caçada: `would glare` (o costume e o olhar); `sevenish`; `not the m
 - [ ] Que ela pediu licença
 > Would para hábitos do passado, contados com cor.
 2. Você ficou entre begin e start, e nada muda. Qual usar?
-- [ ] A mais longa
+- [ ] A mais longa, que parece mais caprichada
 - [x] A mais simples para aquele leitor
 - [ ] As duas, uma depois da outra
 > Sem perda, ganha a simples.
@@ -1068,7 +1068,7 @@ Respostas possíveis da segunda: `My son has a name for broccoli: tiny trees of 
 3. Por que cair da cadeira pode ter graça?
 - [ ] Porque dói
 - [x] Porque algo saiu errado e ninguém se machucou
-- [ ] Porque é raro
+- [ ] Porque é raro, e tudo o que é raro faz a gente rir
 > É o perigo sem perigo.
 
 ### Tópico: It's a bit wet out: dizer menos
@@ -1157,7 +1157,7 @@ Respostas possíveis da segunda: `There may be a little smoke`; `He's not quite 
 - [x] It's perhaps a little overdone.
 > Tragédia grande, frase pequena.
 3. Por que o diário do acampamento faz rir?
-- [ ] Pelas exclamações
+- [ ] Pelas exclamações em cada linha
 - [x] Pela calma diante do desastre
 - [ ] Porque nada aconteceu
 > A distância entre o fato e a frase é a piada.
@@ -1234,12 +1234,12 @@ Respostas possíveis da primeira parte: `My neighbor's party ended in March`; `I
 2. "You never listen!" Por que esse exagero dá briga?
 - [x] Porque o outro responde com a exceção
 - [ ] Porque está errado na gramática
-- [ ] Porque é engraçado demais
+- [ ] Porque é engraçado demais para uma conversa séria
 > Em reclamação séria, diga o fato, e não o sempre.
 3. Como dizer "I believe the teacher evaporated"?
 - [ ] Gritando e rindo
 - [x] Com voz calma e cara séria
-- [ ] Pedindo desculpa antes
+- [ ] Pedindo desculpa antes da piada
 > Deadpan: quanto mais sério, mais graça.
 
 ### Tópico: Oh, brilliant: ironia, sarcasmo e o alvo
@@ -1417,7 +1417,7 @@ Respostas da segunda: Titanic; Brad Pitt.
 - [x] um ex-banqueiro
 > Interest é interesse e também juros.
 3. Como achar o trocadilho escondido?
-- [ ] Traduzir a frase inteira
+- [ ] Traduzir a frase inteira para o português, palavra por palavra
 - [x] Procurar a palavra que não combina com o resto
 - [ ] Pedir para escreverem
 > A que parece fora do lugar tem outro fundo.
@@ -1512,7 +1512,7 @@ Respostas da terceira: não; pode; não, porque o médico precisa do fato.
 3. Um colega faz a mesma piada triste sobre si todo dia. O que fazer?
 - [ ] Rir mais alto
 - [x] Perguntar, em particular, se está tudo bem
-- [ ] Contar a piada aos outros
+- [ ] Contar a piada aos outros, para ele se sentir querido
 > Às vezes, a piada é um recado.
 
 ### Tópico: Banter: provocar com carinho
@@ -1588,7 +1588,7 @@ Resposta possível da terceira: `I know you're joking, but I'd rather we dropped
 #### Questionário
 1. O amigo inglês diz: "Nice shoes. Did you win them?" O que ele espera?
 - [x] Uma resposta na mesma moeda
-- [ ] Um pedido de desculpas
+- [ ] Um pedido de desculpas pelo sapato
 - [ ] Que você troque de sapato
 > Banter é jogo de dois.
 2. "Touché" quer dizer…
@@ -1599,7 +1599,7 @@ Resposta possível da terceira: `I know you're joking, but I'd rather we dropped
 3. Você disse que doeu, e a pessoa responde "It's just banter!" e continua. Isso é…
 - [x] falta de respeito com o nome de brincadeira
 - [ ] sinal de amizade
-- [ ] humor britânico normal
+- [ ] humor britânico normal, que a gente precisa aceitar
 > Quem brinca de verdade para quando dói.
 
 ### Tópico: Houston, we have a problem: as referências
@@ -1684,7 +1684,7 @@ Respostas possíveis da primeira parte: este lugar é muito diferente do que con
 - [ ] uma ameaça
 > É a frase da Apolo 13, para qualquer problema.
 2. "Sleep is the new luxury." O molde diz que…
-- [ ] dormir ficou caro
+- [ ] dormir ficou caro nas cidades grandes
 - [ ] o luxo dá sono
 - [x] dormir virou o que o luxo era
 > X is the new Y: agora é isto que vale.
@@ -1885,13 +1885,13 @@ Não escreva piadas por mim.
 - [x] understatement
 > Desastre grande, frase pequena.
 2. O que cortar primeiro de uma história engraçada?
-- [ ] A pausa
+- [ ] A pausa antes do final, que atrasa
 - [x] O que não ajuda a virada
 - [ ] O final
 > Data, rua e primo pesam e não fazem rir.
 3. "You had to be there." Quando se diz isso?
 - [x] Quando a história não fez ninguém rir
-- [ ] Para convidar alguém
+- [ ] Para convidar alguém que faltou da última vez
 - [ ] Para marcar um lugar
 > É a saída honrosa: só estando lá.
 
@@ -2015,13 +2015,13 @@ A primeira tem um homem, uma briga e um placar. A segunda não tem ninguém. As 
 - [ ] A gramática difícil
 > Voz é escolha, e não dificuldade.
 2. Um texto sem erros pode ser ruim?
-- [ ] Não, texto certo é texto bom
+- [ ] Não, texto certo é sempre um texto bom
 - [x] Pode, se não houver ninguém dentro
 - [ ] Só se for curto
 > Correção é o começo.
 3. O que é ter voz em inglês?
 - [ ] Imitar um autor famoso para sempre
-- [ ] Usar palavras raras
+- [ ] Usar palavras raras que ninguém mais usa
 - [x] Trazer o seu jeito para a outra língua
 > A voz já existe; falta deixá-la entrar.
 
@@ -2365,7 +2365,7 @@ Respostas da segunda: dois-pontos; ponto e vírgula; parênteses.
 - [ ] It was raining we stayed home.
 > Duas frases inteiras pedem ligação ou ponto.
 2. "She had one wish: silence." O que os dois-pontos fazem?
-- [ ] Separam duas frases irmãs
+- [ ] Separam duas frases irmãs, completas
 - [ ] Cochicham um comentário
 - [x] Abrem a cortina para a resposta
 > Prometeram, e entregaram.
@@ -2461,7 +2461,7 @@ Respostas possíveis da segunda: `as cold as a hospital floor`; `as busy as a ph
 > Virou o nome da coisa.
 3. "We planted the seeds of the project, and now it's sailing." O que mudar?
 - [x] Ficar em um mundo só: plantas ou barcos
-- [ ] Pôr mais uma imagem
+- [ ] Pôr mais uma imagem, para a frase ficar rica
 - [ ] Trocar seeds por flowers
 > Semente não navega.
 
@@ -2529,7 +2529,7 @@ O molde ficou: `He was… He had X and no Y.` A graça é toda dela.
 1. Por que esperar uns dias antes de reescrever?
 - [ ] Para a revista chegar
 - [x] Para reconstruir, e não recitar de memória
-- [ ] Para esquecer o inglês
+- [ ] Para esquecer o assunto e escolher outro mais fácil
 > Lembrar da ideia sem lembrar da frase é o que treina.
 2. "He had a drum kit and no mercy." O que a Nina pegou emprestado?
 - [ ] O personagem
@@ -2538,7 +2538,7 @@ O molde ficou: `He was… He had X and no Y.` A graça é toda dela.
 > Molde do outro, vida dela.
 3. Na comparação, o que procurar?
 - [x] Uma coisa que o autor faz e eu não
-- [ ] Todos os erros de uma vez
+- [ ] Todos os erros de uma vez, do maior ao menor
 - [ ] Só o que o autor errou
 > Uma por vez vira hábito.
 
@@ -2618,7 +2618,7 @@ Resposta da segunda: a última frase.
 > A primeira já provou.
 2. Qual passada vem por último?
 - [x] A do s, do artigo e da vírgula
-- [ ] A do parágrafo que sobra
+- [ ] A do parágrafo que sobra no meio do texto
 - [ ] A da voz alta
 > Não se lustra o que talvez saia.
 3. "In order to win" fica melhor como…
@@ -2719,10 +2719,10 @@ Resposta da caça: o começo que serve para todos, vibrant, tapestry e a trinca 
 2. Em que ordem usar a IA para escrever?
 - [x] Escrever, ouvir as perguntas e mexer eu mesmo
 - [ ] Pedir pronto e trocar umas palavras
-- [ ] Pedir três versões e escolher a mais bonita
+- [ ] Pedir três versões e escolher a mais bonita de todas
 > O rascunho feio é onde você está.
 3. O texto do colega tem "delve" e listas de três. O que concluir?
-- [ ] Que foi uma máquina
+- [ ] Que foi uma máquina, com certeza
 - [ ] Que ele é nativo
 - [x] Nada, sozinho isso não prova
 > Muita gente inocente já foi acusada assim.
@@ -2833,7 +2833,7 @@ Versão do C2:
 
 #### Questionário
 1. "I just kept wondering who was washing the plates." O que a frase faz?
-- [ ] Insulta o avô
+- [ ] Insulta o avô, que não ajudava em nada na cozinha
 - [x] Discorda com uma imagem, sem atacar o autor
 - [ ] Muda de assunto
 > O furo do ensaio aparece na pia.
@@ -2843,7 +2843,7 @@ Versão do C2:
 - [x] My mother has never looked out of a window.
 > Tem uma pessoa e uma estranheza na primeira linha.
 3. A versão nova ficou mais bonita e menos corajosa. O que fazer?
-- [ ] Entregar assim mesmo
+- [ ] Entregar assim mesmo, porque beleza conta
 - [x] Trazer a coragem da antiga
 - [ ] Desistir do tema
 > Reescrever também é recuperar.
@@ -2852,7 +2852,7 @@ Versão do C2:
 1. O que é a voz de um texto?
 - [x] A soma das escolhas de quem escreve
 - [ ] O sotaque do autor
-- [ ] O número de palavras raras
+- [ ] O número de palavras raras em cada parágrafo
 > Tamanho, palavra, distância, olhar e corte.
 2. Qual sequência tem mais ritmo?
 - [ ] Cinco frases de quinze palavras
@@ -2881,7 +2881,7 @@ Versão do C2:
 > De tanto uso, ninguém mais vê a pena.
 7. Na revisão, o que fazer primeiro?
 - [x] Ver se o texto diz uma coisa só e o que sobra
-- [ ] Corrigir as vírgulas
+- [ ] Corrigir as vírgulas, porque são o erro mais fácil de ver
 - [ ] Trocar palavras simples por difíceis
 > Primeiro de longe; a lupa fica por último.
 8. Escreva em inglês o conselho das oficinas: mostre, não explique.
@@ -2981,7 +2981,7 @@ Respostas da primeira parte: T; TH; R; vogal.
 > É comum em parte de Londres e arredores.
 3. Por que não imitar o sotaque da pessoa na frente dela?
 - [ ] Porque é proibido
-- [ ] Porque é impossível
+- [ ] Porque é impossível de acertar
 - [x] Porque soa como deboche
 > Entender é gentileza; imitar, quase nunca.
 
@@ -3136,7 +3136,7 @@ Respostas possíveis da segunda: `I'm grand, thanks. Yourself?`; `Aye, go on the
 1. O irlandês diz: "I'm after calling her." O que ele fez?
 - [x] Acabou de ligar para ela
 - [ ] Está atrás dela
-- [ ] Vai ligar mais tarde
+- [ ] Vai ligar para ela mais tarde
 > After com -ing, na Irlanda, é "acabei de".
 2. O galês promete: "I'll do it now, in a minute." Quando?
 - [ ] Neste segundo
@@ -3144,7 +3144,7 @@ Respostas possíveis da segunda: `I'm grand, thanks. Yourself?`; `Aye, go on the
 - [ ] Nunca
 > É o nosso "já já".
 3. "Is he Scottish?" "He is." Por que sem yes?
-- [ ] Ele está bravo
+- [ ] Ele está bravo com a pergunta e quer encerrar
 - [ ] É gramática errada
 - [x] É comum na Irlanda responder com o verbo
 > Repetir o verbo faz o papel do sim.
@@ -3327,7 +3327,7 @@ Respostas da segunda: sim; não.
 3. "I was talking to my sister?" Ele está perguntando?
 - [x] Não: a melodia sobe para ver se você acompanha
 - [ ] Sim, quer saber com quem falou
-- [ ] Sim, duvida da própria memória
+- [ ] Sim, duvida da própria memória e quer a sua ajuda
 > A subida no fim não faz pergunta.
 
 ### Tópico: Índia: ritmo, lakhs e reuniões adiantadas
@@ -3507,11 +3507,11 @@ Respostas da segunda: daqui a pouco; mais tarde, sem hora.
 > É "poxa", e não um pedido de desculpas.
 2. O sul-africano diz que chega "just now". O melhor é…
 - [x] sentar e esperar sem pressa
-- [ ] correr para a porta
+- [ ] correr para a porta, pois já chegou
 - [ ] desistir
 > Just now não tem relógio.
 3. O pidgin nigeriano é…
-- [ ] inglês com erros
+- [ ] inglês com erros de quem estudou pouco
 - [ ] uma gíria de jovens
 - [x] outra língua, com regras próprias
 > Nasceu do contato entre línguas e tem gramática.
@@ -3593,7 +3593,7 @@ Respostas da segunda: falso; falso; verdadeiro.
 > O lah amacia ou insiste.
 2. Um colega chama o patois de "broken English". O que há de errado?
 - [ ] Nada
-- [ ] Devia dizer Old English
+- [ ] Devia dizer Old English, que é o nome correto
 - [x] Trata uma língua com regras como defeito
 > O português também não é latim quebrado.
 3. A Mei fala Singlish com o Dev e inglês formal com o cliente. Isso mostra…
@@ -3670,7 +3670,7 @@ Respostas possíveis da última parte: `Let's talk next week`; `It's not difficu
 
 #### Questionário
 1. O que consertar primeiro?
-- [ ] A melodia brasileira
+- [ ] A melodia brasileira, que aparece muito
 - [x] A sílaba forte no lugar errado
 - [ ] O jeito de dizer o seu nome
 > Sílaba forte trocada é o que mais atrapalha o ouvinte.
@@ -3786,13 +3786,13 @@ avise. Não invente gíria.
 - [ ] O alfabeto
 > O que se repete é o problema de verdade.
 2. Na primeira vez, sem legenda, o que procurar?
-- [ ] Todas as palavras
+- [ ] Todas as palavras, uma por uma, com pausa
 - [ ] Os erros da pessoa
 - [x] A melodia e duas trocas de som
 > Afinar vem antes de entender.
 3. A IA escreveu um diálogo cheio de gíria escocesa. O que fazer?
 - [x] Conferir com vídeos de gente de lá
-- [ ] Decorar e usar em Glasgow
+- [ ] Decorar e usar na primeira noite em Glasgow
 - [ ] Desistir da Escócia
 > Ela tende a exagerar, e gíria envelhece depressa.
 
@@ -3929,13 +3929,13 @@ Respostas da segunda: não acrescente; não esconda nem alise; avise que é voc�
 
 #### Questionário
 1. Ela fala irritada, e você passa tudo com um sorriso. O que se perdeu?
-- [ ] Nada, foi gentileza
+- [ ] Nada, foi gentileza com os dois
 - [x] Uma parte da mensagem
 - [ ] Só o vocabulário
 > A irritação também informa.
 2. "What he's getting at is…" serve para…
 - [ ] pedir silêncio
-- [ ] discordar dele
+- [ ] discordar dele sem parecer mal-educado
 - [x] dizer aonde a pessoa quer chegar
 > É a frase clássica de quem está no meio.
 3. Você não entendeu direito o que vai passar adiante. O que fazer?
@@ -4132,7 +4132,7 @@ Respostas da terceira: F; V.
 2. "None of them mentions the cost." Por que esta frase vale tanto?
 - [x] Mostra um buraco que só se vê lendo tudo
 - [ ] Enche espaço
-- [ ] Critica o leitor
+- [ ] Critica o leitor, que devia ter feito a conta
 > O que falta também informa.
 3. Complete: A praises the plan, … B calls it a disaster.
 - [ ] because
@@ -4217,12 +4217,12 @@ Respostas da segunda: `I miss you`; `He found a way around it`.
 - [ ] We'll do the Brazilian thing.
 > Troque a palavra pelo que ela faz.
 2. "He bent the rules" fala de qual jeitinho?
-- [ ] Do criativo e inocente
+- [ ] Do criativo, que não prejudica ninguém
 - [x] Do que passa por cima da regra
 - [ ] Do carinho
 > To bend the rules é entortar a regra.
 3. A feijoada só passou de raspão na história. O que fazer?
-- [ ] Dar a receita
+- [ ] Dar a receita, para ninguém ficar sem entender
 - [ ] Parar e soletrar
 - [x] Dizer a big Saturday lunch e seguir
 > Largar também é uma boa tradução.
@@ -4397,7 +4397,7 @@ Respostas possíveis da terceira: `He'll look at it, but don't count on it`; `Th
 - [ ] O tamanho do elogio
 > A crítica veio embrulhada.
 2. Por que tomar cuidado com mapas de cultura?
-- [ ] São sempre falsos
+- [ ] São sempre falsos, feitos por quem nunca viajou
 - [ ] São secretos
 - [x] Falam de costumes, e não de cada pessoa
 > Leve o guarda-chuva, mas olhe pela janela.
@@ -4494,7 +4494,7 @@ Respostas da segunda: fogo; água; fogo.
 - [ ] Yes, she's terrible.
 > Sem acusar, sem defender, com a necessidade à vista.
 2. Quando você não deve ser a pessoa do meio?
-- [ ] Quando conhece o assunto
+- [ ] Quando conhece bem o assunto da conversa
 - [ ] Quando fala as duas línguas
 - [x] Quando tem interesse no resultado
 > A ponte não pode puxar para um dos lados.
@@ -4591,7 +4591,7 @@ Respostas possíveis da segunda: quase 32 anos; mais ou menos uma caixa de fósf
 > A palavra pode ser simples, mas o tamanho da afirmação fica.
 3. Uma boa comparação deve…
 - [x] vir com o aviso de onde ela falha
-- [ ] durar o texto inteiro
+- [ ] durar o texto inteiro, do começo ao fim
 - [ ] ser engraçada
 > Toda comparação quebra em algum ponto. Avise antes.
 
@@ -4826,7 +4826,7 @@ Na página 3, ela queria desistir. Nada no livro mudou depois disso. Ela é que 
 - [ ] Recomeçar o capítulo
 > Se for importante, ela volta.
 2. Por que o começo de um romance é a parte mais difícil?
-- [ ] O autor escreve pior no começo
+- [ ] O autor escreve pior no começo e melhora com as páginas
 - [ ] As páginas são maiores
 - [x] Você ainda está aprendendo a língua daquele autor
 > Depois da página vinte, as palavras dele se repetem.
@@ -5091,7 +5091,7 @@ Resposta possível da segunda: `Paul tasted the soup. Cold, again. Why did nobod
 - [ ] "It's cold," he said.
 > Sem aspas, sem thought, e com a irritação dele.
 3. Por que o tempo da frase fica no passado, "When could she leave"?
-- [ ] Porque ela já saiu
+- [ ] Porque ela já saiu quando a frase começa
 - [ ] Porque é erro de impressão
 - [x] Porque o narrador continua contando
 > O pensamento é dela; o tempo é o da narração.
@@ -5358,7 +5358,7 @@ Resposta possível da pergunta 3: a migalha é o mínimo, e é comida de passari
 - [ ] foi embora
 > Nem uma migalha, nem no pior momento.
 3. Na primeira leitura de um poema, o que fazer?
-- [ ] Procurar todas as palavras
+- [ ] Procurar todas as palavras no dicionário
 - [ ] Achar a moral
 - [x] Ler em voz alta e ouvir o ritmo
 > O ouvido entra primeiro.
@@ -5550,7 +5550,7 @@ Resposta possível da segunda: os outros também não falam assim? Por que só o
 > 'Em é them.
 3. Por que usar pouco sotaque escrito nos seus textos?
 - [ ] É proibido
-- [ ] Ninguém fala assim
+- [ ] Ninguém fala assim na vida real, nem em casa
 - [x] O leitor começa a decifrar e para de ouvir
 > Uma ou duas marcas já dão a voz.
 
@@ -5643,7 +5643,7 @@ Respostas da segunda parte: `It dragged at first, but it grew on me`; `I couldn'
 > Diz como o autor conseguiu o efeito.
 3. "I could see what she was going for, but…" serve para…
 - [x] discordar com respeito pela tentativa
-- [ ] dizer que não leu
+- [ ] dizer que você não leu o livro até o fim
 - [ ] contar o final
 > Reconhece a intenção antes da crítica.
 
@@ -5771,11 +5771,11 @@ Minha leitura:
 1. Por que Mr. Abel devolve o guarda-chuva no dia da chuva?
 - [ ] Porque é feio
 - [x] Se ficar com ele, perde o motivo de voltar
-- [ ] Porque parou de chover
+- [ ] Porque parou de chover e ele não precisa mais dele
 > Lá fora continua chovendo, e ele sai assim mesmo.
 2. "Tuesday, then." O que Ines está fazendo?
 - [x] Convidando-o a voltar, sem dizer isso
-- [ ] Marcando uma reunião
+- [ ] Marcando uma reunião de trabalho na terça
 - [ ] Fechando a loja
 > O subtexto é o convite.
 3. Alguém diz que o conto é sobre atraso de trens. Como responder?
@@ -5786,7 +5786,7 @@ Minha leitura:
 
 # Prova: Leitura literária no C2
 1. Quantas vezes uma palavra precisa aparecer para merecer o dicionário, na leitura larga?
-- [ ] Uma, sempre
+- [ ] Uma, sempre, para não perder nada
 - [x] Mais de uma: as que se repetem
 - [ ] Nunca
 > Se ela volta, o autor precisa dela.
@@ -5902,17 +5902,17 @@ Resposta possível da última parte: `We had a long, noisy dinner. The fish was 
 
 #### Questionário
 1. Você sabe a regra e continua errando há anos. O que ajuda mais?
-- [ ] Ler a regra de novo
+- [ ] Ler a regra de novo, com mais atenção
 - [x] Um alarme para aquele erro só
 - [ ] Aprender mais palavras
 > A regra você já tem. Falta ouvir a si mesmo na hora.
 2. "Entendo tudo, mas falo sempre igual." A saída é…
 - [x] proibir as palavras de sempre por uma semana
-- [ ] ouvir mais podcasts
+- [ ] ouvir mais podcasts, até as palavras novas saírem sozinhas
 - [ ] voltar ao B1
 > Sem good e nice, as outras aparecem.
 3. Qual é uma boa régua para o C2?
-- [ ] O número de aulas feitas
+- [ ] O número de aulas feitas desde o começo do curso
 - [ ] As palavras novas do dia
 - [x] Uma conversa que há um ano eu não teria
 > Meça a vida, e não a lista.
@@ -5978,7 +5978,7 @@ Compras, recado, bronca e uma regra da casa. É mais inglês vivo que uma págin
 #### Questionário
 1. Qual plano tem mais chance de durar?
 - [x] Ouvir em inglês o podcast do café de todo dia
-- [ ] Acordar uma hora mais cedo para estudar
+- [ ] Acordar uma hora mais cedo para estudar, até no domingo
 - [ ] Decorar cem palavras no domingo
 > Ele pega carona num hábito que já existe.
 2. Você falhou três dias seguidos. O que fazer?
@@ -5987,7 +5987,7 @@ Compras, recado, bronca e uma regra da casa. É mais inglês vivo que uma págin
 - [ ] Dobrar no quarto dia
 > Pequeno e diário ganha de grande e raro.
 3. Preciso sonhar e pensar só em inglês para ser fluente?
-- [ ] Sim, sempre
+- [ ] Sim, sempre, senão o português atrapalha
 - [ ] Só no C1
 - [x] Não; cada língua cuida de umas coisas
 > Quem é bilíngue divide a vida entre as duas.
@@ -6141,7 +6141,7 @@ Três linhas, um personagem, uma ironia no fim. E ninguém corrigiu nada.
 > Decidir é usar a língua para viver.
 2. Você se sente mais direto em inglês do que em português. Isso é…
 - [x] comum entre quem fala duas línguas
-- [ ] um erro de tradução
+- [ ] um erro de tradução que some com o tempo
 - [ ] falta de educação
 > Cada língua cresceu num pedaço diferente da sua vida.
 3. Por que não corrigir o diário na hora?
@@ -6229,7 +6229,7 @@ Resposta possível da terceira parte: `So? Did they win? I've been thinking abou
 3. "I had an awful week, actually." Por que dizer isso a um amigo novo?
 - [ ] Para reclamar
 - [x] Mostrar o lado difícil abre a porta da confiança
-- [ ] Para mudar de assunto
+- [ ] Para mudar de assunto quando a conversa está sem graça
 > Só com frases bonitas, todo mundo continua conhecido.
 
 ### Tópico: A prova de C2, para quem quer
@@ -6390,7 +6390,7 @@ Compare com a segunda edição: lá, o avô dizia que **a paciência é um talen
 1. Por que o Caio não explica o que aprendeu com o avô?
 - [ ] Porque esqueceu
 - [x] Porque "Looks like rain" já mostra
-- [ ] Porque falta vocabulário
+- [ ] Porque falta vocabulário para explicar
 > É o subtexto, agora na sua própria história.
 2. Na gravação do B2, você achou um trecho com cinco formas difíceis em trinta segundos. O que ele mostra?
 - [x] Alguém se exibindo um pouco
@@ -6509,15 +6509,15 @@ O inglês nunca foi a chegada. Era a porta. `Go on, then.`
 1. Você pulou a quinta-feira. Na sexta, o melhor é…
 - [x] fazer o dia de sexta, normalmente
 - [ ] recomeçar do dia 1
-- [ ] fazer o dobro
+- [ ] fazer o dobro, para compensar a quinta
 > O que não pode é virar dois seguidos.
 2. Por que ensinar entra na última semana?
 - [ ] Para ganhar dinheiro
-- [ ] Para descansar
+- [ ] Para descansar um pouco do próprio estudo no fim do mês
 - [x] Quem estuda para ensinar costuma aprender mais
 > Explicar mostra o que você sabe e o que só achava que sabia.
 3. Nos trinta dias, o inglês é…
-- [ ] a matéria da prova
+- [ ] a matéria da prova do fim do mês
 - [x] o lugar onde a vida acontece
 - [ ] um castigo
 > O tema, o livro e as pessoas é que são o assunto.
@@ -6525,7 +6525,7 @@ O inglês nunca foi a chegada. Era a porta. `Go on, then.`
 # Prova: Viver em inglês no C2
 1. Você entende tudo, mas fala sempre com as mesmas palavras. O que tentar?
 - [x] Proibir good, nice e thing por uma semana
-- [ ] Voltar ao começo do curso
+- [ ] Voltar ao começo do curso e refazer as trilhas
 - [ ] Falar menos
 > As outras palavras estão guardadas, esperando a vez.
 2. Qual hábito tem mais chance de ficar?
@@ -6549,12 +6549,12 @@ O inglês nunca foi a chegada. Era a porta. `Go on, then.`
 - [ ] É formal
 > Amizade se faz de detalhes que voltam.
 6. Na C2 Proficiency, a parte 1 da escrita pede…
-- [ ] uma carta ao diretor
+- [ ] uma carta ao diretor da escola, em tom bem formal
 - [ ] um poema
 - [x] um ensaio que resume e avalia dois textos
 > De 240 a 280 palavras, com as ideias dos dois e a sua.
 7. O que muda na terceira edição da sua vida?
-- [ ] Tem mais verbos difíceis
+- [ ] Tem mais verbos difíceis e frases compridas que as outras
 - [x] Conta um momento só, e a vida aparece por trás
 - [ ] É lida em voz alta
 > Uma tarde bem contada diz mais que o currículo.

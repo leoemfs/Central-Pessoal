@@ -100,7 +100,7 @@ Respostas da terceira: `I've been waiting for you for an hour`, `She's been livi
 2. "Your hands are dirty. Have you been gardening?" O que a pessoa quer saber?
 - [x] Se a mão está suja porque você mexeu na terra há pouco
 - [ ] Se você gosta de jardim
-- [ ] Se você vai mexer na terra amanhã
+- [ ] Se você vai mexer na terra amanhã, já que gosta de jardim
 > A ação acabou de parar e deixou marca.
 3. Qual frase está certa?
 - [ ] I've been liking this song for years.
@@ -186,7 +186,7 @@ Respostas da segunda: na 1, a cozinha está pronta; na 2, pode faltar uma parede
 > O número cinco pede coisa pronta.
 3. "Who's been drinking my juice?" O que a pessoa vê?
 - [x] A garrafa com menos suco do que antes
-- [ ] A garrafa vazia, sem dúvida
+- [ ] A garrafa vazia, sem nenhuma gota de suco
 - [ ] Uma garrafa nova
 > A atividade deixou marca, mas não diz que acabou.
 
@@ -265,7 +265,7 @@ Respostas da segunda: `he had cooked dinner`; `he was cooking`; `he had been coo
 2. "He was dirty because he'd been fixing the car." Por que ele estava sujo?
 - [x] Porque passou um tempo mexendo no carro
 - [ ] Porque o carro caiu
-- [ ] Porque ia consertar o carro depois
+- [ ] Porque ia consertar o carro depois do almoço
 > Had been fixing é a atividade que explica o estado.
 3. Qual frase diz que o relatório já estava pronto?
 - [ ] When she called, I was writing the report.
@@ -350,7 +350,7 @@ Respostas da segunda: `Will you be using the car tonight?`; `Will you be joining
 > By com data futura pede will have e a terceira forma.
 2. "Will you be needing the printer?" Por que perguntar assim?
 - [x] Para saber o plano sem pressionar
-- [ ] Porque a impressora quebrou
+- [ ] Porque a impressora quebrou de novo hoje
 - [ ] Para dar uma ordem
 > A forma com -ing tira o tom de cobrança.
 3. Qual frase está certa?
@@ -429,7 +429,7 @@ Respostas da segunda: `If I'd taken the job, I would have moved to Canada`; `If 
 1. "If I had seen the sign, I would have stopped." O que aconteceu?
 - [ ] Ele viu a placa e parou
 - [x] Ele não viu a placa e não parou
-- [ ] Ele ainda pode parar
+- [ ] Ele ainda pode parar, se vir a placa
 > As duas metades falam do que não aconteceu.
 2. Complete: If you … me, I would have helped.
 - [x] had asked
@@ -509,7 +509,7 @@ Respostas da segunda: `should have called`; `should have gone home`; `could have
 #### Questionário
 1. "We could have taken the train." O que isso conta?
 - [x] Dava para ir de trem, mas não fomos
-- [ ] Fomos de trem
+- [ ] Fomos de trem, porque era o jeito mais fácil
 - [ ] É proibido ir de trem
 > Could have mostra a chance que existia e não foi usada.
 2. Qual frase está certa?
@@ -595,7 +595,7 @@ Respostas da segunda: `I had to wait for an hour`; `I must have left the key in 
 1. "She must have missed the train." Quem fala…
 - [ ] manda ela perder o trem
 - [x] tem quase certeza de que ela perdeu o trem
-- [ ] acha que ela vai perder o trem amanhã
+- [ ] acha que ela vai perder o trem amanhã de manhã
 > Must have é dedução forte sobre o que já aconteceu.
 2. "Tive que refazer tudo."
 - [ ] I must have redone everything.
@@ -604,7 +604,7 @@ Respostas da segunda: `I had to wait for an hour`; `I must have left the key in 
 > Obrigação no passado é had to.
 3. O arquivo sumiu, e você não quer acusar ninguém. O que diz?
 - [x] It might have been deleted by mistake.
-- [ ] You must have deleted it.
+- [ ] You must have deleted it without checking.
 - [ ] Who was it?
 > Might e a passiva deixam a pessoa de fora.
 
@@ -689,7 +689,7 @@ Respostas da segunda: `If I'd been born in England, I'd speak English without a 
 > O now põe o resultado no presente.
 3. "If she spoke Spanish, they would have hired her." Ela fala espanhol?
 - [x] Não, e por isso não foi contratada
-- [ ] Sim, e foi contratada
+- [ ] Sim, e foi contratada por causa disso
 - [ ] Vai aprender amanhã
 > Spoke é imaginado, e o resultado ficou no passado.
 
@@ -763,7 +763,7 @@ Respostas da segunda: hope, wish, wish.
 #### Questionário
 1. "I wish I had gone." A pessoa foi?
 - [x] Não, e se arrepende
-- [ ] Sim, e gostou
+- [ ] Sim, e gostou do passeio
 - [ ] Ainda vai
 > Wish com had gone lamenta o passado.
 2. "Tomara que chova amanhã."
@@ -855,7 +855,7 @@ Respostas da segunda: told, said.
 > Tell pede a pessoa; say vai sem ela.
 3. Numa ata, por que escrever "He said the price was final"?
 - [ ] Para mostrar que você concorda
-- [ ] Porque o preço mudou depois
+- [ ] Porque o preço mudou depois da reunião, e ele sabia
 - [x] Para deixar claro que a afirmação é dele
 > O reconto separa a voz do outro da sua.
 
@@ -1033,7 +1033,7 @@ Respostas da segunda: `He admitted breaking the window`; `She reminded me to tak
 > Suggest não aceita a pessoa seguida de to.
 2. "She denied taking the file." O que ela disse?
 - [ ] Que ia pegar o arquivo
-- [ ] Que pegou o arquivo
+- [ ] Que pegou o arquivo sem querer
 - [x] Que não pegou o arquivo
 > Deny é negar.
 3. Complete: He apologized … late.
@@ -1110,7 +1110,7 @@ Respostas da segunda: `I had my hair cut yesterday`; `I need to have this docume
 
 #### Questionário
 1. "We had our house painted." Quem pintou?
-- [ ] Nós mesmos
+- [ ] Nós mesmos, num fim de semana
 - [x] Outra pessoa, a nosso pedido
 - [ ] Ninguém, ainda
 > Have, a coisa e a terceira forma: mandamos fazer.
@@ -1292,7 +1292,7 @@ Respostas da segunda: o aplicativo deslanchou; aprendi um pouco de francês; vai
 #### Questionário
 1. "I never got around to reading it." O que aconteceu?
 - [ ] Li dando voltas
-- [ ] Li muitas vezes
+- [ ] Li muitas vezes, sem me cansar
 - [x] Nunca achei tempo para ler
 > Get around to é achar tempo para fazer algo.
 2. Qual frase está certa?
@@ -1400,7 +1400,7 @@ Respostas da segunda: heavy, strong, tight, high.
 - [ ] strong
 > Prazo apertado é tight deadline.
 3. O que anotar ao achar uma palavra nova?
-- [ ] Só a tradução
+- [ ] Só a tradução, para a lista ficar curta
 - [ ] A letra em que ela começa
 - [x] A palavra com a vizinha, numa frase
 > É a dupla que faz a frase soar natural.
@@ -1518,11 +1518,11 @@ Versão nova:
 > Começou antes e continua: have been com -ing.
 2. "If I hadn't met her, I wouldn't be here." Onde estão os tempos?
 - [x] Condição no passado, resultado hoje
-- [ ] As duas coisas no passado
+- [ ] Condição no passado, resultado no passado
 - [ ] As duas coisas no futuro
 > Hadn't met é passado; wouldn't be, agora.
 3. Ao ouvir a gravação antiga, por que anotar também algo bom?
-- [ ] Para não precisar gravar de novo
+- [ ] Para não precisar gravar de novo no mês que vem
 - [ ] Porque o erro não importa
 - [x] Porque saber o que funciona ajuda a repetir
 > Corrigir e manter são as duas metades da revisão.
@@ -1562,7 +1562,7 @@ Versão nova:
 Resposta: I wish I had more time
 > Depois de wish, o verbo dá um passo para trás.
 8. "They called off the meeting and suggested a new date." O que aconteceu?
-- [ ] Adiaram a reunião e recusaram outra data
+- [ ] Adiaram a reunião e recusaram qualquer outra data
 - [x] Cancelaram a reunião e sugeriram outra data
 - [ ] Ligaram para a reunião na data nova
 > Call off é cancelar.
@@ -1658,7 +1658,7 @@ Respostas da segunda: `discuss the budget`; `in my calendar`; `a meeting with th
 > Agenda, em inglês, é a pauta.
 2. Qual frase diz aonde a reunião quer chegar?
 - [x] By the end of the call, I'd like us to have a decision.
-- [ ] Thanks for making the time.
+- [ ] Thanks for making the time to be here on such a busy Monday.
 - [ ] Can you all hear me?
 > Ela mostra o resultado esperado antes de começar.
 3. Qual frase está certa?
@@ -1751,7 +1751,7 @@ Respostas possíveis da primeira parte: `Let's take that offline`; `I think we'r
 3. Qual fechamento é o melhor?
 - [ ] OK, someone will do it soon.
 - [x] So, Leo will send the file by Monday.
-- [ ] We talked about many things today.
+- [ ] We talked about many important things today.
 > Tem quem, o quê e até quando.
 
 ### Tópico: Entrar na conversa sem atropelar
@@ -1829,10 +1829,10 @@ Respostas possíveis da primeira parte: `If I could just add something…`; `Goi
 2. "Going back to what Ana said…" Para que serve?
 - [ ] Para pedir que a Ana repita
 - [x] Para retomar um ponto que já passou
-- [ ] Para voltar ao começo da reunião
+- [ ] Para voltar ao começo da reunião com todos
 > Liga a sua ideia a uma fala anterior.
 3. Qual é o melhor momento para entrar?
-- [ ] No meio de um número
+- [ ] No meio de um número, para corrigir a conta na hora
 - [ ] Só no fim da reunião
 - [x] No fim de uma frase, quando a pessoa respira
 > A pausa é a porta.
@@ -1915,7 +1915,7 @@ Respostas da segunda: `I don't agree with you`; `Do you agree?`; `We agreed on a
 #### Questionário
 1. "I'm not sure I agree." O que a pessoa está dizendo?
 - [ ] Que não entendeu
-- [ ] Que concorda, com sono
+- [ ] Que concorda, mas está com sono
 - [x] Que discorda, com educação
 > É um não de volume baixo.
 2. Qual frase está certa?
@@ -1925,7 +1925,7 @@ Respostas da segunda: `I don't agree with you`; `Do you agree?`; `We agreed on a
 > Agree é verbo e não precisa do to be.
 3. Por que começar repetindo a ideia do outro?
 - [x] Porque quem se sente ouvido escuta melhor
-- [ ] Para ganhar a discussão no cansaço
+- [ ] Para ganhar a discussão vencendo o outro no cansaço
 - [ ] Porque é regra de gramática
 > O eco mostra que você entendeu antes de discordar.
 
@@ -2005,7 +2005,7 @@ Resposta possível da terceira: `The payment didn't go through. Please check it 
 
 #### Questionário
 1. O cliente inglês diz: "We might want to rethink the title." O que fazer?
-- [ ] Nada, ele só estava pensando alto
+- [ ] Nada, porque ele só estava pensando alto e não pediu nada
 - [ ] Perguntar se ele gostou das cores
 - [x] Mudar o título, ou perguntar se é isso que ele quer
 > Might want to, nesse contexto, costuma ser um pedido.
@@ -2016,7 +2016,7 @@ Resposta possível da terceira: `The payment didn't go through. Please check it 
 > Um could e um a bit bastam.
 3. Quando não amaciar?
 - [x] Quando há perigo ou urgência
-- [ ] Quando se fala com o chefe
+- [ ] Quando se fala com o chefe em público
 - [ ] Quando o e-mail é curto
 > Recado urgente precisa chegar inteiro.
 
@@ -2099,7 +2099,7 @@ Respostas da segunda: makes, advantage.
 1. Qual frase abre melhor?
 - [ ] So, it all started three years ago…
 - [x] I'd recommend hiring a second driver.
-- [ ] I don't know if this is good, but…
+- [ ] I don't know if this is a good idea, but…
 > A resposta primeiro; a história, se precisar, depois.
 2. "The downside is the cost." O que vem aí?
 - [ ] A maior vantagem
@@ -2109,7 +2109,7 @@ Respostas da segunda: makes, advantage.
 3. Qual é o melhor pedido final?
 - [x] Could we try it for one month?
 - [ ] So, yeah, that's it.
-- [ ] Think about it, maybe.
+- [ ] Think about it, maybe, when you can.
 > É pequeno, claro e dá para responder com sim ou não.
 
 ### Tópico: Números em voz alta
@@ -2192,7 +2192,7 @@ Resposta da terceira: `$285`, two hundred eighty-five dollars; `$199,500`, one h
 
 #### Questionário
 1. Um e-mail diz "$1.500". O que fazer?
-- [ ] Pagar mil e quinhentos sem perguntar
+- [ ] Pagar mil e quinhentos, porque o ponto separa os milhares
 - [x] Confirmar, porque em inglês o ponto separa os centavos
 - [ ] Ignorar os zeros
 > Mil e quinhentos se escreve 1,500.
@@ -2392,7 +2392,7 @@ Resposta possível da terceira: `Thanks for telling me. Which part would you cut
 - [ ] Não há recado
 > O elogio abre a porta; o pedido vem depois.
 3. Qual elogio ensina mais?
-- [ ] Good job!
+- [ ] Good job! You always do a great job, really!
 - [ ] You're the best!
 - [x] The summary on page one saved me an hour.
 > Diz o que funcionou e por quê.
@@ -2470,7 +2470,7 @@ Respostas da terceira: appointment, compromise, commitment.
 1. O outro lado pede desconto. Qual é a melhor primeira resposta?
 - [ ] No way!
 - [x] What matters most to you: price or delivery?
-- [ ] OK, how much?
+- [ ] OK, how much do you want? I can go down a lot.
 > Descobrir o motivo abre outras saídas além do preço.
 2. O seu plano B paga 280. Qual limite não faz sentido?
 - [ ] 290
@@ -2559,7 +2559,7 @@ Respostas possíveis da terceira: `I can help you, as long as you check my slide
 
 #### Questionário
 1. "If you ordered more, we'd consider a discount." O que ela prometeu?
-- [ ] Um desconto
+- [ ] Um desconto no próximo pedido
 - [ ] Um pedido maior
 - [x] Nada, ainda está sondando
 > O would deixa a ideia no campo da imaginação.
@@ -2658,7 +2658,7 @@ Respostas da segunda: meet, within, deal.
 #### Questionário
 1. "Could you meet us halfway?" O que se pede?
 - [x] Que cada lado ceda um pouco
-- [ ] Um encontro na estrada
+- [ ] Um encontro no meio da estrada
 - [ ] A metade do preço
 > Halfway é no meio do caminho.
 2. "Payment within 30 days." Quando se paga?
@@ -2667,7 +2667,7 @@ Respostas da segunda: meet, within, deal.
 - [x] Em até 30 dias
 > Within marca o prazo máximo.
 3. Por que repetir tudo no fim?
-- [ ] Para pedir mais um desconto
+- [ ] Para pedir mais um desconto antes do aperto de mão
 - [x] Para achar mal-entendidos antes de escrever
 - [ ] Para treinar o sotaque
 > Um engano corrigido na hora não custa nada.
@@ -2754,7 +2754,7 @@ Você passou desta trilha se:
 
 #### Questionário
 1. O comprador diz rápido "fifteen" ou "fifty", você não sabe. O que faz?
-- [ ] Segue e confere no contrato
+- [ ] Segue e confere no contrato, para não interromper
 - [ ] Escolhe o que é melhor para você
 - [x] Para e pergunta qual dos dois ele disse
 > Número não se adivinha.
@@ -2804,7 +2804,7 @@ Você passou desta trilha se:
 Resposta: I'll look into it and get back to you by tomorrow
 > Look into, get back to you e by para o prazo.
 8. "We reached a compromise." O que aconteceu?
-- [ ] Marcaram outra reunião
+- [ ] Marcaram um compromisso para outro dia
 - [ ] Um lado ganhou tudo
 - [x] Os dois lados cederam um pouco
 > Compromise é meio-termo, e não compromisso.
@@ -2890,7 +2890,7 @@ Ela não melhorou 15% em inglês. Melhorou **naquele programa**. No próximo, co
 - [ ] Liga a legenda em português
 > Com menos da metade, vira barulho.
 3. O que é ouvir com lupa?
-- [ ] Ouvir meia hora lavando louça
+- [ ] Ouvir meia hora por dia, sem parar, lavando a louça
 - [ ] Ouvir com o volume alto
 - [x] Trabalhar três minutos, com texto, várias vezes
 > A lupa é curta e detalhada.
@@ -3057,12 +3057,12 @@ Respostas da primeira parte: fim, exemplo, importante, contrário.
 > É a placa que pede atenção total.
 2. Você se perdeu no minuto quatro. O melhor é…
 - [x] continuar e pegar a próxima placa
-- [ ] voltar ao começo
+- [ ] voltar ao começo e ouvir tudo de novo
 - [ ] desistir e ler o resumo
 > Parar toda hora impede de ver o desenho inteiro.
 3. "So what does this mean?" costuma avisar que…
 - [ ] o palestrante não sabe
-- [ ] vem mais um exemplo
+- [ ] vem mais um exemplo parecido
 - [x] a conclusão está chegando
 > Ele vai dizer o que tudo aquilo significa.
 
@@ -3136,7 +3136,7 @@ Respostas possíveis da primeira parte: `ppl w/o plan -> $$, buy 2x`; `3 yrs: ac
 
 #### Questionário
 1. O que escrever na coluna da esquerda, no método Cornell?
-- [ ] A tradução das notas
+- [ ] A tradução das notas, feita palavra por palavra
 - [ ] Os desenhos
 - [x] Perguntas sobre as notas, feitas depois
 > Elas servem para lembrar sem olhar.
@@ -3148,7 +3148,7 @@ Respostas possíveis da primeira parte: `ppl w/o plan -> $$, buy 2x`; `3 yrs: ac
 3. Por que não anotar frases inteiras?
 - [ ] Porque gasta papel
 - [x] Porque enquanto escreve você deixa de ouvir
-- [ ] Porque frase longa tem mais erro
+- [ ] Porque frase longa tem mais erro do que palavra solta
 > A nota é um lembrete, e não uma cópia.
 
 ### Tópico: Um inglês, muitos sotaques
@@ -3226,7 +3226,7 @@ Respostas possíveis da primeira parte: `Sorry, what was the name of the street?
 > Ela pede só o que falta, sem julgar.
 2. Nos primeiros minutos com um sotaque novo, o que fazer?
 - [x] Ouvir a melodia e achar um som trocado
-- [ ] Traduzir cada palavra
+- [ ] Traduzir cada palavra até o ouvido acostumar
 - [ ] Pedir para trocarem de pessoa
 > Achado o primeiro padrão, o resto encaixa.
 3. "Uórâr" costuma ser water dita por…
@@ -3402,17 +3402,17 @@ Respostas da segunda: não assina embaixo; acredita; duvida.
 
 #### Questionário
 1. "I hate Mondays." "Tell me about it." O que você faz?
-- [ ] Conta por que odeia segundas
+- [ ] Conta por que você odeia segundas
 - [x] Entende que a pessoa concorda
 - [ ] Pede desculpas
 > Tell me about it é "nem me fala".
 2. "The so-called doctor gave her tea." Quem fala…
 - [x] duvida de que ele seja médico
-- [ ] conhece o médico há anos
+- [ ] conhece o médico há muitos anos
 - [ ] recomenda o médico
 > So-called é "suposto".
 3. Por que evitar ironia em e-mail de trabalho?
-- [ ] Porque é proibido
+- [ ] Porque é proibido nas empresas
 - [ ] Porque ocupa espaço
 - [x] Porque a voz não vai junto
 > Sem o tom, o leitor entende ao pé da letra.
@@ -3493,7 +3493,7 @@ Respostas possíveis da primeira parte: `When I was TEN / my father sold the CAR
 > Cada bloco é uma ideia inteira.
 2. "I ordered the BLUE one." O que a força diz?
 - [ ] Que o pedido chegou
-- [ ] Que fui eu, e não outro
+- [ ] Que quem pediu fui eu, e não outra pessoa
 - [x] Que o certo é o azul, e não outra cor
 > A força cai sobre o que se corrige.
 3. Antes de um número importante, o que ajuda?
@@ -3588,7 +3588,7 @@ Respostas possíveis da terceira: `I wonder if students would still study`; `Wha
 > I'd imagine abre a conversa em vez de fechar.
 3. Como deixar a conversa viva no fim da sua fala?
 - [x] Com uma pergunta para o outro
-- [ ] Repetindo a sua opinião
+- [ ] Repetindo a sua opinião com força
 - [ ] Dizendo that's it
 > Quem passa a bola recebe de volta.
 
@@ -3675,12 +3675,12 @@ Respostas da primeira parte: he took a picture every day; Mount Kilimanjaro; a n
 1. O que fazer na primeira volta?
 - [x] Ouvir sem parar e achar a ideia
 - [ ] Anotar cada palavra nova
-- [ ] Ligar a legenda em português
+- [ ] Ligar a legenda em português, só por garantia
 > A primeira volta é só para o desenho geral.
 2. "Small changes are more likely to stick." O que isso quer dizer?
 - [ ] Mudanças pequenas colam papel
 - [x] Mudanças pequenas têm mais chance de durar
-- [ ] Mudanças pequenas são inúteis
+- [ ] Mudanças pequenas são inúteis sem uma grande
 > Stick, com hábito, é permanecer.
 3. A IA discordou da palestra. Qual resposta segue a trilha?
 - [ ] You're wrong.
@@ -4114,7 +4114,7 @@ Respostas possíveis da quarta: `Works for me!`; `On it!`
 - [ ] vai viajar de navio
 > LGTM é "looks good to me", e ship, aqui, é lançar ou enviar.
 2. Por que evitar só "Hi" no chat?
-- [ ] Porque é informal demais
+- [ ] Porque é informal demais para falar com quem é da equipe
 - [ ] Porque hi é errado por escrito
 - [x] Porque a pessoa para e fica esperando o assunto
 > Junte o oi com o pedido.
@@ -4213,11 +4213,11 @@ Respostas da segunda: `Rita to call the bank by` e a data; `Sam to fix the websi
 > Minutes é a ata.
 2. Qual linha é um bom action item?
 - [x] Leo to update the price list by Monday
-- [ ] Everyone to think about prices
+- [ ] Everyone to think about prices for next year
 - [ ] Prices will be better soon
 > Uma pessoa, uma ação, uma data.
 3. Qual versão serve para a ata?
-- [ ] Mark was really annoyed about October.
+- [ ] Mark was really annoyed about October and complained.
 - [x] Mark raised a concern about the October delays.
 - [ ] Mark went on and on about October.
 > Neutra e com o verbo certo.
@@ -4684,7 +4684,7 @@ Resposta possível da terceira: `The office will be closed on Friday for the hol
 > A informação fica; o enfeite sai.
 3. Uma frase sua tem 38 palavras. O que fazer?
 - [x] Achar a segunda ideia e pôr um ponto antes dela
-- [ ] Trocar as palavras por outras mais formais
+- [ ] Trocar as palavras por outras mais formais e compridas
 - [ ] Diminuir a letra
 > Uma ideia por frase.
 
@@ -4767,7 +4767,7 @@ Respostas da primeira parte: three; within 30 days of each delivery; no, only if
 - [ ] Lê só a primeira linha de cada parágrafo
 > Scan é procurar um dado certo.
 2. "The Buyer shall pay within 30 days." O comprador…
-- [ ] pode pagar, se quiser
+- [ ] pode pagar em 30 dias, se quiser
 - [x] tem que pagar em até 30 dias
 - [ ] vai receber em 30 dias
 > Shall obriga, e within marca o limite.
@@ -4890,7 +4890,7 @@ Respostas da segunda: In the end; at the end.
 - [ ] Entendeu a reunião
 > Attend é comparecer.
 3. O que não colar numa IA?
-- [ ] Um texto de estudo
+- [ ] Um texto de estudo, com as suas respostas e anotações
 - [ ] Uma frase de podcast
 - [x] O contrato de um cliente, com nomes e valores
 > Dado sigiloso não sai da empresa.
@@ -5016,7 +5016,7 @@ Respostas da segunda: `had not arrived`; `whereas changing suppliers`; `due to b
 
 #### Questionário
 1. "If we had had extra stock, six delays could have been avoided." Eles tinham estoque extra?
-- [ ] Sim, e evitaram os atrasos
+- [ ] Sim, e evitaram seis dos atrasos
 - [ ] Ainda não se sabe
 - [x] Não, e por isso houve atrasos
 > É o condicional do que não aconteceu.
@@ -5026,7 +5026,7 @@ Respostas da segunda: `had not arrived`; `whereas changing suppliers`; `due to b
 - [ ] Two out of 40
 > 8 dividido por 40 é um em cinco.
 3. Qual é a primeira volta da revisão?
-- [ ] Trocar palavras simples por difíceis
+- [ ] Trocar palavras simples por outras mais difíceis
 - [x] Ver se os números do texto batem com os dados
 - [ ] Escolher a letra
 > Um número errado derruba o relatório inteiro.
@@ -5040,7 +5040,7 @@ Respostas da segunda: `had not arrived`; `whereas changing suppliers`; `due to b
 2. "If I don't hear from you by noon, I'll go with option A." O que essa frase faz?
 - [x] Diz o próximo passo, caso não haja resposta
 - [ ] Encerra a amizade
-- [ ] Pede para escolher a opção A
+- [ ] Pede para a pessoa escolher a opção A até o meio-dia
 > Informa em vez de ameaçar.
 3. Qual desculpa assume o erro?
 - [ ] We're sorry if this upset you.
