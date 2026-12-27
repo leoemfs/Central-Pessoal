@@ -78,6 +78,12 @@ export const HOME_INVITES = HOME_CARDS.filter((c) => c.invite);
 const INVITE_IDS = new Set(HOME_INVITES.map((c) => c.id));
 export const isInvite = (id: string) => INVITE_IDS.has(id);
 
+/** O cartão é de um módulo guardado? (Some do Início e da coluna; volta sozinho quando o módulo volta.) */
+export function cardOfHidden(hiddenModules: string[], id: string): boolean {
+  const mod = isListWidget(id) ? 'arquivo' : HOME_CARDS.find((c) => c.id === id)?.mod;
+  return !!mod && hiddenModules.includes(mod);
+}
+
 /** A grade do Início que vale agora (a salva ou, sem nada salvo, a que sai do layout antigo de cartões). */
 export function homeGrid(grid: WSlot[] | null | undefined, layout: CardLayout | undefined): WSlot[] {
   // Widgets de lista (`lista:<id>`, um por lista) não estão no catálogo fixo: ficam; lista apagada só não aparece.

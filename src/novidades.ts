@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.358.1', date: '27/12', items: [
+    '**Menu do celular:** com **Guardados** à mostra, os nomes dos atalhos não quebram mais no meio (Sincronizar e Guardados).',
+    '**Início:** ao guardar um módulo em **Configurações › Ajustes dos módulos**, todos os widgets dele somem do Início. Voltou o módulo, eles voltam no mesmo lugar.',
+  ] },
   { version: '0.357.0', date: '27/12', items: [
     '**Seu retrato**, em **Evolução › Perfil:** frases que explicam os seus padrões dos últimos 3 meses. No **Humor**, seus melhores dias da semana, as noites curtas antes dos dias difíceis e o gasto a mais nesses dias. Nos **Hábitos**, o que **virou costume** e o que **parou**, e desde quando.',
     '**Só aparece com registro suficiente:** sem nenhuma frase, o cartão não aparece. Não concorda com uma? No **⋮** dela, em **Ver o retrato**, toque em **Não é bem assim**. As chaves de **Configurações › Inteligência** também valem aqui.',

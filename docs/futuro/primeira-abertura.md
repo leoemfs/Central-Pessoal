@@ -91,7 +91,7 @@ Início (widgets e convites), gaveta (Guardados), Configurações › Ajustes do
 
 ### Como ficou a parte 1 (v0.358.0)
 - **Regras:** `src/comeco.ts` (testes em `src/comeco.test.ts`); `ESSENCIAIS` e `modulesFromAreas` em `src/setup.ts`; telas em `src/modules/Montagem.tsx`.
-- **Início:** Hábitos de hoje, Contas a vencer e Tarefas nascem só como aviso; para quem é novo entram como **Os dois** (Início e sino). Módulo desligado na entrevista não deixa widget.
+- **Início:** Hábitos de hoje, Contas a vencer e Tarefas nascem só como aviso; para quem é novo entram como **Os dois** (Início e sino). Widget de módulo guardado não aparece e volta com o módulo (v0.358.1, `cardOfHidden` em `src/homeCards.ts`).
 - **Sincronização:** campo novo `settings.startedAt` (quando o começo foi montado; nulo para quem já usava). Dois começos diferentes: vale o **mais antigo** (`keepOldestStart` em `src/sync.ts`) para tudo o que a montagem grava. Depois de juntados, volta a valer a mudança mais recente. "Apagar tudo" mantém o `startedAt`, para o recomeço valer na conta inteira.
 - **Jornada:** convite `jornadaligar` no Início, uma vez, com a Jornada já liberada, guardada e sem resposta.
 - **Guardados:** para quem começou leve, o botão é **Ligar** (nos outros, continua "Trazer de volta").
