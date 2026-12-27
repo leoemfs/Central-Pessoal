@@ -29,10 +29,10 @@ export function cleanNames(raw: unknown, fallback: string[]): string[] {
 }
 
 export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Note> = {}): Note {
-  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, ...extra };
+  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, audios: [], ...extra };
 }
 
-export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim();
+export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim() && !n.audios?.length;
 
 const byPinThenDate = (a: Note, b: Note) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt);
 

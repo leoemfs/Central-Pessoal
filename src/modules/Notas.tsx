@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import type { BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
-import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, type IconName } from '../ui';
+import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, type IconName } from '../ui';
 import { usePageMenu } from '../PageMenu';
 import { fromNote, noteTitle } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -17,13 +17,15 @@ import {
 } from '../notas';
 import { docFor, docToPlain } from '../richText';
 import { Btn, EditBar } from './estudos/EditBar';
+import { AudioLinha, AudioPlayer, NotaEmAudio } from './Audio';
+import { clock } from '../audio';
 
 // E82: o editor de texto é o mesmo do Notebook (carrega só quando abre uma nota).
 const RichEditor = lazy(() => import('./estudos/Editor'));
 
 /**
  * Notas e Banco de ideias (M17). Telas: #/arquivo (Notas, fichas de categoria) · #/ideias (situação e etiqueta)
- * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /ideia, /categorias, /abrir-<id> (busca).
+ * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /ideia, /audio (M56.1), /categorias, /abrir-<id> (busca).
  */
 
 type Mode = 'notas' | 'ideias' | 'arquivados';
@@ -53,6 +55,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const { virar, node: virarNode } = useVirar();
   const [catPick, setCatPick] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [gravar, setGravar] = useState(false);
   // M51: desfazer (fotos da nota antes de cada mudança; uma por segundo ao digitar).
   const hist = useRef<{ id: string; at: number; stack: Partial<Note>[] }>({ id: '', at: 0, stack: [] });
   const [, setHistN] = useState(0);
@@ -79,6 +82,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     menu: () => setMenu(true),
     nova: () => create('nota'),
     ideia: () => create('ideia'),
+    audio: () => setGravar(true),
     categorias: () => setCats(true),
   });
   // Vindo da busca ou de outra tela: #/<tela>/abrir-<id>.
@@ -176,7 +180,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
 
   async function del() {
     if (!selected) return;
-    if (isBlankNote(selected) || await ask(`Excluir "${selected.title || 'Sem título'}"?`)) {
+    if (isBlankNote(selected) || await ask(`Excluir "${selected.title || 'Sem título'}"?`, selected.audios?.length ? { text: 'O áudio também é apagado deste aparelho e do seu Google Drive.' } : {})) {
       const id = selected.id;
       update((d) => syncNoteReminder(remove('notes', id)(d), id));
       setSelectedId(null);
@@ -277,6 +281,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                           {n.category && <Pill tone={n.kind === 'ideia' ? 'green' : 'gray'}>{n.category}</Pill>}
                           {n.kind === 'ideia' && mode === 'arquivados' && <Pill>{IDEA_STATUSES.find((x) => x.value === n.status)?.label}</Pill>}
                           {n.remindAt && <Pill tone="blue">🔔 {formatRemind(n.remindAt, todayISO())}</Pill>}
+                          {n.audios?.map((a) => <Pill key={a.id}><Icon name="mic" size={12} /> {clock(a.secs)}</Pill>)}
                           <span className="muted small">{formatUpdated(n.updatedAt)}</span>
                         </span>
                       </button>
@@ -320,6 +325,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 </div>
               )}
               {selected.became && <BecameBanner note={selected} />}
+              {selected.audios?.map((a) => <AudioPlayer key={a.id} audio={a} label="Áudio da nota" />)}
               {(() => {
                 // E82: a barra única (cor · N · I · realce · lista · caixinhas | desfazer | Transformar).
                 const card = { value: selected.color, onPick: (color: string) => change({ color }) };
@@ -424,6 +430,11 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                 <Icon name="right" size={18} />
               </button>
             ))}
+            <button type="button" className="tile" onClick={() => swapSheet(() => { setMenu(false); setGravar(true); })}>
+              <span className="tile-icon"><Icon name="mic" /></span>
+              <span className="tile-text"><strong>Nota em áudio</strong><span className="muted">Gravar até 10 minutos</span></span>
+              <Icon name="right" size={18} />
+            </button>
           </div>
           <div className="add-menu-sep" />
           <button type="button" className="tile" onClick={() => { setMenu(false); setCats(true); }}>
@@ -434,6 +445,18 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         </Sheet>
       )}
       {cats && <CategoriesSheet onClose={() => setCats(false)} />}
+      {gravar && (
+        <NotaEmAudio
+          category={mode === 'notas' ? active : ''}
+          onClose={() => setGravar(false)}
+          onSaved={(n) => {
+            notify('Nota em áudio guardada', n.title || undefined);
+            if (mode === 'notas') select(n.id);
+            // Espera a janela sair do histórico antes de trocar de tela.
+            else setTimeout(() => go(`arquivo/abrir-${n.id}`), 150);
+          }}
+        />
+      )}
       {transform && selected && (
         <TransformSheet
           note={selected}
@@ -632,7 +655,8 @@ function NoteCard({ note: n, onOpen }: { note: Note; onOpen: () => void }) {
         <span key={i} className="note-card-item"><span className="note-card-box" aria-hidden /> {t}</span>
       ))}
       {p.done > 0 && <span className="note-card-more">+ {p.done} {p.done > 1 ? 'itens marcados' : 'item marcado'}</span>}
-      {!p.text && !p.open.length && !p.done && !n.title.trim() && <span className="note-card-text muted">Nota vazia</span>}
+      {n.audios?.map((a) => <AudioLinha key={a.id} audio={a} />)}
+      {!p.text && !p.open.length && !p.done && !n.title.trim() && !n.audios?.length && <span className="note-card-text muted">Nota vazia</span>}
       {(n.remindAt || n.category) && (
         <span className="note-card-foot">
           {n.remindAt && <span className="note-card-chip"><Icon name="bell" size={11} /> {formatRemind(n.remindAt, todayISO())}</span>}

@@ -3,9 +3,10 @@ import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { cleanAddress, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
-import type { JournalEntry, Photo } from '../types';
+import type { AudioRef, JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
+import { AudioField, AudioPlayer, useNaoPerder, type Gravado } from './Audio';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
@@ -235,6 +236,7 @@ export function Diario({ route }: ViewProps) {
                   ))}
                 </div>
               )}
+              {isOpen && e.audios?.map((a) => <AudioPlayer key={a.id} audio={a} label="Áudio do registro" />)}
               {isOpen && lastIds.has(e.id) && <DayFacts day={localDate(e.createdAt)} />}
               <div className="entry-foot">
                 {isOpen ? (
@@ -249,7 +251,7 @@ export function Diario({ route }: ViewProps) {
                   </>
                 ) : (
                   <button type="button" className="expand-btn" onClick={() => toggle(e.id)}>
-                    Expandir registro{e.photos.length > 0 && <span className="muted small"> · {e.photos.length} foto{e.photos.length > 1 ? 's' : ''}</span>} <Icon name="down" size={18} />
+                    Expandir registro{e.photos.length > 0 && <span className="muted small"> · {e.photos.length} foto{e.photos.length > 1 ? 's' : ''}</span>}{!!e.audios?.length && <span className="muted small"> · áudio</span>} <Icon name="down" size={18} />
                   </button>
                 )}
               </div>
@@ -309,6 +311,11 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
   const [fresh, setFresh] = useState<Record<string, { blob: Blob; url: string }>>({});
   const [busy, setBusy] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
+  // M56.1: áudio. O novo também fica só na tela até salvar, e fechar pergunta antes.
+  const [audios, setAudios] = useState<AudioRef[]>(entry?.audios ?? []);
+  const [novo, setNovo] = useState<Gravado | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const sair = useNaoPerder(box, onClose);
 
   async function addPhotos(ev: ChangeEvent<HTMLInputElement>) {
     const files = [...(ev.target.files ?? [])].slice(0, MAX_PHOTOS - photos.length);
@@ -335,11 +342,12 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
   async function save() {
     const doc = docRef.current;
     const content = docToPlain(doc);
-    if (!title.trim() && !content.trim() && !photos.length) return setError('Escreva um título ou o texto do registro.');
+    if (!title.trim() && !content.trim() && !photos.length && !audios.length) return setError('Escreva um título ou o texto do registro.');
     try {
       for (const p of photos) if (fresh[p.id]) await saveFile(p.id, fresh[p.id].blob);
+      if (novo && audios.some((a) => a.id === novo.ref.id)) await saveFile(novo.ref.id, novo.blob);
     } catch {
-      return setError('Não deu para guardar as fotos neste aparelho.');
+      return setError('Não deu para guardar as fotos ou o áudio neste aparelho.');
     }
     // Novo registro: usa o horário exato da criação. Na edição, o horário pode ser ajustado.
     const createdAt = entry ? new Date(`${date}T${time || '00:00'}:00`).toISOString() : now;
@@ -351,6 +359,7 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
       content: content.trim(),
       tag,
       photos,
+      audios,
       prompt: answered,
       color,
       doc: hasFormat(doc) ? doc : null,
@@ -373,7 +382,7 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
     <Sheet
       title={entry ? 'Editar registro' : 'Nova atualização'}
       badge={entry ? undefined : <Pill tone="green">Novo registro</Pill>}
-      onClose={onClose}
+      onClose={() => void sair(!!novo && audios.some((a) => a.id === novo.ref.id))}
       footer={
         <>
           {error && <p className="form-error">{error}</p>}
@@ -480,6 +489,17 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
           </button>
         )}
         <input ref={pick} type="file" accept="image/*" multiple hidden onChange={addPhotos} />
+      </div>
+      <div ref={box}>
+        <AudioField
+          audios={audios}
+          novo={novo}
+          onNovo={(g) => {
+            setNovo(g);
+            setAudios([g.ref]);
+          }}
+          onTirar={(id) => setAudios((x) => x.filter((a) => a.id !== id))}
+        />
       </div>
     </Sheet>
   );

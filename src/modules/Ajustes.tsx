@@ -588,7 +588,7 @@ export function Ajustes({ route }: ViewProps) {
         )}
         {referencedFiles(data).size > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>
-            As fotos do Diário e os arquivos anexados (Estudos, reuniões e vagas) não vão no arquivo de backup: ficam neste aparelho{cloud ? ' e no seu Google Drive' : ' (ligue a conta Google para guardá-los no Drive)'}.
+            As fotos do Diário, os áudios gravados e os arquivos anexados (Estudos, reuniões e vagas) não vão no arquivo de backup: ficam neste aparelho{cloud ? ' e no seu Google Drive' : ' (ligue a conta Google para guardá-los no Drive)'}.
           </p>
         )}
         {undo && (

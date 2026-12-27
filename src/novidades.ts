@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.360.0', date: '27/12', items: [
+    '**Notas em áudio**, no **+** de **Notas:** grave até 10 minutos, pause, ouça antes de salvar e escolha título e categoria. Na nota, dá para avançar e ouvir em **1x**, **1,5x** ou **2x**, e escrever embaixo.',
+    '**Também no Diário e nos notebooks:** no registro, **Gravar áudio** fica embaixo das fotos; na página do notebook, em **Áudios desta página**, cabem vários, cada um com nome.',
+    '**Segurou o + sem internet?** Em vez de só avisar, o app oferece gravar uma nota em áudio.',
+    'Os áudios ficam no aparelho e no seu **Google Drive**, como as fotos. Fechar sem salvar pergunta antes.',
+  ] },
   { version: '0.359.0', date: '27/12', items: [
     '**Quero aprender**, em **Estudos** e na **Biblioteca:** uma lista para guardar temas soltos, separados pelo motivo: **Curiosidade**, **Profissional**, **Pessoal** ou um que você criar. Só o nome é preciso; livro e link são opcionais.',
     '**Quando quiser começar**, abra o tema: **criar um curso** com o pedido já pronto, **abrir um notebook** ou **marcar um horário na Semana**. Terminou? Toque em **Já aprendi**. Nenhum tema gera aviso.',

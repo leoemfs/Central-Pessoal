@@ -2,20 +2,23 @@
  * M47 + M56.2: segurar o botão + e falar. Soltou, o app entende e mostra "O que entendi" para conferir;
  * arrastar até o ✕ cancela; tocar no + continua abrindo o menu. As regras da frase ficam em `falar.ts`.
  * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
+ * Sem internet, oferece gravar uma nota em áudio (M56.1).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
 import { PAYMENT_LABEL } from './finance';
 import { repeatText } from './repete';
+import { NotaEmAudio } from './modules/Audio';
 import { EventForm } from './modules/Agenda';
 import { EntryForm } from './modules/Diario';
 import { TaskForm } from './modules/Tarefas';
 import { ExpenseForm } from './modules/financas/ExpenseForm';
 import { IncomeForm } from './modules/financas/Receitas';
+import { go } from './router';
 import { useStore } from './store';
 import type { AppData } from './types';
-import { Icon, notify, Sheet, type IconName } from './ui';
+import { Icon, notify, Sheet, swapSheet, type IconName } from './ui';
 import { formatDate, formatMoney, relativeDay, todayISO, uid } from './utils';
 import { vozHold } from './vozHold';
 
@@ -61,7 +64,6 @@ const ERROS: Record<string, [string, string]> = {
   'not-allowed': ['Microfone bloqueado', 'Libere o microfone para este site nas permissões do navegador e segure o + de novo.'],
   'service-not-allowed': ['Microfone bloqueado', 'Libere o microfone para este site nas permissões do navegador e segure o + de novo.'],
   'audio-capture': ['Microfone não encontrado', 'Outro app pode estar usando o microfone.'],
-  network: ['Sem internet para entender a fala', 'Toque no + para escrever.'],
   'language-not-supported': ['Este navegador não entende português', 'Toque no + para escrever.'],
 };
 
@@ -79,12 +81,19 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const [plus, setPlus] = useState<DOMRect | null>(null);
   const [frase, setFrase] = useState<string | null>(null);
   const [form, setForm] = useState<Entendido | null>(null);
+  const [semNet, setSemNet] = useState<'aviso' | 'gravar' | null>(null);
   const ctl = useRef<{ pronto: () => void; cancelar: () => void } | null>(null);
 
   useEffect(() => {
     let timer = 0;
     let press: { id: number; x: number; y: number; el: HTMLElement } | null = null;
     let sair = false;
+    /** Sem internet com o dedo ainda no +: o cartão só abre ao soltar (o próprio soltar o fecharia). */
+    let aoSoltar = false;
+    const oferece = () => {
+      if (press) aoSoltar = true;
+      else setSemNet('aviso');
+    };
     /** Uma escuta por vez; `fim` evita tratar duas vezes o fim da mesma. */
     let ses: { rec: Fala; partes: string[]; base: string; fase: Fase; abriu: boolean; fim: boolean; voltas: number; espera: number } | null = null;
 
@@ -128,7 +137,10 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     const comeca = (el: HTMLElement) => {
       const Motor = motor();
       if (!Motor) return notify('Este navegador não entende a fala', 'Use o Chrome, ou toque no + para escrever.');
-      if (!navigator.onLine) return notify(...ERROS.network);
+      if (!navigator.onLine) {
+        navigator.vibrate?.(35);
+        return oferece();
+      }
       const rec = new Motor();
       rec.lang = 'pt-BR';
       rec.continuous = true;
@@ -145,6 +157,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       rec.onerror = (e) => {
         if (s.fim || e.error === 'aborted' || e.error === 'no-speech') return;
         encerra();
+        if (e.error === 'network') return oferece();
         const [t, d] = ERROS[e.error] ?? ['Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.'];
         notify(t, d);
       };
@@ -215,6 +228,10 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       if (!press || e.pointerId !== press.id) return;
       const falando = vozHold.active;
       solta();
+      if (aoSoltar) {
+        aoSoltar = false;
+        window.setTimeout(() => setSemNet('aviso'), 80);
+      }
       if (!falando || !ses) return;
       if (sair) return cancelar();
       // Ainda não abriu o microfone (1ª vez: o navegador está pedindo a permissão): segue sem precisar segurar.
@@ -272,7 +289,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const fecha = () => setForm(null);
   return (
     <>
-      {tip && !fase && (
+      {tip && !fase && !semNet && (
         <div className="voz-tip" role="status">
           Segure o + para falar
         </div>
@@ -312,6 +329,32 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
             // Espera o cartão sair do histórico (voltar do celular) antes de abrir a janela seguinte.
             window.setTimeout(() => setForm(e), 140);
           }}
+        />
+      )}
+      {semNet === 'aviso' && (
+        <Sheet
+          title="Sem internet"
+          onClose={() => setSemNet(null)}
+          footer={
+            <div className="btn-row">
+              <button type="button" className="btn soft" onClick={() => setSemNet(null)}>Agora não</button>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => swapSheet(() => setSemNet('gravar'))}
+              >
+                <Icon name="mic" size={18} /> Gravar
+              </button>
+            </div>
+          }
+        >
+          <p className="ask-text">Não dá para entender a fala agora. Quer gravar uma nota em áudio?</p>
+        </Sheet>
+      )}
+      {semNet === 'gravar' && (
+        <NotaEmAudio
+          onClose={() => setSemNet(null)}
+          onSaved={(n) => notify('Nota em áudio guardada', n.title || undefined, { action: { label: 'Abrir', fn: () => go(`arquivo/abrir-${n.id}`) } })}
         />
       )}
       {form?.tipo === 'despesa' && <ExpenseForm preset={form} onClose={fecha} />}
