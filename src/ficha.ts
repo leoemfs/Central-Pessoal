@@ -94,6 +94,30 @@ function boxReached(b: AppData['boxes'][number]): string | null {
   }
   return null;
 }
+/** Dia em que a caixinha ficou pronta: bateu a meta ou foi realizada (null se nenhum dos dois). */
+export const boxDone = (b: AppData['boxes'][number]): string | null => boxReached(b) ?? (b.realizedAt ? b.realizedAt.slice(0, 10) : null);
+
+export interface Conquest {
+  kind: 'meta' | 'caixinha' | 'estudo';
+  /** Dia em que ficou pronta. */
+  date: string;
+  text: string;
+  from: string;
+  /** Módulo de onde veio (chave de `moduleOf`). */
+  mod: string;
+}
+
+/** Estudos terminados, metas alcançadas e caixinhas completas: a linha do tempo daqui e o Seu retrato (M62b) contam as mesmas. */
+export function conquests(d: Pick<AppData, 'study' | 'career' | 'boxes'>): Conquest[] {
+  const out: Conquest[] = [];
+  for (const c of d.study.cycles) if (c.finishedAt) out.push({ kind: 'estudo', date: c.finishedAt.slice(0, 10), text: `Terminou o estudo ${c.name}`, from: 'Estudos', mod: 'estudos' });
+  for (const g of d.career.goals) if (g.doneAt) out.push({ kind: 'meta', date: g.doneAt.slice(0, 10), text: `Alcançou a meta: ${g.title}`, from: 'Objetivos', mod: g.area === 'voce' ? 'objetivos' : 'carreira' });
+  for (const b of d.boxes) {
+    const at = boxDone(b);
+    if (at) out.push({ kind: 'caixinha', date: at, text: b.target ? `Juntou ${formatMoney(b.target)}: ${b.name}` : `Realizou a caixinha ${b.name}`, from: 'Finanças › Caixinhas', mod: 'financas' });
+  }
+  return out;
+}
 
 export function fichaTecnica(d: AppData, today: string): Ficha {
   const blocks: FichaBlock[] = [];
@@ -188,20 +212,13 @@ export function fichaTecnica(d: AppData, today: string): Ficha {
     d.journal.length ? { label: 'Registros no Diário', value: n(d.journal.length), from: 'Diário' } : null,
     moodAvg !== null ? { label: 'Humor médio', value: `${moodInfo(Math.round(moodAvg)).label} (${n(Math.round(moodAvg * 10) / 10)} de 5, ${plural(moods.length, 'dia', 'dias')})`, from: 'Diário › Humor' } : null,
   ]);
-  for (const c of finished) timeline.push({ date: (c.finishedAt as string).slice(0, 10), text: `Terminou o estudo ${c.name}`, from: 'Estudos' });
 
   // ---------- Conquistas ----------
-  const goalsDone = d.career.goals.filter((g) => g.doneAt);
-  for (const g of goalsDone) timeline.push({ date: (g.doneAt as string).slice(0, 10), text: `Alcançou a meta: ${g.title}`, from: 'Objetivos' });
-  let boxesDone = 0;
-  for (const b of boxes) {
-    const at = boxReached(b) ?? (b.realizedAt ? b.realizedAt.slice(0, 10) : null);
-    if (!at) continue;
-    boxesDone++;
-    timeline.push({ date: at, text: b.target ? `Juntou ${formatMoney(b.target)}: ${b.name}` : `Realizou a caixinha ${b.name}`, from: 'Finanças › Caixinhas' });
-  }
+  const wins = conquests(d);
+  for (const { date, text, from } of wins) timeline.push({ date, text, from });
+  const [goalsDone, boxesDone] = (['meta', 'caixinha'] as const).map((k) => wins.filter((x) => x.kind === k).length);
   add('conquistas', 'Conquistas', [
-    goalsDone.length ? { label: 'Metas alcançadas', value: n(goalsDone.length), from: 'Objetivos' } : null,
+    goalsDone ? { label: 'Metas alcançadas', value: n(goalsDone), from: 'Objetivos' } : null,
     boxesDone ? { label: 'Caixinhas completas', value: n(boxesDone), from: 'Finanças › Caixinhas' } : null,
   ], timeline.some((m) => m.date <= today));
 
