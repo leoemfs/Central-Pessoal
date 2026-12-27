@@ -8,12 +8,11 @@ import { faceOf, petGrid } from './imagens.ts';
 export type PetZone = 'cabeca' | 'barriga' | 'costas';
 
 /** Lado do rosto: meio dos olhos e linha do queixo. */
-const eyesX = (id: string) => {
+export const faceX = (id: string) => {
   const e = faceOf(id).eyes;
   return e.reduce((a, [x, , w]) => a + x + w / 2, 0) / e.length;
 };
-const chinY = (id: string) => Math.max(...faceOf(id).eyes.map(([, y, , h]) => y + h)) + 5;
-export { eyesX as faceX };
+export const chinY = (id: string) => Math.max(...faceOf(id).eyes.map(([, y, , h]) => y + h)) + 5;
 
 /** Pets desenhados de frente: as costas são os dois lados do corpo. */
 const FRONT = new Set(['coelho', 'coruja', 'sapinho', 'golem']);
@@ -23,7 +22,7 @@ export function petZone(id: string, x: number, y: number): PetZone {
   const g = petGrid(id);
   const h = g.length;
   const w = g[0].length;
-  const f = eyesX(id);
+  const f = faceX(id);
   const low = y > chinY(id);
   if (FRONT.has(id)) return !low ? 'cabeca' : Math.abs(x - f) > w * 0.28 ? 'costas' : 'barriga';
   const behind = faceOf(id).left ? x > f + 13 : x < f - 12;

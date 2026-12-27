@@ -3,17 +3,28 @@
  * boca, banho (ensaboar, enxaguar, secar) e a bolinha que ele busca. Aqui ficam os gestos e os movimentos, quadro a
  * quadro, direto nos elementos; a tela (`JornadaBichinho.tsx`) desenha o cenário e o painel. Contas em `jornada/brincar.ts`.
  * Tocar no botão faz a mesma coisa sozinho. Com menos movimento, tudo vale na hora, sem animação.
+ * Parte 2: sem ninguém mexendo, ele anda, senta e brinca sozinho (`life`), pede o que quer num balão e faz os truques
+ * que a amizade ensinou (`trick`). Tocar nele, num botão ou num objeto para o que ele estava fazendo (`quiet`).
  */
-import type { PetAction } from '../jornada/bichinho';
+import { answers, knownTricks, pickWish, wishFits, wishHint, type Bond, type Trick, type TrickId, type Wish } from '../jornada/amizade';
+import type { PetAction, VPet } from '../jornada/bichinho';
 import { faceX, onFur, petSound, petZone, stepBall, throwSpeed, type Ball, type BathStep, type PetZone } from '../jornada/brincar';
 import { art, artW, faceOf, FOAM_Y, petGrid, tubPetY } from '../jornada/imagens';
+import { fallsSideways } from '../jornada/poses';
 
 export const calmMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export type Scene = 'quarto' | 'banheiro' | 'fora';
 /** O que se arrasta de um botão do painel até o pet. */
 export type DragAct = 'petisco' | 'banho' | 'secar' | 'brincar' | 'bolinha';
-type Mood = '' | 'cabeca' | 'barriga' | 'costas' | 'morde' | 'sacode' | 'espera';
+type Mood = '' | 'cabeca' | 'barriga' | 'costas' | 'morde' | 'sacode' | 'espera' | 'treme';
+/** O que o cuidado rendeu de amizade. */
+export interface Care {
+  gain: number;
+  learned: Trick | null;
+  /** Conquistas do Codex que acabaram de chegar. */
+  prizes: string[];
+}
 
 export interface PlayEnv {
   id: string;
@@ -23,8 +34,16 @@ export interface PlayEnv {
   scene: Scene;
   /** Desenho do brinquedo em uso no quarto (`o:bola`, `o:ratinho`, `o:novelo`). */
   toy: string;
-  /** Grava o cuidado; falso (com aviso) quando não dá. */
-  save: (a: PetAction) => boolean;
+  /** O humor de agora, a amizade e se há fichas para um petisco: decidem o que ele pede e faz. */
+  mood: VPet;
+  bond: Bond;
+  canSnack: boolean;
+  /** Na Loja, ele passeia, mas não pede nada. */
+  quietPlace: boolean;
+  /** Grava o cuidado e a amizade (`wish` = era o que ele pedia); nulo (com aviso) quando não dá. */
+  save: (a: PetAction, wish: boolean) => Care | null;
+  /** Só a amizade: dormir vale ao deitar, e a energia, ao acordar. */
+  care: (wish: boolean) => Care;
   /** Dá para fazer? Avisa o motivo quando não. */
   can: (a: PetAction) => boolean;
   notify: (title: string, text?: string) => void;
@@ -35,6 +54,10 @@ export interface PlayEls {
   stage: HTMLElement | null;
   pet: HTMLElement | null;
   flip: HTMLElement | null;
+  /** Dentro do `flip`: gira e cai nos truques. */
+  pose: HTMLElement | null;
+  /** Balão do pedido. */
+  ask: HTMLElement | null;
   foams: HTMLElement | null;
   shadow: HTMLElement | null;
   ball: HTMLElement | null;
@@ -85,8 +108,18 @@ interface Drag {
 export function createPlay(els: PlayEls, first: PlayEnv) {
   let env = first;
   /** O que a tela lê para desenhar. */
-  const state = { step: 0 as BathStep, prog: 0, sleeping: false, inTub: false, shut: false, mood: '' as Mood, busy: false, hint: '', out: '' as DragAct | '' };
-  const pet = { x: 0, y: 0, dir: 1, bob: 0, trot: 0, moving: false };
+  const state = { step: 0 as BathStep, prog: 0, sleeping: false, inTub: false, shut: false, mood: '' as Mood, busy: false, hint: '', out: '' as DragAct | '', ask: '' as Wish | '', pose: '' as '' | 'sit' | 'dead', paw: false };
+  const pet = { x: 0, y: 0, dir: 1, bob: 0, trot: 0 };
+  /** Vontade própria: aonde vai, há quanto tempo está parado e quando pede de novo. */
+  const own = { goal: null as null | { x: number; v: number; then?: () => void }, idle: 0, next: 2, askIn: 10, askLeft: 0, last: '' as Wish | '', turn: 0 };
+  /** Truque novo, para mostrar assim que ele estiver livre. */
+  let learned: Trick | null = null;
+  let prizes: string[] = [];
+  let highFive: (() => void) | null = null;
+  /** Até quando a falinha está no ar (o balão do pedido espera). */
+  let sayUntil = 0;
+  /** Até quando fica o agradecimento por ter atendido o pedido. */
+  let thanksUntil = 0;
   let ball: Ball = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, t: 0 };
   let ballMode: 'rest' | 'hand' | 'fly' | 'mouth' | 'drop' = 'rest';
   let W = 390;
@@ -122,14 +155,16 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
   const homeX = () => (env.scene === 'banheiro' ? W * (state.inTub ? TUB_X : 0.27) : W / 2);
   const homeY = () => (state.inTub ? tubPetY(env.id) : 7) * env.u;
   /** Andando para a direita, o pet olha para a direita; voltando, para a esquerda (o dragão é desenhado ao contrário). */
-  const flipped = () => pet.moving && pet.dir < 0 !== !!faceOf(env.id).left;
+  const flipped = () => pet.dir < 0 !== !!faceOf(env.id).left;
+  /** O lado para onde o desenho olha. */
+  const front = () => (faceOf(env.id).left ? -1 : 1);
   const side = (x: number) => (flipped() ? pw() - x : x);
   const mouth = () => {
     const [mx, my] = faceOf(env.id).mouth;
     return { x: pet.x + (side(mx) - pw() / 2) * env.u, y: pet.y + (ph() - my) * env.u };
   };
   /** Ponto da cena (x, altura) no desenho do pet. */
-  const onPet = (p: { x: number; y: number }) => ({ x: (p.x - pet.x) / env.u + pw() / 2, y: ph() - (p.y - pet.y) / env.u });
+  const onPet = (p: { x: number; y: number }) => ({ x: side((p.x - pet.x) / env.u + pw() / 2), y: ph() - (p.y - pet.y) / env.u });
   const overPet = (p: { x: number; y: number }, m = 14) => {
     const w = pw() * env.u;
     const low = state.inTub ? FOAM_Y * env.u - 10 : pet.y;
@@ -145,6 +180,11 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
   const wait = (ms: number) => {
     const ep = epoch;
     return new Promise<void>((ok) => window.setTimeout(() => ep === epoch && ok(), calmMotion() ? 0 : ms));
+  };
+  /** Espera de verdade, mesmo com menos movimento: a pose fica na tela. */
+  const hold = (ms: number) => {
+    const ep = epoch;
+    return new Promise<void>((ok) => window.setTimeout(() => ep === epoch && ok(), ms));
   };
   const tween = (ms: number, step: (p: number) => void) => {
     if (calmMotion()) {
@@ -181,6 +221,8 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     env.paint();
   };
   const hint = (text = '') => {
+    if (!text && performance.now() < thanksUntil) return;
+    thanksUntil = 0;
     window.clearTimeout(hintT);
     if (state.hint === text) return;
     state.hint = text;
@@ -210,6 +252,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
   };
   const say = (text: string) => {
     if (calmMotion() || !els.fx) return;
+    sayUntil = performance.now() + 900;
     sayEl?.remove();
     const e = document.createElement('div');
     sayEl = e;
@@ -239,11 +282,65 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
   };
   const sound = () => petSound(env.id);
 
+  // ---------- amizade ----------
+  const noAsk = () => {
+    if (!state.ask) return;
+    state.ask = '';
+    env.paint();
+  };
+  /** Todo cuidado aumenta a amizade; atender o pedido aumenta mais. */
+  const cared = (c: Care, wish: boolean) => {
+    if (wish) {
+      state.ask = '';
+      burst('s:coracao', 4);
+      hint(`Era isso que ${env.name} queria!`);
+      thanksUntil = performance.now() + 2000;
+      hintT = window.setTimeout(() => hint(), 2100);
+    }
+    if (c.gain && els.fx && !calmMotion()) {
+      const e = document.createElement('b');
+      e.className = 'jn-vp-fx plus jn-px';
+      e.textContent = `+${c.gain} ♥`;
+      e.style.left = `${lim(pet.x + pw() * env.u * 0.28, 0, W - 60)}px`;
+      e.style.bottom = `${pet.y + ph() * env.u * 0.8}px`;
+      els.fx.append(e);
+      window.setTimeout(() => e.remove(), 1150);
+    }
+    learned = c.learned ?? learned;
+    prizes.push(...c.prizes);
+    if (!learned && prizes.length) {
+      env.notify(`Conquista: ${prizes.join(' e ')}`, 'Está no Codex, em Jogos.');
+      prizes = [];
+    }
+    own.idle = 0;
+  };
+  const save = (a: PetAction): boolean => {
+    const wish = answers(a, state.ask);
+    const c = env.save(a, wish);
+    if (c) cared(c, wish);
+    return !!c;
+  };
+  const pose = (p: typeof state.pose = '') => {
+    if (state.pose === p) return;
+    state.pose = p;
+    env.paint();
+  };
+  /** Alguém mexeu com ele: para o que estava fazendo sozinho. */
+  const quiet = () => {
+    if (state.busy) return;
+    own.goal = null;
+    own.idle = 0;
+    own.turn++;
+    pet.bob = 0;
+    pose();
+    look();
+  };
+
   // ---------- petisco ----------
   const eat = async () => {
-    if (!env.save('petisco')) return;
-    busy(true);
     hint();
+    if (!save('petisco')) return;
+    busy(true);
     look('morde');
     say('nhac!');
     if (!calmMotion() && els.fx) {
@@ -297,6 +394,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     if (state.inTub) return;
     busy(true);
     state.inTub = true;
+    pet.dir = front();
     env.paint();
     clearFoam();
     await jumpTo(homeX(), homeY());
@@ -308,7 +406,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     clearFoam();
     release(true);
     state.shut = false;
-    env.save('banho');
+    save('banho');
     wet = true;
     busy(true);
     state.inTub = false;
@@ -326,7 +424,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     release(true);
     look();
     step(0);
-    env.save('secar');
+    save('secar');
     burst('s:estrela', 4);
     say(sound());
     env.notify('Cheirosinho!', 'Limpeza no máximo.');
@@ -339,7 +437,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     look();
     busy(false);
     if (state.step === 3) return dried();
-    if (env.save('secar')) void hop();
+    if (save('secar')) void hop();
   };
   /** Tocar em Banho: o banho inteiro acontece sozinho, de onde estiver. */
   const autoBath = async () => {
@@ -374,7 +472,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     ballMode = 'rest';
   };
   const played = () => {
-    env.save(env.scene === 'fora' ? 'bolinha' : 'brincar');
+    save(env.scene === 'fora' ? 'bolinha' : 'brincar');
     say(sound());
     burst('s:coracao', 3);
   };
@@ -385,7 +483,6 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     }
     ball = { ...ball, vx, vy, t: 0 };
     ballMode = 'fly';
-    pet.moving = true;
     busy(true);
     hint(`${env.name} foi buscar!`);
   };
@@ -414,7 +511,6 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     const [hx, hy] = ballHome();
     await tween(260, (p) => void (ball.y = y0 + (hy - y0) * p * p));
     played();
-    pet.moving = false;
     void hop();
     const bx = ball.x;
     await tween(500, (p) => {
@@ -446,7 +542,6 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
   const stroll = async () => {
     if (calmMotion()) return;
     busy(true);
-    pet.moving = true;
     for (const to of [0.8, 0.2, 0.5]) {
       const x0 = pet.x;
       const far = Math.abs(W * to - x0);
@@ -456,7 +551,6 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
         pet.bob = Math.abs(Math.sin((p * far) / 16)) * 6;
       });
     }
-    pet.moving = false;
     pet.bob = 0;
     busy(false);
     void hop();
@@ -494,7 +588,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       demo.el = e;
       els.hold.append(e);
       const [p0, p1] = [`translate(${x0}px, ${y0}px)`, `translate(${x1}px, ${y1}px)`];
-      e.animate([{ transform: p0, opacity: 0 }, { transform: p0, opacity: 0.75, offset: 0.15 }, { transform: p1, opacity: 0.75, offset: 0.75 }, { transform: p1, opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = () => e.remove();
+      e.animate([{ transform: p0, opacity: 0 }, { transform: p0, opacity: 0.75, offset: 0.15 }, { transform: p1, opacity: 0.75, offset: 0.75 }, { transform: p1, opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = stopDemo;
     }, 900);
   };
 
@@ -544,17 +638,21 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     };
   };
   const petDown = (e: PointerEvent) => {
+    if (highFive) return highFive();
     if (drag || state.busy || state.sleeping) return;
     stopDemo();
+    quiet();
     drag = { ...newDrag('carinho', e), last: at(e) };
   };
   /** Teclado e leitor de tela: o clique vem sem o dedo. */
   const petClick = () => {
+    if (highFive) return highFive();
     if (performance.now() - petted > 500) act('carinho');
   };
   const ballDown = (e: PointerEvent) => {
     if (drag || blocked()) return;
     stopDemo();
+    quiet();
     grabBall(e);
   };
   const actDown = (kind: DragAct, e: PointerEvent) => {
@@ -628,7 +726,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       if (d.d > 420) {
         release(true);
         look();
-        if (!env.save('secar')) return;
+        if (!save('secar')) return;
         burst('s:coracao', 2);
         void hop();
       }
@@ -643,6 +741,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       drag = null;
       stopDemo();
       if (blocked()) return;
+      quiet();
       if (d.kind === 'brincar' || d.kind === 'bolinha') return grabBall(e);
       if (d.kind === 'petisco' && !env.can('petisco')) return;
       pick(d.kind as DragAct, e);
@@ -662,8 +761,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       ball.y = lim(p.y + d.lift - ballR(), 2 * env.u, H - 60);
       d.track.push([performance.now(), e.clientX, e.clientY]);
       if (d.track.length > 8) d.track.shift();
-      pet.moving = Math.abs(ball.x - pet.x) > 30;
-      pet.dir = ball.x > pet.x ? 1 : -1;
+      if (Math.abs(ball.x - pet.x) > 30) pet.dir = ball.x > pet.x ? 1 : -1;
       return;
     }
     carry(d, e);
@@ -683,10 +781,13 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       look();
       // O navegador cancelou o toque (não foi carinho): nada muda.
       if (e.type === 'pointercancel' && d.d < 12) return;
-      env.save('carinho');
+      save('carinho');
       burst('s:coracao', 3);
       if (d.d < 12) void hop();
-      else hintT = window.setTimeout(() => hint(), 1200);
+      else {
+        window.clearTimeout(hintT);
+        hintT = window.setTimeout(() => hint(), 1200);
+      }
       return;
     }
     if (d.kind === 'bola') {
@@ -718,14 +819,19 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
       return;
     }
     stopDemo();
+    quiet();
     if (a === 'dormir') {
       if (state.busy) return;
-      if (state.sleeping && !env.save('dormir')) return;
+      if (state.sleeping && !env.save('dormir', false)) return;
       state.sleeping = !state.sleeping;
       if (state.sleeping) {
+        const wish = answers('dormir', state.ask);
+        cared(env.care(wish), wish);
+        pet.dir = front();
         pet.x = W * 0.03 + 22 * env.u;
         pet.y = 35 * env.u;
       } else home();
+      window.clearTimeout(hintT);
       state.hint = '';
       return env.paint();
     }
@@ -735,7 +841,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     if (a === 'secar') return void (state.step === 1 || state.step === 2 ? autoBath() : autoDry());
     if (a === 'brincar') return launch(-420, 760);
     if (a === 'bolinha') return launch(520, 760);
-    if (!env.save(a)) return;
+    if (!save(a)) return;
     if (a === 'passear') return void stroll();
     if (a === 'carinho') burst('s:coracao', 3);
     if (a === 'escovar' || a === 'dentes') burst('bolha', 4);
@@ -747,13 +853,214 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     void hop();
   };
 
+  // ---------- truques ----------
+  const trick = async (id: TrickId) => {
+    busy(true);
+    own.goal = null;
+    pet.bob = 0;
+    const flat = els.pose!;
+    if (id === 'sentar') {
+      await hop();
+      pose('sit');
+      say(sound());
+      hint(`${env.name} sentou.`);
+      await hold(1700);
+      pose();
+    }
+    if (id === 'girar') {
+      hint(`${env.name} girou!`);
+      await tween(1300, (p) => {
+        const k = Math.round(Math.cos(p * Math.PI * 4) * 3) / 3;
+        flat.style.transform = p < 1 ? `scaleX(${k || 0.12})` : '';
+        pet.bob = p < 1 ? Math.abs(Math.sin(p * Math.PI * 2)) * 22 : 0;
+      });
+      burst('s:estrela', 4);
+      await hold(300);
+    }
+    if (id === 'patinha') {
+      state.paw = true;
+      pose('sit');
+      hint(`Toque em ${env.name} para bater na patinha!`);
+      let hit = false;
+      await Promise.race([
+        hold(3200),
+        new Promise<void>((ok) => {
+          highFive = () => {
+            hit = true;
+            ok();
+          };
+        }),
+      ]);
+      highFive = null;
+      if (hit) {
+        say('toca aqui!');
+        burst('s:estrela', 5);
+        await hold(800);
+      } else burst('s:coracao', 2);
+      state.paw = false;
+      pose();
+    }
+    if (id === 'morto') {
+      say('ai!');
+      hint(`${env.name} fingiu de morto.`);
+      look('treme');
+      await wait(420);
+      look();
+      const w = pw();
+      const fall = fallsSideways(env.id) ? (p: number) => `translateY(${((ph() - w) / 2) * env.u * p}px) rotate(${90 * p}deg)` : (p: number) => `rotate(${Math.round(p * 6) * 30}deg)`;
+      await tween(460, (p) => {
+        flat.style.transform = fall(p);
+        pet.bob = p < 1 ? Math.sin(p * Math.PI) * 34 : 0;
+        if (p > 0.5) pose('dead');
+      });
+      await tween(200, (p) => void (pet.bob = p < 1 ? Math.sin(p * Math.PI) * 8 : 0));
+      await hold(1700);
+      flat.style.transform = '';
+      pose();
+      say('te peguei!');
+      burst('s:estrela', 3);
+    }
+    void hop();
+    busy(false);
+    hint();
+    own.idle = 0;
+    own.next = 2.5;
+  };
+  /** Tocou no botão de um truque que ele já sabe. */
+  const askTrick = (id: TrickId) => {
+    if (blocked()) return;
+    stopDemo();
+    quiet();
+    void trick(id);
+  };
+  const learn = async () => {
+    const t = learned!;
+    learned = null;
+    quiet();
+    noAsk();
+    busy(true);
+    env.notify(`${env.name} aprendeu um truque: ${t.full}!`, prizes.length ? `Conquista no Codex: ${prizes.join(' e ')}.` : 'Está em Truques, embaixo.');
+    prizes = [];
+    burst('s:estrela', 6);
+    await hop();
+    void trick(t.id);
+  };
+
+  // ---------- vontade própria ----------
+  /** Até onde ele anda sem sair da cena. */
+  const range = (): [number, number] => {
+    const m = (pw() * env.u) / 2 + 4;
+    return [Math.max(m, W * 0.18), Math.min(W - m, W * 0.82)];
+  };
+  const walk = (x: number, then?: () => void, v = 62) => {
+    if (calmMotion()) return then?.();
+    const [a, b] = range();
+    own.goal = { x: lim(x, a, b), v, then };
+    pet.dir = own.goal.x > pet.x ? 1 : -1;
+  };
+  /** Vai até perto do que quer (tigela, caminha, brinquedo) e pede. */
+  const askNow = () => {
+    const w = (own.last = pickWish(env.scene, env.mood, env.canSnack, own.last));
+    const by = ballHome()[0];
+    const near: Partial<Record<Wish, number>> = { petisco: W * 0.72, dormir: W * 0.3, brincar: by + (by > W / 2 ? -1 : 1) * pw() * env.u * 0.7 };
+    walk(
+      near[w] ?? pet.x,
+      () => {
+        pet.dir = front();
+        state.ask = w;
+        own.askLeft = 22;
+        env.paint();
+        void hop();
+      },
+      120,
+    );
+  };
+  const sniff = async () => {
+    look('morde');
+    const x0 = ball.x;
+    await tween(420, (p) => {
+      if (ballMode !== 'rest') return;
+      ball.x = x0 + (p < 1 ? Math.sin(p * Math.PI) * 14 : 0);
+      ball.rot = p < 1 ? Math.sin(p * Math.PI) * 50 : 0;
+    });
+    if (state.mood === 'morde' && !state.busy) look();
+  };
+  /** Faz algo por conta própria: andar, sentar, mexer no brinquedo, se espreguiçar ou mostrar um truque. */
+  const wander = () => {
+    const [a, b] = range();
+    const r = Math.random();
+    const known = knownTricks(env.bond, env.id);
+    // A patinha espera a sua mão: essa ele só faz quando você pede.
+    const show = known.filter((t) => t.id === 'girar' || t.id === 'morto');
+    const turn = own.turn;
+    if (r > 0.5 && r < 0.62 && known.length) {
+      pose('sit');
+      own.next = 3.4;
+      void hold(2800).then(() => turn === own.turn && !state.busy && pose());
+    } else if (r > 0.62 && r < 0.74 && env.scene !== 'banheiro') {
+      const [bx] = ballHome();
+      walk(bx + (bx > W / 2 ? -1 : 1) * Math.abs(faceOf(env.id).mouth[0] - pw() / 2) * env.u, () => void sniff());
+    } else if (r > 0.74 && r < 0.84) {
+      look('costas');
+      void hold(1300).then(() => turn === own.turn && !state.busy && look());
+    } else if (r > 0.84 && r < 0.92) {
+      say(sound());
+      void hop();
+    } else if (r > 0.94 && show.length) void trick(show[Math.floor(Math.random() * show.length)].id);
+    else walk(a + Math.random() * (b - a));
+  };
+  const life = (dt: number) => {
+    if (state.busy || drag || state.sleeping || state.step || wet || demo.el || ballMode !== 'rest') {
+      own.idle = 0;
+      return;
+    }
+    if (learned) return void learn();
+    const g = own.goal;
+    if (g) {
+      const dx = g.x - pet.x;
+      if (Math.abs(dx) <= g.v * dt) {
+        pet.x = g.x;
+        pet.bob = 0;
+        own.goal = null;
+        own.idle = 0;
+        own.next = 1.2 + Math.random() * 2.4;
+        g.then?.();
+      } else {
+        pet.x += Math.sign(dx) * g.v * dt;
+        pet.trot += dt * (g.v > 100 ? 13 : 9);
+        pet.bob = Math.abs(Math.sin(pet.trot)) * env.u * 1.5;
+      }
+      return;
+    }
+    own.idle += dt;
+    if (state.ask) {
+      own.askLeft -= dt;
+      // Ninguém atendeu: tudo bem, ele volta a passear.
+      if (own.askLeft < 0) noAsk();
+      else if (own.idle > 2.6) {
+        own.idle = 0;
+        void hop();
+      }
+      return;
+    }
+    own.askIn -= dt;
+    if (own.idle < own.next) return;
+    own.idle = 0;
+    own.next = 1.6 + Math.random() * 3;
+    if (own.askIn < 0 && !env.quietPlace) {
+      own.askIn = 40 + Math.random() * 25;
+      return askNow();
+    }
+    if (!calmMotion()) wander();
+  };
+
   // ---------- lugar e quadro a quadro ----------
   const home = () => {
     pet.x = homeX();
     pet.y = homeY();
-    pet.dir = 1;
+    pet.dir = front();
     pet.bob = 0;
-    pet.moving = false;
+    own.goal = null;
     restBall();
   };
   /** Mudou de lugar (ou de brinquedo, ou de pet): para tudo e volta ao começo. O banho no meio não perde nada. */
@@ -766,7 +1073,13 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     clearFoam();
     els.fx?.replaceChildren();
     wet = false;
-    Object.assign(state, { step: 0, prog: 0, sleeping: false, inTub: false, shut: false, mood: '', busy: false, hint: '', out: '' });
+    highFive = null;
+    if (els.pose) els.pose.style.transform = '';
+    // O pedido vai junto quando dá para atender no lugar novo (o banho, por exemplo).
+    const ask = state.ask && !env.quietPlace && wishFits(state.ask, env.scene) ? state.ask : '';
+    Object.assign(own, { idle: 0, next: 2, askIn: Math.max(own.askIn, 6) });
+    own.turn++;
+    Object.assign(state, { step: 0, prog: 0, sleeping: false, inTub: false, shut: false, mood: '', busy: false, hint: '', out: '', ask, pose: '', paw: false });
     home();
   };
   const draw = () => {
@@ -775,6 +1088,11 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     if (els.flip) els.flip.style.transform = flipped() ? 'scaleX(-1)' : '';
     if (els.shadow) els.shadow.style.left = `${pet.x}px`;
     if (els.ball) els.ball.style.transform = `translate(${Math.round(ball.x - ballR())}px, ${-Math.round(ball.y)}px) rotate(${ball.rot}deg)`;
+    if (els.ask) {
+      const x = lim(pet.x + (side(faceX(env.id)) - pw() / 2) * env.u, 40, W - 40);
+      els.ask.style.transform = `translate(${Math.round(x - 31)}px, ${Math.round(Math.max(H - (pet.y + ph() * env.u + pet.bob) - 76, 64))}px)`;
+      els.ask.style.visibility = state.busy || drag || state.sleeping || state.step || performance.now() < sayUntil ? 'hidden' : '';
+    }
   };
   /** O chuveirinho lava onde passa, mesmo com o dedo parado. */
   const rinse = (dt: number) => {
@@ -810,6 +1128,7 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     const dt = Math.min((t - lastT) / 1000, 0.034);
     lastT = t;
     if (ballMode === 'fly') chase(dt);
+    life(dt);
     if (ballMode === 'mouth') {
       const m = mouth();
       ball = { ...ball, x: m.x + pet.dir * 4, y: m.y - ballR() + pet.bob, rot: 0 };
@@ -851,15 +1170,17 @@ export function createPlay(els: PlayEls, first: PlayEnv) {
     };
   };
 
-  return { state, start, reset, startDemo, petDown, petClick, ballDown, actDown, act, setEnv: (e: PlayEnv) => void (env = e) };
+  return { state, start, reset, startDemo, trick: askTrick, petDown, petClick, ballDown, actDown, act, setEnv: (e: PlayEnv) => void (env = e) };
 }
 export type Play = ReturnType<typeof createPlay>;
 
 /** Frase embaixo dos botões: o que dá para fazer com o dedo agora. */
-export function playHint({ state: s, scene, name, toyName }: { state: Play['state']; scene: Scene; name: string; toyName: string }): string {
+export function playHint({ state: s, scene, name, toyName, tricks }: { state: Play['state']; scene: Scene; name: string; toyName: string; tricks: boolean }): string {
   if (s.sleeping) return `${name} está dormindo. Toque em Acordar para brincar.`;
-  if (calmMotion()) return `Toque numa ação, ou toque em ${name} para fazer carinho.`;
   if (s.hint) return s.hint;
+  if (tricks) return `Toque num truque que ${name} já sabe. Os outros chegam com a amizade.`;
+  if (s.ask && !s.step) return wishHint(s.ask, name);
+  if (calmMotion()) return `Toque numa ação, ou toque em ${name} para fazer carinho.`;
   if (scene === 'quarto') return `Passe o dedo em ${name}, arraste o petisco até a boca ou jogue ${toyName}.`;
   if (scene === 'fora') return `Segure a bolinha, puxe e solte: ${name} vai buscar.`;
   return [`Arraste o sabonete e esfregue ${name}.`, `Continue esfregando ${name} com o sabonete.`, 'Agora arraste o chuveirinho e tire a espuma.', `Agora arraste a toalha e esfregue ${name} até secar.`][s.step];

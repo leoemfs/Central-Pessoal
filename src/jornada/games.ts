@@ -4,6 +4,8 @@
  * hábitos não muda (o ouro que os jogos deram antes continua na carteira). Só os primeiros 30 minutos
  * de jogo de cada dia dão fichas; depois dá para continuar jogando, sem fichas, até o dia seguinte.
  */
+import { bestTricks, petsWithTrick } from './amizade.ts';
+import type { Rarity } from './catalog.ts';
 import type { JourneyState } from './rules.ts';
 
 export type GameId = 'corrida' | 'respira' | 'memoria' | 'pescaria' | 'sudoku' | 'pulo';
@@ -68,7 +70,7 @@ export function finishGame(state: JourneyState, game: GameId, score: number, sec
 
 // ---------- Conquistas dos jogos (aparecem no Codex) ----------
 
-export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: number; have: (s: JourneyState) => number }[] = [
+export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: number; rarity?: Rarity; have: (s: JourneyState) => number }[] = [
   { id: 'corrida500', name: 'Corredor de bairro', rule: 'Correr 500 m na Corrida do pet', need: 500, have: (s) => s.games.records.corrida ?? 0 },
   { id: 'corrida1000', name: 'Maratonista', rule: 'Correr 1.000 m na Corrida do pet', need: 1000, have: (s) => s.games.records.corrida ?? 0 },
   { id: 'memoria8', name: 'Memória de elefante', rule: 'Achar os 8 pares na Memória do Arsenal', need: 8, have: (s) => s.games.records.memoria_pares ?? 0 },
@@ -93,4 +95,9 @@ export const GAME_ACHIEVEMENTS: { id: string; name: string; rule: string; need: 
       return Math.floor(Math.max(0, ...Object.values(by)) / 60);
     },
   },
+  // N2.24: amizade com o bichinho virtual.
+  { id: 'truque1', name: 'Primeiro truque', rule: 'Ensinar um truque a um pet no Bichinho virtual', need: 1, have: (s) => Math.min(1, bestTricks(s)) },
+  { id: 'truque4', name: 'Adestrador', rule: 'Ensinar os 4 truques ao mesmo pet', need: 4, rarity: 'raro', have: bestTricks },
+  { id: 'pedidos20', name: 'Bom ouvinte', rule: 'Atender 20 pedidos do bichinho', need: 20, have: (s) => s.petBond.wishes },
+  { id: 'amigos3', name: 'Casa cheia de amigos', rule: 'Ter 3 pets que já sabem algum truque', need: 3, rarity: 'raro', have: petsWithTrick },
 ];

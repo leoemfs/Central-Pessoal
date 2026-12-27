@@ -5,6 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.365.0', date: '27/12', items: [
+    '**O bichinho agora tem vontade própria**, em **Jornada › Mini games › Bichinho virtual**: ele anda, senta, se espreguiça e mexe no brinquedo sozinho.',
+    '**Ele pede num balão** o que quer (petisco, brincar, dormir, banho, carinho). Toque no balão ou atenda com o dedo. Se não der agora, tudo bem: o balão some.',
+    '**Amizade:** cada pet tem a sua. Cuidar aumenta, atender um pedido aumenta mais, e ela **nunca desce**.',
+    '**Truques:** com a amizade ele aprende a **sentar, girar, dar a patinha e fingir de morto**. Ficam no botão **Truques**, no Quarto e em Lá fora. Na patinha, toque nele para bater!',
+    '**4 conquistas novas** no **Codex › Jogos**. E o botão **Escovar** foi para o **Banheiro**.',
+  ] },
   { version: '0.364.0', date: '27/12', items: [
     '**Brinque com o seu bichinho usando o dedo**, em **Jornada › Mini games › Bichinho virtual**. **Passe o dedo** nele: cabeça, barriga e costas reagem cada uma do seu jeito.',
     '**Petisco na boca:** arraste do botão até ele. Se soltar longe, o petisco volta e **nenhuma ficha é gasta**.',

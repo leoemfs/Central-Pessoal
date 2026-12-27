@@ -2,18 +2,22 @@
  * Bichinho virtual (N2.18b), seguindo a prévia 2: cartão no Fliperama e tela cheia no estilo da tela
  * cheia do personagem. O quarto segue a moradia da Jornada (parede e piso de cada casa). Lugares:
  * Quarto, Banheiro, Lá fora e Loja. O ✕ volta para o Fliperama. Arte do padrão novo (N2.19).
- * Desde a N2.24 dá para brincar com o dedo: os gestos e os movimentos ficam em `bichinhoPalco.ts`.
+ * Desde a N2.24 dá para brincar com o dedo, e o pet tem vontade própria: anda, pede o que quer num balão e aprende
+ * truques com a amizade. Os gestos e os movimentos ficam em `bichinhoPalco.ts`; as contas, em `jornada/amizade.ts`.
  */
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { Fullscreen, notify } from '../ui';
 import { PETS } from '../jornada/catalog';
 import { art, artW, faceOf, FICHA_ICON, HEART_ICON, homeIcon, homeW, petIcon, petSleepIcon, petW, TREE_W, treeIcon, TUB_Y } from '../jornada/imagens';
+import { befriend, friendship, knownTricks, nextTrick, TRICKS, trickPct, wishText, type Trick, type Wish } from '../jornada/amizade';
 import { BATH_STEPS } from '../jornada/brincar';
-import { fichas } from '../jornada/games';
+import { fichas, GAME_ACHIEVEMENTS } from '../jornada/games';
+import { fallsSideways, PAW_W, pawAt, PAWPRINT_ICON, petPawIcon, petSitIcon, sitDrop } from '../jornada/poses';
+import type { JourneyState } from '../jornada/rules';
 import { buyPetItem, PET_SHOP, SHOP_CATS, type ShopCat, moodNow, petAction, petWish, roomExtras, SNACK_PRICE, type PetAction } from '../jornada/bichinho';
 import { starPositions } from '../jornada/sky';
-import { createPlay, playHint, type DragAct, type Play, type PlayEls, type PlayEnv } from './bichinhoPalco';
+import { createPlay, playHint, type Care, type DragAct, type Play, type PlayEls, type PlayEnv } from './bichinhoPalco';
 import { landscape, Px, roomBg, Shadow, SkyArt, u } from './JornadaCena';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -86,14 +90,15 @@ type Place = 'quarto' | 'banheiro' | 'fora' | 'loja';
 const PLACE_NAME: Record<Place, string> = { quarto: 'QUARTO', banheiro: 'BANHEIRO', fora: 'LÁ FORA', loja: 'LOJA' };
 
 /** O pet com a roupinha dele. Cada pet tem o lugar certo do chapéu, do lacinho e do cachecol (`FACES`). */
-function Dressed({ id, variant, wear, asleep }: { id: string; variant?: string; wear: string | null; asleep?: boolean }) {
+function Dressed({ id, variant, wear, asleep, sit }: { id: string; variant?: string; wear: string | null; asleep?: boolean; sit?: boolean }) {
   const f = faceOf(id);
   const k = wear === 'scarf' && f.thin ? 'scarfThin' : wear;
   const w = k ? artW(OBJ[k as ObjKey]) : 0;
-  const [x, y] = wear === 'hat' ? f.hat : wear === 'bow' ? f.bow : f.scarf;
+  const [x, y0] = wear === 'hat' ? f.hat : wear === 'bow' ? f.bow : f.scarf;
+  const y = y0 + (sit ? sitDrop(id) : 0);
   return (
     <span className="jn-vp-body">
-      <Px src={asleep ? petSleepIcon(id, variant) : petIcon(id, variant)} w={petW(id)} />
+      <Px src={sit ? petSitIcon(id, variant) : asleep ? petSleepIcon(id, variant) : petIcon(id, variant)} w={petW(id)} />
       {k && <Obj k={k} style={{ left: u(x - Math.round(w / 2)), ...(wear === 'scarf' ? { top: u(y) } : wear === 'bow' ? { top: u(y - 5) } : { top: u(y - 19) }) }} />}
     </span>
   );
@@ -127,23 +132,39 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
     if (typeof msg === 'string') notify('Não deu', msg);
     return typeof msg !== 'string';
   };
-  const save = (a: PetAction): boolean => {
-    if (!can(a)) return false;
-    update((d) => {
-      const r = petAction(d.journey, a, new Date());
-      return typeof r === 'string' ? d : { ...d, journey: r };
+  /** Aplica o cuidado e diz o que ele rendeu de amizade, truque e conquista. */
+  const apply = (step: (j: JourneyState) => { state: JourneyState; gain?: number; learned?: Trick | null }): Care => {
+    const r = step(s);
+    update((d) => ({ ...d, journey: step(d.journey).state }));
+    return { gain: r.gain ?? 0, learned: r.learned ?? null, prizes: GAME_ACHIEVEMENTS.filter((a) => a.have(s) < a.need && a.have(r.state) >= a.need).map((a) => a.name) };
+  };
+  const closer = (j: JourneyState, wish: boolean) => {
+    const { bond, gain, learned } = befriend(j.petBond, id, wish, new Date());
+    return { state: { ...j, petBond: bond }, gain, learned };
+  };
+  const care = (wish: boolean) => apply((j) => closer(j, wish));
+  const save = (a: PetAction, wish: boolean): Care | null => {
+    if (!can(a)) return null;
+    return apply((j) => {
+      const r = petAction(j, a, new Date());
+      if (typeof r === 'string') return { state: j };
+      // Dormir já contou na amizade quando ele deitou.
+      return a === 'dormir' ? { state: r } : closer(r, wish);
     });
-    return true;
   };
 
   // Gestos e movimentos (N2.24): `play.state` diz o que está acontecendo, e `paint` redesenha.
   const [, paint] = useReducer((n: number) => n + 1, 0);
-  const els = useRef<PlayEls>({ stage: null, pet: null, flip: null, foams: null, shadow: null, ball: null, fx: null, hold: null, prog: null }).current;
-  const env: PlayEnv = { id, name, u: unitOf(id), scene, toy: OBJ[pr.toy as ObjKey], save, can, notify, paint };
+  const els = useRef<PlayEls>({ stage: null, pet: null, flip: null, pose: null, ask: null, foams: null, shadow: null, ball: null, fx: null, hold: null, prog: null }).current;
+  const env: PlayEnv = { id, name, u: unitOf(id), scene, toy: OBJ[pr.toy as ObjKey], mood: v, bond: s.petBond, canSnack: fichas(s) >= SNACK_PRICE, quietPlace: place === 'loja', save, care, can, notify, paint };
   const playRef = useRef<Play | null>(null);
   const play = (playRef.current ??= createPlay(els, env));
   play.setEnv(env);
-  const { sleeping, inTub, step, mood } = play.state;
+  const { sleeping, inTub, step, mood, ask, pose } = play.state;
+  const [tricks, setTricks] = useState(false);
+  const bond = s.petBond;
+  const known = knownTricks(bond, id);
+  const coming = nextTrick(bond, id);
   /** Ação que espera a troca de lugar (petisco comprado na Loja). */
   const next = useRef<PetAction | null>(null);
   useEffect(() => play.start(), [play]);
@@ -160,7 +181,17 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
   const go = (p: Place) => {
     if (p !== 'loja') setLastPlace(p);
     setPlace(p);
+    setTricks(false);
   };
+  /** Tocou no balão: faz o que ele pediu. O banho é no banheiro. */
+  const answer = (w: Wish) => {
+    setTricks(false);
+    if (w !== 'banho' || place === 'banheiro') return play.act(w === 'brincar' && place === 'fora' ? 'bolinha' : w);
+    next.current = 'banho';
+    go('banheiro');
+  };
+  const WISH_ICON: Record<Wish, string> = { petisco: obj('snack'), brincar: obj(scene === 'fora' ? 'ball' : pr.toy), dormir: obj(pr.bed), banho: obj('soap'), carinho: HEART_ICON, passear: petIcon(id, s.petStyle[id]) };
+  const TRICK_ICON: Record<Trick['id'], string> = { sentar: petSitIcon(id, s.petStyle[id]), girar: petIcon(id, s.petStyle[id]), patinha: PAWPRINT_ICON, morto: petSleepIcon(id, s.petStyle[id]) };
   const buy = (itemId: string) => {
     const it = PET_SHOP.find((x) => x.id === itemId)!;
     if (itemId === 'snack') {
@@ -188,12 +219,12 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
       { id: 'petisco', label: 'Petisco', icon: obj('snack'), cost: SNACK_PRICE, drag: true },
       { id: 'brincar', label: 'Brincar', icon: obj(pr.toy), drag: true },
       { id: 'dormir', label: sleeping ? 'Acordar' : 'Dormir', icon: obj(pr.bed) },
-      { id: 'escovar', label: 'Escovar', icon: obj('brush') },
     ],
     banheiro: [
       step === 2 ? { id: 'banho', label: 'Enxaguar', icon: obj('shower'), drag: true, now: true } : { id: 'banho', label: 'Banho', icon: obj('soap'), drag: true, now: step === 1 },
       { id: 'dentes', label: 'Dentes', icon: obj('tooth') },
       { id: 'secar', label: 'Secar', icon: obj('towel'), drag: true, now: step === 3 },
+      { id: 'escovar', label: 'Escovar', icon: obj('brush') },
       { id: 'patinho', label: 'Patinho', icon: obj('duck') },
     ],
     fora: [
@@ -260,8 +291,11 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
         >
           <span className={`jn-vp-move ${mood || 'calmo'}`}>
             <span className="jn-vp-flip" ref={(e) => void (els.flip = e)}>
-              <Dressed id={id} variant={s.petStyle[id]} wear={pr.wear} asleep={sleeping || mood === 'cabeca' || play.state.shut} />
-              <span className="jn-vp-foams" ref={(e) => void (els.foams = e)} />
+              <span className="jn-vp-pose" ref={(e) => void (els.pose = e)}>
+                <Dressed id={id} variant={s.petStyle[id]} wear={pr.wear} asleep={sleeping || mood === 'cabeca' || play.state.shut || pose === 'dead'} sit={pose === 'sit'} />
+                <span className="jn-vp-foams" ref={(e) => void (els.foams = e)} />
+                {play.state.paw && <Px className="jn-vp-paw" src={petPawIcon(id, s.petStyle[id])} w={PAW_W} style={{ left: u(pawAt(id)[0]), top: u(pawAt(id)[1]) }} />}
+              </span>
             </span>
           </span>
         </button>
@@ -271,6 +305,11 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
           </div>
         )}
         <div ref={(e) => void (els.fx = e)} className="jn-vp-fxs" aria-hidden="true" />
+        {ask && (
+          <button ref={(e) => void (els.ask = e)} type="button" className="jn-vp-ask" aria-label={wishText(ask, name)} onClick={() => answer(ask)}>
+            <img alt="" src={WISH_ICON[ask]} />
+          </button>
+        )}
         {sleeping && (
           <>
             <div className="jn-vp-dark" />
@@ -303,9 +342,24 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
             {name}
             {pet && pet.name !== name && ` · ${pet.name}`}
           </strong>
-          <span className="jn-fichas-pill">
-            <img alt="" src={FICHA_ICON} />
-            <b>{fichas(s)} fichas</b>
+          <span className="jn-vp-pills">
+            <span className="jn-fichas-pill">
+              <img alt="" src={FICHA_ICON} />
+              <b>{fichas(s)} fichas</b>
+            </span>
+            <button
+              type="button"
+              className="jn-fichas-pill jn-vp-love"
+              aria-label={`Amizade: ${known.length} de ${TRICKS.length} truques`}
+              onClick={() => notify(coming ? `Faltam ${coming.need - friendship(bond, id)} para ${coming.full}` : `${name} sabe os ${TRICKS.length} truques`, 'Cuidar vale 1 e atender um pedido vale 5, até 20 por dia. A amizade nunca desce.', { icon: HEART_ICON })}
+            >
+              <i style={{ width: `${trickPct(bond, id)}%` }} />
+              <img alt="" src={HEART_ICON} />
+              <b>
+                <span>Amizade </span>
+                {known.length} de {TRICKS.length}
+              </b>
+            </button>
           </span>
           <Bars v={v} />
         </section>
@@ -345,7 +399,7 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <div className="jn-vp-acts">
-            {ACTS[place].map((a) => (
+            {!tricks && ACTS[place].map((a) => (
               <button
                 key={a.id}
                 type="button"
@@ -361,12 +415,38 @@ export function BichinhoTelaCheia({ onClose }: { onClose: () => void }) {
                 {a.cost ? <small>{a.cost} fichas</small> : null}
               </button>
             ))}
+            {tricks &&
+              TRICKS.map((t) => {
+                const ok = known.includes(t);
+                const miss = t.need - friendship(bond, id);
+                return (
+                  <button key={t.id} type="button" className={ok ? 'trick' : 'locked'} onClick={() => (ok ? play.trick(t.id) : notify(`${name} ainda não sabe`, `Faltam ${miss} de amizade para ${t.full}.`))}>
+                    <span className="sq">
+                      <img alt="" className={t.id === 'morto' ? (fallsSideways(id) ? 'side' : 'back') : undefined} src={TRICK_ICON[t.id]} />
+                      {t.id === 'girar' && <i aria-hidden="true">↻</i>}
+                    </span>
+                    {t.label}
+                    <small>{ok ? 'já sabe' : `faltam ${miss}`}</small>
+                  </button>
+                );
+              })}
+            {place !== 'banheiro' && (
+              <button key="truques" type="button" aria-expanded={tricks} onClick={() => setTricks(!tricks)}>
+                <span className="sq">{tricks ? <span aria-hidden="true">‹</span> : <img alt="" src={PAWPRINT_ICON} />}</span>
+                {tricks ? 'Voltar' : 'Truques'}
+                {!tricks && (
+                  <small>
+                    {known.length} de {TRICKS.length}
+                  </small>
+                )}
+              </button>
+            )}
           </div>
         )}
         {place === 'loja' ? (
           <span className="jn-fs-hint">O que você compra aparece no cenário · as fichas vêm dos mini games</span>
         ) : (
-          <p className="jn-vp-hint">{playHint({ state: play.state, scene, name, toyName: TOY_NAME[pr.toy] ?? TOY_NAME.ball })}</p>
+          <p className="jn-vp-hint">{playHint({ state: play.state, scene, name, toyName: TOY_NAME[pr.toy] ?? TOY_NAME.ball, tricks })}</p>
         )}
       </section>
       <div ref={(e) => void (els.hold = e)} className="jn-vp-hold" aria-hidden="true" />

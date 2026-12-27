@@ -993,13 +993,21 @@ Prévia: `docs/previas/n2.23-entrar-na-casa.png`. Desenhos dos móveis: `pixel-a
 
 **Pet Fênix e Pena da fênix (C37, v0.363.0):** os dois usavam o id `fenix` em `owned`. O id ficou só para o pet; a pena é `penaFenix`. Dados antigos passam por `splitFenix` (`rules.ts`): a pena fica com quem a forjou, visto pelos cristais gastos (só a Forja gasta cristais). Um teste garante que nenhum id se repete entre itens, pets, casas e móveis.
 
-### N2.24 Mais interação com o bichinho (parte 1 feita, v0.364.0, 27/12; parte 2 aprovada)
+### N2.24 Mais interação com o bichinho (feito, v0.364.0 e v0.365.0, 27/12)
 
 - **Parte 1, brincar com o dedo (M):** **carinho** passando o dedo (cabeça, barriga e costas reagem diferente); **banho** de verdade: ensaboar arrastando o sabonete, enxaguar e secar; **petisco** arrastado até a boca; **bolinha** jogada com o dedo, e ele vai buscar e traz de volta.
   - **Como ficou:** arrastar o quadrinho faz com o dedo; tocar nele faz sozinho. O botão **Banho** vira **Enxaguar** (chuveirinho novo) depois da espuma. O brinquedo do quarto também é jogado. Sair no meio do banho não perde nada. Na primeira visita a cada lugar, o objeto faz o caminho sozinho (guardado só no aparelho, `cp-bichinho-dica`).
   - **Valores:** os mesmos de antes (`petAction`): cada carinho +6 de alegria; a limpeza vai a 100 ao enxaguar; secar dá +4 de alegria. Sem dado novo no backup.
   - **Código:** `src/jornada/brincar.ts` (partes do corpo, boca, som de cada pet e física da bolinha, com teste) e `src/modules/bichinhoPalco.ts` (gestos e movimento). A boca de cada pet é o campo `mouth` de `FACES`, em `src/jornada/imagens.ts`: pet novo ou redesenhado precisa dela.
 - **Parte 2, vontade própria e amizade (M):** ele anda pelo cenário sozinho e **pede** o que quer num balão (comer, brincar, dormir); cuidar dele aumenta a **amizade** (nunca desce), que ensina **truques**: sentar, girar, dar a patinha, fingir de morto. Conquistas no Codex.
+  - **Como ficou:** sem ninguém mexendo, ele anda, senta, se espreguiça, mexe no brinquedo e, de vez em quando, mostra um truque (menos a patinha, que espera a mão). Tocar nele ou num botão para na hora o que ele fazia sozinho.
+  - **Pedidos:** o que está mais baixo, sem repetir o anterior, uns 10 s depois de abrir e depois mais ou menos uma vez por minuto. Ele vai até perto (tigela, caminha, brinquedo) e o balão fica 22 s; tocar no balão atende. Sem fichas, não pede petisco; na Loja, não pede nada. O banho pedido no quarto leva ao Banheiro.
+  - **Amizade:** de cada pet; cuidar vale 1, atender o pedido vale 5, até 20 por dia para cada pet; nunca desce. Truques com 10, 40, 90 e 160 pontos. O selo ♥ embaixo do nome mostra quanto falta.
+  - **Truques:** botão no Quarto e em Lá fora (para caber, **Escovar** foi para o Banheiro). Na patinha, tocar nele bate na mão. As poses saem do desenho de cada pet, em qualquer pelagem.
+  - **Conquistas (Codex › Jogos):** Primeiro truque, Adestrador (4 truques no mesmo pet), Bom ouvinte (20 pedidos) e Casa cheia de amigos (3 pets com truque).
+  - **Dados:** `journey.petBond` (`pts` de cada pet, `day` e `today` para o limite do dia, `wishes`), com valor padrão em `normalizeBond`.
+  - **Código:** `src/jornada/amizade.ts` (pontos, truques e pedidos, com teste), `src/jornada/poses.ts` (sentado, patinha e pegada) e `life`/`trick` em `src/modules/bichinhoPalco.ts`. **Pet novo ou redesenhado:** conferir quanto ele desce ao sentar (`SIT`) e se cai de lado (`SIDEWAYS`) em `poses.ts`.
+  - **Menos movimento:** ele fica parado, mas pede, e os truques aparecem como pose e frase.
 - **Regras que ficam:** nunca adoece nem fica triste; fichas continuam só dos mini games. Quem usa leitor de tela ou menos movimento continua com os botões de hoje.
 
 ### N2.25 Mais 4 mini games (lista aprovada em 27/12)
