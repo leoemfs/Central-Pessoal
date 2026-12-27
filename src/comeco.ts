@@ -17,12 +17,7 @@ export const START_WIDGETS = ['dia', 'humor', 'agenda', 'nucleo', 'contas', 'tar
 /** Destes, os que de fábrica são só aviso: entram como "Os dois" (Início e sino). */
 const START_BOTH = ['habitos', 'contas', 'tarefas'];
 
-/** Só entram os widgets de módulos à vista (quem desligou Finanças na entrevista não recebe Contas a vencer). */
-const startGrid = (visible: string[]): WSlot[] =>
-  START_WIDGETS.flatMap((id) => {
-    const w = HOME_WIDGETS.find((x) => x.id === id);
-    return w && (!w.mod || visible.includes(w.mod)) ? [slot(id, w.size ?? 'M')] : [];
-  });
+const startGrid = (): WSlot[] => START_WIDGETS.map((id) => slot(id, HOME_WIDGETS.find((w) => w.id === id)?.size ?? 'M'));
 
 /** Monta o começo leve: módulos à vista (de fábrica, os essenciais) e o Início com poucos widgets. */
 export function lightStart(d: AppData, visible: string[] = ESSENCIAIS, now: string = new Date().toISOString()): AppData {
@@ -34,7 +29,7 @@ export function lightStart(d: AppData, visible: string[] = ESSENCIAIS, now: stri
     settings: {
       ...s,
       hiddenModules: hiddenFrom(visible),
-      homeGrid: startGrid(visible),
+      homeGrid: startGrid(),
       notices: { ...s.notices, modes: START_BOTH.reduce((m, id) => setMode(m, id, 'ambos'), s.notices.modes) },
       startedAt: again ? s.startedAt : now,
       setup: 'feito',

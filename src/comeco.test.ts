@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
 import { journeyInviteOn, lightStart, START_WIDGETS, turnOnJourney } from './comeco.ts';
-import { HOME_SCREEN, homeGrid, homeToggles } from './homeCards.ts';
-import { ESSENCIAIS, visibleFrom } from './setup.ts';
+import { cardOfHidden, HOME_SCREEN, homeGrid, homeToggles } from './homeCards.ts';
+import { ESSENCIAIS, MODULES, visibleFrom } from './setup.ts';
 import { mergeData, trackChanges } from './sync.ts';
 import type { AppData } from './types.ts';
 
@@ -32,9 +32,15 @@ test('começo leve: 6 módulos à vista e 6 widgets que aparecem mesmo', () => {
   for (const k of ['hiddenModules', 'homeGrid', 'notices', 'startedAt', 'setup'] as const) assert.deepEqual(again.settings[k], d.settings[k], k);
 });
 
-test('módulo desligado na entrevista não deixa widget no Início', () => {
+test('widget de módulo guardado some do Início e volta com o módulo', () => {
   const d = lightStart(normalize(undefined), ESSENCIAIS.filter((m) => m !== 'financas'), T1);
-  assert.deepEqual(homeGrid(d.settings.homeGrid, undefined).flatMap((s) => s.widgets), START_WIDGETS.filter((id) => id !== 'contas'));
+  const shown = (hidden: string[]) => START_WIDGETS.filter((id) => !cardOfHidden(hidden, id));
+  assert.deepEqual(shown(d.settings.hiddenModules), START_WIDGETS.filter((id) => id !== 'contas'));
+  assert.deepEqual(shown([]), START_WIDGETS);
+  assert.ok(homeGrid(d.settings.homeGrid, undefined).some((s) => s.widgets.includes('contas')));
+  // Widget sem módulo nunca some; lista fixada é de Notas.
+  assert.equal(cardOfHidden(MODULES.map((m) => m.id), 'dia'), false);
+  assert.equal(cardOfHidden(['arquivo'], 'lista:abc'), true);
 });
 
 test('quem já usa não muda: nada é escondido ao abrir a versão nova', () => {
