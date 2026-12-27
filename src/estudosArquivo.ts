@@ -123,7 +123,7 @@ export function deletedHere(d: Pick<AppData, 'study' | 'deleted'>, f: StudyFileD
     if (!has.has(nb.id) && gone(nb.id)) out.push(nb.name);
     else for (const p of nb.pages) if (!mine.has(p.id) && gone(p.id)) out.push(p.name);
   }
-  for (const k of ['packs', 'maps', 'cycles', 'tracks', 'collections', 'books'] as const) {
+  for (const k of ['packs', 'maps', 'cycles', 'tracks', 'collections', 'books', 'wishes'] as const) {
     const here = new Set(d.study[k].map((x) => x.id));
     for (const x of f.study[k]) if (!here.has(x.id) && gone(x.id)) out.push('name' in x ? x.name : x.title);
   }
@@ -142,6 +142,7 @@ export const KINDS = {
   sources: ['material', 'materiais'],
   books: ['livro', 'livros'],
   music: ['música', 'músicas'],
+  wishes: ['tema para aprender', 'temas para aprender'],
   tracks: ['trilha', 'trilhas'],
   focus: ['sessão de foco', 'sessões de foco'],
   slots: ['horário', 'horários'],
@@ -247,6 +248,7 @@ export function mergeStudyFile(d: Pick<AppData, 'study' | 'stamps' | 'deleted'>,
     nbCats: union(mine.nbCats, file.nbCats),
     bookCats: union(mine.bookCats, file.bookCats),
     musicCats: union(mine.musicCats, file.musicCats),
+    wishCats: union(mine.wishCats, file.wishCats),
     reviewDays: union(mine.reviewDays, file.reviewDays).sort(),
     // Arquivado no arquivo só vale para curso ou área que ainda não existia aqui.
     archived: union(mine.archived, file.archived.filter((a) => (a.startsWith('pk-') ? !mine.packs.some((p) => `pk-${p.id}` === a) : file.areas.some((x) => x.id === a) && !mine.areas.some((x) => x.id === a)))),
@@ -303,7 +305,7 @@ const bare = (x: object) => JSON.stringify({ ...x, updatedAt: undefined, pages: 
 function fixRefs(s: StudyData, before: StudyData): StudyData {
   const pages = new Map(s.notebooks.map((n) => [n.id, new Set(n.pages.map((p) => p.id))]));
   const lib = library(s);
-  const old = new Map([...before.maps, ...before.sources, ...before.cycles].map((x) => [x.id, bare(x)]));
+  const old = new Map([...before.maps, ...before.sources, ...before.cycles, ...before.wishes].map((x) => [x.id, bare(x)]));
   const nb = (id: string | null) => (id && pages.has(id) ? id : null);
   const fix = <T extends { id: string }>(list: T[], fn: (x: T) => T) => list.map((x) => (old.get(x.id) === bare(x) ? x : fn(x)));
   return {
@@ -311,6 +313,7 @@ function fixRefs(s: StudyData, before: StudyData): StudyData {
     notebooks: s.notebooks.map((n) => ({ ...n, pages: n.pages.map((p) => (p.parentId && !pages.get(n.id)!.has(p.parentId) ? { ...p, parentId: null } : p)) })),
     maps: fix(s.maps, (m) => ({ ...m, notebookId: nb(m.notebookId), pageId: m.pageId && m.notebookId && pages.get(m.notebookId)?.has(m.pageId) ? m.pageId : null })),
     sources: fix(s.sources, (x) => ({ ...x, notebookIds: x.notebookIds.filter((id) => pages.has(id)) })),
+    wishes: fix(s.wishes, (w) => ({ ...w, notebookId: nb(w.notebookId) })),
     // Ciclo do arquivo cuja trilha não existe aqui não teria o que mostrar.
     cycles: fix(s.cycles.filter((c) => old.has(c.id) || lib.track(c.trackId)), (c) => ({ ...c, notebookId: nb(c.notebookId) })),
   };

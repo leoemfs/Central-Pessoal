@@ -15,6 +15,7 @@ import { readCourse } from '../../curso';
 import { addCat } from '../../livros';
 import { coverOf, NB_COLORS, NB_ICONS, sameCat } from '../../notebooks';
 import { BookSheet } from './Livros';
+import { WishSheet } from './QueroAprender';
 
 /** Dados de Estudos + biblioteca montada + atalho para alterar só a parte de estudos. */
 export function useStudy() {
@@ -564,10 +565,11 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
 
 // ---------- Botão + ----------
 
-export type CreateAction = 'ciclo' | 'notebook' | 'livro' | 'fonte' | 'mapa' | 'trilha' | 'areas' | 'pacote';
+export type CreateAction = 'ciclo' | 'notebook' | 'tema' | 'livro' | 'fonte' | 'mapa' | 'trilha' | 'areas' | 'pacote';
 const CREATE: { id: CreateAction; label: string; hint: string; icon: IconName }[] = [
   { id: 'ciclo', label: 'Novo ciclo', hint: 'Escolha tópicos de uma trilha', icon: 'repeat' },
   { id: 'notebook', label: 'Novo notebook', hint: 'Caderno de anotações e materiais', icon: 'notebook' },
+  { id: 'tema', label: 'Novo tema', hint: 'Algo que você quer aprender', icon: 'bulb' },
   { id: 'livro', label: 'Novo livro', hint: 'PDF ou EPUB para ler no app', icon: 'book' },
   { id: 'fonte', label: 'Novo material', hint: 'Site, vídeo, PDF…', icon: 'link' },
   { id: 'mapa', label: 'Novo mapa mental', hint: 'Ideias ligadas em volta de um tema', icon: 'mindmap' },
@@ -602,7 +604,7 @@ export function CreateMenu({ onClose, onPick, extra }: { onClose: () => void; on
     <Sheet title="Criar em Estudos" onClose={onClose}>
       <div className="quick-list">
         {extra?.filter((e) => !e.cats).map((e) => tile(e.label, e.label, e.hint, e.icon, e.run))}
-        {CREATE.map((c) => tile(c.id, c.label, c.hint, c.icon, () => onPick(c.id)))}
+        {CREATE.filter((c) => !extra?.some((e) => e.label === c.label)).map((c) => tile(c.id, c.label, c.hint, c.icon, () => onPick(c.id)))}
         <hr className="st-sep" />
         {cats ? tile('cats', cats.label, cats.hint, cats.icon, cats.run) : tile('areas', 'Áreas e temas', 'As categorias da sua biblioteca', 'tag', () => onPick('areas'))}
         {tile('pacote', 'Importar um curso', 'Uma IA monta o curso; você importa o arquivo', 'download', () => onPick('pacote'))}
@@ -624,6 +626,8 @@ export function useCreate() {
   const sheet =
     open === 'notebook' ? (
       <NotebookSheet onClose={() => setOpen(null)} />
+    ) : open === 'tema' ? (
+      <WishSheet onClose={() => setOpen(null)} onSaved={() => go('estudos/biblioteca/aprender')} />
     ) : open === 'livro' ? (
       <BookSheet onClose={() => setOpen(null)} onSaved={() => go('estudos/biblioteca/livros')} />
     ) : open === 'fonte' ? (

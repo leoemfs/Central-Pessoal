@@ -111,9 +111,11 @@ function AppCourseCard({ curso, onLoad }: { curso: CursoDoApp; onLoad: (pack: St
 }
 
 /** #/estudos/importar-curso: 1) copiar o prompt, 2) trazer o arquivo da IA, 3) conferir e importar. */
-export function ImportCoursePage() {
+export function ImportCoursePage({ wishId = '' }: { wishId?: string }) {
   const { study, set } = useStudy();
-  const [tema, setTema] = useState('');
+  // M83: vindo de Quero aprender, o pedido já abre com o tema.
+  const wish = study.wishes.find((w) => w.id === wishId);
+  const [tema, setTema] = useState(wish?.title ?? '');
   const [nivel, setNivel] = useState<CourseLevel>('iniciante');
   const [tamanho, setTamanho] = useState<CourseSize>('medio');
   const [inc, setInc] = useState<CourseInclude[]>(ALL_INCLUDES);
@@ -214,7 +216,7 @@ export function ImportCoursePage() {
       <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: 'Importar curso' }]} />
       <PageHeader title="Importar um curso" subtitle="Uma IA monta o curso; o app transforma em trilhas, notebook, links e mapas." />
 
-      {CURSOS_DO_APP.map((c) => (
+      {!wish && CURSOS_DO_APP.map((c) => (
         <AppCourseCard
           key={c.id}
           curso={c}

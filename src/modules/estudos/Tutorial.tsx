@@ -9,6 +9,7 @@ export const STUDY_STEPS: GuideStep[] = [
     text: [
       'Tudo começa por um **curso**. Em **Importar curso**, o app monta um pedido para você colar numa IA; ela devolve um arquivo e o app cria o curso inteiro: trilhas, tópicos, textos, perguntas e projeto.',
       'Para começar já, toque em **Adicionar** no **Curso do app: Inglês Completo**, no topo da mesma tela: do zero ao C2, com perguntas, provas e um projeto de 30 dias no fim. Se faltar alguma parte na sua Biblioteca, o cartão avisa.',
+      'Ainda sem curso? Guarde o tema em **Biblioteca › Quero aprender**, com o motivo: **Curiosidade**, **Profissional**, **Pessoal** ou um seu. Quando quiser, abra o tema e comece por um **curso**, um **notebook** ou um **horário na Semana**. Até lá, ele não gera aviso.',
       'Os cursos ficam na **Biblioteca**. Abra um e toque em **Começar**: o app cria o ciclo com os tópicos na ordem do curso.',
     ],
     to: 'Importar um curso',
