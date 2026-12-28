@@ -1076,16 +1076,17 @@ Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/
 - **Mouse (C41, v0.368.1):** as peças não têm toque próprio (`pointer-events: none`); sem isso o navegador do computador arrasta a imagem.
 - **Decidido na construção:** botão **Nova** ao lado do Desfazer (pergunta antes; a partida atual termina e conta para o recorde); travou com desfazer sobrando, o jogo oferece **Desfazer** ou **Encerrar**; a peça que acabou de se juntar brilha em amarelo por um instante; depois da coroa (4096 em diante), a coroa se repete em outra cor.
 
-### N2.28 Piano do pet (proposta, 28/12, falta aprovar)
+### N2.28 Piano do pet (ideia aprovada em 28/12; falta aprovar a prévia)
 
-Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Mesma base dos outros (`JornadaJogoBase.tsx`); números a acertar na construção.
+Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Mesma base dos outros (`JornadaJogoBase.tsx`); números a acertar na construção. Prévia simples: `docs/previas/n2.28-piano-do-pet.png`.
 
 - **Jogo:** 4 colunas; as teclas escuras descem e a de baixo é sempre a próxima. Cada toque certo toca **uma nota da música**: quem segue o ritmo ouve a melodia inteira. O pet assiste embaixo.
+- **Visual (prévia):** colunas de marfim e teclas roxo-escuras com uma patinha; a **patinha amarela** marca a próxima, a tocada fica verde e a errada, vermelha. Em cima: coração, nome da música com o quanto já passou e o botão de som.
 - **Erro:** tocar fora da tecla ou deixar uma passar. O primeiro tira o coração e o jogo continua; o segundo acaba (igual ao Siga o brilho).
 - **Ritmo:** começa devagar e acelera aos poucos, em segundos, e não por quadro (C40). Acabou a música, ela recomeça mais rápida.
 - **Músicas (domínio público):** Brilha, brilha, estrelinha · Ode à Alegria · Für Elise. Escolhe antes de começar, todas liberadas.
 - **Som:** nenhum mini game tem som hoje. As notas são feitas na hora pelo app (Web Audio), sem arquivo nem internet; botão de mudo na tela, lembrado. Dá para jogar no mudo.
-- **Pontos e fichas:** 1 por tecla certa; 1 ficha a cada tantas teclas, até 5, só nos 30 minutos do dia; recorde pessoal.
+- **Pontos e fichas:** 1 por tecla certa; 1 ficha a cada 25 teclas, até 5, só nos 30 minutos do dia; recorde pessoal.
 - **Conquistas (2):** **Dedos leves** (100 teclas numa partida) e **Recital** (uma música inteira sem errar). O que vale para sempre fica em `records` (regra do C39).
 - **Computador:** clique ou teclas 1 a 4, como no Siga o brilho.
 - **Fora desta versão:** teclas compridas de segurar, duas ao mesmo tempo e músicas atuais (têm direito autoral).
