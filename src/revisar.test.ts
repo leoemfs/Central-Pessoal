@@ -78,9 +78,9 @@ test('Concluí: explicação e perguntas; sem perguntas, a explicação vira a p
   const b = concludePage(moved, 'Outra explicação', [], T, NOW);
   assert.equal(b.questions[0].a, 'Outra explicação');
   assert.equal(b.questions[0].due, '2026-12-30');
-  // Com perguntas, a automática sai; no máximo 3.
-  const c = concludePage(b, 'x', [{ q: 'P1', a: 'R1' }, { q: 'P2', a: '' }, { q: 'P3', a: '' }, { q: 'P4', a: '' }], T, NOW);
-  assert.deepEqual(c.questions.map((x) => x.q), ['P1', 'P2', 'P3']);
+  // Com perguntas, a automática sai; no máximo 6 (M82; era 3).
+  const c = concludePage(b, 'x', [{ q: 'P1', a: 'R1' }, { q: 'P2', a: '' }, { q: 'P3', a: '' }, { q: 'P4', a: '' }, { q: 'P5', a: '' }, { q: 'P6', a: '' }, { q: 'P7', a: '' }], T, NOW);
+  assert.deepEqual(c.questions.map((x) => x.q), ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']);
   // Pergunta que já existia mantém o passo, mesmo com o texto mudado.
   const kept = { ...c, questions: c.questions.map((x, i) => (i === 0 ? { ...x, step: 3, due: '2027-01-10' } : x)) };
   const d = concludePage(kept, 'x', [{ id: kept.questions[0].id, q: 'P1 novo', a: 'R1' }], T, NOW);

@@ -153,6 +153,46 @@ Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar cap
 - **Foto na capa:** de fora, para não pesar no backup.
 - **Dados:** no notebook, `cat`, `color` e `icon` (ids; '' = padrão); em `study`, `nbCats` e `nbShut` (prateleiras recolhidas). Regras em `src/notebooks.ts`; folhas em `NotebooksCats.tsx`.
 
+## M82 Estudar com o Claude, sem chave paga (feito na v0.373.0, 28/12)
+Pedido (27/12): "recursos de aprendizado, inteligência avançada". Tamanho **M**. Serve de teste para o **M55** (`inteligencia.md`).
+
+**Onde:** cartão **Estudar com o Claude** na página do tópico, logo abaixo de "Concluí este tópico", com 3 botões: **Explicar mais fácil · Criar perguntas · Corrigir minha explicação**. Só em tópico de curso ou de ciclo; página livre de notebook fica de fora.
+
+**Como funciona (uma folha só, igual nos 3):**
+1. **Mandar:** mostra o pedido inteiro (nome do curso, nome do tópico, texto do tópico e, só em Corrigir, a sua explicação). Nada além disso sai do app. Botões **Copiar pedido** e **Compartilhar** (no celular, escolhe o app do Claude).
+2. **Colar a resposta:** botão **Colar** e campo de texto. O app mostra como ficou **antes de guardar**. Resposta em formato errado: diz o que faltou e oferece copiar o pedido de correção, como no Importar curso.
+O app pode ser fechado entre 1 e 2: ao voltar, é só abrir o mesmo botão e colar.
+
+**Onde cada resposta fica:**
+| Botão | Onde fica | Por quê |
+|---|---|---|
+| Explicar mais fácil | No fim do texto do tópico, com o título **Explicação mais fácil** | Dá para editar e apagar; já entra na busca, no exportar e no backup. Pedir de novo acrescenta embaixo, nunca apaga |
+| Criar perguntas | Em **Perguntas para revisar** do tópico. Você marca quais quer | Tópico concluído: voltam amanhã no Revisar. Ainda não concluído: ficam guardadas até o Concluí, como as do curso |
+| Corrigir minha explicação | Junto da sua explicação, na folha **Concluí** e no **Revisar** (depois de Mostrar resposta) | A sua explicação não é trocada: você lê a correção e ajusta. Mudou a explicação, a correção antiga deixa de aparecer no Revisar |
+
+**Limite de perguntas por tópico: de 3 para 6.** Todos os tópicos dos 5 cursos já vêm com 2 ou 3 perguntas; com o limite de hoje, quase nenhuma pergunta nova caberia. O pedido ao Claude leva as perguntas que já existem, para não repetir, e pede só as que cabem (até 3). O máximo de 20 revisões por dia não muda.
+
+**Sem explicação escrita ainda:** em Corrigir, a folha pede a explicação primeiro e já a guarda no tópico (não se perde ao trocar de app).
+
+### Ligações
+- **Jornada:** nada novo; explicação e revisões já valem INT. Guardar a explicação antes de concluir não dá pontos sozinha.
+- **Avisos e widgets:** nada novo; as perguntas entram no "n revisões para hoje".
+- **Barra e subabas:** sem mudança. **Busca, exportar e backup:** a explicação mais fácil entra sozinha, por estar no texto.
+- **Importar de novo o curso:** as perguntas do curso só entram em página sem perguntas (já é assim); nada do que veio do Claude é apagado.
+- **Teste para o M55:** o cartão mostra "n pedidos neste mês" (o app guarda só os dias em que uma resposta foi colada). Usou bastante, vale a chave paga.
+- **Dados** (padrão em `normalizeStudy()`): na página, `fix` (texto da correção e a explicação que foi corrigida); em `study`, `askDays`.
+- **Arquivos:** regra e pedidos em `src/estudarClaude.ts` (com testes); folha em `src/modules/estudos/EstudarClaude.tsx`; mexe em `Notebooks.tsx`, `Concluir.tsx`, `Revisar.tsx`, `revisar.ts` (limite), `estudos.ts` e `types.ts`.
+
+### Decidido (28/12, "aprovado, limite de 6 perguntas")
+Respostas guardadas como na tabela acima e limite de **6 perguntas por tópico**. Prévia **simples**: `docs/previas/m82-estudar-com-o-claude.png` (**aprovada**).
+
+### Como ficou (v0.373.0)
+- Igual à prévia. No computador sem o recurso de compartilhar, o segundo botão vira **Abrir o Claude**.
+- **Avisos ao colar:** o próprio pedido ("Este é o pedido, não a resposta"), vazio, ou fora do formato, com **Copiar pedido de correção**.
+- **Explicar mais fácil** tem **Desfazer** no aviso. **Mudar minha explicação** fica na folha Corrigir.
+- Com 6 perguntas no tópico, **Criar perguntas** fica apagado, com o motivo escrito.
+- **Falta conferir no celular de verdade:** o Compartilhar levando o texto para o app do Claude.
+
 ## Decidido (16/12, "pode seguir recomendações")
 1. **Roadmaps sai e Revisar entra na barra.**
 2. **Catálogo do app** vira **"Ideias de curso"** na tela de Importar (não fica como "Trilhas do app").

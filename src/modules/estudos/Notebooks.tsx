@@ -11,6 +11,8 @@ import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
 import { ConcluirSheet } from './Concluir';
+import { ClaudeCard, ClaudeSheet } from './EstudarClaude';
+import { addAsk, addEasy, addQuestions, saveExplain, saveFix, type AskKind } from '../../estudarClaude';
 import { activateQuestions, concludePage, isActive } from '../../revisar';
 import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
@@ -133,7 +135,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
 }
 
 type Extra = { label: string; hint: string; icon: IconName; run: () => void; cats?: boolean }[];
-type Edit = { kind: 'concluir'; editing: boolean } | { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
+type Edit = { kind: 'concluir'; editing: boolean } | { kind: 'claude'; ask: AskKind } | { kind: 'sources' } | { kind: 'page'; page: StudyPage | null; parentId: string | null } | { kind: 'notebook' } | { kind: 'source' } | { kind: 'map'; pageId?: string; center?: string };
 
 /** #/estudos/notebook/:id (capa: páginas, fontes, mapas…) e #/estudos/notebook/:id/:pagina (uma página). */
 export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: string; setExtra: (x: Extra | undefined) => void }) {
@@ -152,6 +154,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page?.id]);
   const [showLog, setShowLog] = useState(false);
+  // M82: o editor guarda o próprio texto; quando o app muda o texto por fora, ele abre de novo.
+  const [docRev, setDocRev] = useState(0);
   // E41: na capa do notebook, as ações secundárias ficam no menu ⋮ da barra de cima.
   const cover = !!nb && !page;
   // M78: páginas e títulos ao lado do texto; no celular, uma janela em ⋮ › Índice.
@@ -186,6 +190,8 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 
   const courseId = /^pk-(.+)-nb$/.exec(nb.id)?.[1];
   const courseOf = courseId ? listCourses(study).find((c) => c.id === courseId && c.tracks > 0) : undefined;
+
+  const topicDone = !!page?.topicId && topicState(study.cycles, page.topicId)?.status === 'feito';
 
   const sheets = (
     <>
@@ -238,6 +244,36 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
               else set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === st!.cycle.id ? setTopicStatus(c, tid, 'feito', todayISO()) : c)) }));
               notify('Tópico concluído', explain?.trim() || rows.some((r) => r.q.trim()) || page.questions.length ? 'As perguntas voltam no Revisar.' : 'Bom trabalho!');
             }
+          }}
+        />
+      )}
+      {edit?.kind === 'claude' && page && (
+        <ClaudeSheet
+          kind={edit.ask}
+          page={page}
+          course={courseOf?.name ?? nb.name}
+          done={topicDone}
+          onClose={() => setEdit(null)}
+          onExplain={(text) => savePage(page.id, (x) => saveExplain(x, text, topicDone, todayISO(), nowISO()), `Explicação de ${page.name}`)}
+          onSave={(r) => {
+            const today = todayISO();
+            if (r.kind === 'explicar') {
+              const before = page.doc;
+              const after = addEasy(page, r.doc).doc;
+              const put = (doc: RichNode, log: string) => {
+                savePage(page.id, (x) => ({ ...x, doc }), log);
+                setDocRev((n) => n + 1);
+              };
+              put(after, `Explicação mais fácil em ${page.name}`);
+              notify('Explicação no fim do texto', undefined, { action: { label: 'Desfazer', fn: () => put(before, `Explicação mais fácil desfeita em ${page.name}`) } });
+            } else if (r.kind === 'perguntas') {
+              savePage(page.id, (x) => addQuestions(x, r.rows, topicDone, today), `Perguntas do Claude em ${page.name}`);
+              notify(r.rows.length === 1 ? 'Pergunta guardada' : `${r.rows.length} perguntas guardadas`, topicDone ? 'Voltam amanhã no Revisar.' : 'Entram no Revisar quando você tocar em Concluí.');
+            } else {
+              savePage(page.id, (x) => saveFix(x, r.fix), `Correção da explicação de ${page.name}`);
+              notify('Correção guardada', 'Está na folha Concluí e no Revisar.');
+            }
+            set((s) => addAsk(s, today));
           }}
         />
       )}
@@ -300,7 +336,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             </button>
           </div>
           <Suspense fallback={<p className="muted small">Abrindo o editor…</p>}>
-            <RichEditor key={page.id} doc={page.doc} onChange={(doc) => saveDoc(page.id, page.name, doc)} />
+            <RichEditor key={`${page.id}-${docRev}`} doc={page.doc} onChange={(doc) => saveDoc(page.id, page.name, doc)} />
           </Suspense>
         </section>
 
@@ -331,6 +367,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
             )}
           </section>
         )}
+        {(state || (course && topic)) && <ClaudeCard study={study} page={page} onOpen={(ask) => setEdit({ kind: 'claude', ask })} />}
 
         <section className="card">
           <div className="card-head">

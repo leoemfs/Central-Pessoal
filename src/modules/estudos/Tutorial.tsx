@@ -32,7 +32,8 @@ export const STUDY_STEPS: GuideStep[] = [
     title: 'Explicar',
     text: [
       'Terminou o tópico? Toque em **Concluí este tópico**, embaixo do texto.',
-      'Escreva com **suas palavras** o que aprendeu e deixe até 3 perguntas com resposta curta. Explicar é o que mais fixa. Se o curso tem questionário, ele aparece aqui.',
+      'Escreva com **suas palavras** o que aprendeu e deixe até 6 perguntas com resposta curta. Explicar é o que mais fixa. Se o curso tem questionário, ele aparece aqui.',
+      'Travou? No cartão **Estudar com o Claude**, embaixo do texto, escolha **Explicar mais fácil**, **Criar perguntas** ou **Corrigir minha explicação**. O app monta o pedido, você copia, cola no Claude e traz a resposta de volta. Nada sai do app sem você ver.',
     ],
   },
   {

@@ -12,7 +12,8 @@ import { addDays, uid } from './utils.ts';
 
 export const INTERVALS = [1, 3, 7, 21, 60];
 export const MAX_PER_DAY = 20;
-export const MAX_QUESTIONS = 3;
+/** Por tópico: as do curso (2 ou 3), as suas e as do Claude. M82: era 3. */
+export const MAX_QUESTIONS = 6;
 
 export type ReviewAnswer = 'nao' | 'mais' | 'sim';
 
@@ -120,7 +121,7 @@ export function restoreQuestion(study: StudyData, notebookId: string, pageId: st
 export const explainPrompt = (topic: string) => `Explique com suas palavras: ${topic}`;
 
 /**
- * Folha "Concluí": guarda a explicação e de 1 a 3 perguntas (com resposta curta).
+ * Folha "Concluí": guarda a explicação e até 6 perguntas (com resposta curta).
  * - Pergunta que já existia (mesmo id) mantém o passo e a data, mesmo com o texto ajustado.
  * - Sem nenhuma pergunta, mas com explicação: a própria explicação vira a pergunta "Explique com suas palavras".
  * - Perguntas sem texto são ignoradas; as que saíram da folha são apagadas.

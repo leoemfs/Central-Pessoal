@@ -30,6 +30,20 @@ export function useStudy() {
 
 export const nowISO = () => new Date().toISOString();
 
+/** Copia para a área de transferência; se o navegador não deixar, seleciona o texto para copiar à mão. */
+export async function copy(text: string, fallback?: HTMLTextAreaElement | null): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    if (fallback) {
+      fallback.focus();
+      fallback.select();
+    }
+    return false;
+  }
+}
+
 /** Caminho de navegação ("Biblioteca › Idiomas › Inglês"): cada parte leva até ela; a última é onde você está. */
 export function Path({ items }: { items: { label: string; to?: string }[] }) {
   // E25: no celular, o topo mostra os dois últimos níveis ("Idiomas / Inglês") com a seta ‹; este caminho fica só no computador.

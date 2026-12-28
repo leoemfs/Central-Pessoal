@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fixForReview } from '../../estudarClaude';
 import { answerIn, daysFor, INTERVALS, MAX_PER_DAY, restoreQuestion, reviewDay, whenLabel, allQuestions, type ReviewAnswer } from '../../revisar';
 import { Empty, Icon, notify, PageHeader, Progress } from '../../ui';
 import { formatDMY, todayISO } from '../../utils';
@@ -51,7 +52,7 @@ export function RevisarPage() {
             </>
           ) : (
             <Empty>
-              Ainda não há perguntas. Ao tocar em <b>Concluí este tópico</b>, explique com suas palavras e escreva 1 a 3 perguntas: elas voltam aqui em {INTERVALS.join(', ').replace(/, (\d+)$/, ' e $1')} dias.
+              Ainda não há perguntas. Ao tocar em <b>Concluí este tópico</b>, explique com suas palavras e escreva algumas perguntas: elas voltam aqui em {INTERVALS.join(', ').replace(/, (\d+)$/, ' e $1')} dias.
             </Empty>
           )}
           <a className="btn soft block" href="#/estudos/biblioteca">
@@ -65,6 +66,8 @@ export function RevisarPage() {
   const pct = day.total ? Math.round((day.done / day.total) * 100) : 0;
   const left = day.queue.length;
   const explain = cur.page.explain && cur.page.explain !== cur.question.a ? cur.page.explain : '';
+  // M82: o que faltou na explicação, segundo o Claude (sai quando a explicação muda).
+  const missing = fixForReview(cur.page);
   const nb = study.notebooks.find((n) => n.id === cur.notebookId);
   return (
     <>
@@ -99,6 +102,12 @@ export function RevisarPage() {
                 <small className="st-rev-mine">Sua explicação (de quando concluiu)</small>
                 <p>“{explain}”</p>
               </>
+            )}
+            {missing && (
+              <div className="cl-box cl-rev">
+                <small className="cl-lab orange">Correção do Claude · faltou</small>
+                <p>{missing}</p>
+              </div>
             )}
           </div>
         )}
