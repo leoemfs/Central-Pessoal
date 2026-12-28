@@ -24,7 +24,7 @@
 - As regras que transformam a frase em despesa, compromisso etc. ficam **no app** (`src/falar.ts` e `src/textoLivre.ts`, com testes), as mesmas do "escrever do seu jeito" (M27).
 
 ### Como ficou (v0.290.0)
-- Segurar o + (0,4 s) em qualquer tela que tem o +, no celular e no computador. Soltar termina; arrastar até o ✕ cancela; tocar abre o menu de sempre. **Não** há 🎤 no menu do +.
+- Segurar o + (0,4 s) em qualquer tela que tem o +, no celular e no computador. Soltar termina; **deslizar o dedo para o lado** (72 px) e soltar cancela, e voltar para perto do + desiste de cancelar (desde a v0.374.0; antes, só levando o dedo até o ✕); tocar abre o menu de sempre. **Não** há 🎤 no menu do +.
 - Cartão **O que entendi**: tipo (com **Trocar**), a frase e os campos. **Corrigir** abre a janela completa já preenchida (despesa, entrada, tarefa, compromisso, diário) ou deixa editar a frase (nota, água, lista). Faltou valor, categoria, fonte ou cartão, ou é parcelado: o botão vira **Completar**. Depois de salvar, **Desfazer**.
 - Na 1ª vez, o navegador pede o microfone e o dedo sai do +: a escuta segue com **Pronto · Cancelar**.
 - Gasto: categoria do último gasto com o mesmo nome, ou o nome dela na frase, ou palavras conhecidas (mercado, luz, uber…); forma de pagamento dita ou a do último gasto da categoria. "Comprar" com dia vira tarefa. "Às 3", sem dizer o período, vira 15h.
@@ -58,13 +58,13 @@ Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevend
 - **Guardar no MyKhaos** (`guardar.ts`, `Guardar.tsx`, `compartilhado.ts`): o que vem do Compartilhar abre em `#/inicio/guardar`. Marcado de saída: a última escolha naquele site (só no aparelho); trailer, filme ou site de streaming → Filme; Instagram e TikTok, na 1ª vez → Filme (como era); 3 linhas curtas ou mais → Lista; coisa a fazer ou com dia → Tarefa; resto → Nota. A lista não guarda o link (a folha avisa).
 - **Ligações:** Finanças, Agenda, Tarefas, Notas, Diário, Listas e Água, pelos mesmos caminhos da voz. Sem aviso no sino, widget ou Jornada novos.
 
-## M87. Voz mais esperta (28/12, espera o OK)
+## M87. Voz mais esperta (feito, v0.374.0, 28/12)
 > Pedido do Leonardo: reconhecer contas cadastradas e meios de pagamento, a palavra do começo da frase, água, rotina e remédio. **Tamanho M**, sem prévia (é o mesmo cartão **O que entendi**).
 > **Afeta:** botão + (falar e escrever), Finanças, Saúde (água, remédios, estoque), hábitos, Rotinas.
 
-**Como está hoje** (frases do pedido testadas em 28/12, com dados fictícios):
+**Como era antes** (frases do pedido testadas em 28/12, com dados fictícios):
 
-| Frase | Hoje |
+| Frase | Antes |
 |---|---|
 | "Compromisso reunião com o contador amanhã às 14h" · "diário hoje foi um dia bom" | ✅ certo |
 | "Compra no débito conta Mercado Pago 27,50 pago" | vira nota ("compra" não é conhecida, só "comprei") |
@@ -82,28 +82,34 @@ Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevend
 - **Conta pelo nome:** "débito Mercado Pago", "pix Nubank", "conta PicPay". O nome sai da descrição e não conta como pista de categoria ("Mercado Pago" e "Mercado Livre" não são Mercado).
 - **Mesmo nome em conta e cartão** (PicPay, Nubank): débito ou pix é a conta; crédito é o cartão; sem dizer, o cartão, como hoje.
 - **"pago"** no fim é paga; **"a pagar"** ou "não paguei" fica em aberto.
-- **Loja e categoria:** "roupas Renner" é categoria Roupas (ou Compras) e descrição Renner.
+- **Loja e categoria:** com a categoria Roupas, "roupas Renner" vira Roupas e descrição Renner; sem ela, Compras e descrição "Roupas Renner".
+- **Nome de loja ou palavra comum** (Renner, Caixa, Carrefour…) só é cartão ou conta com a forma do lado: "cartão Renner", "débito Caixa". Lista `COMUNS` em `falarPagamento.ts`.
+- **"Crédito" com um nome que só existe como conta:** o cartão pergunta qual, em vez de usar outro.
+- **"Compra"** com dinheiro na frase é gasto; sem ("compra leite e ovos") é a lista.
+- **Faltou só a categoria:** as fichas aparecem no próprio cartão; um toque e Salvar. Parcelado fora do cartão ainda passa pelo formulário (vencimento da primeira).
 - **Parcelas:** "3x de 47,50" e "3 x de 47,50"; o cartão mostra "3 de R$ 47,50 (R$ 142,50)" e **salva direto** quando não falta nada (hoje sempre pede para conferir no formulário).
 - **Conta a pagar já cadastrada:** "paguei a luz" acha a conta em aberto com esse nome e o cartão propõe **Marcar como paga** (`payBill`/`payExpense`), em vez de criar outra. Com valor diferente, usa o dito. **Trocar** permite lançar como gasto novo. "Paguei a fatura do Nubank" vale igual.
 
 ### Água, remédio e hábito
 | Você fala | O app faz |
 |---|---|
-| "Água 250" · "mais 250 de água" · "bebi 250" | + 250 ml |
+| "Água 250" · "mais 250 de água" · "bebi 250" | + 250 ml ("água 80" e "água 89,90" seguem sendo a conta de água) |
 | "Meta de água" · "meta de água feita" | completa o que falta da meta; o cartão mostra quanto (+ 750 ml) |
-| "Tomei o remédio" · "remédio" | marca a dose em aberto mais perto da hora de agora |
+| "Tomei o remédio" · "remédio" | marca a dose que já é da hora e falta; se todas essas já foram, avisa (não adianta a próxima, para ninguém pular uma dose) |
 | "Remédio 6:30" · "tomei o remédio às 6h30" | marca a dose mais perto das 6:30, com essa hora |
 | "Tomei a losartana" | a dose desse remédio |
 | "Marcar leitura" · "leitura feita" | marca o hábito de hoje (o bloco da rotina, se houver, vem junto, como na tela) |
 
-- **Remédio sempre passa pelo cartão**, com o nome e o horário de cada dose, porque mexe no estoque. Doses da mesma hora vão juntas. Já marcado: avisa. Sem remédio cadastrado: vira nota, com o motivo.
+- **Remédio sempre passa pelo cartão**, com o nome e o horário de cada dose, porque mexe no estoque. Doses da mesma hora vão juntas. Já marcado: avisa. Sem remédio cadastrado: vale o hábito de remédio, se houver; senão vira nota, com o motivo. Nome falado errado ("lozartana") também é achado.
 - "Marcar" com dia ou hora ("marcar dentista sexta") continua compromisso; só marca hábito quando o nome bate com um que existe.
 - Hábito ligado à Água, aos Remédios, à Dieta ou ao Sono não é marcado direto: segue o registro de lá (`healthLinked`).
+- Hábito no automático: o cartão avisa que já conta como feito.
 - Tudo com **Trocar** e **Desfazer**.
 
 ### Ligações
 - **Jornada:** só pelo hábito e pelas ações que já existem; nada de XP novo. **Widgets e avisos:** nenhum novo; o aviso da dose ou da conta some, porque foi marcada. **Barra e subabas:** nada muda. **Design:** o cartão de hoje.
-- **Código:** `src/falar.ts`, um arquivo novo para as marcações (`src/falarMarcar.ts`), `src/VozMais.tsx`, com testes de todas as frases acima e das que já funcionavam.
+- **Código:** `src/falar.ts`, `src/falarPagamento.ts` (conta, cartão, pago), `src/falarMarcar.ts` (o que marca) e `src/VozMais.tsx` (gesto e cartão), com testes de todas as frases acima e das que já funcionavam.
+- **Falta conferir no celular de verdade:** como o Chrome escreve os nomes das contas e os valores falados (aqui a fala foi simulada).
 
 ## M88. Tutorial da voz (28/12, espera o OK e a prévia)
 > Pedido do Leonardo: "para novos usuários isso tenha um tutorial". **Tamanho M**, depois do M87, para já ensinar as frases novas. Prévia simples (imagem) recomendada.

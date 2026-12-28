@@ -48,7 +48,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const [date, setDate] = useState(editing ? (editing.purchaseDate ?? editing.dueDate) : (preset?.date ?? initialDate ?? todayISO()));
   const [description, setDescription] = useState(editing?.description ?? preset?.description ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(() => (isNew ? quickCategories(data, todayISO()).last : (editing?.categoryId ?? preset?.categoryId ?? null)));
-  const [paidNow, setPaidNow] = useState(!preset || PAID_ON_THE_SPOT.includes(preset.method));
+  const [paidNow, setPaidNow] = useState(!preset || preset.paid);
   const [catListOpen, setCatListOpen] = useState(false);
   const [catSheet, setCatSheet] = useState(false);
   const [cardSheet, setCardSheet] = useState(false);

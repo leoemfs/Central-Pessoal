@@ -1,17 +1,22 @@
 /**
  * M47 + M56.2: segurar o botão + e falar. Soltou, o app entende e mostra "O que entendi" para conferir;
- * arrastar até o ✕ cancela; tocar no + continua abrindo o menu. As regras da frase ficam em `falar.ts`.
+ * deslizar o dedo para o lado e soltar cancela; tocar no + continua abrindo o menu. As regras da frase ficam em `falar.ts`.
  * M81: a mesma folha serve para escrever (linha no topo dos menus do +, `EscreverLinha`), lendo a cada letra.
  * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
  * Sem internet, oferece gravar uma nota em áudio (M56.1).
  * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
+ * M87: e os que marcam o que já existe (conta a pagar, remédio, meta de água, hábito; `falarMarcar.ts`).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { ESCREVER } from './EscreverLinha';
-import { aplicarRotina, faltaRotina, ouvirRotina, type ComandoRotina } from './falarRotina';
+import { aplicarComando, faltaComando, ouvirComando, type Comando } from './falarMarcar';
 import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
-import { PAYMENT_LABEL } from './finance';
+import { ACCOUNT_METHODS } from './accounts';
+import { PAYMENT_LABEL, splitAmount } from './finance';
+import { quickCategories } from './finWidgets';
+import { fmtQty } from './habits';
+import { doseNames } from './remedios';
 import { repeatText } from './repete';
 import { motor, type Fala } from './motorFala';
 import { NotaEmAudio } from './modules/Audio';
@@ -32,7 +37,7 @@ import { vozHold } from './vozHold';
 
 const agoraMin = () => new Date().getHours() * 60 + new Date().getMinutes();
 /** Abre a prática ou a ferramenta do bloco. Bloco sem nada ligado: vai para Rotinas. */
-function abrir(c: Extract<ComandoRotina, { acao: 'abrir' }>) {
+function abrir(c: Extract<Comando, { acao: 'abrir' }>) {
   go(c.to || 'rotinas');
   if (!c.to) notify(c.label, 'Este bloco não tem nada ligado para abrir.');
 }
@@ -40,6 +45,9 @@ function abrir(c: Extract<ComandoRotina, { acao: 'abrir' }>) {
 const HOLD_MS = 420;
 /** Mexeu mais que isto antes da hora: é rolagem ou puxar a barra, não segurar. */
 const MOVED = 12;
+/** Quanto o dedo desliza para o lado para cancelar; voltando para perto do +, deixa de cancelar. */
+const DESLIZE = 72;
+const VOLTOU = 44;
 const TIP_KEY = 'cp-voz-dica';
 const tipSeen = () => {
   try {
@@ -116,7 +124,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const rec = ses.rec;
       encerra();
       rec.abort();
-      const c = t ? ouvirRotina(dados.current, t, todayISO(), agoraMin()) : null;
+      const c = t ? ouvirComando(dados.current, t, todayISO(), agoraMin()) : null;
       if (c?.acao === 'abrir') abrir(c); // nada é salvo: não precisa do cartão
       else if (t) setFrase(t);
       else notify('Não ouvi nada', 'Segure o + e fale perto do celular. Exemplo: "gastei 35 no mercado".');
@@ -217,8 +225,10 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVED) solta();
         return;
       }
-      const r = document.querySelector('.voz-cancel')?.getBoundingClientRect();
-      const fora = Boolean(r && e.clientX < r.right + 24);
+      const dx = e.clientX - press.x;
+      const fora = Math.abs(dx) > (sair ? VOLTOU : DESLIZE);
+      // O microfone acompanha o dedo (direto no estilo: é a cada movimento).
+      document.querySelector<HTMLElement>('.voz-mic')?.style.setProperty('translate', `${Math.max(-DESLIZE, Math.min(DESLIZE, dx))}px`);
       if (ses && fora !== sair) {
         sair = fora;
         setCancela(fora);
@@ -305,19 +315,19 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         <div className={`voz${cancela ? ' out' : ''}`} role="dialog" aria-label="Falar">
           <div className="voz-talk">
             <p className="voz-said" aria-live="polite">{texto || (fase === 'fechando' ? 'Entendendo…' : 'Pode falar…')}</p>
-            {!texto && fase !== 'fechando' && <p className="muted small">"gastei 35 no mercado" · "dentista sexta às 15h"</p>}
+            {!texto && fase !== 'fechando' && <p className="muted small">"compra no débito 27,50 farmácia" · "compromisso dentista sexta às 15h" · "água 250"</p>}
             {fase === 'livre' ? (
               <div className="btn-row">
                 <button type="button" className="btn soft" onClick={() => ctl.current?.cancelar()}>Cancelar</button>
                 <button type="button" className="btn primary" onClick={() => ctl.current?.pronto()}>Pronto</button>
               </div>
             ) : (
-              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : 'Solte para terminar · arraste até o ✕ para cancelar'}</p>
+              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : 'Solte para terminar · deslize para o lado para cancelar'}</p>
             )}
           </div>
           {fase !== 'livre' && plus && (
             <>
-              <span className="voz-cancel" style={{ top: plus.top + plus.height / 2 - 26 }} aria-hidden="true">
+              <span className="voz-cancel" style={{ left: plus.left + plus.width / 2 + (plus.left > 160 ? -150 : 98), top: plus.top + plus.height / 2 - 26 }} aria-hidden="true">
                 <Icon name="x" size={22} />
               </span>
               <span className="voz-mic" style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
@@ -391,17 +401,21 @@ const qtd = (n: number) => n.toLocaleString('pt-BR');
 function linhas(d: AppData, e: Entendido): [string, string][] {
   switch (e.tipo) {
     case 'despesa': {
-      const como = e.method === 'cartao' ? d.cards.find((c) => c.id === e.cardId)?.name : e.method === 'vale' ? d.vouchers.find((v) => v.id === e.voucherId)?.name : undefined;
+      const como = e.method === 'cartao' ? d.cards.find((c) => c.id === e.cardId)?.name : e.method === 'vale' ? d.vouchers.find((v) => v.id === e.voucherId)?.name : ACCOUNT_METHODS.includes(e.method) ? d.accounts.find((a) => a.id === e.accountId)?.name : undefined;
+      const valor = e.cents / 100;
+      const n = e.parcelas?.count ?? 1;
+      const aPagar = !e.paid && e.method !== 'cartao';
       return [
-        ['Valor', e.cents ? `${formatMoney(e.cents / 100)}${e.parcelas ? (e.parcelas.mode === 'total' ? ` em ${e.parcelas.count}x` : ` × ${e.parcelas.count}`) : ''}` : ''],
-        ['Descrição', e.description],
+        ['Valor', !e.cents ? '' : !e.parcelas ? formatMoney(valor) : e.parcelas.mode === 'total' ? `${n}x de ${formatMoney(splitAmount(valor, n)[0])} (${formatMoney(valor)})` : `${n}x de ${formatMoney(valor)} (${formatMoney(valor * n)})`],
+        // Na compra avulsa a descrição é opcional (E79): sem ela, entra o nome da categoria.
+        ...(e.description || e.parcelas ? [['Descrição', e.description] as [string, string]] : []),
         ['Categoria', d.categories.find((c) => c.id === e.categoryId)?.name ?? ''],
-        ['Pago com', [PAYMENT_LABEL[e.method], como].filter(Boolean).join(' · ')],
-        ['Data', dia(e.date)],
+        [aPagar ? 'Pagar com' : 'Pago com', [PAYMENT_LABEL[e.method], como].filter(Boolean).join(' · ')],
+        [aPagar ? 'Vence' : 'Data', dia(e.date)],
       ];
     }
     case 'receita':
-      return [['Valor', e.cents ? formatMoney(e.cents / 100) : ''], ['Descrição', e.description], ['Fonte', d.incomeSources.find((s) => s.id === e.sourceId)?.name ?? ''], ['Data', dia(e.date)]];
+      return [['Valor', e.cents ? formatMoney(e.cents / 100) : ''], ['Descrição', e.description], ['Fonte', d.incomeSources.find((s) => s.id === e.sourceId)?.name ?? ''], ...(e.accountId ? [['Conta', d.accounts.find((a) => a.id === e.accountId)?.name ?? ''] as [string, string]] : []), ['Data', dia(e.date)]];
     case 'tarefa':
       return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo']];
     case 'compromisso':
@@ -414,18 +428,65 @@ function linhas(d: AppData, e: Entendido): [string, string][] {
       return [[e.tipo === 'nota' ? 'Nota' : 'Diário', e.text]];
   }
 }
-/** M56.3: as linhas do cartão para os comandos de rotina. */
-function linhasRotina(c: ComandoRotina): [string, string][] {
-  if (c.acao === 'marcar') return [['Bloco', c.block.name], ['Horário', blockWhen(c.block)], ['Marcar como', c.mark === 'feito' ? 'Feito' : 'Pulei']];
-  if (c.acao === 'abrir') return [['Abrir', c.label]];
-  if (c.acao !== 'atrasar') return [];
-  const mais = c.blocks.length - 5;
-  return [
-    ['Atrasar', c.minutes ? `${c.minutes} min, só hoje` : ''],
-    ...(c.minutes ? c.blocks.slice(0, 5).map((b): [string, string] => [b.name, `${b.de} → ${b.para}`]) : []),
-    ...(c.minutes && mais > 0 ? [['E mais', `${mais} ${mais === 1 ? 'bloco' : 'blocos'}`] as [string, string]] : []),
-  ];
+/** M56.3 e M87: as linhas do cartão para os comandos (rotina, água, remédio, hábito, conta). */
+function linhasComando(d: AppData, c: Comando): [string, string][] {
+  switch (c.acao) {
+    case 'marcar':
+      return [['Bloco', c.block.name], ['Horário', blockWhen(c.block)], ['Marcar como', c.mark === 'feito' ? 'Feito' : 'Pulei']];
+    case 'abrir':
+      return [['Abrir', c.label]];
+    case 'agua':
+      return [['Meta de hoje', `${fmtQty(c.goal)} ${c.unit}`], ['Completar com', c.qty ? `+${fmtQty(c.qty)} ${c.unit}` : 'Nada: já bateu']];
+    case 'remedio':
+      return [['Remédio', doseNames(c.doses)], ['Horário', [...new Set(c.doses.map((x) => x.time))].join(' · ')], ['Tomei às', c.ja ?? c.at]];
+    case 'habito':
+      return [['Hábito', c.habit.name], ['Marcar como', c.habit.goal ? `Feito (${fmtQty(c.habit.goal)} ${c.habit.unit})` : 'Feito hoje']];
+    case 'conta': {
+      const conta = d.accounts.find((a) => a.id === (c.accountId ?? c.bill.expense?.accountId))?.name;
+      return [
+        ['Conta', c.bill.title],
+        ['Valor', `${formatMoney(c.amount)}${Math.round(c.amount * 100) !== Math.round(c.bill.amount * 100) ? ` (era ${formatMoney(c.bill.amount)})` : ''}`],
+        ['Vence', dia(c.bill.dueDate)],
+        ['Paga', dia(c.date)],
+        ...(conta ? [['Saiu de', conta] as [string, string]] : []),
+      ];
+    }
+    case 'atrasar': {
+      const mais = c.blocks.length - 5;
+      return [
+        ['Atrasar', c.minutes ? `${c.minutes} min, só hoje` : ''],
+        ...(c.minutes ? c.blocks.slice(0, 5).map((b): [string, string] => [b.name, `${b.de} → ${b.para}`]) : []),
+        ...(c.minutes && mais > 0 ? [['E mais', `${mais} ${mais === 1 ? 'bloco' : 'blocos'}`] as [string, string]] : []),
+      ];
+    }
+    default:
+      return [];
+  }
 }
+/** O nome do comando no cartão e em "Trocar". */
+const CARA: Record<Comando['acao'], { icon: IconName; label: string }> = {
+  abrir: { icon: 'right', label: 'Começar' }, marcar: { icon: 'clock', label: 'Rotina' }, atrasar: { icon: 'clock', label: 'Rotina' }, nada: { icon: 'note', label: 'Nota' },
+  agua: { icon: 'drop', label: 'Meta de água' }, remedio: { icon: 'pill', label: 'Remédio' }, habito: { icon: 'checkCircle', label: 'Hábito' }, conta: { icon: 'receipt', label: 'Marcar como paga' },
+};
+/** O aviso depois de salvar. */
+const feito = (c: Comando): [string, string?] => {
+  switch (c.acao) {
+    case 'marcar':
+      return [`${c.mark === 'feito' ? 'Feito' : 'Pulei'}: ${c.block.name}`];
+    case 'atrasar':
+      return [`Empurrado +${c.minutes} min`, 'Vale só hoje.'];
+    case 'agua':
+      return ['Meta de água batida', `+${fmtQty(c.qty)} ${c.unit}`];
+    case 'remedio':
+      return ['Remédio tomado', `${doseNames(c.doses)} · ${c.at}`];
+    case 'habito':
+      return [`Feito: ${c.habit.name}`];
+    case 'conta':
+      return ['Conta paga', `${c.bill.title} · ${formatMoney(c.amount)}`];
+    default:
+      return ['Pronto'];
+  }
+};
 
 /** Tipos corrigidos na janela completa; os outros corrigem a frase ali mesmo. */
 const TEM_JANELA: TipoVoz[] = ['despesa', 'receita', 'tarefa', 'compromisso', 'diario'];
@@ -439,32 +500,35 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
   const [trocar, setTrocar] = useState(false);
   const [editar, setEditar] = useState(false);
   const today = todayISO();
-  const e = useMemo(() => entender(data, frase, today, tipo), [data, frase, today, tipo]);
-  // M56.3: o comando de rotina vem na frente, até a pessoa escolher outro tipo em "Trocar".
+  /** M87: a categoria tocada no cartão, quando a frase não disse nenhuma. */
+  const [categoria, setCategoria] = useState<string | null>(null);
+  const lido = useMemo(() => entender(data, frase, today, tipo), [data, frase, today, tipo]);
+  const semCategoria = lido.tipo === 'despesa' && !lido.categoryId;
+  const e: Entendido = lido.tipo === 'despesa' && semCategoria && categoria ? { ...lido, categoryId: categoria } : lido;
+  // M56.3 e M87: o comando (rotina, remédio, conta…) vem na frente, até a pessoa escolher outro tipo em "Trocar".
   const [agora] = useState(agoraMin);
-  const cmd = useMemo(() => ouvirRotina(data, frase, today, agora), [data, frase, today, agora]);
+  const cmd = useMemo(() => ouvirComando(data, frase, today, agora), [data, frase, today, agora]);
   const comando = cmd && cmd.acao !== 'nada' ? cmd : null;
   const rot = tipo ? null : comando;
-  const t = rot ? (rot.acao === 'abrir' ? { icon: 'right', label: 'Começar' } : { icon: 'clock', label: 'Rotina' }) : TIPOS.find((x) => x.id === e.tipo)!;
+  const t = rot ? CARA[rot.acao] : TIPOS.find((x) => x.id === e.tipo)!;
   const falha = rot ? null : falta(e);
-  const avisoRotina = rot ? faltaRotina(rot) : cmd?.acao === 'nada' && !tipo ? cmd.aviso : null;
+  const avisoRotina = rot ? faltaComando(rot) : cmd?.acao === 'nada' && !tipo ? cmd.aviso : null;
   const janela = !rot && TEM_JANELA.includes(e.tipo);
   const vazia = !frase.trim();
   /** Não dá para salvar: falta algo que só a frase resolve. */
   const preso = Boolean((falha && !janela) || (rot && avisoRotina));
 
-  const salvarRotina = (c: ComandoRotina) => {
+  const salvarComando = (c: Comando) => {
     onClose();
     if (c.acao === 'abrir') return void window.setTimeout(() => abrir(c), 140); // depois de o cartão sair do histórico
-    const { fn, undo } = aplicarRotina(c, today, agora);
+    const { fn, undo } = aplicarComando(c, today, agora);
     const volta = undo(data);
     update(fn);
-    const action = { label: 'Desfazer', fn: () => update(volta) };
-    if (c.acao === 'marcar') notify(`${c.mark === 'feito' ? 'Feito' : 'Pulei'}: ${c.block.name}`, undefined, { action });
-    else if (c.acao === 'atrasar') notify(`Empurrado +${c.minutes} min`, 'Vale só hoje.', { action });
+    const [titulo, texto] = feito(c);
+    notify(titulo, texto, { action: { label: 'Desfazer', fn: () => update(volta) } });
   };
   const salvar = () => {
-    if (rot) return salvarRotina(rot);
+    if (rot) return salvarComando(rot);
     const now = new Date().toISOString();
     const ids = Array.from({ length: 1 + (e.tipo === 'compras' ? e.items.length : 0) }, uid);
     // Os mesmos ids nas duas contas (a gravação e o desfazer).
@@ -498,7 +562,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
         <div className="chips wrap" role="radiogroup" aria-label="Tipo">
           {comando && (
             <button type="button" role="radio" aria-checked={!!rot} className={`chip-btn${rot ? ' on' : ''}`} onClick={() => { setTipo(undefined); setTrocar(false); }}>
-              {comando.acao === 'abrir' ? 'Começar' : 'Rotina'}
+              {CARA[comando.acao].label}
             </button>
           )}
           {TIPOS.map((x) => (
@@ -512,7 +576,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
   );
   const campos = (
     <dl className="voz-rows">
-      {(rot ? linhasRotina(rot) : linhas(data, e)).map(([k, v], i) => (
+      {(rot ? linhasComando(data, rot) : linhas(data, e)).map(([k, v], i) => (
         <div key={`${i}-${k}`}>
           <dt>{k}</dt>
           <dd className={v ? undefined : 'miss'}>{v || 'Falta'}</dd>
@@ -521,9 +585,20 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
     </dl>
   );
 
+  // Só falta a categoria: um toque aqui resolve, sem abrir o formulário.
+  const categorias = !rot && semCategoria && e.tipo === 'despesa' && e.cents > 0 && (
+    <div className="chips wrap" role="radiogroup" aria-label="Categoria">
+      {quickCategories(data, today, data.categories.length).ids.map((id) => (
+        <button key={id} type="button" role="radio" aria-checked={categoria === id} className={`chip-btn${categoria === id ? ' on' : ''}`} onClick={() => setCategoria(id)}>
+          {data.categories.find((c) => c.id === id)?.name}
+        </button>
+      ))}
+    </div>
+  );
   const avisos = (
     <>
-      {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : `Falta ${falha}.`}</p>}
+      {categorias}
+      {falha && <p className="muted small">{falha.startsWith('conferir') ? `Toque em Completar para ${falha}.` : categorias ? 'Falta a categoria: toque em uma acima.' : `Falta ${falha}.`}</p>}
       {avisoRotina && <p className="muted small">{avisoRotina}</p>}
     </>
   );
@@ -562,7 +637,7 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
         }
       >
         {vazia ? (
-          <p className="muted small esc-ex">"32 mercado" · "dentista sexta 15h" · "comprar leite e ovos" · "500 ml de água". O que não couber em nada vira nota.</p>
+          <p className="muted small esc-ex">"32 mercado débito" · "dentista sexta 15h" · "comprar leite e ovos" · "água 250" · "paguei a luz" · "remédio 6:30". O que não couber em nada vira nota.</p>
         ) : (
           <>
             {tipos}
