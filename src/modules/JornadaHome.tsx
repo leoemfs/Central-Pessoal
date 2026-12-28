@@ -8,7 +8,8 @@ import { useStore } from '../store';
 import { journeyStats, unlockProgress, UNLOCK_DAYS, UNLOCK_WINDOW } from '../journey';
 import { ATTRIBUTES } from '../habits';
 import { todayISO } from '../utils';
-import { Chips, notify, Segmented, Sheet, Toggle } from '../ui';
+import { ask, Chips, notify, Segmented, Sheet } from '../ui';
+import { usePageMenu } from '../PageMenu';
 import { itemById, PETS, RARITY, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, homeW, itemIcon, npcIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
 import { HAIRS, HEROI_W, SKINS } from '../jornada/heroi';
@@ -421,6 +422,50 @@ export function JornadaHome() {
     if (isWelcomed && state.levelSeen === 0 && lvNow > 0) update((d) => ({ ...d, journey: { ...d.journey, levelSeen: lvNow } }));
   }, [isWelcomed, lvNow, state.levelSeen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // N2.30: ⋮ em todas as telas da Jornada (antes, estas opções ficavam no fim da Ficha).
+  const rain = state.weather === 'aleatorio';
+  usePageMenu(
+    !isWelcomed || editing || interviewing
+      ? []
+      : [
+          {
+            id: 'aparencia',
+            label: 'Mudar aparência',
+            icon: 'user',
+            run: () => {
+              setDraft(state.avatar!);
+              setEditing(true);
+              top();
+            },
+          },
+          state.profile && {
+            id: 'entrevista',
+            label: 'Refazer a entrevista',
+            icon: 'message',
+            run: () => {
+              setInterviewing(true);
+              top();
+            },
+          },
+          {
+            id: 'chuva',
+            label: rain ? 'Desligar a chuva' : 'Ligar a chuva',
+            icon: 'rain',
+            run: () => {
+              update((d) => ({ ...d, journey: { ...d.journey, weather: rain ? 'limpo' : 'aleatorio' } }));
+              if (rain) notify('Chuva desligada', 'O céu da Jornada fica sempre limpo.');
+              else notify('Chuva ligada', 'De vez em quando chove na cena da Jornada.');
+            },
+          },
+          { id: 'pausar', label: 'Pausar a Jornada', icon: 'pause', run: () => void pauseJourney() },
+        ],
+  );
+  async function pauseJourney() {
+    if (!(await ask('Pausar a Jornada?', { text: 'Nada se perde: XP, itens e pet ficam guardados, e o XP continua contando. Para voltar, abra a Jornada e toque em "Quero a Jornada".', yes: 'Pausar', safe: true }))) return;
+    update((d) => ({ ...d, settings: { ...d.settings, journeyChoice: 'depois' } }));
+    top();
+  }
+
   if (!welcomed(state)) {
     if (step === 'create')
       return (
@@ -704,47 +749,6 @@ export function JornadaHome() {
       </section>
 
       <HowToEarn />
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Personagem</h2>
-        </div>
-        <div className="toggle-row">
-          <div>
-            <strong>Chuva de vez em quando</strong>
-            <span className="muted small">Desligado, o céu fica sempre limpo.</span>
-          </div>
-          <Toggle checked={state.weather === 'aleatorio'} label="Chuva de vez em quando" onChange={(on) => update((d) => ({ ...d, journey: { ...d.journey, weather: on ? 'aleatorio' : 'limpo' } }))} />
-        </div>
-        <div className="btn-row" style={{ marginTop: 14 }}>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setDraft(look);
-              setEditing(true);
-              top();
-            }}
-          >
-            Mudar aparência
-          </button>
-          {state.profile && (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setInterviewing(true);
-                top();
-              }}
-            >
-              Refazer a entrevista
-            </button>
-          )}
-          <button type="button" className="btn ghost" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, journeyChoice: 'depois' } }))}>
-            Pausar a Jornada
-          </button>
-        </div>
-      </section>
       </>)}
       </>)}
     </>

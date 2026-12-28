@@ -1096,6 +1096,15 @@ Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Pr
 
 **Ligações:** Mini games (cartão novo no fim da ordem), fichas e Codex › Jogos; backup só com os recordes e o mudo. Sem missão, aviso, widget nem mudança na barra, como os outros jogos. **Arquivos:** `src/jornada/piano.ts` (contas, com teste), `src/modules/JornadaPiano.tsx` (tela), `games.ts`, `JornadaJogos.tsx`.
 
+### N2.30 Menu ⋮ na Jornada (feito, v0.375.0, 28/12)
+
+- **Pedido (Leonardo, com print):** "por que em Jornada não tem o menu 3 pontinhos? quebra o padrão". A regra de 18/11 dizia que ela só ganharia ⋮ se houvesse ação que precisasse; as ações existiam, escondidas no fim da Ficha.
+- **Em todas as 10 telas:** Mudar aparência · Refazer a entrevista (só para quem já fez) · Desligar ou Ligar a chuva · Pausar a Jornada · Buscar em tudo (por último, como no app todo).
+- **Pausar** agora pergunta antes e explica que nada se perde.
+- O cartão **Personagem** saiu da Ficha (cada coisa aparece em um lugar só). Sem ⋮ na criação do personagem, na entrevista, em Mudar aparência e com a Jornada pausada.
+- **Busca:** a Jornada não tem conteúdo próprio na busca, então ali ela já abre em tudo (`searchScope` em `App.tsx`).
+- Código: `usePageMenu` em `src/modules/JornadaHome.tsx`. Opção nova que vale para a Jornada toda entra ali.
+
 ### N2.29 Som nos mini games (feito, v0.370.0 e v0.371.0, 28/12)
 
 Pedido do Leonardo: "consegue pôr música no siga o brilho; músicas leves nos outros jogos também, de acordo com o jogo, e um botão de silenciar".

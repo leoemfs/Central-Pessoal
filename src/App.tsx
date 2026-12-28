@@ -508,7 +508,8 @@ export function App() {
   // E62: no celular, a ferramenta que saiu da barra fica no ⋮ das telas do módulo (no computador, ela está no menu lateral).
   const offBar = bar && !wide ? toolsOffBar(bar, data.settings.moduleTools).filter((t) => t.section !== section.path) : [];
   const pageActions = [...ownActions, ...offBar.map((t) => ({ id: `barra-${t.id}`, label: t.label, icon: t.icon, run: () => navigate(t.to, 'switch') }))];
-  const searchScope = moduleOf(section.path);
+  // A Jornada não tem o que buscar dentro dela: ali a busca é em tudo (N2.30).
+  const searchScope = section.path === 'jornada' ? null : moduleOf(section.path);
   const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
   const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
   const pickMenu = (id: string) => {
