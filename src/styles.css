@@ -15170,9 +15170,45 @@ body.icons-flat .st-shortcut {
   padding: 0;
   image-rendering: pixelated;
 }
-.jn-game-top:has(.jn-som) .small {
+/* Título, placar e 2 botões na mesma linha, também no celular estreito. */
+.jn-game-top > strong,
+.jn-game-top .small {
+  white-space: nowrap;
+}
+.jn-game-top .small {
   margin-left: auto;
-  text-align: right;
+}
+@media (max-width: 480px) {
+  .jn-game-top {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .jn-game-top > strong {
+    font-size: 15.5px;
+  }
+  .jn-game-top .small {
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  .jn-game-top > strong {
+    font-size: 14px;
+  }
+  .jn-game-top .small {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 345px) {
+  .jn-game-top {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .jn-game-top > strong {
+    font-size: 13px;
+  }
+  .jn-game-top .small {
+    font-size: 11.5px;
+  }
 }
 .jn-game-art.piano {
   --u: 1px;

@@ -134,7 +134,7 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
   const chances = GLOW_CHANCES - S.misses;
   return (
     <Fullscreen label="Siga o brilho" className="jn-game-fs" onClose={onClose}>
-      <Top title="SIGA O BRILHO" info={playing ? `${n} cristais` : `Recorde: ${record}`} sound onClose={onClose} />
+      <Top title="SIGA O BRILHO" info={playing ? `${n} cristais` : `Recorde: ${record}`} onClose={onClose} />
       <div className="jn-game-stage jn-brilho" style={landscape('noite', { ground: 200, sky: 300 })}>
         {STARS.map(([x, y]) => (
           <i key={x} className={`jn-star${x % 2 ? '' : ' big'}`} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(x % 7) * 0.4}s` }} />
@@ -381,7 +381,7 @@ export function Trio({ pet, width, record, onFinish, onClose }: Props) {
   const fresh = hud.left === TRIO_MOVES;
   return (
     <Fullscreen label="Trio de cristais" className="jn-game-fs" onClose={onClose}>
-      <Top title="TRIO DE CRISTAIS" info={`Recorde: ${fmt(Math.max(record, hud.score))}`} onClose={onClose} />
+      <Top title="TRIO DE CRISTAIS" info={`Recorde: ${fmt(Math.max(record, hud.score))}`} music="trio" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-game-stage jn-2048 jn-trio" style={landscape('tarde', { ground: 130, sky: 340 })} onPointerDown={phase === 'jogando' ? down : undefined} onPointerMove={drag} onPointerUp={up} onPointerCancel={() => (from.current = null)}>
         <div className="jn-2048-hud">
           <span className="jn-2048-pill pts">

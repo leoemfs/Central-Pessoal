@@ -1096,7 +1096,7 @@ Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Pr
 
 **Ligações:** Mini games (cartão novo no fim da ordem), fichas e Codex › Jogos; backup só com os recordes e o mudo. Sem missão, aviso, widget nem mudança na barra, como os outros jogos. **Arquivos:** `src/jornada/piano.ts` (contas, com teste), `src/modules/JornadaPiano.tsx` (tela), `games.ts`, `JornadaJogos.tsx`.
 
-### N2.29 Som nos mini games (parte 1 feita, v0.370.0, 28/12)
+### N2.29 Som nos mini games (feito, v0.370.0 e v0.371.0, 28/12)
 
 Pedido do Leonardo: "consegue pôr música no siga o brilho; músicas leves nos outros jogos também, de acordo com o jogo, e um botão de silenciar".
 
@@ -1120,6 +1120,9 @@ Pedido do Leonardo: "consegue pôr música no siga o brilho; músicas leves nos 
 - **Regras:** som feito pelo app, sem arquivo nem internet; a música só começa depois do Começar e para ao sair, ao acabar a partida ou ao trocar de app.
 - **Partes:** 1) junto com o Piano (N2.28): base do som, botão e Siga o brilho; 2) as 10 músicas, depois de o Leonardo ouvir a parte 1 e dizer se gostou do timbre.
 - **Como ficou a parte 1:** notas e timbres (piano, sino e erro) em `src/jornada/som.ts`; o mudo em `journey.games.mute`; o botão aparece só nos jogos que já têm som (`sound` no `Top`). Cristais: dó, mi, sol e lá.
+
+- **Como ficou a parte 2 (v0.371.0):** o Leonardo gostou do som da parte 1. 9 músicas em `src/jornada/trilhas.ts` (notas escritas como texto, compasso por compasso; o teste confere o tamanho) e quem toca em `som.ts` (`startMusic`, `setMusicRate`, `stopMusic`). A tela só diz `music` e `playing` no `Top`. A última passada de cada volta vem sem a melodia. A Chuva acelera até 30% (`RAIN_RATE`). O Respira usa `breathe`/`stopBreath`. O botão de silenciar aparece em todos (a opção `sound` do `Top` saiu) e os 6 jogos que tinham o topo escrito à mão passaram a usar o `Top`.
+- **Para mudar uma música:** velocidade é o primeiro número (`bpm`), volume é o número depois do timbre.
 
 **Ligações:** só os Mini games; o Bichinho virtual fica sem som. Backup: só o mudo. Sem missão, aviso, widget, ficha ou conquista nova. **Arquivos:** `src/jornada/som.ts` (novo, com teste das notas), `JornadaJogoBase.tsx` (`Top`), `JornadaCristais.tsx` e, na parte 2, as telas dos outros jogos.
 
