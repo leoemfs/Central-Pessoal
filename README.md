@@ -206,6 +206,7 @@ src/
   modules/JornadaCristais.tsx  Jornada: Siga o brilho e Trio de cristais (N2.25); contas em jornada/brilho.ts e jornada/trio.ts, testes em cristais.test.ts
   modules/Jornada2048.tsx  Jornada: 2048 (N2.27); contas em jornada/g2048.ts, partida guardada e fichas em jornada/games.ts, testes em g2048.test.ts
   modules/JornadaPiano.tsx  Jornada: Piano do pet (N2.28); músicas e contas em jornada/piano.ts, notas e timbres em jornada/som.ts (N2.29), testes em piano.test.ts
+  jornada/trilhas.ts        Jornada: músicas de fundo dos mini games (N2.29), testes em trilhas.test.ts; quem toca é jornada/som.ts, ligado pelo `Top` de JornadaJogoBase.tsx
   modules/JornadaJogoBase.tsx  Jornada: barra de cima (com o botão de silenciar), regras e resultado da partida, comuns aos jogos
   modules/JornadaBar.tsx  Jornada: barra própria do jogo (N2.11); telas e cadeados em jornada/tabs.ts
   jornada/missions.ts  regras das missões (o que entra hoje, meta da semana, bônus); testes em missoes.test.ts

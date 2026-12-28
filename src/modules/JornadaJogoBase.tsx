@@ -2,7 +2,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SOUND_W, soundSrc } from '../jornada/arteJogos';
 import { FICHA_ICON } from '../jornada/imagens';
-import { restSound, setMuted, wakeSound } from '../jornada/som';
+import { TUNES, type TuneId } from '../jornada/trilhas';
+import { restSound, setMusicRate, setMuted, startMusic, stopMusic, wakeSound } from '../jornada/som';
 import { useStore } from '../store';
 import { Px } from './JornadaCena';
 
@@ -35,7 +36,15 @@ function SoundButton() {
   const { data, update } = useStore();
   const { mute } = data.journey.games;
   useEffect(() => setMuted(mute), [mute]);
-  useEffect(() => restSound, []);
+  useEffect(() => {
+    // Com o app fora da tela, o som descansa e volta no ponto em que estava.
+    const away = () => (document.hidden ? restSound() : wakeSound());
+    document.addEventListener('visibilitychange', away);
+    return () => {
+      document.removeEventListener('visibilitychange', away);
+      restSound();
+    };
+  }, []);
   const toggle = () => {
     setMuted(!mute);
     if (mute) wakeSound();
@@ -48,8 +57,14 @@ function SoundButton() {
   );
 }
 
-/** Barra de cima do jogo: sair, nome, placar e, nos jogos com som, o botão de silenciar. */
-export function Top({ title, info, sound, onClose }: { title: string; info: string; sound?: boolean; onClose: () => void }) {
+/** Barra de cima do jogo: sair, nome, placar e silenciar. `music` toca enquanto `playing`; `rate` é a velocidade dela. */
+export function Top({ title, info, music, playing = false, rate = 1, onClose }: { title: string; info: string; music?: TuneId; playing?: boolean; rate?: number; onClose: () => void }) {
+  useEffect(() => {
+    if (!music || !playing) return;
+    startMusic(TUNES[music]);
+    return stopMusic;
+  }, [music, playing]);
+  useEffect(() => setMusicRate(rate), [rate]);
   return (
     <div className="jn-game-top">
       <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
@@ -57,7 +72,7 @@ export function Top({ title, info, sound, onClose }: { title: string; info: stri
       </button>
       <strong className="jn-px">{title}</strong>
       <span className="jn-px small">{info}</span>
-      {sound && <SoundButton />}
+      <SoundButton />
     </div>
   );
 }

@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.371.0', date: '28/12', items: [
+    '**Música nos mini games:** em **Jornada › Mini games**, cada jogo ganhou a sua, baixinha e no clima dele: animada na Corrida, travessa no Ratinho, calma no Sudoku. A da **Chuva de petiscos** acelera junto com o jogo.',
+    '**Respira com o pet:** um som suave que abre quando você inspira e fecha quando solta o ar.',
+    '**Silenciar** agora fica no topo de **todos** os mini games.',
+  ] },
   { version: '0.370.0', date: '28/12', items: [
     '**Piano do pet**, em **Jornada › Mini games**: toque nas teclas que descem e **faça a música**. Escolha entre Brilha, brilha, estrelinha, Ode à Alegria e Für Elise; ela vai acelerando. O primeiro erro tem **segunda chance**.',
     '**Siga o brilho com som:** cada cristal tem a sua nota, e a sequência vira uma melodia.',

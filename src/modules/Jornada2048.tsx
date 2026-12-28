@@ -200,7 +200,7 @@ export function Jogo2048({ pet, width, saved, record, onKeep, onEnd, onClose }: 
   const lines = Array.from({ length: SIDE }, (_, r) => `linha ${r + 1}: ${board.cells.slice(r * SIDE, r * SIDE + SIDE).map((v) => v || 'vazia').join(', ')}`);
   return (
     <Fullscreen label="2048" className="jn-game-fs" onClose={onClose}>
-      <Top title="2048" info={`Recorde: ${fmt(Math.max(record, board.score))}`} onClose={onClose} />
+      <Top title="2048" info={`Recorde: ${fmt(Math.max(record, board.score))}`} music="g2048" playing={phase === 'jogando'} onClose={onClose} />
       <div
         className="jn-game-stage jn-2048"
         style={landscape('manha', { ground: 150, sky: 300 })}

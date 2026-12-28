@@ -128,7 +128,7 @@ export function Piano({ pet, width, record, onFinish, onClose }: Props) {
   const place = (lane: number, row: number) => ({ left: u(lane * LANE_W), bottom: u(row * KEY_H) });
   return (
     <Fullscreen label="Piano do pet" className="jn-game-fs" onClose={onClose}>
-      <Top title="PIANO DO PET" info={playing ? keys(S.at) : `Recorde: ${record}`} sound onClose={onClose} />
+      <Top title="PIANO DO PET" info={playing ? keys(S.at) : `Recorde: ${record}`} onClose={onClose} />
       <div className="jn-game-stage jn-piano" style={landscape('noite', { ground: 86, sky: 340 })}>
         <div className="jn-piano-hud">
           {playing && (
