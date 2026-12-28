@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.375.0', date: '28/12', items: [
+    '**Jornada com o menu ⋮** no topo, em todas as telas dela: **Mudar aparência**, **Refazer a entrevista**, ligar ou desligar a **chuva**, **Pausar a Jornada** e **Buscar em tudo**. Antes, ficavam no fim da **Ficha**.',
+    '**Pausar a Jornada** agora pergunta antes, para não pausar sem querer.',
+  ] },
   { version: '0.374.0', date: '28/12', items: [
     '**Voz mais esperta**, falando ou escrevendo no **+**: ela conhece suas contas e cartões pelo nome. "Compra farmácia no débito conta Mercado Pago 27,50", "compra crédito PicPay roupas 3x de 47,50".',
     '**"Paguei a luz"** marca como paga a conta que já está cadastrada, sem criar outra. Vale também "paguei a fatura do Nubank".',
