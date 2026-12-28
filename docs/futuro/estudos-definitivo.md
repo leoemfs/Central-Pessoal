@@ -153,7 +153,7 @@ Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar cap
 - **Foto na capa:** de fora, para não pesar no backup.
 - **Dados:** no notebook, `cat`, `color` e `icon` (ids; '' = padrão); em `study`, `nbCats` e `nbShut` (prateleiras recolhidas). Regras em `src/notebooks.ts`; folhas em `NotebooksCats.tsx`.
 
-## M82 Estudar com o Claude, sem chave paga (especificado em 28/12, a aprovar)
+## M82 Estudar com o Claude, sem chave paga (aprovado em 28/12)
 Pedido (27/12): "recursos de aprendizado, inteligência avançada". Tamanho **M**. Serve de teste para o **M55** (`inteligencia.md`).
 
 **Onde:** cartão **Estudar com o Claude** na página do tópico, logo abaixo de "Concluí este tópico", com 3 botões: **Explicar mais fácil · Criar perguntas · Corrigir minha explicação**. Só em tópico de curso ou de ciclo; página livre de notebook fica de fora.
@@ -163,7 +163,7 @@ Pedido (27/12): "recursos de aprendizado, inteligência avançada". Tamanho **M*
 2. **Colar a resposta:** botão **Colar** e campo de texto. O app mostra como ficou **antes de guardar**. Resposta em formato errado: diz o que faltou e oferece copiar o pedido de correção, como no Importar curso.
 O app pode ser fechado entre 1 e 2: ao voltar, é só abrir o mesmo botão e colar.
 
-**Onde cada resposta fica (recomendado):**
+**Onde cada resposta fica:**
 | Botão | Onde fica | Por quê |
 |---|---|---|
 | Explicar mais fácil | No fim do texto do tópico, com o título **Explicação mais fácil** | Dá para editar e apagar; já entra na busca, no exportar e no backup. Pedir de novo acrescenta embaixo, nunca apaga |
@@ -183,8 +183,8 @@ O app pode ser fechado entre 1 e 2: ao voltar, é só abrir o mesmo botão e col
 - **Dados** (padrão em `normalizeStudy()`): na página, `fix` (texto da correção e a explicação que foi corrigida); em `study`, `askDays`.
 - **Arquivos:** regra e pedidos em `src/estudarClaude.ts` (com testes); folha em `src/modules/estudos/EstudarClaude.tsx`; mexe em `Notebooks.tsx`, `Concluir.tsx`, `Revisar.tsx`, `revisar.ts` (limite), `estudos.ts` e `types.ts`.
 
-### Falta decidir
-Aprovar; prévia simples (recomendada) ou navegável; onde as respostas ficam (tabela acima) e o limite de 6.
+### Decidido (28/12, "aprovado, limite de 6 perguntas")
+Respostas guardadas como na tabela acima e limite de **6 perguntas por tópico**. Prévia **simples**: `docs/previas/m82-estudar-com-o-claude.png` (esperando o OK para construir).
 
 ## Decidido (16/12, "pode seguir recomendações")
 1. **Roadmaps sai e Revisar entra na barra.**
