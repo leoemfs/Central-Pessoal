@@ -8,6 +8,7 @@ import { reorder } from './cardLayout';
  * - Soltar fixa a posição (`onDrop` recebe a ordem nova). Toque rápido continua abrindo, como hoje.
  * Cada item do grupo precisa de `data-drag-id`; o grupo é o elemento do `ref`.
  * Também nos cartões dos Mini games (N2.26), onde quem rola perto da borda é a página.
+ * M84: com `onHold`, segurar só avisa (Notas marca a nota); mexer o dedo sem soltar é que levanta o item (`onLift`).
  */
 export const HOLD_MS = 450;
 const SLOP = 8;
@@ -22,7 +23,14 @@ interface Drag {
   oy: number;
 }
 
-export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
+interface HoldOpts {
+  onHold?: (id: string) => void;
+  onLift?: () => void;
+  /** Estes dois podem trocar de lugar? (ex.: nota fixada não se mistura com as soltas) */
+  canSwap?: (a: string, b: string) => boolean;
+}
+
+export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void, opts: HoldOpts = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<string[] | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -31,6 +39,8 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
   orderRef.current = order;
   const dropRef = useRef(onDrop);
   dropRef.current = onDrop;
+  const optsRef = useRef(opts);
+  optsRef.current = opts;
   const before = useRef<Map<string, DOMRect> | null>(null);
   const moving = useRef(new Map<string, number>());
 
@@ -59,6 +69,10 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
     if (!box) return;
     let press: { el: HTMLElement; id: string; x: number; y: number; timer: number } | null = null;
     let drag: Drag | null = null;
+    /** M84: já segurou (o item está marcado), mas o dedo ainda não andou. */
+    let held: { id: string; x: number; y: number } | null = null;
+    /** Último item trocado: só troca com ele de novo depois de o dedo sair de cima (cartões de alturas diferentes). */
+    let swapped = '';
     const place = (x: number, y: number) => {
       if (!drag) return;
       const r = box.getBoundingClientRect();
@@ -76,10 +90,24 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
       window.scrollBy(0, Math.max(-9, Math.min(9, by / 6)));
       place(finger.x, finger.y);
     };
+    const buzz = () => {
+      try {
+        navigator.vibrate?.(15);
+      } catch {
+        /* sem vibração */
+      }
+    };
     const start = () => {
       if (!press) return;
       const { el, id, x, y } = press;
       press = null;
+      if (!optsRef.current.onHold) return lift(el, id, x, y);
+      held = { id, x, y };
+      holdDrag.active = true;
+      buzz();
+      optsRef.current.onHold(id);
+    };
+    const lift = (el: HTMLElement, id: string, x: number, y: number) => {
       const r = el.getBoundingClientRect();
       const float = el.cloneNode(true) as HTMLElement;
       float.removeAttribute('data-drag-id');
@@ -89,6 +117,7 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
       float.style.width = `${r.width}px`;
       float.style.height = `${r.height}px`;
       box.appendChild(float);
+      swapped = '';
       drag = { id, float, ox: x - r.left, oy: y - r.top };
       place(x, y);
       Object.assign(finger, { x, y });
@@ -96,14 +125,10 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
       holdDrag.active = true;
       setDragId(id);
       setLive([...orderRef.current]);
-      try {
-        navigator.vibrate?.(15);
-      } catch {
-        /* sem vibração */
-      }
+      if (!optsRef.current.onHold) buzz();
     };
     const down = (e: PointerEvent) => {
-      if (e.button > 0 || drag) return;
+      if (e.button > 0 || drag || held) return;
       const el = (e.target as Element).closest<HTMLElement>('[data-drag-id]');
       if (!el || el.parentElement !== box) return;
       press = { el, id: el.dataset.dragId!, x: e.clientX, y: e.clientY, timer: window.setTimeout(start, HOLD_MS) };
@@ -113,12 +138,23 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
         window.clearTimeout(press.timer);
         press = null;
       }
+      if (held && Math.hypot(e.clientX - held.x, e.clientY - held.y) > SLOP) {
+        const { id, x, y } = held;
+        held = null;
+        const el = box.querySelector<HTMLElement>(`:scope > [data-drag-id="${CSS.escape(id)}"]`);
+        optsRef.current.onLift?.();
+        if (el) lift(el, id, x, y);
+        else holdDrag.active = false;
+      }
       if (!drag) return;
       Object.assign(finger, { x: e.clientX, y: e.clientY });
       place(e.clientX, e.clientY);
       const t = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drag-id]');
       const tid = t?.dataset.dragId;
-      if (t && t.parentElement === box && tid && tid !== drag.id && (moving.current.get(tid) ?? 0) < performance.now()) {
+      if (tid !== swapped) swapped = '';
+      const free = tid && tid !== swapped && tid !== drag.id && (moving.current.get(tid) ?? 0) < performance.now();
+      if (t && t.parentElement === box && free && optsRef.current.canSwap?.(drag.id, tid) !== false) {
+        swapped = tid;
         const next = reorder(orderRef.current, drag.id, tid);
         if (next !== orderRef.current) {
           before.current = new Map(cells().map((c) => [c.dataset.dragId!, c.getBoundingClientRect()]));
@@ -139,6 +175,13 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
         press = null;
       }
       window.clearInterval(edge);
+      // Segurou e soltou sem mexer: o item fica marcado, e o toque que sobra não abre nada.
+      if (held) {
+        held = null;
+        holdDrag.active = false;
+        holdDrag.until = performance.now() + 120;
+        return;
+      }
       if (!drag) return;
       const d = drag;
       drag = null;
@@ -161,7 +204,7 @@ export function useHoldDrag(ids: string[], onDrop: (ids: string[]) => void) {
     };
     // Arrastando: a lista não rola nem a gaveta desce.
     const touchMove = (e: TouchEvent) => {
-      if (drag) e.preventDefault();
+      if (drag || held) e.preventDefault();
     };
     const click = (e: MouseEvent) => {
       if (drag || performance.now() < holdDrag.until) {

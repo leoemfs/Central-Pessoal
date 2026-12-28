@@ -158,6 +158,8 @@ export function fixNote(r: Rec, now: string): Note {
     remindAt: typeof r.remindAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.remindAt) ? r.remindAt : '',
     doc: fixDoc(r.doc),
     audios: normalizeAudios(r.audios),
+    // M84: nota de antes da ordem escolhida fica onde estava (a mais recente em cima).
+    order: typeof r.order === 'number' && Number.isFinite(r.order) ? r.order : Date.parse(stamp(r.updatedAt, now)) || 0,
   } as Note;
 }
 

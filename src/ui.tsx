@@ -770,6 +770,9 @@ function settled(then: () => void, start = performance.now()) {
   else then();
 }
 
+/** Duas camadas para fechar (ex.: janela em cima da nota em tela cheia): faz a segunda só depois de a primeira sair do histórico. */
+export const afterClose = (then: () => void) => void setTimeout(() => settled(then), 0);
+
 /** Mostra as perguntas do `ask` (uma vez só, no App). */
 export function Confirms() {
   const [q, setQ] = useState<AskMsg | null>(null);

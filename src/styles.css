@@ -2136,20 +2136,23 @@ button.row {
   box-shadow: none;
   padding: 0;
 }
+/* M84: cada cartão ocupa as linhas de 2 px que a altura dele pede (useMasonry), na ordem da lista. */
 .note-grid {
-  columns: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 2px;
   column-gap: 8px;
 }
 @container (min-width: 880px) {
-  .note-grid { columns: 1; }
+  .note-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .note-card {
-  break-inside: avoid;
+  position: relative;
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  margin: 0 0 8px;
   padding: 12px;
   text-align: left;
   border: 1px solid var(--border);
@@ -2161,6 +2164,114 @@ button.row {
   background: var(--nc-bg);
   border-color: var(--nc-bg);
 }
+/* M84: notas marcadas (segurar) e a que está sendo arrastada. */
+.note-card.marked,
+.note-item.marked {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+.note-item { position: relative; }
+.note-ok {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+}
+/* Arrastando: o lugar da nota fica tracejado, e a solta perde a marca. */
+.note-grid > .drag-hole,
+.notes-list .list > .drag-hole {
+  visibility: visible;
+  pointer-events: none;
+  border-color: transparent;
+  border-radius: 14px;
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-soft);
+}
+.note-grid > .drag-hole > *,
+.notes-list .list > .drag-hole > * { visibility: hidden; }
+.drag-float.marked,
+.drag-float .marked { outline: 0; }
+.drag-float .note-ok { display: none; }
+li.drag-float {
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+}
+/* A barra das marcadas: no celular, no lugar da barra de cima; no computador, por cima das fichas, sem empurrar a lista. */
+.sel-bar {
+  position: sticky;
+  top: 10px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  margin-bottom: -72px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.sel-bar strong {
+  min-width: 20px;
+  font-size: 1.1rem;
+}
+.sel-acts {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+.sel-bar .icon-btn {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+.sel-bar .icon-btn.active { color: var(--accent-text); }
+@media (max-width: 899px) {
+  .sel-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    margin: 0;
+    padding: 0 4px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+}
+@media (max-width: 349px) {
+  .sel-bar .icon-btn { width: 38px; }
+}
+/* M85: bolinhas de cor num menu pequeno. */
+.page-menu.color-pop {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  gap: 2px;
+  padding: 8px;
+}
+.page-menu.color-pop .color-dot {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  margin: 5px;
+  display: grid;
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--nc-bg);
+}
+.page-menu.color-pop .color-dot.none { background: var(--surface); }
+.page-menu button.danger,
+.page-menu button.danger > .icon { color: var(--red-text); }
 .note-card-title {
   font-size: 0.98rem;
   overflow-wrap: anywhere;
@@ -15858,19 +15969,81 @@ body.kb-open .fab {
     display: none !important;
   }
 }
+/* M85 (28/12): no celular, a nota aberta ocupa a tela toda, na cor dela; some o que é do app em volta. */
+@media (max-width: 899px) {
+  body.note-full .topbar,
+  body.note-full .tabbar,
+  body.note-full .fab,
+  body.note-full .bar-pull,
+  body.note-full .sticky-head {
+    display: none !important;
+  }
+  body.note-full .main {
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+  body.note-full .notes-editor {
+    min-height: 100vh;
+    min-height: 100dvh;
+    gap: 6px;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--bg);
+  }
+  body.note-full .notes-editor[class*='nc-'] { background: var(--nc-bg); }
+  body.note-full .notes-editor.typing,
+  body.note-full .notes-editor:has(.ed.editing) { padding-bottom: 80px; }
+  body.note-full .editor-bar {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    margin: 0 -14px;
+    padding-top: env(safe-area-inset-top);
+    height: calc(56px + env(safe-area-inset-top));
+    gap: 0;
+    background: inherit;
+  }
+  body.note-full .editor-bar .icon-btn,
+  body.note-full .editor-bar .back {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+  }
+  body.note-full .editor-bar .icon-btn.active { color: var(--accent-text); }
+  body.note-full .note-saved { display: none; }
+  /* Primeiro o texto; categoria, lembrete, situação da ideia e data vêm depois dele. */
+  body.note-full .v-notas .ed-content { min-height: 5em; }
+  body.note-full .ck { min-height: 0; }
+  body.note-full .note-tags { order: 1; margin-top: 14px; }
+  body.note-full .note-status { order: 2; }
+  body.note-full .note-date { order: 3; margin: 4px 0 0; font-size: 0.8rem; color: var(--text); opacity: 0.62; }
+}
+/* Janela estreita no computador: a barra de edição continua à vista, no rodapé da nota. */
+@media (max-width: 899px) and (pointer: fine) {
+  body.note-full .v-notas > .ed-bar { bottom: 8px; }
+}
 /* Celular: a barra de edição fica colada em cima do teclado enquanto digita (E42; E82 em Notas e Diário). */
 @media (max-width: 899px) and (pointer: coarse) {
-  .v-notebook:not(.editing) > .ed-bar {
+  /* C36: em Notas, no Diário e no Notebook, a barra só aparece digitando (ou com um menu dela aberto). */
+  .ed:not(.editing) > .ed-bar {
     display: none;
   }
   .ed.editing > .ed-bar,
-  body.kb-open .v-notas > .ed-bar {
+  .notes-editor.typing .v-notas > .ed-bar {
     position: fixed;
     left: 0;
     right: 0;
     top: auto;
     bottom: var(--kb, 0px);
     z-index: 40;
+    display: flex;
     flex-direction: column-reverse;
     gap: 0;
     padding: 0 0 env(safe-area-inset-bottom, 0px);
@@ -15879,7 +16052,8 @@ body.kb-open .fab {
     transition: none;
   }
   .ed.editing .ed-toolbar,
-  body.kb-open .v-notas .ed-toolbar {
+  .notes-editor[class] .v-notas .ed-toolbar {
+    flex-wrap: nowrap; /* sempre uma linha: quem rola são as ferramentas */
     border: 0;
     border-radius: 0;
     background: none;

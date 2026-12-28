@@ -29,16 +29,36 @@ export function cleanNames(raw: unknown, fallback: string[]): string[] {
 }
 
 export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Note> = {}): Note {
-  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, audios: [], ...extra };
+  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, audios: [], order: topOrder(now), ...extra };
 }
 
 export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim() && !n.audios?.length;
 
-const byPinThenDate = (a: Note, b: Note) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt);
+/** M84: fixadas primeiro; depois, a ordem escolhida. Editar uma nota não muda o lugar dela. */
+const byPinThenOrder = (a: Note, b: Note) => Number(b.pinned) - Number(a.pinned) || b.order - a.order || b.updatedAt.localeCompare(a.updatedAt);
+
+/** M84: número de quem entra em cima da lista (nota nova, arquivada, trazida de volta ou que trocou de tipo). */
+export const topOrder = (now: string): number => Date.parse(now) || 0;
+
+/**
+ * M84: `ids` é a lista na ordem nova (as que estão à vista). Elas trocam entre si os números que já tinham,
+ * então as notas de fora (outra categoria) continuam onde estavam. Fixadas e soltas se acertam em separado.
+ */
+export function orderNotes(notes: Note[], ids: string[]): Note[] {
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  const next = new Map<string, number>();
+  for (const pinned of [true, false]) {
+    const group = ids.map((id) => byId.get(id)).filter((n): n is Note => !!n && n.pinned === pinned);
+    const slots = group.map((n) => n.order).sort((a, b) => b - a);
+    for (let i = 1; i < slots.length; i++) if (slots[i] >= slots[i - 1]) slots[i] = slots[i - 1] - 0.001;
+    group.forEach((n, i) => n.order !== slots[i] && next.set(n.id, slots[i]));
+  }
+  return next.size ? notes.map((n) => (next.has(n.id) ? { ...n, order: next.get(n.id)! } : n)) : notes;
+}
 
 /** Notas à vista (não arquivadas), filtradas pela categoria ('' = todas). */
 export function visibleNotes(notes: Note[], category = ''): Note[] {
-  return notes.filter((n) => n.kind === 'nota' && !n.archived && (!category || n.category === category)).sort(byPinThenDate);
+  return notes.filter((n) => n.kind === 'nota' && !n.archived && (!category || n.category === category)).sort(byPinThenOrder);
 }
 
 /** Quantas notas à vista há em cada categoria. */
@@ -50,13 +70,13 @@ export function categoryCounts(notes: Note[]): Record<string, number> {
 
 /** Ideias à vista, separadas por situação (só os grupos com algo). */
 export function ideaGroups(notes: Note[], tag = ''): { status: IdeaStatus; label: string; items: Note[] }[] {
-  const ideas = notes.filter((n) => n.kind === 'ideia' && !n.archived && (!tag || n.category === tag)).sort(byPinThenDate);
+  const ideas = notes.filter((n) => n.kind === 'ideia' && !n.archived && (!tag || n.category === tag)).sort(byPinThenOrder);
   return IDEA_STATUSES.map((s) => ({ status: s.value, label: s.group, items: ideas.filter((n) => n.status === s.value) })).filter((g) => g.items.length);
 }
 
-/** Arquivados: ideias primeiro, depois notas, os mais recentes antes. */
+/** Arquivados: ideias primeiro, depois notas; o que acabou de ser arquivado entra em cima. */
 export function archived(notes: Note[]): { ideas: Note[]; notes: Note[] } {
-  const all = notes.filter((n) => n.archived).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const all = notes.filter((n) => n.archived).sort(byPinThenOrder);
   return { ideas: all.filter((n) => n.kind === 'ideia'), notes: all.filter((n) => n.kind === 'nota') };
 }
 
@@ -65,7 +85,7 @@ export const noteSection = (n: Note): string => (n.archived ? 'notasarq' : n.kin
 
 /** Trocar nota ↔ ideia: a categoria não serve na outra lista, então sai. */
 export function switchKind(n: Note, now: string): Note {
-  return { ...n, kind: n.kind === 'nota' ? 'ideia' : 'nota', category: '', status: 'nova', updatedAt: now };
+  return { ...n, kind: n.kind === 'nota' ? 'ideia' : 'nota', category: '', status: 'nova', order: topOrder(now), updatedAt: now };
 }
 
 /** Apagar uma categoria (ou etiqueta) tira ela das notas daquele tipo. */
@@ -150,7 +170,7 @@ export function transformNote(d: AppData, noteId: string, o: BecomeOptions, id: 
 /** A nota virou outra coisa: vai para Arquivados, com o atalho para o que foi criado. */
 export const markBecame = (d: AppData, noteId: string, kind: BecomeKind, made: string, now: string): AppData => ({
   ...d,
-  notes: d.notes.map((x) => (x.id === noteId ? { ...x, archived: true, pinned: false, became: { kind, id: made }, updatedAt: now } : x)),
+  notes: d.notes.map((x) => (x.id === noteId ? { ...x, archived: true, pinned: false, became: { kind, id: made }, order: topOrder(now), updatedAt: now } : x)),
 });
 
 /** Endereço para abrir o que a nota virou; null se já foi apagado lá. */

@@ -362,6 +362,12 @@ function useHideOnScroll(resetKey: string): boolean {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      // M85: fechou a nota e a lista voltou ao ponto em que estava: não foi o dedo que rolou.
+      if (document.body.dataset.jump) {
+        delete document.body.dataset.jump;
+        last = y;
+        return;
+      }
       const delta = y - last;
       if (y < 64) setHidden(false);
       else if (delta > 8) setHidden(true);

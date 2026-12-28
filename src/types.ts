@@ -160,6 +160,8 @@ export interface Note {
   doc: RichNode | null;
   /** M56.1: áudio da nota (hoje, um por nota). */
   audios?: AudioRef[];
+  /** M84: lugar na lista (número maior = mais em cima). Nasce com a hora da criação; arrastar troca os números entre si. */
+  order: number;
 }
 
 /** Foto guardada à parte (N9.3): o arquivo fica no aparelho e no Drive; aqui só a referência. */

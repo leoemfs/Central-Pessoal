@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { dbDelete, dbKeys } from '../../db';
 import { addCat, bookFileKey, bookKind, bookPct, bookShelves, bookWhere, moveCat, newBook, removeCat, renameCat, sizeLabel, statusChips, titleFromFile } from '../../livros';
 import type { BookStatus, StudyBook } from '../../types';
+import { PageMenuButton } from '../../PageMenu';
+import type { MenuEntry } from '../../menuItems';
 import { Chips, Field, Icon, notify, Progress, Segmented, Sheet } from '../../ui';
 import { uid } from '../../utils';
 import { useStudy } from './shared';
@@ -156,7 +158,13 @@ function CatNameSheet({ from, onClose }: { from: string | null; onClose: () => v
   );
 }
 
-type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'menu'; id: string } | { kind: 'excluir'; id: string } | { kind: 'cat'; from: string | null } | { kind: 'catmenu'; name: string } | { kind: 'catdel'; name: string };
+type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'excluir'; id: string } | { kind: 'cat'; from: string | null } | { kind: 'catmenu'; name: string } | { kind: 'catdel'; name: string };
+
+const BOOK_MENU: MenuEntry[] = [
+  { id: 'ler', label: 'Ler', icon: 'book' },
+  { id: 'editar', label: 'Editar', icon: 'edit' },
+  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true },
+];
 
 /** Aba Livros: devolve as fichas (bloco preso do topo), a estante e as ações do ⋮. */
 export function useLivros() {
@@ -194,9 +202,8 @@ export function useLivros() {
           </span>
           {b.status !== 'quero' && <Progress pct={pct} />}
         </button>
-        <button type="button" className="icon-btn st-quiet bk-more" onClick={() => setSheet({ kind: 'menu', id: b.id })} aria-label={`Opções de ${b.title}`}>
-          <Icon name="moreV" size={18} />
-        </button>
+        {/* M86: menu pequeno colado no ⋮, como no resto do app. */}
+        <PageMenuButton className="st-quiet bk-more" size={18} label={`Opções de ${b.title}`} items={BOOK_MENU} onPick={(id) => (id === 'ler' ? setReading(b.id) : setSheet({ kind: id as 'editar' | 'excluir', id: b.id }))} />
       </div>
     );
   };
@@ -265,15 +272,6 @@ export function useLivros() {
     <>
       {sheet?.kind === 'novo' && <BookSheet onClose={close} onSaved={() => reload()} />}
       {sheet?.kind === 'editar' && menuBook && <BookSheet book={menuBook} onClose={close} />}
-      {sheet?.kind === 'menu' && menuBook && (
-        <Sheet title={menuBook.title} onClose={close}>
-          <div className="list">
-            {opt('book', 'Ler', () => (close(), setReading(menuBook.id)))}
-            {opt('edit', 'Editar (título, categoria, situação)', () => setSheet({ kind: 'editar', id: menuBook.id }))}
-            {opt('trash', 'Excluir livro', () => setSheet({ kind: 'excluir', id: menuBook.id }), 'st-danger')}
-          </div>
-        </Sheet>
-      )}
       {sheet?.kind === 'excluir' && menuBook && (
         <Sheet
           title={`Excluir "${menuBook.title}"?`}
