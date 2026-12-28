@@ -103,7 +103,9 @@ test('pacote do Central Pessoal: o arquivo publicado é válido', () => {
   assert.equal(typeof p, 'object', String(p));
   const r = applyPack(emptyStudy(), p as StudyPack, '2026-11-16T10:00:00.000Z');
   assert.ok(r.added.topicos >= 8);
-  assert.equal(r.added.ciclos, 1);
+  // Um ciclo por parte publicada do curso (M75).
+  assert.ok((p as StudyPack).ciclos?.length);
+  assert.equal(r.added.ciclos, (p as StudyPack).ciclos!.length);
 });
 
 test('pacote: descrição da trilha sai sem marcas e a antiga (v0.63) é limpa ao importar de novo', () => {
