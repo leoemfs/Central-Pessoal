@@ -2,7 +2,7 @@
  * Jornada (N2.16a): Fliperama, Corrida do pet e Respira com o pet (decididos em 16/11).
  * Partidas curtas; dão fichas (só do bichinho virtual) nos primeiros 30 min do dia; recorde pessoal.
  * A Respira com o pet, completa, conta como prática de respiração 4-7-8 no Núcleo.
- * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; Siga o brilho e Trio de cristais, em `JornadaCristais.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`. Segurar um cartão muda a ordem (N2.26).
+ * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; Siga o brilho e Trio de cristais, em `JornadaCristais.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`; o Piano do pet (N2.28), em `JornadaPiano.tsx`. Segurar um cartão muda a ordem (N2.26).
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { normalizeLayout } from '../cardLayout';
@@ -13,7 +13,7 @@ import { Fullscreen, notify } from '../ui';
 import { recordSession } from '../practices';
 import { ITEMS, itemById } from '../jornada/catalog';
 import { art, artW, cloudIcon, cloudW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
-import { GLOW_W, glowSrc, PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
+import { GLOW_W, glowSrc, KEY_W, keySrc, LANE_W, laneSrc, PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
 import { hillsSrc, LAND_TOP, LAND_W, skySrc, trackSrc } from '../jornada/cenario';
 import { landscape, Px, u } from './JornadaCena';
 import { newRun, RUN_SECONDS, runJump, runMeters, runSpeed, runStep } from '../jornada/corrida';
@@ -23,6 +23,7 @@ import { load, ready, reduced, Result } from './JornadaJogoBase';
 import { Chuva, Ratinho, Toca } from './JornadaArcade';
 import { Jogo2048, Peca } from './Jornada2048';
 import { Brilho, GLOW, Trio } from './JornadaCristais';
+import { Piano } from './JornadaPiano';
 import { DAILY_MINUTES, end2048, fichas, finishGame, GAMES, keep2048, minutesLeft, type GameId, type QuickGame } from '../jornada/games';
 import type { Board } from '../jornada/g2048';
 
@@ -35,6 +36,8 @@ function cardBg(id: GameId): CSSProperties | undefined {
   if (id === 'g2048') return landscape('manha', { ground: 18, sky: 44, x: '55%' });
   if (id === 'brilho') return landscape('noite', { ground: 30, sky: 70 });
   if (id === 'trio') return landscape('tarde', { ground: 12, sky: 40, x: '55%' });
+  // As divisões das colunas ficam a partir do meio do cartão.
+  if (id === 'piano') return { backgroundImage: `url(${laneSrc()})`, backgroundPosition: `calc(50% + ${u(LANE_W / 2)}) 0`, backgroundSize: `${u(LANE_W)} auto` };
   if (id === 'pescaria')
     return {
       backgroundImage: `url(${waterSrc()}), url(${hillsSrc('manha')}), url(${skySrc('manha', 46)})`,
@@ -70,6 +73,10 @@ function CardArt({ id, pet }: { id: GameId; pet: string }) {
       </>
     );
   if (id === 'trio') return ['j:rubi', 'j:topazio', 'j:safira'].map((g, i) => <Piece key={g} id={g} x={(i - 1) * 27} y={[7, 14, 7][i]} />);
+  if (id === 'piano')
+    return (['normal', 'vez', 'normal', 'certa'] as const).map((k, i) => (
+      <Px key={i} className="jn-game-piece" src={keySrc(k)} w={KEY_W} style={{ left: `calc(50% + ${u((i - 2) * LANE_W)})`, bottom: u([38, 4, 46, -22][i]) }} />
+    ));
   if (id === 'g2048') return [4, 4, 8].map((v, i) => <Peca key={i} v={v} />);
   return (
     <>
@@ -173,6 +180,7 @@ export function Fliperama() {
       {playing === 'ratinho' && <Ratinho pet={pet} width={petW(petId)} record={state.games.records.ratinho ?? 0} onFinish={(sc, marks) => done('ratinho', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'brilho' && <Brilho pet={pet} width={petW(petId)} record={state.games.records.brilho ?? 0} onFinish={(sc, marks, secs) => done('brilho', sc, marks, secs)} onClose={() => setPlaying(null)} />}
       {playing === 'trio' && <Trio pet={pet} width={petW(petId)} record={state.games.records.trio ?? 0} onFinish={(sc, marks, secs) => done('trio', sc, marks, secs)} onClose={() => setPlaying(null)} />}
+      {playing === 'piano' && <Piano pet={pet} width={petW(petId)} record={state.games.records.piano ?? 0} onFinish={(sc, marks, secs) => done('piano', sc, marks, secs)} onClose={() => setPlaying(null)} />}
       {playing === 'g2048' && <Jogo2048 pet={pet} width={petW(petId)} saved={state.games.g2048} record={state.games.records.g2048 ?? 0} onKeep={keep} onEnd={end} onClose={() => setPlaying(null)} />}
       {playing === 'corrida' && <Corrida pet={pet} flip={petLeft} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
       {playing === 'memoria' && <Memoria owned={state.owned} record={state.games.records.memoria ?? 0} onFinish={(sc, marks) => done('memoria', sc, marks)} onClose={() => setPlaying(null)} />}

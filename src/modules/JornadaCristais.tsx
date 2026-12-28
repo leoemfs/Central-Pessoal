@@ -8,6 +8,7 @@ import { art, artW, MOON_ICON } from '../jornada/imagens';
 import { GLOW_W, glowSrc } from '../jornada/arteJogos';
 import { CRYSTALS, GLOW_CHANCES, glowNext, glowShow, glowTap, newGlow } from '../jornada/brilho';
 import { TRIO_PER_FICHA } from '../jornada/games';
+import { CRYSTAL_NOTES, playError, playNotes, wakeSound } from '../jornada/som';
 import { COLS, near, newGems, ROWS, swapped, TRIO_MOVES, trioMoves, trioShuffle, trioSwap, type Gem } from '../jornada/trio';
 import { landscape, Px, Shadow } from './JornadaCena';
 import { Intro, reduced, Result, Top, usePlayTime } from './JornadaJogoBase';
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** O pet que assiste, com um pulinho a cada acerto. */
-const Watcher = ({ pet, width, cheer }: { pet: string; width: number; cheer: number }) => (
+export const Watcher = ({ pet, width, cheer }: { pet: string; width: number; cheer: number }) => (
   <span className="jn-2048-pet">
     <Shadow w={34} />
     <Px key={cheer} className={cheer ? 'hop' : ''} src={pet} w={width} />
@@ -76,6 +77,7 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
         shown = i;
         window.clearTimeout(timer.current);
         light(i < 0 ? -1 : seq[i]);
+        if (i >= 0) playNotes([CRYSTAL_NOTES[seq[i]]], 'sino');
         if (i === 0) setNote('');
       }
       raf = requestAnimationFrame(loop);
@@ -90,6 +92,8 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
     const r = glowTap(S, i);
     window.clearTimeout(timer.current);
     light(i);
+    if (r === 'errou' || r === 'fim') playError();
+    else playNotes([CRYSTAL_NOTES[i]], 'sino');
     timer.current = window.setTimeout(() => light(-1), TAP_MS);
     if (r === 'certo') return redraw((n) => n + 1);
     if (r === 'completou') {
@@ -118,6 +122,7 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
     return () => window.removeEventListener('keydown', key);
   }, []);
   const start = () => {
+    wakeSound();
     game.current = newGlow();
     time.start();
     setNote('');
@@ -129,7 +134,7 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
   const chances = GLOW_CHANCES - S.misses;
   return (
     <Fullscreen label="Siga o brilho" className="jn-game-fs" onClose={onClose}>
-      <Top title="SIGA O BRILHO" info={playing ? `${n} cristais` : `Recorde: ${record}`} onClose={onClose} />
+      <Top title="SIGA O BRILHO" info={playing ? `${n} cristais` : `Recorde: ${record}`} sound onClose={onClose} />
       <div className="jn-game-stage jn-brilho" style={landscape('noite', { ground: 200, sky: 300 })}>
         {STARS.map(([x, y]) => (
           <i key={x} className={`jn-star${x % 2 ? '' : ' big'}`} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(x % 7) * 0.4}s` }} />
@@ -167,7 +172,7 @@ export function Brilho({ pet, width, record, onFinish, onClose }: Props) {
         {phase === 'pronto' && (
           <Intro
             title="SIGA O BRILHO"
-            text="Os cristais acendem em ordem. Olhe até o fim e depois toque neles na mesma ordem. Cada acerto põe mais um na sequência, e ela passa mais rápido. No primeiro erro, você vê tudo de novo; no segundo, acaba."
+            text="Os cristais acendem em ordem, cada um com a sua nota. Olhe até o fim e depois toque neles na mesma ordem. Cada acerto põe mais um na sequência, e ela passa mais rápido. No primeiro erro, você vê tudo de novo; no segundo, acaba."
             onStart={start}
           />
         )}

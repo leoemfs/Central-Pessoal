@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.370.0', date: '28/12', items: [
+    '**Piano do pet**, em **Jornada › Mini games**: toque nas teclas que descem e **faça a música**. Escolha entre Brilha, brilha, estrelinha, Ode à Alegria e Für Elise; ela vai acelerando. O primeiro erro tem **segunda chance**.',
+    '**Siga o brilho com som:** cada cristal tem a sua nota, e a sequência vira uma melodia.',
+    '**Botão de silenciar** no topo dos jogos com som. Vale para todos, e o app lembra. O volume é o de **mídia** do celular.',
+  ] },
   { version: '0.369.0', date: '27/12', items: [
     '**Voz nas Rotinas:** segure o **+** e diga "pular o bloco de estudos", "terminei a leitura" ou "atrasar tudo 30 minutos". Você confere antes de salvar.',
     '**Voz nas práticas:** "começar meditação", "fazer alongamento da lombar" ou "começar caminhada" abrem a prática direto. Vale também no **Escreva qualquer coisa…**.',
