@@ -122,3 +122,58 @@ export const glowSrc = (color: string) =>
       }),
     ),
   );
+
+// ---------- Piano do pet (N2.28) ----------
+
+export const KEY_W = 44;
+export const KEY_H = 58;
+/** Coluna: a tecla mais a divisão. */
+export const LANE_W = KEY_W + 2;
+export type KeyKind = 'normal' | 'vez' | 'certa' | 'erro';
+/** 4 tons da tecla (do escuro ao claro) e 2 da patinha. */
+const KEY_TONES: Record<KeyKind, [string[], string[]]> = {
+  normal: [['#171029', '#251b40', '#33265a', '#5a4690'], ['#4a3a7c', '#6a56a8']],
+  vez: [['#1c1236', '#2f2154', '#432f78', '#a78bfa'], ['#e0b010', '#fde047']],
+  certa: [['#127a3e', '#1fae58', '#3cd87a', '#a8f8c4'], ['#c8ffdc', '#ffffff']],
+  erro: [['#7a1230', '#b01c40', '#e03a58', '#ff9aa8'], ['#ffc8d0', '#ffffff']],
+};
+const PAW = ['...##...##...', '..####.####..', '..####.####..', '.#.##...##.#.', '###.......###', '###..###..###', '.#..#####..#.', '...#######...', '..#########..', '..#########..', '..#########..', '...###.###...'];
+/** Tecla escura com a patinha: luz do alto à esquerda e a frente em baixo. */
+export const keySrc = (kind: KeyKind) =>
+  once(`tecla:${kind}`, () => {
+    const [t, paw] = KEY_TONES[kind];
+    const g = shape(KEY_W, KEY_H, (x, y) => x >= 0 && y >= 0 && x < KEY_W && y < KEY_H && Math.min(x, KEY_W - 1 - x) + Math.min(y, KEY_H - 1 - y) > 2, (x, y) => {
+      if (y <= 2 || x <= 2) return t[3];
+      if (y === KEY_H - 8) return INK;
+      if (y > KEY_H - 8 || x >= KEY_W - 4) return t[0];
+      return (0.45 - (y - 3) / (KEY_H - 11)) * 1.8 > dither(x, y) ? t[2] : t[1];
+    });
+    for (let y = 0; y < PAW.length * 2; y++) for (let x = 0; x < 26; x++) if (PAW[y >> 1][x >> 1] === '#') g[12 + y][9 + x] = y > 21 || (y > 17 && x > 17) ? paw[0] : paw[1];
+    return g;
+  });
+/** Coluna de marfim, que se repete. */
+export const laneSrc = () =>
+  once('marfim', () => Array.from({ length: 64 }, (_, y) => Array.from({ length: LANE_W }, (_, x) => (x === LANE_W - 1 ? '#8c7f9c' : x === KEY_W ? '#cfc4cf' : x === 0 ? '#ffffff' : rnd(Math.floor(x / 5), y) > 0.94 ? '#e9dfdc' : '#f4ece4'))));
+
+/** Letras `#` viram pixels de `s` × `s`, com contorno e luz em cima e à esquerda. */
+function stamp(rows: string[], s: number, tone: string, light: string): Grid {
+  const on = (x: number, y: number) => x > 0 && y > 0 && rows[Math.floor((y - 1) / s)]?.[Math.floor((x - 1) / s)] === '#';
+  return Array.from({ length: rows.length * s + 2 }, (_, y) =>
+    Array.from({ length: rows[0].length * s + 2 }, (_, x) => (on(x, y) ? (on(x, y - 1) && on(x - 1, y) ? tone : light) : on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) ? INK : null)),
+  );
+}
+const NOTES = [
+  ['...####', '...#..#', '...#..#', '...#...', '...#...', '.###...', '####...', '####...', '.##....'],
+  ['..########', '..########', '..#......#', '..#......#', '..#......#', '.##.....##', '###....###', '###....###', '.#......#.'],
+];
+/** Notas que sobem do pet: colcheia (0) e duas juntas (1). */
+export const NOTE_W = [16, 22];
+export const noteSrc = (kind: 0 | 1, tone: string, light: string) => once(`nota:${kind}:${tone}`, () => stamp(NOTES[kind], 2, tone, light));
+
+const SPEAKER = ['.....#', '....##', '...###', '######', '######', '######', '...###', '....##', '.....#'];
+const WAVES = ['...#.', '....#', '.#..#', '..#.#', '..#.#', '..#.#', '.#..#', '....#', '...#.'];
+const CROSS = ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '.....', '.....'];
+/** Alto-falante do botão de silenciar. */
+export const SOUND_W = 12;
+export const soundSrc = (on: boolean) =>
+  once(`som:${on}`, () => SPEAKER.map((r, y) => [...`${r}.${(on ? WAVES : CROSS)[y]}`].map((c, x) => (c !== '#' ? null : x > 6 && !on ? '#ff8a8a' : '#f4f4f5'))));

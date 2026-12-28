@@ -1,6 +1,10 @@
-/** Peças comuns dos mini games da Jornada: o resultado da partida e as imagens dos jogos em canvas. */
-import { useRef } from 'react';
+/** Peças comuns dos mini games da Jornada: barra de cima, som, regras, resultado da partida e as imagens dos jogos em canvas. */
+import { useEffect, useRef, type ReactNode } from 'react';
+import { SOUND_W, soundSrc } from '../jornada/arteJogos';
 import { FICHA_ICON } from '../jornada/imagens';
+import { restSound, setMuted, wakeSound } from '../jornada/som';
+import { useStore } from '../store';
+import { Px } from './JornadaCena';
 
 export const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -26,8 +30,26 @@ export function usePlayTime() {
   };
 }
 
-/** Barra de cima do jogo: sair, nome e placar. */
-export function Top({ title, info, onClose }: { title: string; info: string; onClose: () => void }) {
+/** Botão de silenciar (N2.29): um só para todos os jogos, lembrado. */
+function SoundButton() {
+  const { data, update } = useStore();
+  const { mute } = data.journey.games;
+  useEffect(() => setMuted(mute), [mute]);
+  useEffect(() => restSound, []);
+  const toggle = () => {
+    setMuted(!mute);
+    if (mute) wakeSound();
+    update((d) => ({ ...d, journey: { ...d.journey, games: { ...d.journey.games, mute: !mute } } }));
+  };
+  return (
+    <button type="button" className="jn-fs-close jn-som" aria-label="Som dos jogos" aria-pressed={!mute} title={mute ? 'Ligar o som' : 'Silenciar'} onClick={toggle}>
+      <Px src={soundSrc(!mute)} w={SOUND_W} />
+    </button>
+  );
+}
+
+/** Barra de cima do jogo: sair, nome, placar e, nos jogos com som, o botão de silenciar. */
+export function Top({ title, info, sound, onClose }: { title: string; info: string; sound?: boolean; onClose: () => void }) {
   return (
     <div className="jn-game-top">
       <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
@@ -35,16 +57,18 @@ export function Top({ title, info, onClose }: { title: string; info: string; onC
       </button>
       <strong className="jn-px">{title}</strong>
       <span className="jn-px small">{info}</span>
+      {sound && <SoundButton />}
     </div>
   );
 }
 
-/** Painel com as regras, antes de começar. */
-export function Intro({ title, text, onStart }: { title: string; text: string; onStart: () => void }) {
+/** Painel com as regras (e as escolhas do jogo, em `children`), antes de começar. */
+export function Intro({ title, text, children, onStart }: { title: string; text: string; children?: ReactNode; onStart: () => void }) {
   return (
     <div className="jn-game-over">
       <strong className="jn-px">{title}</strong>
       <span>{text}</span>
+      {children}
       <div className="btn-row">
         <button type="button" className="btn primary" onClick={onStart}>
           Começar
@@ -54,8 +78,8 @@ export function Intro({ title, text, onStart }: { title: string; text: string; o
   );
 }
 
-/** `zero`: a partida acabou sem nenhum ponto (o motivo de não ter fichas é esse, e não os 30 minutos); `why`: outro motivo. */
-export function Result({ title, lines, fichas: won, record, zero, why, onAgain, onClose }: { title: string; lines: string; fichas: number; record: boolean; zero?: boolean; why?: string; onAgain: () => void; onClose: () => void }) {
+/** `zero`: a partida acabou sem nenhum ponto (o motivo de não ter fichas é esse, e não os 30 minutos); `why`: outro motivo; `other`: troca o Sair (que já está no ✕) por outra ação. */
+export function Result({ title, lines, fichas: won, record, zero, why, other, onAgain, onClose }: { title: string; lines: string; fichas: number; record: boolean; zero?: boolean; why?: string; other?: { label: string; go: () => void }; onAgain: () => void; onClose: () => void }) {
   return (
     <div className="jn-game-over">
       <strong className="jn-px">{title}</strong>
@@ -65,8 +89,8 @@ export function Result({ title, lines, fichas: won, record, zero, why, onAgain, 
         <img alt="" src={FICHA_ICON} /> {won ? `+${won} ${won === 1 ? 'ficha' : 'fichas'}` : why ? why : zero ? 'Sem pontos, sem fichas desta vez' : 'Sem fichas nesta partida (os 30 min de hoje acabaram)'}
       </span>
       <div className="btn-row">
-        <button type="button" className="btn" onClick={onClose}>
-          Sair
+        <button type="button" className="btn" onClick={other?.go ?? onClose}>
+          {other?.label ?? 'Sair'}
         </button>
         <button type="button" className="btn primary" onClick={onAgain}>
           Jogar de novo

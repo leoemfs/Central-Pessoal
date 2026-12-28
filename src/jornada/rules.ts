@@ -53,6 +53,8 @@ export interface GamesState {
   fichasSpent: number;
   /** N2.27: partida do 2048 guardada para continuar (`null` = nenhuma). */
   g2048: Saved2048 | null;
+  /** N2.29: jogos sem som (um botão só para todos). */
+  mute: boolean;
 }
 
 /** Presente de um dia de visita, já recebido. */
@@ -143,7 +145,7 @@ export function defaultJourneyState(): JourneyState {
     petNames: {},
     petStyle: {},
     gifts: [],
-    games: { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null },
+    games: { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null, mute: false },
     profile: null,
   };
 }
@@ -159,7 +161,7 @@ function normalizeGames(x: unknown): GamesState {
   // Ninguém gasta mais do que ganhou: se o gasto passa do ganho, a diferença são fichas que sumiram antes do C38.
   const before = typeof g.fichasBefore === 'number' && Number.isFinite(g.fichasBefore) ? Math.max(0, g.fichasBefore) : 0;
   const fichasBefore = Math.max(before, fichasSpent - sumFichas(plays));
-  return withPlays({ records, prizes, plays, fichasBefore, fichasSpent, sudokuDays, g2048: normalize2048(g.g2048) }, plays);
+  return withPlays({ records, prizes, plays, fichasBefore, fichasSpent, sudokuDays, g2048: normalize2048(g.g2048), mute: g.mute === true }, plays);
 }
 
 const strMap = (x: unknown, max: number): Record<string, string> =>
