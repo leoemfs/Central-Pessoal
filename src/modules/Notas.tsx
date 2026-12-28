@@ -1,20 +1,24 @@
 import { EscreverLinha } from '../EscreverLinha';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type Ref, type RefObject } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import { remove, upsert } from '../actions';
 import type { AudioRef, BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
-import { ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, type IconName } from '../ui';
-import { usePageMenu } from '../PageMenu';
+import { afterClose, ask, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, useBackToClose, type IconName } from '../ui';
+import { ColorPop, PageMenuButton, usePageMenu } from '../PageMenu';
+import type { MenuEntry } from '../menuItems';
+import { useHoldDrag } from '../holdDrag';
+import { isEditable } from '../keyboard';
+import { useDesktop } from '../wide';
 import { fromNote, noteTitle } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
 import { NotasGuideCard, NotasGuideSheet } from './NotasGuia';
 import { AreaSugs } from './Sugestoes';
 import {
   archived as archivedOf, BECOME, becameRoute, categoryCounts, transformNote, dropCategory, IDEA_STATUSES, ideaGroups, isBlankNote, newNote, noteSection, renameCategory, switchKind, visibleNotes,
-  addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem,
+  addItem, checkItems, formatRemind, fromChecklist, notePreview, remindPresets, orderNotes, removeItem, setItemText, setNoteReminder, syncNoteReminder, toChecklist, toggleItem, topOrder,
 } from '../notas';
 import { docFor, docToPlain } from '../richText';
 import { Btn, EditBar } from './estudos/EditBar';
@@ -29,6 +33,7 @@ const RichEditor = lazy(() => import('./estudos/Editor'));
 
 /**
  * Notas e Banco de ideias (M17). Telas: #/arquivo (Notas, fichas de categoria) · #/ideias (situação e etiqueta)
+ * M85: no celular, a nota aberta ocupa a tela toda (`body.note-full`). M84: segurar marca a nota (barra de ações); segurar e arrastar muda o lugar.
  * · #/notasarq (Arquivados, aberto pelo ⋮ desde o E85; o 3º espaço da barra virou Listas). Endereços de ação: <tela>/menu (+), /nova, /ideia, /audio (M56.1), /categorias, /abrir-<id> (busca).
  */
 
@@ -40,6 +45,10 @@ function formatUpdated(iso: string): string {
 }
 
 const nowISO = () => new Date().toISOString();
+/** C36: aqui a barra de edição só aparece digitando (igual ao CSS); sem digitar, cor, caixinhas e Transformar ficam no ⋮ da nota. */
+const barHides = () => window.matchMedia('(max-width: 899px) and (pointer: coarse)').matches;
+/** Quem a janela (lembrete, categoria, cor) vai mudar: a nota aberta ou as marcadas. */
+type Who = 'nota' | 'marcadas';
 
 export const NotasPage = ({ route }: ViewProps) => <NotesScreen route={route} mode="notas" />;
 export const IdeiasPage = ({ route }: ViewProps) => <NotesScreen route={route} mode="ideias" />;
@@ -54,10 +63,15 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const [cats, setCats] = useState(false);
   const [quick, setQuick] = useState('');
   const [transform, setTransform] = useState(false);
-  const [noteMenu, setNoteMenu] = useState(false);
-  const [bellPick, setBellPick] = useState(false);
+  const [bellPick, setBellPick] = useState<Who | null>(null);
   const { virar, node: virarNode } = useVirar();
-  const [catPick, setCatPick] = useState(false);
+  const [catPick, setCatPick] = useState<Who | null>(null);
+  const [colorPick, setColorPick] = useState<{ who: Who; at: HTMLElement | null } | null>(null);
+  /** M84: notas marcadas (segurar uma nota). */
+  const [sel, setSel] = useState<string[]>([]);
+  const [typing, setTyping] = useState(false);
+  const [barPop, setBarPop] = useState(false);
+  const editor = useRef<HTMLElement>(null);
   const [guide, setGuide] = useState(false);
   const [gravar, setGravar] = useState(false);
   // M56.3: Transcrever, só no computador. `textoNovo` refaz o editor, que só lê o texto ao abrir.
@@ -82,6 +96,38 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   ]);
 
   const selected = data.notes.find((n) => n.id === selectedId) ?? null;
+  const marked = data.notes.filter((n) => sel.includes(n.id));
+  const full = !useDesktop() && !!selected;
+  // M85: some tudo em volta da nota; ao fechar, a lista volta no ponto em que estava.
+  const listY = useRef(0);
+  const wasFull = useRef(false);
+  useLayoutEffect(() => {
+    document.body.classList.toggle('note-full', full);
+    const back = !full && wasFull.current;
+    wasFull.current = full;
+    if (full) {
+      // Sem isto, o navegador "restaura" a rolagem por conta própria ao voltar, depois de a lista já estar no lugar.
+      history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+    } else if (back) {
+      document.body.dataset.jump = '1';
+      window.scrollTo(0, listY.current);
+      const t = window.setTimeout(() => (history.scrollRestoration = 'auto'), 400);
+      return () => window.clearTimeout(t);
+    }
+  }, [full]);
+  useEffect(() => () => {
+    document.body.classList.remove('note-full');
+    history.scrollRestoration = 'auto';
+  }, []);
+  // A faixa do relógio do celular acompanha a cor da nota.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!full || !meta || !editor.current) return;
+    const was = meta.getAttribute('content') ?? '#000000';
+    meta.setAttribute('content', getComputedStyle(editor.current).backgroundColor);
+    return () => meta.setAttribute('content', was);
+  }, [full, selected?.color]);
   const names = mode === 'ideias' ? data.settings.ideaTags : data.settings.noteCategories;
   // A ficha escolhida pode ter sido apagada em Categorias.
   const active = filter && names.includes(filter) ? filter : '';
@@ -97,6 +143,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   useEffect(() => {
     const m = /^abrir-(.+)$/.exec(route.sub);
     if (!m) return;
+    listY.current = 0;
     setSelectedId(m[1]);
     cleanAddress(base);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,18 +152,56 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   /** Troca a nota aberta, descartando a anterior se ela ficou vazia. */
   function select(id: string | null) {
     if (selected && selected.id !== id && isBlankNote(selected)) update(remove('notes', selected.id));
+    if (!selected) listY.current = window.scrollY;
     setSelectedId(id);
+  }
+
+  /** Muda várias notas de uma vez (as marcadas). */
+  function patch(ids: string[], fn: (n: Note) => Partial<Note>) {
+    update((d) => ids.reduce((x, id) => syncNoteReminder(x, id), { ...d, notes: d.notes.map((n) => (ids.includes(n.id) ? { ...n, ...fn(n), updatedAt: nowISO() } : n)) }));
+  }
+  const toggleMark = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const many = (one: string, more: string) => (marked.length === 1 ? one : `${marked.length} ${more}`);
+
+  function pinMarked() {
+    const on = !marked.every((n) => n.pinned);
+    patch(sel, () => ({ pinned: on }));
+    setSel([]);
+    notify(on ? many('Fixada no início', 'fixadas no início') : many('Desafixada', 'desafixadas'));
+  }
+
+  function archiveMarked() {
+    const before = marked;
+    const back = mode === 'arquivados';
+    patch(sel, () => ({ archived: !back, order: topOrder(nowISO()) }));
+    if (selected && sel.includes(selected.id)) setSelectedId(null);
+    setSel([]);
+    notify(back ? many('Trazida de volta', 'trazidas de volta') : many('Foi para Arquivados', 'foram para Arquivados'), undefined, {
+      action: { label: 'Desfazer', fn: () => patch(before.map((n) => n.id), (n) => ({ archived: back, order: before.find((x) => x.id === n.id)!.order })) },
+    });
+  }
+
+  async function deleteMarked() {
+    const ids = sel;
+    const audio = marked.some((n) => n.audios?.length) ? { text: 'O áudio também é apagado deste aparelho e do seu Google Drive.' } : {};
+    const word = mode === 'notas' ? 'notas' : mode === 'ideias' ? 'ideias' : 'arquivadas';
+    if (!(await ask(marked.length === 1 ? `Excluir "${marked[0].title.trim() || 'Sem título'}"?` : `Excluir ${marked.length} ${word}?`, audio))) return;
+    update((d) => ids.reduce((x, id) => syncNoteReminder(remove('notes', id)(x), id), d));
+    if (selected && ids.includes(selected.id)) setSelectedId(null);
+    setSel([]);
   }
 
   function create(kind: NoteKind) {
     const category = (kind === 'ideia') === (mode === 'ideias') ? active : '';
     const note = newNote(uid(), kind, nowISO(), { category });
+    setSel([]);
+    if (!selected) listY.current = window.scrollY;
     if (selected && isBlankNote(selected)) update(remove('notes', selected.id));
     update(upsert('notes', note));
     const target = noteSection(note);
     if (target === base) setSelectedId(note.id);
     // Depois do useSubAction limpar o endereço desta tela.
-    else setTimeout(() => go(`${target}/abrir-${note.id}`), 0);
+    else afterClose(() => go(`${target}/abrir-${note.id}`));
   }
 
   function change(patch: Partial<Note>, typing = false) {
@@ -151,16 +236,31 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   }
 
   function remind(at: string | null) {
-    if (!selected) return;
-    const id = selected.id;
-    update((d) => setNoteReminder(d, id, at));
-    setBellPick(false);
+    const ids = bellPick === 'marcadas' ? sel : selected ? [selected.id] : [];
+    update((d) => ids.reduce((x, id) => setNoteReminder(x, id, at), d));
+    setBellPick(null);
+    if (bellPick === 'marcadas') afterClose(() => setSel([]));
     notify(at ? `Lembrete: ${formatRemind(at, todayISO())}` : 'Lembrete tirado', at ? 'Está na Agenda e vai para o Google Agenda.' : undefined);
+  }
+
+  function setCategory(c: string) {
+    if (catPick === 'nota') change({ category: selected?.category === c ? '' : c });
+    else patch(sel, () => ({ category: c }));
+    if (catPick === 'marcadas') afterClose(() => setSel([]));
+    setCatPick(null);
+  }
+
+  function setColor(color: string) {
+    if (colorPick?.who === 'nota') change({ color });
+    else {
+      patch(sel, () => ({ color }));
+      afterClose(() => setSel([]));
+    }
+    setColorPick(null);
   }
 
   async function copyText() {
     if (!selected) return;
-    setNoteMenu(false);
     const text = [selected.title.trim(), selected.checklist ? checkItems(selected.content).map((x) => `${x.done ? '☑' : '☐'} ${x.text}`).join('\n') : selected.content.trim()].filter(Boolean).join('\n\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -173,7 +273,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   function toggleArchive() {
     if (!selected) return;
     const was = selected.archived;
-    change({ archived: !was });
+    change({ archived: !was, order: topOrder(nowISO()) });
     setSelectedId(null);
     notify(was ? `Voltou para ${selected.kind === 'ideia' ? 'Ideias' : 'Notas'}` : 'Foi para Arquivados');
   }
@@ -195,6 +295,40 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     }
   }
 
+  /** M85: ⋮ da nota, em menu pequeno. O que está na barra de edição só entra aqui quando ela some (celular). */
+  const noteMenu: MenuEntry[] = !selected ? [] : [
+    { id: 'lembrar', label: 'Lembrar mais tarde', icon: 'bell' },
+    ...(barHides() ? [
+      { id: 'cor', label: 'Cor', icon: 'palette' },
+      { id: 'caixinhas', label: selected.checklist ? 'Tirar as caixinhas' : 'Caixinhas', icon: 'checkCircle' },
+    ] : []),
+    // Quem já virou algo não tem Transformar na barra: "Virar tarefa" e "Pôr na Agenda" ficam por aqui.
+    ...(barHides() || selected.became ? [{ id: 'transformar', label: 'Transformar em…', icon: 'send' }] : []),
+    { id: 'tipo', label: selected.kind === 'ideia' ? 'Virar nota comum' : 'Virar ideia', icon: selected.kind === 'ideia' ? 'note' : 'bulb' },
+    { id: 'copiar', label: 'Copiar texto', icon: 'list' },
+    { id: 'excluir', label: 'Excluir', icon: 'trash', danger: true },
+  ];
+  function noteAction(id: string) {
+    if (id === 'lembrar') setBellPick('nota');
+    else if (id === 'cor') setColorPick({ who: 'nota', at: editor.current?.querySelector<HTMLElement>('.editor-bar .page-menu-btn') ?? null });
+    else if (id === 'caixinhas') toggleChecklist();
+    else if (id === 'transformar') setTransform(true);
+    else if (id === 'tipo') toggleKind();
+    else if (id === 'copiar') void copyText();
+    else if (id === 'excluir') void del();
+  }
+
+  /** Tela cheia: tocar no espaço vazio embaixo do texto continua a escrever no fim dele. */
+  function writeAtEnd(e: MouseEvent<HTMLElement>) {
+    if (!full || e.target !== e.currentTarget) return;
+    const text = e.currentTarget.querySelector<HTMLElement>('.ed-content[contenteditable="true"]');
+    const range = window.getSelection();
+    if (!text || !range) return;
+    text.focus();
+    range.selectAllChildren(text);
+    range.collapseToEnd();
+  }
+
   function addQuick(e: FormEvent) {
     e.preventDefault();
     const title = quick.trim();
@@ -211,13 +345,13 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     return out;
   }, [data.notes, mode]);
 
-  const sections = useMemo((): { label: string | null; items: Note[] }[] => {
-    if (mode === 'notas') return [{ label: null, items: visibleNotes(data.notes, active) }];
-    if (mode === 'ideias') return ideaGroups(data.notes, active).map((g) => ({ label: `${g.label} · ${g.items.length}`, items: g.items }));
+  const sections = useMemo((): { id: string; label: string | null; items: Note[] }[] => {
+    if (mode === 'notas') return [{ id: 'notas', label: null, items: visibleNotes(data.notes, active) }];
+    if (mode === 'ideias') return ideaGroups(data.notes, active).map((g) => ({ id: g.status, label: `${g.label} · ${g.items.length}`, items: g.items }));
     const a = archivedOf(data.notes);
     return [
-      { label: a.ideas.length ? `Ideias · ${a.ideas.length}` : null, items: a.ideas },
-      { label: a.notes.length ? `Notas · ${a.notes.length}` : null, items: a.notes },
+      { id: 'ideias', label: a.ideas.length ? `Ideias · ${a.ideas.length}` : null, items: a.ideas },
+      { id: 'notas', label: a.notes.length ? `Notas · ${a.notes.length}` : null, items: a.notes },
     ].filter((s) => s.items.length);
   }, [data.notes, mode, active]);
   const total = sections.reduce((s, x) => s + x.items.length, 0);
@@ -232,13 +366,27 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
 
   return (
     <>
+      {full && <BackClose onBack={() => select(null)} />}
+      {marked.length > 0 && !full && (
+        <SelBar
+          notes={marked}
+          mode={mode}
+          onClose={() => setSel([])}
+          onPin={pinMarked}
+          onBell={() => setBellPick('marcadas')}
+          onColor={(at) => setColorPick({ who: 'marcadas', at })}
+          onCategory={() => setCatPick('marcadas')}
+          onArchive={archiveMarked}
+          onDelete={() => void deleteMarked()}
+        />
+      )}
       <PageHeader
         title={mode === 'notas' ? 'Notas' : mode === 'ideias' ? 'Ideias' : 'Arquivados'}
         tabs={
           mode === 'arquivados' ? undefined : (
             <div className="chips" role="radiogroup" aria-label={mode === 'ideias' ? 'Etiqueta' : 'Categoria'}>
               {['', ...names].map((c) => (
-                <button key={c || '_todas'} type="button" role="radio" aria-checked={active === c} className={`chip-btn${active === c ? ' on' : ''}`} onClick={() => setFilter(c)}>
+                <button key={c || '_todas'} type="button" role="radio" aria-checked={active === c} className={`chip-btn${active === c ? ' on' : ''}`} onClick={() => { setFilter(c); setSel([]); }}>
                   {c || 'Todas'} <span className="chip-count">{c ? counts[c] ?? 0 : kindTotal}</span>
                 </button>
               ))}
@@ -268,61 +416,56 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           {total === 0 ? (
             <Empty>{emptyText}</Empty>
           ) : (
-            sections.map((s, i) => (
-              <div key={s.label ?? i}>
+            sections.map((s) => (
+              <div key={s.id}>
                 {s.label && <h3 className="notes-group">{s.label}</h3>}
-                {grid ? (
-                  <div className="note-grid">
-                    {s.items.map((n) => <NoteCard key={n.id} note={n} onOpen={() => select(n.id)} />)}
-                  </div>
-                ) : (
-                <ul className="list">
-                  {s.items.map((n) => (
-                    <li key={n.id}>
-                      <button type="button" className={`note-item${n.id === selectedId ? ' on' : ''}${n.color ? ` nc-${n.color}` : ''}`} onClick={() => select(n.id)}>
-                        <span className="row-title">
-                          {n.kind === 'ideia' && <Icon name="bulb" size={14} />}
-                          {n.pinned && <Icon name="pin" size={13} />} {n.title.trim() || 'Sem título'}
-                        </span>
-                        {n.content.trim() && <span className="note-preview">{(n.checklist ? fromChecklist(n.content) : n.content).trim().slice(0, 90)}</span>}
-                        <span className="note-meta">
-                          {n.category && <Pill tone={n.kind === 'ideia' ? 'green' : 'gray'}>{n.category}</Pill>}
-                          {n.kind === 'ideia' && mode === 'arquivados' && <Pill>{IDEA_STATUSES.find((x) => x.value === n.status)?.label}</Pill>}
-                          {n.remindAt && <Pill tone="blue">🔔 {formatRemind(n.remindAt, todayISO())}</Pill>}
-                          {n.audios?.map((a) => <Pill key={a.id}><Icon name="mic" size={12} /> {clock(a.secs)}</Pill>)}
-                          <span className="muted small">{formatUpdated(n.updatedAt)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                )}
+                <NoteGroup
+                  key={grid ? 'grade' : 'lista'}
+                  items={s.items}
+                  grid={grid}
+                  mode={mode}
+                  openId={selectedId}
+                  sel={sel}
+                  onTap={(id) => (sel.length ? toggleMark(id) : select(id))}
+                  onHold={(id) => setSel((x) => (x.includes(id) ? x : [...x, id]))}
+                  onLift={() => setSel([])}
+                  onOrder={(ids) => update((d) => {
+                    const notes = orderNotes(d.notes, ids);
+                    return notes === d.notes ? d : { ...d, notes };
+                  })}
+                />
               </div>
             ))
           )}
         </aside>
 
-        <section className={`card notes-editor${selected?.color ? ` nc-${selected.color}` : ''}`}>
+        <section
+          ref={editor}
+          className={`card notes-editor${selected?.color ? ` nc-${selected.color}` : ''}${typing || barPop ? ' typing' : ''}`}
+          onFocus={(e) => setTyping(isEditable(e.target))}
+          onBlur={() => setTyping(false)}
+          onClick={writeAtEnd}
+        >
           {selected ? (
             <>
               <div className="editor-bar">
-                <button type="button" className="btn ghost small back" onClick={() => select(null)}>
-                  <Icon name="left" size={16} /> Voltar
+                <button type="button" className="btn ghost small back" onClick={() => select(null)} aria-label="Voltar">
+                  <Icon name="left" size={full ? 20 : 16} /> {!full && 'Voltar'}
                 </button>
                 <span className="muted small note-saved">{formatUpdated(selected.updatedAt)}</span>
                 <div className="row-actions">
                   <IconButton icon="pin" label={selected.pinned ? 'Desafixar' : 'Fixar no início'} active={selected.pinned} onClick={() => change({ pinned: !selected.pinned })} />
                   <IconButton icon="archive" label={selected.archived ? 'Desarquivar' : 'Arquivar'} active={selected.archived} onClick={toggleArchive} />
-                  <IconButton icon="moreV" label="Mais ações" onClick={() => setNoteMenu(true)} />
+                  <PageMenuButton items={noteMenu} onPick={noteAction} label="Mais ações" size={18} />
                 </div>
               </div>
               <input className="note-title" placeholder={selected.kind === 'ideia' ? 'Qual é a ideia?' : 'Título'} value={selected.title} onChange={(e) => change({ title: e.target.value }, true)} aria-label="Título" autoFocus={isBlankNote(selected)} />
               <div className="note-tags">
-                <button type="button" className="note-cat" onClick={() => setCatPick(true)}>
+                <button type="button" className="note-cat" onClick={() => setCatPick('nota')}>
                   <Icon name="tag" size={14} /> {selected.category || (selected.kind === 'ideia' ? 'Etiqueta' : 'Categoria')} <Icon name="down" size={14} />
                 </button>
                 {selected.remindAt && (
-                  <button type="button" className="note-bell" onClick={() => setBellPick(true)}>
+                  <button type="button" className="note-bell" onClick={() => setBellPick('nota')}>
                     <Icon name="bell" size={13} /> {formatRemind(selected.remindAt, todayISO())}
                   </button>
                 )}
@@ -332,6 +475,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                   <Segmented label="Situação da ideia" options={IDEA_STATUSES.map((s) => ({ value: s.value, label: s.label }))} value={selected.status} onChange={(status) => change({ status })} />
                 </div>
               )}
+              {full && <p className="note-date">Editada em {formatUpdated(selected.updatedAt)}</p>}
               {selected.became && <BecameBanner note={selected} />}
               {selected.audios?.map((a) => (
                 <div key={a.id}>
@@ -353,7 +497,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                     <ChecklistEditor content={selected.content} onChange={(content, typing) => change({ content }, typing)} />
                     <div className="ed v-notas">
                       <div className="ed-bar">
-                        <EditBar editor={null} variant="notas" card={card} after={boxes} onUndo={undo} action={action} />
+                        <EditBar editor={null} variant="notas" card={card} after={boxes} onUndo={undo} action={action} onPop={setBarPop} />
                       </div>
                     </div>
                   </>
@@ -381,34 +525,6 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
       </div>
       </div>
 
-      {noteMenu && selected && (
-        <Sheet title={selected.title.trim() || 'Sem título'} onClose={() => setNoteMenu(false)}>
-          <div className="quick-list">
-            <button type="button" className="tile" onClick={() => { setNoteMenu(false); setBellPick(true); }}>
-              <span className="tile-icon"><Icon name="bell" /></span>
-              <span className="tile-text"><strong>Lembrar mais tarde</strong><span className="muted">{selected.remindAt ? formatRemind(selected.remindAt, todayISO()) : 'Aviso pela Agenda e pelo Google Agenda'}</span></span>
-            </button>
-            {VIRAR_ITEMS.map((it) => (
-              <button key={it.id} type="button" className="tile" onClick={() => { setNoteMenu(false); virar(it.id, noteTitle(selected), fromNote(selected)); }}>
-                <span className="tile-icon"><Icon name={it.icon as IconName} /></span>
-                <span className="tile-text"><strong>{it.label}</strong><span className="muted">{selected.kind === 'ideia' ? 'A ideia continua aqui' : 'A nota continua aqui'}</span></span>
-              </button>
-            ))}
-            <button type="button" className="tile" onClick={() => { setNoteMenu(false); toggleKind(); }}>
-              <span className="tile-icon"><Icon name={selected.kind === 'ideia' ? 'note' : 'bulb'} /></span>
-              <span className="tile-text"><strong>{selected.kind === 'ideia' ? 'Virar nota comum' : 'Virar ideia'}</strong><span className="muted">{selected.kind === 'ideia' ? 'Vai para Notas' : 'Vai para o Banco de ideias'}</span></span>
-            </button>
-            <button type="button" className="tile" onClick={() => void copyText()}>
-              <span className="tile-icon"><Icon name="list" /></span>
-              <span className="tile-text"><strong>Copiar texto</strong></span>
-            </button>
-            <button type="button" className="tile" onClick={() => { setNoteMenu(false); del(); }}>
-              <span className="tile-icon"><Icon name="trash" /></span>
-              <span className="tile-text"><strong>Excluir</strong></span>
-            </button>
-          </div>
-        </Sheet>
-      )}
       {virarNode}
       {transcrever && selected && (
         <TranscreverSheet
@@ -421,28 +537,26 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           }}
         />
       )}
-      {bellPick && selected && <BellSheet current={selected.remindAt} onPick={remind} onClose={() => setBellPick(false)} />}
-      {catPick && selected && (
-        <Sheet title={selected.kind === 'ideia' ? 'Etiqueta da ideia' : 'Categoria da nota'} onClose={() => setCatPick(false)}>
-          <div className="quick-list">
-            {(selected.kind === 'ideia' ? data.settings.ideaTags : data.settings.noteCategories).map((c) => (
-              <button key={c} type="button" className="tile" onClick={() => { change({ category: selected.category === c ? '' : c }); setCatPick(false); }}>
-                <span className="tile-icon"><Icon name={selected.category === c ? 'check' : 'tag'} /></span>
-                <span className="tile-text"><strong>{c}</strong></span>
-              </button>
-            ))}
-            {selected.category && (
-              <button type="button" className="tile" onClick={() => { change({ category: '' }); setCatPick(false); }}>
-                <span className="tile-icon"><Icon name="x" /></span>
-                <span className="tile-text"><strong>Sem {selected.kind === 'ideia' ? 'etiqueta' : 'categoria'}</strong></span>
-              </button>
-            )}
-            <button type="button" className="tile" onClick={() => { setCatPick(false); setCats(true); }}>
-              <span className="tile-icon"><Icon name="plus" /></span>
-              <span className="tile-text"><strong>Nova ou editar</strong><span className="muted">Abre Categorias</span></span>
-            </button>
-          </div>
-        </Sheet>
+      {colorPick && (
+        <ColorPop
+          anchor={colorPick.at}
+          value={colorPick.who === 'nota' ? selected?.color ?? '' : marked.every((n) => n.color === marked[0]?.color) ? marked[0]?.color ?? null : null}
+          onPick={setColor}
+          onClose={() => setColorPick(null)}
+        />
+      )}
+      {bellPick && (bellPick === 'nota' ? selected : marked.length > 0) && (
+        <BellSheet current={bellPick === 'nota' ? selected!.remindAt : marked.length === 1 ? marked[0].remindAt : ''} onPick={remind} onClose={() => setBellPick(null)} />
+      )}
+      {catPick && (catPick === 'nota' ? selected : marked.length > 0) && (
+        <CatSheet
+          kind={catPick === 'nota' ? selected!.kind : marked[0].kind}
+          current={catPick === 'nota' ? selected!.category : marked.every((n) => n.category === marked[0].category) ? marked[0].category : ''}
+          clearable={catPick === 'nota' ? !!selected!.category : marked.some((n) => n.category)}
+          onPick={setCategory}
+          onEdit={() => swapSheet(() => { setCatPick(null); setCats(true); })}
+          onClose={() => setCatPick(null)}
+        />
       )}
 
       {menu && (
@@ -453,7 +567,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               { kind: 'nota', icon: 'note', title: 'Nova nota', hint: 'Texto livre, com categoria' },
               { kind: 'ideia', icon: 'bulb', title: 'Nova ideia', hint: 'Vai para o Banco de ideias' },
             ] as const).map((it) => (
-              <button key={it.kind} type="button" className="tile" onClick={() => { setMenu(false); create(it.kind); }}>
+              <button key={it.kind} type="button" className="tile" onClick={() => swapSheet(() => { setMenu(false); create(it.kind); })}>
                 <span className="tile-icon"><Icon name={it.icon} /></span>
                 <span className="tile-text"><strong>{it.title}</strong><span className="muted">{it.hint}</span></span>
                 <Icon name="right" size={18} />
@@ -480,7 +594,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           onClose={() => setGravar(false)}
           onSaved={(n) => {
             notify('Nota em áudio guardada', n.title || undefined);
-            if (mode === 'notas') select(n.id);
+            if (mode === 'notas') afterClose(() => select(n.id));
             // Espera a janela sair do histórico antes de trocar de tela.
             else setTimeout(() => go(`arquivo/abrir-${n.id}`), 150);
           }}
@@ -490,9 +604,10 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         <TransformSheet
           note={selected}
           onClose={() => setTransform(false)}
+          onVirar={(id) => swapSheet(() => { setTransform(false); virar(id, noteTitle(selected), fromNote(selected)); })}
           onDone={(kind) => {
             setTransform(false);
-            setSelectedId(null);
+            afterClose(() => setSelectedId(null));
             notify(`${BECOME[kind].done} ✓`, 'A nota foi para Arquivados, com o atalho.');
           }}
         />
@@ -530,7 +645,7 @@ const TRANSFORM_OPTIONS: { kind: BecomeKind; icon: 'tasks' | 'calendar' | 'cap' 
 ];
 
 /** M17 parte 2: escolher no que a nota vira; tarefa, compromisso e lista pedem um detalhe antes. */
-function TransformSheet({ note, onClose, onDone }: { note: Note; onClose: () => void; onDone: (k: BecomeKind) => void }) {
+function TransformSheet({ note, onClose, onVirar, onDone }: { note: Note; onClose: () => void; onVirar: (id: string) => void; onDone: (k: BecomeKind) => void }) {
   const { data, update } = useStore();
   const [kind, setKind] = useState<BecomeKind | null>(null);
   const [date, setDate] = useState('');
@@ -595,12 +710,27 @@ function TransformSheet({ note, onClose, onDone }: { note: Note; onClose: () => 
 
   return (
     <Sheet title="Transformar em" onClose={onClose}>
-      <p className="muted small" style={{ marginBottom: 10 }}>O texto vai junto. {note.kind === 'ideia' ? 'A ideia' : 'A nota'} vai para Arquivados, com o atalho para o que virou.</p>
+      {!note.became && (
+        <>
+          <p className="muted small" style={{ marginBottom: 10 }}>O texto vai junto. {note.kind === 'ideia' ? 'A ideia' : 'A nota'} vai para Arquivados, com o atalho para o que virou.</p>
+          <div className="quick-list">
+            {TRANSFORM_OPTIONS.map((o) => (
+              <button key={o.kind} type="button" className="tile" onClick={() => pick(o.kind)}>
+                <span className="tile-icon"><Icon name={o.icon} /></span>
+                <span className="tile-text"><strong>{BECOME[o.kind].label}</strong><span className="muted">{o.hint}</span></span>
+                <Icon name="right" size={18} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {/* M85: vieram do ⋮ da nota. Abrem a ficha completa e não arquivam nada. */}
+      <p className="muted small" style={{ margin: '6px 0' }}>{note.kind === 'ideia' ? 'A ideia continua aqui:' : 'A nota continua aqui:'}</p>
       <div className="quick-list">
-        {TRANSFORM_OPTIONS.map((o) => (
-          <button key={o.kind} type="button" className="tile" onClick={() => pick(o.kind)}>
-            <span className="tile-icon"><Icon name={o.icon} /></span>
-            <span className="tile-text"><strong>{BECOME[o.kind].label}</strong><span className="muted">{o.hint}</span></span>
+        {VIRAR_ITEMS.map((it) => (
+          <button key={it.id} type="button" className="tile" onClick={() => onVirar(it.id)}>
+            <span className="tile-icon"><Icon name={it.icon as IconName} /></span>
+            <span className="tile-text"><strong>{it.label}</strong><span className="muted">Abre a ficha com o título já escrito</span></span>
             <Icon name="right" size={18} />
           </button>
         ))}
@@ -668,11 +798,130 @@ function CategoriesSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** O voltar do celular fecha a camada de cima (a nota em tela cheia ou as marcadas), sem sair da tela. */
+function BackClose({ onBack }: { onBack: () => void }) {
+  useBackToClose(onBack);
+  return null;
+}
+
+/** M84: a barra de cima vira a das notas marcadas (modelo do Google Keep). */
+function SelBar({ notes, mode, onClose, onPin, onBell, onColor, onCategory, onArchive, onDelete }: { notes: Note[]; mode: Mode; onClose: () => void; onPin: () => void; onBell: () => void; onColor: (at: HTMLElement | null) => void; onCategory: () => void; onArchive: () => void; onDelete: () => void }) {
+  const color = useRef<HTMLSpanElement>(null);
+  const pinned = notes.every((n) => n.pinned);
+  useBackToClose(onClose);
+  return (
+    <div className="sel-bar" role="toolbar" aria-label="Notas marcadas">
+      <IconButton icon="x" label="Desmarcar" onClick={onClose} />
+      <strong aria-live="polite" aria-label={`${notes.length} ${notes.length > 1 ? 'marcadas' : 'marcada'}`}>{notes.length}</strong>
+      <span className="sel-acts">
+        <IconButton icon="pin" label={pinned ? 'Desafixar' : 'Fixar no início'} active={pinned} onClick={onPin} />
+        <IconButton icon="bell" label="Lembrar mais tarde" onClick={onBell} />
+        <span ref={color}><IconButton icon="palette" label="Cor" onClick={() => onColor(color.current)} /></span>
+        {mode !== 'arquivados' && <IconButton icon="tag" label={mode === 'ideias' ? 'Etiqueta' : 'Categoria'} onClick={onCategory} />}
+        <IconButton icon="archive" label={mode === 'arquivados' ? 'Trazer de volta' : 'Arquivar'} active={mode === 'arquivados'} onClick={onArchive} />
+        <IconButton icon="trash" label="Excluir" onClick={onDelete} />
+      </span>
+    </div>
+  );
+}
+
+/** Escolher a categoria (nota) ou etiqueta (ideia): da nota aberta ou das marcadas. */
+function CatSheet({ kind, current, clearable, onPick, onEdit, onClose }: { kind: NoteKind; current: string; clearable: boolean; onPick: (c: string) => void; onEdit: () => void; onClose: () => void }) {
+  const { data } = useStore();
+  const idea = kind === 'ideia';
+  return (
+    <Sheet title={idea ? 'Etiqueta da ideia' : 'Categoria da nota'} onClose={onClose}>
+      <div className="quick-list">
+        {(idea ? data.settings.ideaTags : data.settings.noteCategories).map((c) => (
+          <button key={c} type="button" className="tile" onClick={() => onPick(c)}>
+            <span className="tile-icon"><Icon name={current === c ? 'check' : 'tag'} /></span>
+            <span className="tile-text"><strong>{c}</strong></span>
+          </button>
+        ))}
+        {clearable && (
+          <button type="button" className="tile" onClick={() => onPick('')}>
+            <span className="tile-icon"><Icon name="x" /></span>
+            <span className="tile-text"><strong>Sem {idea ? 'etiqueta' : 'categoria'}</strong></span>
+          </button>
+        )}
+        <button type="button" className="tile" onClick={onEdit}>
+          <span className="tile-icon"><Icon name="plus" /></span>
+          <span className="tile-text"><strong>Nova ou editar</strong><span className="muted">Abre Categorias</span></span>
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * M84: grade em que cada cartão tem a sua altura, na ordem da lista (esquerda, direita, esquerda…).
+ * Cada um ocupa tantas linhas de 2 px quantas a altura dele pede; as colunas do CSS embaralhavam tudo ao arrastar.
+ */
+const ROW = 2;
+const GAP = 8;
+function useMasonry(box: RefObject<HTMLElement | null>, on: boolean, ids: string) {
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !on) return;
+    const cards = [...el.querySelectorAll<HTMLElement>(':scope > [data-drag-id]')];
+    const fit = () => {
+      const heights = cards.map((c) => c.offsetHeight);
+      // Lista escondida (nota aberta no celular): guarda as medidas que já tinha.
+      cards.forEach((c, i) => heights[i] && (c.style.gridRowEnd = `span ${Math.ceil((heights[i] + GAP) / ROW)}`));
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    cards.forEach((c) => watch.observe(c));
+    return () => watch.disconnect();
+  }, [on, ids]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Um grupo da lista (Notas; em Ideias, cada situação): segurar marca, segurar e arrastar muda o lugar dentro do grupo. */
+function NoteGroup({ items, grid, mode, openId, sel, onTap, onHold, onLift, onOrder }: { items: Note[]; grid: boolean; mode: Mode; openId: string | null; sel: string[]; onTap: (id: string) => void; onHold: (id: string) => void; onLift: () => void; onOrder: (ids: string[]) => void }) {
+  const byId = new Map(items.map((n) => [n.id, n]));
+  const drag = useHoldDrag(items.map((n) => n.id), onOrder, { onHold, onLift, canSwap: (a, b) => byId.get(a)?.pinned === byId.get(b)?.pinned });
+  useMasonry(drag.ref, grid, items.map((n) => n.id).sort().join());
+  const list = drag.order.map((id) => byId.get(id)).filter((n): n is Note => !!n);
+  const state = (n: Note) => `${n.color ? ` nc-${n.color}` : ''}${sel.includes(n.id) ? ' marked' : ''}`;
+  const pressed = (n: Note) => (sel.length ? sel.includes(n.id) : undefined);
+  const hole = (n: Note) => (drag.dragId === n.id ? ' drag-hole' : '');
+  if (grid)
+    return (
+      <div className="note-grid drag-box" ref={drag.ref}>
+        {list.map((n) => <NoteCard key={n.id} note={n} className={`hold-drag${state(n)}${hole(n)}`} pressed={pressed(n)} onOpen={() => onTap(n.id)} />)}
+      </div>
+    );
+  return (
+    <ul className="list drag-box" ref={drag.ref as unknown as Ref<HTMLUListElement>}>
+      {list.map((n) => (
+        <li key={n.id} data-drag-id={n.id} className={`hold-drag${hole(n)}`}>
+          <button type="button" className={`note-item${n.id === openId ? ' on' : ''}${state(n)}`} aria-pressed={pressed(n)} onClick={() => onTap(n.id)}>
+            <span className="row-title">
+              {n.kind === 'ideia' && <Icon name="bulb" size={14} />}
+              {n.pinned && <Icon name="pin" size={13} />} {n.title.trim() || 'Sem título'}
+            </span>
+            {n.content.trim() && <span className="note-preview">{(n.checklist ? fromChecklist(n.content) : n.content).trim().slice(0, 90)}</span>}
+            <span className="note-meta">
+              {n.category && <Pill tone={n.kind === 'ideia' ? 'green' : 'gray'}>{n.category}</Pill>}
+              {n.kind === 'ideia' && mode === 'arquivados' && <Pill>{IDEA_STATUSES.find((x) => x.value === n.status)?.label}</Pill>}
+              {n.remindAt && <Pill tone="blue">🔔 {formatRemind(n.remindAt, todayISO())}</Pill>}
+              {n.audios?.map((a) => <Pill key={a.id}><Icon name="mic" size={12} /> {clock(a.secs)}</Pill>)}
+              <span className="muted small">{formatUpdated(n.updatedAt)}</span>
+            </span>
+            {sel.includes(n.id) && <span className="note-ok"><Icon name="check" size={14} /></span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** M51: cartão da grade (cor, começo do texto ou itens que faltam, sino). */
-function NoteCard({ note: n, onOpen }: { note: Note; onOpen: () => void }) {
+function NoteCard({ note: n, className, pressed, onOpen }: { note: Note; className: string; pressed?: boolean; onOpen: () => void }) {
   const p = notePreview(n);
   return (
-    <button type="button" className={`note-card${n.color ? ` nc-${n.color}` : ''}`} onClick={onOpen}>
+    <button type="button" data-drag-id={n.id} className={`note-card ${className}`} aria-pressed={pressed} onClick={onOpen}>
+      {pressed && <span className="note-ok"><Icon name="check" size={14} /></span>}
       {(n.title.trim() || n.pinned || n.kind === 'ideia') && (
         <strong className="note-card-title">
           {n.kind === 'ideia' && <Icon name="bulb" size={14} />}

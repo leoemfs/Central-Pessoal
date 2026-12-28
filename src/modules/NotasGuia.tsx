@@ -26,7 +26,7 @@ export const NOTAS_STEPS: GuideStep[] = [
     icon: 'edit',
     title: 'Cor, formato e caixinhas',
     text: [
-      'Na nota aberta, a barra de ferramentas tem a **cor do cartão**, negrito, itálico, realce e lista. Ela rola para o lado, e o **desfazer** fica sempre à mostra.',
+      'Digitando, aparece a barra com a **cor do cartão**, negrito, itálico, realce e lista. Ela rola para o lado, e o **desfazer** fica sempre à mostra. No celular, sem digitar, a cor e as caixinhas ficam no **⋮** da nota.',
       '**Caixinhas** transforma cada linha num item para marcar. Toque de novo e volta a ser texto.',
     ],
   },
@@ -34,7 +34,8 @@ export const NOTAS_STEPS: GuideStep[] = [
     icon: 'bell',
     title: 'Fixar, lembrar e arquivar',
     text: [
-      'No topo da nota: o **alfinete** deixa ela em primeiro, e a **caixa** arquiva. As arquivadas ficam no **⋮ › Arquivados** e podem voltar.',
+      '**Segure uma nota** na lista para marcar: o topo mostra fixar, lembrar, cor, categoria, arquivar e excluir. **Segure e arraste** para mudar o lugar dela.',
+      'Dentro da nota, o **alfinete** deixa ela em primeiro, e a **caixa** arquiva. As arquivadas ficam no **⋮ › Arquivados** e podem voltar.',
       'No ⋮ da nota: **Lembrar mais tarde** (o aviso entra na Agenda), copiar o texto, virar ideia e excluir.',
     ],
     to: 'Ver os arquivados',
@@ -44,8 +45,8 @@ export const NOTAS_STEPS: GuideStep[] = [
     icon: 'send',
     title: 'Transformar e virar tarefa',
     text: [
-      '**Transformar**, à direita na barra de ferramentas, faz da nota uma tarefa, um compromisso, um notebook, uma lista ou uma meta. O texto vai junto, e a nota vai para Arquivados.',
-      'Quer manter a nota aqui? No ⋮ dela, use **Virar tarefa** ou **Pôr na Agenda**.',
+      '**Transformar**, na barra de ferramentas ou no **⋮** da nota, faz dela uma tarefa, um compromisso, um notebook, uma lista ou uma meta. O texto vai junto, e a nota vai para Arquivados.',
+      'Quer manter a nota aqui? No fim da mesma janela, use **Virar tarefa** ou **Pôr na Agenda**.',
     ],
   },
   {

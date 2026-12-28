@@ -5,6 +5,14 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.372.0', date: '28/12', items: [
+    '**Nota em tela cheia**, no celular: ela preenche a tela, com a cor dela. Categoria, lembrete e data ficam no fim do texto.',
+    '**Segure uma nota** para marcar e fixar, lembrar, trocar a cor ou a categoria, arquivar ou excluir. Toque em outras para marcar mais.',
+    '**Segure e arraste** para pôr as notas na sua ordem. Editar uma nota não a leva mais para o topo.',
+    '**Barra de edição** em **Notas** e no **Diário**: só aparece digitando, em uma linha, presa no teclado. Sem digitar, cor, caixinhas e Transformar ficam no **⋮** da nota.',
+    '**Virar tarefa** e **Pôr na Agenda** agora ficam em **Transformar em…**.',
+    '**Livros:** o ⋮ de cada livro abre um menu pequeno, colado no botão.',
+  ] },
   { version: '0.371.1', date: '28/12', items: [
     '**Importar curso:** o botão verde mostra o nome inteiro do curso, mesmo quando ele é comprido.',
   ] },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archived, categoryCounts, cleanNames, dropCategory, ideaGroups, newNote, noteSection, renameCategory, switchKind, visibleNotes } from './notas.ts';
+import { archived, categoryCounts, cleanNames, dropCategory, ideaGroups, newNote, noteSection, orderNotes, renameCategory, switchKind, visibleNotes } from './notas.ts';
 import { normalize } from './data.ts';
 
 const T = '2026-11-18T10:00:00.000Z';
@@ -191,4 +191,23 @@ test('M52: lembrete vira compromisso com 🔔 que abre a nota, avisa na hora e s
   // Nota apagada: o lembrete sai.
   assert.equal(syncNoteReminder({ ...d, notes: [] }, 'a').events.length, 0);
   assert.equal(setNoteReminder(d, 'a', null).events.length, 0);
+});
+
+test('M84: ordem das notas (padrão pela data, nova em cima, editar não muda o lugar)', () => {
+  const d = normalize({ notes: [{ id: 'velha', updatedAt: '2026-11-01T00:00:00.000Z' }, { id: 'nova', updatedAt: '2026-11-10T00:00:00.000Z' }] });
+  assert.deepEqual(visibleNotes(d.notes).map((x) => x.id), ['nova', 'velha']);
+  const edited = d.notes.map((x) => (x.id === 'velha' ? { ...x, content: 'mexi', updatedAt: '2026-12-01T00:00:00.000Z' } : x));
+  assert.deepEqual(visibleNotes(edited).map((x) => x.id), ['nova', 'velha']);
+  assert.deepEqual(visibleNotes([...edited, n('recem')]).map((x) => x.id), ['recem', 'nova', 'velha']);
+});
+
+test('M84: arrastar troca só as que estão à vista; fixadas seguem em cima; empate vira ordem certa', () => {
+  const at = (id: string, day: string, extra: Parameters<typeof newNote>[3] = {}) => newNote(id, 'nota', `2026-11-${day}T00:00:00.000Z`, extra);
+  const list = [at('a', '05', { category: 'X' }), at('b', '04'), at('c', '03', { category: 'X' }), at('d', '02', { category: 'X' }), at('p', '01', { pinned: true })];
+  // Filtro X à vista (a, c, d): d vai para o começo; b continua entre a 1ª e a 2ª.
+  const moved = orderNotes(list, ['d', 'a', 'c']);
+  assert.deepEqual(visibleNotes(moved).map((x) => x.id), ['p', 'd', 'b', 'a', 'c']);
+  assert.equal(orderNotes(list, ['a', 'c', 'd']), list);
+  const tie = [n('x'), n('y'), n('z')];
+  assert.deepEqual(visibleNotes(orderNotes(tie, ['z', 'x', 'y'])).map((x) => x.id), ['z', 'x', 'y']);
 });

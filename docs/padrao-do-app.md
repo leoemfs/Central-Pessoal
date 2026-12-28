@@ -20,6 +20,9 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 - [ ] **Caminho com até dois níveis**: "Nível de cima / Tela". A tela informa o nome com `usePageTitle`, `usePagePath` ou, em Estudos, `Path` (com o `to` de cada nível).
 - [ ] **Nível de cima tocável** (E46): o nome cinza leva até ele. É automático na barra de cima quando a tela informa o nível de cima (ferramenta do módulo, tela de dentro, Configurações, `Path` com `to`). Tela nova de dentro: confira que tocar no nome cinza leva ao lugar certo.
 - [ ] **⋮ no canto direito só se houver ações extras** (`usePageMenu` em `src/PageMenu.tsx`): Personalizar cartões primeiro, ações da tela, **busca sempre por último**. Nada de lupa ou lápis soltos no topo. Ação que ocupa espaço e não é essencial vai para o ⋮.
+- [ ] **⋮ de um item** (nota, livro): menu pequeno colado no botão (`PageMenuButton`), nunca janela de baixo; Excluir por último, com `danger`.
+- [ ] **Exceção da nota aberta (M85, 28/12):** no celular, a nota ocupa a tela toda, sem a barra de cima do app (`body.note-full`). Não repetir em outras telas sem o Leonardo pedir.
+- [ ] **Segurar um item (M84, 28/12):** marca e abre a barra das marcadas; segurar e arrastar muda o lugar (`useHoldDrag` com `onHold`/`onLift`). Hoje em Notas; tela nova só se pedir.
 - [ ] **Sino dos avisos** (E70, 09/12) aparece sozinho em todas as telas, à esquerda do ⋮ (`NoticeBell` em `App.tsx`); a partir de 1000 px ele sai do topo e as Notificações ficam na coluna da direita (E87, `NoticeColumn`); não precisa fazer nada na tela nova.
 
 ### Mês e calendário
@@ -45,6 +48,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 ### Texto
 - [ ] Campo curto (título, valor): campo simples. Texto longo: o **editor único** (`estudos/Editor.tsx` + `EditBar.tsx`, E82), o mesmo de Notas, Diário e Notebook: uma linha de ferramentas que rola, desfazer fixo e a ação do módulo à direita.
 - [ ] Digitando no celular, a barra de baixo e o + somem sozinhos (`src/keyboard.ts`).
+- [ ] **Barra de edição só digitando (C36, 28/12):** no celular ela aparece com o teclado, em uma linha, e some com ele (no Notebook, fica até o Salvar). O que está só nela precisa de outro caminho sem digitar (em Notas, o ⋮ da nota). A página encolhe com o teclado: o que fica preso embaixo usa `bottom: var(--kb, 0px)`, sem refazer conta enquanto a tela desliza.
 
 ### Visual
 - [ ] **Confirmação (C26, 23/12):** nunca `confirm` do navegador; usar `await ask('Excluir "X"?', { text, yes })` de `src/ui.tsx`. Título = a pergunta; `text` = o que acontece depois; botão com o nome da ação; vermelho no que apaga ou substitui dados, `safe: true` no resto.
