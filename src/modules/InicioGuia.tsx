@@ -21,6 +21,7 @@ export const INICIO_STEPS: GuideStep[] = [
       '**Marcar o que já existe:** "paguei a luz", "paguei a fatura do Nubank", "meta de água", "remédio 6:30", "tomei o remédio", "marcar leitura".',
       'Nas **Rotinas**: "pular o bloco de estudos", "terminei a leitura", "atrasar tudo 30 minutos". Nas **práticas**: "começar meditação", "fazer alongamento da lombar" (a prática abre direto).',
       'Sem internet, o app oferece gravar uma **nota em áudio**.',
+      '**Para treinar sem salvar nada:** Como usar o app › **Falar com o app**. Lá fica também a lista de frases que ele entende.',
       'Falando, o app mostra **O que entendi** antes de salvar: **Salvar**, **Corrigir** ou **Cancelar**. **Trocar** muda o tipo (despesa, entrada, tarefa, compromisso, nota, diário, água ou lista).',
       'Só falar precisa de internet: quem transforma a fala em texto é o navegador (no Chrome, o serviço do Google). O app só ouve durante o gesto.',
     ],

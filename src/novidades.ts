@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.376.0', date: '28/12', items: [
+    '**Treinar a voz**, em **Como usar o app**: segure o **+**, fale e veja o que o app entendeu. **Nada é salvo.** Sem microfone ou sem internet, dá para treinar escrevendo.',
+    '**Frases que eu entendo:** a lista por assunto, com os nomes das suas contas, cartões, remédios e hábitos. Toque numa frase para treinar com ela.',
+    'Falou e virou **nota** sem querer? O cartão tem um link para as frases que o app entende.',
+    '**Quem é novo** aprende a falar com o app no tutorial da barra.',
+  ] },
   { version: '0.375.0', date: '28/12', items: [
     '**Jornada com o menu ⋮** no topo, em todas as telas dela: **Mudar aparência**, **Refazer a entrevista**, ligar ou desligar a **chuva**, **Pausar a Jornada** e **Buscar em tudo**. Antes, ficavam no fim da **Ficha**.',
     '**Pausar a Jornada** agora pergunta antes, para não pausar sem querer.',
