@@ -12,6 +12,12 @@ export const NOVIDADES: Novidade[] = [
     'Faltou só a **categoria** do gasto? Toque nela ali mesmo, no cartão, e salve.',
     '**Cancelar a fala** ficou fácil: **deslize o dedo um pouco para o lado** e solte. Não precisa mais ir até o **✕**.',
   ] },
+  { version: '0.373.0', date: '28/12', items: [
+    '**Estudar com o Claude**, sem chave paga: em cada tópico de **Estudos**, embaixo do texto, há 3 botões. O app monta o pedido, você confere, copia, cola no Claude e traz a resposta de volta.',
+    '**Explicar mais fácil:** a explicação simples vai para o fim do texto do tópico.',
+    '**Criar perguntas:** você marca quais quer, e elas entram no **Revisar**. Agora cabem **6 perguntas por tópico** (eram 3).',
+    '**Corrigir minha explicação:** mostra o que está certo e o que faltou. Fica na folha **Concluí** e aparece no **Revisar**.',
+  ] },
   { version: '0.372.0', date: '28/12', items: [
     '**Nota em tela cheia**, no celular: ela preenche a tela, com a cor dela. Categoria, lembrete e data ficam no fim do texto.',
     '**Segure uma nota** para marcar e fixar, lembrar, trocar a cor ou a categoria, arquivar ou excluir. Toque em outras para marcar mais.',

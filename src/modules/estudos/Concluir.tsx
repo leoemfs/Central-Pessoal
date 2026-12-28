@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { fixIsCurrent } from '../../estudarClaude';
 import { explainPrompt, MAX_QUESTIONS } from '../../revisar';
 import type { StudyPage } from '../../types';
 import { Field, Icon, Sheet } from '../../ui';
+import { FixParts } from './EstudarClaude';
 import { QuizBlock } from './Quiz';
 
 type Row = { id?: string; q: string; a: string };
@@ -9,10 +11,11 @@ type Row = { id?: string; q: string; a: string };
 /**
  * M72b: folha "Concluí" (prévia https://claude.ai/artifact/4QqX3ZyWCWLXz5wQYLKiwN).
  * 1. Explique com suas palavras (vira a resposta nas revisões).
- * 2. De 1 a 3 perguntas do tópico, com resposta curta, que voltam no Revisar.
+ * 2. Até 6 perguntas do tópico, com resposta curta, que voltam no Revisar.
  * "Pular" conclui sem guardar nada; com `editing`, só guarda (o tópico já está concluído).
  * M72c: com questionário do curso, ele aparece como 2 (as perguntas viram 3). As perguntas que vieram do curso
  * já chegam preenchidas e entram no Revisar ao concluir.
+ * M82: a correção do Claude, se houver, fica embaixo da explicação.
  */
 export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyPage; editing?: boolean; onClose: () => void; onSave: (explain: string | null, rows: Row[], quizDone: boolean) => void }) {
   const auto = explainPrompt(page.name);
@@ -46,6 +49,12 @@ export function ConcluirSheet({ page, editing, onClose, onSave }: { page: StudyP
         <Field label="1. Explique com suas palavras" hint="Em 2 ou 3 frases, como se fosse para um amigo. Vira a sua resposta nas revisões.">
           <textarea className="input" rows={3} value={explain} onChange={(e) => setExplain(e.target.value)} placeholder="Ex.: Procura um valor na 1ª coluna e devolve o que está na mesma linha…" />
         </Field>
+        {page.fix && (
+          <div className="field">
+            <span className="field-label">Correção do Claude{fixIsCurrent(page) ? '' : ' (da explicação anterior)'}</span>
+            <FixParts fix={page.fix} />
+          </div>
+        )}
         {page.quiz.length > 0 && <QuizBlock items={page.quiz} label="2. Questionário do curso" onFinish={() => setQuizDone(true)} />}
         <div className="field">
           <span className="field-label">{page.quiz.length > 0 ? 3 : 2}. Perguntas para revisar (até {MAX_QUESTIONS})</span>

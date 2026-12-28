@@ -23149,3 +23149,140 @@ html.tablet .so-mouse {
     line-height: 1.5;
   }
 }
+
+/* M82: Estudar com o Claude (cartão no tópico, folha dos 3 botões e a correção) */
+.cl-card {
+  border-color: var(--accent);
+}
+.cl-card .row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cl-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.cl-sheet p {
+  margin: 0;
+}
+.cl-sheet hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 6px 0;
+}
+.cl-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.cl-step .st-step-n {
+  background: var(--raised-2);
+  color: var(--text);
+}
+.cl-step .st-step-n.done {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.cl-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  border: 1px solid var(--raised-border);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cl-box p {
+  margin: 0;
+  white-space: pre-line;
+}
+.cl-easy > ul,
+.cl-easy > ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.cl-easy pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.cl-lab {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cl-lab.green {
+  color: var(--green-text);
+}
+.cl-lab.orange {
+  color: var(--orange-text);
+}
+.cl-lab.blue {
+  color: var(--blue-text);
+}
+.cl-qs {
+  gap: 0;
+  padding: 2px 14px;
+}
+.cl-q {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cl-q + .cl-q {
+  border-top: 1px solid var(--border);
+}
+.cl-q strong,
+.cl-q small {
+  display: block;
+  line-height: 1.35;
+}
+.cl-q strong {
+  font-weight: 600;
+}
+.cl-q small {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+.cl-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.6px solid var(--border-strong);
+}
+.cl-q[aria-checked='true'] .cl-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.cl-error {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--red-soft);
+  font-size: 0.88rem;
+}
+.st-rev-answer .cl-rev {
+  gap: 2px;
+  margin-top: 4px;
+  border-color: var(--accent);
+}

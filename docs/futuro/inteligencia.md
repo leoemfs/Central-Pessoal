@@ -1,6 +1,6 @@
 # App mais inteligente (M53 + M55)
 
-> Situação: **M53 pronto em 26/12**: M53.0 (v0.352.0), M53.1 (v0.353.0), M53.2 (v0.354.0) e M53.3 (v0.355.0). Falta o M55 (assistente com IA), só uma ideia. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
+> Situação: **M53 pronto em 26/12**: M53.0 (v0.352.0), M53.1 (v0.353.0), M53.2 (v0.354.0) e M53.3 (v0.355.0). Falta o M55 (assistente com IA), só uma ideia: o teste dele é o **M82** (v0.373.0), que conta os pedidos do mês no cartão **Estudar com o Claude**. Pedido do Leonardo: "o app deve ir conhecendo o usuário, ajustando-se de acordo com os hábitos que ele mais faz e mais gosta. Eu gostaria de trazer uma inteligência maior para o app."
 > **Afeta:** todos os módulos (lê os dados), Início (cartão Sugestões), Rotinas (M54), Revisão semanal, Configurações (privacidade).
 
 ## Dois níveis de inteligência

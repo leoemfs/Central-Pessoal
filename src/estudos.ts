@@ -7,7 +7,7 @@
 import { renameCourses } from './nomeCursos.ts';
 import { normalizeFiles } from './attachments.ts';
 import { normalizeAudios } from './audio.ts';
-import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyMap, StudyNotebook, StudyPage, StudyProject, StudyQuestion, StudyQuizItem, StudyStatus } from './types.ts';
+import type { MapNode, RichNode, SourceKind, StudyBlock, StudyCycle, StudyData, StudyFix, StudyMap, StudyNotebook, StudyPage, StudyProject, StudyQuestion, StudyQuizItem, StudyStatus } from './types.ts';
 import { defaultFocusPrefs, focusMinutes, normalizeFocus, normalizeFocusPrefs } from './foco.ts';
 import { CATALOG, slug, type CatMap, type CatSource, type CatTopic } from './estudosCatalogo.ts';
 import { fromBranches, normalizeMapRoot } from './mapas.ts';
@@ -38,7 +38,7 @@ export const nextStatus = (s: StudyStatus): StudyStatus => (s === 'afazer' ? 'an
 export const MUSIC_CATS = ['Foco', 'Leitura', 'Aulas'];
 
 export function emptyStudy(): StudyData {
-  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], wishes: [], wishCats: [...WISH_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], books: [], bookCats: [], bookShut: [], nbCats: [], nbShut: [] };
+  return { archived: [], areas: [], themes: [], tracks: [], cycles: [], notebooks: [], sources: [], music: [], musicCats: [...MUSIC_CATS], wishes: [], wishCats: [...WISH_CATS], maps: [], packs: [], tutorialOff: false, collections: [], libView: 'grade', schedule: emptySchedule(), focus: [], focusPrefs: defaultFocusPrefs(), reviewDays: [], askDays: [], books: [], bookCats: [], bookShut: [], nbCats: [], nbShut: [] };
 }
 
 // ---------- Biblioteca (catálogo + pessoal) ----------
@@ -396,6 +396,13 @@ function pageContent(s: Rec): { doc: RichNode; sourceIds: string[] } {
 }
 
 /** M72b: perguntas do Revisar (passo entre 0 e 4; sem data, volta hoje). */
+/** M82: correção da explicação; sem nada escrito, não há correção. */
+function normalizeFix(raw: unknown): StudyFix | null {
+  if (!isRec(raw)) return null;
+  const fix = { of: str(raw.of), ok: str(raw.ok), miss: str(raw.miss), tip: str(raw.tip) };
+  return fix.ok || fix.miss ? fix : null;
+}
+
 function normalizeQuestions(raw: unknown): StudyQuestion[] {
   const today = todayISO();
   return (Array.isArray(raw) ? raw.filter(isRec) : [])
@@ -472,6 +479,7 @@ export function normalizeStudy(raw: unknown): StudyData {
           quizDone: typeof s.quizDone === 'string' ? s.quizDone : null,
           files: normalizeFiles(s.files),
           audios: normalizeAudios(s.audios),
+          fix: normalizeFix(s.fix),
           updatedAt: str(s.updatedAt, str(n.updatedAt, now)),
         })),
         log: Array.isArray(n.log) ? n.log.filter((l): l is { at: string; text: string } => isRec(l) && typeof l.at === 'string' && typeof l.text === 'string') : [],
@@ -510,6 +518,7 @@ export function normalizeStudy(raw: unknown): StudyData {
     focus: normalizeFocus(r.focus),
     focusPrefs: normalizeFocusPrefs(r.focusPrefs),
     reviewDays: [...new Set(strs(r.reviewDays))].sort(),
+    askDays: strs(r.askDays).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort(),
     books: normalizeBooks(r.books),
     bookCats: [...new Set(strs(r.bookCats).map((c) => c.trim()).filter(Boolean))],
     bookShut: [...new Set(strs(r.bookShut))],
