@@ -642,6 +642,12 @@ button {
 .btn.block {
   width: 100%;
 }
+/* Botão com nome escrito por alguém (ex.: nome do curso): quebra a linha em vez de passar das bordas (C43). */
+.btn.quebra {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .btn.pill-shape {
   border-radius: 999px;
 }

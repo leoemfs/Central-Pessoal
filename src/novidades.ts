@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.371.1', date: '28/12', items: [
+    '**Importar curso:** o botão verde mostra o nome inteiro do curso, mesmo quando ele é comprido.',
+  ] },
   { version: '0.371.0', date: '28/12', items: [
     '**Música nos mini games:** em **Jornada › Mini games**, cada jogo ganhou a sua, baixinha e no clima dele: animada na Corrida, travessa no Ratinho, calma no Sudoku. A da **Chuva de petiscos** acelera junto com o jogo.',
     '**Respira com o pet:** um som suave que abre quando você inspira e fecha quando solta o ar.',
