@@ -521,7 +521,7 @@ test('N2.18a: mini games dão fichas (não ouro), só nos primeiros 30 min do di
   const old = normalizeJourney({ games: { records: {}, prizes: [{ day: '2026-11-10', game: 'corrida', gold: 14 }] } });
   assert.equal(wallet({ ...d, journey: old }, old, '2026-11-16').gold - wallet(d, d.journey, '2026-11-16').gold, 14);
   assert.equal(fichas({ ...r4.state, games: { ...r4.state.games, fichasSpent: 4 } }), 8);
-  assert.deepEqual(normalizeJourney({}).games, { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null });
+  assert.deepEqual(normalizeJourney({}).games, { records: {}, prizes: [], plays: [], fichasBefore: 0, fichasSpent: 0, sudokuDays: [], g2048: null, mute: false });
 });
 
 test('abrir todos: mesmo resultado que abrir um por um, sem abrir duas vezes', () => {

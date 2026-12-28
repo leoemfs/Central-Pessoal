@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Fullscreen } from '../ui';
 import { art, artW } from '../jornada/imagens';
 import { BODY, HOLES, miceStep, miceTap, MOUSE_SECONDS, newMice, newRain, RAIN_POINTS, RAIN_SECONDS, rainStep, type Critter, type DropKind, type Hole } from '../jornada/arcade';
+import { RAIN_RATE } from '../jornada/trilhas';
 import { landscape, Px, Shadow } from './JornadaCena';
 import { Intro, load, ready, reduced, Result, Top } from './JornadaJogoBase';
 
@@ -171,7 +172,7 @@ export function Chuva({ pet, flip, record, onFinish, onClose }: { pet: string; f
   };
   return (
     <Fullscreen label="Chuva de petiscos" className="jn-game-fs" onClose={onClose}>
-      <Top title="CHUVA DE PETISCOS" info={phase === 'jogando' ? `${hud.left} s · ${hud.score} pts` : `Recorde: ${record}`} onClose={onClose} />
+      <Top title="CHUVA DE PETISCOS" info={phase === 'jogando' ? `${hud.left} s · ${hud.score} pts` : `Recorde: ${record}`} music="chuva" playing={phase === 'jogando'} rate={phase === 'jogando' ? 1 + RAIN_RATE * (1 - hud.left / RAIN_SECONDS) : 1} onClose={onClose} />
       <div className="jn-game-stage jn-chuva" style={landscape('manha', { ground: 64, sky: 300 })} onPointerDown={drag} onPointerMove={drag}>
         <Px className="jn-cloud c1" src={art('e:nuvem1')} w={artW('e:nuvem1')} />
         <Px className="jn-cloud c3" src={art('e:nuvem3')} w={artW('e:nuvem3')} />
@@ -286,7 +287,7 @@ export function Ratinho({ pet, width, record, onFinish, onClose }: { pet: string
   };
   return (
     <Fullscreen label="Pega o ratinho" className="jn-game-fs" onClose={onClose}>
-      <Top title="PEGA O RATINHO" info={phase === 'jogando' ? `${left} s · ${S.score} pts` : `Recorde: ${record}`} onClose={onClose} />
+      <Top title="PEGA O RATINHO" info={phase === 'jogando' ? `${left} s · ${S.score} pts` : `Recorde: ${record}`} music="ratinho" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-game-stage jn-rato" style={landscape('manha', { ground: 190, sky: 260, x: '12%' })}>
         <Px className="jn-cloud c1" src={art('e:nuvem1')} w={artW('e:nuvem1')} />
         <Px className="jn-cloud c3" src={art('e:nuvem2')} w={artW('e:nuvem2')} />

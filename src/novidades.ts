@@ -5,8 +5,18 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
-  { version: '0.369.4', date: '28/12', items: [
+  { version: '0.371.1', date: '28/12', items: [
     '**Importar curso:** o botão verde mostra o nome inteiro do curso, mesmo quando ele é comprido.',
+  ] },
+  { version: '0.371.0', date: '28/12', items: [
+    '**Música nos mini games:** em **Jornada › Mini games**, cada jogo ganhou a sua, baixinha e no clima dele: animada na Corrida, travessa no Ratinho, calma no Sudoku. A da **Chuva de petiscos** acelera junto com o jogo.',
+    '**Respira com o pet:** um som suave que abre quando você inspira e fecha quando solta o ar.',
+    '**Silenciar** agora fica no topo de **todos** os mini games.',
+  ] },
+  { version: '0.370.0', date: '28/12', items: [
+    '**Piano do pet**, em **Jornada › Mini games**: toque nas teclas que descem e **faça a música**. Escolha entre Brilha, brilha, estrelinha, Ode à Alegria e Für Elise; ela vai acelerando. O primeiro erro tem **segunda chance**.',
+    '**Siga o brilho com som:** cada cristal tem a sua nota, e a sequência vira uma melodia.',
+    '**Botão de silenciar** no topo dos jogos com som. Vale para todos, e o app lembra. O volume é o de **mídia** do celular.',
   ] },
   { version: '0.369.0', date: '27/12', items: [
     '**Voz nas Rotinas:** segure o **+** e diga "pular o bloco de estudos", "terminei a leitura" ou "atrasar tudo 30 minutos". Você confere antes de salvar.',

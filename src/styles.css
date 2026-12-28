@@ -15167,6 +15167,276 @@ body.icons-flat .st-shortcut {
   }
 }
 
+/* ---------- N2.28 e N2.29 (28/12): Piano do pet e botão de silenciar ---------- */
+.jn-som {
+  --u: 2px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  image-rendering: pixelated;
+}
+/* Título, placar e 2 botões na mesma linha, também no celular estreito. */
+.jn-game-top > strong,
+.jn-game-top .small {
+  white-space: nowrap;
+}
+.jn-game-top .small {
+  margin-left: auto;
+}
+@media (max-width: 480px) {
+  .jn-game-top {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .jn-game-top > strong {
+    font-size: 15.5px;
+  }
+  .jn-game-top .small {
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  .jn-game-top > strong {
+    font-size: 14px;
+  }
+  .jn-game-top .small {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 345px) {
+  .jn-game-top {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .jn-game-top > strong {
+    font-size: 13px;
+  }
+  .jn-game-top .small {
+    font-size: 11.5px;
+  }
+}
+.jn-game-art.piano {
+  --u: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.jn-piano {
+  --u: 2px;
+  container-type: size;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.jn-piano-hud {
+  position: absolute;
+  inset: 12px 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: calc(var(--u) * 184 + 6px);
+  margin-inline: auto;
+}
+.jn-piano-hud .jn-brilho-chance {
+  position: static;
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.jn-piano-song {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgb(20 26 52 / 0.82);
+}
+.jn-piano-song b {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jn-piano-song .bar {
+  height: 8px;
+  background: #4b4475;
+}
+.jn-piano-song .bar i {
+  display: block;
+  height: 100%;
+  background: #fde047;
+}
+.jn-piano-board {
+  position: absolute;
+  top: 74px;
+  bottom: calc(140px + env(safe-area-inset-bottom));
+  left: 50%;
+  overflow: hidden;
+  border: 3px solid #3b2f63;
+  border-radius: 16px;
+  transform: translateX(-50%);
+}
+.jn-piano-lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: calc(var(--u) * 184);
+  height: 100%;
+  overflow: hidden;
+}
+.jn-piano-roll {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.jn-piano-roll img {
+  position: absolute;
+}
+.jn-piano-lane {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jn-piano-lane:focus-visible {
+  outline: 3px solid var(--jn-gold);
+  outline-offset: -3px;
+}
+.jn-piano-note {
+  position: absolute;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  animation: jn-piano-note 1.1s ease-out both;
+}
+@keyframes jn-piano-note {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+.jn-piano-songs {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.jn-piano-songs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 6px 14px;
+  border: 2px solid #2a2a2e;
+  border-radius: 14px;
+  background: #1c1c1e;
+  color: #f4f4f5;
+  font: inherit;
+  text-align: left;
+}
+.jn-piano-songs button.on {
+  border-color: #22c55e;
+  background: #12251a;
+}
+.jn-piano-songs img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.jn-piano-songs span {
+  display: grid;
+  flex: 1;
+}
+.jn-piano-songs small {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+.jn-piano-songs i {
+  color: #22c55e;
+  font-style: normal;
+  font-weight: 800;
+}
+/* Tela estreita: pixel menor. Tela baixa: sem o pet. Celular deitado: placar à esquerda, piano à direita. */
+@container (max-width: 385px) {
+  .jn-piano-hud,
+  .jn-piano-board {
+    --u: calc(5px / 3);
+  }
+}
+@container (max-width: 325px) {
+  .jn-piano-hud,
+  .jn-piano-board {
+    --u: 1.5px;
+  }
+}
+@container (max-height: 560px) {
+  .jn-piano-board {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .jn-piano .jn-2048-pet,
+  .jn-piano-note {
+    display: none;
+  }
+}
+@container (max-height: 420px) {
+  .jn-piano-hud {
+    inset: 12px auto auto 12px;
+    flex-direction: column;
+    width: 170px;
+  }
+  .jn-piano-song {
+    flex: none;
+    padding-block: 10px;
+  }
+  .jn-piano-board {
+    --u: 1.25px;
+    top: 8px;
+    right: 12px;
+    bottom: 8px;
+    left: auto;
+    transform: none;
+  }
+  .jn-piano-songs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jn-piano-songs button {
+    padding: 6px 10px;
+  }
+  .jn-piano-songs img,
+  .jn-piano-songs i {
+    display: none;
+  }
+  .jn-piano .jn-game-over {
+    max-height: calc(100cqh - 16px);
+    bottom: 8px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jn-piano-note {
+    display: none;
+  }
+}
+
 /* ---------- E40/E41: menu ⋮ (lupa só no Início) ---------- */
 .page-menu-shade {
   position: fixed;

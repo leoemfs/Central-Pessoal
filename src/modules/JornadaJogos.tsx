@@ -2,7 +2,7 @@
  * Jornada (N2.16a): Fliperama, Corrida do pet e Respira com o pet (decididos em 16/11).
  * Partidas curtas; dão fichas (só do bichinho virtual) nos primeiros 30 min do dia; recorde pessoal.
  * A Respira com o pet, completa, conta como prática de respiração 4-7-8 no Núcleo.
- * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; Siga o brilho e Trio de cristais, em `JornadaCristais.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`. Segurar um cartão muda a ordem (N2.26).
+ * Chuva de petiscos e Pega o ratinho (N2.25) ficam em `JornadaArcade.tsx`; Siga o brilho e Trio de cristais, em `JornadaCristais.tsx`; o 2048 (N2.27), em `Jornada2048.tsx`; o Piano do pet (N2.28), em `JornadaPiano.tsx`. Segurar um cartão muda a ordem (N2.26).
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { normalizeLayout } from '../cardLayout';
@@ -13,16 +13,18 @@ import { Fullscreen, notify } from '../ui';
 import { recordSession } from '../practices';
 import { ITEMS, itemById } from '../jornada/catalog';
 import { art, artW, cloudIcon, cloudW, faceOf, FICHA_ICON, itemIcon, petIcon, petSleepIcon, petW } from '../jornada/imagens';
-import { GLOW_W, glowSrc, PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
+import { GLOW_W, glowSrc, KEY_W, keySrc, LANE_W, laneSrc, PLAT_TOP, floatSrc, PIER_W, pierSrc, platSrc, ROD_W, rodSrc, WATER_W, waterSrc, type PlatKind } from '../jornada/arteJogos';
 import { hillsSrc, LAND_TOP, LAND_W, skySrc, trackSrc } from '../jornada/cenario';
 import { landscape, Px, u } from './JornadaCena';
 import { newRun, RUN_SECONDS, runJump, runMeters, runSpeed, runStep } from '../jornada/corrida';
+import { breathe, stopBreath } from '../jornada/som';
 import { conflicts, isSolved, makeSudoku, SUDOKU_LEVELS, type SudokuLevel } from '../jornada/sudoku';
 import { BichinhoCard, BichinhoTelaCheia } from './JornadaBichinho';
-import { load, ready, reduced, Result } from './JornadaJogoBase';
+import { load, ready, reduced, Result, Top } from './JornadaJogoBase';
 import { Chuva, Ratinho, Toca } from './JornadaArcade';
 import { Jogo2048, Peca } from './Jornada2048';
 import { Brilho, GLOW, Trio } from './JornadaCristais';
+import { Piano } from './JornadaPiano';
 import { DAILY_MINUTES, end2048, fichas, finishGame, GAMES, keep2048, minutesLeft, type GameId, type QuickGame } from '../jornada/games';
 import type { Board } from '../jornada/g2048';
 
@@ -35,6 +37,8 @@ function cardBg(id: GameId): CSSProperties | undefined {
   if (id === 'g2048') return landscape('manha', { ground: 18, sky: 44, x: '55%' });
   if (id === 'brilho') return landscape('noite', { ground: 30, sky: 70 });
   if (id === 'trio') return landscape('tarde', { ground: 12, sky: 40, x: '55%' });
+  // As divisões das colunas ficam a partir do meio do cartão.
+  if (id === 'piano') return { backgroundImage: `url(${laneSrc()})`, backgroundPosition: `calc(50% + ${u(LANE_W / 2)}) 0`, backgroundSize: `${u(LANE_W)} auto` };
   if (id === 'pescaria')
     return {
       backgroundImage: `url(${waterSrc()}), url(${hillsSrc('manha')}), url(${skySrc('manha', 46)})`,
@@ -70,6 +74,10 @@ function CardArt({ id, pet }: { id: GameId; pet: string }) {
       </>
     );
   if (id === 'trio') return ['j:rubi', 'j:topazio', 'j:safira'].map((g, i) => <Piece key={g} id={g} x={(i - 1) * 27} y={[7, 14, 7][i]} />);
+  if (id === 'piano')
+    return (['normal', 'vez', 'normal', 'certa'] as const).map((k, i) => (
+      <Px key={i} className="jn-game-piece" src={keySrc(k)} w={KEY_W} style={{ left: `calc(50% + ${u((i - 2) * LANE_W)})`, bottom: u([38, 4, 46, -22][i]) }} />
+    ));
   if (id === 'g2048') return [4, 4, 8].map((v, i) => <Peca key={i} v={v} />);
   return (
     <>
@@ -173,6 +181,7 @@ export function Fliperama() {
       {playing === 'ratinho' && <Ratinho pet={pet} width={petW(petId)} record={state.games.records.ratinho ?? 0} onFinish={(sc, marks) => done('ratinho', sc, marks)} onClose={() => setPlaying(null)} />}
       {playing === 'brilho' && <Brilho pet={pet} width={petW(petId)} record={state.games.records.brilho ?? 0} onFinish={(sc, marks, secs) => done('brilho', sc, marks, secs)} onClose={() => setPlaying(null)} />}
       {playing === 'trio' && <Trio pet={pet} width={petW(petId)} record={state.games.records.trio ?? 0} onFinish={(sc, marks, secs) => done('trio', sc, marks, secs)} onClose={() => setPlaying(null)} />}
+      {playing === 'piano' && <Piano pet={pet} width={petW(petId)} record={state.games.records.piano ?? 0} onFinish={(sc, marks, secs) => done('piano', sc, marks, secs)} onClose={() => setPlaying(null)} />}
       {playing === 'g2048' && <Jogo2048 pet={pet} width={petW(petId)} saved={state.games.g2048} record={state.games.records.g2048 ?? 0} onKeep={keep} onEnd={end} onClose={() => setPlaying(null)} />}
       {playing === 'corrida' && <Corrida pet={pet} flip={petLeft} record={state.games.records.corrida ?? 0} onFinish={(s) => done('corrida', s)} onClose={() => setPlaying(null)} />}
       {playing === 'memoria' && <Memoria owned={state.owned} record={state.games.records.memoria ?? 0} onFinish={(sc, marks) => done('memoria', sc, marks)} onClose={() => setPlaying(null)} />}
@@ -333,13 +342,7 @@ function Corrida({ pet, flip, record, onFinish, onClose }: { pet: string; flip: 
   }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Fullscreen label="Corrida do pet" className="jn-game-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair do jogo" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">CORRIDA DO PET</strong>
-        <span className="jn-px small">Recorde {fmt(record)} m</span>
-      </div>
+      <Top title="CORRIDA DO PET" info={`Recorde ${fmt(record)} m`} music="corrida" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-game-stage" onPointerDown={() => jumpRef.current()}>
         <canvas ref={ref} className="jn-game-canvas" aria-label="Corrida: toque para pular" />
         {phase === 'pronto' && (
@@ -413,16 +416,16 @@ function Respira({ pet, onFinish, onClose }: { pet: string; onFinish: (ok: boole
     }
     acc += b[1];
   }
+  // O som abre no Inspire, fica no Segure e fecha no Expire.
+  const [step, stepSeconds] = cur;
+  useEffect(() => {
+    if (phase === 'respirando') breathe(step === 'Expire' ? 0 : 1, stepSeconds);
+  }, [phase, step, stepSeconds]);
+  useEffect(() => (phase === 'respirando' ? stopBreath : undefined), [phase]);
   const scale = phase !== 'respirando' ? 1 : cur[0] === 'Inspire' ? 1 + (0.45 * (into + 1)) / cur[1] : cur[0] === 'Segure' ? 1.45 : 1.45 - (0.45 * (into + 1)) / cur[1];
   return (
     <Fullscreen label="Respira com o pet" className="jn-game-fs jn-breath-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">RESPIRA COM O PET</strong>
-        <span className="jn-px small">{phase === 'respirando' ? `${cycle} de ${CYCLES}` : '4-7-8'}</span>
-      </div>
+      <Top title="RESPIRA COM O PET" info={phase === 'respirando' ? `${cycle} de ${CYCLES}` : '4-7-8'} onClose={onClose} />
       <div className="jn-breath">
         <div className="jn-breath-ring" style={{ transform: `scale(${scale})`, transitionDuration: reduced() ? '0s' : '1s' }}>
           <img alt="" src={pet} />
@@ -527,13 +530,7 @@ function Memoria({ owned, record, onFinish, onClose }: { owned: string[]; record
   };
   return (
     <Fullscreen label="Memória do Arsenal" className="jn-game-fs jn-mem-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">MEMÓRIA</strong>
-        <span className="jn-px small">{phase === 'jogando' ? `${left} s · ${found.length / 2}/8` : `Recorde: ${record}`}</span>
-      </div>
+      <Top title="MEMÓRIA" info={phase === 'jogando' ? `${left} s · ${found.length / 2}/8` : `Recorde: ${record}`} music="memoria" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-mem">
         <div className="jn-mem-grid" role="group" aria-label="Cartas">
           {deck.map((id, i) => {
@@ -652,13 +649,7 @@ function Pescaria({ pet, width, record, onFinish, onClose }: { pet: string; widt
   };
   return (
     <Fullscreen label="Pescaria" className="jn-game-fs jn-fish-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">PESCARIA</strong>
-        <span className="jn-px small">{phase === 'jogando' ? `${left} s · ${points} pts` : `Recorde: ${record}`}</span>
-      </div>
+      <Top title="PESCARIA" info={phase === 'jogando' ? `${left} s · ${points} pts` : `Recorde: ${record}`} music="pescaria" playing={phase === 'jogando'} onClose={onClose} />
       <button type="button" className="jn-fish-lake" aria-label="Puxar a linha" onClick={pull}>
         <span className="jn-fish-sky" style={{ backgroundImage: `url(${hillsSrc('manha')}), url(${skySrc('manha', 170)})`, backgroundSize: `${u(LAND_W)} auto, ${u(4)} auto` }}>
           <Px className="jn-cloud c1" src={art('e:nuvem1')} w={artW('e:nuvem1')} />
@@ -754,13 +745,7 @@ function Sudoku({ solvedToday, onFinish, onClose }: { solvedToday: boolean; onFi
   const lvName = SUDOKU_LEVELS.find((l) => l.id === level)!.label;
   return (
     <Fullscreen label="Sudoku" className="jn-game-fs jn-sdk-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">SUDOKU</strong>
-        <span className="jn-px small">{phase === 'pronto' ? '6×6' : `${lvName} · ${errors} ${errors === 1 ? 'erro' : 'erros'}`}</span>
-      </div>
+      <Top title="SUDOKU" info={phase === 'pronto' ? '6×6' : `${lvName} · ${errors} ${errors === 1 ? 'erro' : 'erros'}`} music="sudoku" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-sdk">
         <div className="jn-sdk-grid" role="grid" aria-label="Tabuleiro">
           {grid.map((v, i) => {
@@ -1021,13 +1006,7 @@ function Pulo({ pet, flip, record, onFinish, onClose }: { pet: string; flip: boo
   });
   return (
     <Fullscreen label="Pulo nas nuvens" className="jn-game-fs jn-pulo-fs" onClose={onClose}>
-      <div className="jn-game-top">
-        <button type="button" className="jn-fs-close" aria-label="Sair" onClick={onClose}>
-          ✕
-        </button>
-        <strong className="jn-px">PULO NAS NUVENS</strong>
-        <span className="jn-px small">{phase === 'jogando' ? `${hud.m} m · ● ${hud.coins}` : `Recorde: ${record} m`}</span>
-      </div>
+      <Top title="PULO NAS NUVENS" info={phase === 'jogando' ? `${hud.m} m · ● ${hud.coins}` : `Recorde: ${record} m`} music="pulo" playing={phase === 'jogando'} onClose={onClose} />
       <div className="jn-pulo">
         <div className="jn-pulo-stage" style={landscape('manha', { ground: 40, sky: 280 })}>
           <canvas ref={cv} width={360} height={600} aria-label="Pulo nas nuvens" />
