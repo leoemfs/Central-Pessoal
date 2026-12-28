@@ -58,6 +58,66 @@ Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevend
 - **Guardar no MyKhaos** (`guardar.ts`, `Guardar.tsx`, `compartilhado.ts`): o que vem do Compartilhar abre em `#/inicio/guardar`. Marcado de saída: a última escolha naquele site (só no aparelho); trailer, filme ou site de streaming → Filme; Instagram e TikTok, na 1ª vez → Filme (como era); 3 linhas curtas ou mais → Lista; coisa a fazer ou com dia → Tarefa; resto → Nota. A lista não guarda o link (a folha avisa).
 - **Ligações:** Finanças, Agenda, Tarefas, Notas, Diário, Listas e Água, pelos mesmos caminhos da voz. Sem aviso no sino, widget ou Jornada novos.
 
+## M87. Voz mais esperta (28/12, espera o OK)
+> Pedido do Leonardo: reconhecer contas cadastradas e meios de pagamento, a palavra do começo da frase, água, rotina e remédio. **Tamanho M**, sem prévia (é o mesmo cartão **O que entendi**).
+> **Afeta:** botão + (falar e escrever), Finanças, Saúde (água, remédios, estoque), hábitos, Rotinas.
+
+**Como está hoje** (frases do pedido testadas em 28/12, com dados fictícios):
+
+| Frase | Hoje |
+|---|---|
+| "Compromisso reunião com o contador amanhã às 14h" · "diário hoje foi um dia bom" | ✅ certo |
+| "Compra no débito conta Mercado Pago 27,50 pago" | vira nota ("compra" não é conhecida, só "comprei") |
+| "Compra crédito PicPay roupas Renner 3x de 47,50" | vira nota |
+| "gastei 40 no pix pela conta Mercado Pago farmácia" | despesa na **conta padrão**, não na dita, e categoria Alimentação por causa de "Mercado" |
+| "Marque +250 de meta de água" | vira tarefa |
+| "água 250" | vira **despesa de R$ 250** |
+| "rotina do dia marcar concluído meta de água" | vira nota |
+| "tomei meu remédio diário às 6:30 marque concluído" | vira compromisso |
+
+### Regra: a primeira palavra manda
+**Compra** (ou Gasto) · **Entrada** · **Compromisso** · **Tarefa** · **Nota** · **Diário** · **Lista** · **Água** · **Remédio** · **Marcar**. Sem ela, o app continua adivinhando, como hoje.
+
+### Dinheiro
+- **Conta pelo nome:** "débito Mercado Pago", "pix Nubank", "conta PicPay". O nome sai da descrição e não conta como pista de categoria ("Mercado Pago" e "Mercado Livre" não são Mercado).
+- **Mesmo nome em conta e cartão** (PicPay, Nubank): débito ou pix é a conta; crédito é o cartão; sem dizer, o cartão, como hoje.
+- **"pago"** no fim é paga; **"a pagar"** ou "não paguei" fica em aberto.
+- **Loja e categoria:** "roupas Renner" é categoria Roupas (ou Compras) e descrição Renner.
+- **Parcelas:** "3x de 47,50" e "3 x de 47,50"; o cartão mostra "3 de R$ 47,50 (R$ 142,50)" e **salva direto** quando não falta nada (hoje sempre pede para conferir no formulário).
+- **Conta a pagar já cadastrada:** "paguei a luz" acha a conta em aberto com esse nome e o cartão propõe **Marcar como paga** (`payBill`/`payExpense`), em vez de criar outra. Com valor diferente, usa o dito. **Trocar** permite lançar como gasto novo. "Paguei a fatura do Nubank" vale igual.
+
+### Água, remédio e hábito
+| Você fala | O app faz |
+|---|---|
+| "Água 250" · "mais 250 de água" · "bebi 250" | + 250 ml |
+| "Meta de água" · "meta de água feita" | completa o que falta da meta; o cartão mostra quanto (+ 750 ml) |
+| "Tomei o remédio" · "remédio" | marca a dose em aberto mais perto da hora de agora |
+| "Remédio 6:30" · "tomei o remédio às 6h30" | marca a dose mais perto das 6:30, com essa hora |
+| "Tomei a losartana" | a dose desse remédio |
+| "Marcar leitura" · "leitura feita" | marca o hábito de hoje (o bloco da rotina, se houver, vem junto, como na tela) |
+
+- **Remédio sempre passa pelo cartão**, com o nome e o horário de cada dose, porque mexe no estoque. Doses da mesma hora vão juntas. Já marcado: avisa. Sem remédio cadastrado: vira nota, com o motivo.
+- "Marcar" com dia ou hora ("marcar dentista sexta") continua compromisso; só marca hábito quando o nome bate com um que existe.
+- Hábito ligado à Água, aos Remédios, à Dieta ou ao Sono não é marcado direto: segue o registro de lá (`healthLinked`).
+- Tudo com **Trocar** e **Desfazer**.
+
+### Ligações
+- **Jornada:** só pelo hábito e pelas ações que já existem; nada de XP novo. **Widgets e avisos:** nenhum novo; o aviso da dose ou da conta some, porque foi marcada. **Barra e subabas:** nada muda. **Design:** o cartão de hoje.
+- **Código:** `src/falar.ts`, um arquivo novo para as marcações (`src/falarMarcar.ts`), `src/VozMais.tsx`, com testes de todas as frases acima e das que já funcionavam.
+
+## M88. Tutorial da voz (28/12, espera o OK e a prévia)
+> Pedido do Leonardo: "para novos usuários isso tenha um tutorial". **Tamanho M**, depois do M87, para já ensinar as frases novas. Prévia simples (imagem) recomendada.
+> **Afeta:** primeira abertura (`Montagem.tsx`), botão + (`VozMais.tsx`), Como usar o app.
+
+Hoje a primeira abertura não fala da voz: há só o balão "Segure o + para falar" (uma vez) e o texto no guia do Início.
+1. **Passo novo no tutorial da primeira abertura:** "Segure o + e fale". Explica o microfone **antes** de o navegador pedir, e dá para pular.
+2. **Treinar a voz**, em 3 frases (um gasto, um compromisso, água): a pessoa segura o +, fala e vê o cartão, com o aviso **"Treino: nada é salvo"**. Só entram frases dos módulos que ela tem.
+3. **Frases que eu entendo:** lista curta por assunto, com os nomes das contas, cartões e remédios da pessoa. Tocar numa frase treina com ela.
+- **Onde rever:** Como usar o app, e um link no cartão da voz quando a frase vira nota por não ter sido entendida.
+- **Sem microfone, sem internet ou navegador sem voz:** o treino é escrevendo.
+- **Quem já usa** não recebe o tutorial sozinho; acha em Como usar o app.
+- **Ligações:** sem Jornada, aviso ou widget novos.
+
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).
