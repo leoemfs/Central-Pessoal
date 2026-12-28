@@ -7,6 +7,13 @@
 - **Só do Leonardo:** Excel, Claude, GitHub e Como o MyKhaos foi feito. Nenhuma tela do app lista estes cursos; entram pelo link direto (`#/estudos/importar/<nome>`). O site e o projeto são públicos: quem tiver o link consegue importar, então **nada pessoal** entra no texto.
 - **De todos:** só o Inglês. Aparece como cartão **"Curso do app"** e cada um toca para adicionar. Não entra sozinho na Biblioteca de ninguém.
 
+**Links para importar** (mandar sempre o link completo ao entregar uma parte; é o mesmo para todas as partes do curso):
+- Como o MyKhaos foi feito: https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/central-pessoal
+- Claude: https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/curso-claude
+- GitHub: https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/curso-github
+- Excel: https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/excel-completo
+- Inglês: https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/ingles-completo
+
 ## O que todo curso completo tem
 - **Três níveis:** básico, intermediário e avançado.
 - **Tópico:** Explicação, Exemplo, Exercício, dica, 2 ou 3 Perguntas (vão para o Revisar) e 3 questões de Questionário com o porquê da resposta.

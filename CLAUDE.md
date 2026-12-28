@@ -92,3 +92,4 @@ anotar → especificar → aprovar → construir → testar. A cada mudança de 
 - PR **só de documentação** (só `docs/`, `README.md` ou `CLAUDE.md`): o Claude mescla sozinho, depois de juntar o `main` (combinado em 11/11).
 - Antes de abrir ou atualizar um PR: `git fetch origin main` e `git merge origin/main`, resolvendo os conflitos (sem perder nada dos dois lados). O link enviado já vai sem conflito.
 - **Sempre** que houver um PR para mesclar, mandar o link dele na resposta (ex.: `https://github.com/leoemfs/Central-Pessoal/pull/24`).
+- **Sempre** que uma parte de curso ficar pronta, mandar também o **link completo de importar**, para tocar e baixar (pedido em 28/12): `https://leoemfs.github.io/Central-Pessoal/#/estudos/importar/<id>`, avisando que ele só traz a parte nova **depois de mesclar** e publicar. Links de todos os cursos em `docs/futuro/cursos-completos.md`.
