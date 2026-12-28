@@ -1081,7 +1081,7 @@ Prévia simples aprovada: `docs/previas/n2.27-2048.png`. Contas em `src/jornada/
 Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Mesma base dos outros (`JornadaJogoBase.tsx`); números a acertar na construção. Prévia simples: `docs/previas/n2.28-piano-do-pet.png`.
 
 - **Jogo:** 4 colunas; as teclas escuras descem e a de baixo é sempre a próxima. Cada toque certo toca **uma nota da música**: quem segue o ritmo ouve a melodia inteira. O pet assiste embaixo.
-- **Visual (prévia):** colunas de marfim e teclas roxo-escuras com uma patinha; a **patinha amarela** marca a próxima, a tocada fica verde e a errada, vermelha. Em cima: coração, nome da música com o quanto já passou e o botão de som.
+- **Visual (prévia):** colunas de marfim e teclas roxo-escuras com uma patinha; a **patinha amarela** marca a próxima, a tocada fica verde e a errada, vermelha. Em cima: coração e nome da música com o quanto já passou; o botão de som vai para o topo, como nos outros jogos (N2.29).
 - **Erro:** tocar fora da tecla ou deixar uma passar. O primeiro tira o coração e o jogo continua; o segundo acaba (igual ao Siga o brilho).
 - **Ritmo:** começa devagar e acelera aos poucos, em segundos, e não por quadro (C40). Acabou a música, ela recomeça mais rápida.
 - **Músicas (domínio público):** Brilha, brilha, estrelinha · Ode à Alegria · Für Elise. Escolhe antes de começar, todas liberadas.
@@ -1092,6 +1092,32 @@ Pedido do Leonardo: "mais um joguinho no jornada, tipo aqueles pianos tiles". Me
 - **Fora desta versão:** teclas compridas de segurar, duas ao mesmo tempo e músicas atuais (têm direito autoral).
 
 **Ligações:** Mini games (cartão novo no fim da ordem), fichas e Codex › Jogos; backup só com os recordes e o mudo. Sem missão, aviso, widget nem mudança na barra, como os outros jogos. **Arquivos:** `src/jornada/piano.ts` (contas, com teste), `src/modules/JornadaPiano.tsx` (tela), `games.ts`, `JornadaJogos.tsx`.
+
+### N2.29 Som nos mini games (proposta, 28/12, falta aprovar)
+
+Pedido do Leonardo: "consegue pôr música no siga o brilho; músicas leves nos outros jogos também, de acordo com o jogo, e um botão de silenciar".
+
+- **Siga o brilho:** cada cristal tem a sua nota (4 notas que combinam em qualquer ordem). A sequência vira uma melodia, que também ajuda a lembrar; o erro tem um som próprio. Sem música de fundo, para não embolar com as notas.
+- **Os outros:** uma música curta que se repete, baixinha, criada para o app (sem direito autoral):
+
+| Jogo | Clima da música |
+|---|---|
+| Corrida do pet | animada, no passo da corrida |
+| Pulo nas nuvens | leve e saltitante |
+| Chuva de petiscos | alegre, acelera junto com o jogo |
+| Pega o ratinho | travessa, na ponta dos pés |
+| Memória do Arsenal | misteriosa e calma |
+| Pescaria | tranquila, de fim de tarde |
+| Sudoku | bem calma, para pensar |
+| 2048 | calma, com um toque de caixinha de música |
+| Trio de cristais | brilhante, com sininhos |
+| Respira com o pet | só um som contínuo e suave, que sobe e desce com a respiração |
+
+- **Botão de silenciar:** no topo de cada jogo, no mesmo lugar em todos (o do Piano sai do lugar da prévia e vai para lá). Vale para todos os jogos de uma vez e fica lembrado.
+- **Regras:** som feito pelo app, sem arquivo nem internet; a música só começa depois do Começar e para ao sair, ao acabar a partida ou ao trocar de app.
+- **Partes:** 1) junto com o Piano (N2.28): base do som, botão e Siga o brilho; 2) as 10 músicas, depois de o Leonardo ouvir a parte 1 e dizer se gostou do timbre.
+
+**Ligações:** só os Mini games; o Bichinho virtual fica sem som. Backup: só o mudo. Sem missão, aviso, widget, ficha ou conquista nova. **Arquivos:** `src/jornada/som.ts` (novo, com teste das notas), `JornadaJogoBase.tsx` (`Top`), `JornadaCristais.tsx` e, na parte 2, as telas dos outros jogos.
 
 ## Redesenho com o dobro de pixels (17/11)
 
