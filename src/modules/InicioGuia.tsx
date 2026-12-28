@@ -15,8 +15,10 @@ export const INICIO_STEPS: GuideStep[] = [
     icon: 'edit',
     title: 'Escreva ou fale pelo +',
     text: [
-      '**Toque no +** e em **Escreva qualquer coisa…**: "32 mercado", "dentista sexta 15h", "500 ml de água". O app mostra o que entendeu enquanto você digita; depois, **Salvar**. No Android, **segurar o ícone do app** tem o atalho **Escrever**.',
-      '**Segure o +**, fale e **solte**: "gastei 35 no mercado", "dentista sexta às 15h", "comprar leite e ovos". Vale em qualquer tela com o +. Para desistir, arraste até o **✕**.',
+      '**Toque no +** e em **Escreva qualquer coisa…**: "32 mercado", "dentista sexta 15h", "água 250". O app mostra o que entendeu enquanto você digita; depois, **Salvar**. No Android, **segurar o ícone do app** tem o atalho **Escrever**.',
+      '**Segure o +**, fale e **solte**: "gastei 35 no mercado", "dentista sexta às 15h", "comprar leite e ovos". Vale em qualquer tela com o +. Para desistir, **deslize o dedo para o lado** e solte.',
+      '**A primeira palavra ajuda:** Compra, Entrada, Compromisso, Tarefa, Nota, Diário, Lista, Água, Remédio ou Marcar. Diga a conta ou o cartão pelo nome: "compra farmácia no débito conta Mercado Pago 27,50", "compra crédito PicPay roupas 3x de 47,50".',
+      '**Marcar o que já existe:** "paguei a luz", "paguei a fatura do Nubank", "meta de água", "remédio 6:30", "tomei o remédio", "marcar leitura".',
       'Nas **Rotinas**: "pular o bloco de estudos", "terminei a leitura", "atrasar tudo 30 minutos". Nas **práticas**: "começar meditação", "fazer alongamento da lombar" (a prática abre direto).',
       'Sem internet, o app oferece gravar uma **nota em áudio**.',
       'Falando, o app mostra **O que entendi** antes de salvar: **Salvar**, **Corrigir** ou **Cancelar**. **Trocar** muda o tipo (despesa, entrada, tarefa, compromisso, nota, diário, água ou lista).',

@@ -21193,7 +21193,6 @@ button.row-link {
   border-radius: 50%;
 }
 .voz-cancel {
-  left: max(24px, calc(50% - 206px));
   width: 52px;
   height: 52px;
   background: var(--surface);

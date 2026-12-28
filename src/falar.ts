@@ -3,7 +3,8 @@
  * Regras puras: nada aqui salva sozinho. Dia, hora e local vêm de `textoLivre.ts` (M27).
  */
 import { payWay, quickIncome } from './finWidgets.ts';
-import { addExpense } from './finance.ts';
+import { apaga, lerPagamento } from './falarPagamento.ts';
+import { addExpense, splitAmount } from './finance.ts';
 import { addIncome } from './incomes.ts';
 import { kindOf, newList } from './lists.ts';
 import { addToList } from './listWidgets.ts';
@@ -32,10 +33,12 @@ export type Entendido =
   | {
       tipo: 'despesa'; cents: number; description: string; categoryId: string | null; date: string;
       method: PaymentMethod; cardId: string | null; voucherId: string | null; accountId: string | null;
-      /** "em 10 vezes" / "10x de 50": vai para o formulário, para conferir as parcelas. */
+      /** Fora do cartão: já saiu o dinheiro ("pago") ou ainda é conta a pagar ("a pagar", boleto). */
+      paid: boolean;
+      /** "em 10 vezes" (o valor é o total) / "10x de 50" (o valor é o de cada uma). */
       parcelas: { count: number; mode: 'parcela' | 'total' } | null;
     }
-  | { tipo: 'receita'; cents: number; description: string; sourceId: string | null; date: string }
+  | { tipo: 'receita'; cents: number; description: string; sourceId: string | null; date: string; /** Conta dita pelo nome; null = a de sempre. */ accountId: string | null }
   | { tipo: 'tarefa'; title: string; due: string | null }
   | { tipo: 'compromisso'; title: string; date: string; time: string; location: string; repeat?: RepeatFreq }
   | { tipo: 'nota' | 'diario'; text: string }
@@ -106,15 +109,15 @@ export function lerValor(texto: string, solto: boolean): { cents: number; span: 
 // ---------- Que tipo é ----------
 
 const COMECO: [TipoVoz, RegExp][] = [
-  ['nota', /^\s*(?:nova\s+)?(?:nota|notas|anotar|anota|anote|anotacao)\b(?:\s+ai\b)?(?:\s+que\b)?\s*[:,]?\s*/],
-  ['diario', /^\s*(?:querido\s+diario|no\s+diario|diario)\b\s*[:,]?\s*/],
-  ['tarefa', /^\s*(?:(?:nova\s+)?tarefa|lembrete|(?:me\s+)?(?:lembrar|lembre|lembra)(?:\s+(?:de|que))?|(?:eu\s+)?preciso(?:\s+de)?|(?:eu\s+)?tenho\s+(?:que|de)|nao\s+(?:posso\s+)?esquecer(?:\s+de)?)\b\s*[:,]?\s*/],
-  ['compromisso', /^\s*(?:compromisso|marcar|marca|marque|agendar|agenda|agende)\b\s*[:,]?\s*/],
-  ['compras', /^\s*(?:comprar|(?:(?:coloca|colocar|poe|por|bota|botar|adiciona|adicionar)\s+(?=.*\bna\s+lista\b))|lista\s+de\s+compras|lista)\b\s*[:,]?\s*/],
-  ['despesa', /^\s*(?:nova\s+)?(?:despesa|gasto)\b\s*[:,]?\s*(?:de\s+)?/],
-  ['receita', /^\s*(?:nova\s+)?(?:receita|entrada)\b\s*[:,]?\s*(?:de\s+)?/],
+  ['nota', /^\s*(?:nova\s+)?(?:nota|notas|anotar|anota|anote|anotacao)\b(?:\s+ai\b)?(?:\s+que\b)?\s*[:,–-]?\s*/],
+  ['diario', /^\s*(?:querido\s+diario|no\s+diario|diario)\b\s*[:,–-]?\s*/],
+  ['tarefa', /^\s*(?:(?:nova\s+)?tarefa|lembrete|(?:me\s+)?(?:lembrar|lembre|lembra)(?:\s+(?:de|que))?|(?:eu\s+)?preciso(?:\s+de)?|(?:eu\s+)?tenho\s+(?:que|de)|nao\s+(?:posso\s+)?esquecer(?:\s+de)?)\b\s*[:,–-]?\s*/],
+  ['compromisso', /^\s*(?:compromisso|marcar|marca|marque|agendar|agenda|agende)\b\s*[:,–-]?\s*/],
+  ['compras', /^\s*(?:comprar|(?:(?:coloca|colocar|poe|por|bota|botar|adiciona|adicionar)\s+(?=.*\bna\s+lista\b))|lista\s+de\s+compras|lista|(?:nova\s+)?compras?)\b\s*[:,–-]?\s*/],
+  ['despesa', /^\s*(?:nova\s+)?(?:despesa|gasto|compra)\b\s*[:,–-]?\s*(?:de\s+)?/],
+  ['receita', /^\s*(?:nova\s+)?(?:receita|entrada)\b\s*[:,–-]?\s*(?:de\s+)?/],
 ];
-const VERBO_GASTO = /\b(?:eu\s+)?(?:gastei|paguei|comprei|torrei)\b/;
+const VERBO_GASTO = /\b(?:eu\s+)?(?:ja\s+)?(?:gastei|paguei|comprei|torrei)\b/;
 const VERBO_ENTRADA = /\b(?:eu\s+)?(?:recebi|ganhei|entrou|entraram|caiu|cairam)\b/;
 const BEBI = /\b(?:eu\s+)?(?:bebi|tomei|beber)\b/;
 const DIARIO = /^\s*(?:hoje\s+(?:foi|eu(?!\s+(?:tenho|vou|preciso))|me|o\s+dia|a\s+gente|nos|estou|fiquei|senti|acordei|consegui)|me\s+senti|estou\s+me\s+sentindo|meu\s+dia|acordei)\b/;
@@ -122,11 +125,33 @@ const DIARIO = /^\s*(?:hoje\s+(?:foi|eu(?!\s+(?:tenho|vou|preciso))|me|o\s+dia|a
 const FAZER = /^\s*[a-z]{2,}(?:ar|er|ir|or)\b/;
 
 const QTD_AGUA = new RegExp(`\\b(?:(meio|meia)|(${NUM}))\\s*(litros?|l|ml|mililitros?|copos?|garrafas?|garrafinhas?)\\b(\\s+e\\s+mei[oa])?`);
+
+const SOMAR = '(?:(?:eu\\s+)?(?:ja\\s+)?(?:marcar|marca|marque|registrar|registra|registre|anotar|anota|anote|adicionar|adiciona|adicione|somar|soma|some|bebi|tomei)\\s+)?';
+const QUANTO = `(?:mei[oa]|${NUM})(?:\\s*(?:litros?|l|ml|mililitros?|copos?|garrafas?|garrafinhas?)\\b(?:\\s+e\\s+mei[oa])?)?`;
+/** M87: "água 250", "mais 250 de água", "marque +250 na meta de água", "bebi 250". O número sozinho é em ml. */
+const AGUA_PEDIDA: [RegExp, number][] = [
+  [new RegExp(`^${SOMAR}(?:(?:mais\\b|\\+)\\s*)?(${QUANTO})\\s+(?:(?:de|na|da|em|para|pra|a|minha)\\s+)*(?:meta\\s+(?:de|da)\\s+)?agua$`), 50],
+  // "Água 80" pode ser a conta: só de 100 em diante, e "água 89,90" segue sendo gasto.
+  [new RegExp(`^(?:meta\\s+(?:de|da)\\s+)?agua\\s*[:,+–-]?\\s*(?:(?:mais\\b|de\\b|\\+)\\s*)?(${QUANTO})$`), 100],
+  [new RegExp(`^(?:eu\\s+)?(?:ja\\s+)?(?:bebi|tomei)\\s+(?:mais\\s+)?(${QUANTO})$`), 50],
+];
+function aguaPedida(texto: string): number | null {
+  const t = semAcento(texto).trim().replace(/[.!…]+$/, '').replace(/\s+(?:(?:de|por)\s+)?(?:hoje|agora)$/, '');
+  for (const [re, min] of AGUA_PEDIDA) {
+    const q = re.exec(t)?.[1];
+    if (!q) continue;
+    if (QTD_AGUA.test(q)) return lerAgua(q);
+    const n = lerNumero(q);
+    return !/,/.test(q) && Number.isInteger(n) && n >= min && n <= 5000 ? n : null;
+  }
+  return null;
+}
+
 /** ml ditos na frase ("meio litro", "2 copos", "300 ml"); null = não disse quanto. */
 export function lerAgua(texto: string): number | null {
   const t = semAcento(texto);
   const m = QTD_AGUA.exec(t);
-  if (!m) return null;
+  if (!m) return aguaPedida(texto);
   const n = (m[1] ? 0.5 : lerNumero(m[2])) + (m[4] ? 0.5 : 0);
   const por = /^(ml|mili)/.test(m[3]) ? 1 : m[3].startsWith('l') ? 1000 : m[3].startsWith('c') ? 250 : 500;
   return Math.round(n * por);
@@ -147,13 +172,15 @@ function tipoCurto(frase: string, hoje: string, d?: AppData): TipoVoz | null {
   const qtd = QTD_AGUA.exec(t);
   if (qtd && /\bagua\b/.test(t) && SO_AGUA.test(t.replace(qtd[0], ' '))) return 'agua';
   const pista = (x: string) => PISTAS.some(([re]) => re.test(x));
+  const pag = d ? lerPagamento(d, frase) : null;
+  const semPag = pag ? semTrechos(frase, pag.spans) : frase;
   // "Uber" e "jantar" terminam como verbo, mas são gasto.
-  if (t.split(/\s+/).length > 7 || (FAZER.test(t) && !pista(t.split(/\s+/)[0]))) return null;
-  const data = acharData(frase, hoje, true);
+  if (semPag.trim().split(/\s+/).length > 7 || (FAZER.test(t) && !pista(t.split(/\s+/)[0]))) return null;
+  const data = acharData(semPag, hoje, true);
   if (data && data.date > hoje) return null;
-  const semData = data ? semTrechos(frase, [data.span]).trim() : frase.trim();
+  const semData = data ? semTrechos(semPag, [data.span]).trim() : semPag.trim();
   const u = semAcento(semData);
-  const valor = /^(?:r\$\s*)?\d/.test(u) || /\d$/.test(u.replace(PAGO, ' ').trim()) ? lerValor(semData, true) : null;
+  const valor = /^(?:r\$\s*)?\d/.test(u) || /\d$/.test(u) ? lerValor(semData, true) : null;
   if (!valor || valor.cents <= 0) return null;
   const nome = limpar(semArtigo(semTrechos(semData, [valor.span])));
   // Sem nome, ou com outro número solto ("curso 2 aula 5"): não dá para ter certeza.
@@ -161,14 +188,34 @@ function tipoCurto(frase: string, hoje: string, d?: AppData): TipoVoz | null {
   if (ENTRADA_CURTA.test(u)) return 'receita';
   const centavos = /\d,\d{2}(?!\d)/.test(u);
   const conhecido = pista(u) || (d ? categoriaDe(d, semData, nome) !== null : false);
-  return centavos || conhecido ? 'despesa' : null;
+  // "Transferi 50 no pix" e "mandei 20" não são gasto.
+  const dinheiro = pag?.claro && !/^[a-z]*(?:ei|[aeiu]i|ri|di)\b/.test(semAcento(nome));
+  return centavos || conhecido || dinheiro ? 'despesa' : null;
 }
+
+/** "10x de 50", "em 3 vezes sem juros". */
+const VEZES = new RegExp(`\\b(?:parcelad[oa]s?\\s+)?(?:em\\s+|de\\s+)?(${NUM})\\s*(?:x|vezes|parcelas)\\b(?:\\s+(?:iguais|sem\\s+juros))*(\\s+de\\b)?(?:\\s+sem\\s+juros)?`);
+
+/** "Compra" pode ser um gasto ("compra no débito 27,50") ou a lista ("compra leite e ovos"): decide pelo dinheiro na frase. */
+function compraFoiGasto(frase: string, hoje: string, d?: AppData): boolean {
+  const pag = d ? lerPagamento(d, frase) : null;
+  if (pag?.claro || lerValor(frase, false) || VEZES.test(semAcento(frase))) return true;
+  const semPag = pag ? semTrechos(frase, pag.spans) : frase;
+  const data = acharData(semPag, hoje, true);
+  const u = semAcento(data ? semTrechos(semPag, [data.span]) : semPag);
+  const n = /^\s*(?:nova\s+)?compra\s+(?:de\s+)?(\d+)\s/.exec(u);
+  if (n && Number(n[1]) >= 10 && PISTAS.some(([re]) => re.test(u))) return true; // "compra 30 mercado"
+  return /\d$/.test(u) || /\d,\d{2}(?!\d)/.test(u) || /^\s*(?:nova\s+)?compra\s+(?:de\s+)?\d+\s+(?:no|na|em|com)\b/.test(u);
+}
+const TOMEI = /^\s*(?:eu\s+)?(?:ja\s+)?tomei\b/;
 
 /** `d`: com os dados da pessoa, o jeito curto reconhece também as categorias e os gastos dela. */
 export function qualTipo(frase: string, hoje: string, d?: AppData): TipoVoz {
   const t = semAcento(frase.normalize('NFC'));
+  if (aguaPedida(frase) !== null) return 'agua';
   const livre = lerTexto(frase, hoje);
   const comeco = COMECO.find(([, re]) => re.test(t))?.[0];
+  if (comeco === 'compras' && /^\s*(?:nova\s+)?compras?\b/.test(t) && compraFoiGasto(frase, hoje, d)) return 'despesa';
   // "Comprar presente amanhã" tem dia: é tarefa, não lista.
   if (comeco === 'compras' && livre.date && !/\blista\b/.test(t)) return 'tarefa';
   // "Marcar" sem dia nem hora ainda é algo a fazer.
@@ -178,10 +225,12 @@ export function qualTipo(frase: string, hoje: string, d?: AppData): TipoVoz {
   if (VERBO_ENTRADA.test(t) && lerValor(frase, true)) return 'receita';
   if (VERBO_GASTO.test(t) && (lerValor(frase, true) || /^\s*(?:eu\s+)?(?:gastei|paguei)\b/.test(t))) return 'despesa';
   if (DIARIO.test(t)) return 'diario';
-  if (livre.time) return 'compromisso';
+  // "Tomei o remédio às 6h" já aconteceu: não é compromisso.
+  if (livre.time && !TOMEI.test(t)) return 'compromisso';
+  if (/\b(?:a\s+pagar|nao\s+paguei)\b/.test(t) && !FAZER.test(t) && lerValor(livre.date ? semTrechos(frase, livre.spans) : frase, true)) return 'despesa';
   const curto = tipoCurto(frase, hoje, d);
   if (curto) return curto;
-  if (livre.date) return FAZER.test(t) ? 'tarefa' : 'compromisso';
+  if (livre.date && !TOMEI.test(t)) return FAZER.test(t) ? 'tarefa' : 'compromisso';
   if (lerValor(frase, false) && !FAZER.test(t)) return 'despesa';
   return 'nota'; // nada se perde
 }
@@ -200,12 +249,9 @@ const tiraComeco = (frase: string, tipos: TipoVoz[]) => {
 const ARTIGO = /^(?:(?:no|na|nos|nas|em|de|do|da|dos|das|com|pelo|pela|para|pra|por|o|a|os|as|um|uma)\s+)+/;
 const semArtigo = (s: string) => s.slice(ARTIGO.exec(semAcento(s))?.[0].length ?? 0);
 
-const PAGO = /\b(?:(?:no|na|com|com o|com a|pelo|pela|via|em|de|usando o)\s+)?(?:cartao\s+de\s+(credito|debito)|(pix|debito|credito|cartao|dinheiro|boleto|especie)|(vale(?:[-\s](?:alimentacao|refeicao))?|va|vr)(?=\s*(?:$|[,.;])|\s+(?:no|na|em|hoje|ontem)\b))\b/;
-const METODO: Record<string, PaymentMethod> = { pix: 'pix', debito: 'debito', credito: 'cartao', cartao: 'cartao', dinheiro: 'dinheiro', especie: 'dinheiro', boleto: 'boleto' };
-
 /** Palavras que dizem a categoria, na ordem em que as categorias são procuradas. */
 const PISTAS: [RegExp, string[]][] = [
-  [/\b(?:supermercado|mercado|mercadinho|feira|acougue|hortifruti|sacolao|atacadao)\b/, ['mercado', 'supermercado', 'alimentacao']],
+  [/\b(?:supermercado|mercado(?!\s*(?:livre|pago))|mercadinho|feira|acougue|hortifruti|sacolao|atacadao)\b/, ['mercado', 'supermercado', 'alimentacao']],
   [/\b(?:padaria|ifood|restaurante|lanche|lanchonete|almoco|jantar|janta|cafe|pizza|pizzaria|hamburguer|acai|sorvete|comida|marmita)\b/, ['restaurante', 'alimentacao', 'comida']],
   [/\b(?:luz|energia|agua|internet|aluguel|gas|condominio|iptu|telefone|celular)\b/, ['contas de casa', 'casa', 'moradia']],
   [/\b(?:uber|99|taxi|onibus|metro|gasolina|combustivel|etanol|alcool|posto|estacionamento|pedagio|oficina|passagem|ipva)\b/, ['transporte', 'carro']],
@@ -213,7 +259,7 @@ const PISTAS: [RegExp, string[]][] = [
   [/\b(?:curso|livros?|faculdade|escola|mensalidade|apostila)\b/, ['educacao', 'estudos']],
   [/\b(?:netflix|spotify|disney|hbo|max|youtube|prime|globoplay)\b/, ['streaming', 'assinaturas', 'lazer']],
   [/\b(?:cinema|show|bar|cerveja|festa|viagem|jogo|passeio|balada)\b/, ['lazer']],
-  [/\b(?:roupas?|camisa|camiseta|calca|tenis|sapato|presente|shopping|amazon|shopee|mercado livre)\b/, ['compras', 'roupas']],
+  [/\b(?:roupas?|camisa|camiseta|calca|tenis|sapato|presente|shopping|amazon|shopee|renner|riachuelo|mercado\s?livre)\b/, ['roupas', 'vestuario', 'compras']],
 ];
 
 const temPalavra = (t: string, nome: string) => {
@@ -230,7 +276,8 @@ export function categoriaDe(d: AppData, frase: string, description: string): str
     if (igual) return igual.categoryId;
   }
   const t = semAcento(frase);
-  const dita = d.categories.find((c) => temPalavra(t, c.name));
+  // "Mercado Pago" e "Mercado Livre" não são a categoria Mercado.
+  const dita = d.categories.find((c) => temPalavra(t.replace(/\bmercado\s+(?=pago\b|livre\b)/g, ' '), c.name));
   if (dita) return dita.id;
   for (const [re, nomes] of PISTAS) {
     if (!re.test(t)) continue;
@@ -247,59 +294,51 @@ function lerDespesa(d: AppData, frase: string, hoje: string): Entendido {
   const verbo = VERBO_GASTO.exec(semAcento(texto));
   const spans: Trecho[] = verbo ? [[verbo.index, verbo.index + verbo[0].length]] : [];
 
-  // Cartão ou vale pelo nome ("no Nubank") sai da frase junto com a forma de pagamento.
-  let method: PaymentMethod | null = null;
-  let cardId: string | null = null;
-  let voucherId: string | null = null;
-  const t0 = semAcento(texto);
-  const nomeado = <T extends { id: string; name: string }>(xs: T[]) => xs.find((x) => temPalavra(t0, x.name));
-  const tira = (nome: string) => {
-    const i = t0.indexOf(semAcento(nome).trim());
-    const antes = /(?:(?:no|na|do|da|com|com o|pelo)\s+)?(?:(?:cartao|credito|vale)\s+)?(?:(?:no|na|do|da)\s+)?$/.exec(t0.slice(0, i));
-    spans.push([i - (antes?.[0].length ?? 0), i + semAcento(nome).trim().length]);
-  };
-  const pago = PAGO.exec(t0);
-  if (pago) {
-    spans.push([pago.index, pago.index + pago[0].length]);
-    method = pago[3] ? 'vale' : METODO[pago[1] ?? pago[2]];
-  }
-  const card = nomeado(d.cards);
-  const vale = nomeado(d.vouchers);
-  if (card && (method === null || method === 'cartao')) {
-    method = 'cartao';
-    cardId = card.id;
-    tira(card.name);
-  } else if (vale && (method === null || method === 'vale')) {
-    method = 'vale';
-    voucherId = vale.id;
-    tira(vale.name);
-  }
-  if (method === 'cartao') cardId ??= d.cards[0]?.id ?? null;
-  if (method === 'vale') voucherId ??= d.vouchers[0]?.id ?? null;
+  // Forma de pagamento, conta, cartão ou vale pelo nome ("no débito conta Mercado Pago") e "pago" saem juntos.
+  const pag = lerPagamento(d, texto);
+  spans.push(...pag.spans);
 
   // Parcelas: "10x de 50" (cada uma) ou "1200 em 10 vezes" (o total).
   let parcelas: { count: number; mode: 'parcela' | 'total' } | null = null;
-  const px = new RegExp(`\\b(?:em\\s+|de\\s+)?(${NUM})\\s*(?:x|vezes|parcelas)\\b(\\s+de\\b)?`).exec(t0);
+  const px = VEZES.exec(semAcento(apaga(texto, spans)));
   if (px) {
     const count = lerNumero(px[1]);
     if (count >= 2 && count <= 120) {
       parcelas = { count, mode: px[2] ? 'parcela' : 'total' };
       spans.push([px.index, px.index + px[0].length]);
+      const juros = /\bsem\s+juros\b/.exec(semAcento(texto));
+      if (juros) spans.push([juros.index, juros.index + juros[0].length]);
     }
   }
 
-  const apaga = (s: string, xs: Trecho[]) => xs.reduce((r, [a, b]) => r.slice(0, a) + ' '.repeat(b - a) + r.slice(b), s);
-  texto = texto.normalize('NFC');
-  const data = acharData(apaga(texto, spans), hoje, true);
+  // Ainda a pagar: "dia 10" é o próximo; já gasto, o que passou.
+  const data = acharData(apaga(texto, spans), hoje, pag.paid !== false);
   if (data) spans.push(data.span);
   const valor = lerValor(apaga(texto, spans), true);
   if (valor) spans.push(valor.span);
 
-  const description = primeiraMaiuscula(limpar(semArtigo(semTrechos(texto, spans))));
-  const categoryId = categoriaDe(d, frase, description);
+  let description = primeiraMaiuscula(limpar(semArtigo(semTrechos(texto, spans))));
+  let categoryId = categoriaDe(d, apaga(texto, spans), description);
+  // "Roupas Renner", com a categoria Roupas: a categoria já diz roupas, a descrição fica com a loja.
+  for (const c of d.categories) {
+    const nome = semAcento(c.name).trim().replace(/s$/, '');
+    const m = nome.length > 2 ? new RegExp(`^${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\s+(?!(?:d[aeo]s?|para|pra|com|e|n[ao]s?|em|a|o|ao)\\b)(?=[a-z0-9])`).exec(semAcento(description)) : null;
+    if (!m) continue;
+    description = primeiraMaiuscula(description.slice(m[0].length));
+    categoryId = c.id;
+    break;
+  }
   // Sem dizer como pagou: do mesmo jeito do último gasto da categoria (como no "+ Gasto" do Início).
-  const way = method ? { method, cardId, accountId: defaultAccount(d.accounts, method) } : payWay(d, categoryId ?? '');
-  return { tipo: 'despesa', cents: valor?.cents ?? 0, description, categoryId, date: data?.date ?? hoje, method: way.method, cardId: way.cardId, voucherId, accountId: way.accountId, parcelas };
+  let { method, cardId } = pag;
+  let accountId = pag.accountId;
+  if (!method) {
+    const way = payWay(d, categoryId ?? '');
+    // Parcelado sem dizer como é no cartão, se houver um.
+    if (parcelas && d.cards.length) [method, cardId, accountId] = ['cartao', way.cardId ?? d.cards[0].id, null];
+    else ({ method, cardId, accountId } = way);
+  } else accountId ??= defaultAccount(d.accounts, method);
+  const paid = method === 'vale' || (method !== 'cartao' && !parcelas && (pag.paid ?? method !== 'boleto'));
+  return { tipo: 'despesa', cents: valor?.cents ?? 0, description, categoryId, date: data?.date ?? hoje, method, cardId, voucherId: pag.voucherId, accountId, paid, parcelas };
 }
 
 const FONTES: [RegExp, string][] = [
@@ -313,6 +352,10 @@ function lerReceita(d: AppData, frase: string, hoje: string): Entendido {
   const texto = tiraComeco(frase, ['receita']);
   const verbo = VERBO_ENTRADA.exec(semAcento(texto));
   const spans: Trecho[] = verbo ? [[verbo.index, verbo.index + verbo[0].length]] : [];
+  // "No pix da conta PicPay", "do Nubank": a conta em que entrou. Entrada não cai em cartão, e vale aqui é o nome dela.
+  const pag = lerPagamento({ ...d, cards: [] }, apaga(texto, spans));
+  const naConta = pag.method !== null && pag.method !== 'vale' && pag.method !== 'cartao';
+  if (naConta) spans.push(...pag.spans);
   const data = acharData(texto, hoje, true);
   if (data) spans.push(data.span);
   const semData = data ? texto.slice(0, data.span[0]) + ' '.repeat(data.span[1] - data.span[0]) + texto.slice(data.span[1]) : texto;
@@ -324,7 +367,7 @@ function lerReceita(d: AppData, frase: string, hoje: string): Entendido {
   const antes = nome ? [...d.incomes].filter((i) => semAcento(i.description).trim() === nome && d.incomeSources.some((s) => s.id === i.sourceId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] : undefined;
   const pista = FONTES.find(([re]) => re.test(t))?.[1];
   const src = d.incomeSources.find((s) => s.id === antes?.sourceId) ?? d.incomeSources.find((s) => temPalavra(t, s.name)) ?? d.incomeSources.find((s) => pista && semAcento(s.name).trim() === pista);
-  return { tipo: 'receita', cents: valor?.cents ?? 0, description, sourceId: src?.id ?? null, date: data?.date ?? hoje };
+  return { tipo: 'receita', cents: valor?.cents ?? 0, description, sourceId: src?.id ?? null, date: data?.date ?? hoje, accountId: naConta ? pag.accountId : null };
 }
 
 const UNIDADES: [RegExp, string][] = [[/^(?:quilos?|kilos?|kg)$/, 'kg'], [/^(?:gramas?|g)$/, 'g'], [/^(?:litros?|l)$/, 'l'], [/^(?:mililitros?|ml)$/, 'ml'], [/^(?:duzias?|dz)$/, 'dz'], [/^(?:caixas?|cx)$/, 'cx'], [/^(?:pacotes?|pct)$/, 'pct']];
@@ -401,7 +444,9 @@ export function falta(e: Entendido): string | null {
       if (!e.categoryId) return 'a categoria';
       if (e.method === 'cartao' && !e.cardId) return 'o cartão';
       if (e.method === 'vale' && !e.voucherId) return 'o vale';
-      return e.parcelas ? 'conferir as parcelas' : null;
+      if (!e.parcelas) return null;
+      // Fora do cartão, cada parcela é uma conta a pagar: o vencimento da primeira se confere no formulário.
+      return e.method !== 'cartao' ? 'conferir as parcelas' : e.description.trim() ? null : 'a descrição';
     case 'receita':
       return e.cents <= 0 ? 'o valor' : !e.sourceId ? 'a fonte' : null;
     case 'tarefa':
@@ -422,20 +467,22 @@ export function salvarVoz(d: AppData, e: Entendido, hoje: string, now: string, n
   switch (e.tipo) {
     case 'despesa': {
       const cat = d.categories.find((c) => c.id === e.categoryId);
-      const paid = e.method === 'cartao' || e.method === 'boleto' ? null : e.date > hoje ? hoje : e.date;
+      const paid = !e.paid ? null : e.date > hoje ? hoje : e.date;
+      const valor = e.cents / 100;
       const data = addExpense(d, {
-        kind: 'avulsa', description: e.description || cat?.name || 'Gasto', categoryId: e.categoryId!, method: e.method, cardId: e.method === 'cartao' ? e.cardId : null, date: e.date,
-        amounts: [e.cents / 100], paidAt: paid, voucherId: e.method === 'vale' ? e.voucherId : null, accountId: e.accountId,
+        kind: e.parcelas ? 'parcelada' : 'avulsa', description: e.description || cat?.name || 'Gasto', categoryId: e.categoryId!, method: e.method, cardId: e.method === 'cartao' ? e.cardId : null, date: e.date,
+        amounts: !e.parcelas ? [valor] : e.parcelas.mode === 'total' ? splitAmount(valor, e.parcelas.count) : Array<number>(e.parcelas.count).fill(valor), paidAt: paid, voucherId: e.method === 'vale' ? e.voucherId : null, accountId: e.accountId,
       }, hoje);
       const tinha = new Set(d.expenses.map((x) => x.id));
       const novos = new Set(data.expenses.filter((x) => !tinha.has(x.id)).map((x) => x.id));
-      return { data, undo: (x) => ({ ...x, expenses: x.expenses.filter((y) => !novos.has(y.id)) }) };
+      const series = new Set(data.series.filter((x) => !d.series.includes(x)).map((x) => x.id));
+      return { data, undo: (x) => ({ ...x, expenses: x.expenses.filter((y) => !novos.has(y.id)), series: x.series.filter((y) => !series.has(y.id)) }) };
     }
     case 'receita': {
       const src = d.incomeSources.find((s) => s.id === e.sourceId);
       // A conta é a da última entrada da mesma fonte, como no "+ Entrada" do Início.
       const tinha = new Set(d.incomes.map((x) => x.id));
-      const accountId = quickIncome(d, { amount: 1, sourceId: e.sourceId! }, hoje).incomes.find((i) => !tinha.has(i.id))?.accountId ?? null;
+      const accountId = e.accountId ?? quickIncome(d, { amount: 1, sourceId: e.sourceId! }, hoje).incomes.find((i) => !tinha.has(i.id))?.accountId ?? null;
       const data = addIncome(d, { description: e.description || src?.name || 'Entrada', sourceId: e.sourceId!, amount: e.cents / 100, date: e.date, recurring: false, receivedAt: e.date > hoje ? hoje : e.date, accountId }, hoje);
       const novos = new Set(data.incomes.filter((x) => !tinha.has(x.id)).map((x) => x.id));
       return { data, undo: (x) => ({ ...x, incomes: x.incomes.filter((y) => !novos.has(y.id)) }) };

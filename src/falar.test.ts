@@ -189,3 +189,104 @@ test('M81: gasto que já existe ensina o jeito curto', () => {
   const e = entender(com, 'barbeiro 45', TER);
   assert.ok(e.tipo === 'despesa' && e.cents === 4500 && e.categoryId === d.categories[0].id);
 });
+
+const contaB = (id: string, name: string, kind: 'banco' | 'dinheiro' = 'banco') => ({ id, name, kind, color: '#fff', startBalance: 0, startDate: '2026-01-01', createdAt: NOW });
+const comContas = (): AppData => ({
+  ...base(),
+  cards: [card('nu', 'Nubank Ultravioleta'), card('pp', 'PicPay'), card('rn', 'Renner')],
+  accounts: [contaB('nuc', 'Conta Nubank'), contaB('mp', 'Mercado Pago'), contaB('ppc', 'PicPay'), contaB('cx', 'Caixa')],
+});
+type Gasto = Extract<ReturnType<typeof entender>, { tipo: 'despesa' }>;
+
+test('M87: conta, cartão e forma de pagamento pelo nome', () => {
+  const d = comContas();
+  const le = (f: string) => {
+    const e = entender(d, f, TER) as Gasto;
+    assert.equal(e.tipo, 'despesa', f);
+    return [e.cents, e.description, cat(d, e.categoryId), e.method, e.cardId ?? e.accountId, e.paid];
+  };
+  assert.deepEqual(le('Compra no débito conta Mercado Pago 27,50 pago'), [2750, '', null, 'debito', 'mp', true]);
+  assert.deepEqual(le('compra farmácia no débito conta Mercado Pago R$ 27,50 pago'), [2750, 'Farmácia', 'Saúde', 'debito', 'mp', true]);
+  assert.deepEqual(le('gastei 40 no pix pela conta Mercado Pago farmácia'), [4000, 'Farmácia', 'Saúde', 'pix', 'mp', true]);
+  assert.deepEqual(le('mercado 32 débito mercadopago'), [3200, 'Mercado', 'Alimentação', 'debito', 'mp', true]);
+  // Mesmo nome em conta e cartão: a forma de pagamento decide; sem ela, o cartão.
+  assert.deepEqual(le('gastei 50 no débito do nubank com almoço'), [5000, 'Almoço', 'Alimentação', 'debito', 'nuc', true]);
+  assert.deepEqual(le('gastei 50 no nu bank com almoço'), [5000, 'Almoço', 'Alimentação', 'cartao', 'nu', false]);
+  assert.deepEqual(le('almoço 50 conta picpay'), [5000, 'Almoço', 'Alimentação', 'debito', 'ppc', true]);
+  // Loja e palavra comum só são cartão ou conta com a forma do lado.
+  assert.deepEqual(le('paguei 120 na Renner no pix'), [12000, 'Renner', 'Compras', 'pix', 'nuc', true]);
+  assert.deepEqual(le('comprei uma blusa 89,90 no cartão Renner'), [8990, 'Blusa', null, 'cartao', 'rn', false]);
+  assert.deepEqual(le('gastei 15 em caixa de leite'), [1500, 'Caixa de leite', null, 'pix', 'nuc', true]);
+  assert.deepEqual(le('gastei 60 com almoço no débito da Caixa'), [6000, 'Almoço', 'Alimentação', 'debito', 'cx', true]);
+  // "Crédito" de um nome que só existe como conta: pergunta o cartão.
+  assert.equal(falta(entender(d, 'gastei 200 no mercado no crédito mercado pago', TER)), 'o cartão');
+  assert.equal(entender(d, 'transferi 50 no pix', TER).tipo, 'nota');
+});
+
+test('M87: pago e a pagar', () => {
+  const d = comContas();
+  const le = (f: string) => {
+    const e = entender(d, f, TER) as Gasto;
+    return [e.tipo, e.description, e.method, e.paid, e.date];
+  };
+  assert.deepEqual(le('compra boleto faculdade 350 a pagar dia 10'), ['despesa', 'Faculdade', 'boleto', false, '2027-01-10']);
+  assert.deepEqual(le('conta de luz 120 a pagar dia 10'), ['despesa', 'Conta de luz', 'pix', false, '2027-01-10']);
+  assert.deepEqual(le('não paguei o aluguel 900'), ['despesa', 'Aluguel', 'pix', false, TER]);
+  assert.deepEqual(le('despesa faculdade 350 boleto pago'), ['despesa', 'Faculdade', 'boleto', true, TER]);
+  const salvo = (f: string) => salvarVoz(d, entender(d, f, TER), TER, NOW).data.expenses[0];
+  assert.equal(salvo('compra boleto faculdade 350 a pagar dia 10').paidAt, null);
+  assert.deepEqual([salvo('compra farmácia débito mercado pago 27,50 pago').paidAt, salvo('compra farmácia débito mercado pago 27,50').accountId], [TER, 'mp']);
+});
+
+test('M87: parcelas no cartão salvam direto e desfazem inteiras', () => {
+  const d = comContas();
+  for (const f of ['Compra Crédito PicPay roupas Renner 3 x de 47,50', 'compra crédito pic pay roupas Renner 3x de R$ 47,50', 'compra no crédito PicPay roupas Renner três vezes de 47,50 sem juros']) {
+    const e = entender(d, f, TER) as Gasto;
+    assert.deepEqual([e.cents, e.description, cat(d, e.categoryId), e.cardId, e.parcelas, falta(e)], [4750, 'Roupas Renner', 'Compras', 'pp', { count: 3, mode: 'parcela' }, null], f);
+  }
+  const r = salvarVoz(d, entender(d, 'compra crédito PicPay roupas Renner 3x de 47,50', TER), TER, NOW);
+  assert.deepEqual(r.data.expenses.map((x) => [x.kind, x.installment, x.amount, x.cardId]), [1, 2, 3].map((n) => ['parcelada', n, 47.5, 'pp']));
+  assert.equal(r.data.series.length, 1);
+  const u = r.undo(r.data);
+  assert.deepEqual([u.expenses, u.series], [d.expenses, d.series]);
+  const total = salvarVoz(d, entender(d, 'compra roupas 100 em 3 vezes no crédito PicPay', TER), TER, NOW).data;
+  assert.deepEqual(total.expenses.map((x) => x.amount), [33.33, 33.33, 33.34]);
+  // Com a categoria Roupas, ela diz roupas e a descrição fica com a loja.
+  const com = { ...d, categories: [...d.categories, { ...d.categories[0], id: 'r', name: 'Roupas' }] };
+  const e = entender(com, 'compra crédito PicPay roupas Renner 3x de 47,50', TER) as Gasto;
+  assert.deepEqual([e.description, e.categoryId], ['Renner', 'r']);
+  // No boleto, cada parcela tem vencimento: confere no formulário.
+  assert.equal(falta(entender(d, 'compra roupas 3x de 50 no boleto', TER)), 'conferir as parcelas');
+});
+
+test('M87: a primeira palavra manda', () => {
+  const d = comContas();
+  const tipo = (f: string) => entender(d, f, TER).tipo;
+  for (const f of ['compra farmácia 45', 'compra de 50 no mercado', 'compra 30 mercado livre', 'Compra no crédito 80 reais']) assert.equal(tipo(f), 'despesa', f);
+  for (const f of ['compra leite e ovos', 'compra 2 leites e pão', 'compras: arroz, feijão', 'colocar 2 garrafas de água na lista']) assert.equal(tipo(f), 'compras', f);
+  assert.equal(tipo('compra presente amanhã'), 'tarefa');
+  assert.deepEqual(entender(d, 'diário - hoje paguei 50 no almoço', TER), { tipo: 'diario', text: 'Hoje paguei 50 no almoço' });
+  assert.deepEqual(entender(d, 'Compromisso reunião com o contador amanhã às 14h', TER), { tipo: 'compromisso', title: 'Reunião com o contador', date: '2026-12-23', time: '14:00', location: '' });
+  assert.equal(tipo('tomei meu remédio às 6:30'), 'nota');
+});
+
+test('M87: água sem dizer ml', () => {
+  const d = comContas();
+  for (const f of ['Água 250', 'água 250 ml', 'mais 250 de água', 'Marque +250 de meta de água', 'marque mais 250 ml de água', 'bebi 250', 'anotar 250 de água.', 'mais 250 de água hoje']) assert.deepEqual(entender(d, f, TER), { tipo: 'agua', qty: 250, unit: 'ml' }, f);
+  assert.deepEqual(entender(d, 'marque meio litro de água', TER), { tipo: 'agua', qty: 500, unit: 'ml' });
+  // A conta de água continua sendo gasto.
+  for (const f of ['água 89,90', 'paguei água 120', 'conta de água 120', 'água 80']) assert.equal(entender(d, f, TER).tipo, 'despesa', f);
+  assert.deepEqual(entender(d, 'nota: comprar 500 ml de água', TER), { tipo: 'nota', text: 'Comprar 500 ml de água' });
+});
+
+test('M87: entrada na conta dita', () => {
+  const d = comContas();
+  const e = entender(d, 'recebi 500 no pix da conta PicPay de freela', TER);
+  assert.ok(e.tipo === 'receita');
+  assert.deepEqual([e.cents, e.description, e.accountId, falta(e)], [50000, 'Freela', 'ppc', null]);
+  assert.equal(salvarVoz(d, e, TER, NOW).data.incomes[0].accountId, 'ppc');
+  const n = entender(d, 'recebi 100 de freela no nubank', TER);
+  assert.ok(n.tipo === 'receita' && n.accountId === 'nuc' && n.description === 'Freela');
+  const v = entender(d, 'recebi 300 de vale alimentação', TER);
+  assert.ok(v.tipo === 'receita' && v.description === 'Vale alimentação' && v.accountId === null);
+});

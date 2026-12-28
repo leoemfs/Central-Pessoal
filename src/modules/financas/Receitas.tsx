@@ -322,7 +322,7 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
   const [recurring, setRecurring] = useState(false);
   const [received, setReceived] = useState(true);
   // M59: conta em que o dinheiro cai (no vale, a recarga já vai para o vale).
-  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : (data.accounts.find((a) => a.kind === 'banco') ?? data.accounts[0])?.id ?? null);
+  const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : preset?.accountId ? preset.accountId : (data.accounts.find((a) => a.kind === 'banco') ?? data.accounts[0])?.id ?? null);
   const balanceHint = useBalanceHint();
   const [listOpen, setListOpen] = useState(false);
   const [sourceSheet, setSourceSheet] = useState(false);
