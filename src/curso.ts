@@ -68,7 +68,7 @@ export function parseQuiz(lines: string[]): PackQuiz[] {
 }
 
 /** M72c: "- Pergunta? | resposta curta" (ou "P: … / R: …"). */
-function parseQuestions(lines: string[]): NonNullable<PackTopic['perguntas']> {
+export function parseQuestions(lines: string[]): NonNullable<PackTopic['perguntas']> {
   const out: NonNullable<PackTopic['perguntas']> = [];
   for (const raw of lines) {
     const l = raw.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');

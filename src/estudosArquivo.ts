@@ -6,6 +6,7 @@
  */
 import type { AppData, MapNode, RichNode, StudyData, StudyMap, StudyPage } from './types.ts';
 import { docText, library, normalizeStudy } from './estudos.ts';
+import { mergeAsks } from './estudarClaude.ts';
 import { countNodes } from './mapas.ts';
 import { mergeData } from './sync.ts';
 import { PACK_FORMAT, STUDY_FILE } from './studyPack.ts';
@@ -181,7 +182,7 @@ const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 function settle(d: Pick<AppData, 'study'>, f: StudyFileData, choices: Record<string, Choice>): { here: StudyData; file: StudyData; copies: Map<string, StudyPage> } {
   const pick = new Map(findConflicts(d, f).map((c) => [c.id, choices[c.id] ?? c.newer]));
   const theirs = pagesOf(f.study);
-  const text = (p: StudyPage) => ({ name: p.name, doc: p.doc, explain: p.explain });
+  const text = (p: StudyPage) => ({ name: p.name, doc: p.doc, explain: p.explain, fix: p.fix });
   const copies = new Map<string, StudyPage>();
   const here: StudyData = {
     ...d.study,
@@ -250,6 +251,7 @@ export function mergeStudyFile(d: Pick<AppData, 'study' | 'stamps' | 'deleted'>,
     musicCats: union(mine.musicCats, file.musicCats),
     wishCats: union(mine.wishCats, file.wishCats),
     reviewDays: union(mine.reviewDays, file.reviewDays).sort(),
+    askDays: mergeAsks(mine.askDays, file.askDays),
     // Arquivado no arquivo só vale para curso ou área que ainda não existia aqui.
     archived: union(mine.archived, file.archived.filter((a) => (a.startsWith('pk-') ? !mine.packs.some((p) => `pk-${p.id}` === a) : file.areas.some((x) => x.id === a) && !mine.areas.some((x) => x.id === a)))),
     focus: [...m.focus].sort((a, b) => b.startedAt.localeCompare(a.startedAt)),

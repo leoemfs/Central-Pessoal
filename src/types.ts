@@ -1058,7 +1058,17 @@ export interface StudyPage {
   files?: FileRef[];
   /** M56.1: áudios gravados na página. */
   audios?: AudioRef[];
+  /** M82: a correção do Claude para a explicação. */
+  fix?: StudyFix | null;
   updatedAt: string;
+}
+
+/** M82: correção da explicação (`ok` certo, `miss` faltou, `tip` dica). `of` = a explicação que foi corrigida; mudou, a correção sai do Revisar. */
+export interface StudyFix {
+  of: string;
+  ok: string;
+  miss: string;
+  tip: string;
 }
 
 /**
@@ -1238,6 +1248,8 @@ export interface StudyData {
   focusPrefs: FocusPrefs;
   /** M72d: dias (AAAA-MM-DD) com pelo menos uma revisão feita no Revisar (para a Jornada). */
   reviewDays: string[];
+  /** M82: dia de cada resposta do Claude aproveitada (o dia se repete se foram várias). */
+  askDays: string[];
   /** M71c: livros da aba Livros. O arquivo (PDF ou EPUB) fica só no aparelho, à parte do backup. */
   books: StudyBook[];
   /** M71c: categorias dos livros (prateleiras), na ordem da estante. */

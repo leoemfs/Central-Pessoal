@@ -153,7 +153,7 @@ Pedido: "quero organizar notebooks: categorias, grade ou lista, personalizar cap
 - **Foto na capa:** de fora, para não pesar no backup.
 - **Dados:** no notebook, `cat`, `color` e `icon` (ids; '' = padrão); em `study`, `nbCats` e `nbShut` (prateleiras recolhidas). Regras em `src/notebooks.ts`; folhas em `NotebooksCats.tsx`.
 
-## M82 Estudar com o Claude, sem chave paga (aprovado em 28/12)
+## M82 Estudar com o Claude, sem chave paga (feito na v0.373.0, 28/12)
 Pedido (27/12): "recursos de aprendizado, inteligência avançada". Tamanho **M**. Serve de teste para o **M55** (`inteligencia.md`).
 
 **Onde:** cartão **Estudar com o Claude** na página do tópico, logo abaixo de "Concluí este tópico", com 3 botões: **Explicar mais fácil · Criar perguntas · Corrigir minha explicação**. Só em tópico de curso ou de ciclo; página livre de notebook fica de fora.
@@ -184,7 +184,14 @@ O app pode ser fechado entre 1 e 2: ao voltar, é só abrir o mesmo botão e col
 - **Arquivos:** regra e pedidos em `src/estudarClaude.ts` (com testes); folha em `src/modules/estudos/EstudarClaude.tsx`; mexe em `Notebooks.tsx`, `Concluir.tsx`, `Revisar.tsx`, `revisar.ts` (limite), `estudos.ts` e `types.ts`.
 
 ### Decidido (28/12, "aprovado, limite de 6 perguntas")
-Respostas guardadas como na tabela acima e limite de **6 perguntas por tópico**. Prévia **simples**: `docs/previas/m82-estudar-com-o-claude.png` (esperando o OK para construir).
+Respostas guardadas como na tabela acima e limite de **6 perguntas por tópico**. Prévia **simples**: `docs/previas/m82-estudar-com-o-claude.png` (**aprovada**).
+
+### Como ficou (v0.373.0)
+- Igual à prévia. No computador sem o recurso de compartilhar, o segundo botão vira **Abrir o Claude**.
+- **Avisos ao colar:** o próprio pedido ("Este é o pedido, não a resposta"), vazio, ou fora do formato, com **Copiar pedido de correção**.
+- **Explicar mais fácil** tem **Desfazer** no aviso. **Mudar minha explicação** fica na folha Corrigir.
+- Com 6 perguntas no tópico, **Criar perguntas** fica apagado, com o motivo escrito.
+- **Falta conferir no celular de verdade:** o Compartilhar levando o texto para o app do Claude.
 
 ## Decidido (16/12, "pode seguir recomendações")
 1. **Roadmaps sai e Revisar entra na barra.**

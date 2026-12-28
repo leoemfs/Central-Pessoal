@@ -5,23 +5,9 @@ import { applyPack, slug, type PackResult, type StudyPack } from '../../studyPac
 import { CATALOG, type CatTrack } from '../../estudosCatalogo';
 import { CURSOS_DO_APP, situacaoDoCurso, type CursoDoApp } from '../../cursosDoApp';
 import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
-import { nowISO, Path, useStudy } from './shared';
+import { copy, nowISO, Path, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** Copia para a área de transferência; se o navegador não deixar, seleciona o texto para copiar à mão. */
-async function copy(text: string, fallback?: HTMLTextAreaElement | null): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    if (fallback) {
-      fallback.focus();
-      fallback.select();
-    }
-    return false;
-  }
-}
 
 /** Cartão "Deseja importar um curso?" (Estudos e Biblioteca). */
 export function CourseCta() {
