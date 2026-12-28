@@ -397,7 +397,7 @@ export function ImportCoursePage({ wishId = '' }: { wishId?: string }) {
                 {existing && <p className="muted small">Você já tem este curso. Importar de novo só acrescenta o que for novo (bom para a Parte 2); nada do que você editou muda.</p>}
                 <button
                   type="button"
-                  className="btn primary block"
+                  className="btn primary block quebra"
                   onClick={() => doImport(pack)}
                 >
                   Importar "{pack.nome}"

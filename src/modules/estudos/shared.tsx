@@ -739,7 +739,7 @@ export function PackSheet({ onClose, url: start = '' }: { onClose: () => void; u
       title="Importar pacote de estudo"
       onClose={onClose}
       footer={
-        <button type="button" className="btn primary block" disabled={!pack} onClick={doImport}>
+        <button type="button" className="btn primary block quebra" disabled={!pack} onClick={doImport}>
           {pack ? `Importar "${pack.nome}"` : 'Escolha um pacote'}
         </button>
       }

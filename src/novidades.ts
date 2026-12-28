@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.369.4', date: '28/12', items: [
+    '**Importar curso:** o botão verde mostra o nome inteiro do curso, mesmo quando ele é comprido.',
+  ] },
   { version: '0.369.0', date: '27/12', items: [
     '**Voz nas Rotinas:** segure o **+** e diga "pular o bloco de estudos", "terminei a leitura" ou "atrasar tudo 30 minutos". Você confere antes de salvar.',
     '**Voz nas práticas:** "começar meditação", "fazer alongamento da lombar" ou "começar caminhada" abrem a prática direto. Vale também no **Escreva qualquer coisa…**.',
