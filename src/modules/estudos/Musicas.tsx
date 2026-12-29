@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { StudyMusic } from '../../types';
+import { musicCatBack } from '../../desfazer';
 import { Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
 import { addMusic, musicChips, musicGroups } from '../../musicas';
 import { appName, parseVideoLink } from '../../videoLink';
@@ -182,7 +183,10 @@ function MusicCatsSheet({ onClose }: { onClose: () => void }) {
                 type="button"
                 className="icon-btn"
                 aria-label={`Apagar ${c}`}
-                onClick={() => set((s) => ({ ...s, musicCats: s.musicCats.filter((x) => x !== c), music: s.music.map((m) => (m.cat === c ? { ...m, cat: null } : m)) }))}
+                onClick={() => {
+                  set((s) => ({ ...s, musicCats: s.musicCats.filter((x) => x !== c), music: s.music.map((m) => (m.cat === c ? { ...m, cat: null } : m)) }));
+                  notify('Categoria apagada', study.music.some((m) => m.cat === c) ? 'As músicas dela ficam sem categoria.' : undefined, { action: { label: 'Desfazer', fn: () => set(musicCatBack(c, study)) } });
+                }}
               >
                 <Icon name="trash" size={16} />
               </button>

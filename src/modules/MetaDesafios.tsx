@@ -9,10 +9,10 @@ import { useEffect, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress } from '../router';
 import { useStore } from '../store';
-import { Fullscreen, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
+import { ask, Fullscreen, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import {
-  acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, metaModelId, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
+  acceptMonthly, DEFAULT_CHALLENGES, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, metaModelId, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
 } from '../metaDesafios';
 import { useCargaGuard } from './Carga';
 import type { Metamorfose, MetaChallenge, MetaChallengeGroup, MetaChallengeKind } from '../types';
@@ -34,7 +34,7 @@ function ChallengeSheet({ start, onClose }: { start: MetaChallenge; onClose: () 
       onClose={onClose}
       footer={
         <div className="btn-row">
-          {!isNew && <button type="button" className="btn danger" onClick={() => { update((d) => removeChallenge(d, c.id)); onClose(); notify('Desafio tirado', 'As sugestões tiradas podem voltar pelo fim do banco.'); }}>Tirar</button>}
+          {!isNew && <button type="button" className="btn danger" onClick={async () => { if (!(await ask(`Tirar "${start.text}" do banco?`, { text: DEFAULT_CHALLENGES.some((x) => x.id === c.id) ? 'Dá para trazer de volta no fim do banco, com o texto original.' : 'Este desafio é seu: não dá para trazer de volta.', yes: 'Tirar' }))) return; update((d) => removeChallenge(d, c.id)); onClose(); notify('Desafio tirado'); }}>Tirar</button>}
           <button type="button" className="btn primary" onClick={save}>Salvar</button>
         </div>
       }

@@ -7,6 +7,7 @@ import {
 } from '../../queroAprender';
 import { slug } from '../../estudosCatalogo';
 import { parseVideoLink } from '../../videoLink';
+import { reasonBack } from '../../desfazer';
 import { Chips, Field, Icon, notify, Sheet, type IconName } from '../../ui';
 import { formatDMY, todayISO, toISO, uid } from '../../utils';
 import { BookSheet } from './Livros';
@@ -396,7 +397,7 @@ function ReasonsSheet({ onClose }: { onClose: () => void }) {
                   aria-label={`Apagar ${c}`}
                   onClick={() => {
                     set((s) => removeReason(s, c));
-                    notify('Motivo apagado', study.wishes.some((w) => w.cat === c) ? 'Os temas dele continuam em Todos.' : undefined);
+                    notify('Motivo apagado', study.wishes.some((w) => w.cat === c) ? 'Os temas dele continuam em Todos.' : undefined, { action: { label: 'Desfazer', fn: () => set(reasonBack(c, study)) } });
                   }}
                 >
                   <Icon name="trash" size={16} />

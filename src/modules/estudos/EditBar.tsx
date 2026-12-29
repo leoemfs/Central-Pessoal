@@ -14,7 +14,8 @@ export type EditVariant = 'notebook' | 'notas' | 'diario';
 export interface EditAction {
   label: string;
   icon?: IconName;
-  run: () => void;
+  /** `at`: o próprio botão, para o menu pequeno abrir colado nele. */
+  run: (at: HTMLElement) => void;
   /** Sempre à mostra (Notas). Sem isso, só aparece no celular enquanto digita (como o antigo "Pronto"). */
   always?: boolean;
 }
@@ -198,7 +199,7 @@ export function EditBar({
         {action && (
           <>
             <span className={`ed-sep${always}`} aria-hidden="true" />
-            <button type="button" className={`ed-act${always}`} onMouseDown={(ev) => ev.preventDefault()} onClick={action.run}>
+            <button type="button" className={`ed-act${always}`} onMouseDown={(ev) => ev.preventDefault()} onClick={(ev) => action.run(ev.currentTarget)}>
               {action.icon && <Icon name={action.icon} size={16} />} {action.label}
             </button>
           </>
