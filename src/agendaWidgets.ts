@@ -3,6 +3,7 @@
  * O ✓ do widget usa `finishTask`, a mesma regra do "Feita" do sino (`noticeDone`): concluir aqui tira o aviso.
  */
 import { addRepeat } from './repete.ts';
+import { newRepeat } from './repeteTarefa.ts';
 import type { AppData, CalendarEvent, RepeatFreq, Task } from './types.ts';
 import { addDays, fromISO, uid, WEEKDAYS } from './utils.ts';
 
@@ -92,9 +93,9 @@ export function reopenTask(d: AppData, id: string): AppData {
   return { ...d, tasks: d.tasks.map((t) => (t.id === id ? { ...t, done: false, doneAt: null } : t)) };
 }
 
-/** + Tarefa: título e prazo (null = sem prazo). Devolve os dados e o id (para o Desfazer). */
-export function quickTask(d: AppData, title: string, due: string | null, now = new Date(), id = uid()): { data: AppData; id: string } {
-  const t: Task = { id, title: title.trim(), notes: '', due, priority: 'media', tag: '', done: false, createdAt: now.toISOString(), doneAt: null, remind: false };
+/** + Tarefa: título e prazo (null = sem prazo); a repetição vem da frase ("todo dia 5"). Devolve os dados e o id (para o Desfazer). */
+export function quickTask(d: AppData, title: string, due: string | null, now = new Date(), id = uid(), repeat?: RepeatFreq): { data: AppData; id: string } {
+  const t: Task = { id, title: title.trim(), notes: '', due, priority: 'media', tag: '', done: false, createdAt: now.toISOString(), doneAt: null, remind: false, ...(repeat && due ? { repeat: newRepeat({ freq: repeat, until: null }, due) } : {}) };
   return { data: { ...d, tasks: [...d.tasks, t] }, id };
 }
 

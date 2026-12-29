@@ -7,9 +7,9 @@ import { todayISO } from './utils';
  * M27: "Escreva do seu jeito", no topo do compromisso novo e da tarefa nova (e, desde o E79, nas folhas curtas dos
  * widgets da Agenda). A cada letra, preenche os campos de baixo. `onEnter`: salvar com o Enter do teclado.
  */
-export function EscrevaRapido({ exemplo, local, onRead, onEnter }: { exemplo: string; local?: boolean; onRead: (r: TextoLivre) => void; onEnter?: () => void }) {
+export function EscrevaRapido({ exemplo, local, repete = local, onRead, onEnter }: { exemplo: string; local?: boolean; repete?: boolean; onRead: (r: TextoLivre) => void; onEnter?: () => void }) {
   const [frase, setFrase] = useState('');
-  const spans = frase ? lerTexto(frase, todayISO(), { local, repete: local }).spans : [];
+  const spans = frase ? lerTexto(frase, todayISO(), { local, repete }).spans : [];
   return (
     <Field label="Escreva do seu jeito">
       <input
@@ -20,7 +20,7 @@ export function EscrevaRapido({ exemplo, local, onRead, onEnter }: { exemplo: st
         onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
         onChange={(e) => {
           setFrase(e.target.value);
-          onRead(lerTexto(e.target.value, todayISO(), { local, repete: local }));
+          onRead(lerTexto(e.target.value, todayISO(), { local, repete }));
         }}
       />
       {spans.length > 0 && (

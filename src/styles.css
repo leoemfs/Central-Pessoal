@@ -21711,6 +21711,12 @@ body.bar-labels .voz-plus {
   display: inline-flex;
   vertical-align: middle;
 }
+/* M77: tarefa que se repete, na lista. */
+.task-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 
 /* ---------- E88 (partes 1 e 2) + E87: telas grandes (prévia docs/previas/e88-telas-grandes.png) ---------- */
 /* A altura mínima deixa o celular deitado como estava. */

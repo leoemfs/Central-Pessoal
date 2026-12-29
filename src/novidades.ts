@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.378.0', date: '29/12', items: [
+    '**Tarefas que se repetem:** em **Agenda › Tarefas**, o campo **Repetir** (toda semana, todo mês ou todo ano). Concluiu, a **próxima aparece sozinha**, com a data contada do prazo. O **Desfazer** volta tudo.',
+    'Vale também **escrever ou falar**: "tarefa pagar a internet todo dia 5".',
+    'Ao mudar o prazo ou excluir, você escolhe **Só desta vez** ou **Esta e as próximas**.',
+    'No **Google Tarefas** aparece a tarefa da vez. Concluiu por lá, a próxima é criada quando o MyKhaos abrir e sincronizar.',
+  ] },
   { version: '0.377.0', date: '29/12', items: [
     '**"Caiu o salário"**, falando ou escrevendo no **+**, marca como recebida a entrada que já está prevista, sem criar outra. Vale também "recebi 3200 de salário".',
     '**Botão Recaí** no cartão grande de **Hábitos de hoje**, no Início, com pergunta antes e Desfazer. A lista **Deixando** agora fica sempre à vista, e tocar no nome abre o hábito.',

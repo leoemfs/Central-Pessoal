@@ -11,6 +11,7 @@ import { addToList } from './listWidgets.ts';
 import { newNote } from './notas.ts';
 import { addWater, setWater, waterOn, waterSetup } from './saude.ts';
 import { addRepeat } from './repete.ts';
+import { newRepeat } from './repeteTarefa.ts';
 import { acharData, lerTexto, limpar, primeiraMaiuscula, semAcento, semTrechos, type Trecho } from './textoLivre.ts';
 import type { AppData, PaymentMethod, RepeatFreq } from './types.ts';
 import { uid } from './utils.ts';
@@ -39,7 +40,7 @@ export type Entendido =
       parcelas: { count: number; mode: 'parcela' | 'total' } | null;
     }
   | { tipo: 'receita'; cents: number; description: string; sourceId: string | null; date: string; /** Conta dita pelo nome; null = a de sempre. */ accountId: string | null }
-  | { tipo: 'tarefa'; title: string; due: string | null }
+  | { tipo: 'tarefa'; title: string; due: string | null; repeat?: RepeatFreq }
   | { tipo: 'compromisso'; title: string; date: string; time: string; location: string; repeat?: RepeatFreq }
   | { tipo: 'nota' | 'diario'; text: string }
   | { tipo: 'agua'; qty: number; unit: string }
@@ -416,9 +417,9 @@ export function entender(d: AppData, bruta: string, hoje: string, tipo?: TipoVoz
     case 'receita':
       return lerReceita(d, frase, hoje);
     case 'tarefa': {
-      const r = lerTexto(tiraComeco(frase, ['tarefa']), hoje);
+      const r = lerTexto(tiraComeco(frase, ['tarefa']), hoje, { repete: true });
       // A tarefa não tem campo de hora: ela fica no título, para não se perder.
-      return { tipo: 'tarefa', title: r.time ? `${r.title} (${r.time})` : r.title, due: r.date ?? (r.time ? hoje : null) };
+      return { tipo: 'tarefa', title: r.time ? `${r.title} (${r.time})` : r.title, due: r.date ?? (r.time || r.repeat ? hoje : null), ...(r.repeat ? { repeat: r.repeat } : {}) };
     }
     case 'compromisso': {
       const r = lerTexto(tiraComeco(frase, ['compromisso', 'tarefa']), hoje, { local: true, repete: true });
@@ -491,7 +492,7 @@ export function salvarVoz(d: AppData, e: Entendido, hoje: string, now: string, n
     }
     case 'tarefa':
       return {
-        data: { ...d, tasks: [...d.tasks, { id, title: e.title.trim(), notes: '', due: e.due, priority: 'media', tag: '', done: false, createdAt: now, doneAt: null, remind: false }] },
+        data: { ...d, tasks: [...d.tasks, { id, title: e.title.trim(), notes: '', due: e.due, priority: 'media', tag: '', done: false, createdAt: now, doneAt: null, remind: false, ...(e.repeat && e.due ? { repeat: newRepeat({ freq: e.repeat, until: null }, e.due) } : {}) }] },
         undo: (x) => ({ ...x, tasks: x.tasks.filter((t) => t.id !== id) }),
       };
     case 'compromisso':
