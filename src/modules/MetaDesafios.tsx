@@ -10,7 +10,7 @@ import type { ViewProps } from '../App';
 import { cleanAddress } from '../router';
 import { useStore } from '../store';
 import { Fullscreen, Icon, notify, PageHeader, Segmented, Sheet } from '../ui';
-import { todayISO } from '../utils';
+import { putBack, todayISO } from '../utils';
 import {
   acceptMonthly, GROUPS, groupLabel, KINDS, kindLabel, missingDefaults, monthlyOf, metaModelId, monthSuggestion, newChallenge, removeChallenge, restoreDefaults, saveChallenge,
 } from '../metaDesafios';
@@ -28,13 +28,20 @@ function ChallengeSheet({ start, onClose }: { start: MetaChallenge; onClose: () 
     update((d) => saveChallenge(d, c));
     onClose();
   };
+  const drop = () => {
+    const at = data.metaChallenges.findIndex((x) => x.id === start.id);
+    const was = data.metaChallenges[at];
+    update((d) => removeChallenge(d, start.id));
+    onClose();
+    notify('Desafio tirado', undefined, { action: { label: 'Desfazer', fn: () => update((d) => (d.metaChallenges.some((x) => x.id === was.id) ? d : { ...d, metaChallenges: putBack(d.metaChallenges, at, was) })) } });
+  };
   return (
     <Sheet
       title={isNew ? 'Novo desafio' : 'Editar desafio'}
       onClose={onClose}
       footer={
         <div className="btn-row">
-          {!isNew && <button type="button" className="btn danger" onClick={() => { update((d) => removeChallenge(d, c.id)); onClose(); notify('Desafio tirado', 'As sugestões tiradas podem voltar pelo fim do banco.'); }}>Tirar</button>}
+          {!isNew && <button type="button" className="btn danger" onClick={drop}>Tirar</button>}
           <button type="button" className="btn primary" onClick={save}>Salvar</button>
         </div>
       }

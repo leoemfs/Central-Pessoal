@@ -2316,8 +2316,8 @@ function PriceEditSheet({ entryId, onClose }: { entryId: string; onClose: () => 
             className="btn danger"
             onClick={() => {
               update(deletePriceEntry(e.id));
-              notify('Preço apagado');
               onClose();
+              notify('Preço apagado', undefined, { action: { label: 'Desfazer', fn: () => update((d) => (d.prices.some((x) => x.id === e.id) ? d : { ...d, prices: [...d.prices, e] })) } });
             }}
           >
             Apagar preço

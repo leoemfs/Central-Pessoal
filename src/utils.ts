@@ -157,3 +157,6 @@ export function weekLabel(monday: string): string {
   const f = (d: string) => `${Number(d.slice(8, 10))} ${SHORT_MONTHS[Number(d.slice(5, 7)) - 1]}`;
   return `${f(monday)} – ${f(addDays(monday, 6))}`;
 }
+
+/** Devolve um item ao lugar dele na lista (Desfazer). */
+export const putBack = <T,>(list: T[], at: number, item: T): T[] => [...list.slice(0, at), item, ...list.slice(at)];

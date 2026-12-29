@@ -8,7 +8,7 @@ import {
 import { slug } from '../../estudosCatalogo';
 import { parseVideoLink } from '../../videoLink';
 import { Chips, Field, Icon, notify, Sheet, type IconName } from '../../ui';
-import { formatDMY, todayISO, toISO, uid } from '../../utils';
+import { formatDMY, putBack, todayISO, toISO, uid } from '../../utils';
 import { BookSheet } from './Livros';
 import { AddSheet } from './Semana';
 import { nowISO, SourceCard, useStudy } from './shared';
@@ -370,6 +370,17 @@ function ReasonsSheet({ onClose }: { onClose: () => void }) {
     if (edit) set((s) => renameReason(s, edit.from, edit.to));
     setEdit(null);
   }
+  function drop(c: string) {
+    const at = study.wishCats.indexOf(c);
+    const ids = study.wishes.filter((w) => w.cat === c).map((w) => w.id);
+    set((s) => removeReason(s, c));
+    notify('Motivo apagado', ids.length ? 'Os temas dele continuam em Todos.' : undefined, {
+      action: {
+        label: 'Desfazer',
+        fn: () => set((s) => ({ ...s, wishCats: s.wishCats.includes(c) ? s.wishCats : putBack(s.wishCats, at, c), wishes: s.wishes.map((w) => (ids.includes(w.id) && !w.cat ? { ...w, cat: c } : w)) })),
+      },
+    });
+  }
   return (
     <Sheet title="Motivos dos temas" onClose={onClose}>
       <div className="form">
@@ -394,10 +405,7 @@ function ReasonsSheet({ onClose }: { onClose: () => void }) {
                   type="button"
                   className="icon-btn"
                   aria-label={`Apagar ${c}`}
-                  onClick={() => {
-                    set((s) => removeReason(s, c));
-                    notify('Motivo apagado', study.wishes.some((w) => w.cat === c) ? 'Os temas dele continuam em Todos.' : undefined);
-                  }}
+                  onClick={() => drop(c)}
                 >
                   <Icon name="trash" size={16} />
                 </button>

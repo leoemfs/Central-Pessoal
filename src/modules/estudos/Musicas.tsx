@@ -4,7 +4,7 @@ import { Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
 import { addMusic, musicChips, musicGroups } from '../../musicas';
 import { appName, parseVideoLink } from '../../videoLink';
 import { useVideoTitle, VideoCard } from '../../VideoCard';
-import { uid } from '../../utils';
+import { putBack, uid } from '../../utils';
 import { Path, useStudy } from './shared';
 
 type Extra = { label: string; hint: string; icon: 'music' | 'tag'; run: () => void; cats?: boolean };
@@ -170,6 +170,17 @@ function MusicCatsSheet({ onClose }: { onClose: () => void }) {
     set((s) => ({ ...s, musicCats: [...s.musicCats, n] }));
     setName('');
   }
+  function drop(c: string) {
+    const at = study.musicCats.indexOf(c);
+    const ids = study.music.filter((m) => m.cat === c).map((m) => m.id);
+    set((s) => ({ ...s, musicCats: s.musicCats.filter((x) => x !== c), music: s.music.map((m) => (m.cat === c ? { ...m, cat: null } : m)) }));
+    notify('Categoria apagada', ids.length ? 'As músicas dela continuam, sem categoria.' : undefined, {
+      action: {
+        label: 'Desfazer',
+        fn: () => set((s) => ({ ...s, musicCats: s.musicCats.includes(c) ? s.musicCats : putBack(s.musicCats, at, c), music: s.music.map((m) => (ids.includes(m.id) && !m.cat ? { ...m, cat: c } : m)) })),
+      },
+    });
+  }
   return (
     <Sheet title="Categorias das músicas" onClose={onClose}>
       <div className="form">
@@ -182,7 +193,7 @@ function MusicCatsSheet({ onClose }: { onClose: () => void }) {
                 type="button"
                 className="icon-btn"
                 aria-label={`Apagar ${c}`}
-                onClick={() => set((s) => ({ ...s, musicCats: s.musicCats.filter((x) => x !== c), music: s.music.map((m) => (m.cat === c ? { ...m, cat: null } : m)) }))}
+                onClick={() => drop(c)}
               >
                 <Icon name="trash" size={16} />
               </button>

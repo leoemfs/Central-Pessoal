@@ -2029,13 +2029,6 @@ button.row {
   align-items: center;
   gap: 4px;
 }
-.cat-group + .cat-group {
-  margin-top: 18px;
-}
-.cat-group h3 {
-  font-size: 0.95rem;
-  margin: 0 0 8px;
-}
 .cat-names {
   list-style: none;
   margin: 0 0 8px;
@@ -2096,6 +2089,10 @@ button.row {
 .notes:not(.has-selection) .notes-editor {
   display: none;
 }
+/* Só ganha forma enquanto a nota cresce ou encolhe (M91); fora disso, é como se não existisse. */
+.note-in,
+.notes-top { display: contents; }
+.note-in { background: inherit; }
 /* Lista e nota lado a lado só quando a nota fica com espaço de verdade; senão, a nota aberta ocupa a largura toda. */
 @media (min-width: 900px) {
   .notes-wrap {
@@ -2250,28 +2247,6 @@ li.drag-float {
 @media (max-width: 349px) {
   .sel-bar .icon-btn { width: 38px; }
 }
-/* M85: bolinhas de cor num menu pequeno. */
-.page-menu.color-pop {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 44px);
-  gap: 2px;
-  padding: 8px;
-}
-.page-menu.color-pop .color-dot {
-  width: 34px;
-  height: 34px;
-  min-height: 0;
-  margin: 5px;
-  display: grid;
-  padding: 0;
-  border: 2px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--nc-bg);
-}
-.page-menu.color-pop .color-dot.none { background: var(--surface); }
-.page-menu button.danger,
-.page-menu button.danger > .icon { color: var(--red-text); }
 .note-card-title {
   font-size: 0.98rem;
   overflow-wrap: anywhere;
@@ -2316,9 +2291,8 @@ li.drag-float {
   border-color: var(--nc-bg);
 }
 .editor-bar .row-actions { margin-left: auto; }
-.note-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.note-cat,
 .note-bell {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -13450,6 +13424,8 @@ body:has(.jn-open-fs) .toasts {
   --glass-blur: blur(18px) saturate(140%);
   /* Painéis com texto (menus, central): um pouco mais fechados que as barras, para ler fácil (13/12: 0.86 → 0.7, o vidro aparece). */
   --glass-panel: rgb(20 20 24 / 0.7);
+  --menu-glass: rgb(18 20 32 / 0.36);
+  --menu-blur: blur(30px) saturate(175%) brightness(0.82);
   /* Peças da barra de baixo (13/12): no tema escuro, o mesmo vidro da barra de cima. O tema claro segue mais fechado. */
   --bar-piece: var(--glass);
   --bar-track: rgb(28 28 30 / 0.72);
@@ -13457,6 +13433,8 @@ body:has(.jn-open-fs) .toasts {
 :root[data-theme='light'] {
   --glass: rgb(255 255 255 / 0.55);
   --glass-panel: rgb(255 255 255 / 0.62);
+  --menu-glass: rgb(255 255 255 / 0.5);
+  --menu-blur: blur(30px) saturate(175%);
   --bar-piece: rgb(255 255 255 / 0.86);
   --bar-track: rgb(238 240 243 / 0.8);
 }
@@ -13464,6 +13442,8 @@ body:has(.jn-open-fs) .toasts {
   :root[data-theme='system'] {
     --glass: rgb(255 255 255 / 0.55);
     --glass-panel: rgb(255 255 255 / 0.62);
+    --menu-glass: rgb(255 255 255 / 0.5);
+    --menu-blur: blur(30px) saturate(175%);
     --bar-piece: rgb(255 255 255 / 0.86);
     --bar-track: rgb(238 240 243 / 0.8);
   }
@@ -15558,22 +15538,25 @@ body.icons-flat .st-shortcut {
 .page-menu {
   position: fixed;
   z-index: 61;
-  min-width: 220px;
+  min-width: 236px;
   max-width: min(320px, calc(100vw - 16px));
-  padding: 6px 0;
+  padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 28px;
   background: var(--surface);
   box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
   display: flex;
   flex-direction: column;
-  animation: page-menu-in 0.14s ease-out;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  animation: page-menu-in 0.16s cubic-bezier(0.2, 0, 0, 1);
   transform-origin: top right;
 }
 @keyframes page-menu-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.92);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -15581,41 +15564,92 @@ body.icons-flat .st-shortcut {
     animation: none;
   }
 }
+/* E95: painel único, bem arredondado, sem linhas entre as opções; ícone e texto em negrito, na cor do texto. */
 .page-menu button {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 0 16px;
+  gap: 14px;
+  min-height: 48px;
+  padding: 4px 14px;
   border: 0;
+  border-radius: 20px;
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
-.page-menu button > .icon {
-  flex: none;
-  color: var(--muted);
-}
-.page-menu button + button {
-  border-top: 1px solid var(--border);
-}
+.page-menu button > .icon { flex: none; }
+.page-menu button > .icon:last-child:not(:first-child) { margin-left: auto; }
 .page-menu button:hover,
 .page-menu button:focus-visible {
-  background: var(--raised);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
   outline: none;
 }
-.page-menu button.search {
-  color: var(--accent-text);
+.page-menu button.on { color: var(--accent-text); }
+.page-menu button.danger { color: var(--red-text); }
+.page-menu button em {
+  margin-left: auto;
+  padding-left: 8px;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
-.page-menu button.search > .icon {
-  color: var(--accent-text);
+.page-menu button em + .icon:last-child { margin-left: 0; }
+.pop-t {
+  flex: none;
+  padding: 10px 14px 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
 }
-.page-menu button.search:not(:first-child) {
-  border-top-width: 2px;
+.page-menu button.pop-back { gap: 8px; padding-left: 10px; }
+.pop-note { margin: 0; padding: 0 14px 8px; font-size: 0.85rem; color: var(--muted); }
+.pop-new { flex: none; display: flex; gap: 6px; padding: 3px 0; }
+.pop-new input {
+  flex: 1;
+  width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--text);
+  font: inherit;
+  outline: none;
 }
+.page-menu .pop-new button {
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.page-menu .pop-new button:disabled { opacity: 0.5; }
+.page-menu .pop-new button > .icon { margin: 0; }
+/* M85: bolinhas de cor. */
+.pop-colors { display: grid; grid-template-columns: repeat(5, 44px); gap: 2px; }
+.page-menu .color-dot {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  margin: 5px;
+  display: grid;
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--nc-bg);
+}
+.page-menu .color-dot.none { background: var(--surface); }
+.page-menu .color-dot > .icon:last-child { margin: 0; }
+/* O botão que abriu o menu fica com um fundo claro enquanto ele está aberto. */
+.icon-btn[aria-haspopup='menu'] { transition: background 0.15s; }
+.icon-btn[aria-haspopup='menu'][aria-expanded='true'] { background: color-mix(in srgb, var(--text) 14%, transparent); }
 .page-menu-tip {
   position: fixed;
   /* Abaixo das janelas (50): a dica não tapa os botões delas (E93). */
@@ -15664,9 +15698,6 @@ body.icons-flat .st-shortcut {
 .desk-head .page-menu-btn.on {
   background: var(--raised);
   color: var(--text);
-}
-.page-menu button {
-  border-radius: 0;
 }
 /* Fileira que rola para o lado sendo arrastada com o mouse (computador). */
 .hs-drag {
@@ -15969,21 +16000,19 @@ body.kb-open .fab {
     display: none !important;
   }
 }
-/* M85 (28/12): no celular, a nota aberta ocupa a tela toda, na cor dela; some o que é do app em volta. */
+/* M85 (28/12): no celular, a nota aberta ocupa a tela toda, na cor dela; some o que é do app em volta.
+   M91: enquanto ela cresce do cartão (`note-morph`), a lista e as barras continuam por baixo; `note-out` é a foto dela encolhendo de volta. */
 @media (max-width: 899px) {
-  body.note-full .topbar,
-  body.note-full .tabbar,
-  body.note-full .fab,
-  body.note-full .bar-pull,
-  body.note-full .sticky-head {
+  body.note-full:not(.note-morph) :is(.topbar, .tabbar, .fab, .bar-pull, .sticky-head, .notes-top) {
     display: none !important;
   }
-  body.note-full .main {
+  body.note-full:not(.note-morph) .main {
     max-width: none;
     padding: 0;
     gap: 0;
   }
-  body.note-full .notes-editor {
+  body.note-morph .notes.has-selection .notes-list { display: flex; }
+  .note-full .notes-editor {
     min-height: 100vh;
     min-height: 100dvh;
     gap: 6px;
@@ -15993,41 +16022,107 @@ body.kb-open .fab {
     box-shadow: none;
     background: var(--bg);
   }
-  body.note-full .notes-editor[class*='nc-'] { background: var(--nc-bg); }
-  body.note-full .notes-editor.typing,
-  body.note-full .notes-editor:has(.ed.editing) { padding-bottom: 80px; }
-  body.note-full .editor-bar {
+  .note-full .notes-editor[class*='nc-'] { background: var(--nc-bg); }
+  .note-full .notes-editor.typing,
+  .note-full .notes-editor:has(.ed.editing) { padding-bottom: 80px; }
+  .note-full .editor-bar {
     position: sticky;
     top: 0;
     z-index: 12;
+    flex: none;
     margin: 0 -14px;
     padding-top: env(safe-area-inset-top);
     height: calc(56px + env(safe-area-inset-top));
     gap: 0;
     background: inherit;
   }
-  body.note-full .editor-bar .icon-btn,
-  body.note-full .editor-bar .back {
+  .note-full .editor-bar .icon-btn,
+  .note-full .editor-bar .back {
     width: 44px;
     height: 44px;
     padding: 0;
     justify-content: center;
-    background: transparent;
+    background-color: transparent;
     border-color: transparent;
+    border-radius: 50%;
     color: var(--text);
   }
-  body.note-full .editor-bar .icon-btn.active { color: var(--accent-text); }
-  body.note-full .note-saved { display: none; }
-  /* Primeiro o texto; categoria, lembrete, situação da ideia e data vêm depois dele. */
-  body.note-full .v-notas .ed-content { min-height: 5em; }
-  body.note-full .ck { min-height: 0; }
-  body.note-full .note-tags { order: 1; margin-top: 14px; }
-  body.note-full .note-status { order: 2; }
-  body.note-full .note-date { order: 3; margin: 4px 0 0; font-size: 0.8rem; color: var(--text); opacity: 0.62; }
+  .note-full .editor-bar .icon-btn[aria-expanded='true'] { background-color: color-mix(in srgb, var(--text) 14%, transparent); }
+  .note-full .editor-bar .icon-btn.active { color: var(--accent-text); }
+  .note-full .editor-bar .icon-btn.active > .icon { fill: color-mix(in srgb, var(--accent-text) 28%, transparent); }
+  /* A seta alinhada com o título, e os três pontos com a borda do texto. */
+  .note-full .editor-bar .back { margin-left: -3px; }
+  .note-full .editor-bar .row-actions { flex: none; gap: 0; margin-right: -4px; }
+  /* M90: a data ao lado da seta, apagadinha, para não parecer botão; as letras no meio exato da barra. */
+  .note-full .note-saved {
+    padding: 6px 0;
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    opacity: 0.6;
+    pointer-events: none;
+    text-box: trim-both cap alphabetic;
+  }
+  @supports not (text-box: trim-both cap alphabetic) {
+    .note-full .note-saved { position: relative; top: 1.5px; }
+  }
+  /* Primeiro o texto; lembrete e situação da ideia vêm depois dele. */
+  .note-full .v-notas .ed-content { min-height: 5em; }
+  .note-full .ck { min-height: 0; }
+  .note-full .note-bell { order: 1; margin-top: 14px; }
+  .note-full .note-status { order: 2; }
+
+  /* A nota no meio do caminho: a moldura corta, e o conteúdo tem sempre o tamanho da tela. */
+  body.note-morph .notes-editor,
+  .note-out .notes-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: clip;
+  }
+  body.note-morph .note-in,
+  .note-out .note-in {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+    scrollbar-width: none;
+    transform-origin: 0 0;
+  }
+  body.note-morph .note-in > *,
+  .note-out .note-in > * { flex-shrink: 0; }
+}
+.note-out { pointer-events: none; }
+.morph-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: #000;
+  opacity: 0;
+}
+.morph-ghost.morph-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  border-color: transparent;
+  background: none;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 /* Janela estreita no computador: a barra de edição continua à vista, no rodapé da nota. */
 @media (max-width: 899px) and (pointer: fine) {
-  body.note-full .v-notas > .ed-bar { bottom: 8px; }
+  .note-full .v-notas > .ed-bar { bottom: 8px; }
 }
 /* Celular: a barra de edição fica colada em cima do teclado enquanto digita (E42; E82 em Notas e Diário). */
 @media (max-width: 899px) and (pointer: coarse) {
@@ -16154,11 +16249,18 @@ body.kb-open .fab {
 
 /* ---------- Toque: o fundo de "mouse por cima" não fica preso no botão depois do toque (19/11) ---------- */
 @media (hover: none) {
-  .icon-btn:hover:not(.on):not(:active),
+  .icon-btn:hover:not(.on):not(:active):not(:where(.active, [aria-expanded='true'])),
   .icon-btn.danger:hover:not(:active) {
     background: transparent;
     color: var(--muted);
   }
+  /* Na nota em tela cheia: depois do toque, o botão volta à cor dele, e o do menu aberto continua aceso. */
+  .note-full .editor-bar .icon-btn:hover:not(:active) {
+    background: transparent;
+    color: var(--text);
+  }
+  .note-full .editor-bar .icon-btn.active:hover:not(:active) { color: var(--accent-text); }
+  .note-full .editor-bar .icon-btn[aria-expanded='true']:hover:not(:active) { background: color-mix(in srgb, var(--text) 14%, transparent); }
   .icon-btn.st-quiet:hover:not(:active) {
     background: transparent;
     color: var(--faint);
@@ -18680,12 +18782,18 @@ body.notices-open {
 
 /* Vidro fosco (com a opção ligada) também no Menu, nas multijanelas e nos menus de ações. */
 body:not(.no-glass) .pull-drawer,
-body:not(.no-glass) .page-menu,
 body:not(.no-glass) .sheet:has(.quick-list),
 body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   background: var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+}
+/* E95: o ⋮ já com o vidro do E78 (medidas em docs/futuro/texturas-avancadas.md). */
+body:not(.no-glass) .page-menu {
+  border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  background: var(--menu-glass);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
 }
 body:not(.no-glass) .mj-wins {
   background: rgb(0 0 0 / 0.5);
@@ -20286,12 +20394,8 @@ body:not(.no-glass) .mj-wins {
   cursor: pointer;
 }
 .wd-additem { margin-top: auto; padding-top: 6px; }
-.list-pop-t { padding: 6px 16px 4px; font-size: 0.75rem; color: var(--muted); }
+.list-pop-t { padding: 6px 14px 4px; font-size: 0.75rem; color: var(--muted); }
 .page-menu.list-pop button.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--muted); }
-.page-menu.list-pop button + button,
-.page-menu.list-pop .list-pop-t + button { border-top: 1px solid var(--border); }
-.page-menu.list-pop .list-pop-t + button { border-top: 0; }
 /* E81, Objetivos: cada meta com a linha e a barra embaixo. */
 .wd-goals { gap: 6px; }
 .wd-goal .wd-bar { margin-top: 2px; }
@@ -22444,20 +22548,6 @@ body.bar-labels .voz-plus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.wt-pop {
-  overflow-y: auto;
-}
-.wt-pop button {
-  justify-content: space-between;
-  flex: none;
-}
-.wt-pop button.on {
-  color: var(--accent-text);
-}
-.wt-pop em {
-  font-style: normal;
-  color: var(--muted);
 }
 .wt-row {
   gap: 8px;

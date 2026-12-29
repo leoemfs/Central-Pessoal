@@ -6,7 +6,7 @@ import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
-import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
+import { addDays, formatDate, formatMoney, nowTime, putBack, relativeDay, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, swapSheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
@@ -600,6 +600,14 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
     set({ todos: [...m.todos, { id: uid(), text: todo.trim(), done: false }] });
     setTodo('');
   }
+  function dropTodo(t: Meeting['todos'][number]) {
+    if (!m) return;
+    const at = m.todos.indexOf(t);
+    update(removeTodo(t.id));
+    notify('Combinado apagado', t.text || undefined, {
+      action: { label: 'Desfazer', fn: () => update((d) => ({ ...d, career: { ...d.career, meetings: d.career.meetings.map((x) => (x.id === m.id && !x.todos.some((y) => y.id === t.id) ? { ...x, todos: putBack(x.todos, at, t) } : x)) } })) },
+    });
+  }
   function scheduleNext() {
     if (!m) return;
     const n = nextMeeting(m, uid());
@@ -727,7 +735,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                 <PageMenuButton
                   label={`Opções de ${t.text || 'combinado'}`}
                   items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
-                  onPick={(a) => (a === 'remover' ? update(removeTodo(t.id)) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                  onPick={(a) => (a === 'remover' ? dropTodo(t) : virar(a, t.text, fromTodo(m.id, t.id)))}
                 />
               </li>
             ))}
