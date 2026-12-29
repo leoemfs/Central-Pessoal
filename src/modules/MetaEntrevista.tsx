@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { Fullscreen, Icon, notify, type IconName } from '../ui';
+import { nextText } from '../repeteTarefa';
 import { formatDMY, todayISO } from '../utils';
 import {
   dataOptions, diagnosis, DONE_KEY, joinAnswer, knownFacts, pendencias, screens, setAnswer, settlePending, splitAnswer,
@@ -121,8 +122,9 @@ export function MetaInterview({ ed, start, onClose }: { ed: Metamorfose; start: 
   } else if (s.kind === 'org') {
     const pend = pendencias(data, today);
     const act = (id: string, c: OrgChoice) => {
+      const next = c === 'feito' ? nextText(data.tasks.find((t) => t.id === id), today) : '';
       update((d) => settlePending(d, id, c, today));
-      notify(c === 'feito' ? 'Concluída' : c === 'adiar' ? 'Adiada para daqui a 1 semana' : 'Deixada ir');
+      notify(c === 'feito' ? 'Concluída' : c === 'adiar' ? 'Adiada para daqui a 1 semana' : 'Deixada ir', next || undefined);
     };
     body = (
       <>

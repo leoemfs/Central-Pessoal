@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import { go } from '../router';
-import { toggleTask } from '../actions';
 import { billStatus, getInvoice, installmentLabel, invoiceMonths, type Invoice } from '../finance';
 import { habitsOfDay, toggleSlip } from '../habits';
 import { blocksFor, isAnytime, isFreeBlock, markOf, modelFor } from '../rotinas';
@@ -10,7 +9,7 @@ import type { CalendarEvent, Expense, Task } from '../types';
 import { formatLongDate, formatMoney, relativeDay, sum, todayISO, toISO } from '../utils';
 import { CategoryBadge, Icon, Pill, Sheet, type IconName } from '../ui';
 import { EventItem, sortEvents } from './Agenda';
-import { TaskItem } from './Tarefas';
+import { TaskItem, useCheckTask } from './Tarefas';
 import { HabitCheck, qtyText } from './Habitos';
 import { entrySummary, entryTitle } from './Diario';
 import { ExpenseDetail } from './financas/ExpenseDetail';
@@ -61,6 +60,7 @@ export function DaySheet({
 
   // Agenda
   const events = data.events.filter((e) => e.date === day).sort(sortEvents);
+  const check = useCheckTask();
   const tasks = data.tasks.filter((t) => t.due === day);
 
   // Finanças
@@ -198,7 +198,7 @@ export function DaySheet({
           <Section icon="tasks" title="Tarefas">
             <ul className="list">
               {tasks.map((t) => (
-                <TaskItem key={t.id} task={t} onToggle={() => update(toggleTask(t.id))} onEdit={() => onEditTask(t)} />
+                <TaskItem key={t.id} task={t} onToggle={() => check(t)} onEdit={() => onEditTask(t)} />
               ))}
             </ul>
           </Section>

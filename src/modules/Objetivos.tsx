@@ -9,8 +9,7 @@ import type { BigGoal, CareerGoal } from '../types';
 import { formatDate, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, PageHeader, Pill, Progress, Ring, Segmented, Sheet, type IconName } from '../ui';
 import { bigGoalView, doneBigGoalViews, newBigGoal, openBigGoals, PRIORITIES, removeBigGoal, saveBigGoal, tasksOfGoal, toggleLink } from '../grandes';
-import { toggleTodo } from '../afazeres';
-import { TaskItem } from './Tarefas';
+import { TaskItem, useCheckTask } from './Tarefas';
 import { useLocked } from '../Cadeado';
 import { isHidden } from '../setup';
 import { hideLocked } from '../trancados';
@@ -470,6 +469,7 @@ export function GrandesPage({ route }: ViewProps) {
 /** Criar ou editar um objetivo grande, ligar metas, concluir e excluir. */
 function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void }) {
   const { data, update } = useStore();
+  const check = useCheckTask();
   const goals = useGoals();
   const isNew = !data.bigGoals.some((b) => b.id === goal.id);
   const [g, setG] = useState<BigGoal>(goal);
@@ -540,7 +540,7 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
           <h3 className="section-title">Tarefas ({tasks.filter((t) => t.done).length} de {tasks.length})</h3>
           <ul className="list">
             {tasks.map((t) => (
-              <TaskItem key={t.id} task={t} onToggle={() => update(toggleTodo({ source: 'tarefa', parentId: t.id, itemId: t.id }))} />
+              <TaskItem key={t.id} task={t} onToggle={() => check(t)} />
             ))}
           </ul>
           <p className="muted small">Não contam no progresso. Para ligar outra, use <b>Faz parte de</b> na tarefa.</p>

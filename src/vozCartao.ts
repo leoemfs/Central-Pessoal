@@ -41,7 +41,7 @@ export function linhas(d: AppData, e: Entendido): [string, string][] {
     case 'receita':
       return [['Valor', e.cents ? formatMoney(e.cents / 100) : ''], ['Descrição', e.description], ['Fonte', d.incomeSources.find((s) => s.id === e.sourceId)?.name ?? ''], ...(e.accountId ? [['Conta', d.accounts.find((a) => a.id === e.accountId)?.name ?? ''] as [string, string]] : []), ['Data', dia(e.date)]];
     case 'tarefa':
-      return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo']];
+      return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo'], ...(e.repeat && e.due ? [['Repete', repeatText(e.repeat, e.due)] as [string, string]] : [])];
     case 'compromisso':
       return [['Título', e.title], ['Data', dia(e.date)], ['Horário', e.time || 'Dia todo'], ...(e.repeat ? [['Repete', repeatText(e.repeat, e.date)] as [string, string]] : []), ...(e.location ? [['Local', e.location] as [string, string]] : [])];
     case 'agua':

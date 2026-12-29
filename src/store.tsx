@@ -11,6 +11,7 @@ import { checkUnlock, markActive, markVisit } from './journey';
 import { INCOME_AHEAD, materializeIncomes } from './incomes';
 import { materializeVouchers } from './vouchers';
 import { materializeEvents } from './repete';
+import { rollTasks } from './repeteTarefa';
 import { readData, saveData } from './dados';
 import { requestPersistence } from './db';
 import { addMonths, monthKey, todayISO } from './utils';
@@ -25,7 +26,7 @@ const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('
 
 /** Gera as contas fixas que já deveriam existir (ex.: virou o mês com o app aberto) e registra a visita do dia. */
 const generate = (d: AppData) =>
-  syncRoutineAgenda(syncPeopleEvents(syncAgendaCopies(rollMeetings(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(materializeEvents(d), addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD))))), todayISO()), todayISO()), todayISO()), todayISO());
+  rollTasks(syncRoutineAgenda(syncPeopleEvents(syncAgendaCopies(rollMeetings(markVisit(checkUnlock(materializeVouchers(materializeIncomes(materialize(materializeEvents(d), addMonths(monthKey(todayISO()), FIXA_AHEAD)), addMonths(monthKey(todayISO()), INCOME_AHEAD))))), todayISO()), todayISO()), todayISO()), todayISO()));
 /** Igual, registrando as datas de alteração e as exclusões (N9.0). */
 const catchUp = (d: AppData) => trackChanges(d, generate(d));
 
@@ -179,7 +180,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         if (next === d) return d;
         // E79: marcar uma vez só (hábito, bloco da rotina, sono e treino), antes e depois das tarefas da rotina.
         const once = settle(d, next);
-        return trackChanges(d, settle(once, syncRoutineAgenda(syncAgendaCopies(checkUnlock(markActive(once)), today), today)));
+        // M77: concluir uma tarefa que se repete cria a próxima, venha o toque de onde vier (por último: depois do que as regras marcam).
+        return trackChanges(d, rollTasks(settle(once, syncRoutineAgenda(syncAgendaCopies(checkUnlock(markActive(once)), today), today)), today));
       }),
     [],
   );

@@ -5,6 +5,7 @@ import { dayTasks, eventsOn, eventWhen, finishTask, nextEvent, quickEvent, quick
 import { agendaMonth, agendaWeek, type AgendaView } from '../widgets';
 import { formatMonth, fromISO, monthKey, pad, todayISO, uid, WEEKDAYS } from '../utils';
 import { repeatText } from '../repete';
+import { nextText } from '../repeteTarefa';
 import { EscrevaRapido } from '../EscrevaRapido';
 import { Field, notify, RemindToggle, Sheet } from '../ui';
 import { W, WBig, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
@@ -39,8 +40,9 @@ const dayName = (date: string) => `${WEEKDAYS[fromISO(date).getDay()]} ${Number(
 function useFinish() {
   const { update } = useStore();
   return (t: Task) => {
+    const next = nextText(t);
     update((d) => finishTask(d, t.id));
-    notify('Tarefa feita', t.title, { action: { label: 'Desfazer', fn: () => update((d) => reopenTask(d, t.id)) } });
+    notify('Tarefa feita', next ? `${t.title} · ${next.charAt(0).toLowerCase()}${next.slice(1)}` : t.title, { action: { label: 'Desfazer', fn: () => update((d) => reopenTask(d, t.id)) } });
   };
 }
 
@@ -335,10 +337,12 @@ function QuickTaskSheet({ onClose }: { onClose: () => void }) {
   const today = todayISO();
   const [title, setTitle] = useState('');
   const [due, setDue] = useState(today);
+  // Só vem da frase: "pagar a internet todo dia 5".
+  const [repeat, setRepeat] = useState<RepeatFreq | undefined>();
   const save = () => {
     if (!title.trim()) return;
     const id = uid();
-    update((d) => quickTask(d, title, due || null, new Date(), id).data);
+    update((d) => quickTask(d, title, due || null, new Date(), id, repeat).data);
     notify(due === today ? 'Tarefa para hoje' : 'Tarefa criada', `${due && due !== today ? `${dayName(due)} · ` : ''}${title.trim()}`, { action: { label: 'Desfazer', fn: () => update((d) => removeById(d, 'tasks', id)) } });
     onClose();
   };
@@ -353,11 +357,13 @@ function QuickTaskSheet({ onClose }: { onClose: () => void }) {
       }
     >
       <EscrevaRapido
-        exemplo="pagar a internet sexta"
+        repete
+        exemplo="pagar a internet todo dia 5"
         onEnter={save}
         onRead={(r) => {
           setTitle(r.title);
           setDue(r.date ?? today);
+          setRepeat(r.repeat);
         }}
       />
       <Field label="Título">
@@ -366,6 +372,7 @@ function QuickTaskSheet({ onClose }: { onClose: () => void }) {
       <Field label="Prazo">
         <input type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />
       </Field>
+      {repeat && due && <p className="muted small">{repeatText(repeat, due)}. Ao concluir, a próxima aparece sozinha.</p>}
       <p className="muted small">Prioridade e detalhes em Tarefas.</p>
     </Sheet>
   );

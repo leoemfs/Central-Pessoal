@@ -210,6 +210,13 @@ export function fixTask(r: Rec, now: string): Task {
   if ('origin' in t && (typeof t.origin !== 'string' || !t.origin)) delete t.origin;
   if ('step' in t && (typeof t.step !== 'string' || !t.step)) delete t.step;
   if ('goalId' in t && (typeof t.goalId !== 'string' || !t.goalId)) delete t.goalId;
+  if ('repeat' in t && t.repeat !== null) {
+    const p = (typeof t.repeat === 'object' ? t.repeat : {}) as unknown as Rec;
+    // M77: sem o dia ou sem o código, não dá para saber quando é a próxima.
+    if (isDate(p.start) && isDate(p.day) && typeof p.serie === 'string' && p.serie) {
+      t.repeat = { serie: p.serie, freq: oneOf(p.freq, ['semana', 'mes', 'ano'] as const, 'mes'), start: p.start, until: isDate(p.until) ? p.until : null, day: p.day, next: strOrNull(p.next) || null };
+    } else delete t.repeat;
+  }
   dropBadFrom(t);
   return t;
 }

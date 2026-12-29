@@ -25,6 +25,23 @@ export interface Task {
   from?: string;
   /** 4C: faz parte deste objetivo grande (id em `bigGoals`). Só liga: não muda o % dele. Ausente = nenhum. */
   goalId?: string;
+  /** M77: a repetição (`repeteTarefa.ts`). Ausente = nunca repetiu; null = parou de repetir (para a junção de aparelhos não trazer de volta). */
+  repeat?: TaskRepeat | null;
+}
+
+/** M77: tarefa que se repete. Cada tarefa leva a regra; concluída, passa para a próxima. */
+export interface TaskRepeat {
+  /** O mesmo em todas as tarefas desta repetição. */
+  serie: string;
+  freq: RepeatFreq;
+  /** Primeiro dia (AAAA-MM-DD); define o dia da semana, do mês ou do ano. */
+  start: string;
+  /** Último dia possível; null = nunca termina. */
+  until: string | null;
+  /** O dia desta tarefa na repetição (continua o mesmo se só o prazo dela mudar). */
+  day: string;
+  /** Id da próxima, já criada; null = ainda não. */
+  next: string | null;
 }
 
 export interface CalendarEvent {

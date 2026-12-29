@@ -10,6 +10,7 @@ import { useStore } from './store';
 import { useCloud } from './cloud';
 import { go } from './router';
 import { Icon, notify, Sheet, useBackToClose, type IconName } from './ui';
+import { nextText } from './repeteTarefa';
 import {
   allNotices, badge, dismissNotices, groupNotices, noticeDate, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices,
   type Notice, type NoticeGroup, type NoticeKind,
@@ -84,10 +85,10 @@ export function useToques(): Toque[] {
 /** Muda os dados e oferece Desfazer (volta ao que era antes). */
 function useAct() {
   const { full, update } = useStore();
-  return (fn: (d: AppData) => AppData, title: string) => {
+  return (fn: (d: AppData) => AppData, title: string, text?: string) => {
     const before = full; // C33: nunca a cópia sem os módulos trancados
     update(fn);
-    notify(title, undefined, { action: { label: 'Desfazer', fn: () => update(() => before) } });
+    notify(title, text, { action: { label: 'Desfazer', fn: () => update(() => before) } });
   };
 }
 
@@ -314,7 +315,8 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
     }
     const msg: Partial<Record<NoticeKind, string>> = { conta: 'Conta paga', tarefa: 'Tarefa concluída', habito: 'Marcado como feito', receita: 'Entrada confirmada', contato: 'Contato marcado', encontro: 'Marcado como visto', desafio: 'Guardado no desafio' };
     if (n.kind === 'remedio') return act((d) => noticeDone(d, n, today), `Somado ao estoque: +${qtyText(data.health.meds.find((m) => m.id === n.ref)?.stock?.box ?? 0)}`);
-    act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito');
+    const next = n.kind === 'tarefa' ? nextText(data.tasks.find((t) => t.id === n.ref), today) : '';
+    act((d) => noticeDone(d, n, today), msg[n.kind] ?? 'Feito', next || undefined);
   }
   function dismiss(n: Notice) {
     if (n.sticky) {

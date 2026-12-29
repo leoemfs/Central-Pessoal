@@ -18,6 +18,7 @@ import { isHidden } from '../setup';
 import { useStore } from '../store';
 import type { Destravar } from '../types';
 import { Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
+import { nextText } from '../repeteTarefa';
 import { addMonths, formatMonth, monthKey, relativeDay, todayISO, uid } from '../utils';
 import { W, WBtns, WHead, WMeta } from '../widgetUi';
 import { DestravarGuideCard, DestravarGuideSheet } from './DestravarGuia';
@@ -96,8 +97,9 @@ export function DestravarPage({ route }: ViewProps) {
 
   function finish(x: { taskId: string | null; title: string }) {
     const at = nowISO();
+    const next = nextText(data.tasks.find((t) => t.id === x.taskId));
     update((d) => finishNow(d, x.taskId, at));
-    notify('Feito!', x.taskId ? `"${x.title}" foi concluída na Agenda.` : `"${x.title}" saiu do agora.`);
+    notify('Feito!', x.taskId ? `"${x.title}" foi concluída na Agenda.${next ? ` ${next}.` : ''}` : `"${x.title}" saiu do agora.`);
   }
 
   const module = useModule(

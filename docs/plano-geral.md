@@ -17,7 +17,7 @@
 | 5. Estudos, cursos e Android | 2 de 3 | – | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): ~~1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I)~~ ✔️ v0.377.0 → 2) M77 tarefas que se repetem → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
+**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): ~~1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I)~~ ✔️ v0.377.0 → ~~2) M77 tarefas que se repetem~~ ✔️ v0.378.0 → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
