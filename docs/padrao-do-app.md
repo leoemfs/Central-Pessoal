@@ -13,6 +13,14 @@ Antes de construir um **módulo novo ou um evento** (como a Metamorfose), o docu
 6. **Design:** prévia (simples ou navegável) com o visual do app antes de construir.
 Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o visual do app igual em todo lugar.
 
+## Padronizar o que deu certo (29/12, Leonardo)
+Mudança significativa que foi aprovada e ficou boa não fica numa tela só. Depois dela:
+1. **Investigar** onde mais serve no app (busca rápida no código, sem abrir tela por tela).
+2. **Trazer uma lista curta:** o que levar, onde, tamanho (P, M ou G) e o que **não** levar, com o motivo.
+3. **Registrar na Central** como item próprio e construir só o que ele aprovar, depois de ele usar a primeira versão, um PR por parte.
+4. **Construir como peça única** (componente ou regra em `src/`), para as outras telas só chamarem, e atualizar a regra aqui e no `CLAUDE.md`.
+Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
+
 ## Lista de conferência (antes de abrir o PR de uma tela ou módulo novo)
 
 ### Barra de cima

@@ -36,6 +36,7 @@ Antes de construir, diga em uma linha o tamanho e o que vai custar.
 ### Recomendar sem esperar pedido
 - Ao ver chance de economia, ou um jeito mais prático e direto, dizer em uma linha no fim da resposta.
 - Quando uma ferramenta, skill ou plugin conhecido resolveria melhor (design, testes, revisão de código), recomendar com nome e motivo para instalar. Em design visual, preferir skill especializada a improvisar.
+- **Padronizar o que deu certo (29/12, Leonardo: "gosto de padrões"):** quando uma mudança significativa de tela ou de uso for aprovada e ficar boa, **investigar onde ela serve no resto do app, sem esperar pedido**: busca rápida com `grep`, sem abrir tela por tela, e uma lista curta (o que levar, onde, tamanho e o que **não** levar, com o motivo). Registrar na Central como item próprio; construir só depois de aprovado e de o Leonardo ter usado a primeira versão. Detalhe em `docs/padrao-do-app.md`.
 
 ### Sessões
 - **Propor sessão nova** (mensagem pronta do `/nova-sessao`) quando a conversa passou de ~5 tarefas ou 2 dias, quando o assunto muda de área ou quando vem um item G.
