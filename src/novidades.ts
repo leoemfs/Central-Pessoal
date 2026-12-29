@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.378.1', date: '29/12', items: [
+    '**Atalhos do menu** mais folgados: 3 por linha, com o ícone ao lado do nome e todos do **mesmo tamanho**, com ou sem Guardados.',
+    '**Menu sem rolagem:** ao puxar a barra, ele sobe até aparecer inteiro. Com **Multijanelas**, subir de novo já mostra as janelas.',
+  ] },
   { version: '0.378.0', date: '29/12', items: [
     '**Tarefas que se repetem:** em **Agenda › Tarefas**, o campo **Repetir** (toda semana, todo mês ou todo ano). Concluiu, a **próxima aparece sozinha**, com a data contada do prazo. O **Desfazer** volta tudo.',
     'Vale também **escrever ou falar**: "tarefa pagar a internet todo dia 5".',
