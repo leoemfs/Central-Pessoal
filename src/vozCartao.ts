@@ -52,7 +52,7 @@ export function linhas(d: AppData, e: Entendido): [string, string][] {
       return [[e.tipo === 'nota' ? 'Nota' : 'Diário', e.text]];
   }
 }
-/** M56.3 e M87: as linhas do cartão para os comandos (rotina, água, remédio, hábito, conta). */
+/** M56.3 e M87: as linhas do cartão para os comandos (rotina, água, remédio, hábito, conta, entrada). */
 export function linhasComando(d: AppData, c: Comando): [string, string][] {
   switch (c.acao) {
     case 'marcar':
@@ -75,6 +75,16 @@ export function linhasComando(d: AppData, c: Comando): [string, string][] {
         ...(conta ? [['Saiu de', conta] as [string, string]] : []),
       ];
     }
+    case 'entrada': {
+      const conta = d.accounts.find((a) => a.id === (c.accountId ?? c.income.accountId))?.name;
+      return [
+        ['Entrada', c.income.description],
+        ['Valor', `${formatMoney(c.amount)}${Math.round(c.amount * 100) !== Math.round(c.income.amount * 100) ? ` (era ${formatMoney(c.income.amount)})` : ''}`],
+        ['Prevista', dia(c.income.date)],
+        ['Recebida', dia(c.date)],
+        ...(conta ? [['Caiu em', conta] as [string, string]] : []),
+      ];
+    }
     case 'atrasar': {
       const mais = c.blocks.length - 5;
       return [
@@ -90,5 +100,5 @@ export function linhasComando(d: AppData, c: Comando): [string, string][] {
 /** O nome do comando no cartão e em "Trocar". */
 export const CARA: Record<Comando['acao'], { icon: IconName; label: string }> = {
   abrir: { icon: 'right', label: 'Começar' }, marcar: { icon: 'clock', label: 'Rotina' }, atrasar: { icon: 'clock', label: 'Rotina' }, nada: { icon: 'note', label: 'Nota' },
-  agua: { icon: 'drop', label: 'Meta de água' }, remedio: { icon: 'pill', label: 'Remédio' }, habito: { icon: 'checkCircle', label: 'Hábito' }, conta: { icon: 'receipt', label: 'Marcar como paga' },
+  agua: { icon: 'drop', label: 'Meta de água' }, remedio: { icon: 'pill', label: 'Remédio' }, habito: { icon: 'checkCircle', label: 'Hábito' }, conta: { icon: 'receipt', label: 'Marcar como paga' }, entrada: { icon: 'coins', label: 'Marcar como recebida' },
 };

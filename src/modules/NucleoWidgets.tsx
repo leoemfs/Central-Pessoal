@@ -3,9 +3,9 @@ import { useStore } from '../store';
 import { go } from '../router';
 import { atRiskToday, cleanDays, fmtQty, isQuantity } from '../habits';
 import { weekPractice } from '../practices';
-import { coreDays, coreStreak, lastPractices, missedYesterday, nextHabit, practiceWeekDays, restoreHabit, tapHabit, todayHabits, type CoreDay } from '../nucleoWidgets';
+import { coreDays, coreStreak, habitRows, lastPractices, missedYesterday, nextHabit, practiceWeekDays, quittingToday, restoreHabit, slipHabit, slipText, tapHabit, todayHabits, type CoreDay } from '../nucleoWidgets';
 import { addDays, fromISO, todayISO } from '../utils';
-import { notify } from '../ui';
+import { ask, notify } from '../ui';
 import { W, WBig, WBtns, WHead, WMeta, WRow, WSmallBtn } from '../widgetUi';
 import type { Habit } from '../types';
 
@@ -32,12 +32,25 @@ function useTap() {
   };
 }
 
+/** E54: "Recaí" pergunta antes de registrar o dia, e dá para desfazer. */
+function useSlip() {
+  const { data, update } = useStore();
+  return async (h: Habit) => {
+    const today = todayISO();
+    const prev = data.habits.find((x) => x.id === h.id);
+    if (!prev || !(await ask(`Registrar recaída em ${h.name}?`, { text: slipText(prev, today), yes: 'Registrar', safe: true }))) return;
+    update((d) => slipHabit(d, h.id, today));
+    notify('Recaída registrada', h.name, { action: { label: 'Desfazer', fn: () => update((d) => restoreHabit(d, prev)) } });
+  };
+}
+
 // ---------- Hábitos de hoje ----------
 
 export function HabitsTodayWidget({ size }: { size: Z }) {
   const { data } = useStore();
   const today = todayISO();
   const tap = useTap();
+  const slip = useSlip();
   const day = useMemo(() => todayHabits(data, today), [data, today]);
   const missed = useMemo(() => (size === 'G' ? missedYesterday(data, today) : []), [data, today, size]);
   const count = day.total ? `${day.done} de ${day.total}` : undefined;
@@ -69,7 +82,9 @@ export function HabitsTodayWidget({ size }: { size: Z }) {
   }
 
   // Fichas: tocar marca (de novo desmarca). Quem falhou no último dia fica em vermelho (não falhe duas vezes).
-  const max = size === 'M' ? 5 : 10;
+  const quitting = size === 'G' ? quittingToday(data, today) : [];
+  const fit = habitRows(day.list.length, missed.length, quitting.length);
+  const max = size === 'M' ? 5 : fit.chips;
   const shown = day.list.slice(0, max);
   const chips = (
     <div className="wd-chips">
@@ -96,36 +111,43 @@ export function HabitsTodayWidget({ size }: { size: Z }) {
     );
   }
 
-  // G: fichas de hoje + ontem sem marcar (Fiz marca ontem); sem pendência de ontem, os que está deixando.
-  const quitting = data.habits.filter((h) => h.kind === 'abandonar' && h.archivedAt === null && h.startDate <= today);
+  // G: fichas de hoje + ontem sem marcar (Fiz marca ontem) + os que está deixando, sempre à vista (E54): Recaí registra, o nome abre o hábito.
   return (
-    <W to="nucleo" label="Hábitos de hoje" size="G">
+    <W to="nucleo" label="Hábitos de hoje" size="G" className="wd-habits">
       <WHead right={count}>HÁBITOS DE HOJE</WHead>
       {day.total ? chips : empty}
-      {missed.length > 0 ? (
+      {missed.length > 0 && (
         <>
-          <WHead>ONTEM SEM MARCAR</WHead>
+          <WHead right={missed.length > fit.missed ? `+${missed.length - fit.missed}` : undefined}>ONTEM SEM MARCAR</WHead>
           <div className="wd-list">
-            {missed.slice(0, 3).map((h) => (
+            {missed.slice(0, fit.missed).map((h) => (
               <WRow key={h.id} action={<WSmallBtn label={`Fiz ontem: ${h.name}`} onClick={() => tap(h, addDays(today, -1))}>Fiz</WSmallBtn>}>
                 {h.name}
               </WRow>
             ))}
           </div>
         </>
-      ) : (
-        quitting.length > 0 && (
-          <>
-            <WHead>DEIXANDO</WHead>
-            <div className="wd-list">
-              {quitting.slice(0, 2).map((h) => (
-                <WRow key={h.id} detail={`${days(cleanDays(h, today))} sem`}>
-                  {h.name}
+      )}
+      {quitting.length > 0 && (
+        <>
+          <WHead right={quitting.length > fit.quitting ? `+${quitting.length - fit.quitting}` : undefined}>DEIXANDO</WHead>
+          <div className="wd-list">
+            {quitting.slice(0, fit.quitting).map((h) => {
+              const slipped = h.slips.includes(today);
+              return (
+                <WRow
+                  key={h.id}
+                  detail={slipped ? 'recaída hoje' : `${days(cleanDays(h, today))} sem`}
+                  action={slipped ? undefined : <WSmallBtn ghost label={`Recaí hoje: ${h.name}`} onClick={() => void slip(h)}>Recaí</WSmallBtn>}
+                >
+                  <button type="button" className="wd-name" onClick={() => go(`nucleo/ver/${h.id}`)}>
+                    {h.name}
+                  </button>
                 </WRow>
-              ))}
-            </div>
-          </>
-        )
+              );
+            })}
+          </div>
+        </>
       )}
     </W>
   );

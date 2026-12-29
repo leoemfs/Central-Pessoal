@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalizeHabit } from './data.ts';
+import { bestClean, cleanDays } from './habits.ts';
 import { allNotices, noticeDone } from './notices.ts';
-import { coreDay, coreDays, coreStreak, lastPractices, missedYesterday, nextHabit, practiceWeekDays, restoreHabit, tapHabit, todayHabits } from './nucleoWidgets.ts';
+import { coreDay, coreDays, coreStreak, habitRows, lastPractices, missedYesterday, nextHabit, practiceWeekDays, quittingToday, restoreHabit, slipHabit, slipText, tapHabit, todayHabits } from './nucleoWidgets.ts';
 import type { AppData, Habit, PracticeSession } from './types.ts';
 
 const TODAY = '2026-12-15'; // terça
@@ -71,4 +72,29 @@ test('Práticas da semana: dia a dia de segunda a domingo e as últimas', () => 
   assert.deepEqual(w.map((x) => x.count), [1, 2, 0, 0, 0, 0, 0]);
   assert.equal(lastPractices(s, TODAY).length, 3);
   assert.equal(lastPractices(s, TODAY)[0].date, TODAY);
+});
+
+test('E54: Recaí registra o dia uma vez, zera a contagem, guarda o recorde e desfaz', () => {
+  const refri = habit({ id: 'refri', kind: 'abandonar', startDate: '2026-12-03' });
+  const d = withData({ habits: [refri, habit({ id: 'velho', kind: 'abandonar', startDate: '2026-12-01', archivedAt: '2026-12-10' }), habit({ id: 'depois', kind: 'abandonar', startDate: '2026-12-20' }), habit({ id: 'ler' })] });
+  assert.deepEqual(quittingToday(d, TODAY).map((h) => h.id), ['refri']);
+  assert.equal(slipText(refri, TODAY), 'A contagem recomeça hoje. Os 12 dias ficam no histórico.');
+  assert.equal(slipText({ ...refri, startDate: '2026-12-14' }, TODAY), 'A contagem recomeça hoje. O dia que passou fica no histórico.');
+  assert.equal(slipText({ ...refri, startDate: TODAY }, TODAY), 'A contagem recomeça hoje.');
+  const caiu = slipHabit(d, 'refri', TODAY);
+  const h = caiu.habits.find((x) => x.id === 'refri')!;
+  assert.deepEqual([h.slips, cleanDays(h, TODAY), bestClean(h, TODAY)], [[TODAY], 0, 12]);
+  assert.equal(slipHabit(caiu, 'refri', TODAY), caiu, 'tocar duas vezes não apaga a recaída');
+  assert.deepEqual(restoreHabit(caiu, refri).habits, d.habits);
+});
+
+test('E54: o cartão grande divide o espaço entre as fichas, Ontem sem marcar e Deixando', () => {
+  const cabe = (...x: [number, number, number]) => Object.values(habitRows(...x));
+  assert.deepEqual(cabe(4, 0, 2), [4, 0, 2]);
+  assert.deepEqual(cabe(4, 3, 0), [4, 3, 0]);
+  assert.deepEqual(cabe(4, 5, 3), [4, 2, 2]);
+  assert.deepEqual(cabe(6, 5, 2), [6, 1, 2]);
+  assert.deepEqual(cabe(11, 5, 2), [8, 1, 1]);
+  assert.deepEqual(cabe(12, 0, 2), [10, 0, 1]);
+  assert.deepEqual(cabe(0, 0, 3), [0, 0, 2]);
 });

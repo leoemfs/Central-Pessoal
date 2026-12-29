@@ -1,18 +1,19 @@
 /**
  * M87: comandos que marcam o que já está cadastrado, em vez de criar outro: conta a pagar ("paguei a luz"),
- * remédio ("tomei o remédio", "remédio 6:30"), meta de água ("meta de água") e hábito ("marcar leitura").
+ * entrada prevista ("caiu o salário", M89), remédio ("tomei o remédio", "remédio 6:30"), meta de água ("meta de água") e hábito ("marcar leitura").
  * Junta com os das Rotinas (`falarRotina.ts`). Regras puras: tudo passa pelo cartão antes de `aplicarComando`.
  */
 import { entender, qualTipo } from './falar.ts';
 import { acharNome, apaga, lerPagamento } from './falarPagamento.ts';
 import { aplicarRotina, faltaRotina, ouvirRotina, type ComandoRotina } from './falarRotina.ts';
 import { openBills, payExpense, payInvoice, type Bill } from './finance.ts';
-import { isArchived, isDone, isPaused, isQuantity, isScheduled, setAmount, toggleCheck } from './habits.ts';
+import { diffDays, isArchived, isDone, isPaused, isQuantity, isScheduled, setAmount, toggleCheck } from './habits.ts';
+import { receiveIncome } from './incomes.ts';
 import { dosesOn, medHabitCandidate, takeDoses, type Dose } from './remedios.ts';
 import { fromMin, toMin } from './rotinas.ts';
 import { setWater, waterOn, waterSetup } from './saude.ts';
 import { acharHora, lerTexto, semAcento } from './textoLivre.ts';
-import type { AppData, Habit } from './types.ts';
+import type { AppData, Habit, Income } from './types.ts';
 import { addDays } from './utils.ts';
 
 export type ComandoMarcar =
@@ -22,7 +23,9 @@ export type ComandoMarcar =
   | { acao: 'remedio'; doses: Dose[]; at: string; ja: string | null }
   | { acao: 'habito'; habit: Habit; ja: boolean }
   /** `accountId`: a conta dita pelo nome; null = fica a que já estava. */
-  | { acao: 'conta'; bill: Bill; amount: number; date: string; accountId: string | null };
+  | { acao: 'conta'; bill: Bill; amount: number; date: string; accountId: string | null }
+  /** M89: entrada prevista que caiu. `accountId`: a conta dita pelo nome; null = fica a que já estava. */
+  | { acao: 'entrada'; income: Income; amount: number; date: string; accountId: string | null };
 export type Comando = ComandoRotina | ComandoMarcar;
 
 // ---------- Palavras ----------
@@ -208,6 +211,48 @@ function ouvirConta(d: AppData, bruta: string, hoje: string): Comando | null {
   return bill ? pronto(bill, pag.accountId) : null;
 }
 
+// ---------- Entrada prevista (M89) ----------
+
+const CAIU = '(?:recebi|ganhei|entrou|entraram|caiu|cairam|pingou|pingaram)';
+/** "Caiu o salário", "já recebi o salário 3200". */
+const CAIU_ANTES = new RegExp(`^(?:eu\\s+)?(?:ja\\s+)?${CAIU}\\s+`);
+/** "O salário caiu hoje na conta Nubank": o nome vem antes. */
+const CAIU_DEPOIS = new RegExp(`^((?:(?!nao\\b|ainda\\b|quando\\b|se\\b|nem\\b)\\S+\\s+){1,6}?)(?:ja\\s+)?${CAIU}(?=\\s|$)`);
+const RECEBIDA = [new RegExp(`^${MARQUE}\\s+(.+?)\\s+(?:como\\s+)?recebid[oa]s?$`), /^(?!nao\b)(.+?)\s+(?:(?:foi|esta|ta|ja)\s+)*recebid[oa]s?$/];
+/** "Salário de dezembro", "do mês": quem escolhe o mês é a data mais perto, e o cartão mostra qual é. */
+const MES = /\s+(?:(?:de|do|deste|desse|este|esse)\s+)*(?:mes|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/g;
+/** O 13º tem número no nome: vira uma palavra só, para não ser lido como valor nem confundido com o salário. */
+const juntaDecimo = (s: string) => semAcento(s).replace(/\b(?:13\s?[ºo°]|13(?=\s+salario\b)|decimo(?:\s+terceiro)?)(?:\s+salario\b)?/g, 'decimoterceiro');
+
+function ouvirEntrada(d: AppData, bruta: string, hoje: string): Comando | null {
+  const t = juntaDecimo(bruta);
+  const recebida = RECEBIDA.map((re) => re.exec(t)).find(Boolean);
+  const depois = recebida ? null : CAIU_DEPOIS.exec(t);
+  const resto = recebida ? recebida[1] : CAIU_ANTES.test(t) ? t.replace(CAIU_ANTES, '') : depois ? `${depois[1].trim()} ${t.slice(depois[0].length).trim()}` : null;
+  if (!resto) return null;
+  const e = entender(d, `recebi ${resto.replace(MES, '')}`, hoje, 'receita');
+  if (e.tipo !== 'receita' || e.date > hoje) return null;
+  const ditas = palavras(e.description).filter((w) => w !== 'ja');
+  if (!ditas.length) return null;
+  const fonte = (i: Income) => palavras(d.incomeSources.find((s) => s.id === i.sourceId)?.name ?? '');
+  const nota = (i: Income) => combina(palavras(juntaDecimo(i.description)), ditas);
+  const dito = e.cents / 100;
+  // Valor muito diferente do previsto é outra entrada: "recebi 150 de freela" não marca o freela de 2.000.
+  const cabe = (i: Income) => (dito ? dito >= i.amount * 0.5 && dito <= i.amount * 1.5 : i.amount > 0);
+  const longe = (i: Income) => Math.abs(diffDays(i.date, e.date));
+  const entradas = d.incomes.filter((i) => !i.voucherId);
+  // Pelo nome da entrada ou, se nenhuma se chama assim, pela fonte ("Empresa X", da fonte Salário).
+  const comNome = entradas.filter((i) => nota(i) > 0);
+  const nomeadas = comNome.length ? comNome : entradas.filter((i) => combina(fonte(i), ditas) === 2);
+  // A que se repete pode cair uns dias antes; a avulsa, bem antes. A do mês que vem não entra no lugar da que já caiu.
+  const [income] = nomeadas
+    .filter((i) => !i.receivedAt && cabe(i) && i.date >= addDays(e.date, -31) && i.date <= addDays(e.date, i.seriesId ? 10 : 31))
+    .sort((a, b) => nota(b) - nota(a) || longe(a) - longe(b) || a.date.localeCompare(b.date));
+  if (income) return { acao: 'entrada', income, amount: dito || income.amount, date: e.date, accountId: e.accountId };
+  const [ja] = nomeadas.filter((i) => i.receivedAt && i.receivedAt >= addDays(hoje, -10)).sort((a, b) => b.receivedAt!.localeCompare(a.receivedAt!));
+  return ja && !dito ? { acao: 'nada', aviso: `${ja.description} já está como recebida em ${ja.receivedAt!.slice(8)}/${ja.receivedAt!.slice(5, 7)}, então virou nota.` } : null;
+}
+
 // ---------- A frase ----------
 
 /** O comando da frase (marcar o que já existe, ou das Rotinas); null = não é um: segue para `entender`. `agora`: minutos desde 0h. */
@@ -216,7 +261,7 @@ export function ouvirComando(d: AppData, bruta: string, hoje: string, agora: num
   const t = semAcento(frase);
   const { r, pediu } = semPedido(t);
   if (META_AGUA.test(r)) return metaDeAgua(d, hoje);
-  const forte = ouvirRemedio(d, r, t, hoje, agora) ?? ouvirConta(d, frase, hoje);
+  const forte = ouvirRemedio(d, r, t, hoje, agora) ?? ouvirConta(d, frase, hoje) ?? ouvirEntrada(d, frase, hoje);
   if (forte) return forte;
   const rotina = ouvirRotina(d, frase, hoje, agora);
   if (rotina && rotina.acao !== 'nada') return rotina;
@@ -272,6 +317,22 @@ export function aplicarComando(c: Comando, hoje: string, agora: number): { fn: (
             ...d,
             expenses: d.expenses.map((e) => (era.has(e.id) ? { ...era.get(e.id)!, updatedAt: stamp } : e)),
             series: d.series.map((s) => (s.id === bill.expense!.seriesId ? (antes.series.find((x) => x.id === s.id) ?? s) : s)),
+          };
+        },
+      };
+    }
+    case 'entrada': {
+      const { income, amount, date, accountId } = c;
+      return {
+        fn: (d) => receiveIncome(d, income.id, date, amount, accountId ?? undefined),
+        // Na entrada que se repete, o valor novo vira a previsão dos próximos meses: desfazer devolve todos.
+        undo: (antes) => (d) => {
+          const era = new Map(antes.incomes.filter((i) => i.id === income.id || (i.seriesId && i.seriesId === income.seriesId)).map((i) => [i.id, i]));
+          const stamp = new Date().toISOString();
+          return {
+            ...d,
+            incomes: d.incomes.map((i) => (era.has(i.id) ? { ...era.get(i.id)!, updatedAt: stamp } : i)),
+            incomeSeries: d.incomeSeries.map((s) => (s.id === income.seriesId ? (antes.incomeSeries.find((x) => x.id === s.id) ?? s) : s)),
           };
         },
       };

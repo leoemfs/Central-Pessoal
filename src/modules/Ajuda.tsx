@@ -23,6 +23,7 @@ import { NucleoGuideSheet } from './NucleoGuia';
 import { InicioGuideSheet } from './InicioGuia';
 import { CarreiraGuideSheet } from './CarreiraGuia';
 import { EvolucaoGuideSheet } from './EvolucaoGuia';
+import { JornadaGuideSheet } from './JornadaGuia';
 
 const VozPage = lazy(() => import('./VozTreino').then((m) => ({ default: m.VozPage })));
 
@@ -123,6 +124,7 @@ function Ajuda() {
       {open === 'pessoas' && <PessoasGuideSheet onClose={() => setOpen(null)} />}
       {open === 'crescer' && <CrescerGuideSheet onClose={() => setOpen(null)} />}
       {open === 'destravar' && <DestravarGuideSheet onClose={() => setOpen(null)} />}
+      {open === 'jornada' && <JornadaGuideSheet onClose={() => setOpen(null)} />}
       {open === 'tempo' && <TempoGuideSheet onClose={() => setOpen(null)} />}
       {open === 'estudos' && <TutorialSheet onClose={() => setOpen(null)} />}
     </>
