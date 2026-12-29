@@ -77,8 +77,8 @@ export function blockLinkLabel(link: string, data: AppData): string {
   const [kind, ...rest] = link.split(':');
   const val = rest.join(':');
   if (kind === 'pratica') return `Prática: ${LINK_OPTIONS.find((o) => o.value === val.split(':')[0])?.label ?? val}`;
-  if (kind === 'habito') return `Hábito: ${data.habits.find((h) => h.id === val)?.name ?? 'apagado'}`;
-  if (kind === 'lista') return `Lista: ${data.lists.find((l) => l.id === val)?.name ?? 'apagada'}`;
+  if (kind === 'habito') return `Hábito: ${data.habits.find((h) => h.id === val)?.name ?? 'excluído'}`;
+  if (kind === 'lista') return `Lista: ${data.lists.find((l) => l.id === val)?.name ?? 'excluída'}`;
   return 'Livre';
 }
 
@@ -835,7 +835,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
     onClose();
   }
   async function del() {
-    if (!(await ask(`Apagar o modelo "${draft.name}"?`, { text: 'Os dias que usavam ficam sem rotina.', yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir o modelo "${draft.name}"?`, { text: 'Os dias que usavam ficam sem rotina.' }))) return;
     update(deleteModel(draft.id));
     onClose();
   }
@@ -975,7 +975,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
       {error && <p className="error">{error}</p>}
       {!isNew && !draft.evento && (
         <button type="button" className="btn danger ghost" onClick={del}>
-          Apagar modelo
+          Excluir modelo
         </button>
       )}
 
@@ -1063,7 +1063,7 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
             onClose();
           }}
         >
-          Apagar noite
+          Tirar noite
         </button>
       )}
       {block && (
@@ -1303,7 +1303,7 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
             onClose();
           }}
         >
-          Apagar bloco
+          Tirar bloco
         </button>
       )}
     </Sheet>

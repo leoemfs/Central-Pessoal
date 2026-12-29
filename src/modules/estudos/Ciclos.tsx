@@ -3,7 +3,7 @@ import type { ViewProps } from '../../App';
 import { go } from '../../router';
 import { addTopicsAsPages, cycleCounts, newNotebook, nextStatus, remainingTopics, setTopicStatus, touch, trackPath } from '../../estudos';
 import type { StudyCycle } from '../../types';
-import { Field, Icon, notify, PageHeader, Segmented, Sheet, WeekNav } from '../../ui';
+import { ask, Field, Icon, notify, PageHeader, Segmented, Sheet, WeekNav } from '../../ui';
 import { formatDMY, mondayOf, todayISO } from '../../utils';
 import { WeekTab } from './Semana';
 import { Missing } from './Biblioteca';
@@ -71,7 +71,7 @@ function CiclosList() {
           </span>
           {!c.finishedAt && <DualProgress done={n.done} doing={n.doing} total={n.total} />}
           <span className="row-meta">
-            {tr ? tr.name : 'Trilha removida'} · desde {formatDMY(c.startedAt)}
+            {tr ? tr.name : 'Trilha excluída'} · desde {formatDMY(c.startedAt)}
           </span>
         </a>
       </li>
@@ -154,7 +154,7 @@ function CicloPage({ id }: { id: string }) {
               </a>
             </>
           ) : (
-            'A trilha deste ciclo foi removida.'
+            'A trilha deste ciclo foi excluída.'
           )
         }
       />
@@ -201,7 +201,7 @@ function CicloPage({ id }: { id: string }) {
               <li key={t.id} className="row">
                 <span className="st-num tabular">{i + 1}</span>
                 <div className="row-body">
-                  <span className="st-topic-name">{tp?.name ?? 'Tópico removido'}</span>
+                  <span className="st-topic-name">{tp?.name ?? 'Tópico excluído'}</span>
                   {sub && (
                     <a className="st-tag-link" href={`#/estudos/notebook/${nb!.id}/${sub.id}`}>
                       <Icon name="notebook" size={13} /> Anotações
@@ -278,7 +278,6 @@ function CicloPage({ id }: { id: string }) {
 function CycleEdit({ cycle, onClose }: { cycle: StudyCycle; onClose: () => void }) {
   const { set } = useStudy();
   const [name, setName] = useState(cycle.name);
-  const [confirm, setConfirm] = useState(false);
   const save = (patch: Partial<StudyCycle>) => set((s) => ({ ...s, cycles: s.cycles.map((x) => (x.id === cycle.id ? { ...x, ...patch } : x)) }));
   return (
     <Sheet
@@ -342,15 +341,15 @@ function CycleEdit({ cycle, onClose }: { cycle: StudyCycle; onClose: () => void 
         <button
           type="button"
           className="btn danger"
-          onClick={() => {
-            if (!confirm) return setConfirm(true);
+          onClick={async () => {
+            if (!(await ask(`Excluir o ciclo "${cycle.name}"?`, { text: 'O andamento dele some. A trilha e o notebook continuam iguais.' }))) return;
             set((s) => ({ ...s, cycles: s.cycles.filter((x) => x.id !== cycle.id) }));
             onClose();
             notify('Ciclo excluído', 'A trilha e o notebook continuam iguais.');
             go('ciclos');
           }}
         >
-          {confirm ? 'Confirmar exclusão' : 'Excluir ciclo'}
+          Excluir ciclo
         </button>
       </div>
     </Sheet>

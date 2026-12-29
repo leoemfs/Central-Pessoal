@@ -81,7 +81,7 @@ function Thumb({ file }: { file: FileRef }) {
 function List({ files, onChange }: { files: FileRef[]; onChange: Change }) {
   const [open, setOpen] = useState<FileRef | null>(null);
   async function remove(f: FileRef) {
-    if (await ask(`Tirar "${f.name}"?`, { text: 'O arquivo é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' })) onChange((list) => list.filter((x) => x.id !== f.id), `Arquivo tirado: ${f.name}`);
+    if (await ask(`Excluir "${f.name}"?`, { text: 'O arquivo some deste aparelho e do seu Google Drive.' })) onChange((list) => list.filter((x) => x.id !== f.id), `Arquivo excluído: ${f.name}`);
   }
   return (
     <>
@@ -99,7 +99,7 @@ function List({ files, onChange }: { files: FileRef[]; onChange: Change }) {
                   </small>
                 </span>
               </button>
-              <button type="button" className="icon-btn" onClick={() => remove(f)} aria-label={`Tirar ${f.name}`}>
+              <button type="button" className="icon-btn" onClick={() => remove(f)} aria-label={`Excluir ${f.name}`}>
                 <Icon name="x" size={16} />
               </button>
             </li>

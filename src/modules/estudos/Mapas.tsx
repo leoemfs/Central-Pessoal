@@ -4,7 +4,7 @@ import { SUGGESTED_MAPS } from '../../estudosCatalogo';
 import { mapFromSuggestion } from '../../estudos';
 import { addChild, addSibling, countNodes, findNode, fromBranches, layoutMap, MAP_COLORS, moveSibling, parentOf, removeNode, reparent, updateNode, validParents, type LaidNode, type MapLayout } from '../../mapas';
 import type { MapNode, StudyMap } from '../../types';
-import { Field, Fullscreen, Icon, notify, PageHeader, Sheet } from '../../ui';
+import { ask, Field, Fullscreen, Icon, notify, PageHeader, Sheet } from '../../ui';
 import { Missing } from './Biblioteca';
 import { nowISO, Path, useStudy } from './shared';
 
@@ -385,12 +385,10 @@ function MapFullscreen({ id, start, onClose }: { id: string; start: string; onCl
   const [sel, setSel] = useState(start);
   const [editing, setEditing] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
   const history = useRef<MapNode[]>([]);
   const [canUndo, setCanUndo] = useState(false);
   const layout = useMemo(() => (m ? layoutMap(m.root) : null), [m?.root]);
-  useEffect(() => setConfirm(false), [sel]);
   useEffect(() => {
     if (!saving) return;
     const t = window.setTimeout(() => setSaving(false), 600);
@@ -443,9 +441,10 @@ function MapFullscreen({ id, start, onClose }: { id: string; start: string; onCl
     setSel(r.id);
     setEditing(r.id);
   }
-  function del() {
+  async function del() {
     if (isRoot) return;
-    if (node.children.length && !confirm) return setConfirm(true);
+    const dentro = countNodes(node) - 1;
+    if (dentro && !(await ask(node.text ? `Excluir "${node.text}"?` : 'Excluir esta ideia?', { text: `${dentro === 1 ? 'A ideia dentro dela some' : `As ${dentro} ideias dentro dela somem`} junto.` }))) return;
     const next = sibs[at + 1] ?? sibs[at - 1] ?? parent!;
     setEditing(null);
     apply(removeNode(m!.root, node.id));
@@ -567,7 +566,7 @@ function MapFullscreen({ id, start, onClose }: { id: string; start: string; onCl
               </button>
               <button type="button" className="mm-act danger" onClick={del}>
                 <Icon name="trash" size={20} />
-                {confirm ? `Com ${countNodes(node) - 1} dentro?` : 'Excluir'}
+                Excluir
               </button>
             </>
           )}
@@ -642,7 +641,6 @@ function MapSettings({ map, onClose }: { map: StudyMap; onClose: () => void }) {
   const [name, setName] = useState(map.name);
   const [nb, setNb] = useState(map.notebookId ?? '');
   const [page, setPage] = useState(map.pageId ?? '');
-  const [confirm, setConfirm] = useState(false);
   const pages = study.notebooks.find((n) => n.id === nb)?.pages ?? [];
   function save() {
     if (!name.trim()) return notify('Dê um nome ao mapa');
@@ -658,15 +656,15 @@ function MapSettings({ map, onClose }: { map: StudyMap; onClose: () => void }) {
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (!confirm) return setConfirm(true);
+            onClick={async () => {
+              if (!(await ask(`Excluir o mapa "${map.name}"?`, { text: 'As ideias dele somem junto, e não dá para desfazer.' }))) return;
               onClose();
               set((s) => ({ ...s, maps: s.maps.filter((x) => x.id !== map.id) }));
               notify('Mapa excluído');
               go('estudos/mapas');
             }}
           >
-            {confirm ? 'Confirmar exclusão' : 'Excluir'}
+            Excluir
           </button>
           <button type="button" className="btn primary" onClick={save}>
             Salvar

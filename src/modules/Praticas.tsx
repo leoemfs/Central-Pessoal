@@ -1395,12 +1395,12 @@ export function BodyTab({ open, onFicha }: { open: (p: Practice) => void; onFich
             type="button"
             className="btn danger"
             onClick={async () => {
-              if (!(await ask('Apagar o caminho?', { text: 'Só o desenho sai. O tempo e os km continuam salvos.', yes: 'Apagar' }))) return;
+              if (!(await ask('Excluir o caminho?', { text: 'Só o desenho sai. O tempo e os km continuam salvos.' }))) return;
               update((d) => ({ ...d, sessions: d.sessions.map((x) => (x.id === routeOf.id ? { ...x, route: null } : x)) }));
               setRouteOf(null);
             }}
           >
-            Apagar o caminho
+            Excluir o caminho
           </button>
         </Sheet>
       )}

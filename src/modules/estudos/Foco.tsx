@@ -25,7 +25,7 @@ import {
 import { usePageMenu } from '../../PageMenu';
 import { go, goReplace, navigate } from '../../router';
 import type { FocusMode, FocusPrefs, FocusSession, StudyData } from '../../types';
-import { Field, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
+import { ask, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
 import { todayISO, uid } from '../../utils';
 import { Path, useStudy } from './shared';
 import { parseVideoLink } from '../../videoLink';
@@ -487,8 +487,8 @@ function HistorySheet({ sessions, lib, onClose, onDelete }: { sessions: FocusSes
                 {open === s.id && (
                   <div className="fo-detail">
                     <EventLog log={s.log} />
-                    <button type="button" className="btn danger small" onClick={() => onDelete(s.id)}>
-                      Apagar sessão
+                    <button type="button" className="btn danger small" onClick={async () => (await ask('Excluir esta sessão?', { text: 'O tempo dela sai dos totais, e não dá para desfazer.' })) && onDelete(s.id)}>
+                      Excluir sessão
                     </button>
                   </div>
                 )}

@@ -4,7 +4,7 @@ import { ALL_INCLUDES, coursePrompt, fixRequest, formPrompt, INCLUDES, LEVELS, l
 import { applyPack, slug, type PackResult, type StudyPack } from '../../studyPack';
 import { CATALOG, type CatTrack } from '../../estudosCatalogo';
 import { CURSOS_DO_APP, situacaoDoCurso, type CursoDoApp } from '../../cursosDoApp';
-import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { ask, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { copy, nowISO, Path, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -453,11 +453,10 @@ function FormSheet({ onClose }: { onClose: () => void }) {
 
 /**
  * Confirmação de excluir (M38), para curso importado ou para área, tema e trilha da pessoa.
- * "Só …" mantém os notebooks; "Tudo" também apaga os notebooks e pede um segundo toque quando há páginas escritas.
+ * "Só …" mantém os notebooks; "Tudo" também apaga os notebooks e pergunta de novo quando há páginas escritas.
  */
 export function DeleteSheet({ name, what, keep, all, pages, onClose, onConfirm }: { name: string; what: string; keep: string | null; all: string | null; pages: number; onClose: () => void; onConfirm: (tudo: boolean) => void }) {
   const [tudo, setTudo] = useState(keep === null);
-  const [confirm, setConfirm] = useState(false);
   return (
     <Sheet
       title={`Excluir "${name}"`}
@@ -466,19 +465,19 @@ export function DeleteSheet({ name, what, keep, all, pages, onClose, onConfirm }
         <button
           type="button"
           className="btn danger block"
-          onClick={() => {
-            if (tudo && all && pages > 0 && !confirm) return setConfirm(true);
+          onClick={async () => {
+            if (tudo && all && pages > 0 && !(await ask(`Excluir ${plural(pages, 'página', 'páginas')} de notebook?`, { text: 'O que você escreveu some junto, e não dá para desfazer.' }))) return;
             onConfirm(tudo);
           }}
         >
-          {tudo && all && confirm ? `Confirmar: apagar ${plural(pages, 'página', 'páginas')} de notebook` : 'Excluir'}
+          Excluir
         </button>
       }
     >
       {all ? (
         <div className="st-choice" role="radiogroup" aria-label="O que excluir">
           {keep && (
-            <button type="button" role="radio" aria-checked={!tudo} className={`st-choice-opt${!tudo ? ' on' : ''}`} onClick={() => (setTudo(false), setConfirm(false))}>
+            <button type="button" role="radio" aria-checked={!tudo} className={`st-choice-opt${!tudo ? ' on' : ''}`} onClick={() => setTudo(false)}>
               <b>Só {what}</b>
               <span className="muted small">{keep}</span>
             </button>

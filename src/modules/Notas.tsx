@@ -289,7 +289,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     patch(sel, () => ({ archived: !back, order: topOrder(nowISO()) }));
     if (selected && sel.includes(selected.id)) closeNote();
     setSel([]);
-    notify(back ? many('Trazida de volta', 'trazidas de volta') : many('Foi para Arquivados', 'foram para Arquivados'), undefined, {
+    notify(back ? many('Desarquivada', 'desarquivadas') : many('Foi para Arquivados', 'foram para Arquivados'), undefined, {
       action: { label: 'Desfazer', fn: () => patch(before.map((n) => n.id), (n) => ({ archived: back, order: before.find((x) => x.id === n.id)!.order })) },
     });
   }
@@ -501,7 +501,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     const k = targets.length;
     return [
       { title: k > 1 ? `Excluir ${k} ${mode === 'ideias' ? 'ideias' : mode === 'notas' ? 'notas' : 'arquivadas'}?` : targets[0]?.kind === 'ideia' ? 'Excluir esta ideia?' : 'Excluir esta nota?' },
-      ...(targets.some((x) => x.audios?.length) ? [{ text: 'O áudio também é apagado deste aparelho e do seu Google Drive.' }] : []),
+      ...(targets.some((x) => x.audios?.length) ? [{ text: 'O áudio também some deste aparelho e do seu Google Drive.' }] : []),
       { icon: 'trash', label: 'Excluir', danger: true, run: () => act(() => removeNotes(targets)) },
       { icon: 'x', label: 'Cancelar', run: () => (fromMore.current ? pop.swap('mais') : pop.close()) },
     ];
@@ -600,7 +600,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               <button type="submit" className="btn primary small" disabled={!quick.trim()}>Anotar</button>
             </form>
           )}
-          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. Abra uma para trazer de volta.</p>}
+          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. Abra ou segure uma para desarquivar.</p>}
           {total === 0 ? (
             <Empty>{emptyText}</Empty>
           ) : (
@@ -797,7 +797,7 @@ function BecameBanner({ note }: { note: Note }) {
     <div className="note-became">
       <span>
         <Icon name="check" size={16} /> <strong>{BECOME[b.kind].done}</strong>
-        <span className="muted small"> · {to ? BECOME[b.kind].where : `foi apagada em ${BECOME[b.kind].where}`}</span>
+        <span className="muted small"> · {to ? BECOME[b.kind].where : `foi excluída em ${BECOME[b.kind].where}`}</span>
       </span>
       {to && (
         <button type="button" className="btn primary small" onClick={() => go(to)}>
@@ -907,7 +907,7 @@ function SelBar({ notes, mode, onClose, onPin, onMenu, onArchive }: { notes: Not
         <IconButton icon="bell" menu label="Lembrar mais tarde" onClick={(e) => onMenu(e.currentTarget, 'sino')} />
         <IconButton icon="palette" menu label="Cor" onClick={(e) => onMenu(e.currentTarget, 'cor')} />
         <IconButton icon="tag" menu label="Etiquetas" onClick={(e) => onMenu(e.currentTarget, 'etiquetas')} />
-        <IconButton icon="archive" label={mode === 'arquivados' ? 'Trazer de volta' : 'Arquivar'} active={mode === 'arquivados'} onClick={onArchive} />
+        <IconButton icon="archive" label={mode === 'arquivados' ? 'Desarquivar' : 'Arquivar'} active={mode === 'arquivados'} onClick={onArchive} />
         <IconButton icon="trash" menu label="Excluir" onClick={(e) => onMenu(e.currentTarget, 'excluir')} />
       </span>
     </div>

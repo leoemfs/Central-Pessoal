@@ -511,7 +511,7 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
     setGravar(true);
   };
   function tira(a: AudioRef) {
-    onChange((l) => l.filter((x) => x.id !== a.id), `Áudio tirado: ${a.name || 'Áudio'}`);
+    onChange((l) => l.filter((x) => x.id !== a.id), `Áudio excluído: ${a.name || 'Áudio'}`);
   }
   return (
     <section className="card">
@@ -527,7 +527,7 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
                 <span>{a.name || 'Áudio'}</span>
                 <PageMenuButton
                   label={`Mais opções de ${a.name || 'Áudio'}`}
-                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'tirar', label: 'Tirar', icon: 'trash', danger: true, ask: { title: `Tirar "${a.name || 'Áudio'}"?`, text: 'O áudio é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' } }]}
+                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'excluir', label: 'Excluir', icon: 'trash', danger: true, ask: { title: `Excluir "${a.name || 'Áudio'}"?`, text: 'O áudio some deste aparelho e do seu Google Drive.' } }]}
                   onPick={(id) => (id === 'nome' ? setNome({ id: a.id, name: a.name }) : tira(a))}
                 />
               </div>
@@ -595,7 +595,7 @@ export function AudioField({ audios, novo, onNovo, onTirar }: { audios: AudioRef
       {audios.map((a) => (
         <div key={a.id} className="au-edit">
           {novo?.ref.id === a.id ? url && <AudioPlayer audio={a} src={url} /> : <AudioPlayer audio={a} />}
-          <IconButton icon="trash" label="Tirar o áudio" tone="danger" onClick={() => onTirar(a.id)} />
+          <IconButton icon="trash" label="Excluir o áudio" tone="danger" onClick={() => onTirar(a.id)} />
         </div>
       ))}
       {!audios.length && (

@@ -4,7 +4,7 @@ import { musicCatBack } from '../../desfazer';
 import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../../Categorias';
 import { nameOptions } from '../../categoriasRegras';
 import { addCat, moveCat } from '../../livros';
-import { afterClose, Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
+import { afterClose, ask, Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
 import { addMusic, musicChips, musicGroups, removeMusicCat, renameMusicCat } from '../../musicas';
 import { appName, parseVideoLink } from '../../videoLink';
 import { useVideoTitle, VideoCard } from '../../VideoCard';
@@ -96,7 +96,6 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
   const [url, setUrl] = useState(item?.url ?? '');
   const [title, setTitle] = useState(item?.title ?? '');
   const [cat, setCat] = useState((item ? item.cat : preset) ?? '');
-  const [confirm, setConfirm] = useState(false);
   const v = parseVideoLink(url);
   const auto = useVideoTitle(item ? null : v);
   function save() {
@@ -113,9 +112,9 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
     }
     onClose();
   }
-  function del() {
+  async function del() {
     if (!item) return;
-    if (!confirm) return setConfirm(true);
+    if (!(await ask(item.title ? `Excluir "${item.title}"?` : 'Excluir esta música?'))) return;
     set((s) => ({ ...s, music: s.music.filter((m) => m.id !== item.id) }));
     onClose();
     notify('Música excluída');
@@ -128,7 +127,7 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
         <div className="btn-row">
           {item && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>

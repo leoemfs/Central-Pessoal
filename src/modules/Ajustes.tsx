@@ -106,7 +106,7 @@ export function Ajustes({ route }: ViewProps) {
 
   async function undoLast() {
     if (!undo) return;
-    const what = undo.reason === 'importacao' ? 'a importação' : undo.reason === 'nuvem' ? 'o "usar a cópia da nuvem"' : 'o "apagar tudo"';
+    const what = undo.reason === 'importacao' ? 'a importação' : undo.reason === 'nuvem' ? 'o "usar a cópia da nuvem"' : 'o "excluir tudo"';
     if (!(await ask(`Desfazer ${what} de ${formatDMY(toISO(new Date(undo.at)))}?`, { text: 'Os dados voltam a ser os de antes, e o que foi feito depois disso se perde.', yes: 'Desfazer' }))) return;
     replace(normalize(undo.data));
     dbSet(UNDO_KEY, null).catch(() => undefined);
@@ -173,13 +173,13 @@ export function Ajustes({ route }: ViewProps) {
 
   async function clearAll() {
     const synced = cloud ? ' A conta Google será desligada neste aparelho: a cópia no Drive e os outros aparelhos continuam com os dados.' : '';
-    if (await ask('Apagar TODOS os dados deste aparelho?', { text: `Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`, yes: 'Apagar tudo' })) {
+    if (await ask('Excluir TODOS os dados deste aparelho?', { text: `Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`, yes: 'Excluir tudo' })) {
       await keepCopy('apagar');
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();
       removePin(); // sem a conta, um PIN esquecido não teria volta
       replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme, startedAt: data.settings.startedAt } });
-      setMessage({ tone: 'green', text: 'Todos os dados foram apagados.' });
+      setMessage({ tone: 'green', text: 'Todos os dados foram excluídos.' });
     }
   }
 
@@ -593,7 +593,7 @@ export function Ajustes({ route }: ViewProps) {
         )}
         {undo && (
           <button type="button" className="btn ghost" style={{ marginTop: 10, width: '100%' }} onClick={undoLast}>
-            <Icon name="undo" size={18} /> Desfazer {undo.reason === 'importacao' ? 'importação' : undo.reason === 'nuvem' ? '"usar a da nuvem"' : '"apagar tudo"'} de {formatDMY(toISO(new Date(undo.at)))}
+            <Icon name="undo" size={18} /> Desfazer {undo.reason === 'importacao' ? 'importação' : undo.reason === 'nuvem' ? '"usar a da nuvem"' : '"excluir tudo"'} de {formatDMY(toISO(new Date(undo.at)))}
           </button>
         )}
         {broken > 0 && (
@@ -624,7 +624,7 @@ export function Ajustes({ route }: ViewProps) {
           ))}
         </dl>
         <button type="button" id="aj-apagar" className="btn danger block" style={{ marginTop: 12 }} onClick={clearAll}>
-          <Icon name="trash" size={18} /> Apagar todos os dados
+          <Icon name="trash" size={18} /> Excluir todos os dados
         </button>
       </section>
       )}

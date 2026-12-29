@@ -427,7 +427,7 @@ function PersonSheet({ person, onClose }: { person: Person; onClose: () => void 
           type="button"
           className="btn danger"
           onClick={async () => {
-            if (await ask(`Tirar ${person.name} da sua lista de pessoas?`, { yes: 'Tirar' })) {
+            if (await ask(`Excluir ${person.name}?`, { text: 'Some da sua lista de pessoas, com as datas, as visitas e as fotos, e não dá para desfazer.' })) {
               update(removePerson(person.id));
               onClose();
             }

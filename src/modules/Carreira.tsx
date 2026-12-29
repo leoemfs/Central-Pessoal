@@ -600,7 +600,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
     if (!m) return;
     const at = m.todos.indexOf(t);
     update(removeTodo(t.id));
-    notify('Combinado removido', t.text, { action: { label: 'Desfazer', fn: () => update(todoBack(m.id, t, at)) } });
+    notify('Combinado excluído', t.text, { action: { label: 'Desfazer', fn: () => update(todoBack(m.id, t, at)) } });
   }
   function addTodo() {
     if (!m || !todo.trim()) return;
@@ -733,8 +733,8 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                 <span className={`row-body${t.done ? ' career-done' : ''}`}>{t.text}</span>
                 <PageMenuButton
                   label={`Opções de ${t.text || 'combinado'}`}
-                  items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash', danger: true, ask: { title: 'Remover este combinado?', text: t.text, yes: 'Remover' } }]}
-                  onPick={(a) => (a === 'remover' ? dropTodo(t) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                  items={[...VIRAR_ITEMS, { id: 'excluir', label: 'Excluir combinado', icon: 'trash', danger: true, ask: { title: 'Excluir este combinado?', text: t.text } }]}
+                  onPick={(a) => (a === 'excluir' ? dropTodo(t) : virar(a, t.text, fromTodo(m.id, t.id)))}
                 />
               </li>
             ))}
@@ -787,7 +787,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
     if (!pr) return;
     const at = pr.deliveries.indexOf(x);
     set({ deliveries: pr.deliveries.filter((y) => y.id !== x.id) });
-    notify('Entrega removida', x.text, { action: { label: 'Desfazer', fn: () => update((d) => {
+    notify('Entrega excluída', x.text, { action: { label: 'Desfazer', fn: () => update((d) => {
       const now = d.career.projects.find((p) => p.id === pr.id);
       return now ? saveProject(deliveryBack(now, x, at))(d) : d;
     }) } });
@@ -823,7 +823,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
                   <span>{x.text || 'Sem nome'}</span>
                   {x.date && <span className={`small ${!x.done && x.date < today ? 'career-late' : 'muted'}`}>{relativeDay(x.date)}</span>}
                 </span>
-                <button type="button" className="icon-btn" aria-label="Remover entrega" onClick={() => dropDelivery(x)}>
+                <button type="button" className="icon-btn" aria-label="Excluir entrega" onClick={() => dropDelivery(x)}>
                   <Icon name="x" size={14} />
                 </button>
               </li>

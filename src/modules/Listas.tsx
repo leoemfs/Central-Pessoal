@@ -803,7 +803,7 @@ function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () 
               onClose();
             }}
           >
-            Remover
+            Excluir
           </button>
           <button
             type="button"
@@ -2199,7 +2199,6 @@ function ProductEditSheet({ p, onClose }: { p: Product; onClose: (gone?: boolean
   const [cat, setCat] = useState(p.categoryId);
   const [aisle, setAisle] = useState(p.aisle);
   const [unit, setUnit] = useState<Product['unit']>(p.unit);
-  const [confirm, setConfirm] = useState(false);
   const [other, setOther] = useState('');
   const [mq, setMq] = useState('');
   const market = (data.listCategories.find((c) => c.id === cat)?.kind ?? 'mercado') === 'mercado';
@@ -2218,14 +2217,14 @@ function ProductEditSheet({ p, onClose }: { p: Product; onClose: (gone?: boolean
           <button
             type="button"
             className="btn danger"
-            onClick={() => {
-              if (!confirm) return setConfirm(true);
+            onClick={async () => {
+              if (!(await ask(`Excluir "${p.name}"?`, { text: `${n ? `${n === 1 ? 'O preço anotado dele some' : `Os ${n} preços anotados dele somem`} junto, e não dá para desfazer. ` : ''}Os itens das listas ficam.` }))) return;
               update(deleteProduct(p.id));
               notify('Produto excluído', p.name);
               onClose(true);
             }}
           >
-            {confirm ? 'Confirmar exclusão' : 'Excluir'}
+            Excluir
           </button>
           <button
             type="button"
@@ -2287,7 +2286,6 @@ function ProductEditSheet({ p, onClose }: { p: Product; onClose: (gone?: boolean
           </button>
         )}
       </div>
-      {confirm && <p className="tip warn"><Icon name="alert" size={16} /><span>Excluir apaga {n === 1 ? 'o preço anotado' : `os ${n} preços anotados`} deste produto. Os itens das listas ficam.</span></p>}
     </Sheet>
   );
 }
@@ -2318,11 +2316,11 @@ function PriceEditSheet({ entryId, onClose }: { entryId: string; onClose: () => 
             className="btn danger"
             onClick={() => {
               update(deletePriceEntry(e.id));
-              notify('Preço apagado', p.name, { action: { label: 'Desfazer', fn: () => update(priceBack(e, data.prices.indexOf(e))) } });
+              notify('Preço excluído', p.name, { action: { label: 'Desfazer', fn: () => update(priceBack(e, data.prices.indexOf(e))) } });
               onClose();
             }}
           >
-            Apagar preço
+            Excluir preço
           </button>
           <button
             type="button"

@@ -36,7 +36,7 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
         name={item.name}
         what="o curso"
         keep={item.hasLibrary ? 'Sai da Biblioteca com as trilhas, os ciclos e os mapas do curso. O notebook e as suas anotações ficam.' : null}
-        all={`Também apaga o notebook do curso, com o que você escreveu nele${item.pages ? ` (${plural(item.pages, 'página', 'páginas')})` : ''}. Materiais usados em outros notebooks ficam.`}
+        all={`Também exclui o notebook do curso, com o que você escreveu nele${item.pages ? ` (${plural(item.pages, 'página', 'páginas')})` : ''}. Materiais usados em outros notebooks ficam.`}
         pages={item.pages}
         onClose={onClose}
         onConfirm={(tudo) => {
@@ -57,7 +57,7 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
       name={item.name}
       what={what}
       keep={keep}
-      all={r.notebooks ? `Também apaga ${plural(r.notebooks, 'notebook ligado', 'notebooks ligados')} (${plural(r.pages, 'página', 'páginas')}) e os mapas deles. Os materiais ficam.` : null}
+      all={r.notebooks ? `Também exclui ${plural(r.notebooks, 'notebook ligado', 'notebooks ligados')} (${plural(r.pages, 'página', 'páginas')}) e os mapas deles. Os materiais ficam.` : null}
       pages={r.pages}
       onClose={onClose}
       onConfirm={(tudo) => {
@@ -70,12 +70,12 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
   );
 }
 
-/** Ícones de arquivar (ou trazer de volta) e excluir, na própria linha (M38). */
+/** Ícones de arquivar (ou desarquivar) e excluir, na própria linha (M38). */
 function RowActions({ name, archived, onArchive, onDelete }: { name: string; archived?: boolean; onArchive?: () => void; onDelete?: () => void }) {
   return (
     <>
       {onArchive && (
-        <button type="button" className="icon-btn st-quiet" onClick={onArchive} aria-label={archived ? `Trazer ${name} de volta` : `Arquivar ${name}`} title={archived ? 'Trazer de volta' : 'Arquivar'}>
+        <button type="button" className="icon-btn st-quiet" onClick={onArchive} aria-label={`${archived ? 'Desarquivar' : 'Arquivar'} ${name}`} title={archived ? 'Desarquivar' : 'Arquivar'}>
           <Icon name={archived ? 'restore' : 'archive'} size={18} />
         </button>
       )}
@@ -690,7 +690,7 @@ export function AreaPage({ id }: { id: string }) {
     <>
       <Path items={[{ label: 'Biblioteca', to: 'estudos/biblioteca' }, { label: area.name }]} />
       <PageHeader title={area.name} subtitle={area.desc} />
-      {study.archived.includes(area.id) && <div className="alert orange">Esta área está arquivada. Traga de volta na Biblioteca para ela aparecer na lista.</div>}
+      {study.archived.includes(area.id) && <div className="alert orange">Esta área está arquivada. Desarquive na Biblioteca para ela aparecer na lista.</div>}
       <section className="card">
         {area.themes.length ? (
           <ul className="list">
