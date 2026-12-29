@@ -147,7 +147,7 @@ function firstTab(route: ViewProps['route']): Tab {
   if (route.path === 'saude') return 'saude';
   if (route.path === 'saudehoje') return 'hoje';
   if (route.sub === 'mente' || route.sub === 'corpo' || route.sub.startsWith('pratica/')) return route.sub === 'corpo' ? 'corpo' : 'mente';
-  if (route.sub === 'rituais' || route.sub === 'novo' || route.sub.startsWith('editar/')) return 'habitos';
+  if (route.sub === 'rituais' || route.sub === 'novo' || route.sub.startsWith('editar/') || route.sub.startsWith('ver/')) return 'habitos';
   return 'hoje';
 }
 
@@ -219,6 +219,15 @@ export function Habitos({ route }: ViewProps) {
     if (!route.sub.startsWith('pratica/')) return;
     cleanAddress(route.path);
     start(decodeURIComponent(route.sub.slice(8)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.n]);
+  // E54: tocar no nome no widget do Início abre o hábito (#/nucleo/ver/<id>).
+  useEffect(() => {
+    if (!route.sub.startsWith('ver/')) return;
+    const id = decodeURIComponent(route.sub.slice(4));
+    cleanAddress(route.path);
+    setTab('habitos');
+    if (data.habits.some((h) => h.id === id)) setDetailId(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.n]);
   const habitSugs = suggestions(data).filter((s) => s.act.type === 'habit').slice(0, 2);

@@ -6,18 +6,18 @@
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
 
 ## Placar (29/12)
-**Dos 41 pacotes: 33 prontos, 2 começados e 6 por começar.**
+**Dos 41 pacotes: 33 prontos, 4 começados e 4 por começar.**
 
 | Etapa | Prontos | Começados | Por começar |
 |---|---|---|---|
 | 1. Correções | 6 de 6 | – | – |
 | 2. Já aprovados | 8 de 8 | – | – |
 | 3. Prontos para o seu OK | 9 de 9 | – | – |
-| 4. Ideias para detalhar | 5 de 10 | 4E | 4D, 4F, 4I, 4J |
+| 4. Ideias para detalhar | 5 de 10 | 4E, 4F, 4I | 4D, 4J |
 | 5. Estudos, cursos e Android | 2 de 3 | – | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): 1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I) → 2) M77 tarefas que se repetem → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
+**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): ~~1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I)~~ ✔️ v0.377.0 → 2) M77 tarefas que se repetem → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
@@ -68,10 +68,10 @@
 | ~~**4C Ligações**~~ | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · ~~"faz parte de" (tarefa ligada a objetivo grande)~~ (feito, v0.338.0) | P/M | ✔️ feito |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | ~~chuva junto com o compromisso~~ (feito, v0.338.0) · **falta** nome do bairro · busca de lugares · ~~**N17** Fotos juntos~~ (feito, v0.341.0) | P/M | 💡 |
-| **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas (só as barras) | P + M | ✅ |
+| **4F Visual** | ~~**E77** abas e seletores arredondados~~ ✔️ v0.377.0 · **E78** texturas avançadas (só as barras) | P + M | ✅ |
 | ~~**4G Ajuda**~~ | **E43** ~~guias "Como usar" de Carreira e Evolução~~ (feitos, v0.299.0) · Saúde e Você já estão nos guias de Corpo e mente e de Evolução · ~~o de Notas~~ (feito, v0.338.0) | P | ✔️ feito |
 | ~~**4H Sincronizar**~~ | ~~aviso "Sincronizar agora" no topo quando o acesso do Google vence~~ | P | ✔️ feito (v0.338.0, 24/12) |
-| **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
+| **4I A confirmar** | ~~**E54** botão "Recaí" no Início~~ ✔️ v0.377.0 · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
 | **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
 | **4K Rapidão e estudar com o Claude** | ~~**M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app~~ ✔️ v0.361.0 (27/12) · ~~**M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga~~ ✔️ v0.373.0 (28/12) | M + M | ✔️ feito |
 

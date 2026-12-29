@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.377.0', date: '29/12', items: [
+    '**"Caiu o salário"**, falando ou escrevendo no **+**, marca como recebida a entrada que já está prevista, sem criar outra. Vale também "recebi 3200 de salário".',
+    '**Botão Recaí** no cartão grande de **Hábitos de hoje**, no Início, com pergunta antes e Desfazer. A lista **Deixando** agora fica sempre à vista, e tocar no nome abre o hábito.',
+    '**Como usar a Jornada:** um guia de 6 passos, no menu **⋮** da Jornada e em **Como usar o app**.',
+    '**Abas e botões de escolha arredondados**, no app todo.',
+  ] },
   { version: '0.376.0', date: '28/12', items: [
     '**Treinar a voz**, em **Como usar o app**: segure o **+**, fale e veja o que o app entendeu. **Nada é salvo.** Sem microfone ou sem internet, dá para treinar escrevendo.',
     '**Frases que eu entendo:** a lista por assunto, com os nomes das suas contas, cartões, remédios e hábitos. Toque numa frase para treinar com ela.',

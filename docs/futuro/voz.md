@@ -134,7 +134,7 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - **Código:** `src/vozTreino.ts` (frases e conferência, com testes), `src/vozCartao.ts` (as linhas do cartão, saíram de `VozMais.tsx`), `src/modules/VozTreino.tsx` (as telas, carregadas só ao abrir), `src/TreinoHost.tsx` e `src/vozHold.ts` (abrir de qualquer lugar).
 - **Palavra ou frase nova na voz:** atualizar também a lista e as dicas em `vozTreino.ts`.
 
-## M89. Entrada já cadastrada (aprovado em 29/12, pacote 1)
+## M89. Entrada já cadastrada (feito, v0.377.0, 29/12)
 - **Frases:** "caiu o salário", "o salário caiu ontem na conta Mercado Pago", "salário recebido", "marcar salário como recebido", "recebi 3200 de salário", "recebi o décimo terceiro". Começar com **Entrada** continua criando uma nova.
 - **Qual marca:** pelo nome da entrada; se nenhuma se chama assim, pela fonte. Entre as que faltam, a de data mais perto: até 31 dias atrás e, à frente, 10 dias (a que se repete) ou 31 (a avulsa).
 - **Valor dito:** vale o dito, com "(era R$ …)" no cartão. Menos da metade ou mais de uma vez e meia do previsto é outra entrada: cria uma nova.

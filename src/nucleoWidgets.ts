@@ -3,7 +3,7 @@
  * Tocar num hábito usa `toggleCheck`, a mesma regra do "Fiz" do sino (`noticeDone`): marcar aqui tira o aviso.
  */
 import type { AppData, Habit, PracticeSession } from './types.ts';
-import { habitsOfDay, isDone, isScheduled, startOf, toggleCheck } from './habits.ts';
+import { cleanDays, habitsOfDay, isDone, isScheduled, startOf, toggleCheck, toggleSlip } from './habits.ts';
 import { weekStart } from './review.ts';
 import { addDays } from './utils.ts';
 
@@ -29,6 +29,31 @@ export const tapHabit = (d: AppData, id: string, day: string): AppData => toggle
 /** Desfazer: o hábito volta exatamente como estava (marcas e quantidades). */
 export function restoreHabit(d: AppData, prev: Habit): AppData {
   return { ...d, habits: d.habits.map((h) => (h.id === prev.id ? prev : h)) };
+}
+
+/** E54: os que está deixando (já começaram e não foram arquivados). */
+export const quittingToday = (d: AppData, today: string): Habit[] => d.habits.filter((h) => h.kind === 'abandonar' && h.archivedAt === null && h.startDate <= today);
+
+/**
+ * E54: o que cabe no cartão grande do celular mais estreito (360 px): fichas de hoje, linhas de "Ontem sem marcar" e de "Deixando".
+ * As fichas vêm primeiro; cada lista que tem algo mostra ao menos uma linha.
+ */
+export function habitRows(chips: number, missed: number, quitting: number): { chips: number; missed: number; quitting: number } {
+  const lists = Number(missed > 0) + Number(quitting > 0);
+  const shown = Math.min(chips, lists === 2 ? 8 : 10);
+  // Em pontos: 278 livres, 38 por linha de 2 fichas, 26 por título de lista, 36 por linha de lista.
+  const rows = Math.max(lists, Math.floor((278 - Math.ceil(shown / 2) * 38 - lists * 26) / 36));
+  const q = Math.min(quitting, 2, rows - Number(missed > 0));
+  return { chips: shown, missed: Math.min(missed, 3, rows - q), quitting: q };
+}
+
+/** E54: "Recaí" registra o dia, uma vez só (tocar de novo não apaga). Desfazer: `restoreHabit`. */
+export const slipHabit = (d: AppData, id: string, day: string): AppData => (d.habits.some((h) => h.id === id && !h.slips.includes(day)) ? toggleSlip(id, day)(d) : d);
+
+/** E54: o que a pergunta explica antes de registrar a recaída. */
+export function slipText(h: Habit, today: string): string {
+  const n = cleanDays(h, today);
+  return `A contagem recomeça hoje.${n > 1 ? ` Os ${n} dias ficam no histórico.` : n === 1 ? ' O dia que passou fica no histórico.' : ''}`;
 }
 
 /** Como ficou o dia no Núcleo: tudo feito, parte, nada, ou dia sem nada programado. */

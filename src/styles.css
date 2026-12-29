@@ -838,14 +838,14 @@ input[type='time'].input {
   padding: 4px;
   gap: 4px;
   background: var(--raised);
-  border-radius: 14px;
+  border-radius: 999px;
 }
 .segmented button {
   flex: 1;
   border: none;
   background: transparent;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: 999px;
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--muted);
@@ -13469,7 +13469,7 @@ body:has(.jn-open-fs) .toasts {
   }
 }
 
-/* A barra: trilho que rola para o lado; poucas opções ocupam a largura. */
+/* A barra: trilho que rola para o lado; poucas opções ocupam a largura. Sempre redonda, como as fichas (E77, 29/12; não segue o `barShape`). */
 .segmented,
 .chips.st-scroll-chips {
   display: flex;
@@ -13477,7 +13477,7 @@ body:has(.jn-open-fs) .toasts {
   gap: 4px;
   padding: 5px;
   margin: 0;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--bar-track);
   overflow-x: auto;
   scrollbar-width: none;
@@ -13500,7 +13500,7 @@ body:has(.jn-open-fs) .toasts {
   flex: 1 0 auto;
   min-height: 40px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
   font-weight: 600;
@@ -19463,6 +19463,9 @@ body:not(.no-glass) .mj-wins {
   border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
 }
 .wd-row-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* E54: as listas não encolhem (nada encavalado); o nome abre o item, sem cara de botão. */
+.wd-habits .wd-list, .wd-habits .wd-head { flex: none; }
+.wd-name { display: block; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .wd-row em { font-style: normal; color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 .wd-row.wd-late em, .wd-row.wd-late .wd-row-t { color: var(--red-text); }
 .wd-sbtn {
