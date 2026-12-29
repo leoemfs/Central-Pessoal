@@ -2269,16 +2269,15 @@ li.drag-float {
   align-items: center;
   gap: 10px;
   flex: none;
-  min-height: 38px;
-  padding: 2px 16px;
+  min-height: 36px;
+  padding: 4px 16px 0;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
 }
 .menu-list button.menu-t {
-  min-height: 44px;
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+  padding: 0 16px;
 }
 .menu-list .menu-p {
   margin: 0;
@@ -2292,53 +2291,48 @@ li.drag-float {
   margin-left: auto;
   font-style: normal;
   font-size: 0.82rem;
+  font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
 }
 .menu-list .menu-r.on,
 .menu-list .menu-r.on > .icon { color: var(--accent-text); }
 .menu-list .menu-r.on > .icon:last-child { margin-left: auto; }
-.menu-list .menu-r:active { background: color-mix(in srgb, var(--text) 7%, transparent); }
-.menu-list .menu-t + .menu-r,
-.menu-list .menu-p + .menu-r { border-top: 0; }
-.menu-list .menu-r + .menu-t { border-top: 1px solid var(--border); }
+/* Sem linha entre as partes: o título de baixo se separa pelo espaço. */
+.menu-list .menu-r + .menu-t { margin-top: 8px; }
 .menu-list .menu-form {
   flex: none;
   display: flex;
   gap: 6px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--border);
+  padding: 6px 4px;
 }
-.menu-list .menu-form + .menu-r { border-top: 1px solid var(--border); }
 .menu-list .menu-form input {
   flex: 1;
   min-width: 0;
-  height: 42px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--accent);
-  border-radius: 10px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--bg) 40%, transparent);
   color: var(--text);
   font-size: 16px;
   outline: 0;
 }
 .menu-list .menu-form button {
-  width: 42px;
-  min-height: 42px;
+  width: 44px;
+  min-height: 44px;
   padding: 0;
   justify-content: center;
-  border: 0;
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--accent);
   color: var(--on-accent);
 }
-.menu-list .menu-form button > .icon { color: inherit; }
 .menu-cores {
   flex: none;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   justify-items: center;
-  padding: 4px 10px;
+  padding: 4px 6px;
 }
 .menu-list .menu-cores .color-dot {
   width: 34px;
@@ -2352,7 +2346,6 @@ li.drag-float {
   background: var(--nc-bg);
 }
 .menu-list .menu-cores .color-dot.none { background: var(--surface); }
-.menu-list .menu-cores .color-dot > .icon { color: inherit; }
 .page-menu button.danger,
 .page-menu button.danger > .icon { color: var(--red-text); }
 .note-card-title {
@@ -13535,12 +13528,19 @@ body:has(.jn-open-fs) .toasts {
   /* Peças da barra de baixo (13/12): no tema escuro, o mesmo vidro da barra de cima. O tema claro segue mais fechado. */
   --bar-piece: var(--glass);
   --bar-track: rgb(28 28 30 / 0.72);
+  /* Menu pequeno (⋮ e E95): mais aberto que os painéis, com desfoque forte; o que passa atrás vira uma mancha de cor. */
+  --menu-glass: rgb(18 20 32 / 0.36);
+  --menu-blur: blur(30px) saturate(175%) brightness(0.82);
+  --menu-edge: rgb(255 255 255 / 0.15);
 }
 :root[data-theme='light'] {
   --glass: rgb(255 255 255 / 0.55);
   --glass-panel: rgb(255 255 255 / 0.62);
   --bar-piece: rgb(255 255 255 / 0.86);
   --bar-track: rgb(238 240 243 / 0.8);
+  --menu-glass: rgb(255 255 255 / 0.5);
+  --menu-blur: blur(30px) saturate(175%) brightness(1.08);
+  --menu-edge: rgb(255 255 255 / 0.6);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
@@ -13548,6 +13548,9 @@ body:has(.jn-open-fs) .toasts {
     --glass-panel: rgb(255 255 255 / 0.62);
     --bar-piece: rgb(255 255 255 / 0.86);
     --bar-track: rgb(238 240 243 / 0.8);
+    --menu-glass: rgb(255 255 255 / 0.5);
+    --menu-blur: blur(30px) saturate(175%) brightness(1.08);
+    --menu-edge: rgb(255 255 255 / 0.6);
   }
 }
 
@@ -15630,7 +15633,8 @@ body.icons-flat .st-shortcut {
   }
 }
 
-/* ---------- E40/E41: menu ⋮ (lupa só no Início) ---------- */
+/* ---------- E40/E41: menu ⋮ (lupa só no Início) ----------
+   Visual do E95 (29/12): um painel só, cantos de 28 px, sem linhas entre as opções, tudo em negrito na cor do texto. */
 .page-menu-shade {
   position: fixed;
   inset: 0;
@@ -15642,9 +15646,9 @@ body.icons-flat .st-shortcut {
   z-index: 61;
   min-width: 220px;
   max-width: min(320px, calc(100vw - 16px));
-  padding: 6px 0;
+  padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 28px;
   background: var(--surface);
   box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
   display: flex;
@@ -15674,37 +15678,30 @@ body.icons-flat .st-shortcut {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
+  gap: 14px;
+  min-height: 48px;
   padding: 0 16px;
   border: 0;
+  border-radius: 20px;
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 .page-menu button > .icon {
   flex: none;
-  color: var(--muted);
-}
-.page-menu button + button {
-  border-top: 1px solid var(--border);
+  width: 21px;
+  height: 21px;
 }
 .page-menu button:hover,
 .page-menu button:focus-visible {
-  background: var(--raised);
+  background: rgb(140 140 150 / 0.18);
   outline: none;
 }
-.page-menu button.search {
-  color: var(--accent-text);
-}
-.page-menu button.search > .icon {
-  color: var(--accent-text);
-}
-.page-menu button.search:not(:first-child) {
-  border-top-width: 2px;
+.page-menu button:active {
+  background: rgb(140 140 150 / 0.28);
 }
 .page-menu-tip {
   position: fixed;
@@ -15754,9 +15751,6 @@ body.icons-flat .st-shortcut {
 .desk-head .page-menu-btn.on {
   background: var(--raised);
   color: var(--text);
-}
-.page-menu button {
-  border-radius: 0;
 }
 /* Fileira que rola para o lado sendo arrastada com o mouse (computador). */
 .hs-drag {
@@ -18840,12 +18834,17 @@ body.notices-open {
 
 /* Vidro fosco (com a opção ligada) também no Menu, nas multijanelas e nos menus de ações. */
 body:not(.no-glass) .pull-drawer,
-body:not(.no-glass) .page-menu,
 body:not(.no-glass) .sheet:has(.quick-list),
 body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   background: var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+}
+body:not(.no-glass) .page-menu {
+  border-color: var(--menu-edge);
+  background: var(--menu-glass);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
 }
 body:not(.no-glass) .mj-wins {
   background: rgb(0 0 0 / 0.5);
@@ -20446,12 +20445,9 @@ body:not(.no-glass) .mj-wins {
   cursor: pointer;
 }
 .wd-additem { margin-top: auto; padding-top: 6px; }
-.list-pop-t { padding: 6px 16px 4px; font-size: 0.75rem; color: var(--muted); }
-.page-menu.list-pop button.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--muted); }
-.page-menu.list-pop button + button,
-.page-menu.list-pop .list-pop-t + button { border-top: 1px solid var(--border); }
-.page-menu.list-pop .list-pop-t + button { border-top: 0; }
+.list-pop-t { padding: 6px 16px 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.page-menu.list-pop button.on { color: var(--accent-text); }
+.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
 /* E81, Objetivos: cada meta com a linha e a barra embaixo. */
 .wd-goals { gap: 6px; }
 .wd-goal .wd-bar { margin-top: 2px; }
@@ -22617,6 +22613,7 @@ body.bar-labels .voz-plus {
 }
 .wt-pop em {
   font-style: normal;
+  font-weight: 500;
   color: var(--muted);
 }
 .wt-row {

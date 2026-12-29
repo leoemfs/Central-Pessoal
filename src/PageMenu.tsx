@@ -105,7 +105,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
 }
 
 /** Largura contada para o menu caber na tela. */
-const WIDTH = 250;
+const WIDTH = 268;
 /** E95: nestas barras, o menu de qualquer ícone abre no canto direito, o mesmo lugar do ⋮. */
 const BARS = '.editor-bar, .sel-bar';
 /**
@@ -212,7 +212,8 @@ export type MenuRow =
 export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLElement | null; view: string; rows: MenuRow[]; label: string; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const size = useRef<{ view: string; w: number; h: number } | null>(null);
-  const width = rows.some((r) => 'end' in r && r.end) ? 284 : 236;
+  // Com texto no fim da linha, o menu alarga até o nome mais comprido caber numa linha só ("Ainda hoje, mais tarde · 18:00").
+  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length > 16 ? 324 : 284) : w), 252);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
