@@ -10,7 +10,11 @@
   - **Vidro:** as barras viram pílulas soltas, mais transparentes.
 - **O modo sólido sai.** Hoje a chave vem desligada (`frostedGlass: false`): quem nunca ligou passa para o fosco. *Sugestão do Claude, a confirmar:* o fundo sólido fica só como reserva automática em navegador sem desfoque, sem aparecer como opção.
 - **Título do topo** (só no modo Vidro): **Solto** ou **Em pílula**. A pílula se completa com a seta, com uma divisão fina, igual ao sino com o ⋮: `‹ | Finanças | Despesa`. A divisão substitui a barra "/", e o nível de cima continua tocável (E46). No Início, uma pílula inteira. Em tela de até 380 px, o nível de cima some.
-- **Menus** (mostrados na prévia, a aprovar): no modo Vidro, as opções do + e do ⋮ são peças que se completam, com divisão; no menu inteiro, módulos e atalhos formam dois blocos de peças, com a tela desfocada atrás. Vale também para os menus pequenos do E95.
+- **Menus flutuantes (+, ⋮ e sino), pedido do Leonardo em 29/12, com prints do celular dele:** um **painel único**, bem arredondado, sem linhas entre as opções, com ícone e texto em negrito na cor do texto (não em verde). Substitui a versão em peças separadas da mesma noite. Vale também para os menus pequenos do E95.
+  - **Vidro** (como o menu do Relógio/sono): a cor de trás vaza no painel, e a borda fina brilha e pega essa cor.
+  - **Vidro fosco** (como o menu do Calendário): desfoque forte, a cor vira uma mancha suave, borda discreta.
+- **Menu inteiro:** a versão em blocos de peças de vidro foi **recusada** pelo Leonardo em 29/12 ("muito esquisita, forçou muito o vidro"): não voltar a ela. **Aprovado em 29/12, como está na prévia**, no modo Vidro: **um painel só**, com ícones e nomes soltos dentro, na cor do texto, sem caixas, bordas ou brilho em cada item; os atalhos no formato do app desde o E96 (3 por linha, ícone ao lado do nome, sempre no mesmo ponto), só que soltos, sem cartão; o Leonardo achou os seis numa linha só "muito juntos"; a tela atrás só escurece um pouco, sem desfoque. No fosco, como é hoje.
+- **Só o que flutua vira vidro (aprovado em 29/12):** barra de cima (título, sino e ⋮), abas e mês presos no topo, barra de baixo, menus do + e do ⋮ e o menu inteiro. **Os cartões continuam sólidos**, como listas, gráficos e formulários, em todas as telas, Configurações incluída: atrás deles o fundo é liso (o vidro só ficaria cinza), é onde se lê, e pesaria no celular.
 - **Barra do jogo da Jornada:** fica como está.
 
 ## Como retomar
@@ -18,9 +22,10 @@
 - **Medidas da prévia (modo Vidro):**
   - fundo `rgb(34 34 40 / 0.3)` no escuro e `rgb(255 255 255 / 0.34)` no claro, com `blur(10px) saturate(185%)`; brilho de 1 px em cima; sombra leve nos ícones, para ler sobre fotos;
   - peças encaixadas com 3 px de divisão, cantos de fora com 23 px e de dentro com 8 px;
-  - menus mais fechados: `rgb(30 30 36 / 0.52)` e `rgb(255 255 255 / 0.62)`, com `blur(20px)`.
+  - menus flutuantes: cantos de 28 px, linhas de 48 px, texto de 16 px em negrito. Vidro: `rgb(38 38 42 / 0.56)` com `blur(15px) saturate(200%)` e borda de 1,5 px com `brightness(1.9) saturate(190%)`. Fosco: `rgb(18 20 32 / 0.36)` com `blur(30px) saturate(175%) brightness(0.82)`. No claro, branco a 0.5 nos dois;
+  - menu inteiro (Vidro): mais fechado que os flutuantes, `rgb(28 28 32 / 0.74)` no escuro e `rgb(255 255 255 / 0.74)` no claro, com `blur(24px) saturate(140%)`; cantos de 30 px e 8 px de folga nas bordas da tela. A barra de baixo some com ele aberto, para o verde do + não vazar no canto.
 - **Topo:** o conteúdo desfoca aos poucos na **largura toda** (104 px, sem corte). Uma sombra só atrás do título deixou uma mancha preta em cima das fotos, e o Leonardo não gostou.
-- **Cuidado técnico:** `filter` numa peça desliga o vidro do que está dentro dela; usar o `filter` só no ícone.
+- **Cuidados técnicos:** `filter` numa peça desliga o vidro do que está dentro dela; usar o `filter` só no ícone. Perto da borda da tela, o desfoque forte deixa escapar o texto nítido de trás: pôr uma camada de `blur(9px)` por baixo. A borda que pega a cor fica numa camada separada, por cima do vidro.
 - **Falta testar em aparelho de verdade:** a prévia só foi conferida num celular simulado. O desfoque pesa mais em celular simples, e sem o modo sólido não há como desligar.
 
 ## Ideia (12/12)
