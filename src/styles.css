@@ -16308,7 +16308,8 @@ body.kb-open .fab {
 
 /* ---------- Toque: o fundo de "mouse por cima" não fica preso no botão depois do toque (19/11) ---------- */
 @media (hover: none) {
-  .icon-btn:hover:not(.on):not(:active),
+  /* C45: fora daqui o botão do menu aberto (segue aceso) e as barras da nota e das marcadas (voltam à cor delas). */
+  .icon-btn:hover:not(.on):not(:active):not(:where([aria-expanded='true'], .note-full .editor-bar *, .sel-bar *)),
   .icon-btn.danger:hover:not(:active) {
     background: transparent;
     color: var(--muted);

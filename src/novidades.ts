@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.380.2', date: '29/12', items: [
+    '**Nota aberta, no celular:** o botão **⋮** (e o da etiqueta) fica **aceso** enquanto o menu dele está aberto, e volta à cor normal ao fechar. Vale também na barra das notas marcadas.',
+  ] },
   { version: '0.380.1', date: '29/12', items: [
     '**Nada mais some com um toque:** o app **pergunta antes** de apagar remédio, consulta, check-up, plano de dieta, medição do corpo, peça de evento e desafio do banco, e diz o que acontece depois.',
     'No que é pequeno, tem **Desfazer** no aviso: noite de sono, cochilo, combinado e entrega do trabalho, item da lista, preço anotado, opção do Humor, motivo de Quero aprender e categoria das músicas.',
