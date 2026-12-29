@@ -17,7 +17,7 @@
 | 5. Estudos, cursos e Android | 2 de 3 | – | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): ~~1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I)~~ ✔️ v0.377.0 → ~~2) M77 tarefas que se repetem~~ ✔️ v0.378.0 → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
+**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): ~~1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I)~~ ✔️ v0.377.0 → ~~2) M77 tarefas que se repetem~~ ✔️ v0.378.0 → 3) N4 app Android, parte 1 (5C) → ~~4) N15 servidor de avisos (4D)~~ ⏸️ pausado em 29/12 → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
@@ -93,7 +93,7 @@
 
 ## O que preciso que você responda
 - ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
-- **N15 Push:** o Google Agenda continua como opção?
+- ~~**N15 Push:** o Google Agenda continua como opção?~~ Respondido em 29/12: **sim**, é ele que avisa no iPhone e no computador; o servidor ficou pausado.
 - **M26** (mesma caixa de adicionar em todas as listas): ainda quer? (O **E54** foi aprovado em 29/12.)
 - ~~**6A:** o que incomodou no topo da Jornada?~~ Respondido em 24/12: **o tamanho** (N2.21).
 

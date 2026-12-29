@@ -1,6 +1,6 @@
 # App Android
 
-> **Status: ESPECIFICADO; caminho decidido em 23/12/2026: Capacitor.** Preparo conferido em 10/11 (ver "Preparo" abaixo). Sem desenvolvimento no app.
+> **Status: PARTE 1 APROVADA em 29/12/2026 (pacote 3 da Fila aprovada); caminho decidido em 23/12/2026: Capacitor.** Preparo conferido em 10/11 (ver "Preparo" abaixo). Sem desenvolvimento no app.
 
 ## Decisão de 23/12/2026: Capacitor
 > Vale por cima do resto deste documento quando houver diferença.
@@ -26,7 +26,7 @@
 - A chave de assinatura fica nos segredos do GitHub e numa cópia com o Leonardo, **nunca no repositório** (ele é público). Sem ela, não dá para instalar por cima.
 - Exportar um backup no site antes de entrar na conta pelo APK.
 
-**Falta:** o "pode construir" do Leonardo para a parte 1.
+**Aprovada em 29/12**, no lugar do servidor de avisos (N15, pausado). As partes 2 a 4 só depois de a parte 1 dar certo; se o login falhar, rever também a volta do N15.
 
 ## Revisão de 05/12/2026 (análise das integrações, N12)
 O preparo abaixo é de 10/11, **antes da conta Google** (N9, v0.40). Mudou:

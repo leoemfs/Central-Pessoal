@@ -20,7 +20,14 @@ Os caminhos avaliados:
 - **Caminho da mensagem:** criptografada até o aparelho (padrão do Web Push); o serviço do Google/Apple não lê o texto.
 - **Limites:** iPhone só com o app na tela inicial e iOS 16.4+; horário mudado sem internet só chega ao servidor quando a conexão volta.
 - **Partes (G):** 1) permissão + servidor + aviso de teste; 2) avisos dos módulos (N3) e Toques do dia (N14) pelo push, com silêncio e máximo por dia.
-- **A decidir:** se o Google Agenda (N9.5) continua como opção ou sai dos avisos.
+- ~~**A decidir:** se o Google Agenda (N9.5) continua como opção ou sai dos avisos.~~ Continua (29/12).
+
+**N15 pausado em 29/12 (Leonardo), antes de construir:** vem primeiro o app Android, que avisa sozinho e sem servidor (parte 3 de `app-android.md`). No iPhone e no computador avisa o Google Agenda. O servidor só volta se os avisos do próprio MyKhaos fizerem falta neles, ou se o login do app Android falhar.
+
+**O que a prévia do N15.1 já tinha definido (29/12, mostrada, sem aprovação final), para quando voltar:**
+- Tela: só o bloco **"Com o app fechado"** no topo de Configurações › Notificações, com o botão de ligar, o aviso de teste (chega em 30 segundos) e copiar o endereço para outro aparelho.
+- Servidor numa pasta separada deste repositório; o Cloudflare é ligado ao GitHub uma vez e se atualiza a cada PR mesclado.
+- O endereço do servidor é colado no app, nunca fica no repositório (público). Outro aparelho só entra com o endereço copiado do primeiro, que leva um código. Só os aparelhos do Leonardo; outras pessoas, a decidir.
 
 ## Quais avisos
 | Aviso | Quando | Texto (exemplo) | Toque leva para |
