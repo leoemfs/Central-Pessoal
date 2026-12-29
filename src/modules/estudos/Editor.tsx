@@ -296,9 +296,9 @@ export default function RichEditor({
           action={
             act && {
               ...act,
-              run: () => {
+              run: (at) => {
                 flush();
-                act.run();
+                act.run(at);
               },
             }
           }

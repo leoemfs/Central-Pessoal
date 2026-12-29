@@ -13,6 +13,14 @@ Antes de construir um **módulo novo ou um evento** (como a Metamorfose), o docu
 6. **Design:** prévia (simples ou navegável) com o visual do app antes de construir.
 Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o visual do app igual em todo lugar.
 
+## Padronizar o que deu certo (29/12, Leonardo)
+Mudança significativa que foi aprovada e ficou boa não fica numa tela só. Depois dela:
+1. **Investigar** onde mais serve no app (busca rápida no código, sem abrir tela por tela).
+2. **Trazer uma lista curta:** o que levar, onde, tamanho (P, M ou G) e o que **não** levar, com o motivo.
+3. **Registrar na Central** como item próprio e construir só o que ele aprovar, depois de ele usar a primeira versão, um PR por parte.
+4. **Construir como peça única** (componente ou regra em `src/`), para as outras telas só chamarem, e atualizar a regra aqui e no `CLAUDE.md`.
+Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
+
 ## Lista de conferência (antes de abrir o PR de uma tela ou módulo novo)
 
 ### Barra de cima
@@ -21,7 +29,9 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 - [ ] **Nível de cima tocável** (E46): o nome cinza leva até ele. É automático na barra de cima quando a tela informa o nível de cima (ferramenta do módulo, tela de dentro, Configurações, `Path` com `to`). Tela nova de dentro: confira que tocar no nome cinza leva ao lugar certo.
 - [ ] **⋮ no canto direito só se houver ações extras** (`usePageMenu` em `src/PageMenu.tsx`): Personalizar cartões primeiro, ações da tela, **busca sempre por último**. Nada de lupa ou lápis soltos no topo. Ação que ocupa espaço e não é essencial vai para o ⋮. A **Jornada** segue a mesma regra (N2.30, 28/12): opção nova que vale para ela toda entra no ⋮, em `JornadaHome.tsx`.
 - [ ] **⋮ de um item** (nota, livro): menu pequeno colado no botão (`PageMenuButton`), nunca janela de baixo; Excluir por último, com `danger`.
-- [ ] **Exceção da nota aberta (M85, 28/12):** no celular, a nota ocupa a tela toda, sem a barra de cima do app (`body.note-full`). Não repetir em outras telas sem o Leonardo pedir.
+- [ ] **Menu pequeno no lugar da janela grande (E95, 29/12):** lista curta de escolha abre no menu colado no botão (`MenuList` + `useMenuList`, em `src/PageMenu.tsx`); a janela de baixo (`Sheet`) fica só para o que tem **campo para preencher** ou muito conteúdo. Um menu que leva a outro **troca o conteúdo no mesmo lugar**, com o título de volta em cima. A pergunta "Excluir esta nota?" é uma dessas listas. Aberto por um ícone da barra da nota ou das marcadas, encosta no **canto direito da tela** e cresce do ícone tocado, que fica com um fundo claro. **Visual** (`.page-menu`): painel único, cantos de 28 px, **sem linhas** entre as opções, linhas de 48 px, ícone e texto em negrito na cor do texto; vermelho só em Excluir, cor de destaque só no que está marcado.
+- [ ] **Abrir crescendo do cartão (M91, 29/12):** a animação é uma peça só, `abrirDoCartao()` em `src/abrirDoCartao.ts` (0,36 s para abrir, 0,30 s para voltar; com "reduzir movimento", abre direto). Só no celular e, por enquanto, só na nota aberta; as próximas telas são a parte 1 do E97.
+- [ ] **Exceção da nota aberta (M85, 28/12):** no celular, a nota ocupa a tela toda, sem a barra de cima do app (`body.note-full`); a data fica apagadinha ao lado da seta e a etiqueta é um ícone da barra (M90, 29/12). Não repetir em outras telas sem o Leonardo pedir.
 - [ ] **Segurar um item (M84, 28/12):** marca e abre a barra das marcadas; segurar e arrastar muda o lugar (`useHoldDrag` com `onHold`/`onLift`). Hoje em Notas; tela nova só se pedir.
 - [ ] **Sino dos avisos** (E70, 09/12) aparece sozinho em todas as telas, à esquerda do ⋮ (`NoticeBell` em `App.tsx`); a partir de 1000 px ele sai do topo e as Notificações ficam na coluna da direita (E87, `NoticeColumn`); não precisa fazer nada na tela nova.
 
@@ -32,7 +42,7 @@ Objetivo: manter os módulos conversando entre si, os avisos no lugar certo e o 
 
 ### Barra de baixo e menu
 - [ ] Módulo novo: barra **casa (Início) · ferramenta, casa do módulo no meio, ferramenta · +** (E49; as 2 ferramentas em `items` de `src/moduleBar.ts`; outras telas ou abas que podem ir para os lados, em `more`, E62); o + da barra abre o + da tela (ou o do Início, se a tela não tiver); tocar de novo na casa do módulo mostra os favoritos. Também entra na gaveta e na barra lateral do computador.
-- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias**. O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra. A **primeira linha** é sempre `<EscreverLinha onOpen={fechar o menu} />` ("Escreva qualquer coisa…", M81, 27/12).
+- [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias** (em Notas, **Etiquetas**, M92). O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra. A **primeira linha** é sempre `<EscreverLinha onOpen={fechar o menu} />` ("Escreva qualquer coisa…", M81, 27/12).
 
 ### Abas, filtros e seletores
 - [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.
