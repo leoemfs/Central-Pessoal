@@ -108,6 +108,7 @@ O endereço fica `https://<usuario>.github.io/Central-Pessoal/`. Para instalar n
 - **Módulos sob demanda (M19, v0.299.0):** Estudos, Carreira, Vagas, Ciclos, Revisar e Jornada carregam só ao abrir (`tela()` em `src/App.tsx`); depois da primeira visita, `src/offline.ts` guarda todos os arquivos para abrir sem internet.
 - **Proteção contra dados com defeito** (`src/sanitize.ts`): ao abrir os dados (ou importar um backup), cada despesa, série, cartão, receita, nota, registro do diário, tarefa, compromisso e categoria é conferido. O que dá para consertar ganha valores padrão; o que não tem o essencial (ex.: despesa sem valor ou sem data) fica guardado à parte em `legacy.descartados` (vai no backup, não some), e Configurações › Backup avisa quantos são.
 - **Tela de erro com saída** (`src/ErrorScreen.tsx`): se uma tela der erro, aparece "Algo deu errado" com **Exportar backup**, **Recarregar** e **Abrir Configurações**, e a barra de baixo continua funcionando.
+- **Apagar (C44, v0.380.1):** o que tem histórico ou leva outras coisas junto pergunta antes; o que é pequeno apaga e o aviso traz **Desfazer**, que devolve no lugar de antes (`src/desfazer.ts`).
 - **Desfazer importação:** antes de importar um backup (ou de "apagar tudo"), o app guarda uma cópia dos dados atuais; em Backup aparece **Desfazer importação de dd/mm**.
 
 ## Estrutura

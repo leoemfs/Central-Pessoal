@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, moodJournal, MOODS, moodText, onlyInJournal, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
 import { todayISO, WEEKDAYS, fromISO } from '../utils';
+import { moodTagBack } from '../desfazer';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
 import { Cols } from '../Cols';
@@ -239,7 +240,7 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
                     {pinned.includes(t) ? '★' : '☆'} {t}
                   </button>
                   {g.title === 'Minhas' && (
-                    <button type="button" className="mood-x" aria-label={`Apagar ${t}`} onClick={() => update(removeMoodTag(t))}>
+                    <button type="button" className="mood-x" aria-label={`Apagar ${t}`} onClick={() => { const was = data.settings; update(removeMoodTag(t)); notify('Opção apagada', t, { action: { label: 'Desfazer', fn: () => update(moodTagBack(t, was)) } }); }}>
                       ✕
                     </button>
                   )}
