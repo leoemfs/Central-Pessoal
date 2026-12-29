@@ -510,8 +510,8 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
     setRevisar({ campo: 'Nome', nome: audioTitle(new Date()) });
     setGravar(true);
   };
-  async function tira(a: AudioRef) {
-    if (await ask(`Tirar "${a.name || 'Áudio'}"?`, { text: 'O áudio é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' })) onChange((l) => l.filter((x) => x.id !== a.id), `Áudio tirado: ${a.name || 'Áudio'}`);
+  function tira(a: AudioRef) {
+    onChange((l) => l.filter((x) => x.id !== a.id), `Áudio tirado: ${a.name || 'Áudio'}`);
   }
   return (
     <section className="card">
@@ -527,8 +527,8 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
                 <span>{a.name || 'Áudio'}</span>
                 <PageMenuButton
                   label={`Mais opções de ${a.name || 'Áudio'}`}
-                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'tirar', label: 'Tirar', icon: 'trash' }]}
-                  onPick={(id) => (id === 'nome' ? setNome({ id: a.id, name: a.name }) : void tira(a))}
+                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'tirar', label: 'Tirar', icon: 'trash', danger: true, ask: { title: `Tirar "${a.name || 'Áudio'}"?`, text: 'O áudio é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' } }]}
+                  onPick={(id) => (id === 'nome' ? setNome({ id: a.id, name: a.name }) : tira(a))}
                 />
               </div>
               <AudioPlayer audio={a} label={a.name || 'Áudio'} />

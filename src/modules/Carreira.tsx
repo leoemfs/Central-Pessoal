@@ -733,7 +733,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                 <span className={`row-body${t.done ? ' career-done' : ''}`}>{t.text}</span>
                 <PageMenuButton
                   label={`Opções de ${t.text || 'combinado'}`}
-                  items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
+                  items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash', danger: true, ask: { title: 'Remover este combinado?', text: t.text, yes: 'Remover' } }]}
                   onPick={(a) => (a === 'remover' ? dropTodo(t) : virar(a, t.text, fromTodo(m.id, t.id)))}
                 />
               </li>

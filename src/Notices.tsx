@@ -2,14 +2,15 @@
  * E69 (parte 1): sino do Início e central de avisos.
  * Tocar no sino ou puxá-lo para baixo abre a central, que desce até logo acima da barra de baixo;
  * empurrar para cima (pelo indicador, com área larga) ou tocar fora fecha. Deslizar um aviso: direita = feito, esquerda = dispensar.
- * Tocar no aviso abre Adiar · Nova data · Editar no módulo. Tudo com Desfazer. Regras em `notices.ts`.
+ * Tocar no aviso abre o menu pequeno: Adiar · Nova data · Editar no módulo. Tudo com Desfazer. Regras em `notices.ts`.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from './store';
 import { useCloud } from './cloud';
 import { go } from './router';
-import { Icon, notify, Sheet, useBackToClose, type IconName } from './ui';
+import { MenuList, useMenuList, type MenuRow } from './PageMenu';
+import { afterClose, Icon, notify, Sheet, useBackToClose, type IconName } from './ui';
 import { nextText } from './repeteTarefa';
 import {
   allNotices, badge, dismissNotices, groupNotices, noticeDate, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices,
@@ -299,7 +300,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
   const setToquesOpen = (open: boolean) =>
     update((d) => ({ ...d, settings: { ...d.settings, notices: { ...d.settings.notices, toques: { ...d.settings.notices.toques, collapsed: !open } } } }));
   const act = useAct();
-  const [menu, setMenu] = useState<Notice | null>(null);
+  const menu = useNoticeMenu(leave);
   const [remind, setRemind] = useState<ToqueId | null>(null);
   const groups = groupNotices(list);
 
@@ -365,7 +366,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
               )}
             </div>
             {g.items.map((n) => (
-              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={() => (n.kind === 'curso' ? done(n) : setMenu(n))} />
+              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={(at) => (n.kind === 'curso' ? done(n) : menu.open(at, n))} />
             ))}
           </section>
         );
@@ -383,7 +384,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
           )}
         </>
       )}
-      {menu && <NoticeMenu n={menu} onClose={() => setMenu(null)} onLeave={() => leave()} />}
+      {menu.node}
       {remind && <LembreteSheet id={remind} onClose={() => setRemind(null)} onLeave={() => leave()} />}
     </>
   );
@@ -488,7 +489,7 @@ function ToqueCard({ t, onOpen, onDismiss, onRemind }: { t: Toque; onOpen: () =>
 }
 
 /** Um aviso que desliza: direita = feito, esquerda = dispensar. Tocar abre o menu do aviso. */
-function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Notice; tone: string; onDone: () => void; onDismiss: () => void; onNotYet: () => void; onOpen: () => void }) {
+function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Notice; tone: string; onDone: () => void; onDismiss: () => void; onNotYet: () => void; onOpen: (at: HTMLElement) => void }) {
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState<'l' | 'r' | null>(null);
   const s = useRef<{ x: number; y: number; axis: 'x' | 'y' | null } | null>(null);
@@ -550,7 +551,7 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
         <span className={`nc-icon ${tone}`}>
           <Icon name={KIND_ICON[n.kind]} size={18} />
         </span>
-        <button type="button" className="nc-body" onClick={onOpen}>
+        <button type="button" className="nc-body" aria-haspopup={n.kind === 'curso' ? undefined : 'menu'} onClick={(e) => onOpen(e.currentTarget)}>
           <span className="nc-title">{n.title}</span>
           <span className="nc-meta">{n.meta}</span>
         </button>
@@ -575,85 +576,70 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
   );
 }
 
-/** Menu compacto do aviso: Adiar · Nova data · Editar no módulo. */
-function NoticeMenu({ n, onClose, onLeave }: { n: Notice; onClose: () => void; onLeave: () => void }) {
+/** Menu pequeno do aviso, colado nele: Adiar · Nova data · Editar no módulo. Só a data, que é um campo, abre uma janela. */
+function useNoticeMenu(leave: (then?: () => void) => void) {
+  const act = useAct();
+  const pop = useMenuList<'mais' | 'adiar'>();
+  const [n, setN] = useState<Notice | null>(null);
+  const [dating, setDating] = useState<Notice | null>(null);
+
+  function rows(view: 'mais' | 'adiar', n: Notice): MenuRow[] {
+    if (view === 'adiar') {
+      const now = new Date();
+      return [
+        { back: 'Adiar', run: () => pop.swap('mais') },
+        ...snoozeOptions(now).map((o): MenuRow => ({
+          icon: 'clock',
+          label: o.label,
+          end: snoozeUntil(o.id, now).toTimeString().slice(0, 5),
+          run: () => {
+            pop.close();
+            act((d) => snoozeNotice(d, n.key, snoozeUntil(o.id, new Date()), new Date()), `Adiado: ${o.label.toLowerCase()}`);
+          },
+        })),
+      ];
+    }
+    return [
+      { title: n.title },
+      { icon: 'clock', label: 'Adiar', run: () => pop.swap('adiar') },
+      ...(n.newDate ? [{ icon: 'calendar' as const, label: 'Nova data', run: () => (pop.close(), setDating(n)) }] : []),
+      // O menu termina de fechar antes de mudar de tela.
+      { icon: 'edit', label: `Editar em ${n.edit.label}`, run: () => (pop.close(), afterClose(() => leave(() => go(n.edit.to)))) },
+    ];
+  }
+
+  return {
+    open(at: HTMLElement, x: Notice) {
+      setN(x);
+      pop.open(at, 'mais');
+    },
+    node: (
+      <>
+        {pop.menu && n && <MenuList anchor={pop.menu.at} view={pop.menu.view} rows={rows(pop.menu.view, n)} label={`Opções de ${n.title}`} onClose={pop.dismiss} />}
+        {dating && <NoticeDate n={dating} onClose={() => setDating(null)} />}
+      </>
+    ),
+  };
+}
+
+/** Nova data de um aviso (muda no próprio item). */
+function NoticeDate({ n, onClose }: { n: Notice; onClose: () => void }) {
   const { data } = useStore();
   const act = useAct();
-  const [mode, setMode] = useState<'menu' | 'adiar' | 'data'>('menu');
   const [date, setDate] = useState(() => noticeDate(data, n) ?? todayISO());
-  const now = new Date();
-
-  function snooze(opt: Parameters<typeof snoozeUntil>[0], label: string) {
-    act((d) => snoozeNotice(d, n.key, snoozeUntil(opt, new Date()), new Date()), `Adiado: ${label.toLowerCase()}`);
-    onClose();
-  }
-  function saveDate() {
+  function save() {
     if (!date) return;
     act((d) => noticeNewDate(d, n, date), 'Data mudada');
     onClose();
   }
-  function edit() {
-    onClose();
-    onLeave();
-    // Espera as janelas fecharem (elas tiram a própria entrada do histórico) antes de mudar de tela.
-    window.setTimeout(() => go(n.edit.to), 280);
-  }
-
   return (
     <Sheet title={n.title} onClose={onClose}>
-      {mode === 'menu' && (
-        <div className="quick-list compact">
-          <button type="button" className="tile" onClick={() => setMode('adiar')}>
-            <span className="tile-icon">
-              <Icon name="clock" />
-            </span>
-            <span className="tile-text">
-              <strong>Adiar</strong>
-              <span className="muted">Some e volta na hora escolhida</span>
-            </span>
-            <Icon name="right" size={18} />
-          </button>
-          {n.newDate && (
-            <button type="button" className="tile" onClick={() => setMode('data')}>
-              <span className="tile-icon">
-                <Icon name="calendar" />
-              </span>
-              <span className="tile-text">
-                <strong>Nova data</strong>
-                <span className="muted">Muda a data no próprio item</span>
-              </span>
-              <Icon name="right" size={18} />
-            </button>
-          )}
-          <button type="button" className="tile" onClick={edit}>
-            <span className="tile-icon">
-              <Icon name="edit" />
-            </span>
-            <span className="tile-text">
-              <strong>Editar em {n.edit.label}</strong>
-              <span className="muted">Abre o item no módulo</span>
-            </span>
-            <Icon name="right" size={18} />
-          </button>
-        </div>
-      )}
-      {mode === 'adiar' && (
-        <div className="chips wrap nc-snooze" role="group" aria-label="Adiar até">
-          {snoozeOptions(now).map((o) => (
-            <button key={o.id} type="button" className="chip-btn" onClick={() => snooze(o.id, o.label)}>
-              {o.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {mode === 'data' && (
-        <div className="nc-date">
-          <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Nova data" />
-          <button type="button" className="btn primary" data-salvar="" onClick={saveDate} disabled={!date}>
-            Salvar
-          </button>
-        </div>
-      )}
+      <div className="nc-date">
+        <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Nova data" />
+        <button type="button" className="btn primary" data-salvar="" onClick={save} disabled={!date}>
+          Salvar
+        </button>
+      </div>
     </Sheet>
   );
 }

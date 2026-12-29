@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.383.0', date: '29/12', items: [
+    '**Voltar do celular corrigido:** ao abrir algo pelo **+** (nova despesa, novo notebook, nova lista…), um toque no voltar **fecha só a janela**. Antes, ele também saía da tela.',
+    '**Menus pequenos em mais lugares:** opções de um **aviso do sino** (com a hora em que ele volta), destino de cada linha no **Despejar** e **Trocar o de hoje** nas Rotinas.',
+    '**A pergunta antes de excluir** aparece no próprio menu dos **3 pontinhos** em livros, áudios da página, fichas de treino e combinados. Excluir fica sempre por último, em vermelho.',
+    '**Tocar fora de um menu só fecha o menu.** Antes, o toque podia acertar o botão que estava embaixo.',
+  ] },
   { version: '0.382.0', date: '29/12', items: [
     '**Categorias, uma janela só** em Finanças, Listas, Notas, Músicas, Notebooks, Cursos e Livros. Nos **3 pontinhos** de cada uma: renomear, **mudar a ordem** e excluir.',
     '**Criar categoria sem sair do formulário:** toque em **+ Nova** ao guardar um livro, uma música, um notebook ou uma lista.',

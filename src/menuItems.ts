@@ -12,6 +12,8 @@ export interface MenuEntry {
   search?: boolean;
   /** Apaga algo (em vermelho, sempre por último). */
   danger?: boolean;
+  /** E97 parte 2: pergunta antes, no próprio menu. `yes` = nome da ação no botão (padrão "Excluir"). */
+  ask?: { title: string; text?: string; yes?: string };
 }
 
 export const MENU_EDIT = 'personalizar';

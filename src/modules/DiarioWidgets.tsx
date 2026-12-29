@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useStore } from '../store';
 import { useLocked } from '../Cadeado';
 import { MOODS, moodInfo } from '../mood';
@@ -261,8 +261,8 @@ export function JournalWidget({ size }: { size: Z }) {
 export function QuickNoteWidget({ size }: { size: Z }) {
   const { data, update } = useStore();
   const [text, setText] = useState('');
-  const [toList, setToList] = useState(false);
-  const btns = useRef<HTMLDivElement>(null);
+  /** Botão Lista, com o menu "Salvar em" aberto nele. */
+  const [toList, setToList] = useState<HTMLElement | null>(null);
 
   const save = (kind: NoteKind) => {
     const t = text.trim();
@@ -293,16 +293,16 @@ export function QuickNoteWidget({ size }: { size: Z }) {
           ))}
         </div>
       )}
-      <div ref={btns} className="wd-btnwrap">
+      <div className="wd-btnwrap">
         <WBtns
           items={[
             { label: 'Nota', onClick: () => save('nota') },
-            { label: 'Lista', onClick: () => text.trim() && setToList(true) },
+            { label: 'Lista', onClick: (e) => text.trim() && setToList(e.currentTarget) },
             { label: 'Ideia', onClick: () => save('ideia') },
           ]}
         />
       </div>
-      {toList && <SaveToListMenu anchor={btns.current} text={text} onDone={() => (setText(''), setToList(false))} onClose={() => setToList(false)} />}
+      {toList && <SaveToListMenu anchor={toList} text={text} onDone={() => (setText(''), setToList(null))} onClose={() => setToList(null)} />}
     </W>
   );
 }
