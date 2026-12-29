@@ -13,7 +13,7 @@
 - **Menus flutuantes (+, ⋮ e sino), pedido do Leonardo em 29/12, com prints do celular dele:** um **painel único**, bem arredondado, sem linhas entre as opções, com ícone e texto em negrito na cor do texto (não em verde). Substitui a versão em peças separadas da mesma noite. Vale também para os menus pequenos do E95.
   - **Vidro** (como o menu do Relógio/sono): a cor de trás vaza no painel, e a borda fina brilha e pega essa cor.
   - **Vidro fosco** (como o menu do Calendário): desfoque forte, a cor vira uma mancha suave, borda discreta.
-- **Menu inteiro:** a versão em blocos de peças de vidro foi **recusada** pelo Leonardo em 29/12 ("muito esquisita, forçou muito o vidro"): não voltar a ela. Na prévia agora (a aprovar), no modo Vidro: **um painel só**, com ícones e nomes soltos dentro, na cor do texto, sem caixas, bordas ou brilho em cada item; os seis atalhos numa linha, como no app; a tela atrás só escurece um pouco, sem desfoque. No fosco, como é hoje.
+- **Menu inteiro:** a versão em blocos de peças de vidro foi **recusada** pelo Leonardo em 29/12 ("muito esquisita, forçou muito o vidro"): não voltar a ela. Na prévia agora (a aprovar), no modo Vidro: **um painel só**, com ícones e nomes soltos dentro, na cor do texto, sem caixas, bordas ou brilho em cada item; os atalhos no formato do app desde o E96 (3 por linha, ícone ao lado do nome, sempre no mesmo ponto), só que soltos, sem cartão; o Leonardo achou os seis numa linha só "muito juntos"; a tela atrás só escurece um pouco, sem desfoque. No fosco, como é hoje.
 - **Barra do jogo da Jornada:** fica como está.
 
 ## Como retomar
