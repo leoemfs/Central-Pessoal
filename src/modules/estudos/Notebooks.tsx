@@ -53,7 +53,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
         {items.map((n) => {
           const { hex, icon } = coverOf(n);
           return (
-            <a key={n.id} className="card nb-card" href={`#/estudos/notebook/${n.id}`}>
+            <a key={n.id} className="card nb-card" href={`#/estudos/notebook/${n.id}`} data-abre>
               <span className={`nb-cover${hex ? '' : ' plain'}`} style={hex ? { ['--nb' as string]: hex } : undefined}>
                 <Icon name={icon as IconName} size={30} />
               </span>
@@ -70,7 +70,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
         <ul className="list">
           {items.map((n) => (
             <li key={n.id}>
-              <a className="row" href={`#/estudos/notebook/${n.id}`}>
+              <a className="row" href={`#/estudos/notebook/${n.id}`} data-abre>
                 <NbTile nb={n} />
                 <div className="row-body">
                   <span className="row-title">{n.name}</span>
@@ -409,7 +409,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           {pageMaps.length ? (
             <div className="st-map-grid">
               {pageMaps.map((x) => (
-                <a key={x.id} className="st-map-card" href={`#/estudos/mapa/${x.id}`}>
+                <a key={x.id} className="st-map-card" href={`#/estudos/mapa/${x.id}`} data-abre>
                   <MapThumb root={x.root} name={x.name} />
                   <span className="st-map-card-text">
                     <strong>{x.name}</strong>
@@ -641,7 +641,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           <ul className="list">
             {maps.map((m) => (
               <li key={m.id}>
-                <a className="row" href={`#/estudos/mapa/${m.id}`}>
+                <a className="row" href={`#/estudos/mapa/${m.id}`} data-abre>
                   <span className="tile-icon st-green">
                     <Icon name="mindmap" size={18} />
                   </span>

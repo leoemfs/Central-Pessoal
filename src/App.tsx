@@ -1,8 +1,9 @@
 import { abrirEscrever, EscreverLinha } from './EscreverLinha';
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
+import { depoisDeTrocar } from './abrirTela';
 import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, useSubAction, type Route } from './router';
 import { sharedNow } from './compartilhado';
 import type { Compartilhado } from './guardar';
@@ -419,6 +420,7 @@ export function App() {
   const { data, saveError, update } = useStore();
   useTheme(data.settings.theme, data.settings.accent);
   const route = useRoute();
+  useLayoutEffect(depoisDeTrocar, [route.n]); // E97: a tela cresce do cartão tocado
   const section = SECTIONS.find((s) => s.path === route.path) ?? SECTIONS[0];
   // E2: a tela Mais saiu. O endereço antigo #/mais abre o Início com a gaveta do menu aberta.
   useEffect(() => {

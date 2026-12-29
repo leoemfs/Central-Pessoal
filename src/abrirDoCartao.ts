@@ -1,6 +1,6 @@
 /**
  * M91: uma tela que abre crescendo do cartão tocado e volta para ele ao sair, como no Google Keep.
- * Peça única: qualquer tela chama `abrirDoCartao()`; por enquanto, só a nota aberta (celular).
+ * Peça única (só no celular): a nota aberta chama direto; as telas com endereço próprio (Listas e Estudos, E97) passam por `abrirTela.ts`.
  *
  * - `janela` é a tela aberta: durante a animação ela flutua (`data-cresce`, CSS "M91") e muda de tamanho.
  * - `pagina` é o conteúdo dela, sempre do tamanho da tela inteira: só desliza e aumenta, sem quebrar linha de novo.
@@ -23,7 +23,8 @@ export interface AbrirDoCartao {
   pronto: () => void;
 }
 
-const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** "Reduzir movimento" ligado no aparelho. */
+export const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Fundo que se vê atrás do elemento (linha de lista é transparente: vale o cartão em volta). */
 function fundo(el: HTMLElement): string {

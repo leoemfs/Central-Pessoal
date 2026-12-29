@@ -251,7 +251,7 @@ function Home() {
     { id: 'tutorial', label: 'Como usar Estudos', node: <TutorialCard /> },
     { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
     { id: 'continuar', label: 'Continuar o último notebook', node: lastNb && (
-        <a className="tile" href={`#/estudos/notebook/${lastNb.id}`}>
+        <a className="tile" href={`#/estudos/notebook/${lastNb.id}`} data-abre>
           <NbTile nb={lastNb} size={22} />
           <span className="tile-text">
             <strong>Continuar: {lastNb.name}</strong>
