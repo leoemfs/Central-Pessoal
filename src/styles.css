@@ -2270,6 +2270,22 @@ li.drag-float {
   font-weight: 600;
   color: var(--muted);
 }
+/* Título que vem de um texto escrito (aviso, linha do Despejar): no máximo duas linhas. */
+.menu-list .menu-t > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* Bolinha de cor no lugar do ícone (modelos da Rotina). */
+.menu-list .menu-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 4.5px;
+  border-radius: 50%;
+}
 .menu-list button.menu-t {
   min-height: 48px;
   padding: 0 16px;
@@ -2293,6 +2309,7 @@ li.drag-float {
 .menu-list .menu-r.on,
 .menu-list .menu-r.on > .icon { color: var(--accent-text); }
 .menu-list .menu-r.on > .icon:last-child { margin-left: auto; }
+.menu-list .menu-r.on > em + .icon:last-child { margin-left: 0; }
 /* Sem linha entre as partes: o título de baixo se separa pelo espaço. */
 .menu-list .menu-r + .menu-t { margin-top: 8px; }
 .menu-list .menu-form {
@@ -18772,9 +18789,6 @@ body.notices-open .topbar.hidden {
   border-radius: 3px;
   background: var(--border-strong);
 }
-.nc-snooze {
-  padding: 4px 4px 12px;
-}
 .nc-date {
   display: flex;
   gap: 8px;
@@ -20470,9 +20484,6 @@ body:not(.no-glass) .mj-wins {
   cursor: pointer;
 }
 .wd-additem { margin-top: auto; padding-top: 6px; }
-.list-pop-t { padding: 6px 16px 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-.page-menu.list-pop button.on { color: var(--accent-text); }
-.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
 /* E81, Objetivos: cada meta com a linha e a barra embaixo. */
 .wd-goals { gap: 6px; }
 .wd-goal .wd-bar { margin-top: 2px; }
@@ -22625,21 +22636,6 @@ body.bar-labels .voz-plus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.wt-pop {
-  overflow-y: auto;
-}
-.wt-pop button {
-  justify-content: space-between;
-  flex: none;
-}
-.wt-pop button.on {
-  color: var(--accent-text);
-}
-.wt-pop em {
-  font-style: normal;
-  font-weight: 500;
-  color: var(--muted);
 }
 .wt-row {
   gap: 8px;

@@ -7,6 +7,9 @@ import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
 import { outsideClick } from './sheetPanel';
 import { devolverFoco, useSetas } from './teclas';
+import { closeOverlay, isSwapping, openOverlay, settled, swapEntries } from './voltarJanelas';
+
+export { afterClose, keepOpenAfterBack, popWasOverlay, releaseOverlays } from './voltarJanelas';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -436,96 +439,23 @@ export function MoneyInput({ cents, onChange, large, label, autoFocus }: { cents
 
 // ---------- Botão "voltar" do celular fecha janelas e menus ----------
 
-interface Overlay {
-  id: string;
-  close: () => void;
-  closedByBack: boolean;
-}
-const overlays: Overlay[] = [];
-let ignorePops = 0;
-let lastPopWasOverlay = false;
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', () => {
-    lastPopWasOverlay = true;
-    if (ignorePops > 0) {
-      ignorePops--;
-      return;
-    }
-    const top = overlays[overlays.length - 1];
-    if (top) {
-      top.closedByBack = true;
-      top.close();
-      return;
-    }
-    lastPopWasOverlay = false;
-  });
-}
-
-/** O "voltar" chegou, mas a janela de cima continua aberta (ex.: caminhada em andamento): devolve a entrada dela ao histórico. */
-export function keepOpenAfterBack() {
-  const top = overlays[overlays.length - 1];
-  if (!top?.closedByBack) return;
-  top.closedByBack = false;
-  history.pushState({ overlay: top.id }, '');
-}
-
-/** Para a navegação (router): o último "voltar" foi só para fechar uma janela? (lê e zera) */
-export function popWasOverlay(): boolean {
-  const v = lastPopWasOverlay;
-  lastPopWasOverlay = false;
-  return v;
-}
-
-/** Ao trocar de tela com janelas abertas: elas não voltam o histórico sozinhas; devolve quantas entradas ocupam. */
-export function releaseOverlays(): number {
-  overlays.forEach((o) => (o.closedByBack = true));
-  return overlays.length;
-}
-
 /**
  * E93: troca uma janela por outra na mesma hora (clicar em outro item da lista com o painel aberto).
  * A nova herda a entrada do histórico da antiga; sem isso, o "voltar" pediria um toque a mais.
+ * Fecha uma e abre a outra num passo só (com os efeitos), para a entrada passar de mão em mão.
  */
-let swapping = false;
-let inherited: string | null = null;
-export function swapSheet(run: () => void) {
-  swapping = true;
-  // Fecha uma e abre a outra num passo só (com os efeitos), para a entrada passar de mão em mão.
-  flushSync(run);
-  swapping = false;
-  // Nada abriu no lugar: a entrada que sobrou sai do histórico.
-  if (inherited) {
-    inherited = null;
-    ignorePops++;
-    history.back();
-  }
-}
+export const swapSheet = (run: () => void) => swapEntries(() => flushSync(run));
 
 /**
  * Enquanto o componente está aberto, o "voltar" do celular (ou do navegador) fecha só ele,
- * em vez de sair da página. Fechado pelo X ou ao salvar, remove a entrada extra do histórico.
+ * em vez de sair da página. Fechado pelo X ou ao salvar, remove a entrada extra do histórico (`voltarJanelas.ts`).
  */
 export function useBackToClose(onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const entry: Overlay = { id: inherited ?? Math.random().toString(36).slice(2), close: () => close.current(), closedByBack: false };
-    if (inherited) inherited = null;
-    else history.pushState({ overlay: entry.id }, '');
-    overlays.push(entry);
-    return () => {
-      overlays.splice(overlays.indexOf(entry), 1);
-      // Se ainda estamos na entrada desta janela (não houve navegação no meio), volta uma posição.
-      if (!entry.closedByBack && (history.state as { overlay?: string } | null)?.overlay === entry.id) {
-        if (swapping) {
-          inherited = entry.id;
-          return;
-        }
-        ignorePops++;
-        history.back();
-      }
-    };
+    const entry = openOverlay(() => close.current());
+    return () => closeOverlay(entry);
   }, []);
 }
 
@@ -579,7 +509,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
     return at > 0 && performance.now() - at < 1000;
   });
   // E93: entrou no lugar de outro painel: aparece sem a animação de abrir.
-  const [swapped] = useState(() => swapping);
+  const [swapped] = useState(isSwapping);
   useBackToClose(onClose);
   const born = useRef(performance.now());
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -765,15 +695,6 @@ export function ask(title: string, opts: AskOpts = {}): Promise<boolean> {
   // Aberta por um item de menu: primeiro o menu termina de fechar.
   return new Promise((done) => setTimeout(() => settled(() => (showAsk ? showAsk({ ...opts, id: ++askSeq, title, done }) : done(false))), 0));
 }
-
-/** Espera o histórico voltar da entrada da janela que acabou de fechar (`history.back` não é na hora). */
-function settled(then: () => void, start = performance.now()) {
-  if (ignorePops > 0 && performance.now() - start < 500) setTimeout(() => settled(then, start), 10);
-  else then();
-}
-
-/** Duas camadas para fechar (ex.: janela em cima da nota em tela cheia): faz a segunda só depois de a primeira sair do histórico. */
-export const afterClose = (then: () => void) => void setTimeout(() => settled(then), 0);
 
 /** Mostra as perguntas do `ask` (uma vez só, no App). */
 export function Confirms() {

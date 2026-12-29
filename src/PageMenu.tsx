@@ -54,6 +54,8 @@ export function useCurrentPageMenu(): PageAction[] {
 /** Botão ⋮ e a lista de opções. `tip`: mostra uma vez o balão "Mais opções aqui". */
 export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais opções', className = '', size }: { label?: string; className?: string; size?: number; items: MenuEntry[]; onPick: (id: string) => void; tip?: boolean; onTipSeen?: () => void }) {
   const [open, setOpen] = useState(false);
+  /** A opção que está perguntando antes de fazer (`ask`), no mesmo menu. */
+  const [asking, setAsking] = useState<MenuEntry | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const [tipOn, setTipOn] = useState(false);
   /** Hora em que o menu fechou: o toque no ⋮ que fecha o menu não pode abri-lo de novo (C22). */
@@ -78,6 +80,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
       onTipSeen?.();
     }
     if (!open && Date.now() - closedAt.current < 500) return;
+    setAsking(null);
     setOpen((v) => !v);
   }
   /** Fecha o menu e só depois faz a ação (o voltar do menu termina antes de abrir outra tela ou janela). */
@@ -93,13 +96,23 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
     window.setTimeout(run, 400);
     close();
   }
+  const q = asking?.ask;
+  const rows = (): MenuRow[] =>
+    q
+      ? [{ title: q.title }, ...(q.text ? [{ text: q.text }] : []), { icon: 'trash', label: q.yes ?? 'Excluir', danger: true, run: () => pick(asking.id) }, { icon: 'x', label: 'Cancelar', run: () => setAsking(null) }]
+      : items.map((it) => ({ id: it.id, icon: it.icon as IconName, label: it.label, danger: it.danger, run: () => (it.ask ? setAsking(it) : pick(it.id)) }));
   return (
     <>
       <button ref={btn} type="button" className={`icon-btn page-menu-btn${open ? ' on' : ''} ${className}`} onClick={toggle} aria-label={label} aria-haspopup="menu" aria-expanded={open}>
         <Icon name="moreV" size={size} />
       </button>
       {tipOn && !open && <MenuTip anchor={btn.current} />}
-      {open && <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={close} />}
+      {open &&
+        (items.some((i) => i.ask) ? (
+          <MenuList anchor={btn.current} view={q ? 'pergunta' : 'mais'} rows={rows()} label={label} onClose={close} />
+        ) : (
+          <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={close} />
+        ))}
     </>
   );
 }
@@ -128,6 +141,27 @@ function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
     </div>,
     document.body,
   );
+}
+
+/**
+ * O toque fora só fecha o menu. Ele some já ao encostar o dedo, então o clique desse mesmo toque cairia no que está
+ * embaixo (ex.: "Feita" de outro aviso). Só passa para outro botão de menu, que abre no lugar deste.
+ */
+function onlyClose() {
+  const stop = (e: MouseEvent) => {
+    off();
+    if ((e.target as Element | null)?.closest?.('[aria-haspopup="menu"]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const off = () => {
+    window.removeEventListener('click', stop, true);
+    window.removeEventListener('pointerdown', off, true);
+    window.clearTimeout(t);
+  };
+  window.addEventListener('click', stop, true);
+  window.addEventListener('pointerdown', off, true);
+  const t = window.setTimeout(off, 700);
 }
 
 /** A janelinha colada no botão: fecha ao tocar fora, ao rolar, com Esc ou com o voltar do celular. */
@@ -181,6 +215,7 @@ function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, 
         className="page-menu-shade"
         onPointerDown={(e) => {
           e.preventDefault();
+          onlyClose();
           onClose();
         }}
         onClick={onClose}
@@ -221,7 +256,7 @@ export type MenuRow =
   | { back: string; run: () => void }
   | { text: string }
   | { node: ReactNode; key: string }
-  | { icon: IconName; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
+  | { /** Só quando dois nomes podem ser iguais. */ id?: string; icon?: IconName; /** Bolinha colorida no lugar do ícone. */ dot?: string; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
 
 /**
  * Lista curta de escolha colada no botão. `view` diz qual lista está aberta: trocar de `view` troca o conteúdo no mesmo
@@ -231,7 +266,7 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
   const box = useRef<HTMLDivElement>(null);
   const size = useRef<{ view: string; w: number; h: number } | null>(null);
   // Com texto no fim da linha, o menu alarga até o nome mais comprido caber numa linha só ("Ainda hoje, mais tarde · 18:00").
-  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length > 16 ? 324 : 284) : w), 252);
+  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length + (r.on ? 4 : 0) > 16 ? 324 : 284) : w), 252);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -260,7 +295,7 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
     >
       {rows.map((r, i) =>
         'title' in r ? (
-          <div key={`t${i}`} className="menu-t">{r.title}</div>
+          <div key={`t${i}`} className="menu-t"><span>{r.title}</span></div>
         ) : 'back' in r ? (
           <button key="volta" type="button" className="menu-t" aria-label={`Voltar de ${r.back}`} onClick={r.run}><Icon name="left" size={18} /> {r.back}</button>
         ) : 'text' in r ? (
@@ -268,8 +303,8 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
         ) : 'node' in r ? (
           <Fragment key={r.key}>{r.node}</Fragment>
         ) : (
-          <button key={r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} disabled={r.off} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
-            <Icon name={r.icon} size={18} />
+          <button key={r.id ?? r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} disabled={r.off} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
+            {r.icon ? <Icon name={r.icon} size={18} /> : r.dot && <i className="menu-dot" style={{ background: r.dot }} />}
             <span>{r.label}</span>
             {r.end && <em>{r.end}</em>}
             {r.on && <Icon name="check" size={18} />}

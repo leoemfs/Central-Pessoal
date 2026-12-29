@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { useStore } from '../store';
 import { go } from '../router';
 import { addEpisode, addWatch, findLink, hueOf, initials, linkName, nameFromTitle, nextEpisode, saveWatch, stopText, watchCounts, watchOf, watchSections, wheresOf, newWatch, WATCH_STATUS, WHERE, type Shared, type WatchFilter } from '../assistir';
 import { removeItem } from '../lists';
 import type { ListItem, UserList, WatchInfo, WatchStatus } from '../types';
 import { formatDMY, todayISO, uid } from '../utils';
-import { Chips, Empty, Field, Icon, notify, Segmented, Sheet, StickyHead, useBackToClose } from '../ui';
+import { Chips, Empty, Field, Icon, notify, Segmented, Sheet, StickyHead } from '../ui';
+import { MenuList, useMenuList, type MenuRow } from '../PageMenu';
 import { useVideoTitle, VideoThumb } from '../VideoCard';
 import { parseVideoLink } from '../videoLink';
 import { Cols } from '../Cols';
@@ -74,9 +74,8 @@ function WatchRow({ l, it, onOpen }: { l: UserList; it: ListItem; onOpen: () => 
 
 export function WatchList({ l }: { l: UserList }) {
   const [f, setF] = useState<WatchFilter>({ status: 'todas', where: '' });
-  const [pick, setPick] = useState(false);
+  const pop = useMenuList<'onde'>();
   const [sheet, setSheet] = useState<string | null>(null); // id do item; '' = novo
-  const whereBtn = useRef<HTMLButtonElement>(null);
   const wheres = wheresOf(l);
   // O último item daquele lugar saiu: o filtro volta para todos.
   const where = wheres.some((x) => x.where === f.where) ? f.where : '';
@@ -95,14 +94,22 @@ export function WatchList({ l }: { l: UserList }) {
             ))}
           </div>
           {wheres.length > 0 && (
-            <button ref={whereBtn} type="button" className={`chip-btn wt-where${where ? ' on' : ''}`} aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick(true)}>
+            <button type="button" className={`chip-btn wt-where${where ? ' on' : ''}`} aria-haspopup="menu" onClick={(e) => pop.open(e.currentTarget, 'onde')}>
               <span>{where || 'Onde'}</span>
               <Icon name="down" size={14} />
             </button>
           )}
         </div>
       </StickyHead>
-      {pick && <WherePop anchor={whereBtn.current} value={where} options={wheres} onPick={(w) => setF({ ...f, where: w })} onClose={() => setPick(false)} />}
+      {pop.menu && (
+        <MenuList
+          anchor={pop.menu.at}
+          view="onde"
+          label="Onde assistir"
+          rows={[{ where: '', count: wheres.reduce((a, o) => a + o.count, 0) }, ...wheres].map((o): MenuRow => ({ id: o.where || '-', label: o.where || 'Qualquer lugar', end: String(o.count), on: where === o.where, run: () => (setF({ ...f, where: o.where }), pop.close()) }))}
+          onClose={pop.dismiss}
+        />
+      )}
       <Cols>
         {sections.map((s) => (
           <section key={s.status} className="card">
@@ -135,48 +142,6 @@ export function WatchList({ l }: { l: UserList }) {
       {sheet === '' && <WatchSheet listId={l.id} onClose={() => setSheet(null)} />}
       {editing && <WatchSheet key={editing.id} listId={l.id} item={editing} onClose={() => setSheet(null)} />}
     </>
-  );
-}
-
-/** Menu compacto do filtro "Onde", colado embaixo do botão, no estilo do ⋮. */
-function WherePop({ anchor, value, options, onPick, onClose }: { anchor: HTMLElement | null; value: string; options: { where: string; count: number }[]; onPick: (where: string) => void; onClose: () => void }) {
-  useBackToClose(onClose);
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => first.current?.focus({ preventScroll: true }), []);
-  const r = anchor?.getBoundingClientRect();
-  const top = (r?.bottom ?? 60) + 6;
-  const all = [{ where: '', count: options.reduce((a, o) => a + o.count, 0) }, ...options];
-  return createPortal(
-    <>
-      <div
-        className="page-menu-shade"
-        onPointerDown={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-        onClick={onClose}
-      />
-      <div className="page-menu wt-pop" role="menu" aria-label="Onde assistir" style={{ top, right: Math.max(8, document.documentElement.clientWidth - (r?.right ?? 0)), maxHeight: window.innerHeight - top - 16 }} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-        {all.map((o, k) => (
-          <button
-            key={o.where || '-'}
-            ref={k === 0 ? first : undefined}
-            type="button"
-            role="menuitemradio"
-            aria-checked={value === o.where}
-            className={value === o.where ? 'on' : undefined}
-            onClick={() => {
-              onPick(o.where);
-              onClose();
-            }}
-          >
-            <span>{o.where || 'Qualquer lugar'}</span>
-            <em>{o.count}</em>
-          </button>
-        ))}
-      </div>
-    </>,
-    document.body,
   );
 }
 

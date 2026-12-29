@@ -127,12 +127,12 @@ export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; 
   );
 }
 
-type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'excluir'; id: string } | { kind: 'cats' };
+type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'cats' };
 
-const BOOK_MENU: MenuEntry[] = [
+const bookMenu = (b: StudyBook): MenuEntry[] => [
   { id: 'ler', label: 'Ler', icon: 'book' },
   { id: 'editar', label: 'Editar', icon: 'edit' },
-  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true },
+  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true, ask: { title: `Excluir "${b.title}"?`, text: 'Sai da estante com o progresso e as marcas, e o arquivo é apagado deste aparelho.' } },
 ];
 
 /** Aba Livros: devolve as fichas (bloco preso do topo), a estante e as ações do ⋮. */
@@ -148,6 +148,12 @@ export function useLivros() {
   const shelves = bookShelves(books, study.bookCats, cur, study.bookShut);
   const close = () => setSheet(null);
   const toggle = (cat: string) => set((s) => ({ ...s, bookShut: s.bookShut.includes(cat) ? s.bookShut.filter((c) => c !== cat) : [...s.bookShut, cat] }));
+
+  const drop = (b: StudyBook) => {
+    set((s) => ({ ...s, books: s.books.filter((x) => x.id !== b.id) }));
+    void dbDelete(bookFileKey(b.id)).then(reload);
+    notify('Livro excluído');
+  };
 
   const card = (b: StudyBook) => {
     const pct = bookPct(b);
@@ -172,7 +178,7 @@ export function useLivros() {
           {b.status !== 'quero' && <Progress pct={pct} />}
         </button>
         {/* M86: menu pequeno colado no ⋮, como no resto do app. */}
-        <PageMenuButton className="st-quiet bk-more" size={18} label={`Opções de ${b.title}`} items={BOOK_MENU} onPick={(id) => (id === 'ler' ? setReading(b.id) : setSheet({ kind: id as 'editar' | 'excluir', id: b.id }))} />
+        <PageMenuButton className="st-quiet bk-more" size={18} label={`Opções de ${b.title}`} items={bookMenu(b)} onPick={(id) => (id === 'ler' ? setReading(b.id) : id === 'excluir' ? drop(b) : setSheet({ kind: 'editar', id: b.id }))} />
       </div>
     );
   };
@@ -250,35 +256,6 @@ export function useLivros() {
     <>
       {sheet?.kind === 'novo' && <BookSheet onClose={close} onSaved={() => reload()} />}
       {sheet?.kind === 'editar' && menuBook && <BookSheet book={menuBook} onClose={close} />}
-      {sheet?.kind === 'excluir' && menuBook && (
-        <Sheet
-          title={`Excluir "${menuBook.title}"?`}
-          onClose={close}
-          footer={
-            <div className="btn-row">
-              <button type="button" className="btn soft" onClick={close}>
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                onClick={() => {
-                  set((s) => ({ ...s, books: s.books.filter((b) => b.id !== menuBook.id) }));
-                  void dbDelete(bookFileKey(menuBook.id)).then(reload);
-                  notify('Livro excluído');
-                  close();
-                }}
-              >
-                Excluir
-              </button>
-            </div>
-          }
-        >
-          <p className="muted" style={{ marginTop: 0 }}>
-            Sai da estante com o progresso e as marcas, e o arquivo é apagado deste aparelho.
-          </p>
-        </Sheet>
-      )}
       {sheet?.kind === 'cats' && <CategoriesSheet title="Categorias dos livros" hint={study.bookCats.length ? undefined : 'Cada categoria vira uma prateleira da estante, que abre e fecha com um toque.'} groups={[group]} onClose={close} />}
       {catMenu.node}
       {reading && <Leitor id={reading} onClose={() => (setReading(null), reload())} />}

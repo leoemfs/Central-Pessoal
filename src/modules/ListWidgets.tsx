@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, type FormEvent } from 'react';
 import { useStore } from '../store';
 import { toggleItem } from '../lists';
 import { addToList, listView, quickListOptions, quickNewList, quickToList, removeFromList, undoQuickNewList } from '../listWidgets';
-import { Icon, notify, Sheet, useBackToClose } from '../ui';
+import { MenuList, type MenuRow } from '../PageMenu';
+import { Icon, notify, Sheet } from '../ui';
 import { uid } from '../utils';
 import { W, WHead, WMeta } from '../widgetUi';
 import { notifyLinked } from './ligaProduto';
@@ -108,7 +108,12 @@ export function SaveToListMenu({ anchor, text, onDone, onClose }: { anchor: HTML
   };
 
   if (naming) return <NewListSheet text={text} onDone={onDone} onClose={onClose} />;
-  return <ListPop anchor={anchor} options={options.map((o) => ({ id: o.list.id, name: o.list.name, last: o.last }))} onPick={pick} onNew={() => setNaming(true)} onClose={onClose} />;
+  const rows: MenuRow[] = [
+    { title: 'Salvar em' },
+    ...options.map(({ list, last }): MenuRow => ({ id: list.id, icon: 'list', label: list.name, end: last ? 'última' : undefined, run: () => pick(list.id, list.name) })),
+    { id: 'nova', icon: 'plus', label: 'Nova lista', run: () => setNaming(true) },
+  ];
+  return <MenuList anchor={anchor} view="listas" rows={rows} label="Salvar em" onClose={onClose} />;
 }
 
 /** "+ Nova lista": nome e pronto; a linha já entra nela. */
@@ -134,54 +139,5 @@ function NewListSheet({ text, onDone, onClose }: { text: string; onDone: () => v
         </button>
       </form>
     </Sheet>
-  );
-}
-
-/** Menu compacto colado em cima do botão (como o ⋮, mas abrindo para cima, porque o botão fica no pé do widget). */
-function ListPop({
-  anchor,
-  options,
-  onPick,
-  onNew,
-  onClose,
-}: {
-  anchor: HTMLElement | null;
-  options: { id: string; name: string; last: boolean }[];
-  onPick: (id: string, name: string) => void;
-  onNew: () => void;
-  onClose: () => void;
-}) {
-  useBackToClose(onClose);
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => first.current?.focus({ preventScroll: true }), []);
-  const r = anchor?.getBoundingClientRect();
-  const w = Math.min(260, window.innerWidth - 16);
-  const left = r ? Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) : 8;
-  const style = r ? { bottom: window.innerHeight - r.top + 6, left, width: w } : { top: 60, left, width: w };
-  return createPortal(
-    <>
-      <div
-        className="page-menu-shade"
-        onPointerDown={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-        onClick={onClose}
-      />
-      <div className="page-menu list-pop" role="menu" aria-label="Salvar em" style={style} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-        <div className="list-pop-t">Salvar em</div>
-        {options.map((o, k) => (
-          <button key={o.id} ref={k === 0 ? first : undefined} type="button" role="menuitem" className={o.last ? 'on' : undefined} onClick={() => onPick(o.id, o.name)}>
-            <span>{o.name}</span>
-            {o.last && <em>última</em>}
-          </button>
-        ))}
-        <button ref={options.length ? undefined : first} type="button" role="menuitem" className="search" onClick={onNew}>
-          <Icon name="plus" size={18} />
-          <span>Nova lista</span>
-        </button>
-      </div>
-    </>,
-    document.body,
   );
 }

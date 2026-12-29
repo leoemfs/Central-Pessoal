@@ -94,7 +94,7 @@ export function FichasCard({ rec, workouts, onStart, onFicha }: { rec: string; w
                   items={[
                     { id: 'editar', label: 'Editar', icon: 'edit' },
                     { id: 'duplicar', label: 'Duplicar', icon: 'layers' },
-                    { id: 'excluir', label: 'Excluir', icon: 'trash' },
+                    { id: 'excluir', label: 'Excluir', icon: 'trash', danger: true, ask: { title: `Excluir "${p.name}"?`, text: 'Os treinos já feitos continuam no histórico.' } },
                   ]}
                   onPick={(a) => pick(p, a)}
                 />

@@ -12,7 +12,7 @@ import { textoById } from '../crescer';
 import { PETS } from '../jornada/catalog';
 import { REWARDS } from '../journey';
 import { metodoById } from '../metodos';
-import { usePageMenu } from '../PageMenu';
+import { MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
 import { go, navigate, useSubAction } from '../router';
 import { isHidden } from '../setup';
 import { useStore } from '../store';
@@ -460,13 +460,14 @@ function Timer({ run, title, step, onFinish, onEarly }: { run: FocusRun; title: 
 // ---------- Despejar ----------
 
 const DEST_ICON: Record<DumpDest, IconName> = { tarefa: 'tasks', nota: 'note', agora: 'bolt' };
-const DEST_HINT: Record<DumpDest, string> = { tarefa: 'Vai para a Agenda, sem prazo', nota: 'Fica guardada em Notas', agora: 'Vira a coisa de agora' };
+const DEST_HINT: Record<DumpDest, string> = { tarefa: 'Agenda, sem prazo', nota: 'em Notas', agora: 'a coisa de agora' };
 const DEST_DONE: Record<DumpDest, string> = { tarefa: 'Virou tarefa', nota: 'Virou nota', agora: 'É a coisa de agora' };
 
 export function DespejarPage({ route }: ViewProps) {
   const { data, update } = useStore();
   const [text, setText] = useState('');
   const [open, setOpen] = useState<Destravar['dump'][number] | null>(null);
+  const pop = useMenuList<'destino'>();
   const input = useRef<HTMLInputElement>(null);
   const module = useModule(route, 'despejar', { novo: () => input.current?.focus() });
   const dump = data.destravar.dump;
@@ -482,12 +483,12 @@ export function DespejarPage({ route }: ViewProps) {
     const newId = uid();
     const prev = data.destravar.now;
     update((d) => sendDump(d, x.id, dest, newId, nowISO()));
-    setOpen(null);
+    pop.close();
     notify(DEST_DONE[dest], x.text, { action: { label: 'Desfazer', fn: () => update((d) => undoSend(d, x, dest, newId, prev)) } });
   };
   const drop = (x: Destravar['dump'][number]) => {
     update((d) => removeDump(d, x.id));
-    setOpen(null);
+    pop.close();
     notify('Apagado', x.text, { action: { label: 'Desfazer', fn: () => update((d) => addDump(d, x.text, x.id, x.createdAt)) } });
   };
 
@@ -512,7 +513,7 @@ export function DespejarPage({ route }: ViewProps) {
                 <li key={x.id}>
                   <SwipeOut onOut={() => drop(x)}>
                     <div className="ds-line">
-                      <button type="button" className="ds-text" onClick={() => setOpen(x)} aria-label={`${x.text}: escolher o destino`}>{x.text}</button>
+                      <button type="button" className="ds-text" aria-haspopup="menu" onClick={(e) => (setOpen(x), pop.open(e.currentTarget, 'destino'))} aria-label={`${x.text}: escolher o destino`}>{x.text}</button>
                       <button type="button" className={`chip-btn${g === 'agora' ? ' on' : ''}`} onClick={() => send(x, g)} aria-label={`Mandar "${x.text}" para ${DEST_LABEL[g]}`}>{DEST_LABEL[g]}</button>
                     </div>
                   </SwipeOut>
@@ -523,20 +524,18 @@ export function DespejarPage({ route }: ViewProps) {
           <p className="muted small ds-count">Toque no texto para outros destinos. Deslize para apagar.</p>
         </>
       )}
-      {open && (
-        <Sheet title={open.text} onClose={() => setOpen(null)}>
-          <div className="quick-list">
-            {dests.map((k) => (
-              <button key={k} type="button" className="tile" onClick={() => send(open, k)}>
-                <span className="tile-icon"><Icon name={DEST_ICON[k]} /></span>
-                <span className="tile-text"><strong>{DEST_LABEL[k]}</strong><span className="muted">{DEST_HINT[k]}</span></span>
-                <Icon name="right" size={18} />
-              </button>
-            ))}
-          </div>
-          <div className="add-menu-sep" />
-          <button type="button" className="btn ghost red block" onClick={() => drop(open)}><Icon name="trash" size={18} /> Apagar</button>
-        </Sheet>
+      {pop.menu && open && (
+        <MenuList
+          anchor={pop.menu.at}
+          view="destino"
+          label={`Mandar "${open.text}" para`}
+          rows={[
+            { title: open.text },
+            ...dests.map((k): MenuRow => ({ icon: DEST_ICON[k], label: DEST_LABEL[k], end: DEST_HINT[k], run: () => send(open, k) })),
+            { icon: 'trash', label: 'Apagar', danger: true, run: () => drop(open) },
+          ]}
+          onClose={pop.dismiss}
+        />
       )}
       {module}
     </>
