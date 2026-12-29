@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { holdDrag } from './holdDrag';
 import { vozHold } from './vozHold';
 import { createPortal } from 'react-dom';
@@ -391,7 +391,24 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     else setOpen(true);
   };
 
-  if (!open && !dragging && !closing) return null;
+  // E96: o Menu cabe inteiro na tela. Não coube no tamanho normal: aperta os cartões (passo 1, depois 2; ver `data-fit` no CSS).
+  const visible = open || dragging || closing;
+  useLayoutEffect(() => {
+    if (!visible) return;
+    const fit = () => {
+      const b = body.current;
+      if (!b) return;
+      for (let step = 0; step <= 2; step++) {
+        b.dataset.fit = String(step);
+        if (b.scrollHeight <= b.clientHeight + 1) break;
+      }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [visible, editing, multi, data.settings]);
+
+  if (!visible) return null;
   const h = typeof window === 'undefined' ? 600 : window.innerHeight * 0.8;
   const p = Math.min(1, lift / 170);
   const away = win || hidden;
