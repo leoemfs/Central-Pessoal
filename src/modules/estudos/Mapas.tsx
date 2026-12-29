@@ -282,7 +282,7 @@ export function MapasPage() {
           {study.maps.map((m) => {
             const nb = m.notebookId ? study.notebooks.find((n) => n.id === m.notebookId) : undefined;
             return (
-              <a key={m.id} className="st-map-card" href={`#/estudos/mapa/${m.id}`}>
+              <a key={m.id} className="st-map-card" href={`#/estudos/mapa/${m.id}`} data-abre>
                 <MapThumb root={m.root} name={m.name} />
                 <span className="st-map-card-text">
                   <strong>{m.name}</strong>

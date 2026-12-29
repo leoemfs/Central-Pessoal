@@ -295,7 +295,7 @@ export function ListCard({ l }: { l: UserList }) {
   const done = l.items.filter((i) => i.done).length;
   const est = k === 'mercado' ? marketEstimate(data, l).stores[0] : undefined;
   return (
-    <a className="lcard" href={`#/listas/${l.id}`}>
+    <a className="lcard" href={`#/listas/${l.id}`} data-abre>
       <CategoryBadge icon={c?.icon ?? 'tasks'} color={c?.color ?? '#94a3b8'} size={38} />
       <span className="lcard-body">
         <strong>

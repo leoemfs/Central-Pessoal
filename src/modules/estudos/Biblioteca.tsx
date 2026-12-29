@@ -164,7 +164,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
       </>
     );
     return i.href ? (
-      <a key={i.key} className="card st-lib-card" href={i.href}>
+      <a key={i.key} className="card st-lib-card" href={i.href} data-abre>
         {body}
       </a>
     ) : (
@@ -191,7 +191,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
         {isOff || !i.href ? (
           <div className={`st-row-main${isOff ? ' dim' : ''}`}>{body}</div>
         ) : (
-          <a className="st-row-main" href={i.href}>
+          <a className="st-row-main" href={i.href} data-abre>
             {body}
           </a>
         )}
@@ -739,7 +739,7 @@ export function AreaPage({ id }: { id: string }) {
               const info = t.levels ? plural(t.levels.length, 'nível', 'níveis') : trs.length ? plural(trs.length, 'trilha', 'trilhas') : 'Sem trilhas ainda';
               return (
                 <li key={t.id} className={t.mine ? 'row' : undefined}>
-                  <a className={t.mine ? 'st-row-main' : 'row'} href={`#/estudos/tema/${t.id}`}>
+                  <a className={t.mine ? 'st-row-main' : 'row'} href={`#/estudos/tema/${t.id}`} data-abre>
                     <div className="row-body">
                       <span className="row-title">{t.name}</span>
                       <span className="row-meta">
@@ -784,7 +784,7 @@ export function TemaPage({ id }: { id: string }) {
           <ul className="list">
             {theme.levels.map((l) => (
               <li key={l.id}>
-                <a className="row" href={`#/estudos/nivel/${theme.id}/${l.id}`}>
+                <a className="row" href={`#/estudos/nivel/${theme.id}/${l.id}`} data-abre>
                   <span className="tile-icon st-level">{l.name}</span>
                   <div className="row-body">
                     <span className="row-title">{l.title}</span>
@@ -855,7 +855,7 @@ function TrackList({ tracks, title, bare }: { tracks: TrackView[]; title?: strin
           const p = trackProgress(study.cycles, t);
           return (
             <li key={t.id} className={t.mine ? 'row' : undefined}>
-              <a className={t.mine ? 'st-row-main' : 'row'} href={`#/estudos/trilha/${t.id}`}>
+              <a className={t.mine ? 'st-row-main' : 'row'} href={`#/estudos/trilha/${t.id}`} data-abre>
                 <span className="tile-icon">
                   <Icon name="route" size={18} />
                 </span>
@@ -998,7 +998,7 @@ export function TrilhaPage({ id }: { id: string }) {
           <ul className="list">
             {notebooks.map((n) => (
               <li key={n.id}>
-                <a className="row" href={`#/estudos/notebook/${n.id}`}>
+                <a className="row" href={`#/estudos/notebook/${n.id}`} data-abre>
                   <span className="tile-icon st-blue">
                     <Icon name="notebook" size={18} />
                   </span>

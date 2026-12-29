@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asksBeforeHome, backStack, forgetScreen, historyMoves, nextStack, noteScreen, replaceTop, resumeRoute } from './navStack.ts';
+import { asksBeforeHome, backStack, cardMove, forgetScreen, historyMoves, nextStack, noteScreen, replaceTop, resumeRoute } from './navStack.ts';
 
 const HOMES: Record<string, string> = { financas: 'financas', orcamento: 'financas', relatorios: 'financas', diario: 'diario', humor: 'diario' };
 const homeOf = (p: string) => HOMES[p] ?? null;
@@ -104,4 +104,37 @@ test('E63: empurrar o cartão para cima tira o módulo das Recentes e esquece on
   assert.deepEqual(s.recent, ['diario']);
   assert.deepEqual(s.last, { diario: 'humor' });
   assert.deepEqual(forgetScreen({}, ['diario'], 'agenda').recent, ['diario']);
+});
+
+const NOTAS = (p: string) => (['arquivo', 'listas', 'compras', 'precos'].includes(p) ? 'arquivo' : homeOf(p));
+
+test('E97: de dentro de uma lista, o voltar passa pela tela de Listas', () => {
+  const s = nextStack(['inicio', 'arquivo', 'listas'], 'listas/l5', 'open', NOTAS);
+  assert.deepEqual(s, ['inicio', 'arquivo', 'listas', 'listas/l5']);
+  assert.deepEqual(backAll(s), ['listas', 'arquivo', 'inicio']);
+  // Filtro de Receitas: a receita volta para ele.
+  assert.deepEqual(backAll(nextStack([...s.slice(0, 3), 'listas/receitas'], 'listas/r1', 'open', NOTAS)), ['listas/receitas', 'listas', 'arquivo', 'inicio']);
+  // Vindo de outro módulo ou da barra, igual a antes.
+  assert.deepEqual(nextStack(['inicio', 'financas'], 'listas/l5', 'open', NOTAS), ['inicio', 'financas', 'arquivo', 'listas/l5']);
+  assert.deepEqual(nextStack(s, 'listas', 'switch', NOTAS), ['inicio', 'arquivo', 'listas']);
+});
+
+test('E97: endereço que só abre uma janela em Listas não vira um nível', () => {
+  for (const x of ['nova', 'filme', 'menu', 'categorias', 'compartilhado']) assert.deepEqual(nextStack(['inicio', 'arquivo', 'listas'], `listas/${x}`, 'open', NOTAS), ['inicio', 'arquivo', `listas/${x}`]);
+});
+
+test('E97: abrir pelo cartão, voltar para ele e o que não anima', () => {
+  const lista = ['inicio', 'arquivo', 'listas'];
+  const dentro = [...lista, 'listas/l5'];
+  assert.equal(cardMove(lista, dentro, 'listas/l5'), 'abre');
+  assert.equal(cardMove(lista, dentro, null), null); // lista nova, busca, aviso: abre direto
+  assert.equal(cardMove(dentro, lista, null), 'fecha');
+  assert.equal(cardMove(dentro, lista.slice(0, 2), null), null); // outra tela do módulo
+  assert.equal(cardMove(lista, lista, null), null);
+  // Só no mesmo módulo: a lista fixada no Início abre direto.
+  assert.equal(cardMove(['inicio'], ['inicio', 'arquivo', 'listas/l5'], 'listas/l5'), null);
+  // Sair da própria tela de cima não é voltar para um cartão.
+  assert.equal(cardMove(['inicio', 'estudos'], ['inicio'], null), null);
+  // Cartão de uma tela que já estava na trilha (mapa › notebook › o mesmo mapa).
+  assert.equal(cardMove(['inicio', 'estudos', 'estudos/mapa/m', 'estudos/notebook/n'], ['inicio', 'estudos', 'estudos/mapa/m'], 'estudos/mapa/m'), 'abre');
 });

@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.381.0', date: '29/12', items: [
+    'No celular, **abrir crescendo do cartão** chegou em **Listas** e em **Estudos** (notebooks, mapas, cursos, áreas e trilhas): a tela cresce do cartão tocado e volta para ele ao sair, no ponto em que você estava.',
+    '**Listas:** o voltar de dentro de uma lista agora leva para **Listas** (antes pulava direto para Notas).',
+  ] },
   { version: '0.380.2', date: '29/12', items: [
     '**Nota aberta, no celular:** o botão **⋮** (e o da etiqueta) fica **aceso** enquanto o menu dele está aberto, e volta à cor normal ao fechar. Vale também na barra das notas marcadas.',
   ] },

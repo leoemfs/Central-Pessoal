@@ -19,6 +19,9 @@ export function useWideScreen(): boolean {
 
 /** E41: computador (barra lateral, sem a barra de cima do celular). Igual ao CSS (900 px). */
 const deskMq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 900px)') : null);
+
+/** O mesmo que `useDesktop`, fora de um componente. */
+export const deskNow = () => deskMq()?.matches ?? false;
 export function useDesktop(): boolean {
   return useSyncExternalStore(
     (cb) => {
