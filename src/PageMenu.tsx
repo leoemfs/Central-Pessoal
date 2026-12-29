@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, useBackToClose, type IconName } from './ui';
 import { isEditable } from './keyboard';
@@ -135,6 +135,19 @@ function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, 
   const own = useRef<HTMLDivElement>(null);
   const ref = box ?? own;
   useBackToClose(onClose);
+  // O lugar é medido ao abrir e quando a lista ou a tela mudam de tamanho: a linha do botão pode andar (Subir, Descer) com o menu parado.
+  const [turn, again] = useReducer((n: number) => n + 1, 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const at = useMemo(() => place(anchor, rows, width), [anchor, rows, width, turn]);
+  useEffect(() => {
+    // Teclado abrindo ou fechando dentro de uma janela: ela encolhe, então o botão volta para a vista e o menu vai atrás dele.
+    const onResize = () => {
+      if (anchor?.closest('.sheet-body')) anchor.scrollIntoView({ block: 'nearest' });
+      again();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [anchor]);
   // Cresce a partir do ícone tocado, que fica com um fundo claro enquanto o menu está aberto (`aria-expanded` no CSS).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -172,7 +185,12 @@ function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, 
         }}
         onClick={onClose}
       />
-      <div ref={ref} className={`page-menu ${className}`} style={{ ...place(anchor, rows, width), width }} onKeyDown={(e) => e.key === 'Escape' && onClose()} {...rest}>
+      <div ref={ref} className={`page-menu ${className}`} style={{ ...at, width }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          e.stopPropagation(); // Esc fecha só o menu, não a janela que está embaixo.
+          onClose();
+        }} {...rest}>
         {children}
       </div>
     </>,
@@ -203,7 +221,7 @@ export type MenuRow =
   | { back: string; run: () => void }
   | { text: string }
   | { node: ReactNode; key: string }
-  | { icon: IconName; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; run: () => void };
+  | { icon: IconName; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
 
 /**
  * Lista curta de escolha colada no botão. `view` diz qual lista está aberta: trocar de `view` troca o conteúdo no mesmo
@@ -250,7 +268,7 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
         ) : 'node' in r ? (
           <Fragment key={r.key}>{r.node}</Fragment>
         ) : (
-          <button key={r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
+          <button key={r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} disabled={r.off} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
             <Icon name={r.icon} size={18} />
             <span>{r.label}</span>
             {r.end && <em>{r.end}</em>}
@@ -283,6 +301,27 @@ export function useMenuList<V extends string>() {
       setMenu(null);
     },
   };
+}
+
+/** Campo de nome dentro de um menu pequeno (nova etiqueta, nova categoria, renomear). Já abre com o cursor nele. */
+export function MenuForm({ value = '', label, button, maxLength = 40, onSave }: { value?: string; label: string; /** O que o ✓ faz. */ button: string; maxLength?: number; onSave: (name: string) => void }) {
+  const [name, setName] = useState(value);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true });
+    input.current?.select();
+  }, []);
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    const v = name.trim();
+    if (v) onSave(v);
+  };
+  return (
+    <form className="menu-form" onSubmit={save}>
+      <input ref={input} value={name} maxLength={maxLength} onChange={(e) => setName(e.target.value)} placeholder="Nome" aria-label={label} autoComplete="off" enterKeyHint="done" />
+      <button type="submit" aria-label={button}><Icon name="check" size={20} /></button>
+    </form>
+  );
 }
 
 /** M85: as bolinhas de cor do cartão, dentro de um menu pequeno. `value` null = as marcadas têm cores diferentes. */

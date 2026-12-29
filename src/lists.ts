@@ -828,8 +828,8 @@ export function addPrice(p: {
   };
 }
 
-export function addListCategory(c: Omit<ListCategory, 'id'>) {
-  return (d: AppData): AppData => ({ ...d, listCategories: [...d.listCategories, { ...c, id: uid() }] });
+export function addListCategory(c: Omit<ListCategory, 'id'>, id = uid()) {
+  return (d: AppData): AppData => ({ ...d, listCategories: [...d.listCategories, { ...c, id }] });
 }
 export function updateListCategory(id: string, patch: Partial<ListCategory>) {
   return (d: AppData): AppData => {
@@ -837,9 +837,39 @@ export function updateListCategory(id: string, patch: Partial<ListCategory>) {
     return { ...d, listCategories: d.listCategories.map((c) => (c.id === id ? { ...c, ...patch, kind: has ? c.kind : (patch.kind ?? c.kind) } : c)) };
   };
 }
-/** Só exclui categoria vazia (nenhuma lista se perde). */
-export function deleteListCategory(id: string) {
-  return (d: AppData): AppData => (d.lists.some((l) => l.categoryId === id) ? d : { ...d, listCategories: d.listCategories.filter((c) => c.id !== id) });
+/** O que está dentro da categoria: listas, produtos de Preços e mercados. */
+export const listCatUse = (d: Pick<AppData, 'lists' | 'products' | 'stores'>, id: string) => {
+  const n = (xs: { categoryId: string }[]) => xs.filter((x) => x.categoryId === id).length;
+  return { lists: n(d.lists), products: n(d.products), stores: n(d.stores) };
+};
+/** Para onde pode ir o que está dentro: outra categoria do mesmo tipo (o tipo manda no jeito da lista). */
+export const listCatTargets = (d: Pick<AppData, 'listCategories'>, id: string): ListCategory[] => {
+  const kind = d.listCategories.find((c) => c.id === id)?.kind;
+  return d.listCategories.filter((c) => c.id !== id && c.kind === kind);
+};
+/**
+ * E98: exclui a categoria; em uso, as listas, os produtos e os mercados dela vão para `to` (do mesmo tipo). Sem destino,
+ * nada muda (nada se perde).
+ * Mercado (`MARKET_CAT`) é o endereço padrão dos preços novos: ao sair, a outra herda o id dele e os preços seguem achando a categoria.
+ */
+export function deleteListCategory(id: string, to?: string) {
+  return (d: AppData): AppData => {
+    const others = listCatTargets(d, id);
+    const picked = others.find((c) => c.id === to);
+    const use = listCatUse(d, id);
+    if (!picked && use.lists + use.products + use.stores > 0) return d;
+    const dest = picked ?? (id === MARKET_CAT ? others[0] : undefined);
+    if (!dest) return { ...d, listCategories: d.listCategories.filter((c) => c.id !== id) };
+    const [gone, kept] = id === MARKET_CAT ? [dest.id, id] : [id, dest.id];
+    const move = <T extends { categoryId: string }>(xs: T[]): T[] => xs.map((x) => (x.categoryId === gone ? { ...x, categoryId: kept } : x));
+    return {
+      ...d,
+      listCategories: d.listCategories.filter((c) => c.id !== id).map((c) => (c.id === dest.id ? { ...c, id: kept } : c)),
+      lists: move(d.lists),
+      products: move(d.products),
+      stores: move(d.stores),
+    };
+  };
 }
 
 // ---------- M4: categorias de Preços e edição ----------

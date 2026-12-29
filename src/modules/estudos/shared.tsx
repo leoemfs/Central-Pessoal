@@ -14,7 +14,9 @@ import { useVideoTitle, VideoCard } from '../../VideoCard';
 import { applyPack, type PackResult, type StudyPack } from '../../studyPack';
 import { readCourse } from '../../curso';
 import { addCat } from '../../livros';
-import { coverOf, NB_COLORS, NB_ICONS, sameCat } from '../../notebooks';
+import { coverOf, NB_COLORS, NB_ICONS } from '../../notebooks';
+import { CatPick } from '../../Categorias';
+import { nameOptions } from '../../categoriasRegras';
 import { BookSheet } from './Livros';
 import { WishSheet } from './QueroAprender';
 
@@ -200,14 +202,13 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
   const [track, setTrack] = useState(notebook?.trackId ?? trackId ?? '');
   const [desc, setDesc] = useState(notebook?.desc ?? '');
   const [cat, setCat] = useState(notebook?.cat && study.nbCats.includes(notebook.cat) ? notebook.cat : '');
-  const [newCat, setNewCat] = useState('');
   const [color, setColor] = useState(notebook?.color ?? '');
   const [icon, setIcon] = useState(notebook?.icon ?? '');
   const [confirm, setConfirm] = useState(false);
   function save() {
     if (!name.trim()) return notify('Dê um nome ao notebook');
     const now = nowISO();
-    const look = { cat: newCat.trim() ? sameCat(study.nbCats, newCat) : cat, color, icon };
+    const look = { cat, color, icon };
     if (notebook) {
       set((s) => ({ ...s, nbCats: addCat(s.nbCats, look.cat), notebooks: s.notebooks.map((n) => (n.id === notebook.id ? touch({ ...n, ...look, name: name.trim(), desc: desc.trim(), trackId: track || null }, 'Notebook editado', now) : n)) }));
       onClose();
@@ -265,16 +266,7 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
         </Field>
         <div className="field">
           <span className="field-label">Categoria (opcional)</span>
-          {study.nbCats.length > 0 && (
-            <div className="chips wrap" role="radiogroup" aria-label="Categoria">
-              {['', ...study.nbCats].map((c) => (
-                <button key={c || '-'} type="button" role="radio" aria-checked={cat === c && !newCat.trim()} className={`chip-btn${cat === c && !newCat.trim() ? ' on' : ''}`} onClick={() => (setCat(c), setNewCat(''))}>
-                  {c || 'Sem categoria'}
-                </button>
-              ))}
-            </div>
-          )}
-          <input className="input" style={study.nbCats.length ? { marginTop: 8 } : undefined} value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label="Categoria nova" placeholder={study.nbCats.length ? 'Ou crie uma categoria nova' : 'Crie uma: Idiomas, Trabalho, Ideias…'} />
+          <CatPick value={cat} options={nameOptions(study.nbCats, cat)} onChange={setCat} onCreate={setCat} />
         </div>
         <div className="field">
           <span className="field-label">Cor da capa</span>

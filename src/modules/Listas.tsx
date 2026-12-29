@@ -6,11 +6,13 @@ import { useStore } from '../store';
 import { go, goReplace, useSubAction } from '../router';
 import { usePageTitle } from '../pageTitle';
 import { usePageMenu } from '../PageMenu';
+import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../Categorias';
+import { moveById, nameOwner } from '../categoriasRegras';
 import { ListasGuideCard, ListasGuideSheet } from './ListasGuia';
 import { remove, upsert } from '../actions';
 import { ExpenseDetail } from './financas/ExpenseDetail';
 import {
-  addItemFromText, addListCategory, addPrice, AISLES, bestPrice, categoryOf, deleteListCategory, finishShopping, kindOf, latestPrices, launchBought, LIST_COLORS,
+  addItemFromText, addListCategory, addPrice, AISLES, bestPrice, categoryOf, deleteListCategory, listCatTargets, listCatUse, finishShopping, kindOf, latestPrices, launchBought, LIST_COLORS,
   LIST_ICONS, LIST_KINDS, listEstimate, oddPrice, newItem, newList, perUnit, priceCheck, qtyText, removeItem, scaledQty, sendIngredients, sizeText, toggleItem, uncheckAll,
   amountText, chooseProduct, linkOptions, pendingLink, pricedProducts, readItem, updateItem, updateList, updateListCategory, variantLabel, itemCost, purchaseHistory, findCatalog, marketEstimate, matchKey, parseItemText,
   catalogByAisle, createListWithItems, MARKET_CAT, packLabel, priceCategories, updateProduct, deleteProduct, updatePriceEntry, deletePriceEntry, mergeProducts,
@@ -20,7 +22,7 @@ import { defaultAccount } from '../accounts';
 import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { itemBack, priceBack } from '../desfazer';
-import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
+import { afterClose, ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import { useDesktop } from '../wide';
 import { notifyLinked, WhichProduct } from './ligaProduto';
@@ -99,7 +101,7 @@ export function Listas({ route }: ViewProps) {
             className="tile"
             onClick={() => {
               setMenu(false);
-              setCats(true);
+              afterClose(() => setCats(true));
             }}
           >
             <span className="tile-icon">
@@ -113,7 +115,7 @@ export function Listas({ route }: ViewProps) {
           </button>
         </Sheet>
       )}
-      {cats && <CategoriesSheet onClose={() => setCats(false)} />}
+      {cats && <ListCategoriesSheet onClose={() => setCats(false)} />}
       {film && (
         <WatchSheet
           key={film}
@@ -387,17 +389,28 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
   );
 }
 
+/** Ícone de cada jeito de funcionar: no "+ Nova" e na categoria criada por ele. */
+const KIND_ICON: Record<ListKind, IconName> = { mercado: 'cart', compras: 'bag', receita: 'pot', checklist: 'tasks', assistir: 'play' };
+const KIND_ROWS = (Object.keys(LIST_KINDS) as ListKind[]).map((id) => ({ id, label: LIST_KINDS[id].label, icon: KIND_ICON[id] }));
+
+/** Categoria da lista, com "+ Nova" ali mesmo. `kind`: só as do mesmo jeito de funcionar (lista que já existe não muda de jeito). */
 function CategoryChips({ value, onChange, kind }: { value: string; onChange: (id: string) => void; kind?: ListKind }) {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const cats = kind ? data.listCategories.filter((c) => c.kind === kind) : data.listCategories;
   return (
-    <div className="chips wrap" role="radiogroup" aria-label="Categoria">
-      {cats.map((c) => (
-        <button key={c.id} type="button" role="radio" aria-checked={value === c.id} className={`chip-btn${value === c.id ? ' on' : ''}`} onClick={() => onChange(c.id)}>
-          <Icon name={c.icon as IconName} size={15} /> {c.name}
-        </button>
-      ))}
-    </div>
+    <CatPick
+      value={value}
+      options={cats.map((c) => ({ value: c.id, label: c.name, icon: c.icon }))}
+      kinds={kind ? undefined : KIND_ROWS}
+      onChange={onChange}
+      onCreate={(name, picked) => {
+        const k = kind ?? (picked as ListKind);
+        const id = uid();
+        update(addListCategory({ name, kind: k, icon: KIND_ICON[k], color: LIST_COLORS[data.listCategories.length % LIST_COLORS.length] }, id));
+        onChange(id);
+        notify('Categoria criada', `${name} · ${LIST_KINDS[k].label}`);
+      }}
+    />
   );
 }
 
@@ -516,33 +529,35 @@ function PickRow({ name, on, onToggle }: { name: string; on: boolean; onToggle: 
   );
 }
 
-function CategoriesSheet({ onClose }: { onClose: () => void }) {
-  const { data } = useStore();
+/** E98: as categorias de Listas, na janela única do app. */
+function ListCategoriesSheet({ onClose }: { onClose: () => void }) {
+  const { data, update } = useStore();
   const [edit, setEdit] = useState<ListCategory | 'new' | null>(null);
-  if (edit) return <CategorySheet cat={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />;
+  const group: CatGroup = {
+    rows: data.listCategories.map((c) => ({ id: c.id, name: c.name, icon: c.icon, color: c.color, meta: `${LIST_KINDS[c.kind].label} · ${countLabel(listCatUse(data, c.id).lists, 'lista', 'listas')}` })),
+    edit: (id) => setEdit(data.listCategories.find((c) => c.id === id) ?? 'new'),
+    move: (id, dir) => update((d) => ({ ...d, listCategories: moveById(d.listCategories, id, dir) })),
+    remove: (id) => {
+      const c = data.listCategories.find((x) => x.id === id)!;
+      const use = listCatUse(data, id);
+      const inside = [use.lists && `${use.lists} ${use.lists === 1 ? 'lista' : 'listas'}`, use.products && `${use.products} ${use.products === 1 ? 'produto' : 'produtos'} de Preços`, use.stores && `${use.stores} ${use.stores === 1 ? 'loja' : 'lojas'}`].filter(Boolean).join(' · ');
+      const to = listCatTargets(data, id);
+      const run = (dest?: string) => {
+        update(deleteListCategory(id, dest));
+        notify('Categoria excluída', dest ? `O que estava nela foi para ${to.find((t) => t.id === dest)?.name}.` : undefined);
+      };
+      if (!inside) return { text: 'Só a categoria some. Ela está vazia.', run };
+      if (!to.length) return { block: `Tem ${inside} e é a única do tipo ${LIST_KINDS[c.kind].label}. Crie outra do mesmo tipo antes de excluir.` };
+      const only = use.lists && !use.products && !use.stores;
+      const goes = only ? (use.lists === 1 ? 'A lista dela vai para:' : `As ${use.lists} listas dela vão para:`) : `O que está nela (${inside}) vai para:`;
+      return { text: `Só a categoria some. ${goes}`, to: to.map((t) => ({ id: t.id, name: t.name, icon: t.icon, meta: '' })), run };
+    },
+  };
   return (
-    <Sheet title="Categorias de listas" onClose={onClose} footer={<button type="button" className="btn primary block" onClick={() => setEdit('new')}><Icon name="plus" size={18} /> Nova categoria</button>}>
-      <p className="muted small">Organize do seu jeito. Cada categoria tem um jeito de funcionar: mercado, compras, receita, checklist ou filmes e séries.</p>
-      <ul className="list">
-        {data.listCategories.map((c) => {
-          const n = data.lists.filter((l) => l.categoryId === c.id).length;
-          return (
-            <li key={c.id}>
-              <button type="button" className="row budget-row" onClick={() => setEdit(c)}>
-                <CategoryBadge icon={c.icon} color={c.color} size={36} />
-                <div className="row-body">
-                  <span className="row-title">{c.name}</span>
-                  <span className="row-meta">
-                    {LIST_KINDS[c.kind].label} · {n} {n === 1 ? 'lista' : 'listas'}
-                  </span>
-                </div>
-                <span className="muted small">Editar</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Sheet>
+    <>
+      <CategoriesSheet title="Categorias de listas" hint="Cada categoria tem um jeito de funcionar: mercado, compras, receita, checklist ou filmes e séries." groups={[group]} onClose={onClose} />
+      {edit && <CategorySheet cat={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
+    </>
   );
 }
 
@@ -555,6 +570,7 @@ function CategorySheet({ cat, onClose }: { cat: ListCategory | null; onClose: ()
   const [color, setColor] = useState(cat?.color ?? LIST_COLORS[data.listCategories.length % LIST_COLORS.length]);
   function save() {
     if (!name.trim()) return;
+    if (nameOwner(data.listCategories, name, cat?.id)) return notify('Essa categoria já existe');
     if (cat) update(updateListCategory(cat.id, { name: name.trim(), kind, icon, color }));
     else update(addListCategory({ name: name.trim(), kind, icon, color }));
     notify(cat ? 'Categoria salva' : 'Categoria criada', `${name.trim()} · ${LIST_KINDS[kind].label}`);
@@ -565,24 +581,9 @@ function CategorySheet({ cat, onClose }: { cat: ListCategory | null; onClose: ()
       title={cat ? 'Editar categoria' : 'Nova categoria'}
       onClose={onClose}
       footer={
-        <div className="btn-row">
-          {cat && (
-            <button
-              type="button"
-              className="btn danger"
-              disabled={n > 0}
-              onClick={() => {
-                update(deleteListCategory(cat.id));
-                onClose();
-              }}
-            >
-              Excluir
-            </button>
-          )}
-          <button type="button" className="btn primary" disabled={!name.trim()} onClick={save}>
-            Salvar
-          </button>
-        </div>
+        <button type="button" className="btn primary block" disabled={!name.trim()} onClick={save}>
+          Salvar
+        </button>
       }
     >
       <Field label="Nome">
@@ -620,7 +621,6 @@ function CategorySheet({ cat, onClose }: { cat: ListCategory | null; onClose: ()
           ))}
         </div>
       </div>
-      {cat && n > 0 && <p className="muted small">Para excluir, mova ou apague as {n} listas desta categoria.</p>}
     </Sheet>
   );
 }

@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.382.0', date: '29/12', items: [
+    '**Categorias, uma janela só** em Finanças, Listas, Notas, Músicas, Notebooks, Cursos e Livros. Nos **3 pontinhos** de cada uma: renomear, **mudar a ordem** e excluir.',
+    '**Criar categoria sem sair do formulário:** toque em **+ Nova** ao guardar um livro, uma música, um notebook ou uma lista.',
+    '**Listas:** agora dá para excluir uma categoria com listas dentro. Você escolhe para qual categoria elas vão.',
+    '**Biblioteca:** as categorias dos cursos e dos livros ficam no **+**, por último, como no resto do app.',
+  ] },
   { version: '0.381.0', date: '29/12', items: [
     'No celular, **abrir crescendo do cartão** chegou em **Listas** e em **Estudos** (notebooks, mapas, cursos, áreas e trilhas): a tela cresce do cartão tocado e volta para ele ao sair, no ponto em que você estava.',
     '**Listas:** o voltar de dentro de uma lista agora leva para **Listas** (antes pulava direto para Notas).',

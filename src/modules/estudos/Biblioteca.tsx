@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { go } from '../../router';
-import { usePageMenu } from '../../PageMenu';
+import { MenuForm, MenuList, useMenuList, usePageMenu } from '../../PageMenu';
+import { CategoriesSheet, countLabel, useCatMenu, type CatGroup } from '../../Categorias';
+import { nameOwner } from '../../categoriasRegras';
 import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, missingBefore, moveItem, newCycle, nextStatus, newNotebook, remainingTopics, topicState, touch, trackPath, trackProgress, type TrackView } from '../../estudos';
 import type { StudyCollection, StudyQuizItem, StudySource } from '../../types';
 import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
-import { Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
+import { afterClose, Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
 import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
 import { courseView, listCourses, markCourseTopic, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
@@ -99,7 +101,8 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
   const livros = useLivros();
   const quero = useQueroAprender(ask, askN);
   useEffect(() => {
-    setExtra(tab === 'aprender' ? quero.extra : undefined);
+    const colCats: WishExtra[] = [{ label: 'Categorias dos cursos', hint: 'As prateleiras da Biblioteca', icon: 'tag', run: () => afterClose(() => setSheet({ kind: 'cats' })), cats: true }];
+    setExtra(tab === 'aprender' ? quero.extra : tab === 'cursos' ? colCats : tab === 'livros' ? livros.extra : undefined);
     return () => setExtra(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
@@ -217,13 +220,14 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
       </li>
     );
   };
+  const colGroup = useColGroup(shown, setSheet);
+  const colMenu = useCatMenu(colGroup);
   // E41: ações secundárias no menu ⋮ da barra de cima.
   usePageMenu(
     tab === 'cursos'
       ? [
           { id: 'importar', label: 'Importar curso', icon: 'download', run: () => go('estudos/importar-curso') },
           { id: 'vista', label: study.libView === 'lista' ? 'Ver em grade' : 'Ver em lista', icon: study.libView === 'lista' ? 'grid' : 'list', run: () => set((s) => ({ ...s, libView: s.libView === 'lista' ? 'grade' : 'lista' })) },
-          { id: 'categoria', label: 'Nova categoria', icon: 'folder', run: () => setSheet({ kind: 'name', id: null }) },
           study.collections.length > 0 && { id: 'organizar', label: 'Organizar categorias', icon: 'sliders', run: () => setOrganizing(true) },
           { id: 'area', label: 'Criar área ou tema', icon: 'plus', run: () => setAreas(true) },
           archived.length > 0 && { id: 'arquivados', label: `Arquivados (${archived.length})`, icon: 'archive', run: () => setShowArchived(true) },
@@ -276,7 +280,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
                 <ul className="list">{items.map((it, i) => row(it, col, i, items.length))}</ul>
               )
             ) : (
-              <p className="muted small">Categoria vazia. Toque em ⋯ › Pôr ou tirar cursos.</p>
+              <p className="muted small">Categoria vazia. Toque em ⋯ › Pôr ou tirar.</p>
             );
             // Sem categorias: só os cartões, sem prateleira.
             if (!col && list.length === 1 && study.collections.length === 0) return <div key={s.id}>{grid ? content : <section className="card">{content}</section>}</div>;
@@ -306,7 +310,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
                     </span>
                   )}
                   {col && (
-                    <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', id: col.id })} aria-label={`Opções de ${col.name}`}>
+                    <button type="button" className="icon-btn st-quiet" onClick={(e) => colMenu.open(e.currentTarget, col.id)} aria-label={`Opções de ${col.name}`} aria-haspopup="menu">
                       <Icon name="more" size={20} />
                     </button>
                   )}
@@ -335,7 +339,8 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
       )}
       {areas && <AreasSheet onClose={() => setAreas(false)} />}
       {doomed && <DeleteDoomed item={doomed} onClose={() => setDoomed(null)} />}
-      {sheet && <CollectionSheets sheet={sheet} setSheet={setSheet} items={shown} />}
+      {sheet && <CollectionSheets sheet={sheet} setSheet={setSheet} items={shown} group={colGroup} />}
+      {colMenu.node}
     </>
   );
 }
@@ -343,85 +348,49 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
 /** Um item que pode entrar numa categoria (as mesmas linhas da Biblioteca). */
 type ColItem = { key: string; name: string; meta: string };
 
-type ColSheet = { kind: 'menu'; id: string } | { kind: 'name'; id: string | null } | { kind: 'items'; id: string } | { kind: 'delete'; id: string } | { kind: 'place'; key: string };
+type ColSheet = { kind: 'cats' } | { kind: 'items'; id: string } | { kind: 'place'; key: string };
 
-/** As fichas das categorias: opções (⋯), nome, escolher itens, excluir e mudar um item de categoria. */
-function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setSheet: (s: ColSheet | null) => void; items: ColItem[] }) {
+/** As categorias dos cursos, para a janela única e para o ⋯ das prateleiras. Depois de criar, já escolhe os cursos dela. */
+function useColGroup(items: ColItem[], setSheet: (s: ColSheet | null) => void): CatGroup {
+  const { study, set } = useStudy();
+  const setCols = (fn: (c: StudyCollection[]) => StudyCollection[]) => set((s) => ({ ...s, collections: fn(s.collections) }));
+  const count = (id: string) => study.collections.find((c) => c.id === id)?.items.filter((k) => items.some((i) => i.key === k)).length ?? 0;
+  return {
+    rows: study.collections.map((c) => ({ id: c.id, name: c.name, meta: countLabel(count(c.id), 'item', 'itens') })),
+    create: (name) => {
+      const n = newCollection(name);
+      setCols((c) => [...c, n]);
+      if (items.length) setSheet({ kind: 'items', id: n.id });
+    },
+    rename: (id, to) => (setCols((c) => renameCollection(c, id, to)), notify('Categoria renomeada')),
+    move: (id, dir) => setCols((c) => moveCollection(c, id, dir)),
+    items: { label: 'Pôr ou tirar', run: (id) => setSheet({ kind: 'items', id }) },
+    remove: (id) => {
+      const n = count(id);
+      return {
+        text: `Só a categoria some. ${n ? `${plural(n, 'item volta', 'itens voltam')} para "Sem categoria", com tudo o que você estudou.` : 'Ela está vazia.'}`,
+        run: () => (setCols((c) => removeCollection(c, id)), notify('Categoria excluída', n ? 'Os cursos continuam na Biblioteca, em "Sem categoria".' : undefined)),
+      };
+    },
+  };
+}
+
+/** As janelas das categorias: a lista delas, escolher os cursos de uma e mudar um curso de categoria. */
+function CollectionSheets({ sheet, setSheet, items, group }: { sheet: ColSheet; setSheet: (s: ColSheet | null) => void; items: ColItem[]; group: CatGroup }) {
   const { study, set } = useStudy();
   const cols = study.collections;
   const close = () => setSheet(null);
   const setCols = (fn: (c: StudyCollection[]) => StudyCollection[]) => set((s) => ({ ...s, collections: fn(s.collections) }));
-  const col = 'id' in sheet && sheet.id ? cols.find((c) => c.id === sheet.id) : undefined;
+  const col = 'id' in sheet ? cols.find((c) => c.id === sheet.id) : undefined;
   const owner = (key: string) => cols.find((c) => c.items.includes(key));
 
-  if (sheet.kind === 'menu' && col) {
-    const i = cols.indexOf(col);
-    const opt = (icon: IconName, label: string, run: () => void, extra = '') => (
-      <button type="button" className={`row st-menu-row ${extra}`} onClick={run}>
-        <Icon name={icon} size={20} />
-        <span className="row-title">{label}</span>
-      </button>
-    );
-    return (
-      <Sheet title={col.name} onClose={close}>
-        <div className="list">
-          {opt('edit', 'Renomear', () => setSheet({ kind: 'name', id: col.id }))}
-          {opt('list', 'Pôr ou tirar cursos', () => setSheet({ kind: 'items', id: col.id }))}
-          {i > 0 && opt('up', 'Subir a categoria', () => (setCols((c) => moveCollection(c, col.id, -1)), close()))}
-          {i < cols.length - 1 && opt('down', 'Descer a categoria', () => (setCols((c) => moveCollection(c, col.id, 1)), close()))}
-          {opt('trash', 'Excluir categoria', () => setSheet({ kind: 'delete', id: col.id }), 'st-danger')}
-        </div>
-      </Sheet>
-    );
-  }
-  if (sheet.kind === 'name') return <NameSheet col={col} onClose={close} onSave={(name) => {
-    if (col) {
-      setCols((c) => renameCollection(c, col.id, name));
-      notify('Categoria renomeada');
-      close();
-    } else {
-      const n = newCollection(name);
-      setCols((c) => [...c, n]);
-      setSheet({ kind: 'items', id: n.id });
-    }
-  }} />;
+  if (sheet.kind === 'cats') return <CategoriesSheet title="Categorias dos cursos" hint={cols.length ? undefined : 'Cada categoria vira uma prateleira da Biblioteca, que abre e fecha com um toque.'} groups={[group]} onClose={close} />;
   if (sheet.kind === 'items' && col) return <ItemsSheet col={col} items={items} owner={owner} onClose={close} onSave={(keys) => {
     const r = setItems(cols, col.id, keys);
     setCols(() => r.cols);
     notify('Categoria salva', r.moved ? `${plural(r.moved, 'item mudou', 'itens mudaram')} de categoria.` : undefined);
     close();
   }} />;
-  if (sheet.kind === 'delete' && col) {
-    const n = col.items.filter((k) => items.some((i) => i.key === k)).length;
-    return (
-      <Sheet
-        title={`Excluir "${col.name}"?`}
-        onClose={close}
-        footer={
-          <div className="btn-row">
-            <button type="button" className="btn soft" onClick={close}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className="btn danger"
-              onClick={() => {
-                setCols((c) => removeCollection(c, col.id));
-                notify('Categoria excluída', 'Os cursos continuam na Biblioteca, em "Sem categoria".');
-                close();
-              }}
-            >
-              Excluir categoria
-            </button>
-          </div>
-        }
-      >
-        <p className="muted" style={{ marginTop: 0 }}>
-          Só a categoria some. {n ? `${plural(n, 'item volta', 'itens voltam')} para "Sem categoria", com tudo o que você estudou.` : 'Ela está vazia.'}
-        </p>
-      </Sheet>
-    );
-  }
   if (sheet.kind === 'place') {
     const it = items.find((i) => i.key === sheet.key);
     const o = owner(sheet.key);
@@ -445,18 +414,15 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
             <Icon name="list" size={20} />
             <span className="row-title">Nenhuma: tirar da categoria</span>
           </button>
-          <button
-            type="button"
-            className="row st-menu-row"
-            onClick={() => {
-              const n = newCollection('Nova categoria', []);
-              setCols((c) => [...placeItem(c, sheet.key, null), { ...n, items: [sheet.key] }]);
-              setSheet({ kind: 'name', id: n.id });
+          <PlaceNew
+            onSave={(name) => {
+              const same = nameOwner(cols, name);
+              if (same) return go(same.id);
+              setCols((c) => [...placeItem(c, sheet.key, null), { ...newCollection(name), items: [sheet.key] }]);
+              notify('Categoria criada', `${it.name} já está nela.`);
+              close();
             }}
-          >
-            <Icon name="plus" size={20} />
-            <span className="row-title">Nova categoria com este item</span>
-          </button>
+          />
         </div>
       </Sheet>
     );
@@ -464,22 +430,17 @@ function CollectionSheets({ sheet, setSheet, items }: { sheet: ColSheet; setShee
   return null;
 }
 
-function NameSheet({ col, onClose, onSave }: { col?: StudyCollection; onClose: () => void; onSave: (name: string) => void }) {
-  const [name, setName] = useState(col && col.name !== 'Nova categoria' ? col.name : '');
+/** "Nova categoria com este item": o nome é escrito no menu pequeno, colado na linha. */
+function PlaceNew({ onSave }: { onSave: (name: string) => void }) {
+  const pop = useMenuList<'nome'>();
   return (
-    <Sheet
-      title={col ? 'Nome da categoria' : 'Nova categoria'}
-      onClose={onClose}
-      footer={
-        <button type="button" className="btn primary block" onClick={() => (name.trim() ? onSave(name.trim()) : notify('Dê um nome à categoria'))}>
-          {col ? 'Salvar' : 'Criar e escolher os itens'}
-        </button>
-      }
-    >
-      <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Idiomas, Software, IA" autoFocus />
-      </Field>
-    </Sheet>
+    <>
+      <button type="button" className="row st-menu-row" aria-haspopup="menu" onClick={(e) => pop.open(e.currentTarget, 'nome')}>
+        <Icon name="plus" size={20} />
+        <span className="row-title">Nova categoria com este item</span>
+      </button>
+      {pop.menu && <MenuList anchor={pop.menu.at} view="nome" label="Nova categoria" rows={[{ title: 'Nova categoria' }, { key: 'nova', node: <MenuForm label="Nome da categoria" button="Criar categoria" onSave={(name) => (pop.close(), afterClose(() => onSave(name)))} /> }]} onClose={pop.dismiss} />}
+    </>
   );
 }
 

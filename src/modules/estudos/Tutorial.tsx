@@ -55,7 +55,7 @@ export const STUDY_STEPS: GuideStep[] = [
       'Em **Meus notebooks**, organize por **categorias** (no **+**) e dê uma **capa** a cada notebook: cor e ícone, em **⋮ › Editar notebook**.',
       'Para levar para fora do app: na capa do notebook, **⋮ › Exportar (PDF ou Word)**. O do Word dá para mudar depois.',
       'Para levar **tudo de Estudos** a outro aparelho num arquivo: **⋮ › Exportar e importar Estudos**. Ele junta com o que já está lá. Com a conta Google ligada, isso já acontece sozinho.',
-      'Em **Biblioteca › Livros**, anexe livros em **PDF ou EPUB** e leia no app: ele guarda a página onde você parou, as **marcas** e o progresso. Os livros ficam em prateleiras por categoria. O arquivo fica só no aparelho; o backup guarda onde você parou.',
+      'Em **Biblioteca › Livros**, anexe livros em **PDF ou EPUB** e leia no app: ele guarda a página onde você parou, as **marcas** e o progresso. Os livros ficam em prateleiras por **categoria** (no **+**). O arquivo fica só no aparelho; o backup guarda onde você parou.',
       'Apostila, exercício ou imagem de um assunto: anexe em **Arquivos desta página**, no notebook. Com a conta Google ligada, aparecem nos outros aparelhos.',
     ],
     to: 'Abrir a Biblioteca',

@@ -2029,20 +2029,15 @@ button.row {
   align-items: center;
   gap: 4px;
 }
-.cat-names {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* E98: a janela única de categorias (`src/Categorias.tsx`): a linha inteira abre o menu, colado no ⋮. */
+.cat-list { margin-bottom: 12px; }
+.cat-list .row { cursor: pointer; }
+.cat-list .row > .icon { flex: none; color: var(--muted); }
+.menu-list .menu-r:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
 }
-.cat-names li {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.cat-names input,
 .cat-add input {
   flex: 1;
   min-width: 0;
