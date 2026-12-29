@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.384.0', date: '29/12', items: [
+    '**As mesmas palavras no app todo:** **Excluir** some de vez, **Tirar** só sai daquele lugar, **Arquivar** guarda e **Desarquivar** traz de volta. Saíram Apagar, Remover e Restaurar dos botões.',
+    '**Um jeito só de perguntar antes de excluir**, dizendo o que acontece depois: contas, produtos dos Preços, notebooks e páginas, materiais, músicas, trilhas, ciclos, mapas e temas.',
+    '**Foco:** excluir uma sessão do histórico agora pergunta antes.',
+    '**Destravar:** depois de abrir **Coisa para agora** pelo **+**, o voltar do celular responde no primeiro toque.',
+  ] },
   { version: '0.383.0', date: '29/12', items: [
     '**Voltar do celular corrigido:** ao abrir algo pelo **+** (nova despesa, novo notebook, nova lista…), um toque no voltar **fecha só a janela**. Antes, ele também saía da tela.',
     '**Menus pequenos em mais lugares:** opções de um **aviso do sino** (com a hora em que ele volta), destino de cada linha no **Despejar** e **Trocar o de hoje** nas Rotinas.',

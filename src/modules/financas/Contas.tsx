@@ -12,7 +12,7 @@ import { ACCOUNT_COLORS, accountBalance, accountMoves, addAccount, addTransfer, 
 import { cardUsed, getInvoice, openInvoiceMonth } from '../../finance';
 import type { BankAccount, VoucherCard } from '../../types';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
-import { Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Progress, Segmented, Sheet, Toggle, type IconName } from '../../ui';
+import { ask, Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Progress, Segmented, Sheet, Toggle, type IconName } from '../../ui';
 import { Cols } from '../../Cols';
 import { quickCategories } from '../../finWidgets';
 import { usePageMenu } from '../../PageMenu';
@@ -200,7 +200,6 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
   const [kind, setKind] = useState<BankAccount['kind']>(account?.kind ?? 'banco');
   const [color, setColor] = useState(account?.color ?? ACCOUNT_COLORS[data.accounts.length % ACCOUNT_COLORS.length]);
   const [cents, setCents] = useState(0);
-  const [confirmDel, setConfirmDel] = useState(false);
   const [error, setError] = useState('');
   function save() {
     if (!name.trim()) return setError(kind === 'dinheiro' ? 'Dê um nome (ex.: Carteira).' : 'Dê um nome (ex.: Nubank, PicPay).');
@@ -209,6 +208,12 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
       update((d) => addAccount(d, newAccount({ name, kind, color, balance: cents / 100 })));
       notify('Conta cadastrada', `${name.trim()} · ${formatMoney(cents / 100)}`);
     }
+    onClose();
+  }
+  async function del() {
+    if (!account || !(await ask(`Excluir ${account.name}?`, { text: 'As despesas, entradas e caixinhas ligadas a ela continuam, só que sem conta.' }))) return;
+    update((d) => removeAccount(d, account.id));
+    notify('Conta excluída', account.name);
     onClose();
   }
   return (
@@ -243,24 +248,11 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
           ))}
         </div>
       </div>
-      {account &&
-        (confirmDel ? (
-          <div className="preview-box">
-            <span className="small">Excluir {account.name}? As despesas, entradas e caixinhas ligadas a ela continuam, só que sem conta.</span>
-            <div className="acc-actions">
-              <button type="button" className="btn" onClick={() => setConfirmDel(false)}>
-                Cancelar
-              </button>
-              <button type="button" className="btn danger" onClick={() => (update((d) => removeAccount(d, account.id)), notify('Conta excluída', account.name), onClose())}>
-                <Icon name="trash" size={18} /> Excluir
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" className="link red" onClick={() => setConfirmDel(true)}>
-            Excluir conta
-          </button>
-        ))}
+      {account && (
+        <button type="button" className="link red" onClick={del}>
+          Excluir conta
+        </button>
+      )}
     </Sheet>
   );
 }

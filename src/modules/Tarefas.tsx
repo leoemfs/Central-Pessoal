@@ -84,7 +84,7 @@ export function TasksPanel({ filter, onEdit }: { filter: TodoFilter; onEdit: (t:
             style={{ marginTop: 8 }}
             onClick={async () => (await ask(doneCount === 1 ? 'Excluir a tarefa concluída?' : `Excluir as ${doneCount} tarefas concluídas?`, { text: 'Combinados, entregas e passos continuam na origem.' })) && update((d) => ({ ...d, tasks: d.tasks.filter((t) => !t.done) }))}
           >
-            Limpar tarefas concluídas
+            Excluir tarefas concluídas
           </button>
         )}
       </section>

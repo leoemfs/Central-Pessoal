@@ -23,6 +23,8 @@ function ChallengeSheet({ start, onClose }: { start: MetaChallenge; onClose: () 
   const { data, update } = useStore();
   const [c, setC] = useState(start);
   const isNew = !data.metaChallenges.some((x) => x.id === start.id);
+  // Sugestão do app só sai do banco (dá para trazer de volta); a sua some de vez.
+  const sugestao = DEFAULT_CHALLENGES.some((x) => x.id === start.id);
   const save = () => {
     if (!c.text.trim()) return notify('Falta o texto', 'Escreva o desafio do seu jeito.');
     update((d) => saveChallenge(d, c));
@@ -34,7 +36,7 @@ function ChallengeSheet({ start, onClose }: { start: MetaChallenge; onClose: () 
       onClose={onClose}
       footer={
         <div className="btn-row">
-          {!isNew && <button type="button" className="btn danger" onClick={async () => { if (!(await ask(`Tirar "${start.text}" do banco?`, { text: DEFAULT_CHALLENGES.some((x) => x.id === c.id) ? 'Dá para trazer de volta no fim do banco, com o texto original.' : 'Este desafio é seu: não dá para trazer de volta.', yes: 'Tirar' }))) return; update((d) => removeChallenge(d, c.id)); onClose(); notify('Desafio tirado'); }}>Tirar</button>}
+          {!isNew && <button type="button" className="btn danger" onClick={async () => { if (!(await (sugestao ? ask(`Tirar "${start.text}" do banco?`, { text: 'Dá para trazer de volta no fim do banco, com o texto original.', yes: 'Tirar' }) : ask(`Excluir "${start.text}"?`, { text: 'Este desafio é seu: não dá para trazer de volta.' })))) return; update((d) => removeChallenge(d, c.id)); onClose(); notify(sugestao ? 'Desafio tirado' : 'Desafio excluído'); }}>{sugestao ? 'Tirar' : 'Excluir'}</button>}
           <button type="button" className="btn primary" onClick={save}>Salvar</button>
         </div>
       }

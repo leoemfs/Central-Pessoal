@@ -109,9 +109,9 @@ export function VoceSabe() {
                     label={`Opções: ${f.text}`}
                     items={[
                       { id: 'corrigir', label: 'run' in f.edit ? (f.text.startsWith('Não') ? 'Mudar para "Gostei"' : 'Mudar para "Não é para mim"') : 'Corrigir', icon: 'edit' },
-                      { id: 'apagar', label: 'Apagar', icon: 'trash', danger: true },
+                      { id: 'excluir', label: 'Excluir', icon: 'trash', danger: true },
                     ]}
-                    onPick={(id) => (id === 'apagar' ? change(f.erase, 'Apagado', f.text) : fix(f))}
+                    onPick={(id) => (id === 'excluir' ? change(f.erase, 'Excluído', f.text) : fix(f))}
                   />
                 </li>
               ))}

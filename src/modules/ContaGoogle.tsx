@@ -118,11 +118,11 @@ function CalendarSection({ settings, status, count, onMessage }: { settings: { o
 
   async function turnOff() {
     if (!(await ask('Desligar os lembretes no Google Agenda?', { yes: 'Desligar', safe: true }))) return;
-    const remove = await ask('Apagar também o que já está no Google?', { text: 'A agenda "MyKhaos" do Google Agenda e a lista "MyKhaos" do Google Tarefas. Os lembretes são desligados de qualquer jeito.', yes: 'Apagar', no: 'Manter lá' });
+    const remove = await ask('Excluir também o que já está no Google?', { text: 'A agenda "MyKhaos" do Google Agenda e a lista "MyKhaos" do Google Tarefas. Os lembretes são desligados de qualquer jeito.', no: 'Manter lá' });
     setWorking(true);
     await disableCalendar(remove);
     setWorking(false);
-    onMessage({ tone: 'green', text: remove ? 'Lembretes desligados; agenda e lista "MyKhaos" apagadas.' : 'Lembretes desligados.' });
+    onMessage({ tone: 'green', text: remove ? 'Lembretes desligados; agenda e lista "MyKhaos" excluídas.' : 'Lembretes desligados.' });
   }
 
   return (

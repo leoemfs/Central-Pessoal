@@ -5,7 +5,7 @@ import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
 import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
-import { afterClose, Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { afterClose, ask, Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { countNodes } from '../../mapas';
 import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
@@ -685,7 +685,6 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { notebook: StudyNotebook; page: StudyPage | null; parentId: string | null; onClose: () => void; onSave: (name: string, parentId: string | null) => void; onDelete?: () => void }) {
   const [name, setName] = useState(page?.name ?? '');
   const [parent, setParent] = useState(parentId ?? '');
-  const [confirm, setConfirm] = useState(false);
   const kids = page ? notebook.pages.filter((p) => p.parentId === page.id).length : 0;
   const tops = notebook.pages.filter((p) => !p.parentId && p.id !== page?.id);
   return (
@@ -698,13 +697,13 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
             <button
               type="button"
               className="btn danger"
-              onClick={() => {
-                if (!confirm) return setConfirm(true);
+              onClick={async () => {
+                if (!(await ask(page?.name ? `Excluir "${page.name}"?` : 'Excluir esta página?', { text: `${kids ? `${plural(kids, 'subpágina some', 'subpáginas somem')} junto` : 'O que está escrito nela some'}, e não dá para desfazer.` }))) return;
                 onDelete();
                 onClose();
               }}
             >
-              {confirm ? (kids ? `Excluir com ${plural(kids, 'subpágina', 'subpáginas')}` : 'Confirmar exclusão') : 'Excluir'}
+              Excluir
             </button>
           )}
           <button

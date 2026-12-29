@@ -26,7 +26,7 @@ export const DESTRAVAR_STEPS: GuideStep[] = [
     title: 'Despejar a cabeça',
     text: [
       'Em **Despejar**, escreva uma coisa por linha, sem organizar. Depois, com calma, cada linha vira **Tarefa**, **Nota** ou **Agora**.',
-      'A ficha ao lado é um palpite: tocar nela já manda para lá. Tocar no texto mostra todas as opções; deslizar para a esquerda apaga.',
+      'A ficha ao lado é um palpite: tocar nela já manda para lá. Tocar no texto mostra todas as opções; deslizar para a esquerda exclui.',
     ],
     to: 'Abrir o Despejar',
     go: 'despejar',

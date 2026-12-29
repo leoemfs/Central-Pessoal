@@ -132,7 +132,7 @@ type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: '
 const bookMenu = (b: StudyBook): MenuEntry[] => [
   { id: 'ler', label: 'Ler', icon: 'book' },
   { id: 'editar', label: 'Editar', icon: 'edit' },
-  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true, ask: { title: `Excluir "${b.title}"?`, text: 'Sai da estante com o progresso e as marcas, e o arquivo é apagado deste aparelho.' } },
+  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true, ask: { title: `Excluir "${b.title}"?`, text: 'Sai da estante com o progresso e as marcas, e o arquivo some deste aparelho.' } },
 ];
 
 /** Aba Livros: devolve as fichas (bloco preso do topo), a estante e as ações do ⋮. */

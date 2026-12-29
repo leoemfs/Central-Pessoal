@@ -201,7 +201,7 @@ export function WatchSheet({ listId, item, shared, openAfter, onClose }: { listI
         <div className="btn-row">
           {item && (
             <button type="button" className="btn danger" onClick={del}>
-              Remover
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" disabled={!finalName || badLink} onClick={save}>

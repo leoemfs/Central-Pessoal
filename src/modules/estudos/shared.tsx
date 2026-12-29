@@ -6,7 +6,7 @@ import { useStore } from '../../store';
 import { go } from '../../router';
 import type { SourceKind, StudyData, StudyNotebook, StudySource, StudyStatus } from '../../types';
 import { isHidden, library, newMap, newNotebook, SOURCE_KINDS, sourceKind, STATUS_LABEL, touch, trackPath, type Library, type TrackView } from '../../estudos';
-import { Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
+import { ask, Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
 import { fromBranches } from '../../mapas';
 import { formatDate, todayISO, uid } from '../../utils';
 import { appName, parseVideoLink } from '../../videoLink';
@@ -204,7 +204,6 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
   const [cat, setCat] = useState(notebook?.cat && study.nbCats.includes(notebook.cat) ? notebook.cat : '');
   const [color, setColor] = useState(notebook?.color ?? '');
   const [icon, setIcon] = useState(notebook?.icon ?? '');
-  const [confirm, setConfirm] = useState(false);
   function save() {
     if (!name.trim()) return notify('Dê um nome ao notebook');
     const now = nowISO();
@@ -220,9 +219,9 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
     notify('Notebook criado', track ? 'Cada tópico da trilha virou uma página.' : undefined);
     go(`estudos/notebook/${nb.id}`);
   }
-  function del() {
+  async function del() {
     if (!notebook) return;
-    if (!confirm) return setConfirm(true);
+    if (!(await ask(`Excluir "${notebook.name}"?`, { text: `${notebook.pages.length ? 'As páginas dele somem junto, e não dá para desfazer. ' : ''}Materiais, mapas e ciclos continuam guardados.` }))) return;
     set((s) => ({
       ...s,
       notebooks: s.notebooks.filter((n) => n.id !== notebook.id),
@@ -242,7 +241,7 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
         <div className="btn-row">
           {notebook && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>
@@ -306,7 +305,6 @@ export function SourceSheet({ onClose, onSaved, source, preset, notebookId }: { 
   const [kind, setKind] = useState<SourceKind>(source?.kind ?? preset?.kind ?? 'site');
   const [note, setNote] = useState(source?.note ?? '');
   const [nbs, setNbs] = useState<string[]>(source?.notebookIds ?? (notebookId ? [notebookId] : []));
-  const [confirm, setConfirm] = useState(false);
   const [watched, setWatched] = useState<string | null>(source?.watchedAt ?? null);
   // M70: link do YouTube vira card; o título vem sozinho quando o navegador deixa.
   const video = parseVideoLink(url);
@@ -326,9 +324,9 @@ export function SourceSheet({ onClose, onSaved, source, preset, notebookId }: { 
     onClose();
     if (!source) notify('Material guardado', nbs.length ? 'Ligado ao notebook.' : 'Está em Biblioteca › Materiais.');
   }
-  function del() {
+  async function del() {
     if (!source) return;
-    if (!confirm) return setConfirm(true);
+    if (!(await ask(`Excluir "${source.title}"?`, { text: source.notebookIds.length ? 'Sai também dos notebooks em que ele aparece.' : undefined }))) return;
     set((s) => ({
       ...s,
       sources: s.sources.filter((x) => x.id !== source.id),
@@ -345,7 +343,7 @@ export function SourceSheet({ onClose, onSaved, source, preset, notebookId }: { 
         <div className="btn-row">
           {source && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>
@@ -504,7 +502,6 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
   const [name, setName] = useState(mine?.name ?? '');
   const [desc, setDesc] = useState(mine?.desc ?? '');
   const [topics, setTopics] = useState(mine ? mine.topics.map((t) => t.name).join('\n') : '');
-  const [confirm, setConfirm] = useState(false);
   const used = mine ? study.cycles.some((c) => c.trackId === mine.id) : false;
   function save() {
     const lines = topics.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -520,10 +517,10 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
       go(`estudos/trilha/${t.id}`);
     }
   }
-  function del() {
+  async function del() {
     if (!mine) return;
     if (used) return notify('Esta trilha tem ciclos', 'Exclua os ciclos dela antes, em Ciclos.');
-    if (!confirm) return setConfirm(true);
+    if (!(await ask(`Excluir a trilha "${mine.name}"?`, { text: 'Os notebooks ligados a ela continuam.' }))) return;
     set((s) => ({ ...s, tracks: s.tracks.filter((x) => x.id !== mine.id), notebooks: s.notebooks.map((n) => (n.trackId === mine.id ? { ...n, trackId: null } : n)) }));
     onClose();
     notify('Trilha excluída');
@@ -537,7 +534,7 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
         <div className="btn-row">
           {mine && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>

@@ -300,15 +300,15 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
             {(data.health.naps[day] ?? []).map((n, i) => (
               <li key={`${n.start}-${i}`} className="row">
                 <span className="row-body tabular">{n.start} → {n.end} · {fmtNap(napLength(n))}</span>
-                <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo apagado', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
+                <button type="button" className="btn ghost small" aria-label={`Excluir o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo excluído', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
               </li>
             ))}
           </ul>
         </div>
       )}
       {existing && (
-        <button type="button" className="btn soft block danger" onClick={() => { update(removeSleep(day)); notify('Noite apagada', `${existing.bed} → ${existing.wake}`, { action: { label: 'Desfazer', fn: () => update(sleepBack(day, existing)) } }); onClose(); }}>
-          Apagar este registro
+        <button type="button" className="btn soft block danger" onClick={() => { update(removeSleep(day)); notify('Noite excluída', `${existing.bed} → ${existing.wake}`, { action: { label: 'Desfazer', fn: () => update(sleepBack(day, existing)) } }); onClose(); }}>
+          Excluir este registro
         </button>
       )}
     </Sheet>
@@ -624,7 +624,7 @@ function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
             <li key={`${n.start}-${i}`} className="row">
               <span className="tile-icon small"><Icon name="sun" size={18} /></span>
               <span className="row-body tabular">Cochilo {n.start} → {n.end} · {fmtNap(napLength(n))}</span>
-              <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo apagado', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
+              <button type="button" className="btn ghost small" aria-label={`Excluir o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo excluído', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
             </li>
           ))}
         </ul>
@@ -833,9 +833,9 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
   };
   const erase = async () => {
     const next = data.health.diet.activeId === p.id ? data.health.diet.plans.find((x) => x.id !== p.id) : null;
-    if (!(await ask(`Apagar "${initial.name}"?`, { text: `As refeições dele somem, e não dá para desfazer. As marcações antigas continuam no Histórico.${next ? ` O plano em uso passa a ser "${next.name}".` : ''}`, yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir "${initial.name}"?`, { text: `As refeições dele somem, e não dá para desfazer. As marcações antigas continuam no Histórico.${next ? ` O plano em uso passa a ser "${next.name}".` : ''}` }))) return;
     update(removePlan(p.id));
-    notify('Plano apagado');
+    notify('Plano excluído');
     onClose();
   };
   return (
@@ -927,7 +927,7 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
       {pickMeal && <RecipePicker meal={pickMeal} onToggle={(id) => setMeal(pickMeal.id, toggleRecipe(pickMeal, id))} onClose={() => setPicker(null)} />}
       {!isNew && (
         <button type="button" className="btn soft block danger" onClick={erase}>
-          Apagar este plano
+          Excluir este plano
         </button>
       )}
     </Sheet>
@@ -1265,9 +1265,9 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
   const duration: 'continuo' | 'dias' | 'data' = m.forDays ? 'dias' : m.end ? 'data' : 'continuo';
   const erase = async () => {
     const live = m.end === null || m.end >= today;
-    if (!(await ask(`Apagar "${initial.name}"?`, { text: `O histórico das doses some junto, e não dá para desfazer.${live ? ' Para guardar o histórico, use "Encerrar hoje".' : ''}`, yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir "${initial.name}"?`, { text: `O histórico das doses some junto, e não dá para desfazer.${live ? ' Para guardar o histórico, use "Encerrar hoje".' : ''}` }))) return;
     update(removeMed(m.id));
-    notify('Remédio apagado');
+    notify('Remédio excluído');
     onClose();
   };
   return (
@@ -1411,7 +1411,7 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
           {(m.end === null || m.end >= today) && (
             <button type="button" className="btn soft" onClick={() => { update(endMed(m.id, today)); notify('Tratamento encerrado', `${m.name} sai do Hoje a partir de amanhã.`); onClose(); }}>Encerrar hoje</button>
           )}
-          <button type="button" className="btn soft danger" onClick={erase}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1556,9 +1556,9 @@ function ApptSheet({ initial, onClose, onRoutine }: { initial: Appointment; onCl
     onClose();
   };
   const erase = async () => {
-    if (!(await ask(`Apagar "${apptTitle(initial)}"?`, { text: initial.date && !initial.done ? 'Sai da Agenda também, e não dá para desfazer.' : 'Não dá para desfazer.', yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir "${apptTitle(initial)}"?`, { text: initial.date && !initial.done ? 'Sai da Agenda também, e não dá para desfazer.' : 'Não dá para desfazer.' }))) return;
     update(removeAppt(a.id, today));
-    notify('Apagado', apptTitle(initial));
+    notify('Excluído', apptTitle(initial));
     onClose();
   };
   return (
@@ -1640,7 +1640,7 @@ function ApptSheet({ initial, onClose, onRoutine }: { initial: Appointment; onCl
           {a.routineId && routines.find((r) => r.id === a.routineId) && (
             <button type="button" className="btn soft" onClick={() => onRoutine(routines.find((r) => r.id === a.routineId)!)}>Ver check-up</button>
           )}
-          <button type="button" className="btn soft danger" onClick={erase}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1660,9 +1660,9 @@ function RoutineSheet({ initial, onClose, onBook }: { initial: CheckupRoutine; o
     onClose();
   };
   const erase = async () => {
-    if (!(await ask(`Apagar "${initial.label}"?`, { text: 'O app para de lembrar quando marcar de novo. As consultas já anotadas continuam no histórico.', yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir "${initial.label}"?`, { text: 'O app para de lembrar quando marcar de novo. As consultas já anotadas continuam no histórico.' }))) return;
     update(removeRoutine(r.id, today));
-    notify('Check-up apagado');
+    notify('Check-up excluído');
     onClose();
   };
   return (
@@ -1687,7 +1687,7 @@ function RoutineSheet({ initial, onClose, onBook }: { initial: CheckupRoutine; o
       {!isNew && (
         <div className="btn-row">
           {st.state !== 'marcado' && <button type="button" className="btn primary" onClick={() => { update(saveRoutine(final(), today)); onBook(final()); }}>Marcar consulta</button>}
-          <button type="button" className="btn soft danger" onClick={erase}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1814,9 +1814,9 @@ function BodySheet({ initial, onClose }: { initial: BodyEntry; onClose: () => vo
     onClose();
   };
   const erase = async () => {
-    if (!(await ask(`Apagar a medição de ${formatDate(initial.date)}?`, { text: 'Os valores deste dia saem do gráfico, e não dá para desfazer.', yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir a medição de ${formatDate(initial.date)}?`, { text: 'Os valores deste dia saem do gráfico, e não dá para desfazer.' }))) return;
     update(removeBodyEntry(initial.id));
-    notify('Medição apagada');
+    notify('Medição excluída');
     onClose();
   };
   return (
@@ -1832,7 +1832,7 @@ function BodySheet({ initial, onClose }: { initial: BodyEntry; onClose: () => vo
         ))}
       </div>
       {!isNew && (
-        <button type="button" className="btn soft block danger" onClick={erase}>Apagar esta medição</button>
+        <button type="button" className="btn soft block danger" onClick={erase}>Excluir esta medição</button>
       )}
     </Sheet>
   );

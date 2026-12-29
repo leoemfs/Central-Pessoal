@@ -207,7 +207,7 @@ function ExerciseInfo({ ex, side = false }: { ex: Exercise; side?: boolean }) {
       return { ...d, exerciseVideos: v };
     });
     setLink(url);
-    notify(url ? 'Vídeo salvo' : 'Vídeo removido', ex.name);
+    notify(url ? 'Vídeo salvo' : 'Vídeo tirado', ex.name);
   }
   const field = edit && (
     <label className="field">

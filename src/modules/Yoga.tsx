@@ -127,7 +127,7 @@ export function PoseSheet({ id, onClose }: { id: string; onClose: () => void }) 
       return { ...d, exerciseVideos: v };
     });
     setLink(url);
-    notify(url ? 'Vídeo salvo' : 'Vídeo removido', p.name);
+    notify(url ? 'Vídeo salvo' : 'Vídeo tirado', p.name);
   }
   return (
     <Sheet title={p.name} onClose={onClose}>

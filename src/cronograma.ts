@@ -252,7 +252,7 @@ export function studyStreak(s: StudyData, today: string): number {
 export function slotTitle(s: StudyData, lib: Library, x: StudySlot): { title: string; sub: string } {
   const topic = x.topicId ? lib.topic(x.topicId) : undefined;
   const cycle = x.cycleId ? s.cycles.find((c) => c.id === x.cycleId) : undefined;
-  return { title: topic?.name ?? (x.title || 'Estudo livre'), sub: cycle?.name ?? (x.topicId ? 'Ciclo removido' : 'Livre') };
+  return { title: topic?.name ?? (x.title || 'Estudo livre'), sub: cycle?.name ?? (x.topicId ? 'Ciclo excluído' : 'Livre') };
 }
 
 // ---------- Agenda ----------

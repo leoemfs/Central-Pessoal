@@ -8,7 +8,7 @@ import {
 import { slug } from '../../estudosCatalogo';
 import { parseVideoLink } from '../../videoLink';
 import { reasonBack } from '../../desfazer';
-import { Chips, Field, Icon, notify, Sheet, type IconName } from '../../ui';
+import { ask, Chips, Field, Icon, notify, Sheet, type IconName } from '../../ui';
 import { formatDMY, todayISO, toISO, uid } from '../../utils';
 import { BookSheet } from './Livros';
 import { AddSheet } from './Semana';
@@ -286,7 +286,6 @@ export function WishSheet({ wish, cat: start, onClose, onSaved, onDeleted }: { w
   const [why, setWhy] = useState(wish?.why ?? '');
   const [book, setBook] = useState(wish?.book ?? '');
   const [url, setUrl] = useState(wish?.url ?? '');
-  const [confirm, setConfirm] = useState(false);
   function save() {
     if (!title.trim()) return notify('Escreva o que você quer aprender');
     const same = findWish(study, title, wish?.id);
@@ -297,12 +296,13 @@ export function WishSheet({ wish, cat: start, onClose, onSaved, onDeleted }: { w
     onSaved?.();
     notify(wish ? 'Tema salvo' : 'Tema guardado');
   }
-  function del() {
+  async function del() {
     if (!wish) return;
-    if (!confirm) return setConfirm(true);
+    const fica = wish.notebookId && study.notebooks.some((n) => n.id === wish.notebookId) ? 'O notebook dele continua em Meus notebooks.' : undefined;
+    if (!(await ask(`Excluir "${wish.title}"?`, { text: fica }))) return;
     set((s) => removeWish(s, wish.id));
     (onDeleted ?? onClose)();
-    notify('Tema excluído', wish.notebookId && study.notebooks.some((n) => n.id === wish.notebookId) ? 'O notebook dele continua em Meus notebooks.' : undefined);
+    notify('Tema excluído', fica);
   }
   return (
     <Sheet
@@ -312,7 +312,7 @@ export function WishSheet({ wish, cat: start, onClose, onSaved, onDeleted }: { w
         <div className="btn-row">
           {wish && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>
@@ -394,10 +394,10 @@ function ReasonsSheet({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label={`Apagar ${c}`}
+                  aria-label={`Excluir ${c}`}
                   onClick={() => {
                     set((s) => removeReason(s, c));
-                    notify('Motivo apagado', study.wishes.some((w) => w.cat === c) ? 'Os temas dele continuam em Todos.' : undefined, { action: { label: 'Desfazer', fn: () => set(reasonBack(c, study)) } });
+                    notify('Motivo excluído', study.wishes.some((w) => w.cat === c) ? 'Os temas dele continuam em Todos.' : undefined, { action: { label: 'Desfazer', fn: () => set(reasonBack(c, study)) } });
                   }}
                 >
                   <Icon name="trash" size={16} />

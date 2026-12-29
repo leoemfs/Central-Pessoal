@@ -66,6 +66,7 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
 ### Visual
 - [ ] **Confirmação (C26, 23/12):** nunca `confirm` do navegador; usar `await ask('Excluir "X"?', { text, yes })` de `src/ui.tsx`. Título = a pergunta; `text` = o que acontece depois; botão com o nome da ação; vermelho no que apaga ou substitui dados, `safe: true` no resto.
 - [ ] **Apagar nunca é um toque sem volta (C44, 29/12):** tem histórico ou leva outras coisas junto → **pergunta** (`ask`, dizendo o que acontece depois); é pequeno (uma linha, uma etiqueta) → apaga e o aviso traz **Desfazer**, que devolve no lugar de antes (`putBack` em `src/desfazer.ts`).
+- [ ] **Palavras das ações (E98 parte 3, 29/12):** **Excluir** = some de vez (aviso "X excluído"); **Tirar** = sai daqui, mas continua existindo, ou é uma linha de um formulário que só vale depois do Salvar; **Arquivar / Desarquivar** = guarda e traz de volta. Nunca Apagar, Remover, Deletar nem Restaurar em botão, aviso ou pergunta. A confirmação é sempre `ask` (ou a pergunta no próprio menu ⋮): nada de botão que vira "Confirmar".
 - [ ] Preto, verde (cor de destaque) e cartões; componentes de `src/ui.tsx` (Sheet, Fullscreen, MoneyInput, Segmented, Toggle, Progress, notify…).
 - [ ] **Ícones seguem o tema** (Clássico ou Flat, Colorido ou Monocromático): ícone de módulo com `data-mod="<módulo>"`; item que veio de outro módulo usa a cor desse módulo (ex.: Próximos).
 - [ ] Lista de opções no formato das Configurações (`set-group`/`set-row`) quando for uma lista de itens para abrir.

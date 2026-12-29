@@ -195,7 +195,7 @@ function IncomeScopeSheet({ mode, onPick, onClose }: { mode: 'edit' | 'delete'; 
       <div className="scope-options">
         <button type="button" onClick={() => onPick('one')}>
           <strong>Somente este mês</strong>
-          <span className="muted small">{mode === 'edit' ? 'Os outros meses continuam iguais.' : 'Remove só esta entrada.'}</span>
+          <span className="muted small">{mode === 'edit' ? 'Os outros meses continuam iguais.' : 'Exclui só esta entrada.'}</span>
         </button>
         <button type="button" onClick={() => onPick('next')}>
           <strong className={mode === 'delete' ? 'red' : undefined}>Este e os próximos meses</strong>

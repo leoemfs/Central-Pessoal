@@ -13,7 +13,7 @@ import { PETS } from '../jornada/catalog';
 import { REWARDS } from '../journey';
 import { metodoById } from '../metodos';
 import { MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
-import { go, navigate, useSubAction } from '../router';
+import { go, goReplace, navigate, useSubAction } from '../router';
 import { isHidden } from '../setup';
 import { useStore } from '../store';
 import type { Destravar } from '../types';
@@ -58,10 +58,11 @@ function useModule(route: ViewProps['route'], section: string, actions: Record<s
       {open === 'guia' && <DestravarGuideSheet onClose={() => setOpen(null)} />}
       {open === 'menu' && (
         <Sheet title="Criar" onClose={() => setOpen(null)}>
+          {/* C47: ação da própria tela troca no lugar, senão ela entra duas vezes na trilha do voltar. */}
           <div className="quick-list">
             <EscreverLinha onOpen={() => setOpen(null)} />
             {items.map((it) => (
-              <button key={it.to} type="button" className="tile" onClick={() => (setOpen(null), go(it.to))}>
+              <button key={it.to} type="button" className="tile" onClick={() => (setOpen(null), it.to.startsWith(`${section}/`) ? goReplace(it.to) : go(it.to))}>
                 <span className="tile-icon"><Icon name={it.icon} /></span>
                 <span className="tile-text"><strong>{it.title}</strong><span className="muted">{it.hint}</span></span>
                 <Icon name="right" size={18} />
@@ -489,7 +490,7 @@ export function DespejarPage({ route }: ViewProps) {
   const drop = (x: Destravar['dump'][number]) => {
     update((d) => removeDump(d, x.id));
     pop.close();
-    notify('Apagado', x.text, { action: { label: 'Desfazer', fn: () => update((d) => addDump(d, x.text, x.id, x.createdAt)) } });
+    notify('Excluído', x.text, { action: { label: 'Desfazer', fn: () => update((d) => addDump(d, x.text, x.id, x.createdAt)) } });
   };
 
   return (
@@ -521,7 +522,7 @@ export function DespejarPage({ route }: ViewProps) {
               );
             })}
           </ul>
-          <p className="muted small ds-count">Toque no texto para outros destinos. Deslize para apagar.</p>
+          <p className="muted small ds-count">Toque no texto para outros destinos. Deslize para excluir.</p>
         </>
       )}
       {pop.menu && open && (
@@ -532,7 +533,7 @@ export function DespejarPage({ route }: ViewProps) {
           rows={[
             { title: open.text },
             ...dests.map((k): MenuRow => ({ icon: DEST_ICON[k], label: DEST_LABEL[k], end: DEST_HINT[k], run: () => send(open, k) })),
-            { icon: 'trash', label: 'Apagar', danger: true, run: () => drop(open) },
+            { icon: 'trash', label: 'Excluir', danger: true, run: () => drop(open) },
           ]}
           onClose={pop.dismiss}
         />
