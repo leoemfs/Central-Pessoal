@@ -117,6 +117,8 @@ const COMECO: [TipoVoz, RegExp][] = [
   ['despesa', /^\s*(?:nova\s+)?(?:despesa|gasto|compra)\b\s*[:,–-]?\s*(?:de\s+)?/],
   ['receita', /^\s*(?:nova\s+)?(?:receita|entrada)\b\s*[:,–-]?\s*(?:de\s+)?/],
 ];
+/** Começou com "nota" ou "anotar": é nota porque a pessoa quis, não porque o app não entendeu. */
+export const pediuNota = (frase: string) => COMECO[0][1].test(semAcento(frase));
 const VERBO_GASTO = /\b(?:eu\s+)?(?:ja\s+)?(?:gastei|paguei|comprei|torrei)\b/;
 const VERBO_ENTRADA = /\b(?:eu\s+)?(?:recebi|ganhei|entrou|entraram|caiu|cairam)\b/;
 const BEBI = /\b(?:eu\s+)?(?:bebi|tomei|beber)\b/;

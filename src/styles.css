@@ -21146,6 +21146,7 @@ button.row-link {
 
 /* ---------- M47: segurar o + e falar ---------- */
 .tb-plus,
+.voz-plus,
 .fab {
   touch-action: none;
   -webkit-touch-callout: none;
@@ -21297,6 +21298,144 @@ button.row-link {
 }
 .voz-rows dd.miss {
   color: var(--orange, #f97316);
+}
+/* M88: tutorial da voz (passo na barra, treino e frases que eu entendo). */
+.voz-frases {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.coach-mic {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.coach-mic .icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent-text);
+}
+.coach-mic b {
+  color: var(--text);
+}
+.treino-nota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.fullscreen.treino .iv-body > p,
+.treino-p {
+  margin: 0;
+}
+.treino-nota .icon {
+  flex: none;
+}
+.treino-erro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--orange-soft);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.treino-erro b {
+  color: var(--orange-text);
+}
+.treino-diga {
+  padding: 20px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.treino-diga.small {
+  padding: 14px 16px;
+  font-size: 1.1rem;
+}
+.treino-diga b,
+.treino-frase b {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.fullscreen.treino .iv-body > * {
+  flex-shrink: 0;
+}
+/* O + do treino fica no lugar e no tamanho do + da barra. */
+.iv-foot.treino-pe {
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.iv-foot.treino-pe > .btn {
+  flex: none;
+}
+.voz-plus {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  cursor: pointer;
+}
+body.bar-labels .voz-plus {
+  width: 66px;
+  height: 66px;
+}
+.treino-grupo h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 8px;
+  font-size: 0.98rem;
+}
+.treino-grupo h3 .icon {
+  color: var(--accent-text);
+}
+.treino-grupo .set-group {
+  margin-bottom: 0;
+}
+.treino-grupo .set-row {
+  width: 100%;
+  min-height: 46px;
+  padding-block: 8px;
+}
+.treino-frase {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* M56.1: notas em áudio (player, gravador e a linha nos cartões). */
 .au-player {

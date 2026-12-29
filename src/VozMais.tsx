@@ -6,18 +6,16 @@
  * Sem internet, oferece gravar uma nota em áudio (M56.1).
  * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
  * M87: e os que marcam o que já existe (conta a pagar, remédio, meta de água, hábito; `falarMarcar.ts`).
+ * M88: com o treino aberto (`modules/VozTreino.tsx`), o gesto é o mesmo, mas a frase vai para ele e nada é salvo.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { ESCREVER } from './EscreverLinha';
 import { aplicarComando, faltaComando, ouvirComando, type Comando } from './falarMarcar';
-import { entender, falta, juntarFala, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
-import { ACCOUNT_METHODS } from './accounts';
-import { PAYMENT_LABEL, splitAmount } from './finance';
+import { entender, falta, juntarFala, pediuNota, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
 import { quickCategories } from './finWidgets';
 import { fmtQty } from './habits';
 import { doseNames } from './remedios';
-import { repeatText } from './repete';
 import { motor, type Fala } from './motorFala';
 import { NotaEmAudio } from './modules/Audio';
 import { EventForm } from './modules/Agenda';
@@ -26,12 +24,12 @@ import { TaskForm } from './modules/Tarefas';
 import { ExpenseForm } from './modules/financas/ExpenseForm';
 import { IncomeForm } from './modules/financas/Receitas';
 import { go } from './router';
-import { blockWhen } from './rotinas';
 import { useStore } from './store';
 import type { AppData } from './types';
 import { Icon, notify, Sheet, swapSheet, type IconName } from './ui';
-import { formatDate, formatMoney, relativeDay, todayISO, uid } from './utils';
-import { vozHold } from './vozHold';
+import { formatMoney, todayISO, uid } from './utils';
+import { CARA, linhas, linhasComando } from './vozCartao';
+import { MAIS, vozHold, type SemVoz } from './vozHold';
 
 // ---------- Segurar o + ----------
 
@@ -71,6 +69,9 @@ const ERROS: Record<string, [string, string]> = {
   'language-not-supported': ['Este navegador não entende português', 'Toque no + para escrever.'],
 };
 
+/** M88: os que fazem o treino passar a ser escrevendo. */
+const SEM_MIC: Record<string, SemVoz> = { 'not-allowed': 'microfone', 'service-not-allowed': 'microfone', 'audio-capture': 'mudo', 'language-not-supported': 'navegador' };
+
 /**
  * ouvindo: dedo no + · livre: soltou antes de o microfone abrir (ex.: 1ª vez, o navegador pede permissão), termina no "Pronto"
  * · fechando: soltou, esperando as últimas palavras.
@@ -95,12 +96,13 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     let timer = 0;
     let press: { id: number; x: number; y: number; el: HTMLElement } | null = null;
     let sair = false;
-    /** Sem internet com o dedo ainda no +: o cartão só abre ao soltar (o próprio soltar o fecharia). */
-    let aoSoltar = false;
-    const oferece = () => {
-      if (press) aoSoltar = true;
-      else setSemNet('aviso');
+    /** Não deu para ouvir com o dedo ainda no +: o que abre no lugar espera o soltar (o próprio soltar o fecharia). */
+    let aoSoltar: (() => void) | null = null;
+    const depois = (f: () => void) => {
+      if (press) aoSoltar = f;
+      else f();
     };
+    const oferece = () => depois(() => (vozHold.treino ? vozHold.treino.semVoz('internet') : setSemNet('aviso')));
     /** Uma escuta por vez; `fim` evita tratar duas vezes o fim da mesma. */
     let ses: { rec: Fala; partes: string[]; base: string; fase: Fase; abriu: boolean; fim: boolean; voltas: number; espera: number } | null = null;
 
@@ -124,6 +126,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const rec = ses.rec;
       encerra();
       rec.abort();
+      if (t && vozHold.treino) return vozHold.treino.ouvi(t); // M88: treino, nada é aberto nem salvo
       const c = t ? ouvirComando(dados.current, t, todayISO(), agoraMin()) : null;
       if (c?.acao === 'abrir') abrir(c); // nada é salvo: não precisa do cartão
       else if (t) setFrase(t);
@@ -167,6 +170,8 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         if (s.fim || e.error === 'aborted' || e.error === 'no-speech') return;
         encerra();
         if (e.error === 'network') return oferece();
+        const sem = SEM_MIC[e.error];
+        if (sem && vozHold.treino) return depois(() => vozHold.treino?.semVoz(sem));
         const [t, d] = ERROS[e.error] ?? ['Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.'];
         notify(t, d);
       };
@@ -207,7 +212,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       }
     };
     const down = (e: PointerEvent) => {
-      const el = (e.target as Element).closest?.<HTMLElement>('.tb-plus, .fab');
+      const el = (e.target as Element).closest?.<HTMLElement>(MAIS);
       if (!el || e.button !== 0 || ses || press) return;
       press = { id: e.pointerId, x: e.clientX, y: e.clientY, el };
       sair = false;
@@ -240,8 +245,8 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const falando = vozHold.active;
       solta();
       if (aoSoltar) {
-        aoSoltar = false;
-        window.setTimeout(() => setSemNet('aviso'), 80);
+        window.setTimeout(aoSoltar, 80);
+        aoSoltar = null;
       }
       if (!falando || !ses) return;
       if (sair) return cancelar();
@@ -257,7 +262,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       }
     };
     const menu = (e: Event) => {
-      if ((e.target as Element).closest?.('.tb-plus, .fab')) e.preventDefault();
+      if ((e.target as Element).closest?.(MAIS)) e.preventDefault();
     };
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('pointermove', move, true);
@@ -390,83 +395,6 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
 const SALVO: Record<TipoVoz, string> = {
   despesa: 'Despesa lançada', receita: 'Entrada lançada', tarefa: 'Tarefa criada', compromisso: 'Compromisso marcado',
   nota: 'Nota guardada', diario: 'Registro no Diário', agua: 'Água registrada', compras: 'Na lista',
-};
-const dia = (iso: string) => {
-  const rel = relativeDay(iso);
-  const data = formatDate(iso, { weekday: 'short', day: '2-digit', month: '2-digit' });
-  return /^(hoje|amanhã|ontem)$/i.test(rel) ? `${rel}, ${data}` : data;
-};
-const qtd = (n: number) => n.toLocaleString('pt-BR');
-
-function linhas(d: AppData, e: Entendido): [string, string][] {
-  switch (e.tipo) {
-    case 'despesa': {
-      const como = e.method === 'cartao' ? d.cards.find((c) => c.id === e.cardId)?.name : e.method === 'vale' ? d.vouchers.find((v) => v.id === e.voucherId)?.name : ACCOUNT_METHODS.includes(e.method) ? d.accounts.find((a) => a.id === e.accountId)?.name : undefined;
-      const valor = e.cents / 100;
-      const n = e.parcelas?.count ?? 1;
-      const aPagar = !e.paid && e.method !== 'cartao';
-      return [
-        ['Valor', !e.cents ? '' : !e.parcelas ? formatMoney(valor) : e.parcelas.mode === 'total' ? `${n}x de ${formatMoney(splitAmount(valor, n)[0])} (${formatMoney(valor)})` : `${n}x de ${formatMoney(valor)} (${formatMoney(valor * n)})`],
-        // Na compra avulsa a descrição é opcional (E79): sem ela, entra o nome da categoria.
-        ...(e.description || e.parcelas ? [['Descrição', e.description] as [string, string]] : []),
-        ['Categoria', d.categories.find((c) => c.id === e.categoryId)?.name ?? ''],
-        [aPagar ? 'Pagar com' : 'Pago com', [PAYMENT_LABEL[e.method], como].filter(Boolean).join(' · ')],
-        [aPagar ? 'Vence' : 'Data', dia(e.date)],
-      ];
-    }
-    case 'receita':
-      return [['Valor', e.cents ? formatMoney(e.cents / 100) : ''], ['Descrição', e.description], ['Fonte', d.incomeSources.find((s) => s.id === e.sourceId)?.name ?? ''], ...(e.accountId ? [['Conta', d.accounts.find((a) => a.id === e.accountId)?.name ?? ''] as [string, string]] : []), ['Data', dia(e.date)]];
-    case 'tarefa':
-      return [['Tarefa', e.title], ['Prazo', e.due ? dia(e.due) : 'Sem prazo']];
-    case 'compromisso':
-      return [['Título', e.title], ['Data', dia(e.date)], ['Horário', e.time || 'Dia todo'], ...(e.repeat ? [['Repete', repeatText(e.repeat, e.date)] as [string, string]] : []), ...(e.location ? [['Local', e.location] as [string, string]] : [])];
-    case 'agua':
-      return [['Água', `+${qtd(e.qty)} ${e.unit}`]];
-    case 'compras':
-      return [['Lista', e.listName], [e.items.length === 1 ? 'Item' : 'Itens', e.items.join(' · ')]];
-    default:
-      return [[e.tipo === 'nota' ? 'Nota' : 'Diário', e.text]];
-  }
-}
-/** M56.3 e M87: as linhas do cartão para os comandos (rotina, água, remédio, hábito, conta). */
-function linhasComando(d: AppData, c: Comando): [string, string][] {
-  switch (c.acao) {
-    case 'marcar':
-      return [['Bloco', c.block.name], ['Horário', blockWhen(c.block)], ['Marcar como', c.mark === 'feito' ? 'Feito' : 'Pulei']];
-    case 'abrir':
-      return [['Abrir', c.label]];
-    case 'agua':
-      return [['Meta de hoje', `${fmtQty(c.goal)} ${c.unit}`], ['Completar com', c.qty ? `+${fmtQty(c.qty)} ${c.unit}` : 'Nada: já bateu']];
-    case 'remedio':
-      return [['Remédio', doseNames(c.doses)], ['Horário', [...new Set(c.doses.map((x) => x.time))].join(' · ')], ['Tomei às', c.ja ?? c.at]];
-    case 'habito':
-      return [['Hábito', c.habit.name], ['Marcar como', c.habit.goal ? `Feito (${fmtQty(c.habit.goal)} ${c.habit.unit})` : 'Feito hoje']];
-    case 'conta': {
-      const conta = d.accounts.find((a) => a.id === (c.accountId ?? c.bill.expense?.accountId))?.name;
-      return [
-        ['Conta', c.bill.title],
-        ['Valor', `${formatMoney(c.amount)}${Math.round(c.amount * 100) !== Math.round(c.bill.amount * 100) ? ` (era ${formatMoney(c.bill.amount)})` : ''}`],
-        ['Vence', dia(c.bill.dueDate)],
-        ['Paga', dia(c.date)],
-        ...(conta ? [['Saiu de', conta] as [string, string]] : []),
-      ];
-    }
-    case 'atrasar': {
-      const mais = c.blocks.length - 5;
-      return [
-        ['Atrasar', c.minutes ? `${c.minutes} min, só hoje` : ''],
-        ...(c.minutes ? c.blocks.slice(0, 5).map((b): [string, string] => [b.name, `${b.de} → ${b.para}`]) : []),
-        ...(c.minutes && mais > 0 ? [['E mais', `${mais} ${mais === 1 ? 'bloco' : 'blocos'}`] as [string, string]] : []),
-      ];
-    }
-    default:
-      return [];
-  }
-}
-/** O nome do comando no cartão e em "Trocar". */
-const CARA: Record<Comando['acao'], { icon: IconName; label: string }> = {
-  abrir: { icon: 'right', label: 'Começar' }, marcar: { icon: 'clock', label: 'Rotina' }, atrasar: { icon: 'clock', label: 'Rotina' }, nada: { icon: 'note', label: 'Nota' },
-  agua: { icon: 'drop', label: 'Meta de água' }, remedio: { icon: 'pill', label: 'Remédio' }, habito: { icon: 'checkCircle', label: 'Hábito' }, conta: { icon: 'receipt', label: 'Marcar como paga' },
 };
 /** O aviso depois de salvar. */
 const feito = (c: Comando): [string, string?] => {
@@ -675,6 +603,12 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
       )}
       {!(editar && !rot && e.tipo === 'nota') && campos}
       {avisos}
+      {/* M88: virou nota sem ninguém pedir nota: o app não entendeu a frase. */}
+      {!rot && !tipo && !editar && e.tipo === 'nota' && !pediuNota(frase) && (
+        <button type="button" className="voz-frases" onClick={() => { onClose(); window.setTimeout(() => go('ajuda/voz'), 140); }}>
+          Não era uma nota? Veja as frases que eu entendo
+        </button>
+      )}
     </Sheet>
   );
 }

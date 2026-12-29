@@ -12,6 +12,9 @@ import { barFor, barItems, FAVORITABLE } from '../moduleBar';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { setProfile } from '../profile';
 import { todayISO } from '../utils';
+import { motor } from '../motorFala';
+import { abrirTreino } from '../vozHold';
+import { frasesDaVoz, frasesDoTreino } from '../vozTreino';
 import { journeyInviteOn, lightStart, turnOnJourney } from '../comeco';
 import {
   currentSetup,
@@ -595,13 +598,14 @@ export function JournalRhythmCard() {
 
 // ---------- Tutorial da barra ----------
 
-const TUTORIAL: { title: string; text: string; focus: string }[] = [
+const TUTORIAL: { title: string; text: string; focus: string; /** M88: explica o microfone e oferece o treino. */ voz?: boolean }[] = [
   // E49–E53 (07/12): barra de 3 peças (casa · 3 espaços · +), módulo no meio, + na barra e voltar com aviso.
   { title: 'Estes são seus favoritos', text: 'No Início, os 3 ícones do meio levam aos módulos que você mais usa. Toque em um. Para trocar, Configurações › Barras e navegação.', focus: 'favs' },
   { title: 'A barra virou a do módulo', text: 'Dentro de um módulo, ele fica no meio, em destaque, com uma ferramenta de cada lado. Toque numa ferramenta. Para escolher quais, Configurações › Barras e navegação › Barra do módulo.', focus: 'tools' },
   { title: 'Voltar leva ao módulo', text: 'Use o voltar do celular, a seta ‹ no topo ou toque no módulo do meio: você volta para a casa do módulo. Dali, o voltar do celular avisa "Volte novamente para ir ao Início" antes de sair do módulo.', focus: 'home' },
   { title: 'Trocar de módulo direto', text: 'Já na casa do módulo, toque nele de novo (o do meio): aparecem os favoritos, e dá para pular para outro módulo sem passar pelo Início. A casa, na ponta esquerda, leva sempre ao Início.', focus: 'home' },
   { title: 'O botão +', text: 'O + na ponta direita cria algo novo na tela em que você está: despesa, tarefa, nota… O último item, separado, é Categorias. Nas telas sem nada para criar, ele abre o + do Início.', focus: 'plus' },
+  { title: 'Segure o + e fale', text: 'Em vez de digitar, diga “gastei 35 no mercado”, “dentista sexta às 15h” ou “água 250”. Você confere antes de salvar.', focus: 'plus', voz: true },
   { title: 'Segure para ver o nome', text: 'Não lembra o que é um ícone? Segure o dedo em cima dele por um instante.', focus: 'all' },
   { title: 'Puxe a barra para cima', text: 'Arraste o meio da barra para cima: abre o menu, com todos os módulos, as telas de cada um e os atalhos (Como usar, Sincronizar, Você e Configurações). Os 3 módulos da barra não se repetem no menu.', focus: 'all' },
 ];
@@ -661,11 +665,33 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
       </span>
       <strong>{s.title}</strong>
       <p>{s.text}</p>
+      {s.voz && (
+        <>
+          <div className="coach-mic">
+            <Icon name="mic" size={20} />
+            {motor() ? (
+              <span>
+                Na 1ª vez, o celular pede para usar o microfone: toque em <b>Permitir</b>. O app só ouve enquanto você segura o +. Quem transforma a fala em texto é o Google, como no teclado.
+              </span>
+            ) : (
+              <span>
+                Este navegador não entende a fala. Dá para escrever do mesmo jeito: toque no + e em <b>Escreva qualquer coisa…</b>
+              </span>
+            )}
+          </div>
+          <button type="button" className="btn primary block" onClick={() => abrirTreino({ seguir: () => setStep(step + 1) })}>
+            {(() => {
+              const n = frasesDoTreino(frasesDaVoz(data, todayISO(), 0)).length;
+              return n === 1 ? 'Treinar com 1 frase' : `Treinar com ${n} frases`;
+            })()}
+          </button>
+        </>
+      )}
       <div className="coach-actions">
         <button type="button" className="btn ghost small" onClick={end}>
           Pular tutorial
         </button>
-        <button type="button" className="btn primary small" onClick={() => (step + 1 < TUTORIAL.length ? setStep(step + 1) : end())}>
+        <button type="button" className={`btn ${s.voz ? 'soft' : 'primary'} small`} onClick={() => (step + 1 < TUTORIAL.length ? setStep(step + 1) : end())}>
           {step + 1 < TUTORIAL.length ? 'Próximo' : 'Concluir'}
         </button>
       </div>

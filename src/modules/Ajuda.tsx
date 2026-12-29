@@ -1,10 +1,12 @@
 import { Cols } from '../Cols';
-import { useState } from 'react';
-import { SECTIONS } from '../App';
+import { lazy, Suspense, useState } from 'react';
+import { SECTIONS, type ViewProps } from '../App';
 import { useStore } from '../store';
 import { isHidden } from '../setup';
 import { visibleGuides } from '../guias';
 import { Icon, PageHeader, Pill } from '../ui';
+import { go } from '../router';
+import { abrirTreino } from '../vozHold';
 import { openTutorial } from './Montagem';
 import { openAtalhos } from '../Atalhos';
 import { TutorialSheet } from './estudos/Tutorial';
@@ -22,11 +24,23 @@ import { InicioGuideSheet } from './InicioGuia';
 import { CarreiraGuideSheet } from './CarreiraGuia';
 import { EvolucaoGuideSheet } from './EvolucaoGuia';
 
+const VozPage = lazy(() => import('./VozTreino').then((m) => ({ default: m.VozPage })));
+
+/** M88: `#/ajuda/voz` é a lista "Frases que eu entendo". */
+export function AjudaPage({ route }: ViewProps) {
+  if (route.sub !== 'voz') return <Ajuda />;
+  return (
+    <Suspense fallback={null}>
+      <VozPage />
+    </Suspense>
+  );
+}
+
 /**
- * E43: "Como usar o app" (atalho da gaveta). No topo, o tutorial da barra; embaixo, um guia por módulo à vista,
+ * E43: "Como usar o app" (atalho da gaveta). No topo, o tutorial da barra e o da voz (M88); embaixo, um guia por módulo à vista,
  * com "Novo" ou "Visto". Os guias chegam um módulo por vez.
  */
-export function AjudaPage() {
+function Ajuda() {
   const { data } = useStore();
   const [open, setOpen] = useState<string | null>(null);
   const guides = visibleGuides((m) => isHidden(data, m));
@@ -38,9 +52,21 @@ export function AjudaPage() {
         <div className="card-head">
           <h2>A barra e o menu</h2>
         </div>
-        <p className="muted small">Favoritos, ferramentas de cada módulo, voltar, puxar a barra para abrir o menu e o ⋮ do topo. Seis passos, fazendo de verdade.</p>
+        <p className="muted small">Favoritos, ferramentas de cada módulo, voltar, puxar a barra para abrir o menu e o ⋮ do topo. Oito passos, fazendo de verdade.</p>
         <button type="button" className="btn primary block" style={{ marginTop: 12 }} onClick={openTutorial}>
           Ver o tutorial da barra
+        </button>
+      </section>
+      <section className="card">
+        <div className="card-head">
+          <h2>Falar com o app</h2>
+        </div>
+        <p className="muted small">Segure o + e diga um gasto, um compromisso, a água… Treine sem salvar nada e veja as frases que o app entende.</p>
+        <button type="button" className="btn primary block" style={{ marginTop: 12 }} onClick={() => abrirTreino()}>
+          <Icon name="mic" size={18} /> Treinar a voz
+        </button>
+        <button type="button" className="btn ghost block" onClick={() => go('ajuda/voz')}>
+          Frases que eu entendo
         </button>
       </section>
       <section className="card">

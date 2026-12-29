@@ -111,11 +111,11 @@ Prévia: `docs/previas/m81-rapidao.png`. A mesma folha da voz, só que escrevend
 - **Código:** `src/falar.ts`, `src/falarPagamento.ts` (conta, cartão, pago), `src/falarMarcar.ts` (o que marca) e `src/VozMais.tsx` (gesto e cartão), com testes de todas as frases acima e das que já funcionavam.
 - **Falta conferir no celular de verdade:** como o Chrome escreve os nomes das contas e os valores falados (aqui a fala foi simulada).
 
-## M88. Tutorial da voz (28/12, espera o OK e a prévia)
-> Pedido do Leonardo: "para novos usuários isso tenha um tutorial". **Tamanho M**, depois do M87, para já ensinar as frases novas. Prévia simples (imagem) recomendada.
+## M88. Tutorial da voz (feito, v0.376.0, 28/12)
+> Pedido do Leonardo: "para novos usuários isso tenha um tutorial". **Tamanho M**, depois do M87, para já ensinar as frases novas. Prévia simples aprovada: `docs/previas/m88-tutorial-da-voz.png`.
 > **Afeta:** primeira abertura (`Montagem.tsx`), botão + (`VozMais.tsx`), Como usar o app.
 
-Hoje a primeira abertura não fala da voz: há só o balão "Segure o + para falar" (uma vez) e o texto no guia do Início.
+Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + para falar" (uma vez) e o texto no guia do Início.
 1. **Passo novo no tutorial da primeira abertura:** "Segure o + e fale". Explica o microfone **antes** de o navegador pedir, e dá para pular.
 2. **Treinar a voz**, em 3 frases (um gasto, um compromisso, água): a pessoa segura o +, fala e vê o cartão, com o aviso **"Treino: nada é salvo"**. Só entram frases dos módulos que ela tem.
 3. **Frases que eu entendo:** lista curta por assunto, com os nomes das contas, cartões e remédios da pessoa. Tocar numa frase treina com ela.
@@ -123,6 +123,16 @@ Hoje a primeira abertura não fala da voz: há só o balão "Segure o + para fal
 - **Sem microfone, sem internet ou navegador sem voz:** o treino é escrevendo.
 - **Quem já usa** não recebe o tutorial sozinho; acha em Como usar o app.
 - **Ligações:** sem Jornada, aviso ou widget novos.
+
+### Como ficou (v0.376.0)
+- **No tutorial da barra** é o passo 6 de 8, logo depois de "O botão +". No fim do treino a lista aparece ali mesmo, com **Continuar o tutorial**; voltar no meio fica no passo.
+- **O gesto é o de verdade:** o + do treino fica no lugar do + da barra e quem ouve é o mesmo `VozHost`. Com o treino aberto (`vozHold.treino`), a frase vai para ele: nada é aberto nem salvo. Tocar sem segurar mostra a dica na tela.
+- **Certo ou não** (`confere`, em `src/vozTreino.ts`): outro valor, outro lugar ou uma conta que já existe também valem. Só faltar a categoria não é erro (no uso normal, um toque no cartão resolve). Escrevendo, a correção só aparece quando a pessoa para de digitar.
+- **As frases com nome** passam antes pelo leitor de verdade; a que ele não entende (conta chamada "Casa", por exemplo) dá lugar à frase comum. Quem é novo vê as frases sem nome.
+- **Módulo guardado ou trancado com o PIN** não entra na lista. Só "Nota" aparece sempre, porque é onde cai o que não couber.
+- **Link "Não era uma nota?"**: só quando a frase falada virou nota sem começar com "nota" ou "anotar".
+- **Código:** `src/vozTreino.ts` (frases e conferência, com testes), `src/vozCartao.ts` (as linhas do cartão, saíram de `VozMais.tsx`), `src/modules/VozTreino.tsx` (as telas, carregadas só ao abrir), `src/TreinoHost.tsx` e `src/vozHold.ts` (abrir de qualquer lugar).
+- **Palavra ou frase nova na voz:** atualizar também a lista e as dicas em `vozTreino.ts`.
 
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
