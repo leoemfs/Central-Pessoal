@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, moodJournal, MOODS, moodText, onlyInJournal, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
-import { putBack, todayISO, WEEKDAYS, fromISO } from '../utils';
+import { todayISO, WEEKDAYS, fromISO } from '../utils';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
 import { Cols } from '../Cols';
@@ -217,14 +217,6 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
   const tags = data.moods[day]?.tags ?? [];
   const pinned = data.settings.moodPinned;
   const groups = moodGroups(data);
-  function dropTag(t: string) {
-    const { moodTags, moodPinned } = data.settings;
-    const back = (list: string[], was: string[]) => (was.includes(t) && !list.includes(t) ? putBack(list, was.indexOf(t), t) : list);
-    update(removeMoodTag(t));
-    notify('Opção apagada', t, {
-      action: { label: 'Desfazer', fn: () => update((d) => ({ ...d, settings: { ...d.settings, moodTags: back(d.settings.moodTags, moodTags), moodPinned: back(d.settings.moodPinned, moodPinned) } })) },
-    });
-  }
   return (
     <Sheet
       title="Todas as opções"
@@ -247,7 +239,7 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
                     {pinned.includes(t) ? '★' : '☆'} {t}
                   </button>
                   {g.title === 'Minhas' && (
-                    <button type="button" className="mood-x" aria-label={`Apagar ${t}`} onClick={() => dropTag(t)}>
+                    <button type="button" className="mood-x" aria-label={`Apagar ${t}`} onClick={() => update(removeMoodTag(t))}>
                       ✕
                     </button>
                   )}

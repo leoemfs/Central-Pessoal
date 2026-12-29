@@ -6,7 +6,6 @@
  */
 import { normalizeAudios } from './audio.ts';
 import { fixColor } from './noteColors.ts';
-import { fixTags } from './notas.ts';
 import { fixDoc } from './richText.ts';
 import type { CalendarEvent, Category, CreditCard, Expense, EventSeries, ExpenseSeries, Income, IncomeSeries, JournalEntry, Note, Task } from './types.ts';
 
@@ -150,7 +149,7 @@ export function fixNote(r: Rec, now: string): Note {
     pinned: r.pinned === true,
     updatedAt: stamp(r.updatedAt, now),
     kind: r.kind === 'ideia' ? 'ideia' : 'nota',
-    ...fixTags(r.tags, r.category),
+    category: str(r.category).slice(0, 30),
     status: r.status === 'pensando' || r.status === 'guardada' ? r.status : 'nova',
     archived: r.archived === true,
     became: fixBecame(r.became),

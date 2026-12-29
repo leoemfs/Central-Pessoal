@@ -8,7 +8,7 @@ export interface MenuEntry {
   id: string;
   label: string;
   icon?: string;
-  /** A opção de busca (fica por último). */
+  /** A opção de busca (fica por último, separada e na cor de destaque). */
   search?: boolean;
   /** Apaga algo (em vermelho, sempre por último). */
   danger?: boolean;

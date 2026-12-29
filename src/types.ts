@@ -159,9 +159,7 @@ export interface Note {
   updatedAt: string;
   /** M17: nota comum ou ideia (Banco de ideias). */
   kind: NoteKind;
-  /** M92: etiquetas da nota ou ideia, na ordem em que foram postas (nomes de settings.noteCategories). */
-  tags: string[];
-  /** Sempre a primeira de `tags` ('' = sem): é o que um aparelho em versão antiga lê e muda (`fixTags`). */
+  /** Categoria da nota (de settings.noteCategories) ou etiqueta da ideia (settings.ideaTags); '' = sem. */
   category: string;
   /** Situação da ideia (nas notas fica 'nova' e não aparece). */
   status: IdeaStatus;
@@ -577,8 +575,10 @@ export interface Settings {
   freeCardHiddenOn: string;
   /** Quando o dia livre foi ligado pela última vez (ms): o convite some do Início por 72h. 0 = nunca. */
   freeUsedAt: number;
-  /** M92: etiquetas de Notas e Ideias, uma lista só. O nome antigo ficou para um aparelho em versão antiga continuar lendo. */
+  /** M17: categorias das notas (fichas em Notas). */
   noteCategories: string[];
+  /** M17: etiquetas das ideias (fichas em Ideias). */
+  ideaTags: string[];
   /** M46: opções do humor criadas pela pessoa ("+ Nova"). */
   moodTags: string[];
   /** M46: opções do humor fixadas (★) na fileira do cartão. */

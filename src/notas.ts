@@ -1,6 +1,6 @@
 /**
  * M17: Notas e Banco de ideias. Uma ideia é uma nota com `kind: 'ideia'`.
- * Telas: Notas (só notas) · Ideias (com situação) · Arquivados. M92: as etiquetas são uma lista só para as duas, e cada nota pode ter várias.
+ * Telas: Notas (só notas, fichas de categoria) · Ideias (situação e etiqueta) · Arquivados.
  */
 import type { AppData, BecomeKind, CalendarEvent, IdeaStatus, Note, NoteKind, Task } from './types.ts';
 import { emptyDoc, newNotebook } from './estudos.ts';
@@ -8,7 +8,8 @@ import { mdToDoc } from './studyPack.ts';
 import { newItem, newList } from './lists.ts';
 import { newCareerGoal } from './objetivos.ts';
 
-export const DEFAULT_NOTE_TAGS = ['Inspiração', 'Ideia solta', 'Lembrete', 'Trabalho'];
+export const DEFAULT_NOTE_CATEGORIES = ['Inspiração', 'Ideia solta', 'Lembrete', 'Trabalho'];
+export const DEFAULT_IDEA_TAGS = ['App', 'Pessoal', 'Trabalho', 'Casa'];
 export const IDEA_STATUSES: { value: IdeaStatus; label: string; group: string }[] = [
   { value: 'nova', label: 'Nova', group: 'Novas' },
   { value: 'pensando', label: 'Pensando', group: 'Pensando' },
@@ -27,33 +28,8 @@ export function cleanNames(raw: unknown, fallback: string[]): string[] {
   return out;
 }
 
-/** As etiquetas de uma nota, sempre com `category` igual à primeira. */
-export const withTags = (tags: string[]): Pick<Note, 'tags' | 'category'> => ({ tags, category: tags[0] ?? '' });
-
-/**
- * Etiquetas de uma nota guardada. Sem `tags`, é de antes do M92: a categoria vira a primeira etiqueta.
- * Com `tags` e a categoria diferente da primeira, um aparelho em versão antiga trocou (ou tirou) a categoria: vale a troca, e as outras ficam.
- */
-export function fixTags(tags: unknown, category: unknown): Pick<Note, 'tags' | 'category'> {
-  const cat = typeof category === 'string' ? category.trim().slice(0, 30) : '';
-  const list = cleanNames(tags, []);
-  if (Array.isArray(tags) && cat === (list[0] ?? '')) return withTags(list);
-  return withTags(cleanNames([cat, ...list.slice(1)], []));
-}
-
-/** A lista de etiquetas e as notas combinando: mesma letra maiúscula, e etiqueta em uso que faltava na lista volta para ela. */
-export function matchTags(names: string[], notes: Note[]): { names: string[]; notes: Note[] } {
-  const all = cleanNames([...names, ...notes.flatMap((n) => n.tags)], []);
-  const byKey = new Map(all.map((x) => [x.toLowerCase(), x]));
-  return { names: all, notes: notes.map((n) => (n.tags.every((t) => all.includes(t)) ? n : { ...n, ...withTags(n.tags.map((t) => byKey.get(t.toLowerCase()) ?? t)) })) };
-}
-
-/** Marca ou desmarca uma etiqueta (a nova entra no fim). */
-export const setTag = (n: Note, tag: string, on: boolean): Pick<Note, 'tags' | 'category'> =>
-  withTags(on ? (n.tags.includes(tag) ? n.tags : [...n.tags, tag]) : n.tags.filter((t) => t !== tag));
-
-export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Omit<Note, 'category'>> = {}): Note {
-  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, audios: [], order: topOrder(now), ...extra, ...withTags(extra.tags ?? []) };
+export function newNote(id: string, kind: NoteKind, now: string, extra: Partial<Note> = {}): Note {
+  return { id, title: '', content: '', pinned: false, updatedAt: now, kind, category: '', status: 'nova', archived: false, became: null, color: '', checklist: false, remindAt: '', doc: null, audios: [], order: topOrder(now), ...extra };
 }
 
 export const isBlankNote = (n: Note) => !n.title.trim() && !n.content.trim() && !n.audios?.length;
@@ -66,7 +42,7 @@ export const topOrder = (now: string): number => Date.parse(now) || 0;
 
 /**
  * M84: `ids` é a lista na ordem nova (as que estão à vista). Elas trocam entre si os números que já tinham,
- * então as notas de fora (outra etiqueta) continuam onde estavam. Fixadas e soltas se acertam em separado.
+ * então as notas de fora (outra categoria) continuam onde estavam. Fixadas e soltas se acertam em separado.
  */
 export function orderNotes(notes: Note[], ids: string[]): Note[] {
   const byId = new Map(notes.map((n) => [n.id, n]));
@@ -80,21 +56,21 @@ export function orderNotes(notes: Note[], ids: string[]): Note[] {
   return next.size ? notes.map((n) => (next.has(n.id) ? { ...n, order: next.get(n.id)! } : n)) : notes;
 }
 
-/** Notas à vista (não arquivadas) que têm a etiqueta ('' = todas). */
-export function visibleNotes(notes: Note[], tag = ''): Note[] {
-  return notes.filter((n) => n.kind === 'nota' && !n.archived && (!tag || n.tags.includes(tag))).sort(byPinThenOrder);
+/** Notas à vista (não arquivadas), filtradas pela categoria ('' = todas). */
+export function visibleNotes(notes: Note[], category = ''): Note[] {
+  return notes.filter((n) => n.kind === 'nota' && !n.archived && (!category || n.category === category)).sort(byPinThenOrder);
 }
 
-/** Quantas notas (ou ideias) à vista há em cada etiqueta. */
-export function tagCounts(notes: Note[], kind: NoteKind): Record<string, number> {
+/** Quantas notas à vista há em cada categoria. */
+export function categoryCounts(notes: Note[]): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const n of notes) if (n.kind === kind && !n.archived) for (const t of n.tags) out[t] = (out[t] ?? 0) + 1;
+  for (const n of notes) if (n.kind === 'nota' && !n.archived && n.category) out[n.category] = (out[n.category] ?? 0) + 1;
   return out;
 }
 
 /** Ideias à vista, separadas por situação (só os grupos com algo). */
 export function ideaGroups(notes: Note[], tag = ''): { status: IdeaStatus; label: string; items: Note[] }[] {
-  const ideas = notes.filter((n) => n.kind === 'ideia' && !n.archived && (!tag || n.tags.includes(tag))).sort(byPinThenOrder);
+  const ideas = notes.filter((n) => n.kind === 'ideia' && !n.archived && (!tag || n.category === tag)).sort(byPinThenOrder);
   return IDEA_STATUSES.map((s) => ({ status: s.value, label: s.group, items: ideas.filter((n) => n.status === s.value) })).filter((g) => g.items.length);
 }
 
@@ -107,19 +83,19 @@ export function archived(notes: Note[]): { ideas: Note[]; notes: Note[] } {
 /** Tela onde a nota mora (para abrir pela busca). */
 export const noteSection = (n: Note): string => (n.archived ? 'notasarq' : n.kind === 'ideia' ? 'ideias' : 'arquivo');
 
-/** Trocar nota ↔ ideia: as etiquetas vão junto (a lista é uma só). */
+/** Trocar nota ↔ ideia: a categoria não serve na outra lista, então sai. */
 export function switchKind(n: Note, now: string): Note {
-  return { ...n, kind: n.kind === 'nota' ? 'ideia' : 'nota', status: 'nova', order: topOrder(now), updatedAt: now };
+  return { ...n, kind: n.kind === 'nota' ? 'ideia' : 'nota', category: '', status: 'nova', order: topOrder(now), updatedAt: now };
 }
 
-/** Apagar uma etiqueta tira ela das notas e ideias. */
-export function dropTag(notes: Note[], name: string): Note[] {
-  return notes.map((n) => (n.tags.includes(name) ? { ...n, ...setTag(n, name, false) } : n));
+/** Apagar uma categoria (ou etiqueta) tira ela das notas daquele tipo. */
+export function dropCategory(notes: Note[], kind: NoteKind, name: string): Note[] {
+  return notes.map((n) => (n.kind === kind && n.category === name ? { ...n, category: '' } : n));
 }
 
-/** Renomear uma etiqueta leva as notas e ideias junto. */
-export function renameTag(notes: Note[], from: string, to: string): Note[] {
-  return notes.map((n) => (n.tags.includes(from) ? { ...n, ...withTags(n.tags.map((t) => (t === from ? to : t))) } : n));
+/** Renomear uma categoria leva as notas junto. */
+export function renameCategory(notes: Note[], kind: NoteKind, from: string, to: string): Note[] {
+  return notes.map((n) => (n.kind === kind && n.category === from ? { ...n, category: to } : n));
 }
 
 // ---------- Parte 2: "Transformar em" ----------
@@ -196,26 +172,6 @@ export const markBecame = (d: AppData, noteId: string, kind: BecomeKind, made: s
   ...d,
   notes: d.notes.map((x) => (x.id === noteId ? { ...x, archived: true, pinned: false, became: { kind, id: made }, order: topOrder(now), updatedAt: now } : x)),
 });
-
-/** Desfazer do "Transformar em": o que foi criado sai e a nota volta como era (`was`). */
-export function undoBecome(d: AppData, was: Note): AppData {
-  const b = d.notes.find((x) => x.id === was.id)?.became;
-  if (!b) return d;
-  const others = <T extends { id: string }>(list: T[]) => list.filter((x) => x.id !== b.id);
-  const back: AppData = { ...d, notes: d.notes.map((x) => (x.id === was.id ? was : x)) };
-  switch (b.kind) {
-    case 'tarefa':
-      return { ...back, tasks: others(d.tasks) };
-    case 'compromisso':
-      return { ...back, events: others(d.events) };
-    case 'notebook':
-      return { ...back, study: { ...d.study, notebooks: others(d.study.notebooks) } };
-    case 'lista':
-      return { ...back, lists: others(d.lists) };
-    case 'meta':
-      return { ...back, career: { ...d.career, goals: others(d.career.goals) } };
-  }
-}
 
 /** Endereço para abrir o que a nota virou; null se já foi apagado lá. */
 export function becameRoute(d: AppData, b: NonNullable<Note['became']>): string | null {
@@ -304,15 +260,6 @@ export function formatRemind(at: string, today: string): string {
   const d = new Date(`${date}T12:00:00Z`);
   const w = WEEK[d.getUTCDay()];
   return `${w[0].toUpperCase()}${w.slice(1)}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${time}`;
-}
-
-/** M90: a data curta no alto da nota: "Editada 14:03" (hoje), "Editada 28 de dez" ou "Editada 28/12/2025" (outro ano). */
-export function editedLabel(iso: string, now: Date): string {
-  const d = new Date(iso);
-  const two = (x: number) => String(x).padStart(2, '0');
-  if (d.toDateString() === now.toDateString()) return `Editada ${two(d.getHours())}:${two(d.getMinutes())}`;
-  if (d.getFullYear() === now.getFullYear()) return `Editada ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
-  return `Editada ${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 export const reminderEventId = (noteId: string) => `nr-${noteId}`;
