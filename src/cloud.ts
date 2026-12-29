@@ -6,6 +6,7 @@
  * - A situação da conexão é **deste aparelho** (localStorage), não vai nos dados nem no backup.
  * - Se outro aparelho salvou na nuvem, junta item por item (`mergeData`) antes de salvar.
  * - O que sobe e desce, por partes, está em `nuvemPartes.ts` (C32).
+ * - No app Android (N4), o acesso vem do próprio Android (`contaAndroid.ts`) e se renova sem janela.
  */
 import { useSyncExternalStore } from 'react';
 import type { AppData } from './types';
@@ -20,6 +21,7 @@ import { addDays, todayISO } from './utils';
 import { loadFile, localFileIds, removeFile, saveFile } from './files';
 import { syncData } from './nuvemPartes';
 import { uid } from './utils';
+import { ACESSO_ANDROID, esquecerAcesso, lerFalha, noAppAndroid, pedirAcesso, textoFalha } from './contaAndroid';
 
 /**
  * ID do cliente OAuth (Google Cloud Console › Clientes, termina em .apps.googleusercontent.com).
@@ -136,8 +138,11 @@ declare global {
 }
 
 let gisPromise: Promise<Gis> | null = null;
-/** Carrega o script do Google (uma vez). Chamar antes do toque, para a janela abrir na hora. */
-export function loadGis(): Promise<Gis> {
+/** Prepara o login antes do toque, para a janela abrir na hora. No app Android não há o que preparar. */
+export const loadGis = (): Promise<unknown> => (noAppAndroid() ? Promise.resolve() : gisScript());
+
+/** Carrega o script do Google (uma vez). */
+function gisScript(): Promise<Gis> {
   if (window.google?.accounts?.oauth2) return Promise.resolve(window.google);
   if (!gisPromise) {
     gisPromise = new Promise<Gis>((resolve, reject) => {
@@ -171,13 +176,22 @@ const tokenHasTasks = () => tokenHas(TASKS_SCOPE);
 /** Lembretes no Google Agenda ligados (configuração que vale para todos os aparelhos)? */
 const calendarOn = () => getData()?.settings.googleCalendar.on === true;
 
-/** Abre a janela do Google (precisa vir de um toque). Com a agenda ligada, pede as duas permissões; `extra` é a do exportar (N9.4). */
-async function askToken(withCalendar = calendarOn(), extra = ''): Promise<string> {
-  const gis = await loadGis();
+/**
+ * Abre a janela do Google (precisa vir de um toque). Com a agenda ligada, pede as duas permissões; `extra` é a do exportar (N9.4).
+ * No app Android a janela só aparece na 1ª vez de cada permissão; com `janela` = false, nunca aparece.
+ */
+async function askToken(withCalendar = calendarOn(), extra = '', janela = true): Promise<string> {
+  const scopes = [DRIVE_SCOPE, ...(withCalendar ? [CALENDAR_SCOPE, TASKS_SCOPE] : []), extra].filter(Boolean);
+  if (noAppAndroid()) {
+    const r = await pedirAcesso({ scopes, essencial: DRIVE_SCOPE, email: state?.email ?? '', janela, escolher: !state });
+    write(TOKEN_KEY, { token: r.token, exp: Date.now() + ACESSO_ANDROID, scope: r.scopes.join(' ') });
+    return r.token;
+  }
+  const gis = await gisScript();
   return new Promise<string>((resolve, reject) => {
     const client = gis.accounts.oauth2.initTokenClient({
       client_id: GOOGLE_CLIENT_ID,
-      scope: [DRIVE_SCOPE, ...(withCalendar ? [CALENDAR_SCOPE, TASKS_SCOPE] : []), extra].filter(Boolean).join(' '),
+      scope: scopes.join(' '),
       callback: (r) => {
         if (r.error || !r.access_token) return reject(new Error(r.error || 'sem acesso'));
         write(TOKEN_KEY, { token: r.access_token, exp: Date.now() + (r.expires_in ?? 3600) * 1000, scope: r.scope ?? '' });
@@ -196,22 +210,31 @@ async function askToken(withCalendar = calendarOn(), extra = ''): Promise<string
 export async function confirmAccount(): Promise<'ok' | 'outra' | 'cancelado' | 'erro'> {
   const email = state?.email;
   if (!email) return 'erro';
-  let gis: Gis;
-  try {
-    gis = await loadGis();
-  } catch {
-    return 'erro';
+  let token: string | null;
+  if (noAppAndroid()) {
+    try {
+      token = (await pedirAcesso({ scopes: [DRIVE_SCOPE], essencial: DRIVE_SCOPE, email: '', janela: true, escolher: true })).token;
+    } catch (e) {
+      return lerFalha(e).falha === 'cancelado' ? 'cancelado' : 'erro';
+    }
+  } else {
+    let gis: Gis;
+    try {
+      gis = await gisScript();
+    } catch {
+      return 'erro';
+    }
+    token = await new Promise<string | null>((resolve) => {
+      gis.accounts.oauth2
+        .initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          callback: (r) => resolve(r.error ? null : (r.access_token ?? null)),
+          error_callback: () => resolve(null),
+        })
+        .requestAccessToken({ prompt: 'select_account' });
+    });
   }
-  const token = await new Promise<string | null>((resolve) => {
-    gis.accounts.oauth2
-      .initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: DRIVE_SCOPE,
-        callback: (r) => resolve(r.error ? null : (r.access_token ?? null)),
-        error_callback: () => resolve(null),
-      })
-      .requestAccessToken({ prompt: 'select_account' });
-  });
   if (!token) return 'cancelado';
   try {
     return (await whoAmI(token)).email.toLowerCase() === email.toLowerCase() ? 'ok' : 'outra';
@@ -241,13 +264,20 @@ function failed(e: unknown) {
   else patch({ status: 'erro' });
 }
 
+/** App Android: ficou sem acesso. Só pede um toque se for falta de permissão, não de internet. */
+function semAcesso(e: unknown) {
+  const { falha } = lerFalha(e);
+  patch({ status: falha === 'internet' || navigator.onLine === false ? 'offline' : falha === 'janela' || falha === 'cancelado' ? 'reconectar' : 'erro' });
+}
+
 /**
  * Sincroniza agora: se outro aparelho salvou na nuvem, junta item por item (N9.2) e, se este
  * aparelho tem algo que a nuvem não tem, salva só as partes que mudaram (C32). Sem acesso válido, só abre
  * a janela do
- * Google se `interactive` (veio de um toque).
+ * Google se `interactive` (veio de um toque). No app Android, antes disso tenta renovar o acesso sem janela;
+ * `again401` é a segunda tentativa, com um acesso novo, quando o Drive recusou o que estava guardado.
  */
-export async function syncNow(interactive = false): Promise<void> {
+export async function syncNow(interactive = false, again401 = false): Promise<void> {
   if (!state || !getData()) return;
   if (busy) {
     again = true;
@@ -255,14 +285,19 @@ export async function syncNow(interactive = false): Promise<void> {
   }
   let token = storedToken();
   if (!token) {
-    if (!interactive) return void patch({ status: 'reconectar' });
+    const android = noAppAndroid();
+    if (!interactive && !android) return void patch({ status: 'reconectar' });
+    busy = android; // a renovação demora um instante: outra sincronização não pode começar no meio
     try {
-      token = await askToken();
-    } catch {
-      return; // a pessoa fechou a janela: fica como estava
+      token = await askToken(calendarOn(), '', interactive);
+    } catch (e) {
+      busy = false;
+      if (android) semAcesso(e);
+      return; // no navegador, a pessoa fechou a janela: fica como estava
     }
   }
   busy = true;
+  let renew = false;
   patch({ status: 'salvando' });
   // Mudanças feitas durante a sincronização ficam para a próxima.
   const started = new Date().toISOString();
@@ -284,7 +319,11 @@ export async function syncNow(interactive = false): Promise<void> {
     await syncCalendar(token, toSave).catch(() => patch({ calendar: 'erro' }));
     patch({ status: 'ok', lastSavedAt: started, cloud: null });
   } catch (e) {
-    failed(e);
+    if (isAuthError(e) && noAppAndroid() && !again401) {
+      await esquecerAcesso(token);
+      write(TOKEN_KEY, null);
+      renew = true;
+    } else failed(e);
   } finally {
     busy = false;
     if (again) {
@@ -292,6 +331,7 @@ export async function syncNow(interactive = false): Promise<void> {
       scheduleSave();
     }
   }
+  if (renew) await syncNow(interactive, true);
 }
 
 /** Até quantos arquivos sobem ou descem por vez (o resto vai na próxima sincronização). */
@@ -486,13 +526,16 @@ export function startCloud() {
   window.setInterval(() => visible() && void syncNow(false), SYNC_EVERY);
 }
 
-/** "Entrar com Google" (vem de um toque). Se já houver dados na nuvem, junta com os deste aparelho. */
-export async function connect(): Promise<'ok' | 'cancelado' | 'erro'> {
+/**
+ * "Entrar com Google" (vem de um toque). Se já houver dados na nuvem, junta com os deste aparelho.
+ * No app Android, o login que não deu certo volta com o motivo (`aviso`), para saber o que falta no cadastro.
+ */
+export async function connect(): Promise<'ok' | 'cancelado' | 'erro' | { aviso: string }> {
   let token: string;
   try {
     token = await askToken();
-  } catch {
-    return 'cancelado';
+  } catch (e) {
+    return noAppAndroid() ? { aviso: textoFalha(lerFalha(e)) } : 'cancelado';
   }
   try {
     const who = await whoAmI(token);
@@ -512,7 +555,8 @@ export function disconnect() {
   window.clearTimeout(timer);
   write(TOKEN_KEY, null);
   set(null);
-  if (token) window.google?.accounts.oauth2.revoke(token);
+  if (token && noAppAndroid()) void esquecerAcesso(token);
+  else if (token) window.google?.accounts.oauth2.revoke(token);
 }
 
 // A internet voltou: tenta salvar o que ficou esperando.

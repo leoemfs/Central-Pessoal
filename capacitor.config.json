@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.leoemfs.mykhaos",
+  "appName": "MyKhaos",
+  "webDir": "dist",
+  "backgroundColor": "#000000",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
