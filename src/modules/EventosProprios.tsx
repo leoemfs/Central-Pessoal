@@ -144,7 +144,7 @@ function EventoCard({ ev }: { ev: Evento }) {
         <Sheet title="Peça do evento" badge={kindLabel(piece.kind)} onClose={() => setPiece(null)}
           footer={
             <div className="btn-row">
-              <button type="button" className="btn danger" onClick={() => { update((d) => removePiece(d, ev.id, piece.id, today)); setPiece(null); notify('Peça tirada', piece.kind === 'unico' ? 'A tarefa saiu (se já estava feita, fica).' : 'O hábito foi arquivado; o histórico fica.'); }}>Tirar</button>
+              <button type="button" className="btn danger" onClick={async () => { if (!(await ask(`Tirar "${piece.text}"?`, { text: piece.kind === 'unico' ? 'A tarefa sai da Agenda. Se já estava feita, fica.' : 'O hábito vai para os arquivados, com o histórico guardado.', yes: 'Tirar' }))) return; update((d) => removePiece(d, ev.id, piece.id, today)); setPiece(null); notify('Peça tirada'); }}>Tirar</button>
               <button type="button" className="btn primary" onClick={() => { setBank(piece); setPiece(null); }}>Trocar</button>
             </div>
           }

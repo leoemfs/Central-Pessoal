@@ -6,6 +6,7 @@ import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
 import { useStore } from '../store';
 import type { AppData, CareerChange, CareerChangeKind, FileRef, JobApp, JobStage, Meeting, ProjectStatus, WorkProject } from '../types';
+import { deliveryBack, todoBack } from '../desfazer';
 import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, swapSheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
@@ -595,6 +596,12 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
     setPostponing(false);
     notify('Reunião adiada', `${relativeDay(next.date)}${next.time ? `, ${next.time}` : ''} · a Agenda já mudou`);
   }
+  function dropTodo(t: Meeting['todos'][number]) {
+    if (!m) return;
+    const at = m.todos.indexOf(t);
+    update(removeTodo(t.id));
+    notify('Combinado removido', t.text, { action: { label: 'Desfazer', fn: () => update(todoBack(m.id, t, at)) } });
+  }
   function addTodo() {
     if (!m || !todo.trim()) return;
     set({ todos: [...m.todos, { id: uid(), text: todo.trim(), done: false }] });
@@ -727,7 +734,7 @@ function MeetingSheet({ id, onClose, onOpen, onOpenProject }: { id: string; onCl
                 <PageMenuButton
                   label={`Opções de ${t.text || 'combinado'}`}
                   items={[...VIRAR_ITEMS, { id: 'remover', label: 'Remover combinado', icon: 'trash' }]}
-                  onPick={(a) => (a === 'remover' ? update(removeTodo(t.id)) : virar(a, t.text, fromTodo(m.id, t.id)))}
+                  onPick={(a) => (a === 'remover' ? dropTodo(t) : virar(a, t.text, fromTodo(m.id, t.id)))}
                 />
               </li>
             ))}
@@ -776,6 +783,15 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
     setText('');
     setDate('');
   }
+  function dropDelivery(x: WorkProject['deliveries'][number]) {
+    if (!pr) return;
+    const at = pr.deliveries.indexOf(x);
+    set({ deliveries: pr.deliveries.filter((y) => y.id !== x.id) });
+    notify('Entrega removida', x.text, { action: { label: 'Desfazer', fn: () => update((d) => {
+      const now = d.career.projects.find((p) => p.id === pr.id);
+      return now ? saveProject(deliveryBack(now, x, at))(d) : d;
+    }) } });
+  }
   const sorted = pr.deliveries.slice().sort((a, b) => Number(a.done) - Number(b.done) || (a.date ?? '9999').localeCompare(b.date ?? '9999'));
 
   return (
@@ -807,7 +823,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
                   <span>{x.text || 'Sem nome'}</span>
                   {x.date && <span className={`small ${!x.done && x.date < today ? 'career-late' : 'muted'}`}>{relativeDay(x.date)}</span>}
                 </span>
-                <button type="button" className="icon-btn" aria-label="Remover entrega" onClick={() => set({ deliveries: pr.deliveries.filter((y) => y.id !== x.id) })}>
+                <button type="button" className="icon-btn" aria-label="Remover entrega" onClick={() => dropDelivery(x)}>
                   <Icon name="x" size={14} />
                 </button>
               </li>

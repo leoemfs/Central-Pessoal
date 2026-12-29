@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.380.1', date: '29/12', items: [
+    '**Nada mais some com um toque:** o app **pergunta antes** de apagar remédio, consulta, check-up, plano de dieta, medição do corpo, peça de evento e desafio do banco, e diz o que acontece depois.',
+    'No que é pequeno, tem **Desfazer** no aviso: noite de sono, cochilo, combinado e entrega do trabalho, item da lista, preço anotado, opção do Humor, motivo de Quero aprender e categoria das músicas.',
+  ] },
   { version: '0.380.0', date: '29/12', items: [
     '**Etiquetas em Notas**, no lugar das categorias: a nota pode ter **mais de uma**, e a lista é a mesma de **Notas** e **Ideias**. As suas categorias viraram etiquetas, sem perder nada.',
     '**Nota aberta mais limpa:** a etiqueta virou um **ícone** no topo, e a data ("Editada 14:03") ficou ao lado da seta.',

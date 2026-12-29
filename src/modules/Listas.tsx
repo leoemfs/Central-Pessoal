@@ -19,6 +19,7 @@ import {
 import { defaultAccount } from '../accounts';
 import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
+import { itemBack, priceBack } from '../desfazer';
 import { ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import { useDesktop } from '../wide';
@@ -798,6 +799,7 @@ function ItemSheet({ l, it, onClose }: { l: UserList; it: ListItem; onClose: () 
             className="btn danger"
             onClick={() => {
               update(removeItem(l.id, it.id));
+              notify(`${it.text || 'Item'} saiu da lista`, undefined, { action: { label: 'Desfazer', fn: () => update(itemBack(l.id, it, l.items.findIndex((x) => x.id === it.id))) } });
               onClose();
             }}
           >
@@ -2316,7 +2318,7 @@ function PriceEditSheet({ entryId, onClose }: { entryId: string; onClose: () => 
             className="btn danger"
             onClick={() => {
               update(deletePriceEntry(e.id));
-              notify('Preço apagado');
+              notify('Preço apagado', p.name, { action: { label: 'Desfazer', fn: () => update(priceBack(e, data.prices.indexOf(e))) } });
               onClose();
             }}
           >
