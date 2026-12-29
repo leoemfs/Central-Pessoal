@@ -107,7 +107,8 @@ const P: Record<string, ReactNode> = {
   music: <><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></>,
   play: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></>,
   bag: <><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
-  tag: <><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="7.5" r="1.3" /></>,
+  // M90: o desenho é torto no quadro; assim ele fica na altura dos ícones ao lado, com o mesmo peso de traço.
+  tag: <g transform="translate(1.2 .3) scale(.9)" strokeWidth="2"><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="7.5" r="1.3" /></g>,
   bolt: <path d="M13 3 5 13h6l-1 8 8-10h-6z" />,
   gift: <><rect x="3.5" y="8" width="17" height="4" rx="1" /><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 5 7 5 7 7s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1z" /></>,
   paw: <><circle cx="7" cy="9" r="1.6" /><circle cx="12" cy="6.5" r="1.6" /><circle cx="17" cy="9" r="1.6" /><path d="M12 12c-3 0-5 3.5-5 5.5S9 20 12 19s5 .5 5-1.5-2-5.5-5-5.5z" /></>,
@@ -169,9 +170,10 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
-export function IconButton({ icon, label, onClick, tone, active }: { icon: IconName; label: string; onClick: () => void; tone?: 'danger'; active?: boolean }) {
+/** `menu`: o botão abre um menu pequeno colado nele (`e.currentTarget` é a âncora). */
+export function IconButton({ icon, label, onClick, tone, active, menu }: { icon: IconName; label: string; onClick: (e: ReactMouseEvent<HTMLButtonElement>) => void; tone?: 'danger'; active?: boolean; menu?: boolean }) {
   return (
-    <button type="button" className={`icon-btn${tone === 'danger' ? ' danger' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label}>
+    <button type="button" className={`icon-btn${tone === 'danger' ? ' danger' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-haspopup={menu ? 'menu' : undefined}>
       <Icon name={icon} size={18} />
     </button>
   );

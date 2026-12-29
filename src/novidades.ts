@@ -5,6 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.380.0', date: '29/12', items: [
+    '**Etiquetas em Notas**, no lugar das categorias: a nota pode ter **mais de uma**, e a lista é a mesma de **Notas** e **Ideias**. As suas categorias viraram etiquetas, sem perder nada.',
+    '**Nota aberta mais limpa:** a etiqueta virou um **ícone** no topo, e a data ("Editada 14:03") ficou ao lado da seta.',
+    '**Menus pequenos** no lugar das janelas grandes: etiquetas, lembrar, cor, **Transformar em…** e a pergunta antes de excluir abrem coladas no topo. Dá para **criar uma etiqueta** ali mesmo.',
+    'No celular, a nota **abre crescendo do cartão** e volta para ele ao sair. A nota nova cresce do **+**.',
+    'Arquivou, excluiu ou transformou sem querer? Agora tem **Desfazer**.',
+  ] },
   { version: '0.378.1', date: '29/12', items: [
     '**Atalhos do menu** mais folgados: 3 por linha, com o ícone ao lado do nome e todos do **mesmo tamanho**, com ou sem Guardados.',
     '**Menu sem rolagem:** ao puxar a barra, ele sobe até aparecer inteiro. Com **Multijanelas**, subir de novo já mostra as janelas.',

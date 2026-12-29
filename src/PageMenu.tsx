@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, useBackToClose, type IconName } from './ui';
+import { isEditable } from './keyboard';
 import type { MenuEntry } from './menuItems';
 import { NOTE_COLORS } from './noteColors';
 
@@ -105,16 +106,19 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
 
 /** Largura contada para o menu caber na tela. */
 const WIDTH = 250;
+/** E95: nestas barras, o menu de qualquer ícone abre no canto direito, o mesmo lugar do ⋮. */
+const BARS = '.editor-bar, .sel-bar';
 /**
  * Embaixo do botão, alinhado pela direita dele. Se não couber até a barra de baixo (⋮ de um item da lista), abre para cima;
- * se ele sairia pela esquerda da tela (⋮ de um livro), alinha pela esquerda do botão.
+ * se ele sairia pela esquerda da tela (⋮ de um livro), alinha pela esquerda do botão. Comprido demais, rola por dentro.
  */
-function place(anchor: HTMLElement | null, rows = 0) {
+function place(anchor: HTMLElement | null, rows = 0, width = WIDTH) {
   const r = anchor?.getBoundingClientRect();
   if (!r) return { top: 60, right: 8 };
-  const side = r.right - WIDTH >= 8 ? { right: Math.max(8, window.innerWidth - r.right) } : { left: Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8)) };
-  if (rows && r.bottom + rows * 52 + 100 > window.innerHeight && r.top > window.innerHeight / 2) return { bottom: window.innerHeight - r.top + 6, ...side };
-  return { top: r.bottom + 6, ...side };
+  const right = anchor!.closest(BARS)?.getBoundingClientRect().right ?? r.right;
+  const side = right - width >= 8 ? { right: Math.max(8, window.innerWidth - right) } : { left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) };
+  if (rows && r.bottom + rows * 52 + 100 > window.innerHeight && r.top > window.innerHeight / 2) return { bottom: window.innerHeight - r.top + 6, maxHeight: r.top - 14, ...side };
+  return { top: r.bottom + 6, maxHeight: Math.max(180, window.innerHeight - r.bottom - 14), ...side };
 }
 
 function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
@@ -127,8 +131,21 @@ function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 /** A janelinha colada no botão: fecha ao tocar fora, ao rolar, com Esc ou com o voltar do celular. */
-function Pop({ anchor, rows = 0, className = '', onClose, children, ...aria }: { anchor: HTMLElement | null; rows?: number; className?: string; onClose: () => void; children: ReactNode; role: string; 'aria-label'?: string }) {
+function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, ...rest }: { anchor: HTMLElement | null; rows?: number; width?: number; box?: RefObject<HTMLDivElement | null>; className?: string; onClose: () => void; children: ReactNode; role: string; 'aria-label'?: string; onMouseDown?: (e: ReactMouseEvent) => void }) {
+  const own = useRef<HTMLDivElement>(null);
+  const ref = box ?? own;
   useBackToClose(onClose);
+  // Cresce a partir do ícone tocado, que fica com um fundo claro enquanto o menu está aberto (`aria-expanded` no CSS).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !anchor) return;
+    const a = anchor.getBoundingClientRect();
+    // `offsetLeft` não conta o `scale` da animação que está começando.
+    el.style.transformOrigin = `${a.left + a.width / 2 - el.offsetLeft}px ${el.style.bottom ? '100%' : '0'}`;
+    anchor.setAttribute('aria-expanded', 'true');
+    return () => anchor.setAttribute('aria-expanded', 'false');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchor]);
   // Fecha ao encostar o dedo fora (inclusive começando a rolar) e ao rolar a página.
   useEffect(() => {
     let y0 = window.scrollY;
@@ -155,7 +172,7 @@ function Pop({ anchor, rows = 0, className = '', onClose, children, ...aria }: {
         }}
         onClick={onClose}
       />
-      <div className={`page-menu ${className}`} style={place(anchor, rows)} onKeyDown={(e) => e.key === 'Escape' && onClose()} {...aria}>
+      <div ref={ref} className={`page-menu ${className}`} style={{ ...place(anchor, rows, width), width }} onKeyDown={(e) => e.key === 'Escape' && onClose()} {...rest}>
         {children}
       </div>
     </>,
@@ -178,15 +195,104 @@ function MenuPop({ anchor, items, onPick, onClose }: { anchor: HTMLElement | nul
   );
 }
 
-/** M85: as bolinhas de cor num menu pequeno, colado no botão (⋮ da nota e barra de notas marcadas). */
-export function ColorPop({ anchor, value, onPick, onClose }: { anchor: HTMLElement | null; value: string | null; onPick: (id: string) => void; onClose: () => void }) {
+// ---------- E95: menu pequeno montado pela tela (no lugar das janelas grandes com lista curta) ----------
+
+/** Uma parte do menu: título, título que volta, texto, linha tocável ou um pedaço pronto (bolinhas de cor, campo). */
+export type MenuRow =
+  | { title: string }
+  | { back: string; run: () => void }
+  | { text: string }
+  | { node: ReactNode; key: string }
+  | { icon: IconName; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; run: () => void };
+
+/**
+ * Lista curta de escolha colada no botão. `view` diz qual lista está aberta: trocar de `view` troca o conteúdo no mesmo
+ * menu, com o tamanho deslizando. Janela de baixo (`Sheet`) fica para o que tem campo para preencher ou muito conteúdo.
+ */
+export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLElement | null; view: string; rows: MenuRow[]; label: string; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const size = useRef<{ view: string; w: number; h: number } | null>(null);
+  const width = rows.some((r) => 'end' in r && r.end) ? 284 : 236;
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const was = size.current;
+    const now = { view, w: el.offsetWidth, h: el.offsetHeight };
+    size.current = now;
+    if (was?.view === view) return;
+    el.scrollTop = 0;
+    if (was && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ width: `${was.w}px`, height: `${was.h}px` }, { width: `${now.w}px`, height: `${now.h}px` }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });
+    // Escrevendo (menu aberto pela barra de edição): o cursor fica no texto, senão o teclado fecha.
+    if (!isEditable(document.activeElement)) el.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  });
   return (
-    <Pop anchor={anchor} rows={2} className="color-pop" onClose={onClose} role="radiogroup" aria-label="Cor do cartão">
+    <Pop
+      box={box}
+      anchor={anchor}
+      rows={rows.length}
+      width={width}
+      className="menu-list"
+      onClose={onClose}
+      role="menu"
+      aria-label={label}
+      onMouseDown={(e) => {
+        if (!isEditable(e.target as Element)) e.preventDefault();
+      }}
+    >
+      {rows.map((r, i) =>
+        'title' in r ? (
+          <div key={`t${i}`} className="menu-t">{r.title}</div>
+        ) : 'back' in r ? (
+          <button key="volta" type="button" className="menu-t" aria-label={`Voltar de ${r.back}`} onClick={r.run}><Icon name="left" size={18} /> {r.back}</button>
+        ) : 'text' in r ? (
+          <p key={`p${i}`} className="menu-p">{r.text}</p>
+        ) : 'node' in r ? (
+          <Fragment key={r.key}>{r.node}</Fragment>
+        ) : (
+          <button key={r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
+            <Icon name={r.icon} size={18} />
+            <span>{r.label}</span>
+            {r.end && <em>{r.end}</em>}
+            {r.on && <Icon name="check" size={18} />}
+          </button>
+        ),
+      )}
+    </Pop>
+  );
+}
+
+/** Qual menu pequeno está aberto na tela, em que botão e em que lista. */
+export function useMenuList<V extends string>() {
+  const [menu, setMenu] = useState<{ at: HTMLElement; view: V } | null>(null);
+  const shut = useRef<{ at: HTMLElement | null; t: number }>({ at: null, t: 0 });
+  return {
+    menu,
+    /** Abre; o toque no mesmo botão que acabou de fechar o menu não abre de novo (C22). */
+    open(at: HTMLElement, view: V) {
+      if (shut.current.at === at && Date.now() - shut.current.t < 500) return;
+      setMenu({ at, view });
+    },
+    /** Troca a lista no mesmo menu. */
+    swap: (view: V) => setMenu((m) => m && { ...m, view }),
+    /** Escolheu algo: fecha. */
+    close: () => setMenu(null),
+    /** Tocou fora (`onClose` do `MenuList`): fecha e guarda a hora, para o mesmo toque não abrir de novo. */
+    dismiss() {
+      if (menu) shut.current = { at: menu.at, t: Date.now() };
+      setMenu(null);
+    },
+  };
+}
+
+/** M85: as bolinhas de cor do cartão, dentro de um menu pequeno. `value` null = as marcadas têm cores diferentes. */
+export function ColorDots({ value, onPick }: { value: string | null; onPick: (id: string) => void }) {
+  return (
+    <div className="menu-cores" role="radiogroup" aria-label="Cor do cartão">
       {[{ id: '', name: 'Sem cor' }, ...NOTE_COLORS].map((c) => (
         <button key={c.id || '_none'} type="button" role="radio" aria-checked={value === c.id} aria-label={c.name} title={c.name} className={`color-dot${c.id ? ` nc-${c.id}` : ' none'}${value === c.id ? ' on' : ''}`} onClick={() => onPick(c.id)}>
           {!c.id ? <Icon name="x" size={18} /> : value === c.id && <Icon name="check" size={18} />}
         </button>
       ))}
-    </Pop>
+    </div>
   );
 }
