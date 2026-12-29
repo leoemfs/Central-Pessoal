@@ -10,7 +10,7 @@ import { newNote } from '../notas';
 import { PageMenuButton } from '../PageMenu';
 import { useStore } from '../store';
 import type { AudioRef, Note } from '../types';
-import { ask, Chips, Field, Icon, IconButton, keepOpenAfterBack, notify, Sheet } from '../ui';
+import { ask, Field, Icon, IconButton, keepOpenAfterBack, notify, Sheet } from '../ui';
 import { useAwake } from '../useAwake';
 import { uid } from '../utils';
 
@@ -349,18 +349,18 @@ function useBlobUrl(blob: Blob | undefined): string | undefined {
 
 interface GravadorProps {
   title: string;
-  /** Título sugerido e categorias, na conferência antes de salvar. Sem `revisar`, o "Pronto" já entrega (Diário). */
-  revisar?: { campo: string; nome: string; categorias?: string[]; categoria?: string };
+  /** Título sugerido e etiquetas (M92), na conferência antes de salvar. Sem `revisar`, o "Pronto" já entrega (Diário). */
+  revisar?: { campo: string; nome: string; etiquetas?: string[]; marcadas?: string[] };
   onClose: () => void;
   /** Devolve o motivo quando não deu para salvar. */
-  onSave: (g: Gravado, extra: { nome: string; categoria: string }) => Promise<string | void> | string | void;
+  onSave: (g: Gravado, extra: { nome: string; etiquetas: string[] }) => Promise<string | void> | string | void;
 }
 
 export function Gravador({ title, revisar, onClose, onSave }: GravadorProps) {
   const g = useGravacao();
   const box = useRef<HTMLDivElement>(null);
   const [nome, setNome] = useState(revisar?.nome ?? '');
-  const [categoria, setCategoria] = useState(revisar?.categoria ?? '');
+  const [etiquetas, setEtiquetas] = useState(revisar?.marcadas ?? []);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const url = useBlobUrl(g.gravado?.blob);
@@ -373,7 +373,7 @@ export function Gravador({ title, revisar, onClose, onSave }: GravadorProps) {
   useEffect(() => {
     if (revisar || !g.gravado || entregue.current) return;
     entregue.current = true;
-    void onSave(g.gravado, { nome: '', categoria: '' });
+    void onSave(g.gravado, { nome: '', etiquetas: [] });
     onClose();
   }, [g.gravado, revisar, onSave, onClose]);
 
@@ -392,7 +392,7 @@ export function Gravador({ title, revisar, onClose, onSave }: GravadorProps) {
   const salvar = async () => {
     if (!g.gravado || salvando) return;
     setSalvando(true);
-    const motivo = await onSave(g.gravado, { nome: nome.trim(), categoria });
+    const motivo = await onSave(g.gravado, { nome: nome.trim(), etiquetas });
     if (motivo) {
       setSalvando(false);
       return setErro(motivo);
@@ -419,10 +419,16 @@ export function Gravador({ title, revisar, onClose, onSave }: GravadorProps) {
         <Field label={revisar.campo}>
           <input className="input" value={nome} maxLength={120} onChange={(e) => setNome(e.target.value)} />
         </Field>
-        {!!revisar.categorias?.length && (
+        {!!revisar.etiquetas?.length && (
           <div className="field">
-            <span className="field-label">Categoria (opcional)</span>
-            <Chips label="Categoria" value={categoria} onChange={(c) => setCategoria(c === categoria ? '' : c)} options={revisar.categorias.map((c) => ({ value: c, label: c }))} />
+            <span className="field-label">Etiquetas (opcional)</span>
+            <div className="chips wrap" role="group" aria-label="Etiquetas">
+              {revisar.etiquetas.map((t) => (
+                <button key={t} type="button" aria-pressed={etiquetas.includes(t)} className={`chip-btn${etiquetas.includes(t) ? ' on' : ''}`} onClick={() => setEtiquetas((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]))}>
+                  {t}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </Sheet>
@@ -469,21 +475,21 @@ export function Gravador({ title, revisar, onClose, onSave }: GravadorProps) {
 }
 
 /** Nota em áudio: grava, confere e cria a nota (em Notas › + e no + segurado sem internet). */
-export function NotaEmAudio({ category = '', onClose, onSaved }: { category?: string; onClose: () => void; onSaved: (n: Note) => void }) {
+export function NotaEmAudio({ tag = '', onClose, onSaved }: { tag?: string; onClose: () => void; onSaved: (n: Note) => void }) {
   const { data, update } = useStore();
-  const [revisar] = useState(() => ({ campo: 'Título', nome: audioTitle(new Date()), categorias: data.settings.noteCategories, categoria: category }));
+  const [revisar] = useState(() => ({ campo: 'Título', nome: audioTitle(new Date()), etiquetas: data.settings.noteTags, marcadas: tag ? [tag] : [] }));
   return (
     <Gravador
       title="Nota em áudio"
       revisar={revisar}
       onClose={onClose}
-      onSave={async ({ ref, blob }, { nome, categoria }) => {
+      onSave={async ({ ref, blob }, { nome, etiquetas }) => {
         try {
           await saveFile(ref.id, blob);
         } catch {
           return SEM_ESPACO;
         }
-        const note = newNote(uid(), 'nota', new Date().toISOString(), { title: nome, category: categoria, audios: [ref] });
+        const note = newNote(uid(), 'nota', new Date().toISOString(), { title: nome, tags: etiquetas, audios: [ref] });
         update(upsert('notes', note));
         onSaved(note);
       }}

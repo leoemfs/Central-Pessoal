@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archived, categoryCounts, cleanNames, dropCategory, ideaGroups, newNote, noteSection, orderNotes, renameCategory, switchKind, visibleNotes } from './notas.ts';
+import { archived, editedLabel, ideaGroups, newNote, noteSection, orderNotes, switchKind, undoTransform, visibleNotes } from './notas.ts';
+import { cleanNames, dropTag, fixTags, putTag, renameTag, tagChips, tagCounts } from './noteTags.ts';
 import { normalize } from './data.ts';
 
 const T = '2026-11-18T10:00:00.000Z';
@@ -9,20 +10,19 @@ const n = (id: string, extra: Parameters<typeof newNote>[3] = {}, kind: 'nota' |
 test('nota antiga ganha os campos novos com padrão', () => {
   const d = normalize({ notes: [{ id: 'a', title: 'x', content: 'y', pinned: false, updatedAt: T }] });
   assert.deepEqual(
-    { kind: d.notes[0].kind, category: d.notes[0].category, status: d.notes[0].status, archived: d.notes[0].archived },
-    { kind: 'nota', category: '', status: 'nova', archived: false },
+    { kind: d.notes[0].kind, tags: d.notes[0].tags, status: d.notes[0].status, archived: d.notes[0].archived },
+    { kind: 'nota', tags: [], status: 'nova', archived: false },
   );
-  assert.deepEqual(d.settings.noteCategories, ['Inspiração', 'Ideia solta', 'Lembrete', 'Trabalho']);
-  assert.deepEqual(d.settings.ideaTags, ['App', 'Pessoal', 'Trabalho', 'Casa']);
+  assert.deepEqual(d.settings.noteTags, ['Inspiração', 'Ideia solta', 'Lembrete', 'Trabalho', 'App', 'Pessoal', 'Casa']);
 });
 
 test('valores estranhos voltam ao padrão', () => {
-  const d = normalize({ notes: [{ id: 'a', kind: 'xx', status: 'zz', archived: 'sim', category: 3 }], settings: { noteCategories: [' A ', 'a', '', 5] } });
+  const d = normalize({ notes: [{ id: 'a', kind: 'xx', status: 'zz', archived: 'sim', category: 3 }], settings: { noteCategories: [' A ', 'a', '', 5], ideaTags: [] } });
   assert.equal(d.notes[0].kind, 'nota');
   assert.equal(d.notes[0].status, 'nova');
   assert.equal(d.notes[0].archived, false);
-  assert.equal(d.notes[0].category, '');
-  assert.deepEqual(d.settings.noteCategories, ['A']);
+  assert.deepEqual([d.notes[0].tags, d.notes[0].category], [[], '']);
+  assert.deepEqual(d.settings.noteTags, ['A']);
 });
 
 test('cleanNames: lista vazia vale (a pessoa apagou todas)', () => {
@@ -30,23 +30,24 @@ test('cleanNames: lista vazia vale (a pessoa apagou todas)', () => {
   assert.deepEqual(cleanNames(undefined, ['x']), ['x']);
 });
 
-test('Notas: só notas não arquivadas, fixadas primeiro, e filtro por categoria', () => {
+test('Notas: só notas não arquivadas, fixadas primeiro, e filtro por etiqueta', () => {
   const list = [
-    n('1', { category: 'Trabalho', updatedAt: '2026-11-10T00:00:00Z' }),
+    n('1', { tags: ['Casa', 'Trabalho'], updatedAt: '2026-11-10T00:00:00Z' }),
     n('2', { pinned: true, updatedAt: '2026-11-01T00:00:00Z' }),
     n('3', { archived: true }),
     n('4', {}, 'ideia'),
   ];
   assert.deepEqual(visibleNotes(list).map((x) => x.id), ['2', '1']);
   assert.deepEqual(visibleNotes(list, 'Trabalho').map((x) => x.id), ['1']);
-  assert.deepEqual(categoryCounts(list), { Trabalho: 1 });
+  assert.deepEqual(tagCounts(list, 'nota'), { Casa: 1, Trabalho: 1 });
+  assert.deepEqual(tagChips(['App', 'Trabalho', 'Casa'], tagCounts(list, 'nota')), ['Trabalho', 'Casa', 'App']);
 });
 
 test('Ideias: grupos por situação, na ordem Novas · Pensando · Guardadas, com filtro de etiqueta', () => {
   const list = [
-    n('a', { status: 'guardada', category: 'App' }, 'ideia'),
-    n('b', { status: 'nova', category: 'Casa' }, 'ideia'),
-    n('c', { status: 'nova', category: 'App', archived: true }, 'ideia'),
+    n('a', { status: 'guardada', tags: ['Casa', 'App'] }, 'ideia'),
+    n('b', { status: 'nova', tags: ['Casa'] }, 'ideia'),
+    n('c', { status: 'nova', tags: ['App'], archived: true }, 'ideia'),
     n('d', {}),
   ];
   assert.deepEqual(ideaGroups(list).map((g) => [g.label, g.items.map((x) => x.id)]), [['Novas', ['b']], ['Guardadas', ['a']]]);
@@ -62,13 +63,54 @@ test('Arquivados separa ideias e notas; noteSection aponta a tela certa', () => 
   assert.equal(noteSection(n('d', {}, 'ideia')), 'ideias');
 });
 
-test('trocar nota ↔ ideia limpa a categoria; apagar e renomear categoria', () => {
-  const x = switchKind(n('1', { category: 'Trabalho' }), T);
-  assert.equal(x.kind, 'ideia');
-  assert.equal(x.category, '');
-  const list = [n('1', { category: 'Trabalho' }), n('2', { category: 'Trabalho' }, 'ideia')];
-  assert.deepEqual(dropCategory(list, 'nota', 'Trabalho').map((y) => y.category), ['', 'Trabalho']);
-  assert.deepEqual(renameCategory(list, 'ideia', 'Trabalho', 'Job').map((y) => y.category), ['Trabalho', 'Job']);
+test('trocar nota ↔ ideia mantém as etiquetas; apagar e renomear etiqueta valem para as duas', () => {
+  const x = switchKind(n('1', { tags: ['Trabalho'] }), T);
+  assert.deepEqual([x.kind, x.tags], ['ideia', ['Trabalho']]);
+  const list = [n('1', { tags: ['Trabalho', 'Casa'] }), n('2', { tags: ['Trabalho'] }, 'ideia')];
+  assert.deepEqual(dropTag(list, 'Trabalho').map((y) => [y.tags, y.category]), [[['Casa'], 'Casa'], [[], '']]);
+  assert.deepEqual(renameTag(list, 'Trabalho', 'Job').map((y) => [y.tags, y.category]), [[['Job', 'Casa'], 'Job'], [['Job'], 'Job']]);
+});
+
+test('M92: pôr e tirar etiqueta; a cópia em `category` é sempre a primeira', () => {
+  let x = n('1');
+  x = { ...x, ...putTag(x, 'Casa', true) };
+  x = { ...x, ...putTag(x, 'App', true) };
+  x = { ...x, ...putTag(x, 'App', true) };
+  assert.deepEqual([x.tags, x.category], [['Casa', 'App'], 'Casa']);
+  assert.deepEqual(putTag(x, 'Casa', false), { tags: ['App'], category: 'App' });
+});
+
+test('M92: categorias e etiquetas antigas viram uma lista só, sem perder nada', () => {
+  const d = normalize({
+    notes: [
+      { id: 'a', kind: 'nota', category: 'Receitas', updatedAt: T },
+      { id: 'b', kind: 'ideia', category: 'trabalho', updatedAt: T },
+      { id: 'c', kind: 'nota', category: 'Antiga', archived: true, updatedAt: T },
+    ],
+    settings: { noteCategories: ['Receitas', 'Trabalho'], ideaTags: ['App', 'trabalho'] },
+  });
+  // 'Antiga' não estava em lista nenhuma: entra, para poder ser tirada pelo menu.
+  assert.deepEqual(d.settings.noteTags, ['Receitas', 'Trabalho', 'App', 'Antiga']);
+  assert.deepEqual(d.notes.map((x) => x.tags), [['Receitas'], ['Trabalho'], ['Antiga']]);
+  // De novo não muda nada, e lista apagada pela pessoa continua vazia.
+  assert.deepEqual(normalize(d).settings.noteTags, d.settings.noteTags);
+  assert.deepEqual(normalize({ settings: { noteTags: [] } }).settings.noteTags, []);
+});
+
+test('M92: aparelho com o app antigo só mexe em `category`; a troca vale e as outras etiquetas ficam', () => {
+  assert.deepEqual(fixTags(['Casa', 'App'], 'Casa').tags, ['Casa', 'App']);
+  assert.deepEqual(fixTags(['Casa', 'App'], 'Trabalho').tags, ['Trabalho', 'App']);
+  assert.deepEqual(fixTags(['Casa', 'App'], '').tags, ['App']);
+  assert.deepEqual(fixTags(['Casa', 'App'], 'App').tags, ['App']);
+  assert.deepEqual(fixTags([], 'Nova').tags, ['Nova']);
+  assert.deepEqual(fixTags(['Casa'], undefined).tags, ['Casa']);
+});
+
+test('M90: data ao lado da seta (hoje, neste ano, outro ano)', () => {
+  const now = new Date(2026, 11, 29, 15, 0);
+  assert.equal(editedLabel(new Date(2026, 11, 29, 14, 3).toISOString(), now), 'Editada 14:03');
+  assert.equal(editedLabel(new Date(2026, 11, 28, 9, 0).toISOString(), now), 'Editada 28 de dez');
+  assert.equal(editedLabel(new Date(2025, 11, 28, 9, 0).toISOString(), now), 'Editada 28/12/2025');
 });
 
 import { becameRoute, linesOf, titleOf, transformNote } from './notas.ts';
@@ -210,4 +252,14 @@ test('M84: arrastar troca só as que estão à vista; fixadas seguem em cima; em
   assert.equal(orderNotes(list, ['a', 'c', 'd']), list);
   const tie = [n('x'), n('y'), n('z')];
   assert.deepEqual(visibleNotes(orderNotes(tie, ['z', 'x', 'y'])).map((x) => x.id), ['z', 'x', 'y']);
+});
+
+test('desfazer o Transformar: some o que foi criado e a nota volta como era', () => {
+  const d0 = normalize({ ...base(), listCategories: [{ id: 'c1', name: 'Casa', icon: 'home', color: '#000', kind: 'compras' }] });
+  const before = d0.notes[0];
+  for (const o of [{ kind: 'tarefa' }, { kind: 'compromisso', date: '2026-11-21' }, { kind: 'notebook' }, { kind: 'lista', categoryId: 'c1' }, { kind: 'meta' }] as const) {
+    const back = undoTransform(transformNote(d0, 'n1', o, 'x1', T), before);
+    assert.deepEqual([back.notes, back.tasks, back.events, back.study.notebooks, back.lists, back.career.goals], [d0.notes, d0.tasks, d0.events, d0.study.notebooks, d0.lists, d0.career.goals], o.kind);
+  }
+  assert.equal(undoTransform(d0, before), d0);
 });

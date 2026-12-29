@@ -2029,13 +2029,6 @@ button.row {
   align-items: center;
   gap: 4px;
 }
-.cat-group + .cat-group {
-  margin-top: 18px;
-}
-.cat-group h3 {
-  font-size: 0.95rem;
-  margin: 0 0 8px;
-}
 .cat-names {
   list-style: none;
   margin: 0 0 8px;
@@ -2062,9 +2055,17 @@ button.row {
 .notes-editor {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-height: 60vh;
 }
+.note-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* O que vem antes da lista (guia, sugestões): some com a nota aberta, menos enquanto ela cresce ou encolhe. */
+.notes-pre { display: contents; }
 .editor-bar {
   display: flex;
   align-items: center;
@@ -2091,6 +2092,8 @@ button.row {
   resize: none;
   line-height: 1.6;
   width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .notes.has-selection .notes-list,
 .notes:not(.has-selection) .notes-editor {
@@ -2237,6 +2240,12 @@ li.drag-float {
   color: var(--text);
 }
 .sel-bar .icon-btn.active { color: var(--accent-text); }
+.sel-bar .icon-btn[aria-expanded='true'] {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+/* M90: alfinete e etiqueta acesos ganham um preenchimento leve. */
+.editor-bar .icon-btn.active > svg { fill: color-mix(in srgb, var(--accent-text) 28%, transparent); }
 @media (max-width: 899px) {
   .sel-bar {
     position: fixed;
@@ -2250,26 +2259,93 @@ li.drag-float {
 @media (max-width: 349px) {
   .sel-bar .icon-btn { width: 38px; }
 }
-/* M85: bolinhas de cor num menu pequeno. */
-.page-menu.color-pop {
+/* E95: menu pequeno montado pela tela (`MenuList`): títulos, linhas com texto no fim, marcadas, campo e bolinhas de cor. */
+.page-menu.menu-list {
   min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 44px);
-  gap: 2px;
-  padding: 8px;
+  max-width: calc(100vw - 16px);
 }
-.page-menu.color-pop .color-dot {
+.menu-list .menu-t {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 36px;
+  padding: 4px 16px 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.menu-list button.menu-t {
+  min-height: 48px;
+  padding: 0 16px;
+}
+.menu-list .menu-p {
+  margin: 0;
+  padding: 0 16px 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.menu-list .menu-r { width: 100%; }
+.menu-list .menu-r > span { overflow-wrap: anywhere; }
+.menu-list .menu-r em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.menu-list .menu-r.on,
+.menu-list .menu-r.on > .icon { color: var(--accent-text); }
+.menu-list .menu-r.on > .icon:last-child { margin-left: auto; }
+/* Sem linha entre as partes: o título de baixo se separa pelo espaço. */
+.menu-list .menu-r + .menu-t { margin-top: 8px; }
+.menu-list .menu-form {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 6px 4px;
+}
+.menu-list .menu-form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--text);
+  font-size: 16px;
+  outline: 0;
+}
+.menu-list .menu-form button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.menu-cores {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  padding: 4px 6px;
+}
+.menu-list .menu-cores .color-dot {
   width: 34px;
   height: 34px;
   min-height: 0;
-  margin: 5px;
+  margin: 6px 0;
   display: grid;
   padding: 0;
   border: 2px solid var(--border-strong);
   border-radius: 50%;
   background: var(--nc-bg);
 }
-.page-menu.color-pop .color-dot.none { background: var(--surface); }
+.menu-list .menu-cores .color-dot.none { background: var(--surface); }
 .page-menu button.danger,
 .page-menu button.danger > .icon { color: var(--red-text); }
 .note-card-title {
@@ -2316,9 +2392,8 @@ li.drag-float {
   border-color: var(--nc-bg);
 }
 .editor-bar .row-actions { margin-left: auto; }
-.note-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.note-cat,
 .note-bell {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -13453,12 +13528,19 @@ body:has(.jn-open-fs) .toasts {
   /* Peças da barra de baixo (13/12): no tema escuro, o mesmo vidro da barra de cima. O tema claro segue mais fechado. */
   --bar-piece: var(--glass);
   --bar-track: rgb(28 28 30 / 0.72);
+  /* Menu pequeno (⋮ e E95): mais aberto que os painéis, com desfoque forte; o que passa atrás vira uma mancha de cor. */
+  --menu-glass: rgb(18 20 32 / 0.36);
+  --menu-blur: blur(30px) saturate(175%) brightness(0.82);
+  --menu-edge: rgb(255 255 255 / 0.15);
 }
 :root[data-theme='light'] {
   --glass: rgb(255 255 255 / 0.55);
   --glass-panel: rgb(255 255 255 / 0.62);
   --bar-piece: rgb(255 255 255 / 0.86);
   --bar-track: rgb(238 240 243 / 0.8);
+  --menu-glass: rgb(255 255 255 / 0.5);
+  --menu-blur: blur(30px) saturate(175%) brightness(1.08);
+  --menu-edge: rgb(255 255 255 / 0.6);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
@@ -13466,6 +13548,9 @@ body:has(.jn-open-fs) .toasts {
     --glass-panel: rgb(255 255 255 / 0.62);
     --bar-piece: rgb(255 255 255 / 0.86);
     --bar-track: rgb(238 240 243 / 0.8);
+    --menu-glass: rgb(255 255 255 / 0.5);
+    --menu-blur: blur(30px) saturate(175%) brightness(1.08);
+    --menu-edge: rgb(255 255 255 / 0.6);
   }
 }
 
@@ -15548,7 +15633,8 @@ body.icons-flat .st-shortcut {
   }
 }
 
-/* ---------- E40/E41: menu ⋮ (lupa só no Início) ---------- */
+/* ---------- E40/E41: menu ⋮ (lupa só no Início) ----------
+   Visual do E95 (29/12): um painel só, cantos de 28 px, sem linhas entre as opções, tudo em negrito na cor do texto. */
 .page-menu-shade {
   position: fixed;
   inset: 0;
@@ -15560,21 +15646,28 @@ body.icons-flat .st-shortcut {
   z-index: 61;
   min-width: 220px;
   max-width: min(320px, calc(100vw - 16px));
-  padding: 6px 0;
+  padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 28px;
   background: var(--surface);
   box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
   display: flex;
   flex-direction: column;
-  animation: page-menu-in 0.14s ease-out;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  animation: page-menu-in 0.16s cubic-bezier(0.2, 0, 0, 1);
   transform-origin: top right;
 }
 @keyframes page-menu-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.92);
   }
+}
+/* E95: o ícone que abriu o menu fica com um fundo claro enquanto ele está aberto. */
+.icon-btn[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .page-menu {
@@ -15582,39 +15675,33 @@ body.icons-flat .st-shortcut {
   }
 }
 .page-menu button {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
+  gap: 14px;
+  min-height: 48px;
   padding: 0 16px;
   border: 0;
+  border-radius: 20px;
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 .page-menu button > .icon {
   flex: none;
-  color: var(--muted);
-}
-.page-menu button + button {
-  border-top: 1px solid var(--border);
+  width: 21px;
+  height: 21px;
 }
 .page-menu button:hover,
 .page-menu button:focus-visible {
-  background: var(--raised);
+  background: rgb(140 140 150 / 0.18);
   outline: none;
 }
-.page-menu button.search {
-  color: var(--accent-text);
-}
-.page-menu button.search > .icon {
-  color: var(--accent-text);
-}
-.page-menu button.search:not(:first-child) {
-  border-top-width: 2px;
+.page-menu button:active {
+  background: rgb(140 140 150 / 0.28);
 }
 .page-menu-tip {
   position: fixed;
@@ -15664,9 +15751,6 @@ body.icons-flat .st-shortcut {
 .desk-head .page-menu-btn.on {
   background: var(--raised);
   color: var(--text);
-}
-.page-menu button {
-  border-radius: 0;
 }
 /* Fileira que rola para o lado sendo arrastada com o mouse (computador). */
 .hs-drag {
@@ -15969,34 +16053,43 @@ body.kb-open .fab {
     display: none !important;
   }
 }
-/* M85 (28/12): no celular, a nota aberta ocupa a tela toda, na cor dela; some o que é do app em volta. */
+/* M85 (28/12): no celular, a nota aberta ocupa a tela toda, na cor dela; some o que é do app em volta.
+   M91: enquanto a nota cresce (`note-grow`), a lista e as barras continuam embaixo dela. `.note-fly` é a cópia que encolhe ao sair. */
 @media (max-width: 899px) {
-  body.note-full .topbar,
-  body.note-full .tabbar,
-  body.note-full .fab,
-  body.note-full .bar-pull,
-  body.note-full .sticky-head {
+  body.note-full:not(.note-grow) .topbar,
+  body.note-full:not(.note-grow) .tabbar,
+  body.note-full:not(.note-grow) .fab,
+  body.note-full:not(.note-grow) .bar-pull,
+  body.note-full:not(.note-grow) .sticky-head,
+  body.note-full:not(.note-grow) .notes-pre,
+  body.note-full .page-menu-tip {
     display: none !important;
   }
-  body.note-full .main {
+  body.note-full:not(.note-grow) .main {
     max-width: none;
     padding: 0;
     gap: 0;
   }
-  body.note-full .notes-editor {
-    min-height: 100vh;
-    min-height: 100dvh;
-    gap: 6px;
-    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+  body.note-grow .notes.has-selection .notes-list { display: flex; }
+  :is(body.note-full, .note-fly) .notes-editor {
+    min-height: 0;
+    padding: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     background: var(--bg);
   }
-  body.note-full .notes-editor[class*='nc-'] { background: var(--nc-bg); }
-  body.note-full .notes-editor.typing,
-  body.note-full .notes-editor:has(.ed.editing) { padding-bottom: 80px; }
-  body.note-full .editor-bar {
+  :is(body.note-full, .note-fly) .notes-editor[class*='nc-'] { background: var(--nc-bg); }
+  :is(body.note-full, .note-fly) .note-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    gap: 6px;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    background: inherit;
+  }
+  body.note-full .notes-editor.typing .note-page,
+  body.note-full .notes-editor:has(.ed.editing) .note-page { padding-bottom: 80px; }
+  :is(body.note-full, .note-fly) .editor-bar {
     position: sticky;
     top: 0;
     z-index: 12;
@@ -16006,24 +16099,85 @@ body.kb-open .fab {
     gap: 0;
     background: inherit;
   }
-  body.note-full .editor-bar .icon-btn,
-  body.note-full .editor-bar .back {
+  :is(body.note-full, .note-fly) .editor-bar .row-actions { gap: 0; margin-right: -4px; }
+  :is(body.note-full, .note-fly) .editor-bar :is(.icon-btn, .back) {
+    flex: none;
     width: 44px;
     height: 44px;
     padding: 0;
     justify-content: center;
-    background: transparent;
     border-color: transparent;
+    border-radius: 50%;
     color: var(--text);
   }
-  body.note-full .editor-bar .icon-btn.active { color: var(--accent-text); }
-  body.note-full .note-saved { display: none; }
-  /* Primeiro o texto; categoria, lembrete, situação da ideia e data vêm depois dele. */
-  body.note-full .v-notas .ed-content { min-height: 5em; }
-  body.note-full .ck { min-height: 0; }
-  body.note-full .note-tags { order: 1; margin-top: 14px; }
-  body.note-full .note-status { order: 2; }
-  body.note-full .note-date { order: 3; margin: 4px 0 0; font-size: 0.8rem; color: var(--text); opacity: 0.62; }
+  :is(body.note-full, .note-fly) .editor-bar :is(.icon-btn, .back):not([aria-expanded='true']) { background: transparent; }
+  :is(body.note-full, .note-fly) .editor-bar .back { margin-left: -3px; }
+  :is(body.note-full, .note-fly) .editor-bar .icon-btn.active { color: var(--accent-text); }
+  /* M90: a data ao lado da seta, apagadinha, na mesma altura dos ícones; não é botão. */
+  :is(body.note-full, .note-fly) .note-saved {
+    padding: 6px 0;
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text);
+    opacity: 0.6;
+    pointer-events: none;
+    text-box: trim-both cap alphabetic;
+  }
+  /* Primeiro o texto; lembrete e situação da ideia vêm depois dele. */
+  :is(body.note-full, .note-fly) .v-notas .ed-content { min-height: 5em; }
+  :is(body.note-full, .note-fly) .ck { min-height: 0; }
+  :is(body.note-full, .note-fly) .note-bell { order: 1; margin-top: 14px; }
+  :is(body.note-full, .note-fly) .note-status { order: 2; }
+  /* M91: a tela que cresce do cartão (`abrirDoCartao.ts`). Acima da barra de baixo e do +, abaixo das janelas e dos avisos. */
+  .notes-editor[data-cresce] {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    z-index: 45;
+    overflow: hidden;
+    transform-origin: 50% 50%;
+    will-change: left, top, width, height;
+  }
+  [data-cresce] > .note-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-height: 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+  }
+  [data-cresce] > .cresce-copia {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    transform-origin: 0 0;
+    border-color: transparent;
+    outline: 0;
+    background: none;
+    pointer-events: none;
+  }
+  .cresce-sombra {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .note-fly,
+  .note-fly * { pointer-events: none; }
+}
+@media (max-width: 899px) {
+  @supports not (text-box: trim-both cap alphabetic) {
+    :is(body.note-full, .note-fly) .note-saved {
+      position: relative;
+      top: 1.5px;
+    }
+  }
 }
 /* Janela estreita no computador: a barra de edição continua à vista, no rodapé da nota. */
 @media (max-width: 899px) and (pointer: fine) {
@@ -18680,12 +18834,17 @@ body.notices-open {
 
 /* Vidro fosco (com a opção ligada) também no Menu, nas multijanelas e nos menus de ações. */
 body:not(.no-glass) .pull-drawer,
-body:not(.no-glass) .page-menu,
 body:not(.no-glass) .sheet:has(.quick-list),
 body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   background: var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+}
+body:not(.no-glass) .page-menu {
+  border-color: var(--menu-edge);
+  background: var(--menu-glass);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
 }
 body:not(.no-glass) .mj-wins {
   background: rgb(0 0 0 / 0.5);
@@ -20286,12 +20445,9 @@ body:not(.no-glass) .mj-wins {
   cursor: pointer;
 }
 .wd-additem { margin-top: auto; padding-top: 6px; }
-.list-pop-t { padding: 6px 16px 4px; font-size: 0.75rem; color: var(--muted); }
-.page-menu.list-pop button.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--muted); }
-.page-menu.list-pop button + button,
-.page-menu.list-pop .list-pop-t + button { border-top: 1px solid var(--border); }
-.page-menu.list-pop .list-pop-t + button { border-top: 0; }
+.list-pop-t { padding: 6px 16px 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.page-menu.list-pop button.on { color: var(--accent-text); }
+.page-menu.list-pop button em { margin-left: auto; font-style: normal; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
 /* E81, Objetivos: cada meta com a linha e a barra embaixo. */
 .wd-goals { gap: 6px; }
 .wd-goal .wd-bar { margin-top: 2px; }
@@ -22457,6 +22613,7 @@ body.bar-labels .voz-plus {
 }
 .wt-pop em {
   font-style: normal;
+  font-weight: 500;
   color: var(--muted);
 }
 .wt-row {
