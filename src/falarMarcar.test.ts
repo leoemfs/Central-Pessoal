@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { normalize } from './data.ts';
 import { aplicarComando, faltaComando, ouvirComando, type Comando } from './falarMarcar.ts';
 import { addExpense } from './finance.ts';
+import { addIncome } from './incomes.ts';
 import { newMed } from './remedios.ts';
 import { waterOn } from './saude.ts';
 import type { AppData, BankAccount, CreditCard, Medicine } from './types.ts';
@@ -38,6 +39,8 @@ const diz = (c: Comando | null): string | null => {
       return `habito ${c.habit.id}${c.ja ? ' ja' : ''}`;
     case 'conta':
       return `conta ${c.bill.title} ${c.amount} ${c.accountId ?? '-'}`;
+    case 'entrada':
+      return `entrada ${c.income.description} ${c.income.date} ${c.amount} ${c.date} ${c.accountId ?? '-'}`;
     default:
       return c!.acao;
   }
@@ -161,4 +164,52 @@ test('conta a pagar cadastrada: marca a que existe em vez de criar outra', () =>
 test('os comandos das Rotinas continuam, e o resto segue para os outros tipos', () => {
   assert.equal(ouve('começar meditação')?.acao, 'abrir');
   for (const f of ['gastei 35 no mercado', 'dentista sexta às 15h', 'comprar leite', 'nota: paguei a luz', 'Diário tomei o remédio e dormi', 'o projeto podia ter duas telas']) assert.equal(ouve(f), null, f);
+});
+
+/** M89: salário todo dia 23, 13º e um freela previstos, e um vale que não é entrada de dinheiro. */
+function comEntradas(): AppData {
+  const fonte = (nome: string) => dados().incomeSources.find((s) => s.name === nome)!.id;
+  const base = { sourceId: fonte('Salário'), recurring: false, receivedAt: null, accountId: 'nuc' };
+  let d = addIncome(dados(), { ...base, description: 'Salário', amount: 3000, date: '2026-11-23', recurring: true }, HOJE);
+  d = { ...d, incomes: d.incomes.map((i) => (i.date === '2026-11-23' ? { ...i, receivedAt: '2026-11-23' } : i)) };
+  d = addIncome(d, { ...base, description: '13º salário', amount: 1500, date: '2026-12-20' }, HOJE);
+  return addIncome(d, { ...base, sourceId: fonte('Freelance'), description: 'Site da Ana', amount: 2000, date: '2027-01-10' }, HOJE);
+}
+
+test('M89: entrada prevista é marcada como recebida, sem criar outra', () => {
+  const d = comEntradas();
+  const certas: [string, string][] = [
+    ['caiu o salário', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['O salário caiu!', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['recebi meu salário', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['caiu o salário de dezembro', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['salário recebido', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['marcar salário como recebido', 'entrada Salário 2026-12-23 3000 2026-12-22 -'],
+    ['recebi 3.200 de salário', 'entrada Salário 2026-12-23 3200 2026-12-22 -'],
+    ['o salário caiu ontem na conta Mercado Pago', 'entrada Salário 2026-12-23 3000 2026-12-21 mp'],
+    ['caiu o 13º salário', 'entrada 13º salário 2026-12-20 1500 2026-12-22 -'],
+    ['recebi o décimo terceiro', 'entrada 13º salário 2026-12-20 1500 2026-12-22 -'],
+    ['entrou o site da Ana', 'entrada Site da Ana 2027-01-10 2000 2026-12-22 -'],
+    ['caiu o freelance', 'entrada Site da Ana 2027-01-10 2000 2026-12-22 -'],
+  ];
+  for (const [f, esperado] of certas) assert.equal(diz(ouve(f, '07:00', d)), esperado, f);
+});
+
+test('M89: o que não é entrada prevista segue como antes', () => {
+  const d = comEntradas();
+  for (const f of ['não caiu o salário', 'ainda não recebi o salário', 'salário não caiu', 'quando o salário cair eu pago', 'entrada 150 freela', 'recebi 150 de freelance', 'recebi 50 da Bia', 'caiu a internet', 'caiu a luz aqui em casa', 'nota: caiu o salário', 'entrou água na sala', 'recebi uma visita']) assert.equal(ouve(f, '07:00', d), null, f);
+  // Já recebido há poucos dias: avisa, em vez de marcar o do mês que vem.
+  const pago = { ...d, incomes: d.incomes.map((i) => (i.date === '2026-12-23' ? { ...i, receivedAt: '2026-12-21' } : i)) };
+  const c = ouve('caiu o salário', '07:00', pago);
+  assert.equal(c?.acao === 'nada' && c.aviso, 'Salário já está como recebida em 21/12, então virou nota.');
+});
+
+test('M89: marca com valor e conta, e o desfazer devolve os meses seguintes', () => {
+  const d = comEntradas();
+  const { depois, volta } = salva(d, ouve('recebi 3200 de salário no pix do Mercado Pago', '07:00', d)!);
+  const dez = depois.incomes.find((i) => i.description === 'Salário' && i.date === '2026-12-23')!;
+  assert.deepEqual([dez.receivedAt, dez.amount, dez.accountId, depois.incomes.length], [HOJE, 3200, 'mp', d.incomes.length]);
+  assert.equal(depois.incomes.find((i) => i.description === 'Salário' && i.date === '2027-01-23')!.amount, 3200);
+  const limpo = (x: AppData) => [x.incomes.map(({ updatedAt: _u, ...i }) => i), x.incomeSeries];
+  assert.deepEqual(limpo(volta), limpo(d));
 });

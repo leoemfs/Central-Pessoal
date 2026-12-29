@@ -5,7 +5,7 @@
  * O reconhecimento é o do próprio navegador (precisa de internet) e só ouve durante o gesto.
  * Sem internet, oferece gravar uma nota em áudio (M56.1).
  * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
- * M87: e os que marcam o que já existe (conta a pagar, remédio, meta de água, hábito; `falarMarcar.ts`).
+ * M87: e os que marcam o que já existe (conta a pagar, entrada prevista, remédio, meta de água, hábito; `falarMarcar.ts`).
  * M88: com o treino aberto (`modules/VozTreino.tsx`), o gesto é o mesmo, mas a frase vai para ele e nada é salvo.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -411,6 +411,8 @@ const feito = (c: Comando): [string, string?] => {
       return [`Feito: ${c.habit.name}`];
     case 'conta':
       return ['Conta paga', `${c.bill.title} · ${formatMoney(c.amount)}`];
+    case 'entrada':
+      return ['Entrada recebida', `${c.income.description} · ${formatMoney(c.amount)}`];
     default:
       return ['Pronto'];
   }

@@ -10,6 +10,7 @@ import { ATTRIBUTES } from '../habits';
 import { todayISO } from '../utils';
 import { ask, Chips, notify, Segmented, Sheet } from '../ui';
 import { usePageMenu } from '../PageMenu';
+import { JornadaGuideSheet } from './JornadaGuia';
 import { itemById, PETS, RARITY, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, homeW, itemIcon, npcIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
 import { HAIRS, HEROI_W, SKINS } from '../jornada/heroi';
@@ -409,6 +410,7 @@ export function JornadaHome() {
   const [slot, setSlot] = useState<Slot>('armadura');
   const [trying, setTrying] = useState<Item | null>(null);
   const [full, setFull] = useState(false);
+  const [guide, setGuide] = useState(false);
   const route = useRoute();
   const tab = journeyTab(route.sub);
   const arsenalRef = useRef<HTMLElement>(null);
@@ -458,6 +460,7 @@ export function JornadaHome() {
             },
           },
           { id: 'pausar', label: 'Pausar a Jornada', icon: 'pause', run: () => void pauseJourney() },
+          { id: 'guia', label: 'Como usar a Jornada', icon: 'info', run: () => setGuide(true) },
         ],
   );
   async function pauseJourney() {
@@ -689,6 +692,7 @@ export function JornadaHome() {
         />
       )}
 
+      {guide && <JornadaGuideSheet onClose={() => setGuide(false)} />}
       {full && (
         <TelaCheia
           look={look}

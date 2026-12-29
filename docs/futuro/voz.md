@@ -134,6 +134,13 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - **Código:** `src/vozTreino.ts` (frases e conferência, com testes), `src/vozCartao.ts` (as linhas do cartão, saíram de `VozMais.tsx`), `src/modules/VozTreino.tsx` (as telas, carregadas só ao abrir), `src/TreinoHost.tsx` e `src/vozHold.ts` (abrir de qualquer lugar).
 - **Palavra ou frase nova na voz:** atualizar também a lista e as dicas em `vozTreino.ts`.
 
+## M89. Entrada já cadastrada (aprovado em 29/12, pacote 1)
+- **Frases:** "caiu o salário", "o salário caiu ontem na conta Mercado Pago", "salário recebido", "marcar salário como recebido", "recebi 3200 de salário", "recebi o décimo terceiro". Começar com **Entrada** continua criando uma nova.
+- **Qual marca:** pelo nome da entrada; se nenhuma se chama assim, pela fonte. Entre as que faltam, a de data mais perto: até 31 dias atrás e, à frente, 10 dias (a que se repete) ou 31 (a avulsa).
+- **Valor dito:** vale o dito, com "(era R$ …)" no cartão. Menos da metade ou mais de uma vez e meia do previsto é outra entrada: cria uma nova.
+- **Já recebida** nos últimos 10 dias: avisa e vira nota, para não marcar a do mês que vem.
+- **Desfazer** devolve também a previsão dos meses seguintes. Regras em `src/falarMarcar.ts` (`ouvirEntrada`), testes em `src/falarMarcar.test.ts`.
+
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).

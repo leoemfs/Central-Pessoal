@@ -40,7 +40,7 @@ export interface Lido {
   /** O que faltou dizer; null = nada. */
   falta: string | null;
 }
-const DO_COMANDO: Partial<Record<Comando['acao'], Espera | 'rotina'>> = { agua: 'agua', conta: 'conta', remedio: 'remedio', habito: 'habito', marcar: 'habito', abrir: 'rotina', atrasar: 'rotina' };
+const DO_COMANDO: Partial<Record<Comando['acao'], Espera | 'rotina'>> = { agua: 'agua', conta: 'conta', entrada: 'receita', remedio: 'remedio', habito: 'habito', marcar: 'habito', abrir: 'rotina', atrasar: 'rotina' };
 
 /** Lê a frase como o + leria: primeiro os comandos, depois o resto. `agora`: minutos desde 0h. */
 export function lerFala(d: AppData, frase: string, hoje: string, agora: number): Lido {
@@ -88,7 +88,7 @@ const minuscula = (s: string) => (s.length > 1 && s[1] === s[1].toLowerCase() ? 
 /** Só nomes curtos o bastante para falar. */
 const curto = (s: string) => s.length > 1 && s.length <= 28;
 const FEMININO = /^(?:luz|energia|agua|internet|tv|academia|escola|faculdade|creche|terapia|casa|conta|fatura|parcela|mensalidade|prestacao)\b/;
-const MASCULINO = /^(?:gas|aluguel|condominio|celular|telefone|boleto|iptu|ipva|seguro|plano|curso|carro|cartao|consorcio|emprestimo|financiamento)\b/;
+const MASCULINO = /^(?:gas|aluguel|condominio|celular|telefone|boleto|iptu|ipva|seguro|plano|curso|carro|cartao|consorcio|emprestimo|financiamento|salario|pagamento|adiantamento|decimo|freela|bonus)\b/;
 /** "Conta de luz" → "a luz"; "Aluguel" → "o aluguel"; nome próprio fica sem artigo. */
 function contaFalada(titulo: string): { artigo: string; nome: string } {
   const nome = minuscula(titulo.replace(/^conta\s+(?:de|da|do)\s+/i, '').trim());
@@ -132,11 +132,21 @@ export function frasesDaVoz(d: AppData, hoje: string, agora: number): GrupoVoz[]
       },
       ({ cmd }, b) => cmd?.acao === 'conta' && cmd.bill.key === b.key,
     );
+    // M89: uma entrada prevista e ainda não recebida.
+    const caiu = comNome(
+      d.incomes.filter((i) => !i.receivedAt && !i.voucherId && i.amount > 0).sort((a, b) => a.date.localeCompare(b.date)),
+      (i) => {
+        const { artigo, nome } = contaFalada(i.description);
+        return { id: 'caiu', espera: 'receita', texto: `Caiu ${artigo}${nome}`, nome, ajuda: 'Marca como recebida a entrada que já está prevista, sem criar outra. Dá para dizer o valor e a conta.' };
+      },
+      ({ cmd }, i) => cmd?.acao === 'entrada' && cmd.income.description === i.description,
+    );
     return [
       gasto ?? { id: 'gasto', espera: 'despesa', texto: 'Gastei 35 no mercado', ajuda: 'Pode trocar o valor e o lugar.' },
       cartao ?? { id: 'cartao', espera: 'despesa', texto: 'Compra no pix 80 farmácia', ajuda: 'Diga pix, débito, crédito ou dinheiro. Com conta ou cartão cadastrado, vale o nome dele.' },
       conta ?? { id: 'conta', espera: 'despesa', texto: 'Paguei 90 de luz no pix', ajuda: 'Se a conta já estiver cadastrada, "paguei a luz" marca como paga.' },
       { id: 'entrada', espera: 'receita', texto: 'Entrada 150 freela', ajuda: 'Pode trocar o valor e de onde veio.' },
+      ...(caiu ? [caiu] : []),
     ];
   };
 

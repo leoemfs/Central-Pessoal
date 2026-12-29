@@ -5,7 +5,7 @@ import { archiveGuide, GUIDES, markSeen, showGuideCard, visibleGuides } from './
 
 test('E43: guia de módulo guardado não aparece na central', () => {
   assert.deepEqual(visibleGuides(() => false).map((g) => g.id), GUIDES.map((g) => g.id));
-  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'arquivo', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'tempo']);
+  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'arquivo', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'jornada', 'tempo']);
 });
 
 test('E43: marcar como visto não repete', () => {
@@ -52,7 +52,7 @@ test('E43: Carreira e Evolução estão na central, com 6 passos', () => {
 /** Arquivo do guia de cada módulo (o passo a passo é uma lista de `title`). */
 const FILES: Record<string, string> = {
   inicio: 'InicioGuia', financas: 'financas/Guia', diario: 'DiarioGuia', agenda: 'AgendaGuia', arquivo: 'NotasGuia', listas: 'ListasGuia', nucleo: 'NucleoGuia',
-  estudos: 'estudos/Tutorial', carreira: 'CarreiraGuia', objetivos: 'EvolucaoGuia', pessoas: 'PessoasGuia', crescer: 'CrescerGuia', destravar: 'DestravarGuia', tempo: 'TempoGuia',
+  estudos: 'estudos/Tutorial', carreira: 'CarreiraGuia', objetivos: 'EvolucaoGuia', pessoas: 'PessoasGuia', crescer: 'CrescerGuia', destravar: 'DestravarGuia', jornada: 'JornadaGuia', tempo: 'TempoGuia',
 };
 
 test('E43: o número de passos da lista é o do guia de verdade, em todos os módulos', () => {

@@ -1,23 +1,23 @@
-# Plano geral: tudo o que falta (22/12/2026, conferido em 24/12)
+# Plano geral: tudo o que falta (22/12/2026, conferido em 29/12)
 
 > Lista única do que está documentado e ainda não foi feito, na ordem recomendada. **A Jornada e a pixel art ficam por último** (Leonardo, 22/12).
 > O detalhe de cada item continua na `CENTRAL.md` (procure pelo código) e em `futuro/`. Terminou um item: marque aqui e mova na Central.
 
 **Situação:** ✅ aprovado, pode construir · 👀 prévia ou texto pronto, falta o seu OK · 💡 ideia, falta detalhar · ❓ falta uma resposta sua
 
-## Placar (25/12)
-**Dos 41 pacotes: 29 prontos, 3 começados e 9 por começar.**
+## Placar (29/12)
+**Dos 41 pacotes: 33 prontos, 2 começados e 6 por começar.**
 
 | Etapa | Prontos | Começados | Por começar |
 |---|---|---|---|
 | 1. Correções | 6 de 6 | – | – |
 | 2. Já aprovados | 8 de 8 | – | – |
-| 3. Prontos para o seu OK | 6 de 9 | – | 3F, 3G, 3H |
+| 3. Prontos para o seu OK | 9 de 9 | – | – |
 | 4. Ideias para detalhar | 5 de 10 | 4E | 4D, 4F, 4I, 4J |
-| 5. Estudos, cursos e Android | 1 de 3 | 5B | 5C |
+| 5. Estudos, cursos e Android | 2 de 3 | – | 5C |
 | 6. Jornada | 3 de 5 | 6E | 6C |
 
-Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprovada da `CENTRAL.md`; do 1/10 ao 8/10 estão feitos, os outros esperam o OK). Fora dos 41, anotados na Central: **M77** tarefas que se repetem e **E93** telas grandes, 2ª fase (26/12, G em 5 partes; partes 0 e 1 feitas na v0.348.0, parte 2 na v0.349.0, parte 3 na v0.350.0, parte 4 a aprovar). (O **M80**, aviso no sino de parte nova do Inglês, foi feito na v0.338.0.)
+**Próximos, aprovados em 29/12, na ordem** (situação na Fila aprovada da `CENTRAL.md`): 1) pequenos juntos (M89, N2.31, E77 do 4F e E54 do 4I) → 2) M77 tarefas que se repetem → 3) e 4) N15 avisos com o app fechado (4D) → 5) E78 barras de vidro (4F) → 6) N7 Estudos na Jornada (6C).
 
 ## Como seguir
 1. Um **pacote** por vez, na ordem. Cada pacote vira um PR; pacotes P podem ir juntos.
@@ -55,9 +55,9 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | **3C** | ~~**E87** notificações em coluna fixa no computador~~ (feito, v0.293.0); ~~E88~~ completo (partes 3 e 4, v0.294.0 e v0.295.0) | M + M | ✔️ feito |
 | **3D** | **M34** Listas: filmes e séries ✔️ v0.310.0 (24/12) | M | ✔️ feito |
 | **3E** | **M35** Caminhada e corrida 2.0: M35.1 preparar, modos e meta ✔️ v0.311.0 (24/12) · M35.2 GPS com a tela ligada e meta de distância ✔️ v0.312.0 (24/12) | M + M | ✔️ feito |
-| **3F** | **M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido | G, em 3 | 👀 |
-| **3G** | **M53** app mais inteligente: ~~M53.0 Você ampliado~~ (v0.352.0; as perguntas de carreira ficaram para decidir no M53.3) · ~~M53.1 perfil de uso~~ (v0.353.0) · ~~M53.2 sugestões da rotina~~ (v0.354.0) · M53.3 sugestões de Notas, Finanças e Hábitos | G, em 4 | 👀 |
-| **3H** | **M56.1** notas em áudio · **M56.3** voz nas Rotinas e transcrição | M + M | 👀 |
+| **3F** | ~~**M62** Seu retrato: a) humor e hábitos · b) conquistas · c) desejado × vivido~~ (v0.357.0 e v0.360.0) | G, em 3 | ✔️ feito |
+| **3G** | **M53** app mais inteligente: ~~M53.0 Você ampliado~~ (v0.352.0; as perguntas de carreira ficaram para decidir no M53.3) · ~~M53.1 perfil de uso~~ (v0.353.0) · ~~M53.2 sugestões da rotina~~ (v0.354.0) · ~~M53.3 sugestões de Notas, Finanças e Hábitos~~ (v0.355.0) | G, em 4 | ✔️ feito |
+| **3H** | ~~**M56.1** notas em áudio~~ (v0.362.0) · ~~**M56.3** voz nas Rotinas e transcrição~~ (v0.369.0) | M + M | ✔️ feito |
 | ~~**3I**~~ | **M38** excluir e arquivar no próprio curso (já estava no app desde a v0.124; conferido em 24/12) | M | ✔️ feito |
 
 ## Etapa 4. Ideias para detalhar
@@ -68,12 +68,12 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 | ~~**4C Ligações**~~ | ~~**I7** virar tarefa ou compromisso a partir de nota, ideia ou Diário~~ (feito, v0.299.0) · ~~**I8** resumo do dia no Diário · **I10** sono no Humor~~ (feitos, v0.319.0) · ~~"faz parte de" (tarefa ligada a objetivo grande)~~ (feito, v0.338.0) | P/M | ✔️ feito |
 | **4D Notificações** | **N15** push com o app fechado (2 partes) · **N3.1** número no ícone · **N3.2** resumo do dia · **N3.3** níveis · 🔔 por conta | G | 💡 ❓ |
 | **4E Tempo, Agenda e Pessoas** | ~~chuva junto com o compromisso~~ (feito, v0.338.0) · **falta** nome do bairro · busca de lugares · ~~**N17** Fotos juntos~~ (feito, v0.341.0) | P/M | 💡 |
-| **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas | M + G | 💡 |
+| **4F Visual** | **E77** abas e seletores arredondados · **E78** texturas avançadas (só as barras) | P + M | ✅ |
 | ~~**4G Ajuda**~~ | **E43** ~~guias "Como usar" de Carreira e Evolução~~ (feitos, v0.299.0) · Saúde e Você já estão nos guias de Corpo e mente e de Evolução · ~~o de Notas~~ (feito, v0.338.0) | P | ✔️ feito |
 | ~~**4H Sincronizar**~~ | ~~aviso "Sincronizar agora" no topo quando o acesso do Google vence~~ | P | ✔️ feito (v0.338.0, 24/12) |
 | **4I A confirmar** | **E54** botão "Recaí" no Início · **M26** mesma caixa de adicionar em todas as listas | P | ❓ |
 | **4J Mais à frente** | **M55** assistente com IA · **M45** banco de ideias ligado ao Claude · **N5** código de barras e nota fiscal | G | 💡 |
-| **4K Rapidão e estudar com o Claude** | ~~**M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app~~ ✔️ v0.361.0 (27/12) · falta **M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga (antes do **M55**) | M + M | 💡 |
+| **4K Rapidão e estudar com o Claude** | ~~**M81** escrever numa linha no +, atalhos no ícone e Compartilhar para o app~~ ✔️ v0.361.0 (27/12) · ~~**M82** explicar, criar perguntas e corrigir com o Claude, sem chave paga~~ ✔️ v0.373.0 (28/12) | M + M | ✔️ feito |
 
 ## Etapa 5. Estudos, cursos e Android
 | Pacote | Itens | Tam. | Situação |
@@ -94,7 +94,7 @@ Aprovados para construir: o **5B (cursos)** (os 10 pacotes estão na Fila aprova
 ## O que preciso que você responda
 - ~~**N4 Android:** TWA ou app independente?~~ Respondido em 23/12: **Capacitor** (ver `futuro/app-android.md`).
 - **N15 Push:** o Google Agenda continua como opção?
-- **E54** e **M26:** ainda quer?
+- **M26** (mesma caixa de adicionar em todas as listas): ainda quer? (O **E54** foi aprovado em 29/12.)
 - ~~**6A:** o que incomodou no topo da Jornada?~~ Respondido em 24/12: **o tamanho** (N2.21).
 
 ## Conferência de PRs e branches (22/12)
