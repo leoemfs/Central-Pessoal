@@ -1,8 +1,8 @@
 # App Android
 
-> **Status: PARTE 1 CONSTRUÍDA em 29/12/2026 (v0.379.0); falta o cadastro no Google e o teste no celular** (passo a passo abaixo). Partes 2 a 4: só depois de o login dar certo.
+> **Status: ⏸️ PAUSADO em 29/12/2026 (Leonardo: "não vou conseguir fazer tudo isso agora, deixe anotado, ainda não vamos para o APK").** A parte 1 está construída (v0.379.0, PR #809). **Nada do passo a passo foi feito ainda:** nem chave, nem segredo no GitHub, nem cadastro no Google. **Para retomar:** quando o Leonardo pedir, começar pelo passo a passo abaixo e testar o login. Partes 2 a 4: só depois de o login dar certo.
 
-## Parte 1 construída (29/12/2026, v0.379.0): falta testar no celular
+## Parte 1 construída (29/12/2026, v0.379.0): pausada, falta testar no celular
 **O que é:** o mesmo app, dentro de um APK, com o login do próprio Android. **O site não muda.** O app instalado pelo Chrome continua sendo o principal até o fim da parte 2.
 
 ### Passo a passo (Leonardo, uma vez, no computador, uns 10 minutos)
