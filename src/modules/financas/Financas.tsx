@@ -7,7 +7,7 @@ import {
   billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
 } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
-import { CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
+import { afterClose, CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { FinanceCategoriesSheet } from './Categorias';
 import { CardScreen } from '../../Cards';
 import { Cols } from '../../Cols';
@@ -281,7 +281,7 @@ export function Financas({ route }: ViewProps) {
             className="tile"
             onClick={() => {
               setAddMenu(false);
-              setCatsOpen(true);
+              afterClose(() => setCatsOpen(true));
             }}
           >
             <span className="tile-icon">

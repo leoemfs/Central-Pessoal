@@ -5,7 +5,7 @@ import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
 import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
-import { Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { afterClose, Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { countNodes } from '../../mapas';
 import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
@@ -16,7 +16,7 @@ import { addAsk, addEasy, addQuestions, saveExplain, saveFix, type AskKind } fro
 import { activateQuestions, concludePage, isActive } from '../../revisar';
 import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
-import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
+import { useNbCats } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
 import { AudiosCard } from '../Audio';
 import { Cols } from '../../Cols';
@@ -32,12 +32,12 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
   const { study, set } = useStudy();
   const [nb, setNb] = useState(false);
   const [filter, setFilter] = useState('todos');
-  const [sheet, setSheet] = useState<NbCatSheet | null>(null);
+  const cats = useNbCats();
   const view = useListView('notebooks');
   usePageMenu([study.notebooks.length > 0 && view.action]);
   // As categorias desta tela ficam por último no +.
   useEffect(() => {
-    setExtra([{ label: 'Categorias dos notebooks', hint: 'As prateleiras desta tela', icon: 'tag', run: () => setSheet({ kind: 'cats' }), cats: true }]);
+    setExtra([{ label: 'Categorias dos notebooks', hint: 'As prateleiras desta tela', icon: 'tag', run: () => afterClose(cats.open), cats: true }]);
     return () => setExtra(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -119,17 +119,17 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
                 <span className="pill">{s.items.length}</span>
               </button>
               {s.cat !== null && (
-                <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', name: s.cat! })} aria-label={`Opções de ${s.name}`}>
+                <button type="button" className="icon-btn st-quiet" onClick={(e) => cats.menu.open(e.currentTarget, s.cat!)} aria-label={`Opções de ${s.name}`} aria-haspopup="menu">
                   <Icon name="more" size={20} />
                 </button>
               )}
             </div>
-            {s.open && (s.items.length ? content(s.items) : <p className="muted small nb-shelf-empty">Categoria vazia. Toque em ⋯ › Pôr ou tirar notebooks.</p>)}
+            {s.open && (s.items.length ? content(s.items) : <p className="muted small nb-shelf-empty">Categoria vazia. Toque em ⋯ › Pôr ou tirar.</p>)}
           </section>
         ))
       )}
       {nb && <NotebookSheet onClose={() => setNb(false)} />}
-      {sheet && <NbCatSheets sheet={sheet} setSheet={setSheet} />}
+      {cats.node}
     </>
   );
 }

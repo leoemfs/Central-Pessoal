@@ -15,7 +15,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     title: 'Crie pelo botão +',
     text: [
       'O + cria uma **lista nova**, uma **receita** ou guarda um **filme ou série**.',
-      'Por último, separado, ficam as **Categorias**: crie, mude a cor ou apague.',
+      'Por último, separado, ficam as **Categorias**: crie, mude o nome, a cor e a ordem, ou exclua.',
     ],
     to: 'Criar uma lista',
     go: 'listas/nova',
