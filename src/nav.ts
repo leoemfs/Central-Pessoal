@@ -32,7 +32,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { label: 'Memórias', icon: 'image', to: 'memorias', section: 'memorias' },
       { label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
       { label: 'Banco de ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
-      { label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
+      { label: 'Listas', icon: 'listChecks', to: 'listas', section: 'listas' },
       { label: 'Compras', icon: 'receipt', to: 'compras', section: 'compras' },
       { label: 'Preços', icon: 'store', to: 'precos', section: 'precos' },
     ],
