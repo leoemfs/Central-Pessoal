@@ -2,7 +2,7 @@
 export const MAIS = '.tb-plus, .fab, .voz-plus';
 
 /** M88: por que não dá para falar agora; o treino passa a ser escrevendo. */
-export type SemVoz = 'microfone' | 'mudo' | 'internet' | 'navegador';
+export type SemVoz = 'microfone' | 'mudo' | 'internet' | 'navegador' | 'iphone';
 /** M88: com o treino aberto, a frase vai para ele em vez do cartão que salva. */
 export interface Treino {
   ouvi: (frase: string) => void;

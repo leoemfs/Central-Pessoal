@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.391.0', date: '30/12', items: [
+    '**Falar segurando o + no iPhone:** uma pausa no meio da frase não apaga mais o começo, e o aviso certo aparece quando a fala falha.',
+    'Se o iPhone não ouvir, abre sozinho o **Escreva qualquer coisa…**, com o que já foi ouvido e a dica do **microfone do teclado**, que entende as mesmas frases.',
+    '**Em qualquer celular:** o microfone só fica **verde e grande** quando está ouvindo de verdade. Antes disso, a tela diz **Abrindo o microfone…**',
+  ] },
   { version: '0.390.0', date: '30/12', items: [
     '**Listas de escolha no jeito do app:** em vez da lista do celular, abre o mesmo menu de Finanças, colado no campo e com a escolhida à vista. Vale em **Tarefas** (Faz parte de), **Rotinas** (Modelo de cada dia), **Preços** (Unidade), **Cartões e vales** (dias), **Memórias** e **Estudos**.',
     'Segue o seu jeito em **Texturas avançadas**: sólido, Vidro fosco ou Vidro. Horário e data continuam os do celular.',

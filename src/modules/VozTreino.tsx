@@ -27,6 +27,7 @@ const AVISO: Record<SemVoz, string> = {
   mudo: 'O microfone não respondeu.',
   internet: 'Sem internet agora, e a fala precisa dela.',
   navegador: 'Este navegador não entende a fala.',
+  iphone: 'O iPhone não ouviu desta vez. Toque no campo e fale pelo microfone do teclado.',
 };
 
 const NadaSalvo = ({ children = 'Treino: nada é salvo' }: { children?: ReactNode }) => (
