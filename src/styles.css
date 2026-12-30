@@ -23712,3 +23712,456 @@ html.tablet .so-mouse {
   margin-top: 4px;
   border-color: var(--accent);
 }
+
+/* ---------- E78 parte 1: Texturas avançadas (prévia "Barras de vidro", 30/12) ----------
+   Desligada (`no-glass`): tudo sólido. Ligada: Vidro fosco (o de sempre, regras lá de cima) ou Vidro (`glass-vidro`).
+   No Vidro só o que flutua vira vidro: topo, abas, mês e fichas presos, e a barra de baixo. Os cartões continuam sólidos.
+   Cuidado: `filter` ou `opacity` numa peça desliga o vidro do que está dentro dela; por isso a sombra vai só no desenho. */
+:root {
+  --v-fill: rgb(34 34 40 / 0.3);
+  --v-blur: blur(10px) saturate(185%);
+  --v-edge: rgb(255 255 255 / 0.14);
+  --v-top: rgb(255 255 255 / 0.3);
+  --v-shine: rgb(255 255 255 / 0.13);
+  --v-ink: #fff;
+  --v-pure: #fff;
+  --v-icon: drop-shadow(0 0 3px rgb(0 0 0 / 0.65));
+  --v-text: 0 0 6px rgb(0 0 0 / 0.7);
+  --v-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+:root[data-theme='light'] {
+  --v-fill: rgb(255 255 255 / 0.34);
+  --v-edge: rgb(255 255 255 / 0.75);
+  --v-top: #fff;
+  --v-shine: rgb(255 255 255 / 0.45);
+  --v-ink: #111316;
+  --v-pure: #000;
+  --v-icon: drop-shadow(0 0 3px rgb(255 255 255 / 0.95));
+  --v-text: 0 0 6px rgb(255 255 255 / 0.95);
+  --v-shadow: 0 6px 20px rgb(20 25 35 / 0.16), 0 0 0 1px rgb(20 25 35 / 0.07);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-fill: rgb(255 255 255 / 0.34);
+    --v-edge: rgb(255 255 255 / 0.75);
+    --v-top: #fff;
+    --v-shine: rgb(255 255 255 / 0.45);
+    --v-ink: #111316;
+    --v-pure: #000;
+    --v-icon: drop-shadow(0 0 3px rgb(255 255 255 / 0.95));
+    --v-text: 0 0 6px rgb(255 255 255 / 0.95);
+    --v-shadow: 0 6px 20px rgb(20 25 35 / 0.16), 0 0 0 1px rgb(20 25 35 / 0.07);
+  }
+}
+.topo-borra {
+  display: none;
+}
+
+/* Abas, mês e fichas presos no topo: cada um é uma peça, sem a faixa de ponta a ponta. */
+body.glass-vidro .sticky-head :is(.segmented, .st-scroll-chips, .month-nav),
+body.glass-vidro .sticky-head .chips:not(.st-scroll-chips) .chip-btn {
+  background: linear-gradient(165deg, var(--v-shine), transparent 62%), var(--v-fill);
+  -webkit-backdrop-filter: var(--v-blur);
+  backdrop-filter: var(--v-blur);
+  border: 1px solid var(--v-edge);
+  box-shadow: var(--v-shadow), inset 0 1px 0 var(--v-top);
+}
+body.glass-vidro .sticky-head .segmented button:not(.on),
+body.glass-vidro .sticky-head .chip-btn:not(.on) {
+  color: var(--v-ink);
+}
+/* A fileira não pode esmaecer a ponta: a máscara dela apagaria o vidro das fichas. Ela vai até a beira da tela. */
+body.glass-vidro .sticky-head .chips:not(.st-scroll-chips, .wrap) {
+  margin: -6px -16px;
+  padding: 6px 16px;
+  scroll-padding-inline: 16px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+body.glass-vidro .sticky-head .chips:not(.st-scroll-chips) .chip-btn {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.16), inset 0 1px 0 var(--v-top);
+}
+body.glass-vidro .sticky-head .chips:not(.st-scroll-chips) .chip-btn.on {
+  background: linear-gradient(165deg, var(--v-shine), transparent 62%), linear-gradient(var(--accent-soft), var(--accent-soft)), var(--v-fill);
+  border-color: var(--accent);
+}
+/* O mês vira uma pílula no meio, do tamanho dele. */
+body.glass-vidro .sticky-head .month-nav {
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: 23px;
+}
+body.glass-vidro .sticky-head .month-nav .icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--v-ink);
+}
+body.glass-vidro .sticky-head .month-nav .icon-btn svg {
+  filter: var(--v-icon);
+}
+body.glass-vidro .sticky-head .month-label {
+  min-width: 158px;
+  text-align: center;
+  text-shadow: var(--v-text);
+}
+body.glass-vidro .sticky-head.stuck::before {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  /* Topo: o conteúdo desfoca aos poucos na largura toda, sem corte e sem mancha escura. */
+  body.glass-vidro .topo-borra {
+    display: block;
+    position: fixed;
+    z-index: 11;
+    inset: 0 0 auto;
+    height: 104px;
+    pointer-events: none;
+  }
+  body.glass-vidro .topo-borra::before,
+  body.glass-vidro .topo-borra::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+  body.glass-vidro .topo-borra::after {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(#000 38%, transparent 82%);
+    mask-image: linear-gradient(#000 38%, transparent 82%);
+  }
+  /* Com a tela no começo não há nada atrás do topo: sem desfoque, para não embaçar a primeira linha. */
+  @supports (animation-timeline: scroll()) {
+    body.glass-vidro .topo-borra::before,
+    body.glass-vidro .topo-borra::after {
+      animation: topo-borra linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+  /* Jornada: a faixa e as abas também ficam soltas. Ao rolar, a faixa sobe para o lugar da barra de cima e o desfoque encurta junto. */
+  body.glass-vidro .sticky-head:has(.jn-hud),
+  body.glass-vidro .sticky-head .jn-subtabs {
+    background: none;
+    box-shadow: none;
+  }
+  body.glass-vidro .bars-hidden:not(:has(> .tabbar.split)) > .topo-borra {
+    height: 56px;
+  }
+  /* Nota em tela cheia: não há barra de cima. */
+  body.note-full:not(.note-grow) .topo-borra {
+    display: none !important;
+  }
+
+  /* Barra de cima em peças encaixadas: ‹ | nível de cima | tela · · · sino | ⋮ */
+  body.glass-vidro .topbar {
+    gap: 3px;
+    padding: 8px 12px 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+    pointer-events: none;
+  }
+  body.glass-vidro .topbar > * {
+    pointer-events: auto;
+  }
+  body.glass-vidro .topbar > .topbar-spacer {
+    display: none;
+  }
+  body.glass-vidro .topbar > .icon-btn,
+  body.glass-vidro .topbar-title .crumb,
+  body.glass-vidro .topbar-title .topbar-now {
+    height: 46px;
+    background: linear-gradient(165deg, var(--v-shine), transparent 62%), var(--v-fill);
+    -webkit-backdrop-filter: var(--v-blur);
+    backdrop-filter: var(--v-blur);
+    border: 1px solid var(--v-edge);
+    box-shadow: var(--v-shadow), inset 0 1px 0 var(--v-top);
+  }
+  body.glass-vidro .topbar > .icon-btn {
+    flex: none;
+    width: 50px;
+    color: var(--v-ink);
+    border-radius: 23px 8px 8px 23px;
+  }
+  body.glass-vidro .topbar > .icon-btn svg {
+    filter: var(--v-icon);
+  }
+  body.glass-vidro .topbar > .icon-btn:active,
+  body.glass-vidro .topbar > .page-menu-btn.on {
+    background: linear-gradient(165deg, var(--v-shine), transparent 62%), linear-gradient(var(--v-edge), var(--v-edge)), var(--v-fill);
+  }
+  /* Sino e ⋮: pílula dupla no canto direito; sozinho, cada um é uma pílula inteira. */
+  body.glass-vidro .topbar > .nc-bell {
+    margin-left: auto;
+  }
+  body.glass-vidro .topbar > .page-menu-btn {
+    border-radius: 8px 23px 23px 8px;
+  }
+  body.glass-vidro .topbar > .nc-bell:last-child {
+    border-radius: 23px;
+  }
+  body.glass-vidro .topbar .bell-badge {
+    top: 3px;
+    right: 2px;
+    border: 0;
+  }
+  body.glass-vidro .topbar-title {
+    flex: 0 1 auto;
+    display: flex;
+    gap: 3px;
+    min-width: 0;
+    margin: 0 6px 0 0;
+    padding: 0;
+    overflow: visible;
+    font-size: 1.03rem;
+  }
+  body.glass-vidro .topbar-title .crumb,
+  body.glass-vidro .topbar-title .topbar-now {
+    flex: 0 1 auto;
+    min-width: 0;
+    line-height: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: var(--v-text);
+  }
+  /* Sem espaço, quem encurta primeiro é o nível de cima. */
+  body.glass-vidro .topbar-title .crumb {
+    min-width: 64px;
+    border-radius: 8px;
+    color: color-mix(in srgb, var(--text) 68%, var(--muted));
+  }
+  body.glass-vidro .topbar-title .topbar-now {
+    flex-shrink: 0;
+    max-width: 100%;
+    padding: 0 18px 0 14px;
+    border-radius: 8px 23px 23px 8px;
+  }
+  body.glass-vidro .topbar-title .crumb + .topbar-now {
+    max-width: calc(100% - 67px);
+  }
+  body.glass-vidro .topbar-title .crumb-up,
+  body.glass-vidro .topbar-title .crumb-name {
+    display: block;
+    margin: 0;
+    padding: 0 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 0;
+  }
+  body.glass-vidro .topbar-title .crumb-sep {
+    display: none;
+  }
+  /* Sem a seta (Início, ou tela aberta direto pelo link), a primeira peça fecha o lado esquerdo. */
+  body.glass-vidro .topbar-spacer + .topbar-title > :first-child {
+    border-top-left-radius: 23px;
+    border-bottom-left-radius: 23px;
+  }
+  body.glass-vidro .topbar-spacer + .topbar-title > .topbar-now:first-child {
+    padding: 0 17px;
+  }
+  /* No Início, a data cabe inteira na pílula: "Quarta, 30 de dezembro". */
+  body.glass-vidro .topbar-title .feira {
+    display: none;
+  }
+  /* Marcadas (Notas): a barra delas cobre a de cima, que aqui não é uma faixa inteira. */
+  body.glass-vidro:has(.sel-bar) .topbar {
+    visibility: hidden;
+  }
+
+  /* Barra de baixo: as mesmas 3 peças, mais abertas e com brilho. O + continua na cor de destaque. */
+  body.glass-vidro .tabbar.split > a.tb.tb-home,
+  body.glass-vidro .tabbar.split .tb-mid {
+    background: linear-gradient(165deg, var(--v-shine), transparent 62%), var(--v-fill);
+    -webkit-backdrop-filter: var(--v-blur);
+    backdrop-filter: var(--v-blur);
+    border: 1px solid var(--v-edge);
+    box-shadow: var(--v-shadow), inset 0 1px 0 var(--v-top);
+  }
+  body.glass-vidro .tabbar.split > a.tb.tb-home {
+    --home-tint: color-mix(in srgb, var(--accent) 14%, transparent);
+    background: linear-gradient(165deg, var(--v-shine), transparent 62%), linear-gradient(var(--home-tint), var(--home-tint)), var(--v-fill);
+    border-color: color-mix(in srgb, var(--accent-text) 55%, transparent);
+  }
+  body.glass-vidro .tabbar.split > a.tb.tb-home.active {
+    --home-tint: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  body.glass-vidro .tabbar.split > a.tb.tb-home .tb-pill,
+  body.glass-vidro .tabbar.split > a.tb.tb-home.active .tb-pill {
+    color: color-mix(in srgb, var(--accent-text) 45%, var(--v-pure));
+  }
+  body.glass-vidro .tabbar.split .tb-mid a.tb:not(.active),
+  body.glass-vidro .tabbar.split .tb-mid a.tb:not(.active) .tb-label {
+    color: var(--v-ink);
+  }
+  body.glass-vidro .tabbar.split .tb-mid .tb-label {
+    text-shadow: var(--v-text);
+  }
+  body.glass-vidro .tabbar.split .tb-pill > svg {
+    filter: var(--v-icon);
+  }
+  body.glass-vidro .tabbar.split .tb-plus .icon {
+    box-shadow: var(--v-shadow), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+  body.glass-vidro .tabbar.split::before {
+    background: var(--v-ink);
+    opacity: 0.55;
+  }
+  body.glass-vidro .tabbar.split.hidden::before {
+    opacity: 0;
+  }
+  /* Preços: a linha de somar produto fica solta, sem a faixa de fundo. */
+  body.glass-vidro .market-add {
+    background: none;
+    box-shadow: none;
+  }
+}
+@keyframes topo-borra {
+  from {
+    opacity: 0;
+  }
+}
+/* Tela estreita: some o nível de cima; ficam a seta e a tela atual. */
+@media (max-width: 380px) {
+  body.glass-vidro .topbar-title .crumb {
+    display: none;
+  }
+  body.glass-vidro .topbar-title .crumb + .topbar-now {
+    max-width: 100%;
+  }
+  body.glass-vidro .topbar-spacer + .topbar-title > .topbar-now {
+    padding-left: 15px;
+    border-top-left-radius: 23px;
+    border-bottom-left-radius: 23px;
+    font-size: 0.96rem;
+  }
+}
+/* Computador e tablet deitado: não há barra de cima; o conteúdo desfoca aos poucos só na coluna do meio. */
+@media (min-width: 900px) {
+  body.glass-vidro .sticky-head.stuck::before {
+    display: block;
+    inset: 0 -24px -22px;
+    /* Aqui o nome da tela fica solto, sem pílula: um pouco do fundo ajuda a ler. */
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    border: 0;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  }
+}
+
+/* Os dois tipos, em Configurações › Aparência › Efeitos: o desenho usa o próprio vidro. */
+.tex-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 2px 14px 14px;
+}
+.tex-mode {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tex-mode[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tex-mode strong {
+  margin: 8px 4px 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.tex-mode small {
+  margin: 2px 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.tex-demo {
+  position: relative;
+  display: block;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: radial-gradient(circle at 66% 44%, #fff3c4 0 13px, #ffc15e 14px, transparent 60px), linear-gradient(#3b2a78, #c2447e 38%, #ff9550 60%, #0f6d8c 60.5%, #0b4766);
+}
+.tex-demo i {
+  position: absolute;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  border: 1px solid var(--border);
+}
+.tex-demo .faixa {
+  inset: 0 0 auto;
+  height: 20px;
+  border-width: 0 0 1px;
+}
+.tex-demo :is(.casa, .meio, .novo) {
+  bottom: 8px;
+  height: 20px;
+  border-radius: 10px;
+}
+.tex-demo .casa {
+  left: 8px;
+  width: 20px;
+  border-color: var(--accent);
+}
+.tex-demo .meio {
+  left: 33px;
+  right: 33px;
+}
+.tex-demo.vidro i {
+  background: linear-gradient(165deg, var(--v-shine), transparent 62%), var(--v-fill);
+  -webkit-backdrop-filter: blur(3px) saturate(180%);
+  backdrop-filter: blur(3px) saturate(180%);
+  border-color: var(--v-edge);
+  box-shadow: inset 0 1px 0 var(--v-top);
+}
+.tex-demo.vidro .casa {
+  border-color: var(--accent);
+}
+.tex-demo i.novo {
+  right: 8px;
+  width: 20px;
+  border: 0;
+  background: var(--accent);
+}
+.tex-demo :is(.seta, .titulo, .sino, .mais) {
+  top: 7px;
+  width: 18px;
+  height: 18px;
+}
+.tex-demo .seta {
+  left: 8px;
+  border-radius: 9px 3px 3px 9px;
+}
+.tex-demo .titulo {
+  left: 28px;
+  width: 44px;
+  border-radius: 3px 9px 9px 3px;
+}
+.tex-demo .sino {
+  right: 28px;
+  border-radius: 9px 3px 3px 9px;
+}
+.tex-demo .mais {
+  right: 8px;
+  border-radius: 3px 9px 9px 3px;
+}

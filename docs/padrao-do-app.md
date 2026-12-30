@@ -38,6 +38,8 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
 - [ ] **Segurar um item (M84, 28/12):** marca e abre a barra das marcadas; segurar e arrastar muda o lugar (`useHoldDrag` com `onHold`/`onLift`). Hoje em Notas; tela nova só se pedir.
 - [ ] **Sino dos avisos** (E70, 09/12) aparece sozinho em todas as telas, à esquerda do ⋮ (`NoticeBell` em `App.tsx`); a partir de 1000 px ele sai do topo e as Notificações ficam na coluna da direita (E87, `NoticeColumn`); não precisa fazer nada na tela nova.
 
+- [ ] **Texturas avançadas (E78, 30/12):** três jeitos: sólido (padrão), Vidro fosco e Vidro (`body.no-glass`, sem classe, `body.glass-vidro`). **Só o que flutua vira vidro** (barras, abas, mês e fichas presos no topo); **cartões continuam sólidos**. Usando `PageHeader`, `Segmented`, `MonthNav` e `.chips`, a tela nova já sai certa nos três. Peça flutuante nova usa as variáveis `--glass*` e `--v-*`, e nada de `filter`, `opacity` ou `mask` em volta dela (desliga o vidro de dentro).
+
 ### Mês e calendário
 - [ ] Toda tela com mês usa **`MonthNav`** (`src/ui.tsx`) **com `pick`**: tocar no nome do mês abre **"Escolher mês"** (ano, 12 meses, "Hoje"; `badge` para um número por mês quando fizer sentido) (E44).
 - [ ] Tela com visão **mensal e anual**: nada de abas Mês · Ano. O ano entra no "Escolher mês" como **"Ano inteiro de AAAA"** abaixo dos meses (`onYear` e `yearOn` no `pick`); no ano, o topo mostra o ano e as setas ‹ › trocam de ano; escolher um mês volta ao mês (13/12).

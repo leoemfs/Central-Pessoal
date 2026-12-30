@@ -1,6 +1,15 @@
 # E78 · Texturas avançadas
 
-**Situação: aprovado, na fila (30/12).** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). Nada foi construído ainda. **Vale o que está na prévia**; construir em 2 partes, uma sessão nova cada, depois de o PR #836 (E98 parte 4, mexe em Configurações) estar mesclado.
+**Situação: parte 1 feita (v0.386.0, 30/12); falta a parte 2 (menus), já aprovada, numa sessão nova.** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+
+**Como ficou a parte 1 (para a parte 2 aproveitar):**
+- `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
+- Todo o visual do Vidro está num bloco só, no fim do `src/styles.css` ("E78 parte 1"), com as medidas em variáveis `--v-*` (escuro, claro e automático). Peça nova usa essas variáveis.
+- O título agora vem em peças no `App.tsx` (`.crumb`, `.crumb-sep`, `.topbar-now`); no sólido e no fosco o desenho é o mesmo de antes.
+- O desfoque do topo é a peça `.topo-borra` (some com a tela no começo, para não embaçar a primeira linha).
+- **Aprendido:** `mask` na fileira também desliga o vidro das fichas dentro dela; por isso, no Vidro, a fileira de fichas não esmaece na ponta e vai até a beira da tela.
+- **Diferenças da prévia:** no Início, a pílula mostra a data ("Quarta, 30 de dezembro", sem o "-feira", para caber); a partir de 900 px, onde não há barra de cima, as abas e o mês viram peças e o conteúdo desfoca só na coluna do meio, com um pouco do fundo, porque ali o nome da tela fica solto.
+- Os menus no Vidro são, por enquanto, os do fosco.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
@@ -20,7 +29,7 @@
 - **Barra do jogo da Jornada:** fica como está.
 
 ## Como construir
-- **Parte 1 (M): barras, título e a chave.** Barra de cima em pílulas, abas e mês presos no topo, barra de baixo, desfoque do topo na largura toda e a chave **Texturas avançadas** com os dois modos. Até a parte 2, os menus no modo Vidro ficam como no fosco.
+- **Parte 1 (M), feita na v0.386.0: barras, título e a chave.** Barra de cima em pílulas, abas e mês presos no topo, barra de baixo, desfoque do topo na largura toda e a chave **Texturas avançadas** com os dois modos. Até a parte 2, os menus no modo Vidro ficam como no fosco.
 - **Parte 2 (M): menus.** Menu do + e do ⋮ (e os menus pequenos) mais vívidos no Vidro; o + ganha o painel único nos três jeitos (sólido, fosco e Vidro); menu inteiro num painel só no Vidro.
 - **Onde mexer** (conferido em 30/12, v0.384.0): `.topbar`, `.sticky-head.stuck::before`, `.tabbar.split` (casa e meio), `.page-menu`, `.sheet:has(.quick-list)` e `.pull-drawer` em `src/styles.css`; a classe do `body` em `src/App.tsx` (hoje `no-glass`); a linha `vidro` em `src/modules/Ajustes.tsx`.
 - **Dados:** `frostedGlass` continua sendo a chave (ligada ou desligada); entra um campo novo para o modo, com **Vidro fosco** de padrão em `normalize()`. Assim ninguém muda ao atualizar.
