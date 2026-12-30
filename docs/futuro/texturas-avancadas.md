@@ -20,10 +20,15 @@
 
 ## Parte 3 (proposta, falta aprovar): notificações no Vidro
 Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
-- **Proposta (M, com prévia simples antes):** no modo Vidro, no celular, a área vira **um painel só, solto da borda**, no mesmo vidro do menu inteiro (`--v-full`), com a altura do que há dentro (muitos avisos: rola por dentro). **Avisos soltos, sem caixa**, separados pelo espaço, com o ícone colorido da urgência e o botão de ação como hoje. A tela atrás só escurece um pouco.
-- **Não muda:** o que cada aviso faz, deslizar para o lado (dispensar ou marcar), puxar para baixo e fechar puxando para cima; sólido e Vidro fosco; e a coluna de Notificações do computador (não flutua, fica sólida).
-- **Cuidado:** o aviso que desliza mostra o que há embaixo dele ("Dispensar"); sem caixa, precisa ganhar um fundo só enquanto desliza.
-- **Onde mexer:** `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-stack` e `.nc-toque` em `src/styles.css`; `src/Notices.tsx` só para a camada `vd-sob`. **Afeta:** sino em todas as telas.
+- **Referência (30/12, Leonardo: "para se inspirar", 2 prints das notificações do celular dele):** cada notificação é uma **peça de vidro solta**, sobre a tela inteira escurecida e bem desfocada; o nome do grupo com a contagem fica solto, com a seta de recolher numa pílula de vidro; as de baixo aparecem empilhadas; no pé, um **X redondo** de vidro. **Substitui** a primeira proposta do Claude (um painel só, avisos sem caixa).
+- **Proposta (M, com prévia simples antes), no modo Vidro e no celular:**
+  - **Fundo:** a tela inteira escurece e desfoca forte; não há painel nem borda em volta da lista.
+  - **Cada aviso e cada toque:** uma peça de vidro cinza clara, cantos de uns 28 px, borda fina que brilha em cima; ícone num quadradinho, título em negrito, texto embaixo; à direita, a hora (toques) ou o botão de ação (avisos). Uns 10 px entre as peças.
+  - **Grupo:** "Avisos (2)" solto, com a seta na pílula de vidro. Recolhido, vira uma **pilha**: a primeira peça com a ponta das outras atrás.
+  - **Pé:** o botão "Limpar tudo" vira o **X redondo**. Continua com Desfazer, e as contas a pagar ficam. Fechar segue puxando para cima ou no voltar.
+- **Não muda:** o que cada aviso faz, deslizar para o lado, puxar para abrir e fechar, "Limpar" de cada grupo e Ajustes; sólido e Vidro fosco; e a coluna de Notificações do computador (não flutua, fica sólida).
+- **Cuidados:** o desfoque fica **só no fundo**, numa camada; as peças são só claras e transparentes, sem desfoque próprio (muitas peças desfocando pesam no celular). O aviso que desliza mostra "Dispensar" embaixo dele: com a peça transparente, essa parte só pode aparecer enquanto desliza.
+- **Onde mexer:** `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-sect`, `.nc-stack`, `.nc-toque` e `.nc-foot` em `src/styles.css`; `src/Notices.tsx` para o X e a pilha. **Afeta:** sino em todas as telas.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
