@@ -114,8 +114,10 @@ function keepCaretVisible(e: Editor) {
       return;
     }
     const limit = bar.getBoundingClientRect().top - 16;
-    if (caret.bottom > limit) window.scrollBy({ top: caret.bottom - limit, behavior: 'auto' });
-    else if (caret.top < 70) window.scrollBy({ top: caret.top - 70, behavior: 'auto' });
+    // No Diário em tela cheia (E97), quem rola é a própria tela, não a página.
+    const rola = e.view.dom.closest('.dia-rola') ?? window;
+    if (caret.bottom > limit) rola.scrollBy({ top: caret.bottom - limit, behavior: 'auto' });
+    else if (caret.top < 70) rola.scrollBy({ top: caret.top - 70, behavior: 'auto' });
   });
 }
 

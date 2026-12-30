@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.395.0', date: '30/12', items: [
+    '**Diário em tela cheia:** no celular, escrever e editar um registro agora é como na nota: só o **título e o texto**, com a data apagadinha no alto e a cor pintando a tela toda.',
+    '**Sair já guarda:** a seta e o voltar do celular salvam sozinhos. Registro em branco não é criado.',
+    '**O resto fica no ⋮:** fotos, áudio, com quem foi o dia, resumo e cor. Ao editar, **toque na data** para mudar o dia e a hora.',
+  ] },
   { version: '0.394.0', date: '30/12', items: [
     '**Selos de Estudos:** em **Jornada › Codex › Estudos**, cada área que você estuda ganha um selo. Ele é **comum** no 1º tópico explicado, **raro** na 1ª trilha inteira e **épico** no 1º curso inteiro.',
     '**Coruja por dois caminhos:** com 80 registros no **Diário** ou com **1 curso concluído** em Estudos.',

@@ -9,6 +9,7 @@ import { todayISO, uid } from '../utils';
 import { flushSync } from 'react-dom';
 import { afterClose, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, useBackToClose, type IconName } from '../ui';
 import { ColorDots, MenuForm, MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
+import { barHides, escreverNoFim, useCorDoRelogio } from '../telaCheia';
 import { CategoriesSheet, countLabel, type CatGroup } from '../Categorias';
 import { moveOne } from '../categoriasRegras';
 import { putBack } from '../desfazer';
@@ -52,8 +53,6 @@ function formatUpdated(iso: string): string {
 }
 
 const nowISO = () => new Date().toISOString();
-/** C36: aqui a barra de edição só aparece digitando (igual ao CSS); sem digitar, cor, caixinhas e Transformar ficam no ⋮ da nota. */
-const barHides = () => window.matchMedia('(max-width: 899px) and (pointer: coarse)').matches;
 /** Quem o menu pequeno vai mudar: a nota aberta ou as marcadas. */
 type Who = 'nota' | 'marcadas';
 /** E95: as listas do menu pequeno. `mais` é o ⋮ da nota; as que vêm dele têm o título que volta. */
@@ -180,16 +179,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     const t = window.setTimeout(() => void loadEditor().catch(() => undefined), 600);
     return () => window.clearTimeout(t);
   }, []);
-  // A faixa do relógio do celular acompanha a cor da nota.
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (!full || !meta || !editor.current) return;
-    const was = meta.getAttribute('content') ?? '#000000';
-    const css = getComputedStyle(editor.current);
-    // Direto da cor da nota: enquanto ela cresce, o fundo ainda está mudando.
-    meta.setAttribute('content', css.getPropertyValue(selected?.color ? '--nc-bg' : '--bg').trim() || css.backgroundColor);
-    return () => meta.setAttribute('content', was);
-  }, [full, selected?.color]);
+  useCorDoRelogio(editor, full, selected?.color ?? '');
   const names = data.settings.noteTags;
   // A ficha escolhida pode ter sido apagada em Etiquetas.
   const active = filter && names.includes(filter) ? filter : '';
@@ -509,13 +499,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
 
   /** Tela cheia: tocar no espaço vazio embaixo do texto continua a escrever no fim dele. */
   function writeAtEnd(e: MouseEvent<HTMLElement>) {
-    if (!full || e.target !== e.currentTarget) return;
-    const text = e.currentTarget.querySelector<HTMLElement>('.ed-content[contenteditable="true"]');
-    const range = window.getSelection();
-    if (!text || !range) return;
-    text.focus();
-    range.selectAllChildren(text);
-    range.collapseToEnd();
+    if (full && e.target === e.currentTarget) escreverNoFim(e.currentTarget);
   }
 
   function addQuick(e: FormEvent) {

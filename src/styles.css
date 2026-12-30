@@ -16296,6 +16296,113 @@ body.kb-open .fab {
   }
 }
 
+/* E97 parte 3: o registro do Diário em tela cheia no celular, com as medidas da nota (M85 + M90). Fica embaixo das janelas,
+   dos menus e dos avisos. Sem @media: quem gira o tablet com o registro aberto continua na mesma tela. */
+.fullscreen.dia-cheio { z-index: 45; }
+.dia-cheio[class*='nc-'] { background: var(--nc-bg); }
+.dia-cheio > .dia-rola {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 max(18px, calc(50% - 360px)) calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: inherit;
+}
+.dia-rola > * { flex: none; }
+.dia-rola:has(.ed.editing) { padding-bottom: 80px; }
+.dia-rola > .editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  margin: 0 -14px;
+  padding-top: env(safe-area-inset-top);
+  height: calc(56px + env(safe-area-inset-top));
+  gap: 0;
+  background: inherit;
+}
+.dia-rola > .editor-bar .row-actions { gap: 0; margin-right: -4px; }
+.dia-rola > .editor-bar .icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  border-radius: 50%;
+  color: var(--text);
+}
+.dia-rola > .editor-bar .icon-btn:not([aria-expanded='true']) { background: transparent; }
+.dia-rola > .editor-bar .back { margin-left: -3px; }
+.dia-rola > .editor-bar .icon-btn.active { color: var(--accent-text); }
+/* A data apagadinha ao lado da seta; ao editar, é botão (dia e hora). */
+.dia-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  opacity: 0.6;
+}
+.dia-pergunta { display: flex; align-items: center; gap: 4px; margin-right: -10px; }
+.dia-pergunta > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: left;
+}
+.dia-pergunta > .icon-btn { width: 44px; height: 44px; border-color: transparent; background: transparent; color: var(--muted); }
+/* O título quebra linha em vez de sumir pela direita (a pergunta do dia pode ser comprida). */
+.dia-rola > .note-title {
+  resize: none;
+  field-sizing: content;
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.dia-resumo {
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  opacity: 0.75;
+}
+.dia-cheio .v-diario .ed-content {
+  min-height: 40vh;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+.dia-cheio .v-diario:not(.editing) .ed-content { min-height: 5em; }
+.dia-cheio[class*='nc-'] .v-diario .ed-toolbar {
+  background: var(--nc-bg);
+  border-color: rgb(127 127 127 / 0.35);
+}
+.dia-cheio .dia-gente { margin-top: 12px; min-height: 36px; color: var(--text); font-weight: 600; text-align: left; }
+.dia-cheio .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dia-cheio .photo-thumb { aspect-ratio: 3 / 2; }
+.dia-cheio .au-edit { margin-top: 6px; }
+
 /* Projeto Enxuto E3: combinados, entregas e passos na lista de tarefas */
 .todo-open {
   background: none;

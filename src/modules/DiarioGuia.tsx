@@ -26,8 +26,9 @@ export const DIARIO_STEPS: GuideStep[] = [
     title: 'Escreva pelo botão +',
     text: [
       'No **+ › Atualização no diário**.',
-      'Data e hora entram sozinhas. Se quiser, ponha uma **etiqueta**, fotos e um **áudio** de até 10 minutos.',
-      'A **pergunta do dia** ajuda a começar: "Outra pergunta" troca e "Responder" põe no título.',
+      'Data e hora entram sozinhas. A **pergunta do dia** ajuda a começar e pode virar o título.',
+      'No celular, a tela é só o texto: a **etiqueta** fica no alto, e fotos, **áudio** de até 10 minutos, pessoas, resumo e cor ficam no **⋮**. **Sair já guarda**.',
+      'Ao editar no celular, toque na **data**, no alto, para mudar o dia e a hora.',
     ],
     to: 'Escrever agora',
     go: 'diario/nova',

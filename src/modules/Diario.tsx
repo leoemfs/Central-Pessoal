@@ -7,10 +7,13 @@ import { remove, upsert } from '../actions';
 import type { AudioRef, JournalEntry, Photo } from '../types';
 import { saveFile, shrinkImage } from '../files';
 import { PhotoThumb, PhotoViewer } from './Fotos';
-import { AudioField, AudioPlayer, useNaoPerder, type Gravado } from './Audio';
+import { AudioField, AudioPlayer, Gravador, useNaoPerder, type Gravado } from './Audio';
 import { addMonths, formatDate, formatDateTime, formatDMY, formatMonth, monthKey, nowTime, pad, relativeDay, toISO, todayISO, uid } from '../utils';
-import { ask, Chips, Empty, Field, Icon, IconButton, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
-import { PageMenuButton, usePageMenu } from '../PageMenu';
+import { afterClose, ask, Chips, Empty, Field, Fullscreen, Icon, IconButton, keepOpenAfterBack, MonthNav, notify, PageHeader, Pill, Sheet, type IconName } from '../ui';
+import { ColorDots, MenuList, PageMenuButton, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
+import { dataDoTopo, quandoFoi, registroMudou, registroVazio } from '../diarioCheio';
+import { barHides, escreverNoFim, useCorDoRelogio } from '../telaCheia';
+import { deskNow } from '../wide';
 import { entryStart, fromEntry } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
 import { docFor, docToPlain, hasFormat } from '../richText';
@@ -287,9 +290,20 @@ export function Diario({ route }: ViewProps) {
   );
 }
 
-/** `preset` (M47): texto falado no botão +, para completar antes de publicar. */
+/** E97 parte 3: as listas do menu pequeno do registro em tela cheia. `mais` é o ⋮; as que vêm dele têm o título que volta. */
+type Vista = 'mais' | 'etiqueta' | 'gente' | 'cor' | 'excluir';
+const VISTA_LABEL: Record<Vista, string> = { mais: 'Mais ações', etiqueta: 'Etiqueta', gente: 'Com quem foi o dia', cor: 'Cor', excluir: 'Excluir o registro' };
+
+/**
+ * `preset` (M47): texto falado no botão +, para completar antes de publicar.
+ * No computador, uma janela com os campos. No celular (E97 parte 3), **tela cheia**, escrita como a nota: só título e texto;
+ * o resto fica no ⋮ e aparece depois do texto quando existe. Lá, sair guarda sozinho (`sairCheio`).
+ */
 export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: JournalEntry; preset?: string; onClose: () => void; onSaved?: (e: JournalEntry) => void }) {
   const { data, update } = useStore();
+  // Fixo enquanto o registro está aberto: girar o tablet não troca de tela no meio do texto.
+  const [cheio] = useState(() => !deskNow());
+  const [id] = useState(() => entry?.id ?? uid());
   // N17.5b: com quem foi o dia (pessoas da lista; some com o módulo Pessoas guardado).
   const [withIds, setWithIds] = useState<string[]>(entry?.people ?? []);
   const folks = isHidden(data, 'pessoas') ? [] : [...data.people].filter((p) => p.name.trim()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -333,7 +347,8 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
         added.push(p);
         blobs[p.id] = { blob, url: URL.createObjectURL(blob) };
       } catch {
-        setError('Uma das fotos não pôde ser aberta.');
+        if (cheio) notify('Uma das fotos não pôde ser aberta');
+        else setError('Uma das fotos não pôde ser aberta.');
       }
     }
     setPhotos((x) => [...x, ...added]);
@@ -341,43 +356,284 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
     setBusy(false);
   }
 
-  async function save() {
+  /** O registro com o que está na tela. */
+  function montar(): JournalEntry {
     const doc = docRef.current;
-    const content = docToPlain(doc);
-    if (!title.trim() && !content.trim() && !photos.length && !audios.length) return setError('Escreva um título ou o texto do registro.');
-    try {
-      for (const p of photos) if (fresh[p.id]) await saveFile(p.id, fresh[p.id].blob);
-      if (novo && audios.some((a) => a.id === novo.ref.id)) await saveFile(novo.ref.id, novo.blob);
-    } catch {
-      return setError('Não deu para guardar as fotos ou o áudio neste aparelho.');
-    }
-    // Novo registro: usa o horário exato da criação. Na edição, o horário pode ser ajustado.
-    const createdAt = entry ? new Date(`${date}T${time || '00:00'}:00`).toISOString() : now;
-    const e: JournalEntry = {
-      id: entry?.id ?? uid(),
-      createdAt,
+    const intacto = entry && doc === startDoc;
+    return {
+      id,
+      // Novo registro: usa o horário exato da criação. Na edição, o horário pode ser ajustado.
+      createdAt: entry ? quandoFoi(entry.createdAt, date, time) : now,
       title: title.trim(),
       summary: summary.trim(),
-      content: content.trim(),
+      content: intacto ? entry.content : docToPlain(doc).trim(),
       tag,
       photos,
       audios,
       prompt: answered,
       color,
-      doc: hasFormat(doc) ? doc : null,
-      people: withIds.filter((id) => data.people.some((p) => p.id === id)),
+      doc: intacto ? entry.doc ?? null : hasFormat(doc) ? doc : null,
+      people: withIds.filter((x) => data.people.some((p) => p.id === x)),
       updatedAt: new Date().toISOString(),
     };
+  }
+
+  /** Fotos e áudio que ainda estão só na tela. */
+  const soltos = () => [...photos.filter((p) => fresh[p.id]).map((p) => ({ id: p.id, blob: fresh[p.id].blob })), ...(novo && audios.some((a) => a.id === novo.ref.id) ? [{ id: novo.ref.id, blob: novo.blob }] : [])];
+  async function guardarArquivos() {
+    for (const f of soltos()) await saveFile(f.id, f.blob);
+  }
+
+  function gravar(e: JournalEntry) {
     // E79: quem foi marcado em "Com quem foi o dia" já conta como Vi naquele dia.
     const met = journalMet(data, e, entry);
     const ids = met.people.map((p) => p.id);
     update((d) => seeOn(upsert('journal', e)(d), ids, met.day));
     if (ids.length) {
       const when = met.day === todayISO() ? 'hoje' : `em ${formatDMY(met.day).slice(0, 5)}`;
-      notify('Encontro anotado', `Vi ${when}: ${joinNames(met.people.map((p) => p.name.trim()))}`, { action: { label: 'Desfazer', fn: () => update((d) => unseeOn(d, ids, met.day)) } });
-    }
+      notify(cheio ? 'Registro salvo e encontro anotado' : 'Encontro anotado', `Vi ${when}: ${joinNames(met.people.map((p) => p.name.trim()))}`, { action: { label: 'Desfazer', fn: () => update((d) => unseeOn(d, ids, met.day)) } });
+    } else if (cheio) notify('Registro salvo');
     onSaved?.(e);
     onClose();
+  }
+
+  async function save() {
+    const e = montar();
+    if (!e.title && !e.content && !photos.length && !audios.length) return setError('Escreva um título ou o texto do registro.');
+    try {
+      await guardarArquivos();
+    } catch {
+      return setError('Não deu para guardar as fotos ou o áudio neste aparelho.');
+    }
+    gravar(e);
+  }
+
+  // ---------- E97 parte 3: tela cheia no celular ----------
+  const tela = useRef<HTMLDivElement>(null);
+  const pop = useMenuList<Vista>();
+  /** O menu foi aberto pelo ⋮: as listas de dentro voltam para ele. */
+  const peloMais = useRef(false);
+  const [comResumo, setComResumo] = useState(!!entry?.summary.trim());
+  const [quando, setQuando] = useState(false);
+  const [gravando, setGravando] = useState(false);
+  /** Já começou a escrever: a pergunta do dia some. */
+  const [comecou, setComecou] = useState(false);
+  /** Saiu ou excluiu: nada mais é guardado por esta tela. */
+  const fim = useRef(false);
+  /** O app foi para o fundo no meio da escrita e o texto já foi guardado (`noFundo`). */
+  const guardado = useRef(false);
+  useCorDoRelogio(tela, cheio, color);
+
+  /** Sem nada para guardar: o que `noFundo` gravou volta a ser o que era antes. */
+  function semMudar() {
+    fim.current = true;
+    if (guardado.current) update(entry ? upsert('journal', entry) : remove('journal', id));
+    onClose();
+  }
+
+  /** A seta, o voltar do celular e o Salvar da barra: guarda e fecha. */
+  async function sairCheio() {
+    if (fim.current) return;
+    // O editor entrega o que falta do texto ao perder o cursor.
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (busy) {
+      keepOpenAfterBack();
+      return notify('Só um instante', 'As fotos ainda estão entrando.');
+    }
+    const e = montar();
+    if (registroVazio(e)) {
+      if (entry) notify('O registro ficou como estava', 'Vazio, ele não é guardado. Para tirar da lista, use Excluir.');
+      return semMudar();
+    }
+    if (entry && !registroMudou(entry, e)) return semMudar();
+    fim.current = true;
+    if (soltos().length) {
+      keepOpenAfterBack();
+      try {
+        await guardarArquivos();
+      } catch {
+        fim.current = false;
+        return notify('Não deu para guardar', 'As fotos ou o áudio não couberam neste aparelho.');
+      }
+    }
+    gravar(e);
+  }
+
+  /** O app foi para o fundo ou a tela trocou sem passar pelo ‹ (um aviso do celular, por exemplo): o texto não se perde. */
+  const noFundo = useRef(async () => {});
+  noFundo.current = async () => {
+    if (!cheio || fim.current) return;
+    const e = montar();
+    if (registroVazio(e) || (entry && !registroMudou(entry, e))) return;
+    try {
+      await guardarArquivos();
+    } catch {
+      return;
+    }
+    if (fim.current) return;
+    guardado.current = true;
+    update(upsert('journal', e));
+  };
+  useEffect(() => {
+    // Espera o editor entregar o texto dele, que também escuta estes momentos.
+    const depois = () => void setTimeout(() => void noFundo.current(), 0);
+    const esconde = () => document.visibilityState === 'hidden' && depois();
+    document.addEventListener('visibilitychange', esconde);
+    return () => {
+      document.removeEventListener('visibilitychange', esconde);
+      depois();
+    };
+  }, []);
+
+  function abrir(at: HTMLElement, v: Vista) {
+    peloMais.current = false;
+    pop.open(at, v);
+  }
+  /** Fecha o menu e só depois faz a ação: o voltar do menu termina antes. */
+  function agir(fn: () => void) {
+    pop.close();
+    afterClose(fn);
+  }
+
+  function linhas(v: Vista): MenuRow[] {
+    const topo = (t: string): MenuRow => (peloMais.current ? { back: t, run: () => pop.swap('mais') } : { title: t });
+    const dentro = (x: Vista) => {
+      peloMais.current = true;
+      pop.swap(x);
+    };
+    if (v === 'etiqueta') {
+      return [{ title: 'Etiqueta' }, ...JOURNAL_TAGS.map((t): MenuRow => ({ icon: 'tag', label: t, on: tag === t, run: () => { setTag(tag === t ? '' : t); pop.close(); } }))];
+    }
+    if (v === 'gente') {
+      return [topo('Com quem foi o dia'), ...folks.map((p): MenuRow => {
+        const on = withIds.includes(p.id);
+        return { id: p.id, icon: 'people', label: `${p.emoji.trim() ? `${p.emoji.trim()} ` : ''}${p.name.trim()}`, on, run: () => setWithIds((x) => (on ? x.filter((i) => i !== p.id) : [...x, p.id])) };
+      })];
+    }
+    if (v === 'cor') return [topo('Cor'), { key: 'cores', node: <ColorDots value={color} onPick={setColor} /> }];
+    if (v === 'excluir') {
+      return [
+        { title: 'Excluir este registro?' },
+        ...(photos.length || audios.length ? [{ text: 'As fotos e o áudio dele também somem.' }] : []),
+        {
+          icon: 'trash',
+          label: 'Excluir',
+          danger: true,
+          run: () => agir(() => {
+            fim.current = true;
+            if (entry || guardado.current) update(remove('journal', id));
+            notify('Registro excluído');
+            onClose();
+          }),
+        },
+        { icon: 'x', label: 'Cancelar', run: () => pop.swap('mais') },
+      ];
+    }
+    return [
+      ...(photos.length < MAX_PHOTOS ? [{ icon: 'image' as const, label: busy ? 'Preparando fotos…' : 'Adicionar fotos', off: busy, run: () => agir(() => pick.current?.click()) }] : []),
+      ...(audios.length ? [] : [{ icon: 'mic' as const, label: 'Gravar áudio', run: () => agir(() => setGravando(true)) }]),
+      ...(folks.length ? [{ icon: 'people' as const, label: 'Com quem foi o dia', run: () => dentro('gente') }] : []),
+      ...(comResumo ? [] : [{ icon: 'note' as const, label: 'Escrever um resumo', run: () => agir(() => setComResumo(true)) }]),
+      // O que está na barra de edição só entra aqui quando ela some (celular).
+      ...(barHides() ? [{ icon: 'palette' as const, label: 'Cor', run: () => dentro('cor') }] : []),
+      { icon: 'trash', label: 'Excluir', danger: true, run: () => (!entry && registroVazio(montar()) ? agir(semMudar) : dentro('excluir')) },
+    ];
+  }
+
+  if (cheio) {
+    const juntos = peopleNames(data.people, withIds);
+    const quandoTexto = dataDoTopo(entry ? quandoFoi(entry.createdAt, date, time) : now, new Date());
+    return (
+      <Fullscreen label={entry ? 'Editar registro' : 'Novo registro'} className={`dia-cheio${color ? ` nc-${color}` : ''}`} onClose={() => void sairCheio()}>
+        <div ref={tela} className="dia-rola" onInput={() => setComecou(true)} onClick={(e) => e.target === e.currentTarget && escreverNoFim(e.currentTarget)}>
+          <div className="editor-bar">
+            <button type="button" className="icon-btn back" onClick={() => void sairCheio()} aria-label="Voltar">
+              <Icon name="left" size={22} />
+            </button>
+            {entry ? (
+              <button type="button" className="dia-data" onClick={() => setQuando(true)} aria-label={`Mudar data e hora: ${quandoTexto}`}>
+                {quandoTexto} <Icon name="down" size={14} />
+              </button>
+            ) : (
+              <span className="dia-data">{quandoTexto}</span>
+            )}
+            <div className="row-actions">
+              <IconButton icon="tag" menu label={tag ? `Etiqueta: ${tag}` : 'Etiqueta'} active={!!tag} onClick={(e) => abrir(e.currentTarget, 'etiqueta')} />
+              <IconButton icon="moreV" menu label="Mais ações" onClick={(e) => abrir(e.currentTarget, 'mais')} />
+            </div>
+          </div>
+          {!entry && !preset && !comecou && !title.trim() && (
+            <div className="dia-pergunta">
+              <button
+                type="button"
+                onClick={() => {
+                  setAnswered(question);
+                  setTitle(question);
+                  if (tela.current) escreverNoFim(tela.current);
+                }}
+              >
+                {question}
+              </button>
+              <IconButton icon="sync" label="Outra pergunta" onClick={() => setSkip((n) => n + 1)} />
+            </div>
+          )}
+          <textarea
+            className="note-title"
+            rows={1}
+            value={title}
+            onChange={(e) => setTitle(e.target.value.replace(/\n+/g, ' '))}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              if (tela.current) escreverNoFim(tela.current);
+            }}
+            placeholder="Título"
+            aria-label="Título"
+            autoFocus={!entry && !preset}
+          />
+          {comResumo && <input className="dia-resumo" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Resumo, para a lista" aria-label="Resumo" autoFocus={!entry?.summary.trim()} />}
+          <Suspense fallback={<div className="entry-content">{docToPlain(startDoc)}</div>}>
+            <RichEditor
+              variant="diario"
+              label="Texto"
+              doc={startDoc}
+              onChange={(d) => (docRef.current = d)}
+              placeholder="Escreva livremente sobre o seu dia…"
+              card={{ value: color, onPick: setColor }}
+              action={{ label: 'Salvar', icon: 'send', run: () => void sairCheio() }}
+            />
+          </Suspense>
+          {juntos.length > 0 && (
+            <button type="button" className="note-bell dia-gente" aria-haspopup="menu" onClick={(e) => abrir(e.currentTarget, 'gente')}>
+              <Icon name="people" size={15} /> Com {joinNames(juntos)}
+            </button>
+          )}
+          {photos.length > 0 && (
+            <div className="photo-grid">
+              {photos.map((p) => (
+                <PhotoThumb key={p.id} photo={p} src={fresh[p.id]?.url} onRemove={async () => (await ask('Excluir esta foto?', { text: 'Ela sai do registro.' })) && setPhotos((x) => x.filter((y) => y.id !== p.id))} />
+              ))}
+            </div>
+          )}
+          {audios.length > 0 && <AudioField solto audios={audios} novo={novo} onNovo={setNovo} onTirar={async (a) => (await ask('Excluir este áudio?', { text: 'Ele sai do registro.' })) && setAudios((x) => x.filter((y) => y.id !== a))} />}
+          <input ref={pick} type="file" accept="image/*" multiple hidden onChange={addPhotos} />
+        </div>
+        {pop.menu && <MenuList anchor={pop.menu.at} view={pop.menu.view} rows={linhas(pop.menu.view)} label={VISTA_LABEL[pop.menu.view]} onClose={pop.dismiss} />}
+        {gravando && <Gravador title="Áudio do registro" onClose={() => setGravando(false)} onSave={(g) => { setNovo(g); setAudios([g.ref]); }} />}
+        {quando && (
+          <Sheet title="Data e hora" onClose={() => setQuando(false)} footer={<button type="button" className="btn primary block" onClick={() => setQuando(false)}>Pronto</button>}>
+            <div className="form-row">
+              <Field label="Data">
+                <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
+              </Field>
+              <Field label="Horário">
+                <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
+              </Field>
+            </div>
+          </Sheet>
+        )}
+      </Fullscreen>
+    );
   }
 
   return (
