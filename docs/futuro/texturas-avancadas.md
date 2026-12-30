@@ -122,7 +122,8 @@ Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100
 - **Sem escolhida, sem pílula:** no Início (3 favoritos) e em telas fora da barra não há o que arrastar; o toque segue igual. Soltar na casa do módulo leva a ela, sem abrir os favoritos.
 - **Onde mexer:** `src/pilula.ts` (hoje procura `button` e nomes; passa a aceitar os links com ícone), `TabLink` e a `nav` em `src/App.tsx`, `src/BarPull.tsx` (dividir os gestos; ele também refaz o clique do toque curto, C14) e `src/styles.css`.
 - **Afeta:** todos os módulos com barra própria e os favoritos. Conferir a gaveta, segurar o ícone para ver o nome, tocar de novo na casa do módulo e o tutorial da barra. Ao construir, atualizar o E100 em `docs/padrao-do-app.md` e no `CLAUDE.md`, que hoje deixam a barra de baixo de fora.
-- **Prévia:** dispensável, na opinião do Claude: contorno e gesto são os já aprovados no E100.
+- **Casa do módulo:** hoje ela tem um contorno sempre, mesmo com outra tela aberta. Com a pílula, esse contorno sai no Vidro: só a tela aberta fica marcada.
+- **Prévia simples** feita em 30/12, junto com o E103: `docs/previas/e102-e103-barra-e-pontinhos.png` (pílula de 44 px de altura, com 5 px de folga na barra).
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 

@@ -1130,6 +1130,7 @@ Documentos sem código: Mapa dos módulos (08/11), módulos personalizáveis, pa
 ## Prévias visuais guardadas
 | Prévia | Link |
 |---|---|
+| **E102 + E103, Barra de baixo com a pílula das abas, 3 pontinhos em todas as telas e grade ou lista** (simples, 30/12, esperando aprovação): a barra parada, arrastando e ao soltar; Controle hoje e com o ⋮; Contas, Cartões, Caixinhas, Listas, Grandes, Ciclos e Vagas em grade | `docs/previas/e102-e103-barra-e-pontinhos.png` e `docs/previas/e103-grade-ou-lista.png` |
 | **E97 parte 3, Diário em tela cheia** (simples, 30/12, **aprovada**, construída na v0.395.0): em branco, escrevendo, ⋮ aberto e registro pronto (o botão Estilo do desenho não existe no Diário, é só do Notebook) | `docs/previas/e97-diario-tela-cheia.png` |
 | **E98 parte 1, Categorias, uma janela só** (simples, 29/12, **aprovada**, construída na v0.382.0): a janela, os 3 pontinhos, excluir em uso em Listas e + Nova no formulário | `docs/previas/e98-categorias-janela-unica.png` |
 | **M90 + M91 + E95 parte 1, Nota aberta e menus pequenos** (navegável, 29/12, **aprovada**, construída na v0.380.0; o visual do menu seguiu a prévia das barras de vidro): a nota cresce do cartão e volta, etiquetas no ícone (mais de uma por nota, M92), data ao lado da seta, menus pequenos, digitando e marcadas; câmera lenta no ⋮ | https://claude.ai/artifact/MohTu9vJrjU9RLKSVB9Jj8 |

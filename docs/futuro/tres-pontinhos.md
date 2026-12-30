@@ -22,6 +22,6 @@ Pedido do Leonardo em 30/12, com 2 prints (Finanças › Contas com o ⋮; Finan
 - **Proposta de ganhar:** Listas, Caixinhas, Contas e Cartões, Grandes, Ciclos e Vagas. Todas começam **como estão hoje** (lista); a grade é escolha de cada um, guardada por tela.
 - **Ficam só em lista** (mantém o decidido no E71): despesas, entradas e histórico, Tarefas, Próximos, compras e o que é por data. Em 2 colunas, nome, data e valor não cabem.
 - **Onde mexer:** `useListView` (`src/listView.ts`) já faz tudo, mas parte do princípio de que a grade é o padrão (`asList`): precisa de um padrão por tela, com valor em `normalize()`. Mais o cartão de 2 colunas de cada tela.
-- **Prévia simples** antes, porque muda o cartão de cada tela.
+- **Prévia simples** feita em 30/12: `docs/previas/e103-grade-ou-lista.png`. **Em grade, cada cartão mostra só o principal** (o resto aparece ao abrir): Contas = nome, tipo e saldo; Cartões = cartão pequeno, fatura, vencimento e barra do limite; Caixinhas = guardado, meta, barra e plano; Listas = ícone, nome, quantos itens e barra; Grandes = anel, prazo (ou metas ligadas) e prioridade; Ciclos = tópicos feitos, barra e trilha; Vagas = etapa em cima e próximo passo embaixo.
 
 **Afeta:** todos os módulos (barra de cima). Conferir celular, computador (⋮ na linha do caminho), o balão "Mais opções aqui" da 1ª vez e o modo Vidro (sino e ⋮ juntos numa peça).
