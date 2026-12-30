@@ -24,12 +24,15 @@ Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de
 - **Proposta (M; prévia simples em imagem mandada em 30/12, falta aprovar), no modo Vidro e no celular:**
   - **Fundo:** a tela inteira escurece e desfoca forte; não há painel nem borda em volta da lista.
   - **Cada aviso e cada toque:** uma peça de vidro cinza clara, cantos de uns 28 px, borda fina que brilha em cima; ícone num quadradinho, título em negrito, texto embaixo; à direita, a hora (toques) ou o botão de ação (avisos). Uns 10 px entre as peças.
-  - **Grupo:** "Avisos (2)" solto, com a seta na pílula de vidro. Recolhido, vira uma **pilha**: a primeira peça com a ponta das outras atrás.
-  - **Pé:** o botão "Limpar tudo" vira o **X redondo**. Continua com Desfazer, e as contas a pagar ficam. Fechar segue puxando para cima ou no voltar.
-  - **Avisos passam por baixo do X (30/12, Leonardo):** o X flutua por cima da lista, com um desfoque pequeno só dele; a lista vai até o pé da tela, com uma folga no fim para o último aviso não ficar tampado. O risquinho de puxar do pé some (na imagem ele encosta no X); a área de puxar continua.
+  - **Grupo:** "Avisos (2)" solto, com a seta na pílula de vidro. Recolhido, vira uma **pilha**: uma peça com os 3 primeiros avisos em uma linha cada (título em negrito e detalhe), o **número no canto do ícone** e a ponta de duas peças atrás.
+  - **Pé:** o botão "Limpar tudo" vira o **X redondo**. Continua com Desfazer, e as contas vencidas ficam. Fechar segue puxando para cima ou no voltar.
+  - **Avisos passam por baixo do X (30/12, Leonardo, com mais um print):** o X é cinza quase fechado e flutua por cima da lista; perto do pé, os avisos vão se **empilhando** um atrás do outro, menores (nessa parte as peças ficam fechadas, para o texto de trás não vazar); a lista vai até o pé da tela, com uma folga no fim para o último aviso não ficar tampado. O risquinho de puxar do pé some; a área de puxar continua.
+  - **Ajustes (30/12, Leonardo):** vira uma pílula de vidro, igual à da seta do grupo, com o texto na **cor de destaque**.
+  - **Botões dos avisos** (Paguei, Feita, Abrir): pílula preenchida e clara, sem contorno, com o texto verde de hoje.
 - **Não muda:** o que cada aviso faz, deslizar para o lado, puxar para abrir e fechar, "Limpar" de cada grupo e Ajustes; sólido e Vidro fosco; e a coluna de Notificações do computador (não flutua, fica sólida).
 - **Cuidados:** o desfoque fica **só no fundo**, numa camada; as peças são só claras e transparentes, sem desfoque próprio (muitas peças desfocando pesam no celular). O aviso que desliza mostra "Dispensar" embaixo dele: com a peça transparente, essa parte só pode aparecer enquanto desliza. A dica "Segure o + para falar" (`.voz-tip`) hoje aparece **por cima** das Notificações: esconder com elas abertas.
-- **Onde mexer:** `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-sect`, `.nc-stack`, `.nc-toque` e `.nc-foot` em `src/styles.css`; `src/Notices.tsx` para o X e a pilha. **Afeta:** sino em todas as telas.
+- **Pilha no pé:** tentar só com CSS (`animation-timeline: view()`); onde não houver suporte, os avisos só passam por baixo do X, sem empilhar. Conferir no celular se rola liso.
+- **Onde mexer:** `.nc-head`, `.nc-act`, `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-sect`, `.nc-stack`, `.nc-toque` e `.nc-foot` em `src/styles.css`; `src/Notices.tsx` para o X e a pilha. **Afeta:** sino em todas as telas.
 
 ## Parte 4 (proposta, falta aprovar): janelas no Vidro
 Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Avisos e widgets: "estou pensando se esses menus também precisam de adaptação visual ao vidro de alguma forma". Muda o que estava combinado (só as janelas de menu viravam vidro).
