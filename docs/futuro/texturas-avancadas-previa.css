@@ -54,7 +54,7 @@ body.glass-vidro .notice-center .nc-head .nc-modes{height:36px;padding:0 17px;bo
 .sheet-head .icon-btn{border-radius:50%;background:linear-gradient(rgb(255 255 255/.18),rgb(255 255 255/.11));box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.3)}
 .sheet .muted{color:color-mix(in srgb,var(--text) 72%,transparent)}
 
-/* ===== Segunda prévia (30/12, falta aprovar): botões das janelas, menu inteiro (parte 4) e peças soltas (parte 5) =====
+/* ===== Segunda prévia (aprovada em 30/12): botões das janelas, menu inteiro (parte 4) e peças soltas (parte 5) =====
    Onde repetir uma peça da prévia de janelas acima, vale esta. */
 /* ===== Etapa 2: janelas, botões e menu inteiro ===== */
 .voz-tip{display:none!important}
