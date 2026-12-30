@@ -2,14 +2,16 @@
 
 **Situação: ⏸️ em espera (29/12).** O Leonardo achou a prévia muito bonita (a transparência lembra o Liquid Glass do iOS), mas não é prioridade agora. Nada foi construído. Retomar **só quando ele pedir**, a partir da prévia, sem recomeçar.
 
-**Prévia navegável guardada (29/12):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
+**Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
-## Decidido em 29/12 (vale por cima do resto quando houver diferença)
-- **Só dois modos**, em Configurações › Aparência › Efeitos › **Texturas avançadas**, no lugar da chave "Vidro fosco" de hoje:
-  - **Vidro fosco:** o vidro que o app já tem, com a barra de cima de ponta a ponta.
-  - **Vidro:** as barras viram pílulas soltas, mais transparentes.
-- **O modo sólido sai.** Hoje a chave vem desligada (`frostedGlass: false`): quem nunca ligou passa para o fosco. *Sugestão do Claude, a confirmar:* o fundo sólido fica só como reserva automática em navegador sem desfoque, sem aparecer como opção.
-- **Título do topo** (só no modo Vidro): **Solto** ou **Em pílula**. A pílula se completa com a seta, com uma divisão fina, igual ao sino com o ⋮: `‹ | Finanças | Despesa`. A divisão substitui a barra "/", e o nível de cima continua tocável (E46). No Início, uma pílula inteira. Em tela de até 380 px, o nível de cima some.
+## Decidido em 29 e 30/12 (vale por cima do resto quando houver diferença)
+- **Uma configuração só (30/12, Leonardo; substitui "o sólido sai", de 29/12):** a chave **Texturas avançadas**, em Configurações › Aparência › Efeitos, no lugar da chave "Vidro fosco" de hoje.
+  - **Desligada: tudo sólido**, barras e menus, como o app fica hoje com o Vidro fosco desligado. As opções abaixo não aparecem.
+  - **Ligada**, aparecem **dois modos**, lado a lado, com desenho:
+    - **Vidro fosco:** o vidro que o app já tem, com a barra de cima de ponta a ponta.
+    - **Vidro** (o vívido): as barras viram pílulas soltas, mais transparentes.
+  - Desligar e ligar de novo volta ao modo escolhido antes. *Proposta do Claude:* ninguém muda ao atualizar: `frostedGlass` ligado vira Texturas avançadas em Vidro fosco; desligado (o padrão) continua sólido.
+- **Título do topo no modo Vidro: sempre em pílula** (30/12: a opção "Solto" saiu; não há escolha de título). A pílula se completa com a seta, com uma divisão fina, igual ao sino com o ⋮: `‹ | Finanças | Despesa`. A divisão substitui a barra "/", e o nível de cima continua tocável (E46). No Início, uma pílula inteira. Em tela de até 380 px, o nível de cima some.
 - **Menus flutuantes (+, ⋮ e sino), pedido do Leonardo em 29/12, com prints do celular dele:** um **painel único**, bem arredondado, sem linhas entre as opções, com ícone e texto em negrito na cor do texto (não em verde). Substitui a versão em peças separadas da mesma noite. Vale também para os menus pequenos do E95. **Já no app desde a v0.380.0:** o ⋮ e os menus pequenos, no formato e no Vidro fosco daqui; faltam o + e o sino.
   - **Vidro** (como o menu do Relógio/sono): a cor de trás vaza no painel, e a borda fina brilha e pega essa cor.
   - **Vidro fosco** (como o menu do Calendário): desfoque forte, a cor vira uma mancha suave, borda discreta.
@@ -18,7 +20,7 @@
 - **Barra do jogo da Jornada:** fica como está.
 
 ## Como retomar
-- **Tamanho:** G com os menus. Em duas partes: **1)** barras, título em pílula e a escolha em Configurações (M); **2)** menus do +, do ⋮ e o menu inteiro (M).
+- **Tamanho:** G com os menus. Em duas partes: **1)** barras, título em pílula e a chave Texturas avançadas em Configurações (M); **2)** menus do +, do ⋮ e o menu inteiro (M).
 - **Medidas da prévia (modo Vidro):**
   - fundo `rgb(34 34 40 / 0.3)` no escuro e `rgb(255 255 255 / 0.34)` no claro, com `blur(10px) saturate(185%)`; brilho de 1 px em cima; sombra leve nos ícones, para ler sobre fotos;
   - peças encaixadas com 3 px de divisão, cantos de fora com 23 px e de dentro com 8 px;
@@ -26,7 +28,7 @@
   - menu inteiro (Vidro): mais fechado que os flutuantes, `rgb(28 28 32 / 0.74)` no escuro e `rgb(255 255 255 / 0.74)` no claro, com `blur(24px) saturate(140%)`; cantos de 30 px e 8 px de folga nas bordas da tela. A barra de baixo some com ele aberto, para o verde do + não vazar no canto.
 - **Topo:** o conteúdo desfoca aos poucos na **largura toda** (104 px, sem corte). Uma sombra só atrás do título deixou uma mancha preta em cima das fotos, e o Leonardo não gostou.
 - **Cuidados técnicos:** `filter` numa peça desliga o vidro do que está dentro dela; usar o `filter` só no ícone. Perto da borda da tela, o desfoque forte deixa escapar o texto nítido de trás: pôr uma camada de `blur(9px)` por baixo. A borda que pega a cor fica numa camada separada, por cima do vidro.
-- **Falta testar em aparelho de verdade:** a prévia só foi conferida num celular simulado. O desfoque pesa mais em celular simples, e sem o modo sólido não há como desligar.
+- **Falta testar em aparelho de verdade:** a prévia só foi conferida num celular simulado. O desfoque pesa mais em celular simples; quem sentir lentidão desliga a chave e fica no sólido.
 
 ## Ideia (12/12)
 O Leonardo mandou prints da barra do X, da central de controle e das notificações do celular e do topo do app do Claude. A ideia é um vidro fosco **mais claro**, com **brilho fino na borda**, e peças **soltas, flutuando** sobre o conteúdo.
@@ -49,5 +51,5 @@ Prévia simples (12/12): https://claude.ai/artifact/HhGJwvW1CbagHQtCqGQwvJ
 - **Jornada:** nenhuma (a barra de jogo `.jn-gamebar` fica como está).
 - **Widgets e avisos:** muda o visual da central do sino (`Notices.tsx`); os avisos continuam os mesmos.
 - **Barra e subabas:** `.topbar` e `.tabbar.split` em `src/styles.css`, `App.tsx`, `BarPull.tsx`. A barra de cima que some ao rolar continua igual.
-- **Configurações:** decidido em 29/12 (ver acima).
-- **Design:** prévia feita. Conferir a leitura do título solto em telas com cartões claros (tema claro).
+- **Configurações:** decidido em 30/12 (ver acima).
+- **Design:** prévia feita. Conferir a leitura do título em pílula em telas com cartões claros (tema claro).
