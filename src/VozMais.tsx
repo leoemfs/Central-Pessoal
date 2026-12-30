@@ -7,12 +7,14 @@
  * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
  * M87: e os que marcam o que já existe (conta a pagar, entrada prevista, remédio, meta de água, hábito; `falarMarcar.ts`).
  * M88: com o treino aberto (`modules/VozTreino.tsx`), o gesto é o mesmo, mas a frase vai para ele e nada é salvo.
+ * C49: no iPhone, o texto passa por `falaIPhone.ts`, a escuta não reabre sozinha e, sem ouvir, abre o Escrever com a dica do microfone do teclado.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { ESCREVER } from './EscreverLinha';
 import { aplicarComando, faltaComando, ouvirComando, type Comando } from './falarMarcar';
 import { entender, falta, juntarFala, pediuNota, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
+import { escutaIPhone, noIPhone } from './falaIPhone';
 import { quickCategories } from './finWidgets';
 import { fmtQty } from './habits';
 import { doseNames } from './remedios';
@@ -74,9 +76,23 @@ const SEM_MIC: Record<string, SemVoz> = { 'not-allowed': 'microfone', 'service-n
 
 /**
  * ouvindo: dedo no + · livre: soltou antes de o microfone abrir (ex.: 1ª vez, o navegador pede permissão), termina no "Pronto"
- * · fechando: soltou, esperando as últimas palavras.
+ * · solte: o iPhone parou de ouvir sozinho com o dedo ainda no + · fechando: soltou, esperando as últimas palavras.
  */
-type Fase = 'ouvindo' | 'livre' | 'fechando';
+type Fase = 'ouvindo' | 'livre' | 'solte' | 'fechando';
+
+/** C49: por que o iPhone não ouviu; aparece no Escrever, que abre no lugar. */
+const IPHONE: Record<string, string> = {
+  nada: 'Não ouvi nada desta vez.',
+  meio: 'O iPhone parou de ouvir no meio da frase.',
+  'not-allowed': 'O microfone está bloqueado para o MyKhaos.',
+  'service-not-allowed': 'O iPhone não deixou o app ouvir a fala agora.',
+  'audio-capture': 'O microfone não abriu. Outro app pode estar usando.',
+};
+interface Escrita {
+  /** O que já tinha sido ouvido. */
+  inicial?: string;
+  aviso?: string;
+}
 
 export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const { data } = useStore();
@@ -89,7 +105,9 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   const [frase, setFrase] = useState<string | null>(null);
   const [form, setForm] = useState<Entendido | null>(null);
   const [semNet, setSemNet] = useState<'aviso' | 'gravar' | null>(null);
-  const [escrever, setEscrever] = useState(false);
+  const [escrever, setEscrever] = useState<Escrita | null>(null);
+  /** O microfone já está ouvindo: antes disso, a tela não diz "Pode falar". */
+  const [aberto, setAberto] = useState(false);
   const ctl = useRef<{ pronto: () => void; cancelar: () => void } | null>(null);
 
   useEffect(() => {
@@ -102,6 +120,14 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       if (press) aoSoltar = f;
       else f();
     };
+    /** C49: o iPhone não ouviu: escrevendo, o microfone do teclado faz o mesmo trabalho. */
+    const escreve = (motivo: string, inicial = '') =>
+      depois(() => {
+        const treino = vozHold.treino;
+        if (!treino) setEscrever({ inicial, aviso: inicial ? IPHONE.meio : (IPHONE[motivo] ?? IPHONE.nada) });
+        else if (inicial) treino.ouvi(inicial);
+        else treino.semVoz(motivo === 'not-allowed' ? 'microfone' : 'iphone');
+      });
     const oferece = () => depois(() => (vozHold.treino ? vozHold.treino.semVoz('internet') : setSemNet('aviso')));
     /** Uma escuta por vez; `fim` evita tratar duas vezes o fim da mesma. */
     let ses: { rec: Fala; partes: string[]; base: string; fase: Fase; abriu: boolean; fim: boolean; voltas: number; espera: number } | null = null;
@@ -130,6 +156,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const c = t ? ouvirComando(dados.current, t, todayISO(), agoraMin()) : null;
       if (c?.acao === 'abrir') abrir(c); // nada é salvo: não precisa do cartão
       else if (t) setFrase(t);
+      else if (noIPhone()) escreve('nada');
       else notify('Não ouvi nada', 'Segure o + e fale perto do celular. Exemplo: "gastei 35 no mercado".');
     };
     const cancelar = () => {
@@ -147,7 +174,9 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     ctl.current = { pronto, cancelar };
 
     const comeca = (el: HTMLElement) => {
+      const iphone = noIPhone();
       const Motor = motor();
+      if (!Motor && iphone) return escreve('service-not-allowed');
       if (!Motor) return notify('Este navegador não entende a fala', 'Use o Chrome, ou toque no + para escrever.');
       if (!navigator.onLine) {
         navigator.vibrate?.(35);
@@ -158,18 +187,29 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       rec.continuous = true;
       rec.interimResults = true;
       const s = (ses = { rec, partes: [] as string[], base: '', fase: 'ouvindo' as Fase, abriu: false as boolean, fim: false as boolean, voltas: 0, espera: 0 });
-      rec.onstart = () => {
+      const guarda = iphone ? escutaIPhone() : null;
+      const abriu = () => {
+        if (s.fim) return;
         s.abriu = true;
+        setAberto(true);
       };
+      // O iPhone avisa que começou antes de o microfone abrir; quem diz que abriu é o `onaudiostart`.
+      if (iphone) rec.onaudiostart = abriu;
+      else rec.onstart = abriu;
       rec.onresult = (e) => {
         if (s.fim) return;
-        s.partes = Array.from(e.results, (r) => r[0].transcript);
+        abriu();
+        const lista = Array.from(e.results, (r) => r[0].transcript);
+        s.partes = guarda ? guarda(lista, performance.now()) : lista;
         setTexto(falado());
       };
       rec.onerror = (e) => {
         if (s.fim || e.error === 'aborted' || e.error === 'no-speech') return;
+        const ouvido = falado();
+        if (iphone && ouvido && s.fase === 'fechando') return entrega(); // já tinha soltado: a frase está inteira
         encerra();
         if (e.error === 'network') return oferece();
+        if (iphone) return escreve(e.error, ouvido);
         const sem = SEM_MIC[e.error];
         if (sem && vozHold.treino) return depois(() => vozHold.treino?.semVoz(sem));
         const [t, d] = ERROS[e.error] ?? ['Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.'];
@@ -177,8 +217,10 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       };
       rec.onend = () => {
         if (s.fim) return;
+        // No iPhone, só a primeira escuta é de confiança: não reabre, e espera o soltar.
+        if (iphone && s.fase === 'ouvindo' && press) return muda('solte');
         // Pausa na fala: o Chrome para sozinho. Com o dedo ainda no +, continua ouvindo de onde parou.
-        if (s.fase === 'ouvindo' && s.voltas < 5) {
+        if (!iphone && s.fase === 'ouvindo' && s.voltas < 5) {
           s.voltas++;
           s.base = falado();
           s.partes = [];
@@ -191,6 +233,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         entrega();
       };
       setTexto('');
+      setAberto(false);
       setCancela(false);
       setPlus(el.getBoundingClientRect());
       setFase('ouvindo');
@@ -198,6 +241,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         rec.start();
       } catch {
         encerra();
+        if (iphone) return escreve('service-not-allowed');
         return notify('Não deu para ouvir agora', 'Tente de novo ou toque no + para escrever.');
       }
       navigator.vibrate?.(35);
@@ -250,6 +294,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       }
       if (!falando || !ses) return;
       if (sair) return cancelar();
+      if (ses.fase === 'solte') return void window.setTimeout(entrega, 80); // depois do clique que vem do soltar
       // Ainda não abriu o microfone (1ª vez: o navegador está pedindo a permissão): segue sem precisar segurar.
       if (!ses.abriu || e.type === 'pointercancel') return muda('livre');
       pronto();
@@ -283,7 +328,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
   }, []);
 
   useEffect(() => {
-    const abre = () => setEscrever(true);
+    const abre = () => setEscrever({});
     window.addEventListener(ESCREVER, abre);
     return () => window.removeEventListener(ESCREVER, abre);
   }, []);
@@ -319,15 +364,20 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       {fase && (
         <div className={`voz${cancela ? ' out' : ''}`} role="dialog" aria-label="Falar">
           <div className="voz-talk">
-            <p className="voz-said" aria-live="polite">{texto || (fase === 'fechando' ? 'Entendendo…' : 'Pode falar…')}</p>
-            {!texto && fase !== 'fechando' && <p className="muted small">"compra no débito 27,50 farmácia" · "compromisso dentista sexta às 15h" · "água 250"</p>}
+            <p className="voz-said" aria-live="polite">{texto || (fase === 'fechando' ? 'Entendendo…' : fase === 'solte' ? 'Não ouvi nada' : aberto ? 'Pode falar…' : 'Abrindo o microfone…')}</p>
+            {!texto && fase !== 'fechando' && fase !== 'solte' && <p className="muted small">"compra no débito 27,50 farmácia" · "compromisso dentista sexta às 15h" · "água 250"</p>}
             {fase === 'livre' ? (
               <div className="btn-row">
                 <button type="button" className="btn soft" onClick={() => ctl.current?.cancelar()}>Cancelar</button>
-                <button type="button" className="btn primary" onClick={() => ctl.current?.pronto()}>Pronto</button>
+                {aberto || !noIPhone() ? (
+                  <button type="button" className="btn primary" onClick={() => ctl.current?.pronto()}>Pronto</button>
+                ) : (
+                  // O microfone pode não abrir nunca: há saída sem esperar.
+                  <button type="button" className="btn soft" onClick={() => (ctl.current?.cancelar(), setEscrever({ aviso: IPHONE['audio-capture'] }))}>Escrever</button>
+                )}
               </div>
             ) : (
-              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : 'Solte para terminar · deslize para o lado para cancelar'}</p>
+              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : fase === 'solte' ? (texto ? 'O iPhone parou de ouvir. Solte para ver o que entendi.' : 'Solte para escrever.') : 'Solte para terminar · deslize para o lado para cancelar'}</p>
             )}
           </div>
           {fase !== 'livre' && plus && (
@@ -335,21 +385,22 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
               <span className="voz-cancel" style={{ left: plus.left + plus.width / 2 + (plus.left > 160 ? -150 : 98), top: plus.top + plus.height / 2 - 26 }} aria-hidden="true">
                 <Icon name="x" size={22} />
               </span>
-              <span className="voz-mic" style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
+              <span className={`voz-mic${aberto && fase !== 'solte' ? ' on' : ''}`} style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
                 <Icon name="mic" size={30} />
               </span>
             </>
           )}
         </div>
       )}
-      {(frase !== null || escrever) && (
+      {(frase !== null || escrever !== null) && (
         <Entendi
           key={frase === null ? 'escrever' : 'voz'}
           frase={frase}
-          onClose={() => (setFrase(null), setEscrever(false))}
+          escrita={escrever ?? undefined}
+          onClose={() => (setFrase(null), setEscrever(null))}
           onForm={(e) => {
             setFrase(null);
-            setEscrever(false);
+            setEscrever(null);
             // Espera o cartão sair do histórico (voltar do celular) antes de abrir a janela seguinte.
             window.setTimeout(() => setForm(e), 140);
           }}
@@ -422,10 +473,11 @@ const feito = (c: Comando): [string, string?] => {
 const TEM_JANELA: TipoVoz[] = ['despesa', 'receita', 'tarefa', 'compromisso', 'diario'];
 
 /** `frase`: a que foi falada; null = a pessoa vai escrever, com o campo embaixo, colado no teclado. */
-function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onClose: () => void; onForm: (e: Entendido) => void }) {
+function Entendi({ frase: ouvida, escrita, onClose, onForm }: { frase: string | null; escrita?: Escrita; onClose: () => void; onForm: (e: Entendido) => void }) {
   const { data, update } = useStore();
   const escrevendo = ouvida === null;
-  const [frase, setFrase] = useState(ouvida ?? '');
+  const inicial = escrita?.inicial ?? '';
+  const [frase, setFrase] = useState(ouvida ?? inicial);
   const [tipo, setTipo] = useState<TipoVoz | undefined>(undefined);
   const [trocar, setTrocar] = useState(false);
   const [editar, setEditar] = useState(false);
@@ -566,6 +618,13 @@ function Entendi({ frase: ouvida, onClose, onForm }: { frase: string | null; onC
           </form>
         }
       >
+        {escrita?.aviso && frase === inicial && (
+          <div className="esc-aviso">
+            <p>{escrita.aviso}</p>
+            <p><b>Fale pelo teclado:</b> toque no campo e no microfone do teclado do iPhone. O app entende do mesmo jeito.</p>
+            <p className="muted small">Não aparece o microfone? Ligue em Ajustes › Geral › Teclado › Ativar Ditado.</p>
+          </div>
+        )}
         {vazia ? (
           <p className="muted small esc-ex">"32 mercado débito" · "dentista sexta 15h" · "comprar leite e ovos" · "água 250" · "paguei a luz" · "remédio 6:30". O que não couber em nada vira nota.</p>
         ) : (

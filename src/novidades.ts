@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.392.0', date: '30/12', items: [
+    '**Falar segurando o + no iPhone:** uma pausa no meio da frase não apaga mais o começo, e o aviso certo aparece quando a fala falha.',
+    'Se o iPhone não ouvir, abre sozinho o **Escreva qualquer coisa…**, com o que já foi ouvido e a dica do **microfone do teclado**, que entende as mesmas frases.',
+    '**Em qualquer celular:** o microfone só fica **verde e grande** quando está ouvindo de verdade. Antes disso, a tela diz **Abrindo o microfone…**',
+  ] },
   { version: '0.391.0', date: '30/12', items: [
     '**Mais peças em vidro:** com **Texturas avançadas** em **Vidro**, o aviso rápido (ex.: **Sincronizando…**), as miniaturas de **Recentes** e os menus **Estilo** e **Cor** da barra de edição ganham o contorno brilhante e cantos maiores.',
     '**O acesso ao Google venceu:** o botão agora diz só **Sincronizar** e, no Vidro, o aviso tem contorno laranja e o **X num círculo**.',

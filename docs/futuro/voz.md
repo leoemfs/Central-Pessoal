@@ -141,16 +141,16 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - **Já recebida** nos últimos 10 dias: avisa e vira nota, para não marcar a do mês que vem.
 - **Desfazer** devolve também a previsão dos meses seguintes. Regras em `src/falarMarcar.ts` (`ouvirEntrada`), testes em `src/falarMarcar.test.ts`.
 
-## C49. Falar no iPhone (proposta, 30/12)
-> Leonardo: "No iPhone, a opção de acionar o comando de voz tá muito ruim, não sei porquê". **Nada construído.** Tamanho M, sem prévia. Não testado num iPhone de verdade: o que vem abaixo é do código do MyKhaos, do código aberto do Safari (WebKit) e de relatos de outros programadores.
+## C49. Falar no iPhone (feito, v0.392.0, 30/12)
+> Leonardo: "No iPhone, a opção de acionar o comando de voz tá muito ruim, não sei porquê". Tamanho M, sem prévia. **Testado só com microfone simulado; falta o iPhone de verdade.** O que vem abaixo é do código do MyKhaos, do código aberto do Safari (WebKit) e de relatos de outros programadores.
 
 **Do lado do iPhone (não dá para consertar daqui)**
-- Relatos de a fala parar de responder no iOS 26 e 27, no Safari e no app da tela inicial, sem erro nenhum; num deles, depois de tocar um som na página ([WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436); a página não abriu daqui, conferir a situação antes de construir).
+- Relatos de a fala parar de responder no iOS 26 e 27, no Safari e no app da tela inicial, sem erro nenhum; num deles, depois de tocar um som na página ([WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436); a página não abriu daqui, situação de hoje não conferida).
 - Relatos, no iOS 18, de o texto recomeçar do zero depois de uma pausa de uns 2 segundos ([fórum da Apple](https://developer.apple.com/forums/thread/762952)). São de apps comuns; o Safari usa o mesmo reconhecimento.
 - A permissão do microfone é guardada por página aberta, então pode voltar a ser pedida.
 
 **Do lado do MyKhaos (`src/VozMais.tsx`)**
-| Hoje | Proposta |
+| Antes | Como ficou |
 |---|---|
 | "Pode falar…" aparece ao segurar, antes de o microfone abrir: as primeiras palavras se perdem | "Abrindo o microfone…" até ele abrir de fato (`onaudiostart`), depois "Pode falar…" |
 | O sinal de que começou é a vibração, e o iPhone não vibra por site | Sinal na tela: o microfone cresce e muda de cor |
@@ -159,7 +159,13 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 | `service-not-allowed` diz "Microfone bloqueado", mas também acontece com a fala do iPhone indisponível | Aviso próprio, citando também o Ditado (Ajustes › Geral › Teclado) |
 | O iPhone não ouve e não avisa: "Não ouvi nada" e acabou | Abrir **Escreva qualquer coisa…** com o que já foi ouvido e a dica do microfone do teclado |
 
-**Plano B que já existe:** + › **Escreva qualquer coisa…** e o **microfone do teclado do iPhone**. As frases e o cartão são os mesmos, e não passa pelo reconhecimento do site.
+**Detalhes**
+- Regras em `src/falaIPhone.ts` (com testes). O texto só conta como recomeçado depois de 1 segundo de pausa e quando é outro pedaço da frase; correção do que foi ouvido continua trocando o texto. Se o pedaço novo começar com a mesma palavra do antigo, conta como correção.
+- O iPhone parou sozinho com o dedo no +: a tela avisa e espera soltar. O microfone não abriu e a pessoa soltou: **Cancelar · Escrever**, sem ficar preso.
+- No Android e no computador muda só o sinal do microfone; a escuta segue igual.
+- **Se ainda falhar sempre no iPhone do Leonardo:** próximo passo é segurar o + abrir direto o Escrever, sem tentar ouvir pelo site.
+
+**Pelo teclado, sempre dá:** + › **Escreva qualquer coisa…** e o **microfone do teclado do iPhone**. As frases e o cartão são os mesmos, e não passa pelo reconhecimento do site.
 
 **Ligações:** só o botão + e Treinar a voz (`modules/VozTreino.tsx`). Sem aviso, widget ou Jornada. Notas em áudio usam outro caminho (gravação) e não mudam.
 
