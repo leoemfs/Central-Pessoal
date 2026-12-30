@@ -31,6 +31,7 @@
 ## Como construir
 - **Parte 1 (M), feita na v0.386.0: barras, título e a chave.** Barra de cima em pílulas, abas e mês presos no topo, barra de baixo, desfoque do topo na largura toda e a chave **Texturas avançadas** com os dois modos. Até a parte 2, os menus no modo Vidro ficam como no fosco.
 - **Parte 2 (M): menus.** Menu do + e do ⋮ (e os menus pequenos) mais vívidos no Vidro; o + ganha o painel único nos três jeitos (sólido, fosco e Vidro); menu inteiro num painel só no Vidro.
+- **Junto com a parte 2, no mesmo PR (aprovado em 29/12):** o **E99 parte 1**, a lista de categoria da despesa e de fonte da entrada em menu flutuante, com o mesmo painel (detalhes na linha do E99 na Central).
 - **Onde mexer** (conferido em 30/12, v0.384.0): `.topbar`, `.sticky-head.stuck::before`, `.tabbar.split` (casa e meio), `.page-menu`, `.sheet:has(.quick-list)` e `.pull-drawer` em `src/styles.css`; a classe do `body` em `src/App.tsx` (hoje `no-glass`); a linha `vidro` em `src/modules/Ajustes.tsx`.
 - **Dados:** `frostedGlass` continua sendo a chave (ligada ou desligada); entra um campo novo para o modo, com **Vidro fosco** de padrão em `normalize()`. Assim ninguém muda ao atualizar.
 - **Fora da prévia, ficam como hoje no fosco:** central de avisos do sino, multijanelas, o aviso rápido de baixo (`.toast`), a barra da nota aberta e a das marcadas. Se destoarem depois de usar, viram item próprio.
