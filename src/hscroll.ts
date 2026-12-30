@@ -5,7 +5,7 @@
  * - marca as bordas com mais opções escondidas (`hs-l` / `hs-r`), para a sombra aparecer só onde há mais;
  * - traz para o meio a opção tocada.
  */
-const SEL = '.chips, .jn-chipset, .segmented.scroll';
+const SEL = '.chips, .jn-chipset, .segmented.scroll:not(.solta), .segmented.scroll > .seg-trilho';
 
 function edges(el: HTMLElement) {
   const more = el.scrollWidth > el.clientWidth + 2;
@@ -45,6 +45,8 @@ function mouseScroll(el: HTMLElement) {
   let moved = false;
   el.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth + 2) return;
+    // E100: na aba escolhida, o arrastar é da pílula.
+    if ((e.target as Element).closest('.seg-trilho > .on')) return;
     dragging = true;
     moved = false;
     startX = e.clientX;
@@ -100,7 +102,8 @@ export function initHScroll() {
     (e) => {
       const btn = (e.target as Element).closest?.('button');
       const row = btn?.parentElement;
-      if (btn && row && row.matches(SEL)) requestAnimationFrame(() => centerOption(row, btn));
+      // No Vidro, quem traz a aba para o meio é a própria pílula (`pilula.ts`).
+      if (btn && row && row.matches(SEL) && !row.matches('.seg-trilho')) requestAnimationFrame(() => centerOption(row, btn));
     },
     true,
   );

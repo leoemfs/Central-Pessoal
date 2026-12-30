@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { studyAttrs, studyDone, studyGoing, studyWeek, studyWeekBonus } from './estudosJornada.ts';
+import { coursesDone, studyAttrs, studyDays, studyDone, studyGoing, studySeals, studyWeek, studyWeekBonus, topicsPerDay } from './estudosJornada.ts';
 import { emptyStudy, newPage, normalizeStudy, setTopicStatus } from './estudos.ts';
 import { answerIn, restoreQuestion } from './revisar.ts';
 import type { StudyData, StudyQuestion } from './types.ts';
@@ -78,4 +78,48 @@ test('dados antigos ganham reviewDays e quizDone com padrão', () => {
   const s = normalizeStudy({ notebooks: [{ id: 'n', pages: [{ id: 'p' }] }], reviewDays: ['2026-12-02', 'x', '2026-12-02', 3] });
   assert.deepEqual(s.reviewDays, ['2026-12-02', 'x']);
   assert.equal(s.notebooks[0].pages[0].quizDone, null);
+});
+
+/** O curso "x" com área própria e uma segunda trilha de 1 tópico. */
+function courseInArea(): StudyData {
+  const s = course();
+  return {
+    ...s,
+    areas: [{ id: 'ar', name: 'Música', desc: '' }],
+    themes: [{ id: 'th', areaId: 'ar', name: 'Teoria' }],
+    tracks: [...s.tracks, { id: 'pk-x-tr-b', themeId: 'th', name: 'Trilha B', desc: '', topics: [{ id: 'pk-x-t3', name: 'Três' }] }],
+    cycles: [...s.cycles, { ...s.cycles[0], id: 'c2', name: 'B', trackId: 'pk-x-tr-b', topics: [{ id: 'pk-x-t3', status: 'afazer', doneAt: null }] }],
+  };
+}
+const doneIn = (s: StudyData, topic: string, day: string): StudyData => ({ ...s, cycles: s.cycles.map((c) => (c.topics.some((t) => t.id === topic) ? setTopicStatus(c, topic, 'feito', day) : c)) });
+
+test('N7: selo por área sobe de comum para raro e épico, e desmarcar volta', () => {
+  assert.deepEqual(studySeals(emptyStudy()), [], 'sem nada começado, nenhum selo');
+  let s = courseInArea();
+  assert.deepEqual(studySeals(s).map((x) => [x.name, x.level, x.next?.need]), [['Música', 0, 1]]);
+  s = doneIn(s, 'pk-x-t1', '2026-12-15');
+  assert.equal(studySeals(s)[0].level, 0, 'concluir sem explicar ainda não dá o selo');
+  s = page(s, 'p1', { explain: 'Com minhas palavras.' });
+  assert.deepEqual(studySeals(s)[0], { areaId: 'ar', name: 'Música', level: 1, next: { rule: 'Concluir 1 trilha inteira', have: 1, need: 2 } });
+  s = doneIn(s, 'pk-x-t2', '2026-12-16');
+  assert.deepEqual(studySeals(s)[0], { areaId: 'ar', name: 'Música', level: 2, next: { rule: 'Concluir 1 curso inteiro', have: 2, need: 3 } });
+  assert.equal(coursesDone(s), 0);
+  s = doneIn(s, 'pk-x-t3', '2026-12-17');
+  assert.deepEqual([studySeals(s)[0].level, studySeals(s)[0].next, coursesDone(s)], [3, null, 1]);
+  s = { ...s, cycles: s.cycles.map((c) => (c.id === 'c2' ? setTopicStatus(c, 'pk-x-t3', 'afazer', '2026-12-18') : c)) };
+  assert.deepEqual([studySeals(s)[0].level, coursesDone(s)], [2, 0]);
+});
+
+test('N7: formulário convertido não vale selo nem Coruja', () => {
+  const s = JSON.parse(JSON.stringify(doneIn(doneIn(doneIn(courseInArea(), 'pk-x-t1', MON), 'pk-x-t2', MON), 'pk-x-t3', MON)).replaceAll('pk-x-', 'pk-formulario-x-').replace('"id":"x"', '"id":"formulario-x"')) as StudyData;
+  assert.equal(studyDone(s).courses.length, 1, 'os pontos de antes continuam');
+  assert.deepEqual([studySeals(s), coursesDone(s)], [[], 0]);
+});
+
+test('N7: dias de estudo juntam tópico explicado, revisão e foco, sem repetir', () => {
+  let s = page(doneIn(course(), 'pk-x-t1', '2026-12-15'), 'p1', { explain: 'Sim.' });
+  s = { ...s, reviewDays: ['2026-12-15', '2026-12-16'], focus: [{ id: 'f', topicId: null, trackId: null, startedAt: '2026-12-17T12:00:00', minutes: 12 }, { id: 'g', topicId: null, trackId: null, startedAt: '2026-12-18T12:00:00', minutes: 5 }] as unknown as StudyData['focus'] };
+  assert.deepEqual(studyDays(s, '2026-12-01', '2026-12-31'), ['2026-12-15', '2026-12-16', '2026-12-17']);
+  assert.deepEqual(studyDays(s, '2026-12-16', '2026-12-16'), ['2026-12-16']);
+  assert.deepEqual([...topicsPerDay(s)], [['2026-12-15', 1]]);
 });

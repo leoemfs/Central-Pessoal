@@ -241,7 +241,7 @@ export function CampCard() {
             <b className="tabular">
               {b.hp}/{b.max}
             </b>{' '}
-            de vida · cada missão é um golpe · {b.daysLeft <= 1 ? 'último dia' : `${b.daysLeft} dias`}
+            de vida · cada missão{ch.id === 'torre' ? ' ou tópico explicado' : ''} é um golpe · {b.daysLeft <= 1 ? 'último dia' : `${b.daysLeft} dias`}
           </span>
         </div>
       </button>
@@ -334,7 +334,7 @@ export function BossAppear({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <b className="jn-px">−1</b>
-            <span>por missão cumprida</span>
+            <span>{ch.id === 'torre' ? 'por missão ou tópico explicado' : 'por missão cumprida'}</span>
           </div>
           <div>
             <b className="jn-px">{days}</b>

@@ -1,12 +1,14 @@
-node_modules
-dist
-*.log
-.DS_Store
-scripts/simulacao/saida/
-scripts/simulacao/estados/
 # App Android (N4): nada de APK nem de chave de assinatura aqui (o repositório é público)
 *.apk
 *.p12
 *.jks
 *.keystore
 *-chave*.txt
+
+node_modules
+dist
+*.log
+.DS_Store
+scripts/simulacao/saida/
+scripts/simulacao/estados/
+scripts/vistoria/saida/

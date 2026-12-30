@@ -1,7 +1,22 @@
 # Estudos e Carreira × Jornada (plano de integração)
 
-> **Situação: SÓ DOCUMENTADO (08/11).** Nada disso está construído. Vale quando a Jornada completa existir (`modulo-rpg.md`).
+> **Situação: PRONTO.** Pontos e missões da semana no M72d (v0.264.0, ver `estudos-definitivo.md`); selos, Coruja e Torre do Saber no N7 (v0.394.0, 30/12). O que está em "Como ficou" é o que vale; o resto é o plano antigo (08/11), guardado como histórico.
 > Segue as regras de `jornada-recompensas.md`: tudo é **calculado a partir dos dados** (desmarcar tira a recompensa junto; faltar não tira nada; não se ganha nada repetindo ações à toa).
+
+## Como ficou o N7 (v0.394.0, 30/12)
+**Afeta:** Jornada (Codex, Pet, Campanha, guia) e Estudos (só leitura dos dados). Aprovado sem prévia: usa os cartões e as medalhas que o Codex já tinha. Tudo é calculado dos dados, sem campo novo: desmarcar tira.
+
+- **Selos** (`studySeals` em `src/estudosJornada.ts`, ficha **Estudos** em `src/jornada/codex.ts`): um por área com algo começado (curso importado ou ciclo).
+  - **Comum** (bronze): 1 tópico concluído com explicação. **Raro** (prata): 1 trilha inteira. **Épico** (dourado): 1 curso inteiro.
+  - O cartão mostra o que falta para o próximo nível, pela trilha ou curso mais adiantado.
+  - Não entram na porcentagem do Codex (como títulos e jogos). Com Estudos escondido, a ficha some.
+  - Curso em partes: importar uma parte nova deixa o curso incompleto de novo, e o selo épico volta a raro até terminar.
+- **Coruja** (`petGoals`): 80 registros no Diário **ou** 1 curso concluído. Depois de pega, é da pessoa para sempre.
+- **Torre do Saber** (`goalCount` e `bossView` em `src/jornada/campaign.ts`): o objetivo de leitura conta, além do hábito de Inteligência, os dias com tópico explicado, revisão ou 10 min de Foco. Contra o Guardião do Esquecimento, cada tópico explicado vale um golpe, além das missões.
+- **Formulário convertido em questionário** (id `formulario-…`) não vale selo nem Coruja, por ter um tópico só; os pontos do M72d continuam.
+- **Missões da semana:** as duas do M72d bastam (revisar em 5 dias, 3 tópicos explicando); nenhuma nova.
+- **Avisos e widgets:** nenhum.
+- **Ficou de fora do plano antigo:** XP e ouro por tópico, itens novos (Pena de escriba, Luneta), mapas mentais e fontes valendo pontos.
 
 ## Ideia em uma frase
 Estudar é a principal fonte de **INT (Inteligência)**. O módulo Estudos recompensa **aprender de verdade** (tópicos concluídos, ciclos terminados, constância), não o número de cliques.

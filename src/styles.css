@@ -3926,7 +3926,7 @@ h2.left {
   min-width: 0;
 }
 /* Quatro abas no celular: menos espaço lateral para caber "Caixinhas". */
-.segmented:has(> :nth-child(4)) button {
+:is(.segmented, .seg-trilho):has(> :nth-child(4)) button {
   padding-inline: 4px;
   font-size: 0.88rem;
 }
@@ -8791,7 +8791,7 @@ a.chip-btn {
   font-size: 10px;
 }
 /* Cinco abas no celular (Saúde): letra um pouco menor. */
-.segmented:has(> :nth-child(5)) button {
+:is(.segmented, .seg-trilho):has(> :nth-child(5)) button {
   padding-inline: 2px;
   font-size: 0.8rem;
 }
@@ -16295,6 +16295,113 @@ body.kb-open .fab {
     padding-bottom: 64px;
   }
 }
+
+/* E97 parte 3: o registro do Diário em tela cheia no celular, com as medidas da nota (M85 + M90). Fica embaixo das janelas,
+   dos menus e dos avisos. Sem @media: quem gira o tablet com o registro aberto continua na mesma tela. */
+.fullscreen.dia-cheio { z-index: 45; }
+.dia-cheio[class*='nc-'] { background: var(--nc-bg); }
+.dia-cheio > .dia-rola {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 max(18px, calc(50% - 360px)) calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: inherit;
+}
+.dia-rola > * { flex: none; }
+.dia-rola:has(.ed.editing) { padding-bottom: 80px; }
+.dia-rola > .editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  margin: 0 -14px;
+  padding-top: env(safe-area-inset-top);
+  height: calc(56px + env(safe-area-inset-top));
+  gap: 0;
+  background: inherit;
+}
+.dia-rola > .editor-bar .row-actions { gap: 0; margin-right: -4px; }
+.dia-rola > .editor-bar .icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  border-radius: 50%;
+  color: var(--text);
+}
+.dia-rola > .editor-bar .icon-btn:not([aria-expanded='true']) { background: transparent; }
+.dia-rola > .editor-bar .back { margin-left: -3px; }
+.dia-rola > .editor-bar .icon-btn.active { color: var(--accent-text); }
+/* A data apagadinha ao lado da seta; ao editar, é botão (dia e hora). */
+.dia-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  opacity: 0.6;
+}
+.dia-pergunta { display: flex; align-items: center; gap: 4px; margin-right: -10px; }
+.dia-pergunta > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: left;
+}
+.dia-pergunta > .icon-btn { width: 44px; height: 44px; border-color: transparent; background: transparent; color: var(--muted); }
+/* O título quebra linha em vez de sumir pela direita (a pergunta do dia pode ser comprida). */
+.dia-rola > .note-title {
+  resize: none;
+  field-sizing: content;
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.dia-resumo {
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  opacity: 0.75;
+}
+.dia-cheio .v-diario .ed-content {
+  min-height: 40vh;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+.dia-cheio .v-diario:not(.editing) .ed-content { min-height: 5em; }
+.dia-cheio[class*='nc-'] .v-diario .ed-toolbar {
+  background: var(--nc-bg);
+  border-color: rgb(127 127 127 / 0.35);
+}
+.dia-cheio .dia-gente { margin-top: 12px; min-height: 36px; color: var(--text); font-weight: 600; text-align: left; }
+.dia-cheio .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dia-cheio .photo-thumb { aspect-ratio: 3 / 2; }
+.dia-cheio .au-edit { margin-top: 6px; }
 
 /* Projeto Enxuto E3: combinados, entregas e passos na lista de tarefas */
 .todo-open {
@@ -25133,4 +25240,138 @@ body.glass-vidro .ed-cards {
   body.glass-vidro .toast::after {
     animation: none;
   }
+}
+
+/* ---------- E100: abas com toque e arraste (30/12), só no Vidro ----------
+   A escolhida é uma pílula solta por cima dos nomes (`src/pilula.ts`). Parada, igual a hoje; na mão, vira uma lente clara com contorno
+   que brilha, sem desfoque próprio (vidro em cima de vidro pesa). Os nomes de baixo somem só no pedaço coberto (`--a` a `--b`). */
+:root {
+  --v-lente: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.11));
+  --v-lente-aro: linear-gradient(165deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.22) 30%, rgb(255 255 255 / 0.14) 62%, rgb(255 255 255 / 0.6));
+  --v-lente-sombra: 0 0 0;
+  --v-lente-forca: 0.5;
+}
+:root[data-theme='light'] {
+  --v-lente: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55) 45%, rgb(255 255 255 / 0.8));
+  --v-lente-aro: linear-gradient(165deg, #fff, rgb(20 25 35 / 0.1) 40%, rgb(20 25 35 / 0.12) 62%, #fff);
+  --v-lente-sombra: 20 25 35;
+  --v-lente-forca: 0.28;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-lente: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55) 45%, rgb(255 255 255 / 0.8));
+    --v-lente-aro: linear-gradient(165deg, #fff, rgb(20 25 35 / 0.1) 40%, rgb(20 25 35 / 0.12) 62%, #fff);
+    --v-lente-sombra: 20 25 35;
+    --v-lente-forca: 0.28;
+  }
+}
+.segmented.solta {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.seg-trilho {
+  --a: 0px;
+  --b: 0px;
+  --hs-l: 0px;
+  --hs-r: 0px;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a), transparent var(--b), #000 var(--b)), linear-gradient(90deg, transparent, #000 var(--hs-l), #000 calc(100% - var(--hs-r)), transparent);
+  mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a), transparent var(--b), #000 var(--b)), linear-gradient(90deg, transparent, #000 var(--hs-l), #000 calc(100% - var(--hs-r)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.seg-trilho::-webkit-scrollbar {
+  display: none;
+}
+.seg-trilho.hs-l {
+  --hs-l: 28px;
+}
+.seg-trilho.hs-r {
+  --hs-r: 28px;
+}
+/* A escolhida é desenhada pela pílula. Nela, o dedo para o lado arrasta; para cima e para baixo, a tela rola como sempre. */
+.segmented.solta .seg-trilho > .on {
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: pan-y;
+}
+body.glass-vidro .sticky-head .segmented.solta .seg-trilho > .on {
+  color: var(--v-ink);
+}
+.seg-camada {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 round 999px);
+}
+.segmented[data-mao] > .seg-camada {
+  clip-path: none;
+}
+.seg-pilula {
+  --k: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 7px 20px rgb(var(--v-lente-sombra) / calc(var(--k) * var(--v-lente-forca)));
+}
+.segmented[data-mao] .seg-pilula {
+  will-change: transform;
+}
+.seg-pilula::before,
+.seg-pilula::after,
+.seg-pilula > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.seg-pilula::before {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  opacity: calc(1 - var(--k));
+}
+.seg-pilula > i {
+  background: var(--v-lente);
+  opacity: var(--k);
+}
+.seg-pilula::after {
+  padding: 1.5px;
+  background: var(--v-lente-aro);
+  opacity: var(--k);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.seg-lupa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  color: var(--accent-text);
+}
+.seg-lupa span {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
 }

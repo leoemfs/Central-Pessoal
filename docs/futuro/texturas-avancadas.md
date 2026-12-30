@@ -99,6 +99,32 @@ Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos se
 - **Só um fundo claro, sem brilho:** Excluir e os botões cinza dentro das janelas. **Salvar não muda:** cheio na cor de destaque, para ser o ponto forte da janela.
 - **Fica sólido:** campos, fichas e cartões de dentro das janelas, cartões e botões das telas (ex.: Destravar), pílula do Foco, cartão de falar e dica do +, passo a passo da barra e barra das notas marcadas. Os menus Estilo e Cor passam a usar o painel do ⋮, para não destoar dos outros menus.
 
+## E100: abas com toque e arraste (feito na v0.393.0, 30/12)
+**[Prévia navegável](https://claude.ai/artifact/WmJPgvT23VeTKKtbeaY76X)**, aprovada em 30/12. Construído igual a ela:
+- **Pílula solta por cima dos nomes**, na camada de fora da barra (a de dentro rola e cortaria a pílula, que cresce um pouco além dela): 40 px parada, 54 px na mão, 14 px mais larga. O `Segmented` passa a ter uma moldura e, dentro, o trilho que rola.
+- **Sem desfoque novo** (Medida do vidro): a pílula é uma lente clara com contorno que brilha. Dentro dela há uma cópia dos nomes, na cor de destaque e 13% maior; os nomes de baixo somem só no pedaço coberto (`mask` no trilho).
+- **Parada, fica como hoje** (fundo e contorno na cor de destaque). Tocar em outra aba faz deslizar sem virar vidro.
+- **Gesto:** só na aba escolhida, com `touch-action: pan-y`: para o lado arrasta, para cima e para baixo a tela rola. Ao soltar, vale a aba mais perto do meio da pílula; se o sistema cancelar o toque, ela volta. O `click` que vem depois de soltar é ignorado.
+- **Barra que rola:** a 44 px da ponta, ela rola junto com o dedo.
+- **Reduzir movimento:** a pílula segue o dedo, mas não cresce, e a troca é seca.
+- **Onde está:** `src/pilula.ts` (contas com testes e o gesto), `Segmented` em `src/ui.tsx` (só no Vidro ganha a moldura `.solta`; fora dele, a mesma tela de antes), `src/vidro.ts` (diz se o modo está ligado) e o bloco "E100" no fim do `src/styles.css`.
+- **Telas que trocam inteiras** (Listas, Evolução): a barra é refeita ao trocar de aba; a nova continua o movimento da que saiu (`memoria`, meio segundo).
+- **Não briga com os outros gestos:** a pílula fica fora do deslizar da tela (`NO_SWIPE`) e do arrastar do mouse (`src/hscroll.ts`), que continuam valendo no resto da barra.
+- **Falta ver no celular de verdade**, no Android e no iPhone.
+
+## E102: barra de baixo com a pílula das abas (especificado em 30/12, esperando aprovação)
+Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100) também na barra de baixo, e o nome aparecendo rápido ao soltar (no toque, não).
+- **Onde vale:** só no modo **Vidro**, no celular, nos **3 espaços do meio** (`.tb-mid`). Casa e + não mudam. A barra da Jornada fica de fora.
+- **Contorno:** sai o quadradinho em volta do ícone; entra a pílula do E100 (fundo suave e contorno fino na cor de destaque), ocupando o espaço inteiro. Na forma **Quase redondo**, a pílula acompanha os cantos da barra.
+- **Arraste:** igual ao E100: encostar na escolhida e ir para o lado; vira vidro, segue o dedo, aumenta os ícones por onde passa e só troca ao soltar. Tocar em outro espaço faz a pílula deslizar.
+- **Para o lado ou para cima:** vale a primeira direção clara do dedo. Para cima abre o menu inteiro, como hoje (`src/BarPull.tsx`); depois que um gesto começou, o outro não entra.
+- **Nome ao soltar:** o balão que já existe ao segurar um ícone (`.tb-tip`), por cerca de 1 segundo, só quando o arraste trocou de tela. Com um toque, não aparece. Com os nomes da barra ligados, também não (já estão à vista).
+- **Sem escolhida, sem pílula:** no Início (3 favoritos) e em telas fora da barra não há o que arrastar; o toque segue igual. Soltar na casa do módulo leva a ela, sem abrir os favoritos.
+- **Onde mexer:** `src/pilula.ts` (hoje procura `button` e nomes; passa a aceitar os links com ícone), `TabLink` e a `nav` em `src/App.tsx`, `src/BarPull.tsx` (dividir os gestos; ele também refaz o clique do toque curto, C14) e `src/styles.css`.
+- **Afeta:** todos os módulos com barra própria e os favoritos. Conferir a gaveta, segurar o ícone para ver o nome, tocar de novo na casa do módulo e o tutorial da barra. Ao construir, atualizar o E100 em `docs/padrao-do-app.md` e no `CLAUDE.md`, que hoje deixam a barra de baixo de fora.
+- **Casa do módulo:** hoje ela tem um contorno sempre, mesmo com outra tela aberta. Com a pílula, esse contorno sai no Vidro: só a tela aberta fica marcada.
+- **Prévia simples** feita em 30/12, junto com o E103: `docs/previas/e102-e103-barra-e-pontinhos.png` (pílula de 44 px de altura, com 5 px de folga na barra).
+
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
 ## Decidido em 29 e 30/12 (vale por cima do resto quando houver diferença)

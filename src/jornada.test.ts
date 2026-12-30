@@ -790,3 +790,17 @@ test('C37: dados antigos: a pena fica com quem forjou (gastou os cristais); os o
   assert.deepEqual(normalizeJourney(forged), forged, 'abrir de novo não muda nada');
   assert.deepEqual(normalizeJourney(pet), pet);
 });
+
+test('N7: Codex ganha os selos de Estudos, fora da porcentagem e só com Estudos à mostra', () => {
+  const base = withData({});
+  const track = { id: 'pk-x-tr-a', themeId: 'th', name: 'A', desc: '', topics: [{ id: 'pk-x-t1', name: 'Um' }, { id: 'pk-x-t2', name: 'Dois' }] };
+  const cycle = { id: 'c', name: 'A', trackId: track.id, topics: [{ id: 'pk-x-t1', status: 'feito' as const, doneAt: '2026-12-01' }, { id: 'pk-x-t2', status: 'afazer' as const, doneAt: null }], notebookId: null, startedAt: '2026-12-01', finishedAt: null, pausedAt: null, createdAt: '2026-12-01' };
+  const d = { ...base, study: { ...base.study, areas: [{ id: 'ar', name: 'Música', desc: '' }], themes: [{ id: 'th', areaId: 'ar', name: 'Teoria' }], tracks: [track], cycles: [cycle] } };
+  const seals = (x: typeof d) => codexEntries(x, '2026-12-30').filter((e) => e.cat === 'estudo');
+  assert.equal(seals(base as typeof d).length, 0);
+  assert.deepEqual(seals(d).map((e) => [e.name, e.owned, e.hint]), [['Música', false, 'Concluir 1 tópico explicando com suas palavras']]);
+  const all = { ...d, study: { ...d.study, cycles: [{ ...cycle, topics: cycle.topics.map((t) => ({ ...t, status: 'feito' as const, doneAt: '2026-12-02' })) }] } };
+  assert.deepEqual(seals(all).map((e) => [e.owned, e.rarity, e.next]), [[true, 'epico', undefined]]);
+  assert.equal(seals({ ...d, settings: { ...d.settings, hiddenModules: [...d.settings.hiddenModules, 'estudos'] } }).length, 0);
+  assert.equal(codexSummary(d.journey.owned).total, CODEX_IDS.length);
+});

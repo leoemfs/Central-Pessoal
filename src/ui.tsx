@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { usePublishTab } from './openTab';
+import { ligarPilula, type Pilula } from './pilula';
+import { useVidro } from './vidro';
 import { useDesktop } from './wide';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
@@ -862,7 +864,7 @@ export function Chips<T extends string>({ options, value, onChange, label, filte
 }
 
 /** Elementos onde deslizar o dedo tem outro uso (digitar, rolar para o lado, escolher cor…). */
-const NO_SWIPE = 'input, textarea, select, [data-noswipe], .chips, .swatches';
+const NO_SWIPE = 'input, textarea, select, [data-noswipe], .chips, .swatches, .seg-trilho > .on';
 
 function scrollsSideways(el: Element | null, stop: Element): boolean {
   for (let n = el; n && n !== stop; n = n.parentElement) {
@@ -919,13 +921,48 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [swipe]);
 
+  // E100: no modo Vidro, a escolhida vira uma pílula solta, que desliza e dá para arrastar (`src/pilula.ts`).
+  const vidro = useVidro();
+  const pilula = useRef<Pilula | null>(null);
+  const index = options.findIndex((o) => o.value === value);
+  const names = options.map((o) => o.label).join('|');
+  useLayoutEffect(() => {
+    if (!vidro || !ref.current) return;
+    const p = ligarPilula({ barra: ref.current, indice: index, escolher: (i) => pick(latest.current.options[i].value), memoria: swipe ? label : undefined });
+    pilula.current = p;
+    return () => {
+      pilula.current = null;
+      p.desligar();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vidro]);
+  useLayoutEffect(() => pilula.current?.medir(), [names]);
+  useLayoutEffect(() => pilula.current?.ir(index), [index]);
+
+  const tabs = options.map((o) => (
+    <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => pick(o.value)}>
+      {o.label}
+    </button>
+  ));
   return (
-    <div ref={ref} className={`segmented${options.length > 4 ? ' scroll' : ''}`} role="tablist" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => pick(o.value)}>
-          {o.label}
-        </button>
-      ))}
+    <div ref={ref} className={`segmented${options.length > 4 ? ' scroll' : ''}${vidro ? ' solta' : ''}`} role="tablist" aria-label={label}>
+      {vidro ? (
+        <>
+          <div className="seg-trilho">{tabs}</div>
+          <div className="seg-camada" aria-hidden="true">
+            <div className="seg-pilula">
+              <i />
+              <div className="seg-lupa">
+                {options.map((o) => (
+                  <span key={o.value}>{o.label}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        tabs
+      )}
     </div>
   );
 }

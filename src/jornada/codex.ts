@@ -8,9 +8,10 @@ import { ATTRIBUTES } from '../habits.ts';
 import { FURNITURE, HOMES, ITEMS, PETS, REGION_NAMES, type AttrCode, type Rarity, type Slot } from './catalog.ts';
 import { LORE } from './lore.ts';
 import { GAME_ACHIEVEMENTS } from './games.ts';
+import { studySeals } from '../estudosJornada.ts';
 import { availability, petGoals, placeAvailability, shopContext, titleProgress, attributes, CODEX_IDS, codexPct } from './rules.ts';
 
-export type CodexCat = Slot | 'pet' | 'casa' | 'movel' | 'titulo' | 'jogo';
+export type CodexCat = Slot | 'pet' | 'casa' | 'movel' | 'titulo' | 'estudo' | 'jogo';
 export const CODEX_CATS: { id: CodexCat; label: string }[] = [
   { id: 'pet', label: 'Pets' },
   { id: 'elmo', label: 'Elmos' },
@@ -23,6 +24,7 @@ export const CODEX_CATS: { id: CodexCat; label: string }[] = [
   { id: 'casa', label: 'Casas' },
   { id: 'movel', label: 'Móveis' },
   { id: 'titulo', label: 'Títulos' },
+  { id: 'estudo', label: 'Estudos' },
   { id: 'jogo', label: 'Jogos' },
 ];
 
@@ -38,6 +40,8 @@ export interface CodexEntry {
   lore: string;
   have?: number;
   need?: number;
+  /** N7: selo que já é seu e ainda sobe de nível: o que falta para o próximo. */
+  next?: string;
 }
 
 const attrName = (c: string) => ATTRIBUTES.find((a) => a.code === c)?.name ?? c;
@@ -48,6 +52,8 @@ const RARITY_LORE: Record<Rarity, string> = {
   epico: 'Peça de quem já percorreu um bom caminho.',
   mistico: 'Dizem que só aparece para quem treinou muito.',
 };
+/** Frase do selo de Estudos, por nível (a posição 0 é o que ainda não tem). */
+const SEAL_LORE = ['', 'O primeiro tópico explicado com as próprias palavras.', 'Uma trilha inteira, do começo ao fim.', 'Um curso inteiro concluído. Isso já é conhecimento de verdade.'];
 const lore = (id: string, r: Rarity) => LORE[id] ?? RARITY_LORE[r];
 
 export function codexEntries(d: AppData, today: string): CodexEntry[] {
@@ -100,6 +106,12 @@ export function codexEntries(d: AppData, today: string): CodexEntry[] {
   for (const t of titleProgress({ d, today, attrs: attributes(d, today) })) {
     out.push({ id: `titulo:${t.id}`, cat: 'titulo', name: t[g], rarity: t.need >= 100 ? 'epico' : t.need >= 30 ? 'raro' : 'comum', owned: t.earned, hint: t.earned ? 'Conquistado' : t.rule, lore: t.rule, have: Math.min(t.have, t.need), need: t.need });
   }
+  // N7: um selo por área estudada, que sobe de comum para raro e épico.
+  if (d.study && !d.settings.hiddenModules.includes('estudos'))
+    for (const s of studySeals(d.study)) {
+      const up = s.next && s.level > 0 ? `${s.level === 1 ? 'Raro' : 'Épico'}: ${s.next.rule.charAt(0).toLowerCase() + s.next.rule.slice(1)}` : undefined;
+      out.push({ id: `estudo:${s.areaId}`, cat: 'estudo', name: s.name, rarity: s.level === 3 ? 'epico' : s.level === 2 ? 'raro' : 'comum', owned: s.level > 0, hint: s.next?.rule ?? 'Conquistado', lore: SEAL_LORE[s.level], have: s.next?.have, need: s.next?.need || undefined, next: up });
+    }
   // N2.16b: conquistas dos mini games.
   for (const a of GAME_ACHIEVEMENTS) {
     const have = a.have(state);

@@ -11,7 +11,7 @@
  */
 const EDITABLE = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=color]):not([type=file]), textarea, select, [contenteditable="true"]';
 /** Onde fechar o teclado termina a edição (a barra some junto). No Notebook não: lá quem termina é o Salvar (C20). */
-const LEAVES = '.notes-editor, .v-diario';
+const LEAVES = '.notes-editor, .v-diario, .dia-cheio';
 const SLIDE_MS = 120;
 
 export function isEditable(el: Element | null): boolean {
