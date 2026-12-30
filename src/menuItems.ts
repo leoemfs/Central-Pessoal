@@ -26,3 +26,14 @@ export function buildMenu(page: MenuEntry[], o: { editable: boolean; editing: bo
   if (o.search && (out.length > 0 || o.ownSearch)) out.push({ id: MENU_SEARCH, label: o.search, icon: 'search', search: true });
   return out;
 }
+
+/**
+ * E99: a lista de um campo do formulário abre embaixo dele; para cima, só quando não cabe embaixo e em cima cabe mais.
+ * `room` = altura que sobra daquele lado (a lista rola por dentro quando passa disso).
+ */
+export function fieldMenuSide(field: { top: number; bottom: number }, screen: number, rows: number): { up: boolean; room: number } {
+  const below = screen - field.bottom - 14;
+  const above = field.top - 14;
+  const up = rows * 48 + 18 > below && above > below;
+  return { up, room: up ? above : below };
+}
