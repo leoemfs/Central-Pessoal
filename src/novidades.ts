@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.391.1', date: '30/12', items: [
+    '**Recentes no tema claro:** o título, os nomes dos módulos e a dica do pé ficaram fáceis de ler também no **sólido** e no **Vidro fosco**.',
+  ] },
   { version: '0.391.0', date: '30/12', items: [
     '**Mais peças em vidro:** com **Texturas avançadas** em **Vidro**, o aviso rápido (ex.: **Sincronizando…**), as miniaturas de **Recentes** e os menus **Estilo** e **Cor** da barra de edição ganham o contorno brilhante e cantos maiores.',
     '**O acesso ao Google venceu:** o botão agora diz só **Sincronizar** e, no Vidro, o aviso tem contorno laranja e o **X num círculo**.',

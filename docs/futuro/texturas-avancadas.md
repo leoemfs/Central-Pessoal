@@ -37,12 +37,12 @@
 - **Falta ver no celular de verdade.**
 
 **Como ficou a parte 5 (v0.391.0, 30/12):**
-- Bloco "E78 parte 5" no fim do `src/styles.css`, com as variáveis `--v-aviso*`, `--v-ed*`, `--v-aro-laranja` e `--v-rec` (escuro, claro e automático). O contorno (`::after`) é o mesmo para as quatro peças.
+- Bloco "E78 parte 5" no fim do `src/styles.css`, com as variáveis `--v-aviso*`, `--v-ed*` e `--v-aro-laranja` (escuro, claro e automático). O contorno (`::after`) é o mesmo para as quatro peças.
 - **Desfoque só em duas:** aviso rápido e menus Estilo e Cor, uma camada cada (`::before`). Recentes e o cartão do Google, só o contorno.
 - **Aviso rápido:** ao abrir, quem aparece aos poucos são as camadas, e não o aviso inteiro (o `opacity` deixava o texto de trás sem desfoque). Por cima de janela, menu inteiro, Recentes ou notificações, ele fecha o fundo e não desfoca.
 - **Recentes:** 1 camada de desfoque na tela toda (o fundo); as abas de dentro das miniaturas e o menu de trás desligam. A miniatura que cresce ao toque parte do canto certo em cada jeito (`round` em `src/Janelas.tsx`). No tema claro, o fundo escurece um pouco mais e os textos ficam claros: antes, sumiam.
 - **Diferenças do pedido:** a dica do pé de Recentes continua em texto solto, sem pílula, como na prévia (seria vidro em cima de vidro). No menu Estilo, o fundo fecha perto da beira, onde o texto de trás escapava nítido; no de Cor, não, para a cor da nota vazar.
-- **Achado:** no tema claro, os textos de Recentes somem também no sólido e no Vidro fosco. Virou o **C50** na Central.
+- **C50 (v0.391.1):** no tema claro, os textos de Recentes sumiam também no sólido e no Vidro fosco. O acerto saiu do bloco do Vidro e vale nos três jeitos (`--mj-texto`, `--mj-fraco` e `--mj-fundo`, junto do `.mj-wins`).
 - **Falta ver no celular de verdade.**
 
 **Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
