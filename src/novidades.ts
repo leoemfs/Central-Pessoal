@@ -5,6 +5,13 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.389.0', date: '30/12', items: [
+    '**Janelas em vidro:** com **Texturas avançadas** em **Vidro**, formulários, detalhes e perguntas ficam soltos da borda, com contorno brilhante e o **X num círculo**. Salvar continua igual.',
+    '**Menu inteiro** com o mesmo contorno das abas; no **lápis**, os 3 espaços da barra seguem o jeito dos outros.',
+    '**Dia da Agenda:** nos três botões do pé, o ícone fica em cima e o nome embaixo. **Compromisso** não passa mais das bordas.',
+    '**Diário:** o botão **Publicar atualização** agora vem na cor de destaque, como os outros de salvar.',
+    '**Tema claro:** a lua do toque do sono, no **sino**, ficou fácil de ver.',
+  ] },
   { version: '0.388.0', date: '30/12', items: [
     '**Notificações em vidro:** com **Texturas avançadas** em **Vidro**, no celular, cada aviso do **sino** vira uma peça solta sobre a tela desfocada. Perto do pé, os avisos vão se empilhando.',
     '**X redondo no pé:** limpa e fecha num toque só, com **Desfazer** na tela de trás. Conta vencida continua lá até você pagar.',

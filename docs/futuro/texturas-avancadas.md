@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0), 2 (menus, v0.387.0) e 3 (notificações, v0.388.0) feitas em 30/12; as partes 4 (janelas, botões e menu inteiro) e 5 (peças soltas) estão aprovadas (30/12), faltam construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5c a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0), 2 (menus, v0.387.0), 3 (notificações, v0.388.0) e 4 (janelas, botões e menu inteiro, v0.389.0) feitas em 30/12; a parte 5 (peças soltas) está aprovada (30/12), falta construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5d a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -27,6 +27,15 @@
 - **Diferenças da prévia:** o X é cinza inteiro, sem desfoque (Medida do vidro); os avisos somem aos poucos embaixo do título, em vez de serem cortados; o aviso rápido (Desfazer) sobe para não tampar o X; grupo recolhido com 1 ou 2 avisos mostra só as peças que existem atrás.
 - **Falta ver no celular de verdade** se a pilha rola liso.
 
+**Como ficou a parte 4 (v0.389.0, 30/12; para a parte 5 aproveitar):**
+- Bloco "E78 parte 4" no fim do `src/styles.css`. Vale para `.sheet-backdrop:not(.firme, .pop:has(.quick-list))`: todas as janelas, menos o menu do + (parte 2) e, a partir de 900 px, o painel da direita e as duas colunas (`firme`, posto pelo `Sheet`).
+- **Uma camada só de desfoque** (`::before`). Em vez da `vd-sob`, o fundo **fecha perto da beira** (`--v-jan-beira`): o desfoque forte deixava o texto de trás nítido nos últimos 70 px, bem embaixo dos botões. É mais leve do que uma segunda camada.
+- **Contorno `--v-aro`**, o mesmo nas janelas e no menu inteiro: a parte 5 usa ele em Recentes, no aviso rápido e no cartão do Google. `--v-claro` é o fundo dos botões cinza (e do trilho das opções lado a lado).
+- **Regra 1:** `body:has(> .sheet-backdrop)` e `body:has(> .pull-drawer)` desligam o desfoque das barras e fecham o fundo delas (`--v-atras`), para o texto não vazar no título. Falta incluir Recentes, na parte 5.
+- **Janela com outra por cima** (a pergunta de excluir): a de baixo fica fechada (`--v-jan-fechada`), sem desfoque.
+- **Para testar:** no navegador simulado, imagem recortada (`clip`) desliga o desfoque e engana; capturar a tela inteira.
+- **Falta ver no celular de verdade.**
+
 **Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
 
 ## Parte 3 (feita na v0.388.0, 30/12): notificações no Vidro
@@ -45,7 +54,7 @@ Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de
 - **Pilha no pé:** tentar só com CSS (`animation-timeline: view()`); onde não houver suporte, os avisos só passam por baixo do X, sem empilhar. Conferir no celular se rola liso.
 - **Onde mexer:** `.nc-head`, `.nc-act`, `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-sect`, `.nc-stack`, `.nc-toque` e `.nc-foot` em `src/styles.css`; `src/Notices.tsx` para o X e a pilha. **Afeta:** sino em todas as telas.
 
-## Parte 4 (aprovada em 30/12): janelas no Vidro
+## Parte 4 (feita na v0.389.0, 30/12): janelas no Vidro
 Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Avisos e widgets: "estou pensando se esses menus também precisam de adaptação visual ao vidro de alguma forma". Muda o que estava combinado (só as janelas de menu viravam vidro).
 - **O que fazer (M): só a moldura.** No modo Vidro, a janela de baixo fica solta da borda, com cantos de 32 px, no vidro mais fechado (o do menu inteiro, `--v-full`), para o texto continuar fácil de ler; o X vira um círculo de vidro. Texto, campos, botões e cartões de dentro não mudam.
 - **Cuidado com o alcance:** a janela é uma peça só (`Sheet`, em `src/ui.tsx`): mudando ela, valem todas (perto de 200 usos), então o trabalho maior é conferir as compridas, as com botões presos no pé e as com o teclado aberto.
