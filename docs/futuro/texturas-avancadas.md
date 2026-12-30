@@ -57,7 +57,18 @@ Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O ace
 - **Cartão "O acesso ao Google venceu" (`.sync-strip`):** vidro com um tom laranja, contorno e o X em círculo; botão só **Sincronizar**, para o texto caber sem quebrar em três linhas. É exceção à regra "cartões sempre sólidos", por ser aviso.
 - **Parecidas achadas no app:** pílula do Foco rodando (`.fo-pill`), cartão de falar ao segurar o + (`.voz-talk`) e a dica dele (`.voz-tip`), passo a passo da barra (`.coach`), menus Estilo e Cor da barra de edição (`.ed-menu`) e barra das notas marcadas (`.sel-bar`).
 - **Não levar:** telas cheias (treino, práticas, jogos), falas da Jornada (pixel art), nota aberta, bloqueio com PIN, cartões das telas e as colunas do computador: são a própria tela ou têm visual próprio.
-- **Tamanho:** M. **Onde mexer:** só `src/styles.css`; `src/FaixaSincronizar.tsx` pelo texto do botão.
+- **Tamanho:** P, com o corte da **Medida do vidro** (abaixo): das parecidas, entram só os menus Estilo e Cor. **Onde mexer:** só `src/styles.css`; `src/FaixaSincronizar.tsx` pelo texto do botão.
+
+## Medida do vidro (proposta de 30/12, falta aprovar): efeito sem exagero
+Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos sem sobrecarregar a interface e deixa muito líquida". Vale **por cima** das partes 4 e 5 e do E100 quando houver diferença.
+- **Medido (v0.387.0, celular simulado, modo Vidro):** camadas com desfoque à vista ao mesmo tempo: Início 7, Finanças 10, Listas 14 (4 são as fichas de filtro); menu do ⋮ aberto 10; menu inteiro 9.
+- **Regra 1, um vidro de cada vez:** com janela, notificações, Recentes ou menu inteiro abertos, as barras de trás desligam o desfoque (estão escurecidas; não faz falta). Nunca vidro com desfoque em cima de vidro com desfoque, menos o menu de um campo dentro da janela.
+- **Regra 2, telas paradas não ganham camada nova:** os efeitos novos só aparecem quando algo abre.
+- **Regra 3, movimento só no que o dedo toca:** nada animando sozinho; a pílula das abas (E100) só vira vidro enquanto é arrastada.
+- **Vidro completo:** barras, menus, notificações (desfoque só no fundo), janelas (moldura e X) e aviso rápido.
+- **Só o contorno, sem desfoque:** miniaturas de Recentes e cartão do Google.
+- **Só um fundo claro, sem brilho:** Excluir e os botões cinza dentro das janelas. **Salvar não muda:** cheio na cor de destaque, para ser o ponto forte da janela.
+- **Fica sólido:** campos, fichas e cartões de dentro das janelas, cartões e botões das telas (ex.: Destravar), pílula do Foco, cartão de falar e dica do +, passo a passo da barra e barra das notas marcadas. Os menus Estilo e Cor passam a usar o painel do ⋮, para não destoar dos outros menus.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
