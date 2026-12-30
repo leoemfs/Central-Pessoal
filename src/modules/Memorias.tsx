@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import type { JournalEntry, SpecialDate } from '../types';
 import { formatDMY, todayISO } from '../utils';
 import { ask, Empty, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../ui';
+import { SelectField } from '../SelectField';
 import { CardScreen, type CardDef } from '../Cards';
 import { entryDay, memories } from '../journal';
 import { achievements, comingDates, DATES_AHEAD, goodEntries, milestone, newSpecialDate, nextSpecial, pickMemory, removeSpecialDate, saveSpecialDate, whenLabel, type Achievement, type ComingDate } from '../memorias';
@@ -333,14 +334,7 @@ function SpecialDateSheet({ item, onClose }: { item: SpecialDate; onClose: () =>
         <input className="input" type="date" value={s.date} onChange={(e) => setS({ ...s, date: e.target.value })} />
       </Field>
       {people.length > 0 && (
-        <Field label="Pessoa ligada (opcional)">
-          <select className="input" value={s.personId ?? ''} onChange={(e) => setS({ ...s, personId: e.target.value || null })}>
-            <option value="">Ninguém</option>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>{p.name || 'Sem nome'}</option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="Pessoa ligada (opcional)" value={s.personId ?? ''} onChange={(id) => setS({ ...s, personId: id || null })} options={[{ value: '', label: 'Ninguém' }, ...people.map((p) => ({ value: p.id, label: p.name || 'Sem nome' }))]} />
       )}
       <p className="muted small">Todo ano, nos {DATES_AHEAD} dias antes, ela aparece em Memórias, com quantos anos faz.</p>
       {!isNew && (

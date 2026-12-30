@@ -22,11 +22,13 @@ import {
 import { setTopicStatus } from '../../estudos';
 import type { StudyRoutine, StudySlot } from '../../types';
 import { Field, Icon, notify, Sheet, Toggle } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { addDays, formatDMY, mondayOf, todayISO } from '../../utils';
 import { useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const dm = (d: string) => formatDMY(d).slice(0, 5);
+const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: formatMinutes(m) }));
 
 /** Estudos › Ciclos › Semana (M48): o cronograma da semana escolhida. */
 export function WeekTab({ monday }: { monday: string }) {
@@ -295,15 +297,7 @@ function MoveSheet({ slot, onClose }: { slot: StudySlot; onClose: () => void }) 
           <Field label="Horário">
             <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value || time)} />
           </Field>
-          <Field label="Duração">
-            <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {DURATIONS.map((m) => (
-                <option key={m} value={m}>
-                  {formatMinutes(m)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Duração" value={minutes} onChange={setMinutes} options={DURATION_OPTIONS} />
         </div>
       </div>
     </Sheet>
@@ -345,16 +339,13 @@ export function AddSheet({ date: start, name, onClose }: { date: string; name?: 
       <div className="form">
         {name && <WeekMini week={week} onChange={setWeek} />}
         <DayPick value={date} onChange={setDate} monday={week} />
-        <Field label="O quê" hint={queue.length ? 'Os próximos tópicos dos seus ciclos, na ordem.' : 'Sem tópicos na fila: comece um ciclo na Biblioteca ou marque um estudo livre.'}>
-          <select className="input" value={what} onChange={(e) => setWhat(e.target.value)}>
-            {queue.map((q, i) => (
-              <option key={q.topicId} value={String(i)}>
-                {lib.topic(q.topicId)?.name ?? 'Tópico'} ({study.cycles.find((c) => c.id === q.cycleId)?.name})
-              </option>
-            ))}
-            <option value="livre">Estudo livre (revisão, leitura…)</option>
-          </select>
-        </Field>
+        <SelectField
+          label="O quê"
+          hint={queue.length ? 'Os próximos tópicos dos seus ciclos, na ordem.' : 'Sem tópicos na fila: comece um ciclo na Biblioteca ou marque um estudo livre.'}
+          value={what}
+          onChange={setWhat}
+          options={[...queue.map((q, i) => ({ value: String(i), label: `${lib.topic(q.topicId)?.name ?? 'Tópico'} (${study.cycles.find((c) => c.id === q.cycleId)?.name})` })), { value: 'livre', label: 'Estudo livre (revisão, leitura…)' }]}
+        />
         {what === 'livre' && (
           <Field label="Nome (opcional)">
             <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Revisar anotações da semana" />
@@ -364,15 +355,7 @@ export function AddSheet({ date: start, name, onClose }: { date: string; name?: 
           <Field label="Horário">
             <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value || time)} />
           </Field>
-          <Field label="Duração">
-            <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {DURATIONS.map((m) => (
-                <option key={m} value={m}>
-                  {formatMinutes(m)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Duração" value={minutes} onChange={setMinutes} options={DURATION_OPTIONS} />
         </div>
         <div className="toggle-row">
           <span>
@@ -448,15 +431,7 @@ function RoutineSheet({ onClose }: { onClose: () => void }) {
           <Field label="Horário">
             <input className="input" type="time" value={r.time} onChange={(e) => patch({ time: e.target.value || r.time })} />
           </Field>
-          <Field label="Duração">
-            <select className="input" value={r.minutes} onChange={(e) => patch({ minutes: Number(e.target.value) })}>
-              {DURATIONS.map((m) => (
-                <option key={m} value={m}>
-                  {formatMinutes(m)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Duração" value={r.minutes} onChange={(minutes) => patch({ minutes })} options={DURATION_OPTIONS} />
         </div>
         <div className="field">
           <span className="field-label">Meta por semana</span>

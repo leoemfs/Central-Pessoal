@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.390.0', date: '30/12', items: [
+    '**Listas de escolha no jeito do app:** em vez da lista do celular, abre o mesmo menu de Finanças, colado no campo e com a escolhida à vista. Vale em **Tarefas** (Faz parte de), **Rotinas** (Modelo de cada dia), **Preços** (Unidade), **Cartões e vales** (dias), **Memórias** e **Estudos**.',
+    'Segue o seu jeito em **Texturas avançadas**: sólido, Vidro fosco ou Vidro. Horário e data continuam os do celular.',
+    '**Tema automático no claro:** a etiqueta roxa (ex.: **Hábitos** nas sugestões) ficou fácil de ler.',
+  ] },
   { version: '0.389.0', date: '30/12', items: [
     '**Janelas em vidro:** com **Texturas avançadas** em **Vidro**, formulários, detalhes e perguntas ficam soltos da borda, com contorno brilhante e o **X num círculo**. Salvar continua igual.',
     '**Menu inteiro** com o mesmo contorno das abas; no **lápis**, os 3 espaços da barra seguem o jeito dos outros.',
