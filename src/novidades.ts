@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.385.0', date: '29/12', items: [
+    '**Ajustes de cada módulo num lugar só:** em **Configurações › Ajustes dos módulos** entraram os **tempos do Pomodoro**, **peso e medidas** e, da caminhada, o **GPS**, **guardar o caminho** e o **aquecimento**. Eles continuam também nas telas de antes.',
+    '**Atalho direto:** em Corpo e mente, Estudos, Tempo e Jornada, os **3 pontinhos** ganharam **Ajustes de…**, que abre no bloco daquele módulo.',
+    '**Buscar ajuste** agora acha tudo isso: tente pomodoro, peso, GPS ou corpo.',
+  ] },
   { version: '0.384.0', date: '29/12', items: [
     '**As mesmas palavras no app todo:** **Excluir** some de vez, **Tirar** só sai daquele lugar, **Arquivar** guarda e **Desarquivar** traz de volta. Saíram Apagar, Remover e Restaurar dos botões.',
     '**Um jeito só de perguntar antes de excluir**, dizendo o que acontece depois: contas, produtos dos Preços, notebooks e páginas, materiais, músicas, trilhas, ciclos, mapas e temas.',

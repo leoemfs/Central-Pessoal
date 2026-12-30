@@ -2,7 +2,7 @@ import { Cols } from '../Cols';
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { useSubAction } from '../router';
-import { usePageMenu } from '../PageMenu';
+import { moduleSettingsAction, usePageMenu } from '../PageMenu';
 import { Card, Empty, Icon, notify, PageHeader, Sheet } from '../ui';
 import { todayISO } from '../utils';
 import { W, WHead } from '../widgetUi';
@@ -261,7 +261,7 @@ export function CityPicker({ onDone }: { onDone?: () => void }) {
       </button>
       <label className="field">
         <span className="field-label">Ou escolha uma cidade</span>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome da cidade" enterKeyHint="search" autoComplete="off" />
+        <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome da cidade" enterKeyHint="search" autoComplete="off" />
       </label>
       {ws.mode === 'cidade' && ws.city && !found && (
         <p className="muted small">
@@ -311,6 +311,7 @@ export function TempoPage({ route }: ViewProps) {
     { id: 'cidade', label: ws.mode ? 'Trocar cidade' : 'Escolher cidade', icon: 'mapPin', run: () => setPick(true) },
     { id: 'guia', label: 'Como usar Tempo', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'tempo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'tempo') } })) },
+    moduleSettingsAction('tempo'),
   ]);
 
   const rain = rainToday(fc, now);

@@ -38,6 +38,9 @@ export function normalizeWalkPrefs(x: unknown): WalkPrefs {
   };
 }
 
+/** Liga ou desliga o GPS. A meta em km só existe com ele, então recomeça sem meta de km. */
+export const withGps = (p: WalkPrefs, on: boolean): WalkPrefs => ({ ...p, gps: on, goalKm: 0 });
+
 /** Em que parte do ciclo está, depois de `s` segundos: caminhando ou trotando, e quantos segundos faltam. */
 export function phaseAt(s: number, walk: number, jog: number): { jog: boolean; left: number; index: number } {
   const w = walk * 60;

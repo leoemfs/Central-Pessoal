@@ -7649,6 +7649,10 @@ button.row:disabled {
 }
 
 /* ---------- E58: Configurações mais diretas ---------- */
+/* E98: bloco de um módulo em Ajustes dos módulos; o título para logo abaixo da barra de cima. */
+.set-mod {
+  scroll-margin-top: 76px;
+}
 .set-block {
   margin: 6px 4px 8px;
   font-size: 0.75rem;

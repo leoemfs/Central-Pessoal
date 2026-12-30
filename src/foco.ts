@@ -9,6 +9,9 @@ import type { FocusEvent, FocusMode, FocusPrefs, FocusSession, StudyData } from 
 
 export const defaultFocusPrefs = (): FocusPrefs => ({ focus: 25, short: 5, long: 15, rounds: 4 });
 
+/** Tempos em uma linha: "25 · 5 · 15, a cada 4" (foco, pausa, pausa longa e de quantos em quantos focos ela vem). */
+export const focusPrefsLabel = (p: FocusPrefs): string => `${p.focus} · ${p.short} · ${p.long}, a cada ${p.rounds}`;
+
 export type FocusPhase = 'foco' | 'pausa' | 'longa';
 export const PHASE_LABEL: Record<FocusPhase, string> = { foco: 'Foco', pausa: 'Pausa', longa: 'Pausa longa' };
 
