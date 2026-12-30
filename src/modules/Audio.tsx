@@ -585,20 +585,23 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
 
 // ---------- Diário ----------
 
-/** Campo "Áudio" do registro. O áudio novo fica só na tela até publicar, como as fotos. */
-export function AudioField({ audios, novo, onNovo, onTirar }: { audios: AudioRef[]; novo: Gravado | null; onNovo: (g: Gravado) => void; onTirar: (id: string) => void }) {
+/**
+ * Campo "Áudio" do registro. O áudio novo fica só na tela até publicar, como as fotos.
+ * `solto` (E97): só o áudio que já existe, sem nome de campo nem botão; no Diário em tela cheia, gravar fica no ⋮.
+ */
+export function AudioField({ audios, novo, onNovo, onTirar, solto }: { audios: AudioRef[]; novo: Gravado | null; onNovo: (g: Gravado) => void; onTirar: (id: string) => void; solto?: boolean }) {
   const [gravar, setGravar] = useState(false);
   const url = useBlobUrl(novo?.blob);
   return (
     <div className="field" role="group" aria-label="Áudio">
-      <span className="field-label">Áudio (opcional)</span>
+      {!solto && <span className="field-label">Áudio (opcional)</span>}
       {audios.map((a) => (
         <div key={a.id} className="au-edit">
           {novo?.ref.id === a.id ? url && <AudioPlayer audio={a} src={url} /> : <AudioPlayer audio={a} />}
           <IconButton icon="trash" label="Excluir o áudio" tone="danger" onClick={() => onTirar(a.id)} />
         </div>
       ))}
-      {!audios.length && (
+      {!solto && !audios.length && (
         <button type="button" className="btn block" onClick={() => setGravar(true)}>
           <Icon name="mic" size={18} /> Gravar áudio
         </button>
