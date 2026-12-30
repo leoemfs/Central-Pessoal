@@ -6,7 +6,7 @@ import { useStore } from '../../store';
 import { go } from '../../router';
 import type { SourceKind, StudyData, StudyNotebook, StudySource, StudyStatus } from '../../types';
 import { isHidden, library, newMap, newNotebook, SOURCE_KINDS, sourceKind, STATUS_LABEL, touch, trackPath, type Library, type TrackView } from '../../estudos';
-import { ask, Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
+import { ask, Field, Icon, MultiChips, notify, Pill, Segmented, Sheet, Toggle, type IconName } from '../../ui';
 import { SelectField, type SelectOption } from '../../SelectField';
 import { fromBranches } from '../../mapas';
 import { formatDate, todayISO, uid } from '../../utils';
@@ -454,13 +454,7 @@ export function AreasSheet({ onClose, areaId }: { onClose: () => void; areaId?: 
         <p className="muted small" style={{ margin: 0 }}>
           Suas áreas e temas ficam junto com os do app, sem mudar o catálogo. Para tirar uma área da vista, use o arquivo na Biblioteca.
         </p>
-        <div className="segmented" role="tablist" aria-label="O que criar">
-          {(['area', 'tema'] as const).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-              {m === 'area' ? 'Nova área' : 'Novo tema'}
-            </button>
-          ))}
-        </div>
+        <Segmented label="O que criar" value={mode} onChange={setMode} options={[{ value: 'area', label: 'Nova área' }, { value: 'tema', label: 'Novo tema' }]} />
         {mode === 'tema' && (
           <SelectField label="Na área" value={area} onChange={setArea} options={lib.areas.filter((a) => !study.archived.includes(a.id)).map((a) => ({ value: a.id, label: a.name }))} />
         )}
