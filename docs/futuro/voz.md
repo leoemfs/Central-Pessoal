@@ -163,7 +163,14 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - Regras em `src/falaIPhone.ts` (com testes). O texto só conta como recomeçado depois de 1 segundo de pausa e quando é outro pedaço da frase; correção do que foi ouvido continua trocando o texto. Se o pedaço novo começar com a mesma palavra do antigo, conta como correção.
 - O iPhone parou sozinho com o dedo no +: a tela avisa e espera soltar. O microfone não abriu e a pessoa soltou: **Cancelar · Escrever**, sem ficar preso.
 - No Android e no computador muda só o sinal do microfone; a escuta segue igual.
-- **Se ainda falhar sempre no iPhone do Leonardo:** próximo passo é segurar o + abrir direto o Escrever, sem tentar ouvir pelo site.
+
+**Teste no iPhone de verdade (Leonardo, 30/12):** ele permite o microfone, o ícone de microfone do iPhone acende no alto e nenhuma fala chega ao app. É o mesmo quadro do [WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436) (relatos no iOS 26.6 e 27.0). Lá, o gatilho é tocar um som na página; o MyKhaos não toca nenhum ao abrir. Sem contorno confirmado.
+
+**Parte 2 (proposta, P, esperando o OK):** no iPhone, segurar o + **não tenta mais ouvir**: ao soltar, abre o **Escreva qualquer coisa…** com o teclado, para tocar no microfone dele e falar.
+- Some o pedido de permissão e a espera; o balão, o tutorial e o Treinar a voz passam a ensinar o microfone do teclado no iPhone.
+- O teclado abrir sozinho depende do iPhone; se não abrir, é um toque no campo.
+- Android e computador não mudam. O código da parte 1 fica, desligado no iPhone, para religar se a Apple corrigir.
+- **Não fazer:** transcrever no próprio app (baixaria um modelo grande) ou por serviço pago.
 
 **Pelo teclado, sempre dá:** + › **Escreva qualquer coisa…** e o **microfone do teclado do iPhone**. As frases e o cartão são os mesmos, e não passa pelo reconhecimento do site.
 

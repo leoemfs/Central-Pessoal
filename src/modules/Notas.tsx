@@ -495,7 +495,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     if (view === 'lista') {
       return [
         { back: 'Lista de que tipo?', run: () => pop.swap('virar') },
-        ...data.listCategories.map((c): MenuRow => ({ icon: 'cart', label: c.name, run: () => act(() => become('lista', { categoryId: c.id })) })),
+        ...data.listCategories.map((c): MenuRow => ({ icon: c.icon as IconName, label: c.name, run: () => act(() => become('lista', { categoryId: c.id })) })),
       ];
     }
     const k = targets.length;
@@ -812,7 +812,7 @@ const TRANSFORM_OPTIONS: { kind: BecomeKind; icon: IconName }[] = [
   { kind: 'tarefa', icon: 'tasks' },
   { kind: 'compromisso', icon: 'calendar' },
   { kind: 'notebook', icon: 'cap' },
-  { kind: 'lista', icon: 'cart' },
+  { kind: 'lista', icon: 'listChecks' },
   { kind: 'meta', icon: 'target' },
 ];
 

@@ -149,7 +149,7 @@ export const MODULE_BARS: ModuleBar[] = [
     items: [
       { id: 'ideias', label: 'Ideias', icon: 'bulb', to: 'ideias', section: 'ideias' },
       { id: 'arquivo', label: 'Notas', icon: 'note', to: 'arquivo', section: 'arquivo' },
-      { id: 'listas', label: 'Listas', icon: 'cart', to: 'listas', section: 'listas' },
+      { id: 'listas', label: 'Listas', icon: 'listChecks', to: 'listas', section: 'listas' },
     ],
     more: [
       { id: 'compras', label: 'Compras', icon: 'receipt', to: 'compras', section: 'compras' },

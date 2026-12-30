@@ -27,7 +27,7 @@ export const TIPOS: { id: TipoVoz; label: string; icon: string }[] = [
   { id: 'nota', label: 'Nota', icon: 'note' },
   { id: 'diario', label: 'Diário', icon: 'journal' },
   { id: 'agua', label: 'Água', icon: 'drop' },
-  { id: 'compras', label: 'Lista', icon: 'cart' },
+  { id: 'compras', label: 'Lista', icon: 'listChecks' },
 ];
 
 export type Entendido =
