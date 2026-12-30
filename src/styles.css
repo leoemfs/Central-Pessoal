@@ -21536,10 +21536,20 @@ button.row-link {
 .voz-mic {
   width: 72px;
   height: 72px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transform: scale(0.82);
+  transition: transform 0.2s ease-out, background 0.2s, color 0.2s;
 }
-.voz-mic::before {
+/* C49: abriu o microfone: cresce e fica verde (o iPhone não vibra). */
+.voz-mic.on {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  transform: scale(1.14);
+}
+.voz-mic.on::before {
   content: '';
   position: absolute;
   inset: -6px;
@@ -21555,7 +21565,8 @@ button.row-link {
   to { transform: scale(1.35); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .voz-mic::before { animation: none; opacity: 0.4; }
+  .voz-mic { transition: none; }
+  .voz-mic.on::before { animation: none; opacity: 0.4; }
 }
 .voz-tip {
   position: fixed;
@@ -21969,6 +21980,19 @@ body.bar-labels .voz-plus {
   flex: none;
 }
 .esc-ex {
+  margin: 0;
+}
+/* C49: o iPhone não ouviu; a dica do microfone do teclado. */
+.esc-aviso {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--orange-soft);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.esc-aviso p {
   margin: 0;
 }
 .sheet:has(.esc-line) .sheet-body {

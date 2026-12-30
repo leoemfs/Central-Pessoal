@@ -42,7 +42,7 @@
 - **Aviso rápido:** ao abrir, quem aparece aos poucos são as camadas, e não o aviso inteiro (o `opacity` deixava o texto de trás sem desfoque). Por cima de janela, menu inteiro, Recentes ou notificações, ele fecha o fundo e não desfoca.
 - **Recentes:** 1 camada de desfoque na tela toda (o fundo); as abas de dentro das miniaturas e o menu de trás desligam. A miniatura que cresce ao toque parte do canto certo em cada jeito (`round` em `src/Janelas.tsx`). No tema claro, o fundo escurece um pouco mais e os textos ficam claros: antes, sumiam.
 - **Diferenças do pedido:** a dica do pé de Recentes continua em texto solto, sem pílula, como na prévia (seria vidro em cima de vidro). No menu Estilo, o fundo fecha perto da beira, onde o texto de trás escapava nítido; no de Cor, não, para a cor da nota vazar.
-- **C50 (v0.391.1):** no tema claro, os textos de Recentes sumiam também no sólido e no Vidro fosco. O acerto saiu do bloco do Vidro e vale nos três jeitos (`--mj-texto`, `--mj-fraco` e `--mj-fundo`, junto do `.mj-wins`).
+- **C50 (v0.392.1):** no tema claro, os textos de Recentes sumiam também no sólido e no Vidro fosco. O acerto saiu do bloco do Vidro e vale nos três jeitos (`--mj-texto`, `--mj-fraco` e `--mj-fundo`, junto do `.mj-wins`).
 - **Falta ver no celular de verdade.**
 
 **Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
