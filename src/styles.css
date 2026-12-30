@@ -22,6 +22,8 @@
   --blue: #3b82f6;
   --blue-text: #60a5fa;
   --blue-soft: rgb(59 130 246 / 0.15);
+  --purple-text: #c4b5fd;
+  --purple-soft: rgb(167 139 250 / 0.16);
   --radius: 20px;
   --radius-md: 14px;
   --radius-sm: 10px;
@@ -66,6 +68,8 @@
   --blue: #3b82f6;
   --blue-text: #1d4ed8;
   --blue-soft: rgb(59 130 246 / 0.12);
+  --purple-text: #6d28d9;
+  --purple-soft: rgb(139 92 246 / 0.14);
   --bar-bg: rgb(255 255 255 / 0.92);
   --tabbar-bg: rgb(255 255 255 / 0.96);
   --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
@@ -95,6 +99,8 @@
     --blue: #3b82f6;
     --blue-text: #1d4ed8;
     --blue-soft: rgb(59 130 246 / 0.12);
+    --purple-text: #6d28d9;
+    --purple-soft: rgb(139 92 246 / 0.14);
     --bar-bg: rgb(255 255 255 / 0.92);
     --tabbar-bg: rgb(255 255 255 / 0.96);
     --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
@@ -2918,11 +2924,16 @@ li.drag-float {
 }
 .day-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: 8px;
 }
+/* C48: ícone em cima e nome embaixo, para "Compromisso" caber num terço da linha também com letra grande. */
 .day-actions .btn {
-  padding: 6px 8px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 4px;
+  font-size: 0.84rem;
 }
 
 /* ---------- v0.7: metas com quantidade e "não falhe 2x" ---------- */
@@ -19381,7 +19392,7 @@ body:not(.no-glass) .mj-wins {
   height: 32px;
   color: var(--faint);
 }
-.nc-icon.purple { background: rgb(167 139 250 / 0.16); color: #c4b5fd; }
+.nc-icon.purple { background: var(--purple-soft); color: var(--purple-text); }
 .nf-time {
   width: fit-content;
   margin-top: 4px;
@@ -24068,20 +24079,17 @@ body.glass-vidro .sticky-head.stuck::before {
   --v-menu-blur: blur(15px) saturate(200%);
   --v-menu-edge: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.14) 30%, rgb(255 255 255 / 0.1) 68%, rgb(255 255 255 / 0.42));
   --v-full: rgb(28 28 32 / 0.74);
-  --v-full-edge: rgb(255 255 255 / 0.15);
 }
 :root[data-theme='light'] {
   --v-menu: rgb(255 255 255 / 0.5);
   --v-menu-edge: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.5) 40%, rgb(255 255 255 / 0.4) 65%, #fff);
   --v-full: rgb(255 255 255 / 0.74);
-  --v-full-edge: rgb(255 255 255 / 0.7);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
     --v-menu: rgb(255 255 255 / 0.5);
     --v-menu-edge: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.5) 40%, rgb(255 255 255 / 0.4) 65%, #fff);
     --v-full: rgb(255 255 255 / 0.74);
-    --v-full-edge: rgb(255 255 255 / 0.7);
   }
 }
 .vd-sob {
@@ -24178,12 +24186,9 @@ body.glass-vidro .pull-drawer {
 }
 body.glass-vidro .pull-drawer::before {
   z-index: -1;
-  background: var(--v-full);
+  background: var(--v-full-luz), var(--v-full);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   backdrop-filter: blur(24px) saturate(140%);
-}
-body.glass-vidro .pull-drawer::after {
-  box-shadow: inset 0 0 0 1px var(--v-full-edge);
 }
 body.glass-vidro .pull-head {
   padding: 10px 10px 0 20px;
@@ -24225,15 +24230,24 @@ body.glass-vidro .pull-drawer .mg-cell.drag-float {
 body.glass-vidro .pull-drawer .mg-cell.picked {
   background: var(--accent-soft);
 }
+/* Lápis: os 3 da barra seguem os outros, com borda cheia e fundo claro (já estão na barra). */
+body.glass-vidro .pull-drawer .mg-slot {
+  border-radius: 20px;
+  opacity: 1;
+}
+body.glass-vidro .pull-drawer .mg-slot:not(.armed) {
+  border: 1px solid var(--v-slot-linha);
+  background: var(--v-slot);
+}
 /* No Flat, o quadradinho colorido é o próprio ícone: continua. */
-body.glass-vidro:not(.icons-flat) .pull-drawer .mg-cell .mg-icon {
+body.glass-vidro:not(.icons-flat) .pull-drawer :is(.mg-cell, .mg-slot) .mg-icon {
   width: auto;
   height: auto;
   border-radius: 0;
   background: none;
   color: inherit;
 }
-body.glass-vidro:not(.icons-flat) .pull-drawer .mg-grid:not(.mg-short) .mg-icon > svg {
+body.glass-vidro:not(.icons-flat) .pull-drawer :is(.mg-slots, .mg-grid:not(.mg-short)) .mg-icon > svg {
   width: 26px;
   height: 26px;
 }
@@ -24736,4 +24750,172 @@ body .notice-center.nc-vidro {
 .tex-demo .mais {
   right: 8px;
   border-radius: 3px 9px 9px 3px;
+}
+
+/* ---------- E78 parte 4: janelas no Vidro (`Sheet`) e o contorno do menu inteiro ----------
+   Só a moldura: a janela fica solta da borda, num vidro bem fechado (`::before`, a única camada com desfoque), com o contorno que
+   brilha no canto de cima (`::after`) e o X em círculo. Texto, campos, fichas e cartões de dentro não mudam; Salvar também não.
+   Fora daqui: o menu do + (`.pop` com `quick-list`, parte 2) e, no computador, o painel da direita e as duas colunas (`firme`). */
+:root {
+  --v-jan: linear-gradient(165deg, rgb(255 255 255 / 0.1), transparent 200px), rgb(24 24 27 / 0.84);
+  --v-jan-fechada: linear-gradient(165deg, rgb(255 255 255 / 0.1), transparent 200px), #161618;
+  --v-jan-beira: rgb(24 24 27 / 0.9);
+  --v-aro: linear-gradient(160deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.2) 16%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.16));
+  --v-full-luz: linear-gradient(165deg, rgb(255 255 255 / 0.14), transparent 230px);
+  --v-linha: rgb(255 255 255 / 0.09);
+  --v-x: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.1));
+  --v-x-aro: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --v-claro: rgb(255 255 255 / 0.085);
+  --v-claro-toque: rgb(255 255 255 / 0.15);
+  --v-slot: rgb(255 255 255 / 0.06);
+  --v-slot-linha: rgb(255 255 255 / 0.16);
+  --v-atras: rgb(24 24 28 / 0.9);
+}
+:root[data-theme='light'] {
+  --v-jan: linear-gradient(165deg, #fff, transparent 220px), rgb(248 248 250 / 0.86);
+  --v-jan-fechada: linear-gradient(165deg, #fff, transparent 220px), #ececef;
+  --v-jan-beira: rgb(237 237 240 / 0.9);
+  --v-aro: linear-gradient(160deg, #fff, rgb(255 255 255 / 0.75) 16%, rgb(255 255 255 / 0.5) 50%, rgb(255 255 255 / 0.75));
+  --v-full-luz: linear-gradient(165deg, rgb(255 255 255 / 0.7), transparent 230px);
+  --v-linha: rgb(20 25 35 / 0.09);
+  --v-x: linear-gradient(#fff, rgb(255 255 255 / 0.7));
+  --v-x-aro: 0 0 0 1px rgb(20 25 35 / 0.08), 0 1px 4px rgb(20 25 35 / 0.12);
+  --v-claro: rgb(20 25 35 / 0.065);
+  --v-claro-toque: rgb(20 25 35 / 0.12);
+  --v-slot: rgb(255 255 255 / 0.6);
+  --v-slot-linha: rgb(20 25 35 / 0.14);
+  --v-atras: rgb(250 250 252 / 0.9);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-jan: linear-gradient(165deg, #fff, transparent 220px), rgb(248 248 250 / 0.86);
+    --v-jan-fechada: linear-gradient(165deg, #fff, transparent 220px), #ececef;
+    --v-jan-beira: rgb(237 237 240 / 0.9);
+    --v-aro: linear-gradient(160deg, #fff, rgb(255 255 255 / 0.75) 16%, rgb(255 255 255 / 0.5) 50%, rgb(255 255 255 / 0.75));
+    --v-full-luz: linear-gradient(165deg, rgb(255 255 255 / 0.7), transparent 230px);
+    --v-linha: rgb(20 25 35 / 0.09);
+    --v-x: linear-gradient(#fff, rgb(255 255 255 / 0.7));
+    --v-x-aro: 0 0 0 1px rgb(20 25 35 / 0.08), 0 1px 4px rgb(20 25 35 / 0.12);
+    --v-claro: rgb(20 25 35 / 0.065);
+    --v-claro-toque: rgb(20 25 35 / 0.12);
+    --v-slot: rgb(255 255 255 / 0.6);
+    --v-slot-linha: rgb(20 25 35 / 0.14);
+    --v-atras: rgb(250 250 252 / 0.9);
+  }
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) {
+  background: rgb(0 0 0 / 0.42);
+  /* Só a cor escurece: com `opacity`, o vidro só apareceria no fim da animação. */
+  animation-name: pop-dim;
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border: 0;
+  border-radius: 32px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
+  animation-name: vd-sobe;
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet::before,
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet::before {
+  z-index: -1;
+  /* Perto da beira, o desfoque forte deixa escapar o texto nítido de trás: ali o fundo fecha (mais leve que outra camada de desfoque). */
+  background: linear-gradient(to top, var(--v-jan-beira), transparent 120px), var(--v-jan);
+  box-shadow: inset 0 0 26px 8px var(--v-jan-beira);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+/* O contorno da barra de abas: nasce forte no canto de cima, à esquerda, e vai sumindo. O mesmo no menu inteiro. */
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet::after,
+body.glass-vidro .pull-drawer::after {
+  padding: 1.4px;
+  background: var(--v-aro);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@keyframes vd-sobe {
+  from {
+    transform: translateY(24px);
+  }
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .sheet-head {
+  padding-right: 16px;
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .sheet-head > .icon-btn[aria-label='Fechar'] {
+  flex: none;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--v-x);
+  box-shadow: var(--v-x-aro);
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .sheet-foot {
+  border-top-color: var(--v-linha);
+}
+/* O trilho das opções lado a lado sumia no vidro: o mesmo fundo claro dos botões. */
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .sheet-body .segmented {
+  background: var(--v-claro);
+}
+/* Excluir e os botões cinza: só um fundo claro, sem brilho nem desfoque. */
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .btn:not(.primary, .danger-fill, .ghost, .cr-now) {
+  border-color: transparent;
+  background: var(--v-claro);
+}
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .btn:not(.primary, .danger-fill, .ghost, .cr-now):active {
+  background: var(--v-claro-toque);
+}
+@media (max-width: 699px) {
+  body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet {
+    --folga: max(8px, env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 16px);
+    max-height: calc(94vh - var(--folga));
+    margin-bottom: var(--folga);
+  }
+  body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet:has(.esc-line) {
+    max-height: calc(var(--vvh, 94vh) - 12px - var(--folga));
+  }
+  body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .sheet-foot {
+    padding-bottom: 18px;
+  }
+  body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet:has(.esc-line) .sheet-foot {
+    padding-bottom: 12px;
+  }
+}
+
+/* Um vidro de cada vez. Janela com outra por cima (a pergunta de excluir): a de baixo fecha o fundo e desliga o desfoque. */
+body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)):has(~ .sheet-backdrop) > .sheet::before {
+  background: var(--v-jan-fechada);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Com uma janela ou o menu inteiro abertos, as barras de trás também: fundo mais fechado, para o texto não vazar no título. */
+body.glass-vidro:has(> .pull-drawer),
+body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) {
+  --v-fill: var(--v-atras);
+}
+body.glass-vidro:has(> .pull-drawer) .topo-borra,
+body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) .topo-borra {
+  display: none;
+}
+body.glass-vidro:has(> .pull-drawer) :is(.topbar, .sticky-head, .tabbar) *,
+body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) :is(.topbar, .sticky-head, .tabbar) * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* A barra de baixo e o + apareceriam apagadinhos atrás do texto da janela. */
+@media (max-width: 899px) {
+  body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list)) :is(.tabbar, .fab, .voz-tip) {
+    visibility: hidden;
+  }
 }

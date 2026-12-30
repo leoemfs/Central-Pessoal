@@ -3,6 +3,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { usePublishTab } from './openTab';
+import { useDesktop } from './wide';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
 import { outsideClick } from './sheetPanel';
@@ -510,6 +511,8 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
   });
   // E93: entrou no lugar de outro painel: aparece sem a animação de abrir.
   const [swapped] = useState(isSwapping);
+  // E78 parte 4: no computador, o painel da direita e o de duas colunas continuam sólidos também no Vidro.
+  const firme = useDesktop() && (size === 'side' || size === 'two');
   useBackToClose(onClose);
   const born = useRef(performance.now());
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -550,7 +553,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
 
   return createPortal(
     <div
-      className={`sheet-backdrop${pop ? ' pop' : ''}${size === 'side' ? ' sheet-side' : ''}${swapped ? ' swapped' : ''}`}
+      className={`sheet-backdrop${pop ? ' pop' : ''}${size === 'side' ? ' sheet-side' : ''}${firme ? ' firme' : ''}${swapped ? ' swapped' : ''}`}
       onMouseDown={outside}
       // O cursor de "clicável" continua valendo nos itens da lista, embaixo do painel.
       onMouseMove={size === 'side' ? (e) => { e.currentTarget.style.cursor = e.target === e.currentTarget && itemUnder(e.clientX, e.clientY, e.currentTarget) ? 'pointer' : ''; } : undefined}
@@ -585,6 +588,7 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
     if (!sheet) return;
     const backdrop = sheet.parentElement as HTMLElement;
     let y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0;
+    let dim = 0.6; // quanto a tela de trás está escura (muda no Vidro e nos menus)
     let state: 'idle' | 'wait' | 'drag' = 'idle';
     const scrolled = (el: Element | null) => {
       for (let n = el; n && n !== sheet; n = n.parentElement) if (n.scrollTop > 0) return true;
@@ -615,6 +619,7 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
         state = 'drag';
         sheet.style.transition = 'none';
         backdrop.style.transition = 'none';
+        dim = Number(getComputedStyle(backdrop).backgroundColor.match(/[\d.]+/g)?.[3] ?? 1);
       }
       e.preventDefault();
       const now = performance.now();
@@ -623,14 +628,14 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
       const d = Math.max(0, dy);
       sheet.style.transform = `translateY(${d}px)`;
       const fade = 1 - Math.min(1, d / sheet.offsetHeight);
-      backdrop.style.backgroundColor = `rgb(0 0 0 / ${(0.6 * fade).toFixed(3)})`;
+      backdrop.style.backgroundColor = `rgb(0 0 0 / ${(dim * fade).toFixed(3)})`;
     };
     const onEnd = () => {
       if (state !== 'drag') { state = 'idle'; return; }
       state = 'idle';
       if (shouldClose(dy, sheet.offsetHeight, v)) {
         sheet.style.transition = 'transform 0.18s ease-in';
-        sheet.style.transform = 'translateY(100%)';
+        sheet.style.transform = 'translateY(calc(100% + 16px))';
         backdrop.style.transition = 'background-color 0.18s ease-in';
         backdrop.style.backgroundColor = 'rgb(0 0 0 / 0)';
         setTimeout(() => close.current(), 170);
