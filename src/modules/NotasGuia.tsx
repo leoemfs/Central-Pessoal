@@ -17,7 +17,7 @@ export const NOTAS_STEPS: GuideStep[] = [
       'O + cria uma **nota** ou uma **ideia**. Ela é salva sozinha enquanto você escreve.',
       '**Nota em áudio** grava até 10 minutos. Você ouve antes de salvar, e o player fica no topo da nota.',
       'No **computador** (Chrome ou Edge), **Transcrever**, embaixo do áudio, transforma a fala em texto. Leva o tempo do áudio; você corrige e toca em **Colocar na nota**.',
-      'Por último, separado, ficam as **Etiquetas**, as mesmas para notas e ideias: crie, mude o nome ou apague.',
+      'Por último, separado, ficam as **Etiquetas**, as mesmas para notas e ideias: crie, mude o nome ou exclua.',
     ],
     to: 'Criar uma nota',
     go: 'arquivo/nova',

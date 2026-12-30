@@ -7,9 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 import { dbDelete, dbKeys } from '../../db';
 import { addCat, bookFileKey, bookKind, bookPct, bookShelves, bookWhere, moveCat, newBook, removeCat, renameCat, sizeLabel, statusChips, titleFromFile } from '../../livros';
 import type { BookStatus, StudyBook } from '../../types';
+import { CategoriesSheet, CatPick, countLabel, useCatMenu, type CatGroup } from '../../Categorias';
+import { nameOptions } from '../../categoriasRegras';
 import { PageMenuButton } from '../../PageMenu';
 import type { MenuEntry } from '../../menuItems';
-import { Chips, Field, Icon, notify, Progress, Segmented, Sheet } from '../../ui';
+import { afterClose, Chips, Field, Icon, notify, Progress, Segmented, Sheet } from '../../ui';
 import { uid } from '../../utils';
 import { useStudy } from './shared';
 import { Leitor, saveBookFile } from './Leitor';
@@ -45,8 +47,7 @@ export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; 
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState(book?.title ?? name ?? '');
   const [author, setAuthor] = useState(book?.author ?? '');
-  const [cat, setCat] = useState(book?.cat ?? '');
-  const [newCat, setNewCat] = useState('');
+  const [cat, setCat] = useState(book && study.bookCats.includes(book.cat) ? book.cat : '');
   const [status, setStatus] = useState<BookStatus>(book?.status ?? 'quero');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -71,7 +72,7 @@ export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; 
   };
 
   const save = async () => {
-    const c = cat === '+' ? newCat.trim() : cat;
+    const c = cat;
     if (book) {
       set((s) => ({ ...s, bookCats: addCat(s.bookCats, c), books: s.books.map((b) => (b.id === book.id ? { ...b, title: title.trim() || b.title, author: author.trim(), cat: c, status } : b)) }));
       notify('Livro salvo');
@@ -114,22 +115,10 @@ export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; 
         <Field label="Autor (opcional)">
           <input className="input" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Quem escreveu" />
         </Field>
-        <Field label="Categoria">
-          <select className="input" value={cat} onChange={(e) => setCat(e.target.value)}>
-            <option value="">Sem categoria</option>
-            {study.bookCats.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-            <option value="+">Nova categoria…</option>
-          </select>
-        </Field>
-        {cat === '+' && (
-          <Field label="Nome da categoria">
-            <input className="input" autoFocus value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Ex.: Ficção, Trabalho, Idiomas" />
-          </Field>
-        )}
+        <div className="field">
+          <span className="field-label">Categoria</span>
+          <CatPick value={cat} options={nameOptions(study.bookCats, cat)} onChange={setCat} onCreate={setCat} />
+        </div>
         <Field label="Situação">
           <Segmented label="Situação" value={status} onChange={setStatus} options={STATUS_OPTS} />
         </Field>
@@ -138,32 +127,12 @@ export function BookSheet({ book, name, onClose, onSaved }: { book?: StudyBook; 
   );
 }
 
-/** Nome de categoria (nova ou renomear). */
-function CatNameSheet({ from, onClose }: { from: string | null; onClose: () => void }) {
-  const { set } = useStudy();
-  const [name, setName] = useState(from ?? '');
-  const save = () => {
-    const n = name.trim();
-    if (!n) return;
-    set((s) => (from ? { ...s, ...renameCat(s, from, n) } : { ...s, bookCats: addCat(s.bookCats, n) }));
-    notify(from ? 'Categoria renomeada' : 'Categoria criada', from ? undefined : 'Ao pôr ou editar um livro, escolha esta categoria.');
-    onClose();
-  };
-  return (
-    <Sheet title={from ? 'Renomear categoria' : 'Nova categoria de livros'} onClose={onClose} footer={<button type="button" className="btn primary block" disabled={!name.trim()} onClick={save}>Salvar</button>}>
-      <Field label="Nome">
-        <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="Ex.: Ficção, Trabalho, Idiomas" />
-      </Field>
-    </Sheet>
-  );
-}
+type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'cats' };
 
-type LivrosSheet = { kind: 'novo' } | { kind: 'editar'; id: string } | { kind: 'excluir'; id: string } | { kind: 'cat'; from: string | null } | { kind: 'catmenu'; name: string } | { kind: 'catdel'; name: string };
-
-const BOOK_MENU: MenuEntry[] = [
+const bookMenu = (b: StudyBook): MenuEntry[] => [
   { id: 'ler', label: 'Ler', icon: 'book' },
   { id: 'editar', label: 'Editar', icon: 'edit' },
-  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true },
+  { id: 'excluir', label: 'Excluir livro', icon: 'trash', danger: true, ask: { title: `Excluir "${b.title}"?`, text: 'Sai da estante com o progresso e as marcas, e o arquivo some deste aparelho.' } },
 ];
 
 /** Aba Livros: devolve as fichas (bloco preso do topo), a estante e as ações do ⋮. */
@@ -179,6 +148,12 @@ export function useLivros() {
   const shelves = bookShelves(books, study.bookCats, cur, study.bookShut);
   const close = () => setSheet(null);
   const toggle = (cat: string) => set((s) => ({ ...s, bookShut: s.bookShut.includes(cat) ? s.bookShut.filter((c) => c !== cat) : [...s.bookShut, cat] }));
+
+  const drop = (b: StudyBook) => {
+    set((s) => ({ ...s, books: s.books.filter((x) => x.id !== b.id) }));
+    void dbDelete(bookFileKey(b.id)).then(reload);
+    notify('Livro excluído');
+  };
 
   const card = (b: StudyBook) => {
     const pct = bookPct(b);
@@ -203,7 +178,7 @@ export function useLivros() {
           {b.status !== 'quero' && <Progress pct={pct} />}
         </button>
         {/* M86: menu pequeno colado no ⋮, como no resto do app. */}
-        <PageMenuButton className="st-quiet bk-more" size={18} label={`Opções de ${b.title}`} items={BOOK_MENU} onPick={(id) => (id === 'ler' ? setReading(b.id) : setSheet({ kind: id as 'editar' | 'excluir', id: b.id }))} />
+        <PageMenuButton className="st-quiet bk-more" size={18} label={`Opções de ${b.title}`} items={bookMenu(b)} onPick={(id) => (id === 'ler' ? setReading(b.id) : id === 'excluir' ? drop(b) : setSheet({ kind: 'editar', id: b.id }))} />
       </div>
     );
   };
@@ -248,7 +223,7 @@ export function useLivros() {
                 <span className="pill">{s.items.length}</span>
               </button>
               {s.cat && (
-                <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'catmenu', name: s.cat })} aria-label={`Opções de ${s.name}`}>
+                <button type="button" className="icon-btn st-quiet" onClick={(e) => catMenu.open(e.currentTarget, s.cat)} aria-label={`Opções de ${s.name}`} aria-haspopup="menu">
                   <Icon name="more" size={20} />
                 </button>
               )}
@@ -262,91 +237,35 @@ export function useLivros() {
   );
 
   const menuBook = sheet && 'id' in sheet ? books.find((b) => b.id === sheet.id) : undefined;
-  const opt = (icon: Parameters<typeof Icon>[0]['name'], label: string, run: () => void, extra = '') => (
-    <button type="button" className={`row st-menu-row ${extra}`} onClick={run}>
-      <Icon name={icon} size={20} />
-      <span className="row-title">{label}</span>
-    </button>
-  );
+  const count = (c: string) => books.filter((b) => b.cat === c).length;
+  const group: CatGroup = {
+    rows: study.bookCats.map((c) => ({ id: c, name: c, meta: countLabel(count(c), 'livro', 'livros') })),
+    create: (name) => set((s) => ({ ...s, bookCats: addCat(s.bookCats, name) })),
+    rename: (from, to) => (set((s) => ({ ...s, ...renameCat(s, from, to) })), notify('Categoria renomeada')),
+    move: (c, dir) => set((s) => ({ ...s, bookCats: moveCat(s.bookCats, c, dir) })),
+    remove: (c) => {
+      const n = count(c);
+      return {
+        text: `Só a categoria some. ${n ? `${n} ${n === 1 ? 'livro vai' : 'livros vão'} para "Sem categoria", com o progresso.` : 'Ela está vazia.'}`,
+        run: () => (set((s) => ({ ...s, ...removeCat(s, c) })), notify('Categoria excluída', n ? 'Os livros continuam na estante, em "Sem categoria".' : undefined)),
+      };
+    },
+  };
+  const catMenu = useCatMenu(group);
   const sheets = (
     <>
       {sheet?.kind === 'novo' && <BookSheet onClose={close} onSaved={() => reload()} />}
       {sheet?.kind === 'editar' && menuBook && <BookSheet book={menuBook} onClose={close} />}
-      {sheet?.kind === 'excluir' && menuBook && (
-        <Sheet
-          title={`Excluir "${menuBook.title}"?`}
-          onClose={close}
-          footer={
-            <div className="btn-row">
-              <button type="button" className="btn soft" onClick={close}>
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                onClick={() => {
-                  set((s) => ({ ...s, books: s.books.filter((b) => b.id !== menuBook.id) }));
-                  void dbDelete(bookFileKey(menuBook.id)).then(reload);
-                  notify('Livro excluído');
-                  close();
-                }}
-              >
-                Excluir
-              </button>
-            </div>
-          }
-        >
-          <p className="muted" style={{ marginTop: 0 }}>
-            Sai da estante com o progresso e as marcas, e o arquivo é apagado deste aparelho.
-          </p>
-        </Sheet>
-      )}
-      {sheet?.kind === 'cat' && <CatNameSheet from={sheet.from} onClose={close} />}
-      {sheet?.kind === 'catmenu' && (
-        <Sheet title={sheet.name} onClose={close}>
-          <div className="list">
-            {opt('edit', 'Renomear', () => setSheet({ kind: 'cat', from: sheet.name }))}
-            {study.bookCats.indexOf(sheet.name) > 0 && opt('up', 'Subir a categoria', () => (set((s) => ({ ...s, bookCats: moveCat(s.bookCats, sheet.name, -1) })), close()))}
-            {study.bookCats.indexOf(sheet.name) < study.bookCats.length - 1 && opt('down', 'Descer a categoria', () => (set((s) => ({ ...s, bookCats: moveCat(s.bookCats, sheet.name, 1) })), close()))}
-            {opt('trash', 'Excluir categoria', () => setSheet({ kind: 'catdel', name: sheet.name }), 'st-danger')}
-          </div>
-        </Sheet>
-      )}
-      {sheet?.kind === 'catdel' && (
-        <Sheet
-          title={`Excluir "${sheet.name}"?`}
-          onClose={close}
-          footer={
-            <div className="btn-row">
-              <button type="button" className="btn soft" onClick={close}>
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                onClick={() => {
-                  set((s) => ({ ...s, ...removeCat(s, sheet.name) }));
-                  notify('Categoria excluída', 'Os livros continuam na estante, em "Sem categoria".');
-                  close();
-                }}
-              >
-                Excluir categoria
-              </button>
-            </div>
-          }
-        >
-          <p className="muted" style={{ marginTop: 0 }}>
-            Só a categoria some. Os livros dela vão para "Sem categoria", com o progresso.
-          </p>
-        </Sheet>
-      )}
+      {sheet?.kind === 'cats' && <CategoriesSheet title="Categorias dos livros" hint={study.bookCats.length ? undefined : 'Cada categoria vira uma prateleira da estante, que abre e fecha com um toque.'} groups={[group]} onClose={close} />}
+      {catMenu.node}
       {reading && <Leitor id={reading} onClose={() => (setReading(null), reload())} />}
     </>
   );
 
   const menu = [
     { id: 'livro', label: 'Novo livro', icon: 'plus' as const, run: () => setSheet({ kind: 'novo' }) },
-    { id: 'catlivro', label: 'Nova categoria', icon: 'folder' as const, run: () => setSheet({ kind: 'cat', from: null }) },
   ];
-  return { chips: chipsNode, body, sheets, menu };
+  /** As categorias ficam no +, por último, como no resto do app. */
+  const extra = [{ label: 'Categorias dos livros', hint: 'As prateleiras da sua estante', icon: 'tag' as const, run: () => afterClose(() => setSheet({ kind: 'cats' })), cats: true }];
+  return { chips: chipsNode, body, sheets, menu, extra };
 }

@@ -4,7 +4,7 @@ import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { cleanAddress, useEditLink, useSubAction } from '../router';
-import { usePageMenu } from '../PageMenu';
+import { moduleSettingsAction, usePageMenu } from '../PageMenu';
 import { NucleoGuideCard, NucleoGuideSheet } from './NucleoGuia';
 import { remove, upsert } from '../actions';
 import {
@@ -186,6 +186,7 @@ export function Habitos({ route }: ViewProps) {
     },
     { id: 'guia', label: 'Como usar Corpo e mente', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'nucleo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'nucleo') } })) },
+    moduleSettingsAction('nucleo'),
   ]);
 
   useSubAction(route, route.path, {
@@ -524,8 +525,8 @@ function KeptHabits({ kinds, onOpen }: { kinds: HabitKind[]; onOpen: (id: string
                   <span className="row-title">{h.name}</span>
                   <span className="row-meta">Arquivado em {formatDMY(h.archivedAt!)} · histórico guardado</span>
                 </button>
-                <button type="button" className="btn ghost small" onClick={() => { update(archiveHabit(h.id, null)); notify(`${h.name} restaurado`); }}>
-                  Restaurar
+                <button type="button" className="btn ghost small" onClick={() => { update(archiveHabit(h.id, null)); notify(`${h.name} desarquivado`); }}>
+                  Desarquivar
                 </button>
               </li>
             ))}
@@ -743,7 +744,7 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
   const quit = h.kind === 'abandonar';
 
   async function del() {
-    if (await ask(`Excluir "${h!.name}" de vez?`, { text: 'Todo o histórico dele também sai. Para só tirar da frente, use Arquivar.' })) {
+    if (await ask(`Excluir "${h!.name}"?`, { text: 'Todo o histórico dele também sai. Para só tirar da frente, use Arquivar.' })) {
       update(remove('habits', h!.id));
       onClose();
     }
@@ -849,8 +850,8 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
       )}
       <div className="btn-row">
         {archived ? (
-          <button type="button" className="btn soft" onClick={() => { update(archiveHabit(h.id, null)); notify(`${h.name} restaurado`); }}>
-            <Icon name="undo" size={18} /> Restaurar
+          <button type="button" className="btn soft" onClick={() => { update(archiveHabit(h.id, null)); notify(`${h.name} desarquivado`); }}>
+            <Icon name="undo" size={18} /> Desarquivar
           </button>
         ) : (
           <>
@@ -877,7 +878,7 @@ function HabitDetail({ id, onClose, onEdit }: { id: string; onClose: () => void;
           </button>
         )}
         <button type="button" className="btn danger" onClick={del}>
-          <Icon name="trash" size={18} /> {archived ? 'Excluir de vez' : 'Excluir'}
+          <Icon name="trash" size={18} /> Excluir
         </button>
       </div>
       {pausing && <PauseSheet h={h} onClose={() => setPausing(false)} />}

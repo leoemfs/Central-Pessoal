@@ -6,11 +6,11 @@ import {
 } from '../../finance';
 import type { Expense, ExpenseKind, PaymentMethod } from '../../types';
 import { addMonths, dayOf, formatDMY, formatMoney, formatMonth, todayISO } from '../../utils';
-import { CategoryBadge, Chips, Field, Icon, MoneyInput, notify, Sheet, Toggle, type IconName } from '../../ui';
+import { Chips, Field, Icon, MoneyInput, notify, Sheet, Toggle, type IconName } from '../../ui';
 import { CategorySheet } from './CategorySheet';
 import { CardForm } from './CardForm';
 import { ScopeSheet } from './ScopeSheet';
-import { AccountPicker, useBalanceHint, useCategoryOf } from './shared';
+import { AccountPicker, CategoryField, useBalanceHint, useCategoryOf } from './shared';
 import { voucherBalance } from '../../vouchers';
 import { ACCOUNT_METHODS, defaultAccount } from '../../accounts';
 import { expenseName, quickCategories } from '../../finWidgets';
@@ -49,7 +49,6 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const [description, setDescription] = useState(editing?.description ?? preset?.description ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(() => (isNew ? quickCategories(data, todayISO()).last : (editing?.categoryId ?? preset?.categoryId ?? null)));
   const [paidNow, setPaidNow] = useState(!preset || preset.paid);
-  const [catListOpen, setCatListOpen] = useState(false);
   const [catSheet, setCatSheet] = useState(false);
   const [cardSheet, setCardSheet] = useState(false);
   const [pendingPatch, setPendingPatch] = useState<ExpensePatch | null>(null);
@@ -163,37 +162,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
     </Field>
   );
   const catField = (
-    <div className="field">
-      <span className="field-label">Categoria</span>
-      <div className="select-list">
-        <button type="button" className="select-trigger" aria-expanded={catListOpen} onClick={() => setCatListOpen((o) => !o)}>
-          {selectedCat ? <CategoryBadge icon={selectedCat.icon} color={selectedCat.color} size={30} /> : null}
-          <span className={`grow${selectedCat ? '' : ' muted'}`}>{selectedCat ? selectedCat.name : 'Selecione uma categoria'}</span>
-          <Icon name={catListOpen ? 'up' : 'down'} size={18} />
-        </button>
-        {catListOpen && (
-          <>
-            {data.categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={c.id === categoryId ? 'on' : ''}
-                onClick={() => {
-                  setCategoryId(c.id);
-                  setCatListOpen(false);
-                }}
-              >
-                <CategoryBadge icon={c.icon} color={c.color} size={30} />
-                <span>{c.name}</span>
-              </button>
-            ))}
-            <button type="button" className="add" onClick={() => setCatSheet(true)}>
-              <Icon name="plusCircle" /> Cadastrar nova categoria
-            </button>
-          </>
-        )}
-      </div>
-    </div>
+    <CategoryField label="Categoria" items={data.categories} selected={selectedCat} placeholder="Selecione uma categoria" addLabel="Nova categoria" onPick={setCategoryId} onAdd={() => setCatSheet(true)} />
   );
 
   const payFields = (
@@ -403,10 +372,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
       {catSheet && (
         <CategorySheet
           onClose={() => setCatSheet(false)}
-          onSaved={(c) => {
-            setCategoryId(c.id);
-            setCatListOpen(false);
-          }}
+          onSaved={(c) => setCategoryId(c.id)}
         />
       )}
       {cardSheet && <CardForm onClose={() => setCardSheet(false)} onSaved={(c) => setCardId(c.id)} />}

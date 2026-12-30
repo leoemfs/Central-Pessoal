@@ -3,7 +3,7 @@ import { GuideCard, GuideSheet, type GuideStep } from './Guia';
 /** E43: os 7 passos do guia "Como usar Listas". */
 export const LISTAS_STEPS: GuideStep[] = [
   {
-    icon: 'cart',
+    icon: 'listChecks',
     title: 'Listas por categoria',
     text: [
       'As fichas no topo separam as categorias: **Mercado**, **Cozinha**, **Roupas**, **Casa**, **Viagem**, **Filmes e séries** e as que você criar.',
@@ -15,7 +15,7 @@ export const LISTAS_STEPS: GuideStep[] = [
     title: 'Crie pelo botão +',
     text: [
       'O + cria uma **lista nova**, uma **receita** ou guarda um **filme ou série**.',
-      'Por último, separado, ficam as **Categorias**: crie, mude a cor ou apague.',
+      'Por último, separado, ficam as **Categorias**: crie, mude o nome, a cor e a ordem, ou exclua.',
     ],
     to: 'Criar uma lista',
     go: 'listas/nova',

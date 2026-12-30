@@ -5,6 +5,7 @@ import { invoiceDueDate } from '../../finance';
 import type { CreditCard } from '../../types';
 import { uid } from '../../utils';
 import { Field, Icon, MoneyInput, Sheet } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { CreditCardVisual } from './shared';
 import { CardTypeSwitch, VoucherForm } from './Vale';
 import type { VoucherCard } from '../../types';
@@ -67,24 +68,8 @@ export function CardForm({ initial, onClose, onSaved, startAs = 'credito', onSav
         </Field>
       </div>
       <div className="form-row">
-        <Field label="Dia de fechamento">
-          <select className="input" value={closingDay} onChange={(e) => setClosingDay(Number(e.target.value))}>
-            {DAYS.map((d) => (
-              <option key={d} value={d}>
-                Dia {d}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Dia de vencimento">
-          <select className="input" value={dueDay} onChange={(e) => setDueDay(Number(e.target.value))}>
-            {DAYS.map((d) => (
-              <option key={d} value={d}>
-                Dia {d}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="Dia de fechamento" value={closingDay} onChange={setClosingDay} options={DAYS.map((d) => ({ value: d, label: `Dia ${d}` }))} />
+        <SelectField label="Dia de vencimento" value={dueDay} onChange={setDueDay} options={DAYS.map((d) => ({ value: d, label: `Dia ${d}` }))} />
       </div>
       <Field label="Limite do cartão (opcional)">
         <MoneyInput cents={limit} onChange={setLimit} label="Limite do cartão" />

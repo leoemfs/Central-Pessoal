@@ -5,7 +5,9 @@ import { useStore } from '../store';
 import { go, useSubAction } from '../router';
 import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
+import { MenuList, useMenuList, type MenuRow } from '../PageMenu';
 import { ask, Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
+import { SelectInput } from '../SelectField';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HABIT_COLORS, HabitCheck, qtyText } from './Habitos';
@@ -76,8 +78,8 @@ export function blockLinkLabel(link: string, data: AppData): string {
   const [kind, ...rest] = link.split(':');
   const val = rest.join(':');
   if (kind === 'pratica') return `Prática: ${LINK_OPTIONS.find((o) => o.value === val.split(':')[0])?.label ?? val}`;
-  if (kind === 'habito') return `Hábito: ${data.habits.find((h) => h.id === val)?.name ?? 'apagado'}`;
-  if (kind === 'lista') return `Lista: ${data.lists.find((l) => l.id === val)?.name ?? 'apagada'}`;
+  if (kind === 'habito') return `Hábito: ${data.habits.find((h) => h.id === val)?.name ?? 'excluído'}`;
+  if (kind === 'lista') return `Lista: ${data.lists.find((l) => l.id === val)?.name ?? 'excluída'}`;
   return 'Livre';
 }
 
@@ -120,7 +122,9 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const { data, update } = useStore();
   const today = todayISO();
   const now = useNow();
-  const [pick, setPick] = useState(false);
+  const pop = useMenuList<'modelo'>();
+  /** Escolher um modelo no menu: marca o de hoje e troca. */
+  const modelRow = (id: string) => ({ on: modelIdFor(r, today) === id, run: () => (update(setToday(today, id)), pop.close()) });
   const r = data.rotinas;
   const model = modelFor(r, today);
   const skipped = isSkipped(r, today);
@@ -172,7 +176,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
           </>
         ) : (
           <div className="btn-row">
-            <button type="button" className="btn small" onClick={() => setPick(true)}>
+            <button type="button" className="btn small" aria-haspopup="menu" onClick={(e) => pop.open(e.currentTarget, 'modelo')}>
               <Icon name="repeat" size={14} /> Trocar o de hoje
             </button>
             {blocks.length > 0 && (
@@ -461,36 +465,19 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
         </Sheet>
       )}
 
-      {pick && (
-        <Sheet title="Trocar o modelo de hoje" onClose={() => setPick(false)}>
-          <p className="muted small">Vale só para hoje. Amanhã volta ao modelo da semana.</p>
-          <ul className="list">
-            {[...r.models.filter((m) => !m.base && !m.evento), null].map((m) => {
-              const id = m?.id ?? '';
-              const on = modelIdFor(r, today) === id;
-              return (
-                <li key={id || 'nenhum'}>
-                  <button
-                    type="button"
-                    className="row"
-                    aria-pressed={on}
-                    onClick={() => {
-                      update(setToday(today, id));
-                      setPick(false);
-                    }}
-                  >
-                    <span className="dot" style={{ background: m?.color ?? 'transparent' }} />
-                    <div className="row-body">
-                      <span className="row-title">{m ? m.name : 'Sem rotina hoje'}</span>
-                      {m && <span className="row-meta">{m.blocks.length ? nBlocks(m.blocks.length) : 'sem blocos'}</span>}
-                    </div>
-                    {on && <Icon name="check" size={18} />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </Sheet>
+      {pop.menu && (
+        <MenuList
+          anchor={pop.menu.at}
+          view="modelo"
+          label="Trocar o modelo de hoje"
+          rows={[
+            { title: 'Trocar o modelo de hoje' },
+            { text: 'Vale só para hoje. Amanhã volta ao modelo da semana.' },
+            ...r.models.filter((m) => !m.base && !m.evento).map((m): MenuRow => ({ id: m.id, dot: m.color, label: m.name, end: m.blocks.length ? nBlocks(m.blocks.length) : 'sem blocos', ...modelRow(m.id) })),
+            { id: 'nenhum', icon: 'x', label: 'Sem rotina hoje', ...modelRow('') },
+          ]}
+          onClose={pop.dismiss}
+        />
       )}
     </>
   );
@@ -749,14 +736,9 @@ function WeekTab() {
               <div className="row-body">
                 <span className="row-title">{FULL_DAY[wd]}</span>
               </div>
-              <select className="input" aria-label={`Modelo de ${FULL_DAY[wd]}`} value={r.week[wd] ?? ''} onChange={(e) => update(setWeekDay(wd, e.target.value))} style={{ maxWidth: '55%' }}>
-                <option value="">Sem rotina</option>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+              <div style={{ width: '55%' }}>
+                <SelectInput label={`Modelo de ${FULL_DAY[wd]}`} value={r.week[wd] ?? ''} onChange={(id) => update(setWeekDay(wd, id))} options={[{ value: '', label: 'Sem rotina' }, ...models.map((m) => ({ value: m.id, label: m.name }))]} />
+              </div>
             </li>
           ))}
         </ul>
@@ -849,7 +831,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
     onClose();
   }
   async function del() {
-    if (!(await ask(`Apagar o modelo "${draft.name}"?`, { text: 'Os dias que usavam ficam sem rotina.', yes: 'Apagar' }))) return;
+    if (!(await ask(`Excluir o modelo "${draft.name}"?`, { text: 'Os dias que usavam ficam sem rotina.' }))) return;
     update(deleteModel(draft.id));
     onClose();
   }
@@ -989,7 +971,7 @@ function ModelSheet({ model, onClose }: { model: DayModel; onClose: () => void }
       {error && <p className="error">{error}</p>}
       {!isNew && !draft.evento && (
         <button type="button" className="btn danger ghost" onClick={del}>
-          Apagar modelo
+          Excluir modelo
         </button>
       )}
 
@@ -1077,7 +1059,7 @@ function NightSheet({ night, onClose, onSave, onDelete }: { night: NightOption; 
             onClose();
           }}
         >
-          Apagar noite
+          Tirar noite
         </button>
       )}
       {block && (
@@ -1317,7 +1299,7 @@ function BlockSheet({ block, onClose, onSave, onDelete }: { block: RoutineBlock;
             onClose();
           }}
         >
-          Apagar bloco
+          Tirar bloco
         </button>
       )}
     </Sheet>

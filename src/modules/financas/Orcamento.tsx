@@ -213,7 +213,7 @@ function BudgetSheet({ categoryId, month, onClose }: { categoryId: string; month
         <div className="btn-row">
           {cur > 0 && (
             <button type="button" className="btn" onClick={() => save(null)}>
-              Remover
+              Tirar
             </button>
           )}
           <button type="button" className="btn primary" disabled={!(parse(text) > 0)} onClick={() => save(parse(text))}>

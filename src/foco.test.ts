@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addSession, clock, defaultFocusPrefs, elapsed, finishRun, focusByTopic, focusDays, focusMinutes, normalizeFocus, normalizeFocusPrefs, parseRun, pauseRun, pomoAt, resumeRun, startRun, syncPhases } from './foco.ts';
+import { addSession, clock, defaultFocusPrefs, elapsed, finishRun, focusByTopic, focusDays, focusMinutes, focusPrefsLabel, normalizeFocus, normalizeFocusPrefs, parseRun, pauseRun, pomoAt, resumeRun, startRun, syncPhases } from './foco.ts';
 import { emptyStudy, library, newCycle, normalizeStudy } from './estudos.ts';
 import { attributes } from './jornada/rules.ts';
 import { emptyData } from './data.ts';
@@ -118,4 +118,9 @@ test('Relógio: mm:ss e h:mm:ss', () => {
   assert.equal(clock(0), '00:00');
   assert.equal(clock(25 * MIN), '25:00');
   assert.equal(clock(61 * MIN + 5000), '1:01:05');
+});
+
+test('E98 parte 4: tempos do Pomodoro em uma linha', () => {
+  assert.equal(focusPrefsLabel(P), '25 · 5 · 15, a cada 4');
+  assert.equal(focusPrefsLabel({ focus: 50, short: 10, long: 30, rounds: 2 }), '50 · 10 · 30, a cada 2');
 });

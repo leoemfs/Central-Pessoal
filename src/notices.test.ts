@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData } from './data.ts';
-import { allNotices, badge, dismissNotices, groupNotices, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices } from './notices.ts';
+import { allNotices, badge, dismissNotices, groupNotices, metaCurta, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices } from './notices.ts';
 import { newMed } from './remedios.ts';
 import { syncRoutineAgenda } from './rotinaAgenda.ts';
 import type { AppData, Expense } from './types.ts';
@@ -146,4 +146,15 @@ test('4B: remédio acabando avisa para comprar; Comprei soma e tira o aviso; mó
   assert.equal(find(after), undefined);
   assert.equal(find({ ...d, settings: { ...d.settings, hiddenModules: ['nucleo'] } }), undefined);
   assert.equal(find({ ...d, health: { ...d.health, meds: [{ ...med, stock: null }] } }), undefined);
+});
+
+test('E78 parte 3: o detalhe curto do grupo recolhido tira o valor e o tipo da frente', () => {
+  const list = allNotices(base(), today, now);
+  const curto = (title: string) => metaCurta(list.find((n) => n.title === title)!);
+  assert.equal(curto('Conta a'), 'venceu há 3 dias');
+  assert.equal(curto('Atrasada'), 'era para ontem');
+  assert.equal(curto('Hoje'), 'hoje');
+  assert.equal(metaCurta({ kind: 'orcamento', meta: '92% usado · R$ 920,00 de R$ 1.000,00' }), '92% usado · R$ 920,00 de R$ 1.000,00');
+  assert.equal(metaCurta({ kind: 'compromisso', meta: 'Compromisso · hoje às 15:00 · Centro' }), 'hoje às 15:00 · Centro');
+  assert.equal(metaCurta({ kind: 'backup', meta: 'Seus dados ficam só neste aparelho' }), 'Seus dados ficam só neste aparelho');
 });

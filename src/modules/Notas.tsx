@@ -8,7 +8,10 @@ import type { AudioRef, BecomeKind, Note, NoteKind } from '../types';
 import { todayISO, uid } from '../utils';
 import { flushSync } from 'react-dom';
 import { afterClose, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, useBackToClose, type IconName } from '../ui';
-import { ColorDots, MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
+import { ColorDots, MenuForm, MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
+import { CategoriesSheet, countLabel, type CatGroup } from '../Categorias';
+import { moveOne } from '../categoriasRegras';
+import { putBack } from '../desfazer';
 import { abrirDoCartao } from '../abrirDoCartao';
 import { useHoldDrag } from '../holdDrag';
 import { isEditable } from '../keyboard';
@@ -286,7 +289,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     patch(sel, () => ({ archived: !back, order: topOrder(nowISO()) }));
     if (selected && sel.includes(selected.id)) closeNote();
     setSel([]);
-    notify(back ? many('Trazida de volta', 'trazidas de volta') : many('Foi para Arquivados', 'foram para Arquivados'), undefined, {
+    notify(back ? many('Desarquivada', 'desarquivadas') : many('Foi para Arquivados', 'foram para Arquivados'), undefined, {
       action: { label: 'Desfazer', fn: () => patch(before.map((n) => n.id), (n) => ({ archived: back, order: before.find((x) => x.id === n.id)!.order })) },
     });
   }
@@ -454,7 +457,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
           const on = targets.every((x) => x.tags.includes(t));
           return { icon: 'tag', label: t, on, run: () => setTag(t, !on) };
         }),
-        view === 'nova-etiqueta' ? { key: 'nova', node: <TagForm onSave={newTag} /> } : { icon: 'plus', label: 'Nova etiqueta', run: () => pop.swap('nova-etiqueta') },
+        view === 'nova-etiqueta' ? { key: 'nova', node: <MenuForm label="Nome da etiqueta" button="Criar etiqueta" maxLength={30} onSave={newTag} /> } : { icon: 'plus', label: 'Nova etiqueta', run: () => pop.swap('nova-etiqueta') },
         { icon: 'list', label: 'Editar etiquetas', run: () => act(() => setCats(true)) },
       ];
     }
@@ -492,13 +495,13 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
     if (view === 'lista') {
       return [
         { back: 'Lista de que tipo?', run: () => pop.swap('virar') },
-        ...data.listCategories.map((c): MenuRow => ({ icon: 'cart', label: c.name, run: () => act(() => become('lista', { categoryId: c.id })) })),
+        ...data.listCategories.map((c): MenuRow => ({ icon: c.icon as IconName, label: c.name, run: () => act(() => become('lista', { categoryId: c.id })) })),
       ];
     }
     const k = targets.length;
     return [
       { title: k > 1 ? `Excluir ${k} ${mode === 'ideias' ? 'ideias' : mode === 'notas' ? 'notas' : 'arquivadas'}?` : targets[0]?.kind === 'ideia' ? 'Excluir esta ideia?' : 'Excluir esta nota?' },
-      ...(targets.some((x) => x.audios?.length) ? [{ text: 'O áudio também é apagado deste aparelho e do seu Google Drive.' }] : []),
+      ...(targets.some((x) => x.audios?.length) ? [{ text: 'O áudio também some deste aparelho e do seu Google Drive.' }] : []),
       { icon: 'trash', label: 'Excluir', danger: true, run: () => act(() => removeNotes(targets)) },
       { icon: 'x', label: 'Cancelar', run: () => (fromMore.current ? pop.swap('mais') : pop.close()) },
     ];
@@ -597,7 +600,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               <button type="submit" className="btn primary small" disabled={!quick.trim()}>Anotar</button>
             </form>
           )}
-          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. Abra uma para trazer de volta.</p>}
+          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. Abra ou segure uma para desarquivar.</p>}
           {total === 0 ? (
             <Empty>{emptyText}</Empty>
           ) : (
@@ -794,7 +797,7 @@ function BecameBanner({ note }: { note: Note }) {
     <div className="note-became">
       <span>
         <Icon name="check" size={16} /> <strong>{BECOME[b.kind].done}</strong>
-        <span className="muted small"> · {to ? BECOME[b.kind].where : `foi apagada em ${BECOME[b.kind].where}`}</span>
+        <span className="muted small"> · {to ? BECOME[b.kind].where : `foi excluída em ${BECOME[b.kind].where}`}</span>
       </span>
       {to && (
         <button type="button" className="btn primary small" onClick={() => go(to)}>
@@ -809,7 +812,7 @@ const TRANSFORM_OPTIONS: { kind: BecomeKind; icon: IconName }[] = [
   { kind: 'tarefa', icon: 'tasks' },
   { kind: 'compromisso', icon: 'calendar' },
   { kind: 'notebook', icon: 'cap' },
-  { kind: 'lista', icon: 'cart' },
+  { kind: 'lista', icon: 'listChecks' },
   { kind: 'meta', icon: 'target' },
 ];
 
@@ -854,79 +857,35 @@ function DatedSheet({ note, kind, onClose, onDone }: { note: Note; kind: 'tarefa
   );
 }
 
-/** M92: nome da etiqueta nova, dentro do próprio menu. */
-function TagForm({ onSave }: { onSave: (name: string) => void }) {
-  const [name, setName] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus({ preventScroll: true }), []);
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    const v = name.trim();
-    if (v) onSave(v);
-  };
-  return (
-    <form className="menu-form" onSubmit={save}>
-      <input ref={input} value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="Nome" aria-label="Nome da etiqueta" autoComplete="off" enterKeyHint="done" />
-      <button type="submit" aria-label="Criar etiqueta"><Icon name="check" size={20} /></button>
-    </form>
-  );
-}
-
 /** M92: as etiquetas de Notas e Ideias, uma lista só: criar, renomear e apagar. */
 function TagsSheet({ onClose }: { onClose: () => void }) {
   const { data, update } = useStore();
   const names = data.settings.noteTags;
-  const [value, setValue] = useState('');
-  const setNames = (next: string[], notes?: (n: Note[]) => Note[]) => update((d) => ({ ...d, notes: notes ? notes(d.notes) : d.notes, settings: { ...d.settings, noteTags: next } }));
-  const taken = (name: string, but = '') => names.some((n) => n !== but && sameTag(n, name));
+  const setNames = (next: (names: string[]) => string[], notes?: (n: Note[]) => Note[]) => update((d) => ({ ...d, notes: notes ? notes(d.notes) : d.notes, settings: { ...d.settings, noteTags: next(d.settings.noteTags) } }));
+  const using = (name: string) => data.notes.filter((n) => n.tags.includes(name)).map((n) => n.id);
 
-  function add(e: FormEvent) {
-    e.preventDefault();
-    const name = value.trim();
-    if (!name) return;
-    if (taken(name)) return notify('Essa já existe');
-    setNames([...names, name]);
-    setValue('');
-  }
   function drop(name: string) {
-    const had = data.notes.filter((n) => n.tags.includes(name)).map((n) => n.id);
-    setNames(names.filter((n) => n !== name), (ns) => dropTag(ns, name));
-    notify('Etiqueta apagada', had.length ? `Saiu de ${had.length} ${had.length > 1 ? 'notas, que continuam guardadas' : 'nota, que continua guardada'}.` : undefined, {
-      action: {
-        label: 'Desfazer',
-        fn: () => update((d) => ({ ...d, notes: d.notes.map((n) => (had.includes(n.id) ? { ...n, ...putTag(n, name, true) } : n)), settings: { ...d.settings, noteTags: d.settings.noteTags.includes(name) ? d.settings.noteTags : [...d.settings.noteTags, name] } })),
-      },
+    const had = using(name);
+    const at = names.indexOf(name);
+    setNames((all) => all.filter((n) => n !== name), (ns) => dropTag(ns, name));
+    notify('Etiqueta excluída', had.length ? `Saiu de ${had.length} ${had.length > 1 ? 'notas, que continuam guardadas' : 'nota, que continua guardada'}.` : undefined, {
+      action: { label: 'Desfazer', fn: () => setNames((all) => putBack(all, name, at), (ns) => ns.map((n) => (had.includes(n.id) ? { ...n, ...putTag(n, name, true) } : n))) },
     });
   }
 
-  return (
-    <Sheet title="Etiquetas" onClose={onClose}>
-      <p className="muted small" style={{ margin: '0 0 10px' }}>Valem para notas e ideias. Uma nota pode ter mais de uma.</p>
-      <ul className="cat-names">
-        {names.map((name) => (
-          <li key={name}>
-            <input
-              className="input"
-              defaultValue={name}
-              aria-label={`Renomear ${name}`}
-              maxLength={30}
-              onBlur={(e) => {
-                const to = e.target.value.trim();
-                if (!to || to === name) { e.target.value = name; return; }
-                if (taken(to, name)) { e.target.value = name; notify('Essa já existe'); return; }
-                setNames(names.map((n) => (n === name ? to : n)), (ns) => renameTag(ns, name, to));
-              }}
-            />
-            <IconButton icon="trash" label={`Apagar ${name}`} tone="danger" onClick={() => drop(name)} />
-          </li>
-        ))}
-      </ul>
-      <form className="cat-add" onSubmit={add}>
-        <input className="input" id="tag-add" placeholder="Ex.: Receitas, Viagem" value={value} maxLength={30} onChange={(e) => setValue(e.target.value)} aria-label="Nova etiqueta" />
-        <button type="submit" className="btn soft small" disabled={!value.trim()}><Icon name="plus" size={16} /> Criar</button>
-      </form>
-    </Sheet>
-  );
+  const group: CatGroup = {
+    word: 'etiqueta',
+    rows: names.map((name) => ({ id: name, name, icon: 'tag', meta: using(name).length ? countLabel(using(name).length, 'nota', 'notas') : 'Sem notas' })),
+    maxLength: 30,
+    create: (name) => setNames((all) => [...all, name]),
+    rename: (from, to) => setNames((all) => all.map((n) => (n === from ? to : n)), (ns) => renameTag(ns, from, to)),
+    move: (name, dir) => setNames((all) => moveOne(all, all.indexOf(name), dir)),
+    remove: (name) => {
+      const n = using(name).length;
+      return { text: n ? `Ela sai de ${n} ${n > 1 ? 'notas, que continuam guardadas' : 'nota, que continua guardada'}.` : 'Nenhuma nota usa esta etiqueta.', run: () => drop(name) };
+    },
+  };
+  return <CategoriesSheet title="Etiquetas" hint="Valem para notas e ideias. Uma nota pode ter mais de uma." groups={[group]} onClose={onClose} />;
 }
 
 /** O voltar do celular fecha a camada de cima (a nota em tela cheia ou as marcadas), sem sair da tela. */
@@ -948,7 +907,7 @@ function SelBar({ notes, mode, onClose, onPin, onMenu, onArchive }: { notes: Not
         <IconButton icon="bell" menu label="Lembrar mais tarde" onClick={(e) => onMenu(e.currentTarget, 'sino')} />
         <IconButton icon="palette" menu label="Cor" onClick={(e) => onMenu(e.currentTarget, 'cor')} />
         <IconButton icon="tag" menu label="Etiquetas" onClick={(e) => onMenu(e.currentTarget, 'etiquetas')} />
-        <IconButton icon="archive" label={mode === 'arquivados' ? 'Trazer de volta' : 'Arquivar'} active={mode === 'arquivados'} onClick={onArchive} />
+        <IconButton icon="archive" label={mode === 'arquivados' ? 'Desarquivar' : 'Arquivar'} active={mode === 'arquivados'} onClick={onArchive} />
         <IconButton icon="trash" menu label="Excluir" onClick={(e) => onMenu(e.currentTarget, 'excluir')} />
       </span>
     </div>

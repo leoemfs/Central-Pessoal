@@ -20,7 +20,7 @@ import { ExportPage } from './Exportar';
 import { ArquivoPage } from './Arquivo';
 import { MusicasPage } from './Musicas';
 import { TutorialCard, TutorialSheet } from './Tutorial';
-import { usePageMenu } from '../../PageMenu';
+import { moduleSettingsAction, usePageMenu } from '../../PageMenu';
 import { cleanAddress } from '../../router';
 import { Cols } from '../../Cols';
 
@@ -138,6 +138,7 @@ function Home() {
     { id: 'arquivo', label: 'Exportar e importar Estudos', icon: 'swap', run: () => go('estudos/arquivo') },
     { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
     study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
+    moduleSettingsAction('estudos'),
   ]);
   const courses = useMemo(() => listCourses(study).length, [study]);
   const today = todayISO();
@@ -251,7 +252,7 @@ function Home() {
     { id: 'tutorial', label: 'Como usar Estudos', node: <TutorialCard /> },
     { id: 'importar', label: 'Importar um curso', node: <CourseCta /> },
     { id: 'continuar', label: 'Continuar o último notebook', node: lastNb && (
-        <a className="tile" href={`#/estudos/notebook/${lastNb.id}`}>
+        <a className="tile" href={`#/estudos/notebook/${lastNb.id}`} data-abre>
           <NbTile nb={lastNb} size={22} />
           <span className="tile-text">
             <strong>Continuar: {lastNb.name}</strong>

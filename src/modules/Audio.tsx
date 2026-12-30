@@ -510,8 +510,8 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
     setRevisar({ campo: 'Nome', nome: audioTitle(new Date()) });
     setGravar(true);
   };
-  async function tira(a: AudioRef) {
-    if (await ask(`Tirar "${a.name || 'Áudio'}"?`, { text: 'O áudio é apagado deste aparelho e do seu Google Drive.', yes: 'Tirar' })) onChange((l) => l.filter((x) => x.id !== a.id), `Áudio tirado: ${a.name || 'Áudio'}`);
+  function tira(a: AudioRef) {
+    onChange((l) => l.filter((x) => x.id !== a.id), `Áudio excluído: ${a.name || 'Áudio'}`);
   }
   return (
     <section className="card">
@@ -527,8 +527,8 @@ export function AudiosCard({ audios, onChange }: { audios: AudioRef[]; onChange:
                 <span>{a.name || 'Áudio'}</span>
                 <PageMenuButton
                   label={`Mais opções de ${a.name || 'Áudio'}`}
-                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'tirar', label: 'Tirar', icon: 'trash' }]}
-                  onPick={(id) => (id === 'nome' ? setNome({ id: a.id, name: a.name }) : void tira(a))}
+                  items={[{ id: 'nome', label: 'Mudar o nome', icon: 'edit' }, { id: 'excluir', label: 'Excluir', icon: 'trash', danger: true, ask: { title: `Excluir "${a.name || 'Áudio'}"?`, text: 'O áudio some deste aparelho e do seu Google Drive.' } }]}
+                  onPick={(id) => (id === 'nome' ? setNome({ id: a.id, name: a.name }) : tira(a))}
                 />
               </div>
               <AudioPlayer audio={a} label={a.name || 'Áudio'} />
@@ -595,7 +595,7 @@ export function AudioField({ audios, novo, onNovo, onTirar }: { audios: AudioRef
       {audios.map((a) => (
         <div key={a.id} className="au-edit">
           {novo?.ref.id === a.id ? url && <AudioPlayer audio={a} src={url} /> : <AudioPlayer audio={a} />}
-          <IconButton icon="trash" label="Tirar o áudio" tone="danger" onClick={() => onTirar(a.id)} />
+          <IconButton icon="trash" label="Excluir o áudio" tone="danger" onClick={() => onTirar(a.id)} />
         </div>
       ))}
       {!audios.length && (

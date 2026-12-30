@@ -5,6 +5,7 @@ import { adjustVoucherBalance, newVoucher, VOUCHER_COLORS, voucherStatus } from 
 import type { VoucherCard } from '../../types';
 import { formatDMY, formatMoney, monthKey, todayISO } from '../../utils';
 import { ask, Empty, Field, Icon, MoneyInput, notify, Pill, Segmented, Sheet, Toggle } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { CreditCardVisual, useCategoryOf } from './shared';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -92,15 +93,7 @@ export function VoucherForm({ initial, onClose, onSaved, onType }: { initial?: V
           <Field label="Valor da recarga">
             <MoneyInput cents={amount} onChange={setAmount} label="Valor da recarga" />
           </Field>
-          <Field label="Dia em que cai">
-            <select className="input" value={day} onChange={(e) => setDay(Number(e.target.value))}>
-              {DAYS.map((d) => (
-                <option key={d} value={d}>
-                  Dia {d}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Dia em que cai" value={day} onChange={setDay} options={DAYS.map((d) => ({ value: d, label: `Dia ${d}` }))} />
         </div>
       )}
       <div className="field">

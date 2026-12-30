@@ -4,12 +4,13 @@ import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
 import { usePageMenu } from '../PageMenu';
 import type { Nap, SleepEntry, SleepFeel } from '../types';
+import { napBack, sleepBack } from '../desfazer';
 import { addDays as addDaysISO, formatDate, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { go } from '../router';
 import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
-import { Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
+import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Habit, Medicine } from '../types';
 import {
@@ -299,15 +300,15 @@ export function SleepSheet({ day, onClose }: { day: string; onClose: () => void 
             {(data.health.naps[day] ?? []).map((n, i) => (
               <li key={`${n.start}-${i}`} className="row">
                 <span className="row-body tabular">{n.start} → {n.end} · {fmtNap(napLength(n))}</span>
-                <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => update(removeNap(day, i))}><Icon name="trash" size={16} /></button>
+                <button type="button" className="btn ghost small" aria-label={`Excluir o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo excluído', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
               </li>
             ))}
           </ul>
         </div>
       )}
       {existing && (
-        <button type="button" className="btn soft block danger" onClick={() => { update(removeSleep(day)); onClose(); }}>
-          Apagar este registro
+        <button type="button" className="btn soft block danger" onClick={() => { update(removeSleep(day)); notify('Noite excluída', `${existing.bed} → ${existing.wake}`, { action: { label: 'Desfazer', fn: () => update(sleepBack(day, existing)) } }); onClose(); }}>
+          Excluir este registro
         </button>
       )}
     </Sheet>
@@ -623,7 +624,7 @@ function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
             <li key={`${n.start}-${i}`} className="row">
               <span className="tile-icon small"><Icon name="sun" size={18} /></span>
               <span className="row-body tabular">Cochilo {n.start} → {n.end} · {fmtNap(napLength(n))}</span>
-              <button type="button" className="btn ghost small" aria-label={`Apagar o cochilo das ${n.start}`} onClick={() => update(removeNap(day, i))}><Icon name="trash" size={16} /></button>
+              <button type="button" className="btn ghost small" aria-label={`Excluir o cochilo das ${n.start}`} onClick={() => { update(removeNap(day, i)); notify('Cochilo excluído', `${n.start} → ${n.end}`, { action: { label: 'Desfazer', fn: () => update(napBack(day, n)) } }); }}><Icon name="trash" size={16} /></button>
             </li>
           ))}
         </ul>
@@ -830,6 +831,13 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
     notify(isNew ? 'Plano criado' : 'Plano salvo', p.name);
     onClose();
   };
+  const erase = async () => {
+    const next = data.health.diet.activeId === p.id ? data.health.diet.plans.find((x) => x.id !== p.id) : null;
+    if (!(await ask(`Excluir "${initial.name}"?`, { text: `As refeições dele somem, e não dá para desfazer. As marcações antigas continuam no Histórico.${next ? ` O plano em uso passa a ser "${next.name}".` : ''}` }))) return;
+    update(removePlan(p.id));
+    notify('Plano excluído');
+    onClose();
+  };
   return (
     <Sheet title={isNew ? 'Novo plano de dieta' : 'Editar plano'} size="wide" onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <Field label="Nome do plano">
@@ -918,8 +926,8 @@ function PlanEditor({ initial, onClose }: { initial: DietPlan; onClose: () => vo
       </button>
       {pickMeal && <RecipePicker meal={pickMeal} onToggle={(id) => setMeal(pickMeal.id, toggleRecipe(pickMeal, id))} onClose={() => setPicker(null)} />}
       {!isNew && (
-        <button type="button" className="btn soft block danger" onClick={() => { update(removePlan(p.id)); notify('Plano apagado', 'As marcações antigas continuam no Histórico.'); onClose(); }}>
-          Apagar este plano
+        <button type="button" className="btn soft block danger" onClick={erase}>
+          Excluir este plano
         </button>
       )}
     </Sheet>
@@ -1255,6 +1263,13 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
   const setCycle = (patch: Partial<NonNullable<Medicine['cycle']>>) => setM({ ...m, cycle: { ...(m.cycle ?? DEFAULT_CYCLE), ...patch } });
   const total = totalDoses(preview);
   const duration: 'continuo' | 'dias' | 'data' = m.forDays ? 'dias' : m.end ? 'data' : 'continuo';
+  const erase = async () => {
+    const live = m.end === null || m.end >= today;
+    if (!(await ask(`Excluir "${initial.name}"?`, { text: `O histórico das doses some junto, e não dá para desfazer.${live ? ' Para guardar o histórico, use "Encerrar hoje".' : ''}` }))) return;
+    update(removeMed(m.id));
+    notify('Remédio excluído');
+    onClose();
+  };
   return (
     <Sheet size={isNew ? 'two' : 'side'} item={`remedio:${m.id}`} dirty={dirty} title={isNew ? 'Novo remédio' : 'Editar remédio'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <div className="sheet-cols">
@@ -1396,7 +1411,7 @@ function MedSheet({ initial, onClose }: { initial: Medicine; onClose: () => void
           {(m.end === null || m.end >= today) && (
             <button type="button" className="btn soft" onClick={() => { update(endMed(m.id, today)); notify('Tratamento encerrado', `${m.name} sai do Hoje a partir de amanhã.`); onClose(); }}>Encerrar hoje</button>
           )}
-          <button type="button" className="btn soft danger" onClick={() => { update(removeMed(m.id)); notify('Remédio apagado', 'Ele sai do Hoje e do Histórico. Para guardar o histórico, use "Encerrar hoje".'); onClose(); }}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1540,6 +1555,12 @@ function ApptSheet({ initial, onClose, onRoutine }: { initial: Appointment; onCl
     notify(isNew ? 'Consulta salva' : 'Consulta atualizada', a.date && !a.done ? 'Já está na Agenda.' : apptTitle(a));
     onClose();
   };
+  const erase = async () => {
+    if (!(await ask(`Excluir "${apptTitle(initial)}"?`, { text: initial.date && !initial.done ? 'Sai da Agenda também, e não dá para desfazer.' : 'Não dá para desfazer.' }))) return;
+    update(removeAppt(a.id, today));
+    notify('Excluído', apptTitle(initial));
+    onClose();
+  };
   return (
     <Sheet size="side" item={`consulta:${a.id}`} dirty={retorno || !!exams.trim() || JSON.stringify(a) !== JSON.stringify(initial)} title={isNew ? 'Nova consulta ou exame' : apptTitle(initial)} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <div className="field">
@@ -1619,7 +1640,7 @@ function ApptSheet({ initial, onClose, onRoutine }: { initial: Appointment; onCl
           {a.routineId && routines.find((r) => r.id === a.routineId) && (
             <button type="button" className="btn soft" onClick={() => onRoutine(routines.find((r) => r.id === a.routineId)!)}>Ver check-up</button>
           )}
-          <button type="button" className="btn soft danger" onClick={() => { update(removeAppt(a.id, today)); notify('Consulta apagada', 'Saiu também da Agenda.'); onClose(); }}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1636,6 +1657,12 @@ function RoutineSheet({ initial, onClose, onBook }: { initial: CheckupRoutine; o
   const save = () => {
     update(saveRoutine(final(), today));
     notify(isNew ? 'Check-up cadastrado' : 'Check-up salvo', `${final().label} a cada ${intervalText(r.months)}`);
+    onClose();
+  };
+  const erase = async () => {
+    if (!(await ask(`Excluir "${initial.label}"?`, { text: 'O app para de lembrar quando marcar de novo. As consultas já anotadas continuam no histórico.' }))) return;
+    update(removeRoutine(r.id, today));
+    notify('Check-up excluído');
     onClose();
   };
   return (
@@ -1660,7 +1687,7 @@ function RoutineSheet({ initial, onClose, onBook }: { initial: CheckupRoutine; o
       {!isNew && (
         <div className="btn-row">
           {st.state !== 'marcado' && <button type="button" className="btn primary" onClick={() => { update(saveRoutine(final(), today)); onBook(final()); }}>Marcar consulta</button>}
-          <button type="button" className="btn soft danger" onClick={() => { update(removeRoutine(r.id, today)); notify('Check-up apagado', 'As consultas continuam no histórico.'); onClose(); }}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={erase}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -1786,6 +1813,12 @@ function BodySheet({ initial, onClose }: { initial: BodyEntry; onClose: () => vo
     notify(isNew ? 'Medição salva' : 'Medição atualizada');
     onClose();
   };
+  const erase = async () => {
+    if (!(await ask(`Excluir a medição de ${formatDate(initial.date)}?`, { text: 'Os valores deste dia saem do gráfico, e não dá para desfazer.' }))) return;
+    update(removeBodyEntry(initial.id));
+    notify('Medição excluída');
+    onClose();
+  };
   return (
     <Sheet title={isNew ? 'Nova medição' : 'Editar medição'} onClose={onClose} footer={<button type="button" className="btn primary block" onClick={save}>Salvar</button>}>
       <Field label="Dia">
@@ -1799,7 +1832,7 @@ function BodySheet({ initial, onClose }: { initial: BodyEntry; onClose: () => vo
         ))}
       </div>
       {!isNew && (
-        <button type="button" className="btn soft block danger" onClick={() => { update(removeBodyEntry(initial.id)); onClose(); }}>Apagar esta medição</button>
+        <button type="button" className="btn soft block danger" onClick={erase}>Excluir esta medição</button>
       )}
     </Sheet>
   );

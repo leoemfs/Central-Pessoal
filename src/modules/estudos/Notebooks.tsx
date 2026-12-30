@@ -5,7 +5,8 @@ import { useListView } from '../../listView';
 import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPageParent, setTopicStatus, topicState, touch, trackPath } from '../../estudos';
 import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
-import { Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { afterClose, ask, Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { countNodes } from '../../mapas';
 import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
@@ -16,7 +17,7 @@ import { addAsk, addEasy, addQuestions, saveExplain, saveFix, type AskKind } fro
 import { activateQuestions, concludePage, isActive } from '../../revisar';
 import { useNotebookIndex } from './Indice';
 import { MapThumb } from './Mapas';
-import { NbCatSheets, type NbCatSheet } from './NotebooksCats';
+import { useNbCats } from './NotebooksCats';
 import { AnexosCard } from '../Anexos';
 import { AudiosCard } from '../Audio';
 import { Cols } from '../../Cols';
@@ -32,12 +33,12 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
   const { study, set } = useStudy();
   const [nb, setNb] = useState(false);
   const [filter, setFilter] = useState('todos');
-  const [sheet, setSheet] = useState<NbCatSheet | null>(null);
+  const cats = useNbCats();
   const view = useListView('notebooks');
   usePageMenu([study.notebooks.length > 0 && view.action]);
   // As categorias desta tela ficam por último no +.
   useEffect(() => {
-    setExtra([{ label: 'Categorias dos notebooks', hint: 'As prateleiras desta tela', icon: 'tag', run: () => setSheet({ kind: 'cats' }), cats: true }]);
+    setExtra([{ label: 'Categorias dos notebooks', hint: 'As prateleiras desta tela', icon: 'tag', run: () => afterClose(cats.open), cats: true }]);
     return () => setExtra(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,7 +54,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
         {items.map((n) => {
           const { hex, icon } = coverOf(n);
           return (
-            <a key={n.id} className="card nb-card" href={`#/estudos/notebook/${n.id}`}>
+            <a key={n.id} className="card nb-card" href={`#/estudos/notebook/${n.id}`} data-abre>
               <span className={`nb-cover${hex ? '' : ' plain'}`} style={hex ? { ['--nb' as string]: hex } : undefined}>
                 <Icon name={icon as IconName} size={30} />
               </span>
@@ -70,7 +71,7 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
         <ul className="list">
           {items.map((n) => (
             <li key={n.id}>
-              <a className="row" href={`#/estudos/notebook/${n.id}`}>
+              <a className="row" href={`#/estudos/notebook/${n.id}`} data-abre>
                 <NbTile nb={n} />
                 <div className="row-body">
                   <span className="row-title">{n.name}</span>
@@ -119,17 +120,17 @@ export function NotebooksPage({ setExtra }: { setExtra: (x: Extra | undefined) =
                 <span className="pill">{s.items.length}</span>
               </button>
               {s.cat !== null && (
-                <button type="button" className="icon-btn st-quiet" onClick={() => setSheet({ kind: 'menu', name: s.cat! })} aria-label={`Opções de ${s.name}`}>
+                <button type="button" className="icon-btn st-quiet" onClick={(e) => cats.menu.open(e.currentTarget, s.cat!)} aria-label={`Opções de ${s.name}`} aria-haspopup="menu">
                   <Icon name="more" size={20} />
                 </button>
               )}
             </div>
-            {s.open && (s.items.length ? content(s.items) : <p className="muted small nb-shelf-empty">Categoria vazia. Toque em ⋯ › Pôr ou tirar notebooks.</p>)}
+            {s.open && (s.items.length ? content(s.items) : <p className="muted small nb-shelf-empty">Categoria vazia. Toque em ⋯ › Pôr ou tirar.</p>)}
           </section>
         ))
       )}
       {nb && <NotebookSheet onClose={() => setNb(false)} />}
-      {sheet && <NbCatSheets sheet={sheet} setSheet={setSheet} />}
+      {cats.node}
     </>
   );
 }
@@ -409,7 +410,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           {pageMaps.length ? (
             <div className="st-map-grid">
               {pageMaps.map((x) => (
-                <a key={x.id} className="st-map-card" href={`#/estudos/mapa/${x.id}`}>
+                <a key={x.id} className="st-map-card" href={`#/estudos/mapa/${x.id}`} data-abre>
                   <MapThumb root={x.root} name={x.name} />
                   <span className="st-map-card-text">
                     <strong>{x.name}</strong>
@@ -641,7 +642,7 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
           <ul className="list">
             {maps.map((m) => (
               <li key={m.id}>
-                <a className="row" href={`#/estudos/mapa/${m.id}`}>
+                <a className="row" href={`#/estudos/mapa/${m.id}`} data-abre>
                   <span className="tile-icon st-green">
                     <Icon name="mindmap" size={18} />
                   </span>
@@ -685,7 +686,6 @@ export function NotebookPage({ id, pageId, setExtra }: { id: string; pageId: str
 function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { notebook: StudyNotebook; page: StudyPage | null; parentId: string | null; onClose: () => void; onSave: (name: string, parentId: string | null) => void; onDelete?: () => void }) {
   const [name, setName] = useState(page?.name ?? '');
   const [parent, setParent] = useState(parentId ?? '');
-  const [confirm, setConfirm] = useState(false);
   const kids = page ? notebook.pages.filter((p) => p.parentId === page.id).length : 0;
   const tops = notebook.pages.filter((p) => !p.parentId && p.id !== page?.id);
   return (
@@ -698,13 +698,13 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
             <button
               type="button"
               className="btn danger"
-              onClick={() => {
-                if (!confirm) return setConfirm(true);
+              onClick={async () => {
+                if (!(await ask(page?.name ? `Excluir "${page.name}"?` : 'Excluir esta página?', { text: `${kids ? `${plural(kids, 'subpágina some', 'subpáginas somem')} junto` : 'O que está escrito nela some'}, e não dá para desfazer.` }))) return;
                 onDelete();
                 onClose();
               }}
             >
-              {confirm ? (kids ? `Excluir com ${plural(kids, 'subpágina', 'subpáginas')}` : 'Confirmar exclusão') : 'Excluir'}
+              Excluir
             </button>
           )}
           <button
@@ -726,16 +726,14 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Verbos irregulares, Projeto prático…" autoFocus />
         </Field>
         {tops.length > 0 && (
-          <Field label="Onde fica" hint={kids ? 'Esta página tem subpáginas, por isso fica como página principal.' : 'Uma subpágina fica dentro de uma página principal.'}>
-            <select className="input" value={parent} disabled={kids > 0} onChange={(e) => setParent(e.target.value)}>
-              <option value="">Página principal</option>
-              {tops.map((p) => (
-                <option key={p.id} value={p.id}>
-                  Dentro de: {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField
+            label="Onde fica"
+            hint={kids ? 'Esta página tem subpáginas, por isso fica como página principal.' : 'Uma subpágina fica dentro de uma página principal.'}
+            value={parent}
+            disabled={kids > 0}
+            onChange={setParent}
+            options={[{ value: '', label: 'Página principal' }, ...tops.map((p) => ({ value: p.id, label: `Dentro de: ${p.name}` }))]}
+          />
         )}
       </div>
     </Sheet>

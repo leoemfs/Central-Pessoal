@@ -1,8 +1,10 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon, useBackToClose, type IconName } from './ui';
+import { CategoryBadge, Icon, useBackToClose, type IconName } from './ui';
 import { isEditable } from './keyboard';
-import type { MenuEntry } from './menuItems';
+import { fieldMenuSide, fieldMenuWidth, type MenuEntry } from './menuItems';
+import { navigate } from './router';
+import { moduleSettingsLabel, moduleSettingsPath, type SettingsModule } from './settingsPages';
 import { NOTE_COLORS } from './noteColors';
 
 /**
@@ -11,6 +13,11 @@ import { NOTE_COLORS } from './noteColors';
  */
 export interface PageAction extends MenuEntry {
   run: () => void;
+}
+
+/** E98 parte 4: "Ajustes de X" no ⋮ do módulo, por último entre as ações da tela. Abre direto no bloco dele em Configurações. */
+export function moduleSettingsAction(m: SettingsModule): PageAction {
+  return { id: 'ajustes-modulo', label: moduleSettingsLabel(m), icon: 'settings', run: () => navigate(moduleSettingsPath(m)) };
 }
 
 const owners = new Map<number, PageAction[]>();
@@ -54,6 +61,8 @@ export function useCurrentPageMenu(): PageAction[] {
 /** Botão ⋮ e a lista de opções. `tip`: mostra uma vez o balão "Mais opções aqui". */
 export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais opções', className = '', size }: { label?: string; className?: string; size?: number; items: MenuEntry[]; onPick: (id: string) => void; tip?: boolean; onTipSeen?: () => void }) {
   const [open, setOpen] = useState(false);
+  /** A opção que está perguntando antes de fazer (`ask`), no mesmo menu. */
+  const [asking, setAsking] = useState<MenuEntry | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const [tipOn, setTipOn] = useState(false);
   /** Hora em que o menu fechou: o toque no ⋮ que fecha o menu não pode abri-lo de novo (C22). */
@@ -78,6 +87,7 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
       onTipSeen?.();
     }
     if (!open && Date.now() - closedAt.current < 500) return;
+    setAsking(null);
     setOpen((v) => !v);
   }
   /** Fecha o menu e só depois faz a ação (o voltar do menu termina antes de abrir outra tela ou janela). */
@@ -93,13 +103,23 @@ export function PageMenuButton({ items, onPick, tip, onTipSeen, label = 'Mais op
     window.setTimeout(run, 400);
     close();
   }
+  const q = asking?.ask;
+  const rows = (): MenuRow[] =>
+    q
+      ? [{ title: q.title }, ...(q.text ? [{ text: q.text }] : []), { icon: 'trash', label: q.yes ?? 'Excluir', danger: true, run: () => pick(asking.id) }, { icon: 'x', label: 'Cancelar', run: () => setAsking(null) }]
+      : items.map((it) => ({ id: it.id, icon: it.icon as IconName, label: it.label, danger: it.danger, run: () => (it.ask ? setAsking(it) : pick(it.id)) }));
   return (
     <>
       <button ref={btn} type="button" className={`icon-btn page-menu-btn${open ? ' on' : ''} ${className}`} onClick={toggle} aria-label={label} aria-haspopup="menu" aria-expanded={open}>
         <Icon name="moreV" size={size} />
       </button>
       {tipOn && !open && <MenuTip anchor={btn.current} />}
-      {open && <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={close} />}
+      {open &&
+        (items.some((i) => i.ask) ? (
+          <MenuList anchor={btn.current} view={q ? 'pergunta' : 'mais'} rows={rows()} label={label} onClose={close} />
+        ) : (
+          <MenuPop anchor={btn.current} items={items} onPick={pick} onClose={close} />
+        ))}
     </>
   );
 }
@@ -121,6 +141,14 @@ function place(anchor: HTMLElement | null, rows = 0, width = WIDTH) {
   return { top: r.bottom + 6, maxHeight: Math.max(180, window.innerHeight - r.bottom - 14), ...side };
 }
 
+/** E99: a lista de um campo do formulário: colada nele e da largura dele (`fieldMenuWidth`), embaixo ou em cima (`fieldMenuSide`). */
+function placeCampo(anchor: HTMLElement | null, rows: number) {
+  const r = anchor?.getBoundingClientRect();
+  if (!r) return { top: 60, right: 8 };
+  const { up, room } = fieldMenuSide(r, window.innerHeight, rows);
+  return { ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }), maxHeight: room, ...fieldMenuWidth(r, window.innerWidth) };
+}
+
 function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
   return createPortal(
     <div className="page-menu-tip" style={place(anchor)} role="status">
@@ -130,11 +158,55 @@ function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
   );
 }
 
+/**
+ * O toque fora só fecha o menu. Ele some já ao encostar o dedo, então o clique desse mesmo toque cairia no que está
+ * embaixo (ex.: "Feita" de outro aviso). Só passa para outro botão de menu, que abre no lugar deste.
+ */
+function onlyClose() {
+  const stop = (e: MouseEvent) => {
+    off();
+    if ((e.target as Element | null)?.closest?.('[aria-haspopup="menu"]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const off = () => {
+    window.removeEventListener('click', stop, true);
+    window.removeEventListener('pointerdown', off, true);
+    window.clearTimeout(t);
+  };
+  window.addEventListener('click', stop, true);
+  window.addEventListener('pointerdown', off, true);
+  const t = window.setTimeout(off, 700);
+}
+
+/** E99: na lista de um campo, as setas do teclado, Home e End andam pelas opções, como na lista do computador. */
+function andar(key: string, box: HTMLElement): boolean {
+  const all = [...box.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+  const at = all.indexOf(document.activeElement as HTMLButtonElement);
+  const to = key === 'ArrowDown' ? Math.min(at + 1, all.length - 1) : key === 'ArrowUp' ? Math.max(at - 1, 0) : key === 'Home' ? 0 : key === 'End' ? all.length - 1 : null;
+  if (to === null) return false;
+  all[to]?.focus();
+  return true;
+}
+
 /** A janelinha colada no botão: fecha ao tocar fora, ao rolar, com Esc ou com o voltar do celular. */
-function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, ...rest }: { anchor: HTMLElement | null; rows?: number; width?: number; box?: RefObject<HTMLDivElement | null>; className?: string; onClose: () => void; children: ReactNode; role: string; 'aria-label'?: string; onMouseDown?: (e: ReactMouseEvent) => void }) {
+function Pop({ anchor, rows = 0, width, campo, box, className = '', onClose, children, ...rest }: { anchor: HTMLElement | null; rows?: number; width?: number; campo?: boolean; box?: RefObject<HTMLDivElement | null>; className?: string; onClose: () => void; children: ReactNode; role: string; 'aria-label'?: string; onMouseDown?: (e: ReactMouseEvent) => void }) {
   const own = useRef<HTMLDivElement>(null);
   const ref = box ?? own;
   useBackToClose(onClose);
+  // O lugar é medido ao abrir e quando a lista ou a tela mudam de tamanho: a linha do botão pode andar (Subir, Descer) com o menu parado.
+  const [turn, again] = useReducer((n: number) => n + 1, 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const at = useMemo(() => (campo ? placeCampo(anchor, rows) : { ...place(anchor, rows, width), width }), [anchor, rows, width, campo, turn]);
+  useEffect(() => {
+    // Teclado abrindo ou fechando dentro de uma janela: ela encolhe, então o botão volta para a vista e o menu vai atrás dele.
+    const onResize = () => {
+      if (anchor?.closest('.sheet-body')) anchor.scrollIntoView({ block: 'nearest' });
+      again();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [anchor]);
   // Cresce a partir do ícone tocado, que fica com um fundo claro enquanto o menu está aberto (`aria-expanded` no CSS).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -168,12 +240,21 @@ function Pop({ anchor, rows = 0, width, box, className = '', onClose, children, 
         className="page-menu-shade"
         onPointerDown={(e) => {
           e.preventDefault();
+          onlyClose();
           onClose();
         }}
         onClick={onClose}
       />
-      <div ref={ref} className={`page-menu ${className}`} style={{ ...place(anchor, rows, width), width }} onKeyDown={(e) => e.key === 'Escape' && onClose()} {...rest}>
-        {children}
+      <div ref={ref} className={`page-menu ${className}`} style={at}
+        onKeyDown={(e) => {
+          if (campo && andar(e.key, e.currentTarget)) return e.preventDefault();
+          if (e.key !== 'Escape') return;
+          e.stopPropagation(); // Esc fecha só o menu, não a janela que está embaixo.
+          onClose();
+        }} {...rest}>
+        {/* Quem rola é a parte de dentro: o vidro e a borda (E78) ficam parados no painel. */}
+        <div className="page-menu-in">{children}</div>
+        <i className="vd-sob" aria-hidden="true" />
       </div>
     </>,
     document.body,
@@ -203,17 +284,18 @@ export type MenuRow =
   | { back: string; run: () => void }
   | { text: string }
   | { node: ReactNode; key: string }
-  | { icon: IconName; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; run: () => void };
+  | { /** Só quando dois nomes podem ser iguais. */ id?: string; icon?: IconName; /** Bolinha colorida no lugar do ícone. */ dot?: string; /** Selo colorido da categoria no lugar do ícone. */ badge?: { icon: string; color: string }; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
 
 /**
  * Lista curta de escolha colada no botão. `view` diz qual lista está aberta: trocar de `view` troca o conteúdo no mesmo
  * menu, com o tamanho deslizando. Janela de baixo (`Sheet`) fica para o que tem campo para preencher ou muito conteúdo.
+ * `campo` (E99): a lista é de um campo do formulário; fica da largura dele e já abre com a escolhida à vista.
  */
-export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLElement | null; view: string; rows: MenuRow[]; label: string; onClose: () => void }) {
+export function MenuList({ anchor, view, rows, label, campo, onClose }: { anchor: HTMLElement | null; view: string; rows: MenuRow[]; label: string; campo?: boolean; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const size = useRef<{ view: string; w: number; h: number } | null>(null);
   // Com texto no fim da linha, o menu alarga até o nome mais comprido caber numa linha só ("Ainda hoje, mais tarde · 18:00").
-  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length > 16 ? 324 : 284) : w), 252);
+  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length + (r.on ? 4 : 0) > 16 ? 324 : 284) : w), 252);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -221,18 +303,26 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
     const now = { view, w: el.offsetWidth, h: el.offsetHeight };
     size.current = now;
     if (was?.view === view) return;
-    el.scrollTop = 0;
+    const list = el.firstElementChild as HTMLElement;
+    const on = campo ? list.querySelector<HTMLElement>('.menu-r.on') : null;
+    list.scrollTop = on ? on.offsetTop - (list.clientHeight - on.offsetHeight) / 2 : 0;
     if (was && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ width: `${was.w}px`, height: `${was.h}px` }, { width: `${now.w}px`, height: `${now.h}px` }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });
     // Escrevendo (menu aberto pela barra de edição): o cursor fica no texto, senão o teclado fecha.
-    if (!isEditable(document.activeElement)) el.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    if (!isEditable(document.activeElement)) (on ?? el.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
   });
+  // Lista de um campo: ao fechar, o teclado continua no campo, como na lista do computador.
+  useEffect(() => () => {
+    if (campo && document.activeElement === document.body) anchor?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <Pop
       box={box}
       anchor={anchor}
       rows={rows.length}
       width={width}
-      className="menu-list"
+      campo={campo}
+      className={`menu-list${campo ? ' menu-campo' : ''}`}
       onClose={onClose}
       role="menu"
       aria-label={label}
@@ -242,7 +332,7 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
     >
       {rows.map((r, i) =>
         'title' in r ? (
-          <div key={`t${i}`} className="menu-t">{r.title}</div>
+          <div key={`t${i}`} className="menu-t"><span>{r.title}</span></div>
         ) : 'back' in r ? (
           <button key="volta" type="button" className="menu-t" aria-label={`Voltar de ${r.back}`} onClick={r.run}><Icon name="left" size={18} /> {r.back}</button>
         ) : 'text' in r ? (
@@ -250,8 +340,8 @@ export function MenuList({ anchor, view, rows, label, onClose }: { anchor: HTMLE
         ) : 'node' in r ? (
           <Fragment key={r.key}>{r.node}</Fragment>
         ) : (
-          <button key={r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
-            <Icon name={r.icon} size={18} />
+          <button key={r.id ?? r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} disabled={r.off} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
+            {r.badge ? <CategoryBadge {...r.badge} size={30} /> : r.icon ? <Icon name={r.icon} size={18} /> : r.dot && <i className="menu-dot" style={{ background: r.dot }} />}
             <span>{r.label}</span>
             {r.end && <em>{r.end}</em>}
             {r.on && <Icon name="check" size={18} />}
@@ -283,6 +373,27 @@ export function useMenuList<V extends string>() {
       setMenu(null);
     },
   };
+}
+
+/** Campo de nome dentro de um menu pequeno (nova etiqueta, nova categoria, renomear). Já abre com o cursor nele. */
+export function MenuForm({ value = '', label, button, maxLength = 40, onSave }: { value?: string; label: string; /** O que o ✓ faz. */ button: string; maxLength?: number; onSave: (name: string) => void }) {
+  const [name, setName] = useState(value);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true });
+    input.current?.select();
+  }, []);
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    const v = name.trim();
+    if (v) onSave(v);
+  };
+  return (
+    <form className="menu-form" onSubmit={save}>
+      <input ref={input} value={name} maxLength={maxLength} onChange={(e) => setName(e.target.value)} placeholder="Nome" aria-label={label} autoComplete="off" enterKeyHint="done" />
+      <button type="submit" aria-label={button}><Icon name="check" size={20} /></button>
+    </form>
+  );
 }
 
 /** M85: as bolinhas de cor do cartão, dentro de um menu pequeno. `value` null = as marcadas têm cores diferentes. */

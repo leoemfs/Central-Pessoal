@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { addMoodTag, clearMood, moodGroups, moodInfo, moodInsights, moodJournal, MOODS, moodText, onlyInJournal, quickMoodTags, removeMoodTag, setMood, setMoodNote, toggleMoodPin, toggleMoodTag, weekMood } from '../mood';
 import { todayISO, WEEKDAYS, fromISO } from '../utils';
+import { moodTagBack } from '../desfazer';
 import { Icon, notify, PageHeader, Pill, Sheet } from '../ui';
 import { weekStart } from '../review';
 import { Cols } from '../Cols';
@@ -227,7 +228,7 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
         </button>
       }
     >
-      <p className="muted small">{edit ? '★ deixa a opção sempre na fileira do cartão. ✕ apaga uma opção sua (os dias antigos continuam com o nome).' : 'As fixadas (★) e as que você mais usa aparecem no cartão.'}</p>
+      <p className="muted small">{edit ? '★ deixa a opção sempre na fileira do cartão. ✕ exclui uma opção sua (os dias antigos continuam com o nome).' : 'As fixadas (★) e as que você mais usa aparecem no cartão.'}</p>
       {groups.map((g) => (
         <div key={g.title} className="mood-group">
           <h3>{g.title}</h3>
@@ -239,7 +240,7 @@ function AllMoodTags({ day, onClose }: { day: string; onClose: () => void }) {
                     {pinned.includes(t) ? '★' : '☆'} {t}
                   </button>
                   {g.title === 'Minhas' && (
-                    <button type="button" className="mood-x" aria-label={`Apagar ${t}`} onClick={() => update(removeMoodTag(t))}>
+                    <button type="button" className="mood-x" aria-label={`Excluir ${t}`} onClick={() => { const was = data.settings; update(removeMoodTag(t)); notify('Opção excluída', t, { action: { label: 'Desfazer', fn: () => update(moodTagBack(t, was)) } }); }}>
                       ✕
                     </button>
                   )}

@@ -1,12 +1,16 @@
 import { Cols } from '../Cols';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { usePageMenu } from '../PageMenu';
+import { setBodyShow } from '../consultas';
+import { focusPrefsLabel } from '../foco';
+import { withGps } from '../walk';
+import { TemposPomodoro } from './estudos/TemposPomodoro';
 import { referencedFiles } from '../attachments';
 import { isStudyFile } from '../estudosArquivo';
 import { useStore } from '../store';
 import { discardedCount, emptyData, normalize } from '../data';
 import { dbGet, dbSet } from '../db';
-import type { Theme } from '../types';
+import type { Theme, WalkPrefs } from '../types';
 import { SOUND_OPTIONS, soundLabel, type PracticeSound } from '../voz';
 import { formatDateTime, formatDMY, toISO, todayISO } from '../utils';
 import { ask, Icon, notify, PageHeader, Segmented, Toggle, type IconName } from '../ui';
@@ -31,7 +35,7 @@ import { isProtected, protect, protectOn, setProtectOn } from '../backupSenha';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
-import { searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, themeName, type SettingItem, type SettingsPageId } from '../settingsPages';
+import { MODULE_SETTINGS, moduleBlock, searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, shownSettings, themeName, type SettingItem, type SettingsModule, type SettingsPageId } from '../settingsPages';
 
 
 const UNDO_KEY = 'antesDaImportacao';
@@ -71,7 +75,11 @@ export function Ajustes({ route }: ViewProps) {
   useEffect(() => {
     setOpenLine(hit);
     if (!hit) return;
-    const t = window.setTimeout(() => document.getElementById(`aj-${hit}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(`aj-${hit}`);
+      // O bloco de um módulo (E98) fica com o título no alto; um ajuste sozinho, no meio da tela.
+      el?.scrollIntoView({ block: el.matches('.set-mod') ? 'start' : 'center', behavior: 'smooth' });
+    }, 80);
     return () => window.clearTimeout(t);
   }, [route.sub, hit]);
   const lineProps = { open: openLine, setOpen: setOpenLine, hit };
@@ -106,7 +114,7 @@ export function Ajustes({ route }: ViewProps) {
 
   async function undoLast() {
     if (!undo) return;
-    const what = undo.reason === 'importacao' ? 'a importação' : undo.reason === 'nuvem' ? 'o "usar a cópia da nuvem"' : 'o "apagar tudo"';
+    const what = undo.reason === 'importacao' ? 'a importação' : undo.reason === 'nuvem' ? 'o "usar a cópia da nuvem"' : 'o "excluir tudo"';
     if (!(await ask(`Desfazer ${what} de ${formatDMY(toISO(new Date(undo.at)))}?`, { text: 'Os dados voltam a ser os de antes, e o que foi feito depois disso se perde.', yes: 'Desfazer' }))) return;
     replace(normalize(undo.data));
     dbSet(UNDO_KEY, null).catch(() => undefined);
@@ -116,6 +124,12 @@ export function Ajustes({ route }: ViewProps) {
   const { iconStyle, iconColors } = data.settings;
   function setSetting(patch: Partial<typeof data.settings>) {
     update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
+  }
+
+  const [pomodoro, setPomodoro] = useState(false);
+  const { walkPrefs } = data.settings;
+  function setWalk(p: Partial<WalkPrefs>) {
+    update((d) => ({ ...d, settings: { ...d.settings, walkPrefs: { ...d.settings.walkPrefs, ...p } } }));
   }
 
   function setAccent(accent: string | null) {
@@ -173,13 +187,13 @@ export function Ajustes({ route }: ViewProps) {
 
   async function clearAll() {
     const synced = cloud ? ' A conta Google será desligada neste aparelho: a cópia no Drive e os outros aparelhos continuam com os dados.' : '';
-    if (await ask('Apagar TODOS os dados deste aparelho?', { text: `Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`, yes: 'Apagar tudo' })) {
+    if (await ask('Excluir TODOS os dados deste aparelho?', { text: `Dá para desfazer em Backup logo depois; mesmo assim, exporte um backup antes, se quiser.${synced}`, yes: 'Excluir tudo' })) {
       await keepCopy('apagar');
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();
       removePin(); // sem a conta, um PIN esquecido não teria volta
       replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme, startedAt: data.settings.startedAt } });
-      setMessage({ tone: 'green', text: 'Todos os dados foram apagados.' });
+      setMessage({ tone: 'green', text: 'Todos os dados foram excluídos.' });
     }
   }
 
@@ -327,7 +341,23 @@ export function Ajustes({ route }: ViewProps) {
 
         <h3 className="set-block">Efeitos</h3>
         <div className="set-group">
-          <SwitchLine id="vidro" hit={hit} label="Vidro fosco" desc="A barra de cima, o bloco preso no topo e a barra de baixo deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+          <SwitchLine id="vidro" hit={hit} label="Texturas avançadas" desc="Barras e menus deixam ver, embaçado, o que passa por trás. Desligado, tudo fica sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+          {data.settings.frostedGlass && (
+            <div className="tex-modes" role="radiogroup" aria-label="Tipo de vidro">
+              {([
+                ['fosco', 'Vidro fosco', 'Mais fechado, com a barra de cima de ponta a ponta.', ['faixa']],
+                ['vidro', 'Vidro', 'Mais vívido: botões soltos e título em pílula.', ['seta', 'titulo', 'sino', 'mais']],
+              ] as const).map(([v, name, desc, top]) => (
+                <button key={v} type="button" role="radio" aria-checked={data.settings.glassMode === v} className="tex-mode" onClick={() => setSetting({ glassMode: v })}>
+                  <span className={`tex-demo ${v}`} aria-hidden="true">
+                    {[...top, 'casa', 'meio', 'novo'].map((k) => <i key={k} className={k} />)}
+                  </span>
+                  <strong>{name}</strong>
+                  <small>{desc}</small>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </>
       )}
@@ -403,42 +433,53 @@ export function Ajustes({ route }: ViewProps) {
         </div>
 
         {!data.settings.hiddenModules.includes('nucleo') && (
-          <>
-            <h3 className="set-block">Práticas de Corpo e mente</h3>
-            <div className="set-group">
-              <Line id="som" label="Som das práticas" value={soundLabel(data.settings.practiceSound)} {...lineProps}>
-                <Segmented<PracticeSound> label="Som das práticas" value={data.settings.practiceSound} onChange={(practiceSound) => setSetting({ practiceSound })} options={SOUND_OPTIONS} />
-                <p className="muted small" style={{ marginTop: 10 }}>
-                  {data.settings.practiceSound === 'voz'
-                    ? 'A voz do celular fala os passos: inspire e expire, a postura e como fazer, as repetições e o descanso. Dentro da prática, o alto-falante muda só aquela vez.'
-                    : data.settings.practiceSound === 'sino'
-                      ? 'Só o sino suave no começo, na troca de passo e no fim.'
-                      : 'Nenhum som. Os passos aparecem só na tela.'}
-                </p>
-              </Line>
-            </div>
-          </>
+          <ModBlock m="nucleo" hit={hit}>
+            <Line id="som" label="Som das práticas" value={soundLabel(data.settings.practiceSound)} {...lineProps}>
+              <Segmented<PracticeSound> label="Som das práticas" value={data.settings.practiceSound} onChange={(practiceSound) => setSetting({ practiceSound })} options={SOUND_OPTIONS} />
+              <p className="muted small" style={{ marginTop: 10 }}>
+                {data.settings.practiceSound === 'voz'
+                  ? 'A voz do celular fala os passos: inspire e expire, a postura e como fazer, as repetições e o descanso. Dentro da prática, o alto-falante muda só aquela vez.'
+                  : data.settings.practiceSound === 'sino'
+                    ? 'Só o sino suave no começo, na troca de passo e no fim.'
+                    : 'Nenhum som. Os passos aparecem só na tela.'}
+              </p>
+            </Line>
+            <SwitchLine id="medidas" hit={hit} label="Mostrar peso e medidas" desc="Em Saúde. Desligado, os números somem da tela, mas continuam guardados." checked={data.health.body.show} onChange={(v) => update(setBodyShow(v))} />
+            <SwitchLine id="gps" hit={hit} label="Medir a caminhada com GPS" desc="Km e ritmo, com a tela acesa. Na esteira, deixe desligado." checked={walkPrefs.gps} onChange={(on) => setWalk(withGps(walkPrefs, on))} />
+            <SwitchLine id="caminho" hit={hit} label="Guardar o caminho da caminhada" desc={walkPrefs.gps ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Só vale com o GPS ligado.'} checked={walkPrefs.saveRoute} onChange={(saveRoute) => setWalk({ saveRoute })} />
+            <SwitchLine id="aquecer" hit={hit} label="Aquecer antes da caminhada" desc="Movimentos leves antes de começar a contar." checked={walkPrefs.warmup} onChange={(warmup) => setWalk({ warmup })} />
+          </ModBlock>
         )}
 
+        {!data.settings.hiddenModules.includes('estudos') && (
+          <ModBlock m="estudos" hit={hit}>
+            <button type="button" id="aj-pomodoro" className={`set-row${hit === 'pomodoro' ? ' hit' : ''}`} onClick={() => setPomodoro(true)}>
+              <span className="set-text">
+                <strong>Tempos do Pomodoro</strong>
+                <span>Foco, pausa e pausa longa</span>
+              </span>
+              <span className="set-val">{focusPrefsLabel(data.study.focusPrefs)}</span>
+              <Icon name="right" size={18} />
+            </button>
+          </ModBlock>
+        )}
+        {pomodoro && <TemposPomodoro onClose={() => setPomodoro(false)} />}
+
         {/* PE2: o Tempo virou atalho da gaveta (sempre à vista). */}
-        <h3 className="set-block">Tempo</h3>
-        <div className="set-group">
+        <ModBlock m="tempo" hit={hit}>
           <Line id="tempo" label="Cidade do Tempo" value={data.settings.weather.mode ? placeName(data.settings.weather) : 'Escolher'} {...lineProps}>
             <CityPicker />
           </Line>
-        </div>
+        </ModBlock>
 
         {data.settings.journeyUnlockedAt && !data.settings.hiddenModules.includes('jornada') && (
-          <>
-            <h3 className="set-block">Jornada</h3>
-            <div className="set-group">
-              <SwitchLine id="jornada" hit={hit} label="Modo Jornada" desc="Desligado, o app fica sem nada de jogo. Nada se perde: o XP e os registros continuam guardados, e a Jornada volta inteira ao ligar." checked={data.settings.journeyChoice === 'quero'} onChange={(v) => setSetting({ journeyChoice: v ? 'quero' : 'depois' })} />
-            </div>
-          </>
+          <ModBlock m="jornada" hit={hit}>
+            <SwitchLine id="jornada" hit={hit} label="Modo Jornada" desc="Desligado, o app fica sem nada de jogo. Nada se perde: o XP e os registros continuam guardados, e a Jornada volta inteira ao ligar." checked={data.settings.journeyChoice === 'quero'} onChange={(v) => setSetting({ journeyChoice: v ? 'quero' : 'depois' })} />
+          </ModBlock>
         )}
 
 
-        <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Ajustes novos de módulos entram aqui.</p>
+        <p className="muted small set-note">Só aparecem os ajustes dos módulos à vista. Dentro do módulo, ⋮ › Ajustes abre direto no bloco dele.</p>
       </>
       )}
 
@@ -593,7 +634,7 @@ export function Ajustes({ route }: ViewProps) {
         )}
         {undo && (
           <button type="button" className="btn ghost" style={{ marginTop: 10, width: '100%' }} onClick={undoLast}>
-            <Icon name="undo" size={18} /> Desfazer {undo.reason === 'importacao' ? 'importação' : undo.reason === 'nuvem' ? '"usar a da nuvem"' : '"apagar tudo"'} de {formatDMY(toISO(new Date(undo.at)))}
+            <Icon name="undo" size={18} /> Desfazer {undo.reason === 'importacao' ? 'importação' : undo.reason === 'nuvem' ? '"usar a da nuvem"' : '"excluir tudo"'} de {formatDMY(toISO(new Date(undo.at)))}
           </button>
         )}
         {broken > 0 && (
@@ -624,7 +665,7 @@ export function Ajustes({ route }: ViewProps) {
           ))}
         </dl>
         <button type="button" id="aj-apagar" className="btn danger block" style={{ marginTop: 12 }} onClick={clearAll}>
-          <Icon name="trash" size={18} /> Apagar todos os dados
+          <Icon name="trash" size={18} /> Excluir todos os dados
         </button>
       </section>
       )}
@@ -659,7 +700,8 @@ function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, 
     input.current?.focus();
   }, []);
   const desk = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 900px)').matches;
-  const found = searchSettings(q).filter((i) => desk || !i.desk);
+  const { settings } = useStore().data;
+  const found = searchSettings(q, shownSettings(settings.hiddenModules, !!settings.journeyUnlockedAt)).filter((i) => desk || !i.desk);
   const href = (i: SettingItem) => `#/ajustes/${i.page}/${i.key}`;
   const row = (id: SettingsPageId) => {
     const p = SETTINGS_PAGES.find((x) => x.id === id)!;
@@ -744,6 +786,17 @@ function Line({ id, label, hit, desk, children }: { id: string; label: string; v
       </div>
       <div className="set-line-body">{children}</div>
     </div>
+  );
+}
+
+/** E98 parte 4: bloco dos ajustes de um módulo; "Ajustes de X", no ⋮ do módulo, chega nele. */
+function ModBlock({ m, hit, children }: { m: SettingsModule; hit: string | null; children: ReactNode }) {
+  const id = moduleBlock(m);
+  return (
+    <section id={`aj-${id}`} className="set-mod" aria-label={MODULE_SETTINGS[m]}>
+      <h3 className="set-block">{MODULE_SETTINGS[m]}</h3>
+      <div className={`set-group${hit === id ? ' hit' : ''}`}>{children}</div>
+    </section>
   );
 }
 

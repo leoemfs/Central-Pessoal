@@ -1,3 +1,4 @@
+import { antesDeTrocar, tocarCartao, vaiVoltar } from './abrirTela';
 import { barFor } from './moduleBar';
 import { asksBeforeHome, clean, forgetScreen, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
@@ -76,6 +77,8 @@ export const moduleOfRoute = (route: string) => moduleKey(route, homeOf);
 // E63: miniatura de cada módulo (cópia da tela no momento em que você saiu dela; só para os cartões das Janelas).
 const shots = new Map<string, string>();
 let shownRoute = '';
+/** E97: a trilha da tela que está à vista. */
+let shownTrail: string[] = [];
 /** Copia a tela que está à vista (sem ids, para não repetir os da tela de verdade). */
 export function snapshotScreen() {
   const main = document.querySelector('main.main');
@@ -175,6 +178,7 @@ export function goReplace(to: string) {
 /** Limpa o endereço no lugar, sem trocar de tela (ex.: #/financas/nova → #/financas). */
 export function cleanAddress(to: string) {
   trail = replaceTop(trail, to);
+  shownTrail = trail;
   remember();
   history.replaceState(history.state, '', `#/${clean(to)}`);
 }
@@ -194,6 +198,8 @@ export function startNavigation() {
   shownRoute = here();
   window.addEventListener('hashchange', () => {
     snapshotScreen();
+    if (!holding) antesDeTrocar(shownTrail, trail); // E97: a tela cresce do cartão tocado e volta para ele
+    shownTrail = trail;
     shownRoute = here();
   });
   let saved: string[] | null = null;
@@ -217,7 +223,10 @@ export function startNavigation() {
   }
   remember();
 
+  shownTrail = trail;
+
   window.addEventListener('popstate', (e: PopStateEvent) => {
+    vaiVoltar();
     const overlay = popWasOverlay();
     if (pending) {
       const f = pending;
@@ -286,6 +295,7 @@ export function startNavigation() {
     const a = (e.target as Element | null)?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
     if (!a || a.target) return;
     e.preventDefault();
+    tocarCartao(a);
     navigate(a.getAttribute('href')!.slice(2), a.dataset.nav === 'switch' ? 'switch' : 'open');
   });
 }

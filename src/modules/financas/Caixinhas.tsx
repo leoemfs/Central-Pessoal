@@ -283,7 +283,7 @@ function BoxDetail({ id, onClose, onEdit, onMove, onDesafio }: { id: string; onC
                   {signedMove(m) < 0 ? '−' : '+'}
                   {formatMoney(Math.abs(m.amount))}
                 </strong>
-                <button type="button" className="icon-btn" aria-label="Apagar este registro" onClick={async () => (await ask('Apagar este registro?', { yes: 'Apagar' })) && update(apagarMovimento(b.id, m.id))}>
+                <button type="button" className="icon-btn" aria-label="Excluir este registro" onClick={async () => (await ask('Excluir este registro?')) && update(apagarMovimento(b.id, m.id))}>
                   <Icon name="trash" size={16} />
                 </button>
               </li>

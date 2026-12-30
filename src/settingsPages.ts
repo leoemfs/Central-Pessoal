@@ -44,6 +44,18 @@ export function settingKey(sub: string): string | null {
   return sub.split('/')[1] || null;
 }
 
+/**
+ * E98 parte 4: módulos com ajustes próprios. Cada um tem um bloco em Ajustes dos módulos e "Ajustes de X" no ⋮ dele
+ * (`moduleSettingsAction`, em PageMenu.tsx). Módulo sem ajuste próprio fica de fora: a opção abriria uma tela vazia.
+ */
+export const MODULE_SETTINGS = { nucleo: 'Corpo e mente', estudos: 'Estudos', tempo: 'Tempo', jornada: 'Jornada' } as const;
+export type SettingsModule = keyof typeof MODULE_SETTINGS;
+
+/** Chave do bloco do módulo no endereço (#/ajustes/modulos/de-estudos). `mod-<id>` é a linha dele em Módulos à vista. */
+export const moduleBlock = (m: SettingsModule): string => `de-${m}`;
+export const moduleSettingsPath = (m: SettingsModule): string => `ajustes/modulos/${moduleBlock(m)}`;
+export const moduleSettingsLabel = (m: SettingsModule): string => `Ajustes ${m === 'jornada' ? 'da' : 'de'} ${MODULE_SETTINGS[m]}`;
+
 /** Um ajuste que dá para achar na busca. */
 export interface SettingItem {
   page: SettingsPageId;
@@ -53,6 +65,8 @@ export interface SettingItem {
   words?: string;
   /** Só existe no computador. */
   desk?: boolean;
+  /** Módulo dono do ajuste: guardado, o ajuste não aparece na página nem na busca. */
+  module?: SettingsModule;
 }
 
 export const SETTING_ITEMS: SettingItem[] = [
@@ -62,7 +76,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'aparencia', key: 'estilo', label: 'Estilo dos ícones', words: 'clássico flat desenho' },
   { page: 'aparencia', key: 'cores', label: 'Cor dos ícones', words: 'colorido monocromático' },
   { page: 'aparencia', key: 'tamanho', label: 'Tamanho dos ícones', words: 'pequeno médio grande', desk: true },
-  { page: 'aparencia', key: 'vidro', label: 'Vidro fosco', words: 'efeitos transparente embaçado fundo' },
+  { page: 'aparencia', key: 'vidro', label: 'Texturas avançadas', words: 'vidro fosco efeitos transparente transparência embaçado fundo sólido barras menus pílula' },
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
   { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
   { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo' },
@@ -73,9 +87,14 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto' },
   { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir' },
   { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões' },
-  { page: 'modulos', key: 'som', label: 'Som das práticas', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
-  { page: 'modulos', key: 'jornada', label: 'Modo Jornada', words: 'jogo xp personagem' },
-  { page: 'modulos', key: 'tempo', label: 'Cidade do Tempo', words: 'clima previsão chuva localização cidade temperatura' },
+  { page: 'modulos', key: 'som', label: 'Som das práticas', module: 'nucleo', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
+  { page: 'modulos', key: 'medidas', label: 'Mostrar peso e medidas', module: 'nucleo', words: 'saúde balança medição cintura esconder ocultar' },
+  { page: 'modulos', key: 'gps', label: 'Medir a caminhada com GPS', module: 'nucleo', words: 'corrida trote km ritmo distância localização' },
+  { page: 'modulos', key: 'caminho', label: 'Guardar o caminho da caminhada', module: 'nucleo', words: 'corrida trote gps mapa desenho trajeto' },
+  { page: 'modulos', key: 'aquecer', label: 'Aquecer antes da caminhada', module: 'nucleo', words: 'corrida trote aquecimento movimentos leves' },
+  { page: 'modulos', key: 'pomodoro', label: 'Tempos do Pomodoro', module: 'estudos', words: 'foco pausa longa minutos cronômetro estudar' },
+  { page: 'modulos', key: 'tempo', label: 'Cidade do Tempo', module: 'tempo', words: 'clima previsão chuva localização cidade temperatura' },
+  { page: 'modulos', key: 'jornada', label: 'Modo Jornada', module: 'jornada', words: 'jogo xp personagem' },
   { page: 'modulos', key: 'mod-eventos', label: 'Eventos especiais (módulo Eventos)', words: 'eventos metamorfose convite ano ligar desligar' },
   { page: 'notificacoes', key: 'avisos', label: 'Avisos dos módulos', words: 'avisos widgets sino contas tarefas hábitos compromissos desligar' },
   { page: 'notificacoes', key: 'toques', label: 'Toques do dia', words: 'lembretes sono água diário jornada frase motivação horário' },
@@ -93,7 +112,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'seguranca', key: 'pin-modulos', label: 'Bloquear só alguns módulos', words: 'pin senha bloqueio trancar cadeado' },
   { page: 'backup', key: 'backup', label: 'Exportar e importar backup', words: 'cópia arquivo importar salvar drive google' },
   { page: 'backup', key: 'senha-backup', label: 'Proteger o backup com senha', words: 'proteger arquivo segurança criptografia codificar' },
-  { page: 'armazenamento', key: 'apagar', label: 'Apagar todos os dados', words: 'tudo limpar zerar proteção espaço' },
+  { page: 'armazenamento', key: 'apagar', label: 'Excluir todos os dados', words: 'apagar tudo limpar zerar proteção espaço' },
 ];
 
 const plain = (s: string) =>
@@ -102,6 +121,11 @@ const plain = (s: string) =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 
+/** Só os ajustes que a página mostra: os de módulo guardado ficam de fora, e o da Jornada só entra depois de desbloqueada. */
+export function shownSettings(hidden: string[], journeyUnlocked: boolean, items: SettingItem[] = SETTING_ITEMS): SettingItem[] {
+  return items.filter((i) => !i.module || (!hidden.includes(i.module) && (i.module !== 'jornada' || journeyUnlocked)));
+}
+
 /** Busca de ajustes: sem acento e sem maiúscula; todas as palavras digitadas precisam aparecer. */
 export function searchSettings(q: string, items: SettingItem[] = SETTING_ITEMS): SettingItem[] {
   const terms = plain(q).split(/\s+/).filter(Boolean);
@@ -109,7 +133,9 @@ export function searchSettings(q: string, items: SettingItem[] = SETTING_ITEMS):
   return items.filter((i) => {
     const page = SETTINGS_PAGES.find((p) => p.id === i.page)?.label ?? '';
     const hay = plain(`${i.label} ${i.words ?? ''} ${page}`);
-    return terms.every((t) => hay.includes(t));
+    // O nome do módulo só vale inteiro: "corpo" acha os de Corpo e mente, mas "cor" continua sendo só cor.
+    const mod = i.module ? plain(MODULE_SETTINGS[i.module]).split(' ') : [];
+    return terms.every((t) => hay.includes(t) || mod.includes(t));
   });
 }
 

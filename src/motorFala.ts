@@ -4,6 +4,8 @@ export interface Fala {
   continuous: boolean;
   interimResults: boolean;
   onstart: (() => void) | null;
+  /** O microfone abriu de fato (no iPhone, depois do `onstart`). */
+  onaudiostart: (() => void) | null;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;

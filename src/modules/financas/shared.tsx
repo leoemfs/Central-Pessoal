@@ -4,13 +4,35 @@ import { useStore } from '../../store';
 import { billStatus, type Bill, type Invoice } from '../../finance';
 import { formatMoney, todayISO } from '../../utils';
 import { accountBalance } from '../../accounts';
-import { Icon, Pill } from '../../ui';
+import { afterClose, CategoryBadge, Icon, Pill } from '../../ui';
+import { MenuList, useMenuList, type MenuRow } from '../../PageMenu';
 
 const NO_CATEGORY: Category = { id: '', name: 'Sem categoria', icon: 'tag', color: '#94a3b8' };
 
 export function useCategoryOf() {
   const { data } = useStore();
   return (id: string): Category => data.categories.find((c) => c.id === id) ?? NO_CATEGORY;
+}
+
+/** E99: categoria da despesa e fonte da entrada. A lista abre num menu flutuante colado no campo; o formulário não sai do lugar. */
+export function CategoryField({ label, items, selected, placeholder, addLabel, onPick, onAdd }: { label: string; items: Category[]; selected: Category | null; placeholder: string; /** "Nova categoria" ou "Nova fonte". */ addLabel: string; onPick: (id: string) => void; onAdd: () => void }) {
+  const pop = useMenuList<'lista'>();
+  const rows: MenuRow[] = [
+    ...items.map((c): MenuRow => ({ id: c.id, badge: c, label: c.name, on: c.id === selected?.id, run: () => { pop.close(); onPick(c.id); } })),
+    // Fecha o menu e só então abre a janela (o voltar do celular fecha uma de cada vez).
+    { id: '_nova', icon: 'plus', label: addLabel, run: () => { pop.close(); afterClose(onAdd); } },
+  ];
+  return (
+    <div className="field">
+      <span className="field-label">{label}</span>
+      <button type="button" className="select-trigger" aria-haspopup="menu" aria-expanded={!!pop.menu} onClick={(e) => pop.open(e.currentTarget, 'lista')}>
+        {selected && <CategoryBadge icon={selected.icon} color={selected.color} size={30} />}
+        <span className={`grow${selected ? '' : ' muted'}`}>{selected ? selected.name : placeholder}</span>
+        <Icon name={pop.menu ? 'up' : 'down'} size={18} />
+      </button>
+      {pop.menu && <MenuList campo anchor={pop.menu.at} view={pop.menu.view} rows={rows} label={label} onClose={pop.dismiss} />}
+    </div>
+  );
 }
 
 export function CreditCardVisual({ name, color, mini, children }: { name: string; color: string; mini?: boolean; children?: ReactNode }) {

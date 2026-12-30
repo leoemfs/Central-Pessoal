@@ -3,10 +3,14 @@ import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
 import { usePageTitle } from './pageTitle';
 import { usePublishTab } from './openTab';
+import { useDesktop } from './wide';
 import { useSwipeMonth } from './useSwipeMonth';
 import { dragStarts, shouldClose } from './sheetDrag';
 import { outsideClick } from './sheetPanel';
 import { devolverFoco, useSetas } from './teclas';
+import { closeOverlay, isSwapping, openOverlay, settled, swapEntries } from './voltarJanelas';
+
+export { afterClose, keepOpenAfterBack, popWasOverlay, releaseOverlays } from './voltarJanelas';
 
 const P: Record<string, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10" /></>,
@@ -44,6 +48,8 @@ const P: Record<string, ReactNode> = {
   pie: <><path d="M12 3v9h9" /><path d="M20.5 15A9 9 0 1 1 9 3.5" /></>,
   settings: <><path d="M9.53 5.24 L10.00 2.61 L14.00 2.61 L14.47 5.24 L15.04 5.47 L17.22 3.95 L20.05 6.78 L18.53 8.96 L18.76 9.53 L21.39 10.00 L21.39 14.00 L18.76 14.47 L18.53 15.04 L20.05 17.22 L17.22 20.05 L15.04 18.53 L14.47 18.76 L14.00 21.39 L10.00 21.39 L9.53 18.76 L8.96 18.53 L6.78 20.05 L3.95 17.22 L5.47 15.04 L5.24 14.47 L2.61 14.00 L2.61 10.00 L5.24 9.53 L5.47 8.96 L3.95 6.78 L6.78 3.95 L8.96 5.47Z" /><circle cx="12" cy="12" r="3" /></>,
   calendarPlus: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></>,
+  /** Listas (30/12): dois ✓ grandes; com três, ficava apertado na barra. */
+  listChecks: <path d="M13 5.5h7.5M13 12h7.5M13 18.5h7.5M3.5 7.3l2.2 2.2L10 5M3.5 16.8l2.2 2.2 4.3-4.5" />,
   listPlus: <path d="M4 7h12M4 12h12M4 17h7M17 15v6M14 18h6" />,
   notePen: <><path d="M14 3H6v18h6" /><path d="M9 8h6M9 12h4" /><path d="m14 20 6.5-6.5-2-2L12 18v2z" /></>,
   heartPulse: <><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /><path d="M5 12h3l1.5-2.5 2.5 5 1.5-2.5H19" /></>,
@@ -436,96 +442,23 @@ export function MoneyInput({ cents, onChange, large, label, autoFocus }: { cents
 
 // ---------- Botão "voltar" do celular fecha janelas e menus ----------
 
-interface Overlay {
-  id: string;
-  close: () => void;
-  closedByBack: boolean;
-}
-const overlays: Overlay[] = [];
-let ignorePops = 0;
-let lastPopWasOverlay = false;
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', () => {
-    lastPopWasOverlay = true;
-    if (ignorePops > 0) {
-      ignorePops--;
-      return;
-    }
-    const top = overlays[overlays.length - 1];
-    if (top) {
-      top.closedByBack = true;
-      top.close();
-      return;
-    }
-    lastPopWasOverlay = false;
-  });
-}
-
-/** O "voltar" chegou, mas a janela de cima continua aberta (ex.: caminhada em andamento): devolve a entrada dela ao histórico. */
-export function keepOpenAfterBack() {
-  const top = overlays[overlays.length - 1];
-  if (!top?.closedByBack) return;
-  top.closedByBack = false;
-  history.pushState({ overlay: top.id }, '');
-}
-
-/** Para a navegação (router): o último "voltar" foi só para fechar uma janela? (lê e zera) */
-export function popWasOverlay(): boolean {
-  const v = lastPopWasOverlay;
-  lastPopWasOverlay = false;
-  return v;
-}
-
-/** Ao trocar de tela com janelas abertas: elas não voltam o histórico sozinhas; devolve quantas entradas ocupam. */
-export function releaseOverlays(): number {
-  overlays.forEach((o) => (o.closedByBack = true));
-  return overlays.length;
-}
-
 /**
  * E93: troca uma janela por outra na mesma hora (clicar em outro item da lista com o painel aberto).
  * A nova herda a entrada do histórico da antiga; sem isso, o "voltar" pediria um toque a mais.
+ * Fecha uma e abre a outra num passo só (com os efeitos), para a entrada passar de mão em mão.
  */
-let swapping = false;
-let inherited: string | null = null;
-export function swapSheet(run: () => void) {
-  swapping = true;
-  // Fecha uma e abre a outra num passo só (com os efeitos), para a entrada passar de mão em mão.
-  flushSync(run);
-  swapping = false;
-  // Nada abriu no lugar: a entrada que sobrou sai do histórico.
-  if (inherited) {
-    inherited = null;
-    ignorePops++;
-    history.back();
-  }
-}
+export const swapSheet = (run: () => void) => swapEntries(() => flushSync(run));
 
 /**
  * Enquanto o componente está aberto, o "voltar" do celular (ou do navegador) fecha só ele,
- * em vez de sair da página. Fechado pelo X ou ao salvar, remove a entrada extra do histórico.
+ * em vez de sair da página. Fechado pelo X ou ao salvar, remove a entrada extra do histórico (`voltarJanelas.ts`).
  */
 export function useBackToClose(onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const entry: Overlay = { id: inherited ?? Math.random().toString(36).slice(2), close: () => close.current(), closedByBack: false };
-    if (inherited) inherited = null;
-    else history.pushState({ overlay: entry.id }, '');
-    overlays.push(entry);
-    return () => {
-      overlays.splice(overlays.indexOf(entry), 1);
-      // Se ainda estamos na entrada desta janela (não houve navegação no meio), volta uma posição.
-      if (!entry.closedByBack && (history.state as { overlay?: string } | null)?.overlay === entry.id) {
-        if (swapping) {
-          inherited = entry.id;
-          return;
-        }
-        ignorePops++;
-        history.back();
-      }
-    };
+    const entry = openOverlay(() => close.current());
+    return () => closeOverlay(entry);
   }, []);
 }
 
@@ -579,7 +512,9 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
     return at > 0 && performance.now() - at < 1000;
   });
   // E93: entrou no lugar de outro painel: aparece sem a animação de abrir.
-  const [swapped] = useState(() => swapping);
+  const [swapped] = useState(isSwapping);
+  // E78 parte 4: no computador, o painel da direita e o de duas colunas continuam sólidos também no Vidro.
+  const firme = useDesktop() && (size === 'side' || size === 'two');
   useBackToClose(onClose);
   const born = useRef(performance.now());
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -620,7 +555,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
 
   return createPortal(
     <div
-      className={`sheet-backdrop${pop ? ' pop' : ''}${size === 'side' ? ' sheet-side' : ''}${swapped ? ' swapped' : ''}`}
+      className={`sheet-backdrop${pop ? ' pop' : ''}${size === 'side' ? ' sheet-side' : ''}${firme ? ' firme' : ''}${swapped ? ' swapped' : ''}`}
       onMouseDown={outside}
       // O cursor de "clicável" continua valendo nos itens da lista, embaixo do painel.
       onMouseMove={size === 'side' ? (e) => { e.currentTarget.style.cursor = e.target === e.currentTarget && itemUnder(e.clientX, e.clientY, e.currentTarget) ? 'pointer' : ''; } : undefined}
@@ -639,6 +574,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
         </header>
         {children && <div className="sheet-body">{children}</div>}
         {footer && <footer className="sheet-foot">{footer}</footer>}
+        {pop && <i className="vd-sob" aria-hidden="true" />}
       </div>
     </div>,
     document.body,
@@ -654,6 +590,7 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
     if (!sheet) return;
     const backdrop = sheet.parentElement as HTMLElement;
     let y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0;
+    let dim = 0.6; // quanto a tela de trás está escura (muda no Vidro e nos menus)
     let state: 'idle' | 'wait' | 'drag' = 'idle';
     const scrolled = (el: Element | null) => {
       for (let n = el; n && n !== sheet; n = n.parentElement) if (n.scrollTop > 0) return true;
@@ -684,6 +621,7 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
         state = 'drag';
         sheet.style.transition = 'none';
         backdrop.style.transition = 'none';
+        dim = Number(getComputedStyle(backdrop).backgroundColor.match(/[\d.]+/g)?.[3] ?? 1);
       }
       e.preventDefault();
       const now = performance.now();
@@ -692,14 +630,14 @@ function useDragToClose(ref: { current: HTMLDivElement | null }, close: { curren
       const d = Math.max(0, dy);
       sheet.style.transform = `translateY(${d}px)`;
       const fade = 1 - Math.min(1, d / sheet.offsetHeight);
-      backdrop.style.backgroundColor = `rgb(0 0 0 / ${(0.6 * fade).toFixed(3)})`;
+      backdrop.style.backgroundColor = `rgb(0 0 0 / ${(dim * fade).toFixed(3)})`;
     };
     const onEnd = () => {
       if (state !== 'drag') { state = 'idle'; return; }
       state = 'idle';
       if (shouldClose(dy, sheet.offsetHeight, v)) {
         sheet.style.transition = 'transform 0.18s ease-in';
-        sheet.style.transform = 'translateY(100%)';
+        sheet.style.transform = 'translateY(calc(100% + 16px))';
         backdrop.style.transition = 'background-color 0.18s ease-in';
         backdrop.style.backgroundColor = 'rgb(0 0 0 / 0)';
         setTimeout(() => close.current(), 170);
@@ -765,15 +703,6 @@ export function ask(title: string, opts: AskOpts = {}): Promise<boolean> {
   // Aberta por um item de menu: primeiro o menu termina de fechar.
   return new Promise((done) => setTimeout(() => settled(() => (showAsk ? showAsk({ ...opts, id: ++askSeq, title, done }) : done(false))), 0));
 }
-
-/** Espera o histórico voltar da entrada da janela que acabou de fechar (`history.back` não é na hora). */
-function settled(then: () => void, start = performance.now()) {
-  if (ignorePops > 0 && performance.now() - start < 500) setTimeout(() => settled(then, start), 10);
-  else then();
-}
-
-/** Duas camadas para fechar (ex.: janela em cima da nota em tela cheia): faz a segunda só depois de a primeira sair do histórico. */
-export const afterClose = (then: () => void) => void setTimeout(() => settled(then), 0);
 
 /** Mostra as perguntas do `ask` (uma vez só, no App). */
 export function Confirms() {

@@ -11,7 +11,7 @@ import { Cols } from '../../Cols';
 import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
 import { PaySheet } from './PaySheet';
-import { AccountPicker, useBalanceHint } from './shared';
+import { AccountPicker, CategoryField, useBalanceHint } from './shared';
 import type { Entendido } from '../../falar';
 
 const NO_SOURCE: Category = { id: '', name: 'Sem fonte', icon: 'tag', color: '#94a3b8' };
@@ -195,7 +195,7 @@ function IncomeScopeSheet({ mode, onPick, onClose }: { mode: 'edit' | 'delete'; 
       <div className="scope-options">
         <button type="button" onClick={() => onPick('one')}>
           <strong>Somente este mês</strong>
-          <span className="muted small">{mode === 'edit' ? 'Os outros meses continuam iguais.' : 'Remove só esta entrada.'}</span>
+          <span className="muted small">{mode === 'edit' ? 'Os outros meses continuam iguais.' : 'Exclui só esta entrada.'}</span>
         </button>
         <button type="button" onClick={() => onPick('next')}>
           <strong className={mode === 'delete' ? 'red' : undefined}>Este e os próximos meses</strong>
@@ -324,7 +324,6 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
   // M59: conta em que o dinheiro cai (no vale, a recarga já vai para o vale).
   const [accountId, setAccountId] = useState<string | null>(editing ? (editing.accountId ?? null) : preset?.accountId ? preset.accountId : (data.accounts.find((a) => a.kind === 'banco') ?? data.accounts[0])?.id ?? null);
   const balanceHint = useBalanceHint();
-  const [listOpen, setListOpen] = useState(false);
   const [sourceSheet, setSourceSheet] = useState(false);
   const [pending, setPending] = useState<IncomePatch | null>(null);
   const [error, setError] = useState('');
@@ -364,37 +363,7 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
           <MoneyInput cents={cents} onChange={setCents} label="Valor da entrada" large autoFocus={!editing && !preset?.cents} />
         </Field>
 
-        <div className="field">
-          <span className="field-label">Fonte</span>
-          <div className="select-list">
-            <button type="button" className="select-trigger" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
-              {src ? <CategoryBadge icon={src.icon} color={src.color} size={30} /> : null}
-              <span className={`grow${src ? '' : ' muted'}`}>{src ? src.name : 'Salário, freelance, bônus…'}</span>
-              <Icon name={listOpen ? 'up' : 'down'} size={18} />
-            </button>
-            {listOpen && (
-              <>
-                {data.incomeSources.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={c.id === sourceId ? 'on' : ''}
-                    onClick={() => {
-                      setSourceId(c.id);
-                      setListOpen(false);
-                    }}
-                  >
-                    <CategoryBadge icon={c.icon} color={c.color} size={30} />
-                    <span>{c.name}</span>
-                  </button>
-                ))}
-                <button type="button" className="add" onClick={() => setSourceSheet(true)}>
-                  <Icon name="plusCircle" /> Cadastrar nova fonte
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+        <CategoryField label="Fonte" items={data.incomeSources} selected={src} placeholder="Salário, freelance, bônus…" addLabel="Nova fonte" onPick={setSourceId} onAdd={() => setSourceSheet(true)} />
 
         <Field label="Descrição (opcional)">
           <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Salário de novembro, Site da Ana" />
@@ -437,10 +406,7 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
         <CategorySheet
           collection="incomeSources"
           onClose={() => setSourceSheet(false)}
-          onSaved={(c) => {
-            setSourceId(c.id);
-            setListOpen(false);
-          }}
+          onSaved={(c) => setSourceId(c.id)}
         />
       )}
       {pending && editing && (

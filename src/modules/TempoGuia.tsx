@@ -7,7 +7,7 @@ export const TEMPO_STEPS: GuideStep[] = [
     title: 'De onde vem a previsão',
     text: [
       'Use a **localização do celular** (ele pede permissão uma vez) ou **escolha uma cidade** pelo nome.',
-      'Para trocar depois: ⋮ › **Trocar cidade**, ou Configurações › Ajustes dos módulos › **Cidade do Tempo**.',
+      'Para trocar depois: ⋮ › **Trocar cidade**, ou ⋮ › **Ajustes de Tempo**.',
     ],
     to: 'Escolher a cidade',
     go: 'tempo/cidade',

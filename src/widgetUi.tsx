@@ -63,7 +63,7 @@ export interface WBtn {
   label: string;
   /** Nome completo para leitor de tela, quando o rótulo é curto. */
   aria?: string;
-  onClick: () => void;
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 export function WBtns({ items }: { items: WBtn[] }) {

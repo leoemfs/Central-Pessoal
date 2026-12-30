@@ -45,7 +45,7 @@ export const EVOLUCAO_STEPS: GuideStep[] = [
   {
     icon: 'user',
     title: 'Perfil',
-    text: ['Em **Conte sobre você**, suas respostas viram sugestões de hábitos, práticas e compromissos.', 'Em **O que o app sabe sobre você**, veja o que o app percebeu e o que você contou, e corrija ou apague no ⋮.', '**Seu retrato** mostra, em frases, os seus padrões: seus melhores dias, o que virou costume e o que parou, como você alcança suas metas e o que você quis comparado com o que fez. O cartão aparece quando há registro suficiente.', 'O atalho **Você**, no menu, abre esta aba direto.'],
+    text: ['Em **Conte sobre você**, suas respostas viram sugestões de hábitos, práticas e compromissos.', 'Em **O que o app sabe sobre você**, veja o que o app percebeu e o que você contou, e corrija ou exclua no ⋮.', '**Seu retrato** mostra, em frases, os seus padrões: seus melhores dias, o que virou costume e o que parou, como você alcança suas metas e o que você quis comparado com o que fez. O cartão aparece quando há registro suficiente.', 'O atalho **Você**, no menu, abre esta aba direto.'],
     to: 'Abrir o Perfil',
     go: 'objetivos/perfil',
   },

@@ -11,8 +11,10 @@ export type NavKind = 'open' | 'switch';
 
 export const ROOT = 'inicio';
 const MAX = 8;
-/** N20A: ferramentas com telas de dentro (um texto, um método): elas entram em cima da tela atual, e o voltar leva para onde a pessoa estava. */
-const DEEP = new Set(['metodos', 'leituras']);
+/** N20A: ferramentas com telas de dentro (um texto, um método; E97: uma lista): elas entram em cima da tela atual, e o voltar leva para onde a pessoa estava. */
+const DEEP = new Set(['metodos', 'leituras', 'listas']);
+/** E97: endereços que só abrem uma janela em Listas (não são telas): ficam no lugar da tela atual. */
+const JUST_OPENS = new Set(['nova', 'menu', 'categorias', 'filme', 'compartilhado', 'precos'].map((x) => `listas/${x}`));
 /** M53.0: telas de dentro com um nível próprio acima: o voltar passa por ele (Evolução › Perfil › O que o app sabe, Seu retrato). */
 const PARENT: Record<string, string> = { 'voce/conte': 'voce', 'voce/sabe': 'voce', 'voce/retrato': 'voce' };
 
@@ -36,7 +38,7 @@ export function nextStack(stack: string[], to: string, kind: NavKind, homeOf: (p
   if (toolOf) {
     const j = stack.lastIndexOf(toolOf);
     if (PARENT[t]) return cap([...(j >= 0 ? stack.slice(0, j + 1) : kind === 'switch' ? [ROOT, toolOf] : [...stack, toolOf]), PARENT[t], t]);
-    if (j >= 0 && kind === 'open' && DEEP.has(p) && t !== p) return cap([...stack, t]);
+    if (j >= 0 && kind === 'open' && DEEP.has(p) && t !== p && !JUST_OPENS.has(t)) return cap([...stack, t]);
     if (j >= 0) return cap([...stack.slice(0, j + 1), t]);
     return kind === 'switch' ? [ROOT, toolOf, t] : cap([...stack, toolOf, t]);
   }
@@ -51,6 +53,18 @@ export function replaceTop(stack: string[], to: string): string[] {
   const s = stack.length <= 1 ? [ROOT, t] : [...stack.slice(0, -1), t];
   // Não deixa a mesma tela duas vezes seguidas (o voltar pareceria não fazer nada).
   return s.length > 2 && s[s.length - 2] === t ? s.slice(0, -1) : s;
+}
+
+/**
+ * E97: a troca de tela abriu um cartão tocado ('abre'), subiu de uma tela de dentro ('fecha') ou é outra coisa (null)?
+ * Só entre telas do mesmo módulo; `tapped` é o endereço do cartão tocado.
+ */
+export function cardMove(before: string[], after: string[], tapped: string | null): 'abre' | 'fecha' | null {
+  const from = before[before.length - 1] ?? ROOT;
+  const to = after[after.length - 1] ?? ROOT;
+  if (from === to || pathOf(from) !== pathOf(to)) return null;
+  if (tapped === to) return 'abre';
+  return after.length < before.length && from !== pathOf(from) ? 'fecha' : null;
 }
 
 /** Trilha depois do voltar. */

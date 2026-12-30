@@ -17,7 +17,7 @@ export function PhotoThumb({ photo, src, onClick, onRemove }: { photo: Photo; sr
         <span className="photo-wait">{url === null ? 'Baixando…' : ''}</span>
       )}
       {onRemove && (
-        <button type="button" className="photo-remove" onClick={onRemove} aria-label="Tirar foto">
+        <button type="button" className="photo-remove" onClick={onRemove} aria-label="Excluir foto">
           <Icon name="x" size={16} />
         </button>
       )}

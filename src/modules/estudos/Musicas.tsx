@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { StudyMusic } from '../../types';
-import { Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
-import { addMusic, musicChips, musicGroups } from '../../musicas';
+import { musicCatBack } from '../../desfazer';
+import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../../Categorias';
+import { nameOptions } from '../../categoriasRegras';
+import { addCat, moveCat } from '../../livros';
+import { afterClose, ask, Chips, Field, Icon, notify, PageHeader, Sheet } from '../../ui';
+import { addMusic, musicChips, musicGroups, removeMusicCat, renameMusicCat } from '../../musicas';
 import { appName, parseVideoLink } from '../../videoLink';
 import { useVideoTitle, VideoCard } from '../../VideoCard';
 import { uid } from '../../utils';
@@ -25,7 +29,7 @@ export function MusicasPage({ setExtra }: { setExtra: (x: Extra[] | undefined) =
   useEffect(() => {
     setExtra([
       { label: 'Música ou playlist', hint: 'Cole o link do YouTube ou YT Music', icon: 'music', run: () => setEdit('new') },
-      { label: 'Categorias das músicas', hint: 'Foco, Leitura, Aulas e as suas', icon: 'tag', run: () => setCats(true), cats: true },
+      { label: 'Categorias das músicas', hint: 'Foco, Leitura, Aulas e as suas', icon: 'tag', run: () => afterClose(() => setCats(true)), cats: true },
     ]);
     return () => setExtra(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,15 +95,13 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
   const { study, set } = useStudy();
   const [url, setUrl] = useState(item?.url ?? '');
   const [title, setTitle] = useState(item?.title ?? '');
-  const [cat, setCat] = useState<string | null>(item ? item.cat : (preset ?? null));
-  const [newCat, setNewCat] = useState('');
-  const [confirm, setConfirm] = useState(false);
+  const [cat, setCat] = useState((item ? item.cat : preset) ?? '');
   const v = parseVideoLink(url);
   const auto = useVideoTitle(item ? null : v);
   function save() {
     if (!v) return notify('Cole um link do YouTube ou do YT Music');
     const name = title.trim() || auto;
-    const c = newCat.trim() || cat;
+    const c = cat || null;
     if (item) {
       set((s) => ({ ...s, music: s.music.map((m) => (m.id === item.id ? { ...m, url: v.url, title: name || m.title, cat: c } : m)), musicCats: c && !s.musicCats.includes(c) ? [...s.musicCats, c] : s.musicCats }));
       notify('Música salva');
@@ -110,9 +112,9 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
     }
     onClose();
   }
-  function del() {
+  async function del() {
     if (!item) return;
-    if (!confirm) return setConfirm(true);
+    if (!(await ask(item.title ? `Excluir "${item.title}"?` : 'Excluir esta música?'))) return;
     set((s) => ({ ...s, music: s.music.filter((m) => m.id !== item.id) }));
     onClose();
     notify('Música excluída');
@@ -125,7 +127,7 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
         <div className="btn-row">
           {item && (
             <button type="button" className="btn danger" onClick={del}>
-              {confirm ? 'Confirmar exclusão' : 'Excluir'}
+              Excluir
             </button>
           )}
           <button type="button" className="btn primary" onClick={save}>
@@ -145,57 +147,32 @@ export function MusicSheet({ item, preset, onClose }: { item?: StudyMusic; prese
         </Field>
         <div className="field">
           <span className="field-label">Categoria</span>
-          <div className="chips wrap" role="radiogroup" aria-label="Categoria">
-            {[null, ...study.musicCats].map((c) => (
-              <button key={c ?? '-'} type="button" role="radio" aria-checked={cat === c && !newCat} className={`chip-btn${cat === c && !newCat ? ' on' : ''}`} onClick={() => (setCat(c), setNewCat(''))}>
-                {c ?? 'Sem categoria'}
-              </button>
-            ))}
-          </div>
-          <input className="input" style={{ marginTop: 8 }} value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Ou crie uma categoria nova" />
+          <CatPick value={cat} options={nameOptions(study.musicCats, cat)} onChange={setCat} onCreate={setCat} />
         </div>
       </div>
     </Sheet>
   );
 }
 
-/** Categorias das músicas: criar e apagar (as músicas da categoria apagada ficam sem categoria). */
+/** Categorias das músicas, na janela única do app. */
 function MusicCatsSheet({ onClose }: { onClose: () => void }) {
   const { study, set } = useStudy();
-  const [name, setName] = useState('');
-  function add() {
-    const n = name.trim();
-    if (!n) return;
-    if (study.musicCats.includes(n)) return notify('Essa categoria já existe');
-    set((s) => ({ ...s, musicCats: [...s.musicCats, n] }));
-    setName('');
-  }
-  return (
-    <Sheet title="Categorias das músicas" onClose={onClose}>
-      <div className="form">
-        <ul className="list">
-          {study.musicCats.map((c) => (
-            <li key={c} className="row">
-              <span style={{ flex: 1 }}>{c}</span>
-              <span className="muted small">{study.music.filter((m) => m.cat === c).length}</span>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={`Apagar ${c}`}
-                onClick={() => set((s) => ({ ...s, musicCats: s.musicCats.filter((x) => x !== c), music: s.music.map((m) => (m.cat === c ? { ...m, cat: null } : m)) }))}
-              >
-                <Icon name="trash" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <Field label="Nova categoria">
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="Ex.: Relaxar" />
-        </Field>
-        <button type="button" className="btn soft" onClick={add}>
-          Criar categoria
-        </button>
-      </div>
-    </Sheet>
-  );
+  const count = (c: string) => study.music.filter((m) => m.cat === c).length;
+  const group: CatGroup = {
+    rows: study.musicCats.map((c) => ({ id: c, name: c, icon: 'music', meta: countLabel(count(c), 'música', 'músicas') })),
+    create: (name) => set((s) => ({ ...s, musicCats: addCat(s.musicCats, name) })),
+    rename: (from, to) => (set((s) => ({ ...s, ...renameMusicCat(s, from, to) })), notify('Categoria renomeada')),
+    move: (c, dir) => set((s) => ({ ...s, musicCats: moveCat(s.musicCats, c, dir) })),
+    remove: (c) => {
+      const n = count(c);
+      return {
+        text: `Só a categoria some. ${n ? `${n} ${n === 1 ? 'música fica' : 'músicas ficam'} sem categoria.` : 'Ela está vazia.'}`,
+        run: () => {
+          set((s) => ({ ...s, ...removeMusicCat(s, c) }));
+          notify('Categoria excluída', n ? 'As músicas dela ficam sem categoria.' : undefined, { action: { label: 'Desfazer', fn: () => set(musicCatBack(c, study)) } });
+        },
+      };
+    },
+  };
+  return <CategoriesSheet title="Categorias das músicas" groups={[group]} onClose={onClose} />;
 }

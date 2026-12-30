@@ -16,6 +16,18 @@ export function addMusic(study: StudyData, item: { id: string; title: string; ur
   return { ...study, music: [m, ...study.music], musicCats };
 }
 
+type Part = Pick<StudyData, 'music' | 'musicCats'>;
+
+/** Renomeia a categoria; as músicas vão junto. Nome vazio ou de outra categoria: nada muda. */
+export function renameMusicCat(s: Part, from: string, to: string): Part {
+  const n = to.trim();
+  if (!n || n === from || s.musicCats.some((c) => c !== from && c.toLowerCase() === n.toLowerCase())) return { music: s.music, musicCats: s.musicCats };
+  return { music: s.music.map((m) => (m.cat === from ? { ...m, cat: n } : m)), musicCats: s.musicCats.map((c) => (c === from ? n : c)) };
+}
+
+/** Exclui só a categoria: as músicas dela ficam sem categoria. */
+export const removeMusicCat = (s: Part, name: string): Part => ({ music: s.music.map((m) => (m.cat === name ? { ...m, cat: null } : m)), musicCats: s.musicCats.filter((c) => c !== name) });
+
 /** Playlists e músicas soltas de uma categoria ('todas' = tudo). */
 export function musicGroups(music: StudyMusic[], cat: string) {
   const list = music.filter((m) => cat === 'todas' || m.cat === cat);

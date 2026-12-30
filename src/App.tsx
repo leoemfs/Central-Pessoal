@@ -1,8 +1,9 @@
 import { abrirEscrever, EscreverLinha } from './EscreverLinha';
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
+import { depoisDeTrocar } from './abrirTela';
 import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, useSubAction, type Route } from './router';
 import { sharedNow } from './compartilhado';
 import type { Compartilhado } from './guardar';
@@ -129,7 +130,7 @@ export const SECTIONS: Section[] = [
   { path: 'controle', label: 'Controle', icon: 'gauge', view: Controle },
   { path: 'contas', label: 'Contas', icon: 'bank', view: Contas, fab: 'contas/menu' },
   // E85: Listas mora em Notas (abas Listas · Compras · Preços; o 3º espaço da barra de Notas).
-  { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
+  { path: 'listas', label: 'Listas', icon: 'listChecks', view: Listas, fab: 'listas/menu' },
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage, fab: 'listas/menu' },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage, fab: 'listas/menu' },
   { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage, fab: 'nucleo/menu' },
@@ -419,6 +420,7 @@ export function App() {
   const { data, saveError, update } = useStore();
   useTheme(data.settings.theme, data.settings.accent);
   const route = useRoute();
+  useLayoutEffect(depoisDeTrocar, [route.n]); // E97: a tela cresce do cartão tocado
   const section = SECTIONS.find((s) => s.path === route.path) ?? SECTIONS[0];
   // E2: a tela Mais saiu. O endereço antigo #/mais abre o Início com a gaveta do menu aberta.
   useEffect(() => {
@@ -467,15 +469,16 @@ export function App() {
   useEffect(() => {
     document.body.classList.toggle('icons-color', data.settings.iconColors === 'cores');
     document.body.classList.toggle('icons-mono', data.settings.iconColors === 'mono');
-    // E37: vidro fosco opcional.
+    // E37 + E78: Texturas avançadas. Desligada = tudo sólido; ligada = Vidro fosco (o de sempre) ou Vidro (`glass-vidro`).
     document.body.classList.toggle('no-glass', !data.settings.frostedGlass);
+    document.body.classList.toggle('glass-vidro', data.settings.frostedGlass && data.settings.glassMode === 'vidro');
     document.body.classList.toggle('icons-flat', data.settings.iconStyle === 'flat');
     // E30: o Flat vale também para a barra de baixo.
     document.body.classList.toggle('bar-flat', data.settings.iconStyle === 'flat');
     // E31: tamanho dos ícones. Desde o E49 (05/12), só no computador; no celular fica sempre o Médio.
     document.body.classList.toggle('icons-p', deskIcons && data.settings.iconSize === 'p');
     document.body.classList.toggle('icons-g', deskIcons && data.settings.iconSize === 'g');
-  }, [data.settings.iconColors, data.settings.iconStyle, data.settings.iconSize, data.settings.frostedGlass, deskIcons]);
+  }, [data.settings.iconColors, data.settings.iconStyle, data.settings.iconSize, data.settings.frostedGlass, data.settings.glassMode, deskIcons]);
   const editor = useCardEditor();
   const where = bar ? crumb(bar, barIndex) : null;
   const settingsSub = section.path === 'ajustes' ? settingsPage(route.sub) : null;
@@ -498,11 +501,14 @@ export function App() {
           {label}
         </a>
       ) : (
-        label
-      )}{' '}
-      /
+        <span className="crumb-name">{label}</span>
+      )}
+      <span className="crumb-sep"> /</span>
     </span>
   );
+  /** E78: a tela atual numa peça própria, para o título virar pílula no Vidro ("‹ | Finanças | Despesa"). */
+  const now = (label: ReactNode) => <span className="topbar-now">{label}</span>;
+  const [weekday, dayMonth] = formatLongDate(todayISO()).split('-feira');
   // E40/E41: em todas as telas (Início e Jornada também), ações extras no menu ⋮, com a busca por último.
   const ownActions = useCurrentPageMenu();
   const wide = useDesktop();
@@ -639,6 +645,8 @@ export function App() {
 
   return (
     <div className={`shell${barHidden ? ' bars-hidden' : ''}${menuMini ? ' menu-mini' : ''}${data.settings.sideCollapsed ? ' side-mini' : ''}${tablet && data.settings.midPanel !== 'avisos' ? ' mid-rail' : ''}${section.path === 'inicio' ? ' at-home' : ''}`}>
+      {/* E78: no Vidro, o conteúdo desfoca aos poucos na largura toda, atrás das peças soltas do topo. */}
+      <div className="topo-borra" aria-hidden="true" />
       <header className={`topbar${barHidden ? ' hidden' : ''}`}>
         {/* E25: sem menu ☰ (o menu inteiro fica na gaveta, puxando a barra). Fora do Início, a seta ‹ sobe um nível. */}
         {canGoBack() && section.path !== 'inicio' ? (
@@ -650,21 +658,21 @@ export function App() {
         )}
         <h1 className="topbar-title">
           {section.path === 'inicio' ? (
-            formatLongDate(todayISO())
+            now(dayMonth ? <>{weekday}<span className="feira">-feira</span>{dayMonth}</> : weekday)
           ) : innerTitle ? (
             <>
-              {up(innerParent, innerParentTo)} {innerTitle}
+              {up(innerParent, innerParentTo)} {now(innerTitle)}
             </>
           ) : where?.page ? (
             <>
-              {up(where.module, moduleHomeTo)} {where.page}
+              {up(where.module, moduleHomeTo)} {now(where.page)}
             </>
           ) : settingsSub ? (
             <>
-              {up(section.label, 'ajustes')} {settingsSub.label}
+              {up(section.label, 'ajustes')} {now(settingsSub.label)}
             </>
           ) : (
-            (section.title ?? section.label)
+            now(section.title ?? section.label)
           )}
         </h1>
         {/* E69 + E70: sino dos avisos em todas as telas, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}

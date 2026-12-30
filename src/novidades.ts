@@ -5,6 +5,85 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.392.2', date: '30/12', items: [
+    '**Listas com ícone de lista:** saiu o carrinho e entraram as **linhas com ✓**, na barra, no + e na busca. O carrinho ficou só no que é compra, como a categoria **Mercado**.',
+    '**Transformar uma nota em lista:** cada categoria aparece com o **ícone dela**, em vez de todas com o carrinho.',
+  ] },
+  { version: '0.392.1', date: '30/12', items: [
+    '**Recentes no tema claro:** o título, os nomes dos módulos e a dica do pé ficaram fáceis de ler também no **sólido** e no **Vidro fosco**.',
+  ] },
+  { version: '0.392.0', date: '30/12', items: [
+    '**Falar segurando o + no iPhone:** uma pausa no meio da frase não apaga mais o começo, e o aviso certo aparece quando a fala falha.',
+    'Se o iPhone não ouvir, abre sozinho o **Escreva qualquer coisa…**, com o que já foi ouvido e a dica do **microfone do teclado**, que entende as mesmas frases.',
+    '**Em qualquer celular:** o microfone só fica **verde e grande** quando está ouvindo de verdade. Antes disso, a tela diz **Abrindo o microfone…**',
+  ] },
+  { version: '0.391.0', date: '30/12', items: [
+    '**Mais peças em vidro:** com **Texturas avançadas** em **Vidro**, o aviso rápido (ex.: **Sincronizando…**), as miniaturas de **Recentes** e os menus **Estilo** e **Cor** da barra de edição ganham o contorno brilhante e cantos maiores.',
+    '**O acesso ao Google venceu:** o botão agora diz só **Sincronizar** e, no Vidro, o aviso tem contorno laranja e o **X num círculo**.',
+    '**Recentes no tema claro:** no Vidro, o título, os nomes e a dica do pé ficaram fáceis de ler.',
+  ] },
+  { version: '0.390.0', date: '30/12', items: [
+    '**Listas de escolha no jeito do app:** em vez da lista do celular, abre o mesmo menu de Finanças, colado no campo e com a escolhida à vista. Vale em **Tarefas** (Faz parte de), **Rotinas** (Modelo de cada dia), **Preços** (Unidade), **Cartões e vales** (dias), **Memórias** e **Estudos**.',
+    'Segue o seu jeito em **Texturas avançadas**: sólido, Vidro fosco ou Vidro. Horário e data continuam os do celular.',
+    '**Tema automático no claro:** a etiqueta roxa (ex.: **Hábitos** nas sugestões) ficou fácil de ler.',
+  ] },
+  { version: '0.389.0', date: '30/12', items: [
+    '**Janelas em vidro:** com **Texturas avançadas** em **Vidro**, formulários, detalhes e perguntas ficam soltos da borda, com contorno brilhante e o **X num círculo**. Salvar continua igual.',
+    '**Menu inteiro** com o mesmo contorno das abas; no **lápis**, os 3 espaços da barra seguem o jeito dos outros.',
+    '**Dia da Agenda:** nos três botões do pé, o ícone fica em cima e o nome embaixo. **Compromisso** não passa mais das bordas.',
+    '**Diário:** o botão **Publicar atualização** agora vem na cor de destaque, como os outros de salvar.',
+    '**Tema claro:** a lua do toque do sono, no **sino**, ficou fácil de ver.',
+  ] },
+  { version: '0.388.0', date: '30/12', items: [
+    '**Notificações em vidro:** com **Texturas avançadas** em **Vidro**, no celular, cada aviso do **sino** vira uma peça solta sobre a tela desfocada. Perto do pé, os avisos vão se empilhando.',
+    '**X redondo no pé:** limpa e fecha num toque só, com **Desfazer** na tela de trás. Conta vencida continua lá até você pagar.',
+    '**Grupo recolhido** mostra os 3 primeiros avisos em uma linha cada, com o número no ícone.',
+    'No sólido, no Vidro fosco e no computador, as notificações continuam como eram.',
+  ] },
+  { version: '0.387.0', date: '30/12', items: [
+    '**Menu do +** com o mesmo jeito dos **3 pontinhos**: um painel só, bem arredondado, sem linhas entre as opções.',
+    '**Vidro nos menus:** com **Texturas avançadas** em **Vidro** (Configurações › Aparência › Efeitos), os menus do +, dos 3 pontinhos e o **menu inteiro** também viram vidro. No Vidro fosco e no sólido, o menu inteiro continua como era.',
+    '**Categoria da despesa e fonte da entrada:** a lista agora abre **flutuando**, colada no campo; o formulário e o botão Salvar não saem do lugar.',
+  ] },
+  { version: '0.386.0', date: '30/12', items: [
+    '**Texturas avançadas:** a chave **Vidro fosco** ganhou nome novo, em **Configurações › Aparência › Efeitos**. Ligada, você escolhe entre **Vidro fosco** (o de sempre) e **Vidro**. Desligada, tudo fica sólido.',
+    '**Vidro, o novo:** as barras de cima e de baixo viram **peças soltas**, mais transparentes e com brilho; o nome da tela fica numa **pílula** com a seta; abas, mês e filtros também flutuam.',
+    'Para você **nada muda sozinho**: o app continua como estava até você escolher.',
+  ] },
+  { version: '0.385.0', date: '29/12', items: [
+    '**Ajustes de cada módulo num lugar só:** em **Configurações › Ajustes dos módulos** entraram os **tempos do Pomodoro**, **peso e medidas** e, da caminhada, o **GPS**, **guardar o caminho** e o **aquecimento**. Eles continuam também nas telas de antes.',
+    '**Atalho direto:** em Corpo e mente, Estudos, Tempo e Jornada, os **3 pontinhos** ganharam **Ajustes de…**, que abre no bloco daquele módulo.',
+    '**Buscar ajuste** agora acha tudo isso: tente pomodoro, peso, GPS ou corpo.',
+  ] },
+  { version: '0.384.0', date: '29/12', items: [
+    '**As mesmas palavras no app todo:** **Excluir** some de vez, **Tirar** só sai daquele lugar, **Arquivar** guarda e **Desarquivar** traz de volta. Saíram Apagar, Remover e Restaurar dos botões.',
+    '**Um jeito só de perguntar antes de excluir**, dizendo o que acontece depois: contas, produtos dos Preços, notebooks e páginas, materiais, músicas, trilhas, ciclos, mapas e temas.',
+    '**Foco:** excluir uma sessão do histórico agora pergunta antes.',
+    '**Destravar:** depois de abrir **Coisa para agora** pelo **+**, o voltar do celular responde no primeiro toque.',
+  ] },
+  { version: '0.383.0', date: '29/12', items: [
+    '**Voltar do celular corrigido:** ao abrir algo pelo **+** (nova despesa, novo notebook, nova lista…), um toque no voltar **fecha só a janela**. Antes, ele também saía da tela.',
+    '**Menus pequenos em mais lugares:** opções de um **aviso do sino** (com a hora em que ele volta), destino de cada linha no **Despejar** e **Trocar o de hoje** nas Rotinas.',
+    '**A pergunta antes de excluir** aparece no próprio menu dos **3 pontinhos** em livros, áudios da página, fichas de treino e combinados. Excluir fica sempre por último, em vermelho.',
+    '**Tocar fora de um menu só fecha o menu.** Antes, o toque podia acertar o botão que estava embaixo.',
+  ] },
+  { version: '0.382.0', date: '29/12', items: [
+    '**Categorias, uma janela só** em Finanças, Listas, Notas, Músicas, Notebooks, Cursos e Livros. Nos **3 pontinhos** de cada uma: renomear, **mudar a ordem** e excluir.',
+    '**Criar categoria sem sair do formulário:** toque em **+ Nova** ao guardar um livro, uma música, um notebook ou uma lista.',
+    '**Listas:** agora dá para excluir uma categoria com listas dentro. Você escolhe para qual categoria elas vão.',
+    '**Biblioteca:** as categorias dos cursos e dos livros ficam no **+**, por último, como no resto do app.',
+  ] },
+  { version: '0.381.0', date: '29/12', items: [
+    'No celular, **abrir crescendo do cartão** chegou em **Listas** e em **Estudos** (notebooks, mapas, cursos, áreas e trilhas): a tela cresce do cartão tocado e volta para ele ao sair, no ponto em que você estava.',
+    '**Listas:** o voltar de dentro de uma lista agora leva para **Listas** (antes pulava direto para Notas).',
+  ] },
+  { version: '0.380.2', date: '29/12', items: [
+    '**Nota aberta, no celular:** o botão **⋮** (e o da etiqueta) fica **aceso** enquanto o menu dele está aberto, e volta à cor normal ao fechar. Vale também na barra das notas marcadas.',
+  ] },
+  { version: '0.380.1', date: '29/12', items: [
+    '**Nada mais some com um toque:** o app **pergunta antes** de apagar remédio, consulta, check-up, plano de dieta, medição do corpo, peça de evento e desafio do banco, e diz o que acontece depois.',
+    'No que é pequeno, tem **Desfazer** no aviso: noite de sono, cochilo, combinado e entrega do trabalho, item da lista, preço anotado, opção do Humor, motivo de Quero aprender e categoria das músicas.',
+  ] },
   { version: '0.380.0', date: '29/12', items: [
     '**Etiquetas em Notas**, no lugar das categorias: a nota pode ter **mais de uma**, e a lista é a mesma de **Notas** e **Ideias**. As suas categorias viraram etiquetas, sem perder nada.',
     '**Nota aberta mais limpa:** a etiqueta virou um **ícone** no topo, e a data ("Editada 14:03") ficou ao lado da seta.',

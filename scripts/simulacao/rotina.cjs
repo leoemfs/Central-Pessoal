@@ -465,7 +465,7 @@ async function apagarEDesfazer(r) {
   r.conferir('Apagar tudo: despesas no aparelho', (vazio.expenses || []).length, 0);
   await r.captura('depois-de-apagar');
   await r.ir('ajustes/backup');
-  const desfazer = r.p.getByRole('button', { name: /^Desfazer "apagar tudo"/ });
+  const desfazer = r.p.getByRole('button', { name: /^Desfazer "excluir tudo"/ });
   r.conferir('Apagar tudo: botão Desfazer aparece', await desfazer.count() > 0, true);
   await desfazer.click();
   await r.confirmar();

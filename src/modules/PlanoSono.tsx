@@ -144,7 +144,7 @@ function PlanResultSheet({ id, onClose, onEdit }: { id: string; onClose: () => v
       {over && (
         <div className="btn-row">
           {!currentPlan(data, today) && <button type="button" className="btn soft" onClick={() => { onEdit(repeatPlan(p, uid(), today, new Date().toISOString())); onClose(); }}>Repetir</button>}
-          <button type="button" className="btn soft danger" onClick={() => { update(removeSleepPlan(p.id)); notify('Plano apagado', 'As noites e os cochilos anotados continuam.', { action: { label: 'Desfazer', fn: () => update(saveSleepPlan(p)) } }); onClose(); }}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={() => { update(removeSleepPlan(p.id)); notify('Plano excluído', 'As noites e os cochilos anotados continuam.', { action: { label: 'Desfazer', fn: () => update(saveSleepPlan(p)) } }); onClose(); }}>Excluir</button>
         </div>
       )}
     </Sheet>
@@ -270,7 +270,7 @@ export function SleepPlanSheet({ initial, onClose }: { initial: SleepPlan; onClo
       {!isNew && !planOver(initial, today) && (
         <div className="btn-row">
           {planDay(initial, today) > 0 && <button type="button" className="btn soft" onClick={() => { update(endSleepPlan(p.id, today)); notify('Plano encerrado', 'O resultado está no Hoje.', { action: { label: 'Desfazer', fn: () => update(saveSleepPlan(initial)) } }); onClose(); }}>Encerrar hoje</button>}
-          <button type="button" className="btn soft danger" onClick={() => { update(removeSleepPlan(p.id)); notify('Plano apagado', 'As noites e os cochilos anotados continuam.', { action: { label: 'Desfazer', fn: () => update(saveSleepPlan(initial)) } }); onClose(); }}>Apagar</button>
+          <button type="button" className="btn soft danger" onClick={() => { update(removeSleepPlan(p.id)); notify('Plano excluído', 'As noites e os cochilos anotados continuam.', { action: { label: 'Desfazer', fn: () => update(saveSleepPlan(initial)) } }); onClose(); }}>Excluir</button>
         </div>
       )}
     </Sheet>
