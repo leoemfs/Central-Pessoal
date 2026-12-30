@@ -542,7 +542,7 @@
 | **5b. Texturas avançadas, parte 3** (aprovado em 30/12) | **E78 parte 3**, notificações em peças de vidro (X que limpa e fecha, pilha no pé, grupo recolhido com 3 linhas, Ajustes em pílula). **Vale o que está na [prévia](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**; detalhes em [`texturas-avancadas.md`](futuro/texturas-avancadas.md) | M | aprovado, **próximo da fila** |
 | **5c. Texturas avançadas, parte 4** (moldura aprovada em 30/12) | **E78 parte 4**, todas as janelas (`Sheet`): moldura e X em vidro, na mesma [prévia](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB); **Salvar e Excluir** e o **contorno do menu inteiro** igual ao da barra de abas pedidos depois, falta a prévia deles. Junto, o **C48** | M | aprovado, menos os botões e o contorno do menu |
 | **5d. Listas do Android** (pedido em 30/12) | **E99 parte 2**, as 22 listas do próprio celular viram o menu do app, nos três jeitos | M | falta aprovar |
-| **5e. Texturas avançadas, parte 5** (pedido em 30/12) | **E78 parte 5**, peças soltas: Recentes, aviso rápido, cartão do Google e parecidas | M | falta a prévia e aprovar |
+| **5e. Texturas avançadas, parte 5** (pedido em 30/12) | **E78 parte 5**, peças soltas: Recentes, aviso rápido, cartão do Google e menus Estilo e Cor. Segue a **Medida do vidro** (onde usar o efeito sem exagero, pedido de 30/12), em [`texturas-avancadas.md`](futuro/texturas-avancadas.md) | P | falta a prévia e aprovar |
 | **5f. Abas com toque e arraste** (ideia de 30/12) | **E100** | M | falta a prévia (navegável) e aprovar |
 | **6. Estudos na Jornada** | **N7**, o que sobrou do M72d: selos, Coruja e missões | M | aprovado |
 
