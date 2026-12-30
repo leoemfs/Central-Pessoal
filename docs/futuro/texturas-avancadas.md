@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0), 2 (menus, v0.387.0), 3 (notificações, v0.388.0) e 4 (janelas, botões e menu inteiro, v0.389.0) feitas em 30/12; a parte 5 (peças soltas) está aprovada (30/12), falta construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5d a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: as 5 partes feitas em 30/12:** 1 (barras, v0.386.0), 2 (menus, v0.387.0), 3 (notificações, v0.388.0), 4 (janelas, botões e menu inteiro, v0.389.0) e 5 (peças soltas, v0.391.0). Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5d a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -36,6 +36,15 @@
 - **Para testar:** no navegador simulado, imagem recortada (`clip`) desliga o desfoque e engana; capturar a tela inteira.
 - **Falta ver no celular de verdade.**
 
+**Como ficou a parte 5 (v0.391.0, 30/12):**
+- Bloco "E78 parte 5" no fim do `src/styles.css`, com as variáveis `--v-aviso*`, `--v-ed*`, `--v-aro-laranja` e `--v-rec` (escuro, claro e automático). O contorno (`::after`) é o mesmo para as quatro peças.
+- **Desfoque só em duas:** aviso rápido e menus Estilo e Cor, uma camada cada (`::before`). Recentes e o cartão do Google, só o contorno.
+- **Aviso rápido:** ao abrir, quem aparece aos poucos são as camadas, e não o aviso inteiro (o `opacity` deixava o texto de trás sem desfoque). Por cima de janela, menu inteiro, Recentes ou notificações, ele fecha o fundo e não desfoca.
+- **Recentes:** 1 camada de desfoque na tela toda (o fundo); as abas de dentro das miniaturas e o menu de trás desligam. A miniatura que cresce ao toque parte do canto certo em cada jeito (`round` em `src/Janelas.tsx`). No tema claro, o fundo escurece um pouco mais e os textos ficam claros: antes, sumiam.
+- **Diferenças do pedido:** a dica do pé de Recentes continua em texto solto, sem pílula, como na prévia (seria vidro em cima de vidro). No menu Estilo, o fundo fecha perto da beira, onde o texto de trás escapava nítido; no de Cor, não, para a cor da nota vazar.
+- **Achado:** no tema claro, os textos de Recentes somem também no sólido e no Vidro fosco. Virou o **C50** na Central.
+- **Falta ver no celular de verdade.**
+
 **Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
 
 ## Parte 3 (feita na v0.388.0, 30/12): notificações no Vidro
@@ -68,7 +77,7 @@ Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Av
 - **Entram junto, por serem do pé das janelas:** o **C48** (botão Compromisso transborda no dia da Agenda) e o botão do Diário (`Diario.tsx`: Publicar atualização / Salvar registro), que é o único de salvar sem a cor de destaque: passa a `btn primary block`.
 - **Menu inteiro com o contorno da barra de abas (30/12, Leonardo, com print da barra de Listas):** "quero um contorno de vidro no menu semelhante". Hoje a borda dele é uma linha igual em toda a volta (`--v-full-edge`); passa a ter o brilho que nasce no canto de cima à esquerda e vai sumindo, como nas abas (`--v-shine` em degradê de 165 graus sobre `--v-edge`). O mesmo contorno vale para as janelas, para ficar tudo igual. Junto: no lápis, os 3 espaços da barra (`.mg-slot`) ficaram com o ícone em quadradinho colorido, diferentes do resto; seguem os outros, com borda cheia e fundo claro para mostrar que já estão na barra.
 
-## Parte 5 (pedido de 30/12, aprovada em 30/12): peças soltas no Vidro
+## Parte 5 (feita na v0.391.0, 30/12): peças soltas no Vidro
 
 - **Achado na prévia:** com a animação de entrada do `.toast` (`toast-in … both`, que mexe em `opacity`), o texto de trás aparecia sem desfoque; sem a animação e com o fundo mais fechado (0,72), ficou legível. Conferir isso ao construir (o fosco usa a mesma animação).
 Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O acesso ao Google venceu": "quero incluir efeitos nessas abas tbm", "procure pelas telas semelhantes e vamos fazer em etapas, para o modo vidro somente".

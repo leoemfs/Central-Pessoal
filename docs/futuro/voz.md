@@ -141,7 +141,7 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - **Já recebida** nos últimos 10 dias: avisa e vira nota, para não marcar a do mês que vem.
 - **Desfazer** devolve também a previsão dos meses seguintes. Regras em `src/falarMarcar.ts` (`ouvirEntrada`), testes em `src/falarMarcar.test.ts`.
 
-## C49. Falar no iPhone (feito, v0.391.0, 30/12)
+## C49. Falar no iPhone (feito, v0.392.0, 30/12)
 > Leonardo: "No iPhone, a opção de acionar o comando de voz tá muito ruim, não sei porquê". Tamanho M, sem prévia. **Testado só com microfone simulado; falta o iPhone de verdade.** O que vem abaixo é do código do MyKhaos, do código aberto do Safari (WebKit) e de relatos de outros programadores.
 
 **Do lado do iPhone (não dá para consertar daqui)**

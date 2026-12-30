@@ -24363,7 +24363,8 @@ body.notices-open .voz-tip {
     display: none;
   }
   body.glass-vidro.notices-open :is(.topbar, .sticky-head, .tabbar) *,
-  body.glass-vidro.notices-open :is(.toast, .page-menu > .vd-sob),
+  body.glass-vidro.notices-open .page-menu > .vd-sob,
+  body.glass-vidro.notices-open .toast::before,
   body.glass-vidro.notices-open .page-menu::before,
   body.glass-vidro.notices-open .page-menu::after {
     -webkit-backdrop-filter: none !important;
@@ -24373,8 +24374,8 @@ body.notices-open .voz-tip {
   body.glass-vidro.notices-open .toasts {
     bottom: calc(118px + env(safe-area-inset-bottom));
   }
-  body.glass-vidro.notices-open .toast {
-    background: var(--raised-2);
+  body.glass-vidro.notices-open .toast::before {
+    background: var(--v-aviso-fechado);
   }
 }
 
@@ -24957,5 +24958,174 @@ body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) 
 @media (max-width: 899px) {
   body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list)) :is(.tabbar, .fab, .voz-tip) {
     visibility: hidden;
+  }
+}
+
+/* ---------- E78 parte 5: peças soltas no Vidro (Recentes, aviso rápido, cartão do Google e menus Estilo e Cor) ----------
+   Medida do vidro: só o aviso rápido e os menus Estilo e Cor têm desfoque (uma camada, no `::before`). As miniaturas de Recentes e o
+   cartão do Google ganham só o contorno (`::after`), o mesmo das janelas (`--v-aro`). */
+:root {
+  --v-aviso: linear-gradient(165deg, rgb(255 255 255 / 0.12), transparent 62%), rgb(38 38 42 / 0.72);
+  --v-aviso-fechado: linear-gradient(165deg, rgb(255 255 255 / 0.1), transparent 62%), #29292d;
+  --v-aviso-beira: rgb(38 38 42 / 0.55);
+  --v-ed: rgb(38 38 42 / 0.62);
+  --v-ed-beira: rgb(38 38 42 / 0.92);
+  --v-aro-laranja: linear-gradient(160deg, rgb(255 214 150 / 0.75), rgb(245 158 11 / 0.3) 20%, rgb(245 158 11 / 0.16) 60%, rgb(245 158 11 / 0.28));
+}
+:root[data-theme='light'] {
+  --v-aviso: linear-gradient(165deg, #fff, transparent 62%), rgb(250 250 252 / 0.76);
+  --v-aviso-fechado: #fff;
+  --v-rec: 0.64;
+  --v-aviso-beira: rgb(250 250 252 / 0.6);
+  --v-ed: rgb(255 255 255 / 0.62);
+  --v-ed-beira: rgb(255 255 255 / 0.92);
+  --v-aro-laranja: linear-gradient(160deg, rgb(249 115 22 / 0.6), rgb(249 115 22 / 0.3) 20%, rgb(249 115 22 / 0.2) 60%, rgb(249 115 22 / 0.32));
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-aviso: linear-gradient(165deg, #fff, transparent 62%), rgb(250 250 252 / 0.76);
+    --v-aviso-fechado: #fff;
+    --v-rec: 0.64;
+    --v-aviso-beira: rgb(250 250 252 / 0.6);
+    --v-ed: rgb(255 255 255 / 0.62);
+    --v-ed-beira: rgb(255 255 255 / 0.92);
+    --v-aro-laranja: linear-gradient(160deg, rgb(249 115 22 / 0.6), rgb(249 115 22 / 0.3) 20%, rgb(249 115 22 / 0.2) 60%, rgb(249 115 22 / 0.32));
+  }
+}
+/* O contorno das quatro peças. */
+body.glass-vidro :is(.mj-mini, .toast, .sync-strip, .ed-menu)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.4px;
+  border-radius: inherit;
+  background: var(--v-aro);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* O vidro do aviso rápido e dos menus Estilo e Cor. */
+body.glass-vidro :is(.toast, .ed-menu) {
+  isolation: isolate;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.glass-vidro :is(.toast, .ed-menu)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Recentes: a miniatura da tela atual segue na cor de destaque. O que está dentro dela não desfoca (o fundo já é um vidro). */
+body.glass-vidro .mj-mini {
+  border: 0;
+  border-radius: 28px;
+}
+body.glass-vidro .mj-card.now .mj-mini::after {
+  padding: 2px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 30%, color-mix(in srgb, var(--accent) 60%, transparent));
+}
+/* O fundo de Recentes é escuro nos dois temas: no claro, o título, os nomes e a dica saíam escuros e sumiam. */
+body.glass-vidro .mj-wins {
+  background: rgb(0 0 0 / var(--v-rec, 0.5));
+}
+body.glass-vidro :is(.mj-wins-title, .mj-wins-tip, .mj-card-name .muted) {
+  color: rgb(255 255 255 / 0.78);
+}
+body.glass-vidro :is(.mj-card-name, .mj-wins-tip b) {
+  color: #fff;
+}
+body.glass-vidro .mj-shot *,
+body.glass-vidro:has(> .mj-wins) > .pull-drawer::before,
+body.glass-vidro:has(> .mj-wins) > .pull-drawer > .vd-sob {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Aviso rápido: quem aparece aos poucos são as camadas; `opacity` no aviso inteiro deixaria o texto de trás sem desfoque. */
+body.glass-vidro .toast {
+  position: relative;
+  padding: 13px 20px;
+  border-radius: 24px;
+  animation-name: vd-sobe;
+}
+body.glass-vidro .toast::before {
+  background: var(--v-aviso);
+  /* Perto da beira, o desfoque deixa escapar o texto nítido de trás: ali o fundo fecha (como nas janelas). */
+  box-shadow: inset 0 0 12px 5px var(--v-aviso-beira);
+  -webkit-backdrop-filter: blur(15px) saturate(190%);
+  backdrop-filter: blur(15px) saturate(190%);
+}
+body.glass-vidro .toast.rich {
+  padding-right: 12px;
+}
+body.glass-vidro .toast.rich .btn {
+  border-radius: 99px;
+}
+body.glass-vidro .toast > *,
+body.glass-vidro .toast::before,
+body.glass-vidro .toast::after {
+  animation: vd-aparece 0.2s ease-out;
+}
+/* Um vidro de cada vez: por cima de uma janela, do menu inteiro ou de Recentes, o aviso fecha o fundo. */
+body.glass-vidro:has(> :is(.sheet-backdrop, .pull-drawer, .mj-wins)) .toast::before {
+  background: var(--v-aviso-fechado);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* "O acesso ao Google venceu": é um aviso, por isso ganha contorno (os outros cartões continuam sólidos). */
+body.glass-vidro .sync-strip {
+  position: relative;
+  padding: 9px 9px 9px 18px;
+  border-radius: 26px;
+}
+body.glass-vidro .sync-strip::after {
+  background: var(--v-aro-laranja);
+}
+body.glass-vidro .sync-strip .btn {
+  border-radius: 99px;
+}
+body.glass-vidro .sync-strip .icon-btn {
+  border-radius: 50%;
+  background: var(--v-claro);
+}
+
+/* Menus Estilo e Cor da barra de edição: o painel do ⋮. */
+body.glass-vidro .ed-menu {
+  padding: 8px;
+  border-radius: 28px;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+}
+body.glass-vidro .ed-menu::before {
+  background: var(--v-ed);
+  -webkit-backdrop-filter: var(--v-menu-blur);
+  backdrop-filter: var(--v-menu-blur);
+}
+/* No Estilo há texto para ler: o fundo fecha perto da beira, onde o desfoque deixa escapar o que está atrás. No de Cor, a cor da nota vaza. */
+body.glass-vidro .ed-menu:not(.ed-cards)::before {
+  box-shadow: inset 0 0 14px 20px var(--v-ed-beira);
+}
+body.glass-vidro .ed-menu::after {
+  padding: 1.5px;
+  background: var(--v-menu-edge);
+}
+body.glass-vidro .ed-menu-item {
+  border-radius: 20px;
+}
+body.glass-vidro .ed-cards {
+  padding: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.glass-vidro .toast > *,
+  body.glass-vidro .toast::before,
+  body.glass-vidro .toast::after {
+    animation: none;
   }
 }
