@@ -22,6 +22,8 @@ function iconOf(e: CodexEntry, petStyle: Record<string, string>): string {
   if (e.cat === 'casa') return homeIcon(e.id, 'manha');
   if (e.cat === 'movel') return furnitureIcon(e.id);
   if (e.cat === 'jogo') return trophyIcon(e.owned);
+  // N7: selo de Estudos em bronze, prata e dourado, conforme o nível.
+  if (e.cat === 'estudo') return medalIcon(e.rarity === 'epico' ? 0 : e.rarity === 'raro' ? 1 : 4, e.owned);
   if (e.cat === 'titulo') return medalIcon(Math.max(0, TITLES.findIndex((t) => `titulo:${t.id}` === e.id)), e.owned);
   return itemIcon(itemById(e.id)!);
 }
@@ -54,7 +56,7 @@ export function CodexView() {
             </span>
           ))}
         </div>
-        <p className="muted small">Tudo o que existe na Jornada. O que falta aparece em silhueta, com a dica de como conquistar. Ao descobrir 25%, 50% e 75% você ganha baús; com 100%, o título Lenda do Codex. Móveis, títulos e jogos não entram nessa conta.</p>
+        <p className="muted small">Tudo o que existe na Jornada. O que falta aparece em silhueta, com a dica de como conquistar. Ao descobrir 25%, 50% e 75% você ganha baús; com 100%, o título Lenda do Codex. Móveis, títulos, estudos e jogos não entram nessa conta.</p>
       </section>
       {/* E47 parte 3: categorias filtram a mesma coleção, então são fichas (com o que já é seu / o total). */}
       <HudTabs>
@@ -63,7 +65,7 @@ export function CodexView() {
           label="Categoria do Codex"
           value={cat}
           onChange={setCat}
-          options={CODEX_CATS.map((c) => {
+          options={CODEX_CATS.filter((c) => c.id !== 'estudo' || !data.settings.hiddenModules.includes('estudos')).map((c) => {
             const l = all.filter((e) => e.cat === c.id);
             return { value: c.id, label: c.label, count: `${l.filter((e) => e.owned).length}/${l.length}` };
           })}
@@ -84,9 +86,9 @@ export function CodexView() {
             <span className="small" style={{ color: RARITY[e.rarity].color }}>
               {RARITY[e.rarity].label}
             </span>
-            {!e.owned && (
+            {(!e.owned || e.next) && (
               <>
-                <span className="jn-cx-hint">{e.hint}</span>
+                <span className="jn-cx-hint">{e.next ?? e.hint}</span>
                 {e.need ? (
                   <span className="jn-near-bar">
                     <i style={{ width: `${Math.min(100, ((e.have ?? 0) / e.need) * 100)}%`, background: RARITY[e.rarity].color }} />
@@ -96,7 +98,7 @@ export function CodexView() {
             )}
           </button>
         ))}
-        {list.length === 0 && <p className="muted small">Nada faltando aqui: você já tem tudo desta categoria.</p>}
+        {list.length === 0 && <p className="muted small">{cat === 'estudo' && !all.some((e) => e.cat === 'estudo') ? 'Comece um curso ou um ciclo em Estudos: cada área que você estuda ganha um selo aqui.' : 'Nada faltando aqui: você já tem tudo desta categoria.'}</p>}
       </div>
       {open && (
         <CodexDetail
@@ -143,6 +145,17 @@ function CodexDetail({ e, icon, onClose, onEdit }: { e: CodexEntry; icon: string
             </span>
           ) : null}
         </div>
+        {e.next && (
+          <div className="jn-cx-how">
+            <b>Próximo nível</b>
+            <span>{e.next}</span>
+            {e.need ? (
+              <span className="muted small tabular">
+                {fmt(e.have ?? 0)} de {fmt(e.need)} tópicos
+              </span>
+            ) : null}
+          </div>
+        )}
         {variants && (
           <div className="jn-cx-variants">
             {variants.map((v) => (

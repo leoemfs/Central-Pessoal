@@ -7,6 +7,7 @@
 import type { AppData } from '../types.ts';
 import { addDays, todayISO, toISO } from '../utils.ts';
 import { diffDays, doneDays } from '../habits.ts';
+import { studyDays, topicsPerDay } from '../estudosJornada.ts';
 import { ACTS, CALM, RITS, STUDY, goalName, quitName, type Profile } from './interview.ts';
 import { missionsToday } from './missions.ts';
 import type { JourneyState } from './rules.ts';
@@ -161,7 +162,7 @@ export function chapters(p: Profile | null): Chapter[] {
       const w = p ? STUDY[p.mente.what] : 'Estudar';
       return {
         id: 'torre', name: 'Torre do Saber', theme: 'Mente e estudo', npc: 'lume',
-        intro: ['Esta torre guarda tudo o que você aprende. Mas o Guardião do Esquecimento apaga o que não é revisitado.', `${w} em ${nn(10)} dias e escreva ${nn(7)} registros no diário.`],
+        intro: ['Esta torre guarda tudo o que você aprende. Mas o Guardião do Esquecimento apaga o que não é revisitado.', `${w} em ${nn(10)} dias e escreva ${nn(7)} registros no diário. Estudar aqui no app também conta: tópico explicado, revisão ou 10 minutos de Foco.`],
         goals: [
           { key: 'leitura', title: `${w} em ${nn(10)} dias diferentes`, need: nn(10) },
           { key: 'diarios', title: `${nn(7)} registros no diário`, need: nn(7) },
@@ -278,7 +279,8 @@ export function goalCount(key: string, d: AppData, camp: CampState, from: string
       return Math.max(0, diffDays(last, to));
     }
     case 'leitura':
-      return new Set(habitDays(d, from, to, (a) => a.includes('INT'))).size;
+      // N7: além do hábito, vale o dia em que a pessoa estudou no app.
+      return new Set([...habitDays(d, from, to, (a) => a.includes('INT')), ...(d.study ? studyDays(d.study, from, to) : [])]).size;
     case 'calma':
       return new Set(habitDays(d, from, to, (a) => a.includes('SAB'))).size;
     case 'revisoes':
@@ -326,6 +328,9 @@ const SHARE = { tranquilo: 0.6, equilibrado: 0.8, desafiador: 0.95 } as const;
 /** Missões cumpridas num dia (as mesmas da Jornada: hábitos, tarefas, contas, diário, caixinha). */
 const doneOn = (d: AppData, day: string) => missionsToday(d, day).filter((m) => m.done).length;
 
+/** N7: na Torre do Saber, cada tópico concluído com explicação também é um golpe no chefe. */
+const topicHits = (d: AppData, region: string) => (region === 'torre' && d.study ? topicsPerDay(d.study) : new Map<string, number>());
+
 /** Vida do chefe: missões de um período (pela média dos últimos 7 dias) × ritmo da entrevista. Mínimo 6. */
 export function bossMax(d: AppData, today: string, days: number, pace: Profile['pace'] | undefined): number {
   let total = 0;
@@ -337,6 +342,7 @@ export function bossMax(d: AppData, today: string, days: number, pace: Profile['
 /** Como está a luta: cada missão cumprida é um golpe; se o prazo acaba, ele foge e volta com a vida cheia. */
 export function bossView(d: AppData, b: BossState, today: string): BossView {
   const days = bossDays(b.id);
+  const topics = topicHits(d, b.id);
   let hits = 0;
   let cycle = 0;
   for (let day = b.start; day <= today; day = addDays(day, 1)) {
@@ -345,7 +351,7 @@ export function bossView(d: AppData, b: BossState, today: string): BossView {
       cycle = c;
       hits = 0;
     }
-    hits += Math.max(0, doneOn(d, day) - (day === b.start ? b.base : 0));
+    hits += Math.max(0, doneOn(d, day) + (topics.get(day) ?? 0) - (day === b.start ? b.base : 0));
     if (hits >= b.max) return { hp: 0, max: b.max, daysLeft: 0, fled: cycle, beaten: true };
   }
   const daysLeft = days - (diffDays(b.start, today) % days);
@@ -357,7 +363,7 @@ export function startBoss(d: AppData, state: JourneyState, today: string): Journ
   const v = campaign(d, state, today);
   if (v.stage !== 'aparece') return state;
   const ch = v.chapters[v.current];
-  const boss: BossState = { id: ch.id, start: today, max: bossMax(d, today, bossDays(ch.id), state.profile?.pace), base: doneOn(d, today), seen: 0 };
+  const boss: BossState = { id: ch.id, start: today, max: bossMax(d, today, bossDays(ch.id), state.profile?.pace), base: doneOn(d, today) + (topicHits(d, ch.id).get(today) ?? 0), seen: 0 };
   return { ...state, camp: { ...state.camp, boss } };
 }
 
