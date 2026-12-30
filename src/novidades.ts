@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.388.0', date: '30/12', items: [
+    '**Notificações em vidro:** com **Texturas avançadas** em **Vidro**, no celular, cada aviso do **sino** vira uma peça solta sobre a tela desfocada. Perto do pé, os avisos vão se empilhando.',
+    '**X redondo no pé:** limpa e fecha num toque só, com **Desfazer** na tela de trás. Conta vencida continua lá até você pagar.',
+    '**Grupo recolhido** mostra os 3 primeiros avisos em uma linha cada, com o número no ícone.',
+    'No sólido, no Vidro fosco e no computador, as notificações continuam como eram.',
+  ] },
   { version: '0.387.0', date: '30/12', items: [
     '**Menu do +** com o mesmo jeito dos **3 pontinhos**: um painel só, bem arredondado, sem linhas entre as opções.',
     '**Vidro nos menus:** com **Texturas avançadas** em **Vidro** (Configurações › Aparência › Efeitos), os menus do +, dos 3 pontinhos e o **menu inteiro** também viram vidro. No Vidro fosco e no sólido, o menu inteiro continua como era.',
