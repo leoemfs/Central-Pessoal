@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: parte 1 feita (v0.386.0, 30/12); falta a parte 2 (menus), já aprovada, numa sessão nova.** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; a parte 3 (notificações) é proposta, falta aprovar.** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -9,7 +9,21 @@
 - O desfoque do topo é a peça `.topo-borra` (some com a tela no começo, para não embaçar a primeira linha).
 - **Aprendido:** `mask` na fileira também desliga o vidro das fichas dentro dela; por isso, no Vidro, a fileira de fichas não esmaece na ponta e vai até a beira da tela.
 - **Diferenças da prévia:** no Início, a pílula mostra a data ("Quarta, 30 de dezembro", sem o "-feira", para caber); a partir de 900 px, onde não há barra de cima, as abas e o mês viram peças e o conteúdo desfoca só na coluna do meio, com um pouco do fundo, porque ali o nome da tela fica solto.
-- Os menus no Vidro são, por enquanto, os do fosco.
+
+**Como ficou a parte 2 (v0.387.0, 30/12):**
+- Bloco "E78 parte 2" no `src/styles.css`, logo depois do da parte 1, com as variáveis `--v-menu*` e `--v-full*`. Vale para `.page-menu` (⋮ e menus pequenos), o menu do + (`.sheet-backdrop.pop:has(.quick-list) .sheet`) e `.pull-drawer` (menu inteiro).
+- **Vidro em camadas:** `<i className="vd-sob">` (desfoque de base), `::before` (o vidro) e `::after` (a borda que pega a cor). O painel em si não pode ter `opacity` nem `backdrop-filter`; por isso, ao abrir, quem aparece aos poucos são as camadas.
+- No menu pequeno, quem rola é a parte de dentro (`.page-menu-in`), para o vidro e a borda ficarem parados.
+- **Menu do +** nos três jeitos: o painel do ⋮, com "Escreva qualquer coisa…" num fundo apagadinho e Categorias separada só pelo espaço. Ficou um pouco mais alto, para o de Corpo e mente caber sem rolar. No Flat, só o desenho do ícone, como no ⋮.
+- **Menu inteiro no Vidro:** solto da borda (`--gaveta-folga`). No lápis, as caixas tracejadas voltam, para dar para arrastar; no Flat, os quadradinhos coloridos continuam (são o próprio ícone).
+- **Ficaram como estavam:** notificações (parte 3), multijanelas, aviso rápido, barra da nota e das marcadas e os menus Estilo e Cor da barra de edição (`.ed-menu`, sólidos).
+
+## Parte 3 (proposta, falta aprovar): notificações no Vidro
+Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
+- **Proposta (M, com prévia simples antes):** no modo Vidro, no celular, a área vira **um painel só, solto da borda**, no mesmo vidro do menu inteiro (`--v-full`), com a altura do que há dentro (muitos avisos: rola por dentro). **Avisos soltos, sem caixa**, separados pelo espaço, com o ícone colorido da urgência e o botão de ação como hoje. A tela atrás só escurece um pouco.
+- **Não muda:** o que cada aviso faz, deslizar para o lado (dispensar ou marcar), puxar para baixo e fechar puxando para cima; sólido e Vidro fosco; e a coluna de Notificações do computador (não flutua, fica sólida).
+- **Cuidado:** o aviso que desliza mostra o que há embaixo dele ("Dispensar"); sem caixa, precisa ganhar um fundo só enquanto desliza.
+- **Onde mexer:** `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-stack` e `.nc-toque` em `src/styles.css`; `src/Notices.tsx` só para a camada `vd-sob`. **Afeta:** sino em todas as telas.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
@@ -30,8 +44,8 @@
 
 ## Como construir
 - **Parte 1 (M), feita na v0.386.0: barras, título e a chave.** Barra de cima em pílulas, abas e mês presos no topo, barra de baixo, desfoque do topo na largura toda e a chave **Texturas avançadas** com os dois modos. Até a parte 2, os menus no modo Vidro ficam como no fosco.
-- **Parte 2 (M): menus.** Menu do + e do ⋮ (e os menus pequenos) mais vívidos no Vidro; o + ganha o painel único nos três jeitos (sólido, fosco e Vidro); menu inteiro num painel só no Vidro.
-- **Junto com a parte 2, no mesmo PR (aprovado em 29/12):** o **E99 parte 1**, a lista de categoria da despesa e de fonte da entrada em menu flutuante, com o mesmo painel (detalhes na linha do E99 na Central).
+- **Parte 2 (M), feita na v0.387.0: menus.** Menu do + e do ⋮ (e os menus pequenos) mais vívidos no Vidro; o + ganha o painel único nos três jeitos (sólido, fosco e Vidro); menu inteiro num painel só no Vidro.
+- **Junto com a parte 2, no mesmo PR (aprovado em 29/12; feito):** o **E99 parte 1**, a lista de categoria da despesa e de fonte da entrada em menu flutuante, com o mesmo painel (detalhes na linha do E99 na Central).
 - **Onde mexer** (conferido em 30/12, v0.384.0): `.topbar`, `.sticky-head.stuck::before`, `.tabbar.split` (casa e meio), `.page-menu`, `.sheet:has(.quick-list)` e `.pull-drawer` em `src/styles.css`; a classe do `body` em `src/App.tsx` (hoje `no-glass`); a linha `vidro` em `src/modules/Ajustes.tsx`.
 - **Dados:** `frostedGlass` continua sendo a chave (ligada ou desligada); entra um campo novo para o modo, com **Vidro fosco** de padrão em `normalize()`. Assim ninguém muda ao atualizar.
 - **Fora da prévia, ficam como hoje no fosco:** central de avisos do sino, multijanelas, o aviso rápido de baixo (`.toast`), a barra da nota aberta e a das marcadas. Se destoarem depois de usar, viram item próprio.

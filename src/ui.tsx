@@ -569,6 +569,7 @@ export function Sheet({ title, badge, onClose, children, footer, size, item, dir
         </header>
         {children && <div className="sheet-body">{children}</div>}
         {footer && <footer className="sheet-foot">{footer}</footer>}
+        {pop && <i className="vd-sob" aria-hidden="true" />}
       </div>
     </div>,
     document.body,

@@ -926,39 +926,20 @@ input[type='time'].input {
   margin: 2px 0;
 }
 
-.select-list {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.select-list button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  background: transparent;
-  text-align: left;
-  min-height: 50px;
-}
-.select-list button:last-child {
-  border-bottom: none;
-}
-.select-list button.on {
-  background: var(--accent-soft);
-}
-.select-list .add {
-  color: var(--accent-text);
-  font-weight: 600;
-}
 .select-trigger {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
   text-align: left;
+}
+.select-trigger[aria-expanded='true'] {
+  border-color: var(--accent);
 }
 .select-trigger .grow {
   flex: 1;
@@ -2286,6 +2267,8 @@ li.drag-float {
   margin: 0 4.5px;
   border-radius: 50%;
 }
+/* E99: lista de um campo do formulário: o ícone de "Nova" fica no meio da coluna dos selos coloridos. */
+.menu-campo .menu-r > .icon:first-child { margin-inline: 4.5px; }
 .menu-list button.menu-t {
   min-height: 48px;
   padding: 0 16px;
@@ -15662,18 +15645,25 @@ body.icons-flat .st-shortcut {
   z-index: 61;
   min-width: 220px;
   max-width: min(320px, calc(100vw - 16px));
-  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 28px;
   background: var(--surface);
   box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
   display: flex;
   flex-direction: column;
+  animation: page-menu-in 0.16s cubic-bezier(0.2, 0, 0, 1);
+  transform-origin: top right;
+}
+.page-menu-in {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  animation: page-menu-in 0.16s cubic-bezier(0.2, 0, 0, 1);
-  transform-origin: top right;
 }
 @keyframes page-menu-in {
   from {
@@ -16981,21 +16971,25 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   }
 }
 
-/* Menu do + compacto (E49; no computador e no tablet desde o E93): sobe colado em cima do +, no estilo do ⋮. Só para menus (lista de opções);
-   formulários abertos pelo + continuam na janela de baixo. */
+/* Menu do + compacto (E49; no computador e no tablet desde o E93): sobe colado em cima do +. Só para menus (lista de opções);
+   formulários abertos pelo + continuam na janela de baixo.
+   E78 parte 2: o mesmo painel único do ⋮ (`.page-menu`): cantos de 28 px, sem linhas, tudo em negrito na cor do texto. */
 .sheet-backdrop.pop:has(.quick-list) {
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 0.3);
   align-items: flex-end;
   justify-content: flex-end;
   padding: 0 var(--pop-right, 12px) var(--pop-bottom, 96px);
+  /* Só a cor escurece: com `opacity`, o vidro do menu só apareceria no fim da animação. */
+  animation-name: pop-dim;
 }
 .sheet-backdrop.pop:has(.quick-list) .sheet {
   width: min(270px, 100%);
-  max-height: min(70vh, 520px);
-  border-radius: 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-2, var(--surface));
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  /* Cabe o menu mais comprido (Corpo e mente) sem rolar, quando a tela deixa. */
+  max-height: min(100vh - var(--pop-bottom, 96px) - 64px, 620px);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
   overflow: hidden;
   transform-origin: bottom right;
   animation: pop-in 0.15s ease-out;
@@ -17004,8 +16998,9 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   display: none;
 }
 .sheet-backdrop.pop:has(.quick-list) .sheet-body {
-  padding: 0;
+  padding: 8px;
   gap: 0;
+  scrollbar-width: none;
 }
 .sheet-backdrop.pop .quick-list {
   display: flex;
@@ -17016,55 +17011,43 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   overflow: visible;
 }
 .sheet-backdrop.pop:has(.quick-list) .tile {
+  flex: none;
   min-height: 48px;
   padding: 0 16px;
   gap: 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: 20px;
   background: none;
 }
-.sheet-backdrop.pop:has(.quick-list) .tile + .tile,
-.sheet-backdrop.pop .quick-list + .tile {
-  border-top: 1px solid var(--border);
-}
 .sheet-backdrop.pop:has(.quick-list) .tile:active {
-  background: var(--raised);
+  background: rgb(140 140 150 / 0.28);
 }
-.sheet-backdrop.pop:has(.quick-list) .tile-icon {
+/* `body`: também no Flat, só o desenho, como no ⋮. */
+body .sheet-backdrop.pop:has(.quick-list) .tile-icon {
   width: auto;
   height: auto;
   background: none;
-  color: var(--muted);
+  color: var(--text) !important;
 }
 .sheet-backdrop.pop:has(.quick-list) .tile-icon > svg {
   width: 21px;
   height: 21px;
 }
 .sheet-backdrop.pop:has(.quick-list) .tile-text strong {
-  font-weight: 500;
+  font-weight: 600;
 }
 .sheet-backdrop.pop:has(.quick-list) .tile-text .muted,
 .sheet-backdrop.pop:has(.quick-list) .tile > .icon:last-child {
   display: none;
 }
-/* Categorias (e o que vem depois da separação) fica por último, numa faixa, na cor de destaque. */
+/* Categorias (e o que vem depois da separação) fica por último, separado só pelo espaço. */
 .sheet-backdrop.pop:has(.quick-list) .add-menu-sep,
 .sheet-backdrop.pop:has(.quick-list) .st-sep {
-  height: 6px;
+  flex: none;
+  height: 10px;
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--border);
-  background: rgb(0 0 0 / 0.35);
-}
-.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
-.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile,
-.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile .tile-icon,
-.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile .tile-icon {
-  color: var(--accent-text);
-}
-.sheet-backdrop.pop:has(.quick-list) .add-menu-sep + .tile,
-.sheet-backdrop.pop:has(.quick-list) .st-sep + .tile {
-  border-top: 1px solid var(--border);
+  background: none;
 }
 @media (min-width: 900px) {
   .sheet-backdrop.pop:has(.quick-list) {
@@ -17074,7 +17057,12 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
     width: 270px;
   }
   .sheet-backdrop.pop:has(.quick-list) .tile:hover {
-    background: var(--raised);
+    background: rgb(140 140 150 / 0.18);
+  }
+}
+@keyframes pop-dim {
+  from {
+    background-color: transparent;
   }
 }
 @keyframes pop-in {
@@ -18877,13 +18865,13 @@ body.notices-open {
 
 /* Vidro fosco (com a opção ligada) também no Menu, nas multijanelas e nos menus de ações. */
 body:not(.no-glass) .pull-drawer,
-body:not(.no-glass) .sheet:has(.quick-list),
-body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
+body:not(.no-glass) .sheet:has(.quick-list) {
   background: var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-body:not(.no-glass) .page-menu {
+body:not(.no-glass) .page-menu,
+body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   border-color: var(--menu-edge);
   background: var(--menu-glass);
   -webkit-backdrop-filter: var(--menu-blur);
@@ -21894,10 +21882,26 @@ body.bar-labels .voz-plus {
   flex: none;
   color: var(--accent-text);
 }
+/* Dentro do menu do +: a mesma linha dos outros itens, num fundo apagadinho. */
 .sheet-backdrop.pop .quick-list .esc-open {
   flex: none;
-  margin: 10px;
+  gap: 14px;
+  margin-bottom: 4px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgb(140 140 150 / 0.22);
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+  font-weight: 500;
   white-space: nowrap;
+}
+.sheet-backdrop.pop .quick-list .esc-open:active {
+  background: rgb(140 140 150 / 0.34);
+}
+.sheet-backdrop.pop .quick-list .esc-open .icon {
+  width: 21px;
+  height: 21px;
+  color: inherit;
 }
 .sheet-backdrop.pop:has(.esc-open) .sheet {
   width: min(290px, 100%);
@@ -21905,10 +21909,7 @@ body.bar-labels .voz-plus {
 /* Frase de ajuda em cima da lista (Nova meta): com folga da borda. */
 .sheet-backdrop.pop:has(.esc-open) .sheet-body > p {
   margin: 0 !important;
-  padding: 12px 16px 0;
-}
-.sheet-backdrop.pop:has(.quick-list) .esc-open + .tile {
-  border-top: 1px solid var(--border);
+  padding: 6px 16px 10px;
 }
 /* M81: folha Escrever: o que entendi em cima, o campo colado no teclado. */
 .esc-line {
@@ -24056,6 +24057,192 @@ body.glass-vidro .sticky-head.stuck::before {
     -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
     mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
   }
+}
+
+/* ---------- E78 parte 2: menus no Vidro (menu do +, ⋮ e menus pequenos, e o menu inteiro) ----------
+   O painel é feito de camadas, porque a borda pega a cor do que o vidro mostra: `.vd-sob` (desfoque de base, para o texto de trás
+   não escapar nítido perto da borda da tela), `::before` (o vidro) e `::after` (a borda, por cima de tudo).
+   Nada de `opacity` ou `backdrop-filter` no painel em si: desligaria o vidro das camadas. Por isso, ao abrir, quem aparece aos poucos são elas. */
+:root {
+  --v-menu: rgb(38 38 42 / 0.56);
+  --v-menu-blur: blur(15px) saturate(200%);
+  --v-menu-edge: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.14) 30%, rgb(255 255 255 / 0.1) 68%, rgb(255 255 255 / 0.42));
+  --v-full: rgb(28 28 32 / 0.74);
+  --v-full-edge: rgb(255 255 255 / 0.15);
+}
+:root[data-theme='light'] {
+  --v-menu: rgb(255 255 255 / 0.5);
+  --v-menu-edge: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.5) 40%, rgb(255 255 255 / 0.4) 65%, #fff);
+  --v-full: rgb(255 255 255 / 0.74);
+  --v-full-edge: rgb(255 255 255 / 0.7);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-menu: rgb(255 255 255 / 0.5);
+    --v-menu-edge: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.5) 40%, rgb(255 255 255 / 0.4) 65%, #fff);
+    --v-full: rgb(255 255 255 / 0.74);
+    --v-full-edge: rgb(255 255 255 / 0.7);
+  }
+}
+.vd-sob {
+  display: none;
+}
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet, .pull-drawer) {
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+}
+body.glass-vidro .sheet-backdrop.pop:has(.quick-list) .sheet {
+  position: relative;
+  z-index: 0;
+}
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet, .pull-drawer)::before,
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet, .pull-drawer)::after,
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet, .pull-drawer) > .vd-sob {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+body.glass-vidro .vd-sob {
+  z-index: -2;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::before {
+  z-index: -1;
+  background: var(--v-menu);
+  -webkit-backdrop-filter: var(--v-menu-blur);
+  backdrop-filter: var(--v-menu-blur);
+}
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::after {
+  padding: 1.5px;
+  background: var(--v-menu-edge);
+  -webkit-backdrop-filter: brightness(1.9) saturate(190%);
+  backdrop-filter: brightness(1.9) saturate(190%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+body.glass-vidro .sheet-backdrop.pop:has(.quick-list) {
+  background: rgb(0 0 0 / 0.16);
+}
+body.glass-vidro .page-menu,
+body.glass-vidro .sheet-backdrop.pop:has(.quick-list) .sheet {
+  animation-name: vd-cresce;
+}
+body.glass-vidro .page-menu > *,
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::before,
+body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::after,
+body.glass-vidro .sheet-backdrop.pop:has(.quick-list) .sheet > * {
+  animation: vd-aparece 0.16s ease-out;
+}
+@keyframes vd-cresce {
+  from {
+    transform: scale(0.92);
+  }
+}
+@keyframes vd-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.glass-vidro .page-menu > *,
+  body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::before,
+  body.glass-vidro :is(.page-menu, .sheet-backdrop.pop:has(.quick-list) .sheet)::after,
+  body.glass-vidro .sheet-backdrop.pop:has(.quick-list) .sheet > * {
+    animation: none;
+  }
+}
+
+/* Menu inteiro: um painel só, solto da borda, com ícones e nomes soltos dentro (sem caixas). A tela atrás só escurece um pouco. */
+body.glass-vidro .pull-shade {
+  background: rgb(0 0 0 / 0.3);
+}
+body.glass-vidro .pull-drawer {
+  --gaveta-folga: max(8px, env(safe-area-inset-bottom, 0px));
+  bottom: var(--gaveta-folga);
+  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px - var(--gaveta-folga)));
+  padding-bottom: 0;
+  border-radius: 30px;
+}
+@media (max-width: 899px) {
+  body.glass-vidro .pull-drawer {
+    left: 8px;
+    right: 8px;
+  }
+}
+body.glass-vidro .pull-drawer::before {
+  z-index: -1;
+  background: var(--v-full);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+body.glass-vidro .pull-drawer::after {
+  box-shadow: inset 0 0 0 1px var(--v-full-edge);
+}
+body.glass-vidro .pull-head {
+  padding: 10px 10px 0 20px;
+  gap: 2px;
+}
+body.glass-vidro .pull-title strong,
+body.glass-vidro .pull-body .section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--text) 66%, transparent);
+}
+body.glass-vidro .pull-body {
+  padding: 0 10px 14px;
+}
+body.glass-vidro .pull-body .section-title {
+  margin-inline: 10px;
+}
+body.glass-vidro .pull-drawer .mg-grid {
+  gap: 0;
+}
+body.glass-vidro .pull-drawer .mg-grid:has(.editing) {
+  gap: 6px;
+}
+body.glass-vidro .pull-drawer .mg-cell {
+  border-radius: 20px;
+  background: none;
+}
+body.glass-vidro .pull-drawer .mg-cell:not(.editing) {
+  border-color: transparent;
+}
+body.glass-vidro .pull-drawer .mg-short .mg-cell {
+  gap: 9px;
+  border-radius: 16px;
+}
+body.glass-vidro .pull-drawer .mg-cell:not(.editing):active,
+body.glass-vidro .pull-drawer .mg-cell.drag-float {
+  background: rgb(140 140 150 / 0.25);
+}
+body.glass-vidro .pull-drawer .mg-cell.picked {
+  background: var(--accent-soft);
+}
+/* No Flat, o quadradinho colorido é o próprio ícone: continua. */
+body.glass-vidro:not(.icons-flat) .pull-drawer .mg-cell .mg-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+body.glass-vidro:not(.icons-flat) .pull-drawer .mg-grid:not(.mg-short) .mg-icon > svg {
+  width: 26px;
+  height: 26px;
+}
+body.glass-vidro:not(.icons-flat) .pull-drawer .mg-short .mg-icon > svg {
+  width: 21px;
+  height: 21px;
+}
+body.glass-vidro .pull-up-tip {
+  color: color-mix(in srgb, var(--text) 66%, transparent);
 }
 
 /* Os dois tipos, em Configurações › Aparência › Efeitos: o desenho usa o próprio vidro. */

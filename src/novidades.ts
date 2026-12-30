@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.387.0', date: '30/12', items: [
+    '**Menu do +** com o mesmo jeito dos **3 pontinhos**: um painel só, bem arredondado, sem linhas entre as opções.',
+    '**Vidro nos menus:** com **Texturas avançadas** em **Vidro** (Configurações › Aparência › Efeitos), os menus do +, dos 3 pontinhos e o **menu inteiro** também viram vidro. No Vidro fosco e no sólido, o menu inteiro continua como era.',
+    '**Categoria da despesa e fonte da entrada:** a lista agora abre **flutuando**, colada no campo; o formulário e o botão Salvar não saem do lugar.',
+  ] },
   { version: '0.386.0', date: '30/12', items: [
     '**Texturas avançadas:** a chave **Vidro fosco** ganhou nome novo, em **Configurações › Aparência › Efeitos**. Ligada, você escolhe entre **Vidro fosco** (o de sempre) e **Vidro**. Desligada, tudo fica sólido.',
     '**Vidro, o novo:** as barras de cima e de baixo viram **peças soltas**, mais transparentes e com brilho; o nome da tela fica numa **pílula** com a seta; abas, mês e filtros também flutuam.',

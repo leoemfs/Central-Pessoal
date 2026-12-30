@@ -24,6 +24,8 @@ export const openMenu = () => window.dispatchEvent(new Event(OPEN_EVENT));
 const OPEN_SHARE = 0.25;
 const FLICK = 0.6; // px por ms
 const HINT_KEY = 'cp-puxar-dica';
+/** E78: no Vidro, a gaveta fica solta, longe da borda de baixo: fechada, precisa descer essa folga também. */
+const FOLGA = 'var(--gaveta-folga, 0px)';
 
 /**
  * E22 + E57: a barra de baixo inteira se move com a gaveta (só visual; a barra continua a mesma).
@@ -154,12 +156,13 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   };
   useEffect(() => {
     const onOpen = () => {
+      if (bar.current && !openRef.current) barLaunch(bar.current); // a barra some também aqui: o verde do + vazaria no vidro
       setClosing(false);
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
-  }, []);
+  }, [bar]);
   // Trocou de tela (escolheu um módulo na gaveta, voltou etc.): fecha.
   useEffect(() => {
     if (openRef.current && bar.current) barFall(bar.current, returnRef.current);
@@ -413,14 +416,14 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
   const p = Math.min(1, lift / 170);
   const away = win || hidden;
   const transform = dragging
-    ? `translateY(max(0px, calc(100% - ${Math.round(shown)}px)))`
+    ? `translateY(max(0px, calc(100% + ${FOLGA} - ${Math.round(shown)}px)))`
     : away
       ? 'translateY(-8%)'
       : lift > 0
         ? `translateY(${-lift * 0.6}px)`
         : open
           ? 'translateY(0)'
-          : 'translateY(100%)';
+          : `translateY(calc(100% + ${FOLGA}))`;
   const shade = dragging ? Math.min(1, shown / h) * 0.55 : open ? 0.55 : 0;
   return createPortal(
     <>
@@ -463,6 +466,7 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
           )}
         </div>
         {open && <BackCloser onClose={close} />}
+        <i className="vd-sob" aria-hidden="true" />
       </section>
       {(win || lift > 0) && (
         <Janelas
