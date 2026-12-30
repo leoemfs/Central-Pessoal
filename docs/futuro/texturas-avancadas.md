@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações), 4 (janelas, botões e menu inteiro) e 5 (peças soltas) estão aprovadas (30/12), faltam construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5b a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0), 2 (menus, v0.387.0) e 3 (notificações, v0.388.0) feitas em 30/12; as partes 4 (janelas, botões e menu inteiro) e 5 (peças soltas) estão aprovadas (30/12), faltam construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5c a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -18,9 +18,18 @@
 - **Menu inteiro no Vidro:** solto da borda (`--gaveta-folga`). No lápis, as caixas tracejadas voltam, para dar para arrastar; no Flat, os quadradinhos coloridos continuam (são o próprio ícone).
 - **Ficaram como estavam:** notificações (parte 3), multijanelas, aviso rápido, barra da nota e das marcadas e os menus Estilo e Cor da barra de edição (`.ed-menu`, sólidos).
 
+**Como ficou a parte 3 (v0.388.0, 30/12; para as partes 4 e 5 aproveitarem):**
+- Bloco "E78 parte 3" no `src/styles.css`, com as variáveis `--v-av-*` (escuro, claro e automático). Só vale com a classe `nc-vidro`, que o `Notices.tsx` põe no modo Vidro e abaixo de 900 px (`useVidro`); a coluna do computador não tem a classe.
+- **O desfoque saiu do painel e foi para o fundo** (`.notice-dim.vidro`), a única camada com desfoque: com o sino aberto, as 7 do Início viram 1. O fundo aparece e some junto com o dedo ao puxar.
+- **Regra 1 pronta para reusar:** `body.glass-vidro.notices-open` desliga o desfoque das barras, das fichas e do `.topo-borra`. Na parte 4, acrescentar ali a marca da janela aberta. O menu de um aviso (Adiar · Nova data) abre fechado (`--v-av-menu`), sem desfoque.
+- **Peça transparente que precisa fechar** (pilha do pé e enquanto desliza): camada `<i className="nc-fecha">`, que muda só de opacidade. Ela fica por cima do fundo da peça; por isso repete a borda.
+- **Pilha no pé só com CSS** (`view-timeline` em cada peça; `--n` dá a ordem, para a de baixo ficar atrás). O nome do grupo some antes de entrar na pilha. Sem suporte, ou com "menos movimento" no celular, os avisos só passam por baixo do X.
+- **Diferenças da prévia:** o X é cinza inteiro, sem desfoque (Medida do vidro); os avisos somem aos poucos embaixo do título, em vez de serem cortados; o aviso rápido (Desfazer) sobe para não tampar o X; grupo recolhido com 1 ou 2 avisos mostra só as peças que existem atrás.
+- **Falta ver no celular de verdade** se a pilha rola liso.
+
 **Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
 
-## Parte 3 (aprovada em 30/12): notificações no Vidro
+## Parte 3 (feita na v0.388.0, 30/12): notificações no Vidro
 Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
 - **Referência (30/12, Leonardo: "para se inspirar", 2 prints das notificações do celular dele):** cada notificação é uma **peça de vidro solta**, sobre a tela inteira escurecida e bem desfocada; o nome do grupo com a contagem fica solto, com a seta de recolher numa pílula de vidro; as de baixo aparecem empilhadas; no pé, um **X redondo** de vidro. **Substitui** a primeira proposta do Claude (um painel só, avisos sem caixa).
 - **O que fazer (M), no modo Vidro e no celular:**

@@ -3,8 +3,10 @@
  * Tocar no sino ou puxá-lo para baixo abre a central, que desce até logo acima da barra de baixo;
  * empurrar para cima (pelo indicador, com área larga) ou tocar fora fecha. Deslizar um aviso: direita = feito, esquerda = dispensar.
  * Tocar no aviso abre o menu pequeno: Adiar · Nova data · Editar no módulo. Tudo com Desfazer. Regras em `notices.ts`.
+ * E78 parte 3: no modo Vidro e no celular (`nc-vidro`), sem painel: cada aviso é uma peça solta, o X do pé limpa e fecha, e os avisos
+ * passam por baixo dele, empilhando (bloco "E78 parte 3" no `styles.css`).
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from './store';
 import { useCloud } from './cloud';
@@ -13,7 +15,7 @@ import { MenuList, useMenuList, type MenuRow } from './PageMenu';
 import { afterClose, Icon, notify, Sheet, useBackToClose, type IconName } from './ui';
 import { nextText } from './repeteTarefa';
 import {
-  allNotices, badge, dismissNotices, groupNotices, noticeDate, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices,
+  allNotices, badge, dismissNotices, groupNotices, metaCurta, noticeDate, noticeDone, noticeNewDate, snoozeNotice, snoozeOptions, snoozeUntil, visibleNotices,
   type Notice, type NoticeGroup, type NoticeKind,
 } from './notices';
 import type { AppData } from './types';
@@ -25,6 +27,7 @@ import { sessionMinutes } from './sessao';
 import { useWeather } from './tempoStore';
 import { rainToday } from './tempo';
 import type { ToqueId } from './types';
+import { useDesktop } from './wide';
 
 const KIND_ICON: Record<NoticeKind, IconName> = {
   conta: 'wallet', tarefa: 'tasks', compromisso: 'calendar', habito: 'sprout', receita: 'coins',
@@ -91,6 +94,12 @@ function useAct() {
     update(fn);
     notify(title, text, { action: { label: 'Desfazer', fn: () => update(() => before) } });
   };
+}
+
+/** E78 parte 3: as peças de vidro soltas só existem no modo Vidro e no celular. */
+function useVidro(): boolean {
+  const { data } = useStore();
+  return !useDesktop() && data.settings.frostedGlass && data.settings.glassMode === 'vidro';
 }
 
 /** Sino com o número de avisos (vermelho com vencido ou atrasado). Tocar ou puxar para baixo abre a central. */
@@ -165,6 +174,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
   const [shown, setShown] = useState(false);
   const list$ = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
+  const vidro = useVidro();
 
   useEffect(() => {
     // Tela cheia: a barra de baixo sai da tela enquanto a central está aberta (e volta ao fechar).
@@ -255,12 +265,19 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
     if (then) window.setTimeout(then, 280);
   }
 
+  const moving = drag !== null || pull !== null;
   return createPortal(
     <>
-      <div className={`notice-dim${shown || pull !== null ? ' on' : ''}`} onClick={() => real && close()} aria-hidden="true" />
+      <div
+        className={`notice-dim${vidro ? ' vidro' : ''}${shown || pull !== null ? ' on' : ''}${moving ? ' dragging' : ''}`}
+        // No Vidro, o fundo desfocado é esta camada: aparece e some junto com o dedo (fecha logo no começo, para o texto de trás não misturar).
+        style={vidro && moving ? { opacity: Math.min(1, Math.max(0, (1 + offset / h) * 2.5)) } : undefined}
+        onClick={() => real && close()}
+        aria-hidden="true"
+      />
       <div
         ref={panel}
-        className={`notice-center${drag !== null || pull !== null ? ' dragging' : ''}`}
+        className={`notice-center${vidro ? ' nc-vidro' : ''}${moving ? ' dragging' : ''}`}
         style={{ transform: `translateY(${offset}px)` }}
         role="dialog"
         aria-modal="true"
@@ -277,10 +294,10 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
           </button>
         </div>
         <div className="nc-list" ref={list$}>
-          <NoticeList list={list} toques={toques} leave={leave} />
+          <NoticeList list={list} toques={toques} leave={leave} vidro={vidro} />
         </div>
         <div className="nc-foot" {...handle}>
-          <ClearAll list={list} toques={toques} />
+          {vidro ? <ClearAndClose list={list} toques={toques} leave={leave} /> : <ClearAll list={list} toques={toques} />}
         </div>
         <div className="nc-grab" {...handle} aria-hidden="true">
           <span />
@@ -292,7 +309,7 @@ function NoticeCenter({ list, toques, pull, onClose }: { list: Notice[]; toques:
 }
 
 /** A lista de avisos e toques do dia, igual na central (sino) e na coluna do computador (E87). `leave` sai da central antes de mudar de tela. */
-function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; leave: (then?: () => void) => void }) {
+function NoticeList({ list, toques, leave, vidro = false }: { list: Notice[]; toques: Toque[]; leave: (then?: () => void) => void; vidro?: boolean }) {
   const today = todayISO();
   const { data, update } = useStore();
   const [avisosOpen, setAvisosOpen] = useState(true);
@@ -303,6 +320,9 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
   const menu = useNoticeMenu(leave);
   const [remind, setRemind] = useState<ToqueId | null>(null);
   const groups = groupNotices(list);
+  // Vidro: a ordem de cada peça, para as de baixo ficarem atrás das de cima na pilha do pé.
+  let n$ = 0;
+  const ordem = () => ({ '--n': n$++ }) as CSSProperties;
 
   function done(n: Notice) {
     const opens = n.kind === 'revisao' || n.kind === 'rituais' || n.kind === 'estudo' || n.kind === 'metamorfose' || n.kind === 'curso';
@@ -347,12 +367,20 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
         </div>
       )}
       {groups.length > 0 && <GroupHead label="Avisos" count={list.length} open={avisosOpen} onToggle={() => setAvisosOpen(!avisosOpen)} />}
-      {!avisosOpen && groups.length > 0 && (
+      {!avisosOpen && groups.length > 0 && (vidro ? (
+        <Pilha
+          icon={KIND_ICON[groups[0].items[0].kind]}
+          tone={GROUP_TONE[groups[0].id]}
+          lines={groups.flatMap((g) => g.items).map((n) => ({ key: n.key, title: n.title, meta: metaCurta(n) }))}
+          style={ordem()}
+          onOpen={() => setAvisosOpen(true)}
+        />
+      ) : (
         <button type="button" className="nc-stack" onClick={() => setAvisosOpen(true)}>
           <span className="nc-title">{groups[0].items[0].title}</span>
           <span className="nc-meta">{list.length > 1 ? `+ ${list.length - 1} ${list.length === 2 ? 'aviso' : 'avisos'} · toque para abrir` : 'Toque para abrir'}</span>
         </button>
-      )}
+      ))}
       {avisosOpen && groups.map((g) => {
         const canClear = g.items.some((n) => !n.sticky);
         return (
@@ -366,7 +394,7 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
               )}
             </div>
             {g.items.map((n) => (
-              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={(at) => (n.kind === 'curso' ? done(n) : menu.open(at, n))} />
+              <SwipeNotice key={n.key} n={n} tone={GROUP_TONE[n.group]} style={ordem()} onDone={() => done(n)} onDismiss={() => dismiss(n)} onNotYet={() => notYet(n)} onOpen={(at) => (n.kind === 'curso' ? done(n) : menu.open(at, n))} />
             ))}
           </section>
         );
@@ -375,7 +403,15 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
         <>
           <GroupHead label="Toques do dia" count={toques.length} open={toquesOpen} onToggle={() => setToquesOpen(!toquesOpen)} />
           {toquesOpen ? (
-            toques.map((t) => <ToqueCard key={t.key} t={t} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} onRemind={() => setRemind(t.id)} />)
+            toques.map((t) => <ToqueCard key={t.key} t={t} style={ordem()} onOpen={() => openToque(t)} onDismiss={() => dismissToque(t)} onRemind={() => setRemind(t.id)} />)
+          ) : vidro ? (
+            <Pilha
+              icon={TOQUE_ICON[toques[0].id].icon}
+              tone={TOQUE_ICON[toques[0].id].tone}
+              lines={toques.map((t) => ({ key: t.key, title: t.title, meta: t.meta }))}
+              style={ordem()}
+              onOpen={() => setToquesOpen(true)}
+            />
           ) : (
             <button type="button" className="nc-stack" onClick={() => setToquesOpen(true)}>
               <span className="nc-title">{toques[0].title}</span>
@@ -390,14 +426,51 @@ function NoticeList({ list, toques, leave }: { list: Notice[]; toques: Toque[]; 
   );
 }
 
-function ClearAll({ list, toques }: { list: Notice[]; toques: Toque[] }) {
+/** O que "Limpar tudo" tira (contas vencidas ficam). Sem nada para tirar, devolve null. */
+function useClearAll(list: Notice[], toques: Toque[]): (() => void) | null {
   const today = todayISO();
   const act = useAct();
   const clearable = list.filter((n) => !n.sticky);
   if (clearable.length + toques.length === 0) return null;
+  return () => act((d) => dismissToques(dismissNotices(d, clearable, today), toques.map((t) => t.key), today), 'Notificações limpas');
+}
+
+function ClearAll({ list, toques }: { list: Notice[]; toques: Toque[] }) {
+  const clear = useClearAll(list, toques);
+  if (!clear) return null;
   return (
-    <button type="button" className="btn soft" onClick={() => act((d) => dismissToques(dismissNotices(d, clearable, today), toques.map((t) => t.key), today), 'Notificações limpas')}>
+    <button type="button" className="btn soft" onClick={clear}>
       Limpar tudo
+    </button>
+  );
+}
+
+/** E78 parte 3: o X redondo do pé limpa e fecha num toque só (o Desfazer aparece na tela de trás). Sem nada para limpar, só fecha. */
+function ClearAndClose({ list, toques, leave }: { list: Notice[]; toques: Toque[]; leave: (then?: () => void) => void }) {
+  const clear = useClearAll(list, toques);
+  return (
+    <button type="button" className="nc-limpa" aria-label={clear ? 'Limpar tudo e fechar' : 'Fechar'} onClick={() => leave(clear ?? undefined)}>
+      <Icon name="x" size={24} />
+    </button>
+  );
+}
+
+/** E78 parte 3: grupo recolhido no Vidro: os 3 primeiros em uma linha cada, o número no canto do ícone e a ponta das peças de trás. */
+function Pilha({ icon, tone, lines, style, onOpen }: { icon: IconName; tone: string; lines: { key: string; title: string; meta: string }[]; style: CSSProperties; onOpen: () => void }) {
+  return (
+    <button type="button" className="nc-stack" data-atras={Math.min(2, lines.length - 1)} style={style} onClick={onOpen}>
+      <i className="nc-fecha" aria-hidden="true" />
+      <span className={`nc-icon ${tone}`}>
+        <Icon name={icon} size={20} />
+        {lines.length > 1 && <b aria-hidden="true">{lines.length > 99 ? '99+' : lines.length}</b>}
+      </span>
+      <span className="nc-linhas">
+        {lines.slice(0, 3).map((l) => (
+          <span key={l.key}>
+            <strong>{l.title}</strong> {l.meta}
+          </span>
+        ))}
+      </span>
     </button>
   );
 }
@@ -459,10 +532,11 @@ function GroupHead({ label, count, open, onToggle }: { label: string; count: num
 }
 
 /** Um toque do dia: cartão com hora, botão da área certa e × para dispensar por hoje. */
-function ToqueCard({ t, onOpen, onDismiss, onRemind }: { t: Toque; onOpen: () => void; onDismiss: () => void; onRemind: () => void }) {
+function ToqueCard({ t, style, onOpen, onDismiss, onRemind }: { t: Toque; style: CSSProperties; onOpen: () => void; onDismiss: () => void; onRemind: () => void }) {
   const ic = TOQUE_ICON[t.id];
   return (
-    <div className="nc-toque">
+    <div className="nc-toque" style={style}>
+      <i className="nc-fecha" aria-hidden="true" />
       <span className={`nc-icon ${ic.tone}`}>
         <Icon name={ic.icon} size={18} />
       </span>
@@ -489,9 +563,13 @@ function ToqueCard({ t, onOpen, onDismiss, onRemind }: { t: Toque; onOpen: () =>
 }
 
 /** Um aviso que desliza: direita = feito, esquerda = dispensar. Tocar abre o menu do aviso. */
-function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Notice; tone: string; onDone: () => void; onDismiss: () => void; onNotYet: () => void; onOpen: (at: HTMLElement) => void }) {
+function SwipeNotice({ n, tone, style, onDone, onDismiss, onNotYet, onOpen }: { n: Notice; tone: string; style: CSSProperties; onDone: () => void; onDismiss: () => void; onNotYet: () => void; onOpen: (at: HTMLElement) => void }) {
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState<'l' | 'r' | null>(null);
+  // Vidro: a peça é transparente; o "Dispensar" de baixo só aparece (e ela só fecha) do começo do deslize até voltar ao lugar.
+  const [slide, setSlide] = useState(false);
+  const back = useRef(0);
+  useEffect(() => () => window.clearTimeout(back.current), []);
   const s = useRef<{ x: number; y: number; axis: 'x' | 'y' | null } | null>(null);
   const w = useRef(300);
 
@@ -507,9 +585,16 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
     const y = e.clientY - st.y;
     if (!st.axis && Math.abs(x) + Math.abs(y) > 8) {
       st.axis = Math.abs(x) > Math.abs(y) ? 'x' : 'y';
-      if (st.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId);
+      if (st.axis === 'x') {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        window.clearTimeout(back.current);
+        setSlide(true);
+      }
     }
     if (st.axis === 'x') setDx(x);
+  };
+  const settle = () => {
+    back.current = window.setTimeout(() => setSlide(false), 220);
   };
   const up = () => {
     const st = s.current;
@@ -517,6 +602,7 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
     if (!st) return;
     // Toque sem arrastar: quem abre o menu é o clique no texto do aviso.
     if (st.axis !== 'x') return;
+    settle();
     const limit = w.current * 0.35;
     if (dx > limit) {
       setGone('r');
@@ -533,7 +619,7 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
   const x = gone === 'r' ? w.current : gone === 'l' ? -w.current : dx;
 
   return (
-    <div className={`nc-swipe${gone ? ' gone' : ''}`}>
+    <div className={`nc-swipe${gone ? ' gone' : ''}${slide || gone ? ' slide' : ''}`} style={style}>
       <div className="nc-under" aria-hidden="true">
         <span className="nc-under-done">
           <Icon name="check" size={16} /> {doneLabel}
@@ -546,8 +632,9 @@ function SwipeNotice({ n, tone, onDone, onDismiss, onNotYet, onOpen }: { n: Noti
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={() => ((s.current = null), setDx(0))}
+        onPointerCancel={() => ((s.current = null), setDx(0), settle())}
       >
+        <i className="nc-fecha" aria-hidden="true" />
         <span className={`nc-icon ${tone}`}>
           <Icon name={KIND_ICON[n.kind]} size={18} />
         </span>

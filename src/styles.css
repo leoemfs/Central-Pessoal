@@ -24245,6 +24245,391 @@ body.glass-vidro .pull-up-tip {
   color: color-mix(in srgb, var(--text) 66%, transparent);
 }
 
+/* ---------- E78 parte 3: notificações no Vidro, só no celular (`nc-vidro`, ligado no Notices.tsx) ----------
+   Sem painel: a tela inteira escurece e desfoca (`.notice-dim.vidro`, a única camada com desfoque), e cada aviso é uma peça só clara e
+   transparente, sem desfoque próprio. O X do pé flutua por cima e a lista vai até a beira da tela, empilhando atrás dele. */
+:root {
+  --v-av-fundo: linear-gradient(rgb(27 27 31 / 0.72), rgb(24 24 28 / 0.76)), rgb(0 0 0 / 0.28);
+  --v-av-peca: linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.105));
+  --v-av-ponta: rgb(255 255 255 / 0.105);
+  --v-av-linha: rgb(255 255 255 / 0.1);
+  --v-av-topo: rgb(255 255 255 / 0.26);
+  --v-av-botao: rgb(255 255 255 / 0.12);
+  --v-av-x: #6b6b70;
+  --v-av-x-topo: rgb(255 255 255 / 0.45);
+  --v-av-1: #39393c;
+  --v-av-2: #313134;
+  --v-av-3: #29292c;
+  --v-av-menu: #323237;
+}
+:root[data-theme='light'] {
+  --v-av-fundo: linear-gradient(rgb(236 236 241 / 0.66), rgb(236 236 241 / 0.66)), rgb(255 255 255 / 0.2);
+  --v-av-peca: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.55));
+  --v-av-ponta: rgb(255 255 255 / 0.55);
+  --v-av-linha: rgb(255 255 255 / 0.75);
+  --v-av-topo: #fff;
+  --v-av-botao: rgb(0 0 0 / 0.06);
+  --v-av-x: #fff;
+  --v-av-x-topo: #fff;
+  --v-av-1: #fff;
+  --v-av-2: #f7f7fa;
+  --v-av-3: #ebebf0;
+  --v-av-menu: #fff;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --v-av-fundo: linear-gradient(rgb(236 236 241 / 0.66), rgb(236 236 241 / 0.66)), rgb(255 255 255 / 0.2);
+    --v-av-peca: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.55));
+    --v-av-ponta: rgb(255 255 255 / 0.55);
+    --v-av-linha: rgb(255 255 255 / 0.75);
+    --v-av-topo: #fff;
+    --v-av-botao: rgb(0 0 0 / 0.06);
+    --v-av-x: #fff;
+    --v-av-x-topo: #fff;
+    --v-av-1: #fff;
+    --v-av-2: #f7f7fa;
+    --v-av-3: #ebebf0;
+    --v-av-menu: #fff;
+  }
+}
+/* A dica "Segure o + para falar" não aparece por cima das notificações. */
+body.notices-open .voz-tip {
+  display: none;
+}
+.nc-fecha {
+  display: none;
+}
+
+/* Um vidro de cada vez: com as notificações abertas, o resto desliga o desfoque (as barras de trás estão escurecidas). */
+@media (max-width: 899px) {
+  body.glass-vidro.notices-open {
+    --v-menu: var(--v-av-menu);
+  }
+  body.glass-vidro.notices-open .topo-borra {
+    display: none;
+  }
+  body.glass-vidro.notices-open :is(.topbar, .sticky-head, .tabbar) *,
+  body.glass-vidro.notices-open :is(.toast, .page-menu > .vd-sob),
+  body.glass-vidro.notices-open .page-menu::before,
+  body.glass-vidro.notices-open .page-menu::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* O aviso rápido sobe, para não tampar o X. */
+  body.glass-vidro.notices-open .toasts {
+    bottom: calc(118px + env(safe-area-inset-bottom));
+  }
+  body.glass-vidro.notices-open .toast {
+    background: var(--raised-2);
+  }
+}
+
+.notice-dim.vidro {
+  background: var(--v-av-fundo);
+  -webkit-backdrop-filter: blur(34px) saturate(170%);
+  backdrop-filter: blur(34px) saturate(170%);
+}
+.notice-dim.vidro.dragging {
+  transition: none;
+}
+body .notice-center.nc-vidro {
+  padding-bottom: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+}
+.nc-vidro .nc-head {
+  align-items: center;
+}
+.nc-vidro .nc-modes,
+.nc-vidro .nc-fold {
+  background: var(--v-av-peca);
+  box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-topo);
+}
+.nc-vidro .nc-modes {
+  height: 36px;
+  margin-right: -4px;
+  padding: 0 17px;
+  border-radius: 18px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nc-vidro .nc-fold {
+  width: 58px;
+  height: 34px;
+  border-radius: 17px;
+}
+.nc-vidro .nc-group-head,
+.nc-vidro .nc-group-head .link {
+  color: color-mix(in srgb, var(--text) 66%, transparent);
+}
+.nc-vidro .nc-group-head.red {
+  color: var(--red-text);
+}
+.nc-vidro .nc-group-head.orange {
+  color: var(--orange-text);
+}
+
+/* As peças. A ordem (`--n`) põe cada uma atrás da de cima. */
+.nc-vidro .nc-list {
+  position: relative;
+  z-index: 0;
+  padding-bottom: calc(128px + env(safe-area-inset-bottom));
+  /* Sem painel não há borda embaixo do título: a peça some aos poucos em vez de ser cortada. */
+  -webkit-mask-image: linear-gradient(transparent, #000 14px);
+  mask-image: linear-gradient(transparent, #000 14px);
+}
+.nc-vidro :is(.nc-swipe, .nc-toque, .nc-stack) {
+  position: relative;
+  z-index: calc(300 - var(--n, 0));
+  margin-bottom: 10px;
+  border-radius: 28px;
+}
+.nc-vidro :is(.nc-item, .nc-toque, .nc-stack) {
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 28px;
+  background: var(--v-av-peca);
+  box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-topo);
+}
+.nc-vidro .nc-item {
+  min-height: 72px;
+}
+.nc-vidro .nc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.nc-vidro .nc-title,
+.nc-vidro .nc-toque-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.nc-vidro .nc-meta {
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+.nc-vidro .nc-time,
+.nc-vidro .nc-x {
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+.nc-vidro .nc-act {
+  min-height: 36px;
+  padding: 6px 15px;
+  border: 0;
+  background: var(--v-av-botao);
+  font-weight: 600;
+}
+.nc-vidro .nc-act.no {
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+/* A peça é transparente: a camada que a fecha (por cima do fundo dela, por isso repete a borda) entra só na pilha do pé e enquanto
+   desliza, quando o "Dispensar" de baixo aparece. */
+.nc-vidro .nc-fecha {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgb(255 255 255 / 0.05), transparent) var(--v-av-1);
+  box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-topo);
+  opacity: 0;
+  pointer-events: none;
+}
+.nc-vidro .nc-swipe:not(.slide) .nc-under {
+  display: none;
+}
+
+/* Grupo recolhido: os 3 primeiros em uma linha cada, o número no canto do ícone e a ponta das peças de trás. */
+.nc-vidro .nc-stack {
+  flex-direction: row;
+  align-items: center;
+}
+.nc-vidro .nc-stack[data-atras='1'] {
+  margin-bottom: 24px;
+}
+.nc-vidro .nc-stack[data-atras='2'] {
+  margin-bottom: 34px;
+}
+.nc-vidro .nc-stack:not([data-atras='0'])::before,
+.nc-vidro .nc-stack[data-atras='2']::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -9px;
+  height: 26px;
+  border-radius: 0 0 26px 26px;
+  background: var(--v-av-ponta);
+  box-shadow: inset 0 -1px 0 var(--v-av-linha);
+  -webkit-mask: linear-gradient(transparent 17px, #000 17px);
+  mask: linear-gradient(transparent 17px, #000 17px);
+}
+.nc-vidro .nc-stack[data-atras='2']::after {
+  left: 30px;
+  right: 30px;
+  bottom: -18px;
+  opacity: 0.65;
+}
+.nc-vidro .nc-stack .nc-icon {
+  position: relative;
+}
+.nc-vidro .nc-stack .nc-icon b {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #dcdce0;
+  color: #333;
+  font-size: 0.74rem;
+}
+.nc-linhas {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.nc-linhas > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+}
+.nc-linhas strong {
+  margin-right: 5px;
+  color: var(--text);
+}
+
+/* O pé: o X flutua por cima da lista. A área de puxar para fechar continua embaixo, sem o risquinho. */
+.notice-center.nc-vidro .nc-foot {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 calc(44px + env(safe-area-inset-bottom));
+  padding: 0;
+  pointer-events: none;
+}
+.nc-limpa {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--v-av-x);
+  box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-x-topo), 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.nc-limpa:active {
+  transform: scale(0.95);
+}
+.notice-center.nc-vidro .nc-grab {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  margin: 0;
+}
+.nc-vidro .nc-grab span {
+  display: none;
+}
+
+/* A pilha do pé, só com CSS: a medida é a distância do alto da peça até a beira da tela. Até 182 px ela fica no lugar; dali para baixo,
+   sobe para trás da peça de cima e encolhe. O nome do grupo some antes. Sem suporte (ou com menos movimento), os avisos só passam por baixo do X. */
+@supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nc-vidro :is(.nc-swipe, .nc-toque, .nc-stack) {
+      view-timeline-name: --peca;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px env(safe-area-inset-bottom, 0px);
+      transform-origin: 50% 72px;
+      animation-name: nc-pilha, nc-pilha-some;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --peca, --peca;
+      animation-range: entry -64px entry 182px, entry -64px entry -4px;
+    }
+    .nc-vidro .nc-fecha {
+      animation-name: nc-fecha, nc-fecha-cor;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --peca, --peca;
+      animation-range: entry calc(100% + 176px) entry calc(100% + 230px), entry 18px entry 182px;
+    }
+    .nc-vidro .nc-swipe.slide .nc-fecha {
+      animation: none;
+    }
+    .nc-vidro :is(.nc-group-head, .nc-sect) {
+      animation: nc-titulo-some linear both;
+      animation-timeline: view(block 0px env(safe-area-inset-bottom, 0px));
+      animation-range: entry calc(100% + 156px) entry calc(100% + 190px);
+    }
+  }
+}
+.nc-vidro .nc-swipe.slide .nc-fecha {
+  opacity: 1;
+}
+@keyframes nc-pilha {
+  0% {
+    translate: 0 -140px;
+    scale: 0.78;
+  }
+  33.33% {
+    translate: 0 -77px;
+    scale: 0.834;
+  }
+  66.67% {
+    translate: 0 -32px;
+    scale: 0.927;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes nc-pilha-some {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nc-fecha {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nc-fecha-cor {
+  0% {
+    background-color: var(--v-av-3);
+  }
+  50% {
+    background-color: var(--v-av-2);
+  }
+  100% {
+    background-color: var(--v-av-1);
+  }
+}
+@keyframes nc-titulo-some {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Os dois tipos, em Configurações › Aparência › Efeitos: o desenho usa o próprio vidro. */
 .tex-modes {
   display: grid;

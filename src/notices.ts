@@ -447,6 +447,13 @@ export function groupNotices(list: Notice[]): { id: NoticeGroup; label: string; 
   return GROUPS.map((g) => ({ ...g, items: list.filter((n) => n.group === g.id) })).filter((g) => g.items.length > 0);
 }
 
+/** O detalhe em poucas palavras, para o grupo recolhido: sem o valor, "Tarefa" ou "Compromisso" da frente ("venceu há 2 dias"). */
+const META_CURTA: NoticeKind[] = ['conta', 'receita', 'tarefa', 'compromisso', 'desafio', 'metamorfose'];
+export function metaCurta(n: Pick<Notice, 'kind' | 'meta'>): string {
+  const cut = n.meta.indexOf(' · ');
+  return cut > 0 && META_CURTA.includes(n.kind) ? n.meta.slice(cut + 3) : n.meta;
+}
+
 /** Número do sino e a cor: vermelho se há vencido ou atrasado; verde se não. */
 export function badge(list: Notice[]): { count: number; urgent: boolean } {
   return { count: list.length, urgent: list.some((n) => n.group === 'vencidos' || n.group === 'atrasados') };
