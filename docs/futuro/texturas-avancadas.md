@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações) e 4 (janelas) estão aprovadas (30/12), faltam construir; a parte 5 (peças soltas) e os botões da parte 4 têm prévia pronta (30/12), falta aprovar.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5b a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações), 4 (janelas, botões e menu inteiro) e 5 (peças soltas) estão aprovadas (30/12), faltam construir.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5b a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -18,7 +18,7 @@
 - **Menu inteiro no Vidro:** solto da borda (`--gaveta-folga`). No lápis, as caixas tracejadas voltam, para dar para arrastar; no Flat, os quadradinhos coloridos continuam (são o próprio ícone).
 - **Ficaram como estavam:** notificações (parte 3), multijanelas, aviso rápido, barra da nota e das marcadas e os menus Estilo e Cor da barra de edição (`.ed-menu`, sólidos).
 
-**Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois e **esperam aprovação**. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
+**Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois, também aprovados em 30/12. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
 
 ## Parte 3 (aprovada em 30/12): notificações no Vidro
 Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
@@ -43,14 +43,14 @@ Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Av
 - **Não muda:** sólido, Vidro fosco, telas cheias (treino, práticas) e, no computador, o painel da direita e as duas colunas.
 - **Cuidados:** a barra de baixo e o + aparecem apagadinhos atrás do texto: esconder com a janela aberta. Menu que abre de dentro da janela (categoria da despesa) precisa continuar com o próprio vidro.
 - **Onde mexer:** `.sheet`, `.sheet-head`, `.sheet-foot` e `.sheet-backdrop` em `src/styles.css`; camada `vd-sob` do `Sheet` em `src/ui.tsx`. **Afeta:** todas as janelas.
-- **Ampliado em 30/12 (Leonardo, com print da Nova despesa):** "toda aba que abre assim como em finanças para adicionar despesa precisam ser adaptadas, só o contorno como fez em Novidades e talvez nos botões de apagar e ou salvar e no x". **Botões (falta a prévia):** Salvar continua cheio na cor de destaque, com o brilho fino em cima; Excluir vira vidro com o texto vermelho; os cinza (`.btn.soft`) viram vidro claro. Só dentro da janela (`.sheet .btn`), nunca nos cartões das telas.
+- **Ampliado em 30/12 (Leonardo, com print da Nova despesa):** "toda aba que abre assim como em finanças para adicionar despesa precisam ser adaptadas, só o contorno como fez em Novidades e talvez nos botões de apagar e ou salvar e no x". **Botões (aprovados em 30/12, valem como na prévia):** Salvar não muda, cheio na cor de destaque; Excluir (texto vermelho) e os cinza (`.btn.soft`) ganham só um fundo claro, sem brilho nem desfoque. Só dentro da janela (`.sheet .btn`), nunca nos cartões das telas.
 - **Levantamento (30/12):** as janelas do app são a mesma peça, `Sheet`: 198 usos em 88 arquivos, 123 com botões presos no pé. Entram juntas: formulários (despesa, entrada, tarefa, compromisso, hábito, treino…), detalhes, Como usar, Novidades, Avisos e widgets e as perguntas de confirmação ("Excluir?", "Sair sem salvar?").
 
 - **Conferidas nos prints dele (30/12), todas são a mesma peça:** Novo compromisso, dia da Agenda, Nova tarefa, Nova atualização do Diário, modelos de dia das Rotinas, detalhe do hábito, Nova ficha de treino, Editar remédio, meta e Prioridade em Evolução, ver e editar pessoa.
 - **Entram junto, por serem do pé das janelas:** o **C48** (botão Compromisso transborda no dia da Agenda) e o botão do Diário (`Diario.tsx`: Publicar atualização / Salvar registro), que é o único de salvar sem a cor de destaque: passa a `btn primary block`.
-- **Menu inteiro com o contorno da barra de abas (30/12, Leonardo, com print da barra de Listas):** "quero um contorno de vidro no menu semelhante". Hoje a borda dele é uma linha igual em toda a volta (`--v-full-edge`); passa a ter o brilho que nasce no canto de cima à esquerda e vai sumindo, como nas abas (`--v-shine` em degradê de 165 graus sobre `--v-edge`). O mesmo contorno vale para as janelas, para ficar tudo igual. Junto: no lápis, os 3 espaços da barra (`.mg-slot`) ficaram com o ícone em quadradinho colorido, diferentes do resto; seguem os outros.
+- **Menu inteiro com o contorno da barra de abas (30/12, Leonardo, com print da barra de Listas):** "quero um contorno de vidro no menu semelhante". Hoje a borda dele é uma linha igual em toda a volta (`--v-full-edge`); passa a ter o brilho que nasce no canto de cima à esquerda e vai sumindo, como nas abas (`--v-shine` em degradê de 165 graus sobre `--v-edge`). O mesmo contorno vale para as janelas, para ficar tudo igual. Junto: no lápis, os 3 espaços da barra (`.mg-slot`) ficaram com o ícone em quadradinho colorido, diferentes do resto; seguem os outros, com borda cheia e fundo claro para mostrar que já estão na barra.
 
-## Parte 5 (pedido de 30/12, prévia feita em 30/12, falta aprovar): peças soltas no Vidro
+## Parte 5 (pedido de 30/12, aprovada em 30/12): peças soltas no Vidro
 
 - **Achado na prévia:** com a animação de entrada do `.toast` (`toast-in … both`, que mexe em `opacity`), o texto de trás aparecia sem desfoque; sem a animação e com o fundo mais fechado (0,72), ficou legível. Conferir isso ao construir (o fosco usa a mesma animação).
 Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O acesso ao Google venceu": "quero incluir efeitos nessas abas tbm", "procure pelas telas semelhantes e vamos fazer em etapas, para o modo vidro somente".
