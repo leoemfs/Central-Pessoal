@@ -98,3 +98,43 @@ test('campanha: vencer o chefe libera o pet da região, mesmo antes do nível ou
   assert.deepEqual([golem([]).have, golem(['floresta']).have, golem(['montanha']).have], [0, 0, 1]);
   assert.ok(!golem([]).hint.includes('em breve'));
 });
+
+test('N7: Torre do Saber conta o estudo no app e o tópico explicado é golpe no chefe', async () => {
+  const { bossView, goalCount, startBoss } = await import('./jornada/campaign.ts');
+  const { newPage } = await import('./estudos.ts');
+  const base = emptyData();
+  const at = '2026-11-12T10:00:00.000Z';
+  const topic = (id: string, doneAt: string) => ({ id, status: 'feito' as const, doneAt });
+  const study = {
+    ...base.study,
+    reviewDays: ['2026-11-13'],
+    cycles: [{ id: 'c', name: 'C', trackId: 't', topics: [topic('a', '2026-11-12'), topic('b', '2026-11-14')], notebookId: 'n', startedAt: '2026-11-10', finishedAt: null, pausedAt: null, createdAt: at }],
+    notebooks: [{ id: 'n', name: 'N', desc: '', trackId: null, pages: ['a', 'b'].map((id) => ({ ...newPage(id, id, null, at), explain: 'Explicado.' })), log: [], createdAt: at, updatedAt: at }],
+  };
+  const d: AppData = { ...base, study };
+  const s = arrived();
+  assert.equal(goalCount('leitura', d, s.camp, '2026-11-12', DAY, null), 3);
+  assert.equal(goalCount('leitura', d, s.camp, '2026-11-13', DAY, null), 2, 'só a partir do dia em que a região abriu');
+  const boss = { id: 'torre', start: '2026-11-13', max: 6, base: 0, seen: 0 };
+  assert.equal(bossView(d, boss, DAY).hp, 5, 'só o tópico de 14/11 caiu na luta');
+  assert.equal(bossView(d, { ...boss, id: 'floresta' }, DAY).hp, 6, 'nos outros chefes, não');
+  // O que já estava feito no dia em que ele apareceu não conta.
+  const p = { ...defaultProfile('2026-11-10'), areas: ['mente' as const] };
+  const inTower: JourneyState = { ...s, profile: p, camp: { ...s.camp, cleared: chapters(p).slice(0, chapters(p).findIndex((c) => c.id === 'torre')).map((c) => ({ id: c.id, at: '2026-11-10' })) } };
+  const many = Array.from({ length: 20 }, (_, i) => `2026-10-${String(i + 1).padStart(2, '0')}`);
+  const ready = { ...d, study: { ...study, reviewDays: [] }, journal: Array.from({ length: 10 }, (_, i) => ({ id: `j${i}`, createdAt: `2026-11-12T10:00:0${i}`, title: '', summary: '', content: 'x', tag: '' }) as AppData['journal'][number]), habits: [normalizeHabit({ id: 'h', name: 'Ler', kind: 'construir', attrs: ['INT'], days: [0, 1, 2, 3, 4, 5, 6], checks: [...many, ...Array.from({ length: 15 }, (_, i) => `2026-11-${String(i + 10).padStart(2, '0')}`)], createdAt: '2026-10-01T10:00:00' })] };
+  const started = startBoss(ready, inTower, '2026-11-24');
+  assert.equal(started.camp.boss?.id, 'torre');
+  const same = { ...ready, study: { ...ready.study, cycles: ready.study.cycles.map((c) => ({ ...c, topics: [topic('a', '2026-11-24'), topic('b', '2026-11-24')] })) } };
+  assert.equal(startBoss(same, inTower, '2026-11-24').camp.boss!.base, started.camp.boss!.base + 2);
+});
+
+test('N7: Coruja sai com 80 registros no Diário ou com 1 curso concluído', () => {
+  const d = emptyData();
+  assert.deepEqual([petGoals(d, DAY).coruja.have, petGoals(d, DAY).coruja.need], [0, 80]);
+  const track = { id: 'pk-x-tr-a', themeId: 'th', name: 'A', desc: '', topics: [{ id: 'pk-x-t1', name: 'Um' }] };
+  const cycle = { id: 'c', name: 'A', trackId: track.id, topics: [{ id: 'pk-x-t1', status: 'feito' as const, doneAt: DAY }], notebookId: null, startedAt: DAY, finishedAt: null, pausedAt: null, createdAt: DAY };
+  const com: AppData = { ...d, study: { ...d.study, tracks: [track], cycles: [cycle] } };
+  assert.equal(placeAvailability('pet', 'coruja', arrived(), shopContext(com, arrived(), DAY)).status, 'liberar');
+  assert.notEqual(placeAvailability('pet', 'coruja', arrived(), shopContext(d, arrived(), DAY)).status, 'liberar');
+});

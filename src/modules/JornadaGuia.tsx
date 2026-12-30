@@ -60,7 +60,7 @@ export const JORNADA_STEPS: GuideStep[] = [
     title: 'Mini games, Codex e pausa',
     text: [
       'Os **Mini games** dão fichas nos primeiros **30 minutos** de cada dia; depois, dá para continuar só por diversão. Com as fichas, você compra petiscos e enfeites para o pet. Segure um cartão para mudar a ordem.',
-      'O **Codex** mostra tudo o que existe e a dica do que falta.',
+      'O **Codex** mostra tudo o que existe e a dica do que falta. Em **Estudos**, cada área que você estuda ganha um selo, que sobe de comum para raro e épico.',
       'No **⋮** ficam Mudar aparência, a chuva e **Pausar a Jornada**: pausada, tudo fica guardado e o XP continua contando.',
     ],
     to: 'Abrir os Mini games',

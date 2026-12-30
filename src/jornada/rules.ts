@@ -13,7 +13,7 @@ import type { AppData, Habit } from '../types.ts';
 import { waterGoalDays } from '../saude.ts';
 import { medFullDays } from '../remedios.ts';
 import { focusDays } from '../foco.ts';
-import { studyAttrs } from '../estudosJornada.ts';
+import { coursesDone, studyAttrs } from '../estudosJornada.ts';
 import { attributeTotals, diffDays, doneDays, isAuto, isScheduled, startOf } from '../habits.ts';
 import { journeyStats, unlockProgress } from '../journey.ts';
 import { monthBills } from '../finance.ts';
@@ -1033,7 +1033,8 @@ export function petGoals(d: AppData, today: string = todayISO()): Record<string,
     gato: { hint: 'Companheiro inicial; quem escolheu o cão ganha o gato no nível 7', have: 0, need: 0 },
     cao: { hint: 'Companheiro inicial; quem escolheu o gato ganha o cão no nível 7', have: 0, need: 0 },
     coelho: { hint: 'Cumprir 150 missões (hábitos, contas, tarefas…)', have: stats.missions, need: 150 },
-    coruja: { hint: '80 registros no diário', have: diary, need: 80 },
+    // N7: dois caminhos, o Diário ou o primeiro curso concluído.
+    coruja: { hint: '80 registros no diário ou 1 curso concluído em Estudos', ...(d.study && coursesDone(d.study) ? { have: 1, need: 1 } : { have: diary, need: 80 }) },
     beijaflor: { hint: '20 tarefas concluídas na Agenda', have: tasks, need: 20 },
     esquilo: { hint: 'Uma caixinha chegar a 50% da meta', have: half, need: 1 },
     tartaruga: { hint: '30 dias seguidos de rotina', have: bestRun, need: 30 },

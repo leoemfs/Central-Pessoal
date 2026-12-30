@@ -6,9 +6,12 @@
  * - Questionário do tópico respondido até o fim: INT +1. Prova da trilha até o fim: INT +3, SAB +1 (uma vez cada).
  * - Curso concluído (todos os tópicos feitos): INT +5, DIS +2. Projeto do curso concluído: INT +3, SAB +2.
  * Missões da semana (só com curso em andamento): revisar em 5 dias (+25 XP) e concluir 3 tópicos explicando (+20 XP).
+ * N7: selos por área no Codex (`studySeals`), Coruja pelo 1º curso (`coursesDone`) e dias de estudo na Torre do Saber (`studyDays`).
  */
 import type { StudyData } from './types.ts';
 import { courseView, listCourses } from './curso.ts';
+import { library, trackProgress } from './estudos.ts';
+import { focusDays } from './foco.ts';
 import { allQuestions } from './revisar.ts';
 import { addDays, fromISO } from './utils.ts';
 
@@ -46,17 +49,33 @@ export interface StudyDone {
   projects: string[];
 }
 
+/** Tópicos concluídos com explicação: id do tópico → dia em que foi concluído. */
+function explainedTopics(study: StudyData, done = topicDoneDays(study)): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of study.notebooks.flatMap((n) => n.pages)) {
+    const day = p.topicId && p.explain.trim() ? done.get(p.topicId) : undefined;
+    if (day) out.set(p.topicId!, day);
+  }
+  return out;
+}
+
+/** Formulário convertido em questionário (`formPrompt`): entra como curso, mas não vale selo nem Coruja. */
+const isForm = (trackId: string) => trackId.startsWith('pk-formulario-');
+
+/** Quantos cursos foram concluídos inteiros (sem os formulários convertidos). */
+export function coursesDone(study: StudyData): number {
+  return listCourses(study).filter((c) => {
+    if (isForm(`pk-${c.id}-`)) return false;
+    const v = courseView(study, c.id);
+    return v.total > 0 && v.done === v.total;
+  }).length;
+}
+
 /** Tudo o que conta na Jornada, cada item com o dia em que aconteceu. */
 export function studyDone(study: StudyData): StudyDone {
   const done = topicDoneDays(study);
   const pages = study.notebooks.flatMap((n) => n.pages);
-  const explained = new Set<string>();
-  const topics: string[] = [];
-  for (const p of pages) {
-    if (!p.topicId || !p.explain.trim() || explained.has(p.topicId)) continue;
-    const day = done.get(p.topicId);
-    if (day) (explained.add(p.topicId), topics.push(day));
-  }
+  const topics = [...explainedTopics(study, done).values()];
   const quizzes = pages.filter((p) => p.quizDone && p.topicId).map((p) => p.quizDone!);
   const provas = pages.filter((p) => p.quizDone && !p.topicId).map((p) => p.quizDone!);
   const courses: string[] = [];
@@ -119,4 +138,64 @@ export function studyWeekBonus(study: StudyData, from: string | null, today: str
   const rw = count(d.reviews, REVIEW_WEEK_GOAL);
   const tw = count(d.topics, TOPICS_WEEK_GOAL);
   return { weeks: rw + tw, xp: rw * REVIEW_WEEK_BONUS + tw * TOPICS_WEEK_BONUS };
+}
+
+// ---------- N7: Torre do Saber ----------
+
+/** Dias (sem repetir) entre `from` e `to` em que a pessoa estudou no app: tópico explicado, revisão ou 10 min de foco. */
+export function studyDays(study: StudyData, from: string, to: string): string[] {
+  const days = [...explainedTopics(study).values(), ...study.reviewDays, ...focusDays(study.focus)];
+  return [...new Set(days)].filter((x) => x >= from && x <= to).sort();
+}
+
+/** Quantos tópicos foram concluídos com explicação em cada dia (cada um é um golpe no chefe da Torre). */
+export function topicsPerDay(study: StudyData): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const day of explainedTopics(study).values()) out.set(day, (out.get(day) ?? 0) + 1);
+  return out;
+}
+
+// ---------- N7: selos do Codex ----------
+
+export interface StudySeal {
+  areaId: string;
+  name: string;
+  /** 0 = ainda sem selo · 1 = comum (1 tópico explicado) · 2 = raro (1 trilha inteira) · 3 = épico (1 curso inteiro). */
+  level: 0 | 1 | 2 | 3;
+  /** O que falta para o próximo nível (null no épico). */
+  next: { rule: string; have: number; need: number } | null;
+}
+
+/** Um selo por área com algo começado (curso importado ou ciclo). Calculado dos dados: desmarcar tira. */
+export function studySeals(study: StudyData): StudySeal[] {
+  const explained = explainedTopics(study);
+  const cycled = new Set(study.cycles.map((c) => c.trackId));
+  const courses = listCourses(study).filter((c) => !isForm(`pk-${c.id}-`));
+  const byArea = new Map<string, { id: string; done: number; total: number }[]>();
+  for (const t of library(study).tracks) {
+    if (isForm(t.id)) continue;
+    byArea.set(t.areaId, [...(byArea.get(t.areaId) ?? []), { id: t.id, ...trackProgress(study.cycles, t) }]);
+  }
+  // A mais adiantada (em proporção) entre as que têm tópicos.
+  const best = (list: { done: number; total: number }[]) => list.filter((x) => x.total > 0).sort((a, b) => b.done / b.total - a.done / a.total)[0];
+  const out: StudySeal[] = [];
+  for (const area of library(study).areas) {
+    const tracks = byArea.get(area.id) ?? [];
+    if (!tracks.some((t) => t.id.startsWith('pk-') || cycled.has(t.id) || t.done > 0)) continue;
+    const topic = area.themes.some((th) => [...(th.levels ?? []).flatMap((l) => l.tracks), ...th.tracks].some((t) => !isForm(t.id) && t.topics.some((x) => explained.has(x.id))));
+    const track = best(tracks);
+    const course = best(courses.filter((c) => tracks.some((t) => t.id.startsWith(`pk-${c.id}-tr-`))).map((c) => courseView(study, c.id)));
+    const full = (x?: { done: number; total: number }) => !!x && x.done === x.total;
+    const level = full(course) ? 3 : full(track) ? 2 : topic ? 1 : 0;
+    const next =
+      level === 3
+        ? null
+        : level === 2
+          ? { rule: course ? 'Concluir 1 curso inteiro' : 'Importar e concluir 1 curso', have: course?.done ?? 0, need: course?.total ?? 0 }
+          : level === 1
+            ? { rule: 'Concluir 1 trilha inteira', have: track?.done ?? 0, need: track?.total ?? 0 }
+            : { rule: 'Concluir 1 tópico explicando com suas palavras', have: 0, need: 1 };
+    out.push({ areaId: area.id, name: area.name, level, next });
+  }
+  return out;
 }
