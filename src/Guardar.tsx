@@ -11,7 +11,7 @@ import { todayISO, uid } from './utils';
 const ONDE: { id: Destino; label: string; icon: IconName }[] = [
   { id: 'nota', label: 'Nota', icon: 'note' },
   { id: 'tarefa', label: 'Tarefa', icon: 'tasks' },
-  { id: 'lista', label: 'Lista', icon: 'cart' },
+  { id: 'lista', label: 'Lista', icon: 'listChecks' },
   { id: 'filme', label: 'Filme ou série', icon: 'play' },
 ];
 const FEITO = { nota: 'Nota guardada', tarefa: 'Tarefa criada', lista: 'Na lista' };

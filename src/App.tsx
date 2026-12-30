@@ -130,7 +130,7 @@ export const SECTIONS: Section[] = [
   { path: 'controle', label: 'Controle', icon: 'gauge', view: Controle },
   { path: 'contas', label: 'Contas', icon: 'bank', view: Contas, fab: 'contas/menu' },
   // E85: Listas mora em Notas (abas Listas · Compras · Preços; o 3º espaço da barra de Notas).
-  { path: 'listas', label: 'Listas', icon: 'cart', view: Listas, fab: 'listas/menu' },
+  { path: 'listas', label: 'Listas', icon: 'listChecks', view: Listas, fab: 'listas/menu' },
   { path: 'compras', label: 'Compras', icon: 'receipt', view: ComprasPage, fab: 'listas/menu' },
   { path: 'precos', label: 'Preços', icon: 'store', view: PrecosPage, fab: 'listas/menu' },
   { path: 'progresso', label: 'Progresso', icon: 'bars', view: ProgressoPage, fab: 'nucleo/menu' },

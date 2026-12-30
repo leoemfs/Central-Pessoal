@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.392.2', date: '30/12', items: [
+    '**Listas com ícone de lista:** saiu o carrinho e entraram as **linhas com ✓**, na barra, no + e na busca. O carrinho ficou só no que é compra, como a categoria **Mercado**.',
+    '**Transformar uma nota em lista:** cada categoria aparece com o **ícone dela**, em vez de todas com o carrinho.',
+  ] },
   { version: '0.392.1', date: '30/12', items: [
     '**Recentes no tema claro:** o título, os nomes dos módulos e a dica do pé ficaram fáceis de ler também no **sólido** e no **Vidro fosco**.',
   ] },

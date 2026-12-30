@@ -64,7 +64,7 @@ export function Listas({ route }: ViewProps) {
   useListasMenu(!list, () => setGuide(true), guideOff);
   if (list) return <ListPage list={list} />;
   const ADD = [
-    { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'cart' as IconName, run: () => setNewOpen('') },
+    { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'listChecks' as IconName, run: () => setNewOpen('') },
     ...(recipeCat ? [{ id: 'receita', label: 'Nova receita', hint: 'Ingredientes, porções e preparo', icon: 'pot' as IconName, run: () => setNewOpen(recipeCat) }] : []),
     { id: 'filme', label: 'Filme ou série', hint: 'Quero ver, vendo ou visto', icon: 'play' as IconName, run: () => setFilm('novo') },
   ];
