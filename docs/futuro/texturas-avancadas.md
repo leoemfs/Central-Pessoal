@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações) e 4 (janelas) estão aprovadas (30/12), faltam construir, juntas, num PR só.** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações) e 4 (janelas) estão aprovadas (30/12), faltam construir; a parte 5 (peças soltas) e os botões da parte 4 são pedido de 30/12, falta a prévia simples.** Uma etapa por vez, um PR e uma sessão cada: 3 → 4 → 5. O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -42,7 +42,18 @@ Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Av
 - **Cuidado com o alcance:** a janela é uma peça só (`Sheet`, em `src/ui.tsx`): mudando ela, valem todas (perto de 200 usos), então o trabalho maior é conferir as compridas, as com botões presos no pé e as com o teclado aberto.
 - **Não muda:** sólido, Vidro fosco, telas cheias (treino, práticas) e, no computador, o painel da direita e as duas colunas.
 - **Cuidados:** a barra de baixo e o + aparecem apagadinhos atrás do texto: esconder com a janela aberta. Menu que abre de dentro da janela (categoria da despesa) precisa continuar com o próprio vidro.
-- **Onde mexer:** `.sheet`, `.sheet-head` e `.sheet-backdrop` em `src/styles.css`; camada `vd-sob` do `Sheet` em `src/ui.tsx`. **Afeta:** todas as janelas.
+- **Onde mexer:** `.sheet`, `.sheet-head`, `.sheet-foot` e `.sheet-backdrop` em `src/styles.css`; camada `vd-sob` do `Sheet` em `src/ui.tsx`. **Afeta:** todas as janelas.
+- **Ampliado em 30/12 (Leonardo, com print da Nova despesa):** "toda aba que abre assim como em finanças para adicionar despesa precisam ser adaptadas, só o contorno como fez em Novidades e talvez nos botões de apagar e ou salvar e no x". **Botões (falta a prévia):** Salvar continua cheio na cor de destaque, com o brilho fino em cima; Excluir vira vidro com o texto vermelho; os cinza (`.btn.soft`) viram vidro claro. Só dentro da janela (`.sheet .btn`), nunca nos cartões das telas.
+- **Levantamento (30/12):** as janelas do app são a mesma peça, `Sheet`: 198 usos em 88 arquivos, 123 com botões presos no pé. Entram juntas: formulários (despesa, entrada, tarefa, compromisso, hábito, treino…), detalhes, Como usar, Novidades, Avisos e widgets e as perguntas de confirmação ("Excluir?", "Sair sem salvar?").
+
+## Parte 5 (pedido de 30/12, falta a prévia simples e aprovar): peças soltas no Vidro
+Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O acesso ao Google venceu": "quero incluir efeitos nessas abas tbm", "procure pelas telas semelhantes e vamos fazer em etapas, para o modo vidro somente".
+- **Recentes (Multijanelas, `.mj-*`):** cada miniatura com o contorno brilhante e cantos maiores; a da tela atual continua com o contorno na cor de destaque; a dica do pé numa pílula de vidro. O que está dentro da miniatura não muda.
+- **Aviso rápido (`.toast`, ex.: "Sincronizando…" e os com Desfazer):** o vidro e o brilho do ⋮.
+- **Cartão "O acesso ao Google venceu" (`.sync-strip`):** vidro com um tom laranja, contorno e o X em círculo; botão só **Sincronizar**, para o texto caber sem quebrar em três linhas. É exceção à regra "cartões sempre sólidos", por ser aviso.
+- **Parecidas achadas no app:** pílula do Foco rodando (`.fo-pill`), cartão de falar ao segurar o + (`.voz-talk`) e a dica dele (`.voz-tip`), passo a passo da barra (`.coach`), menus Estilo e Cor da barra de edição (`.ed-menu`) e barra das notas marcadas (`.sel-bar`).
+- **Não levar:** telas cheias (treino, práticas, jogos), falas da Jornada (pixel art), nota aberta, bloqueio com PIN, cartões das telas e as colunas do computador: são a própria tela ou têm visual próprio.
+- **Tamanho:** M. **Onde mexer:** só `src/styles.css`; `src/FaixaSincronizar.tsx` pelo texto do botão.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
