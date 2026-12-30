@@ -27,7 +27,7 @@ O app é feito e testado no motor do Chrome (Android e computador). No iPhone, q
 **Recomendado:** o simulador da Apple tirando fotos das telas principais, em um iPhone pequeno e um grande, e o iPhone do Leonardo para conferir no fim.
 
 ## Partes
-1. ✅ **Parte 1, fotos e lista (M), feita em 30/12 (E104).** Robô em `scripts/vistoria/`. **Só no iPhone:** valor em dinheiro partido em duas linhas (causa confirmada: `word-break: keep-all`), "Corpo e m…" na barra de baixo, Fatura e Medidas passando da borda. Os consertos viraram o **C51**.
+1. ✅ **Parte 1, fotos e lista (M), feita em 30/12 (E104).** Robô em `scripts/vistoria/`. **Só no iPhone:** valor em dinheiro partido em duas linhas (causa confirmada: `word-break: keep-all`). O resto ("Corpo e m…" na barra de baixo, Balanço, Fatura, Medidas e nomes compridos) aparece também no Android estreito, mas pesa mais no iPhone, que tem a tela menor. Os consertos viraram o **C51**.
    - **Fica para o simulador:** altura das janelas com a barra do Safari (`vh`), teclado e barra de edição, recorte, campos de data e a aparência do Vidro.
 2. **Parte 2, conserto geral (M):** altura, recorte, teclado e campos, o que conserta muitas telas de uma vez.
 3. **Parte 3, tela por tela:** virou o **C51** (o que passa da borda, no iPhone e no Android).
