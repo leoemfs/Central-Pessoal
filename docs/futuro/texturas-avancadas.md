@@ -8,7 +8,7 @@
 - **Uma configuração só (30/12, Leonardo; substitui "o sólido sai", de 29/12):** a chave **Texturas avançadas**, em Configurações › Aparência › Efeitos, no lugar da chave "Vidro fosco" de hoje.
   - **Desligada: tudo sólido**, barras e menus, como o app fica hoje com o Vidro fosco desligado. As opções abaixo não aparecem.
   - **Ligada**, aparecem **dois modos**, lado a lado, com desenho:
-    - **Vidro fosco:** o vidro que o app já tem, com a barra de cima de ponta a ponta.
+    - **Vidro fosco:** o vidro que o app já tem, com a barra de cima de ponta a ponta. **Não pode fugir do que é hoje** (Leonardo, 30/12): barras, título, ⋮ e menu inteiro ficam iguais; muda só o menu do +, que ganha o painel único do ⋮ (parte 2).
     - **Vidro** (o vívido): as barras viram pílulas soltas, mais transparentes.
   - Desligar e ligar de novo volta ao modo escolhido antes. *Proposta do Claude:* ninguém muda ao atualizar: `frostedGlass` ligado vira Texturas avançadas em Vidro fosco; desligado (o padrão) continua sólido.
 - **Título do topo no modo Vidro: sempre em pílula** (30/12: a opção "Solto" saiu; não há escolha de título). A pílula se completa com a seta, com uma divisão fina, igual ao sino com o ⋮: `‹ | Finanças | Despesa`. A divisão substitui a barra "/", e o nível de cima continua tocável (E46). No Início, uma pílula inteira. Em tela de até 380 px, o nível de cima some.
