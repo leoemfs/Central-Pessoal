@@ -1,6 +1,6 @@
 # MyKhaos no iPhone (E101)
 
-> Situação: **anotado em 30/12 para o futuro**, a pedido do Leonardo. Nada construído. Tamanho **G**, dividido em partes; cada parte em sessão própria.
+> Situação: **parte 1 feita em 30/12** com o motor do Safari (E104): lista em [`vistoria-telas.md`](vistoria-telas.md). O que só aparece no simulador da Apple ficou para depois. Nada consertado. Tamanho **G**, dividido em partes; cada parte em sessão própria.
 > Leonardo: "As telas no iPhone também ficam assim, algumas passa conteúdo. Eu precisaria de uma otimização para o iPhone, para a gente otimizar, simulando no máximo que der um iPhone, porque fica diferente."
 
 ## O problema
@@ -20,16 +20,17 @@ O app é feito e testado no motor do Chrome (Android e computador). No iPhone, q
 | Jeito | O que mostra | Limite |
 |---|---|---|
 | Chromium com tamanho de iPhone (já temos) | larguras e textos que quebram | é o motor do Chrome: não pega o que é do Safari |
-| **WebKit do Playwright** | o motor do Safari, quase igual | sem recorte, teclado nem app da tela inicial; não está instalado nas sessões, a conferir como baixar |
+| **WebKit do Playwright** | o motor do Safari, quase igual | sem recorte, teclado, campos de data, desfoque do Vidro nem app da tela inicial. **Usado em 30/12:** não vem instalado; sai da imagem oficial `mcr.microsoft.com/playwright` (ver `scripts/vistoria/LEIA.md`) |
 | **Simulador de iPhone da Apple**, num Mac do GitHub Actions | Safari de verdade, com recorte e teclado, em vários modelos | mais lento; a fala não dá para confiar. O repositório é público, então deve sair sem custo (confirmar) |
 | **iPhone do Leonardo** | tudo, inclusive app instalado e voz | só ele testa |
 
 **Recomendado:** o simulador da Apple tirando fotos das telas principais, em um iPhone pequeno e um grande, e o iPhone do Leonardo para conferir no fim.
 
 ## Partes
-1. **Parte 1, fotos e lista (M):** montar a simulação, fotografar todas as telas com dados fictícios e textos longos, medir sozinho o que passa da borda e fazer a lista do que está errado. Não muda o app.
+1. ✅ **Parte 1, fotos e lista (M), feita em 30/12 (E104).** Robô em `scripts/vistoria/`. **Só no iPhone:** valor em dinheiro partido em duas linhas (causa confirmada: `word-break: keep-all`), "Corpo e m…" na barra de baixo, Fatura e Medidas passando da borda. Os consertos viraram o **C51**.
+   - **Fica para o simulador:** altura das janelas com a barra do Safari (`vh`), teclado e barra de edição, recorte, campos de data e a aparência do Vidro.
 2. **Parte 2, conserto geral (M):** altura, recorte, teclado e campos, o que conserta muitas telas de uma vez.
-3. **Parte 3, tela por tela (M):** o que sobrar da lista, começando pelas telas dos prints.
+3. **Parte 3, tela por tela:** virou o **C51** (o que passa da borda, no iPhone e no Android).
 4. **Voz no iPhone (P):** a parte 2 do C49 (segurar o + abre o Escrever, para falar pelo microfone do teclado). Pode ir antes, sozinha.
 
 Depois da parte 1, as fotos podem virar conferência automática a cada mudança, para o iPhone não quebrar de novo.

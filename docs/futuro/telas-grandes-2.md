@@ -143,3 +143,11 @@ Prévia simples aprovada pelo Leonardo em 26/12, com a caminhada junto. Vale no 
 - **Dados:** nenhum campo novo.
 - **Código:** `src/ui.tsx` (`Sheet`, `Fullscreen`), `src/App.tsx` (menu do + e atalhos), `src/styles.css`, `src/useSwipeMonth.ts` e `MonthNav`/`WeekNav` (setas).
 - **Regras a atualizar ao terminar:** `docs/padrao-do-app.md` (Telas grandes: qual janela usar) e o guia "Como usar" (atalhos).
+
+## Vistoria de 30/12 (E104)
+O robô mediu as telas no tablet em pé, no tablet deitado e no computador. Lista inteira em [`vistoria-telas.md`](vistoria-telas.md). **Só conferência:** nada mudou no app.
+- **Certo:** duas colunas, painel da direita, telas cheias em dois lados e os 44 px de toque no tablet.
+- **Computador de 1280 px, com o menu e as Notificações abertos:** 4 cartões do Início cortam embaixo (Jornada, Água, Hábitos, Agenda). Em 1440 e no tablet deitado, não.
+- **Notebook, menu Estilo:** passa do pé da tela (40 px no computador de 1280 × 800, 11 no tablet deitado), com a pílula Índice por cima.
+- **Tablets:** a tabela Balanço de Entradas sai do cartão com valores de R$ 100 mil ou mais.
+- Consertos: **C52** (Início e Notebook) e **C51** (Balanço), esperando aprovação.
