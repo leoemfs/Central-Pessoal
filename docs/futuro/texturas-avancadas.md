@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: ⏸️ em espera (29/12).** O Leonardo achou a prévia muito bonita (a transparência lembra o Liquid Glass do iOS), mas não é prioridade agora. Nada foi construído. Retomar **só quando ele pedir**, a partir da prévia, sem recomeçar.
+**Situação: aprovado, na fila (30/12).** O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). Nada foi construído ainda. **Vale o que está na prévia**; construir em 2 partes, uma sessão nova cada, depois de o PR #836 (E98 parte 4, mexe em Configurações) estar mesclado.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
@@ -19,8 +19,13 @@
 - **Só o que flutua vira vidro (aprovado em 29/12):** barra de cima (título, sino e ⋮), abas e mês presos no topo, barra de baixo, menus do + e do ⋮ e o menu inteiro. **Os cartões continuam sólidos**, como listas, gráficos e formulários, em todas as telas, Configurações incluída: atrás deles o fundo é liso (o vidro só ficaria cinza), é onde se lê, e pesaria no celular.
 - **Barra do jogo da Jornada:** fica como está.
 
-## Como retomar
-- **Tamanho:** G com os menus. Em duas partes: **1)** barras, título em pílula e a chave Texturas avançadas em Configurações (M); **2)** menus do +, do ⋮ e o menu inteiro (M).
+## Como construir
+- **Parte 1 (M): barras, título e a chave.** Barra de cima em pílulas, abas e mês presos no topo, barra de baixo, desfoque do topo na largura toda e a chave **Texturas avançadas** com os dois modos. Até a parte 2, os menus no modo Vidro ficam como no fosco.
+- **Parte 2 (M): menus.** Menu do + e do ⋮ (e os menus pequenos) mais vívidos no Vidro; o + ganha o painel único nos três jeitos (sólido, fosco e Vidro); menu inteiro num painel só no Vidro.
+- **Onde mexer** (conferido em 30/12, v0.384.0): `.topbar`, `.sticky-head.stuck::before`, `.tabbar.split` (casa e meio), `.page-menu`, `.sheet:has(.quick-list)` e `.pull-drawer` em `src/styles.css`; a classe do `body` em `src/App.tsx` (hoje `no-glass`); a linha `vidro` em `src/modules/Ajustes.tsx`.
+- **Dados:** `frostedGlass` continua sendo a chave (ligada ou desligada); entra um campo novo para o modo, com **Vidro fosco** de padrão em `normalize()`. Assim ninguém muda ao atualizar.
+- **Fora da prévia, ficam como hoje no fosco:** central de avisos do sino, multijanelas, o aviso rápido de baixo (`.toast`), a barra da nota aberta e a das marcadas. Se destoarem depois de usar, viram item próprio.
+- **Também conferir:** Flat, Quase redondo, cor de destaque diferente do verde, tema claro e tela a partir de 900 px (a prévia só mostra o celular).
 - **Medidas da prévia (modo Vidro):**
   - fundo `rgb(34 34 40 / 0.3)` no escuro e `rgb(255 255 255 / 0.34)` no claro, com `blur(10px) saturate(185%)`; brilho de 1 px em cima; sombra leve nos ícones, para ler sobre fotos;
   - peças encaixadas com 3 px de divisão, cantos de fora com 23 px e de dentro com 8 px;
