@@ -17679,6 +17679,19 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   font-size: 0.75rem;
   color: var(--accent-text);
 }
+/* C50: o fundo de Recentes é escuro nos dois temas. No claro, os textos em volta das miniaturas saíam escuros e sumiam. */
+:root[data-theme='light'] {
+  --mj-texto: #fff;
+  --mj-fraco: rgb(255 255 255 / 0.8);
+  --mj-fundo: 0.64;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --mj-texto: #fff;
+    --mj-fraco: rgb(255 255 255 / 0.8);
+    --mj-fundo: 0.64;
+  }
+}
 .mj-wins {
   position: fixed;
   inset: 0;
@@ -17700,7 +17713,7 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   margin: 24px 20px 0;
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--mj-fraco, var(--muted));
 }
 .mj-strip {
   --jn-w: 58vw;
@@ -17741,6 +17754,10 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
 .mj-card-name {
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--mj-texto, var(--text));
+}
+.mj-card-name .muted {
+  color: var(--mj-fraco, var(--muted));
 }
 .mj-mini {
   position: relative;
@@ -17827,11 +17844,11 @@ body:not(.no-glass) .mj-wins.zooming {
   padding: 0 20px 40px;
   text-align: center;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--mj-fraco, var(--muted));
   line-height: 1.6;
 }
 .mj-wins-tip b {
-  color: var(--text);
+  color: var(--mj-texto, var(--text));
   font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -18905,7 +18922,7 @@ body:not(.no-glass) .sheet-backdrop.pop:has(.quick-list) .sheet {
   backdrop-filter: var(--menu-blur);
 }
 body:not(.no-glass) .mj-wins {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / var(--mj-fundo, 0.5));
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
@@ -24975,7 +24992,6 @@ body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) 
 :root[data-theme='light'] {
   --v-aviso: linear-gradient(165deg, #fff, transparent 62%), rgb(250 250 252 / 0.76);
   --v-aviso-fechado: #fff;
-  --v-rec: 0.64;
   --v-aviso-beira: rgb(250 250 252 / 0.6);
   --v-ed: rgb(255 255 255 / 0.62);
   --v-ed-beira: rgb(255 255 255 / 0.92);
@@ -24985,7 +25001,6 @@ body.glass-vidro:has(> .sheet-backdrop):not(:has(> .pop .quick-list, > .firme)) 
   :root[data-theme='system'] {
     --v-aviso: linear-gradient(165deg, #fff, transparent 62%), rgb(250 250 252 / 0.76);
     --v-aviso-fechado: #fff;
-    --v-rec: 0.64;
     --v-aviso-beira: rgb(250 250 252 / 0.6);
     --v-ed: rgb(255 255 255 / 0.62);
     --v-ed-beira: rgb(255 255 255 / 0.92);
@@ -25029,16 +25044,6 @@ body.glass-vidro .mj-mini {
 body.glass-vidro .mj-card.now .mj-mini::after {
   padding: 2px;
   background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 30%, color-mix(in srgb, var(--accent) 60%, transparent));
-}
-/* O fundo de Recentes é escuro nos dois temas: no claro, o título, os nomes e a dica saíam escuros e sumiam. */
-body.glass-vidro .mj-wins {
-  background: rgb(0 0 0 / var(--v-rec, 0.5));
-}
-body.glass-vidro :is(.mj-wins-title, .mj-wins-tip, .mj-card-name .muted) {
-  color: rgb(255 255 255 / 0.78);
-}
-body.glass-vidro :is(.mj-card-name, .mj-wins-tip b) {
-  color: #fff;
 }
 body.glass-vidro .mj-shot *,
 body.glass-vidro:has(> .mj-wins) > .pull-drawer::before,

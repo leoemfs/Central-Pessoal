@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.392.1', date: '30/12', items: [
+    '**Recentes no tema claro:** o título, os nomes dos módulos e a dica do pé ficaram fáceis de ler também no **sólido** e no **Vidro fosco**.',
+  ] },
   { version: '0.392.0', date: '30/12', items: [
     '**Falar segurando o + no iPhone:** uma pausa no meio da frase não apaga mais o começo, e o aviso certo aparece quando a fala falha.',
     'Se o iPhone não ouvir, abre sozinho o **Escreva qualquer coisa…**, com o que já foi ouvido e a dica do **microfone do teclado**, que entende as mesmas frases.',
