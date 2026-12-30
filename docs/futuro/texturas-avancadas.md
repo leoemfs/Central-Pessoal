@@ -112,6 +112,18 @@ Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos se
 - **Não briga com os outros gestos:** a pílula fica fora do deslizar da tela (`NO_SWIPE`) e do arrastar do mouse (`src/hscroll.ts`), que continuam valendo no resto da barra.
 - **Falta ver no celular de verdade**, no Android e no iPhone.
 
+## E102: barra de baixo com a pílula das abas (especificado em 30/12, esperando aprovação)
+Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100) também na barra de baixo, e o nome aparecendo rápido ao soltar (no toque, não).
+- **Onde vale:** só no modo **Vidro**, no celular, nos **3 espaços do meio** (`.tb-mid`). Casa e + não mudam. A barra da Jornada fica de fora.
+- **Contorno:** sai o quadradinho em volta do ícone; entra a pílula do E100 (fundo suave e contorno fino na cor de destaque), ocupando o espaço inteiro. Na forma **Quase redondo**, a pílula acompanha os cantos da barra.
+- **Arraste:** igual ao E100: encostar na escolhida e ir para o lado; vira vidro, segue o dedo, aumenta os ícones por onde passa e só troca ao soltar. Tocar em outro espaço faz a pílula deslizar.
+- **Para o lado ou para cima:** vale a primeira direção clara do dedo. Para cima abre o menu inteiro, como hoje (`src/BarPull.tsx`); depois que um gesto começou, o outro não entra.
+- **Nome ao soltar:** o balão que já existe ao segurar um ícone (`.tb-tip`), por cerca de 1 segundo, só quando o arraste trocou de tela. Com um toque, não aparece. Com os nomes da barra ligados, também não (já estão à vista).
+- **Sem escolhida, sem pílula:** no Início (3 favoritos) e em telas fora da barra não há o que arrastar; o toque segue igual. Soltar na casa do módulo leva a ela, sem abrir os favoritos.
+- **Onde mexer:** `src/pilula.ts` (hoje procura `button` e nomes; passa a aceitar os links com ícone), `TabLink` e a `nav` em `src/App.tsx`, `src/BarPull.tsx` (dividir os gestos; ele também refaz o clique do toque curto, C14) e `src/styles.css`.
+- **Afeta:** todos os módulos com barra própria e os favoritos. Conferir a gaveta, segurar o ícone para ver o nome, tocar de novo na casa do módulo e o tutorial da barra. Ao construir, atualizar o E100 em `docs/padrao-do-app.md` e no `CLAUDE.md`, que hoje deixam a barra de baixo de fora.
+- **Prévia:** dispensável, na opinião do Claude: contorno e gesto são os já aprovados no E100.
+
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
 ## Decidido em 29 e 30/12 (vale por cima do resto quando houver diferença)
