@@ -1,0 +1,55 @@
+/* E78 partes 3 e 4: medidas usadas na prévia aprovada em 30/12. É RASCUNHO para consultar, não é código do app.
+   Foi posto por cima do app pronto; o que vem depois vale por cima do que vem antes. ".CLARO" = tema claro.
+   Ao construir: juntar as repetições, usar as variáveis --v-* e a camada vd-sob, e trocar o tema claro pelo seletor do app. */
+
+/* ===== Parte 3: notificações ===== */
+body.glass-vidro .notice-dim{background:rgb(0 0 0/.28)}
+body.glass-vidro .notice-center{background:linear-gradient(rgb(27 27 31/.72),rgb(24 24 28/.76));backdrop-filter:blur(34px) saturate(170%);-webkit-backdrop-filter:blur(34px) saturate(170%);border:0;border-radius:0;box-shadow:none;--pc:rgb(255 255 255/.15);--pc2:rgb(255 255 255/.105);--pe:rgb(255 255 255/.1);--pt:rgb(255 255 255/.26)}
+body.glass-vidro .nc-item,body.glass-vidro .nc-toque,body.glass-vidro .nc-stack{background:linear-gradient(var(--pc),var(--pc2));border-radius:28px;box-shadow:inset 0 0 0 1px var(--pe),inset 0 1px 0 var(--pt);padding:14px 16px;gap:13px}
+body.glass-vidro .nc-item{min-height:72px}
+body.glass-vidro .nc-swipe{border-radius:28px;margin-bottom:10px}
+body.glass-vidro .nc-toque{margin-bottom:10px}
+body.glass-vidro .nc-under{display:none}
+body.glass-vidro .notice-center .nc-icon{width:40px;height:40px;border-radius:13px}
+body.glass-vidro .notice-center .nc-title,body.glass-vidro .nc-toque-title{font-size:.95rem;font-weight:700}
+body.glass-vidro .notice-center .nc-meta{font-size:.82rem;color:color-mix(in srgb,var(--text) 78%,transparent)}
+body.glass-vidro .notice-center .nc-group-head,body.glass-vidro .notice-center .nc-group-head .link{color:color-mix(in srgb,var(--text) 66%,transparent)}
+body.glass-vidro .notice-center .nc-group-head.red{color:var(--red-text)}body.glass-vidro .notice-center .nc-group-head.orange{color:var(--orange-text)}
+body.glass-vidro .notice-center .nc-fold{width:58px;height:34px;border-radius:17px;background:linear-gradient(var(--pc),var(--pc2));box-shadow:inset 0 0 0 1px var(--pe),inset 0 1px 0 var(--pt)}
+body.glass-vidro .nc-stack{display:grid;grid-template-columns:40px 1fr;gap:0 13px;align-items:center;margin-bottom:34px}
+body.glass-vidro .nc-stack .nc-icon{grid-row:1/3}
+body.glass-vidro .nc-stack::before,body.glass-vidro .nc-stack::after{content:"";position:absolute;height:26px;border-radius:0 0 26px 26px;background:var(--pc2);box-shadow:inset 0 -1px 0 var(--pe);-webkit-mask:linear-gradient(#0000 17px,#000 17px);mask:linear-gradient(#0000 17px,#000 17px)}
+body.glass-vidro .nc-stack::before{left:14px;right:14px;bottom:-9px}
+body.glass-vidro .nc-stack::after{left:30px;right:30px;bottom:-18px;opacity:.65}
+body.glass-vidro .notice-center .nc-foot .btn{min-width:0;width:58px;height:58px;padding:0;border-radius:50%;border:0;font-size:0;display:grid;place-items:center;color:var(--text);background:linear-gradient(rgb(255 255 255/.24),rgb(255 255 255/.16));box-shadow:inset 0 0 0 1px var(--pe),inset 0 1px 0 rgb(255 255 255/.4)}
+body.glass-vidro.CLARO .notice-dim{background:rgb(255 255 255/.2)}
+body.glass-vidro.CLARO .notice-center{background:rgb(236 236 241/.62);--pc:rgb(255 255 255/.72);--pc2:rgb(255 255 255/.55);--pe:rgb(255 255 255/.75);--pt:#fff}
+body.glass-vidro.CLARO .notice-center .nc-foot .btn{background:rgb(255 255 255/.8)}
+body.glass-vidro .notice-center .nc-list{padding-bottom:128px}
+body.glass-vidro .notice-center .nc-foot{position:absolute;left:0;right:0;bottom:44px;padding:0;pointer-events:none}
+body.glass-vidro .notice-center .nc-foot .btn{pointer-events:auto;backdrop-filter:blur(9px) saturate(170%);-webkit-backdrop-filter:blur(9px) saturate(170%);box-shadow:inset 0 0 0 1px var(--pe),inset 0 1px 0 rgb(255 255 255/.45),0 8px 24px rgb(0 0 0/.35)}
+body.glass-vidro .notice-center .nc-grab{position:absolute;left:0;right:0;bottom:0}
+body.glass-vidro .notice-center .nc-grab span{display:none}
+body.glass-vidro .notice-center .nc-foot .btn{background:rgb(112 112 117/.86);width:62px;height:62px}
+body.glass-vidro .notice-center .nc-act{border:0;min-height:36px;padding:6px 15px;background:rgb(255 255 255/.12);font-weight:600}
+body.glass-vidro.CLARO .notice-center .nc-act{background:rgb(0 0 0/.06)}
+body.glass-vidro .nc-stack .nc-icon{position:relative}
+body.glass-vidro .nc-stack .nc-icon b{position:absolute;top:-7px;right:-9px;min-width:21px;height:21px;border-radius:11px;background:#dcdce0;color:#333;font-size:.74rem;display:grid;place-items:center}
+body.glass-vidro .nc-stack .tres{display:grid;gap:5px;min-width:0}
+body.glass-vidro .nc-stack .tres span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88rem;color:color-mix(in srgb,var(--text) 80%,transparent)}
+body.glass-vidro .nc-stack .tres strong{color:var(--text);margin-right:5px}
+body.glass-vidro .notice-center .nc-foot{z-index:9}
+body.glass-vidro .notice-center .nc-head{align-items:center}
+body.glass-vidro .notice-center .nc-head .nc-modes{height:36px;padding:0 17px;border-radius:18px;font-weight:600;text-decoration:none;color:var(--accent-text);background:linear-gradient(var(--pc),var(--pc2));box-shadow:inset 0 0 0 1px var(--pe),inset 0 1px 0 var(--pt);margin-right:-4px}
+
+/* Pilha no pé (na prévia foi montada à mão): as peças do pé ficam FECHADAS e uma atrás da outra.
+   Escuro: linear-gradient(#434346,#39393c), depois #313134, depois #29292c. Claro: #fff, #f7f7fa, #efeff3.
+   Recuo de cada lado: 0, 14 px, 32 px. Cada uma sobe 26 px e 40 px para trás da anterior. */
+
+/* ===== Parte 4: janelas ===== */
+.voz-tip{display:none!important}
+.sheet-backdrop{background:rgb(0 0 0/.38)!important}
+.sheet-backdrop .sheet{width:calc(100% - 16px);margin-bottom:8px;max-height:calc(94vh - 8px);border:0;border-radius:32px;overflow:hidden;background:rgb(30 30 34/.76);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.13),inset 0 1px 0 rgb(255 255 255/.3),0 18px 50px rgb(0 0 0/.45)}
+.sheet .segmented{background:rgb(255 255 255/.08)}
+.sheet-head .icon-btn{border-radius:50%;background:linear-gradient(rgb(255 255 255/.18),rgb(255 255 255/.11));box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.3)}
+.sheet .muted{color:color-mix(in srgb,var(--text) 72%,transparent)}
