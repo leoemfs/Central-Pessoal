@@ -21,14 +21,23 @@
 ## Parte 3 (proposta, falta aprovar): notificações no Vidro
 Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
 - **Referência (30/12, Leonardo: "para se inspirar", 2 prints das notificações do celular dele):** cada notificação é uma **peça de vidro solta**, sobre a tela inteira escurecida e bem desfocada; o nome do grupo com a contagem fica solto, com a seta de recolher numa pílula de vidro; as de baixo aparecem empilhadas; no pé, um **X redondo** de vidro. **Substitui** a primeira proposta do Claude (um painel só, avisos sem caixa).
-- **Proposta (M, com prévia simples antes), no modo Vidro e no celular:**
+- **Proposta (M; prévia simples em imagem mandada em 30/12, falta aprovar), no modo Vidro e no celular:**
   - **Fundo:** a tela inteira escurece e desfoca forte; não há painel nem borda em volta da lista.
   - **Cada aviso e cada toque:** uma peça de vidro cinza clara, cantos de uns 28 px, borda fina que brilha em cima; ícone num quadradinho, título em negrito, texto embaixo; à direita, a hora (toques) ou o botão de ação (avisos). Uns 10 px entre as peças.
   - **Grupo:** "Avisos (2)" solto, com a seta na pílula de vidro. Recolhido, vira uma **pilha**: a primeira peça com a ponta das outras atrás.
   - **Pé:** o botão "Limpar tudo" vira o **X redondo**. Continua com Desfazer, e as contas a pagar ficam. Fechar segue puxando para cima ou no voltar.
+  - **Avisos passam por baixo do X (30/12, Leonardo):** o X flutua por cima da lista, com um desfoque pequeno só dele; a lista vai até o pé da tela, com uma folga no fim para o último aviso não ficar tampado. O risquinho de puxar do pé some (na imagem ele encosta no X); a área de puxar continua.
 - **Não muda:** o que cada aviso faz, deslizar para o lado, puxar para abrir e fechar, "Limpar" de cada grupo e Ajustes; sólido e Vidro fosco; e a coluna de Notificações do computador (não flutua, fica sólida).
-- **Cuidados:** o desfoque fica **só no fundo**, numa camada; as peças são só claras e transparentes, sem desfoque próprio (muitas peças desfocando pesam no celular). O aviso que desliza mostra "Dispensar" embaixo dele: com a peça transparente, essa parte só pode aparecer enquanto desliza.
+- **Cuidados:** o desfoque fica **só no fundo**, numa camada; as peças são só claras e transparentes, sem desfoque próprio (muitas peças desfocando pesam no celular). O aviso que desliza mostra "Dispensar" embaixo dele: com a peça transparente, essa parte só pode aparecer enquanto desliza. A dica "Segure o + para falar" (`.voz-tip`) hoje aparece **por cima** das Notificações: esconder com elas abertas.
 - **Onde mexer:** `.notice-center`, `.notice-dim`, `.nc-item`, `.nc-under`, `.nc-sect`, `.nc-stack`, `.nc-toque` e `.nc-foot` em `src/styles.css`; `src/Notices.tsx` para o X e a pilha. **Afeta:** sino em todas as telas.
+
+## Parte 4 (proposta, falta aprovar): janelas no Vidro
+Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Avisos e widgets: "estou pensando se esses menus também precisam de adaptação visual ao vidro de alguma forma". Muda o que estava combinado (só as janelas de menu viravam vidro).
+- **Recomendação: sim, só a moldura.** No modo Vidro, a janela de baixo fica solta da borda, com cantos de 32 px, no vidro mais fechado (o do menu inteiro, `--v-full`), para o texto continuar fácil de ler; o X vira um círculo de vidro. Texto, campos, botões e cartões de dentro não mudam. Prévia simples em imagem mandada em 30/12.
+- **Tamanho: M.** A janela é uma peça só (`Sheet`, em `src/ui.tsx`): mudando ela, valem todas (perto de 200 usos), então o trabalho maior é conferir as compridas, as com botões presos no pé e as com o teclado aberto.
+- **Não muda:** sólido, Vidro fosco, telas cheias (treino, práticas) e, no computador, o painel da direita e as duas colunas.
+- **Cuidados:** a barra de baixo e o + aparecem apagadinhos atrás do texto: esconder com a janela aberta. Menu que abre de dentro da janela (categoria da despesa) precisa continuar com o próprio vidro.
+- **Onde mexer:** `.sheet`, `.sheet-head` e `.sheet-backdrop` em `src/styles.css`; camada `vd-sob` do `Sheet` em `src/ui.tsx`. **Afeta:** todas as janelas.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
