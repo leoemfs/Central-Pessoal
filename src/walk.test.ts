@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
 import { linkMatches, recordSession, STRETCH, WARMUP } from './practices.ts';
 import { FIGURES, stretchFigure } from './bonecos.ts';
-import { defaultWalkPrefs, jogStats, normalizeWalkPrefs, pace, parseKm, phaseAt } from './walk.ts';
+import { defaultWalkPrefs, jogStats, normalizeWalkPrefs, pace, parseKm, phaseAt, withGps } from './walk.ts';
 
 test('com trote: troca de caminhar para trotar no tempo certo e repete', () => {
   assert.deepEqual(phaseAt(0, 2, 1), { jog: false, left: 120, index: 0 });
@@ -50,4 +50,11 @@ test('aquecimento de 3 minutos, com boneco próprio em cada movimento', () => {
     assert.ok(FIGURES[stretchFigure(m[0])], m[0]);
     if (!m[0].startsWith('Respirar')) assert.notEqual(stretchFigure(m[0]), 'respirar', m[0]);
   }
+});
+
+test('E98 parte 4: desligar o GPS (na tela ou nas Configurações) tira a meta em km e mantém o resto', () => {
+  const p = { ...defaultWalkPrefs(), gps: true, goal: 0, goalKm: 5, saveRoute: true, warmup: false };
+  const off = withGps(p, false);
+  assert.deepEqual(off, { ...p, gps: false, goalKm: 0 });
+  assert.deepEqual(normalizeWalkPrefs(off), off);
 });

@@ -9,7 +9,7 @@ import { journeyStats, unlockProgress, UNLOCK_DAYS, UNLOCK_WINDOW } from '../jou
 import { ATTRIBUTES } from '../habits';
 import { todayISO } from '../utils';
 import { ask, Chips, notify, Segmented, Sheet } from '../ui';
-import { usePageMenu } from '../PageMenu';
+import { moduleSettingsAction, usePageMenu } from '../PageMenu';
 import { JornadaGuideSheet } from './JornadaGuia';
 import { itemById, PETS, RARITY, RING2_LEVEL, SLOT_LIST, SLOT_NAMES, type AvatarLook } from '../jornada/catalog';
 import { avatarIcon, chestIcon, COIN_ICON, GEM_ICON, homeIcon, homeW, itemIcon, npcIcon, petIcon, petW, TREE_W, treeIcon } from '../jornada/imagens';
@@ -461,6 +461,7 @@ export function JornadaHome() {
           },
           { id: 'pausar', label: 'Pausar a Jornada', icon: 'pause', run: () => void pauseJourney() },
           { id: 'guia', label: 'Como usar a Jornada', icon: 'info', run: () => setGuide(true) },
+          moduleSettingsAction('jornada'),
         ],
   );
   async function pauseJourney() {

@@ -6,7 +6,7 @@ import { askLike, markAsked, practiceKey, setLike, setLikeOff } from '../profile
 import {
   BREATH, breathRounds, GUIDED, linkedToMark, MED_DURATIONS, recommended, recordSession, setFeel, STRETCH, WARMUP, weekPractice, WORKOUTS, type NewSession, type Stretch,
 } from '../practices';
-import { INTERVALS, jogStats, KM_GOALS, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle } from '../walk';
+import { INTERVALS, jogStats, KM_GOALS, pace, parseKm, phaseAt, WALK_GOALS, WALK_MODES, walkTitle, withGps } from '../walk';
 import { slimRoute, trackKm, type Track } from '../gps';
 import { RouteMap, useGps, type Gps, type GpsSignal } from './Caminho';
 import type { PracticeSession, WalkPrefs } from '../types';
@@ -176,7 +176,7 @@ export function PracticeScreen({ p: first, onClose: exit }: { p: Practice; onClo
     mode = n;
     if (n !== 'voz') hush();
     setSound(n);
-    notify(soundLabel(n), 'Só nesta prática. O padrão fica em Configurações › Ajustes dos módulos.');
+    notify(soundLabel(n), 'Só nesta prática. O padrão fica em ⋮ › Ajustes de Corpo e mente.');
   }
 
   let screen: ReactNode;
@@ -876,7 +876,7 @@ function WalkPrep({ prefs, signal, onChange, onStart }: { prefs: WalkPrefs; sign
                 <strong>Medir com GPS</strong>
                 <span className="muted small">Km e ritmo, com a tela acesa. Na esteira, deixe desligado.</span>
               </span>
-              <Toggle label="Medir com GPS" checked={prefs.gps} onChange={(on) => set({ gps: on, goalKm: 0 })} />
+              <Toggle label="Medir com GPS" checked={prefs.gps} onChange={(on) => onChange(withGps(prefs, on))} />
             </div>
             {prefs.gps && (
               <>

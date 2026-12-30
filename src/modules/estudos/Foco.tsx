@@ -25,9 +25,10 @@ import {
 import { usePageMenu } from '../../PageMenu';
 import { go, goReplace, navigate } from '../../router';
 import type { FocusMode, FocusPrefs, FocusSession, StudyData } from '../../types';
-import { ask, Field, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
+import { ask, Icon, notify, PageHeader, Segmented, Sheet } from '../../ui';
 import { todayISO, uid } from '../../utils';
 import { Path, useStudy } from './shared';
+import { TemposPomodoro } from './TemposPomodoro';
 import { parseVideoLink } from '../../videoLink';
 import { VideoCard } from '../../VideoCard';
 import type { Library } from '../../estudos';
@@ -310,7 +311,7 @@ export function FocoPage() {
       </Cols>
 
       {sheet === 'topico' && <TopicSheet options={options} current={current} lib={lib} onPick={choose} onClose={() => setSheet(null)} />}
-      {sheet === 'tempos' && <PrefsSheet prefs={prefs} running={!!run} onClose={() => setSheet(null)} onSave={(p) => set((s) => ({ ...s, focusPrefs: p }))} />}
+      {sheet === 'tempos' && <TemposPomodoro onClose={() => setSheet(null)} />}
       {sheet === 'historico' && <HistorySheet sessions={study.focus} lib={lib} onClose={() => setSheet(null)} onDelete={(id) => set((s) => ({ ...s, focus: s.focus.filter((x) => x.id !== id) }))} />}
     </>
   );
@@ -409,53 +410,6 @@ function EventLog({ log }: { log: FocusSession['log'] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function PrefsSheet({ prefs, running, onClose, onSave }: { prefs: FocusPrefs; running: boolean; onClose: () => void; onSave: (p: FocusPrefs) => void }) {
-  const [p, setP] = useState(prefs);
-  const field = (k: keyof FocusPrefs, label: string, max: number) => (
-    <Field label={label}>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={max}
-        value={p[k] || ''}
-        onChange={(e) => setP({ ...p, [k]: Math.min(max, Math.max(0, Math.round(Number(e.target.value) || 0))) })}
-      />
-    </Field>
-  );
-  const ok = p.focus > 0 && p.short > 0 && p.long > 0 && p.rounds > 0;
-  return (
-    <Sheet
-      title="Tempos do Pomodoro"
-      onClose={onClose}
-      footer={
-        <button
-          type="button"
-          className="btn primary block"
-          disabled={!ok}
-          onClick={() => {
-            onSave(p);
-            onClose();
-          }}
-        >
-          Salvar
-        </button>
-      }
-    >
-      <div className="fo-prefs">
-        {field('focus', 'Foco (min)', 180)}
-        {field('short', 'Pausa (min)', 60)}
-        {field('long', 'Pausa longa (min)', 90)}
-        {field('rounds', 'Focos até a pausa longa', 12)}
-      </div>
-      <button type="button" className="btn ghost small" onClick={() => setP(defaultFocusPrefs())}>
-        Voltar ao padrão (25 · 5 · 15, a cada 4)
-      </button>
-      {running && <p className="muted small">Os novos tempos valem a partir da próxima sessão.</p>}
-    </Sheet>
   );
 }
 

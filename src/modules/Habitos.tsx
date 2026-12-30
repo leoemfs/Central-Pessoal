@@ -4,7 +4,7 @@ import { CardScreen } from '../Cards';
 import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { cleanAddress, useEditLink, useSubAction } from '../router';
-import { usePageMenu } from '../PageMenu';
+import { moduleSettingsAction, usePageMenu } from '../PageMenu';
 import { NucleoGuideCard, NucleoGuideSheet } from './NucleoGuia';
 import { remove, upsert } from '../actions';
 import {
@@ -186,6 +186,7 @@ export function Habitos({ route }: ViewProps) {
     },
     { id: 'guia', label: 'Como usar Corpo e mente', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'nucleo'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'nucleo') } })) },
+    moduleSettingsAction('nucleo'),
   ]);
 
   useSubAction(route, route.path, {

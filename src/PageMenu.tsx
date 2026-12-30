@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Icon, useBackToClose, type IconName } from './ui';
 import { isEditable } from './keyboard';
 import type { MenuEntry } from './menuItems';
+import { navigate } from './router';
+import { moduleSettingsLabel, moduleSettingsPath, type SettingsModule } from './settingsPages';
 import { NOTE_COLORS } from './noteColors';
 
 /**
@@ -11,6 +13,11 @@ import { NOTE_COLORS } from './noteColors';
  */
 export interface PageAction extends MenuEntry {
   run: () => void;
+}
+
+/** E98 parte 4: "Ajustes de X" no ⋮ do módulo, por último entre as ações da tela. Abre direto no bloco dele em Configurações. */
+export function moduleSettingsAction(m: SettingsModule): PageAction {
+  return { id: 'ajustes-modulo', label: moduleSettingsLabel(m), icon: 'settings', run: () => navigate(moduleSettingsPath(m)) };
 }
 
 const owners = new Map<number, PageAction[]>();

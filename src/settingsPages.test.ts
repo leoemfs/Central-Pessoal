@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appearanceSummary, searchSettings, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsPage } from './settingsPages.ts';
+import { appearanceSummary, MODULE_SETTINGS, moduleBlock, moduleSettingsLabel, moduleSettingsPath, searchSettings, shownSettings, type SettingsModule, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsPage } from './settingsPages.ts';
 
 test('endereço abre a página do tema', () => {
   assert.equal(settingsPage('aparencia')?.label, 'Aparência');
@@ -33,7 +33,7 @@ test('E58: endereço com o ajuste', () => {
 test('E58: busca sem acento e por palavra parecida', () => {
   assert.deepEqual(searchSettings('cor').map((i) => i.key).slice(0, 2), ['destaque', 'cores']);
   assert.ok(searchSettings('modulo').some((i) => i.key === 'vista'));
-  assert.ok(searchSettings('esconder modulo').every((i) => i.key === 'vista'));
+  assert.equal(searchSettings('esconder modulo')[0].key, 'vista');
   assert.ok(searchSettings('BACKUP').some((i) => i.key === 'backup'));
   assert.deepEqual(searchSettings('balde').map((i) => i.key), ['livre']);
   assert.deepEqual(searchSettings('   '), []);
@@ -53,4 +53,36 @@ test('E60: sem atalhos; a busca ainda acha pelos nomes curtos de antes', () => {
     assert.ok(!seen.has(`${i.page}/${i.key}`), i.key);
     seen.add(`${i.page}/${i.key}`);
   }
+});
+
+test('E98 parte 4: os ajustes que só existiam nas telas entram na busca', () => {
+  const keys = (q: string) => searchSettings(q).map((i) => i.key);
+  assert.deepEqual(keys('pomodoro'), ['pomodoro']);
+  assert.ok(keys('esconder peso').includes('medidas'));
+  assert.deepEqual(keys('gps'), ['gps', 'caminho']);
+  assert.ok(keys('aquecimento').includes('aquecer'));
+  // O nome do módulo acha os ajustes dele, sem misturar com "cor".
+  assert.deepEqual(keys('corpo'), ['som', 'medidas', 'gps', 'caminho', 'aquecer']);
+  assert.ok(!keys('cor').includes('medidas'));
+});
+
+test('E98 parte 4: "Ajustes de X" leva ao bloco do módulo, e todo bloco tem ajuste', () => {
+  assert.equal(moduleSettingsLabel('nucleo'), 'Ajustes de Corpo e mente');
+  assert.equal(moduleSettingsLabel('jornada'), 'Ajustes da Jornada');
+  for (const m of Object.keys(MODULE_SETTINGS) as SettingsModule[]) {
+    const sub = moduleSettingsPath(m).replace(/^ajustes\//, '');
+    assert.equal(settingsPage(sub)?.id, 'modulos');
+    assert.equal(settingKey(sub), moduleBlock(m));
+    assert.ok(SETTING_ITEMS.some((i) => i.module === m && i.page === 'modulos'), m);
+    assert.ok(!SETTING_ITEMS.some((i) => i.key === moduleBlock(m)), m);
+  }
+});
+
+test('E98 parte 4: módulo guardado some da busca, e a Jornada só aparece desbloqueada', () => {
+  const keys = (hidden: string[], unlocked: boolean) => shownSettings(hidden, unlocked).map((i) => i.key);
+  assert.equal(keys([], true).length, SETTING_ITEMS.length);
+  assert.ok(!keys(['estudos'], true).includes('pomodoro'));
+  assert.ok(keys(['estudos'], true).includes('gps'));
+  assert.ok(!keys([], false).includes('jornada'));
+  assert.ok(keys(['nucleo', 'estudos', 'jornada'], false).includes('tema'));
 });
