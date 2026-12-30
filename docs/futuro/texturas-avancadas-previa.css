@@ -53,3 +53,45 @@ body.glass-vidro .notice-center .nc-head .nc-modes{height:36px;padding:0 17px;bo
 .sheet .segmented{background:rgb(255 255 255/.08)}
 .sheet-head .icon-btn{border-radius:50%;background:linear-gradient(rgb(255 255 255/.18),rgb(255 255 255/.11));box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.3)}
 .sheet .muted{color:color-mix(in srgb,var(--text) 72%,transparent)}
+
+/* ===== Segunda prévia (30/12, falta aprovar): botões das janelas, menu inteiro (parte 4) e peças soltas (parte 5) =====
+   Onde repetir uma peça da prévia de janelas acima, vale esta. */
+/* ===== Etapa 2: janelas, botões e menu inteiro ===== */
+.voz-tip{display:none!important}
+body{--v-aro:linear-gradient(160deg,rgb(255 255 255/.62),rgb(255 255 255/.2) 16%,rgb(255 255 255/.1) 50%,rgb(255 255 255/.16))}
+/* Um vidro de cada vez: as barras de trás desligam o desfoque */
+body.sheet-open :is(.topbar *,.tabbar,.tabbar *,.sticky-head *,.topo-borra){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.sheet-open .topo-borra::before,body.sheet-open .topo-borra::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.sheet-open :is(.tabbar,.fab){visibility:hidden}
+.sheet-backdrop:not(.pop){background:rgb(0 0 0/.42)!important}
+.sheet-backdrop:not(.pop) .sheet{position:relative;isolation:isolate;width:calc(100% - 16px);margin-bottom:8px;max-height:calc(94vh - 8px);border:0;border-radius:32px;overflow:hidden;background:none;box-shadow:0 18px 50px rgb(0 0 0/.45)}
+.sheet-backdrop:not(.pop) .sheet::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(165deg,rgb(255 255 255/.1),transparent 200px),rgb(24 24 27/.84);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+.sheet-backdrop:not(.pop) .sheet::after,.pull-drawer.pull-drawer::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.4px;box-shadow:none!important;background:var(--v-aro)!important;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sheet-backdrop:not(.pop) .sheet-foot{border-top-color:rgb(255 255 255/.09);padding-bottom:18px}
+.sheet-backdrop:not(.pop) .sheet-head{padding-right:16px}
+.sheet-head .icon-btn[aria-label="Fechar"]{border-radius:50%;color:var(--text);background:linear-gradient(rgb(255 255 255/.18),rgb(255 255 255/.1));box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.3)}
+/* Botões: Salvar não muda. Cinza e Excluir: só um fundo claro */
+.sheet-backdrop:not(.pop) .sheet .btn:not(.primary,.danger-fill){background:rgb(255 255 255/.085);border-color:transparent}
+.sheet-backdrop:not(.pop) .sheet .btn.danger{background:rgb(255 255 255/.085)}
+/* C48 */
+.day-actions .btn{flex-direction:column;gap:4px;padding:9px 4px;font-size:.84rem}
+/* Menu inteiro: contorno da barra de abas */
+.pull-drawer.pull-drawer::before{background:linear-gradient(165deg,rgb(255 255 255/.14),transparent 230px),var(--v-full)!important}
+.mg-slot .mg-icon{width:auto!important;height:auto!important;background:none!important;color:var(--text)!important;border-radius:0!important}
+.mg-slot{opacity:1!important;border-radius:20px!important;border:1px solid rgb(255 255 255/.16)!important;background:rgb(255 255 255/.06)!important}
+/* ===== Etapa 4: peças soltas ===== */
+.mj-mini{border:0!important;border-radius:28px!important}
+.mj-mini::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--v-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mj-card.now .mj-mini::after{padding:2px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 30%,color-mix(in srgb,var(--accent) 60%,transparent))}
+.toast{position:relative;isolation:isolate;border:0!important;border-radius:24px!important;padding:13px 20px!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
+.toast::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(165deg,rgb(255 255 255/.12),transparent 62%),rgb(38 38 42/.72);-webkit-backdrop-filter:blur(15px) saturate(190%);backdrop-filter:blur(15px) saturate(190%)}
+.toast::after,.sync-strip::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.4px;background:var(--v-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sync-strip{position:relative;border-radius:26px;padding:9px 9px 9px 18px}
+.sync-strip::after{background:linear-gradient(160deg,rgb(255 214 150/.75),rgb(245 158 11/.3) 20%,rgb(245 158 11/.16) 60%,rgb(245 158 11/.28))}
+.sync-strip .btn{border-radius:99px}
+.sync-strip .icon-btn{border-radius:50%;background:rgb(255 255 255/.1)}
+.ed-menu.ed-menu{border:0;border-radius:28px;padding:8px;background:none;isolation:isolate}
+.ed-menu::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgb(38 38 42/.62);-webkit-backdrop-filter:blur(15px) saturate(200%);backdrop-filter:blur(15px) saturate(200%)}
+.ed-menu::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;background:var(--v-menu-edge);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ed-menu-item{border-radius:20px}
+.ed-cards.ed-menu{padding:14px}

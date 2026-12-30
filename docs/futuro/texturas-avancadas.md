@@ -1,6 +1,6 @@
 # E78 · Texturas avançadas
 
-**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações) e 4 (janelas) estão aprovadas (30/12), faltam construir; a parte 5 (peças soltas) e os botões da parte 4 são pedido de 30/12, falta a prévia simples.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5b a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
+**Situação: partes 1 (barras, v0.386.0) e 2 (menus, v0.387.0) feitas em 30/12; as partes 3 (notificações) e 4 (janelas) estão aprovadas (30/12), faltam construir; a parte 5 (peças soltas) e os botões da parte 4 têm prévia pronta (30/12), falta aprovar.** Uma etapa por vez, um PR e uma sessão cada, na ordem da Fila aprovada da Central (pacotes 5b a 5f). O Leonardo aprovou a prévia ("ficou perfeito", "pode colocar na fila aprovada"). **Vale o que está na prévia.**
 
 **Como ficou a parte 1 (para a parte 2 aproveitar):**
 - `frostedGlass` é a chave e `glassMode` (`'fosco'` ou `'vidro'`) é o tipo. No `body`: `no-glass` (desligada) e `glass-vidro` (ligada, no Vidro). O fosco não tem classe própria.
@@ -18,7 +18,7 @@
 - **Menu inteiro no Vidro:** solto da borda (`--gaveta-folga`). No lápis, as caixas tracejadas voltam, para dar para arrastar; no Flat, os quadradinhos coloridos continuam (são o próprio ícone).
 - **Ficaram como estavam:** notificações (parte 3), multijanelas, aviso rápido, barra da nota e das marcadas e os menus Estilo e Cor da barra de edição (`.ed-menu`, sólidos).
 
-**Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12. As medidas dela estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
+**Partes 3 e 4: vale o que está na [prévia em imagens](https://claude.ai/artifact/CsgangQcikiCw6z2pvoryB)**, aprovada em 30/12; os botões, o menu inteiro e as peças soltas entraram na mesma página depois e **esperam aprovação**. As medidas estão em [`texturas-avancadas-previa.css`](texturas-avancadas-previa.css) (rascunho para consultar).
 
 ## Parte 3 (aprovada em 30/12): notificações no Vidro
 Pedido do Leonardo em 30/12, durante a parte 2: "precisaremos adaptar a área de notificações também". Hoje, no modo Vidro, ela segue o fosco: um painel escuro na tela toda, com cada aviso numa caixa.
@@ -50,7 +50,9 @@ Pergunta do Leonardo em 30/12, com prints de Como usar o Início, Novidades e Av
 - **Entram junto, por serem do pé das janelas:** o **C48** (botão Compromisso transborda no dia da Agenda) e o botão do Diário (`Diario.tsx`: Publicar atualização / Salvar registro), que é o único de salvar sem a cor de destaque: passa a `btn primary block`.
 - **Menu inteiro com o contorno da barra de abas (30/12, Leonardo, com print da barra de Listas):** "quero um contorno de vidro no menu semelhante". Hoje a borda dele é uma linha igual em toda a volta (`--v-full-edge`); passa a ter o brilho que nasce no canto de cima à esquerda e vai sumindo, como nas abas (`--v-shine` em degradê de 165 graus sobre `--v-edge`). O mesmo contorno vale para as janelas, para ficar tudo igual. Junto: no lápis, os 3 espaços da barra (`.mg-slot`) ficaram com o ícone em quadradinho colorido, diferentes do resto; seguem os outros.
 
-## Parte 5 (pedido de 30/12, falta a prévia simples e aprovar): peças soltas no Vidro
+## Parte 5 (pedido de 30/12, prévia feita em 30/12, falta aprovar): peças soltas no Vidro
+
+- **Achado na prévia:** com a animação de entrada do `.toast` (`toast-in … both`, que mexe em `opacity`), o texto de trás aparecia sem desfoque; sem a animação e com o fundo mais fechado (0,72), ficou legível. Conferir isso ao construir (o fosco usa a mesma animação).
 Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O acesso ao Google venceu": "quero incluir efeitos nessas abas tbm", "procure pelas telas semelhantes e vamos fazer em etapas, para o modo vidro somente".
 - **Recentes (Multijanelas, `.mj-*`):** cada miniatura com o contorno brilhante e cantos maiores; a da tela atual continua com o contorno na cor de destaque; a dica do pé numa pílula de vidro. O que está dentro da miniatura não muda.
 - **Aviso rápido (`.toast`, ex.: "Sincronizando…" e os com Desfazer):** o vidro e o brilho do ⋮.
@@ -59,9 +61,9 @@ Pedido do Leonardo em 30/12, com prints de Recentes, "Sincronizando…" e "O ace
 - **Não levar:** telas cheias (treino, práticas, jogos), falas da Jornada (pixel art), nota aberta, bloqueio com PIN, cartões das telas e as colunas do computador: são a própria tela ou têm visual próprio.
 - **Tamanho:** P, com o corte da **Medida do vidro** (abaixo): das parecidas, entram só os menus Estilo e Cor. **Onde mexer:** só `src/styles.css`; `src/FaixaSincronizar.tsx` pelo texto do botão.
 
-## Medida do vidro (proposta de 30/12, falta aprovar): efeito sem exagero
+## Medida do vidro (aprovada em 30/12): efeito sem exagero
 Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos sem sobrecarregar a interface e deixa muito líquida". Vale **por cima** das partes 4 e 5 e do E100 quando houver diferença.
-- **Medido (v0.387.0, celular simulado, modo Vidro):** camadas com desfoque à vista ao mesmo tempo: Início 7, Finanças 10, Listas 14 (4 são as fichas de filtro); menu do ⋮ aberto 10; menu inteiro 9.
+- **Medido (v0.387.0, celular simulado, modo Vidro):** camadas com desfoque à vista ao mesmo tempo: Listas 14 (4 são as fichas de filtro), Notas 12, Tarefas 11, Finanças e Evolução 10, Corpo e mente, Agenda e Diário 9, Estudos e Pessoas 8, Início e Jornada 7; menu do ⋮ aberto 10; menu inteiro 9. **Nova despesa aberta: 10 hoje, 1 com a regra 1 aplicada na prévia.**
 - **Regra 1, um vidro de cada vez:** com janela, notificações, Recentes ou menu inteiro abertos, as barras de trás desligam o desfoque (estão escurecidas; não faz falta). Nunca vidro com desfoque em cima de vidro com desfoque, menos o menu de um campo dentro da janela.
 - **Regra 2, telas paradas não ganham camada nova:** os efeitos novos só aparecem quando algo abre.
 - **Regra 3, movimento só no que o dedo toca:** nada animando sozinho; a pílula das abas (E100) só vira vidro enquanto é arrastada.
