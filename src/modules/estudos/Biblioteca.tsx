@@ -7,6 +7,7 @@ import { addTopicsAsPages, isHidden, shortDesc, defaultCycleName, findSource, mi
 import type { StudyCollection, StudyQuizItem, StudySource } from '../../types';
 import { moveCollection, moveItem as moveColItem, newCollection, placeItem, removeCollection, renameCollection, setItems, toggleCollection } from '../../colecoes';
 import { afterClose, Empty, Field, Icon, notify, PageHeader, Progress, Segmented, Sheet, type IconName } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { pctOf, progressBadge, shelfChips, shelves } from '../../biblioteca';
 import { todayISO, uid } from '../../utils';
 import { courseView, listCourses, markCourseTopic, mineReach, removeCourse, removeMine, startCourse, toggleProjectItem, type CourseTopic } from '../../curso';
@@ -1061,16 +1062,7 @@ function AddToNotebook({ track, topicIds, onClose }: { track: TrackView; topicId
           <span className="field-label">{plural(topics.length, 'tópico', 'tópicos')}</span>
           <span className="muted small">{topics.map((t) => t.name).join(' · ')}</span>
         </div>
-        <Field label="Para qual notebook?">
-          <select className="input" value={choice} onChange={(e) => setChoice(e.target.value)}>
-            {recent.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.name}
-              </option>
-            ))}
-            <option value="novo">Criar um notebook novo</option>
-          </select>
-        </Field>
+        <SelectField label="Para qual notebook?" value={choice} onChange={setChoice} options={[...recent.map((n) => ({ value: n.id, label: n.name })), { value: 'novo', label: 'Criar um notebook novo' }]} />
         {choice === 'novo' && (
           <Field label="Nome do notebook">
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
@@ -1144,17 +1136,13 @@ function CycleBuilder({ track, selected, onClose }: { track: TrackView; selected
           </ol>
           <span className="field-hint">A ordem é sua. Na trilha, nada muda.</span>
         </div>
-        <Field label="Notebook (opcional)" hint="Com notebook, cada tópico do ciclo vira uma página para anotar.">
-          <select className="input" value={nbChoice} onChange={(e) => setNbChoice(e.target.value)}>
-            <option value="nenhum">Sem notebook</option>
-            <option value="novo">Criar um notebook para este ciclo</option>
-            {study.notebooks.map((n) => (
-              <option key={n.id} value={n.id}>
-                Usar: {n.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField
+          label="Notebook (opcional)"
+          hint="Com notebook, cada tópico do ciclo vira uma página para anotar."
+          value={nbChoice}
+          onChange={setNbChoice}
+          options={[{ value: 'nenhum', label: 'Sem notebook' }, { value: 'novo', label: 'Criar um notebook para este ciclo' }, ...study.notebooks.map((n) => ({ value: n.id, label: `Usar: ${n.name}` }))]}
+        />
       </div>
     </Sheet>
   );

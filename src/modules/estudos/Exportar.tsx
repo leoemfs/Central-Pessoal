@@ -6,6 +6,7 @@ import { buildExport, defaultOptions, fileName, refLine, statusLabel, type Expor
 import { layoutMap } from '../../mapas';
 import { pageTree } from '../../estudos';
 import { Field, Icon, notify, PageHeader, Toggle } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { todayISO } from '../../utils';
 import { Missing } from './Biblioteca';
 import { MapShapes } from './Mapas';
@@ -103,16 +104,7 @@ export function ExportPage({ id }: { id: string }) {
             ))}
           </div>
         </div>
-        <Field label="O que exportar">
-          <select className="input" value={opts.scope} onChange={(e) => set('scope', e.target.value)}>
-            <option value="tudo">O notebook inteiro</option>
-            {tops.map(({ page }) => (
-              <option key={page.id} value={page.id}>
-                Só: {page.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="O que exportar" value={opts.scope} onChange={(v) => set('scope', v)} options={[{ value: 'tudo', label: 'O notebook inteiro' }, ...tops.map(({ page }) => ({ value: page.id, label: `Só: ${page.name}` }))]} />
         <Field label="Nome na capa" hint={data.profile.name ? undefined : 'Dica: em Você, o seu nome já vem preenchido aqui.'}>
           <input className="input" value={opts.name} onChange={(e) => set('name', e.target.value)} placeholder="Seu nome" />
         </Field>

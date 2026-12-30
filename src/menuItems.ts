@@ -37,3 +37,15 @@ export function fieldMenuSide(field: { top: number; bottom: number }, screen: nu
   const up = rows * 48 + 18 > below && above > below;
   return { up, room: up ? above : below };
 }
+
+/**
+ * E99: a largura da lista de um campo. Campo largo: a mesma dele. Campo estreito (Unidade, Dia, Duração): cresce até o texto
+ * caber, para o lado que tem espaço.
+ */
+export function fieldMenuWidth(field: { left: number; right: number }, screen: number): { left?: number; right?: number; width: number | 'max-content'; minWidth?: number; maxWidth?: number } {
+  const own = field.right - field.left;
+  if (own >= 240) return { left: field.left, width: own };
+  const max = Math.min(280, screen - 16);
+  const side = field.left + max <= screen - 8 ? { left: field.left } : { right: Math.max(8, screen - field.right) };
+  return { ...side, width: 'max-content', minWidth: own, maxWidth: max };
+}

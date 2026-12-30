@@ -23,6 +23,7 @@ import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { itemBack, priceBack } from '../desfazer';
 import { afterClose, ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
+import { SelectField, type SelectOption } from '../SelectField';
 import { Cols } from '../Cols';
 import { useDesktop } from '../wide';
 import { notifyLinked, WhichProduct } from './ligaProduto';
@@ -36,6 +37,7 @@ const parseNum = (t: string) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 const fmtNum = (n: number | null) => (n === null ? '' : n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }));
+const SIZE_UNITS: SelectOption<ProductVariant['sizeUnit']>[] = (['g', 'kg', 'ml', 'L', 'un'] as const).map((u) => ({ value: u, label: u }));
 const DAY_STORE_KEY = 'central-pessoal:mercado-de-hoje';
 
 export function Listas({ route }: ViewProps) {
@@ -1500,15 +1502,7 @@ function FillSheet({ productIds, storeId, onClose }: { productIds: string[]; sto
               <Field label="Tamanho">
                 <input className="input" inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value)} placeholder="500" />
               </Field>
-              <Field label="Unidade">
-                <select className="input" value={sizeUnit} onChange={(e) => setSizeUnit(e.target.value as ProductVariant['sizeUnit'])}>
-                  {(['g', 'kg', 'ml', 'L', 'un'] as const).map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <SelectField label="Unidade" value={sizeUnit} onChange={setSizeUnit} options={SIZE_UNITS} />
             </div>
           )}
           <Field label="Marca (opcional)">
@@ -2348,15 +2342,7 @@ function PriceEditSheet({ entryId, onClose }: { entryId: string; onClose: () => 
         <Field label="Quantidade ou peso">
           <input className="input" inputMode="decimal" value={size} onChange={(ev) => setSize(ev.target.value)} placeholder="1" />
         </Field>
-        <Field label="Unidade">
-          <select className="input" value={sizeUnit} onChange={(ev) => setSizeUnit(ev.target.value as ProductVariant['sizeUnit'])}>
-            {(['g', 'kg', 'ml', 'L', 'un'] as const).map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="Unidade" value={sizeUnit} onChange={setSizeUnit} options={SIZE_UNITS} />
       </div>
       <span className="field-hint">Ex.: 12 un (rolos), 230 g (bandeja), 1 kg (preço do quilo), 900 ml.</span>
       <Field label="Valor">
@@ -2581,15 +2567,7 @@ function PriceSheet({ categoryId, dayStore, onDayStore, onClose }: { categoryId:
           <Field label="Tamanho">
             <input className="input" inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value)} />
           </Field>
-          <Field label="Unidade">
-            <select className="input" value={sizeUnit} onChange={(e) => setSizeUnit(e.target.value as ProductVariant['sizeUnit'])}>
-              {(['g', 'kg', 'ml', 'L', 'un'] as const).map((u) => (
-                <option key={u} value={u}>
-                  {u}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Unidade" value={sizeUnit} onChange={setSizeUnit} options={SIZE_UNITS} />
         </div>
       )}
       <Field label="Preço">

@@ -579,12 +579,8 @@ button {
   color: var(--blue-text);
 }
 .pill.purple {
-  background: rgb(139 92 246 / 0.18);
-  color: #c4b5fd;
-}
-:root[data-theme='light'] .pill.purple {
-  background: rgb(139 92 246 / 0.12);
-  color: #6d28d9;
+  background: var(--purple-soft);
+  color: var(--purple-text);
 }
 
 /* ---------- Buttons ---------- */
@@ -950,6 +946,24 @@ input[type='time'].input {
 .select-trigger .grow {
   flex: 1;
   min-width: 0;
+}
+/* E99 parte 2 (`SelectInput`): do tamanho e da cor dos campos de escrever, que ficam ao lado. */
+.select-trigger.pick {
+  gap: 8px;
+  min-height: 52px;
+  background: var(--bg);
+}
+.select-trigger.pick .grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-trigger.pick > .icon {
+  flex: none;
+  color: var(--muted);
+}
+.select-trigger.pick:disabled {
+  opacity: 0.6;
 }
 
 .swatches {
@@ -2275,6 +2289,8 @@ li.drag-float {
 }
 /* E99: lista de um campo do formulário: o ícone de "Nova" fica no meio da coluna dos selos coloridos. */
 .menu-campo .menu-r > .icon:first-child { margin-inline: 4.5px; }
+/* Nome comprido em duas linhas não encosta no de baixo. */
+.menu-campo .menu-r { padding-block: 8px; }
 .menu-list button.menu-t {
   min-height: 48px;
   padding: 0 16px;

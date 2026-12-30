@@ -5,6 +5,7 @@ import { mapFromSuggestion } from '../../estudos';
 import { addChild, addSibling, countNodes, findNode, fromBranches, layoutMap, MAP_COLORS, moveSibling, parentOf, removeNode, reparent, updateNode, validParents, type LaidNode, type MapLayout } from '../../mapas';
 import type { MapNode, StudyMap } from '../../types';
 import { ask, Field, Fullscreen, Icon, notify, PageHeader, Sheet } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { Missing } from './Biblioteca';
 import { nowISO, Path, useStudy } from './shared';
 
@@ -677,36 +678,18 @@ function MapSettings({ map, onClose }: { map: StudyMap; onClose: () => void }) {
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         {study.notebooks.length > 0 && (
-          <Field label="Notebook (opcional)">
-            <select
-              className="input"
-              value={nb}
-              onChange={(e) => {
-                setNb(e.target.value);
-                setPage('');
-              }}
-            >
-              <option value="">Nenhum</option>
-              {study.notebooks.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {n.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField
+            label="Notebook (opcional)"
+            value={nb}
+            onChange={(id) => {
+              setNb(id);
+              setPage('');
+            }}
+            options={[{ value: '', label: 'Nenhum' }, ...study.notebooks.map((n) => ({ value: n.id, label: n.name }))]}
+          />
         )}
         {nb && pages.length > 0 && (
-          <Field label="Página (opcional)" hint="O mapa aparece dentro desta página.">
-            <select className="input" value={page} onChange={(e) => setPage(e.target.value)}>
-              <option value="">O notebook inteiro</option>
-              {pages.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.parentId ? '— ' : ''}
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField label="Página (opcional)" hint="O mapa aparece dentro desta página." value={page} onChange={setPage} options={[{ value: '', label: 'O notebook inteiro' }, ...pages.map((p) => ({ value: p.id, label: `${p.parentId ? '— ' : ''}${p.name}` }))]} />
         )}
       </div>
     </Sheet>

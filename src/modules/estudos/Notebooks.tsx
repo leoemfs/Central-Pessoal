@@ -6,6 +6,7 @@ import { cycleCounts, docIsEmpty, movePage, newPage, pageTree, removePage, setPa
 import { courseView, listCourses, markCourseTopic } from '../../curso';
 import type { RichNode, StudyNotebook, StudyPage } from '../../types';
 import { afterClose, ask, Chips, Empty, Field, Icon, MultiChips, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { SelectField } from '../../SelectField';
 import { countNodes } from '../../mapas';
 import { coverOf, nbChips, nbShelves } from '../../notebooks';
 import { formatDateTime, todayISO } from '../../utils';
@@ -725,16 +726,14 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Verbos irregulares, Projeto prático…" autoFocus />
         </Field>
         {tops.length > 0 && (
-          <Field label="Onde fica" hint={kids ? 'Esta página tem subpáginas, por isso fica como página principal.' : 'Uma subpágina fica dentro de uma página principal.'}>
-            <select className="input" value={parent} disabled={kids > 0} onChange={(e) => setParent(e.target.value)}>
-              <option value="">Página principal</option>
-              {tops.map((p) => (
-                <option key={p.id} value={p.id}>
-                  Dentro de: {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SelectField
+            label="Onde fica"
+            hint={kids ? 'Esta página tem subpáginas, por isso fica como página principal.' : 'Uma subpágina fica dentro de uma página principal.'}
+            value={parent}
+            disabled={kids > 0}
+            onChange={setParent}
+            options={[{ value: '', label: 'Página principal' }, ...tops.map((p) => ({ value: p.id, label: `Dentro de: ${p.name}` }))]}
+          />
         )}
       </div>
     </Sheet>

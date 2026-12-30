@@ -15,6 +15,7 @@ import { keepRoutineLink } from '../rotinaAgenda';
 import { go, useEditLink, useSubAction } from '../router';
 import type { ViewProps } from '../App';
 import { ask, Chips, Empty, Field, Icon, IconButton, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
+import { SelectField } from '../SelectField';
 
 const PRIORITY_LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 
@@ -231,14 +232,7 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
       </div>
       <div className="sheet-col">
       {goals.length > 0 && (
-        <Field label="Faz parte de (opcional)" hint="A tarefa aparece no objetivo grande, sem mudar o progresso dele.">
-          <select className="input" value={goals.some((g) => g.id === goalId) ? goalId : ''} onChange={(e) => setGoalId(e.target.value)}>
-            <option value="">Nenhum objetivo</option>
-            {goals.map((g) => (
-              <option key={g.id} value={g.id}>{g.title}</option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="Faz parte de (opcional)" hint="A tarefa aparece no objetivo grande, sem mudar o progresso dele." value={goalId} onChange={setGoalId} options={[{ value: '', label: 'Nenhum objetivo' }, ...goals.map((g) => ({ value: g.id, label: g.title }))]} />
       )}
       <Field label="Etiqueta (opcional)">
         <input className="input" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Ex.: casa, trabalho" />

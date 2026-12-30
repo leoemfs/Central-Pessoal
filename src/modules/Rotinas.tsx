@@ -7,6 +7,7 @@ import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } f
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
 import { MenuList, useMenuList, type MenuRow } from '../PageMenu';
 import { ask, Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
+import { SelectInput } from '../SelectField';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
 import { HABIT_COLORS, HabitCheck, qtyText } from './Habitos';
@@ -735,14 +736,9 @@ function WeekTab() {
               <div className="row-body">
                 <span className="row-title">{FULL_DAY[wd]}</span>
               </div>
-              <select className="input" aria-label={`Modelo de ${FULL_DAY[wd]}`} value={r.week[wd] ?? ''} onChange={(e) => update(setWeekDay(wd, e.target.value))} style={{ maxWidth: '55%' }}>
-                <option value="">Sem rotina</option>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+              <div style={{ width: '55%' }}>
+                <SelectInput label={`Modelo de ${FULL_DAY[wd]}`} value={r.week[wd] ?? ''} onChange={(id) => update(setWeekDay(wd, id))} options={[{ value: '', label: 'Sem rotina' }, ...models.map((m) => ({ value: m.id, label: m.name }))]} />
+              </div>
             </li>
           ))}
         </ul>

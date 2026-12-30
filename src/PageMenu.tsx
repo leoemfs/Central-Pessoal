@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useS
 import { createPortal } from 'react-dom';
 import { CategoryBadge, Icon, useBackToClose, type IconName } from './ui';
 import { isEditable } from './keyboard';
-import { fieldMenuSide, type MenuEntry } from './menuItems';
+import { fieldMenuSide, fieldMenuWidth, type MenuEntry } from './menuItems';
 import { navigate } from './router';
 import { moduleSettingsLabel, moduleSettingsPath, type SettingsModule } from './settingsPages';
 import { NOTE_COLORS } from './noteColors';
@@ -141,12 +141,12 @@ function place(anchor: HTMLElement | null, rows = 0, width = WIDTH) {
   return { top: r.bottom + 6, maxHeight: Math.max(180, window.innerHeight - r.bottom - 14), ...side };
 }
 
-/** E99: a lista de um campo do formulário: colada nele e da largura dele, embaixo ou em cima (`fieldMenuSide`). */
+/** E99: a lista de um campo do formulário: colada nele e da largura dele (`fieldMenuWidth`), embaixo ou em cima (`fieldMenuSide`). */
 function placeCampo(anchor: HTMLElement | null, rows: number) {
   const r = anchor?.getBoundingClientRect();
   if (!r) return { top: 60, right: 8 };
   const { up, room } = fieldMenuSide(r, window.innerHeight, rows);
-  return { ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }), maxHeight: room, left: r.left, width: r.width };
+  return { ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }), maxHeight: room, ...fieldMenuWidth(r, window.innerWidth) };
 }
 
 function MenuTip({ anchor }: { anchor: HTMLElement | null }) {
@@ -177,6 +177,16 @@ function onlyClose() {
   window.addEventListener('click', stop, true);
   window.addEventListener('pointerdown', off, true);
   const t = window.setTimeout(off, 700);
+}
+
+/** E99: na lista de um campo, as setas do teclado, Home e End andam pelas opções, como na lista do computador. */
+function andar(key: string, box: HTMLElement): boolean {
+  const all = [...box.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+  const at = all.indexOf(document.activeElement as HTMLButtonElement);
+  const to = key === 'ArrowDown' ? Math.min(at + 1, all.length - 1) : key === 'ArrowUp' ? Math.max(at - 1, 0) : key === 'Home' ? 0 : key === 'End' ? all.length - 1 : null;
+  if (to === null) return false;
+  all[to]?.focus();
+  return true;
 }
 
 /** A janelinha colada no botão: fecha ao tocar fora, ao rolar, com Esc ou com o voltar do celular. */
@@ -237,6 +247,7 @@ function Pop({ anchor, rows = 0, width, campo, box, className = '', onClose, chi
       />
       <div ref={ref} className={`page-menu ${className}`} style={at}
         onKeyDown={(e) => {
+          if (campo && andar(e.key, e.currentTarget)) return e.preventDefault();
           if (e.key !== 'Escape') return;
           e.stopPropagation(); // Esc fecha só o menu, não a janela que está embaixo.
           onClose();
@@ -299,6 +310,11 @@ export function MenuList({ anchor, view, rows, label, campo, onClose }: { anchor
     // Escrevendo (menu aberto pela barra de edição): o cursor fica no texto, senão o teclado fecha.
     if (!isEditable(document.activeElement)) (on ?? el.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
   });
+  // Lista de um campo: ao fechar, o teclado continua no campo, como na lista do computador.
+  useEffect(() => () => {
+    if (campo && document.activeElement === document.body) anchor?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <Pop
       box={box}

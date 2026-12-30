@@ -7,6 +7,7 @@ import { go } from '../../router';
 import type { SourceKind, StudyData, StudyNotebook, StudySource, StudyStatus } from '../../types';
 import { isHidden, library, newMap, newNotebook, SOURCE_KINDS, sourceKind, STATUS_LABEL, touch, trackPath, type Library, type TrackView } from '../../estudos';
 import { ask, Field, Icon, MultiChips, notify, Pill, Sheet, Toggle, type IconName } from '../../ui';
+import { SelectField, type SelectOption } from '../../SelectField';
 import { fromBranches } from '../../mapas';
 import { formatDate, todayISO, uid } from '../../utils';
 import { appName, parseVideoLink } from '../../videoLink';
@@ -162,28 +163,18 @@ export function SourceCard({ s, onEdit, extra, big }: { s: { id?: string; title:
 
 // ---------- Formulários ----------
 
-/** Escolher uma trilha (opcional), agrupada por área. */
-export function TrackSelect({ lib, value, onChange, archived }: { lib: Library; value: string; onChange: (v: string) => void; archived: string[] }) {
-  return (
-    <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Nenhuma: começar do zero</option>
-      {lib.areas
-        .filter((a) => !archived.includes(a.id))
-        .map((a) => {
-          const trs = lib.tracks.filter((t) => t.areaId === a.id && !isHidden(archived, a.id, t.id));
-          if (!trs.length) return null;
-          return (
-            <optgroup key={a.id} label={a.name}>
-              {trs.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {[...trackPath(lib, t).slice(1), t.name].join(' › ')}
-                </option>
-              ))}
-            </optgroup>
-          );
-        })}
-    </select>
-  );
+/** As trilhas para escolher (opcional), agrupadas por área. */
+function trackOptions(lib: Library, archived: string[]): SelectOption<string>[] {
+  return [
+    { value: '', label: 'Nenhuma: começar do zero' },
+    ...lib.areas
+      .filter((a) => !archived.includes(a.id))
+      .flatMap((a) =>
+        lib.tracks
+          .filter((t) => t.areaId === a.id && !isHidden(archived, a.id, t.id))
+          .map((t) => ({ value: t.id, label: [...trackPath(lib, t).slice(1), t.name].join(' › '), group: a.name })),
+      ),
+  ];
 }
 
 /** M73: capa do notebook em miniatura (listas, atalho e a ficha). Sem cor, fica o ícone azul de sempre. */
@@ -260,9 +251,7 @@ export function NotebookSheet({ onClose, notebook, trackId }: { onClose: () => v
         <Field label="Descrição (opcional)">
           <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Para que serve este notebook" />
         </Field>
-        <Field label="Trilha de referência (opcional)" hint={notebook ? 'Só muda a referência; as páginas continuam as mesmas.' : 'Com uma trilha, cada tópico vira uma página. Sem trilha, você organiza do seu jeito. Depois dá para juntar tópicos de outras áreas.'}>
-          <TrackSelect lib={lib} value={track} onChange={setTrack} archived={study.archived} />
-        </Field>
+        <SelectField label="Trilha de referência (opcional)" value={track} onChange={setTrack} options={trackOptions(lib, study.archived)} hint={notebook ? 'Só muda a referência; as páginas continuam as mesmas.' : 'Com uma trilha, cada tópico vira uma página. Sem trilha, você organiza do seu jeito. Depois dá para juntar tópicos de outras áreas.'} />
         <div className="field">
           <span className="field-label">Categoria (opcional)</span>
           <CatPick value={cat} options={nameOptions(study.nbCats, cat)} onChange={setCat} onCreate={setCat} />
@@ -473,17 +462,7 @@ export function AreasSheet({ onClose, areaId }: { onClose: () => void; areaId?: 
           ))}
         </div>
         {mode === 'tema' && (
-          <Field label="Na área">
-            <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
-              {lib.areas
-                .filter((a) => !study.archived.includes(a.id))
-                .map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
+          <SelectField label="Na área" value={area} onChange={setArea} options={lib.areas.filter((a) => !study.archived.includes(a.id)).map((a) => ({ value: a.id, label: a.name }))} />
         )}
         <Field label={mode === 'area' ? 'Nome da área' : 'Nome do tema'}>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={mode === 'area' ? 'Ex.: Música, Finanças, Culinária' : 'Ex.: Francês, Excel, Oratória'} />
@@ -497,8 +476,8 @@ export function AreasSheet({ onClose, areaId }: { onClose: () => void; areaId?: 
 export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void; themeId?: string; trackId?: string }) {
   const { study, lib, set } = useStudy();
   const mine = trackId ? study.tracks.find((t) => t.id === trackId) : undefined;
-  const themes = lib.areas.filter((a) => !study.archived.includes(a.id)).flatMap((a) => a.themes.filter((t) => !isHidden(study.archived, a.id, t.id)).map((t) => ({ id: t.id, label: `${a.name} › ${t.name}` })));
-  const [theme, setTheme] = useState(mine?.themeId ?? themeId ?? themes[0]?.id ?? '');
+  const themes = lib.areas.filter((a) => !study.archived.includes(a.id)).flatMap((a) => a.themes.filter((t) => !isHidden(study.archived, a.id, t.id)).map((t) => ({ value: t.id, label: t.name, group: a.name, closed: `${a.name} › ${t.name}` })));
+  const [theme, setTheme] = useState(mine?.themeId ?? themeId ?? themes[0]?.value ?? '');
   const [name, setName] = useState(mine?.name ?? '');
   const [desc, setDesc] = useState(mine?.desc ?? '');
   const [topics, setTopics] = useState(mine ? mine.topics.map((t) => t.name).join('\n') : '');
@@ -544,15 +523,7 @@ export function TrackSheet({ onClose, themeId, trackId }: { onClose: () => void;
       }
     >
       <div className="form">
-        <Field label="Tema">
-          <select className="input" value={theme} onChange={(e) => setTheme(e.target.value)}>
-            {themes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField label="Tema" value={theme} onChange={setTheme} options={themes} />
         <Field label="Nome da trilha">
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Preparação para a certificação" />
         </Field>
