@@ -141,6 +141,28 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 - **Já recebida** nos últimos 10 dias: avisa e vira nota, para não marcar a do mês que vem.
 - **Desfazer** devolve também a previsão dos meses seguintes. Regras em `src/falarMarcar.ts` (`ouvirEntrada`), testes em `src/falarMarcar.test.ts`.
 
+## C49. Falar no iPhone (proposta, 30/12)
+> Leonardo: "No iPhone, a opção de acionar o comando de voz tá muito ruim, não sei porquê". **Nada construído.** Tamanho M, sem prévia. Não testado num iPhone de verdade: o que vem abaixo é do código do MyKhaos, do código aberto do Safari (WebKit) e de relatos de outros programadores.
+
+**Do lado do iPhone (não dá para consertar daqui)**
+- Relatos de a fala parar de responder no iOS 26 e 27, no Safari e no app da tela inicial, sem erro nenhum; num deles, depois de tocar um som na página ([WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436); a página não abriu daqui, conferir a situação antes de construir).
+- Relatos, no iOS 18, de o texto recomeçar do zero depois de uma pausa de uns 2 segundos ([fórum da Apple](https://developer.apple.com/forums/thread/762952)). São de apps comuns; o Safari usa o mesmo reconhecimento.
+- A permissão do microfone é guardada por página aberta, então pode voltar a ser pedida.
+
+**Do lado do MyKhaos (`src/VozMais.tsx`)**
+| Hoje | Proposta |
+|---|---|
+| "Pode falar…" aparece ao segurar, antes de o microfone abrir: as primeiras palavras se perdem | "Abrindo o microfone…" até ele abrir de fato (`onaudiostart`), depois "Pode falar…" |
+| O sinal de que começou é a vibração, e o iPhone não vibra por site | Sinal na tela: o microfone cresce e muda de cor |
+| `onresult` troca o texto inteiro pela lista nova: "gastei 35 (pausa) no mercado" vira "no mercado" se o iPhone recomeçar | Guardar o que já foi dito quando o texto recomeça |
+| Numa pausa, reabre o microfone até 5 vezes; relatos de que, no iOS 27, só a 1ª escuta funciona | No iPhone, não reabrir sozinho |
+| `service-not-allowed` diz "Microfone bloqueado", mas também acontece com a fala do iPhone indisponível | Aviso próprio, citando também o Ditado (Ajustes › Geral › Teclado) |
+| O iPhone não ouve e não avisa: "Não ouvi nada" e acabou | Abrir **Escreva qualquer coisa…** com o que já foi ouvido e a dica do microfone do teclado |
+
+**Plano B que já existe:** + › **Escreva qualquer coisa…** e o **microfone do teclado do iPhone**. As frases e o cartão são os mesmos, e não passa pelo reconhecimento do site.
+
+**Ligações:** só o botão + e Treinar a voz (`modules/VozTreino.tsx`). Sem aviso, widget ou Jornada. Notas em áudio usam outro caminho (gravação) e não mudam.
+
 ## 2. Notas em áudio
 - Em **Notas › + › Nota em áudio** (e pelo + segurado, sem internet): gravar, pausar, ouvir antes de salvar.
 - A nota mostra o player (tocar, avançar, velocidade 1x, 1,5x, 2x), a duração e um título (você escreve ou o app sugere a data e a hora).
