@@ -14,6 +14,7 @@ import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
 import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
+import { avisarVidro } from './vidro';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
 import { Confirms, Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
@@ -471,7 +472,9 @@ export function App() {
     document.body.classList.toggle('icons-mono', data.settings.iconColors === 'mono');
     // E37 + E78: Texturas avançadas. Desligada = tudo sólido; ligada = Vidro fosco (o de sempre) ou Vidro (`glass-vidro`).
     document.body.classList.toggle('no-glass', !data.settings.frostedGlass);
-    document.body.classList.toggle('glass-vidro', data.settings.frostedGlass && data.settings.glassMode === 'vidro');
+    const vidro = data.settings.frostedGlass && data.settings.glassMode === 'vidro';
+    document.body.classList.toggle('glass-vidro', vidro);
+    avisarVidro(vidro);
     document.body.classList.toggle('icons-flat', data.settings.iconStyle === 'flat');
     // E30: o Flat vale também para a barra de baixo.
     document.body.classList.toggle('bar-flat', data.settings.iconStyle === 'flat');

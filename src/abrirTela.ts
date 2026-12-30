@@ -14,7 +14,7 @@ import { deskNow } from './wide';
 
 const CARTAO = 'a[data-abre]';
 /** Fileiras que rolam para o lado: a cópia fica no mesmo ponto. */
-const FILAS = '.chips, .segmented.scroll';
+const FILAS = '.chips, .segmented.scroll, .seg-trilho';
 
 interface Copia {
   caixa: HTMLElement;
