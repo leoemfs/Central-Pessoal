@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.386.0', date: '30/12', items: [
+    '**Texturas avançadas:** a chave **Vidro fosco** ganhou nome novo, em **Configurações › Aparência › Efeitos**. Ligada, você escolhe entre **Vidro fosco** (o de sempre) e **Vidro**. Desligada, tudo fica sólido.',
+    '**Vidro, o novo:** as barras de cima e de baixo viram **peças soltas**, mais transparentes e com brilho; o nome da tela fica numa **pílula** com a seta; abas, mês e filtros também flutuam.',
+    'Para você **nada muda sozinho**: o app continua como estava até você escolher.',
+  ] },
   { version: '0.385.0', date: '29/12', items: [
     '**Ajustes de cada módulo num lugar só:** em **Configurações › Ajustes dos módulos** entraram os **tempos do Pomodoro**, **peso e medidas** e, da caminhada, o **GPS**, **guardar o caminho** e o **aquecimento**. Eles continuam também nas telas de antes.',
     '**Atalho direto:** em Corpo e mente, Estudos, Tempo e Jornada, os **3 pontinhos** ganharam **Ajustes de…**, que abre no bloco daquele módulo.',

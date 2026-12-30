@@ -76,7 +76,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'aparencia', key: 'estilo', label: 'Estilo dos ícones', words: 'clássico flat desenho' },
   { page: 'aparencia', key: 'cores', label: 'Cor dos ícones', words: 'colorido monocromático' },
   { page: 'aparencia', key: 'tamanho', label: 'Tamanho dos ícones', words: 'pequeno médio grande', desk: true },
-  { page: 'aparencia', key: 'vidro', label: 'Vidro fosco', words: 'efeitos transparente embaçado fundo' },
+  { page: 'aparencia', key: 'vidro', label: 'Texturas avançadas', words: 'vidro fosco efeitos transparente transparência embaçado fundo sólido barras menus pílula' },
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
   { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
   { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo' },

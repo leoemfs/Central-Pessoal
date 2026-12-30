@@ -98,6 +98,18 @@ test('E25: a gaveta começa no jeito Misto (valores estranhos também)', () => {
   assert.equal(normalize({ version: 2, settings: { multiWindows: 'sim' } }).settings.multiWindows, false);
 });
 
+test('E78: ninguém muda ao atualizar; o tipo de vidro fica guardado com a chave desligada', () => {
+  const glass = (settings?: object) => {
+    const s = normalize(settings && { version: 2, settings }).settings;
+    return [s.frostedGlass, s.glassMode];
+  };
+  assert.deepEqual(glass(), [false, 'fosco']);
+  assert.deepEqual(glass({ frostedGlass: true }), [true, 'fosco'], 'quem usava o Vidro fosco continua nele');
+  assert.deepEqual(glass({ frostedGlass: true, glassMode: 'vidro' }), [true, 'vidro']);
+  assert.deepEqual(glass({ frostedGlass: false, glassMode: 'vidro' }), [false, 'vidro']);
+  assert.deepEqual(glass({ frostedGlass: true, glassMode: 'x' }), [true, 'fosco']);
+});
+
 test('E29: ícones começam monocromáticos (valores estranhos também)', () => {
   assert.equal(normalize(undefined).settings.iconColors, 'mono');
   assert.equal(normalize({ version: 2, settings: { iconColors: 'cores' } }).settings.iconColors, 'cores');

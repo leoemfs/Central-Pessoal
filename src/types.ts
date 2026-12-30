@@ -508,8 +508,10 @@ export interface Settings {
   midPanel: 'avisos' | 'menu' | 'nenhum';
   /** M78: índice do Notebook recolhido no computador (vira o botão "Índice"). */
   nbIndexOff: boolean;
-  /** E37: vidro fosco nas barras presas (desligado por padrão: fundo sólido). */
+  /** E37 + E78: chave "Texturas avançadas" (desligada por padrão: barras e menus sólidos). */
   frostedGlass: boolean;
+  /** E78: o tipo de vidro com a chave ligada. Fica guardado ao desligar. */
+  glassMode: 'fosco' | 'vidro';
   /** M58: som das práticas (Sino e voz · Só sino · Silêncio). */
   practiceSound: 'voz' | 'sino' | 'silencio';
   /** M35.1: últimas escolhas da tela Preparar da caminhada. */

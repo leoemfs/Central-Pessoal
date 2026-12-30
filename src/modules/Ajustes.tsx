@@ -341,7 +341,23 @@ export function Ajustes({ route }: ViewProps) {
 
         <h3 className="set-block">Efeitos</h3>
         <div className="set-group">
-          <SwitchLine id="vidro" hit={hit} label="Vidro fosco" desc="A barra de cima, o bloco preso no topo e a barra de baixo deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+          <SwitchLine id="vidro" hit={hit} label="Texturas avançadas" desc="Barras e menus deixam ver, embaçado, o que passa por trás. Desligado, tudo fica sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+          {data.settings.frostedGlass && (
+            <div className="tex-modes" role="radiogroup" aria-label="Tipo de vidro">
+              {([
+                ['fosco', 'Vidro fosco', 'Mais fechado, com a barra de cima de ponta a ponta.', ['faixa']],
+                ['vidro', 'Vidro', 'Mais vívido: botões soltos e título em pílula.', ['seta', 'titulo', 'sino', 'mais']],
+              ] as const).map(([v, name, desc, top]) => (
+                <button key={v} type="button" role="radio" aria-checked={data.settings.glassMode === v} className="tex-mode" onClick={() => setSetting({ glassMode: v })}>
+                  <span className={`tex-demo ${v}`} aria-hidden="true">
+                    {[...top, 'casa', 'meio', 'novo'].map((k) => <i key={k} className={k} />)}
+                  </span>
+                  <strong>{name}</strong>
+                  <small>{desc}</small>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </>
       )}
