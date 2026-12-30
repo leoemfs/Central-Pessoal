@@ -99,6 +99,16 @@ Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos se
 - **Só um fundo claro, sem brilho:** Excluir e os botões cinza dentro das janelas. **Salvar não muda:** cheio na cor de destaque, para ser o ponto forte da janela.
 - **Fica sólido:** campos, fichas e cartões de dentro das janelas, cartões e botões das telas (ex.: Destravar), pílula do Foco, cartão de falar e dica do +, passo a passo da barra e barra das notas marcadas. Os menus Estilo e Cor passam a usar o painel do ⋮, para não destoar dos outros menus.
 
+## E100: abas com toque e arraste (prévia de 30/12, falta aprovar)
+**[Prévia navegável](https://claude.ai/artifact/WmJPgvT23VeTKKtbeaY76X)**. O que ela mostra, para construir igual:
+- **Pílula solta por cima dos nomes**, na camada de fora da barra (a de dentro rola e cortaria a pílula, que cresce um pouco além dela): 40 px parada, 54 px na mão, 14 px mais larga. O `Segmented` passa a ter uma moldura e, dentro, o trilho que rola.
+- **Sem desfoque novo** (Medida do vidro): a pílula é uma lente clara com contorno que brilha. Dentro dela há uma cópia dos nomes, na cor de destaque e 13% maior; os nomes de baixo somem só no pedaço coberto (`mask` no trilho).
+- **Parada, fica como hoje** (fundo e contorno na cor de destaque). Tocar em outra aba faz deslizar sem virar vidro.
+- **Gesto:** só na aba escolhida, com `touch-action: pan-y`: para o lado arrasta, para cima e para baixo a tela rola. Ao soltar, vale a aba mais perto do meio da pílula; se o sistema cancelar o toque, ela volta. O `click` que vem depois de soltar é ignorado.
+- **Barra que rola:** a 44 px da ponta, ela rola junto com o dedo.
+- **Reduzir movimento:** a pílula segue o dedo, mas não cresce, e a troca é seca.
+- **Conferir ao construir:** o arraste não pode contar como deslizar a tela (`NO_SWIPE`) nem como o arrastar do mouse (`src/hscroll.ts`); as regras de `.segmented` com 4 e 5 abas usam `> :nth-child` e mudam com a moldura; sólido e Vidro fosco ficam como hoje.
+
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 
 ## Decidido em 29 e 30/12 (vale por cima do resto quando houver diferença)
