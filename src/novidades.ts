@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.391.0', date: '30/12', items: [
+    '**Mais peças em vidro:** com **Texturas avançadas** em **Vidro**, o aviso rápido (ex.: **Sincronizando…**), as miniaturas de **Recentes** e os menus **Estilo** e **Cor** da barra de edição ganham o contorno brilhante e cantos maiores.',
+    '**O acesso ao Google venceu:** o botão agora diz só **Sincronizar** e, no Vidro, o aviso tem contorno laranja e o **X num círculo**.',
+    '**Recentes no tema claro:** no Vidro, o título, os nomes e a dica do pé ficaram fáceis de ler.',
+  ] },
   { version: '0.390.0', date: '30/12', items: [
     '**Listas de escolha no jeito do app:** em vez da lista do celular, abre o mesmo menu de Finanças, colado no campo e com a escolhida à vista. Vale em **Tarefas** (Faz parte de), **Rotinas** (Modelo de cada dia), **Preços** (Unidade), **Cartões e vales** (dias), **Memórias** e **Estudos**.',
     'Segue o seu jeito em **Texturas avançadas**: sólido, Vidro fosco ou Vidro. Horário e data continuam os do celular.',

@@ -1,5 +1,5 @@
 /**
- * 4H: faixa "Sincronizar agora" no topo do Início, quando o acesso do Google venceu.
+ * 4H: faixa "O acesso ao Google venceu" no topo do Início, quando o acesso do Google venceu.
  * Só no Início e uma vez por dia neste aparelho: o acesso dura 1 hora, e a faixa voltava a cada abertura (C34).
  * Vista hoje (com ou sem o X), só volta amanhã; parada há mais de 1 dia, quem avisa é o sino.
  * Um toque sincroniza (o mesmo do atalho da gaveta). Sem internet não aparece (não dá para entrar no Google).
@@ -60,7 +60,7 @@ export function FaixaSincronizar() {
       <Icon name="cloud" size={18} />
       <span className="sync-strip-text">O acesso ao Google venceu</span>
       <button type="button" className="btn primary small" onClick={() => void syncShortcut(true)}>
-        Sincronizar agora
+        Sincronizar
       </button>
       <button type="button" className="icon-btn" aria-label="Fechar o aviso" onClick={() => setDay(null)}>
         <Icon name="x" size={16} />

@@ -27,7 +27,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
   // Cartão sendo empurrado para cima: qual e quanto (negativo); `out` = saindo (animação).
   const [lift, setLift] = useState<{ key: string; dy: number; out?: boolean } | null>(null);
   // E75: cartão tocado cresce do lugar onde está até encher a tela; depois a tela de verdade entra.
-  const [zoom, setZoom] = useState<{ key: string; r: DOMRect; gap: number; go: boolean } | null>(null);
+  const [zoom, setZoom] = useState<{ key: string; r: DOMRect; round: number; gap: number; go: boolean } | null>(null);
   const cur = moduleOfRoute(current);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -58,7 +58,7 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
     if (!mini || !card.querySelector('.mj-shot') || matchMedia('(prefers-reduced-motion: reduce)').matches) return onPick(route);
     const main = document.querySelector('main.main');
     const gap = Math.max(0, main ? main.getBoundingClientRect().top + window.scrollY : 0);
-    setZoom({ key: card.dataset.key!, r: mini.getBoundingClientRect(), gap, go: false });
+    setZoom({ key: card.dataset.key!, r: mini.getBoundingClientRect(), round: parseFloat(getComputedStyle(mini).borderTopLeftRadius) || 0, gap, go: false });
     requestAnimationFrame(() => requestAnimationFrame(() => setZoom((z) => z && { ...z, go: true })));
     window.setTimeout(() => onPick(route), ZOOM_MS);
   };
@@ -164,11 +164,11 @@ export function Janelas({ progress, current, onMenu, onCloseAll, onPick }: { pro
  * E75: o cartão cresce como uma foto esticando (só transform e recorte, sem redesenhar a página a cada passo).
  * A camada já tem o tamanho da tela; começa encolhida em cima da miniatura e recortada na altura dela.
  */
-function zoomStyle({ r, go }: { r: DOMRect; go: boolean }): React.CSSProperties {
+function zoomStyle({ r, round, go }: { r: DOMRect; round: number; go: boolean }): React.CSSProperties {
   if (go) return { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
   const k = r.width / window.innerWidth;
   const cut = Math.max(0, window.innerHeight - r.height / k);
-  return { transform: `translate(${r.left}px, ${r.top}px) scale(${k})`, clipPath: `inset(0px 0px ${cut}px 0px round ${22 / k}px)` };
+  return { transform: `translate(${r.left}px, ${r.top}px) scale(${k})`, clipPath: `inset(0px 0px ${cut}px 0px round ${round / k}px)` };
 }
 
 function BackCloser({ onClose }: { onClose: () => void }) {
