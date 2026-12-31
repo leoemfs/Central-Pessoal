@@ -43,6 +43,11 @@ Tudo preso a `html.ios`, que `src/iphone.ts` põe só no iPhone e no iPad; Andro
 
 **Achado que ficou de fora:** abrir o app direto por `#/saudedia` (endereço antigo, que nada no app usa) mostra a tela vazia no motor do Safari.
 
+## Retorno do iPhone de verdade (31/12, v0.402.0)
+**Barra de cima encostada na hora** (Leonardo: "muito encostada no limite do aceitável do iPhone, o que causa um leve desfoque"). Tamanho **P**, sem prévia, **esperando o OK**.
+- **Causa:** os botões do topo ficam 6 pontos abaixo da faixa da hora no sólido e uns 9 no Vidro (`.topbar`, 56 px). O desfoque do app (`.topo-borra`) passa por trás deles; o que embaça por cima deve ser o do próprio iPhone, junto da faixa da hora (**suspeita**, só se confirma no aparelho).
+- **Proposta:** descer a barra de cima uns 10 pontos, só em `html.ios`, e junto o que fica preso logo abaixo dela (`top` de 62, 64 e 68 px no `src/styles.css`), a barra da nota e do Diário em tela cheia e o topo das telas cheias. Android e computador não mudam.
+
 ## Pistas no código (suspeitas de 30/12)
 - **Altura da tela:** 9 lugares do `src/styles.css` usam `100vh`, que no Safari pode contar também a parte atrás da barra do navegador. O certo é `100dvh`, já usado em outros pontos.
 - **Teclado:** `interactive-widget` (a página encolhe com o teclado) não vale no iPhone; lá a conta é feita em `src/keyboard.ts`. Conferir formulários, Escrever e a barra de edição.
