@@ -14,8 +14,8 @@
 ## Os 8 pacotes
 | Pacote | O que entra | Tam. | Prévia | Situação |
 |---|---|---|---|---|
-| **1. Pequenos consertos** | ✅ **E105**, **C56** e **C57** feitos na v0.403.0 · falta: **M26** caixa de adicionar no topo em todas as listas · **C58** robô de simulação em dia | P | não | 👀 |
-| **Computador** (31/12, sugerido antes do 2) | **C59** sincronização mais rápida, junto do pacote 1 · **E108 + E109** telas do computador e caminho preso no topo · **E111** ajustes por aparelho · **E110** guias. Um PR cada, nesta ordem: [`computador-3.md`](futuro/computador-3.md) | P/M + M + M + M | simples no E108; navegável no E110 | 👀 |
+| **1. Pequenos consertos** | **E105**, **C56** e **C57** na v0.403.0 · **M26** e **C58** na v0.405.0, com o C59 | P | não | ✅ feito |
+| **Computador** (31/12, antes do 2) | ~~C59~~ sincronização mais rápida, feita na v0.405.0 · **próximo: E108 + E109** telas do computador e caminho preso no topo · **E111** ajustes por aparelho · **E110** guias. Um PR cada, nesta ordem: [`computador-3.md`](futuro/computador-3.md) | M + M + M | simples no E108; navegável no E110; as duas antes de construir | ✅ ordem aprovada em 31/12 |
 | **2. Widgets, parte 1** | **E107**: Próximo aniversário, Faz tempo que não vê e Hora da revisão ganham Pequeno e Médio; Agora só isso ganha o Grande | M | simples, vale para o 2 e o 3 | ✅ falta a prévia |
 | **3. Widgets, parte 2** | **E107**: Seu dia, Para você e Listas fixadas ganham Pequeno e Médio. Some o "em breve" do Personalizar | M | a do pacote 2 | ✅ falta a prévia |
 | **4. Avisos e Pessoas** | **M93**: aviso de datas especiais · quantos dias antes avisar do aniversário · aviso de objetivo com prazo chegando ou parado · "Visita" no + | M | não | 👀 |
@@ -28,8 +28,7 @@
 
 ### Pacote 1. Pequenos consertos
 - ✅ **E105, C56 e C57:** feitos em 31/12 na v0.403.0 (PR #884). Detalhe na Central, em **Feito**.
-- **M26:** `AddRow` em `src/modules/Listas.tsx` (compras e listas comuns) sobe para o topo e fica presa ao rolar, como a da lista de mercado. Sugestões flutuantes só onde já há o que sugerir. Receita e Filmes e séries: conferir se a caixa serve.
-- **C58:** `conferirJornada` e "Início: Jornada desbloqueada", em `scripts/simulacao/rotina.cjs`. Não muda o app.
+- ✅ **M26 e C58:** feitos em 31/12 na v0.405.0, junto do C59. A caixa no topo não serve em Receita nem em Filmes e séries.
 - **Testar em:** 360 e 412 px, no Vidro e no sólido; no motor do Safari, se der.
 
 ### Pacotes 2 e 3. Widgets em todos os tamanhos (E107)
