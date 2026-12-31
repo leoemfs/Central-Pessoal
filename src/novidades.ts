@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.399.0', date: '31/12', items: [
+    '**Início no computador:** com o menu e as Notificações abertos, os cartões não saem mais cortados: **Jornada**, **Água**, **Agenda**, **Rotina de agora** e **Estudos hoje** mostram tudo.',
+    '**Notebook:** o menu **Estilo** não passa mais do pé da tela; o que não couber rola dentro dele.',
+    '**Textos arrumados:** a saudação usa só o **primeiro nome**, "Restaurar padrão" virou **Voltar ao padrão**, "falta 1 dia" no lugar de "faltam 1 dias", e os exemplos dentro dos campos ficaram mais curtos.',
+  ] },
   { version: '0.398.0', date: '30/12', items: [
     '**Caixinhas nas Notas:** **+ Item** e o Enter voltaram a criar a linha nova, já com o cursor nela. Se você sair sem escrever, a linha some.',
   ] },

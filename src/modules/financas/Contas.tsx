@@ -237,7 +237,7 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
       }
     >
       <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank, PicPay, Mercado Pago, Carteira" autoFocus={!account} />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank, PicPay, Carteira" autoFocus={!account} />
       </Field>
       <Segmented label="Tipo" value={kind} onChange={setKind} options={[{ value: 'banco', label: 'Banco ou conta digital' }, { value: 'dinheiro', label: 'Dinheiro vivo' }]} />
       {!account && (

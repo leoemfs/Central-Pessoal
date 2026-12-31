@@ -217,7 +217,7 @@ function ExerciseInfo({ ex, side = false }: { ex: Exercise; side?: boolean }) {
         inputMode="url"
         autoFocus={side}
         value={link}
-        placeholder="Cole aqui o link (YouTube, Instagram…)"
+        placeholder="Cole aqui o link"
         onChange={(e) => setLink(e.target.value)}
         onBlur={save}
         onKeyDown={(e) => side && e.key === 'Enter' && e.currentTarget.blur()}

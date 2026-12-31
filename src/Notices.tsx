@@ -550,8 +550,8 @@ function ToqueCard({ t, style, onOpen, onDismiss, onRemind }: { t: Toque; style:
           <button type="button" className="nc-act" onClick={onOpen}>
             {t.open}
           </button>
-          <button type="button" className="nc-act nc-remind" onClick={onRemind}>
-            <Icon name="bell" size={14} /> {t.remind ? 'Editar lembrete' : 'Tornar lembrete'}
+          <button type="button" className={`nc-act nc-remind${t.remind ? ' edit' : ''}`} aria-label={t.remind ? 'Editar lembrete' : undefined} onClick={onRemind}>
+            <Icon name={t.remind ? 'edit' : 'bell'} size={14} /> {t.remind ? 'Editar' : 'Tornar lembrete'}
           </button>
         </div>
       </div>

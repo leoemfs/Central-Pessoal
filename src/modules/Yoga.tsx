@@ -150,7 +150,7 @@ export function PoseSheet({ id, onClose }: { id: string; onClose: () => void }) 
       </dl>
       <label className="field">
         <span className="field-label">Link do vídeo</span>
-        <input className="input" inputMode="url" value={link} placeholder="Cole aqui o link (YouTube, Instagram…)" onChange={(e) => setLink(e.target.value)} onBlur={save} />
+        <input className="input" inputMode="url" value={link} placeholder="Cole aqui o link" onChange={(e) => setLink(e.target.value)} onBlur={save} />
       </label>
       <div className="tc-links">
         {saved ? (

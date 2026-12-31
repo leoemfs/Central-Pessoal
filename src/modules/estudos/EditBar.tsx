@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Editor } from '@tiptap/react';
 import { Icon, type IconName } from '../../ui';
 import { NOTE_COLORS } from '../../noteColors';
@@ -116,6 +116,13 @@ export function EditBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pop]);
 
+  // C52: o menu Estilo abre para baixo e nunca passa do pé da tela; o que não couber rola dentro dele.
+  const encaixar = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const sobra = window.innerHeight - el.getBoundingClientRect().top - 22;
+    if (el.scrollHeight > sobra && el.closest('.ed-menu')!.getBoundingClientRect().top >= box.current!.getBoundingClientRect().bottom) el.style.maxHeight = `${Math.max(140, sobra)}px`;
+  }, []);
+
   const type = e ? currentType(e) : 'p';
   const undo = onUndo ?? (() => e?.chain().focus().undo().run());
   const undoOff = onUndo ? canUndo === false : !e?.can().undo();
@@ -125,6 +132,7 @@ export function EditBar({
     <div className="ed-bar-in" ref={box}>
       {pop === 'style' && e && (
         <div className="ed-menu" role="menu" aria-label="Estilo">
+          <div className="ed-menu-scroll" ref={encaixar}>
           {TYPES.map((t) => (
             <button
               key={t.value}
@@ -145,6 +153,7 @@ export function EditBar({
               {type === t.value && <Icon name="check" size={16} />}
             </button>
           ))}
+          </div>
         </div>
       )}
       {pop === 'card' && card && (

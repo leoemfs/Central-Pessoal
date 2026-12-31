@@ -481,7 +481,7 @@ function MapFullscreen({ id, start, onClose }: { id: string; start: string; onCl
         className="mm-inline"
         autoFocus
         value={findNode(m.root, n.id)?.text ?? ''}
-        placeholder="Escreva a ideia"
+        placeholder="Sua ideia"
         enterKeyHint="next"
         aria-label="Texto da ideia"
         onPointerDown={(e) => e.stopPropagation()}

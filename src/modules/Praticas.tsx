@@ -1356,7 +1356,7 @@ export function MindTab({ open, gratRef }: { open: (p: Practice) => void; gratRe
           <span className="muted small">vai para o Diário</span>
         </div>
         <div className="stack-sm">
-          {['Ex.: o café da manhã com calma', 'Ex.: terminei aquela tarefa', 'Ex.: conversei com alguém querido'].map((ph, i) => (
+          {['Ex.: o café da manhã com calma', 'Ex.: terminei aquela tarefa', 'Ex.: falei com quem gosto'].map((ph, i) => (
             <input key={i} ref={i === 0 ? gratRef : undefined} className="input" value={grat[i]} placeholder={ph} aria-label={`Coisa boa ${i + 1}`} onChange={(e) => setGrat(grat.map((g, j) => (j === i ? e.target.value : g)))} />
           ))}
           <button type="button" className="btn soft block" onClick={saveGratitude}>
