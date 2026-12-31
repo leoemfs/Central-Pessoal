@@ -1,6 +1,6 @@
 # MyKhaos no iPhone (E101)
 
-> Situação: **parte 1 feita em 30/12** com o motor do Safari (E104): lista em [`vistoria-telas.md`](vistoria-telas.md). **Parte 2 feita em 31/12 (v0.402.0)**, a partir dos prints de um iPhone 17 Pro. **Falta conferir no iPhone de verdade.** A parte 3 virou o C51.
+> Situação: **parte 1 feita em 30/12** com o motor do Safari (E104): lista em [`vistoria-telas.md`](vistoria-telas.md). **Parte 2 feita em 31/12 (v0.402.0)**, a partir dos prints de um iPhone 17 Pro. **Conferido pelo Leonardo no aparelho em 31/12** (v0.402.2: "ok pra tudo"). A parte 3 virou o C51.
 > Leonardo: "As telas no iPhone também ficam assim, algumas passa conteúdo. Eu precisaria de uma otimização para o iPhone, para a gente otimizar, simulando no máximo que der um iPhone, porque fica diferente."
 
 ## O problema
@@ -80,6 +80,5 @@ Depois da parte 1, as fotos podem virar conferência automática a cada mudança
 - **Cuidado:** Android e computador têm de continuar iguais; conferir junto.
 - Regra que valer para sempre entra em [`../padrao-do-app.md`](../padrao-do-app.md).
 
-## Falta do Leonardo
-- Conferir no iPhone: a **barra de cima** (v0.402.2), **Nova despesa** com o teclado aberto, puxar e recolher o **menu**, a altura da **barra de baixo** e **segurar o +**. O que sobrar, mandar print.
-- **A conferir junto** (não mexido): o aviso rápido por cima do texto de uma janela e os vazios do Clima grande.
+## Sobrou
+- **Anotado** (não mexido): o aviso rápido por cima do texto de uma janela e os vazios do Clima grande.

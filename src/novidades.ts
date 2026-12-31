@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.403.0', date: '31/12', items: [
+    '**Botões pequenos mais fáceis de acertar no celular:** concluir tarefa, marcar hábito e item de lista, **Semana · Mês** da Agenda e os **Ver todas** aceitam o toque um pouco em volta deles. O desenho não mudou.',
+    '**Cartões pequenos do Início:** em celular estreito, nome comprido não sai mais cortado no meio da letra (Confirmações, Remédios, Guardar hoje e Estudos hoje).',
+    '**Notificações:** sumiu o **fio verde** nos cantos dos avisos; ele só aparece ao arrastar.',
+  ] },
   { version: '0.402.2', date: '31/12', items: [
     '**No iPhone, barra de cima mais baixa:** os botões do topo ganharam um respiro da hora e não ficam mais **embaçados**. Vale também para a nota aberta, o Diário e as telas cheias.',
   ] },
