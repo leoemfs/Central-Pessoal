@@ -25774,6 +25774,123 @@ html.ios input::-webkit-date-and-time-value {
     backdrop-filter: blur(14px);
   }
 
+  /* E110: guias no lugar do caminho. A linha tem 52 px; cada guia, 38 (44 no tablet). */
+  .guias {
+    flex: 1;
+    min-width: 0;
+  }
+  .guias-fila {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 48px;
+    margin-left: -8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .guias-fila::-webkit-scrollbar {
+    display: none;
+  }
+  .guia {
+    flex: 0 1 auto;
+    min-width: 90px;
+    max-width: 200px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    color: var(--muted);
+  }
+  .guia.fixa {
+    flex: none;
+    min-width: 0;
+  }
+  .guia:hover {
+    background: var(--surface);
+  }
+  .guia.on {
+    flex-shrink: 0;
+    background: var(--raised);
+    color: var(--text);
+  }
+  .guia.on .guia-ir > svg {
+    color: var(--accent-text);
+  }
+  .guia-ir {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .guia-ir > svg {
+    flex: none;
+  }
+  .guia-ir > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .guia-x {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-right: 6px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+  }
+  .guia-x:hover {
+    background: var(--raised-2);
+    color: var(--text);
+  }
+  html:not(.tablet) .guia:not(.on, :hover, :focus-within) .guia-x {
+    display: none;
+  }
+  html.tablet .guia {
+    min-width: 132px;
+    height: 44px;
+  }
+  html.tablet .guia.fixa {
+    min-width: 0;
+  }
+  .guia-ir:focus-visible,
+  .guia-x:focus-visible {
+    outline-offset: -2px;
+  }
+  .nivel,
+  .nivel a {
+    color: var(--faint);
+    text-decoration: none;
+  }
+  .nivel a:hover {
+    color: var(--accent-text);
+  }
+  .nivel-solto {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .nivel-solto [aria-hidden] {
+    display: none;
+  }
+  .main:has(.page-header:not(.hero)) > .nivel-solto {
+    display: none;
+  }
+
   /* E108: itens da lista comprida em 2 colunas (de cima para baixo), quando cabem. */
   .duas-pc:has(> :nth-child(4)) {
     display: block;

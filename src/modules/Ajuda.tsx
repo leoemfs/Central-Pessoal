@@ -71,7 +71,7 @@ function Ajuda() {
         <div className="card-head">
           <h2>Atalhos do teclado</h2>
         </div>
-        <p className="muted small"><strong>N</strong> abre o +, <strong>←</strong> e <strong>→</strong> trocam o mês ou a semana, <strong>Ctrl + Enter</strong> salva. Em qualquer tela, <strong>?</strong> mostra todos.</p>
+        <p className="muted small"><strong>N</strong> abre o +, <strong>←</strong> e <strong>→</strong> trocam o mês ou a semana, <strong>Ctrl + Enter</strong> salva, <strong>Alt + 1 a 8</strong> troca de guia (Configurações › Barras e navegação › Guias). Em qualquer tela, <strong>?</strong> mostra todos.</p>
         <button type="button" className="btn soft block" style={{ marginTop: 12 }} onClick={openAtalhos}>
           Ver os atalhos
         </button>

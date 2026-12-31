@@ -517,6 +517,12 @@ export function Ajustes({ route }: ViewProps) {
             <Icon name="grid" size={16} /> Montar o app do seu jeito
           </button>
         </section>
+        <div className="desk-only">
+          <h3 className="set-block">Telas abertas</h3>
+          <div className="set-group">
+            <SwitchLine id="guias" hit={hit} label="Guias" desc="No computador e no tablet deitado, as telas abertas ficam no topo, no lugar do caminho: uma guia por módulo, na tela onde você parou. O × fecha. No máximo 8." checked={data.settings.guias} onChange={(v) => setSetting({ guias: v })} />
+          </div>
+        </div>
         {pc && <p className="muted small set-note">Os ajustes da barra de baixo ficam no celular e no tablet.</p>}
         {!pc && (
         <>

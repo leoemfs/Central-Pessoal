@@ -1,4 +1,5 @@
 import { antesDeTrocar, tocarCartao, vaiVoltar } from './abrirTela';
+import { abrirGuia, fecharGuia, lerGuias, type Guia } from './telasAbertas';
 import { barFor } from './moduleBar';
 import { asksBeforeHome, clean, forgetScreen, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
@@ -102,8 +103,56 @@ export function forgetRecent(key: string) {
   }
 }
 
+// E110: guias do computador e do tablet deitado. Ficam guardadas neste navegador, mesmo com a chave desligada (ligar já mostra as telas de agora).
+const GUIAS_KEY = 'cp-guias';
+let guias: Guia[] = lerGuias(null);
+let saiu: Guia | null = null;
+const ouvintes = new Set<() => void>();
+try {
+  guias = lerGuias(JSON.parse(localStorage.getItem(GUIAS_KEY) ?? 'null'));
+} catch {
+  /* sem armazenamento: só o Início */
+}
+export const guiasAbertas = (): Guia[] => guias;
+/** A última guia que o limite fechou (para o aviso). */
+export const ultimaQueSaiu = (): Guia | null => saiu;
+export function ouvirGuias(cb: () => void) {
+  ouvintes.add(cb);
+  return () => void ouvintes.delete(cb);
+}
+function guardarGuias(novas: Guia[]) {
+  guias = novas;
+  try {
+    localStorage.setItem(GUIAS_KEY, JSON.stringify(guias));
+  } catch {
+    /* sem armazenamento */
+  }
+  ouvintes.forEach((l) => l());
+}
+
+/** Abre a guia na tela onde parou; na que já está à vista, só volta ao alto da tela. */
+export function irParaGuia(key: string) {
+  const g = guias.find((x) => x.key === key);
+  if (!g) return;
+  if (moduleOfRoute(here()) === key) window.scrollTo(0, 0);
+  else navigate(g.route, 'switch');
+}
+
+/** Fecha a guia: o módulo volta a abrir pela casa. Era a que está à vista: vai para a usada antes dela. */
+export function fecharGuiaDe(key: string) {
+  const r = fecharGuia(guias, key, moduleOfRoute(here()));
+  if (r.guias === guias) return;
+  if (r.ir) navigate(r.ir.route, 'switch');
+  forgetRecent(key);
+  guardarGuias(guias.filter((g) => g.key !== key));
+}
+
 function remember() {
-  seen = noteScreen(seen.last, seen.recent, trail[trail.length - 1] ?? ROOT, homeOf);
+  const tela = trail[trail.length - 1] ?? ROOT;
+  seen = noteScreen(seen.last, seen.recent, tela, homeOf);
+  const r = abrirGuia(guias, moduleOfRoute(tela), tela);
+  if (r.saiu) saiu = r.saiu;
+  guardarGuias(r.guias);
   try {
     sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen));
     sessionStorage.setItem(KEY, JSON.stringify(trail));

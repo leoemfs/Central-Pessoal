@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atalhoDe, proximoFoco } from './atalhos.ts';
+import { atalhoDe, guiaDe, proximoFoco } from './atalhos.ts';
 
 const livre = { digitando: false, janela: false };
 
@@ -56,4 +56,15 @@ test('Tab: dá a volta nas pontas e entra na janela quando o foco está fora', (
   assert.equal(proximoFoco(4, -1, true), 3);
   assert.equal(proximoFoco(1, 0, false), 0);
   assert.equal(proximoFoco(0, -1, false), null);
+});
+
+test('E110: Alt + 1 a 8 escolhe a guia; digitando, com janela ou com outra tecla junto, não', () => {
+  assert.equal(guiaDe('Digit1', { alt: true }, livre), 0);
+  assert.equal(guiaDe('Digit8', { alt: true }, livre), 7);
+  for (const code of ['Digit9', 'Digit0', 'Numpad1', 'KeyA']) assert.equal(guiaDe(code, { alt: true }, livre), null, code);
+  assert.equal(guiaDe('Digit1', {}, livre), null);
+  assert.equal(guiaDe('Digit1', { alt: true, ctrl: true }, livre), null);
+  assert.equal(guiaDe('Digit1', { alt: true, altGr: true }, livre), null);
+  assert.equal(guiaDe('Digit1', { alt: true }, { digitando: true, janela: false }), null);
+  assert.equal(guiaDe('Digit1', { alt: true }, { digitando: false, janela: true }), null);
 });

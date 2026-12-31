@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { atalhoDe, proximoFoco, type Atalho } from './atalhos';
+import { atalhoDe, guiaDe, proximoFoco, type Atalho } from './atalhos';
 import { isEditable } from './keyboard';
 
 /**
@@ -16,13 +16,21 @@ function janelaDeCima(): HTMLElement | null {
   return todas[todas.length - 1] ?? null;
 }
 
+const onde = (e: KeyboardEvent) => {
+  const t = e.target instanceof HTMLElement ? e.target : null;
+  return { digitando: !!t && (t.isContentEditable || isEditable(t)), janela: !!document.querySelector(POR_CIMA) };
+};
+const modos = (e: KeyboardEvent) => ({ ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, altGr: e.getModifierState('AltGraph') });
+
 export function lerAtalho(e: KeyboardEvent): Atalho | null {
   if (e.defaultPrevented || e.isComposing) return null;
-  const t = e.target instanceof HTMLElement ? e.target : null;
-  return atalhoDe(
-    { key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, altGr: e.getModifierState('AltGraph') },
-    { digitando: !!t && (t.isContentEditable || isEditable(t)), janela: !!document.querySelector(POR_CIMA) },
-  );
+  return atalhoDe({ key: e.key, ...modos(e) }, onde(e));
+}
+
+/** E110: a posição da guia pedida pelo teclado (Alt + 1 a 8). */
+export function guiaDaTecla(e: KeyboardEvent): number | null {
+  if (!e.altKey || e.defaultPrevented || e.isComposing) return null;
+  return guiaDe(e.code, modos(e), onde(e));
 }
 
 // ---------- ← e → ----------

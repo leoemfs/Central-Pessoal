@@ -5,7 +5,7 @@
  * - marca as bordas com mais opções escondidas (`hs-l` / `hs-r`), para a sombra aparecer só onde há mais;
  * - traz para o meio a opção tocada.
  */
-const SEL = '.chips, .jn-chipset, .segmented.scroll:not(.solta), .segmented.scroll > .seg-trilho';
+const SEL = '.chips, .guias-fila, .jn-chipset, .segmented.scroll:not(.solta), .segmented.scroll > .seg-trilho';
 
 function edges(el: HTMLElement) {
   const more = el.scrollWidth > el.clientWidth + 2;

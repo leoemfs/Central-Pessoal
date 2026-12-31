@@ -90,7 +90,8 @@ test('E98 parte 4: módulo guardado some da busca, e a Jornada só aparece desbl
 test('E111: cada aparelho só acha os ajustes que valem nele', () => {
   const keys = (desk: boolean, pc: boolean) => settingsHere(desk, pc).map((i) => i.key);
   const pc = keys(true, true);
-  assert.deepEqual(settingsHere(true, true).filter((i) => i.page === 'barras').map((i) => i.key), ['montar']);
+  assert.deepEqual(settingsHere(true, true).filter((i) => i.page === 'barras').map((i) => i.key), ['montar', 'guias']);
+  assert.ok(!keys(false, false).includes('guias') && keys(true, false).includes('guias'));
   for (const k of ['gps', 'caminho', 'aquecer', 'multijanelas', 'forma']) {
     assert.ok(!pc.includes(k), k);
     assert.ok(keys(false, false).includes(k), k);

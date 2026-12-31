@@ -96,6 +96,9 @@ test('E25: a gaveta começa no jeito Misto (valores estranhos também)', () => {
   assert.equal(normalize(undefined).settings.multiWindows, false);
   assert.equal(normalize({ version: 2, settings: { multiWindows: true } }).settings.multiWindows, true);
   assert.equal(normalize({ version: 2, settings: { multiWindows: 'sim' } }).settings.multiWindows, false);
+  // E110: Guias, desligadas de início.
+  assert.equal(normalize(undefined).settings.guias, false);
+  assert.equal(normalize({ version: 2, settings: { guias: true } }).settings.guias, true);
 });
 
 test('E78: ninguém muda ao atualizar; o tipo de vidro fica guardado com a chave desligada', () => {
