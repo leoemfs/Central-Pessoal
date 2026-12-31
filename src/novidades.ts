@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.398.0', date: '30/12', items: [
+    '**Caixinhas nas Notas:** **+ Item** e o Enter voltaram a criar a linha nova, já com o cursor nela. Se você sair sem escrever, a linha some.',
+  ] },
   { version: '0.397.0', date: '30/12', items: [
     '**Nada passa da borda no celular:** no iPhone, o valor em dinheiro não quebra mais no meio. Quando não cabe, a **letra diminui um pouco**, só naquele valor.',
     '**Títulos inteiros:** o título da **nota**, os itens com caixinha e o resumo do **Diário** quebram em mais linhas, em vez de sumir pela direita.',

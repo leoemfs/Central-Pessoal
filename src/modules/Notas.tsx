@@ -991,9 +991,13 @@ function NoteCard({ note: n, className, pressed, onOpen }: { note: Note; classNa
   );
 }
 
-/** M51: caixinhas dentro da nota. Enter cria o próximo item; apagar um item vazio tira ele. Marcados descem. */
+/**
+ * M51: caixinhas dentro da nota. Enter cria o próximo item; apagar um item vazio tira ele. Marcados descem.
+ * C54: a linha vazia aparece só enquanto o cursor está nela (`writing`); saiu em branco, some.
+ */
 function ChecklistEditor({ content, onChange }: { content: string; onChange: (content: string, typing: boolean) => void }) {
-  const items = checkItems(content);
+  const [writing, setWriting] = useState(-1);
+  const items = checkItems(content, writing);
   const open = items.filter((x) => !x.done);
   const done = items.filter((x) => x.done);
   const [focus, setFocus] = useState<number | null>(null);
@@ -1004,10 +1008,17 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
     setFocus(null);
   }, [focus, content]);
 
-  function enter(i: number) {
-    const r = addItem(content, i);
+  function add(after: number) {
+    const r = addItem(content, after);
     onChange(r.content, false);
+    setWriting(r.line);
     setFocus(r.line);
+  }
+  /** Espera o toque terminar: sumir com a linha antes disso mudaria o que está embaixo do dedo. */
+  function leave(i: number) {
+    window.setTimeout(() => {
+      if (document.activeElement !== refs.current.get(i)) setWriting((w) => (w === i ? -1 : w));
+    }, 200);
   }
   function key(e: KeyboardEvent<HTMLTextAreaElement>, i: number, text: string) {
     if (e.key === 'Backspace' && text === '') {
@@ -1019,7 +1030,7 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
   }
   const row = (x: (typeof items)[number]) => (
     <li key={x.i} className={`ck-row${x.done ? ' done' : ''}`}>
-      <button type="button" className={`ck-box${x.done ? ' on' : ''}`} role="checkbox" aria-checked={x.done} aria-label={x.done ? 'Desmarcar' : 'Marcar'} onClick={() => onChange(toggleItem(content, x.i), false)}>
+      <button type="button" className={`ck-box${x.done ? ' on' : ''}`} role="checkbox" aria-checked={x.done} aria-label={x.done ? 'Desmarcar' : 'Marcar'} onClick={() => x.text.trim() && onChange(toggleItem(content, x.i), false)}>
         {x.done && <Icon name="check" size={14} />}
       </button>
       <CampoQuebra
@@ -1027,12 +1038,14 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
         className="ck-text"
         value={x.text}
         onTexto={(text) => onChange(setItemText(content, x.i, text), true)}
-        onEnter={() => enter(x.i)}
+        onEnter={() => add(x.i)}
+        onFocus={() => setWriting(x.i)}
+        onBlur={() => leave(x.i)}
         onKeyDown={(e) => key(e, x.i, x.text)}
         aria-label="Item"
         enterKeyHint="next"
       />
-      <IconButton icon="x" label="Tirar item" onClick={() => onChange(removeItem(content, x.i), false)} />
+      <IconButton icon="x" label="Tirar item" onClick={() => { setWriting(-1); onChange(removeItem(content, x.i), false); }} />
     </li>
   );
   return (
@@ -1041,11 +1054,7 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
       <button
         type="button"
         className="ck-add"
-        onClick={() => {
-          const r = addItem(content, -1);
-          onChange(r.content, false);
-          setFocus(r.line);
-        }}
+        onClick={() => add(-1)}
       >
         <Icon name="plus" size={16} /> Item
       </button>
