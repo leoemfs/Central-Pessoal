@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Cols } from '../Cols';
 import { TIPOS } from '../falar';
 import { faltaComando } from '../falarMarcar';
+import { OUVE_NO_IPHONE } from '../falaIPhone';
+import { noIPhone } from '../iphone';
 import { motor } from '../motorFala';
 import { go } from '../router';
 import { useStore } from '../store';
@@ -27,7 +29,7 @@ const AVISO: Record<SemVoz, string> = {
   mudo: 'O microfone não respondeu.',
   internet: 'Sem internet agora, e a fala precisa dela.',
   navegador: 'Este navegador não entende a fala.',
-  iphone: 'O iPhone não ouviu desta vez. Toque no campo e fale pelo microfone do teclado.',
+  iphone: 'No iPhone, a fala é pelo teclado: toque no campo e no microfone do teclado.',
 };
 
 const NadaSalvo = ({ children = 'Treino: nada é salvo' }: { children?: ReactNode }) => (
@@ -117,7 +119,7 @@ export function TreinoVoz({ pedido, onClose }: { pedido: PedidoTreino; onClose: 
   const [fim, setFim] = useState(false);
   /** Uma frase só, tocada na lista. */
   const [uma, setUma] = useState<FraseVoz | null>(() => achar(pedido.frase));
-  const [semVoz, setSemVoz] = useState<SemVoz | null>(() => (!motor() ? 'navegador' : navigator.onLine ? null : 'internet'));
+  const [semVoz, setSemVoz] = useState<SemVoz | null>(() => (noIPhone() && !OUVE_NO_IPHONE ? 'iphone' : !motor() ? 'navegador' : navigator.onLine ? null : 'internet'));
   const [escreve, setEscreve] = useState(semVoz !== null);
   const [ouvida, setOuvida] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
@@ -222,8 +224,8 @@ export function TreinoVoz({ pedido, onClose }: { pedido: PedidoTreino; onClose: 
         </div>
         <div className="iv-body" key={`${f.id}-${escreve}`}>
           <span className="iv-step">{uma ? assunto(f) : `${i + 1} de ${lista.length} · ${assunto(f)}`}</span>
-          <h2>{escreve ? 'Escreva' : 'Segure o + e diga'}</h2>
-          {escreve && semVoz && <p className="treino-erro">{AVISO[semVoz]} Dá para treinar escrevendo: o app entende do mesmo jeito.</p>}
+          <h2>{!escreve ? 'Segure o + e diga' : semVoz === 'iphone' ? 'Diga pelo teclado' : 'Escreva'}</h2>
+          {escreve && semVoz && <p className={semVoz === 'iphone' ? 'esc-aviso dica' : 'treino-erro'}>{AVISO[semVoz]} {semVoz === 'iphone' ? 'No dia a dia, segure o + e solte: o teclado abre.' : 'Dá para treinar escrevendo: o app entende do mesmo jeito.'}</p>}
           <p className={`treino-diga${escreve ? ' small' : ''}`}>
             <Frase f={f} />
           </p>
@@ -251,7 +253,7 @@ export function TreinoVoz({ pedido, onClose }: { pedido: PedidoTreino; onClose: 
         </div>
         {escreve ? (
           <div className="iv-foot">
-            {semVoz !== 'navegador' && (
+            {semVoz !== 'navegador' && semVoz !== 'iphone' && (
               <button type="button" className="btn ghost" onClick={() => (setSemVoz(null), setEscreve(false), limpa())}>
                 Prefiro falar
               </button>
@@ -330,7 +332,7 @@ export function VozPage() {
         <div className="card-head">
           <h2>{pronto ? PRONTO : 'Falar com o app'}</h2>
         </div>
-        <p className="muted small">{pronto ? PRIMEIRA : `Segure o +, fale e solte. ${PRIMEIRA}`}</p>
+        <p className="muted small">{pronto ? PRIMEIRA : `${noIPhone() && !OUVE_NO_IPHONE ? 'Segure o +, solte e fale pelo microfone do teclado.' : 'Segure o +, fale e solte.'} ${PRIMEIRA}`}</p>
         <button type="button" className={`btn ${pronto ? 'soft' : 'primary'} block`} style={{ marginTop: 12 }} onClick={() => abrirTreino()}>
           <Icon name="mic" size={18} /> {n === 1 ? (pronto ? 'Treinar de novo' : 'Treinar com 1 frase') : pronto ? `Treinar as ${n} frases de novo` : `Treinar com ${n} frases`}
         </button>

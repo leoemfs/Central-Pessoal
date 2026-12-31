@@ -7,6 +7,7 @@ import { ErrorBoundary } from './ErrorScreen';
 import '@fontsource/pixelify-sans/latin-600.css'; // também usada fora da Jornada (passagem, avisos)
 import './styles.css';
 import { initHScroll } from './hscroll';
+import { initIPhone } from './iphone';
 import { initKeyboard } from './keyboard';
 import { initToque } from './toque';
 import { startNavigation } from './router';
@@ -45,6 +46,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 initHScroll();
+initIPhone();
 initKeyboard();
 initToque();
 

@@ -1,3 +1,5 @@
+import { mostraCampo } from './iphone';
+
 /**
  * E42: teclado do celular aberto.
  * - `body.kb-open` enquanto um campo de texto está em uso com o teclado aberto: a barra de baixo e o + somem.
@@ -25,6 +27,15 @@ export function initKeyboard() {
   let tallest = window.innerHeight;
   let wasOpen = false;
   let slide = 0;
+  let campo: Element | null = null;
+  let wasVvh: string | undefined;
+  let espera = 0;
+  /** Na hora e de novo quando o teclado termina de subir (o iPhone também rola por conta própria). */
+  const mostraJa = (el: Element) => {
+    requestAnimationFrame(() => mostraCampo(el));
+    window.clearTimeout(espera);
+    espera = window.setTimeout(() => document.activeElement === el && mostraCampo(el), 350);
+  };
   const last: Record<string, string> = {};
   const put = (name: string, px: number) => {
     const v = `${px}px`;
@@ -46,6 +57,13 @@ export function initKeyboard() {
     put('--kb', Math.max(0, Math.round(window.innerHeight - visible)));
     put('--vvh', Math.round(vv ? vv.height : window.innerHeight));
     document.body.classList.toggle('kb-open', open && isEditable(document.activeElement));
+    // E101: no iPhone a janela encolhe para caber em cima do teclado: o campo em uso não pode ficar escondido.
+    if (root.classList.contains('ios')) {
+      const agora = open ? field : null;
+      if (agora && (agora !== campo || wasVvh !== last['--vvh'])) mostraJa(agora);
+      campo = agora;
+      wasVvh = last['--vvh'];
+    }
   };
   vv?.addEventListener('resize', update);
   // Deslizando a tela com o teclado aberto: espera parar.
@@ -65,4 +83,5 @@ export function initKeyboard() {
   });
   document.addEventListener('focusin', () => window.setTimeout(update, 50));
   document.addEventListener('focusout', () => window.setTimeout(update, 50));
+  if (root.classList.contains('ios')) update();
 }

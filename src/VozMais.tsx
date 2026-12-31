@@ -7,15 +7,17 @@
  * M56.3: comandos das Rotinas e das práticas (`falarRotina.ts`): abrir é direto; marcar e atrasar passam pelo cartão.
  * M87: e os que marcam o que já existe (conta a pagar, entrada prevista, remédio, meta de água, hábito; `falarMarcar.ts`).
  * M88: com o treino aberto (`modules/VozTreino.tsx`), o gesto é o mesmo, mas a frase vai para ele e nada é salvo.
- * C49: no iPhone, o texto passa por `falaIPhone.ts`, a escuta não reabre sozinha e, sem ouvir, abre o Escrever com a dica do microfone do teclado.
+ * C49 parte 2: no iPhone, o site abre o microfone e não ouve nada. Segurar o + e soltar abre o Escrever, com o teclado, e quem ouve é o microfone dele.
+ * A escuta do iPhone (`falaIPhone.ts`) fica pronta e desligada em `OUVE_NO_IPHONE`.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
 import { ESCREVER } from './EscreverLinha';
 import { aplicarComando, faltaComando, ouvirComando, type Comando } from './falarMarcar';
 import { entender, falta, juntarFala, pediuNota, salvarVoz, TIPOS, type Entendido, type TipoVoz } from './falar';
-import { escutaIPhone, noIPhone } from './falaIPhone';
+import { escutaIPhone, OUVE_NO_IPHONE } from './falaIPhone';
 import { quickCategories } from './finWidgets';
+import { noIPhone } from './iphone';
 import { fmtQty } from './habits';
 import { doseNames } from './remedios';
 import { motor, type Fala } from './motorFala';
@@ -76,9 +78,10 @@ const SEM_MIC: Record<string, SemVoz> = { 'not-allowed': 'microfone', 'service-n
 
 /**
  * ouvindo: dedo no + · livre: soltou antes de o microfone abrir (ex.: 1ª vez, o navegador pede permissão), termina no "Pronto"
- * · solte: o iPhone parou de ouvir sozinho com o dedo ainda no + · fechando: soltou, esperando as últimas palavras.
+ * · solte: o iPhone parou de ouvir sozinho com o dedo ainda no + · fechando: soltou, esperando as últimas palavras
+ * · teclado: no iPhone, sem escutar; soltou, abre o Escrever.
  */
-type Fase = 'ouvindo' | 'livre' | 'solte' | 'fechando';
+type Fase = 'ouvindo' | 'livre' | 'solte' | 'fechando' | 'teclado';
 
 /** C49: por que o iPhone não ouviu; aparece no Escrever, que abre no lugar. */
 const IPHONE: Record<string, string> = {
@@ -88,10 +91,22 @@ const IPHONE: Record<string, string> = {
   'service-not-allowed': 'O iPhone não deixou o app ouvir a fala agora.',
   'audio-capture': 'O microfone não abriu. Outro app pode estar usando.',
 };
+/** O iPhone só abre o teclado se um campo ganhar o cursor no próprio toque. Este segura o teclado até o do Escrever aparecer. */
+function seguraTeclado() {
+  const isca = document.createElement('input');
+  isca.setAttribute('aria-hidden', 'true');
+  isca.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none';
+  document.body.appendChild(isca);
+  isca.focus({ preventScroll: true });
+  window.setTimeout(() => isca.remove(), 900);
+}
+
 interface Escrita {
   /** O que já tinha sido ouvido. */
   inicial?: string;
   aviso?: string;
+  /** iPhone: segurou o + para falar. */
+  teclado?: boolean;
 }
 
 export function VozHost({ home, screen }: { home: boolean; screen: string }) {
@@ -114,6 +129,8 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
     let timer = 0;
     let press: { id: number; x: number; y: number; el: HTMLElement } | null = null;
     let sair = false;
+    /** iPhone: dedo no +, sem escutar. */
+    let teclado = false;
     /** Não deu para ouvir com o dedo ainda no +: o que abre no lugar espera o soltar (o próprio soltar o fecharia). */
     let aoSoltar: (() => void) | null = null;
     const depois = (f: () => void) => {
@@ -265,6 +282,14 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
         vozHold.active = true;
         setTip(false);
         seeTip();
+        if (noIPhone() && !OUVE_NO_IPHONE) {
+          teclado = true;
+          setTexto('');
+          setAberto(false);
+          setCancela(false);
+          setPlus(press.el.getBoundingClientRect());
+          return setFase('teclado');
+        }
         comeca(press.el);
       }, HOLD_MS);
     };
@@ -278,7 +303,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       const fora = Math.abs(dx) > (sair ? VOLTOU : DESLIZE);
       // O microfone acompanha o dedo (direto no estilo: é a cada movimento).
       document.querySelector<HTMLElement>('.voz-mic')?.style.setProperty('translate', `${Math.max(-DESLIZE, Math.min(DESLIZE, dx))}px`);
-      if (ses && fora !== sair) {
+      if ((ses || teclado) && fora !== sair) {
         sair = fora;
         setCancela(fora);
         if (fora) navigator.vibrate?.(15);
@@ -291,6 +316,15 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       if (aoSoltar) {
         window.setTimeout(aoSoltar, 80);
         aoSoltar = null;
+      }
+      if (teclado) {
+        teclado = false;
+        setFase(null);
+        setCancela(false);
+        if (sair || e.type === 'pointercancel') return;
+        if (vozHold.treino) return vozHold.treino.semVoz('iphone');
+        seguraTeclado();
+        return void window.setTimeout(() => setEscrever({ teclado: true }), 80); // depois do clique que vem do soltar
       }
       if (!falando || !ses) return;
       if (sair) return cancelar();
@@ -364,8 +398,9 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
       {fase && (
         <div className={`voz${cancela ? ' out' : ''}`} role="dialog" aria-label="Falar">
           <div className="voz-talk">
-            <p className="voz-said" aria-live="polite">{texto || (fase === 'fechando' ? 'Entendendo…' : fase === 'solte' ? 'Não ouvi nada' : aberto ? 'Pode falar…' : 'Abrindo o microfone…')}</p>
-            {!texto && fase !== 'fechando' && fase !== 'solte' && <p className="muted small">"compra no débito 27,50 farmácia" · "compromisso dentista sexta às 15h" · "água 250"</p>}
+            <p className="voz-said" aria-live="polite">{texto || (fase === 'teclado' ? 'Solte e fale pelo teclado' : fase === 'fechando' ? 'Entendendo…' : fase === 'solte' ? 'Não ouvi nada' : aberto ? 'Pode falar…' : 'Abrindo o microfone…')}</p>
+            {fase === 'teclado' && <p className="muted small">O teclado abre: toque no microfone dele e diga a frase.</p>}
+            {!texto && fase !== 'fechando' && fase !== 'solte' && fase !== 'teclado' && <p className="muted small">"compra no débito 27,50 farmácia" · "compromisso dentista sexta às 15h" · "água 250"</p>}
             {fase === 'livre' ? (
               <div className="btn-row">
                 <button type="button" className="btn soft" onClick={() => ctl.current?.cancelar()}>Cancelar</button>
@@ -377,7 +412,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
                 )}
               </div>
             ) : (
-              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : fase === 'solte' ? (texto ? 'O iPhone parou de ouvir. Solte para ver o que entendi.' : 'Solte para escrever.') : 'Solte para terminar · deslize para o lado para cancelar'}</p>
+              <p className="muted small">{fase === 'fechando' ? 'Só um instante.' : cancela ? 'Solte para cancelar' : fase === 'teclado' ? 'Deslize para o lado para cancelar' : fase === 'solte' ? (texto ? 'O iPhone parou de ouvir. Solte para ver o que entendi.' : 'Solte para escrever.') : 'Solte para terminar · deslize para o lado para cancelar'}</p>
             )}
           </div>
           {fase !== 'livre' && plus && (
@@ -385,7 +420,7 @@ export function VozHost({ home, screen }: { home: boolean; screen: string }) {
               <span className="voz-cancel" style={{ left: plus.left + plus.width / 2 + (plus.left > 160 ? -150 : 98), top: plus.top + plus.height / 2 - 26 }} aria-hidden="true">
                 <Icon name="x" size={22} />
               </span>
-              <span className={`voz-mic${aberto && fase !== 'solte' ? ' on' : ''}`} style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
+              <span className={`voz-mic${(aberto && fase !== 'solte') || fase === 'teclado' ? ' on' : ''}`} style={{ left: plus.left + plus.width / 2 - 36, top: plus.top + plus.height / 2 - 36 }} aria-hidden="true">
                 <Icon name="mic" size={30} />
               </span>
             </>
@@ -618,6 +653,12 @@ function Entendi({ frase: ouvida, escrita, onClose, onForm }: { frase: string | 
           </form>
         }
       >
+        {escrita?.teclado && vazia && (
+          <div className="esc-aviso dica">
+            <p><b>Toque no microfone do teclado</b> e diga a frase.</p>
+            <p className="muted small">Não aparece o microfone? Ligue em Ajustes › Geral › Teclado › Ativar Ditado.</p>
+          </div>
+        )}
         {escrita?.aviso && frase === inicial && (
           <div className="esc-aviso">
             <p>{escrita.aviso}</p>
