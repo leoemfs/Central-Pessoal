@@ -96,7 +96,7 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
 ### iPhone (E101, 31/12)
 - O que é só do iPhone fica em `html.ios` (fim do `src/styles.css`) e em `src/iphone.ts`; Android e computador não mudam.
 - **Nunca medir janela, menu ou tela cheia direto por `vh`:** no app instalado do iPhone ele conta a faixa da hora. Usar `var(--jan-alto, …)` em janelas e `var(--tela, 100vh)` na tela inteira.
-- O que fica preso embaixo usa `var(--pe)`, não `env(safe-area-inset-bottom)`.
+- O que fica preso embaixo usa `var(--pe)`, não `env(safe-area-inset-bottom)`. No alto: tela cheia usa `var(--sat)`, não `env(safe-area-inset-top)`, e o que fica preso abaixo da barra de cima soma `var(--topo)`.
 - Peça nova que flutua por cima da página entra em `POR_CIMA` (`src/iphone.ts`), para a tela de trás não andar com o dedo.
 
 ### Ajuda

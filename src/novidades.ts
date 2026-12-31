@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.402.2', date: '31/12', items: [
+    '**No iPhone, barra de cima mais baixa:** os botões do topo ganharam um respiro da hora e não ficam mais **embaçados**. Vale também para a nota aberta, o Diário e as telas cheias.',
+  ] },
   { version: '0.402.1', date: '31/12', items: [
     '**Tarefa que se repete:** ao mudar o prazo ou excluir, **Só desta vez** ou **Esta e as próximas** abre no **menu colado no botão**, como na Agenda, e mostra a data da próxima vez. Para desistir, toque fora.',
   ] },

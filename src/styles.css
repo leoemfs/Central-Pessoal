@@ -128,6 +128,9 @@ body.sheet-open {
 /* E101: o espaço embaixo da barra. No iPhone, a barrinha dele já ocupa 34 px: a barra desce para perto dela. */
 :root {
   --pe: env(safe-area-inset-bottom, 0px);
+  /* O respiro entre a hora do celular e a barra de cima (só o iPhone usa) e o alto das telas cheias. */
+  --topo: 0px;
+  --sat: env(safe-area-inset-top, 0px);
 }
 /* No computador, o espaço da barra de rolagem fica reservado: travar a rolagem (central de avisos, janelas) não mexe a tela de trás. */
 html {
@@ -2252,8 +2255,9 @@ li.drag-float {
   .sel-bar {
     position: fixed;
     inset: 0 0 auto;
+    height: calc(56px + var(--topo));
     margin: 0;
-    padding: 0 4px;
+    padding: var(--topo) 4px 0;
     border-width: 0 0 1px;
     border-radius: 0;
   }
@@ -2531,8 +2535,8 @@ li.drag-float {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 56px;
-  padding: 0 8px;
+  height: calc(56px + var(--topo));
+  padding: var(--topo) 8px 0;
   background: var(--bar-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -3519,7 +3523,7 @@ li.drag-float {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 0 6px;
+  padding: calc(10px + var(--sat)) 12px 0 6px;
 }
 .iv-top .progress {
   flex: 1;
@@ -3635,7 +3639,7 @@ li.drag-float {
 }
 .pr-top {
   position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--sat));
   left: 0;
   right: 0;
   display: flex;
@@ -4575,7 +4579,7 @@ h2.left {
 .sticky-head {
   position: sticky;
   /* Um respiro abaixo da barra de cima. */
-  top: 66px;
+  top: calc(66px + var(--topo));
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -4585,7 +4589,7 @@ h2.left {
 }
 /* Ao rolar para baixo, o bloco (mês/semana + abas) some junto com a barra de cima; ao rolar para cima, volta. */
 .bars-hidden .sticky-head {
-  transform: translateY(calc(-100% - 90px));
+  transform: translateY(calc(-100% - 90px - var(--topo)));
 }
 /* Só quando preso: faixa de fundo em volta (largura toda), para o conteúdo não aparecer nas bordas. */
 .sticky-head.stuck {
@@ -5077,7 +5081,7 @@ a.row {
 }
 .editbar {
   position: sticky;
-  top: 66px;
+  top: calc(66px + var(--topo));
   z-index: 13;
   display: flex;
   align-items: center;
@@ -6052,7 +6056,7 @@ a.row {
 }
 .ed-bar {
   position: sticky;
-  top: 62px;
+  top: calc(62px + var(--topo));
   z-index: 11;
   display: flex;
   flex-direction: column;
@@ -7481,7 +7485,7 @@ button.row:disabled {
 /* M24: caixa de adicionar da lista de mercado no topo, presa ao rolar, com sugestões flutuantes */
 .market-add {
   position: sticky;
-  top: 64px;
+  top: calc(64px + var(--topo));
   z-index: 12;
   padding: 8px 0;
   margin: -8px 0;
@@ -7712,7 +7716,7 @@ button.row:disabled {
 /* ---------- E58: Configurações mais diretas ---------- */
 /* E98: bloco de um módulo em Ajustes dos módulos; o título para logo abaixo da barra de cima. */
 .set-mod {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(76px + var(--topo));
 }
 .set-block {
   margin: 6px 4px 8px;
@@ -8690,7 +8694,7 @@ body.bar-labels .tabbar .tb-label {
   z-index: 130;
 }
 .mm-full {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--sat);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .mm-full > * {
@@ -9879,7 +9883,7 @@ img[src^='data:image/png'] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: calc(12px + env(safe-area-inset-top)) 12px 0;
+  padding: calc(12px + var(--sat)) 12px 0;
 }
 .jn-fs-close {
   width: 44px;
@@ -9900,7 +9904,7 @@ img[src^='data:image/png'] {
 .jn-fs-plate {
   position: absolute;
   left: 50%;
-  top: calc(66px + env(safe-area-inset-top));
+  top: calc(66px + var(--sat));
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -10011,7 +10015,7 @@ img[src^='data:image/png'] {
 /* N2.23: a sala da casa. Tudo parte das bordas ou do meio, em pixels do desenho (195 de largura num celular comum). */
 .jn-fs-stage.jn-sala {
   --u: 2px;
-  --teto: min(calc(var(--u) * 208), calc(100% - 134px - env(safe-area-inset-top) - var(--u) * 32));
+  --teto: min(calc(var(--u) * 208), calc(100% - 134px - var(--sat) - var(--u) * 32));
 }
 @media (max-width: 379px), (max-height: 760px) {
   .jn-fs-stage.jn-sala {
@@ -10145,7 +10149,7 @@ img[src^='data:image/png'] {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: calc(40px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  padding: calc(40px + var(--sat)) 20px calc(20px + env(safe-area-inset-bottom));
   text-align: center;
 }
 .jn-lvup-rays {
@@ -10878,7 +10882,7 @@ body.bar-labels.jn-tall {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  padding: calc(10px + var(--sat)) 12px 10px;
 }
 .jn-game-top .small {
   color: var(--jn-gold);
@@ -11264,7 +11268,7 @@ body.bar-labels.jn-tall {
 }
 /* Nas telas de comemoração os botões ficam embaixo: o aviso sobe para não cobrir. */
 body:has(.jn-open-fs) .toasts {
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--sat));
   bottom: auto;
 }
 .jn-open-center {
@@ -11276,12 +11280,12 @@ body:has(.jn-open-fs) .toasts {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: calc(28px + env(safe-area-inset-top)) 20px 12px;
+  padding: calc(28px + var(--sat)) 20px 12px;
   text-align: center;
 }
 .jn-open-center.top {
   justify-content: flex-start;
-  padding-top: calc(36px + env(safe-area-inset-top));
+  padding-top: calc(36px + var(--sat));
 }
 .jn-open-center > p {
   margin: 0;
@@ -12991,7 +12995,7 @@ body:has(.jn-open-fs) .toasts {
 }
 .jn-vp-top {
   position: absolute;
-  top: calc(14px + env(safe-area-inset-top));
+  top: calc(14px + var(--sat));
   left: 14px;
   right: 14px;
   display: flex;
@@ -13001,7 +13005,7 @@ body:has(.jn-open-fs) .toasts {
 }
 .jn-vp-plate {
   position: absolute;
-  top: calc(76px + env(safe-area-inset-top));
+  top: calc(76px + var(--sat));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 48px);
@@ -13210,7 +13214,7 @@ body:has(.jn-open-fs) .toasts {
     display: none;
   }
   .jn-vp-plate {
-    top: calc(14px + env(safe-area-inset-top));
+    top: calc(14px + var(--sat));
     width: calc(100% - 150px);
     padding: 6px 10px;
   }
@@ -14101,7 +14105,7 @@ body.icons-flat .st-shortcut {
   margin: 0;
 }
 .st-arq-check {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(76px + var(--topo));
 }
 .st-arq-conf {
   display: flex;
@@ -16171,8 +16175,8 @@ body.kb-open .fab {
     top: 0;
     z-index: 12;
     margin: 0 -14px;
-    padding-top: env(safe-area-inset-top);
-    height: calc(56px + env(safe-area-inset-top));
+    padding-top: var(--sat);
+    height: calc(56px + var(--sat));
     gap: 0;
     background: inherit;
   }
@@ -16363,8 +16367,8 @@ body.kb-open .fab {
   top: 0;
   z-index: 12;
   margin: 0 -14px;
-  padding-top: env(safe-area-inset-top);
-  height: calc(56px + env(safe-area-inset-top));
+  padding-top: var(--sat);
+  height: calc(56px + var(--sat));
   gap: 0;
   background: inherit;
 }
@@ -17436,7 +17440,7 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .fo-pill {
   position: fixed;
   right: 12px;
-  top: calc(env(safe-area-inset-top) + 64px);
+  top: calc(var(--sat) + 64px);
   z-index: 60;
   display: flex;
   align-items: center;
@@ -17847,7 +17851,7 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   -webkit-backdrop-filter: blur(18px);
   touch-action: none;
   user-select: none;
-  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--sat) 0 env(safe-area-inset-bottom, 0px);
 }
 .mj-wins.anim,
 .mj-wins.anim .mj-strip {
@@ -18778,7 +18782,7 @@ body.notices-open .topbar.hidden {
   bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(env(safe-area-inset-top) + 14px) 12px env(safe-area-inset-bottom);
+  padding: calc(var(--sat) + 14px) 12px env(safe-area-inset-bottom);
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 0;
@@ -19640,7 +19644,7 @@ body:not(.no-glass) .mj-wins {
     transform: none;
   }
   .bars-hidden:has(> .tabbar.split) .market-add {
-    top: 64px;
+    top: calc(64px + var(--topo));
   }
   .tabbar.split.hidden {
     transform: none;
@@ -21108,7 +21112,7 @@ body:not(.no-glass) .mj-wins {
 }
 
 .fullscreen.bk-reader {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--sat);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .fullscreen.bk-reader > * {
@@ -22680,7 +22684,7 @@ body.bar-labels .voz-plus {
   align-items: center;
   justify-content: center;
   gap: clamp(16px, 4vh, 36px);
-  padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+  padding: calc(16px + var(--sat)) 20px calc(16px + env(safe-area-inset-bottom));
 }
 .pin-lock .pin-page {
   min-height: 100%;
@@ -23615,7 +23619,7 @@ body.bar-labels .voz-plus {
 /* Tablet em pé: abaixo da barra de cima e acima da barra de baixo. */
 @media (max-width: 899.98px) {
   .nbx-side {
-    top: 68px;
+    top: calc(68px + var(--topo));
     max-height: calc(100vh - var(--nbx-y, 68px) - max(var(--tabbar-h) + 40px, var(--nbx-end, 0px)));
   }
   .nbx-float {
@@ -23720,7 +23724,7 @@ html.tablet .so-mouse {
 @media (min-width: 900px) and (min-height: 500px), (min-width: 1000px) {
   .fullscreen {
     --fs-x: max(28px, calc((100% - 1160px) / 2));
-    --fs-top: calc(76px + env(safe-area-inset-top));
+    --fs-top: calc(76px + var(--sat));
     --fs-bot: calc(28px + env(safe-area-inset-bottom));
   }
   .practice > .pr-top {
@@ -24197,7 +24201,7 @@ body.glass-vidro .sticky-head.stuck::before {
     position: fixed;
     z-index: 11;
     inset: 0 0 auto;
-    height: 104px;
+    height: calc(104px + var(--topo));
     pointer-events: none;
   }
   body.glass-vidro .topo-borra::before,
@@ -24232,7 +24236,7 @@ body.glass-vidro .sticky-head.stuck::before {
     box-shadow: none;
   }
   body.glass-vidro .bars-hidden:not(:has(> .tabbar.split)) > .topo-borra {
-    height: 56px;
+    height: calc(56px + var(--topo));
   }
   /* Nota em tela cheia: não há barra de cima. */
   body.note-full:not(.note-grow) .topo-borra {
@@ -24242,7 +24246,7 @@ body.glass-vidro .sticky-head.stuck::before {
   /* Barra de cima em peças encaixadas: ‹ | nível de cima | tela · · · sino | ⋮ */
   body.glass-vidro .topbar {
     gap: 3px;
-    padding: 8px 12px 0;
+    padding: calc(8px + var(--topo)) 12px 0;
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -25685,6 +25689,9 @@ body.bar-labels .tb-mid.solta > .tb-tip.soltou {
 
 /* ---------- E101 parte 2: só no iPhone e no iPad (`html.ios`, `src/iphone.ts`) ---------- */
 html.ios {
+  /* A barra de cima encostava na hora, e o iPhone embaça essa faixa. */
+  --topo: 10px;
+  --sat: calc(env(safe-area-inset-top, 0px) + var(--topo));
   --pe: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));
   --folga-jan: calc(8px + var(--pe));
   /* A janela mede o que está à vista: o `vh` do iPhone conta a faixa da hora, e o teclado não encolhe a página. */

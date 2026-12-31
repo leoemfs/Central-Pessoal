@@ -44,9 +44,10 @@ Tudo preso a `html.ios`, que `src/iphone.ts` põe só no iPhone e no iPad; Andro
 **Achado que ficou de fora:** abrir o app direto por `#/saudedia` (endereço antigo, que nada no app usa) mostra a tela vazia no motor do Safari.
 
 ## Retorno do iPhone de verdade (31/12, v0.402.0)
-**Barra de cima encostada na hora** (Leonardo: "muito encostada no limite do aceitável do iPhone, o que causa um leve desfoque"). Tamanho **P**, sem prévia, **esperando o OK**.
-- **Causa:** os botões do topo ficam 6 pontos abaixo da faixa da hora no sólido e uns 9 no Vidro (`.topbar`, 56 px). O desfoque do app (`.topo-borra`) passa por trás deles; o que embaça por cima deve ser o do próprio iPhone, junto da faixa da hora (**suspeita**, só se confirma no aparelho).
-- **Proposta:** descer a barra de cima uns 10 pontos, só em `html.ios`, e junto o que fica preso logo abaixo dela (`top` de 62, 64 e 68 px no `src/styles.css`), a barra da nota e do Diário em tela cheia e o topo das telas cheias. Android e computador não mudam.
+✅ **Barra de cima encostada na hora, feita na v0.402.2** (Leonardo: "muito encostada no limite do aceitável do iPhone, o que causa um leve desfoque"; aprovado em 31/12, "pode fazer", P, sem prévia).
+- **Causa:** os botões do topo ficavam 6 pontos abaixo da faixa da hora no sólido e 9 no Vidro. O desfoque do app (`.topo-borra`) passa por trás deles; o que embaça por cima deve ser o do próprio iPhone, junto da faixa da hora (**suspeita**, só se confirma no aparelho).
+- **Como ficou:** tudo o que mora no topo desceu **10 pontos**, só em `html.ios`: `--topo` (barra de cima, abas e mês presos, barra das marcadas) e `--sat` (nota e Diário em tela cheia, treino, sino e as outras telas cheias), no `src/styles.css`. Se ainda embaçar, ou ficar baixo demais, é só mudar esse número.
+- **Testado** no motor do Safari, no sólido e no Vidro; Android, tablet e computador iguais ponto a ponto.
 
 ## Pistas no código (suspeitas de 30/12)
 - **Altura da tela:** 9 lugares do `src/styles.css` usam `100vh`, que no Safari pode contar também a parte atrás da barra do navegador. O certo é `100dvh`, já usado em outros pontos.
@@ -80,5 +81,5 @@ Depois da parte 1, as fotos podem virar conferência automática a cada mudança
 - Regra que valer para sempre entra em [`../padrao-do-app.md`](../padrao-do-app.md).
 
 ## Falta do Leonardo
-- Conferir no iPhone: **Nova despesa** com o teclado aberto, puxar e recolher o **menu**, a altura da **barra** e **segurar o +**. O que sobrar, mandar print.
+- Conferir no iPhone: a **barra de cima** (v0.402.2), **Nova despesa** com o teclado aberto, puxar e recolher o **menu**, a altura da **barra de baixo** e **segurar o +**. O que sobrar, mandar print.
 - **A conferir junto** (não mexido): o aviso rápido por cima do texto de uma janela e os vazios do Clima grande.
