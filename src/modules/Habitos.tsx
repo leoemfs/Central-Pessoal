@@ -955,7 +955,7 @@ function HabitForm({ kind: initialKind, habit, onClose }: { kind: HabitKind; hab
     onClose();
   }
 
-  const placeholder = kind === 'ritual' ? 'Ex.: Usar fio dental, dormir às 23h' : kind === 'construir' ? 'Ex.: Ler 10 páginas, academia' : 'Ex.: Refrigerante, celular antes de dormir';
+  const placeholder = kind === 'ritual' ? 'Ex.: Usar fio dental, dormir às 23h' : kind === 'construir' ? 'Ex.: Ler 10 páginas, academia' : 'Ex.: Refrigerante, doce';
 
   return (
     <Sheet

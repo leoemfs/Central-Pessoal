@@ -157,7 +157,7 @@ export function SearchSheet({ onClose, scope = null }: { onClose: () => void; sc
         <Icon name="search" size={18} />
         <input
           autoFocus
-          placeholder={only ? `Buscar em ${modName}…` : 'Buscar em tudo: diário, despesas, agenda…'}
+          placeholder={only ? `Buscar em ${modName}…` : 'Buscar em tudo…'}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-label={only ? `Buscar em ${modName}` : 'Buscar em tudo'}

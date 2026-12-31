@@ -723,7 +723,7 @@ function PageSheet({ notebook, page, parentId, onClose, onSave, onDelete }: { no
     >
       <div className="form">
         <Field label="Nome da página">
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Verbos irregulares, Projeto prático…" autoFocus />
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Verbos irregulares" autoFocus />
         </Field>
         {tops.length > 0 && (
           <SelectField

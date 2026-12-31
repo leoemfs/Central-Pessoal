@@ -51,7 +51,7 @@ export function CategorySheet({
       <div className="card-form-head">
         <CategoryBadge icon={icon} color={color} size={52} />
         <Field label={isIncome ? 'Nome da fonte' : 'Nome da categoria'}>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={isIncome ? 'Ex.: Aluguel recebido, Vendas…' : 'Ex.: Pets, Academia…'} autoFocus />
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={isIncome ? 'Ex.: Aluguel, Vendas…' : 'Ex.: Pets, Academia…'} autoFocus />
         </Field>
       </div>
       <div className="field">

@@ -17,6 +17,7 @@ import { formatMoney } from './utils.ts';
 
 const brl = (n: number) => formatMoney(n).replace(/,00$/, '');
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+const faltam = (n: number, um: string, varios: string) => `${n === 1 ? 'falta' : 'faltam'} ${plural(n, um, varios)}`;
 
 /** Metas para o widget, na ordem: atrasadas, prazo mais perto, maior %. */
 export function widgetGoals(d: AppData, today: string): GoalView[] {
@@ -49,7 +50,7 @@ export function leftLabel(d: AppData, g: GoalView, today: string): string {
   if (h) {
     if (h.kind === 'construir') {
       const p = progressToRitual(h);
-      return `faltam ${plural(Math.max(0, p.target - p.done), 'dia', 'dias')}`;
+      return faltam(Math.max(0, p.target - p.done), 'dia', 'dias');
     }
     const left = Math.max(0, (h.goal ?? 0) - (h.amounts[today] ?? 0));
     return left ? `faltam ${left}${h.unit ? ` ${h.unit}` : ''} hoje`.replace(/\s+/g, ' ') : 'feito hoje';
@@ -58,12 +59,12 @@ export function leftLabel(d: AppData, g: GoalView, today: string): string {
     const c = d.study.cycles.find((x) => x.id === g.refId);
     if (!c) return '';
     const n = cycleCounts(c);
-    return `faltam ${plural(n.total - n.done, 'tópico', 'tópicos')}`;
+    return faltam(n.total - n.done, 'tópico', 'tópicos');
   }
   const c = careerOf(d, g);
   if (c) {
     const left = c.steps.filter((s) => !s.done).length;
-    return c.steps.length ? (left ? `faltam ${plural(left, 'passo', 'passos')}` : 'todos os passos feitos') : 'sem passos';
+    return c.steps.length ? (left ? faltam(left, 'passo', 'passos') : 'todos os passos feitos') : 'sem passos';
   }
   return '';
 }

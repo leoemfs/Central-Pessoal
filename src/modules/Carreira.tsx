@@ -805,7 +805,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
     <Sheet size="side" item={`projeto:${pr.id}`} title={isBlankProject(pr) ? 'Novo projeto' : projectName(pr)} onClose={close}>
       <div className="stack">
         <Field label="Nome">
-          <input className="input" value={pr.name} onChange={(e) => set({ name: e.target.value })} placeholder="Ex.: Revisão dos contratos de prestadores" autoFocus={isBlankProject(pr)} />
+          <input className="input" value={pr.name} onChange={(e) => set({ name: e.target.value })} placeholder="Ex.: Revisão dos contratos" autoFocus={isBlankProject(pr)} />
         </Field>
         <div className="grid-2">
           <Field label="Área ou setor">
@@ -1020,7 +1020,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
         </Field>
         <div className="grid-2">
           <Field label="Salário">
-            <input className="input" value={j.salary} onChange={(e) => set({ salary: e.target.value })} placeholder="R$ 8.000 ou a combinar" />
+            <input className="input" value={j.salary} onChange={(e) => set({ salary: e.target.value })} placeholder="Ex.: R$ 8.000" />
           </Field>
           <Field label="Link da vaga">
             <input className="input" value={j.link} onChange={(e) => set({ link: e.target.value })} placeholder="site.com/vaga" inputMode="url" />

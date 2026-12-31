@@ -269,7 +269,7 @@ export function Dashboard() {
         <div className="page-title">
           <h1>
             {greeting()}
-            {p.name ? `, ${p.name}` : ''}! <span aria-hidden="true">{greetingEmoji()}</span>
+            {p.name.trim() ? `, ${p.name.trim().split(/\s+/)[0]}` : ''}! <span aria-hidden="true">{greetingEmoji()}</span>
           </h1>
           <p className="muted desktop-only">{formatLongDate(today)}</p>
         </div>

@@ -36,7 +36,7 @@ export function DayFacts({ day }: { day: string }) {
   );
 }
 
-const HINTS = ['Ex.: o café da manhã com calma', 'Ex.: terminei aquela tarefa', 'Ex.: conversei com alguém querido'];
+const HINTS = ['Ex.: o café da manhã com calma', 'Ex.: terminei aquela tarefa', 'Ex.: falei com quem gosto'];
 
 /**
  * E79: Fechar o dia. Humor, uma linha (ou Três coisas boas) e o resumo pronto, numa folha só.

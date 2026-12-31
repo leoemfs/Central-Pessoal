@@ -351,7 +351,7 @@ function BoxForm({ box, onClose }: { box?: SavingsBox; onClose: () => void }) {
       }
     >
       <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Viagem, Reserva de emergência" autoFocus={!box} />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Viagem, Reserva" autoFocus={!box} />
       </Field>
       <AccountPicker
         label="Em qual banco ela fica"

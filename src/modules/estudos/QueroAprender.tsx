@@ -217,8 +217,8 @@ function WishView({ wish: w, onClose, onOpen }: { wish: StudyWish; onClose: () =
       onClose={onClose}
       footer={
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => onOpen('editar')}>
-            Editar
+          <button type="button" className="btn soft" onClick={() => onOpen('editar')}>
+            <Icon name="edit" size={16} /> Editar
           </button>
           <button
             type="button"

@@ -39,6 +39,8 @@ test('"faltam": dinheiro, dias, passos e quantidade de hoje', () => {
   assert.equal(left.ler, 'faltam 9 dias');
   assert.equal(left.flex, 'faltam 20 flexões hoje');
   assert.equal(left.lider, 'faltam 2 passos');
+  const um: AppData = { ...d, career: { ...d.career, goals: [career('lider', null, [true, true, false])] } };
+  assert.equal(leftLabel(um, widgetGoals(um, TODAY).find((g) => g.refId === 'lider')!, TODAY), 'falta 1 passo');
 });
 
 test('+1 conta na meta como no módulo, e o Desfazer devolve', () => {

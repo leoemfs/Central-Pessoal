@@ -311,7 +311,7 @@ function CareerGoalSheet({ goal, onClose }: { goal: CareerGoal; onClose: () => v
         />
       </Field>
       <Field label="Onde quer chegar">
-        <input className="input" value={g.title} placeholder={g.area === 'voce' ? 'Ex.: Correr 5 km, juntar R$ 10 mil' : 'Ex.: Ser coordenador, ganhar R$ 8.000'} onChange={(e) => setG({ ...g, title: e.target.value })} autoFocus={isNew} />
+        <input className="input" value={g.title} placeholder={g.area === 'voce' ? 'Ex.: Correr 5 km, juntar R$ 10 mil' : 'Ex.: Ser coordenador'} onChange={(e) => setG({ ...g, title: e.target.value })} autoFocus={isNew} />
       </Field>
       <Field label="Prazo (opcional)">
         <input className="input" type="date" value={g.deadline ?? ''} onChange={(e) => setG({ ...g, deadline: e.target.value || null })} />
@@ -336,7 +336,7 @@ function CareerGoalSheet({ goal, onClose }: { goal: CareerGoal; onClose: () => v
         ))}
       </ul>
       <div className="career-add">
-        <input className="input" aria-label="Novo passo" value={step} placeholder="Novo passo (ex.: fazer curso de gestão)" onChange={(e) => setStep(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addStep()} />
+        <input className="input" aria-label="Novo passo" value={step} placeholder="Ex.: fazer um curso" onChange={(e) => setStep(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addStep()} />
         <button type="button" className="btn soft" onClick={addStep} disabled={!step.trim()}>Adicionar</button>
       </div>
 
@@ -515,7 +515,7 @@ function BigGoalSheet({ goal, onClose }: { goal: BigGoal; onClose: () => void })
         <Segmented<BigGoal['priority']> label="Prioridade" value={g.priority} onChange={(priority) => setG({ ...g, priority })} options={PRIORITIES} />
       </Field>
       <Field label="Como sei que concluí (opcional)">
-        <input className="input" value={g.criterion} maxLength={120} placeholder="Ex.: passagens compradas e hotel reservado" onChange={(e) => setG({ ...g, criterion: e.target.value })} />
+        <input className="input" value={g.criterion} maxLength={120} placeholder="Ex.: passagens compradas" onChange={(e) => setG({ ...g, criterion: e.target.value })} />
       </Field>
       <Field label="Observações (opcional)">
         <textarea className="input" rows={2} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} />

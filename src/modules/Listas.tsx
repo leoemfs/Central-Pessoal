@@ -478,7 +478,7 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
             <span className="muted small">{picked.length} escolhidos</span>
           </div>
           <div className="add-row">
-            <input className="input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addManual()} placeholder='Buscar ou escrever: "2 kg tomate"' aria-label="Buscar ou escrever item" autoComplete="off" />
+            <input className="input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addManual()} placeholder="Ex.: 2 kg de tomate" aria-label="Buscar ou escrever item" autoComplete="off" />
             <button type="button" className="btn" disabled={!q.trim()} onClick={addManual} aria-label="Adicionar o que foi escrito">
               <Icon name="plus" size={18} />
             </button>
@@ -1731,8 +1731,8 @@ function RecipeList({ l }: { l: UserList }) {
           {l.tags.map((t) => (
             <Pill key={t}>{t}</Pill>
           ))}
-          <button type="button" className="link" onClick={() => setEdit(true)}>
-            Editar tempo, porções e preparo
+          <button type="button" className="btn soft small" aria-label="Editar tempo, porções e preparo" onClick={() => setEdit(true)}>
+            <Icon name="edit" size={16} /> Editar
           </button>
         </div>
         <div className="spread" style={{ marginTop: 12, alignItems: 'center' }}>
@@ -1777,7 +1777,7 @@ function RecipeList({ l }: { l: UserList }) {
         <div className="add-row recipe-add">
           <input className="input value-input" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="Qtd" aria-label="Quantidade" />
           <input className="input value-input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="xícara" aria-label="Unidade" />
-          <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addIng()} placeholder="Ingrediente" aria-label="Ingrediente" />
+          <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addIng()} placeholder="Item" aria-label="Ingrediente" />
           <button type="button" className="btn" onClick={addIng} aria-label="Adicionar ingrediente">
             <Icon name="plus" size={18} />
           </button>
@@ -1799,7 +1799,7 @@ function RecipeList({ l }: { l: UserList }) {
             ))}
           </ol>
         ) : (
-          <Empty>Toque em "Editar tempo, porções e preparo" para escrever os passos.</Empty>
+          <Empty>Toque em "Editar", no alto, para escrever os passos.</Empty>
         )}
       </section>
       </Cols>

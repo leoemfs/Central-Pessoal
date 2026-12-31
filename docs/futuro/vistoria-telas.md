@@ -2,7 +2,7 @@
 
 > Situação: **feita em 30/12/2026**, app sem mudança (v0.395.0). É também a **parte 1 do E101** (iPhone).
 > Um robô abriu as telas, as de dentro e as janelas, com dados fictícios e textos compridos de propósito, e mediu o que passa da borda, fica cortado ou foge do padrão. Os achados principais foram conferidos na foto; as dicas de campo e os tamanhos de letra e botão vêm só da medida.
-> Robô e como repetir: [`scripts/vistoria/LEIA.md`](../../scripts/vistoria/LEIA.md). Os consertos são itens separados na Central: **C51 pronto na v0.397.0** (partes 1 e 2 e os cortados do celular na 3); os outros esperam aprovação.
+> Robô e como repetir: [`scripts/vistoria/LEIA.md`](../../scripts/vistoria/LEIA.md). Os consertos são itens separados na Central: **C51 pronto na v0.397.0** (partes 1 e 2 e os cortados do celular na 3), **C52 e C53 na v0.399.0**; os outros esperam aprovação.
 
 ## Em resumo
 - **Nenhuma tela quebrou** nem deu erro do app em nenhum aparelho.
@@ -93,12 +93,10 @@ No Android de 360 px, outras 9 dicas também não cabem (ex.: Nova caixinha, "Ex
 | Item | O que entra | Tam. |
 |---|---|---|
 | ✅ **C51. Nada passa da borda no celular** (v0.397.0) | Partes 1 e 2 desta lista, mais os cortados do celular (título da nota, Estudos hoje, Preços, prévia do cartão, salário, Memórias). Conferir em 360, 375 e 390 px | M |
-| **C52. Início e Notebook no computador** | Os 5 cartões do Início em 1280 px, Estudos hoje em 1440 px e o menu Estilo. Só conserto, sem efeito novo | P |
-| **C53. Textos pequenos fora do padrão** | "Voltar ao padrão", "falta 1 dia", saudação, Editar, letras abaixo de 10 px e as dicas de campo mais curtas | P |
+| ✅ **C52. Início e Notebook no computador** (v0.399.0) | Os 5 cartões do Início em 1280 px, Estudos hoje em 1440 px e o menu Estilo. Só conserto, sem efeito novo | P |
+| ✅ **C53. Textos pequenos fora do padrão** (v0.399.0) | "Voltar ao padrão", "falta 1 dia", saudação, Editar, letras abaixo de 10 px e as dicas de campo mais curtas | P |
 | **E95 parte 3. Mais menus pequenos** | A tabela acima | M, com prévia simples |
 | **E105. Área de toque no celular** | Levar ao celular a camada invisível do tablet, sem mudar o desenho; cuidar de botões vizinhos | P/M |
-
-**C52 e C53 cabem no mesmo PR.**
 
 ## Deixado como está
 - **Nomes compridos com "…"** nas linhas das listas (em Finanças no iPhone, sobra um terço do nome) e no caminho do topo: é o desenho atual, e tocar mostra o nome inteiro.
