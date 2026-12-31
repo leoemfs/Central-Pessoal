@@ -258,6 +258,7 @@ src/
   navStack.ts        regra do voltar (trilha de telas), com testes
   voltarJanelas.ts   o voltar do celular fecha só a janela de cima, uma de cada vez (C46), com teste
   PageMenu.tsx       o ⋮ da tela e os menus pequenos colados no botão (`PageMenuButton`, `MenuList`, E95)
+  EscopoMenu.tsx     "só este ou os próximos também?" ao mudar ou excluir o que se repete (E95 parte 3); opções em `escopo.ts`, com teste
   pilula.ts          a pílula das abas e da barra de baixo no modo Vidro: arrastar, encaixar e deslizar (E100, E102; `vidro.ts` diz se o modo está ligado)
   BarraMeio.tsx      os ícones da barra de baixo e o retângulo do meio, com a pílula e o nome ao soltar (E102); para cima, `BarPull.tsx` abre o menu
   menuItems.ts       o que entra no ⋮ e em que ordem (E103), com teste; "Como usar" de cada tela em `guias.ts`, aberto por `modules/GuiaDoModulo.tsx`

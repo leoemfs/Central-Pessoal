@@ -6,7 +6,7 @@ import { useStore } from '../store';
 import { go, goReplace, useSubAction } from '../router';
 import { usePageTitle } from '../pageTitle';
 import { useListView } from '../listView';
-import { usePageMenu } from '../PageMenu';
+import { MenuList, useMenuList, usePageMenu } from '../PageMenu';
 import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../Categorias';
 import { moveById, nameOwner } from '../categoriasRegras';
 import { ListasGuideCard, ListasGuideSheet } from './ListasGuia';
@@ -949,7 +949,7 @@ function ListFooter({ l, children }: { l: UserList; children?: ReactNode }) {
 function MarketList({ l }: { l: UserList }) {
   const { data, update } = useStore();
   const [item, setItem] = useState<ListItem | null>(null);
-  const [product, setProduct] = useState<string | null>(null);
+  const produto = useProduto();
   const [finish, setFinish] = useState(false);
   const [fill, setFill] = useState<{ storeId: string; ids: string[] } | null>(null);
   const [pay, setPay] = useState<ListItem | null>(null);
@@ -988,7 +988,7 @@ function MarketList({ l }: { l: UserList }) {
         }
         end={
           it.productId ? (
-            <button type="button" className="icon-btn" aria-label={`Preços de ${it.text}`} onClick={() => setProduct(it.productId)}>
+            <button type="button" className="icon-btn" aria-label={`Preços de ${it.text}`} aria-haspopup="menu" onClick={(e) => produto.open(e.currentTarget, it.productId!)}>
               <Icon name="tag" size={16} />
             </button>
           ) : undefined
@@ -1108,7 +1108,7 @@ function MarketList({ l }: { l: UserList }) {
       </div>
       </Cols>
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
-      {product && <ProductSheet productId={product} onClose={() => setProduct(null)} />}
+      {produto.node}
       {finish && <FinishSheet l={l} onClose={() => setFinish(false)} />}
       {pay && (
         <PaySheet
@@ -1953,7 +1953,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
   };
   const [dayStore, setDayStoreState] = useState(readDayStore);
   const [entry, setEntry] = useState(false);
-  const [product, setProduct] = useState<string | null>(null);
+  const produto = useProduto();
   const [fill, setFill] = useState<string[] | null>(null);
   const latest = useMemo(() => latestPrices(data), [data]);
   const missing = useMemo(() => productsWithoutPrice(data), [data]);
@@ -2043,7 +2043,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
               const n = data.prices.filter((x) => data.variants.some((v) => v.id === x.variantId && v.productId === p.id)).length;
               return (
                 <li key={p.id}>
-                  <button type="button" className="row budget-row" onClick={() => setProduct(p.id)}>
+                  <button type="button" className="row budget-row" onClick={(e) => produto.open(e.currentTarget, p.id)}>
                     <Icon name="tag" size={18} />
                     <div className="row-body">
                       <span className="row-title">{p.name}</span>
@@ -2075,9 +2075,53 @@ function Prices({ tabs }: { tabs: ReactNode }) {
           }}
         />
       )}
-      {product && <ProductSheet productId={product} onClose={() => setProduct(null)} />}
+      {produto.node}
     </>
   );
+}
+
+/**
+ * Tocar num produto: com preço anotado, abre a ficha dele; sem nenhum preço, o menu pequeno com o que dá para fazer
+ * (E95 parte 3). `node` vai no fim da tela.
+ */
+function useProduto() {
+  const { data } = useStore();
+  const pop = useMenuList<string>();
+  const [open, setOpen] = useState<{ id: string; tela: 'ficha' | 'preco' | 'editar' } | null>(null);
+  const close = () => setOpen(null);
+  const product = open && data.products.find((x) => x.id === open.id);
+  const then = (tela: 'preco' | 'editar') => {
+    const id = pop.menu!.view;
+    pop.close();
+    afterClose(() => setOpen({ id, tela }));
+  };
+  return {
+    open(at: HTMLElement, id: string) {
+      const priced = data.prices.some((x) => data.variants.some((v) => v.id === x.variantId && v.productId === id));
+      if (priced) setOpen({ id, tela: 'ficha' });
+      else if (data.products.some((x) => x.id === id)) pop.open(at, id);
+    },
+    node: (
+      <>
+        {pop.menu && (
+          <MenuList
+            anchor={pop.menu.at}
+            view={pop.menu.view}
+            label="Produto sem preço"
+            rows={[
+              { title: 'Ainda sem preço anotado' },
+              { icon: 'tag', label: 'Dar preço', run: () => then('preco') },
+              { icon: 'edit', label: 'Editar produto', run: () => then('editar') },
+            ]}
+            onClose={pop.dismiss}
+          />
+        )}
+        {product && open.tela === 'ficha' && <ProductSheet productId={product.id} onClose={close} />}
+        {product && open.tela === 'preco' && <FillSheet productIds={[product.id]} storeId={readDayStore()} onClose={close} />}
+        {product && open.tela === 'editar' && <ProductEditSheet p={product} onClose={close} />}
+      </>
+    ),
+  };
 }
 
 function ProductSheet({ productId, onClose }: { productId: string; onClose: () => void }) {

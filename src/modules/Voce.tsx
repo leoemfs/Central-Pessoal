@@ -10,6 +10,7 @@ import type { AppData, Goal, Profile } from '../types';
 import { formatMoney, uid } from '../utils';
 import { Fullscreen, Icon, MultiChips, notify, PageHeader, Pill, Ring, Sheet, type IconName, type PillTone } from '../ui';
 import type { QuickKey } from '../sabe';
+import { MenuForm, MenuList, useMenuList, type MenuRow } from '../PageMenu';
 import { AboutCard, AboutFlow, AboutOverview } from './VoceConte';
 import { SugCard, useSugs, Why } from './Sugestoes';
 import { VoceSabe } from './VoceSabe';
@@ -448,7 +449,7 @@ const brief = (list: [string, string][], vals: string[], none = '—') => (vals.
 function QuickClicks() {
   const { data } = useStore();
   const p = data.profile;
-  const [open, setOpen] = useState<QuickKey | null>(null);
+  const quick = useQuick();
   const moneyText = p.money.challenge ? labelOf(MONEY, p.money.challenge) : p.money.saveFor ? `Juntar: ${labelOf(SAVE, p.money.saveFor)}` : '—';
   const tiles: [QuickKey, string][] = [
     ['sobre', `${p.wake} · ${p.sleep}`],
@@ -469,7 +470,7 @@ function QuickClicks() {
       </div>
       <div className="quick-grid">
         {tiles.map(([k, value]) => (
-          <button key={k} type="button" className="quick-tile" onClick={() => setOpen(k)}>
+          <button key={k} type="button" className="quick-tile" aria-haspopup={isMenu(k) ? 'menu' : undefined} onClick={(e) => quick.open(k, e.currentTarget)}>
             <em>{QUICK_TITLE[k]}</em>
             <span>{value}</span>
           </button>
@@ -479,17 +480,76 @@ function QuickClicks() {
           <span>{(() => { const n = voceGoals(data).filter((g) => !g.doneAt).length; return n ? `${n} em Evolução` : 'Criar uma meta'; })()}</span>
         </a>
       </div>
-      {open && <QuickSheet key={open} open={open} onClose={() => setOpen(null)} />}
+      {quick.node}
     </section>
   );
 }
 
-/** A janela de uma parte dos cliques rápidos (também abre em "Corrigir", na tela O que o app sabe). */
-export function QuickSheet({ open, onClose }: { open: QuickKey; onClose: () => void }) {
+/** Tempo livre e Dinheiro são uma escolha só: abrem no menu pequeno (E95 parte 3). As outras, na janela. */
+type QuickMenuKey = 'livre' | 'dinheiro';
+const isMenu = (k: QuickKey): k is QuickMenuKey => k === 'livre' || k === 'dinheiro';
+
+/** Abre uma parte dos cliques rápidos colada em `at` (também em "Corrigir", na tela O que o app sabe). `node` vai no fim da tela. */
+export function useQuick() {
+  const pop = useMenuList<QuickMenuKey | 'juntar' | 'valor'>();
+  const [sheet, setSheet] = useState<Exclude<QuickKey, QuickMenuKey> | null>(null);
+  return {
+    open: (k: QuickKey, at: HTMLElement) => (isMenu(k) ? pop.open(at, k) : setSheet(k)),
+    node: (
+      <>
+        {pop.menu && <QuickMenu at={pop.menu.at} view={pop.menu.view} swap={pop.swap} onDone={pop.close} onClose={pop.dismiss} />}
+        {sheet && <QuickSheet key={sheet} open={sheet} onClose={() => setSheet(null)} />}
+      </>
+    ),
+  };
+}
+
+function QuickMenu({ at, view, swap, onDone, onClose }: { at: HTMLElement; view: QuickMenuKey | 'juntar' | 'valor'; swap: (v: 'dinheiro' | 'juntar' | 'valor') => void; onDone: () => void; onClose: () => void }) {
+  const { data, update } = useStore();
+  const p = data.profile;
+  const { challenge, saveFor, amount } = p.money;
+  const money = (m: Partial<Profile['money']>) => update(setProfile((x) => ({ ...x, money: { ...x.money, ...m } })));
+  const saving = !!saveFor && saveFor !== 'nada';
+  const rows: MenuRow[] =
+    view === 'livre'
+      ? [
+          { title: 'Quanto tempo livre por dia?' },
+          ...FREE.map(([v, label]) => ({ label, on: p.free === v, run: () => (onDone(), update(setProfile((x) => ({ ...x, free: v })))) })),
+        ]
+      : view === 'dinheiro'
+        ? [
+            { title: 'Como está o dinheiro hoje' },
+            // Tocar na escolhida desmarca, como nas fichas.
+            ...MONEY.map(([v, label]) => ({ label, on: challenge === v, run: () => (onDone(), money({ challenge: challenge === v ? '' : v })) })),
+            { icon: 'piggy', label: 'Juntar para', end: saveFor ? labelOf(SAVE, saveFor) : 'escolher', run: () => swap('juntar') },
+            ...(saving ? [{ icon: 'coins' as IconName, label: 'Quanto', end: amount ? formatMoney(amount) : 'escrever', run: () => swap('valor') }] : []),
+          ]
+        : view === 'juntar'
+          ? [
+              { back: 'Quero juntar para', run: () => swap('dinheiro') },
+              ...SAVE.map(([v, label]) => ({
+                label,
+                on: saveFor === v,
+                run: () => {
+                  const off = saveFor === v;
+                  money({ saveFor: off ? '' : v, amount: off || v === 'nada' ? null : amount });
+                  swap('dinheiro');
+                },
+              })),
+            ]
+          : [
+              { back: 'Quanto, mais ou menos (R$)', run: () => swap('dinheiro') },
+              { key: 'valor', node: <MenuForm valor label="Quanto juntar, em reais" button="Salvar valor" value={amount ? String(amount).replace('.', ',') : ''} onSave={(v) => (money({ amount: parseAmount(v) }), swap('dinheiro'))} /> },
+              ...(amount ? [{ text: `Guardando R$ 100 por semana, você chega a ${formatMoney(amount)} em uns ${Math.max(1, Math.ceil(amount / 100 / 4.33))} meses.` }] : []),
+            ];
+  return <MenuList anchor={at} view={view} rows={rows} label={QUICK_TITLE[view === 'livre' ? 'livre' : 'dinheiro']} onClose={onClose} />;
+}
+
+/** A janela de uma parte dos cliques rápidos com várias respostas ou campo para escrever. */
+function QuickSheet({ open, onClose }: { open: Exclude<QuickKey, QuickMenuKey>; onClose: () => void }) {
   const { data, update } = useStore();
   const p = data.profile;
   const [notes, setNotes] = useState(p.notes);
-  const [amount, setAmount] = useState(p.money.amount ? String(p.money.amount) : '');
   const set = (fn: (p: Profile) => Profile) => update(setProfile(fn));
   let body: ReactNode = null;
   if (open === 'sobre')
@@ -512,7 +572,6 @@ export function QuickSheet({ open, onClose }: { open: QuickKey; onClose: () => v
       </div>
     );
   else if (open === 'dia') body = <MultiChips label="Dia a dia" options={DAY} value={p.day} onToggle={(v) => set((x) => ({ ...x, day: toggle(x.day, v) }))} />;
-  else if (open === 'livre') body = <MultiChips label="Tempo livre" options={strOpts(FREE)} value={[String(p.free)]} onToggle={(v) => set((x) => ({ ...x, free: Number(v) }))} />;
   else if (open === 'prefiro') body = <MultiChips label="Preferências" options={LIKES} value={p.likes} onToggle={(v) => set((x) => ({ ...x, likes: toggle(x.likes, v) }))} />;
   else if (open === 'areas')
     body = (
@@ -520,26 +579,6 @@ export function QuickSheet({ open, onClose }: { open: QuickKey; onClose: () => v
         <p className="muted small">Toque na ordem de importância. O primeiro é a prioridade.</p>
         <MultiChips label="Áreas" numbered options={AREAS} value={p.areas} onToggle={(v) => set((x) => ({ ...x, areas: toggle(x.areas, v) }))} />
       </>
-    );
-  else if (open === 'dinheiro')
-    body = (
-      <div className="stack-sm">
-        <div className="field">
-          <span className="field-label">Como está hoje</span>
-          <MultiChips label="Como está o dinheiro" options={MONEY} value={[p.money.challenge]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, challenge: x.money.challenge === v ? '' : (v as Profile['money']['challenge']) } }))} />
-        </div>
-        <div className="field">
-          <span className="field-label">Quero juntar para</span>
-          <MultiChips label="Juntar para" options={SAVE} value={[p.money.saveFor]} onToggle={(v) => set((x) => ({ ...x, money: { ...x.money, saveFor: x.money.saveFor === v ? '' : v, amount: x.money.saveFor === v || v === 'nada' ? null : x.money.amount } }))} />
-        </div>
-        {p.money.saveFor && p.money.saveFor !== 'nada' && (
-          <label className="field">
-            <span className="field-label">Quanto, mais ou menos (R$)</span>
-            <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} onBlur={() => set((x) => ({ ...x, money: { ...x.money, amount: parseAmount(amount) } }))} placeholder="Ex.: 3.000" />
-            {p.money.amount && <span className="field-hint">Guardando R$ 100 por semana, você chega a {formatMoney(p.money.amount)} em uns {Math.max(1, Math.ceil(p.money.amount / 100 / 4.33))} meses.</span>}
-          </label>
-        )}
-      </div>
     );
   else if (open === 'largar') body = <MultiChips label="Hábitos a largar" options={QUITS} value={p.quits} onToggle={(v) => set((x) => ({ ...x, quits: toggle(x.quits, v), noQuit: false }))} />;
   else if (open === 'cuidados') body = <MultiChips label="Limitações" options={LIMITS} value={p.limits} onToggle={(v) => set((x) => ({ ...x, limits: toggle(x.limits, v), noLimit: false }))} />;

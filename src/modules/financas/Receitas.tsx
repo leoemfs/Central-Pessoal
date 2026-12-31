@@ -9,6 +9,9 @@ import { formatDMY, formatMoney, formatMonth, todayISO } from '../../utils';
 import { Cabe } from '../../Cabe';
 import { ask, CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
+import { EscopoMenu } from '../../EscopoMenu';
+import { incomeScopes } from '../../escopo';
+import { useMenuList } from '../../PageMenu';
 import { CategorySheet } from './CategorySheet';
 import { plannedInMonth, savedInMonth } from '../../boxes';
 import { PaySheet } from './PaySheet';
@@ -192,29 +195,12 @@ export function ReceitasTab({ month }: { month: string }) {
   );
 }
 
-function IncomeScopeSheet({ mode, onPick, onClose }: { mode: 'edit' | 'delete'; onPick: (s: IncomeScope) => void; onClose: () => void }) {
-  return (
-    <Sheet title={mode === 'edit' ? 'O que deseja alterar?' : 'O que deseja excluir?'} onClose={onClose}>
-      <div className="scope-options">
-        <button type="button" onClick={() => onPick('one')}>
-          <strong>Somente este mês</strong>
-          <span className="muted small">{mode === 'edit' ? 'Os outros meses continuam iguais.' : 'Exclui só esta entrada.'}</span>
-        </button>
-        <button type="button" onClick={() => onPick('next')}>
-          <strong className={mode === 'delete' ? 'red' : undefined}>Este e os próximos meses</strong>
-          <span className="muted small">{mode === 'edit' ? 'Vale daqui para frente. Os meses que já entraram mantêm o valor.' : 'Encerra a entrada mensal a partir deste mês.'}</span>
-        </button>
-      </div>
-    </Sheet>
-  );
-}
-
 export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const { data, update } = useStore();
   const sourceOf = useSourceOf();
   const [editing, setEditing] = useState(false);
   const [receiving, setReceiving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const deleting = useMenuList<'delete'>();
   const inc = data.incomes.find((i) => i.id === id);
 
   useEffect(() => {
@@ -225,7 +211,7 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
 
   function remove(scope: IncomeScope) {
     update((d) => deleteIncome(d, id, scope));
-    setDeleting(false);
+    deleting.close();
     onClose();
   }
 
@@ -280,8 +266,8 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
           <button
             type="button"
             className="btn danger"
-            onClick={async () => {
-              if (inc.seriesId) setDeleting(true);
+            onClick={async (e) => {
+              if (inc.seriesId) deleting.open(e.currentTarget, 'delete');
               else if (await ask(`Excluir "${inc.description}"?`)) remove('one');
             }}
           >
@@ -291,7 +277,7 @@ export function IncomeDetail({ id, onClose }: { id: string; onClose: () => void 
       </Sheet>
 
       {editing && <IncomeForm editing={inc} onClose={() => setEditing(false)} />}
-      {deleting && <IncomeScopeSheet mode="delete" onPick={remove} onClose={() => setDeleting(false)} />}
+      {deleting.menu && <EscopoMenu excluir at={deleting.menu.at} opts={incomeScopes(true)} onPick={remove} onClose={deleting.dismiss} />}
       {receiving && (
         <PaySheet
           title="Marcar como recebido"
@@ -329,18 +315,22 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
   const balanceHint = useBalanceHint();
   const [sourceSheet, setSourceSheet] = useState(false);
   const [pending, setPending] = useState<IncomePatch | null>(null);
+  const scope = useMenuList<'edit'>();
   const [error, setError] = useState('');
 
   const src = sourceId ? sourceOf(sourceId) : null;
 
-  function submit() {
+  function submit(at: HTMLElement) {
     if (cents <= 0) return setError('Informe o valor.');
     if (!sourceId) return setError('Escolha a fonte.');
     if (!date) return setError('Informe a data.');
     const desc = description.trim() || src!.name;
     if (editing) {
       const patch: IncomePatch = { description: desc, sourceId, amount: cents / 100, date, ...(editing.voucherId ? {} : { accountId }) };
-      if (editing.seriesId) return setPending(patch);
+      if (editing.seriesId) {
+        setPending(patch);
+        return scope.open(at, 'edit');
+      }
       update((d) => editIncome(d, editing.id, patch, 'one'));
       return onClose();
     }
@@ -356,7 +346,7 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
         footer={
           <>
             {error && <p className="form-error">{error}</p>}
-            <button type="button" className="btn primary block" onClick={submit}>
+            <button type="button" className="btn primary block" onClick={(e) => submit(e.currentTarget)}>
               {editing ? 'Salvar alterações' : 'Salvar entrada'}
             </button>
           </>
@@ -412,13 +402,14 @@ export function IncomeForm({ editing, initialDate, preset, onClose }: { editing?
           onSaved={(c) => setSourceId(c.id)}
         />
       )}
-      {pending && editing && (
-        <IncomeScopeSheet
-          mode="edit"
-          onClose={() => setPending(null)}
-          onPick={(scope) => {
-            update((d) => editIncome(d, editing.id, pending, scope));
-            setPending(null);
+      {scope.menu && pending && editing && (
+        <EscopoMenu
+          at={scope.menu.at}
+          opts={incomeScopes(false)}
+          onClose={scope.dismiss}
+          onPick={(which) => {
+            update((d) => editIncome(d, editing.id, pending, which));
+            scope.close();
             onClose();
           }}
         />

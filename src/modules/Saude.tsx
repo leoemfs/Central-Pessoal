@@ -2,7 +2,8 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, goReplace, useSubAction } from '../router';
 import { useStore } from '../store';
-import { usePageMenu } from '../PageMenu';
+import { MenuList, usePageMenu } from '../PageMenu';
+import { MAIS } from '../vozHold';
 import type { Nap, SleepEntry, SleepFeel } from '../types';
 import { napBack, sleepBack } from '../desfazer';
 import { addDays as addDaysISO, formatDate, nowTime, relativeDay, todayISO, uid } from '../utils';
@@ -11,7 +12,7 @@ import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
 import { Cabe } from '../Cabe';
-import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
+import { afterClose, ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Habit, Medicine } from '../types';
 import {
@@ -64,7 +65,7 @@ export function useSaudeActions(route: ViewProps['route'], base: string) {
     <>
       {day && <SleepSheet day={day} onClose={() => setDay(null)} />}
       {nap && <NapSheet day={nap} onClose={() => setNap(null)} />}
-      {pickSource && <SourceSheet onClose={() => setPickSource(false)} onPick={(src) => { setPickSource(false); setPlan(newPlan(uid, src, new Date().toISOString())); }} />}
+      {pickSource && <SourceMenu onClose={() => setPickSource(false)} onPick={(src) => { setPickSource(false); afterClose(() => setPlan(newPlan(uid, src, new Date().toISOString()))); }} />}
       {plan && <PlanEditor initial={plan} onClose={() => setPlan(null)} />}
       {med && <MedSheet key={med.id} initial={med} onClose={() => setMed(null)} />}
       {appt && <ApptSheet key={appt.id} initial={appt} onClose={() => setAppt(null)} onRoutine={(r) => { setAppt(null); setRoutine(r); }} />}
@@ -648,22 +649,25 @@ export function SaudeHistorico() {
 const DOW = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const DOW_NAME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
-/** Escolher de onde vem o plano (muda só o rótulo e a dica). */
-function SourceSheet({ onClose, onPick }: { onClose: () => void; onPick: (s: DietSource) => void }) {
+/** O + à vista: o da barra de baixo no celular, o da tela no computador. */
+const botaoMais = () => [...document.querySelectorAll<HTMLElement>(MAIS)].find((e) => e.getClientRects().length > 0) ?? null;
+
+/** Escolher de onde vem o plano (muda só o rótulo e a dica), no menu pequeno colado no + (E95 parte 3). */
+function SourceMenu({ onClose, onPick }: { onClose: () => void; onPick: (s: DietSource) => void }) {
+  const [at] = useState(botaoMais);
   return (
-    <Sheet title="Novo plano de dieta" onClose={onClose}>
-      <p className="muted small">O app não monta dieta nem dá conselho: você escreve o plano.</p>
-      <div className="list">
-        <button type="button" className="row" onClick={() => onPick('nutri')}>
-          <span className="tile-icon small"><Icon name="user" size={18} /></span>
-          <span className="row-body"><span className="row-title">Da nutricionista</span><span className="row-meta">Copiar o plano pronto que você recebeu</span></span>
-        </button>
-        <button type="button" className="row" onClick={() => onPick('eu')}>
-          <span className="tile-icon small"><Icon name="edit" size={18} /></span>
-          <span className="row-body"><span className="row-title">Montei eu</span><span className="row-meta">Escrever as suas refeições</span></span>
-        </button>
-      </div>
-    </Sheet>
+    <MenuList
+      anchor={at}
+      view="origem"
+      label="Novo plano de dieta"
+      rows={[
+        { title: 'Novo plano de dieta' },
+        { text: 'O app não monta dieta nem dá conselho: você escreve o plano.' },
+        { icon: 'user', label: 'Da nutricionista', sub: 'Copiar o plano que você recebeu', run: () => onPick('nutri') },
+        { icon: 'edit', label: 'Montei eu', sub: 'Escrever as suas refeições', run: () => onPick('eu') },
+      ]}
+      onClose={onClose}
+    />
   );
 }
 
