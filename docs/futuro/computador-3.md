@@ -60,11 +60,13 @@ Modelo: `repasse-medico` (`src/ui/07-menu-abas.js`): cada tela aberta vira uma a
 | GPS, caminho e aquecimento da caminhada | **Só aparece em celular e tablet** |
 | Tamanho dos ícones, Guias (E110), menu e colunas recolhidos, Sempre à vista | **Só aparece no computador e no tablet deitado** |
 | Tema, Texturas avançadas (Vidro), grade ou lista, som das práticas | **Aparece nos dois, com um valor para cada grupo** |
-| Cor de destaque, estilo dos ícones, módulos à vista, notificações, inteligência, Dia livre, Diário, widgets do Início, PIN | **Igual em todos**, como hoje |
+| **Início** (pedido do Leonardo, 31/12): quais widgets, ordem, tamanho, cor e pilhas (`homeGrid`, e `cards.inicio` se ainda valer) | **Um Início para cada grupo**: arrumar no computador não muda o celular, e vice-versa. O conteúdo dos widgets segue o mesmo |
+| Cor de destaque, estilo dos ícones, módulos à vista, notificações, inteligência, Dia livre, Diário, PIN | **Igual em todos**, como hoje |
 
 - Ajuste que não vale ali some da página e da busca (`SETTING_ITEMS` já tem `desk`; falta o contrário). No pé da página: "Os ajustes da barra de baixo ficam no celular".
 - **Barras e navegação** no computador fica só com Montar o app e Guias.
 - **Dados:** campo novo com valor padrão em `normalize()`; na primeira vez, os dois grupos começam iguais ao que está valendo.
+- **Início:** widget novo aceito, tirado ou sugerido vale só no grupo em que foi feito; Configurações › Início mostra o do aparelho em uso. Conferir quem mais escreve em `homeGrid` (sugestões, montagem do app, `keepOldestStart` em `src/sync.ts`).
 
 ## C59 · Sincronização mais rápida (P/M, sem prévia) · ✅ pronto na v0.405.0
 **Medido** com dois aparelhos abertos e um Drive de mentira (0,3 s por pedido): antes, de 246 a 296 s; depois, **de 13 a 29 s**. Falta sentir no Google de verdade. O que segue é a análise de antes.
