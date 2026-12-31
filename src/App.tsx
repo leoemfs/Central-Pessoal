@@ -1,10 +1,10 @@
 import { abrirEscrever, EscreverLinha } from './EscreverLinha';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
 import { depoisDeTrocar } from './abrirTela';
-import { backDirect, canGoBack, getTrail, go, goReplace, navigate, useRoute, useSubAction, type Route } from './router';
+import { backDirect, canGoBack, getTrail, go, goReplace, moduleOfRoute, navigate, useRoute, useSubAction, type Route } from './router';
 import { sharedNow } from './compartilhado';
 import type { Compartilhado } from './guardar';
 import { GuardarSheet } from './Guardar';
@@ -17,8 +17,9 @@ import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { avisarVidro } from './vidro';
-import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
-import { Confirms, Icon, Sheet, Toasts, type IconName } from './ui';
+import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle, NivelDeCima } from './pageTitle';
+import { Guias } from './TelasAbertas';
+import { Confirms, Icon, NivelAcima, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
 import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from './nav';
 import { SearchSheet } from './Search';
@@ -607,7 +608,12 @@ export function App() {
       <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />
     </>
   );
-  const inHero = wide && !!headSlot && section.path === 'inicio';
+  // E110: com as Guias ligadas, a linha presa do topo existe também no Início, e o ⋮ fica nela.
+  const comGuias = noticeCol && data.settings.guias;
+  const inHero = wide && !!headSlot && section.path === 'inicio' && !comGuias;
+  // O caminho some: o nível de cima (o mesmo do topo do celular) vai para o título da tela.
+  const [nivelLabel, nivelTo] = !comGuias || section.path === 'inicio' ? [null, null] : innerTitle ? [innerParent, innerParentTo] : where?.page ? [where.module, moduleHomeTo] : settingsSub ? [section.label, 'ajustes'] : [null, null];
+  const nivel = useMemo(() => (nivelLabel ? { label: nivelLabel, to: nivelTo } : null), [nivelLabel, nivelTo]);
   // E74: « » recolhe o menu numa faixa fina só com ícones (escolha guardada).
   // E87: no tablet deitado, abrir o menu recolhe a coluna de Notificações, e vice-versa.
   const menuMini = tablet ? data.settings.midPanel !== 'menu' : data.settings.menuCollapsed;
@@ -686,16 +692,20 @@ export function App() {
           </div>
         )}
         <DeskHead>
-          <Crumbs />
+          {comGuias ? <Guias atual={moduleOfRoute(section.path)} /> : <Crumbs />}
           {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho (no Início, na do "Bom dia"). */}
           {!inHero && deskActions}
         </DeskHead>
         {inHero && createPortal(deskActions, headSlot)}
+        {/* Tela sem cabeçalho próprio (uma lista, um texto): o nível de cima fica numa linha solta (o CSS esconde nas outras). */}
+        {nivel && <p className="nivel-solto"><NivelAcima {...nivel} /></p>}
+        <NivelDeCima.Provider value={nivel}>
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <Suspense fallback={<div className="view-wait" aria-busy="true" />}>
             {showView && <Trancado on={FILTERED.has(section.path)}><View key={section.path} route={route} /></Trancado>}
           </Suspense>
         </ErrorBoundary>
+        </NivelDeCima.Provider>
       </main>
 
       <Trancado><SideCards /></Trancado>

@@ -89,6 +89,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto', dedo: true },
   { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir', dedo: true },
   { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões', dedo: true },
+  { page: 'barras', key: 'guias', label: 'Guias', words: 'abas telas abertas topo navegador caminho fechar', desk: true },
   { page: 'modulos', key: 'som', label: 'Som das práticas', module: 'nucleo', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
   { page: 'modulos', key: 'medidas', label: 'Mostrar peso e medidas', module: 'nucleo', words: 'saúde balança medição cintura esconder ocultar' },
   { page: 'modulos', key: 'gps', label: 'Medir a caminhada com GPS', module: 'nucleo', words: 'corrida trote km ritmo distância localização', dedo: true },

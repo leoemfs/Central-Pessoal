@@ -1,8 +1,8 @@
 import { paraMouse } from './mouse';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
-import { usePageTitle } from './pageTitle';
+import { NivelDeCima, usePageTitle } from './pageTitle';
 import { usePublishTab } from './openTab';
 import { ligarPilula, type Pilula } from './pilula';
 import { useVidro } from './vidro';
@@ -196,11 +196,15 @@ export function IconButton({ icon, label, onClick, tone, active, menu }: { icon:
  * some ao rolar para baixo e volta ao rolar para cima, junto com a barra de cima (igual em todos os módulos).
  */
 export function PageHeader({ title, subtitle, actions, tabs }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; tabs?: ReactNode }) {
+  const nivel = useContext(NivelDeCima);
   usePageTitle(typeof title === 'string' ? title : null); // E25: o topo mostra "Módulo / Tela" nas telas de dentro
   const header = (
     <header className="page-header">
       <div className="page-title">
-        <h1>{title}</h1>
+        <h1>
+          {nivel && nivel.label !== title && <NivelAcima {...nivel} />}
+          {title}
+        </h1>
         {subtitle && <p className="muted">{subtitle}</p>}
       </div>
       {actions && <div className="page-actions">{actions}</div>}
@@ -212,6 +216,16 @@ export function PageHeader({ title, subtitle, actions, tabs }: { title: ReactNod
       {header}
       {tabs}
     </StickyHead>
+  );
+}
+
+/** E110: "Finanças /", em cinza, antes do nome da tela (só com as Guias ligadas). */
+export function NivelAcima({ label, to }: { label: string; to: string | null }) {
+  return (
+    <span className="nivel">
+      {to ? <a href={`#/${to}`}>{label}</a> : label}
+      <span aria-hidden="true"> / </span>
+    </span>
   );
 }
 

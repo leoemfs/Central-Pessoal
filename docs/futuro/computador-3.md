@@ -1,6 +1,6 @@
 # Computador, 3ª fase (E108 a E111) e sincronização mais rápida (C59)
 
-**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** **E108 + E109 prontos na v0.406.0** (o que foi feito e as medidas estão em Feito, na Central). **E111 pronto na v0.407.0.** Próximo: E110.
+**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** **E108 + E109 prontos na v0.406.0** (o que foi feito e as medidas estão em Feito, na Central). **E111 pronto na v0.407.0.** **E110 pronto na v0.408.0.**
 **Antes disto:** a moldura ([`telas-grandes.md`](telas-grandes.md)) e as janelas, o toque e o texto longo ([`telas-grandes-2.md`](telas-grandes-2.md)).
 
 ## Como foi medido (31/12, v0.403.0)
@@ -37,10 +37,10 @@ Com dados de verdade piora: nos prints, Preços tem 159 produtos e Evolução, 2
 ## E109 · Linha do caminho presa no topo, no computador (P, pronto na v0.406.0)
 Hoje, "Início › Evolução" e o ⋮ (`.desk-head` em `src/App.tsx`) somem ao rolar. **Proposta:** a linha fica presa no topo, com o mesmo fundo das barras (sólido, Fosco ou Vidro). O bloco de abas e mês, que já prende, passa a ficar logo abaixo. Conferir o que já prende no topo: barra do editor do Notebook e caixa da lista de mercado.
 
-## E110 · Guias no computador e no tablet deitado (M, prévia navegável recomendada)
+## E110 · Guias no computador e no tablet deitado (M, prévia navegável aprovada, pronto na v0.408.0)
 Modelo: `repasse-medico` (`src/ui/07-menu-abas.js`): cada tela aberta vira uma aba no topo; × fecha; Início fixo; no máximo 8 (a mais antiga fecha sozinha); lembradas no navegador; ir para uma tela já aberta só ativa a aba dela.
 
-**Proposta para o MyKhaos:**
+**Aprovado em 31/12: uma guia por módulo** ([prévia](https://claude.ai/artifact/WJtyHNCY6A7bsSqeAqcHjo)). Como ficou:
 - Chave **Guias** em Configurações › Barras e navegação, **desligada** no começo, só a partir de 1000 px. No celular, segue o Multijanelas.
 - Ligada, as guias ocupam o lugar do caminho, na linha presa do E109, com o ⋮ no fim: `[Início] [Finanças ×] [Notas ×]`. O nível de cima vai para o título da tela ("Finanças / Orçamento").
 - **Uma guia por módulo**, abrindo onde a pessoa parou. É o que o Multijanelas já guarda (`recentScreens` e `forgetRecent`, em `src/router.ts`), e evita 15 guias abertas. O repasse abre uma por tela; a prévia mostra as duas.
@@ -94,4 +94,4 @@ Jornada, avisos e widgets: nada muda. Afeta: todas as telas no computador (E108,
 1. ✅ **C59**, junto do que faltava do pacote 1 (M26 e C58): v0.405.0.
 2. ✅ **E108 + E109**: v0.406.0.
 3. ✅ **E111**: v0.407.0.
-4. **E110**, com prévia navegável antes de construir.
+4. ✅ **E110**: v0.408.0.

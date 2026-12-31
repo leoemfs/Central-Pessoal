@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.408.0', date: '31/12', items: [
+    '**Guias no computador e no tablet deitado:** as telas abertas ficam no topo, como num navegador, uma por módulo e cada uma **onde você parou**. O **×** (ou o botão do meio do mouse) fecha, e **Alt + 1 a 8** troca. Começa desligado: ligue em **Configurações › Barras e navegação › Guias**.',
+  ] },
   { version: '0.407.0', date: '31/12', items: [
     '**Ajustes por aparelho:** o **computador** agora guarda os dele, e o **celular e o tablet**, os deles: **Tema**, **Texturas avançadas**, ver em **grade ou lista** e **Som das práticas**. Mudar num não muda o outro.',
     '**Um Início para cada um:** arrume os widgets no computador (quais, ordem, tamanho, cor e pilhas) sem mexer no Início do celular, e vice-versa. O conteúdo dos widgets continua o mesmo.',

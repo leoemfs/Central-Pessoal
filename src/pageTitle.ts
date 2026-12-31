@@ -1,4 +1,7 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { createContext, useEffect, useSyncExternalStore } from 'react';
+
+/** E110: com as Guias ligadas não há caminho: o nível de cima vai para o título da tela ("Finanças / Contas"). */
+export const NivelDeCima = createContext<{ label: string; to: string | null } | null>(null);
 
 /**
  * E25: nome da tela de dentro do módulo, para o topo mostrar "Módulo / Tela" (no máximo dois níveis).
