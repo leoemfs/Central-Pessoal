@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { useEffect, useMemo, useState } from 'react';
 import { useSwipeMonth } from '../useSwipeMonth';
 import type { ViewProps } from '../App';
@@ -210,7 +211,7 @@ export function Agenda({ route }: ViewProps) {
               <span><i className="mark-task" /> Tarefa</span>
               <span><i className="mark-bill" /> Conta a pagar</span>
             </div>
-            <p className="muted small" style={{ marginTop: 6 }}>Toque num dia para ver tudo o que acontece nele.</p>
+            <p className="muted small" style={{ marginTop: 6 }}>{MOUSE ? 'Clique' : 'Toque'} num dia para ver tudo o que acontece nele.</p>
           </section>
           <section className="card">
             <div className="card-head">

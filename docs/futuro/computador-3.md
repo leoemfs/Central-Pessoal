@@ -1,13 +1,13 @@
 # Computador, 3ª fase (E108 a E111) e sincronização mais rápida (C59)
 
-**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** O Leonardo aprovou a ordem recomendada em 31/12: próximo é E108 + E109.
+**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** **E108 + E109 prontos na v0.406.0** (o que foi feito e as medidas estão em Feito, na Central). Próximo: E111.
 **Antes disto:** a moldura ([`telas-grandes.md`](telas-grandes.md)) e as janelas, o toque e o texto longo ([`telas-grandes-2.md`](telas-grandes-2.md)).
 
 ## Como foi medido (31/12, v0.403.0)
 As telas do app a 1920 × 940, com os dois menus abertos e dados fictícios (os do robô da vistoria), sem mudar nada. "Vazio" = quanto uma coluna termina antes da outra.
 Com dados de verdade piora: nos prints, Preços tem 159 produtos e Evolução, 22 metas.
 
-## E108 · Telas que ficam estranhas no computador (M, prévia simples)
+## E108 · Telas que ficam estranhas no computador (M, pronto na v0.406.0)
 **Causa única:** a peça das 2 colunas (`src/Cols.tsx`, `placeCols` em `src/cols.ts`) põe cada cartão na coluna mais curta. Quando uma tela tem 2 ou 3 cartões pequenos e **uma lista comprida**, a lista desce sozinha de um lado e o outro fica vazio.
 
 | Tela | Vazio | O que sobra sozinho |
@@ -34,7 +34,7 @@ Com dados de verdade piora: nos prints, Preços tem 159 produtos e Evolução, 2
 - **Abas esticadas** na largura toda com 2 ou 3 opções (Evolução, Rotinas, Carreira, Listas). Proposta: tamanho do conteúdo, à esquerda.
 - **Textos de dedo** ("toque", "segure", "deslize"): Ideias, Arquivados, Guardados, Visitas, Agenda, Despejar, Barras. Proposta: "clique", e sem gesto que o mouse não tem.
 
-## E109 · Linha do caminho presa no topo, no computador (P, junto do E108)
+## E109 · Linha do caminho presa no topo, no computador (P, pronto na v0.406.0)
 Hoje, "Início › Evolução" e o ⋮ (`.desk-head` em `src/App.tsx`) somem ao rolar. **Proposta:** a linha fica presa no topo, com o mesmo fundo das barras (sólido, Fosco ou Vidro). O bloco de abas e mês, que já prende, passa a ficar logo abaixo. Conferir o que já prende no topo: barra do editor do Notebook e caixa da lista de mercado.
 
 ## E110 · Guias no computador e no tablet deitado (M, prévia navegável recomendada)
@@ -90,6 +90,6 @@ Jornada, avisos e widgets: nada muda. Afeta: todas as telas no computador (E108,
 
 ## Ordem recomendada
 1. ✅ **C59**, junto do que faltava do pacote 1 (M26 e C58): v0.405.0.
-2. **E108 + E109**, com prévia simples.
+2. ✅ **E108 + E109**: v0.406.0.
 3. **E111**.
 4. **E110**, com prévia navegável antes de construir.

@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { EscreverLinha } from '../EscreverLinha';
 import { Cols } from '../Cols';
 import { useEffect, useRef, useState } from 'react';
@@ -522,7 +523,7 @@ export function DespejarPage({ route }: ViewProps) {
               );
             })}
           </ul>
-          <p className="muted small ds-count">Toque no texto para outros destinos. Deslize para excluir.</p>
+          <p className="muted small ds-count">{MOUSE ? 'Clique no texto para outros destinos ou para excluir.' : 'Toque no texto para outros destinos. Deslize para excluir.'}</p>
         </>
       )}
       {pop.menu && open && (
@@ -593,13 +594,13 @@ export function TravasPage({ route }: ViewProps) {
           <Bars list={periods} />
         </section>
       )}
-      <section className="card ds-pattern">
+      <section className="card ds-pattern" data-lista>
         {list.length === 0 ? (
           <Empty>Nada marcado neste mês. Quando algo travar, "Não agora" pergunta o motivo e ele aparece aqui, só para você se entender.</Empty>
         ) : (
           <>
             <h2>Dia a dia</h2>
-            <ul className="list">
+            <ul className="list duas-pc">
               {list.map((b) => (
                 <li key={b.id} className="row">
                   <span className="row-body">

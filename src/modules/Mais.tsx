@@ -1,3 +1,4 @@
+import { MOUSE, paraMouse } from '../mouse';
 import { SECTIONS } from '../App';
 import { useStore } from '../store';
 import type { AppData } from '../types';
@@ -203,7 +204,7 @@ export function MaisPanel({ editing = false }: { editing?: boolean }) {
     <>
       {editing && (
         <>
-          <p className="muted small mais-edit-hint">{pick ? 'Agora toque no espaço da barra que vai trocar.' : 'Toque num módulo para pôr na barra. Para mudar a ordem, segure e arraste (com ou sem o lápis). Toque no lápis de novo para terminar.'}</p>
+          <p className="muted small mais-edit-hint">{pick ? paraMouse('Agora toque no espaço da barra que vai trocar.') : MOUSE ? 'Clique num módulo para pôr na barra. Para mudar a ordem, arraste o módulo. Clique no lápis de novo para terminar.' : 'Toque num módulo para pôr na barra. Para mudar a ordem, segure e arraste (com ou sem o lápis). Toque no lápis de novo para terminar.'}</p>
           <div className="mg-slots" role="group" aria-label="Espaços da barra de baixo">
             {favs.map((f, i) => (
               <button key={f.id} type="button" className={`mg-slot${pick ? ' armed' : ''}`} disabled={!pick || FAVORITABLE.every((x) => x.id !== pick)} aria-label={`Espaço ${i + 1}: ${f.label}`} onClick={() => toSlot(i)}>
@@ -248,7 +249,7 @@ export function Guardados() {
       <PageHeader title="Guardados" />
       <p className="muted small" style={{ marginTop: 0 }}>
         {starter
-          ? 'Módulos que não estão no seu menu. Toque no nome para conhecer e em Ligar para pôr no menu. Nada do que você registrar se perde.'
+          ? paraMouse('Módulos que não estão no seu menu. Toque no nome para conhecer e em Ligar para pôr no menu. Nada do que você registrar se perde.')
           : 'Módulos desligados. Continuam abrindo normalmente, com tudo o que você já registrou. "Trazer de volta" põe o módulo à vista de novo.'}
       </p>
       {kept.length === 0 ? (

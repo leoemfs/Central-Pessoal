@@ -2034,7 +2034,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
           </button>
         </section>
       )}
-      <section className="card">
+      <section className="card" data-lista>
         <div className="card-head">
           <h2>Produtos</h2>
           <span className="muted small">{products.length}</span>
@@ -2042,7 +2042,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
         {products.length === 0 ? (
           <Empty>{isMarket ? 'Anote preços no mercado: o app compara por kg, litro ou unidade e mostra onde e qual marca sai mais barato.' : `Anote preços de ${catObj?.name.toLowerCase() ?? 'produtos'} em lojas diferentes: o app mostra onde sai mais barato.`}</Empty>
         ) : (
-          <ul className="list">
+          <ul className="list duas-pc">
             {products.map((p) => {
               const b = bestPrice(data, p.id, undefined, latest);
               const n = data.prices.filter((x) => data.variants.some((v) => v.id === x.variantId && v.productId === p.id)).length;

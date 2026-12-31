@@ -35,6 +35,8 @@
   --sidebar-w: 248px;
   /* E89: a mesma largura do meio em todas as telas do computador. Tela nova não muda este valor. */
   --mid-w: 1180px;
+  /* E109: altura da linha do caminho presa no topo do computador; o que mais prende no topo soma isto. */
+  --cam: 0px;
   /* E35.2: coluna "Sempre à vista" (janela de 1280 px ou mais). */
   --quick-w: 300px;
   --tabbar-h: 64px;
@@ -2221,7 +2223,7 @@ li.drag-float {
 /* A barra das marcadas: no celular, no lugar da barra de cima; no computador, por cima das fichas, sem empurrar a lista. */
 .sel-bar {
   position: sticky;
-  top: 10px;
+  top: calc(10px + var(--cam));
   z-index: 16;
   display: flex;
   align-items: center;
@@ -4602,7 +4604,7 @@ h2.left {
 }
 @media (min-width: 900px) {
   .sticky-head {
-    top: 0;
+    top: var(--cam);
     padding-top: 10px;
   }
   .bars-hidden .sticky-head {
@@ -5154,7 +5156,7 @@ a.row {
 }
 @media (min-width: 900px) {
   .editbar {
-    top: 10px;
+    top: calc(10px + var(--cam));
   }
 }
 
@@ -6281,7 +6283,7 @@ a.row {
   }
   .v-notebook > .ed-bar,
   .bars-hidden .v-notebook > .ed-bar {
-    top: 12px;
+    top: calc(12px + var(--cam));
   }
 }
 .ed-colors {
@@ -7525,8 +7527,9 @@ button.row:disabled {
   box-shadow: 0 -8px 0 var(--bg), 0 6px 0 var(--bg), -16px 0 0 var(--bg), 16px 0 0 var(--bg);
 }
 @media (min-width: 900px) {
-  .market-add {
-    top: 0;
+  .market-add,
+  .bars-hidden .market-add {
+    top: var(--cam);
   }
 }
 
@@ -22469,6 +22472,7 @@ body.bar-labels .voz-plus {
 .cols2.on > .habits,
 .cols2.on > .stack:not(.junto),
 .cols2.on > .cards-list,
+.cols2.on > .feed,
 .cols2.on > .grid-2 {
   display: contents;
 }
@@ -22515,8 +22519,8 @@ body.bar-labels .voz-plus {
 /* Apoio que acompanha a rolagem (Exportar); mais alto que a tela, rola por dentro. */
 .cols2.apoio.on > .cols-stick {
   position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
+  top: calc(16px + var(--cam) + var(--cabeca, 0px));
+  max-height: calc(100vh - 32px - var(--cam) - var(--cabeca, 0px));
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -22531,45 +22535,6 @@ body.bar-labels .voz-plus {
     break-inside: avoid;
   }
 }
-/* E89: conteúdo à esquerda e apoio à direita (Diário). No celular, os invólucros não têm caixa. */
-.lado,
-.lado-in,
-.lado-apoio {
-  display: contents;
-}
-@media (min-width: 900px) {
-  .lado {
-    display: block;
-    container-type: inline-size;
-  }
-  .lado-in,
-  .lado-apoio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
-  .lado-apoio:empty {
-    display: none;
-  }
-  @container (min-width: 880px) {
-    .lado-in:has(> .lado-apoio:not(:empty)) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
-      align-items: start;
-    }
-    .lado-in > .feed {
-      grid-column: 1;
-      grid-row: 1;
-      min-width: 0;
-    }
-    .lado-in > .lado-apoio {
-      grid-column: 2;
-      grid-row: 1;
-    }
-  }
-}
-
 /* M6: fichas de treino próprias */
 .fc-group {
   margin: 14px 0 8px;
@@ -23445,7 +23410,7 @@ body.bar-labels .voz-plus {
 }
 .nbx-side {
   position: sticky;
-  top: 12px;
+  top: calc(12px + var(--cam));
   max-height: calc(100vh - var(--nbx-y, 12px) - max(12px, var(--nbx-end, 0px)));
 }
 .nbx-top {
@@ -25750,4 +25715,107 @@ html.ios :is(input[type='date'], input[type='time'], input[type='month'], input[
 html.ios input::-webkit-date-and-time-value {
   margin: 0;
   text-align: left;
+}
+
+/* ---------- E108 e E109: telas do computador (31/12) ---------- */
+@media (min-width: 900px) {
+  /* E109: a linha do caminho e o ⋮ ficam presos no topo. No Início não há linha, então nada muda lá. */
+  .main:has(> .desk-head:not(:empty)) {
+    --cam: 52px;
+  }
+  html:has(.main > .desk-head:not(:empty)) {
+    scroll-padding-top: 52px;
+  }
+  .desk-head {
+    position: sticky;
+    top: 0;
+    z-index: 14;
+    min-height: 52px;
+    margin: -8px 0;
+  }
+  /* Uma linha só: nome comprido termina em reticências, para a altura ser sempre a mesma. */
+  .desk-head > .crumbs {
+    flex-wrap: nowrap;
+    margin-bottom: 0;
+    padding-left: 4px;
+    margin-left: -4px;
+    overflow: hidden;
+  }
+  .desk-head .crumb-item > :is(a, b) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .desk-head .crumb-item:first-child {
+    flex: none;
+  }
+  .desk-head .crumb-item a {
+    margin: 0;
+  }
+  /* O mesmo fundo do bloco de abas e mês, que gruda logo abaixo (sólido, Fosco ou Vidro). */
+  .desk-head.stuck::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -24px;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--border);
+  }
+  .main:has(> .sticky-head.stuck) > .desk-head.stuck::before {
+    border-bottom-color: transparent;
+  }
+  body.glass-vidro .desk-head.stuck::before {
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    border: 0;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  /* E108: itens da lista comprida em 2 colunas (de cima para baixo), quando cabem. */
+  .duas-pc:has(> :nth-child(4)) {
+    display: block;
+    columns: 2 400px;
+    column-gap: 32px;
+  }
+  .duas-pc > * {
+    break-inside: avoid;
+  }
+  /* Cartões dentro da lista: lado a lado, quantos couberem. */
+  .grade-pc {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 10px 24px;
+    align-items: start;
+  }
+  /* Metas em grade: 4 por linha na moldura cheia. */
+  .list-grid.quatro-pc {
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  }
+
+  /* E108: abas do topo no tamanho do texto, à esquerda. */
+  .sticky-head > .segmented {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .sticky-head > .segmented button {
+    padding-inline: 22px;
+  }
+  /* E108: botão do tamanho do texto, com um mínimo (janelas, coluna do lado e Jornada seguem como estão). */
+  .main .btn.block:not([data-apoio] *, [class*='jn-'] *) {
+    display: flex;
+    width: fit-content;
+    min-width: 200px;
+    max-width: 100%;
+  }
+  .main .fo-btns > .btn:not([data-apoio] *),
+  .main .btn-row > .btn:not([data-apoio] *, [class*='jn-'] *) {
+    flex: 0 1 auto;
+    min-width: 140px;
+  }
+  .main .btn-row > .btn.small:not([data-apoio] *, [class*='jn-'] *) {
+    min-width: 0;
+  }
 }

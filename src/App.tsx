@@ -257,6 +257,18 @@ function Crumbs() {
   );
 }
 
+/** E109: a linha do caminho, presa no topo do computador. O fundo só aparece depois de rolar. */
+function DeskHead({ children }: { children: ReactNode }) {
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const check = () => setStuck(window.scrollY > 24);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+  return <div className={`desk-head desk-only${stuck ? ' stuck' : ''}`}>{children}</div>;
+}
+
 /** Módulo de um item do menu (para a cor do ícone no Colorido e no Flat). */
 const navMod = (to?: string) => (to ? (moduleOf(to) ?? to.split('/')[0]) : undefined);
 
@@ -673,11 +685,11 @@ export function App() {
               : 'Não foi possível salvar neste aparelho. Exporte um backup em Configurações agora.'}
           </div>
         )}
-        <div className="desk-head desk-only">
+        <DeskHead>
           <Crumbs />
           {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho (no Início, na do "Bom dia"). */}
           {!inHero && deskActions}
-        </div>
+        </DeskHead>
         {inHero && createPortal(deskActions, headSlot)}
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <Suspense fallback={<div className="view-wait" aria-busy="true" />}>

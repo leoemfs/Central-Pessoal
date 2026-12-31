@@ -110,7 +110,7 @@ export function RotinasPage({ route }: ViewProps) {
           />
         }
       />
-      <Cols key={tab}>{tab === 'hoje' ? <TodayTab onEdit={setEditing} /> : tab === 'semana' ? <WeekTab /> : <ModelsTab onEdit={setEditing} onNew={() => setEditing(newModel())} />}</Cols>
+      <Cols key={tab} apoio={tab === 'hoje' ? 'pc' : false}>{tab === 'hoje' ? <TodayTab onEdit={setEditing} /> : tab === 'semana' ? <WeekTab /> : <ModelsTab onEdit={setEditing} onNew={() => setEditing(newModel())} />}</Cols>
       {editing && <ModelSheet model={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -174,7 +174,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
 
   return (
     <>
-      <section className="card raised">
+      <section className="card raised" data-apoio>
         <div className="toggle-row">
           <div>
             <strong>{model ? model.name : 'Sem modelo hoje'}</strong>
@@ -216,7 +216,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
       </section>
 
       {light && (
-        <section className="card routine-light" aria-label="Começo leve">
+        <section className="card routine-light" data-apoio aria-label="Começo leve">
           <div className="card-head">
             <h2>Começo leve</h2>
             <span className="muted small">{lightDaysLeft(r, today) === 1 ? 'último dia' : `faltam ${lightDaysLeft(r, today)} dias`}</span>
@@ -247,7 +247,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
       )}
 
       {during.length > 0 && (
-        <section className="card">
+        <section className="card cols-stick" data-apoio>
           <div className="card-head">
             <h2>Durante o dia</h2>
             <span className="muted small">sem horário</span>

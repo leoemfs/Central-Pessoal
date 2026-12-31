@@ -1,3 +1,4 @@
+import { Cols } from '../Cols';
 import { EscreverLinha } from '../EscreverLinha';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ViewProps } from '../App';
@@ -203,13 +204,10 @@ export function Diario({ route }: ViewProps) {
 
       {guide && <DiarioGuideSheet onClose={() => setGuide(false)} />}
 
-      {/* E89: em tela grande, os registros ficam à esquerda e o apoio (guia e Esta semana) à direita. */}
-      <div className="lado">
-      <div className="lado-in">
-      <div className="lado-apoio">
+      {/* E108: no computador, "Esta semana" vira uma faixa em cima e os registros vão em 2 colunas. */}
+      <Cols pc>
         {!searching && <DiarioGuideCard />}
         {cards.length > 0 && <CardScreen screen="diario" cards={cards} />}
-      </div>
 
       <div className="feed">
         {searching && q && visible.length === 0 && <Empty>Nenhum registro encontrado.</Empty>}
@@ -266,8 +264,7 @@ export function Diario({ route }: ViewProps) {
 
         {!searching && visible.length === 0 && <Empty>{tagFilter ? `Nenhum registro de ${tagFilter.toLowerCase()} em ${formatMonth(month).toLowerCase()}.` : `Nenhum registro em ${formatMonth(month).toLowerCase()}. Toque em + para escrever.`}</Empty>}
       </div>
-      </div>
-      </div>
+      </Cols>
 
       {menu && (
         <Sheet title="Adicionar no Diário" onClose={() => setMenu(false)}>
@@ -781,7 +778,7 @@ function WeekCard({ entries, today }: { entries: JournalEntry[]; today: string }
   const r = data.settings.journalRhythm;
   const rhythm = r.mode === 'semana' ? `${Math.min(done, r.perWeek)} de ${r.perWeek} no seu ritmo` : `${done} ${done === 1 ? 'dia escrito' : 'dias escritos'} nesta semana`;
   return (
-    <section className="card raised journal-week">
+    <section className="card raised journal-week" data-full>
       <div className="card-head">
         <h2>Esta semana</h2>
         <a className="link" href="#/objetivos/revisoes">

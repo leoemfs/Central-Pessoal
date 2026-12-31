@@ -130,9 +130,9 @@ export function ObjetivosPage({ route, tabs }: ViewProps & { tabs?: ReactNode })
         </div>
       </section>
 
-      <section className="card">
+      <section className="card" data-lista>
         {shown.length ? (
-          <ul className={view.cls}>{shown.map((g) => <GoalRow key={g.id} g={g} onOpen={openGoal} />)}</ul>
+          <ul className={`${view.cls} ${view.grid ? 'quatro-pc' : 'duas-pc'}`}>{shown.map((g) => <GoalRow key={g.id} g={g} onOpen={openGoal} />)}</ul>
         ) : (
           <Empty>
             {current.length

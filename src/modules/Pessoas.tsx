@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { useEffect, useRef, useState } from 'react';
 import type { ViewProps } from '../App';
 import { cleanAddress, go, useSubAction } from '../router';
@@ -197,7 +198,7 @@ export function VisitasPage({ route }: ViewProps) {
           </ul>
         </section>
       )}
-      <section className="card">
+      <section className="card" data-lista>
         {list.length ? (
           <ul className="duas list">
             {list.map((p) => {
@@ -230,7 +231,7 @@ export function VisitasPage({ route }: ViewProps) {
         ) : (
           <Empty>Aqui você marca quando viu ou falou com alguém. Quem está há mais tempo sem contato aparece primeiro.</Empty>
         )}
-        {list.length > 0 && <p className="muted small" style={{ marginTop: 8 }}>Toque em "Vi" ou "Falei" quando encontrar ou falar com alguém hoje. Na ficha da pessoa você escolhe de quanto em quanto tempo quer ter contato e marca uma visita.</p>}
+        {list.length > 0 && <p className="muted small" style={{ marginTop: 8 }}>{MOUSE ? 'Clique' : 'Toque'} em "Vi" ou "Falei" quando encontrar ou falar com alguém hoje. Na ficha da pessoa você escolhe de quanto em quanto tempo quer ter contato e marca uma visita.</p>}
       </section>
       </Cols>
       {sheet}

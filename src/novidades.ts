@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.406.0', date: '31/12', items: [
+    '**Telas do computador sem lado vazio:** em **Metas, Perfil, Humor, Travas, Carreira, Visitas, Preços** e nas **Configurações**, os cartões pequenos ficam em cima e a lista comprida vai embaixo, na largura toda, em colunas. No **Diário**, "Esta semana" virou uma faixa em cima e os registros ficam em 2 colunas. Em **Rotinas**, "Durante o dia" fica ao lado e acompanha a rolagem.',
+    '**Caminho sempre à vista no computador:** "Início › Evolução" e o **⋮** ficam presos no topo ao rolar.',
+    '**Botões e abas no computador** ficam do tamanho do texto, e os textos falam em **clicar**.',
+  ] },
   { version: '0.405.0', date: '31/12', items: [
     '**Sincronização mais rápida:** com o app aberto nos dois aparelhos, o que você muda em um aparece no outro **em menos de meio minuto** (antes, até 5 minutos). Fotos e Google Agenda vão logo depois, sem segurar o resto.',
     '**Listas:** nas listas de **compras** e nas **listas comuns**, a caixa de adicionar agora fica **no topo** e continua à vista ao rolar, como na lista de mercado.',
