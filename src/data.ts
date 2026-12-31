@@ -1,3 +1,4 @@
+import { PC_SOURCES } from './aparelho.ts';
 import { BEFORE_NEWS, LATEST } from './novidades.ts';
 import type { AccountTransfer, AppData, Category, DayPeriod, Expense, Habit, HabitKind, Income, PracticeSession, RitualAnswer } from './types.ts';
 import { defaultWalkPrefs, normalizeWalkPrefs } from './walk.ts';
@@ -194,6 +195,33 @@ export function mergeHidden(hidden: string[], migrating: boolean, migratingEvo =
 /** E81 Saúde: o Sono entra ao lado da Água uma vez só (`sonoWidget` marca que já entrou). */
 const sonoOnce = (g: ReturnType<typeof normalizeGrid>, done: boolean) => (done ? g : sonoIntoGrid(g));
 
+const fixHints = (x: unknown) => strings(x).filter((i) => i === 'nucleo' || i === 'remedios');
+const fixAsList = (x: unknown) => (['metas', 'pessoas', 'notebooks'] as const).filter((i) => strings(x).includes(i));
+const fixAsGrid = (x: unknown) => (['contas', 'cartoes', 'caixinhas', 'listas', 'grandes', 'ciclos', 'vagas'] as const).filter((i) => strings(x).includes(i));
+
+/** E111: os ajustes do computador. O que falta fica faltando de propósito: `separar` (aparelho.ts) completa com o que está valendo. */
+function normalizePc(s: Record<string, unknown>): Partial<AppData['settings']> {
+  const out: Partial<AppData['settings']> = {};
+  if (s.pcTheme !== undefined) out.pcTheme = s.pcTheme === 'light' || s.pcTheme === 'system' ? s.pcTheme : 'dark';
+  if (s.pcFrostedGlass !== undefined) out.pcFrostedGlass = s.pcFrostedGlass === true;
+  if (s.pcGlassMode !== undefined) out.pcGlassMode = s.pcGlassMode === 'vidro' ? 'vidro' : 'fosco';
+  if (s.pcAsList !== undefined) out.pcAsList = fixAsList(s.pcAsList);
+  if (s.pcAsGrid !== undefined) out.pcAsGrid = fixAsGrid(s.pcAsGrid);
+  if (s.pcNotesView !== undefined) out.pcNotesView = s.pcNotesView === 'lista' ? 'lista' : 'grade';
+  if (s.pcPracticeView !== undefined) out.pcPracticeView = s.pcPracticeView === 'lista' ? 'lista' : 'grade';
+  if (s.pcPracticeSound !== undefined) out.pcPracticeSound = s.pcPracticeSound === 'sino' || s.pcPracticeSound === 'silencio' ? s.pcPracticeSound : 'voz';
+  if (s.pcHomeGrid !== undefined) out.pcHomeGrid = normalizeGrid(s.pcHomeGrid);
+  if (s.pcWidgetHints !== undefined) out.pcWidgetHints = fixHints(s.pcWidgetHints);
+  if (s.pcInicio !== undefined) out.pcInicio = normalizeLayouts({ inicio: s.pcInicio }).inicio ?? { order: [], hidden: [] };
+  return out;
+}
+
+/** Um aparelho na versão antiga tira os campos do computador, mas deixa as datas: sem o campo, a data dele não vale. */
+function pcStamps(stamps: Record<string, string>, s: Record<string, unknown>): Record<string, string> {
+  for (const [pc] of PC_SOURCES) if (s[pc] === undefined) delete stamps[`@settings.${pc}`];
+  return stamps;
+}
+
 export function normalize(raw: unknown): AppData {
   const r = isRec(raw) ? raw : {};
   const base = emptyData();
@@ -236,9 +264,10 @@ export function normalize(raw: unknown): AppData {
       // N16: quem já usava o app ganha o widget Tempo no topo, uma vez (antes de existir o ajuste do Tempo).
       // E81 Saúde: o Sono entra logo depois da Água (o antigo cartão de Saúde), uma vez.
       homeGrid: rotinaIntoGrid(sonoOnce(settings.weather === undefined ? tempoIntoGrid(normalizeGrid(settings.homeGrid)) : normalizeGrid(settings.homeGrid), settings.sonoWidget === true), settings.rotinaWidget === true),
+      ...normalizePc(settings),
       sonoWidget: true,
       rotinaWidget: true,
-      widgetHints: strings(settings.widgetHints).filter((x) => x === 'nucleo' || x === 'remedios'),
+      widgetHints: fixHints(settings.widgetHints),
       barLayout: settings.barLayout === 'lado' || settings.barLayout === 'centro' ? settings.barLayout : 'fixo',
       tapToFavorites: settings.tapToFavorites !== false,
       moduleTools: normalizeModuleTools(settings.moduleTools),
@@ -299,8 +328,8 @@ export function normalize(raw: unknown): AppData {
       billsOrder: settings.billsOrder === 'tarde' ? 'tarde' : 'cedo',
       notesView: settings.notesView === 'lista' ? 'lista' : 'grade',
       practiceView: settings.practiceView === 'lista' ? 'lista' : 'grade',
-      asList: (['metas', 'pessoas', 'notebooks'] as const).filter((x) => strings(settings.asList).includes(x)),
-      asGrid: (['contas', 'cartoes', 'caixinhas', 'listas', 'grandes', 'ciclos', 'vagas'] as const).filter((x) => strings(settings.asGrid).includes(x)),
+      asList: fixAsList(settings.asList),
+      asGrid: fixAsGrid(settings.asGrid),
       journalMemoHiddenOn: typeof settings.journalMemoHiddenOn === 'string' ? settings.journalMemoHiddenOn : '',
       freeDayOn: normalizeFreeOn(settings.freeDayOn, normalizeLayouts(settings.cards), Object.keys(r).length === 0),
       freeCardHiddenOn: typeof settings.freeCardHiddenOn === 'string' ? settings.freeCardHiddenOn : '',
@@ -345,7 +374,7 @@ export function normalize(raw: unknown): AppData {
     workoutGoal: typeof r.workoutGoal === 'number' && Number.isFinite(r.workoutGoal) ? Math.min(7, Math.max(1, Math.round(r.workoutGoal))) : 3,
     exerciseVideos: isRec(r.exerciseVideos) ? Object.fromEntries(Object.entries(r.exerciseVideos).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {},
     deleted: strMap(r.deleted),
-    stamps: strMap(r.stamps),
+    stamps: pcStamps(strMap(r.stamps), settings),
     legacy: Object.keys(discarded).length ? { ...legacy, descartados: mergeDiscarded(legacy.descartados, discarded) } : legacy,
   };
   // M92: toda etiqueta usada está na lista (uma nota de outro aparelho pode trazer uma nova).

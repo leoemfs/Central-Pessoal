@@ -1,6 +1,6 @@
 # Computador, 3ª fase (E108 a E111) e sincronização mais rápida (C59)
 
-**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** **E108 + E109 prontos na v0.406.0** (o que foi feito e as medidas estão em Feito, na Central). Próximo: E111.
+**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** **E108 + E109 prontos na v0.406.0** (o que foi feito e as medidas estão em Feito, na Central). **E111 pronto na v0.407.0.** Próximo: E110.
 **Antes disto:** a moldura ([`telas-grandes.md`](telas-grandes.md)) e as janelas, o toque e o texto longo ([`telas-grandes-2.md`](telas-grandes-2.md)).
 
 ## Como foi medido (31/12, v0.403.0)
@@ -49,7 +49,9 @@ Modelo: `repasse-medico` (`src/ui/07-menu-abas.js`): cada tela aberta vira uma a
 
 **Depende de:** E109.
 
-## E111 · Ajustes por aparelho (M, sem prévia)
+## E111 · Ajustes por aparelho (M, sem prévia, pronto na v0.407.0)
+**Como ficou:** `src/aparelho.ts` (regras) e `src/useAparelho.ts` (qual é o grupo). Os campos de sempre são os do celular e tablet; os do computador são `settings.pc…`. As telas leem e gravam o ajuste de sempre: a loja troca pelo do grupo. O conjunto **Avisos e widgets** segue igual em todos; aceitar uma sugestão num grupo não faz o widget aparecer no outro.
+
 **O app já sabe onde está:** `src/toque.ts` separa celular, tablet e computador pelo toque e pelo tamanho do aparelho. O problema é outro: todos os ajustes ficam em `settings`, que sincroniza inteiro. Por isso, ligar o Vidro ou recolher o menu no computador muda também o celular.
 
 **Dois grupos:** **Celular e tablet** (dedo) e **Computador** (mouse). O valor é guardado por grupo, não por aparelho: o computador do trabalho e o de casa ficam iguais, e o backup leva os dois.
@@ -91,5 +93,5 @@ Jornada, avisos e widgets: nada muda. Afeta: todas as telas no computador (E108,
 ## Ordem recomendada
 1. ✅ **C59**, junto do que faltava do pacote 1 (M26 e C58): v0.405.0.
 2. ✅ **E108 + E109**: v0.406.0.
-3. **E111**.
+3. ✅ **E111**: v0.407.0.
 4. **E110**, com prévia navegável antes de construir.

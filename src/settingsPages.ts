@@ -65,6 +65,8 @@ export interface SettingItem {
   words?: string;
   /** Só existe no computador. */
   desk?: boolean;
+  /** E111: só existe no celular e no tablet (barra de baixo, caminhada). */
+  dedo?: boolean;
   /** Módulo dono do ajuste: guardado, o ajuste não aparece na página nem na busca. */
   module?: SettingsModule;
 }
@@ -78,20 +80,20 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'aparencia', key: 'tamanho', label: 'Tamanho dos ícones', words: 'pequeno médio grande', desk: true },
   { page: 'aparencia', key: 'vidro', label: 'Texturas avançadas', words: 'vidro fosco efeitos transparente transparência embaçado fundo sólido barras menus pílula' },
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
-  { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos' },
-  { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo' },
+  { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos', dedo: true },
+  { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo', dedo: true },
   { page: 'barras', key: 'montar', label: 'Montar o app do seu jeito', words: 'começar escolher de novo' },
   { page: 'inicio', key: 'cartoes', label: 'Widgets do Início', words: 'cartões mostrar ocultar ligar desligar' },
-  { page: 'barras', key: 'forma', label: 'Forma da casa e do +', words: 'redondo quase redondo botões' },
-  { page: 'barras', key: 'volta', label: 'Volta da barra ao fechar o menu', words: 'animação gaveta' },
-  { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto' },
-  { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir' },
-  { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões' },
+  { page: 'barras', key: 'forma', label: 'Forma da casa e do +', words: 'redondo quase redondo botões', dedo: true },
+  { page: 'barras', key: 'volta', label: 'Volta da barra ao fechar o menu', words: 'animação gaveta', dedo: true },
+  { page: 'barras', key: 'nomes', label: 'Esconder o nome embaixo dos ícones', words: 'nomes rótulos texto', dedo: true },
+  { page: 'barras', key: 'rolagem', label: 'Esconder as barras ao rolar', words: 'rolagem rolar sumir', dedo: true },
+  { page: 'barras', key: 'multijanelas', label: 'Multijanelas', words: 'menu janelas recentes telas abertas cartões', dedo: true },
   { page: 'modulos', key: 'som', label: 'Som das práticas', module: 'nucleo', words: 'voz áudio sino silêncio meditação respiração alongamento treino falar guiado' },
   { page: 'modulos', key: 'medidas', label: 'Mostrar peso e medidas', module: 'nucleo', words: 'saúde balança medição cintura esconder ocultar' },
-  { page: 'modulos', key: 'gps', label: 'Medir a caminhada com GPS', module: 'nucleo', words: 'corrida trote km ritmo distância localização' },
-  { page: 'modulos', key: 'caminho', label: 'Guardar o caminho da caminhada', module: 'nucleo', words: 'corrida trote gps mapa desenho trajeto' },
-  { page: 'modulos', key: 'aquecer', label: 'Aquecer antes da caminhada', module: 'nucleo', words: 'corrida trote aquecimento movimentos leves' },
+  { page: 'modulos', key: 'gps', label: 'Medir a caminhada com GPS', module: 'nucleo', words: 'corrida trote km ritmo distância localização', dedo: true },
+  { page: 'modulos', key: 'caminho', label: 'Guardar o caminho da caminhada', module: 'nucleo', words: 'corrida trote gps mapa desenho trajeto', dedo: true },
+  { page: 'modulos', key: 'aquecer', label: 'Aquecer antes da caminhada', module: 'nucleo', words: 'corrida trote aquecimento movimentos leves', dedo: true },
   { page: 'modulos', key: 'pomodoro', label: 'Tempos do Pomodoro', module: 'estudos', words: 'foco pausa longa minutos cronômetro estudar' },
   { page: 'modulos', key: 'tempo', label: 'Cidade do Tempo', module: 'tempo', words: 'clima previsão chuva localização cidade temperatura' },
   { page: 'modulos', key: 'jornada', label: 'Modo Jornada', module: 'jornada', words: 'jogo xp personagem' },
@@ -124,6 +126,11 @@ const plain = (s: string) =>
 /** Só os ajustes que a página mostra: os de módulo guardado ficam de fora, e o da Jornada só entra depois de desbloqueada. */
 export function shownSettings(hidden: string[], journeyUnlocked: boolean, items: SettingItem[] = SETTING_ITEMS): SettingItem[] {
   return items.filter((i) => !i.module || (!hidden.includes(i.module) && (i.module !== 'jornada' || journeyUnlocked)));
+}
+
+/** E111: só os ajustes que valem neste aparelho. `desk`: tela larga (computador ou tablet deitado); `pc`: grupo Computador. */
+export function settingsHere(desk: boolean, pc: boolean, items: SettingItem[] = SETTING_ITEMS): SettingItem[] {
+  return items.filter((i) => (desk || !i.desk) && (!pc || !i.dedo));
 }
 
 /** Busca de ajustes: sem acento e sem maiúscula; todas as palavras digitadas precisam aparecer. */

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import { usePageMenu } from '../PageMenu';
 import { setBodyShow } from '../consultas';
 import { focusPrefsLabel } from '../foco';
+import { useComputador } from '../useAparelho';
 import { withGps } from '../walk';
 import { TemposPomodoro } from './estudos/TemposPomodoro';
 import { referencedFiles } from '../attachments';
@@ -36,7 +37,7 @@ import { isProtected, protect, protectOn, setProtectOn } from '../backupSenha';
 import { CalendarPage, GoogleCard } from './ContaGoogle';
 import { disconnect, GOOGLE_CLIENT_ID, useCloud, type CloudStatus } from '../cloud';
 import type { ViewProps } from '../App';
-import { MODULE_SETTINGS, moduleBlock, searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsPage, shownSettings, themeName, type SettingItem, type SettingsModule, type SettingsPageId } from '../settingsPages';
+import { MODULE_SETTINGS, moduleBlock, searchSettings, settingKey, SETTINGS_GROUPS, SETTINGS_PAGES, settingsHere, settingsPage, shownSettings, themeName, type SettingItem, type SettingsModule, type SettingsPageId } from '../settingsPages';
 
 
 const UNDO_KEY = 'antesDaImportacao';
@@ -50,7 +51,9 @@ interface Snapshot {
 type Lock = { password: string; hint: string };
 
 export function Ajustes({ route }: ViewProps) {
-  const { data, update, replace, persisted } = useStore();
+  const { data, raw, update, replace, persisted } = useStore();
+  // E111: no computador não aparecem os ajustes da barra de baixo e da caminhada.
+  const pc = useComputador();
   const page = settingsPage(route.sub);
   const at = page?.id ?? null;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -87,7 +90,7 @@ export function Ajustes({ route }: ViewProps) {
   /** E61: Contas e sincronização › Google Agenda (#/ajustes/conta/agenda). */
   const gcal = at === 'conta' && hit === 'agenda';
   /** E62: Barras e navegação › Barra do módulo (#/ajustes/barras/modulo). */
-  const modBar = at === 'barras' && hit === 'modulo';
+  const modBar = !pc && at === 'barras' && hit === 'modulo';
   usePageMenu([
     {
       id: 'busca',
@@ -103,7 +106,7 @@ export function Ajustes({ route }: ViewProps) {
   ]);
 
   async function keepCopy(reason: Snapshot['reason']): Promise<boolean> {
-    const snap: Snapshot = { at: new Date().toISOString(), reason, data };
+    const snap: Snapshot = { at: new Date().toISOString(), reason, data: raw };
     try {
       await dbSet(UNDO_KEY, snap);
       setUndo(snap);
@@ -139,7 +142,7 @@ export function Ajustes({ route }: ViewProps) {
 
   /** Conteúdo do arquivo de backup; com `lock`, codificado com a senha (C9). */
   async function backupBlob(stamp: string, lock: Lock | null): Promise<Blob> {
-    const text = JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: stamp } }, null, 2);
+    const text = JSON.stringify({ ...raw, settings: { ...raw.settings, lastBackupAt: stamp } }, null, 2);
     return new Blob([lock ? await protect(text, lock.password, lock.hint) : text], { type: 'application/json' });
   }
 
@@ -170,10 +173,10 @@ export function Ajustes({ route }: ViewProps) {
 
   async function importBackup(name: string, text: string) {
     try {
-      const raw = JSON.parse(text);
+      const file = JSON.parse(text);
       // N11.4: o arquivo só de Estudos não é um backup (importar aqui apagaria o resto do app).
-      if (isStudyFile(raw)) return setMessage({ tone: 'red', text: 'Este arquivo é só de Estudos. Abra em Estudos › ⋮ › Exportar e importar Estudos.' });
-      const imported = normalize(raw);
+      if (isStudyFile(file)) return setMessage({ tone: 'red', text: 'Este arquivo é só de Estudos. Abra em Estudos › ⋮ › Exportar e importar Estudos.' });
+      const imported = normalize(file);
       const n = imported.expenses.length + imported.journal.length + imported.tasks.length + imported.events.length + imported.notes.length + imported.habits.length;
       const synced = cloud ? ' Com a conta Google ligada, o backup também vale para os outros aparelhos.' : '';
       if (!(await ask(`Importar ${n} item(ns) de "${name}"?`, { text: `Isso substitui todos os dados atuais deste aparelho (dá para desfazer depois, aqui em Backup).${synced}`, yes: 'Importar' }))) return;
@@ -193,7 +196,7 @@ export function Ajustes({ route }: ViewProps) {
       // Sem isso, "apagar" viraria exclusão em todos os aparelhos na próxima sincronização.
       if (cloud) disconnect();
       removePin(); // sem a conta, um PIN esquecido não teria volta
-      replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: data.settings.theme, startedAt: data.settings.startedAt } });
+      replace({ ...normalize(emptyData()), settings: { ...normalize(emptyData()).settings, theme: raw.settings.theme, pcTheme: raw.settings.pcTheme, startedAt: data.settings.startedAt } });
       setMessage({ tone: 'green', text: 'Todos os dados foram excluídos.' });
     }
   }
@@ -214,7 +217,7 @@ export function Ajustes({ route }: ViewProps) {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
     aparencia: themeName(data.settings.theme),
     inicio: `${homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).filter((c) => c.on).length} widgets`,
-    barras: data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
+    barras: pc ? '' : data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
     inteligencia: learning === LEARN_KINDS.length ? 'Ligada' : learning ? `${learning} de ${LEARN_KINDS.length} ligadas` : 'Desligada',
@@ -260,7 +263,7 @@ export function Ajustes({ route }: ViewProps) {
               ]}
             />
             <p className="muted small" style={{ marginTop: 10 }}>
-              {data.settings.theme === 'system' ? 'Segue o tema do celular ou computador.' : 'Vale para todas as telas do app.'}
+              {data.settings.theme === 'system' ? `Segue o tema ${pc ? 'do computador' : 'do aparelho'}. ` : ''}{pc ? 'Vale só no computador: o celular e o tablet têm o deles.' : 'Vale no celular e no tablet: o computador tem o dele.'}
             </p>
           </Line>
           <Line id="destaque" label="Cor de destaque" value={accentById(data.settings.accent)?.name ?? 'Padrão'} {...lineProps}>
@@ -342,7 +345,7 @@ export function Ajustes({ route }: ViewProps) {
 
         <h3 className="set-block">Efeitos</h3>
         <div className="set-group">
-          <SwitchLine id="vidro" hit={hit} label="Texturas avançadas" desc="Barras e menus deixam ver, embaçado, o que passa por trás. Desligado, tudo fica sólido." checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
+          <SwitchLine id="vidro" hit={hit} label="Texturas avançadas" desc={`Barras e menus deixam ver, embaçado, o que passa por trás. Desligado, tudo fica sólido. ${pc ? 'Vale só no computador.' : 'Vale no celular e no tablet.'}`} checked={data.settings.frostedGlass} onChange={(v) => setSetting({ frostedGlass: v })} />
           {data.settings.frostedGlass && (
             <div className="tex-modes" role="radiogroup" aria-label="Tipo de vidro">
               {([
@@ -368,6 +371,7 @@ export function Ajustes({ route }: ViewProps) {
         {/* E64 (08/12): só o que aparece no Início. A posição fica no lápis (⋮ › Personalizar cartões, no Início). */}
         <h3 className="set-block" id="aj-cartoes">Widgets do Início</h3>
         <p className="muted small set-note">Para mudar o lugar, o tamanho e a cor, {MOUSE ? 'use ⋮ › Personalizar, no Início' : 'segure um widget no próprio Início (ou ⋮ › Personalizar)'}. O que pede ação vai para o sino: escolha em <a href="#/ajustes/notificacoes/avisos">Notificações</a>.</p>
+        <p className="muted small set-note">{pc ? 'Este é o Início do computador. O celular e o tablet têm o deles, e um não muda o outro.' : 'Este é o Início do celular e do tablet. O computador tem o dele, e um não muda o outro.'}</p>
         <div data-lista className={`set-group duas-pc${hit === 'cartoes' ? ' hit' : ''}`}>
           {homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).map((c) => (
             <SwitchLine
@@ -438,17 +442,18 @@ export function Ajustes({ route }: ViewProps) {
             <Line id="som" label="Som das práticas" value={soundLabel(data.settings.practiceSound)} {...lineProps}>
               <Segmented<PracticeSound> label="Som das práticas" value={data.settings.practiceSound} onChange={(practiceSound) => setSetting({ practiceSound })} options={SOUND_OPTIONS} />
               <p className="muted small" style={{ marginTop: 10 }}>
+                {pc ? 'Vale só no computador. ' : 'Vale no celular e no tablet. '}
                 {data.settings.practiceSound === 'voz'
-                  ? 'A voz do celular fala os passos: inspire e expire, a postura e como fazer, as repetições e o descanso. Dentro da prática, o alto-falante muda só aquela vez.'
+                  ? 'A voz do aparelho fala os passos: inspire e expire, a postura e como fazer, as repetições e o descanso. Dentro da prática, o alto-falante muda só aquela vez.'
                   : data.settings.practiceSound === 'sino'
                     ? 'Só o sino suave no começo, na troca de passo e no fim.'
                     : 'Nenhum som. Os passos aparecem só na tela.'}
               </p>
             </Line>
             <SwitchLine id="medidas" hit={hit} label="Mostrar peso e medidas" desc="Em Saúde. Desligado, os números somem da tela, mas continuam guardados." checked={data.health.body.show} onChange={(v) => update(setBodyShow(v))} />
-            <SwitchLine id="gps" hit={hit} label="Medir a caminhada com GPS" desc="Km e ritmo, com a tela acesa. Na esteira, deixe desligado." checked={walkPrefs.gps} onChange={(on) => setWalk(withGps(walkPrefs, on))} />
-            <SwitchLine id="caminho" hit={hit} label="Guardar o caminho da caminhada" desc={walkPrefs.gps ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Só vale com o GPS ligado.'} checked={walkPrefs.saveRoute} onChange={(saveRoute) => setWalk({ saveRoute })} />
-            <SwitchLine id="aquecer" hit={hit} label="Aquecer antes da caminhada" desc="Movimentos leves antes de começar a contar." checked={walkPrefs.warmup} onChange={(warmup) => setWalk({ warmup })} />
+            {!pc && <SwitchLine id="gps" hit={hit} label="Medir a caminhada com GPS" desc="Km e ritmo, com a tela acesa. Na esteira, deixe desligado." checked={walkPrefs.gps} onChange={(on) => setWalk(withGps(walkPrefs, on))} />}
+            {!pc && <SwitchLine id="caminho" hit={hit} label="Guardar o caminho da caminhada" desc={walkPrefs.gps ? 'O desenho fica salvo com a caminhada e vai no backup.' : 'Só vale com o GPS ligado.'} checked={walkPrefs.saveRoute} onChange={(saveRoute) => setWalk({ saveRoute })} />}
+            {!pc && <SwitchLine id="aquecer" hit={hit} label="Aquecer antes da caminhada" desc="Movimentos leves antes de começar a contar." checked={walkPrefs.warmup} onChange={(warmup) => setWalk({ warmup })} />}
           </ModBlock>
         )}
 
@@ -487,6 +492,8 @@ export function Ajustes({ route }: ViewProps) {
 
       {at === 'barras' && !modBar && (
       <>
+        {!pc && (
+        <>
         <section className={`card${hit === 'modulos' ? ' hit' : ''}`} id="aj-modulos">
           <h3 className="pz-title first">Módulos da barra de baixo</h3>
           <p className="muted small">No Início, os 3 espaços entre a casa e o +. {MOUSE ? 'Clique' : 'Toque'} num espaço para escolher o módulo dele. Dentro de um módulo, {MOUSE ? 'clicar' : 'tocar'} de novo na casa dele mostra estes 3 para trocar de módulo.</p>
@@ -501,6 +508,8 @@ export function Ajustes({ route }: ViewProps) {
             <Icon name="right" size={18} />
           </a>
         </div>
+        </>
+        )}
         <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
           <h3 className="pz-title first">Montar o app</h3>
           <p className="muted small">Escolher de novo, em poucos passos, os módulos à vista e os favoritos.</p>
@@ -508,6 +517,9 @@ export function Ajustes({ route }: ViewProps) {
             <Icon name="grid" size={16} /> Montar o app do seu jeito
           </button>
         </section>
+        {pc && <p className="muted small set-note">Os ajustes da barra de baixo ficam no celular e no tablet.</p>}
+        {!pc && (
+        <>
         <h3 className="set-block">Barra de baixo</h3>
         <div className="set-group duas-pc" data-lista>
           <Line id="forma" label="Forma da casa e do +" value={data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo'} {...lineProps}>
@@ -551,6 +563,8 @@ export function Ajustes({ route }: ViewProps) {
             }}
           />
         </div>
+        </>
+        )}
       </>
       )}
 
@@ -701,8 +715,9 @@ function SettingsList({ summaries, email }: { summaries: Record<SettingsPageId, 
     input.current?.focus();
   }, []);
   const desk = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 900px)').matches;
+  const pc = useComputador();
   const { settings } = useStore().data;
-  const found = searchSettings(q, shownSettings(settings.hiddenModules, !!settings.journeyUnlockedAt)).filter((i) => desk || !i.desk);
+  const found = searchSettings(q, settingsHere(desk, pc, shownSettings(settings.hiddenModules, !!settings.journeyUnlockedAt)));
   const href = (i: SettingItem) => `#/ajustes/${i.page}/${i.key}`;
   const row = (id: SettingsPageId) => {
     const p = SETTINGS_PAGES.find((x) => x.id === id)!;
