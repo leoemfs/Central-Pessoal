@@ -727,22 +727,27 @@ function ListEditSheet({ l, onClose }: { l: UserList; onClose: () => void }) {
   );
 }
 
+/** M26: caixa de adicionar no topo da lista, presa ao rolar, como a da lista de mercado. */
 function AddRow({ placeholder, onAdd, withValue }: { placeholder: string; onAdd: (text: string, value: number | null) => void; withValue?: boolean }) {
   const [text, setText] = useState('');
   const [value, setValue] = useState('');
+  const input = useRef<HTMLInputElement>(null);
   const add = () => {
     if (!text.trim()) return;
     onAdd(text.trim(), withValue ? parseNum(value) : null);
     setText('');
     setValue('');
+    input.current?.focus();
   };
   return (
-    <div className="add-row">
-      <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label="Novo item" />
-      {withValue && <input className="input value-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="R$" aria-label="Valor" />}
-      <button type="button" className="btn" onClick={add} aria-label="Adicionar">
-        <Icon name="plus" size={18} />
-      </button>
+    <div className="market-add">
+      <div className="add-row">
+        <input ref={input} className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label="Novo item" />
+        {withValue && <input className="input value-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="R$" aria-label="Valor" />}
+        <button type="button" className="btn" onClick={add} aria-label="Adicionar">
+          <Icon name="plus" size={18} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -1640,6 +1645,7 @@ function ShoppingList({ l }: { l: UserList }) {
         <Progress pct={total ? (bought / total) * 100 : 0} />
         <span className="muted small">Falta comprar: {formatMoney(total - bought)}</span>
       </section>
+      <AddRow placeholder="Ex.: tênis de corrida" withValue onAdd={(t, v) => update(addShopItem(l.id, t, v))} />
       <section className="card">
         {l.items.length === 0 ? (
           <Empty>Adicione o que quer comprar, com o valor que espera pagar.</Empty>
@@ -1653,7 +1659,6 @@ function ShoppingList({ l }: { l: UserList }) {
           </ul>
         )}
       </section>
-      <AddRow placeholder="Ex.: tênis de corrida" withValue onAdd={(t, v) => update(addShopItem(l.id, t, v))} />
       <div className="cols-group" data-apoio>
       <ListFooter l={l}>
         {pending.length > 0 && (
@@ -1899,9 +1904,10 @@ function Checklist({ l }: { l: UserList }) {
   const [item, setItem] = useState<ListItem | null>(null);
   return (
     <>
+      <AddRow placeholder="Novo item" onAdd={(t) => update(upsert('lists', { ...l, items: [...l.items, newItem({ text: t.charAt(0).toUpperCase() + t.slice(1) })] }))} />
       <section className="card">
         {l.items.length === 0 ? (
-          <Empty>Lista vazia. Adicione o primeiro item abaixo.</Empty>
+          <Empty>Lista vazia. Adicione o primeiro item na caixa acima.</Empty>
         ) : (
           <ul className="list duas">
             {l.items.map((it) => (
@@ -1910,7 +1916,6 @@ function Checklist({ l }: { l: UserList }) {
           </ul>
         )}
       </section>
-      <AddRow placeholder="Novo item" onAdd={(t) => update(upsert('lists', { ...l, items: [...l.items, newItem({ text: t.charAt(0).toUpperCase() + t.slice(1) })] }))} />
       <ListFooter l={l} />
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
     </>

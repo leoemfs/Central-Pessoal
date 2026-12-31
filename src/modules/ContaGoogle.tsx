@@ -83,7 +83,7 @@ export function GoogleCard({ onMessage }: { onMessage: (m: Message) => void }) {
         </p>
       )}
       <p className="muted small" style={{ marginTop: 6 }}>
-        Sincroniza ao abrir o app, ao voltar para ele, a cada 5 minutos e logo depois de cada mudança. O que você cria ou muda em um aparelho aparece no outro.
+        Sincroniza ao abrir o app, ao voltar para ele e segundos depois de cada mudança. Com o app aberto nos dois aparelhos, o que você muda em um aparece no outro em menos de meio minuto.
       </p>
 
       <CalendarSection

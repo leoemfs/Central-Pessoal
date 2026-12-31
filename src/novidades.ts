@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.405.0', date: '31/12', items: [
+    '**Sincronização mais rápida:** com o app aberto nos dois aparelhos, o que você muda em um aparece no outro **em menos de meio minuto** (antes, até 5 minutos). Fotos e Google Agenda vão logo depois, sem segurar o resto.',
+    '**Listas:** nas listas de **compras** e nas **listas comuns**, a caixa de adicionar agora fica **no topo** e continua à vista ao rolar, como na lista de mercado.',
+  ] },
   { version: '0.404.0', date: '31/12', items: [
     '**Ordem das contas em Finanças:** em **Contas por vencimento**, a **flecha** no canto do título troca a ordem da data: **↑** mais cedo primeiro, **↓** mais tarde primeiro. O app lembra a sua escolha.',
   ] },

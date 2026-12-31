@@ -1,6 +1,6 @@
 # Computador, 3ª fase (E108 a E111) e sincronização mais rápida (C59)
 
-**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **Nada construído; falta o OK.**
+**Situação:** ideia do Leonardo em 31/12/2026, com 7 prints do computador. **C59 pronto na v0.405.0.** O Leonardo aprovou a ordem recomendada em 31/12: próximo é E108 + E109.
 **Antes disto:** a moldura ([`telas-grandes.md`](telas-grandes.md)) e as janelas, o toque e o texto longo ([`telas-grandes-2.md`](telas-grandes-2.md)).
 
 ## Como foi medido (31/12, v0.403.0)
@@ -66,7 +66,9 @@ Modelo: `repasse-medico` (`src/ui/07-menu-abas.js`): cada tela aberta vira uma a
 - **Barras e navegação** no computador fica só com Montar o app e Guias.
 - **Dados:** campo novo com valor padrão em `normalize()`; na primeira vez, os dois grupos começam iguais ao que está valendo.
 
-## C59 · Sincronização mais rápida (P/M, sem prévia)
+## C59 · Sincronização mais rápida (P/M, sem prévia) · ✅ pronto na v0.405.0
+**Medido** com dois aparelhos abertos e um Drive de mentira (0,3 s por pedido): antes, de 246 a 296 s; depois, **de 13 a 29 s**. Falta sentir no Google de verdade. O que segue é a análise de antes.
+
 **Por que demora hoje** (`src/cloud.ts`):
 1. Depois da última mudança, o app espera **15 segundos** para enviar.
 2. O outro aparelho só procura novidade ao abrir, ao voltar para o app ou **a cada 5 minutos**. No computador, com a janela sempre à vista, sobra só o relógio: a mudança pode levar uns 5 minutos.
@@ -85,7 +87,7 @@ Modelo: `repasse-medico` (`src/ui/07-menu-abas.js`): cada tela aberta vira uma a
 Jornada, avisos e widgets: nada muda. Afeta: todas as telas no computador (E108, E109), navegação (E110), Configurações e sincronização (E111), Conta Google (C59).
 
 ## Ordem recomendada
-1. **C59**, junto do que falta do pacote 1 (M26 e C58).
+1. ✅ **C59**, junto do que faltava do pacote 1 (M26 e C58): v0.405.0.
 2. **E108 + E109**, com prévia simples.
 3. **E111**.
-4. **E110**, com prévia navegável.
+4. **E110**, com prévia navegável antes de construir.
