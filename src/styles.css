@@ -470,6 +470,11 @@ button {
   font-size: 1.05rem;
   font-weight: 700;
 }
+/* M96: botão no canto do título do cartão: o desenho alinha com a borda da lista e não aumenta o cabeçalho. */
+.card-head .head-btn {
+  flex: none;
+  margin: -8px -9px -8px 0;
+}
 .link {
   color: var(--accent-text);
   font-size: 0.9rem;

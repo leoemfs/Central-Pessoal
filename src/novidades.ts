@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.404.0', date: '31/12', items: [
+    '**Ordem das contas em Finanças:** em **Contas por vencimento**, a **flecha** no canto do título troca a ordem da data: **↑** mais cedo primeiro, **↓** mais tarde primeiro. O app lembra a sua escolha.',
+  ] },
   { version: '0.403.0', date: '31/12', items: [
     '**Botões pequenos mais fáceis de acertar no celular:** concluir tarefa, marcar hábito e item de lista, **Semana · Mês** da Agenda e os **Ver todas** aceitam o toque um pouco em volta deles. O desenho não mudou.',
     '**Cartões pequenos do Início:** em celular estreito, nome comprido não sai mais cortado no meio da letra (Confirmações, Remédios, Guardar hoje e Estudos hoje).',
