@@ -118,9 +118,22 @@ export function VoucherForm({ initial, onClose, onSaved, onType }: { initial?: V
 }
 
 /** Cartão do vale na aba Cartões. */
-export function VoucherTile({ v, onOpen }: { v: VoucherCard; onOpen: () => void }) {
+export function VoucherTile({ v, grid, onOpen }: { v: VoucherCard; grid?: boolean; onOpen: () => void }) {
   const { data } = useStore();
   const s = voucherStatus(data, v);
+  // E103, em grade: cartão, saldo e a próxima recarga.
+  if (grid) {
+    return (
+      <button type="button" className="card-tile" onClick={onOpen}>
+        <CreditCardVisual name={v.name} color={v.color} />
+        <span className="tile-main">
+          <span className="muted small">Saldo</span>
+          <strong className={s.balance < 0 ? 'red' : s.low ? 'orange' : 'green'}>{formatMoney(s.balance)}</strong>
+          <span className="muted small">{s.next ? `Recarga ${formatDMY(s.next).slice(0, 5)}` : 'Vale'}</span>
+        </span>
+      </button>
+    );
+  }
   return (
     <button type="button" className="card-tile" onClick={onOpen}>
       <CreditCardVisual name={v.name} color={v.color}>

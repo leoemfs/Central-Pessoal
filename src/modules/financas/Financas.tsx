@@ -20,6 +20,7 @@ import { CaixinhasTab } from './Caixinhas';
 import { DesafioTela } from './Desafio';
 import { FinGuideCard, FinGuideSheet } from './Guia';
 import { usePageMenu } from '../../PageMenu';
+import { useListView } from '../../listView';
 import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
 import { AreaSugs } from '../Sugestoes';
 
@@ -48,7 +49,9 @@ export function Financas({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   // E43: o guia fica no ⋮ (antes da busca); com o cartão arquivado, dá para trazê-lo de volta.
   const guideOff = data.settings.guidesOff.includes('financas');
+  const boxView = useListView('caixinhas');
   usePageMenu(desafioId ? [] : [
+    tab === 'caixinhas' && data.boxes.some((b) => !b.realizedAt) && boxView.action,
     { id: 'guia', label: 'Como usar Finanças', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'financas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'financas') } })) },
   ]);

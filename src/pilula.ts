@@ -1,5 +1,5 @@
 /**
- * E100: a pílula das abas (`Segmented`), só no modo Vidro. Encostar na aba escolhida e arrastar: a pílula vira vidro,
+ * E100: a pílula das abas (`Segmented`) e, desde o E102, da barra de baixo (`BarraMeio`), só no modo Vidro. Encostar na aba escolhida e arrastar: a pílula vira vidro,
  * segue o dedo e, ao soltar, encaixa na aba mais perto. Tocar em outra aba faz a pílula deslizar até ela.
  * As contas ficam em cima (com testes); embaixo, o que mexe na tela. Medidas em docs/futuro/texturas-avancadas.md.
  */
@@ -42,6 +42,13 @@ export function rolaNaPonta(x: number, esq: number, dir: number): number {
   return 0;
 }
 
+/** Barra de baixo (E102): a primeira direção clara do dedo decide. Para cima é do menu; para o lado, da pílula. `sobe` = quanto o dedo subiu. */
+export function direcao(dx: number, sobe: number): 'lado' | 'cima' | null {
+  if (Math.hypot(dx, sobe) < 6) return null;
+  if (sobe > Math.abs(dx)) return 'cima';
+  return Math.abs(dx) > 4 ? 'lado' : null;
+}
+
 /** Um passo de mola: devolve a posição e a velocidade novas. */
 export function mola(s: number, v: number, alvo: number, dt: number, forca: number, freio: number): [number, number] {
   const nv = v + ((alvo - s) * forca - v * freio) * dt;
@@ -73,7 +80,8 @@ export interface Pilula {
   desligar: () => void;
 }
 
-export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLElement; indice: number; escolher: (i: number) => void; memoria?: string }): Pilula {
+/** `lado` (barra de baixo): o dedo também pode ser do menu; avisa quando o arraste para o lado começa e termina. */
+export function ligarPilula({ barra, indice, escolher, memoria, lado }: { barra: HTMLElement; indice: number; escolher: (i: number) => void; memoria?: string; lado?: (arrastando: boolean) => void }): Pilula {
   const trilho = barra.querySelector<HTMLElement>('.seg-trilho')!;
   const camada = barra.querySelector<HTMLElement>('.seg-camada')!;
   const pilula = camada.querySelector<HTMLElement>('.seg-pilula')!;
@@ -85,7 +93,7 @@ export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLE
   let abas: Aba[] = [];
   let alt = 0;
   let altAba = 0;
-  let dedo: { id: number; x: number; x0: number; pega: number; andou: boolean } | null = null;
+  let dedo: { id: number; x: number; x0: number; y0: number; pega: number; andou: boolean } | null = null;
   let quadro = 0;
   let ultimo = 0;
   let volta = 0;
@@ -189,17 +197,27 @@ export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLE
 
   function onDown(e: PointerEvent) {
     ignoraClique = false;
-    const b = (e.target as Element).closest('button');
+    const b = (e.target as Element).closest('button, a');
     if (dedo || e.button || !b || !abas[alvo] || [...trilho.children].indexOf(b) !== alvo) return;
     const r = trilho.getBoundingClientRect();
-    dedo = { id: e.pointerId, x: e.clientX, x0: e.clientX, pega: e.clientX - (r.left + abas[alvo].c - trilho.scrollLeft), andou: false };
+    dedo = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, pega: e.clientX - (r.left + abas[alvo].c - trilho.scrollLeft), andou: false };
     b.setPointerCapture(e.pointerId);
     anda();
   }
   function onMove(e: PointerEvent) {
     if (!dedo || e.pointerId !== dedo.id) return;
     dedo.x = e.clientX;
-    if (Math.abs(dedo.x - dedo.x0) > 4) dedo.andou = true;
+    if (!dedo.andou) {
+      const d = lado ? direcao(dedo.x - dedo.x0, dedo.y0 - e.clientY) : Math.abs(dedo.x - dedo.x0) > 4 ? 'lado' : null;
+      if (d === 'cima') {
+        dedo = null;
+        return anda();
+      }
+      if (d) {
+        dedo.andou = true;
+        lado?.(true);
+      }
+    }
     if (parado()) anda();
   }
   function solta(e: PointerEvent) {
@@ -207,6 +225,7 @@ export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLE
     const { andou } = dedo;
     const c = segue(0);
     dedo = null;
+    if (andou) lado?.(false);
     // O clique que vem depois de soltar cai na aba de onde a pílula saiu: não conta.
     ignoraClique = andou;
     const i = abaMaisPerto(abas, c);
@@ -232,7 +251,10 @@ export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLE
   function ir(i: number) {
     certa = i;
     if (i === alvo) return;
+    // Estava escondida (nenhuma escolhida, como no Início): aparece no lugar, sem atravessar a barra.
+    const nasce = !abas[alvo];
     alvo = i;
+    if (nasce && abas[i]) Object.assign(p, abas[i]);
     mostra(i);
     anda();
   }
@@ -261,6 +283,7 @@ export function ligarPilula({ barra, indice, escolher, memoria }: { barra: HTMLE
     desligar() {
       if (memoria && abas.length) saiu.set(memoria, { quando: Date.now(), total: abas.length, rol: trilho.scrollLeft, p: { ...p } });
       cancelAnimationFrame(quadro);
+      if (dedo?.andou) lado?.(false);
       clearTimeout(volta);
       olha.disconnect();
       trilho.removeEventListener('pointerdown', onDown);

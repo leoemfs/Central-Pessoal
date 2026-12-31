@@ -10,6 +10,12 @@ export const NOVIDADES: Novidade[] = [
     '**Títulos inteiros:** o título da **nota**, os itens com caixinha e o resumo do **Diário** quebram em mais linhas, em vez de sumir pela direita.',
     '**Também arrumados:** nome na **barra de baixo**, **Fatura** e **Balanço** em Finanças, **Estudos hoje** no Início, **Quase lá** na Jornada, Medidas, Preços, Materiais e a folha de **Exportar**.',
   ] },
+  { version: '0.396.0', date: '30/12', items: [
+    '**3 pontinhos em todas as telas:** o ⋮ agora está sempre no canto do topo, com pelo menos **Como usar** o módulo e a **busca**.',
+    '**Grade ou lista:** em **⋮ › Ver em grade**, mude Contas, Cartões, Caixinhas, Listas, Grandes, Ciclos e Vagas. Cada tela guarda a sua escolha; até você mudar, tudo segue em lista.',
+    '**Barra de baixo que arrasta:** com **Texturas avançadas** em **Vidro**, encoste no ícone escolhido e **arraste para o lado**. Ao soltar, a tela troca e o nome aparece rapidinho. Para cima, continua abrindo o menu.',
+    '**Guia novo:** Como usar **Eventos**, em 5 passos.',
+  ] },
   { version: '0.395.0', date: '30/12', items: [
     '**Diário em tela cheia:** no celular, escrever e editar um registro agora é como na nota: só o **título e o texto**, com a data apagadinha no alto e a cor pintando a tela toda.',
     '**Sair já guarda:** a seta e o voltar do celular salvam sozinhos. Registro em branco não é criado.',

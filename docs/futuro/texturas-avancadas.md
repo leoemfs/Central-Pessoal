@@ -112,7 +112,9 @@ Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos se
 - **Não briga com os outros gestos:** a pílula fica fora do deslizar da tela (`NO_SWIPE`) e do arrastar do mouse (`src/hscroll.ts`), que continuam valendo no resto da barra.
 - **Falta ver no celular de verdade**, no Android e no iPhone.
 
-## E102: barra de baixo com a pílula das abas (especificado em 30/12, esperando aprovação)
+## E102: barra de baixo com a pílula das abas (feito na v0.396.0, 30/12)
+
+> **Ajuste do C51 (v0.397.0):** com nomes ligados, a pílula redonda cortava as pontas do nome escolhido. Parada, o nome vem do trilho, inteiro, por cima dela; na mão, continua a lente.
 Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100) também na barra de baixo, e o nome aparecendo rápido ao soltar (no toque, não).
 - **Onde vale:** só no modo **Vidro**, no celular, nos **3 espaços do meio** (`.tb-mid`). Casa e + não mudam. A barra da Jornada fica de fora.
 - **Contorno:** sai o quadradinho em volta do ícone; entra a pílula do E100 (fundo suave e contorno fino na cor de destaque), ocupando o espaço inteiro. Na forma **Quase redondo**, a pílula acompanha os cantos da barra.
@@ -124,6 +126,8 @@ Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100
 - **Afeta:** todos os módulos com barra própria e os favoritos. Conferir a gaveta, segurar o ícone para ver o nome, tocar de novo na casa do módulo e o tutorial da barra. Ao construir, atualizar o E100 em `docs/padrao-do-app.md` e no `CLAUDE.md`, que hoje deixam a barra de baixo de fora.
 - **Casa do módulo:** hoje ela tem um contorno sempre, mesmo com outra tela aberta. Com a pílula, esse contorno sai no Vidro: só a tela aberta fica marcada.
 - **Prévia simples** feita em 30/12, junto com o E103: `docs/previas/e102-e103-barra-e-pontinhos.png` (pílula de 44 px de altura, com 5 px de folga na barra).
+- **Como ficou:** `src/BarraMeio.tsx` (o ícone e o retângulo do meio) usa o mesmo `ligarPilula` do E100, com a opção `lado`; a direção do dedo é `direcao` (`src/pilula.ts`, com teste), e `barDrag.side` avisa o `BarPull.tsx`. O nome só aparece depois que a tela trocou mesmo. No Flat, a pílula fica em volta do quadrado colorido e o pontinho sai.
+- **Falta ver no celular de verdade**, no Android e no iPhone.
 
 **Prévia navegável guardada (29/12, revista em 30/12: começa no sólido e a chave funciona de verdade):** https://claude.ai/artifact/LE1fYXYXPoWKgwR2ePUKB8
 

@@ -571,6 +571,8 @@ export interface Settings {
   practiceView: 'grade' | 'lista';
   /** E71: telas que o usuário trocou para lista (fora daqui, grade de 2 cartões por linha). */
   asList: ListScreen[];
+  /** E103: telas que nasceram em lista e o usuário trocou para grade (fora daqui, lista). */
+  asGrid: GridScreen[];
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
   /** Dia livre (Chutar o balde) ligado em Configurações › Início. Desligado: sem convite no Início e sem a opção no ⋮. */
@@ -2278,3 +2280,5 @@ export interface FreeDay {
 
 /** E71: telas com a troca Ver em grade / Ver em lista no ⋮ (Treino e Mente usam `practiceView`; Notas, `notesView`). */
 export type ListScreen = 'metas' | 'pessoas' | 'notebooks';
+/** E103: as telas novas da troca; estas começam em lista e a grade é escolha. */
+export type GridScreen = 'contas' | 'cartoes' | 'caixinhas' | 'listas' | 'grandes' | 'ciclos' | 'vagas';

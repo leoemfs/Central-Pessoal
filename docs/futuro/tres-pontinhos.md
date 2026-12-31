@@ -2,7 +2,7 @@
 
 Pedido do Leonardo em 30/12, com 2 prints (Finanças › Contas com o ⋮; Finanças › Controle só com o sino): "quero que a parte superior seja padronizada, a fim de colocar os 3 pontinhos sempre, nem que seja com um Como usar o módulo somente"; "deixar algumas configurações de visualização ali, em grade, em lista"; "em qualquer tela do app sempre os 3 pontinhos".
 
-**Situação:** especificado, esperando aprovação. **Muda a regra** "⋮ só se houver ações extras" (`docs/padrao-do-app.md`, `CLAUDE.md` e o comentário de `src/menuItems.ts`).
+**Situação:** feito na v0.396.0 (30/12), as duas partes juntas, com o E102. **Mudou a regra** "⋮ só se houver ações extras" (`docs/padrao-do-app.md`, `CLAUDE.md` e o comentário de `src/menuItems.ts`).
 
 ## Como é hoje (visto no código em 30/12)
 - O ⋮ só aparece quando a tela registra alguma ação (`usePageMenu`), tem cartões para personalizar ou tem busca própria. Sem nada disso, ele some, e a busca some junto.
@@ -25,3 +25,10 @@ Pedido do Leonardo em 30/12, com 2 prints (Finanças › Contas com o ⋮; Finan
 - **Prévia simples** feita em 30/12: `docs/previas/e103-grade-ou-lista.png`. **Em grade, cada cartão mostra só o principal** (o resto aparece ao abrir): Contas = nome, tipo e saldo; Cartões = cartão pequeno, fatura, vencimento e barra do limite; Caixinhas = guardado, meta, barra e plano; Listas = ícone, nome, quantos itens e barra; Grandes = anel, prazo (ou metas ligadas) e prioridade; Ciclos = tópicos feitos, barra e trilha; Vagas = etapa em cima e próximo passo embaixo.
 
 **Afeta:** todos os módulos (barra de cima). Conferir celular, computador (⋮ na linha do caminho), o balão "Mais opções aqui" da 1ª vez e o modo Vidro (sino e ⋮ juntos numa peça).
+
+## Como ficou (v0.396.0)
+- `buildMenu` (`src/menuItems.ts`) completa o menu e põe tudo na ordem única. `guideOf` (`src/guias.ts`) diz qual guia é o da tela; `src/modules/GuiaDoModulo.tsx` abre qualquer guia pelo id (Como usar o app usa a mesma peça). Um teste confere que todo módulo tem guia.
+- **Guia de Eventos** em 5 passos (`src/modules/EventosGuia.tsx`): eventos, desafios, pausar, carga e Metamorfose.
+- **Tarefas** agora busca em Agenda (antes, só em tudo).
+- **Grade:** `asGrid` nos ajustes guarda as telas novas que a pessoa trocou; sem escolha, lista. A opção só aparece quando há o que mostrar (e, em Finanças, Contas e Ciclos, só na aba certa).
+- **A mais do que a prévia, em Cartões:** a fatura do mês que ainda falta pagar aparece também na grade, com "Fechada" ou "Vencida".

@@ -9,14 +9,15 @@ import { sharedNow } from './compartilhado';
 import type { Compartilhado } from './guardar';
 import { GuardarSheet } from './Guardar';
 import { buildCrumbs } from './crumbs';
-import { buildMenu, MENU_EDIT, MENU_SEARCH } from './menuItems';
+import { buildMenu, MENU_EDIT, MENU_GUIDE, MENU_SEARCH } from './menuItems';
+import { guideOf } from './guias';
+import { GuiaDoModulo } from './modules/GuiaDoModulo';
 import { PageMenuButton, useCurrentPageMenu } from './PageMenu';
 import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { avisarVidro } from './vidro';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
-import { Cabe } from './Cabe';
 import { Confirms, Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
 import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from './nav';
@@ -57,7 +58,8 @@ import { ConcluidosPage, GrandesPage } from './modules/Objetivos';
 import { Evolucao } from './modules/Evolucao';
 import { MemoriasPage } from './modules/Memorias';
 import { useCardEditor } from './Cards';
-import { barDrag, openMenu, PullToMais } from './BarPull';
+import { openMenu, PullToMais } from './BarPull';
+import { BarraMeio, TabLink } from './BarraMeio';
 import { settingsPage } from './settingsPages';
 import { activeIndex, activeSlot, barFor, barItems, crumb, favoriteItems, toolsOffBar, type BarItem } from './moduleBar';
 import { firstTab, useOpenTab } from './openTab';
@@ -182,58 +184,6 @@ const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
   { to: 'agenda/novo-compromisso', label: 'Compromisso', icon: 'calendar', hint: 'Evento com data e hora' },
   { to: 'arquivo/nova', label: 'Nota', icon: 'note', hint: 'Guardar uma informação' },
 ];
-
-/** Um ícone da barra de baixo. Só o ícone; segurar o dedo mostra o nome. */
-function TabLink({ to, label, icon, active, center, onTap, mod, home }: { to: string; label: string; icon: string; active: boolean; center?: boolean; onTap?: () => void; mod?: string; home?: boolean }) {
-  const [tip, setTip] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  const held = useRef(false);
-  const start = () => {
-    held.current = false;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      if (barDrag.active) return; // está puxando a barra para cima, não segurando o ícone
-      held.current = true;
-      setTip(true);
-    }, 420);
-  };
-  const end = () => {
-    window.clearTimeout(timer.current);
-    if (held.current) window.setTimeout(() => setTip(false), 900);
-  };
-  return (
-    <a
-      href={`#/${to}`}
-      data-nav="switch"
-      className={`tb${active ? ' active' : ''}${center ? ' center' : ''}${home ? ' tb-home' : ''}`}
-      aria-label={label}
-      aria-current={active ? 'page' : undefined}
-      onPointerDown={start}
-      onPointerUp={end}
-      onPointerLeave={end}
-      onPointerCancel={end}
-      onContextMenu={(e) => e.preventDefault()}
-      onClick={(e) => {
-        // Segurou para ver o nome: não navega.
-        if (held.current) {
-          e.preventDefault();
-          held.current = false;
-          return;
-        }
-        if (onTap) {
-          e.preventDefault();
-          onTap();
-        }
-      }}
-    >
-      <span className="tb-pill" data-flat={mod}>
-        <Icon name={icon as IconName} size={26} />
-      </span>
-      <Cabe className="tb-label" min={0.8} aria-hidden="true">{label}</Cabe>
-      {tip && <span className="tb-tip">{label}</span>}
-    </a>
-  );
-}
 
 /** Menu agrupado: barra lateral do computador. No celular, o mesmo conteúdo fica na gaveta (puxar a barra). */
 function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
@@ -520,11 +470,16 @@ export function App() {
   const offBar = bar && !wide ? toolsOffBar(bar, data.settings.moduleTools).filter((t) => t.section !== section.path) : [];
   const pageActions = [...ownActions, ...offBar.map((t) => ({ id: `barra-${t.id}`, label: t.label, icon: t.icon, run: () => navigate(t.to, 'switch') }))];
   // A Jornada não tem o que buscar dentro dela: ali a busca é em tudo (N2.30).
-  const searchScope = section.path === 'jornada' ? null : moduleOf(section.path);
+  const searchScope = section.path === 'jornada' ? null : pinModuleOf(section.path);
   const searchLabel = section.search ? 'Buscar no diário' : searchScope ? `Buscar em ${where?.module ?? section.label}` : 'Buscar em tudo';
-  const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, ownSearch: !!section.search });
+  // E103: ⋮ em todas as telas. Sem "Como usar" próprio, entra o do módulo; em tela sem módulo, o do app.
+  const [guide, setGuide] = useState<string | null>(null);
+  const guideInfo = guideOf(section.path);
+  const guideLabel = guideInfo ? `Como usar ${guideInfo.label}` : section.path === 'ajuda' ? null : 'Como usar o app';
+  const menu = buildMenu(pageActions, { editable: !!editor.screen, editing: editor.editing, search: searchLabel, guide: guideLabel });
   const pickMenu = (id: string) => {
     if (id === MENU_EDIT) editor.toggle();
+    else if (id === MENU_GUIDE) guideInfo ? setGuide(guideInfo.id) : go('ajuda');
     else if (id === MENU_SEARCH) {
       if (section.search) goReplace(section.search);
       else setSearch(true);
@@ -637,7 +592,7 @@ export function App() {
   const deskActions = (
     <>
       {wide && !noticeCol && <Trancado><NoticeBell /></Trancado>}
-      {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />}
+      <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && wide} onTipSeen={tipSeen} />
     </>
   );
   const inHero = wide && !!headSlot && section.path === 'inicio';
@@ -681,8 +636,8 @@ export function App() {
         </h1>
         {/* E69 + E70: sino dos avisos em todas as telas, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
         {!wide && <Trancado><NoticeBell /></Trancado>}
-        {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ quando há ações. */}
-        {menu.length > 0 && <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />}
+        {/* Padrão de todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮, que desde o E103 está em todas. */}
+        <PageMenuButton items={menu} onPick={pickMenu} tip={menuTip && !wide} onTipSeen={tipSeen} />
       </header>
 
       <nav className="sidebar" aria-label="Seções">
@@ -754,21 +709,23 @@ export function App() {
         <>
         {/* E49: botões separados flutuando: casa (Início) · retângulo com 3 espaços · +. */}
         <TabLink to="inicio" label="Início" icon="home" active={section.path === 'inicio'} home />
-        <div className="tb-mid">
-          {middle.map((it, i) => (
-            <TabLink
-              key={`${placed ? bar!.id : 'fav'}-${it.id}`}
-              to={it.to}
-              label={it.label}
-              icon={it.icon}
-              mod={placed ? bar!.id : it.id}
-              center={!!placed && i === placed.home}
-              active={placed ? i === slot : section.path === it.id || (!!bar && bar.id === it.id)}
-              onTap={tapFor(it, i)}
-            />
-          ))}
-          {showFavs && <span className="tb-hint">Escolha o módulo</span>}
-        </div>
+        <BarraMeio
+          dica={showFavs ? 'Escolha o módulo' : undefined}
+          itens={middle.map((it, i) => {
+            const onTap = tapFor(it, i);
+            return {
+              key: `${placed ? bar!.id : 'fav'}-${it.id}`,
+              to: it.to,
+              label: it.label,
+              icon: it.icon,
+              mod: placed ? bar!.id : it.id,
+              center: !!placed && i === placed.home,
+              active: placed ? i === slot : section.path === it.id || (!!bar && bar.id === it.id),
+              onTap,
+              ir: onTap ?? (() => navigate(it.to, 'switch')),
+            };
+          })}
+        />
         <button type="button" className="tb-plus" onClick={barPlus} aria-label="Adicionar">
           <Icon name="plus" size={28} />
         </button>
@@ -786,6 +743,7 @@ export function App() {
       <Confirms />
       <Atalhos novo={plusKey} busca={() => setSearch(true)} />
 
+      {guide && <GuiaDoModulo id={guide} onClose={() => setGuide(null)} />}
       {shared && <GuardarSheet item={shared} onClose={() => setShared(null)} />}
 
       {quickOpen && (

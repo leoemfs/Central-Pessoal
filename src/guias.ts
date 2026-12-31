@@ -1,3 +1,6 @@
+import { barFor } from './moduleBar.ts';
+import { moduleOf } from './setup.ts';
+
 /**
  * E43: central de ajuda "Como usar o app". Cada módulo pode ter um guia (passo a passo).
  * A lista cresce um módulo por vez; o guia de Estudos foi o primeiro (N11.5).
@@ -23,9 +26,19 @@ export const GUIDES: GuideInfo[] = [
   { id: 'pessoas', label: 'Pessoas', steps: 4 },
   { id: 'crescer', label: 'Crescer', steps: 5 },
   { id: 'destravar', label: 'Destravar', steps: 4 },
+  { id: 'eventos', label: 'Eventos', steps: 5 },
   { id: 'jornada', label: 'Jornada', steps: 6 },
   { id: 'tempo', label: 'Tempo', steps: 3 },
 ];
+
+/** Listas mora em Notas (E85), mas tem o guia dela. */
+const LISTAS = ['listas', 'compras', 'precos'];
+
+/** E103: o guia da tela (pelo módulo dela), para o ⋮ ter sempre "Como usar". Sem módulo (Guardados, Configurações): null. */
+export function guideOf(section: string): GuideInfo | null {
+  const id = LISTAS.includes(section) ? 'listas' : (barFor(section)?.id ?? moduleOf(section) ?? section);
+  return GUIDES.find((g) => g.id === id) ?? null;
+}
 
 /** Guias que aparecem: só dos módulos à vista, na ordem da lista. */
 export function visibleGuides(hidden: (module: string) => boolean): GuideInfo[] {

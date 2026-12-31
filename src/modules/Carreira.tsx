@@ -10,6 +10,7 @@ import { deliveryBack, todoBack } from '../desfazer';
 import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, swapSheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
+import { useListView } from '../listView';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { fromTodo } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -911,6 +912,8 @@ export function VagasPage({ route }: ViewProps) {
 
   const open = openJobs(jobs).filter((j) => !filter || j.stage === filter);
   const closed = closedJobs(jobs);
+  const view = useListView('vagas');
+  usePageMenu([open.length > 0 && view.action]);
   return (
     <>
       <PageHeader title="Vagas" />
@@ -925,7 +928,7 @@ export function VagasPage({ route }: ViewProps) {
       </div>
       <Cols>
       {open.length ? (
-        <div className="stack">
+        <div className={view.grid ? 'cards-grid' : 'stack'}>
           {open.map((j) => (
             <JobCard key={j.id} j={j} onOpen={() => setOpenId(j.id)} />
           ))}
