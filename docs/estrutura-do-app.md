@@ -53,22 +53,4 @@
 - Funciona **offline** e pode ser instalado como app (PWA).
 
 ## Ainda não implementado
-### Aprovado, na fila
-| Item | O quê | Tam. |
-|---|---|---|
-| M44 | **Diário v2**: fichas de etiqueta, cartões "Esta semana" e "Neste dia", pergunta do dia, calendário na Revisão | M |
-| N2 | **Jornada completa**: redesenho com o dobro de pixels, campanha com regiões e chefes, Forja, Codex por coleções, mais mini games | G |
-| ~~N9.3b~~ (v0.291.0) / ~~N9.4~~ (v0.292.0) | ~~Anexar PDF em Estudos, reuniões e vagas~~; ~~exportar para pasta visível do Drive~~ | M |
-| M4 | Preços 2.0, parte 3: tipos de loja, editar e juntar produtos | M |
-| N10.2 | **Objetivos grandes** (juntar várias metas, ex.: "Viajar em julho") | M |
-| M6 | Fichas de treino próprias | M |
-| M5 | Agenda com repetição e aniversários | M |
-
-### Anotado ou especificado (aguardando aprovação)
-- **Android:** N4 app Android (preparo conferido), N3/N3.3 **notificações** com níveis baixa/média/alta, N3.1 lembrar no celular, N3.2 resumo do dia.
-- **Listas e Preços:** M34 Filmes e séries, M42 juntar produtos duplicados, M25 aviso de preço fora do normal, M26 caixa de adicionar no topo em todas as listas, N5 código de barras e nota fiscal.
-- **Estudos:** M38 excluir e arquivar no próprio curso, M32 curso de Claude (completo, v0.348.2) e M33 curso de GitHub (falta a parte 2), N7 Estudos × Jornada.
-- **Núcleo e Saúde:** M35 Caminhada e corrida 2.0 (prévia feita), M16 Foco (temporizador).
-- **Agenda e Notas:** M27 escrever do seu jeito ("dentista sexta 15h"), M17 Banco de ideias, E42 histórico por ano e mês em outros módulos.
-- **Carreira:** M22 currículo em PDF.
-- **Robustez e segurança:** ~~C9 bloqueio do app e backup com senha~~ (feito); C6, C7, C8, M18, M19 velocidade com anos de uso; M20 limpeza do código.
+A lista, em pacotes e na ordem, fica num lugar só: [`plano-geral.md`](plano-geral.md).
