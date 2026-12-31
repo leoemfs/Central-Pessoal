@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.399.1', date: '31/12', items: [
+    '**Cartões pequenos (P) do Início:** em telas estreitas, o texto dos botões cabe inteiro, e o **valor em dinheiro** fica numa linha só. No P de **Estudos hoje**, com revisões, os botões são **Abrir** e **Revisar**.',
+  ] },
   { version: '0.399.0', date: '31/12', items: [
     '**Início no computador:** com o menu e as Notificações abertos, os cartões não saem mais cortados: **Jornada**, **Água**, **Agenda**, **Rotina de agora** e **Estudos hoje** mostram tudo.',
     '**Notebook:** o menu **Estilo** não passa mais do pé da tela; o que não couber rola dentro dele.',

@@ -45,7 +45,8 @@ export function StudyNowWidget({ size }: { size: Z }) {
   const now = list[0];
   const revs = useMemo(() => reviewsToday(data.study, today), [data.study, today]);
   const revLabel = `${revs} ${revs === 1 ? 'revisão' : 'revisões'} para hoje`;
-  const revBtn = { label: `Revisar (${revs})`, onClick: () => go('revisar') };
+  // C55: no P, o número já está na linha de cima ("8 para revisar").
+  const revBtn = { label: size === 'P' && now ? 'Revisar' : `Revisar (${revs})`, aria: `Revisar (${revs})`, onClick: () => go('revisar') };
 
   const done = () => {
     if (!now?.topicId) return;
@@ -82,7 +83,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
   }
 
   const btns = [
-    { label: 'Continuar', onClick: () => go(`ciclos/${now.cycle.id}`) },
+    { label: size === 'P' && revs ? 'Abrir' : 'Continuar', aria: 'Continuar', onClick: () => go(`ciclos/${now.cycle.id}`) },
     ...(revs ? [revBtn] : now.topicId && size !== 'P' ? [{ label: '✓ Concluí', onClick: done }] : []),
   ];
   const bar = (

@@ -19953,6 +19953,8 @@ body:not(.no-glass) .mj-wins {
   overflow-wrap: anywhere;
 }
 .wd-P .wd-big { font-size: 1.35rem; }
+.wd-big.cabe { font-size: calc(1.55rem * var(--cabe, 1)); white-space: nowrap; }
+.wd-P .wd-big.cabe { font-size: calc(1.35rem * var(--cabe, 1)); }
 .wd-big small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .wd-big.red, .wd .red { color: var(--red-text); }
 .wd-title { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -22265,6 +22267,29 @@ body.bar-labels .voz-plus {
   gap: 4px;
 }
 
+/* C55: coluna estreita (computador com os dois lados abertos, celular pequeno): no P, cada botão tem a largura do seu texto. */
+@container (max-width: 350px) or ((min-width: 560px) and (max-width: 770px)) or ((min-width: 980px) and (max-width: 1070px)) {
+  .wslot.size-P .wd-P .wd-btns {
+    gap: 4px;
+  }
+  .wslot.size-P .wd-P .wd-btns button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 0.75rem;
+  }
+}
+.wslot.size-P .wd-P[aria-label^='Jornada'] .wd-meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex: none;
+}
+@container (max-width: 350px) {
+  .wslot.size-P .wd-P[aria-label^='Jornada'] .wd-meta {
+    -webkit-line-clamp: 2;
+  }
+}
 /* ---------- E88 (partes 1 e 2) + E87: telas grandes (prévia docs/previas/e88-telas-grandes.png) ---------- */
 /* A altura mínima deixa o celular deitado como estava. */
 @media (min-width: 700px) and (min-height: 500px) {
@@ -22277,13 +22302,6 @@ body.bar-labels .voz-plus {
     }
     .wgrid:not(.wadd-list) > .wslot.fixed.size-G {
       grid-row: span 2;
-    }
-    .wslot.size-P .wd-P:has(.wd-btns) .wd-meta {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-      flex: none;
     }
   }
   @container (min-width: 980px) {

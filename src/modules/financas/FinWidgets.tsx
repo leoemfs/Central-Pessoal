@@ -60,7 +60,7 @@ export function LeftoverWidget({ size }: { size: Z }) {
   const [sheet, setSheet] = useState<'gasto' | 'entrada' | null>(null);
   const neg = l.sobra < 0;
   const value = (
-    <WBig tone={neg ? 'red' : undefined}>
+    <WBig cabe tone={neg ? 'red' : undefined}>
       {big(Math.abs(l.sobra))}
       {size !== 'P' && <small> {neg ? 'faltando' : 'sobrando'}</small>}
     </WBig>
@@ -262,7 +262,7 @@ export function BalancesWidget({ size }: { size: Z }) {
     return (
       <W to="contas" label="Saldos" size="P">
         <WHead>SALDOS</WHead>
-        <WBig tone={b.total < 0 ? 'red' : undefined}>{big(b.total)}</WBig>
+        <WBig cabe tone={b.total < 0 ? 'red' : undefined}>{big(b.total)}</WBig>
         <WMeta>{b.rows.length === 1 ? b.rows[0].name : `em ${b.rows.length} contas`}</WMeta>
       </W>
     );
@@ -447,7 +447,7 @@ export function VoucherWidget({ size }: { size: Z }) {
     return (
       <W to="contas/cartoes" label="Vale" size={size}>
         <WHead right={size === 'M' && first.recharge ? `recarga ${big(first.recharge)}` : undefined}>{size === 'P' ? first.name.toUpperCase() : `VALE · ${first.name.toUpperCase()}`}</WHead>
-        <WBig tone={first.low || first.balance < 0 ? 'red' : undefined}>{big(first.balance)}</WBig>
+        <WBig cabe tone={first.low || first.balance < 0 ? 'red' : undefined}>{big(first.balance)}</WBig>
         <WMeta>{meta(first)}</WMeta>
         {size === 'M' && first.recharge ? <Bar pct={Math.max(0, first.balance) / first.recharge} tone={first.low ? 'red' : 'green'} /> : null}
       </W>
@@ -512,7 +512,7 @@ export function SaveWidget({ size }: { size: Z }) {
         {p ? (
           <>
             <div className="wd-title">{p.name}</div>
-            <WBig>{big(p.amount)}</WBig>
+            <WBig cabe>{big(p.amount)}</WBig>
             <WBtns items={[{ label: 'Guardei', onClick: () => save(p.id) }]} />
           </>
         ) : (

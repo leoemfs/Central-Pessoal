@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+import { Cabe } from './Cabe';
 import { go } from './router';
 
 /**
@@ -30,7 +31,9 @@ export function WHead({ children, right }: { children: ReactNode; right?: ReactN
   );
 }
 
-export function WBig({ children, tone }: { children: ReactNode; tone?: 'red' }) {
+/** `cabe`: valor em dinheiro, sempre numa linha; a letra só diminui quando não cabe. */
+export function WBig({ children, tone, cabe }: { children: ReactNode; tone?: 'red'; cabe?: boolean }) {
+  if (cabe) return <Cabe as="div" className={`wd-big cabe${tone ? ` ${tone}` : ''}`}>{children}</Cabe>;
   return <div className={`wd-big${tone ? ` ${tone}` : ''}`}>{children}</div>;
 }
 
