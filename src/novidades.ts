@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.401.0', date: '31/12', items: [
+    '**Mais menus pequenos:** 8 janelas grandes viraram o **menu colado no botão**: mudar ou excluir o que se repete (**Agenda** e **Finanças**), **horário de estudo**, **bloco da rotina**, excluir em **Estudos**, produto **sem preço**, **meta da semana**, **plano de dieta** e **Tempo livre** e **Dinheiro** no Perfil.',
+    '**Em Vidro também:** com **Texturas avançadas** em **Vidro**, eles abrem no mesmo vidro do **⋮**. Para desistir, toque fora.',
+  ] },
   { version: '0.400.0', date: '31/12', items: [
     '**Recolher as Notificações no computador:** na coluna da direita, cada parte tem a **sua seta**. Recolhida, **Notificações** vira uma linha com o número de avisos, e **Sempre à vista** fica com o espaço todo; e vice-versa. O **»** continua recolhendo a coluna inteira, e o app lembra a sua escolha.',
   ] },

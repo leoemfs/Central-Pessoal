@@ -6,12 +6,12 @@ import { Fragment, useMemo, useState } from 'react';
 import { Cols } from '../Cols';
 import { PageMenuButton } from '../PageMenu';
 import { ABOUT_STEPS, LEARN_KINDS } from '../profile';
-import { allSo, learnedFacts, notSo, toldFacts, undoOf, type QuickKey, type ToldFact } from '../sabe';
+import { allSo, learnedFacts, notSo, toldFacts, undoOf, type ToldFact } from '../sabe';
 import { useStore } from '../store';
 import type { AppData } from '../types';
 import { Icon, notify, PageHeader } from '../ui';
 import { useVisible } from './FecharDia';
-import { QuickSheet } from './Voce';
+import { useQuick } from './Voce';
 import { AboutFlow } from './VoceConte';
 
 /** Quantas linhas de "Você contou" aparecem antes do "Ver todas". */
@@ -23,7 +23,7 @@ export function VoceSabe() {
   const learned = useMemo(() => learnedFacts(visible), [visible]);
   const told = toldFacts(data);
   const [all, setAll] = useState(false);
-  const [quick, setQuick] = useState<QuickKey | null>(null);
+  const quick = useQuick();
   const [about, setAbout] = useState<{ start: number; onlyScores?: boolean } | null>(null);
   const profile = data.profile;
   const hidden = profile.notSo.length;
@@ -31,7 +31,8 @@ export function VoceSabe() {
 
   function fix(f: ToldFact) {
     const e = f.edit;
-    if ('quick' in e) setQuick(e.quick);
+    // O menu pequeno (Tempo livre, Dinheiro) abre no mesmo ⋮ que foi tocado.
+    if ('quick' in e) quick.open(e.quick, document.querySelector<HTMLElement>(`[data-told="${CSS.escape(f.id)}"] .page-menu-btn`) ?? document.body);
     else if ('scores' in e) setAbout({ start: 0, onlyScores: true });
     else if ('about' in e) setAbout({ start: ABOUT_STEPS.indexOf(e.about) });
     else update(e.run);
@@ -100,7 +101,7 @@ export function VoceSabe() {
           {told.length ? (
             <ul className="list know-list">
               {(all ? told : told.slice(0, FIRST)).map((f) => (
-                <li key={f.id} className="row">
+                <li key={f.id} className="row" data-told={f.id}>
                   <div className="row-body">
                     <span className="row-title">{f.text}</span>
                     <span className="row-meta">{f.use}</span>
@@ -131,7 +132,7 @@ export function VoceSabe() {
         </p>
       </Cols>
 
-      {quick && <QuickSheet key={quick} open={quick} onClose={() => setQuick(null)} />}
+      {quick.node}
       {about && <AboutFlow start={about.start} onlyScores={about.onlyScores} single={!about.onlyScores} onClose={() => setAbout(null)} />}
     </>
   );

@@ -4,7 +4,8 @@ import { ALL_INCLUDES, coursePrompt, fixRequest, formPrompt, INCLUDES, LEVELS, l
 import { applyPack, slug, type PackResult, type StudyPack } from '../../studyPack';
 import { CATALOG, type CatTrack } from '../../estudosCatalogo';
 import { CURSOS_DO_APP, situacaoDoCurso, type CursoDoApp } from '../../cursosDoApp';
-import { ask, Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
+import { MenuList, type MenuRow } from '../../PageMenu';
+import { Field, Icon, notify, PageHeader, Sheet, type IconName } from '../../ui';
 import { copy, nowISO, Path, useStudy } from './shared';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -455,43 +456,32 @@ function FormSheet({ onClose }: { onClose: () => void }) {
  * Confirmação de excluir (M38), para curso importado ou para área, tema e trilha da pessoa.
  * "Só …" mantém os notebooks; "Tudo" também apaga os notebooks e pergunta de novo quando há páginas escritas.
  */
-export function DeleteSheet({ name, what, keep, all, pages, onClose, onConfirm }: { name: string; what: string; keep: string | null; all: string | null; pages: number; onClose: () => void; onConfirm: (tudo: boolean) => void }) {
-  const [tudo, setTudo] = useState(keep === null);
-  return (
-    <Sheet
-      title={`Excluir "${name}"`}
-      onClose={onClose}
-      footer={
-        <button
-          type="button"
-          className="btn danger block"
-          onClick={async () => {
-            if (tudo && all && pages > 0 && !(await ask(`Excluir ${plural(pages, 'página', 'páginas')} de notebook?`, { text: 'O que você escreveu some junto, e não dá para desfazer.' }))) return;
-            onConfirm(tudo);
-          }}
-        >
-          Excluir
-        </button>
-      }
-    >
-      {all ? (
-        <div className="st-choice" role="radiogroup" aria-label="O que excluir">
-          {keep && (
-            <button type="button" role="radio" aria-checked={!tudo} className={`st-choice-opt${!tudo ? ' on' : ''}`} onClick={() => setTudo(false)}>
-              <b>Só {what}</b>
-              <span className="muted small">{keep}</span>
-            </button>
-          )}
-          <button type="button" role="radio" aria-checked={tudo} className={`st-choice-opt${tudo ? ' on' : ''}`} onClick={() => setTudo(true)}>
-            <b>Tudo, inclusive o notebook</b>
-            <span className="muted small">{all}</span>
-          </button>
-        </div>
-      ) : (
-        <p className="muted">{keep}</p>
-      )}
-    </Sheet>
-  );
+/**
+ * Excluir um curso, área, tema ou trilha, no menu pequeno colado na lixeira (E95 parte 3): só ele, ou também o notebook.
+ * Quando somem páginas escritas, o mesmo menu pergunta de novo.
+ */
+export function DeleteMenu({ at, name, what, keep, all, pages, onClose, onConfirm }: { at: HTMLElement; name: string; what: string; keep: string | null; all: string | null; pages: number; onClose: () => void; onConfirm: (tudo: boolean) => void }) {
+  const [sure, setSure] = useState(false);
+  const cancel: MenuRow = { icon: 'x', label: 'Cancelar', run: onClose };
+  const whole = () => (pages > 0 ? setSure(true) : onConfirm(true));
+  const rows: MenuRow[] = sure
+    ? [
+        { title: `Excluir ${plural(pages, 'página', 'páginas')} de notebook?` },
+        { text: 'O que você escreveu some junto, e não dá para desfazer.' },
+        { icon: 'trash', label: 'Excluir tudo', danger: true, run: () => onConfirm(true) },
+        cancel,
+      ]
+    : [
+        { title: `Excluir "${name}"?` },
+        ...(!all
+          ? [{ text: keep ?? '' }, { icon: 'trash' as const, label: 'Excluir', danger: true, run: () => onConfirm(false) }]
+          : [
+              ...(keep ? [{ icon: 'trash' as const, label: `Só ${what}`, sub: keep, run: () => onConfirm(false) }] : []),
+              { icon: 'notebook' as const, label: 'Tudo, com o notebook', sub: all, danger: true, run: whole },
+            ]),
+        cancel,
+      ];
+  return <MenuList anchor={at} view={sure ? 'certeza' : 'excluir'} rows={rows} label={`Excluir ${name}`} onClose={onClose} />;
 }
 
 /** Trilhas de uma área do catálogo do app, com ou sem níveis. */

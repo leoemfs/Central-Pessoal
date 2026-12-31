@@ -21,7 +21,8 @@ import {
 } from '../../cronograma';
 import { setTopicStatus } from '../../estudos';
 import type { StudyRoutine, StudySlot } from '../../types';
-import { Field, Icon, notify, Sheet, Toggle } from '../../ui';
+import { MenuList, useMenuList, type MenuRow } from '../../PageMenu';
+import { afterClose, Field, Icon, notify, Sheet, Toggle } from '../../ui';
 import { SelectField } from '../../SelectField';
 import { addDays, formatDMY, mondayOf, todayISO } from '../../utils';
 import { useStudy } from './shared';
@@ -34,7 +35,7 @@ const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: formatMinutes(
 export function WeekTab({ monday }: { monday: string }) {
   const { study, lib, set } = useStudy();
   const today = todayISO();
-  const [sheet, setSheet] = useState<{ kind: 'slot'; id: string } | { kind: 'move'; id: string } | { kind: 'add'; date: string } | { kind: 'routine' } | null>(null);
+  const [sheet, setSheet] = useState<{ kind: 'move'; id: string } | { kind: 'add'; date: string } | { kind: 'routine' } | null>(null);
   const thisWeek = mondayOf(today);
 
   // A rotina monta a semana sozinha (esta e as próximas), uma vez por semana.
@@ -50,6 +51,9 @@ export function WeekTab({ monday }: { monday: string }) {
   const pctPlan = goal ? Math.max(0, Math.min(100 - pctDone, (w.openMinutes / goal) * 100)) : 0;
   const streak = studyStreak(study, today);
   const slot = sheet && 'id' in sheet ? study.schedule.slots.find((x) => x.id === sheet.id) : undefined;
+  /** Menu pequeno do horário tocado (a lista aberta é o id dele). */
+  const pop = useMenuList<string>();
+  const touched = pop.menu && study.schedule.slots.find((x) => x.id === pop.menu!.view);
   const hasCycles = study.cycles.some((c) => !c.finishedAt);
 
   function toggleDone(x: StudySlot) {
@@ -139,7 +143,7 @@ export function WeekTab({ monday }: { monday: string }) {
                 return (
                   <div key={x.id} className={`st-slot${x.done ? ' done' : ''}${!x.done && past ? ' late' : ''}`}>
                     <span className="st-slot-time tabular">{x.time}</span>
-                    <button type="button" className="st-slot-body" onClick={() => setSheet({ kind: 'slot', id: x.id })}>
+                    <button type="button" className="st-slot-body" aria-haspopup="menu" onClick={(e) => pop.open(e.currentTarget, x.id)}>
                       <b>{t.title}</b>
                       <small>
                         {t.sub} · {formatMinutes(x.minutes)}
@@ -172,7 +176,7 @@ export function WeekTab({ monday }: { monday: string }) {
         <Icon name="plus" size={26} />
       </button>
 
-      {sheet?.kind === 'slot' && slot && <SlotSheet slot={slot} onClose={() => setSheet(null)} onMove={() => setSheet({ kind: 'move', id: slot.id })} />}
+      {pop.menu && touched && <SlotMenu slot={touched} at={pop.menu.at} onClose={pop.dismiss} onDone={pop.close} onMove={() => setSheet({ kind: 'move', id: touched.id })} />}
       {sheet?.kind === 'move' && slot && <MoveSheet slot={slot} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'add' && <AddSheet date={sheet.date} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'routine' && <RoutineSheet onClose={() => setSheet(null)} />}
@@ -180,57 +184,71 @@ export function WeekTab({ monday }: { monday: string }) {
   );
 }
 
-function SlotSheet({ slot, onClose, onMove }: { slot: StudySlot; onClose: () => void; onMove: () => void }) {
+/** E95 parte 3: o que fazer com um horário marcado, no menu pequeno colado nele. */
+function SlotMenu({ slot, at, onClose, onDone, onMove }: { slot: StudySlot; at: HTMLElement; onClose: () => void; onDone: () => void; onMove: () => void }) {
   const { study, lib, set } = useStudy();
   const today = todayISO();
   const t = slotTitle(study, lib, slot);
   const cycle = study.cycles.find((c) => c.id === slot.cycleId);
   const topic = cycle?.topics.find((x) => x.id === slot.topicId);
   const page = slot.topicId ? study.notebooks.flatMap((n) => n.pages.filter((p) => p.topicId === slot.topicId).map((p) => ({ nb: n.id, page: p.id })))[0] : undefined;
-  const opt = (icon: Parameters<typeof Icon>[0]['name'], label: string, run: () => void, extra = '') => (
-    <button type="button" className={`row st-menu-row ${extra}`} onClick={run}>
-      <Icon name={icon} size={20} />
-      <span className="row-title">{label}</span>
-    </button>
+  const day = slot.date === today ? 'Hoje' : `${WEEKDAYS[(new Date(`${slot.date}T12:00`).getDay() + 6) % 7]}, ${dm(slot.date)}`;
+  const rows: MenuRow[] = [
+    { title: `${day}, ${slot.time} · ${formatMinutes(slot.minutes)}` },
+    {
+      icon: slot.done ? 'undo' : 'check',
+      label: slot.done ? 'Desmarcar' : 'Marcar como estudado',
+      run: () => {
+        set((s) => setSlotDone(s, slot.id, !slot.done, today));
+        onDone();
+        if (!slot.done) notify('Estudado!', slot.topicId ? 'O tópico ficou concluído no ciclo.' : undefined);
+      },
+    },
+  ];
+  // E79: o Foco marca o horário, mas não conclui o tópico.
+  if (slot.done && cycle && topic && topic.status !== 'feito')
+    rows.push({
+      icon: 'cap',
+      label: 'Concluir o tópico',
+      run: () => {
+        set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === cycle.id ? setTopicStatus(c, topic.id, 'feito', today) : c)) }));
+        onDone();
+        notify('Tópico concluído', t.title);
+      },
+    });
+  if (page || slot.cycleId)
+    rows.push({
+      icon: 'note',
+      label: page ? 'Abrir anotações' : 'Abrir o ciclo',
+      run: () => {
+        onDone();
+        afterClose(() => go(page ? `estudos/notebook/${page.nb}/${page.page}` : `ciclos/${slot.cycleId}`));
+      },
+    });
+  rows.push(
+    { icon: 'calendar', label: 'Mudar dia ou horário', run: () => { onDone(); afterClose(onMove); } },
+    {
+      icon: 'calendarCheck',
+      label: slot.agenda ? 'Tirar da Agenda' : 'Mostrar na Agenda',
+      run: () => {
+        set((s) => updateSlot(s, slot.id, { agenda: !slot.agenda }));
+        onDone();
+        notify(slot.agenda ? 'Saiu da Agenda' : 'Está na Agenda');
+      },
+    },
+    {
+      icon: 'x',
+      label: slot.topicId ? 'Pular' : 'Tirar do cronograma',
+      end: slot.topicId ? 'volta para a fila' : undefined,
+      danger: true,
+      run: () => {
+        set((s) => removeSlot(s, slot.id));
+        onDone();
+        notify(slot.topicId ? 'Pulado' : 'Tirado do cronograma', slot.topicId ? 'O tópico volta para a fila e entra no próximo horário que a rotina montar.' : undefined);
+      },
+    },
   );
-  return (
-    <Sheet title={t.title} onClose={onClose}>
-      <p className="muted small" style={{ marginTop: 0 }}>
-        {WEEKDAYS[(new Date(`${slot.date}T12:00`).getDay() + 6) % 7]}, {dm(slot.date)} · {slot.time} · {formatMinutes(slot.minutes)} · {t.sub}
-      </p>
-      <div className="list">
-        {opt('check', slot.done ? 'Desmarcar' : 'Marcar como estudado', () => {
-          set((s) => setSlotDone(s, slot.id, !slot.done, today));
-          onClose();
-          if (!slot.done) notify('Estudado!', slot.topicId ? 'O tópico ficou concluído no ciclo.' : undefined);
-        })}
-        {/* E79: o Foco marca o horário, mas não conclui o tópico. */}
-        {slot.done && cycle && topic && topic.status !== 'feito' &&
-          opt('cap', 'Concluir o tópico', () => {
-            set((s) => ({ ...s, cycles: s.cycles.map((c) => (c.id === cycle.id ? setTopicStatus(c, topic.id, 'feito', today) : c)) }));
-            onClose();
-            notify('Tópico concluído', t.title);
-          })}
-        {(page || slot.cycleId) &&
-          opt('note', page ? 'Abrir as anotações deste tópico' : 'Abrir o ciclo', () => {
-            onClose();
-            go(page ? `estudos/notebook/${page.nb}/${page.page}` : `ciclos/${slot.cycleId}`);
-          })}
-        {opt('calendar', 'Mudar dia ou horário', onMove)}
-        {opt('calendarCheck', slot.agenda ? 'Tirar da Agenda' : 'Mostrar na Agenda', () => {
-          set((s) => updateSlot(s, slot.id, { agenda: !slot.agenda }));
-          onClose();
-          notify(slot.agenda ? 'Saiu da Agenda' : 'Está na Agenda');
-        })}
-        {opt('x', slot.topicId ? 'Pular (o tópico volta para a fila)' : 'Tirar do cronograma', () => {
-          set((s) => removeSlot(s, slot.id));
-          onClose();
-          notify(slot.topicId ? 'Pulado' : 'Tirado do cronograma', slot.topicId ? 'O tópico volta para a fila e entra no próximo horário que a rotina montar.' : undefined);
-        }, 'st-danger')}
-      </div>
-      {slot.topicId && <p className="muted small">Marcar como estudado também conclui o tópico no ciclo.</p>}
-    </Sheet>
-  );
+  return <MenuList anchor={at} view="horario" label={t.title} rows={rows} onClose={onClose} />;
 }
 
 function DayPick({ value, onChange, monday }: { value: string; onChange: (d: string) => void; monday: string }) {

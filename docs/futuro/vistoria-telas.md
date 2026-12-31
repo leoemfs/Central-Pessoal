@@ -75,7 +75,7 @@ No Android de 360 px, outras 9 dicas também não cabem (ex.: Nova caixinha, "Ex
 
 **Botões pequenos para o dedo, no celular.** No tablet, uma camada invisível leva todo botão a 44 px (E93); no celular, ela não vale. Os menores: concluir tarefa, entrega e tópico de estudo (24 px), marcar hábito e item de lista (28), Semana/Mês do cartão Agenda (24 de altura) e links como "Ver todas" (21). Funciona, mas pede mira.
 
-**Janelas que podem virar menu pequeno (E95).** Todas são listas curtas, sem campo para preencher:
+**Janelas que podem virar menu pequeno (E95).** ✅ Todas viraram na v0.401.0 (31/12). São listas curtas, sem campo para preencher:
 | Janela | Onde |
 |---|---|
 | Novo plano de dieta | Saúde (já era candidata) |
@@ -95,7 +95,7 @@ No Android de 360 px, outras 9 dicas também não cabem (ex.: Nova caixinha, "Ex
 | ✅ **C51. Nada passa da borda no celular** (v0.397.0) | Partes 1 e 2 desta lista, mais os cortados do celular (título da nota, Estudos hoje, Preços, prévia do cartão, salário, Memórias). Conferir em 360, 375 e 390 px | M |
 | ✅ **C52. Início e Notebook no computador** (v0.399.0) | Os 5 cartões do Início em 1280 px, Estudos hoje em 1440 px e o menu Estilo. Só conserto, sem efeito novo | P |
 | ✅ **C53. Textos pequenos fora do padrão** (v0.399.0) | "Voltar ao padrão", "falta 1 dia", saudação, Editar, letras abaixo de 10 px e as dicas de campo mais curtas | P |
-| **E95 parte 3. Mais menus pequenos** | A tabela acima | M, com prévia simples |
+| ✅ **E95 parte 3. Mais menus pequenos** (v0.401.0) | A tabela acima | M, com prévia simples |
 | **E105. Área de toque no celular** | Levar ao celular a camada invisível do tablet, sem mudar o desenho; cuidar de botões vizinhos | P/M |
 
 ## Deixado como está

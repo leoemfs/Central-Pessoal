@@ -45,6 +45,7 @@ export const NUCLEO_STEPS: GuideStep[] = [
       '**⋮ › Ajustes de Corpo e mente**: som das práticas, peso e medidas, GPS e aquecimento da caminhada, tudo num lugar só.',
       'Hábito ligado a uma prática ganha o botão **Iniciar** e é marcado sozinho ao concluir.',
       '**Suas fichas de treino**: crie no **+ › Ficha de treino**, em branco ou copiando uma pronta. No **⋮** da ficha dá para editar, duplicar ou excluir. Na ficha aberta, **Fiz tudo** marca todas as séries.',
+      '**Meta da semana**: em **Treino em casa**, toque no número (ex.: 1/3) para escolher quantos dias. Conta qualquer treino, em casa ou das suas fichas.',
       '**Já treinei hoje**: treinou sem abrir a ficha? Um toque conta na semana e marca o hábito e o bloco ligados a **Treino**.',
     ],
     to: 'Ver as práticas de Mente',

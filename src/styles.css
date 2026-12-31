@@ -1255,27 +1255,6 @@ button.row {
   font-size: 1.05rem;
 }
 
-.scope-options {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.scope-options button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--raised);
-  text-align: left;
-}
-.scope-options button:hover {
-  border-color: var(--accent);
-}
-.scope-options strong {
-  font-size: 1rem;
-}
 
 /* Cartão de crédito (visual) */
 .credit-card {
@@ -2325,6 +2304,16 @@ li.drag-float {
 }
 .menu-list .menu-r { width: 100%; }
 .menu-list .menu-r > span { overflow-wrap: anywhere; }
+/* E95 parte 3: o que acontece ao escolher, embaixo do nome. */
+.menu-list .menu-r:has(small) { padding-block: 8px; }
+.menu-list .menu-r small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+}
 .menu-list .menu-r em {
   margin-left: auto;
   font-style: normal;
@@ -13817,26 +13806,6 @@ body:has(.jn-open-fs) .toasts {
   margin: 4px 0 0;
   padding-left: 18px;
 }
-.st-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.st-choice-opt {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border);
-  background: var(--raised);
-  color: var(--text);
-}
-.st-choice-opt.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 /* E36 (correção 17/11): na Jornada, o bloco preso (faixa e abas) tem fundo sólido, sem a faixa de vidro por trás. */
 .sticky-head:has(.jn-hud) {
   background: var(--bg);
@@ -13964,9 +13933,6 @@ body.no-glass .tabbar:not(.jn-gamebar) {
 }
 .st-menu-row:disabled {
   opacity: 0.4;
-}
-.st-menu-row.st-danger {
-  color: var(--red-text);
 }
 .row-meta.st-move {
   color: var(--blue-text);
@@ -16883,9 +16849,6 @@ button.set-row + button.set-row {
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-.st-menu-row.st-danger {
-  color: var(--red-text);
 }
 .st-days-pick {
   display: grid;
