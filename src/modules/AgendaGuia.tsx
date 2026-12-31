@@ -40,6 +40,7 @@ export const AGENDA_STEPS: GuideStep[] = [
       'Na barra de baixo, à esquerda da casa da Agenda.',
       'Filtre por **Pendentes**, **Hoje e atrasadas** ou **Concluídas**. Toque no círculo para concluir.',
       'Em **Repetir**, a tarefa volta toda semana, todo mês ou todo ano: ao concluir uma, a **próxima** aparece sozinha, com a data contada do **prazo**. Para o que é de todo dia, use **Hábitos** ou **Rotinas**.',
+      'Ao mudar o prazo ou excluir uma que se repete, você escolhe **só desta vez** ou **esta e as próximas**. Mudar o resto (título, etiqueta) passa para as próximas, sem perguntar.',
       'Reabriu uma concluída? A próxima sai, se você ainda não mexeu nela. Excluir no **Google Tarefas** faz a tarefa parar de repetir.',
     ],
     to: 'Abrir as tarefas',

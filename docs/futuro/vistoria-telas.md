@@ -81,7 +81,7 @@ No Android de 360 px, outras 9 dicas também não cabem (ex.: Nova caixinha, "Ex
 | Novo plano de dieta | Saúde (já era candidata) |
 | Horário de estudo: Desmarcar, Abrir anotações, Mudar dia, Tirar da Agenda, Pular | Ciclos |
 | Bloco do dia: Começar, Feito, Pulei | Rotinas |
-| Só este dia / Este e os próximos | Agenda (compromisso repetido) e o igual de Finanças (`ScopeSheet.tsx`, `Receitas.tsx`) |
+| Só este dia / Este e os próximos | Agenda (compromisso repetido) e o igual de Finanças (`ScopeSheet.tsx`, `Receitas.tsx`); o de Tarefas, na v0.401.1 |
 | Só o tema / Tudo | Estudos, ao excluir |
 | Item sem preço: Dar preço, Editar produto | Listas |
 | Tempo livre e Dinheiro (uma escolha só) | Você › Perfil |

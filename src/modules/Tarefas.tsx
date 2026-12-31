@@ -3,8 +3,11 @@ import { useStore } from '../store';
 import { EscrevaRapido } from '../EscrevaRapido';
 import { remove, toggleTask, upsert } from '../actions';
 import type { Priority, RepeatFreq, Task } from '../types';
+import { EscopoMenu } from '../EscopoMenu';
+import { taskDeleteScopes, taskDueScopes } from '../escopo';
+import { useMenuList } from '../PageMenu';
 import { FREQS, repeatText, untilText, type EventScope } from '../repete';
-import { canRepeat, longDay, nextDay, nextText, repeatFor, repeatOf, skipTask } from '../repeteTarefa';
+import { canRepeat, nextDay, nextText, repeatFor, repeatOf, skipTask } from '../repeteTarefa';
 import { relativeDay, todayISO, uid } from '../utils';
 import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
 import { goalChoices } from '../grandes';
@@ -134,7 +137,8 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   const [freq, setFreq] = useState<RepeatFreq | 'nao'>(rep?.freq ?? preset?.repeat ?? 'nao');
   const [ends, setEnds] = useState(Boolean(rep?.until));
   const [until, setUntil] = useState(rep?.until ?? '');
-  const [asking, setAsking] = useState<'save' | 'delete' | null>(null);
+  // A mudança do prazo (ou a exclusão) vale só desta vez ou para as próximas também?
+  const pop = useMenuList<'save' | 'delete'>();
   const rule = showRepeat && due && freq !== 'nao' ? { freq, until: ends && until ? until : null } : null;
   // Mesmo ritmo: a conta segue do dia combinado, mesmo com o prazo desta mudado.
   const same = rep && freq === rep.freq ? rep : null;
@@ -143,10 +147,10 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   const skipTo = rep ? nextDay(rep, todayISO(), task!.due) : null;
   const backTo = same ? nextDay({ ...same, until: rule?.until ?? null }, todayISO(), due || null) : null;
 
-  function save(scope?: EventScope) {
+  function save(at: HTMLElement, scope?: EventScope) {
     if (!ready) return;
     // O prazo mudou (e não foi para voltar ao dia combinado): só desta vez ou para as próximas também?
-    if (rule && same && due !== task!.due && due !== same.day && !scope) return setAsking('save');
+    if (rule && same && due !== task!.due && due !== same.day && !scope) return pop.open(at, 'save');
     const repeat = showRepeat ? repeatFor(rep, rule, due, scope) : task?.repeat;
     update(
       upsert('tasks', keepRoutineLink({
@@ -171,6 +175,15 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
     onClose();
   }
 
+  /** Resposta de "Só desta vez" ou "Esta e as próximas". */
+  function apply(scope: EventScope) {
+    if (!task || !pop.menu) return;
+    pop.close();
+    if (pop.menu.view === 'save') return save(pop.menu.at, scope);
+    update(scope === 'one' ? (d) => skipTask(d, task.id) : remove('tasks', task.id));
+    onClose();
+  }
+
   return (
     <Sheet
       size="two"
@@ -179,11 +192,11 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
       footer={
         <div className="btn-row">
           {task && (
-            <button type="button" className="btn danger" onClick={async () => { if (skipTo) setAsking('delete'); else if (await ask(`Excluir "${task.title}"?`)) { update(remove('tasks', task.id)); onClose(); } }}>
+            <button type="button" className="btn danger" onClick={async (e) => { if (skipTo) pop.open(e.currentTarget, 'delete'); else if (await ask(`Excluir "${task.title}"?`)) { update(remove('tasks', task.id)); onClose(); } }}>
               <Icon name="trash" size={18} /> Excluir
             </button>
           )}
-          <button type="button" className="btn primary" disabled={!ready} onClick={() => save()}>
+          <button type="button" className="btn primary" disabled={!ready} onClick={(e) => save(e.currentTarget)}>
             Salvar tarefa
           </button>
         </div>
@@ -242,39 +255,16 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
       </Field>
       </div>
       </div>
-      {asking && task && rep && (
-        <OnceOrNext
-          title={asking === 'delete' ? `Excluir "${task.title}"?` : `Mudar "${task.title}"`}
-          text={`Esta tarefa se repete ${repeatText(rep.freq, rep.start).toLowerCase()}. ${asking === 'delete' ? 'Excluir:' : 'O prazo novo vale para:'}`}
-          once={asking === 'delete' ? `A próxima fica para ${longDay(skipTo!)}` : backTo ? `A próxima volta para ${longDay(backTo)}` : 'É a última vez'}
-          next={asking === 'delete' ? 'Para de repetir. As concluídas ficam.' : `Passa a ser ${repeatText(rep.freq, due).toLowerCase()}`}
-          onPick={(scope) => {
-            if (asking === 'save') return save(scope);
-            update(scope === 'one' ? (d) => skipTask(d, task.id) : remove('tasks', task.id));
-            onClose();
-          }}
-          onClose={() => setAsking(null)}
+      {pop.menu && task && rep && (
+        <EscopoMenu
+          at={pop.menu.at}
+          excluir={pop.menu.view === 'delete'}
+          mudar="O prazo novo vale para"
+          opts={pop.menu.view === 'delete' ? taskDeleteScopes(skipTo!) : taskDueScopes(backTo, rep.freq, due)}
+          onPick={apply}
+          onClose={pop.dismiss}
         />
       )}
-    </Sheet>
-  );
-}
-
-/** M77: a mudança do prazo (ou a exclusão) vale só desta vez ou para as próximas também? */
-function OnceOrNext({ title, text, once, next, onPick, onClose }: { title: string; text: string; once: string; next: string; onPick: (s: EventScope) => void; onClose: () => void }) {
-  return (
-    <Sheet title={title} onClose={onClose} footer={<div className="btn-row"><button type="button" className="btn" onClick={onClose}>Cancelar</button></div>}>
-      <p className="muted">{text}</p>
-      <div className="scope-opts">
-        <button type="button" className="btn soft" onClick={() => onPick('one')}>
-          <span>Só desta vez</span>
-          <span className="muted small">{once}</span>
-        </button>
-        <button type="button" className="btn soft" onClick={() => onPick('next')}>
-          <span>Esta e as próximas</span>
-          <span className="muted small">{next}</span>
-        </button>
-      </div>
     </Sheet>
   );
 }

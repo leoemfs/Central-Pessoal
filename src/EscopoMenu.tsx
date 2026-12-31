@@ -6,10 +6,11 @@ const ICONS: IconName[] = ['calendar', 'repeat', 'layers'];
 
 /**
  * E95 parte 3: "vale só para este ou para os próximos também?", no menu pequeno colado no Salvar ou no Excluir
- * (Agenda e Finanças). Vai do menor alcance para o maior; ao excluir, o maior fica em vermelho.
+ * (Agenda, Tarefas e Finanças). Vai do menor alcance para o maior; ao excluir, o maior fica em vermelho.
+ * `mudar`: o título ao salvar, quando a pergunta é só sobre uma parte (o prazo da tarefa).
  */
-export function EscopoMenu<S extends string>({ at, excluir, opts, onPick, onClose }: { at: HTMLElement; excluir?: boolean; opts: Escopo<S>[]; onPick: (s: S) => void; onClose: () => void }) {
-  const title = excluir ? 'Excluir' : 'A mudança vale para';
+export function EscopoMenu<S extends string>({ at, excluir, mudar = 'A mudança vale para', opts, onPick, onClose }: { at: HTMLElement; excluir?: boolean; mudar?: string; opts: Escopo<S>[]; onPick: (s: S) => void; onClose: () => void }) {
+  const title = excluir ? 'Excluir' : mudar;
   // Sem o "só este" (a repetição mudou), os ícones continuam os mesmos de sempre.
   const first = opts.length === 1 ? 1 : 0;
   return (

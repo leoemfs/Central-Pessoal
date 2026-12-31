@@ -22202,23 +22202,7 @@ body.bar-labels .voz-plus {
   font-weight: 600;
 }
 
-/* M5: "Só este dia" ou "Este e os próximos", e a marca de que repete. */
-.scope-opts {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.scope-opts .btn {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 16px;
-  text-align: left;
-  white-space: normal;
-}
-.scope-opts .small {
-  font-weight: 400;
-}
+/* M5: a marca de que o compromisso repete. */
 .event-repeat {
   display: inline-flex;
   vertical-align: middle;

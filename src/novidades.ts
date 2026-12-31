@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.401.1', date: '31/12', items: [
+    '**Tarefa que se repete:** ao mudar o prazo ou excluir, **Só desta vez** ou **Esta e as próximas** abre no **menu colado no botão**, como na Agenda, e mostra a data da próxima vez. Para desistir, toque fora.',
+  ] },
   { version: '0.401.0', date: '31/12', items: [
     '**Mais menus pequenos:** 8 janelas grandes viraram o **menu colado no botão**: mudar ou excluir o que se repete (**Agenda** e **Finanças**), **horário de estudo**, **bloco da rotina**, excluir em **Estudos**, produto **sem preço**, **meta da semana**, **plano de dieta** e **Tempo livre** e **Dinheiro** no Perfil.',
     '**Em Vidro também:** com **Texturas avançadas** em **Vidro**, eles abrem no mesmo vidro do **⋮**. Para desistir, toque fora.',
