@@ -18867,6 +18867,10 @@ body.notices-open .topbar.hidden {
   font-weight: 600;
   background: linear-gradient(90deg, var(--green) 50%, var(--raised-2) 50%);
 }
+/* C57: só enquanto o aviso anda; parado, o verde vazava por trás dos cantos redondos. */
+.nc-swipe:not(.slide) .nc-under {
+  display: none;
+}
 .nc-under-done {
   display: flex;
   align-items: center;
@@ -19358,7 +19362,7 @@ body:not(.no-glass) .mj-wins {
 .meta-bank-list .row { align-items: center; gap: 8px; }
 .meta-bank-list .row-title { white-space: normal; overflow: visible; text-overflow: clip; }
 .meta-prop .chips.wrap .chip-btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
-.meta-bank-main { all: unset; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer; }
+.meta-bank-main { all: unset; position: relative; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer; }
 .meta-bank-list .row.on .row-title { color: var(--accent); }
 .meta-bank .iv-body > .chips { margin: 10px 0 4px; }
 .meta-month-sug { margin-top: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
@@ -19931,11 +19935,13 @@ body:not(.no-glass) .mj-wins {
 .wd-big.red, .wd .red { color: var(--red-text); }
 .wd-title { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .wd-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
-/* C51: Estudos hoje sem altura para tudo (celular pequeno): o título fica inteiro e o nome do ciclo, numa linha com "…". */
-.wd-estudos :is(.wd-title, .wd-meta, .wd-bar) { flex: none; }
-.wd-estudos[data-aperto] .wd-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wd-estudos[data-aperto] { gap: 2px; }
-.wd-estudos[data-aperto] .wd-btns { padding-top: 2px; }
+/* C51 e C56: sem altura para tudo (celular pequeno), nenhuma letra sai cortada no meio: `data-aperto` (`widgetUi.tsx`) deixa o texto
+   de apoio numa linha com "…" e, se ainda faltar, o título também. */
+:is(.wd-P, .wd-estudos) :is(.wd-title, .wd-meta, .wd-bar) { flex: none; }
+.wd[data-aperto] .wd-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd[data-aperto] { gap: 2px; }
+.wd[data-aperto] .wd-btns { padding-top: 2px; }
+.wd[data-aperto='2'] .wd-title { -webkit-line-clamp: 1; }
 /* N20C: Leitura do dia (texto do dia do Crescer). */
 .wd-P.wd-today .wd-title { -webkit-line-clamp: 4; }
 .wd-P.wd-today .wd-meta { margin-top: auto; }
@@ -23631,13 +23637,13 @@ body.bar-labels .voz-plus {
 }
 
 /* ---------- E93 parte 2: dedo no tablet e teclado no computador (26/12) ---------- */
-/* `html.tablet` = tela grande usada com o dedo (`src/toque.ts`). Com mouse e no celular, nada disto vale.
+/* `html.tablet` = tela grande usada com o dedo; `html.celular` = celular (E105; `src/toque.ts`). Com mouse, nada disto vale.
    O desenho não muda de tamanho: uma camada invisível leva a área de toque de cada botão a pelo menos 44 px.
    O `:where` deixa a regra sem força: qualquer `position` ou `::after` próprio do botão ganha dela. */
-:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-'])) {
+:where(html.tablet, html.celular) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-'])) {
   position: relative;
 }
-:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-']))::after {
+:where(html.tablet, html.celular) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-']))::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -23645,6 +23651,20 @@ body.bar-labels .voz-plus {
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+/* E105, só no celular: nada muda de tamanho nem de lugar. Fora da camada, o que já é grande (barra de baixo) ou a cortaria (fichas que rolam);
+   com vizinho colado, ela só cresce para o lado livre, para não tomar o toque dele. */
+:where(html.celular) :where(.tabbar) :is(button, a) {
+  position: static;
+}
+html.celular :is(.chip-btn, .tabbar button, .tabbar a, .nc-limpa)::after {
+  content: none;
+}
+html.celular .row-actions > *::after {
+  width: 100%;
+}
+html.celular .jn-notice-btns > *::after {
+  height: 100%;
 }
 /* Campo não aceita camada: cresce. */
 :where(html.tablet) :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, .search, .set-search) {
@@ -23673,7 +23693,7 @@ html.tablet .nc-sect {
 html.tablet .wd-head span:has(> .wd-seg) {
   overflow: visible;
 }
-html.tablet .topbar-title {
+:is(html.tablet, html.celular) .topbar-title {
   padding-block: 10px;
   margin-block: -10px;
 }
@@ -24826,9 +24846,6 @@ body .notice-center.nc-vidro {
   box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-topo);
   opacity: 0;
   pointer-events: none;
-}
-.nc-vidro .nc-swipe:not(.slide) .nc-under {
-  display: none;
 }
 
 /* Grupo recolhido: os 3 primeiros em uma linha cada, o número no canto do ícone e a ponta das peças de trás. */

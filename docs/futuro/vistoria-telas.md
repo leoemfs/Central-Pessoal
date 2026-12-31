@@ -96,7 +96,7 @@ No Android de 360 px, outras 9 dicas também não cabem (ex.: Nova caixinha, "Ex
 | ✅ **C52. Início e Notebook no computador** (v0.399.0) | Os 5 cartões do Início em 1280 px, Estudos hoje em 1440 px e o menu Estilo. Só conserto, sem efeito novo | P |
 | ✅ **C53. Textos pequenos fora do padrão** (v0.399.0) | "Voltar ao padrão", "falta 1 dia", saudação, Editar, letras abaixo de 10 px e as dicas de campo mais curtas | P |
 | ✅ **E95 parte 3. Mais menus pequenos** (v0.401.0) | A tabela acima | M, com prévia simples |
-| **E105. Área de toque no celular** | Levar ao celular a camada invisível do tablet, sem mudar o desenho; cuidar de botões vizinhos | P/M |
+| ✅ **E105. Área de toque no celular** (v0.403.0) | Levar ao celular a camada invisível do tablet, sem mudar o desenho; cuidar de botões vizinhos | P/M |
 
 ## Deixado como está
 - **Nomes compridos com "…"** nas linhas das listas (em Finanças no iPhone, sobra um terço do nome) e no caminho do topo: é o desenho atual, e tocar mostra o nome inteiro.

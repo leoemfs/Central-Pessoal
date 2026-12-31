@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useStore } from '../store';
 import { finishTopic, focusWeek, hoursLabel, restoreCycle, studyNowList } from '../estudosWidgets';
 import { reviewsToday } from '../revisar';
@@ -18,27 +18,8 @@ type Z = 'P' | 'M' | 'G';
 
 const LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
-/** C51: marca o cartão (`data-aperto`) quando falta altura; o CSS cede o nome do ciclo em vez de cortar o título. */
-function useAperto() {
-  const titulo = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const wd = titulo.current?.closest<HTMLElement>('.wd');
-    if (!wd) return;
-    const ver = () => {
-      delete wd.dataset.aperto;
-      if (wd.scrollHeight > wd.clientHeight + 1) wd.dataset.aperto = '';
-    };
-    ver();
-    const olho = new ResizeObserver(ver);
-    olho.observe(wd);
-    return () => olho.disconnect();
-  });
-  return titulo;
-}
-
 export function StudyNowWidget({ size }: { size: Z }) {
   const { data, update } = useStore();
-  const titulo = useAperto();
   const today = todayISO();
   const list = useMemo(() => studyNowList(data.study, 2), [data.study]);
   const week = useMemo(() => (size === 'G' ? focusWeek(data.study.focus, today) : null), [size, data.study.focus, today]);
@@ -118,7 +99,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
   return (
     <W to="estudos" label="Estudos hoje" size={size} className="wd-estudos">
       <WHead right={`${now.done} de ${now.total}`}>ESTUDOS HOJE</WHead>
-      <div className="wd-title" ref={titulo}>{now.topic ? `Próximo: ${now.topic}` : 'Tudo estudado'}</div>
+      <div className="wd-title">{now.topic ? `Próximo: ${now.topic}` : 'Tudo estudado'}</div>
       <WMeta>{revs ? `${now.cycle.name} · ${revLabel}` : now.cycle.name}</WMeta>
       {bar}
       {other && (

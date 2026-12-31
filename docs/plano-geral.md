@@ -14,7 +14,7 @@
 ## Os 8 pacotes
 | Pacote | O que entra | Tam. | Prévia | Situação |
 |---|---|---|---|---|
-| **1. Pequenos consertos** | **E105** botões fáceis de acertar com o dedo · **C56** título cortado em Confirmações · **C57** fio verde nos avisos · **M26** caixa de adicionar no topo em todas as listas · **C58** robô de simulação em dia | M | não | 👀 |
+| **1. Pequenos consertos** | ✅ **E105**, **C56** e **C57** feitos na v0.403.0 · falta: **M26** caixa de adicionar no topo em todas as listas · **C58** robô de simulação em dia | P | não | 👀 |
 | **2. Widgets, parte 1** | **E107**: Próximo aniversário, Faz tempo que não vê e Hora da revisão ganham Pequeno e Médio; Agora só isso ganha o Grande | M | simples, vale para o 2 e o 3 | ✅ falta a prévia |
 | **3. Widgets, parte 2** | **E107**: Seu dia, Para você e Listas fixadas ganham Pequeno e Médio. Some o "em breve" do Personalizar | M | a do pacote 2 | ✅ falta a prévia |
 | **4. Avisos e Pessoas** | **M93**: aviso de datas especiais · quantos dias antes avisar do aniversário · aviso de objetivo com prazo chegando ou parado · "Visita" no + | M | não | 👀 |
@@ -26,9 +26,7 @@
 **Por que nesta ordem:** o 1 melhora o uso de todo dia e é o mais barato; o 2 e o 3 fecham o que está pela metade no Início; do 4 ao 6 são melhorias novas; o 7 só serve para quem começa agora; a Jornada fica por último (Leonardo, 22/12).
 
 ### Pacote 1. Pequenos consertos
-- **E105:** levar ao celular a camada invisível do tablet (`html.tablet`, por volta da linha 23634 de `src/styles.css`; `src/toque.ts`), sem mudar o desenho. Cuidado com botões vizinhos: a área de um não pode cobrir o outro. Menores hoje: "Ver todas" (21 px), concluir tarefa e Semana/Mês da Agenda (24), marcar hábito e item de lista (28).
-- **C56:** `ConfirmWidget` no Pequeno, em Android de 360 px, com nome comprido.
-- **C57:** `.nc-under` em `src/styles.css`; mostrar o fundo só enquanto o aviso é arrastado, como já é no Vidro (`.nc-vidro .nc-swipe:not(.slide) .nc-under`).
+- ✅ **E105, C56 e C57:** feitos em 31/12 na v0.403.0 (PR #884). Detalhe na Central, em **Feito**.
 - **M26:** `AddRow` em `src/modules/Listas.tsx` (compras e listas comuns) sobe para o topo e fica presa ao rolar, como a da lista de mercado. Sugestões flutuantes só onde já há o que sugerir. Receita e Filmes e séries: conferir se a caixa serve.
 - **C58:** `conferirJornada` e "Início: Jornada desbloqueada", em `scripts/simulacao/rotina.cjs`. Não muda o app.
 - **Testar em:** 360 e 412 px, no Vidro e no sólido; no motor do Safari, se der.
@@ -79,7 +77,7 @@
 - **Adiados por ganho pequeno:** **M18** Início mais leve, resto do **M20** dividir arquivos grandes.
 
 ## Falta o Leonardo testar
-- [ ] **iPhone:** barra de cima, Nova despesa com o teclado aberto, puxar e recolher o menu, altura da barra de baixo, segurar o +.
+- [x] **iPhone:** barra de cima, Nova despesa com o teclado aberto, puxar e recolher o menu, altura da barra de baixo, segurar o +. Conferido em 31/12 ("ok pra tudo").
 - [ ] **Android:** Vidro e arraste das abas sem travar, barra de edição sem tremer, comandos de voz, notas em áudio, Compartilhar com o app do Claude.
 - [ ] **Computador:** transcrição dos áudios; curso exportado em Word aberto no Word ou no Google Docs.
 - [ ] **Conta Google:** tarefas que se repetem (e a permissão do Google Tarefas), PDF maior que 5 MB do celular para o computador, Exportar para o Drive, backup com senha.

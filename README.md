@@ -273,7 +273,7 @@ src/
   ui.tsx             ícones e componentes (janelas, campo de valor, status…); as janelas de baixo fecham puxando para baixo (E56); em telas grandes, painel pela direita e formulário em 2 colunas (`size` de `Sheet`, E93); telas cheias em dois lados com `pr-fig` ou `fs-lados` (E93 parte 4, `useTwoSides` em wide.ts)
   sheetDrag.ts       regra de quando o puxão fecha a janela de baixo (E56)
   atalhos.ts         atalhos de teclado: qual tecla faz o quê e o Tab dentro da janela (E93; `teclas.ts` escuta, `Atalhos.tsx` mostra a lista do ?)
-  toque.ts           tablet usado com o dedo: 44 px de área de toque e sem fundo preso (E93)
+  toque.ts           tablet e celular usados com o dedo: 44 px de área de toque (E93, E105); no tablet, sem fundo preso
   sheetPanel.ts      telas grandes: clicar fora do painel da direita fecha, troca de item ou pergunta antes (E93)
   nav.ts             menu agrupado de módulos
   Search.tsx         busca em todos os módulos
