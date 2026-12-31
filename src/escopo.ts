@@ -1,7 +1,8 @@
 import { installmentLabel, type Scope } from './finance.ts';
 import type { IncomeScope } from './incomes.ts';
-import type { EventScope } from './repete.ts';
-import type { Expense } from './types.ts';
+import { repeatText, type EventScope } from './repete.ts';
+import { longDay } from './repeteTarefa.ts';
+import type { Expense, RepeatFreq } from './types.ts';
 import { formatDMY, pad } from './utils.ts';
 
 /**
@@ -19,6 +20,18 @@ export interface Escopo<S extends string> {
 export const eventScopes = (day: string, soProximos: boolean): Escopo<EventScope>[] => [
   ...(soProximos ? [] : [{ id: 'one' as const, label: 'Só este dia', end: formatDMY(day).slice(0, 5) }]),
   { id: 'next', label: 'Este e os próximos' },
+];
+
+/** Prazo novo de uma tarefa que se repete. `volta`: a data da próxima vez, se só esta mudar (nulo = não tem próxima). */
+export const taskDueScopes = (volta: string | null, freq: RepeatFreq, due: string): Escopo<EventScope>[] => [
+  { id: 'one', label: 'Só desta vez', sub: volta ? `A próxima volta para ${longDay(volta)}` : 'É a última vez' },
+  { id: 'next', label: 'Esta e as próximas', sub: `Passa a ser ${repeatText(freq, due).toLowerCase()}` },
+];
+
+/** Excluir uma tarefa que se repete. `proxima`: a data para onde ela pula. */
+export const taskDeleteScopes = (proxima: string): Escopo<EventScope>[] => [
+  { id: 'one', label: 'Só desta vez', sub: `A próxima fica para ${longDay(proxima)}` },
+  { id: 'next', label: 'Esta e as próximas', sub: 'Para de repetir. As concluídas ficam' },
 ];
 
 /** Entrada mensal. */
