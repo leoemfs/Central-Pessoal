@@ -565,6 +565,8 @@ export interface Settings {
   journalRhythm: JournalRhythm;
   /** M44: ordem do feed do Diário (no menu ⋮). */
   journalOrder: 'recentes' | 'antigos';
+  /** M96: ordem das Contas por vencimento em Finanças (mais cedo ou mais tarde primeiro). */
+  billsOrder: 'cedo' | 'tarde';
   /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
   notesView: 'grade' | 'lista';
   /** E71: práticas de Mente e Treino (Corpo e mente) em grade de 2 cartões por linha (padrão) ou em lista. */

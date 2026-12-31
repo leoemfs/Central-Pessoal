@@ -80,6 +80,9 @@ const P: Record<string, ReactNode> = {
   dright: <path d="m6 6 6 6-6 6M12 6l6 6-6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
   up: <path d="m6 15 6-6 6 6" />,
+  /* M96: ordem de uma lista (up e down são de abrir e recolher). */
+  arrowUp: <path d="M12 19.5v-15m0 0L5.5 11M12 4.5l6.5 6.5" />,
+  arrowDown: <path d="M12 4.5v15m0 0L5.5 13M12 19.5l6.5-6.5" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   checkCircle: <><circle cx="12" cy="12" r="9" /><path d="m8 12.3 2.7 2.7L16 9.7" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,

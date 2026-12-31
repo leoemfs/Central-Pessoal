@@ -4,7 +4,7 @@ import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
 import { navigate, useEditLink, useSubAction } from '../../router';
 import {
-  billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
+  billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, orderBills, summarize, type Bill, type BillFilter,
 } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
 import { Cabe } from '../../Cabe';
@@ -25,7 +25,6 @@ import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
 import { AreaSugs } from '../Sugestoes';
 
 type Tab = 'mes' | 'receitas' | 'caixinhas';
-type BillFilter = 'todas' | 'pagas' | 'abertas';
 const pctFmt = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 
 export function Financas({ route }: ViewProps) {
@@ -106,8 +105,9 @@ export function Financas({ route }: ViewProps) {
     return { total: xs.reduce((n, e) => n + e.amount, 0), cardId: first?.cardId ?? '', month: first?.invoiceMonth ?? month };
   }, [data.expenses, month]);
   const paidCount = bills.filter((b) => b.paidAt).length;
-  // Em "Todas": as em aberto primeiro (por vencimento), depois as pagas (também por vencimento).
-  const shownBills = filter === 'pagas' ? bills.filter((b) => b.paidAt) : filter === 'abertas' ? bills.filter((b) => !b.paidAt) : [...bills.filter((b) => !b.paidAt), ...bills.filter((b) => b.paidAt)];
+  // Em "Todas": as em aberto primeiro, depois as pagas; a flecha troca a ordem do vencimento (M96).
+  const billsOrder = data.settings.billsOrder;
+  const shownBills = orderBills(bills, filter, billsOrder);
   const cats = useMemo(() => categoryTotals(data, month), [data, month]);
   const catTotal = cats.reduce((s, c) => s + c.amount, 0);
 
@@ -172,7 +172,17 @@ export function Financas({ route }: ViewProps) {
                 <section className="card bills-card" ref={listRef}>
                   <div className="card-head">
                     <h2>Contas por vencimento</h2>
-                    <span className="muted small">{shownBills.length} lançamento(s)</span>
+                    {bills.length > 1 && (
+                      <button
+                        type="button"
+                        className="icon-btn head-btn"
+                        aria-label={billsOrder === 'tarde' ? 'Vencimento mais tarde primeiro. Trocar para mais cedo primeiro' : 'Vencimento mais cedo primeiro. Trocar para mais tarde primeiro'}
+                        title={billsOrder === 'tarde' ? 'Mais tarde primeiro' : 'Mais cedo primeiro'}
+                        onClick={() => update((d) => ({ ...d, settings: { ...d.settings, billsOrder: d.settings.billsOrder === 'tarde' ? 'cedo' : 'tarde' } }))}
+                      >
+                        <Icon name={billsOrder === 'tarde' ? 'arrowDown' : 'arrowUp'} size={20} />
+                      </button>
+                    )}
                   </div>
                   {bills.length > 0 && (
                     <Chips

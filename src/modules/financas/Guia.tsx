@@ -8,6 +8,7 @@ export const FIN_STEPS: GuideStep[] = [
     text: [
       'No topo ficam **Despesas**, **Entradas** e **Caixinhas**. Toque ou arraste para o lado para trocar.',
       'O mês fica logo abaixo das abas: use as setas ou toque no mês para escolher outro.',
+      'Em **Contas por vencimento**, a **flecha** no canto do título troca a ordem da data: **↑** mais cedo primeiro, **↓** mais tarde primeiro.',
     ],
   },
   {
