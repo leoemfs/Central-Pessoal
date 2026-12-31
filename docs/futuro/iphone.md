@@ -1,6 +1,6 @@
 # MyKhaos no iPhone (E101)
 
-> Situação: **parte 1 feita em 30/12** com o motor do Safari (E104): lista em [`vistoria-telas.md`](vistoria-telas.md). **Em 31/12 chegaram os prints de um iPhone 17 Pro** (app instalado pelo Safari, v0.401.0): causas achadas e **parte 2 pronta para aprovar**. Nada consertado. Tamanho **G**, dividido em partes; cada parte em sessão própria.
+> Situação: **parte 1 feita em 30/12** com o motor do Safari (E104): lista em [`vistoria-telas.md`](vistoria-telas.md). **Parte 2 feita em 31/12 (v0.402.0)**, a partir dos prints de um iPhone 17 Pro. **Falta conferir no iPhone de verdade.** A parte 3 virou o C51.
 > Leonardo: "As telas no iPhone também ficam assim, algumas passa conteúdo. Eu precisaria de uma otimização para o iPhone, para a gente otimizar, simulando no máximo que der um iPhone, porque fica diferente."
 
 ## O problema
@@ -23,7 +23,25 @@ iPhone 17 Pro: tela de 402 × 874 pontos, 62 de topo (hora e recorte) e 34 embai
 | **Voz** ainda não funciona | Defeito do iPhone; o plano B do C49 abriu certo no print | Parte 2 do C49, em [`voz.md`](voz.md) |
 
 - **O ícone novo só aparece reinstalando.** Tirar o app da tela inicial pode apagar os dados guardados naquele iPhone: antes, conferir **Tudo salvo no Google** e, depois, entrar na conta de novo.
-- **A conferir junto:** o aviso rápido ("Tudo salvo no Google") cobre o texto de uma janela aberta; o Clima grande tem espaços vazios.
+
+## Parte 2, como ficou (v0.402.0)
+Tudo preso a `html.ios`, que `src/iphone.ts` põe só no iPhone e no iPad; Android e computador não passam por nada disso.
+
+| Conserto | Onde |
+|---|---|
+| **Janelas:** medem a área à vista, nunca o `vh` | `--jan-alto` e `--tela` (`src/iphone.ts` e fim do `src/styles.css`) |
+| **Lado:** janela não desliza; data e horário presos à largura do formulário | `.sheet-body`, `input[type=date]` |
+| **Teclado:** a janela termina em cima dele e traz o campo em uso para a vista | `--kb` no `.sheet-backdrop`; `mostraCampo` |
+| **Tela de trás parada:** o dedo no menu ou na janela só rola o que tem o que rolar; sem elástico | `initIPhone` (depois de 8 px, para não engolir toques) |
+| **Barra de baixo** a 22 px da borda (era 46), e o que fica colado nela desce junto | `--pe` |
+| **Voz:** ver a parte 2 do C49 em [`voz.md`](voz.md) | `src/VozMais.tsx` |
+| **Ícone:** fundo preto e K verde | `public/icon-apple-180.png` |
+
+**Testado aqui** no motor do Safari, a 402 × 812, imitando o `vh` e a barrinha do iPhone: o defeito do topo apareceu igual ao print (10 px para fora) e sumiu; nenhuma página desliza para o lado em 56 endereços (o que passa da borda dentro dos cartões é o C51); o campo fica à vista com o teclado imitado. **A tela de trás** foi testada com o dedo no motor do Chrome: antes andava, agora fica parada. Android e computador: fotos iguais ponto a ponto em 57 endereços, menos a Jornada, que se mexe sozinha.
+
+**Só no iPhone de verdade:** o teclado abrir sozinho ao soltar o +, o campo de data, o elástico do menu e a altura da barra.
+
+**Achado que ficou de fora:** abrir o app direto por `#/saudedia` (endereço antigo, que nada no app usa) mostra a tela vazia no motor do Safari.
 
 ## Pistas no código (suspeitas de 30/12)
 - **Altura da tela:** 9 lugares do `src/styles.css` usam `100vh`, que no Safari pode contar também a parte atrás da barra do navegador. O certo é `100dvh`, já usado em outros pontos.
@@ -45,9 +63,9 @@ iPhone 17 Pro: tela de 402 × 874 pontos, 62 de topo (hora e recorte) e 34 embai
 ## Partes
 1. ✅ **Parte 1, fotos e lista (M), feita em 30/12 (E104).** Robô em `scripts/vistoria/`. **Só no iPhone:** valor em dinheiro partido em duas linhas (causa confirmada: `word-break: keep-all`). O resto ("Corpo e m…" na barra de baixo, Balanço, Fatura, Medidas e nomes compridos) aparece também no Android estreito, mas pesa mais no iPhone, que tem a tela menor. Os consertos viraram o **C51**.
    - **Fica para o simulador:** altura das janelas com a barra do Safari (`vh`), teclado e barra de edição, recorte, campos de data e a aparência do Vidro.
-2. **Parte 2, conserto geral (M), esperando o OK:** a tabela dos prints de 31/12 inteira, com a voz, num PR só. O robô da E104 (motor do Safari) confere as janelas; teclado, elástico e barra só se confirmam num iPhone de verdade.
+2. ✅ **Parte 2, conserto geral (M), feita em 31/12 (v0.402.0):** a tabela dos prints inteira, com a voz, num PR só. Teclado, elástico e barra só se confirmam num iPhone de verdade.
 3. **Parte 3, tela por tela:** virou o **C51** (o que passa da borda, no iPhone e no Android).
-4. **Voz no iPhone (P):** a parte 2 do C49 (segurar o + abre o Escrever, para falar pelo microfone do teclado). Vai junto da parte 2.
+4. ✅ **Voz no iPhone (P):** a parte 2 do C49, feita junto da parte 2.
 
 Depois da parte 1, as fotos podem virar conferência automática a cada mudança, para o iPhone não quebrar de novo.
 
@@ -57,4 +75,5 @@ Depois da parte 1, as fotos podem virar conferência automática a cada mudança
 - Regra que valer para sempre entra em [`../padrao-do-app.md`](../padrao-do-app.md).
 
 ## Falta do Leonardo
-- Aprovar a parte 2.
+- Conferir no iPhone: **Nova despesa** com o teclado aberto, puxar e recolher o **menu**, a altura da **barra** e **segurar o +**. O que sobrar, mandar print.
+- **A conferir junto** (não mexido): o aviso rápido por cima do texto de uma janela e os vazios do Clima grande.

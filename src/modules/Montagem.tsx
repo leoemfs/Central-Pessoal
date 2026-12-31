@@ -12,7 +12,7 @@ import { barFor, barItems, FAVORITABLE } from '../moduleBar';
 import { UNLOCK_DAYS, unlockProgress } from '../journey';
 import { setProfile } from '../profile';
 import { todayISO } from '../utils';
-import { noIPhone } from '../falaIPhone';
+import { noIPhone } from '../iphone';
 import { motor } from '../motorFala';
 import { abrirTreino } from '../vozHold';
 import { frasesDaVoz, frasesDoTreino } from '../vozTreino';
@@ -670,9 +670,13 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
         <>
           <div className="coach-mic">
             <Icon name="mic" size={20} />
-            {motor() ? (
+            {noIPhone() ? (
               <span>
-                Na 1ª vez, o celular pede para usar o microfone: toque em <b>Permitir</b>. O app só ouve enquanto você segura o +. Quem transforma a fala em texto é {noIPhone() ? 'a Apple' : 'o Google'}, como no teclado.
+                No iPhone, a fala é pelo teclado: segure o +, solte e toque no <b>microfone do teclado</b>. Não aparece? Ligue em Ajustes › Geral › Teclado › Ativar Ditado.
+              </span>
+            ) : motor() ? (
+              <span>
+                Na 1ª vez, o celular pede para usar o microfone: toque em <b>Permitir</b>. O app só ouve enquanto você segura o +. Quem transforma a fala em texto é o Google, como no teclado.
               </span>
             ) : (
               <span>
