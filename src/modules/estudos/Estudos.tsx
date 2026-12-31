@@ -136,8 +136,8 @@ function Home() {
   usePageMenu([
     { id: 'musicas', label: 'Músicas de estudo', icon: 'music', run: () => go('estudos/musicas') },
     { id: 'arquivo', label: 'Exportar e importar Estudos', icon: 'swap', run: () => go('estudos/arquivo') },
-    { id: 'tutorial', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
-    study.tutorialOff && { id: 'tutorial-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
+    { id: 'guia', label: 'Como usar Estudos', icon: 'info', run: () => setTutorial(true) },
+    study.tutorialOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => set((s) => ({ ...s, tutorialOff: false })) },
     moduleSettingsAction('estudos'),
   ]);
   const courses = useMemo(() => listCourses(study).length, [study]);

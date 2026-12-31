@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { ViewProps } from '../../App';
+import { useListView } from '../../listView';
+import { usePageMenu } from '../../PageMenu';
 import { go } from '../../router';
 import { addTopicsAsPages, cycleCounts, newNotebook, nextStatus, remainingTopics, setTopicStatus, touch, trackPath } from '../../estudos';
 import type { StudyCycle } from '../../types';
@@ -23,6 +25,9 @@ function CiclosTabs({ monday: m0 }: { monday: string }) {
   const [tab, setTab] = useState<'semana' | 'ciclos'>('semana');
   const [monday, setMonday] = useState(m0);
   const { study } = useStudy();
+  // E103: grade ou lista na aba Ciclos.
+  const view = useListView('ciclos');
+  usePageMenu([tab === 'ciclos' && study.cycles.length > 0 && view.action]);
   const lateCount = (d: string) => study.schedule.slots.filter((x) => mondayOf(x.date) === d && !x.done).length;
   return (
     <>
@@ -50,10 +55,24 @@ function CiclosTabs({ monday: m0 }: { monday: string }) {
 function CiclosList() {
   const { study, lib } = useStudy();
   const active = study.cycles.filter((c) => !c.finishedAt);
+  const view = useListView('ciclos');
   const done = study.cycles.filter((c) => c.finishedAt).sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));
   const row = (c: StudyCycle) => {
     const n = cycleCounts(c);
     const tr = lib.track(c.trackId);
+    if (view.grid) {
+      return (
+        <li key={c.id}>
+          <a className="row st-cycle-row" href={`#/ciclos/${c.id}`}>
+            <span className="row-title">{c.name}</span>
+            <span className="row-meta">{n.done} de {n.total} {n.total === 1 ? 'tópico' : 'tópicos'}</span>
+            {!c.finishedAt && <DualProgress done={n.done} doing={n.doing} total={n.total} />}
+            <span className="row-meta">{tr ? tr.name : 'Trilha excluída'}</span>
+            {c.finishedAt ? <span className="pill green">Concluído {formatDMY(c.finishedAt).slice(0, 5)}</span> : c.pausedAt ? <span className="pill">Pausado</span> : null}
+          </a>
+        </li>
+      );
+    }
     return (
       <li key={c.id}>
         <a className="row st-cycle-row" href={`#/ciclos/${c.id}`}>
@@ -84,7 +103,7 @@ function CiclosList() {
           <h2>Em andamento</h2>
         </div>
         {active.length ? (
-          <ul className="list">{active.map(row)}</ul>
+          <ul className={view.cls}>{active.map(row)}</ul>
         ) : (
           <p className="muted" style={{ margin: 0 }}>
             Nenhum ciclo em andamento. Abra uma trilha na Biblioteca, marque os tópicos e toque em "Montar ciclo".
@@ -99,7 +118,7 @@ function CiclosList() {
           <div className="card-head">
             <h2>Concluídos</h2>
           </div>
-          <ul className="list">{done.map(row)}</ul>
+          <ul className={view.cls}>{done.map(row)}</ul>
         </section>
       )}
     </>

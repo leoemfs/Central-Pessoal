@@ -428,25 +428,31 @@ export function GrandesPage({ route }: ViewProps) {
   const [big, setBig] = useState<BigGoal | null>(null);
   useSubAction(route, 'grandes', { novo: () => setBig(newBigGoal()) });
   const done = data.bigGoals.filter((b) => b.doneAt).length;
+  const view = useListView('grandes');
+  usePageMenu([list.length > 0 && view.action]);
 
   return (
     <>
       <PageHeader title="Grandes" />
       <section className="card">
         {list.length ? (
-          <ul className="duas list">
+          <ul className={view.grid ? view.cls : 'duas list'}>
             {list.map((v) => (
               <li key={v.goal.id}>
                 <button type="button" className="row big-goal" data-item={`grande:${v.goal.id}`} onClick={() => setBig(v.goal)}>
                   <Ring pct={v.pct} size={54} />
                   <span className="row-body">
                     <span className="row-title">{v.goal.title}</span>
-                    <span className="row-meta">
-                      {v.linked.length ? `${v.linked.length} ${v.linked.length === 1 ? 'meta ligada' : 'metas ligadas'}` : 'Nenhuma meta ligada'}
-                      {taskCount(tasksOfGoal(tasks, v.goal.id).filter((t) => !t.done).length)}
-                      {v.goal.deadline ? ` · até ${formatDate(v.goal.deadline)}` : ''}
-                    </span>
-                    <span className="muted small">{PRIO_LABEL[v.goal.priority]}{v.goal.source.startsWith('metamorfose:') ? ' · Metamorfose' : ''}</span>
+                    {view.grid && v.goal.deadline ? (
+                      <span className="row-meta">até {formatDate(v.goal.deadline)}</span>
+                    ) : (
+                      <span className="row-meta">
+                        {v.linked.length ? `${v.linked.length} ${v.linked.length === 1 ? 'meta ligada' : 'metas ligadas'}` : 'Nenhuma meta ligada'}
+                        {!view.grid && taskCount(tasksOfGoal(tasks, v.goal.id).filter((t) => !t.done).length)}
+                        {v.goal.deadline ? ` · até ${formatDate(v.goal.deadline)}` : ''}
+                      </span>
+                    )}
+                    <span className="muted small">{PRIO_LABEL[v.goal.priority]}{!view.grid && v.goal.source.startsWith('metamorfose:') ? ' · Metamorfose' : ''}</span>
                   </span>
                   {v.status === 'atrasada' && <Pill tone="red">passou do prazo</Pill>}
                 </button>

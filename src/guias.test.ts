@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { archiveGuide, GUIDES, markSeen, showGuideCard, visibleGuides } from './guias.ts';
+import { archiveGuide, guideOf, GUIDES, markSeen, showGuideCard, visibleGuides } from './guias.ts';
+import { MODULES } from './setup.ts';
 
 test('E43: guia de módulo guardado não aparece na central', () => {
   assert.deepEqual(visibleGuides(() => false).map((g) => g.id), GUIDES.map((g) => g.id));
-  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'arquivo', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'jornada', 'tempo']);
+  assert.deepEqual(visibleGuides((m) => m === 'estudos').map((g) => g.id), ['inicio', 'financas', 'diario', 'agenda', 'arquivo', 'listas', 'nucleo', 'carreira', 'objetivos', 'pessoas', 'crescer', 'destravar', 'eventos', 'jornada', 'tempo']);
 });
 
 test('E43: marcar como visto não repete', () => {
@@ -49,10 +50,29 @@ test('E43: Carreira e Evolução estão na central, com 6 passos', () => {
   for (const id of ['carreira', 'objetivos']) assert.equal(GUIDES.find((g) => g.id === id)?.steps, 6);
 });
 
+test('E103: toda tela acha o guia do módulo dela', () => {
+  const id = (s: string) => guideOf(s)?.id ?? null;
+  assert.equal(id('controle'), 'financas');
+  assert.equal(id('tarefas'), 'agenda');
+  assert.equal(id('precos'), 'listas', 'Listas mora em Notas, mas tem guia próprio');
+  assert.equal(id('ideias'), 'arquivo');
+  assert.equal(id('saudereg'), 'nucleo');
+  assert.equal(id('voce'), 'objetivos');
+  assert.equal(id('metahist'), 'eventos');
+  assert.equal(id('compromisso'), 'eventos');
+  assert.equal(id('inicio'), 'inicio');
+  assert.equal(id('tempo'), 'tempo');
+  assert.equal(id('guardados'), null, 'sem módulo: Como usar o app');
+});
+
+test('E103: todo módulo do app tem guia', () => {
+  for (const m of MODULES) assert.ok(GUIDES.some((g) => g.id === m.id), m.id);
+});
+
 /** Arquivo do guia de cada módulo (o passo a passo é uma lista de `title`). */
 const FILES: Record<string, string> = {
   inicio: 'InicioGuia', financas: 'financas/Guia', diario: 'DiarioGuia', agenda: 'AgendaGuia', arquivo: 'NotasGuia', listas: 'ListasGuia', nucleo: 'NucleoGuia',
-  estudos: 'estudos/Tutorial', carreira: 'CarreiraGuia', objetivos: 'EvolucaoGuia', pessoas: 'PessoasGuia', crescer: 'CrescerGuia', destravar: 'DestravarGuia', jornada: 'JornadaGuia', tempo: 'TempoGuia',
+  estudos: 'estudos/Tutorial', carreira: 'CarreiraGuia', objetivos: 'EvolucaoGuia', pessoas: 'PessoasGuia', crescer: 'CrescerGuia', destravar: 'DestravarGuia', eventos: 'EventosGuia', jornada: 'JornadaGuia', tempo: 'TempoGuia',
 };
 
 test('E43: o número de passos da lista é o do guia de verdade, em todos os módulos', () => {
