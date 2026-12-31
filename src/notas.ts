@@ -188,9 +188,9 @@ export { NOTE_COLORS, fixColor } from './noteColors.ts';
 const DONE = /^\[[xX]\]\s?/;
 export interface CheckItem { i: number; text: string; done: boolean }
 
-/** Itens de uma nota com caixinhas (cada linha é um item; linhas vazias não contam). */
-export function checkItems(content: string): CheckItem[] {
-  return content.split('\n').map((l, i) => ({ i, text: l.replace(DONE, ''), done: DONE.test(l) })).filter((x) => x.text.trim() || x.done);
+/** Itens de uma nota com caixinhas (cada linha é um item). Linha vazia não conta, menos a que está sendo escrita (C54). */
+export function checkItems(content: string, writing = -1): CheckItem[] {
+  return content.split('\n').map((l, i) => ({ i, text: l.replace(DONE, ''), done: DONE.test(l) })).filter((x) => x.text.trim() || x.done || x.i === writing);
 }
 
 const lineOf = (text: string, done: boolean) => (done ? `[x] ${text}` : text);
@@ -200,12 +200,12 @@ export const toggleItem = (content: string, i: number) =>
   editLines(content, (ls) => ls.map((l, k) => (k === i ? (DONE.test(l) ? l.replace(DONE, '') : `[x] ${l}`) : l)));
 export const setItemText = (content: string, i: number, text: string) =>
   editLines(content, (ls) => ls.map((l, k) => (k === i ? lineOf(text.replace(/\n/g, ' '), DONE.test(l)) : l)));
-/** Novo item logo depois da linha i (-1 = no fim). Devolve o texto e a linha do item novo. */
+/** Novo item logo depois da linha i (-1 = no fim). Devolve o texto e a linha do item novo. As linhas vazias que sobraram saem: nunca ficam duas. */
 export function addItem(content: string, after = -1, text = ''): { content: string; line: number } {
-  const ls = content === '' ? [] : content.split('\n');
-  const at = after < 0 || after >= ls.length ? ls.length : after + 1;
-  ls.splice(at, 0, text);
-  return { content: ls.join('\n'), line: at };
+  const ls = content.split('\n');
+  const at = after < 0 ? ls.length : after + 1;
+  const above = ls.slice(0, at).filter((l) => l.trim());
+  return { content: [...above, text, ...ls.slice(at).filter((l) => l.trim())].join('\n'), line: above.length };
 }
 export const removeItem = (content: string, i: number) => editLines(content, (ls) => ls.filter((_, k) => k !== i));
 
@@ -218,8 +218,8 @@ export function toChecklist(content: string): string {
     .map((l) => (DONE.test(l) ? `[x] ${l.replace(DONE, '').trim()}` : l.replace(/^([-*•]|\d+[.)]|\[\s?\])\s*/, '')))
     .join('\n');
 }
-/** Caixinhas → texto: some a marcação. */
-export const fromChecklist = (content: string) => content.split('\n').map((l) => l.replace(DONE, '')).join('\n');
+/** Caixinhas → texto: some a marcação (e a linha que ficou em branco). */
+export const fromChecklist = (content: string) => content.split('\n').filter((l) => l.trim()).map((l) => l.replace(DONE, '')).join('\n');
 
 /** Começo da nota no cartão: itens que faltam (até `max`) e quantos já foram marcados. */
 export function notePreview(n: Note, max = 6): { text: string; open: string[]; done: number } {
