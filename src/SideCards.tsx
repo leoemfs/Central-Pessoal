@@ -60,12 +60,14 @@ function SideColumn() {
     (d, target) => save(placeSide(ids, d.id, target === 'fim' ? null : target)),
   );
 
-  // E91: Notificações na coluna inteira. Ao arrastar um cartão do Início, a lista volta para receber o cartão.
-  const tall = data.settings.noticesTall && !drop.ok;
-  const setTall = (noticesTall: boolean) => {
+  // E106: cada parte recolhe a si mesma numa linha, e recolher uma abre a outra (nunca as duas fechadas).
+  const { sideFold } = data.settings;
+  const fold = (next: typeof sideFold) => {
     setEditing(false);
-    update((d) => ({ ...d, settings: { ...d.settings, noticesTall } }));
+    update((d) => ({ ...d, settings: { ...d.settings, sideFold: next } }));
   };
+  // Ao arrastar um cartão do Início, a lista volta para receber o cartão.
+  const cardsFolded = sideFold === 'cartoes' && !drop.ok;
 
   if (data.settings.sideCollapsed)
     return (
@@ -87,11 +89,11 @@ function SideColumn() {
       </aside>
     );
 
-  if (tall)
+  if (cardsFolded)
     return (
       <aside className="quick tall" aria-label="Notificações">
-        <NoticeColumn onCollapse={() => collapse(true)} tall onTall={() => setTall(false)} />
-        <button type="button" className="quick-more" onClick={() => setTall(false)} aria-label="Mostrar Sempre à vista">
+        <NoticeColumn onCollapse={() => collapse(true)} onFold={() => fold('avisos')} />
+        <button type="button" className="quick-more" onClick={() => fold('nenhuma')} aria-expanded={false} aria-label="Abrir Sempre à vista" title="Abrir">
           <b>Sempre à vista</b>
           <Icon name="up" size={18} />
         </button>
@@ -101,7 +103,7 @@ function SideColumn() {
 
   return (
     <aside className={`quick${editing ? ' editing' : ''}`} aria-label="Sempre à vista">
-      <NoticeColumn onCollapse={() => collapse(true)} onTall={() => setTall(true)} />
+      <NoticeColumn onCollapse={() => collapse(true)} folded={sideFold === 'avisos'} onFold={() => fold(sideFold === 'avisos' ? 'nenhuma' : 'avisos')} />
       <div className="quick-head">
         <b>Sempre à vista</b>
         <button type="button" className="quick-edit" aria-pressed={editing} onClick={() => setEditing(!editing)}>
@@ -110,6 +112,9 @@ function SideColumn() {
               <Icon name="edit" size={14} /> Editar
             </>
           )}
+        </button>
+        <button type="button" className="rail-toggle" onClick={() => fold('cartoes')} aria-expanded aria-label="Recolher Sempre à vista" title="Recolher">
+          <Icon name="down" size={18} />
         </button>
       </div>
       <div className="quick-list">
