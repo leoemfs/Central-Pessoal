@@ -15,6 +15,7 @@
 | Pacote | O que entra | Tam. | Prévia | Situação |
 |---|---|---|---|---|
 | **1. Pequenos consertos** | ✅ **E105**, **C56** e **C57** feitos na v0.403.0 · falta: **M26** caixa de adicionar no topo em todas as listas · **C58** robô de simulação em dia | P | não | 👀 |
+| **Computador** (31/12, sugerido antes do 2) | **C59** sincronização mais rápida, junto do pacote 1 · **E108 + E109** telas do computador e caminho preso no topo · **E111** ajustes por aparelho · **E110** guias. Um PR cada, nesta ordem: [`computador-3.md`](futuro/computador-3.md) | P/M + M + M + M | simples no E108; navegável no E110 | 👀 |
 | **2. Widgets, parte 1** | **E107**: Próximo aniversário, Faz tempo que não vê e Hora da revisão ganham Pequeno e Médio; Agora só isso ganha o Grande | M | simples, vale para o 2 e o 3 | ✅ falta a prévia |
 | **3. Widgets, parte 2** | **E107**: Seu dia, Para você e Listas fixadas ganham Pequeno e Médio. Some o "em breve" do Personalizar | M | a do pacote 2 | ✅ falta a prévia |
 | **4. Avisos e Pessoas** | **M93**: aviso de datas especiais · quantos dias antes avisar do aniversário · aviso de objetivo com prazo chegando ou parado · "Visita" no + | M | não | 👀 |
