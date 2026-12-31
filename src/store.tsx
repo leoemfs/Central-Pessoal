@@ -16,6 +16,8 @@ import { readData, saveData } from './dados';
 import { requestPersistence } from './db';
 import { addMonths, monthKey, todayISO } from './utils';
 import { mergeData, pruneDeleted, trackChanges } from './sync';
+import { guardarDoGrupo, separar, verNoGrupo } from './aparelho';
+import { noComputador, useComputador } from './useAparelho';
 import { flushSave, scheduleSave, setDataSource, startCloud } from './cloud';
 import { cleanFiles } from './files';
 import { referencedFiles } from './attachments';
@@ -42,7 +44,7 @@ async function loadData(): Promise<AppData> {
       /* ignora */
     }
   }
-  return catchUp(pruneDeleted(normalize(raw)));
+  return catchUp(pruneDeleted(separar(normalize(raw))));
 }
 
 type Updater = (d: AppData) => AppData;
@@ -52,7 +54,10 @@ interface Store {
   data: AppData;
   /** C33: os dados inteiros. `data` pode vir sem os módulos trancados (`Trancado`); para gravar algo a partir do que se leu, use este. */
   full: AppData;
-  update: (fn: Updater) => void;
+  /** E111: o que está gravado, com os ajustes dos dois grupos de aparelho. Só para backup; `data` e `full` já vêm com os deste aparelho. */
+  raw: AppData;
+  /** `both`: os ajustes que mudam por aparelho valem para os dois grupos (a montagem do app). */
+  update: (fn: Updater, both?: boolean) => void;
   replace: (d: AppData) => void;
   /** N11.4: dados juntados de um arquivo, já com as datas de alteração certas (como o que chega da nuvem). */
   absorb: (fn: Updater) => void;
@@ -147,7 +152,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       readData()
         .then((raw) => {
           if (raw === undefined) return;
-          const other = normalize(raw);
+          const other = separar(normalize(raw));
           if (pending.current) {
             // Mudou aqui durante a leitura: junta, e a gravação que já está marcada leva o resultado.
             pending.current = mergeData(pending.current, other);
@@ -170,10 +175,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // Toda alteração feita pela pessoa conta o dia como "dia de uso" (para desbloquear a Jornada).
   const update = useCallback(
-    (fn: Updater) =>
+    (fn: Updater, both = false) =>
       setData((d) => {
         if (!d) return d;
-        const next = fn(d);
+        // E111: a tela vê e muda os ajustes do grupo deste aparelho.
+        const pc = noComputador();
+        const next = guardarDoGrupo(d, fn(verNoGrupo(d, pc)), pc, both);
         // N21B.1: a rotina e a Agenda andam juntas (feito num lugar vale no outro).
         // I1: Carreira, Saúde e Estudos também: a cópia na Agenda muda na hora, venha a mudança de onde vier.
         const today = todayISO();
@@ -186,8 +193,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [],
   );
   // Backup restaurado: o que não está nele conta como excluído; o que está, como alterado agora.
-  const replace = useCallback((d: AppData) => setData((prev) => (prev ? trackChanges(prev, generate({ ...d, deleted: { ...prev.deleted, ...d.deleted } })) : catchUp(d))), []);
+  const replace = useCallback((x: AppData) => {
+    const d = separar(x);
+    setData((prev) => (prev ? trackChanges(prev, generate({ ...d, deleted: { ...prev.deleted, ...d.deleted } })) : catchUp(d)));
+  }, []);
   const absorb = useCallback((fn: Updater) => setData((prev) => (prev ? catchUp(fn(prev)) : prev)), []);
+
+  const pc = useComputador();
 
   // Os dados não abriram: a rede de proteção (ErrorBoundary) mostra a saída.
   if (loadError) throw loadError;
@@ -198,7 +210,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <StoreContext.Provider value={{ data, full: data, update, replace, absorb, saveError, persisted }}>{children}</StoreContext.Provider>;
+  const view = verNoGrupo(data, pc);
+  return <StoreContext.Provider value={{ data: view, full: view, raw: data, update, replace, absorb, saveError, persisted }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore(): Store {

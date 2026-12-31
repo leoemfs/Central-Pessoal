@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appearanceSummary, MODULE_SETTINGS, moduleBlock, moduleSettingsLabel, moduleSettingsPath, searchSettings, shownSettings, type SettingsModule, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsPage } from './settingsPages.ts';
+import { appearanceSummary, MODULE_SETTINGS, moduleBlock, moduleSettingsLabel, moduleSettingsPath, searchSettings, shownSettings, type SettingsModule, SETTING_ITEMS, SETTINGS_GROUPS, SETTINGS_PAGES, settingKey, settingsHere, settingsPage } from './settingsPages.ts';
 
 test('endereço abre a página do tema', () => {
   assert.equal(settingsPage('aparencia')?.label, 'Aparência');
@@ -85,4 +85,16 @@ test('E98 parte 4: módulo guardado some da busca, e a Jornada só aparece desbl
   assert.ok(keys(['estudos'], true).includes('gps'));
   assert.ok(!keys([], false).includes('jornada'));
   assert.ok(keys(['nucleo', 'estudos', 'jornada'], false).includes('tema'));
+});
+
+test('E111: cada aparelho só acha os ajustes que valem nele', () => {
+  const keys = (desk: boolean, pc: boolean) => settingsHere(desk, pc).map((i) => i.key);
+  const pc = keys(true, true);
+  assert.deepEqual(settingsHere(true, true).filter((i) => i.page === 'barras').map((i) => i.key), ['montar']);
+  for (const k of ['gps', 'caminho', 'aquecer', 'multijanelas', 'forma']) {
+    assert.ok(!pc.includes(k), k);
+    assert.ok(keys(false, false).includes(k), k);
+  }
+  for (const k of ['tema', 'vidro', 'som', 'cartoes']) assert.ok(pc.includes(k) && keys(false, false).includes(k), k);
+  assert.ok(pc.includes('tamanho') && keys(true, false).includes('tamanho') && !keys(false, false).includes('tamanho'));
 });

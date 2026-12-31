@@ -8,6 +8,7 @@
  * - item que sumiu entra em `deleted` (id → data), para não "ressuscitar" vindo de outro aparelho;
  *   se voltar (desfazer, backup), sai de `deleted`.
  */
+import { PC_SOURCES, separar } from './aparelho.ts';
 import type { AppData } from './types.ts';
 
 /** Partes que não são dados da pessoa (ou que são o próprio registro). */
@@ -159,7 +160,7 @@ const maxMap = (a: Record<string, string>, b: Record<string, string>) => {
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
 
 /** E94: o que a montagem grava na primeira abertura. */
-const START_FIELDS = ['setup', 'startedAt', 'hiddenModules', 'favorites', 'homeGrid', 'barLayout', 'accent', 'journalRhythm', 'setupAreas', 'journeyWanted'] as const;
+const START_FIELDS = ['setup', 'startedAt', 'hiddenModules', 'favorites', 'homeGrid', 'barLayout', 'accent', 'journalRhythm', 'setupAreas', 'journeyWanted', 'pcHomeGrid'] as const;
 
 /** Quando estes dados começaram: vazio = antes do E94; aparelho que ainda não montou o app = o mais novo de todos. */
 const originOf = (d: AppData) => (d.settings.setup === 'novo' && !d.stamps['@settings.setup'] ? '\uffff' : d.settings.startedAt ?? '');
@@ -181,6 +182,9 @@ function keepOldestStart(merged: AppData, local: AppData, remote: AppData): AppD
     if (at) stamps[`@settings.${k}`] = at;
     else delete stamps[`@settings.${k}`];
   }
+  // E111: ajuste do computador nunca mexido no aparelho novo também vale o do mais antigo (sem ele, sai do que está valendo lá).
+  const young = old === local ? remote : local;
+  for (const [pc] of PC_SOURCES) if (!young.stamps[`@settings.${pc}`]) (settings as Rec)[pc] = (old.settings as unknown as Rec)[pc];
   return { ...merged, settings, stamps };
 }
 
@@ -223,5 +227,7 @@ export function mergeData(local: AppData, remote: AppData): AppData {
   for (const key of Object.keys(out)) if (!SKIP.has(key)) collect(out[key], present);
   merged.deleted = Object.fromEntries(Object.entries(ctx.deleted).filter(([id]) => !present.has(id)));
   for (const id of Object.keys(merged.deleted)) delete merged.stamps[id];
-  return keepOldestStart(merged, local, remote);
+  const done = keepOldestStart(merged, local, remote);
+  // E111: o ajuste do computador que saiu na junção volta a sair do que está valendo.
+  return local.settings.pcTheme === undefined && remote.settings.pcTheme === undefined ? done : separar(done);
 }

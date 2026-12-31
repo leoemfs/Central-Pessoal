@@ -225,7 +225,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
   }
 
   function finish(tutorial: boolean) {
-    update(apply);
+    update(apply, fresh); // E111: o começo leve vale para o celular e para o computador
     onClose();
     if (location.hash !== '#/inicio' && location.hash !== '') go('inicio');
     if (tutorial) window.setTimeout(openTutorial, 250);
@@ -239,7 +239,7 @@ function Montagem({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
         settings: { ...d.settings, setup: 'feito' },
       };
       return fresh ? lightStart(next) : next;
-    });
+    }, fresh);
     onClose();
     if (fresh) notify('Tudo certo', 'O app começa com o essencial. Os outros módulos ficam em Guardados, no menu.');
     else notify('Tudo certo', 'Dá para montar o app quando quiser, em Configurações › Montar o app do seu jeito.');

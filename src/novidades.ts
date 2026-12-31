@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.407.0', date: '31/12', items: [
+    '**Ajustes por aparelho:** o **computador** agora guarda os dele, e o **celular e o tablet**, os deles: **Tema**, **Texturas avançadas**, ver em **grade ou lista** e **Som das práticas**. Mudar num não muda o outro.',
+    '**Um Início para cada um:** arrume os widgets no computador (quais, ordem, tamanho, cor e pilhas) sem mexer no Início do celular, e vice-versa. O conteúdo dos widgets continua o mesmo.',
+    '**Configurações no computador** não mostram mais o que só serve no celular, como a barra de baixo e o GPS da caminhada.',
+  ] },
   { version: '0.406.0', date: '31/12', items: [
     '**Telas do computador sem lado vazio:** em **Metas, Perfil, Humor, Travas, Carreira, Visitas, Preços** e nas **Configurações**, os cartões pequenos ficam em cima e a lista comprida vai embaixo, na largura toda, em colunas. No **Diário**, "Esta semana" virou uma faixa em cima e os registros ficam em 2 colunas. Em **Rotinas**, "Durante o dia" fica ao lado e acompanha a rolagem.',
     '**Caminho sempre à vista no computador:** "Início › Evolução" e o **⋮** ficam presos no topo ao rolar.',

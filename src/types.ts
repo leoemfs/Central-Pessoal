@@ -467,6 +467,22 @@ export interface Settings {
   cards: Record<string, { order: string[]; hidden: string[] }>;
   /** E81: grade de widgets do Início (nulo = ainda não mexida: sai de `cards.inicio`). */
   homeGrid: { tamanho: 'P' | 'M' | 'G'; semCor: boolean; widgets: string[]; girar: boolean }[] | null;
+  /**
+   * E111: os mesmos ajustes, no computador (os sem `pc` são os do celular e tablet). Ver `aparelho.ts`.
+   * Sem o campo = ainda não separado (backup ou aparelho na versão antiga). As telas não leem daqui: leem o ajuste de sempre.
+   */
+  pcTheme?: Theme;
+  pcFrostedGlass?: boolean;
+  pcGlassMode?: Settings['glassMode'];
+  pcAsList?: ListScreen[];
+  pcAsGrid?: GridScreen[];
+  pcNotesView?: Settings['notesView'];
+  pcPracticeView?: Settings['practiceView'];
+  pcPracticeSound?: Settings['practiceSound'];
+  pcHomeGrid?: Settings['homeGrid'];
+  pcWidgetHints?: string[];
+  /** `cards.inicio` do computador: convites desligados e ordem antiga do Início. */
+  pcInicio?: { order: string[]; hidden: string[] };
   /** E81 Saúde: o widget Sono já entrou ao lado da Água (uma vez; tirar depois não o traz de volta). */
   sonoWidget: boolean;
   /** E81 (2D): a Rotina de agora já entrou na grade (uma vez; tirar depois não a traz de volta). */
