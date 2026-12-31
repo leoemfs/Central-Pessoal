@@ -113,6 +113,9 @@ Pedido do Leonardo em 30/12: "verifique onde podemos trabalhar com os efeitos se
 - **Falta ver no celular de verdade**, no Android e no iPhone.
 
 ## E102: barra de baixo com a pílula das abas (feito na v0.396.0, 30/12)
+
+> **Ajuste do C51 (v0.397.0):** com nomes ligados, a pílula redonda cortava as pontas do nome escolhido. Parada, o nome vem do trilho, inteiro, por cima dela; na mão, continua a lente.
+
 Pedido do Leonardo em 30/12, com 2 prints: o contorno e o arraste das abas (E100) também na barra de baixo, e o nome aparecendo rápido ao soltar (no toque, não).
 - **Onde vale:** só no modo **Vidro**, no celular, nos **3 espaços do meio** (`.tb-mid`). Casa e + não mudam. A barra da Jornada fica de fora.
 - **Contorno:** sai o quadradinho em volta do ícone; entra a pílula do E100 (fundo suave e contorno fino na cor de destaque), ocupando o espaço inteiro. Na forma **Quase redondo**, a pílula acompanha os cantos da barra.

@@ -3,6 +3,7 @@
  * Contas: bancos, contas digitais e carteira, com saldo, extrato, ajuste e transferência.
  * Cartões: crédito (faturas) e vales (VR/VA), que antes moravam numa aba da casa de Finanças.
  */
+import { Cabe } from '../../Cabe';
 import { EscreverLinha } from '../../EscreverLinha';
 import { useMemo, useState } from 'react';
 import type { ViewProps } from '../../App';
@@ -124,7 +125,7 @@ function ContasTab({ onNew, onEdit }: { onNew: () => void; onEdit: (a: BankAccou
                     <span className="row-title">{a.name}</span>
                     <span className="row-meta">{KIND_LABEL[a.kind]}</span>
                   </div>
-                  <span className={`amount${bal < 0 ? ' red' : ''}`}>{formatMoney(bal)}</span>
+                  <Cabe className={`amount${bal < 0 ? ' red' : ''}`}>{formatMoney(bal)}</Cabe>
                 </button>
               </li>
             );

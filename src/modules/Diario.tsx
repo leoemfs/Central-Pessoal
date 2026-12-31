@@ -1,6 +1,7 @@
 import { EscreverLinha } from '../EscreverLinha';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ViewProps } from '../App';
+import { CampoQuebra } from '../CampoQuebra';
 import { useStore } from '../store';
 import { cleanAddress, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
@@ -577,21 +578,18 @@ export function EntryForm({ entry, preset, onClose, onSaved }: { entry?: Journal
               <IconButton icon="sync" label="Outra pergunta" onClick={() => setSkip((n) => n + 1)} />
             </div>
           )}
-          <textarea
+          <CampoQuebra
             className="note-title"
-            rows={1}
             value={title}
-            onChange={(e) => setTitle(e.target.value.replace(/\n+/g, ' '))}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-              e.preventDefault();
+            onTexto={setTitle}
+            onEnter={() => {
               if (tela.current) escreverNoFim(tela.current);
             }}
             placeholder="Título"
             aria-label="Título"
             autoFocus={!entry && !preset}
           />
-          {comResumo && <input className="dia-resumo" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Resumo, para a lista" aria-label="Resumo" autoFocus={!entry?.summary.trim()} />}
+          {comResumo && <CampoQuebra className="dia-resumo" value={summary} onTexto={setSummary} placeholder="Resumo, para a lista" aria-label="Resumo" autoFocus={!entry?.summary.trim()} />}
           <Suspense fallback={<div className="entry-content">{docToPlain(startDoc)}</div>}>
             <RichEditor
               variant="diario"

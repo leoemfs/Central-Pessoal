@@ -6,6 +6,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { barDrag } from './BarPull';
+import { Cabe } from './Cabe';
 import { ligarPilula, type Pilula } from './pilula';
 import { Icon, type IconName } from './ui';
 import { useVidro } from './vidro';
@@ -22,7 +23,7 @@ function Desenho({ label, icon, mod }: Aparencia) {
       <span className="tb-pill" data-flat={mod}>
         <Icon name={icon as IconName} size={26} />
       </span>
-      <span className="tb-label" aria-hidden="true">{label}</span>
+      <Cabe className="tb-label" min={0.75} aria-hidden="true">{label}</Cabe>
     </>
   );
 }

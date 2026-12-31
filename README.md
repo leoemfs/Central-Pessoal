@@ -262,6 +262,8 @@ src/
   BarraMeio.tsx      os ícones da barra de baixo e o retângulo do meio, com a pílula e o nome ao soltar (E102); para cima, `BarPull.tsx` abre o menu
   menuItems.ts       o que entra no ⋮ e em que ordem (E103), com teste; "Como usar" de cada tela em `guias.ts`, aberto por `modules/GuiaDoModulo.tsx`
   listView.ts        Ver em grade / Ver em lista, uma escolha por tela (E71, E103)
+  Cabe.tsx           texto numa linha só, com a letra menor só quando não cabe (valores, barra de baixo; conta em `escala.ts`, C51)
+  CampoQuebra.tsx    campo curto que quebra linha: título da nota, itens com caixinha, título e resumo do Diário (C51)
   SelectField.tsx    lista de escolha de um campo, no menu do app em vez da lista do celular (`SelectField`, `SelectInput`, E99)
   Categorias.tsx     a janela única de categorias, o menu de cada uma e o campo com "+ Nova" (E98); regras em `categoriasRegras.ts`, com teste
   diarioCheio.ts     Diário em tela cheia no celular: data do alto, registro vazio e se mudou

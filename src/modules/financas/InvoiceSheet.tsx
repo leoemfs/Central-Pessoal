@@ -46,7 +46,7 @@ export function InvoiceSheet({ cardId, month: initialMonth, onClose }: { cardId:
       <Sheet title={card.name} onClose={onClose} size="wide">
         <div className="card-form-head">
           <CreditCardVisual name={card.name} color={card.color} mini />
-          <div className="month-nav" style={{ flex: 1, justifyContent: 'space-between' }}>
+          <div className="month-nav">
             <IconButton icon="left" label="Fatura anterior" onClick={() => setMonth(addMonths(month, -1))} />
             <span className="month-label">Fatura de {formatMonth(month).toLowerCase()}</span>
             <IconButton icon="right" label="Próxima fatura" onClick={() => setMonth(addMonths(month, 1))} />
