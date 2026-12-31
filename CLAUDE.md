@@ -88,6 +88,7 @@ anotar → especificar → aprovar → construir → testar. A cada mudança de 
 - Dados antigos e backups passam por `normalize()` em `src/data.ts`: todo campo novo precisa de valor padrão ali.
 - Antes do PR: testes do que mudou, `npm run build` e teste no navegador em celular com Playwright (Chromium já instalado; `vite preview`, aparelho Pixel 7, locale pt-BR) **só nas telas que mudaram** e nas ligadas a elas (Mapa dos módulos). A suíte completa (`npm test`) roda no GitHub.
 - Versão em `package.json` (uma por item).
+- **iPhone (E101, 31/12):** janela e tela inteira nunca medem por `vh` direto (`--jan-alto`, `--tela`), o que fica preso embaixo usa `--pe`, e o que é só do iPhone fica em `html.ios` e `src/iphone.ts`. Detalhe em `docs/padrao-do-app.md`.
 - Visual: preto, verde e cartões; componentes prontos em `src/ui.tsx` (Sheet, Fullscreen, MoneyInput, Segmented, Toggle, Progress, notify…).
 - **Jornada (pixel art), padrão novo (N2.19, desde a v0.318.0):** contorno `#141020`, luz do alto à esquerda, 4 tons por cor (sombra puxa para o roxo, luz para o amarelo) e **pixels do mesmo tamanho em toda a cena** (medida `--u` no CSS; peças em `src/modules/JornadaCena.tsx`). Desenho novo usa o kit `docs/futuro/pixel-art-nova/v3/mundo/kit.py`; depois, rodar `mundo.py`, `exportar.py` e `catalogo/catalogo.py` (passo a passo em `docs/futuro/pixel-art-nova/LEIA.md`). `src/jornada/arteData.ts` e `arteHeroi.ts` são gerados: **não editar à mão**. A arte fica fora da abertura do app: o Início só pode usar `src/jornada/heroi.ts`.
 

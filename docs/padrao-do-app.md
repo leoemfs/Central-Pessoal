@@ -93,6 +93,12 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
   ```
   No tema claro, trocar `#000` por `var(--bg)` e baixar o brilho para ~14%.
 
+### iPhone (E101, 31/12)
+- O que é só do iPhone fica em `html.ios` (fim do `src/styles.css`) e em `src/iphone.ts`; Android e computador não mudam.
+- **Nunca medir janela, menu ou tela cheia direto por `vh`:** no app instalado do iPhone ele conta a faixa da hora. Usar `var(--jan-alto, …)` em janelas e `var(--tela, 100vh)` na tela inteira.
+- O que fica preso embaixo usa `var(--pe)`, não `env(safe-area-inset-bottom)`.
+- Peça nova que flutua por cima da página entra em `POR_CIMA` (`src/iphone.ts`), para a tela de trás não andar com o dedo.
+
 ### Ajuda
 - [ ] Módulo novo: **guia "Como usar <módulo>"** (E43, `docs/futuro/como-usar-o-app.md`): passos em `src/modules/<módulo>/Guia.tsx`, cartão da 1ª vez com arquivar, "Como usar <módulo>" no ⋮ e a linha em `GUIDES`.
 

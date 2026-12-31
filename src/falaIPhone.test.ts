@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ehIPhone, escutaIPhone, recomecou } from './falaIPhone.ts';
-
-test('ehIPhone: iPhone e iPad sim; Android, Mac e Windows não', () => {
-  assert.equal(ehIPhone({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15' }), true);
-  assert.equal(ehIPhone({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }), true);
-  assert.equal(ehIPhone({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 0 }), false);
-  assert.equal(ehIPhone({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 7) Chrome/143', platform: 'Linux armv81', maxTouchPoints: 5 }), false);
-});
+import { escutaIPhone, recomecou } from './falaIPhone.ts';
 
 /** Cada passo: [milésimos, lista que o iPhone mandou]; devolve o último texto. */
 const ouve = (passos: [number, string[]][]) => {

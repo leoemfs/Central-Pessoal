@@ -166,10 +166,10 @@ Antes, a primeira abertura não falava da voz: havia só o balão "Segure o + pa
 
 **Teste no iPhone de verdade (Leonardo, 30/12):** ele permite o microfone, o ícone de microfone do iPhone acende no alto e nenhuma fala chega ao app. É o mesmo quadro do [WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436) (relatos no iOS 26.6 e 27.0). Lá, o gatilho é tocar um som na página; o MyKhaos não toca nenhum ao abrir. Sem contorno confirmado.
 
-**Parte 2 (proposta, P, esperando o OK):** no iPhone, segurar o + **não tenta mais ouvir**: ao soltar, abre o **Escreva qualquer coisa…** com o teclado, para tocar no microfone dele e falar.
+**Parte 2 (feita, v0.402.0, 31/12):** no iPhone, segurar o + **não tenta mais ouvir**: ao soltar, abre o **Escreva qualquer coisa…** com o teclado, para tocar no microfone dele e falar.
 - Some o pedido de permissão e a espera; o balão, o tutorial e o Treinar a voz passam a ensinar o microfone do teclado no iPhone.
 - O teclado abrir sozinho depende do iPhone; se não abrir, é um toque no campo.
-- Android e computador não mudam. O código da parte 1 fica, desligado no iPhone, para religar se a Apple corrigir.
+- Android e computador não mudam. O código da parte 1 fica, desligado no iPhone por `OUVE_NO_IPHONE` (`src/falaIPhone.ts`), para religar se a Apple corrigir.
 - **Não fazer:** transcrever no próprio app (baixaria um modelo grande) ou por serviço pago.
 
 **Pelo teclado, sempre dá:** + › **Escreva qualquer coisa…** e o **microfone do teclado do iPhone**. As frases e o cartão são os mesmos, e não passa pelo reconhecimento do site.

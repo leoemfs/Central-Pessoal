@@ -5,6 +5,12 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.402.0', date: '31/12', items: [
+    '**No iPhone, janelas no lugar:** o topo não fica mais cortado, o formulário **não desliza para o lado** e, com o teclado aberto, a janela termina em cima dele, com o **Salvar** à vista.',
+    '**No iPhone, menu firme:** abrir ou recolher o menu não puxa mais a tela de trás, e a **barra de baixo** ficou mais perto da borda.',
+    '**No iPhone, falar com o app:** segure o **+** e solte: o teclado abre no **Escreva qualquer coisa…**. Toque no **microfone do teclado** e diga a frase.',
+    '**Ícone do iPhone:** fundo preto e **K verde**. Ele só muda reinstalando o app na tela inicial; antes, confira **Tudo salvo no Google**.',
+  ] },
   { version: '0.401.0', date: '31/12', items: [
     '**Mais menus pequenos:** 8 janelas grandes viraram o **menu colado no botão**: mudar ou excluir o que se repete (**Agenda** e **Finanças**), **horário de estudo**, **bloco da rotina**, excluir em **Estudos**, produto **sem preço**, **meta da semana**, **plano de dieta** e **Tempo livre** e **Dinheiro** no Perfil.',
     '**Em Vidro também:** com **Texturas avançadas** em **Vidro**, eles abrem no mesmo vidro do **⋮**. Para desistir, toque fora.',

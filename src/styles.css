@@ -125,6 +125,10 @@ body {
 body.sheet-open {
   overflow: hidden;
 }
+/* E101: o espaço embaixo da barra. No iPhone, a barrinha dele já ocupa 34 px: a barra desce para perto dela. */
+:root {
+  --pe: env(safe-area-inset-bottom, 0px);
+}
 /* No computador, o espaço da barra de rolagem fica reservado: travar a rolagem (central de avisos, janelas) não mexe a tela de trás. */
 html {
   scrollbar-gutter: stable;
@@ -181,7 +185,7 @@ button {
 }
 
 .splash {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
   display: grid;
   place-items: center;
   background: var(--bg);
@@ -200,7 +204,7 @@ button {
   text-align: center;
 }
 .error-screen.full {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
   margin: 0 auto;
   justify-content: center;
   background: var(--bg);
@@ -243,7 +247,7 @@ button {
 /* ---------- Shell ---------- */
 
 .shell {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
 }
 
 .sidebar {
@@ -253,7 +257,7 @@ button {
 .main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px calc(var(--tabbar-h) + 96px + env(safe-area-inset-bottom));
+  padding: 20px 16px calc(var(--tabbar-h) + 96px + var(--pe));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -291,7 +295,7 @@ button {
 .fab {
   position: fixed;
   right: 18px;
-  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 16px + var(--pe));
   z-index: 21;
   width: 58px;
   height: 58px;
@@ -1626,7 +1630,7 @@ button.row {
 }
 .sheet {
   width: 100%;
-  max-height: 94vh;
+  max-height: var(--jan-alto, 94vh);
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -1661,6 +1665,7 @@ button.row {
 }
 .sheet-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 8px 20px 20px;
   display: flex;
@@ -1685,7 +1690,7 @@ button.row {
   }
   .sheet {
     max-width: 520px;
-    max-height: 88vh;
+    max-height: var(--jan-alto, 88vh);
     border-radius: 24px;
     border-bottom: 1px solid var(--border);
   }
@@ -2612,7 +2617,7 @@ li.drag-float {
 /* Barra inferior flutuante */
 @media (max-width: 899px) {
   .tabbar {
-    inset: auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+    inset: auto 12px calc(10px + var(--pe)) 12px;
     height: var(--tabbar-h);
     padding: 6px;
     border-radius: 22px;
@@ -2621,7 +2626,7 @@ li.drag-float {
     box-shadow: var(--shadow);
   }
   .fab {
-    bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabbar-h) + 24px + var(--pe));
   }
   .main {
     padding-top: 16px;
@@ -3455,7 +3460,7 @@ li.drag-float {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 16px + var(--pe));
   z-index: 200;
   display: flex;
   flex-direction: column;
@@ -5567,7 +5572,7 @@ a.row {
 /* Barra de ação da trilha: presa embaixo enquanto a lista rola */
 .st-actionbar {
   position: sticky;
-  bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 22px + var(--pe));
   z-index: 15;
   display: flex;
   align-items: center;
@@ -6234,7 +6239,7 @@ a.row {
   bottom: 0;
 }
 .v-notas > .ed-bar {
-  bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 8px + var(--pe));
 }
 .v-notas .ed-content {
   min-height: 40vh;
@@ -7035,7 +7040,7 @@ a.row {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  bottom: calc(var(--tabbar-h) + var(--pe) + 16px);
   z-index: 40;
   max-width: 480px;
   margin: 0 auto;
@@ -7574,7 +7579,7 @@ button.row:disabled {
   right: 0;
   bottom: 0;
   z-index: 111;
-  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
+  max-height: min(94dvh, calc(var(--tela, 100dvh) - env(safe-area-inset-top, 0px) - 12px));
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -16154,7 +16159,7 @@ body.kb-open .fab {
   :is(body.note-full, .note-fly) .notes-editor[class*='nc-'] { background: var(--nc-bg); }
   :is(body.note-full, .note-fly) .note-page {
     min-height: 100vh;
-    min-height: 100dvh;
+    min-height: var(--tela, 100dvh);
     gap: 6px;
     padding: 0 18px calc(24px + env(safe-area-inset-bottom));
     background: inherit;
@@ -16936,7 +16941,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   .tabbar.split {
     --piece: 58px;
     --round: 50%;
-    inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+    inset: auto 12px calc(12px + var(--pe)) 12px;
     height: auto;
     padding: 0;
     display: flex;
@@ -17151,7 +17156,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
 .sheet-backdrop.pop:has(.quick-list) .sheet {
   width: min(270px, 100%);
   /* Cabe o menu mais comprido (Corpo e mente) sem rolar, quando a tela deixa. */
-  max-height: min(100vh - var(--pop-bottom, 96px) - 64px, 620px);
+  max-height: min(var(--tela, 100vh) - var(--pop-bottom, 96px) - 64px, 620px);
   border: 1px solid var(--border);
   border-radius: 28px;
   background: var(--surface);
@@ -22146,6 +22151,9 @@ body.bar-labels .voz-plus {
 .esc-aviso p {
   margin: 0;
 }
+.esc-aviso.dica {
+  background: var(--accent-soft);
+}
 .sheet:has(.esc-line) .sheet-body {
   gap: 10px;
 }
@@ -23627,7 +23635,7 @@ body.bar-labels .voz-plus {
     max-height: calc(100vh - var(--nbx-y, 68px) - max(var(--tabbar-h) + 40px, var(--nbx-end, 0px)));
   }
   .nbx-float {
-    bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabbar-h) + 24px + var(--pe));
   }
   body:has(.ed.editing) .nbx-float {
     display: none;
@@ -24549,9 +24557,9 @@ body.glass-vidro .pull-shade {
   background: rgb(0 0 0 / 0.3);
 }
 body.glass-vidro .pull-drawer {
-  --gaveta-folga: max(8px, env(safe-area-inset-bottom, 0px));
+  --gaveta-folga: var(--folga-jan, max(8px, env(safe-area-inset-bottom, 0px)));
   bottom: var(--gaveta-folga);
-  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px - var(--gaveta-folga)));
+  max-height: min(94dvh, calc(var(--tela, 100dvh) - env(safe-area-inset-top, 0px) - 12px - var(--gaveta-folga)));
   padding-bottom: 0;
   border-radius: 30px;
 }
@@ -25254,9 +25262,9 @@ body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .btn:not(.pr
 }
 @media (max-width: 699px) {
   body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet {
-    --folga: max(8px, env(safe-area-inset-bottom, 0px));
+    --folga: var(--folga-jan, max(8px, env(safe-area-inset-bottom, 0px)));
     width: calc(100% - 16px);
-    max-height: calc(94vh - var(--folga));
+    max-height: calc(var(--jan-alto, 94vh) - var(--folga));
     margin-bottom: var(--folga);
   }
   body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet:has(.esc-line) {
@@ -25689,4 +25697,44 @@ body.bar-labels .tb-mid.solta > .tb-tip.soltou {
   .tb-mid.solta > .tb-tip.soltou {
     animation: none;
   }
+}
+
+/* ---------- E101 parte 2: só no iPhone e no iPad (`html.ios`, `src/iphone.ts`) ---------- */
+html.ios {
+  --pe: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));
+  --folga-jan: calc(8px + var(--pe));
+  /* A janela mede o que está à vista: o `vh` do iPhone conta a faixa da hora, e o teclado não encolhe a página. */
+  --jan-alto: min(94%, calc(var(--vvh, var(--tela, 94vh)) - 12px));
+}
+/* Sem o elástico: a página não desce junto com o menu nem com a janela. */
+html.ios,
+html.ios body,
+html.ios :is(.sheet-body, .pull-body, .iv-body) {
+  overscroll-behavior-y: none;
+}
+html.ios .sheet-backdrop {
+  padding-bottom: var(--kb, 0px);
+}
+html.ios .fullscreen {
+  bottom: var(--kb, 0px);
+}
+html.ios .pull-shade {
+  touch-action: none;
+}
+html.ios body.kb-open {
+  --folga-jan: 8px;
+}
+html.ios body.kb-open .sheet-foot {
+  padding-bottom: 12px;
+}
+/* Data e horário: a largura do iPhone passava do formulário. */
+html.ios :is(input[type='date'], input[type='time'], input[type='month'], input[type='datetime-local']).input {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  text-align: left;
+}
+html.ios input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
 }
