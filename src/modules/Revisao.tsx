@@ -9,6 +9,7 @@ import { studyWeek } from '../estudos';
 import { formatMinutes } from '../cronograma';
 import type { JournalEntry } from '../types';
 import { addDays, addMonths, formatDate, formatDateTime, formatMoney, formatMonth, todayISO, uid } from '../utils';
+import { Cabe } from '../Cabe';
 import { ask, CategoryBadge, Empty, Field, Icon, type IconName, MonthNav, notify, PageHeader, Pill, Progress, WeekNav } from '../ui';
 import { bestStreak, currentStreak, monthWeeks, weekDays, writtenDays } from '../journal';
 import { BillRow } from './financas/Financas';
@@ -125,7 +126,7 @@ export function Revisao({ tabs, week }: { tabs?: ReactNode; week?: string } = {}
           </div>
           <div className="summary-box">
             <span className="label">Gastos</span>
-            <span className="value">{formatMoney(r.spent)}</span>
+            <Cabe className="value">{formatMoney(r.spent)}</Cabe>
             <span className="muted small">{formatMoney(r.paid)} pagos · {formatMoney(r.received)} entrou</span>
           </div>
           <div className="summary-box">

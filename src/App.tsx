@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { avisarVidro } from './vidro';
 import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle } from './pageTitle';
+import { Cabe } from './Cabe';
 import { Confirms, Icon, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
 import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from './nav';
@@ -228,7 +229,7 @@ function TabLink({ to, label, icon, active, center, onTap, mod, home }: { to: st
       <span className="tb-pill" data-flat={mod}>
         <Icon name={icon as IconName} size={26} />
       </span>
-      <span className="tb-label" aria-hidden="true">{label}</span>
+      <Cabe className="tb-label" min={0.8} aria-hidden="true">{label}</Cabe>
       {tip && <span className="tb-tip">{label}</span>}
     </a>
   );

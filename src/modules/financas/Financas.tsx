@@ -7,6 +7,7 @@ import {
   billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
 } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
+import { Cabe } from '../../Cabe';
 import { afterClose, CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { FinanceCategoriesSheet } from './Categorias';
 import { CardScreen } from '../../Cards';
@@ -138,19 +139,19 @@ export function Financas({ route }: ViewProps) {
                   <div className="summary">
                     <div className="summary-box">
                       <span className="label">Total do mês</span>
-                      <span className="value">{formatMoney(summary.total)}</span>
+                      <Cabe className="value">{formatMoney(summary.total)}</Cabe>
                     </div>
                     <button type="button" className="summary-box tappable" onClick={() => showOnly('pagas')} aria-label={`Já pago: ${formatMoney(summary.paid)}. Ver as contas pagas`}>
                       <span className="label">
                         Já pago <Icon name="right" size={14} />
                       </span>
-                      <span className="value green">{formatMoney(summary.paid)}</span>
+                      <Cabe className="value green">{formatMoney(summary.paid)}</Cabe>
                     </button>
                     <button type="button" className="summary-box full tappable" onClick={() => showOnly('abertas')} aria-label={`Em aberto: ${formatMoney(summary.open)}. Ver as contas em aberto`}>
                       <span className="label">
                         Em aberto {summary.open > 0 ? <Pill tone="orange">Pendente</Pill> : summary.total > 0 ? <Pill tone="green">Tudo pago</Pill> : null}
                       </span>
-                      <span className={`value ${summary.open > 0 ? 'orange' : ''}`}>{formatMoney(summary.open)}</span>
+                      <Cabe className={`value ${summary.open > 0 ? 'orange' : ''}`}>{formatMoney(summary.open)}</Cabe>
                       <Progress pct={summary.pct} />
                       <p className="summary-foot">
                         {pctFmt(summary.pct)} pago · {pctFmt(summary.total ? 100 - summary.pct : 0)} em aberto

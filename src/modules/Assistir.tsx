@@ -270,7 +270,7 @@ export function WatchSheet({ listId, item, shared, openAfter, onClose }: { listI
           <input className="input" value={linkText} onChange={(e) => setLinkText(e.target.value)} placeholder="Cole o link aqui" inputMode="url" autoComplete="off" />
         </Field>
         {link && (
-          <a className="btn soft block" href={link} target="_blank" rel="noopener noreferrer">
+          <a className="btn soft block quebra" href={link} target="_blank" rel="noopener noreferrer">
             <Icon name="link" size={18} /> Abrir no {linkName(link)}
           </a>
         )}

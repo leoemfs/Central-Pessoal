@@ -102,4 +102,6 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
 - [ ] Campo novo tem padrão em `normalize()` (`src/data.ts`), com teste.
 - [ ] Regra nova em `src/*.ts` com teste `node:test`.
 - [ ] `npm test`, `npm run build` e Playwright no Pixel 7 (pt-BR) antes do PR.
+- [ ] **Valor em dinheiro ou nome que não pode quebrar (C51, 30/12):** `<Cabe>` (`src/Cabe.tsx`): fica numa linha só e a letra diminui só quando não cabe (no CSS, `calc(tamanho * var(--cabe, 1))`). Nunca `word-break: keep-all` (o Safari parte o valor na vírgula). Botão com nome escrito por alguém: classe `quebra`.
+- [ ] **Campo curto que pode ficar comprido (C51, 30/12):** título, item de lista ou resumo escrito direto na tela usa `<CampoQuebra>` (`src/CampoQuebra.tsx`): quebra linha em vez de sumir pela direita.
 - [ ] **Texto comprido (E104, 30/12):** tela nova é conferida com nome comprido, valor de R$ 100 mil ou mais e endereço de site, em 360 px de largura: nada passa da borda nem fica pela metade. O robô `scripts/vistoria/` mede isso sozinho (manual no `LEIA.md` dele).

@@ -10,6 +10,7 @@ import { go } from '../router';
 import { qtyText as recipeQty } from '../lists';
 import { fmtQty } from '../habits';
 import { newList } from '../lists';
+import { Cabe } from '../Cabe';
 import { ask, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Sheet, Toggle, WeekNav, type IconName } from '../ui';
 import { Cols } from '../Cols';
 import type { AppData, Appointment, ApptKind, BodyEntry, CheckupRoutine, DietLog, DietMeal, DietPlan, DietSource, Habit, Medicine } from '../types';
@@ -1753,8 +1754,8 @@ function BodyTab({ onEdit, onCreate }: { onEdit: (e: BodyEntry) => void; onCreat
             const l = bodyLatest(b, x.name);
             return (
               <button key={x.name} type="button" className={`summary-box${x.name === f?.name ? ' on' : ''}`} onClick={() => setField(x.name)}>
-                <span className="label">{x.name}</span>
-                <span className="value tabular">{l ? `${fmtNum(l.value)} ${x.unit}` : '—'}</span>
+                <Cabe className="label">{x.name}</Cabe>
+                <Cabe className="value tabular">{l ? `${fmtNum(l.value)} ${x.unit}` : '—'}</Cabe>
                 {l && l.diff !== null && <span className="muted small tabular">{l.diff > 0 ? '+' : ''}{fmtNum(l.diff)} desde a anterior</span>}
               </button>
             );

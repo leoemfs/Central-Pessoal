@@ -22,6 +22,7 @@ import { defaultAccount } from '../accounts';
 import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { itemBack, priceBack } from '../desfazer';
+import { Cabe } from '../Cabe';
 import { afterClose, ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { SelectField, type SelectOption } from '../SelectField';
 import { Cols } from '../Cols';
@@ -211,7 +212,7 @@ export function ComprasPage() {
         <div className="summary">
           <div className="summary-box">
             <span className="label">Neste mês</span>
-            <span className="value">{formatMoney(monthTotal)}</span>
+            <Cabe className="value">{formatMoney(monthTotal)}</Cabe>
           </div>
           <div className="summary-box">
             <span className="label">Compras no mês</span>
@@ -2120,9 +2121,9 @@ function ProductSheet({ productId, onClose }: { productId: string; onClose: () =
           <div className="ptable" role="table" aria-label="Preços por marca e mercado" style={{ gridTemplateColumns: `1.3fr repeat(${stores.length}, 1fr)` }}>
             <span role="columnheader" className="ph">Marca</span>
             {stores.map((s) => (
-              <span key={s.id} role="columnheader" className="ph">
+              <Cabe key={s.id} role="columnheader" className="ph">
                 {s.name}
-              </span>
+              </Cabe>
             ))}
             {vars.map((v) => (
               <PriceRow key={v.id} v={v} p={p} stores={stores.map((s) => s.id)} latest={latest} best={best} />

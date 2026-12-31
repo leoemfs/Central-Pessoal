@@ -6,6 +6,7 @@ import {
 } from '../../incomes';
 import type { Category, Income } from '../../types';
 import { formatDMY, formatMoney, formatMonth, todayISO } from '../../utils';
+import { Cabe } from '../../Cabe';
 import { ask, CategoryBadge, Field, Icon, MoneyInput, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
 import { CategorySheet } from './CategorySheet';
@@ -69,15 +70,15 @@ export function ReceitasTab({ month }: { month: string }) {
         <div className="summary">
           <div className="summary-box">
             <span className="label">Previsto no mês</span>
-            <span className="value">{formatMoney(s.total)}</span>
+            <Cabe className="value">{formatMoney(s.total)}</Cabe>
           </div>
           <div className="summary-box">
             <span className="label">Já entrou</span>
-            <span className="value green">{formatMoney(s.received)}</span>
+            <Cabe className="value green">{formatMoney(s.received)}</Cabe>
           </div>
           <div className="summary-box full">
             <span className="label">A receber</span>
-            <span className="value">{formatMoney(s.pending)}</span>
+            <Cabe className="value">{formatMoney(s.pending)}</Cabe>
             <Progress pct={s.pct} />
           </div>
         </div>
@@ -87,48 +88,50 @@ export function ReceitasTab({ month }: { month: string }) {
         <div className="card-head">
           <h2>Balanço de {formatMonth(month).split(' ')[0].toLowerCase()}</h2>
         </div>
-        <table className="balance-table">
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="sr-only">Item</span>
-              </th>
-              <th scope="col">Previsto</th>
-              <th scope="col">Até agora</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Entradas</th>
-              <td className="green">{`+\u00a0${formatMoney(bal.incomeTotal)}`}</td>
-              <td className="green">{`+\u00a0${formatMoney(bal.incomeReceived)}`}</td>
-            </tr>
-            <tr>
-              <th scope="row">Despesas</th>
-              <td className="red">{`−\u00a0${formatMoney(bal.expenseTotal)}`}</td>
-              <td className="red">{`−\u00a0${formatMoney(bal.expensePaid)}`}</td>
-            </tr>
-            <tr className="total">
-              <th scope="row">Sobra</th>
-              <td className={bal.planned >= 0 ? 'green' : 'red'}>{formatMoney(bal.planned)}</td>
-              <td className={bal.current >= 0 ? 'green' : 'red'}>{formatMoney(bal.current)}</td>
-            </tr>
-            {(boxPlanned > 0 || boxSaved !== 0) && (
-              <>
-                <tr>
-                  <th scope="row">Caixinhas</th>
-                  <td>{`−\u00a0${formatMoney(boxPlanned)}`}</td>
-                  <td>{`${boxSaved < 0 ? '+' : '−'}\u00a0${formatMoney(Math.abs(boxSaved))}`}</td>
-                </tr>
-                <tr className="total">
-                  <th scope="row">Livre para usar</th>
-                  <td className={bal.planned - boxPlanned >= 0 ? 'green' : 'red'}>{formatMoney(bal.planned - boxPlanned)}</td>
-                  <td className={bal.current - boxSaved >= 0 ? 'green' : 'red'}>{formatMoney(bal.current - boxSaved)}</td>
-                </tr>
-              </>
-            )}
-          </tbody>
-        </table>
+        <Cabe as="div" className="balance-fit">
+          <table className="balance-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">Item</span>
+                </th>
+                <th scope="col">Previsto</th>
+                <th scope="col">Até agora</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Entradas</th>
+                <td className="green">{`+\u00a0${formatMoney(bal.incomeTotal)}`}</td>
+                <td className="green">{`+\u00a0${formatMoney(bal.incomeReceived)}`}</td>
+              </tr>
+              <tr>
+                <th scope="row">Despesas</th>
+                <td className="red">{`−\u00a0${formatMoney(bal.expenseTotal)}`}</td>
+                <td className="red">{`−\u00a0${formatMoney(bal.expensePaid)}`}</td>
+              </tr>
+              <tr className="total">
+                <th scope="row">Sobra</th>
+                <td className={bal.planned >= 0 ? 'green' : 'red'}>{formatMoney(bal.planned)}</td>
+                <td className={bal.current >= 0 ? 'green' : 'red'}>{formatMoney(bal.current)}</td>
+              </tr>
+              {(boxPlanned > 0 || boxSaved !== 0) && (
+                <>
+                  <tr>
+                    <th scope="row">Caixinhas</th>
+                    <td>{`−\u00a0${formatMoney(boxPlanned)}`}</td>
+                    <td>{`${boxSaved < 0 ? '+' : '−'}\u00a0${formatMoney(Math.abs(boxSaved))}`}</td>
+                  </tr>
+                  <tr className="total">
+                    <th scope="row">{'Livre\u00a0para usar'}</th>
+                    <td className={bal.planned - boxPlanned >= 0 ? 'green' : 'red'}>{formatMoney(bal.planned - boxPlanned)}</td>
+                    <td className={bal.current - boxSaved >= 0 ? 'green' : 'red'}>{formatMoney(bal.current - boxSaved)}</td>
+                  </tr>
+                </>
+              )}
+            </tbody>
+          </table>
+        </Cabe>
         <p className="muted small" style={{ marginTop: 8 }}>
           Previsto: tudo o que deve entrar menos tudo o que vence no mês. Até agora: o que já entrou menos o que já foi pago.
           {(boxPlanned > 0 || boxSaved !== 0) && ' Caixinhas: o que os planos pedem no mês e o que você guardou de fato. Guardar não é gasto, mas sai do que está livre.'}

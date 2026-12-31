@@ -5,6 +5,11 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.397.0', date: '30/12', items: [
+    '**Nada passa da borda no celular:** no iPhone, o valor em dinheiro não quebra mais no meio. Quando não cabe, a **letra diminui um pouco**, só naquele valor.',
+    '**Títulos inteiros:** o título da **nota**, os itens com caixinha e o resumo do **Diário** quebram em mais linhas, em vez de sumir pela direita.',
+    '**Também arrumados:** nome na **barra de baixo**, **Fatura** e **Balanço** em Finanças, **Estudos hoje** no Início, **Quase lá** na Jornada, Medidas, Preços, Materiais e a folha de **Exportar**.',
+  ] },
   { version: '0.395.0', date: '30/12', items: [
     '**Diário em tela cheia:** no celular, escrever e editar um registro agora é como na nota: só o **título e o texto**, com a data apagadinha no alto e a cor pintando a tela toda.',
     '**Sair já guarda:** a seta e o voltar do celular salvam sozinhos. Registro em branco não é criado.',

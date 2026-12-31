@@ -82,7 +82,13 @@ function removeJob(id: string) {
   return synced((d: AppData): AppData => ({ ...d, career: { ...d.career, jobs: d.career.jobs.filter((j) => j.id !== id) }, deleted: { ...d.deleted, [id]: new Date().toISOString() } }));
 }
 
-const sub = (j: JobApp) => [j.company.trim() || 'Empresa não informada', j.salary.trim()].filter(Boolean).join(' · ');
+/** Empresa · salário. O valor nunca é partido: vai inteiro para a linha de baixo quando não cabe (C51). */
+const sub = (j: JobApp) =>
+  [j.company.trim() || 'Empresa não informada', j.salary.trim()]
+    .filter(Boolean)
+    .join(' · ')
+    .split(/(R\$\s*[\d.,]*\d)/)
+    .map((t, i) => (i % 2 ? <span key={i} className="inteiro">{t}</span> : t));
 
 function JobCard({ j, onOpen }: { j: JobApp; onOpen: () => void }) {
   const today = todayISO();

@@ -257,6 +257,8 @@ src/
   voltarJanelas.ts   o voltar do celular fecha só a janela de cima, uma de cada vez (C46), com teste
   PageMenu.tsx       o ⋮ da tela e os menus pequenos colados no botão (`PageMenuButton`, `MenuList`, E95)
   pilula.ts          a pílula das abas no modo Vidro: arrastar, encaixar e deslizar (E100; `vidro.ts` diz se o modo está ligado)
+  Cabe.tsx           texto numa linha só, com a letra menor só quando não cabe (valores, barra de baixo; conta em `escala.ts`, C51)
+  CampoQuebra.tsx    campo curto que quebra linha: título da nota, itens com caixinha, título e resumo do Diário (C51)
   SelectField.tsx    lista de escolha de um campo, no menu do app em vez da lista do celular (`SelectField`, `SelectInput`, E99)
   Categorias.tsx     a janela única de categorias, o menu de cada uma e o campo com "+ Nova" (E98); regras em `categoriasRegras.ts`, com teste
   diarioCheio.ts     Diário em tela cheia no celular: data do alto, registro vazio e se mudou

@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom';
 import { afterClose, Empty, Icon, IconButton, notify, PageHeader, Pill, Segmented, Sheet, swapSheet, useBackToClose, type IconName } from '../ui';
 import { ColorDots, MenuForm, MenuList, useMenuList, usePageMenu, type MenuRow } from '../PageMenu';
 import { barHides, escreverNoFim, useCorDoRelogio } from '../telaCheia';
+import { CampoQuebra } from '../CampoQuebra';
 import { CategoriesSheet, countLabel, type CatGroup } from '../Categorias';
 import { moveOne } from '../categoriasRegras';
 import { putBack } from '../desfazer';
@@ -156,7 +157,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
         pronto: () => {
           body.classList.remove('note-grow');
           window.scrollTo(0, 0);
-          const title = box.querySelector<HTMLInputElement>('.note-title');
+          const title = box.querySelector<HTMLTextAreaElement>('.note-title');
           // Nota nova: o teclado só abre depois que a tela parou.
           if (box.dataset.blank !== undefined) title?.focus({ preventScroll: true });
         },
@@ -632,7 +633,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
                   <IconButton icon="moreV" menu label="Mais ações" onClick={(e) => openPop(e.currentTarget, 'mais', 'nota')} />
                 </div>
               </div>
-              <input className="note-title" placeholder={selected.kind === 'ideia' ? 'Qual é a ideia?' : 'Título'} value={selected.title} onChange={(e) => change({ title: e.target.value }, true)} aria-label="Título" autoFocus={isBlankNote(selected) && !growFrom.current} />
+              <CampoQuebra className="note-title" placeholder={selected.kind === 'ideia' ? 'Qual é a ideia?' : 'Título'} value={selected.title} onTexto={(title) => change({ title }, true)} aria-label="Título" autoFocus={isBlankNote(selected) && !growFrom.current} />
               {selected.remindAt && (
                 <button type="button" className="note-bell" aria-haspopup="menu" onClick={(e) => openPop(e.currentTarget, 'sino', 'nota')}>
                   <Icon name="bell" size={13} /> {formatRemind(selected.remindAt, todayISO())}
@@ -996,20 +997,20 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
   const open = items.filter((x) => !x.done);
   const done = items.filter((x) => x.done);
   const [focus, setFocus] = useState<number | null>(null);
-  const refs = useRef(new Map<number, HTMLInputElement>());
+  const refs = useRef(new Map<number, HTMLTextAreaElement>());
   useEffect(() => {
     if (focus === null) return;
     refs.current.get(focus)?.focus();
     setFocus(null);
   }, [focus, content]);
 
-  function key(e: KeyboardEvent<HTMLInputElement>, i: number, text: string) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const r = addItem(content, i);
-      onChange(r.content, false);
-      setFocus(r.line);
-    } else if (e.key === 'Backspace' && text === '') {
+  function enter(i: number) {
+    const r = addItem(content, i);
+    onChange(r.content, false);
+    setFocus(r.line);
+  }
+  function key(e: KeyboardEvent<HTMLTextAreaElement>, i: number, text: string) {
+    if (e.key === 'Backspace' && text === '') {
       e.preventDefault();
       const prev = open.filter((x) => x.i < i).at(-1);
       onChange(removeItem(content, i), false);
@@ -1021,11 +1022,12 @@ function ChecklistEditor({ content, onChange }: { content: string; onChange: (co
       <button type="button" className={`ck-box${x.done ? ' on' : ''}`} role="checkbox" aria-checked={x.done} aria-label={x.done ? 'Desmarcar' : 'Marcar'} onClick={() => onChange(toggleItem(content, x.i), false)}>
         {x.done && <Icon name="check" size={14} />}
       </button>
-      <input
-        ref={(el) => { if (el) refs.current.set(x.i, el); else refs.current.delete(x.i); }}
+      <CampoQuebra
+        campo={(el) => { if (el) refs.current.set(x.i, el); else refs.current.delete(x.i); }}
         className="ck-text"
         value={x.text}
-        onChange={(e) => onChange(setItemText(content, x.i, e.target.value), true)}
+        onTexto={(text) => onChange(setItemText(content, x.i, text), true)}
+        onEnter={() => enter(x.i)}
         onKeyDown={(e) => key(e, x.i, x.text)}
         aria-label="Item"
         enterKeyHint="next"

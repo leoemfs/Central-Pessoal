@@ -7,6 +7,7 @@ import { navigate } from '../../router';
 import { DesafioForm, desafioRoute } from './Desafio';
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
+import { Cabe } from '../../Cabe';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
 import { AccountPicker, useBalanceHint } from './shared';
@@ -45,11 +46,11 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
         <div className="summary">
           <div className="summary-box">
             <span className="label">Total guardado</span>
-            <span className="value green">{formatMoney(total)}</span>
+            <Cabe className="value green">{formatMoney(total)}</Cabe>
           </div>
           <div className="summary-box">
             <span className="label">Em {formatMonth(month).split(' ')[0].toLowerCase()}</span>
-            <span className={`value ${saved < 0 ? 'red' : ''}`}>{saved > 0 ? '+' : ''}{formatMoney(saved)}</span>
+            <Cabe className={`value ${saved < 0 ? 'red' : ''}`}>{saved > 0 ? '+' : ''}{formatMoney(saved)}</Cabe>
           </div>
         </div>
         <p className="muted small" style={{ marginTop: 10 }}>

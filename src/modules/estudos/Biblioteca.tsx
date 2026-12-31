@@ -722,7 +722,7 @@ export function AreaPage({ id }: { id: string }) {
           <Empty>Nenhum tema ainda.</Empty>
         )}
       </section>
-      <button type="button" className="btn soft" onClick={() => setNewTheme(true)}>
+      <button type="button" className="btn soft quebra" onClick={() => setNewTheme(true)}>
         <Icon name="plus" size={18} /> Novo tema em {area.name}
       </button>
       {newTheme && <AreasSheet areaId={area.id} onClose={() => setNewTheme(false)} />}
