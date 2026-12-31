@@ -10,6 +10,7 @@ import { deliveryBack, todoBack } from '../desfazer';
 import { addDays, formatDate, formatMoney, nowTime, relativeDay, todayISO, uid } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, MultiChips, notify, PageHeader, Pill, Progress, RemindToggle, Segmented, Sheet, swapSheet, Toggle, type IconName } from '../ui';
 import { CopyToLinkedIn, CvExportSheet, LinkedInSheet } from './CarreiraCv';
+import { useListView } from '../listView';
 import { PageMenuButton, usePageMenu } from '../PageMenu';
 import { fromTodo } from '../veioDe';
 import { useVirar, VIRAR_ITEMS } from './Virar';
@@ -82,7 +83,13 @@ function removeJob(id: string) {
   return synced((d: AppData): AppData => ({ ...d, career: { ...d.career, jobs: d.career.jobs.filter((j) => j.id !== id) }, deleted: { ...d.deleted, [id]: new Date().toISOString() } }));
 }
 
-const sub = (j: JobApp) => [j.company.trim() || 'Empresa não informada', j.salary.trim()].filter(Boolean).join(' · ');
+/** Empresa · salário. O valor nunca é partido: vai inteiro para a linha de baixo quando não cabe (C51). */
+const sub = (j: JobApp) =>
+  [j.company.trim() || 'Empresa não informada', j.salary.trim()]
+    .filter(Boolean)
+    .join(' · ')
+    .split(/(R\$\s*[\d.,]*\d)/)
+    .map((t, i) => (i % 2 ? <span key={i} className="inteiro">{t}</span> : t));
 
 function JobCard({ j, onOpen }: { j: JobApp; onOpen: () => void }) {
   const today = todayISO();
@@ -798,7 +805,7 @@ function ProjectSheet({ id, onClose, onOpenMeeting }: { id: string; onClose: () 
     <Sheet size="side" item={`projeto:${pr.id}`} title={isBlankProject(pr) ? 'Novo projeto' : projectName(pr)} onClose={close}>
       <div className="stack">
         <Field label="Nome">
-          <input className="input" value={pr.name} onChange={(e) => set({ name: e.target.value })} placeholder="Ex.: Revisão dos contratos de prestadores" autoFocus={isBlankProject(pr)} />
+          <input className="input" value={pr.name} onChange={(e) => set({ name: e.target.value })} placeholder="Ex.: Revisão dos contratos" autoFocus={isBlankProject(pr)} />
         </Field>
         <div className="grid-2">
           <Field label="Área ou setor">
@@ -905,6 +912,8 @@ export function VagasPage({ route }: ViewProps) {
 
   const open = openJobs(jobs).filter((j) => !filter || j.stage === filter);
   const closed = closedJobs(jobs);
+  const view = useListView('vagas');
+  usePageMenu([open.length > 0 && view.action]);
   return (
     <>
       <PageHeader title="Vagas" />
@@ -919,7 +928,7 @@ export function VagasPage({ route }: ViewProps) {
       </div>
       <Cols>
       {open.length ? (
-        <div className="stack">
+        <div className={view.grid ? 'cards-grid' : 'stack'}>
           {open.map((j) => (
             <JobCard key={j.id} j={j} onOpen={() => setOpenId(j.id)} />
           ))}
@@ -1011,7 +1020,7 @@ function JobSheet({ id, onClose }: { id: string; onClose: () => void }) {
         </Field>
         <div className="grid-2">
           <Field label="Salário">
-            <input className="input" value={j.salary} onChange={(e) => set({ salary: e.target.value })} placeholder="R$ 8.000 ou a combinar" />
+            <input className="input" value={j.salary} onChange={(e) => set({ salary: e.target.value })} placeholder="Ex.: R$ 8.000" />
           </Field>
           <Field label="Link da vaga">
             <input className="input" value={j.link} onChange={(e) => set({ link: e.target.value })} placeholder="site.com/vaga" inputMode="url" />

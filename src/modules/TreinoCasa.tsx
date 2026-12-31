@@ -5,6 +5,7 @@ import {
   amountText, cleanVideoUrl, EQUIPS, homeKey, homeWorkout, LEVELS, partsFor, weekTrainDays, youtubeSearch, type Equip, type Exercise, type Part,
 } from '../treinos';
 import { Chips, Fullscreen, Icon, notify, Pill, Segmented, Sheet } from '../ui';
+import { MenuList, useMenuList } from '../PageMenu';
 import { useTwoSides } from '../wide';
 import { Boneco } from './Boneco';
 
@@ -14,7 +15,7 @@ const minutes = (s: number) => `${Math.max(1, Math.round(s / 60))} min`;
 /** Núcleo › Corpo: cartão do Treino em casa com a meta da semana. */
 export function HomeCard({ onOpen }: { onOpen: () => void }) {
   const { data, update } = useStore();
-  const [edit, setEdit] = useState(false);
+  const pop = useMenuList<'meta'>();
   const days = weekTrainDays(data.sessions);
   const done = days.filter((d) => d.done).length;
   const goal = data.workoutGoal;
@@ -22,7 +23,7 @@ export function HomeCard({ onOpen }: { onOpen: () => void }) {
     <section className="card">
       <div className="card-head">
         <h2>Treino em casa</h2>
-        <button type="button" className="tc-goal" onClick={() => setEdit(true)} aria-label={`Meta da semana: ${done} de ${goal}. Mudar a meta`}>
+        <button type="button" className="tc-goal" aria-haspopup="menu" onClick={(e) => pop.open(e.currentTarget, 'meta')} aria-label={`Meta da semana: ${done} de ${goal}. Mudar a meta`}>
           <strong className={done >= goal ? 'green' : ''}>{done}</strong>/{goal} <Icon name="edit" size={14} />
         </button>
       </div>
@@ -37,19 +38,24 @@ export function HomeCard({ onOpen }: { onOpen: () => void }) {
       <button type="button" className="btn primary block" onClick={onOpen}>
         Escolher treino
       </button>
-      {edit && (
-        <Sheet title="Meta da semana" onClose={() => setEdit(false)}>
-          <p className="muted small">Em quantos dias da semana você quer treinar? Conta qualquer treino de Corpo e mente (em casa ou fichas A, B e C).</p>
-          <Chips
-            label="Dias por semana"
-            value={String(goal)}
-            onChange={(v) => {
-              update((d) => ({ ...d, workoutGoal: Number(v) }));
-              setEdit(false);
-            }}
-            options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: `${n} ${n === 1 ? 'dia' : 'dias'}` }))}
-          />
-        </Sheet>
+      {pop.menu && (
+        <MenuList
+          anchor={pop.menu.at}
+          view="meta"
+          label="Meta da semana"
+          rows={[
+            { title: 'Quantos dias por semana?' },
+            ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({
+              label: `${n} ${n === 1 ? 'dia' : 'dias'}`,
+              on: n === goal,
+              run: () => {
+                pop.close();
+                update((d) => ({ ...d, workoutGoal: n }));
+              },
+            })),
+          ]}
+          onClose={pop.dismiss}
+        />
       )}
     </section>
   );
@@ -217,7 +223,7 @@ function ExerciseInfo({ ex, side = false }: { ex: Exercise; side?: boolean }) {
         inputMode="url"
         autoFocus={side}
         value={link}
-        placeholder="Cole aqui o link (YouTube, Instagram…)"
+        placeholder="Cole aqui o link"
         onChange={(e) => setLink(e.target.value)}
         onBlur={save}
         onKeyDown={(e) => side && e.key === 'Enter' && e.currentTarget.blur()}

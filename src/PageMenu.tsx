@@ -284,7 +284,7 @@ export type MenuRow =
   | { back: string; run: () => void }
   | { text: string }
   | { node: ReactNode; key: string }
-  | { /** Só quando dois nomes podem ser iguais. */ id?: string; icon?: IconName; /** Bolinha colorida no lugar do ícone. */ dot?: string; /** Selo colorido da categoria no lugar do ícone. */ badge?: { icon: string; color: string }; label: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
+  | { /** Só quando dois nomes podem ser iguais. */ id?: string; icon?: IconName; /** Bolinha colorida no lugar do ícone. */ dot?: string; /** Selo colorido da categoria no lugar do ícone. */ badge?: { icon: string; color: string }; label: string; /** Linha apagada embaixo do nome: o que acontece ao escolher (excluir, valer para todos). */ sub?: string; /** Texto apagado no fim da linha (hora, módulo). */ end?: string; on?: boolean; danger?: boolean; /** Apagada, sem toque (a linha continua no lugar). */ off?: boolean; run: () => void };
 
 /**
  * Lista curta de escolha colada no botão. `view` diz qual lista está aberta: trocar de `view` troca o conteúdo no mesmo
@@ -295,7 +295,7 @@ export function MenuList({ anchor, view, rows, label, campo, onClose }: { anchor
   const box = useRef<HTMLDivElement>(null);
   const size = useRef<{ view: string; w: number; h: number } | null>(null);
   // Com texto no fim da linha, o menu alarga até o nome mais comprido caber numa linha só ("Ainda hoje, mais tarde · 18:00").
-  const width = rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length + (r.on ? 4 : 0) > 16 ? 324 : 284) : w), 252);
+  const width = rows.some((r) => 'sub' in r && r.sub) ? 324 : rows.reduce((w, r) => ('end' in r && r.end ? Math.max(w, r.label.length + (r.on ? 4 : 0) > 16 ? 324 : 284) : w), 252);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -342,7 +342,7 @@ export function MenuList({ anchor, view, rows, label, campo, onClose }: { anchor
         ) : (
           <button key={r.id ?? r.label} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} disabled={r.off} className={`menu-r${r.on ? ' on' : ''}${r.danger ? ' danger' : ''}`} onClick={r.run}>
             {r.badge ? <CategoryBadge {...r.badge} size={30} /> : r.icon ? <Icon name={r.icon} size={18} /> : r.dot && <i className="menu-dot" style={{ background: r.dot }} />}
-            <span>{r.label}</span>
+            <span>{r.label}{r.sub && <small>{r.sub}</small>}</span>
             {r.end && <em>{r.end}</em>}
             {r.on && <Icon name="check" size={18} />}
           </button>
@@ -376,7 +376,7 @@ export function useMenuList<V extends string>() {
 }
 
 /** Campo de nome dentro de um menu pequeno (nova etiqueta, nova categoria, renomear). Já abre com o cursor nele. */
-export function MenuForm({ value = '', label, button, maxLength = 40, onSave }: { value?: string; label: string; /** O que o ✓ faz. */ button: string; maxLength?: number; onSave: (name: string) => void }) {
+export function MenuForm({ value = '', label, button, maxLength = 40, valor, onSave }: { value?: string; label: string; /** O que o ✓ faz. */ button: string; maxLength?: number; /** Campo de dinheiro: teclado de números, e vazio também salva (tira o valor). */ valor?: boolean; onSave: (name: string) => void }) {
   const [name, setName] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -386,11 +386,11 @@ export function MenuForm({ value = '', label, button, maxLength = 40, onSave }: 
   const save = (e: FormEvent) => {
     e.preventDefault();
     const v = name.trim();
-    if (v) onSave(v);
+    if (v || valor) onSave(v);
   };
   return (
     <form className="menu-form" onSubmit={save}>
-      <input ref={input} value={name} maxLength={maxLength} onChange={(e) => setName(e.target.value)} placeholder="Nome" aria-label={label} autoComplete="off" enterKeyHint="done" />
+      <input ref={input} value={name} maxLength={maxLength} onChange={(e) => setName(e.target.value)} placeholder={valor ? 'Ex.: 3.000' : 'Nome'} inputMode={valor ? 'decimal' : undefined} aria-label={label} autoComplete="off" enterKeyHint="done" />
       <button type="submit" aria-label={button}><Icon name="check" size={20} /></button>
     </form>
   );

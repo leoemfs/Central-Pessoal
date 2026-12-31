@@ -9,7 +9,9 @@ import { addMonths, dayOf, formatDMY, formatMoney, formatMonth, todayISO } from 
 import { Chips, Field, Icon, MoneyInput, notify, Sheet, Toggle, type IconName } from '../../ui';
 import { CategorySheet } from './CategorySheet';
 import { CardForm } from './CardForm';
-import { ScopeSheet } from './ScopeSheet';
+import { EscopoMenu } from '../../EscopoMenu';
+import { expenseScopes } from '../../escopo';
+import { useMenuList } from '../../PageMenu';
 import { AccountPicker, CategoryField, useBalanceHint, useCategoryOf } from './shared';
 import { voucherBalance } from '../../vouchers';
 import { ACCOUNT_METHODS, defaultAccount } from '../../accounts';
@@ -52,6 +54,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
   const [catSheet, setCatSheet] = useState(false);
   const [cardSheet, setCardSheet] = useState(false);
   const [pendingPatch, setPendingPatch] = useState<ExpensePatch | null>(null);
+  const scope = useMenuList<'edit'>();
   // M8: fatura escolhida (null = a calculada pela data).
   const [invoice, setInvoice] = useState<string | null>(editing?.invoiceMonth ?? null);
   const [error, setError] = useState('');
@@ -118,7 +121,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
     return false;
   }
 
-  function submit() {
+  function submit(at: HTMLElement) {
     if (!validate()) return;
     if (!editing) {
       const today = todayISO();
@@ -141,15 +144,18 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
       return onClose();
     }
     const patch: ExpensePatch = { description: description.trim(), categoryId: categoryId!, amount: value, date, method, cardId: isCard ? cardId : null, voucherId: isVoucher ? voucherId : null, invoiceMonth: card ? chosen : null, ...(usesAccount && !editing.cardId ? { accountId } : {}) };
-    if (inSeries) return setPendingPatch(patch);
+    if (inSeries) {
+      setPendingPatch(patch);
+      return scope.open(at, 'edit');
+    }
     update((d) => editExpense(d, editing.id, patch, 'one'));
     onClose();
   }
 
-  function applyScope(scope: Scope) {
+  function applyScope(which: Scope) {
     if (!editing || !pendingPatch) return;
-    update((d) => editExpense(d, editing.id, pendingPatch, scope));
-    setPendingPatch(null);
+    update((d) => editExpense(d, editing.id, pendingPatch, which));
+    scope.close();
     onClose();
   }
 
@@ -238,7 +244,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
         footer={
           <>
             {error && <p className="form-error">{error}</p>}
-            <button type="button" className="btn primary block" onClick={submit}>
+            <button type="button" className="btn primary block" onClick={(e) => submit(e.currentTarget)}>
               {editing ? 'Salvar alterações' : 'Salvar despesa'}
             </button>
           </>
@@ -377,7 +383,7 @@ export function ExpenseForm({ editing, initialDate, preset, onClose }: { editing
       )}
       {cardSheet && <CardForm onClose={() => setCardSheet(false)} onSaved={(c) => setCardId(c.id)} />}
       {voucherSheet && <CardForm startAs="vale" onClose={() => setVoucherSheet(false)} onSavedVoucher={(v) => setVoucherId(v.id)} />}
-      {pendingPatch && editing && <ScopeSheet mode="edit" expense={editing} onPick={applyScope} onClose={() => setPendingPatch(null)} />}
+      {scope.menu && editing && <EscopoMenu at={scope.menu.at} opts={expenseScopes(editing, false)} onPick={applyScope} onClose={scope.dismiss} />}
     </>
   );
 }

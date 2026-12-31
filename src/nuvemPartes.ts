@@ -144,6 +144,12 @@ export interface SyncInput {
   f?: typeof fetch;
 }
 
+/** C59: a nuvem mudou desde o que este aparelho conhece? Um pedido pequeno, só com as datas dos arquivos. */
+export async function cloudChanged(token: string, known: Known, f: typeof fetch = fetch): Promise<boolean> {
+  const { whole, index } = await findCopies(token, f);
+  return !index || index.modifiedTime !== known.parts || (!!whole && whole.modifiedTime !== known.whole);
+}
+
 /** Junta o que há de novo na nuvem e sobe o que ela não tem. Devolve os dados juntados. */
 export async function syncData(o: SyncInput): Promise<AppData> {
   const f = o.f ?? fetch;

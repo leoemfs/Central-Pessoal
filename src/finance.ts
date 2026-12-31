@@ -565,6 +565,18 @@ export function monthBills(d: AppData, month: string, today: string = todayISO()
   return bills.sort(byDue);
 }
 
+/**
+ * M96: a lista Contas por vencimento, com a ficha escolhida e a ordem da data (empate segue o nome).
+ * Em "Todas", as em aberto ficam sempre em cima das pagas; a ordem vale dentro de cada grupo.
+ */
+export type BillFilter = 'todas' | 'pagas' | 'abertas';
+export function orderBills(bills: Bill[], filter: BillFilter, order: 'cedo' | 'tarde'): Bill[] {
+  const sorted = [...bills].sort((a, b) => (order === 'tarde' ? b.dueDate.localeCompare(a.dueDate) : a.dueDate.localeCompare(b.dueDate)) || a.title.localeCompare(b.title));
+  const open = sorted.filter((b) => !b.paidAt);
+  const paid = sorted.filter((b) => b.paidAt);
+  return filter === 'pagas' ? paid : filter === 'abertas' ? open : [...open, ...paid];
+}
+
 export function summarize(bills: Bill[]) {
   const total = sum(bills.map((b) => b.amount));
   const paid = sum(bills.map((b) => (b.paidAt ? b.amount : (b.paidPart ?? 0))));

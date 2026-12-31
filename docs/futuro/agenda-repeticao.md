@@ -36,7 +36,7 @@
 - **A próxima data conta do prazo**, não do dia em que concluiu. Atraso grande pula as datas que já passaram (a de hoje ainda vale).
 - **Repetir** na folha da tarefa: Não repete · Toda semana · Todo mês · Todo ano, e **Termina**. Precisa de prazo.
 - **Todo dia fica de fora** (papel de Hábitos e Rotinas), e as tarefas criadas por uma rotina também: já voltam sozinhas.
-- **Mudar o prazo ou excluir:** pergunta **Só desta vez** ou **Esta e as próximas**. Mudar o resto (título, observações, etiqueta) não pergunta: passa para as próximas.
+- **Mudar o prazo ou excluir:** pergunta **Só desta vez** ou **Esta e as próximas**. Mudar o resto (título, observações, etiqueta) não pergunta: passa para as próximas. Desde a v0.402.1, a pergunta abre no menu pequeno colado no Salvar ou no Excluir (`EscopoMenu`), com a data da próxima vez.
 - Adiar pelo sino, pela Metamorfose ou pelo Google vale só desta vez.
 - **Google Tarefas:** aparece só a tarefa da vez; concluir lá cria a próxima quando o app sincroniza; **excluir lá para de repetir**.
 

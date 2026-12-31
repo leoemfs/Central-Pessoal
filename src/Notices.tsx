@@ -476,31 +476,40 @@ function Pilha({ icon, tone, lines, style, onOpen }: { icon: IconName; tone: str
 }
 
 /** E87: Notificações sempre à vista na coluna da direita (tela de 1000 px ou mais). O sino do topo some: os avisos já estão aqui. */
-export function NoticeColumn({ onCollapse, tall, onTall }: { onCollapse: () => void; tall?: boolean; onTall?: () => void }) {
+export function NoticeColumn({ onCollapse, folded, onFold }: { onCollapse: () => void; folded?: boolean; onFold?: () => void }) {
   const list = useNotices();
   const toques = useToques();
+  // E106: recolhida, vira uma linha com o número; a linha inteira abre (no teclado, a seta).
+  const count = list.length + toques.length;
   return (
-    <section className="ncol" aria-label="Notificações">
+    <section className={`ncol${folded ? ' folded' : ''}`} aria-label="Notificações">
       <div className="ncol-head">
-        <h2>Notificações</h2>
-        <button type="button" className="link small nc-modes" onClick={() => go('ajustes/notificacoes')}>
-          Ajustes
-        </button>
-        {onTall && (
-          <button type="button" className="rail-toggle" onClick={onTall} aria-expanded={!!tall} aria-label={tall ? 'Diminuir as Notificações' : 'Expandir as Notificações'} title={tall ? 'Diminuir' : 'Expandir'}>
-            <Icon name={tall ? 'up' : 'down'} size={18} />
+        <h2 onClick={folded ? onFold : undefined}>
+          Notificações
+          {folded && count > 0 && <span className={`bell-badge${badge(list).urgent ? '' : ' calm'}`}>{count > 99 ? '99+' : count}</span>}
+        </h2>
+        {!folded && (
+          <button type="button" className="link small nc-modes" onClick={() => go('ajustes/notificacoes')}>
+            Ajustes
+          </button>
+        )}
+        {onFold && (
+          <button type="button" className="rail-toggle" onClick={onFold} aria-expanded={!folded} aria-label={folded ? 'Abrir as Notificações' : 'Recolher as Notificações'} title={folded ? 'Abrir' : 'Recolher'}>
+            <Icon name={folded ? 'down' : 'up'} size={18} />
           </button>
         )}
         <button type="button" className="rail-toggle" onClick={onCollapse} aria-label="Recolher a coluna" title="Recolher a coluna">
           <Icon name="dright" size={18} />
         </button>
       </div>
-      <div className="nc-list">
-        <NoticeList list={list} toques={toques} leave={(then) => then?.()} />
-        <div className="nc-foot">
-          <ClearAll list={list} toques={toques} />
+      {!folded && (
+        <div className="nc-list">
+          <NoticeList list={list} toques={toques} leave={(then) => then?.()} />
+          <div className="nc-foot">
+            <ClearAll list={list} toques={toques} />
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
@@ -550,8 +559,8 @@ function ToqueCard({ t, style, onOpen, onDismiss, onRemind }: { t: Toque; style:
           <button type="button" className="nc-act" onClick={onOpen}>
             {t.open}
           </button>
-          <button type="button" className="nc-act nc-remind" onClick={onRemind}>
-            <Icon name="bell" size={14} /> {t.remind ? 'Editar lembrete' : 'Tornar lembrete'}
+          <button type="button" className={`nc-act nc-remind${t.remind ? ' edit' : ''}`} aria-label={t.remind ? 'Editar lembrete' : undefined} onClick={onRemind}>
+            <Icon name={t.remind ? 'edit' : 'bell'} size={14} /> {t.remind ? 'Editar' : 'Tornar lembrete'}
           </button>
         </div>
       </div>

@@ -48,7 +48,7 @@ export function useEditScreen(screen: string): boolean {
   return editing;
 }
 
-/** Faixa "Personalizando esta tela" com Restaurar padrão e Pronto. */
+/** Faixa "Personalizando esta tela" com Voltar ao padrão e Pronto. */
 export function EditBar({ onReset }: { onReset: () => void }) {
   // O voltar do celular sai do modo de edição (em vez de sair da tela).
   useBackToClose(() => set({ editing: false }));
@@ -63,7 +63,7 @@ export function EditBar({ onReset }: { onReset: () => void }) {
           notify('Voltou ao padrão');
         }}
       >
-        Restaurar padrão
+        Voltar ao padrão
       </button>
       <button type="button" className="btn-done" onClick={() => set({ editing: false })}>
         Pronto

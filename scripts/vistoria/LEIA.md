@@ -30,8 +30,14 @@ node resumo.cjs "rola|passa|cortad|partid" --curto   # junta tudo numa lista
 Os aparelhos `iphone` usam o **motor do Safari** (WebKit do Playwright), que não vem instalado nas sessões.
 Aponte o programa com `WEBKIT=/caminho/do/pw_run.sh`. Ele está na imagem oficial
 `mcr.microsoft.com/playwright` da mesma versão do Playwright instalado, em `/ms-playwright/webkit-*`.
+**Passo a passo que funcionou em 30/12** (uns 3 minutos): com `curl`, ler o `manifests/v<versão>-noble-amd64` e baixar as camadas
+de `mcr.microsoft.com/v2/playwright/blobs/<digest>`; a última traz o motor e a 4ª (a de `/usr/lib`) traz as bibliotecas que faltam. Copiar para
+`webkit-*/minibrowser-wpe/sys/lib` só as que o `ldd` acusar, mais `libEGL_mesa`, `libgallium`, `libgbm`, `libGLESv2` e `libGLdispatch`,
+e chamar o `pw_run.sh` com `LIBGL_ALWAYS_SOFTWARE=1` e `__EGL_VENDOR_LIBRARY_DIRS` apontando para um `50_mesa.json` com o caminho do `libEGL_mesa.so.0`.
 **Não mostra:** recorte da tela, teclado, barra do Safari, campos de data do iPhone nem o desfoque do Vidro.
 Para isso, só o simulador da Apple ou um iPhone de verdade (E101).
+**Dá para imitar parte (31/12):** janela de 402 × 812 e, ao servir o CSS, trocar `Nvh` por `N × 8,74px` e `env(safe-area-inset-bottom)` por `34px` (a conta do iPhone 17 Pro instalado);
+o teclado, trocando `visualViewport.height`. Assim o topo cortado dos prints apareceu igual.
 
 ## Arquivos
 - `dados.ts`: a pessoa fictícia e os textos compridos. Campo novo no app: acrescente aqui.

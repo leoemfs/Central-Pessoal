@@ -4,9 +4,10 @@ import type { ViewProps } from '../../App';
 import { useStore } from '../../store';
 import { navigate, useEditLink, useSubAction } from '../../router';
 import {
-  billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, summarize, type Bill,
+  billStatus, categoryTotals, FIXA_AHEAD, installmentLabel, materialize, monthBills, orderBills, summarize, type Bill, type BillFilter,
 } from '../../finance';
 import { addMonths, formatDMY, formatMoney, formatMonth, monthKey, todayISO } from '../../utils';
+import { Cabe } from '../../Cabe';
 import { afterClose, CategoryBadge, Chips, Icon, type IconName, MonthNav, PageHeader, Pill, Progress, Segmented, Sheet } from '../../ui';
 import { FinanceCategoriesSheet } from './Categorias';
 import { CardScreen } from '../../Cards';
@@ -19,11 +20,11 @@ import { CaixinhasTab } from './Caixinhas';
 import { DesafioTela } from './Desafio';
 import { FinGuideCard, FinGuideSheet } from './Guia';
 import { usePageMenu } from '../../PageMenu';
+import { useListView } from '../../listView';
 import { BillStatusPill, CreditCardVisual, useCategoryOf } from './shared';
 import { AreaSugs } from '../Sugestoes';
 
 type Tab = 'mes' | 'receitas' | 'caixinhas';
-type BillFilter = 'todas' | 'pagas' | 'abertas';
 const pctFmt = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 
 export function Financas({ route }: ViewProps) {
@@ -47,7 +48,9 @@ export function Financas({ route }: ViewProps) {
   const [guide, setGuide] = useState(false);
   // E43: o guia fica no ⋮ (antes da busca); com o cartão arquivado, dá para trazê-lo de volta.
   const guideOff = data.settings.guidesOff.includes('financas');
+  const boxView = useListView('caixinhas');
   usePageMenu(desafioId ? [] : [
+    tab === 'caixinhas' && data.boxes.some((b) => !b.realizedAt) && boxView.action,
     { id: 'guia', label: 'Como usar Finanças', icon: 'info', run: () => setGuide(true) },
     guideOff && { id: 'guia-card', label: 'Mostrar o cartão "Como usar"', icon: 'info', run: () => update((d) => ({ ...d, settings: { ...d.settings, guidesOff: d.settings.guidesOff.filter((x) => x !== 'financas'), guidesSeen: d.settings.guidesSeen.filter((x) => x !== 'financas') } })) },
   ]);
@@ -102,8 +105,9 @@ export function Financas({ route }: ViewProps) {
     return { total: xs.reduce((n, e) => n + e.amount, 0), cardId: first?.cardId ?? '', month: first?.invoiceMonth ?? month };
   }, [data.expenses, month]);
   const paidCount = bills.filter((b) => b.paidAt).length;
-  // Em "Todas": as em aberto primeiro (por vencimento), depois as pagas (também por vencimento).
-  const shownBills = filter === 'pagas' ? bills.filter((b) => b.paidAt) : filter === 'abertas' ? bills.filter((b) => !b.paidAt) : [...bills.filter((b) => !b.paidAt), ...bills.filter((b) => b.paidAt)];
+  // Em "Todas": as em aberto primeiro, depois as pagas; a flecha troca a ordem do vencimento (M96).
+  const billsOrder = data.settings.billsOrder;
+  const shownBills = orderBills(bills, filter, billsOrder);
   const cats = useMemo(() => categoryTotals(data, month), [data, month]);
   const catTotal = cats.reduce((s, c) => s + c.amount, 0);
 
@@ -138,19 +142,19 @@ export function Financas({ route }: ViewProps) {
                   <div className="summary">
                     <div className="summary-box">
                       <span className="label">Total do mês</span>
-                      <span className="value">{formatMoney(summary.total)}</span>
+                      <Cabe className="value">{formatMoney(summary.total)}</Cabe>
                     </div>
                     <button type="button" className="summary-box tappable" onClick={() => showOnly('pagas')} aria-label={`Já pago: ${formatMoney(summary.paid)}. Ver as contas pagas`}>
                       <span className="label">
                         Já pago <Icon name="right" size={14} />
                       </span>
-                      <span className="value green">{formatMoney(summary.paid)}</span>
+                      <Cabe className="value green">{formatMoney(summary.paid)}</Cabe>
                     </button>
                     <button type="button" className="summary-box full tappable" onClick={() => showOnly('abertas')} aria-label={`Em aberto: ${formatMoney(summary.open)}. Ver as contas em aberto`}>
                       <span className="label">
                         Em aberto {summary.open > 0 ? <Pill tone="orange">Pendente</Pill> : summary.total > 0 ? <Pill tone="green">Tudo pago</Pill> : null}
                       </span>
-                      <span className={`value ${summary.open > 0 ? 'orange' : ''}`}>{formatMoney(summary.open)}</span>
+                      <Cabe className={`value ${summary.open > 0 ? 'orange' : ''}`}>{formatMoney(summary.open)}</Cabe>
                       <Progress pct={summary.pct} />
                       <p className="summary-foot">
                         {pctFmt(summary.pct)} pago · {pctFmt(summary.total ? 100 - summary.pct : 0)} em aberto
@@ -168,7 +172,17 @@ export function Financas({ route }: ViewProps) {
                 <section className="card bills-card" ref={listRef}>
                   <div className="card-head">
                     <h2>Contas por vencimento</h2>
-                    <span className="muted small">{shownBills.length} lançamento(s)</span>
+                    {bills.length > 1 && (
+                      <button
+                        type="button"
+                        className="icon-btn head-btn"
+                        aria-label={billsOrder === 'tarde' ? 'Vencimento mais tarde primeiro. Trocar para mais cedo primeiro' : 'Vencimento mais cedo primeiro. Trocar para mais tarde primeiro'}
+                        title={billsOrder === 'tarde' ? 'Mais tarde primeiro' : 'Mais cedo primeiro'}
+                        onClick={() => update((d) => ({ ...d, settings: { ...d.settings, billsOrder: d.settings.billsOrder === 'tarde' ? 'cedo' : 'tarde' } }))}
+                      >
+                        <Icon name={billsOrder === 'tarde' ? 'arrowDown' : 'arrowUp'} size={20} />
+                      </button>
+                    )}
                   </div>
                   {bills.length > 0 && (
                     <Chips

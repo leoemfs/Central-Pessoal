@@ -5,7 +5,8 @@ import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { go, goReplace, useSubAction } from '../router';
 import { usePageTitle } from '../pageTitle';
-import { usePageMenu } from '../PageMenu';
+import { useListView } from '../listView';
+import { MenuList, useMenuList, usePageMenu } from '../PageMenu';
 import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../Categorias';
 import { moveById, nameOwner } from '../categoriasRegras';
 import { ListasGuideCard, ListasGuideSheet } from './ListasGuia';
@@ -22,6 +23,7 @@ import { defaultAccount } from '../accounts';
 import type { AppData, ListCategory, ListItem, ListKind, Product, ProductVariant, UserList } from '../types';
 import { formatDMY, formatMoney, todayISO, uid } from '../utils';
 import { itemBack, priceBack } from '../desfazer';
+import { Cabe } from '../Cabe';
 import { afterClose, ask, CategoryBadge, Chips, Empty, Field, Icon, notify, PageHeader, Pill, Progress, Segmented, Sheet, Toggle, useBackToClose, type IconName } from '../ui';
 import { SelectField, type SelectOption } from '../SelectField';
 import { Cols } from '../Cols';
@@ -61,7 +63,7 @@ export function Listas({ route }: ViewProps) {
     if (route.sub === 'precos') goReplace('precos');
   }, [route.n, route.sub]);
   const list = data.lists.find((l) => l.id === route.sub);
-  useListasMenu(!list, () => setGuide(true), guideOff);
+  useListasMenu(!list, () => setGuide(true), guideOff, true);
   if (list) return <ListPage list={list} />;
   const ADD = [
     { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'listChecks' as IconName, run: () => setNewOpen('') },
@@ -155,12 +157,14 @@ function ListasTabs({ tab }: { tab: ListasTab }) {
 }
 
 /** ⋮ das abas de Listas: Receitas, Filmes e séries e o guia (a busca entra sozinha, por último). */
-function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean) {
+function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean, grade = false) {
   const { data, update } = useStore();
+  const view = useListView('listas');
   const films = watchList(data);
   usePageMenu(
     on
       ? [
+          grade && data.lists.length > 0 && view.action,
           { id: 'receitas', label: 'Receitas', icon: 'pot', run: () => go('listas/receitas') },
           { id: 'filmes', label: 'Filmes e séries', icon: 'play', run: () => go(films ? `listas/${films.id}` : 'listas/filme') },
           { id: 'guia', label: 'Como usar Listas', icon: 'info', run: openGuide },
@@ -211,7 +215,7 @@ export function ComprasPage() {
         <div className="summary">
           <div className="summary-box">
             <span className="label">Neste mês</span>
-            <span className="value">{formatMoney(monthTotal)}</span>
+            <Cabe className="value">{formatMoney(monthTotal)}</Cabe>
           </div>
           <div className="summary-box">
             <span className="label">Compras no mês</span>
@@ -292,12 +296,13 @@ function listMeta(d: ReturnType<typeof useStore>['data'], l: UserList): string {
   return `${done} de ${l.items.length} itens`;
 }
 
-export function ListCard({ l }: { l: UserList }) {
+/** `grid` (E103): ícone em cima e só o principal: nome, quanto falta e a barra. */
+export function ListCard({ l, grid }: { l: UserList; grid?: boolean }) {
   const { data } = useStore();
   const c = categoryOf(data, l);
   const k = kindOf(data, l);
   const done = l.items.filter((i) => i.done).length;
-  const est = k === 'mercado' ? marketEstimate(data, l).stores[0] : undefined;
+  const est = !grid && k === 'mercado' ? marketEstimate(data, l).stores[0] : undefined;
   return (
     <a className="lcard" href={`#/listas/${l.id}`} data-abre>
       <CategoryBadge icon={c?.icon ?? 'tasks'} color={c?.color ?? '#94a3b8'} size={38} />
@@ -305,17 +310,18 @@ export function ListCard({ l }: { l: UserList }) {
         <strong>
           {l.name} {l.pinned && <Icon name="pin" size={13} />}
         </strong>
-        <span className="muted small">{listMeta(data, l)}</span>
+        <span className="muted small">{grid ? listMeta(data, l).split(' · ')[0] : listMeta(data, l)}</span>
         {k !== 'receita' && k !== 'assistir' && l.items.length > 0 && <Progress pct={(done / l.items.length) * 100} />}
         {est && <span className="muted small">Mais barato: {data.stores.find((s) => s.id === est.storeId)?.name} · {est.missing ? '≈ ' : ''}{money0(est.total + (est.estMin + est.estMax) / 2)}</span>}
       </span>
-      <Icon name="right" size={16} />
+      {!grid && <Icon name="right" size={16} />}
     </a>
   );
 }
 
 function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: string) => void; initialFilter?: string }) {
   const { data } = useStore();
+  const { grid } = useListView('listas');
   const [filter, setFilter] = useState(initialFilter);
   const count = (id: string) => data.lists.filter((l) => l.categoryId === id).length;
   const shown = filter === 'todas' ? data.listCategories : data.listCategories.filter((c) => c.id === filter);
@@ -334,9 +340,9 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
           {LIST_KINDS[c.kind].label !== c.name && <span className="muted small">{LIST_KINDS[c.kind].label}</span>}
         </div>
         {ls.length ? (
-          <div className="lcards">
+          <div className={`lcards${grid ? ' as-grid' : ''}`}>
             {ls.map((l) => (
-              <ListCard key={l.id} l={l} />
+              <ListCard key={l.id} l={l} grid={grid} />
             ))}
           </div>
         ) : (
@@ -472,7 +478,7 @@ function NewListSheet({ categoryId, onClose }: { categoryId: string; onClose: ()
             <span className="muted small">{picked.length} escolhidos</span>
           </div>
           <div className="add-row">
-            <input className="input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addManual()} placeholder='Buscar ou escrever: "2 kg tomate"' aria-label="Buscar ou escrever item" autoComplete="off" />
+            <input className="input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addManual()} placeholder="Ex.: 2 kg de tomate" aria-label="Buscar ou escrever item" autoComplete="off" />
             <button type="button" className="btn" disabled={!q.trim()} onClick={addManual} aria-label="Adicionar o que foi escrito">
               <Icon name="plus" size={18} />
             </button>
@@ -721,22 +727,27 @@ function ListEditSheet({ l, onClose }: { l: UserList; onClose: () => void }) {
   );
 }
 
+/** M26: caixa de adicionar no topo da lista, presa ao rolar, como a da lista de mercado. */
 function AddRow({ placeholder, onAdd, withValue }: { placeholder: string; onAdd: (text: string, value: number | null) => void; withValue?: boolean }) {
   const [text, setText] = useState('');
   const [value, setValue] = useState('');
+  const input = useRef<HTMLInputElement>(null);
   const add = () => {
     if (!text.trim()) return;
     onAdd(text.trim(), withValue ? parseNum(value) : null);
     setText('');
     setValue('');
+    input.current?.focus();
   };
   return (
-    <div className="add-row">
-      <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label="Novo item" />
-      {withValue && <input className="input value-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="R$" aria-label="Valor" />}
-      <button type="button" className="btn" onClick={add} aria-label="Adicionar">
-        <Icon name="plus" size={18} />
-      </button>
+    <div className="market-add">
+      <div className="add-row">
+        <input ref={input} className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label="Novo item" />
+        {withValue && <input className="input value-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="R$" aria-label="Valor" />}
+        <button type="button" className="btn" onClick={add} aria-label="Adicionar">
+          <Icon name="plus" size={18} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -943,7 +954,7 @@ function ListFooter({ l, children }: { l: UserList; children?: ReactNode }) {
 function MarketList({ l }: { l: UserList }) {
   const { data, update } = useStore();
   const [item, setItem] = useState<ListItem | null>(null);
-  const [product, setProduct] = useState<string | null>(null);
+  const produto = useProduto();
   const [finish, setFinish] = useState(false);
   const [fill, setFill] = useState<{ storeId: string; ids: string[] } | null>(null);
   const [pay, setPay] = useState<ListItem | null>(null);
@@ -982,7 +993,7 @@ function MarketList({ l }: { l: UserList }) {
         }
         end={
           it.productId ? (
-            <button type="button" className="icon-btn" aria-label={`Preços de ${it.text}`} onClick={() => setProduct(it.productId)}>
+            <button type="button" className="icon-btn" aria-label={`Preços de ${it.text}`} aria-haspopup="menu" onClick={(e) => produto.open(e.currentTarget, it.productId!)}>
               <Icon name="tag" size={16} />
             </button>
           ) : undefined
@@ -1102,7 +1113,7 @@ function MarketList({ l }: { l: UserList }) {
       </div>
       </Cols>
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
-      {product && <ProductSheet productId={product} onClose={() => setProduct(null)} />}
+      {produto.node}
       {finish && <FinishSheet l={l} onClose={() => setFinish(false)} />}
       {pay && (
         <PaySheet
@@ -1634,6 +1645,7 @@ function ShoppingList({ l }: { l: UserList }) {
         <Progress pct={total ? (bought / total) * 100 : 0} />
         <span className="muted small">Falta comprar: {formatMoney(total - bought)}</span>
       </section>
+      <AddRow placeholder="Ex.: tênis de corrida" withValue onAdd={(t, v) => update(addShopItem(l.id, t, v))} />
       <section className="card">
         {l.items.length === 0 ? (
           <Empty>Adicione o que quer comprar, com o valor que espera pagar.</Empty>
@@ -1647,7 +1659,6 @@ function ShoppingList({ l }: { l: UserList }) {
           </ul>
         )}
       </section>
-      <AddRow placeholder="Ex.: tênis de corrida" withValue onAdd={(t, v) => update(addShopItem(l.id, t, v))} />
       <div className="cols-group" data-apoio>
       <ListFooter l={l}>
         {pending.length > 0 && (
@@ -1725,8 +1736,8 @@ function RecipeList({ l }: { l: UserList }) {
           {l.tags.map((t) => (
             <Pill key={t}>{t}</Pill>
           ))}
-          <button type="button" className="link" onClick={() => setEdit(true)}>
-            Editar tempo, porções e preparo
+          <button type="button" className="btn soft small" aria-label="Editar tempo, porções e preparo" onClick={() => setEdit(true)}>
+            <Icon name="edit" size={16} /> Editar
           </button>
         </div>
         <div className="spread" style={{ marginTop: 12, alignItems: 'center' }}>
@@ -1771,7 +1782,7 @@ function RecipeList({ l }: { l: UserList }) {
         <div className="add-row recipe-add">
           <input className="input value-input" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="Qtd" aria-label="Quantidade" />
           <input className="input value-input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="xícara" aria-label="Unidade" />
-          <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addIng()} placeholder="Ingrediente" aria-label="Ingrediente" />
+          <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addIng()} placeholder="Item" aria-label="Ingrediente" />
           <button type="button" className="btn" onClick={addIng} aria-label="Adicionar ingrediente">
             <Icon name="plus" size={18} />
           </button>
@@ -1793,7 +1804,7 @@ function RecipeList({ l }: { l: UserList }) {
             ))}
           </ol>
         ) : (
-          <Empty>Toque em "Editar tempo, porções e preparo" para escrever os passos.</Empty>
+          <Empty>Toque em "Editar", no alto, para escrever os passos.</Empty>
         )}
       </section>
       </Cols>
@@ -1893,9 +1904,10 @@ function Checklist({ l }: { l: UserList }) {
   const [item, setItem] = useState<ListItem | null>(null);
   return (
     <>
+      <AddRow placeholder="Novo item" onAdd={(t) => update(upsert('lists', { ...l, items: [...l.items, newItem({ text: t.charAt(0).toUpperCase() + t.slice(1) })] }))} />
       <section className="card">
         {l.items.length === 0 ? (
-          <Empty>Lista vazia. Adicione o primeiro item abaixo.</Empty>
+          <Empty>Lista vazia. Adicione o primeiro item na caixa acima.</Empty>
         ) : (
           <ul className="list duas">
             {l.items.map((it) => (
@@ -1904,7 +1916,6 @@ function Checklist({ l }: { l: UserList }) {
           </ul>
         )}
       </section>
-      <AddRow placeholder="Novo item" onAdd={(t) => update(upsert('lists', { ...l, items: [...l.items, newItem({ text: t.charAt(0).toUpperCase() + t.slice(1) })] }))} />
       <ListFooter l={l} />
       {item && <ItemSheet l={l} it={item} onClose={() => setItem(null)} />}
     </>
@@ -1947,7 +1958,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
   };
   const [dayStore, setDayStoreState] = useState(readDayStore);
   const [entry, setEntry] = useState(false);
-  const [product, setProduct] = useState<string | null>(null);
+  const produto = useProduto();
   const [fill, setFill] = useState<string[] | null>(null);
   const latest = useMemo(() => latestPrices(data), [data]);
   const missing = useMemo(() => productsWithoutPrice(data), [data]);
@@ -2037,7 +2048,7 @@ function Prices({ tabs }: { tabs: ReactNode }) {
               const n = data.prices.filter((x) => data.variants.some((v) => v.id === x.variantId && v.productId === p.id)).length;
               return (
                 <li key={p.id}>
-                  <button type="button" className="row budget-row" onClick={() => setProduct(p.id)}>
+                  <button type="button" className="row budget-row" onClick={(e) => produto.open(e.currentTarget, p.id)}>
                     <Icon name="tag" size={18} />
                     <div className="row-body">
                       <span className="row-title">{p.name}</span>
@@ -2069,9 +2080,53 @@ function Prices({ tabs }: { tabs: ReactNode }) {
           }}
         />
       )}
-      {product && <ProductSheet productId={product} onClose={() => setProduct(null)} />}
+      {produto.node}
     </>
   );
+}
+
+/**
+ * Tocar num produto: com preço anotado, abre a ficha dele; sem nenhum preço, o menu pequeno com o que dá para fazer
+ * (E95 parte 3). `node` vai no fim da tela.
+ */
+function useProduto() {
+  const { data } = useStore();
+  const pop = useMenuList<string>();
+  const [open, setOpen] = useState<{ id: string; tela: 'ficha' | 'preco' | 'editar' } | null>(null);
+  const close = () => setOpen(null);
+  const product = open && data.products.find((x) => x.id === open.id);
+  const then = (tela: 'preco' | 'editar') => {
+    const id = pop.menu!.view;
+    pop.close();
+    afterClose(() => setOpen({ id, tela }));
+  };
+  return {
+    open(at: HTMLElement, id: string) {
+      const priced = data.prices.some((x) => data.variants.some((v) => v.id === x.variantId && v.productId === id));
+      if (priced) setOpen({ id, tela: 'ficha' });
+      else if (data.products.some((x) => x.id === id)) pop.open(at, id);
+    },
+    node: (
+      <>
+        {pop.menu && (
+          <MenuList
+            anchor={pop.menu.at}
+            view={pop.menu.view}
+            label="Produto sem preço"
+            rows={[
+              { title: 'Ainda sem preço anotado' },
+              { icon: 'tag', label: 'Dar preço', run: () => then('preco') },
+              { icon: 'edit', label: 'Editar produto', run: () => then('editar') },
+            ]}
+            onClose={pop.dismiss}
+          />
+        )}
+        {product && open.tela === 'ficha' && <ProductSheet productId={product.id} onClose={close} />}
+        {product && open.tela === 'preco' && <FillSheet productIds={[product.id]} storeId={readDayStore()} onClose={close} />}
+        {product && open.tela === 'editar' && <ProductEditSheet p={product} onClose={close} />}
+      </>
+    ),
+  };
 }
 
 function ProductSheet({ productId, onClose }: { productId: string; onClose: () => void }) {
@@ -2120,9 +2175,9 @@ function ProductSheet({ productId, onClose }: { productId: string; onClose: () =
           <div className="ptable" role="table" aria-label="Preços por marca e mercado" style={{ gridTemplateColumns: `1.3fr repeat(${stores.length}, 1fr)` }}>
             <span role="columnheader" className="ph">Marca</span>
             {stores.map((s) => (
-              <span key={s.id} role="columnheader" className="ph">
+              <Cabe key={s.id} role="columnheader" className="ph">
                 {s.name}
-              </span>
+              </Cabe>
             ))}
             {vars.map((v) => (
               <PriceRow key={v.id} v={v} p={p} stores={stores.map((s) => s.id)} latest={latest} best={best} />

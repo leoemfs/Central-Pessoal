@@ -221,3 +221,23 @@ Pedido: widgets **mais úteis e precisos**, **menos coisa para preencher**, **ma
 - **Widget azul (v0.252.0, 16/12):** prévia aprovada https://claude.ai/artifact/4Ct5YTmoMJzfoMAc9oi3Dr. Fundo azul-céu de dia e azul-noite com estrelas à noite (`tp-day`/`tp-night`, pelo `isDay` da previsão), em qualquer tema com cor; desenhos do clima no P, no aviso de chuva do M e G, em cada hora e em cada dia.
 - **P** = temperatura, condição e "Chuva às 15h" (sem chuva, máx/mín); **M** = temperatura, cidade, máx/mín, desenho do tempo e "Hoje vai chover à tarde" (sem chuva, a condição); **G** = o M com sensação, as horas de 3 em 3 (Agora · 12h · 15h · 18h · 21h · 0h, chance ≥ 60% em azul) e os próximos 4 dias. Sem cidade: "Toque para escolher a cidade" (abre a escolha).
 - Previsão do Open-Meteo (`forecastUrl`, 8 dias) e busca de cidades (`geocodeUrl`); guardada no aparelho (`localStorage`, fora do backup), busca de novo a cada 30 min (`isStale`). Girar sozinha já mostra o Tempo de manhã (`DAY_PART_MODS`). Regras em `src/tempo.ts` (com teste: chuva, horas, dias, aviso, entrada na grade), rede em `src/tempoStore.ts`, tela e widget em `src/modules/Tempo.tsx`.
+
+## E107: widgets em todos os tamanhos (31/12, pacotes 2 e 3 do `plano-geral.md`; nada construído)
+Sete widgets ainda mostram "em breve" no Personalizar. O E81 já está aprovado (15/12); falta aprovar o desenho, numa **prévia simples** só para os dois pacotes. As medidas e o visual são os de sempre (`src/widgetUi.tsx`: `W`, `WHead`, `WBig`, `WMeta`, `WRow`, `WBtns`).
+
+| Pacote | Widget | Hoje | Proposta |
+|---|---|---|---|
+| 2 | **Próximo aniversário** (`aniversario`) | só G | **P:** nome e "em 5 dias". **M:** foto, nome, idade que faz e a data, com o seguinte embaixo |
+| 2 | **Faz tempo que não vê** (`faztempo`) | só G | **P:** uma pessoa e **Vi hoje**. **M:** duas pessoas, cada uma com **Vi hoje** |
+| 2 | **Hora da revisão** (`revisao`; domingo e segunda) | só G | **P:** "Revisão da semana" e **Abrir**. **M:** o mesmo com um número da semana |
+| 2 | **Agora só isso** (`agora`) | P e M | **G:** a tarefa, o menor passo, **Começar 2 min** e o que mais espera |
+| 3 | **Seu dia** (`dia`; não sai do Início) | só G | **P:** a próxima coisa do dia. **M:** as duas próximas |
+| 3 | **Para você** (`paravoce`) | só G | **P:** uma sugestão, tocar abre. **M:** uma sugestão com os botões dela |
+| 3 | **Listas fixadas** (`listas`) | só G | **P:** a primeira lista e quantos itens faltam. **M:** duas listas |
+
+- **Decidir na prévia:** **Listas fixadas** se repete com o widget de cada lista (`lista:<id>`, v0.255.0). Recomendação: manter, porque mostra todas as fixadas de uma vez.
+- **O Grande de hoje** não tem altura fixa; ao ganhar `sizes`, passa a ter. Conferir o que não couber.
+- **Mesma ação do módulo**, com Desfazer; o **Vi hoje** tira o aviso do sino.
+- **Onde mexer:** `src/modules/Dashboard.tsx` (cartões), `BirthdayHomeCard` e `MissHomeCard` em `src/modules/Pessoas.tsx`, `NowWidget` em `src/modules/Destravar.tsx`, `ForYou` em `src/modules/Voce.tsx`, `PinnedLists` em `src/modules/Listas.tsx`. No fim do pacote 3, conferir se o "em breve" de `src/WidgetGrid.tsx` ainda serve para algo.
+- **Testar em** 360 e 412 px, em 1280 px com os dois lados abertos, dentro de uma pilha e no Vidro.
+- **Ligações:** avisos (Aniversários, Faz tempo e Hora da revisão são "Os dois" ou aviso), Pessoas, Destravar, Listas, Você e Revisão. Jornada: nada.

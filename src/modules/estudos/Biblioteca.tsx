@@ -15,7 +15,7 @@ import { focusOn } from './Foco';
 import { questionsByTopic, reviewDay } from '../../revisar';
 import { projectDoc } from '../../studyPack';
 import { RichView } from '../RichView';
-import { CourseCta, DeleteSheet } from './Cursos';
+import { CourseCta, DeleteMenu } from './Cursos';
 import { ProvaSheet } from './Quiz';
 import { useMateriais } from './Materiais';
 import { useLivros } from './Livros';
@@ -29,11 +29,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 type Doomed = { kind: 'curso'; id: string; name: string; pages: number; hasLibrary: boolean } | { kind: 'area' | 'tema' | 'trilha'; id: string; name: string };
 
 /** Confirmação de excluir, com o texto certo para cada tipo de item. */
-function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) {
+function DeleteDoomed({ item, at, onClose }: { item: Doomed; at: HTMLElement; onClose: () => void }) {
   const { study, set } = useStudy();
   if (item.kind === 'curso') {
     return (
-      <DeleteSheet
+      <DeleteMenu
+        at={at}
         name={item.name}
         what="o curso"
         keep={item.hasLibrary ? 'Sai da Biblioteca com as trilhas, os ciclos e os mapas do curso. O notebook e as suas anotações ficam.' : null}
@@ -54,7 +55,8 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
   const inside = [item.kind !== 'trilha' && r.tracks ? plural(r.tracks, 'trilha', 'trilhas') : '', r.cycles ? plural(r.cycles, 'ciclo', 'ciclos') : ''].filter(Boolean).join(' e ');
   const keep = `${inside ? `Saem também ${inside}. ` : ''}${r.notebooks ? 'Os notebooks ligados e as suas anotações ficam.' : 'Nenhum notebook está ligado a ela.'}`;
   return (
-    <DeleteSheet
+    <DeleteMenu
+      at={at}
       name={item.name}
       what={what}
       keep={keep}
@@ -72,7 +74,7 @@ function DeleteDoomed({ item, onClose }: { item: Doomed; onClose: () => void }) 
 }
 
 /** Ícones de arquivar (ou desarquivar) e excluir, na própria linha (M38). */
-function RowActions({ name, archived, onArchive, onDelete }: { name: string; archived?: boolean; onArchive?: () => void; onDelete?: () => void }) {
+function RowActions({ name, archived, onArchive, onDelete }: { name: string; archived?: boolean; onArchive?: () => void; onDelete?: (at: HTMLElement) => void }) {
   return (
     <>
       {onArchive && (
@@ -81,7 +83,7 @@ function RowActions({ name, archived, onArchive, onDelete }: { name: string; arc
         </button>
       )}
       {onDelete && (
-        <button type="button" className="icon-btn st-quiet" onClick={onDelete} aria-label={`Excluir ${name}`} title="Excluir">
+        <button type="button" className="icon-btn st-quiet" onClick={(e) => onDelete(e.currentTarget)} aria-label={`Excluir ${name}`} title="Excluir">
           <Icon name="trash" size={18} />
         </button>
       )}
@@ -92,7 +94,7 @@ function RowActions({ name, archived, onArchive, onDelete }: { name: string; arc
 type LibTab = 'cursos' | 'livros' | 'materiais' | 'aprender';
 
 /** Um cartão de curso ou área na Biblioteca (M71a). */
-type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; done: number; total: number; onDelete?: () => void };
+type Item = { key: string; name: string; icon: IconName; meta: string; href: string | null; done: number; total: number; onDelete?: (at: HTMLElement) => void };
 
 /** `ask`/`askN`: tema de Quero aprender pedido pelo endereço. `setExtra`: o que o + ganha na aba aberta. */
 export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra }: { start?: LibTab; ask?: string; askN?: number; setExtra: (x: WishExtra[] | undefined) => void }) {
@@ -109,7 +111,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
   }, [tab]);
   const [filter, setFilter] = useState('todas');
   const [areas, setAreas] = useState(false);
-  const [doomed, setDoomed] = useState<Doomed | null>(null);
+  const [doomed, setDoomed] = useState<{ item: Doomed; at: HTMLElement } | null>(null);
   const [organizing, setOrganizing] = useState(false);
   const [sheet, setSheet] = useState<ColSheet | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -132,14 +134,14 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
     const meta = c.tracks
       ? [plural(c.tracks, 'trilha', 'trilhas'), plural(c.topics, 'tópico', 'tópicos')].join(' · ')
       : `Só o notebook${c.pages ? ` · ${plural(c.pages, 'página', 'páginas')}` : ''}`;
-    return { key, name: c.name, icon: 'cap', meta, href, ...p, onDelete: () => setDoomed({ kind: 'curso', id: c.id, name: c.name, pages: c.pages, hasLibrary: c.tracks > 0 }) };
+    return { key, name: c.name, icon: 'cap', meta, href, ...p, onDelete: (at) => setDoomed({ item: { kind: 'curso', id: c.id, name: c.name, pages: c.pages, hasLibrary: c.tracks > 0 }, at }) };
   });
   // Áreas criadas pela pessoa continuam como cartões. O catálogo do app saiu daqui: virou "Ideias de curso" no Importar.
   const mineAreas: Item[] = lib.areas
     .filter((a) => a.mine && !a.id.startsWith('pk-'))
     .map((a) => {
       const trs = lib.tracks.filter((t) => t.areaId === a.id && !isHidden(study.archived, a.id, t.id));
-      return { key: a.id, name: a.name, icon: a.icon as IconName, meta: `Área · ${plural(trs.length, 'trilha', 'trilhas')}`, href: `#/estudos/area/${a.id}`, ...progressOf(trs), onDelete: () => setDoomed({ kind: 'area', id: a.id, name: a.name }) };
+      return { key: a.id, name: a.name, icon: a.icon as IconName, meta: `Área · ${plural(trs.length, 'trilha', 'trilhas')}`, href: `#/estudos/area/${a.id}`, ...progressOf(trs), onDelete: (at) => setDoomed({ item: { kind: 'area', id: a.id, name: a.name }, at }) };
     });
   const all = [...courses, ...mineAreas];
   const off = (i: Item) => study.archived.includes(i.key);
@@ -339,7 +341,7 @@ export function BibliotecaPage({ start = 'cursos', ask = '', askN = 0, setExtra 
         </Sheet>
       )}
       {areas && <AreasSheet onClose={() => setAreas(false)} />}
-      {doomed && <DeleteDoomed item={doomed} onClose={() => setDoomed(null)} />}
+      {doomed && <DeleteDoomed item={doomed.item} at={doomed.at} onClose={() => setDoomed(null)} />}
       {sheet && <CollectionSheets sheet={sheet} setSheet={setSheet} items={shown} group={colGroup} />}
       {colMenu.node}
     </>
@@ -683,7 +685,7 @@ export function CursoPage({ id }: { id: string }) {
 export function AreaPage({ id }: { id: string }) {
   const { study, lib } = useStudy();
   const [newTheme, setNewTheme] = useState(false);
-  const [doomed, setDoomed] = useState<Doomed | null>(null);
+  const [doomed, setDoomed] = useState<{ item: Doomed; at: HTMLElement } | null>(null);
   const area = lib.area(id);
   if (!area) return <Missing what="Área" />;
   const active = new Set(study.cycles.filter((c) => !c.finishedAt).map((c) => lib.track(c.trackId)?.themeId));
@@ -713,7 +715,7 @@ export function AreaPage({ id }: { id: string }) {
                     {active.has(t.id) && <span className="pill orange">Estudando</span>}
                     {!t.mine && <Icon name="right" size={18} />}
                   </a>
-                  {t.mine && <RowActions name={t.name} onDelete={() => setDoomed({ kind: 'tema', id: t.id, name: t.name })} />}
+                  {t.mine && <RowActions name={t.name} onDelete={(at) => setDoomed({ item: { kind: 'tema', id: t.id, name: t.name }, at })} />}
                 </li>
               );
             })}
@@ -722,11 +724,11 @@ export function AreaPage({ id }: { id: string }) {
           <Empty>Nenhum tema ainda.</Empty>
         )}
       </section>
-      <button type="button" className="btn soft" onClick={() => setNewTheme(true)}>
+      <button type="button" className="btn soft quebra" onClick={() => setNewTheme(true)}>
         <Icon name="plus" size={18} /> Novo tema em {area.name}
       </button>
       {newTheme && <AreasSheet areaId={area.id} onClose={() => setNewTheme(false)} />}
-      {doomed && <DeleteDoomed item={doomed} onClose={() => setDoomed(null)} />}
+      {doomed && <DeleteDoomed item={doomed.item} at={doomed.at} onClose={() => setDoomed(null)} />}
     </>
   );
 }
@@ -793,7 +795,7 @@ export function NivelPage({ themeId, id }: { themeId: string; id: string }) {
 
 function TrackList({ tracks, title, bare }: { tracks: TrackView[]; title?: string; bare?: boolean }) {
   const { study } = useStudy();
-  const [doomed, setDoomed] = useState<Doomed | null>(null);
+  const [doomed, setDoomed] = useState<{ item: Doomed; at: HTMLElement } | null>(null);
   if (!tracks.length)
     return (
       <section className="card">
@@ -831,12 +833,12 @@ function TrackList({ tracks, title, bare }: { tracks: TrackView[]; title?: strin
                 <span className="muted small tabular nowrap">{p.done ? `${p.done}/${p.total}` : p.total}</span>
                 {!t.mine && <Icon name="right" size={18} />}
               </a>
-              {t.mine && <RowActions name={t.name} onDelete={() => setDoomed({ kind: 'trilha', id: t.id, name: t.name })} />}
+              {t.mine && <RowActions name={t.name} onDelete={(at) => setDoomed({ item: { kind: 'trilha', id: t.id, name: t.name }, at })} />}
             </li>
           );
         })}
       </ul>
-      {doomed && <DeleteDoomed item={doomed} onClose={() => setDoomed(null)} />}
+      {doomed && <DeleteDoomed item={doomed.item} at={doomed.at} onClose={() => setDoomed(null)} />}
     </section>
   );
 }

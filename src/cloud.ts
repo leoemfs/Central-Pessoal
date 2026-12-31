@@ -5,7 +5,8 @@
  *   depois disso o app não abre janelas sozinho: aparece "Continuar sincronizando" (um toque).
  * - A situação da conexão é **deste aparelho** (localStorage), não vai nos dados nem no backup.
  * - Se outro aparelho salvou na nuvem, junta item por item (`mergeData`) antes de salvar.
- * - O que sobe e desce, por partes, está em `nuvemPartes.ts` (C32).
+ * - O que sobe e desce, por partes, está em `nuvemPartes.ts` (C32); o ritmo, em `ritmoNuvem.ts` (C59).
+ * - Dados primeiro. Fotos, Agenda e Tarefas vão depois, numa fila própria, sem segurar a próxima mudança.
  * - No app Android (N4), o acesso vem do próprio Android (`contaAndroid.ts`) e se renova sem janela.
  */
 import { useSyncExternalStore } from 'react';
@@ -19,7 +20,8 @@ import { applyToApp, planTasks } from './tasksSync';
 import { CALENDAR_SCOPE, calendarExists, createCalendar, deleteCalendar, deleteEvent, insertEvent, listEvents, updateEvent } from './gcal';
 import { addDays, todayISO } from './utils';
 import { loadFile, localFileIds, removeFile, saveFile } from './files';
-import { syncData } from './nuvemPartes';
+import { cloudChanged, syncData } from './nuvemPartes';
+import { CHECK_EVERY, extraDue, FILE_TRIES, nextStep, SAVE_DELAY } from './ritmoNuvem';
 import { uid } from './utils';
 import { ACESSO_ANDROID, esquecerAcesso, lerFalha, noAppAndroid, pedirAcesso, textoFalha } from './contaAndroid';
 
@@ -32,10 +34,6 @@ export const GOOGLE_CLIENT_ID: string = (import.meta.env.VITE_GOOGLE_CLIENT_ID a
 
 const STATE_KEY = 'central-pessoal:google';
 const TOKEN_KEY = 'central-pessoal:google-token';
-/** Espera depois da última mudança antes de salvar (agrupa digitação). */
-const SAVE_DELAY = 15_000;
-/** Com o app aberto, confere a nuvem de tempos em tempos. */
-const SYNC_EVERY = 5 * 60_000;
 
 export type CloudStatus = 'ok' | 'salvando' | 'reconectar' | 'escolher' | 'offline' | 'erro';
 
@@ -254,7 +252,10 @@ export function setDataSource(read: () => AppData | null, merge: (remote: AppDat
 
 let busy = false;
 let again = false;
+let againWhole = false;
 let timer: number | undefined;
+/** Quando começou a última sincronização inteira (C59). */
+let lastSync = 0;
 
 function failed(e: unknown) {
   if (isAuthError(e)) {
@@ -271,16 +272,28 @@ function semAcesso(e: unknown) {
 }
 
 /**
+ * O Google recusou o acesso fora de `syncNow` (fotos ou conferência da nuvem). No navegador, falta um toque;
+ * no app Android, basta esquecer o acesso: a próxima conferência pede outro, sem janela.
+ */
+async function acessoRecusado(e: unknown, token: string) {
+  if (!noAppAndroid()) return failed(e);
+  if (storedToken() === token) write(TOKEN_KEY, null);
+  await esquecerAcesso(token);
+}
+
+/**
  * Sincroniza agora: se outro aparelho salvou na nuvem, junta item por item (N9.2) e, se este
  * aparelho tem algo que a nuvem não tem, salva só as partes que mudaram (C32). Sem acesso válido, só abre
  * a janela do
- * Google se `interactive` (veio de um toque). No app Android, antes disso tenta renovar o acesso sem janela;
+ * Google se `interactive` (veio de um toque). Com `whole`, fotos, Agenda e Tarefas vão junto mesmo sem
+ * mudança (C59); sem, só se algo delas mudou. No app Android, antes da janela tenta renovar o acesso sem ela;
  * `again401` é a segunda tentativa, com um acesso novo, quando o Drive recusou o que estava guardado.
  */
-export async function syncNow(interactive = false, again401 = false): Promise<void> {
+export async function syncNow(interactive = false, whole = true, again401 = false): Promise<void> {
   if (!state || !getData()) return;
   if (busy) {
     again = true;
+    againWhole ||= whole;
     return;
   }
   let token = storedToken();
@@ -292,12 +305,16 @@ export async function syncNow(interactive = false, again401 = false): Promise<vo
       token = await askToken(calendarOn(), '', interactive);
     } catch (e) {
       busy = false;
-      if (android) semAcesso(e);
+      if (android) {
+        lastSync = Date.now(); // conta o tempo da próxima tentativa
+        semAcesso(e);
+      }
       return; // no navegador, a pessoa fechou a janela: fica como estava
     }
   }
   busy = true;
   let renew = false;
+  if (whole) lastSync = Date.now();
   patch({ status: 'salvando' });
   // Mudanças feitas durante a sincronização ficam para a próxima.
   const started = new Date().toISOString();
@@ -311,14 +328,10 @@ export async function syncNow(interactive = false, again401 = false): Promise<vo
       onRemote: mergeSink,
       onKnown: (k) => patch({ lastCloudTime: k.whole, lastPartsTime: k.parts }),
     });
-    // Fotos: um problema aqui não desfaz a sincronização dos dados (tenta de novo na próxima).
-    await syncFiles(token, toSave).catch((e: unknown) => {
-      if (isAuthError(e)) throw e;
-    });
-    // N9.5: lembretes no Google Agenda (um problema aqui também não desfaz a sincronização).
-    await syncCalendar(token, toSave).catch(() => patch({ calendar: 'erro' }));
     patch({ status: 'ok', lastSavedAt: started, cloud: null });
+    void syncExtras(token, toSave, whole);
   } catch (e) {
+    lastSync = Date.now(); // conta o tempo da próxima tentativa
     if (isAuthError(e) && noAppAndroid() && !again401) {
       await esquecerAcesso(token);
       write(TOKEN_KEY, null);
@@ -328,20 +341,80 @@ export async function syncNow(interactive = false, again401 = false): Promise<vo
     busy = false;
     if (again) {
       again = false;
-      scheduleSave();
+      const w = againWhole;
+      againWhole = false;
+      scheduleSave(w);
     }
   }
-  if (renew) await syncNow(interactive, true);
+  if (renew) await syncNow(interactive, whole, true);
+}
+
+// ---------- fotos, Agenda e Tarefas (C59: fila própria, depois dos dados) ----------
+let extrasBusy = false;
+let extrasNext: { data: AppData; whole: boolean } | null = null;
+/** O que já foi feito com sucesso (resumo do que cada parte usa). */
+let filesDone: string | null = null;
+let calendarDone: string | null = null;
+/** Conferências que ainda procuram uma foto que o outro aparelho não acabou de subir. */
+let fileTries = 0;
+let triesFor: string | null = null;
+
+const filesKey = (d: AppData) => JSON.stringify([[...referencedFiles(d)].sort(), Object.keys(d.deleted).sort()]);
+const calendarKey = (d: AppData) => (d.settings.googleCalendar.on ? JSON.stringify([todayISO(), d.settings.googleCalendar, wantedEvents(d, todayISO()), d.tasks]) : 'desligada');
+
+/** Um problema aqui não desfaz a sincronização dos dados (tenta de novo na próxima). */
+async function syncExtras(token: string, data: AppData, whole: boolean): Promise<void> {
+  if (extrasBusy) {
+    extrasNext = { data, whole: whole || !!extrasNext?.whole };
+    return;
+  }
+  extrasBusy = true;
+  try {
+    const files = filesKey(data);
+    if (extraDue(files, filesDone, whole)) {
+      if (files !== triesFor) {
+        triesFor = files;
+        fileTries = FILE_TRIES;
+      }
+      filesDone = null;
+      try {
+        const left = await syncFiles(token, data);
+        if (left !== 'erro') filesDone = files;
+        if (left === 'mais') extrasNext ??= { data, whole: true };
+        if (left !== 'falta') fileTries = 0;
+      } catch (e) {
+        if (isAuthError(e)) return await acessoRecusado(e, token);
+      }
+    }
+    // N9.5: lembretes no Google Agenda.
+    const calendar = calendarKey(data);
+    if (extraDue(calendar, calendarDone, whole)) {
+      calendarDone = null;
+      try {
+        await syncCalendar(token, data);
+        calendarDone = calendar;
+      } catch {
+        patch({ calendar: 'erro' });
+      }
+    }
+  } finally {
+    extrasBusy = false;
+    const next = extrasNext;
+    extrasNext = null;
+    const fresh = storedToken(); // a conta pode ter mudado ou saído no meio
+    if (next && state && fresh) void syncExtras(fresh, next.data, next.whole);
+  }
 }
 
 /** Até quantos arquivos sobem ou descem por vez (o resto vai na próxima sincronização). */
 const FILES_PER_SYNC = 10;
 
 /** N9.3: fotos e anexos. Sobe os que faltam na nuvem, baixa os que faltam aqui e apaga os excluídos. */
-async function syncFiles(token: string, d: AppData) {
+async function syncFiles(token: string, d: AppData): Promise<'ok' | 'mais' | 'falta' | 'erro'> {
   const referenced = referencedFiles(d);
   const cloud = await listAttachments(token);
-  const plan = planFiles(referenced, await localFileIds(), new Set(cloud.keys()), d.deleted);
+  const local = await localFileIds();
+  const plan = planFiles(referenced, local, new Set(cloud.keys()), d.deleted);
   // Um arquivo com problema não segura os outros (tenta de novo na próxima sincronização).
   let failedFiles = 0;
   const each = async (ids: string[], fn: (id: string) => Promise<unknown>) => {
@@ -361,8 +434,12 @@ async function syncFiles(token: string, d: AppData) {
   await each(plan.download.slice(0, FILES_PER_SYNC), async (id) => saveFile(id, await downloadAttachment(token, cloud.get(id)!)));
   await each(plan.deleteCloud, (id) => deleteAttachment(token, cloud.get(id)!));
   await each(plan.deleteLocal, removeFile);
+  if (failedFiles) return 'erro';
   // Ficou algo para depois: continua em seguida.
-  if (!failedFiles && (plan.upload.length > FILES_PER_SYNC || plan.download.length > FILES_PER_SYNC)) again = true;
+  if (plan.upload.length > FILES_PER_SYNC || plan.download.length > FILES_PER_SYNC) return 'mais';
+  // Os dados chegam antes da foto: o outro aparelho ainda pode estar subindo.
+  const here = new Set(local);
+  return [...referenced].some((id) => !here.has(id) && !cloud.has(id)) ? 'falta' : 'ok';
 }
 
 /** Muda a configuração da agenda, com data de alteração (para valer nos outros aparelhos). */
@@ -501,10 +578,13 @@ export function afterBillPaid() {
 }
 
 /** Mudou algo: sincroniza daqui a pouco (se estiver conectado). */
-export function scheduleSave() {
+export function scheduleSave(whole = false) {
   if (!state) return;
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => void syncNow(false), SAVE_DELAY);
+  timer = window.setTimeout(() => {
+    timer = undefined;
+    void syncNow(false, whole);
+  }, SAVE_DELAY);
 }
 
 /** Saindo do app: tenta salvar já o que estiver pendente. */
@@ -512,18 +592,45 @@ export function flushSave() {
   const d = getData();
   if (!state || !d || !hasUnsaved(d, state)) return;
   window.clearTimeout(timer);
-  void syncNow(false);
+  timer = undefined;
+  void syncNow(false, false);
+}
+
+let checking = false;
+/** C59: com o app à vista, confere só a data dos arquivos na nuvem e sincroniza se outro aparelho salvou. */
+async function check(): Promise<void> {
+  const d = getData();
+  if (!state || !d || busy || checking || document.visibilityState !== 'visible') return;
+  const step = nextStep({ now: Date.now(), lastSync, status: state.status, online: navigator.onLine !== false, waiting: timer !== undefined });
+  if (step === 'nada') return;
+  const token = storedToken();
+  // Sem acesso válido, `syncNow` avisa que falta um toque.
+  if (step === 'tudo' || !token) return syncNow(false);
+  checking = true;
+  try {
+    if (await cloudChanged(token, { whole: state.lastCloudTime, parts: state.lastPartsTime ?? null })) await syncNow(false, false);
+    else if (fileTries > 0 && !extrasBusy) {
+      fileTries--;
+      filesDone = null;
+      await syncExtras(token, d, false);
+    }
+  } catch (e) {
+    if (isAuthError(e)) await acessoRecusado(e, token); // o resto passa: confere de novo daqui a pouco
+  } finally {
+    checking = false;
+  }
 }
 
 let started = false;
-/** App aberto: sincroniza agora, ao voltar para o app e a cada 5 minutos com ele aberto. */
+/** App aberto: sincroniza agora e ao voltar para o app; com ele à vista, confere a cada 20 segundos e ao clicar na janela. */
 export function startCloud() {
   if (started || typeof window === 'undefined') return;
   started = true;
   const visible = () => document.visibilityState === 'visible';
   void syncNow(false);
   document.addEventListener('visibilitychange', () => visible() && void syncNow(false));
-  window.setInterval(() => visible() && void syncNow(false), SYNC_EVERY);
+  window.addEventListener('focus', () => void check());
+  window.setInterval(() => void check(), CHECK_EVERY);
 }
 
 /**
@@ -553,6 +660,7 @@ export async function connect(): Promise<'ok' | 'cancelado' | 'erro' | { aviso: 
 export function disconnect() {
   const token = storedToken();
   window.clearTimeout(timer);
+  timer = undefined;
   write(TOKEN_KEY, null);
   set(null);
   if (token && noAppAndroid()) void esquecerAcesso(token);

@@ -4,26 +4,12 @@ import { SECTIONS, type ViewProps } from '../App';
 import { useStore } from '../store';
 import { isHidden } from '../setup';
 import { visibleGuides } from '../guias';
+import { GuiaDoModulo } from './GuiaDoModulo';
 import { Icon, PageHeader, Pill } from '../ui';
 import { go } from '../router';
 import { abrirTreino } from '../vozHold';
 import { openTutorial } from './Montagem';
 import { openAtalhos } from '../Atalhos';
-import { TutorialSheet } from './estudos/Tutorial';
-import { FinGuideSheet } from './financas/Guia';
-import { DiarioGuideSheet } from './DiarioGuia';
-import { AgendaGuideSheet } from './AgendaGuia';
-import { ListasGuideSheet } from './ListasGuia';
-import { NotasGuideSheet } from './NotasGuia';
-import { CrescerGuideSheet } from './CrescerGuia';
-import { PessoasGuideSheet } from './PessoasGuia';
-import { DestravarGuideSheet } from './DestravarGuia';
-import { TempoGuideSheet } from './TempoGuia';
-import { NucleoGuideSheet } from './NucleoGuia';
-import { InicioGuideSheet } from './InicioGuia';
-import { CarreiraGuideSheet } from './CarreiraGuia';
-import { EvolucaoGuideSheet } from './EvolucaoGuia';
-import { JornadaGuideSheet } from './JornadaGuia';
 
 const VozPage = lazy(() => import('./VozTreino').then((m) => ({ default: m.VozPage })));
 
@@ -110,23 +96,8 @@ function Ajuda() {
           );
         })}
       </div>
-      <p className="muted small">Os guias dos outros módulos chegam aos poucos.</p>
       </Cols>
-      {open === 'inicio' && <InicioGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'financas' && <FinGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'diario' && <DiarioGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'agenda' && <AgendaGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'arquivo' && <NotasGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'listas' && <ListasGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'nucleo' && <NucleoGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'carreira' && <CarreiraGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'objetivos' && <EvolucaoGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'pessoas' && <PessoasGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'crescer' && <CrescerGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'destravar' && <DestravarGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'jornada' && <JornadaGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'tempo' && <TempoGuideSheet onClose={() => setOpen(null)} />}
-      {open === 'estudos' && <TutorialSheet onClose={() => setOpen(null)} />}
+      {open && <GuiaDoModulo id={open} onClose={() => setOpen(null)} />}
     </>
   );
 }

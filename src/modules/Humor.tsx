@@ -95,7 +95,7 @@ export function MoodCard({ editOnly, onDone }: { editOnly?: boolean; onDone?: ()
           <span className="field-label">
             Quer anotar algo? <span className="muted">(vai para o Diário)</span>
           </span>
-          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} placeholder="Ex.: dia corrido, mas fechei o projeto" />
+          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} placeholder="Ex.: dia corrido, mas bom" />
         </label>
       )}
       <button

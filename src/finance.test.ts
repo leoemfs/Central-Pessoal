@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
 import {
   addExpense, cardUsed, categoryTotals, deleteExpense, editExpense, getInvoice, invoiceClosingDate, invoiceDueDate,
-  invoiceMonthFor, materialize, monthBills, openBills, payExpense, payInvoice, splitAmount, summarize, type ExpenseInput,
+  invoiceMonthFor, materialize, monthBills, openBills, orderBills, payExpense, payInvoice, splitAmount, summarize, type ExpenseInput,
 } from './finance.ts';
 import type { AppData, CreditCard } from './types.ts';
 
@@ -198,4 +198,23 @@ test('C23: fatura paga antes do C23 (sem valor guardado) considera pago o compra
   const inv = getInvoice(d, d.cards[0], '2026-11', TODAY);
   assert.equal(inv.paidAmount, 300);
   assert.equal(inv.remaining, 50);
+});
+
+test('M96: a flecha troca a ordem do vencimento; em Todas, as em aberto continuam em cima', () => {
+  let d = base();
+  const add = (description: string, date: string, paidAt: string | null) => { d = addExpense(d, input({ description, date, paidAt })); };
+  add('Luz', '2026-11-05', '2026-11-05');
+  add('Água', '2026-11-20', null);
+  add('Net', '2026-11-08', null);
+  add('Gás', '2026-11-25', '2026-11-03');
+  add('Academia', '2026-11-20', null);
+  const bills = monthBills(d, '2026-11', TODAY);
+  const names = (...a: Parameters<typeof orderBills>) => orderBills(...a).map((b) => b.title);
+  assert.deepEqual(names(bills, 'todas', 'cedo'), ['Net', 'Academia', 'Água', 'Luz', 'Gás']);
+  assert.deepEqual(names(bills, 'todas', 'tarde'), ['Academia', 'Água', 'Net', 'Gás', 'Luz']);
+  assert.deepEqual(names(bills, 'pagas', 'tarde'), ['Gás', 'Luz']);
+  assert.deepEqual(names(bills, 'abertas', 'cedo'), ['Net', 'Academia', 'Água']);
+  // Dados antigos, sem o campo, seguem como sempre foram.
+  assert.equal(normalize({}).settings.billsOrder, 'cedo');
+  assert.equal(normalize({ settings: { billsOrder: 'tarde' } }).settings.billsOrder, 'tarde');
 });

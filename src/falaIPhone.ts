@@ -2,14 +2,11 @@
 import { juntarFala } from './falar.ts';
 import { semAcento } from './textoLivre.ts';
 
-interface Aparelho {
-  userAgent: string;
-  platform?: string;
-  maxTouchPoints?: number;
-}
-/** iPhone ou iPad, em qualquer navegador: todos usam o motor do Safari. O iPad se apresenta como Mac, mas tem toque. */
-export const ehIPhone = (n: Aparelho): boolean => /iP(hone|ad|od)/.test(n.userAgent) || (n.platform === 'MacIntel' && (n.maxTouchPoints ?? 0) > 1);
-export const noIPhone = (): boolean => typeof navigator !== 'undefined' && ehIPhone(navigator);
+/**
+ * O site ouve pelo iPhone? Testado em 30 e 31/12/2026 (iPhone 17 Pro): o microfone abre e a fala nunca chega (defeito do Safari).
+ * Enquanto for `false`, segurar o + abre o Escrever, e quem ouve é o microfone do teclado. Se a Apple corrigir, basta trocar.
+ */
+export const OUVE_NO_IPHONE: boolean = false;
 
 /** Só depois de uma pausa destas o texto pode ter recomeçado; antes disso, é o iPhone corrigindo o que ouviu. */
 export const PAUSA_MS = 1000;

@@ -14,6 +14,12 @@ async function ligar(chave, quer) {
   if ((await chave.getAttribute('aria-checked')) !== String(quer)) await chave.click();
 }
 
+/** Lista de um campo (E95 e E99): abre no menu colado no campo, fora da janela. */
+async function escolher(r, campo, opcao) {
+  await campo.click();
+  await r.tocar(opcao, r.p.locator('.page-menu').last());
+}
+
 async function pularMontagem(r) {
   const b = r.p.getByText('Pular e usar o app', { exact: true });
   if (await b.count()) await b.click();
@@ -38,8 +44,7 @@ async function despesa(r, d) {
   if (d.cartao) await r.tocar(d.cartao, f);
   await f.locator('input[type=date]').first().fill(d.data);
   await f.getByPlaceholder('Ex.: Parcela da moto, internet…').fill(d.desc);
-  await f.locator('.select-trigger').click(); // já vem com a do último gasto (E79)
-  await r.tocar(d.cat, f);
+  await escolher(r, f.locator('.select-trigger').first(), d.cat); // já vem com a do último gasto (E79)
   const paga = f.getByRole('switch', { name: 'Já está paga' });
   if (await paga.count()) await ligar(paga, !!d.paga);
   await r.tocar(d.tipo === 'Conta fixa' ? 'Salvar conta fixa' : 'Salvar despesa', f).catch(async () => r.tocar('Salvar despesa', f));
@@ -107,9 +112,8 @@ async function cartao(r, nome, fecha, vence) {
   await r.mais('Novo cartão');
   const f = r.folha();
   await f.getByPlaceholder('Nome do cartão').fill(nome);
-  const sel = f.locator('select');
-  await sel.nth(0).selectOption({ label: `Dia ${fecha}` });
-  await sel.nth(1).selectOption({ label: `Dia ${vence}` });
+  await escolher(r, f.getByRole('button', { name: /^Dia de fechamento/ }), `Dia ${fecha}`);
+  await escolher(r, f.getByRole('button', { name: /^Dia de vencimento/ }), `Dia ${vence}`);
   await r.dinheiro(f.getByLabel('Limite do cartão'), 300000);
   await r.tocar('Salvar cartão', f);
   await r.p.waitForTimeout(400);
@@ -120,8 +124,7 @@ async function receita(r, d) {
   await r.mais('Nova entrada');
   const f = r.folha();
   await r.dinheiro(f.getByLabel('Valor da entrada'), d.valor);
-  await r.tocar('Salário, freelance, bônus…', f);
-  await r.tocar(d.fonte, f);
+  await escolher(r, f.locator('.select-trigger').first(), d.fonte);
   await f.getByPlaceholder('Ex.: Salário de novembro, Site da Ana').fill(d.desc);
   await ligar(sw(f, 'Já entrou'), !!d.entrou);
   await f.locator('input[type=date]').first().fill(d.data);
@@ -134,7 +137,7 @@ async function caixinha(r, nome, meta, plano) {
   await r.ir('financas');
   await r.mais('Nova caixinha');
   const f = r.folha();
-  await f.getByPlaceholder('Ex.: Viagem, Reserva de emergência').fill(nome);
+  await f.getByPlaceholder('Ex.: Viagem, Reserva').fill(nome);
   await r.dinheiro(f.getByLabel('Meta da caixinha'), meta);
   if (plano) await r.dinheiro(f.getByLabel('Quanto guardar em cada vez'), plano);
   await r.tocar('Salvar', f);
@@ -214,11 +217,10 @@ async function diario(r, titulo, texto) {
   await r.ir('diario');
   await r.mais();
   await r.tocar('Atualização no diário', r.folha()); // E79: o + do Diário virou menu
-  const f = r.folha();
-  await f.getByPlaceholder('Dê um título para sua atualização…').fill(titulo);
-  await f.getByLabel('Descrição completa').fill(texto); // o editor único (E82), sem placeholder de campo
-  await r.tocar('Pessoal', f);
-  await r.tocar('Publicar atualização', f);
+  const f = r.p.locator('.dia-cheio'); // E97: tela cheia, sem botão de publicar; sair guarda sozinho
+  await f.getByLabel('Título').fill(titulo);
+  await f.locator('[contenteditable=true]').first().fill(texto);
+  await f.getByRole('button', { name: /^Voltar/ }).first().click();
   await r.p.waitForTimeout(500);
   anotar(r, 'diario', titulo);
 }
@@ -268,7 +270,8 @@ async function preco(r, mercado, produto, valor, qtd, unidade) {
   const tamanho = f.locator('input:not([placeholder]):visible');
   if (qtd && (await tamanho.count())) {
     await f.locator('input:not([placeholder]):visible').first().fill(String(qtd)); // tamanho do pacote
-    await f.locator('select').last().selectOption(unidade);
+    const campo = f.getByRole('button', { name: /^Unidade:/ });
+    if (!(await campo.innerText()).trim().startsWith(unidade)) await escolher(r, campo, unidade);
   }
   await f.getByPlaceholder('0,00').fill((valor / 100).toFixed(2).replace('.', ','));
   await r.tocar('Salvar e próximo', f);
@@ -529,11 +532,12 @@ async function conferirDados(r) {
   r.conferir('Dados: dias de uso registrados', (d.settings.activeDays || []).slice().sort().join(','), [...r.caderno.diasDeUso].sort().join(','));
 }
 
-async function conferirJornada(r) {
+/** Quem é novo começa com a Jornada em Guardados (E94): antes dos 14 dias, nada dela no Início; depois, o convite. */
+const convite = (r) => r.p.locator('section[aria-label="Convite da Jornada"]');
+async function conferirJornada(r, dias = r.caderno.diasDeUso.size) {
   await r.ir('inicio');
-  const t = await r.p.locator('main').innerText();
-  const m = t.match(/(\d+) de 14 dias com registro/);
-  r.conferir('Início: dias de uso da Jornada', m ? Number(m[1]) : null, r.caderno.diasDeUso.size);
+  r.conferir('Dados: dias de uso da Jornada', ((await r.dados()).settings.activeDays || []).length, dias);
+  r.conferir('Início: convite da Jornada à vista', (await convite(r).count()) > 0, dias >= 14);
 }
 
 // ---------- os dias ----------
@@ -726,20 +730,25 @@ const DIAS = [
     n: 15, titulo: 'Extra: segunda, 14º dia de uso, a Jornada desbloqueia', hora: '08:00',
     passos: [
       ['só abrir o app: ainda 13 de 14', async (r) => {
-        await r.ir('inicio');
-        const t = await r.p.locator('main').innerText();
-        r.conferir('Início: dias de uso só abrindo o app', Number(t.match(/(\d+) de 14 dias com registro/)?.[1] ?? -1), 13);
+        await conferirJornada(r, 13);
         r.caderno.diasDeUso.delete(r.iso(r.n)); // abrir não conta: o dia só conta ao registrar algo
       }],
       ['marcar o hábito (registra algo)', async (r) => { await marcarHabito(r, 'Beber 2 litros de água'); r.caderno.diasDeUso.add(r.iso(r.n)); }],
-      ['Início: Jornada desbloqueada', async (r) => {
-        await r.ir('inicio');
+      ['Início: convite da Jornada', async (r) => {
+        await conferirJornada(r);
         await r.p.waitForTimeout(800);
         await r.captura('inicio');
-        const t = await r.p.locator('main').innerText();
-        r.conferir('Início: Jornada desbloqueada', /Desbloqueada/.test(t), true);
       }],
-      ['abrir a Jornada', async (r) => { await r.ir('jornada'); await r.p.waitForTimeout(1500); await r.captura('jornada'); r.anotar('Jornada: ' + (await r.p.locator('main').innerText()).slice(0, 200).replace(/\n/g, ' / ')); }],
+      ['aceitar o convite abre a Jornada', async (r) => {
+        await convite(r).getByRole('button', { name: 'Quero a Jornada' }).click();
+        await r.p.waitForTimeout(1500);
+        r.conferir('Convite leva à Jornada', new URL(r.p.url()).hash.startsWith('#/jornada'), true);
+        const s = (await r.dados()).settings;
+        r.conferir('Dados: Jornada ligada e fora de Guardados', s.journeyChoice === 'quero' && !s.hiddenModules.includes('jornada'), true); await r.captura('jornada');
+        r.anotar('Jornada: ' + (await r.p.locator('main').innerText()).slice(0, 200).replace(/\n/g, ' / '));
+        await r.ir('inicio');
+        r.conferir('Início: convite some depois de aceito', await convite(r).count(), 0);
+      }],
       ['dados: Jornada desbloqueada hoje', async (r) => r.conferir('Dados: Jornada desbloqueada em', (await r.dados()).settings.journeyUnlockedAt, r.iso(r.n))],
     ],
   },

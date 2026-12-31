@@ -3,10 +3,12 @@ import { useStore } from '../../store';
 import { remove, upsert } from '../../actions';
 import { balance, BOX_COLORS, deposit, moveLabel, newBox, signedMove, newMarks, pendingBoxes, planStatus, progress, savedInMonth, timeToGoal, withdraw } from '../../boxes';
 import { apagarMovimento, desafioDaCaixinha, guardado, guardarNoDesafio, progresso, retirarDoDesafio } from '../../desafios';
+import { useListView } from '../../listView';
 import { navigate } from '../../router';
 import { DesafioForm, desafioRoute } from './Desafio';
 import type { SavingsBox } from '../../types';
 import { formatDMY, formatMoney, formatMonth, relativeDay, todayISO } from '../../utils';
+import { Cabe } from '../../Cabe';
 import { ask, Chips, Empty, Field, Icon, MoneyInput, notify, Pill, Progress, Sheet, Toggle } from '../../ui';
 import { Cols } from '../../Cols';
 import { AccountPicker, useBalanceHint } from './shared';
@@ -26,6 +28,7 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
   const [detail, setDetail] = useState<string | null>(null);
   const [move, setMove] = useState<{ id: string; kind: 'guardar' | 'tirar' } | null>(null);
   const [desafio, setDesafio] = useState<string | 'novo' | null>(null);
+  const { grid } = useListView('caixinhas');
   const showDesafio = desafio ?? (desafioOpen ? 'novo' : null);
   const arquivados = data.desafios.filter((d) => d.situacao === 'arquivado' || d.situacao === 'concluido' || d.situacao === 'cancelado');
   const active = data.boxes.filter((b) => !b.realizedAt);
@@ -45,11 +48,11 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
         <div className="summary">
           <div className="summary-box">
             <span className="label">Total guardado</span>
-            <span className="value green">{formatMoney(total)}</span>
+            <Cabe className="value green">{formatMoney(total)}</Cabe>
           </div>
           <div className="summary-box">
             <span className="label">Em {formatMonth(month).split(' ')[0].toLowerCase()}</span>
-            <span className={`value ${saved < 0 ? 'red' : ''}`}>{saved > 0 ? '+' : ''}{formatMoney(saved)}</span>
+            <Cabe className={`value ${saved < 0 ? 'red' : ''}`}>{saved > 0 ? '+' : ''}{formatMoney(saved)}</Cabe>
           </div>
         </div>
         <p className="muted small" style={{ marginTop: 10 }}>
@@ -93,10 +96,10 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
           </button>
         </section>
       ) : (
-        <div className="stack">
+        <div className={grid ? 'cards-grid' : 'stack'}>
           {active.map((b) => {
             const d = desafioDaCaixinha(data, b.id);
-            return <BoxCard key={b.id} b={b} today={today} onOpen={() => (d ? navigate(desafioRoute(d.id)) : setDetail(b.id))} />;
+            return <BoxCard key={b.id} b={b} grid={grid} today={today} onOpen={() => (d ? navigate(desafioRoute(d.id)) : setDetail(b.id))} />;
           })}
         </div>
       )}
@@ -155,7 +158,8 @@ export function CaixinhasTab({ month, newOpen, onNewClose, desafioOpen, onDesafi
   );
 }
 
-function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: () => void }) {
+/** Cartão da caixinha. Em grade (E103), só o principal: nome, valor, barra, o plano curto e a etiqueta no pé. */
+function BoxCard({ b, grid, today, onOpen }: { b: SavingsBox; grid: boolean; today: string; onOpen: () => void }) {
   const bal = balance(b);
   const st = planStatus(b, today);
   const eta = timeToGoal(b, bal);
@@ -165,12 +169,13 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
   if (d) {
     const g = guardado(d, b);
     const feitos = d.quadrados.filter((q) => q.por).length;
+    const tag = d.situacao === 'pausado' ? <Pill>Pausado</Pill> : g >= d.meta ? <Pill tone="green">Meta alcançada</Pill> : <Pill tone="blue">Desafio</Pill>;
     return (
       <button type="button" className="card box-card" onClick={onOpen}>
         <div className="box-head">
           <span className="dot" style={{ background: b.color }} />
           <strong>{d.nome}</strong>
-          {d.situacao === 'pausado' ? <Pill>Pausado</Pill> : g >= d.meta ? <Pill tone="green">Meta alcançada</Pill> : <Pill tone="blue">Desafio</Pill>}
+          {!grid && tag}
         </div>
         <div className="box-amount">
           <span className="value">{formatMoney(g)}</span>
@@ -178,17 +183,19 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
         </div>
         <Progress pct={progresso(d, b) * 100} />
         <span className="muted small">
-          {feitos} de {d.quadrados.length} quadradinhos{bank ? ` · ${bank}` : ''}
+          {feitos} de {d.quadrados.length} quadradinhos{bank && !grid ? ` · ${bank}` : ''}
         </span>
+        {grid && tag}
       </button>
     );
   }
+  const tag = st?.pending ? <Pill tone="orange">Guardar hoje</Pill> : b.target && bal >= b.target ? <Pill tone="green">Meta alcançada</Pill> : null;
   return (
     <button type="button" className="card box-card" onClick={onOpen}>
       <div className="box-head">
         <span className="dot" style={{ background: b.color }} />
         <strong>{b.name}</strong>
-        {st?.pending ? <Pill tone="orange">Guardar hoje</Pill> : b.target && bal >= b.target ? <Pill tone="green">Meta alcançada</Pill> : null}
+        {!grid && tag}
       </div>
       <div className="box-amount">
         <span className="value">{formatMoney(bal)}</span>
@@ -197,10 +204,15 @@ function BoxCard({ b, today, onOpen }: { b: SavingsBox; today: string; onOpen: (
       {b.target && <Progress pct={progress(b, bal) * 100} />}
       <span className="muted small">
         {everyLabel(b)}
-        {st && !st.pending ? ` · próxima: ${relativeDay(st.next).toLowerCase()}` : ''}
-        {eta ? ` · no ritmo do plano, ${eta}` : ''}
-        {bank ? ` · ${bank}` : ''}
+        {!grid && (
+          <>
+            {st && !st.pending ? ` · próxima: ${relativeDay(st.next).toLowerCase()}` : ''}
+            {eta ? ` · no ritmo do plano, ${eta}` : ''}
+            {bank ? ` · ${bank}` : ''}
+          </>
+        )}
       </span>
+      {grid && tag}
     </button>
   );
 }
@@ -339,7 +351,7 @@ function BoxForm({ box, onClose }: { box?: SavingsBox; onClose: () => void }) {
       }
     >
       <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Viagem, Reserva de emergência" autoFocus={!box} />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Viagem, Reserva" autoFocus={!box} />
       </Field>
       <AccountPicker
         label="Em qual banco ela fica"

@@ -85,7 +85,7 @@ function Orcamento({ ctl }: { ctl: Ctl }) {
         <section className="card raised">
           <div className="card-head">
             <h2>{formatMonth(month).split(' ')[0]}</h2>
-            {isCurrent && <span className="muted small">faltam {rows[0].daysLeft} dias</span>}
+            {isCurrent && <span className="muted small">{rows[0].daysLeft === 1 ? 'falta 1 dia' : `faltam ${rows[0].daysLeft} dias`}</span>}
           </div>
           <div className="big-line">
             <span className="big-value">{money0(s.spent)}</span>

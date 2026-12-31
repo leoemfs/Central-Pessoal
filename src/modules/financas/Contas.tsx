@@ -3,6 +3,7 @@
  * Contas: bancos, contas digitais e carteira, com saldo, extrato, ajuste e transferência.
  * Cartões: crédito (faturas) e vales (VR/VA), que antes moravam numa aba da casa de Finanças.
  */
+import { Cabe } from '../../Cabe';
 import { EscreverLinha } from '../../EscreverLinha';
 import { useMemo, useState } from 'react';
 import type { ViewProps } from '../../App';
@@ -16,6 +17,7 @@ import { ask, Empty, Field, Icon, MoneyInput, MonthNav, notify, PageHeader, Prog
 import { Cols } from '../../Cols';
 import { quickCategories } from '../../finWidgets';
 import { usePageMenu } from '../../PageMenu';
+import { useListView } from '../../listView';
 import { CardForm } from './CardForm';
 import { InvoiceSheet } from './InvoiceSheet';
 import { VoucherDetail, VoucherForm, VoucherTile } from './Vale';
@@ -33,7 +35,11 @@ export function Contas({ route }: ViewProps) {
   const [transfer, setTransfer] = useState(false);
   const [cardForm, setCardForm] = useState(false);
   const [addMenu, setAddMenu] = useState(false);
-  usePageMenu([data.accounts.length > 1 && { id: 'transferir', label: 'Transferir entre contas', icon: 'swap', run: () => setTransfer(true) }]);
+  // E103: Contas e Cartões guardam cada uma a sua escolha de grade ou lista.
+  const contasView = useListView('contas');
+  const cartoesView = useListView('cartoes');
+  const has = tab === 'contas' ? data.accounts.length > 0 : data.cards.length + data.vouchers.length > 0;
+  usePageMenu([has && (tab === 'contas' ? contasView : cartoesView).action, data.accounts.length > 1 && { id: 'transferir', label: 'Transferir entre contas', icon: 'swap', run: () => setTransfer(true) }]);
 
   useSubAction(route, 'contas', {
     cartoes: () => setTab('cartoes'),
@@ -86,6 +92,7 @@ export function Contas({ route }: ViewProps) {
 
 function ContasTab({ onNew, onEdit }: { onNew: () => void; onEdit: (a: BankAccount) => void }) {
   const { data } = useStore();
+  const view = useListView('contas');
   const [open, setOpen] = useState<string | null>(null);
   if (!data.accounts.length) {
     return (
@@ -105,7 +112,7 @@ function ContasTab({ onNew, onEdit }: { onNew: () => void; onEdit: (a: BankAccou
         <span className="muted small">Fora das caixinhas e dos vales.</span>
       </section>
       <section className="card">
-        <ul className="list">
+        <ul className={view.cls}>
           {data.accounts.map((a) => {
             const bal = accountBalance(data, a);
             return (
@@ -118,7 +125,7 @@ function ContasTab({ onNew, onEdit }: { onNew: () => void; onEdit: (a: BankAccou
                     <span className="row-title">{a.name}</span>
                     <span className="row-meta">{KIND_LABEL[a.kind]}</span>
                   </div>
-                  <span className={`amount${bal < 0 ? ' red' : ''}`}>{formatMoney(bal)}</span>
+                  <Cabe className={`amount${bal < 0 ? ' red' : ''}`}>{formatMoney(bal)}</Cabe>
                 </button>
               </li>
             );
@@ -230,7 +237,7 @@ function AccountForm({ account, onClose }: { account?: BankAccount; onClose: () 
       }
     >
       <Field label="Nome">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank, PicPay, Mercado Pago, Carteira" autoFocus={!account} />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank, PicPay, Carteira" autoFocus={!account} />
       </Field>
       <Segmented label="Tipo" value={kind} onChange={setKind} options={[{ value: 'banco', label: 'Banco ou conta digital' }, { value: 'dinheiro', label: 'Dinheiro vivo' }]} />
       {!account && (
@@ -400,6 +407,7 @@ function TransferSheet({ fromId: initialFrom, onClose }: { fromId?: string; onCl
 /** Cartões de crédito (fatura) e vales (VR/VA). Veio da aba Cartões da casa de Finanças. */
 function CartoesTab({ month }: { month: string }) {
   const { data } = useStore();
+  const { grid } = useListView('cartoes');
   const today = todayISO();
   const [invoice, setInvoice] = useState<{ cardId: string; month: string } | null>(null);
   const [voucher, setVoucher] = useState<string | null>(null);
@@ -411,7 +419,7 @@ function CartoesTab({ month }: { month: string }) {
           <Empty>Nenhum cartão cadastrado. Toque em + para cadastrar um cartão de crédito (as compras caem sozinhas na fatura certa) ou um vale, como VR e VA (com saldo e recarga).</Empty>
         </section>
       ) : (
-        <div className="cards-list">
+        <div className={`cards-list${grid ? ' as-grid' : ''}`}>
           {data.cards.map((card) => {
             // M8: olhando o mês de hoje, o cartão mostra a fatura ABERTA (a que recebe as compras agora).
             // Se a fatura que vence neste mês tiver valor e for outra, aparece também.
@@ -423,8 +431,32 @@ function CartoesTab({ month }: { month: string }) {
             const showDue = viewingNow && main !== month && due.total > 0;
             const used = cardUsed(data, card);
             const mName = (m: string) => formatMonth(m).split(' ')[0].toLowerCase();
+            const openInvoice = () => setInvoice({ cardId: card.id, month: main });
+            const limitBar = card.limit ? <Progress pct={(used / card.limit) * 100} tone={used > card.limit * 0.8 ? 'orange' : 'green'} /> : null;
+            // Em grade, só o principal; a fatura do mês que ainda falta pagar continua aparecendo.
+            if (grid) {
+              return (
+                <button key={card.id} type="button" className="card-tile" onClick={openInvoice}>
+                  <CreditCardVisual name={card.name} color={card.color} />
+                  <span className="tile-main">
+                    <span className="muted small">{viewingNow ? 'Fatura aberta' : `Fatura de ${mName(main)}`}</span>
+                    <strong>{formatMoney(inv.total)}</strong>
+                    <span className="muted small">Vence {formatDMY(inv.dueDate).slice(0, 5)}</span>
+                  </span>
+                  {showDue && due.status !== 'paga' && (
+                    <span className="tile-main">
+                      <span className="muted small">Vence {formatDMY(due.dueDate).slice(0, 5)}</span>
+                      <strong>{formatMoney(due.total)}</strong>
+                      <InvoiceStatusPill invoice={due} />
+                    </span>
+                  )}
+                  {inv.status !== 'aberta' && inv.total > 0 && <InvoiceStatusPill invoice={inv} />}
+                  {limitBar}
+                </button>
+              );
+            }
             return (
-              <button key={card.id} type="button" className="card-tile" onClick={() => setInvoice({ cardId: card.id, month: main })}>
+              <button key={card.id} type="button" className="card-tile" onClick={openInvoice}>
                 <CreditCardVisual name={card.name} color={card.color}>
                   Fecha dia {card.closingDay} · Vence dia {card.dueDay}
                 </CreditCardVisual>
@@ -450,12 +482,12 @@ function CartoesTab({ month }: { month: string }) {
                   <InvoiceStatusPill invoice={inv} />
                   {card.limit ? <span className="muted small">Disponível {formatMoney(card.limit - used)}</span> : null}
                 </div>
-                {card.limit ? <Progress pct={(used / card.limit) * 100} tone={used > card.limit * 0.8 ? 'orange' : 'green'} /> : null}
+                {limitBar}
               </button>
             );
           })}
           {data.vouchers.map((v) => (
-            <VoucherTile key={v.id} v={v} onOpen={() => setVoucher(v.id)} />
+            <VoucherTile key={v.id} v={v} grid={grid} onOpen={() => setVoucher(v.id)} />
           ))}
         </div>
       )}

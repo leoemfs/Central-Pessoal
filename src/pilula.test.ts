@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abaMaisPerto, larguraEm, mola, naBarra, rolaNaPonta } from './pilula.ts';
+import { abaMaisPerto, direcao, larguraEm, mola, naBarra, rolaNaPonta } from './pilula.ts';
 
 // Três abas de larguras diferentes, com os meios em 50, 160 e 300.
 const abas = [
@@ -46,4 +46,12 @@ test('a mola chega na aba e para em menos de meio segundo', () => {
   let v = 0;
   for (let i = 0; i < 120; i++) [c, v] = mola(c, v, 300, 1 / 240, 420, 35);
   assert.ok(Math.abs(c - 300) < 1, `parou em ${c}`);
+});
+
+test('E102: na barra de baixo, a primeira direção clara decide: para cima é do menu, para o lado é da pílula', () => {
+  assert.equal(direcao(3, 3), null, 'mexeu pouco: ainda não decidiu');
+  assert.equal(direcao(2, 20), 'cima');
+  assert.equal(direcao(-20, 12), 'lado');
+  assert.equal(direcao(12, 12), 'lado', 'na diagonal exata, fica com a pílula');
+  assert.equal(direcao(1, -20), null, 'para baixo não é gesto nenhum');
 });

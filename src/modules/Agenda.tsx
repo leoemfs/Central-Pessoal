@@ -7,13 +7,15 @@ import { go, useEditLink, useSubAction } from '../router';
 import { remove, upsert } from '../actions';
 import { getInvoice, invoiceMonths } from '../finance';
 import type { CalendarEvent, Task } from '../types';
-import { addDays, addMonths, daysInMonth, formatDMY, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
+import { addDays, addMonths, daysInMonth, formatLongDate, formatMonth, fromISO, monthKey, relativeDay, todayISO, uid, WEEKDAYS } from '../utils';
 import { ask, Chips, Empty, Field, Icon, MonthNav, notify, PageHeader, Pill, RemindToggle, Sheet } from '../ui';
 import { Cols } from '../Cols';
 import { TaskForm } from './Tarefas';
 import { VeioDe } from './VeioDe';
 import { DaySheet } from './DaySheet';
-import { usePageMenu } from '../PageMenu';
+import { EscopoMenu } from '../EscopoMenu';
+import { eventScopes } from '../escopo';
+import { useMenuList, usePageMenu } from '../PageMenu';
 import { AgendaGuideCard, AgendaGuideSheet } from './AgendaGuia';
 import { Avatar } from './Pessoas';
 import { eventPeople, isLink, joinNames, locationLabel, mapUrl, newPerson, savePerson } from '../pessoas';
@@ -243,27 +245,6 @@ export function Agenda({ route }: ViewProps) {
   );
 }
 
-/** M5: a mudança (ou exclusão) num dia que se repete vale só para ele ou para os próximos também? */
-function ScopeSheet({ title, text, day, onlyNext, onPick, onClose }: { title: string; text: string; day: string; onlyNext: boolean; onPick: (s: EventScope) => void; onClose: () => void }) {
-  return (
-    <Sheet title={title} onClose={onClose} footer={<div className="btn-row"><button type="button" className="btn" onClick={onClose}>Cancelar</button></div>}>
-      <p className="muted">{text}</p>
-      <div className="scope-opts">
-        {!onlyNext && (
-          <button type="button" className="btn soft" onClick={() => onPick('one')}>
-            <span>Só este dia</span>
-            <span className="muted small">{formatLongDate(day)}</span>
-          </button>
-        )}
-        <button type="button" className="btn soft" onClick={() => onPick('next')}>
-          <span>Este e os próximos</span>
-          <span className="muted small">De {formatDMY(day)} em diante. Os dias antes ficam como estão.</span>
-        </button>
-      </div>
-    </Sheet>
-  );
-}
-
 export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { event?: CalendarEvent; defaultDate: string; preset?: { title: string; date: string; time: string; location: string; repeat?: RepeatFreq; from?: string }; onClose: () => void; onSaved?: (date: string) => void }) {
   const { data, full, update } = useStore();
   const [remind, setRemind] = useState(event?.remind !== false);
@@ -281,7 +262,8 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   const [freq, setFreq] = useState<RepeatFreq | 'nao'>(serie?.freq ?? preset?.repeat ?? 'nao');
   const [ends, setEnds] = useState(Boolean(serie?.until));
   const [until, setUntil] = useState(serie?.until ?? '');
-  const [asking, setAsking] = useState<'save' | 'delete' | null>(null);
+  // M5: a mudança (ou a exclusão) num dia que se repete vale só para ele ou para os próximos também?
+  const pop = useMenuList<'save' | 'delete'>();
   const rule = freq === 'nao' ? null : { freq, until: ends && until ? until : null };
   // A regra continua a contar do primeiro dia da série; se o dia ou o tipo mudar, conta do novo.
   const anchor = serie && event && freq === serie.freq && date === event.date ? serie.start : date;
@@ -290,9 +272,9 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   const showPeople = !isHidden(data, 'pessoas');
   const chosen = eventPeople(data.people, peopleIds);
 
-  function save() {
+  function save(at: HTMLElement) {
     if (!ready) return;
-    if (serie) return setAsking('save');
+    if (serie) return pop.open(at, 'save');
     const people = peopleIds.filter((id) => full.people.some((p) => p.id === id));
     const f = { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) };
     // O avulso que passa a repetir dá lugar à série (o primeiro dia é ele mesmo).
@@ -306,7 +288,8 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
   /** Resposta de "Só este dia" ou "Este e os próximos". */
   function apply(scope: EventScope) {
     if (!event) return;
-    if (asking === 'delete') update((d) => removeRepeat(d, event.id, scope));
+    pop.close();
+    if (pop.menu?.view === 'delete') update((d) => removeRepeat(d, event.id, scope));
     else {
       const people = peopleIds.filter((id) => full.people.some((p) => p.id === id));
       update((d) => editRepeat(d, event.id, { title: title.trim(), date, time, location: location.trim(), description: description.trim(), remind, people, ...(from ? { from } : {}) }, rule, scope));
@@ -323,11 +306,11 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
       footer={
         <div className="btn-row">
           {event && (
-            <button type="button" className="btn danger" onClick={async () => { if (serie) setAsking('delete'); else if (await ask(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
+            <button type="button" className="btn danger" onClick={async (e) => { if (serie) pop.open(e.currentTarget, 'delete'); else if (await ask(`Excluir "${event.title}"?`)) { update(remove('events', event.id)); onClose(); } }}>
               <Icon name="trash" size={18} /> Excluir
             </button>
           )}
-          <button type="button" className="btn primary" disabled={!ready} onClick={save}>
+          <button type="button" className="btn primary" disabled={!ready} onClick={(e) => save(e.currentTarget)}>
             Salvar compromisso
           </button>
         </div>
@@ -412,14 +395,13 @@ export function EventForm({ event, defaultDate, preset, onClose, onSaved }: { ev
       </div>
       </div>
       {picking && <PeoplePicker ids={peopleIds} onClose={() => setPicking(false)} onDone={(ids) => { setPeopleIds(ids); setPicking(false); }} />}
-      {asking && event && serie && (
-        <ScopeSheet
-          title={asking === 'delete' ? `Excluir "${event.title}"?` : `Mudar "${event.title}"`}
-          text={`Este compromisso se repete: ${repeatText(serie.freq, serie.start).toLowerCase()}. ${asking === 'delete' ? 'Excluir:' : 'A mudança vale para:'}`}
-          day={event.date}
-          onlyNext={asking === 'save' && ruleChanged(serie, rule)}
+      {pop.menu && event && serie && (
+        <EscopoMenu
+          at={pop.menu.at}
+          excluir={pop.menu.view === 'delete'}
+          opts={eventScopes(event.date, pop.menu.view === 'save' && ruleChanged(serie, rule))}
           onPick={apply}
-          onClose={() => setAsking(null)}
+          onClose={pop.dismiss}
         />
       )}
     </Sheet>

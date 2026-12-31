@@ -224,7 +224,7 @@ function PickSheet({ write, onClose, onPicked }: { write: boolean; onClose: () =
   return (
     <Sheet title={write ? 'Coisa para agora' : 'Uma coisa só'} onClose={onClose}>
       <form className="ds-form" onSubmit={(e) => (e.preventDefault(), useText())}>
-        <input className="input" value={text} maxLength={DUMP_MAX} autoFocus={write} onChange={(e) => setText(e.target.value)} placeholder="Escreva o que quer começar" aria-label="Coisa para agora" />
+        <input className="input" value={text} maxLength={DUMP_MAX} autoFocus={write} onChange={(e) => setText(e.target.value)} placeholder="O que quer começar?" aria-label="Coisa para agora" />
         <button type="submit" className="btn primary" disabled={!text.trim()}>Usar</button>
       </form>
       {!write && list.length > 0 && (

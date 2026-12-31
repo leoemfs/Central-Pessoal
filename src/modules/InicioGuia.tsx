@@ -8,7 +8,7 @@ export const INICIO_STEPS: GuideStep[] = [
     text: [
       'No topo do Início, o **sino** mostra quantos avisos há: **vermelho** se algo venceu ou atrasou, **verde** se é só de hoje.',
       'Toque no sino ou **puxe-o para baixo** para abrir a central. Para fechar, empurre para cima ou toque fora.',
-      'No **computador** e no **tablet deitado**, as Notificações ficam numa **coluna à direita**, sempre à vista. O **»** recolhe; o sino da faixa abre de novo.',
+      'No **computador** e no **tablet deitado**, as Notificações ficam numa **coluna à direita**, sempre à vista. No computador, a **seta** de cada parte recolhe só ela. O **»** recolhe a coluna inteira; o sino da faixa abre de novo.',
     ],
   },
   {
@@ -17,6 +17,7 @@ export const INICIO_STEPS: GuideStep[] = [
     text: [
       '**Toque no +** e em **Escreva qualquer coisa…**: "32 mercado", "dentista sexta 15h", "água 250". O app mostra o que entendeu enquanto você digita; depois, **Salvar**. No Android, **segurar o ícone do app** tem o atalho **Escrever**.',
       '**Segure o +**, fale e **solte**: "gastei 35 no mercado", "dentista sexta às 15h", "comprar leite e ovos". Vale em qualquer tela com o +. Para desistir, **deslize o dedo para o lado** e solte.',
+      '**No iPhone**, quem ouve é o teclado: segure o +, solte e toque no **microfone do teclado**. Ele não aparece? Ligue em Ajustes › Geral › Teclado › **Ativar Ditado**.',
       '**A primeira palavra ajuda:** Compra, Entrada, Compromisso, Tarefa, Nota, Diário, Lista, Água, Remédio ou Marcar. Diga a conta ou o cartão pelo nome: "compra farmácia no débito conta Mercado Pago 27,50", "compra crédito PicPay roupas 3x de 47,50".',
       '**Marcar o que já existe:** "paguei a luz", "paguei a fatura do Nubank", "caiu o salário", "meta de água", "remédio 6:30", "tomei o remédio", "marcar leitura".',
       'Nas **Rotinas**: "pular o bloco de estudos", "terminei a leitura", "atrasar tudo 30 minutos". Nas **práticas**: "começar meditação", "fazer alongamento da lombar" (a prática abre direto).',

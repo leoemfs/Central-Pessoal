@@ -5,6 +5,59 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.405.0', date: '31/12', items: [
+    '**Sincronização mais rápida:** com o app aberto nos dois aparelhos, o que você muda em um aparece no outro **em menos de meio minuto** (antes, até 5 minutos). Fotos e Google Agenda vão logo depois, sem segurar o resto.',
+    '**Listas:** nas listas de **compras** e nas **listas comuns**, a caixa de adicionar agora fica **no topo** e continua à vista ao rolar, como na lista de mercado.',
+  ] },
+  { version: '0.404.0', date: '31/12', items: [
+    '**Ordem das contas em Finanças:** em **Contas por vencimento**, a **flecha** no canto do título troca a ordem da data: **↑** mais cedo primeiro, **↓** mais tarde primeiro. O app lembra a sua escolha.',
+  ] },
+  { version: '0.403.0', date: '31/12', items: [
+    '**Botões pequenos mais fáceis de acertar no celular:** concluir tarefa, marcar hábito e item de lista, **Semana · Mês** da Agenda e os **Ver todas** aceitam o toque um pouco em volta deles. O desenho não mudou.',
+    '**Cartões pequenos do Início:** em celular estreito, nome comprido não sai mais cortado no meio da letra (Confirmações, Remédios, Guardar hoje e Estudos hoje).',
+    '**Notificações:** sumiu o **fio verde** nos cantos dos avisos; ele só aparece ao arrastar.',
+  ] },
+  { version: '0.402.2', date: '31/12', items: [
+    '**No iPhone, barra de cima mais baixa:** os botões do topo ganharam um respiro da hora e não ficam mais **embaçados**. Vale também para a nota aberta, o Diário e as telas cheias.',
+  ] },
+  { version: '0.402.1', date: '31/12', items: [
+    '**Tarefa que se repete:** ao mudar o prazo ou excluir, **Só desta vez** ou **Esta e as próximas** abre no **menu colado no botão**, como na Agenda, e mostra a data da próxima vez. Para desistir, toque fora.',
+  ] },
+  { version: '0.402.0', date: '31/12', items: [
+    '**No iPhone, janelas no lugar:** o topo não fica mais cortado, o formulário **não desliza para o lado** e, com o teclado aberto, a janela termina em cima dele, com o **Salvar** à vista.',
+    '**No iPhone, menu firme:** abrir ou recolher o menu não puxa mais a tela de trás, e a **barra de baixo** ficou mais perto da borda.',
+    '**No iPhone, falar com o app:** segure o **+** e solte: o teclado abre no **Escreva qualquer coisa…**. Toque no **microfone do teclado** e diga a frase.',
+    '**Ícone do iPhone:** fundo preto e **K verde**. Ele só muda reinstalando o app na tela inicial; antes, confira **Tudo salvo no Google**.',
+  ] },
+  { version: '0.401.0', date: '31/12', items: [
+    '**Mais menus pequenos:** 8 janelas grandes viraram o **menu colado no botão**: mudar ou excluir o que se repete (**Agenda** e **Finanças**), **horário de estudo**, **bloco da rotina**, excluir em **Estudos**, produto **sem preço**, **meta da semana**, **plano de dieta** e **Tempo livre** e **Dinheiro** no Perfil.',
+    '**Em Vidro também:** com **Texturas avançadas** em **Vidro**, eles abrem no mesmo vidro do **⋮**. Para desistir, toque fora.',
+  ] },
+  { version: '0.400.0', date: '31/12', items: [
+    '**Recolher as Notificações no computador:** na coluna da direita, cada parte tem a **sua seta**. Recolhida, **Notificações** vira uma linha com o número de avisos, e **Sempre à vista** fica com o espaço todo; e vice-versa. O **»** continua recolhendo a coluna inteira, e o app lembra a sua escolha.',
+  ] },
+  { version: '0.399.1', date: '31/12', items: [
+    '**Cartões pequenos (P) do Início:** em telas estreitas, o texto dos botões cabe inteiro, e o **valor em dinheiro** fica numa linha só. No P de **Estudos hoje**, com revisões, os botões são **Abrir** e **Revisar**.',
+  ] },
+  { version: '0.399.0', date: '31/12', items: [
+    '**Início no computador:** com o menu e as Notificações abertos, os cartões não saem mais cortados: **Jornada**, **Água**, **Agenda**, **Rotina de agora** e **Estudos hoje** mostram tudo.',
+    '**Notebook:** o menu **Estilo** não passa mais do pé da tela; o que não couber rola dentro dele.',
+    '**Textos arrumados:** a saudação usa só o **primeiro nome**, "Restaurar padrão" virou **Voltar ao padrão**, "falta 1 dia" no lugar de "faltam 1 dias", e os exemplos dentro dos campos ficaram mais curtos.',
+  ] },
+  { version: '0.398.0', date: '30/12', items: [
+    '**Caixinhas nas Notas:** **+ Item** e o Enter voltaram a criar a linha nova, já com o cursor nela. Se você sair sem escrever, a linha some.',
+  ] },
+  { version: '0.397.0', date: '30/12', items: [
+    '**Nada passa da borda no celular:** no iPhone, o valor em dinheiro não quebra mais no meio. Quando não cabe, a **letra diminui um pouco**, só naquele valor.',
+    '**Títulos inteiros:** o título da **nota**, os itens com caixinha e o resumo do **Diário** quebram em mais linhas, em vez de sumir pela direita.',
+    '**Também arrumados:** nome na **barra de baixo**, **Fatura** e **Balanço** em Finanças, **Estudos hoje** no Início, **Quase lá** na Jornada, Medidas, Preços, Materiais e a folha de **Exportar**.',
+  ] },
+  { version: '0.396.0', date: '30/12', items: [
+    '**3 pontinhos em todas as telas:** o ⋮ agora está sempre no canto do topo, com pelo menos **Como usar** o módulo e a **busca**.',
+    '**Grade ou lista:** em **⋮ › Ver em grade**, mude Contas, Cartões, Caixinhas, Listas, Grandes, Ciclos e Vagas. Cada tela guarda a sua escolha; até você mudar, tudo segue em lista.',
+    '**Barra de baixo que arrasta:** com **Texturas avançadas** em **Vidro**, encoste no ícone escolhido e **arraste para o lado**. Ao soltar, a tela troca e o nome aparece rapidinho. Para cima, continua abrindo o menu.',
+    '**Guia novo:** Como usar **Eventos**, em 5 passos.',
+  ] },
   { version: '0.395.0', date: '30/12', items: [
     '**Diário em tela cheia:** no celular, escrever e editar um registro agora é como na nota: só o **título e o texto**, com a data apagadinha no alto e a cor pintando a tela toda.',
     '**Sair já guarda:** a seta e o voltar do celular salvam sozinhos. Registro em branco não é criado.',

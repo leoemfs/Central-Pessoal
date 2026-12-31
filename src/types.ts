@@ -502,8 +502,8 @@ export interface Settings {
   /** E74: no computador, menu lateral e coluna "Sempre à vista" recolhidos em faixas de ícones. */
   menuCollapsed: boolean;
   sideCollapsed: boolean;
-  /** E91: Notificações ocupando a coluna da direita inteira (Sempre à vista vira uma linha embaixo). */
-  noticesTall: boolean;
+  /** E106: parte recolhida numa linha na coluna da direita: as Notificações, os cartões de Sempre à vista ou nenhuma. */
+  sideFold: 'nenhuma' | 'avisos' | 'cartoes';
   /** E87: no tablet deitado (1000 a 1279 px) só cabe uma coluna aberta por vez: as notificações, o menu ou nenhuma. */
   midPanel: 'avisos' | 'menu' | 'nenhum';
   /** M78: índice do Notebook recolhido no computador (vira o botão "Índice"). */
@@ -565,12 +565,16 @@ export interface Settings {
   journalRhythm: JournalRhythm;
   /** M44: ordem do feed do Diário (no menu ⋮). */
   journalOrder: 'recentes' | 'antigos';
+  /** M96: ordem das Contas por vencimento em Finanças (mais cedo ou mais tarde primeiro). */
+  billsOrder: 'cedo' | 'tarde';
   /** M51: Notas em grade de 2 colunas (padrão) ou em lista. */
   notesView: 'grade' | 'lista';
   /** E71: práticas de Mente e Treino (Corpo e mente) em grade de 2 cartões por linha (padrão) ou em lista. */
   practiceView: 'grade' | 'lista';
   /** E71: telas que o usuário trocou para lista (fora daqui, grade de 2 cartões por linha). */
   asList: ListScreen[];
+  /** E103: telas que nasceram em lista e o usuário trocou para grade (fora daqui, lista). */
+  asGrid: GridScreen[];
   /** M44: dia em que "Neste dia" foi fechado no feed. Sem uso desde o M69 (Neste dia foi para Memórias); fica para backups antigos. */
   journalMemoHiddenOn: string;
   /** Dia livre (Chutar o balde) ligado em Configurações › Início. Desligado: sem convite no Início e sem a opção no ⋮. */
@@ -2278,3 +2282,5 @@ export interface FreeDay {
 
 /** E71: telas com a troca Ver em grade / Ver em lista no ⋮ (Treino e Mente usam `practiceView`; Notas, `notesView`). */
 export type ListScreen = 'metas' | 'pessoas' | 'notebooks';
+/** E103: as telas novas da troca; estas começam em lista e a grade é escolha. */
+export type GridScreen = 'contas' | 'cartoes' | 'caixinhas' | 'listas' | 'grandes' | 'ciclos' | 'vagas';

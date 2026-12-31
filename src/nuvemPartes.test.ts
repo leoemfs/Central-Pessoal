@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, normalize } from './data.ts';
 import { downloadData, DriveError, findCopies, uploadData } from './drive.ts';
-import { hashOf, syncData, type Known } from './nuvemPartes.ts';
+import { cloudChanged, hashOf, syncData, type Known } from './nuvemPartes.ts';
 import { mergeData, trackChanges } from './sync.ts';
 import type { AppData, Task } from './types.ts';
 
@@ -78,6 +78,7 @@ function device(drive: Drive, name: string, data: AppData, old = false) {
     },
     add: (id: string) => a.change((d) => ({ ...d, tasks: [...d.tasks, task(id)] })),
     remove: (id: string) => a.change((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== id) })),
+    news: () => cloudChanged('t', known, drive.f),
     has: (id: string) => a.data.tasks.some((t) => t.id === id),
     async sync() {
       const started = drive.iso();
@@ -301,4 +302,23 @@ test('acesso vencido no meio sobe como erro de login', async () => {
     if (method === 'POST') throw new DriveError(401, 'x');
   };
   await assert.rejects(phone.sync(), (e) => e instanceof DriveError && e.status === 401);
+});
+
+test('C59: conferir só a data vê a mudança do outro aparelho, e não baixa nem sobe dados', async () => {
+  const drive = fakeDrive();
+  const a = device(drive, 'a', many());
+  const b = device(drive, 'b', emptyData());
+  assert.equal(await a.news(), true); // nuvem vazia: falta subir
+  await a.sync();
+  await b.sync();
+  await a.sync();
+  assert.deepEqual([await a.news(), await b.news()], [false, false]);
+  a.add('nova');
+  await a.sync();
+  assert.equal(await a.news(), false); // o que ele mesmo salvou não é novidade
+  const t = await traffic(drive, async () => assert.equal(await b.news(), true));
+  assert.deepEqual(t, { up: 0, down: 0, posts: 0 });
+  await b.sync();
+  assert.ok(b.has('nova'));
+  assert.equal(await b.news(), false);
 });

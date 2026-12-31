@@ -194,6 +194,19 @@ test('M51: caixinhas marcam, editam, somam e tiram itens', () => {
   assert.deepEqual(addItem('', -1, 'x'), { content: 'x', line: 0 });
 });
 
+test('C54: item novo aparece vazio só enquanto é escrito e nunca sobra linha em branco', () => {
+  const r = addItem('leite\npão');
+  assert.deepEqual(r, { content: 'leite\npão\n', line: 2 });
+  assert.deepEqual(checkItems(r.content, r.line).map((x) => x.text), ['leite', 'pão', '']);
+  assert.deepEqual(checkItems(r.content).map((x) => x.text), ['leite', 'pão']); // saiu em branco
+  assert.deepEqual(addItem(r.content), r); // + Item de novo: a mesma linha, não duas
+  assert.deepEqual(addItem(r.content, 2), r); // Enter na linha vazia: fica nela
+  assert.deepEqual(addItem('leite\n\n\npão', 0), { content: 'leite\n\npão', line: 1 });
+  assert.deepEqual(addItem(''), { content: '', line: 0 });
+  assert.equal(checkItems('', 0).length, 1); // primeira caixinha de uma nota vazia
+  assert.equal(fromChecklist(r.content), 'leite\npão');
+});
+
 test('M51: cartão mostra os itens que faltam e quantos foram marcados', () => {
   const p = notePreview(n('a', { checklist: true, content: 'a\n[x] b\nc\n[x] d' }));
   assert.deepEqual(p, { text: '', open: ['a', 'c'], done: 2 });

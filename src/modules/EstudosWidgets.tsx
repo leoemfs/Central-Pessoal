@@ -26,7 +26,8 @@ export function StudyNowWidget({ size }: { size: Z }) {
   const now = list[0];
   const revs = useMemo(() => reviewsToday(data.study, today), [data.study, today]);
   const revLabel = `${revs} ${revs === 1 ? 'revisão' : 'revisões'} para hoje`;
-  const revBtn = { label: `Revisar (${revs})`, onClick: () => go('revisar') };
+  // C55: no P, o número já está na linha de cima ("8 para revisar").
+  const revBtn = { label: size === 'P' && now ? 'Revisar' : `Revisar (${revs})`, aria: `Revisar (${revs})`, onClick: () => go('revisar') };
 
   const done = () => {
     if (!now?.topicId) return;
@@ -63,7 +64,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
   }
 
   const btns = [
-    { label: 'Continuar', onClick: () => go(`ciclos/${now.cycle.id}`) },
+    { label: size === 'P' && revs ? 'Abrir' : 'Continuar', aria: 'Continuar', onClick: () => go(`ciclos/${now.cycle.id}`) },
     ...(revs ? [revBtn] : now.topicId && size !== 'P' ? [{ label: '✓ Concluí', onClick: done }] : []),
   ];
   const bar = (
@@ -96,7 +97,7 @@ export function StudyNowWidget({ size }: { size: Z }) {
 
   const other = size === 'G' ? list[1] : undefined;
   return (
-    <W to="estudos" label="Estudos hoje" size={size}>
+    <W to="estudos" label="Estudos hoje" size={size} className="wd-estudos">
       <WHead right={`${now.done} de ${now.total}`}>ESTUDOS HOJE</WHead>
       <div className="wd-title">{now.topic ? `Próximo: ${now.topic}` : 'Tudo estudado'}</div>
       <WMeta>{revs ? `${now.cycle.name} · ${revLabel}` : now.cycle.name}</WMeta>

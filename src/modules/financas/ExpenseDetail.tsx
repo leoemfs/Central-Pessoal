@@ -6,7 +6,9 @@ import { ask, Icon, Pill, Sheet } from '../../ui';
 import { afterBillPaid } from '../../cloud';
 import { ExpenseForm } from './ExpenseForm';
 import { PaySheet } from './PaySheet';
-import { ScopeSheet } from './ScopeSheet';
+import { EscopoMenu } from '../../EscopoMenu';
+import { expenseScopes } from '../../escopo';
+import { useMenuList } from '../../PageMenu';
 import { BillStatusPill, cardById, useCategoryOf } from './shared';
 import { ACCOUNT_METHODS } from '../../accounts';
 
@@ -15,7 +17,7 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
   const categoryOf = useCategoryOf();
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const deleting = useMenuList<'delete'>();
   const e = data.expenses.find((x) => x.id === id);
 
   useEffect(() => {
@@ -29,12 +31,12 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
 
   function remove(scope: Scope) {
     update((d) => deleteExpense(d, id, scope));
-    setDeleting(false);
+    deleting.close();
     onClose();
   }
 
-  async function askDelete() {
-    if (e!.seriesId) return setDeleting(true);
+  async function askDelete(at: HTMLElement) {
+    if (e!.seriesId) return deleting.open(at, 'delete');
     if (await ask(`Excluir "${e!.description}"?`)) remove('one');
   }
 
@@ -124,14 +126,14 @@ export function ExpenseDetail({ id, onClose, onOpenInvoice }: { id: string; onCl
           <button type="button" className="btn soft" onClick={() => setEditing(true)}>
             <Icon name="edit" size={18} /> Editar
           </button>
-          <button type="button" className="btn danger" onClick={askDelete}>
+          <button type="button" className="btn danger" onClick={(ev) => askDelete(ev.currentTarget)}>
             <Icon name="trash" size={18} /> Excluir
           </button>
         </div>
       </Sheet>
 
       {editing && <ExpenseForm editing={e} onClose={() => setEditing(false)} />}
-      {deleting && <ScopeSheet mode="delete" expense={e} onPick={remove} onClose={() => setDeleting(false)} />}
+      {deleting.menu && <EscopoMenu excluir at={deleting.menu.at} opts={expenseScopes(e, true)} onPick={remove} onClose={deleting.dismiss} />}
       {paying && (
         <PaySheet
           title="Marcar como paga"

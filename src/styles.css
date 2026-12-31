@@ -125,6 +125,13 @@ body {
 body.sheet-open {
   overflow: hidden;
 }
+/* E101: o espaço embaixo da barra. No iPhone, a barrinha dele já ocupa 34 px: a barra desce para perto dela. */
+:root {
+  --pe: env(safe-area-inset-bottom, 0px);
+  /* O respiro entre a hora do celular e a barra de cima (só o iPhone usa) e o alto das telas cheias. */
+  --topo: 0px;
+  --sat: env(safe-area-inset-top, 0px);
+}
 /* No computador, o espaço da barra de rolagem fica reservado: travar a rolagem (central de avisos, janelas) não mexe a tela de trás. */
 html {
   scrollbar-gutter: stable;
@@ -181,7 +188,7 @@ button {
 }
 
 .splash {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
   display: grid;
   place-items: center;
   background: var(--bg);
@@ -200,7 +207,7 @@ button {
   text-align: center;
 }
 .error-screen.full {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
   margin: 0 auto;
   justify-content: center;
   background: var(--bg);
@@ -243,7 +250,7 @@ button {
 /* ---------- Shell ---------- */
 
 .shell {
-  min-height: 100vh;
+  min-height: var(--tela, 100vh);
 }
 
 .sidebar {
@@ -253,7 +260,7 @@ button {
 .main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px calc(var(--tabbar-h) + 96px + env(safe-area-inset-bottom));
+  padding: 20px 16px calc(var(--tabbar-h) + 96px + var(--pe));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -291,7 +298,7 @@ button {
 .fab {
   position: fixed;
   right: 18px;
-  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 16px + var(--pe));
   z-index: 21;
   width: 58px;
   height: 58px;
@@ -462,6 +469,11 @@ button {
 .card-head h2 {
   font-size: 1.05rem;
   font-weight: 700;
+}
+/* M96: botão no canto do título do cartão: o desenho alinha com a borda da lista e não aumenta o cabeçalho. */
+.card-head .head-btn {
+  flex: none;
+  margin: -8px -9px -8px 0;
 }
 .link {
   color: var(--accent-text);
@@ -1128,7 +1140,7 @@ button.row {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--cabe, 1));
   color: var(--muted);
 }
 .summary-box .value {
@@ -1141,7 +1153,7 @@ button.row {
   overflow-wrap: anywhere;
 }
 .summary-box.full .value {
-  font-size: 1.9rem;
+  font-size: calc(1.9rem * var(--cabe, 1));
 }
 .summary-foot {
   margin-top: 10px;
@@ -1255,27 +1267,6 @@ button.row {
   font-size: 1.05rem;
 }
 
-.scope-options {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.scope-options button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--raised);
-  text-align: left;
-}
-.scope-options button:hover {
-  border-color: var(--accent);
-}
-.scope-options strong {
-  font-size: 1rem;
-}
 
 /* Cartão de crédito (visual) */
 .credit-card {
@@ -1393,6 +1384,21 @@ button.row {
 .card-form-head .field {
   flex: 1;
 }
+/* C51: "Fatura de setembro de 2026": primeiro encolhe o cartãozinho; se ainda não couber, quebra em duas linhas entre as setas. */
+.card-form-head .credit-card.mini {
+  flex-shrink: 99999; /* cede antes do nome do mês, que não pode perder nem meio pixel */
+  min-width: 44px;
+}
+.card-form-head .month-nav {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  min-width: 0;
+}
+.card-form-head .month-label {
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
 .color-preview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1405,7 +1411,13 @@ button.row {
   border-radius: 12px;
 }
 .color-preview .credit-card .cc-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-block: -2px;
   font-size: 0.95rem;
+  line-height: 1.1;
 }
 .color-preview .credit-card .chip {
   width: 24px;
@@ -1626,7 +1638,7 @@ button.row {
 }
 .sheet {
   width: 100%;
-  max-height: 94vh;
+  max-height: var(--jan-alto, 94vh);
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -1661,6 +1673,7 @@ button.row {
 }
 .sheet-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 8px 20px 20px;
   display: flex;
@@ -1685,7 +1698,7 @@ button.row {
   }
   .sheet {
     max-width: 520px;
-    max-height: 88vh;
+    max-height: var(--jan-alto, 88vh);
     border-radius: 24px;
     border-bottom: 1px solid var(--border);
   }
@@ -2076,8 +2089,9 @@ button.row {
   font-size: 1.45rem;
   font-weight: 700;
   outline: none;
-  padding: 4px 0;
+  padding: 6px 0;
   width: 100%;
+  line-height: 1.28;
 }
 .note-body {
   flex: 1;
@@ -2246,8 +2260,9 @@ li.drag-float {
   .sel-bar {
     position: fixed;
     inset: 0 0 auto;
+    height: calc(56px + var(--topo));
     margin: 0;
-    padding: 0 4px;
+    padding: var(--topo) 4px 0;
     border-width: 0 0 1px;
     border-radius: 0;
   }
@@ -2303,6 +2318,16 @@ li.drag-float {
 }
 .menu-list .menu-r { width: 100%; }
 .menu-list .menu-r > span { overflow-wrap: anywhere; }
+/* E95 parte 3: o que acontece ao escolher, embaixo do nome. */
+.menu-list .menu-r:has(small) { padding-block: 8px; }
+.menu-list .menu-r small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+}
 .menu-list .menu-r em {
   margin-left: auto;
   font-style: normal;
@@ -2439,10 +2464,12 @@ li.drag-float {
 .ck-box.on { background: var(--accent-text); border-color: var(--accent-text); }
 .ck-text {
   flex: 1;
+  min-width: 0;
+  line-height: 1.2;
   border: none;
   background: transparent;
   outline: none;
-  padding: 9px 0;
+  padding: 11px 0;
   font-size: 1rem;
   color: var(--text);
 }
@@ -2513,8 +2540,8 @@ li.drag-float {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 56px;
-  padding: 0 8px;
+  height: calc(56px + var(--topo));
+  padding: var(--topo) 8px 0;
   background: var(--bar-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -2599,7 +2626,7 @@ li.drag-float {
 /* Barra inferior flutuante */
 @media (max-width: 899px) {
   .tabbar {
-    inset: auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+    inset: auto 12px calc(10px + var(--pe)) 12px;
     height: var(--tabbar-h);
     padding: 6px;
     border-radius: 22px;
@@ -2608,7 +2635,7 @@ li.drag-float {
     box-shadow: var(--shadow);
   }
   .fab {
-    bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabbar-h) + 24px + var(--pe));
   }
   .main {
     padding-top: 16px;
@@ -3236,14 +3263,25 @@ li.drag-float {
   gap: 6px;
 }
 
-/* Valores: quebra só entre "R$" e o número, nunca no meio */
-.summary-box .value,
-.amount {
+/* Valores (C51): sempre numa linha só. A letra diminui só quando não cabe (`--cabe`, em Cabe.tsx).
+   Nada de `word-break: keep-all`: o Safari partia o valor na vírgula. */
+.summary-box .value {
   overflow-wrap: normal;
-  word-break: keep-all;
+  white-space: nowrap;
 }
 .summary-box:not(.full) .value {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--cabe, 1));
+}
+/* Pedaço que não pode ser partido (salário em Vagas): vai inteiro para a linha de baixo. */
+.inteiro {
+  white-space: nowrap;
+}
+/* Campo curto que quebra linha (CampoQuebra.tsx). */
+.campo-quebra {
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  overflow-wrap: anywhere;
 }
 
 .balance-table {
@@ -3256,10 +3294,10 @@ li.drag-float {
   padding: 7px 0;
   text-align: right;
   white-space: nowrap;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--cabe, 1));
 }
 .balance-table thead th {
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--cabe, 1));
   font-weight: 600;
   color: var(--muted);
   padding-top: 0;
@@ -3274,10 +3312,14 @@ li.drag-float {
   font-weight: 600;
   padding-left: 10px;
 }
+/* C51: valores de R$ 100 mil no celular estreito: "Livre para usar" quebra linha antes de a letra ficar pequena. */
+.balance-fit[data-cabe='muito'] tbody th {
+  white-space: normal;
+}
 .balance-table .total th,
 .balance-table .total td {
   border-top: 1px solid var(--border-strong);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--cabe, 1));
   font-weight: 800;
 }
 .sr-only {
@@ -3427,7 +3469,7 @@ li.drag-float {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 16px + var(--pe));
   z-index: 200;
   display: flex;
   flex-direction: column;
@@ -3486,7 +3528,7 @@ li.drag-float {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 0 6px;
+  padding: calc(10px + var(--sat)) 12px 0 6px;
 }
 .iv-top .progress {
   flex: 1;
@@ -3602,7 +3644,7 @@ li.drag-float {
 }
 .pr-top {
   position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--sat));
   left: 0;
   right: 0;
   display: flex;
@@ -4337,7 +4379,8 @@ h2.left {
   align-items: center;
   gap: 6px;
 }
-.tags-row .link {
+.tags-row .link,
+.tags-row > .btn.soft.small {
   margin-left: auto;
 }
 .stepper {
@@ -4439,8 +4482,13 @@ h2.left {
   border-top: 0;
   background: var(--raised);
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--cabe, 1));
   font-weight: 700;
+}
+/* C51: palavra comprida no nome do mercado ("Supermercado"): se diminuir um pouco não resolve, quebra. */
+.ptable .ph[data-cabe='muito'] {
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .ptable small {
   font-size: 0.68rem;
@@ -4476,7 +4524,7 @@ h2.left {
   left: -4px;
   right: -4px;
   text-align: center;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-style: normal;
   color: var(--muted);
 }
@@ -4536,7 +4584,7 @@ h2.left {
 .sticky-head {
   position: sticky;
   /* Um respiro abaixo da barra de cima. */
-  top: 66px;
+  top: calc(66px + var(--topo));
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -4546,7 +4594,7 @@ h2.left {
 }
 /* Ao rolar para baixo, o bloco (mês/semana + abas) some junto com a barra de cima; ao rolar para cima, volta. */
 .bars-hidden .sticky-head {
-  transform: translateY(calc(-100% - 90px));
+  transform: translateY(calc(-100% - 90px - var(--topo)));
 }
 /* Só quando preso: faixa de fundo em volta (largura toda), para o conteúdo não aparecer nas bordas. */
 .sticky-head.stuck {
@@ -5038,7 +5086,7 @@ a.row {
 }
 .editbar {
   position: sticky;
-  top: 66px;
+  top: calc(66px + var(--topo));
   z-index: 13;
   display: flex;
   align-items: center;
@@ -5533,7 +5581,7 @@ a.row {
 /* Barra de ação da trilha: presa embaixo enquanto a lista rola */
 .st-actionbar {
   position: sticky;
-  bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 22px + var(--pe));
   z-index: 15;
   display: flex;
   align-items: center;
@@ -5671,6 +5719,10 @@ a.row {
   padding-left: 4px;
 }
 .st-res-uses .pill {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-decoration: none;
 }
 .chips.st-scroll-chips,
@@ -6009,7 +6061,7 @@ a.row {
 }
 .ed-bar {
   position: sticky;
-  top: 62px;
+  top: calc(62px + var(--topo));
   z-index: 11;
   display: flex;
   flex-direction: column;
@@ -6114,6 +6166,14 @@ a.row {
   top: auto;
   bottom: calc(100% + 6px);
 }
+.ed-menu-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* C52: menu aberto fica por cima do botão Índice. */
+.ed-bar:has(.ed-menu) {
+  z-index: 31;
+}
 .ed-menu-item {
   display: flex;
   align-items: center;
@@ -6188,7 +6248,7 @@ a.row {
   bottom: 0;
 }
 .v-notas > .ed-bar {
-  bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 8px + var(--pe));
 }
 .v-notas .ed-content {
   min-height: 40vh;
@@ -6989,7 +7049,7 @@ a.row {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  bottom: calc(var(--tabbar-h) + var(--pe) + 16px);
   z-index: 40;
   max-width: 480px;
   margin: 0 auto;
@@ -7430,7 +7490,7 @@ button.row:disabled {
 /* M24: caixa de adicionar da lista de mercado no topo, presa ao rolar, com sugestões flutuantes */
 .market-add {
   position: sticky;
-  top: 64px;
+  top: calc(64px + var(--topo));
   z-index: 12;
   padding: 8px 0;
   margin: -8px 0;
@@ -7528,7 +7588,7 @@ button.row:disabled {
   right: 0;
   bottom: 0;
   z-index: 111;
-  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
+  max-height: min(94dvh, calc(var(--tela, 100dvh) - env(safe-area-inset-top, 0px) - 12px));
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -7661,7 +7721,7 @@ button.row:disabled {
 /* ---------- E58: Configurações mais diretas ---------- */
 /* E98: bloco de um módulo em Ajustes dos módulos; o título para logo abaixo da barra de cima. */
 .set-mod {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(76px + var(--topo));
 }
 .set-block {
   margin: 6px 4px 8px;
@@ -8449,12 +8509,23 @@ body.bar-labels .tabbar .tb-label {
   max-width: 100%;
   margin-top: 1px;
   overflow: hidden;
-  font-size: 0.64rem;
+  font-size: calc(0.64rem * var(--cabe, 1));
   font-weight: 500;
   line-height: 1.1;
-  text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--faint);
+}
+/* C51: nome comprido ("Corpo e mente") aparece inteiro, com a letra um pouco menor só nele. */
+body.bar-labels .tabbar .tb-label[data-cabe] {
+  max-width: calc(100% + 3px);
+  letter-spacing: -0.02em;
+}
+body.bar-labels .tabbar .tb-label[data-cabe='nao'] {
+  text-overflow: ellipsis;
+}
+/* Nas pontas, o nome não encosta no canto redondo da barra. */
+body.bar-labels .tabbar.split .tb-mid a.tb:is(:first-of-type, :last-of-type) .tb-label {
+  max-width: calc(100% - 3px);
 }
 body.bar-labels .tabbar .tb.active .tb-label,
 body.bar-labels .tabbar .tb.center .tb-label {
@@ -8628,7 +8699,7 @@ body.bar-labels .tabbar .tb-label {
   z-index: 130;
 }
 .mm-full {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--sat);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .mm-full > * {
@@ -9817,7 +9888,7 @@ img[src^='data:image/png'] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: calc(12px + env(safe-area-inset-top)) 12px 0;
+  padding: calc(12px + var(--sat)) 12px 0;
 }
 .jn-fs-close {
   width: 44px;
@@ -9838,7 +9909,7 @@ img[src^='data:image/png'] {
 .jn-fs-plate {
   position: absolute;
   left: 50%;
-  top: calc(66px + env(safe-area-inset-top));
+  top: calc(66px + var(--sat));
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -9949,7 +10020,7 @@ img[src^='data:image/png'] {
 /* N2.23: a sala da casa. Tudo parte das bordas ou do meio, em pixels do desenho (195 de largura num celular comum). */
 .jn-fs-stage.jn-sala {
   --u: 2px;
-  --teto: min(calc(var(--u) * 208), calc(100% - 134px - env(safe-area-inset-top) - var(--u) * 32));
+  --teto: min(calc(var(--u) * 208), calc(100% - 134px - var(--sat) - var(--u) * 32));
 }
 @media (max-width: 379px), (max-height: 760px) {
   .jn-fs-stage.jn-sala {
@@ -10083,7 +10154,7 @@ img[src^='data:image/png'] {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: calc(40px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  padding: calc(40px + var(--sat)) 20px calc(20px + env(safe-area-inset-bottom));
   text-align: center;
 }
 .jn-lvup-rays {
@@ -10816,7 +10887,7 @@ body.bar-labels.jn-tall {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  padding: calc(10px + var(--sat)) 12px 10px;
 }
 .jn-game-top .small {
   color: var(--jn-gold);
@@ -11181,9 +11252,13 @@ body.bar-labels.jn-tall {
   gap: 8px;
   font-size: 13px;
 }
+/* C51: o nome ocupa o que sobra; o recado da direita só quebra linha quando não cabe ao lado dele. */
+.jn-goal-row span:first-child {
+  flex: 1 1 0;
+}
 .jn-goal-row span:last-child {
   color: var(--muted);
-  white-space: nowrap;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -11198,7 +11273,7 @@ body.bar-labels.jn-tall {
 }
 /* Nas telas de comemoração os botões ficam embaixo: o aviso sobe para não cobrir. */
 body:has(.jn-open-fs) .toasts {
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--sat));
   bottom: auto;
 }
 .jn-open-center {
@@ -11210,12 +11285,12 @@ body:has(.jn-open-fs) .toasts {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: calc(28px + env(safe-area-inset-top)) 20px 12px;
+  padding: calc(28px + var(--sat)) 20px 12px;
   text-align: center;
 }
 .jn-open-center.top {
   justify-content: flex-start;
-  padding-top: calc(36px + env(safe-area-inset-top));
+  padding-top: calc(36px + var(--sat));
 }
 .jn-open-center > p {
   margin: 0;
@@ -11803,7 +11878,7 @@ body:has(.jn-open-fs) .toasts {
   .tabbar.jn-gamebar .jn-glabel,
   .tabbar.jn-gamebar.jn-compact .jn-glabel {
     display: block;
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.3;
     white-space: normal;
   }
@@ -12925,7 +13000,7 @@ body:has(.jn-open-fs) .toasts {
 }
 .jn-vp-top {
   position: absolute;
-  top: calc(14px + env(safe-area-inset-top));
+  top: calc(14px + var(--sat));
   left: 14px;
   right: 14px;
   display: flex;
@@ -12935,7 +13010,7 @@ body:has(.jn-open-fs) .toasts {
 }
 .jn-vp-plate {
   position: absolute;
-  top: calc(76px + env(safe-area-inset-top));
+  top: calc(76px + var(--sat));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 48px);
@@ -13144,7 +13219,7 @@ body:has(.jn-open-fs) .toasts {
     display: none;
   }
   .jn-vp-plate {
-    top: calc(14px + env(safe-area-inset-top));
+    top: calc(14px + var(--sat));
     width: calc(100% - 150px);
     padding: 6px 10px;
   }
@@ -13745,26 +13820,6 @@ body:has(.jn-open-fs) .toasts {
   margin: 4px 0 0;
   padding-left: 18px;
 }
-.st-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.st-choice-opt {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border);
-  background: var(--raised);
-  color: var(--text);
-}
-.st-choice-opt.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 /* E36 (correção 17/11): na Jornada, o bloco preso (faixa e abas) tem fundo sólido, sem a faixa de vidro por trás. */
 .sticky-head:has(.jn-hud) {
   background: var(--bg);
@@ -13892,9 +13947,6 @@ body.no-glass .tabbar:not(.jn-gamebar) {
 }
 .st-menu-row:disabled {
   opacity: 0.4;
-}
-.st-menu-row.st-danger {
-  color: var(--red-text);
 }
 .row-meta.st-move {
   color: var(--blue-text);
@@ -14058,7 +14110,7 @@ body.icons-flat .st-shortcut {
   margin: 0;
 }
 .st-arq-check {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(76px + var(--topo));
 }
 .st-arq-conf {
   display: flex;
@@ -14097,6 +14149,7 @@ body.icons-flat .st-shortcut {
   font-family: Roboto, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 11pt;
   line-height: 1.5;
+  overflow-wrap: break-word; /* endereço comprido não sai da folha (C51) */
 }
 .pr-doc h1,
 .pr-doc h2,
@@ -16115,7 +16168,7 @@ body.kb-open .fab {
   :is(body.note-full, .note-fly) .notes-editor[class*='nc-'] { background: var(--nc-bg); }
   :is(body.note-full, .note-fly) .note-page {
     min-height: 100vh;
-    min-height: 100dvh;
+    min-height: var(--tela, 100dvh);
     gap: 6px;
     padding: 0 18px calc(24px + env(safe-area-inset-bottom));
     background: inherit;
@@ -16127,8 +16180,8 @@ body.kb-open .fab {
     top: 0;
     z-index: 12;
     margin: 0 -14px;
-    padding-top: env(safe-area-inset-top);
-    height: calc(56px + env(safe-area-inset-top));
+    padding-top: var(--sat);
+    height: calc(56px + var(--sat));
     gap: 0;
     background: inherit;
   }
@@ -16319,8 +16372,8 @@ body.kb-open .fab {
   top: 0;
   z-index: 12;
   margin: 0 -14px;
-  padding-top: env(safe-area-inset-top);
-  height: calc(56px + env(safe-area-inset-top));
+  padding-top: var(--sat);
+  height: calc(56px + var(--sat));
   gap: 0;
   background: inherit;
 }
@@ -16367,19 +16420,15 @@ body.kb-open .fab {
   text-align: left;
 }
 .dia-pergunta > .icon-btn { width: 44px; height: 44px; border-color: transparent; background: transparent; color: var(--muted); }
-/* O título quebra linha em vez de sumir pela direita (a pergunta do dia pode ser comprida). */
+/* O título quebra linha (CampoQuebra); a pergunta do dia pode ser comprida. */
 .dia-rola > .note-title {
-  resize: none;
-  field-sizing: content;
-  color: inherit;
-  font-family: inherit;
+  padding: 4px 0;
   line-height: 1.3;
-  overflow-wrap: anywhere;
 }
 .dia-resumo {
   width: 100%;
   min-height: 40px;
-  padding: 0;
+  padding: 8px 0;
   border: 0;
   outline: none;
   background: none;
@@ -16815,9 +16864,6 @@ button.set-row + button.set-row {
   text-align: left;
   cursor: pointer;
 }
-.st-menu-row.st-danger {
-  color: var(--red-text);
-}
 .st-days-pick {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -16904,7 +16950,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   .tabbar.split {
     --piece: 58px;
     --round: 50%;
-    inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+    inset: auto 12px calc(12px + var(--pe)) 12px;
     height: auto;
     padding: 0;
     display: flex;
@@ -17119,7 +17165,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
 .sheet-backdrop.pop:has(.quick-list) .sheet {
   width: min(270px, 100%);
   /* Cabe o menu mais comprido (Corpo e mente) sem rolar, quando a tela deixa. */
-  max-height: min(100vh - var(--pop-bottom, 96px) - 64px, 620px);
+  max-height: min(var(--tela, 100vh) - var(--pop-bottom, 96px) - 64px, 620px);
   border: 1px solid var(--border);
   border-radius: 28px;
   background: var(--surface);
@@ -17399,7 +17445,7 @@ body[data-coach='tools'] .tabbar .tb-mid a:not(.center) .tb-pill {
 .fo-pill {
   position: fixed;
   right: 12px;
-  top: calc(env(safe-area-inset-top) + 64px);
+  top: calc(var(--sat) + 64px);
   z-index: 60;
   display: flex;
   align-items: center;
@@ -17810,7 +17856,7 @@ body[data-coach='plus'] .tabbar .tb-plus .icon {
   -webkit-backdrop-filter: blur(18px);
   touch-action: none;
   user-select: none;
-  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--sat) 0 env(safe-area-inset-bottom, 0px);
 }
 .mj-wins.anim,
 .mj-wins.anim .mj-strip {
@@ -18741,7 +18787,7 @@ body.notices-open .topbar.hidden {
   bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(env(safe-area-inset-top) + 14px) 12px env(safe-area-inset-bottom);
+  padding: calc(var(--sat) + 14px) 12px env(safe-area-inset-bottom);
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 0;
@@ -18826,6 +18872,10 @@ body.notices-open .topbar.hidden {
   font-weight: 600;
   background: linear-gradient(90deg, var(--green) 50%, var(--raised-2) 50%);
 }
+/* C57: só enquanto o aviso anda; parado, o verde vazava por trás dos cantos redondos. */
+.nc-swipe:not(.slide) .nc-under {
+  display: none;
+}
 .nc-under-done {
   display: flex;
   align-items: center;
@@ -18907,6 +18957,11 @@ body.notices-open .topbar.hidden {
 .nc-act.no {
   color: var(--muted);
   border-color: var(--border-strong);
+}
+.nc-toque .nc-act.edit {
+  color: var(--text);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .nc-foot {
   display: flex;
@@ -19312,7 +19367,7 @@ body:not(.no-glass) .mj-wins {
 .meta-bank-list .row { align-items: center; gap: 8px; }
 .meta-bank-list .row-title { white-space: normal; overflow: visible; text-overflow: clip; }
 .meta-prop .chips.wrap .chip-btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
-.meta-bank-main { all: unset; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer; }
+.meta-bank-main { all: unset; position: relative; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer; }
 .meta-bank-list .row.on .row-title { color: var(--accent); }
 .meta-bank .iv-body > .chips { margin: 10px 0 4px; }
 .meta-month-sug { margin-top: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
@@ -19598,7 +19653,7 @@ body:not(.no-glass) .mj-wins {
     transform: none;
   }
   .bars-hidden:has(> .tabbar.split) .market-add {
-    top: 64px;
+    top: calc(64px + var(--topo));
   }
   .tabbar.split.hidden {
     transform: none;
@@ -19879,10 +19934,19 @@ body:not(.no-glass) .mj-wins {
   overflow-wrap: anywhere;
 }
 .wd-P .wd-big { font-size: 1.35rem; }
+.wd-big.cabe { font-size: calc(1.55rem * var(--cabe, 1)); white-space: nowrap; }
+.wd-P .wd-big.cabe { font-size: calc(1.35rem * var(--cabe, 1)); }
 .wd-big small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .wd-big.red, .wd .red { color: var(--red-text); }
 .wd-title { font-weight: 700; font-size: 1rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .wd-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+/* C51 e C56: sem altura para tudo (celular pequeno), nenhuma letra sai cortada no meio: `data-aperto` (`widgetUi.tsx`) deixa o texto
+   de apoio numa linha com "…" e, se ainda faltar, o título também. */
+:is(.wd-P, .wd-estudos) :is(.wd-title, .wd-meta, .wd-bar) { flex: none; }
+.wd[data-aperto] .wd-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd[data-aperto] { gap: 2px; }
+.wd[data-aperto] .wd-btns { padding-top: 2px; }
+.wd[data-aperto='2'] .wd-title { -webkit-line-clamp: 1; }
 /* N20C: Leitura do dia (texto do dia do Crescer). */
 .wd-P.wd-today .wd-title { -webkit-line-clamp: 4; }
 .wd-P.wd-today .wd-meta { margin-top: auto; }
@@ -20522,7 +20586,7 @@ body:not(.no-glass) .mj-wins {
 .wd-moods.compact { gap: 2px; }
 .wd-moods.compact button { min-height: 36px; border-radius: 10px; }
 .wd-moods.compact button span { font-size: 1.05rem; }
-.wd-moods button small { font-size: 0.62rem; color: var(--muted); }
+.wd-moods button small { font-size: 0.65rem; color: var(--muted); }
 .wd-moods button.on { background: var(--accent); }
 .wd-moods button.on small { color: #000; }
 .wd-moodnow { font-size: 2.2rem; line-height: 1; flex: none; }
@@ -20992,7 +21056,7 @@ body:not(.no-glass) .mj-wins {
   position: absolute;
   top: 8px;
   left: 12px;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   opacity: 0.75;
@@ -21059,7 +21123,7 @@ body:not(.no-glass) .mj-wins {
 }
 
 .fullscreen.bk-reader {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--sat);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .fullscreen.bk-reader > * {
@@ -22102,6 +22166,9 @@ body.bar-labels .voz-plus {
 .esc-aviso p {
   margin: 0;
 }
+.esc-aviso.dica {
+  background: var(--accent-soft);
+}
 .sheet:has(.esc-line) .sheet-body {
   gap: 10px;
 }
@@ -22158,23 +22225,7 @@ body.bar-labels .voz-plus {
   font-weight: 600;
 }
 
-/* M5: "Só este dia" ou "Este e os próximos", e a marca de que repete. */
-.scope-opts {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.scope-opts .btn {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 16px;
-  text-align: left;
-  white-space: normal;
-}
-.scope-opts .small {
-  font-weight: 400;
-}
+/* M5: a marca de que o compromisso repete. */
 .event-repeat {
   display: inline-flex;
   vertical-align: middle;
@@ -22186,6 +22237,29 @@ body.bar-labels .voz-plus {
   gap: 4px;
 }
 
+/* C55: coluna estreita (computador com os dois lados abertos, celular pequeno): no P, cada botão tem a largura do seu texto. */
+@container (max-width: 350px) or ((min-width: 560px) and (max-width: 770px)) or ((min-width: 980px) and (max-width: 1070px)) {
+  .wslot.size-P .wd-P .wd-btns {
+    gap: 4px;
+  }
+  .wslot.size-P .wd-P .wd-btns button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 0.75rem;
+  }
+}
+.wslot.size-P .wd-P[aria-label^='Jornada'] .wd-meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex: none;
+}
+@container (max-width: 350px) {
+  .wslot.size-P .wd-P[aria-label^='Jornada'] .wd-meta {
+    -webkit-line-clamp: 2;
+  }
+}
 /* ---------- E88 (partes 1 e 2) + E87: telas grandes (prévia docs/previas/e88-telas-grandes.png) ---------- */
 /* A altura mínima deixa o celular deitado como estava. */
 @media (min-width: 700px) and (min-height: 500px) {
@@ -22193,6 +22267,8 @@ body.bar-labels .voz-plus {
   @container (min-width: 560px) {
     .wgrid:not(.wadd-list) {
       --cols: 4;
+      /* C52: com o menu e as Notificações abertos a coluna fica estreita; a altura nunca fica menor que a do celular. */
+      --cell: max(184px, calc((100cqw - (var(--cols) - 1) * 12px) / var(--cols)));
     }
     .wgrid:not(.wadd-list) > .wslot.fixed.size-G {
       grid-row: span 2;
@@ -22285,7 +22361,7 @@ body.bar-labels .voz-plus {
   .quick > .quick-head {
     padding-top: 14px;
   }
-  /* E91: Notificações expandidas: a coluna inteira, com Sempre à vista numa linha embaixo. */
+  /* E106: Sempre à vista recolhida numa linha embaixo; as Notificações ficam com a coluna. */
   .quick.tall > .ncol {
     flex: 1;
     max-height: none;
@@ -22330,6 +22406,22 @@ body.bar-labels .voz-plus {
   margin-right: auto;
   font-size: 1.05rem;
   font-weight: 700;
+}
+/* E106: Notificações recolhidas numa linha, com o número ao lado do nome. */
+.ncol.folded .ncol-head {
+  padding-bottom: 16px;
+}
+.ncol.folded h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.ncol.folded .bell-badge {
+  position: static;
+  border: 0;
 }
 .ncol .nc-list {
   min-height: 0;
@@ -22603,7 +22695,7 @@ body.bar-labels .voz-plus {
   align-items: center;
   justify-content: center;
   gap: clamp(16px, 4vh, 36px);
-  padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+  padding: calc(16px + var(--sat)) 20px calc(16px + env(safe-area-inset-bottom));
 }
 .pin-lock .pin-page {
   min-height: 100%;
@@ -22792,6 +22884,134 @@ body.bar-labels .voz-plus {
   overflow-wrap: anywhere;
 }
 .list-grid .row-meta { display: block; overflow-wrap: anywhere; }
+
+/* E103: Contas, Cartões, Caixinhas, Listas, Grandes, Ciclos e Vagas em grade de 2 por linha (escolha no ⋮) */
+.cards-grid,
+.cards-list.as-grid,
+.lcards.as-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cards-grid > *,
+.cards-list.as-grid > *,
+.lcards.as-grid > * {
+  min-width: 0;
+  margin: 0;
+}
+/* Contas: o saldo embaixo do nome */
+.list-grid .row > .amount {
+  order: 2;
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+  font-size: calc(1rem * var(--cabe, 1)); /* C51: valor sempre numa linha, com a letra menor só quando não cabe */
+  white-space: nowrap;
+}
+/* Grandes: prazo e prioridade um embaixo do outro */
+.list-grid .big-goal .row-body > * { display: block; }
+/* Cartões: o cartão pequeno em cima, valor e vencimento embaixo */
+.cards-list.as-grid .card-tile {
+  gap: 10px;
+  padding: 10px;
+}
+.cards-list.as-grid .credit-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.cards-list.as-grid .cc-top .icon,
+.cards-list.as-grid .cc-bottom > span:first-child { display: none; }
+.cards-list.as-grid .credit-card .chip {
+  width: 22px;
+  height: 16px;
+  border-radius: 4px;
+}
+.cards-list.as-grid .credit-card .cc-name {
+  display: -webkit-box; /* C51: nome comprido em até 3 linhas, sem sair do cartão */
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: auto;
+  padding-right: 30px;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  text-align: left;
+}
+.cards-list.as-grid .cc-bottom {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+}
+.cards-list.as-grid .brand-dots span {
+  width: 13px;
+  height: 13px;
+}
+.cards-list.as-grid .brand-dots span + span { margin-left: -5px; }
+.tile-main {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-width: 0;
+}
+.tile-main strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cards-list.as-grid .card-tile > .pill { align-self: flex-start; }
+.cards-list.as-grid .card-tile > .progress { margin-top: auto; }
+/* Caixinhas */
+.cards-grid .box-card {
+  gap: 8px;
+  padding: 14px;
+}
+.cards-grid .box-head { align-items: baseline; }
+.cards-grid .box-head strong { overflow-wrap: anywhere; }
+.cards-grid .box-amount {
+  flex-direction: column;
+  gap: 0;
+}
+.cards-grid .box-amount .value { font-size: 1.1rem; }
+.cards-grid .box-card > .pill {
+  align-self: flex-start;
+  margin-top: auto;
+}
+/* Listas: ícone em cima */
+.lcards.as-grid .lcard {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.lcards.as-grid .lcard > :first-child { align-self: flex-start; }
+.lcards.as-grid .lcard-body strong {
+  overflow-wrap: anywhere;
+}
+.lcards.as-grid .lcard-body .progress { margin-top: auto; }
+/* Ciclos */
+.list-grid > li > .st-cycle-row,
+.list-grid > li:last-child > .st-cycle-row {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.list-grid .st-cycle-row > .pill { align-self: flex-start; }
+/* Vagas: etapa em cima, próximo passo no pé */
+.cards-grid .job-card { padding: 12px; }
+.cards-grid .job-top {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.cards-grid .job-name .row-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cards-grid .job-next {
+  margin-top: auto;
+  font-size: 0.8rem;
+}
 
 /* ---------- M34: Filmes e séries (Listas) ---------- */
 .fab.wt-fab {
@@ -23410,11 +23630,11 @@ body.bar-labels .voz-plus {
 /* Tablet em pé: abaixo da barra de cima e acima da barra de baixo. */
 @media (max-width: 899.98px) {
   .nbx-side {
-    top: 68px;
+    top: calc(68px + var(--topo));
     max-height: calc(100vh - var(--nbx-y, 68px) - max(var(--tabbar-h) + 40px, var(--nbx-end, 0px)));
   }
   .nbx-float {
-    bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabbar-h) + 24px + var(--pe));
   }
   body:has(.ed.editing) .nbx-float {
     display: none;
@@ -23422,13 +23642,13 @@ body.bar-labels .voz-plus {
 }
 
 /* ---------- E93 parte 2: dedo no tablet e teclado no computador (26/12) ---------- */
-/* `html.tablet` = tela grande usada com o dedo (`src/toque.ts`). Com mouse e no celular, nada disto vale.
+/* `html.tablet` = tela grande usada com o dedo; `html.celular` = celular (E105; `src/toque.ts`). Com mouse, nada disto vale.
    O desenho não muda de tamanho: uma camada invisível leva a área de toque de cada botão a pelo menos 44 px.
    O `:where` deixa a regra sem força: qualquer `position` ou `::after` próprio do botão ganha dela. */
-:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-'])) {
+:where(html.tablet, html.celular) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-'])) {
   position: relative;
 }
-:where(html.tablet) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-']))::after {
+:where(html.tablet, html.celular) :where(button, [role='button'], a.btn, a.link, a.brand, a.side-gear, a.icon-btn, a.muted.small, .crumbs a, .crumb-up, .check-line):where(:not(.setup-switch, .wslot-x, .credit-card, [class^='jn-'], [class*=' jn-']))::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -23436,6 +23656,20 @@ body.bar-labels .voz-plus {
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+/* E105, só no celular: nada muda de tamanho nem de lugar. Fora da camada, o que já é grande (barra de baixo) ou a cortaria (fichas que rolam);
+   com vizinho colado, ela só cresce para o lado livre, para não tomar o toque dele. */
+:where(html.celular) :where(.tabbar) :is(button, a) {
+  position: static;
+}
+html.celular :is(.chip-btn, .tabbar button, .tabbar a, .nc-limpa)::after {
+  content: none;
+}
+html.celular .row-actions > *::after {
+  width: 100%;
+}
+html.celular .jn-notice-btns > *::after {
+  height: 100%;
 }
 /* Campo não aceita camada: cresce. */
 :where(html.tablet) :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, .search, .set-search) {
@@ -23464,7 +23698,7 @@ html.tablet .nc-sect {
 html.tablet .wd-head span:has(> .wd-seg) {
   overflow: visible;
 }
-html.tablet .topbar-title {
+:is(html.tablet, html.celular) .topbar-title {
   padding-block: 10px;
   margin-block: -10px;
 }
@@ -23515,7 +23749,7 @@ html.tablet .so-mouse {
 @media (min-width: 900px) and (min-height: 500px), (min-width: 1000px) {
   .fullscreen {
     --fs-x: max(28px, calc((100% - 1160px) / 2));
-    --fs-top: calc(76px + env(safe-area-inset-top));
+    --fs-top: calc(76px + var(--sat));
     --fs-bot: calc(28px + env(safe-area-inset-bottom));
   }
   .practice > .pr-top {
@@ -23992,7 +24226,7 @@ body.glass-vidro .sticky-head.stuck::before {
     position: fixed;
     z-index: 11;
     inset: 0 0 auto;
-    height: 104px;
+    height: calc(104px + var(--topo));
     pointer-events: none;
   }
   body.glass-vidro .topo-borra::before,
@@ -24027,7 +24261,7 @@ body.glass-vidro .sticky-head.stuck::before {
     box-shadow: none;
   }
   body.glass-vidro .bars-hidden:not(:has(> .tabbar.split)) > .topo-borra {
-    height: 56px;
+    height: calc(56px + var(--topo));
   }
   /* Nota em tela cheia: não há barra de cima. */
   body.note-full:not(.note-grow) .topo-borra {
@@ -24037,7 +24271,7 @@ body.glass-vidro .sticky-head.stuck::before {
   /* Barra de cima em peças encaixadas: ‹ | nível de cima | tela · · · sino | ⋮ */
   body.glass-vidro .topbar {
     gap: 3px;
-    padding: 8px 12px 0;
+    padding: calc(8px + var(--topo)) 12px 0;
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -24336,9 +24570,9 @@ body.glass-vidro .pull-shade {
   background: rgb(0 0 0 / 0.3);
 }
 body.glass-vidro .pull-drawer {
-  --gaveta-folga: max(8px, env(safe-area-inset-bottom, 0px));
+  --gaveta-folga: var(--folga-jan, max(8px, env(safe-area-inset-bottom, 0px)));
   bottom: var(--gaveta-folga);
-  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px - var(--gaveta-folga)));
+  max-height: min(94dvh, calc(var(--tela, 100dvh) - env(safe-area-inset-top, 0px) - 12px - var(--gaveta-folga)));
   padding-bottom: 0;
   border-radius: 30px;
 }
@@ -24617,9 +24851,6 @@ body .notice-center.nc-vidro {
   box-shadow: inset 0 0 0 1px var(--v-av-linha), inset 0 1px 0 var(--v-av-topo);
   opacity: 0;
   pointer-events: none;
-}
-.nc-vidro .nc-swipe:not(.slide) .nc-under {
-  display: none;
 }
 
 /* Grupo recolhido: os 3 primeiros em uma linha cada, o número no canto do ícone e a ponta das peças de trás. */
@@ -25041,9 +25272,9 @@ body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) .btn:not(.pr
 }
 @media (max-width: 699px) {
   body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet {
-    --folga: max(8px, env(safe-area-inset-bottom, 0px));
+    --folga: var(--folga-jan, max(8px, env(safe-area-inset-bottom, 0px)));
     width: calc(100% - 16px);
-    max-height: calc(94vh - var(--folga));
+    max-height: calc(var(--jan-alto, 94vh) - var(--folga));
     margin-bottom: var(--folga);
   }
   body.glass-vidro .sheet-backdrop:not(.firme, .pop:has(.quick-list)) > .sheet:has(.esc-line) {
@@ -25368,10 +25599,155 @@ body.glass-vidro .sticky-head .segmented.solta .seg-trilho > .on {
   transform-origin: 0 0;
   color: var(--accent-text);
 }
-.seg-lupa span {
+.seg-lupa > span {
   position: absolute;
   top: 0;
   display: grid;
   place-items: center;
   white-space: nowrap;
+}
+
+/* ---------- E102: a mesma pílula na barra de baixo (31/12), só no Vidro e no celular ----------
+   `src/BarraMeio.tsx`. A escolhida é a pílula: saem o quadradinho e o contorno fixo da casa do módulo. */
+.tb-mid.solta {
+  --seg-r: 999px;
+}
+.tabbar.split.shape-quase .tb-mid.solta {
+  --seg-r: calc(var(--piece) * 0.34 - 6px);
+}
+.tabbar.split .tb-mid.solta {
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tb-mid.solta .seg-trilho {
+  height: 100%;
+  gap: 0;
+  border-radius: inherit;
+  overflow: visible;
+}
+.tb-mid.solta .seg-trilho > .active {
+  cursor: grab;
+}
+.tb-mid.solta .seg-camada {
+  clip-path: inset(0 round var(--seg-r));
+}
+.tb-mid.solta[data-mao] .seg-camada {
+  clip-path: none;
+}
+.tb-mid.solta .seg-pilula {
+  border-radius: var(--seg-r);
+}
+.tb-mid.solta .seg-lupa a.tb {
+  position: absolute;
+  top: 0;
+  flex: none;
+}
+body .tabbar.split .tb-mid.solta a.tb {
+  -webkit-user-drag: none;
+}
+body:not(.bar-flat) .tabbar.split .tb-mid.solta a.tb .tb-pill {
+  background: none;
+  box-shadow: none;
+}
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-trilho a.tb,
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-trilho a.tb .tb-label {
+  color: var(--v-ink);
+}
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-lupa a.tb,
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-lupa a.tb .tb-label {
+  color: var(--accent-text);
+}
+/* C51: o canto redondo da pílula comia as pontas do nome ("orpo e ment"). Parada, o nome é o de baixo, inteiro, por cima dela
+   (a faixa dos nomes, 23 px, não some sob a pílula); na mão, vale a lente. */
+body.bar-labels .tabbar.split .tb-mid.solta:not([data-mao]) .seg-trilho {
+  border-radius: 0; /* senão a máscara segue o canto da barra e corta a última letra */
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a), transparent var(--b), #000 var(--b)), linear-gradient(0deg, #000 23px, transparent 23px);
+  mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a), transparent var(--b), #000 var(--b)), linear-gradient(0deg, #000 23px, transparent 23px);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+body.bar-labels .tabbar.split .tb-mid.solta:not([data-mao]) .seg-lupa .tb-label {
+  visibility: hidden;
+}
+body.glass-vidro .tabbar.split .tb-mid.solta:not([data-mao]) .seg-trilho a.tb.active .tb-label {
+  color: var(--accent-text);
+}
+/* No Flat, a pílula já marca o aberto: sem o pontinho. */
+body.bar-flat .tabbar.split .tb-mid.solta .tb-pill::after {
+  display: none;
+}
+.tb-mid.solta > .tb-tip {
+  z-index: 3;
+}
+.tb-mid.solta > .tb-tip.soltou {
+  animation: tb-nome 1s ease both;
+}
+/* Com os nomes ligados na barra, o nome já está à vista. */
+body.bar-labels .tb-mid.solta > .tb-tip.soltou {
+  display: none;
+}
+@keyframes tb-nome {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-mid.solta > .tb-tip.soltou {
+    animation: none;
+  }
+}
+
+/* ---------- E101 parte 2: só no iPhone e no iPad (`html.ios`, `src/iphone.ts`) ---------- */
+html.ios {
+  /* A barra de cima encostava na hora, e o iPhone embaça essa faixa. */
+  --topo: 10px;
+  --sat: calc(env(safe-area-inset-top, 0px) + var(--topo));
+  --pe: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));
+  --folga-jan: calc(8px + var(--pe));
+  /* A janela mede o que está à vista: o `vh` do iPhone conta a faixa da hora, e o teclado não encolhe a página. */
+  --jan-alto: min(94%, calc(var(--vvh, var(--tela, 94vh)) - 12px));
+}
+/* Sem o elástico: a página não desce junto com o menu nem com a janela. */
+html.ios,
+html.ios body,
+html.ios :is(.sheet-body, .pull-body, .iv-body) {
+  overscroll-behavior-y: none;
+}
+html.ios .sheet-backdrop {
+  padding-bottom: var(--kb, 0px);
+}
+html.ios .fullscreen {
+  bottom: var(--kb, 0px);
+}
+html.ios .pull-shade {
+  touch-action: none;
+}
+html.ios body.kb-open {
+  --folga-jan: 8px;
+}
+html.ios body.kb-open .sheet-foot {
+  padding-bottom: 12px;
+}
+/* Data e horário: a largura do iPhone passava do formulário. */
+html.ios :is(input[type='date'], input[type='time'], input[type='month'], input[type='datetime-local']).input {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  text-align: left;
+}
+html.ios input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
 }

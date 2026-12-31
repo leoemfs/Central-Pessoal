@@ -6,7 +6,7 @@ import { go, useSubAction } from '../router';
 import type { AppData, BlockMark, DayModel, Habit, NightOption, RoutineBlock } from '../types';
 import { formatLongDate, todayISO, uid, WEEKDAYS } from '../utils';
 import { MenuList, useMenuList, type MenuRow } from '../PageMenu';
-import { ask, Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
+import { afterClose, ask, Empty, Field, Icon, notify, PageHeader, Pill, RemindToggle, Segmented, Sheet, type IconName } from '../ui';
 import { SelectInput } from '../SelectField';
 import { LINK_OPTIONS } from '../practices';
 import { cleanDays } from '../habits';
@@ -122,7 +122,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const { data, update } = useStore();
   const today = todayISO();
   const now = useNow();
-  const pop = useMenuList<'modelo'>();
+  const pop = useMenuList<'modelo' | 'bloco'>();
   /** Escolher um modelo no menu: marca o de hoje e troca. */
   const modelRow = (id: string) => ({ on: modelIdFor(r, today) === id, run: () => (update(setToday(today, id)), pop.close()) });
   const r = data.rotinas;
@@ -133,7 +133,27 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
   const during = habitsDuringDay(data.habits, r, today);
   const changed = today in r.overrides;
   const count = dayCount(r, today);
+  /** O bloco tocado na linha do dia (menu pequeno, E95 parte 3). */
   const [open, setOpen] = useState<DayBlock | null>(null);
+  /** Começar, Feito e Pulei (Pulei não aparece em bloco livre: tempo livre nunca é falha). Marcado: Desfazer. */
+  function blockRows(b: DayBlock): MenuRow[] {
+    const mark = markOf(r, today, b.id);
+    const a = blockAction(b);
+    const did = (label: string, icon: IconName, m: BlockMark | undefined): MenuRow => ({ icon, label, run: () => (pop.close(), update(markBlock(today, b, m))) });
+    const about = [isFreeBlock(b) && 'Tempo livre nunca é falha.', isOptional(r, today, b) && 'Opcional no começo leve.'].filter(Boolean).join(' ');
+    return [
+      { title: `${blockWhen(b)} · ${mark === 'feito' ? 'Feito' : mark === 'pulei' ? 'Pulei' : blockLinkLabel(b.link, data)}` },
+      ...(about ? [{ text: about }] : []),
+      ...(mark
+        ? [did('Desfazer', 'undo', undefined)]
+        : [
+            ...(a.to ? [{ icon: (a.label === 'Começar' ? 'play' : 'listChecks') as IconName, label: a.label, run: () => (pop.close(), afterClose(() => go(a.to))) }] : []),
+            did('Feito', 'check', 'feito'),
+            ...(isFreeBlock(b) ? [] : [did('Pulei', 'x', 'pulei')]),
+          ]),
+      ...(b.moved ? [{ icon: 'clock' as IconName, label: 'Voltar ao horário', end: b.moved.start, run: () => (pop.close(), update(unadjustBlock(today, b.id))) }] : []),
+    ];
+  }
   // M54.5: blocos de fora (Agenda, Saúde, Carreira) e conflitos com Ajustar.
   const outside = skipped || model?.id === FREE_ID ? [] : outsideFor(data, today);
   const conflicts = conflictsFor(blocks, outside, r.marks[today]);
@@ -302,7 +322,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                       {b.start}
                       <span className="muted small">{b.end}</span>
                     </span>
-                    <button type="button" className="row-body routine-open" onClick={() => setOpen(b)} aria-label={`${b.name}: opções`}>
+                    <button type="button" className="row-body routine-open" aria-haspopup="menu" onClick={(e) => (setOpen(b), pop.open(e.currentTarget, 'bloco'))} aria-label={`${b.name}: opções`}>
                       <span className="row-title">{b.name}</span>
                       <span className="row-meta">
                         {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
@@ -343,7 +363,7 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
                     return (
                       <li key={`${b.from}-${b.id}`} className={`row routine-block routine-flex${mark ? ` is-${mark}` : ''}${isOptional(r, today, b) ? ' optional' : ''}`} style={{ borderLeftColor: b.color }}>
                         <span className="tabular routine-time muted small">sem hora</span>
-                        <button type="button" className="row-body routine-open" onClick={() => setOpen(b)} aria-label={`${b.name}: opções`}>
+                        <button type="button" className="row-body routine-open" aria-haspopup="menu" onClick={(e) => (setOpen(b), pop.open(e.currentTarget, 'bloco'))} aria-label={`${b.name}: opções`}>
                           <span className="row-title">{b.name}</span>
                           <span className="row-meta">
                             {mark === 'feito' ? '✓ Feito · ' : mark === 'pulei' ? 'Pulei · ' : ''}
@@ -445,27 +465,9 @@ function TodayTab({ onEdit }: { onEdit: (m: DayModel) => void }) {
         </Sheet>
       )}
 
-      {open && (
-        <Sheet title={open.name} onClose={() => setOpen(null)}>
-          <p className="muted small">
-            <span className="tabular">{blockWhen(open)}</span> · {blockLinkLabel(open.link, data)}
-            {isFreeBlock(open) ? ' · tempo livre nunca é falha' : ''}
-            {isOptional(r, today, open) ? ' · opcional no começo leve' : ''}
-            {open.moved ? ` · no modelo: ${open.moved.start} a ${open.moved.end}` : ''}
-          </p>
-          <div className="btn-row" onClick={() => setOpen(null)}>
-            {!markOf(r, today, open.id) && <BlockButton b={open} day={today} />}
-            <MarkButtons b={open} day={today} mark={markOf(r, today, open.id)} />
-            {open.moved && (
-              <button type="button" className="btn small ghost" onClick={() => update(unadjustBlock(today, open.id))}>
-                Voltar ao horário do modelo
-              </button>
-            )}
-          </div>
-        </Sheet>
-      )}
+      {pop.menu?.view === 'bloco' && open && <MenuList anchor={pop.menu.at} view="bloco" label={open.name} rows={blockRows(open)} onClose={pop.dismiss} />}
 
-      {pop.menu && (
+      {pop.menu?.view === 'modelo' && (
         <MenuList
           anchor={pop.menu.at}
           view="modelo"
@@ -578,34 +580,6 @@ export function BlockButton({ b, day, primary = true }: { b: RoutineBlock; day: 
     <button type="button" className={cls} onClick={() => update(markBlock(day, b, 'feito'))} aria-label={`Marcar feito: ${b.name}`}>
       <Icon name="check" size={14} /> {a.label}
     </button>
-  );
-}
-
-/** Feito ✓ e Pulei (Pulei não aparece em bloco livre: tempo livre nunca é falha). Marcado: mostra a situação e Desfazer. */
-function MarkButtons({ b, day, mark }: { b: RoutineBlock; day: string; mark: BlockMark | undefined }) {
-  const { update } = useStore();
-  if (mark)
-    return (
-      <>
-        <Pill tone={mark === 'feito' ? 'green' : 'gray'}>{mark === 'feito' ? '✓ Feito' : 'Pulei'}</Pill>
-        <button type="button" className="btn small ghost" onClick={() => update(markBlock(day, b, undefined))}>
-          Desfazer
-        </button>
-      </>
-    );
-  return (
-    <>
-      {blockAction(b).to && (
-        <button type="button" className="btn small" onClick={() => update(markBlock(day, b, 'feito'))} aria-label={`Feito: ${b.name}`}>
-          <Icon name="check" size={14} /> Feito
-        </button>
-      )}
-      {!isFreeBlock(b) && (
-        <button type="button" className="btn small ghost" onClick={() => update(markBlock(day, b, 'pulei'))} aria-label={`Pulei: ${b.name}`}>
-          Pulei
-        </button>
-      )}
-    </>
   );
 }
 
