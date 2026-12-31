@@ -502,8 +502,8 @@ export interface Settings {
   /** E74: no computador, menu lateral e coluna "Sempre à vista" recolhidos em faixas de ícones. */
   menuCollapsed: boolean;
   sideCollapsed: boolean;
-  /** E91: Notificações ocupando a coluna da direita inteira (Sempre à vista vira uma linha embaixo). */
-  noticesTall: boolean;
+  /** E106: parte recolhida numa linha na coluna da direita: as Notificações, os cartões de Sempre à vista ou nenhuma. */
+  sideFold: 'nenhuma' | 'avisos' | 'cartoes';
   /** E87: no tablet deitado (1000 a 1279 px) só cabe uma coluna aberta por vez: as notificações, o menu ou nenhuma. */
   midPanel: 'avisos' | 'menu' | 'nenhum';
   /** M78: índice do Notebook recolhido no computador (vira o botão "Índice"). */

@@ -82,10 +82,17 @@ test('E74: menu e coluna abertos por padrão; escolha guardada', () => {
   const d = normalize({});
   assert.equal(d.settings.menuCollapsed, false);
   assert.equal(d.settings.sideCollapsed, false);
-  assert.equal(d.settings.noticesTall, false);
-  assert.equal(normalize({ settings: { noticesTall: true } }).settings.noticesTall, true);
   const s = normalize({ settings: { menuCollapsed: true, sideCollapsed: true } }).settings;
   assert.equal(s.menuCollapsed && s.sideCollapsed, true);
+});
+
+test('E106: uma parte da coluna recolhida por vez; a escolha antiga do E91 continua valendo', () => {
+  assert.equal(normalize({}).settings.sideFold, 'nenhuma');
+  assert.equal(normalize({ settings: { sideFold: 'avisos' } }).settings.sideFold, 'avisos');
+  assert.equal(normalize({ settings: { sideFold: 'xx' } }).settings.sideFold, 'nenhuma');
+  assert.equal(normalize({ settings: { noticesTall: true } }).settings.sideFold, 'cartoes');
+  // Depois de escolher de novo, a escolha nova manda.
+  assert.equal(normalize({ settings: { noticesTall: true, sideFold: 'nenhuma' } }).settings.sideFold, 'nenhuma');
 });
 
 test('E87: no tablet deitado, uma coluna aberta por vez; notificações por padrão', () => {

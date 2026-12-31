@@ -5,6 +5,9 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.400.0', date: '31/12', items: [
+    '**Recolher as Notificações no computador:** na coluna da direita, cada parte tem a **sua seta**. Recolhida, **Notificações** vira uma linha com o número de avisos, e **Sempre à vista** fica com o espaço todo; e vice-versa. O **»** continua recolhendo a coluna inteira, e o app lembra a sua escolha.',
+  ] },
   { version: '0.399.1', date: '31/12', items: [
     '**Cartões pequenos (P) do Início:** em telas estreitas, o texto dos botões cabe inteiro, e o **valor em dinheiro** fica numa linha só. No P de **Estudos hoje**, com revisões, os botões são **Abrir** e **Revisar**.',
   ] },

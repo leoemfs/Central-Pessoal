@@ -22391,7 +22391,7 @@ body.bar-labels .voz-plus {
   .quick > .quick-head {
     padding-top: 14px;
   }
-  /* E91: Notificações expandidas: a coluna inteira, com Sempre à vista numa linha embaixo. */
+  /* E106: Sempre à vista recolhida numa linha embaixo; as Notificações ficam com a coluna. */
   .quick.tall > .ncol {
     flex: 1;
     max-height: none;
@@ -22436,6 +22436,22 @@ body.bar-labels .voz-plus {
   margin-right: auto;
   font-size: 1.05rem;
   font-weight: 700;
+}
+/* E106: Notificações recolhidas numa linha, com o número ao lado do nome. */
+.ncol.folded .ncol-head {
+  padding-bottom: 16px;
+}
+.ncol.folded h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.ncol.folded .bell-badge {
+  position: static;
+  border: 0;
 }
 .ncol .nc-list {
   min-height: 0;
