@@ -38,6 +38,24 @@ export function placeCols(items: ColItem[], gap: number, keep?: ColSpot['col'][]
   return { spots, height: Math.max(0, Math.max(end[0], end[1]) - gap) };
 }
 
+/**
+ * E108: a lista comprida da tela desce para baixo dos cartões pequenos do mesmo trecho (o trecho acaba no próximo item da largura toda).
+ * Devolve a ordem de colocar os itens; a ordem no código (a do celular) não muda.
+ */
+export function sinkLists(full: boolean[], list: boolean[]): number[] {
+  const out: number[] = [];
+  let held: number[] = [];
+  full.forEach((f, i) => {
+    if (list[i]) return void held.push(i);
+    if (f) {
+      out.push(...held);
+      held = [];
+    }
+    out.push(i);
+  });
+  return [...out, ...held];
+}
+
 /** Título de parte e nota de apoio (`head`) andam colados ao cartão que vem depois: cada grupo ocupa um lugar só (E89). */
 export function groupHeads(head: boolean[]): number[][] {
   const out: number[][] = [];

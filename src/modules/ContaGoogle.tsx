@@ -235,7 +235,8 @@ export function CalendarPage() {
         </button>
       </div>
 
-      <section className="card">
+      <section className="card" data-lista>
+        <div className="grade-pc">
         {parts.map((p) => (
           <div className="toggle-row" key={p.id}>
             <span className="gcal-dot" style={{ background: KINDS[p.kind].color }} aria-hidden />
@@ -246,6 +247,7 @@ export function CalendarPage() {
             <Toggle checked={g[p.id]} onChange={(v) => setPart(p.id, v)} label={p.label} />
           </div>
         ))}
+        </div>
         {sum.rotina.count > 0 && (
           <p className="muted small" style={{ marginTop: 10 }}>
             Blocos da rotina com 🔔: {line('rotina', 'na hora do bloco')}. Liga e desliga em cada bloco, nas Rotinas.

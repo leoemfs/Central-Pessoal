@@ -1,3 +1,4 @@
+import { paraMouse } from './mouse';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { addDays, formatMoney, formatMonth, mondayOf, monthsOfYear, shortMonth, todayISO, weekLabel } from './utils';
@@ -226,7 +227,15 @@ export function StickyHead({ children }: { children: ReactNode }) {
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
+    // E108: a altura do bloco, para o apoio que acompanha a rolagem parar logo abaixo dele (`.cols-stick`).
+    const main = el.closest<HTMLElement>('main');
+    const size = new ResizeObserver(() => main?.style.setProperty('--cabeca', `${el.offsetHeight}px`));
+    size.observe(el);
+    return () => {
+      window.removeEventListener('scroll', check);
+      size.disconnect();
+      main?.style.removeProperty('--cabeca');
+    };
   }, []);
   return (
     <div ref={ref} className="sticky-head">
@@ -236,7 +245,7 @@ export function StickyHead({ children }: { children: ReactNode }) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="empty">{children}</p>;
+  return <p className="empty">{paraMouse(children)}</p>;
 }
 
 export function Card({ title, action, children, className = '' }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {

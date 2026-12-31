@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { go } from '../router';
 import type { ViewProps } from '../App';
@@ -466,7 +467,7 @@ function QuickClicks() {
     <section className="card">
       <div className="card-head">
         <h2>Cliques rápidos</h2>
-        <span className="muted small">toque para mudar</span>
+        <span className="muted small">{MOUSE ? 'clique' : 'toque'} para mudar</span>
       </div>
       <div className="quick-grid">
         {tiles.map(([k, value]) => (
@@ -659,13 +660,13 @@ export function Voce({ route, tabs }: ViewProps & { tabs?: ReactNode }) {
 
       <AboutCard onOpen={openAbout} />
 
-      <section className="card" id="sugestoes" ref={sugRef}>
+      <section className="card" id="sugestoes" data-lista ref={sugRef}>
         <div className="card-head">
           <h2>Para você</h2>
           <span className="muted small">{used.length + list.length}</span>
         </div>
         {used.length + list.length ? (
-          <div className="sug-list">
+          <div className="sug-list grade-pc">
             {used.map((s) => (
               <SugCard key={s.id} s={s} />
             ))}

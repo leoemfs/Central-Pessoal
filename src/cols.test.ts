@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupHeads, placeCols, widen } from './cols.ts';
+import { groupHeads, placeCols, sinkLists, widen } from './cols.ts';
 
 const card = (h: number) => ({ full: false, h });
 
@@ -46,4 +46,10 @@ test('nada na tela: altura zero', () => {
 test('título e nota andam colados ao cartão seguinte', () => {
   assert.deepEqual(groupHeads([true, false, true, true, false, false, true]), [[0, 1], [2, 3, 4], [5], [6]]);
   assert.deepEqual(groupHeads([]), []);
+});
+
+test('E108: a lista comprida desce para baixo dos cartões pequenos do trecho dela', () => {
+  assert.deepEqual(sinkLists([true, false, false], [true, false, false]), [1, 2, 0]);
+  assert.deepEqual(sinkLists([false, true, false, true], [false, true, false, false]), [0, 2, 1, 3], 'não passa do próximo título');
+  assert.deepEqual(sinkLists([false, true, false], [false, false, false]), [0, 1, 2], 'sem lista, nada muda');
 });

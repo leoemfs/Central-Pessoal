@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { EscreverLinha } from '../EscreverLinha';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type Ref, type RefObject } from 'react';
 import type { ViewProps } from '../App';
@@ -585,7 +586,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
               <button type="submit" className="btn primary small" disabled={!quick.trim()}>Anotar</button>
             </form>
           )}
-          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. Abra ou segure uma para desarquivar.</p>}
+          {mode === 'arquivados' && total > 0 && <p className="muted small notes-hint">Aqui ficam as notas e ideias arquivadas. {MOUSE ? 'Abra uma para desarquivar.' : 'Abra ou segure uma para desarquivar.'}</p>}
           {total === 0 ? (
             <Empty>{emptyText}</Empty>
           ) : (

@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { Cols } from '../Cols';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { usePageMenu } from '../PageMenu';
@@ -366,8 +367,8 @@ export function Ajustes({ route }: ViewProps) {
       <>
         {/* E64 (08/12): só o que aparece no Início. A posição fica no lápis (⋮ › Personalizar cartões, no Início). */}
         <h3 className="set-block" id="aj-cartoes">Widgets do Início</h3>
-        <p className="muted small set-note">Para mudar o lugar, o tamanho e a cor, segure um widget no próprio Início (ou ⋮ › Personalizar). O que pede ação vai para o sino: escolha em <a href="#/ajustes/notificacoes/avisos">Notificações</a>.</p>
-        <div className={`set-group${hit === 'cartoes' ? ' hit' : ''}`}>
+        <p className="muted small set-note">Para mudar o lugar, o tamanho e a cor, {MOUSE ? 'use ⋮ › Personalizar, no Início' : 'segure um widget no próprio Início (ou ⋮ › Personalizar)'}. O que pede ação vai para o sino: escolha em <a href="#/ajustes/notificacoes/avisos">Notificações</a>.</p>
+        <div data-lista className={`set-group duas-pc${hit === 'cartoes' ? ' hit' : ''}`}>
           {homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).map((c) => (
             <SwitchLine
               key={c.id}
@@ -488,7 +489,7 @@ export function Ajustes({ route }: ViewProps) {
       <>
         <section className={`card${hit === 'modulos' ? ' hit' : ''}`} id="aj-modulos">
           <h3 className="pz-title first">Módulos da barra de baixo</h3>
-          <p className="muted small">No Início, os 3 espaços entre a casa e o +. Toque num espaço para escolher o módulo dele. Dentro de um módulo, tocar de novo na casa dele mostra estes 3 para trocar de módulo.</p>
+          <p className="muted small">No Início, os 3 espaços entre a casa e o +. {MOUSE ? 'Clique' : 'Toque'} num espaço para escolher o módulo dele. Dentro de um módulo, {MOUSE ? 'clicar' : 'tocar'} de novo na casa dele mostra estes 3 para trocar de módulo.</p>
           <BarModules />
         </section>
         <div className="set-group">
@@ -508,7 +509,7 @@ export function Ajustes({ route }: ViewProps) {
           </button>
         </section>
         <h3 className="set-block">Barra de baixo</h3>
-        <div className="set-group">
+        <div className="set-group duas-pc" data-lista>
           <Line id="forma" label="Forma da casa e do +" value={data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo'} {...lineProps}>
             <p className="muted small" style={{ marginBottom: 10 }}>Os dois botões das pontas da barra de baixo.</p>
             <Segmented<'redondo' | 'quase'>

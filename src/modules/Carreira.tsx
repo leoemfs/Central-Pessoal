@@ -1,3 +1,4 @@
+import { MOUSE } from '../mouse';
 import { EscreverLinha } from '../EscreverLinha';
 import { useEffect, useState, type ReactNode } from 'react';
 import { webUrl } from '../links';
@@ -217,7 +218,7 @@ export function CarreiraPage({ route }: ViewProps) {
               </div>
             </div>
             <button type="button" className="career-salary" onClick={() => setShowSalary(!showSalary)} aria-label={showSalary ? 'Esconder salário' : 'Mostrar salário'}>
-              <span className="muted small">Salário mensal · toque para {showSalary ? 'esconder' : 'mostrar'}</span>
+              <span className="muted small">Salário mensal · {MOUSE ? 'clique' : 'toque'} para {showSalary ? 'esconder' : 'mostrar'}</span>
               <b>{work.salary ? money(work.salary) : 'Não informado'}</b>
             </button>
           </div>
@@ -376,7 +377,7 @@ export function CarreiraPage({ route }: ViewProps) {
         </section>
       ) },
           { id: 'vagas', label: 'Vagas: próximos passos', node: (
-      <section className="card">
+      <section className="card" data-lista>
         <div className="card-head">
           <h2>Vagas: próximos passos</h2>
           <a className="link" href="#/vagas">
@@ -384,7 +385,7 @@ export function CarreiraPage({ route }: ViewProps) {
           </a>
         </div>
         {pending.length ? (
-          <div className="stack">
+          <div className="stack grade-pc">
             {pending.map((j) => (
               <JobCard key={j.id} j={j} onOpen={() => setOpenId(j.id)} />
             ))}

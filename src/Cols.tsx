@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { groupHeads, placeCols, widen, type ColSpot } from './cols';
+import { groupHeads, placeCols, sinkLists, widen, type ColSpot } from './cols';
 
 const GAP = 16;
 /** Celular, em pé ou deitado, fica de fora. Sem olhar só a altura: o teclado do tablet deitado também a encolhe. */
@@ -34,16 +34,22 @@ function collect(root: HTMLElement, out: HTMLElement[] = []): HTMLElement[] {
  *
  * E93 (parte 3), `apoio`: o conteúdo (texto ou lista principal) à esquerda, com largura de leitura, e o que tiver
  * `data-apoio` à direita. A ordem no código é a do celular; `data-full` fica na largura toda, em cima.
+ * `apoio="pc"`: só do computador e do tablet deitado para cima; no tablet em pé, as 2 colunas de sempre.
+ *
+ * E108, `data-lista`: a lista comprida da tela. Do computador e do tablet deitado para cima, vai na largura toda, embaixo dos
+ * cartões pequenos, e os itens dela se dividem em 2 colunas com `duas-pc` (styles.css).
+ * `pc`: 2 colunas só do computador e do tablet deitado para cima (Diário).
  * `children` pode ser uma função: recebe se as 2 colunas estão valendo, para a tela que separa um cartão em dois.
  */
-export function Cols({ children, min = 700, apoio = false }: { children: ReactNode | ((on: boolean) => ReactNode); min?: number; apoio?: boolean }) {
+export function Cols({ children, min = 700, apoio = false, pc = false }: { children: ReactNode | ((on: boolean) => ReactNode); min?: number; apoio?: boolean | 'pc'; pc?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(false);
   useLayoutEffect(() => {
     const root = ref.current;
     const parent = root?.parentElement;
     if (!root || !parent) return;
-    const mq = window.matchMedia(apoio ? DESK : BIG);
+    const mq = window.matchMedia(apoio === true || pc ? DESK : BIG);
+    const desk = window.matchMedia(DESK);
     let items: HTMLElement[] = [];
     let cols: ColSpot['col'][] = [];
     const clear = (el: HTMLElement) => {
@@ -56,7 +62,9 @@ export function Cols({ children, min = 700, apoio = false }: { children: ReactNo
       const ps = getComputedStyle(parent!);
       const width = parent!.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
       const on = mq.matches && width >= min;
+      const side = apoio === true || (apoio === 'pc' && desk.matches);
       root!.classList.toggle('on', on);
+      root!.classList.toggle('apoio', side);
       setSplit(on);
       const next = on ? collect(root!) : [];
       const same = next.length === items.length && next.every((el, i) => el === items[i]);
@@ -69,17 +77,20 @@ export function Cols({ children, min = 700, apoio = false }: { children: ReactNo
       if (!on) return;
       const heads = items.map((el) => el.matches(HEAD));
       const groups = groupHeads(heads);
+      const lists = groups.map((g) => desk.matches && !side && g.some((i) => items[i].matches('[data-lista]')));
       const pins = groups.map((g) => (items[g[0]].closest('[data-apoio]') ? 1 : 0) as 0 | 1);
       const alone = !pins.includes(1); // sem apoio nenhum na tela, o conteúdo fica com a largura toda
-      const full = apoio
+      const full = side
         ? groups.map((g) => alone || items[g[0]].matches('.editbar, [data-full]'))
-        : widen(groups.map((g) => g.every((i) => heads[i]) || items[g[g.length - 1]].matches(FULL)));
+        : groups.map((g, n) => lists[n] || g.every((i) => heads[i]) || items[g[g.length - 1]].matches(FULL));
+      const order = sinkLists(full, lists);
+      if (!side) widen(order.map((n) => full[n])).forEach((f, k) => (full[order[k]] = f));
       // Primeiro a largura de cada um, depois a altura que ele tem nela.
       groups.forEach((g, n) => {
         for (const i of g) {
           const el = items[i];
           if (full[n]) el.style.gridColumn = '1 / -1';
-          else if (apoio) el.style.gridColumn = String(pins[n] + 1);
+          else if (side) el.style.gridColumn = String(pins[n] + 1);
           else if (!el.style.gridColumn || el.style.gridColumn === '1 / -1') el.style.gridColumn = '1';
         }
       });
@@ -88,7 +99,10 @@ export function Cols({ children, min = 700, apoio = false }: { children: ReactNo
         return Math.ceil(el.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom));
       });
       const tall = (g: number[]) => g.reduce((sum, i) => sum + heights[i], HEAD_GAP * (g.length - 1));
-      const { spots, height } = placeCols(groups.map((g, n) => ({ full: full[n], h: tall(g), pin: apoio ? pins[n] : undefined })), GAP, cols);
+      const placed = placeCols(order.map((n) => ({ full: full[n], h: tall(groups[n]), pin: side ? pins[n] : undefined })), GAP, order.map((n) => cols[n]));
+      const { height } = placed;
+      const spots: ColSpot[] = [];
+      placed.spots.forEach((s, k) => (spots[order[k]] = s));
       cols = spots.map((s) => s.col);
       groups.forEach((g, n) => {
         const { col } = spots[n];
@@ -108,14 +122,16 @@ export function Cols({ children, min = 700, apoio = false }: { children: ReactNo
     const changes = new MutationObserver(layout);
     changes.observe(root, { childList: true, subtree: true });
     mq.addEventListener('change', layout);
+    desk.addEventListener('change', layout);
     return () => {
       sizes.disconnect();
       changes.disconnect();
       mq.removeEventListener('change', layout);
+      desk.removeEventListener('change', layout);
     };
-  }, [min, apoio]);
+  }, [min, apoio, pc]);
   return (
-    <div ref={ref} className={apoio ? 'cols2 apoio' : 'cols2'}>
+    <div ref={ref} className="cols2">
       {typeof children === 'function' ? children(split) : children}
     </div>
   );

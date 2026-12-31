@@ -339,7 +339,7 @@ export function HumorPage() {
       <Cols>
       <MoodCard />
       <MoodWeek start={weekStart(today)} />
-      <section className="card">
+      <section className="card" data-lista>
         <div className="card-head">
           <h2>Últimos registros</h2>
           <span className="muted small">{recent.length}</span>
@@ -347,7 +347,7 @@ export function HumorPage() {
         {recent.length === 0 ? (
           <p className="muted">Ainda não há registros. Marque como você está hoje, logo acima.</p>
         ) : (
-          <ul className="list">
+          <ul className="list duas-pc">
             {recent.map(([day, m]) => (
               <li key={day} className="row">
                 <span className="mood-emoji" aria-hidden="true">

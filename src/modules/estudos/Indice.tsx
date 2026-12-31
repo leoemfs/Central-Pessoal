@@ -35,7 +35,8 @@ const domHeadings = () => [...document.querySelectorAll<HTMLElement>('.nbx .ed-c
 /** Quanto do alto da tela está coberto pela barra de cima e pela barra do editor (só quando elas ficam presas). */
 function covered(): number {
   const top = document.querySelector<HTMLElement>('.topbar');
-  const head = top && getComputedStyle(top).display !== 'none' ? top.offsetHeight : 0;
+  // No computador não há barra de cima: quem cobre é a linha do caminho (E109).
+  const head = top && getComputedStyle(top).display !== 'none' ? top.offsetHeight : (document.querySelector<HTMLElement>('.desk-head')?.offsetHeight ?? 0);
   const bar = document.querySelector<HTMLElement>('.nbx .ed-bar');
   const cs = bar && getComputedStyle(bar);
   if (!bar || !cs || cs.display === 'none' || cs.position !== 'sticky') return head;
