@@ -111,7 +111,7 @@ function NotesScreen({ route, mode }: ViewProps & { mode: Mode }) {
   const grid = mode !== 'ideias' && data.settings.notesView !== 'lista';
   usePageMenu([
     mode !== 'ideias' && {
-      id: 'notes-view',
+      id: 'vista',
       label: grid ? 'Ver em lista' : 'Ver em grade',
       icon: grid ? 'list' : 'grid',
       run: () => update((d) => ({ ...d, settings: { ...d.settings, notesView: grid ? 'lista' : 'grade' } })),

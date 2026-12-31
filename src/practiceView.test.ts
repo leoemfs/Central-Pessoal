@@ -15,3 +15,10 @@ test('E71 parte 2: cada tela guarda a própria escolha; sem escolha, grade', () 
   assert.deepEqual(asList({ asList: ['pessoas', 'outra', 3, 'pessoas'] }), ['pessoas']);
   assert.deepEqual(asList({ asList: 'pessoas' }), []);
 });
+
+test('E103: as telas novas da grade começam em lista; só entra o que é conhecido, sem repetir', () => {
+  const asGrid = (settings: object) => normalize({ settings }).settings.asGrid;
+  assert.deepEqual(asGrid({}), []);
+  assert.deepEqual(asGrid({ asGrid: ['vagas', 'contas', 'metas', 7, 'contas'] }), ['contas', 'vagas']);
+  assert.deepEqual(asGrid({ asGrid: 'contas' }), []);
+});

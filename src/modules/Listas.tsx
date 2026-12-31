@@ -5,6 +5,7 @@ import type { ViewProps } from '../App';
 import { useStore } from '../store';
 import { go, goReplace, useSubAction } from '../router';
 import { usePageTitle } from '../pageTitle';
+import { useListView } from '../listView';
 import { usePageMenu } from '../PageMenu';
 import { CategoriesSheet, CatPick, countLabel, type CatGroup } from '../Categorias';
 import { moveById, nameOwner } from '../categoriasRegras';
@@ -61,7 +62,7 @@ export function Listas({ route }: ViewProps) {
     if (route.sub === 'precos') goReplace('precos');
   }, [route.n, route.sub]);
   const list = data.lists.find((l) => l.id === route.sub);
-  useListasMenu(!list, () => setGuide(true), guideOff);
+  useListasMenu(!list, () => setGuide(true), guideOff, true);
   if (list) return <ListPage list={list} />;
   const ADD = [
     { id: 'lista', label: 'Nova lista', hint: 'Mercado, compras, checklist…', icon: 'listChecks' as IconName, run: () => setNewOpen('') },
@@ -155,12 +156,14 @@ function ListasTabs({ tab }: { tab: ListasTab }) {
 }
 
 /** ⋮ das abas de Listas: Receitas, Filmes e séries e o guia (a busca entra sozinha, por último). */
-function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean) {
+function useListasMenu(on: boolean, openGuide: () => void, guideOff: boolean, grade = false) {
   const { data, update } = useStore();
+  const view = useListView('listas');
   const films = watchList(data);
   usePageMenu(
     on
       ? [
+          grade && data.lists.length > 0 && view.action,
           { id: 'receitas', label: 'Receitas', icon: 'pot', run: () => go('listas/receitas') },
           { id: 'filmes', label: 'Filmes e séries', icon: 'play', run: () => go(films ? `listas/${films.id}` : 'listas/filme') },
           { id: 'guia', label: 'Como usar Listas', icon: 'info', run: openGuide },
@@ -292,12 +295,13 @@ function listMeta(d: ReturnType<typeof useStore>['data'], l: UserList): string {
   return `${done} de ${l.items.length} itens`;
 }
 
-export function ListCard({ l }: { l: UserList }) {
+/** `grid` (E103): ícone em cima e só o principal: nome, quanto falta e a barra. */
+export function ListCard({ l, grid }: { l: UserList; grid?: boolean }) {
   const { data } = useStore();
   const c = categoryOf(data, l);
   const k = kindOf(data, l);
   const done = l.items.filter((i) => i.done).length;
-  const est = k === 'mercado' ? marketEstimate(data, l).stores[0] : undefined;
+  const est = !grid && k === 'mercado' ? marketEstimate(data, l).stores[0] : undefined;
   return (
     <a className="lcard" href={`#/listas/${l.id}`} data-abre>
       <CategoryBadge icon={c?.icon ?? 'tasks'} color={c?.color ?? '#94a3b8'} size={38} />
@@ -305,17 +309,18 @@ export function ListCard({ l }: { l: UserList }) {
         <strong>
           {l.name} {l.pinned && <Icon name="pin" size={13} />}
         </strong>
-        <span className="muted small">{listMeta(data, l)}</span>
+        <span className="muted small">{grid ? listMeta(data, l).split(' · ')[0] : listMeta(data, l)}</span>
         {k !== 'receita' && k !== 'assistir' && l.items.length > 0 && <Progress pct={(done / l.items.length) * 100} />}
         {est && <span className="muted small">Mais barato: {data.stores.find((s) => s.id === est.storeId)?.name} · {est.missing ? '≈ ' : ''}{money0(est.total + (est.estMin + est.estMax) / 2)}</span>}
       </span>
-      <Icon name="right" size={16} />
+      {!grid && <Icon name="right" size={16} />}
     </a>
   );
 }
 
 function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: string) => void; initialFilter?: string }) {
   const { data } = useStore();
+  const { grid } = useListView('listas');
   const [filter, setFilter] = useState(initialFilter);
   const count = (id: string) => data.lists.filter((l) => l.categoryId === id).length;
   const shown = filter === 'todas' ? data.listCategories : data.listCategories.filter((c) => c.id === filter);
@@ -334,9 +339,9 @@ function ListsHome({ onNew, initialFilter = 'todas' }: { onNew: (categoryId: str
           {LIST_KINDS[c.kind].label !== c.name && <span className="muted small">{LIST_KINDS[c.kind].label}</span>}
         </div>
         {ls.length ? (
-          <div className="lcards">
+          <div className={`lcards${grid ? ' as-grid' : ''}`}>
             {ls.map((l) => (
-              <ListCard key={l.id} l={l} />
+              <ListCard key={l.id} l={l} grid={grid} />
             ))}
           </div>
         ) : (

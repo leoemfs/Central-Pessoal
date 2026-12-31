@@ -13,9 +13,10 @@ import { useStore } from './store';
  * - Arrastar (sem precisar segurar) puxa a gaveta junto com o dedo; soltou depois de 1/4 do caminho
  *   ou com um puxão rápido, abre; antes disso, volta.
  * - Segurar sem mexer continua mostrando o nome do ícone (TabLink consulta `barDrag`).
+ * - E102: arrastar a pílula para o lado (`side`, `src/BarraMeio.tsx`) é outro gesto; quem começou primeiro fica com o dedo.
  * - Fecha puxando a alcinha para baixo, tocando fora, no voltar do celular ou ao escolher algo.
  */
-export const barDrag = { active: false, until: 0 };
+export const barDrag = { active: false, until: 0, side: false };
 
 /** E2: abre a gaveta do menu sem arrastar (endereço antigo #/mais). */
 const OPEN_EVENT = 'cp-open-menu';
@@ -203,6 +204,10 @@ export function PullToMais({ bar, resetKey }: { bar: RefObject<HTMLElement | nul
     };
     const move = (e: PointerEvent) => {
       if (!g || vozHold.active) return; // M47: segurando o + para falar, a barra não sobe
+      if (!g.drag && barDrag.side) {
+        g = null;
+        return;
+      }
       const dy = g.y - e.clientY;
       if (!g.drag && dy > DRAG_START) {
         g.drag = true;

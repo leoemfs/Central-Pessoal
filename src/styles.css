@@ -22793,6 +22793,131 @@ body.bar-labels .voz-plus {
 }
 .list-grid .row-meta { display: block; overflow-wrap: anywhere; }
 
+/* E103: Contas, Cartões, Caixinhas, Listas, Grandes, Ciclos e Vagas em grade de 2 por linha (escolha no ⋮) */
+.cards-grid,
+.cards-list.as-grid,
+.lcards.as-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cards-grid > *,
+.cards-list.as-grid > *,
+.lcards.as-grid > * {
+  min-width: 0;
+  margin: 0;
+}
+/* Contas: o saldo embaixo do nome */
+.list-grid .row > .amount {
+  order: 2;
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  font-size: 1rem;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+/* Grandes: prazo e prioridade um embaixo do outro */
+.list-grid .big-goal .row-body > * { display: block; }
+/* Cartões: o cartão pequeno em cima, valor e vencimento embaixo */
+.cards-list.as-grid .card-tile {
+  gap: 10px;
+  padding: 10px;
+}
+.cards-list.as-grid .credit-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.cards-list.as-grid .cc-top .icon,
+.cards-list.as-grid .cc-bottom > span:first-child { display: none; }
+.cards-list.as-grid .credit-card .chip {
+  width: 22px;
+  height: 16px;
+  border-radius: 4px;
+}
+.cards-list.as-grid .credit-card .cc-name {
+  margin-top: auto;
+  padding-right: 30px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: left;
+}
+.cards-list.as-grid .cc-bottom {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+}
+.cards-list.as-grid .brand-dots span {
+  width: 13px;
+  height: 13px;
+}
+.cards-list.as-grid .brand-dots span + span { margin-left: -5px; }
+.tile-main {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-width: 0;
+}
+.tile-main strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cards-list.as-grid .card-tile > .pill { align-self: flex-start; }
+.cards-list.as-grid .card-tile > .progress { margin-top: auto; }
+/* Caixinhas */
+.cards-grid .box-card {
+  gap: 8px;
+  padding: 14px;
+}
+.cards-grid .box-head { align-items: baseline; }
+.cards-grid .box-head strong { overflow-wrap: anywhere; }
+.cards-grid .box-amount {
+  flex-direction: column;
+  gap: 0;
+}
+.cards-grid .box-amount .value { font-size: 1.1rem; }
+.cards-grid .box-card > .pill {
+  align-self: flex-start;
+  margin-top: auto;
+}
+/* Listas: ícone em cima */
+.lcards.as-grid .lcard {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.lcards.as-grid .lcard > :first-child { align-self: flex-start; }
+.lcards.as-grid .lcard-body strong {
+  overflow-wrap: anywhere;
+}
+.lcards.as-grid .lcard-body .progress { margin-top: auto; }
+/* Ciclos */
+.list-grid > li > .st-cycle-row,
+.list-grid > li:last-child > .st-cycle-row {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.list-grid .st-cycle-row > .pill { align-self: flex-start; }
+/* Vagas: etapa em cima, próximo passo no pé */
+.cards-grid .job-card { padding: 12px; }
+.cards-grid .job-top {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.cards-grid .job-name .row-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cards-grid .job-next {
+  margin-top: auto;
+  font-size: 0.8rem;
+}
+
 /* ---------- M34: Filmes e séries (Listas) ---------- */
 .fab.wt-fab {
   display: none;
@@ -25368,10 +25493,97 @@ body.glass-vidro .sticky-head .segmented.solta .seg-trilho > .on {
   transform-origin: 0 0;
   color: var(--accent-text);
 }
-.seg-lupa span {
+.seg-lupa > span {
   position: absolute;
   top: 0;
   display: grid;
   place-items: center;
   white-space: nowrap;
+}
+
+/* ---------- E102: a mesma pílula na barra de baixo (31/12), só no Vidro e no celular ----------
+   `src/BarraMeio.tsx`. A escolhida é a pílula: saem o quadradinho e o contorno fixo da casa do módulo. */
+.tb-mid.solta {
+  --seg-r: 999px;
+}
+.tabbar.split.shape-quase .tb-mid.solta {
+  --seg-r: calc(var(--piece) * 0.34 - 6px);
+}
+.tabbar.split .tb-mid.solta {
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tb-mid.solta .seg-trilho {
+  height: 100%;
+  gap: 0;
+  border-radius: inherit;
+  overflow: visible;
+}
+.tb-mid.solta .seg-trilho > .active {
+  cursor: grab;
+}
+.tb-mid.solta .seg-camada {
+  clip-path: inset(0 round var(--seg-r));
+}
+.tb-mid.solta[data-mao] .seg-camada {
+  clip-path: none;
+}
+.tb-mid.solta .seg-pilula {
+  border-radius: var(--seg-r);
+}
+.tb-mid.solta .seg-lupa a.tb {
+  position: absolute;
+  top: 0;
+  flex: none;
+}
+body .tabbar.split .tb-mid.solta a.tb {
+  -webkit-user-drag: none;
+}
+body:not(.bar-flat) .tabbar.split .tb-mid.solta a.tb .tb-pill {
+  background: none;
+  box-shadow: none;
+}
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-trilho a.tb,
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-trilho a.tb .tb-label {
+  color: var(--v-ink);
+}
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-lupa a.tb,
+body.glass-vidro .tabbar.split .tb-mid.solta .seg-lupa a.tb .tb-label {
+  color: var(--accent-text);
+}
+/* No Flat, a pílula já marca o aberto: sem o pontinho. */
+body.bar-flat .tabbar.split .tb-mid.solta .tb-pill::after {
+  display: none;
+}
+.tb-mid.solta > .tb-tip {
+  z-index: 3;
+}
+.tb-mid.solta > .tb-tip.soltou {
+  animation: tb-nome 1s ease both;
+}
+/* Com os nomes ligados na barra, o nome já está à vista. */
+body.bar-labels .tb-mid.solta > .tb-tip.soltou {
+  display: none;
+}
+@keyframes tb-nome {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-mid.solta > .tb-tip.soltou {
+    animation: none;
+  }
 }

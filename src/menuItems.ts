@@ -2,7 +2,7 @@
  * E40/E41: menu ⋮ da barra de cima.
  * Padrão da barra de cima em todas as telas (18/11): ‹ voltar · caminho (até dois níveis) · ⋮ com as ações extras,
  * "Personalizar cartões" primeiro e a busca sempre por último (no Início, "Buscar em tudo"). Sem lupa nem lápis soltos.
- * Tela sem ação nenhuma não tem ⋮ (exceto quando a busca é própria da tela, como a do Diário).
+ * E103 (30/12): o ⋮ aparece em todas as telas, com no mínimo "Como usar <módulo>" e a busca. A tela só registra o que é dela.
  */
 export interface MenuEntry {
   id: string;
@@ -19,11 +19,28 @@ export interface MenuEntry {
 export const MENU_EDIT = 'personalizar';
 export const MENU_SEARCH = 'buscar';
 
-export function buildMenu(page: MenuEntry[], o: { editable: boolean; editing: boolean; search: string | null; ownSearch?: boolean }): MenuEntry[] {
+/** O "Como usar" que o ⋮ ganha quando a tela não tem o dela. */
+export const MENU_GUIDE = 'como-usar';
+
+/** Ordem única do ⋮ (E103): jeito de ver · ações da tela · Como usar · Ajustes do módulo · o que apaga · busca. */
+function rank(i: MenuEntry): number {
+  if (i.search) return 6;
+  if (i.danger) return 5;
+  if (i.id === 'vista') return 0;
+  if (i.id === MENU_GUIDE || i.id === 'guia') return 2;
+  if (i.id === 'guia-card') return 3;
+  if (i.id === 'ajustes-modulo') return 4;
+  return 1;
+}
+
+/** `guide`: o "Como usar" da tela (só entra se ela não registrou um). */
+export function buildMenu(page: MenuEntry[], o: { editable: boolean; editing: boolean; search: string | null; guide?: string | null }): MenuEntry[] {
+  const own = page.filter((i) => i.id !== MENU_EDIT && i.id !== MENU_SEARCH);
+  if (o.guide && !own.some((i) => i.id === 'guia')) own.push({ id: MENU_GUIDE, label: o.guide, icon: 'info' });
   const out: MenuEntry[] = [];
   if (o.editable) out.push({ id: MENU_EDIT, label: o.editing ? 'Terminar de personalizar' : 'Personalizar cartões', icon: 'edit' });
-  out.push(...page.filter((i) => i.id !== MENU_EDIT && i.id !== MENU_SEARCH));
-  if (o.search && (out.length > 0 || o.ownSearch)) out.push({ id: MENU_SEARCH, label: o.search, icon: 'search', search: true });
+  out.push(...own.sort((a, b) => rank(a) - rank(b)));
+  if (o.search) out.push({ id: MENU_SEARCH, label: o.search, icon: 'search', search: true });
   return out;
 }
 
