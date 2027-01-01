@@ -47,5 +47,5 @@ Pedido: pôr Humor na barra e ir direto; dali, ir para o Diário. Construir **de
 - Em Configurações, a lista mostra os módulos; as telas ficam recolhidas em "Telas de dentro dos módulos".
 - Não serve de solução para achar os atalhos (quem é novo não sabe que eles existem): isso é papel do ⋮ ou do título, no E112.
 
-**Regras:** em Humor, a seta ‹ leva ao Diário (o nível de cima), mesmo vindo direto da barra. Só um botão aceso por vez: a tela exata ganha; sem ela na barra, acende o módulo; sem nenhum dos dois, acende o Menu. O módulo que não está na barra aparece no Menu.
+**Regras:** em Humor, a seta ‹ leva ao Início, porque Humor passa a ser aba do Diário (E114); Registros fica à vista na mesma cápsula. Só um botão aceso por vez: a tela exata ganha; sem ela na barra, acende o módulo; sem nenhum dos dois, acende o Menu. O módulo que não está na barra aparece no Menu.
 **Onde mexer:** `FAVORITABLE`, `normalizeFavorites`, `placeFavorite` e `menuModules` em `src/moduleBar.ts` (as telas já existem em `toolOptions`, E62).
