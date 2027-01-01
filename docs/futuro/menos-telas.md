@@ -17,7 +17,7 @@
 | Módulo | Hoje | Ficaria | O que se junta |
 |---|---|---|---|
 | Corpo e mente | 7 | Hoje · Hábitos · Rotinas · Saúde | Hábitos: Meus hábitos · Práticas (Treino + Mente, em grade) · Progresso. Rotinas: Hoje · Semana · Modelos. Saúde: Hoje · Registros |
-| Finanças | 5 | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Receitas, com o mês na mesma linha. Controle: Orçamento · Relatórios. Contas: Contas · Cartões |
+| Finanças | 5 | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Receitas. Controle: Orçamento · Relatórios. Contas: Contas · Cartões |
 | Evolução | 5 | Metas · Revisões · Perfil | Metas: Ativas · Grandes · Concluídas |
 | Eventos | 4 | Eventos · Desafios · Compromisso | Eventos: Em andamento · Anteriores |
 | Carreira | 4 | Trabalho · Currículo · Vagas | Metas já é só um atalho para Evolução |
@@ -29,6 +29,10 @@
 - Fica no **⋮ › Ver em grade / Ver em lista** (`useListView`, E103), como hoje: nenhuma tela perde a opção ao ser juntada.
 - **Cada tela de dentro guarda a sua escolha** (ex.: Práticas em grade e Meus hábitos em lista), uma para celular e tablet e outra para computador (E111). Práticas junta Treino e Mente: uma escolha só, herdando a de Treino.
 - Ganha a opção: Meus hábitos. Sem a opção, por se ler por data, hora ou valor: Despesas, Receitas, Tarefas, Próximos, Calendário, relatórios e textos.
+
+## Controle do mês (Leonardo, 01/01)
+**Linha só dele, em pílula, um pouco maior que a de hoje (48 px)**, sem perder nada do `MonthNav`: setas, deslizar e tocar no nome para "Escolher mês" (com o ano inteiro onde já existe). Ao lado das telas de dentro, descartado: apertado.
+Ordem do topo: **abas → telas de dentro → mês → fichas de filtro**. As telas de dentro vêm antes para ficarem sempre na mesma altura, com ou sem mês. O bloco some ao rolar e volta ao subir, como hoje.
 
 ## Agenda: um mês só (ideia do Leonardo, 01/01)
 O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; trocar de aba não muda o mês.
