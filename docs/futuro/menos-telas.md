@@ -11,20 +11,27 @@
 - **Juntar só o que responde à mesma pergunta**; juntar por juntar só troca aba por tela comprida.
 - **Grade** para itens que se reconhecem pelo nome ou pelo progresso (caixinhas, contas, metas, treinos; já existe no ⋮ de várias telas). **Lista** para o que se lê por data e valor (despesas, compromissos, tarefas).
 
-## Proposta (46 → 36)
+## Proposta (46 → 37 abas), na [prévia](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) em "Até 4 abas"
+4 é o máximo, não a meta: módulo com 2 ou 3 fica com 2 ou 3.
+
 | Módulo | Hoje | Ficaria | O que se junta |
 |---|---|---|---|
 | Corpo e mente | 7 | Hoje · Hábitos · Rotinas · Saúde | Hábitos: Meus hábitos · Práticas (Treino + Mente, em grade) · Progresso. Rotinas: Hoje · Semana · Modelos. Saúde: Hoje · Registros |
-| Finanças | 5 | Mês · Caixinhas · Controle · Contas | Despesas + Entradas = Mês, com fichas Tudo, Despesas e Entradas; o Balanço no alto |
-| Evolução | 5 | Metas · Revisões · Perfil | Grandes e Concluídas viram fichas de Metas |
-| Eventos | 4 | Eventos · Desafios · Compromisso | Anteriores no fim de Eventos |
+| Finanças | 5 | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Receitas, com o mês na mesma linha. Controle: Orçamento · Relatórios. Contas: Contas · Cartões |
+| Evolução | 5 | Metas · Revisões · Perfil | Metas: Ativas · Grandes · Concluídas |
+| Eventos | 4 | Eventos · Desafios · Compromisso | Eventos: Em andamento · Anteriores |
 | Carreira | 4 | Trabalho · Currículo · Vagas | Metas já é só um atalho para Evolução |
-| Agenda | 3 | Calendário · Tarefas | Próximos vira o modo lista do Calendário |
+| Agenda | 3 | Calendário · Tarefas · Próximos | **Um mês só para as três** (regra abaixo) |
 | Diário | 3 | Registros · Humor | Memórias ainda não existe; volta quando for feita |
 | Estudos, Notas, Pessoas, Crescer, Destravar | 3 | sem mudança | |
 
+## Agenda: um mês só (ideia do Leonardo, 01/01)
+O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; trocar de aba não muda o mês.
+- **Tarefas:** as com prazo no mês. Para nada sumir: **atrasadas** aparecem no mês atual, e **sem prazo** no mês atual e nos seguintes. Mês passado mostra as concluídas.
+- **Próximos:** mês atual, de hoje até o fim; mês futuro, inteiro; mês passado, o que teve. Cuidado: no fim do mês, o começo do seguinte ficaria de fora; no mês atual, mostrar sempre pelo menos os 7 dias seguintes.
+
 ## Cuidados
-- A barra **Dinâmica** usa estas telas como ferramentas (Progresso, Grandes, Concluídas, Próximos, Metas): decidir o que entra no lugar de cada uma antes de cada junção.
+- A barra **Dinâmica** usa estas telas como ferramentas (Progresso, Grandes, Concluídas, Metas): decidir o que entra no lugar de cada uma antes de cada junção.
 - Endereços antigos levam para a tela nova. Nada de dado muda.
 - Um módulo por sessão, com prévia; esperar o uso do primeiro antes do seguinte. Ordem: Corpo e mente, Evolução, Finanças, os demais.
 
