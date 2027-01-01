@@ -36,7 +36,7 @@
 Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas de filtro**.
 
 **Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
-- **Mês ou semana de uma tela de dentro só** (Cartões, Registros da Saúde, Semana de Ciclos) fica **abaixo** das telas de dentro e rola com a lista; só o que vale para a aba inteira fica acima. Assim as telas de dentro não se mexem ao trocar uma pela outra.
+- **Ordem única, sem exceção (Leonardo, 01/01, "eu quero um padrão"):** com data, **abas → data (mês ou semana) → telas de dentro**; sem data, **abas → telas de dentro**. Vale também quando só uma tela de dentro tem data (Contas › Cartões, Ciclos › Semana, Hábitos › Progresso): a data aparece **entre** as abas e as telas de dentro, nunca abaixo. Motivo dele: a data se muda de vez em quando, puxando o topo de volta; as telas de dentro precisam estar sempre à mão. Ao passar para uma tela com data, a linha dela abre com uma animação curta, para as telas de dentro não pularem.
 - **Fichas de filtro** ficam por último e rolam com a lista. Tela mais cheia: Evolução › Metas › Ativas (abas, telas de dentro e filtro de área).
 - Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
 - Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.

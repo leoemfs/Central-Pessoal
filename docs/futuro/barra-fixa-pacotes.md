@@ -22,6 +22,9 @@ Especificação: [barra-fixa.md](barra-fixa.md), [menos-telas.md](menos-telas.md
 ## Decisões (sugestões adotadas; fáceis de desfazer)
 Tracinho na barra e dica na primeira vez ("Puxe para cima para ver todos os módulos") · na Fixa, tocar num módulo abre na 1ª aba · mês no título quando o topo recolhe ("Agenda · Jan") · **na Dinâmica, tudo segue como hoje**, com as telas separadas.
 
+## Ordem do topo (regra do Leonardo, sem exceção)
+**Abas → data (mês ou semana, quando a tela tem) → telas de dentro.** Rolou: somem abas e data, ficam as telas de dentro. Voltou: abas, data, telas de dentro. Nenhuma data abaixo das telas de dentro, nem em Cartões, Ciclos › Semana ou Progresso. As fichas de filtro vêm depois, junto da lista.
+
 ## Cuidados
 - Quem já usa o app continua na Dinâmica; campo novo com valor padrão em `normalize()`.
 - Efeitos atuais (Vidro, mola da pílula, abrir do cartão), endereços antigos e PIN por módulo continuam funcionando.
