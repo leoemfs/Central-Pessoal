@@ -13,6 +13,7 @@ Configurações › Barras e navegação › **Barra de baixo**:
 ### Onde ficam os atalhos do módulo na Fixa
 Um lugar só, igual em todos os módulos, sem linha a mais na tela. Em comparação na prévia:
 - **Tudo numa barra** (ideia do Leonardo, 01/01; **recomendado**): as abas e os atalhos do módulo numa barra só, parada no alto, que rola para o lado: **Despesas · Receitas · Caixinhas · Controle · Contas**. Nada escondido, nada repetido, nada pula.
+  - **Visual (Leonardo, 01/01): a cápsula com a pílula verde que se arrasta**, a mesma de hoje (`Segmented`, `src/pilula.ts`, E77 + E100). **Nome com traço embaixo: descartado** ("não gosto"). O arraste hoje só existe no Vidro: decidir se passa a valer também com a textura desligada.
   - Cabem sem rolar 8 dos 12 módulos (medido a 393 px). Rolam Finanças (5), Evolução (5), Eventos (4) e Corpo e mente (7, a mais cheia). A última fica cortada na borda, para mostrar que tem mais; a aberta rola sozinha até aparecer.
   - Tela com partes próprias (Contas · Cartões, Orçamento · Relatórios, Rotinas, Progresso, Ciclos): fichas menores **embaixo** da barra, que não se mexe.
   - Módulo sem abas: a 1ª aba não repete o nome do módulo. Nomes provisórios: Diário = Registros, Agenda = Calendário, Estudos = Meus estudos, Notas = Minhas notas, Pessoas = Todas, Crescer = Para hoje, Destravar = Agora.
