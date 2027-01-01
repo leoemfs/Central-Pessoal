@@ -25998,6 +25998,12 @@ body.glass-vidro .telas-dentro button.on {
     border-radius: 24px;
     background: var(--bar-track);
   }
+  .topo-some.abre-data > .page-header {
+    animation: abre-data 0.22s ease;
+  }
+  .bars-hidden .topo-some.abre-data > .page-header {
+    animation: none;
+  }
   .topo-some {
     transition: opacity 0.18s ease, visibility 0.18s;
   }
@@ -26025,7 +26031,22 @@ body.glass-vidro .telas-dentro button.on {
     padding-inline: 18px;
   }
 }
+@keyframes abre-data {
+  from {
+    max-height: 0;
+    margin-top: -12px;
+    opacity: 0;
+    overflow: hidden;
+  }
+  to {
+    max-height: 48px;
+    overflow: hidden;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .topo-some.abre-data > .page-header {
+    animation: none;
+  }
   .topo-some {
     transition: none;
   }

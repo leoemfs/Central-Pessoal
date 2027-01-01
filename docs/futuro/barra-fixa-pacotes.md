@@ -46,6 +46,6 @@ Tracinho na barra e dica na primeira vez ("Puxe para cima para ver todos os mód
    Atenção: o `App.tsx` chama `abaDaRota(section.path)` só com a tela, sem o resto do endereço. Aba com endereço de dentro (`financas/caixinhas`) precisa passar também o `route.sub`.
 2. **Um componente para o módulo todo** (modelo: `src/modules/AgendaFixa.tsx`), registrado em `MODULOS_FIXOS` no `App.tsx`. Ele mostra o `<Topo>` e, embaixo, a tela da aba. Estado que vale para todas as abas (o mês) mora nele.
 3. **As telas de hoje** recebem uma propriedade (na Agenda, `mes`) que tira o `PageHeader` delas. Sem a propriedade, são a Dinâmica: não mudam.
-4. **Telas de dentro:** `dentro` na lista de `abas` do `<Topo>`, com `tela` e `irPara(aba, tela)`. Deslizar, recolher e lembrar a altura vêm prontos. A Agenda não usa; foram testadas só num ensaio.
+4. **Telas de dentro:** `dentro` na lista de `abas` do `<Topo>`, com `tela` e `irPara(aba, tela)`. Data (mês ou semana) que só uma tela de dentro tem também vai em `mes` do `<Topo>`, nunca na tela: a linha abre com animação entre as abas e as telas de dentro. Deslizar, recolher e lembrar a altura vêm prontos. A Agenda não usa; foram testadas só num ensaio.
 5. **Trocar o mês:** chame `voltaAoAlto()`. Mês no título: `mesCurto={mesNoTitulo(mes)}`. Fichas de filtro ficam na tela, fora do topo.
 6. Atualize a frase da opção em `Ajustes.tsx` ("por enquanto só na Agenda") e confira "Como usar" do módulo.

@@ -1,5 +1,5 @@
 /**
- * E114: o topo dos módulos na barra Fixa. Ordem: abas → mês → telas de dentro (as fichas de filtro ficam na tela e rolam com a lista).
+ * E114: o topo dos módulos na barra Fixa. Ordem única: abas → data (mês ou semana, se a tela tem) → telas de dentro (as fichas de filtro ficam na tela e rolam com a lista).
  * - Ao rolar para baixo somem as abas e o mês; as telas de dentro sobem para logo abaixo do título, que ganha o mês ("Agenda · Jan").
  * - Deslizar o dedo passa primeiro pelas telas de dentro e depois segue para a aba do lado.
  * - Cada aba e cada tela de dentro volta à altura em que parou (`abrirTela.ts`).
@@ -33,7 +33,7 @@ interface TopoProps {
   /** Tela de dentro aberta (null em aba sem telas de dentro). */
   tela?: string | null;
   irPara: (aba: string, tela: string | null) => void;
-  /** Linha do mês (`MonthNav`) da aba inteira; o mês de uma tela de dentro só fica na própria tela. */
+  /** Linha da data da tela aberta (`MonthNav` ou `WeekNav`), também quando só uma tela de dentro tem: nunca abaixo delas. */
   mes?: ReactNode;
   /** O mês curto, para o título com o topo recolhido. */
   mesCurto?: string | null;
@@ -46,6 +46,11 @@ export function Topo({ titulo, abas, aba, tela = null, irPara, mes, mesCurto = n
   const chave = `${aba}/${tela ?? ''}`;
   const antes = useRef({ aba, chave });
   usePageMonth(mes ? mesCurto : null);
+  // Passou para uma tela com data: a linha dela abre aos poucos, para as telas de dentro não pularem.
+  const tinhaData = useRef(!!mes);
+  const abreData = useRef(false);
+  if (mes && !tinhaData.current) abreData.current = true;
+  tinhaData.current = !!mes;
 
   function ir(a: string, t: string | null) {
     if (a === aba && t === tela) {
@@ -78,6 +83,14 @@ export function Topo({ titulo, abas, aba, tela = null, irPara, mes, mesCurto = n
     if (era.chave === chave) return;
     antes.current = { aba, chave };
     const recolhido = era.aba === aba && !!some.current && getComputedStyle(some.current).visibility === 'hidden';
+    const bloco = some.current?.parentElement;
+    if (recolhido && bloco) {
+      // A tela nova pode ter (ou não) a data: escondida, a altura muda sem as telas de dentro saírem do lugar.
+      bloco.style.transition = 'none';
+      bloco.style.setProperty('--some', `${some.current!.offsetHeight + ESPACO}px`);
+      void bloco.offsetHeight;
+      bloco.style.transition = '';
+    }
     const y = alturaAoTrocar(alturaGuardada(chave), recolhido, (some.current?.offsetHeight ?? 0) + ESPACO);
     // Não foi o dedo que rolou: as barras não somem nem voltam por causa disto.
     if (y > 0) document.body.dataset.jump = '1';
@@ -88,7 +101,7 @@ export function Topo({ titulo, abas, aba, tela = null, irPara, mes, mesCurto = n
 
   return (
     <StickyHead className="topo-fixo">
-      <div className="topo-some" ref={some}>
+      <div className={`topo-some${abreData.current ? ' abre-data' : ''}`} ref={some}>
         <Cabecalho title={titulo} actions={mes} />
         <div ref={ref} className="topo-abas">
           <Segmented<string> label={titulo} options={abas.map(({ value, label }) => ({ value, label }))} value={aba} onChange={abrir} onSame={() => ir(aba, tela)} />
