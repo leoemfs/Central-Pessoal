@@ -11,11 +11,13 @@ Configurações › Barras e navegação › **Barra de baixo**:
 - Quem já usa o app continua na **Dinâmica**, sem perceber a troca.
 
 ### Onde ficam os atalhos do módulo na Fixa
-**Recomendado: um lugar só, igual em todos os módulos:** uma **linha do módulo** no alto, só com nomes e um traço verde no atual (ex.: **Finanças · Controle · Contas**). Ela fica **parada, na mesma altura, em todas as telas do módulo**, e as abas vêm sempre embaixo dela.
-- **Revisto em 01/01 (Leonardo, na prévia):** na 1ª versão a linha só existia na casa do módulo; ao entrar em Contas ela sumia e as abas subiam de repente. Não repetir: conferir no teste que as abas têm a mesma altura na casa e nas ferramentas.
-- Só no ⋮: fica escondido; quem é novo não descobre Humor, Rotinas ou Contas.
-- Como abas: muitos módulos já têm abas no topo (Despesas · Receitas · Caixinhas) e ficariam duas linhas de abas.
-- Um lugar em cada tela: repete o problema de ter de explicar.
+Um lugar só, igual em todos os módulos, sem linha a mais na tela. Em comparação na prévia:
+- **No ⋮** (Leonardo está quase optando, 01/01): Controle e Contas no começo do menu de 3 pontinhos. Tela limpa; em troca, fica mais escondido para quem é novo.
+- **No título** (recomendado): o nome da tela ganha uma setinha (**Finanças ⌄**) e abre o menu pequeno com as outras partes do módulo. Tela igualmente limpa, e a setinha mostra que há mais. O nome cinza continua levando ao nível de cima.
+
+**Descartados por ele na prévia (01/01):**
+- 2 botões só na casa do módulo: ao entrar em Contas a linha some e as abas sobem de repente.
+- Linha parada Finanças · Controle · Contas: o nome do módulo repete no título, na linha e na barra de baixo.
 
 ### Botão Menu
 Hoje o menu inteiro só abre puxando a barra para cima, gesto que quem é novo também não adivinha.
@@ -23,10 +25,10 @@ Hoje o menu inteiro só abre puxando a barra para cima, gesto que quem é novo t
 
 ## A decidir na prévia
 1. Menu no 3º espaço (recomendado) ou 3 favoritos, sem botão de menu.
-2. Linha do módulo, parada no alto (recomendado) ou atalhos no ⋮.
+2. Atalhos no ⋮ ou no título.
 
 ## Ligações
-- **Afeta:** todos os módulos com barra própria, Configurações (Barras e navegação; **Barra do módulo**, E62, passa a escolher as 2 ferramentas da linha), montagem do app, tutorial da barra, guias "Como usar", gaveta (o 3º favorito aparece nela).
+- **Afeta:** todos os módulos com barra própria, Configurações (Barras e navegação; **Barra do módulo**, E62, passa a escolher os 2 atalhos do menu), montagem do app, tutorial da barra, guias "Como usar", gaveta (o 3º favorito aparece nela).
 - **Jornada, avisos e widgets:** nada.
 - **Onde mexer:** `src/App.tsx` (`placed`, `middle`, `showFavs`), `src/moduleBar.ts`, `src/BarraMeio.tsx`, `src/data.ts` (campo novo; não aproveitar o antigo `barLayout`, conferir antes), `BarTutorial`, `src/modules/Montagem.tsx`.
 - **Cuidado:** backup ou dados antigos sem o campo = Dinâmica; só o app novo começa na Fixa.
