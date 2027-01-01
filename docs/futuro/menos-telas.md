@@ -7,23 +7,12 @@
 ## Regra proposta
 - **Até 4 abas por módulo.** Medido com a letra da prévia: 4 abas ocupam de 308 a 357 px e cabem num celular de 360 px; 5 ocupam de 380 (nomes curtos) a 473 px (Finanças); as 7 de Corpo e mente, 560 px.
 - **As mesmas abas em todos os aparelhos.** Mudar a quantidade conforme a tela traria de volta a confusão que o E112 resolve. No tablet e no computador, o espaço a mais mostra mais conteúdo lado a lado (`<Cols>`).
-- **Telas de dentro (ideia do Leonardo, 01/01):** uma aba pode ter de 2 a 3 telas dentro, em nomes com traço embaixo, logo abaixo da barra (ex.: Hábitos: Meus hábitos · Práticas · Progresso). **Só um nível:** tela de dentro não tem outras dentro. A 1ª é sempre a mais usada, porque abre sozinha.
+- **Telas de dentro (ideia do Leonardo, 01/01):** uma aba pode ter de 2 a 3 telas dentro (4 só em Saúde e Biblioteca), em nomes com traço embaixo, logo abaixo da barra (ex.: Hábitos: Meus hábitos · Práticas · Progresso). **Só um nível:** tela de dentro não tem outras dentro. A 1ª é sempre a mais usada, porque abre sozinha.
 - **Juntar só o que responde à mesma pergunta**; juntar por juntar só troca aba por tela comprida.
 - **Grade** para itens que se reconhecem pelo nome ou pelo progresso (caixinhas, contas, metas, treinos; já existe no ⋮ de várias telas). **Lista** para o que se lê por data e valor (despesas, compromissos, tarefas).
 
-## Proposta (46 → 37 abas), na [prévia](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) em "Até 4 abas"
-4 é o máximo, não a meta: módulo com 2 ou 3 fica com 2 ou 3.
-
-| Módulo | Hoje | Ficaria | O que se junta |
-|---|---|---|---|
-| Corpo e mente | 7 | Hoje · Hábitos · Rotinas · Saúde | Hábitos: Meus hábitos · Práticas (Treino + Mente, em grade) · Progresso. Rotinas: Hoje · Semana · Modelos. Saúde: Hoje · Registros |
-| Finanças | 5 | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Receitas. Controle: Orçamento · Relatórios. Contas: Contas · Cartões |
-| Evolução | 5 | Metas · Revisões · Perfil | Metas: Ativas · Grandes · Concluídas |
-| Eventos | 4 | Eventos · Desafios · Compromisso | Eventos: Em andamento · Anteriores |
-| Carreira | 4 | Trabalho · Currículo · Vagas | Metas já é só um atalho para Evolução |
-| Agenda | 3 | Calendário · Tarefas · Próximos | **Um mês só para as três** (regra abaixo) |
-| Diário | 3 | Registros · Humor | Memórias ainda não existe; volta quando for feita |
-| Estudos, Notas, Pessoas, Crescer, Destravar | 3 | sem mudança | |
+## Proposta
+**Tabela completa, com voltar, mês e filtros de cada tela: [menos-telas-mapa.md](menos-telas-mapa.md)** (levantamento no código, 01/01). São 39 abas, no máximo 4 por módulo; 4 é o limite, não a meta. [Prévia](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) em "Até 4 abas".
 
 ## Grade ou lista continua opcional (Leonardo, 01/01)
 - Fica no **⋮ › Ver em grade / Ver em lista** (`useListView`, E103), como hoje: nenhuma tela perde a opção ao ser juntada.
@@ -37,7 +26,7 @@
 
 ## Voltar e caminho (Leonardo, 01/01)
 - **Abas e telas de dentro não entram na trilha do voltar.** De qualquer uma, a seta ‹ leva ao **Início**; o título é só o nome do módulo, sem "Finanças / Controle".
-- **Continua tendo caminho e volta um nível:** o que se abre de dentro de uma tela (nota, livro, cartão, caixinha, pessoa) e os níveis de Estudos (área, trilha, tópico; **notebook e página**). O Leonardo confirmou em 01/01 que ali o histórico é muito útil: **não tirar**. O título segue com os dois últimos níveis ("Notebook / Página"), com o nome cinza tocável; dentro do item, as abas do módulo não aparecem. Volta para a aba e a altura de onde saiu.
+- **Continua tendo caminho e volta um nível:** as telas de dentro com endereço próprio (lista no [mapa](menos-telas-mapa.md); nota, pessoa e caixinha abrem por cima e o voltar só fecha) e os níveis de Estudos (área, trilha, tópico; **notebook e página**). O Leonardo confirmou em 01/01 que ali o histórico é muito útil: **não tirar**. O título segue com os dois últimos níveis ("Notebook / Página"), com o nome cinza tocável; dentro do item, as abas do módulo não aparecem. Volta para a aba e a altura de onde saiu.
 - **Voltar do celular:** segue com "Volte novamente para ir ao Início" (E50), agora em qualquer aba do módulo. Com janela ou menu aberto, fecha primeiro.
 - **Aberto por aviso, busca ou widget do Início:** o item volta para a tela de onde a pessoa veio, como hoje.
 - **Afeta:** `router.ts`, `navStack.ts`, `crumb` em `moduleBar.ts`, a linha do caminho e as Guias no computador (E109, E110). Só na barra Fixa; na Dinâmica, conferir antes o que muda.
