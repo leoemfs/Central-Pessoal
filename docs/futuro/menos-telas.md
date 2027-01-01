@@ -7,7 +7,7 @@
 ## Regra proposta
 - **Até 4 abas por módulo.** Medido com a letra da prévia: 4 abas ocupam de 308 a 357 px e cabem num celular de 360 px; 5 ocupam de 380 (nomes curtos) a 473 px (Finanças); as 7 de Corpo e mente, 560 px.
 - **As mesmas abas em todos os aparelhos.** Mudar a quantidade conforme a tela traria de volta a confusão que o E112 resolve. No tablet e no computador, o espaço a mais mostra mais conteúdo lado a lado (`<Cols>`).
-- **Telas de dentro (ideia do Leonardo, 01/01):** uma aba pode ter de 2 a 3 telas dentro, em botões menores logo abaixo da barra (ex.: Hábitos: Meus hábitos · Práticas · Progresso). **Só um nível:** tela de dentro não tem outras dentro. A 1ª é sempre a mais usada, porque abre sozinha.
+- **Telas de dentro (ideia do Leonardo, 01/01):** uma aba pode ter de 2 a 3 telas dentro, em nomes com traço embaixo, logo abaixo da barra (ex.: Hábitos: Meus hábitos · Práticas · Progresso). **Só um nível:** tela de dentro não tem outras dentro. A 1ª é sempre a mais usada, porque abre sozinha.
 - **Juntar só o que responde à mesma pergunta**; juntar por juntar só troca aba por tela comprida.
 - **Grade** para itens que se reconhecem pelo nome ou pelo progresso (caixinhas, contas, metas, treinos; já existe no ⋮ de várias telas). **Lista** para o que se lê por data e valor (despesas, compromissos, tarefas).
 
@@ -30,13 +30,18 @@
 - **Cada tela de dentro guarda a sua escolha** (ex.: Práticas em grade e Meus hábitos em lista), uma para celular e tablet e outra para computador (E111). Práticas junta Treino e Mente: uma escolha só, herdando a de Treino.
 - Ganha a opção: Meus hábitos. Sem a opção, por se ler por data, hora ou valor: Despesas, Receitas, Tarefas, Próximos, Calendário, relatórios e textos.
 
+## Cada nível com a sua cara (Leonardo, 01/01)
+- **Abas:** cápsula com a pílula verde que se arrasta.
+- **Telas de dentro (subabas):** só o nome, com traço verde embaixo. Esse formato vale **só** para elas, nunca para as abas.
+- **Filtros:** as fichas de hoje, separadas e com contagem.
+
 ## Controle do mês (Leonardo, 01/01)
 **Linha só dele, em pílula, um pouco maior que a de hoje (48 px)**, sem perder nada do `MonthNav`: setas, deslizar e tocar no nome para "Escolher mês" (com o ano inteiro onde já existe). Ao lado das telas de dentro, descartado: apertado.
 Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas de filtro**.
 
 **Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
 - **Mês ou semana de uma tela de dentro só** (Cartões, Registros da Saúde, Semana de Ciclos) fica **abaixo** das telas de dentro e rola com a lista; só o que vale para a aba inteira fica acima. Assim as telas de dentro não se mexem ao trocar uma pela outra.
-- **Fichas de filtro** ficam por último e rolam com a lista; desenho diferente das telas de dentro (só contorno, com contagem). Tela mais cheia: Evolução › Metas › Ativas (abas, telas de dentro e filtro de área).
+- **Fichas de filtro** ficam por último e rolam com a lista. Tela mais cheia: Evolução › Metas › Ativas (abas, telas de dentro e filtro de área).
 - Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
 - Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.
 
