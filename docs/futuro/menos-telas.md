@@ -25,6 +25,11 @@
 | Diário | 3 | Registros · Humor | Memórias ainda não existe; volta quando for feita |
 | Estudos, Notas, Pessoas, Crescer, Destravar | 3 | sem mudança | |
 
+## Grade ou lista continua opcional (Leonardo, 01/01)
+- Fica no **⋮ › Ver em grade / Ver em lista** (`useListView`, E103), como hoje: nenhuma tela perde a opção ao ser juntada.
+- **Cada tela de dentro guarda a sua escolha** (ex.: Práticas em grade e Meus hábitos em lista), uma para celular e tablet e outra para computador (E111). Práticas junta Treino e Mente: uma escolha só, herdando a de Treino.
+- Ganha a opção: Meus hábitos. Sem a opção, por se ler por data, hora ou valor: Despesas, Receitas, Tarefas, Próximos, Calendário, relatórios e textos.
+
 ## Agenda: um mês só (ideia do Leonardo, 01/01)
 O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; trocar de aba não muda o mês.
 - **Tarefas:** as com prazo no mês. Para nada sumir: **atrasadas** aparecem no mês atual, e **sem prazo** no mês atual e nos seguintes. Mês passado mostra as concluídas.
