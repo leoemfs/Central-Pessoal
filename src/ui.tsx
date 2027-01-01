@@ -196,9 +196,21 @@ export function IconButton({ icon, label, onClick, tone, active, menu }: { icon:
  * some ao rolar para baixo e volta ao rolar para cima, junto com a barra de cima (igual em todos os módulos).
  */
 export function PageHeader({ title, subtitle, actions, tabs }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; tabs?: ReactNode }) {
+  const header = <Cabecalho title={title} subtitle={subtitle} actions={actions} />;
+  if (!actions && !tabs) return header;
+  return (
+    <StickyHead>
+      {header}
+      {tabs}
+    </StickyHead>
+  );
+}
+
+/** O título da tela (no celular ele fica na barra de cima) e, do lado, o mês ou a semana. Sozinho, só no `Topo.tsx`. */
+export function Cabecalho({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   const nivel = useContext(NivelDeCima);
   usePageTitle(typeof title === 'string' ? title : null); // E25: o topo mostra "Módulo / Tela" nas telas de dentro
-  const header = (
+  return (
     <header className="page-header">
       <div className="page-title">
         <h1>
@@ -209,13 +221,6 @@ export function PageHeader({ title, subtitle, actions, tabs }: { title: ReactNod
       </div>
       {actions && <div className="page-actions">{actions}</div>}
     </header>
-  );
-  if (!actions && !tabs) return header;
-  return (
-    <StickyHead>
-      {header}
-      {tabs}
-    </StickyHead>
   );
 }
 
@@ -230,7 +235,7 @@ export function NivelAcima({ label, to }: { label: string; to: string | null }) 
 }
 
 /** Bloco preso no topo. O fundo em volta só aparece quando ele está de fato grudado (senão cobriria o cartão de baixo). */
-export function StickyHead({ children }: { children: ReactNode }) {
+export function StickyHead({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -252,7 +257,7 @@ export function StickyHead({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={ref} className="sticky-head">
+    <div ref={ref} className={`sticky-head ${className}`.trim()}>
       {children}
     </div>
   );
@@ -900,24 +905,12 @@ function scrollsSideways(el: Element | null, stop: Element): boolean {
   return false;
 }
 
-/**
- * Abas. Com `swipe` (abas do módulo, dentro do PageHeader): deslizar o dedo para o lado, em qualquer parte
- * da tela, troca de aba; e trocar de aba volta ao começo da tela.
- */
-export function Segmented<T extends string>({ options, value, onChange, label, swipe }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string; swipe?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const latest = useRef({ options, value, onChange, swipe });
-  latest.current = { options, value, onChange, swipe };
-
-  function pick(v: T) {
-    if (v === latest.current.value) return;
-    latest.current.onChange(v);
-    if (latest.current.swipe && window.scrollY > 0) window.scrollTo({ top: 0 });
-  }
-  usePublishTab(!!swipe, value, () => pick(options[0].value));
-
+/** Deslizar o dedo para o lado em qualquer parte da tela (1 = próxima, -1 = anterior). `ref`: um elemento dentro dela. */
+export function useDeslizarDedo(ref: { current: HTMLElement | null }, on: boolean, passa: (lado: 1 | -1) => void) {
+  const latest = useRef(passa);
+  latest.current = passa;
   useEffect(() => {
-    if (!swipe) return;
+    if (!on) return;
     const area = ref.current?.closest('main') ?? ref.current?.parentElement;
     if (!area) return;
     let start: { x: number; y: number; t: number } | null = null;
@@ -933,10 +926,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
       start = null;
       // Movimento claramente para o lado: pelo menos 60px e bem mais horizontal que vertical.
       if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      const { options: opts, value: cur } = latest.current;
-      const i = opts.findIndex((o) => o.value === cur);
-      const next = opts[dx < 0 ? i + 1 : i - 1];
-      if (next) pick(next.value);
+      latest.current(dx < 0 ? 1 : -1);
     };
     area.addEventListener('touchstart', onStart, { passive: true });
     area.addEventListener('touchend', onEnd, { passive: true });
@@ -945,7 +935,30 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
       area.removeEventListener('touchend', onEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [swipe]);
+  }, [on]);
+}
+
+/**
+ * Abas. Com `swipe` (abas do módulo, dentro do PageHeader): deslizar o dedo para o lado, em qualquer parte
+ * da tela, troca de aba; e trocar de aba volta ao começo da tela.
+ */
+export function Segmented<T extends string>({ options, value, onChange, label, swipe, onSame }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string; swipe?: boolean; /** Tocar na que já está aberta. */ onSame?: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef({ options, value, onChange, swipe });
+  latest.current = { options, value, onChange, swipe };
+
+  function pick(v: T) {
+    if (v === latest.current.value) return;
+    latest.current.onChange(v);
+    if (latest.current.swipe && window.scrollY > 0) window.scrollTo({ top: 0 });
+  }
+  usePublishTab(!!swipe, value, () => pick(options[0].value));
+
+  useDeslizarDedo(ref, !!swipe, (lado) => {
+    const i = options.findIndex((o) => o.value === value);
+    const next = options[i + lado];
+    if (next) pick(next.value);
+  });
 
   // E100: no modo Vidro, a escolhida vira uma pílula solta, que desliza e dá para arrastar (`src/pilula.ts`).
   const vidro = useVidro();
@@ -966,7 +979,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
   useLayoutEffect(() => pilula.current?.ir(index), [index]);
 
   const tabs = options.map((o) => (
-    <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => pick(o.value)}>
+    <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => (value === o.value ? onSame?.() : pick(o.value))}>
       {o.label}
     </button>
   ));

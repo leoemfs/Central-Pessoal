@@ -611,6 +611,13 @@ const TUTORIAL: { title: string; text: string; focus: string; /** M88: explica o
   { title: 'Puxe a barra para cima', text: 'Arraste o meio da barra para cima: abre o menu, com todos os módulos, as telas de cada um e os atalhos (Como usar, Sincronizar, Você e Configurações). Os 3 módulos da barra não se repetem no menu.', focus: 'all' },
 ];
 
+/** E112: na barra Fixa, ela não muda dentro do módulo: saem os passos da barra do módulo. */
+const TUTORIAL_FIXA: typeof TUTORIAL = [
+  { title: 'Estes são seus favoritos', text: 'Os 3 ícones do meio levam aos módulos que você mais usa, em qualquer tela. O módulo aberto fica marcado; tocar nele de novo volta ao começo dele. Para trocar os 3, Configurações › Barras e navegação.', focus: 'favs' },
+  { title: 'Voltar leva ao Início', text: 'A casa, na ponta esquerda, leva sempre ao Início. A seta ‹ no topo também, quando você está numa aba do módulo.', focus: 'home' },
+  ...TUTORIAL.filter((t) => t.focus === 'plus' || t.focus === 'all'),
+];
+
 /** Fica no App. Avança sozinho quando a pessoa faz o passo de verdade; "Próximo" sempre funciona também. */
 export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string; showFavs: boolean }) {
   const { update } = useStore();
@@ -629,8 +636,10 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
 
   const { data } = useStore();
   const bar = barFor(path);
+  const fixa = data.settings.barMode === 'fixa';
+  const passos = fixa ? TUTORIAL_FIXA : TUTORIAL;
   useEffect(() => {
-    if (step === null) return;
+    if (step === null || fixa) return;
     const h = location.hash;
     // Atalho ou aba que fica na barra (ex.: Hoje, Caixinhas): não conta como estar na casa do módulo.
     const onTool = !!bar && barItems(bar, data.settings.moduleTools).items.some((t, i) => i !== 1 && h === `#/${t.to}`);
@@ -649,12 +658,12 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
 
   useEffect(() => {
     document.body.classList.toggle('tutorial-on', step !== null);
-    if (step !== null) document.body.dataset.coach = TUTORIAL[step].focus;
+    if (step !== null) document.body.dataset.coach = passos[step].focus;
     else delete document.body.dataset.coach;
   }, [step]);
 
   if (step === null) return null;
-  const s = TUTORIAL[step];
+  const s = passos[step];
   const end = () => {
     setStep(null);
     update((d) => ({ ...d, settings: { ...d.settings, tutorialSeen: true } }));
@@ -662,7 +671,7 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
   return (
     <div className="coach" role="dialog" aria-label="Como usar a barra">
       <span className="coach-step">
-        {step + 1} de {TUTORIAL.length}
+        {step + 1} de {passos.length}
       </span>
       <strong>{s.title}</strong>
       <p>{s.text}</p>
@@ -696,8 +705,8 @@ export function BarTutorial({ path, nav, showFavs }: { path: string; nav: string
         <button type="button" className="btn ghost small" onClick={end}>
           Pular tutorial
         </button>
-        <button type="button" className={`btn ${s.voz ? 'soft' : 'primary'} small`} onClick={() => (step + 1 < TUTORIAL.length ? setStep(step + 1) : end())}>
-          {step + 1 < TUTORIAL.length ? 'Próximo' : 'Concluir'}
+        <button type="button" className={`btn ${s.voz ? 'soft' : 'primary'} small`} onClick={() => (step + 1 < passos.length ? setStep(step + 1) : end())}>
+          {step + 1 < passos.length ? 'Próximo' : 'Concluir'}
         </button>
       </div>
     </div>

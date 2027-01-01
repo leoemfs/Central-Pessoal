@@ -25936,3 +25936,97 @@ html.ios input::-webkit-date-and-time-value {
     min-width: 0;
   }
 }
+
+/* ---------- E114: topo dos módulos na barra Fixa (`src/Topo.tsx`) ----------
+   Abas → mês → telas de dentro. Ao rolar, somem as abas e o mês; as telas de dentro sobem até o título. */
+.topo-some {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.telas-dentro {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.telas-dentro::-webkit-scrollbar {
+  display: none;
+}
+.telas-dentro button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.telas-dentro button.on {
+  color: var(--accent-text);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+body.glass-vidro .telas-dentro {
+  padding-inline: 8px;
+  border: 1px solid var(--v-edge);
+  border-radius: 16px;
+  background: linear-gradient(165deg, var(--v-shine), transparent 62%), var(--v-fill);
+  -webkit-backdrop-filter: var(--v-blur);
+  backdrop-filter: var(--v-blur);
+  box-shadow: var(--v-shadow), inset 0 1px 0 var(--v-top);
+}
+body.glass-vidro .telas-dentro button {
+  color: var(--v-ink);
+  box-shadow: none;
+}
+body.glass-vidro .telas-dentro button.on {
+  color: var(--accent-text);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+@media (max-width: 899px) {
+  .topo-some > .page-header {
+    order: 2;
+  }
+  /* O mês, numa pílula só dele. */
+  .topo-fixo .month-nav {
+    min-height: 48px;
+    padding: 0 4px;
+    border-radius: 24px;
+    background: var(--bar-track);
+  }
+  .topo-some {
+    transition: opacity 0.18s ease, visibility 0.18s;
+  }
+  .bars-hidden .topo-fixo:has(> .telas-dentro) {
+    transform: translateY(calc(-1 * var(--some, 0px)));
+  }
+  .bars-hidden .topo-fixo:has(> .telas-dentro) > .topo-some {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .bars-hidden .topo-fixo.stuck:has(> .telas-dentro)::before {
+    top: calc(var(--some, 0px) - 10px);
+  }
+}
+@media (min-width: 900px) {
+  .topo-abas {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .topo-abas > .segmented button {
+    padding-inline: 22px;
+  }
+  .telas-dentro button {
+    flex: none;
+    padding-inline: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topo-some {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+import type { ViewProps } from '../App';
 import { Cols } from '../Cols';
 import { useState } from 'react';
 import { useStore } from '../store';
@@ -5,8 +6,8 @@ import { LembreteSheet } from '../LembreteToque';
 import { TOQUE_ICON } from '../Notices';
 import { reminderLabel, setReminder, toqueReminders } from '../toques';
 import type { ToqueId } from '../types';
-import { toggleRemind, upcoming, type UpcomingItem } from '../upcoming';
-import { formatMoney, relativeDay, todayISO } from '../utils';
+import { toggleRemind, upcoming, upcomingInMonth, type UpcomingItem } from '../upcoming';
+import { formatMoney, monthKey, relativeDay, todayISO } from '../utils';
 import { Empty, Icon, notify, PageHeader, Pill, type IconName } from '../ui';
 
 const KIND: Record<UpcomingItem['kind'], { label: string; icon: IconName; href: string }> = {
@@ -15,7 +16,7 @@ const KIND: Record<UpcomingItem['kind'], { label: string; icon: IconName; href: 
   conta: { label: 'Conta', icon: 'wallet', href: '#/financas' },
 };
 
-function Row({ i }: { i: UpcomingItem }) {
+function Row({ i, passou }: { i: UpcomingItem; passou?: boolean }) {
   const { update } = useStore();
   const k = KIND[i.kind];
   function bell() {
@@ -44,13 +45,14 @@ function Row({ i }: { i: UpcomingItem }) {
             <span className="row-meta">
               {k.label}
               {i.time ? ` · ${i.time}` : ''}
+              {i.feito ? (i.kind === 'conta' ? ' · paga' : ' · concluída') : ''}
             </span>
           </div>
           {i.amount !== null && <strong className="tabular">{formatMoney(i.amount)}</strong>}
         </a>
-        <button type="button" className={`bell-btn${i.remind ? ' on' : ''}`} aria-pressed={i.remind} aria-label={i.remind ? `Desligar lembrete de "${i.title}"` : `Me lembrar de "${i.title}"`} onClick={bell}>
+        {!passou && <button type="button" className={`bell-btn${i.remind ? ' on' : ''}`} aria-pressed={i.remind} aria-label={i.remind ? `Desligar lembrete de "${i.title}"` : `Me lembrar de "${i.title}"`} onClick={bell}>
           <Icon name="bell" size={20} />
-        </button>
+        </button>}
       </div>
     </li>
   );
@@ -100,14 +102,16 @@ function Lembretes({ list }: { list: ReturnType<typeof toqueReminders> }) {
   );
 }
 
-/** Agenda › Próximos (barra de baixo): os próximos 30 dias numa lista só. */
-export function ProximosPage() {
+/** Agenda › Próximos: os próximos 30 dias numa lista só; na barra Fixa, o mês da Agenda (`mes`). */
+export function ProximosPage({ mes }: Partial<ViewProps> & { mes?: string }) {
   const { data } = useStore();
-  const u = upcoming(data, todayISO());
-  const lembretes = toqueReminders(data, todayISO());
+  const atual = monthKey(todayISO());
+  const passou = !!mes && mes < atual;
+  const u = mes ? upcomingInMonth(data, mes) : upcoming(data, todayISO());
+  const lembretes = mes && mes !== atual ? [] : toqueReminders(data, todayISO());
   return (
     <>
-      <PageHeader title="Próximos" />
+      {!mes && <PageHeader title="Próximos" />}
       <Cols>
       {u.overdue.length > 0 && (
         <section className="card">
@@ -125,7 +129,7 @@ export function ProximosPage() {
       {lembretes.length > 0 && <Lembretes list={lembretes} />}
       {u.days.length === 0 && u.overdue.length === 0 && lembretes.length === 0 ? (
         <section className="card">
-          <Empty>Nada nos próximos 30 dias. Compromissos, tarefas com prazo e contas a pagar aparecem aqui, em ordem.</Empty>
+          <Empty>{passou ? 'Nada neste mês.' : mes ? 'Nada marcado neste mês.' : 'Nada nos próximos 30 dias.'} Compromissos, tarefas com prazo e contas {passou ? '' : 'a pagar '}aparecem aqui, em ordem.</Empty>
         </section>
       ) : (
         u.days.map((d) => (
@@ -136,7 +140,7 @@ export function ProximosPage() {
             </div>
             <ul className="list">
               {d.items.map((i) => (
-                <Row key={i.key} i={i} />
+                <Row key={i.key} i={i} passou={passou} />
               ))}
             </ul>
           </section>

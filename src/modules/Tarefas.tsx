@@ -8,8 +8,8 @@ import { taskDeleteScopes, taskDueScopes } from '../escopo';
 import { useMenuList } from '../PageMenu';
 import { FREQS, repeatText, untilText, type EventScope } from '../repete';
 import { canRepeat, nextDay, nextText, repeatFor, repeatOf, skipTask } from '../repeteTarefa';
-import { relativeDay, todayISO, uid } from '../utils';
-import { allTodos, filterTodos, SOURCE_LABEL, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
+import { monthKey, relativeDay, todayISO, uid } from '../utils';
+import { allTodos, filterTodos, SOURCE_LABEL, todosDoMes, toggleTodo, type TodoFilter, type TodoItem } from '../afazeres';
 import { goalChoices } from '../grandes';
 import { isHidden } from '../setup';
 import { useLocked } from '../Cadeado';
@@ -57,19 +57,21 @@ export function TaskItem({ task, onToggle, onEdit }: { task: Task; onToggle: () 
   );
 }
 
-export function TasksPanel({ filter, onEdit }: { filter: TodoFilter; onEdit: (t: Task) => void }) {
+export function TasksPanel({ filter, onEdit, mes }: { filter: TodoFilter; onEdit: (t: Task) => void; mes?: string }) {
   const { data, update } = useStore();
   const check = useCheckTask();
   const today = todayISO();
-  const all = useMemo(() => allTodos(data), [data]);
+  const all = useMemo(() => (mes ? todosDoMes(allTodos(data), mes, today) : allTodos(data)), [data, mes, today]);
   const visible = useMemo(() => filterTodos(all, filter, today), [all, filter, today]);
-  const doneCount = data.tasks.filter((t) => t.done).length;
+  // Com o mês (barra Fixa), excluir vale só para as que estão à vista.
+  const concluidas = new Set(all.filter((t) => t.source === 'tarefa' && t.done).map((t) => t.itemId));
+  const doneCount = concluidas.size;
 
   return (
     <>
       <section className="card">
         {visible.length === 0 ? (
-          <Empty>{all.length === 0 ? 'Nenhuma tarefa ainda.' : 'Nada por aqui.'}</Empty>
+          <Empty>{mes ? (filter === 'concluidas' ? 'Nenhuma tarefa concluída neste mês.' : 'Nenhuma tarefa por aqui neste mês.') : all.length === 0 ? 'Nenhuma tarefa ainda.' : 'Nada por aqui.'}</Empty>
         ) : (
           <ul className="duas list">
             {visible.map((it) => {
@@ -86,7 +88,7 @@ export function TasksPanel({ filter, onEdit }: { filter: TodoFilter; onEdit: (t:
             type="button"
             className="btn small ghost red"
             style={{ marginTop: 8 }}
-            onClick={async () => (await ask(doneCount === 1 ? 'Excluir a tarefa concluída?' : `Excluir as ${doneCount} tarefas concluídas?`, { text: 'Combinados, entregas e passos continuam na origem.' })) && update((d) => ({ ...d, tasks: d.tasks.filter((t) => !t.done) }))}
+            onClick={async () => (await ask(doneCount === 1 ? 'Excluir a tarefa concluída?' : `Excluir as ${doneCount} tarefas concluídas${mes ? ' deste mês' : ''}?`, { text: 'Combinados, entregas e passos continuam na origem.' })) && update((d) => ({ ...d, tasks: d.tasks.filter((t) => !concluidas.has(t.id)) }))}
           >
             Excluir tarefas concluídas
           </button>
@@ -269,41 +271,36 @@ export function TaskForm({ task, defaultDue, preset, onClose }: { task?: Task; d
   );
 }
 
-/** Agenda › Tarefas (barra de baixo, à esquerda da Agenda; N3): a lista do que fazer. */
-export function TarefasPage({ route }: ViewProps) {
+/** Agenda › Tarefas: a lista do que fazer. Na barra Fixa é uma aba, com o mês da Agenda (`mes`); na Dinâmica, uma tela da barra. */
+export function TarefasPage({ route, mes }: ViewProps & { mes?: string }) {
   const [form, setForm] = useState<Task | 'new' | null>(null);
-  const [filter, setFilter] = useState<TodoFilter>('pendentes');
+  const today = todayISO();
+  const atual = monthKey(today);
+  // Mês que já passou abre nas concluídas; a ficha escolhida vale até trocar de mês.
+  const [escolha, setEscolha] = useState<{ mes?: string; filtro: TodoFilter } | null>(null);
+  const filter: TodoFilter = escolha && escolha.mes === mes ? escolha.filtro : mes && mes < atual ? 'concluidas' : 'pendentes';
   useSubAction(route, 'tarefas', { nova: () => setForm('new') });
   const { data } = useStore();
   useEditLink(route, 'tarefas', (id) => {
     const t = data.tasks.find((x) => x.id === id);
     if (t) setForm(t);
   });
-  const today = todayISO();
   const counts = useMemo(() => {
-    const all = allTodos(data);
+    const all = mes ? todosDoMes(allTodos(data), mes, today) : allTodos(data);
     return { pendentes: filterTodos(all, 'pendentes', today).length, hoje: filterTodos(all, 'hoje', today).length, concluidas: filterTodos(all, 'concluidas', today).length };
-  }, [data, today]);
+  }, [data, mes, today]);
+  // E47: os três são filtros da mesma lista, então são fichas (com quantas tarefas há em cada).
+  const options: { value: TodoFilter; label: string; count: number }[] = [
+    { value: 'pendentes', label: 'Pendentes', count: counts.pendentes },
+    { value: 'hoje', label: 'Hoje e atrasadas', count: counts.hoje },
+    { value: 'concluidas', label: 'Concluídas', count: counts.concluidas },
+  ];
+  // Fora do mês atual não há "hoje".
+  const fichas = <Chips<TodoFilter> filter label="Filtro" value={filter} onChange={(filtro) => setEscolha({ mes, filtro })} options={mes && mes !== atual ? options.filter((o) => o.value !== 'hoje') : options} />;
   return (
     <>
-      {/* E47: os três são filtros da mesma lista, então são fichas (com quantas tarefas há em cada). */}
-      <PageHeader
-        title="Tarefas"
-        tabs={
-          <Chips<TodoFilter>
-            filter
-            label="Filtro"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'pendentes', label: 'Pendentes', count: counts.pendentes },
-              { value: 'hoje', label: 'Hoje e atrasadas', count: counts.hoje },
-              { value: 'concluidas', label: 'Concluídas', count: counts.concluidas },
-            ]}
-          />
-        }
-      />
-      <TasksPanel filter={filter} onEdit={(t) => setForm(t)} />
+      {mes ? fichas : <PageHeader title="Tarefas" tabs={fichas} />}
+      <TasksPanel filter={filter} onEdit={(t) => setForm(t)} mes={mes} />
       {form && <TaskForm task={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
     </>
   );

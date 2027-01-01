@@ -80,6 +80,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { page: 'aparencia', key: 'tamanho', label: 'Tamanho dos ícones', words: 'pequeno médio grande', desk: true },
   { page: 'aparencia', key: 'vidro', label: 'Texturas avançadas', words: 'vidro fosco efeitos transparente transparência embaçado fundo sólido barras menus pílula' },
   { page: 'modulos', key: 'vista', label: 'Módulos à vista', words: 'ocultar esconder guardar guardados mostrar' },
+  { page: 'barras', key: 'barra', label: 'Barra de baixo: Fixa ou Dinâmica', words: 'fixa dinâmica dinamica muda igual abas favoritos', dedo: true },
   { page: 'barras', key: 'modulos', label: 'Módulos da barra de baixo', words: 'favoritos espaços atalhos', dedo: true },
   { page: 'barras', key: 'modulo', label: 'Barra do módulo', words: 'ferramentas esquerda direita trocar atalhos finanças agenda diário barra de baixo', dedo: true },
   { page: 'barras', key: 'montar', label: 'Montar o app do seu jeito', words: 'começar escolher de novo' },

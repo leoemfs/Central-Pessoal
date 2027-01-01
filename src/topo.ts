@@ -13,7 +13,7 @@ export interface Parada {
 }
 
 /** Todas as telas do módulo, na ordem em que o dedo passa por elas. */
-export const paradas = (abas: AbaDoTopo[]): Parada[] => abas.flatMap((a) => (a.dentro?.length ? a.dentro.map((t) => ({ aba: a.value, tela: t.value })) : [{ aba: a.value, tela: null }]));
+export const paradas = (abas: AbaDoTopo[]): Parada[] => abas.flatMap((a): Parada[] => (a.dentro?.length ? a.dentro.map((t) => ({ aba: a.value, tela: t.value })) : [{ aba: a.value, tela: null }]));
 
 /** Deslizar: a tela do lado (telas de dentro primeiro, depois a aba seguinte). Nas pontas do módulo, null. */
 export function vizinha(abas: AbaDoTopo[], aba: string, tela: string | null, lado: 1 | -1): Parada | null {

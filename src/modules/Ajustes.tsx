@@ -210,6 +210,7 @@ export function Ajustes({ route }: ViewProps) {
     ['Hábitos', data.habits.length],
     ['Anotações', data.notes.length],
   ];
+  const fixa = data.settings.barMode === 'fixa'; // E112
   const backupSummary = data.settings.lastBackupAt ? `Último: ${formatDMY(toISO(new Date(data.settings.lastBackupAt)))}` : 'Nenhum backup ainda';
   const learning = LEARN_KINDS.length - data.profile.learn.off.length;
   /** Valor curto à direita de cada tema da lista (vazio quando não há um valor só). */
@@ -217,7 +218,7 @@ export function Ajustes({ route }: ViewProps) {
     conta: cloud ? cloudLine(cloud.status, cloud.lastSavedAt) : 'Entre para sincronizar entre aparelhos',
     aparencia: themeName(data.settings.theme),
     inicio: `${homeToggles(data.settings.homeGrid, data.settings.cards[HOME_SCREEN], data.settings.hiddenModules, data.settings.notices.modes).filter((c) => c.on).length} widgets`,
-    barras: pc ? '' : data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo',
+    barras: pc ? '' : fixa ? 'Barra Fixa' : 'Barra Dinâmica',
     modulos: '',
     notificacoes: `${toquesOnCount(data)} toques do dia`,
     inteligencia: learning === LEARN_KINDS.length ? 'Ligada' : learning ? `${learning} de ${LEARN_KINDS.length} ligadas` : 'Desligada',
@@ -494,12 +495,29 @@ export function Ajustes({ route }: ViewProps) {
       <>
         {!pc && (
         <>
+        <section className={`card${hit === 'barra' ? ' hit' : ''}`} id="aj-barra">
+          <h3 className="pz-title first">Barra de baixo</h3>
+          <Segmented<'fixa' | 'dinamica'>
+            label="Barra de baixo"
+            value={data.settings.barMode}
+            onChange={(v) => setSetting({ barMode: v })}
+            options={[
+              { value: 'fixa', label: 'Fixa' },
+              { value: 'dinamica', label: 'Dinâmica' },
+            ]}
+          />
+          <p className="muted small" style={{ marginTop: 10 }}>
+            {fixa
+              ? 'Os mesmos 3 módulos em todas as telas. As partes de cada módulo ficam em abas no topo; por enquanto só na Agenda. Nos outros módulos, ficam no ⋮.'
+              : 'Dentro de um módulo, a barra mostra as ferramentas dele.'}
+          </p>
+        </section>
         <section className={`card${hit === 'modulos' ? ' hit' : ''}`} id="aj-modulos">
           <h3 className="pz-title first">Módulos da barra de baixo</h3>
-          <p className="muted small">No Início, os 3 espaços entre a casa e o +. {MOUSE ? 'Clique' : 'Toque'} num espaço para escolher o módulo dele. Dentro de um módulo, {MOUSE ? 'clicar' : 'tocar'} de novo na casa dele mostra estes 3 para trocar de módulo.</p>
+          <p className="muted small">{fixa ? 'Os' : 'No Início, os'} 3 espaços entre a casa e o +. {MOUSE ? 'Clique' : 'Toque'} num espaço para escolher o módulo dele. {fixa ? 'Os outros módulos ficam no Menu: puxe a barra para cima.' : `Dentro de um módulo, ${MOUSE ? 'clicar' : 'tocar'} de novo na casa dele mostra estes 3 para trocar de módulo.`}</p>
           <BarModules />
         </section>
-        <div className="set-group">
+        {!fixa && <div className="set-group">
           <a className="set-row gcal-link" href="#/ajustes/barras/modulo">
             <span className="set-text">
               <strong>Barra do módulo</strong>
@@ -507,7 +525,7 @@ export function Ajustes({ route }: ViewProps) {
             </span>
             <Icon name="right" size={18} />
           </a>
-        </div>
+        </div>}
         </>
         )}
         <section className={`card${hit === 'montar' ? ' hit' : ''}`} id="aj-montar">
@@ -526,7 +544,7 @@ export function Ajustes({ route }: ViewProps) {
         {pc && <p className="muted small set-note">Os ajustes da barra de baixo ficam no celular e no tablet.</p>}
         {!pc && (
         <>
-        <h3 className="set-block">Barra de baixo</h3>
+        <h3 className="set-block">Jeito da barra</h3>
         <div className="set-group duas-pc" data-lista>
           <Line id="forma" label="Forma da casa e do +" value={data.settings.barShape === 'quase' ? 'Quase redondo' : 'Redondo'} {...lineProps}>
             <p className="muted small" style={{ marginBottom: 10 }}>Os dois botões das pontas da barra de baixo.</p>
