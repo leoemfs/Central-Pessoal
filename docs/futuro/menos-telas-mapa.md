@@ -5,13 +5,15 @@ Onde cada regra do [E114](menos-telas.md) se aplica, conferido no código (`SECT
 **Como ler o voltar:** **Início** = é aba; a seta ‹ vai ao Início e o título é só o módulo. **Nível** = é item aberto; mantém o caminho e volta um nível, para a mesma altura da lista.
 
 ## Abas e telas de dentro (voltar = Início)
+**Ordem do topo, igual em todas:** abas → data (se tiver) → telas de dentro. Ao rolar, somem abas e data e ficam as telas de dentro.
+
 | Módulo | Abas | Telas de dentro | Mês ou semana | Filtros |
 |---|---|---|---|---|
-| Finanças | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Entradas. Controle: Orçamento · Relatórios. Contas: Contas · Cartões | Mês em Mês e Controle (acima); em Cartões, abaixo | nenhum |
+| Finanças | Mês · Caixinhas · Controle · Contas | Mês: Despesas · Entradas. Controle: Orçamento · Relatórios. Contas: Contas · Cartões | Mês em Mês, Controle e Contas › Cartões | nenhum |
 | Diário | Registros · Humor · Memórias | nenhuma | Mês em Registros | Etiquetas |
 | Agenda | Calendário · Tarefas · Próximos | nenhuma | um mês para as três | Tarefas: Pendentes · Hoje e atrasadas · Concluídas |
-| Corpo e mente | Hoje · Hábitos · Rotinas · Saúde | Hábitos: Meus hábitos · Práticas · Progresso. Rotinas: Hoje · Semana · Modelos. Saúde: Dieta · Remédios · Consultas · Medidas | semana no cartão da Saúde, dentro de Progresso | nenhum |
-| Estudos | Painel · Biblioteca · Ciclos · Revisar | Biblioteca: Cursos · Livros · Materiais · Aprender. Ciclos: Semana · Ciclos | semana em Ciclos › Semana (abaixo) | Biblioteca: categorias e situação |
+| Corpo e mente | Hoje · Hábitos · Rotinas · Saúde | Hábitos: Meus hábitos · Práticas · Progresso. Rotinas: Hoje · Semana · Modelos. Saúde: Dieta · Remédios · Consultas · Medidas | semana em Hábitos › Progresso | nenhum |
+| Estudos | Painel · Biblioteca · Ciclos · Revisar | Biblioteca: Cursos · Livros · Materiais · Aprender. Ciclos: Semana · Ciclos | semana em Ciclos › Semana | Biblioteca: categorias e situação |
 | Notas | Minhas notas · Ideias · Listas | Listas: Listas · Compras · Preços | nenhum | Etiquetas; categorias em Listas |
 | Evolução | Metas · Revisões · Perfil | Metas: Ativas · Grandes · Concluídas | semana em Revisões | Metas: área |
 | Pessoas | Todas · Aniversários · Visitas | nenhuma | nenhum | Grupo |
