@@ -35,6 +35,8 @@
 Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas de filtro**.
 
 **Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
+- **Mês ou semana de uma tela de dentro só** (Cartões, Registros da Saúde, Semana de Ciclos) fica **abaixo** das telas de dentro e rola com a lista; só o que vale para a aba inteira fica acima. Assim as telas de dentro não se mexem ao trocar uma pela outra.
+- **Fichas de filtro** ficam por último e rolam com a lista; desenho diferente das telas de dentro (só contorno, com contagem). Tela mais cheia: Evolução › Metas › Ativas (abas, telas de dentro e filtro de área).
 - Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
 - Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.
 
@@ -59,6 +61,9 @@ O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; troca
 - A barra **Dinâmica** usa estas telas como ferramentas (Progresso, Grandes, Concluídas, Metas): decidir o que entra no lugar de cada uma antes de cada junção.
 - Endereços antigos levam para a tela nova. Nada de dado muda.
 - Um módulo por sessão, com prévia; esperar o uso do primeiro antes do seguinte. Ordem: Corpo e mente, Evolução, Finanças, os demais.
+
+## Vale para todos (Leonardo, 01/01)
+Tudo acima vale para **todos os módulos, telas e telas de dentro**. A prévia tem os 12 módulos (51 telas), com o mapa "Todas as telas" embaixo para abrir direto. Fora: Início, Jornada (barra própria) e Configurações.
 
 ## Ligações
 Jornada (ações que abrem telas), widgets e avisos do sino que levam a telas juntadas, guias "Como usar", busca e Mapa dos módulos: conferir em cada junção.
