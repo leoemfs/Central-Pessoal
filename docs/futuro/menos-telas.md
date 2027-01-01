@@ -34,7 +34,7 @@
 **Linha só dele, em pílula, um pouco maior que a de hoje (48 px)**, sem perder nada do `MonthNav`: setas, deslizar e tocar no nome para "Escolher mês" (com o ano inteiro onde já existe). Ao lado das telas de dentro, descartado: apertado.
 Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas de filtro**.
 
-**Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido e começa a lista do alto. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
+**Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
 - Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
 - Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.
 
@@ -42,6 +42,11 @@ Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas 
 **Contínuo:** no conteúdo, o dedo passa primeiro pelas telas de dentro; na última, segue para a aba do lado (Despesas → Receitas → Caixinhas → Orçamento…). Voltando, entra na última tela de dentro da aba anterior. Nas pontas do módulo, para.
 - Ao passar para outra aba principal com o topo recolhido, o topo volta, para a pessoa ver onde está.
 - Na pílula do mês, deslizar troca o mês; na cápsula, arrasta a pílula. Nada disso muda.
+
+## Cada tela lembra onde parou (pedido do Leonardo, 01/01)
+Trocar de tela de dentro ou de aba, por toque ou deslizando, e voltar: a lista continua na mesma altura. O topo segue recolhido ou à mostra, como estava, ao trocar de tela de dentro; ao trocar de aba, aparece.
+- **Volta ao alto:** tocar de novo na que já está aberta, sair do módulo ou trocar o mês (a lista é outra).
+- Primeira visita com o topo recolhido: começa do alto da lista, sem reabrir o topo.
 
 **Efeitos (pedido dele):** nada se perde. Vidro, mola da pílula, abrir crescendo do cartão e demais efeitos continuam os do app; a prévia é simplificada.
 
