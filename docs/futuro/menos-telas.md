@@ -2,7 +2,7 @@
 
 **Pedido (Leonardo, 01/01):** juntar telas cujas informações se sobrepõem, usar o modo grade onde a lista fica comprida e chegar a um número padrão de abas que caiba sem rolar (5 ou 7?) no celular, no tablet em pé e no computador.
 
-**Situação:** ideia, com proposta; nada construído. Depende do [E112](barra-fixa.md) (barra única de abas).
+**Situação:** aprovado; peças do topo e Agenda construídas na v0.409.0, só na barra Fixa ([E112](barra-fixa.md)). Os outros módulos vêm nos pacotes B a F.
 
 ## Regra proposta
 - **Até 4 abas por módulo.** Medido com a letra da prévia: 4 abas ocupam de 308 a 357 px e cabem num celular de 360 px; 5 ocupam de 380 (nomes curtos) a 473 px (Finanças); as 7 de Corpo e mente, 560 px.

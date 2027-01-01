@@ -5,6 +5,10 @@
 export type Novidade = { version: string; date: string; items: string[] };
 
 export const NOVIDADES: Novidade[] = [
+  { version: '0.409.0', date: '01/01', items: [
+    '**Barra de baixo Fixa (opcional):** os mesmos 3 módulos em todas as telas, sem mudar ao entrar num deles. Ligue em **Configurações › Barras e navegação › Barra de baixo**. Quem não mexer continua com a **Dinâmica**, igual a hoje.',
+    '**Agenda na barra Fixa:** **Calendário, Tarefas e Próximos** viram abas no topo, com **um mês só** para as três. Cada aba volta à altura em que você parou. Nos outros módulos, as ferramentas ficam no **⋮** por enquanto.',
+  ] },
   { version: '0.408.0', date: '31/12', items: [
     '**Guias no computador e no tablet deitado:** as telas abertas ficam no topo, como num navegador, uma por módulo e cada uma **onde você parou**. O **×** (ou o botão do meio do mouse) fecha, e **Alt + 1 a 8** troca. Começa desligado: ligue em **Configurações › Barras e navegação › Guias**.',
   ] },

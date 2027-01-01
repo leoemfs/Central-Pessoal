@@ -50,6 +50,7 @@ Primeiro caso: **E97** (o jeito novo de Notas no resto do app).
 - [ ] **Botão +**: tudo o que cria algo; por último, separado, **Categorias** (em Notas, **Etiquetas**, M92). O menu dele usa `quick-list` com `tile` (e `add-menu-sep` antes de Categorias) para abrir compacto em cima do + da barra. A **primeira linha** é sempre `<EscreverLinha onOpen={fechar o menu} />` ("Escreva qualquer coisa…", M81, 27/12).
 
 ### Abas, filtros e seletores
+- [ ] **Barra Fixa (E112 + E114, 01/01):** até 4 abas por módulo, no `<Topo>` (`src/Topo.tsx`); ordem abas → mês em pílula → telas de dentro (nome com traço, só para elas) → fichas, que rolam com a lista. Abas e telas de dentro não entram na trilha do voltar. A tela precisa funcionar nas duas barras. Como converter: `docs/futuro/barra-fixa-pacotes.md`.
 - [ ] **Perguntar ao Leonardo** como personalizar antes de construir tela com abas ou filtro de listas.
 - [ ] **Regra (E47, 05/12): abas = partes diferentes da tela** (barra única, a escolhida na cor de destaque); **fichas = filtros da mesma lista** (botões separados). Filtro da tela inteira fica no topo; filtro de um cartão só fica dentro do cartão.
 - [ ] **Sempre redondos (E77, 29/12):** abas e botões de escolha (`Segmented`) têm os cantos totalmente redondos, como as fichas; não seguem a forma da barra de baixo (`barShape`). Vem pronto no componente.

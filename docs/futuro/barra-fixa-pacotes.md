@@ -37,3 +37,12 @@ Tracinho na barra e dica na primeira vez ("Puxe para cima para ver todos os mód
 5. **Não mescle nada**, nem PR de documentação: os registros vão no mesmo PR do pacote. Sem force push nem rebase.
 6. Travou ou o uso está acabando: envie o que houver, anote na Central onde parou e, se abrir PR, ponha INCOMPLETO no título.
 7. Resposta final curta: o que mudou, como testar, escolhas feitas e o link do PR. **Não comece o pacote seguinte**: ele tem sessão própria.
+
+## Como converter um módulo (peças prontas desde o pacote A, v0.409.0)
+1. **Abas:** acrescente o módulo em `ABAS` (`src/barraFixa.ts`), cada aba com o endereço dela. Tudo o que começa com esse endereço conta como a própria aba (`abaDaRota`) e **fica fora da trilha do voltar**. Módulo com telas que são **nível** (lista aberta, Estudos › notebook, Caixinhas › Desafio) precisa antes ensinar `abaDaRota` a devolver `null` para elas.
+   Atenção: o `App.tsx` chama `abaDaRota(section.path)` só com a tela, sem o resto do endereço. Aba com endereço de dentro (`financas/caixinhas`) precisa passar também o `route.sub`.
+2. **Um componente para o módulo todo** (modelo: `src/modules/AgendaFixa.tsx`), registrado em `MODULOS_FIXOS` no `App.tsx`. Ele mostra o `<Topo>` e, embaixo, a tela da aba. Estado que vale para todas as abas (o mês) mora nele.
+3. **As telas de hoje** recebem uma propriedade (na Agenda, `mes`) que tira o `PageHeader` delas. Sem a propriedade, são a Dinâmica: não mudam.
+4. **Telas de dentro:** `dentro` na lista de `abas` do `<Topo>`, com `tela` e `irPara(aba, tela)`. Deslizar, recolher e lembrar a altura vêm prontos. A Agenda não usa; foram testadas só num ensaio.
+5. **Trocar o mês:** chame `voltaAoAlto()`. Mês no título: `mesCurto={mesNoTitulo(mes)}`. Fichas de filtro ficam na tela, fora do topo.
+6. Atualize a frase da opção em `Ajustes.tsx` ("por enquanto só na Agenda") e confira "Como usar" do módulo.

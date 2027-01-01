@@ -2,7 +2,7 @@
 
 **Pedido (Leonardo, 01/01):** todos a quem ele apresenta o app ficam confusos com a barra de baixo, porque ela muda ao entrar num módulo. Ideia: começar com a barra **fixa**, levar os atalhos do módulo para outro lugar (⋮ ou abas, a depender da tela) e deixar a barra de hoje, que ele acha impecável, como opção **dinâmica**.
 
-**Situação:** especificado; [prévia navegável](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) feita em 01/01; falta a aprovação. **Tamanho:** M (G, em 2 partes, com "Tudo numa barra"). **Só no celular e no tablet com a barra de baixo.**
+**Situação:** aprovado em 01/01 ([prévia navegável](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6)); pacote A construído na v0.409.0 (opção, desligada); faltam B a F. **Tamanho:** M (G, em 2 partes, com "Tudo numa barra"). **Só no celular e no tablet com a barra de baixo.**
 
 ## Proposta
 Configurações › Barras e navegação › **Barra de baixo**:

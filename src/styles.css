@@ -17050,7 +17050,7 @@ body.scrolling .tabbar a.tb.tb-home .tb-pill {
   }
   .tabbar.split .tb-hint {
     position: absolute;
-    top: -26px;
+    bottom: calc(100% + 14px);
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
