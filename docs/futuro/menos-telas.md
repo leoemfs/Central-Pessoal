@@ -32,7 +32,11 @@
 
 ## Controle do mês (Leonardo, 01/01)
 **Linha só dele, em pílula, um pouco maior que a de hoje (48 px)**, sem perder nada do `MonthNav`: setas, deslizar e tocar no nome para "Escolher mês" (com o ano inteiro onde já existe). Ao lado das telas de dentro, descartado: apertado.
-Ordem do topo: **abas → telas de dentro → mês → fichas de filtro**. As telas de dentro vêm antes para ficarem sempre na mesma altura, com ou sem mês. O bloco some ao rolar e volta ao subir, como hoje.
+Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas de filtro**.
+
+**Ao rolar para baixo** (com "esconder as barras ao rolar" ligado): ficam a barra de cima e as **telas de dentro**, que sobem para logo abaixo do título; somem as abas e o mês. Ao subir um pouco, tudo volta. Trocar de tela de dentro com o topo recolhido mantém recolhido e começa a lista do alto. Hoje some o bloco inteiro (`.sticky-head`): é mudança de comportamento.
+- Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
+- Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.
 
 ## Agenda: um mês só (ideia do Leonardo, 01/01)
 O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; trocar de aba não muda o mês.
