@@ -13,9 +13,9 @@ Configurações › Barras e navegação › **Barra de baixo**:
 ### Onde ficam os atalhos do módulo na Fixa
 Um lugar só, igual em todos os módulos, sem linha a mais na tela. Em comparação na prévia:
 - **Tudo numa barra** (ideia do Leonardo, 01/01; **recomendado**): as abas e os atalhos do módulo numa barra só, parada no alto, que rola para o lado: **Despesas · Receitas · Caixinhas · Controle · Contas**. Nada escondido, nada repetido, nada pula.
-  - **Visual (Leonardo, 01/01): a cápsula com a pílula verde que se arrasta**, a mesma de hoje (`Segmented`, `src/pilula.ts`, E77 + E100). **Nome com traço embaixo: descartado** ("não gosto"). O arraste hoje só existe no Vidro: decidir se passa a valer também com a textura desligada.
+  - **Visual (Leonardo, 01/01): a cápsula com a pílula verde que se arrasta**, a mesma de hoje (`Segmented`, `src/pilula.ts`, E77 + E100). **Nome com traço embaixo: nunca nas abas**; ficou só para as telas de dentro (E114). O arraste hoje só existe no Vidro: decidir se passa a valer também com a textura desligada.
   - Cabem sem rolar 8 dos 12 módulos (medido a 393 px). Rolam Finanças (5), Evolução (5), Eventos (4) e Corpo e mente (7, a mais cheia). A última fica cortada na borda, para mostrar que tem mais; a aberta rola sozinha até aparecer.
-  - Tela com partes próprias (Contas · Cartões, Orçamento · Relatórios, Rotinas, Progresso, Ciclos): fichas menores **embaixo** da barra, que não se mexe.
+  - Tela com partes próprias (Contas · Cartões, Orçamento · Relatórios, Rotinas, Progresso, Ciclos): telas de dentro (nome com traço, E114) **embaixo** da barra, que não se mexe.
   - Módulo sem abas: a 1ª aba não repete o nome do módulo. Nomes provisórios: Diário = Registros, Agenda = Calendário, Estudos = Meus estudos, Notas = Minhas notas, Pessoas = Todas, Crescer = Para hoje, Destravar = Agora.
   - Mexe no topo de todos os módulos (`PageHeader`, `Segmented` com a pílula do E100, deslizar entre abas): o item passa a **G**, em 2 partes: 1) barra fixa + barra única; 2) tutorial, montagem e guias. Só publicar como padrão de quem começa quando as duas estiverem prontas.
 - **No ⋮** (Leonardo está quase optando, 01/01): Controle e Contas no começo do menu de 3 pontinhos. Tela limpa; em troca, fica mais escondido para quem é novo.
