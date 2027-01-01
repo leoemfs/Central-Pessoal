@@ -55,5 +55,10 @@ Total: **39 abas**, nenhum módulo com mais de 4.
 7. **PIN por módulo** (`gateOf`, `src/trancados.ts`): conferir que a tela juntada continua trancada.
 8. **Computador:** a linha do caminho (E109) e as Guias (E110) mostram só o módulo nas abas.
 
-## Ordem de construção
-1. E112 + Agenda. 2. Finanças e Diário (os outros dois da barra). 3. Corpo e mente. 4. Notas e Evolução. 5. Estudos (o mais delicado, pelo caminho). 6. Pessoas, Carreira, Eventos, Crescer, Destravar (quase só trocar o topo). Um pacote por sessão.
+## Ordem de construção (os 6, em sequência; um por sessão)
+- **A.** Barra Fixa (opção em Configurações, desligada de início) + peças do topo (abas, mês em pílula, telas de dentro, recolher, deslizar, lembrar a altura, voltar) + Agenda.
+- **B.** Finanças e Diário. **C.** Corpo e mente. **D.** Notas e Evolução. **E.** Estudos (o mais delicado, pelo caminho).
+- **F.** Pessoas, Carreira, Eventos, Crescer, Destravar + tutorial, montagem e guias; só aqui a Fixa vira padrão de quem começa.
+- Enquanto um módulo não foi convertido, na Fixa os atalhos dele ficam no ⋮ (`toolsOffBar` já faz isso).
+
+**A confirmar com o Leonardo no começo do A** (sugestões do Claude, ainda sem resposta): tracinho e dica de puxar a barra; tocar num módulo abre na 1ª aba; mês no título ao recolher. E também: na barra Dinâmica, as telas juntadas valem ou ela segue como hoje? (Ele quer a Dinâmica sem mudança.)
