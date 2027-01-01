@@ -5,6 +5,7 @@
  */
 import { todoHomes } from './carreira.ts';
 import type { AppData } from './types.ts';
+import { monthKey, toISO } from './utils.ts';
 
 export type TodoSource = 'tarefa' | 'combinado' | 'entrega' | 'passo';
 
@@ -33,6 +34,8 @@ export interface TodoItem {
   /** Só tarefas: prioridade alta e etiqueta. */
   high: boolean;
   tag: string;
+  /** Só tarefas concluídas: quando (data e hora). */
+  doneAt?: string | null;
 }
 
 
@@ -41,7 +44,7 @@ export function allTodos(d: AppData): TodoItem[] {
   // I7: o combinado que virou tarefa aparece uma vez só, como tarefa.
   const turned = new Set(d.tasks.filter((t) => t.from?.startsWith('combinado/')).map((t) => t.from!.split('/')[2]));
   for (const t of d.tasks) {
-    out.push({ key: `tarefa:${t.id}`, source: 'tarefa', parentId: t.id, itemId: t.id, title: t.title, due: t.due, done: t.done, from: '', to: '', high: t.priority === 'alta', tag: t.tag });
+    out.push({ key: `tarefa:${t.id}`, source: 'tarefa', parentId: t.id, itemId: t.id, title: t.title, due: t.due, done: t.done, from: '', to: '', high: t.priority === 'alta', tag: t.tag, doneAt: t.doneAt });
   }
   const home = todoHomes(d.career.meetings);
   for (const m of d.career.meetings) {
@@ -84,6 +87,20 @@ export function filterTodos(items: TodoItem[], filter: TodoFilter, today: string
   return items
     .filter((t) => (filter === 'concluidas' ? t.done : filter === 'hoje' ? !t.done && t.due !== null && t.due <= today : !t.done))
     .sort(sortTodos);
+}
+
+/**
+ * E114, na barra Fixa: as tarefas do mês escolhido, sem nada sumir.
+ * Pendentes: as com prazo no mês; as atrasadas aparecem também no mês atual; as sem prazo, no atual e nos seguintes.
+ * Concluídas: no mês em que foram concluídas (ou no do prazo); sem data nenhuma, no mês atual.
+ */
+export function todosDoMes(items: TodoItem[], month: string, today: string): TodoItem[] {
+  const atual = monthKey(today);
+  return items.filter((t) => {
+    if (t.done) return (t.doneAt ? monthKey(toISO(new Date(t.doneAt))) : t.due ? monthKey(t.due) : atual) === month;
+    if (t.due === null) return month >= atual;
+    return monthKey(t.due) === month || (month === atual && t.due < today);
+  });
 }
 
 /** Marca ou desmarca o item na origem. */

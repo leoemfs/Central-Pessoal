@@ -90,3 +90,27 @@ export function useCurrentPageCrumbs(): PageCrumb[] | null {
     () => crumbs,
   );
 }
+
+/** E114: o mês da tela ("Jan"), para o título mostrar "Agenda · Jan" só enquanto a linha do mês está recolhida. */
+let month: string | null = null;
+export function usePageMonth(label: string | null) {
+  useEffect(() => {
+    month = label;
+    emit();
+    return () => {
+      if (month !== label) return;
+      month = null;
+      emit();
+    };
+  }, [label]);
+}
+
+export function useCurrentPageMonth(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => month,
+  );
+}

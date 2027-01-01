@@ -1,5 +1,6 @@
 import { antesDeTrocar, tocarCartao, vaiVoltar } from './abrirTela';
 import { abrirGuia, fecharGuia, lerGuias, type Guia } from './telasAbertas';
+import { barraFixa, moduloDaAba } from './barraFixa';
 import { barFor } from './moduleBar';
 import { asksBeforeHome, clean, forgetScreen, historyMoves, moduleKey, nextStack, noteScreen, replaceTop, resumeRoute, ROOT, type NavKind } from './navStack';
 import { notify, popWasOverlay, releaseOverlays } from './ui';
@@ -211,8 +212,9 @@ export const getTrail = (): string[] => trail;
 export function navigate(to: string, kind: NavKind = 'open') {
   trail = replaceTop(trail, here()); // o endereço pode ter sido limpo no lugar (ex.: financas/nova → financas)
   // E63: barra, Menu e Início abrem o módulo onde você parou.
-  if (kind === 'switch') to = resumeRoute(to, here(), seen.last, homeOf);
-  apply(nextStack(trail, to, kind, homeOf));
+  // E112: na barra Fixa, tocar num módulo abre sempre na 1ª aba.
+  if (kind === 'switch' && !barraFixa()) to = resumeRoute(to, here(), seen.last, homeOf);
+  apply(nextStack(trail, to, kind, homeOf, moduloDaAba));
 }
 
 export function go(to: string) {
@@ -265,7 +267,7 @@ export function startNavigation() {
     armed = true;
   } else {
     // Abriu agora (ou direto numa tela): guarda, Início e cada nível até a tela.
-    trail = cur === ROOT ? [ROOT] : nextStack([ROOT], cur, 'switch', homeOf);
+    trail = cur === ROOT ? [ROOT] : nextStack([ROOT], cur, 'switch', homeOf, moduloDaAba);
     history.replaceState({ nav: 'exit' }, '', `#/${ROOT}`);
     trail.forEach((to, d) => history.pushState({ nav: 'cp', d }, '', `#/${to}`));
     armed = true;
@@ -298,7 +300,7 @@ export function startNavigation() {
     }
     const wasDirect = direct;
     direct = false;
-    if (st?.nav === 'cp' && !wasDirect && !homeOk && asksBeforeHome(trail, st.d, homeOf)) {
+    if (st?.nav === 'cp' && !wasDirect && !homeOk && asksBeforeHome(trail, st.d, homeOf, moduloDaAba)) {
       // E50: primeiro voltar na casa do módulo: fica nela e avisa; um segundo voltar em 3 s vai ao Início.
       // Avança para a entrada que já existe (sem criar entrada nova: o Chrome pula entradas criadas sem toque
       // na tela, e o 2º voltar fechava o app).
@@ -325,7 +327,7 @@ export function startNavigation() {
     }
     // Endereço trocado "por fora" (link colado, endereço digitado) ou entrada desconhecida:
     // abre por cima da trilha e marca a entrada com o nível dela.
-    trail = nextStack(trail, here(), 'open', homeOf);
+    trail = nextStack(trail, here(), 'open', homeOf, moduloDaAba);
     remember();
     history.replaceState({ nav: 'cp', d: trail.length - 1 }, '', window.location.hash);
   });

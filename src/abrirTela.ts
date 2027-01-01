@@ -33,6 +33,12 @@ let yVoltar: number | null = null;
 /** Tela aberta por um cartão → de onde ela veio e a rolagem de lá. */
 const origens = new Map<string, { de: string; y: number }>();
 
+/** E114: onde cada aba e tela de dentro do módulo aberto parou. Sair do módulo ou trocar o mês esquece. */
+const alturas = new Map<string, number>();
+export const guardaAltura = (chave: string) => void alturas.set(chave, window.scrollY);
+export const alturaGuardada = (chave: string) => alturas.get(chave);
+export const esqueceAlturas = () => alturas.clear();
+
 const tela = () => document.querySelector<HTMLElement>('main.main');
 const rotaDe = (a: Element) => (a.getAttribute('href') ?? '').replace(/^#\//, '');
 
