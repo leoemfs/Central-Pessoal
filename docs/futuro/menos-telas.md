@@ -37,7 +37,7 @@
 
 ## Voltar e caminho (Leonardo, 01/01)
 - **Abas e telas de dentro não entram na trilha do voltar.** De qualquer uma, a seta ‹ leva ao **Início**; o título é só o nome do módulo, sem "Finanças / Controle".
-- **Continua tendo caminho e volta um nível:** o que se abre de dentro de uma tela (nota, livro, cartão, caixinha, pessoa) e os níveis de Estudos (área, trilha, tópico). Volta para a aba e a altura de onde saiu.
+- **Continua tendo caminho e volta um nível:** o que se abre de dentro de uma tela (nota, livro, cartão, caixinha, pessoa) e os níveis de Estudos (área, trilha, tópico; **notebook e página**). O Leonardo confirmou em 01/01 que ali o histórico é muito útil: **não tirar**. O título segue com os dois últimos níveis ("Notebook / Página"), com o nome cinza tocável; dentro do item, as abas do módulo não aparecem. Volta para a aba e a altura de onde saiu.
 - **Voltar do celular:** segue com "Volte novamente para ir ao Início" (E50), agora em qualquer aba do módulo. Com janela ou menu aberto, fecha primeiro.
 - **Aberto por aviso, busca ou widget do Início:** o item volta para a tela de onde a pessoa veio, como hoje.
 - **Afeta:** `router.ts`, `navStack.ts`, `crumb` em `moduleBar.ts`, a linha do caminho e as Guias no computador (E109, E110). Só na barra Fixa; na Dinâmica, conferir antes o que muda.
