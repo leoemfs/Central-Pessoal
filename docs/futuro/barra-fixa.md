@@ -2,7 +2,7 @@
 
 **Pedido (Leonardo, 01/01):** todos a quem ele apresenta o app ficam confusos com a barra de baixo, porque ela muda ao entrar num módulo. Ideia: começar com a barra **fixa**, levar os atalhos do módulo para outro lugar (⋮ ou abas, a depender da tela) e deixar a barra de hoje, que ele acha impecável, como opção **dinâmica**.
 
-**Situação:** especificado; [prévia navegável](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) feita em 01/01; falta a aprovação. **Tamanho:** M. **Só no celular e no tablet com a barra de baixo.**
+**Situação:** especificado; [prévia navegável](https://claude.ai/artifact/UEaXCabwNETwHh7WVckJB6) feita em 01/01; falta a aprovação. **Tamanho:** M (G, em 2 partes, com "Tudo numa barra"). **Só no celular e no tablet com a barra de baixo.**
 
 ## Proposta
 Configurações › Barras e navegação › **Barra de baixo**:
@@ -12,8 +12,13 @@ Configurações › Barras e navegação › **Barra de baixo**:
 
 ### Onde ficam os atalhos do módulo na Fixa
 Um lugar só, igual em todos os módulos, sem linha a mais na tela. Em comparação na prévia:
+- **Tudo numa barra** (ideia do Leonardo, 01/01; **recomendado**): as abas e os atalhos do módulo numa barra só, parada no alto, que rola para o lado: **Despesas · Receitas · Caixinhas · Controle · Contas**. Nada escondido, nada repetido, nada pula.
+  - Cabem sem rolar 8 dos 12 módulos (medido a 393 px). Rolam Finanças (5), Evolução (5), Eventos (4) e Corpo e mente (7, a mais cheia). A última fica cortada na borda, para mostrar que tem mais; a aberta rola sozinha até aparecer.
+  - Tela com partes próprias (Contas · Cartões, Orçamento · Relatórios, Rotinas, Progresso, Ciclos): fichas menores **embaixo** da barra, que não se mexe.
+  - Módulo sem abas: a 1ª aba não repete o nome do módulo. Nomes provisórios: Diário = Registros, Agenda = Calendário, Estudos = Meus estudos, Notas = Minhas notas, Pessoas = Todas, Crescer = Para hoje, Destravar = Agora.
+  - Mexe no topo de todos os módulos (`PageHeader`, `Segmented` com a pílula do E100, deslizar entre abas): o item passa a **G**, em 2 partes: 1) barra fixa + barra única; 2) tutorial, montagem e guias. Só publicar como padrão de quem começa quando as duas estiverem prontas.
 - **No ⋮** (Leonardo está quase optando, 01/01): Controle e Contas no começo do menu de 3 pontinhos. Tela limpa; em troca, fica mais escondido para quem é novo.
-- **No título** (recomendado): o nome da tela ganha uma setinha (**Finanças ⌄**) e abre o menu pequeno com as outras partes do módulo. Tela igualmente limpa, e a setinha mostra que há mais. O nome cinza continua levando ao nível de cima.
+- **No título**: o nome da tela ganha uma setinha (**Finanças ⌄**) e abre o menu pequeno com as outras partes do módulo. Tela igualmente limpa, e a setinha mostra que há mais. O nome cinza continua levando ao nível de cima.
 
 **Descartados por ele na prévia (01/01):**
 - 2 botões só na casa do módulo: ao entrar em Contas a linha some e as abas sobem de repente.
@@ -25,7 +30,7 @@ Hoje o menu inteiro só abre puxando a barra para cima, gesto que quem é novo t
 
 ## A decidir na prévia
 1. Menu no 3º espaço (recomendado) ou 3 favoritos, sem botão de menu.
-2. Atalhos no ⋮ ou no título.
+2. Tudo numa barra, no ⋮ ou no título.
 
 ## Ligações
 - **Afeta:** todos os módulos com barra própria, Configurações (Barras e navegação; **Barra do módulo**, E62, passa a escolher os 2 atalhos do menu), montagem do app, tutorial da barra, guias "Como usar", gaveta (o 3º favorito aparece nela).
