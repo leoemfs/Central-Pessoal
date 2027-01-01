@@ -32,3 +32,14 @@ Hoje o menu inteiro só abre puxando a barra para cima, gesto que quem é novo t
 - **Jornada, avisos e widgets:** nada.
 - **Onde mexer:** `src/App.tsx` (`placed`, `middle`, `showFavs`), `src/moduleBar.ts`, `src/BarraMeio.tsx`, `src/data.ts` (campo novo; não aproveitar o antigo `barLayout`, conferir antes), `BarTutorial`, `src/modules/Montagem.tsx`.
 - **Cuidado:** backup ou dados antigos sem o campo = Dinâmica; só o app novo começa na Fixa.
+
+## E113: tela de dentro como favorito (ideia, 01/01)
+Pedido: pôr Humor na barra e ir direto; dali, ir para o Diário. Construir **depois** do E112, só na barra Fixa.
+
+**Para não complicar quem é comum:**
+- Padrão continua Finanças e Diário; a montagem do app não pergunta nem oferece telas.
+- Em Configurações, a lista mostra os módulos; as telas ficam recolhidas em "Telas de dentro dos módulos".
+- Não serve de solução para achar os atalhos (quem é novo não sabe que eles existem): isso é papel do ⋮ ou do título, no E112.
+
+**Regras:** em Humor, a seta ‹ leva ao Diário (o nível de cima), mesmo vindo direto da barra. Só um botão aceso por vez: a tela exata ganha; sem ela na barra, acende o módulo; sem nenhum dos dois, acende o Menu. O módulo que não está na barra aparece no Menu.
+**Onde mexer:** `FAVORITABLE`, `normalizeFavorites`, `placeFavorite` e `menuModules` em `src/moduleBar.ts` (as telas já existem em `toolOptions`, E62).
