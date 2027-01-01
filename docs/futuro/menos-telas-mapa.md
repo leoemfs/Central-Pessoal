@@ -61,4 +61,4 @@ Total: **39 abas**, nenhum módulo com mais de 4.
 - **F.** Pessoas, Carreira, Eventos, Crescer, Destravar + tutorial, montagem e guias; só aqui a Fixa vira padrão de quem começa.
 - Enquanto um módulo não foi convertido, na Fixa os atalhos dele ficam no ⋮ (`toolsOffBar` já faz isso).
 
-**A confirmar com o Leonardo no começo do A** (sugestões do Claude, ainda sem resposta): tracinho e dica de puxar a barra; tocar num módulo abre na 1ª aba; mês no título ao recolher. E também: na barra Dinâmica, as telas juntadas valem ou ela segue como hoje? (Ele quer a Dinâmica sem mudança.)
+**Decisões e roteiro das 6 sessões:** [barra-fixa-pacotes.md](barra-fixa-pacotes.md).
