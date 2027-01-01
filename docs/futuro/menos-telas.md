@@ -38,6 +38,13 @@ Ordem do topo (Leonardo, 01/01): **abas → mês → telas de dentro → fichas 
 - Custo conhecido: as telas de dentro ficam uma linha mais alta em aba sem mês (ex.: Contas).
 - Em aberto: com o topo recolhido, o mês não aparece; sugestão do Claude: mostrar no título ("Finanças · Jan") só nessa hora.
 
+## Deslizar para o lado (proposta do Claude na prévia, 01/01; falta o Leonardo escolher)
+**Contínuo:** no conteúdo, o dedo passa primeiro pelas telas de dentro; na última, segue para a aba do lado (Despesas → Receitas → Caixinhas → Orçamento…). Voltando, entra na última tela de dentro da aba anterior. Nas pontas do módulo, para.
+- Ao passar para outra aba principal com o topo recolhido, o topo volta, para a pessoa ver onde está.
+- Na pílula do mês, deslizar troca o mês; na cápsula, arrasta a pílula. Nada disso muda.
+
+**Efeitos (pedido dele):** nada se perde. Vidro, mola da pílula, abrir crescendo do cartão e demais efeitos continuam os do app; a prévia é simplificada.
+
 ## Agenda: um mês só (ideia do Leonardo, 01/01)
 O mês fica embaixo das abas e vale para Calendário, Tarefas e Próximos; trocar de aba não muda o mês.
 - **Tarefas:** as com prazo no mês. Para nada sumir: **atrasadas** aparecem no mês atual, e **sem prazo** no mês atual e nos seguintes. Mês passado mostra as concluídas.
