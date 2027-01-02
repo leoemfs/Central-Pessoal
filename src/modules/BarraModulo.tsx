@@ -30,6 +30,7 @@ export function BarraModulo() {
   return (
     <>
       <PageHeader title="Barra do módulo" tabs={<Chips<string> filter label="Módulo" value={bar.id} onChange={setPicked} options={bars.map((b) => ({ value: b.id, label: b.name }))} />} />
+      {data.settings.barMode === 'fixa' && <p className="muted small set-note">Vale só na barra Dinâmica. Na Fixa, a barra mostra sempre os seus 3 módulos.</p>}
       <section className="card">
         <h3 className="pz-title first">Como fica a barra</h3>
         <div className="bar-draw" role="group" aria-label={`Barra de ${bar.name}`}>

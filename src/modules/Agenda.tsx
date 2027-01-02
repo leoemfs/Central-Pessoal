@@ -105,14 +105,16 @@ function useBillsByDay(): Map<string, DayBill[]> {
   }, [data]);
 }
 
-export function Agenda({ route }: ViewProps) {
+/** `mes` (barra Fixa, `AgendaFixa.tsx`): o mês é o das três abas, e o topo fica por conta dela. */
+export function Agenda({ route, mes }: ViewProps & { mes?: { month: string; setMonth: (m: string) => void } }) {
   const { data, update } = useStore();
   const today = todayISO();
   const [guide, setGuide] = useState(false);
   const guideOff = data.settings.guidesOff.includes('agenda');
-  const [month, setMonth] = useState(monthKey(today));
+  const proprio = useState(monthKey(today));
+  const [month, setMonth] = mes ? [mes.month, mes.setMonth] : proprio;
   // E45: deslizar o calendário para o lado troca o mês.
-  const calRef = useSwipeMonth(() => setMonth((x) => addMonths(x, -1)), () => setMonth((x) => addMonths(x, 1)));
+  const calRef = useSwipeMonth(() => setMonth(addMonths(month, -1)), () => setMonth(addMonths(month, 1)));
   const [selected, setSelected] = useState(today);
   const [dayOpen, setDayOpen] = useState(false);
   const [eventForm, setEventForm] = useState<CalendarEvent | 'new' | null>(null);
@@ -169,15 +171,15 @@ export function Agenda({ route }: ViewProps) {
 
   // M5: folhear para longe cria os próximos dias das repetições.
   useEffect(() => {
-    if (needsMore(data, month, today)) update((d) => materializeEvents(d, today, month));
-  }, [data, month, today, update]);
+    if (!mes && needsMore(data, month, today)) update((d) => materializeEvents(d, today, month));
+  }, [data, month, today, update, mes]);
 
   return (
     <>
-      <PageHeader
+      {!mes && <PageHeader
         title="Agenda"
         actions={<MonthNav label={formatMonth(month)} onPrev={() => setMonth(addMonths(month, -1))} onNext={() => setMonth(addMonths(month, 1))} pick={{ month, onPick: setMonth, onToday: () => pick(today) }} />}
-      />
+      />}
 
       <AgendaGuideCard />
 

@@ -143,6 +143,11 @@ export function shortMonth(key: string): string {
   return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
 }
 
+/** E114: o mês no título com o topo recolhido: "Jan", ou "Jan 2026" fora do ano atual. */
+export function mesNoTitulo(key: string, today: string = todayISO()): string {
+  return capitalize(shortMonth(key)) + (key.slice(0, 4) === today.slice(0, 4) ? '' : ` ${key.slice(0, 4)}`);
+}
+
 // ---------- Semana (segunda a domingo) ----------
 
 /** Segunda-feira da semana do dia. */

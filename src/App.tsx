@@ -3,7 +3,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { ErrorBoundary } from './ErrorScreen';
 import { useStore } from './store';
 import type { Theme } from './types';
-import { depoisDeTrocar } from './abrirTela';
+import { depoisDeTrocar, esqueceAlturas } from './abrirTela';
+import { abaDaRota, atalhosNoMenu, definirBarraFixa } from './barraFixa';
 import { backDirect, canGoBack, getTrail, go, goReplace, moduleOfRoute, navigate, useRoute, useSubAction, type Route } from './router';
 import { sharedNow } from './compartilhado';
 import type { Compartilhado } from './guardar';
@@ -17,7 +18,7 @@ import { NoticeBell } from './Notices';
 import { createPortal } from 'react-dom';
 import { useDesktop, useHeadSlot, useNoticeColumn, useWideScreen } from './wide';
 import { avisarVidro } from './vidro';
-import { useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle, NivelDeCima } from './pageTitle';
+import { useCurrentPageMonth, useCurrentPageCrumbs, useCurrentPageParent, useCurrentPageTitle, NivelDeCima } from './pageTitle';
 import { Guias } from './TelasAbertas';
 import { Confirms, Icon, NivelAcima, Sheet, Toasts, type IconName } from './ui';
 import { formatLongDate, todayISO } from './utils';
@@ -27,6 +28,7 @@ import { Dashboard } from './modules/Dashboard';
 import { Financas } from './modules/financas/Financas';
 import { Diario } from './modules/Diario';
 import { Agenda } from './modules/Agenda';
+import { AgendaFixa } from './modules/AgendaFixa';
 import { Guardados, keptCount } from './modules/Mais';
 import { Eventos } from './modules/Metamorfose';
 import { MetaCompromisso } from './modules/MetaCompromisso';
@@ -177,6 +179,9 @@ export const SECTIONS: Section[] = [
   { path: 'saudehist', label: 'Registros', icon: 'clock', view: SaudeHistorico },
 ];
 
+/** E114: módulos já convertidos para a barra Fixa: um componente só para todas as abas (`ABAS` em barraFixa.ts). */
+const MODULOS_FIXOS: Record<string, ComponentType<ViewProps>> = { agenda: AgendaFixa };
+
 const QUICK: { to: string; label: string; icon: IconName; hint: string }[] = [
   { to: 'financas/nova', label: 'Despesa', icon: 'wallet', hint: 'Conta, compra ou parcela' },
   { to: 'financas/nova-receita', label: 'Entrada', icon: 'coins', hint: 'Salário, freelance, bônus…' },
@@ -241,10 +246,10 @@ function NavMenu({ current, onNavigate }: { current: string; onNavigate?: () => 
 }
 
 /** E27: caminho do computador na primeira linha da tela ("Início › Finanças › Orçamento"), cada nível clicável. */
-function Crumbs() {
+function Crumbs({ fixa }: { fixa: boolean }) {
   const title = useCurrentPageTitle();
   const items = useCurrentPageCrumbs();
-  const crumbs = buildCrumbs(getTrail(), (p) => SECTIONS.find((s) => s.path === p)?.label ?? null, { items, title });
+  const crumbs = buildCrumbs(getTrail(), (p) => (fixa && abaDaRota(p) ? barFor(p)!.name : (SECTIONS.find((s) => s.path === p)?.label ?? null)), { items, title });
   if (crumbs.length < 2) return null;
   return (
     <nav className="crumbs desk-only" aria-label="Caminho">
@@ -400,7 +405,13 @@ export function App() {
     goReplace('inicio');
     window.setTimeout(openMenu, 60);
   }, [route.path, route.n]);
-  const View = section.view;
+  // E112 + E114: barra Fixa. Em módulo já convertido, as telas são abas e o topo mostra só o nome do módulo.
+  const fixa = data.settings.barMode === 'fixa';
+  useLayoutEffect(() => definirBarraFixa(fixa), [fixa]);
+  const aba = fixa ? abaDaRota(section.path) : null;
+  const View = aba ? MODULOS_FIXOS[aba.modulo] : section.view;
+  const moduloAberto = moduleOfRoute(section.path);
+  useLayoutEffect(() => esqueceAlturas, [moduloAberto, fixa]);
   // C33 parte 2: tela de módulo trancado. Se ela já estava aberta quando trancou, continua montada embaixo do PIN
   // (o que estava sendo escrito não se perde); senão, nem é montada.
   const locked = useLocked();
@@ -417,7 +428,7 @@ export function App() {
   const [shared, setShared] = useState<Compartilhado | null>(null);
   useSubAction(section.path === 'inicio' ? route : { ...route, sub: '' }, 'inicio', { escrever: abrirEscrever, guardar: () => setShared(sharedNow()) });
   const [search, setSearch] = useState(false);
-  const scrollHidden = useHideOnScroll(`${section.path}:${route.n}`);
+  const scrollHidden = useHideOnScroll(aba ? `${aba.modulo}:${aba.aba.id}` : `${section.path}:${route.n}`);
   const gameBar = section.path === 'jornada' && gameBarOn(data.settings, welcomed(data.journey));
   // Na Jornada (imersão à parte), a faixa e a barra do jogo sempre encolhem ao rolar, sem depender
   // da opção "esconder ao rolar" do sistema (que vale só fora dela).
@@ -447,12 +458,14 @@ export function App() {
     document.body.classList.toggle('icons-g', deskIcons && data.settings.iconSize === 'g');
   }, [data.settings.iconColors, data.settings.iconStyle, data.settings.iconSize, data.settings.frostedGlass, data.settings.glassMode, deskIcons]);
   const editor = useCardEditor();
-  const where = bar ? crumb(bar, barIndex) : null;
+  const where = bar ? crumb(bar, aba ? null : barIndex) : null;
+  const nome = aba ? bar!.name : (section.title ?? section.label);
+  const mesAberto = useCurrentPageMonth();
   const settingsSub = section.path === 'ajustes' ? settingsPage(route.sub) : null;
   // E25: telas de dentro (ex.: Estudos › um notebook) mostram "Nível de cima / Tela" no topo, nunca mais de dois níveis.
   const pageTitle = useCurrentPageTitle();
   const pageParent = useCurrentPageParent();
-  const nearLevel = where?.page ?? where?.module ?? section.title ?? section.label;
+  const nearLevel = where?.page ?? where?.module ?? nome;
   const innerTitle = route.sub && pageTitle && pageTitle !== nearLevel && pageTitle !== section.label ? pageTitle : null;
   /** E62: Barras e navegação › Barra do módulo é um nível abaixo do tema. */
   const settingsUp = settingsSub?.id === 'barras' && route.sub === 'barras/modulo' ? settingsSub : null;
@@ -480,7 +493,8 @@ export function App() {
   const ownActions = useCurrentPageMenu();
   const wide = useDesktop();
   // E62: no celular, a ferramenta que saiu da barra fica no ⋮ das telas do módulo (no computador, ela está no menu lateral).
-  const offBar = bar && !wide ? toolsOffBar(bar, data.settings.moduleTools).filter((t) => t.section !== section.path) : [];
+  // E112: na Fixa, o módulo ainda não convertido mostra ali todas as ferramentas dele.
+  const offBar = !bar || wide || aba ? [] : fixa ? atalhosNoMenu(bar, barItems(bar, data.settings.moduleTools).items, section.path) : toolsOffBar(bar, data.settings.moduleTools).filter((t) => t.section !== section.path);
   const pageActions = [...ownActions, ...offBar.map((t) => ({ id: `barra-${t.id}`, label: t.label, icon: t.icon, run: () => navigate(t.to, 'switch') }))];
   // A Jornada não tem o que buscar dentro dela: ali a busca é em tudo (N2.30).
   const searchScope = section.path === 'jornada' ? null : pinModuleOf(section.path);
@@ -504,12 +518,30 @@ export function App() {
   // Tocar de novo no módulo em que você já está mostra os favoritos, para trocar de módulo sem passar pelo Início.
   const [showFavs, setShowFavs] = useState(false);
   useEffect(() => setShowFavs(false), [route.path, route.n]);
-  const placed = bar && !showFavs ? barItems(bar, data.settings.moduleTools) : null;
+  const placed = bar && !fixa && !showFavs ? barItems(bar, data.settings.moduleTools) : null;
   const openTab = useOpenTab();
   const slot = placed ? activeSlot(placed.items, section.path, route.sub, openTab) : null;
   // E49: 3 espaços no retângulo do meio (o + entrou na barra).
   const middle: BarItem[] = placed ? placed.items : favoriteItems(data.settings.favorites).slice(0, 3);
   const tabbarRef = useRef<HTMLElement>(null);
+  // E112: na Fixa, os outros módulos só aparecem puxando a barra: a dica aparece uma vez em cada aparelho.
+  const [dicaPuxe, setDicaPuxe] = useState(false);
+  const podeDica = fixa && !deskIcons && !gameBar && data.settings.setup === 'feito';
+  useEffect(() => {
+    if (!podeDica) return;
+    try {
+      if (localStorage.getItem('cp-dica-fixa')) return;
+      localStorage.setItem('cp-dica-fixa', '1');
+    } catch {
+      return;
+    }
+    setDicaPuxe(true);
+    const t = window.setTimeout(() => setDicaPuxe(false), 9000);
+    return () => {
+      window.clearTimeout(t);
+      setDicaPuxe(false);
+    };
+  }, [podeDica]);
   // N2.11: dentro da Jornada (em uso), a barra de baixo vira a barra do jogo.
   // N2.15: a barra do jogo tem duas fileiras; o conteúdo da tela abre espaço para ela.
   useEffect(() => {
@@ -535,6 +567,14 @@ export function App() {
       if (it.section === section.path && slot !== i) return firstTab; // a outra aba também está na barra (Cartões e Contas)
       return () => navigate(it.to, 'switch'); // ferramenta: fica logo acima da casa do módulo
     }
+    if (fixa && bar && it.id === bar.id) {
+      // Tocar no módulo que já está aberto: a 1ª aba; nela, o alto da tela.
+      return () => {
+        if (section.path !== it.to || route.sub) return navigate(it.to, 'switch');
+        firstTab();
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
     if (showFavs && bar) {
       if (it.to === section.path) return () => setShowFavs(false);
       return () => navigate(it.to, 'switch');
@@ -543,8 +583,8 @@ export function App() {
   }
 
   useEffect(() => {
-    document.title = section.path === 'inicio' ? 'MyKhaos' : `${section.title ?? section.label} · MyKhaos`;
-  }, [section]);
+    document.title = section.path === 'inicio' ? 'MyKhaos' : `${nome} · MyKhaos`;
+  }, [section, nome]);
 
   /**
    * E49: o + da barra. Se a tela tem um + próprio (Estudos, Semana…), usa o dela; se o módulo tem ação, usa a do módulo;
@@ -649,7 +689,7 @@ export function App() {
               {up(section.label, 'ajustes')} {now(settingsSub.label)}
             </>
           ) : (
-            now(section.title ?? section.label)
+            now(mesAberto && barHidden ? `${nome} · ${mesAberto}` : nome)
           )}
         </h1>
         {/* E69 + E70: sino dos avisos em todas as telas, ao lado do ⋮ (exceção pedida à regra "nada solto no topo"). */}
@@ -692,7 +732,7 @@ export function App() {
           </div>
         )}
         <DeskHead>
-          {comGuias ? <Guias atual={moduleOfRoute(section.path)} /> : <Crumbs />}
+          {comGuias ? <Guias atual={moduleOfRoute(section.path)} /> : <Crumbs fixa={fixa} />}
           {/* No computador a barra de cima não aparece: o ⋮ fica na linha do caminho (no Início, na do "Bom dia"). */}
           {!inHero && deskActions}
         </DeskHead>
@@ -702,7 +742,7 @@ export function App() {
         <NivelDeCima.Provider value={nivel}>
         <ErrorBoundary scope="tela" resetKey={`${section.path}:${route.n}`}>
           <Suspense fallback={<div className="view-wait" aria-busy="true" />}>
-            {showView && <Trancado on={FILTERED.has(section.path)}><View key={section.path} route={route} /></Trancado>}
+            {showView && <Trancado on={FILTERED.has(section.path)}><View key={aba ? aba.modulo : section.path} route={route} /></Trancado>}
           </Suspense>
         </ErrorBoundary>
         </NivelDeCima.Provider>
@@ -732,7 +772,7 @@ export function App() {
         {/* E49: botões separados flutuando: casa (Início) · retângulo com 3 espaços · +. */}
         <TabLink to="inicio" label="Início" icon="home" active={section.path === 'inicio'} home />
         <BarraMeio
-          dica={showFavs ? 'Escolha o módulo' : undefined}
+          dica={showFavs ? 'Escolha o módulo' : dicaPuxe ? 'Puxe para cima para ver todos os módulos' : undefined}
           itens={middle.map((it, i) => {
             const onTap = tapFor(it, i);
             return {

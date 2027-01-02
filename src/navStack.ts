@@ -27,9 +27,16 @@ function cap(s: string[]): string[] {
 }
 
 /** Nova trilha ao ir para `to`. `homeOf(seção)` diz a casa do módulo daquela seção (ou null). */
-export function nextStack(stack: string[], to: string, kind: NavKind, homeOf: (path: string) => string | null): string[] {
+export function nextStack(stack: string[], to: string, kind: NavKind, homeOf: (path: string) => string | null, abaDe?: (route: string) => string | null): string[] {
   const t = clean(to);
   if (t === ROOT) return [ROOT];
+  // E114: na barra Fixa, as abas do módulo não são níveis: uma fica no lugar da outra (`abaDe` diz o módulo da aba).
+  const modulo = abaDe?.(t);
+  if (modulo) {
+    if (kind === 'switch') return [ROOT, t];
+    const aqui = stack.findIndex((s) => abaDe!(s) === modulo);
+    return cap([...(aqui >= 0 ? stack.slice(0, aqui) : stack), t]);
+  }
   const i = stack.indexOf(t);
   if (i >= 0) return stack.slice(0, i + 1);
   const p = pathOf(t);
@@ -86,9 +93,10 @@ export function historyMoves(fromLen: number, toLen: number, overlays = 0): { ba
  * E50: o voltar do celular na casa de um módulo (trilha Início › módulo) pede confirmação antes de ir ao Início.
  * `d` = nível da entrada para onde o navegador voltou.
  */
-export function asksBeforeHome(stack: string[], d: number, homeOf: (path: string) => string | null): boolean {
+export function asksBeforeHome(stack: string[], d: number, homeOf: (path: string) => string | null, abaDe?: (route: string) => string | null): boolean {
   if (d !== 0 || stack.length !== 2) return false;
   const t = stack[1];
+  if (abaDe?.(t)) return true; // E114: em qualquer aba do módulo
   return pathOf(t) === t && homeOf(t) === t;
 }
 

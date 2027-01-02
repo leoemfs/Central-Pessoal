@@ -37,7 +37,7 @@ export const AGENDA_STEPS: GuideStep[] = [
     icon: 'tasks',
     title: 'Tarefas',
     text: [
-      'Na barra de baixo, à esquerda da casa da Agenda.',
+      'Na barra de baixo, ao lado da Agenda. Na barra **Fixa**, é uma aba no topo, e mostra as do **mês** escolhido: as atrasadas e as sem prazo aparecem no mês atual.',
       'Filtre por **Pendentes**, **Hoje e atrasadas** ou **Concluídas**. Toque no círculo para concluir.',
       'Em **Repetir**, a tarefa volta toda semana, todo mês ou todo ano: ao concluir uma, a **próxima** aparece sozinha, com a data contada do **prazo**. Para o que é de todo dia, use **Hábitos** ou **Rotinas**.',
       'Ao mudar o prazo ou excluir uma que se repete, você escolhe **só desta vez** ou **esta e as próximas**. Mudar o resto (título, etiqueta) passa para as próximas, sem perguntar.',
@@ -58,8 +58,8 @@ export const AGENDA_STEPS: GuideStep[] = [
     icon: 'list',
     title: 'Próximos',
     text: [
-      'Na barra de baixo, à direita da casa da Agenda.',
-      'Junta compromissos, tarefas e contas dos **próximos 30 dias**, em ordem. O que tem aviso aparece com 🔔.',
+      'Na barra de baixo, ao lado da Agenda. Na barra **Fixa**, é uma aba no topo.',
+      'Junta compromissos, tarefas e contas dos **próximos 30 dias** (na barra Fixa, do **mês** escolhido), em ordem. O que tem aviso aparece com 🔔.',
     ],
     to: 'Abrir os Próximos',
     go: 'proximos',
