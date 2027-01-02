@@ -13,6 +13,7 @@ import { initToque } from './toque';
 import { startNavigation } from './router';
 import { keepOffline } from './offline';
 import { catchShared } from './compartilhado';
+import { noAppAndroid } from './contaAndroid';
 
 // M34: o que veio do Compartilhar do celular vira endereço do app, antes da navegação.
 catchShared();
@@ -33,7 +34,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // Permite usar offline e instalar como app (PWA) — apenas no build de produção.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// No app Android os arquivos já vêm dentro dele, e a cópia guardada mostraria a versão antiga depois de atualizar (N4).
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !noAppAndroid()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js')

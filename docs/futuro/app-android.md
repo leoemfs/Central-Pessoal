@@ -1,6 +1,69 @@
 # App Android
 
-> **Status: PARTE 1 APROVADA em 29/12/2026 (pacote 3 da Fila aprovada); caminho decidido em 23/12/2026: Capacitor.** Preparo conferido em 10/11 (ver "Preparo" abaixo). Sem desenvolvimento no app.
+> **Status: ⏸️ PAUSADO em 29/12/2026 (Leonardo: "não vou conseguir fazer tudo isso agora, deixe anotado, ainda não vamos para o APK").** A parte 1 está construída (v0.379.0, PR #809). **Nada do passo a passo foi feito ainda:** nem chave, nem segredo no GitHub, nem cadastro no Google. **Para retomar:** quando o Leonardo pedir, começar pelo passo a passo abaixo e testar o login. Partes 2 a 4: só depois de o login dar certo.
+> **Confirmado em 30/12 (Leonardo):** o app Android **não substitui** o PWA. O site segue como app principal, para celular, iPhone e PC, publicado pelo GitHub a cada merge, **sem servidor próprio**. Condição para o APK virar o principal no Android um dia: receber as atualizações sozinho pelo GitHub, também sem servidor (A10, parte 2).
+
+## Parte 1 construída (29/12/2026, v0.379.0): pausada, falta testar no celular
+**O que é:** o mesmo app, dentro de um APK, com o login do próprio Android. **O site não muda.** O app instalado pelo Chrome continua sendo o principal até o fim da parte 2.
+
+### Passo a passo (Leonardo, uma vez, no computador, uns 10 minutos)
+**Antes:** no MyKhaos do site, **Configurações › Backup**, exportar e guardar o arquivo.
+
+**1. Mesclar o PR.** O GitHub monta o app, mas ainda não publica: falta a chave.
+
+**2. Criar a chave de assinatura.**
+1. Abrir **https://shell.cloud.google.com** com a sua conta Google (é um computador do Google dentro do navegador, grátis; se pedir, tocar em **Autorizar** ou **Continuar**).
+2. Colar esta linha e apertar Enter:
+   ```
+   curl -fsSL https://raw.githubusercontent.com/leoemfs/Central-Pessoal/main/scripts/android/criar-chave.sh | bash
+   ```
+3. Ele mostra a **Impressão SHA-1** (letras e números separados por dois-pontos) e baixa o arquivo **`mykhaos-chave.txt`**. Deixe essa aba aberta. Se o arquivo não baixar: ⋮ do Cloud Shell › **Baixar** › `mykhaos-chave.txt`.
+4. Guardar o arquivo num lugar seguro (ex.: uma pasta sua do Drive). **Sem ele não dá para atualizar o app por cima.** Não mande para ninguém, nem para o Claude.
+
+**3. Guardar a chave no GitHub.**
+1. Abrir **https://github.com/leoemfs/Central-Pessoal/settings/secrets/actions/new**
+2. **Name:** `ANDROID_CHAVE`
+3. **Secret:** abrir o `mykhaos-chave.txt` no Bloco de Notas, selecionar tudo (Ctrl+A), copiar e colar.
+4. **Add secret**.
+
+**4. Cadastrar o app no painel do Google.**
+1. Abrir **https://console.cloud.google.com/auth/clients** e conferir, no alto, o projeto **My First Project**. A lista precisa mostrar o cliente do site (o número começa com `997356157870`). Se não mostrar, é o projeto errado.
+2. **Criar cliente** › Tipo: **Android**.
+3. **Nome:** `MyKhaos Android`
+4. **Nome do pacote:** `io.github.leoemfs.mykhaos`
+5. **Impressão digital do certificado SHA-1:** a que apareceu no passo 2.
+6. **Criar**. Não precisa copiar nem mandar nada. "Verificar propriedade" é só para a Play Store: pular.
+
+**5. Gerar o APK.** Abrir **https://github.com/leoemfs/Central-Pessoal/actions/workflows/android.yml** › **Run workflow** › **Run workflow**. Leva alguns minutos (✅ quando terminar). Também dá para pedir ao Claude.
+
+**6. Instalar no celular.** Abrir no celular **https://github.com/leoemfs/Central-Pessoal/releases/download/android-teste/MyKhaos.apk**, baixar e abrir. O Android pergunta se pode instalar desta fonte: permitir. Se o Play Protect avisar que não conhece o app: **Mais detalhes › Instalar assim mesmo**. O ícone novo convive com o do Chrome.
+
+**7. Testar.**
+- [ ] Na 1ª tela, **Pular e usar o app** (não muda nada nos outros aparelhos).
+- [ ] **Configurações › Contas e sincronização › Entrar com Google**, escolher a mesma conta. Se aparecer "app não verificado": **Continuar**.
+- [ ] Os dados do site aparecem (Finanças do mês, hábitos, notas).
+- [ ] Criar uma nota no app Android: ela aparece no computador. E o contrário.
+- [ ] Fechar o app, esperar **mais de 1 hora**, abrir: sincroniza **sem** pedir para entrar de novo.
+
+**Não funcionou?** A mensagem na tela traz um código. Mandar um print:
+| Mensagem | O que costuma ser |
+|---|---|
+| "O Google não reconheceu este app (código 10)" | Nome do pacote ou SHA-1 diferente no passo 4, ou projeto errado. O cadastro novo pode levar alguns minutos (o Google fala em até algumas horas) |
+| "O login foi fechado antes de terminar", sem você ter fechado | O mesmo cadastro, ou a conta não está em **Público › Usuários de teste** |
+| Entrou, mas os dados não vieram | O cliente Android foi criado em outro projeto: cada projeto tem a sua pasta escondida |
+
+### O que ainda é esperado que não funcione (é a parte 2)
+Exportar backup em arquivo, falar no +, links externos e atualização sozinha. **Voltar do celular:** sai do app em vez de subir um nível (usar a seta ‹). O relógio do celular fica com letras claras, mesmo no tema claro.
+
+### Como ficou por dentro
+- **`android/`**: projeto do Capacitor 9 (Android 8 ou mais novo). As telas vêm do `npm run build`; `npx cap sync android` copia para dentro. Versão do app = a do `package.json`.
+- **Login:** `ContaGooglePlugin.java`, uma peça própria e pequena em cima da biblioteca oficial do Google (`play-services-auth`, `AuthorizationClient`), sem plugin de terceiros. No app, quem chama é `src/contaAndroid.ts` (com testes) e `src/cloud.ts`. Nenhum ID ou segredo no código: o Google reconhece o app pelo pacote e pela impressão da chave.
+- **O acesso se renova sem janela** (no site, vence em 1 hora). Se faltar só a permissão da agenda neste celular, os dados continuam sincronizando. Como o projeto do Google está "Em teste", ele pode pedir um toque de vez em quando.
+- **"Esqueci o PIN"** no app Android sempre abre a escolha de conta.
+- **Sem service worker no app** (A5, adiantado): senão ele mostraria a versão antiga depois de atualizar. **A4 já estava resolvido** no site (a barra de cima respeita o relógio).
+- **Cópia automática do Android desligada** (`allowBackup`): ela levaria dados velhos e o "id deste aparelho" para outro celular. A cópia é a do Drive.
+- **GitHub** (`.github/workflows/android.yml`): uma parte monta sem assinar; outra, separada, só assina com a chave e publica em **Releases › android-teste**. Assim as peças de fora nunca veem a chave. No PR, assina com uma chave descartável e abre o app num Android simulado, só para conferir. Roda quando muda algo do Android ou pelo botão; **mudança só de tela não gera APK sozinha** (isso é a A10, na parte 2).
+- **O APK é público**, como o site: quem tiver o link baixa. Ele não tem dados seus.
 
 ## Decisão de 23/12/2026: Capacitor
 > Vale por cima do resto deste documento quando houver diferença.
@@ -15,8 +78,8 @@
 **Partes (uma sessão nova cada):**
 | Parte | O que entra | Tamanho |
 |---|---|---|
-| 1 | **APK de teste:** projeto `android/`, GitHub gera o APK assinado, login do Android e sincronização com o Drive. Se o login falhar, parar e rever | G |
-| 2 | **Igual ao site:** exportar backup e arquivos (A1), voz do + (M47; o reconhecimento de voz do Chrome não deve existir dentro do app), voltar (A3), barra de cima (A4), sem service worker (A5), links externos (A8), atualização automática (A10) | G, dividir |
+| 1 | ✅ construída, falta testar. **APK de teste:** projeto `android/`, GitHub gera o APK assinado, login do Android e sincronização com o Drive. Se o login falhar, parar e rever | G |
+| 2 | **Igual ao site:** exportar backup e arquivos (A1), voz do + (M47; o reconhecimento de voz do Chrome não deve existir dentro do app), voltar (A3), cor do relógio conforme o tema, links externos (A8), atualização automática (A10) | G, dividir |
 | 3 | **Avisos do próprio app**, sem internet (`notificacoes.md`), sem repetir os que já vêm pelo Google Agenda | M a G |
 | 4 | **Extras, um por vez:** Health Connect, GPS com a tela bloqueada, N4.1, ícone na cor de destaque (A11) | M cada |
 
@@ -95,8 +158,8 @@ Conferi o código atual contra o que muda quando o app roda dentro do Android (C
 | A1 | **Exportar backup** | Baixa um arquivo pelo navegador (`a.download`) | **Não funciona** dentro do app (o botão não faz nada) | Salvar com o plugin de arquivos e abrir o "Compartilhar" (Drive, WhatsApp, pasta) |
 | A2 | **Trazer os dados do site** | Dados no navegador | O app tem um banco **separado**: começa vazio | Primeira abertura oferece "Importar backup". Antes da troca: exportar no site. Ver "Passo a passo da mudança" |
 | A3 | **Botão voltar do celular** | O navegador cuida | No Início, sem telas para voltar, o botão não faz nada | No Início, voltar **minimiza** o app. Nas outras telas, segue a regra do E20 (v0.47): o voltar sobe um nível pela trilha do app (`src/navStack.ts`); no Android basta ligar o botão voltar ao `history.back()` e, no Início, minimizar |
-| A4 | **Barra de cima sob o relógio** | O navegador reserva o espaço | O Android 15 desenha o app de ponta a ponta: a barra de cima ficaria **embaixo** do relógio e da bateria | Somar a área segura do topo na barra de cima (hoje só as bordas de baixo estão tratadas) |
-| A5 | **Funcionar offline** | Um "service worker" guarda os arquivos | Desnecessário (os arquivos já estão no aparelho) e pode servir versão velha | Não registrar o service worker quando estiver no app |
+| A4 ✅ | **Barra de cima sob o relógio** | O navegador reserva o espaço | O Android 15 desenha o app de ponta a ponta: a barra de cima ficaria **embaixo** do relógio e da bateria | Somar a área segura do topo na barra de cima (hoje só as bordas de baixo estão tratadas) |
+| A5 ✅ | **Funcionar offline** | Um "service worker" guarda os arquivos | Desnecessário (os arquivos já estão no aparelho) e pode servir versão velha | Não registrar o service worker quando estiver no app |
 | A6 | **Práticas com a tela apagada** | Os temporizadores param quando a tela apaga | Igual, e o sino pode não tocar | Manter a tela ligada durante a prática e calcular o tempo pelo relógio, não por contagem |
 | A7 | **Confirmações ("Excluir…?")** | Janela do navegador (22 lugares) | Funcionam, mas com cara de sistema | Trocar por confirmação com o visual do app |
 | A8 | **Links externos** (Estudos, Carreira) | Abrem em nova aba | Abrem no navegador do celular; precisa testar a volta | Usar o plugin de navegador (abre por cima e volta para o app) |

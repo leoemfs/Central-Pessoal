@@ -86,6 +86,12 @@ npm run build      # versão de produção em dist/
 
 O workflow `.github/workflows/deploy.yml` publica o app a cada push na branch `main`, **só se os testes passarem** (`npm test` antes de compilar).
 O workflow `.github/workflows/testes.yml` roda os testes e a compilação em todo PR: se algo quebrar, o PR mostra um ❌ antes de mesclar.
+
+## App Android (APK de teste, N4)
+
+O workflow `.github/workflows/android.yml` monta o mesmo app dentro de um APK (Capacitor, pasta `android/`), assina com a chave do segredo `ANDROID_CHAVE` e publica em [Releases › android-teste](https://github.com/leoemfs/Central-Pessoal/releases/tag/android-teste). Roda quando muda algo do Android ou pelo botão **Run workflow**. A chave **nunca** entra no repositório. Passo a passo, testes e o que falta: [App Android](docs/futuro/app-android.md).
+
+Para montar no computador: Node 24, Java 21 e Android SDK; `npm run build`, `npx cap sync android` e, em `android/`, `./gradlew assembleRelease`.
 Para ativar: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 O endereço fica `https://<usuario>.github.io/Central-Pessoal/`. Para instalar no celular, abra o endereço e escolha **Adicionar à tela inicial**.
 
@@ -237,6 +243,7 @@ src/
   aparelho.ts        Ajustes por aparelho: celular e tablet × computador (E111)
   drive.ts           Chamadas à API do Google Drive, pasta escondida do app (N9.1)
   nuvemPartes.ts     o que sobe e desce do Drive, só as partes que mudaram (C32)
+  contaAndroid.ts    conta Google dentro do app Android (N4), com teste; no site não roda
   cloud.ts           Conta Google e sincronização automática (N9.1, N9.2)
   files.ts           Fotos e anexos guardados no aparelho (N9.3)
   pdf.ts             Abre PDFs (livros e anexos)

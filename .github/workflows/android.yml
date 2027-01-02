@@ -1,0 +1,91 @@
+name: App Android (APK)
+
+# N4: monta o APK do MyKhaos. No PR, só confere: monta, assina com uma chave descartável
+# e abre num Android simulado.
+# No main (ou pelo botão "Run workflow"), assina com a chave de verdade e põe em Releases › android-teste.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'capacitor.config.json', 'scripts/android/**', 'src/contaAndroid.ts', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'capacitor.config.json', 'scripts/android/**', 'src/contaAndroid.ts', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Monta sem assinar. Aqui rodam as peças de fora (npm, Gradle), por isso esta parte nunca vê a chave.
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # o Capacitor 9 pede o 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release-unsigned.apk sem-assinatura.apk
+      - name: Conferir a assinatura com uma chave descartável
+        if: github.event_name == 'pull_request'
+        run: |
+          scripts/android/criar-chave.sh "$RUNNER_TEMP/descartavel.txt"
+          ANDROID_CHAVE="$(cat "$RUNNER_TEMP/descartavel.txt")" scripts/android/assinar.sh sem-assinatura.apk teste.apk
+          ls -lh teste.apk
+      - name: Abrir num Android simulado
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 15
+        run: scripts/android/abrir.sh teste.apk foto
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: foto
+          path: foto
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sem-assinatura
+          path: sem-assinatura.apk
+          retention-days: 3
+
+  # Só a chave, o assinador do Android e o GitHub: nenhuma peça de fora roda aqui.
+  publicar:
+    needs: montar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a página de download em Releases
+      actions: read # pegar o APK da parte de cima
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assinar e publicar
+        env:
+          ANDROID_CHAVE: ${{ secrets.ANDROID_CHAVE }}
+        run: |
+          if [ -z "$ANDROID_CHAVE" ]; then
+            echo "::warning::Falta guardar a chave no segredo ANDROID_CHAVE. O APK foi montado, mas não publicado."
+            echo "Falta o segredo **ANDROID_CHAVE**. Passo a passo em docs/futuro/app-android.md." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh run download "$GITHUB_RUN_ID" -n sem-assinatura
+          scripts/android/assinar.sh sem-assinatura.apk MyKhaos.apk | tee assinatura.txt
+          versao="$(node -p "require('./package.json').version")"
+          gh release view android-teste >/dev/null 2>&1 || gh release create android-teste --prerelease --target "$GITHUB_SHA" --title "MyKhaos para Android (teste)" --notes "APK de teste."
+          gh release upload android-teste MyKhaos.apk --clobber
+          gh release edit android-teste --notes "Versão $versao. Toque em **MyKhaos.apk** para baixar e instalar por cima da anterior."
+          { echo "APK $versao pronto: https://github.com/$GITHUB_REPOSITORY/releases/download/android-teste/MyKhaos.apk"; echo; echo '```'; cat assinatura.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

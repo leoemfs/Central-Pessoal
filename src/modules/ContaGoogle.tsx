@@ -25,6 +25,7 @@ export function GoogleCard({ onMessage }: { onMessage: (m: Message) => void }) {
     const r = await connect();
     setWorking(false);
     if (r === 'ok') onMessage({ tone: 'green', text: 'Conta Google ligada. Este aparelho agora sincroniza sozinho com os outros pelo seu Drive.' });
+    else if (typeof r === 'object') onMessage({ tone: 'red', text: r.aviso });
     else if (r === 'erro') onMessage({ tone: 'red', text: 'Não deu para ligar a conta Google agora. Confira a internet e tente de novo.' });
   }
 
